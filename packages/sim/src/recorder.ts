@@ -1,0 +1,55 @@
+import type { Intent, SimEvent } from '@ci/shared';
+import type { Frame, World } from './types';
+
+export type Recording = {
+  seed: number;
+  incidentId: string;
+  frames: Frame[];
+  events: SimEvent[];
+  duration: number;
+  /** The driver's intent as rolled at the start (it can change mid-call, e.g. after surrendering). */
+  intent: Intent;
+  aided: boolean;
+};
+
+export function recordFrame(world: World): void {
+  const o = world.officer;
+  const d = world.driver;
+  world.frames.push({
+    t: world.t,
+    officer: {
+      pos: { ...o.pos },
+      yaw: o.yaw,
+      pitch: o.pitch,
+      crouch: o.crouch,
+      weapon: o.alive ? o.weapon : 0,
+      aimBlend: o.aimBlend,
+      recoil: o.recoil,
+      fl: o.fl,
+      alive: o.alive,
+      hp: o.hp,
+    },
+    driver: {
+      pos: { ...d.pos },
+      yaw: d.yaw,
+      pose: d.pose.slice(),
+      gunOut: d.gunOut,
+      phoneOut: d.phoneOut,
+      doorAngle: d.doorAngle,
+    },
+    groundGun: { visible: world.groundGun.visible, pos: { ...world.groundGun.pos }, ry: world.groundGun.ry },
+  });
+}
+
+export function toRecording(world: World): Recording {
+  const last = world.frames[world.frames.length - 1];
+  return {
+    seed: world.seed,
+    incidentId: world.incident.id,
+    frames: world.frames,
+    events: world.events,
+    duration: last ? last.t : 0,
+    intent: world.intent0,
+    aided: world.driver.aided,
+  };
+}

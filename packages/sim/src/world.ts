@@ -7,6 +7,7 @@ import { issueCommand } from './commands';
 import { updateDispatch } from './mission';
 import { driverFire, officerFire, updateReload } from './combat';
 import { updateInteractions } from './interactions';
+import { recordFrame } from './recorder';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
 
 function rollIntent(world: World): Intent {
@@ -88,6 +89,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     level,
     incident,
     opts,
+    intent0: 'comply',
     officer: newOfficer(level),
     driver: newDriver(level),
     groundGun: { visible: false, pos: { x: 0, y: 0, z: 0 }, ry: 0 },
@@ -97,6 +99,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   };
   const d = world.driver;
   d.intent = rollIntent(world);
+  world.intent0 = d.intent;
   const [e0, e1] = incident.roles.driver.exitAfter;
   d.exitAt = world.rng.range(e0, e1);
   d.firstShot = world.rng.range(0.7, 1.2);
@@ -131,6 +134,7 @@ export function step(world: World, input: PlayerInput): void {
   updateInteractions(world, input);
   updateDispatch(world);
   updateDriver(world, { fire: driverFire });
+  recordFrame(world);
 }
 
 /** True once the mission has ended and its closing delay has passed. */

@@ -135,6 +135,8 @@ export type World = {
   level: Level;
   incident: Incident;
   opts: WorldOpts;
+  /** Driver intent as rolled at creation. */
+  intent0: Intent;
   officer: Officer;
   driver: Driver;
   groundGun: GroundGun;

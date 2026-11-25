@@ -10,3 +10,5 @@ export { endMission } from './mission';
 export { isFinished } from './world';
 export { threatNow, officerEye, officerForward } from './combat';
 export { canAid, canClear, canCuff, canSecure, canTakedown } from './interactions';
+export { toRecording, recordFrame, type Recording } from './recorder';
+export { computeReview, type Review, type Grade } from './review';
