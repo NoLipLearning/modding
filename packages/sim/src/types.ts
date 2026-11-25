@@ -1,0 +1,143 @@
+import type { CommandId, Incident, Intent, Level, SimEvent, Vec3 } from '@ci/shared';
+import type { Rng } from './rng';
+
+export const TICK_HZ = 30;
+export const DT = 1 / TICK_HZ;
+
+export type Weapon = 0 | 1 | 2; // holstered, pistol, taser
+
+export type PlayerInput = {
+  move: { x: number; z: number };
+  yaw: number;
+  pitch: number;
+  sprint: boolean;
+  crouchToggle: boolean;
+  aim: boolean;
+  fire: boolean;
+  weapon?: Weapon;
+  reload: boolean;
+  flashlightToggle: boolean;
+  command?: CommandId;
+  interact: boolean;
+  aid: boolean;
+  clear: boolean;
+};
+
+export type DriverMode = 'random' | 'asHappened' | Intent;
+export type WorldOpts = { seed: number; driverMode: DriverMode };
+
+export type Officer = {
+  pos: Vec3;
+  vel: Vec3;
+  yaw: number;
+  pitch: number;
+  crouch: boolean;
+  hp: number;
+  alive: boolean;
+  weapon: Weapon;
+  ammo: number;
+  mags: number;
+  taser: number;
+  aimBlend: number;
+  recoil: number;
+  nextShot: number;
+  reloadUntil: number;
+  reloadDoneAt: number;
+  fl: boolean;
+  cuffProg: number;
+  deathT: number;
+  lastFire: boolean;
+  lastInteract: boolean;
+};
+
+export type DriverState =
+  | 'in_car'
+  | 'exiting'
+  | 'standing'
+  | 'reaching'
+  | 'holding'
+  | 'armed'
+  | 'hands_up'
+  | 'kneeling'
+  | 'prone'
+  | 'flee'
+  | 'tased'
+  | 'down'
+  | 'cuffed';
+
+export type Driver = {
+  state: DriverState;
+  t: number;
+  pos: Vec3;
+  yaw: number;
+  hp: number;
+  intent: Intent;
+  compliance: number;
+  lastCmd: number;
+  cmdCount: Record<string, number>;
+  beatAt: number;
+  beatDone: boolean;
+  gunOut: boolean;
+  phoneOut: boolean;
+  fireCd: number;
+  firstShot: number;
+  wounded: boolean;
+  legHits: number;
+  fledOnce: boolean;
+  escaped: boolean;
+  speakAt: number;
+  exitAt: number;
+  aided: boolean;
+  runPhase: number;
+  flinch: number;
+  deadLogged: boolean;
+  bledOut: boolean;
+  pose: number[];
+  blend: number[];
+  doorAngle: number;
+};
+
+export type GroundGun = { visible: boolean; pos: Vec3; ry: number };
+
+export type Mission = {
+  ended: boolean;
+  endAt: number;
+  firstForce: { t: number; kind: string; afterCmd: boolean } | null;
+  cmdTotal: number;
+  cmdReadyAt: number;
+  dispatchIdx: number;
+};
+
+export type Frame = {
+  t: number;
+  officer: {
+    pos: Vec3;
+    yaw: number;
+    pitch: number;
+    crouch: boolean;
+    weapon: Weapon;
+    aimBlend: number;
+    recoil: number;
+    fl: boolean;
+    alive: boolean;
+    hp: number;
+  };
+  driver: { pos: Vec3; yaw: number; pose: number[]; gunOut: boolean; phoneOut: boolean; doorAngle: number };
+  groundGun: GroundGun;
+};
+
+export type World = {
+  t: number;
+  tick: number;
+  seed: number;
+  rng: Rng;
+  level: Level;
+  incident: Incident;
+  opts: WorldOpts;
+  officer: Officer;
+  driver: Driver;
+  groundGun: GroundGun;
+  events: SimEvent[];
+  mission: Mission;
+  frames: Frame[];
+};

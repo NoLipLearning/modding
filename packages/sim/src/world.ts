@@ -1,0 +1,147 @@
+import type { Incident, Intent, Level } from '@ci/shared';
+import { createRng } from './rng';
+import { updateOfficerMovement } from './player';
+import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
+
+function rollIntent(world: World): Intent {
+  const mode = world.opts.driverMode;
+  if (mode === 'asHappened') return world.incident.asHappened.intent;
+  if (mode !== 'random') return mode;
+  const r = world.rng.next();
+  const { fight, comply } = world.incident.intents;
+  return r < fight ? 'fight' : r < fight + comply ? 'comply' : 'flee';
+}
+
+function newOfficer(level: Level): Officer {
+  return {
+    pos: { ...level.points.playerStart },
+    vel: { x: 0, y: 0, z: 0 },
+    yaw: Math.PI,
+    pitch: 0,
+    crouch: false,
+    hp: 100,
+    alive: true,
+    weapon: 1,
+    ammo: 15,
+    mags: 3,
+    taser: 1,
+    aimBlend: 0,
+    recoil: 0,
+    nextShot: 0,
+    reloadUntil: 0,
+    reloadDoneAt: 0,
+    fl: true,
+    cuffProg: 0,
+    deathT: 0,
+    lastFire: false,
+    lastInteract: false,
+  };
+}
+
+function newDriver(level: Level): Driver {
+  return {
+    state: 'in_car',
+    t: 0,
+    pos: { ...level.points.driverSeat },
+    yaw: 0,
+    hp: 100,
+    intent: 'comply',
+    compliance: 20,
+    lastCmd: -99,
+    cmdCount: {},
+    beatAt: 0,
+    beatDone: false,
+    gunOut: false,
+    phoneOut: false,
+    fireCd: 0,
+    firstShot: 1,
+    wounded: false,
+    legHits: 0,
+    fledOnce: false,
+    escaped: false,
+    speakAt: 0,
+    exitAt: 25,
+    aided: false,
+    runPhase: 0,
+    flinch: 0,
+    deadLogged: false,
+    bledOut: false,
+    pose: [],
+    blend: [],
+    doorAngle: 0,
+  };
+}
+
+export function createWorld(level: Level, incident: Incident, opts: WorldOpts): World {
+  const world: World = {
+    t: 0,
+    tick: 0,
+    seed: opts.seed,
+    rng: createRng(opts.seed),
+    level,
+    incident,
+    opts,
+    officer: newOfficer(level),
+    driver: newDriver(level),
+    groundGun: { visible: false, pos: { x: 0, y: 0, z: 0 }, ry: 0 },
+    events: [],
+    mission: { ended: false, endAt: 0, firstForce: null, cmdTotal: 0, cmdReadyAt: 0, dispatchIdx: 0 },
+    frames: [],
+  };
+  const d = world.driver;
+  d.intent = rollIntent(world);
+  const [e0, e1] = incident.roles.driver.exitAfter;
+  d.exitAt = world.rng.range(e0, e1);
+  d.firstShot = world.rng.range(0.7, 1.2);
+  return world;
+}
+
+export function emptyInput(world: World): PlayerInput {
+  return {
+    move: { x: 0, z: 0 },
+    yaw: world.officer.yaw,
+    pitch: world.officer.pitch,
+    sprint: false,
+    crouchToggle: false,
+    aim: false,
+    fire: false,
+    reload: false,
+    flashlightToggle: false,
+    interact: false,
+    aid: false,
+    clear: false,
+  };
+}
+
+/** Advances the simulation by exactly one fixed tick (1/30 s). */
+export function step(world: World, input: PlayerInput): void {
+  world.t += DT;
+  world.tick += 1;
+  updateOfficerMovement(world, input);
+}
+
+/** Short FNV-1a hash of the observable state, for determinism checks. */
+export function stateHash(world: World): string {
+  const o = world.officer;
+  const d = world.driver;
+  const parts = [
+    world.tick,
+    o.pos.x,
+    o.pos.z,
+    o.yaw,
+    o.hp,
+    d.state,
+    d.pos.x,
+    d.pos.z,
+    d.intent,
+    d.exitAt,
+    d.compliance,
+    world.events.length,
+  ].map((v) => (typeof v === 'number' ? v.toFixed(4) : v));
+  let h = 0x811c9dc5;
+  for (const ch of parts.join('|')) {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16);
+}
