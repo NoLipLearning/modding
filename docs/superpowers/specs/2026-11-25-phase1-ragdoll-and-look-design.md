@@ -243,3 +243,94 @@ bodycam post pass.
   (tuned by screenshot and feel, recorded in the JSON).
 - Which specific Poly Haven asset IDs, within the list and budget.
 - Volumetric beam shader details.
+
+---
+
+## 11. Added by the owner: talking to the suspect, things going sideways, audio
+
+Owner's words: commands "aren't on screen once he's finally out of the car and you need
+to interact. Think of a better system for making orders and the randomness of something
+going sideways", plus better audio "and all that good stuff". The owner asked for all of it
+("do it all"). **Build order: ragdolls (§5–6) → interaction (§11.1–11.3) → audio (§11.4) →
+look (§7).** Each stage is its own plan with its own reviews.
+
+### 11.1 Command wheel (Claude's call: option A, Ready-or-Not style)
+- **Hold Q** (or middle mouse) to open a radial wheel in the centre of the screen. While it's
+  open, mouse movement picks a slice instead of turning (the world keeps running in real
+  time). Release to issue it. Number keys 1–8 pick a slice directly.
+- **Tap Q** to give the **smart default**: the best order for the moment, shown in the hint bar.
+- **Context hint bar** (always visible at the bottom while a suspect is near): the suspect's
+  visible cues (e.g. *hands not visible · agitated · in vehicle*), what Q does now, and
+  the X / H / Enter prompts. The Tab help sheet still exists.
+- **Slices change with the situation**, with three sub-wheels:
+  - **Orders** (top level), context-dependent:
+    - Step out of the vehicle
+    - Turn off the engine
+    - Hands on the steering wheel
+    - Show me your hands
+    - Don't move / Stop
+    - Turn around
+    - Walk backwards toward me
+    - Get on your knees
+    - Get on the ground
+    - Drop the weapon
+    - Hands behind your back
+  - **Talk**:
+    - License and registration
+    - Do you have any weapons on you?
+    - Whose car is this?
+    - Calm down, talk to me (de-escalate)
+    - Explain the stop ("You've got a warrant")
+    - You're under arrest
+  - **Restrain**: pat down (search), handcuff. Holding X still cuffs.
+  - **Radio**: request backup, run plate, request EMS, shots fired.
+- The old one-key commands (E, G, T) are removed; Q becomes the wheel. Help, menu and tests
+  are updated to match.
+
+### 11.2 The suspect's hidden mood (sim)
+- New hidden values per run: **fear, anger, panic** (0–100), plus **deception** and the
+  existing intent and compliance.
+- Calm, clear, well-timed orders and **Talk / de-escalation** lower anger and panic.
+- **Over-aggression** raises anger and panic. That means shouting the same order over and
+  over, pointing a gun at someone who is already complying, or getting in his face. High
+  panic or anger can **flip intent** (comply → flee, flee → fight) through the twist system.
+- Answers to Talk lines depend on mood and truthfulness: lying, refusing, stalling, or
+  cooperating. They come back as `speak` events, so captions, the incident video and the
+  review all see them.
+- The review gains procedure items: explained the reason for the stop, asked about weapons,
+  patted down before transport, used de-escalation, and over-aggression (penalised).
+
+### 11.3 "Going sideways": twists (incident-template data)
+- Each incident template lists **twists** with odds and preconditions, in the same style as
+  the reach beat. At the start the sim **secretly rolls 0–2 twists** (seeded). In "As it
+  happened" mode they're pinned to the real call's twist.
+- Twists for the traffic stop (single suspect):
+  - **Waistband gun**: the gun is on his body, not in the car. A pat-down finds it, or he
+    pulls it later.
+  - **Pull away during cuffing**: may then flee or fight.
+  - **Bolt during the pat-down**.
+  - **Fake surrender**: hands up, then a sudden reach.
+  - **Stalling in the car**: won't get out, needs repeated orders or explaining the stop.
+  - **Lies about the car**: "running the plate" on the radio reveals the mismatch, which
+    raises his panic.
+- Every twist fires only if its preconditions still hold (Faithfulness rule), and is
+  logged as an event, so the incident video can narrate it ("While being handcuffed, the
+  driver pulls away").
+- **Not in this stage:** a passenger or second person. That needs multi-character AI and
+  comes with civilians in Phase 2.
+
+### 11.4 Audio
+- **Spatial sound**: every sound is placed in 3D (stereo pan + distance falloff) relative
+  to the chest camera.
+- **Voices**: pre-generated voice lines (local TTS, run once by a build script) if a free
+  offline TTS model is reachable from the cloud session. Otherwise browser speech stays.
+  Either way, the radio voices get a radio filter (band-pass, squelch, crackle) when
+  pre-generated.
+- **More sound effects**:
+  - car door open and slam, engine idle near the cars
+  - footsteps that change with the surface (asphalt / gravel / grass)
+  - cuff ratchet, taser crackle for the whole tase
+  - ear-ringing and muffled hearing after nearby gunshots, heavy breathing when hurt
+  - distant ambience (dog bark, far traffic, radio chatter)
+  - the bodycam mic's clipping kept
+- 1B replaces synthesized sounds with recorded CC0 ones once the owner's downloads arrive.
