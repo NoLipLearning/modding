@@ -1,0 +1,8 @@
+{
+  "name": "@ci/sim",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {"@ci/shared":"*"}
+}

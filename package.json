@@ -1,0 +1,25 @@
+{
+  "name": "critical-incident",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/shared", "packages/sim", "packages/director", "packages/client"],
+  "scripts": {
+    "dev": "npm run dev -w @ci/client",
+    "build": "npm run build -w @ci/client",
+    "preview": "npm run preview -w @ci/client",
+    "test": "vitest run",
+    "test:e2e": "npm run test:e2e -w @ci/client",
+    "lint": "eslint . && prettier --check \"packages/*/src/**/*.ts\" \"packages/*/test/**/*.ts\"",
+    "format": "prettier --write \"packages/*/src/**/*.ts\" \"packages/*/test/**/*.ts\" \"packages/*/e2e/**/*.ts\"",
+    "typecheck": "tsc -b packages/shared packages/sim packages/director packages/client",
+    "artifact": "node tools/build-artifact.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.15.0",
+    "prettier": "3.10.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

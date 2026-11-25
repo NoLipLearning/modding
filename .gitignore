@@ -1,0 +1,7 @@
+node_modules/
+dist/
+artifact/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.superpowers/
