@@ -1,0 +1,227 @@
+import type { Aabb2, Box } from '@ci/shared';
+import type { Rng } from '../rng';
+import { CONSTRAINTS, ITERATIONS, P, PARTICLE_COUNT, PARTICLE_RADIUS, SUBSTEPS, type Ragdoll } from './body';
+
+const GRAVITY = 9.8;
+const GROUND_FRICTION = 0.35;
+const BOX_FRICTION = 0.25;
+/** Max push-out per substep, so deep overlaps ease out instead of exploding. */
+const MAX_PUSH = 0.03;
+const SLEEP_MOVE = 0.002;
+const SLEEP_TIME = 0.5;
+const NEARBY = 4;
+
+/** Moves a and b toward `target` apart; `wa`/`wb` are inverse masses (grounded particles move less). */
+function solveDistance(pos: Float64Array, a: number, b: number, target: number, wa = 1, wb = 1): void {
+  const dx = pos[b * 3]! - pos[a * 3]!;
+  const dy = pos[b * 3 + 1]! - pos[a * 3 + 1]!;
+  const dz = pos[b * 3 + 2]! - pos[a * 3 + 2]!;
+  const d = Math.hypot(dx, dy, dz);
+  const w = wa + wb;
+  if (d < 1e-9 || w <= 0) return;
+  const k = (d - target) / d / w;
+  pos[a * 3]! += dx * k * wa;
+  pos[a * 3 + 1]! += dy * k * wa;
+  pos[a * 3 + 2]! += dz * k * wa;
+  pos[b * 3]! -= dx * k * wb;
+  pos[b * 3 + 1]! -= dy * k * wb;
+  pos[b * 3 + 2]! -= dz * k * wb;
+}
+
+/** Inverse mass for a particle: ones resting on the ground are 5× heavier so bones and floor agree. */
+const GROUNDED_WEIGHT = 0.2;
+
+function solveConstraints(rd: Ragdoll, stiff: boolean, contact: Uint8Array): void {
+  const pos = rd.pos;
+  const loose = rd.style.limitLoose;
+  const w = (i: number) => (contact[i]! & 1 ? GROUNDED_WEIGHT : 1);
+  for (let i = 0; i < CONSTRAINTS.length; i++) {
+    const c = CONSTRAINTS[i]!;
+    if (c.kind !== 'limit' || stiff) {
+      solveDistance(pos, c.a, c.b, rd.rest[i]!, w(c.a), w(c.b));
+      continue;
+    }
+    const d = Math.hypot(
+      pos[c.b * 3]! - pos[c.a * 3]!,
+      pos[c.b * 3 + 1]! - pos[c.a * 3 + 1]!,
+      pos[c.b * 3 + 2]! - pos[c.a * 3 + 2]!,
+    );
+    const lo = c.min * (1 - loose) * rd.ref[i]!;
+    const hi = c.max * (1 + loose * 0.25) * rd.ref[i]!;
+    if (d < lo) solveDistance(pos, c.a, c.b, lo, w(c.a), w(c.b));
+    else if (d > hi) solveDistance(pos, c.a, c.b, hi, w(c.a), w(c.b));
+  }
+}
+
+/** Pulls both hands together behind the lower back (cuffed). */
+function handsBehind(rd: Ragdoll): void {
+  const p = rd.pos;
+  const v = (i: number) => ({ x: p[i * 3]!, y: p[i * 3 + 1]!, z: p[i * 3 + 2]! });
+  const pel = v(P.pelvis);
+  const nk = v(P.neck);
+  const sL = v(P.shoulderL);
+  const sR = v(P.shoulderR);
+  let yx = nk.x - pel.x,
+    yy = nk.y - pel.y,
+    yz = nk.z - pel.z;
+  const yl = Math.hypot(yx, yy, yz) || 1;
+  yx /= yl;
+  yy /= yl;
+  yz /= yl;
+  let xx = sL.x - sR.x,
+    xy = sL.y - sR.y,
+    xz = sL.z - sR.z;
+  const xl = Math.hypot(xx, xy, xz) || 1;
+  xx /= xl;
+  xy /= xl;
+  xz /= xl;
+  // front = X × Y; behind = -front
+  const fx = xy * yz - xz * yy,
+    fy = xz * yx - xx * yz,
+    fz = xx * yy - xy * yx;
+  const tx = pel.x - fx * 0.15 + yx * 0.1,
+    ty = pel.y - fy * 0.15 + yy * 0.1,
+    tz = pel.z - fz * 0.15 + yz * 0.1;
+  for (const h of [P.handL, P.handR]) {
+    p[h * 3]! += (tx - p[h * 3]!) * 0.15;
+    p[h * 3 + 1]! += (ty - p[h * 3 + 1]!) * 0.15;
+    p[h * 3 + 2]! += (tz - p[h * 3 + 2]!) * 0.15;
+  }
+}
+
+/**
+ * Pushes particles out of the ground, nearby boxes and the level bounds. Runs inside the
+ * constraint loop so bones and collisions settle together. Box push-out is budgeted per
+ * substep (`budget`), so deep overlaps ease out instead of exploding. Records contacts so
+ * friction and bounce are applied once per substep.
+ */
+function collide(
+  rd: Ragdoll,
+  boxes: readonly Box[],
+  bounds: Aabb2,
+  budget: Float64Array,
+  contact: Uint8Array,
+): void {
+  const pos = rd.pos;
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    const r = PARTICLE_RADIUS[i]!;
+    const o = i * 3;
+    for (const b of boxes) {
+      if (budget[i]! <= 0) break;
+      const lx = b.center.x - b.half.x - r,
+        hx = b.center.x + b.half.x + r;
+      const ly = b.center.y - b.half.y - r,
+        hy = b.center.y + b.half.y + r;
+      const lz = b.center.z - b.half.z - r,
+        hz = b.center.z + b.half.z + r;
+      const x = pos[o]!,
+        y = pos[o + 1]!,
+        z = pos[o + 2]!;
+      if (x <= lx || x >= hx || y <= ly || y >= hy || z <= lz || z >= hz) continue;
+      const pens = [x - lx, hx - x, y - ly, hy - y, z - lz, hz - z];
+      // Never push down through a box that sits on the ground (it would pin the particle against the floor).
+      if (ly <= r + 1e-6) pens[2] = Infinity;
+      let m = 0;
+      for (let k = 1; k < 6; k++) if (pens[k]! < pens[m]!) m = k;
+      const amount = Math.min(pens[m]!, budget[i]!);
+      budget[i]! -= amount;
+      pos[o + (m >> 1)]! += m % 2 === 0 ? -amount : amount;
+      contact[i] = contact[i]! | 2;
+    }
+    if (pos[o + 1]! < r) {
+      pos[o + 1] = r;
+      contact[i] = contact[i]! | 1;
+    }
+    pos[o] = Math.min(bounds.maxX - r, Math.max(bounds.minX + r, pos[o]!));
+    pos[o + 2] = Math.min(bounds.maxZ - r, Math.max(bounds.minZ + r, pos[o + 2]!));
+  }
+}
+
+/** Friction on contacts; bounce off the ground. Once per substep. */
+function contactResponse(rd: Ragdoll, contact: Uint8Array): void {
+  const { pos, prev } = rd;
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    const c = contact[i]!;
+    if (!c) continue;
+    const o = i * 3;
+    const f = c & 1 ? GROUND_FRICTION : BOX_FRICTION;
+    prev[o] = pos[o]! - (pos[o]! - prev[o]!) * (1 - f);
+    prev[o + 2] = pos[o + 2]! - (pos[o + 2]! - prev[o + 2]!) * (1 - f);
+    if (c & 1) {
+      const vy = pos[o + 1]! - prev[o + 1]!;
+      prev[o + 1] = vy < 0 ? pos[o + 1]! + vy * rd.style.bounce : pos[o + 1]!;
+    } else {
+      prev[o + 1] = pos[o + 1]! - (pos[o + 1]! - prev[o + 1]!) * (1 - f);
+    }
+  }
+}
+
+/** Advances the ragdoll by one tick `dt` at sim time `t` (substeps, constraints, collisions, sleep). */
+export function stepRagdoll(
+  rd: Ragdoll,
+  dt: number,
+  t: number,
+  colliders: readonly Box[],
+  bounds: Aabb2,
+  _rng: Rng,
+): void {
+  if (rd.sleeping) return;
+  const { pos, prev, style } = rd;
+  const h = dt / SUBSTEPS;
+  const px = pos[P.pelvis * 3]!,
+    pz = pos[P.pelvis * 3 + 2]!;
+  const boxes = colliders.filter(
+    (b) => Math.abs(b.center.x - px) - b.half.x < NEARBY && Math.abs(b.center.z - pz) - b.half.z < NEARBY,
+  );
+  const stiff = t < rd.stiffUntil;
+  const maxStep = style.maxSpeed * h;
+  const budget = new Float64Array(PARTICLE_COUNT);
+  const contact = new Uint8Array(PARTICLE_COUNT);
+  for (let s = 0; s < SUBSTEPS; s++) {
+    for (let o = 0; o < pos.length; o += 3) {
+      let vx = (pos[o]! - prev[o]!) * style.damping;
+      let vy = (pos[o + 1]! - prev[o + 1]!) * style.damping - GRAVITY * style.gravity * h * h;
+      let vz = (pos[o + 2]! - prev[o + 2]!) * style.damping;
+      const v = Math.hypot(vx, vy, vz);
+      if (v > maxStep) {
+        const k = maxStep / v;
+        vx *= k;
+        vy *= k;
+        vz *= k;
+      }
+      prev[o] = pos[o]!;
+      prev[o + 1] = pos[o + 1]!;
+      prev[o + 2] = pos[o + 2]!;
+      pos[o]! += vx;
+      pos[o + 1]! += vy;
+      pos[o + 2]! += vz;
+    }
+    budget.fill(MAX_PUSH);
+    contact.fill(0);
+    // A rigid (tased) body needs more solver passes to hold its shape exactly.
+    const iterations = stiff ? ITERATIONS * 4 : ITERATIONS;
+    for (let it = 0; it < iterations; it++) {
+      solveConstraints(rd, stiff, contact);
+      if (rd.handsBehind) handsBehind(rd);
+      collide(rd, boxes, bounds, budget, contact);
+    }
+    contactResponse(rd, contact);
+  }
+  let moved = 0;
+  for (let o = 0; o < pos.length; o += 3)
+    moved = Math.max(
+      moved,
+      Math.hypot(
+        pos[o]! - rd.lastTick[o]!,
+        pos[o + 1]! - rd.lastTick[o + 1]!,
+        pos[o + 2]! - rd.lastTick[o + 2]!,
+      ),
+    );
+  rd.lastTick.set(pos);
+  rd.calmTime = moved < SLEEP_MOVE && !stiff ? rd.calmTime + dt : 0;
+  if (rd.calmTime >= SLEEP_TIME) {
+    rd.sleeping = true;
+    rd.settledOnce = true;
+    prev.set(pos);
+  }
+}

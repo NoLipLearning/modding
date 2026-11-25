@@ -12,3 +12,18 @@ export { threatNow, officerEye, officerForward } from './combat';
 export { canAid, canClear, canCuff, canSecure, canTakedown } from './interactions';
 export { toRecording, recordFrame, type Recording } from './recorder';
 export { computeReview, type Review, type Grade } from './review';
+export {
+  P,
+  PARTICLE_COUNT,
+  PARTICLE_RADIUS,
+  BONES,
+  CONSTRAINTS,
+  createRagdoll,
+  particlesFromSkeleton,
+  type Ragdoll,
+  type Constraint,
+} from './ragdoll/body';
+export { stepRagdoll } from './ragdoll/solver';
+export { applyImpulse, twitch } from './ragdoll/forces';
+export { ragdollSkeleton } from './ragdoll/skeleton';
+export { DEFAULT_RAGDOLL_STYLE } from './ragdoll/styles';
