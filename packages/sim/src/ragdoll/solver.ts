@@ -46,8 +46,9 @@ function solveConstraints(rd: Ragdoll, stiff: boolean, contact: Uint8Array): voi
       pos[c.b * 3 + 1]! - pos[c.a * 3 + 1]!,
       pos[c.b * 3 + 2]! - pos[c.a * 3 + 2]!,
     );
-    const lo = c.min * (1 - loose) * rd.ref[i]!;
-    const hi = c.max * (1 + loose * 0.25) * rd.ref[i]!;
+    const l = c.loosen === false ? 0 : loose;
+    const lo = c.min * (1 - l) * rd.ref[i]!;
+    const hi = c.max * (1 + l * 0.25) * rd.ref[i]!;
     if (d < lo) solveDistance(pos, c.a, c.b, lo, w(c.a), w(c.b));
     else if (d > hi) solveDistance(pos, c.a, c.b, hi, w(c.a), w(c.b));
   }

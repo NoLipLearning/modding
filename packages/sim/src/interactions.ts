@@ -2,6 +2,7 @@ import { dist2d } from '@ci/shared';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { noteForce } from './combat';
 import { endMission } from './mission';
+import { startRagdoll } from './ragdoll/control';
 import { DT, type DriverState, type PlayerInput, type World } from './types';
 
 const TAKEDOWN_CHANCE: Partial<Record<DriverState, number>> = {
@@ -45,6 +46,7 @@ function takedown(world: World): void {
   if (world.rng.next() < chance) {
     dropGun(world);
     d.phoneOut = false;
+    startRagdoll(world, 'takedown');
     setState(world, 'prone');
     world.events.push({ t: world.t, type: 'takedown', ok: true });
     driverSay(world, 'Get off me!', true);

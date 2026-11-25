@@ -8,7 +8,9 @@
     "spin": 0.2,
     "twitch": 0.6,
     "stiffDuration": 0.7,
-    "maxSpeed": 9
+    "maxSpeed": 9,
+    "dramaChance": 0.15,
+    "dramaBoost": 2.2
   },
   "floppy": {
     "impulse": 1.8,
@@ -19,7 +21,9 @@
     "spin": 0.6,
     "twitch": 1.0,
     "stiffDuration": 0.9,
-    "maxSpeed": 12
+    "maxSpeed": 12,
+    "dramaChance": 0.3,
+    "dramaBoost": 2.6
   },
   "ridiculous": {
     "impulse": 3.5,
@@ -30,6 +34,8 @@
     "spin": 1.6,
     "twitch": 2.2,
     "stiffDuration": 1.6,
-    "maxSpeed": 18
+    "maxSpeed": 18,
+    "dramaChance": 0.6,
+    "dramaBoost": 3.2
   }
 }

@@ -1,6 +1,7 @@
 import { IncidentSchema, LevelSchema } from '@ci/shared';
 import levelJson from '../../../content/levels/route9.json';
 import incidentJson from '../../../content/incidents/traffic-stop.json';
+import { expect } from 'vitest';
 import { createWorld, emptyInput, step, type PlayerInput, type World, type WorldOpts } from '../src/index';
 
 export const level = LevelSchema.parse(levelJson);
@@ -39,4 +40,25 @@ export function runUntil(
     step(world, { ...emptyInput(world), ...input(world) });
   }
   return pred(world);
+}
+
+/** Driver out of the car with the reach beat fired now; returns once he is in `state`. */
+export function driverReady(
+  intent: 'fight' | 'comply' | 'flee',
+  state: 'armed' | 'holding',
+  opts: Partial<WorldOpts> = {},
+): World {
+  const w = makeWorld({ driverMode: intent, ...opts });
+  w.officer.pos = { x: -2.6, y: 0, z: 3.5 };
+  w.driver.exitAt = 0;
+  runUntil(w, (x) => x.driver.state === 'standing', 5);
+  w.driver.beatAt = w.t;
+  expect(runUntil(w, (x) => x.driver.state === state, 4)).toBe(true);
+  return w;
+}
+
+/** Aims for 0.6 s, then pulls the trigger once. */
+export function aimAndFire(w: World, weapon: 1 | 2 = 1): void {
+  for (let i = 0; i < 18; i++) step(w, { ...emptyInput(w), ...aimAtDriver(w), aim: true, weapon });
+  step(w, { ...emptyInput(w), ...aimAtDriver(w), aim: true, weapon, fire: true });
 }

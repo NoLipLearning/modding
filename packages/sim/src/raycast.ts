@@ -1,6 +1,7 @@
 import { dot, normalize, sub, type Vec3, type Zone } from '@ci/shared';
 import { applyT, forwardKinematics, hitVolumes, type Skeleton } from './skeleton';
-import type { World } from './types';
+import type { Frame, World } from './types';
+import { ragdollSkeleton } from './ragdoll/skeleton';
 
 export type RayHit =
   | { kind: 'driver'; zone: Zone; part: number; local: Vec3; p: Vec3; n: Vec3; dist: number }
@@ -75,8 +76,15 @@ function rayBox(ro: Vec3, rd: Vec3, c: Vec3, h: Vec3): { t: number; n: Vec3 } | 
   return tmin >= 0 ? { t: tmin, n } : null;
 }
 
+/** The driver's body: ragdoll frames while ragdolled, else the animated pose. */
 export function driverSkeleton(world: World): Skeleton {
-  return forwardKinematics(world.driver.pose, world.driver.pos, world.driver.yaw);
+  const d = world.driver;
+  return d.ragdoll ? ragdollSkeleton(d.ragdoll) : forwardKinematics(d.pose, d.pos, d.yaw);
+}
+
+/** The driver's body as recorded in a frame (replay). */
+export function driverSkeletonFromFrame(fd: Frame['driver']): Skeleton {
+  return fd.ragdoll ? ragdollSkeleton(fd.ragdoll) : forwardKinematics(fd.pose, fd.pos, fd.yaw);
 }
 
 /** Casts against the driver's body parts, the level's colliders and the ground plane (y = 0). */

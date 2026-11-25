@@ -37,6 +37,7 @@ export function recordFrame(world: World): void {
       gunOut: d.gunOut,
       phoneOut: d.phoneOut,
       doorAngle: d.doorAngle,
+      ragdoll: d.ragdoll ? Array.from(d.ragdoll.pos) : null,
     },
     groundGun: { visible: world.groundGun.visible, pos: { ...world.groundGun.pos }, ry: world.groundGun.ry },
   });

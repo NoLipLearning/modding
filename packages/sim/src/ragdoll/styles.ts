@@ -11,4 +11,6 @@ export const DEFAULT_RAGDOLL_STYLE: RagdollStyle = {
   twitch: 1.0,
   stiffDuration: 0.9,
   maxSpeed: 12,
+  dramaChance: 0.3,
+  dramaBoost: 2.6,
 };

@@ -27,3 +27,13 @@ export { stepRagdoll } from './ragdoll/solver';
 export { applyImpulse, twitch } from './ragdoll/forces';
 export { ragdollSkeleton } from './ragdoll/skeleton';
 export { DEFAULT_RAGDOLL_STYLE } from './ragdoll/styles';
+export {
+  startRagdoll,
+  shotPush,
+  updateRagdollFollow,
+  PART_TO_PARTICLE,
+  WEAPON_POWER,
+  type RagdollKind,
+  type WeaponKind,
+} from './ragdoll/control';
+export { driverSkeletonFromFrame } from './raycast';

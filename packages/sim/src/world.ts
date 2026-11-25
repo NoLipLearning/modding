@@ -77,6 +77,12 @@ function newDriver(level: Level): Driver {
     pose: POSES.sit.slice(),
     blend: POSES.sit.slice(),
     doorAngle: 0,
+    ragdoll: null,
+    ragdolled: false,
+    settledLogged: false,
+    prevPose: POSES.sit.slice(),
+    prevPos: { ...level.points.driverSeat },
+    prevYaw: 0,
   };
 }
 
@@ -86,6 +92,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     tick: 0,
     seed: opts.seed,
     rng: createRng(opts.seed),
+    rngFx: createRng((opts.seed ^ 0x5bd1e995) >>> 0),
     level,
     incident,
     opts,
@@ -159,6 +166,9 @@ export function stateHash(world: World): string {
     d.exitAt,
     d.compliance,
     world.events.length,
+    d.ragdoll ? d.ragdoll.pos[6]! : -1,
+    d.ragdoll ? d.ragdoll.pos[7]! : -1,
+    d.ragdoll ? d.ragdoll.pos[8]! : -1,
   ].map((v) => (typeof v === 'number' ? v.toFixed(4) : v));
   let h = 0x811c9dc5;
   for (const ch of parts.join('|')) {

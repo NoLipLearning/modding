@@ -55,6 +55,10 @@ export const RagdollStyleSchema = z.object({
   twitch: z.number(),
   stiffDuration: z.number(),
   maxSpeed: z.number(),
+  /** Chance (0-1) that a hit gets an over-the-top reaction. */
+  dramaChance: z.number().min(0).max(1),
+  /** Impulse multiplier for an over-the-top reaction. */
+  dramaBoost: z.number().min(1),
 });
 
 export const RagdollStylesSchema = z.object({

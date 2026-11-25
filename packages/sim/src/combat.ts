@@ -3,6 +3,7 @@ import { apply } from './skeleton';
 import { driverSkeleton, raycast, type RayHit } from './raycast';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { endMission } from './mission';
+import { shotPush, startRagdoll } from './ragdoll/control';
 import type { World } from './types';
 
 const DAMAGE: Record<Zone, number> = { head: 160, torso: 42, arm: 20, leg: 26 };
@@ -54,18 +55,29 @@ function noteForce(world: World, kind: string): void {
     world.mission.firstForce = { t: world.t, kind, afterCmd: world.mission.cmdTotal > 0 };
 }
 
-export function damageDriver(world: World, zone: Zone): void {
+/**
+ * Applies a hit's damage and its reaction: flinch, knock-down, or death. Knock-downs and deaths
+ * turn the driver into a ragdoll thrown along the shot (`hit`); hits on an already ragdolled
+ * body jolt it.
+ */
+export function damageDriver(world: World, zone: Zone, hit?: { part: number; dir: Vec3 }): void {
   const d = world.driver;
   d.hp -= DAMAGE[zone];
   d.wounded = true;
   d.flinch = 0.3;
+  const push = (fall: boolean) => (hit ? shotPush(world, zone, hit.part, hit.dir, fall) : undefined);
+  const jolt = () => d.ragdoll && startRagdoll(world, 'shot', push(false));
   if (d.hp <= 0) {
-    if (d.deadLogged) return;
+    if (d.deadLogged) {
+      jolt();
+      return;
+    }
     d.deadLogged = true;
     dropGun(world);
     d.phoneOut = false;
+    const ragdoll = startRagdoll(world, 'shot', push(false));
     setState(world, 'down');
-    world.events.push({ t: world.t, type: 'down', pos: chestPos(world), dead: true, ragdoll: false });
+    world.events.push({ t: world.t, type: 'down', pos: chestPos(world), dead: true, ragdoll });
     return;
   }
   driverSay(world, zone === 'leg' ? 'Aah! My leg!' : 'Aah!', true);
@@ -73,15 +85,22 @@ export function damageDriver(world: World, zone: Zone): void {
   if (zone === 'leg') d.legHits += 1;
   if (d.state === 'armed' && d.gunOut) return;
   if (d.state === 'flee' && zone !== 'leg' && d.hp > 45) return;
-  if (d.state === 'down') return;
+  if (d.state === 'down') {
+    jolt();
+    return;
+  }
   if (d.hp < 50) {
     d.phoneOut = false;
+    const ragdoll = startRagdoll(world, 'shot', push(false));
     setState(world, 'down');
-    world.events.push({ t: world.t, type: 'down', pos: chestPos(world), dead: false, ragdoll: false });
+    world.events.push({ t: world.t, type: 'down', pos: chestPos(world), dead: false, ragdoll });
   } else if (d.state !== 'cuffed' && d.state !== 'prone') {
     d.phoneOut = false;
+    const ragdoll = startRagdoll(world, 'fall', push(true));
     setState(world, 'prone');
-    world.events.push({ t: world.t, type: 'fall', pos: chestPos(world), ragdoll: false });
+    world.events.push({ t: world.t, type: 'fall', pos: chestPos(world), ragdoll });
+  } else {
+    jolt();
   }
 }
 
@@ -129,7 +148,7 @@ export function officerFire(world: World): void {
       state: world.driver.state,
       hit: toHit(hit),
     });
-    if (hit?.kind === 'driver') damageDriver(world, hit.zone);
+    if (hit?.kind === 'driver') damageDriver(world, hit.zone, { part: hit.part, dir });
   } else if (o.weapon === 2) {
     if (o.taser <= 0) {
       o.nextShot = world.t + 0.25;
@@ -147,6 +166,7 @@ export function officerFire(world: World): void {
     if (hitDriver) {
       dropGun(world);
       world.driver.phoneOut = false;
+      startRagdoll(world, 'tase');
       setState(world, 'tased');
       world.events.push({ t: world.t, type: 'tased' });
       driverSay(world, 'Aaagh!', true);

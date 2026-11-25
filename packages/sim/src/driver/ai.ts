@@ -4,6 +4,7 @@ import { endMission, radio } from '../mission';
 import { DT, type DriverState, type World } from '../types';
 import { LINES } from './lines';
 import { aimedAtDriver, driverSay, dropPhone, setState, startExit } from './actions';
+import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
 
 export type DriverHooks = { fire(world: World): void };
 
@@ -51,6 +52,9 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   const o = world.officer;
   const pts = world.level.points;
   const prevT = d.t;
+  d.prevPose = d.pose.slice();
+  d.prevPos = { ...d.pos };
+  d.prevYaw = d.yaw;
   d.t += DT;
   d.flinch = Math.max(0, d.flinch - DT);
   const dist = dist2d(o.pos, d.pos);
@@ -151,7 +155,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     case 'prone':
       target = POSES.prone;
       poseRate = 5;
-      if (d.intent === 'flee' && !d.fledOnce && !d.wounded && dist > 5 && d.t > 6) {
+      // A ragdolled (tased / tackled / shot) driver never gets back up.
+      if (d.intent === 'flee' && !d.fledOnce && !d.wounded && !d.ragdolled && dist > 5 && d.t > 6) {
         d.fledOnce = true;
         setState(world, 'flee');
         world.events.push({ t: world.t, type: 'flee' });
@@ -175,8 +180,9 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       yawT = Math.atan2(dx, dz);
       d.runPhase += DT * 11;
       if (d.legHits >= 1 && world.rng.next() < DT * 1.5) {
+        const ragdoll = startRagdoll(world, 'fall');
         setState(world, 'prone');
-        world.events.push({ t: world.t, type: 'fall', pos: { ...d.pos }, ragdoll: false });
+        world.events.push({ t: world.t, type: 'fall', pos: { ...d.pos }, ragdoll });
       }
       if (dist > 60 && !d.escaped) {
         d.escaped = true;
@@ -210,6 +216,10 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       break;
   }
   if (d.state !== 'in_car' && d.state !== 'exiting') checkBeat(world);
+  if (d.ragdoll) {
+    updateRagdollFollow(world);
+    return;
+  }
 
   d.yaw = wrapAngle(d.yaw + wrapAngle(yawT - d.yaw) * (1 - Math.exp(-yawRate * DT)));
   for (let i = 0; i < target.length; i++) d.blend[i] = damp(d.blend[i] ?? 0, target[i] ?? 0, poseRate, DT);

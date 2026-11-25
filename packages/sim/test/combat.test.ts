@@ -1,26 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import type { SimEvent } from '@ci/shared';
 import { emptyInput, step, type World } from '../src/index';
-import { aimAtDriver, makeWorld, run, runUntil } from './helpers';
+import { aimAndFire, aimAtDriver, driverReady, makeWorld, run, runUntil } from './helpers';
 
 const shots = (w: World) =>
   w.events.filter((e): e is Extract<SimEvent, { type: 'shot' }> => e.type === 'shot' && e.by === 'officer');
-
-function driverReady(intent: 'fight' | 'comply' | 'flee', state: 'armed' | 'holding'): World {
-  const w = makeWorld({ driverMode: intent });
-  w.officer.pos = { x: -2.6, y: 0, z: 3.5 };
-  w.driver.exitAt = 0;
-  runUntil(w, (x) => x.driver.state === 'standing', 5);
-  w.driver.beatAt = w.t;
-  expect(runUntil(w, (x) => x.driver.state === state, 4)).toBe(true);
-  return w;
-}
-
-/** Aims for 0.6 s, then pulls the trigger once. */
-function aimAndFire(w: World, weapon: 1 | 2 = 1): void {
-  for (let i = 0; i < 18; i++) step(w, { ...emptyInput(w), ...aimAtDriver(w), aim: true, weapon });
-  step(w, { ...emptyInput(w), ...aimAtDriver(w), aim: true, weapon, fire: true });
-}
 
 describe('justification', () => {
   test('a round fired at a driver holding a phone is unjustified', () => {

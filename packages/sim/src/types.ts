@@ -1,4 +1,5 @@
-import type { CommandId, Incident, Intent, Level, SimEvent, Vec3 } from '@ci/shared';
+import type { CommandId, Incident, Intent, Level, RagdollStyle, SimEvent, Vec3 } from '@ci/shared';
+import type { Ragdoll } from './ragdoll/body';
 import type { Rng } from './rng';
 
 export const TICK_HZ = 30;
@@ -24,7 +25,7 @@ export type PlayerInput = {
 };
 
 export type DriverMode = 'random' | 'asHappened' | Intent;
-export type WorldOpts = { seed: number; driverMode: DriverMode };
+export type WorldOpts = { seed: number; driverMode: DriverMode; ragdoll?: RagdollStyle };
 
 export type Officer = {
   pos: Vec3;
@@ -96,6 +97,15 @@ export type Driver = {
   pose: number[];
   blend: number[];
   doorAngle: number;
+  /** Active ragdoll body (null while animated). */
+  ragdoll: Ragdoll | null;
+  /** Once true the driver never gets back up. */
+  ragdolled: boolean;
+  settledLogged: boolean;
+  /** Last tick's animated body, so a ragdoll starts with the body's motion. */
+  prevPose: number[];
+  prevPos: Vec3;
+  prevYaw: number;
 };
 
 export type GroundGun = { visible: boolean; pos: Vec3; ry: number };
@@ -125,7 +135,16 @@ export type Frame = {
     alive: boolean;
     hp: number;
   };
-  driver: { pos: Vec3; yaw: number; pose: number[]; gunOut: boolean; phoneOut: boolean; doorAngle: number };
+  driver: {
+    pos: Vec3;
+    yaw: number;
+    pose: number[];
+    gunOut: boolean;
+    phoneOut: boolean;
+    doorAngle: number;
+    /** 45 particle floats while ragdolled, else null. */
+    ragdoll: number[] | null;
+  };
   groundGun: GroundGun;
 };
 
@@ -134,6 +153,8 @@ export type World = {
   tick: number;
   seed: number;
   rng: Rng;
+  /** Cosmetic randomness (ragdoll drama, twitches) kept apart so it can never change outcomes. */
+  rngFx: Rng;
   level: Level;
   incident: Incident;
   opts: WorldOpts;
