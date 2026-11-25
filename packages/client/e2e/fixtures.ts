@@ -4,8 +4,16 @@ import { test as base, expect, type Page } from '@playwright/test';
 export type TestWorld = {
   t: number;
   officer: { pos: { x: number; z: number }; hp: number; yaw: number };
-  driver: { state: string; pos: { x: number; z: number }; exitAt: number; beatAt: number };
+  driver: {
+    state: string;
+    pos: { x: number; z: number };
+    exitAt: number;
+    beatAt: number;
+    ragdoll: object | null;
+  };
+  events: { t: number; type: string }[];
 };
+type P3 = { x: number; y: number; z: number };
 export type CI = {
   start(o: object): void;
   advance(s: number): void;
@@ -15,6 +23,8 @@ export type CI = {
   paused(): boolean;
   stats(): { decals: number; events: number };
   videoAdvance(s: number): void;
+  driverPelvis(): P3 | null;
+  viewDriverHips(): P3;
   video(): {
     phase: string;
     t: number;
@@ -24,6 +34,7 @@ export type CI = {
     frozen: string | null;
     damage: number;
     nextFreeze: number | null;
+    frameDriverPelvis: P3 | null;
   };
 };
 declare global {
