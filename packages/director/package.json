@@ -4,5 +4,8 @@
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
-  "dependencies": {"@ci/shared":"*","@ci/sim":"*"}
+  "dependencies": {
+    "@ci/shared": "*",
+    "@ci/sim": "*"
+  }
 }
