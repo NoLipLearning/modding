@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Level } from '@ci/shared';
+import { ASSET_URLS, loadModel } from './assets';
 import { buildCar, type CarParams, type CarView } from './car';
 import { mesh, noiseTex, std } from './materials';
 
@@ -173,6 +174,15 @@ export function buildLevelView(level: Level, maxAniso: number): LevelView {
   groundGun.castShadow = true;
   scene.add(groundGun);
   const lightMats = (patrol as CarView).lightMats!;
+
+  // A brick corner building from the Downtown City kit across the road, past the fence. Visual
+  // only (no collider). Loads in the background; the scene works without it.
+  void loadModel(ASSET_URLS.buildingSmall, maxAniso).then((building) => {
+    if (!building) return;
+    building.position.set(26, 0, 18);
+    building.rotation.y = Math.PI / 2;
+    scene.add(building);
+  });
 
   return {
     scene,

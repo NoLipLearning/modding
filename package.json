@@ -12,7 +12,8 @@
     "lint": "eslint . && prettier --check \"packages/*/src/**/*.ts\" \"packages/*/test/**/*.ts\"",
     "format": "prettier --write \"packages/*/src/**/*.ts\" \"packages/*/test/**/*.ts\" \"packages/*/e2e/**/*.ts\"",
     "typecheck": "tsc -b packages/shared packages/sim packages/director packages/client",
-    "artifact": "node tools/build-artifact.mjs"
+    "artifact": "node tools/build-artifact.mjs",
+    "assets:import": "node tools/import-assets.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
