@@ -1,16 +1,30 @@
+import type { RagdollStyleName } from '@ci/shared';
 import type { DriverMode } from '@ci/sim';
 import type { Quality } from './quality';
 
 export type GoreLevel = 'full' | 'reduced' | 'off';
-export type Settings = { gore: GoreLevel; driver: DriverMode; sens: number; quality: Quality };
+export type Settings = {
+  gore: GoreLevel;
+  driver: DriverMode;
+  sens: number;
+  quality: Quality;
+  ragdoll: RagdollStyleName;
+};
 
 export const GORE_AMOUNT: Record<GoreLevel, number> = { full: 1, reduced: 0.35, off: 0 };
-export const DEFAULT_SETTINGS: Settings = { gore: 'full', driver: 'asHappened', sens: 1, quality: 'medium' };
+export const DEFAULT_SETTINGS: Settings = {
+  gore: 'full',
+  driver: 'asHappened',
+  sens: 1,
+  quality: 'medium',
+  ragdoll: 'floppy',
+};
 
 const KEY = 'ci-settings-v1';
 const GORES: readonly GoreLevel[] = ['full', 'reduced', 'off'];
 const DRIVERS: readonly DriverMode[] = ['asHappened', 'random', 'fight', 'comply', 'flee'];
 const QUALITIES: readonly Quality[] = ['low', 'medium', 'high'];
+const RAGDOLLS: readonly RagdollStyleName[] = ['realistic', 'floppy', 'ridiculous'];
 
 /** Per-viewer convenience only; storage can be missing or throw, so every access is guarded. */
 export function loadSettings(): Settings {
@@ -26,6 +40,9 @@ export function loadSettings(): Settings {
       quality: QUALITIES.includes(raw.quality as Quality)
         ? (raw.quality as Quality)
         : DEFAULT_SETTINGS.quality,
+      ragdoll: RAGDOLLS.includes(raw.ragdoll as RagdollStyleName)
+        ? (raw.ragdoll as RagdollStyleName)
+        : DEFAULT_SETTINGS.ragdoll,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

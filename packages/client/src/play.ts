@@ -101,6 +101,7 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'down':
       case 'fall':
+      case 'settled':
         gore.applyEvent(e, d.views.driver);
         break;
       default:

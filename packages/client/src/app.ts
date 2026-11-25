@@ -1,5 +1,6 @@
+import * as THREE from 'three';
 import { computeReview, createWorld, toRecording, type DriverMode, type Review, type World } from '@ci/sim';
-import { INCIDENT, LEVEL } from './content';
+import { INCIDENT, LEVEL, RAGDOLL_STYLES } from './content';
 import { createRenderer, shadowMapSize } from './render/renderer';
 import { createWorldViews } from './views';
 import { bindMenu } from './ui/menu';
@@ -54,6 +55,7 @@ export function createApp(screen: HTMLCanvasElement) {
     const world = createWorld(LEVEL, INCIDENT, {
       seed: o.seed ?? Math.floor(Math.random() * 2 ** 31),
       driverMode: o.driverMode ?? settings.driver,
+      ragdoll: RAGDOLL_STYLES[settings.ragdoll],
     });
     renderer.resetExposure();
     play.start(world);
@@ -125,6 +127,16 @@ export function createApp(screen: HTMLCanvasElement) {
     extra: {
       paused: () => play.input.paused,
       video: () => video.info(),
+      /** Live sim ragdoll pelvis (null when the driver isn't ragdolled). */
+      driverPelvis: () => {
+        const r = play.world?.driver.ragdoll;
+        return r ? { x: r.pos[6]!, y: r.pos[7]!, z: r.pos[8]! } : null;
+      },
+      /** Where the rendered driver's hips are in the world. */
+      viewDriverHips: () => {
+        const p = views.driver.pivots.hips!.getWorldPosition(new THREE.Vector3());
+        return { x: p.x, y: p.y, z: p.z };
+      },
       videoAdvance: (seconds: number) => {
         for (let s = 0; s < seconds - 1e-9; s += 1 / 30) video.tick(1 / 30);
         video.render(0);

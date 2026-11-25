@@ -80,7 +80,13 @@ export function createVideoPlayer(d: VideoDeps) {
     else if (e.type === 'radio') captions.push({ who: 'DISPATCH', text: e.text, until: e.t + 4.5 });
     if (captions.length > 2) captions.shift();
     if (e.type === 'officerHit') lastHit = e.t;
-    if (e.type === 'shot' || e.type === 'down' || e.type === 'fall' || e.type === 'taser')
+    if (
+      e.type === 'shot' ||
+      e.type === 'down' ||
+      e.type === 'fall' ||
+      e.type === 'settled' ||
+      e.type === 'taser'
+    )
       d.gore.applyEvent(e, d.views.driver, live);
     if (!live) return;
     if (e.type === 'shot') {
@@ -320,6 +326,11 @@ export function createVideoPlayer(d: VideoDeps) {
       eventCount: rec?.events.length ?? 0,
       frozen: frozen?.f.label ?? null,
       damage: damageAt(),
+      /** Recorded ragdoll pelvis at the current time (null while the driver is animated). */
+      frameDriverPelvis: (() => {
+        const r = rec && frameAt(rec.frames, t)?.driver.ragdoll;
+        return r ? { x: r[6]!, y: r[7]!, z: r[8]! } : null;
+      })(),
       nextFreeze: plan?.freezes[fi]?.t ?? null,
       maxRunSeconds: plan
         ? plan.intro.hold + plan.freezes.reduce((s, f) => s + f.hold, 0) + plan.duration

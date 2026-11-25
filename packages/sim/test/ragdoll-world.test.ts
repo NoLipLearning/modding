@@ -6,6 +6,7 @@ import {
   WEAPON_POWER,
   apply,
   canCuff,
+  damageDriver,
   computeReview,
   driverSkeleton,
   driverSkeletonFromFrame,
@@ -48,6 +49,9 @@ function shootDown(w: World) {
   for (let i = 0; i < 8 && w.driver.state !== 'down'; i++) aimAndFire(w);
   expect(w.driver.state).toBe('down');
 }
+/** Officer shots so far that hit the driver. */
+const driverHits = (w: World) =>
+  w.events.filter((e) => e.type === 'shot' && e.by === 'officer' && e.hit?.kind === 'driver').length;
 function tase(w: World) {
   w.officer.hp = 1e6;
   aimAndFire(w, 2);
@@ -70,13 +74,11 @@ describe('taser', () => {
     expect(w.driver.ragdolled).toBe(true);
     const rest = len(sub(pt(w, P.neck), pt(w, P.pelvis)));
     const stiffEnd = w.driver.ragdoll!.stiffUntil;
-    runUntil(
-      w,
-      (x) => x.t >= stiffEnd - 1e-9,
-      3,
-      () => ({}),
-    );
-    expect(Math.abs(len(sub(pt(w, P.neck), pt(w, P.pelvis))) / rest - 1)).toBeLessThan(0.03);
+    // Every tick of the stiff phase the torso stays rigid (3%, ruling R11).
+    while (w.t < stiffEnd - 1e-9) {
+      step(w, emptyInput(w));
+      expect(Math.abs(len(sub(pt(w, P.neck), pt(w, P.pelvis))) / rest - 1)).toBeLessThan(0.03);
+    }
     run(w, 3 - (stiffEnd - w.t));
     expect(pt(w, P.pelvis).y).toBeLessThan(0.35);
     expect(runUntil(w, (x) => x.driver.state === 'prone', 6)).toBe(true);
@@ -148,16 +150,18 @@ describe('shots', () => {
     expect(distToSeg(p, vol.a, vol.b) - vol.r).toBeLessThan(0.12);
   });
 
-  test('repeated hits on a fallen body never exceed the speed cap', () => {
+  test('ten rapid hits on a fallen body never exceed the speed cap', () => {
     const w = driverReady('fight', 'armed');
     shootDown(w);
     w.officer.ammo = 15;
     w.officer.mags = 9;
     let last = Array.from(w.driver.ragdoll!.pos);
     const cap = w.driver.ragdoll!.style.maxSpeed;
+    const hitsBefore = driverHits(w);
     for (let n = 0; n < 10; n++) {
-      for (let i = 0; i < 6; i++) {
-        step(w, { ...emptyInput(w), ...aimAt(w, pt(w, P.pelvis)), fire: i === 5 });
+      // 5 ticks: the pistol's fastest rate (one shot per 0.16 s).
+      for (let i = 0; i < 5; i++) {
+        step(w, { ...emptyInput(w), ...aimAt(w, pt(w, P.pelvis)), fire: i === 4 });
         const now = w.driver.ragdoll!.pos;
         for (let k = 0; k < 15; k++)
           expect(
@@ -170,6 +174,7 @@ describe('shots', () => {
         last = Array.from(now);
       }
     }
+    expect(driverHits(w) - hitsBefore).toBeGreaterThanOrEqual(8);
   });
 
   test('shot while reaching into the car: hands come out of the car smoothly', () => {
@@ -254,6 +259,22 @@ describe('rules', () => {
     const w = makeWorld();
     expect(startRagdoll(w, 'shot')).toBe(false);
     expect(w.driver.ragdoll).toBeNull();
+  });
+
+  test('a fatal hit while he climbs out: down without a ragdoll', () => {
+    // Shots at a seated driver hit the car body (no window openings yet), so this drives
+    // the damage path directly for both seated and climbing-out states.
+    for (const state of ['in_car', 'exiting'] as const) {
+      const w = makeWorld({ driverMode: 'fight' });
+      w.driver.state = state;
+      w.driver.hp = 1;
+      damageDriver(w, 'torso', { part: 1, dir: { x: 1, y: 0, z: 0 } });
+      expect(
+        w.events.find((e) => e.type === 'down'),
+        state,
+      ).toMatchObject({ ragdoll: false });
+      expect(w.driver.ragdoll, state).toBeNull();
+    }
   });
 
   test('frames record the particles once ragdolled; skeleton from frame matches the world', () => {

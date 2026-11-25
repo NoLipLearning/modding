@@ -77,6 +77,8 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
       life[k] = 0.5 + Math.random() * 0.8;
     }
   };
+  /** Pool size owed by a wounded ragdoll that hasn't come to rest yet (0 = none; tased bodies never bleed). */
+  let pendingPool = 0;
   const pool = (x: number, z: number, max: number) => {
     if (amount() === 0) return;
     const m = new THREE.Mesh(circle, blood);
@@ -113,6 +115,7 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
       wounds.length = 0;
       wires.forEach((w) => scene.remove(w.l));
       wires.length = 0;
+      pendingPool = 0;
     },
     applyEvent(e, driver, particles = true) {
       if (e.type === 'shot' && e.hit?.kind === 'driver') {
@@ -141,9 +144,15 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
       } else if (e.type === 'shot' && e.hit?.kind === 'world') {
         hole(e.hit.p, e.hit.n);
       } else if (e.type === 'down') {
-        pool(e.pos.x, e.pos.z, e.dead ? 1.1 : 0.8);
+        // A ragdoll is still moving: the pool waits for where the body comes to rest.
+        if (e.ragdoll) pendingPool = Math.max(pendingPool, e.dead ? 1.1 : 0.8);
+        else pool(e.pos.x, e.pos.z, e.dead ? 1.1 : 0.8);
       } else if (e.type === 'fall' && amount() > 0) {
-        pool(e.pos.x, e.pos.z, 0.45);
+        if (e.ragdoll) pendingPool = Math.max(pendingPool, 0.45);
+        else pool(e.pos.x, e.pos.z, 0.45);
+      } else if (e.type === 'settled') {
+        if (pendingPool > 0) pool(e.pos.x, e.pos.z, pendingPool);
+        pendingPool = 0;
       } else if (e.type === 'taser' && particles) {
         for (const o of [-0.012, 0.012]) {
           const g = new THREE.BufferGeometry().setFromPoints([

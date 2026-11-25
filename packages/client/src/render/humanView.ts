@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { JointName } from '@ci/sim';
+import type { Joint, JointName, Skeleton } from '@ci/sim';
 import { std } from './materials';
 
 export type HumanColors = {
@@ -18,7 +18,38 @@ export type HumanView = {
   gun: THREE.Group;
   phone: THREE.Group;
   applyPose(p: readonly number[]): void;
+  /** Places every joint exactly where a sim skeleton says (used for ragdolls). */
+  applySkeleton(skel: Skeleton): void;
 };
+
+/** Joints with a pivot group (feet are part of the knee group). */
+type PivotName = Exclude<JointName, 'footL' | 'footR'>;
+/** Pivots with their parent pivot, parents first. */
+const PARENTS: readonly (readonly [PivotName, PivotName | null])[] = [
+  ['root', null],
+  ['hips', 'root'],
+  ['spine', 'hips'],
+  ['neck', 'spine'],
+  ['shoulderL', 'spine'],
+  ['elbowL', 'shoulderL'],
+  ['handL', 'elbowL'],
+  ['shoulderR', 'spine'],
+  ['elbowR', 'shoulderR'],
+  ['handR', 'elbowR'],
+  ['hipL', 'hips'],
+  ['kneeL', 'hipL'],
+  ['hipR', 'hips'],
+  ['kneeR', 'hipR'],
+];
+const _inv = new THREE.Matrix4();
+const _local = new THREE.Matrix4();
+const _scale = new THREE.Vector3();
+
+/** Sim joints store R row-major with the joint's axes as columns. */
+function jointMatrix(j: Joint, out: THREE.Matrix4): THREE.Matrix4 {
+  const R = j.R;
+  return out.set(R[0], R[1], R[2], j.p.x, R[3], R[4], R[5], j.p.y, R[6], R[7], R[8], j.p.z, 0, 0, 0, 1);
+}
 
 /**
  * Box-built person. Hierarchy and offsets must match `forwardKinematics` in @ci/sim exactly.
@@ -105,28 +136,52 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   scr.castShadow = false;
   phone.visible = false;
 
+  const pivots: Record<PivotName, THREE.Object3D> = {
+    root,
+    hips,
+    spine,
+    neck,
+    shoulderL: L.sh,
+    elbowL: L.el,
+    handL: L.hand,
+    shoulderR: R.sh,
+    elbowR: R.el,
+    handR: R.hand,
+    hipL: LL.hip,
+    kneeL: LL.knee,
+    hipR: RL.hip,
+    kneeR: RL.knee,
+  };
+  // Rest offsets: applySkeleton moves pivots freely, applyPose puts them back.
+  const restPos = new Map<PivotName, THREE.Vector3>();
+  for (const [name] of PARENTS) restPos.set(name, pivots[name].position.clone());
+  const worlds = new Map<PivotName, THREE.Matrix4>(PARENTS.map(([n]) => [n, new THREE.Matrix4()]));
+  let free = false;
+
   return {
     root,
     head,
     gun,
     phone,
-    pivots: {
-      root,
-      hips,
-      spine,
-      neck,
-      shoulderL: L.sh,
-      elbowL: L.el,
-      handL: L.hand,
-      shoulderR: R.sh,
-      elbowR: R.el,
-      handR: R.hand,
-      hipL: LL.hip,
-      kneeL: LL.knee,
-      hipR: RL.hip,
-      kneeR: RL.knee,
+    pivots,
+    applySkeleton(skel) {
+      free = true;
+      for (const [name, parent] of PARENTS) {
+        const world = jointMatrix(skel[name], worlds.get(name)!);
+        _local.copy(world);
+        if (parent) _local.premultiply(_inv.copy(worlds.get(parent)!).invert());
+        _local.decompose(pivots[name].position, pivots[name].quaternion, _scale);
+      }
     },
     applyPose(a) {
+      if (free) {
+        free = false;
+        for (const [name] of PARENTS) {
+          if (name === 'root') continue;
+          pivots[name].position.copy(restPos.get(name)!);
+          pivots[name].quaternion.identity();
+        }
+      }
       const v = (i: number) => a[i] ?? 0;
       hips.position.y = v(0);
       hips.rotation.x = v(1);

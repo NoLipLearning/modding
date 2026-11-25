@@ -1,6 +1,8 @@
-import { IncidentSchema, LevelSchema } from '@ci/shared';
+import { IncidentSchema, LevelSchema, RagdollStylesSchema } from '@ci/shared';
 import levelJson from '../../../content/levels/route9.json';
 import incidentJson from '../../../content/incidents/traffic-stop.json';
+import ragdollJson from '../../../content/physics/ragdoll.json';
 
 export const LEVEL = LevelSchema.parse(levelJson);
 export const INCIDENT = IncidentSchema.parse(incidentJson);
+export const RAGDOLL_STYLES = RagdollStylesSchema.parse(ragdollJson);

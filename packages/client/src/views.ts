@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Frame } from '@ci/sim';
+import { driverSkeletonFromFrame, type Frame } from '@ci/sim';
 import { buildLevelView, type LevelView } from './render/levelView';
 import { createHumanView, type HumanView } from './render/humanView';
 import { createFlashLights, type FlashLights } from './render/lights';
@@ -37,9 +37,12 @@ export function createWorldViews(maxAniso: number): WorldViews {
     camera,
     flashes: createFlashLights(level.scene),
     applyFrame(f) {
-      driver.root.position.set(f.driver.pos.x, f.driver.pos.y, f.driver.pos.z);
-      driver.root.rotation.y = f.driver.yaw;
-      driver.applyPose(f.driver.pose);
+      if (f.driver.ragdoll) driver.applySkeleton(driverSkeletonFromFrame(f.driver));
+      else {
+        driver.root.position.set(f.driver.pos.x, f.driver.pos.y, f.driver.pos.z);
+        driver.root.rotation.set(0, f.driver.yaw, 0);
+        driver.applyPose(f.driver.pose);
+      }
       driver.gun.visible = f.driver.gunOut;
       driver.phone.visible = f.driver.phoneOut;
       level.sedanDoor.rotation.y = f.driver.doorAngle;

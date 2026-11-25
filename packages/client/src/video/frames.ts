@@ -42,6 +42,10 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
       yaw: a.driver.yaw + wrapAngle(b.driver.yaw - a.driver.yaw) * k,
       pose: a.driver.pose.map((v, j) => lerp(v, b.driver.pose[j] ?? v, k)),
       doorAngle: lerp(a.driver.doorAngle, b.driver.doorAngle, k),
+      ragdoll:
+        a.driver.ragdoll && b.driver.ragdoll
+          ? a.driver.ragdoll.map((v, j) => lerp(v, b.driver.ragdoll![j] ?? v, k))
+          : a.driver.ragdoll,
     },
     groundGun: a.groundGun,
   };

@@ -1,3 +1,4 @@
+import type { RagdollStyleName } from '@ci/shared';
 import type { DriverMode } from '@ci/sim';
 import type { Quality } from '../quality';
 import type { GoreLevel, Settings } from '../settings';
@@ -14,6 +15,7 @@ export function bindMenu(
   const gore = document.querySelectorAll<HTMLInputElement>('input[name=gore]');
   const driver = $<HTMLSelectElement>('driverSel');
   const quality = $<HTMLSelectElement>('qualitySel');
+  const ragdoll = $<HTMLSelectElement>('ragdollSel');
   const sens = $<HTMLInputElement>('sensRange');
   gore.forEach((r) => {
     r.checked = r.value === settings.gore;
@@ -25,6 +27,11 @@ export function bindMenu(
   driver.value = settings.driver;
   driver.addEventListener('change', () => {
     settings.driver = driver.value as DriverMode;
+    onChange();
+  });
+  ragdoll.value = settings.ragdoll;
+  ragdoll.addEventListener('change', () => {
+    settings.ragdoll = ragdoll.value as RagdollStyleName;
     onChange();
   });
   quality.value = settings.quality;
