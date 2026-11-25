@@ -1,7 +1,7 @@
 # Bodycam Police Co-op Game — Design
 
 Date: 2026-11-25
-Status: Draft for approval
+Status: Ready for owner approval
 Working title: **"Critical Incident"** (placeholder — Claude's call, rename freely)
 
 ---
@@ -74,6 +74,29 @@ The owner wants it **3D, multiplayer, and good-looking** (the photoreal,
 - Running costs should stay near zero until there are players: listen-server
   hosting (one player hosts), no dedicated servers.
 
+**Who's building it (owner's answers):** one person, **new to Unreal**, **budget
+close to $0**. No deadline was given, so the plan assumes part-time work with no
+fixed date. This shapes everything below:
+
+- **Claude writes code as C++.** Blueprints are binary editor files that
+  Claude can't write as text. Every C++ class exposes its tuning values
+  (camera sway, compliance speed, gore amounts) to the editor, so the owner can
+  adjust them without touching code. The owner's Blueprint work is limited to
+  wiring assets onto Claude's classes, with click-by-click instructions.
+- **Small steps, each one checked on the owner's PC.** Every task ends with
+  "open the editor, press Play, you should see X". The owner reports back what
+  happened: pasted compile errors, screenshots, or "it works". Nothing gets
+  stacked on top of an untested step.
+- **Learning is built into the plan.** Phase 0 includes Epic's free beginner
+  courses (Epic Developer Community) just far enough to move around the
+  editor, place things in a level, and compile.
+- **The owner writes the beat sheets.** Claude can't watch videos from its
+  cloud session, so the owner watches the source video and fills in a
+  beat-sheet template Claude provides. Claude turns that into the mission data.
+- **$0 means free sources only** (see §7.1). The "looks real" bar comes from
+  lighting, the bodycam effects, night settings and free scanned assets, not
+  from bought art. The bodycam filter hides a lot, which suits a $0 budget.
+
 ## 4. Approaches considered
 
 | Approach | Trade-offs | Verdict |
@@ -84,7 +107,7 @@ The owner wants it **3D, multiplayer, and good-looking** (the photoreal,
 
 ## 5. Decisions made by the owner
 
-- Police bodycam first-person game, 3D, good graphics. 
+- Police bodycam first-person game, 3D, good graphics.
 - Missions based on real bodycam videos, **people anonymized** (not the exact person).
 - Gory.
 - Player is the responding officer.
@@ -195,6 +218,21 @@ relative to its impact and is a top priority.
   marketplace (check each pack's license), MetaHuman characters.
 - Missions mostly at night/indoors (also hides cost and helps realism).
 
+### 7.1 Free asset sources ($0 budget)
+
+Check each source's license before use. Terms change, so record the license
+next to each asset in `docs/asset-licenses.md`.
+
+| Need | Free source |
+|---|---|
+| Characters (suspects, civilians, officers) | **MetaHuman** (free for use in Unreal) |
+| Environments / props | Fab marketplace **free and monthly-free** packs; Epic's free sample projects (e.g. City Sample) for buildings and streets; Megascans only if the current Fab terms make it free |
+| Animations | Unreal's built-in mannequin animations; Fab free animation packs; Mixamo (check current game-use terms). Cuffing, takedowns and tourniquets are rough or missing at first, so use simple placeholder versions and improve them later |
+| Weapons | Fab free weapon packs; Unreal First Person template as a starting point |
+| Sound effects / ambience | Sonniss free "GDC Game Audio Bundle" (royalty-free), freesound.org (CC0 only) |
+| Voices (dispatch, suspects, civilians, narrator) | Local, free text-to-speech (e.g. Piper) with radio/phone filters applied; the owner and friends recording lines on a cheap mic |
+| Fonts / UI | Google Fonts (open licenses) |
+
 ## 8. Multiplayer
 
 - 1–5 players, **listen server** (host's PC is the server). Claude's call.
@@ -238,9 +276,9 @@ squad's run, cheaply, on the player's PC.
    briefing ("At 02:14, Officer 2 entered the residence…"). Roughly a cent or
    less per replay. **Fallback when offline/no key:** templated narration from
    the same events, so the feature always works.
-3. **Narrator voice:** text-to-speech. MVP uses a cloud TTS API (a few cents per
-   replay) or a local TTS model on the player's PC (free, slightly lower
-   quality). Claude's call: start with cloud TTS, add local as an option.
+3. **Narrator voice:** text-to-speech. Because the budget is $0, the default
+   is a **local TTS model on the player's PC** (free, no server). Cloud TTS is
+   an optional upgrade later.
 4. **Graphics overlay:** freeze-frame, circle/arrow around weapons, blurred
    faces of civilians (to sell the "released footage" style), shot timeline
    bar, split-screen of two officers' bodycams, title cards ("WARNING: Graphic
@@ -256,12 +294,18 @@ squad's run, cheaply, on the player's PC.
    This stops clips being passed off online as real police releases, which is
    a legal and platform risk, and it's free advertising.
 
-### 9.3 API keys and cost control
-- The game's backend never holds per-user keys in the client. MVP: a tiny
-  serverless endpoint (Claude's call — e.g. a single cloud function) that
-  proxies narration requests, rate-limited per Steam ID. Cost estimate:
-  ~$0.01–0.05 per replay with cloud TTS; ~$0.01 with local TTS.
-- Offline/template fallback means the game never breaks if the service is down.
+### 9.3 Cost control ($0 budget)
+- **Build order:** template narration and local TTS first. That version costs
+  nothing and works offline. AI-written narration is added afterward as an
+  upgrade.
+- When AI narration is added, API keys never go in the game. A tiny endpoint
+  on a free-tier serverless host passes narration requests through to the
+  model, rate-limited per Steam ID. During development, cost is effectively
+  $0 (a few test replays a day at about a cent or less each). At release it's
+  about $0.01 per replay with local TTS. A daily spending cap turns AI
+  narration off and falls back to the templates if it's hit.
+- The template fallback means the game never breaks if the service is down or
+  the cap is reached.
 
 ## 10. Missions from real incidents — content pipeline
 
@@ -276,12 +320,14 @@ squad's run, cheaply, on the player's PC.
 - Avoid incidents still in active litigation or extremely high-profile cases
   that are identifiable by sequence alone (Claude's call — reduces legal and PR
   risk).
-- **Early legal check (Claude's call):** a short consult with a lawyer who
-  knows games/media *before Phase 2*. It covers the premise, the "based on a
-  real incident" briefing card, and the anonymization rules. That way the first
-  mission isn't built on something that has to be dropped. Full review again
-  before commercial release. If the lawyer says "inspired by only", the
-  pipeline stays the same. Only the briefing card and marketing wording change.
+- **Early legal check at $0 (Claude's call):** before Phase 2, look for free
+  advice on the premise, the "based on a real incident" briefing card, and the
+  anonymization rules. Options are a law school clinic or a "volunteer lawyers
+  for the arts" group. If none is available, the safe default until a paid
+  review is affordable is the wording **"inspired by real incidents"**, with no
+  date or region on the card. Paid review before commercial release. Either
+  way the pipeline stays the same. Only the briefing card and marketing
+  wording change.
 
 ### 10.2 Per-mission workflow
 ```
@@ -310,25 +356,29 @@ Start with 3 small, very different call types, then grow:
 
 ## 11. Project phases (each ends playable)
 
-| Phase | What you get | Rough size (solo, part-time) |
+| Phase | What you get | Rough size (solo beginner, part-time) |
 |---|---|---|
-| 0. Setup | UE5 project in this repo with Git LFS, builds on owner's PC, coding standards, folder layout | 1–2 weeks |
-| 1. Bodycam feel | Walk around a greybox level with the chest camera, post-process look, one pistol, flashlight. **Look test: does it look real?** | 3–5 weeks |
-| 2. One mission, solo | Traffic stop mission: AI suspect with compliance, commands, damage, gore, scoring, debrief | 6–10 weeks |
-| 3. Co-op | Same mission with 2–5 players over LAN/IP, then Steam invites; voice + radio | 4–8 weeks |
-| 4. Replay | Record → event log → highlight picker → template narration → playback with overlays; then AI narration + TTS; then MP4 export | 4–8 weeks |
-| 5. Content pipeline | Mission data format + tooling; missions 2 and 3 | 8–16 weeks |
-| 6. Polish & release prep | Performance, settings, gore slider, Steam page, legal review, early access | 6–12 weeks |
+| 0. Setup + learn the basics | Install Unreal + Visual Studio, beginner courses, UE5 project in this repo from the First Person template, first C++ class compiles and shows up in the editor | 2–4 weeks |
+| 1. Bodycam feel | Walk around a greybox level with the chest camera, post-process look, one pistol, flashlight. **Look test: does it look real?** | 4–6 weeks |
+| 2. One mission, solo | Traffic stop mission: AI suspect with compliance, commands, damage, gore, scoring, debrief | 8–12 weeks |
+| 3. Co-op | Same mission with 2–5 players over LAN/IP, then Steam invites; voice + radio | 6–10 weeks |
+| 4. Replay | Record → event log → highlight picker → template narration + local TTS → playback with overlays → MP4 export with watermark; then AI narration upgrade | 6–10 weeks |
+| 5. Content pipeline | Mission data format + beat-sheet template; missions 2 and 3 | 10–20 weeks |
+| 6. Polish & release prep | Performance, settings, gore slider, Steam page ($100 fee), legal review, early access | 8–12 weeks |
 
-Estimates are rough and assume one person learning as they go; a small team
-cuts them a lot.
+Total: about **1–2 years part-time** to early access. These are honest,
+rough estimates. Phases 1–2 are where the fun first shows up, and the look
+test at the end of Phase 1 is the first real "is this worth it?" check.
 
 ## 12. Repository and tooling (Claude's calls)
 
 - UE5 project lives in this repo (`noliplearning/modding`) under `Game/`.
-- **Git LFS** for `.uasset`, `.umap`, textures, audio, video. Note: GitHub LFS
-  storage/bandwidth quotas are limited on free plans; switch to Perforce or a
-  paid LFS plan if the project grows large.
+- **Git LFS** for the project's own `.uasset`, `.umap`, textures and audio.
+  GitHub's free LFS storage is small, so **downloaded asset packs aren't
+  committed**. They're listed in `docs/asset-licenses.md` with download links
+  and git-ignored, since they can always be downloaded again. The owner also
+  keeps a local backup of the whole project folder on an external drive or
+  second disk.
 - `docs/` for design, mission beat sheets, and source logs.
 - `Tools/` for scripts (e.g. event-log → narration prompt builder, replay
   director tests that can run without the editor).
