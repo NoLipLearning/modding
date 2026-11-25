@@ -12,7 +12,7 @@ import type { Gore } from '../render/gore';
 import type { WorldViews } from '../views';
 import { createVideoControls } from '../ui/videoControls';
 import { frameAt, frameIndex } from './frames';
-import { drawVideoOverlay } from './overlay';
+import { drawVideoOverlay, FACE_OBSCURED } from './overlay';
 import { canExport, createExporter } from './export';
 
 export type VideoDeps = {
@@ -40,6 +40,7 @@ export function createVideoPlayer(d: VideoDeps) {
   let review: Review | null = null;
   let plan: VideoPlan | null = null;
   let phase: Phase = 'intro';
+  let faceBlurred = false;
   let phaseT = 0;
   let t = 0;
   let frozen: { f: Freeze; el: number } | null = null;
@@ -171,7 +172,7 @@ export function createVideoPlayer(d: VideoDeps) {
   function start(r: Recording, rv: Review): void {
     rec = r;
     review = rv;
-    plan = buildPlan(r, rv, d.introText);
+    plan = buildPlan(r, rv, d.faceBlur() ? `${d.introText} ${FACE_OBSCURED}` : d.introText);
     phase = 'intro';
     phaseT = 0;
     t = 0;
@@ -285,7 +286,7 @@ export function createVideoPlayer(d: VideoDeps) {
     const chestWorld = sk.pivots.spine!.localToWorld(new THREE.Vector3(0, 0.28, 0));
     const headWorld = sk.head.getWorldPosition(new THREE.Vector3());
     const officerChest = f ? new THREE.Vector3(f.officer.pos.x, 1.3, f.officer.pos.z) : new THREE.Vector3();
-    drawVideoOverlay(d.renderer.ctx, {
+    faceBlurred = drawVideoOverlay(d.renderer.ctx, {
       phase,
       t,
       speed: speedAt(plan, t),
@@ -329,6 +330,9 @@ export function createVideoPlayer(d: VideoDeps) {
       eventCount: rec?.events.length ?? 0,
       frozen: frozen?.f.label ?? null,
       damage: damageAt(),
+      /** Whether the last drawn frame pixelated the driver's face. */
+      faceBlurred,
+      introText: plan?.intro.text ?? '',
       /** Recorded ragdoll pelvis at the current time (null while the driver is animated). */
       frameDriverPelvis: (() => {
         const r = rec && frameAt(rec.frames, t)?.driver.ragdoll;

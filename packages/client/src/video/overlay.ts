@@ -26,6 +26,9 @@ export type OverlayState = {
 
 const SEAL_GOLD = '#c9a85a';
 
+/** Said and shown only when the player has opted in to face blur. */
+export const FACE_OBSCURED = "The driver's face has been obscured.";
+
 function project(cam: THREE.PerspectiveCamera, p: THREE.Vector3): { x: number; y: number } | null {
   const v = p.clone().project(cam);
   if (v.z > 1) return null;
@@ -80,12 +83,13 @@ function drawSeal(ctx: CanvasRenderingContext2D, x: number, y: number, r: number
 const drawWatermark = (ctx: CanvasRenderingContext2D) =>
   txt(ctx, 'GAME FOOTAGE — CRITICAL INCIDENT', 28, 40, 15, 'rgba(255,255,255,.85)');
 
-function pixelateHead(ctx: CanvasRenderingContext2D, s: OverlayState): void {
+/** Pixelates the driver's head; true when it actually drew a block over it. */
+function pixelateHead(ctx: CanvasRenderingContext2D, s: OverlayState): boolean {
   const pp = project(s.camera, s.headWorld);
-  if (!pp) return;
+  if (!pp) return false;
   const p = throughLens(pp, 0.42);
   const dist = s.camera.position.distanceTo(s.headWorld);
-  if (dist < 0.3) return;
+  if (dist < 0.3) return false;
   const size = Math.min(
     260,
     Math.max(12, ((0.34 / dist) * (H / 2)) / Math.tan(THREE.MathUtils.degToRad(s.camera.fov / 2))),
@@ -93,12 +97,12 @@ function pixelateHead(ctx: CanvasRenderingContext2D, s: OverlayState): void {
   const x0 = Math.round(p.x - size / 2);
   const y0 = Math.round(p.y - size / 2);
   const sz = Math.round(size);
-  if (x0 + sz < 0 || y0 + sz < 0 || x0 > W || y0 > H) return;
+  if (x0 + sz < 0 || y0 + sz < 0 || x0 > W || y0 > H) return false;
   const cx = Math.min(W - 1, Math.max(0, x0));
   const cy = Math.min(H - 1, Math.max(0, y0));
   const cw = Math.min(sz, W - cx);
   const ch = Math.min(sz, H - cy);
-  if (cw < 1 || ch < 1) return;
+  if (cw < 1 || ch < 1) return false;
   const img = ctx.getImageData(cx, cy, cw, ch);
   const b = Math.max(4, Math.round(sz / 6));
   for (let by = 0; by < ch; by += b)
@@ -107,9 +111,10 @@ function pixelateHead(ctx: CanvasRenderingContext2D, s: OverlayState): void {
       ctx.fillStyle = `rgb(${img.data[i]},${img.data[i + 1]},${img.data[i + 2]})`;
       ctx.fillRect(cx + bx, cy + by, b, b);
     }
+  return true;
 }
 
-function titleCard(ctx: CanvasRenderingContext2D): void {
+function titleCard(ctx: CanvasRenderingContext2D, faceBlur: boolean): void {
   ctx.fillStyle = '#04060b';
   ctx.fillRect(0, 0, W, H);
   drawSeal(ctx, W / 2, 190, 70);
@@ -128,7 +133,7 @@ function titleCard(ctx: CanvasRenderingContext2D): void {
   );
   ctx.strokeStyle = '#ff5a4f';
   ctx.lineWidth = 2;
-  ctx.strokeRect(W / 2 - 300, 440, 600, 96);
+  ctx.strokeRect(W / 2 - 300, 440, 600, faceBlur ? 96 : 64);
   txt(
     ctx,
     'WARNING: THIS VIDEO CONTAINS GRAPHIC CONTENT',
@@ -140,17 +145,7 @@ function titleCard(ctx: CanvasRenderingContext2D): void {
     DISPLAY,
     '700',
   );
-  txt(
-    ctx,
-    "The driver's face has been obscured.",
-    W / 2,
-    510,
-    16,
-    '#d8d8d8',
-    'center',
-    '"Barlow",sans-serif',
-    '500',
-  );
+  if (faceBlur) txt(ctx, FACE_OBSCURED, W / 2, 510, 16, '#d8d8d8', 'center', '"Barlow",sans-serif', '500');
   txt(
     ctx,
     'Fictional agency. Footage generated from a game session.',
@@ -202,12 +197,14 @@ function timeline(ctx: CanvasRenderingContext2D, s: OverlayState): void {
   txt(ctx, 'SHOTS', x0 - 14, y + 5, 12, '#ddd', 'right');
 }
 
-export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState): void {
-  if (s.phase === 'intro') titleCard(ctx);
+/** Draws the overlay; returns whether a face was pixelated this frame. */
+export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState): boolean {
+  let blurred = false;
+  if (s.phase === 'intro') titleCard(ctx, s.faceBlur);
   else if (s.phase === 'outro') summaryCard(ctx, s);
   else {
     if (!s.orbit) {
-      if (s.faceBlur) pixelateHead(ctx, s);
+      if (s.faceBlur) blurred = pixelateHead(ctx, s);
       drawBodycamOverlay(ctx, s.t);
     }
     drawCaptions(ctx, s.captions, s.t, H - 90);
@@ -264,4 +261,5 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
   }
   drawWatermark(ctx);
   if (s.recording) txt(ctx, '● REC', W - 34, H - 34, 16, '#ff5a4f', 'right');
+  return blurred;
 }
