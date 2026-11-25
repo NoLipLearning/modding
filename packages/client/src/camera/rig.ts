@@ -1,0 +1,117 @@
+import { clamp, damp, wrapAngle, type Vec3 } from '@ci/shared';
+import type { Frame } from '@ci/sim';
+
+export type RigOut = {
+  pos: Vec3;
+  yaw: number;
+  pitch: number;
+  roll: number;
+  /** Euler YXZ (pitch, yaw, roll) as a quaternion [x, y, z, w]. */
+  quat: [number, number, number, number];
+  bobX: number;
+  bobY: number;
+  angVel: number;
+  rollShutter: number;
+};
+
+type Officer = Frame['officer'];
+
+function quatYXZ(pitch: number, yaw: number, roll: number): [number, number, number, number] {
+  const c1 = Math.cos(pitch / 2),
+    s1 = Math.sin(pitch / 2);
+  const c2 = Math.cos(yaw / 2),
+    s2 = Math.sin(yaw / 2);
+  const c3 = Math.cos(roll / 2),
+    s3 = Math.sin(roll / 2);
+  return [
+    s1 * c2 * c3 + c1 * s2 * s3,
+    c1 * s2 * c3 - s1 * c2 * s3,
+    c1 * c2 * s3 - s1 * s2 * c3,
+    c1 * c2 * c3 + s1 * s2 * s3,
+  ];
+}
+
+/**
+ * Chest-mounted bodycam: lags the officer's view, bobs with steps, rolls with strafing, slumps on death.
+ * Pure function of officer state over time, so the incident video reproduces exactly what the player saw.
+ */
+export function createCameraRig() {
+  let camYaw = 0;
+  let camPitch = 0;
+  let stepPhase = 0;
+  let roll = 0;
+  let eyeH = 1.38;
+  let prev: Vec3 = { x: 0, y: 0, z: 0 };
+  let angVel = 0;
+  let time = 0;
+
+  return {
+    reset(o: Officer): void {
+      camYaw = o.yaw;
+      camPitch = o.pitch;
+      stepPhase = 0;
+      roll = 0;
+      eyeH = o.crouch ? 0.95 : 1.38;
+      prev = { ...o.pos };
+      angVel = 0;
+      time = 0;
+    },
+    update(o: Officer, dt: number): RigOut {
+      time += dt;
+      const vx = dt > 0 ? (o.pos.x - prev.x) / dt : 0;
+      const vz = dt > 0 ? (o.pos.z - prev.z) / dt : 0;
+      prev = { ...o.pos };
+      let bobX = 0;
+      let bobY = 0;
+      let targetPitch = o.pitch;
+      if (!o.alive) {
+        eyeH = damp(eyeH, 0.22, 3, dt);
+        roll = damp(roll, 1.25, 2.5, dt);
+        targetPitch = 0.35;
+      } else {
+        const sp = Math.hypot(vx, vz);
+        stepPhase += sp * dt * 2.3;
+        const m = clamp(sp / 2.5, 0, 1.8);
+        bobX = Math.sin(stepPhase) * 0.018 * m;
+        bobY = Math.abs(Math.cos(stepPhase)) * 0.03 * m;
+        const lateral = (vx * Math.cos(o.yaw) - vz * Math.sin(o.yaw)) / 2.5;
+        roll = damp(roll, Math.sin(stepPhase) * 0.012 * m - lateral * 0.025, 8, dt);
+        eyeH = damp(eyeH, o.crouch ? 0.95 : 1.38, 9, dt);
+      }
+      const prevYaw = camYaw;
+      const prevPitch = camPitch;
+      camYaw += wrapAngle(o.yaw - camYaw) * (1 - Math.exp(-16 * dt));
+      camPitch = damp(camPitch, targetPitch, o.alive ? 16 : 2, dt);
+      if (dt > 0) {
+        angVel = damp(
+          angVel,
+          Math.abs(wrapAngle(camYaw - prevYaw)) / dt + Math.abs(camPitch - prevPitch) / dt,
+          10,
+          dt,
+        );
+      }
+      const rollShutter = dt > 0 ? clamp((wrapAngle(camYaw - prevYaw) / dt) * 0.006, -0.03, 0.03) : 0;
+      const fx = -Math.sin(camYaw);
+      const fz = -Math.cos(camYaw);
+      const rx = Math.cos(camYaw);
+      const rz = -Math.sin(camYaw);
+      const breathe = Math.sin(time * 1.7) * 0.004;
+      const pitch = camPitch + o.recoil * 0.02;
+      return {
+        pos: {
+          x: o.pos.x + fx * 0.1 + rx * bobX,
+          y: eyeH + bobY + breathe,
+          z: o.pos.z + fz * 0.1 + rz * bobX,
+        },
+        yaw: camYaw,
+        pitch,
+        roll,
+        quat: quatYXZ(pitch, camYaw, roll),
+        bobX,
+        bobY,
+        angVel,
+        rollShutter,
+      };
+    },
+  };
+}

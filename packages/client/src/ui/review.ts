@@ -1,0 +1,94 @@
+import type { Review } from '@ci/sim';
+import { clockStr } from '@ci/director';
+
+export type ReviewHandlers = { watch(): void; again(): void; menu(): void };
+
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+
+/** Renders the review card into #review. All text goes through textContent. */
+export function showReview(r: Review, h: ReviewHandlers): void {
+  const root = document.getElementById('review')!;
+  root.replaceChildren();
+  const card = el('div', 'card');
+  const inner = el('div', 'card-inner');
+  card.append(inner);
+
+  const outcome = el('div', 'outcome');
+  const left = el('div');
+  left.append(
+    el('div', 'eyebrow', `Call cleared · ${clockStr(r.duration)} · Harlow County PD`),
+    el('h1', '', r.outcome),
+  );
+  left.append(el('span', `verdict v-${r.verdict.tone}`, r.verdict.text));
+  const grade = el('div', 'grade', r.grade);
+  grade.style.color =
+    r.grade === 'F' || r.grade === 'D'
+      ? '#ff8a84'
+      : r.grade === 'S' || r.grade === 'A'
+        ? '#7fd69a'
+        : 'var(--fg)';
+  grade.append(el('small', '', `${r.score} / 100`));
+  outcome.append(left, grade);
+
+  const stats = el('div', 'stats');
+  const stat = (v: string, k: string) => {
+    const d = el('div');
+    d.append(el('b', '', v), el('span', '', k));
+    return d;
+  };
+  stats.append(
+    stat(
+      `${Math.floor(r.duration / 60)}:${String(Math.floor(r.duration % 60)).padStart(2, '0')}`,
+      'On scene',
+    ),
+    stat(String(r.cmds), 'Commands given'),
+    stat(String(r.shots), 'Rounds fired'),
+    stat(String(r.hits), 'Rounds on target'),
+  );
+
+  const truth = el('div', 'truth');
+  truth.append(el('b', '', r.truth.label), document.createTextNode(` ${r.truth.text}`));
+
+  const findings = el('div');
+  findings.append(el('h2', '', 'Review findings'));
+  const ul = el('ul', 'items');
+  for (const [t, p] of r.items.length ? r.items : ([['No findings', 0]] as [string, number][])) {
+    const li = el('li');
+    li.append(
+      el('span', '', t),
+      el('span', `pts ${p > 0 ? 'pos' : p < 0 ? 'neg' : ''}`, p > 0 ? `+${p}` : p < 0 ? String(p) : '—'),
+    );
+    ul.append(li);
+  }
+  findings.append(ul);
+
+  const actions = el('div', 'actions');
+  const watch = el('button', 'btn', 'Watch incident video');
+  watch.id = 'watchBtn';
+  const again = el('button', 'btn2', 'Run it again');
+  again.id = 'againBtn';
+  const menu = el('button', 'btn2', 'Menu');
+  menu.id = 'menuBtn';
+  watch.addEventListener('click', h.watch);
+  again.addEventListener('click', h.again);
+  menu.addEventListener('click', h.menu);
+  actions.append(watch, again, menu);
+  const note = el(
+    'p',
+    'note',
+    "The incident video is rebuilt from what you just did: every position, shot and command was logged. Narration is written from templates for now and read by your browser's built-in voice.",
+  );
+  inner.append(outcome, stats, truth, findings, actions, note);
+  root.append(card);
+  root.hidden = false;
+  watch.focus();
+}
+
+export function hideReview(): void {
+  document.getElementById('review')!.hidden = true;
+}

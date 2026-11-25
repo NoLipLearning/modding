@@ -1,12 +1,5 @@
 import { centreLuminance, expect, openGame, test } from './fixtures';
 
-type CI = { start(o: object): void; advance(s: number): void; mode(): string };
-declare global {
-  interface Window {
-    __ci: CI;
-  }
-}
-
 test('menu loads with no page errors', async ({ page, errors }) => {
   await openGame(page);
   await expect(page.getByRole('heading', { name: /critical incident/i })).toBeVisible();

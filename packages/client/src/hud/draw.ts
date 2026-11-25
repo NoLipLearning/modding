@@ -1,0 +1,76 @@
+import { clockStr } from '@ci/director';
+import { W, H } from '../render/renderer';
+
+export type Caption = { who: string; text: string; until: number };
+const DISPLAY = '"Barlow Condensed",Arial,sans-serif';
+const MONO = '"IBM Plex Mono",monospace';
+
+export function txt(
+  ctx: CanvasRenderingContext2D,
+  s: string,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+  align: CanvasTextAlign = 'left',
+  font = MONO,
+  weight = '600',
+): void {
+  ctx.font = `${weight} ${size}px ${font}`;
+  ctx.textAlign = align;
+  ctx.lineWidth = Math.max(2, size / 6);
+  ctx.strokeStyle = 'rgba(0,0,0,.85)';
+  ctx.strokeText(s, x, y);
+  ctx.fillStyle = color;
+  ctx.fillText(s, x, y);
+}
+
+/** Burned-in camera overlay: timestamp, fictional device ID, unit. */
+export function drawBodycamOverlay(ctx: CanvasRenderingContext2D, t: number): void {
+  txt(ctx, clockStr(t, true), W - 34, 46, 22, '#f4f4f4', 'right', DISPLAY, '700');
+  txt(ctx, 'CI-CAM X1  ·  SN 0412-HC', W - 34, 72, 15, '#e8e8e8', 'right', DISPLAY);
+  txt(ctx, 'UNIT 12', W - 34, 94, 15, '#e8e8e8', 'right', DISPLAY);
+}
+
+export function wrapLines(ctx: CanvasRenderingContext2D, s: string, maxW: number, size: number): string[] {
+  ctx.font = `600 ${size}px "Barlow",sans-serif`;
+  const lines: string[] = [];
+  let cur = '';
+  for (const word of s.split(' ')) {
+    const t = cur ? `${cur} ${word}` : word;
+    if (ctx.measureText(t).width > maxW && cur) {
+      lines.push(cur);
+      cur = word;
+    } else cur = t;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+const CAPTION_COLOR: Record<string, string> = { DRIVER: '#ffe08a', DISPATCH: '#9fd0ff' };
+
+export function drawCaptions(
+  ctx: CanvasRenderingContext2D,
+  list: readonly Caption[],
+  now: number,
+  bottom = H - 58,
+): void {
+  const active = list.filter((c) => c.until > now);
+  let y = bottom;
+  for (let i = active.length - 1; i >= 0; i--) {
+    const c = active[i]!;
+    const lines = wrapLines(ctx, `${c.who}: ${c.text}`, 900, 22);
+    for (let j = lines.length - 1; j >= 0; j--) {
+      ctx.font = '600 22px "Barlow",sans-serif';
+      const w = ctx.measureText(lines[j]!).width;
+      ctx.fillStyle = 'rgba(0,0,0,.62)';
+      ctx.fillRect(W / 2 - w / 2 - 10, y - 22, w + 20, 30);
+      ctx.fillStyle = CAPTION_COLOR[c.who] ?? '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.fillText(lines[j]!, W / 2, y);
+      y -= 32;
+    }
+  }
+}
+
+export { DISPLAY, MONO };

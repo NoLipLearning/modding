@@ -1,11 +1,14 @@
-import { createWorld, emptyInput, step, type DriverMode, type PlayerInput, type World } from '@ci/sim';
+import { computeReview, createWorld, toRecording, type DriverMode, type Review, type World } from '@ci/sim';
 import { INCIDENT, LEVEL } from './content';
-import { createFixedLoop } from './loop';
 import { createRenderer, shadowMapSize } from './render/renderer';
 import { createWorldViews } from './views';
 import { bindMenu } from './ui/menu';
+import { hideReview, showReview } from './ui/review';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { installDebugApi, type DebugHost } from './debugApi';
+import { createPlay } from './play';
+import { initAudio } from './audio/sfx';
+import { stopSpeech } from './audio/speech';
 
 export type Mode = 'menu' | 'play' | 'review' | 'video';
 
@@ -13,50 +16,68 @@ export function createApp(screen: HTMLCanvasElement) {
   const settings: Settings = loadSettings();
   const renderer = createRenderer(screen, settings.quality);
   const views = createWorldViews(renderer.gl.capabilities.getMaxAnisotropy());
-  views.level.setShadowMapSize(shadowMapSize(settings.quality));
+  const play = createPlay({ views, renderer, settings, screen });
+  const applyQuality = () => {
+    renderer.setQuality(settings.quality);
+    views.level.setShadowMapSize(shadowMapSize(settings.quality));
+  };
+  applyQuality();
   let mode: Mode = 'menu';
-  let world: World | null = null;
-  let testInput: Partial<PlayerInput> = {};
-  const nextInput = (w: World): PlayerInput => ({ ...emptyInput(w), ...testInput });
-  const loop = createFixedLoop(() => world && step(world, nextInput(world)));
+  let lastWorld: World | null = null;
+  let lastReview: Review | null = null;
 
   const menu = bindMenu(
     settings,
     () => {
       saveSettings(settings);
-      renderer.setQuality(settings.quality);
-      views.level.setShadowMapSize(shadowMapSize(settings.quality));
+      applyQuality();
     },
     () => start({}),
   );
 
   function start(o: { seed?: number; driverMode?: DriverMode }): void {
-    world = createWorld(LEVEL, INCIDENT, {
+    initAudio();
+    hideReview();
+    const world = createWorld(LEVEL, INCIDENT, {
       seed: o.seed ?? Math.floor(Math.random() * 2 ** 31),
       driverMode: o.driverMode ?? settings.driver,
     });
-    loop.reset();
     renderer.resetExposure();
+    play.start(world);
     mode = 'play';
     menu.hide();
   }
 
+  function toMenu(): void {
+    hideReview();
+    stopSpeech();
+    mode = 'menu';
+    menu.show();
+  }
+
+  function finish(world: World): void {
+    play.stop();
+    stopSpeech();
+    lastWorld = world;
+    lastReview = computeReview(toRecording(world));
+    mode = 'review';
+    showReview(lastReview, {
+      watch: () => host.extra.watch && (host.extra.watch as () => void)(),
+      again: () => start({}),
+      menu: toMenu,
+    });
+  }
+
   function frame(dt: number, now: number): void {
-    const cam = views.camera;
-    if (mode === 'play' && world) {
-      loop.advance(dt);
-      const o = world.officer;
-      const f = world.frames[world.frames.length - 1];
-      if (f) views.applyFrame(f);
-      views.level.strobe(world.t);
-      cam.position.set(o.pos.x, o.crouch ? 0.95 : 1.38, o.pos.z);
-      cam.rotation.set(o.pitch, o.yaw, 0);
-    } else {
-      const t = now / 1000;
-      views.level.strobe(t);
-      cam.position.set(-1.2 + Math.sin(t * 0.07) * 1.5, 1.45, -7 + Math.sin(t * 0.05) * 1.2);
-      cam.lookAt(-4.4, 1.0, 5);
+    if (mode === 'play') {
+      if (play.frame(dt) && play.world) finish(play.world);
+      return;
     }
+    const cam = views.camera;
+    const t = now / 1000;
+    views.level.strobe(t);
+    cam.position.set(-1.2 + Math.sin(t * 0.07) * 1.5, 1.45, -7 + Math.sin(t * 0.05) * 1.2);
+    cam.lookAt(-4.4, 1.0, 5);
     views.flashes.update(dt);
     renderer.render(
       views.level.scene,
@@ -68,22 +89,36 @@ export function createApp(screen: HTMLCanvasElement) {
 
   const host: DebugHost = {
     mode: () => mode,
-    world: () => world,
+    world: () => play.world,
     start,
-    advance(seconds) {
-      if (!world) return;
-      const n = Math.round(seconds * 30);
-      for (let i = 0; i < n; i++) step(world, nextInput(world));
-    },
+    advance: (s) => play.advance(s),
     get testInput() {
-      return testInput;
+      return play.testInput;
     },
     set testInput(p) {
-      testInput = p;
+      play.testInput = p;
     },
-    stats: () => ({ decals: 0, events: world?.events.length ?? 0 }),
-    extra: {},
+    stats: () => ({ decals: play.gore.count(), events: play.world?.events.length ?? 0 }),
+    extra: { paused: () => play.input.paused },
   };
   installDebugApi(host);
-  return { frame, host };
+  return {
+    frame,
+    host,
+    get lastWorld() {
+      return lastWorld;
+    },
+    get lastReview() {
+      return lastReview;
+    },
+    set mode(m: Mode) {
+      mode = m;
+    },
+    renderer,
+    views,
+    settings,
+    showReviewAgain: () => lastReview && finish(lastWorld!),
+    toMenu,
+    start,
+  };
 }

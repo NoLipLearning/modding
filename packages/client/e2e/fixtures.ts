@@ -1,5 +1,28 @@
 import { test as base, expect, type Page } from '@playwright/test';
 
+/** Shape of the `window.__ci` test hook (only present with ?test=1). */
+export type TestWorld = {
+  t: number;
+  officer: { pos: { x: number; z: number }; hp: number; yaw: number };
+  driver: { state: string; pos: { x: number; z: number }; exitAt: number; beatAt: number };
+};
+export type CI = {
+  start(o: object): void;
+  advance(s: number): void;
+  input(p: object): void;
+  world(): TestWorld;
+  mode(): string;
+  paused(): boolean;
+  stats(): { decals: number; events: number };
+  videoAdvance(s: number): void;
+  video(): { phase: string; t: number; duration: number };
+};
+declare global {
+  interface Window {
+    __ci: CI;
+  }
+}
+
 /** Blocks Google Fonts (no network in CI) and collects uncaught page errors. */
 export const test = base.extend<{ errors: string[] }>({
   errors: async ({ page }, use) => {
