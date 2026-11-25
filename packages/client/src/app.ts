@@ -9,6 +9,7 @@ import { installDebugApi, type DebugHost } from './debugApi';
 import { createPlay } from './play';
 import { initAudio } from './audio/sfx';
 import { stopSpeech } from './audio/speech';
+import { createVideoPlayer } from './video/player';
 
 export type Mode = 'menu' | 'play' | 'review' | 'video';
 
@@ -23,6 +24,18 @@ export function createApp(screen: HTMLCanvasElement) {
   };
   applyQuality();
   let mode: Mode = 'menu';
+  const video = createVideoPlayer({
+    views,
+    renderer,
+    chest: play.chest,
+    gore: play.gore,
+    screen,
+    introText: INCIDENT.intro,
+    onExit: () => {
+      mode = 'review';
+      if (lastReview) showReview(lastReview, reviewHandlers);
+    },
+  });
   let lastWorld: World | null = null;
   let lastReview: Review | null = null;
 
@@ -61,16 +74,26 @@ export function createApp(screen: HTMLCanvasElement) {
     lastWorld = world;
     lastReview = computeReview(toRecording(world));
     mode = 'review';
-    showReview(lastReview, {
-      watch: () => host.extra.watch && (host.extra.watch as () => void)(),
-      again: () => start({}),
-      menu: toMenu,
-    });
+    showReview(lastReview, reviewHandlers);
   }
+
+  function watch(): void {
+    if (!lastWorld || !lastReview) return;
+    initAudio();
+    hideReview();
+    mode = 'video';
+    video.start(toRecording(lastWorld), lastReview);
+  }
+  const reviewHandlers = { watch, again: () => start({}), menu: toMenu };
 
   function frame(dt: number, now: number): void {
     if (mode === 'play') {
       if (play.frame(dt) && play.world) finish(play.world);
+      return;
+    }
+    if (mode === 'video') {
+      video.tick(dt);
+      video.render(dt);
       return;
     }
     const cam = views.camera;
@@ -99,7 +122,14 @@ export function createApp(screen: HTMLCanvasElement) {
       play.testInput = p;
     },
     stats: () => ({ decals: play.gore.count(), events: play.world?.events.length ?? 0 }),
-    extra: { paused: () => play.input.paused },
+    extra: {
+      paused: () => play.input.paused,
+      video: () => video.info(),
+      videoAdvance: (seconds: number) => {
+        for (let s = 0; s < seconds - 1e-9; s += 1 / 30) video.tick(1 / 30);
+        video.render(0);
+      },
+    },
   };
   installDebugApi(host);
   return {
@@ -111,13 +141,9 @@ export function createApp(screen: HTMLCanvasElement) {
     get lastReview() {
       return lastReview;
     },
-    set mode(m: Mode) {
-      mode = m;
-    },
     renderer,
     views,
     settings,
-    showReviewAgain: () => lastReview && finish(lastWorld!),
     toMenu,
     start,
   };

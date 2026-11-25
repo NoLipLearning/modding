@@ -31,6 +31,11 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number) {
     }
   };
   document.addEventListener('pointerlockchange', () => {
+    if (locked() && !active) {
+      // A lock request can resolve after the call ended; never keep the mouse captured on menus.
+      document.exitPointerLock();
+      return;
+    }
     if (locked()) lockGranted = true;
     else if (active && lockGranted) paused = true;
   });

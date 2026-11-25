@@ -101,6 +101,7 @@ export function createPlay(d: PlayDeps) {
   return {
     input,
     gore,
+    chest,
     get world() {
       return world;
     },

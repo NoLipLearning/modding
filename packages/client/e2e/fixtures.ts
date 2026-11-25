@@ -15,7 +15,7 @@ export type CI = {
   paused(): boolean;
   stats(): { decals: number; events: number };
   videoAdvance(s: number): void;
-  video(): { phase: string; t: number; duration: number };
+  video(): { phase: string; t: number; duration: number; maxRunSeconds: number; eventCount: number };
 };
 declare global {
   interface Window {
