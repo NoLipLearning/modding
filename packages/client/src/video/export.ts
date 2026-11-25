@@ -1,6 +1,15 @@
 /** Records the screen canvas (watermark included) to a .webm file. */
+/** Embedded pages (e.g. a published claude.ai page) block downloads, so the button would do nothing there. */
+function isEmbedded(): boolean {
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
 export function canExport(canvas: HTMLCanvasElement): boolean {
-  return typeof MediaRecorder !== 'undefined' && typeof canvas.captureStream === 'function';
+  return typeof MediaRecorder !== 'undefined' && typeof canvas.captureStream === 'function' && !isEmbedded();
 }
 
 export function createExporter(canvas: HTMLCanvasElement) {

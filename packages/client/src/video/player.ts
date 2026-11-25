@@ -309,6 +309,7 @@ export function createVideoPlayer(d: VideoDeps) {
       t,
       duration: plan?.duration ?? 0,
       eventCount: rec?.events.length ?? 0,
+      frozen: frozen?.f.label ?? null,
       maxRunSeconds: plan
         ? plan.intro.hold + plan.freezes.reduce((s, f) => s + f.hold, 0) + plan.duration
         : 0,
