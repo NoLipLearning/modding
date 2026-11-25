@@ -185,7 +185,7 @@ export function driverFire(world: World): void {
   const moving = Math.hypot(o.vel.x, o.vel.z) > 1;
   const p = clamp(0.62 - dist * 0.022 - (moving ? 0.16 : 0) - (o.crouch ? 0.12 : 0), 0.12, 0.8);
   const block = raycast(world, muzzle, dir, dist, { driver: false });
-  let hit: Hit = null;
+  let hit: Hit;
   if (block && block.dist < dist - 0.4) hit = toHit(block);
   else if (world.rng.next() < p) hit = { kind: 'officer' };
   else {
