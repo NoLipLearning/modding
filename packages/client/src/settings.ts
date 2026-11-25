@@ -9,6 +9,8 @@ export type Settings = {
   sens: number;
   quality: Quality;
   ragdoll: RagdollStyleName;
+  /** Off by default: nothing is blurred unless the player asks for it. */
+  faceBlur: boolean;
 };
 
 export const GORE_AMOUNT: Record<GoreLevel, number> = { full: 1, reduced: 0.35, off: 0 };
@@ -18,6 +20,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sens: 1,
   quality: 'medium',
   ragdoll: 'floppy',
+  faceBlur: false,
 };
 
 const KEY = 'ci-settings-v1';
@@ -43,6 +46,7 @@ export function loadSettings(): Settings {
       ragdoll: RAGDOLLS.includes(raw.ragdoll as RagdollStyleName)
         ? (raw.ragdoll as RagdollStyleName)
         : DEFAULT_SETTINGS.ragdoll,
+      faceBlur: raw.faceBlur === true,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

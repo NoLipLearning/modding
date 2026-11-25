@@ -22,6 +22,8 @@ export type VideoDeps = {
   gore: Gore;
   screen: HTMLCanvasElement;
   introText: string;
+  /** Blur the suspect's face in the incident video (off unless the player turns it on). */
+  faceBlur(): boolean;
   onExit(): void;
 };
 type Phase = 'intro' | 'play' | 'outro';
@@ -300,6 +302,7 @@ export function createVideoPlayer(d: VideoDeps) {
       chestWorld,
       headWorld,
       officerChest,
+      faceBlur: d.faceBlur(),
     });
     controls.update({
       phase,

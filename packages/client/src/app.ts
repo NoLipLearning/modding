@@ -32,6 +32,7 @@ export function createApp(screen: HTMLCanvasElement) {
     gore: play.gore,
     screen,
     introText: INCIDENT.intro,
+    faceBlur: () => settings.faceBlur,
     onExit: () => {
       mode = 'review';
       if (lastReview) showReview(lastReview, reviewHandlers);

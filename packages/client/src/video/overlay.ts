@@ -21,6 +21,7 @@ export type OverlayState = {
   chestWorld: THREE.Vector3;
   headWorld: THREE.Vector3;
   officerChest: THREE.Vector3;
+  faceBlur: boolean;
 };
 
 const SEAL_GOLD = '#c9a85a';
@@ -206,7 +207,7 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
   else if (s.phase === 'outro') summaryCard(ctx, s);
   else {
     if (!s.orbit) {
-      pixelateHead(ctx, s);
+      if (s.faceBlur) pixelateHead(ctx, s);
       drawBodycamOverlay(ctx, s.t);
     }
     drawCaptions(ctx, s.captions, s.t, H - 90);

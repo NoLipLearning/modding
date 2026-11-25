@@ -82,6 +82,15 @@
                 </select>
               </div>
               <div class="field">
+                <span class="lbl" id="blurLbl">Blur faces in incident video</span>
+                <div class="seg" role="radiogroup" aria-labelledby="blurLbl">
+                  <input type="radio" name="faceBlur" id="blurOff" value="off" checked /><label for="blurOff"
+                    >Off</label
+                  >
+                  <input type="radio" name="faceBlur" id="blurOn" value="on" /><label for="blurOn">On</label>
+                </div>
+              </div>
+              <div class="field">
                 <label for="ragdollSel">Body physics</label>
                 <select id="ragdollSel">
                   <option value="realistic">Realistic</option>

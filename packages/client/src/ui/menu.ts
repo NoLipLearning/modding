@@ -16,6 +16,7 @@ export function bindMenu(
   const driver = $<HTMLSelectElement>('driverSel');
   const quality = $<HTMLSelectElement>('qualitySel');
   const ragdoll = $<HTMLSelectElement>('ragdollSel');
+  const faceBlur = document.querySelectorAll<HTMLInputElement>('input[name=faceBlur]');
   const sens = $<HTMLInputElement>('sensRange');
   gore.forEach((r) => {
     r.checked = r.value === settings.gore;
@@ -28,6 +29,13 @@ export function bindMenu(
   driver.addEventListener('change', () => {
     settings.driver = driver.value as DriverMode;
     onChange();
+  });
+  faceBlur.forEach((r) => {
+    r.checked = (r.value === 'on') === settings.faceBlur;
+    r.addEventListener('change', () => {
+      settings.faceBlur = r.value === 'on';
+      onChange();
+    });
   });
   ragdoll.value = settings.ragdoll;
   ragdoll.addEventListener('change', () => {
