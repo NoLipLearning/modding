@@ -70,6 +70,9 @@ export function createVideoPlayer(d: VideoDeps) {
     else if (e.code === 'Escape') exit();
   });
 
+  /** Red edge after the officer is hit, fading over ~1.7 s of video time. */
+  const damageAt = () => Math.min(1, Math.max(0, 1 - (t - lastHit) * 0.6));
+
   function applyEvent(e: SimEvent, live: boolean): void {
     if (e.type === 'cmd') captions.push({ who: 'OFFICER', text: e.text, until: e.t + 2.6 });
     else if (e.type === 'speak')
@@ -93,6 +96,7 @@ export function createVideoPlayer(d: VideoDeps) {
       }
     } else if (e.type === 'taser') sfx.taser();
     else if (e.type === 'cuffed') sfx.cuff();
+    else if (e.type === 'takedown') sfx.thud();
   }
 
   function applyUpTo(t1: number, live: boolean): void {
@@ -107,6 +111,8 @@ export function createVideoPlayer(d: VideoDeps) {
     phase = 'play';
     phaseT = 0;
     frozen = null;
+    lastHit = -99;
+    flash = 0;
     d.gore.reset();
     captions = [];
     ei = 0;
@@ -136,10 +142,13 @@ export function createVideoPlayer(d: VideoDeps) {
     if (phase !== 'play') return;
     if (frozen) {
       frozen = null;
+      stopSpeech();
       return;
     }
     const nf = plan.freezes[fi];
-    seek(nf ? Math.max(t, nf.t - 1.2) : plan.duration);
+    if (!nf) return seek(plan.duration);
+    // Land 1.2 s before the highlight, or right on it when we're already closer than that.
+    seek(nf.t - 1.2 > t ? nf.t - 1.2 : Math.max(t, nf.t - 0.02));
   }
 
   function exit(): void {
@@ -253,7 +262,7 @@ export function createVideoPlayer(d: VideoDeps) {
     const live = phase === 'play' && !frozen && !paused;
     d.gore.update(live ? dt * speedAt(plan, t) : 0);
     d.views.flashes.update(dt);
-    const damage = Math.max(0, 1 - (t - lastHit) * 0.6);
+    const damage = damageAt();
     const i = frameIndex(rec.frames, t);
     const av = i > 0 ? Math.abs(rec.frames[i]!.officer.yaw - rec.frames[i - 1]!.officer.yaw) * 30 : 0;
     d.renderer.render(
@@ -310,6 +319,8 @@ export function createVideoPlayer(d: VideoDeps) {
       duration: plan?.duration ?? 0,
       eventCount: rec?.events.length ?? 0,
       frozen: frozen?.f.label ?? null,
+      damage: damageAt(),
+      nextFreeze: plan?.freezes[fi]?.t ?? null,
       maxRunSeconds: plan
         ? plan.intro.hold + plan.freezes.reduce((s, f) => s + f.hold, 0) + plan.duration
         : 0,

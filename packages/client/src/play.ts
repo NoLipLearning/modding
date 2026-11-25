@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { emptyInput, isFinished, step, type PlayerInput, type World } from '@ci/sim';
+import { DT, emptyInput, isFinished, step, type PlayerInput, type World } from '@ci/sim';
+import { frameAt } from './video/frames';
 import type { SimEvent } from '@ci/shared';
 import { createFixedLoop } from './loop';
 import { createCameraRig } from './camera/rig';
@@ -89,6 +90,15 @@ export function createPlay(d: PlayDeps) {
       case 'cuffed':
         sfx.cuff();
         break;
+      case 'reload':
+        sfx.reload();
+        break;
+      case 'dryFire':
+        sfx.click();
+        break;
+      case 'takedown':
+        sfx.thud();
+        break;
       case 'down':
       case 'fall':
         gore.applyEvent(e, d.views.driver);
@@ -139,9 +149,10 @@ export function createPlay(d: PlayDeps) {
     frame(dt: number): boolean {
       const w = world;
       if (!w) return false;
-      loop.advance(dt);
+      const alpha = loop.advance(dt);
       for (; seen < w.events.length; seen++) onEvent(w, w.events[seen]!);
-      const f = w.frames[w.frames.length - 1];
+      const n = w.frames.length;
+      const f = n >= 2 ? frameAt(w.frames, w.frames[n - 2]!.t + alpha * DT) : w.frames[n - 1];
       if (f) {
         d.views.applyFrame(f);
         const r = rig.update(f.officer, input.paused ? 0 : dt);

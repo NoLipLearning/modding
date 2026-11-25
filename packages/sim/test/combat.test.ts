@@ -93,3 +93,34 @@ describe('interactions', () => {
     expect(w.mission.endAt).toBeCloseTo(w.t + 0.3, 5);
   });
 });
+
+describe('review fixes', () => {
+  test('tasering a driver who is already down does not get him back up', () => {
+    const w = driverReady('fight', 'armed');
+    w.officer.hp = 10_000;
+    for (let i = 0; i < 18; i++) step(w, { ...emptyInput(w), ...aimAtDriver(w), aim: true, weapon: 2 });
+    w.driver.state = 'down'; // still upright this tick, so the probes definitely hit him
+    w.driver.hp = 0;
+    step(w, { ...emptyInput(w), ...aimAtDriver(w), aim: true, weapon: 2, fire: true });
+    expect(w.events.find((e) => e.type === 'taser')).toMatchObject({ hit: false });
+    expect(w.driver.state).toBe('down');
+    run(w, 6);
+    expect(w.driver.state).toBe('down');
+  });
+
+  test('pulling the trigger on an empty pistol logs a dry fire', () => {
+    const w = makeWorld();
+    w.officer.ammo = 0;
+    step(w, { ...emptyInput(w), fire: true });
+    expect(w.events.some((e) => e.type === 'dryFire')).toBe(true);
+  });
+
+  test('reloading a part-empty pistol logs a reload', () => {
+    const w = makeWorld();
+    w.officer.ammo = 7;
+    step(w, { ...emptyInput(w), reload: true });
+    expect(w.events.some((e) => e.type === 'reload')).toBe(true);
+    run(w, 1.4);
+    expect(w.officer.ammo).toBe(15);
+  });
+});

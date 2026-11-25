@@ -113,6 +113,8 @@ export type Frame = {
   t: number;
   officer: {
     pos: Vec3;
+    /** Officer velocity (m/s); drives the camera's walking bob so it's smooth at any render rate. */
+    vel: Vec3;
     yaw: number;
     pitch: number;
     crouch: boolean;

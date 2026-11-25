@@ -49,7 +49,10 @@ const NOTABLE: readonly SimEvent['type'][] = [
 ];
 
 type Draft = Omit<Freeze, 'hold'>;
-const hold = (f: Draft): Freeze => ({ ...f, hold: f.orbit ? 6 : Math.max(2.4, speechSeconds(f.text) + 0.4) });
+const hold = (f: Draft): Freeze => ({
+  ...f,
+  hold: Math.max(f.orbit ? 6 : 2.4, speechSeconds(f.text) + 0.4),
+});
 
 function summaryLines(rec: Recording, r: Review): string[] {
   const ev = rec.events;

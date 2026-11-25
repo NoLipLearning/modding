@@ -104,6 +104,7 @@ export function officerFire(world: World): void {
   if (o.weapon === 1) {
     if (o.ammo <= 0) {
       o.nextShot = world.t + 0.25;
+      world.events.push({ t: world.t, type: 'dryFire' });
       return;
     }
     o.ammo -= 1;
@@ -132,6 +133,7 @@ export function officerFire(world: World): void {
   } else if (o.weapon === 2) {
     if (o.taser <= 0) {
       o.nextShot = world.t + 0.25;
+      world.events.push({ t: world.t, type: 'dryFire' });
       return;
     }
     o.taser = 0;
@@ -139,7 +141,7 @@ export function officerFire(world: World): void {
     noteForce(world, 'taser');
     const hit = raycast(world, eye, fwd, 9);
     const st = world.driver.state;
-    const hitDriver = hit?.kind === 'driver' && st !== 'in_car' && st !== 'cuffed';
+    const hitDriver = hit?.kind === 'driver' && st !== 'in_car' && st !== 'cuffed' && st !== 'down';
     const b = hit ? hit.p : { x: eye.x + fwd.x * 9, y: eye.y + fwd.y * 9, z: eye.z + fwd.z * 9 };
     world.events.push({ t: world.t, type: 'taser', hit: hitDriver, a: eye, b });
     if (hitDriver) {
@@ -167,9 +169,11 @@ export function updateReload(world: World, reload: boolean): void {
     o.reloadUntil = world.t + 1.6;
     o.reloadDoneAt = world.t + 1.3;
     o.mags -= 1;
+    world.events.push({ t: world.t, type: 'reload', weapon: 'pistol' });
   } else if (o.weapon === 2 && o.taser === 0) {
     o.reloadUntil = world.t + 2;
     o.taserDoneAt = world.t + 1.8;
+    world.events.push({ t: world.t, type: 'reload', weapon: 'taser' });
   }
 }
 

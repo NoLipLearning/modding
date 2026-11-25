@@ -48,6 +48,8 @@ export type SimEvent =
   | E<'secured'>
   | E<'aid'>
   | E<'officerHit', { hp: number }>
-  | E<'officerDown'>;
+  | E<'officerDown'>
+  | E<'dryFire'>
+  | E<'reload', { weapon: 'pistol' | 'taser' }>;
 
 export type SimEventType = SimEvent['type'];

@@ -19,6 +19,7 @@ export function recordFrame(world: World): void {
     t: world.t,
     officer: {
       pos: { ...o.pos },
+      vel: { ...o.vel },
       yaw: o.yaw,
       pitch: o.pitch,
       crouch: o.crouch,

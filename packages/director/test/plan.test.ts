@@ -83,3 +83,11 @@ describe('speechSeconds', () => {
     expect(speechSeconds(Array(500).fill('word').join(' '))).toBe(12);
   });
 });
+
+describe('review fixes', () => {
+  test('the reconstruction freeze holds long enough for its narration', () => {
+    const plan = planFor(scripted('fight', true));
+    const orbit = plan.freezes.find((f) => f.orbit)!;
+    expect(orbit.hold).toBeGreaterThanOrEqual(speechSeconds(orbit.text) + 0.4 - 1e-9);
+  });
+});

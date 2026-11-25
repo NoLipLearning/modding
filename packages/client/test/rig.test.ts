@@ -4,6 +4,7 @@ import { createCameraRig } from '../src/camera/rig';
 
 const officer = (yaw: number, x = 0): Frame['officer'] => ({
   pos: { x, y: 0, z: 0 },
+  vel: { x: 0, y: 0, z: 0 },
   yaw,
   pitch: 0,
   crouch: false,
@@ -37,7 +38,10 @@ describe('camera rig', () => {
     walk.reset(officer(0));
     let maxBob = 0;
     for (let i = 1; i <= 60; i++)
-      maxBob = Math.max(maxBob, Math.abs(walk.update(officer(0, (i * 2.5) / 60), 1 / 60).bobY));
+      maxBob = Math.max(
+        maxBob,
+        Math.abs(walk.update({ ...officer(0, (i * 2.5) / 60), vel: { x: 2.5, y: 0, z: 0 } }, 1 / 60).bobY),
+      );
     expect(maxBob).toBeGreaterThan(0.01);
   });
 
@@ -48,5 +52,34 @@ describe('camera rig', () => {
     let out = rig.update(dead, 1 / 60);
     for (let i = 0; i < 180; i++) out = rig.update(dead, 1 / 60);
     expect(out.pos.y).toBeLessThan(0.4);
+  });
+});
+
+describe('rig review fixes', () => {
+  const walking = (z: number): Frame['officer'] => ({
+    ...officer(0),
+    pos: { x: 0, y: 0, z },
+    vel: { x: 0, y: 0, z: 2.5 },
+  });
+
+  test('30 Hz sim frames rendered at 60 Hz never jolt the camera height', () => {
+    const rig = createCameraRig();
+    rig.reset(walking(0));
+    let prevY = rig.update(walking(0), 1 / 60).pos.y;
+    for (let i = 1; i <= 120; i++) {
+      const frameZ = Math.floor(i / 2) * (2.5 / 30); // a new sim frame only every second render
+      const y = rig.update(walking(frameZ), 1 / 60).pos.y;
+      expect(Math.abs(y - prevY)).toBeLessThan(0.01);
+      prevY = y;
+    }
+  });
+
+  test('a zero-time update (video render) keeps the walking bob instead of flattening it', () => {
+    const rig = createCameraRig();
+    rig.reset(walking(0));
+    for (let i = 1; i <= 20; i++) rig.update(walking((i * 2.5) / 60), 1 / 60);
+    const live = rig.update(walking((21 * 2.5) / 60), 1 / 60);
+    const still = rig.update(walking((21 * 2.5) / 60), 0);
+    expect(Math.abs(still.bobY - live.bobY)).toBeLessThan(1e-9);
   });
 });

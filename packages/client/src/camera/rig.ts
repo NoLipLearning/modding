@@ -41,7 +41,6 @@ export function createCameraRig() {
   let stepPhase = 0;
   let roll = 0;
   let eyeH = 1.38;
-  let prev: Vec3 = { x: 0, y: 0, z: 0 };
   let angVel = 0;
   let time = 0;
 
@@ -52,15 +51,13 @@ export function createCameraRig() {
       stepPhase = 0;
       roll = 0;
       eyeH = o.crouch ? 0.95 : 1.38;
-      prev = { ...o.pos };
       angVel = 0;
       time = 0;
     },
     update(o: Officer, dt: number): RigOut {
       time += dt;
-      const vx = dt > 0 ? (o.pos.x - prev.x) / dt : 0;
-      const vz = dt > 0 ? (o.pos.z - prev.z) / dt : 0;
-      prev = { ...o.pos };
+      const vx = o.vel.x;
+      const vz = o.vel.z;
       let bobX = 0;
       let bobY = 0;
       let targetPitch = o.pitch;

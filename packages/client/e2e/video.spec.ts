@@ -68,6 +68,24 @@ test('seeking rebuilds gore exactly: back to the same time gives the same marks'
   expect(end.decals).toBeGreaterThanOrEqual(mid.decals);
   expect((await at(0.5)).decals).toBe(mid.decals);
   expect((await at(0)).decals).toBe(0);
+  // The officer is hit later in this run; seeking back before it must not leave the screen red.
+  expect(await page.evaluate(() => window.__ci.video().damage)).toBe(0);
+});
+
+test('Next highlight right before a highlight jumps to it instead of doing nothing', async ({ page }) => {
+  await openGame(page, silentSpeech);
+  await armedRun(page);
+  await page.getByRole('button', { name: 'Watch incident video' }).click();
+  await page.getByRole('button', { name: 'Next highlight' }).click(); // past the title card
+  const nf = (await page.evaluate(() => window.__ci.video().nextFreeze))!;
+  await page.evaluate((t) => {
+    const input = document.getElementById('videoScrub') as HTMLInputElement;
+    input.value = String(((t - 0.5) / window.__ci.video().duration) * 1000);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, nf);
+  await page.getByRole('button', { name: 'Next highlight' }).click();
+  await page.evaluate(() => window.__ci.videoAdvance(0.1));
+  expect(await page.evaluate(() => window.__ci.video().frozen)).not.toBeNull();
 });
 
 test('running the call again starts clean and the second video only has the second run', async ({ page }) => {
