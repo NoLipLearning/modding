@@ -15,3 +15,28 @@ export function run(world: World, seconds: number, input: Partial<PlayerInput> =
   const n = Math.round(seconds * 30);
   for (let i = 0; i < n; i++) step(world, { ...emptyInput(world), ...input });
 }
+
+/** Yaw/pitch that point the officer's chest camera at the driver's chest. */
+export function aimAtDriver(world: World): { yaw: number; pitch: number } {
+  const o = world.officer;
+  const d = world.driver;
+  const dx = d.pos.x - o.pos.x;
+  const dz = d.pos.z - o.pos.z;
+  const h = Math.hypot(dx, dz);
+  return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(1.25 - 1.38, h) };
+}
+
+/** Runs ticks until `pred` holds or `maxSeconds` pass. Returns whether it held. */
+export function runUntil(
+  world: World,
+  pred: (w: World) => boolean,
+  maxSeconds: number,
+  input: (w: World) => Partial<PlayerInput> = () => ({}),
+): boolean {
+  const n = Math.round(maxSeconds * 30);
+  for (let i = 0; i < n; i++) {
+    if (pred(world)) return true;
+    step(world, { ...emptyInput(world), ...input(world) });
+  }
+  return pred(world);
+}

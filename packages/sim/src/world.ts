@@ -2,6 +2,9 @@ import type { Incident, Intent, Level } from '@ci/shared';
 import { createRng } from './rng';
 import { updateOfficerMovement } from './player';
 import { POSES } from './skeleton';
+import { updateDriver } from './driver/ai';
+import { issueCommand } from './commands';
+import { updateDispatch } from './mission';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
 
 function rollIntent(world: World): Intent {
@@ -119,6 +122,9 @@ export function step(world: World, input: PlayerInput): void {
   world.t += DT;
   world.tick += 1;
   updateOfficerMovement(world, input);
+  if (input.command) issueCommand(world, input.command);
+  updateDispatch(world);
+  updateDriver(world, { fire: () => {} });
 }
 
 /** Short FNV-1a hash of the observable state, for determinism checks. */
