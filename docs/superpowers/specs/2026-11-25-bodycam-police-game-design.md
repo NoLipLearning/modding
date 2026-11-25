@@ -1,487 +1,489 @@
 # Bodycam Police Co-op Game — Design
 
-Date: 2026-11-25
+Date: 2026-11-25 (revised: switched to web tech for speed)
 Status: Ready for owner approval
-Working title: **"Critical Incident"** (placeholder — Claude's call, rename freely)
+Working title: **"Critical Incident"** (placeholder, rename freely)
 
 ---
 
 ## 1. Intent and why
 
-A first-person **co-op police game seen entirely through a bodycam**. 1–5 players
-are officers responding to calls against AI suspects and civilians. It plays
-like a tactical police shooter (Ready or Not is the stated reference): slow
-room clearing, shouting commands, suspects who may comply, flee, or fight,
-civilians in the way, penalties for bad shoots.
+This is a first-person **co-op police game seen entirely through a bodycam**.
+One to five players are officers responding to calls against AI suspects and
+civilians. It plays like a tactical police shooter (Ready or Not is the stated
+reference): slow room clearing, shouted commands, suspects who may comply,
+flee or fight, civilians in the way, and penalties for bad shoots.
 
 What makes it different:
 
-1. **Every mission is based on a real, publicly released bodycam incident** —
-   same situation and the same way it unfolds, but with the people anonymized
-   (new names, faces, and locations).
-2. **It's gory and realistic** — the violence lands the way it does in real
+1. **Every mission is based on a real, publicly released bodycam incident.**
+   The situation and the way it unfolds stay the same, but the people are
+   anonymized with new names, faces and locations.
+2. **It's gory and realistic.** The violence lands the way it does in real
    footage.
-3. **After each mission, the game produces an AI-narrated replay of what your
-   squad actually did**, styled like the "critical incident videos" police
-   departments release online: narrator, freeze-frames, circled weapons,
-   side-by-side bodycams, shot timeline.
+3. **After each call, the game produces an AI-narrated incident video of what
+   your squad actually did.** It is styled like the "critical incident videos"
+   police departments release, with a narrator, freeze-frames, circled
+   weapons, a 3D reconstruction angle and a shot timeline.
+4. **There's more than set missions.** Missions happen outdoors and inside
+   houses, and there's a **Patrol Shift** mode where you drive a neighborhood
+   and take calls. A full **Open City** mode comes later.
 
-The owner wants it **3D, multiplayer, and good-looking** (the photoreal,
-"is this real?" bodycam look).
+The owner wants it 3D, multiplayer, good-looking, and **built fast**. The
+owner played the browser prototype, liked its look, and asked for that look
+improved rather than spending years in Unreal.
 
 ## 2. Goals, non-goals, anti-goals
 
 **Goals**
-- Photoreal bodycam presentation that reads as real footage at a glance.
+- A bodycam presentation that reads as real footage at a glance. The bar is
+  "the prototype, clearly improved" (§7).
 - Co-op PvE for 1–5 players over the internet.
 - Missions built from real incidents through a repeatable pipeline.
-- A post-mission narrated replay ("Option A") built from recorded game data.
-- Realistic, graphic gore with a settings slider.
-- Levels both outdoors and **inside houses and buildings** (room clearing).
-- A **Patrol Shift** mode: drive a neighborhood map and take dispatch calls
-  plus on-view incidents (§6.7).
-- PC (Windows) first.
+- Levels outdoors and **inside houses and buildings** (room clearing).
+- A post-call narrated incident video built from recorded game data.
+- Realistic, graphic gore with a Full / Reduced / Off setting.
+- **Patrol Shift** mode (§6.7).
+- **Code that's easy to build on:** clean structure, automated tests, and
+  every change checked by running the game.
+- Plays in a desktop browser first. A desktop app for Steam comes later.
 
 **Non-goals (for now)**
-- PvP / players as suspects.
+- PvP, or players as suspects.
 - Consoles, mobile, VR.
-- Side-by-side comparison with the original real incident ("Option B") —
-  possible later, not in scope.
-- AI-generated photoreal video (video diffusion) of runs.
-- A full **open city** (GTA / LSPDFR-style: city-wide traffic, crime that
-  happens on its own, cross-district chases, transport to the station). The
-  owner wants this as a **later mode**, after release. It's not in this plan,
-  but nothing built now may rule it out (§6.7.3).
-- Dedicated server fleet / matchmaking. Friends join via invite.
+- Side-by-side comparison with the original real incident (possible later).
+- AI-generated photoreal video of runs.
+- A full **Open City** mode. The owner wants it later, after release. It's
+  not in this plan, but nothing built now may rule it out (§6.7.3).
+- Matchmaking with strangers. Friends join by link or invite.
 
 **Anti-goals (would be failure even if it works)**
-- Using real people's names, faces, voices, or exact addresses, or shipping the
+- Using real people's names, faces, voices or exact addresses, or shipping
   real footage inside the game.
-- A replay system that depends on expensive per-replay cloud compute.
-- An arcade shooter feel (respawns, health regen, hit markers, kill streaks) —
-  that breaks the "real footage" illusion.
-- Building so much up front that nothing is playable for months. Every phase
-  ends in something you can play.
+- Exported videos that could pass as real police releases. They always carry
+  a GAME FOOTAGE watermark (§9).
+- An incident video that depends on expensive cloud compute per replay.
+- An arcade feel: respawns, health regen, hit markers, kill streaks.
+- One giant file or tangled code that every new feature has to fight. The
+  prototype was a single file on purpose, because it was throwaway. The real
+  game must not grow that way.
+- Long stretches with nothing playable. Every phase ends in a build the owner
+  can play from a link.
 
 ## 3. Constraints
 
-- **Engine: Unreal Engine 5** (owner approved). C++ for core systems, Blueprints
-  for mission scripting and tuning.
-- **Development happens on the owner's Windows PC.** The cloud session used to
-  write this doc cannot run the Unreal editor (no GPU, Linux). Claude can write
-  C++, configs, data files, tools, and docs; compiling, running, and
-  playtesting happen on the owner's machine.
-- Dev PC needs roughly: modern 8-core CPU, 32 GB RAM (64 better), RTX 3060-class
-  GPU or better, ~300 GB free SSD.
-- Player min spec target: RTX 2070 / RX 6600-class, 16 GB RAM, at 1080p
-  (Claude's call — revisit after the first performance pass).
-- Rating target: mature (ESRB M / PEGI 18). Steam requires a mature-content
-  disclosure.
-- Running costs should stay near zero until there are players: listen-server
-  hosting (one player hosts), no dedicated servers.
-
-**Who's building it (owner's answers):** one person, **new to Unreal**, **budget
-close to $0**. No deadline was given, so the plan assumes part-time work with no
-fixed date. This shapes everything below:
-
-- **Claude writes code as C++.** Blueprints are binary editor files that
-  Claude can't write as text. Every C++ class exposes its tuning values
-  (camera sway, compliance speed, gore amounts) to the editor, so the owner can
-  adjust them without touching code. The owner's Blueprint work is limited to
-  wiring assets onto Claude's classes, with click-by-click instructions.
-- **Small steps, each one checked on the owner's PC.** Every task ends with
-  "open the editor, press Play, you should see X". The owner reports back what
-  happened: pasted compile errors, screenshots, or "it works". Nothing gets
-  stacked on top of an untested step.
-- **Learning is built into the plan.** Phase 0 includes Epic's free beginner
-  courses (Epic Developer Community) just far enough to move around the
-  editor, place things in a level, and compile.
-- **The owner writes the beat sheets.** Claude can't watch videos from its
-  cloud session, so the owner watches the source video and fills in a
-  beat-sheet template Claude provides. Claude turns that into the mission data.
-- **$0 means free sources only** (see §7.1). The "looks real" bar comes from
-  lighting, the bodycam effects, night settings and free scanned assets, not
-  from bought art. The bodycam filter hides a lot, which suits a $0 budget.
+- **Who's building it:** one owner who is **new to game dev**, with a budget
+  **close to $0** and no deadline. **Claude writes and tests the code.** The
+  owner plays builds, gives feedback, and writes beat sheets from real videos.
+- **Claude must be able to build, run and check everything in its cloud
+  session.** That's the whole reason for choosing web tech: Claude runs the
+  game in a headless browser, plays scripted scenarios, takes screenshots and
+  runs the tests, with no compile-and-report loop through the owner.
+- **Network:** the cloud session currently reaches npm and GitHub only.
+  Downloading free 3D assets needs a few more hosts allowed (§7.2). The owner
+  approves this once.
+- **Player hardware target:** a mid-range gaming PC or laptop with a discrete
+  GPU in Chrome or Edge, running 60 fps at 1080p with the internal render at
+  1280×720 and upscaled. The low resolution suits the bodycam look and saves
+  a lot of GPU. Integrated graphics get a "low" preset.
+- **Rating:** mature (ESRB M / PEGI 18). Steam needs a mature-content disclosure.
+- **Running costs ~$0** until there are players (§8.3).
 
 ## 4. Approaches considered
 
 | Approach | Trade-offs | Verdict |
 |---|---|---|
-| **Unreal Engine 5 from scratch** | Best photoreal lighting (Lumen/Nanite), MetaHuman characters, built-in network replication, **built-in replay recorder** (`DemoNetDriver` / `UReplaySubsystem`). Steeper learning curve, heavy dev PC. Same engine as Ready or Not and Bodycam. | **Chosen** |
-| Unity (HDRP) | Easier to learn, lighter. Photoreal is much harder; no built-in replay system; more networking work. Fights the two things the owner cares about most. | Rejected |
-| Mod an existing game (e.g. Ready or Not) | Fastest to something playable. Can't sell it, can't control the bodycam look, narrated replay is near impossible. | Rejected as the product; could serve as a throwaway test of mission ideas |
+| **Web tech: TypeScript + three.js** (the prototype's tech, rebuilt properly) | Claude can build, run, play-test and screenshot it alone, so it's by far the fastest. Plays from a link, and the owner installs nothing. The graphics ceiling is below Unreal (no Lumen or MetaHumans), and a huge open city is harder. | **Chosen** (owner picked) |
+| Godot 4 | Text-based project files Claude can write, and better rendering than the browser. Claude can't easily see or play-test it, so the owner would be back to testing every step. | Rejected |
+| Unreal Engine 5 (previous plan) | Best graphics and a built-in replay system. Claude can't run it, the owner is new to it, and it would take about 1.5–2.5 years. | Rejected for speed |
 
 ## 5. Decisions made by the owner
 
 - Police bodycam first-person game, 3D, good graphics.
-- Missions based on real bodycam videos, **people anonymized** (not the exact person).
+- Missions based on real bodycam videos, **people anonymized**.
 - Gory.
 - Player is the responding officer.
-- **Co-op vs. environment** (players are all cops; AI suspects/civilians).
+- **Co-op vs. environment.**
 - Draw from Ready or Not for tactical gameplay.
-- Post-mission replay = **Option A**: narrated replay of *your* run, "released
-  footage" style.
-- Engine = **Unreal Engine 5**.
+- Post-call replay = **narrated replay of your own run**, "released footage" style.
 - Levels include **interiors** (houses, apartments, buildings).
-- **Free roam = "Patrol Shift"** (a neighborhood map with calls), not a full
-  open city. **A full open-city mode comes later.**
+- Free roam = **Patrol Shift** (a neighborhood map with calls), not a full
+  open city. **Open City mode comes later.**
+- **Build it with web tech (approach A)**, improving the prototype's look,
+  for faster development.
+- The code must be easy to build on and well written.
 
-Everything in sections 6–10 not listed above is **Claude's proposal** and can
-be changed.
+Everything else below is **Claude's proposal** and can be changed.
 
 ## 6. Game design
 
-### 6.1 Core loop
-
+### 6.1 Core loop (story mission)
 ```
-Mission select (briefing card: "Based on a real incident, 2019, Midwest US")
-  → Pre-mission: pick loadout (pistol, taser, rifle, shotgun, flashlight, cuffs, OC spray)
-  → Dispatch call over radio (in the car or on foot at arrival)
+Mission select (briefing card: "Inspired by real incidents")
+  → Loadout (pistol, taser, flashlight, cuffs; rifle/shotgun later)
+  → Dispatch call on the radio
   → Arrive → investigate / talk / clear / react
-  → Resolution: suspect arrested / suspect down / officer down / civilians hurt
-  → Debrief: score + outcome + "Generate Incident Video"
-  → Watch / save / export the narrated replay
+  → Resolution: in custody / suspect down / officer down / suspect fled
+  → Review screen: grade, findings, "what the driver really had"
+  → Incident video (watch, skip around, export)
 ```
 
-### 6.2 Player verbs (Ready-or-Not-style)
-
-- Move: walk, slow walk, crouch, lean, sprint (short, noisy).
-- **Commands (voice-lines, key + context wheel):** "Police! Show me your hands!",
-  "Get on the ground!", "Drop the weapon!", "Stop!" Optional mic voice
-  recognition later (not in MVP).
-- Use: open/peek door, kick door, flashlight, mirror under door (later).
-- Non-lethal: taser, OC spray, bean-bag (later), hands-on takedown on
-  compliant/surprised suspects.
-- Lethal: pistol, rifle, shotgun. Realistic recoil, no crosshair, sights only.
-- Restrain: cuff compliant suspects and civilians; report to dispatch.
-- Medical: apply tourniquet / call EMS for wounded (affects score).
-- Evidence: secure dropped weapons.
+### 6.2 Player verbs
+- Move: walk, sprint, crouch, lean (later), slow walk.
+- **Commands** on keys with a context wheel: "Show me your hands!", "Get on the
+  ground!", "Drop the weapon!", "Step out of the vehicle!", "Stop!", plus
+  "Come here" and "Leave the area" for civilians. Mic voice commands later.
+- Doors: open, peek, kick. Flashlight.
+- Less-lethal: taser, takedown. OC spray later.
+- Lethal: pistol at launch, rifle and shotgun later. No crosshair; you aim
+  with the sights.
+- Restrain (hold to cuff), secure weapons, render aid / call EMS, radio
+  dispatch, call backup.
 
 ### 6.3 AI suspects and civilians
+- **Compliance meter** (0–100) driven by commands, whether a weapon is aimed
+  at them, distance, the number of officers, injuries and personality.
+- **Intent** is rolled per run from the incident template's odds (for
+  example armed, compliant or runner), as in the prototype.
+- **Behaviours:** comply, hands up, kneel or prone, flee, fight, barricade,
+  fake surrender, and for civilians panic, freeze, film you, or refuse to leave.
+- **Real incident vs. variations (Claude's call):** each story mission has a
+  **"As it happened"** mode, where intent, items and beats are pinned to what
+  happened in the real video (the default on first play). It also has a
+  **"Variations"** mode that rolls from the template's odds. The owner's beat
+  sheet records only what really happened. Claude proposes the variations and
+  their odds, and the owner OKs them. Patrol calls always use variations.
+- **Faithfulness rule:** the real incident sets the situation and the
+  suspect's intentions. A scripted beat (e.g. "reaches into the car") fires
+  only if its preconditions still hold, so a cuffed suspect can't reach. The
+  players' actions decide how it ends.
+- **Shoot / don't-shoot ambiguity is a core feature.** What comes out of the
+  reach is rolled (gun, phone, wallet), lighting is poor, and the player
+  decides. Justification is judged on what was **visible** at the moment of
+  each shot.
 
-Utility/behavior-tree AI with a **compliance meter** (the Ready or Not model):
-- Inputs: shouted commands, weapon aimed at them, number of officers, taser/OC,
-  injuries, personality profile, mission script state.
-- States: Calm → Agitated → (Comply | Flee | Fight | Surrender-then-fake |
-  Barricade | Self-harm).
-- **Mission scripts can trigger beats** that happened in the real incident (e.g.
-  "suspect reaches into car at 00:42"), with a tunable chance of
-  alternate behavior so replays differ.
-- **Faithfulness rule (Claude's call):** the AI runs free by default, and a
-  scripted beat fires only if its preconditions still hold. A cuffed suspect
-  can't reach into the car, and a suspect who's been tased can't run. The real
-  incident decides the *setup and the suspect's intentions*. What the players
-  do decides how it ends. Success is judged on procedure (§6.4), never on
-  matching the real outcome.
-- Civilians: panic, freeze, run into line of fire, refuse to leave, film you
-  on their phone.
-
-### 6.4 Scoring / debrief
-
-Score is about **procedure, not kills**: commands given before force, force
-proportional to threat, civilians safe, wounded treated, evidence secured,
-reports made. Unjustified force = mission failure or heavy penalty. A letter
-grade plus a list ("Force used before warning: −15").
+### 6.4 Scoring / review
+Scored on procedure, not kills: commands before force, force matching the
+threat, civilians kept safe, aid rendered, weapons secured, reporting.
+Unjustified force caps the grade at D. The review screen also reveals what the
+suspect really had. (This is the prototype's system, kept and expanded.)
 
 ### 6.5 Health and damage
-
-- No regen. Hits cause bleeding, limping, blurred/shaky camera, dropped weapon.
-- Officers can be downed and revived by teammates if treated in time; otherwise
-  killed (spectate teammates' bodycams).
-- Body armor on torso; limbs, neck, head unprotected.
+No regen. Hits cause bleeding, a limp, a shaky or blurred camera, or a dropped
+weapon. Downed officers can be revived by teammates in time; otherwise they
+spectate teammates' bodycams. Armor covers the torso only.
 
 ### 6.6 Gore
-
-- Per-bone hit zones, entry/exit wounds as decals, blood spray particles,
-  blood pools that grow over time, limb-impact animations, wound states on
-  MetaHumans via material masks.
-- **Gore slider:** Off / Reduced / Full (Claude's call). Defaults to Full;
-  "Off" removes blood/wounds for streamers and stricter regions.
-- No dismemberment in MVP (big art cost); revisit later.
+Hit zones, entry wounds as decals on characters, blood spray particles,
+splatter decals on the ground and walls, and blood pools that grow over time.
+Full / Reduced / Off. No dismemberment at launch.
 
 ### 6.7 Game modes and incident templates
 
-#### 6.7.1 The core idea: everything is an incident template
-Every call type is built once, as an **incident template**: a data asset that
-describes the people involved (roles, personality ranges, intents and their
-odds), the beats from the real incident and their preconditions, the
-dispatch radio lines, the win/fail rules and the scoring rules. It also
-describes **what kind of place it needs** ("roadside with room for two cars",
-"house with 2+ rooms and a back door", "store with a counter").
+#### 6.7.1 Everything is an incident template
+Each call type is a **data file** (JSON, checked against a schema). It lists:
+- the people (roles, personality ranges, intents and their odds)
+- the beats from the real incident and their preconditions
+- items (gun, phone, wallet, knife) and their odds
+- dispatch lines, win/fail rules and scoring rules
+- **the kind of place it needs** ("roadside with room for two cars", "house
+  with 2+ rooms and a back door", "store with a counter")
 
-A template can be played two ways:
-- **Story mission:** placed in a hand-built level made for that incident, with
-  fixed spawn points. This is the most faithful version of the real video.
+A template plays two ways:
+- **Story mission:** in a hand-built level made for that incident.
 - **Patrol call:** dropped into the patrol map at any **incident site** that
-  matches what it needs, with people and outcome rolled randomly.
+  fits, with people and outcome rolled randomly.
 
-So every new mission also becomes a new patrol call almost for free. This has
-to be built in from Phase 2, which is why the first mission is written as a
-template plus a level, not as one-off level scripting.
+Every new mission is also a new patrol call. This is built in from the first
+mission onward.
 
 #### 6.7.2 Patrol Shift mode
-- **Map:** one neighborhood a few blocks wide, built with Unreal's
-  World Partition. It has a main road, side streets, about 8–12 enterable
-  houses and apartments, a gas station, a strip mall with a bar and a
-  convenience store, a park and an alley. Night first, with day added later.
-- **Incident sites:** markers placed around the map ("roadside pull-over
-  spot", "house interior", "store interior", "parking lot"), each tagged with
-  what kind of incident it fits.
-- **The shift:** 20–40 minutes of game time. A **call generator** sends
-  dispatch calls every few minutes, picking a template and a free matching
-  site and rolling the people. **On-view incidents** also happen near the
-  player, such as a car running a red light that you can choose to pull over.
-  Calls can be accepted on the radio. Ignored calls are handed to another unit,
-  with a small penalty.
-- **Driving:** the patrol car uses Unreal's built-in vehicle system (Chaos
-  Vehicles), with lights and siren toggles. The bodycam stays on while you
-  drive, so the dashboard and windshield are in view.
-- **Ambient life (kept light):** a few AI cars following simple spline
-  routes, pedestrians on set paths, and lit windows. No full traffic
-  simulation.
-- **Co-op:** partners ride in the same car or drive their own units. Backup
-  can be called to any active call.
-- **End of shift:** a shift report listing every call with its grade, plus an
-  **incident video for each call** (the replay system records the whole
-  shift, and the director cuts one video per call).
-- **Pursuits:** short foot chases and simple vehicle pullovers in this
-  version. Full vehicle pursuits come later.
+- **Map:** one neighborhood a few blocks wide, with a main road, side streets,
+  about 8–12 enterable houses and apartments, a gas station, a strip mall
+  (bar and convenience store), a park and an alley. Night first, day later.
+  The map is split into chunks that load as you approach.
+- **Incident sites:** markers tagged with what kind of incident they fit.
+- **The shift:** 20–40 minutes. A **call generator** sends dispatch calls,
+  picking a template and a free matching site and rolling the people.
+  **On-view incidents** (a car runs a red light; you choose to pull it over)
+  also happen. You accept calls on the radio; ignored calls get handed to
+  another unit.
+- **Driving:** a drivable patrol car (physics engine vehicle) with lights and
+  siren. The bodycam stays on while you drive.
+- **Ambient life, kept light:** a few AI cars on set routes, pedestrians on
+  paths, lit windows.
+- **Co-op:** ride in the same car or drive your own units, and call backup to
+  any active call.
+- **End of shift:** a report listing each call with its grade, plus an
+  **incident video per call**.
+- Short foot chases and simple pullovers. Full vehicle pursuits come later.
 
 #### 6.7.3 Open City mode (later, after release)
-A bigger map with city-wide traffic and crowds, crime that happens on its own,
-vehicle pursuits, and arrests you transport to the station. It reuses the same
-incident templates, call generator, AI, recording and incident video. What it
-adds is world scale, traffic and crowd simulation, and pursuits. To keep that
-door open, Phases 2–6 follow these rules:
-- Incident templates never assume a specific level (they ask for a *kind* of site).
-- The call generator, AI and recording never assume the map is small.
-- The patrol map uses World Partition from day one, so it can grow.
+A larger map with city-wide traffic and crowds, crime that happens on its own,
+vehicle pursuits, and transport to the station. It reuses templates, the call
+generator, AI, recording and the incident video. To keep that door open:
+- templates never assume a specific level, only a *kind* of site;
+- the simulation, call generator and recording never assume a small map;
+- the world is chunk-streamed from the start.
 
-## 7. The bodycam look
+## 7. The look
 
-Done mostly with a post-process stack plus camera rig work; this is cheap
-relative to its impact and is a top priority.
+### 7.1 What carries over from the prototype (the owner liked it)
+- A chest-mounted camera that lags behind your view a little, walking bob,
+  breathing.
+- The post-process stack: fisheye lens with chromatic edges, sensor grain,
+  laggy auto-exposure that blows out under the flashlight, compression
+  smearing on fast turns, rolling-shutter wobble, vignette, a burned-in
+  timestamp and camera ID.
+- Night scenes lit by sodium streetlights, the light bar, headlights and the
+  flashlight.
 
-**Camera rig**
-- Camera mounted on the **chest**, not the eyes: lower than eye height, offset
-  to one side, doesn't follow head pitch fully. Weapon held up into frame.
-- Body-driven sway: walking bob, breathing, running jolts, impacts.
-- Optional "head-look" so the player can look around while the camera lags
-  (tunable, as in Bodycam/Unrecord).
+### 7.2 The upgrades ("a little more improved")
+| Area | Prototype | Real game |
+|---|---|---|
+| Characters | Boxes | **Rigged, animated 3D people** (CC0 character packs) with clothing variants, animation blending (walk, run, hands up, kneel, prone, aim, reach, fall) and **ragdolls** when shot |
+| Environment | Boxes and noise textures | **Real models and textures:** cars, houses, props, foliage; scanned PBR materials for asphalt, concrete, grass and wood |
+| Lighting | Basic | Better shadows, **ambient occlusion**, **volumetric beams** for the flashlight and headlights in fog, wet-road reflections, emissive bloom |
+| Gore | Particles and circles | Wound decals that wrap onto characters and walls, better blood particles, growing pools |
+| Weapons | Box pistol | Modeled pistol and taser with hands/gloves, sights, slide recoil animation |
+| Audio | Synthesized | Real recorded gunshots, footsteps, radio and ambience (CC0 / royalty-free libraries), bodycam mic clipping kept |
 
-**Post-process stack**
-- Wide-angle lens with barrel distortion (~120–140° FOV feel).
-- Strong auto-exposure that blows out under flashlights and lags in the dark.
-- Sensor noise/grain, slight chromatic aberration, vignette.
-- **Fake video compression:** blocky macroblocking and smearing during fast
-  motion, slight frame-rate stutter option.
-- Rolling-shutter wobble on fast pans (subtle).
-- Motion blur tuned high.
-- Burned-in overlay: camera brand-style (fictional brand) + date/time + unit ID.
-- Audio: clipped, compressed mic sound; muffled own voice; radio squelch.
+**Free asset sources** (CC0 or royalty-free; every asset's license is logged
+in `docs/asset-licenses.md`): Poly Haven (models, textures, HDRIs), ambientCG
+(textures), Kenney and Quaternius (characters, animations, props, vehicles),
+the Sonniss GDC audio bundles, and freesound (CC0 only). These sites need to
+be allowed in the cloud environment's network settings (one approval from the
+owner). If any stay blocked, the owner downloads that pack once and Claude
+commits it.
 
-**Lighting/world**
-- Lumen global illumination, Nanite geometry, photoscanned assets from the Fab
-  marketplace (check each pack's license), MetaHuman characters.
-- Missions mostly at night/indoors (also hides cost and helps realism).
+Voices: browser text-to-speech in the prototype. The real game uses a free
+local TTS model to pre-generate dispatch, suspect and civilian lines as
+audio files, plus the owner and friends recording lines on a cheap mic.
 
-### 7.1 Free asset sources ($0 budget)
-
-Check each source's license before use. Terms change, so record the license
-next to each asset in `docs/asset-licenses.md`.
-
-| Need | Free source |
-|---|---|
-| Characters (suspects, civilians, officers) | **MetaHuman** (free for use in Unreal) |
-| Environments / props | Fab marketplace **free and monthly-free** packs; Epic's free sample projects (e.g. City Sample) for buildings and streets; Megascans only if the current Fab terms make it free |
-| Animations | Unreal's built-in mannequin animations; Fab free animation packs; Mixamo (check current game-use terms). Cuffing, takedowns and tourniquets are rough or missing at first, so use simple placeholder versions and improve them later |
-| Weapons | Fab free weapon packs; Unreal First Person template as a starting point |
-| Sound effects / ambience | Sonniss free "GDC Game Audio Bundle" (royalty-free), freesound.org (CC0 only) |
-| Voices (dispatch, suspects, civilians, narrator) | Local, free text-to-speech (e.g. Piper) with radio/phone filters applied; the owner and friends recording lines on a cheap mic |
-| Fonts / UI | Google Fonts (open licenses) |
+### 7.3 Look test
+At the end of Phase 1 (§11), owner and Claude compare the new build to the
+prototype side by side on the same scene. The bar is: clearly better, and
+still reads as bodycam footage.
 
 ## 8. Multiplayer
 
-- 1–5 players, **listen server** (host's PC is the server). Claude's call.
-- Sessions/invites through **Steam** (Online Subsystem Steam) for release;
-  LAN/direct IP during development. EOS is a fallback if Steam isn't ready.
-- Unreal replication for movement, weapons, AI, doors, gore events. AI runs on
-  the host only.
-- Voice chat: Steam/EOS voice, **proximity + radio** channels (radio has
-  squelch and filtered audio — fits the bodycam feel).
-- **Player count vs. the real incident (Claude's call):** no AI officer
-  teammates in the MVP. Each mission's data sets how many officers are there at
-  the start, usually what the real call had. The rest of the squad arrives as
-  **backup units** on staggered timers, the way backup really shows up. Solo
-  players get one radio "backup ETA" that can be called in. AI squadmates are
-  a possible later feature.
-- Join in progress: allowed at mission start only in MVP.
-- Host migration: not in MVP (mission ends if host leaves).
+### 8.1 Model
+- **Authoritative server** (Node.js) runs the same simulation code the browser
+  runs in single-player. Clients send inputs; the server sends state
+  snapshots at 20–30 Hz; clients interpolate and predict their own movement.
+- Transport: WebSockets for MVP, which is simple and works everywhere.
+  WebTransport later if latency needs it.
+- 1–5 players per session, joined by a shareable link or invite code.
+- Voice: proximity + radio channels via WebRTC (later in Phase 3), with radio
+  getting squelch and a filter.
 
-## 9. The narrated replay (Option A)
+### 8.2 Single-player uses the same code
+Single-player runs the simulation inside the browser with no server, so solo
+and co-op never drift apart.
 
-Goal: after a mission, produce a ~1–4 minute "Critical Incident Video" of the
-squad's run, cheaply, on the player's PC.
+### 8.3 Hosting at ~$0
+- **Development:** the server runs in Claude's session and on the owner's PC
+  (`npm run server`) for LAN tests.
+- **Playtests with friends:** one small server on a free or near-free tier
+  (provider is Claude's call when we get there; the owner creates the free
+  account).
+- **Steam release:** the desktop app can host a session on the player's own
+  PC (a listen server), so there's no server bill.
+
+## 9. The incident video
 
 ### 9.1 Recording
-- Use Unreal's built-in **replay system** (`DemoNetDriver`) on the host to record
-  the full networked match. Cost: a few MB per 10-minute mission, negligible CPU.
-- In parallel, record a compact **incident event log** (JSON) with timestamps:
-  commands issued, shots fired (who/where/hit), injuries, deaths, compliance
-  changes, arrests, civilians endangered, radio calls, EMS calls.
-- After the mission the host shares the replay + log with the other players
-  (file transfer over the session) so everyone can watch.
+The simulation records a compact **snapshot stream** (positions, poses, states)
+at 30 Hz plus an **event log** (commands, shots with what was visible,
+reveals, hits, downs, cuffs, aid, radio). A 10-minute call is a few MB. In
+co-op, the server records and sends the file to everyone.
 
 ### 9.2 Building the video ("director")
-1. **Highlight picker (plain game code, not AI):** rules over the event log —
-   first contact, first command, weapon seen, first shot, each hit, arrest,
-   officer down, end state. Produces a list of segments with times and which
-   officer's camera to show.
-2. **Narration script (AI text model):** send a short, anonymized summary of
-   the event log (~2–5k tokens) to a cloud LLM (e.g. Claude Haiku-class model)
-   with a prompt that writes it in the dry, factual tone of a department
-   briefing ("At 02:14, Officer 2 entered the residence…"). Roughly a cent or
-   less per replay. **Fallback when offline/no key:** templated narration from
-   the same events, so the feature always works.
-3. **Narrator voice:** text-to-speech. Because the budget is $0, the default
-   is a **local TTS model on the player's PC** (free, no server). Cloud TTS is
-   an optional upgrade later.
-4. **Graphics overlay:** freeze-frame, circle/arrow around weapons, blurred
-   faces of civilians (to sell the "released footage" style), shot timeline
-   bar, split-screen of two officers' bodycams, title cards ("WARNING: Graphic
-   content"), department-style seal (fictional).
-5. **Playback:** the replay re-renders in the engine in real time on the
-   player's GPU, following the director's segment list. No extra cost beyond
-   normal gameplay.
-6. **Export to MP4 (optional):** record the playback with the GPU encoder to a
-   video file for sharing. Takes about as long as the video.
-7. **Exports are always marked as game footage (Claude's call, firm).** Every
-   exported MP4 has a permanent corner watermark ("GAME FOOTAGE — <game name>")
-   and an end card. The agency, seal and camera brand are visibly fictional.
-   This stops clips being passed off online as real police releases, which is
-   a legal and platform risk, and it's free advertising.
-
-### 9.3 Cost control ($0 budget)
-- **Build order:** template narration and local TTS first. That version costs
-  nothing and works offline. AI-written narration is added afterward as an
-  upgrade.
-- When AI narration is added, API keys never go in the game. A tiny endpoint
-  on a free-tier serverless host passes narration requests through to the
-  model, rate-limited per Steam ID. During development, cost is effectively
-  $0 (a few test replays a day at about a cent or less each). At release it's
-  about $0.01 per replay with local TTS. A daily spending cap turns AI
-  narration off and falls back to the templates if it's hit.
-- The template fallback means the game never breaks if the service is down or
-  the cap is reached.
+1. **Highlight picker** (plain code): rules over the event log choose the
+   freeze-frames and the 1× windows. Quiet stretches play at 4×.
+2. **Narration script:** templates first, as in the prototype. Later an LLM
+   writes the narration in a dry department-briefing tone from an anonymized
+   event summary, through a tiny serverless proxy with a daily spending cap
+   (about a cent per video). Templates stay as the fallback.
+3. **Narrator voice:** local TTS / browser speech. **Narration never blocks
+   playback.** Each freeze lasts a fixed time worked out from the text length
+   and doesn't wait on the speech engine reporting back. (This fixes the
+   prototype bug where the video appeared frozen.)
+4. **Overlays:** title card, freeze-frames with circled items, a 3D
+   reconstruction angle with distance in feet, face blur, shot timeline, and
+   side-by-side bodycams in co-op.
+5. **Controls:** clickable on-screen buttons (play/pause, skip to next
+   highlight, back, exit, watch again), plus a draggable timeline. Keys stay
+   as shortcuts. (This fixes the prototype bug where the end screen had no
+   way out by mouse.)
+6. **Export:** WebM/MP4 via the browser's recorder in the desktop app and in
+   normal browser tabs. The **GAME FOOTAGE watermark is always burned in**,
+   and the agency, seal and camera brand are visibly fictional.
 
 ## 10. Missions from real incidents — content pipeline
 
 ### 10.1 Sourcing rules
-- Source only **publicly released** bodycam footage (department releases,
-  public-records releases, court exhibits). Keep a source log per mission
-  (URL, date released, agency) for internal reference.
-- **Footage is reference only.** Never ship it, never trace faces or voices from it.
-- **Anonymize everything:** new names, new faces (MetaHuman generated), new
-  voices, fictional city/agency, changed addresses and street layouts. Keep the
-  *situation and sequence*, not the identity.
-- Avoid incidents still in active litigation or extremely high-profile cases
-  that are identifiable by sequence alone (Claude's call — reduces legal and PR
-  risk).
-- **Early legal check at $0 (Claude's call):** before Phase 2, look for free
-  advice on the premise, the "based on a real incident" briefing card, and the
-  anonymization rules. Options are a law school clinic or a "volunteer lawyers
-  for the arts" group. If none is available, the safe default until a paid
-  review is affordable is the wording **"inspired by real incidents"**, with no
-  date or region on the card. Paid review before commercial release. Either
-  way the pipeline stays the same. Only the briefing card and marketing
-  wording change.
+- Only **publicly released** footage. Keep a private source log per mission.
+- Footage is **reference only**: never shipped, never traced.
+- **Anonymize everything:** names, faces, voices, agency, city and street
+  layout. Keep the *situation and sequence*.
+- Avoid incidents in active litigation or that are identifiable by sequence
+  alone.
+- **What counts as public (Claude's call):** anything shared beyond the owner
+  and invited friends. Friends-only playtests are not public. Early access on
+  Steam is a commercial release and needs the paid review plus the $100 Steam
+  fee. That's an owner decision when we reach Phase 7.
+- **Legal at $0:** before the first public build, look for free advice (law
+  school clinic, volunteer lawyers for the arts). Until then the wording is
+  "inspired by real incidents", with no date or place on the card. Paid review
+  before commercial release.
 
 ### 10.2 Per-mission workflow
 ```
-1. Pick incident         → source log entry, content warning level
-2. Break it down         → "beat sheet": timeline of what happened, second by second
-3. Mission script        → data file: location, NPCs, personalities, forced beats,
-                           branch chances, dispatch radio lines, win/fail rules
-4. Level blockout        → greybox the location (apartment, gas station, roadside…)
-5. Playtest the blockout → does it feel like the video? adjust beats
-6. Art pass              → photoscanned assets, lighting, props
-7. Characters            → MetaHumans + outfits + voice lines (actors or TTS)
-8. Audio pass            → radio, ambience, voices
-9. Replay check          → run the mission, generate the incident video, check
-                           the highlight picker catches the key moments
-10. Polish + ship
+1. Owner picks a public video → fills the beat-sheet template (second by second)
+2. Claude turns the beat sheet into an incident template (JSON)
+3. Claude builds or reuses a level from the kit; greybox first
+4. Claude plays it with scripted test runs (each intent) + screenshots
+5. Owner plays the build link → feedback → adjust
+6. Art + audio pass
+7. Incident video check: the highlight picker catches the key moments
+8. Template also tagged for Patrol Shift sites
 ```
-Missions are **data-driven**: a mission is an **incident template** (§6.7.1)
-plus a level, so new missions mostly need content, not new code. Each new
-template also becomes a Patrol Shift call once it has a matching site type in
-the patrol map.
 
-**Interiors:** house and apartment levels are built from a shared kit of
-modular walls, doors, windows, stairs and furniture, so a new house is quick
-to put together. Doors can be opened, peeked and kicked, and rooms are lit by
-lamps and TVs or are dark. The same kit builds the enterable houses in the
-patrol map.
+### 10.3 Levels and interiors
+Levels are **data**: a level file places pieces from modular kits (road,
+sidewalk, house walls/doors/windows/stairs, furniture, store fixtures) plus
+lights, incident sites and spawn points. Doors can be opened, peeked and
+kicked. The same kit builds the patrol map's enterable houses. A simple
+in-browser **level editor** (place and move kit pieces, save the file) comes
+in Phase 5 so the owner can tweak layouts without code.
 
-### 10.3 Launch mission set (proposal)
-Start with 3 small, very different call types, then grow:
-1. **Traffic stop that turns violent** (roadside at night) — first mission,
-   smallest level.
-2. **Domestic disturbance in an apartment** (close-quarters, civilians).
-3. **Armed person at a gas station / convenience store** (open + interior).
+### 10.4 Launch missions
+1. **Traffic stop** (roadside, night): the prototype's mission, rebuilt.
+2. **Domestic disturbance in an apartment** (close quarters, civilians).
+3. **Armed person at a gas station / convenience store** (outdoor + interior).
 
-## 11. Project phases (each ends playable)
+## 11. Phases (each ends with a build the owner plays from a link)
 
-| Phase | What you get | Rough size (solo beginner, part-time) |
+| # | Phase | What the owner gets |
 |---|---|---|
-| 0. Setup + learn the basics | Install Unreal + Visual Studio, beginner courses, UE5 project in this repo from the First Person template, first C++ class compiles and shows up in the editor | 2–4 weeks |
-| 1. Bodycam feel | Walk around a greybox level with the chest camera, post-process look, one pistol, flashlight. **Look test: does it look real?** | 4–6 weeks |
-| 2. One mission, solo | Traffic stop as the first **incident template** + level: AI suspect with compliance, commands, damage, gore, scoring, debrief | 8–12 weeks |
-| 3. Co-op | Same mission with 2–5 players over LAN/IP, then Steam invites; voice + radio | 6–10 weeks |
-| 4. Replay | Record → event log → highlight picker → template narration + local TTS → playback with overlays → MP4 export with watermark; then AI narration upgrade | 6–10 weeks |
-| 5. Content pipeline + interiors | Beat-sheet template, modular house/apartment kit, doors and room clearing; missions 2 (apartment domestic) and 3 (gas station) | 10–20 weeks |
-| 6. Patrol Shift | Neighborhood map (World Partition), drivable patrol car, incident sites, call generator, on-view traffic stops, light ambient traffic and pedestrians, shift report with one incident video per call | 12–20 weeks |
-| 7. Polish & release prep | Performance, settings, gore slider, Steam page ($100 fee), legal review, early access | 8–12 weeks |
-| Later | **Open City mode** (§6.7.3), vehicle pursuits, more missions, day/night | After release |
+| 0 | **Foundation** | New TypeScript project, simulation/rendering split, tests and CI running. The traffic stop runs on the new structure **at least as well as the prototype**, with the incident video bugs fixed |
+| 1 | **Look upgrade** | Real characters with animations and ragdolls, real models and textures, better lighting, volumetric flashlight, real audio. **Look test** vs. the prototype |
+| 2 | **Templates + interiors** | Incident template system, house/apartment kit, doors and room clearing, civilians. Mission 2: apartment domestic |
+| 3 | **Co-op** | Server, join by link, 2–5 players, prediction, radio + proximity voice, co-op incident video with multiple bodycams |
+| 4 | **Incident video v2** | Timeline scrubbing, multi-angle, export with watermark, AI-written narration with a template fallback |
+| 5 | **Content pipeline** | Beat-sheet → template tooling, level editor, mission 3: gas station |
+| 6 | **Patrol Shift** | Neighborhood map, drivable patrol car, incident sites, call generator, on-view stops, ambient traffic and pedestrians, shift report |
+| 7 | **Release prep** | Performance presets, settings, desktop app build, Steam page, legal check, early access |
+| Later | Open City, vehicle pursuits, more weapons, day/night, more missions | — |
 
-Total: about **1.5–2.5 years part-time** to early access (Claude's call: Patrol
-Shift goes in before early access, because it's a big part of what makes the
-game worth buying. If time runs short, early access can ship after Phase 5
-with Patrol Shift as the first big update). These are honest,
-rough estimates. Phases 1–2 are where the fun first shows up, and the look
-test at the end of Phase 1 is the first real "is this worth it?" check.
+**Timing:** this is no longer measured in years. Claude does the building and
+testing, and the owner's time goes to playing and giving feedback. Phase 0
+fits in a few working sessions. Rough guess: early access in **about 3–6
+months** of regular sessions. The speed depends mostly on how often we work
+and how much art polish the owner wants. Claude re-estimates after Phase 1.
 
-## 12. Repository and tooling (Claude's calls)
+## 12. Code structure and quality (Claude's calls)
 
-- UE5 project lives in this repo (`noliplearning/modding`) under `Game/`.
-- **Git LFS** for the project's own `.uasset`, `.umap`, textures and audio.
-  GitHub's free LFS storage is small, so **downloaded asset packs aren't
-  committed**. They're listed in `docs/asset-licenses.md` with download links
-  and git-ignored, since they can always be downloaded again. The owner also
-  keeps a local backup of the whole project folder on an external drive or
-  second disk.
-- `docs/` for design, mission beat sheets, and source logs.
-- `Tools/` for scripts (e.g. event-log → narration prompt builder, replay
-  director tests that can run without the editor).
-- Narration service in `Services/narration/` (small serverless function).
+### 12.1 Stack (versions pinned at Phase 0 to the then-current stable releases)
+- **TypeScript** (strict) + **Vite** (dev server and build)
+- **three.js** (rendering) + **postprocessing** (effects pipeline) + a custom
+  bodycam pass
+- **Rapier** (physics: character controller, ragdolls, vehicle, raycasts)
+- **zod** (schemas for incident templates, levels and save files)
+- **ws** (Node WebSocket server)
+- **Vitest** (unit tests) + **Playwright** (browser tests: boot, scripted
+  play-throughs, screenshot checks)
+- **ESLint + Prettier**; GitHub Actions CI runs lint, typecheck, unit and
+  browser tests on every push
+
+### 12.2 Layout (npm workspaces)
+```
+packages/
+  sim/        Pure game rules. No rendering, no DOM. Runs in browser AND server.
+              Entities, AI, compliance, incidents, scoring, event log, recorder.
+              Fixed 30 Hz tick, seeded randomness → reproducible runs and tests.
+  client/     three.js rendering, bodycam post-processing, input, audio, UI,
+              incident video player. Reads sim state; never owns game rules.
+  server/     Node co-op server: runs sim, relays inputs/snapshots, records.
+  director/   Builds the incident video plan from an event log (pure, tested).
+  shared/     Schemas (zod), types, constants, network messages.
+content/
+  incidents/  Incident templates (JSON)
+  levels/     Level files (JSON) placing kit pieces
+  assets/     Models, textures, audio (Git LFS), + asset-licenses.md
+tools/        Scripts: asset import/compression, beat-sheet → template helper
+prototype/    The throwaway prototype, kept for reference only
+```
+
+### 12.3 Rules that keep it easy to build on
+- **Game rules live only in `sim`.** Rendering, audio and UI only read state
+  and send inputs. That's what makes co-op, replays and tests all work from
+  one source of truth.
+- **Seeded randomness and a fixed tick.** Any bug report can be replayed
+  exactly from its seed and inputs.
+- **Content is data, not code.** New missions and levels shouldn't need new
+  code unless they add a new kind of behaviour.
+- **Every behaviour has a test.** Sim logic gets unit tests (e.g. "cuffed
+  suspect never fires the reach beat"). Each mission gets a scripted browser
+  play-through per intent that must reach the expected outcome, plus a
+  screenshot.
+- **Small modules, clear names, no file over ~400 lines** without a reason.
+- **Performance budget checked in CI:** frame time on the test scene and
+  bundle size are tracked.
+
+### 12.4 How Claude and the owner work
+- **Playable links (Claude's call):** single-player builds are published as
+  private claude.ai pages. Those allow up to ~16 MB per file and 256 MB per
+  version, load assets from files published alongside the page, and can't
+  connect to outside servers. That's fine for single-player with compressed
+  assets (KTX2 textures, meshopt/Draco models). **Co-op builds (Phase 3+)** need
+  a separate free static host plus the game server. The owner creates the free
+  account(s) then.
+- **Repo (Claude's call):** stays in `NoLipLearning/modding` (private), so
+  nothing is public before the legal check. CI runs unit tests on every push,
+  and the slower browser tests run on pull requests to stay inside the private
+  repo's free CI minutes. Large assets are compressed, and Git LFS is used only
+  when a file needs it, to stay inside the free storage.
+- Claude works on the `claude/...` branch, runs everything, and only hands
+  over builds that pass all tests and have been played through in the
+  headless browser.
+- Each phase step ends with a **playable link** (published page) and a short
+  note: what changed, what to try, and what to look for.
+- The owner plays and replies with what felt right or wrong. Claude turns that
+  into fixes.
+- Merges to `main` happen when the owner is happy with a phase.
 
 ## 13. Left to the builder
-
-- Exact UE5 version (latest stable at Phase 0) and plugin choices (e.g.
-  Advanced Sessions, GAS vs. custom ability system).
-- Class/module layout, naming conventions.
-- AI implementation details (Behavior Trees vs. State Trees).
-- Which marketplace assets to buy, within licensing rules.
-- Specific LLM and TTS providers, within the cost targets in §9.3.
-- Exact post-process parameter values.
+- Exact library versions (pinned at Phase 0), internal module boundaries
+  beyond §12.2.
+- Specific asset picks within the free-license rules.
+- Netcode details (snapshot format, interpolation delay).
+- Free-tier hosting provider for co-op playtests.
+- LLM and TTS providers within the cost cap.
 
 ## 14. Open risks
+- **Graphics ceiling** is lower than Unreal. Mitigation: the bodycam filter,
+  night settings, good lighting and real assets; the look test at Phase 1 is
+  the checkpoint.
+- **Browser performance** with many characters, lights and shadows.
+  Mitigation: 720p internal render, a performance budget in CI, and quality
+  presets.
+- **Asset availability** if download hosts stay blocked. Mitigation: the owner
+  approves the network hosts once, or downloads packs manually.
+- **Legal / public reaction** to recreating real incidents with gore.
+  Mitigation: the anonymization rules, the watermark and legal advice before
+  the first public build.
+- **Open City later** needs a bigger world than browsers handle easily.
+  Mitigation: chunk streaming from the start, and the desktop app has more
+  headroom than a browser tab.
 
-- **Scope.** Photoreal + co-op + AI + replay is a lot. The phase plan is the
-  mitigation; cut scope inside a phase before slipping it.
-- **Legal / public reaction** to recreating real incidents with gore. Mitigated
-  by anonymization rules (§10.1) and a legal review before release.
-- **Platform policy.** Steam allows mature violent content with disclosure;
-  marketing to minors is off the table.
-- **LLM narration of graphic content.** Some providers may soften or refuse
-  graphic descriptions; keep narration clinical ("struck in the torso") and keep
-  the template fallback.
+## 15. What the prototype taught us
+- The core loop (stop → reach → gun or phone → decision → review → video)
+  works and is the hook.
+- The bodycam post-process stack is worth keeping as-is and building on.
+- **Bug:** narration blocked the incident video when the browser's speech
+  engine didn't report finishing, so it looked frozen. Fixed by design in §9.2.3.
+- **Bug:** the incident video had keyboard-only controls and no way out by
+  mouse. Fixed by design in §9.2.5.
+- One-file code was fine for a test and wrong for the real game (§12).
