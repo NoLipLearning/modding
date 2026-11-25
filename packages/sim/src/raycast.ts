@@ -1,0 +1,106 @@
+import { dot, normalize, sub, type Vec3, type Zone } from '@ci/shared';
+import { applyT, forwardKinematics, hitVolumes, type Skeleton } from './skeleton';
+import type { World } from './types';
+
+export type RayHit =
+  | { kind: 'driver'; zone: Zone; part: number; local: Vec3; p: Vec3; n: Vec3; dist: number }
+  | { kind: 'world'; p: Vec3; n: Vec3; dist: number; tag: string };
+
+const at = (o: Vec3, d: Vec3, t: number): Vec3 => ({ x: o.x + d.x * t, y: o.y + d.y * t, z: o.z + d.z * t });
+
+/** Ray vs capsule (segment a-b, radius r). Returns distance or -1. (Inigo Quilez's formulation.) */
+function rayCapsule(ro: Vec3, rd: Vec3, a: Vec3, b: Vec3, r: number): number {
+  const ba = sub(b, a);
+  const oa = sub(ro, a);
+  const baba = dot(ba, ba);
+  const bard = dot(ba, rd);
+  const baoa = dot(ba, oa);
+  const rdoa = dot(rd, oa);
+  const oaoa = dot(oa, oa);
+  const A = baba - bard * bard;
+  const B = baba * rdoa - baoa * bard;
+  const C = baba * oaoa - baoa * baoa - r * r * baba;
+  const h = B * B - A * C;
+  if (h >= 0 && A > 1e-9) {
+    const t = (-B - Math.sqrt(h)) / A;
+    const y = baoa + t * bard;
+    if (y > 0 && y < baba && t >= 0) return t;
+  }
+  for (const cap of [a, b]) {
+    const oc = sub(ro, cap);
+    const bb = dot(rd, oc);
+    const cc = dot(oc, oc) - r * r;
+    const hh = bb * bb - cc;
+    if (hh >= 0) {
+      const t = -bb - Math.sqrt(hh);
+      if (t >= 0) return t;
+    }
+  }
+  return -1;
+}
+
+function closestOnSegment(p: Vec3, a: Vec3, b: Vec3): Vec3 {
+  const ab = sub(b, a);
+  const t = Math.max(0, Math.min(1, dot(sub(p, a), ab) / (dot(ab, ab) || 1)));
+  return at(a, ab, t);
+}
+
+/** Ray vs axis-aligned box (slab method). Returns distance and outward normal. */
+function rayBox(ro: Vec3, rd: Vec3, c: Vec3, h: Vec3): { t: number; n: Vec3 } | null {
+  let tmin = -Infinity;
+  let tmax = Infinity;
+  let n: Vec3 = { x: 0, y: 0, z: 0 };
+  for (const ax of ['x', 'y', 'z'] as const) {
+    const lo = c[ax] - h[ax];
+    const hi = c[ax] + h[ax];
+    if (Math.abs(rd[ax]) < 1e-12) {
+      if (ro[ax] < lo || ro[ax] > hi) return null;
+      continue;
+    }
+    let t1 = (lo - ro[ax]) / rd[ax];
+    let t2 = (hi - ro[ax]) / rd[ax];
+    let sign = -1;
+    if (t1 > t2) {
+      [t1, t2] = [t2, t1];
+      sign = 1;
+    }
+    if (t1 > tmin) {
+      tmin = t1;
+      n = { x: 0, y: 0, z: 0 };
+      n[ax] = sign;
+    }
+    tmax = Math.min(tmax, t2);
+    if (tmin > tmax) return null;
+  }
+  return tmin >= 0 ? { t: tmin, n } : null;
+}
+
+export function driverSkeleton(world: World): Skeleton {
+  return forwardKinematics(world.driver.pose, world.driver.pos, world.driver.yaw);
+}
+
+/** Casts against the driver's body parts, the level's colliders and the ground plane (y = 0). */
+export function raycast(world: World, origin: Vec3, dir: Vec3, maxDist: number): RayHit | null {
+  const rd = normalize(dir);
+  let best: RayHit | null = null;
+  const skel = driverSkeleton(world);
+  for (const v of hitVolumes(skel)) {
+    const t = rayCapsule(origin, rd, v.a, v.b, v.r);
+    if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
+    const p = at(origin, rd, t);
+    const n = normalize(sub(p, closestOnSegment(p, v.a, v.b)));
+    const j = skel[v.pivot];
+    best = { kind: 'driver', zone: v.zone, part: v.part, local: applyT(j.R, sub(p, j.p)), p, n, dist: t };
+  }
+  for (const c of world.level.colliders) {
+    const r = rayBox(origin, rd, c.center, c.half);
+    if (!r || r.t > maxDist || (best && r.t >= best.dist)) continue;
+    best = { kind: 'world', p: at(origin, rd, r.t), n: r.n, dist: r.t, tag: c.tag };
+  }
+  if (rd.y < -1e-9) {
+    const t = -origin.y / rd.y;
+    if (t >= 0 && t <= maxDist && (!best || t < best.dist))
+      best = { kind: 'world', p: at(origin, rd, t), n: { x: 0, y: 1, z: 0 }, dist: t, tag: 'ground' };
+  }
+  return best;
+}

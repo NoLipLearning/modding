@@ -1,6 +1,7 @@
 import type { Incident, Intent, Level } from '@ci/shared';
 import { createRng } from './rng';
 import { updateOfficerMovement } from './player';
+import { POSES } from './skeleton';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
 
 function rollIntent(world: World): Intent {
@@ -66,8 +67,8 @@ function newDriver(level: Level): Driver {
     flinch: 0,
     deadLogged: false,
     bledOut: false,
-    pose: [],
-    blend: [],
+    pose: POSES.sit.slice(),
+    blend: POSES.sit.slice(),
     doorAngle: 0,
   };
 }

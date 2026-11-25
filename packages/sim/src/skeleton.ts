@@ -1,0 +1,295 @@
+import type { Vec3, Zone } from '@ci/shared';
+
+/** Pose = 16 joint angles in this order (same as the prototype). */
+export const POSE_KEYS = [
+  'hipsY',
+  'hipsRX',
+  'spineX',
+  'spineY',
+  'headX',
+  'headY',
+  'shLx',
+  'shLz',
+  'elL',
+  'shRx',
+  'shRz',
+  'elR',
+  'hipLx',
+  'kneeL',
+  'hipRx',
+  'kneeR',
+] as const;
+export type PoseKey = (typeof POSE_KEYS)[number];
+
+const BASE: Record<PoseKey, number> = {
+  hipsY: 0.97,
+  hipsRX: 0,
+  spineX: 0,
+  spineY: 0,
+  headX: 0,
+  headY: 0,
+  shLx: 0.05,
+  shLz: 0.1,
+  elL: -0.15,
+  shRx: 0.05,
+  shRz: -0.1,
+  elR: -0.15,
+  hipLx: 0,
+  kneeL: 0,
+  hipRx: 0,
+  kneeR: 0,
+};
+const pose = (o: Partial<Record<PoseKey, number>>): number[] => POSE_KEYS.map((k) => o[k] ?? BASE[k]);
+
+export const POSES = {
+  idle: pose({}),
+  agitated: pose({ shLx: -0.35, shLz: 0.35, elL: -1.1, shRx: -0.4, shRz: -0.35, elR: -1.0, spineX: 0.05 }),
+  sit: pose({
+    hipsY: 0.6,
+    shLx: -0.95,
+    shLz: 0.05,
+    elL: -0.55,
+    shRx: -0.95,
+    shRz: -0.05,
+    elR: -0.55,
+    hipLx: -1.45,
+    kneeL: 1.35,
+    hipRx: -1.45,
+    kneeR: 1.35,
+  }),
+  handsUp: pose({ shLx: -1.0, shLz: 1.2, elL: -1.6, shRx: -1.0, shRz: -1.2, elR: -1.6 }),
+  reach: pose({
+    spineX: 0.85,
+    headX: 0.2,
+    shRx: -1.3,
+    shRz: 0.1,
+    elR: -0.2,
+    shLx: -0.9,
+    shLz: 0.2,
+    elL: -0.4,
+    hipLx: -0.15,
+    kneeL: 0.25,
+    hipRx: -0.1,
+    kneeR: 0.2,
+  }),
+  holdPhone: pose({ shRx: -1.3, shRz: 0.2, elR: -0.5, shLx: -0.3, shLz: 0.35, elL: -1.0 }),
+  aim: pose({
+    shRx: -1.55,
+    shRz: 0.12,
+    elR: -0.05,
+    shLx: -1.4,
+    shLz: -0.45,
+    elL: -0.35,
+    spineX: 0.08,
+    hipLx: -0.12,
+    kneeL: 0.18,
+    hipRx: 0.1,
+    kneeR: 0.12,
+  }),
+  kneel: pose({
+    hipsY: 0.56,
+    shLx: -1.2,
+    shLz: 1.0,
+    elL: -2.3,
+    shRx: -1.2,
+    shRz: -1.0,
+    elR: -2.3,
+    kneeL: 1.57,
+    kneeR: 1.57,
+  }),
+  prone: pose({
+    hipsY: 0.15,
+    hipsRX: 1.5,
+    headX: -0.5,
+    headY: 0.6,
+    shLx: -0.4,
+    shLz: 1.3,
+    elL: -0.8,
+    shRx: -0.4,
+    shRz: -1.3,
+    elR: -0.8,
+  }),
+  cuffed: pose({
+    hipsY: 0.15,
+    hipsRX: 1.5,
+    headX: -0.5,
+    headY: 0.6,
+    shLx: 0.55,
+    shLz: -0.2,
+    elL: -1.4,
+    shRx: 0.55,
+    shRz: 0.2,
+    elR: -1.4,
+  }),
+  down: pose({
+    hipsY: 0.14,
+    hipsRX: -1.52,
+    headY: 0.5,
+    headX: 0.2,
+    shLx: -0.2,
+    shLz: 1.45,
+    elL: -0.4,
+    shRx: -0.5,
+    shRz: -1.2,
+    elR: -0.9,
+    hipLx: -0.25,
+    kneeL: 0.4,
+    hipRx: 0.05,
+    kneeR: 0.1,
+  }),
+  tased: pose({
+    shLx: -0.2,
+    shLz: 0.15,
+    elL: -1.2,
+    shRx: -0.2,
+    shRz: -0.15,
+    elR: -1.2,
+    spineX: -0.15,
+    headX: -0.3,
+  }),
+  run: pose({ spineX: 0.3, elL: -1.3, elR: -1.3 }),
+  offLow: pose({ shRx: -0.7, shRz: 0.15, elR: -0.4, shLx: -0.6, shLz: -0.35, elL: -0.6 }),
+  offAim: pose({ shRx: -1.55, shRz: 0.15, elR: -0.05, shLx: -1.45, shLz: -0.45, elL: -0.35 }),
+} satisfies Record<string, number[]>;
+export type PoseName = keyof typeof POSES;
+
+/** Row-major 3x3 rotation matrix. */
+export type Mat3 = [number, number, number, number, number, number, number, number, number];
+const I: Mat3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+const rx = (a: number): Mat3 => {
+  const c = Math.cos(a),
+    s = Math.sin(a);
+  return [1, 0, 0, 0, c, -s, 0, s, c];
+};
+const ry = (a: number): Mat3 => {
+  const c = Math.cos(a),
+    s = Math.sin(a);
+  return [c, 0, s, 0, 1, 0, -s, 0, c];
+};
+const rz = (a: number): Mat3 => {
+  const c = Math.cos(a),
+    s = Math.sin(a);
+  return [c, -s, 0, s, c, 0, 0, 0, 1];
+};
+export function mul(a: Mat3, b: Mat3): Mat3 {
+  const o = [0, 0, 0, 0, 0, 0, 0, 0, 0] as Mat3;
+  for (let r = 0; r < 3; r++)
+    for (let c = 0; c < 3; c++)
+      o[r * 3 + c] = a[r * 3]! * b[c]! + a[r * 3 + 1]! * b[3 + c]! + a[r * 3 + 2]! * b[6 + c]!;
+  return o;
+}
+export const apply = (m: Mat3, v: Vec3): Vec3 => ({
+  x: m[0] * v.x + m[1] * v.y + m[2] * v.z,
+  y: m[3] * v.x + m[4] * v.y + m[5] * v.z,
+  z: m[6] * v.x + m[7] * v.y + m[8] * v.z,
+});
+/** Transpose = inverse for rotations. */
+export const applyT = (m: Mat3, v: Vec3): Vec3 => ({
+  x: m[0] * v.x + m[3] * v.y + m[6] * v.z,
+  y: m[1] * v.x + m[4] * v.y + m[7] * v.z,
+  z: m[2] * v.x + m[5] * v.y + m[8] * v.z,
+});
+
+export type Joint = { p: Vec3; R: Mat3 };
+export type JointName =
+  | 'root'
+  | 'hips'
+  | 'spine'
+  | 'neck'
+  | 'shoulderL'
+  | 'elbowL'
+  | 'handL'
+  | 'shoulderR'
+  | 'elbowR'
+  | 'handR'
+  | 'hipL'
+  | 'kneeL'
+  | 'footL'
+  | 'hipR'
+  | 'kneeR'
+  | 'footR';
+export type Skeleton = Record<JointName, Joint>;
+
+function child(parent: Joint, offset: Vec3, local: Mat3): Joint {
+  const o = apply(parent.R, offset);
+  return { p: { x: parent.p.x + o.x, y: parent.p.y + o.y, z: parent.p.z + o.z }, R: mul(parent.R, local) };
+}
+
+/**
+ * Same hierarchy, offsets and Euler order (XYZ) as the box human in the client.
+ * Character faces +z at yaw 0; its left side is +x.
+ */
+export function forwardKinematics(pose: readonly number[], rootPos: Vec3, rootYaw: number): Skeleton {
+  const a = (i: number): number => pose[i] ?? 0;
+  const root: Joint = { p: { ...rootPos }, R: ry(rootYaw) };
+  const hips = child(root, { x: 0, y: a(0), z: 0 }, rx(a(1)));
+  const spine = child(hips, { x: 0, y: 0.08, z: 0 }, mul(rx(a(2)), ry(a(3))));
+  const neck = child(spine, { x: 0, y: 0.6, z: 0 }, mul(rx(a(4)), ry(a(5))));
+  const shoulderL = child(spine, { x: 0.26, y: 0.54, z: 0 }, mul(rx(a(6)), rz(a(7))));
+  const elbowL = child(shoulderL, { x: 0, y: -0.3, z: 0 }, rx(a(8)));
+  const handL = child(elbowL, { x: 0, y: -0.29, z: 0 }, I);
+  const shoulderR = child(spine, { x: -0.26, y: 0.54, z: 0 }, mul(rx(a(9)), rz(a(10))));
+  const elbowR = child(shoulderR, { x: 0, y: -0.3, z: 0 }, rx(a(11)));
+  const handR = child(elbowR, { x: 0, y: -0.29, z: 0 }, I);
+  const hipL = child(hips, { x: 0.1, y: -0.05, z: 0 }, rx(a(12)));
+  const kneeL = child(hipL, { x: 0, y: -0.45, z: 0 }, rx(a(13)));
+  const footL = child(kneeL, { x: 0, y: -0.45, z: 0.05 }, I);
+  const hipR = child(hips, { x: -0.1, y: -0.05, z: 0 }, rx(a(14)));
+  const kneeR = child(hipR, { x: 0, y: -0.45, z: 0 }, rx(a(15)));
+  const footR = child(kneeR, { x: 0, y: -0.45, z: 0.05 }, I);
+  return {
+    root,
+    hips,
+    spine,
+    neck,
+    shoulderL,
+    elbowL,
+    handL,
+    shoulderR,
+    elbowR,
+    handR,
+    hipL,
+    kneeL,
+    footL,
+    hipR,
+    kneeR,
+    footR,
+  };
+}
+
+export type HitVolume = { zone: Zone; part: number; pivot: JointName; a: Vec3; b: Vec3; r: number };
+
+/**
+ * Capsules in each pivot joint's local frame. `part` index = position in this list (stable;
+ * the client attaches wounds to the same pivot). Order:
+ * 0 head, 1 chest, 2 pelvis, 3 upper arm L, 4 forearm L, 5 upper arm R, 6 forearm R,
+ * 7 thigh L, 8 shin L, 9 thigh R, 10 shin R.
+ */
+export const HIT_PARTS: readonly Omit<HitVolume, 'part'>[] = [
+  { zone: 'head', pivot: 'neck', a: { x: 0, y: 0.14, z: 0.01 }, b: { x: 0, y: 0.2, z: 0.01 }, r: 0.12 },
+  { zone: 'torso', pivot: 'spine', a: { x: 0, y: 0.12, z: 0 }, b: { x: 0, y: 0.48, z: 0 }, r: 0.2 },
+  { zone: 'torso', pivot: 'hips', a: { x: 0, y: -0.04, z: 0 }, b: { x: 0, y: 0.06, z: 0 }, r: 0.17 },
+  { zone: 'arm', pivot: 'shoulderL', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.3, z: 0 }, r: 0.055 },
+  { zone: 'arm', pivot: 'elbowL', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.33, z: 0 }, r: 0.05 },
+  { zone: 'arm', pivot: 'shoulderR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.3, z: 0 }, r: 0.055 },
+  { zone: 'arm', pivot: 'elbowR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.33, z: 0 }, r: 0.05 },
+  { zone: 'leg', pivot: 'hipL', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.45, z: 0 }, r: 0.075 },
+  { zone: 'leg', pivot: 'kneeL', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.47, z: 0.03 }, r: 0.06 },
+  { zone: 'leg', pivot: 'hipR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.45, z: 0 }, r: 0.075 },
+  { zone: 'leg', pivot: 'kneeR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.47, z: 0.03 }, r: 0.06 },
+];
+
+/** World-space capsules for a posed skeleton. */
+export function hitVolumes(s: Skeleton): HitVolume[] {
+  return HIT_PARTS.map((h, part) => {
+    const j = s[h.pivot];
+    const wa = apply(j.R, h.a);
+    const wb = apply(j.R, h.b);
+    return {
+      ...h,
+      part,
+      a: { x: j.p.x + wa.x, y: j.p.y + wa.y, z: j.p.z + wa.z },
+      b: { x: j.p.x + wb.x, y: j.p.y + wb.y, z: j.p.z + wb.z },
+    };
+  });
+}
