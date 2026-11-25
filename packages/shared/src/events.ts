@@ -38,8 +38,9 @@ export type SimEvent =
   | E<'dropItem'>
   | E<'drop', { pos: Vec3; ry: number }>
   | E<'kneel'>
-  | E<'fall', { pos: Vec3 }>
-  | E<'down', { pos: Vec3; dead: boolean }>
+  | E<'fall', { pos: Vec3; ragdoll: boolean }>
+  | E<'down', { pos: Vec3; dead: boolean; ragdoll: boolean }>
+  | E<'settled', { pos: Vec3 }>
   | E<'bledOut'>
   | E<'flee'>
   | E<'escaped'>

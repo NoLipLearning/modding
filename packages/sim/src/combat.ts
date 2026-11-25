@@ -65,7 +65,7 @@ export function damageDriver(world: World, zone: Zone): void {
     dropGun(world);
     d.phoneOut = false;
     setState(world, 'down');
-    world.events.push({ t: world.t, type: 'down', pos: chestPos(world), dead: true });
+    world.events.push({ t: world.t, type: 'down', pos: chestPos(world), dead: true, ragdoll: false });
     return;
   }
   driverSay(world, zone === 'leg' ? 'Aah! My leg!' : 'Aah!', true);
@@ -77,11 +77,11 @@ export function damageDriver(world: World, zone: Zone): void {
   if (d.hp < 50) {
     d.phoneOut = false;
     setState(world, 'down');
-    world.events.push({ t: world.t, type: 'down', pos: chestPos(world), dead: false });
+    world.events.push({ t: world.t, type: 'down', pos: chestPos(world), dead: false, ragdoll: false });
   } else if (d.state !== 'cuffed' && d.state !== 'prone') {
     d.phoneOut = false;
     setState(world, 'prone');
-    world.events.push({ t: world.t, type: 'fall', pos: chestPos(world) });
+    world.events.push({ t: world.t, type: 'fall', pos: chestPos(world), ragdoll: false });
   }
 }
 

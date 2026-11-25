@@ -45,6 +45,26 @@ export const IncidentSchema = z.object({
   intro: z.string(),
 });
 
+export const RagdollStyleSchema = z.object({
+  impulse: z.number(),
+  gravity: z.number(),
+  damping: z.number(),
+  limitLoose: z.number(),
+  bounce: z.number(),
+  spin: z.number(),
+  twitch: z.number(),
+  stiffDuration: z.number(),
+  maxSpeed: z.number(),
+});
+
+export const RagdollStylesSchema = z.object({
+  realistic: RagdollStyleSchema,
+  floppy: RagdollStyleSchema,
+  ridiculous: RagdollStyleSchema,
+});
+
+export type RagdollStyle = z.infer<typeof RagdollStyleSchema>;
+export type RagdollStyleName = keyof z.infer<typeof RagdollStylesSchema>;
 export type Aabb2 = z.infer<typeof Aabb2S>;
 export type Box = z.infer<typeof BoxS>;
 export type Prop = z.infer<typeof PropS>;

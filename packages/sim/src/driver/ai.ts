@@ -176,7 +176,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       d.runPhase += DT * 11;
       if (d.legHits >= 1 && world.rng.next() < DT * 1.5) {
         setState(world, 'prone');
-        world.events.push({ t: world.t, type: 'fall', pos: { ...d.pos } });
+        world.events.push({ t: world.t, type: 'fall', pos: { ...d.pos }, ragdoll: false });
       }
       if (dist > 60 && !d.escaped) {
         d.escaped = true;

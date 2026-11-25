@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import level from '../../../content/levels/route9.json';
 import incident from '../../../content/incidents/traffic-stop.json';
-import { IncidentSchema, LevelSchema } from '../src/index';
+import ragdoll from '../../../content/physics/ragdoll.json';
+import { IncidentSchema, LevelSchema, RagdollStylesSchema } from '../src/index';
 
 describe('content files', () => {
   test('route9 level parses and has the required points', () => {
@@ -28,5 +29,39 @@ describe('content files', () => {
     const broken = JSON.parse(JSON.stringify(incident)) as { intents: { fight: number } };
     broken.intents.fight = 0.9;
     expect(IncidentSchema.safeParse(broken).success).toBe(false);
+  });
+  describe('ragdoll styles', () => {
+    const styles = () => RagdollStylesSchema.parse(ragdoll);
+
+    test('ragdoll.json parses', () => {
+      expect(() => styles()).not.toThrow();
+    });
+
+    test('impulse and limitLoose strictly increase realistic < floppy < ridiculous', () => {
+      const s = styles();
+      expect(s.realistic.impulse).toBeLessThan(s.floppy.impulse);
+      expect(s.floppy.impulse).toBeLessThan(s.ridiculous.impulse);
+      expect(s.realistic.limitLoose).toBeLessThan(s.floppy.limitLoose);
+      expect(s.floppy.limitLoose).toBeLessThan(s.ridiculous.limitLoose);
+    });
+
+    test('only ridiculous has reduced gravity', () => {
+      const s = styles();
+      expect(s.ridiculous.gravity).toBeLessThan(1);
+      expect(s.realistic.gravity).toBeGreaterThanOrEqual(1);
+    });
+
+    test('every damping is in (0, 1)', () => {
+      for (const st of Object.values(styles())) {
+        expect(st.damping).toBeGreaterThan(0);
+        expect(st.damping).toBeLessThan(1);
+      }
+    });
+
+    test('a style missing maxSpeed is rejected', () => {
+      const broken = JSON.parse(JSON.stringify(ragdoll)) as { floppy: Record<string, unknown> };
+      delete broken.floppy.maxSpeed;
+      expect(RagdollStylesSchema.safeParse(broken).success).toBe(false);
+    });
   });
 });

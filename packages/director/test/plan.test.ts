@@ -61,7 +61,7 @@ describe('buildPlan', () => {
       duration: 10,
       intent: 'fight',
       aided: false,
-      events: [{ t: 9.8, type: 'down', pos: { x: 0, y: 0, z: 0 }, dead: true }],
+      events: [{ t: 9.8, type: 'down', pos: { x: 0, y: 0, z: 0 }, dead: true, ragdoll: false }],
     };
     const plan = buildPlan(rec, computeReview(rec), incident.intro);
     expect(plan.freezes.every((f) => f.t <= rec.duration)).toBe(true);
