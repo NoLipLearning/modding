@@ -1,0 +1,53 @@
+import { z } from 'zod';
+
+const Vec3S = z.object({ x: z.number(), y: z.number(), z: z.number() });
+const Aabb2S = z.object({ minX: z.number(), maxX: z.number(), minZ: z.number(), maxZ: z.number() });
+const BoxS = z.object({ center: Vec3S, half: Vec3S, tag: z.string() });
+const PropS = z.object({
+  kind: z.enum(['car', 'house', 'tree', 'streetlight', 'mailbox', 'trashcan', 'fence']),
+  id: z.string().optional(),
+  pos: Vec3S,
+  rotY: z.number().optional(),
+  params: z.record(z.string(), z.unknown()).optional(),
+});
+
+export const LevelSchema = z.object({
+  id: z.string(),
+  bounds: Aabb2S,
+  solids: z.array(Aabb2S),
+  colliders: z.array(BoxS),
+  props: z.array(PropS),
+  points: z
+    .object({ playerStart: Vec3S, driverSeat: Vec3S, driverStand: Vec3S, driverDoor: Vec3S })
+    .catchall(Vec3S),
+});
+
+const Range = z.tuple([z.number(), z.number()]);
+const Intent = z.enum(['fight', 'comply', 'flee']);
+
+export const IncidentSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  roles: z.object({ driver: z.object({ exitAfter: Range }) }),
+  intents: z
+    .object({ fight: z.number().min(0), comply: z.number().min(0), flee: z.number().min(0) })
+    .refine((o) => Math.abs(o.fight + o.comply + o.flee - 1) < 1e-6, 'intent odds must sum to 1'),
+  asHappened: z.object({ intent: Intent }),
+  beats: z.array(
+    z.object({
+      id: z.literal('reach'),
+      after: Range,
+      requires: z.object({ states: z.array(z.string()), maxCompliance: z.number() }),
+    }),
+  ),
+  reachItem: z.object({ fight: z.literal('gun'), comply: z.literal('phone'), flee: z.literal('phone') }),
+  dispatch: z.array(z.object({ at: z.number(), text: z.string() })),
+  intro: z.string(),
+});
+
+export type Aabb2 = z.infer<typeof Aabb2S>;
+export type Box = z.infer<typeof BoxS>;
+export type Prop = z.infer<typeof PropS>;
+export type Level = z.infer<typeof LevelSchema>;
+export type Incident = z.infer<typeof IncidentSchema>;
+export type Intent = z.infer<typeof Intent>;

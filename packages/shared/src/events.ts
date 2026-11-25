@@ -1,0 +1,53 @@
+import type { Vec3 } from './math';
+
+export type Zone = 'head' | 'torso' | 'arm' | 'leg';
+export type Hit =
+  | { kind: 'driver'; zone: Zone; part: number; local: Vec3; p: Vec3; n: Vec3 }
+  | { kind: 'world'; p: Vec3; n: Vec3 }
+  | { kind: 'officer' }
+  | null;
+
+export type Who = 'dispatch' | 'officer' | 'driver';
+export type CommandId = 'hands' | 'ground' | 'drop' | 'out';
+
+type E<T extends string, D = object> = { t: number; type: T } & D;
+
+export type SimEvent =
+  | E<'radio', { text: string }>
+  | E<'cmd', { id: CommandId; text: string }>
+  | E<'speak', { who: Who; text: string }>
+  | E<'exit'>
+  | E<'reach'>
+  | E<'reveal', { item: 'gun' | 'phone' }>
+  | E<'beatSkipped'>
+  | E<
+      'shot',
+      {
+        by: 'officer' | 'driver';
+        weapon: 'pistol';
+        from: Vec3;
+        dir: Vec3;
+        justified: boolean;
+        reason: string;
+        state: string;
+        hit: Hit;
+      }
+    >
+  | E<'taser', { hit: boolean; a: Vec3; b: Vec3 }>
+  | E<'tased'>
+  | E<'dropItem'>
+  | E<'drop', { pos: Vec3; ry: number }>
+  | E<'kneel'>
+  | E<'fall', { pos: Vec3 }>
+  | E<'down', { pos: Vec3; dead: boolean }>
+  | E<'bledOut'>
+  | E<'flee'>
+  | E<'escaped'>
+  | E<'takedown', { ok: boolean }>
+  | E<'cuffed'>
+  | E<'secured'>
+  | E<'aid'>
+  | E<'officerHit', { hp: number }>
+  | E<'officerDown'>;
+
+export type SimEventType = SimEvent['type'];

@@ -1,0 +1,19 @@
+{
+  "id": "traffic-stop",
+  "title": "Traffic stop, Route 9",
+  "roles": { "driver": { "exitAfter": [22, 30] } },
+  "intents": { "fight": 0.4, "comply": 0.3, "flee": 0.3 },
+  "asHappened": { "intent": "fight" },
+  "beats": [
+    { "id": "reach", "after": [7, 12], "requires": { "states": ["standing", "hands_up"], "maxCompliance": 70 } }
+  ],
+  "reachItem": { "fight": "gun", "comply": "phone", "flee": "phone" },
+  "dispatch": [
+    {
+      "at": 1.4,
+      "text": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2, returns to a gray sedan. Registered owner, Marcus Hale, active felony warrant for aggravated assault. Use caution."
+    },
+    { "at": 16, "text": "Unit 14 is en route to back you. E.T.A. four minutes." }
+  ],
+  "intro": "Harlow County Police Department. Critical incident briefing. On November 25th, at approximately 2:14 a.m., an officer conducted a traffic stop on a gray sedan on Route 9. Dispatch advised that the registered owner had an active warrant for aggravated assault. The following video was captured by the officer's body-worn camera. It contains graphic content. The driver's face has been obscured."
+}
