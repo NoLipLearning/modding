@@ -1,0 +1,144 @@
+import * as THREE from 'three';
+
+const QUAD_VS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+
+/** Chest-camera look: fisheye, chromatic edges, bloom, laggy exposure, compression smear, grain, vignette. */
+const POST_FS = /* glsl */ `
+uniform sampler2D tScene;uniform vec2 uRes;uniform float uTime,uExposure,uDistort,uBlock,uRoll,uDamage,uGrain,uFlash,uRecon,uFade,uBloom;
+varying vec2 vUv;
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+vec2 barrel(vec2 uv,float k){vec2 p=uv-.5;float a=uRes.x/uRes.y;p.x*=a;float r2=dot(p,p);p*=(1.+k*r2)/(1.+k*.5);p.x/=a;return p+.5;}
+vec3 S(vec2 uv){return texture2D(tScene,uv).rgb;}
+vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+void main(){
+  vec2 uv=vUv;
+  uv.x+=uRoll*(uv.y-.5);
+  vec2 blk=floor(uv*uRes/8.);
+  float bh=hash(blk+floor(uTime*24.));
+  float bAmt=uBlock*step(.62,bh);
+  uv=mix(uv,(blk+.5)*8./uRes,bAmt*.7);
+  float k=uDistort;
+  vec2 uG=barrel(uv,k);
+  vec3 c=vec3(S(barrel(uv,k*1.035)).r,S(uG).g,S(barrel(uv,k*.965)).b);
+  vec3 bl=max(texture2D(tScene,uG,3.5).rgb-.55,0.)*.35+max(texture2D(tScene,uG,5.5).rgb-.35,0.)*.55;
+  c+=bl*uBloom;
+  c*=uExposure*(1.+uFlash*2.5);
+  c=aces(c);
+  float l=dot(c,vec3(.2126,.7152,.0722));
+  c=mix(vec3(l),c,mix(.8,.3,uRecon));
+  c*=mix(vec3(.97,1.02,.99),vec3(.78,.9,1.12),uRecon);
+  c=pow(c,vec3(1./2.2));
+  c=(c-.5)*1.08+.5;
+  float g=hash(vUv*uRes+fract(uTime*7.)*91.)-.5;
+  c+=g*uGrain*(1.15-l);
+  c=floor(c*60.)/60.;
+  vec2 q=vUv-.5;
+  float vig=smoothstep(.86,.22,length(q*vec2(1.1,1.)));
+  c*=mix(1.,vig,mix(.85,.25,uRecon));
+  if(uG.x<0.||uG.x>1.||uG.y<0.||uG.y>1.)c=vec3(0.);
+  float e=smoothstep(.2,.75,length(q));
+  c=mix(c,vec3(.32,0.,0.),clamp(uDamage,0.,1.)*e*.85);
+  c*=1.-uFade;
+  gl_FragColor=vec4(clamp(c,0.,1.),1.);
+}`;
+
+const LUM_FS = /* glsl */ `
+uniform sampler2D tScene;varying vec2 vUv;void main(){vec3 c=vec3(0.);
+for(int i=0;i<4;i++)for(int j=0;j<4;j++){vec2 o=(vec2(float(i),float(j))-1.5)/vec2(64.,36.);c+=texture2D(tScene,vUv+o).rgb;}
+c/=16.;float l=dot(c,vec3(.2126,.7152,.0722));gl_FragColor=vec4(vec3(clamp(sqrt(l/8.),0.,1.)),1.);}`;
+
+export type PostParams = {
+  damage: number;
+  angVel: number;
+  rollShutter: number;
+  flash: number;
+  recon: boolean;
+  fade: number;
+};
+
+export type BodycamPass = {
+  material: THREE.ShaderMaterial;
+  scene: THREE.Scene;
+  camera: THREE.OrthographicCamera;
+  setUniforms(p: PostParams, exposure: number, bloom: boolean): void;
+  /** Samples scene brightness and moves exposure the way a cheap sensor does: fast down, slow up. */
+  measureExposure(renderer: THREE.WebGLRenderer, exposure: number, dt: number): number;
+};
+
+export function createBodycamPass(sceneTexture: THREE.Texture, w: number, h: number): BodycamPass {
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      tScene: { value: sceneTexture },
+      uRes: { value: new THREE.Vector2(w, h) },
+      uTime: { value: 0 },
+      uExposure: { value: 1.6 },
+      uDistort: { value: 0.42 },
+      uBlock: { value: 0 },
+      uRoll: { value: 0 },
+      uDamage: { value: 0 },
+      uGrain: { value: 0.09 },
+      uFlash: { value: 0 },
+      uRecon: { value: 0 },
+      uFade: { value: 0 },
+      uBloom: { value: 1 },
+    },
+    vertexShader: QUAD_VS,
+    fragmentShader: POST_FS,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const lumMat = new THREE.ShaderMaterial({
+    uniforms: { tScene: { value: sceneTexture } },
+    vertexShader: QUAD_VS,
+    fragmentShader: LUM_FS,
+    depthTest: false,
+    depthWrite: false,
+  });
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const scene = new THREE.Scene();
+  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
+  const lumScene = new THREE.Scene();
+  lumScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), lumMat));
+  const lumRT = new THREE.WebGLRenderTarget(16, 9, { type: THREE.UnsignedByteType });
+  const lumBuf = new Uint8Array(16 * 9 * 4);
+  let frame = 0;
+
+  return {
+    material,
+    scene,
+    camera,
+    setUniforms(p, exposure, bloom) {
+      const u = material.uniforms;
+      u.uTime!.value = performance.now() / 1000;
+      u.uExposure!.value = exposure;
+      u.uDamage!.value = p.damage;
+      u.uBlock!.value = p.recon ? 0 : Math.min(0.55, Math.max(0, p.angVel * 0.05 - 0.18));
+      u.uRoll!.value = p.recon ? 0 : p.rollShutter;
+      u.uFlash!.value = p.flash;
+      u.uRecon!.value = p.recon ? 1 : 0;
+      u.uDistort!.value = p.recon ? 0 : 0.42;
+      u.uGrain!.value = p.recon ? 0.03 : 0.09;
+      u.uFade!.value = p.fade;
+      u.uBloom!.value = bloom ? 1 : 0;
+    },
+    measureExposure(renderer, exposure, dt) {
+      if (frame++ % 4 !== 0) return exposure;
+      renderer.setRenderTarget(lumRT);
+      renderer.render(lumScene, camera);
+      renderer.readRenderTargetPixels(lumRT, 0, 0, 16, 9, lumBuf);
+      let sum = 0;
+      let wsum = 0;
+      for (let y = 0; y < 9; y++)
+        for (let x = 0; x < 16; x++) {
+          const v = lumBuf[(y * 16 + x) * 4]! / 255;
+          const l = v * v * 8;
+          const wt = 1.6 - Math.hypot((x - 7.5) / 8, (y - 4) / 4.5);
+          sum += Math.log(l + 0.002) * wt;
+          wsum += wt;
+        }
+      const target = Math.min(4, Math.max(0.35, 0.11 / Math.exp(sum / wsum)));
+      const rate = target < exposure ? 2.8 : 0.75;
+      return exposure + (target - exposure) * (1 - Math.exp(-rate * dt * 4));
+    },
+  };
+}

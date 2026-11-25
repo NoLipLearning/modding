@@ -1,0 +1,41 @@
+import type { DriverMode } from '@ci/sim';
+import type { Quality } from './quality';
+
+export type GoreLevel = 'full' | 'reduced' | 'off';
+export type Settings = { gore: GoreLevel; driver: DriverMode; sens: number; quality: Quality };
+
+export const GORE_AMOUNT: Record<GoreLevel, number> = { full: 1, reduced: 0.35, off: 0 };
+export const DEFAULT_SETTINGS: Settings = { gore: 'full', driver: 'asHappened', sens: 1, quality: 'medium' };
+
+const KEY = 'ci-settings-v1';
+const GORES: readonly GoreLevel[] = ['full', 'reduced', 'off'];
+const DRIVERS: readonly DriverMode[] = ['asHappened', 'random', 'fight', 'comply', 'flee'];
+const QUALITIES: readonly Quality[] = ['low', 'medium', 'high'];
+
+/** Per-viewer convenience only; storage can be missing or throw, so every access is guarded. */
+export function loadSettings(): Settings {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Settings> | null;
+    if (!raw) return { ...DEFAULT_SETTINGS };
+    return {
+      gore: GORES.includes(raw.gore as GoreLevel) ? (raw.gore as GoreLevel) : DEFAULT_SETTINGS.gore,
+      driver: DRIVERS.includes(raw.driver as DriverMode)
+        ? (raw.driver as DriverMode)
+        : DEFAULT_SETTINGS.driver,
+      sens: typeof raw.sens === 'number' && raw.sens > 0 && raw.sens < 5 ? raw.sens : DEFAULT_SETTINGS.sens,
+      quality: QUALITIES.includes(raw.quality as Quality)
+        ? (raw.quality as Quality)
+        : DEFAULT_SETTINGS.quality,
+    };
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+export function saveSettings(s: Settings): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(s));
+  } catch {
+    /* storage blocked: settings just won't persist */
+  }
+}

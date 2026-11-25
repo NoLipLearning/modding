@@ -1,0 +1,51 @@
+import * as THREE from 'three';
+import type { Frame } from '@ci/sim';
+import { buildLevelView, type LevelView } from './render/levelView';
+import { createHumanView, type HumanView } from './render/humanView';
+import { createFlashLights, type FlashLights } from './render/lights';
+import { LEVEL } from './content';
+
+export type WorldViews = {
+  level: LevelView;
+  driver: HumanView;
+  officer: HumanView;
+  flashes: FlashLights;
+  camera: THREE.PerspectiveCamera;
+  /** Puts the driver, door and dropped gun where a frame says. */
+  applyFrame(f: Frame): void;
+};
+
+export function createWorldViews(maxAniso: number): WorldViews {
+  const level = buildLevelView(LEVEL, maxAniso);
+  const camera = new THREE.PerspectiveCamera(74, 16 / 9, 0.03, 400);
+  camera.rotation.order = 'YXZ';
+  level.scene.add(camera);
+  const driver = createHumanView(
+    { skin: 0x8a5a3c, top: 0x2d3138, bottom: 0x2b3552, hair: 0x14110f },
+    level.scene,
+  );
+  const officer = createHumanView(
+    { skin: 0xc59374, top: 0x1b2234, bottom: 0x1b2234, hair: 0x2a2018, vest: true, gloves: true },
+    level.scene,
+  );
+  officer.root.visible = false;
+  officer.gun.visible = true;
+  return {
+    level,
+    driver,
+    officer,
+    camera,
+    flashes: createFlashLights(level.scene),
+    applyFrame(f) {
+      driver.root.position.set(f.driver.pos.x, f.driver.pos.y, f.driver.pos.z);
+      driver.root.rotation.y = f.driver.yaw;
+      driver.applyPose(f.driver.pose);
+      driver.gun.visible = f.driver.gunOut;
+      driver.phone.visible = f.driver.phoneOut;
+      level.sedanDoor.rotation.y = f.driver.doorAngle;
+      level.groundGun.visible = f.groundGun.visible;
+      level.groundGun.position.set(f.groundGun.pos.x, f.groundGun.pos.y, f.groundGun.pos.z);
+      level.groundGun.rotation.y = f.groundGun.ry;
+    },
+  };
+}

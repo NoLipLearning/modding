@@ -1,0 +1,202 @@
+import * as THREE from 'three';
+import type { Level } from '@ci/shared';
+import { buildCar, type CarParams, type CarView } from './car';
+import { mesh, noiseTex, std } from './materials';
+
+export type LevelView = {
+  scene: THREE.Scene;
+  /** Light-bar strobe, flickering TV windows. `t` is mission (or replay) time in seconds. */
+  strobe(t: number): void;
+  sedanDoor: THREE.Group;
+  groundGun: THREE.Mesh;
+  setShadowMapSize(size: number): void;
+};
+
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+type Window = [number, number, number, boolean];
+
+/**
+ * Builds the visible world from the level file. Light intensities are physical units (three r155+),
+ * tuned so the scene matches the prototype's look after auto-exposure.
+ */
+export function buildLevelView(level: Level, maxAniso: number): LevelView {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x020307);
+  scene.fog = new THREE.FogExp2(0x05070c, 0.028);
+  scene.add(new THREE.HemisphereLight(0x1c2638, 0x060606, 1.1));
+  const moon = new THREE.DirectionalLight(0x6c7fa8, 0.38);
+  moon.position.set(-30, 40, -20);
+  scene.add(moon);
+
+  const grassMap = noiseTex(28, 36, 22, 26, 256, 0, maxAniso);
+  grassMap.repeat.set(60, 60);
+  mesh(
+    new THREE.PlaneGeometry(320, 320),
+    new THREE.MeshStandardMaterial({ map: grassMap, roughness: 1, color: 0x9aa08f }),
+    V(0, -0.01, 30),
+    scene,
+    false,
+  ).rotation.x = -Math.PI / 2;
+  const roadMap = noiseTex(44, 44, 46, 34, 512, 40, maxAniso);
+  roadMap.repeat.set(2, 50);
+  mesh(
+    new THREE.PlaneGeometry(8.4, 260),
+    new THREE.MeshStandardMaterial({ map: roadMap, roughness: 0.92, color: 0xb8b8b8 }),
+    V(0, 0, 30),
+    scene,
+    false,
+  ).rotation.x = -Math.PI / 2;
+  const gravelMap = noiseTex(58, 54, 48, 60, 256, 0, maxAniso);
+  gravelMap.repeat.set(2, 80);
+  const gravel = new THREE.MeshStandardMaterial({ map: gravelMap, roughness: 1, color: 0x9a958c });
+  for (const sx of [-1, 1])
+    mesh(new THREE.PlaneGeometry(2.6, 260), gravel, V(sx * 5.5, 0.002, 30), scene, false).rotation.x =
+      -Math.PI / 2;
+  const paintY = std(0xc9a12a, 0.55);
+  const paintW = std(0xcfd2d6, 0.6);
+  for (let z = -95; z < 160; z += 6)
+    mesh(new THREE.PlaneGeometry(0.12, 3), paintY, V(0, 0.006, z), scene, false).rotation.x = -Math.PI / 2;
+  for (const ex of [-4.05, 4.05])
+    mesh(new THREE.PlaneGeometry(0.12, 260), paintW, V(ex, 0.006, 30), scene, false).rotation.x =
+      -Math.PI / 2;
+
+  const flickers: THREE.MeshStandardMaterial[] = [];
+  const shadowLights: THREE.SpotLight[] = [];
+  let patrol: CarView | null = null;
+  let sedan: CarView | null = null;
+  const trunk = std(0x2a2017, 1);
+  const leaf = std(0x1a2414, 1);
+  const pole = std(0x3a3d42, 0.6, 0.5);
+  const fence = std(0x3a3128, 0.95);
+
+  for (const p of level.props) {
+    const { x, y, z } = p.pos;
+    const prm = (p.params ?? {}) as Record<string, unknown>;
+    switch (p.kind) {
+      case 'streetlight': {
+        mesh(new THREE.CylinderGeometry(0.09, 0.13, 7, 10), pole, V(x, 3.5, z), scene);
+        mesh(new THREE.BoxGeometry(2.4, 0.1, 0.12), pole, V(x + 1.2, 6.9, z), scene);
+        mesh(
+          new THREE.BoxGeometry(0.6, 0.14, 0.3),
+          new THREE.MeshStandardMaterial({ color: 0x221a10, emissive: 0xffa448, emissiveIntensity: 6 }),
+          V(x + 2.3, 6.82, z),
+          scene,
+          false,
+        );
+        const L = new THREE.PointLight(0xff9e45, 190, 26, 2);
+        L.position.set(x + 2.3, 6.5, z);
+        scene.add(L);
+        break;
+      }
+      case 'house': {
+        const w = prm.w as number;
+        const d = prm.d as number;
+        const g = new THREE.Group();
+        g.position.set(x, y, z);
+        scene.add(g);
+        mesh(new THREE.BoxGeometry(w, 3.4, d), std(prm.color as number, 0.9), V(0, 1.7, 0), g);
+        const roof = mesh(
+          new THREE.ConeGeometry((Math.hypot(w, d) / 2) * 1.02, 2.2, 4),
+          std(0x2a2522, 0.9),
+          V(0, 4.5, 0),
+          g,
+        );
+        roof.rotation.y = Math.PI / 4;
+        roof.scale.set(1, 1, d / w);
+        for (const [wz, wy, c, flick] of prm.windows as Window[]) {
+          const m = new THREE.MeshStandardMaterial({
+            color: 0x111111,
+            emissive: c,
+            emissiveIntensity: flick ? 1.5 : 2.2,
+          });
+          mesh(new THREE.PlaneGeometry(1.1, 1.0), m, V(w / 2 + 0.01, wy, wz), g, false).rotation.y =
+            Math.PI / 2;
+          if (flick) flickers.push(m);
+        }
+        mesh(new THREE.BoxGeometry(0.06, 2.1, 1.0), std(0x3a2a20, 0.7), V(w / 2 + 0.02, 1.05, -1), g);
+        break;
+      }
+      case 'tree': {
+        const s = prm.s as number;
+        mesh(new THREE.CylinderGeometry(0.12 * s, 0.18 * s, 2.2 * s, 7), trunk, V(x, 1.1 * s, z), scene);
+        for (let i = 0; i < 3; i++)
+          mesh(
+            new THREE.ConeGeometry((1.6 - i * 0.4) * s, 2.2 * s, 9),
+            leaf,
+            V(x, (2.4 + i * 1.1) * s, z),
+            scene,
+          );
+        break;
+      }
+      case 'mailbox':
+        mesh(new THREE.BoxGeometry(0.25, 0.25, 0.5), std(0x222222, 0.5, 0.6), V(x, 1.05, z), scene);
+        mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 6), std(0x444444, 0.8), V(x, 0.5, z), scene);
+        break;
+      case 'trashcan':
+        mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.95, 14), std(0x1f3a2a, 0.6), V(x, 0.48, z), scene);
+        break;
+      case 'fence': {
+        const from = prm.from as number;
+        const to = prm.to as number;
+        for (let fz = from; fz < to; fz += 3)
+          mesh(new THREE.BoxGeometry(0.1, 1.1, 0.1), fence, V(x, 0.55, fz), scene);
+        for (const fy of [0.4, 0.9])
+          mesh(new THREE.BoxGeometry(0.05, 0.08, to - from), fence, V(x, fy, (from + to) / 2), scene);
+        break;
+      }
+      case 'car': {
+        const view = buildCar(p.pos, prm as unknown as CarParams, scene);
+        if (p.id === 'patrol') patrol = view;
+        if (p.id === 'sedan') sedan = view;
+        break;
+      }
+    }
+  }
+  if (!patrol || !sedan?.door) throw new Error('level needs a patrol car and a sedan with a door');
+  const pts = level.points;
+  const lp = (k: string) => pts[k] ?? pts.playerStart;
+  const red = new THREE.PointLight(0xff2014, 0, 15, 2);
+  red.position.copy(lp('lightbarRed'));
+  const blue = new THREE.PointLight(0x2a50ff, 0, 15, 2);
+  blue.position.copy(lp('lightbarBlue'));
+  scene.add(red, blue);
+  const spot = new THREE.SpotLight(0xfff4e0, 230, 45, 0.42, 0.6, 2);
+  spot.position.copy(lp('takedownLight'));
+  spot.target.position.copy(lp('takedownTarget'));
+  spot.castShadow = true;
+  spot.shadow.bias = -0.0004;
+  scene.add(spot, spot.target);
+  shadowLights.push(spot);
+
+  const groundGun = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.035, 0.03), std(0x101114, 0.45, 0.6));
+  groundGun.visible = false;
+  groundGun.castShadow = true;
+  scene.add(groundGun);
+  const lightMats = (patrol as CarView).lightMats!;
+
+  return {
+    scene,
+    sedanDoor: sedan.door,
+    groundGun,
+    strobe(t) {
+      const ph = (t * 1.6) % 1;
+      const on = Math.sin(t * 44) > -0.2;
+      const r = ph < 0.5 && on ? 1 : 0;
+      const b = ph >= 0.5 && on ? 1 : 0;
+      red.intensity = r * 80;
+      blue.intensity = b * 95;
+      lightMats.red.emissiveIntensity = r * 9;
+      lightMats.blue.emissiveIntensity = b * 11;
+      flickers.forEach(
+        (m, i) => (m.emissiveIntensity = 1.2 + Math.sin(t * 7 + i) * 0.6 + Math.sin(t * 23) * 0.4),
+      );
+    },
+    setShadowMapSize(size) {
+      for (const l of shadowLights) {
+        l.shadow.mapSize.set(size, size);
+        l.shadow.map?.dispose();
+        l.shadow.map = null;
+      }
+    },
+  };
+}

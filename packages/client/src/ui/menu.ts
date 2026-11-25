@@ -1,0 +1,49 @@
+import type { DriverMode } from '@ci/sim';
+import type { Quality } from '../quality';
+import type { GoreLevel, Settings } from '../settings';
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+/** Wires the static menu markup in index.html to the settings object. */
+export function bindMenu(
+  settings: Settings,
+  onChange: () => void,
+  onStart: () => void,
+): { show(): void; hide(): void } {
+  const menu = $('menu');
+  const gore = document.querySelectorAll<HTMLInputElement>('input[name=gore]');
+  const driver = $<HTMLSelectElement>('driverSel');
+  const quality = $<HTMLSelectElement>('qualitySel');
+  const sens = $<HTMLInputElement>('sensRange');
+  gore.forEach((r) => {
+    r.checked = r.value === settings.gore;
+    r.addEventListener('change', () => {
+      settings.gore = r.value as GoreLevel;
+      onChange();
+    });
+  });
+  driver.value = settings.driver;
+  driver.addEventListener('change', () => {
+    settings.driver = driver.value as DriverMode;
+    onChange();
+  });
+  quality.value = settings.quality;
+  quality.addEventListener('change', () => {
+    settings.quality = quality.value as Quality;
+    onChange();
+  });
+  sens.value = String(settings.sens);
+  sens.addEventListener('input', () => {
+    settings.sens = parseFloat(sens.value);
+    onChange();
+  });
+  $('startBtn').addEventListener('click', onStart);
+  return {
+    show() {
+      menu.hidden = false;
+    },
+    hide() {
+      menu.hidden = true;
+    },
+  };
+}

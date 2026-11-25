@@ -1,0 +1,31 @@
+import { test as base, expect, type Page } from '@playwright/test';
+
+/** Blocks Google Fonts (no network in CI) and collects uncaught page errors. */
+export const test = base.extend<{ errors: string[] }>({
+  errors: async ({ page }, use) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+    await use(errors);
+  },
+});
+export { expect };
+
+export async function openGame(page: Page, init?: () => void): Promise<void> {
+  if (init) await page.addInitScript(init);
+  await page.goto('/?test=1');
+  await page.waitForFunction(() => (window as unknown as { __ci?: unknown }).__ci !== undefined);
+}
+
+/** Mean luminance (0-255) of the centre third of the bodycam canvas. */
+export async function centreLuminance(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const c = document.querySelector<HTMLCanvasElement>('#screen')!;
+    const ctx = c.getContext('2d')!;
+    const { data } = ctx.getImageData(c.width / 3, c.height / 3, c.width / 3, c.height / 3);
+    let sum = 0;
+    for (let i = 0; i < data.length; i += 4)
+      sum += 0.2126 * data[i]! + 0.7152 * data[i + 1]! + 0.0722 * data[i + 2]!;
+    return sum / (data.length / 4);
+  });
+}

@@ -1,0 +1,145 @@
+import * as THREE from 'three';
+import type { JointName } from '@ci/sim';
+import { std } from './materials';
+
+export type HumanColors = {
+  skin: number;
+  top: number;
+  bottom: number;
+  hair: number;
+  vest?: boolean;
+  gloves?: boolean;
+};
+export type HumanView = {
+  root: THREE.Group;
+  /** Joint groups named like the sim skeleton, so wounds attach to the same pivot the sim reports. */
+  pivots: Partial<Record<JointName, THREE.Object3D>>;
+  head: THREE.Mesh;
+  gun: THREE.Group;
+  phone: THREE.Group;
+  applyPose(p: readonly number[]): void;
+};
+
+/**
+ * Box-built person. Hierarchy and offsets must match `forwardKinematics` in @ci/sim exactly.
+ * Faces +z at yaw 0; left side is +x.
+ */
+export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanView {
+  const root = new THREE.Group();
+  parent.add(root);
+  const hips = new THREE.Group();
+  hips.position.y = 0.97;
+  root.add(hips);
+  const mSkin = std(c.skin, 0.62);
+  const mTop = std(c.top, 0.92);
+  const mBot = std(c.bottom, 0.86);
+  const mShoe = std(0x121212, 0.7);
+  const mHair = std(c.hair, 0.95);
+  const part = (
+    geo: THREE.BufferGeometry,
+    mat: THREE.Material,
+    p: THREE.Object3D,
+    x: number,
+    y: number,
+    z: number,
+  ) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    p.add(m);
+    return m;
+  };
+  const group = (p: THREE.Object3D, x: number, y: number, z: number) => {
+    const g = new THREE.Group();
+    g.position.set(x, y, z);
+    p.add(g);
+    return g;
+  };
+  part(new THREE.BoxGeometry(0.36, 0.22, 0.22), mBot, hips, 0, 0, 0);
+  const spine = group(hips, 0, 0.08, 0);
+  part(new THREE.BoxGeometry(0.42, 0.56, 0.25), mTop, spine, 0, 0.3, 0);
+  if (c.vest) part(new THREE.BoxGeometry(0.44, 0.42, 0.28), std(0x121418, 0.8), spine, 0, 0.36, 0);
+  const neck = group(spine, 0, 0.6, 0);
+  part(new THREE.CylinderGeometry(0.05, 0.06, 0.1, 8), mSkin, neck, 0, 0.03, 0);
+  const head = part(new THREE.SphereGeometry(0.115, 16, 12), mSkin, neck, 0, 0.17, 0.01);
+  head.scale.set(0.9, 1.1, 1);
+  part(new THREE.SphereGeometry(0.122, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), mHair, neck, 0, 0.19, -0.006);
+  const arm = (side: number) => {
+    const sh = group(spine, side * 0.26, 0.54, 0);
+    part(new THREE.CylinderGeometry(0.056, 0.05, 0.3, 8), mTop, sh, 0, -0.15, 0);
+    const el = group(sh, 0, -0.3, 0);
+    part(new THREE.CylinderGeometry(0.048, 0.04, 0.27, 8), mTop, el, 0, -0.135, 0);
+    const hand = group(el, 0, -0.29, 0);
+    part(new THREE.BoxGeometry(0.07, 0.1, 0.04), c.gloves ? mShoe : mSkin, hand, 0, -0.02, 0);
+    return { sh, el, hand };
+  };
+  const L = arm(1);
+  const R = arm(-1);
+  const leg = (side: number) => {
+    const hip = group(hips, side * 0.1, -0.05, 0);
+    part(new THREE.CylinderGeometry(0.075, 0.06, 0.45, 8), mBot, hip, 0, -0.225, 0);
+    const knee = group(hip, 0, -0.45, 0);
+    part(new THREE.CylinderGeometry(0.058, 0.045, 0.44, 8), mBot, knee, 0, -0.22, 0);
+    part(new THREE.BoxGeometry(0.1, 0.07, 0.25), mShoe, knee, 0, -0.45, 0.05);
+    return { hip, knee };
+  };
+  const LL = leg(1);
+  const RL = leg(-1);
+
+  const gm = std(0x101114, 0.45, 0.6);
+  const gun = group(R.hand, 0, 0, 0);
+  part(new THREE.BoxGeometry(0.03, 0.17, 0.045), gm, gun, 0, -0.1, 0.03);
+  part(new THREE.BoxGeometry(0.028, 0.05, 0.1), gm, gun, 0, -0.02, -0.01);
+  gun.visible = false;
+  const phone = group(R.hand, 0, 0, 0);
+  part(new THREE.BoxGeometry(0.075, 0.15, 0.012), std(0x0a0a0c, 0.3, 0.3), phone, 0, -0.08, 0.035);
+  const scr = part(
+    new THREE.PlaneGeometry(0.066, 0.13),
+    new THREE.MeshStandardMaterial({ color: 0, emissive: 0xaec8ff, emissiveIntensity: 1.6 }),
+    phone,
+    0,
+    -0.08,
+    0.042,
+  );
+  scr.castShadow = false;
+  phone.visible = false;
+
+  return {
+    root,
+    head,
+    gun,
+    phone,
+    pivots: {
+      root,
+      hips,
+      spine,
+      neck,
+      shoulderL: L.sh,
+      elbowL: L.el,
+      handL: L.hand,
+      shoulderR: R.sh,
+      elbowR: R.el,
+      handR: R.hand,
+      hipL: LL.hip,
+      kneeL: LL.knee,
+      hipR: RL.hip,
+      kneeR: RL.knee,
+    },
+    applyPose(a) {
+      const v = (i: number) => a[i] ?? 0;
+      hips.position.y = v(0);
+      hips.rotation.x = v(1);
+      spine.rotation.set(v(2), v(3), 0);
+      neck.rotation.set(v(4), v(5), 0);
+      L.sh.rotation.set(v(6), 0, v(7));
+      L.el.rotation.x = v(8);
+      R.sh.rotation.set(v(9), 0, v(10));
+      R.el.rotation.x = v(11);
+      LL.hip.rotation.x = v(12);
+      LL.knee.rotation.x = v(13);
+      RL.hip.rotation.x = v(14);
+      RL.knee.rotation.x = v(15);
+    },
+  };
+}

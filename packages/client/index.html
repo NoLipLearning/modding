@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Critical Incident</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+    />
+  </head>
+  <body>
+    <canvas id="screen" aria-label="Bodycam view"></canvas>
+
+    <div id="menu" class="overlay">
+      <div class="card"><div class="card-inner">
+        <div>
+          <div class="eyebrow">Early build · single player</div>
+          <h1>Critical Incident</h1>
+          <div class="sub">Mission 01 — Traffic stop, Route 9</div>
+        </div>
+        <div class="cols">
+          <div>
+            <h2>Call details</h2>
+            <div class="report">
+              <div class="row"><div class="k">Time</div><div class="v">02:14 · Night shift</div></div>
+              <div class="row"><div class="k">Location</div><div class="v">Route 9 at mile marker 14, unlit two-lane road</div></div>
+              <div class="row"><div class="k">Vehicle</div><div class="v">Gray sedan, plate LAM-4712</div></div>
+              <div class="row"><div class="k">Dispatch</div><div class="v">Registered owner has an active felony warrant for aggravated assault</div></div>
+              <div class="row"><div class="k">Units</div><div class="v">You, Unit 12. Backup Unit 14 is about four minutes out.</div></div>
+            </div>
+            <p class="note">Inspired by real incidents. All names, faces and places are fictional. "As it happened" follows the real call. "Random" rolls the driver's intent from the branches the real call could have taken. Your job is to resolve it by procedure.</p>
+            <div class="warn"><b>WARNING</b><span>Graphic violence and blood. You can turn the gore down on the right.</span></div>
+          </div>
+          <div>
+            <h2>Settings</h2>
+            <div class="field">
+              <span class="lbl" id="goreLbl">Gore</span>
+              <div class="seg" role="radiogroup" aria-labelledby="goreLbl">
+                <input type="radio" name="gore" id="goreFull" value="full" checked /><label for="goreFull">Full</label>
+                <input type="radio" name="gore" id="goreReduced" value="reduced" /><label for="goreReduced">Reduced</label>
+                <input type="radio" name="gore" id="goreOff" value="off" /><label for="goreOff">Off</label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="driverSel">Driver behavior</label>
+              <select id="driverSel">
+                <option value="asHappened">As it happened (real call)</option>
+                <option value="random">Random variations</option>
+                <option value="fight">Always armed</option>
+                <option value="comply">Always compliant</option>
+                <option value="flee">Always runs</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="qualitySel">Graphics</label>
+              <select id="qualitySel">
+                <option value="low">Low (laptops, integrated graphics)</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sensRange">Mouse sensitivity</label>
+              <input type="range" id="sensRange" min="0.3" max="2.5" step="0.05" value="1" />
+            </div>
+            <button class="btn" id="startBtn">Start patrol</button>
+            <p class="note">Clicking locks the mouse. Press <kbd>Esc</kbd> to pause. Turn your sound on: commands, dispatch and the driver are voiced.</p>
+          </div>
+        </div>
+        <div>
+          <h2>Controls</h2>
+          <div class="keys">
+            <div><kbd>W A S D</kbd> Move</div>
+            <div><kbd>Shift</kbd> Sprint · <kbd>C</kbd> Crouch</div>
+            <div><kbd>Right mouse</kbd> Raise weapon</div>
+            <div><kbd>Left mouse</kbd> Fire</div>
+            <div><kbd>1</kbd> Pistol · <kbd>2</kbd> Taser · <kbd>3</kbd> Holster</div>
+            <div><kbd>R</kbd> Reload · <kbd>F</kbd> Flashlight</div>
+            <div><kbd>Q</kbd> "Show me your hands!"</div>
+            <div><kbd>E</kbd> "Get on the ground!"</div>
+            <div><kbd>G</kbd> "Drop the gun!"</div>
+            <div><kbd>T</kbd> "Step out of the vehicle!"</div>
+            <div><kbd>X</kbd> Take down · hold to cuff</div>
+            <div><kbd>H</kbd> Render aid · call EMS</div>
+            <div><kbd>Enter</kbd> Clear the scene</div>
+            <div><kbd>Arrow keys</kbd> Look (if the mouse won't lock)</div>
+            <div><kbd>Tab</kbd> Show or hide help in game</div>
+          </div>
+        </div>
+        <div class="foot"><span>Harlow County PD · Fictional agency</span><span>After the call: narrated incident video of your run</span></div>
+      </div></div>
+    </div>
+
+    <div id="review" class="overlay" hidden></div>
+    <div id="videoUi" hidden></div>
+    <div id="err" role="alert" hidden></div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
