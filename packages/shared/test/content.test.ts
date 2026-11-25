@@ -19,13 +19,13 @@ describe('content files', () => {
   });
 
   test('a level missing playerStart is rejected', () => {
-    const broken = structuredClone(level) as { points: Record<string, unknown> };
+    const broken = JSON.parse(JSON.stringify(level)) as { points: Record<string, unknown> };
     delete broken.points.playerStart;
     expect(LevelSchema.safeParse(broken).success).toBe(false);
   });
 
   test('intent odds that do not sum to 1 are rejected', () => {
-    const broken = structuredClone(incident) as { intents: { fight: number } };
+    const broken = JSON.parse(JSON.stringify(incident)) as { intents: { fight: number } };
     broken.intents.fight = 0.9;
     expect(IncidentSchema.safeParse(broken).success).toBe(false);
   });
