@@ -190,6 +190,30 @@ describe('ragdoll physics', () => {
     }
   });
 
+  test('a body eased out of a box leaves it slowly (push-out adds no launch speed)', () => {
+    const rd = standing();
+    const pelvis = at(rd, P.pelvis);
+    const box: Box = {
+      center: { x: pelvis.x + 0.9 - 0.3, y: 0.6, z: 0 },
+      half: { x: 0.9, y: 0.6, z: 2 },
+      tag: 'car',
+    };
+    let maxHorizontal = 0;
+    const last = Array.from(rd.pos);
+    run(rd, 1.5, {
+      colliders: [box],
+      each: () => {
+        for (let i = 0; i < PARTICLE_COUNT; i++)
+          maxHorizontal = Math.max(
+            maxHorizontal,
+            Math.hypot(rd.pos[i * 3]! - last[i * 3]!, rd.pos[i * 3 + 2]! - last[i * 3 + 2]!) / DT,
+          );
+        last.splice(0, last.length, ...rd.pos);
+      },
+    });
+    expect(maxHorizontal).toBeLessThan(4);
+  });
+
   test('huge impulse near the bounds edge stays inside bounds', () => {
     const rd = standing(STYLES.ridiculous);
     const b: Aabb2 = { minX: -3, maxX: 3, minZ: -3, maxZ: 3 };

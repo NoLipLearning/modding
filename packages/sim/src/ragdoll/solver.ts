@@ -118,14 +118,21 @@ function collide(
         y = pos[o + 1]!,
         z = pos[o + 2]!;
       if (x <= lx || x >= hx || y <= ly || y >= hy || z <= lz || z >= hz) continue;
-      const pens = [x - lx, hx - x, y - ly, hy - y, z - lz, hz - z];
-      // Never push down through a box that sits on the ground (it would pin the particle against the floor).
-      if (ly <= r + 1e-6) pens[2] = Infinity;
+      // Least-penetration face, never the downward face of a box resting on the ground.
       let m = 0;
-      for (let k = 1; k < 6; k++) if (pens[k]! < pens[m]!) m = k;
-      const amount = Math.min(pens[m]!, budget[i]!);
+      let best = x - lx;
+      const faces = [hx - x, ly <= r + 1e-6 ? Infinity : y - ly, hy - y, z - lz, hz - z];
+      for (let k = 0; k < 5; k++)
+        if (faces[k]! < best) {
+          best = faces[k]!;
+          m = k + 1;
+        }
+      const amount = Math.min(best, budget[i]!);
       budget[i]! -= amount;
-      pos[o + (m >> 1)]! += m % 2 === 0 ? -amount : amount;
+      const shift = m % 2 === 0 ? -amount : amount;
+      // Move prev too: a push-out relocates the particle without giving it speed.
+      pos[o + (m >> 1)]! += shift;
+      rd.prev[o + (m >> 1)]! += shift;
       contact[i] = contact[i]! | 2;
     }
     if (pos[o + 1]! < r) {
@@ -206,6 +213,19 @@ export function stepRagdoll(
       collide(rd, boxes, bounds, budget, contact);
     }
     contactResponse(rd, contact);
+    // Constraints and collisions can also add speed; keep every particle under the style's cap.
+    for (let o = 0; o < pos.length; o += 3) {
+      const vx = pos[o]! - prev[o]!,
+        vy = pos[o + 1]! - prev[o + 1]!,
+        vz = pos[o + 2]! - prev[o + 2]!;
+      const v = Math.hypot(vx, vy, vz);
+      if (v > maxStep) {
+        const k = maxStep / v;
+        prev[o] = pos[o]! - vx * k;
+        prev[o + 1] = pos[o + 1]! - vy * k;
+        prev[o + 2] = pos[o + 2]! - vz * k;
+      }
+    }
   }
   let moved = 0;
   for (let o = 0; o < pos.length; o += 3)
