@@ -43,6 +43,7 @@ export type Officer = {
   nextShot: number;
   reloadUntil: number;
   reloadDoneAt: number;
+  taserDoneAt: number;
   fl: boolean;
   cuffProg: number;
   deathT: number;

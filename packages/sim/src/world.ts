@@ -5,6 +5,8 @@ import { POSES } from './skeleton';
 import { updateDriver } from './driver/ai';
 import { issueCommand } from './commands';
 import { updateDispatch } from './mission';
+import { driverFire, officerFire, updateReload } from './combat';
+import { updateInteractions } from './interactions';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
 
 function rollIntent(world: World): Intent {
@@ -34,6 +36,7 @@ function newOfficer(level: Level): Officer {
     nextShot: 0,
     reloadUntil: 0,
     reloadDoneAt: 0,
+    taserDoneAt: 0,
     fl: true,
     cuffProg: 0,
     deathT: 0,
@@ -122,9 +125,17 @@ export function step(world: World, input: PlayerInput): void {
   world.t += DT;
   world.tick += 1;
   updateOfficerMovement(world, input);
+  updateReload(world, input.reload);
+  if (input.fire) officerFire(world);
   if (input.command) issueCommand(world, input.command);
+  updateInteractions(world, input);
   updateDispatch(world);
-  updateDriver(world, { fire: () => {} });
+  updateDriver(world, { fire: driverFire });
+}
+
+/** True once the mission has ended and its closing delay has passed. */
+export function isFinished(world: World): boolean {
+  return world.mission.ended && world.t >= world.mission.endAt;
 }
 
 /** Short FNV-1a hash of the observable state, for determinism checks. */

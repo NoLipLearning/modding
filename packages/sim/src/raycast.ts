@@ -80,11 +80,17 @@ export function driverSkeleton(world: World): Skeleton {
 }
 
 /** Casts against the driver's body parts, the level's colliders and the ground plane (y = 0). */
-export function raycast(world: World, origin: Vec3, dir: Vec3, maxDist: number): RayHit | null {
+export function raycast(
+  world: World,
+  origin: Vec3,
+  dir: Vec3,
+  maxDist: number,
+  opts: { driver?: boolean } = {},
+): RayHit | null {
   const rd = normalize(dir);
   let best: RayHit | null = null;
   const skel = driverSkeleton(world);
-  for (const v of hitVolumes(skel)) {
+  for (const v of opts.driver === false ? [] : hitVolumes(skel)) {
     const t = rayCapsule(origin, rd, v.a, v.b, v.r);
     if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
     const p = at(origin, rd, t);

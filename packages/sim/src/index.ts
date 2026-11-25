@@ -7,3 +7,6 @@ export { raycast, driverSkeleton, type RayHit } from './raycast';
 export { issueCommand, COMMAND_TEXT } from './commands';
 export { aimedAtDriver } from './driver/actions';
 export { endMission } from './mission';
+export { isFinished } from './world';
+export { threatNow, officerEye, officerForward } from './combat';
+export { canAid, canClear, canCuff, canSecure, canTakedown } from './interactions';

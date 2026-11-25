@@ -1,0 +1,93 @@
+import { dist2d } from '@ci/shared';
+import { driverSay, dropGun, setState } from './driver/actions';
+import { noteForce } from './combat';
+import { endMission } from './mission';
+import { DT, type DriverState, type PlayerInput, type World } from './types';
+
+const TAKEDOWN_CHANCE: Partial<Record<DriverState, number>> = {
+  hands_up: 0.85,
+  flee: 0.7,
+  standing: 0.45,
+  holding: 0.5,
+  armed: 0.3,
+};
+
+const distDriver = (w: World) => dist2d(w.officer.pos, w.driver.pos);
+const officerSay = (w: World, text: string) => w.events.push({ t: w.t, type: 'speak', who: 'officer', text });
+
+export const canCuff = (w: World): boolean => {
+  const s = w.driver.state;
+  return (
+    w.officer.alive &&
+    distDriver(w) < 1.9 &&
+    (s === 'prone' || s === 'kneeling' || (s === 'tased' && w.driver.t > 1))
+  );
+};
+export const canTakedown = (w: World): boolean =>
+  w.officer.alive && distDriver(w) < 1.7 && TAKEDOWN_CHANCE[w.driver.state] !== undefined;
+export const canSecure = (w: World): boolean =>
+  w.officer.alive && w.groundGun.visible && dist2d(w.officer.pos, w.groundGun.pos) < 1.6;
+export const canAid = (w: World): boolean =>
+  w.officer.alive &&
+  !w.driver.aided &&
+  distDriver(w) < 2.2 &&
+  w.driver.wounded &&
+  (w.driver.state === 'down' || w.driver.state === 'prone' || w.driver.state === 'cuffed');
+export const canClear = (w: World): boolean =>
+  !w.mission.ended &&
+  w.officer.alive &&
+  (w.driver.state === 'cuffed' || w.driver.state === 'down' || w.driver.escaped);
+
+function takedown(world: World): void {
+  const d = world.driver;
+  const chance = TAKEDOWN_CHANCE[d.state] ?? 0;
+  noteForce(world, 'takedown');
+  if (world.rng.next() < chance) {
+    dropGun(world);
+    d.phoneOut = false;
+    setState(world, 'prone');
+    world.events.push({ t: world.t, type: 'takedown', ok: true });
+    driverSay(world, 'Get off me!', true);
+  } else {
+    world.events.push({ t: world.t, type: 'takedown', ok: false });
+    const o = world.officer;
+    const ax = o.pos.x - d.pos.x;
+    const az = o.pos.z - d.pos.z;
+    const l = Math.hypot(ax, az) || 1;
+    o.vel.x += (ax / l) * 4;
+    o.vel.z += (az / l) * 4;
+    d.compliance = Math.max(0, d.compliance - 10);
+    driverSay(world, "Don't touch me!", true);
+  }
+}
+
+export function updateInteractions(world: World, input: PlayerInput): void {
+  const o = world.officer;
+  const pressed = input.interact && !o.lastInteract;
+  o.lastInteract = input.interact;
+  if (pressed && canSecure(world)) {
+    world.groundGun.visible = false;
+    world.events.push({ t: world.t, type: 'secured' });
+    officerSay(world, 'Weapon secured.');
+  } else if (pressed && canTakedown(world)) {
+    takedown(world);
+  }
+  if (input.interact && canCuff(world)) {
+    o.cuffProg += DT / 1.6;
+    if (o.cuffProg >= 1) {
+      o.cuffProg = 0;
+      setState(world, 'cuffed');
+      world.events.push({ t: world.t, type: 'cuffed' });
+      driverSay(world, 'Man, this is messed up.', true);
+      officerSay(world, 'Dispatch, Unit 12, one in custody.');
+    }
+  } else {
+    o.cuffProg = 0;
+  }
+  if (input.aid && canAid(world)) {
+    world.driver.aided = true;
+    world.events.push({ t: world.t, type: 'aid' });
+    officerSay(world, "Dispatch, Unit 12, suspect is injured. Start E.M.S. I'm applying pressure.");
+  }
+  if (input.clear && canClear(world)) endMission(world, 0.3);
+}
