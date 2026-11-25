@@ -37,6 +37,9 @@ The owner wants it **3D, multiplayer, and good-looking** (the photoreal,
 - Missions built from real incidents through a repeatable pipeline.
 - A post-mission narrated replay ("Option A") built from recorded game data.
 - Realistic, graphic gore with a settings slider.
+- Levels both outdoors and **inside houses and buildings** (room clearing).
+- A **Patrol Shift** mode: drive a neighborhood map and take dispatch calls
+  plus on-view incidents (§6.7).
 - PC (Windows) first.
 
 **Non-goals (for now)**
@@ -45,7 +48,10 @@ The owner wants it **3D, multiplayer, and good-looking** (the photoreal,
 - Side-by-side comparison with the original real incident ("Option B") —
   possible later, not in scope.
 - AI-generated photoreal video (video diffusion) of runs.
-- Open world / free patrol. Missions are self-contained levels.
+- A full **open city** (GTA / LSPDFR-style: city-wide traffic, crime that
+  happens on its own, cross-district chases, transport to the station). The
+  owner wants this as a **later mode**, after release. It's not in this plan,
+  but nothing built now may rule it out (§6.7.3).
 - Dedicated server fleet / matchmaking. Friends join via invite.
 
 **Anti-goals (would be failure even if it works)**
@@ -116,6 +122,9 @@ fixed date. This shapes everything below:
 - Post-mission replay = **Option A**: narrated replay of *your* run, "released
   footage" style.
 - Engine = **Unreal Engine 5**.
+- Levels include **interiors** (houses, apartments, buildings).
+- **Free roam = "Patrol Shift"** (a neighborhood map with calls), not a full
+  open city. **A full open-city mode comes later.**
 
 Everything in sections 6–10 not listed above is **Claude's proposal** and can
 be changed.
@@ -189,6 +198,64 @@ grade plus a list ("Force used before warning: −15").
 - **Gore slider:** Off / Reduced / Full (Claude's call). Defaults to Full;
   "Off" removes blood/wounds for streamers and stricter regions.
 - No dismemberment in MVP (big art cost); revisit later.
+
+### 6.7 Game modes and incident templates
+
+#### 6.7.1 The core idea: everything is an incident template
+Every call type is built once, as an **incident template**: a data asset that
+describes the people involved (roles, personality ranges, intents and their
+odds), the beats from the real incident and their preconditions, the
+dispatch radio lines, the win/fail rules and the scoring rules. It also
+describes **what kind of place it needs** ("roadside with room for two cars",
+"house with 2+ rooms and a back door", "store with a counter").
+
+A template can be played two ways:
+- **Story mission:** placed in a hand-built level made for that incident, with
+  fixed spawn points. This is the most faithful version of the real video.
+- **Patrol call:** dropped into the patrol map at any **incident site** that
+  matches what it needs, with people and outcome rolled randomly.
+
+So every new mission also becomes a new patrol call almost for free. This has
+to be built in from Phase 2, which is why the first mission is written as a
+template plus a level, not as one-off level scripting.
+
+#### 6.7.2 Patrol Shift mode
+- **Map:** one neighborhood a few blocks wide, built with Unreal's
+  World Partition. It has a main road, side streets, about 8–12 enterable
+  houses and apartments, a gas station, a strip mall with a bar and a
+  convenience store, a park and an alley. Night first, with day added later.
+- **Incident sites:** markers placed around the map ("roadside pull-over
+  spot", "house interior", "store interior", "parking lot"), each tagged with
+  what kind of incident it fits.
+- **The shift:** 20–40 minutes of game time. A **call generator** sends
+  dispatch calls every few minutes, picking a template and a free matching
+  site and rolling the people. **On-view incidents** also happen near the
+  player, such as a car running a red light that you can choose to pull over.
+  Calls can be accepted on the radio. Ignored calls are handed to another unit,
+  with a small penalty.
+- **Driving:** the patrol car uses Unreal's built-in vehicle system (Chaos
+  Vehicles), with lights and siren toggles. The bodycam stays on while you
+  drive, so the dashboard and windshield are in view.
+- **Ambient life (kept light):** a few AI cars following simple spline
+  routes, pedestrians on set paths, and lit windows. No full traffic
+  simulation.
+- **Co-op:** partners ride in the same car or drive their own units. Backup
+  can be called to any active call.
+- **End of shift:** a shift report listing every call with its grade, plus an
+  **incident video for each call** (the replay system records the whole
+  shift, and the director cuts one video per call).
+- **Pursuits:** short foot chases and simple vehicle pullovers in this
+  version. Full vehicle pursuits come later.
+
+#### 6.7.3 Open City mode (later, after release)
+A bigger map with city-wide traffic and crowds, crime that happens on its own,
+vehicle pursuits, and arrests you transport to the station. It reuses the same
+incident templates, call generator, AI, recording and incident video. What it
+adds is world scale, traffic and crowd simulation, and pursuits. To keep that
+door open, Phases 2–6 follow these rules:
+- Incident templates never assume a specific level (they ask for a *kind* of site).
+- The call generator, AI and recording never assume the map is small.
+- The patrol map uses World Partition from day one, so it can grow.
 
 ## 7. The bodycam look
 
@@ -344,8 +411,16 @@ squad's run, cheaply, on the player's PC.
                            the highlight picker catches the key moments
 10. Polish + ship
 ```
-Missions are **data-driven**: a mission is a level + a mission data asset
-(beats, NPC profiles, rules), so new missions mostly need content, not new code.
+Missions are **data-driven**: a mission is an **incident template** (§6.7.1)
+plus a level, so new missions mostly need content, not new code. Each new
+template also becomes a Patrol Shift call once it has a matching site type in
+the patrol map.
+
+**Interiors:** house and apartment levels are built from a shared kit of
+modular walls, doors, windows, stairs and furniture, so a new house is quick
+to put together. Doors can be opened, peeked and kicked, and rooms are lit by
+lamps and TVs or are dark. The same kit builds the enterable houses in the
+patrol map.
 
 ### 10.3 Launch mission set (proposal)
 Start with 3 small, very different call types, then grow:
@@ -360,13 +435,18 @@ Start with 3 small, very different call types, then grow:
 |---|---|---|
 | 0. Setup + learn the basics | Install Unreal + Visual Studio, beginner courses, UE5 project in this repo from the First Person template, first C++ class compiles and shows up in the editor | 2–4 weeks |
 | 1. Bodycam feel | Walk around a greybox level with the chest camera, post-process look, one pistol, flashlight. **Look test: does it look real?** | 4–6 weeks |
-| 2. One mission, solo | Traffic stop mission: AI suspect with compliance, commands, damage, gore, scoring, debrief | 8–12 weeks |
+| 2. One mission, solo | Traffic stop as the first **incident template** + level: AI suspect with compliance, commands, damage, gore, scoring, debrief | 8–12 weeks |
 | 3. Co-op | Same mission with 2–5 players over LAN/IP, then Steam invites; voice + radio | 6–10 weeks |
 | 4. Replay | Record → event log → highlight picker → template narration + local TTS → playback with overlays → MP4 export with watermark; then AI narration upgrade | 6–10 weeks |
-| 5. Content pipeline | Mission data format + beat-sheet template; missions 2 and 3 | 10–20 weeks |
-| 6. Polish & release prep | Performance, settings, gore slider, Steam page ($100 fee), legal review, early access | 8–12 weeks |
+| 5. Content pipeline + interiors | Beat-sheet template, modular house/apartment kit, doors and room clearing; missions 2 (apartment domestic) and 3 (gas station) | 10–20 weeks |
+| 6. Patrol Shift | Neighborhood map (World Partition), drivable patrol car, incident sites, call generator, on-view traffic stops, light ambient traffic and pedestrians, shift report with one incident video per call | 12–20 weeks |
+| 7. Polish & release prep | Performance, settings, gore slider, Steam page ($100 fee), legal review, early access | 8–12 weeks |
+| Later | **Open City mode** (§6.7.3), vehicle pursuits, more missions, day/night | After release |
 
-Total: about **1–2 years part-time** to early access. These are honest,
+Total: about **1.5–2.5 years part-time** to early access (Claude's call: Patrol
+Shift goes in before early access, because it's a big part of what makes the
+game worth buying. If time runs short, early access can ship after Phase 5
+with Patrol Shift as the first big update). These are honest,
 rough estimates. Phases 1–2 are where the fun first shows up, and the look
 test at the end of Phase 1 is the first real "is this worth it?" check.
 
