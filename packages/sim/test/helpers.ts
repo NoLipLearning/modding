@@ -1,10 +1,10 @@
-import { IncidentSchema, LevelSchema } from '@ci/shared';
+import { IncidentSchema, loadLevel } from '@ci/shared';
 import levelJson from '../../../content/levels/route9.json';
 import incidentJson from '../../../content/incidents/traffic-stop.json';
 import { expect } from 'vitest';
 import { createWorld, emptyInput, step, type PlayerInput, type World, type WorldOpts } from '../src/index';
 
-export const level = LevelSchema.parse(levelJson);
+export const level = loadLevel(levelJson);
 export const incident = IncidentSchema.parse(incidentJson);
 
 export function makeWorld(opts: Partial<WorldOpts> = {}): World {

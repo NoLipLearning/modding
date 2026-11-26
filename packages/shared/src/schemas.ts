@@ -10,10 +10,43 @@ const PropS = z.object({
   id: z.string().optional(),
   pos: Vec3S,
   rotY: z.number().optional(),
+  scale: z.number().positive().optional(),
   params: z.record(z.string(), z.unknown()).optional(),
 });
 
+/** A color as `#rrggbb` or a number (0xrrggbb). */
+const ColorS = z.union([z.number().int().min(0).max(0xffffff), z.string().regex(/^#[0-9a-fA-F]{6}$/)]);
+export type Color = z.infer<typeof ColorS>;
+/** Sky, fog and ambient light for a level. Defaults match the original night look. */
+const EnvS = z.object({
+  background: ColorS,
+  fog: z.object({ color: ColorS, density: z.number().min(0) }),
+  hemi: z.object({ sky: ColorS, ground: ColorS, intensity: z.number().min(0) }),
+  moon: z.object({ color: ColorS, intensity: z.number().min(0), pos: Vec3S }),
+});
+export type LevelEnv = z.infer<typeof EnvS>;
+/** A placed light. `strobe` lights are driven by the patrol car's light bar (`peak` is their on intensity). */
+const LightS = z.object({
+  id: z.string(),
+  kind: z.enum(['point', 'spot']),
+  color: ColorS,
+  intensity: z.number().min(0),
+  range: z.number().positive(),
+  pos: Vec3S,
+  target: Vec3S.optional(),
+  angle: z.number().positive().optional(),
+  penumbra: z.number().min(0).max(1).optional(),
+  shadow: z.boolean().optional(),
+  strobe: z.enum(['red', 'blue']).optional(),
+  peak: z.number().min(0).optional(),
+});
+export type LevelLight = z.infer<typeof LightS>;
+
+/** Current level file version. Older files are upgraded by `loadLevel`. */
+export const LEVEL_VERSION = 1;
+
 export const LevelSchema = z.object({
+  version: z.literal(LEVEL_VERSION).optional(),
   id: z.string(),
   bounds: Aabb2S,
   solids: z.array(Aabb2S),
@@ -36,6 +69,8 @@ export const LevelSchema = z.object({
   points: z
     .object({ playerStart: Vec3S, driverSeat: Vec3S, driverStand: Vec3S, driverDoor: Vec3S })
     .catchall(Vec3S),
+  env: EnvS.optional(),
+  lights: z.array(LightS).optional(),
 });
 
 const Range = z.tuple([z.number(), z.number()]);
