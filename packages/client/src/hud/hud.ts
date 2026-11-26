@@ -6,11 +6,13 @@ import {
   smartDefault,
   targetName,
   visibleCues,
+  type Shift,
   type World,
 } from '@ci/sim';
 import { drawWheel, type Wheel } from './wheel';
 import { W, H } from '../render/renderer';
 import { DISPLAY, drawBodycamOverlay, drawCaptions, txt, type Caption } from './draw';
+import { drawShiftHud } from './shift';
 
 const HELP = [
   'W A S D move · Shift sprint · C crouch',
@@ -23,7 +25,14 @@ const HELP = [
   'Arrow keys look · Tab hide help',
 ];
 
-export type HudState = { captions: readonly Caption[]; showHelp: boolean; paused: boolean; wheel?: Wheel };
+export type HudState = {
+  captions: readonly Caption[];
+  showHelp: boolean;
+  paused: boolean;
+  wheel?: Wheel;
+  /** On a Patrol Shift: the clock, call offers and the way to the call. */
+  shift?: Shift;
+};
 
 export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState): void {
   const o = w.officer;
@@ -32,7 +41,10 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   const barY = Math.min(H - 150, capTop - 34);
   let pr = '';
   const best = smartDefault(w);
-  const near = Math.hypot(o.pos.x - w.driver.pos.x, o.pos.z - w.driver.pos.z) < 18 || targetName(w) !== null;
+  // On patrol between calls there is nobody to give orders to.
+  const near =
+    !w.opts.patrol &&
+    (Math.hypot(o.pos.x - w.driver.pos.x, o.pos.z - w.driver.pos.z) < 18 || targetName(w) !== null);
   if (best && near && o.alive && !s.wheel?.open) pr = `Q  ${COMMANDS[best].label}`;
   const add = (p: string) => (pr = pr ? `${pr}     ${p}` : p);
   const use = useHint(w);
@@ -60,13 +72,15 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   txt(ctx, label, 34, H - 34, 14, 'rgba(255,255,255,.8)');
   if (o.hp < 100 && o.alive) txt(ctx, 'INJURED', 34, H - 56, 14, '#ff8a84');
   if (s.showHelp && !s.wheel?.open) {
+    const help = s.shift ? [...HELP, 'Y answer the radio · X car door · F lights, siren'] : HELP;
     ctx.fillStyle = 'rgba(0,0,0,.55)';
-    ctx.fillRect(24, 24, 452, HELP.length * 22 + 18);
-    HELP.forEach((l, i) =>
+    ctx.fillRect(24, 24, 452, help.length * 22 + 18);
+    help.forEach((l, i) =>
       txt(ctx, l, 36, 48 + i * 22, 14, '#e8e8e8', 'left', '"IBM Plex Mono",monospace', '500'),
     );
   }
-  if (!wheelOpen) drawObjectives(ctx, w);
+  if (!wheelOpen && !w.opts.patrol) drawObjectives(ctx, w);
+  if (s.shift && !s.paused) drawShiftHud(ctx, s.shift);
   if (s.wheel && o.alive) drawWheel(ctx, w, s.wheel);
   if (s.paused) {
     ctx.fillStyle = 'rgba(0,0,0,.6)';

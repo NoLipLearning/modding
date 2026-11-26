@@ -21,6 +21,8 @@ export type StartOpts = {
   traffic?: boolean;
   /** Test only: bystanders for this run (replaces the call's own). */
   civilians?: CivilianDef[];
+  /** A Patrol Shift on the patrol map instead of one call (`length` in seconds, for tests). */
+  shift?: { length?: number };
   /** Test only: more officers on the call (standing by), named in order; makes a co-op recording. */
   officers?: string[];
 };

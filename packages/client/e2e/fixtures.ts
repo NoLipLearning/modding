@@ -19,12 +19,31 @@ export type TestWorld = {
   rooms: { id: string; cleared: boolean }[];
 };
 type P3 = { x: number; y: number; z: number };
+/** The Patrol Shift under way (only what the tests touch). */
+export type TestShift = {
+  t: number;
+  length: number;
+  nextCallAt: number;
+  nextOnViewAt: number;
+  ended: boolean;
+  call: TestWorld | null;
+  patrol: TestWorld;
+  calls: {
+    n: number;
+    state: string;
+    place: string;
+    at: { x: number; z: number };
+    result?: { grade: string; score: number };
+  }[];
+  radio: { who: string; text: string }[];
+};
 export type CI = {
   start(o: object): void;
   advance(s: number): void;
   input(p: object): void;
   world(): TestWorld;
   mode(): string;
+  shift(): TestShift | null;
   paused(): boolean;
   wheel(): { open: boolean; page: string; hover: number | null };
   audio(): string[];

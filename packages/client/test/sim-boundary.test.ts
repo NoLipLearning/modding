@@ -14,6 +14,12 @@ const SOURCES = import.meta.glob<string>('../src/**/*.ts', { query: '?raw', impo
 const ALLOWED = new Set([
   'createWorld',
   'step',
+  // A Patrol Shift: made and stepped like a call, plus read-only views of where it stands.
+  'createShift',
+  'stepShift',
+  'shiftWorld',
+  'pendingCall',
+  'OFFER_FOR',
   'restore',
   // Setting up a test call with extra officers (debug start option), before the first step.
   'addOfficer',

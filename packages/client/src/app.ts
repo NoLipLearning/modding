@@ -2,11 +2,14 @@ import * as THREE from 'three';
 import {
   addOfficer,
   computeReview,
+  createShift,
   createWorld,
   newCar,
   spawnAmbient,
   toRecording,
+  type Recording,
   type Review,
+  type Shift,
   type World,
 } from '@ci/sim';
 import { CATALOG, EQUIPMENT, incidentById, levelById, RAGDOLL_STYLES } from './content';
@@ -14,18 +17,20 @@ import { createRenderer, shadowMapSize } from './render/renderer';
 import { createWorldViews } from './views';
 import { bindMenu } from './ui/menu';
 import { hideReview, showReview, type BestNote } from './ui/review';
+import { showShiftReport } from './ui/shiftReport';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { installDebugApi, type DebugHost, type StartOpts } from './debugApi';
 import { assetStatus } from './render/assets';
 import { createPlay } from './play';
 import { audioLog, initAudio, setVolumes } from './audio/sfx';
 import { createPerfGovernor, FRAME_BUDGET_MS } from './perf';
-import { loadSave, recordRun, writeSave } from './saves';
+import { loadSave, recordRun, recordShift, writeSave } from './saves';
 import type { Quality } from './quality';
 import { stopSpeech } from './audio/speech';
 import { createVideoPlayer } from './video/player';
 import { createCoop } from './net/coop';
-import { createVoice, MUTE_KEY, RADIO_KEY } from './net/voice';
+import { createVoice } from './net/voice';
+import { coopHudText } from './ui/coopHud';
 import { bindCoopPanel } from './ui/coopPanel';
 
 export type Mode = 'menu' | 'play' | 'review' | 'video';
@@ -77,10 +82,13 @@ export function createApp(screen: HTMLCanvasElement) {
     faceBlur: () => settings.faceBlur,
     onExit: () => {
       mode = 'review';
-      if (lastReview) showReview(lastReview, reviewHandlers, bestNote);
+      if (lastShift) showShiftReport(lastShift, shiftHandlers);
+      else if (lastReview) showReview(lastReview, reviewHandlers, bestNote);
     },
   });
   let lastWorld: World | null = null;
+  /** The shift just finished (its report is up), else null. */
+  let lastShift: Shift | null = null;
   let lastReview: Review | null = null;
   let bestNote: BestNote | undefined;
 
@@ -104,6 +112,7 @@ export function createApp(screen: HTMLCanvasElement) {
     }
     initAudio();
     hideReview();
+    if (o.shift) return startShift(o);
     const driverMode = o.driverMode ?? settings.driver;
     let { incident, level } = mission();
     if (o.mission) {
@@ -142,6 +151,48 @@ export function createApp(screen: HTMLCanvasElement) {
     menu.hide();
   }
 
+  /** A Patrol Shift on the patrol map: every call that fits one of its sites can come in. */
+  function startShift(o: StartOpts = {}): void {
+    initAudio();
+    hideReview();
+    const level = levelById('neighborhood');
+    const shift = createShift(level, {
+      seed: o.seed ?? Math.floor(Math.random() * 2 ** 31),
+      incidents: CATALOG.incidents,
+      ...(o.shift?.length ? { length: o.shift.length } : {}),
+      driverMode: o.driverMode ?? settings.driver,
+      twists: o.twists ?? 'random',
+      ragdoll: RAGDOLL_STYLES[settings.ragdoll],
+      equipment: EQUIPMENT,
+    });
+    views.setLevel(shift.patrol.level);
+    renderer.resetExposure();
+    play.startShift(shift);
+    mode = 'play';
+    menu.hide();
+  }
+
+  /** The shift is over: save each call it ran, and show the report. */
+  function finishShift(shift: Shift): void {
+    play.stop();
+    stopSpeech();
+    save = recordShift(save, shift, Date.now());
+    writeSave(save);
+    showCareer();
+    lastShift = shift;
+    mode = 'review';
+    showShiftReport(shift, shiftHandlers);
+  }
+  const shiftHandlers = {
+    watch: (n: number) => {
+      const rec = lastShift?.calls.find((x) => x.n === n)?.recording;
+      if (rec) showVideo(rec, computeReview(rec));
+    },
+    again: () => startShift(),
+    menu: toMenu,
+  };
+  document.getElementById('shiftBtn')?.addEventListener('click', () => startShift());
+
   function toMenu(): void {
     hideReview();
     stopSpeech();
@@ -153,6 +204,7 @@ export function createApp(screen: HTMLCanvasElement) {
     play.stop();
     stopSpeech();
     lastWorld = world;
+    lastShift = null;
     lastReview = computeReview(toRecording(world));
     const prevBest = save.best[world.incident.id];
     const rec = recordRun(save, {
@@ -173,12 +225,14 @@ export function createApp(screen: HTMLCanvasElement) {
     showReview(lastReview, reviewHandlers, bestNote);
   }
 
-  function watch(): void {
-    if (!lastWorld || !lastReview) return;
+  function showVideo(rec: Recording, r: Review, me = 0): void {
     initAudio();
     hideReview();
     mode = 'video';
-    video.start(toRecording(lastWorld), lastReview, play.coop && play.coop.me > 0 ? play.coop.me : 0);
+    video.start(rec, r, me);
+  }
+  function watch(): void {
+    if (lastWorld && lastReview) showVideo(toRecording(lastWorld), lastReview, play.coop?.me ?? 0);
   }
   const reviewHandlers = {
     watch,
@@ -197,19 +251,7 @@ export function createApp(screen: HTMLCanvasElement) {
     coopHud.hidden = mode !== 'play' || !play.coop;
     coopHud.classList.toggle('lost', lost);
     if (lost) coopHud.textContent = 'Connection to the co-op server lost. The call can’t go on.';
-    else {
-      const mic =
-        voice.micState === 'on'
-          ? voice.selfMuted
-            ? `mic muted (${MUTE_KEY.slice(3)})`
-            : `hold ${RADIO_KEY.slice(3)} for radio`
-          : voice.micState === 'asking'
-            ? 'allow the microphone to talk'
-            : 'no microphone';
-      coopHud.textContent = `Room ${coop.code} · ${coop.names.join(', ')} · ${Math.round(coop.pingMs)} ms · ${
-        voice.talking ? 'ON THE RADIO' : mic
-      }`;
-    }
+    else coopHud.textContent = coopHudText(coop, voice);
   };
   const coopPick = () => ({
     incidentId: mission().incident.id,
@@ -268,7 +310,10 @@ export function createApp(screen: HTMLCanvasElement) {
       if (q) applyPreset(q);
     }
     if (mode === 'play') {
-      if (play.frame(dt) && play.world) finish(play.world);
+      if (play.frame(dt)) {
+        if (play.shift) finishShift(play.shift);
+        else if (play.world) finish(play.world);
+      }
       if (play.coop && coop.status !== 'closed') {
         voice.update();
         showCoopHud();
@@ -319,6 +364,8 @@ export function createApp(screen: HTMLCanvasElement) {
       perf: () => ({ avgMs: governor.avgMs, quality: shownPreset }),
       save: () => save,
       video: () => video.info(),
+      /** The Patrol Shift under way (or just finished), if any. */
+      shift: () => play.shift ?? lastShift,
       /** Live sim ragdoll pelvis (null when the driver isn't ragdolled). */
       driverPelvis: () => {
         const r = play.world?.driver.ragdoll;

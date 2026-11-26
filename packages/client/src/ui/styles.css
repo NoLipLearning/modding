@@ -663,3 +663,12 @@ ul.officers li.bad {
   width: auto;
   padding: 6px 8px;
 }
+/* The end-of-shift report: a small video button on each call row. */
+.btn2.small {
+  padding: 5px 12px;
+  margin-left: 12px;
+  font-size: 13px;
+}
+.shift-calls li {
+  align-items: center;
+}
