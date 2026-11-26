@@ -30,7 +30,7 @@ async function open(page: Page, query = ''): Promise<void> {
 }
 
 test('two players: host a room, join by link, play the same call and see each other', async ({ browser }) => {
-  test.setTimeout(300_000);
+  test.slow();
   const a = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
   const b = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
   const errors: string[] = [];

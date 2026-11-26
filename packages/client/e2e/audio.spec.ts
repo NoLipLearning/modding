@@ -6,7 +6,7 @@ test('footsteps follow the ground, the gate makes a sound, and dispatch keys the
   page,
   errors,
 }) => {
-  test.setTimeout(240_000);
+  test.slow();
   await openGame(page);
   await page.evaluate(() => {
     const ci = window.__ci;
