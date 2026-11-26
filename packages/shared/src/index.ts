@@ -4,3 +4,4 @@ export * from './events';
 export * from './level';
 export * from './catalog';
 export * from './interior';
+export * from './beatSheet';

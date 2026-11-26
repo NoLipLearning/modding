@@ -465,6 +465,17 @@ so far (AI, damage, review, video, co-op lockstep) works unchanged on a patrol
 call. The shift only decides *which* call runs *where* and *when*, and carries
 the officers between the patrol world and each call.
 
+### 11.5 Phase 5 build plan: content pipeline (2026-11-26)
+
+After the Patrol Shift, Phase 5 makes new missions cheap to add. Same "done"
+rule as §11.1, one PR per step:
+
+| Step | System | Status |
+|---|---|---|
+| 5.1 | **Beat-sheet tool**: the owner fills a plain Markdown template (header lines, briefing, a second-by-second timeline, people, objectives); `npm run beats -- <file>` checks it and turns it into an incident file, with errors in plain words; `--write` saves it to `content/incidents/` | Done: `parseBeatSheet` / `incidentFromBeatSheet` in `@ci/shared` (`beatSheet.ts`), `tools/beats.ts`, and `docs/beat-sheet-template.md` (filled in with mission 3 as the example). Timeline rows become dispatch lines, radio triggers, highlight beats and suspect lines; anything else is kept as a note |
+| 5.2 | **Mission 3: armed man at the gas station** made with the tool from its beat sheet, on the neighborhood's gas station site, played with scripted runs for each intent and screenshots | Planned |
+| 5.3 | **In-browser level editor**: place, move and turn kit pieces on a level, then save the level file | Planned |
+
 **Timing:** this is no longer measured in years. Claude does the building and
 testing, and the owner's time goes to playing and giving feedback. Phase 0
 fits in a few working sessions. Rough guess: early access in **about 3–6
