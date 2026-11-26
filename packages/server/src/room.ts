@@ -1,0 +1,285 @@
+import {
+  addOfficer,
+  ClientMsgSchema,
+  createWorld,
+  fromWire,
+  HASH_EVERY,
+  InputQueue,
+  isFinished,
+  MAX_OFFICERS,
+  NET_VERSION,
+  snapshot,
+  stateHash,
+  stepAll,
+  type ClientMsg,
+  type MissionPick,
+  type ServerMsg,
+  type WireInput,
+  type World,
+} from '@ci/sim';
+import type { Content } from './content';
+
+export type Send = (msg: ServerMsg) => void;
+
+/** One connected player. `oi` is their officer on the current call (-1 before it starts). */
+type Peer = { id: string; name: string; send: Send; room: Room | null; oi: number };
+
+/** Letters that can't be misread for each other (no I, O, 0 or 1). */
+const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+export const CODE_LENGTH = 4;
+
+/**
+ * A co-op room: a short join code, up to five players, and the call they play. The host picks
+ * the mission and starts it. Players who join while a call is under way get an officer of their
+ * own next tick. A player who leaves mid-call leaves their officer standing where they were.
+ */
+export class Room {
+  readonly players: Peer[] = [];
+  world: World | null = null;
+  private queues: InputQueue[] = [];
+  private joining: Peer[] = [];
+  private playing = false;
+
+  constructor(
+    private readonly lobby: Lobby,
+    readonly code: string,
+    public mission: MissionPick,
+  ) {}
+
+  get host(): Peer | undefined {
+    return this.players[0];
+  }
+
+  get isPlaying(): boolean {
+    return this.playing;
+  }
+
+  /** Officers on the call, counting players who have left (their officer stays). */
+  private get seats(): number {
+    return Math.max(this.players.length, (this.world?.officers.length ?? 0) + this.joining.length);
+  }
+
+  add(p: Peer): boolean {
+    if (this.players.length >= MAX_OFFICERS || (this.playing && this.seats >= MAX_OFFICERS)) return false;
+    this.players.push(p);
+    p.room = this;
+    p.oi = -1;
+    if (this.playing) this.joining.push(p);
+    this.sendRoom();
+    return true;
+  }
+
+  remove(p: Peer): void {
+    const i = this.players.indexOf(p);
+    if (i < 0) return;
+    this.players.splice(i, 1);
+    this.joining = this.joining.filter((x) => x !== p);
+    // Their officer stops where they are and stands still from now on.
+    if (this.world && p.oi >= 0) this.queues[p.oi] = idleQueue(this.world, p.oi);
+    p.room = null;
+    p.oi = -1;
+    if (!this.players.length) this.lobby.close(this);
+    else this.sendRoom();
+  }
+
+  /** Builds the call and puts every player in it. Also restarts a call that has ended. */
+  start(pick: MissionPick = this.mission): string | null {
+    const { catalog, equipment, ragdolls } = this.lobby.content;
+    const incident = catalog.incidents.find((x) => x.id === pick.incidentId);
+    const level = incident && catalog.levels[pick.levelId ?? incident.level];
+    if (!incident || !level) return `no mission "${pick.incidentId}"`;
+    const driverMode = pick.driverMode ?? 'random';
+    let world: World;
+    try {
+      world = createWorld(level, incident, {
+        seed: pick.seed ?? this.lobby.seed(),
+        driverMode,
+        twists: driverMode === 'asHappened' ? 'asHappened' : 'random',
+        ragdoll: ragdolls[pick.ragdoll ?? 'floppy'],
+        equipment,
+      });
+    } catch (e) {
+      return (e as Error).message;
+    }
+    this.mission = pick;
+    world.officers[0]!.name = this.players[0]!.name;
+    this.players.forEach((p, i) => {
+      if (i > 0) addOfficer(world, p.name);
+      p.oi = i;
+    });
+    this.world = world;
+    this.queues = world.officers.map((_o, i) => idleQueue(world, i));
+    this.joining = [];
+    this.playing = true;
+    const snap = snapshot(world);
+    const names = world.officers.map((o) => o.name!);
+    for (const p of this.players) p.send({ t: 'start', snap, you: p.oi, names });
+    this.sendRoom();
+    return null;
+  }
+
+  input(p: Peer, input: WireInput): void {
+    if (this.playing && p.oi >= 0) this.queues[p.oi]?.push(input);
+  }
+
+  /** One server tick: seat new players, step the world with everyone's input, tell everyone. */
+  tick(): void {
+    const world = this.world;
+    if (!world || !this.playing) return;
+    const joined = this.joining.splice(0);
+    for (const p of joined) {
+      p.oi = addOfficer(world, p.name);
+      this.queues[p.oi] = idleQueue(world, p.oi);
+    }
+    const inputs = world.officers.map((_o, i) => this.queues[i]!.take());
+    stepAll(
+      world,
+      inputs.map((w) => fromWire(w)),
+    );
+    const msg: ServerMsg = {
+      t: 'tick',
+      tick: world.tick,
+      inputs,
+      ...(joined.length ? { joins: joined.map((p) => p.name) } : {}),
+      ...(world.tick % HASH_EVERY === 0 ? { hash: stateHash(world) } : {}),
+    };
+    for (const p of this.players) if (!joined.includes(p)) p.send(msg);
+    if (joined.length) {
+      const snap = snapshot(world);
+      const names = world.officers.map((o) => o.name!);
+      for (const p of joined) p.send({ t: 'start', snap, you: p.oi, names });
+    }
+    if (isFinished(world)) {
+      this.playing = false;
+      for (const p of this.players) p.send({ t: 'end' });
+      this.sendRoom();
+    }
+  }
+
+  resync(p: Peer): void {
+    if (this.world && this.playing && p.oi >= 0)
+      p.send({ t: 'snap', snap: snapshot(this.world), tick: this.world.tick });
+  }
+
+  signal(from: Peer, to: string, data: unknown): void {
+    this.players.find((x) => x.id === to)?.send({ t: 'signal', from: from.id, data });
+  }
+
+  sendRoom(): void {
+    const players = this.players.map((p, i) => ({ id: p.id, name: p.name, host: i === 0 }));
+    for (const p of this.players)
+      p.send({
+        t: 'room',
+        code: this.code,
+        you: p.id,
+        players,
+        playing: this.playing,
+        mission: this.mission,
+      });
+  }
+}
+
+function idleQueue(world: World, i: number): InputQueue {
+  const o = world.officers[i]!;
+  return new InputQueue({ yaw: o.yaw, pitch: o.pitch });
+}
+
+/** What the transport calls for one connection. */
+export type Session = { receive(raw: string): void; close(): void };
+
+/** Every room on this server, and the connections that play in them. */
+export class Lobby {
+  readonly rooms = new Map<string, Room>();
+  private nextId = 1;
+
+  constructor(
+    readonly content: Content,
+    /** Random number in [0, 1): room codes and call seeds. */
+    private readonly rand: () => number = Math.random,
+  ) {}
+
+  seed(): number {
+    return Math.floor(this.rand() * 2 ** 31);
+  }
+
+  private newCode(): string {
+    for (;;) {
+      let code = '';
+      for (let i = 0; i < CODE_LENGTH; i++)
+        code += CODE_LETTERS[Math.floor(this.rand() * CODE_LETTERS.length)];
+      if (!this.rooms.has(code)) return code;
+    }
+  }
+
+  close(room: Room): void {
+    this.rooms.delete(room.code);
+  }
+
+  /** Steps every room with a call under way. The transport calls this 30 times a second. */
+  tickAll(): void {
+    for (const room of this.rooms.values()) room.tick();
+  }
+
+  connect(send: Send): Session {
+    const peer: Peer = { id: `p${this.nextId++}`, name: '', send, room: null, oi: -1 };
+    const error = (code: Extract<ServerMsg, { t: 'error' }>['code'], text: string) =>
+      send({ t: 'error', code, text });
+    return {
+      receive: (raw) => {
+        let data: unknown;
+        try {
+          data = JSON.parse(raw);
+        } catch {
+          return error('bad', 'not JSON');
+        }
+        const parsed = ClientMsgSchema.safeParse(data);
+        if (!parsed.success) return error('bad', 'unknown message');
+        this.handle(peer, parsed.data, error);
+      },
+      close: () => peer.room?.remove(peer),
+    };
+  }
+
+  private handle(
+    peer: Peer,
+    msg: ClientMsg,
+    error: (code: Extract<ServerMsg, { t: 'error' }>['code'], text: string) => void,
+  ): void {
+    const room = peer.room;
+    switch (msg.t) {
+      case 'host':
+      case 'join': {
+        if (msg.v !== NET_VERSION)
+          return error('version', 'this game is a different version; reload the page');
+        room?.remove(peer);
+        peer.name = msg.name;
+        if (msg.t === 'host') {
+          const code = this.newCode();
+          const r = new Room(this, code, msg.mission);
+          this.rooms.set(code, r);
+          r.add(peer);
+          return;
+        }
+        const r = this.rooms.get(msg.code.toUpperCase());
+        if (!r) return error('noRoom', `no room ${msg.code.toUpperCase()}`);
+        if (!r.add(peer)) return error('full', 'that room is full');
+        return;
+      }
+      case 'start': {
+        if (!room) return error('noRoom', 'not in a room');
+        if (room.host !== peer) return error('notHost', 'only the host can start the call');
+        const err = room.start(msg.mission);
+        if (err) error('bad', err);
+        return;
+      }
+      case 'input':
+        return room?.input(peer, msg.input);
+      case 'resync':
+        return room?.resync(peer);
+      case 'signal':
+        return room?.signal(peer, msg.to, msg.data);
+      case 'ping':
+        return peer.send({ t: 'pong', at: msg.at });
+    }
+  }
+}
