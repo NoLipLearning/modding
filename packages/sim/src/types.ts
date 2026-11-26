@@ -175,7 +175,19 @@ export type Mission = {
   cmdTotal: number;
   cmdReadyAt: number;
   dispatchIdx: number;
+  /** Why the call ended ('' while running). */
+  endReason: string;
+  /** Objective status, same order as `incident.objectives`. */
+  objectives: ObjectiveStatus[];
+  /** Which `incident.triggers` have fired. */
+  triggersFired: boolean[];
+  /** Flags set by triggers (scenario-local state). */
+  flags: string[];
+  /** Set once required objectives left open at the end have been failed. */
+  finalized: boolean;
 };
+
+export type ObjectiveStatus = 'active' | 'done' | 'failed';
 
 export type Frame = {
   t: number;

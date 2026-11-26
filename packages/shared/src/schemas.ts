@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SIM_EVENT_TYPES, type SimEventType } from './events';
 
 const Vec3S = z.object({ x: z.number(), y: z.number(), z: z.number() });
 const Aabb2S = z.object({ minX: z.number(), maxX: z.number(), minZ: z.number(), maxZ: z.number() });
@@ -41,10 +42,71 @@ const Range = z.tuple([z.number(), z.number()]);
 const Intent = z.enum(['fight', 'comply', 'flee']);
 const TwistIdS = z.enum(['waistband', 'pullAway', 'boltPatdown', 'fakeSurrender', 'stall', 'liesCar']);
 
+/**
+ * A mission condition, as data. Checked every tick against the world and its event log.
+ * `event` matches a logged event by type, optionally by its fields (`where`) and how many times (`count`).
+ */
+export type Condition =
+  | { event: SimEventType; where?: Record<string, string | number | boolean>; count?: number }
+  | { after: number }
+  | { state: string[] }
+  | { near: string; radius: number }
+  | { flag: string }
+  | { all: Condition[] }
+  | { any: Condition[] }
+  | { not: Condition };
+const Prim = z.union([z.string(), z.number(), z.boolean()]);
+export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
+  z.union([
+    z
+      .object({
+        event: z.enum(SIM_EVENT_TYPES),
+        where: z.record(z.string(), Prim).optional(),
+        count: z.number().int().min(1).optional(),
+      })
+      .strict(),
+    z.object({ after: z.number().min(0) }).strict(),
+    z.object({ state: z.array(z.string()).min(1) }).strict(),
+    z.object({ near: z.string(), radius: z.number().positive() }).strict(),
+    z.object({ flag: z.string() }).strict(),
+    z.object({ all: z.array(ConditionSchema).min(1) }).strict(),
+    z.object({ any: z.array(ConditionSchema).min(1) }).strict(),
+    z.object({ not: ConditionSchema }).strict(),
+  ]),
+);
+/** What a trigger does when its condition first holds. */
+export const ActionSchema = z.union([
+  z.object({ radio: z.string() }).strict(),
+  z.object({ say: z.object({ who: z.enum(['dispatch', 'officer', 'driver']), text: z.string() }) }).strict(),
+  z.object({ flag: z.string() }).strict(),
+  z.object({ end: z.number().min(0), reason: z.string() }).strict(),
+]);
+export type Action = z.infer<typeof ActionSchema>;
+export const ObjectiveSchema = z.object({
+  id: z.string(),
+  text: z.string(),
+  done: ConditionSchema,
+  failed: ConditionSchema.optional(),
+  /** Optional objectives are shown but never count as failed when the call ends. */
+  optional: z.boolean().optional(),
+});
+export type Objective = z.infer<typeof ObjectiveSchema>;
+export const TriggerSchema = z.object({
+  id: z.string(),
+  when: ConditionSchema,
+  do: z.array(ActionSchema).min(1),
+});
+export type Trigger = z.infer<typeof TriggerSchema>;
+
 export const IncidentSchema = z.object({
   id: z.string(),
   title: z.string(),
-  roles: z.object({ driver: z.object({ exitAfter: Range }) }),
+  roles: z.object({
+    /** `seat`: level point the driver starts at (default `driverSeat`). */
+    driver: z.object({ exitAfter: Range, seat: z.string().optional() }),
+    /** `start`: level point the officer starts at (default `playerStart`). */
+    officer: z.object({ start: z.string().optional() }).optional(),
+  }),
   intents: z
     .object({ fight: z.number().min(0), comply: z.number().min(0), flee: z.number().min(0) })
     .refine((o) => Math.abs(o.fight + o.comply + o.flee - 1) < 1e-6, 'intent odds must sum to 1'),
@@ -63,6 +125,10 @@ export const IncidentSchema = z.object({
   ),
   reachItem: z.object({ fight: z.literal('gun'), comply: z.literal('phone'), flee: z.literal('phone') }),
   dispatch: z.array(z.object({ at: z.number(), text: z.string() })),
+  /** What the officer is asked to do; shown on the HUD and graded on the review. */
+  objectives: z.array(ObjectiveSchema).optional(),
+  /** Scripted reactions: when the condition first holds, run the actions once. */
+  triggers: z.array(TriggerSchema).optional(),
   intro: z.string(),
 });
 

@@ -12,6 +12,8 @@ export type Recording = {
   aided: boolean;
   /** Twists rolled for this run (empty for older recordings). */
   twists?: string[];
+  /** The scenario's objectives (missing in older recordings). Their outcomes are in `events`. */
+  objectives?: { id: string; text: string; optional?: boolean }[];
 };
 
 export function recordFrame(world: World): void {
@@ -58,5 +60,6 @@ export function toRecording(world: World): Recording {
     intent: world.intent0,
     aided: world.driver.aided,
     twists: [...world.twists],
+    objectives: (world.incident.objectives ?? []).map(({ id, text, optional }) => ({ id, text, optional })),
   };
 }

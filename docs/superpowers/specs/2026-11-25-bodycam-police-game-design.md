@@ -391,7 +391,7 @@ now "Core systems", in this order. Phases 2-7 above stay as they are and start a
 | 1.3 | **Interaction + AI core**: command wheel (Orders/Talk/Restrain/Radio), hint bar, suspect's hidden mood, data-driven twists, procedure grading | Done (PR #2) |
 | 1.4 | **Player controller**: lean, bodycam sway, collision against model colliders, one "use" interaction for doors and items | Done (PR after #2) |
 | 1.5 | **Weapons and equipment**: inventory (pistol, taser, cuffs, flashlight, radio), reload rules, damage and gore rules in one place | Done: numbers in content/equipment/default.json, limited taser cartridges |
-| 1.6 | **Mission framework + event recording**: objectives, triggers and roles as scenario data; every system logs events the video, review and score read | |
+| 1.6 | **Mission framework + event recording**: objectives, triggers and roles as scenario data; every system logs events the video, review and score read | Done: `objectives`, `triggers` and role spawn points in the incident JSON (conditions on events, time, driver state, place, flags); objective/trigger/flag/end events; HUD list and review section |
 | 1.7 | **Asset and level format**: level files listing models, lights, colliders and spawn points, in a save format a future editor can write | |
 | 1.8 | **Audio system**: spatial sound, radio filter, voice lines, surface footsteps | |
 | 1.9 | **Settings, saves, performance**: options persisted, a frame-time budget with presets | |

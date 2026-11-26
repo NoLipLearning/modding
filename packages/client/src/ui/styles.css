@@ -370,6 +370,12 @@ kbd {
 .items li:last-child {
   border-bottom: 0;
 }
+.items + h2 {
+  margin-top: 16px;
+}
+.items.objectives li[data-status='open'] .pts {
+  color: var(--muted);
+}
 .items .pts {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;

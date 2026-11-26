@@ -1,4 +1,4 @@
-import type { Equipment, Incident, Intent, Level } from '@ci/shared';
+import type { Equipment, Incident, Intent, Level, Vec3 } from '@ci/shared';
 import { DEFAULT_EQUIPMENT } from './equipment';
 import { createRng } from './rng';
 import { updateOfficerMovement } from './player';
@@ -7,7 +7,7 @@ import { updateDriver } from './driver/ai';
 import { MOOD_START, updateMood } from './driver/mood';
 import { applyTwists, rollTwists, updateTwists } from './driver/twists';
 import { issueCommand } from './commands';
-import { updateDispatch } from './mission';
+import { updateDispatch, updateMission } from './mission';
 import { driverFire, officerFire, updateReload } from './combat';
 import { updateInteractions } from './interactions';
 import { recordFrame } from './recorder';
@@ -23,9 +23,9 @@ function rollIntent(world: World): Intent {
   return r < fight ? 'fight' : r < fight + comply ? 'comply' : 'flee';
 }
 
-function newOfficer(level: Level, eq: Equipment): Officer {
+function newOfficer(eq: Equipment, start: Vec3): Officer {
   return {
-    pos: { ...level.points.playerStart },
+    pos: { ...start },
     vel: { x: 0, y: 0, z: 0 },
     yaw: Math.PI,
     pitch: 0,
@@ -53,11 +53,11 @@ function newOfficer(level: Level, eq: Equipment): Officer {
   };
 }
 
-function newDriver(level: Level): Driver {
+function newDriver(seat: Vec3): Driver {
   return {
     state: 'in_car',
     t: 0,
-    pos: { ...level.points.driverSeat },
+    pos: { ...seat },
     yaw: 0,
     hp: 100,
     intent: 'comply',
@@ -88,7 +88,7 @@ function newDriver(level: Level): Driver {
     ragdolled: false,
     settledLogged: false,
     prevPose: POSES.sit.slice(),
-    prevPos: { ...level.points.driverSeat },
+    prevPos: { ...seat },
     prevYaw: 0,
     mood: { ...MOOD_START.comply },
     stayKneel: false,
@@ -99,6 +99,13 @@ function newDriver(level: Level): Driver {
     stallOuts: 0,
     liedAboutCar: false,
   };
+}
+
+/** A role's spawn point from the level, by name; unknown names are a content error. */
+function rolePoint(level: Level, name: string | undefined, fallback: string): Vec3 {
+  const p = level.points[name ?? fallback];
+  if (!p) throw new Error(`level ${level.id} has no point "${name ?? fallback}"`);
+  return p;
 }
 
 export function createWorld(level: Level, incident: Incident, opts: WorldOpts): World {
@@ -114,11 +121,23 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     opts,
     equipment,
     intent0: 'comply',
-    officer: newOfficer(level, equipment),
-    driver: newDriver(level),
+    officer: newOfficer(equipment, rolePoint(level, incident.roles.officer?.start, 'playerStart')),
+    driver: newDriver(rolePoint(level, incident.roles.driver.seat, 'driverSeat')),
     groundGun: { visible: false, pos: { x: 0, y: 0, z: 0 }, ry: 0 },
     events: [],
-    mission: { ended: false, endAt: 0, firstForce: null, cmdTotal: 0, cmdReadyAt: 0, dispatchIdx: 0 },
+    mission: {
+      ended: false,
+      endAt: 0,
+      firstForce: null,
+      cmdTotal: 0,
+      cmdReadyAt: 0,
+      dispatchIdx: 0,
+      endReason: '',
+      objectives: (incident.objectives ?? []).map(() => 'active' as const),
+      triggersFired: (incident.triggers ?? []).map(() => false),
+      flags: [],
+      finalized: false,
+    },
     frames: [],
     twists: [],
     doors: (level.doors ?? []).map((d) => ({ open: !!d.open, angle: d.open ? d.openAngle : 0 })),
@@ -181,6 +200,7 @@ export function step(world: World, input: PlayerInput): void {
   updateMood(world);
   updateTwists(world);
   updateDriver(world, { fire: driverFire });
+  updateMission(world);
   recordFrame(world);
 }
 

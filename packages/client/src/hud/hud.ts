@@ -57,6 +57,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
       txt(ctx, l, 36, 48 + i * 22, 14, '#e8e8e8', 'left', '"IBM Plex Mono",monospace', '500'),
     );
   }
+  if (!wheelOpen) drawObjectives(ctx, w);
   if (s.wheel && o.alive) drawWheel(ctx, w, s.wheel);
   if (s.paused) {
     ctx.fillStyle = 'rgba(0,0,0,.6)';
@@ -69,4 +70,16 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
     ctx.fillRect(0, 0, W, H);
     if (o.deathT > 1.5) txt(ctx, 'OFFICER DOWN', W / 2, H / 2, 46, '#ff6a60', 'center', DISPLAY, '700');
   }
+}
+
+/** The scenario's objectives, top right under the camera stamp. Done ones tick off; failed ones turn red. */
+function drawObjectives(ctx: CanvasRenderingContext2D, w: World): void {
+  const obs = w.incident.objectives ?? [];
+  obs.forEach((ob, i) => {
+    const st = w.mission.objectives[i];
+    const mark = st === 'done' ? '✓' : st === 'failed' ? '✗' : ob.optional ? '◦' : '•';
+    const col = st === 'done' ? '#7fd69a' : st === 'failed' ? '#ff8a84' : 'rgba(255,255,255,.85)';
+    const text = `${ob.text}${ob.optional && st === 'active' ? ' (optional)' : ''}  ${mark}`;
+    txt(ctx, text, W - 34, 134 + i * 22, 14, col, 'right', DISPLAY, '600');
+  });
 }

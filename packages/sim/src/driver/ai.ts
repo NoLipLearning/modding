@@ -198,7 +198,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         d.escaped = true;
         world.events.push({ t: world.t, type: 'escaped' });
         radio(world, 'Unit 12, copy, suspect fled on foot northbound. Units are setting up a perimeter.');
-        endMission(world, 3);
+        endMission(world, 3, 'escaped');
       }
       break;
     }

@@ -73,5 +73,56 @@
       "text": "Unit 14 is en route to back you. E.T.A. four minutes."
     }
   ],
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Make contact with the driver",
+      "done": {
+        "any": [
+          { "event": "cmd", "where": { "group": "order" } },
+          { "event": "cmd", "where": { "group": "talk" } }
+        ]
+      }
+    },
+    {
+      "id": "custody",
+      "text": "Take the driver into custody",
+      "done": { "event": "cuffed" },
+      "failed": {
+        "any": [
+          { "event": "escaped" },
+          { "event": "down", "where": { "dead": true } },
+          { "event": "bledOut" },
+          { "event": "officerDown" }
+        ]
+      }
+    },
+    {
+      "id": "search",
+      "text": "Pat him down for weapons",
+      "optional": true,
+      "done": { "event": "search" },
+      "failed": {
+        "any": [
+          { "event": "escaped" },
+          { "event": "down", "where": { "dead": true } },
+          { "event": "officerDown" }
+        ]
+      }
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": { "event": "end" },
+      "failed": { "event": "officerDown" }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "backupClose",
+      "when": { "all": [{ "after": 136 }, { "not": { "event": "end" } }] },
+      "do": [{ "radio": "Unit 14 is two minutes out. Hold what you've got." }]
+    }
+  ],
   "intro": "Harlow County Police Department. Critical incident briefing. On November 25th, at approximately 2:14 a.m., an officer conducted a traffic stop on a gray sedan on Route 9. Dispatch advised that the registered owner had an active warrant for aggravated assault. The following video was captured by the officer's body-worn camera. It contains graphic content. The driver's face has been obscured."
 }

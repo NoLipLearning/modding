@@ -10,7 +10,7 @@ export { availableOrders, commandEnabled, smartDefault, visibleCues, TALK, RESTR
 export { MOOD_START } from './driver/mood';
 export { TWIST_TEXT } from './driver/twists';
 export { aimedAtDriver } from './driver/actions';
-export { endMission } from './mission';
+export { checkCondition, endMission } from './mission';
 export { isFinished } from './world';
 export { damageDriver, threatNow, officerEye, officerForward } from './combat';
 export { canAid, canClear, canCuff, canSecure, canTakedown, useHint } from './interactions';

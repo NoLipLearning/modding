@@ -107,7 +107,7 @@ export function officerHit(world: World): void {
   if (o.hp <= 0 && o.alive) {
     o.alive = false;
     world.events.push({ t: world.t, type: 'officerDown' });
-    endMission(world, 5);
+    endMission(world, 5, 'officerDown');
   }
 }
 
