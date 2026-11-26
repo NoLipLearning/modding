@@ -3,6 +3,8 @@ import type { DriverMode } from '@ci/sim';
 import type { Quality } from './quality';
 
 export type GoreLevel = 'full' | 'reduced' | 'off';
+/** `models` uses the imported character pack when present; `boxes` keeps the code-built people. */
+export type Bodies = 'models' | 'boxes';
 export type Settings = {
   gore: GoreLevel;
   driver: DriverMode;
@@ -11,6 +13,7 @@ export type Settings = {
   ragdoll: RagdollStyleName;
   /** Off by default: nothing is blurred unless the player asks for it. */
   faceBlur: boolean;
+  bodies: Bodies;
 };
 
 export const GORE_AMOUNT: Record<GoreLevel, number> = { full: 1, reduced: 0.35, off: 0 };
@@ -21,6 +24,7 @@ export const DEFAULT_SETTINGS: Settings = {
   quality: 'medium',
   ragdoll: 'floppy',
   faceBlur: false,
+  bodies: 'models',
 };
 
 const KEY = 'ci-settings-v1';
@@ -47,6 +51,7 @@ export function loadSettings(): Settings {
         ? (raw.ragdoll as RagdollStyleName)
         : DEFAULT_SETTINGS.ragdoll,
       faceBlur: raw.faceBlur === true,
+      bodies: raw.bodies === 'boxes' ? 'boxes' : 'models',
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

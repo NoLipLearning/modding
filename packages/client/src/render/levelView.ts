@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Level } from '@ci/shared';
+import { loadCityModel } from './assets';
 import { buildCar, type CarParams, type CarView } from './car';
 import { mesh, noiseTex, std } from './materials';
 
@@ -74,17 +75,19 @@ export function buildLevelView(level: Level, maxAniso: number): LevelView {
     const prm = (p.params ?? {}) as Record<string, unknown>;
     switch (p.kind) {
       case 'streetlight': {
+        // The arm points +x unless `params.dir` is -1.
+        const dir = prm.dir === -1 ? -1 : 1;
         mesh(new THREE.CylinderGeometry(0.09, 0.13, 7, 10), pole, V(x, 3.5, z), scene);
-        mesh(new THREE.BoxGeometry(2.4, 0.1, 0.12), pole, V(x + 1.2, 6.9, z), scene);
+        mesh(new THREE.BoxGeometry(2.4, 0.1, 0.12), pole, V(x + dir * 1.2, 6.9, z), scene);
         mesh(
           new THREE.BoxGeometry(0.6, 0.14, 0.3),
           new THREE.MeshStandardMaterial({ color: 0x221a10, emissive: 0xffa448, emissiveIntensity: 6 }),
-          V(x + 2.3, 6.82, z),
+          V(x + dir * 2.3, 6.82, z),
           scene,
           false,
         );
         const L = new THREE.PointLight(0xff9e45, 190, 26, 2);
-        L.position.set(x + 2.3, 6.5, z);
+        L.position.set(x + dir * 2.3, 6.5, z);
         scene.add(L);
         break;
       }
@@ -142,6 +145,17 @@ export function buildLevelView(level: Level, maxAniso: number): LevelView {
           mesh(new THREE.BoxGeometry(0.1, 1.1, 0.1), fence, V(x, 0.55, fz), scene);
         for (const fy of [0.4, 0.9])
           mesh(new THREE.BoxGeometry(0.05, 0.08, to - from), fence, V(x, fy, (from + to) / 2), scene);
+        break;
+      }
+      case 'model': {
+        // City-kit glTF; loads in the background and is simply absent if the packs aren't imported.
+        const name = String(prm.model);
+        void loadCityModel(name, maxAniso).then((m) => {
+          if (!m) return;
+          m.position.set(x, y, z);
+          m.rotation.y = p.rotY ?? 0;
+          scene.add(m);
+        });
         break;
       }
       case 'car': {

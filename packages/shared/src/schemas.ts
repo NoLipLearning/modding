@@ -4,7 +4,8 @@ const Vec3S = z.object({ x: z.number(), y: z.number(), z: z.number() });
 const Aabb2S = z.object({ minX: z.number(), maxX: z.number(), minZ: z.number(), maxZ: z.number() });
 const BoxS = z.object({ center: Vec3S, half: Vec3S, tag: z.string() });
 const PropS = z.object({
-  kind: z.enum(['car', 'house', 'tree', 'streetlight', 'mailbox', 'trashcan', 'fence']),
+  /** `model` places a glTF from the city kit by name: `params.model` (see client `render/assets.ts`). */
+  kind: z.enum(['car', 'house', 'tree', 'streetlight', 'mailbox', 'trashcan', 'fence', 'model']),
   id: z.string().optional(),
   pos: Vec3S,
   rotY: z.number().optional(),

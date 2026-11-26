@@ -1,7 +1,7 @@
 import type { RagdollStyleName } from '@ci/shared';
 import type { DriverMode } from '@ci/sim';
 import type { Quality } from '../quality';
-import type { GoreLevel, Settings } from '../settings';
+import type { Bodies, GoreLevel, Settings } from '../settings';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -16,6 +16,7 @@ export function bindMenu(
   const driver = $<HTMLSelectElement>('driverSel');
   const quality = $<HTMLSelectElement>('qualitySel');
   const ragdoll = $<HTMLSelectElement>('ragdollSel');
+  const bodies = $<HTMLSelectElement>('bodiesSel');
   const faceBlur = document.querySelectorAll<HTMLInputElement>('input[name=faceBlur]');
   const sens = $<HTMLInputElement>('sensRange');
   gore.forEach((r) => {
@@ -40,6 +41,11 @@ export function bindMenu(
   ragdoll.value = settings.ragdoll;
   ragdoll.addEventListener('change', () => {
     settings.ragdoll = ragdoll.value as RagdollStyleName;
+    onChange();
+  });
+  bodies.value = settings.bodies;
+  bodies.addEventListener('change', () => {
+    settings.bodies = bodies.value as Bodies;
     onChange();
   });
   quality.value = settings.quality;
