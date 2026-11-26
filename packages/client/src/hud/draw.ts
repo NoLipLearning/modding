@@ -25,11 +25,16 @@ export function txt(
   ctx.fillText(s, x, y);
 }
 
-/** Burned-in camera overlay: timestamp, fictional device ID, unit. */
-export function drawBodycamOverlay(ctx: CanvasRenderingContext2D, t: number, clock?: string): void {
+/** Burned-in camera overlay: timestamp, fictional device ID, unit (on a co-op call, the officer's name). */
+export function drawBodycamOverlay(
+  ctx: CanvasRenderingContext2D,
+  t: number,
+  clock?: string,
+  unit = 'UNIT 12',
+): void {
   txt(ctx, clockStr(t, true, clock), W - 34, 46, 22, '#f4f4f4', 'right', DISPLAY, '700');
   txt(ctx, 'CI-CAM X1  ·  SN 0412-HC', W - 34, 72, 15, '#e8e8e8', 'right', DISPLAY);
-  txt(ctx, 'UNIT 12', W - 34, 94, 15, '#e8e8e8', 'right', DISPLAY);
+  txt(ctx, unit, W - 34, 94, 15, '#e8e8e8', 'right', DISPLAY);
 }
 
 export function wrapLines(ctx: CanvasRenderingContext2D, s: string, maxW: number, size: number): string[] {

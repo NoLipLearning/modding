@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
   addOfficer,
   checkCondition,
+  computeReview,
   createWorld,
   emptyInput,
   focusOfficer,
@@ -219,5 +220,29 @@ describe('co-op: what a player sees between ticks', () => {
     const back = fromWire(JSON.parse(JSON.stringify(toWire(input))) as ReturnType<typeof toWire>);
     expect(back).toEqual({ ...input, yaw: 1.2346 });
     expect(JSON.stringify(toWire(emptyInput(w))).length).toBeLessThan(25);
+  });
+});
+
+describe('co-op: the review', () => {
+  test('each officer is graded on what they did, under their name', () => {
+    const w = driverReady('fight', 'armed');
+    addOfficer(w, 'Sam');
+    const d = w.driver.pos;
+    const sam = w.officers[1]!;
+    sam.pos = { x: d.x + 3, y: 0, z: d.z + 3 };
+    const aim = () => {
+      const dx = w.driver.pos.x - sam.pos.x;
+      const dz = w.driver.pos.z - sam.pos.z;
+      return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(1.25 - 1.38, Math.hypot(dx, dz)), aim: true };
+    };
+    runAll(w, 0.6, () => [{}, aim()]);
+    runAll(w, 1 / 30, () => [{}, { ...aim(), fire: true }]);
+    runAll(w, 0.2);
+    const r = computeReview(toRecording(w));
+    expect(r.officers?.map((o) => o.name)).toEqual(['Unit 1', 'Sam']);
+    expect(r.officers![0]!.shots).toBe(0);
+    expect(r.officers![1]!.shots).toBe(1);
+    expect(r.shots).toBe(1);
+    expect(computeReview(toRecording(makeWorld())).officers).toBeUndefined();
   });
 });

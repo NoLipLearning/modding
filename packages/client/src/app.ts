@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { computeReview, createWorld, toRecording, type Review, type World } from '@ci/sim';
+import { addOfficer, computeReview, createWorld, toRecording, type Review, type World } from '@ci/sim';
 import { CATALOG, EQUIPMENT, incidentById, levelById, RAGDOLL_STYLES } from './content';
 import { createRenderer, shadowMapSize } from './render/renderer';
 import { createWorldViews } from './views';
@@ -113,6 +113,7 @@ export function createApp(screen: HTMLCanvasElement) {
       ragdoll: RAGDOLL_STYLES[settings.ragdoll],
       equipment: EQUIPMENT,
     });
+    for (const name of o.officers ?? []) addOfficer(world, name);
     renderer.resetExposure();
     play.start(world);
     mode = 'play';
@@ -155,7 +156,7 @@ export function createApp(screen: HTMLCanvasElement) {
     initAudio();
     hideReview();
     mode = 'video';
-    video.start(toRecording(lastWorld), lastReview);
+    video.start(toRecording(lastWorld), lastReview, play.coop && play.coop.me > 0 ? play.coop.me : 0);
   }
   const reviewHandlers = {
     watch,

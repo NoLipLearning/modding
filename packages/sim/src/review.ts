@@ -28,7 +28,42 @@ export type Review = {
   civilians: { id: string; name: string; outcome: 'safe' | 'left' | 'hurt' | 'killed' }[];
   /** Rounds or taser darts that hit a civilian. */
   civiliansHitByOfficer: number;
+  /** A co-op call: what each officer did, host first (missing on a solo call). */
+  officers?: OfficerReview[];
 };
+
+/** One officer's part in a co-op call. */
+export type OfficerReview = {
+  name: string;
+  /** Orders and talk (not radio calls). */
+  cmds: number;
+  shots: number;
+  hits: number;
+  /** Shots fired without a deadly threat. */
+  unjustified: number;
+  tasers: number;
+  civilianHits: number;
+  down: boolean;
+};
+
+/** Each officer's own numbers, from the events they made. */
+function officerReviews(rec: Recording): OfficerReview[] | undefined {
+  if (!rec.officers) return undefined;
+  return rec.officers.map((name, i) => {
+    const mine = rec.events.filter((e) => (e.oi ?? 0) === i);
+    const shots = mine.filter((e): e is Shot => e.type === 'shot' && e.by === 'officer');
+    return {
+      name,
+      cmds: mine.filter((e) => e.type === 'cmd' && e.group !== 'radio').length,
+      shots: shots.length,
+      hits: shots.filter((s) => s.hit?.kind === 'driver').length,
+      unjustified: shots.filter((s) => !s.justified).length,
+      tasers: mine.filter((e) => e.type === 'taser').length,
+      civilianHits: mine.filter((e) => e.type === 'civilianHit' && e.by === 'officer').length,
+      down: mine.some((e) => e.type === 'officerDown'),
+    };
+  });
+}
 
 type Shot = Extract<SimEvent, { type: 'shot' }>;
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
@@ -206,5 +241,6 @@ export function computeReview(rec: Recording): Review {
       const e = ev.find((x) => x.type === 'objective' && x.id === id);
       return { id, text, status: e?.type === 'objective' ? e.status : ('open' as const) };
     }),
+    ...(rec.officers ? { officers: officerReviews(rec) } : {}),
   };
 }

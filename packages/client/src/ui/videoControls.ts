@@ -6,6 +6,8 @@ export type VideoActions = {
   toggleRecord(): void;
   exit(): void;
   again(): void;
+  /** Co-op video: switch to officer `i`'s bodycam. */
+  camera(i: number): void;
 };
 export type VideoUiState = {
   phase: 'intro' | 'play' | 'outro';
@@ -14,6 +16,9 @@ export type VideoUiState = {
   paused: boolean;
   recording: boolean;
   canRecord: boolean;
+  /** Co-op video: every officer's name (fewer than two: no camera picker). */
+  cams: readonly string[];
+  cam: number;
 };
 
 const btn = (label: string, onClick: () => void, cls = '') => {
@@ -49,7 +54,12 @@ export function createVideoControls(a: VideoActions) {
   const exit = btn('Exit', a.exit);
   const again = btn('Watch again', a.again);
   const toReview = btn('Back to review', a.exit, 'primary');
+  const camSel = document.createElement('select');
+  camSel.id = 'bodycamSel';
+  camSel.setAttribute('aria-label', 'Bodycam');
+  camSel.addEventListener('change', () => a.camera(Number(camSel.value)));
   let lastPhase = '';
+  let lastCams = '';
 
   return {
     show() {
@@ -60,11 +70,33 @@ export function createVideoControls(a: VideoActions) {
       lastPhase = '';
     },
     update(s: VideoUiState) {
-      if (s.phase !== lastPhase) {
+      const cams = s.cams.join('|');
+      if (s.phase !== lastPhase || cams !== lastCams) {
         lastPhase = s.phase;
+        lastCams = cams;
+        camSel.replaceChildren(
+          ...s.cams.map((name, i) => {
+            const o = document.createElement('option');
+            o.value = String(i);
+            o.textContent = `Bodycam ${i + 1}: ${name}`;
+            return o;
+          }),
+        );
+        const picker = s.cams.length > 1 ? [camSel] : [];
         if (s.phase === 'outro') root.replaceChildren(again, toReview);
-        else root.replaceChildren(play, back, next, scrub, time, ...(s.canRecord ? [record] : []), exit);
+        else
+          root.replaceChildren(
+            play,
+            back,
+            next,
+            scrub,
+            time,
+            ...picker,
+            ...(s.canRecord ? [record] : []),
+            exit,
+          );
       }
+      if (document.activeElement !== camSel) camSel.value = String(s.cam);
       play.textContent = s.paused ? 'Play' : 'Pause';
       record.textContent = s.recording ? 'Stop recording' : 'Record video';
       if (!dragging && document.activeElement !== scrub)

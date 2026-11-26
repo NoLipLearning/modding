@@ -652,3 +652,14 @@ input[type='text'] {
   border-radius: 3px;
   cursor: pointer;
 }
+ul.officers {
+  margin: 4px 0 0;
+  padding-left: 1.2em;
+}
+ul.officers li.bad {
+  color: #ff8a84;
+}
+#bodycamSel {
+  width: auto;
+  padding: 6px 8px;
+}
