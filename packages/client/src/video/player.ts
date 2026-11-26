@@ -264,6 +264,7 @@ export function createVideoPlayer(d: VideoDeps) {
         off.root.rotation.y = f.officer.yaw + Math.PI;
         const pose = POSES.offLow.map((v, i) => v + ((POSES.offAim[i] ?? v) - v) * f.officer.aimBlend);
         off.applyPose(f.officer.alive ? pose : POSES.down);
+        off.update(f.t);
       }
     }
     d.views.level.strobe(t);

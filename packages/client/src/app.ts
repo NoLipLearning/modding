@@ -15,6 +15,7 @@ import { bindMenu } from './ui/menu';
 import { hideReview, showReview } from './ui/review';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { installDebugApi, type DebugHost } from './debugApi';
+import { assetStatus } from './render/assets';
 import { createPlay } from './play';
 import { initAudio } from './audio/sfx';
 import { stopSpeech } from './audio/speech';
@@ -30,6 +31,7 @@ export function createApp(screen: HTMLCanvasElement) {
   const applyQuality = () => {
     renderer.setQuality(settings.quality);
     views.level.setShadowMapSize(shadowMapSize(settings.quality));
+    views.useCharacterModels(settings.bodies === 'models');
   };
   applyQuality();
   let mode: Mode = 'menu';
@@ -138,6 +140,7 @@ export function createApp(screen: HTMLCanvasElement) {
     extra: {
       paused: () => play.input.paused,
       wheel: () => ({ open: play.wheel.open, page: play.wheel.page, hover: play.wheel.hover }),
+      assets: () => ({ ...assetStatus }),
       video: () => video.info(),
       /** Live sim ragdoll pelvis (null when the driver isn't ragdolled). */
       driverPelvis: () => {

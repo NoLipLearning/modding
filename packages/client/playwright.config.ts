@@ -1,5 +1,11 @@
 import { defineConfig } from '@playwright/test';
 
+declare const process: { env: Record<string, string | undefined> };
+
+// PW_PORT picks another preview port when 4173 is busy; PW_CHANNEL=chrome uses an installed Chrome.
+const port = Number(process.env.PW_PORT ?? 4173);
+const channel = process.env.PW_CHANNEL;
+
 export default defineConfig({
   testDir: './e2e',
   timeout: 120_000,
@@ -8,13 +14,14 @@ export default defineConfig({
   workers: 1,
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: `http://localhost:${port}`,
+    ...(channel ? { channel } : {}),
     viewport: { width: 1280, height: 720 },
     launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
   },
   webServer: {
-    command: 'npx vite build && npx vite preview --port 4173 --strictPort',
-    url: 'http://localhost:4173',
+    command: `npx vite build && npx vite preview --port ${port} --strictPort`,
+    url: `http://localhost:${port}`,
     reuseExistingServer: true,
     timeout: 180_000,
   },
