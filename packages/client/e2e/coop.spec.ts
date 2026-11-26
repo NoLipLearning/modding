@@ -20,6 +20,9 @@ const ci = (page: Page) => page.evaluate(() => (window.__ci as unknown as CoopCI
 const officers = (page: Page) =>
   page.evaluate(() => (window.__ci as unknown as CoopCI).world().officers.map((o) => o.pos));
 
+/** CI runs two pages on one slow runner: give the co-op round trips plenty of time. */
+const poll = <T>(fn: () => Promise<T>) => expect.poll(fn, { timeout: 60_000 });
+
 async function open(page: Page, query = ''): Promise<void> {
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   await page.goto(`/?test=1${query}`);
@@ -27,7 +30,7 @@ async function open(page: Page, query = ''): Promise<void> {
 }
 
 test('two players: host a room, join by link, play the same call and see each other', async ({ browser }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   const a = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
   const b = await (await browser.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
   const errors: string[] = [];
@@ -36,7 +39,7 @@ test('two players: host a room, join by link, play the same call and see each ot
   await open(a);
   await a.fill('#coopName', 'Eric');
   await a.click('#hostBtn');
-  await expect.poll(async () => (await ci(a)).code).toMatch(/^[A-HJ-NP-Z]{4}$/);
+  await poll(async () => (await ci(a)).code).toMatch(/^[A-HJ-NP-Z]{4}$/);
   const code = (await ci(a)).code;
   await expect(a.locator('#lobbyCode')).toHaveText(code);
 
@@ -50,36 +53,32 @@ test('two players: host a room, join by link, play the same call and see each ot
   await expect(b.locator('#lobbyNote')).toContainText('Waiting for the host');
 
   await a.click('#coopStart');
-  await expect.poll(() => a.evaluate(() => window.__ci.mode())).toBe('play');
-  await expect.poll(() => b.evaluate(() => window.__ci.mode())).toBe('play');
+  await poll(() => a.evaluate(() => window.__ci.mode())).toBe('play');
+  await poll(() => b.evaluate(() => window.__ci.mode())).toBe('play');
   expect((await ci(b)).me).toBe(1);
   expect((await ci(a)).names).toEqual(['Eric', 'Sam']);
   await expect(a.locator('#coopHud')).toContainText(`Room ${code}`);
 
   // Sam walks ahead; both pages see him go, and Eric's screen shows his body there.
   const start = (await officers(a))[1]!;
+  // The guest's page steps its input loop on animation frames, so keep it in front while it moves.
+  await b.bringToFront();
   await b.evaluate(() => window.__ci.input({ move: { x: 0, z: -1 } }));
-  await expect
-    .poll(async () => {
-      const p = (await officers(a))[1]!;
-      return Math.hypot(p.x - start.x, p.z - start.z);
-    })
-    .toBeGreaterThan(2);
+  await poll(async () => {
+    const p = (await officers(a))[1]!;
+    return Math.hypot(p.x - start.x, p.z - start.z);
+  }).toBeGreaterThan(2);
   await b.evaluate(() => window.__ci.input({}));
   // Once he stops, both copies of the call agree on where he is.
-  await expect
-    .poll(async () => {
-      const [pa, pb] = [(await officers(a))[1]!, (await officers(b))[1]!];
-      return Math.hypot(pa.x - pb.x, pa.z - pb.z);
-    })
-    .toBeLessThan(0.01);
+  await poll(async () => {
+    const [pa, pb] = [(await officers(a))[1]!, (await officers(b))[1]!];
+    return Math.hypot(pa.x - pb.x, pa.z - pb.z);
+  }).toBeLessThan(0.01);
   const sam = (await officers(a))[1]!;
-  await expect
-    .poll(async () => {
-      const v = (await a.evaluate(() => (window.__ci as unknown as CoopCI).viewTeammates()))[1];
-      return v && v.visible ? Math.hypot(v.x - sam.x, v.z - sam.z) : 99;
-    })
-    .toBeLessThan(0.3);
+  await poll(async () => {
+    const v = (await a.evaluate(() => (window.__ci as unknown as CoopCI).viewTeammates()))[1];
+    return v && v.visible ? Math.hypot(v.x - sam.x, v.z - sam.z) : 99;
+  }).toBeLessThan(0.3);
   await a.waitForTimeout(300);
   await a.screenshot({ path: 'test-results/coop-teammate.png' });
   // Eric's own body isn't drawn on his screen, and Sam has no body for himself either.
@@ -88,6 +87,6 @@ test('two players: host a room, join by link, play the same call and see each ot
 
   // Leaving drops the connection; the other player sees the room shrink.
   await b.close();
-  await expect.poll(async () => (await ci(a)).players.length).toBe(1);
+  await poll(async () => (await ci(a)).players.length).toBe(1);
   expect(errors).toEqual([]);
 });
