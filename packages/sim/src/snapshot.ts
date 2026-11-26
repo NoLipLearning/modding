@@ -18,7 +18,7 @@ export type Snapshot = {
   state: string;
 };
 
-const SKIP = new Set(['level', 'site', 'incident', 'rng', 'rngFx']);
+const SKIP = new Set(['level', 'site', 'incident', 'rng', 'rngFx', 'officer']);
 
 export function snapshot(world: World, opts: { frames?: boolean } = {}): Snapshot {
   const rest: Record<string, unknown> = {};
@@ -53,5 +53,7 @@ export function restore(level: Level, incident: Incident, snap: Snapshot): World
   rng.setState(snap.rng);
   const rngFx = createRng(0);
   rngFx.setState(snap.rngFx);
-  return { ...rest, level, site, incident, rng, rngFx };
+  // `officer` and `officers[0]` are one object in a live world; JSON copies them apart.
+  const officers = rest.officers?.length ? rest.officers : [rest.officer];
+  return { ...rest, officer: officers[0]!, officers, level, site, incident, rng, rngFx };
 }

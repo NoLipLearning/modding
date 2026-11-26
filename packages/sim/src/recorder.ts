@@ -1,5 +1,5 @@
 import type { Intent, SimEvent } from '@ci/shared';
-import type { Frame, World } from './types';
+import type { Frame, Officer, World } from './types';
 
 export type Recording = {
   seed: number;
@@ -24,27 +24,34 @@ export type Recording = {
   suspect?: string;
   /** Call start time, "HH:MM:SS" (missing: the default 02:14:07). */
   clock?: string;
+  /** Officer names on a co-op call, host first; frame `others` follow this order after the host. */
+  officers?: string[];
 };
 
+function officerFrame(o: Officer): Frame['officer'] {
+  return {
+    pos: { ...o.pos },
+    vel: { ...o.vel },
+    yaw: o.yaw,
+    pitch: o.pitch,
+    crouch: o.crouch,
+    weapon: o.alive ? o.weapon : 0,
+    aimBlend: o.aimBlend,
+    recoil: o.recoil,
+    fl: o.fl,
+    alive: o.alive,
+    hp: o.hp,
+    lean: o.lean,
+  };
+}
+
 export function recordFrame(world: World): void {
-  const o = world.officer;
+  const o = world.officers[0] ?? world.officer;
   const d = world.driver;
   world.frames.push({
     t: world.t,
-    officer: {
-      pos: { ...o.pos },
-      vel: { ...o.vel },
-      yaw: o.yaw,
-      pitch: o.pitch,
-      crouch: o.crouch,
-      weapon: o.alive ? o.weapon : 0,
-      aimBlend: o.aimBlend,
-      recoil: o.recoil,
-      fl: o.fl,
-      alive: o.alive,
-      hp: o.hp,
-      lean: o.lean,
-    },
+    officer: officerFrame(o),
+    ...(world.officers.length > 1 ? { others: world.officers.slice(1).map(officerFrame) } : {}),
     driver: {
       pos: { ...d.pos },
       yaw: d.yaw,
@@ -85,5 +92,11 @@ export function toRecording(world: World): Recording {
     weapon: world.incident.reachItem.fight,
     suspect: world.incident.roles.driver.label ?? 'Driver',
     ...(world.incident.clock ? { clock: world.incident.clock } : {}),
+    ...(world.officers.length > 1 ? { officers: world.officers.map((o, i) => officerName(o, i)) } : {}),
   };
+}
+
+/** An officer's call sign: its name, or "Unit N" by position. */
+export function officerName(o: Officer, i: number): string {
+  return o.name ?? `Unit ${i + 1}`;
 }

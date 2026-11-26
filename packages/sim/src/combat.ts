@@ -128,13 +128,16 @@ function hitCivilian(
 
 export function officerHit(world: World, by: 'gun' | 'knife' = 'gun'): void {
   const o = world.officer;
+  const oi = world.officers.indexOf(o);
+  const tag = oi > 0 ? { oi } : {};
   const [d0, d1] = by === 'knife' ? KNIFE.damage : world.equipment.suspectPistol.damage;
   o.hp -= world.rng.range(d0, d1);
-  world.events.push({ t: world.t, type: 'officerHit', hp: o.hp, ...(by === 'knife' ? { by } : {}) });
+  world.events.push({ t: world.t, type: 'officerHit', hp: o.hp, ...(by === 'knife' ? { by } : {}), ...tag });
   if (o.hp <= 0 && o.alive) {
     o.alive = false;
-    world.events.push({ t: world.t, type: 'officerDown' });
-    endMission(world, 5, 'officerDown');
+    world.events.push({ t: world.t, type: 'officerDown', ...tag });
+    // On a co-op call the others carry on; the call is lost only when nobody is left standing.
+    if (!world.officers.some((x) => x.alive)) endMission(world, 5, 'officerDown');
   }
 }
 

@@ -44,8 +44,10 @@ export function checkCondition(world: World, c: Condition): boolean {
   if ('near' in c) {
     const p = pointAt(world, c.near);
     if (!p) return false;
-    const o = world.officer.pos;
-    return Math.hypot(o.x - p.x, o.z - p.z) <= c.radius;
+    // Any officer on the call counts (a solo call has just the one).
+    return (world.officers.length ? world.officers : [world.officer]).some(
+      (o) => Math.hypot(o.pos.x - p.x, o.pos.z - p.z) <= c.radius,
+    );
   }
   if ('flag' in c) return world.mission.flags.includes(c.flag);
   if ('all' in c) return c.all.every((x) => checkCondition(world, x));
