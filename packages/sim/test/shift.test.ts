@@ -85,7 +85,8 @@ describe('patrol shift', () => {
     expect(w).not.toBe(s.patrol);
     expect(w.site!.id).toBe(c.siteId);
     // Your own position carries in, except at a roadside stop, which starts behind its stopped car.
-    const roadside = c.siteId.startsWith('main-st-s') || c.siteId.startsWith('main-st-n') || c.siteId === 'birch-ave';
+    const roadside =
+      c.siteId.startsWith('main-st-s') || c.siteId.startsWith('main-st-n') || c.siteId === 'birch-ave';
     expect(w.officer.pos.x).toBeCloseTo(roadside ? c.at.x : c.at.x + 3);
     expect(w.officer.ammo).toBe(9);
     run(s, 3);
