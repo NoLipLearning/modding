@@ -23,6 +23,7 @@ export function createApp(screen: HTMLCanvasElement) {
   const applyQuality = () => {
     renderer.setQuality(settings.quality);
     views.level.setShadowMapSize(shadowMapSize(settings.quality));
+    views.useCharacterModels(settings.bodies === 'models');
   };
   applyQuality();
   let mode: Mode = 'menu';

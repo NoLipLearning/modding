@@ -7,7 +7,7 @@
 //
 // The output is gitignored (~340 MB unpacked); re-run this after a fresh clone.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
@@ -72,7 +72,22 @@ for (const [zip, [dir, strip, keep]] of Object.entries(PACKS)) {
   total += size;
   console.log(`${dir}: ${entries.length} files, ${(size / 1e6).toFixed(1)} MB`);
 }
+fixMissingImages(out);
 console.log(`total ${(total / 1e6).toFixed(1)} MB in ${out}`);
+
+/** Some exports reference `X_png.png` while the pack ships `X.png`; copy the file under that name. */
+function fixMissingImages(dir) {
+  for (const f of readdirSync(dir)) {
+    const p = join(dir, f);
+    if (statSync(p).isDirectory()) fixMissingImages(p);
+    else if (f.endsWith('.gltf'))
+      for (const img of JSON.parse(readFileSync(p, 'utf8')).images ?? []) {
+        const want = join(dir, img.uri ?? '');
+        const have = want.replace(/_png\.png$/, '.png');
+        if (img.uri && !existsSync(want) && have !== want && existsSync(have)) copyFileSync(have, want);
+      }
+  }
+}
 
 function du(p) {
   const s = statSync(p);

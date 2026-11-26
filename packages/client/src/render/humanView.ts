@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Joint, JointName, Skeleton } from '@ci/sim';
 import { std } from './materials';
+import type { CharacterRig } from './character';
 
 export type HumanColors = {
   skin: number;
@@ -20,6 +21,16 @@ export type HumanView = {
   applyPose(p: readonly number[]): void;
   /** Places every joint exactly where a sim skeleton says (used for ragdolls). */
   applySkeleton(skel: Skeleton): void;
+  /** The box body parts (not the gun or phone), hidden when a skinned character takes over. */
+  bodyMeshes: THREE.Mesh[];
+  /** Pivots were moved by something else; `applyPose` must reset them first. */
+  markFree(): void;
+  /** Swaps in a skinned character (see `render/character.ts`); the box parts are hidden. */
+  setCharacter(rig: CharacterRig): void;
+  /** Shows the skinned character (if one was set) or the box body. */
+  useCharacter(on: boolean): void;
+  /** Call once per rendered frame after posing, with the sim (or replay) time. */
+  update(t: number): void;
 };
 
 /** Joints with a pivot group (feet are part of the knee group). */
@@ -66,6 +77,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const mBot = std(c.bottom, 0.86);
   const mShoe = std(0x121212, 0.7);
   const mHair = std(c.hair, 0.95);
+  const meshes: THREE.Mesh[] = [];
   const part = (
     geo: THREE.BufferGeometry,
     mat: THREE.Material,
@@ -75,6 +87,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     z: number,
   ) => {
     const m = new THREE.Mesh(geo, mat);
+    meshes.push(m);
     m.position.set(x, y, z);
     m.castShadow = true;
     m.receiveShadow = true;
@@ -118,6 +131,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const LL = leg(1);
   const RL = leg(-1);
 
+  const bodyMeshes = meshes.slice();
   const gm = std(0x101114, 0.45, 0.6);
   const gun = group(R.hand, 0, 0, 0);
   part(new THREE.BoxGeometry(0.03, 0.17, 0.045), gm, gun, 0, -0.1, 0.03);
@@ -157,6 +171,16 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   for (const [name] of PARENTS) restPos.set(name, pivots[name].position.clone());
   const worlds = new Map<PivotName, THREE.Matrix4>(PARENTS.map(([n]) => [n, new THREE.Matrix4()]));
   let free = false;
+  let ragdoll = false;
+  let lastPose: readonly number[] = [];
+  let character: CharacterRig | null = null;
+  let wantCharacter = true;
+  const showCharacter = () => {
+    const on = !!character && wantCharacter;
+    for (const m of bodyMeshes) m.visible = !on;
+    if (character) character.object.visible = on;
+    if (!on) free = true; // pivots may have been moved onto the bones
+  };
 
   return {
     root,
@@ -164,8 +188,24 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     gun,
     phone,
     pivots,
+    bodyMeshes,
+    markFree() {
+      free = true;
+    },
+    setCharacter(rig) {
+      character = rig;
+      showCharacter();
+    },
+    useCharacter(on) {
+      wantCharacter = on;
+      showCharacter();
+    },
+    update(t) {
+      if (character && wantCharacter) character.update(t, ragdoll, lastPose);
+    },
     applySkeleton(skel) {
       free = true;
+      ragdoll = true;
       for (const [name, parent] of PARENTS) {
         const world = jointMatrix(skel[name], worlds.get(name)!);
         _local.copy(world);
@@ -174,6 +214,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       }
     },
     applyPose(a) {
+      ragdoll = false;
+      lastPose = a;
       if (free) {
         free = false;
         for (const [name] of PARENTS) {

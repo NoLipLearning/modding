@@ -206,12 +206,6 @@
    "maxZ": -27.633
   },
   {
-   "minX": 18.482,
-   "maxX": 19.066,
-   "minZ": -6.792,
-   "maxZ": -6.208
-  },
-  {
    "minX": 52.328,
    "maxX": 52.914,
    "minZ": 81.443,
@@ -300,12 +294,6 @@
    "maxX": 17.902,
    "minZ": 44.889,
    "maxZ": 45.508
-  },
-  {
-   "minX": 17.998,
-   "maxX": 18.397,
-   "minZ": 32.56,
-   "maxZ": 32.959
   },
   {
    "minX": -30.412,
@@ -408,12 +396,6 @@
    "maxX": -32.074,
    "minZ": 90.483,
    "maxZ": 90.862
-  },
-  {
-   "minX": 10.26,
-   "maxX": 10.796,
-   "minZ": -0.953,
-   "maxZ": -0.416
   },
   {
    "minX": -69.4,
@@ -534,6 +516,84 @@
    "maxX": -3.65,
    "minZ": 4.6,
    "maxZ": 9.4
+  },
+  {
+   "minX": 10.5,
+   "maxX": 22.73,
+   "minZ": -25.23,
+   "maxZ": -12.77
+  },
+  {
+   "minX": 10.5,
+   "maxX": 22.73,
+   "minZ": -9.23,
+   "maxZ": 3.23
+  },
+  {
+   "minX": 10.5,
+   "maxX": 22.99,
+   "minZ": 3.67,
+   "maxZ": 18.73
+  },
+  {
+   "minX": 10.5,
+   "maxX": 26.82,
+   "minZ": 19.08,
+   "maxZ": 39.72
+  },
+  {
+   "minX": 7.08,
+   "maxX": 7.32,
+   "minZ": -10.62,
+   "maxZ": -10.38
+  },
+  {
+   "minX": 7.08,
+   "maxX": 7.32,
+   "minZ": 4.38,
+   "maxZ": 4.62
+  },
+  {
+   "minX": 7.08,
+   "maxX": 7.32,
+   "minZ": 19.38,
+   "maxZ": 19.62
+  },
+  {
+   "minX": 7.08,
+   "maxX": 7.32,
+   "minZ": 34.38,
+   "maxZ": 34.62
+  },
+  {
+   "minX": 8.2,
+   "maxX": 10.2,
+   "minZ": -4.9,
+   "maxZ": -3.1
+  },
+  {
+   "minX": 8.2,
+   "maxX": 10.2,
+   "minZ": 23.1,
+   "maxZ": 24.9
+  },
+  {
+   "minX": 7.05,
+   "maxX": 7.35,
+   "minZ": -14.15,
+   "maxZ": -13.85
+  },
+  {
+   "minX": 7.05,
+   "maxX": 7.35,
+   "minZ": 13.85,
+   "maxZ": 14.15
+  },
+  {
+   "minX": 7.05,
+   "maxX": 7.35,
+   "minZ": 37.85,
+   "maxZ": 38.15
   }
  ],
  "colliders": [
@@ -994,19 +1054,6 @@
   },
   {
    "center": {
-    "x": 18.774,
-    "y": 1.607,
-    "z": -6.5
-   },
-   "half": {
-    "x": 0.219,
-    "y": 1.607,
-    "z": 0.219
-   },
-   "tag": "tree"
-  },
-  {
-   "center": {
     "x": 52.621,
     "y": 1.613,
     "z": 81.736
@@ -1197,19 +1244,6 @@
     "x": 0.232,
     "y": 1.702,
     "z": 0.232
-   },
-   "tag": "tree"
-  },
-  {
-   "center": {
-    "x": 18.198,
-    "y": 1.097,
-    "z": 32.759
-   },
-   "half": {
-    "x": 0.15,
-    "y": 1.097,
-    "z": 0.15
    },
    "tag": "tree"
   },
@@ -1431,19 +1465,6 @@
     "x": 0.142,
     "y": 1.043,
     "z": 0.142
-   },
-   "tag": "tree"
-  },
-  {
-   "center": {
-    "x": 10.528,
-    "y": 1.475,
-    "z": -0.684
-   },
-   "half": {
-    "x": 0.201,
-    "y": 1.475,
-    "z": 0.201
    },
    "tag": "tree"
   },
@@ -1732,6 +1753,175 @@
     "z": 1.15
    },
    "tag": "car"
+  },
+  {
+   "center": {
+    "x": 16.615,
+    "y": 8.5,
+    "z": -19.0
+   },
+   "half": {
+    "x": 6.115,
+    "y": 8.5,
+    "z": 6.23
+   },
+   "tag": "building"
+  },
+  {
+   "center": {
+    "x": 16.615,
+    "y": 8.5,
+    "z": -3.0
+   },
+   "half": {
+    "x": 6.115,
+    "y": 8.5,
+    "z": 6.23
+   },
+   "tag": "building"
+  },
+  {
+   "center": {
+    "x": 16.745,
+    "y": 12.5,
+    "z": 11.2
+   },
+   "half": {
+    "x": 6.245,
+    "y": 12.5,
+    "z": 7.53
+   },
+   "tag": "building"
+  },
+  {
+   "center": {
+    "x": 18.66,
+    "y": 14.0,
+    "z": 29.4
+   },
+   "half": {
+    "x": 8.16,
+    "y": 14.0,
+    "z": 10.32
+   },
+   "tag": "building"
+  },
+  {
+   "center": {
+    "x": 7.2,
+    "y": 0.45,
+    "z": -10.5
+   },
+   "half": {
+    "x": 0.12,
+    "y": 0.45,
+    "z": 0.12
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 7.2,
+    "y": 0.45,
+    "z": 4.5
+   },
+   "half": {
+    "x": 0.12,
+    "y": 0.45,
+    "z": 0.12
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 7.2,
+    "y": 0.45,
+    "z": 19.5
+   },
+   "half": {
+    "x": 0.12,
+    "y": 0.45,
+    "z": 0.12
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 7.2,
+    "y": 0.45,
+    "z": 34.5
+   },
+   "half": {
+    "x": 0.12,
+    "y": 0.45,
+    "z": 0.12
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 9.2,
+    "y": 0.26,
+    "z": -4
+   },
+   "half": {
+    "x": 1.0,
+    "y": 0.26,
+    "z": 0.9
+   },
+   "tag": "planter"
+  },
+  {
+   "center": {
+    "x": 9.2,
+    "y": 0.26,
+    "z": 24
+   },
+   "half": {
+    "x": 1.0,
+    "y": 0.26,
+    "z": 0.9
+   },
+   "tag": "planter"
+  },
+  {
+   "center": {
+    "x": 7.2,
+    "y": 3.5,
+    "z": -14
+   },
+   "half": {
+    "x": 0.12,
+    "y": 3.5,
+    "z": 0.12
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 7.2,
+    "y": 3.5,
+    "z": 14
+   },
+   "half": {
+    "x": 0.12,
+    "y": 3.5,
+    "z": 0.12
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 7.2,
+    "y": 3.5,
+    "z": 38
+   },
+   "half": {
+    "x": 0.12,
+    "y": 3.5,
+    "z": 0.12
+   },
+   "tag": "pole"
   }
  ],
  "props": [
@@ -2163,17 +2353,6 @@
   {
    "kind": "tree",
    "pos": {
-    "x": 18.774,
-    "y": 0,
-    "z": -6.5
-   },
-   "params": {
-    "s": 1.461
-   }
-  },
-  {
-   "kind": "tree",
-   "pos": {
     "x": 52.621,
     "y": 0,
     "z": 81.736
@@ -2334,17 +2513,6 @@
    },
    "params": {
     "s": 1.547
-   }
-  },
-  {
-   "kind": "tree",
-   "pos": {
-    "x": 18.198,
-    "y": 0,
-    "z": 32.759
-   },
-   "params": {
-    "s": 0.997
    }
   },
   {
@@ -2532,17 +2700,6 @@
    },
    "params": {
     "s": 0.948
-   }
-  },
-  {
-   "kind": "tree",
-   "pos": {
-    "x": 10.528,
-    "y": 0,
-    "z": -0.684
-   },
-   "params": {
-    "s": 1.341
    }
   },
   {
@@ -2751,7 +2908,7 @@
     "z": 30
    },
    "params": {
-    "from": -40,
+    "from": 42,
     "to": 100
    }
   },
@@ -2783,6 +2940,417 @@
     "door": true,
     "tailOn": true,
     "plate": "LAM-4712"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 10.5,
+    "y": 0,
+    "z": -18
+   },
+   "rotY": -1.570796,
+   "params": {
+    "model": "Building_Small_1"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 10.5,
+    "y": 0,
+    "z": -2
+   },
+   "rotY": -1.570796,
+   "params": {
+    "model": "Building_Small_1"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 10.5,
+    "y": 0,
+    "z": 11.2
+   },
+   "rotY": -1.570796,
+   "params": {
+    "model": "Building_Medium_2_001"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 10.5,
+    "y": 0,
+    "z": 28.4
+   },
+   "rotY": -1.570796,
+   "params": {
+    "model": "Building_Large_2"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": -22.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": -19.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": -16.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": -13.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": -10.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": -7.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": -4.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": -1.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": 1.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": 4.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": 7.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": 10.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": 13.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": 16.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": 19.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": 22.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": 25.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": 28.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": 31.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": 34.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": 37.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 8.35,
+    "y": 0.0,
+    "z": 40.5
+   },
+   "params": {
+    "model": "Sidewalk_Straight_3m"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 7.2,
+    "y": 0,
+    "z": -10.5
+   },
+   "params": {
+    "model": "Prop_Bollard"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 7.2,
+    "y": 0,
+    "z": 4.5
+   },
+   "params": {
+    "model": "Prop_Bollard"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 7.2,
+    "y": 0,
+    "z": 19.5
+   },
+   "params": {
+    "model": "Prop_Bollard"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 7.2,
+    "y": 0,
+    "z": 34.5
+   },
+   "params": {
+    "model": "Prop_Bollard"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 9.2,
+    "y": 0,
+    "z": -4
+   },
+   "params": {
+    "model": "Sidewalk_Planter"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 9.2,
+    "y": 0,
+    "z": 24
+   },
+   "params": {
+    "model": "Sidewalk_Planter"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 1.8,
+    "y": 0.004,
+    "z": 2.0
+   },
+   "params": {
+    "model": "Prop_ManholeCover"
+   }
+  },
+  {
+   "kind": "model",
+   "pos": {
+    "x": 1.8,
+    "y": 0.004,
+    "z": 26.0
+   },
+   "params": {
+    "model": "Prop_ManholeCover"
+   }
+  },
+  {
+   "kind": "streetlight",
+   "pos": {
+    "x": 7.2,
+    "y": 0,
+    "z": -14
+   },
+   "params": {
+    "dir": -1
+   }
+  },
+  {
+   "kind": "streetlight",
+   "pos": {
+    "x": 7.2,
+    "y": 0,
+    "z": 14
+   },
+   "params": {
+    "dir": -1
+   }
+  },
+  {
+   "kind": "streetlight",
+   "pos": {
+    "x": 7.2,
+    "y": 0,
+    "z": 38
+   },
+   "params": {
+    "dir": -1
    }
   }
  ],

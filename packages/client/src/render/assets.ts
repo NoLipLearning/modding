@@ -1,12 +1,14 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /**
- * glTF models unpacked into `public/packs/` by `npm run assets:import`. They are optional: the
- * folder is gitignored, so a missing file only logs a warning and the procedural scene stays as is.
+ * Models unpacked into `public/packs/` by `npm run assets:import`. They are optional: the folder is
+ * gitignored, so a missing file only logs a warning and the code-built scene stays as it was.
  */
-export const ASSET_URLS = {
-  buildingSmall: 'packs/downtown-city/Exports/glTF (Godot)/Building_Small_1.gltf',
+export const PACKS = {
+  city: 'packs/downtown-city/Exports/glTF (Godot)/',
+  characters: 'packs/base-characters/Base Characters/Godot - UE/',
+  animations: 'packs/animation-library/Unreal-Godot/',
 } as const;
 
 export type AssetStatus = 'loading' | 'loaded' | 'missing';
@@ -14,27 +16,69 @@ export type AssetStatus = 'loading' | 'loaded' | 'missing';
 export const assetStatus: Record<string, AssetStatus> = {};
 
 const loader = new GLTFLoader();
+const cache = new Map<string, Promise<GLTF | null>>();
 
-/** Loads a glTF scene; resolves null (with a console warning) if the file is absent or broken. */
-export async function loadModel(url: string, maxAniso: number): Promise<THREE.Group | null> {
-  assetStatus[url] = 'loading';
-  try {
-    const gltf = await loader.loadAsync(encodeURI(url));
-    gltf.scene.traverse((o) => {
+/** Loads a glTF once per URL; resolves null (with a console warning) if it is absent or broken. */
+export function loadGltf(url: string): Promise<GLTF | null> {
+  let p = cache.get(url);
+  if (!p) {
+    assetStatus[url] = 'loading';
+    p = loader.loadAsync(encodeURI(url)).then(
+      (gltf) => {
+        assetStatus[url] = 'loaded';
+        return gltf;
+      },
+      (e: unknown) => {
+        assetStatus[url] = 'missing';
+        console.warn(`asset not loaded (${url}); run \`npm run assets:import\`.`, e);
+        return null;
+      },
+    );
+    cache.set(url, p);
+  }
+  return p;
+}
+
+function forEachMaterial(root: THREE.Object3D, f: (m: THREE.MeshStandardMaterial) => void): void {
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    for (const mat of Array.isArray(m.material) ? m.material : [m.material])
+      f(mat as THREE.MeshStandardMaterial);
+  });
+}
+
+export function setAnisotropy(root: THREE.Object3D, maxAniso: number): void {
+  forEachMaterial(root, (m) => {
+    for (const tex of [m.map, m.normalMap, m.roughnessMap, m.metalnessMap, m.emissiveMap])
+      if (tex) tex.anisotropy = maxAniso;
+  });
+}
+
+const prepared = new WeakSet<THREE.Object3D>();
+
+/**
+ * A copy of a Downtown City kit piece (e.g. `Building_Small_1`) that casts and receives shadows.
+ * The kit's fake-interior window materials glow so facades read at night.
+ */
+export async function loadCityModel(name: string, maxAniso: number): Promise<THREE.Group | null> {
+  const gltf = await loadGltf(`${PACKS.city}${name}.gltf`);
+  if (!gltf) return null;
+  const src = gltf.scene;
+  if (!prepared.has(src)) {
+    prepared.add(src);
+    src.traverse((o) => {
       const m = o as THREE.Mesh;
-      if (!m.isMesh) return;
-      m.castShadow = m.receiveShadow = true;
-      for (const mat of Array.isArray(m.material) ? m.material : [m.material]) {
-        const std = mat as THREE.MeshStandardMaterial;
-        for (const tex of [std.map, std.normalMap, std.roughnessMap, std.emissiveMap])
-          if (tex) tex.anisotropy = maxAniso;
+      if (m.isMesh) m.castShadow = m.receiveShadow = true;
+    });
+    forEachMaterial(src, (m) => {
+      if (/FakeInterior/.test(m.name) && m.map) {
+        m.emissive.set(0xffffff);
+        m.emissiveMap = m.map;
+        m.emissiveIntensity = 0.9;
       }
     });
-    assetStatus[url] = 'loaded';
-    return gltf.scene;
-  } catch (e) {
-    assetStatus[url] = 'missing';
-    console.warn(`asset not loaded (${url}); run \`npm run assets:import\`.`, e);
-    return null;
+    setAnisotropy(src, maxAniso);
   }
+  return src.clone();
 }

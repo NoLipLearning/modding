@@ -12,6 +12,19 @@ describe('content files', () => {
     }
   });
 
+  test('city-kit models in route9 name a model, and every building has player collision', () => {
+    const parsed = LevelSchema.parse(level);
+    const models = parsed.props.filter((p) => p.kind === 'model');
+    expect(models.length).toBeGreaterThan(0);
+    for (const m of models) expect(typeof m.params?.model, JSON.stringify(m.pos)).toBe('string');
+    for (const b of models.filter((m) => String(m.params?.model).startsWith('Building_'))) {
+      const covered = parsed.solids.some(
+        (s) => b.pos.x >= s.minX && b.pos.x <= s.maxX && b.pos.z >= s.minZ && b.pos.z <= s.maxZ,
+      );
+      expect(covered, `solid for building at z=${b.pos.z}`).toBe(true);
+    }
+  });
+
   test('traffic-stop incident parses and intent odds sum to 1', () => {
     const parsed = IncidentSchema.parse(incident);
     const sum = parsed.intents.fight + parsed.intents.comply + parsed.intents.flee;
