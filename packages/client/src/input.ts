@@ -7,8 +7,6 @@ import type { Wheel } from './hud/wheel';
 
 /** Holding Q (or the middle mouse button) longer than this opens the wheel; a shorter tap gives the smart default. */
 const HOLD_MS = 180;
-/** Released this fast with nothing picked still counts as a tap. */
-const TAP_MS = 350;
 
 export type WheelHooks = { wheel: Wheel; world: () => World | null; smart: () => CommandId | null };
 
@@ -31,19 +29,29 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
   let qHeld = false;
   let qAt = 0;
 
-  const wheelDown = () => {
+  let shown = false;
+  const wheelDown = (at: number) => {
     if (qHeld) return;
     qHeld = true;
-    qAt = performance.now();
+    shown = false;
+    qAt = at;
   };
+  /**
+   * Q released. A tap gives the smart default. So does opening the wheel and letting go
+   * without touching it (on a slow machine a frame can open the wheel during a tap).
+   * Moving the cursor and releasing in the centre cancels; a slice already picked with a
+   * click or number key closed the wheel, and nothing more is issued.
+   */
   const wheelUp = () => {
     if (!qHeld) return;
     qHeld = false;
     const w = wh.world();
     if (!w) return wh.wheel.close();
-    // A quick press is a tap even if a slow frame already opened the wheel (nothing picked yet).
-    const quick = performance.now() - qAt < TAP_MS && wh.wheel.hover === null;
-    const id = wh.wheel.open && !quick ? wh.wheel.release(w) : (wh.wheel.close(), wh.smart());
+    let id: CommandId | null = null;
+    if (!shown || (wh.wheel.open && !wh.wheel.touched && wh.wheel.hover === null)) {
+      wh.wheel.close();
+      id = wh.smart();
+    } else if (wh.wheel.open) id = wh.wheel.release(w);
     if (id) command = id;
   };
 
@@ -75,7 +83,7 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
     if (!locked()) requestLock();
     if (e.button === 1) {
       e.preventDefault();
-      wheelDown();
+      wheelDown(e.timeStamp);
       return;
     }
     if (wh.wheel.open) {
@@ -109,7 +117,7 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
     keys.add(e.code);
     if (e.repeat || paused) return;
-    if (e.code === 'KeyQ') return wheelDown();
+    if (e.code === 'KeyQ') return wheelDown(e.timeStamp);
     if (wh.wheel.open) {
       const w = wh.world();
       const m = /^Digit([1-8])$/.exec(e.code);
@@ -173,7 +181,10 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
     /** Per frame: opens the wheel once Q has been held long enough. */
     tick(dt: number) {
       const w = wh.world();
-      if (qHeld && !wh.wheel.open && performance.now() - qAt > HOLD_MS) wh.wheel.show();
+      if (qHeld && !shown && performance.now() - qAt > HOLD_MS) {
+        shown = true;
+        wh.wheel.show();
+      }
       if (w) wh.wheel.update(w, dt);
     },
     /** Recoil kick when the officer fires (the sim owns spread; the client owns where you look). */

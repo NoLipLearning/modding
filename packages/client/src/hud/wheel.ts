@@ -54,6 +54,8 @@ export function createWheel() {
   let cy = 0;
   let hover: number | null = null;
   let dwell = 0;
+  /** Set once the player moves the cursor or changes page; an untouched wheel releases as a tap. */
+  let touched = false;
 
   const resetCursor = () => {
     cx = 0;
@@ -67,6 +69,7 @@ export function createWheel() {
     const s = slices(w, page)[i];
     if (!s || !s.enabled) return null;
     if (s.kind === 'page') {
+      touched = true;
       page = s.page;
       resetCursor();
       return null;
@@ -85,8 +88,12 @@ export function createWheel() {
     get hover() {
       return hover;
     },
+    get touched() {
+      return touched;
+    },
     show() {
       open = true;
+      touched = false;
       page = 'top';
       resetCursor();
     },
@@ -94,6 +101,7 @@ export function createWheel() {
       open = false;
     },
     move(dx: number, dy: number) {
+      if (dx || dy) touched = true;
       cx += dx;
       cy += dy;
       const l = Math.hypot(cx, cy);

@@ -50,9 +50,7 @@ test('the Talk sub-wheel opens from the top wheel and asks a question', async ({
   await expect
     .poll(() =>
       page.evaluate(() =>
-        window.__ci
-          .world()
-          .events.some((e) => e.type === 'cmd' && (e as { id?: string }).id === 'weapons'),
+        window.__ci.world().events.some((e) => e.type === 'cmd' && (e as { id?: string }).id === 'weapons'),
       ),
     )
     .toBe(true);
@@ -73,5 +71,26 @@ test('tapping Q gives the smart default, and the hint bar shows cues', async ({ 
   expect(await page.evaluate(() => window.__ci.wheel().open)).toBe(false);
   await page.waitForTimeout(400);
   await page.screenshot({ path: 'test-results/wheel-hintbar.png' });
+  expect(errors).toEqual([]);
+});
+
+test('holding Q and letting go without touching the wheel gives the default order', async ({
+  page,
+  errors,
+}) => {
+  // Same as a tap on a slow machine, where a frame can open the wheel mid-tap.
+  await openGame(page);
+  await standingDriver(page);
+  await page.keyboard.down('KeyQ');
+  await expect.poll(() => page.evaluate(() => window.__ci.wheel().open)).toBe(true);
+  await page.waitForTimeout(500);
+  await page.keyboard.up('KeyQ');
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        window.__ci.world().events.some((e) => e.type === 'cmd' && (e as { id?: string }).id === 'hands'),
+      ),
+    )
+    .toBe(true);
   expect(errors).toEqual([]);
 });
