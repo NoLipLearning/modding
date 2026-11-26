@@ -1,0 +1,664 @@
+{
+ "version": 1,
+ "id": "apartment",
+ "bounds": {
+  "minX": -3,
+  "maxX": 15,
+  "minZ": -2.2,
+  "maxZ": 12
+ },
+ "solids": [],
+ "colliders": [],
+ "props": [],
+ "doors": [
+  {
+   "id": "frontDoor",
+   "hinge": {
+    "x": 1.5,
+    "y": 0,
+    "z": 0
+   },
+   "width": 0.9,
+   "rotY": 0,
+   "openAngle": -1.570796,
+   "kind": "door"
+  },
+  {
+   "id": "bedroomDoor",
+   "hinge": {
+    "x": 3.6,
+    "y": 0,
+    "z": 5
+   },
+   "width": 0.9,
+   "rotY": 0,
+   "openAngle": -1.570796,
+   "kind": "door"
+  },
+  {
+   "id": "bathroomDoor",
+   "hinge": {
+    "x": 5.2,
+    "y": 0,
+    "z": 5
+   },
+   "width": 0.7,
+   "rotY": 0,
+   "openAngle": -1.570796,
+   "open": true,
+   "kind": "door"
+  },
+  {
+   "id": "backroomDoor",
+   "hinge": {
+    "x": 8.2,
+    "y": 0,
+    "z": 5
+   },
+   "width": 0.9,
+   "rotY": 0,
+   "openAngle": -1.570796,
+   "kind": "door"
+  },
+  {
+   "id": "backDoor",
+   "hinge": {
+    "x": 10,
+    "y": 0,
+    "z": 7
+   },
+   "width": 0.9,
+   "rotY": -1.570796,
+   "openAngle": 1.570796,
+   "kind": "door"
+  }
+ ],
+ "points": {
+  "playerStart": {
+   "x": 1.95,
+   "y": 0,
+   "z": -1.3
+  },
+  "suspectStart": {
+   "x": 4.4,
+   "y": 0,
+   "z": 2.9
+  },
+  "menuCam": {
+   "x": 5.6,
+   "y": 1.65,
+   "z": 0.5
+  },
+  "menuLook": {
+   "x": 0.5,
+   "y": 1,
+   "z": 4.5
+  }
+ },
+ "env": {
+  "background": "#020307",
+  "fog": {
+   "color": "#05070c",
+   "density": 0.02
+  },
+  "hemi": {
+   "sky": "#1c2230",
+   "ground": "#060606",
+   "intensity": 0.35
+  },
+  "moon": {
+   "color": "#6c7fa8",
+   "intensity": 0.25,
+   "pos": {
+    "x": -30,
+    "y": 40,
+    "z": -20
+   }
+  }
+ },
+ "lights": [
+  {
+   "id": "livingLamp",
+   "kind": "point",
+   "color": "#ffc98a",
+   "intensity": 26,
+   "range": 9,
+   "pos": {
+    "x": 2.6,
+    "y": 2.3,
+    "z": 2.6
+   },
+   "shadow": true
+  },
+  {
+   "id": "kitchenLight",
+   "kind": "point",
+   "color": "#dfe8ff",
+   "intensity": 20,
+   "range": 7,
+   "pos": {
+    "x": 8,
+    "y": 2.45,
+    "z": 2.4
+   },
+   "shadow": true
+  },
+  {
+   "id": "hallLightWest",
+   "kind": "point",
+   "color": "#fff2d6",
+   "intensity": 14,
+   "range": 7,
+   "pos": {
+    "x": 0,
+    "y": 2.45,
+    "z": -1.1
+   }
+  },
+  {
+   "id": "hallLightEast",
+   "kind": "point",
+   "color": "#fff2d6",
+   "intensity": 14,
+   "range": 7,
+   "pos": {
+    "x": 9,
+    "y": 2.45,
+    "z": -1.1
+   }
+  },
+  {
+   "id": "backDoorLight",
+   "kind": "point",
+   "color": "#ffb070",
+   "intensity": 30,
+   "range": 10,
+   "pos": {
+    "x": 10.4,
+    "y": 2.6,
+    "z": 7.45
+   }
+  }
+ ],
+ "ground": "plain",
+ "interior": {
+  "height": 2.6,
+  "ceiling": true,
+  "walls": [
+   {
+    "from": {
+     "x": -3,
+     "z": -2.2
+    },
+    "to": {
+     "x": 13,
+     "z": -2.2
+    }
+   },
+   {
+    "from": {
+     "x": -3,
+     "z": -2.2
+    },
+    "to": {
+     "x": -3,
+     "z": 0
+    }
+   },
+   {
+    "from": {
+     "x": 13,
+     "z": -2.2
+    },
+    "to": {
+     "x": 13,
+     "z": 0
+    }
+   },
+   {
+    "from": {
+     "x": -3,
+     "z": 0
+    },
+    "to": {
+     "x": 13,
+     "z": 0
+    },
+    "openings": [
+     {
+      "at": 4.5,
+      "width": 0.9,
+      "kind": "door"
+     }
+    ]
+   },
+   {
+    "from": {
+     "x": 0,
+     "z": 0
+    },
+    "to": {
+     "x": 0,
+     "z": 9
+    }
+   },
+   {
+    "from": {
+     "x": 0,
+     "z": 9
+    },
+    "to": {
+     "x": 10,
+     "z": 9
+    },
+    "openings": [
+     {
+      "at": 1.5,
+      "width": 1.2,
+      "kind": "window"
+     },
+     {
+      "at": 6,
+      "width": 0.6,
+      "kind": "window",
+      "sill": 1.5
+     }
+    ]
+   },
+   {
+    "from": {
+     "x": 10,
+     "z": 0
+    },
+    "to": {
+     "x": 10,
+     "z": 9
+    },
+    "openings": [
+     {
+      "at": 1.5,
+      "width": 1.2,
+      "kind": "window"
+     },
+     {
+      "at": 7,
+      "width": 0.9,
+      "kind": "door"
+     }
+    ]
+   },
+   {
+    "from": {
+     "x": 6,
+     "z": 0
+    },
+    "to": {
+     "x": 6,
+     "z": 5
+    },
+    "openings": [
+     {
+      "at": 1,
+      "width": 2.2,
+      "kind": "gap",
+      "top": 2.3
+     }
+    ]
+   },
+   {
+    "from": {
+     "x": 0,
+     "z": 5
+    },
+    "to": {
+     "x": 10,
+     "z": 5
+    },
+    "openings": [
+     {
+      "at": 3.6,
+      "width": 0.9,
+      "kind": "door"
+     },
+     {
+      "at": 5.2,
+      "width": 0.7,
+      "kind": "door"
+     },
+     {
+      "at": 8.2,
+      "width": 0.9,
+      "kind": "door"
+     }
+    ]
+   },
+   {
+    "from": {
+     "x": 5,
+     "z": 5
+    },
+    "to": {
+     "x": 5,
+     "z": 9
+    }
+   },
+   {
+    "from": {
+     "x": 7.5,
+     "z": 5
+    },
+    "to": {
+     "x": 7.5,
+     "z": 9
+    }
+   }
+  ],
+  "floors": [
+   {
+    "area": {
+     "minX": -3,
+     "maxX": 13,
+     "minZ": -2.2,
+     "maxZ": 0
+    },
+    "kind": "carpet",
+    "color": "#7c6f86"
+   },
+   {
+    "area": {
+     "minX": 0,
+     "maxX": 6,
+     "minZ": 0,
+     "maxZ": 5
+    },
+    "kind": "wood"
+   },
+   {
+    "area": {
+     "minX": 6,
+     "maxX": 10,
+     "minZ": 0,
+     "maxZ": 5
+    },
+    "kind": "tile"
+   },
+   {
+    "area": {
+     "minX": 0,
+     "maxX": 5,
+     "minZ": 5,
+     "maxZ": 9
+    },
+    "kind": "carpet"
+   },
+   {
+    "area": {
+     "minX": 5,
+     "maxX": 7.5,
+     "minZ": 5,
+     "maxZ": 9
+    },
+    "kind": "tile"
+   },
+   {
+    "area": {
+     "minX": 7.5,
+     "maxX": 10,
+     "minZ": 5,
+     "maxZ": 9
+    },
+    "kind": "wood"
+   }
+  ],
+  "rooms": [
+   {
+    "id": "hall",
+    "name": "Building hallway",
+    "areas": [
+     {
+      "minX": -3,
+      "maxX": 13,
+      "minZ": -2.2,
+      "maxZ": 0
+     }
+    ]
+   },
+   {
+    "id": "living",
+    "name": "Living room",
+    "areas": [
+     {
+      "minX": 0,
+      "maxX": 6,
+      "minZ": 0,
+      "maxZ": 5
+     }
+    ]
+   },
+   {
+    "id": "kitchen",
+    "name": "Kitchen",
+    "areas": [
+     {
+      "minX": 6,
+      "maxX": 10,
+      "minZ": 0,
+      "maxZ": 5
+     }
+    ]
+   },
+   {
+    "id": "bedroom",
+    "name": "Bedroom",
+    "areas": [
+     {
+      "minX": 0,
+      "maxX": 5,
+      "minZ": 5,
+      "maxZ": 9
+     }
+    ]
+   },
+   {
+    "id": "bathroom",
+    "name": "Bathroom",
+    "areas": [
+     {
+      "minX": 5,
+      "maxX": 7.5,
+      "minZ": 5,
+      "maxZ": 9
+     }
+    ]
+   },
+   {
+    "id": "backroom",
+    "name": "Back room",
+    "areas": [
+     {
+      "minX": 7.5,
+      "maxX": 10,
+      "minZ": 5,
+      "maxZ": 9
+     }
+    ]
+   }
+  ],
+  "furniture": [
+   {
+    "kind": "sofa",
+    "pos": {
+     "x": 2.6,
+     "y": 0,
+     "z": 2.3
+    }
+   },
+   {
+    "kind": "table",
+    "pos": {
+     "x": 2.6,
+     "y": 0,
+     "z": 3.5
+    }
+   },
+   {
+    "kind": "armchair",
+    "pos": {
+     "x": 0.55,
+     "y": 0,
+     "z": 3.6
+    },
+    "rotY": 1.570796
+   },
+   {
+    "kind": "shelf",
+    "pos": {
+     "x": 0.24,
+     "y": 0,
+     "z": 1.2
+    },
+    "rotY": 1.570796
+   },
+   {
+    "kind": "dresser",
+    "pos": {
+     "x": 2.6,
+     "y": 0,
+     "z": 4.68
+    },
+    "rotY": 3.141593
+   },
+   {
+    "kind": "tv",
+    "pos": {
+     "x": 2.6,
+     "y": 0.9,
+     "z": 4.78
+    },
+    "rotY": 3.141593
+   },
+   {
+    "kind": "counter",
+    "pos": {
+     "x": 9.63,
+     "y": 0,
+     "z": 3.0
+    },
+    "rotY": -1.570796
+   },
+   {
+    "kind": "fridge",
+    "pos": {
+     "x": 9.59,
+     "y": 0,
+     "z": 0.45
+    },
+    "rotY": -1.570796
+   },
+   {
+    "kind": "stove",
+    "pos": {
+     "x": 8.0,
+     "y": 0,
+     "z": 0.38
+    }
+   },
+   {
+    "kind": "table",
+    "pos": {
+     "x": 7.6,
+     "y": 0,
+     "z": 3.0
+    }
+   },
+   {
+    "kind": "chair",
+    "pos": {
+     "x": 7.05,
+     "y": 0,
+     "z": 3.0
+    },
+    "rotY": 1.570796
+   },
+   {
+    "kind": "chair",
+    "pos": {
+     "x": 8.15,
+     "y": 0,
+     "z": 3.0
+    },
+    "rotY": -1.570796
+   },
+   {
+    "kind": "bed",
+    "pos": {
+     "x": 1.09,
+     "y": 0,
+     "z": 7.4
+    },
+    "rotY": 1.570796
+   },
+   {
+    "kind": "dresser",
+    "pos": {
+     "x": 4.0,
+     "y": 0,
+     "z": 8.68
+    },
+    "rotY": 3.141593
+   },
+   {
+    "kind": "bathtub",
+    "pos": {
+     "x": 6.3,
+     "y": 0,
+     "z": 8.565
+    }
+   },
+   {
+    "kind": "toilet",
+    "pos": {
+     "x": 7.09,
+     "y": 0,
+     "z": 5.9
+    },
+    "rotY": -1.570796
+   },
+   {
+    "kind": "sink",
+    "pos": {
+     "x": 5.3,
+     "y": 0,
+     "z": 6.4
+    },
+    "rotY": 1.570796
+   },
+   {
+    "kind": "shelf",
+    "pos": {
+     "x": 8.9,
+     "y": 0,
+     "z": 8.76
+    },
+    "rotY": 3.141593
+   },
+   {
+    "kind": "table",
+    "pos": {
+     "x": 8.4,
+     "y": 0,
+     "z": 6.4
+    }
+   },
+   {
+    "kind": "chair",
+    "pos": {
+     "x": 8.4,
+     "y": 0,
+     "z": 7.0
+    },
+    "rotY": 3.141593
+   }
+  ]
+ }
+}

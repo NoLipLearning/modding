@@ -1,6 +1,13 @@
 import type { DriverMode, PlayerInput, TwistMode, World } from '@ci/sim';
 
-type StartOpts = { seed?: number; driverMode?: DriverMode; twists?: TwistMode };
+export type StartOpts = {
+  seed?: number;
+  driverMode?: DriverMode;
+  twists?: TwistMode;
+  /** Test only: run the selected call on another level, with the suspect on foot at `suspectAt`. */
+  levelId?: string;
+  suspectAt?: string;
+};
 
 export type DebugHost = {
   mode(): string;

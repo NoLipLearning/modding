@@ -42,8 +42,76 @@ const LightS = z.object({
 });
 export type LevelLight = z.infer<typeof LightS>;
 
-export const SurfaceS = z.enum(['grass', 'road', 'gravel', 'concrete', 'wood']);
+export const SurfaceS = z.enum(['grass', 'road', 'gravel', 'concrete', 'wood', 'carpet', 'tile']);
 export type Surface = z.infer<typeof SurfaceS>;
+
+const XZ = z.object({ x: z.number(), z: z.number() });
+/**
+ * A gap in a wall, `at` metres from the wall's `from` end. Doors and gaps leave the wall open up
+ * to `top`; windows keep it closed to walking but let sight and bullets through between `sill` and `top`.
+ */
+const OpeningS = z.object({
+  at: z.number().min(0),
+  width: z.number().positive(),
+  kind: z.enum(['door', 'gap', 'window']),
+  sill: z.number().min(0).optional(),
+  top: z.number().positive().optional(),
+});
+/** A straight wall, along X or along Z (from and to share one coordinate). */
+const WallS = z
+  .object({
+    from: XZ,
+    to: XZ,
+    thick: z.number().positive().optional(),
+    height: z.number().positive().optional(),
+    openings: z.array(OpeningS).optional(),
+    color: ColorS.optional(),
+  })
+  .refine((w) => w.from.x === w.to.x || w.from.z === w.to.z, 'walls must run along X or Z');
+export const FURNITURE_KINDS = [
+  'sofa',
+  'armchair',
+  'table',
+  'chair',
+  'bed',
+  'counter',
+  'fridge',
+  'stove',
+  'tv',
+  'shelf',
+  'dresser',
+  'toilet',
+  'bathtub',
+  'sink',
+] as const;
+const FurnitureS = z.object({
+  kind: z.enum(FURNITURE_KINDS),
+  pos: Vec3S,
+  /** Turns in quarter turns only (0, ±π/2, π); anything else is rounded to the nearest. */
+  rotY: z.number().optional(),
+  color: ColorS.optional(),
+});
+/** Rooms, walls, floors and furniture of a building's inside (Phase 2 interior kit). */
+const InteriorS = z.object({
+  /** Ceiling height for walls that don't set their own. */
+  height: z.number().positive(),
+  ceiling: z.boolean(),
+  walls: z.array(WallS),
+  floors: z.array(
+    z.object({
+      area: Aabb2S,
+      kind: z.enum(['wood', 'carpet', 'tile', 'concrete']),
+      color: ColorS.optional(),
+    }),
+  ),
+  /** Named areas for room clearing; a room can be several boxes (an L-shaped hall). */
+  rooms: z.array(z.object({ id: z.string(), name: z.string(), areas: z.array(Aabb2S).min(1) })),
+  furniture: z.array(FurnitureS),
+});
+export type Interior = z.infer<typeof InteriorS>;
+export type Wall = z.infer<typeof WallS>;
+export type Furniture = z.infer<typeof FurnitureS>;
+export type FurnitureKind = (typeof FURNITURE_KINDS)[number];
 
 /** Current level file version. Older files are upgraded by `loadLevel`. */
 export const LEVEL_VERSION = 1;
@@ -88,6 +156,9 @@ export const LevelSchema = z.object({
   /** Ground materials for footsteps; first area that contains the point wins, else grass. */
   surfaces: z.array(z.object({ kind: SurfaceS, area: Aabb2S })).optional(),
   lights: z.array(LightS).optional(),
+  /** What's drawn under everything: the original roadside scene (default) or a plain lot. */
+  ground: z.enum(['route', 'plain']).optional(),
+  interior: InteriorS.optional(),
 });
 
 const Range = z.tuple([z.number(), z.number()]);

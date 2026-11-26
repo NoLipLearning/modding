@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Level, LevelEnv } from '@ci/shared';
 import { loadCityModel } from './assets';
 import { buildCar, type CarParams, type CarView } from './car';
+import { buildInterior } from './interiorView';
 import { mesh, noiseTex, std } from './materials';
 
 export type LevelView = {
@@ -51,36 +52,51 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
   moon.position.set(env.moon.pos.x, env.moon.pos.y, env.moon.pos.z);
   root.add(moon);
 
-  const grassMap = noiseTex(28, 36, 22, 26, 256, 0, maxAniso);
-  grassMap.repeat.set(60, 60);
-  mesh(
-    new THREE.PlaneGeometry(320, 320),
-    new THREE.MeshStandardMaterial({ map: grassMap, roughness: 1, color: 0x9aa08f }),
-    V(0, -0.01, 30),
-    root,
-    false,
-  ).rotation.x = -Math.PI / 2;
-  const roadMap = noiseTex(44, 44, 46, 34, 512, 40, maxAniso);
-  roadMap.repeat.set(2, 50);
-  mesh(
-    new THREE.PlaneGeometry(8.4, 260),
-    new THREE.MeshStandardMaterial({ map: roadMap, roughness: 0.92, color: 0xb8b8b8 }),
-    V(0, 0, 30),
-    root,
-    false,
-  ).rotation.x = -Math.PI / 2;
-  const gravelMap = noiseTex(58, 54, 48, 60, 256, 0, maxAniso);
-  gravelMap.repeat.set(2, 80);
-  const gravel = new THREE.MeshStandardMaterial({ map: gravelMap, roughness: 1, color: 0x9a958c });
-  for (const sx of [-1, 1])
-    mesh(new THREE.PlaneGeometry(2.6, 260), gravel, V(sx * 5.5, 0.002, 30), root, false).rotation.x =
-      -Math.PI / 2;
-  const paintY = std(0xc9a12a, 0.55);
-  const paintW = std(0xcfd2d6, 0.6);
-  for (let z = -95; z < 160; z += 6)
-    mesh(new THREE.PlaneGeometry(0.12, 3), paintY, V(0, 0.006, z), root, false).rotation.x = -Math.PI / 2;
-  for (const ex of [-4.05, 4.05])
-    mesh(new THREE.PlaneGeometry(0.12, 260), paintW, V(ex, 0.006, 30), root, false).rotation.x = -Math.PI / 2;
+  if ((level.ground ?? 'route') === 'route') {
+    const grassMap = noiseTex(28, 36, 22, 26, 256, 0, maxAniso);
+    grassMap.repeat.set(60, 60);
+    mesh(
+      new THREE.PlaneGeometry(320, 320),
+      new THREE.MeshStandardMaterial({ map: grassMap, roughness: 1, color: 0x9aa08f }),
+      V(0, -0.01, 30),
+      root,
+      false,
+    ).rotation.x = -Math.PI / 2;
+    const roadMap = noiseTex(44, 44, 46, 34, 512, 40, maxAniso);
+    roadMap.repeat.set(2, 50);
+    mesh(
+      new THREE.PlaneGeometry(8.4, 260),
+      new THREE.MeshStandardMaterial({ map: roadMap, roughness: 0.92, color: 0xb8b8b8 }),
+      V(0, 0, 30),
+      root,
+      false,
+    ).rotation.x = -Math.PI / 2;
+    const gravelMap = noiseTex(58, 54, 48, 60, 256, 0, maxAniso);
+    gravelMap.repeat.set(2, 80);
+    const gravel = new THREE.MeshStandardMaterial({ map: gravelMap, roughness: 1, color: 0x9a958c });
+    for (const sx of [-1, 1])
+      mesh(new THREE.PlaneGeometry(2.6, 260), gravel, V(sx * 5.5, 0.002, 30), root, false).rotation.x =
+        -Math.PI / 2;
+    const paintY = std(0xc9a12a, 0.55);
+    const paintW = std(0xcfd2d6, 0.6);
+    for (let z = -95; z < 160; z += 6)
+      mesh(new THREE.PlaneGeometry(0.12, 3), paintY, V(0, 0.006, z), root, false).rotation.x = -Math.PI / 2;
+    for (const ex of [-4.05, 4.05])
+      mesh(new THREE.PlaneGeometry(0.12, 260), paintW, V(ex, 0.006, 30), root, false).rotation.x =
+        -Math.PI / 2;
+  } else {
+    // A plain dark lot around a building.
+    const lot = noiseTex(40, 42, 36, 18, 256, 8, maxAniso);
+    lot.repeat.set(40, 40);
+    mesh(
+      new THREE.PlaneGeometry(200, 200),
+      new THREE.MeshStandardMaterial({ map: lot, roughness: 1, color: 0x8a8a82 }),
+      V((level.bounds.minX + level.bounds.maxX) / 2, -0.01, (level.bounds.minZ + level.bounds.maxZ) / 2),
+      root,
+      false,
+    ).rotation.x = -Math.PI / 2;
+  }
+  buildInterior(level, root, maxAniso);
 
   const flickers: THREE.MeshStandardMaterial[] = [];
   const shadowLights: (THREE.SpotLight | THREE.PointLight)[] = [];

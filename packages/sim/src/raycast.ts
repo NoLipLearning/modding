@@ -1,4 +1,5 @@
-import { dot, normalize, sub, type Vec3, type Zone } from '@ci/shared';
+import { dot, levelGeometry, normalize, sub, type Vec3, type Zone } from '@ci/shared';
+import { doorSegment } from './doors';
 import { applyT, forwardKinematics, hitVolumes, type Skeleton } from './skeleton';
 import type { Frame, World } from './types';
 import { ragdollSkeleton } from './ragdoll/skeleton';
@@ -87,6 +88,37 @@ export function driverSkeletonFromFrame(fd: Frame['driver']): Skeleton {
   return fd.ragdoll ? ragdollSkeleton(fd.ragdoll) : forwardKinematics(fd.pose, fd.pos, fd.yaw);
 }
 
+/** Door panels are this tall (matches the rendered door). */
+export const DOOR_HEIGHT = 2.05;
+
+/** Ray vs a vertical panel standing on segment a-b (XZ), from y = 0 to `h`. Either face counts. */
+function rayPanel(ro: Vec3, rd: Vec3, a: Vec3, b: Vec3, h: number): { t: number; n: Vec3 } | null {
+  const ex = b.x - a.x;
+  const ez = b.z - a.z;
+  let n = { x: -ez, y: 0, z: ex };
+  const nl = Math.hypot(n.x, n.z);
+  if (nl < 1e-9) return null;
+  n = { x: n.x / nl, y: 0, z: n.z / nl };
+  const den = rd.x * n.x + rd.z * n.z;
+  if (Math.abs(den) < 1e-9) return null;
+  const t = ((a.x - ro.x) * n.x + (a.z - ro.z) * n.z) / den;
+  if (t < 0) return null;
+  const p = at(ro, rd, t);
+  if (p.y < 0 || p.y > h) return null;
+  const k = ((p.x - a.x) * ex + (p.z - a.z) * ez) / (ex * ex + ez * ez);
+  if (k < 0 || k > 1) return null;
+  return { t, n: den > 0 ? { x: -n.x, y: 0, z: -n.z } : n };
+}
+
+/** True when nothing solid (walls, closed doors, furniture, cars) is between two points. */
+export function lineOfSight(world: World, from: Vec3, to: Vec3): boolean {
+  const d = sub(to, from);
+  const dist = Math.hypot(d.x, d.y, d.z);
+  if (dist < 1e-6) return true;
+  const hit = raycast(world, from, d, dist, { driver: false });
+  return !hit || hit.dist >= dist - 0.05;
+}
+
 /** Casts against the driver's body parts, the level's colliders and the ground plane (y = 0). */
 export function raycast(
   world: World,
@@ -106,11 +138,18 @@ export function raycast(
     const j = skel[v.pivot];
     best = { kind: 'driver', zone: v.zone, part: v.part, local: applyT(j.R, sub(p, j.p)), p, n, dist: t };
   }
-  for (const c of world.level.colliders) {
+  for (const c of levelGeometry(world.level).colliders) {
     const r = rayBox(origin, rd, c.center, c.half);
     if (!r || r.t > maxDist || (best && r.t >= best.dist)) continue;
     best = { kind: 'world', p: at(origin, rd, r.t), n: r.n, dist: r.t, tag: c.tag };
   }
+  (world.level.doors ?? []).forEach((def, i) => {
+    if (def.kind === 'gate') return; // bars: sight and bullets pass
+    const [a, b] = doorSegment(def, world.doors[i]?.angle ?? 0);
+    const r = rayPanel(origin, rd, a, b, DOOR_HEIGHT);
+    if (!r || r.t > maxDist || (best && r.t >= best.dist)) return;
+    best = { kind: 'world', p: at(origin, rd, r.t), n: r.n, dist: r.t, tag: `door:${def.id}` };
+  });
   if (rd.y < -1e-9) {
     const t = -origin.y / rd.y;
     if (t >= 0 && t <= maxDist && (!best || t < best.dist))
