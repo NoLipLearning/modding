@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import { DT, emptyInput, isFinished, smartDefault, step, type PlayerInput, type World } from '@ci/sim';
 import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
-import type { SimEvent } from '@ci/shared';
+import { surfaceAt, type SimEvent, type Vec3 } from '@ci/shared';
 import { createFixedLoop } from './loop';
 import { createCameraRig } from './camera/rig';
 import { createChestRig } from './render/viewmodel';
 import { createGore } from './render/gore';
 import { createInput } from './input';
-import { sfx } from './audio/sfx';
+import { setListener, sfx } from './audio/sfx';
 import { say, stopSpeech } from './audio/speech';
 import { drawPlayHud } from './hud/hud';
 import type { Caption } from './hud/draw';
@@ -54,10 +54,14 @@ export function createPlay(d: PlayDeps) {
     if (captions.length > 3) captions.shift();
   };
 
+  const driverAt = (w: World): Vec3 => ({ ...w.driver.pos, y: 0.9 });
+  const fwd = new THREE.Vector3();
+  const up = new THREE.Vector3();
+
   function onEvent(w: World, e: SimEvent): void {
     switch (e.type) {
       case 'radio':
-        sfx.squelch();
+        sfx.radio(Math.min(6, e.text.length * 0.06));
         caption('DISPATCH', e.text, Math.max(4, e.text.length * 0.065));
         say(e.text, 'dispatch');
         break;
@@ -67,22 +71,25 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'speak':
         caption(e.who === 'driver' ? 'DRIVER' : 'YOU', e.text, e.who === 'driver' ? 2.8 : 3.5);
-        say(e.text, e.who === 'driver' ? 'driver' : 'officer');
+        if (e.who === 'driver') {
+          const dd = Math.hypot(w.driver.pos.x - w.officer.pos.x, w.driver.pos.z - w.officer.pos.z);
+          say(e.text, 'driver', false, Math.min(1, 6 / Math.max(6, dd)));
+        } else say(e.text, e.who === 'dispatch' ? 'dispatch' : 'officer');
         break;
       case 'shot':
         if (e.by === 'officer') {
           d.views.flashes.flash(chest.muzzleWorld(), 0);
-          sfx.shot(0);
+          sfx.shot();
           flash = 1;
           input.kick(0.032 + Math.random() * 0.018, (Math.random() - 0.5) * 0.024);
         } else {
           const mz = d.views.driver.gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03));
           d.views.flashes.flash(mz, 1);
-          sfx.shot(Math.hypot(mz.x - w.officer.pos.x, mz.z - w.officer.pos.z));
+          sfx.shot(mz);
           flash = Math.max(flash, 0.4);
           if (e.hit?.kind !== 'officer') sfx.whiz();
         }
-        if (e.hit?.kind === 'driver') sfx.thud();
+        if (e.hit?.kind === 'driver') sfx.thud(e.hit.p);
         gore.applyEvent(e, d.views.driver);
         break;
       case 'taser':
@@ -95,7 +102,7 @@ export function createPlay(d: PlayDeps) {
         input.kick(0.05 + Math.random() * 0.07, (Math.random() - 0.5) * 0.2);
         break;
       case 'cuffed':
-        sfx.cuff();
+        sfx.cuff(driverAt(w));
         break;
       case 'reload':
         sfx.reload();
@@ -104,8 +111,13 @@ export function createPlay(d: PlayDeps) {
         sfx.click();
         break;
       case 'takedown':
-        sfx.thud();
+        sfx.thud(driverAt(w));
         break;
+      case 'door': {
+        const dr = w.level.doors?.find((x) => x.id === e.id);
+        if (dr) sfx.door({ ...dr.hinge, y: 1 }, dr.kind ?? 'door', e.open);
+        break;
+      }
       case 'down':
       case 'fall':
       case 'settled':
@@ -169,6 +181,9 @@ export function createPlay(d: PlayDeps) {
         const cam = d.views.camera;
         cam.position.set(r.pos.x, r.pos.y, r.pos.z);
         cam.quaternion.set(...r.quat);
+        fwd.set(0, 0, -1).applyQuaternion(cam.quaternion);
+        up.set(0, 1, 0).applyQuaternion(cam.quaternion);
+        setListener(cam.position, fwd, up);
         chest.set(
           f.officer.alive ? f.officer.weapon : 0,
           f.officer.aimBlend,
@@ -179,7 +194,8 @@ export function createPlay(d: PlayDeps) {
         );
         const prevPhase = stepPhase;
         stepPhase += Math.hypot(w.officer.vel.x, w.officer.vel.z) * dt * 2.3;
-        if (Math.floor(prevPhase / Math.PI) !== Math.floor(stepPhase / Math.PI)) sfx.step();
+        if (Math.floor(prevPhase / Math.PI) !== Math.floor(stepPhase / Math.PI))
+          sfx.step(surfaceAt(w.level, w.officer.pos.x, w.officer.pos.z));
         sfx.setEngine(
           Math.min(0.05, 0.05 / (1 + Math.hypot(w.officer.pos.x + 4.4, w.officer.pos.z + 3) * 0.25)),
         );

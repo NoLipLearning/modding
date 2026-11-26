@@ -42,6 +42,9 @@ const LightS = z.object({
 });
 export type LevelLight = z.infer<typeof LightS>;
 
+export const SurfaceS = z.enum(['grass', 'road', 'gravel', 'concrete', 'wood']);
+export type Surface = z.infer<typeof SurfaceS>;
+
 /** Current level file version. Older files are upgraded by `loadLevel`. */
 export const LEVEL_VERSION = 1;
 
@@ -70,6 +73,8 @@ export const LevelSchema = z.object({
     .object({ playerStart: Vec3S, driverSeat: Vec3S, driverStand: Vec3S, driverDoor: Vec3S })
     .catchall(Vec3S),
   env: EnvS.optional(),
+  /** Ground materials for footsteps; first area that contains the point wins, else grass. */
+  surfaces: z.array(z.object({ kind: SurfaceS, area: Aabb2S })).optional(),
   lights: z.array(LightS).optional(),
 });
 

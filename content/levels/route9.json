@@ -3446,6 +3446,26 @@
    }
   }
  },
+ "surfaces": [
+  {
+   "kind": "road",
+   "area": {
+    "minX": -4.2,
+    "maxX": 4.2,
+    "minZ": -100,
+    "maxZ": 160
+   }
+  },
+  {
+   "kind": "gravel",
+   "area": {
+    "minX": -6.8,
+    "maxX": 6.8,
+    "minZ": -100,
+    "maxZ": 160
+   }
+  }
+ ],
  "lights": [
   {
    "id": "lightbarRed",

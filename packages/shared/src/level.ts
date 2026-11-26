@@ -1,4 +1,4 @@
-import { LEVEL_VERSION, LevelSchema, type Level } from './schemas';
+import { LEVEL_VERSION, LevelSchema, type Level, type Surface } from './schemas';
 
 /**
  * Reads a level file of any known version and returns it at the current version.
@@ -24,4 +24,13 @@ const round = (v: number) => {
 export function saveLevel(level: Level): string {
   const clean = LevelSchema.parse({ ...level, version: LEVEL_VERSION });
   return `${JSON.stringify(clean, (_k, v: unknown) => (typeof v === 'number' ? round(v) : v), 1)}\n`;
+}
+
+/** The ground material at (x, z), for footstep sounds. */
+export function surfaceAt(level: Level, x: number, z: number): Surface {
+  for (const s of level.surfaces ?? []) {
+    const a = s.area;
+    if (x >= a.minX && x <= a.maxX && z >= a.minZ && z <= a.maxZ) return s.kind;
+  }
+  return 'grass';
 }

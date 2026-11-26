@@ -17,7 +17,7 @@ import { loadSettings, saveSettings, type Settings } from './settings';
 import { installDebugApi, type DebugHost } from './debugApi';
 import { assetStatus } from './render/assets';
 import { createPlay } from './play';
-import { initAudio } from './audio/sfx';
+import { audioLog, initAudio } from './audio/sfx';
 import { stopSpeech } from './audio/speech';
 import { createVideoPlayer } from './video/player';
 
@@ -142,6 +142,7 @@ export function createApp(screen: HTMLCanvasElement) {
       paused: () => play.input.paused,
       wheel: () => ({ open: play.wheel.open, page: play.wheel.page, hover: play.wheel.hover }),
       assets: () => ({ ...assetStatus }),
+      audio: () => [...audioLog],
       video: () => video.info(),
       /** Live sim ragdoll pelvis (null when the driver isn't ragdolled). */
       driverPelvis: () => {

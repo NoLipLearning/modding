@@ -1,9 +1,10 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { LEVEL_VERSION, loadLevel, saveLevel } from '../src/index';
+import { LEVEL_VERSION, loadLevel, saveLevel, surfaceAt } from '../src/index';
 
-const path = new URL('../../../content/levels/route9.json', import.meta.url);
-const text = readFileSync(path, 'utf8');
+import route9 from '../../../content/levels/route9.json';
+
+/** The file's text as written (the JSON import keeps key order and numbers). */
+const text = `${JSON.stringify(route9, null, 1)}\n`;
 
 describe('level file format', () => {
   test('saving a loaded level gives the exact same file back', () => {
@@ -45,5 +46,13 @@ describe('level file format', () => {
     expect(lv.lights!.filter((l) => l.strobe).map((l) => l.strobe)).toEqual(['red', 'blue']);
     expect(lv.lights!.some((l) => l.kind === 'spot' && l.shadow)).toBe(true);
     expect(lv.env).toBeDefined();
+  });
+
+  test('footstep surfaces: road, then gravel shoulders, else grass', () => {
+    const lv = loadLevel(JSON.parse(text));
+    expect(surfaceAt(lv, 0, 10)).toBe('road');
+    expect(surfaceAt(lv, 5.5, 10)).toBe('gravel');
+    expect(surfaceAt(lv, -5.5, 10)).toBe('gravel');
+    expect(surfaceAt(lv, 12, 10)).toBe('grass');
   });
 });
