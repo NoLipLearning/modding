@@ -1,14 +1,4 @@
-import {
-  canAid,
-  canClear,
-  canCuff,
-  canSecure,
-  canTakedown,
-  COMMANDS,
-  smartDefault,
-  visibleCues,
-  type World,
-} from '@ci/sim';
+import { canAid, canClear, COMMANDS, useHint, smartDefault, visibleCues, type World } from '@ci/sim';
 import { drawWheel, type Wheel } from './wheel';
 import { W, H } from '../render/renderer';
 import { DISPLAY, drawBodycamOverlay, drawCaptions, txt, type Caption } from './draw';
@@ -19,7 +9,8 @@ const HELP = [
   '1 pistol · 2 taser · 3 holster · R reload · F light',
   'Tap Q best order · Hold Q order wheel (mouse or 1-8)',
   '   Wheel has Orders, Talk, Restrain and Radio',
-  'X take down / hold to cuff · H aid · Enter clear',
+  'Z / E lean left / right',
+  'X use: doors, take down, hold to cuff · H aid · Enter clear',
   'Arrow keys look · Tab hide help',
 ];
 
@@ -32,14 +23,13 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   const barY = Math.min(H - 150, capTop - 34);
   let pr = '';
   const best = smartDefault(w);
-  if (best && o.alive && !s.wheel?.open) pr = `Q  ${COMMANDS[best].label}`;
+  const near = Math.hypot(o.pos.x - w.driver.pos.x, o.pos.z - w.driver.pos.z) < 18;
+  if (best && near && o.alive && !s.wheel?.open) pr = `Q  ${COMMANDS[best].label}`;
   const add = (p: string) => (pr = pr ? `${pr}     ${p}` : p);
-  if (canCuff(w)) add(o.cuffProg > 0 ? 'Handcuffing…' : 'Hold X to handcuff');
-  else if (canSecure(w)) add('X  Secure weapon');
-  else if (canTakedown(w)) add('X  Take down');
+  const use = useHint(w);
+  if (use) add(use);
   if (canAid(w)) add('H  Render aid');
   if (canClear(w)) add('Enter  Clear the scene');
-  const near = Math.hypot(o.pos.x - w.driver.pos.x, o.pos.z - w.driver.pos.z) < 18;
   const wheelOpen = !!s.wheel?.open;
   const cues = near && o.alive && !wheelOpen ? visibleCues(w) : [];
   if (cues.length) txt(ctx, cues.join('  ·  '), W / 2, barY - 28, 15, '#ffd34d', 'center', DISPLAY, '600');
@@ -54,9 +44,9 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   const reloading = w.t < o.reloadUntil;
   const label =
     o.weapon === 1
-      ? `PISTOL  ${reloading ? 'RELOADING' : `${o.ammo} / 15`}  ·  ${o.mags} MAGS`
+      ? `PISTOL  ${reloading ? 'RELOADING' : `${o.ammo} / ${w.equipment.pistol.magSize}`}  ·  ${o.mags} MAGS`
       : o.weapon === 2
-        ? `TASER  ${o.taser ? 'READY' : reloading ? 'RELOADING' : 'EMPTY · R'}`
+        ? `TASER  ${o.taser ? 'READY' : reloading ? 'RELOADING' : o.taserSpares ? 'EMPTY · R' : 'EMPTY'}  ·  ${o.taserSpares} SPARE`
         : 'HOLSTERED';
   txt(ctx, label, 34, H - 34, 14, 'rgba(255,255,255,.8)');
   if (o.hp < 100 && o.alive) txt(ctx, 'INJURED', 34, H - 56, 14, '#ff8a84');
@@ -67,6 +57,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
       txt(ctx, l, 36, 48 + i * 22, 14, '#e8e8e8', 'left', '"IBM Plex Mono",monospace', '500'),
     );
   }
+  if (!wheelOpen) drawObjectives(ctx, w);
   if (s.wheel && o.alive) drawWheel(ctx, w, s.wheel);
   if (s.paused) {
     ctx.fillStyle = 'rgba(0,0,0,.6)';
@@ -79,4 +70,16 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
     ctx.fillRect(0, 0, W, H);
     if (o.deathT > 1.5) txt(ctx, 'OFFICER DOWN', W / 2, H / 2, 46, '#ff6a60', 'center', DISPLAY, '700');
   }
+}
+
+/** The scenario's objectives, top right under the camera stamp. Done ones tick off; failed ones turn red. */
+function drawObjectives(ctx: CanvasRenderingContext2D, w: World): void {
+  const obs = w.incident.objectives ?? [];
+  obs.forEach((ob, i) => {
+    const st = w.mission.objectives[i];
+    const mark = st === 'done' ? '✓' : st === 'failed' ? '✗' : ob.optional ? '◦' : '•';
+    const col = st === 'done' ? '#7fd69a' : st === 'failed' ? '#ff8a84' : 'rgba(255,255,255,.85)';
+    const text = `${ob.text}${ob.optional && st === 'active' ? ' (optional)' : ''}  ${mark}`;
+    txt(ctx, text, W - 34, 134 + i * 22, 14, col, 'right', DISPLAY, '600');
+  });
 }

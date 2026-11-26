@@ -1,8 +1,47 @@
-/** Synthesized sound through a clipping "bodycam mic" chain. Silent until `init()` runs from a click. */
+import type { Surface, Vec3 } from '@ci/shared';
+
+/**
+ * Synthesized sound through a clipping "bodycam mic" chain. Silent until `initAudio()` runs from a click.
+ *
+ * Buses: sfx (world sounds, placed in 3D when given a position), radio (band-limited and
+ * crunchy, like a shoulder mic) and ambience. All feed the mic chain. Volumes come from settings.
+ */
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
+let sfxBus: GainNode | null = null;
+let radioBus: GainNode | null = null;
+let ambBus: GainNode | null = null;
 let noise: AudioBuffer | null = null;
 let engine: GainNode | null = null;
+let staticGain: GainNode | null = null;
+
+export type Volumes = { master: number; sfx: number; radio: number; voice: number };
+const volumes: Volumes = { master: 0.8, sfx: 1, radio: 1, voice: 1 };
+
+/** The last sounds played (newest last), for tests and debugging. */
+export const audioLog: string[] = [];
+const log = (name: string) => {
+  audioLog.push(name);
+  if (audioLog.length > 60) audioLog.shift();
+};
+
+export function setVolumes(v: Partial<Volumes>): void {
+  Object.assign(volumes, v);
+  if (master) master.gain.value = volumes.master;
+  if (sfxBus) sfxBus.gain.value = volumes.sfx;
+  if (radioBus) radioBus.gain.value = volumes.radio;
+}
+
+export function getVolumes(): Readonly<Volumes> {
+  return volumes;
+}
+
+function makeCurve(drive: number): Float32Array<ArrayBuffer> {
+  const n = 2048;
+  const curve = new Float32Array(n);
+  for (let i = 0; i < n; i++) curve[i] = Math.tanh((i / n) * 2 * drive - drive);
+  return curve;
+}
 
 export function initAudio(): void {
   if (ctx) {
@@ -15,29 +54,49 @@ export function initAudio(): void {
     return;
   }
   const shaper = ctx.createWaveShaper();
-  const n = 2048;
-  const curve = new Float32Array(n);
-  for (let i = 0; i < n; i++) curve[i] = Math.tanh((i / n) * 2 * 2.2 - 2.2);
-  shaper.curve = curve;
+  shaper.curve = makeCurve(2.2);
   const comp = ctx.createDynamicsCompressor();
   comp.threshold.value = -18;
   comp.ratio.value = 8;
   master = ctx.createGain();
-  master.gain.value = 0.8;
   master.connect(shaper).connect(comp).connect(ctx.destination);
+
+  sfxBus = ctx.createGain();
+  sfxBus.connect(master);
+  ambBus = ctx.createGain();
+  ambBus.connect(master);
+  // Shoulder radio: telephone band, hard clipping.
+  radioBus = ctx.createGain();
+  const hp = ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 420;
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 2800;
+  const crunch = ctx.createWaveShaper();
+  crunch.curve = makeCurve(5);
+  radioBus.connect(hp).connect(lp).connect(crunch).connect(master);
+  setVolumes({});
+
   noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const d = noise.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  const amb = ctx.createBufferSource();
-  amb.buffer = noise;
-  amb.loop = true;
-  const lp = ctx.createBiquadFilter();
-  lp.type = 'lowpass';
-  lp.frequency.value = 380;
-  const ag = ctx.createGain();
-  ag.gain.value = 0.05;
-  amb.connect(lp).connect(ag).connect(master);
-  amb.start();
+  const loopNoise = (dest: AudioNode, freq: number, gain: number): GainNode => {
+    const src = ctx!.createBufferSource();
+    src.buffer = noise;
+    src.loop = true;
+    const f = ctx!.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = freq;
+    const g = ctx!.createGain();
+    g.gain.value = gain;
+    src.connect(f).connect(g).connect(dest);
+    src.start();
+    return g;
+  };
+  loopNoise(ambBus, 380, 0.05);
+  staticGain = loopNoise(radioBus, 6000, 0);
+
   const eng = ctx.createOscillator();
   eng.type = 'sawtooth';
   eng.frequency.value = 46;
@@ -46,11 +105,49 @@ export function initAudio(): void {
   elp.frequency.value = 140;
   engine = ctx.createGain();
   engine.gain.value = 0;
-  eng.connect(elp).connect(engine).connect(master);
+  eng.connect(elp).connect(engine).connect(ambBus);
   eng.start();
 }
 
+/** Moves the ears to the camera. `fwd` and `up` are unit vectors. */
+export function setListener(pos: Vec3, fwd: Vec3, up: Vec3): void {
+  if (!ctx) return;
+  const l = ctx.listener;
+  if (l.positionX) {
+    const t = ctx.currentTime;
+    l.positionX.setTargetAtTime(pos.x, t, 0.02);
+    l.positionY.setTargetAtTime(pos.y, t, 0.02);
+    l.positionZ.setTargetAtTime(pos.z, t, 0.02);
+    l.forwardX.setTargetAtTime(fwd.x, t, 0.02);
+    l.forwardY.setTargetAtTime(fwd.y, t, 0.02);
+    l.forwardZ.setTargetAtTime(fwd.z, t, 0.02);
+    l.upX.setTargetAtTime(up.x, t, 0.02);
+    l.upY.setTargetAtTime(up.y, t, 0.02);
+    l.upZ.setTargetAtTime(up.z, t, 0.02);
+  } else {
+    l.setPosition(pos.x, pos.y, pos.z);
+    l.setOrientation(fwd.x, fwd.y, fwd.z, up.x, up.y, up.z);
+  }
+}
+
+/** Where a sound goes: placed in the world when `at` is given, else straight into the bus. */
+function out(at: Vec3 | undefined, bus: AudioNode | null = sfxBus): AudioNode | null {
+  if (!ctx || !bus) return null;
+  if (!at) return bus;
+  const p = ctx.createPanner();
+  p.panningModel = 'HRTF';
+  p.distanceModel = 'inverse';
+  p.refDistance = 2;
+  p.rolloffFactor = 1;
+  p.positionX.value = at.x;
+  p.positionY.value = at.y;
+  p.positionZ.value = at.z;
+  p.connect(bus);
+  return p;
+}
+
 function noiseHit(
+  dest: AudioNode | null,
   dur: number,
   f0: number,
   f1: number,
@@ -59,7 +156,7 @@ function noiseHit(
   q = 0.7,
   delay = 0,
 ): void {
-  if (!ctx || !master || !noise) return;
+  if (!ctx || !dest || !noise) return;
   const t = ctx.currentTime + delay;
   const s = ctx.createBufferSource();
   s.buffer = noise;
@@ -72,12 +169,13 @@ function noiseHit(
   const g = ctx.createGain();
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
-  s.connect(f).connect(g).connect(master);
+  s.connect(f).connect(g).connect(dest);
   s.start(t, Math.random());
   s.stop(t + dur + 0.05);
 }
 
 function tone(
+  dest: AudioNode | null,
   freq: number,
   dur: number,
   vol: number,
@@ -85,7 +183,7 @@ function tone(
   f1?: number,
   delay = 0,
 ): void {
-  if (!ctx || !master) return;
+  if (!ctx || !dest) return;
   const t = ctx.currentTime + delay;
   const o = ctx.createOscillator();
   o.type = type;
@@ -94,39 +192,86 @@ function tone(
   const g = ctx.createGain();
   g.gain.setValueAtTime(vol, t);
   g.gain.exponentialRampToValueAtTime(0.0005, t + dur);
-  o.connect(g).connect(master);
+  o.connect(g).connect(dest);
   o.start(t);
   o.stop(t + dur + 0.05);
 }
 
+/** Footstep recipes per ground material: [dur, f0, f1, vol, filter, q, extra crunch bursts]. */
+const STEPS: Record<Surface, [number, number, number, number, BiquadFilterType, number, number]> = {
+  grass: [0.09, 700, 160, 0.09, 'lowpass', 0.7, 0],
+  road: [0.06, 2200, 500, 0.12, 'lowpass', 0.9, 0],
+  concrete: [0.05, 2600, 600, 0.13, 'lowpass', 1, 0],
+  gravel: [0.05, 3200, 1400, 0.1, 'bandpass', 1.4, 3],
+  wood: [0.08, 500, 180, 0.16, 'bandpass', 3, 0],
+};
+
 export const sfx = {
-  shot(dist = 0) {
-    const v = Math.min(1.6, Math.max(0.15, 1.6 / (1 + dist * 0.08)));
-    noiseHit(0.32, 7000, 700, v);
-    tone(110, 0.18, v * 0.9, 'sine', 38);
-    noiseHit(1.2, 900, 200, v * 0.12, 'lowpass', 0.7, 0.05);
+  /** Officer's own shot when `at` is missing; otherwise a shot placed in the world. */
+  shot(at?: Vec3) {
+    log('shot');
+    const d = out(at);
+    noiseHit(d, 0.32, 7000, 700, 1.6);
+    tone(d, 110, 0.18, 1.4, 'sine', 38);
+    noiseHit(sfxBus, 1.2, 900, 200, 0.12, 'lowpass', 0.7, 0.05); // the street's echo, not placed
   },
-  taser() {
-    for (let i = 0; i < 14; i++) noiseHit(0.05, 3500, 2500, 0.35, 'bandpass', 4, i * 0.055);
-    tone(70, 0.8, 0.15, 'square');
+  taser(at?: Vec3) {
+    log('taser');
+    const d = out(at);
+    for (let i = 0; i < 14; i++) noiseHit(d, 0.05, 3500, 2500, 0.35, 'bandpass', 4, i * 0.055);
+    tone(d, 70, 0.8, 0.15, 'square');
   },
-  squelch: () => noiseHit(0.14, 2200, 1800, 0.35, 'bandpass', 1.2),
-  step: () => noiseHit(0.07, 420, 150, 0.12),
-  thud() {
-    tone(80, 0.12, 0.5, 'sine', 40);
-    noiseHit(0.08, 900, 200, 0.3);
+  /** Radio key-up: squelch, a bed of static for `dur` seconds, then the closing chirp. */
+  radio(dur = 0) {
+    log('radio');
+    noiseHit(radioBus, 0.14, 2200, 1800, 0.35, 'bandpass', 1.2);
+    if (!ctx || !staticGain) return;
+    const t = ctx.currentTime;
+    staticGain.gain.cancelScheduledValues(t);
+    staticGain.gain.setValueAtTime(0.025, t + 0.1);
+    staticGain.gain.setValueAtTime(0, t + 0.1 + dur);
+    noiseHit(radioBus, 0.1, 2600, 2000, 0.3, 'bandpass', 1.5, 0.12 + dur);
   },
-  cuff() {
-    tone(2300, 0.05, 0.25, 'triangle');
-    tone(1900, 0.06, 0.25, 'triangle', undefined, 0.09);
-    tone(2100, 0.05, 0.2, 'triangle', undefined, 0.3);
+  step(surface: Surface = 'grass') {
+    log(`step:${surface}`);
+    const [dur, f0, f1, vol, type, q, bursts] = STEPS[surface];
+    noiseHit(sfxBus, dur, f0, f1, vol, type, q);
+    for (let i = 1; i <= bursts; i++)
+      noiseHit(sfxBus, 0.03, f0 * 1.2, f1, vol * 0.6, type, q, i * 0.025 + Math.random() * 0.01);
   },
-  click: () => tone(1500, 0.03, 0.2, 'square'),
+  thud(at?: Vec3) {
+    log('thud');
+    const d = out(at);
+    tone(d, 80, 0.12, 0.5, 'sine', 40);
+    noiseHit(d, 0.08, 900, 200, 0.3);
+  },
+  cuff(at?: Vec3) {
+    log('cuff');
+    const d = out(at);
+    tone(d, 2300, 0.05, 0.25, 'triangle');
+    tone(d, 1900, 0.06, 0.25, 'triangle', undefined, 0.09);
+    tone(d, 2100, 0.05, 0.2, 'triangle', undefined, 0.3);
+  },
+  /** A door or gate swinging: hinge creak then a latch (closing) or a knock against the stop. */
+  door(at: Vec3 | undefined, kind: 'door' | 'gate', open: boolean) {
+    log(`${kind}:${open ? 'open' : 'close'}`);
+    const d = out(at);
+    if (kind === 'gate') {
+      tone(d, 620, 0.35, 0.08, 'sawtooth', 480);
+      tone(d, 180, 0.2, 0.25, 'triangle', 120, open ? 0.45 : 0.3);
+      noiseHit(d, 0.12, 3000, 900, 0.2, 'bandpass', 3, open ? 0.45 : 0.3);
+    } else {
+      tone(d, 300, 0.4, 0.06, 'sawtooth', 220);
+      tone(d, 90, 0.1, 0.4, 'sine', 50, open ? 0.5 : 0.35);
+    }
+  },
+  click: () => (log('click'), tone(sfxBus, 1500, 0.03, 0.2, 'square')),
   reload() {
-    tone(900, 0.04, 0.2, 'square');
-    tone(600, 0.05, 0.25, 'square', undefined, 0.25);
+    log('reload');
+    tone(sfxBus, 900, 0.04, 0.2, 'square');
+    tone(sfxBus, 600, 0.05, 0.25, 'square', undefined, 0.25);
   },
-  whiz: () => noiseHit(0.18, 5000, 1500, 0.25, 'bandpass', 3),
+  whiz: () => (log('whiz'), noiseHit(sfxBus, 0.18, 5000, 1500, 0.25, 'bandpass', 3)),
   setEngine(v: number) {
     if (engine) engine.gain.value = v;
   },

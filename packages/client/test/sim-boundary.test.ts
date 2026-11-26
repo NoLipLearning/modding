@@ -1,0 +1,67 @@
+import { describe, expect, test } from 'vitest';
+
+/**
+ * Co-op readiness: the client only reads sim state. It may create a world and step it with
+ * inputs; everything else it uses from the sim must be read-only. That way a host can own the
+ * sim and every player's screen is just a view of it.
+ */
+const SOURCES = import.meta.glob<string>('../src/**/*.ts', { query: '?raw', import: 'default', eager: true });
+
+/** Sim values the client may use: constants, pure queries, and the two ways in (create, step). */
+const ALLOWED = new Set([
+  'createWorld',
+  'step',
+  'emptyInput',
+  'isFinished',
+  'computeReview',
+  'toRecording',
+  'driverSkeletonFromFrame',
+  'availableOrders',
+  'canAid',
+  'canClear',
+  'commandEnabled',
+  'smartDefault',
+  'useHint',
+  'visibleCues',
+  'COMMANDS',
+  'DT',
+  'HIT_PARTS',
+  'LEAN_OFFSET',
+  'POSES',
+  'RADIO',
+  'RESTRAIN',
+  'TALK',
+]);
+
+function simImports(src: string): string[] {
+  const out: string[] = [];
+  for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*'@ci\/sim'/g))
+    for (const part of m[1]!.split(',')) {
+      const name = part.trim();
+      if (name && !name.startsWith('type ')) out.push(name.split(/\s+as\s+/)[0]!);
+    }
+  return out;
+}
+
+describe('sim boundary', () => {
+  test('the client source was found', () => {
+    expect(Object.keys(SOURCES).length).toBeGreaterThan(20);
+  });
+
+  test('the client only uses read-only sim functions (plus create and step)', () => {
+    const bad: string[] = [];
+    for (const [file, src] of Object.entries(SOURCES))
+      for (const name of simImports(src)) if (!ALLOWED.has(name)) bad.push(`${file}: ${name}`);
+    expect(bad).toEqual([]);
+  });
+
+  test('rendering never writes to the world', () => {
+    const write = /\b(w|world|lastWorld)\.[\w.]+(\[[^\]]*\])?\s*(=(?!=)|\+=|-=|\+\+|--)/;
+    const bad: string[] = [];
+    for (const [file, src] of Object.entries(SOURCES))
+      src.split('\n').forEach((line, i) => {
+        if (write.test(line)) bad.push(`${file}:${i + 1}: ${line.trim()}`);
+      });
+    expect(bad).toEqual([]);
+  });
+});

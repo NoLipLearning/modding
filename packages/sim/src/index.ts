@@ -1,4 +1,5 @@
 export * from './types';
+export { DEFAULT_EQUIPMENT } from './equipment';
 export { createRng, type Rng } from './rng';
 export { createWorld, emptyInput, step, stateHash } from './world';
 export { collide, OFFICER_RADIUS } from './player';
@@ -9,10 +10,12 @@ export { availableOrders, commandEnabled, smartDefault, visibleCues, TALK, RESTR
 export { MOOD_START } from './driver/mood';
 export { TWIST_TEXT } from './driver/twists';
 export { aimedAtDriver } from './driver/actions';
-export { endMission } from './mission';
+export { checkCondition, endMission } from './mission';
 export { isFinished } from './world';
 export { damageDriver, threatNow, officerEye, officerForward } from './combat';
-export { canAid, canClear, canCuff, canSecure, canTakedown } from './interactions';
+export { canAid, canClear, canCuff, canSecure, canTakedown, useHint } from './interactions';
+export { doorSegment, nearestDoor } from './doors';
+export { eyeOf, LEAN_OFFSET } from './player';
 export { toRecording, recordFrame, type Recording } from './recorder';
 export { computeReview, type Review, type Grade } from './review';
 export {
@@ -40,3 +43,4 @@ export {
   type WeaponKind,
 } from './ragdoll/control';
 export { driverSkeletonFromFrame } from './raycast';
+export { snapshot, restore, type Snapshot } from './snapshot';

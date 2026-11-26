@@ -71,6 +71,11 @@ export type SimEvent =
   | E<'takedown', { ok: boolean }>
   | E<'cuffed'>
   | E<'secured'>
+  | E<'door', { id: string; open: boolean }>
+  | E<'objective', { id: string; status: 'done' | 'failed'; text: string }>
+  | E<'trigger', { id: string }>
+  | E<'flag', { name: string }>
+  | E<'end', { reason: string }>
   | E<'aid'>
   | E<'officerHit', { hp: number }>
   | E<'officerDown'>
@@ -78,3 +83,48 @@ export type SimEvent =
   | E<'reload', { weapon: 'pistol' | 'taser' }>;
 
 export type SimEventType = SimEvent['type'];
+
+/** Every event type, for checking scenario data (a type error here means the list is out of date). */
+export const SIM_EVENT_TYPES = [
+  'radio',
+  'cmd',
+  'twist',
+  'search',
+  'aggression',
+  'speak',
+  'exit',
+  'reach',
+  'reveal',
+  'beatSkipped',
+  'shot',
+  'taser',
+  'tased',
+  'dropItem',
+  'drop',
+  'kneel',
+  'fall',
+  'down',
+  'settled',
+  'bledOut',
+  'flee',
+  'escaped',
+  'takedown',
+  'cuffed',
+  'secured',
+  'door',
+  'objective',
+  'trigger',
+  'flag',
+  'end',
+  'aid',
+  'officerHit',
+  'officerDown',
+  'dryFire',
+  'reload',
+] as const satisfies readonly SimEventType[];
+/** Fails to compile if an event type is missing from SIM_EVENT_TYPES. */
+export const SIM_EVENT_TYPES_COMPLETE: [Exclude<SimEventType, (typeof SIM_EVENT_TYPES)[number]>] extends [
+  never,
+]
+  ? true
+  : false = true;

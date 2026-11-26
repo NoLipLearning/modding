@@ -1,4 +1,14 @@
-import type { CommandId, Incident, Intent, Level, RagdollStyle, SimEvent, TwistId, Vec3 } from '@ci/shared';
+import type {
+  CommandId,
+  Equipment,
+  Incident,
+  Intent,
+  Level,
+  RagdollStyle,
+  SimEvent,
+  TwistId,
+  Vec3,
+} from '@ci/shared';
 import type { Ragdoll } from './ragdoll/body';
 import type { Rng } from './rng';
 
@@ -22,12 +32,21 @@ export type PlayerInput = {
   interact: boolean;
   aid: boolean;
   clear: boolean;
+  /** Hold to lean: -1 left, 1 right. */
+  lean?: number;
 };
 
 export type DriverMode = 'random' | 'asHappened' | Intent;
 /** 'random' rolls twists from the incident's odds; omitted means none (keeps scripted tests exact). */
 export type TwistMode = 'random' | 'asHappened' | 'none' | TwistId[];
-export type WorldOpts = { seed: number; driverMode: DriverMode; ragdoll?: RagdollStyle; twists?: TwistMode };
+export type WorldOpts = {
+  seed: number;
+  driverMode: DriverMode;
+  ragdoll?: RagdollStyle;
+  twists?: TwistMode;
+  /** Weapon numbers; defaults to content/equipment/default.json. */
+  equipment?: Equipment;
+};
 
 /** The suspect's hidden state (0-100). Never shown directly; the hint bar shows visible cues. */
 export type Mood = { fear: number; anger: number; panic: number; deception: number };
@@ -60,6 +79,8 @@ export type Officer = {
   ammo: number;
   mags: number;
   taser: number;
+  /** Spare taser cartridges on the belt. */
+  taserSpares: number;
   aimBlend: number;
   recoil: number;
   nextShot: number;
@@ -73,6 +94,8 @@ export type Officer = {
   lastInteract: boolean;
   /** Cuffing started from the command wheel continues without holding X. */
   autoCuff: boolean;
+  /** Current lean, -1 (left) to 1 (right); walls limit it. */
+  lean: number;
 };
 
 export type DriverState =
@@ -152,7 +175,19 @@ export type Mission = {
   cmdTotal: number;
   cmdReadyAt: number;
   dispatchIdx: number;
+  /** Why the call ended ('' while running). */
+  endReason: string;
+  /** Objective status, same order as `incident.objectives`. */
+  objectives: ObjectiveStatus[];
+  /** Which `incident.triggers` have fired. */
+  triggersFired: boolean[];
+  /** Flags set by triggers (scenario-local state). */
+  flags: string[];
+  /** Set once required objectives left open at the end have been failed. */
+  finalized: boolean;
 };
+
+export type ObjectiveStatus = 'active' | 'done' | 'failed';
 
 export type Frame = {
   t: number;
@@ -169,6 +204,7 @@ export type Frame = {
     fl: boolean;
     alive: boolean;
     hp: number;
+    lean: number;
   };
   driver: {
     pos: Vec3;
@@ -181,6 +217,8 @@ export type Frame = {
     ragdoll: number[] | null;
   };
   groundGun: GroundGun;
+  /** Door angles, same order as `level.doors`. */
+  doors: number[];
 };
 
 export type World = {
@@ -193,6 +231,7 @@ export type World = {
   level: Level;
   incident: Incident;
   opts: WorldOpts;
+  equipment: Equipment;
   /** Driver intent as rolled at creation. */
   intent0: Intent;
   officer: Officer;
@@ -206,4 +245,7 @@ export type World = {
   /** Twists that have already fired. */
   twistsFired: TwistId[];
   proc: Procedure;
+  doors: DoorState[];
 };
+
+export type DoorState = { open: boolean; angle: number };

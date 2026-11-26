@@ -20,6 +20,8 @@ export type Review = {
   cuffed: boolean;
   unjustified: number;
   driverShots: number;
+  /** Scenario objectives and how each ended ('open' = optional, never done). */
+  objectives: { id: string; text: string; status: 'done' | 'failed' | 'open' }[];
 };
 
 type Shot = Extract<SimEvent, { type: 'shot' }>;
@@ -155,5 +157,9 @@ export function computeReview(rec: Recording): Review {
     cuffed,
     unjustified: unjust.length,
     driverShots: dShots.length,
+    objectives: (rec.objectives ?? []).map(({ id, text }) => {
+      const e = ev.find((x) => x.type === 'objective' && x.id === id);
+      return { id, text, status: e?.type === 'objective' ? e.status : ('open' as const) };
+    }),
   };
 }

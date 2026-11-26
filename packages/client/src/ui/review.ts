@@ -2,6 +2,8 @@ import type { Review } from '@ci/sim';
 import { clockStr } from '@ci/director';
 
 export type ReviewHandlers = { watch(): void; again(): void; menu(): void };
+/** How this run compares with the saved best for the call. */
+export type BestNote = { prev: { grade: string; score: number } | null; newBest: boolean };
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
   const e = document.createElement(tag);
@@ -11,7 +13,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: 
 };
 
 /** Renders the review card into #review. All text goes through textContent. */
-export function showReview(r: Review, h: ReviewHandlers): void {
+export function showReview(r: Review, h: ReviewHandlers, best?: BestNote): void {
   const root = document.getElementById('review')!;
   root.replaceChildren();
   const card = el('div', 'card');
@@ -33,6 +35,16 @@ export function showReview(r: Review, h: ReviewHandlers): void {
         ? '#7fd69a'
         : 'var(--fg)';
   grade.append(el('small', '', `${r.score} / 100`));
+  if (best?.prev || best?.newBest) {
+    const text = best.newBest
+      ? best.prev
+        ? `New best (was ${best.prev.grade} ${best.prev.score})`
+        : 'First run saved'
+      : `Best ${best.prev!.grade} ${best.prev!.score}`;
+    const b = el('small', `best${best.newBest ? ' pos' : ''}`, text);
+    b.id = 'bestLine';
+    grade.append(b);
+  }
   outcome.append(left, grade);
 
   const stats = el('div', 'stats');
@@ -66,6 +78,21 @@ export function showReview(r: Review, h: ReviewHandlers): void {
     ul.append(li);
   }
   findings.append(ul);
+  if (r.objectives.length) {
+    findings.append(el('h2', '', 'Objectives'));
+    const ol = el('ul', 'items objectives');
+    for (const o of r.objectives) {
+      const li = el('li');
+      li.dataset.status = o.status;
+      const mark = o.status === 'done' ? '✓ Done' : o.status === 'failed' ? '✗ Failed' : 'Not done';
+      li.append(
+        el('span', '', o.text),
+        el('span', `pts ${o.status === 'done' ? 'pos' : o.status === 'failed' ? 'neg' : ''}`, mark),
+      );
+      ol.append(li);
+    }
+    findings.append(ol);
+  }
 
   const actions = el('div', 'actions');
   const watch = el('button', 'btn', 'Watch incident video');

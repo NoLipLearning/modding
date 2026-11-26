@@ -1,0 +1,52 @@
+import type { Incident, Level } from '@ci/shared';
+import { createRng } from './rng';
+import type { World } from './types';
+
+/**
+ * A JSON-safe copy of the whole sim state: what a host would send to a joining player, or keep
+ * to rewind. Level, incident and equipment are content, named by id, not copied. Frames (the
+ * recording) are left out unless asked for.
+ */
+export type Snapshot = {
+  version: 1;
+  levelId: string;
+  incidentId: string;
+  rng: number;
+  rngFx: number;
+  state: string;
+};
+
+const SKIP = new Set(['level', 'incident', 'rng', 'rngFx']);
+
+export function snapshot(world: World, opts: { frames?: boolean } = {}): Snapshot {
+  const rest: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(world)) if (!SKIP.has(k)) rest[k] = v;
+  if (!opts.frames) rest.frames = [];
+  const state = JSON.stringify(rest, (_k, v: unknown) =>
+    v instanceof Float64Array ? { __f64: Array.from(v) } : v,
+  );
+  return {
+    version: 1,
+    levelId: world.level.id,
+    incidentId: world.incident.id,
+    rng: world.rng.state(),
+    rngFx: world.rngFx.state(),
+    state,
+  };
+}
+
+/** Rebuilds a world from a snapshot; stepping it with the same inputs gives the same results. */
+export function restore(level: Level, incident: Incident, snap: Snapshot): World {
+  if (snap.version !== 1) throw new Error(`unknown snapshot version ${String(snap.version)}`);
+  if (snap.levelId !== level.id || snap.incidentId !== incident.id)
+    throw new Error(`snapshot is for ${snap.levelId}/${snap.incidentId}`);
+  const rest = JSON.parse(snap.state, (_k, v: unknown) => {
+    const f = v as { __f64?: number[] } | null;
+    return f && typeof f === 'object' && Array.isArray(f.__f64) ? Float64Array.from(f.__f64) : v;
+  }) as Omit<World, 'level' | 'incident' | 'rng' | 'rngFx'>;
+  const rng = createRng(0);
+  rng.setState(snap.rng);
+  const rngFx = createRng(0);
+  rngFx.setState(snap.rngFx);
+  return { ...rest, level, incident, rng, rngFx };
+}

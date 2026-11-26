@@ -1,5 +1,6 @@
 import { apply } from '../skeleton';
 import { driverSkeleton } from '../raycast';
+import { eyeOf } from '../player';
 import type { DriverState, World } from '../types';
 
 export function setState(world: World, s: DriverState): void {
@@ -46,7 +47,7 @@ export function aimedAtDriver(world: World): boolean {
   const s = driverSkeleton(world);
   const c = apply(s.spine.R, { x: 0, y: 0.3, z: 0 });
   const chest = { x: s.spine.p.x + c.x, y: s.spine.p.y + c.y, z: s.spine.p.z + c.z };
-  const eye = { x: o.pos.x, y: o.crouch ? 0.95 : 1.38, z: o.pos.z };
+  const eye = eyeOf(o);
   const to = { x: chest.x - eye.x, y: chest.y - eye.y, z: chest.z - eye.z };
   const d = Math.hypot(to.x, to.y, to.z);
   const cp = Math.cos(o.pitch);

@@ -1,3 +1,5 @@
+import { getVolumes } from './sfx';
+
 export type Voice = 'dispatch' | 'officer' | 'driver' | 'narrator';
 const VOICE: Record<Voice, { i: number; rate: number; pitch: number }> = {
   dispatch: { i: 0, rate: 1.12, pitch: 1.05 },
@@ -20,7 +22,8 @@ if (synth) {
  * Fire-and-forget speech. Never awaited and never used for timing: some browsers (especially inside
  * embedded pages) never report that speech finished, which used to freeze the incident video.
  */
-export function say(text: string, voice: Voice, interrupt = false): void {
+/** `volume` (0-1) scales with the voice setting, e.g. to quieten a driver who is far away. */
+export function say(text: string, voice: Voice, interrupt = false, volume = 1): void {
   if (!synth) return;
   try {
     if (interrupt) synth.cancel();
@@ -30,6 +33,7 @@ export function say(text: string, voice: Voice, interrupt = false): void {
     if (pick) u.voice = pick;
     u.rate = v.rate;
     u.pitch = v.pitch;
+    u.volume = Math.max(0, Math.min(1, volume * getVolumes().voice));
     synth.speak(u);
   } catch {
     /* speech unavailable: captions still show */

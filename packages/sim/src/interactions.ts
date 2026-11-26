@@ -2,6 +2,7 @@ import { dist2d } from '@ci/shared';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { noteForce } from './combat';
 import { endMission } from './mission';
+import { nearestDoor, toggleDoor } from './doors';
 import { startRagdoll } from './ragdoll/control';
 import { fireTwist, hasTwist } from './driver/twists';
 import { bump } from './driver/mood';
@@ -86,6 +87,19 @@ function pullAway(world: World): void {
   driverSay(world, 'Get off me, man!', true);
 }
 
+/** What the use key (X) does right now, for the hint bar; null if nothing. */
+export function useHint(w: World): string | null {
+  if (canCuff(w)) return w.officer.cuffProg > 0 ? 'Handcuffing…' : 'Hold X to handcuff';
+  if (canSecure(w)) return 'X  Secure weapon';
+  if (canTakedown(w)) return 'X  Take down';
+  const i = w.officer.alive ? nearestDoor(w) : -1;
+  if (i >= 0) {
+    const def = w.level.doors![i]!;
+    return `X  ${w.doors[i]!.open ? 'Close' : 'Open'} ${def.kind ?? 'door'}`;
+  }
+  return null;
+}
+
 export function updateInteractions(world: World, input: PlayerInput): void {
   const o = world.officer;
   const pressed = input.interact && !o.lastInteract;
@@ -96,6 +110,8 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     officerSay(world, 'Weapon secured.');
   } else if (pressed && canTakedown(world)) {
     takedown(world);
+  } else if (pressed && !canCuff(world) && nearestDoor(world) >= 0) {
+    toggleDoor(world, nearestDoor(world));
   }
   if (!canCuff(world)) o.autoCuff = false;
   if ((input.interact || o.autoCuff) && canCuff(world)) {
@@ -117,5 +133,5 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     world.events.push({ t: world.t, type: 'aid' });
     officerSay(world, "Dispatch, Unit 12, suspect is injured. Start E.M.S. I'm applying pressure.");
   }
-  if (input.clear && canClear(world)) endMission(world, 0.3);
+  if (input.clear && canClear(world)) endMission(world, 0.3, 'cleared');
 }

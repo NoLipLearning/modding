@@ -22,6 +22,7 @@ export type CI = {
   mode(): string;
   paused(): boolean;
   wheel(): { open: boolean; page: string; hover: number | null };
+  audio(): string[];
   stats(): { decals: number; events: number };
   videoAdvance(s: number): void;
   driverPelvis(): P3 | null;

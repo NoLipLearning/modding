@@ -44,6 +44,7 @@ test('by default gore is full and nothing is blurred, in play or in the incident
   page,
   errors,
 }) => {
+  test.setTimeout(300_000); // scans the whole video: about 3 min on CI's software GL
   await openGame(page, silentSpeech);
   await expect(page.locator('#goreFull')).toBeChecked();
   await expect(page.locator('#blurOff')).toBeChecked();
@@ -67,6 +68,7 @@ test('by default gore is full and nothing is blurred, in play or in the incident
 });
 
 test('face blur only appears after the player turns it on in settings', async ({ page, errors }) => {
+  test.setTimeout(300_000); // scans the whole video: about 3 min on CI's software GL
   await openGame(page, silentSpeech);
   await page.locator('label[for=blurOn]').click();
   await expect(page.locator('#blurOn')).toBeChecked();

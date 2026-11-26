@@ -9,7 +9,11 @@ export type Settings = {
   gore: GoreLevel;
   driver: DriverMode;
   sens: number;
-  quality: Quality;
+  /** A fixed preset, or `auto` to keep the frame time inside the budget (see perf.ts). */
+  quality: Quality | 'auto';
+  /** 0-1. Everything, and voices on top of that. */
+  volume: number;
+  voiceVolume: number;
   ragdoll: RagdollStyleName;
   /** Off by default: nothing is blurred unless the player asks for it. */
   faceBlur: boolean;
@@ -22,6 +26,8 @@ export const DEFAULT_SETTINGS: Settings = {
   driver: 'asHappened',
   sens: 1,
   quality: 'medium',
+  volume: 0.8,
+  voiceVolume: 1,
   ragdoll: 'floppy',
   faceBlur: false,
   bodies: 'models',
@@ -30,7 +36,8 @@ export const DEFAULT_SETTINGS: Settings = {
 const KEY = 'ci-settings-v1';
 const GORES: readonly GoreLevel[] = ['full', 'reduced', 'off'];
 const DRIVERS: readonly DriverMode[] = ['asHappened', 'random', 'fight', 'comply', 'flee'];
-const QUALITIES: readonly Quality[] = ['low', 'medium', 'high'];
+const QUALITIES: readonly (Quality | 'auto')[] = ['low', 'medium', 'high', 'auto'];
+const unit = (v: unknown, d: number) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : d);
 const RAGDOLLS: readonly RagdollStyleName[] = ['realistic', 'floppy', 'ridiculous'];
 
 /** Per-viewer convenience only; storage can be missing or throw, so every access is guarded. */
@@ -47,6 +54,8 @@ export function loadSettings(): Settings {
       quality: QUALITIES.includes(raw.quality as Quality)
         ? (raw.quality as Quality)
         : DEFAULT_SETTINGS.quality,
+      volume: unit(raw.volume, DEFAULT_SETTINGS.volume),
+      voiceVolume: unit(raw.voiceVolume, DEFAULT_SETTINGS.voiceVolume),
       ragdoll: RAGDOLLS.includes(raw.ragdoll as RagdollStyleName)
         ? (raw.ragdoll as RagdollStyleName)
         : DEFAULT_SETTINGS.ragdoll,

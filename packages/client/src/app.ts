@@ -8,16 +8,19 @@ import {
   type TwistMode,
   type World,
 } from '@ci/sim';
-import { INCIDENT, LEVEL, RAGDOLL_STYLES } from './content';
+import { EQUIPMENT, INCIDENT, LEVEL, RAGDOLL_STYLES } from './content';
 import { createRenderer, shadowMapSize } from './render/renderer';
 import { createWorldViews } from './views';
 import { bindMenu } from './ui/menu';
-import { hideReview, showReview } from './ui/review';
+import { hideReview, showReview, type BestNote } from './ui/review';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { installDebugApi, type DebugHost } from './debugApi';
 import { assetStatus } from './render/assets';
 import { createPlay } from './play';
-import { initAudio } from './audio/sfx';
+import { audioLog, initAudio, setVolumes } from './audio/sfx';
+import { createPerfGovernor, FRAME_BUDGET_MS } from './perf';
+import { loadSave, recordRun, writeSave } from './saves';
+import type { Quality } from './quality';
 import { stopSpeech } from './audio/speech';
 import { createVideoPlayer } from './video/player';
 
@@ -25,14 +28,35 @@ export type Mode = 'menu' | 'play' | 'review' | 'video';
 
 export function createApp(screen: HTMLCanvasElement) {
   const settings: Settings = loadSettings();
-  const renderer = createRenderer(screen, settings.quality);
+  const governor = createPerfGovernor(settings.quality === 'auto' ? 'medium' : settings.quality);
+  const preset = (): Quality => (settings.quality === 'auto' ? governor.quality : settings.quality);
+  const renderer = createRenderer(screen, preset());
   const views = createWorldViews(renderer.gl.capabilities.getMaxAnisotropy());
   const play = createPlay({ views, renderer, settings, screen });
-  const applyQuality = () => {
-    renderer.setQuality(settings.quality);
-    views.level.setShadowMapSize(shadowMapSize(settings.quality));
-    views.useCharacterModels(settings.bodies === 'models');
+  let shownPreset: Quality | null = null;
+  const applyPreset = (q: Quality) => {
+    if (q === shownPreset) return;
+    shownPreset = q;
+    renderer.setQuality(q);
+    views.level.setShadowMapSize(shadowMapSize(q));
   };
+  const applyQuality = () => {
+    if (settings.quality !== 'auto') governor.reset(settings.quality);
+    applyPreset(preset());
+    views.useCharacterModels(settings.bodies === 'models');
+    setVolumes({ master: settings.volume, voice: settings.voiceVolume });
+  };
+  let save = loadSave();
+  const career = document.getElementById('careerLine');
+  const showCareer = () => {
+    if (!career) return;
+    const b = save.best[INCIDENT.id];
+    career.hidden = save.runs === 0;
+    career.textContent = b
+      ? `Calls run: ${save.runs} · Best on this call: ${b.grade} (${b.score})`
+      : `Calls run: ${save.runs}`;
+  };
+  showCareer();
   applyQuality();
   let mode: Mode = 'menu';
   const video = createVideoPlayer({
@@ -45,11 +69,12 @@ export function createApp(screen: HTMLCanvasElement) {
     faceBlur: () => settings.faceBlur,
     onExit: () => {
       mode = 'review';
-      if (lastReview) showReview(lastReview, reviewHandlers);
+      if (lastReview) showReview(lastReview, reviewHandlers, bestNote);
     },
   });
   let lastWorld: World | null = null;
   let lastReview: Review | null = null;
+  let bestNote: BestNote | undefined;
 
   const menu = bindMenu(
     settings,
@@ -69,6 +94,7 @@ export function createApp(screen: HTMLCanvasElement) {
       driverMode,
       twists: o.twists ?? (driverMode === 'asHappened' ? 'asHappened' : 'random'),
       ragdoll: RAGDOLL_STYLES[settings.ragdoll],
+      equipment: EQUIPMENT,
     });
     renderer.resetExposure();
     play.start(world);
@@ -88,8 +114,23 @@ export function createApp(screen: HTMLCanvasElement) {
     stopSpeech();
     lastWorld = world;
     lastReview = computeReview(toRecording(world));
+    const prevBest = save.best[INCIDENT.id];
+    const rec = recordRun(save, {
+      incidentId: INCIDENT.id,
+      score: lastReview.score,
+      grade: lastReview.grade,
+      outcome: lastReview.outcome,
+      at: Date.now(),
+    });
+    save = rec.save;
+    writeSave(save);
+    showCareer();
+    bestNote = {
+      prev: prevBest ? { grade: prevBest.grade, score: prevBest.score } : null,
+      newBest: rec.newBest,
+    };
     mode = 'review';
-    showReview(lastReview, reviewHandlers);
+    showReview(lastReview, reviewHandlers, bestNote);
   }
 
   function watch(): void {
@@ -101,7 +142,14 @@ export function createApp(screen: HTMLCanvasElement) {
   }
   const reviewHandlers = { watch, again: () => start({}), menu: toMenu };
 
+  let lastNow = 0;
   function frame(dt: number, now: number): void {
+    const ms = lastNow ? now - lastNow : FRAME_BUDGET_MS;
+    lastNow = now;
+    if (settings.quality === 'auto' && (mode === 'play' || mode === 'video')) {
+      const q = governor.frame(ms);
+      if (q) applyPreset(q);
+    }
     if (mode === 'play') {
       if (play.frame(dt) && play.world) finish(play.world);
       return;
@@ -141,6 +189,9 @@ export function createApp(screen: HTMLCanvasElement) {
       paused: () => play.input.paused,
       wheel: () => ({ open: play.wheel.open, page: play.wheel.page, hover: play.wheel.hover }),
       assets: () => ({ ...assetStatus }),
+      audio: () => [...audioLog],
+      perf: () => ({ avgMs: governor.avgMs, quality: shownPreset }),
+      save: () => save,
       video: () => video.info(),
       /** Live sim ragdoll pelvis (null when the driver isn't ragdolled). */
       driverPelvis: () => {

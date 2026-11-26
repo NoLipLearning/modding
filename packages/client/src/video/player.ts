@@ -4,7 +4,8 @@ import { POSES, type Recording, type Review } from '@ci/sim';
 import type { SimEvent } from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
 import { say, stopSpeech } from '../audio/speech';
-import { sfx } from '../audio/sfx';
+import { setListener, sfx } from '../audio/sfx';
+import { LEVEL } from '../content';
 import type { Caption } from '../hud/draw';
 import type { GameRenderer } from '../render/renderer';
 import type { ChestRig } from '../render/viewmodel';
@@ -95,17 +96,22 @@ export function createVideoPlayer(d: VideoDeps) {
     if (e.type === 'shot') {
       if (e.by === 'officer') {
         d.views.flashes.flash(d.chest.muzzleWorld(), 0);
-        sfx.shot(0);
+        sfx.shot();
         flash = 1;
       } else {
         const mz = d.views.driver.gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03));
         d.views.flashes.flash(mz, 1);
-        sfx.shot(d.views.camera.position.distanceTo(mz));
+        sfx.shot(mz);
         flash = Math.max(flash, 0.4);
       }
     } else if (e.type === 'taser') sfx.taser();
-    else if (e.type === 'cuffed') sfx.cuff();
-    else if (e.type === 'takedown') sfx.thud();
+    else if (e.type === 'radio') sfx.radio(Math.min(6, e.text.length * 0.06));
+    else if (e.type === 'door') {
+      const dr = LEVEL.doors?.find((x) => x.id === e.id);
+      sfx.door(dr ? { ...dr.hinge, y: 1 } : undefined, dr?.kind ?? 'door', e.open);
+    } else if (e.type === 'cuffed') sfx.cuff();
+    else if (e.type === 'takedown')
+      sfx.thud({ ...(frameAt(rec!.frames, e.t)?.driver.pos ?? { x: 0, y: 0, z: 0 }), y: 0.9 });
   }
 
   function applyUpTo(t1: number, live: boolean): void {
@@ -230,6 +236,9 @@ export function createVideoPlayer(d: VideoDeps) {
     }
   }
 
+  const ears = new THREE.Vector3();
+  const earsUp = new THREE.Vector3();
+
   function render(dt: number): void {
     if (!plan || !rec || !review) return;
     const cam = d.views.camera;
@@ -240,6 +249,12 @@ export function createVideoPlayer(d: VideoDeps) {
       const r = rig.update(f.officer, 0);
       cam.position.set(r.pos.x, r.pos.y, r.pos.z);
       cam.quaternion.set(...r.quat);
+      // The audio stays on the bodycam, even while the picture orbits.
+      setListener(
+        cam.position,
+        ears.set(0, 0, -1).applyQuaternion(cam.quaternion),
+        earsUp.set(0, 1, 0).applyQuaternion(cam.quaternion),
+      );
       d.chest.set(
         f.officer.alive ? f.officer.weapon : 0,
         f.officer.aimBlend,

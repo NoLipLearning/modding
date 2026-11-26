@@ -14,6 +14,7 @@ const officer = (yaw: number, x = 0): Frame['officer'] => ({
   fl: true,
   alive: true,
   hp: 100,
+  lean: 0,
 });
 
 describe('camera rig', () => {
