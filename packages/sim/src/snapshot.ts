@@ -1,4 +1,4 @@
-import type { Incident, Level } from '@ci/shared';
+import { siteLevel, type Incident, type Level } from '@ci/shared';
 import { createRng } from './rng';
 import type { World } from './types';
 
@@ -55,5 +55,14 @@ export function restore(level: Level, incident: Incident, snap: Snapshot): World
   rngFx.setState(snap.rngFx);
   // `officer` and `officers[0]` are one object in a live world; JSON copies them apart.
   const officers = rest.officers?.length ? rest.officers : [rest.officer];
-  return { ...rest, officer: officers[0]!, officers, level, site, incident, rng, rngFx };
+  return {
+    ...rest,
+    officer: officers[0]!,
+    officers,
+    level: siteLevel(level, site),
+    site,
+    incident,
+    rng,
+    rngFx,
+  };
 }

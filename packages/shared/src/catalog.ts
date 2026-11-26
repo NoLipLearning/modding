@@ -1,5 +1,5 @@
 import { IncidentSchema, type Incident, type Level } from './schemas';
-import { loadLevel } from './level';
+import { loadLevel, placeBuildings } from './level';
 
 /** Every playable call and the levels they use, checked against each other. */
 export type Catalog = {
@@ -20,6 +20,9 @@ export function buildCatalog(levelFiles: unknown[], incidentFiles: unknown[]): C
     if (levels[l.id]) throw new Error(`two levels have the id "${l.id}"`);
     levels[l.id] = l;
   }
+  // Buildings placed from other levels are copied in once every file is known.
+  const raw = { ...levels };
+  for (const id of Object.keys(levels)) levels[id] = placeBuildings(raw[id]!, raw);
   const incidents: Incident[] = [];
   for (const raw of incidentFiles) {
     const inc = IncidentSchema.parse(raw);

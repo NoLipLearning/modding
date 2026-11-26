@@ -5,8 +5,11 @@ const Vec3S = z.object({ x: z.number(), y: z.number(), z: z.number() });
 const Aabb2S = z.object({ minX: z.number(), maxX: z.number(), minZ: z.number(), maxZ: z.number() });
 const BoxS = z.object({ center: Vec3S, half: Vec3S, tag: z.string() });
 const PropS = z.object({
-  /** `model` places a glTF from the city kit by name: `params.model` (see client `render/assets.ts`). */
-  kind: z.enum(['car', 'house', 'tree', 'streetlight', 'mailbox', 'trashcan', 'fence', 'model']),
+  /**
+   * `model` places a glTF from the city kit by name: `params.model` (see client `render/assets.ts`).
+   * `block` is a plain greybox box, `params` { w, h, d, color, glow? }, standing on `pos`.
+   */
+  kind: z.enum(['car', 'house', 'tree', 'streetlight', 'mailbox', 'trashcan', 'fence', 'model', 'block']),
   id: z.string().optional(),
   pos: Vec3S,
   rotY: z.number().optional(),
@@ -112,6 +115,8 @@ const InteriorS = z.object({
       areas: z.array(Aabb2S).min(1),
       /** False for places the officer passes through but doesn't clear (a building hallway). */
       clearable: z.boolean().optional(),
+      /** Only counts for room clearing while a call runs at this site (a placed building's rooms). */
+      site: z.string().optional(),
     }),
   ),
   furniture: z.array(FurnitureS),
@@ -159,6 +164,19 @@ export const LevelSchema = z.object({
         id: z.string(),
         kinds: z.array(z.string()).min(1),
         points: z.record(z.string(), Vec3S).optional(),
+        /**
+         * Things that are only there while a call runs at this site: the suspect's car and your
+         * patrol car behind it, their collision, the light bar, a placed building's lamps.
+         */
+        adds: z
+          .object({
+            props: z.array(PropS),
+            solids: z.array(Aabb2S),
+            colliders: z.array(BoxS),
+            lights: z.array(LightS),
+          })
+          .partial()
+          .optional(),
       }),
     )
     .optional(),
@@ -169,6 +187,12 @@ export const LevelSchema = z.object({
   /** What's drawn under everything: the original roadside scene (default) or a plain lot. */
   ground: z.enum(['route', 'plain']).optional(),
   interior: InteriorS.optional(),
+  /**
+   * Buildings copied in from other level files, moved by `at`: their walls, rooms, furniture,
+   * doors, collision and lamps, with each of their sites becoming a site here named by `id`.
+   * Expanded when the content catalog is built (see `placeBuildings`).
+   */
+  place: z.array(z.object({ id: z.string(), level: z.string(), at: XZ })).optional(),
 });
 
 const Range = z.tuple([z.number(), z.number()]);

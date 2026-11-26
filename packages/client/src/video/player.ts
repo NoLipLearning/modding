@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { buildPlan, speedAt, type Freeze, type VideoPlan } from '@ci/director';
 import { POSES, type Frame, type Recording, type Review } from '@ci/sim';
-import type { SimEvent } from '@ci/shared';
+import { siteLevel, type SimEvent } from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
 import { say, stopSpeech } from '../audio/speech';
 import { setListener, sfx } from '../audio/sfx';
@@ -222,7 +222,8 @@ export function createVideoPlayer(d: VideoDeps) {
     d.views.setTeammates(r.officers ?? [], r.officers ? camIdx : -1);
     review = rv;
     incident = incidentById(r.incidentId);
-    level = levelById(r.levelId);
+    const base = levelById(r.levelId);
+    level = siteLevel(base, (r.siteId && base.sites?.find((s) => s.id === r.siteId)) || null);
     d.views.setLevel(level);
     d.views.setCivilians(incident.civilians);
     plan = buildPlan(r, rv, d.faceBlur() ? `${incident.intro} ${FACE_OBSCURED}` : incident.intro);

@@ -31,4 +31,22 @@ describe('content catalog', () => {
     delete bare.sites;
     expect(() => buildCatalog([bare], [{ ...clone(incident), site: { kind: 'anything' } }])).not.toThrow();
   });
+
+  test('a level that places a missing building, or places itself, is refused', () => {
+    const at = { x: 0, z: 0 };
+    const host = { ...clone(level), id: 'host', place: [{ id: 'b', level: 'nowhere', at }] };
+    expect(() => buildCatalog([level, host], [incident])).toThrow(/nowhere/);
+    const loop = { ...clone(level), id: 'loop', place: [{ id: 'b', level: 'loop', at }] };
+    expect(() => buildCatalog([level, loop], [incident])).toThrow(/deep/);
+    const twice = {
+      ...clone(level),
+      id: 'twice',
+      sites: [],
+      place: [
+        { id: 'b', level: 'route9', at },
+        { id: 'b', level: 'route9', at },
+      ],
+    };
+    expect(() => buildCatalog([level, twice], [incident])).toThrow(/two sites "b"/);
+  });
 });

@@ -3,11 +3,18 @@ import type { CivilianDef } from '@ci/shared';
 
 export type StartOpts = {
   seed?: number;
+  /** Test only: the call to run (by incident id) instead of the one picked in the menu. */
+  mission?: string;
   driverMode?: DriverMode;
   twists?: TwistMode;
   /** Test only: run the selected call on another level, with the suspect on foot at `suspectAt`. */
   levelId?: string;
   suspectAt?: string;
+  /**
+   * Test only: run the selected call as it is, at this site of the `levelId` level (a patrol-map
+   * site of the call's kind), instead of in its own level.
+   */
+  site?: string;
   /** Test only: bystanders for this run (replaces the call's own). */
   civilians?: CivilianDef[];
   /** Test only: more officers on the call (standing by), named in order; makes a co-op recording. */
