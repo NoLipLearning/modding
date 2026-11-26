@@ -85,3 +85,4 @@ export {
   type ShiftLine,
   type ShiftOpts,
 } from './shift';
+export { newCar, carPoint, carBounds, carHint, seatOf, reachableSeat, CAR_HALF, DOOR_REACH } from './vehicle';

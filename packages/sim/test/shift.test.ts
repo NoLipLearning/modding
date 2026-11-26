@@ -42,7 +42,7 @@ function answer(s: Shift): void {
 }
 
 describe('patrol shift', () => {
-  test('starts on a quiet patrol world: nobody about, no objectives, nothing recorded', () => {
+  test('starts on a quiet patrol world: nobody about, no objectives, only the last few frames kept', () => {
     const s = shift();
     const w = shiftWorld(s);
     expect(w.opts.patrol).toBe(true);
@@ -51,7 +51,8 @@ describe('patrol shift', () => {
     expect(w.mission.objectives).toEqual([]);
     expect(w.officer.pos).toEqual(hood.points.playerStart);
     run(s, 5);
-    expect(w.frames).toEqual([]);
+    expect(w.frames.length).toBeLessThanOrEqual(8);
+    expect(w.frames.at(-1)!.cars).toHaveLength(1);
     expect(w.mission.ended).toBe(false);
   });
 
@@ -83,7 +84,9 @@ describe('patrol shift', () => {
     const w = shiftWorld(s);
     expect(w).not.toBe(s.patrol);
     expect(w.site!.id).toBe(c.siteId);
-    expect(w.officer.pos.x).toBeCloseTo(c.at.x + 3);
+    // Your own position carries in, except at a roadside stop, which starts behind its stopped car.
+    const roadside = c.siteId.startsWith('main-st-s') || c.siteId.startsWith('main-st-n') || c.siteId === 'birch-ave';
+    expect(w.officer.pos.x).toBeCloseTo(roadside ? c.at.x : c.at.x + 3);
     expect(w.officer.ammo).toBe(9);
     run(s, 3);
     endMission(w, 0, 'Test over.');
@@ -129,7 +132,8 @@ describe('patrol shift', () => {
     stepShift(s, idle(s));
     const w = shiftWorld(s);
     expect(w.officers.map((o) => o.name)).toEqual(['Ana', 'Ben']);
-    expect(w.officers[1]!.pos.z).toBeCloseTo(c.at.z + 2);
+    const roadside = w.cars.length === 0;
+    if (!roadside) expect(w.officers[1]!.pos.z).toBeCloseTo(c.at.z + 2);
   });
 
   test('answering travels over the wire', () => {

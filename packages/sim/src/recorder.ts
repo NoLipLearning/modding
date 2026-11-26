@@ -42,6 +42,7 @@ function officerFrame(o: Officer): Frame['officer'] {
     alive: o.alive,
     hp: o.hp,
     lean: o.lean,
+    ...(o.seated ? { seated: true } : {}),
   };
 }
 
@@ -64,6 +65,17 @@ export function recordFrame(world: World): void {
     },
     groundGun: { ...world.groundGun, pos: { ...world.groundGun.pos } },
     doors: world.doors.map((d) => d.angle),
+    ...(world.cars.length
+      ? {
+          cars: world.cars.map((c) => ({
+            pos: { ...c.pos },
+            yaw: c.yaw,
+            lights: c.lights,
+            siren: c.siren,
+            speed: c.speed,
+          })),
+        }
+      : {}),
     civilians: world.civilians.map((c) => ({
       pos: { ...c.pos },
       yaw: c.yaw,

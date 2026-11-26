@@ -7,6 +7,7 @@ import { startleFromKick } from './rooms';
 import { startRagdoll } from './ragdoll/control';
 import { fireTwist, hasTwist } from './driver/twists';
 import { bump } from './driver/mood';
+import { carHint, reachableSeat, useCar } from './vehicle';
 import { DT, type DriverState, type PlayerInput, type World } from './types';
 
 const TAKEDOWN_CHANCE: Partial<Record<DriverState, number>> = {
@@ -90,9 +91,12 @@ function pullAway(world: World): void {
 
 /** What the use key (X) does right now, for the hint bar; null if nothing. */
 export function useHint(w: World): string | null {
+  if (w.officer.seated) return carHint(w);
   if (canCuff(w)) return w.officer.cuffProg > 0 ? 'Handcuffing…' : 'Hold X to handcuff';
   if (canSecure(w)) return 'X  Secure weapon';
   if (canTakedown(w)) return 'X  Take down';
+  const car = carHint(w);
+  if (car) return car;
   const i = w.officer.alive ? nearestDoor(w) : -1;
   if (i >= 0) {
     const def = w.level.doors![i]!;
@@ -109,12 +113,18 @@ export function updateInteractions(world: World, input: PlayerInput): void {
   const o = world.officer;
   const pressed = input.interact && !o.lastInteract;
   o.lastInteract = input.interact;
+  if (o.seated) {
+    if (pressed) useCar(world);
+    return;
+  }
   if (pressed && canSecure(world)) {
     world.groundGun.visible = false;
     world.events.push({ t: world.t, type: 'secured' });
     officerSay(world, 'Weapon secured.');
   } else if (pressed && canTakedown(world)) {
     takedown(world);
+  } else if (pressed && reachableSeat(world)) {
+    useCar(world);
   } else if (pressed && !canCuff(world) && nearestDoor(world) >= 0) {
     toggleDoor(world, nearestDoor(world));
   }

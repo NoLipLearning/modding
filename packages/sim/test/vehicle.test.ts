@@ -1,0 +1,164 @@
+import { describe, expect, test } from 'vitest';
+import { buildCatalog } from '@ci/shared';
+import route9Json from '../../../content/levels/route9.json';
+import apartmentJson from '../../../content/levels/apartment.json';
+import hoodJson from '../../../content/levels/neighborhood.json';
+import trafficJson from '../../../content/incidents/traffic-stop.json';
+import domesticJson from '../../../content/incidents/domestic-3b.json';
+import {
+  addOfficer,
+  carHint,
+  carPoint,
+  createShift,
+  emptyInput,
+  newCar,
+  restore,
+  seatOf,
+  snapshot,
+  stateHash,
+  stepAll,
+  useHint,
+  type PlayerInput,
+  type World,
+} from '../src/index';
+
+const cat = buildCatalog([route9Json, apartmentJson, hoodJson], [trafficJson, domesticJson]);
+const hood = cat.levels.neighborhood!;
+
+/** A patrol world on the map with the unit's car, the officer standing at its driver's door. */
+function patrol(): World {
+  const w = createShift(hood, { seed: 1, incidents: cat.incidents }).patrol;
+  const car = w.cars[0]!;
+  w.officer.pos = carPoint(car, { x: 1.45, z: -0.15 });
+  return w;
+}
+function tick(w: World, input: Partial<PlayerInput> = {}, n = 1, who = 0): void {
+  for (let k = 0; k < n; k++)
+    stepAll(
+      w,
+      w.officers.map((_o, i) => ({ ...emptyInput(w, i), ...(i === who ? input : {}) })),
+    );
+}
+const press = (w: World, who = 0) => {
+  tick(w, { interact: true }, 1, who);
+  tick(w, {}, 1, who);
+};
+
+describe('patrol car', () => {
+  test('a shift starts with the unit car parked by the start point', () => {
+    const w = createShift(hood, { seed: 1, incidents: cat.incidents }).patrol;
+    expect(w.cars).toHaveLength(1);
+    expect(w.cars[0]!.police).toBe(true);
+    expect(Math.hypot(w.cars[0]!.pos.x - w.officer.pos.x, w.cars[0]!.pos.z - w.officer.pos.z)).toBeLessThan(
+      4,
+    );
+  });
+
+  test('X at the driver door gets in; the seat carries you, and the camera sits lower', () => {
+    const w = patrol();
+    expect(carHint(w)).toBe('X  Get in (drive)');
+    press(w);
+    expect(seatOf(w, 0)?.seat).toBe(0);
+    expect(w.officer.seated).toBe(true);
+    expect(useHint(w)).toMatch(/Get out/);
+    const seat = carPoint(w.cars[0]!, { x: 0.4, z: -0.15 });
+    expect(w.officer.pos.x).toBeCloseTo(seat.x);
+  });
+
+  test('throttle drives forward, steering turns, brake stops; you ride along', () => {
+    const w = patrol();
+    press(w);
+    const car = w.cars[0]!;
+    const z0 = car.pos.z;
+    tick(w, { move: { x: 0, z: 1 } }, 90);
+    expect(car.speed).toBeGreaterThan(8);
+    expect(car.pos.z - z0).toBeGreaterThan(10);
+    expect(w.officer.pos.z).toBeCloseTo(carPoint(car, { x: 0.4, z: -0.15 }).z, 3);
+    // Right turns toward -x when heading +z.
+    tick(w, { move: { x: 1, z: 0.3 } }, 30);
+    expect(car.yaw).toBeLessThan(-0.1);
+    tick(w, { move: { x: 0, z: -1 } }, 60);
+    expect(Math.abs(car.speed)).toBeLessThan(1.5);
+  });
+
+  test("can't get out while moving fast; out at the driver door once stopped", () => {
+    const w = patrol();
+    press(w);
+    tick(w, { move: { x: 0, z: 1 } }, 60);
+    press(w);
+    expect(seatOf(w, 0)).not.toBeNull();
+    expect(useHint(w)).toMatch(/Slow down/);
+    for (let i = 0; i < 120 && w.cars[0]!.speed > 0.2; i++) tick(w, { move: { x: 0, z: -1 } });
+    press(w);
+    expect(seatOf(w, 0)).toBeNull();
+    expect(w.officer.seated).toBe(false);
+    const door = carPoint(w.cars[0]!, { x: 1.45, z: -0.15 });
+    expect(Math.hypot(w.officer.pos.x - door.x, w.officer.pos.z - door.z)).toBeLessThan(0.3);
+  });
+
+  test('walls stop the car', () => {
+    const w = patrol();
+    const car = w.cars[0]!;
+    // Point it east across Main St, at Alder Court's living-room wall (x = 13).
+    car.pos = { x: 2, y: 0, z: 15 };
+    car.yaw = Math.PI / 2;
+    w.officer.pos = carPoint(car, { x: 1.45, z: -0.15 });
+    press(w);
+    tick(w, { move: { x: 0, z: 1 } }, 150);
+    expect(car.pos.x).toBeLessThan(13 - 2.3);
+    expect(w.events.some((e) => e.type === 'carCrash')).toBe(true);
+  });
+
+  test('F cycles lights, siren, off', () => {
+    const w = patrol();
+    press(w);
+    const car = w.cars[0]!;
+    tick(w, { flashlightToggle: true });
+    expect([car.lights, car.siren]).toEqual([true, false]);
+    tick(w, { flashlightToggle: true });
+    expect([car.lights, car.siren]).toEqual([true, true]);
+    tick(w, { flashlightToggle: true });
+    expect([car.lights, car.siren]).toEqual([false, false]);
+  });
+
+  test('a second officer rides as passenger and cannot drive', () => {
+    const w = patrol();
+    addOfficer(w, 'Ben');
+    press(w);
+    w.officers[1]!.pos = carPoint(w.cars[0]!, { x: -1.45, z: -0.15 });
+    press(w, 1);
+    expect(seatOf(w, 1)?.seat).toBe(1);
+    const z0 = w.cars[0]!.pos.z;
+    tick(w, { move: { x: 0, z: 1 } }, 30, 1);
+    expect(w.cars[0]!.pos.z).toBeCloseTo(z0, 3);
+  });
+
+  test('people on foot cannot walk through a car', () => {
+    const w = patrol();
+    const car = w.cars[0]!;
+    w.officer.pos = carPoint(car, { x: 3, z: 0 });
+    w.officer.yaw = -Math.PI / 2; // facing +x... turn to face the car (-x)
+    tick(w, { move: { x: 0, z: 1 }, yaw: Math.PI / 2 }, 60);
+    expect(w.officer.pos.x).toBeGreaterThan(car.pos.x + 0.95);
+  });
+
+  test('driving is deterministic and survives a snapshot', () => {
+    const run = (w: World) => {
+      press(w);
+      tick(w, { move: { x: 0.4, z: 1 } }, 80);
+    };
+    const a = patrol();
+    const b = patrol();
+    run(a);
+    run(b);
+    expect(stateHash(a)).toBe(stateHash(b));
+    const back = restore(hood, a.incident, snapshot(a));
+    tick(a, { move: { x: 0, z: 1 } }, 20);
+    tick(back, { move: { x: 0, z: 1 } }, 20);
+    expect(stateHash(back)).toBe(stateHash(a));
+  });
+
+  test('a story call has no drivable cars', () => {
+    expect(newCar('x', { x: 0, y: 0, z: 0 }).seats).toEqual([-1, -1]);
+  });
+});

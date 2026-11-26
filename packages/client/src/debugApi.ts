@@ -15,6 +15,8 @@ export type StartOpts = {
    * site of the call's kind), instead of in its own level.
    */
   site?: string;
+  /** Test only: park a drivable patrol car beside you (the map's `patrolCarStart`, if it has one). */
+  car?: boolean;
   /** Test only: bystanders for this run (replaces the call's own). */
   civilians?: CivilianDef[];
   /** Test only: more officers on the call (standing by), named in order; makes a co-op recording. */

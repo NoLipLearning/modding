@@ -13,6 +13,8 @@ let radioBus: GainNode | null = null;
 let ambBus: GainNode | null = null;
 let noise: AudioBuffer | null = null;
 let engine: GainNode | null = null;
+let engineOsc: OscillatorNode | null = null;
+let siren: GainNode | null = null;
 let staticGain: GainNode | null = null;
 
 export type Volumes = { master: number; sfx: number; radio: number; voice: number };
@@ -112,6 +114,22 @@ export function initAudio(): void {
   engine.gain.value = 0;
   eng.connect(elp).connect(engine).connect(ambBus);
   eng.start();
+  engineOsc = eng;
+
+  // Patrol car siren: a wail swept by a slow LFO, quiet until switched on.
+  const sir = ctx.createOscillator();
+  sir.type = 'triangle';
+  sir.frequency.value = 950;
+  const lfo = ctx.createOscillator();
+  lfo.frequency.value = 0.22;
+  const depth = ctx.createGain();
+  depth.gain.value = 420;
+  lfo.connect(depth).connect(sir.frequency);
+  siren = ctx.createGain();
+  siren.gain.value = 0;
+  sir.connect(siren).connect(sfxBus);
+  sir.start();
+  lfo.start();
 }
 
 /** Moves the ears to the camera. `fwd` and `up` are unit vectors. */
@@ -305,7 +323,13 @@ export const sfx = {
     tone(sfxBus, 600, 0.05, 0.25, 'square', undefined, 0.25);
   },
   whiz: () => (log('whiz'), noiseHit(sfxBus, 0.18, 5000, 1500, 0.25, 'bandpass', 3)),
-  setEngine(v: number) {
+  setEngine(v: number, rev = 0) {
     if (engine) engine.gain.value = v;
+    // Idle at 46 Hz, up to about 120 Hz at full speed.
+    if (engineOsc && ctx) engineOsc.frequency.setTargetAtTime(46 + rev * 75, ctx.currentTime, 0.1);
+  },
+  /** Siren loudness, 0 (off) to 1. */
+  setSiren(v: number) {
+    if (siren && ctx) siren.gain.setTargetAtTime(v * 0.09, ctx.currentTime, 0.05);
   },
 };

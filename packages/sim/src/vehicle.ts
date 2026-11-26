@@ -1,0 +1,248 @@
+import { levelGeometry, type Aabb2, type Vec3 } from '@ci/shared';
+import { DT, type PlayerInput, type Vehicle, type World } from './types';
+
+/**
+ * Drivable cars: a simple bicycle model (throttle, brake, steering, drag) that stops against walls,
+ * cars and the map edge. A car faces (sin yaw, cos yaw), so yaw 0 is +z, the same way the car
+ * models are built. The driver's door is on the car's left (+x when facing +z).
+ */
+
+const ACCEL = 6.5;
+const BRAKE = 14;
+const REVERSE = 3.5;
+const MAX_SPEED = 24;
+const MAX_REVERSE = 6;
+const DRAG = 0.35;
+const ROLL = 1.4;
+const WHEELBASE = 2.8;
+const MAX_STEER = 0.55;
+/** Half the car's footprint: width and length. */
+export const CAR_HALF = { x: 0.95, z: 2.4 };
+/** Seat offsets in the car's own frame (x left, z forward): driver, front passenger. */
+const SEATS: readonly { x: number; z: number }[] = [
+  { x: 0.4, z: -0.15 },
+  { x: -0.4, z: -0.15 },
+];
+/** Where you stand to get in or out, per seat. */
+const DOORS: readonly { x: number; z: number }[] = [
+  { x: 1.45, z: -0.15 },
+  { x: -1.45, z: -0.15 },
+];
+/** How close to a door you must be to get in. */
+export const DOOR_REACH = 1.5;
+/** Too fast to jump out above this (m/s). */
+const EXIT_SPEED = 2;
+
+/** A point in the car's frame, in world space. */
+export function carPoint(car: Vehicle, local: { x: number; z: number }, y = 0): Vec3 {
+  const s = Math.sin(car.yaw);
+  const c = Math.cos(car.yaw);
+  return { x: car.pos.x + local.x * c + local.z * s, y, z: car.pos.z - local.x * s + local.z * c };
+}
+
+export function newCar(id: string, pos: Vec3, yaw = 0, police = true): Vehicle {
+  return {
+    id,
+    pos: { ...pos },
+    yaw,
+    speed: 0,
+    steer: 0,
+    lights: false,
+    siren: false,
+    seats: SEATS.map(() => -1),
+    police,
+  };
+}
+
+/** The car's footprint as a box around it (bigger than the car when it is turned). */
+export function carBounds(car: Vehicle, pad = 0): Aabb2 {
+  const s = Math.abs(Math.sin(car.yaw));
+  const c = Math.abs(Math.cos(car.yaw));
+  const hx = CAR_HALF.x * c + CAR_HALF.z * s + pad;
+  const hz = CAR_HALF.x * s + CAR_HALF.z * c + pad;
+  return { minX: car.pos.x - hx, maxX: car.pos.x + hx, minZ: car.pos.z - hz, maxZ: car.pos.z + hz };
+}
+
+/** Three circles down the car's length, for collisions. */
+function circles(car: Vehicle): Vec3[] {
+  return [-1.45, 0, 1.45].map((z) => carPoint(car, { x: 0, z }));
+}
+const R = 1.0;
+
+function hits(world: World, car: Vehicle): boolean {
+  const b = world.level.bounds;
+  const solids = levelGeometry(world.level).solids;
+  for (const p of circles(car)) {
+    if (p.x - R < b.minX || p.x + R > b.maxX || p.z - R < b.minZ || p.z + R > b.maxZ) return true;
+    for (const s of solids) {
+      const dx = p.x - Math.max(s.minX, Math.min(p.x, s.maxX));
+      const dz = p.z - Math.max(s.minZ, Math.min(p.z, s.maxZ));
+      if (dx * dx + dz * dz < R * R) return true;
+    }
+    for (const other of world.cars) {
+      if (other === car) continue;
+      for (const q of circles(other)) if (Math.hypot(p.x - q.x, p.z - q.z) < R * 2) return true;
+    }
+  }
+  return false;
+}
+
+/** The car officer `oi` sits in, and which seat (or null). */
+export function seatOf(world: World, oi: number): { car: Vehicle; seat: number } | null {
+  for (const car of world.cars) {
+    const seat = car.seats.indexOf(oi);
+    if (seat >= 0) return { car, seat };
+  }
+  return null;
+}
+
+function officerIndex(world: World): number {
+  return world.officers.indexOf(world.officer);
+}
+
+/** The nearest free seat whose door the acting officer stands at, if any. */
+export function reachableSeat(world: World): { car: Vehicle; seat: number } | null {
+  const o = world.officer;
+  if (!o.alive || seatOf(world, officerIndex(world))) return null;
+  let best: { car: Vehicle; seat: number; d: number } | null = null;
+  for (const car of world.cars)
+    DOORS.forEach((door, seat) => {
+      if (car.seats[seat]! >= 0 || Math.abs(car.speed) > EXIT_SPEED) return;
+      const p = carPoint(car, door);
+      const d = Math.hypot(p.x - o.pos.x, p.z - o.pos.z);
+      if (d < DOOR_REACH && (!best || d < best.d)) best = { car, seat, d };
+    });
+  const b = best as { car: Vehicle; seat: number } | null;
+  return b ? { car: b.car, seat: b.seat } : null;
+}
+
+/** The X-key hint for cars, or null when X does something else here. */
+export function carHint(world: World): string | null {
+  const mine = seatOf(world, officerIndex(world));
+  if (mine) {
+    const exit = Math.abs(mine.car.speed) <= EXIT_SPEED ? 'X  Get out' : 'Slow down to get out';
+    return mine.seat === 0
+      ? `${exit}   F  ${mine.car.lights ? (mine.car.siren ? 'Lights off' : 'Siren') : 'Lights'}`
+      : exit;
+  }
+  const r = reachableSeat(world);
+  return r ? (r.seat === 0 ? 'X  Get in (drive)' : 'X  Get in') : null;
+}
+
+/** Puts the acting officer in a seat, or back out of the car. Returns true if it did either. */
+export function useCar(world: World): boolean {
+  const oi = officerIndex(world);
+  const o = world.officer;
+  const mine = seatOf(world, oi);
+  if (mine) {
+    if (Math.abs(mine.car.speed) > EXIT_SPEED) return true;
+    mine.car.seats[mine.seat] = -1;
+    o.seated = false;
+    o.pos = carPoint(mine.car, DOORS[mine.seat]!);
+    o.vel = { x: 0, y: 0, z: 0 };
+    world.events.push({ t: world.t, type: 'carExit', ...(oi > 0 ? { oi } : {}) });
+    return true;
+  }
+  const r = reachableSeat(world);
+  if (!r) return false;
+  r.car.seats[r.seat] = oi;
+  o.seated = true;
+  o.crouch = false;
+  o.lean = 0;
+  world.events.push({ t: world.t, type: 'carEnter', ...(oi > 0 ? { oi } : {}) });
+  return true;
+}
+
+/** Keeps a seated officer in their seat; the driver's keys drive. F cycles lights, siren, off. */
+export function updateSeated(world: World, input: PlayerInput): boolean {
+  const oi = officerIndex(world);
+  const mine = seatOf(world, oi);
+  if (!mine) return false;
+  const o = world.officer;
+  if (mine.seat === 0) {
+    const car = mine.car;
+    car.input = {
+      throttle: Math.max(-1, Math.min(1, input.move.z)),
+      steer: Math.max(-1, Math.min(1, input.move.x)),
+    };
+    if (input.flashlightToggle) {
+      if (!car.lights) car.lights = true;
+      else if (!car.siren) car.siren = true;
+      else car.lights = car.siren = false;
+      world.events.push({ t: world.t, type: 'carLights', lights: car.lights, siren: car.siren });
+    }
+  }
+  o.yaw = input.yaw;
+  o.pitch = Math.max(-1.35, Math.min(1.35, input.pitch));
+  if (input.weapon !== undefined) o.weapon = input.weapon;
+  o.vel = { x: 0, y: 0, z: 0 };
+  o.pos = carPoint(mine.car, SEATS[mine.seat]!);
+  return true;
+}
+
+/** Moves every car one tick from its driver's last input (a car nobody drives rolls to a stop). */
+export function updateCars(world: World): void {
+  for (const car of world.cars) {
+    const drv = car.seats[0]!;
+    const driving = drv >= 0 && world.officers[drv]?.alive;
+    const { throttle, steer } = driving && car.input ? car.input : { throttle: 0, steer: 0 };
+    let v = car.speed;
+    if (throttle > 0) v += (v < 0 ? BRAKE : ACCEL * (1 - v / MAX_SPEED)) * throttle * DT;
+    else if (throttle < 0) v += (v > 0 ? -BRAKE : -REVERSE) * -throttle * DT;
+    else v -= Math.sign(v) * Math.min(Math.abs(v), ROLL * DT);
+    v -= v * DRAG * DT * (Math.abs(v) / MAX_SPEED);
+    car.speed = Math.max(-MAX_REVERSE, Math.min(MAX_SPEED, v));
+    // Steering: right (+x) turns toward -x when facing +z; less lock at speed.
+    const lock = MAX_STEER * (1 - 0.55 * Math.min(1, Math.abs(car.speed) / MAX_SPEED));
+    car.steer += (-steer * lock - car.steer) * Math.min(1, 8 * DT);
+    if (Math.abs(car.speed) < 1e-3) continue;
+    const was = { pos: { ...car.pos }, yaw: car.yaw };
+    car.yaw += (car.speed / WHEELBASE) * Math.tan(car.steer) * DT;
+    car.pos.x += Math.sin(car.yaw) * car.speed * DT;
+    car.pos.z += Math.cos(car.yaw) * car.speed * DT;
+    if (hits(world, car)) {
+      if (Math.abs(car.speed) > 6)
+        world.events.push({ t: world.t, type: 'carCrash', speed: Math.abs(car.speed) });
+      car.pos = was.pos;
+      car.yaw = was.yaw;
+      car.speed = -car.speed * 0.15;
+    }
+  }
+  // Whoever is inside rides along.
+  for (const car of world.cars)
+    car.seats.forEach((oi, seat) => {
+      const o = oi >= 0 ? world.officers[oi] : undefined;
+      if (o) o.pos = carPoint(car, SEATS[seat]!);
+    });
+}
+
+/** Pushes a walker out of every car (cars are solid to people on foot). */
+export function collideCars(world: World, p: Vec3, r: number): void {
+  for (const car of world.cars) {
+    // Work in the car's frame, where its footprint is an axis-aligned box.
+    const s = Math.sin(car.yaw);
+    const c = Math.cos(car.yaw);
+    const dx = p.x - car.pos.x;
+    const dz = p.z - car.pos.z;
+    const lx = dx * c - dz * s;
+    const lz = dx * s + dz * c;
+    const nx = Math.max(-CAR_HALF.x, Math.min(lx, CAR_HALF.x));
+    const nz = Math.max(-CAR_HALF.z, Math.min(lz, CAR_HALF.z));
+    let ox = lx - nx;
+    let oz = lz - nz;
+    const d = Math.hypot(ox, oz);
+    if (d >= r) continue;
+    if (d > 1e-6) {
+      ox = nx + (ox / d) * r;
+      oz = nz + (oz / d) * r;
+    } else {
+      // Inside: out through the nearest side.
+      const toX = CAR_HALF.x - Math.abs(lx);
+      const toZ = CAR_HALF.z - Math.abs(lz);
+      ox = toX < toZ ? Math.sign(lx || 1) * (CAR_HALF.x + r) : lx;
+      oz = toX < toZ ? lz : Math.sign(lz || 1) * (CAR_HALF.z + r);
+    }
+    p.x = car.pos.x + ox * c + oz * s;
+    p.z = car.pos.z - ox * s + oz * c;
+  }
+}

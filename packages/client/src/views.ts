@@ -3,6 +3,7 @@ import { driverSkeletonFromFrame, POSES, type Frame } from '@ci/sim';
 import { buildLevelView, type LevelView } from './render/levelView';
 import { createHumanView, type HumanView } from './render/humanView';
 import { createFlashLights, type FlashLights } from './render/lights';
+import { createCarViews } from './render/carViews';
 import { createCharacterRig, loadCharacterAssets } from './render/character';
 import type { CivilianDef, Level } from '@ci/shared';
 
@@ -83,6 +84,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     driver.setCharacter(createCharacterRig(driver, assets, { skin: 'dark' }, maxAniso));
     officer.setCharacter(createCharacterRig(officer, assets, { skin: 'light' }, maxAniso));
   });
+  const cars = createCarViews(scene);
   let mates: (HumanView | null)[] = [];
   let mateKey = '';
   let civDefs: readonly CivilianDef[] = [];
@@ -164,8 +166,9 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       mates.forEach((h, i) => {
         if (!h) return;
         const o = i === 0 ? f.officer : f.others?.[i - 1];
-        h.root.visible = !!o;
-        if (!o) return;
+        // A teammate in a car seat is hidden by the car (no sitting pose yet).
+        h.root.visible = !!o && !o.seated;
+        if (!o || o.seated) return;
         h.root.position.set(o.pos.x, o.crouch ? -0.35 : 0, o.pos.z);
         h.root.rotation.set(0, o.yaw + Math.PI, 0);
         const pose = POSES.offLow.map((v, k) => v + ((POSES.offAim[k] ?? v) - v) * o.aimBlend);
@@ -207,6 +210,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         const g = level.doors[i];
         if (g) g.rotation.y = (levelData.doors?.[i]?.rotY ?? 0) + a;
       });
+      cars.apply(f.cars, f.t);
       level.groundGun.visible = f.groundGun.visible;
       // A dropped knife is longer and thinner than the handgun.
       if (f.groundGun.item === 'knife') level.groundGun.scale.set(1.7, 0.5, 1.1);

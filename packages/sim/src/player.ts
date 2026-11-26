@@ -1,5 +1,6 @@
 import { clamp, damp, levelGeometry, type Aabb2, type Vec3 } from '@ci/shared';
 import { collideDoors } from './doors';
+import { collideCars } from './vehicle';
 import { DT, type Officer, type PlayerInput, type World } from './types';
 
 /** How far the eye moves sideways at full lean, and how much it drops. */
@@ -13,7 +14,7 @@ export function eyeOf(o: Officer): Vec3 {
   const rz = -Math.sin(o.yaw);
   return {
     x: o.pos.x + rx * o.lean * LEAN_OFFSET,
-    y: (o.crouch ? 0.95 : 1.38) - Math.abs(o.lean) * LEAN_DROP,
+    y: o.seated ? 1.12 : (o.crouch ? 0.95 : 1.38) - Math.abs(o.lean) * LEAN_DROP,
     z: o.pos.z + rz * o.lean * LEAN_OFFSET,
   };
 }
@@ -158,6 +159,7 @@ export function updateOfficerMovement(world: World, input: PlayerInput): void {
   collideDriver(world);
   collideCivilians(world);
   collideOfficers(world);
+  collideCars(world, o.pos, OFFICER_RADIUS);
   collideDoors(world, o.pos, OFFICER_RADIUS);
   collide(o.pos, OFFICER_RADIUS, levelGeometry(world.level).solids, world.level.bounds);
   updateLean(world, sprint ? 0 : (input.lean ?? 0));
