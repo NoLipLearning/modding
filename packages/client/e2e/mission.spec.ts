@@ -37,7 +37,8 @@ test('objectives show on the HUD, tick off as they happen and appear on the revi
     ci.input({ clear: true });
     ci.advance(1 / 30);
     ci.input({});
-    ci.advance(1);
+    // Step to the end here: CI draws a frame every few seconds and each steps at most 1/6 s.
+    for (let i = 0; i < 40 && !(w.mission.ended && w.t >= w.mission.endAt); i++) ci.advance(0.25);
   });
   expect(await status()).toEqual(['contact:done', 'custody:done', 'home:done']);
   await expect(page.locator('#review')).toBeVisible();

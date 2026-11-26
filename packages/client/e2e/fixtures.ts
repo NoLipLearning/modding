@@ -13,6 +13,7 @@ export type TestWorld = {
   };
   events: { t: number; type: string }[];
   civilians: { id: string; state: string; pos: { x: number; z: number } }[];
+  mission: { ended: boolean; endAt: number };
 };
 type P3 = { x: number; y: number; z: number };
 export type CI = {
