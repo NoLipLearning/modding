@@ -150,6 +150,7 @@ export class Room {
       const snap = snapshot(world);
       const names = world.officers.map((o) => o.name!);
       for (const p of joined) p.send({ t: 'start', snap, you: p.oi, names });
+      this.sendRoom();
     }
     if (isFinished(world)) {
       this.playing = false;
@@ -168,7 +169,7 @@ export class Room {
   }
 
   sendRoom(): void {
-    const players = this.players.map((p, i) => ({ id: p.id, name: p.name, host: i === 0 }));
+    const players = this.players.map((p, i) => ({ id: p.id, name: p.name, host: i === 0, oi: p.oi }));
     for (const p of this.players)
       p.send({
         t: 'room',

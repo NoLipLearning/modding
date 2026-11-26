@@ -25,7 +25,8 @@ export type MissionPick = {
   /** The host's ragdoll setting; everyone sees the same bodies. */
   ragdoll?: 'realistic' | 'floppy' | 'ridiculous';
 };
-export type RoomPlayer = { id: string; name: string; host: boolean };
+/** `oi`: their officer on the call under way (-1 in the lobby or before their first tick). */
+export type RoomPlayer = { id: string; name: string; host: boolean; oi: number };
 
 export type ClientMsg =
   | { t: 'host'; v: number; name: string; mission: MissionPick }

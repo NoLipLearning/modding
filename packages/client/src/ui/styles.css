@@ -642,3 +642,13 @@ input[type='text'] {
   color: #fff;
   font-size: 16px;
 }
+#lobbyPlayers .mute {
+  margin-left: 8px;
+  padding: 2px 8px;
+  font-size: 12px;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  cursor: pointer;
+}

@@ -23,6 +23,9 @@ export function bindCoopPanel(
     start(): void;
     leave(): void;
     save(): void;
+    /** Mutes one teammate's voice for you. */
+    mute(id: string, on: boolean): void;
+    muted(id: string): boolean;
   },
 ): CoopPanel {
   const nameIn = $<HTMLInputElement>('coopName');
@@ -73,7 +76,19 @@ export function bindCoopPanel(
     $('lobbyPlayers').replaceChildren(
       ...coop.players.map((p, i) => {
         const li = document.createElement('li');
-        li.textContent = `${p.name}${i === 0 ? ' (host)' : ''}`;
+        li.textContent = `${p.name}${i === 0 ? ' (host)' : ''}${p.id === coop.id ? ' (you)' : ''} `;
+        if (p.id !== coop.id) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'mute';
+          const label = () => (b.textContent = on.muted(p.id) ? 'Unmute' : 'Mute');
+          label();
+          b.addEventListener('click', () => {
+            on.mute(p.id, !on.muted(p.id));
+            label();
+          });
+          li.append(b);
+        }
         return li;
       }),
     );

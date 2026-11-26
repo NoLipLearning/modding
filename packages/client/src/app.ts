@@ -16,6 +16,7 @@ import type { Quality } from './quality';
 import { stopSpeech } from './audio/speech';
 import { createVideoPlayer } from './video/player';
 import { createCoop } from './net/coop';
+import { createVoice, MUTE_KEY, RADIO_KEY } from './net/voice';
 import { bindCoopPanel } from './ui/coopPanel';
 
 export type Mode = 'menu' | 'play' | 'review' | 'video';
@@ -88,6 +89,7 @@ export function createApp(screen: HTMLCanvasElement) {
 
   function start(o: StartOpts): void {
     if (coop.status !== 'idle') {
+      voice.stop();
       coop.leave();
       panel.refresh();
     }
@@ -172,7 +174,19 @@ export function createApp(screen: HTMLCanvasElement) {
     coopHud.hidden = mode !== 'play' || !play.coop;
     coopHud.classList.toggle('lost', lost);
     if (lost) coopHud.textContent = 'Connection to the co-op server lost. The call can’t go on.';
-    else coopHud.textContent = `Room ${coop.code} · ${coop.names.join(', ')} · ${Math.round(coop.pingMs)} ms`;
+    else {
+      const mic =
+        voice.micState === 'on'
+          ? voice.selfMuted
+            ? `mic muted (${MUTE_KEY.slice(3)})`
+            : `hold ${RADIO_KEY.slice(3)} for radio`
+          : voice.micState === 'asking'
+            ? 'allow the microphone to talk'
+            : 'no microphone';
+      coopHud.textContent = `Room ${coop.code} · ${coop.names.join(', ')} · ${Math.round(coop.pingMs)} ms · ${
+        voice.talking ? 'ON THE RADIO' : mic
+      }`;
+    }
   };
   const coopPick = () => ({
     incidentId: mission().incident.id,
@@ -180,7 +194,11 @@ export function createApp(screen: HTMLCanvasElement) {
     ragdoll: settings.ragdoll,
   });
   const coop = createCoop({
-    onRoom: () => panel.refresh(),
+    onRoom: () => {
+      panel.refresh();
+      voice.sync();
+    },
+    onSignal: (from, data) => voice.onSignal(from, data),
     onStart: (world, me) => {
       initAudio();
       hideReview();
@@ -188,6 +206,7 @@ export function createApp(screen: HTMLCanvasElement) {
       views.setLevel(world.level);
       renderer.resetExposure();
       play.start(world, coop);
+      void voice.start();
       mode = 'play';
       menu.hide();
       panel.status(`On the call as ${coop.names[me] ?? 'an officer'}.`);
@@ -195,16 +214,21 @@ export function createApp(screen: HTMLCanvasElement) {
     onWorld: (world) => play.replaceWorld(world),
     onError: (text) => panel.status(text),
     onClose: () => {
+      voice.stop();
       panel.status('Disconnected from the co-op server.');
       if (mode === 'play' && play.coop) showCoopHud(true);
       panel.refresh();
     },
   });
+  const voice = createVoice(coop, () => play.world);
   const panel = bindCoopPanel(coop, settings, {
+    mute: (id, on) => voice.mute(id, on),
+    muted: (id) => voice.info().peers.find((p) => p.id === id)?.muted ?? false,
     host: (name) => coop.host(name, coopPick()),
     join: (code, name) => coop.join(code, name),
     start: () => coop.start(coopPick()),
     leave: () => {
+      voice.stop();
       coop.leave();
       panel.refresh();
       panel.status('');
@@ -222,8 +246,10 @@ export function createApp(screen: HTMLCanvasElement) {
     }
     if (mode === 'play') {
       if (play.frame(dt) && play.world) finish(play.world);
-      if (play.coop && coop.status !== 'closed') showCoopHud();
-      else if (!play.coop) coopHud.hidden = true;
+      if (play.coop && coop.status !== 'closed') {
+        voice.update();
+        showCoopHud();
+      } else if (!play.coop) coopHud.hidden = true;
       return;
     }
     coopHud.hidden = true;
@@ -299,6 +325,7 @@ export function createApp(screen: HTMLCanvasElement) {
       coopHost: (name: string) => coop.host(name, coopPick()),
       coopJoin: (code: string, name: string) => coop.join(code, name),
       coopStart: () => coop.start(coopPick()),
+      voice: () => voice.info(),
       /** Rendered teammates (null for your own officer). */
       viewTeammates: () =>
         views.teammates.map((h) =>
