@@ -6,6 +6,8 @@ export type GoreLevel = 'full' | 'reduced' | 'off';
 /** `models` uses the imported character pack when present; `boxes` keeps the code-built people. */
 export type Bodies = 'models' | 'boxes';
 export type Settings = {
+  /** Incident id of the selected mission (unknown ids fall back to the first mission). */
+  mission: string;
   gore: GoreLevel;
   driver: DriverMode;
   sens: number;
@@ -22,6 +24,7 @@ export type Settings = {
 
 export const GORE_AMOUNT: Record<GoreLevel, number> = { full: 1, reduced: 0.35, off: 0 };
 export const DEFAULT_SETTINGS: Settings = {
+  mission: 'traffic-stop',
   gore: 'full',
   driver: 'asHappened',
   sens: 1,
@@ -46,6 +49,7 @@ export function loadSettings(): Settings {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Settings> | null;
     if (!raw) return { ...DEFAULT_SETTINGS };
     return {
+      mission: typeof raw.mission === 'string' && raw.mission ? raw.mission : DEFAULT_SETTINGS.mission,
       gore: GORES.includes(raw.gore as GoreLevel) ? (raw.gore as GoreLevel) : DEFAULT_SETTINGS.gore,
       driver: DRIVERS.includes(raw.driver as DriverMode)
         ? (raw.driver as DriverMode)

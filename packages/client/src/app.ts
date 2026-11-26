@@ -8,7 +8,7 @@ import {
   type TwistMode,
   type World,
 } from '@ci/sim';
-import { EQUIPMENT, INCIDENT, LEVEL, RAGDOLL_STYLES } from './content';
+import { CATALOG, EQUIPMENT, incidentById, levelById, RAGDOLL_STYLES } from './content';
 import { createRenderer, shadowMapSize } from './render/renderer';
 import { createWorldViews } from './views';
 import { bindMenu } from './ui/menu';
@@ -31,7 +31,12 @@ export function createApp(screen: HTMLCanvasElement) {
   const governor = createPerfGovernor(settings.quality === 'auto' ? 'medium' : settings.quality);
   const preset = (): Quality => (settings.quality === 'auto' ? governor.quality : settings.quality);
   const renderer = createRenderer(screen, preset());
-  const views = createWorldViews(renderer.gl.capabilities.getMaxAnisotropy());
+  /** The selected call and its level. */
+  const mission = () => {
+    const incident = incidentById(settings.mission);
+    return { incident, level: levelById(incident.level) };
+  };
+  const views = createWorldViews(mission().level, renderer.gl.capabilities.getMaxAnisotropy());
   const play = createPlay({ views, renderer, settings, screen });
   let shownPreset: Quality | null = null;
   const applyPreset = (q: Quality) => {
@@ -50,7 +55,7 @@ export function createApp(screen: HTMLCanvasElement) {
   const career = document.getElementById('careerLine');
   const showCareer = () => {
     if (!career) return;
-    const b = save.best[INCIDENT.id];
+    const b = save.best[mission().incident.id];
     career.hidden = save.runs === 0;
     career.textContent = b
       ? `Calls run: ${save.runs} · Best on this call: ${b.grade} (${b.score})`
@@ -65,7 +70,6 @@ export function createApp(screen: HTMLCanvasElement) {
     chest: play.chest,
     gore: play.gore,
     screen,
-    introText: INCIDENT.intro,
     faceBlur: () => settings.faceBlur,
     onExit: () => {
       mode = 'review';
@@ -78,9 +82,12 @@ export function createApp(screen: HTMLCanvasElement) {
 
   const menu = bindMenu(
     settings,
+    CATALOG.incidents,
     () => {
       saveSettings(settings);
       applyQuality();
+      views.setLevel(mission().level);
+      showCareer();
     },
     () => start({}),
   );
@@ -89,7 +96,9 @@ export function createApp(screen: HTMLCanvasElement) {
     initAudio();
     hideReview();
     const driverMode = o.driverMode ?? settings.driver;
-    const world = createWorld(LEVEL, INCIDENT, {
+    const { incident, level } = mission();
+    views.setLevel(level);
+    const world = createWorld(level, incident, {
       seed: o.seed ?? Math.floor(Math.random() * 2 ** 31),
       driverMode,
       twists: o.twists ?? (driverMode === 'asHappened' ? 'asHappened' : 'random'),
@@ -114,9 +123,9 @@ export function createApp(screen: HTMLCanvasElement) {
     stopSpeech();
     lastWorld = world;
     lastReview = computeReview(toRecording(world));
-    const prevBest = save.best[INCIDENT.id];
+    const prevBest = save.best[world.incident.id];
     const rec = recordRun(save, {
-      incidentId: INCIDENT.id,
+      incidentId: world.incident.id,
       score: lastReview.score,
       grade: lastReview.grade,
       outcome: lastReview.outcome,
@@ -162,11 +171,15 @@ export function createApp(screen: HTMLCanvasElement) {
     const cam = views.camera;
     const t = now / 1000;
     views.level.strobe(t);
-    cam.position.set(-1.2 + Math.sin(t * 0.07) * 1.5, 1.45, -7 + Math.sin(t * 0.05) * 1.2);
-    cam.lookAt(-4.4, 1.0, 5);
+    // Slow drift behind the menu, from the level's `menuCam` towards `menuLook` (or the start point).
+    const pts = mission().level.points;
+    const from = pts.menuCam ?? { x: -1.2, y: 1.45, z: -7 };
+    const to = pts.menuLook ?? pts.playerStart;
+    cam.position.set(from.x + Math.sin(t * 0.07) * 1.5, from.y, from.z + Math.sin(t * 0.05) * 1.2);
+    cam.lookAt(to.x, to.y || 1, to.z);
     views.flashes.update(dt);
     renderer.render(
-      views.level.scene,
+      views.scene,
       cam,
       { damage: 0, angVel: 0, rollShutter: 0, flash: 0, recon: false, fade: 0 },
       dt,

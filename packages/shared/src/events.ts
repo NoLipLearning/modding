@@ -1,4 +1,5 @@
 import type { Vec3 } from './math';
+import type { RADIO_IDS, TALK_IDS } from './schemas';
 
 export type Zone = 'head' | 'torso' | 'arm' | 'leg';
 export type Hit =
@@ -22,9 +23,9 @@ export type OrderId =
   | 'drop'
   | 'behind';
 /** Questions and talk. */
-export type TalkId = 'license' | 'weapons' | 'whose' | 'calm' | 'explain' | 'arrest';
+export type TalkId = (typeof TALK_IDS)[number];
 export type RestrainId = 'search' | 'cuff';
-export type RadioId = 'backup' | 'plate' | 'ems' | 'shotsFired';
+export type RadioId = (typeof RADIO_IDS)[number];
 export type CommandId = OrderId | TalkId | RestrainId | RadioId;
 export type CommandGroup = 'order' | 'talk' | 'restrain' | 'radio';
 

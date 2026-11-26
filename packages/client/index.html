@@ -20,36 +20,17 @@
           <div>
             <div class="eyebrow">Early build · single player</div>
             <h1>Critical Incident</h1>
-            <div class="sub">Mission 01 — Traffic stop, Route 9</div>
+            <div class="sub" id="missionSub">Mission 01 — Traffic stop, Route 9</div>
           </div>
           <div class="cols">
             <div>
+              <h2>Mission</h2>
+              <div class="missions" id="missionList" role="radiogroup" aria-label="Mission"></div>
               <h2>Call details</h2>
-              <div class="report">
-                <div class="row">
-                  <div class="k">Time</div>
-                  <div class="v">02:14 · Night shift</div>
-                </div>
-                <div class="row">
-                  <div class="k">Location</div>
-                  <div class="v">Route 9 at mile marker 14, unlit two-lane road</div>
-                </div>
-                <div class="row">
-                  <div class="k">Vehicle</div>
-                  <div class="v">Gray sedan, plate LAM-4712</div>
-                </div>
-                <div class="row">
-                  <div class="k">Dispatch</div>
-                  <div class="v">Registered owner has an active felony warrant for aggravated assault</div>
-                </div>
-                <div class="row">
-                  <div class="k">Units</div>
-                  <div class="v">You, Unit 12. Backup Unit 14 is about four minutes out.</div>
-                </div>
-              </div>
+              <div class="report" id="briefRows"></div>
               <p class="note">
                 Inspired by real incidents. All names, faces and places are fictional. "As it happened"
-                follows the real call. "Random" rolls the driver's intent from the branches the real call
+                follows the real call. "Random" rolls the suspect's intent from the branches the real call
                 could have taken. Your job is to resolve it by procedure.
               </p>
               <div class="warn">
@@ -72,7 +53,7 @@
                 </div>
               </div>
               <div class="field">
-                <label for="driverSel">Driver behavior</label>
+                <label for="driverSel">Suspect behavior</label>
                 <select id="driverSel">
                   <option value="asHappened">As it happened (real call)</option>
                   <option value="random">Random variations</option>
@@ -130,7 +111,7 @@
               <p class="note" id="careerLine" hidden></p>
               <p class="note">
                 Clicking locks the mouse. Press <kbd>Esc</kbd> to pause. Turn your sound on: commands,
-                dispatch and the driver are voiced.
+                dispatch and the people on the call are voiced.
               </p>
             </div>
           </div>

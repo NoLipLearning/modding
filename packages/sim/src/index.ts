@@ -1,12 +1,23 @@
 export * from './types';
 export { DEFAULT_EQUIPMENT } from './equipment';
 export { createRng, type Rng } from './rng';
-export { createWorld, emptyInput, step, stateHash } from './world';
+export { createWorld, emptyInput, matchingSites, step, stateHash } from './world';
+export { pointAt } from './points';
 export { collide, OFFICER_RADIUS } from './player';
 export * from './skeleton';
 export { raycast, driverSkeleton, type RayHit } from './raycast';
 export { issueCommand, canSearch, COMMAND_TEXT, COMMANDS, type CommandInfo } from './commands';
-export { availableOrders, commandEnabled, smartDefault, visibleCues, TALK, RESTRAIN, RADIO } from './menu';
+export {
+  availableOrders,
+  commandEnabled,
+  smartDefault,
+  visibleCues,
+  TALK,
+  RESTRAIN,
+  RADIO,
+  talkFor,
+  radioFor,
+} from './menu';
 export { MOOD_START } from './driver/mood';
 export { TWIST_TEXT } from './driver/twists';
 export { aimedAtDriver } from './driver/actions';

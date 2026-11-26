@@ -34,7 +34,7 @@ export function createPlay(d: PlayDeps) {
   });
   const rig = createCameraRig();
   const chest = createChestRig(d.views.camera);
-  const gore = createGore(d.views.level.scene, () => GORE_AMOUNT[d.settings.gore]);
+  const gore = createGore(d.views.scene, () => GORE_AMOUNT[d.settings.gore]);
   let world: World | null = null;
   let seen = 0;
   let captions: Caption[] = [];
@@ -203,7 +203,7 @@ export function createPlay(d: PlayDeps) {
         gore.update(input.paused ? 0 : dt);
         d.views.flashes.update(dt);
         d.renderer.render(
-          d.views.level.scene,
+          d.views.scene,
           cam,
           {
             damage,

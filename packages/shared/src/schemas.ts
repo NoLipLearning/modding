@@ -69,9 +69,21 @@ export const LevelSchema = z.object({
       }),
     )
     .optional(),
-  points: z
-    .object({ playerStart: Vec3S, driverSeat: Vec3S, driverStand: Vec3S, driverDoor: Vec3S })
-    .catchall(Vec3S),
+  /** Named spots. Only `playerStart` is required; incidents name the others they use. */
+  points: z.object({ playerStart: Vec3S }).catchall(Vec3S),
+  /**
+   * Incident sites: places a call can happen, tagged with the kinds of incident they fit.
+   * A site's `points` override the level's points of the same name while a call runs there.
+   */
+  sites: z
+    .array(
+      z.object({
+        id: z.string(),
+        kinds: z.array(z.string()).min(1),
+        points: z.record(z.string(), Vec3S).optional(),
+      }),
+    )
+    .optional(),
   env: EnvS.optional(),
   /** Ground materials for footsteps; first area that contains the point wins, else grass. */
   surfaces: z.array(z.object({ kind: SurfaceS, area: Aabb2S })).optional(),
@@ -79,6 +91,8 @@ export const LevelSchema = z.object({
 });
 
 const Range = z.tuple([z.number(), z.number()]);
+export const TALK_IDS = ['license', 'weapons', 'whose', 'calm', 'explain', 'arrest'] as const;
+export const RADIO_IDS = ['backup', 'plate', 'ems', 'shotsFired'] as const;
 const Intent = z.enum(['fight', 'comply', 'flee']);
 const TwistIdS = z.enum(['waistband', 'pullAway', 'boltPatdown', 'fakeSurrender', 'stall', 'liesCar']);
 
@@ -141,9 +155,23 @@ export type Trigger = z.infer<typeof TriggerSchema>;
 export const IncidentSchema = z.object({
   id: z.string(),
   title: z.string(),
+  /** Order on the mission select (Mission 01, 02...). */
+  mission: z.number().int().positive(),
+  /** The kind of place the call needs; any level site tagged with it can host the call. */
+  site: z.object({ kind: z.string() }),
+  /** The hand-built level the story mission plays in. */
+  level: z.string(),
+  /** The briefing card: call details rows, and the one-line caption on the incident video's title card. */
+  briefing: z.object({
+    rows: z.array(z.object({ k: z.string(), v: z.string() })).min(1),
+    caption: z.string(),
+  }),
   roles: z.object({
-    /** `seat`: level point the driver starts at (default `driverSeat`). */
-    driver: z.object({ exitAfter: Range, seat: z.string().optional() }),
+    /**
+     * The call's main suspect. `seat`: point they start at (default `driverSeat`).
+     * `onFoot`: starts standing at that point instead of sitting in a car (no exit, no car orders).
+     */
+    driver: z.object({ exitAfter: Range, seat: z.string().optional(), onFoot: z.boolean().optional() }),
     /** `start`: level point the officer starts at (default `playerStart`). */
     officer: z.object({ start: z.string().optional() }).optional(),
   }),
@@ -165,6 +193,9 @@ export const IncidentSchema = z.object({
   ),
   reachItem: z.object({ fight: z.literal('gun'), comply: z.literal('phone'), flee: z.literal('phone') }),
   dispatch: z.array(z.object({ at: z.number(), text: z.string() })),
+  /** Questions and radio calls offered on the wheel for this call (default: all). */
+  talk: z.array(z.enum(TALK_IDS)).min(1).optional(),
+  radio: z.array(z.enum(RADIO_IDS)).min(1).optional(),
   /** What the officer is asked to do; shown on the HUD and graded on the review. */
   objectives: z.array(ObjectiveSchema).optional(),
   /** Scripted reactions: when the condition first holds, run the actions once. */
@@ -236,4 +267,5 @@ export type Box = z.infer<typeof BoxS>;
 export type Prop = z.infer<typeof PropS>;
 export type Level = z.infer<typeof LevelSchema>;
 export type Incident = z.infer<typeof IncidentSchema>;
+export type Site = NonNullable<Level['sites']>[number];
 export type Intent = z.infer<typeof Intent>;

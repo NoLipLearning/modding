@@ -1,4 +1,4 @@
-import type { Equipment, Incident, Intent, Level, Vec3 } from '@ci/shared';
+import type { Equipment, Incident, Intent, Level, Site, Vec3 } from '@ci/shared';
 import { DEFAULT_EQUIPMENT } from './equipment';
 import { createRng } from './rng';
 import { updateOfficerMovement } from './player';
@@ -11,6 +11,7 @@ import { updateDispatch, updateMission } from './mission';
 import { driverFire, officerFire, updateReload } from './combat';
 import { updateInteractions } from './interactions';
 import { recordFrame } from './recorder';
+import { pointAt } from './points';
 import { updateDoors } from './doors';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
 
@@ -53,9 +54,10 @@ function newOfficer(eq: Equipment, start: Vec3): Officer {
   };
 }
 
-function newDriver(seat: Vec3): Driver {
+function newDriver(seat: Vec3, onFoot: boolean): Driver {
+  const pose = onFoot ? POSES.idle : POSES.sit;
   return {
-    state: 'in_car',
+    state: onFoot ? 'standing' : 'in_car',
     t: 0,
     pos: { ...seat },
     yaw: 0,
@@ -81,13 +83,13 @@ function newDriver(seat: Vec3): Driver {
     flinch: 0,
     deadLogged: false,
     bledOut: false,
-    pose: POSES.sit.slice(),
-    blend: POSES.sit.slice(),
+    pose: pose.slice(),
+    blend: pose.slice(),
     doorAngle: 0,
     ragdoll: null,
     ragdolled: false,
     settledLogged: false,
-    prevPose: POSES.sit.slice(),
+    prevPose: pose.slice(),
     prevPos: { ...seat },
     prevYaw: 0,
     mood: { ...MOOD_START.comply },
@@ -101,15 +103,40 @@ function newDriver(seat: Vec3): Driver {
   };
 }
 
-/** A role's spawn point from the level, by name; unknown names are a content error. */
-function rolePoint(level: Level, name: string | undefined, fallback: string): Vec3 {
-  const p = level.points[name ?? fallback];
-  if (!p) throw new Error(`level ${level.id} has no point "${name ?? fallback}"`);
+/** A role's spawn point by name; unknown names are a content error. */
+function rolePoint(w: Pick<World, 'level' | 'site'>, name: string | undefined, fallback: string): Vec3 {
+  const p = pointAt(w, name ?? fallback);
+  if (!p) throw new Error(`level ${w.level.id} has no point "${name ?? fallback}"`);
   return p;
+}
+
+/** Sites in this level that fit the incident's kind, in file order. */
+export function matchingSites(level: Level, incident: Incident): Site[] {
+  return (level.sites ?? []).filter((s) => s.kinds.includes(incident.site.kind));
+}
+
+/**
+ * Where the call happens. A level without sites hosts the call on its own points; otherwise the
+ * named site (or the first that fits) must be tagged with the incident's kind.
+ */
+function pickSite(level: Level, incident: Incident, id?: string): Site | null {
+  if (!level.sites?.length) {
+    if (id) throw new Error(`level ${level.id} has no sites (asked for "${id}")`);
+    return null;
+  }
+  const fits = matchingSites(level, incident);
+  const site = id ? fits.find((s) => s.id === id) : fits[0];
+  if (!site)
+    throw new Error(
+      `level ${level.id} has no ${id ? `site "${id}" for` : 'site for'} kind "${incident.site.kind}"`,
+    );
+  return site;
 }
 
 export function createWorld(level: Level, incident: Incident, opts: WorldOpts): World {
   const equipment = opts.equipment ?? DEFAULT_EQUIPMENT;
+  const at = { level, site: pickSite(level, incident, opts.site) };
+  const onFoot = !!incident.roles.driver.onFoot;
   const world: World = {
     t: 0,
     tick: 0,
@@ -117,12 +144,13 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     rng: createRng(opts.seed),
     rngFx: createRng((opts.seed ^ 0x5bd1e995) >>> 0),
     level,
+    site: at.site,
     incident,
     opts,
     equipment,
     intent0: 'comply',
-    officer: newOfficer(equipment, rolePoint(level, incident.roles.officer?.start, 'playerStart')),
-    driver: newDriver(rolePoint(level, incident.roles.driver.seat, 'driverSeat')),
+    officer: newOfficer(equipment, rolePoint(at, incident.roles.officer?.start, 'playerStart')),
+    driver: newDriver(rolePoint(at, incident.roles.driver.seat, 'driverSeat'), onFoot),
     groundGun: { visible: false, pos: { x: 0, y: 0, z: 0 }, ry: 0 },
     events: [],
     mission: {
@@ -164,6 +192,11 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   d.exitAt = world.rng.range(e0, e1);
   d.firstShot = world.rng.range(0.7, 1.2);
   d.mood = { ...MOOD_START[d.intent] };
+  if (onFoot) {
+    // No car to step out of: the real call's beats start counting from the first second.
+    const beat = incident.beats.find((b) => b.id === 'reach');
+    if (beat) d.beatAt = world.rng.range(beat.after[0], beat.after[1]);
+  }
   world.twists = rollTwists(world);
   applyTwists(world);
   return world;

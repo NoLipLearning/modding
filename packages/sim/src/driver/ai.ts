@@ -1,4 +1,5 @@
-import { clamp, damp, dist2d, lerp, wrapAngle } from '@ci/shared';
+import { clamp, damp, dist2d, lerp, wrapAngle, type Vec3 } from '@ci/shared';
+import { pointAt } from '../points';
 import { POSES } from '../skeleton';
 import { endMission, radio } from '../mission';
 import { DT, type DriverState, type World } from '../types';
@@ -8,6 +9,14 @@ import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
 import { fireTwist } from './twists';
 
 export type DriverHooks = { fire(world: World): void };
+
+/** The driver's car spots; a call that starts in a car must have them (checked when it starts). */
+function spot(world: World, name: 'driverSeat' | 'driverStand' | 'driverDoor'): Vec3 {
+  const seatName = world.incident.roles.driver.seat;
+  const p = pointAt(world, name === 'driverSeat' && seatName ? seatName : name);
+  if (!p) throw new Error(`level ${world.level.id} has no point "${name}"`);
+  return p;
+}
 
 const DECAY_EXEMPT: readonly DriverState[] = [
   'in_car',
@@ -51,7 +60,7 @@ function checkFlee(world: World, dist: number): void {
 export function updateDriver(world: World, hooks: DriverHooks): void {
   const d = world.driver;
   const o = world.officer;
-  const pts = world.level.points;
+  const seat = spot(world, 'driverSeat');
   const prevT = d.t;
   d.prevPose = d.pose.slice();
   d.prevPos = { ...d.pos };
@@ -70,10 +79,10 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   switch (d.state) {
     case 'in_car':
       target = POSES.sit;
-      d.pos = { ...pts.driverSeat };
+      d.pos = { ...seat };
       yawT = 0;
       if (world.t > d.exitAt) startExit(world);
-      else if (dist2d(o.pos, pts.driverDoor) < 2.6) {
+      else if (dist2d(o.pos, spot(world, 'driverDoor')) < 2.6) {
         // Twist: a staller stays put when you walk up, until the stop is explained or ordered twice.
         if (!world.twists.includes('stall') || world.proc.explained || d.stallOuts >= 2) startExit(world);
         else if (!world.twistsFired.includes('stall')) {
@@ -88,11 +97,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       d.doorAngle = damp(d.doorAngle, -1.05, 4, DT);
       if (d.t > 0.6) {
         const k = clamp((d.t - 0.6) / 1.2, 0, 1);
-        d.pos = {
-          x: lerp(pts.driverSeat.x, pts.driverStand.x, k),
-          y: 0,
-          z: lerp(pts.driverSeat.z, pts.driverStand.z, k),
-        };
+        const stand = spot(world, 'driverStand');
+        d.pos = { x: lerp(seat.x, stand.x, k), y: 0, z: lerp(seat.z, stand.z, k) };
         yawT = k < 0.5 ? Math.PI / 2 : faceYaw;
       }
       if (d.t > 1.9) {

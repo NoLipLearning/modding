@@ -404,6 +404,20 @@ when `npm test`, `npm run typecheck`, `npm run lint` and `npm run test:e2e` pass
 screenshots have been checked. Keys in use: WASD, Shift, C crouch, Z/E lean, Q order wheel,
 X use/take down/cuff, H aid, Enter clear, F light, R reload, 1-3 weapons, Tab help.
 
+### 11.2 Phase 2 build plan (owner picked it, 2026-11-26)
+
+Phase 1 finished on 2026-11-26. New estimate: early access in **about 2–4 months**
+of regular sessions. Phase 2 is built in this order, one PR per step, on the same
+branch and with the same "done" rule as §11.1:
+
+| Step | System | Status |
+|---|---|---|
+| 2.1 | **Incident templates + mission select**: an incident names the kind of site it needs, levels list tagged sites, a content registry, a mission select with briefing cards and "As it happened" / "Variations", suspects that start on foot at any point | Done: incidents carry `mission`, `site.kind`, `level`, `briefing` (rows + video caption) and optional `talk`/`radio` wheel pages; levels list `sites` (kinds + their own points); `buildCatalog` checks every content file links up; the menu lists missions and fills the briefing from data; the client switches levels per call and per recording; `roles.driver.onFoot` starts the suspect standing with the beat clock running |
+| 2.2 | **Interior kit**: walls with door and window gaps, floors, ceilings and rooms as level data; collision and bullet/sight blocking built from them; simple furniture; a greybox apartment | Next |
+| 2.3 | **Doors and room clearing**: peek (crack a door), kick, rooms marked clear once seen and empty or under control; `roomCleared` events usable in objectives | — |
+| 2.4 | **Civilians**: more than one person per call; calm, panic, freeze, film and refuse-to-leave behaviours; "Come here", "Leave the area" and "Get back"; commands go to the person you face; civilian harm graded | — |
+| 2.5 | **Mission 2: apartment domestic**: the call, the apartment level, a suspect who may have a knife, a victim and a neighbor; scripted test runs for each intent; plays from the menu | — |
+
 **Timing:** this is no longer measured in years. Claude does the building and
 testing, and the owner's time goes to playing and giving feedback. Phase 0
 fits in a few working sessions. Rough guess: early access in **about 3–6

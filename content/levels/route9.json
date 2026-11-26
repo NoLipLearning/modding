@@ -3423,8 +3423,26 @@
    "x": -4.6,
    "y": 0,
    "z": 7
+  },
+  "menuCam": {
+   "x": -1.2,
+   "y": 1.45,
+   "z": -7
+  },
+  "menuLook": {
+   "x": -4.4,
+   "y": 1,
+   "z": 5
   }
  },
+ "sites": [
+  {
+   "id": "route9-shoulder",
+   "kinds": [
+    "roadside"
+   ]
+  }
+ ],
  "env": {
   "background": "#020307",
   "fog": {

@@ -20,6 +20,8 @@ const ALLOWED = new Set([
   'canAid',
   'canClear',
   'commandEnabled',
+  'talkFor',
+  'radioFor',
   'smartDefault',
   'useHint',
   'visibleCues',

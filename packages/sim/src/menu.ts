@@ -1,4 +1,12 @@
-import type { CommandId, OrderId, RadioId, RestrainId, TalkId } from '@ci/shared';
+import {
+  RADIO_IDS,
+  TALK_IDS,
+  type CommandId,
+  type OrderId,
+  type RadioId,
+  type RestrainId,
+  type TalkId,
+} from '@ci/shared';
 import { canSearch } from './commands';
 import { canCuff } from './interactions';
 import type { DriverState, World } from './types';
@@ -19,9 +27,14 @@ const ORDERS: Record<DriverState, OrderId[]> = {
   down: [],
   cuffed: [],
 };
-export const TALK: TalkId[] = ['license', 'weapons', 'whose', 'calm', 'explain', 'arrest'];
+export const TALK: readonly TalkId[] = TALK_IDS;
 export const RESTRAIN: RestrainId[] = ['search', 'cuff'];
-export const RADIO: RadioId[] = ['backup', 'plate', 'ems', 'shotsFired'];
+export const RADIO: readonly RadioId[] = RADIO_IDS;
+
+/** Questions offered on the wheel for this call (the incident can narrow them). */
+export const talkFor = (w: World): readonly TalkId[] => w.incident.talk ?? TALK;
+/** Radio calls offered on the wheel for this call. */
+export const radioFor = (w: World): readonly RadioId[] => w.incident.radio ?? RADIO;
 
 /** Orders shown on the top wheel right now (at most 5, leaving room for Talk / Restrain / Radio). */
 export function availableOrders(w: World): OrderId[] {

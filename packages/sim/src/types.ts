@@ -6,6 +6,7 @@ import type {
   Level,
   RagdollStyle,
   SimEvent,
+  Site,
   TwistId,
   Vec3,
 } from '@ci/shared';
@@ -46,6 +47,8 @@ export type WorldOpts = {
   twists?: TwistMode;
   /** Weapon numbers; defaults to content/equipment/default.json. */
   equipment?: Equipment;
+  /** Which level site hosts the call; defaults to the first that fits the incident's kind. */
+  site?: string;
 };
 
 /** The suspect's hidden state (0-100). Never shown directly; the hint bar shows visible cues. */
@@ -229,6 +232,8 @@ export type World = {
   /** Cosmetic randomness (ragdoll drama, twitches) kept apart so it can never change outcomes. */
   rngFx: Rng;
   level: Level;
+  /** The incident site the call runs at (null when the level has no sites). */
+  site: Site | null;
   incident: Incident;
   opts: WorldOpts;
   equipment: Equipment;

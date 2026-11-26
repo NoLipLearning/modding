@@ -1,0 +1,28 @@
+import { expect, openGame, test } from './fixtures';
+
+test('the menu lists missions from the content files and the briefing comes from the call', async ({
+  page,
+  errors,
+}) => {
+  await openGame(page);
+  const missions = page.locator('#missionList .mission');
+  await expect(missions).toHaveCount(1);
+  await expect(missions.first()).toHaveAttribute('aria-checked', 'true');
+  await expect(missions.first()).toContainText('01');
+  await expect(page.locator('#missionSub')).toHaveText('Mission 01 — Traffic stop, Route 9');
+  const rows = page.locator('#briefRows .row');
+  await expect(rows).toHaveCount(5);
+  await expect(rows.nth(1)).toContainText('Route 9 at mile marker 14');
+  await page.screenshot({ path: 'test-results/missions-menu.png' });
+
+  // A stale mission id in saved settings falls back to the first mission.
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('ci-settings-v1') ?? '{}') as Record<string, unknown>;
+    localStorage.setItem('ci-settings-v1', JSON.stringify({ ...s, mission: 'gone' }));
+  });
+  await page.reload();
+  await expect(page.locator('#missionSub')).toHaveText(/Mission 01/);
+  await page.evaluate(() => window.__ci.start({ seed: 1, driverMode: 'comply' }));
+  expect(await page.evaluate(() => window.__ci.mode())).toBe('play');
+  expect(errors).toEqual([]);
+});
