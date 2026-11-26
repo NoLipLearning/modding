@@ -30,6 +30,13 @@ async function player(browser: Browser, query = ''): Promise<Page> {
     viewport: { width: 1280, height: 720 },
     permissions: ['microphone'],
   });
+  // The driver complies: a call played as it happened ends in shooting, and on a slow machine it
+  // gets there before the checks below, leaving a downed officer who is silent on every channel.
+  await ctx.addInitScript(() => {
+    const key = 'ci-settings-v1';
+    const s = JSON.parse(localStorage.getItem(key) ?? '{}') as Record<string, unknown>;
+    localStorage.setItem(key, JSON.stringify({ ...s, driver: 'comply' }));
+  });
   const page = await ctx.newPage();
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   await page.goto(`/?test=1${query}`);

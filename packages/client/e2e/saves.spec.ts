@@ -22,7 +22,8 @@ async function arrest(page: Page) {
     // Step to the end here: CI draws a frame every few seconds and each steps at most 1/6 s.
     for (let i = 0; i < 40 && !(w.mission.ended && w.t >= w.mission.endAt); i++) ci.advance(0.25);
   });
-  await expect(page.locator('#review')).toBeVisible();
+  // The review opens on the next drawn frame, which on CI can be well over 15 s away.
+  await expect(page.locator('#review')).toBeVisible({ timeout: 60_000 });
 }
 
 test('volume and graphics settings persist across a reload', async ({ page, errors }) => {
