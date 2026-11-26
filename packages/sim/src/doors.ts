@@ -69,18 +69,80 @@ export function nearestDoor(world: World): number {
   return best;
 }
 
+/** How far a peeked door opens (radians), and how much faster a kicked door swings. */
+export const PEEK_ANGLE = 0.32;
+const KICK_SWING = 4;
+const KICK_COOLDOWN = 0.9;
+
+const doorEvent = (world: World, i: number, how?: 'peek' | 'kick') => {
+  const st = world.doors[i]!;
+  world.events.push({
+    t: world.t,
+    type: 'door',
+    id: world.level.doors![i]!.id,
+    open: st.open || st.peek,
+    ...(how ? { how } : {}),
+  });
+};
+
+/** X on a door: open or close it. A locked door stays shut and says so. */
 export function toggleDoor(world: World, i: number): void {
   const st = world.doors[i]!;
-  st.open = !st.open;
-  world.events.push({ t: world.t, type: 'door', id: world.level.doors![i]!.id, open: st.open });
+  if (st.locked) {
+    world.events.push({ t: world.t, type: 'doorLocked', id: world.level.doors![i]!.id });
+    return;
+  }
+  // A cracked door opens the rest of the way; otherwise X flips it.
+  st.open = st.peek ? true : !st.open;
+  st.peek = false;
+  doorEvent(world, i);
 }
 
-/** Swings doors toward open or closed. */
+/** Cracks a closed door open a hand's width to look through, or closes a cracked one. Gates don't peek. */
+export function peekDoor(world: World, i: number): void {
+  const def = world.level.doors![i]!;
+  const st = world.doors[i]!;
+  if (def.kind === 'gate' || st.open) return;
+  if (st.locked) {
+    world.events.push({ t: world.t, type: 'doorLocked', id: def.id });
+    return;
+  }
+  st.peek = !st.peek;
+  doorEvent(world, i, 'peek');
+}
+
+/** Kicks a door fully open at once, breaking a lock. Returns whether it did anything. */
+export function kickDoor(world: World, i: number): boolean {
+  const def = world.level.doors![i]!;
+  const st = world.doors[i]!;
+  const o = world.officer;
+  if (def.kind === 'gate' || st.open || world.t < o.kickReadyAt) return false;
+  o.kickReadyAt = world.t + KICK_COOLDOWN;
+  st.locked = false;
+  st.peek = false;
+  st.open = true;
+  st.fast = true;
+  doorEvent(world, i, 'kick');
+  return true;
+}
+
+/** Can the officer kick a door right now (the nearest one, if it's a closed door)? */
+export function kickableDoor(world: World): number {
+  if (!world.officer.alive) return -1;
+  const i = nearestDoor(world);
+  if (i < 0) return -1;
+  const def = world.level.doors![i]!;
+  return def.kind === 'gate' || world.doors[i]!.open ? -1 : i;
+}
+
+/** Swings doors toward open, cracked or closed. */
 export function updateDoors(world: World): void {
   (world.level.doors ?? []).forEach((def, i) => {
     const st = world.doors[i]!;
-    const target = st.open ? def.openAngle : 0;
+    const target = st.open ? def.openAngle : st.peek ? Math.sign(def.openAngle) * PEEK_ANGLE : 0;
     const d = target - st.angle;
-    st.angle += Math.sign(d) * Math.min(Math.abs(d), SWING * DT);
+    const rate = SWING * (st.fast ? KICK_SWING : 1);
+    st.angle += Math.sign(d) * Math.min(Math.abs(d), rate * DT);
+    if (Math.abs(target - st.angle) < 1e-9) st.fast = false;
   });
 }

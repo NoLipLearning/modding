@@ -12,6 +12,7 @@ import { driverFire, officerFire, updateReload } from './combat';
 import { updateInteractions } from './interactions';
 import { recordFrame } from './recorder';
 import { pointAt } from './points';
+import { initRooms, updateRooms } from './rooms';
 import { updateDoors } from './doors';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
 
@@ -49,6 +50,7 @@ function newOfficer(eq: Equipment, start: Vec3): Officer {
     deathT: 0,
     lastFire: false,
     lastInteract: false,
+    kickReadyAt: 0,
     autoCuff: false,
     lean: 0,
   };
@@ -168,7 +170,14 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     },
     frames: [],
     twists: [],
-    doors: (level.doors ?? []).map((d) => ({ open: !!d.open, angle: d.open ? d.openAngle : 0 })),
+    doors: (level.doors ?? []).map((d) => ({
+      open: !!d.open,
+      angle: d.open ? d.openAngle : 0,
+      peek: false,
+      locked: !!d.locked && !d.open,
+      fast: false,
+    })),
+    rooms: initRooms(level),
     twistsFired: [],
     proc: {
       explained: false,
@@ -233,6 +242,7 @@ export function step(world: World, input: PlayerInput): void {
   updateMood(world);
   updateTwists(world);
   updateDriver(world, { fire: driverFire });
+  updateRooms(world);
   updateMission(world);
   recordFrame(world);
 }

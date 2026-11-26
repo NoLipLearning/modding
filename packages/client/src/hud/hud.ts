@@ -9,7 +9,7 @@ const HELP = [
   '1 pistol · 2 taser · 3 holster · R reload · F light',
   'Tap Q best order · Hold Q order wheel (mouse or 1-8)',
   '   Wheel has Orders, Talk, Restrain and Radio',
-  'Z / E lean left / right',
+  'Z / E lean left / right · G peek door · V kick door',
   'X use: doors, take down, hold to cuff · H aid · Enter clear',
   'Arrow keys look · Tab hide help',
 ];

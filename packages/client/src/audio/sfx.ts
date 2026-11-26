@@ -255,9 +255,15 @@ export const sfx = {
     tone(d, 2100, 0.05, 0.2, 'triangle', undefined, 0.3);
   },
   /** A door or gate swinging: hinge creak then a latch (closing) or a knock against the stop. */
-  door(at: Vec3 | undefined, kind: 'door' | 'gate', open: boolean) {
-    log(`${kind}:${open ? 'open' : 'close'}`);
+  door(at: Vec3 | undefined, kind: 'door' | 'gate', open: boolean, peek = false) {
+    log(`${kind}:${peek ? 'peek' : open ? 'open' : 'close'}`);
     const d = out(at);
+    if (peek) {
+      // Just the latch and a short creak.
+      tone(d, 1400, 0.03, 0.12, 'square');
+      tone(d, 320, 0.18, 0.04, 'sawtooth', 260, 0.05);
+      return;
+    }
     if (kind === 'gate') {
       tone(d, 620, 0.35, 0.08, 'sawtooth', 480);
       tone(d, 180, 0.2, 0.25, 'triangle', 120, open ? 0.45 : 0.3);
@@ -266,6 +272,21 @@ export const sfx = {
       tone(d, 300, 0.4, 0.06, 'sawtooth', 220);
       tone(d, 90, 0.1, 0.4, 'sine', 50, open ? 0.5 : 0.35);
     }
+  },
+  /** A door kicked in: boot thud, splintering frame, the door slamming the wall. */
+  kick(at?: Vec3) {
+    log('door:kick');
+    const d = out(at);
+    tone(d, 70, 0.16, 1.1, 'sine', 35);
+    noiseHit(d, 0.22, 2600, 500, 0.9, 'bandpass', 1.2);
+    noiseHit(d, 0.12, 1800, 300, 0.7, 'lowpass', 0.8, 0.18);
+    tone(d, 95, 0.12, 0.8, 'sine', 45, 0.2);
+  },
+  /** Trying a locked door: the handle rattles. */
+  locked(at?: Vec3) {
+    log('door:locked');
+    const d = out(at);
+    for (let i = 0; i < 3; i++) noiseHit(d, 0.04, 2400, 1600, 0.25, 'bandpass', 4, i * 0.07);
   },
   click: () => (log('click'), tone(sfxBus, 1500, 0.03, 0.2, 'square')),
   reload() {

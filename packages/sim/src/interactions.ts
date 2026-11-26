@@ -2,7 +2,8 @@ import { dist2d } from '@ci/shared';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { noteForce } from './combat';
 import { endMission } from './mission';
-import { nearestDoor, toggleDoor } from './doors';
+import { kickableDoor, kickDoor, nearestDoor, peekDoor, toggleDoor } from './doors';
+import { startleFromKick } from './rooms';
 import { startRagdoll } from './ragdoll/control';
 import { fireTwist, hasTwist } from './driver/twists';
 import { bump } from './driver/mood';
@@ -95,7 +96,11 @@ export function useHint(w: World): string | null {
   const i = w.officer.alive ? nearestDoor(w) : -1;
   if (i >= 0) {
     const def = w.level.doors![i]!;
-    return `X  ${w.doors[i]!.open ? 'Close' : 'Open'} ${def.kind ?? 'door'}`;
+    const st = w.doors[i]!;
+    if (def.kind === 'gate') return `X  ${st.open ? 'Close' : 'Open'} gate`;
+    if (st.open) return 'X  Close door';
+    if (st.locked) return 'Locked   V  Kick';
+    return `X  Open door   G  ${st.peek ? 'Close' : 'Peek'}   V  Kick`;
   }
   return null;
 }
@@ -112,6 +117,11 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     takedown(world);
   } else if (pressed && !canCuff(world) && nearestDoor(world) >= 0) {
     toggleDoor(world, nearestDoor(world));
+  }
+  if (input.peek && o.alive && nearestDoor(world) >= 0) peekDoor(world, nearestDoor(world));
+  if (input.kick) {
+    const k = kickableDoor(world);
+    if (k >= 0 && kickDoor(world, k)) startleFromKick(world, k);
   }
   if (!canCuff(world)) o.autoCuff = false;
   if ((input.interact || o.autoCuff) && canCuff(world)) {

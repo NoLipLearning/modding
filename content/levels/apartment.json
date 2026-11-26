@@ -421,7 +421,8 @@
       "minZ": -2.2,
       "maxZ": 0
      }
-    ]
+    ],
+    "clearable": false
    },
    {
     "id": "living",
