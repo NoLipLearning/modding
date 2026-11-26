@@ -7,6 +7,8 @@ import type { Wheel } from './hud/wheel';
 
 /** Holding Q (or the middle mouse button) longer than this opens the wheel; a shorter tap gives the smart default. */
 const HOLD_MS = 180;
+/** Released this fast with nothing picked still counts as a tap. */
+const TAP_MS = 350;
 
 export type WheelHooks = { wheel: Wheel; world: () => World | null; smart: () => CommandId | null };
 
@@ -39,7 +41,9 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
     qHeld = false;
     const w = wh.world();
     if (!w) return wh.wheel.close();
-    const id = wh.wheel.open ? wh.wheel.release(w) : wh.smart();
+    // A quick press is a tap even if a slow frame already opened the wheel (nothing picked yet).
+    const quick = performance.now() - qAt < TAP_MS && wh.wheel.hover === null;
+    const id = wh.wheel.open && !quick ? wh.wheel.release(w) : (wh.wheel.close(), wh.smart());
     if (id) command = id;
   };
 
