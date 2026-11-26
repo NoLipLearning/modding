@@ -105,7 +105,15 @@ const InteriorS = z.object({
     }),
   ),
   /** Named areas for room clearing; a room can be several boxes (an L-shaped hall). */
-  rooms: z.array(z.object({ id: z.string(), name: z.string(), areas: z.array(Aabb2S).min(1) })),
+  rooms: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      areas: z.array(Aabb2S).min(1),
+      /** False for places the officer passes through but doesn't clear (a building hallway). */
+      clearable: z.boolean().optional(),
+    }),
+  ),
   furniture: z.array(FurnitureS),
 });
 export type Interior = z.infer<typeof InteriorS>;
@@ -134,6 +142,8 @@ export const LevelSchema = z.object({
         openAngle: z.number(),
         open: z.boolean().optional(),
         kind: z.enum(['door', 'gate']).optional(),
+        /** Locked doors don't open with X; a kick breaks them open. */
+        locked: z.boolean().optional(),
       }),
     )
     .optional(),

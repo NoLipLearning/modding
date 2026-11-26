@@ -115,7 +115,16 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'door': {
         const dr = w.level.doors?.find((x) => x.id === e.id);
-        if (dr) sfx.door({ ...dr.hinge, y: 1 }, dr.kind ?? 'door', e.open);
+        if (dr) {
+          const at = { ...dr.hinge, y: 1 };
+          if (e.how === 'kick') sfx.kick(at);
+          else sfx.door(at, dr.kind ?? 'door', e.open, e.how === 'peek');
+        }
+        break;
+      }
+      case 'doorLocked': {
+        const dr = w.level.doors?.find((x) => x.id === e.id);
+        sfx.locked(dr ? { ...dr.hinge, y: 1 } : undefined);
         break;
       }
       case 'down':

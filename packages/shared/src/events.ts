@@ -72,7 +72,9 @@ export type SimEvent =
   | E<'takedown', { ok: boolean }>
   | E<'cuffed'>
   | E<'secured'>
-  | E<'door', { id: string; open: boolean }>
+  | E<'door', { id: string; open: boolean; how?: 'peek' | 'kick' }>
+  | E<'doorLocked', { id: string }>
+  | E<'roomCleared', { id: string; name: string }>
   | E<'objective', { id: string; status: 'done' | 'failed'; text: string }>
   | E<'trigger', { id: string }>
   | E<'flag', { name: string }>
@@ -113,6 +115,8 @@ export const SIM_EVENT_TYPES = [
   'cuffed',
   'secured',
   'door',
+  'doorLocked',
+  'roomCleared',
   'objective',
   'trigger',
   'flag',

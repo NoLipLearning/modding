@@ -12,6 +12,7 @@ import type {
 } from '@ci/shared';
 import type { Ragdoll } from './ragdoll/body';
 import type { Rng } from './rng';
+import type { RoomState } from './rooms';
 
 export const TICK_HZ = 30;
 export const DT = 1 / TICK_HZ;
@@ -35,6 +36,10 @@ export type PlayerInput = {
   clear: boolean;
   /** Hold to lean: -1 left, 1 right. */
   lean?: number;
+  /** Crack a closed door open a little (or close a cracked one). */
+  peek?: boolean;
+  /** Kick the door in front of you open (breaks locks, startles whoever is inside). */
+  kick?: boolean;
 };
 
 export type DriverMode = 'random' | 'asHappened' | Intent;
@@ -95,6 +100,8 @@ export type Officer = {
   deathT: number;
   lastFire: boolean;
   lastInteract: boolean;
+  /** No second kick before this time. */
+  kickReadyAt: number;
   /** Cuffing started from the command wheel continues without holding X. */
   autoCuff: boolean;
   /** Current lean, -1 (left) to 1 (right); walls limit it. */
@@ -251,6 +258,9 @@ export type World = {
   twistsFired: TwistId[];
   proc: Procedure;
   doors: DoorState[];
+  /** Room clearing progress, same order as the level's clearable rooms. */
+  rooms: RoomState[];
 };
 
-export type DoorState = { open: boolean; angle: number };
+/** `peek`: cracked open a hand's width. `locked` until kicked. `fast`: swinging from a kick. */
+export type DoorState = { open: boolean; angle: number; peek: boolean; locked: boolean; fast: boolean };

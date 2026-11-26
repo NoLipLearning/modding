@@ -23,7 +23,16 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
   let paused = false;
   let lockGranted = false;
   let showHelp = true;
-  const edge = { fire: false, crouch: false, reload: false, light: false, aid: false, clear: false };
+  const edge = {
+    fire: false,
+    crouch: false,
+    reload: false,
+    light: false,
+    aid: false,
+    clear: false,
+    peek: false,
+    kick: false,
+  };
   let weapon: Weapon | undefined;
   let command: CommandId | undefined;
   let qHeld = false;
@@ -136,6 +145,8 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
     if (e.code === 'KeyF') edge.light = true;
     if (e.code === 'KeyH') edge.aid = true;
     if (e.code === 'Enter') edge.clear = true;
+    if (e.code === 'KeyG') edge.peek = true;
+    if (e.code === 'KeyV') edge.kick = true;
   });
   window.addEventListener('keyup', (e) => {
     keys.delete(e.code);
@@ -216,6 +227,8 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
         aid: edge.aid,
         clear: edge.clear,
         lean: (keys.has('KeyE') ? 1 : 0) - (keys.has('KeyZ') ? 1 : 0),
+        peek: edge.peek,
+        kick: edge.kick,
       };
       if (weapon !== undefined) inp.weapon = weapon;
       if (command) inp.command = command;

@@ -110,7 +110,9 @@ export function createVideoPlayer(d: VideoDeps) {
     else if (e.type === 'radio') sfx.radio(Math.min(6, e.text.length * 0.06));
     else if (e.type === 'door') {
       const dr = level.doors?.find((x) => x.id === e.id);
-      sfx.door(dr ? { ...dr.hinge, y: 1 } : undefined, dr?.kind ?? 'door', e.open);
+      const at = dr ? { ...dr.hinge, y: 1 } : undefined;
+      if (e.how === 'kick') sfx.kick(at);
+      else sfx.door(at, dr?.kind ?? 'door', e.open, e.how === 'peek');
     } else if (e.type === 'cuffed') sfx.cuff();
     else if (e.type === 'takedown')
       sfx.thud({ ...(frameAt(rec!.frames, e.t)?.driver.pos ?? { x: 0, y: 0, z: 0 }), y: 0.9 });
