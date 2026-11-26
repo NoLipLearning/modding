@@ -27,12 +27,11 @@ test('a bystander shows on screen, Q tells them to leave, and they walk out', as
   await page.waitForTimeout(400);
   await page.screenshot({ path: 'test-results/civilian-hall.png' });
   expect(await page.evaluate(() => window.__ci.world().civilians.length)).toBe(1);
-  const shown = await page.evaluate(
-    () =>
-      (window.__ci as unknown as { viewCivilians(): { visible: boolean; x: number }[] }).viewCivilians()[0]!,
-  );
-  expect(shown.visible).toBe(true);
-  expect(shown.x).toBeCloseTo(9.5, 0);
+  // The body is placed when the next frame draws, so wait for it.
+  type Shown = { viewCivilians(): { visible: boolean; x: number }[] };
+  const shown = () => page.evaluate(() => (window.__ci as unknown as Shown).viewCivilians()[0]!);
+  await expect.poll(async () => (await shown()).visible).toBe(true);
+  expect((await shown()).x).toBeCloseTo(9.5, 0);
 
   await page.keyboard.press('KeyQ');
   await expect
@@ -59,12 +58,6 @@ test('a bystander shows on screen, Q tells them to leave, and they walk out', as
   expect(civEvents).toContain('speak');
   expect(civEvents).toContain('civilianLeft');
   expect(await page.evaluate(() => window.__ci.world().civilians[0]!.state)).toBe('gone');
-  await page.waitForTimeout(200);
-  expect(
-    await page.evaluate(
-      () =>
-        (window.__ci as unknown as { viewCivilians(): { visible: boolean }[] }).viewCivilians()[0]!.visible,
-    ),
-  ).toBe(false);
+  await expect.poll(async () => (await shown()).visible).toBe(false);
   expect(errors).toEqual([]);
 });
