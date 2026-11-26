@@ -1,4 +1,5 @@
-import type { Incident, Intent, Level } from '@ci/shared';
+import type { Equipment, Incident, Intent, Level, Vec3 } from '@ci/shared';
+import { DEFAULT_EQUIPMENT } from './equipment';
 import { createRng } from './rng';
 import { updateOfficerMovement } from './player';
 import { POSES } from './skeleton';
@@ -6,10 +7,11 @@ import { updateDriver } from './driver/ai';
 import { MOOD_START, updateMood } from './driver/mood';
 import { applyTwists, rollTwists, updateTwists } from './driver/twists';
 import { issueCommand } from './commands';
-import { updateDispatch } from './mission';
+import { updateDispatch, updateMission } from './mission';
 import { driverFire, officerFire, updateReload } from './combat';
 import { updateInteractions } from './interactions';
 import { recordFrame } from './recorder';
+import { updateDoors } from './doors';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
 
 function rollIntent(world: World): Intent {
@@ -21,9 +23,9 @@ function rollIntent(world: World): Intent {
   return r < fight ? 'fight' : r < fight + comply ? 'comply' : 'flee';
 }
 
-function newOfficer(level: Level): Officer {
+function newOfficer(eq: Equipment, start: Vec3): Officer {
   return {
-    pos: { ...level.points.playerStart },
+    pos: { ...start },
     vel: { x: 0, y: 0, z: 0 },
     yaw: Math.PI,
     pitch: 0,
@@ -31,9 +33,10 @@ function newOfficer(level: Level): Officer {
     hp: 100,
     alive: true,
     weapon: 1,
-    ammo: 15,
-    mags: 3,
+    ammo: eq.pistol.magSize,
+    mags: eq.pistol.mags,
     taser: 1,
+    taserSpares: eq.taser.spareCartridges,
     aimBlend: 0,
     recoil: 0,
     nextShot: 0,
@@ -46,14 +49,15 @@ function newOfficer(level: Level): Officer {
     lastFire: false,
     lastInteract: false,
     autoCuff: false,
+    lean: 0,
   };
 }
 
-function newDriver(level: Level): Driver {
+function newDriver(seat: Vec3): Driver {
   return {
     state: 'in_car',
     t: 0,
-    pos: { ...level.points.driverSeat },
+    pos: { ...seat },
     yaw: 0,
     hp: 100,
     intent: 'comply',
@@ -84,7 +88,7 @@ function newDriver(level: Level): Driver {
     ragdolled: false,
     settledLogged: false,
     prevPose: POSES.sit.slice(),
-    prevPos: { ...level.points.driverSeat },
+    prevPos: { ...seat },
     prevYaw: 0,
     mood: { ...MOOD_START.comply },
     stayKneel: false,
@@ -97,7 +101,15 @@ function newDriver(level: Level): Driver {
   };
 }
 
+/** A role's spawn point from the level, by name; unknown names are a content error. */
+function rolePoint(level: Level, name: string | undefined, fallback: string): Vec3 {
+  const p = level.points[name ?? fallback];
+  if (!p) throw new Error(`level ${level.id} has no point "${name ?? fallback}"`);
+  return p;
+}
+
 export function createWorld(level: Level, incident: Incident, opts: WorldOpts): World {
+  const equipment = opts.equipment ?? DEFAULT_EQUIPMENT;
   const world: World = {
     t: 0,
     tick: 0,
@@ -107,14 +119,28 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     level,
     incident,
     opts,
+    equipment,
     intent0: 'comply',
-    officer: newOfficer(level),
-    driver: newDriver(level),
+    officer: newOfficer(equipment, rolePoint(level, incident.roles.officer?.start, 'playerStart')),
+    driver: newDriver(rolePoint(level, incident.roles.driver.seat, 'driverSeat')),
     groundGun: { visible: false, pos: { x: 0, y: 0, z: 0 }, ry: 0 },
     events: [],
-    mission: { ended: false, endAt: 0, firstForce: null, cmdTotal: 0, cmdReadyAt: 0, dispatchIdx: 0 },
+    mission: {
+      ended: false,
+      endAt: 0,
+      firstForce: null,
+      cmdTotal: 0,
+      cmdReadyAt: 0,
+      dispatchIdx: 0,
+      endReason: '',
+      objectives: (incident.objectives ?? []).map(() => 'active' as const),
+      triggersFired: (incident.triggers ?? []).map(() => false),
+      flags: [],
+      finalized: false,
+    },
     frames: [],
     twists: [],
+    doors: (level.doors ?? []).map((d) => ({ open: !!d.open, angle: d.open ? d.openAngle : 0 })),
     twistsFired: [],
     proc: {
       explained: false,
@@ -164,6 +190,7 @@ export function emptyInput(world: World): PlayerInput {
 export function step(world: World, input: PlayerInput): void {
   world.t += DT;
   world.tick += 1;
+  updateDoors(world);
   updateOfficerMovement(world, input);
   updateReload(world, input.reload);
   if (input.fire) officerFire(world);
@@ -173,6 +200,7 @@ export function step(world: World, input: PlayerInput): void {
   updateMood(world);
   updateTwists(world);
   updateDriver(world, { fire: driverFire });
+  updateMission(world);
   recordFrame(world);
 }
 

@@ -12,6 +12,8 @@ export type Recording = {
   aided: boolean;
   /** Twists rolled for this run (empty for older recordings). */
   twists?: string[];
+  /** The scenario's objectives (missing in older recordings). Their outcomes are in `events`. */
+  objectives?: { id: string; text: string; optional?: boolean }[];
 };
 
 export function recordFrame(world: World): void {
@@ -31,6 +33,7 @@ export function recordFrame(world: World): void {
       fl: o.fl,
       alive: o.alive,
       hp: o.hp,
+      lean: o.lean,
     },
     driver: {
       pos: { ...d.pos },
@@ -42,6 +45,7 @@ export function recordFrame(world: World): void {
       ragdoll: d.ragdoll ? Array.from(d.ragdoll.pos) : null,
     },
     groundGun: { visible: world.groundGun.visible, pos: { ...world.groundGun.pos }, ry: world.groundGun.ry },
+    doors: world.doors.map((d) => d.angle),
   });
 }
 
@@ -56,5 +60,6 @@ export function toRecording(world: World): Recording {
     intent: world.intent0,
     aided: world.driver.aided,
     twists: [...world.twists],
+    objectives: (world.incident.objectives ?? []).map(({ id, text, optional }) => ({ id, text, optional })),
   };
 }

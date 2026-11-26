@@ -1,5 +1,5 @@
 import { clamp, damp, wrapAngle, type Vec3 } from '@ci/shared';
-import type { Frame } from '@ci/sim';
+import { LEAN_OFFSET, type Frame } from '@ci/sim';
 
 export type RigOut = {
   pos: Vec3;
@@ -93,17 +93,22 @@ export function createCameraRig() {
       const rx = Math.cos(camYaw);
       const rz = -Math.sin(camYaw);
       const breathe = Math.sin(time * 1.7) * 0.004;
+      // Lean: the sim owns the offset (shots come from the leaned eye); the camera also tilts into it.
+      const lean = o.alive ? (o.lean ?? 0) : 0;
+      const lx = Math.cos(o.yaw) * lean * LEAN_OFFSET;
+      const lz = -Math.sin(o.yaw) * lean * LEAN_OFFSET;
+      const leanRoll = -lean * 0.2;
       const pitch = camPitch + o.recoil * 0.02;
       return {
         pos: {
-          x: o.pos.x + fx * 0.1 + rx * bobX,
-          y: eyeH + bobY + breathe,
-          z: o.pos.z + fz * 0.1 + rz * bobX,
+          x: o.pos.x + fx * 0.1 + rx * bobX + lx,
+          y: eyeH + bobY + breathe - Math.abs(lean) * 0.06,
+          z: o.pos.z + fz * 0.1 + rz * bobX + lz,
         },
         yaw: camYaw,
         pitch,
-        roll,
-        quat: quatYXZ(pitch, camYaw, roll),
+        roll: roll + leanRoll,
+        quat: quatYXZ(pitch, camYaw, roll + leanRoll),
         bobX,
         bobY,
         angVel,

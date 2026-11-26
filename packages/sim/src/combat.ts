@@ -1,18 +1,13 @@
 import { clamp, normalize, type Hit, type Vec3, type Zone } from '@ci/shared';
 import { apply } from './skeleton';
+import { eyeOf } from './player';
 import { driverSkeleton, raycast, type RayHit } from './raycast';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { endMission } from './mission';
 import { shotPush, startRagdoll } from './ragdoll/control';
 import type { World } from './types';
 
-const DAMAGE: Record<Zone, number> = { head: 160, torso: 42, arm: 20, leg: 26 };
-
-export const officerEye = (w: World): Vec3 => ({
-  x: w.officer.pos.x,
-  y: w.officer.crouch ? 0.95 : 1.38,
-  z: w.officer.pos.z,
-});
+export const officerEye = (w: World): Vec3 => eyeOf(w.officer);
 export const officerForward = (w: World): Vec3 => {
   const cp = Math.cos(w.officer.pitch);
   return { x: -Math.sin(w.officer.yaw) * cp, y: Math.sin(w.officer.pitch), z: -Math.cos(w.officer.yaw) * cp };
@@ -62,7 +57,7 @@ function noteForce(world: World, kind: string): void {
  */
 export function damageDriver(world: World, zone: Zone, hit?: { part: number; dir: Vec3 }): void {
   const d = world.driver;
-  d.hp -= DAMAGE[zone];
+  d.hp -= world.equipment.pistol.damage[zone];
   d.wounded = true;
   d.flinch = 0.3;
   const push = (fall: boolean) => (hit ? shotPush(world, zone, hit.part, hit.dir, fall) : undefined);
@@ -106,12 +101,13 @@ export function damageDriver(world: World, zone: Zone, hit?: { part: number; dir
 
 export function officerHit(world: World): void {
   const o = world.officer;
-  o.hp -= world.rng.range(24, 36);
+  const [d0, d1] = world.equipment.suspectPistol.damage;
+  o.hp -= world.rng.range(d0, d1);
   world.events.push({ t: world.t, type: 'officerHit', hp: o.hp });
   if (o.hp <= 0 && o.alive) {
     o.alive = false;
     world.events.push({ t: world.t, type: 'officerDown' });
-    endMission(world, 5);
+    endMission(world, 5, 'officerDown');
   }
 }
 
@@ -126,16 +122,17 @@ export function officerFire(world: World): void {
       world.events.push({ t: world.t, type: 'dryFire' });
       return;
     }
+    const gun = world.equipment.pistol;
     o.ammo -= 1;
-    o.nextShot = world.t + 0.16;
+    o.nextShot = world.t + gun.fireInterval;
     o.recoil = 1;
     const moving = Math.hypot(o.vel.x, o.vel.z) / 2.4;
-    const spread = (o.aimBlend > 0.8 ? 0.004 : 0.05) + moving * 0.012;
+    const spread = (o.aimBlend > 0.8 ? gun.spreadAim : gun.spreadHip) + moving * gun.spreadMove;
     const r = () => world.rng.range(-1, 1) * spread;
     const dir = normalize({ x: fwd.x + r(), y: fwd.y + r(), z: fwd.z + r() });
     const th = threatNow(world);
     noteForce(world, 'shot');
-    const hit = raycast(world, eye, dir, 250);
+    const hit = raycast(world, eye, dir, gun.range);
     world.events.push({
       t: world.t,
       type: 'shot',
@@ -155,13 +152,15 @@ export function officerFire(world: World): void {
       world.events.push({ t: world.t, type: 'dryFire' });
       return;
     }
+    const tz = world.equipment.taser;
     o.taser = 0;
-    o.nextShot = world.t + 0.5;
+    o.nextShot = world.t + tz.fireInterval;
     noteForce(world, 'taser');
-    const hit = raycast(world, eye, fwd, 9);
+    const hit = raycast(world, eye, fwd, tz.range);
     const st = world.driver.state;
     const hitDriver = hit?.kind === 'driver' && st !== 'in_car' && st !== 'cuffed' && st !== 'down';
-    const b = hit ? hit.p : { x: eye.x + fwd.x * 9, y: eye.y + fwd.y * 9, z: eye.z + fwd.z * 9 };
+    const r = tz.range;
+    const b = hit ? hit.p : { x: eye.x + fwd.x * r, y: eye.y + fwd.y * r, z: eye.z + fwd.z * r };
     world.events.push({ t: world.t, type: 'taser', hit: hitDriver, a: eye, b });
     if (hitDriver) {
       dropGun(world);
@@ -176,8 +175,9 @@ export function officerFire(world: World): void {
 
 export function updateReload(world: World, reload: boolean): void {
   const o = world.officer;
+  const { pistol, taser } = world.equipment;
   if (o.reloadDoneAt > 0 && world.t >= o.reloadDoneAt) {
-    o.ammo = 15;
+    o.ammo = pistol.magSize;
     o.reloadDoneAt = 0;
   }
   if (o.taserDoneAt > 0 && world.t >= o.taserDoneAt) {
@@ -185,14 +185,15 @@ export function updateReload(world: World, reload: boolean): void {
     o.taserDoneAt = 0;
   }
   if (!reload || world.t < o.reloadUntil) return;
-  if (o.weapon === 1 && o.ammo < 15 && o.mags > 0) {
-    o.reloadUntil = world.t + 1.6;
-    o.reloadDoneAt = world.t + 1.3;
+  if (o.weapon === 1 && o.ammo < pistol.magSize && o.mags > 0) {
+    o.reloadUntil = world.t + pistol.reloadTime;
+    o.reloadDoneAt = world.t + pistol.reloadReadyAt;
     o.mags -= 1;
     world.events.push({ t: world.t, type: 'reload', weapon: 'pistol' });
-  } else if (o.weapon === 2 && o.taser === 0) {
-    o.reloadUntil = world.t + 2;
-    o.taserDoneAt = world.t + 1.8;
+  } else if (o.weapon === 2 && o.taser === 0 && o.taserSpares > 0 && o.taserDoneAt === 0) {
+    o.taserSpares -= 1;
+    o.reloadUntil = world.t + taser.reloadTime;
+    o.taserDoneAt = world.t + taser.reloadReadyAt;
     world.events.push({ t: world.t, type: 'reload', weapon: 'taser' });
   }
 }
@@ -202,12 +203,18 @@ export function driverFire(world: World): void {
   const m = apply(s.handR.R, { x: 0, y: -0.2, z: 0.03 });
   const muzzle = { x: s.handR.p.x + m.x, y: s.handR.p.y + m.y, z: s.handR.p.z + m.z };
   const o = world.officer;
-  const target = { x: o.pos.x, y: (o.crouch ? 0.95 : 1.38) - 0.1, z: o.pos.z };
+  const e = eyeOf(o);
+  const target = { x: e.x, y: e.y - 0.1, z: e.z };
   const to = { x: target.x - muzzle.x, y: target.y - muzzle.y, z: target.z - muzzle.z };
   const dist = Math.hypot(to.x, to.y, to.z);
   const dir = normalize(to);
   const moving = Math.hypot(o.vel.x, o.vel.z) > 1;
-  const p = clamp(0.62 - dist * 0.022 - (moving ? 0.16 : 0) - (o.crouch ? 0.12 : 0), 0.12, 0.8);
+  const sp = world.equipment.suspectPistol;
+  const p = clamp(
+    sp.baseHit - dist * sp.hitFalloff - (moving ? sp.movingPenalty : 0) - (o.crouch ? sp.crouchPenalty : 0),
+    sp.hitRange[0],
+    sp.hitRange[1],
+  );
   const block = raycast(world, muzzle, dir, dist, { driver: false });
   let hit: Hit;
   if (block && block.dist < dist - 0.4) hit = toHit(block);

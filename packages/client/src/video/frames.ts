@@ -35,6 +35,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
       pitch: lerp(a.officer.pitch, b.officer.pitch, k),
       aimBlend: lerp(a.officer.aimBlend, b.officer.aimBlend, k),
       recoil: lerp(a.officer.recoil, b.officer.recoil, k),
+      lean: lerp(a.officer.lean ?? 0, b.officer.lean ?? 0, k),
     },
     driver: {
       ...a.driver,
@@ -48,5 +49,6 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
           : a.driver.ragdoll,
     },
     groundGun: a.groundGun,
+    doors: (a.doors ?? []).map((v, j) => lerp(v, b.doors?.[j] ?? v, k)),
   };
 }

@@ -66,6 +66,21 @@ export function showReview(r: Review, h: ReviewHandlers): void {
     ul.append(li);
   }
   findings.append(ul);
+  if (r.objectives.length) {
+    findings.append(el('h2', '', 'Objectives'));
+    const ol = el('ul', 'items objectives');
+    for (const o of r.objectives) {
+      const li = el('li');
+      li.dataset.status = o.status;
+      const mark = o.status === 'done' ? '✓ Done' : o.status === 'failed' ? '✗ Failed' : 'Not done';
+      li.append(
+        el('span', '', o.text),
+        el('span', `pts ${o.status === 'done' ? 'pos' : o.status === 'failed' ? 'neg' : ''}`, mark),
+      );
+      ol.append(li);
+    }
+    findings.append(ol);
+  }
 
   const actions = el('div', 'actions');
   const watch = el('button', 'btn', 'Watch incident video');

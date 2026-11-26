@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Level } from '@ci/shared';
+import type { Level, LevelEnv } from '@ci/shared';
 import { loadCityModel } from './assets';
 import { buildCar, type CarParams, type CarView } from './car';
 import { mesh, noiseTex, std } from './materials';
@@ -10,7 +10,17 @@ export type LevelView = {
   strobe(t: number): void;
   sedanDoor: THREE.Group;
   groundGun: THREE.Mesh;
+  /** One hinge group per `level.doors` entry; rotation.y = rotY + swing angle. */
+  doors: THREE.Group[];
   setShadowMapSize(size: number): void;
+};
+
+/** The original night look, for levels that don't set `env`. */
+const DEFAULT_ENV: LevelEnv = {
+  background: 0x020307,
+  fog: { color: 0x05070c, density: 0.028 },
+  hemi: { sky: 0x1c2638, ground: 0x060606, intensity: 1.1 },
+  moon: { color: 0x6c7fa8, intensity: 0.38, pos: { x: -30, y: 40, z: -20 } },
 };
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -22,11 +32,12 @@ type Window = [number, number, number, boolean];
  */
 export function buildLevelView(level: Level, maxAniso: number): LevelView {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x020307);
-  scene.fog = new THREE.FogExp2(0x05070c, 0.028);
-  scene.add(new THREE.HemisphereLight(0x1c2638, 0x060606, 1.1));
-  const moon = new THREE.DirectionalLight(0x6c7fa8, 0.38);
-  moon.position.set(-30, 40, -20);
+  const env = level.env ?? DEFAULT_ENV;
+  scene.background = new THREE.Color(env.background);
+  scene.fog = new THREE.FogExp2(new THREE.Color(env.fog.color).getHex(), env.fog.density);
+  scene.add(new THREE.HemisphereLight(env.hemi.sky, env.hemi.ground, env.hemi.intensity));
+  const moon = new THREE.DirectionalLight(env.moon.color, env.moon.intensity);
+  moon.position.set(env.moon.pos.x, env.moon.pos.y, env.moon.pos.z);
   scene.add(moon);
 
   const grassMap = noiseTex(28, 36, 22, 26, 256, 0, maxAniso);
@@ -62,7 +73,7 @@ export function buildLevelView(level: Level, maxAniso: number): LevelView {
       -Math.PI / 2;
 
   const flickers: THREE.MeshStandardMaterial[] = [];
-  const shadowLights: THREE.SpotLight[] = [];
+  const shadowLights: (THREE.SpotLight | THREE.PointLight)[] = [];
   let patrol: CarView | null = null;
   let sedan: CarView | null = null;
   const trunk = std(0x2a2017, 1);
@@ -154,6 +165,7 @@ export function buildLevelView(level: Level, maxAniso: number): LevelView {
           if (!m) return;
           m.position.set(x, y, z);
           m.rotation.y = p.rotY ?? 0;
+          if (p.scale) m.scale.multiplyScalar(p.scale);
           scene.add(m);
         });
         break;
@@ -167,38 +179,60 @@ export function buildLevelView(level: Level, maxAniso: number): LevelView {
     }
   }
   if (!patrol || !sedan?.door) throw new Error('level needs a patrol car and a sedan with a door');
-  const pts = level.points;
-  const lp = (k: string) => pts[k] ?? pts.playerStart;
-  const red = new THREE.PointLight(0xff2014, 0, 15, 2);
-  red.position.copy(lp('lightbarRed'));
-  const blue = new THREE.PointLight(0x2a50ff, 0, 15, 2);
-  blue.position.copy(lp('lightbarBlue'));
-  scene.add(red, blue);
-  const spot = new THREE.SpotLight(0xfff4e0, 230, 45, 0.42, 0.6, 2);
-  spot.position.copy(lp('takedownLight'));
-  spot.target.position.copy(lp('takedownTarget'));
-  spot.castShadow = true;
-  spot.shadow.bias = -0.0004;
-  scene.add(spot, spot.target);
-  shadowLights.push(spot);
+  const strobes: { light: THREE.Light; color: 'red' | 'blue'; peak: number }[] = [];
+  for (const l of level.lights ?? []) {
+    const light =
+      l.kind === 'spot'
+        ? new THREE.SpotLight(l.color, l.intensity, l.range, l.angle ?? 0.5, l.penumbra ?? 0.5, 2)
+        : new THREE.PointLight(l.color, l.intensity, l.range, 2);
+    light.name = l.id;
+    light.position.set(l.pos.x, l.pos.y, l.pos.z);
+    scene.add(light);
+    if (light instanceof THREE.SpotLight) {
+      const tg = l.target ?? { x: l.pos.x, y: 0, z: l.pos.z };
+      light.target.position.set(tg.x, tg.y, tg.z);
+      scene.add(light.target);
+    }
+    if (l.shadow && (light instanceof THREE.SpotLight || light instanceof THREE.PointLight)) {
+      light.castShadow = true;
+      light.shadow.bias = -0.0004;
+      shadowLights.push(light);
+    }
+    if (l.strobe) strobes.push({ light, color: l.strobe, peak: l.peak ?? 80 });
+  }
 
   const groundGun = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.035, 0.03), std(0x101114, 0.45, 0.6));
   groundGun.visible = false;
   groundGun.castShadow = true;
   scene.add(groundGun);
   const lightMats = (patrol as CarView).lightMats!;
+  const doors = (level.doors ?? []).map((d) => {
+    const g = new THREE.Group();
+    g.position.set(d.hinge.x, 0, d.hinge.z);
+    g.rotation.y = d.rotY + (d.open ? d.openAngle : 0);
+    if (d.kind === 'gate') {
+      for (const fy of [0.4, 0.9])
+        mesh(new THREE.BoxGeometry(d.width, 0.07, 0.05), fence, V(d.width / 2, fy, 0), g);
+      for (let k = 0; k <= 3; k++)
+        mesh(new THREE.BoxGeometry(0.06, 1.05, 0.06), fence, V((d.width * k) / 3, 0.53, 0), g);
+    } else {
+      mesh(new THREE.BoxGeometry(d.width, 2.05, 0.05), std(0x4a3524, 0.7), V(d.width / 2, 1.03, 0), g);
+    }
+    scene.add(g);
+    return g;
+  });
 
   return {
     scene,
     sedanDoor: sedan.door,
     groundGun,
+    doors,
     strobe(t) {
       const ph = (t * 1.6) % 1;
       const on = Math.sin(t * 44) > -0.2;
       const r = ph < 0.5 && on ? 1 : 0;
       const b = ph >= 0.5 && on ? 1 : 0;
-      red.intensity = r * 80;
-      blue.intensity = b * 95;
+      for (const st of strobes) st.light.intensity = (st.color === 'red' ? r : b) * st.peak;
       lightMats.red.emissiveIntensity = r * 9;
       lightMats.blue.emissiveIntensity = b * 11;
       flickers.forEach(
