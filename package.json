@@ -2,7 +2,13 @@
   "name": "critical-incident",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/shared", "packages/sim", "packages/director", "packages/client"],
+  "workspaces": [
+    "packages/shared",
+    "packages/sim",
+    "packages/director",
+    "packages/client",
+    "packages/server"
+  ],
   "scripts": {
     "dev": "npm run dev -w @ci/client",
     "build": "npm run build -w @ci/client",
@@ -11,9 +17,10 @@
     "test:e2e": "npm run test:e2e -w @ci/client",
     "lint": "eslint . && prettier --check \"packages/*/src/**/*.ts\" \"packages/*/test/**/*.ts\"",
     "format": "prettier --write \"packages/*/src/**/*.ts\" \"packages/*/test/**/*.ts\" \"packages/*/e2e/**/*.ts\"",
-    "typecheck": "tsc -b packages/shared packages/sim packages/director packages/client",
+    "typecheck": "tsc -b packages/shared packages/sim packages/director packages/client packages/server",
     "artifact": "node tools/build-artifact.mjs",
-    "assets:import": "node tools/import-assets.mjs"
+    "assets:import": "node tools/import-assets.mjs",
+    "server": "npm run start -w @ci/server"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

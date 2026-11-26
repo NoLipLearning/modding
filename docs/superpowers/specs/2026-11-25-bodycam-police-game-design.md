@@ -427,7 +427,7 @@ back to back. Phase 3 is built in this order, one PR per step, with the same
 | Step | System | Status |
 |---|---|---|
 | 3.1 | **Several officers in one sim**: up to 5 officers per call, each with their own input every tick; the suspect and bystanders react to the nearest officer still standing; the call is lost only when every officer is down; events, frames and recordings say which officer did what; snapshots carry every officer | Done: `addOfficer`, `removeOfficer`, `stepAll(world, inputs)` (`step` is `stepAll` with one input, so solo runs are unchanged), `focusOfficer`, events tagged `oi`, frame `others`, recording `officers` |
-| 3.2 | **Game server**: `packages/server` (Node, WebSockets) runs the same sim; rooms with a short join code, 2–5 players, host picks the mission; the server collects every player's input each tick, steps the world and sends the tick's inputs to everyone, with a state hash every second and a full snapshot to late joiners or on a hash mismatch; `npm run server` | Planned |
+| 3.2 | **Game server**: `packages/server` (Node, WebSockets) runs the same sim; rooms with a short join code, 2–5 players, host picks the mission; the server collects every player's input each tick, steps the world and sends the tick's inputs to everyone, with a state hash every second and a full snapshot to late joiners or on a hash mismatch; `npm run server` | Done: `packages/server` (`npm run server`, port 8787, `ws://…/ws`, `/health`); 4-letter codes without I or O; the host starts and restarts the call; a player who joins mid-call gets their own officer next tick; a player who leaves leaves their officer standing; inputs are checked, rate-limited and queued so jitter never doubles or drops a shot; the wire protocol and `applyTick` live in `@ci/sim` (`net.ts`) so the browser uses the same code |
 | 3.3 | **Client networking**: a Co-op menu (host a room, or join by code or link `?room=CODE`), a lobby, the client stepping the same world from the server's inputs, its own movement predicted so it feels instant, the other officers drawn with their names, a disconnect banner | Planned |
 | 3.4 | **Radio and proximity voice**: WebRTC voice between players (signalled through the game server), loud when close and fading with distance, a push-to-talk radio key that reaches everyone with a squelch and a radio filter, mute per player | Planned |
 | 3.5 | **Co-op incident video**: the review and video for a co-op call, a bodycam picker (every officer's camera), each officer's shots and force graded under their name | Planned |
@@ -435,7 +435,7 @@ back to back. Phase 3 is built in this order, one PR per step, with the same
 **How the network works (Claude's call):** the sim is deterministic, so
 instead of streaming the whole world 20–30 times a second the server streams
 each tick's *inputs*, and every client steps the same world. That costs a few
-hundred bytes a second per player, and the rendering code reads a normal
+kilobytes a second per player, and the rendering code reads a normal
 world exactly like single-player. The server stays the authority: it decides
 the inputs that count for each tick, checks a state hash every second, and
 sends a full snapshot to fix any client that drifts (for example a browser
