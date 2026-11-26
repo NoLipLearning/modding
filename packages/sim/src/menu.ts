@@ -1,0 +1,94 @@
+import type { CommandId, OrderId, RadioId, RestrainId, TalkId } from '@ci/shared';
+import { canSearch } from './commands';
+import { canCuff } from './interactions';
+import type { DriverState, World } from './types';
+
+/** Top-level orders that make sense for each driver state, most useful first. */
+const ORDERS: Record<DriverState, OrderId[]> = {
+  in_car: ['out', 'hands', 'engine', 'wheel'],
+  exiting: ['hands', 'stop'],
+  standing: ['hands', 'ground', 'knees', 'stop', 'turn'],
+  reaching: ['hands', 'stop'],
+  holding: ['hands', 'ground', 'knees', 'stop'],
+  armed: ['drop', 'hands', 'ground'],
+  hands_up: ['knees', 'ground', 'turn', 'walkback', 'behind'],
+  kneeling: ['ground', 'behind', 'hands'],
+  prone: ['behind', 'hands'],
+  flee: ['stop', 'ground'],
+  tased: ['behind'],
+  down: [],
+  cuffed: [],
+};
+export const TALK: TalkId[] = ['license', 'weapons', 'whose', 'calm', 'explain', 'arrest'];
+export const RESTRAIN: RestrainId[] = ['search', 'cuff'];
+export const RADIO: RadioId[] = ['backup', 'plate', 'ems', 'shotsFired'];
+
+/** Orders shown on the top wheel right now (at most 5, leaving room for Talk / Restrain / Radio). */
+export function availableOrders(w: World): OrderId[] {
+  return ORDERS[w.driver.state].slice(0, 5);
+}
+
+/** Whether a wheel slice would do anything now (greyed out if not). */
+export function commandEnabled(w: World, id: CommandId): boolean {
+  if (!w.officer.alive) return false;
+  if (id === 'search') return canSearch(w);
+  if (id === 'cuff') return canCuff(w);
+  return true;
+}
+
+/** The best single order for the moment: what a tap of Q gives. */
+export function smartDefault(w: World): CommandId | null {
+  const d = w.driver;
+  const searched = w.proc.searchedAt >= 0;
+  if (!w.officer.alive) return null;
+  switch (d.state) {
+    case 'in_car':
+      return 'out';
+    case 'armed':
+      return 'drop';
+    case 'exiting':
+    case 'standing':
+    case 'reaching':
+    case 'holding':
+      return 'hands';
+    case 'hands_up':
+      return 'ground';
+    case 'kneeling':
+    case 'prone':
+    case 'tased':
+      if (canCuff(w)) return 'cuff';
+      return d.state === 'kneeling' ? 'ground' : 'behind';
+    case 'flee':
+      return 'stop';
+    case 'cuffed':
+      return searched ? null : 'search';
+    case 'down':
+      return d.wounded && !w.proc.emsCalled && !d.aided ? 'ems' : null;
+  }
+}
+
+/** What the officer can see: shown in the hint bar. Never the hidden numbers. */
+export function visibleCues(w: World): string[] {
+  const d = w.driver;
+  const m = d.mood;
+  const out: string[] = [];
+  if (d.state === 'in_car') out.push('in vehicle');
+  if (d.gunOut) out.push('GUN');
+  else if (d.phoneOut) out.push('object in hand');
+  else if (d.state === 'reaching') out.push('reaching');
+  else if (d.state === 'hands_up') out.push('hands up');
+  else if (d.handsBehind && (d.state === 'kneeling' || d.state === 'prone')) out.push('hands behind back');
+  else if (d.state === 'standing' || d.state === 'exiting' || d.state === 'in_car')
+    out.push('hands not visible');
+  if (d.state === 'kneeling') out.push('kneeling');
+  if (d.state === 'prone' || d.state === 'tased') out.push('on the ground');
+  if (d.state === 'flee') out.push('running');
+  if (d.state === 'cuffed') out.push('cuffed');
+  if (d.state === 'down') out.push(d.hp > 0 ? 'injured' : 'not moving');
+  if (d.state !== 'down' && d.state !== 'cuffed' && d.state !== 'tased') {
+    if (m.panic > 60) out.push('panicking');
+    else if (m.anger > 55) out.push('agitated');
+    else if (m.anger < 25 && m.panic < 25) out.push('calm');
+  }
+  return out;
+}

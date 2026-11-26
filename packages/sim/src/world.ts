@@ -3,6 +3,8 @@ import { createRng } from './rng';
 import { updateOfficerMovement } from './player';
 import { POSES } from './skeleton';
 import { updateDriver } from './driver/ai';
+import { MOOD_START, updateMood } from './driver/mood';
+import { applyTwists, rollTwists, updateTwists } from './driver/twists';
 import { issueCommand } from './commands';
 import { updateDispatch } from './mission';
 import { driverFire, officerFire, updateReload } from './combat';
@@ -43,6 +45,7 @@ function newOfficer(level: Level): Officer {
     deathT: 0,
     lastFire: false,
     lastInteract: false,
+    autoCuff: false,
   };
 }
 
@@ -83,6 +86,14 @@ function newDriver(level: Level): Driver {
     prevPose: POSES.sit.slice(),
     prevPos: { ...level.points.driverSeat },
     prevYaw: 0,
+    mood: { ...MOOD_START.comply },
+    stayKneel: false,
+    handsBehind: false,
+    waistGun: false,
+    drawAt: 0,
+    surrenderAt: 0,
+    stallOuts: 0,
+    liedAboutCar: false,
   };
 }
 
@@ -103,6 +114,22 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     events: [],
     mission: { ended: false, endAt: 0, firstForce: null, cmdTotal: 0, cmdReadyAt: 0, dispatchIdx: 0 },
     frames: [],
+    twists: [],
+    twistsFired: [],
+    proc: {
+      explained: false,
+      askedWeapons: false,
+      searchedAt: -1,
+      deescalated: 0,
+      aggression: 0,
+      emsCalled: false,
+      backupCalled: false,
+      lastAggroAt: -99,
+      aimAggroT: 0,
+      lastOrder: '',
+      lastOrderAt: -99,
+      orderStreak: 0,
+    },
   };
   const d = world.driver;
   d.intent = rollIntent(world);
@@ -110,6 +137,9 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   const [e0, e1] = incident.roles.driver.exitAfter;
   d.exitAt = world.rng.range(e0, e1);
   d.firstShot = world.rng.range(0.7, 1.2);
+  d.mood = { ...MOOD_START[d.intent] };
+  world.twists = rollTwists(world);
+  applyTwists(world);
   return world;
 }
 
@@ -140,6 +170,8 @@ export function step(world: World, input: PlayerInput): void {
   if (input.command) issueCommand(world, input.command);
   updateInteractions(world, input);
   updateDispatch(world);
+  updateMood(world);
+  updateTwists(world);
   updateDriver(world, { fire: driverFire });
   recordFrame(world);
 }

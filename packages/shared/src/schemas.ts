@@ -24,6 +24,7 @@ export const LevelSchema = z.object({
 
 const Range = z.tuple([z.number(), z.number()]);
 const Intent = z.enum(['fight', 'comply', 'flee']);
+const TwistIdS = z.enum(['waistband', 'pullAway', 'boltPatdown', 'fakeSurrender', 'stall', 'liesCar']);
 
 export const IncidentSchema = z.object({
   id: z.string(),
@@ -32,7 +33,12 @@ export const IncidentSchema = z.object({
   intents: z
     .object({ fight: z.number().min(0), comply: z.number().min(0), flee: z.number().min(0) })
     .refine((o) => Math.abs(o.fight + o.comply + o.flee - 1) < 1e-6, 'intent odds must sum to 1'),
-  asHappened: z.object({ intent: Intent }),
+  asHappened: z.object({ intent: Intent, twists: z.array(TwistIdS).optional() }),
+  /** Ways the call can go sideways; up to `maxTwists` are rolled secretly at the start. */
+  twists: z
+    .array(z.object({ id: TwistIdS, odds: z.number().min(0).max(1), intents: z.array(Intent) }))
+    .optional(),
+  maxTwists: z.number().int().min(0).optional(),
   beats: z.array(
     z.object({
       id: z.literal('reach'),

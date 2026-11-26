@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { DT, emptyInput, isFinished, step, type PlayerInput, type World } from '@ci/sim';
+import { DT, emptyInput, isFinished, smartDefault, step, type PlayerInput, type World } from '@ci/sim';
+import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
 import type { SimEvent } from '@ci/shared';
 import { createFixedLoop } from './loop';
@@ -24,7 +25,13 @@ export type PlayDeps = {
 
 /** One live call: sim stepping, input, chest camera, sound, gore, HUD. */
 export function createPlay(d: PlayDeps) {
-  const input = createInput(d.screen, () => d.settings.sens);
+  const wheel = createWheel();
+  // `world` is declared below; the hooks read it lazily.
+  const input = createInput(d.screen, () => d.settings.sens, {
+    wheel,
+    world: () => world,
+    smart: () => (world ? smartDefault(world) : null),
+  });
   const rig = createCameraRig();
   const chest = createChestRig(d.views.camera);
   const gore = createGore(d.views.level.scene, () => GORE_AMOUNT[d.settings.gore]);
@@ -111,6 +118,7 @@ export function createPlay(d: PlayDeps) {
 
   return {
     input,
+    wheel,
     gore,
     chest,
     get world() {
@@ -150,6 +158,7 @@ export function createPlay(d: PlayDeps) {
     frame(dt: number): boolean {
       const w = world;
       if (!w) return false;
+      if (!input.paused) input.tick(dt);
       const alpha = loop.advance(dt);
       for (; seen < w.events.length; seen++) onEvent(w, w.events[seen]!);
       const n = w.frames.length;
@@ -190,7 +199,7 @@ export function createPlay(d: PlayDeps) {
           },
           dt,
         );
-        drawPlayHud(d.renderer.ctx, w, { captions, showHelp: input.showHelp, paused: input.paused });
+        drawPlayHud(d.renderer.ctx, w, { captions, showHelp: input.showHelp, paused: input.paused, wheel });
       }
       damage = Math.max(0, damage - dt * 0.6);
       flash = Math.max(0, flash - dt * 10);

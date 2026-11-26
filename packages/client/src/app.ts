@@ -1,5 +1,13 @@
 import * as THREE from 'three';
-import { computeReview, createWorld, toRecording, type DriverMode, type Review, type World } from '@ci/sim';
+import {
+  computeReview,
+  createWorld,
+  toRecording,
+  type DriverMode,
+  type Review,
+  type TwistMode,
+  type World,
+} from '@ci/sim';
 import { INCIDENT, LEVEL, RAGDOLL_STYLES } from './content';
 import { createRenderer, shadowMapSize } from './render/renderer';
 import { createWorldViews } from './views';
@@ -50,12 +58,14 @@ export function createApp(screen: HTMLCanvasElement) {
     () => start({}),
   );
 
-  function start(o: { seed?: number; driverMode?: DriverMode }): void {
+  function start(o: { seed?: number; driverMode?: DriverMode; twists?: TwistMode }): void {
     initAudio();
     hideReview();
+    const driverMode = o.driverMode ?? settings.driver;
     const world = createWorld(LEVEL, INCIDENT, {
       seed: o.seed ?? Math.floor(Math.random() * 2 ** 31),
-      driverMode: o.driverMode ?? settings.driver,
+      driverMode,
+      twists: o.twists ?? (driverMode === 'asHappened' ? 'asHappened' : 'random'),
       ragdoll: RAGDOLL_STYLES[settings.ragdoll],
     });
     renderer.resetExposure();
@@ -127,6 +137,7 @@ export function createApp(screen: HTMLCanvasElement) {
     stats: () => ({ decals: play.gore.count(), events: play.world?.events.length ?? 0 }),
     extra: {
       paused: () => play.input.paused,
+      wheel: () => ({ open: play.wheel.open, page: play.wheel.page, hover: play.wheel.hover }),
       video: () => video.info(),
       /** Live sim ragdoll pelvis (null when the driver isn't ragdolled). */
       driverPelvis: () => {

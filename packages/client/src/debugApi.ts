@@ -1,9 +1,11 @@
-import type { DriverMode, PlayerInput, World } from '@ci/sim';
+import type { DriverMode, PlayerInput, TwistMode, World } from '@ci/sim';
+
+type StartOpts = { seed?: number; driverMode?: DriverMode; twists?: TwistMode };
 
 export type DebugHost = {
   mode(): string;
   world(): World | null;
-  start(opts: { seed?: number; driverMode?: DriverMode }): void;
+  start(opts: StartOpts): void;
   /** Steps the sim synchronously, `seconds` of game time, using the sticky test input. */
   advance(seconds: number): void;
   testInput: Partial<PlayerInput>;
@@ -17,7 +19,8 @@ export function installDebugApi(host: DebugHost): void {
   const api = {
     mode: () => host.mode(),
     world: () => host.world(),
-    start: (o: { seed?: number; driverMode?: DriverMode }) => host.start(o),
+    /** Scripted test runs get no twists unless they ask for them. */
+    start: (o: StartOpts) => host.start({ twists: 'none', ...o }),
     advance: (s: number) => host.advance(s),
     input: (p: Partial<PlayerInput>) => {
       host.testInput = p;

@@ -54,7 +54,7 @@ export function drawCaptions(
   list: readonly Caption[],
   now: number,
   bottom = H - 58,
-): void {
+): number {
   const active = list.filter((c) => c.until > now);
   let y = bottom;
   for (let i = active.length - 1; i >= 0; i--) {
@@ -71,6 +71,7 @@ export function drawCaptions(
       y -= 32;
     }
   }
+  return y + 32;
 }
 
 export { DISPLAY, MONO };
