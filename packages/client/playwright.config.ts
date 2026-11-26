@@ -20,7 +20,18 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     ...(channel ? { channel } : {}),
     viewport: { width: 1280, height: 720 },
-    launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
+    launchOptions: {
+      args: [
+        '--use-gl=angle',
+        '--use-angle=swiftshader',
+        '--enable-unsafe-swiftshader',
+        // Co-op voice: a fake microphone that is always allowed, and plain local addresses for WebRTC.
+        '--use-fake-ui-for-media-stream',
+        '--use-fake-device-for-media-stream',
+        '--disable-features=WebRtcHideLocalIpsWithMdns',
+        '--autoplay-policy=no-user-gesture-required',
+      ],
+    },
   },
   webServer: [
     {

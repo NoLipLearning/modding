@@ -32,6 +32,11 @@ export function setVolumes(v: Partial<Volumes>): void {
   if (radioBus) radioBus.gain.value = volumes.radio;
 }
 
+/** The live audio graph once `initAudio` has run (voice chat plugs into it), else null. */
+export function audioGraph(): { ctx: AudioContext; sfx: GainNode; radio: GainNode } | null {
+  return ctx && sfxBus && radioBus ? { ctx, sfx: sfxBus, radio: radioBus } : null;
+}
+
 export function getVolumes(): Readonly<Volumes> {
   return volumes;
 }
@@ -233,6 +238,11 @@ export const sfx = {
     staticGain.gain.setValueAtTime(0.025, t + 0.1);
     staticGain.gain.setValueAtTime(0, t + 0.1 + dur);
     noiseHit(radioBus, 0.1, 2600, 2000, 0.3, 'bandpass', 1.5, 0.12 + dur);
+  },
+  /** A radio key-up or key-down: the short burst of static on a shoulder mic. */
+  squelch(open: boolean) {
+    log(open ? 'squelch:open' : 'squelch:close');
+    noiseHit(radioBus, open ? 0.06 : 0.11, 2400, 1600, open ? 0.22 : 0.3, 'bandpass', 1.1);
   },
   step(surface: Surface = 'grass') {
     log(`step:${surface}`);

@@ -31,6 +31,8 @@ export type CoopHooks = {
   onError(text: string): void;
   /** The connection dropped. */
   onClose(): void;
+  /** Voice set-up data from another player. */
+  onSignal?(from: string, data: unknown): void;
 };
 
 /** Where the game server is: `?server=` in the page URL, else this host on port 8787. */
@@ -172,6 +174,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         pingMs = performance.now() - m.at;
         return;
       case 'signal':
+        hooks.onSignal?.(m.from, m.data);
         return;
     }
   }
@@ -221,6 +224,14 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
     /** Host only: start the call (again). */
     start(pick?: MissionPick): void {
       send(pick ? { t: 'start', mission: pick } : { t: 'start' });
+    },
+    /** Your player id in the room. */
+    get id() {
+      return you;
+    },
+    /** Sends voice set-up data to one other player. */
+    signal(to: string, data: unknown): void {
+      send({ t: 'signal', to, data });
     },
     /** Sends this tick's input (call it at the sim's 30 Hz). */
     sendInput(input: PlayerInput): void {
