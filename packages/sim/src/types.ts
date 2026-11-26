@@ -41,6 +41,8 @@ export type PlayerInput = {
   peek?: boolean;
   /** Kick the door in front of you open (breaks locks, startles whoever is inside). */
   kick?: boolean;
+  /** Answer the radio: take the call dispatch is offering (patrol shift). */
+  answer?: boolean;
 };
 
 export type DriverMode = 'random' | 'asHappened' | Intent;
@@ -55,6 +57,11 @@ export type WorldOpts = {
   equipment?: Equipment;
   /** Which level site hosts the call; defaults to the first that fits the incident's kind. */
   site?: string;
+  /**
+   * A quiet patrol world between calls on a shift: just the officers and the map. No suspect,
+   * bystanders, dispatch, objectives or recording; the incident is only a placeholder.
+   */
+  patrol?: boolean;
 };
 
 /** The suspect's hidden state (0-100). Never shown directly; the hint bar shows visible cues. */

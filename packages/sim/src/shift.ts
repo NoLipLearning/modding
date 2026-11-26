@@ -1,0 +1,263 @@
+import type { Equipment, Incident, Level, RagdollStyle, Vec3 } from '@ci/shared';
+import { createRng, type Rng } from './rng';
+import { addOfficer, createWorld, isFinished, matchingSites, stepAll } from './world';
+import { toRecording, type Recording } from './recorder';
+import { computeReview, type Grade } from './review';
+import { DT, type DriverMode, type Officer, type PlayerInput, type TwistMode, type World } from './types';
+
+/**
+ * Patrol Shift: one map, the officers on it, a clock, and the calls dispatch sends. Between calls
+ * the officers patrol a quiet world; an accepted call runs as an ordinary call world at its site
+ * (so the AI, review and video work exactly as in a story mission), then they are back on patrol.
+ * Deterministic from the seed and the inputs, like a call, so co-op can run it in lockstep.
+ */
+
+export type ShiftCallState = 'offered' | 'enRoute' | 'onScene' | 'done' | 'handedOff';
+
+export type ShiftCall = {
+  /** 1, 2, 3… in the order dispatch offered them. */
+  n: number;
+  incidentId: string;
+  siteId: string;
+  /** "Domestic disturbance" (the incident title without its story place). */
+  kind: string;
+  /** "Alder Court" (from the site id). */
+  place: string;
+  seed: number;
+  state: ShiftCallState;
+  offeredAt: number;
+  acceptedAt?: number;
+  startedAt?: number;
+  endedAt?: number;
+  /** Where to go: the site's start point. */
+  at: Vec3;
+  result?: { grade: Grade; score: number; outcome: string };
+  /** The call's recording, for its incident video. */
+  recording?: Recording;
+};
+
+/** What dispatch and the officers say on the radio during the shift (not during a call). */
+export type ShiftLine = { t: number; who: 'dispatch' | 'officer'; text: string };
+
+export type ShiftOpts = {
+  seed: number;
+  /** The calls dispatch can send; each runs at any site of the map that fits its kind. */
+  incidents: Incident[];
+  /** Shift length in seconds (default 30 minutes). */
+  length?: number;
+  /** Officer names, host first (default one officer, "Unit 12"). */
+  names?: string[];
+  driverMode?: DriverMode;
+  twists?: TwistMode;
+  equipment?: Equipment;
+  ragdoll?: RagdollStyle;
+};
+
+export type Shift = {
+  t: number;
+  tick: number;
+  seed: number;
+  rng: Rng;
+  level: Level;
+  opts: ShiftOpts;
+  length: number;
+  /** The quiet world between calls. */
+  patrol: World;
+  /** The call under way, when the officers are on scene. */
+  call: World | null;
+  calls: ShiftCall[];
+  nextCallAt: number;
+  radio: ShiftLine[];
+  ended: boolean;
+  endReason: string;
+};
+
+/** Seconds dispatch waits for an answer before giving the call to another unit. */
+export const OFFER_FOR = 30;
+/** How close (metres) an officer must get to the call's site for it to start. */
+export const ARRIVE_RADIUS = 15;
+/** When the first call comes, and the gap after each call ends or is handed off (seconds). */
+const FIRST_CALL: [number, number] = [20, 40];
+const GAP: [number, number] = [40, 90];
+/** No new calls this close to the end of the shift. */
+const LAST_CALL_BEFORE_END = 90;
+
+const placeName = (siteId: string) =>
+  siteId
+    .split(/[-:]/)
+    .map((w) => (w === 'st' ? 'St' : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(' ');
+
+export function createShift(level: Level, opts: ShiftOpts): Shift {
+  if (!opts.incidents.length) throw new Error('a shift needs at least one kind of call');
+  const rng = createRng((opts.seed ^ 0x2c1b3c6d) >>> 0);
+  const patrol = createWorld(level, opts.incidents[0]!, {
+    seed: opts.seed,
+    driverMode: 'comply',
+    patrol: true,
+    ...(opts.equipment ? { equipment: opts.equipment } : {}),
+    ...(opts.ragdoll ? { ragdoll: opts.ragdoll } : {}),
+  });
+  const names = opts.names?.length ? opts.names : ['Unit 12'];
+  patrol.officer.name = names[0]!;
+  for (const name of names.slice(1)) addOfficer(patrol, name);
+  return {
+    t: 0,
+    tick: 0,
+    seed: opts.seed,
+    rng,
+    level,
+    opts,
+    length: opts.length ?? 30 * 60,
+    patrol,
+    call: null,
+    calls: [],
+    nextCallAt: rng.range(FIRST_CALL[0], FIRST_CALL[1]),
+    radio: [],
+    ended: false,
+    endReason: '',
+  };
+}
+
+/** The world the officers are in right now: the call on scene, else the patrol world. */
+export function shiftWorld(shift: Shift): World {
+  return shift.call ?? shift.patrol;
+}
+
+/** The call dispatch is offering or the officers are driving to, if any. */
+export function pendingCall(shift: Shift): ShiftCall | null {
+  const c = shift.calls.at(-1);
+  return c && (c.state === 'offered' || c.state === 'enRoute') ? c : null;
+}
+
+/** One tick of the shift, with one input per officer. */
+export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
+  if (shift.ended) return;
+  shift.t += DT;
+  shift.tick += 1;
+  if (shift.call) {
+    stepAll(shift.call, inputs);
+    if (isFinished(shift.call)) closeCall(shift);
+    return;
+  }
+  stepAll(shift.patrol, inputs);
+  const alive = shift.patrol.officers.filter((o) => o.alive);
+  if (!alive.length) return endShift(shift, 'Officer down.');
+  const c = pendingCall(shift);
+  if (c?.state === 'offered') {
+    if (inputs.some((i) => i?.answer)) {
+      c.state = 'enRoute';
+      c.acceptedAt = shift.t;
+      say(shift, 'officer', `${shift.patrol.officers[0]!.name}, copy. En route to ${c.place}.`);
+    } else if (shift.t >= c.offeredAt + OFFER_FOR) {
+      c.state = 'handedOff';
+      say(shift, 'dispatch', `Unit 14, take the ${c.kind.toLowerCase()} at ${c.place}.`);
+      shift.nextCallAt = shift.t + shift.rng.range(GAP[0], GAP[1]);
+    }
+  } else if (c?.state === 'enRoute') {
+    if (alive.some((o) => Math.hypot(o.pos.x - c.at.x, o.pos.z - c.at.z) <= ARRIVE_RADIUS))
+      startCall(shift, c);
+  } else if (shift.t >= shift.length) {
+    return endShift(shift, 'End of shift.');
+  } else if (shift.t >= shift.nextCallAt && shift.t < shift.length - LAST_CALL_BEFORE_END) {
+    offerCall(shift);
+  }
+}
+
+function say(shift: Shift, who: ShiftLine['who'], text: string): void {
+  shift.radio.push({ t: shift.t, who, text });
+}
+
+function endShift(shift: Shift, reason: string): void {
+  shift.ended = true;
+  shift.endReason = reason;
+  for (const c of shift.calls) if (c.state === 'offered' || c.state === 'enRoute') c.state = 'handedOff';
+  say(shift, 'dispatch', reason === 'End of shift.' ? 'All units, shift change. Good night.' : reason);
+}
+
+/** Picks a kind of call and a free site that fits it, and puts it out on the radio. */
+function offerCall(shift: Shift): void {
+  const options: { inc: Incident; siteId: string }[] = [];
+  for (const inc of shift.opts.incidents)
+    for (const s of matchingSites(shift.level, inc)) options.push({ inc, siteId: s.id });
+  // Don't send the same place twice in a row.
+  const last = shift.calls.at(-1)?.siteId;
+  const fresh = options.filter((o) => o.siteId !== last);
+  const pool = fresh.length ? fresh : options;
+  if (!pool.length) {
+    shift.nextCallAt = shift.t + 60;
+    return;
+  }
+  const { inc, siteId } = shift.rng.pick(pool);
+  const site = shift.level.sites!.find((s) => s.id === siteId)!;
+  const at = site.points?.playerStart ?? shift.level.points.playerStart;
+  const call: ShiftCall = {
+    n: shift.calls.length + 1,
+    incidentId: inc.id,
+    siteId,
+    kind: inc.title.split(',')[0]!.trim(),
+    place: placeName(siteId),
+    seed: Math.floor(shift.rng.next() * 2 ** 31),
+    state: 'offered',
+    offeredAt: shift.t,
+    at: { ...at },
+  };
+  shift.calls.push(call);
+  say(
+    shift,
+    'dispatch',
+    `${shift.patrol.officers[0]!.name}, ${call.kind.toLowerCase()} at ${call.place}. Can you take it?`,
+  );
+}
+
+/** What an officer carries from one world into the next; timers are per world and start fresh. */
+function carry(from: Officer, to: Officer): void {
+  to.pos = { ...from.pos };
+  to.yaw = from.yaw;
+  to.pitch = from.pitch;
+  to.crouch = from.crouch;
+  to.hp = from.hp;
+  to.alive = from.alive;
+  to.weapon = from.weapon;
+  to.ammo = from.ammo;
+  to.mags = from.mags;
+  to.taser = from.taser;
+  to.taserSpares = from.taserSpares;
+  to.fl = from.fl;
+  if (from.name !== undefined) to.name = from.name;
+}
+
+function startCall(shift: Shift, c: ShiftCall): void {
+  const inc = shift.opts.incidents.find((i) => i.id === c.incidentId)!;
+  const w = createWorld(shift.level, inc, {
+    seed: c.seed,
+    driverMode: shift.opts.driverMode ?? 'random',
+    twists: shift.opts.twists ?? 'random',
+    site: c.siteId,
+    ...(shift.opts.equipment ? { equipment: shift.opts.equipment } : {}),
+    ...(shift.opts.ragdoll ? { ragdoll: shift.opts.ragdoll } : {}),
+  });
+  shift.patrol.officers.forEach((o, i) => {
+    if (i > 0) addOfficer(w, o.name);
+    carry(o, w.officers[i]!);
+  });
+  c.state = 'onScene';
+  c.startedAt = shift.t;
+  shift.call = w;
+}
+
+function closeCall(shift: Shift): void {
+  const w = shift.call!;
+  const c = shift.calls.find((x) => x.state === 'onScene')!;
+  const recording = toRecording(w);
+  const review = computeReview(recording);
+  c.state = 'done';
+  c.endedAt = shift.t;
+  c.recording = recording;
+  c.result = { grade: review.grade, score: review.score, outcome: review.outcome };
+  w.officers.forEach((o, i) => carry(o, shift.patrol.officers[i]!));
+  shift.call = null;
+  shift.nextCallAt = shift.t + shift.rng.range(GAP[0], GAP[1]);
+  if (!shift.patrol.officers.some((o) => o.alive)) return endShift(shift, 'Officer down.');
+  say(shift, 'officer', `${shift.patrol.officers[0]!.name}, clear from ${c.place}.`);
+}

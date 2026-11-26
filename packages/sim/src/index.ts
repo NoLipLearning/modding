@@ -72,3 +72,16 @@ export {
 export { driverSkeletonFromFrame } from './raycast';
 export { snapshot, restore, type Snapshot } from './snapshot';
 export * from './net';
+export {
+  createShift,
+  stepShift,
+  shiftWorld,
+  pendingCall,
+  OFFER_FOR,
+  ARRIVE_RADIUS,
+  type Shift,
+  type ShiftCall,
+  type ShiftCallState,
+  type ShiftLine,
+  type ShiftOpts,
+} from './shift';

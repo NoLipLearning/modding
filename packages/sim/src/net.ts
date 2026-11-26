@@ -84,6 +84,8 @@ export type WireInput = {
   ln?: number;
   pk?: 1;
   k?: 1;
+  /** Answer the radio (take the call dispatch is offering on a patrol shift). */
+  ans?: 1;
   /** The player's own running count of inputs sent, so they can tell which the server has used. */
   q?: number;
 };
@@ -108,6 +110,7 @@ export function toWire(input: PlayerInput): WireInput {
   if (input.lean) w.ln = round(input.lean);
   if (input.peek) w.pk = 1;
   if (input.kick) w.k = 1;
+  if (input.answer) w.ans = 1;
   return w;
 }
 
@@ -131,6 +134,7 @@ export function fromWire(w: WireInput): PlayerInput {
   if (w.ln) input.lean = w.ln;
   if (w.pk) input.peek = true;
   if (w.k) input.kick = true;
+  if (w.ans) input.answer = true;
   return input;
 }
 
@@ -160,6 +164,7 @@ export const WireInputSchema = z
     cl: one,
     ln: unit.optional(),
     pk: one,
+    ans: one,
     k: one,
     q: z.number().int().min(0).optional(),
   })
@@ -196,7 +201,7 @@ export const ClientMsgSchema = z.discriminatedUnion('t', [
 ]) as unknown as z.ZodType<ClientMsg>;
 
 /** The fields of an input that are a press, not a hold: they must count once, never twice or never. */
-const PRESSES = ['c', 'f', 'r', 'fl', 'i', 'aid', 'cl', 'pk', 'k'] as const;
+const PRESSES = ['c', 'f', 'r', 'fl', 'i', 'aid', 'cl', 'pk', 'k', 'ans'] as const;
 
 /**
  * One player's inputs between server ticks. Network jitter makes inputs arrive in bursts and
