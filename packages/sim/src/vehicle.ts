@@ -80,7 +80,8 @@ function hits(world: World, car: Vehicle): boolean {
       if (dx * dx + dz * dz < R * R) return true;
     }
     for (const other of world.cars) {
-      if (other === car) continue;
+      // Ambient cars ghost through each other at crossings rather than locking up.
+      if (other === car || (car.ai && other.ai)) continue;
       for (const q of circles(other)) if (Math.hypot(p.x - q.x, p.z - q.z) < R * 2) return true;
     }
   }
@@ -184,7 +185,7 @@ export function updateSeated(world: World, input: PlayerInput): boolean {
 export function updateCars(world: World): void {
   for (const car of world.cars) {
     const drv = car.seats[0]!;
-    const driving = drv >= 0 && world.officers[drv]?.alive;
+    const driving = !!car.ai || (drv >= 0 && world.officers[drv]?.alive);
     const { throttle, steer } = driving && car.input ? car.input : { throttle: 0, steer: 0 };
     let v = car.speed;
     if (throttle > 0) v += (v < 0 ? BRAKE : ACCEL * (1 - v / MAX_SPEED)) * throttle * DT;

@@ -2,6 +2,8 @@ import type { Equipment, Incident, Level, RagdollStyle, Vec3 } from '@ci/shared'
 import { createRng, type Rng } from './rng';
 import { addOfficer, createWorld, isFinished, matchingSites, stepAll } from './world';
 import { newCar } from './vehicle';
+import { pickViolator, pulledOver, spawnAmbient } from './traffic';
+import { moveSite, type Site } from '@ci/shared';
 import { toRecording, type Recording } from './recorder';
 import { computeReview, type Grade } from './review';
 import { DT, type DriverMode, type Officer, type PlayerInput, type TwistMode, type World } from './types';
@@ -20,6 +22,8 @@ export type ShiftCall = {
   n: number;
   incidentId: string;
   siteId: string;
+  /** An on-view stop's scene, made where the car pulled over (the map doesn't list it). */
+  site?: Site;
   /** "Domestic disturbance" (the incident title without its story place). */
   kind: string;
   /** "Alder Court" (from the site id). */
@@ -38,7 +42,7 @@ export type ShiftCall = {
 };
 
 /** What dispatch and the officers say on the radio during the shift (not during a call). */
-export type ShiftLine = { t: number; who: 'dispatch' | 'officer'; text: string };
+export type ShiftLine = { t: number; who: 'dispatch' | 'officer' | 'notice'; text: string };
 
 export type ShiftOpts = {
   seed: number;
@@ -68,6 +72,10 @@ export type Shift = {
   call: World | null;
   calls: ShiftCall[];
   nextCallAt: number;
+  /** When the next car speeds past (an on-view stop you can choose to make). */
+  nextOnViewAt: number;
+  /** The speeder out there now, and when it gets away. */
+  speeder: { id: string; until: number } | null;
   radio: ShiftLine[];
   ended: boolean;
   endReason: string;
@@ -82,6 +90,12 @@ const FIRST_CALL: [number, number] = [20, 40];
 const GAP: [number, number] = [40, 90];
 /** No new calls this close to the end of the shift. */
 const LAST_CALL_BEFORE_END = 90;
+/** Gap between speeders, and how long one stays catchable (seconds). */
+const ON_VIEW_GAP: [number, number] = [60, 150];
+const SPEEDER_FOR = 45;
+/** Ambient cars and pedestrians on the map. */
+const TRAFFIC_CARS = 8;
+const PEDESTRIANS = 10;
 
 const placeName = (siteId: string) =>
   siteId
@@ -105,6 +119,7 @@ export function createShift(level: Level, opts: ShiftOpts): Shift {
   // One patrol car for the unit, parked where the map says (else beside the start point).
   const p0 = level.points.playerStart;
   patrol.cars.push(newCar('unit', level.points.patrolCarStart ?? { ...p0, x: p0.x - 1.6 }, 0));
+  spawnAmbient(patrol, TRAFFIC_CARS, PEDESTRIANS);
   return {
     t: 0,
     tick: 0,
@@ -117,6 +132,8 @@ export function createShift(level: Level, opts: ShiftOpts): Shift {
     call: null,
     calls: [],
     nextCallAt: rng.range(FIRST_CALL[0], FIRST_CALL[1]),
+    nextOnViewAt: rng.range(ON_VIEW_GAP[0], ON_VIEW_GAP[1]),
+    speeder: null,
     radio: [],
     ended: false,
     endReason: '',
@@ -147,6 +164,9 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   stepAll(shift.patrol, inputs);
   const alive = shift.patrol.officers.filter((o) => o.alive);
   if (!alive.length) return endShift(shift, 'Officer down.');
+  const stopped = pulledOver(shift.patrol);
+  if (stopped) return startOnView(shift, stopped.id);
+  updateSpeeder(shift);
   const c = pendingCall(shift);
   if (c?.state === 'offered') {
     if (inputs.some((i) => i?.answer)) {
@@ -237,7 +257,7 @@ function startCall(shift: Shift, c: ShiftCall): void {
     seed: c.seed,
     driverMode: shift.opts.driverMode ?? 'random',
     twists: shift.opts.twists ?? 'random',
-    site: c.siteId,
+    ...(c.site ? { siteDef: c.site } : { site: c.siteId }),
     ...(shift.opts.equipment ? { equipment: shift.opts.equipment } : {}),
     ...(shift.opts.ragdoll ? { ragdoll: shift.opts.ragdoll } : {}),
   });
@@ -252,7 +272,7 @@ function startCall(shift: Shift, c: ShiftCall): void {
     if (staged) to.pos = at;
   });
   if (!staged)
-    w.cars = shift.patrol.cars.map((car) => ({
+    w.cars = unitCars(shift).map((car) => ({
       ...car,
       pos: { ...car.pos },
       seats: [...car.seats],
@@ -274,10 +294,11 @@ function closeCall(shift: Shift): void {
   c.recording = recording;
   c.result = { grade: review.grade, score: review.score, outcome: review.outcome };
   w.officers.forEach((o, i) => carry(o, shift.patrol.officers[i]!));
-  if (w.cars.length) shift.patrol.cars = w.cars;
+  const traffic = shift.patrol.cars.filter((car) => car.ai);
+  if (w.cars.length) shift.patrol.cars = [...w.cars, ...traffic];
   else {
     // Back from a roadside stop: the unit's car is where the scene's patrol car stood.
-    const car = shift.patrol.cars[0];
+    const car = unitCars(shift)[0];
     const p = w.level.props.find((x) => x.id === 'patrol');
     if (car && p) {
       car.pos = { ...p.pos };
@@ -293,4 +314,80 @@ function closeCall(shift: Shift): void {
   shift.nextCallAt = shift.t + shift.rng.range(GAP[0], GAP[1]);
   if (!shift.patrol.officers.some((o) => o.alive)) return endShift(shift, 'Officer down.');
   say(shift, 'officer', `${shift.patrol.officers[0]!.name}, clear from ${c.place}.`);
+}
+
+/** The unit's own cars (not the ambient traffic). */
+function unitCars(shift: Shift) {
+  return shift.patrol.cars.filter((car) => !car.ai);
+}
+
+/** Now and then a car speeds past near the unit; it gets away if nobody lights it up in time. */
+function updateSpeeder(shift: Shift): void {
+  const sp = shift.speeder;
+  if (sp) {
+    const car = shift.patrol.cars.find((x) => x.id === sp.id);
+    if (!car?.ai || car.ai.mode !== 'drive' || !car.ai.violator) shift.speeder = null;
+    else if (shift.t >= sp.until) {
+      car.ai.violator = false;
+      shift.speeder = null;
+      shift.nextOnViewAt = shift.t + shift.rng.range(ON_VIEW_GAP[0], ON_VIEW_GAP[1]);
+    }
+    return;
+  }
+  if (shift.t < shift.nextOnViewAt || pendingCall(shift) || shift.t >= shift.length - LAST_CALL_BEFORE_END)
+    return;
+  const o = shift.patrol.officers[0]!;
+  const car = pickViolator(shift.patrol, o.pos, 12, 70);
+  if (!car) {
+    shift.nextOnViewAt = shift.t + 10;
+    return;
+  }
+  shift.speeder = { id: car.id, until: shift.t + SPEEDER_FOR };
+  shift.nextOnViewAt = shift.t + shift.rng.range(ON_VIEW_GAP[0], ON_VIEW_GAP[1]);
+  say(
+    shift,
+    'notice',
+    'A car just sped past, well over the limit. Light it up (F in the car) to pull it over.',
+  );
+}
+
+/**
+ * A car pulled over for your lights: an on-view traffic stop. The roadside scene from the map's
+ * own roadside site is staged around the stopped car, and the call runs there.
+ */
+function startOnView(shift: Shift, carId: string): void {
+  const inc = shift.opts.incidents.find((i) => i.site.kind === 'roadside');
+  const template = shift.level.sites?.find((s) => s.kinds.includes('roadside') && s.points?.suspectCar);
+  const i = shift.patrol.cars.findIndex((c) => c.id === carId);
+  const car = shift.patrol.cars[i]!;
+  shift.patrol.cars.splice(i, 1);
+  shift.speeder = null;
+  if (!inc || !template) return;
+  const pending = pendingCall(shift);
+  if (pending) {
+    pending.state = 'handedOff';
+    say(
+      shift,
+      'dispatch',
+      `Copy your stop. Unit 14, take the ${pending.kind.toLowerCase()} at ${pending.place}.`,
+    );
+  }
+  const n = shift.calls.length + 1;
+  const site = moveSite(template, 'suspectCar', car.pos, car.yaw, `onview-${n}`);
+  const call: ShiftCall = {
+    n,
+    incidentId: inc.id,
+    siteId: site.id,
+    site,
+    kind: 'Traffic stop',
+    place: 'on view',
+    seed: Math.floor(shift.rng.next() * 2 ** 31),
+    state: 'enRoute',
+    offeredAt: shift.t,
+    acceptedAt: shift.t,
+    at: { ...(site.points!.playerStart ?? car.pos) },
+  };
+  shift.calls.push(call);
+  say(shift, 'officer', `${shift.patrol.officers[0]!.name}, traffic stop.`);
+  startCall(shift, call);
 }

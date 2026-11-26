@@ -52,7 +52,7 @@ describe('patrol shift', () => {
     expect(w.officer.pos).toEqual(hood.points.playerStart);
     run(s, 5);
     expect(w.frames.length).toBeLessThanOrEqual(8);
-    expect(w.frames.at(-1)!.cars).toHaveLength(1);
+    expect(w.frames.at(-1)!.cars!.filter((c) => c.police)).toHaveLength(1);
     expect(w.mission.ended).toBe(false);
   });
 

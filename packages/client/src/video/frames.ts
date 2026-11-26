@@ -63,6 +63,18 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
           }),
         }
       : {}),
+    ...(a.walkers
+      ? {
+          walkers: a.walkers.map((w, j) => {
+            const n = b.walkers?.[j] ?? w;
+            return {
+              pos: lv(w.pos, n.pos, k),
+              yaw: w.yaw + wrapAngle(n.yaw - w.yaw) * k,
+              phase: lerp(w.phase, n.phase, k),
+            };
+          }),
+        }
+      : {}),
     ...(a.civilians
       ? {
           civilians: a.civilians.map((c, j) => {

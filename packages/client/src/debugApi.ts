@@ -17,6 +17,8 @@ export type StartOpts = {
   site?: string;
   /** Test only: park a drivable patrol car beside you (the map's `patrolCarStart`, if it has one). */
   car?: boolean;
+  /** Ambient traffic and pedestrians on the map (patrol map only). */
+  traffic?: boolean;
   /** Test only: bystanders for this run (replaces the call's own). */
   civilians?: CivilianDef[];
   /** Test only: more officers on the call (standing by), named in order; makes a co-op recording. */

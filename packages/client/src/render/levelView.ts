@@ -212,6 +212,7 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
       }
       case 'car': {
         const view = buildCar(p.pos, prm as unknown as CarParams, root);
+        view.group.rotation.y = p.rotY ?? 0;
         if (p.id === 'patrol') patrol = view;
         if (p.id === 'sedan') sedan = view;
         break;

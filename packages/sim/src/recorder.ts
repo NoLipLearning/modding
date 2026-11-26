@@ -1,4 +1,4 @@
-import type { Intent, SimEvent } from '@ci/shared';
+import type { Intent, SimEvent, Site } from '@ci/shared';
 import type { Frame, Officer, World } from './types';
 
 export type Recording = {
@@ -7,6 +7,8 @@ export type Recording = {
   /** Level and site the call ran in (missing in older recordings, which are all route9). */
   levelId?: string;
   siteId?: string;
+  /** The site itself when it was made on the spot (an on-view stop), since the level doesn't list it. */
+  site?: Site;
   frames: Frame[];
   events: SimEvent[];
   duration: number;
@@ -73,8 +75,13 @@ export function recordFrame(world: World): void {
             lights: c.lights,
             siren: c.siren,
             speed: c.speed,
+            police: c.police,
+            ...(c.color !== undefined ? { color: c.color } : {}),
           })),
         }
+      : {}),
+    ...(world.walkers.length
+      ? { walkers: world.walkers.map((w) => ({ pos: { ...w.pos }, yaw: w.yaw, phase: w.phase })) }
       : {}),
     civilians: world.civilians.map((c) => ({
       pos: { ...c.pos },
@@ -93,6 +100,7 @@ export function toRecording(world: World): Recording {
     incidentId: world.incident.id,
     levelId: world.level.id,
     ...(world.site ? { siteId: world.site.id } : {}),
+    ...(world.opts.siteDef ? { site: world.opts.siteDef } : {}),
     frames: world.frames,
     events: world.events,
     duration: last ? last.t : 0,

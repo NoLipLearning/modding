@@ -28,6 +28,9 @@ const hood = cat.levels.neighborhood!;
 /** A patrol world on the map with the unit's car, the officer standing at its driver's door. */
 function patrol(): World {
   const w = createShift(hood, { seed: 1, incidents: cat.incidents }).patrol;
+  // No traffic in the way.
+  w.cars = w.cars.filter((c) => !c.ai);
+  w.walkers = [];
   const car = w.cars[0]!;
   w.officer.pos = carPoint(car, { x: 1.45, z: -0.15 });
   return w;
@@ -47,8 +50,10 @@ const press = (w: World, who = 0) => {
 describe('patrol car', () => {
   test('a shift starts with the unit car parked by the start point', () => {
     const w = createShift(hood, { seed: 1, incidents: cat.incidents }).patrol;
-    expect(w.cars).toHaveLength(1);
-    expect(w.cars[0]!.police).toBe(true);
+    const unit = w.cars.filter((c) => !c.ai);
+    expect(unit).toHaveLength(1);
+    expect(unit[0]!.police).toBe(true);
+    expect(w.cars[0]).toBe(unit[0]);
     expect(Math.hypot(w.cars[0]!.pos.x - w.officer.pos.x, w.cars[0]!.pos.z - w.officer.pos.z)).toBeLessThan(
       4,
     );
@@ -67,8 +72,10 @@ describe('patrol car', () => {
 
   test('throttle drives forward, steering turns, brake stops; you ride along', () => {
     const w = patrol();
-    press(w);
     const car = w.cars[0]!;
+    car.pos = { x: 1, y: 0, z: -50 }; // open road up Main St
+    w.officer.pos = carPoint(car, { x: 1.45, z: -0.15 });
+    press(w);
     const z0 = car.pos.z;
     tick(w, { move: { x: 0, z: 1 } }, 90);
     expect(car.speed).toBeGreaterThan(8);
@@ -77,8 +84,12 @@ describe('patrol car', () => {
     // Right turns toward -x when heading +z.
     tick(w, { move: { x: 1, z: 0.3 } }, 30);
     expect(car.yaw).toBeLessThan(-0.1);
-    tick(w, { move: { x: 0, z: -1 } }, 60);
-    expect(Math.abs(car.speed)).toBeLessThan(1.5);
+    let ticks = 0;
+    for (; ticks < 90 && car.speed > 0.2; ticks++) tick(w, { move: { x: 0, z: -1 } });
+    expect(ticks).toBeLessThan(45); // brakes are strong
+    // Holding brake once stopped backs up.
+    tick(w, { move: { x: 0, z: -1 } }, 30);
+    expect(car.speed).toBeLessThan(-1);
   });
 
   test("can't get out while moving fast; out at the driver door once stopped", () => {

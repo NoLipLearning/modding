@@ -1,0 +1,221 @@
+import { wrapAngle } from '@ci/shared';
+import { newCar } from './vehicle';
+import { DT, type Vehicle, type World } from './types';
+
+/**
+ * Ambient life on the patrol map: cars that drive the level's `routes` in their lanes, slow for
+ * corners and for whatever is in front of them, and pull over for a police car with its lights
+ * on; and pedestrians walking the `walks` loops. Kept light: no traffic lights, no crossings.
+ */
+
+/** Cruising speed, a speeder's speed, and corner speed (m/s). */
+const CRUISE = 9;
+const SPEEDING = 16;
+const CORNER = 5;
+/** A route corner counts as reached this close (m). */
+const REACH = 3;
+/** How far down the lane the driver looks (m), plus a bit more at speed. */
+const LOOKAHEAD = 6;
+/** How long lights must be on right behind a car before it pulls over (s). */
+const PULLOVER_AFTER = 1.2;
+const COLORS = [0x6e7378, 0x2c3e5a, 0x5a1e1e, 0xb8b4a8, 0x2d4a32, 0x3a3a3e, 0x7a5a2a];
+
+/** Puts up to `cars` cars on the routes (spread along them) and `people` walkers on the walks. */
+export function spawnAmbient(world: World, cars: number, people: number): void {
+  const routes = world.level.routes ?? [];
+  const slots: { route: string; i: number }[] = [];
+  for (const r of routes) r.points.forEach((_p, i) => slots.push({ route: r.id, i }));
+  for (let n = 0; n < cars && slots.length; n++) {
+    const { route, i } = slots.splice(Math.floor(world.rng.next() * slots.length), 1)[0]!;
+    const pts = routes.find((r) => r.id === route)!.points;
+    const a = pts[i]!;
+    const b = pts[(i + 1) % pts.length]!;
+    const k = world.rng.range(0.2, 0.6);
+    const pos = { x: a.x + (b.x - a.x) * k, y: 0, z: a.z + (b.z - a.z) * k };
+    const car = newCar(`traffic${n}`, pos, Math.atan2(b.x - a.x, b.z - a.z), false);
+    car.color = COLORS[n % COLORS.length]!;
+    car.ai = { route, next: (i + 1) % pts.length, mode: 'drive', violator: false, behindT: 0 };
+    car.speed = CRUISE * 0.6;
+    // Don't start on top of another car.
+    if (world.cars.some((c) => Math.hypot(c.pos.x - pos.x, c.pos.z - pos.z) < 9)) continue;
+    world.cars.push(car);
+  }
+  const walks = world.level.walks ?? [];
+  for (let n = 0; n < people && walks.length; n++) {
+    const w = walks[n % walks.length]!;
+    const i = Math.floor(world.rng.next() * w.points.length);
+    const a = w.points[i]!;
+    const b = w.points[(i + 1) % w.points.length]!;
+    const k = world.rng.next();
+    world.walkers.push({
+      pos: { x: a.x + (b.x - a.x) * k, y: 0, z: a.z + (b.z - a.z) * k },
+      yaw: Math.atan2(b.x - a.x, b.z - a.z),
+      walk: w.id,
+      next: (i + 1) % w.points.length,
+      speed: world.rng.range(1.1, 1.5),
+      phase: world.rng.range(0, 6.28),
+    });
+  }
+}
+
+const fwdOf = (c: Vehicle) => ({ x: Math.sin(c.yaw), z: Math.cos(c.yaw) });
+/** The car's right-hand side (toward -x when facing +z). */
+const rightOf = (c: Vehicle) => ({ x: -Math.cos(c.yaw), z: Math.sin(c.yaw) });
+
+/** Where something is relative to a car: metres ahead and to the side. */
+function relative(c: Vehicle, p: { x: number; z: number }) {
+  const dx = p.x - c.pos.x;
+  const dz = p.z - c.pos.z;
+  const f = fwdOf(c);
+  const r = rightOf(c);
+  return { ahead: dx * f.x + dz * f.z, side: dx * r.x + dz * r.z };
+}
+
+/**
+ * Lane keeping: the point a little way down the route from where the car is (pure pursuit), so it
+ * holds its lane and swings wide enough at corners. Moves on to the next leg at each corner.
+ */
+function followLane(
+  car: Vehicle,
+  pts: readonly { x: number; z: number }[],
+  ai: NonNullable<Vehicle['ai']>,
+): { target: { x: number; z: number }; turnIn: number } {
+  const n = pts.length;
+  for (let guard = 0; guard < n; guard++) {
+    const a = pts[(ai.next - 1 + n) % n]!;
+    const b = pts[ai.next]!;
+    const len = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+    const t = ((car.pos.x - a.x) * (b.x - a.x) + (car.pos.z - a.z) * (b.z - a.z)) / (len * len);
+    if (t < 1 && Math.hypot(b.x - car.pos.x, b.z - car.pos.z) > REACH) {
+      const along = Math.max(0, t) * len + LOOKAHEAD + Math.abs(car.speed) * 0.4;
+      if (along <= len)
+        return {
+          target: { x: a.x + ((b.x - a.x) * along) / len, z: a.z + ((b.z - a.z) * along) / len },
+          turnIn: len - t * len,
+        };
+      // Past the corner: aim down the next leg.
+      const c = pts[(ai.next + 1) % n]!;
+      const len2 = Math.hypot(c.x - b.x, c.z - b.z) || 1;
+      const extra = Math.min(len2, along - len);
+      return {
+        target: { x: b.x + ((c.x - b.x) * extra) / len2, z: b.z + ((c.z - b.z) * extra) / len2 },
+        turnIn: len - t * len,
+      };
+    }
+    ai.next = (ai.next + 1) % n;
+  }
+  return { target: pts[ai.next]!, turnIn: Infinity };
+}
+
+/** Sets this tick's pedals and wheel for every ambient car (the car physics then moves them). */
+export function updateTraffic(world: World): void {
+  const routes = world.level.routes ?? [];
+  for (const car of world.cars) {
+    const ai = car.ai;
+    if (!ai) continue;
+    let cruise = ai.violator ? SPEEDING : CRUISE;
+    let target: { x: number; z: number };
+    if (ai.mode === 'drive') {
+      const pts = routes.find((r) => r.id === ai.route)?.points;
+      if (!pts) continue;
+      const lane = followLane(car, pts, ai);
+      target = lane.target;
+      if (lane.turnIn < 16) cruise = Math.min(cruise, CORNER);
+      // Pulls over for a police car right behind it with its lights on.
+      const cop = world.cars.find((c) => c.police && c.lights && c !== car);
+      const rel = cop ? relative(car, cop.pos) : null;
+      if (rel && rel.ahead < -3 && rel.ahead > -30 && Math.abs(rel.side) < 4) ai.behindT += DT;
+      else ai.behindT = Math.max(0, ai.behindT - DT);
+      if (ai.behindT >= PULLOVER_AFTER) {
+        ai.mode = 'pullover';
+        ai.violator = false;
+        const f = fwdOf(car);
+        const r = rightOf(car);
+        ai.stopAt = { x: car.pos.x + f.x * 14 + r.x * 1.6, z: car.pos.z + f.z * 14 + r.z * 1.6 };
+        world.events.push({ t: world.t, type: 'pullingOver', id: car.id });
+      }
+    } else if (ai.mode === 'pullover') {
+      target = ai.stopAt!;
+      const left = Math.hypot(target.x - car.pos.x, target.z - car.pos.z);
+      cruise = Math.min(5, left * 0.8);
+      if (left < 2.5 || relative(car, target).ahead < 0) {
+        cruise = 0;
+        if (Math.abs(car.speed) < 0.3) {
+          ai.mode = 'stopped';
+          car.speed = 0;
+          world.events.push({ t: world.t, type: 'pulledOver', id: car.id });
+        }
+      }
+    } else {
+      car.input = { throttle: 0, steer: 0 };
+      continue;
+    }
+    const want = Math.atan2(target.x - car.pos.x, target.z - car.pos.z);
+    const err = wrapAngle(want - car.yaw);
+    // Slow for cars and people in the lane ahead.
+    for (const other of world.cars) {
+      if (other === car) continue;
+      const rel = relative(car, other.pos);
+      if (rel.ahead > 0 && rel.ahead < 14 && Math.abs(rel.side) < 2.2)
+        cruise = Math.min(cruise, Math.max(0, (rel.ahead - 6.5) * 1.2));
+    }
+    for (const o of [...world.officers.filter((x) => x.alive && !x.seated), ...world.walkers]) {
+      const rel = relative(car, o.pos);
+      if (rel.ahead > 0 && rel.ahead < 10 && Math.abs(rel.side) < 1.8)
+        cruise = Math.min(cruise, Math.max(0, (rel.ahead - 4) * 1.2));
+    }
+    const v = car.speed;
+    const throttle =
+      v < cruise - 0.4
+        ? Math.min(1, Math.max(0.25, (cruise - v) / 3))
+        : v > cruise + 0.4
+          ? -Math.min(1, Math.max(0.2, (v - cruise) / 4))
+          : 0;
+    car.input = { throttle, steer: Math.max(-1, Math.min(1, -err * 2.2)) };
+  }
+}
+
+/** Walks every pedestrian along their loop. */
+export function updateWalkers(world: World): void {
+  const walks = world.level.walks ?? [];
+  for (const w of world.walkers) {
+    const pts = walks.find((x) => x.id === w.walk)?.points;
+    if (!pts) continue;
+    let p = pts[w.next]!;
+    if (Math.hypot(p.x - w.pos.x, p.z - w.pos.z) < 0.5) {
+      w.next = (w.next + 1) % pts.length;
+      p = pts[w.next]!;
+    }
+    const dx = p.x - w.pos.x;
+    const dz = p.z - w.pos.z;
+    const d = Math.hypot(dx, dz) || 1;
+    w.pos.x += (dx / d) * w.speed * DT;
+    w.pos.z += (dz / d) * w.speed * DT;
+    w.yaw = wrapAngle(w.yaw + wrapAngle(Math.atan2(dx, dz) - w.yaw) * Math.min(1, 6 * DT));
+    w.phase += DT * 7;
+  }
+}
+
+/** The ambient car pulled over at the curb, waiting for the officer, if any. */
+export function pulledOver(world: World): Vehicle | null {
+  return world.cars.find((c) => c.ai?.mode === 'stopped') ?? null;
+}
+
+/** Marks a car near `from` (between `min` and `max` metres away) as speeding. Returns it, if any. */
+export function pickViolator(
+  world: World,
+  from: { x: number; z: number },
+  min: number,
+  max: number,
+): Vehicle | null {
+  const options = world.cars.filter((c) => {
+    if (!c.ai || c.ai.mode !== 'drive' || c.ai.violator) return false;
+    const d = Math.hypot(c.pos.x - from.x, c.pos.z - from.z);
+    return d >= min && d <= max;
+  });
+  if (!options.length) return null;
+  const car = world.rng.pick(options);
+  car.ai!.violator = true;
+  world.events.push({ t: world.t, type: 'violation', id: car.id });
+  return car;
+}
