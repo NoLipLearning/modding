@@ -77,6 +77,8 @@ export type Procedure = {
 };
 
 export type Officer = {
+  /** Shown to the other players and in the co-op review ("Unit 2"). Missing for a solo officer. */
+  name?: string;
   pos: Vec3;
   vel: Vec3;
   yaw: number;
@@ -265,6 +267,8 @@ export type Frame = {
   groundGun: GroundGun;
   /** Door angles, same order as `level.doors`. */
   doors: number[];
+  /** The other officers on a co-op call, same order as `world.officers` minus the first. */
+  others?: Frame['officer'][];
   /** Civilians, same order as `incident.civilians` (missing in older recordings). */
   civilians?: { pos: Vec3; yaw: number; pose: number[]; phone: boolean; gone: boolean }[];
 };
@@ -284,7 +288,14 @@ export type World = {
   equipment: Equipment;
   /** Driver intent as rolled at creation. */
   intent0: Intent;
+  /**
+   * The officer the sim is acting for right now. Between ticks it is always `officers[0]` (the
+   * host, or the only player); `stepAll` points it at each player in turn, and at the officer
+   * nearest the suspect while the suspect and bystanders think.
+   */
   officer: Officer;
+  /** Every officer on the call, host first. A solo run has one. */
+  officers: Officer[];
   driver: Driver;
   groundGun: GroundGun;
   events: SimEvent[];

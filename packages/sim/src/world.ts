@@ -1,7 +1,16 @@
-import type { Equipment, Incident, Intent, Level, Site, Vec3 } from '@ci/shared';
+import {
+  levelGeometry,
+  type Equipment,
+  type Incident,
+  type Intent,
+  type Level,
+  type Site,
+  type Vec3,
+} from '@ci/shared';
 import { DEFAULT_EQUIPMENT } from './equipment';
 import { createRng } from './rng';
-import { updateOfficerMovement } from './player';
+import { OFFICER_RADIUS, updateOfficerMovement } from './player';
+import { walkable } from './nav';
 import { POSES } from './skeleton';
 import { updateDriver } from './driver/ai';
 import { MOOD_START, updateMood } from './driver/mood';
@@ -156,6 +165,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     equipment,
     intent0: 'comply',
     officer: newOfficer(equipment, rolePoint(at, incident.roles.officer?.start, 'playerStart')),
+    officers: [],
     driver: newDriver(rolePoint(at, incident.roles.driver.seat, 'driverSeat'), onFoot),
     groundGun: { visible: false, pos: { x: 0, y: 0, z: 0 }, ry: 0 },
     events: [],
@@ -199,6 +209,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
       orderStreak: 0,
     },
   };
+  world.officers.push(world.officer);
   const d = world.driver;
   d.intent = rollIntent(world);
   world.intent0 = d.intent;
@@ -217,11 +228,138 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   return world;
 }
 
-export function emptyInput(world: World): PlayerInput {
+/** A do-nothing input for officer `i` (default: the host): keeps the current view. */
+export function emptyInput(world: World, i = 0): PlayerInput {
+  return idleInput(world.officers[i] ?? world.officer);
+}
+
+/** Most officers on one call. */
+export const MAX_OFFICERS = 5;
+
+/**
+ * Where the n-th officer (0 = host) starts: beside the start point, stepping sideways and back
+ * until the spot is clear of walls and cars.
+ */
+function spawnPoint(world: World, n: number): Vec3 {
+  const base = world.officers[0]!.pos;
+  const yaw = world.officers[0]!.yaw;
+  const rx = Math.cos(yaw);
+  const rz = -Math.sin(yaw);
+  const bx = Math.sin(yaw);
+  const bz = Math.cos(yaw);
+  const tries: [number, number][] = [];
+  for (const back of [0, 1, 2, 3])
+    for (const side of [n, -n, n + 1, -(n + 1)]) tries.push([side * 0.9, back * 0.9]);
+  const { solids } = levelGeometry(world.level);
+  const bounds = world.level.bounds;
+  const m = OFFICER_RADIUS + 0.05;
+  for (const [side, back] of tries) {
+    const p = { x: base.x + rx * side + bx * back, y: base.y, z: base.z + rz * side + bz * back };
+    const inside =
+      p.x > bounds.minX + m && p.x < bounds.maxX - m && p.z > bounds.minZ + m && p.z < bounds.maxZ - m;
+    const hit = solids.some(
+      (s) => p.x > s.minX - m && p.x < s.maxX + m && p.z > s.minZ - m && p.z < s.maxZ + m,
+    );
+    const near = world.officers.some((o) => Math.hypot(o.pos.x - p.x, o.pos.z - p.z) < 0.7);
+    if (inside && !hit && !near && walkable(world.level, base, p)) return p;
+  }
+  return { ...base };
+}
+
+/** Adds another officer to the call (a co-op player joining). Returns its index. */
+export function addOfficer(world: World, name?: string): number {
+  if (world.officers.length >= MAX_OFFICERS) throw new Error(`a call holds at most ${MAX_OFFICERS} officers`);
+  const o = newOfficer(world.equipment, spawnPoint(world, world.officers.length));
+  o.yaw = world.officers[0]!.yaw;
+  o.name = name ?? `Unit ${world.officers.length + 1}`;
+  world.officers.push(o);
+  return world.officers.length - 1;
+}
+
+/**
+ * Takes an officer off the call (a player left). Their body stays if they were down; otherwise
+ * they simply leave. The host (index 0) can't be removed.
+ */
+export function removeOfficer(world: World, i: number): void {
+  if (i <= 0 || i >= world.officers.length) throw new Error(`no officer ${i} to remove`);
+  world.officers.splice(i, 1);
+  world.officer = world.officers[0]!;
+}
+
+/** The officer the suspect and bystanders react to: the nearest one still standing. */
+export function focusOfficer(world: World): number {
+  const d = world.driver.pos;
+  let best = 0;
+  let bestD = Infinity;
+  world.officers.forEach((o, i) => {
+    if (!o.alive) return;
+    const dist = Math.hypot(o.pos.x - d.x, o.pos.z - d.z);
+    if (dist < bestD) {
+      bestD = dist;
+      best = i;
+    }
+  });
+  return best;
+}
+
+/** Runs `fn` acting as officer `i`, tagging the events it makes with that officer (if `tag`). */
+function asOfficer(world: World, i: number, fn: () => void, tag = true): void {
+  const from = world.events.length;
+  world.officer = world.officers[i]!;
+  try {
+    fn();
+  } finally {
+    world.officer = world.officers[0]!;
+  }
+  if (tag && i > 0) for (let k = from; k < world.events.length; k++) world.events[k]!.oi = i;
+}
+
+/** Advances the simulation by exactly one fixed tick (1/30 s). */
+export function step(world: World, input: PlayerInput): void {
+  stepAll(world, [input]);
+}
+
+/**
+ * One tick with every officer's input (same order as `world.officers`; a missing input stands
+ * still). Each officer moves and acts in turn, then the suspect and bystanders react to whoever
+ * is nearest. With one officer this is exactly `step`.
+ */
+export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
+  world.t += DT;
+  world.tick += 1;
+  updateDoors(world);
+  world.officers.forEach((o, i) => {
+    const input = inputs[i] ?? idleInput(o);
+    asOfficer(world, i, () => {
+      updateOfficerMovement(world, input);
+      updateReload(world, input.reload);
+      if (input.fire) officerFire(world);
+      if (input.command) issueCommand(world, input.command);
+      updateInteractions(world, input);
+    });
+  });
+  updateDispatch(world);
+  asOfficer(
+    world,
+    focusOfficer(world),
+    () => {
+      updateMood(world);
+      updateTwists(world);
+      updateDriver(world, { fire: driverFire, stab: driverStab });
+      updateCivilians(world);
+    },
+    false,
+  );
+  world.officers.forEach((_o, i) => asOfficer(world, i, () => updateRooms(world)));
+  updateMission(world);
+  recordFrame(world);
+}
+
+function idleInput(o: Officer): PlayerInput {
   return {
     move: { x: 0, z: 0 },
-    yaw: world.officer.yaw,
-    pitch: world.officer.pitch,
+    yaw: o.yaw,
+    pitch: o.pitch,
     sprint: false,
     crouchToggle: false,
     aim: false,
@@ -232,26 +370,6 @@ export function emptyInput(world: World): PlayerInput {
     aid: false,
     clear: false,
   };
-}
-
-/** Advances the simulation by exactly one fixed tick (1/30 s). */
-export function step(world: World, input: PlayerInput): void {
-  world.t += DT;
-  world.tick += 1;
-  updateDoors(world);
-  updateOfficerMovement(world, input);
-  updateReload(world, input.reload);
-  if (input.fire) officerFire(world);
-  if (input.command) issueCommand(world, input.command);
-  updateInteractions(world, input);
-  updateDispatch(world);
-  updateMood(world);
-  updateTwists(world);
-  updateDriver(world, { fire: driverFire, stab: driverStab });
-  updateCivilians(world);
-  updateRooms(world);
-  updateMission(world);
-  recordFrame(world);
 }
 
 /** True once the mission has ended and its closing delay has passed. */
@@ -279,6 +397,7 @@ export function stateHash(world: World): string {
     d.ragdoll ? d.ragdoll.pos[6]! : -1,
     d.ragdoll ? d.ragdoll.pos[7]! : -1,
     d.ragdoll ? d.ragdoll.pos[8]! : -1,
+    ...world.officers.slice(1).flatMap((x) => [x.pos.x, x.pos.z, x.yaw, x.hp]),
   ].map((v) => (typeof v === 'number' ? v.toFixed(4) : v));
   let h = 0x811c9dc5;
   for (const ch of parts.join('|')) {

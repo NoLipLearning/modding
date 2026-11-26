@@ -1,7 +1,18 @@
 export * from './types';
 export { DEFAULT_EQUIPMENT } from './equipment';
 export { createRng, type Rng } from './rng';
-export { createWorld, emptyInput, matchingSites, step, stateHash } from './world';
+export {
+  addOfficer,
+  createWorld,
+  emptyInput,
+  focusOfficer,
+  matchingSites,
+  MAX_OFFICERS,
+  removeOfficer,
+  step,
+  stepAll,
+  stateHash,
+} from './world';
 export { findPath, walkable } from './nav';
 export { pointAt } from './points';
 export { collide, OFFICER_RADIUS } from './player';
@@ -30,7 +41,7 @@ export { canAid, canClear, canCuff, canSecure, canTakedown, useHint } from './in
 export { doorSegment, nearestDoor, kickableDoor, PEEK_ANGLE } from './doors';
 export { roomSamples, roomSeen, CLEAR_SHARE, type RoomState } from './rooms';
 export { eyeOf, LEAN_OFFSET } from './player';
-export { toRecording, recordFrame, type Recording } from './recorder';
+export { toRecording, recordFrame, officerName, type Recording } from './recorder';
 export { computeReview, type Review, type Grade } from './review';
 export {
   P,

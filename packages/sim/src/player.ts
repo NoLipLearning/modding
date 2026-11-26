@@ -103,6 +103,24 @@ export function collide(p: Vec3, r: number, solids: readonly Aabb2[], bounds: Aa
   p.z = clamp(p.z, bounds.minZ, bounds.maxZ);
 }
 
+/** Officers on a co-op call don't walk through each other: this one steps aside. */
+function collideOfficers(world: World): void {
+  const o = world.officer;
+  const min = OFFICER_RADIUS * 2;
+  for (const other of world.officers) {
+    if (other === o) continue;
+    const dx = o.pos.x - other.pos.x;
+    const dz = o.pos.z - other.pos.z;
+    const d = Math.hypot(dx, dz);
+    if (d >= min) continue;
+    // Exactly on top of each other (a spawn glitch): push out along the officer's right.
+    const nx = d > 1e-6 ? dx / d : Math.cos(o.yaw);
+    const nz = d > 1e-6 ? dz / d : -Math.sin(o.yaw);
+    o.pos.x = other.pos.x + nx * min;
+    o.pos.z = other.pos.z + nz * min;
+  }
+}
+
 export function updateOfficerMovement(world: World, input: PlayerInput): void {
   const o = world.officer;
   if (!o.alive) {
@@ -139,6 +157,7 @@ export function updateOfficerMovement(world: World, input: PlayerInput): void {
   o.pos.z += o.vel.z * DT;
   collideDriver(world);
   collideCivilians(world);
+  collideOfficers(world);
   collideDoors(world, o.pos, OFFICER_RADIUS);
   collide(o.pos, OFFICER_RADIUS, levelGeometry(world.level).solids, world.level.bounds);
   updateLean(world, sprint ? 0 : (input.lean ?? 0));
