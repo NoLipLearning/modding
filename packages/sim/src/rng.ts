@@ -2,6 +2,9 @@ export type Rng = {
   next(): number;
   range(a: number, b: number): number;
   pick<T>(items: readonly T[]): T;
+  /** Internal state, so a snapshot can resume the exact same sequence. */
+  state(): number;
+  setState(s: number): void;
 };
 
 /** mulberry32: small, fast, deterministic PRNG. Every random choice in the sim goes through this. */
@@ -21,6 +24,10 @@ export function createRng(seed: number): Rng {
       const item = items[Math.floor(next() * items.length)];
       if (item === undefined) throw new Error('pick from empty list');
       return item;
+    },
+    state: () => s,
+    setState: (v) => {
+      s = v >>> 0;
     },
   };
 }

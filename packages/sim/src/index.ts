@@ -43,3 +43,4 @@ export {
   type WeaponKind,
 } from './ragdoll/control';
 export { driverSkeletonFromFrame } from './raycast';
+export { snapshot, restore, type Snapshot } from './snapshot';
