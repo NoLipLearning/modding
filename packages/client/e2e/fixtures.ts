@@ -34,6 +34,8 @@ export type CI = {
     eventCount: number;
     frozen: string | null;
     damage: number;
+    faceBlurred: boolean;
+    introText: string;
     nextFreeze: number | null;
     frameDriverPelvis: P3 | null;
   };
