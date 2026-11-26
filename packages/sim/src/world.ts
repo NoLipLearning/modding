@@ -325,6 +325,8 @@ export function step(world: World, input: PlayerInput): void {
  * is nearest. With one officer this is exactly `step`.
  */
 export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
+  // A co-op client may be viewing as another officer between ticks; the tick itself never is.
+  world.officer = world.officers[0]!;
   world.t += DT;
   world.tick += 1;
   updateDoors(world);
@@ -372,6 +374,34 @@ function idleInput(o: Officer): PlayerInput {
   };
 }
 
+/**
+ * Points `world.officer` at officer `i` until the next tick, so the HUD, menus and hints read as
+ * that player. A co-op client calls it after each tick with its own officer.
+ */
+export function viewAs(world: World, i: number): void {
+  world.officer = world.officers[i] ?? world.officers[0]!;
+}
+
+/**
+ * Where officer `i` will be once the server has run `inputs` (sent, not yet stepped): a copy of
+ * the officer moved through them, so a co-op player's own movement shows at once. The world is
+ * left as it was.
+ */
+export function predictOfficer(world: World, i: number, inputs: readonly PlayerInput[]): Officer {
+  const real = world.officers[i]!;
+  const ghost: Officer = { ...real, pos: { ...real.pos }, vel: { ...real.vel } };
+  const was = world.officer;
+  world.officers[i] = ghost;
+  world.officer = ghost;
+  try {
+    for (const input of inputs) updateOfficerMovement(world, input);
+  } finally {
+    world.officers[i] = real;
+    world.officer = was;
+  }
+  return ghost;
+}
+
 /** True once the mission has ended and its closing delay has passed. */
 export function isFinished(world: World): boolean {
   return world.mission.ended && world.t >= world.mission.endAt;
@@ -379,7 +409,7 @@ export function isFinished(world: World): boolean {
 
 /** Short FNV-1a hash of the observable state, for determinism checks. */
 export function stateHash(world: World): string {
-  const o = world.officer;
+  const o = world.officers[0] ?? world.officer;
   const d = world.driver;
   const parts = [
     world.tick,

@@ -5,6 +5,10 @@ import {
   createWorld,
   emptyInput,
   focusOfficer,
+  fromWire,
+  predictOfficer,
+  toWire,
+  viewAs,
   MAX_OFFICERS,
   OFFICER_RADIUS,
   removeOfficer,
@@ -167,5 +171,53 @@ describe('co-op: several officers on one call', () => {
     expect(() => removeOfficer(w, 0)).toThrow();
     runAll(w, 0.2);
     expect(w.frames[w.frames.length - 1]!.others).toHaveLength(1);
+  });
+});
+
+describe('co-op: what a player sees between ticks', () => {
+  test('viewAs points the HUD at your own officer, and the next tick is unaffected', () => {
+    const a = makeWorld({ seed: 2 });
+    const b = makeWorld({ seed: 2 });
+    addOfficer(a);
+    addOfficer(b);
+    viewAs(b, 1);
+    expect(b.officer).toBe(b.officers[1]);
+    stepAll(a, idle(a));
+    stepAll(b, idle(b));
+    expect(stateHash(b)).toBe(stateHash(a));
+  });
+
+  test("predictOfficer moves a copy through inputs the server hasn't used, leaving the world alone", () => {
+    const w = makeWorld();
+    addOfficer(w);
+    const before = stateHash(w);
+    const at = { ...w.officers[1]!.pos };
+    const walk = { ...emptyInput(w, 1), move: { x: 0, z: -1 } };
+    const ghost = predictOfficer(w, 1, Array(15).fill(walk));
+    expect(dist(ghost.pos, at)).toBeGreaterThan(0.5);
+    expect(w.officers[1]!.pos).toEqual(at);
+    expect(w.officer).toBe(w.officers[0]);
+    expect(stateHash(w)).toBe(before);
+    // The same inputs stepped for real land exactly where the prediction said.
+    for (let k = 0; k < 15; k++) stepAll(w, [emptyInput(w, 0), walk]);
+    expect(dist(w.officers[1]!.pos, ghost.pos)).toBeLessThan(1e-9);
+  });
+
+  test('inputs survive the trip over the wire', () => {
+    const w = makeWorld();
+    const input: PlayerInput = {
+      ...emptyInput(w),
+      move: { x: 0.5, z: -1 },
+      yaw: 1.23456789,
+      aim: true,
+      fire: true,
+      weapon: 2,
+      command: 'hands',
+      lean: -1,
+      kick: true,
+    };
+    const back = fromWire(JSON.parse(JSON.stringify(toWire(input))) as ReturnType<typeof toWire>);
+    expect(back).toEqual({ ...input, yaw: 1.2346 });
+    expect(JSON.stringify(toWire(emptyInput(w))).length).toBeLessThan(25);
   });
 });

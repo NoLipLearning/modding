@@ -36,7 +36,8 @@ export async function armedRun(page: Page, seed = 3): Promise<void> {
     ci.input({ clear: true });
     ci.advance(1 / 30);
     ci.input({});
-    ci.advance(1);
+    // Step to the end here: CI draws a frame every few seconds and each steps at most 1/6 s.
+    for (let i = 0; i < 40 && !(w.mission.ended && w.t >= w.mission.endAt); i++) ci.advance(0.25);
   }, seed);
   await page.locator('#review').waitFor({ state: 'visible' });
 }

@@ -139,7 +139,9 @@ export class Room {
     const msg: ServerMsg = {
       t: 'tick',
       tick: world.tick,
-      inputs,
+      // The counts go back in `acks`; nobody else needs them.
+      inputs: inputs.map(({ q: _q, ...w }) => w),
+      acks: this.queues.map((q) => q.acked),
       ...(joined.length ? { joins: joined.map((p) => p.name) } : {}),
       ...(world.tick % HASH_EVERY === 0 ? { hash: stateHash(world) } : {}),
     };

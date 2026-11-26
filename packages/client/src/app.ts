@@ -15,6 +15,8 @@ import { loadSave, recordRun, writeSave } from './saves';
 import type { Quality } from './quality';
 import { stopSpeech } from './audio/speech';
 import { createVideoPlayer } from './video/player';
+import { createCoop } from './net/coop';
+import { bindCoopPanel } from './ui/coopPanel';
 
 export type Mode = 'menu' | 'play' | 'review' | 'video';
 
@@ -85,6 +87,10 @@ export function createApp(screen: HTMLCanvasElement) {
   );
 
   function start(o: StartOpts): void {
+    if (coop.status !== 'idle') {
+      coop.leave();
+      panel.refresh();
+    }
     initAudio();
     hideReview();
     const driverMode = o.driverMode ?? settings.driver;
@@ -149,7 +155,62 @@ export function createApp(screen: HTMLCanvasElement) {
     mode = 'video';
     video.start(toRecording(lastWorld), lastReview);
   }
-  const reviewHandlers = { watch, again: () => start({}), menu: toMenu };
+  const reviewHandlers = {
+    watch,
+    // After a co-op call the host runs it again for everyone; the others wait for that.
+    again: () => {
+      if (!coop.world) return start({});
+      if (coop.isHost) coop.start(coopPick());
+      else toMenu();
+    },
+    menu: toMenu,
+  };
+
+  // Co-op: the server steps the call, this page plays its copy as one of the officers.
+  const coopHud = document.getElementById('coopHud')!;
+  const showCoopHud = (lost = false) => {
+    coopHud.hidden = mode !== 'play' || !play.coop;
+    coopHud.classList.toggle('lost', lost);
+    if (lost) coopHud.textContent = 'Connection to the co-op server lost. The call can’t go on.';
+    else coopHud.textContent = `Room ${coop.code} · ${coop.names.join(', ')} · ${Math.round(coop.pingMs)} ms`;
+  };
+  const coopPick = () => ({
+    incidentId: mission().incident.id,
+    driverMode: settings.driver,
+    ragdoll: settings.ragdoll,
+  });
+  const coop = createCoop({
+    onRoom: () => panel.refresh(),
+    onStart: (world, me) => {
+      initAudio();
+      hideReview();
+      if (mode === 'video') video.exit();
+      views.setLevel(world.level);
+      renderer.resetExposure();
+      play.start(world, coop);
+      mode = 'play';
+      menu.hide();
+      panel.status(`On the call as ${coop.names[me] ?? 'an officer'}.`);
+    },
+    onWorld: (world) => play.replaceWorld(world),
+    onError: (text) => panel.status(text),
+    onClose: () => {
+      panel.status('Disconnected from the co-op server.');
+      if (mode === 'play' && play.coop) showCoopHud(true);
+      panel.refresh();
+    },
+  });
+  const panel = bindCoopPanel(coop, settings, {
+    host: (name) => coop.host(name, coopPick()),
+    join: (code, name) => coop.join(code, name),
+    start: () => coop.start(coopPick()),
+    leave: () => {
+      coop.leave();
+      panel.refresh();
+      panel.status('');
+    },
+    save: () => saveSettings(settings),
+  });
 
   let lastNow = 0;
   function frame(dt: number, now: number): void {
@@ -161,8 +222,11 @@ export function createApp(screen: HTMLCanvasElement) {
     }
     if (mode === 'play') {
       if (play.frame(dt) && play.world) finish(play.world);
+      if (play.coop && coop.status !== 'closed') showCoopHud();
+      else if (!play.coop) coopHud.hidden = true;
       return;
     }
+    coopHud.hidden = true;
     if (mode === 'video') {
       video.tick(dt);
       video.render(dt);
@@ -223,6 +287,23 @@ export function createApp(screen: HTMLCanvasElement) {
           x: h.root.position.x,
           z: h.root.position.z,
         })),
+      /** Co-op connection state. */
+      coop: () => ({
+        status: coop.status,
+        code: coop.code,
+        me: coop.me,
+        names: [...coop.names],
+        host: coop.isHost,
+        players: coop.players.map((p) => p.name),
+      }),
+      coopHost: (name: string) => coop.host(name, coopPick()),
+      coopJoin: (code: string, name: string) => coop.join(code, name),
+      coopStart: () => coop.start(coopPick()),
+      /** Rendered teammates (null for your own officer). */
+      viewTeammates: () =>
+        views.teammates.map((h) =>
+          h ? { visible: h.root.visible, x: h.root.position.x, z: h.root.position.z } : null,
+        ),
       videoAdvance: (seconds: number) => {
         for (let s = 0; s < seconds - 1e-9; s += 1 / 30) video.tick(1 / 30);
         video.render(0);

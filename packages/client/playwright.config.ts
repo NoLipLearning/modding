@@ -8,7 +8,10 @@ const channel = process.env.PW_CHANNEL;
 
 export default defineConfig({
   testDir: './e2e',
-  timeout: 120_000,
+  // CI runners draw at a few seconds a frame with software WebGL, and runs vary twofold, so a
+  // test that steps the sim while drawing needs far longer there than locally. Tests marked
+  // test.slow() (the video scans, co-op) get three times this.
+  timeout: process.env.CI ? 300_000 : 120_000,
   expect: { timeout: 15_000 },
   fullyParallel: false,
   workers: 1,
@@ -19,10 +22,20 @@ export default defineConfig({
     viewport: { width: 1280, height: 720 },
     launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
   },
-  webServer: {
-    command: `npx vite build && npx vite preview --port ${port} --strictPort`,
-    url: `http://localhost:${port}`,
-    reuseExistingServer: true,
-    timeout: 180_000,
-  },
+  webServer: [
+    {
+      command: `npx vite build && npx vite preview --port ${port} --strictPort`,
+      url: `http://localhost:${port}`,
+      reuseExistingServer: true,
+      timeout: 180_000,
+    },
+    {
+      // The co-op game server (co-op tests only; the rest never connect to it).
+      command: 'npm run server',
+      cwd: '../..',
+      url: 'http://localhost:8787/health',
+      reuseExistingServer: true,
+      timeout: 60_000,
+    },
+  ],
 });
