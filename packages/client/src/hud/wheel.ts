@@ -1,5 +1,5 @@
 import type { CommandId } from '@ci/shared';
-import { availableOrders, commandEnabled, COMMANDS, RADIO, RESTRAIN, TALK, type World } from '@ci/sim';
+import { availableOrders, commandEnabled, COMMANDS, radioFor, RESTRAIN, talkFor, type World } from '@ci/sim';
 import { W, H } from '../render/renderer';
 import { DISPLAY, txt } from './draw';
 
@@ -27,9 +27,9 @@ const cmdSlice = (w: World, id: CommandId): Slice => ({
 /** The slices of one wheel page, in clockwise order from the top. */
 export function slices(w: World, page: WheelPage): Slice[] {
   const back: Slice = { kind: 'page', page: 'top', label: '‹ Back', enabled: true };
-  if (page === 'talk') return [...TALK.map((id) => cmdSlice(w, id)), back];
+  if (page === 'talk') return [...talkFor(w).map((id) => cmdSlice(w, id)), back];
   if (page === 'restrain') return [...RESTRAIN.map((id) => cmdSlice(w, id)), back];
-  if (page === 'radio') return [...RADIO.map((id) => cmdSlice(w, id)), back];
+  if (page === 'radio') return [...radioFor(w).map((id) => cmdSlice(w, id)), back];
   const pages = (['talk', 'restrain', 'radio'] as const).map((p): Slice => ({
     kind: 'page',
     page: p,

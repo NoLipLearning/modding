@@ -22,6 +22,8 @@ export type OverlayState = {
   headWorld: THREE.Vector3;
   officerChest: THREE.Vector3;
   faceBlur: boolean;
+  /** One line under the title card: call type, place and time. */
+  caption: string;
 };
 
 const SEAL_GOLD = '#c9a85a';
@@ -114,23 +116,13 @@ function pixelateHead(ctx: CanvasRenderingContext2D, s: OverlayState): boolean {
   return true;
 }
 
-function titleCard(ctx: CanvasRenderingContext2D, faceBlur: boolean): void {
+function titleCard(ctx: CanvasRenderingContext2D, faceBlur: boolean, caption: string): void {
   ctx.fillStyle = '#04060b';
   ctx.fillRect(0, 0, W, H);
   drawSeal(ctx, W / 2, 190, 70);
   txt(ctx, 'HARLOW COUNTY POLICE DEPARTMENT', W / 2, 315, 34, '#f2f2f2', 'center', DISPLAY, '700');
   txt(ctx, 'CRITICAL INCIDENT BRIEFING', W / 2, 352, 22, SEAL_GOLD, 'center', DISPLAY);
-  txt(
-    ctx,
-    'Traffic stop · Route 9 at mile marker 14 · November 25, 2026, 02:14',
-    W / 2,
-    400,
-    18,
-    '#cfd3da',
-    'center',
-    '"Barlow",sans-serif',
-    '500',
-  );
+  txt(ctx, caption, W / 2, 400, 18, '#cfd3da', 'center', '"Barlow",sans-serif', '500');
   ctx.strokeStyle = '#ff5a4f';
   ctx.lineWidth = 2;
   ctx.strokeRect(W / 2 - 300, 440, 600, faceBlur ? 96 : 64);
@@ -200,7 +192,7 @@ function timeline(ctx: CanvasRenderingContext2D, s: OverlayState): void {
 /** Draws the overlay; returns whether a face was pixelated this frame. */
 export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState): boolean {
   let blurred = false;
-  if (s.phase === 'intro') titleCard(ctx, s.faceBlur);
+  if (s.phase === 'intro') titleCard(ctx, s.faceBlur, s.caption);
   else if (s.phase === 'outro') summaryCard(ctx, s);
   else {
     if (!s.orbit) {

@@ -5,7 +5,7 @@ import type { SimEvent } from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
 import { say, stopSpeech } from '../audio/speech';
 import { setListener, sfx } from '../audio/sfx';
-import { LEVEL } from '../content';
+import { incidentById, levelById } from '../content';
 import type { Caption } from '../hud/draw';
 import type { GameRenderer } from '../render/renderer';
 import type { ChestRig } from '../render/viewmodel';
@@ -22,7 +22,6 @@ export type VideoDeps = {
   chest: ChestRig;
   gore: Gore;
   screen: HTMLCanvasElement;
-  introText: string;
   /** Blur the suspect's face in the incident video (off unless the player turns it on). */
   faceBlur(): boolean;
   onExit(): void;
@@ -54,6 +53,9 @@ export function createVideoPlayer(d: VideoDeps) {
   let lastHit = -99;
   let flash = 0;
   let active = false;
+  /** The level and call the recording came from. */
+  let level = levelById(undefined);
+  let incident = incidentById('');
 
   const controls = createVideoControls({
     togglePlay: () => (paused = !paused),
@@ -107,7 +109,7 @@ export function createVideoPlayer(d: VideoDeps) {
     } else if (e.type === 'taser') sfx.taser();
     else if (e.type === 'radio') sfx.radio(Math.min(6, e.text.length * 0.06));
     else if (e.type === 'door') {
-      const dr = LEVEL.doors?.find((x) => x.id === e.id);
+      const dr = level.doors?.find((x) => x.id === e.id);
       sfx.door(dr ? { ...dr.hinge, y: 1 } : undefined, dr?.kind ?? 'door', e.open);
     } else if (e.type === 'cuffed') sfx.cuff();
     else if (e.type === 'takedown')
@@ -178,7 +180,10 @@ export function createVideoPlayer(d: VideoDeps) {
   function start(r: Recording, rv: Review): void {
     rec = r;
     review = rv;
-    plan = buildPlan(r, rv, d.faceBlur() ? `${d.introText} ${FACE_OBSCURED}` : d.introText);
+    incident = incidentById(r.incidentId);
+    level = levelById(r.levelId);
+    d.views.setLevel(level);
+    plan = buildPlan(r, rv, d.faceBlur() ? `${incident.intro} ${FACE_OBSCURED}` : incident.intro);
     phase = 'intro';
     phaseT = 0;
     t = 0;
@@ -291,7 +296,7 @@ export function createVideoPlayer(d: VideoDeps) {
     const i = frameIndex(rec.frames, t);
     const av = i > 0 ? Math.abs(rec.frames[i]!.officer.yaw - rec.frames[i - 1]!.officer.yaw) * 30 : 0;
     d.renderer.render(
-      d.views.level.scene,
+      d.views.scene,
       cam,
       { damage, angVel: av, rollShutter: 0, flash, recon: orbit, fade: 0 },
       dt,
@@ -320,6 +325,7 @@ export function createVideoPlayer(d: VideoDeps) {
       headWorld,
       officerChest,
       faceBlur: d.faceBlur(),
+      caption: incident.briefing.caption,
     });
     controls.update({
       phase,

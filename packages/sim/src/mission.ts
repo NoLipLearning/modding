@@ -1,5 +1,6 @@
 import type { Action, Condition, SimEvent } from '@ci/shared';
 import type { World } from './types';
+import { pointAt } from './points';
 
 /** Ends the call after `delay` seconds and logs why. Only the first call counts. */
 export function endMission(world: World, delay: number, reason = 'ended'): void {
@@ -41,7 +42,7 @@ export function checkCondition(world: World, c: Condition): boolean {
   if ('after' in c) return world.t >= c.after;
   if ('state' in c) return c.state.includes(world.driver.state);
   if ('near' in c) {
-    const p = world.level.points[c.near];
+    const p = pointAt(world, c.near);
     if (!p) return false;
     const o = world.officer.pos;
     return Math.hypot(o.x - p.x, o.z - p.z) <= c.radius;

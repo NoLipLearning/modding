@@ -1,17 +1,91 @@
-import type { RagdollStyleName } from '@ci/shared';
+import type { Incident, RagdollStyleName } from '@ci/shared';
 import type { DriverMode } from '@ci/sim';
 import type { Quality } from '../quality';
 import type { Bodies, GoreLevel, Settings } from '../settings';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** Fills the briefing card (subtitle and call-detail rows) for one call. */
+function showBriefing(inc: Incident): void {
+  $('missionSub').textContent = `Mission ${pad2(inc.mission)} — ${inc.title}`;
+  const rows = $('briefRows');
+  rows.replaceChildren(
+    ...inc.briefing.rows.map(({ k, v }) => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const kk = document.createElement('div');
+      kk.className = 'k';
+      kk.textContent = k;
+      const vv = document.createElement('div');
+      vv.className = 'v';
+      vv.textContent = v;
+      row.append(kk, vv);
+      return row;
+    }),
+  );
+}
+
+/** Builds one radio button per mission; picking one updates the briefing and `settings.mission`. */
+function bindMissions(incidents: Incident[], settings: Settings, onChange: () => void): void {
+  const list = $('missionList');
+  const buttons = incidents.map((inc) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mission';
+    b.setAttribute('role', 'radio');
+    b.dataset.mission = inc.id;
+    const num = document.createElement('span');
+    num.className = 'num';
+    num.textContent = pad2(inc.mission);
+    const t = document.createElement('span');
+    t.className = 't';
+    t.textContent = inc.title;
+    b.append(num, t);
+    b.addEventListener('click', () => select(inc.id, true));
+    return b;
+  });
+  list.replaceChildren(...buttons);
+  function select(id: string, changed: boolean): void {
+    const inc = incidents.find((i) => i.id === id) ?? incidents[0]!;
+    buttons.forEach((b) => {
+      const on = b.dataset.mission === inc.id;
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+    showBriefing(inc);
+    if (changed && settings.mission !== inc.id) {
+      settings.mission = inc.id;
+      onChange();
+    }
+  }
+  list.addEventListener('keydown', (e) => {
+    const i = incidents.findIndex((x) => x.id === settings.mission);
+    const d =
+      e.key === 'ArrowDown' || e.key === 'ArrowRight'
+        ? 1
+        : e.key === 'ArrowUp' || e.key === 'ArrowLeft'
+          ? -1
+          : 0;
+    if (!d) return;
+    e.preventDefault();
+    const next = incidents[(Math.max(0, i) + d + incidents.length) % incidents.length]!;
+    select(next.id, true);
+    buttons[incidents.indexOf(next)]?.focus();
+  });
+  select(settings.mission, false);
+}
+
 /** Wires the static menu markup in index.html to the settings object. */
 export function bindMenu(
   settings: Settings,
+  incidents: Incident[],
   onChange: () => void,
   onStart: () => void,
 ): { show(): void; hide(): void } {
   const menu = $('menu');
+  bindMissions(incidents, settings, onChange);
   const gore = document.querySelectorAll<HTMLInputElement>('input[name=gore]');
   const driver = $<HTMLSelectElement>('driverSel');
   const quality = $<HTMLSelectElement>('qualitySel');

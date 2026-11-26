@@ -530,3 +530,44 @@ kbd {
   font-variant-numeric: tabular-nums;
   min-width: 90px;
 }
+.missions {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.mission {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  align-items: center;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.015);
+  color: var(--fg);
+  padding: 8px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+.mission .num {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.mission .t {
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.mission[aria-checked='true'] {
+  border-color: var(--amber);
+  background: rgba(240, 165, 58, 0.08);
+}
+.mission[aria-checked='true'] .num {
+  color: var(--amber);
+}
+.mission:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 1px;
+}

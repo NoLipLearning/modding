@@ -6,13 +6,20 @@ import { mesh, noiseTex, std } from './materials';
 
 export type LevelView = {
   scene: THREE.Scene;
+  /** Everything this level added to the scene. */
+  root: THREE.Group;
   /** Light-bar strobe, flickering TV windows. `t` is mission (or replay) time in seconds. */
   strobe(t: number): void;
-  sedanDoor: THREE.Group;
+  /** The suspect's car door, when the level has a sedan. */
+  sedanDoor: THREE.Group | null;
   groundGun: THREE.Mesh;
   /** One hinge group per `level.doors` entry; rotation.y = rotY + swing angle. */
   doors: THREE.Group[];
   setShadowMapSize(size: number): void;
+  /** The size last passed to `setShadowMapSize`. */
+  shadowMapSize: number;
+  /** Takes the level out of the scene (and stops pending model loads from adding to it). */
+  dispose(): void;
 };
 
 /** The original night look, for levels that don't set `env`. */
@@ -30,15 +37,19 @@ type Window = [number, number, number, boolean];
  * Builds the visible world from the level file. Light intensities are physical units (three r155+),
  * tuned so the scene matches the prototype's look after auto-exposure.
  */
-export function buildLevelView(level: Level, maxAniso: number): LevelView {
-  const scene = new THREE.Scene();
+export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scene): LevelView {
   const env = level.env ?? DEFAULT_ENV;
   scene.background = new THREE.Color(env.background);
   scene.fog = new THREE.FogExp2(new THREE.Color(env.fog.color).getHex(), env.fog.density);
-  scene.add(new THREE.HemisphereLight(env.hemi.sky, env.hemi.ground, env.hemi.intensity));
+  // Everything the level adds lives under one group, so switching levels removes it in one go.
+  const root = new THREE.Group();
+  root.name = `level:${level.id}`;
+  scene.add(root);
+  let disposed = false;
+  root.add(new THREE.HemisphereLight(env.hemi.sky, env.hemi.ground, env.hemi.intensity));
   const moon = new THREE.DirectionalLight(env.moon.color, env.moon.intensity);
   moon.position.set(env.moon.pos.x, env.moon.pos.y, env.moon.pos.z);
-  scene.add(moon);
+  root.add(moon);
 
   const grassMap = noiseTex(28, 36, 22, 26, 256, 0, maxAniso);
   grassMap.repeat.set(60, 60);
@@ -46,7 +57,7 @@ export function buildLevelView(level: Level, maxAniso: number): LevelView {
     new THREE.PlaneGeometry(320, 320),
     new THREE.MeshStandardMaterial({ map: grassMap, roughness: 1, color: 0x9aa08f }),
     V(0, -0.01, 30),
-    scene,
+    root,
     false,
   ).rotation.x = -Math.PI / 2;
   const roadMap = noiseTex(44, 44, 46, 34, 512, 40, maxAniso);
@@ -55,22 +66,21 @@ export function buildLevelView(level: Level, maxAniso: number): LevelView {
     new THREE.PlaneGeometry(8.4, 260),
     new THREE.MeshStandardMaterial({ map: roadMap, roughness: 0.92, color: 0xb8b8b8 }),
     V(0, 0, 30),
-    scene,
+    root,
     false,
   ).rotation.x = -Math.PI / 2;
   const gravelMap = noiseTex(58, 54, 48, 60, 256, 0, maxAniso);
   gravelMap.repeat.set(2, 80);
   const gravel = new THREE.MeshStandardMaterial({ map: gravelMap, roughness: 1, color: 0x9a958c });
   for (const sx of [-1, 1])
-    mesh(new THREE.PlaneGeometry(2.6, 260), gravel, V(sx * 5.5, 0.002, 30), scene, false).rotation.x =
+    mesh(new THREE.PlaneGeometry(2.6, 260), gravel, V(sx * 5.5, 0.002, 30), root, false).rotation.x =
       -Math.PI / 2;
   const paintY = std(0xc9a12a, 0.55);
   const paintW = std(0xcfd2d6, 0.6);
   for (let z = -95; z < 160; z += 6)
-    mesh(new THREE.PlaneGeometry(0.12, 3), paintY, V(0, 0.006, z), scene, false).rotation.x = -Math.PI / 2;
+    mesh(new THREE.PlaneGeometry(0.12, 3), paintY, V(0, 0.006, z), root, false).rotation.x = -Math.PI / 2;
   for (const ex of [-4.05, 4.05])
-    mesh(new THREE.PlaneGeometry(0.12, 260), paintW, V(ex, 0.006, 30), scene, false).rotation.x =
-      -Math.PI / 2;
+    mesh(new THREE.PlaneGeometry(0.12, 260), paintW, V(ex, 0.006, 30), root, false).rotation.x = -Math.PI / 2;
 
   const flickers: THREE.MeshStandardMaterial[] = [];
   const shadowLights: (THREE.SpotLight | THREE.PointLight)[] = [];
@@ -88,18 +98,18 @@ export function buildLevelView(level: Level, maxAniso: number): LevelView {
       case 'streetlight': {
         // The arm points +x unless `params.dir` is -1.
         const dir = prm.dir === -1 ? -1 : 1;
-        mesh(new THREE.CylinderGeometry(0.09, 0.13, 7, 10), pole, V(x, 3.5, z), scene);
-        mesh(new THREE.BoxGeometry(2.4, 0.1, 0.12), pole, V(x + dir * 1.2, 6.9, z), scene);
+        mesh(new THREE.CylinderGeometry(0.09, 0.13, 7, 10), pole, V(x, 3.5, z), root);
+        mesh(new THREE.BoxGeometry(2.4, 0.1, 0.12), pole, V(x + dir * 1.2, 6.9, z), root);
         mesh(
           new THREE.BoxGeometry(0.6, 0.14, 0.3),
           new THREE.MeshStandardMaterial({ color: 0x221a10, emissive: 0xffa448, emissiveIntensity: 6 }),
           V(x + dir * 2.3, 6.82, z),
-          scene,
+          root,
           false,
         );
         const L = new THREE.PointLight(0xff9e45, 190, 26, 2);
         L.position.set(x + dir * 2.3, 6.5, z);
-        scene.add(L);
+        root.add(L);
         break;
       }
       case 'house': {
@@ -107,7 +117,7 @@ export function buildLevelView(level: Level, maxAniso: number): LevelView {
         const d = prm.d as number;
         const g = new THREE.Group();
         g.position.set(x, y, z);
-        scene.add(g);
+        root.add(g);
         mesh(new THREE.BoxGeometry(w, 3.4, d), std(prm.color as number, 0.9), V(0, 1.7, 0), g);
         const roof = mesh(
           new THREE.ConeGeometry((Math.hypot(w, d) / 2) * 1.02, 2.2, 4),
@@ -132,53 +142,52 @@ export function buildLevelView(level: Level, maxAniso: number): LevelView {
       }
       case 'tree': {
         const s = prm.s as number;
-        mesh(new THREE.CylinderGeometry(0.12 * s, 0.18 * s, 2.2 * s, 7), trunk, V(x, 1.1 * s, z), scene);
+        mesh(new THREE.CylinderGeometry(0.12 * s, 0.18 * s, 2.2 * s, 7), trunk, V(x, 1.1 * s, z), root);
         for (let i = 0; i < 3; i++)
           mesh(
             new THREE.ConeGeometry((1.6 - i * 0.4) * s, 2.2 * s, 9),
             leaf,
             V(x, (2.4 + i * 1.1) * s, z),
-            scene,
+            root,
           );
         break;
       }
       case 'mailbox':
-        mesh(new THREE.BoxGeometry(0.25, 0.25, 0.5), std(0x222222, 0.5, 0.6), V(x, 1.05, z), scene);
-        mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 6), std(0x444444, 0.8), V(x, 0.5, z), scene);
+        mesh(new THREE.BoxGeometry(0.25, 0.25, 0.5), std(0x222222, 0.5, 0.6), V(x, 1.05, z), root);
+        mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 6), std(0x444444, 0.8), V(x, 0.5, z), root);
         break;
       case 'trashcan':
-        mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.95, 14), std(0x1f3a2a, 0.6), V(x, 0.48, z), scene);
+        mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.95, 14), std(0x1f3a2a, 0.6), V(x, 0.48, z), root);
         break;
       case 'fence': {
         const from = prm.from as number;
         const to = prm.to as number;
         for (let fz = from; fz < to; fz += 3)
-          mesh(new THREE.BoxGeometry(0.1, 1.1, 0.1), fence, V(x, 0.55, fz), scene);
+          mesh(new THREE.BoxGeometry(0.1, 1.1, 0.1), fence, V(x, 0.55, fz), root);
         for (const fy of [0.4, 0.9])
-          mesh(new THREE.BoxGeometry(0.05, 0.08, to - from), fence, V(x, fy, (from + to) / 2), scene);
+          mesh(new THREE.BoxGeometry(0.05, 0.08, to - from), fence, V(x, fy, (from + to) / 2), root);
         break;
       }
       case 'model': {
         // City-kit glTF; loads in the background and is simply absent if the packs aren't imported.
         const name = String(prm.model);
         void loadCityModel(name, maxAniso).then((m) => {
-          if (!m) return;
+          if (!m || disposed) return;
           m.position.set(x, y, z);
           m.rotation.y = p.rotY ?? 0;
           if (p.scale) m.scale.multiplyScalar(p.scale);
-          scene.add(m);
+          root.add(m);
         });
         break;
       }
       case 'car': {
-        const view = buildCar(p.pos, prm as unknown as CarParams, scene);
+        const view = buildCar(p.pos, prm as unknown as CarParams, root);
         if (p.id === 'patrol') patrol = view;
         if (p.id === 'sedan') sedan = view;
         break;
       }
     }
   }
-  if (!patrol || !sedan?.door) throw new Error('level needs a patrol car and a sedan with a door');
   const strobes: { light: THREE.Light; color: 'red' | 'blue'; peak: number }[] = [];
   for (const l of level.lights ?? []) {
     const light =
@@ -187,11 +196,11 @@ export function buildLevelView(level: Level, maxAniso: number): LevelView {
         : new THREE.PointLight(l.color, l.intensity, l.range, 2);
     light.name = l.id;
     light.position.set(l.pos.x, l.pos.y, l.pos.z);
-    scene.add(light);
+    root.add(light);
     if (light instanceof THREE.SpotLight) {
       const tg = l.target ?? { x: l.pos.x, y: 0, z: l.pos.z };
       light.target.position.set(tg.x, tg.y, tg.z);
-      scene.add(light.target);
+      root.add(light.target);
     }
     if (l.shadow && (light instanceof THREE.SpotLight || light instanceof THREE.PointLight)) {
       light.castShadow = true;
@@ -204,8 +213,8 @@ export function buildLevelView(level: Level, maxAniso: number): LevelView {
   const groundGun = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.035, 0.03), std(0x101114, 0.45, 0.6));
   groundGun.visible = false;
   groundGun.castShadow = true;
-  scene.add(groundGun);
-  const lightMats = (patrol as CarView).lightMats!;
+  root.add(groundGun);
+  const lightMats = (patrol as CarView | null)?.lightMats ?? null;
   const doors = (level.doors ?? []).map((d) => {
     const g = new THREE.Group();
     g.position.set(d.hinge.x, 0, d.hinge.z);
@@ -218,13 +227,14 @@ export function buildLevelView(level: Level, maxAniso: number): LevelView {
     } else {
       mesh(new THREE.BoxGeometry(d.width, 2.05, 0.05), std(0x4a3524, 0.7), V(d.width / 2, 1.03, 0), g);
     }
-    scene.add(g);
+    root.add(g);
     return g;
   });
 
   return {
     scene,
-    sedanDoor: sedan.door,
+    root,
+    sedanDoor: (sedan as CarView | null)?.door ?? null,
     groundGun,
     doors,
     strobe(t) {
@@ -233,13 +243,26 @@ export function buildLevelView(level: Level, maxAniso: number): LevelView {
       const r = ph < 0.5 && on ? 1 : 0;
       const b = ph >= 0.5 && on ? 1 : 0;
       for (const st of strobes) st.light.intensity = (st.color === 'red' ? r : b) * st.peak;
-      lightMats.red.emissiveIntensity = r * 9;
-      lightMats.blue.emissiveIntensity = b * 11;
+      if (lightMats) {
+        lightMats.red.emissiveIntensity = r * 9;
+        lightMats.blue.emissiveIntensity = b * 11;
+      }
       flickers.forEach(
         (m, i) => (m.emissiveIntensity = 1.2 + Math.sin(t * 7 + i) * 0.6 + Math.sin(t * 23) * 0.4),
       );
     },
+    dispose() {
+      disposed = true;
+      scene.remove(root);
+      root.traverse((o) => {
+        const m = o as THREE.Mesh;
+        m.geometry?.dispose();
+        if (o instanceof THREE.SpotLight || o instanceof THREE.PointLight) o.shadow.map?.dispose();
+      });
+    },
+    shadowMapSize: 1024,
     setShadowMapSize(size) {
+      this.shadowMapSize = size;
       for (const l of shadowLights) {
         l.shadow.mapSize.set(size, size);
         l.shadow.map?.dispose();

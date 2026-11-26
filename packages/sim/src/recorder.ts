@@ -4,6 +4,9 @@ import type { Frame, World } from './types';
 export type Recording = {
   seed: number;
   incidentId: string;
+  /** Level and site the call ran in (missing in older recordings, which are all route9). */
+  levelId?: string;
+  siteId?: string;
   frames: Frame[];
   events: SimEvent[];
   duration: number;
@@ -54,6 +57,8 @@ export function toRecording(world: World): Recording {
   return {
     seed: world.seed,
     incidentId: world.incident.id,
+    levelId: world.level.id,
+    ...(world.site ? { siteId: world.site.id } : {}),
     frames: world.frames,
     events: world.events,
     duration: last ? last.t : 0,
