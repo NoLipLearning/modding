@@ -28,6 +28,10 @@ export function saveLevel(level: Level): string {
 
 /** The ground material at (x, z), for footstep sounds. */
 export function surfaceAt(level: Level, x: number, z: number): Surface {
+  for (const f of level.interior?.floors ?? []) {
+    const a = f.area;
+    if (x >= a.minX && x <= a.maxX && z >= a.minZ && z <= a.maxZ) return f.kind;
+  }
   for (const s of level.surfaces ?? []) {
     const a = s.area;
     if (x >= a.minX && x <= a.maxX && z >= a.minZ && z <= a.maxZ) return s.kind;

@@ -1,20 +1,12 @@
 import * as THREE from 'three';
-import {
-  computeReview,
-  createWorld,
-  toRecording,
-  type DriverMode,
-  type Review,
-  type TwistMode,
-  type World,
-} from '@ci/sim';
+import { computeReview, createWorld, toRecording, type Review, type World } from '@ci/sim';
 import { CATALOG, EQUIPMENT, incidentById, levelById, RAGDOLL_STYLES } from './content';
 import { createRenderer, shadowMapSize } from './render/renderer';
 import { createWorldViews } from './views';
 import { bindMenu } from './ui/menu';
 import { hideReview, showReview, type BestNote } from './ui/review';
 import { loadSettings, saveSettings, type Settings } from './settings';
-import { installDebugApi, type DebugHost } from './debugApi';
+import { installDebugApi, type DebugHost, type StartOpts } from './debugApi';
 import { assetStatus } from './render/assets';
 import { createPlay } from './play';
 import { audioLog, initAudio, setVolumes } from './audio/sfx';
@@ -92,11 +84,16 @@ export function createApp(screen: HTMLCanvasElement) {
     () => start({}),
   );
 
-  function start(o: { seed?: number; driverMode?: DriverMode; twists?: TwistMode }): void {
+  function start(o: StartOpts): void {
     initAudio();
     hideReview();
     const driverMode = o.driverMode ?? settings.driver;
-    const { incident, level } = mission();
+    let { incident, level } = mission();
+    if (o.levelId) {
+      level = levelById(o.levelId);
+      const driver = { ...incident.roles.driver, onFoot: true, seat: o.suspectAt ?? 'playerStart' };
+      incident = { ...incident, roles: { ...incident.roles, driver } };
+    }
     views.setLevel(level);
     const world = createWorld(level, incident, {
       seed: o.seed ?? Math.floor(Math.random() * 2 ** 31),

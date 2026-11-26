@@ -1,4 +1,4 @@
-import { clamp, damp, type Aabb2, type Vec3 } from '@ci/shared';
+import { clamp, damp, levelGeometry, type Aabb2, type Vec3 } from '@ci/shared';
 import { collideDoors } from './doors';
 import { DT, type Officer, type PlayerInput, type World } from './types';
 
@@ -20,7 +20,9 @@ export function eyeOf(o: Officer): Vec3 {
 
 /** True when a point is inside a solid footprint (with margin). */
 function blocked(world: World, x: number, z: number, m: number): boolean {
-  return world.level.solids.some((s) => x > s.minX - m && x < s.maxX + m && z > s.minZ - m && z < s.maxZ + m);
+  return levelGeometry(world.level).solids.some(
+    (s) => x > s.minX - m && x < s.maxX + m && z > s.minZ - m && z < s.maxZ + m,
+  );
 }
 
 /** Leans toward the input, but never pushes the eye into a wall. */
@@ -122,7 +124,7 @@ export function updateOfficerMovement(world: World, input: PlayerInput): void {
   o.pos.z += o.vel.z * DT;
   collideDriver(world);
   collideDoors(world, o.pos, OFFICER_RADIUS);
-  collide(o.pos, OFFICER_RADIUS, world.level.solids, world.level.bounds);
+  collide(o.pos, OFFICER_RADIUS, levelGeometry(world.level).solids, world.level.bounds);
   updateLean(world, sprint ? 0 : (input.lean ?? 0));
   o.aimBlend = damp(o.aimBlend, aiming ? 1 : 0, 11, DT);
   o.recoil = damp(o.recoil, 0, 10, DT);

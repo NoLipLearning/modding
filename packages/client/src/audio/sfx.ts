@@ -204,6 +204,8 @@ const STEPS: Record<Surface, [number, number, number, number, BiquadFilterType, 
   concrete: [0.05, 2600, 600, 0.13, 'lowpass', 1, 0],
   gravel: [0.05, 3200, 1400, 0.1, 'bandpass', 1.4, 3],
   wood: [0.08, 500, 180, 0.16, 'bandpass', 3, 0],
+  carpet: [0.1, 380, 120, 0.06, 'lowpass', 0.6, 0],
+  tile: [0.04, 3400, 900, 0.13, 'bandpass', 2.2, 0],
 };
 
 export const sfx = {

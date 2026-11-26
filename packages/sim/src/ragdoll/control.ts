@@ -1,4 +1,4 @@
-import type { Vec3, Zone } from '@ci/shared';
+import { levelGeometry, type Vec3, type Zone } from '@ci/shared';
 import { DT, type World } from '../types';
 import { forwardKinematics } from '../skeleton';
 import { driverSkeleton } from '../raycast';
@@ -110,7 +110,7 @@ export function updateRagdollFollow(w: World): void {
     twitch(rd, w.rngFx, style.twitch);
   rd.handsBehind = d.state === 'cuffed';
   if (rd.handsBehind) rd.sleeping = false;
-  stepRagdoll(rd, DT, w.t, w.level.colliders, w.level.bounds, w.rngFx);
+  stepRagdoll(rd, DT, w.t, levelGeometry(w.level).colliders, w.level.bounds, w.rngFx);
   const px = rd.pos[P.pelvis * 3]!;
   const pz = rd.pos[P.pelvis * 3 + 2]!;
   d.pos = { x: px, y: 0, z: pz };
