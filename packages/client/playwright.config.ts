@@ -8,7 +8,9 @@ const channel = process.env.PW_CHANNEL;
 
 export default defineConfig({
   testDir: './e2e',
-  timeout: 120_000,
+  // CI runners draw the apartment at a few seconds a frame with software WebGL, so a test that
+  // steps the sim while drawing needs far longer there than locally.
+  timeout: process.env.CI ? 300_000 : 120_000,
   expect: { timeout: 15_000 },
   fullyParallel: false,
   workers: 1,
