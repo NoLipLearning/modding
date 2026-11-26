@@ -2,6 +2,7 @@ export * from './types';
 export { DEFAULT_EQUIPMENT } from './equipment';
 export { createRng, type Rng } from './rng';
 export { createWorld, emptyInput, matchingSites, step, stateHash } from './world';
+export { findPath, walkable } from './nav';
 export { pointAt } from './points';
 export { collide, OFFICER_RADIUS } from './player';
 export * from './skeleton';
@@ -16,6 +17,7 @@ export {
   RESTRAIN,
   RADIO,
   talkFor,
+  targetName,
   radioFor,
 } from './menu';
 export { MOOD_START } from './driver/mood';

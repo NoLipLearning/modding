@@ -21,6 +21,7 @@ const ALLOWED = new Set([
   'canClear',
   'commandEnabled',
   'talkFor',
+  'targetName',
   'radioFor',
   'smartDefault',
   'useHint',

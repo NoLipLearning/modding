@@ -1,10 +1,11 @@
 import { getVolumes } from './sfx';
 
-export type Voice = 'dispatch' | 'officer' | 'driver' | 'narrator';
+export type Voice = 'dispatch' | 'officer' | 'driver' | 'civilian' | 'narrator';
 const VOICE: Record<Voice, { i: number; rate: number; pitch: number }> = {
   dispatch: { i: 0, rate: 1.12, pitch: 1.05 },
   officer: { i: 1, rate: 1.18, pitch: 0.85 },
   driver: { i: 2, rate: 1.08, pitch: 0.75 },
+  civilian: { i: 4, rate: 1.14, pitch: 1.2 },
   narrator: { i: 3, rate: 0.98, pitch: 0.92 },
 };
 

@@ -12,6 +12,7 @@ export type TestWorld = {
     ragdoll: object | null;
   };
   events: { t: number; type: string }[];
+  civilians: { id: string; state: string; pos: { x: number; z: number } }[];
 };
 type P3 = { x: number; y: number; z: number };
 export type CI = {

@@ -1,9 +1,11 @@
-import { dist2d, type CommandGroup, type CommandId } from '@ci/shared';
+import { dist2d, type CommandGroup, type CommandId, type OrderId } from '@ci/shared';
 import { aimedAtDriver, driverSay, dropGun, dropPhone, setState, startExit } from './driver/actions';
 import { LINES } from './driver/lines';
 import { aggression, bump, moodFactor, SUBMITTING } from './driver/mood';
 import { fireTwist, hasTwist } from './driver/twists';
 import { radio } from './mission';
+import { commandTarget } from './civilians/target';
+import { civilianOrder } from './civilians/ai';
 import type { World } from './types';
 
 export type CommandInfo = { group: CommandGroup; label: string; text: string };
@@ -25,6 +27,9 @@ export const COMMANDS: Record<CommandId, CommandInfo> = {
   ground: { group: 'order', label: 'On the ground', text: 'Get on the ground! Get down!' },
   drop: { group: 'order', label: 'Drop it', text: 'Drop the gun! Drop it!' },
   behind: { group: 'order', label: 'Hands behind back', text: 'Put your hands behind your back!' },
+  comeHere: { group: 'order', label: 'Come here', text: 'You! Come here, come to me!' },
+  leave: { group: 'order', label: 'Leave the area', text: 'Get out of here! Go, leave the area!' },
+  getBack: { group: 'order', label: 'Get back', text: 'Get back! Back up, now!' },
   license: { group: 'talk', label: 'License', text: 'License and registration, please.' },
   weapons: { group: 'talk', label: 'Any weapons?', text: 'Do you have any weapons on you?' },
   whose: { group: 'talk', label: 'Whose car?', text: 'Whose car is this?' },
@@ -74,6 +79,8 @@ export function issueCommand(world: World, id: CommandId): void {
   d.lastCmd = world.t;
   if (info.group === 'talk') return talk(world, id);
   if (info.group === 'restrain') return restrain(world, id);
+  const target = commandTarget(world);
+  if (target.kind === 'civilian') return civilianOrder(world, target.civ, id as OrderId);
 
   const p = world.proc;
   p.orderStreak = p.lastOrder === id && world.t - p.lastOrderAt < 4 ? p.orderStreak + 1 : 1;

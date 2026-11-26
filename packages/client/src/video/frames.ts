@@ -50,5 +50,19 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
     },
     groundGun: a.groundGun,
     doors: (a.doors ?? []).map((v, j) => lerp(v, b.doors?.[j] ?? v, k)),
+    ...(a.civilians
+      ? {
+          civilians: a.civilians.map((c, j) => {
+            const n = b.civilians?.[j];
+            if (!n || n.gone !== c.gone) return c;
+            return {
+              ...c,
+              pos: lv(c.pos, n.pos, k),
+              yaw: c.yaw + wrapAngle(n.yaw - c.yaw) * k,
+              pose: c.pose.map((v, q) => lerp(v, n.pose[q] ?? v, k)),
+            };
+          }),
+        }
+      : {}),
   };
 }

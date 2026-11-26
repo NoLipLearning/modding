@@ -11,6 +11,7 @@ import { createInput } from './input';
 import { setListener, sfx } from './audio/sfx';
 import { say, stopSpeech } from './audio/speech';
 import { drawPlayHud } from './hud/hud';
+import { speakerName } from './hud/draw';
 import type { Caption } from './hud/draw';
 import type { GameRenderer } from './render/renderer';
 import type { WorldViews } from './views';
@@ -69,13 +70,21 @@ export function createPlay(d: PlayDeps) {
         caption('YOU', e.text, 2.6);
         say(e.text, 'officer', true);
         break;
-      case 'speak':
-        caption(e.who === 'driver' ? 'DRIVER' : 'YOU', e.text, e.who === 'driver' ? 2.8 : 3.5);
-        if (e.who === 'driver') {
-          const dd = Math.hypot(w.driver.pos.x - w.officer.pos.x, w.driver.pos.z - w.officer.pos.z);
-          say(e.text, 'driver', false, Math.min(1, 6 / Math.max(6, dd)));
+      case 'speak': {
+        const civ = e.who === 'civilian' ? w.civilians.find((c) => c.id === e.civ) : undefined;
+        caption(speakerName(e.who, civ?.name), e.text, e.who === 'officer' ? 3.5 : 2.8);
+        const from = e.who === 'driver' ? w.driver.pos : civ?.pos;
+        if (from) {
+          const dd = Math.hypot(from.x - w.officer.pos.x, from.z - w.officer.pos.z);
+          say(e.text, civ ? 'civilian' : 'driver', false, Math.min(1, 6 / Math.max(6, dd)));
         } else say(e.text, e.who === 'dispatch' ? 'dispatch' : 'officer');
         break;
+      }
+      case 'civilianHit': {
+        const c = w.civilians.find((x) => x.id === e.id);
+        if (c) sfx.thud({ ...c.pos, y: 1 });
+        break;
+      }
       case 'shot':
         if (e.by === 'officer') {
           d.views.flashes.flash(chest.muzzleWorld(), 0);
@@ -153,6 +162,7 @@ export function createPlay(d: PlayDeps) {
     },
     start(w: World): void {
       world = w;
+      d.views.setCivilians(w.incident.civilians);
       seen = 0;
       captions = [];
       damage = 0;

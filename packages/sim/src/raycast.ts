@@ -6,6 +6,7 @@ import { ragdollSkeleton } from './ragdoll/skeleton';
 
 export type RayHit =
   | { kind: 'driver'; zone: Zone; part: number; local: Vec3; p: Vec3; n: Vec3; dist: number }
+  | { kind: 'civilian'; id: string; zone: Zone; p: Vec3; n: Vec3; dist: number }
   | { kind: 'world'; p: Vec3; n: Vec3; dist: number; tag: string };
 
 const at = (o: Vec3, d: Vec3, t: number): Vec3 => ({ x: o.x + d.x * t, y: o.y + d.y * t, z: o.z + d.z * t });
@@ -110,12 +111,12 @@ function rayPanel(ro: Vec3, rd: Vec3, a: Vec3, b: Vec3, h: number): { t: number;
   return { t, n: den > 0 ? { x: -n.x, y: 0, z: -n.z } : n };
 }
 
-/** True when nothing solid (walls, closed doors, furniture, cars) is between two points. */
+/** True when nothing solid (walls, closed doors, furniture, cars) is between two points. People don't block. */
 export function lineOfSight(world: World, from: Vec3, to: Vec3): boolean {
   const d = sub(to, from);
   const dist = Math.hypot(d.x, d.y, d.z);
   if (dist < 1e-6) return true;
-  const hit = raycast(world, from, d, dist, { driver: false });
+  const hit = raycast(world, from, d, dist, { driver: false, civilians: false });
   return !hit || hit.dist >= dist - 0.05;
 }
 
@@ -125,7 +126,7 @@ export function raycast(
   origin: Vec3,
   dir: Vec3,
   maxDist: number,
-  opts: { driver?: boolean } = {},
+  opts: { driver?: boolean; civilians?: boolean } = {},
 ): RayHit | null {
   const rd = normalize(dir);
   let best: RayHit | null = null;
@@ -137,6 +138,16 @@ export function raycast(
     const n = normalize(sub(p, closestOnSegment(p, v.a, v.b)));
     const j = skel[v.pivot];
     best = { kind: 'driver', zone: v.zone, part: v.part, local: applyT(j.R, sub(p, j.p)), p, n, dist: t };
+  }
+  for (const c of opts.civilians === false ? [] : world.civilians) {
+    if (c.state === 'gone') continue;
+    for (const v of hitVolumes(forwardKinematics(c.pose, c.pos, c.yaw))) {
+      const t = rayCapsule(origin, rd, v.a, v.b, v.r);
+      if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
+      const p = at(origin, rd, t);
+      const n = normalize(sub(p, closestOnSegment(p, v.a, v.b)));
+      best = { kind: 'civilian', id: c.id, zone: v.zone, p, n, dist: t };
+    }
   }
   for (const c of levelGeometry(world.level).colliders) {
     const r = rayBox(origin, rd, c.center, c.half);

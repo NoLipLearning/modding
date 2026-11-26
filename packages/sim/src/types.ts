@@ -7,6 +7,7 @@ import type {
   RagdollStyle,
   SimEvent,
   Site,
+  CivilianBehavior,
   TwistId,
   Vec3,
 } from '@ci/shared';
@@ -176,6 +177,34 @@ export type Driver = {
   liedAboutCar: boolean;
 };
 
+/** What a civilian is doing right now. */
+export type CivState = 'idle' | 'film' | 'argue' | 'handsUp' | 'cower' | 'kneel' | 'walk' | 'gone' | 'down';
+/** Why a civilian is walking. */
+export type CivGoal = 'come' | 'leave' | 'back' | 'flee';
+
+export type Civilian = {
+  id: string;
+  name: string;
+  behavior: CivilianBehavior;
+  state: CivState;
+  /** Seconds in the current state. */
+  t: number;
+  pos: Vec3;
+  yaw: number;
+  hp: number;
+  pose: number[];
+  blend: number[];
+  path: Vec3[];
+  goal: CivGoal | null;
+  /** How many times each order has been given to them. */
+  told: Record<string, number>;
+  /** Something frightening has happened (shots, a kicked door, a gun out). */
+  scared: boolean;
+  phoneOut: boolean;
+  speakAt: number;
+  runPhase: number;
+};
+
 export type GroundGun = { visible: boolean; pos: Vec3; ry: number };
 
 export type Mission = {
@@ -229,6 +258,8 @@ export type Frame = {
   groundGun: GroundGun;
   /** Door angles, same order as `level.doors`. */
   doors: number[];
+  /** Civilians, same order as `incident.civilians` (missing in older recordings). */
+  civilians?: { pos: Vec3; yaw: number; pose: number[]; phone: boolean; gone: boolean }[];
 };
 
 export type World = {
@@ -258,6 +289,7 @@ export type World = {
   twistsFired: TwistId[];
   proc: Procedure;
   doors: DoorState[];
+  civilians: Civilian[];
   /** Room clearing progress, same order as the level's clearable rooms. */
   rooms: RoomState[];
 };
