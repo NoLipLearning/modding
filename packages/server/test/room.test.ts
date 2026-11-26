@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import {
+  applyShiftTick,
   applyTick,
+  restoreShift,
+  shiftHash,
+  shiftWorld,
+  type Shift,
   emptyInput,
   InputQueue,
   NET_VERSION,
@@ -18,6 +23,7 @@ const content = loadContent();
 class Player {
   inbox: ServerMsg[] = [];
   world: World | null = null;
+  shift: Shift | null = null;
   you = -1;
   code = '';
   session: Session;
@@ -34,11 +40,19 @@ class Player {
   private onMsg(m: ServerMsg): void {
     this.inbox.push(m);
     if (m.t === 'room') this.code = m.code;
-    if (m.t === 'start') {
-      const incident = content.catalog.incidents.find((i) => i.id === m.snap.incidentId)!;
+    if (m.t === 'start' && m.snap) {
+      const incident = content.catalog.incidents.find((i) => i.id === m.snap!.incidentId)!;
       this.world = restore(content.catalog.levels[m.snap.levelId]!, incident, m.snap);
+      this.shift = null;
       this.you = m.you;
     }
+    if (m.t === 'start' && m.shift) {
+      const { catalog } = content;
+      this.shift = restoreShift(catalog.levels[m.shift.levelId]!, catalog.incidents, m.shift);
+      this.world = null;
+      this.you = m.you;
+    }
+    if (m.t === 'tick' && this.shift && !applyShiftTick(this.shift, m)) this.mismatches++;
     if (m.t === 'tick' && this.world && !applyTick(this.world, m)) this.mismatches++;
   }
 
@@ -151,8 +165,8 @@ describe('co-op server: rooms', () => {
     expect(p.mismatches).toBe(1);
     p.send({ t: 'resync' });
     const snap = p.last('snap')!;
-    const incident = content.catalog.incidents.find((i) => i.id === snap.snap.incidentId)!;
-    p.world = restore(content.catalog.levels[snap.snap.levelId]!, incident, snap.snap);
+    const incident = content.catalog.incidents.find((i) => i.id === snap.snap!.incidentId)!;
+    p.world = restore(content.catalog.levels[snap.snap!.levelId]!, incident, snap.snap!);
     for (let k = 0; k < 30; k++) lobby.tickAll();
     expect(p.mismatches).toBe(1);
     expect(stateHash(p.world)).toBe(stateHash(lobby.rooms.get(players[0]!.code)!.world!));
@@ -217,5 +231,46 @@ describe('co-op server: inputs between ticks', () => {
     expect(all.some((w) => w.cmd === 'hands')).toBe(true);
     expect(all.filter((w) => w.f).length).toBe(1);
     expect(all.at(-1)!.y).toBe(6);
+  });
+
+  test('a co-op Patrol Shift: everyone steps the same shift, into a call and out again', () => {
+    const { lobby, players } = room(2);
+    const [host, guest] = players as [Player, Player];
+    host.send({ t: 'start', mission: { ...mission, shift: { length: 600 } } });
+    const server = () => lobby.rooms.get(host.code)!.shift!;
+    expect(guest.shift).not.toBeNull();
+    expect(shiftWorld(guest.shift!).officers.map((o) => o.name)).toEqual(['Eric', 'P2']);
+    // Dispatch calls right away (on every copy, as a scripted test must).
+    for (const s of [server(), host.shift!, guest.shift!]) s.nextCallAt = s.t + 0.2;
+    for (let k = 0; k < 20; k++) lobby.tickAll();
+    // The guest answers the radio.
+    guest.send({ t: 'input', input: { ...toWire(emptyInput(shiftWorld(guest.shift!), 1)), ans: 1, q: 1 } });
+    for (let k = 0; k < 5; k++) lobby.tickAll();
+    const c = server().calls[0]!;
+    expect(c.state).toBe('enRoute');
+    // Both copies move the host to the scene, as if he drove there.
+    for (const s of [server(), host.shift!, guest.shift!]) s.patrol.officers[0]!.pos = { ...c.at };
+    for (let k = 0; k < 35; k++) lobby.tickAll();
+    expect(server().call).not.toBeNull();
+    expect(lobby.rooms.get(host.code)!.world).toBe(server().call);
+    // A third player joins mid-call and gets the shift as it stands.
+    const late = new Player(lobby);
+    late.send({ t: 'join', v: NET_VERSION, code: host.code, name: 'P3' });
+    for (let k = 0; k < 35; k++) lobby.tickAll();
+    expect(late.shift!.call!.officers.length).toBe(3);
+    const w = server().call!;
+    w.mission.ended = true;
+    w.mission.endAt = w.t;
+    for (const p of [host, guest, late]) {
+      p.shift!.call!.mission.ended = true;
+      p.shift!.call!.mission.endAt = p.shift!.call!.t;
+    }
+    for (let k = 0; k < 35; k++) lobby.tickAll();
+    expect(server().call).toBeNull();
+    for (const p of [host, guest, late]) {
+      expect(p.mismatches).toBe(0);
+      expect(shiftHash(p.shift!)).toBe(shiftHash(server()));
+      expect(p.shift!.calls[0]!.state).toBe('done');
+    }
   });
 });

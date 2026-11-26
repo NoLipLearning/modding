@@ -1,5 +1,10 @@
 import {
+  applyShiftTick,
   applyTick,
+  restoreShift,
+  shiftWorld,
+  type Shift,
+  type ShiftSnapshot,
   fromWire,
   NET_VERSION,
   predictOfficer,
@@ -25,6 +30,10 @@ export type CoopHooks = {
   onRoom(): void;
   /** A call starts (or you joined one under way): play `world` as officer `me`. */
   onStart(world: World, me: number): void;
+  /** A Patrol Shift starts (or you joined one under way): play `shift` as officer `me`. */
+  onStartShift(shift: Shift, me: number): void;
+  /** The shift object was replaced (a resync); keep playing it. */
+  onShift(shift: Shift): void;
   /** The world object was replaced (a resync); keep playing it. */
   onWorld(world: World): void;
   /** Something went wrong that the player should read (a bad code, a full room). */
@@ -63,6 +72,12 @@ function worldFrom(snap: Snapshot): World {
   return restore(level, incident, snap);
 }
 
+function shiftFrom(snap: ShiftSnapshot): Shift {
+  const level = CATALOG.levels[snap.levelId];
+  if (!level) throw new Error(`this build has no level ${snap.levelId}`);
+  return restoreShift(level, CATALOG.incidents, snap);
+}
+
 /**
  * One co-op connection. The server sends each tick's inputs; this steps the local copy of the
  * world with them, so everything on screen reads a normal world. Your own inputs go up as you
@@ -76,6 +91,8 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
   let players: RoomPlayer[] = [];
   let mission: MissionPick | null = null;
   let world: World | null = null;
+  /** On a co-op Patrol Shift: the shift (and `world` is whichever world it is in). */
+  let shift: Shift | null = null;
   let me = -1;
   let names: string[] = [];
   let seq = 0;
@@ -129,7 +146,8 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         hooks.onRoom();
         return;
       case 'start':
-        world = worldFrom(m.snap);
+        shift = m.shift ? shiftFrom(m.shift) : null;
+        world = shift ? shiftWorld(shift) : worldFrom(m.snap!);
         me = m.you;
         names = m.names;
         pending = [];
@@ -137,13 +155,15 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         viewAs(world, me);
         status = 'playing';
         lastTickAt = performance.now();
-        hooks.onStart(world, me);
+        if (shift) hooks.onStartShift(shift, me);
+        else hooks.onStart(world, me);
         hooks.onRoom();
         return;
       case 'tick': {
         if (!world) return;
         names.push(...(m.joins ?? []));
-        const ok = applyTick(world, m);
+        const ok = shift ? applyShiftTick(shift, m) : applyTick(world, m);
+        if (shift) world = shiftWorld(shift);
         viewAs(world, me);
         const acked = m.acks[me] ?? 0;
         pending = pending.filter((w) => (w.q ?? 0) > acked);
@@ -155,7 +175,22 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         return;
       }
       case 'snap': {
-        const fresh = worldFrom(m.snap);
+        if (m.shift) {
+          // Keep the videos of calls this player was on; the snapshot leaves them out.
+          const fresh = shiftFrom(m.shift);
+          fresh.calls.forEach((c, i) => {
+            const old = shift?.calls[i]?.recording;
+            if (old) c.recording = old;
+          });
+          if (fresh.call && shift?.call) fresh.call.frames = shift.call.frames;
+          shift = fresh;
+          world = shiftWorld(fresh);
+          viewAs(world, me);
+          resyncing = false;
+          hooks.onShift(fresh);
+          return;
+        }
+        const fresh = worldFrom(m.snap!);
         if (world) fresh.frames = world.frames;
         world = fresh;
         viewAs(world, me);
@@ -197,6 +232,9 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
     },
     get world() {
       return world;
+    },
+    get shift() {
+      return shift;
     },
     /** Your officer on the call (-1 before it starts). */
     get me() {
@@ -243,7 +281,8 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
     },
     /** Your officer moved through the inputs the server hasn't used yet. */
     predicted(): Officer | null {
-      if (!world || me < 0) return null;
+      // In a car seat the car moves you, and the server's next tick is close enough.
+      if (!world || me < 0 || world.officers[me]?.seated) return null;
       return predictOfficer(
         world,
         me,
@@ -257,6 +296,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
       if (pingTimer) clearInterval(pingTimer);
       sock?.close();
       world = null;
+      shift = null;
       me = -1;
       players = [];
       code = '';

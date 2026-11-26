@@ -21,6 +21,8 @@ export function bindCoopPanel(
     host(name: string): void;
     join(code: string, name: string): void;
     start(): void;
+    /** Host only: a Patrol Shift for the whole room instead of one call. */
+    startShift(): void;
     leave(): void;
     save(): void;
     /** Mutes one teammate's voice for you. */
@@ -62,6 +64,7 @@ export function bindCoopPanel(
     );
   });
   $('coopStart').addEventListener('click', () => on.start());
+  $('coopShift').addEventListener('click', () => on.startShift());
   $('leaveBtn').addEventListener('click', () => on.leave());
 
   const room = new URLSearchParams(location.search).get('room');
@@ -95,6 +98,7 @@ export function bindCoopPanel(
     const start = $<HTMLButtonElement>('coopStart');
     start.hidden = !coop.isHost || coop.status === 'playing';
     start.textContent = coop.status === 'lobby' ? 'Start the call together' : 'Run the call again';
+    $('coopShift').hidden = start.hidden;
     $('lobbyNote').textContent = coop.isHost
       ? `Up to 5 officers. The call is the mission picked above.`
       : coop.status === 'playing'

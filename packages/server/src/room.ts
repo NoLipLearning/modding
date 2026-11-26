@@ -1,5 +1,12 @@
 import {
   addOfficer,
+  addShiftOfficer,
+  createShift,
+  shiftHash,
+  shiftSnapshot,
+  shiftWorld,
+  stepShift,
+  type Shift,
   ClientMsgSchema,
   createWorld,
   fromWire,
@@ -35,7 +42,10 @@ export const CODE_LENGTH = 4;
  */
 export class Room {
   readonly players: Peer[] = [];
+  /** The world being played: the call, or on a Patrol Shift whichever world the shift is in. */
   world: World | null = null;
+  /** Set while the room plays a Patrol Shift instead of one call. */
+  shift: Shift | null = null;
   private queues: InputQueue[] = [];
   private joining: Peer[] = [];
   private playing = false;
@@ -89,6 +99,7 @@ export class Room {
     const level = incident && catalog.levels[pick.levelId ?? incident.level];
     if (!incident || !level) return `no mission "${pick.incidentId}"`;
     const driverMode = pick.driverMode ?? 'random';
+    if (pick.shift) return this.startShift(pick);
     let world: World;
     try {
       world = createWorld(level, incident, {
@@ -102,6 +113,7 @@ export class Room {
       return (e as Error).message;
     }
     this.mission = pick;
+    this.shift = null;
     world.officers[0]!.name = this.players[0]!.name;
     this.players.forEach((p, i) => {
       if (i > 0) addOfficer(world, p.name);
@@ -118,6 +130,41 @@ export class Room {
     return null;
   }
 
+  /** A Patrol Shift for everyone in the room, on the patrol map (or `pick.levelId`). */
+  private startShift(pick: MissionPick): string | null {
+    const { catalog, equipment, ragdolls } = this.lobby.content;
+    const level = catalog.levels[pick.levelId ?? 'neighborhood'];
+    if (!level) return `no level "${pick.levelId}"`;
+    let shift: Shift;
+    try {
+      shift = createShift(level, {
+        seed: pick.seed ?? this.lobby.seed(),
+        incidents: catalog.incidents,
+        names: this.players.map((p) => p.name),
+        ...(pick.shift?.length ? { length: pick.shift.length } : {}),
+        driverMode: pick.driverMode ?? 'random',
+        twists: 'random',
+        ragdoll: ragdolls[pick.ragdoll ?? 'floppy'],
+        equipment,
+      });
+    } catch (e) {
+      return (e as Error).message;
+    }
+    this.mission = pick;
+    this.shift = shift;
+    const world = shiftWorld(shift);
+    this.world = world;
+    this.players.forEach((p, i) => (p.oi = i));
+    this.queues = world.officers.map((_o, i) => idleQueue(world, i));
+    this.joining = [];
+    this.playing = true;
+    const snap = shiftSnapshot(shift);
+    const names = world.officers.map((o) => o.name!);
+    for (const p of this.players) p.send({ t: 'start', shift: snap, you: p.oi, names });
+    this.sendRoom();
+    return null;
+  }
+
   input(p: Peer, input: WireInput): void {
     if (this.playing && p.oi >= 0) this.queues[p.oi]?.push(input);
   }
@@ -127,32 +174,43 @@ export class Room {
     const world = this.world;
     if (!world || !this.playing) return;
     const joined = this.joining.splice(0);
+    const shift = this.shift;
     for (const p of joined) {
-      p.oi = addOfficer(world, p.name);
+      p.oi = shift ? addShiftOfficer(shift, p.name) : addOfficer(world, p.name);
       this.queues[p.oi] = idleQueue(world, p.oi);
     }
     const inputs = world.officers.map((_o, i) => this.queues[i]!.take());
-    stepAll(
-      world,
-      inputs.map((w) => fromWire(w)),
-    );
+    if (shift) {
+      stepShift(
+        shift,
+        inputs.map((w) => fromWire(w)),
+      );
+      // A call started or ended: everyone moves to the shift's new world.
+      this.world = shiftWorld(shift);
+    } else
+      stepAll(
+        world,
+        inputs.map((w) => fromWire(w)),
+      );
+    const tick = shift ? shift.tick : world.tick;
     const msg: ServerMsg = {
       t: 'tick',
-      tick: world.tick,
+      tick,
       // The counts go back in `acks`; nobody else needs them.
       inputs: inputs.map(({ q: _q, ...w }) => w),
       acks: this.queues.map((q) => q.acked),
       ...(joined.length ? { joins: joined.map((p) => p.name) } : {}),
-      ...(world.tick % HASH_EVERY === 0 ? { hash: stateHash(world) } : {}),
+      ...(tick % HASH_EVERY === 0 ? { hash: shift ? shiftHash(shift) : stateHash(world) } : {}),
     };
     for (const p of this.players) if (!joined.includes(p)) p.send(msg);
     if (joined.length) {
-      const snap = snapshot(world);
-      const names = world.officers.map((o) => o.name!);
-      for (const p of joined) p.send({ t: 'start', snap, you: p.oi, names });
+      const now = this.world!;
+      const names = now.officers.map((o) => o.name!);
+      const start = shift ? { shift: shiftSnapshot(shift) } : { snap: snapshot(now) };
+      for (const p of joined) p.send({ t: 'start', ...start, you: p.oi, names });
       this.sendRoom();
     }
-    if (isFinished(world)) {
+    if (shift ? shift.ended : isFinished(world)) {
       this.playing = false;
       for (const p of this.players) p.send({ t: 'end' });
       this.sendRoom();
@@ -160,8 +218,9 @@ export class Room {
   }
 
   resync(p: Peer): void {
-    if (this.world && this.playing && p.oi >= 0)
-      p.send({ t: 'snap', snap: snapshot(this.world), tick: this.world.tick });
+    if (!this.world || !this.playing || p.oi < 0) return;
+    if (this.shift) p.send({ t: 'snap', shift: shiftSnapshot(this.shift), tick: this.shift.tick });
+    else p.send({ t: 'snap', snap: snapshot(this.world), tick: this.world.tick });
   }
 
   signal(from: Peer, to: string, data: unknown): void {

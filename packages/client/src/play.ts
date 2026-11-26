@@ -80,7 +80,8 @@ export function createPlay(d: PlayDeps) {
     const shiftBy = w.t - (world?.t ?? 0);
     captions = captions.map((c) => ({ ...c, until: c.until + shiftBy }));
     world = w;
-    seen = seenIn.get(w) ?? 0;
+    // A new call plays from its first event; a patrol world we haven't drawn yet (a resync) from now.
+    seen = seenIn.get(w) ?? (w === shift.patrol ? w.events.length : 0);
     d.views.setLevel(w.level);
     d.views.setCivilians(w.incident.civilians);
     gore.reset();
@@ -307,6 +308,14 @@ export function createPlay(d: PlayDeps) {
     replaceWorld(w: World): void {
       world = w;
     },
+    /** On a co-op shift the server's copy replaced ours (a resync): carry on with it. */
+    replaceShift(s: Shift): void {
+      shift = s;
+      const w = shiftWorld(s);
+      // The resync's copy of the current world has the same events: don't play them again.
+      seenIn.set(w, seen);
+      follow();
+    },
     get coop() {
       return net;
     },
@@ -314,8 +323,8 @@ export function createPlay(d: PlayDeps) {
       return shift;
     },
     /** Starts a Patrol Shift: you begin in its patrol world, and its calls come to you. */
-    startShift(s: Shift): void {
-      this.start(shiftWorld(s));
+    startShift(s: Shift, coop: Coop | null = null): void {
+      this.start(shiftWorld(s), coop);
       shift = s;
       radioSeen = 0;
       input.showHelp = true;
@@ -350,6 +359,8 @@ export function createPlay(d: PlayDeps) {
     },
     /** Returns true when the call (or the shift) is over and the review should show. */
     frame(dt: number): boolean {
+      // On a co-op shift the ticks arrive from the server: catch up if a call started or ended.
+      if (shift && net) follow();
       if (!world) return false;
       if (!input.paused) input.tick(dt);
       const alpha = loop.advance(dt);

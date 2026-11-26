@@ -2,6 +2,8 @@ import { z } from 'zod';
 import type { CommandId } from '@ci/shared';
 import { COMMAND_TEXT } from './commands';
 import type { Snapshot } from './snapshot';
+import { stepShift, type Shift } from './shift';
+import { addShiftOfficer, shiftHash, type ShiftSnapshot } from './shiftSnapshot';
 import { addOfficer, stateHash, stepAll } from './world';
 import type { DriverMode, PlayerInput, Weapon, World } from './types';
 
@@ -24,6 +26,8 @@ export type MissionPick = {
   driverMode?: DriverMode;
   /** The host's ragdoll setting; everyone sees the same bodies. */
   ragdoll?: 'realistic' | 'floppy' | 'ridiculous';
+  /** A Patrol Shift on `levelId` (the patrol map by default) instead of one call. */
+  shift?: { length?: number };
 };
 /** `oi`: their officer on the call under way (-1 in the lobby or before their first tick). */
 export type RoomPlayer = { id: string; name: string; host: boolean; oi: number };
@@ -42,8 +46,11 @@ export type ClientMsg =
 
 export type ServerMsg =
   | { t: 'room'; code: string; you: string; players: RoomPlayer[]; playing: boolean; mission: MissionPick }
-  /** The call (re)starts, or you joined one under way: build the world from `snap`; you are officer `you`. */
-  | { t: 'start'; snap: Snapshot; you: number; names: string[] }
+  /**
+   * The call (re)starts, or you joined one under way: build the world from `snap` (or, on a
+   * Patrol Shift, the shift from `shift`); you are officer `you`.
+   */
+  | { t: 'start'; snap?: Snapshot; shift?: ShiftSnapshot; you: number; names: string[] }
   /** One server tick. Add officers for `joins` (in order), then step with `inputs` (one per officer). */
   | {
       t: 'tick';
@@ -54,8 +61,8 @@ export type ServerMsg =
       joins?: string[];
       hash?: string;
     }
-  /** A fresh copy of the world after tick `tick`, sent after `resync`. */
-  | { t: 'snap'; snap: Snapshot; tick: number }
+  /** A fresh copy of the world (or the shift) after tick `tick`, sent after `resync`. */
+  | { t: 'snap'; snap?: Snapshot; shift?: ShiftSnapshot; tick: number }
   | { t: 'end' }
   | { t: 'error'; code: 'noRoom' | 'full' | 'bad' | 'notHost' | 'version'; text: string }
   | { t: 'signal'; from: string; data: unknown }
@@ -186,6 +193,16 @@ const mission = z
     seed: z.number().int().min(0).max(0xffffffff).optional(),
     driverMode: z.enum(['random', 'asHappened', 'comply', 'flee', 'fight']).optional(),
     ragdoll: z.enum(['realistic', 'floppy', 'ridiculous']).optional(),
+    shift: z
+      .object({
+        length: z
+          .number()
+          .min(60)
+          .max(4 * 3600)
+          .optional(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 
@@ -277,4 +294,14 @@ export function applyTick(world: World, msg: Extract<ServerMsg, { t: 'tick' }>):
     msg.inputs.map((w) => fromWire(w)),
   );
   return msg.hash === undefined || msg.hash === stateHash(world);
+}
+
+/** `applyTick` for a co-op Patrol Shift: the same tick, stepped through the shift. */
+export function applyShiftTick(shift: Shift, msg: Extract<ServerMsg, { t: 'tick' }>): boolean {
+  for (const name of msg.joins ?? []) addShiftOfficer(shift, name);
+  stepShift(
+    shift,
+    msg.inputs.map((w) => fromWire(w)),
+  );
+  return msg.hash === undefined || msg.hash === shiftHash(shift);
 }
