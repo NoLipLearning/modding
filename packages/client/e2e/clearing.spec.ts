@@ -18,7 +18,8 @@ test('peek cracks the door, a kick slams it open, and clearing the living room i
   });
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'test-results/clearing-peek.png' });
-  expect(await page.evaluate(() => window.__ci.audio())).toContain('door:peek');
+  // Sounds are logged when the next frame draws, so wait for it.
+  await expect.poll(() => page.evaluate(() => window.__ci.audio())).toContain('door:peek');
 
   await page.evaluate(() => {
     const ci = window.__ci;
@@ -35,7 +36,7 @@ test('peek cracks the door, a kick slams it open, and clearing the living room i
       ci.advance(0.5);
     }
   });
-  expect(await page.evaluate(() => window.__ci.audio())).toContain('door:kick');
+  await expect.poll(() => page.evaluate(() => window.__ci.audio())).toContain('door:kick');
   const events = await page.evaluate(() =>
     window.__ci
       .world()
