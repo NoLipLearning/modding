@@ -91,3 +91,35 @@ describe('review fixes', () => {
     expect(orbit.hold).toBeGreaterThanOrEqual(speechSeconds(orbit.text) + 0.4 - 1e-9);
   });
 });
+
+describe('mission 2 narration', () => {
+  test('a knife call names the suspect and the knife, and uses the call clock', async () => {
+    const { IncidentSchema, loadLevel } = await import('@ci/shared');
+    const { createWorld } = await import('@ci/sim');
+    const apartment = loadLevel((await import('../../../content/levels/apartment.json')).default);
+    const domestic = IncidentSchema.parse(
+      (await import('../../../content/incidents/domestic-3b.json')).default,
+    );
+    const w = createWorld(apartment, domestic, { seed: 4, driverMode: 'asHappened' });
+    w.officer.pos = { x: 2, y: 0, z: 0.9 };
+    const face = (x: World) => ({
+      yaw: Math.atan2(-(x.driver.pos.x - 2), -(x.driver.pos.z - 0.9)),
+      pitch: 0,
+    });
+    runUntil(w, (x) => x.events.some((e) => e.type === 'stab' && e.hit), 20, face);
+    for (let i = 0; i < 8 && w.driver.state !== 'down'; i++) {
+      run(w, 0.6, { ...aimAtDriver(w), aim: true });
+      step(w, { ...emptyInput(w), ...aimAtDriver(w), aim: true, fire: true });
+    }
+    run(w, 2);
+    const rec: Recording = toRecording(w);
+    const plan = buildPlan(rec, computeReview(rec), domestic.intro);
+    const labels = plan.freezes.map((f) => f.label);
+    expect(labels).toContain('KNIFE');
+    expect(labels).toContain('SUSPECT ATTACKS');
+    expect(labels.some((l) => l.includes('DRIVER') || l.includes('VEHICLE'))).toBe(false);
+    expect(plan.freezes.map((f) => f.text).join(' ')).not.toMatch(/driver|vehicle/i);
+    expect(plan.summary).toContain('A kitchen knife was recovered.');
+    expect(plan.clock).toBe('23:40:12');
+  });
+});

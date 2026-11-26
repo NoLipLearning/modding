@@ -72,7 +72,11 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'speak': {
         const civ = e.who === 'civilian' ? w.civilians.find((c) => c.id === e.civ) : undefined;
-        caption(speakerName(e.who, civ?.name), e.text, e.who === 'officer' ? 3.5 : 2.8);
+        caption(
+          speakerName(e.who, civ?.name, w.incident.roles.driver.label),
+          e.text,
+          e.who === 'officer' ? 3.5 : 2.8,
+        );
         const from = e.who === 'driver' ? w.driver.pos : civ?.pos;
         if (from) {
           const dd = Math.hypot(from.x - w.officer.pos.x, from.z - w.officer.pos.z);
@@ -80,6 +84,10 @@ export function createPlay(d: PlayDeps) {
         } else say(e.text, e.who === 'dispatch' ? 'dispatch' : 'officer');
         break;
       }
+      case 'stab':
+        if (e.hit) sfx.thud();
+        else sfx.whiz();
+        break;
       case 'civilianHit': {
         const c = w.civilians.find((x) => x.id === e.id);
         if (c) sfx.thud({ ...c.pos, y: 1 });

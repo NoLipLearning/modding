@@ -114,6 +114,7 @@ export function visibleCues(w: World): string[] {
   const out: string[] = [];
   if (d.state === 'in_car') out.push('in vehicle');
   if (d.gunOut) out.push('GUN');
+  else if (d.knifeOut) out.push('KNIFE');
   else if (d.phoneOut) out.push('object in hand');
   else if (d.state === 'reaching') out.push('reaching');
   else if (d.state === 'hands_up') out.push('hands up');

@@ -13,16 +13,22 @@ export function speechSecondsLong(text: string): number {
   return Math.max(1.6, words / 2.6);
 }
 
-export function clockStr(t: number, full = false): string {
-  const s = Math.floor(BASE_CLOCK + t);
+/** Seconds after midnight for a call's "HH:MM:SS" start time (the default when missing or malformed). */
+export function clockBase(clock?: string): number {
+  const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(clock ?? '');
+  return m ? Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3] ?? 0) : BASE_CLOCK;
+}
+
+export function clockStr(t: number, full = false, clock?: string): string {
+  const s = Math.floor(clockBase(clock) + t);
   const hh = Math.floor(s / 3600) % 24;
   const mm = Math.floor(s / 60) % 60;
   const ss = s % 60;
   return full ? `2026-11-25 T${pad(hh)}:${pad(mm)}:${pad(ss)}Z` : `${hh}:${pad(mm)}:${pad(ss)}`;
 }
 
-export function spokenClock(t: number): string {
-  const s = Math.floor(BASE_CLOCK + t);
+export function spokenClock(t: number, clock?: string): string {
+  const s = Math.floor(clockBase(clock) + t);
   return `${Math.floor(s / 3600) % 24}:${pad(Math.floor(s / 60) % 60)} and ${s % 60} seconds`;
 }
 

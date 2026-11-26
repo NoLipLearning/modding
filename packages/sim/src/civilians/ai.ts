@@ -2,7 +2,6 @@ import {
   CIVILIAN_BEHAVIORS,
   damp,
   dist2d,
-  levelGeometry,
   wrapAngle,
   type CivilianBehavior,
   type CivilianDef,
@@ -11,10 +10,9 @@ import {
   type Zone,
 } from '@ci/shared';
 import { POSES } from '../skeleton';
-import { collide } from '../player';
-import { collideDoors, doorDistance } from '../doors';
 import { lineOfSight } from '../raycast';
 import { findPath } from '../nav';
+import { walkStep } from '../walk';
 import { pointAt } from '../points';
 import { DT, type Civilian, type CivState, type World } from '../types';
 import { CIV_LINES } from './lines';
@@ -100,7 +98,9 @@ function frightened(world: World, c: Civilian): boolean {
     return true;
   const d = world.driver;
   return (
-    d.gunOut && dist2d(c.pos, d.pos) < 10 && lineOfSight(world, { ...c.pos, y: 1.5 }, { ...d.pos, y: 1.3 })
+    (d.gunOut || d.knifeOut) &&
+    dist2d(c.pos, d.pos) < 10 &&
+    lineOfSight(world, { ...c.pos, y: 1.5 }, { ...d.pos, y: 1.3 })
   );
 }
 
@@ -190,31 +190,10 @@ const mix = (a: readonly number[], b: readonly number[], k: number) =>
 
 /** Walks along the path; opens closed (unlocked) doors in the way. Returns the facing to turn to. */
 function stepAlong(world: World, c: Civilian, speed: number): number {
-  const next = c.path[0];
-  if (!next) return arrive(world, c);
-  const dx = next.x - c.pos.x;
-  const dz = next.z - c.pos.z;
-  const d = Math.hypot(dx, dz);
-  const stepLen = speed * DT;
-  if (d <= stepLen) {
-    c.pos = { x: next.x, y: 0, z: next.z };
-    c.path.shift();
-  } else {
-    c.pos = { x: c.pos.x + (dx / d) * stepLen, y: 0, z: c.pos.z + (dz / d) * stepLen };
-  }
+  if (!c.path.length) return arrive(world, c);
+  const { yaw } = walkStep(world, c.pos, c.path, speed, RADIUS);
   c.runPhase += DT * (speed > 2 ? 11 : 7);
-  (world.level.doors ?? []).forEach((def, i) => {
-    const st = world.doors[i]!;
-    if (st.open || st.locked || def.kind === 'gate') return;
-    if (doorDistance(world, i, c.pos) < 0.7) {
-      st.open = true;
-      st.peek = false;
-      world.events.push({ t: world.t, type: 'door', id: def.id, open: true });
-    }
-  });
-  collide(c.pos, RADIUS, levelGeometry(world.level).solids, world.level.bounds);
-  collideDoors(world, c.pos, RADIUS);
-  return Math.atan2(dx, dz);
+  return yaw;
 }
 
 function arrive(world: World, c: Civilian): number {

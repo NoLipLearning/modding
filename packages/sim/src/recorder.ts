@@ -19,6 +19,11 @@ export type Recording = {
   objectives?: { id: string; text: string; optional?: boolean }[];
   /** The call's civilians, same order as each frame's `civilians` (missing in older recordings). */
   civilians?: { id: string; name: string }[];
+  /** What a suspect who means to fight reaches for, and what the review calls him (missing in older recordings: gun, Driver). */
+  weapon?: 'gun' | 'knife';
+  suspect?: string;
+  /** Call start time, "HH:MM:SS" (missing: the default 02:14:07). */
+  clock?: string;
 };
 
 export function recordFrame(world: World): void {
@@ -45,11 +50,12 @@ export function recordFrame(world: World): void {
       yaw: d.yaw,
       pose: d.pose.slice(),
       gunOut: d.gunOut,
+      knifeOut: d.knifeOut,
       phoneOut: d.phoneOut,
       doorAngle: d.doorAngle,
       ragdoll: d.ragdoll ? Array.from(d.ragdoll.pos) : null,
     },
-    groundGun: { visible: world.groundGun.visible, pos: { ...world.groundGun.pos }, ry: world.groundGun.ry },
+    groundGun: { ...world.groundGun, pos: { ...world.groundGun.pos } },
     doors: world.doors.map((d) => d.angle),
     civilians: world.civilians.map((c) => ({
       pos: { ...c.pos },
@@ -76,5 +82,8 @@ export function toRecording(world: World): Recording {
     twists: [...world.twists],
     objectives: (world.incident.objectives ?? []).map(({ id, text, optional }) => ({ id, text, optional })),
     civilians: world.civilians.map(({ id, name }) => ({ id, name })),
+    weapon: world.incident.reachItem.fight,
+    suspect: world.incident.roles.driver.label ?? 'Driver',
+    ...(world.incident.clock ? { clock: world.incident.clock } : {}),
   };
 }

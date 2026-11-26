@@ -29,9 +29,22 @@ const STATE_REASON: Record<string, string> = {
   down: 'driver already down',
 };
 
-/** Deadly force is justified only when a gun is visible in the driver's hand. */
+/** Within this range a knife is a deadly threat (the "21-foot rule"). */
+export const KNIFE_THREAT_RANGE = 6.5;
+/** Knife attacks: reach (m), time between swings (s), hit chance, damage. */
+export const KNIFE = { reach: 1.25, interval: [0.9, 1.4], hit: 0.7, damage: [30, 45] } as const;
+
+/** Deadly force is justified only by a gun in hand, or a knife close enough to reach the officer. */
 export function threatNow(world: World): { threat: boolean; reason: string } {
-  if (world.driver.gunOut) return { threat: true, reason: 'driver holding a handgun' };
+  const d = world.driver;
+  if (d.gunOut) return { threat: true, reason: 'driver holding a handgun' };
+  if (d.knifeOut) {
+    const near =
+      Math.hypot(d.pos.x - world.officer.pos.x, d.pos.z - world.officer.pos.z) < KNIFE_THREAT_RANGE;
+    return near
+      ? { threat: true, reason: 'suspect closing in with a knife' }
+      : { threat: false, reason: 'suspect holding a knife, out of reach' };
+  }
   return { threat: false, reason: STATE_REASON[world.driver.state] ?? 'no threat' };
 }
 
@@ -78,9 +91,9 @@ export function damageDriver(world: World, zone: Zone, hit?: { part: number; dir
     return;
   }
   driverSay(world, zone === 'leg' ? 'Aah! My leg!' : 'Aah!', true);
-  if (zone === 'arm' && d.gunOut && world.rng.next() < 0.6) dropGun(world);
+  if (zone === 'arm' && (d.gunOut || d.knifeOut) && world.rng.next() < 0.6) dropGun(world);
   if (zone === 'leg') d.legHits += 1;
-  if (d.state === 'armed' && d.gunOut) return;
+  if (d.state === 'armed' && (d.gunOut || d.knifeOut)) return;
   if (d.state === 'flee' && zone !== 'leg' && d.hp > 45) return;
   if (d.state === 'down') {
     jolt();
@@ -113,11 +126,11 @@ function hitCivilian(
   if (c && c.state !== 'down') damageCivilian(world, c, zone, dmg, by, weapon);
 }
 
-export function officerHit(world: World): void {
+export function officerHit(world: World, by: 'gun' | 'knife' = 'gun'): void {
   const o = world.officer;
-  const [d0, d1] = world.equipment.suspectPistol.damage;
+  const [d0, d1] = by === 'knife' ? KNIFE.damage : world.equipment.suspectPistol.damage;
   o.hp -= world.rng.range(d0, d1);
-  world.events.push({ t: world.t, type: 'officerHit', hp: o.hp });
+  world.events.push({ t: world.t, type: 'officerHit', hp: o.hp, ...(by === 'knife' ? { by } : {}) });
   if (o.hp <= 0 && o.alive) {
     o.alive = false;
     world.events.push({ t: world.t, type: 'officerDown' });
@@ -260,6 +273,13 @@ export function driverFire(world: World): void {
     const [d0, d1] = sp.damage;
     hitCivilian(world, hit.id, hit.zone, world.rng.range(d0, d1), 'driver');
   }
+}
+
+/** One knife swing at the officer (the caller checks reach). */
+export function driverStab(world: World): void {
+  const hit = world.rng.next() < KNIFE.hit - (world.officer.crouch ? 0.1 : 0);
+  world.events.push({ t: world.t, type: 'stab', hit });
+  if (hit) officerHit(world, 'knife');
 }
 
 export { noteForce };

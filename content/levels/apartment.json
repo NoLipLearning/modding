@@ -115,6 +115,14 @@
    "z": 4.5
   }
  },
+ "sites": [
+  {
+   "id": "apt-3b",
+   "kinds": [
+    "domestic"
+   ]
+  }
+ ],
  "env": {
   "background": "#020307",
   "fog": {

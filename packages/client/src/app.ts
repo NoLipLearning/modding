@@ -92,7 +92,9 @@ export function createApp(screen: HTMLCanvasElement) {
     if (o.levelId) {
       level = levelById(o.levelId);
       const driver = { ...incident.roles.driver, onFoot: true, seat: o.suspectAt ?? 'playerStart' };
-      incident = { ...incident, roles: { ...incident.roles, driver } };
+      // Borrow the level's own site kind so any call can run there.
+      const kind = level.sites?.[0]?.kinds[0] ?? incident.site.kind;
+      incident = { ...incident, site: { kind }, roles: { ...incident.roles, driver } };
     }
     if (o.civilians) incident = { ...incident, civilians: o.civilians };
     views.setLevel(level);

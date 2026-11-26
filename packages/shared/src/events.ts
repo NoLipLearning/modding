@@ -48,7 +48,7 @@ export type SimEvent =
   | E<'speak', { who: Who; text: string; civ?: string }>
   | E<'exit'>
   | E<'reach'>
-  | E<'reveal', { item: 'gun' | 'phone' }>
+  | E<'reveal', { item: 'gun' | 'knife' | 'phone' }>
   | E<'beatSkipped'>
   | E<
       'shot',
@@ -66,7 +66,7 @@ export type SimEvent =
   | E<'taser', { hit: boolean; a: Vec3; b: Vec3 }>
   | E<'tased'>
   | E<'dropItem'>
-  | E<'drop', { pos: Vec3; ry: number }>
+  | E<'drop', { pos: Vec3; ry: number; item?: 'gun' | 'knife' }>
   | E<'kneel'>
   | E<'fall', { pos: Vec3; ragdoll: boolean }>
   | E<'down', { pos: Vec3; dead: boolean; ragdoll: boolean }>
@@ -91,7 +91,8 @@ export type SimEvent =
   | E<'flag', { name: string }>
   | E<'end', { reason: string }>
   | E<'aid'>
-  | E<'officerHit', { hp: number }>
+  | E<'officerHit', { hp: number; by?: 'gun' | 'knife' }>
+  | E<'stab', { hit: boolean }>
   | E<'officerDown'>
   | E<'dryFire'>
   | E<'reload', { weapon: 'pistol' | 'taser' }>;
@@ -137,6 +138,7 @@ export const SIM_EVENT_TYPES = [
   'end',
   'aid',
   'officerHit',
+  'stab',
   'officerDown',
   'dryFire',
   'reload',

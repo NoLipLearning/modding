@@ -22,6 +22,7 @@ const one = (b: CivilianBehavior) => ({ calm: 0, panic: 0, freeze: 0, film: 0, r
 function incident(neighbor: CivilianBehavior = 'calm') {
   return IncidentSchema.parse({
     ...incidentJson,
+    site: { kind: 'domestic' },
     roles: { driver: { exitAfter: [99, 99], seat: 'suspectStart', onFoot: true } },
     civilians: [
       {
