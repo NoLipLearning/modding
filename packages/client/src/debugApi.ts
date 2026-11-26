@@ -1,4 +1,5 @@
 import type { DriverMode, PlayerInput, TwistMode, World } from '@ci/sim';
+import type { CivilianDef } from '@ci/shared';
 
 export type StartOpts = {
   seed?: number;
@@ -7,6 +8,8 @@ export type StartOpts = {
   /** Test only: run the selected call on another level, with the suspect on foot at `suspectAt`. */
   levelId?: string;
   suspectAt?: string;
+  /** Test only: bystanders for this run (replaces the call's own). */
+  civilians?: CivilianDef[];
 };
 
 export type DebugHost = {

@@ -13,6 +13,7 @@ import { updateInteractions } from './interactions';
 import { recordFrame } from './recorder';
 import { pointAt } from './points';
 import { initRooms, updateRooms } from './rooms';
+import { createCivilians, updateCivilians } from './civilians/ai';
 import { updateDoors } from './doors';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
 
@@ -178,6 +179,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
       fast: false,
     })),
     rooms: initRooms(level),
+    civilians: [],
     twistsFired: [],
     proc: {
       explained: false,
@@ -208,6 +210,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   }
   world.twists = rollTwists(world);
   applyTwists(world);
+  world.civilians = createCivilians(world);
   return world;
 }
 
@@ -242,6 +245,7 @@ export function step(world: World, input: PlayerInput): void {
   updateMood(world);
   updateTwists(world);
   updateDriver(world, { fire: driverFire });
+  updateCivilians(world);
   updateRooms(world);
   updateMission(world);
   recordFrame(world);

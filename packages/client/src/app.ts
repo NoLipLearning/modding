@@ -94,6 +94,7 @@ export function createApp(screen: HTMLCanvasElement) {
       const driver = { ...incident.roles.driver, onFoot: true, seat: o.suspectAt ?? 'playerStart' };
       incident = { ...incident, roles: { ...incident.roles, driver } };
     }
+    if (o.civilians) incident = { ...incident, civilians: o.civilians };
     views.setLevel(level);
     const world = createWorld(level, incident, {
       seed: o.seed ?? Math.floor(Math.random() * 2 ** 31),
@@ -213,6 +214,13 @@ export function createApp(screen: HTMLCanvasElement) {
         const p = views.driver.pivots.hips!.getWorldPosition(new THREE.Vector3());
         return { x: p.x, y: p.y, z: p.z };
       },
+      /** Rendered bystanders: where each one stands and whether it is on show. */
+      viewCivilians: () =>
+        views.civilians.map((h) => ({
+          visible: h.root.visible,
+          x: h.root.position.x,
+          z: h.root.position.z,
+        })),
       videoAdvance: (seconds: number) => {
         for (let s = 0; s < seconds - 1e-9; s += 1 / 30) video.tick(1 / 30);
         video.render(0);

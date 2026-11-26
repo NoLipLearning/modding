@@ -4,7 +4,7 @@ import { buildLevelView, type LevelView } from './render/levelView';
 import { createHumanView, type HumanView } from './render/humanView';
 import { createFlashLights, type FlashLights } from './render/lights';
 import { createCharacterRig, loadCharacterAssets } from './render/character';
-import type { Level } from '@ci/shared';
+import type { CivilianDef, Level } from '@ci/shared';
 
 export type WorldViews = {
   /** The level on show; replaced by `setLevel`. */
@@ -18,6 +18,10 @@ export type WorldViews = {
   camera: THREE.PerspectiveCamera;
   /** Skinned pack characters (when loaded) or the code-built box people. */
   useCharacterModels(on: boolean): void;
+  /** Bystanders on show, one per incident civilian (rebuilt only when the list changes). */
+  civilians: HumanView[];
+  /** Sets up a body for each civilian of a call (or none). */
+  setCivilians(defs: readonly CivilianDef[] | undefined): void;
   /** Puts the driver, door and dropped gun where a frame says. */
   applyFrame(f: Frame): void;
 };
@@ -42,6 +46,24 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     driver.setCharacter(createCharacterRig(driver, assets, { skin: 'dark' }, maxAniso));
     officer.setCharacter(createCharacterRig(officer, assets, { skin: 'light' }, maxAniso));
   });
+  let civDefs: readonly CivilianDef[] = [];
+  let civilians: HumanView[] = [];
+  let models = true;
+  let assetsLoaded: Awaited<ReturnType<typeof loadCharacterAssets>> = null;
+  const CIV_LOOKS = [
+    { skin: 0xd1a07e, top: 0x6b2a2a, bottom: 0x3a3a44, hair: 0x3b2618 },
+    { skin: 0x6e4630, top: 0x2f5d7a, bottom: 0x24262c, hair: 0x0f0c0a },
+    { skin: 0xe0b896, top: 0x8a7a52, bottom: 0x4a3d2c, hair: 0x8a6a3a },
+  ];
+  const dressCiv = (h: HumanView, i: number) => {
+    if (!assetsLoaded) return;
+    h.setCharacter(createCharacterRig(h, assetsLoaded, { skin: i % 2 ? 'dark' : 'light' }, maxAniso));
+    h.useCharacter(models);
+  };
+  void loadCharacterAssets().then((assets) => {
+    assetsLoaded = assets;
+    civilians.forEach(dressCiv);
+  });
   return {
     get level() {
       return level;
@@ -59,9 +81,26 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     officer,
     camera,
     flashes: createFlashLights(scene),
+    get civilians() {
+      return civilians;
+    },
+    setCivilians(defs = []) {
+      if (defs === civDefs) return;
+      for (const h of civilians) scene.remove(h.root);
+      civDefs = defs;
+      civilians = defs.map((def, i) => {
+        const h = createHumanView(def.look ?? CIV_LOOKS[i % CIV_LOOKS.length]!, scene);
+        h.gun.visible = false;
+        h.phone.visible = false;
+        dressCiv(h, i);
+        return h;
+      });
+    },
     useCharacterModels(on) {
+      models = on;
       driver.useCharacter(on);
       officer.useCharacter(on);
+      for (const h of civilians) h.useCharacter(on);
     },
     applyFrame(f) {
       if (f.driver.ragdoll) driver.applySkeleton(driverSkeletonFromFrame(f.driver));
@@ -73,6 +112,16 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       driver.update(f.t);
       driver.gun.visible = f.driver.gunOut;
       driver.phone.visible = f.driver.phoneOut;
+      civilians.forEach((h, i) => {
+        const c = f.civilians?.[i];
+        h.root.visible = !!c && !c.gone;
+        if (!c || c.gone) return;
+        h.root.position.set(c.pos.x, c.pos.y, c.pos.z);
+        h.root.rotation.set(0, c.yaw, 0);
+        h.applyPose(c.pose);
+        h.update(f.t);
+        h.phone.visible = c.phone;
+      });
       if (level.sedanDoor) level.sedanDoor.rotation.y = f.driver.doorAngle;
       (f.doors ?? []).forEach((a, i) => {
         const g = level.doors[i];

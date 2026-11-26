@@ -6,7 +6,7 @@ import { createCameraRig } from '../camera/rig';
 import { say, stopSpeech } from '../audio/speech';
 import { setListener, sfx } from '../audio/sfx';
 import { incidentById, levelById } from '../content';
-import type { Caption } from '../hud/draw';
+import { speakerName, type Caption } from '../hud/draw';
 import type { GameRenderer } from '../render/renderer';
 import type { ChestRig } from '../render/viewmodel';
 import type { Gore } from '../render/gore';
@@ -82,7 +82,16 @@ export function createVideoPlayer(d: VideoDeps) {
   function applyEvent(e: SimEvent, live: boolean): void {
     if (e.type === 'cmd') captions.push({ who: 'OFFICER', text: e.text, until: e.t + 2.6 });
     else if (e.type === 'speak')
-      captions.push({ who: e.who === 'driver' ? 'DRIVER' : 'OFFICER', text: e.text, until: e.t + 2.6 });
+      captions.push({
+        who:
+          e.who === 'driver'
+            ? 'DRIVER'
+            : e.who === 'civilian'
+              ? speakerName('civilian', rec?.civilians?.find((c) => c.id === e.civ)?.name)
+              : 'OFFICER',
+        text: e.text,
+        until: e.t + 2.6,
+      });
     else if (e.type === 'radio') captions.push({ who: 'DISPATCH', text: e.text, until: e.t + 4.5 });
     if (captions.length > 2) captions.shift();
     if (e.type === 'officerHit') lastHit = e.t;
@@ -185,6 +194,7 @@ export function createVideoPlayer(d: VideoDeps) {
     incident = incidentById(r.incidentId);
     level = levelById(r.levelId);
     d.views.setLevel(level);
+    d.views.setCivilians(incident.civilians);
     plan = buildPlan(r, rv, d.faceBlur() ? `${incident.intro} ${FACE_OBSCURED}` : incident.intro);
     phase = 'intro';
     phaseT = 0;

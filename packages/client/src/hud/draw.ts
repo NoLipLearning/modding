@@ -47,7 +47,17 @@ export function wrapLines(ctx: CanvasRenderingContext2D, s: string, maxW: number
   return lines;
 }
 
-const CAPTION_COLOR: Record<string, string> = { DRIVER: '#ffe08a', DISPATCH: '#9fd0ff' };
+const CAPTION_COLOR: Record<string, string> = { DRIVER: '#ffe08a', DISPATCH: '#9fd0ff', YOU: '#ffffff' };
+/** Bystanders and anyone else named in a caption. */
+const OTHER_COLOR = '#c9ecc0';
+
+/** Caption label for a speaker: DRIVER, a bystander's name, YOU or DISPATCH. */
+export function speakerName(who: string, civName?: string): string {
+  if (who === 'civilian') return (civName ?? 'BYSTANDER').toUpperCase();
+  if (who === 'driver') return 'DRIVER';
+  if (who === 'dispatch') return 'DISPATCH';
+  return 'YOU';
+}
 
 export function drawCaptions(
   ctx: CanvasRenderingContext2D,
@@ -65,7 +75,7 @@ export function drawCaptions(
       const w = ctx.measureText(lines[j]!).width;
       ctx.fillStyle = 'rgba(0,0,0,.62)';
       ctx.fillRect(W / 2 - w / 2 - 10, y - 22, w + 20, 30);
-      ctx.fillStyle = CAPTION_COLOR[c.who] ?? '#ffffff';
+      ctx.fillStyle = CAPTION_COLOR[c.who] ?? OTHER_COLOR;
       ctx.textAlign = 'center';
       ctx.fillText(lines[j]!, W / 2, y);
       y -= 32;

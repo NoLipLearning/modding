@@ -1,4 +1,13 @@
-import { canAid, canClear, COMMANDS, useHint, smartDefault, visibleCues, type World } from '@ci/sim';
+import {
+  canAid,
+  canClear,
+  COMMANDS,
+  useHint,
+  smartDefault,
+  targetName,
+  visibleCues,
+  type World,
+} from '@ci/sim';
 import { drawWheel, type Wheel } from './wheel';
 import { W, H } from '../render/renderer';
 import { DISPLAY, drawBodycamOverlay, drawCaptions, txt, type Caption } from './draw';
@@ -23,7 +32,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   const barY = Math.min(H - 150, capTop - 34);
   let pr = '';
   const best = smartDefault(w);
-  const near = Math.hypot(o.pos.x - w.driver.pos.x, o.pos.z - w.driver.pos.z) < 18;
+  const near = Math.hypot(o.pos.x - w.driver.pos.x, o.pos.z - w.driver.pos.z) < 18 || targetName(w) !== null;
   if (best && near && o.alive && !s.wheel?.open) pr = `Q  ${COMMANDS[best].label}`;
   const add = (p: string) => (pr = pr ? `${pr}     ${p}` : p);
   const use = useHint(w);

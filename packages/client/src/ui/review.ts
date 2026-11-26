@@ -66,6 +66,18 @@ export function showReview(r: Review, h: ReviewHandlers, best?: BestNote): void 
   const truth = el('div', 'truth');
   truth.append(el('b', '', r.truth.label), document.createTextNode(` ${r.truth.text}`));
 
+  const people: HTMLElement[] = [];
+  if (r.civilians.length) {
+    const WORD = { safe: 'unhurt', left: 'got clear', hurt: 'injured', killed: 'killed' } as const;
+    const p = el('div', 'truth');
+    p.id = 'civOutcomes';
+    p.append(
+      el('b', '', 'Bystanders'),
+      document.createTextNode(` ${r.civilians.map((c) => `${c.name} ${WORD[c.outcome]}`).join(' · ')}`),
+    );
+    people.push(p);
+  }
+
   const findings = el('div');
   findings.append(el('h2', '', 'Review findings'));
   const ul = el('ul', 'items');
@@ -110,7 +122,7 @@ export function showReview(r: Review, h: ReviewHandlers, best?: BestNote): void 
     'note',
     "The incident video is rebuilt from what you just did: every position, shot and command was logged. Narration is written from templates for now and read by your browser's built-in voice.",
   );
-  inner.append(outcome, stats, truth, findings, actions, note);
+  inner.append(outcome, stats, truth, ...people, findings, actions, note);
   root.append(card);
   root.hidden = false;
   watch.focus();

@@ -6,6 +6,7 @@ import { driverSay, dropGun, setState } from './driver/actions';
 import { endMission } from './mission';
 import { shotPush, startRagdoll } from './ragdoll/control';
 import type { World } from './types';
+import { damageCivilian } from './civilians/ai';
 
 export const officerEye = (w: World): Vec3 => eyeOf(w.officer);
 export const officerForward = (w: World): Vec3 => {
@@ -38,6 +39,7 @@ function toHit(h: RayHit | null): Hit {
   if (!h) return null;
   if (h.kind === 'driver')
     return { kind: 'driver', zone: h.zone, part: h.part, local: h.local, p: h.p, n: h.n };
+  if (h.kind === 'civilian') return { kind: 'civilian', id: h.id, zone: h.zone, p: h.p, n: h.n };
   return { kind: 'world', p: h.p, n: h.n };
 }
 
@@ -99,6 +101,18 @@ export function damageDriver(world: World, zone: Zone, hit?: { part: number; dir
   }
 }
 
+function hitCivilian(
+  world: World,
+  id: string,
+  zone: Zone,
+  dmg: number,
+  by: 'officer' | 'driver',
+  weapon: 'pistol' | 'taser' = 'pistol',
+): void {
+  const c = world.civilians.find((x) => x.id === id);
+  if (c && c.state !== 'down') damageCivilian(world, c, zone, dmg, by, weapon);
+}
+
 export function officerHit(world: World): void {
   const o = world.officer;
   const [d0, d1] = world.equipment.suspectPistol.damage;
@@ -146,6 +160,7 @@ export function officerFire(world: World): void {
       hit: toHit(hit),
     });
     if (hit?.kind === 'driver') damageDriver(world, hit.zone, { part: hit.part, dir });
+    else if (hit?.kind === 'civilian') hitCivilian(world, hit.id, hit.zone, gun.damage[hit.zone], 'officer');
   } else if (o.weapon === 2) {
     if (o.taser <= 0) {
       o.nextShot = world.t + 0.25;
@@ -159,6 +174,7 @@ export function officerFire(world: World): void {
     const hit = raycast(world, eye, fwd, tz.range);
     const st = world.driver.state;
     const hitDriver = hit?.kind === 'driver' && st !== 'in_car' && st !== 'cuffed' && st !== 'down';
+    if (hit?.kind === 'civilian') hitCivilian(world, hit.id, 'torso', 0, 'officer', 'taser');
     const r = tz.range;
     const b = hit ? hit.p : { x: eye.x + fwd.x * r, y: eye.y + fwd.y * r, z: eye.z + fwd.z * r };
     world.events.push({ t: world.t, type: 'taser', hit: hitDriver, a: eye, b });
@@ -240,6 +256,10 @@ export function driverFire(world: World): void {
     hit,
   });
   if (hit?.kind === 'officer') officerHit(world);
+  else if (hit?.kind === 'civilian') {
+    const [d0, d1] = sp.damage;
+    hitCivilian(world, hit.id, hit.zone, world.rng.range(d0, d1), 'driver');
+  }
 }
 
 export { noteForce };

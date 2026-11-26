@@ -17,6 +17,8 @@ export type Recording = {
   twists?: string[];
   /** The scenario's objectives (missing in older recordings). Their outcomes are in `events`. */
   objectives?: { id: string; text: string; optional?: boolean }[];
+  /** The call's civilians, same order as each frame's `civilians` (missing in older recordings). */
+  civilians?: { id: string; name: string }[];
 };
 
 export function recordFrame(world: World): void {
@@ -49,6 +51,13 @@ export function recordFrame(world: World): void {
     },
     groundGun: { visible: world.groundGun.visible, pos: { ...world.groundGun.pos }, ry: world.groundGun.ry },
     doors: world.doors.map((d) => d.angle),
+    civilians: world.civilians.map((c) => ({
+      pos: { ...c.pos },
+      yaw: c.yaw,
+      pose: c.pose.slice(),
+      phone: c.phoneOut,
+      gone: c.state === 'gone',
+    })),
   });
 }
 
@@ -66,5 +75,6 @@ export function toRecording(world: World): Recording {
     aided: world.driver.aided,
     twists: [...world.twists],
     objectives: (world.incident.objectives ?? []).map(({ id, text, optional }) => ({ id, text, optional })),
+    civilians: world.civilians.map(({ id, name }) => ({ id, name })),
   };
 }

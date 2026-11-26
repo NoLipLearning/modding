@@ -56,6 +56,21 @@ function collideDriver(world: World): void {
   o.pos.z = d.pos.z + (dz / dist) * min;
 }
 
+/** Standing civilians are solid too. */
+function collideCivilians(world: World): void {
+  const o = world.officer;
+  for (const c of world.civilians) {
+    if (c.state === 'gone' || c.state === 'down') continue;
+    const dx = o.pos.x - c.pos.x;
+    const dz = o.pos.z - c.pos.z;
+    const dist = Math.hypot(dx, dz);
+    const min = OFFICER_RADIUS + DRIVER_RADIUS;
+    if (dist >= min || dist < 1e-6) continue;
+    o.pos.x = c.pos.x + (dx / dist) * min;
+    o.pos.z = c.pos.z + (dz / dist) * min;
+  }
+}
+
 export const OFFICER_RADIUS = 0.35;
 const SPEED = { crouch: 1.3, sprint: 5.7, aim: 1.7, walk: 2.5 };
 
@@ -123,6 +138,7 @@ export function updateOfficerMovement(world: World, input: PlayerInput): void {
   o.pos.x += o.vel.x * DT;
   o.pos.z += o.vel.z * DT;
   collideDriver(world);
+  collideCivilians(world);
   collideDoors(world, o.pos, OFFICER_RADIUS);
   collide(o.pos, OFFICER_RADIUS, levelGeometry(world.level).solids, world.level.bounds);
   updateLean(world, sprint ? 0 : (input.lean ?? 0));

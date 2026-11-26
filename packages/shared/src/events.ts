@@ -1,14 +1,15 @@
 import type { Vec3 } from './math';
-import type { RADIO_IDS, TALK_IDS } from './schemas';
+import type { CivilianBehavior, RADIO_IDS, TALK_IDS } from './schemas';
 
 export type Zone = 'head' | 'torso' | 'arm' | 'leg';
 export type Hit =
   | { kind: 'driver'; zone: Zone; part: number; local: Vec3; p: Vec3; n: Vec3 }
   | { kind: 'world'; p: Vec3; n: Vec3 }
+  | { kind: 'civilian'; id: string; zone: Zone; p: Vec3; n: Vec3 }
   | { kind: 'officer' }
   | null;
 
-export type Who = 'dispatch' | 'officer' | 'driver';
+export type Who = 'dispatch' | 'officer' | 'driver' | 'civilian';
 /** Orders the officer can shout. */
 export type OrderId =
   | 'out'
@@ -21,7 +22,10 @@ export type OrderId =
   | 'knees'
   | 'ground'
   | 'drop'
-  | 'behind';
+  | 'behind'
+  | 'comeHere'
+  | 'leave'
+  | 'getBack';
 /** Questions and talk. */
 export type TalkId = (typeof TALK_IDS)[number];
 export type RestrainId = 'search' | 'cuff';
@@ -40,7 +44,8 @@ export type SimEvent =
   | E<'twist', { id: TwistId | 'panic' | 'anger'; text: string }>
   | E<'search', { found: 'gun' | null }>
   | E<'aggression', { reason: string }>
-  | E<'speak', { who: Who; text: string }>
+  /** `civ`: which civilian is talking when `who` is 'civilian'. */
+  | E<'speak', { who: Who; text: string; civ?: string }>
   | E<'exit'>
   | E<'reach'>
   | E<'reveal', { item: 'gun' | 'phone' }>
@@ -72,6 +77,12 @@ export type SimEvent =
   | E<'takedown', { ok: boolean }>
   | E<'cuffed'>
   | E<'secured'>
+  | E<'civilian', { id: string; behavior: CivilianBehavior }>
+  | E<
+      'civilianHit',
+      { id: string; zone: Zone; dead: boolean; by: 'officer' | 'driver'; weapon: 'pistol' | 'taser' }
+    >
+  | E<'civilianLeft', { id: string }>
   | E<'door', { id: string; open: boolean; how?: 'peek' | 'kick' }>
   | E<'doorLocked', { id: string }>
   | E<'roomCleared', { id: string; name: string }>
@@ -114,6 +125,9 @@ export const SIM_EVENT_TYPES = [
   'takedown',
   'cuffed',
   'secured',
+  'civilian',
+  'civilianHit',
+  'civilianLeft',
   'door',
   'doorLocked',
   'roomCleared',

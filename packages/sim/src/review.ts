@@ -22,6 +22,10 @@ export type Review = {
   driverShots: number;
   /** Scenario objectives and how each ended ('open' = optional, never done). */
   objectives: { id: string; text: string; status: 'done' | 'failed' | 'open' }[];
+  /** How each civilian came out of it. */
+  civilians: { id: string; name: string; outcome: 'safe' | 'left' | 'hurt' | 'killed' }[];
+  /** Rounds or taser darts that hit a civilian. */
+  civiliansHitByOfficer: number;
 };
 
 type Shot = Extract<SimEvent, { type: 'shot' }>;
@@ -123,6 +127,17 @@ export function computeReview(rec: Recording): Review {
     const reasons = [...new Set(aggro.map((e) => (e.type === 'aggression' ? e.reason : '')))].join('; ');
     add(`Over-aggressive (${reasons})`, -Math.min(15, aggro.length * 5));
   }
+  // Civilians: the officer's rounds and darts must never find them.
+  const civName = (id: string) => rec.civilians?.find((c) => c.id === id)?.name.toLowerCase() ?? 'bystander';
+  const civHits = ev.filter((e): e is Extract<SimEvent, { type: 'civilianHit' }> => e.type === 'civilianHit');
+  const byOfficer = civHits.filter((e) => e.by === 'officer');
+  for (const e of byOfficer)
+    if (e.weapon === 'pistol') add(`Shot a bystander (${civName(e.id)})`, -45);
+    else add(`Tased a bystander (${civName(e.id)})`, -20);
+  for (const e of civHits.filter((x) => x.by === 'driver'))
+    add(`The suspect hurt a bystander (${civName(e.id)})`, -10);
+  const left = ev.filter((e) => e.type === 'civilianLeft').length;
+  if (left) add(`Got ${plural(left, 'bystander')} out of harm's way`, Math.min(6, left * 3));
   if (has('drop')) {
     if (has('secured')) add("Suspect's weapon secured", 5);
     else add('Dropped weapon left unsecured', -5);
@@ -130,14 +145,15 @@ export function computeReview(rec: Recording): Review {
   score = Math.max(0, Math.min(100, Math.round(score)));
   let grade: Grade =
     score >= 95 ? 'S' : score >= 85 ? 'A' : score >= 70 ? 'B' : score >= 55 ? 'C' : score >= 40 ? 'D' : 'F';
-  if (unjust.length && 'SABC'.includes(grade)) grade = 'D';
+  if ((unjust.length || byOfficer.some((e) => e.weapon === 'pistol')) && 'SABC'.includes(grade)) grade = 'D';
   if (offDown) grade = 'F';
   const forceUsed = oShots.length > 0 || has('taser') || has('takedown');
-  const verdict: Review['verdict'] = unjust.length
-    ? { text: 'Use of force: outside policy', tone: 'bad' }
-    : forceUsed
-      ? { text: 'Use of force: within policy', tone: 'ok' }
-      : { text: 'No force used', tone: 'none' };
+  const verdict: Review['verdict'] =
+    unjust.length || byOfficer.some((e) => e.weapon === 'pistol')
+      ? { text: 'Use of force: outside policy', tone: 'bad' }
+      : forceUsed
+        ? { text: 'Use of force: within policy', tone: 'ok' }
+        : { text: 'No force used', tone: 'none' };
 
   return {
     score,
@@ -157,6 +173,18 @@ export function computeReview(rec: Recording): Review {
     cuffed,
     unjustified: unjust.length,
     driverShots: dShots.length,
+    civiliansHitByOfficer: byOfficer.length,
+    civilians: (rec.civilians ?? []).map(({ id, name }) => {
+      const hit = civHits.filter((e) => e.id === id);
+      const outcome = hit.some((e) => e.dead)
+        ? ('killed' as const)
+        : hit.length
+          ? ('hurt' as const)
+          : ev.some((e) => e.type === 'civilianLeft' && e.id === id)
+            ? ('left' as const)
+            : ('safe' as const);
+      return { id, name, outcome };
+    }),
     objectives: (rec.objectives ?? []).map(({ id, text }) => {
       const e = ev.find((x) => x.type === 'objective' && x.id === id);
       return { id, text, status: e?.type === 'objective' ? e.status : ('open' as const) };

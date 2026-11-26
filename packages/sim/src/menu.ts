@@ -9,7 +9,20 @@ import {
 } from '@ci/shared';
 import { canSearch } from './commands';
 import { canCuff } from './interactions';
-import type { DriverState, World } from './types';
+import type { Civilian, DriverState, World } from './types';
+import { commandTarget } from './civilians/target';
+
+/** What a civilian you're facing looks like they're doing. */
+function civCues(c: Civilian): string[] {
+  const out = [c.name.toUpperCase()];
+  if (c.phoneOut) out.push('filming');
+  if (c.state === 'argue') out.push('arguing');
+  if (c.state === 'handsUp') out.push('hands up');
+  if (c.state === 'cower' || c.state === 'kneel') out.push('down low');
+  if (c.state === 'walk') out.push(c.goal === 'flee' ? 'running' : 'moving');
+  if (c.scared && c.state !== 'walk') out.push('scared');
+  return out;
+}
 
 /** Top-level orders that make sense for each driver state, most useful first. */
 const ORDERS: Record<DriverState, OrderId[]> = {
@@ -38,7 +51,17 @@ export const radioFor = (w: World): readonly RadioId[] => w.incident.radio ?? RA
 
 /** Orders shown on the top wheel right now (at most 5, leaving room for Talk / Restrain / Radio). */
 export function availableOrders(w: World): OrderId[] {
+  if (commandTarget(w).kind === 'civilian') return [...CIV_ORDERS];
   return ORDERS[w.driver.state].slice(0, 5);
+}
+
+/** Orders for a bystander you're facing. */
+const CIV_ORDERS: readonly OrderId[] = ['leave', 'comeHere', 'getBack', 'hands', 'ground'];
+
+/** Name of the person an order would go to right now (the suspect is just "suspect"). */
+export function targetName(w: World): string | null {
+  const t = commandTarget(w);
+  return t.kind === 'civilian' ? t.civ.name : null;
 }
 
 /** Whether a wheel slice would do anything now (greyed out if not). */
@@ -51,6 +74,8 @@ export function commandEnabled(w: World, id: CommandId): boolean {
 
 /** The best single order for the moment: what a tap of Q gives. */
 export function smartDefault(w: World): CommandId | null {
+  const t = commandTarget(w);
+  if (t.kind === 'civilian') return t.civ.state === 'walk' ? null : 'leave';
   const d = w.driver;
   const searched = w.proc.searchedAt >= 0;
   if (!w.officer.alive) return null;
@@ -82,6 +107,8 @@ export function smartDefault(w: World): CommandId | null {
 
 /** What the officer can see: shown in the hint bar. Never the hidden numbers. */
 export function visibleCues(w: World): string[] {
+  const t = commandTarget(w);
+  if (t.kind === 'civilian') return civCues(t.civ);
   const d = w.driver;
   const m = d.mood;
   const out: string[] = [];

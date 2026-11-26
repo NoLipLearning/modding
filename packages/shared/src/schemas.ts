@@ -233,6 +233,30 @@ export const TriggerSchema = z.object({
 });
 export type Trigger = z.infer<typeof TriggerSchema>;
 
+export const CIVILIAN_BEHAVIORS = ['calm', 'panic', 'freeze', 'film', 'refuse'] as const;
+const CivBehaviorS = z.enum(CIVILIAN_BEHAVIORS);
+export type CivilianBehavior = z.infer<typeof CivBehaviorS>;
+const HexS = z.number().int().min(0).max(0xffffff);
+/**
+ * A bystander, victim or witness. How they act is rolled from `odds` (or pinned to `asHappened`):
+ * calm (does what you say), panic (runs for the exit when things get loud), freeze (hands up, stays
+ * put), film (records you, slow to leave), refuse (argues, won't leave until told several times).
+ */
+export const CivilianSchema = z.object({
+  id: z.string(),
+  /** Shown in captions and the review ("Neighbor", "Caller"). */
+  name: z.string(),
+  /** Level point they start at, and the one they walk to when told to leave. */
+  start: z.string(),
+  exit: z.string(),
+  odds: z
+    .record(CivBehaviorS, z.number().min(0))
+    .refine((o) => Math.abs(Object.values(o).reduce((a, b) => a + b, 0) - 1) < 1e-6, 'odds must sum to 1'),
+  asHappened: CivBehaviorS,
+  look: z.object({ skin: HexS, top: HexS, bottom: HexS, hair: HexS }).optional(),
+});
+export type CivilianDef = z.infer<typeof CivilianSchema>;
+
 export const IncidentSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -277,6 +301,8 @@ export const IncidentSchema = z.object({
   /** Questions and radio calls offered on the wheel for this call (default: all). */
   talk: z.array(z.enum(TALK_IDS)).min(1).optional(),
   radio: z.array(z.enum(RADIO_IDS)).min(1).optional(),
+  /** Other people at the call. */
+  civilians: z.array(CivilianSchema).optional(),
   /** What the officer is asked to do; shown on the HUD and graded on the review. */
   objectives: z.array(ObjectiveSchema).optional(),
   /** Scripted reactions: when the condition first holds, run the actions once. */
