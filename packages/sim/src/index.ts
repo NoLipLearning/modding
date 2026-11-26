@@ -1,4 +1,5 @@
 export * from './types';
+export { DEFAULT_EQUIPMENT } from './equipment';
 export { createRng, type Rng } from './rng';
 export { createWorld, emptyInput, step, stateHash } from './world';
 export { collide, OFFICER_RADIUS } from './player';

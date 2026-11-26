@@ -44,9 +44,9 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   const reloading = w.t < o.reloadUntil;
   const label =
     o.weapon === 1
-      ? `PISTOL  ${reloading ? 'RELOADING' : `${o.ammo} / 15`}  ·  ${o.mags} MAGS`
+      ? `PISTOL  ${reloading ? 'RELOADING' : `${o.ammo} / ${w.equipment.pistol.magSize}`}  ·  ${o.mags} MAGS`
       : o.weapon === 2
-        ? `TASER  ${o.taser ? 'READY' : reloading ? 'RELOADING' : 'EMPTY · R'}`
+        ? `TASER  ${o.taser ? 'READY' : reloading ? 'RELOADING' : o.taserSpares ? 'EMPTY · R' : 'EMPTY'}  ·  ${o.taserSpares} SPARE`
         : 'HOLSTERED';
   txt(ctx, label, 34, H - 34, 14, 'rgba(255,255,255,.8)');
   if (o.hp < 100 && o.alive) txt(ctx, 'INJURED', 34, H - 56, 14, '#ff8a84');

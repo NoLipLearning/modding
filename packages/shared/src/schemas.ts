@@ -88,6 +88,41 @@ export const RagdollStylesSchema = z.object({
   ridiculous: RagdollStyleSchema,
 });
 
+const Pair = z.tuple([z.number(), z.number()]);
+/** Weapon and equipment numbers, as data (content/equipment/*.json). */
+export const EquipmentSchema = z.object({
+  pistol: z.object({
+    magSize: z.number().int().positive(),
+    mags: z.number().int().min(0),
+    fireInterval: z.number().positive(),
+    reloadTime: z.number().positive(),
+    reloadReadyAt: z.number().positive(),
+    spreadHip: z.number().min(0),
+    spreadAim: z.number().min(0),
+    spreadMove: z.number().min(0),
+    range: z.number().positive(),
+    damage: z.object({ head: z.number(), torso: z.number(), arm: z.number(), leg: z.number() }),
+  }),
+  taser: z.object({
+    spareCartridges: z.number().int().min(0),
+    range: z.number().positive(),
+    fireInterval: z.number().positive(),
+    reloadTime: z.number().positive(),
+    reloadReadyAt: z.number().positive(),
+    tasedFor: z.number().positive(),
+  }),
+  suspectPistol: z.object({
+    damage: Pair,
+    fireInterval: Pair,
+    baseHit: z.number(),
+    hitFalloff: z.number(),
+    movingPenalty: z.number(),
+    crouchPenalty: z.number(),
+    hitRange: Pair,
+  }),
+});
+export type Equipment = z.infer<typeof EquipmentSchema>;
+
 export type RagdollStyle = z.infer<typeof RagdollStyleSchema>;
 export type RagdollStyleName = keyof z.infer<typeof RagdollStylesSchema>;
 export type Aabb2 = z.infer<typeof Aabb2S>;

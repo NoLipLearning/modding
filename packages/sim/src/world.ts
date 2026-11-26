@@ -1,4 +1,5 @@
-import type { Incident, Intent, Level } from '@ci/shared';
+import type { Equipment, Incident, Intent, Level } from '@ci/shared';
+import { DEFAULT_EQUIPMENT } from './equipment';
 import { createRng } from './rng';
 import { updateOfficerMovement } from './player';
 import { POSES } from './skeleton';
@@ -22,7 +23,7 @@ function rollIntent(world: World): Intent {
   return r < fight ? 'fight' : r < fight + comply ? 'comply' : 'flee';
 }
 
-function newOfficer(level: Level): Officer {
+function newOfficer(level: Level, eq: Equipment): Officer {
   return {
     pos: { ...level.points.playerStart },
     vel: { x: 0, y: 0, z: 0 },
@@ -32,9 +33,10 @@ function newOfficer(level: Level): Officer {
     hp: 100,
     alive: true,
     weapon: 1,
-    ammo: 15,
-    mags: 3,
+    ammo: eq.pistol.magSize,
+    mags: eq.pistol.mags,
     taser: 1,
+    taserSpares: eq.taser.spareCartridges,
     aimBlend: 0,
     recoil: 0,
     nextShot: 0,
@@ -100,6 +102,7 @@ function newDriver(level: Level): Driver {
 }
 
 export function createWorld(level: Level, incident: Incident, opts: WorldOpts): World {
+  const equipment = opts.equipment ?? DEFAULT_EQUIPMENT;
   const world: World = {
     t: 0,
     tick: 0,
@@ -109,8 +112,9 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     level,
     incident,
     opts,
+    equipment,
     intent0: 'comply',
-    officer: newOfficer(level),
+    officer: newOfficer(level, equipment),
     driver: newDriver(level),
     groundGun: { visible: false, pos: { x: 0, y: 0, z: 0 }, ry: 0 },
     events: [],

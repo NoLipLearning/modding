@@ -8,7 +8,7 @@ import {
   type TwistMode,
   type World,
 } from '@ci/sim';
-import { INCIDENT, LEVEL, RAGDOLL_STYLES } from './content';
+import { EQUIPMENT, INCIDENT, LEVEL, RAGDOLL_STYLES } from './content';
 import { createRenderer, shadowMapSize } from './render/renderer';
 import { createWorldViews } from './views';
 import { bindMenu } from './ui/menu';
@@ -69,6 +69,7 @@ export function createApp(screen: HTMLCanvasElement) {
       driverMode,
       twists: o.twists ?? (driverMode === 'asHappened' ? 'asHappened' : 'random'),
       ragdoll: RAGDOLL_STYLES[settings.ragdoll],
+      equipment: EQUIPMENT,
     });
     renderer.resetExposure();
     play.start(world);

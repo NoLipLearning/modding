@@ -148,7 +148,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       d.fireCd -= DT;
       if (d.fireCd <= 0 && o.alive && d.flinch <= 0) {
         hooks.fire(world);
-        d.fireCd = world.rng.range(0.75, 1.4);
+        const [f0, f1] = world.equipment.suspectPistol.fireInterval;
+        d.fireCd = world.rng.range(f0, f1);
       }
       break;
     case 'hands_up':
@@ -204,7 +205,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     case 'tased':
       target = d.t < 0.6 ? POSES.tased : POSES.prone;
       poseRate = d.t < 0.6 ? 20 : 9;
-      if (d.t > 5.5) {
+      if (d.t > world.equipment.taser.tasedFor) {
         setState(world, 'prone');
         d.compliance = 100;
       }

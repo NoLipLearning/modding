@@ -1,4 +1,14 @@
-import type { CommandId, Incident, Intent, Level, RagdollStyle, SimEvent, TwistId, Vec3 } from '@ci/shared';
+import type {
+  CommandId,
+  Equipment,
+  Incident,
+  Intent,
+  Level,
+  RagdollStyle,
+  SimEvent,
+  TwistId,
+  Vec3,
+} from '@ci/shared';
 import type { Ragdoll } from './ragdoll/body';
 import type { Rng } from './rng';
 
@@ -29,7 +39,14 @@ export type PlayerInput = {
 export type DriverMode = 'random' | 'asHappened' | Intent;
 /** 'random' rolls twists from the incident's odds; omitted means none (keeps scripted tests exact). */
 export type TwistMode = 'random' | 'asHappened' | 'none' | TwistId[];
-export type WorldOpts = { seed: number; driverMode: DriverMode; ragdoll?: RagdollStyle; twists?: TwistMode };
+export type WorldOpts = {
+  seed: number;
+  driverMode: DriverMode;
+  ragdoll?: RagdollStyle;
+  twists?: TwistMode;
+  /** Weapon numbers; defaults to content/equipment/default.json. */
+  equipment?: Equipment;
+};
 
 /** The suspect's hidden state (0-100). Never shown directly; the hint bar shows visible cues. */
 export type Mood = { fear: number; anger: number; panic: number; deception: number };
@@ -62,6 +79,8 @@ export type Officer = {
   ammo: number;
   mags: number;
   taser: number;
+  /** Spare taser cartridges on the belt. */
+  taserSpares: number;
   aimBlend: number;
   recoil: number;
   nextShot: number;
@@ -200,6 +219,7 @@ export type World = {
   level: Level;
   incident: Incident;
   opts: WorldOpts;
+  equipment: Equipment;
   /** Driver intent as rolled at creation. */
   intent0: Intent;
   officer: Officer;
