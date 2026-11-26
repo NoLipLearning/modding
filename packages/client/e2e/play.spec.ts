@@ -100,11 +100,12 @@ test('if the mouse cannot be locked the game still runs and arrow keys aim', asy
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
   await page.locator('#screen').click();
   const yaw0 = await page.evaluate(() => window.__ci.world().officer.yaw);
-  // Hold the key until the view turns: slow CI machines can take a while to draw the first frames.
+  // Hold the key until the view turns. The turn needs real frames, and CI's software GL can take
+  // several seconds to draw each one, so allow a minute.
   await page.keyboard.down('ArrowLeft');
   await expect
     .poll(async () => Math.abs((await page.evaluate(() => window.__ci.world().officer.yaw)) - yaw0), {
-      timeout: 10_000,
+      timeout: 60_000,
     })
     .toBeGreaterThan(0.05);
   await page.keyboard.up('ArrowLeft');
