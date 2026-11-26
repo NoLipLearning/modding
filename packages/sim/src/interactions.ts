@@ -3,6 +3,8 @@ import { driverSay, dropGun, setState } from './driver/actions';
 import { noteForce } from './combat';
 import { endMission } from './mission';
 import { startRagdoll } from './ragdoll/control';
+import { fireTwist, hasTwist } from './driver/twists';
+import { bump } from './driver/mood';
 import { DT, type DriverState, type PlayerInput, type World } from './types';
 
 const TAKEDOWN_CHANCE: Partial<Record<DriverState, number>> = {
@@ -63,6 +65,27 @@ function takedown(world: World): void {
   }
 }
 
+/** Twist: he yanks free mid-cuffing, then runs (if he wanted to) or squares up. */
+function pullAway(world: World): void {
+  const d = world.driver;
+  const o = world.officer;
+  o.cuffProg = 0;
+  o.autoCuff = false;
+  fireTwist(world, 'pullAway');
+  bump(world, 'anger', 20);
+  d.handsBehind = false;
+  d.stayKneel = false;
+  if (d.intent === 'flee' && !d.fledOnce && !d.ragdolled) {
+    d.fledOnce = true;
+    setState(world, 'flee');
+    world.events.push({ t: world.t, type: 'flee' });
+  } else {
+    d.compliance = Math.max(0, d.compliance - 35);
+    if (!d.ragdolled) setState(world, 'standing');
+  }
+  driverSay(world, 'Get off me, man!', true);
+}
+
 export function updateInteractions(world: World, input: PlayerInput): void {
   const o = world.officer;
   const pressed = input.interact && !o.lastInteract;
@@ -74,10 +97,13 @@ export function updateInteractions(world: World, input: PlayerInput): void {
   } else if (pressed && canTakedown(world)) {
     takedown(world);
   }
-  if (input.interact && canCuff(world)) {
-    o.cuffProg += DT / 1.6;
+  if (!canCuff(world)) o.autoCuff = false;
+  if ((input.interact || o.autoCuff) && canCuff(world)) {
+    o.cuffProg += DT / (world.driver.handsBehind ? 1.1 : 1.6);
+    if (o.cuffProg > 0.55 && hasTwist(world, 'pullAway')) return pullAway(world);
     if (o.cuffProg >= 1) {
       o.cuffProg = 0;
+      o.autoCuff = false;
       setState(world, 'cuffed');
       world.events.push({ t: world.t, type: 'cuffed' });
       driverSay(world, 'Man, this is messed up.', true);

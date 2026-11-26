@@ -5,6 +5,7 @@ import { DT, type DriverState, type World } from '../types';
 import { LINES } from './lines';
 import { aimedAtDriver, driverSay, dropPhone, setState, startExit } from './actions';
 import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
+import { fireTwist } from './twists';
 
 export type DriverHooks = { fire(world: World): void };
 
@@ -71,7 +72,15 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       target = POSES.sit;
       d.pos = { ...pts.driverSeat };
       yawT = 0;
-      if (world.t > d.exitAt || dist2d(o.pos, pts.driverDoor) < 2.6) startExit(world);
+      if (world.t > d.exitAt) startExit(world);
+      else if (dist2d(o.pos, pts.driverDoor) < 2.6) {
+        // Twist: a staller stays put when you walk up, until the stop is explained or ordered twice.
+        if (!world.twists.includes('stall') || world.proc.explained || d.stallOuts >= 2) startExit(world);
+        else if (!world.twistsFired.includes('stall')) {
+          fireTwist(world, 'stall');
+          driverSay(world, world.rng.pick(LINES.stall), true);
+        }
+      }
       break;
     case 'exiting': {
       target = d.t < 0.6 ? POSES.sit : POSES.idle;
@@ -150,7 +159,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       break;
     case 'kneeling':
       target = POSES.kneel;
-      if (d.t > 1.7) setState(world, 'prone');
+      if (d.t > 1.7 && !d.stayKneel) setState(world, 'prone');
       break;
     case 'prone':
       target = POSES.prone;

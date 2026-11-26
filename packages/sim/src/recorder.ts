@@ -10,6 +10,8 @@ export type Recording = {
   /** The driver's intent as rolled at the start (it can change mid-call, e.g. after surrendering). */
   intent: Intent;
   aided: boolean;
+  /** Twists rolled for this run (empty for older recordings). */
+  twists?: string[];
 };
 
 export function recordFrame(world: World): void {
@@ -53,5 +55,6 @@ export function toRecording(world: World): Recording {
     duration: last ? last.t : 0,
     intent: world.intent0,
     aided: world.driver.aided,
+    twists: [...world.twists],
   };
 }

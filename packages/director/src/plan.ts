@@ -46,6 +46,8 @@ const NOTABLE: readonly SimEvent['type'][] = [
   'radio',
   'fall',
   'kneel',
+  'twist',
+  'search',
 ];
 
 type Draft = Omit<Freeze, 'hold'>;
@@ -67,7 +69,8 @@ function summaryLines(rec: Recording, r: Review): string[] {
     );
   if (r.fled) sum.push('The driver escaped on foot and remains at large.');
   if (r.cuffed && !r.injured) sum.push('The driver was taken into custody without injury.');
-  if (rec.intent === 'fight') sum.push('A loaded handgun was recovered.');
+  if (rec.intent === 'fight' || rec.twists?.includes('waistband'))
+    sum.push('A loaded handgun was recovered.');
   else if (ev.some((e) => e.type === 'reveal' && e.item === 'phone'))
     sum.push("No weapon was recovered. The object in the driver's hand was a cell phone.");
   else sum.push('No weapon was recovered.');
@@ -110,7 +113,19 @@ export function buildPlan(rec: Recording, review: Review, introText: string): Vi
       label: 'DRIVER EXITS VEHICLE',
       text: `At ${spokenClock(exit.t)}, the driver steps out of the vehicle.`,
     });
-  const cmd = first('cmd');
+  for (const tw of ev) {
+    if (tw.type === 'twist') vo.push({ t: tw.t, text: tw.text });
+  }
+  const sg = first('search', (e) => e.found === 'gun');
+  if (sg)
+    fz.push({
+      t: sg.t + 0.3,
+      target: 'chest',
+      color: RED,
+      label: 'HANDGUN FOUND',
+      text: "During the pat-down, the officer finds a handgun in the driver's waistband.",
+    });
+  const cmd = first('cmd', (e) => e.group !== 'radio');
   if (cmd) vo.push({ t: cmd.t, text: 'The officer gives verbal commands.' });
   const reach = first('reach');
   if (reach)

@@ -10,6 +10,8 @@ test('with a silent speech engine the video still plays through to the end card'
   page,
   errors,
 }) => {
+  // Steps the whole video synchronously; shared CI runners need longer than the default.
+  test.setTimeout(300_000);
   await openGame(page, silentSpeech);
   await armedRun(page);
   await page.getByRole('button', { name: 'Watch incident video' }).click();

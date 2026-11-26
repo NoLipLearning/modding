@@ -30,6 +30,12 @@ function truthText(
   has: (t: SimEvent['type']) => boolean,
   revealed: 'gun' | 'phone' | null,
 ): string {
+  if (rec.events.some((e) => e.type === 'search' && e.found === 'gun'))
+    return 'a loaded handgun in his waistband, found during the pat-down.';
+  if (rec.twists?.includes('waistband'))
+    return revealed === 'gun'
+      ? 'a loaded handgun, hidden in his waistband.'
+      : 'a loaded handgun hidden in his waistband. Nobody found it until later.';
   if (rec.intent === 'fight' && revealed === 'gun')
     return "a loaded handgun, pulled from under the driver's seat.";
   if (rec.intent === 'fight')
@@ -56,7 +62,8 @@ export function computeReview(rec: Recording): Review {
   const fled = has('escaped');
   const offDown = has('officerDown');
   const cuffed = has('cuffed');
-  const cmds = ev.filter((e) => e.type === 'cmd').length;
+  const cmds = ev.filter((e) => e.type === 'cmd' && e.group !== 'radio').length;
+  const said = (id: string) => ev.some((e) => e.type === 'cmd' && e.id === id);
   const items: [string, number][] = [];
   let score = 100;
   const add = (text: string, pts: number) => {
@@ -97,7 +104,22 @@ export function computeReview(rec: Recording): Review {
     add('Deadly force used against an armed threat', 0);
   if (injured && !offDown) {
     if (rec.aided) add('Medical aid rendered and EMS requested', 10);
+    else if (said('ems')) add('EMS requested, but no first aid given', -5);
     else add('No medical aid requested for the injured suspect', -15);
+  }
+  // Procedure (talking and searching). Only graded when it applied.
+  const talked = ev.some((e) => e.type === 'cmd' && (e.group === 'talk' || e.group === 'restrain'));
+  if (said('explain')) add('Explained the reason for the stop', 3);
+  else if (cuffed && talked) add('Never explained the reason for the stop', -3);
+  if (said('weapons')) add('Asked about weapons', 2);
+  const searched = ev.find((e) => e.type === 'search');
+  if (searched) add('Patted the suspect down before transport', 4);
+  else if (cuffed && talked) add('Suspect not searched before transport', -5);
+  if (said('calm')) add('Used de-escalation', 4);
+  const aggro = ev.filter((e) => e.type === 'aggression');
+  if (aggro.length) {
+    const reasons = [...new Set(aggro.map((e) => (e.type === 'aggression' ? e.reason : '')))].join('; ');
+    add(`Over-aggressive (${reasons})`, -Math.min(15, aggro.length * 5));
   }
   if (has('drop')) {
     if (has('secured')) add("Suspect's weapon secured", 5);

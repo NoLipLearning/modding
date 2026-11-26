@@ -1,0 +1,192 @@
+import type { CommandId } from '@ci/shared';
+import { availableOrders, commandEnabled, COMMANDS, RADIO, RESTRAIN, TALK, type World } from '@ci/sim';
+import { W, H } from '../render/renderer';
+import { DISPLAY, txt } from './draw';
+
+export type WheelPage = 'top' | 'talk' | 'restrain' | 'radio';
+export type Slice =
+  | { kind: 'cmd'; id: CommandId; label: string; enabled: boolean }
+  | { kind: 'page'; page: WheelPage; label: string; enabled: boolean };
+
+const PAGE_LABEL: Record<Exclude<WheelPage, 'top'>, string> = {
+  talk: 'Talk ›',
+  restrain: 'Restrain ›',
+  radio: 'Radio ›',
+};
+export const WHEEL_RADIUS = 210;
+const INNER = 62;
+const DWELL = 0.35;
+
+const cmdSlice = (w: World, id: CommandId): Slice => ({
+  kind: 'cmd',
+  id,
+  label: COMMANDS[id].label,
+  enabled: commandEnabled(w, id),
+});
+
+/** The slices of one wheel page, in clockwise order from the top. */
+export function slices(w: World, page: WheelPage): Slice[] {
+  const back: Slice = { kind: 'page', page: 'top', label: '‹ Back', enabled: true };
+  if (page === 'talk') return [...TALK.map((id) => cmdSlice(w, id)), back];
+  if (page === 'restrain') return [...RESTRAIN.map((id) => cmdSlice(w, id)), back];
+  if (page === 'radio') return [...RADIO.map((id) => cmdSlice(w, id)), back];
+  const pages = (['talk', 'restrain', 'radio'] as const).map((p): Slice => ({
+    kind: 'page',
+    page: p,
+    label: PAGE_LABEL[p],
+    enabled: true,
+  }));
+  return [...availableOrders(w).map((id) => cmdSlice(w, id)), ...pages];
+}
+
+/** Which slice the cursor points at (null in the dead zone). */
+export function pickSlice(n: number, x: number, y: number): number | null {
+  if (n === 0 || Math.hypot(x, y) < 30) return null;
+  const a = (Math.atan2(x, -y) + Math.PI * 2) % (Math.PI * 2);
+  return Math.round(a / ((Math.PI * 2) / n)) % n;
+}
+
+/** Radial order wheel state: which page is open, the cursor, and the dwell timer for sub-wheels. */
+export function createWheel() {
+  let open = false;
+  let page: WheelPage = 'top';
+  let cx = 0;
+  let cy = 0;
+  let hover: number | null = null;
+  let dwell = 0;
+  /** Set once the player moves the cursor or changes page; an untouched wheel releases as a tap. */
+  let touched = false;
+
+  const resetCursor = () => {
+    cx = 0;
+    cy = 0;
+    hover = null;
+    dwell = 0;
+  };
+  /** Takes a slice: a command comes back to be issued, a page switches the wheel. */
+  const take = (w: World, i: number | null): CommandId | null => {
+    if (i === null) return null;
+    const s = slices(w, page)[i];
+    if (!s || !s.enabled) return null;
+    if (s.kind === 'page') {
+      touched = true;
+      page = s.page;
+      resetCursor();
+      return null;
+    }
+    open = false;
+    return s.id;
+  };
+
+  return {
+    get open() {
+      return open;
+    },
+    get page() {
+      return page;
+    },
+    get hover() {
+      return hover;
+    },
+    get touched() {
+      return touched;
+    },
+    show() {
+      open = true;
+      touched = false;
+      page = 'top';
+      resetCursor();
+    },
+    close() {
+      open = false;
+    },
+    move(dx: number, dy: number) {
+      if (dx || dy) touched = true;
+      cx += dx;
+      cy += dy;
+      const l = Math.hypot(cx, cy);
+      if (l > 120) {
+        cx = (cx / l) * 120;
+        cy = (cy / l) * 120;
+      }
+    },
+    /** Per-frame: updates the hovered slice and opens a sub-wheel after a short dwell. */
+    update(w: World, dt: number) {
+      if (!open) return;
+      const list = slices(w, page);
+      const h = pickSlice(list.length, cx, cy);
+      if (h !== hover) {
+        hover = h;
+        dwell = 0;
+      }
+      const s = h === null ? undefined : list[h];
+      if (s?.kind === 'page' && s.enabled) {
+        dwell += dt;
+        if (dwell > DWELL) take(w, h);
+      }
+    },
+    /** Click or number key: picks a slice. */
+    select(w: World, i?: number): CommandId | null {
+      return take(w, i ?? hover);
+    },
+    /** Q released: issues the hovered command, or closes. */
+    release(w: World): CommandId | null {
+      const list = slices(w, page);
+      const s = hover === null ? undefined : list[hover];
+      open = false;
+      return s?.kind === 'cmd' && s.enabled ? s.id : null;
+    },
+  };
+}
+export type Wheel = ReturnType<typeof createWheel>;
+
+/** Draws the wheel in the centre of the screen. */
+export function drawWheel(ctx: CanvasRenderingContext2D, w: World, wheel: Wheel): void {
+  if (!wheel.open) return;
+  const list = slices(w, wheel.page);
+  const n = list.length;
+  const cx = W / 2;
+  const cy = H / 2;
+  const step = (Math.PI * 2) / n;
+  ctx.save();
+  ctx.fillStyle = 'rgba(0,0,0,.28)';
+  ctx.fillRect(0, 0, W, H);
+  list.forEach((s, i) => {
+    const a0 = -Math.PI / 2 + i * step - step / 2;
+    const a1 = a0 + step;
+    const on = wheel.hover === i;
+    ctx.beginPath();
+    ctx.arc(cx, cy, WHEEL_RADIUS, a0 + 0.015, a1 - 0.015);
+    ctx.arc(cx, cy, INNER, a1 - 0.04, a0 + 0.04, true);
+    ctx.closePath();
+    ctx.fillStyle = !s.enabled
+      ? 'rgba(20,20,20,.55)'
+      : on
+        ? 'rgba(235,238,242,.92)'
+        : s.kind === 'page'
+          ? 'rgba(40,58,82,.78)'
+          : 'rgba(18,22,28,.78)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.18)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    const mid = a0 + step / 2;
+    const r = (WHEEL_RADIUS + INNER) / 2 + 6;
+    const tx = cx + Math.cos(mid) * r;
+    const ty = cy + Math.sin(mid) * r;
+    const color = !s.enabled ? 'rgba(255,255,255,.35)' : on ? '#0b0d10' : '#f2f2f2';
+    ctx.font = `700 19px ${DISPLAY}`;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = color;
+    ctx.fillText(s.label, tx, ty + 6);
+    ctx.font = `600 12px "IBM Plex Mono",monospace`;
+    ctx.fillStyle = on ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.45)';
+    ctx.fillText(String(i + 1), tx, ty - 14);
+  });
+  const title = wheel.page === 'top' ? 'ORDERS' : wheel.page.toUpperCase();
+  txt(ctx, title, cx, cy + 6, 17, '#ffffff', 'center', DISPLAY, '700');
+  const h = wheel.hover === null ? undefined : list[wheel.hover];
+  const hint = h?.kind === 'cmd' ? `"${COMMANDS[h.id].text}"` : 'Release Q to give the order · 1-8 pick';
+  txt(ctx, hint, cx, cy - WHEEL_RADIUS - 22, 16, '#e8e8e8', 'center');
+  ctx.restore();
+}

@@ -21,6 +21,7 @@ export type CI = {
   world(): TestWorld;
   mode(): string;
   paused(): boolean;
+  wheel(): { open: boolean; page: string; hover: number | null };
   stats(): { decals: number; events: number };
   videoAdvance(s: number): void;
   driverPelvis(): P3 | null;

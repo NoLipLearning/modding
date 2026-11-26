@@ -1,0 +1,96 @@
+import { expect, openGame, test } from './fixtures';
+
+/** Starts a call with the driver standing near the officer, then lets the page render a bit. */
+async function standingDriver(page: import('@playwright/test').Page) {
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    ci.start({ seed: 2, driverMode: 'comply' });
+    const w = ci.world();
+    w.officer.pos.x = -2.6;
+    w.officer.pos.z = 3.5;
+    w.driver.exitAt = 0;
+    w.driver.beatAt = 999;
+    for (let i = 0; i < 100 && w.driver.state !== 'standing'; i++) ci.advance(0.1);
+  });
+  await page.waitForTimeout(600);
+}
+
+test('holding Q opens the order wheel; a number key gives that order', async ({ page, errors }) => {
+  await openGame(page);
+  await standingDriver(page);
+  await page.keyboard.down('KeyQ');
+  await expect.poll(() => page.evaluate(() => window.__ci.wheel().open)).toBe(true);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'test-results/wheel-orders.png' });
+  await page.keyboard.press('Digit1');
+  await page.keyboard.up('KeyQ');
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        window.__ci.world().events.some((e) => e.type === 'cmd' && (e as { id?: string }).id === 'hands'),
+      ),
+    )
+    .toBe(true);
+  expect(await page.evaluate(() => window.__ci.wheel().open)).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test('the Talk sub-wheel opens from the top wheel and asks a question', async ({ page, errors }) => {
+  await openGame(page);
+  await standingDriver(page);
+  await page.keyboard.down('KeyQ');
+  await expect.poll(() => page.evaluate(() => window.__ci.wheel().open)).toBe(true);
+  // Standing driver: 5 orders, then Talk is slice 6.
+  await page.keyboard.press('Digit6');
+  await expect.poll(() => page.evaluate(() => window.__ci.wheel().page)).toBe('talk');
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'test-results/wheel-talk.png' });
+  await page.keyboard.press('Digit2');
+  await page.keyboard.up('KeyQ');
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        window.__ci.world().events.some((e) => e.type === 'cmd' && (e as { id?: string }).id === 'weapons'),
+      ),
+    )
+    .toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('tapping Q gives the smart default, and the hint bar shows cues', async ({ page, errors }) => {
+  await openGame(page);
+  await standingDriver(page);
+  await page.keyboard.press('KeyQ');
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        window.__ci.world().events.some((e) => e.type === 'cmd' && (e as { id?: string }).id === 'hands'),
+      ),
+    )
+    .toBe(true);
+  expect(await page.evaluate(() => window.__ci.wheel().open)).toBe(false);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/wheel-hintbar.png' });
+  expect(errors).toEqual([]);
+});
+
+test('holding Q and letting go without touching the wheel gives the default order', async ({
+  page,
+  errors,
+}) => {
+  // Same as a tap on a slow machine, where a frame can open the wheel mid-tap.
+  await openGame(page);
+  await standingDriver(page);
+  await page.keyboard.down('KeyQ');
+  await expect.poll(() => page.evaluate(() => window.__ci.wheel().open)).toBe(true);
+  await page.waitForTimeout(500);
+  await page.keyboard.up('KeyQ');
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        window.__ci.world().events.some((e) => e.type === 'cmd' && (e as { id?: string }).id === 'hands'),
+      ),
+    )
+    .toBe(true);
+  expect(errors).toEqual([]);
+});

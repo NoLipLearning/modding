@@ -1,4 +1,4 @@
-import type { CommandId, Incident, Intent, Level, RagdollStyle, SimEvent, Vec3 } from '@ci/shared';
+import type { CommandId, Incident, Intent, Level, RagdollStyle, SimEvent, TwistId, Vec3 } from '@ci/shared';
 import type { Ragdoll } from './ragdoll/body';
 import type { Rng } from './rng';
 
@@ -25,7 +25,28 @@ export type PlayerInput = {
 };
 
 export type DriverMode = 'random' | 'asHappened' | Intent;
-export type WorldOpts = { seed: number; driverMode: DriverMode; ragdoll?: RagdollStyle };
+/** 'random' rolls twists from the incident's odds; omitted means none (keeps scripted tests exact). */
+export type TwistMode = 'random' | 'asHappened' | 'none' | TwistId[];
+export type WorldOpts = { seed: number; driverMode: DriverMode; ragdoll?: RagdollStyle; twists?: TwistMode };
+
+/** The suspect's hidden state (0-100). Never shown directly; the hint bar shows visible cues. */
+export type Mood = { fear: number; anger: number; panic: number; deception: number };
+
+/** What the officer did that the review grades as procedure. */
+export type Procedure = {
+  explained: boolean;
+  askedWeapons: boolean;
+  searchedAt: number;
+  deescalated: number;
+  aggression: number;
+  emsCalled: boolean;
+  backupCalled: boolean;
+  lastAggroAt: number;
+  aimAggroT: number;
+  lastOrder: string;
+  lastOrderAt: number;
+  orderStreak: number;
+};
 
 export type Officer = {
   pos: Vec3;
@@ -50,6 +71,8 @@ export type Officer = {
   deathT: number;
   lastFire: boolean;
   lastInteract: boolean;
+  /** Cuffing started from the command wheel continues without holding X. */
+  autoCuff: boolean;
 };
 
 export type DriverState =
@@ -106,6 +129,18 @@ export type Driver = {
   prevPose: number[];
   prevPos: Vec3;
   prevYaw: number;
+  mood: Mood;
+  /** "Get on your knees" keeps him kneeling instead of going prone. */
+  stayKneel: boolean;
+  handsBehind: boolean;
+  /** Gun hidden in his waistband (twist), until found or drawn. */
+  waistGun: boolean;
+  /** Time he pulls the waistband gun (0 = not scheduled). */
+  drawAt: number;
+  /** Time a fake surrender turns into a reach (0 = not scheduled). */
+  surrenderAt: number;
+  stallOuts: number;
+  liedAboutCar: boolean;
 };
 
 export type GroundGun = { visible: boolean; pos: Vec3; ry: number };
@@ -166,4 +201,9 @@ export type World = {
   events: SimEvent[];
   mission: Mission;
   frames: Frame[];
+  /** Twists secretly rolled for this run. */
+  twists: TwistId[];
+  /** Twists that have already fired. */
+  twistsFired: TwistId[];
+  proc: Procedure;
 };

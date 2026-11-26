@@ -2,13 +2,19 @@ import { clamp } from '@ci/shared';
 import type { CommandId } from '@ci/shared';
 import { DT, type PlayerInput, type Weapon } from '@ci/sim';
 
-const COMMAND_KEYS: Record<string, CommandId> = { KeyQ: 'hands', KeyE: 'ground', KeyG: 'drop', KeyT: 'out' };
+import type { World } from '@ci/sim';
+import type { Wheel } from './hud/wheel';
+
+/** Holding Q (or the middle mouse button) longer than this opens the wheel; a shorter tap gives the smart default. */
+const HOLD_MS = 180;
+
+export type WheelHooks = { wheel: Wheel; world: () => World | null; smart: () => CommandId | null };
 
 /**
  * Keyboard + mouse → PlayerInput, one per sim tick. Owns the look angles (yaw/pitch).
  * Works without pointer lock (embedded pages often refuse it): unlocked mouse movement and arrow keys still aim.
  */
-export function createInput(canvas: HTMLCanvasElement, sens: () => number) {
+export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: WheelHooks) {
   const keys = new Set<string>();
   let aimHeld = false;
   let yaw = Math.PI;
@@ -20,6 +26,34 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number) {
   const edge = { fire: false, crouch: false, reload: false, light: false, aid: false, clear: false };
   let weapon: Weapon | undefined;
   let command: CommandId | undefined;
+  let qHeld = false;
+  let qAt = 0;
+
+  let shown = false;
+  const wheelDown = (at: number) => {
+    if (qHeld) return;
+    qHeld = true;
+    shown = false;
+    qAt = at;
+  };
+  /**
+   * Q released. A tap gives the smart default. So does opening the wheel and letting go
+   * without touching it (on a slow machine a frame can open the wheel during a tap).
+   * Moving the cursor and releasing in the centre cancels; a slice already picked with a
+   * click or number key closed the wheel, and nothing more is issued.
+   */
+  const wheelUp = () => {
+    if (!qHeld) return;
+    qHeld = false;
+    const w = wh.world();
+    if (!w) return wh.wheel.close();
+    let id: CommandId | null = null;
+    if (!shown || (wh.wheel.open && !wh.wheel.touched && wh.wheel.hover === null)) {
+      wh.wheel.close();
+      id = wh.smart();
+    } else if (wh.wheel.open) id = wh.wheel.release(w);
+    if (id) command = id;
+  };
 
   const locked = () => document.pointerLockElement === canvas;
   const requestLock = () => {
@@ -47,15 +81,28 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number) {
       return;
     }
     if (!locked()) requestLock();
+    if (e.button === 1) {
+      e.preventDefault();
+      wheelDown(e.timeStamp);
+      return;
+    }
+    if (wh.wheel.open) {
+      const w = wh.world();
+      const id = e.button === 0 && w ? wh.wheel.select(w) : null;
+      if (id) command = id;
+      return;
+    }
     if (e.button === 0) edge.fire = true;
     if (e.button === 2) aimHeld = true;
   });
   window.addEventListener('mouseup', (e) => {
     if (e.button === 2) aimHeld = false;
+    if (e.button === 1) wheelUp();
   });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('mousemove', (e) => {
     if (!active || paused) return;
+    if (wh.wheel.open) return wh.wheel.move(e.movementX, e.movementY);
     const s = 0.0022 * sens();
     yaw -= e.movementX * s;
     pitch = clamp(pitch - e.movementY * s, -1.35, 1.35);
@@ -70,8 +117,17 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number) {
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
     keys.add(e.code);
     if (e.repeat || paused) return;
-    const cmd = COMMAND_KEYS[e.code];
-    if (cmd) command = cmd;
+    if (e.code === 'KeyQ') return wheelDown(e.timeStamp);
+    if (wh.wheel.open) {
+      const w = wh.world();
+      const m = /^Digit([1-8])$/.exec(e.code);
+      if (m && w) {
+        const id = wh.wheel.select(w, Number(m[1]) - 1);
+        if (id) command = id;
+      }
+      if (e.code === 'Escape') wh.wheel.close();
+      return;
+    }
     if (e.code === 'Digit1') weapon = 1;
     if (e.code === 'Digit2') weapon = 2;
     if (e.code === 'Digit3') weapon = 0;
@@ -81,9 +137,14 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number) {
     if (e.code === 'KeyH') edge.aid = true;
     if (e.code === 'Enter') edge.clear = true;
   });
-  window.addEventListener('keyup', (e) => keys.delete(e.code));
+  window.addEventListener('keyup', (e) => {
+    keys.delete(e.code);
+    if (e.code === 'KeyQ' && active) wheelUp();
+  });
   window.addEventListener('blur', () => {
     keys.clear();
+    qHeld = false;
+    wh.wheel.close();
     aimHeld = false;
     if (active && lockGranted) paused = true;
   });
@@ -108,12 +169,23 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number) {
       Object.keys(edge).forEach((k) => (edge[k as keyof typeof edge] = false));
       weapon = undefined;
       command = undefined;
+      qHeld = false;
+      wh.wheel.close();
       requestLock();
     },
     end() {
       active = false;
       paused = false;
       if (locked()) document.exitPointerLock();
+    },
+    /** Per frame: opens the wheel once Q has been held long enough. */
+    tick(dt: number) {
+      const w = wh.world();
+      if (qHeld && !shown && performance.now() - qAt > HOLD_MS) {
+        shown = true;
+        wh.wheel.show();
+      }
+      if (w) wh.wheel.update(w, dt);
     },
     /** Recoil kick when the officer fires (the sim owns spread; the client owns where you look). */
     kick(dPitch: number, dYaw: number) {
