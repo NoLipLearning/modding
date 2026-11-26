@@ -44,7 +44,15 @@ export type ServerMsg =
   /** The call (re)starts, or you joined one under way: build the world from `snap`; you are officer `you`. */
   | { t: 'start'; snap: Snapshot; you: number; names: string[] }
   /** One server tick. Add officers for `joins` (in order), then step with `inputs` (one per officer). */
-  | { t: 'tick'; tick: number; inputs: WireInput[]; joins?: string[]; hash?: string }
+  | {
+      t: 'tick';
+      tick: number;
+      inputs: WireInput[];
+      /** Per officer, the last input count (`q`) used so far: the player's inputs after it are still on the way. */
+      acks: number[];
+      joins?: string[];
+      hash?: string;
+    }
   /** A fresh copy of the world after tick `tick`, sent after `resync`. */
   | { t: 'snap'; snap: Snapshot; tick: number }
   | { t: 'end' }
@@ -75,6 +83,8 @@ export type WireInput = {
   ln?: number;
   pk?: 1;
   k?: 1;
+  /** The player's own running count of inputs sent, so they can tell which the server has used. */
+  q?: number;
 };
 
 const round = (v: number) => Math.round(v * 10000) / 10000;
@@ -150,6 +160,7 @@ export const WireInputSchema = z
     ln: unit.optional(),
     pk: one,
     k: one,
+    q: z.number().int().min(0).optional(),
   })
   .strict() as unknown as z.ZodType<WireInput>;
 
@@ -195,6 +206,8 @@ const PRESSES = ['c', 'f', 'r', 'fl', 'i', 'aid', 'cl', 'pk', 'k'] as const;
 export class InputQueue {
   private queue: WireInput[] = [];
   private last: WireInput = { y: 0, p: 0 };
+  /** The highest input count (`q`) taken so far. */
+  acked = 0;
 
   constructor(start?: { yaw: number; pitch: number }) {
     if (start) this.last = { y: round(start.yaw), p: round(start.pitch) };
@@ -213,6 +226,7 @@ export class InputQueue {
     const next = this.queue.shift();
     if (next) {
       this.last = next;
+      if (next.q !== undefined && next.q > this.acked) this.acked = next.q;
       return next;
     }
     return hold(this.last);

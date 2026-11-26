@@ -1,5 +1,15 @@
 import * as THREE from 'three';
-import { DT, emptyInput, isFinished, smartDefault, step, type PlayerInput, type World } from '@ci/sim';
+import {
+  DT,
+  emptyInput,
+  isFinished,
+  smartDefault,
+  step,
+  type Frame,
+  type PlayerInput,
+  type World,
+} from '@ci/sim';
+import type { Coop } from './net/coop';
 import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
 import { surfaceAt, type SimEvent, type Vec3 } from '@ci/shared';
@@ -43,11 +53,67 @@ export function createPlay(d: PlayDeps) {
   let flash = 0;
   let testInput: Partial<PlayerInput> = {};
   let stepPhase = 0;
+  /** Set on a co-op call: the server steps the world, this side only sends inputs. */
+  let net: Coop | null = null;
 
   const loop = createFixedLoop(() => {
-    if (!world || input.paused) return;
+    if (!world) return;
+    if (net) {
+      // Paused on a co-op call: the call goes on, so stand still rather than keep walking.
+      net.sendInput(input.paused ? emptyInput(world, net.me) : { ...input.build(), ...testInput });
+      return;
+    }
+    if (input.paused) return;
     step(world, { ...input.build(), ...testInput });
   });
+
+  /** On a co-op call, whose event this is: true for yours (and for everything on a solo call). */
+  const mine = (e: SimEvent) => !net || (e.oi ?? 0) === net.me;
+  const mateName = (e: SimEvent) => net?.names[e.oi ?? 0] ?? 'Officer';
+  const matePos = (w: World, e: SimEvent): Vec3 => {
+    const o = w.officers[e.oi ?? 0] ?? w.officer;
+    return { ...o.pos, y: 1.3 };
+  };
+  /** A teammate's event: heard where they are, captioned with their name. */
+  function onMateEvent(w: World, e: SimEvent): void {
+    const at = matePos(w, e);
+    const dist = Math.hypot(at.x - w.officer.pos.x, at.z - w.officer.pos.z);
+    const vol = Math.min(1, 8 / Math.max(8, dist));
+    switch (e.type) {
+      case 'cmd':
+        caption(mateName(e).toUpperCase(), e.text, 2.6);
+        say(e.text, 'officer', false, vol);
+        break;
+      case 'speak':
+        caption(mateName(e).toUpperCase(), e.text, 3.5);
+        say(e.text, 'officer', false, vol);
+        break;
+      case 'shot': {
+        const gun = d.views.teammates[e.oi ?? 0]?.gun;
+        const mz = gun
+          ? gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03))
+          : new THREE.Vector3(at.x, at.y, at.z);
+        d.views.flashes.flash(mz, 1);
+        sfx.shot(mz);
+        if (e.hit?.kind === 'driver') sfx.thud(e.hit.p);
+        gore.applyEvent(e, d.views.driver);
+        break;
+      }
+      case 'taser':
+        sfx.taser(at);
+        gore.applyEvent({ ...e, a: at }, d.views.driver);
+        break;
+      case 'officerHit':
+        sfx.thud(at);
+        break;
+      case 'reload':
+      case 'dryFire':
+        break; // too quiet to hear across the scene
+      default:
+        onEvent(w, e);
+    }
+  }
+  const OWN = new Set(['cmd', 'shot', 'taser', 'officerHit', 'reload', 'dryFire', 'speak']);
 
   const caption = (who: string, text: string, dur: number) => {
     if (!world) return;
@@ -154,6 +220,29 @@ export function createPlay(d: PlayDeps) {
     }
   }
 
+  /**
+   * Your own bodycam on a co-op call: the officer as the server last stepped them, moved on
+   * through the inputs it hasn't used yet so walking and looking answer at once.
+   */
+  function ownFrame(f: Frame): Frame['officer'] {
+    const me = net!.me;
+    const base = me === 0 ? f.officer : (f.others?.[me - 1] ?? f.officer);
+    const p = net!.predicted();
+    if (!p) return base;
+    return {
+      ...base,
+      pos: { ...p.pos },
+      vel: { ...p.vel },
+      yaw: p.yaw,
+      pitch: p.pitch,
+      crouch: p.crouch,
+      lean: p.lean,
+      aimBlend: p.aimBlend,
+      weapon: p.alive ? p.weapon : 0,
+      fl: p.fl,
+    };
+  }
+
   return {
     input,
     wheel,
@@ -168,8 +257,17 @@ export function createPlay(d: PlayDeps) {
     get testInput() {
       return testInput;
     },
-    start(w: World): void {
+    /** On a co-op call the server's copy replaced ours (a resync): carry on with it. */
+    replaceWorld(w: World): void {
       world = w;
+    },
+    get coop() {
+      return net;
+    },
+    start(w: World, coop: Coop | null = null): void {
+      world = w;
+      net = coop;
+      d.views.setTeammates(coop ? coop.names : [], coop ? coop.me : -1);
       d.views.setCivilians(w.incident.civilians);
       seen = 0;
       captions = [];
@@ -189,7 +287,7 @@ export function createPlay(d: PlayDeps) {
     },
     /** Steps the sim synchronously (tests). */
     advance(seconds: number): void {
-      if (!world) return;
+      if (!world || net) return;
       const n = Math.round(seconds * 30);
       for (let i = 0; i < n; i++) step(world, { ...emptyInput(world), ...testInput });
     },
@@ -199,26 +297,32 @@ export function createPlay(d: PlayDeps) {
       if (!w) return false;
       if (!input.paused) input.tick(dt);
       const alpha = loop.advance(dt);
-      for (; seen < w.events.length; seen++) onEvent(w, w.events[seen]!);
+      for (; seen < w.events.length; seen++) {
+        const e = w.events[seen]!;
+        const officers =
+          (e.type !== 'speak' || e.who === 'officer') && (e.type !== 'shot' || e.by === 'officer');
+        if (!mine(e) && OWN.has(e.type) && officers) onMateEvent(w, e);
+        else onEvent(w, e);
+      }
       const n = w.frames.length;
-      const f = n >= 2 ? frameAt(w.frames, w.frames[n - 2]!.t + alpha * DT) : w.frames[n - 1];
+      // On a co-op call ticks come from the server, so blend by the time since the last one.
+      const k = net ? Math.min(1, net.sinceTick() / (DT * 1000)) : alpha;
+      const f = n >= 2 ? frameAt(w.frames, w.frames[n - 2]!.t + k * DT) : w.frames[n - 1];
       if (f) {
         d.views.applyFrame(f);
-        const r = rig.update(f.officer, input.paused ? 0 : dt);
+        const own = net ? ownFrame(f) : f.officer;
+        if (net) {
+          d.views.setTeammates(net.names, net.me);
+          d.views.applyTeammates(f);
+        }
+        const r = rig.update(own, input.paused ? 0 : dt);
         const cam = d.views.camera;
         cam.position.set(r.pos.x, r.pos.y, r.pos.z);
         cam.quaternion.set(...r.quat);
         fwd.set(0, 0, -1).applyQuaternion(cam.quaternion);
         up.set(0, 1, 0).applyQuaternion(cam.quaternion);
         setListener(cam.position, fwd, up);
-        chest.set(
-          f.officer.alive ? f.officer.weapon : 0,
-          f.officer.aimBlend,
-          f.officer.recoil,
-          r.bobX * 0.6,
-          r.bobY,
-          f.officer.fl,
-        );
+        chest.set(own.alive ? own.weapon : 0, own.aimBlend, own.recoil, r.bobX * 0.6, r.bobY, own.fl);
         const prevPhase = stepPhase;
         stepPhase += Math.hypot(w.officer.vel.x, w.officer.vel.z) * dt * 2.3;
         if (Math.floor(prevPhase / Math.PI) !== Math.floor(stepPhase / Math.PI))

@@ -20,6 +20,8 @@ export type Settings = {
   /** Off by default: nothing is blurred unless the player asks for it. */
   faceBlur: boolean;
   bodies: Bodies;
+  /** Your name on co-op calls (empty until you type one). */
+  name: string;
 };
 
 export const GORE_AMOUNT: Record<GoreLevel, number> = { full: 1, reduced: 0.35, off: 0 };
@@ -34,6 +36,7 @@ export const DEFAULT_SETTINGS: Settings = {
   ragdoll: 'floppy',
   faceBlur: false,
   bodies: 'models',
+  name: '',
 };
 
 const KEY = 'ci-settings-v1';
@@ -65,6 +68,7 @@ export function loadSettings(): Settings {
         : DEFAULT_SETTINGS.ragdoll,
       faceBlur: raw.faceBlur === true,
       bodies: raw.bodies === 'boxes' ? 'boxes' : 'models',
+      name: typeof raw.name === 'string' ? raw.name.slice(0, 16) : '',
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

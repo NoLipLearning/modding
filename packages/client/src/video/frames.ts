@@ -19,6 +19,18 @@ const lv = (a: { x: number; y: number; z: number }, b: typeof a, k: number) => (
   z: lerp(a.z, b.z, k),
 });
 
+function lerpOfficer(a: Frame['officer'], b: Frame['officer'], k: number): Frame['officer'] {
+  return {
+    ...a,
+    pos: lv(a.pos, b.pos, k),
+    yaw: a.yaw + wrapAngle(b.yaw - a.yaw) * k,
+    pitch: lerp(a.pitch, b.pitch, k),
+    aimBlend: lerp(a.aimBlend, b.aimBlend, k),
+    recoil: lerp(a.recoil, b.recoil, k),
+    lean: lerp(a.lean ?? 0, b.lean ?? 0, k),
+  };
+}
+
 /** Interpolated frame at time t; discrete fields come from the earlier frame. */
 export function frameAt(frames: readonly Frame[], t: number): Frame | null {
   if (!frames.length) return null;
@@ -28,15 +40,8 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
   const k = b.t > a.t ? Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))) : 0;
   return {
     t,
-    officer: {
-      ...a.officer,
-      pos: lv(a.officer.pos, b.officer.pos, k),
-      yaw: a.officer.yaw + wrapAngle(b.officer.yaw - a.officer.yaw) * k,
-      pitch: lerp(a.officer.pitch, b.officer.pitch, k),
-      aimBlend: lerp(a.officer.aimBlend, b.officer.aimBlend, k),
-      recoil: lerp(a.officer.recoil, b.officer.recoil, k),
-      lean: lerp(a.officer.lean ?? 0, b.officer.lean ?? 0, k),
-    },
+    officer: lerpOfficer(a.officer, b.officer, k),
+    ...(a.others ? { others: a.others.map((o, j) => lerpOfficer(o, b.others?.[j] ?? o, k)) } : {}),
     driver: {
       ...a.driver,
       pos: lv(a.driver.pos, b.driver.pos, k),

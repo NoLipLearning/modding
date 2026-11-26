@@ -7,10 +7,20 @@ import { describe, expect, test } from 'vitest';
  */
 const SOURCES = import.meta.glob<string>('../src/**/*.ts', { query: '?raw', import: 'default', eager: true });
 
-/** Sim values the client may use: constants, pure queries, and the two ways in (create, step). */
+/**
+ * Sim values the client may use: constants, pure queries, and the ways in (create and step a solo
+ * call; on a co-op call, build the server's world and step it with the server's ticks).
+ */
 const ALLOWED = new Set([
   'createWorld',
   'step',
+  'restore',
+  'applyTick',
+  'viewAs',
+  'predictOfficer',
+  'toWire',
+  'fromWire',
+  'NET_VERSION',
   'emptyInput',
   'isFinished',
   'computeReview',

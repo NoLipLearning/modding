@@ -571,3 +571,74 @@ kbd {
   outline: 2px solid var(--amber);
   outline-offset: 1px;
 }
+
+/* Co-op */
+input[type='text'] {
+  width: 100%;
+  background: #0d0f12;
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 8px 10px;
+  font-family: var(--body);
+  font-size: 14px;
+}
+.coopRow {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  margin-bottom: 8px;
+}
+.coopRow .btn2 {
+  padding: 8px 12px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.coopRow #joinCode {
+  width: 6.5em;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  text-align: center;
+}
+.lobbyHead {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--display);
+  font-size: 18px;
+}
+.lobbyHead b {
+  color: var(--amber);
+  letter-spacing: 0.2em;
+}
+.lobbyHead .btn2,
+#leaveBtn {
+  padding: 6px 10px;
+  font-size: 14px;
+}
+#lobbyPlayers {
+  margin: 8px 0 12px;
+  padding-left: 1.4em;
+}
+#coopHud {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 6px 10px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #cfe6ff;
+  font:
+    600 13px/1.4 system-ui,
+    sans-serif;
+  pointer-events: none;
+  text-align: center;
+}
+#coopHud.lost {
+  background: rgba(120, 20, 20, 0.85);
+  color: #fff;
+  font-size: 16px;
+}

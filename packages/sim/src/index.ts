@@ -12,6 +12,8 @@ export {
   step,
   stepAll,
   stateHash,
+  predictOfficer,
+  viewAs,
 } from './world';
 export { findPath, walkable } from './nav';
 export { pointAt } from './points';

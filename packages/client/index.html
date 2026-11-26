@@ -109,6 +109,29 @@
               </div>
               <button class="btn" id="startBtn">Start patrol</button>
               <p class="note" id="careerLine" hidden></p>
+              <h2>Co-op</h2>
+              <div id="coopForm">
+                <div class="field">
+                  <label for="coopName">Your name</label>
+                  <input type="text" id="coopName" maxlength="16" autocomplete="nickname" />
+                </div>
+                <div class="coopRow">
+                  <button class="btn2" id="hostBtn" type="button">Host a room</button>
+                  <input type="text" id="joinCode" maxlength="4" placeholder="CODE" aria-label="Room code" />
+                  <button class="btn2" id="joinBtn" type="button">Join</button>
+                </div>
+              </div>
+              <div id="lobby" hidden>
+                <div class="lobbyHead">
+                  Room <b id="lobbyCode"></b>
+                  <button class="btn2" id="copyLink" type="button">Copy invite link</button>
+                </div>
+                <ol id="lobbyPlayers"></ol>
+                <button class="btn" id="coopStart" type="button">Start the call together</button>
+                <p class="note" id="lobbyNote"></p>
+                <button class="btn2" id="leaveBtn" type="button">Leave room</button>
+              </div>
+              <p class="note" id="coopStatus" role="status"></p>
               <p class="note">
                 Clicking locks the mouse. Press <kbd>Esc</kbd> to pause. Turn your sound on: commands,
                 dispatch and the people on the call are voiced.
@@ -144,6 +167,7 @@
       </div>
     </div>
 
+    <div id="coopHud" hidden></div>
     <div id="review" class="overlay" hidden></div>
     <div id="videoUi" hidden></div>
     <div id="err" role="alert" hidden></div>
