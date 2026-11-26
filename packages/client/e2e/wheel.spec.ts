@@ -50,9 +50,7 @@ test('the Talk sub-wheel opens from the top wheel and asks a question', async ({
   await expect
     .poll(() =>
       page.evaluate(() =>
-        window.__ci
-          .world()
-          .events.some((e) => e.type === 'cmd' && (e as { id?: string }).id === 'weapons'),
+        window.__ci.world().events.some((e) => e.type === 'cmd' && (e as { id?: string }).id === 'weapons'),
       ),
     )
     .toBe(true);

@@ -594,6 +594,18 @@
    "maxX": 7.35,
    "minZ": 37.85,
    "maxZ": 38.15
+  },
+  {
+   "minX": 8.15,
+   "maxX": 8.25,
+   "minZ": 30,
+   "maxZ": 40.6
+  },
+  {
+   "minX": 8.15,
+   "maxX": 8.25,
+   "minZ": 42,
+   "maxZ": 100
   }
  ],
  "colliders": [
@@ -3352,6 +3364,32 @@
    "params": {
     "dir": -1
    }
+  },
+  {
+   "kind": "fence",
+   "pos": {
+    "x": 8.2,
+    "y": 0,
+    "z": 30
+   },
+   "params": {
+    "from": 30,
+    "to": 40.6
+   }
+  }
+ ],
+ "doors": [
+  {
+   "id": "yardGate",
+   "kind": "gate",
+   "hinge": {
+    "x": 8.2,
+    "y": 0,
+    "z": 40.6
+   },
+   "width": 1.4,
+   "rotY": -1.570796,
+   "openAngle": 1.570796
   }
  ],
  "points": {

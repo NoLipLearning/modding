@@ -1,5 +1,58 @@
 import { clamp, damp, type Aabb2, type Vec3 } from '@ci/shared';
-import { DT, type PlayerInput, type World } from './types';
+import { collideDoors } from './doors';
+import { DT, type Officer, type PlayerInput, type World } from './types';
+
+/** How far the eye moves sideways at full lean, and how much it drops. */
+export const LEAN_OFFSET = 0.38;
+const LEAN_DROP = 0.06;
+const DRIVER_RADIUS = 0.3;
+
+/** The officer's eye (and gun) position, including crouch and lean. */
+export function eyeOf(o: Officer): Vec3 {
+  const rx = Math.cos(o.yaw);
+  const rz = -Math.sin(o.yaw);
+  return {
+    x: o.pos.x + rx * o.lean * LEAN_OFFSET,
+    y: (o.crouch ? 0.95 : 1.38) - Math.abs(o.lean) * LEAN_DROP,
+    z: o.pos.z + rz * o.lean * LEAN_OFFSET,
+  };
+}
+
+/** True when a point is inside a solid footprint (with margin). */
+function blocked(world: World, x: number, z: number, m: number): boolean {
+  return world.level.solids.some((s) => x > s.minX - m && x < s.maxX + m && z > s.minZ - m && z < s.maxZ + m);
+}
+
+/** Leans toward the input, but never pushes the eye into a wall. */
+function updateLean(world: World, want: number): void {
+  const o = world.officer;
+  let target = Math.max(-1, Math.min(1, want));
+  const rx = Math.cos(o.yaw);
+  const rz = -Math.sin(o.yaw);
+  for (let k = 0; k < 4 && target !== 0; k++) {
+    const x = o.pos.x + rx * target * LEAN_OFFSET;
+    const z = o.pos.z + rz * target * LEAN_OFFSET;
+    if (!blocked(world, x, z, 0.12)) break;
+    target *= 0.5;
+    if (Math.abs(target) < 0.1) target = 0;
+  }
+  o.lean = damp(o.lean, target, 10, DT);
+  if (Math.abs(o.lean) < 1e-3) o.lean = 0;
+}
+
+/** The officer can't walk through the driver once he's out of the car and on his feet. */
+function collideDriver(world: World): void {
+  const o = world.officer;
+  const d = world.driver;
+  if (d.state === 'in_car' || d.ragdoll || d.state === 'prone' || d.state === 'down') return;
+  const dx = o.pos.x - d.pos.x;
+  const dz = o.pos.z - d.pos.z;
+  const dist = Math.hypot(dx, dz);
+  const min = OFFICER_RADIUS + DRIVER_RADIUS;
+  if (dist >= min || dist < 1e-6) return;
+  o.pos.x = d.pos.x + (dx / dist) * min;
+  o.pos.z = d.pos.z + (dz / dist) * min;
+}
 
 export const OFFICER_RADIUS = 0.35;
 const SPEED = { crouch: 1.3, sprint: 5.7, aim: 1.7, walk: 2.5 };
@@ -67,7 +120,10 @@ export function updateOfficerMovement(world: World, input: PlayerInput): void {
   o.vel.z = damp(o.vel.z, wz, 9, DT);
   o.pos.x += o.vel.x * DT;
   o.pos.z += o.vel.z * DT;
+  collideDriver(world);
+  collideDoors(world, o.pos, OFFICER_RADIUS);
   collide(o.pos, OFFICER_RADIUS, world.level.solids, world.level.bounds);
+  updateLean(world, sprint ? 0 : (input.lean ?? 0));
   o.aimBlend = damp(o.aimBlend, aiming ? 1 : 0, 11, DT);
   o.recoil = damp(o.recoil, 0, 10, DT);
 }

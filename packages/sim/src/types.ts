@@ -22,6 +22,8 @@ export type PlayerInput = {
   interact: boolean;
   aid: boolean;
   clear: boolean;
+  /** Hold to lean: -1 left, 1 right. */
+  lean?: number;
 };
 
 export type DriverMode = 'random' | 'asHappened' | Intent;
@@ -73,6 +75,8 @@ export type Officer = {
   lastInteract: boolean;
   /** Cuffing started from the command wheel continues without holding X. */
   autoCuff: boolean;
+  /** Current lean, -1 (left) to 1 (right); walls limit it. */
+  lean: number;
 };
 
 export type DriverState =
@@ -169,6 +173,7 @@ export type Frame = {
     fl: boolean;
     alive: boolean;
     hp: number;
+    lean: number;
   };
   driver: {
     pos: Vec3;
@@ -181,6 +186,8 @@ export type Frame = {
     ragdoll: number[] | null;
   };
   groundGun: GroundGun;
+  /** Door angles, same order as `level.doors`. */
+  doors: number[];
 };
 
 export type World = {
@@ -206,4 +213,7 @@ export type World = {
   /** Twists that have already fired. */
   twistsFired: TwistId[];
   proc: Procedure;
+  doors: DoorState[];
 };
+
+export type DoorState = { open: boolean; angle: number };

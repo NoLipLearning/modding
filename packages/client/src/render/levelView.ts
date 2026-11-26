@@ -10,6 +10,8 @@ export type LevelView = {
   strobe(t: number): void;
   sedanDoor: THREE.Group;
   groundGun: THREE.Mesh;
+  /** One hinge group per `level.doors` entry; rotation.y = rotY + swing angle. */
+  doors: THREE.Group[];
   setShadowMapSize(size: number): void;
 };
 
@@ -187,11 +189,27 @@ export function buildLevelView(level: Level, maxAniso: number): LevelView {
   groundGun.castShadow = true;
   scene.add(groundGun);
   const lightMats = (patrol as CarView).lightMats!;
+  const doors = (level.doors ?? []).map((d) => {
+    const g = new THREE.Group();
+    g.position.set(d.hinge.x, 0, d.hinge.z);
+    g.rotation.y = d.rotY + (d.open ? d.openAngle : 0);
+    if (d.kind === 'gate') {
+      for (const fy of [0.4, 0.9])
+        mesh(new THREE.BoxGeometry(d.width, 0.07, 0.05), fence, V(d.width / 2, fy, 0), g);
+      for (let k = 0; k <= 3; k++)
+        mesh(new THREE.BoxGeometry(0.06, 1.05, 0.06), fence, V((d.width * k) / 3, 0.53, 0), g);
+    } else {
+      mesh(new THREE.BoxGeometry(d.width, 2.05, 0.05), std(0x4a3524, 0.7), V(d.width / 2, 1.03, 0), g);
+    }
+    scene.add(g);
+    return g;
+  });
 
   return {
     scene,
     sedanDoor: sedan.door,
     groundGun,
+    doors,
     strobe(t) {
       const ph = (t * 1.6) % 1;
       const on = Math.sin(t * 44) > -0.2;

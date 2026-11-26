@@ -71,6 +71,7 @@ export type SimEvent =
   | E<'takedown', { ok: boolean }>
   | E<'cuffed'>
   | E<'secured'>
+  | E<'door', { id: string; open: boolean }>
   | E<'aid'>
   | E<'officerHit', { hp: number }>
   | E<'officerDown'>

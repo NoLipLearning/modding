@@ -12,7 +12,9 @@ export { aimedAtDriver } from './driver/actions';
 export { endMission } from './mission';
 export { isFinished } from './world';
 export { damageDriver, threatNow, officerEye, officerForward } from './combat';
-export { canAid, canClear, canCuff, canSecure, canTakedown } from './interactions';
+export { canAid, canClear, canCuff, canSecure, canTakedown, useHint } from './interactions';
+export { doorSegment, nearestDoor } from './doors';
+export { eyeOf, LEAN_OFFSET } from './player';
 export { toRecording, recordFrame, type Recording } from './recorder';
 export { computeReview, type Review, type Grade } from './review';
 export {

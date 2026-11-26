@@ -10,6 +10,7 @@ import { updateDispatch } from './mission';
 import { driverFire, officerFire, updateReload } from './combat';
 import { updateInteractions } from './interactions';
 import { recordFrame } from './recorder';
+import { updateDoors } from './doors';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
 
 function rollIntent(world: World): Intent {
@@ -46,6 +47,7 @@ function newOfficer(level: Level): Officer {
     lastFire: false,
     lastInteract: false,
     autoCuff: false,
+    lean: 0,
   };
 }
 
@@ -115,6 +117,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     mission: { ended: false, endAt: 0, firstForce: null, cmdTotal: 0, cmdReadyAt: 0, dispatchIdx: 0 },
     frames: [],
     twists: [],
+    doors: (level.doors ?? []).map((d) => ({ open: !!d.open, angle: d.open ? d.openAngle : 0 })),
     twistsFired: [],
     proc: {
       explained: false,
@@ -164,6 +167,7 @@ export function emptyInput(world: World): PlayerInput {
 export function step(world: World, input: PlayerInput): void {
   world.t += DT;
   world.tick += 1;
+  updateDoors(world);
   updateOfficerMovement(world, input);
   updateReload(world, input.reload);
   if (input.fire) officerFire(world);

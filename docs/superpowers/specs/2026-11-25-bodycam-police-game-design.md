@@ -387,15 +387,22 @@ now "Core systems", in this order. Phases 2-7 above stay as they are and start a
 |---|---|---|
 | 0 | Foundation (sim/render split, tests, CI, traffic stop) | Done |
 | 1.1 | Ragdolls (tase, shots, falls, takedowns; replay matches) | Done |
-| 1.2 | **Asset integration**: owner's Quaternius packs, real characters and cars driven by the sim, collision from models, lighting check | In progress (separate branch) |
-| 1.3 | **Interaction + AI core**: command wheel (Orders/Talk/Restrain/Radio), hint bar, suspect's hidden mood, data-driven twists, procedure grading | Done (this branch) |
-| 1.4 | **Player controller**: lean, bodycam sway, collision against model colliders, one "use" interaction for doors and items | Next |
+| 1.2 | **Asset integration**: owner's Quaternius packs, real characters and cars driven by the sim, collision from models, lighting check | Done (PR #3, merged) |
+| 1.3 | **Interaction + AI core**: command wheel (Orders/Talk/Restrain/Radio), hint bar, suspect's hidden mood, data-driven twists, procedure grading | Done (PR #2) |
+| 1.4 | **Player controller**: lean, bodycam sway, collision against model colliders, one "use" interaction for doors and items | Done (PR after #2) |
 | 1.5 | **Weapons and equipment**: inventory (pistol, taser, cuffs, flashlight, radio), reload rules, damage and gore rules in one place | |
 | 1.6 | **Mission framework + event recording**: objectives, triggers and roles as scenario data; every system logs events the video, review and score read | |
 | 1.7 | **Asset and level format**: level files listing models, lights, colliders and spawn points, in a save format a future editor can write | |
 | 1.8 | **Audio system**: spatial sound, radio filter, voice lines, surface footsteps | |
 | 1.9 | **Settings, saves, performance**: options persisted, a frame-time budget with presets | |
 | 1.10 | **Netcode-ready check**: inputs and commands serializable, sim snapshots, no game state in rendering | |
+
+**Progress notes (keep updated so work can resume after a break):** each step is
+built on branch `claude/project-thread-5468rp`, opened as its own PR against
+`claude/practical-edison-bwcrqu`, and merged before the next starts. A step is done
+when `npm test`, `npm run typecheck`, `npm run lint` and `npm run test:e2e` pass and
+screenshots have been checked. Keys in use: WASD, Shift, C crouch, Z/E lean, Q order wheel,
+X use/take down/cuff, H aid, Enter clear, F light, R reload, 1-3 weapons, Tab help.
 
 **Timing:** this is no longer measured in years. Claude does the building and
 testing, and the owner's time goes to playing and giving feedback. Phase 0

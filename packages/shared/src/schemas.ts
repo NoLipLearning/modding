@@ -18,6 +18,20 @@ export const LevelSchema = z.object({
   solids: z.array(Aabb2S),
   colliders: z.array(BoxS),
   props: z.array(PropS),
+  /** Hinged doors and gates: closed along +X from the hinge when rotY is 0 (axis-aligned only). */
+  doors: z
+    .array(
+      z.object({
+        id: z.string(),
+        hinge: Vec3S,
+        width: z.number().positive(),
+        rotY: z.number(),
+        openAngle: z.number(),
+        open: z.boolean().optional(),
+        kind: z.enum(['door', 'gate']).optional(),
+      }),
+    )
+    .optional(),
   points: z
     .object({ playerStart: Vec3S, driverSeat: Vec3S, driverStand: Vec3S, driverDoor: Vec3S })
     .catchall(Vec3S),

@@ -60,6 +60,10 @@ export function createWorldViews(maxAniso: number): WorldViews {
       driver.gun.visible = f.driver.gunOut;
       driver.phone.visible = f.driver.phoneOut;
       level.sedanDoor.rotation.y = f.driver.doorAngle;
+      (f.doors ?? []).forEach((a, i) => {
+        const g = level.doors[i];
+        if (g) g.rotation.y = (LEVEL.doors?.[i]?.rotY ?? 0) + a;
+      });
       level.groundGun.visible = f.groundGun.visible;
       level.groundGun.position.set(f.groundGun.pos.x, f.groundGun.pos.y, f.groundGun.pos.z);
       level.groundGun.rotation.y = f.groundGun.ry;

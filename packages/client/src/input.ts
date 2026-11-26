@@ -204,6 +204,7 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
         interact: keys.has('KeyX'),
         aid: edge.aid,
         clear: edge.clear,
+        lean: (keys.has('KeyE') ? 1 : 0) - (keys.has('KeyZ') ? 1 : 0),
       };
       if (weapon !== undefined) inp.weapon = weapon;
       if (command) inp.command = command;

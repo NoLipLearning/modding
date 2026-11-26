@@ -1,14 +1,4 @@
-import {
-  canAid,
-  canClear,
-  canCuff,
-  canSecure,
-  canTakedown,
-  COMMANDS,
-  smartDefault,
-  visibleCues,
-  type World,
-} from '@ci/sim';
+import { canAid, canClear, COMMANDS, useHint, smartDefault, visibleCues, type World } from '@ci/sim';
 import { drawWheel, type Wheel } from './wheel';
 import { W, H } from '../render/renderer';
 import { DISPLAY, drawBodycamOverlay, drawCaptions, txt, type Caption } from './draw';
@@ -19,7 +9,8 @@ const HELP = [
   '1 pistol · 2 taser · 3 holster · R reload · F light',
   'Tap Q best order · Hold Q order wheel (mouse or 1-8)',
   '   Wheel has Orders, Talk, Restrain and Radio',
-  'X take down / hold to cuff · H aid · Enter clear',
+  'Z / E lean left / right',
+  'X use: doors, take down, hold to cuff · H aid · Enter clear',
   'Arrow keys look · Tab hide help',
 ];
 
@@ -32,14 +23,13 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   const barY = Math.min(H - 150, capTop - 34);
   let pr = '';
   const best = smartDefault(w);
-  if (best && o.alive && !s.wheel?.open) pr = `Q  ${COMMANDS[best].label}`;
+  const near = Math.hypot(o.pos.x - w.driver.pos.x, o.pos.z - w.driver.pos.z) < 18;
+  if (best && near && o.alive && !s.wheel?.open) pr = `Q  ${COMMANDS[best].label}`;
   const add = (p: string) => (pr = pr ? `${pr}     ${p}` : p);
-  if (canCuff(w)) add(o.cuffProg > 0 ? 'Handcuffing…' : 'Hold X to handcuff');
-  else if (canSecure(w)) add('X  Secure weapon');
-  else if (canTakedown(w)) add('X  Take down');
+  const use = useHint(w);
+  if (use) add(use);
   if (canAid(w)) add('H  Render aid');
   if (canClear(w)) add('Enter  Clear the scene');
-  const near = Math.hypot(o.pos.x - w.driver.pos.x, o.pos.z - w.driver.pos.z) < 18;
   const wheelOpen = !!s.wheel?.open;
   const cues = near && o.alive && !wheelOpen ? visibleCues(w) : [];
   if (cues.length) txt(ctx, cues.join('  ·  '), W / 2, barY - 28, 15, '#ffd34d', 'center', DISPLAY, '600');

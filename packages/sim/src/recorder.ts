@@ -31,6 +31,7 @@ export function recordFrame(world: World): void {
       fl: o.fl,
       alive: o.alive,
       hp: o.hp,
+      lean: o.lean,
     },
     driver: {
       pos: { ...d.pos },
@@ -42,6 +43,7 @@ export function recordFrame(world: World): void {
       ragdoll: d.ragdoll ? Array.from(d.ragdoll.pos) : null,
     },
     groundGun: { visible: world.groundGun.visible, pos: { ...world.groundGun.pos }, ry: world.groundGun.ry },
+    doors: world.doors.map((d) => d.angle),
   });
 }
 

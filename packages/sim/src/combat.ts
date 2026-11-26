@@ -1,5 +1,6 @@
 import { clamp, normalize, type Hit, type Vec3, type Zone } from '@ci/shared';
 import { apply } from './skeleton';
+import { eyeOf } from './player';
 import { driverSkeleton, raycast, type RayHit } from './raycast';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { endMission } from './mission';
@@ -8,11 +9,7 @@ import type { World } from './types';
 
 const DAMAGE: Record<Zone, number> = { head: 160, torso: 42, arm: 20, leg: 26 };
 
-export const officerEye = (w: World): Vec3 => ({
-  x: w.officer.pos.x,
-  y: w.officer.crouch ? 0.95 : 1.38,
-  z: w.officer.pos.z,
-});
+export const officerEye = (w: World): Vec3 => eyeOf(w.officer);
 export const officerForward = (w: World): Vec3 => {
   const cp = Math.cos(w.officer.pitch);
   return { x: -Math.sin(w.officer.yaw) * cp, y: Math.sin(w.officer.pitch), z: -Math.cos(w.officer.yaw) * cp };
@@ -202,7 +199,8 @@ export function driverFire(world: World): void {
   const m = apply(s.handR.R, { x: 0, y: -0.2, z: 0.03 });
   const muzzle = { x: s.handR.p.x + m.x, y: s.handR.p.y + m.y, z: s.handR.p.z + m.z };
   const o = world.officer;
-  const target = { x: o.pos.x, y: (o.crouch ? 0.95 : 1.38) - 0.1, z: o.pos.z };
+  const e = eyeOf(o);
+  const target = { x: e.x, y: e.y - 0.1, z: e.z };
   const to = { x: target.x - muzzle.x, y: target.y - muzzle.y, z: target.z - muzzle.z };
   const dist = Math.hypot(to.x, to.y, to.z);
   const dir = normalize(to);
