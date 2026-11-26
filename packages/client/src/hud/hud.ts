@@ -27,7 +27,7 @@ export type HudState = { captions: readonly Caption[]; showHelp: boolean; paused
 
 export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState): void {
   const o = w.officer;
-  drawBodycamOverlay(ctx, w.t);
+  drawBodycamOverlay(ctx, w.t, w.incident.clock);
   const capTop = drawCaptions(ctx, s.captions, w.t);
   const barY = Math.min(H - 150, capTop - 34);
   let pr = '';

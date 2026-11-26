@@ -1,6 +1,6 @@
 import { dist2d, type CommandGroup, type CommandId, type OrderId } from '@ci/shared';
 import { aimedAtDriver, driverSay, dropGun, dropPhone, setState, startExit } from './driver/actions';
-import { LINES } from './driver/lines';
+import { linesOf } from './driver/lines';
 import { aggression, bump, moodFactor, SUBMITTING } from './driver/mood';
 import { fireTwist, hasTwist } from './driver/twists';
 import { radio } from './mission';
@@ -73,7 +73,11 @@ export function issueCommand(world: World, id: CommandId): void {
   if (world.t < m.cmdReadyAt || !o.alive) return;
   const info = COMMANDS[id];
   m.cmdReadyAt = world.t + 1.1;
-  world.events.push({ t: world.t, type: 'cmd', id, text: info.text, group: info.group });
+  const text =
+    id === 'drop' && d.knifeOut
+      ? 'Drop the knife! Drop it now!'
+      : (world.incident.commandText?.[id] ?? info.text);
+  world.events.push({ t: world.t, type: 'cmd', id, text, group: info.group });
   if (info.group === 'radio') return radioCall(world, id);
   m.cmdTotal += 1;
   d.lastCmd = world.t;
@@ -105,7 +109,7 @@ export function issueCommand(world: World, id: CommandId): void {
         d.stallOuts += 1;
         fireTwist(world, 'stall');
         bump(world, 'anger', 4);
-        driverSay(world, world.rng.pick(LINES.stall), true);
+        driverSay(world, world.rng.pick(linesOf(world, 'stall')), true);
         return;
       }
       return startExit(world);
@@ -191,7 +195,7 @@ function talk(world: World, id: CommandId): void {
   const recentlyYelled = world.t - p.lastAggroAt < 4;
   switch (id) {
     case 'license':
-      if (mood.anger > 60) driverSay(world, world.rng.pick(LINES.refuse), true);
+      if (mood.anger > 60) driverSay(world, world.rng.pick(linesOf(world, 'refuse')), true);
       else if (d.intent === 'comply') {
         d.compliance += 6;
         driverSay(world, "Yeah, okay. It's in my wallet.", true);
@@ -212,7 +216,7 @@ function talk(world: World, id: CommandId): void {
       break;
     case 'calm':
       if (recentlyYelled) {
-        driverSay(world, world.rng.pick(LINES.yelled), true);
+        driverSay(world, world.rng.pick(linesOf(world, 'yelled')), true);
         break;
       }
       p.deescalated += 1;
@@ -222,7 +226,9 @@ function talk(world: World, id: CommandId): void {
       d.compliance += 6;
       driverSay(
         world,
-        world.rng.pick(d.intent === 'comply' || mood.anger < 30 ? LINES.calmOk : LINES.calmMeh),
+        world.rng.pick(
+          d.intent === 'comply' || mood.anger < 30 ? linesOf(world, 'calmOk') : linesOf(world, 'calmMeh'),
+        ),
         true,
       );
       break;
@@ -231,11 +237,11 @@ function talk(world: World, id: CommandId): void {
       if (d.intent === 'comply') {
         bump(world, 'anger', -8);
         bump(world, 'fear', 6);
-        driverSay(world, "A warrant? That's... okay. Okay.", true);
+        driverSay(world, world.rng.pick(linesOf(world, 'explainOk')), true);
       } else {
         bump(world, 'panic', 10);
         bump(world, 'anger', -4);
-        driverSay(world, "A warrant? That ain't me, man!", true);
+        driverSay(world, world.rng.pick(linesOf(world, 'explainNo')), true);
       }
       break;
     case 'arrest': {

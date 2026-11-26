@@ -111,6 +111,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       }
       driver.update(f.t);
       driver.gun.visible = f.driver.gunOut;
+      driver.knife.visible = !!f.driver.knifeOut;
       driver.phone.visible = f.driver.phoneOut;
       civilians.forEach((h, i) => {
         const c = f.civilians?.[i];
@@ -128,6 +129,9 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         if (g) g.rotation.y = (levelData.doors?.[i]?.rotY ?? 0) + a;
       });
       level.groundGun.visible = f.groundGun.visible;
+      // A dropped knife is longer and thinner than the handgun.
+      if (f.groundGun.item === 'knife') level.groundGun.scale.set(1.7, 0.5, 1.1);
+      else level.groundGun.scale.set(1, 1, 1);
       level.groundGun.position.set(f.groundGun.pos.x, f.groundGun.pos.y, f.groundGun.pos.z);
       level.groundGun.rotation.y = f.groundGun.ry;
     },

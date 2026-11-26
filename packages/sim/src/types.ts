@@ -137,8 +137,13 @@ export type Driver = {
   beatAt: number;
   beatDone: boolean;
   gunOut: boolean;
+  /** Holding a knife (a call whose `reachItem` is a knife). */
+  knifeOut: boolean;
   phoneOut: boolean;
   fireCd: number;
+  /** Route around walls while chasing or fleeing, and when to plan it again. */
+  path: Vec3[];
+  pathAt: number;
   firstShot: number;
   wounded: boolean;
   legHits: number;
@@ -205,7 +210,7 @@ export type Civilian = {
   runPhase: number;
 };
 
-export type GroundGun = { visible: boolean; pos: Vec3; ry: number };
+export type GroundGun = { visible: boolean; pos: Vec3; ry: number; item?: 'gun' | 'knife' };
 
 export type Mission = {
   ended: boolean;
@@ -250,6 +255,8 @@ export type Frame = {
     yaw: number;
     pose: number[];
     gunOut: boolean;
+    /** Missing in older recordings. */
+    knifeOut?: boolean;
     phoneOut: boolean;
     doorAngle: number;
     /** 45 particle floats while ragdolled, else null. */

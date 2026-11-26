@@ -26,8 +26,8 @@ export function txt(
 }
 
 /** Burned-in camera overlay: timestamp, fictional device ID, unit. */
-export function drawBodycamOverlay(ctx: CanvasRenderingContext2D, t: number): void {
-  txt(ctx, clockStr(t, true), W - 34, 46, 22, '#f4f4f4', 'right', DISPLAY, '700');
+export function drawBodycamOverlay(ctx: CanvasRenderingContext2D, t: number, clock?: string): void {
+  txt(ctx, clockStr(t, true, clock), W - 34, 46, 22, '#f4f4f4', 'right', DISPLAY, '700');
   txt(ctx, 'CI-CAM X1  ·  SN 0412-HC', W - 34, 72, 15, '#e8e8e8', 'right', DISPLAY);
   txt(ctx, 'UNIT 12', W - 34, 94, 15, '#e8e8e8', 'right', DISPLAY);
 }
@@ -47,14 +47,19 @@ export function wrapLines(ctx: CanvasRenderingContext2D, s: string, maxW: number
   return lines;
 }
 
-const CAPTION_COLOR: Record<string, string> = { DRIVER: '#ffe08a', DISPATCH: '#9fd0ff', YOU: '#ffffff' };
+const CAPTION_COLOR: Record<string, string> = {
+  DRIVER: '#ffe08a',
+  SUSPECT: '#ffe08a',
+  DISPATCH: '#9fd0ff',
+  YOU: '#ffffff',
+};
 /** Bystanders and anyone else named in a caption. */
 const OTHER_COLOR = '#c9ecc0';
 
 /** Caption label for a speaker: DRIVER, a bystander's name, YOU or DISPATCH. */
-export function speakerName(who: string, civName?: string): string {
+export function speakerName(who: string, civName?: string, suspect = 'Driver'): string {
   if (who === 'civilian') return (civName ?? 'BYSTANDER').toUpperCase();
-  if (who === 'driver') return 'DRIVER';
+  if (who === 'driver') return suspect.toUpperCase();
   if (who === 'dispatch') return 'DISPATCH';
   return 'YOU';
 }

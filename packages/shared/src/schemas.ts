@@ -250,7 +250,7 @@ export const CivilianSchema = z.object({
   start: z.string(),
   exit: z.string(),
   odds: z
-    .record(CivBehaviorS, z.number().min(0))
+    .partialRecord(CivBehaviorS, z.number().min(0))
     .refine((o) => Math.abs(Object.values(o).reduce((a, b) => a + b, 0) - 1) < 1e-6, 'odds must sum to 1'),
   asHappened: CivBehaviorS,
   look: z.object({ skin: HexS, top: HexS, bottom: HexS, hair: HexS }).optional(),
@@ -264,6 +264,11 @@ export const IncidentSchema = z.object({
   mission: z.number().int().positive(),
   /** The kind of place the call needs; any level site tagged with it can host the call. */
   site: z.object({ kind: z.string() }),
+  /** Local time the call starts, "HH:MM:SS", for the camera clock and narration (default 02:14:07). */
+  clock: z
+    .string()
+    .regex(/^\d{1,2}:\d{2}(:\d{2})?$/)
+    .optional(),
   /** The hand-built level the story mission plays in. */
   level: z.string(),
   /** The briefing card: call details rows, and the one-line caption on the incident video's title card. */
@@ -276,7 +281,19 @@ export const IncidentSchema = z.object({
      * The call's main suspect. `seat`: point they start at (default `driverSeat`).
      * `onFoot`: starts standing at that point instead of sitting in a car (no exit, no car orders).
      */
-    driver: z.object({ exitAfter: Range, seat: z.string().optional(), onFoot: z.boolean().optional() }),
+    driver: z.object({
+      exitAfter: Range,
+      seat: z.string().optional(),
+      onFoot: z.boolean().optional(),
+      /** Caption and review name for the suspect (default "Driver"). */
+      label: z.string().optional(),
+      /** Level point a fleeing suspect runs for, around walls; reaching it is an escape. */
+      fleeTo: z.string().optional(),
+      /** On-foot suspects only: the call's beats start when he first sees the officer, not at the start. */
+      onSight: z.boolean().optional(),
+      /** Dispatch line when the suspect gets away. */
+      escapeRadio: z.string().optional(),
+    }),
     /** `start`: level point the officer starts at (default `playerStart`). */
     officer: z.object({ start: z.string().optional() }).optional(),
   }),
@@ -296,9 +313,34 @@ export const IncidentSchema = z.object({
       requires: z.object({ states: z.array(z.string()), maxCompliance: z.number() }),
     }),
   ),
-  reachItem: z.object({ fight: z.literal('gun'), comply: z.literal('phone'), flee: z.literal('phone') }),
+  reachItem: z.object({
+    fight: z.enum(['gun', 'knife']),
+    comply: z.literal('phone'),
+    flee: z.literal('phone'),
+  }),
   dispatch: z.array(z.object({ at: z.number(), text: z.string() })),
   /** Questions and radio calls offered on the wheel for this call (default: all). */
+  /** What the officer says for a wheel command on this call, by command id (others keep their usual words). */
+  commandText: z.record(z.string(), z.string()).optional(),
+  /** The suspect's lines for this call, by moment (any left out use the traffic-stop lines). */
+  lines: z
+    .partialRecord(
+      z.enum([
+        'agit',
+        'gunOut',
+        'reach',
+        'recording',
+        'stall',
+        'refuse',
+        'yelled',
+        'calmOk',
+        'calmMeh',
+        'explainOk',
+        'explainNo',
+      ]),
+      z.array(z.string()).min(1),
+    )
+    .optional(),
   talk: z.array(z.enum(TALK_IDS)).min(1).optional(),
   radio: z.array(z.enum(RADIO_IDS)).min(1).optional(),
   /** Other people at the call. */

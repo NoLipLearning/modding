@@ -23,15 +23,18 @@ export function startExit(world: World): void {
   world.events.push({ t: world.t, type: 'exit' });
 }
 
+/** Drops whatever weapon is in hand (gun or knife) where the officer can pick it up. */
 export function dropGun(world: World): void {
   const d = world.driver;
-  if (!d.gunOut) return;
+  if (!d.gunOut && !d.knifeOut) return;
+  const item = d.gunOut ? 'gun' : 'knife';
   d.gunOut = false;
+  d.knifeOut = false;
   const hand = driverSkeleton(world).handR.p;
   const pos = { x: hand.x + world.rng.range(-0.3, 0.3), y: 0.02, z: hand.z + world.rng.range(-0.3, 0.3) };
   const ry = world.rng.range(0, 6);
-  world.groundGun = { visible: true, pos, ry };
-  world.events.push({ t: world.t, type: 'drop', pos, ry });
+  world.groundGun = { visible: true, pos, ry, item };
+  world.events.push({ t: world.t, type: 'drop', pos, ry, item });
 }
 
 export function dropPhone(world: World): void {

@@ -85,7 +85,7 @@ export function createVideoPlayer(d: VideoDeps) {
       captions.push({
         who:
           e.who === 'driver'
-            ? 'DRIVER'
+            ? speakerName('driver', undefined, rec?.suspect)
             : e.who === 'civilian'
               ? speakerName('civilian', rec?.civilians?.find((c) => c.id === e.civ)?.name)
               : 'OFFICER',
@@ -329,6 +329,7 @@ export function createVideoPlayer(d: VideoDeps) {
       orbit,
       captions,
       plan,
+      suspect: (rec?.suspect ?? 'Driver').toUpperCase(),
       review,
       recording: exporter.active,
       camera: cam,

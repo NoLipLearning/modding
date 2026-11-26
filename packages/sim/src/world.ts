@@ -8,7 +8,7 @@ import { MOOD_START, updateMood } from './driver/mood';
 import { applyTwists, rollTwists, updateTwists } from './driver/twists';
 import { issueCommand } from './commands';
 import { updateDispatch, updateMission } from './mission';
-import { driverFire, officerFire, updateReload } from './combat';
+import { driverFire, driverStab, officerFire, updateReload } from './combat';
 import { updateInteractions } from './interactions';
 import { recordFrame } from './recorder';
 import { pointAt } from './points';
@@ -72,8 +72,11 @@ function newDriver(seat: Vec3, onFoot: boolean): Driver {
     beatAt: 0,
     beatDone: false,
     gunOut: false,
+    knifeOut: false,
     phoneOut: false,
     fireCd: 0,
+    path: [],
+    pathAt: 0,
     firstShot: 1,
     wounded: false,
     legHits: 0,
@@ -206,7 +209,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   if (onFoot) {
     // No car to step out of: the real call's beats start counting from the first second.
     const beat = incident.beats.find((b) => b.id === 'reach');
-    if (beat) d.beatAt = world.rng.range(beat.after[0], beat.after[1]);
+    if (beat && !incident.roles.driver.onSight) d.beatAt = world.rng.range(beat.after[0], beat.after[1]);
   }
   world.twists = rollTwists(world);
   applyTwists(world);
@@ -244,7 +247,7 @@ export function step(world: World, input: PlayerInput): void {
   updateDispatch(world);
   updateMood(world);
   updateTwists(world);
-  updateDriver(world, { fire: driverFire });
+  updateDriver(world, { fire: driverFire, stab: driverStab });
   updateCivilians(world);
   updateRooms(world);
   updateMission(world);

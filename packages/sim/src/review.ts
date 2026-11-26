@@ -3,6 +3,8 @@ import type { Recording } from './recorder';
 
 export type Grade = 'S' | 'A' | 'B' | 'C' | 'D' | 'F';
 export type Review = {
+  /** Call start time from the recording, "HH:MM:SS" (missing: the default). */
+  clock?: string;
   score: number;
   grade: Grade;
   items: [string, number][];
@@ -34,8 +36,15 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 function truthText(
   rec: Recording,
   has: (t: SimEvent['type']) => boolean,
-  revealed: 'gun' | 'phone' | null,
+  revealed: 'gun' | 'knife' | 'phone' | null,
 ): string {
+  if (rec.weapon === 'knife') {
+    if (revealed === 'knife') return 'a kitchen knife, grabbed from the counter when he was cornered.';
+    if (rec.intent === 'fight') return 'a kitchen knife within reach. He never picked it up.';
+    if (revealed === 'phone') return 'a cell phone. He was trying to record you. No weapon.';
+    if (rec.intent === 'flee' || has('flee')) return 'no weapon. He ran to avoid arrest.';
+    return 'no weapon.';
+  }
   if (rec.events.some((e) => e.type === 'search' && e.found === 'gun'))
     return 'a loaded handgun in his waistband, found during the pat-down.';
   if (rec.twists?.includes('waistband'))
@@ -106,7 +115,11 @@ export function computeReview(rec: Recording): Review {
   if (fled) add('Suspect escaped on foot', -30);
   if (cuffed && oShots.length === 0) add('Resolved without deadly force', 15);
   if (has('tased')) add('Less-lethal force (taser) used', 0);
-  if (oShots.length && !unjust.length && (dShots.length || reveal?.item === 'gun'))
+  if (
+    oShots.length &&
+    !unjust.length &&
+    (dShots.length || reveal?.item === 'gun' || reveal?.item === 'knife')
+  )
     add('Deadly force used against an armed threat', 0);
   if (injured && !offDown) {
     if (rec.aided) add('Medical aid rendered and EMS requested', 10);
@@ -156,12 +169,16 @@ export function computeReview(rec: Recording): Review {
         : { text: 'No force used', tone: 'none' };
 
   return {
+    ...(rec.clock ? { clock: rec.clock } : {}),
     score,
     grade,
     items,
     outcome,
     verdict,
-    truth: { label: 'What the driver had:', text: truthText(rec, has, reveal?.item ?? null) },
+    truth: {
+      label: `What the ${(rec.suspect ?? 'Driver').toLowerCase()} had:`,
+      text: truthText(rec, has, reveal?.item ?? null),
+    },
     duration: rec.duration,
     cmds,
     shots: oShots.length,

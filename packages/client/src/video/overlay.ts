@@ -14,6 +14,8 @@ export type OverlayState = {
   orbit: boolean;
   captions: Caption[];
   plan: VideoPlan;
+  /** Orbit label for the suspect ("DRIVER", "SUSPECT"). */
+  suspect: string;
   review: Review;
   recording: boolean;
   camera: THREE.PerspectiveCamera;
@@ -197,7 +199,7 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
   else {
     if (!s.orbit) {
       if (s.faceBlur) blurred = pixelateHead(ctx, s);
-      drawBodycamOverlay(ctx, s.t);
+      drawBodycamOverlay(ctx, s.t, s.plan.clock);
     }
     drawCaptions(ctx, s.captions, s.t, H - 90);
     const f = s.frozen;
@@ -243,13 +245,13 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
           '700',
         );
         txt(ctx, 'OFFICER', o.x, o.y - 30, 16, '#9fd0ff', 'center', DISPLAY, '700');
-        txt(ctx, 'DRIVER', dd.x, dd.y - 30, 16, '#ffd34d', 'center', DISPLAY, '700');
+        txt(ctx, s.suspect, dd.x, dd.y - 30, 16, '#ffd34d', 'center', DISPLAY, '700');
       }
     }
     if (!f && s.speed > 1 && !s.paused) txt(ctx, `▶▶ ${s.speed}×`, 28, 70, 16, '#ffffff');
     if (s.paused) txt(ctx, '❚❚ PAUSED', 28, 70, 16, '#ffffff');
     timeline(ctx, s);
-    txt(ctx, clockStr(s.t), W - 34, 120, 13, 'rgba(255,255,255,.6)', 'right');
+    txt(ctx, clockStr(s.t, false, s.plan.clock), W - 34, 120, 13, 'rgba(255,255,255,.6)', 'right');
   }
   drawWatermark(ctx);
   if (s.recording) txt(ctx, '● REC', W - 34, H - 34, 16, '#ff5a4f', 'right');

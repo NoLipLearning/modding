@@ -1,3 +1,5 @@
+import type { World } from '../types';
+
 export const LINES = {
   agit: [
     "What'd I do?",
@@ -19,4 +21,10 @@ export const LINES = {
   yelled: ['Then stop yelling at me!', "Get that gun out my face and I'll talk!"],
   calmOk: ['Okay... okay.', 'Alright, man. Alright.', "I'm calm. I'm calm."],
   calmMeh: ['Whatever, man.', "Yeah, I'm calm.", 'Just hurry up.'],
+  explainOk: ["A warrant? That's... okay. Okay."],
+  explainNo: ["A warrant? That ain't me, man!"],
 } as const;
+
+export type LineSet = keyof typeof LINES;
+/** The suspect's lines for this call: the incident's own where it has them, else the traffic-stop set. */
+export const linesOf = (world: World, k: LineSet): readonly string[] => world.incident.lines?.[k] ?? LINES[k];

@@ -17,6 +17,7 @@ export type HumanView = {
   pivots: Partial<Record<JointName, THREE.Object3D>>;
   head: THREE.Mesh;
   gun: THREE.Group;
+  knife: THREE.Group;
   phone: THREE.Group;
   applyPose(p: readonly number[]): void;
   /** Places every joint exactly where a sim skeleton says (used for ragdolls). */
@@ -137,6 +138,10 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   part(new THREE.BoxGeometry(0.03, 0.17, 0.045), gm, gun, 0, -0.1, 0.03);
   part(new THREE.BoxGeometry(0.028, 0.05, 0.1), gm, gun, 0, -0.02, -0.01);
   gun.visible = false;
+  const knife = group(R.hand, 0, 0, 0);
+  part(new THREE.BoxGeometry(0.026, 0.11, 0.032), std(0x1a1410, 0.7, 0), knife, 0, -0.07, 0.03);
+  part(new THREE.BoxGeometry(0.004, 0.2, 0.034), std(0xc8ccd2, 0.25, 0.9), knife, 0, -0.225, 0.03);
+  knife.visible = false;
   const phone = group(R.hand, 0, 0, 0);
   part(new THREE.BoxGeometry(0.075, 0.15, 0.012), std(0x0a0a0c, 0.3, 0.3), phone, 0, -0.08, 0.035);
   const scr = part(
@@ -186,6 +191,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     root,
     head,
     gun,
+    knife,
     phone,
     pivots,
     bodyMeshes,

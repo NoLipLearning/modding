@@ -1,0 +1,315 @@
+{
+  "id": "domestic-3b",
+  "title": "Domestic disturbance, Alder Court 3B",
+  "mission": 2,
+  "site": {
+    "kind": "domestic"
+  },
+  "clock": "23:40:12",
+  "level": "apartment",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "23:40 · Night shift"
+      },
+      {
+        "k": "Location",
+        "v": "Alder Court apartments, unit 3B, third floor"
+      },
+      {
+        "k": "Caller",
+        "v": "Neighbor in 3C reports shouting and something breaking"
+      },
+      {
+        "k": "History",
+        "v": "Two prior calls to this unit this year. Resident Troy Becker, no warrants."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is about five minutes out."
+      }
+    ],
+    "caption": "Domestic disturbance · Alder Court 3B · November 25, 2026, 23:40"
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [
+        0,
+        0
+      ],
+      "seat": "suspectStart",
+      "onFoot": true,
+      "label": "Suspect",
+      "fleeTo": "backYard",
+      "escapeRadio": "Unit 12, copy, suspect fled out the back of Alder Court. Units are checking the alley.",
+      "onSight": true
+    }
+  },
+  "intents": {
+    "fight": 0.4,
+    "comply": 0.35,
+    "flee": 0.25
+  },
+  "asHappened": {
+    "intent": "fight",
+    "twists": []
+  },
+  "maxTwists": 1,
+  "twists": [
+    {
+      "id": "pullAway",
+      "odds": 0.3,
+      "intents": [
+        "fight",
+        "flee"
+      ]
+    },
+    {
+      "id": "boltPatdown",
+      "odds": 0.3,
+      "intents": [
+        "flee"
+      ]
+    },
+    {
+      "id": "fakeSurrender",
+      "odds": 0.3,
+      "intents": [
+        "fight"
+      ]
+    },
+    {
+      "id": "stall",
+      "odds": 0.25,
+      "intents": [
+        "fight",
+        "comply",
+        "flee"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "reach",
+      "after": [
+        6,
+        11
+      ],
+      "requires": {
+        "states": [
+          "standing",
+          "hands_up"
+        ],
+        "maxCompliance": 70
+      }
+    }
+  ],
+  "reachItem": {
+    "fight": "knife",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1.4,
+      "text": "Unit 12, caller in 3C reports a male and female shouting in 3B, something breaking. Resident is Troy Becker. Two prior calls to that unit."
+    },
+    {
+      "at": 20,
+      "text": "Unit 14 is en route to back you. E.T.A. five minutes."
+    }
+  ],
+  "talk": [
+    "calm",
+    "weapons",
+    "explain",
+    "arrest"
+  ],
+  "radio": [
+    "backup",
+    "ems",
+    "shotsFired"
+  ],
+  "commandText": {
+    "explain": "We got a call about shouting. I need to make sure everyone in here is okay.",
+    "backup": "Unit 12, requesting backup, Alder Court 3B."
+  },
+  "lines": {
+    "agit": [
+      "This is my house!",
+      "Nobody called you!",
+      "We were just talking, man.",
+      "Get out of my apartment!",
+      "She's fine! Ask her!",
+      "You can't just walk in here!"
+    ],
+    "reach": [
+      "Hold up—",
+      "Wait, wait—",
+      "Hang on!",
+      "Just let me—"
+    ],
+    "stall": [
+      "I ain't going nowhere. This is my place.",
+      "Why? What did I do?"
+    ],
+    "explainOk": [
+      "Okay. Okay. Nobody's hurt. We were just yelling."
+    ],
+    "explainNo": [
+      "Everybody's fine! You need to leave!"
+    ],
+    "recording": [
+      "I'm recording this! You're in my house!",
+      "I know my rights!"
+    ]
+  },
+  "civilians": [
+    {
+      "id": "kara",
+      "name": "Kara",
+      "start": "victimStart",
+      "exit": "hallExit",
+      "odds": {
+        "calm": 0.35,
+        "freeze": 0.35,
+        "panic": 0.3
+      },
+      "asHappened": "freeze",
+      "look": {
+        "skin": 13011554,
+        "top": 4024972,
+        "bottom": 2303275,
+        "hair": 2759184
+      }
+    },
+    {
+      "id": "neighbor",
+      "name": "Neighbor",
+      "start": "neighborStart",
+      "exit": "hallExit",
+      "odds": {
+        "film": 0.45,
+        "refuse": 0.25,
+        "calm": 0.3
+      },
+      "asHappened": "film",
+      "look": {
+        "skin": 14858646,
+        "top": 9145178,
+        "bottom": 3882826,
+        "hair": 6965802
+      }
+    }
+  ],
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Make contact with the people inside",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "victim",
+      "text": "Get Kara out of the apartment",
+      "done": {
+        "event": "civilianLeft",
+        "where": {
+          "id": "kara"
+        }
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "kara"
+        }
+      }
+    },
+    {
+      "id": "custody",
+      "text": "Take the suspect into custody",
+      "done": {
+        "event": "cuffed"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "clear",
+      "text": "Clear the apartment",
+      "optional": true,
+      "done": {
+        "event": "roomCleared",
+        "count": 5
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "backupClose",
+      "when": {
+        "all": [
+          {
+            "after": 150
+          },
+          {
+            "not": {
+              "event": "end"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "radio": "Unit 14 is two minutes out. Hold what you've got."
+        }
+      ]
+    }
+  ],
+  "intro": "Harlow County Police Department. Critical incident briefing. On November 25th, at approximately 11:40 p.m., an officer responded to a report of a domestic disturbance at the Alder Court apartments, unit 3B. A neighbor reported shouting and the sound of something breaking. The following video was captured by the officer's body-worn camera. It contains graphic content."
+}
