@@ -325,6 +325,14 @@ kbd {
   margin-top: 10px;
   font-family: var(--mono);
 }
+.grade small.best {
+  margin-top: 4px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+.grade small.best.pos {
+  color: var(--good);
+}
 .verdict {
   display: inline-block;
   font-family: var(--mono);

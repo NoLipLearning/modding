@@ -50,9 +50,20 @@ export function bindMenu(
   });
   quality.value = settings.quality;
   quality.addEventListener('change', () => {
-    settings.quality = quality.value as Quality;
+    settings.quality = quality.value as Quality | 'auto';
     onChange();
   });
+  for (const [id, key] of [
+    ['volumeRange', 'volume'],
+    ['voiceRange', 'voiceVolume'],
+  ] as const) {
+    const el = $<HTMLInputElement>(id);
+    el.value = String(settings[key]);
+    el.addEventListener('input', () => {
+      settings[key] = parseFloat(el.value);
+      onChange();
+    });
+  }
   sens.value = String(settings.sens);
   sens.addEventListener('input', () => {
     settings.sens = parseFloat(sens.value);

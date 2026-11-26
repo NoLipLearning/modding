@@ -111,13 +111,23 @@
                   <option value="low">Low (laptops, integrated graphics)</option>
                   <option value="medium" selected>Medium</option>
                   <option value="high">High</option>
+                  <option value="auto">Auto (keeps it smooth)</option>
                 </select>
+              </div>
+              <div class="field">
+                <label for="volumeRange">Volume</label>
+                <input type="range" id="volumeRange" min="0" max="1" step="0.05" value="0.8" />
+              </div>
+              <div class="field">
+                <label for="voiceRange">Voice volume</label>
+                <input type="range" id="voiceRange" min="0" max="1" step="0.05" value="1" />
               </div>
               <div class="field">
                 <label for="sensRange">Mouse sensitivity</label>
                 <input type="range" id="sensRange" min="0.3" max="2.5" step="0.05" value="1" />
               </div>
               <button class="btn" id="startBtn">Start patrol</button>
+              <p class="note" id="careerLine" hidden></p>
               <p class="note">
                 Clicking locks the mouse. Press <kbd>Esc</kbd> to pause. Turn your sound on: commands,
                 dispatch and the driver are voiced.
