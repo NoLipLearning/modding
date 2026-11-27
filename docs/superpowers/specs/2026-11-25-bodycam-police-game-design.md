@@ -442,6 +442,28 @@ sends a full snapshot to fix any client that drifts (for example a browser
 whose maths differ in the last decimal). Each player's own movement is
 predicted locally so it feels instant.
 
+### 11.4 Phase 6 build plan: Patrol Shift (owner, 2026-11-26)
+
+The owner said to leave incident video v2 (Phase 4) for later, because the
+current video is already good, and to focus on the core game. The order is now:
+finish Phase 3 co-op, then **Phase 6 Patrol Shift** (the core loop), then
+Phase 5 (content pipeline), with Phase 4 last. Phase 6 is built in this order,
+one PR per step, with the same "done" rule as §11.1:
+
+| Step | System | Status |
+|---|---|---|
+| 6.1 | **Neighborhood map (greybox)**: a few blocks with a main road, side streets, houses, an apartment block, a gas station, a strip mall, a park and an alley, lit for night; a level can place another level's building (its walls, rooms, doors and points) at an offset, so the apartment from mission 2 becomes enterable buildings on the map; each placed building is an incident site; roadside sites along the streets; both missions play on the map from a debug pick | Done: `content/levels/neighborhood.json` (about 200 × 200 m): Main St and Birch Ave running north-south, Alder St and Cedar St east-west, sidewalks and centre lines, streetlights, 14 outside-only houses, a gas station (canopy, pumps, kiosk with a counter), a strip mall (bar, laundromat, corner store), a park and a fenced alley, parked cars. A level's `place` list copies in another level's building moved by `at` (walls, rooms, furniture, doors, collision, lamps and points); mission 2's apartment is placed three times (Alder Court, Main St Apartments, Birch Flats) and got a street door at the west end of its hall. Sites can carry `adds` (props, collision, lamps) that exist only during a call there, so the three roadside sites bring the stopped car, your car and the light bar; a placed building's rooms only count for clearing on a call at that building. Sites of kinds `store`, `gasStation`, `bar`, `park` and `alley` wait for their calls. New `block` prop for greybox boxes. Later: enterable houses, turning placed buildings, chunk loading |
+| 6.2 | **The shift in the sim**: a shift owns the map, the officers and a clock; between calls you patrol a quiet world; a call generator picks an incident and a free site that fits and rolls the people; you accept a call on the radio (ignored calls go to another unit); the call runs as a normal call world at that site, then you're back on patrol; each call's grade and recording are kept | Not started |
+| 6.3 | **Drivable patrol car**: a simple sim vehicle (steer, throttle, brake, collisions with the map), get in and out with the use key, lights and siren, the bodycam stays on while you drive; a traffic stop happens where you parked behind the car | Not started |
+| 6.4 | **On-view stops and ambient life**: a few AI cars on set routes along the roads (one may run a light, and you choose to pull it over), pedestrians on paths, lit windows | Not started |
+| 6.5 | **Shift in the client**: a Patrol Shift menu entry, radio call offers with accept, a GPS arrow to the call, a shift clock, an end-of-shift report listing each call with its grade and its incident video; co-op shifts share the map | Not started |
+
+**How a shift fits the existing code (Claude's call):** a call is still one
+world made by `createWorld(level, incident, { site })`, so every system built
+so far (AI, damage, review, video, co-op lockstep) works unchanged on a patrol
+call. The shift only decides *which* call runs *where* and *when*, and carries
+the officers between the patrol world and each call.
+
 **Timing:** this is no longer measured in years. Claude does the building and
 testing, and the owner's time goes to playing and giving feedback. Phase 0
 fits in a few working sessions. Rough guess: early access in **about 3–6

@@ -1,5 +1,6 @@
 import {
   levelGeometry,
+  siteLevel,
   type Equipment,
   type Incident,
   type Intent,
@@ -150,7 +151,10 @@ function pickSite(level: Level, incident: Incident, id?: string): Site | null {
 
 export function createWorld(level: Level, incident: Incident, opts: WorldOpts): World {
   const equipment = opts.equipment ?? DEFAULT_EQUIPMENT;
-  const at = { level, site: pickSite(level, incident, opts.site) };
+  const site = pickSite(level, incident, opts.site);
+  // The site's own cars, lamps and rooms join the shared map for this call.
+  const lv = siteLevel(level, site);
+  const at = { level: lv, site };
   const onFoot = !!incident.roles.driver.onFoot;
   const world: World = {
     t: 0,
@@ -158,8 +162,8 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     seed: opts.seed,
     rng: createRng(opts.seed),
     rngFx: createRng((opts.seed ^ 0x5bd1e995) >>> 0),
-    level,
-    site: at.site,
+    level: lv,
+    site,
     incident,
     opts,
     equipment,
@@ -184,14 +188,14 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     },
     frames: [],
     twists: [],
-    doors: (level.doors ?? []).map((d) => ({
+    doors: (lv.doors ?? []).map((d) => ({
       open: !!d.open,
       angle: d.open ? d.openAngle : 0,
       peek: false,
       locked: !!d.locked && !d.open,
       fast: false,
     })),
-    rooms: initRooms(level),
+    rooms: initRooms(lv),
     civilians: [],
     twistsFired: [],
     proc: {

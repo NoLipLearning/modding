@@ -97,7 +97,12 @@ export function createApp(screen: HTMLCanvasElement) {
     hideReview();
     const driverMode = o.driverMode ?? settings.driver;
     let { incident, level } = mission();
-    if (o.levelId) {
+    if (o.mission) {
+      incident = incidentById(o.mission);
+      level = levelById(incident.level);
+    }
+    if (o.levelId && o.site) level = levelById(o.levelId);
+    else if (o.levelId) {
       level = levelById(o.levelId);
       const driver = { ...incident.roles.driver, onFoot: true, seat: o.suspectAt ?? 'playerStart' };
       // Borrow the level's own site kind so any call can run there.
@@ -112,7 +117,10 @@ export function createApp(screen: HTMLCanvasElement) {
       twists: o.twists ?? (driverMode === 'asHappened' ? 'asHappened' : 'random'),
       ragdoll: RAGDOLL_STYLES[settings.ragdoll],
       equipment: EQUIPMENT,
+      ...(o.site ? { site: o.site } : {}),
     });
+    // The call's site may add its own cars and lamps to the map.
+    views.setLevel(world.level);
     for (const name of o.officers ?? []) addOfficer(world, name);
     renderer.resetExposure();
     play.start(world);

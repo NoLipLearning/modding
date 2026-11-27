@@ -85,16 +85,19 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
       mesh(new THREE.PlaneGeometry(0.12, 260), paintW, V(ex, 0.006, 30), root, false).rotation.x =
         -Math.PI / 2;
   } else {
-    // A plain dark lot around a building.
+    // A plain dark lot around a building, sized to the level.
+    const b = level.bounds;
+    const size = Math.max(200, b.maxX - b.minX + 60, b.maxZ - b.minZ + 60);
     const lot = noiseTex(40, 42, 36, 18, 256, 8, maxAniso);
-    lot.repeat.set(40, 40);
+    lot.repeat.set(size / 5, size / 5);
     mesh(
-      new THREE.PlaneGeometry(200, 200),
+      new THREE.PlaneGeometry(size, size),
       new THREE.MeshStandardMaterial({ map: lot, roughness: 1, color: 0x8a8a82 }),
       V((level.bounds.minX + level.bounds.maxX) / 2, -0.01, (level.bounds.minZ + level.bounds.maxZ) / 2),
       root,
       false,
     ).rotation.x = -Math.PI / 2;
+    buildStreets(level, root, maxAniso);
   }
   buildInterior(level, root, maxAniso);
 
@@ -196,6 +199,17 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
         });
         break;
       }
+      case 'block': {
+        // A greybox box standing on pos (canopies, pumps, signs); `glow` makes it a lit panel.
+        const [w, h, d] = [prm.w, prm.h, prm.d].map((v) => Number(v) || 1) as [number, number, number];
+        const m = std(Number(prm.color ?? 0x777777), 0.8);
+        if (prm.glow) {
+          m.emissive.set(Number(prm.glow));
+          m.emissiveIntensity = 1.6;
+        }
+        mesh(new THREE.BoxGeometry(w, h, d), m, V(x, y + h / 2, z), root).rotation.y = p.rotY ?? 0;
+        break;
+      }
       case 'car': {
         const view = buildCar(p.pos, prm as unknown as CarParams, root);
         if (p.id === 'patrol') patrol = view;
@@ -286,4 +300,53 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
       }
     },
   };
+}
+
+/**
+ * Roads, sidewalks and gravel from the level's `surfaces`, for levels on a plain lot (the patrol
+ * map). Roads get a dashed yellow centre line along their long side.
+ */
+function buildStreets(level: Level, root: THREE.Group, maxAniso: number): void {
+  const roadMap = noiseTex(44, 44, 46, 34, 512, 40, maxAniso);
+  const walkMap = noiseTex(70, 70, 68, 20, 256, 10, maxAniso);
+  const gravelMap = noiseTex(58, 54, 48, 60, 256, 0, maxAniso);
+  const look = {
+    road: { map: roadMap, color: 0xb8b8b8, y: 0.004 },
+    concrete: { map: walkMap, color: 0x8c8c88, y: 0.008 },
+    gravel: { map: gravelMap, color: 0x9a958c, y: 0.006 },
+  } as const;
+  const paint = std(0xc9a12a, 0.55);
+  for (const s of level.surfaces ?? []) {
+    if (s.kind !== 'road' && s.kind !== 'concrete' && s.kind !== 'gravel') continue;
+    const a = s.area;
+    const w = a.maxX - a.minX;
+    const d = a.maxZ - a.minZ;
+    const L = look[s.kind];
+    const map = L.map.clone();
+    map.repeat.set(Math.max(1, w / 4), Math.max(1, d / 4));
+    map.needsUpdate = true;
+    const cx = (a.minX + a.maxX) / 2;
+    const cz = (a.minZ + a.maxZ) / 2;
+    mesh(
+      new THREE.PlaneGeometry(w, d),
+      new THREE.MeshStandardMaterial({ map, roughness: 0.95, color: L.color }),
+      V(cx, L.y, cz),
+      root,
+      false,
+    ).rotation.x = -Math.PI / 2;
+    if (s.kind !== 'road') continue;
+    const alongZ = d >= w;
+    const len = alongZ ? d : w;
+    for (let k = 3; k < len - 3; k += 6) {
+      const m = mesh(
+        new THREE.PlaneGeometry(0.12, 3),
+        paint,
+        alongZ ? V(cx, 0.01, a.minZ + k) : V(a.minX + k, 0.01, cz),
+        root,
+        false,
+      );
+      m.rotation.x = -Math.PI / 2;
+      if (!alongZ) m.rotation.z = Math.PI / 2;
+    }
+  }
 }
