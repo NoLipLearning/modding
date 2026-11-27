@@ -106,3 +106,29 @@ test('holding Q and letting go without touching the wheel gives the default orde
     .toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('scrolling picks another quick line, and tapping Q says it', async ({ page, errors }) => {
+  await openGame(page);
+  await standingDriver(page);
+  await expect
+    .poll(() => page.evaluate(() => window.__ci.wheel().quick.lines.length), frames)
+    .toBeGreaterThan(1);
+  const second = await page.evaluate(() => window.__ci.wheel().quick.lines[1]!);
+  await page.mouse.move(640, 360);
+  await page.mouse.wheel(0, 120);
+  await expect.poll(() => page.evaluate(() => window.__ci.wheel().quick.sel), frames).toBe(1);
+  await page.screenshot({ path: 'test-results/quick-lines.png' });
+  await page.keyboard.press('KeyQ');
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          (id) =>
+            window.__ci.world().events.some((e) => e.type === 'cmd' && (e as { id?: string }).id === id),
+          second,
+        ),
+      frames,
+    )
+    .toBe(true);
+  expect(errors).toEqual([]);
+});

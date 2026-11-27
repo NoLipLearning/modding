@@ -5,7 +5,6 @@ import {
   isFinished,
   seatOf,
   shiftWorld,
-  smartDefault,
   step,
   stepShift,
   type Shift,
@@ -47,7 +46,7 @@ export function createPlay(d: PlayDeps) {
   const input = createInput(d.screen, () => d.settings.sens, {
     wheel,
     world: () => world,
-    smart: () => (world ? smartDefault(world) : null),
+    smart: () => (world ? wheel.quick.take(world) : null),
   });
   const rig = createCameraRig();
   const chest = createChestRig(d.views.camera);

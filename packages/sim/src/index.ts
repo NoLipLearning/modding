@@ -20,11 +20,21 @@ export { pointAt } from './points';
 export { collide, OFFICER_RADIUS } from './player';
 export * from './skeleton';
 export { raycast, lineOfSight, driverSkeleton, type RayHit } from './raycast';
-export { issueCommand, canSearch, COMMAND_TEXT, COMMANDS, type CommandInfo } from './commands';
+export {
+  issueCommand,
+  canSearch,
+  louderNext,
+  FOLLOW_S,
+  COMMAND_TEXT,
+  COMMANDS,
+  type CommandInfo,
+} from './commands';
 export {
   availableOrders,
   commandEnabled,
   smartDefault,
+  quickLines,
+  followUps,
   visibleCues,
   TALK,
   RESTRAIN,

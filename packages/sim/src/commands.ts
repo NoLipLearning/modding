@@ -51,6 +51,27 @@ export const COMMAND_TEXT: Record<CommandId, string> = Object.fromEntries(
 const INTENT_FACTOR = { fight: 0.5, flee: 0.8, comply: 1.25 } as const;
 const DROP_FACTOR = { fight: 0.6, flee: 1, comply: 1.3 } as const;
 
+/** How long a follow-up line stays on the quick list after the answer that opened it. */
+export const FOLLOW_S = 10;
+
+/** True when saying this order now would be the second time in a row: it comes out louder and firmer. */
+export function louderNext(w: World, id: CommandId): boolean {
+  const p = w.proc;
+  return (
+    COMMANDS[id].group === 'order' &&
+    commandTarget(w).kind !== 'civilian' &&
+    p.lastOrder === id &&
+    w.t - p.lastOrderAt < 4 &&
+    p.orderStreak === 1
+  );
+}
+
+/** Offers these lines on the quick list for a few seconds (what the person just said opened them up). */
+function follow(w: World, ...ids: CommandId[]): void {
+  w.proc.followUps = ids;
+  w.proc.followUntil = w.t + FOLLOW_S;
+}
+
 const officerSay = (w: World, text: string) => w.events.push({ t: w.t, type: 'speak', who: 'officer', text });
 const near = (w: World, r: number) => dist2d(w.officer.pos, w.driver.pos) < r;
 
@@ -72,11 +93,14 @@ export function issueCommand(world: World, id: CommandId): void {
   const d = world.driver;
   if (world.t < m.cmdReadyAt || !o.alive) return;
   const info = COMMANDS[id];
+  const loud = louderNext(world, id);
   m.cmdReadyAt = world.t + 1.1;
-  const text =
+  const said =
     id === 'drop' && d.knifeOut
       ? 'Drop the knife! Drop it now!'
       : (world.incident.commandText?.[id] ?? info.text);
+  // Saying it again right away comes out as a shout.
+  const text = loud ? said.toUpperCase() : said;
   world.events.push({ t: world.t, type: 'cmd', id, text, group: info.group });
   if (info.group === 'radio') return radioCall(world, id);
   m.cmdTotal += 1;
@@ -91,12 +115,15 @@ export function issueCommand(world: World, id: CommandId): void {
   p.lastOrder = id;
   p.lastOrderAt = world.t;
   if (p.orderStreak >= 3) aggression(world, 'shouted the same order over and over');
+  // The second, louder time adds pressure; a third becomes shouting at them.
+  const pressure = p.orderStreak === 2 ? 1.3 : 1;
+  if (p.orderStreak === 2) bump(world, 'fear', 4);
 
   const dist = dist2d(o.pos, d.pos);
   const rep = (d.cmdCount[id] = (d.cmdCount[id] ?? 0) + 1);
   const aimed = aimedAtDriver(world);
   const factor =
-    ((aimed ? 1.45 : 1) * (dist < 12 ? 1 : 0.55) * INTENT_FACTOR[d.intent] * moodFactor(world)) /
+    ((aimed ? 1.45 : 1) * (dist < 12 ? 1 : 0.55) * INTENT_FACTOR[d.intent] * moodFactor(world) * pressure) /
     (1 + 0.2 * (rep - 1));
   const st = d.state;
   switch (id) {
@@ -192,26 +219,35 @@ function talk(world: World, id: CommandId): void {
   const mood = d.mood;
   const p = world.proc;
   if (d.state === 'down' || d.state === 'tased') return;
+  if (!p.asked.includes(id)) p.asked.push(id);
   const recentlyYelled = world.t - p.lastAggroAt < 4;
   switch (id) {
     case 'license':
-      if (mood.anger > 60) driverSay(world, world.rng.pick(linesOf(world, 'refuse')), true);
-      else if (d.intent === 'comply') {
+      if (mood.anger > 60) {
+        driverSay(world, world.rng.pick(linesOf(world, 'refuse')), true);
+        follow(world, 'calm');
+      } else if (d.intent === 'comply') {
         d.compliance += 6;
         driverSay(world, "Yeah, okay. It's in my wallet.", true);
-      } else driverSay(world, 'I left it at home, man.', true);
+        follow(world, 'weapons');
+      } else {
+        driverSay(world, 'I left it at home, man.', true);
+        follow(world, 'whose');
+      }
       break;
     case 'weapons':
       p.askedWeapons = true;
       if (hiding(world)) {
         bump(world, 'panic', 8);
         driverSay(world, mood.deception > 50 ? 'No. Nothing.' : '...Why you asking me that?', true);
+        follow(world, 'hands', 'search');
       } else driverSay(world, 'No, man. Nothing. I swear.', true);
       break;
     case 'whose':
       if (world.twists.includes('liesCar')) {
         d.liedAboutCar = true;
         driverSay(world, "It's my cousin's. I'm just borrowing it.", true);
+        follow(world, 'plate');
       } else driverSay(world, "It's mine. Why?", true);
       break;
     case 'calm':
@@ -238,10 +274,12 @@ function talk(world: World, id: CommandId): void {
         bump(world, 'anger', -8);
         bump(world, 'fear', 6);
         driverSay(world, world.rng.pick(linesOf(world, 'explainOk')), true);
+        follow(world, 'arrest');
       } else {
         bump(world, 'panic', 10);
         bump(world, 'anger', -4);
         driverSay(world, world.rng.pick(linesOf(world, 'explainNo')), true);
+        follow(world, 'calm');
       }
       break;
     case 'arrest': {
@@ -257,7 +295,10 @@ function talk(world: World, id: CommandId): void {
         setState(world, 'flee');
         world.events.push({ t: world.t, type: 'flee' });
         driverSay(world, "Nah! I ain't going back!", true);
-      } else d.compliance += 8;
+      } else {
+        d.compliance += 8;
+        follow(world, 'behind', 'cuff');
+      }
       break;
     }
   }

@@ -7,7 +7,7 @@ import {
   type RestrainId,
   type TalkId,
 } from '@ci/shared';
-import { canSearch } from './commands';
+import { canSearch, COMMANDS } from './commands';
 import { canCuff } from './interactions';
 import type { Civilian, DriverState, World } from './types';
 import { commandTarget } from './civilians/target';
@@ -131,5 +131,54 @@ export function visibleCues(w: World): string[] {
     else if (m.anger > 55) out.push('agitated');
     else if (m.anger < 25 && m.panic < 25) out.push('calm');
   }
+  return out;
+}
+
+/** Lines that just became worth saying because of what the person answered (gone after a few seconds). */
+export function followUps(w: World): CommandId[] {
+  if (w.t >= w.proc.followUntil) return [];
+  const talk = talkFor(w);
+  const radio = radioFor(w);
+  return w.proc.followUps.filter((id) => {
+    const g = COMMANDS[id].group;
+    if (g === 'talk') return talk.includes(id as TalkId);
+    if (g === 'radio') return radio.includes(id as RadioId);
+    return true;
+  });
+}
+
+/** States where the driver is calm enough to be asked something. */
+const TALKABLE: DriverState[] = ['in_car', 'standing', 'hands_up', 'kneeling', 'prone', 'cuffed'];
+
+/** The question worth asking next: calm them first if they look worked up, else the first one not yet asked. */
+function nextQuestion(w: World): TalkId | null {
+  const d = w.driver;
+  if (!TALKABLE.includes(d.state)) return null;
+  const talk = talkFor(w);
+  const worked = d.mood.anger > 55 || d.mood.panic > 60;
+  if (worked && talk.includes('calm')) return 'calm';
+  return talk.find((id) => id !== 'calm' && id !== 'arrest' && !w.proc.asked.includes(id)) ?? null;
+}
+
+/**
+ * The short list under the crosshair (at most 4): the best line first (what a tap of Q says),
+ * then anything the last answer opened up, then what else fits the moment. Scrolling picks one.
+ */
+export function quickLines(w: World): CommandId[] {
+  const out: CommandId[] = [];
+  const add = (id: CommandId | null) => {
+    if (id && out.length < 4 && !out.includes(id) && commandEnabled(w, id)) out.push(id);
+  };
+  if (!w.officer.alive) return out;
+  add(smartDefault(w));
+  if (commandTarget(w).kind === 'civilian') {
+    CIV_ORDERS.forEach(add);
+    return out;
+  }
+  followUps(w).forEach(add);
+  if (canCuff(w)) add('cuff');
+  if (canSearch(w)) add('search');
+  add(nextQuestion(w));
+  availableOrders(w).forEach(add);
   return out;
 }

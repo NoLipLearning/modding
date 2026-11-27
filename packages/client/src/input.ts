@@ -5,10 +5,15 @@ import { DT, type PlayerInput, type Weapon } from '@ci/sim';
 import type { World } from '@ci/sim';
 import type { Wheel } from './hud/wheel';
 
-/** Holding Q (or the middle mouse button) longer than this opens the wheel; a shorter tap gives the smart default. */
+/** Holding Q (or the middle mouse button) longer than this opens the wheel; a shorter tap says the chosen quick line. */
 const HOLD_MS = 180;
 
-export type WheelHooks = { wheel: Wheel; world: () => World | null; smart: () => CommandId | null };
+export type WheelHooks = {
+  wheel: Wheel;
+  world: () => World | null;
+  /** What a tap of Q says: the line chosen under the crosshair. */
+  smart: () => CommandId | null;
+};
 
 /**
  * Keyboard + mouse → PlayerInput, one per sim tick. Owns the look angles (yaw/pitch).
@@ -110,6 +115,14 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
     if (e.button === 2) aimHeld = false;
     if (e.button === 1) wheelUp();
   });
+  window.addEventListener(
+    'wheel',
+    (e) => {
+      if (!active || paused || wh.wheel.open) return;
+      wh.wheel.quick.scroll(Math.sign(e.deltaY));
+    },
+    { passive: true },
+  );
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('mousemove', (e) => {
     if (!active || paused) return;

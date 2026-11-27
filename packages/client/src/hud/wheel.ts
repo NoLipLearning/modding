@@ -2,6 +2,7 @@ import type { CommandId } from '@ci/shared';
 import { availableOrders, commandEnabled, COMMANDS, radioFor, RESTRAIN, talkFor, type World } from '@ci/sim';
 import { W, H } from '../render/renderer';
 import { DISPLAY, txt } from './draw';
+import { createQuick } from './quick';
 
 export type WheelPage = 'top' | 'talk' | 'restrain' | 'radio';
 export type Slice =
@@ -56,6 +57,8 @@ export function createWheel() {
   let dwell = 0;
   /** Set once the player moves the cursor or changes page; an untouched wheel releases as a tap. */
   let touched = false;
+  /** The quick lines under the crosshair: what a tap of Q says while the wheel stays shut. */
+  const quick = createQuick();
 
   const resetCursor = () => {
     cx = 0;
@@ -79,6 +82,11 @@ export function createWheel() {
   };
 
   return {
+    quick,
+    /** For tests: where the wheel and the quick lines stand. */
+    snapshot() {
+      return { open, page, hover, quick: { lines: [...quick.lines], sel: quick.sel } };
+    },
     get open() {
       return open;
     },
@@ -110,8 +118,9 @@ export function createWheel() {
         cy = (cy / l) * 120;
       }
     },
-    /** Per-frame: updates the hovered slice and opens a sub-wheel after a short dwell. */
+    /** Per-frame: refreshes the quick lines, updates the hovered slice and opens a sub-wheel after a short dwell. */
     update(w: World, dt: number) {
+      quick.update(w, dt);
       if (!open) return;
       const list = slices(w, page);
       const h = pickSlice(list.length, cx, cy);

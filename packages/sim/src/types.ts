@@ -83,6 +83,11 @@ export type Procedure = {
   lastOrder: string;
   lastOrderAt: number;
   orderStreak: number;
+  /** Questions already asked (the quick list stops offering them). */
+  asked: CommandId[];
+  /** Lines worth saying next because of what the person just said, offered until `followUntil`. */
+  followUps: CommandId[];
+  followUntil: number;
 };
 
 export type Officer = {

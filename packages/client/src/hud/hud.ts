@@ -1,15 +1,6 @@
-import {
-  canAid,
-  canClear,
-  COMMANDS,
-  useHint,
-  smartDefault,
-  targetName,
-  visibleCues,
-  type Shift,
-  type World,
-} from '@ci/sim';
+import { canAid, canClear, useHint, targetName, visibleCues, type Shift, type World } from '@ci/sim';
 import { drawWheel, type Wheel } from './wheel';
+import { drawQuick } from './quick';
 import { W, H } from '../render/renderer';
 import { DISPLAY, drawBodycamOverlay, drawCaptions, txt, type Caption } from './draw';
 import { drawShiftHud } from './shift';
@@ -18,8 +9,8 @@ const HELP = [
   'W A S D move · Shift sprint · C crouch',
   'Right mouse raise weapon · Left mouse fire',
   '1 pistol · 2 taser · 3 holster · R reload · F light',
-  'Tap Q best order · Hold Q order wheel (mouse or 1-8)',
-  '   Wheel has Orders, Talk, Restrain and Radio',
+  'Tap Q say the line under your sights · Scroll pick another',
+  'Hold Q full wheel: Orders, Talk, Restrain, Radio (1-8)',
   'Z / E lean left / right · G peek door · V kick door',
   'X use: doors, take down, hold to cuff · H aid · Enter clear',
   'Arrow keys look · Tab hide help',
@@ -40,12 +31,10 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   const capTop = drawCaptions(ctx, s.captions, w.t);
   const barY = Math.min(H - 150, capTop - 34);
   let pr = '';
-  const best = smartDefault(w);
   // On patrol between calls there is nobody to give orders to.
   const near =
     !w.opts.patrol &&
     (Math.hypot(o.pos.x - w.driver.pos.x, o.pos.z - w.driver.pos.z) < 18 || targetName(w) !== null);
-  if (best && near && o.alive && !s.wheel?.open) pr = `Q  ${COMMANDS[best].label}`;
   const add = (p: string) => (pr = pr ? `${pr}     ${p}` : p);
   const use = useHint(w);
   if (use) add(use);
@@ -54,6 +43,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   const wheelOpen = !!s.wheel?.open;
   const cues = near && o.alive && !wheelOpen ? visibleCues(w) : [];
   if (cues.length) txt(ctx, cues.join('  ·  '), W / 2, barY - 28, 15, '#ffd34d', 'center', DISPLAY, '600');
+  if (s.wheel && near && o.alive && !wheelOpen && !s.paused) drawQuick(ctx, w, s.wheel.quick, barY - 50);
   if (pr && !wheelOpen) txt(ctx, pr, W / 2, barY, 19, '#ffffff', 'center', DISPLAY, '700');
   if (o.cuffProg > 0) {
     ctx.strokeStyle = 'rgba(255,255,255,.9)';
