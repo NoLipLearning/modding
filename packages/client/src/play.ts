@@ -53,6 +53,7 @@ export function createPlay(d: PlayDeps) {
   const gore = createGore(d.views.scene, () => GORE_AMOUNT[d.settings.gore]);
   let world: World | null = null;
   let seen = 0;
+  let helpAutoHide = true;
   let captions: Caption[] = [];
   let damage = 0;
   let flash = 0;
@@ -326,7 +327,6 @@ export function createPlay(d: PlayDeps) {
       this.start(shiftWorld(s), coop);
       shift = s;
       radioSeen = 0;
-      input.showHelp = true;
     },
     start(w: World, coop: Coop | null = null): void {
       world = w;
@@ -346,6 +346,7 @@ export function createPlay(d: PlayDeps) {
       rig.reset(w.frames[0]?.officer ?? { ...w.officer, weapon: w.officer.weapon });
       input.begin(w.officer.yaw);
       input.showHelp = true;
+      helpAutoHide = true;
     },
     stop(): void {
       input.end();
@@ -427,7 +428,8 @@ export function createPlay(d: PlayDeps) {
       }
       damage = Math.max(0, damage - dt * 0.6);
       flash = Math.max(0, flash - dt * 10);
-      if (input.showHelp && w.t > 14) input.showHelp = false;
+      // Hides once per call; after that Tab is in charge.
+      if (helpAutoHide && w.t > 12) helpAutoHide = input.showHelp = false;
       return shift ? shift.ended : isFinished(w);
     },
   };

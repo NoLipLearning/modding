@@ -1,4 +1,4 @@
-import { canAid, canClear, useHint, targetName, visibleCues, type Shift, type World } from '@ci/sim';
+import { canAid, canClear, useHint, someoneInView, visibleCues, type Shift, type World } from '@ci/sim';
 import { drawWheel, type Wheel } from './wheel';
 import { drawQuick } from './quick';
 import { W, H } from '../render/renderer';
@@ -13,7 +13,7 @@ const HELP = [
   'Hold Q full wheel: Orders, Talk, Restrain, Radio (1-8)',
   'Z / E lean left / right · G peek door · V kick door',
   'X use: doors, take down, hold to cuff · H aid · Enter clear',
-  'Arrow keys look · Tab hide help',
+  'Arrow keys look · Tab show or hide this list',
 ];
 
 export type HudState = {
@@ -31,10 +31,8 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   const capTop = drawCaptions(ctx, s.captions, w.t);
   const barY = Math.min(H - 150, capTop - 34);
   let pr = '';
-  // On patrol between calls there is nobody to give orders to.
-  const near =
-    !w.opts.patrol &&
-    (Math.hypot(o.pos.x - w.driver.pos.x, o.pos.z - w.driver.pos.z) < 18 || targetName(w) !== null);
+  // Lines and cues show only while someone is actually in front of you (never on patrol between calls).
+  const near = !w.opts.patrol && someoneInView(w);
   const add = (p: string) => (pr = pr ? `${pr}     ${p}` : p);
   const use = useHint(w);
   if (use) add(use);
@@ -68,6 +66,8 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
     help.forEach((l, i) =>
       txt(ctx, l, 36, 48 + i * 22, 14, '#e8e8e8', 'left', '"IBM Plex Mono",monospace', '500'),
     );
+  } else if (!s.wheel?.open && !s.paused) {
+    txt(ctx, 'Tab  controls', 34, 44, 12, 'rgba(255,255,255,.45)', 'left', DISPLAY, '600');
   }
   if (!wheelOpen && !w.opts.patrol) drawObjectives(ctx, w);
   if (s.shift && !s.paused) drawShiftHud(ctx, s.shift);

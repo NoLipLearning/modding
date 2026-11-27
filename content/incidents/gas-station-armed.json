@@ -102,6 +102,17 @@
       "Back up! I'm not doing this!"
     ]
   },
+  "talk": [
+    "calm",
+    "weapons",
+    "explain",
+    "arrest"
+  ],
+  "radio": [
+    "backup",
+    "ems",
+    "shotsFired"
+  ],
   "civilians": [
     {
       "id": "clerk",
