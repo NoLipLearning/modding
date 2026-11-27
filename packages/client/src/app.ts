@@ -4,6 +4,7 @@ import {
   computeReview,
   createShift,
   createWorld,
+  shiftWorld,
   newCar,
   spawnAmbient,
   toRecording,
@@ -15,6 +16,7 @@ import {
 import { CATALOG, EQUIPMENT, incidentById, levelById, RAGDOLL_STYLES } from './content';
 import { createRenderer, shadowMapSize } from './render/renderer';
 import { createWorldViews } from './views';
+import type { HumanView } from './render/humanView';
 import { bindMenu } from './ui/menu';
 import { hideReview, showReview, type BestNote } from './ui/review';
 import { showShiftReport } from './ui/shiftReport';
@@ -32,6 +34,9 @@ import { createCoop } from './net/coop';
 import { createVoice } from './net/voice';
 import { coopHudText } from './ui/coopHud';
 import { bindCoopPanel } from './ui/coopPanel';
+
+/** Where a rendered body stands and whether it is on show (test hook). */
+const onShow = (h: HumanView) => ({ visible: h.root.visible, x: h.root.position.x, z: h.root.position.z });
 
 export type Mode = 'menu' | 'play' | 'review' | 'video';
 
@@ -188,7 +193,8 @@ export function createApp(screen: HTMLCanvasElement) {
       const rec = lastShift?.calls.find((x) => x.n === n)?.recording;
       if (rec) showVideo(rec, computeReview(rec));
     },
-    again: () => startShift(),
+    // After a co-op shift the host starts another for everyone; the others wait for that.
+    again: () => (!coop.shift ? startShift() : coop.isHost ? coop.start(coop.mission!) : toMenu()),
     menu: toMenu,
   };
   document.getElementById('shiftBtn')?.addEventListener('click', () => startShift());
@@ -264,18 +270,9 @@ export function createApp(screen: HTMLCanvasElement) {
       voice.sync();
     },
     onSignal: (from, data) => voice.onSignal(from, data),
-    onStart: (world, me) => {
-      initAudio();
-      hideReview();
-      if (mode === 'video') video.exit();
-      views.setLevel(world.level);
-      renderer.resetExposure();
-      play.start(world, coop);
-      void voice.start();
-      mode = 'play';
-      menu.hide();
-      panel.status(`On the call as ${coop.names[me] ?? 'an officer'}.`);
-    },
+    onStart: (world, me) => coopBegin(world, null, me),
+    onStartShift: (shift, me) => coopBegin(shiftWorld(shift), shift, me),
+    onShift: (shift) => play.replaceShift(shift),
     onWorld: (world) => play.replaceWorld(world),
     onError: (text) => panel.status(text),
     onClose: () => {
@@ -285,6 +282,20 @@ export function createApp(screen: HTMLCanvasElement) {
       panel.refresh();
     },
   });
+  /** A co-op call or shift starts (or you joined one under way). */
+  function coopBegin(world: World, shift: Shift | null, me: number): void {
+    initAudio();
+    hideReview();
+    if (mode === 'video') video.exit();
+    views.setLevel(world.level);
+    renderer.resetExposure();
+    if (shift) play.startShift(shift, coop);
+    else play.start(world, coop);
+    void voice.start();
+    mode = 'play';
+    menu.hide();
+    panel.status(`On the ${shift ? 'shift' : 'call'} as ${coop.names[me] ?? 'an officer'}.`);
+  }
   const voice = createVoice(coop, () => play.world);
   const panel = bindCoopPanel(coop, settings, {
     mute: (id, on) => voice.mute(id, on),
@@ -292,6 +303,7 @@ export function createApp(screen: HTMLCanvasElement) {
     host: (name) => coop.host(name, coopPick()),
     join: (code, name) => coop.join(code, name),
     start: () => coop.start(coopPick()),
+    startShift: () => coop.start({ ...coopPick(), shift: {} }),
     leave: () => {
       voice.stop();
       coop.leave();
@@ -377,12 +389,7 @@ export function createApp(screen: HTMLCanvasElement) {
         return { x: p.x, y: p.y, z: p.z };
       },
       /** Rendered bystanders: where each one stands and whether it is on show. */
-      viewCivilians: () =>
-        views.civilians.map((h) => ({
-          visible: h.root.visible,
-          x: h.root.position.x,
-          z: h.root.position.z,
-        })),
+      viewCivilians: () => views.civilians.map(onShow),
       /** Co-op connection state. */
       coop: () => ({
         status: coop.status,
@@ -397,10 +404,7 @@ export function createApp(screen: HTMLCanvasElement) {
       coopStart: () => coop.start(coopPick()),
       voice: () => voice.info(),
       /** Rendered teammates (null for your own officer). */
-      viewTeammates: () =>
-        views.teammates.map((h) =>
-          h ? { visible: h.root.visible, x: h.root.position.x, z: h.root.position.z } : null,
-        ),
+      viewTeammates: () => views.teammates.map((h) => h && onShow(h)),
       videoAdvance: (seconds: number) => {
         for (let s = 0; s < seconds - 1e-9; s += 1 / 30) video.tick(1 / 30);
         video.render(0);

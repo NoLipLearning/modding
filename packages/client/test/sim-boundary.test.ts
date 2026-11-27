@@ -30,6 +30,9 @@ const ALLOWED = new Set([
   // Which seat you are in, to turn the view with the car you drive (read only).
   'seatOf',
   'applyTick',
+  // A co-op shift: stepped from the server's ticks, rebuilt from its snapshot.
+  'applyShiftTick',
+  'restoreShift',
   'viewAs',
   'predictOfficer',
   'toWire',

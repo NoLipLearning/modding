@@ -46,11 +46,13 @@ function drawArrow(
  */
 export function drawShiftHud(ctx: CanvasRenderingContext2D, shift: Shift): void {
   const w = shiftWorld(shift);
+  // Below the co-op room line, which sits at the very top.
+  const Y = 26;
   txt(
     ctx,
     `SHIFT  ${mmss(shift.length - shift.t)} LEFT`,
     W / 2,
-    40,
+    Y + 40,
     15,
     'rgba(255,255,255,.85)',
     'center',
@@ -64,7 +66,7 @@ export function drawShiftHud(ctx: CanvasRenderingContext2D, shift: Shift): void 
         ctx,
         `CALL ${c.n}  ·  ${c.kind}  ·  ${c.place}`,
         W / 2,
-        62,
+        Y + 62,
         14,
         '#9fd0ff',
         'center',
@@ -76,25 +78,35 @@ export function drawShiftHud(ctx: CanvasRenderingContext2D, shift: Shift): void 
   const c = pendingCall(shift);
   if (c?.state === 'offered') {
     const left = c.offeredAt + OFFER_FOR - shift.t;
-    txt(ctx, `Y  Answer the radio  (${mmss(left)})`, W / 2, 70, 21, '#ffffff', 'center', DISPLAY, '700');
-    txt(ctx, `${c.kind} at ${c.place}`, W / 2, 94, 15, '#9fd0ff', 'center', DISPLAY, '600');
+    txt(ctx, `Y  Answer the radio  (${mmss(left)})`, W / 2, Y + 70, 21, '#ffffff', 'center', DISPLAY, '700');
+    txt(ctx, `${c.kind} at ${c.place}`, W / 2, Y + 94, 15, '#9fd0ff', 'center', DISPLAY, '600');
   } else if (c?.state === 'enRoute') {
-    txt(ctx, `CALL ${c.n}  ·  ${c.kind}  ·  ${c.place}`, W / 2, 64, 15, '#9fd0ff', 'center', DISPLAY, '700');
-    drawArrow(ctx, shift, c.at, 96, '#9fd0ff');
+    txt(
+      ctx,
+      `CALL ${c.n}  ·  ${c.kind}  ·  ${c.place}`,
+      W / 2,
+      Y + 64,
+      15,
+      '#9fd0ff',
+      'center',
+      DISPLAY,
+      '700',
+    );
+    drawArrow(ctx, shift, c.at, Y + 96, '#9fd0ff');
   } else if (shift.speeder) {
     const car = w.cars.find((x) => x.id === shift.speeder!.id);
     txt(
       ctx,
       `SPEEDER  ·  gets away in ${mmss(shift.speeder.until - shift.t)}`,
       W / 2,
-      64,
+      Y + 64,
       15,
       '#ffd34d',
       'center',
       DISPLAY,
       '700',
     );
-    if (car) drawArrow(ctx, shift, car.pos, 96, '#ffd34d');
+    if (car) drawArrow(ctx, shift, car.pos, Y + 96, '#ffd34d');
   }
   const last = shift.calls.filter((x) => x.state === 'done').at(-1);
   if (last?.result && last.endedAt !== undefined && shift.t - last.endedAt < 10 && !c && !shift.speeder) {
@@ -104,7 +116,7 @@ export function drawShiftHud(ctx: CanvasRenderingContext2D, shift: Shift): void 
       ctx,
       `CALL ${last.n} CLEARED  ·  ${r.outcome}  ·  ${r.grade} ${r.score}`,
       W / 2,
-      66,
+      Y + 66,
       16,
       col,
       'center',
