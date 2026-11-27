@@ -198,7 +198,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       else {
         driver.root.position.set(f.driver.pos.x, f.driver.pos.y, f.driver.pos.z);
         driver.root.rotation.set(0, f.driver.yaw, 0);
-        driver.applyPose(f.driver.pose);
+        const d = f.driver;
+        driver.applyLivePose(d.pose, { t: f.t, x: d.pos.x, z: d.pos.z, yaw: d.yaw, lookAt: f.officer.pos });
       }
       driver.update(f.t);
       driver.gun.visible = f.driver.gunOut;
@@ -210,7 +211,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         if (!c || c.gone) return;
         h.root.position.set(c.pos.x, c.pos.y, c.pos.z);
         h.root.rotation.set(0, c.yaw, 0);
-        h.applyPose(c.pose);
+        h.applyLivePose(c.pose, { t: f.t, x: c.pos.x, z: c.pos.z, yaw: c.yaw, lookAt: f.officer.pos });
         h.update(f.t);
         h.phone.visible = c.phone;
       });

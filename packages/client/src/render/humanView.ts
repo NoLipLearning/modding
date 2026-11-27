@@ -3,6 +3,7 @@ import type { Joint, JointName, Skeleton } from '@ci/sim';
 import { std } from './materials';
 import type { CharacterRig } from './character';
 import { addHumanDetail } from './humanDetail';
+import { createLife, type LifeInput } from './life';
 
 export type HumanColors = {
   skin: number;
@@ -21,6 +22,8 @@ export type HumanView = {
   knife: THREE.Group;
   phone: THREE.Group;
   applyPose(p: readonly number[]): void;
+  /** Like `applyPose`, but eased and brought to life on screen: walk, breathing, head tracking (see `life.ts`). */
+  applyLivePose(p: readonly number[], f: LifeInput): void;
   /** Places every joint exactly where a sim skeleton says (used for ragdolls). */
   applySkeleton(skel: Skeleton): void;
   /** The box body parts (not the gun or phone), hidden when a skinned character takes over. */
@@ -68,7 +71,10 @@ function jointMatrix(j: Joint, out: THREE.Matrix4): THREE.Matrix4 {
  * Box-built person. Hierarchy and offsets must match `forwardKinematics` in @ci/sim exactly.
  * Faces +z at yaw 0; left side is +x.
  */
+let made = 0;
+
 export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanView {
+  const life = createLife(++made * 7919);
   const root = new THREE.Group();
   parent.add(root);
   const hips = new THREE.Group();
@@ -221,6 +227,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       if (character && wantCharacter) character.update(t, ragdoll, lastPose);
     },
     applySkeleton(skel) {
+      life.reset();
       free = true;
       ragdoll = true;
       for (const [name, parent] of PARENTS) {
@@ -229,6 +236,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         if (parent) _local.premultiply(_inv.copy(worlds.get(parent)!).invert());
         _local.decompose(pivots[name].position, pivots[name].quaternion, _scale);
       }
+    },
+    applyLivePose(a, f) {
+      this.applyPose(life.apply(a, f));
     },
     applyPose(a) {
       ragdoll = false;
