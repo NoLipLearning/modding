@@ -22,6 +22,8 @@ export type HudState = {
   captions: readonly Caption[];
   showHelp: boolean;
   paused: boolean;
+  /** Settings: draw the yellow body-language words under the crosshair. */
+  cueHints?: boolean;
   wheel?: Wheel;
   /** On a Patrol Shift: the clock, call offers and the way to the call. */
   shift?: Shift;
@@ -41,7 +43,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (canAid(w)) add('H  Render aid');
   if (canClear(w)) add('Enter  Clear the scene');
   const wheelOpen = !!s.wheel?.open || !!s.wheel?.gear.open;
-  const cues = near && o.alive && !wheelOpen ? visibleCues(w) : [];
+  const cues = s.cueHints && near && o.alive && !wheelOpen ? visibleCues(w) : [];
   if (cues.length) txt(ctx, cues.join('  ·  '), W / 2, barY - 28, 15, '#ffd34d', 'center', DISPLAY, '600');
   if (s.wheel && near && o.alive && !wheelOpen && !s.paused) drawQuick(ctx, w, s.wheel.quick, barY - 50);
   if (pr && !wheelOpen) txt(ctx, pr, W / 2, barY, 19, '#ffffff', 'center', DISPLAY, '700');

@@ -438,6 +438,7 @@ export function createPlay(d: PlayDeps) {
         drawPlayHud(d.renderer.ctx, w, {
           captions,
           showHelp: input.showHelp,
+          cueHints: d.settings.bodyLanguageHints,
           paused: input.paused,
           wheel,
           ...(shift ? { shift } : {}),
