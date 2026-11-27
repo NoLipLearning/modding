@@ -3,7 +3,7 @@ import { test as base, expect, type Page } from '@playwright/test';
 /** Shape of the `window.__ci` test hook (only present with ?test=1). */
 export type TestWorld = {
   t: number;
-  officer: { pos: { x: number; z: number }; hp: number; yaw: number };
+  officer: { pos: { x: number; z: number }; hp: number; yaw: number; weapon: number };
   driver: {
     state: string;
     pos: { x: number; z: number };
@@ -58,6 +58,7 @@ export type CI = {
     open: boolean;
     page: string;
     hover: number | null;
+    gear: boolean;
     quick: { lines: string[]; sel: number };
   };
   audio(): string[];
