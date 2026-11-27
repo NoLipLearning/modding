@@ -47,7 +47,7 @@ function newOfficer(eq: Equipment, start: Vec3): Officer {
     crouch: false,
     hp: 100,
     alive: true,
-    weapon: 1,
+    weapon: 0,
     ammo: eq.pistol.magSize,
     mags: eq.pistol.mags,
     taser: 1,

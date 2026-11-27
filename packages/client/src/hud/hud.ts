@@ -1,14 +1,16 @@
 import { canAid, canClear, useHint, someoneInView, visibleCues, type Shift, type World } from '@ci/sim';
 import { drawWheel, type Wheel } from './wheel';
 import { drawQuick } from './quick';
+import { drawGear } from './gear';
 import { W, H } from '../render/renderer';
 import { DISPLAY, drawBodycamOverlay, drawCaptions, txt, type Caption } from './draw';
 import { drawShiftHud } from './shift';
 
 const HELP = [
   'W A S D move · Shift sprint · C crouch',
-  'Right mouse raise weapon · Left mouse fire',
-  '1 pistol · 2 taser · 3 holster · R reload · F light',
+  'Left mouse fire (draw a weapon first)',
+  'Hold B gear wheel · 1 pistol · 2 taser · 3 holster',
+  'Right mouse draws and raises · R reload · F light',
   'Tap Q say the line under your sights · Scroll pick another',
   'Hold Q full wheel: Orders, Talk, Restrain, Radio (1-8)',
   'Z / E lean left / right · G peek door · V kick door',
@@ -38,7 +40,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (use) add(use);
   if (canAid(w)) add('H  Render aid');
   if (canClear(w)) add('Enter  Clear the scene');
-  const wheelOpen = !!s.wheel?.open;
+  const wheelOpen = !!s.wheel?.open || !!s.wheel?.gear.open;
   const cues = near && o.alive && !wheelOpen ? visibleCues(w) : [];
   if (cues.length) txt(ctx, cues.join('  ·  '), W / 2, barY - 28, 15, '#ffd34d', 'center', DISPLAY, '600');
   if (s.wheel && near && o.alive && !wheelOpen && !s.paused) drawQuick(ctx, w, s.wheel.quick, barY - 50);
@@ -59,19 +61,20 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
         : 'HOLSTERED';
   txt(ctx, label, 34, H - 34, 14, 'rgba(255,255,255,.8)');
   if (o.hp < 100 && o.alive) txt(ctx, 'INJURED', 34, H - 56, 14, '#ff8a84');
-  if (s.showHelp && !s.wheel?.open) {
+  if (s.showHelp && !wheelOpen) {
     const help = s.shift ? [...HELP, 'Y answer the radio · X car door · F lights, siren'] : HELP;
     ctx.fillStyle = 'rgba(0,0,0,.55)';
     ctx.fillRect(24, 24, 452, help.length * 22 + 18);
     help.forEach((l, i) =>
       txt(ctx, l, 36, 48 + i * 22, 14, '#e8e8e8', 'left', '"IBM Plex Mono",monospace', '500'),
     );
-  } else if (!s.wheel?.open && !s.paused) {
+  } else if (!wheelOpen && !s.paused) {
     txt(ctx, 'Tab  controls', 34, 44, 12, 'rgba(255,255,255,.45)', 'left', DISPLAY, '600');
   }
   if (!wheelOpen && !w.opts.patrol) drawObjectives(ctx, w);
   if (s.shift && !s.paused) drawShiftHud(ctx, s.shift);
   if (s.wheel && o.alive) drawWheel(ctx, w, s.wheel);
+  if (s.wheel && o.alive) drawGear(ctx, w, s.wheel.gear);
   if (s.paused) {
     ctx.fillStyle = 'rgba(0,0,0,.6)';
     ctx.fillRect(0, 0, W, H);

@@ -140,6 +140,7 @@ describe('civilians', () => {
 
   test('a shot makes a panicking neighbor run for the exit', () => {
     const w = world('panic');
+    w.officer.weapon = 1;
     w.officer.pos = P(1.95, 0, -1);
     w.officer.yaw = Math.PI;
     step(w, { ...emptyInput(w), yaw: Math.PI, pitch: -0.6, fire: true });
