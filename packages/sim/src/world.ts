@@ -151,7 +151,7 @@ function pickSite(level: Level, incident: Incident, id?: string): Site | null {
 
 export function createWorld(level: Level, incident: Incident, opts: WorldOpts): World {
   const equipment = opts.equipment ?? DEFAULT_EQUIPMENT;
-  const site = pickSite(level, incident, opts.site);
+  const site = opts.patrol ? null : pickSite(level, incident, opts.site);
   // The site's own cars, lamps and rooms join the shared map for this call.
   const lv = siteLevel(level, site);
   const at = { level: lv, site };
@@ -168,9 +168,15 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     opts,
     equipment,
     intent0: 'comply',
-    officer: newOfficer(equipment, rolePoint(at, incident.roles.officer?.start, 'playerStart')),
+    officer: newOfficer(
+      equipment,
+      rolePoint(at, opts.patrol ? undefined : incident.roles.officer?.start, 'playerStart'),
+    ),
     officers: [],
-    driver: newDriver(rolePoint(at, incident.roles.driver.seat, 'driverSeat'), onFoot),
+    driver: newDriver(
+      opts.patrol ? { x: 0, y: -50, z: 0 } : rolePoint(at, incident.roles.driver.seat, 'driverSeat'),
+      onFoot,
+    ),
     groundGun: { visible: false, pos: { x: 0, y: 0, z: 0 }, ry: 0 },
     events: [],
     mission: {
@@ -225,6 +231,13 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     // No car to step out of: the real call's beats start counting from the first second.
     const beat = incident.beats.find((b) => b.id === 'reach');
     if (beat && !incident.roles.driver.onSight) d.beatAt = world.rng.range(beat.after[0], beat.after[1]);
+  }
+  if (opts.patrol) {
+    // Nobody to deal with between calls: the placeholder suspect waits out of sight, under the map.
+    d.exitAt = 1e9;
+    world.mission.objectives = [];
+    world.mission.triggersFired = [];
+    return world;
   }
   world.twists = rollTwists(world);
   applyTwists(world);
@@ -340,10 +353,11 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       updateOfficerMovement(world, input);
       updateReload(world, input.reload);
       if (input.fire) officerFire(world);
-      if (input.command) issueCommand(world, input.command);
+      if (input.command && !world.opts.patrol) issueCommand(world, input.command);
       updateInteractions(world, input);
     });
   });
+  if (world.opts.patrol) return;
   updateDispatch(world);
   asOfficer(
     world,
