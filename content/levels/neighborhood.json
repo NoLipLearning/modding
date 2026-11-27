@@ -1865,7 +1865,8 @@
    "id": "main-st-south",
    "address": "Main St near Oak St",
    "kinds": [
-    "roadside"
+    "roadside",
+    "slumped"
    ],
    "points": {
     "playerStart": {
@@ -2056,7 +2057,8 @@
    "id": "main-st-north",
    "address": "Main St near Cedar St",
    "kinds": [
-    "roadside"
+    "roadside",
+    "slumped"
    ],
    "points": {
     "playerStart": {
@@ -2247,7 +2249,8 @@
    "id": "birch-ave",
    "address": "Birch Ave near 5th St",
    "kinds": [
-    "roadside"
+    "roadside",
+    "slumped"
    ],
    "points": {
     "playerStart": {
