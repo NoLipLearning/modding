@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Joint, JointName, Skeleton } from '@ci/sim';
 import { std } from './materials';
 import type { CharacterRig } from './character';
+import { addHumanDetail } from './humanDetail';
 
 export type HumanColors = {
   skin: number;
@@ -131,6 +132,16 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   };
   const LL = leg(1);
   const RL = leg(-1);
+  meshes.push(
+    ...addHumanDetail(c, {
+      hips,
+      spine,
+      neck,
+      hands: [L.hand, R.hand],
+      shoulders: [L.sh, R.sh],
+      knees: [LL.knee, RL.knee],
+    }),
+  );
 
   const bodyMeshes = meshes.slice();
   const gm = std(0x101114, 0.45, 0.6);
