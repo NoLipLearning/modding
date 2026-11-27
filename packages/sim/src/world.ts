@@ -228,6 +228,11 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   };
   world.officers.push(world.officer);
   const d = world.driver;
+  // At a patrol-map site, arrive facing the call (the suspect) instead of a fixed direction.
+  if (site && !opts.patrol) {
+    const o = world.officer;
+    o.yaw = Math.atan2(o.pos.x - d.pos.x, o.pos.z - d.pos.z);
+  }
   if (site?.yaw !== undefined) d.yaw = site.yaw;
   d.intent = rollIntent(world);
   world.intent0 = d.intent;
