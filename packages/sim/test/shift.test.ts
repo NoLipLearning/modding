@@ -15,6 +15,7 @@ import {
   stepShift,
   toWire,
   OFFER_FOR,
+  EN_ROUTE_FOR,
   type PlayerInput,
   type Shift,
 } from '../src/index';
@@ -106,6 +107,25 @@ describe('patrol shift', () => {
     expect(s.ended).toBe(true);
     expect(s.endReason).toBe('End of shift.');
     for (const c of s.calls) expect(c.offeredAt).toBeLessThan(120 - 90 + 1e-6);
+  });
+
+  test('an unreachable call is reassigned after a while, and cancelled when the shift ends', () => {
+    const s = shift(9);
+    untilOffer(s);
+    const c = pendingCall(s)!;
+    answer(s);
+    run(s, EN_ROUTE_FOR + 1);
+    expect(c.state).toBe('handedOff');
+    expect(s.radio.at(-1)!.text).toMatch(/Unit 14/);
+    expect(s.ended).toBe(false);
+    const e = createShift(hood, { seed: 9, incidents: cat.incidents, length: 200 });
+    untilOffer(e);
+    const ec = pendingCall(e)!;
+    answer(e);
+    run(e, 200 - e.t + 1);
+    expect(ec.state).toBe('handedOff');
+    expect(e.ended).toBe(true);
+    expect(e.radio.at(-2)!.text).toMatch(/disregard, Unit 14 will handle\. End of shift/);
   });
 
   test('the same seed and inputs give the same shift', () => {

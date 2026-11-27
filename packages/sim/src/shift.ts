@@ -83,6 +83,8 @@ export type Shift = {
 
 /** Seconds dispatch waits for an answer before giving the call to another unit. */
 export const OFFER_FOR = 30;
+/** Seconds an accepted call can stay unreached before dispatch gives it to another unit. */
+export const EN_ROUTE_FOR = 240;
 /** How close (metres) an officer must get to the call's site for it to start. */
 export const ARRIVE_RADIUS = 15;
 /** When the first call comes, and the gap after each call ends or is handed off (seconds). */
@@ -181,6 +183,24 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   } else if (c?.state === 'enRoute') {
     if (alive.some((o) => Math.hypot(o.pos.x - c.at.x, o.pos.z - c.at.z) <= ARRIVE_RADIUS))
       startCall(shift, c);
+    else if (shift.t >= shift.length) {
+      // Time's up and they never got there: dispatch cancels and the shift ends.
+      c.state = 'handedOff';
+      say(
+        shift,
+        'dispatch',
+        `${shift.patrol.officers[0]!.name}, disregard, Unit 14 will handle. End of shift.`,
+      );
+      return endShift(shift, 'End of shift.');
+    } else if (shift.t >= (c.acceptedAt ?? c.offeredAt) + EN_ROUTE_FOR) {
+      c.state = 'handedOff';
+      say(
+        shift,
+        'dispatch',
+        `${shift.patrol.officers[0]!.name}, we'll reassign. Unit 14, take the ${c.kind.toLowerCase()} at ${c.place}.`,
+      );
+      shift.nextCallAt = shift.t + shift.rng.range(GAP[0], GAP[1]);
+    }
   } else if (shift.t >= shift.length) {
     return endShift(shift, 'End of shift.');
   } else if (shift.t >= shift.nextCallAt && shift.t < shift.length - LAST_CALL_BEFORE_END) {
