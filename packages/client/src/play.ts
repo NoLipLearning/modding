@@ -1,0 +1,436 @@
+import * as THREE from 'three';
+import {
+  DT,
+  emptyInput,
+  isFinished,
+  seatOf,
+  shiftWorld,
+  smartDefault,
+  step,
+  stepShift,
+  type Shift,
+  type Frame,
+  type PlayerInput,
+  type World,
+} from '@ci/sim';
+import type { Coop } from './net/coop';
+import { createWheel } from './hud/wheel';
+import { frameAt } from './video/frames';
+import { surfaceAt, wrapAngle, type SimEvent, type Vec3 } from '@ci/shared';
+import { createFixedLoop } from './loop';
+import { createCameraRig } from './camera/rig';
+import { createChestRig } from './render/viewmodel';
+import { createGore } from './render/gore';
+import { createInput } from './input';
+import { setListener, sfx } from './audio/sfx';
+import { say, stopSpeech } from './audio/speech';
+import { voiceShiftLine } from './audio/shiftRadio';
+import { carSounds } from './audio/carAudio';
+import { drawPlayHud } from './hud/hud';
+import { speakerName } from './hud/draw';
+import type { Caption } from './hud/draw';
+import type { GameRenderer } from './render/renderer';
+import type { WorldViews } from './views';
+import { GORE_AMOUNT, type Settings } from './settings';
+
+export type PlayDeps = {
+  views: WorldViews;
+  renderer: GameRenderer;
+  settings: Settings;
+  screen: HTMLCanvasElement;
+};
+
+/** One live call: sim stepping, input, chest camera, sound, gore, HUD. */
+export function createPlay(d: PlayDeps) {
+  const wheel = createWheel();
+  // `world` is declared below; the hooks read it lazily.
+  const input = createInput(d.screen, () => d.settings.sens, {
+    wheel,
+    world: () => world,
+    smart: () => (world ? smartDefault(world) : null),
+  });
+  const rig = createCameraRig();
+  const chest = createChestRig(d.views.camera);
+  const gore = createGore(d.views.scene, () => GORE_AMOUNT[d.settings.gore]);
+  let world: World | null = null;
+  let seen = 0;
+  let captions: Caption[] = [];
+  let damage = 0;
+  let flash = 0;
+  let testInput: Partial<PlayerInput> = {};
+  let stepPhase = 0;
+  /** The car's heading last frame, to turn the view with it while you drive. */
+  let lastCarYaw = 0;
+  /** Set on a co-op call: the server steps the world, this side only sends inputs. */
+  let net: Coop | null = null;
+  /** Set on a Patrol Shift: the shift steps whichever world you are in (patrol or a call). */
+  let shift: Shift | null = null;
+  /** Shift radio lines already voiced. */
+  let radioSeen = 0;
+  /** Events already handled, per world (the patrol world waits while a call runs). */
+  const seenIn = new WeakMap<World, number>();
+
+  /** Moves the view to the shift's current world when a call starts or ends. */
+  function follow(): void {
+    if (!shift) return;
+    const w = shiftWorld(shift);
+    if (w === world) return;
+    if (world) seenIn.set(world, seen);
+    // Each world keeps its own clock: move captions still on screen onto the new one.
+    const shiftBy = w.t - (world?.t ?? 0);
+    captions = captions.map((c) => ({ ...c, until: c.until + shiftBy }));
+    world = w;
+    // A new call plays from its first event; a patrol world we haven't drawn yet (a resync) from now.
+    seen = seenIn.get(w) ?? (w === shift.patrol ? w.events.length : 0);
+    d.views.setLevel(w.level);
+    d.views.setCivilians(w.incident.civilians);
+    gore.reset();
+  }
+  function stepOnce(inp: PlayerInput): void {
+    if (shift) {
+      stepShift(shift, [inp]);
+      follow();
+    } else if (world) step(world, inp);
+  }
+
+  const loop = createFixedLoop(() => {
+    if (!world) return;
+    if (net) {
+      // Paused on a co-op call: the call goes on, so stand still rather than keep walking.
+      net.sendInput(input.paused ? emptyInput(world, net.me) : { ...input.build(), ...testInput });
+      return;
+    }
+    if (input.paused) return;
+    stepOnce({ ...input.build(), ...testInput });
+  });
+
+  /** On a co-op call, whose event this is: true for yours (and for everything on a solo call). */
+  const mine = (e: SimEvent) => !net || (e.oi ?? 0) === net.me;
+  const mateName = (e: SimEvent) => net?.names[e.oi ?? 0] ?? 'Officer';
+  const matePos = (w: World, e: SimEvent): Vec3 => {
+    const o = w.officers[e.oi ?? 0] ?? w.officer;
+    return { ...o.pos, y: 1.3 };
+  };
+  /** A teammate's event: heard where they are, captioned with their name. */
+  function onMateEvent(w: World, e: SimEvent): void {
+    const at = matePos(w, e);
+    const dist = Math.hypot(at.x - w.officer.pos.x, at.z - w.officer.pos.z);
+    const vol = Math.min(1, 8 / Math.max(8, dist));
+    switch (e.type) {
+      case 'cmd':
+        caption(mateName(e).toUpperCase(), e.text, 2.6);
+        say(e.text, 'officer', false, vol);
+        break;
+      case 'speak':
+        caption(mateName(e).toUpperCase(), e.text, 3.5);
+        say(e.text, 'officer', false, vol);
+        break;
+      case 'shot': {
+        const gun = d.views.teammates[e.oi ?? 0]?.gun;
+        const mz = gun
+          ? gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03))
+          : new THREE.Vector3(at.x, at.y, at.z);
+        d.views.flashes.flash(mz, 1);
+        sfx.shot(mz);
+        if (e.hit?.kind === 'driver') sfx.thud(e.hit.p);
+        gore.applyEvent(e, d.views.driver);
+        break;
+      }
+      case 'taser':
+        sfx.taser(at);
+        gore.applyEvent({ ...e, a: at }, d.views.driver);
+        break;
+      case 'officerHit':
+        sfx.thud(at);
+        break;
+      case 'reload':
+      case 'dryFire':
+        break; // too quiet to hear across the scene
+      default:
+        onEvent(w, e);
+    }
+  }
+  const OWN = new Set(['cmd', 'shot', 'taser', 'officerHit', 'reload', 'dryFire', 'speak']);
+
+  const caption = (who: string, text: string, dur: number) => {
+    if (!world) return;
+    captions.push({ who, text, until: world.t + dur });
+    if (captions.length > 3) captions.shift();
+  };
+
+  const driverAt = (w: World): Vec3 => ({ ...w.driver.pos, y: 0.9 });
+  const fwd = new THREE.Vector3();
+  const up = new THREE.Vector3();
+
+  function onEvent(w: World, e: SimEvent): void {
+    switch (e.type) {
+      case 'radio':
+        sfx.radio(Math.min(6, e.text.length * 0.06));
+        caption('DISPATCH', e.text, Math.max(4, e.text.length * 0.065));
+        say(e.text, 'dispatch');
+        break;
+      case 'cmd':
+        caption('YOU', e.text, 2.6);
+        say(e.text, 'officer', true);
+        break;
+      case 'speak': {
+        const civ = e.who === 'civilian' ? w.civilians.find((c) => c.id === e.civ) : undefined;
+        caption(
+          speakerName(e.who, civ?.name, w.incident.roles.driver.label),
+          e.text,
+          e.who === 'officer' ? 3.5 : 2.8,
+        );
+        const from = e.who === 'driver' ? w.driver.pos : civ?.pos;
+        if (from) {
+          const dd = Math.hypot(from.x - w.officer.pos.x, from.z - w.officer.pos.z);
+          say(e.text, civ ? 'civilian' : 'driver', false, Math.min(1, 6 / Math.max(6, dd)));
+        } else say(e.text, e.who === 'dispatch' ? 'dispatch' : 'officer');
+        break;
+      }
+      case 'stab':
+        if (e.hit) sfx.thud();
+        else sfx.whiz();
+        break;
+      case 'civilianHit': {
+        const c = w.civilians.find((x) => x.id === e.id);
+        if (c) sfx.thud({ ...c.pos, y: 1 });
+        break;
+      }
+      case 'shot':
+        if (e.by === 'officer') {
+          d.views.flashes.flash(chest.muzzleWorld(), 0);
+          sfx.shot();
+          flash = 1;
+          input.kick(0.032 + Math.random() * 0.018, (Math.random() - 0.5) * 0.024);
+        } else {
+          const mz = d.views.driver.gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03));
+          d.views.flashes.flash(mz, 1);
+          sfx.shot(mz);
+          flash = Math.max(flash, 0.4);
+          if (e.hit?.kind !== 'officer') sfx.whiz();
+        }
+        if (e.hit?.kind === 'driver') sfx.thud(e.hit.p);
+        gore.applyEvent(e, d.views.driver);
+        break;
+      case 'taser':
+        sfx.taser();
+        gore.applyEvent({ ...e, a: chest.muzzleWorld() }, d.views.driver);
+        break;
+      case 'officerHit':
+        damage = 1;
+        sfx.thud();
+        input.kick(0.05 + Math.random() * 0.07, (Math.random() - 0.5) * 0.2);
+        break;
+      case 'cuffed':
+        sfx.cuff(driverAt(w));
+        break;
+      case 'reload':
+        sfx.reload();
+        break;
+      case 'dryFire':
+        sfx.click();
+        break;
+      case 'takedown':
+        sfx.thud(driverAt(w));
+        break;
+      case 'door': {
+        const dr = w.level.doors?.find((x) => x.id === e.id);
+        if (dr) {
+          const at = { ...dr.hinge, y: 1 };
+          if (e.how === 'kick') sfx.kick(at);
+          else sfx.door(at, dr.kind ?? 'door', e.open, e.how === 'peek');
+        }
+        break;
+      }
+      case 'doorLocked': {
+        const dr = w.level.doors?.find((x) => x.id === e.id);
+        sfx.locked(dr ? { ...dr.hinge, y: 1 } : undefined);
+        break;
+      }
+      case 'carEnter':
+      case 'carExit':
+        sfx.door({ ...w.officer.pos, y: 1 }, 'door', e.type === 'carExit', false);
+        break;
+      case 'carLights':
+        sfx.click();
+        break;
+      case 'carCrash':
+        sfx.kick({ ...w.officer.pos, y: 0.8 });
+        break;
+      case 'down':
+      case 'fall':
+      case 'settled':
+        gore.applyEvent(e, d.views.driver);
+        break;
+      default:
+        break;
+    }
+  }
+
+  /**
+   * Your own bodycam on a co-op call: the officer as the server last stepped them, moved on
+   * through the inputs it hasn't used yet so walking and looking answer at once.
+   */
+  function ownFrame(f: Frame): Frame['officer'] {
+    const me = net!.me;
+    const base = me === 0 ? f.officer : (f.others?.[me - 1] ?? f.officer);
+    const p = net!.predicted();
+    if (!p) return base;
+    return {
+      ...base,
+      pos: { ...p.pos },
+      vel: { ...p.vel },
+      yaw: p.yaw,
+      pitch: p.pitch,
+      crouch: p.crouch,
+      lean: p.lean,
+      aimBlend: p.aimBlend,
+      weapon: p.alive ? p.weapon : 0,
+      fl: p.fl,
+    };
+  }
+
+  return {
+    input,
+    wheel,
+    gore,
+    chest,
+    get world() {
+      return world;
+    },
+    set testInput(p: Partial<PlayerInput>) {
+      testInput = p;
+    },
+    get testInput() {
+      return testInput;
+    },
+    /** On a co-op call the server's copy replaced ours (a resync): carry on with it. */
+    replaceWorld(w: World): void {
+      world = w;
+    },
+    /** On a co-op shift the server's copy replaced ours (a resync): carry on with it. */
+    replaceShift(s: Shift): void {
+      shift = s;
+      const w = shiftWorld(s);
+      // The resync's copy of the current world has the same events: don't play them again.
+      seenIn.set(w, seen);
+      follow();
+    },
+    get coop() {
+      return net;
+    },
+    get shift() {
+      return shift;
+    },
+    /** Starts a Patrol Shift: you begin in its patrol world, and its calls come to you. */
+    startShift(s: Shift, coop: Coop | null = null): void {
+      this.start(shiftWorld(s), coop);
+      shift = s;
+      radioSeen = 0;
+      input.showHelp = true;
+    },
+    start(w: World, coop: Coop | null = null): void {
+      world = w;
+      net = coop;
+      shift = null;
+      d.views.setTeammates(coop ? coop.names : [], coop ? coop.me : -1);
+      d.views.setCivilians(w.incident.civilians);
+      seen = 0;
+      captions = [];
+      damage = 0;
+      flash = 0;
+      stepPhase = 0;
+      testInput = {};
+      gore.reset();
+      loop.reset();
+      stopSpeech();
+      rig.reset(w.frames[0]?.officer ?? { ...w.officer, weapon: w.officer.weapon });
+      input.begin(w.officer.yaw);
+      input.showHelp = true;
+    },
+    stop(): void {
+      input.end();
+    },
+    /** Steps the sim synchronously (tests). */
+    advance(seconds: number): void {
+      if (!world || net) return;
+      const n = Math.round(seconds * 30);
+      for (let i = 0; i < n; i++) stepOnce({ ...emptyInput(world!), ...testInput });
+    },
+    /** Returns true when the call (or the shift) is over and the review should show. */
+    frame(dt: number): boolean {
+      // On a co-op shift the ticks arrive from the server: catch up if a call started or ended.
+      if (shift && net) follow();
+      if (!world) return false;
+      if (!input.paused) input.tick(dt);
+      const alpha = loop.advance(dt);
+      const w = world;
+      if (shift)
+        for (; radioSeen < shift.radio.length; radioSeen++) voiceShiftLine(shift.radio[radioSeen]!, caption);
+      for (; seen < w.events.length; seen++) {
+        const e = w.events[seen]!;
+        const officers =
+          (e.type !== 'speak' || e.who === 'officer') && (e.type !== 'shot' || e.by === 'officer');
+        if (!mine(e) && OWN.has(e.type) && officers) onMateEvent(w, e);
+        else onEvent(w, e);
+      }
+      const n = w.frames.length;
+      // On a co-op call ticks come from the server, so blend by the time since the last one.
+      const k = net ? Math.min(1, net.sinceTick() / (DT * 1000)) : alpha;
+      const f = n >= 2 ? frameAt(w.frames, w.frames[n - 2]!.t + k * DT) : w.frames[n - 1];
+      if (f) {
+        d.views.applyFrame(f);
+        const own = net ? ownFrame(f) : f.officer;
+        if (net) {
+          d.views.setTeammates(net.names, net.me);
+          d.views.applyTeammates(f);
+        }
+        const r = rig.update(own, input.paused ? 0 : dt);
+        const cam = d.views.camera;
+        cam.position.set(r.pos.x, r.pos.y, r.pos.z);
+        cam.quaternion.set(...r.quat);
+        fwd.set(0, 0, -1).applyQuaternion(cam.quaternion);
+        up.set(0, 1, 0).applyQuaternion(cam.quaternion);
+        setListener(cam.position, fwd, up);
+        chest.set(own.alive ? own.weapon : 0, own.aimBlend, own.recoil, r.bobX * 0.6, r.bobY, own.fl);
+        const prevPhase = stepPhase;
+        stepPhase += Math.hypot(w.officer.vel.x, w.officer.vel.z) * dt * 2.3;
+        if (Math.floor(prevPhase / Math.PI) !== Math.floor(stepPhase / Math.PI))
+          sfx.step(surfaceAt(w.level, w.officer.pos.x, w.officer.pos.z));
+        carSounds(w);
+        // Driving turns the bodycam with the car.
+        const mine = seatOf(w, w.officers.indexOf(w.officer));
+        if (mine && !Number.isNaN(lastCarYaw)) input.kick(0, wrapAngle(mine.car.yaw - lastCarYaw));
+        lastCarYaw = mine ? mine.car.yaw : NaN;
+        d.views.level.strobe(w.t);
+        gore.update(input.paused ? 0 : dt);
+        d.views.flashes.update(dt);
+        d.renderer.render(
+          d.views.scene,
+          cam,
+          {
+            damage,
+            angVel: r.angVel,
+            rollShutter: r.rollShutter,
+            flash,
+            recon: false,
+            fade: w.officer.alive ? 0 : Math.min(0.7, w.officer.deathT / 5),
+          },
+          dt,
+        );
+        drawPlayHud(d.renderer.ctx, w, {
+          captions,
+          showHelp: input.showHelp,
+          paused: input.paused,
+          wheel,
+          ...(shift ? { shift } : {}),
+        });
+      }
+      damage = Math.max(0, damage - dt * 0.6);
+      flash = Math.max(0, flash - dt * 10);
+      if (input.showHelp && w.t > 14) input.showHelp = false;
+      return shift ? shift.ended : isFinished(w);
+    },
+  };
+}
+export type Play = ReturnType<typeof createPlay>;

@@ -1,0 +1,471 @@
+import {
+  levelGeometry,
+  siteLevel,
+  type Equipment,
+  type Incident,
+  type Intent,
+  type Level,
+  type Site,
+  type Vec3,
+} from '@ci/shared';
+import { DEFAULT_EQUIPMENT } from './equipment';
+import { createRng } from './rng';
+import { OFFICER_RADIUS, updateOfficerMovement } from './player';
+import { walkable } from './nav';
+import { POSES } from './skeleton';
+import { updateDriver } from './driver/ai';
+import { MOOD_START, updateMood } from './driver/mood';
+import { applyTwists, rollTwists, updateTwists } from './driver/twists';
+import { issueCommand } from './commands';
+import { updateDispatch, updateMission } from './mission';
+import { driverFire, driverStab, officerFire, updateReload } from './combat';
+import { updateInteractions } from './interactions';
+import { recordFrame } from './recorder';
+import { pointAt } from './points';
+import { initRooms, updateRooms } from './rooms';
+import { updateCars, updateSeated } from './vehicle';
+import { updateTraffic, updateWalkers } from './traffic';
+import { createCivilians, updateCivilians } from './civilians/ai';
+import { updateDoors } from './doors';
+import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
+
+function rollIntent(world: World): Intent {
+  const mode = world.opts.driverMode;
+  if (mode === 'asHappened') return world.incident.asHappened.intent;
+  if (mode !== 'random') return mode;
+  const r = world.rng.next();
+  const { fight, comply } = world.incident.intents;
+  return r < fight ? 'fight' : r < fight + comply ? 'comply' : 'flee';
+}
+
+function newOfficer(eq: Equipment, start: Vec3): Officer {
+  return {
+    pos: { ...start },
+    vel: { x: 0, y: 0, z: 0 },
+    yaw: Math.PI,
+    pitch: 0,
+    crouch: false,
+    hp: 100,
+    alive: true,
+    weapon: 1,
+    ammo: eq.pistol.magSize,
+    mags: eq.pistol.mags,
+    taser: 1,
+    taserSpares: eq.taser.spareCartridges,
+    aimBlend: 0,
+    recoil: 0,
+    nextShot: 0,
+    reloadUntil: 0,
+    reloadDoneAt: 0,
+    taserDoneAt: 0,
+    fl: true,
+    cuffProg: 0,
+    deathT: 0,
+    lastFire: false,
+    lastInteract: false,
+    kickReadyAt: 0,
+    autoCuff: false,
+    lean: 0,
+  };
+}
+
+function newDriver(seat: Vec3, onFoot: boolean): Driver {
+  const pose = onFoot ? POSES.idle : POSES.sit;
+  return {
+    state: onFoot ? 'standing' : 'in_car',
+    t: 0,
+    pos: { ...seat },
+    yaw: 0,
+    hp: 100,
+    intent: 'comply',
+    compliance: 20,
+    lastCmd: -99,
+    cmdCount: {},
+    beatAt: 0,
+    beatDone: false,
+    gunOut: false,
+    knifeOut: false,
+    phoneOut: false,
+    fireCd: 0,
+    path: [],
+    pathAt: 0,
+    firstShot: 1,
+    wounded: false,
+    legHits: 0,
+    fledOnce: false,
+    escaped: false,
+    speakAt: 0,
+    exitAt: 25,
+    aided: false,
+    runPhase: 0,
+    flinch: 0,
+    deadLogged: false,
+    bledOut: false,
+    pose: pose.slice(),
+    blend: pose.slice(),
+    doorAngle: 0,
+    ragdoll: null,
+    ragdolled: false,
+    settledLogged: false,
+    prevPose: pose.slice(),
+    prevPos: { ...seat },
+    prevYaw: 0,
+    mood: { ...MOOD_START.comply },
+    stayKneel: false,
+    handsBehind: false,
+    waistGun: false,
+    drawAt: 0,
+    surrenderAt: 0,
+    stallOuts: 0,
+    liedAboutCar: false,
+  };
+}
+
+/** A role's spawn point by name; unknown names are a content error. */
+function rolePoint(w: Pick<World, 'level' | 'site'>, name: string | undefined, fallback: string): Vec3 {
+  const p = pointAt(w, name ?? fallback);
+  if (!p) throw new Error(`level ${w.level.id} has no point "${name ?? fallback}"`);
+  return p;
+}
+
+/** Sites in this level that fit the incident's kind, in file order. */
+export function matchingSites(level: Level, incident: Incident): Site[] {
+  return (level.sites ?? []).filter((s) => s.kinds.includes(incident.site.kind));
+}
+
+/**
+ * Where the call happens. A level without sites hosts the call on its own points; otherwise the
+ * named site (or the first that fits) must be tagged with the incident's kind.
+ */
+function pickSite(level: Level, incident: Incident, id?: string): Site | null {
+  if (!level.sites?.length) {
+    if (id) throw new Error(`level ${level.id} has no sites (asked for "${id}")`);
+    return null;
+  }
+  const fits = matchingSites(level, incident);
+  const site = id ? fits.find((s) => s.id === id) : fits[0];
+  if (!site)
+    throw new Error(
+      `level ${level.id} has no ${id ? `site "${id}" for` : 'site for'} kind "${incident.site.kind}"`,
+    );
+  return site;
+}
+
+export function createWorld(level: Level, incident: Incident, opts: WorldOpts): World {
+  const equipment = opts.equipment ?? DEFAULT_EQUIPMENT;
+  const site = opts.patrol ? null : (opts.siteDef ?? pickSite(level, incident, opts.site));
+  // The site's own cars, lamps and rooms join the shared map for this call.
+  const lv = siteLevel(level, site);
+  const at = { level: lv, site };
+  const onFoot = !!incident.roles.driver.onFoot;
+  const world: World = {
+    t: 0,
+    tick: 0,
+    seed: opts.seed,
+    rng: createRng(opts.seed),
+    rngFx: createRng((opts.seed ^ 0x5bd1e995) >>> 0),
+    level: lv,
+    site,
+    incident,
+    opts,
+    equipment,
+    cars: [],
+    walkers: [],
+    intent0: 'comply',
+    officer: newOfficer(
+      equipment,
+      rolePoint(at, opts.patrol ? undefined : incident.roles.officer?.start, 'playerStart'),
+    ),
+    officers: [],
+    driver: newDriver(
+      opts.patrol ? { x: 0, y: -50, z: 0 } : rolePoint(at, incident.roles.driver.seat, 'driverSeat'),
+      onFoot,
+    ),
+    groundGun: { visible: false, pos: { x: 0, y: 0, z: 0 }, ry: 0 },
+    events: [],
+    mission: {
+      ended: false,
+      endAt: 0,
+      firstForce: null,
+      cmdTotal: 0,
+      cmdReadyAt: 0,
+      dispatchIdx: 0,
+      endReason: '',
+      objectives: (incident.objectives ?? []).map(() => 'active' as const),
+      triggersFired: (incident.triggers ?? []).map(() => false),
+      flags: [],
+      finalized: false,
+    },
+    frames: [],
+    twists: [],
+    doors: (lv.doors ?? []).map((d) => ({
+      open: !!d.open,
+      angle: d.open ? d.openAngle : 0,
+      peek: false,
+      locked: !!d.locked && !d.open,
+      fast: false,
+    })),
+    rooms: initRooms(lv),
+    civilians: [],
+    twistsFired: [],
+    proc: {
+      explained: false,
+      askedWeapons: false,
+      searchedAt: -1,
+      deescalated: 0,
+      aggression: 0,
+      emsCalled: false,
+      backupCalled: false,
+      lastAggroAt: -99,
+      aimAggroT: 0,
+      lastOrder: '',
+      lastOrderAt: -99,
+      orderStreak: 0,
+    },
+  };
+  world.officers.push(world.officer);
+  const d = world.driver;
+  if (site?.yaw !== undefined) d.yaw = site.yaw;
+  d.intent = rollIntent(world);
+  world.intent0 = d.intent;
+  const [e0, e1] = incident.roles.driver.exitAfter;
+  d.exitAt = world.rng.range(e0, e1);
+  d.firstShot = world.rng.range(0.7, 1.2);
+  d.mood = { ...MOOD_START[d.intent] };
+  if (onFoot) {
+    // No car to step out of: the real call's beats start counting from the first second.
+    const beat = incident.beats.find((b) => b.id === 'reach');
+    if (beat && !incident.roles.driver.onSight) d.beatAt = world.rng.range(beat.after[0], beat.after[1]);
+  }
+  if (opts.patrol) {
+    // Nobody to deal with between calls: the placeholder suspect waits out of sight, under the map.
+    d.exitAt = 1e9;
+    world.mission.objectives = [];
+    world.mission.triggersFired = [];
+    return world;
+  }
+  world.twists = rollTwists(world);
+  applyTwists(world);
+  world.civilians = createCivilians(world);
+  return world;
+}
+
+/** A do-nothing input for officer `i` (default: the host): keeps the current view. */
+export function emptyInput(world: World, i = 0): PlayerInput {
+  return idleInput(world.officers[i] ?? world.officer);
+}
+
+/** Most officers on one call. */
+export const MAX_OFFICERS = 5;
+
+/**
+ * Where the n-th officer (0 = host) starts: beside the start point, stepping sideways and back
+ * until the spot is clear of walls and cars.
+ */
+function spawnPoint(world: World, n: number): Vec3 {
+  const base = world.officers[0]!.pos;
+  const yaw = world.officers[0]!.yaw;
+  const rx = Math.cos(yaw);
+  const rz = -Math.sin(yaw);
+  const bx = Math.sin(yaw);
+  const bz = Math.cos(yaw);
+  const tries: [number, number][] = [];
+  for (const back of [0, 1, 2, 3])
+    for (const side of [n, -n, n + 1, -(n + 1)]) tries.push([side * 0.9, back * 0.9]);
+  const { solids } = levelGeometry(world.level);
+  const bounds = world.level.bounds;
+  const m = OFFICER_RADIUS + 0.05;
+  for (const [side, back] of tries) {
+    const p = { x: base.x + rx * side + bx * back, y: base.y, z: base.z + rz * side + bz * back };
+    const inside =
+      p.x > bounds.minX + m && p.x < bounds.maxX - m && p.z > bounds.minZ + m && p.z < bounds.maxZ - m;
+    const hit = solids.some(
+      (s) => p.x > s.minX - m && p.x < s.maxX + m && p.z > s.minZ - m && p.z < s.maxZ + m,
+    );
+    const near = world.officers.some((o) => Math.hypot(o.pos.x - p.x, o.pos.z - p.z) < 0.7);
+    if (inside && !hit && !near && walkable(world.level, base, p)) return p;
+  }
+  return { ...base };
+}
+
+/** Adds another officer to the call (a co-op player joining). Returns its index. */
+export function addOfficer(world: World, name?: string): number {
+  if (world.officers.length >= MAX_OFFICERS) throw new Error(`a call holds at most ${MAX_OFFICERS} officers`);
+  const o = newOfficer(world.equipment, spawnPoint(world, world.officers.length));
+  o.yaw = world.officers[0]!.yaw;
+  o.name = name ?? `Unit ${world.officers.length + 1}`;
+  world.officers.push(o);
+  return world.officers.length - 1;
+}
+
+/**
+ * Takes an officer off the call (a player left). Their body stays if they were down; otherwise
+ * they simply leave. The host (index 0) can't be removed.
+ */
+export function removeOfficer(world: World, i: number): void {
+  if (i <= 0 || i >= world.officers.length) throw new Error(`no officer ${i} to remove`);
+  world.officers.splice(i, 1);
+  world.officer = world.officers[0]!;
+}
+
+/** The officer the suspect and bystanders react to: the nearest one still standing. */
+export function focusOfficer(world: World): number {
+  const d = world.driver.pos;
+  let best = 0;
+  let bestD = Infinity;
+  world.officers.forEach((o, i) => {
+    if (!o.alive) return;
+    const dist = Math.hypot(o.pos.x - d.x, o.pos.z - d.z);
+    if (dist < bestD) {
+      bestD = dist;
+      best = i;
+    }
+  });
+  return best;
+}
+
+/** Runs `fn` acting as officer `i`, tagging the events it makes with that officer (if `tag`). */
+function asOfficer(world: World, i: number, fn: () => void, tag = true): void {
+  const from = world.events.length;
+  world.officer = world.officers[i]!;
+  try {
+    fn();
+  } finally {
+    world.officer = world.officers[0]!;
+  }
+  if (tag && i > 0) for (let k = from; k < world.events.length; k++) world.events[k]!.oi = i;
+}
+
+/** Advances the simulation by exactly one fixed tick (1/30 s). */
+export function step(world: World, input: PlayerInput): void {
+  stepAll(world, [input]);
+}
+
+/**
+ * One tick with every officer's input (same order as `world.officers`; a missing input stands
+ * still). Each officer moves and acts in turn, then the suspect and bystanders react to whoever
+ * is nearest. With one officer this is exactly `step`.
+ */
+export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
+  // A co-op client may be viewing as another officer between ticks; the tick itself never is.
+  world.officer = world.officers[0]!;
+  world.t += DT;
+  world.tick += 1;
+  updateDoors(world);
+  world.officers.forEach((o, i) => {
+    const input = inputs[i] ?? idleInput(o);
+    asOfficer(world, i, () => {
+      const seated = updateSeated(world, input);
+      if (!seated) updateOfficerMovement(world, input);
+      updateReload(world, input.reload);
+      if (input.fire && !seated) officerFire(world);
+      if (input.command && !world.opts.patrol) issueCommand(world, input.command);
+      updateInteractions(world, input);
+    });
+  });
+  updateTraffic(world);
+  updateCars(world);
+  updateWalkers(world);
+  if (world.opts.patrol) {
+    // Nothing to record between calls; keep the last few frames so the view can draw them.
+    recordFrame(world);
+    if (world.frames.length > 8) world.frames.splice(0, world.frames.length - 8);
+    return;
+  }
+  updateDispatch(world);
+  asOfficer(
+    world,
+    focusOfficer(world),
+    () => {
+      updateMood(world);
+      updateTwists(world);
+      updateDriver(world, { fire: driverFire, stab: driverStab });
+      updateCivilians(world);
+    },
+    false,
+  );
+  world.officers.forEach((_o, i) => asOfficer(world, i, () => updateRooms(world)));
+  updateMission(world);
+  recordFrame(world);
+}
+
+function idleInput(o: Officer): PlayerInput {
+  return {
+    move: { x: 0, z: 0 },
+    yaw: o.yaw,
+    pitch: o.pitch,
+    sprint: false,
+    crouchToggle: false,
+    aim: false,
+    fire: false,
+    reload: false,
+    flashlightToggle: false,
+    interact: false,
+    aid: false,
+    clear: false,
+  };
+}
+
+/**
+ * Points `world.officer` at officer `i` until the next tick, so the HUD, menus and hints read as
+ * that player. A co-op client calls it after each tick with its own officer.
+ */
+export function viewAs(world: World, i: number): void {
+  world.officer = world.officers[i] ?? world.officers[0]!;
+}
+
+/**
+ * Where officer `i` will be once the server has run `inputs` (sent, not yet stepped): a copy of
+ * the officer moved through them, so a co-op player's own movement shows at once. The world is
+ * left as it was.
+ */
+export function predictOfficer(world: World, i: number, inputs: readonly PlayerInput[]): Officer {
+  const real = world.officers[i]!;
+  const ghost: Officer = { ...real, pos: { ...real.pos }, vel: { ...real.vel } };
+  const was = world.officer;
+  world.officers[i] = ghost;
+  world.officer = ghost;
+  try {
+    for (const input of inputs) updateOfficerMovement(world, input);
+  } finally {
+    world.officers[i] = real;
+    world.officer = was;
+  }
+  return ghost;
+}
+
+/** True once the mission has ended and its closing delay has passed. */
+export function isFinished(world: World): boolean {
+  return world.mission.ended && world.t >= world.mission.endAt;
+}
+
+/** Short FNV-1a hash of the observable state, for determinism checks. */
+export function stateHash(world: World): string {
+  const o = world.officers[0] ?? world.officer;
+  const d = world.driver;
+  const parts = [
+    world.tick,
+    o.pos.x,
+    o.pos.z,
+    o.yaw,
+    o.hp,
+    d.state,
+    d.pos.x,
+    d.pos.z,
+    d.intent,
+    d.exitAt,
+    d.compliance,
+    world.events.length,
+    d.ragdoll ? d.ragdoll.pos[6]! : -1,
+    d.ragdoll ? d.ragdoll.pos[7]! : -1,
+    d.ragdoll ? d.ragdoll.pos[8]! : -1,
+    ...world.officers.slice(1).flatMap((x) => [x.pos.x, x.pos.z, x.yaw, x.hp]),
+    ...world.cars.flatMap((c) => [c.pos.x, c.pos.z, c.yaw, c.speed]),
+  ].map((v) => (typeof v === 'number' ? v.toFixed(4) : v));
+  let h = 0x811c9dc5;
+  for (const ch of parts.join('|')) {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16);
+}

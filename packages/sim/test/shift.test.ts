@@ -1,0 +1,143 @@
+import { describe, expect, test } from 'vitest';
+import { buildCatalog } from '@ci/shared';
+import route9Json from '../../../content/levels/route9.json';
+import apartmentJson from '../../../content/levels/apartment.json';
+import hoodJson from '../../../content/levels/neighborhood.json';
+import trafficJson from '../../../content/incidents/traffic-stop.json';
+import domesticJson from '../../../content/incidents/domestic-3b.json';
+import {
+  createShift,
+  emptyInput,
+  endMission,
+  fromWire,
+  pendingCall,
+  shiftWorld,
+  stepShift,
+  toWire,
+  OFFER_FOR,
+  type PlayerInput,
+  type Shift,
+} from '../src/index';
+
+const cat = buildCatalog([route9Json, apartmentJson, hoodJson], [trafficJson, domesticJson]);
+const hood = cat.levels.neighborhood!;
+
+function shift(seed = 5, names?: string[]): Shift {
+  return createShift(hood, { seed, incidents: cat.incidents, length: 600, ...(names ? { names } : {}) });
+}
+const idle = (s: Shift): PlayerInput[] => shiftWorld(s).officers.map((_o, i) => emptyInput(shiftWorld(s), i));
+function run(s: Shift, seconds: number, input: (s: Shift) => PlayerInput[] = idle): void {
+  for (let i = 0; i < Math.round(seconds * 30); i++) stepShift(s, input(s));
+}
+function untilOffer(s: Shift): void {
+  for (let i = 0; i < 30 * 120 && !pendingCall(s); i++) stepShift(s, idle(s));
+  expect(pendingCall(s)?.state).toBe('offered');
+}
+/** Answers the radio for one tick. */
+function answer(s: Shift): void {
+  stepShift(
+    s,
+    idle(s).map((x) => ({ ...x, answer: true })),
+  );
+}
+
+describe('patrol shift', () => {
+  test('starts on a quiet patrol world: nobody about, no objectives, only the last few frames kept', () => {
+    const s = shift();
+    const w = shiftWorld(s);
+    expect(w.opts.patrol).toBe(true);
+    expect(w.site).toBeNull();
+    expect(w.civilians).toEqual([]);
+    expect(w.mission.objectives).toEqual([]);
+    expect(w.officer.pos).toEqual(hood.points.playerStart);
+    run(s, 5);
+    expect(w.frames.length).toBeLessThanOrEqual(8);
+    expect(w.frames.at(-1)!.cars!.filter((c) => c.police)).toHaveLength(1);
+    expect(w.mission.ended).toBe(false);
+  });
+
+  test('dispatch offers a call at a site that fits it, and gives it away if nobody answers', () => {
+    const s = shift();
+    untilOffer(s);
+    const c = pendingCall(s)!;
+    const site = hood.sites!.find((x) => x.id === c.siteId)!;
+    const inc = cat.incidents.find((i) => i.id === c.incidentId)!;
+    expect(site.kinds).toContain(inc.site.kind);
+    expect(s.radio.at(-1)!.text).toContain(c.place);
+    run(s, OFFER_FOR + 1);
+    expect(c.state).toBe('handedOff');
+    expect(s.radio.at(-1)!.text).toMatch(/Unit 14/);
+  });
+
+  test('answer, go there, and the call runs at its site; when it ends you are back on patrol with a grade', () => {
+    const s = shift(9);
+    untilOffer(s);
+    const c = pendingCall(s)!;
+    answer(s);
+    expect(c.state).toBe('enRoute');
+    // Get there (teleport stands in for driving until the patrol car exists).
+    const o = s.patrol.officers[0]!;
+    o.pos = { x: c.at.x + 3, y: 0, z: c.at.z };
+    o.ammo = 9;
+    stepShift(s, idle(s));
+    expect(c.state).toBe('onScene');
+    const w = shiftWorld(s);
+    expect(w).not.toBe(s.patrol);
+    expect(w.site!.id).toBe(c.siteId);
+    // Your own position carries in, except at a roadside stop, which starts behind its stopped car.
+    const roadside =
+      c.siteId.startsWith('main-st-s') || c.siteId.startsWith('main-st-n') || c.siteId === 'birch-ave';
+    expect(w.officer.pos.x).toBeCloseTo(roadside ? c.at.x : c.at.x + 3);
+    expect(w.officer.ammo).toBe(9);
+    run(s, 3);
+    endMission(w, 0, 'Test over.');
+    run(s, 0.5);
+    expect(c.state).toBe('done');
+    expect(c.result!.grade).toMatch(/^[SABCDF]$/);
+    expect(c.recording!.siteId).toBe(c.siteId);
+    expect(shiftWorld(s)).toBe(s.patrol);
+    expect(s.patrol.officers[0]!.ammo).toBe(9);
+    expect(s.radio.at(-1)!.text).toContain('clear');
+  });
+
+  test('the shift ends on time and no new call comes near the end', () => {
+    const s = createShift(hood, { seed: 3, incidents: cat.incidents, length: 120 });
+    run(s, 125);
+    expect(s.ended).toBe(true);
+    expect(s.endReason).toBe('End of shift.');
+    for (const c of s.calls) expect(c.offeredAt).toBeLessThan(120 - 90 + 1e-6);
+  });
+
+  test('the same seed and inputs give the same shift', () => {
+    const a = shift(21);
+    const b = shift(21);
+    run(a, 200);
+    run(b, 200);
+    expect(a.calls.map((c) => [c.incidentId, c.siteId, c.seed, c.state])).toEqual(
+      b.calls.map((c) => [c.incidentId, c.siteId, c.seed, c.state]),
+    );
+  });
+
+  test('co-op: every officer goes into the call and comes back out', () => {
+    const s = shift(9, ['Ana', 'Ben']);
+    expect(s.patrol.officers.map((o) => o.name)).toEqual(['Ana', 'Ben']);
+    untilOffer(s);
+    const c = pendingCall(s)!;
+    // Either player can answer.
+    stepShift(
+      s,
+      idle(s).map((x, i) => (i === 1 ? { ...x, answer: true } : x)),
+    );
+    expect(c.state).toBe('enRoute');
+    s.patrol.officers[1]!.pos = { x: c.at.x, y: 0, z: c.at.z + 2 };
+    stepShift(s, idle(s));
+    const w = shiftWorld(s);
+    expect(w.officers.map((o) => o.name)).toEqual(['Ana', 'Ben']);
+    const roadside = w.cars.length === 0;
+    if (!roadside) expect(w.officers[1]!.pos.z).toBeCloseTo(c.at.z + 2);
+  });
+
+  test('answering travels over the wire', () => {
+    expect(fromWire(toWire({ ...emptyInput(shiftWorld(shift())), answer: true })).answer).toBe(true);
+  });
+});

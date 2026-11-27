@@ -1,0 +1,64 @@
+import { IncidentSchema, loadLevel } from '@ci/shared';
+import levelJson from '../../../content/levels/route9.json';
+import incidentJson from '../../../content/incidents/traffic-stop.json';
+import { expect } from 'vitest';
+import { createWorld, emptyInput, step, type PlayerInput, type World, type WorldOpts } from '../src/index';
+
+export const level = loadLevel(levelJson);
+export const incident = IncidentSchema.parse(incidentJson);
+
+export function makeWorld(opts: Partial<WorldOpts> = {}): World {
+  return createWorld(level, incident, { seed: 1, driverMode: 'comply', ...opts });
+}
+
+/** Advance `seconds` of sim time feeding the same input every tick. */
+export function run(world: World, seconds: number, input: Partial<PlayerInput> = {}): void {
+  const n = Math.round(seconds * 30);
+  for (let i = 0; i < n; i++) step(world, { ...emptyInput(world), ...input });
+}
+
+/** Yaw/pitch that point the officer's chest camera at the driver's chest. */
+export function aimAtDriver(world: World): { yaw: number; pitch: number } {
+  const o = world.officer;
+  const d = world.driver;
+  const dx = d.pos.x - o.pos.x;
+  const dz = d.pos.z - o.pos.z;
+  const h = Math.hypot(dx, dz);
+  return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(1.25 - 1.38, h) };
+}
+
+/** Runs ticks until `pred` holds or `maxSeconds` pass. Returns whether it held. */
+export function runUntil(
+  world: World,
+  pred: (w: World) => boolean,
+  maxSeconds: number,
+  input: (w: World) => Partial<PlayerInput> = () => ({}),
+): boolean {
+  const n = Math.round(maxSeconds * 30);
+  for (let i = 0; i < n; i++) {
+    if (pred(world)) return true;
+    step(world, { ...emptyInput(world), ...input(world) });
+  }
+  return pred(world);
+}
+
+/** Driver out of the car with the reach beat fired now; returns once he is in `state`. */
+export function driverReady(
+  intent: 'fight' | 'comply' | 'flee',
+  state: 'armed' | 'holding',
+  opts: Partial<WorldOpts> = {},
+): World {
+  const w = makeWorld({ driverMode: intent, ...opts });
+  w.officer.pos = { x: -2.6, y: 0, z: 3.5 };
+  w.driver.exitAt = 0;
+  runUntil(w, (x) => x.driver.state === 'standing', 5);
+  w.driver.beatAt = w.t;
+  expect(runUntil(w, (x) => x.driver.state === state, 4)).toBe(true);
+  return w;
+}
+
+/** Aims for 0.6 s, then pulls the trigger once. */
+export function aimAndFire(w: World, weapon: 1 | 2 = 1): void {
+  for (let i = 0; i < 18; i++) step(w, { ...emptyInput(w), ...aimAtDriver(w), aim: true, weapon });
+  step(w, { ...emptyInput(w), ...aimAtDriver(w), aim: true, weapon, fire: true });
+}

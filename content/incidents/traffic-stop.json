@@ -1,0 +1,211 @@
+{
+  "id": "traffic-stop",
+  "title": "Traffic stop, Route 9",
+  "mission": 1,
+  "site": {
+    "kind": "roadside"
+  },
+  "level": "route9",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "02:14 · Night shift"
+      },
+      {
+        "k": "Location",
+        "v": "Route 9 at mile marker 14, unlit two-lane road"
+      },
+      {
+        "k": "Vehicle",
+        "v": "Gray sedan, plate LAM-4712"
+      },
+      {
+        "k": "Dispatch",
+        "v": "Registered owner has an active felony warrant for aggravated assault"
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is about four minutes out."
+      }
+    ],
+    "caption": "Traffic stop · Route 9 at mile marker 14 · November 25, 2026, 02:14"
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [22, 30]
+    }
+  },
+  "intents": {
+    "fight": 0.4,
+    "comply": 0.3,
+    "flee": 0.3
+  },
+  "asHappened": {
+    "intent": "fight",
+    "twists": []
+  },
+  "maxTwists": 2,
+  "twists": [
+    {
+      "id": "waistband",
+      "odds": 0.3,
+      "intents": ["fight"]
+    },
+    {
+      "id": "pullAway",
+      "odds": 0.3,
+      "intents": ["fight", "flee"]
+    },
+    {
+      "id": "boltPatdown",
+      "odds": 0.3,
+      "intents": ["flee"]
+    },
+    {
+      "id": "fakeSurrender",
+      "odds": 0.3,
+      "intents": ["fight"]
+    },
+    {
+      "id": "stall",
+      "odds": 0.25,
+      "intents": ["fight", "comply", "flee"]
+    },
+    {
+      "id": "liesCar",
+      "odds": 0.35,
+      "intents": ["fight", "comply", "flee"]
+    }
+  ],
+  "beats": [
+    {
+      "id": "reach",
+      "after": [7, 12],
+      "requires": {
+        "states": ["standing", "hands_up"],
+        "maxCompliance": 70
+      }
+    }
+  ],
+  "reachItem": {
+    "fight": "gun",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1.4,
+      "text": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2, returns to a gray sedan. Registered owner, Marcus Hale, active felony warrant for aggravated assault. Use caution."
+    },
+    {
+      "at": 16,
+      "text": "Unit 14 is en route to back you. E.T.A. four minutes."
+    }
+  ],
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Make contact with the driver",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "custody",
+      "text": "Take the driver into custody",
+      "done": {
+        "event": "cuffed"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "search",
+      "text": "Pat him down for weapons",
+      "optional": true,
+      "done": {
+        "event": "search"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "backupClose",
+      "when": {
+        "all": [
+          {
+            "after": 136
+          },
+          {
+            "not": {
+              "event": "end"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "radio": "Unit 14 is two minutes out. Hold what you've got."
+        }
+      ]
+    }
+  ],
+  "intro": "Harlow County Police Department. Critical incident briefing. On November 25th, at approximately 2:14 a.m., an officer conducted a traffic stop on a gray sedan on Route 9. Dispatch advised that the registered owner had an active warrant for aggravated assault. The following video was captured by the officer's body-worn camera. It contains graphic content."
+}

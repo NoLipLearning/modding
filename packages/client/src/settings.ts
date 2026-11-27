@@ -1,0 +1,84 @@
+import type { RagdollStyleName } from '@ci/shared';
+import type { DriverMode } from '@ci/sim';
+import type { Quality } from './quality';
+
+export type GoreLevel = 'full' | 'reduced' | 'off';
+/** `models` uses the imported character pack when present; `boxes` keeps the code-built people. */
+export type Bodies = 'models' | 'boxes';
+export type Settings = {
+  /** Incident id of the selected mission (unknown ids fall back to the first mission). */
+  mission: string;
+  gore: GoreLevel;
+  driver: DriverMode;
+  sens: number;
+  /** A fixed preset, or `auto` to keep the frame time inside the budget (see perf.ts). */
+  quality: Quality | 'auto';
+  /** 0-1. Everything, and voices on top of that. */
+  volume: number;
+  voiceVolume: number;
+  ragdoll: RagdollStyleName;
+  /** Off by default: nothing is blurred unless the player asks for it. */
+  faceBlur: boolean;
+  bodies: Bodies;
+  /** Your name on co-op calls (empty until you type one). */
+  name: string;
+};
+
+export const GORE_AMOUNT: Record<GoreLevel, number> = { full: 1, reduced: 0.35, off: 0 };
+export const DEFAULT_SETTINGS: Settings = {
+  mission: 'traffic-stop',
+  gore: 'full',
+  driver: 'asHappened',
+  sens: 1,
+  quality: 'medium',
+  volume: 0.8,
+  voiceVolume: 1,
+  ragdoll: 'floppy',
+  faceBlur: false,
+  bodies: 'models',
+  name: '',
+};
+
+const KEY = 'ci-settings-v1';
+const GORES: readonly GoreLevel[] = ['full', 'reduced', 'off'];
+const DRIVERS: readonly DriverMode[] = ['asHappened', 'random', 'fight', 'comply', 'flee'];
+const QUALITIES: readonly (Quality | 'auto')[] = ['low', 'medium', 'high', 'auto'];
+const unit = (v: unknown, d: number) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : d);
+const RAGDOLLS: readonly RagdollStyleName[] = ['realistic', 'floppy', 'ridiculous'];
+
+/** Per-viewer convenience only; storage can be missing or throw, so every access is guarded. */
+export function loadSettings(): Settings {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Settings> | null;
+    if (!raw) return { ...DEFAULT_SETTINGS };
+    return {
+      mission: typeof raw.mission === 'string' && raw.mission ? raw.mission : DEFAULT_SETTINGS.mission,
+      gore: GORES.includes(raw.gore as GoreLevel) ? (raw.gore as GoreLevel) : DEFAULT_SETTINGS.gore,
+      driver: DRIVERS.includes(raw.driver as DriverMode)
+        ? (raw.driver as DriverMode)
+        : DEFAULT_SETTINGS.driver,
+      sens: typeof raw.sens === 'number' && raw.sens > 0 && raw.sens < 5 ? raw.sens : DEFAULT_SETTINGS.sens,
+      quality: QUALITIES.includes(raw.quality as Quality)
+        ? (raw.quality as Quality)
+        : DEFAULT_SETTINGS.quality,
+      volume: unit(raw.volume, DEFAULT_SETTINGS.volume),
+      voiceVolume: unit(raw.voiceVolume, DEFAULT_SETTINGS.voiceVolume),
+      ragdoll: RAGDOLLS.includes(raw.ragdoll as RagdollStyleName)
+        ? (raw.ragdoll as RagdollStyleName)
+        : DEFAULT_SETTINGS.ragdoll,
+      faceBlur: raw.faceBlur === true,
+      bodies: raw.bodies === 'boxes' ? 'boxes' : 'models',
+      name: typeof raw.name === 'string' ? raw.name.slice(0, 16) : '',
+    };
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+export function saveSettings(s: Settings): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(s));
+  } catch {
+    /* storage blocked: settings just won't persist */
+  }
+}

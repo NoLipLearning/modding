@@ -1,0 +1,93 @@
+import type { Shift } from '@ci/sim';
+
+export type ShiftReportHandlers = { watch(n: number): void; again(): void; menu(): void };
+
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+};
+
+const STATE = {
+  offered: 'Offered',
+  enRoute: 'En route',
+  onScene: 'On scene',
+  done: 'Cleared',
+  handedOff: 'Handed off',
+};
+
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+/** The end-of-shift report in #review: each call with its grade, and its incident video. */
+export function showShiftReport(shift: Shift, h: ShiftReportHandlers): void {
+  const root = document.getElementById('review')!;
+  root.replaceChildren();
+  const card = el('div', 'card');
+  const inner = el('div', 'card-inner');
+  card.append(inner);
+  const done = shift.calls.filter((c) => c.state === 'done' && c.result);
+  const avg = done.length ? Math.round(done.reduce((a, c) => a + c.result!.score, 0) / done.length) : 0;
+
+  const outcome = el('div', 'outcome');
+  const left = el('div');
+  left.append(
+    el('div', 'eyebrow', `Patrol shift · ${mmss(shift.t)} · Harlow County PD`),
+    el('h1', '', shift.endReason === 'End of shift.' ? 'Shift over' : shift.endReason.replace(/\.$/, '')),
+  );
+  const grade = el('div', 'grade', done.length ? String(avg) : '—');
+  grade.append(el('small', '', done.length ? 'average score' : 'no calls run'));
+  outcome.append(left, grade);
+
+  const stats = el('div', 'stats');
+  const stat = (v: string, k: string) => {
+    const d = el('div');
+    d.append(el('b', '', v), el('span', '', k));
+    return d;
+  };
+  stats.append(
+    stat(String(shift.calls.length), 'Calls offered'),
+    stat(String(done.length), 'Calls run'),
+    stat(String(shift.calls.filter((c) => c.place === 'on view').length), 'On-view stops'),
+    stat(String(shift.calls.filter((c) => c.state === 'handedOff').length), 'Handed off'),
+  );
+
+  const list = el('div');
+  list.append(el('h2', '', 'Calls'));
+  const ul = el('ul', 'items shift-calls');
+  ul.id = 'shiftCalls';
+  if (!shift.calls.length) ul.append(el('li', '', 'No calls came in.'));
+  for (const c of shift.calls) {
+    const li = el('li');
+    li.dataset.state = c.state;
+    const what = el('span', '', `${c.n}. ${c.kind} · ${c.place}`);
+    const right = el('span', 'pts');
+    if (c.result) {
+      const r = c.result;
+      right.className = `pts ${r.grade === 'F' || r.grade === 'D' ? 'neg' : 'pos'}`;
+      right.textContent = `${r.outcome} · ${r.grade} ${r.score} `;
+      if (c.recording) {
+        const b = el('button', 'btn2 small', 'Video');
+        b.dataset.call = String(c.n);
+        b.addEventListener('click', () => h.watch(c.n));
+        right.append(b);
+      }
+    } else right.textContent = STATE[c.state];
+    li.append(what, right);
+    ul.append(li);
+  }
+  list.append(ul);
+
+  const actions = el('div', 'actions');
+  const again = el('button', 'btn', 'New shift');
+  again.id = 'againBtn';
+  const menu = el('button', 'btn2', 'Menu');
+  menu.id = 'menuBtn';
+  again.addEventListener('click', h.again);
+  menu.addEventListener('click', h.menu);
+  actions.append(again, menu);
+  inner.append(outcome, stats, list, actions);
+  root.append(card);
+  root.hidden = false;
+  again.focus();
+}

@@ -1,0 +1,168 @@
+import { clamp, damp, levelGeometry, type Aabb2, type Vec3 } from '@ci/shared';
+import { collideDoors } from './doors';
+import { collideCars } from './vehicle';
+import { DT, type Officer, type PlayerInput, type World } from './types';
+
+/** How far the eye moves sideways at full lean, and how much it drops. */
+export const LEAN_OFFSET = 0.38;
+const LEAN_DROP = 0.06;
+const DRIVER_RADIUS = 0.3;
+
+/** The officer's eye (and gun) position, including crouch and lean. */
+export function eyeOf(o: Officer): Vec3 {
+  const rx = Math.cos(o.yaw);
+  const rz = -Math.sin(o.yaw);
+  return {
+    x: o.pos.x + rx * o.lean * LEAN_OFFSET,
+    y: o.seated ? 1.12 : (o.crouch ? 0.95 : 1.38) - Math.abs(o.lean) * LEAN_DROP,
+    z: o.pos.z + rz * o.lean * LEAN_OFFSET,
+  };
+}
+
+/** True when a point is inside a solid footprint (with margin). */
+function blocked(world: World, x: number, z: number, m: number): boolean {
+  return levelGeometry(world.level).solids.some(
+    (s) => x > s.minX - m && x < s.maxX + m && z > s.minZ - m && z < s.maxZ + m,
+  );
+}
+
+/** Leans toward the input, but never pushes the eye into a wall. */
+function updateLean(world: World, want: number): void {
+  const o = world.officer;
+  let target = Math.max(-1, Math.min(1, want));
+  const rx = Math.cos(o.yaw);
+  const rz = -Math.sin(o.yaw);
+  for (let k = 0; k < 4 && target !== 0; k++) {
+    const x = o.pos.x + rx * target * LEAN_OFFSET;
+    const z = o.pos.z + rz * target * LEAN_OFFSET;
+    if (!blocked(world, x, z, 0.12)) break;
+    target *= 0.5;
+    if (Math.abs(target) < 0.1) target = 0;
+  }
+  o.lean = damp(o.lean, target, 10, DT);
+  if (Math.abs(o.lean) < 1e-3) o.lean = 0;
+}
+
+/** The officer can't walk through the driver once he's out of the car and on his feet. */
+function collideDriver(world: World): void {
+  const o = world.officer;
+  const d = world.driver;
+  if (d.state === 'in_car' || d.ragdoll || d.state === 'prone' || d.state === 'down') return;
+  const dx = o.pos.x - d.pos.x;
+  const dz = o.pos.z - d.pos.z;
+  const dist = Math.hypot(dx, dz);
+  const min = OFFICER_RADIUS + DRIVER_RADIUS;
+  if (dist >= min || dist < 1e-6) return;
+  o.pos.x = d.pos.x + (dx / dist) * min;
+  o.pos.z = d.pos.z + (dz / dist) * min;
+}
+
+/** Standing civilians are solid too. */
+function collideCivilians(world: World): void {
+  const o = world.officer;
+  for (const c of world.civilians) {
+    if (c.state === 'gone' || c.state === 'down') continue;
+    const dx = o.pos.x - c.pos.x;
+    const dz = o.pos.z - c.pos.z;
+    const dist = Math.hypot(dx, dz);
+    const min = OFFICER_RADIUS + DRIVER_RADIUS;
+    if (dist >= min || dist < 1e-6) continue;
+    o.pos.x = c.pos.x + (dx / dist) * min;
+    o.pos.z = c.pos.z + (dz / dist) * min;
+  }
+}
+
+export const OFFICER_RADIUS = 0.35;
+const SPEED = { crouch: 1.3, sprint: 5.7, aim: 1.7, walk: 2.5 };
+
+/** Pushes a point out of every solid footprint (circle vs. axis-aligned box) and clamps to level bounds. */
+export function collide(p: Vec3, r: number, solids: readonly Aabb2[], bounds: Aabb2): void {
+  for (const s of solids) {
+    const nx = clamp(p.x, s.minX, s.maxX);
+    const nz = clamp(p.z, s.minZ, s.maxZ);
+    const dx = p.x - nx;
+    const dz = p.z - nz;
+    const d2 = dx * dx + dz * dz;
+    if (d2 >= r * r) continue;
+    if (d2 > 1e-8) {
+      const d = Math.sqrt(d2);
+      p.x = nx + (dx / d) * r;
+      p.z = nz + (dz / d) * r;
+    } else {
+      const l = p.x - s.minX;
+      const rr = s.maxX - p.x;
+      const b = p.z - s.minZ;
+      const f = s.maxZ - p.z;
+      const mn = Math.min(l, rr, b, f);
+      if (mn === l) p.x = s.minX - r;
+      else if (mn === rr) p.x = s.maxX + r;
+      else if (mn === b) p.z = s.minZ - r;
+      else p.z = s.maxZ + r;
+    }
+  }
+  p.x = clamp(p.x, bounds.minX, bounds.maxX);
+  p.z = clamp(p.z, bounds.minZ, bounds.maxZ);
+}
+
+/** Officers on a co-op call don't walk through each other: this one steps aside. */
+function collideOfficers(world: World): void {
+  const o = world.officer;
+  const min = OFFICER_RADIUS * 2;
+  for (const other of world.officers) {
+    if (other === o) continue;
+    const dx = o.pos.x - other.pos.x;
+    const dz = o.pos.z - other.pos.z;
+    const d = Math.hypot(dx, dz);
+    if (d >= min) continue;
+    // Exactly on top of each other (a spawn glitch): push out along the officer's right.
+    const nx = d > 1e-6 ? dx / d : Math.cos(o.yaw);
+    const nz = d > 1e-6 ? dz / d : -Math.sin(o.yaw);
+    o.pos.x = other.pos.x + nx * min;
+    o.pos.z = other.pos.z + nz * min;
+  }
+}
+
+export function updateOfficerMovement(world: World, input: PlayerInput): void {
+  const o = world.officer;
+  if (!o.alive) {
+    o.deathT += DT;
+    o.vel.x *= 0.9;
+    o.vel.z *= 0.9;
+    return;
+  }
+  if (input.weapon !== undefined) o.weapon = input.weapon;
+  if (input.crouchToggle) o.crouch = !o.crouch;
+  if (input.flashlightToggle) o.fl = !o.fl;
+  o.yaw = input.yaw;
+  o.pitch = clamp(input.pitch, -1.35, 1.35);
+
+  let fx = input.move.x;
+  let fz = input.move.z;
+  const l = Math.hypot(fx, fz);
+  if (l > 1) {
+    fx /= l;
+    fz /= l;
+  }
+  const aiming = input.aim && o.weapon !== 0;
+  const sprint = input.sprint && fz > 0 && !aiming;
+  if (sprint && o.crouch) o.crouch = false;
+  const speed = o.crouch ? SPEED.crouch : sprint ? SPEED.sprint : aiming ? SPEED.aim : SPEED.walk;
+  const sy = Math.sin(o.yaw);
+  const cy = Math.cos(o.yaw);
+  // forward = (-sin yaw, -cos yaw); right = (cos yaw, -sin yaw)
+  const wx = (-sy * fz + cy * fx) * speed;
+  const wz = (-cy * fz - sy * fx) * speed;
+  o.vel.x = damp(o.vel.x, wx, 9, DT);
+  o.vel.z = damp(o.vel.z, wz, 9, DT);
+  o.pos.x += o.vel.x * DT;
+  o.pos.z += o.vel.z * DT;
+  collideDriver(world);
+  collideCivilians(world);
+  collideOfficers(world);
+  collideCars(world, o.pos, OFFICER_RADIUS);
+  collideDoors(world, o.pos, OFFICER_RADIUS);
+  collide(o.pos, OFFICER_RADIUS, levelGeometry(world.level).solids, world.level.bounds);
+  updateLean(world, sprint ? 0 : (input.lean ?? 0));
+  o.aimBlend = damp(o.aimBlend, aiming ? 1 : 0, 11, DT);
+  o.recoil = damp(o.recoil, 0, 10, DT);
+}

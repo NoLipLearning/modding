@@ -1,0 +1,190 @@
+import type { RagdollStyle } from '@ci/shared';
+import { apply, type Skeleton } from '../skeleton';
+
+/** Particle indices. */
+export const P = {
+  head: 0,
+  neck: 1,
+  pelvis: 2,
+  shoulderL: 3,
+  elbowL: 4,
+  handL: 5,
+  shoulderR: 6,
+  elbowR: 7,
+  handR: 8,
+  hipL: 9,
+  kneeL: 10,
+  footL: 11,
+  hipR: 12,
+  kneeR: 13,
+  footR: 14,
+} as const;
+export const PARTICLE_COUNT = 15;
+export const PARTICLE_RADIUS: readonly number[] = [
+  0.11, 0.07, 0.07, 0.07, 0.07, 0.05, 0.07, 0.07, 0.05, 0.07, 0.07, 0.05, 0.07, 0.07, 0.05,
+];
+export const TICK = 1 / 30;
+export const SUBSTEPS = 4;
+export const ITERATIONS = 10;
+
+export type ConstraintKind = 'bone' | 'brace' | 'limit';
+/** Limits keep the distance within [min, max] × the reference length (chain length or rest distance). */
+export type Constraint = {
+  a: number;
+  b: number;
+  kind: ConstraintKind;
+  min: number;
+  max: number;
+  chain?: [number, number];
+  /** Style looseness widens this limit (false for the neck: a head can't sink into the chest). */
+  loosen?: boolean;
+};
+
+export const BONES: readonly [number, number][] = [
+  [P.head, P.neck],
+  [P.neck, P.pelvis],
+  [P.neck, P.shoulderL],
+  [P.neck, P.shoulderR],
+  [P.shoulderL, P.elbowL],
+  [P.elbowL, P.handL],
+  [P.shoulderR, P.elbowR],
+  [P.elbowR, P.handR],
+  [P.pelvis, P.hipL],
+  [P.pelvis, P.hipR],
+  [P.hipL, P.kneeL],
+  [P.kneeL, P.footL],
+  [P.hipR, P.kneeR],
+  [P.kneeR, P.footR],
+];
+/** Cross-braces that make the torso a rigid box. */
+const BRACES: readonly [number, number][] = [
+  [P.shoulderL, P.hipR],
+  [P.shoulderR, P.hipL],
+  [P.shoulderL, P.hipL],
+  [P.shoulderR, P.hipR],
+  [P.shoulderL, P.shoulderR],
+  [P.hipL, P.hipR],
+  [P.shoulderL, P.pelvis],
+  [P.shoulderR, P.pelvis],
+];
+/** Joint limits so elbows, knees and the neck can't fold to absurd angles. */
+const LIMITS: readonly Constraint[] = [
+  { a: P.handL, b: P.shoulderL, kind: 'limit', min: 0.35, max: 1, chain: [P.elbowL, -1] },
+  { a: P.handR, b: P.shoulderR, kind: 'limit', min: 0.35, max: 1, chain: [P.elbowR, -1] },
+  { a: P.footL, b: P.hipL, kind: 'limit', min: 0.45, max: 1, chain: [P.kneeL, -1] },
+  { a: P.footR, b: P.hipR, kind: 'limit', min: 0.45, max: 1, chain: [P.kneeR, -1] },
+  { a: P.head, b: P.pelvis, kind: 'limit', min: 0.85, max: 1.05, loosen: false },
+  { a: P.kneeL, b: P.hipR, kind: 'limit', min: 0.6, max: 1.3 },
+  { a: P.kneeR, b: P.hipL, kind: 'limit', min: 0.6, max: 1.3 },
+];
+export const CONSTRAINTS: readonly Constraint[] = [
+  ...BONES.map(([a, b]): Constraint => ({ a, b, kind: 'bone', min: 1, max: 1 })),
+  ...BRACES.map(([a, b]): Constraint => ({ a, b, kind: 'brace', min: 1, max: 1 })),
+  ...LIMITS,
+];
+/** Particles joined by a bone to each particle (impulses spread half to these). */
+export const NEIGHBOURS: readonly number[][] = Array.from({ length: PARTICLE_COUNT }, (_, i) =>
+  BONES.flatMap(([a, b]) => (a === i ? [b] : b === i ? [a] : [])),
+);
+
+export type Ragdoll = {
+  pos: Float64Array;
+  prev: Float64Array;
+  /** Distance of every constraint at creation (index-aligned with CONSTRAINTS). */
+  rest: Float64Array;
+  /** Reference length for limits: chain length for limbs, else the rest distance. */
+  ref: Float64Array;
+  style: RagdollStyle;
+  stiffUntil: number;
+  sleeping: boolean;
+  calmTime: number;
+  handsBehind: boolean;
+  settledOnce: boolean;
+  /** Positions at the end of the previous tick (sleep detection). */
+  lastTick: Float64Array;
+};
+
+/** Particle positions for a skeleton. Head and feet sit on their bone axes (see ragdollSkeleton). */
+export function particlesFromSkeleton(s: Skeleton): Float64Array {
+  const out = new Float64Array(PARTICLE_COUNT * 3);
+  const set = (i: number, v: { x: number; y: number; z: number }) => {
+    out[i * 3] = v.x;
+    out[i * 3 + 1] = v.y;
+    out[i * 3 + 2] = v.z;
+  };
+  const off = (j: { p: { x: number; y: number; z: number }; R: Parameters<typeof apply>[0] }, y: number) => {
+    const o = apply(j.R, { x: 0, y, z: 0 });
+    return { x: j.p.x + o.x, y: j.p.y + o.y, z: j.p.z + o.z };
+  };
+  set(P.head, off(s.neck, 0.17));
+  set(P.neck, s.neck.p);
+  set(P.pelvis, s.hips.p);
+  set(P.shoulderL, s.shoulderL.p);
+  set(P.elbowL, s.elbowL.p);
+  set(P.handL, s.handL.p);
+  set(P.shoulderR, s.shoulderR.p);
+  set(P.elbowR, s.elbowR.p);
+  set(P.handR, s.handR.p);
+  set(P.hipL, s.hipL.p);
+  set(P.kneeL, s.kneeL.p);
+  set(P.footL, off(s.kneeL, -0.45));
+  set(P.hipR, s.hipR.p);
+  set(P.kneeR, s.kneeR.p);
+  set(P.footR, off(s.kneeR, -0.45));
+  return out;
+}
+
+export function particleDistance(pos: ArrayLike<number>, a: number, b: number): number {
+  return Math.hypot(
+    pos[a * 3]! - pos[b * 3]!,
+    pos[a * 3 + 1]! - pos[b * 3 + 1]!,
+    pos[a * 3 + 2]! - pos[b * 3 + 2]!,
+  );
+}
+
+/**
+ * Builds a ragdoll from the animated body at this tick (`now`) and the previous tick (`prev`),
+ * so the body carries on moving instead of freezing when it goes limp.
+ */
+export function createRagdoll(now: Skeleton, prev: Skeleton, style: RagdollStyle): Ragdoll {
+  const pos = particlesFromSkeleton(now);
+  const before = particlesFromSkeleton(prev);
+  const h = TICK / SUBSTEPS;
+  const p = new Float64Array(pos.length);
+  for (let i = 0; i < PARTICLE_COUNT; i++) {
+    let vx = (pos[i * 3]! - before[i * 3]!) / TICK;
+    let vy = (pos[i * 3 + 1]! - before[i * 3 + 1]!) / TICK;
+    let vz = (pos[i * 3 + 2]! - before[i * 3 + 2]!) / TICK;
+    const sp = Math.hypot(vx, vy, vz);
+    if (sp > style.maxSpeed) {
+      const k = style.maxSpeed / sp;
+      vx *= k;
+      vy *= k;
+      vz *= k;
+    }
+    p[i * 3] = pos[i * 3]! - vx * h;
+    p[i * 3 + 1] = pos[i * 3 + 1]! - vy * h;
+    p[i * 3 + 2] = pos[i * 3 + 2]! - vz * h;
+  }
+  const rest = new Float64Array(CONSTRAINTS.length);
+  const ref = new Float64Array(CONSTRAINTS.length);
+  CONSTRAINTS.forEach((c, i) => {
+    rest[i] = particleDistance(pos, c.a, c.b);
+    ref[i] = c.chain
+      ? particleDistance(pos, c.a, c.chain[0]) + particleDistance(pos, c.chain[0], c.b)
+      : rest[i]!;
+  });
+  return {
+    pos,
+    prev: p,
+    rest,
+    ref,
+    style,
+    stiffUntil: 0,
+    sleeping: false,
+    calmTime: 0,
+    handsBehind: false,
+    settledOnce: false,
+    lastTick: pos.slice(),
+  };
+}

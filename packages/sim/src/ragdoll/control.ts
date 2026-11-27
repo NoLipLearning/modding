@@ -1,0 +1,122 @@
+import { levelGeometry, type Vec3, type Zone } from '@ci/shared';
+import { DT, type World } from '../types';
+import { forwardKinematics } from '../skeleton';
+import { driverSkeleton } from '../raycast';
+import { P, createRagdoll } from './body';
+import { stepRagdoll } from './solver';
+import { applyImpulse, pushBody, twitch } from './forces';
+import { DEFAULT_RAGDOLL_STYLE } from './styles';
+
+export type RagdollKind = 'tase' | 'shot' | 'fall' | 'takedown';
+export type Push = { particle: number; dir: Vec3; speed: number };
+
+/** Hit-volume part index → the particle an impulse lands on. */
+export const PART_TO_PARTICLE: readonly number[] = [
+  P.head,
+  P.neck,
+  P.pelvis,
+  P.elbowL,
+  P.handL,
+  P.elbowR,
+  P.handR,
+  P.kneeL,
+  P.footL,
+  P.kneeR,
+  P.footR,
+];
+/** Base knock-back speed (m/s) per body zone, before style and weapon multipliers. */
+const ZONE_SPEED: Record<Zone, number> = { head: 3.2, torso: 2.6, arm: 1.4, leg: 1.8 };
+/** How hard each weapon throws a body. Shotgun is for later weapons. */
+export const WEAPON_POWER = { pistol: 1, shotgun: 3 } as const;
+export type WeaponKind = keyof typeof WEAPON_POWER;
+/** Fraction of a hit's knock-back given to the whole body. */
+const BODY_SHARE = 0.25;
+const SPIN_PARTS = [P.handL, P.handR, P.footL, P.footR, P.head] as const;
+
+const styleOf = (w: World) => w.opts.ragdoll ?? DEFAULT_RAGDOLL_STYLE;
+/** Hidden roll: most hits look realistic, some are over the top. Cosmetic rng only. */
+const drama = (w: World) => (w.rngFx.next() < styleOf(w).dramaChance ? styleOf(w).dramaBoost : 1);
+
+function horizontalAwayFromOfficer(w: World): Vec3 {
+  const dx = w.driver.pos.x - w.officer.pos.x;
+  const dz = w.driver.pos.z - w.officer.pos.z;
+  const l = Math.hypot(dx, dz) || 1;
+  return { x: dx / l, y: 0, z: dz / l };
+}
+
+function spin(w: World, boost: number): void {
+  const rd = w.driver.ragdoll;
+  if (!rd) return;
+  const a = w.rngFx.range(0, Math.PI * 2);
+  applyImpulse(
+    rd,
+    w.rngFx.pick(SPIN_PARTS),
+    { x: Math.cos(a), y: 0.4, z: Math.sin(a) },
+    styleOf(w).spin * 2 * boost,
+  );
+}
+
+/**
+ * Turns the driver into a ragdoll (or jolts the one he already is). Returns false while he is in
+ * or getting out of the car (no ragdoll there). Once ragdolled he stays ragdolled.
+ */
+export function startRagdoll(w: World, kind: RagdollKind, push?: Push): boolean {
+  const d = w.driver;
+  if (d.state === 'in_car' || d.state === 'exiting') return false;
+  const style = styleOf(w);
+  if (!d.ragdoll) {
+    d.ragdoll = createRagdoll(driverSkeleton(w), forwardKinematics(d.prevPose, d.prevPos, d.prevYaw), style);
+    d.ragdolled = true;
+  }
+  const rd = d.ragdoll;
+  const boost = drama(w);
+  if (kind === 'tase') {
+    // Comedic plank: the body locks rigid and tips over away from the officer, twitching.
+    rd.stiffUntil = w.t + style.stiffDuration * (boost > 1 ? 1.3 : 1);
+    applyImpulse(rd, P.head, horizontalAwayFromOfficer(w), 1.6 * style.impulse * boost);
+  } else if (kind === 'takedown') {
+    applyImpulse(rd, P.neck, horizontalAwayFromOfficer(w), 2.5 * style.impulse * boost);
+  }
+  if (push) {
+    applyImpulse(rd, push.particle, push.dir, push.speed * boost);
+    // A share of every hit moves the whole body, so the fall reads as a fluid knock-back.
+    pushBody(rd, push.dir, push.speed * boost * BODY_SHARE);
+  }
+  spin(w, boost);
+  return true;
+}
+
+/** Knock-back for a bullet hit at `part` along `dir`. `fall` (non-fatal knock-down) is gentler. */
+export function shotPush(
+  w: World,
+  zone: Zone,
+  part: number,
+  dir: Vec3,
+  fall: boolean,
+  weapon: WeaponKind = 'pistol',
+): Push {
+  const l = Math.hypot(dir.x, dir.z) || 1;
+  const speed = styleOf(w).impulse * ZONE_SPEED[zone] * WEAPON_POWER[weapon] * (fall ? 0.6 : 1);
+  return { particle: PART_TO_PARTICLE[part] ?? P.neck, dir: { x: dir.x / l, y: 0.25, z: dir.z / l }, speed };
+}
+
+/** Per tick while ragdolled: step physics, taser twitches, cuffs, follow the body, report settling. */
+export function updateRagdollFollow(w: World): void {
+  const d = w.driver;
+  const rd = d.ragdoll;
+  if (!rd) return;
+  const style = styleOf(w);
+  if (d.state === 'tased' && w.t < rd.stiffUntil + 0.4 && w.rngFx.next() < 0.6)
+    twitch(rd, w.rngFx, style.twitch);
+  rd.handsBehind = d.state === 'cuffed';
+  if (rd.handsBehind) rd.sleeping = false;
+  stepRagdoll(rd, DT, w.t, levelGeometry(w.level).colliders, w.level.bounds, w.rngFx);
+  const px = rd.pos[P.pelvis * 3]!;
+  const pz = rd.pos[P.pelvis * 3 + 2]!;
+  d.pos = { x: px, y: 0, z: pz };
+  d.yaw = Math.atan2(rd.pos[P.head * 3]! - px, rd.pos[P.head * 3 + 2]! - pz);
+  if (rd.settledOnce && !d.settledLogged) {
+    d.settledLogged = true;
+    w.events.push({ t: w.t, type: 'settled', pos: { x: px, y: 0, z: pz } });
+  }
+}

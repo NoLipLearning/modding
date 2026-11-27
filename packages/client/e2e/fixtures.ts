@@ -1,0 +1,121 @@
+import { test as base, expect, type Page } from '@playwright/test';
+
+/** Shape of the `window.__ci` test hook (only present with ?test=1). */
+export type TestWorld = {
+  t: number;
+  officer: { pos: { x: number; z: number }; hp: number; yaw: number };
+  driver: {
+    state: string;
+    pos: { x: number; z: number };
+    exitAt: number;
+    beatAt: number;
+    ragdoll: object | null;
+  };
+  events: { t: number; type: string }[];
+  civilians: { id: string; state: string; pos: { x: number; z: number } }[];
+  level: { id: string };
+  site: { id: string } | null;
+  mission: { ended: boolean; endAt: number };
+  rooms: { id: string; cleared: boolean }[];
+};
+type P3 = { x: number; y: number; z: number };
+/** The Patrol Shift under way (only what the tests touch). */
+export type TestShift = {
+  t: number;
+  length: number;
+  nextCallAt: number;
+  nextOnViewAt: number;
+  ended: boolean;
+  call: TestWorld | null;
+  patrol: TestWorld;
+  calls: {
+    n: number;
+    state: string;
+    place: string;
+    at: { x: number; z: number };
+    result?: { grade: string; score: number };
+  }[];
+  radio: { who: string; text: string }[];
+};
+export type CI = {
+  start(o: object): void;
+  advance(s: number): void;
+  input(p: object): void;
+  world(): TestWorld;
+  mode(): string;
+  shift(): TestShift | null;
+  editor: {
+    info(): {
+      level: { id: string; interior?: { furniture: { kind: string; pos: P3; rotY?: number }[] } };
+      pick: { t: string; i?: number } | null;
+      label: string;
+    };
+    toScreen(x: number, z: number): { x: number; y: number };
+  };
+  toMenu(): void;
+  paused(): boolean;
+  wheel(): { open: boolean; page: string; hover: number | null };
+  audio(): string[];
+  stats(): { decals: number; events: number };
+  videoAdvance(s: number): void;
+  driverPelvis(): P3 | null;
+  viewDriverHips(): P3;
+  video(): {
+    phase: string;
+    t: number;
+    duration: number;
+    maxRunSeconds: number;
+    eventCount: number;
+    frozen: string | null;
+    damage: number;
+    faceBlurred: boolean;
+    introText: string;
+    nextFreeze: number | null;
+    frameDriverPelvis: P3 | null;
+  };
+};
+declare global {
+  interface Window {
+    __ci: CI;
+  }
+}
+
+/** Blocks Google Fonts (no network in CI) and collects uncaught page errors. */
+export const test = base.extend<{ errors: string[]; ownContexts: void }>({
+  // Co-op tests open their own browser contexts, and Playwright leaves those open until the
+  // worker ends: their pages kept running the game and slowed every later test (on CI, several
+  // times over). This closes any context a test opened besides its own.
+  ownContexts: [
+    async ({ browser, context }, use) => {
+      await use();
+      for (const c of browser.contexts()) if (c !== context) await c.close();
+    },
+    { auto: true },
+  ],
+  errors: async ({ page }, use) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+    await use(errors);
+  },
+});
+export { expect };
+
+export async function openGame(page: Page, init?: () => void): Promise<void> {
+  if (init) await page.addInitScript(init);
+  await page.goto('/?test=1');
+  await page.waitForFunction(() => (window as unknown as { __ci?: unknown }).__ci !== undefined);
+}
+
+/** Mean luminance (0-255) of the centre third of the bodycam canvas. */
+export async function centreLuminance(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const c = document.querySelector<HTMLCanvasElement>('#screen')!;
+    const ctx = c.getContext('2d')!;
+    const { data } = ctx.getImageData(c.width / 3, c.height / 3, c.width / 3, c.height / 3);
+    let sum = 0;
+    for (let i = 0; i < data.length; i += 4)
+      sum += 0.2126 * data[i]! + 0.7152 * data[i + 1]! + 0.0722 * data[i + 2]!;
+    return sum / (data.length / 4);
+  });
+}

@@ -1,0 +1,108 @@
+import {
+  canAid,
+  canClear,
+  COMMANDS,
+  useHint,
+  smartDefault,
+  targetName,
+  visibleCues,
+  type Shift,
+  type World,
+} from '@ci/sim';
+import { drawWheel, type Wheel } from './wheel';
+import { W, H } from '../render/renderer';
+import { DISPLAY, drawBodycamOverlay, drawCaptions, txt, type Caption } from './draw';
+import { drawShiftHud } from './shift';
+
+const HELP = [
+  'W A S D move · Shift sprint · C crouch',
+  'Right mouse raise weapon · Left mouse fire',
+  '1 pistol · 2 taser · 3 holster · R reload · F light',
+  'Tap Q best order · Hold Q order wheel (mouse or 1-8)',
+  '   Wheel has Orders, Talk, Restrain and Radio',
+  'Z / E lean left / right · G peek door · V kick door',
+  'X use: doors, take down, hold to cuff · H aid · Enter clear',
+  'Arrow keys look · Tab hide help',
+];
+
+export type HudState = {
+  captions: readonly Caption[];
+  showHelp: boolean;
+  paused: boolean;
+  wheel?: Wheel;
+  /** On a Patrol Shift: the clock, call offers and the way to the call. */
+  shift?: Shift;
+};
+
+export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState): void {
+  const o = w.officer;
+  drawBodycamOverlay(ctx, w.t, w.incident.clock, w.officer.name?.toUpperCase());
+  const capTop = drawCaptions(ctx, s.captions, w.t);
+  const barY = Math.min(H - 150, capTop - 34);
+  let pr = '';
+  const best = smartDefault(w);
+  // On patrol between calls there is nobody to give orders to.
+  const near =
+    !w.opts.patrol &&
+    (Math.hypot(o.pos.x - w.driver.pos.x, o.pos.z - w.driver.pos.z) < 18 || targetName(w) !== null);
+  if (best && near && o.alive && !s.wheel?.open) pr = `Q  ${COMMANDS[best].label}`;
+  const add = (p: string) => (pr = pr ? `${pr}     ${p}` : p);
+  const use = useHint(w);
+  if (use) add(use);
+  if (canAid(w)) add('H  Render aid');
+  if (canClear(w)) add('Enter  Clear the scene');
+  const wheelOpen = !!s.wheel?.open;
+  const cues = near && o.alive && !wheelOpen ? visibleCues(w) : [];
+  if (cues.length) txt(ctx, cues.join('  ·  '), W / 2, barY - 28, 15, '#ffd34d', 'center', DISPLAY, '600');
+  if (pr && !wheelOpen) txt(ctx, pr, W / 2, barY, 19, '#ffffff', 'center', DISPLAY, '700');
+  if (o.cuffProg > 0) {
+    ctx.strokeStyle = 'rgba(255,255,255,.9)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(W / 2, H / 2, 26, -Math.PI / 2, -Math.PI / 2 + o.cuffProg * Math.PI * 2);
+    ctx.stroke();
+  }
+  const reloading = w.t < o.reloadUntil;
+  const label =
+    o.weapon === 1
+      ? `PISTOL  ${reloading ? 'RELOADING' : `${o.ammo} / ${w.equipment.pistol.magSize}`}  ·  ${o.mags} MAGS`
+      : o.weapon === 2
+        ? `TASER  ${o.taser ? 'READY' : reloading ? 'RELOADING' : o.taserSpares ? 'EMPTY · R' : 'EMPTY'}  ·  ${o.taserSpares} SPARE`
+        : 'HOLSTERED';
+  txt(ctx, label, 34, H - 34, 14, 'rgba(255,255,255,.8)');
+  if (o.hp < 100 && o.alive) txt(ctx, 'INJURED', 34, H - 56, 14, '#ff8a84');
+  if (s.showHelp && !s.wheel?.open) {
+    const help = s.shift ? [...HELP, 'Y answer the radio · X car door · F lights, siren'] : HELP;
+    ctx.fillStyle = 'rgba(0,0,0,.55)';
+    ctx.fillRect(24, 24, 452, help.length * 22 + 18);
+    help.forEach((l, i) =>
+      txt(ctx, l, 36, 48 + i * 22, 14, '#e8e8e8', 'left', '"IBM Plex Mono",monospace', '500'),
+    );
+  }
+  if (!wheelOpen && !w.opts.patrol) drawObjectives(ctx, w);
+  if (s.shift && !s.paused) drawShiftHud(ctx, s.shift);
+  if (s.wheel && o.alive) drawWheel(ctx, w, s.wheel);
+  if (s.paused) {
+    ctx.fillStyle = 'rgba(0,0,0,.6)';
+    ctx.fillRect(0, 0, W, H);
+    txt(ctx, 'PAUSED', W / 2, H / 2 - 10, 44, '#fff', 'center', DISPLAY, '700');
+    txt(ctx, 'Click to resume', W / 2, H / 2 + 28, 18, '#ddd', 'center');
+  }
+  if (!o.alive) {
+    ctx.fillStyle = `rgba(0,0,0,${Math.min(0.8, o.deathT / 4)})`;
+    ctx.fillRect(0, 0, W, H);
+    if (o.deathT > 1.5) txt(ctx, 'OFFICER DOWN', W / 2, H / 2, 46, '#ff6a60', 'center', DISPLAY, '700');
+  }
+}
+
+/** The scenario's objectives, top right under the camera stamp. Done ones tick off; failed ones turn red. */
+function drawObjectives(ctx: CanvasRenderingContext2D, w: World): void {
+  const obs = w.incident.objectives ?? [];
+  obs.forEach((ob, i) => {
+    const st = w.mission.objectives[i];
+    const mark = st === 'done' ? '✓' : st === 'failed' ? '✗' : ob.optional ? '◦' : '•';
+    const col = st === 'done' ? '#7fd69a' : st === 'failed' ? '#ff8a84' : 'rgba(255,255,255,.85)';
+    const text = `${ob.text}${ob.optional && st === 'active' ? ' (optional)' : ''}  ${mark}`;
+    txt(ctx, text, W - 34, 134 + i * 22, 14, col, 'right', DISPLAY, '600');
+  });
+}

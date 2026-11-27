@@ -1,0 +1,60 @@
+import { apply } from '../skeleton';
+import { driverSkeleton } from '../raycast';
+import { eyeOf } from '../player';
+import type { DriverState, World } from '../types';
+
+export function setState(world: World, s: DriverState): void {
+  const d = world.driver;
+  if (d.state === s) return;
+  d.state = s;
+  d.t = 0;
+}
+
+export function driverSay(world: World, text: string, force = false): void {
+  const d = world.driver;
+  if (!force && world.t < d.speakAt) return;
+  d.speakAt = world.t + world.rng.range(3.5, 6);
+  world.events.push({ t: world.t, type: 'speak', who: 'driver', text });
+}
+
+export function startExit(world: World): void {
+  if (world.driver.state !== 'in_car') return;
+  setState(world, 'exiting');
+  world.events.push({ t: world.t, type: 'exit' });
+}
+
+/** Drops whatever weapon is in hand (gun or knife) where the officer can pick it up. */
+export function dropGun(world: World): void {
+  const d = world.driver;
+  if (!d.gunOut && !d.knifeOut) return;
+  const item = d.gunOut ? 'gun' : 'knife';
+  d.gunOut = false;
+  d.knifeOut = false;
+  const hand = driverSkeleton(world).handR.p;
+  const pos = { x: hand.x + world.rng.range(-0.3, 0.3), y: 0.02, z: hand.z + world.rng.range(-0.3, 0.3) };
+  const ry = world.rng.range(0, 6);
+  world.groundGun = { visible: true, pos, ry, item };
+  world.events.push({ t: world.t, type: 'drop', pos, ry, item });
+}
+
+export function dropPhone(world: World): void {
+  if (!world.driver.phoneOut) return;
+  world.driver.phoneOut = false;
+  world.events.push({ t: world.t, type: 'dropItem' });
+}
+
+/** True when the officer's raised weapon points at the driver's chest (within ~12.6°, under 25 m). */
+export function aimedAtDriver(world: World): boolean {
+  const o = world.officer;
+  if (o.weapon === 0 || o.aimBlend < 0.6) return false;
+  const s = driverSkeleton(world);
+  const c = apply(s.spine.R, { x: 0, y: 0.3, z: 0 });
+  const chest = { x: s.spine.p.x + c.x, y: s.spine.p.y + c.y, z: s.spine.p.z + c.z };
+  const eye = eyeOf(o);
+  const to = { x: chest.x - eye.x, y: chest.y - eye.y, z: chest.z - eye.z };
+  const d = Math.hypot(to.x, to.y, to.z);
+  const cp = Math.cos(o.pitch);
+  const f = { x: -Math.sin(o.yaw) * cp, y: Math.sin(o.pitch), z: -Math.cos(o.yaw) * cp };
+  const cos = (f.x * to.x + f.y * to.y + f.z * to.z) / (d || 1);
+  return d < 25 && Math.acos(Math.max(-1, Math.min(1, cos))) < 0.22;
+}

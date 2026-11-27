@@ -1,0 +1,431 @@
+import * as THREE from 'three';
+import {
+  addOfficer,
+  computeReview,
+  createShift,
+  createWorld,
+  shiftWorld,
+  newCar,
+  spawnAmbient,
+  toRecording,
+  type Recording,
+  type Review,
+  type Shift,
+  type World,
+} from '@ci/sim';
+import { CATALOG, EQUIPMENT, incidentById, levelById, RAGDOLL_STYLES } from './content';
+import { createRenderer, shadowMapSize } from './render/renderer';
+import { createWorldViews } from './views';
+import type { HumanView } from './render/humanView';
+import { bindMenu } from './ui/menu';
+import { hideReview, showReview, type BestNote } from './ui/review';
+import { showShiftReport } from './ui/shiftReport';
+import { loadSettings, saveSettings, type Settings } from './settings';
+import { mountEditor } from './editor/mount';
+import { installDebugApi, type DebugHost, type StartOpts } from './debugApi';
+import { assetStatus } from './render/assets';
+import { createPlay } from './play';
+import { audioLog, initAudio, setVolumes } from './audio/sfx';
+import { createPerfGovernor, FRAME_BUDGET_MS } from './perf';
+import { careerText, loadSave, recordRun, recordShift, writeSave } from './saves';
+import type { Quality } from './quality';
+import { stopSpeech } from './audio/speech';
+import { createVideoPlayer } from './video/player';
+import { createCoop } from './net/coop';
+import { createVoice } from './net/voice';
+import { coopHudText } from './ui/coopHud';
+import { bindCoopPanel } from './ui/coopPanel';
+
+/** Where a rendered body stands and whether it is on show (test hook). */
+const onShow = (h: HumanView) => ({ visible: h.root.visible, x: h.root.position.x, z: h.root.position.z });
+
+export type Mode = 'menu' | 'play' | 'review' | 'video';
+
+export function createApp(screen: HTMLCanvasElement) {
+  const settings: Settings = loadSettings();
+  const governor = createPerfGovernor(settings.quality === 'auto' ? 'medium' : settings.quality);
+  const preset = (): Quality => (settings.quality === 'auto' ? governor.quality : settings.quality);
+  const renderer = createRenderer(screen, preset());
+  /** The selected call and its level. */
+  const mission = () => {
+    const incident = incidentById(settings.mission);
+    return { incident, level: levelById(incident.level) };
+  };
+  const views = createWorldViews(mission().level, renderer.gl.capabilities.getMaxAnisotropy());
+  const play = createPlay({ views, renderer, settings, screen });
+  let shownPreset: Quality | null = null;
+  const applyPreset = (q: Quality) => {
+    if (q === shownPreset) return;
+    shownPreset = q;
+    renderer.setQuality(q);
+    views.level.setShadowMapSize(shadowMapSize(q));
+  };
+  const applyQuality = () => {
+    if (settings.quality !== 'auto') governor.reset(settings.quality);
+    applyPreset(preset());
+    views.useCharacterModels(settings.bodies === 'models');
+    setVolumes({ master: settings.volume, voice: settings.voiceVolume });
+  };
+  let save = loadSave();
+  const career = document.getElementById('careerLine');
+  const showCareer = () => {
+    if (!career) return;
+    career.hidden = save.runs === 0;
+    career.textContent = careerText(save, mission().incident.id);
+  };
+  showCareer();
+  applyQuality();
+  let mode: Mode = 'menu';
+  const video = createVideoPlayer({
+    views,
+    renderer,
+    chest: play.chest,
+    gore: play.gore,
+    screen,
+    faceBlur: () => settings.faceBlur,
+    onExit: () => {
+      mode = 'review';
+      if (lastShift) showShiftReport(lastShift, shiftHandlers);
+      else if (lastReview) showReview(lastReview, reviewHandlers, bestNote);
+    },
+  });
+  let lastWorld: World | null = null;
+  /** The shift just finished (its report is up), else null. */
+  let lastShift: Shift | null = null;
+  let lastReview: Review | null = null;
+  let bestNote: BestNote | undefined;
+
+  const menu = bindMenu(
+    settings,
+    CATALOG.incidents,
+    () => {
+      saveSettings(settings);
+      applyQuality();
+      views.setLevel(mission().level);
+      showCareer();
+    },
+    () => start({}),
+  );
+
+  function start(o: StartOpts): void {
+    if (coop.status !== 'idle') {
+      voice.stop();
+      coop.leave();
+      panel.refresh();
+    }
+    initAudio();
+    hideReview();
+    if (o.shift) return startShift(o);
+    const driverMode = o.driverMode ?? settings.driver;
+    let { incident, level } = mission();
+    if (o.mission) {
+      incident = incidentById(o.mission);
+      level = levelById(incident.level);
+    }
+    if (o.levelId && o.site) level = levelById(o.levelId);
+    else if (o.levelId) {
+      level = levelById(o.levelId);
+      const driver = { ...incident.roles.driver, onFoot: true, seat: o.suspectAt ?? 'playerStart' };
+      // Borrow the level's own site kind so any call can run there.
+      const kind = level.sites?.[0]?.kinds[0] ?? incident.site.kind;
+      incident = { ...incident, site: { kind }, roles: { ...incident.roles, driver } };
+    }
+    if (o.civilians) incident = { ...incident, civilians: o.civilians };
+    views.setLevel(level);
+    const world = createWorld(level, incident, {
+      seed: o.seed ?? Math.floor(Math.random() * 2 ** 31),
+      driverMode,
+      twists: o.twists ?? (driverMode === 'asHappened' ? 'asHappened' : 'random'),
+      ragdoll: RAGDOLL_STYLES[settings.ragdoll],
+      equipment: EQUIPMENT,
+      ...(o.site ? { site: o.site } : {}),
+    });
+    // The call's site may add its own cars and lamps to the map.
+    views.setLevel(world.level);
+    for (const name of o.officers ?? []) addOfficer(world, name);
+    if (o.car) {
+      const p = level.points.patrolCarStart ?? { ...world.officer.pos, x: world.officer.pos.x - 1.6 };
+      world.cars.push(newCar('unit', p, 0));
+    }
+    if (o.traffic) spawnAmbient(world, 8, 10);
+    renderer.resetExposure();
+    play.start(world);
+    mode = 'play';
+    menu.hide();
+  }
+
+  /** A Patrol Shift on the patrol map: every call that fits one of its sites can come in. */
+  function startShift(o: StartOpts = {}): void {
+    initAudio();
+    hideReview();
+    const level = levelById('neighborhood');
+    const shift = createShift(level, {
+      seed: o.seed ?? Math.floor(Math.random() * 2 ** 31),
+      incidents: CATALOG.incidents,
+      ...(o.shift?.length ? { length: o.shift.length } : {}),
+      driverMode: o.driverMode ?? settings.driver,
+      twists: o.twists ?? 'random',
+      ragdoll: RAGDOLL_STYLES[settings.ragdoll],
+      equipment: EQUIPMENT,
+    });
+    views.setLevel(shift.patrol.level);
+    renderer.resetExposure();
+    play.startShift(shift);
+    mode = 'play';
+    menu.hide();
+  }
+
+  /** The shift is over: save each call it ran, and show the report. */
+  function finishShift(shift: Shift): void {
+    play.stop();
+    stopSpeech();
+    save = recordShift(save, shift, Date.now());
+    writeSave(save);
+    showCareer();
+    lastShift = shift;
+    mode = 'review';
+    showShiftReport(shift, shiftHandlers);
+  }
+  const shiftHandlers = {
+    watch: (n: number) => {
+      const rec = lastShift?.calls.find((x) => x.n === n)?.recording;
+      if (rec) showVideo(rec, computeReview(rec));
+    },
+    // After a co-op shift the host starts another for everyone; the others wait for that.
+    again: () => (!coop.shift ? startShift() : coop.isHost ? coop.start(coop.mission!) : toMenu()),
+    menu: toMenu,
+  };
+  document.getElementById('shiftBtn')?.addEventListener('click', () => startShift());
+  const editing = mountEditor(start, menu);
+
+  function toMenu(): void {
+    hideReview();
+    stopSpeech();
+    mode = 'menu';
+    if (!editing.backFromCall()) menu.show();
+  }
+
+  function finish(world: World): void {
+    play.stop();
+    stopSpeech();
+    lastWorld = world;
+    lastShift = null;
+    lastReview = computeReview(toRecording(world));
+    const prevBest = save.best[world.incident.id];
+    const rec = recordRun(save, {
+      incidentId: world.incident.id,
+      score: lastReview.score,
+      grade: lastReview.grade,
+      outcome: lastReview.outcome,
+      at: Date.now(),
+    });
+    save = rec.save;
+    writeSave(save);
+    showCareer();
+    bestNote = {
+      prev: prevBest ? { grade: prevBest.grade, score: prevBest.score } : null,
+      newBest: rec.newBest,
+    };
+    mode = 'review';
+    showReview(lastReview, reviewHandlers, bestNote);
+  }
+
+  function showVideo(rec: Recording, r: Review, me = 0): void {
+    initAudio();
+    hideReview();
+    mode = 'video';
+    video.start(rec, r, me);
+  }
+  function watch(): void {
+    if (lastWorld && lastReview) showVideo(toRecording(lastWorld), lastReview, play.coop?.me ?? 0);
+  }
+  const reviewHandlers = {
+    watch,
+    // After a co-op call the host runs it again for everyone; the others wait for that.
+    again: () => {
+      if (!coop.world) return start({});
+      if (coop.isHost) coop.start(coopPick());
+      else toMenu();
+    },
+    menu: toMenu,
+  };
+
+  // Co-op: the server steps the call, this page plays its copy as one of the officers.
+  const coopHud = document.getElementById('coopHud')!;
+  const showCoopHud = (lost = false) => {
+    coopHud.hidden = mode !== 'play' || !play.coop;
+    coopHud.classList.toggle('lost', lost);
+    if (lost) coopHud.textContent = 'Connection to the co-op server lost. The call can’t go on.';
+    else coopHud.textContent = coopHudText(coop, voice);
+  };
+  const coopPick = () => ({
+    incidentId: mission().incident.id,
+    driverMode: settings.driver,
+    ragdoll: settings.ragdoll,
+  });
+  const coop = createCoop({
+    onRoom: () => {
+      panel.refresh();
+      voice.sync();
+    },
+    onSignal: (from, data) => voice.onSignal(from, data),
+    onStart: (world, me) => coopBegin(world, null, me),
+    onStartShift: (shift, me) => coopBegin(shiftWorld(shift), shift, me),
+    onShift: (shift) => play.replaceShift(shift),
+    onWorld: (world) => play.replaceWorld(world),
+    onError: (text) => panel.status(text),
+    onClose: () => {
+      voice.stop();
+      panel.status('Disconnected from the co-op server.');
+      if (mode === 'play' && play.coop) showCoopHud(true);
+      panel.refresh();
+    },
+  });
+  /** A co-op call or shift starts (or you joined one under way). */
+  function coopBegin(world: World, shift: Shift | null, me: number): void {
+    initAudio();
+    hideReview();
+    if (mode === 'video') video.exit();
+    views.setLevel(world.level);
+    renderer.resetExposure();
+    if (shift) play.startShift(shift, coop);
+    else play.start(world, coop);
+    void voice.start();
+    mode = 'play';
+    menu.hide();
+    panel.status(`On the ${shift ? 'shift' : 'call'} as ${coop.names[me] ?? 'an officer'}.`);
+  }
+  const voice = createVoice(coop, () => play.world);
+  const panel = bindCoopPanel(coop, settings, {
+    mute: (id, on) => voice.mute(id, on),
+    muted: (id) => voice.info().peers.find((p) => p.id === id)?.muted ?? false,
+    host: (name) => coop.host(name, coopPick()),
+    join: (code, name) => coop.join(code, name),
+    start: () => coop.start(coopPick()),
+    startShift: () => coop.start({ ...coopPick(), shift: {} }),
+    leave: () => {
+      voice.stop();
+      coop.leave();
+      panel.refresh();
+      panel.status('');
+    },
+    save: () => saveSettings(settings),
+  });
+
+  let lastNow = 0;
+  function frame(dt: number, now: number): void {
+    const ms = lastNow ? now - lastNow : FRAME_BUDGET_MS;
+    lastNow = now;
+    if (settings.quality === 'auto' && (mode === 'play' || mode === 'video')) {
+      const q = governor.frame(ms);
+      if (q) applyPreset(q);
+    }
+    if (mode === 'play') {
+      if (play.frame(dt)) {
+        if (play.shift) finishShift(play.shift);
+        else if (play.world) finish(play.world);
+      }
+      if (play.coop && coop.status !== 'closed') {
+        voice.update();
+        showCoopHud();
+      } else if (!play.coop) coopHud.hidden = true;
+      return;
+    }
+    coopHud.hidden = true;
+    if (mode === 'video') {
+      video.tick(dt);
+      video.render(dt);
+      return;
+    }
+    const cam = views.camera;
+    const t = now / 1000;
+    views.level.strobe(t);
+    // Slow drift behind the menu, from the level's `menuCam` towards `menuLook` (or the start point).
+    const pts = mission().level.points;
+    const from = pts.menuCam ?? { x: -1.2, y: 1.45, z: -7 };
+    const to = pts.menuLook ?? pts.playerStart;
+    cam.position.set(from.x + Math.sin(t * 0.07) * 1.5, from.y, from.z + Math.sin(t * 0.05) * 1.2);
+    cam.lookAt(to.x, to.y || 1, to.z);
+    views.flashes.update(dt);
+    renderer.render(
+      views.scene,
+      cam,
+      { damage: 0, angVel: 0, rollShutter: 0, flash: 0, recon: false, fade: 0 },
+      dt,
+    );
+  }
+
+  const host: DebugHost = {
+    mode: () => mode,
+    world: () => play.world,
+    start,
+    advance: (s) => play.advance(s),
+    get testInput() {
+      return play.testInput;
+    },
+    set testInput(p) {
+      play.testInput = p;
+    },
+    stats: () => ({ decals: play.gore.count(), events: play.world?.events.length ?? 0 }),
+    extra: {
+      paused: () => play.input.paused,
+      wheel: () => ({ open: play.wheel.open, page: play.wheel.page, hover: play.wheel.hover }),
+      assets: () => ({ ...assetStatus }),
+      audio: () => [...audioLog],
+      perf: () => ({ avgMs: governor.avgMs, quality: shownPreset }),
+      save: () => save,
+      video: () => video.info(),
+      /** The Patrol Shift under way (or just finished), if any. */
+      shift: () => play.shift ?? lastShift,
+      /** Live sim ragdoll pelvis (null when the driver isn't ragdolled). */
+      driverPelvis: () => {
+        const r = play.world?.driver.ragdoll;
+        return r ? { x: r.pos[6]!, y: r.pos[7]!, z: r.pos[8]! } : null;
+      },
+      /** Where the rendered driver's hips are in the world. */
+      viewDriverHips: () => {
+        const p = views.driver.pivots.hips!.getWorldPosition(new THREE.Vector3());
+        return { x: p.x, y: p.y, z: p.z };
+      },
+      /** Rendered bystanders: where each one stands and whether it is on show. */
+      viewCivilians: () => views.civilians.map(onShow),
+      /** Co-op connection state. */
+      coop: () => ({
+        status: coop.status,
+        code: coop.code,
+        me: coop.me,
+        names: [...coop.names],
+        host: coop.isHost,
+        players: coop.players.map((p) => p.name),
+      }),
+      coopHost: (name: string) => coop.host(name, coopPick()),
+      coopJoin: (code: string, name: string) => coop.join(code, name),
+      coopStart: () => coop.start(coopPick()),
+      voice: () => voice.info(),
+      /** Rendered teammates (null for your own officer). */
+      viewTeammates: () => views.teammates.map((h) => h && onShow(h)),
+      editor: editing.editor,
+      toMenu,
+      videoAdvance: (seconds: number) => {
+        for (let s = 0; s < seconds - 1e-9; s += 1 / 30) video.tick(1 / 30);
+        video.render(0);
+      },
+    },
+  };
+  installDebugApi(host);
+  return {
+    frame,
+    host,
+    get lastWorld() {
+      return lastWorld;
+    },
+    get lastReview() {
+      return lastReview;
+    },
+    renderer,
+    views,
+    settings,
+    toMenu,
+    start,
+  };
+}

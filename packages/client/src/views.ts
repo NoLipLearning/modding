@@ -1,0 +1,252 @@
+import * as THREE from 'three';
+import { driverSkeletonFromFrame, POSES, type Frame } from '@ci/sim';
+import { buildLevelView, type LevelView } from './render/levelView';
+import { createHumanView, type HumanView } from './render/humanView';
+import { createFlashLights, type FlashLights } from './render/lights';
+import { createCarViews } from './render/carViews';
+import { createCharacterRig, loadCharacterAssets } from './render/character';
+import type { CivilianDef, Level } from '@ci/shared';
+
+export type WorldViews = {
+  /** The level on show; replaced by `setLevel`. */
+  readonly level: LevelView;
+  readonly scene: THREE.Scene;
+  /** Shows another level (no-op when it's already the one on show). People, camera and lights stay. */
+  setLevel(level: Level): void;
+  driver: HumanView;
+  officer: HumanView;
+  flashes: FlashLights;
+  camera: THREE.PerspectiveCamera;
+  /** Skinned pack characters (when loaded) or the code-built box people. */
+  useCharacterModels(on: boolean): void;
+  /** Bystanders on show, one per incident civilian (rebuilt only when the list changes). */
+  civilians: HumanView[];
+  /** Sets up a body for each civilian of a call (or none). */
+  setCivilians(defs: readonly CivilianDef[] | undefined): void;
+  /** Puts the driver, door and dropped gun where a frame says. */
+  applyFrame(f: Frame): void;
+  /** Co-op: one body and name tag per officer on the call (`names`, host first), except yours (`me`). */
+  setTeammates(names: readonly string[], me: number): void;
+  /** Bodies of the other officers, same order as the call's officers (yours is null). */
+  teammates: (HumanView | null)[];
+  /** Puts the other officers where a frame says. */
+  applyTeammates(f: Frame): void;
+};
+
+/** A name floating over a teammate's head. */
+function nameTag(text: string): THREE.Sprite {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 64;
+  const g = c.getContext('2d')!;
+  g.font = '600 34px system-ui, sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.lineWidth = 6;
+  g.strokeStyle = 'rgba(0,0,0,0.75)';
+  g.strokeText(text, 128, 32);
+  g.fillStyle = '#9fd4ff';
+  g.fillText(text, 128, 32);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }),
+  );
+  sprite.scale.set(0.9, 0.225, 1);
+  sprite.position.y = 2.15;
+  sprite.renderOrder = 10;
+  return sprite;
+}
+
+const OFFICER_LOOK = {
+  skin: 0xc59374,
+  top: 0x1b2234,
+  bottom: 0x1b2234,
+  hair: 0x2a2018,
+  vest: true,
+  gloves: true,
+};
+
+export function createWorldViews(firstLevel: Level, maxAniso: number): WorldViews {
+  const scene = new THREE.Scene();
+  let levelData = firstLevel;
+  let level = buildLevelView(levelData, maxAniso, scene);
+  const camera = new THREE.PerspectiveCamera(74, 16 / 9, 0.03, 400);
+  camera.rotation.order = 'YXZ';
+  scene.add(camera);
+  const driver = createHumanView({ skin: 0x8a5a3c, top: 0x2d3138, bottom: 0x2b3552, hair: 0x14110f }, scene);
+  const officer = createHumanView(OFFICER_LOOK, scene);
+  officer.root.visible = false;
+  officer.gun.visible = true;
+  // Skinned characters replace the box bodies once the packs load (they stay boxes without them).
+  void loadCharacterAssets().then((assets) => {
+    if (!assets) return;
+    driver.setCharacter(createCharacterRig(driver, assets, { skin: 'dark' }, maxAniso));
+    officer.setCharacter(createCharacterRig(officer, assets, { skin: 'light' }, maxAniso));
+  });
+  const cars = createCarViews(scene);
+  /** Pedestrians on the patrol map, one body per walker (boxes; cheap enough for a dozen). */
+  const walkers: HumanView[] = [];
+  const WALKER_LOOKS = [
+    { skin: 0xd1a07e, top: 0x4a5a3a, bottom: 0x2a2c34, hair: 0x3b2618 },
+    { skin: 0x6e4630, top: 0x8a3a2a, bottom: 0x3a3a44, hair: 0x0f0c0a },
+    { skin: 0xe0b896, top: 0x2f4d6a, bottom: 0x4a3d2c, hair: 0x8a6a3a },
+    { skin: 0x9a6a4a, top: 0xb8b4a8, bottom: 0x24262c, hair: 0x1a1410 },
+    { skin: 0xc59374, top: 0x5a2a5a, bottom: 0x3a3226, hair: 0x2a2018 },
+  ];
+  let mates: (HumanView | null)[] = [];
+  let mateKey = '';
+  let civDefs: readonly CivilianDef[] = [];
+  let civilians: HumanView[] = [];
+  let models = true;
+  let assetsLoaded: Awaited<ReturnType<typeof loadCharacterAssets>> = null;
+  const CIV_LOOKS = [
+    { skin: 0xd1a07e, top: 0x6b2a2a, bottom: 0x3a3a44, hair: 0x3b2618 },
+    { skin: 0x6e4630, top: 0x2f5d7a, bottom: 0x24262c, hair: 0x0f0c0a },
+    { skin: 0xe0b896, top: 0x8a7a52, bottom: 0x4a3d2c, hair: 0x8a6a3a },
+  ];
+  const dressCiv = (h: HumanView, i: number) => {
+    if (!assetsLoaded) return;
+    h.setCharacter(createCharacterRig(h, assetsLoaded, { skin: i % 2 ? 'dark' : 'light' }, maxAniso));
+    h.useCharacter(models);
+  };
+  void loadCharacterAssets().then((assets) => {
+    assetsLoaded = assets;
+    civilians.forEach(dressCiv);
+    mates.forEach((h, i) => h && dressMate(h, i));
+  });
+  const dressMate = (h: HumanView, i: number) => {
+    if (!assetsLoaded) return;
+    h.setCharacter(createCharacterRig(h, assetsLoaded, { skin: i % 2 ? 'dark' : 'light' }, maxAniso));
+    h.useCharacter(models);
+  };
+  return {
+    get level() {
+      return level;
+    },
+    scene,
+    setLevel(next) {
+      if (next === levelData) return;
+      const shadow = level.shadowMapSize;
+      level.dispose();
+      levelData = next;
+      level = buildLevelView(next, maxAniso, scene);
+      level.setShadowMapSize(shadow);
+    },
+    driver,
+    officer,
+    camera,
+    flashes: createFlashLights(scene),
+    get civilians() {
+      return civilians;
+    },
+    setCivilians(defs = []) {
+      if (defs === civDefs) return;
+      for (const h of civilians) scene.remove(h.root);
+      civDefs = defs;
+      civilians = defs.map((def, i) => {
+        const h = createHumanView(def.look ?? CIV_LOOKS[i % CIV_LOOKS.length]!, scene);
+        h.gun.visible = false;
+        h.phone.visible = false;
+        dressCiv(h, i);
+        return h;
+      });
+    },
+    get teammates() {
+      return mates;
+    },
+    setTeammates(names, me) {
+      const key = `${me}|${names.join('|')}`;
+      if (key === mateKey) return;
+      mateKey = key;
+      for (const h of mates) if (h) scene.remove(h.root);
+      mates = names.map((name, i) => {
+        if (i === me) return null;
+        const h = createHumanView(OFFICER_LOOK, scene);
+        h.gun.visible = true;
+        h.phone.visible = false;
+        h.knife.visible = false;
+        h.root.add(nameTag(name));
+        dressMate(h, i);
+        return h;
+      });
+    },
+    applyTeammates(f) {
+      mates.forEach((h, i) => {
+        if (!h) return;
+        const o = i === 0 ? f.officer : f.others?.[i - 1];
+        // A teammate in a car seat is hidden by the car (no sitting pose yet).
+        h.root.visible = !!o && !o.seated;
+        if (!o || o.seated) return;
+        h.root.position.set(o.pos.x, o.crouch ? -0.35 : 0, o.pos.z);
+        h.root.rotation.set(0, o.yaw + Math.PI, 0);
+        const pose = POSES.offLow.map((v, k) => v + ((POSES.offAim[k] ?? v) - v) * o.aimBlend);
+        h.applyPose(o.alive ? pose : POSES.down);
+        h.gun.visible = o.alive && o.weapon !== 0;
+        h.update(f.t);
+      });
+    },
+    useCharacterModels(on) {
+      models = on;
+      for (const h of mates) h?.useCharacter(on);
+      driver.useCharacter(on);
+      officer.useCharacter(on);
+      for (const h of civilians) h.useCharacter(on);
+    },
+    applyFrame(f) {
+      if (f.driver.ragdoll) driver.applySkeleton(driverSkeletonFromFrame(f.driver));
+      else {
+        driver.root.position.set(f.driver.pos.x, f.driver.pos.y, f.driver.pos.z);
+        driver.root.rotation.set(0, f.driver.yaw, 0);
+        driver.applyPose(f.driver.pose);
+      }
+      driver.update(f.t);
+      driver.gun.visible = f.driver.gunOut;
+      driver.knife.visible = !!f.driver.knifeOut;
+      driver.phone.visible = f.driver.phoneOut;
+      civilians.forEach((h, i) => {
+        const c = f.civilians?.[i];
+        h.root.visible = !!c && !c.gone;
+        if (!c || c.gone) return;
+        h.root.position.set(c.pos.x, c.pos.y, c.pos.z);
+        h.root.rotation.set(0, c.yaw, 0);
+        h.applyPose(c.pose);
+        h.update(f.t);
+        h.phone.visible = c.phone;
+      });
+      if (level.sedanDoor) level.sedanDoor.rotation.y = f.driver.doorAngle;
+      (f.doors ?? []).forEach((a, i) => {
+        const g = level.doors[i];
+        if (g) g.rotation.y = (levelData.doors?.[i]?.rotY ?? 0) + a;
+      });
+      cars.apply(f.cars, f.t);
+      const ws = f.walkers ?? [];
+      while (walkers.length > ws.length) scene.remove(walkers.pop()!.root);
+      while (walkers.length < ws.length) {
+        const h = createHumanView(WALKER_LOOKS[walkers.length % WALKER_LOOKS.length]!, scene);
+        h.gun.visible = h.phone.visible = h.knife.visible = false;
+        walkers.push(h);
+      }
+      ws.forEach((w, i) => {
+        const h = walkers[i]!;
+        h.root.position.set(w.pos.x, 0, w.pos.z);
+        h.root.rotation.set(0, w.yaw, 0);
+        // The bystanders' walk: legs and arms swing with the step.
+        const s = Math.sin(w.phase) * 0.45;
+        const p = POSES.idle.slice();
+        p[12]! += s;
+        p[14]! -= s;
+        p[6]! -= s * 0.8;
+        p[9]! += s * 0.8;
+        h.applyPose(p);
+        h.update(f.t);
+      });
+      level.groundGun.visible = f.groundGun.visible;
+      // A dropped knife is longer and thinner than the handgun.
+      if (f.groundGun.item === 'knife') level.groundGun.scale.set(1.7, 0.5, 1.1);
+      else level.groundGun.scale.set(1, 1, 1);
+      level.groundGun.position.set(f.groundGun.pos.x, f.groundGun.pos.y, f.groundGun.pos.z);
+      level.groundGun.rotation.y = f.groundGun.ry;
+    },
+  };
+}

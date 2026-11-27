@@ -1,0 +1,415 @@
+import * as THREE from 'three';
+import { buildPlan, speedAt, type Freeze, type VideoPlan } from '@ci/director';
+import { POSES, type Frame, type Recording, type Review } from '@ci/sim';
+import { siteLevel, type SimEvent } from '@ci/shared';
+import { createCameraRig } from '../camera/rig';
+import { say, stopSpeech } from '../audio/speech';
+import { setListener, sfx } from '../audio/sfx';
+import { incidentById, levelById } from '../content';
+import { speakerName, type Caption } from '../hud/draw';
+import type { GameRenderer } from '../render/renderer';
+import type { ChestRig } from '../render/viewmodel';
+import type { Gore } from '../render/gore';
+import type { WorldViews } from '../views';
+import { createVideoControls } from '../ui/videoControls';
+import { frameAt, frameIndex } from './frames';
+import { drawVideoOverlay, FACE_OBSCURED } from './overlay';
+import { canExport, createExporter } from './export';
+
+export type VideoDeps = {
+  views: WorldViews;
+  renderer: GameRenderer;
+  chest: ChestRig;
+  gore: Gore;
+  screen: HTMLCanvasElement;
+  /** Blur the suspect's face in the incident video (off unless the player turns it on). */
+  faceBlur(): boolean;
+  onExit(): void;
+};
+type Phase = 'intro' | 'play' | 'outro';
+const STEP = 1 / 30;
+
+/**
+ * Plays the incident video. Timing comes only from the plan's holds and the clock;
+ * narration is fire-and-forget and never holds playback.
+ */
+export function createVideoPlayer(d: VideoDeps) {
+  const rig = createCameraRig();
+  const exporter = createExporter(d.screen);
+  let rec: Recording | null = null;
+  let review: Review | null = null;
+  let plan: VideoPlan | null = null;
+  let phase: Phase = 'intro';
+  let faceBlurred = false;
+  let phaseT = 0;
+  let t = 0;
+  let frozen: { f: Freeze; el: number } | null = null;
+  let fi = 0;
+  let vi = 0;
+  let ei = 0;
+  let paused = false;
+  let orbitT = 0;
+  let captions: Caption[] = [];
+  let lastHit = -99;
+  let flash = 0;
+  let active = false;
+  /** Whose bodycam is on show (co-op recordings have one per officer). */
+  let camIdx = 0;
+  const camOf = (f: Frame): Frame['officer'] =>
+    camIdx === 0 ? f.officer : (f.others?.[camIdx - 1] ?? f.officer);
+  const officerName = (e: SimEvent) => rec?.officers?.[e.oi ?? 0]?.toUpperCase() ?? 'OFFICER';
+  /** The level and call the recording came from. */
+  let level = levelById(undefined);
+  let incident = incidentById('');
+
+  const controls = createVideoControls({
+    togglePlay: () => (paused = !paused),
+    back: () => seek(Math.max(0, t - 5)),
+    next,
+    seekFraction: (f) => plan && seek(f * plan.duration),
+    toggleRecord: () => (exporter.active ? exporter.stop() : exporter.start()),
+    exit,
+    again: () => rec && review && start(rec, review, camIdx),
+    camera: setCamera,
+  });
+  window.addEventListener('keydown', (e) => {
+    if (!active) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      paused = !paused;
+    } else if (e.code === 'ArrowRight') next();
+    else if (e.code === 'ArrowLeft') seek(Math.max(0, t - 5));
+    else if (e.code === 'Escape') exit();
+    else if (/^Digit[1-5]$/.test(e.code)) setCamera(Number(e.code.slice(5)) - 1);
+  });
+
+  /** Switches to another officer's bodycam (co-op recordings), keeping the place in the video. */
+  function setCamera(i: number): void {
+    const n = rec?.officers?.length ?? 1;
+    if (!rec || i < 0 || i >= n || i === camIdx) return;
+    camIdx = i;
+    d.views.setTeammates(rec.officers ?? [], camIdx);
+    settleRig();
+  }
+
+  /** Re-settles the camera rig on the last two seconds before `t`. */
+  function settleRig(): void {
+    if (!rec) return;
+    const from = Math.max(0, t - 2);
+    const f0 = frameAt(rec.frames, from);
+    if (f0) rig.reset(camOf(f0));
+    for (let s = from + STEP; s <= t; s += STEP) {
+      const f = frameAt(rec.frames, s);
+      if (f) rig.update(camOf(f), STEP);
+    }
+  }
+
+  /** Red edge after the officer is hit, fading over ~1.7 s of video time. */
+  const damageAt = () => Math.min(1, Math.max(0, 1 - (t - lastHit) * 0.6));
+
+  function applyEvent(e: SimEvent, live: boolean): void {
+    if (e.type === 'cmd') captions.push({ who: officerName(e), text: e.text, until: e.t + 2.6 });
+    else if (e.type === 'speak')
+      captions.push({
+        who:
+          e.who === 'driver'
+            ? speakerName('driver', undefined, rec?.suspect)
+            : e.who === 'civilian'
+              ? speakerName('civilian', rec?.civilians?.find((c) => c.id === e.civ)?.name)
+              : officerName(e),
+        text: e.text,
+        until: e.t + 2.6,
+      });
+    else if (e.type === 'radio') captions.push({ who: 'DISPATCH', text: e.text, until: e.t + 4.5 });
+    if (captions.length > 2) captions.shift();
+    if (e.type === 'officerHit' && (e.oi ?? 0) === camIdx) lastHit = e.t;
+    if (
+      e.type === 'shot' ||
+      e.type === 'down' ||
+      e.type === 'fall' ||
+      e.type === 'settled' ||
+      e.type === 'taser'
+    )
+      d.gore.applyEvent(e, d.views.driver, live);
+    if (!live) return;
+    if (e.type === 'shot') {
+      const mate = e.by === 'officer' && (e.oi ?? 0) !== camIdx ? d.views.teammates[e.oi ?? 0] : null;
+      if (mate) {
+        const mz = mate.gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03));
+        d.views.flashes.flash(mz, 1);
+        sfx.shot(mz);
+      } else if (e.by === 'officer') {
+        d.views.flashes.flash(d.chest.muzzleWorld(), 0);
+        sfx.shot();
+        flash = 1;
+      } else {
+        const mz = d.views.driver.gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03));
+        d.views.flashes.flash(mz, 1);
+        sfx.shot(mz);
+        flash = Math.max(flash, 0.4);
+      }
+    } else if (e.type === 'taser') sfx.taser();
+    else if (e.type === 'radio') sfx.radio(Math.min(6, e.text.length * 0.06));
+    else if (e.type === 'door') {
+      const dr = level.doors?.find((x) => x.id === e.id);
+      const at = dr ? { ...dr.hinge, y: 1 } : undefined;
+      if (e.how === 'kick') sfx.kick(at);
+      else sfx.door(at, dr?.kind ?? 'door', e.open, e.how === 'peek');
+    } else if (e.type === 'cuffed') sfx.cuff();
+    else if (e.type === 'takedown')
+      sfx.thud({ ...(frameAt(rec!.frames, e.t)?.driver.pos ?? { x: 0, y: 0, z: 0 }), y: 0.9 });
+  }
+
+  function applyUpTo(t1: number, live: boolean): void {
+    if (!rec) return;
+    while (ei < rec.events.length && rec.events[ei]!.t <= t1) applyEvent(rec.events[ei++]!, live);
+  }
+
+  /** Jumps to time `to`: rebuilds gore from the events up to `to` and re-settles the camera rig. */
+  function seek(to: number): void {
+    if (!rec || !plan) return;
+    t = Math.max(0, Math.min(plan.duration, to));
+    phase = 'play';
+    phaseT = 0;
+    frozen = null;
+    lastHit = -99;
+    flash = 0;
+    d.gore.reset();
+    captions = [];
+    ei = 0;
+    applyUpTo(t, false);
+    fi = plan.freezes.findIndex((f) => f.t > t + 1e-6);
+    if (fi < 0) fi = plan.freezes.length;
+    vi = plan.voiceovers.findIndex((v) => v.t > t);
+    if (vi < 0) vi = plan.voiceovers.length;
+    settleRig();
+    stopSpeech();
+  }
+
+  function next(): void {
+    if (!plan) return;
+    if (phase === 'intro') {
+      phase = 'play';
+      phaseT = 0;
+      stopSpeech();
+      return;
+    }
+    if (phase !== 'play') return;
+    if (frozen) {
+      frozen = null;
+      stopSpeech();
+      return;
+    }
+    const nf = plan.freezes[fi];
+    if (!nf) return seek(plan.duration);
+    // Land 1.2 s before the highlight, or right on it when we're already closer than that.
+    seek(nf.t - 1.2 > t ? nf.t - 1.2 : Math.max(t, nf.t - 0.02));
+  }
+
+  function exit(): void {
+    exporter.stop();
+    stopSpeech();
+    active = false;
+    controls.hide();
+    d.views.officer.root.visible = false;
+    d.onExit();
+  }
+
+  /** Plays a recording; on a co-op call, from bodycam `startCam` (your own). */
+  function start(r: Recording, rv: Review, startCam = 0): void {
+    rec = r;
+    camIdx = r.officers && startCam < r.officers.length ? startCam : 0;
+    d.views.setTeammates(r.officers ?? [], r.officers ? camIdx : -1);
+    review = rv;
+    incident = incidentById(r.incidentId);
+    const base = levelById(r.levelId);
+    level = siteLevel(base, r.site ?? ((r.siteId && base.sites?.find((s) => s.id === r.siteId)) || null));
+    d.views.setLevel(level);
+    d.views.setCivilians(incident.civilians);
+    plan = buildPlan(r, rv, d.faceBlur() ? `${incident.intro} ${FACE_OBSCURED}` : incident.intro);
+    phase = 'intro';
+    phaseT = 0;
+    t = 0;
+    frozen = null;
+    fi = vi = ei = 0;
+    paused = false;
+    captions = [];
+    lastHit = -99;
+    active = true;
+    d.gore.reset();
+    const f0 = r.frames[0];
+    if (f0) rig.reset(camOf(f0));
+    controls.show();
+    say(plan.intro.text, 'narrator', true);
+  }
+
+  /** Advances by real time `dt`. */
+  function tick(dt: number): void {
+    if (!plan || !rec || paused) return;
+    phaseT += dt;
+    if (phase === 'intro') {
+      if (phaseT >= plan.intro.hold) {
+        phase = 'play';
+        phaseT = 0;
+      }
+      return;
+    }
+    if (phase !== 'play') return;
+    if (frozen) {
+      frozen.el += dt;
+      if (frozen.f.orbit) orbitT += dt;
+      if (frozen.el >= frozen.f.hold) frozen = null;
+      return;
+    }
+    const speed = speedAt(plan, t);
+    let t1 = Math.min(plan.duration, t + dt * speed);
+    const nf = plan.freezes[fi];
+    if (nf && t1 >= nf.t) t1 = nf.t;
+    applyUpTo(t1, true);
+    const prevT = t;
+    t = t1;
+    const f = frameAt(rec.frames, t);
+    if (f) rig.update(camOf(f), t - prevT);
+    while (vi < plan.voiceovers.length && plan.voiceovers[vi]!.t <= t)
+      say(plan.voiceovers[vi++]!.text, 'narrator');
+    if (nf && t >= nf.t) {
+      fi += 1;
+      frozen = { f: nf, el: 0 };
+      orbitT = 0;
+      say(nf.text, 'narrator', true);
+    } else if (t >= plan.duration - 1e-6) {
+      phase = 'outro';
+      phaseT = 0;
+      say(plan.outro.text, 'narrator', true);
+    }
+  }
+
+  const ears = new THREE.Vector3();
+  const earsUp = new THREE.Vector3();
+
+  function render(dt: number): void {
+    if (!plan || !rec || !review) return;
+    const cam = d.views.camera;
+    const f = frameAt(rec.frames, t);
+    const orbit = phase === 'play' && !!frozen?.f.orbit;
+    const fo = f ? camOf(f) : null;
+    if (f && fo) {
+      d.views.applyFrame(f);
+      d.views.applyTeammates(f);
+      const r = rig.update(fo, 0);
+      cam.position.set(r.pos.x, r.pos.y, r.pos.z);
+      cam.quaternion.set(...r.quat);
+      // The audio stays on the bodycam, even while the picture orbits.
+      setListener(
+        cam.position,
+        ears.set(0, 0, -1).applyQuaternion(cam.quaternion),
+        earsUp.set(0, 1, 0).applyQuaternion(cam.quaternion),
+      );
+      d.chest.set(fo.alive ? fo.weapon : 0, fo.aimBlend, fo.recoil, r.bobX * 0.6, r.bobY, fo.fl);
+      const off = d.views.officer;
+      off.root.visible = orbit;
+      if (orbit) {
+        const o = fo.pos;
+        const dr = f.driver.pos;
+        const cx = (o.x + dr.x) / 2;
+        const cz = (o.z + dr.z) / 2;
+        const dist = Math.hypot(o.x - dr.x, o.z - dr.z);
+        const rad = Math.max(5.5, dist * 0.9 + 3);
+        const ang = Math.atan2(o.x - dr.x, o.z - dr.z) + Math.PI / 2 + orbitT * 0.28;
+        cam.position.set(cx + Math.sin(ang) * rad, 3.4, cz + Math.cos(ang) * rad);
+        cam.lookAt(cx, 0.9, cz);
+        d.chest.set(0, 0, 0, 0, 0, fo.fl);
+        off.root.position.set(o.x, 0, o.z);
+        off.root.rotation.y = fo.yaw + Math.PI;
+        const pose = POSES.offLow.map((v, i) => v + ((POSES.offAim[i] ?? v) - v) * fo.aimBlend);
+        off.applyPose(fo.alive ? pose : POSES.down);
+        off.update(f.t);
+      }
+    }
+    d.views.level.strobe(t);
+    const live = phase === 'play' && !frozen && !paused;
+    d.gore.update(live ? dt * speedAt(plan, t) : 0);
+    d.views.flashes.update(dt);
+    const damage = damageAt();
+    const i = frameIndex(rec.frames, t);
+    const av = i > 0 ? Math.abs(camOf(rec.frames[i]!).yaw - camOf(rec.frames[i - 1]!).yaw) * 30 : 0;
+    d.renderer.render(
+      d.views.scene,
+      cam,
+      { damage, angVel: av, rollShutter: 0, flash, recon: orbit, fade: 0 },
+      dt,
+    );
+    flash = Math.max(0, flash - dt * 10);
+    const sk = d.views.driver;
+    const handWorld = sk.gun.getWorldPosition(new THREE.Vector3());
+    const chestWorld = sk.pivots.spine!.localToWorld(new THREE.Vector3(0, 0.28, 0));
+    const headWorld = sk.head.getWorldPosition(new THREE.Vector3());
+    const officerChest = fo ? new THREE.Vector3(fo.pos.x, 1.3, fo.pos.z) : new THREE.Vector3();
+    faceBlurred = drawVideoOverlay(d.renderer.ctx, {
+      phase,
+      t,
+      speed: speedAt(plan, t),
+      paused,
+      frozen: frozen?.f ?? null,
+      frozenEl: frozen?.el ?? 0,
+      orbit,
+      captions,
+      plan,
+      suspect: (rec?.suspect ?? 'Driver').toUpperCase(),
+      ...(rec.officers ? { unit: rec.officers[camIdx]?.toUpperCase() } : {}),
+      review,
+      recording: exporter.active,
+      camera: cam,
+      handWorld,
+      chestWorld,
+      headWorld,
+      officerChest,
+      faceBlur: d.faceBlur(),
+      caption: incident.briefing.caption,
+    });
+    controls.update({
+      phase,
+      t,
+      duration: plan.duration,
+      paused,
+      recording: exporter.active,
+      canRecord: canExport(d.screen),
+      cams: rec.officers ?? [],
+      cam: camIdx,
+    });
+  }
+
+  return {
+    start,
+    tick,
+    render,
+    seek,
+    next,
+    exit,
+    setCamera,
+    /** Upper bound on how long the video can take to reach the end card, in real seconds. */
+    info: () => ({
+      phase,
+      cam: camIdx,
+      cams: rec?.officers ?? [],
+      t,
+      duration: plan?.duration ?? 0,
+      eventCount: rec?.events.length ?? 0,
+      frozen: frozen?.f.label ?? null,
+      damage: damageAt(),
+      /** Whether the last drawn frame pixelated the driver's face. */
+      faceBlurred,
+      introText: plan?.intro.text ?? '',
+      /** Recorded ragdoll pelvis at the current time (null while the driver is animated). */
+      frameDriverPelvis: (() => {
+        const r = rec && frameAt(rec.frames, t)?.driver.ragdoll;
+        return r ? { x: r[6]!, y: r[7]!, z: r[8]! } : null;
+      })(),
+      nextFreeze: plan?.freezes[fi]?.t ?? null,
+      maxRunSeconds: plan
+        ? plan.intro.hold + plan.freezes.reduce((s, f) => s + f.hold, 0) + plan.duration
+        : 0,
+    }),
+  };
+}
+export type VideoPlayer = ReturnType<typeof createVideoPlayer>;

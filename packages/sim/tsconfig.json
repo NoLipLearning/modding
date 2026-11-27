@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "outDir": "../../node_modules/.tsbuild/sim", "rootDir": "../.." },
+  "include": ["src", "test", "../../content/**/*.json"],
+  "references": [{ "path": "../shared" }]
+}

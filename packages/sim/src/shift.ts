@@ -1,0 +1,393 @@
+import type { Equipment, Incident, Level, RagdollStyle, Vec3 } from '@ci/shared';
+import { createRng, type Rng } from './rng';
+import { addOfficer, createWorld, isFinished, matchingSites, stepAll } from './world';
+import { newCar } from './vehicle';
+import { pickViolator, pulledOver, spawnAmbient } from './traffic';
+import { moveSite, type Site } from '@ci/shared';
+import { toRecording, type Recording } from './recorder';
+import { computeReview, type Grade } from './review';
+import { DT, type DriverMode, type Officer, type PlayerInput, type TwistMode, type World } from './types';
+
+/**
+ * Patrol Shift: one map, the officers on it, a clock, and the calls dispatch sends. Between calls
+ * the officers patrol a quiet world; an accepted call runs as an ordinary call world at its site
+ * (so the AI, review and video work exactly as in a story mission), then they are back on patrol.
+ * Deterministic from the seed and the inputs, like a call, so co-op can run it in lockstep.
+ */
+
+export type ShiftCallState = 'offered' | 'enRoute' | 'onScene' | 'done' | 'handedOff';
+
+export type ShiftCall = {
+  /** 1, 2, 3… in the order dispatch offered them. */
+  n: number;
+  incidentId: string;
+  siteId: string;
+  /** An on-view stop's scene, made where the car pulled over (the map doesn't list it). */
+  site?: Site;
+  /** "Domestic disturbance" (the incident title without its story place). */
+  kind: string;
+  /** "Alder Court" (from the site id). */
+  place: string;
+  seed: number;
+  state: ShiftCallState;
+  offeredAt: number;
+  acceptedAt?: number;
+  startedAt?: number;
+  endedAt?: number;
+  /** Where to go: the site's start point. */
+  at: Vec3;
+  result?: { grade: Grade; score: number; outcome: string };
+  /** The call's recording, for its incident video. */
+  recording?: Recording;
+};
+
+/** What dispatch and the officers say on the radio during the shift (not during a call). */
+export type ShiftLine = { t: number; who: 'dispatch' | 'officer' | 'notice'; text: string };
+
+export type ShiftOpts = {
+  seed: number;
+  /** The calls dispatch can send; each runs at any site of the map that fits its kind. */
+  incidents: Incident[];
+  /** Shift length in seconds (default 30 minutes). */
+  length?: number;
+  /** Officer names, host first (default one officer, "Unit 12"). */
+  names?: string[];
+  driverMode?: DriverMode;
+  twists?: TwistMode;
+  equipment?: Equipment;
+  ragdoll?: RagdollStyle;
+};
+
+export type Shift = {
+  t: number;
+  tick: number;
+  seed: number;
+  rng: Rng;
+  level: Level;
+  opts: ShiftOpts;
+  length: number;
+  /** The quiet world between calls. */
+  patrol: World;
+  /** The call under way, when the officers are on scene. */
+  call: World | null;
+  calls: ShiftCall[];
+  nextCallAt: number;
+  /** When the next car speeds past (an on-view stop you can choose to make). */
+  nextOnViewAt: number;
+  /** The speeder out there now, and when it gets away. */
+  speeder: { id: string; until: number } | null;
+  radio: ShiftLine[];
+  ended: boolean;
+  endReason: string;
+};
+
+/** Seconds dispatch waits for an answer before giving the call to another unit. */
+export const OFFER_FOR = 30;
+/** How close (metres) an officer must get to the call's site for it to start. */
+export const ARRIVE_RADIUS = 15;
+/** When the first call comes, and the gap after each call ends or is handed off (seconds). */
+const FIRST_CALL: [number, number] = [20, 40];
+const GAP: [number, number] = [40, 90];
+/** No new calls this close to the end of the shift. */
+const LAST_CALL_BEFORE_END = 90;
+/** Gap between speeders, and how long one stays catchable (seconds). */
+const ON_VIEW_GAP: [number, number] = [60, 150];
+const SPEEDER_FOR = 45;
+/** Ambient cars and pedestrians on the map. */
+const TRAFFIC_CARS = 8;
+const PEDESTRIANS = 10;
+
+const placeName = (siteId: string) =>
+  siteId
+    .split(/[-:]/)
+    .map((w) => (w === 'st' ? 'St' : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(' ');
+
+export function createShift(level: Level, opts: ShiftOpts): Shift {
+  if (!opts.incidents.length) throw new Error('a shift needs at least one kind of call');
+  const rng = createRng((opts.seed ^ 0x2c1b3c6d) >>> 0);
+  const patrol = createWorld(level, opts.incidents[0]!, {
+    seed: opts.seed,
+    driverMode: 'comply',
+    patrol: true,
+    ...(opts.equipment ? { equipment: opts.equipment } : {}),
+    ...(opts.ragdoll ? { ragdoll: opts.ragdoll } : {}),
+  });
+  const names = opts.names?.length ? opts.names : ['Unit 12'];
+  patrol.officer.name = names[0]!;
+  for (const name of names.slice(1)) addOfficer(patrol, name);
+  // One patrol car for the unit, parked where the map says (else beside the start point).
+  const p0 = level.points.playerStart;
+  patrol.cars.push(newCar('unit', level.points.patrolCarStart ?? { ...p0, x: p0.x - 1.6 }, 0));
+  spawnAmbient(patrol, TRAFFIC_CARS, PEDESTRIANS);
+  return {
+    t: 0,
+    tick: 0,
+    seed: opts.seed,
+    rng,
+    level,
+    opts,
+    length: opts.length ?? 30 * 60,
+    patrol,
+    call: null,
+    calls: [],
+    nextCallAt: rng.range(FIRST_CALL[0], FIRST_CALL[1]),
+    nextOnViewAt: rng.range(ON_VIEW_GAP[0], ON_VIEW_GAP[1]),
+    speeder: null,
+    radio: [],
+    ended: false,
+    endReason: '',
+  };
+}
+
+/** The world the officers are in right now: the call on scene, else the patrol world. */
+export function shiftWorld(shift: Shift): World {
+  return shift.call ?? shift.patrol;
+}
+
+/** The call dispatch is offering or the officers are driving to, if any. */
+export function pendingCall(shift: Shift): ShiftCall | null {
+  const c = shift.calls.at(-1);
+  return c && (c.state === 'offered' || c.state === 'enRoute') ? c : null;
+}
+
+/** One tick of the shift, with one input per officer. */
+export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
+  if (shift.ended) return;
+  shift.t += DT;
+  shift.tick += 1;
+  if (shift.call) {
+    stepAll(shift.call, inputs);
+    if (isFinished(shift.call)) closeCall(shift);
+    return;
+  }
+  stepAll(shift.patrol, inputs);
+  const alive = shift.patrol.officers.filter((o) => o.alive);
+  if (!alive.length) return endShift(shift, 'Officer down.');
+  const stopped = pulledOver(shift.patrol);
+  if (stopped) return startOnView(shift, stopped.id);
+  updateSpeeder(shift);
+  const c = pendingCall(shift);
+  if (c?.state === 'offered') {
+    if (inputs.some((i) => i?.answer)) {
+      c.state = 'enRoute';
+      c.acceptedAt = shift.t;
+      say(shift, 'officer', `${shift.patrol.officers[0]!.name}, copy. En route to ${c.place}.`);
+    } else if (shift.t >= c.offeredAt + OFFER_FOR) {
+      c.state = 'handedOff';
+      say(shift, 'dispatch', `Unit 14, take the ${c.kind.toLowerCase()} at ${c.place}.`);
+      shift.nextCallAt = shift.t + shift.rng.range(GAP[0], GAP[1]);
+    }
+  } else if (c?.state === 'enRoute') {
+    if (alive.some((o) => Math.hypot(o.pos.x - c.at.x, o.pos.z - c.at.z) <= ARRIVE_RADIUS))
+      startCall(shift, c);
+  } else if (shift.t >= shift.length) {
+    return endShift(shift, 'End of shift.');
+  } else if (shift.t >= shift.nextCallAt && shift.t < shift.length - LAST_CALL_BEFORE_END) {
+    offerCall(shift);
+  }
+}
+
+function say(shift: Shift, who: ShiftLine['who'], text: string): void {
+  shift.radio.push({ t: shift.t, who, text });
+}
+
+function endShift(shift: Shift, reason: string): void {
+  shift.ended = true;
+  shift.endReason = reason;
+  for (const c of shift.calls) if (c.state === 'offered' || c.state === 'enRoute') c.state = 'handedOff';
+  say(shift, 'dispatch', reason === 'End of shift.' ? 'All units, shift change. Good night.' : reason);
+}
+
+/** Picks a kind of call and a free site that fits it, and puts it out on the radio. */
+function offerCall(shift: Shift): void {
+  const options: { inc: Incident; siteId: string }[] = [];
+  for (const inc of shift.opts.incidents)
+    for (const s of matchingSites(shift.level, inc)) options.push({ inc, siteId: s.id });
+  // Don't send the same place twice in a row.
+  const last = shift.calls.at(-1)?.siteId;
+  const fresh = options.filter((o) => o.siteId !== last);
+  const pool = fresh.length ? fresh : options;
+  if (!pool.length) {
+    shift.nextCallAt = shift.t + 60;
+    return;
+  }
+  const { inc, siteId } = shift.rng.pick(pool);
+  const site = shift.level.sites!.find((s) => s.id === siteId)!;
+  const at = site.points?.playerStart ?? shift.level.points.playerStart;
+  const call: ShiftCall = {
+    n: shift.calls.length + 1,
+    incidentId: inc.id,
+    siteId,
+    kind: inc.title.split(',')[0]!.trim(),
+    place: placeName(siteId),
+    seed: Math.floor(shift.rng.next() * 2 ** 31),
+    state: 'offered',
+    offeredAt: shift.t,
+    at: { ...at },
+  };
+  shift.calls.push(call);
+  say(
+    shift,
+    'dispatch',
+    `${shift.patrol.officers[0]!.name}, ${call.kind.toLowerCase()} at ${call.place}. Can you take it?`,
+  );
+}
+
+/** What an officer carries from one world into the next; timers are per world and start fresh. */
+function carry(from: Officer, to: Officer): void {
+  to.pos = { ...from.pos };
+  to.yaw = from.yaw;
+  to.pitch = from.pitch;
+  to.crouch = from.crouch;
+  to.hp = from.hp;
+  to.alive = from.alive;
+  to.weapon = from.weapon;
+  to.ammo = from.ammo;
+  to.mags = from.mags;
+  to.taser = from.taser;
+  to.taserSpares = from.taserSpares;
+  to.fl = from.fl;
+  if (from.name !== undefined) to.name = from.name;
+}
+
+function startCall(shift: Shift, c: ShiftCall): void {
+  const inc = shift.opts.incidents.find((i) => i.id === c.incidentId)!;
+  const w = createWorld(shift.level, inc, {
+    seed: c.seed,
+    driverMode: shift.opts.driverMode ?? 'random',
+    twists: shift.opts.twists ?? 'random',
+    ...(c.site ? { siteDef: c.site } : { site: c.siteId }),
+    ...(shift.opts.equipment ? { equipment: shift.opts.equipment } : {}),
+    ...(shift.opts.ragdoll ? { ragdoll: shift.opts.ragdoll } : {}),
+  });
+  // A roadside stop has your car in its scene already (behind the stopped car, light bar on):
+  // the unit's car becomes that one, and everyone starts on foot at the stop.
+  const staged = !!w.site?.adds?.props?.some((p) => p.id === 'patrol');
+  shift.patrol.officers.forEach((o, i) => {
+    if (i > 0) addOfficer(w, o.name);
+    const to = w.officers[i]!;
+    const at = { ...to.pos };
+    carry(o, to);
+    if (staged) to.pos = at;
+  });
+  if (!staged)
+    w.cars = unitCars(shift).map((car) => ({
+      ...car,
+      pos: { ...car.pos },
+      seats: [...car.seats],
+      speed: 0,
+    }));
+  w.officers.forEach((o, i) => (o.seated = w.cars.some((car) => car.seats.includes(i))));
+  c.state = 'onScene';
+  c.startedAt = shift.t;
+  shift.call = w;
+}
+
+function closeCall(shift: Shift): void {
+  const w = shift.call!;
+  const c = shift.calls.find((x) => x.state === 'onScene')!;
+  const recording = toRecording(w);
+  const review = computeReview(recording);
+  c.state = 'done';
+  c.endedAt = shift.t;
+  c.recording = recording;
+  c.result = { grade: review.grade, score: review.score, outcome: review.outcome };
+  w.officers.forEach((o, i) => carry(o, shift.patrol.officers[i]!));
+  const traffic = shift.patrol.cars.filter((car) => car.ai);
+  if (w.cars.length) shift.patrol.cars = [...w.cars, ...traffic];
+  else {
+    // Back from a roadside stop: the unit's car is where the scene's patrol car stood.
+    const car = unitCars(shift)[0];
+    const p = w.level.props.find((x) => x.id === 'patrol');
+    if (car && p) {
+      car.pos = { ...p.pos };
+      car.yaw = p.rotY ?? 0;
+      car.speed = 0;
+      car.seats = car.seats.map(() => -1);
+    }
+  }
+  shift.patrol.officers.forEach(
+    (o, i) => (o.seated = shift.patrol.cars.some((car) => car.seats.includes(i))),
+  );
+  shift.call = null;
+  shift.nextCallAt = shift.t + shift.rng.range(GAP[0], GAP[1]);
+  if (!shift.patrol.officers.some((o) => o.alive)) return endShift(shift, 'Officer down.');
+  say(shift, 'officer', `${shift.patrol.officers[0]!.name}, clear from ${c.place}.`);
+}
+
+/** The unit's own cars (not the ambient traffic). */
+function unitCars(shift: Shift) {
+  return shift.patrol.cars.filter((car) => !car.ai);
+}
+
+/** Now and then a car speeds past near the unit; it gets away if nobody lights it up in time. */
+function updateSpeeder(shift: Shift): void {
+  const sp = shift.speeder;
+  if (sp) {
+    const car = shift.patrol.cars.find((x) => x.id === sp.id);
+    if (!car?.ai || car.ai.mode !== 'drive' || !car.ai.violator) shift.speeder = null;
+    else if (shift.t >= sp.until) {
+      car.ai.violator = false;
+      shift.speeder = null;
+      shift.nextOnViewAt = shift.t + shift.rng.range(ON_VIEW_GAP[0], ON_VIEW_GAP[1]);
+    }
+    return;
+  }
+  if (shift.t < shift.nextOnViewAt || pendingCall(shift) || shift.t >= shift.length - LAST_CALL_BEFORE_END)
+    return;
+  const o = shift.patrol.officers[0]!;
+  const car = pickViolator(shift.patrol, o.pos, 12, 70);
+  if (!car) {
+    shift.nextOnViewAt = shift.t + 10;
+    return;
+  }
+  shift.speeder = { id: car.id, until: shift.t + SPEEDER_FOR };
+  shift.nextOnViewAt = shift.t + shift.rng.range(ON_VIEW_GAP[0], ON_VIEW_GAP[1]);
+  say(
+    shift,
+    'notice',
+    'A car just sped past, well over the limit. Light it up (F in the car) to pull it over.',
+  );
+}
+
+/**
+ * A car pulled over for your lights: an on-view traffic stop. The roadside scene from the map's
+ * own roadside site is staged around the stopped car, and the call runs there.
+ */
+function startOnView(shift: Shift, carId: string): void {
+  const inc = shift.opts.incidents.find((i) => i.site.kind === 'roadside');
+  const template = shift.level.sites?.find((s) => s.kinds.includes('roadside') && s.points?.suspectCar);
+  const i = shift.patrol.cars.findIndex((c) => c.id === carId);
+  const car = shift.patrol.cars[i]!;
+  shift.patrol.cars.splice(i, 1);
+  shift.speeder = null;
+  if (!inc || !template) return;
+  const pending = pendingCall(shift);
+  if (pending) {
+    pending.state = 'handedOff';
+    say(
+      shift,
+      'dispatch',
+      `Copy your stop. Unit 14, take the ${pending.kind.toLowerCase()} at ${pending.place}.`,
+    );
+  }
+  const n = shift.calls.length + 1;
+  const site = moveSite(template, 'suspectCar', car.pos, car.yaw, `onview-${n}`);
+  const call: ShiftCall = {
+    n,
+    incidentId: inc.id,
+    siteId: site.id,
+    site,
+    kind: 'Traffic stop',
+    place: 'on view',
+    seed: Math.floor(shift.rng.next() * 2 ** 31),
+    state: 'enRoute',
+    offeredAt: shift.t,
+    acceptedAt: shift.t,
+    at: { ...(site.points!.playerStart ?? car.pos) },
+  };
+  shift.calls.push(call);
+  say(shift, 'officer', `${shift.patrol.officers[0]!.name}, traffic stop.`);
+  startCall(shift, call);
+}

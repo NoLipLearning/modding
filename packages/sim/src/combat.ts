@@ -1,0 +1,288 @@
+import { clamp, normalize, type Hit, type Vec3, type Zone } from '@ci/shared';
+import { apply } from './skeleton';
+import { eyeOf } from './player';
+import { driverSkeleton, raycast, type RayHit } from './raycast';
+import { driverSay, dropGun, setState } from './driver/actions';
+import { endMission } from './mission';
+import { shotPush, startRagdoll } from './ragdoll/control';
+import type { World } from './types';
+import { damageCivilian } from './civilians/ai';
+
+export const officerEye = (w: World): Vec3 => eyeOf(w.officer);
+export const officerForward = (w: World): Vec3 => {
+  const cp = Math.cos(w.officer.pitch);
+  return { x: -Math.sin(w.officer.yaw) * cp, y: Math.sin(w.officer.pitch), z: -Math.cos(w.officer.yaw) * cp };
+};
+
+const STATE_REASON: Record<string, string> = {
+  reaching: 'driver reaching into the car, no weapon visible',
+  holding: 'driver holding a cell phone',
+  hands_up: 'driver with hands raised',
+  kneeling: 'driver on his knees',
+  prone: 'driver lying on the ground',
+  cuffed: 'driver in handcuffs',
+  tased: 'driver on the ground',
+  flee: 'driver running away, unarmed',
+  standing: 'driver standing, unarmed',
+  in_car: 'driver seated in the car',
+  exiting: 'driver getting out of the car',
+  down: 'driver already down',
+};
+
+/** Within this range a knife is a deadly threat (the "21-foot rule"). */
+export const KNIFE_THREAT_RANGE = 6.5;
+/** Knife attacks: reach (m), time between swings (s), hit chance, damage. */
+export const KNIFE = { reach: 1.25, interval: [0.9, 1.4], hit: 0.7, damage: [30, 45] } as const;
+
+/** Deadly force is justified only by a gun in hand, or a knife close enough to reach the officer. */
+export function threatNow(world: World): { threat: boolean; reason: string } {
+  const d = world.driver;
+  if (d.gunOut) return { threat: true, reason: 'driver holding a handgun' };
+  if (d.knifeOut) {
+    const near =
+      Math.hypot(d.pos.x - world.officer.pos.x, d.pos.z - world.officer.pos.z) < KNIFE_THREAT_RANGE;
+    return near
+      ? { threat: true, reason: 'suspect closing in with a knife' }
+      : { threat: false, reason: 'suspect holding a knife, out of reach' };
+  }
+  return { threat: false, reason: STATE_REASON[world.driver.state] ?? 'no threat' };
+}
+
+function toHit(h: RayHit | null): Hit {
+  if (!h) return null;
+  if (h.kind === 'driver')
+    return { kind: 'driver', zone: h.zone, part: h.part, local: h.local, p: h.p, n: h.n };
+  if (h.kind === 'civilian') return { kind: 'civilian', id: h.id, zone: h.zone, p: h.p, n: h.n };
+  return { kind: 'world', p: h.p, n: h.n };
+}
+
+function chestPos(world: World): Vec3 {
+  return { ...driverSkeleton(world).spine.p };
+}
+
+function noteForce(world: World, kind: string): void {
+  if (!world.mission.firstForce)
+    world.mission.firstForce = { t: world.t, kind, afterCmd: world.mission.cmdTotal > 0 };
+}
+
+/**
+ * Applies a hit's damage and its reaction: flinch, knock-down, or death. Knock-downs and deaths
+ * turn the driver into a ragdoll thrown along the shot (`hit`); hits on an already ragdolled
+ * body jolt it.
+ */
+export function damageDriver(world: World, zone: Zone, hit?: { part: number; dir: Vec3 }): void {
+  const d = world.driver;
+  d.hp -= world.equipment.pistol.damage[zone];
+  d.wounded = true;
+  d.flinch = 0.3;
+  const push = (fall: boolean) => (hit ? shotPush(world, zone, hit.part, hit.dir, fall) : undefined);
+  const jolt = () => d.ragdoll && startRagdoll(world, 'shot', push(false));
+  if (d.hp <= 0) {
+    if (d.deadLogged) {
+      jolt();
+      return;
+    }
+    d.deadLogged = true;
+    dropGun(world);
+    d.phoneOut = false;
+    const ragdoll = startRagdoll(world, 'shot', push(false));
+    setState(world, 'down');
+    world.events.push({ t: world.t, type: 'down', pos: chestPos(world), dead: true, ragdoll });
+    return;
+  }
+  driverSay(world, zone === 'leg' ? 'Aah! My leg!' : 'Aah!', true);
+  if (zone === 'arm' && (d.gunOut || d.knifeOut) && world.rng.next() < 0.6) dropGun(world);
+  if (zone === 'leg') d.legHits += 1;
+  if (d.state === 'armed' && (d.gunOut || d.knifeOut)) return;
+  if (d.state === 'flee' && zone !== 'leg' && d.hp > 45) return;
+  if (d.state === 'down') {
+    jolt();
+    return;
+  }
+  if (d.hp < 50) {
+    d.phoneOut = false;
+    const ragdoll = startRagdoll(world, 'shot', push(false));
+    setState(world, 'down');
+    world.events.push({ t: world.t, type: 'down', pos: chestPos(world), dead: false, ragdoll });
+  } else if (d.state !== 'cuffed' && d.state !== 'prone') {
+    d.phoneOut = false;
+    const ragdoll = startRagdoll(world, 'fall', push(true));
+    setState(world, 'prone');
+    world.events.push({ t: world.t, type: 'fall', pos: chestPos(world), ragdoll });
+  } else {
+    jolt();
+  }
+}
+
+function hitCivilian(
+  world: World,
+  id: string,
+  zone: Zone,
+  dmg: number,
+  by: 'officer' | 'driver',
+  weapon: 'pistol' | 'taser' = 'pistol',
+): void {
+  const c = world.civilians.find((x) => x.id === id);
+  if (c && c.state !== 'down') damageCivilian(world, c, zone, dmg, by, weapon);
+}
+
+export function officerHit(world: World, by: 'gun' | 'knife' = 'gun'): void {
+  const o = world.officer;
+  const oi = world.officers.indexOf(o);
+  const tag = oi > 0 ? { oi } : {};
+  const [d0, d1] = by === 'knife' ? KNIFE.damage : world.equipment.suspectPistol.damage;
+  o.hp -= world.rng.range(d0, d1);
+  world.events.push({ t: world.t, type: 'officerHit', hp: o.hp, ...(by === 'knife' ? { by } : {}), ...tag });
+  if (o.hp <= 0 && o.alive) {
+    o.alive = false;
+    world.events.push({ t: world.t, type: 'officerDown', ...tag });
+    // On a co-op call the others carry on; the call is lost only when nobody is left standing.
+    if (!world.officers.some((x) => x.alive)) endMission(world, 5, 'officerDown');
+  }
+}
+
+export function officerFire(world: World): void {
+  const o = world.officer;
+  if (!o.alive || world.t < o.nextShot || world.t < o.reloadUntil) return;
+  const eye = officerEye(world);
+  const fwd = officerForward(world);
+  if (o.weapon === 1) {
+    if (o.ammo <= 0) {
+      o.nextShot = world.t + 0.25;
+      world.events.push({ t: world.t, type: 'dryFire' });
+      return;
+    }
+    const gun = world.equipment.pistol;
+    o.ammo -= 1;
+    o.nextShot = world.t + gun.fireInterval;
+    o.recoil = 1;
+    const moving = Math.hypot(o.vel.x, o.vel.z) / 2.4;
+    const spread = (o.aimBlend > 0.8 ? gun.spreadAim : gun.spreadHip) + moving * gun.spreadMove;
+    const r = () => world.rng.range(-1, 1) * spread;
+    const dir = normalize({ x: fwd.x + r(), y: fwd.y + r(), z: fwd.z + r() });
+    const th = threatNow(world);
+    noteForce(world, 'shot');
+    const hit = raycast(world, eye, dir, gun.range);
+    world.events.push({
+      t: world.t,
+      type: 'shot',
+      by: 'officer',
+      weapon: 'pistol',
+      from: eye,
+      dir,
+      justified: th.threat,
+      reason: th.reason,
+      state: world.driver.state,
+      hit: toHit(hit),
+    });
+    if (hit?.kind === 'driver') damageDriver(world, hit.zone, { part: hit.part, dir });
+    else if (hit?.kind === 'civilian') hitCivilian(world, hit.id, hit.zone, gun.damage[hit.zone], 'officer');
+  } else if (o.weapon === 2) {
+    if (o.taser <= 0) {
+      o.nextShot = world.t + 0.25;
+      world.events.push({ t: world.t, type: 'dryFire' });
+      return;
+    }
+    const tz = world.equipment.taser;
+    o.taser = 0;
+    o.nextShot = world.t + tz.fireInterval;
+    noteForce(world, 'taser');
+    const hit = raycast(world, eye, fwd, tz.range);
+    const st = world.driver.state;
+    const hitDriver = hit?.kind === 'driver' && st !== 'in_car' && st !== 'cuffed' && st !== 'down';
+    if (hit?.kind === 'civilian') hitCivilian(world, hit.id, 'torso', 0, 'officer', 'taser');
+    const r = tz.range;
+    const b = hit ? hit.p : { x: eye.x + fwd.x * r, y: eye.y + fwd.y * r, z: eye.z + fwd.z * r };
+    world.events.push({ t: world.t, type: 'taser', hit: hitDriver, a: eye, b });
+    if (hitDriver) {
+      dropGun(world);
+      world.driver.phoneOut = false;
+      startRagdoll(world, 'tase');
+      setState(world, 'tased');
+      world.events.push({ t: world.t, type: 'tased' });
+      driverSay(world, 'Aaagh!', true);
+    }
+  }
+}
+
+export function updateReload(world: World, reload: boolean): void {
+  const o = world.officer;
+  const { pistol, taser } = world.equipment;
+  if (o.reloadDoneAt > 0 && world.t >= o.reloadDoneAt) {
+    o.ammo = pistol.magSize;
+    o.reloadDoneAt = 0;
+  }
+  if (o.taserDoneAt > 0 && world.t >= o.taserDoneAt) {
+    o.taser = 1;
+    o.taserDoneAt = 0;
+  }
+  if (!reload || world.t < o.reloadUntil) return;
+  if (o.weapon === 1 && o.ammo < pistol.magSize && o.mags > 0) {
+    o.reloadUntil = world.t + pistol.reloadTime;
+    o.reloadDoneAt = world.t + pistol.reloadReadyAt;
+    o.mags -= 1;
+    world.events.push({ t: world.t, type: 'reload', weapon: 'pistol' });
+  } else if (o.weapon === 2 && o.taser === 0 && o.taserSpares > 0 && o.taserDoneAt === 0) {
+    o.taserSpares -= 1;
+    o.reloadUntil = world.t + taser.reloadTime;
+    o.taserDoneAt = world.t + taser.reloadReadyAt;
+    world.events.push({ t: world.t, type: 'reload', weapon: 'taser' });
+  }
+}
+
+export function driverFire(world: World): void {
+  const s = driverSkeleton(world);
+  const m = apply(s.handR.R, { x: 0, y: -0.2, z: 0.03 });
+  const muzzle = { x: s.handR.p.x + m.x, y: s.handR.p.y + m.y, z: s.handR.p.z + m.z };
+  const o = world.officer;
+  const e = eyeOf(o);
+  const target = { x: e.x, y: e.y - 0.1, z: e.z };
+  const to = { x: target.x - muzzle.x, y: target.y - muzzle.y, z: target.z - muzzle.z };
+  const dist = Math.hypot(to.x, to.y, to.z);
+  const dir = normalize(to);
+  const moving = Math.hypot(o.vel.x, o.vel.z) > 1;
+  const sp = world.equipment.suspectPistol;
+  const p = clamp(
+    sp.baseHit - dist * sp.hitFalloff - (moving ? sp.movingPenalty : 0) - (o.crouch ? sp.crouchPenalty : 0),
+    sp.hitRange[0],
+    sp.hitRange[1],
+  );
+  const block = raycast(world, muzzle, dir, dist, { driver: false });
+  let hit: Hit;
+  if (block && block.dist < dist - 0.4) hit = toHit(block);
+  else if (world.rng.next() < p) hit = { kind: 'officer' };
+  else {
+    const md = normalize({
+      x: dir.x + world.rng.range(-0.08, 0.08),
+      y: dir.y + world.rng.range(-0.06, 0.03),
+      z: dir.z + world.rng.range(-0.08, 0.08),
+    });
+    hit = toHit(raycast(world, muzzle, md, 80, { driver: false }));
+  }
+  world.events.push({
+    t: world.t,
+    type: 'shot',
+    by: 'driver',
+    weapon: 'pistol',
+    from: muzzle,
+    dir,
+    justified: true,
+    reason: '',
+    state: world.driver.state,
+    hit,
+  });
+  if (hit?.kind === 'officer') officerHit(world);
+  else if (hit?.kind === 'civilian') {
+    const [d0, d1] = sp.damage;
+    hitCivilian(world, hit.id, hit.zone, world.rng.range(d0, d1), 'driver');
+  }
+}
+
+/** One knife swing at the officer (the caller checks reach). */
+export function driverStab(world: World): void {
+  const hit = world.rng.next() < KNIFE.hit - (world.officer.crouch ? 0.1 : 0);
+  world.events.push({ t: world.t, type: 'stab', hit });
+  if (hit) officerHit(world, 'knife');
+}
+
+export { noteForce };

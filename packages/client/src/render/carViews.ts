@@ -1,0 +1,90 @@
+import * as THREE from 'three';
+import type { Frame } from '@ci/sim';
+import { buildCar, type CarView } from './car';
+
+type Car = NonNullable<Frame['cars']>[number];
+type Live = {
+  key: string;
+  view: CarView;
+  red?: THREE.PointLight;
+  blue?: THREE.PointLight;
+  head?: THREE.SpotLight;
+};
+
+/**
+ * The cars of a world, drawn from each frame. Police cars get a light bar that strobes while the
+ * lights are on and real headlights; ambient traffic is plain paint with glowing lamps only (a
+ * dozen spotlights would cost more than they show).
+ */
+export function createCarViews(scene: THREE.Scene) {
+  const root = new THREE.Group();
+  root.name = 'cars';
+  scene.add(root);
+  let live: Live[] = [];
+
+  const keyOf = (c: Car) => (c.police ? 'police' : `car${c.color ?? 0x6e7378}`);
+
+  function add(c: Car): Live {
+    const key = keyOf(c);
+    if (!c.police) {
+      const view = buildCar(
+        { x: 0, y: 0, z: 0 },
+        {
+          color: c.color ?? 0x6e7378,
+          police: false,
+          headOn: true,
+          plate: `KX-${((c.color ?? 0) % 9000) + 1000}`,
+        },
+        root,
+      );
+      return { key, view };
+    }
+    const view = buildCar(
+      { x: 0, y: 0, z: 0 },
+      { color: 0x101216, police: true, headOn: true, plate: 'HC-0012' },
+      root,
+    );
+    const red = new THREE.PointLight(0xff2014, 0, 15, 2);
+    red.position.set(0.3, 1.9, -0.2);
+    const blue = new THREE.PointLight(0x2a50ff, 0, 15, 2);
+    blue.position.set(-0.3, 1.9, -0.2);
+    const head = new THREE.SpotLight(0xfff4e0, 120, 40, 0.5, 0.6, 2);
+    head.position.set(0, 0.8, 2.2);
+    head.target.position.set(0, 0, 14);
+    view.group.add(red, blue, head, head.target);
+    return { key, view, red, blue, head };
+  }
+
+  return {
+    /** Places the cars from a frame and runs their light bars at time `t`. */
+    apply(cars: readonly Car[] | undefined, t: number): void {
+      const list = cars ?? [];
+      while (live.length > list.length) root.remove(live.pop()!.view.group);
+      list.forEach((c, i) => {
+        if (live[i]?.key === keyOf(c)) return;
+        if (live[i]) root.remove(live[i]!.view.group);
+        live[i] = add(c);
+      });
+      const ph = (t * 1.6) % 1;
+      const on = Math.sin(t * 44) > -0.2;
+      list.forEach((c, i) => {
+        const l = live[i]!;
+        l.view.group.position.set(c.pos.x, 0, c.pos.z);
+        l.view.group.rotation.set(0, c.yaw, 0);
+        const r = c.lights && ph < 0.5 && on ? 1 : 0;
+        const b = c.lights && ph >= 0.5 && on ? 1 : 0;
+        if (l.red) l.red.intensity = r * 80;
+        if (l.blue) l.blue.intensity = b * 95;
+        if (l.view.lightMats) {
+          l.view.lightMats.red.emissiveIntensity = r * 9;
+          l.view.lightMats.blue.emissiveIntensity = b * 11;
+        }
+      });
+    },
+    clear(): void {
+      for (const l of live) root.remove(l.view.group);
+      live = [];
+    },
+  };
+}
+export type CarViews = ReturnType<typeof createCarViews>;

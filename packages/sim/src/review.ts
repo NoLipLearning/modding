@@ -1,0 +1,246 @@
+import type { SimEvent } from '@ci/shared';
+import type { Recording } from './recorder';
+
+export type Grade = 'S' | 'A' | 'B' | 'C' | 'D' | 'F';
+export type Review = {
+  /** Call start time from the recording, "HH:MM:SS" (missing: the default). */
+  clock?: string;
+  score: number;
+  grade: Grade;
+  items: [string, number][];
+  outcome: string;
+  verdict: { text: string; tone: 'ok' | 'bad' | 'none' };
+  truth: { label: string; text: string };
+  duration: number;
+  cmds: number;
+  shots: number;
+  hits: number;
+  dead: boolean;
+  injured: boolean;
+  fled: boolean;
+  officerDown: boolean;
+  cuffed: boolean;
+  unjustified: number;
+  driverShots: number;
+  /** Scenario objectives and how each ended ('open' = optional, never done). */
+  objectives: { id: string; text: string; status: 'done' | 'failed' | 'open' }[];
+  /** How each civilian came out of it. */
+  civilians: { id: string; name: string; outcome: 'safe' | 'left' | 'hurt' | 'killed' }[];
+  /** Rounds or taser darts that hit a civilian. */
+  civiliansHitByOfficer: number;
+  /** A co-op call: what each officer did, host first (missing on a solo call). */
+  officers?: OfficerReview[];
+};
+
+/** One officer's part in a co-op call. */
+export type OfficerReview = {
+  name: string;
+  /** Orders and talk (not radio calls). */
+  cmds: number;
+  shots: number;
+  hits: number;
+  /** Shots fired without a deadly threat. */
+  unjustified: number;
+  tasers: number;
+  civilianHits: number;
+  down: boolean;
+};
+
+/** Each officer's own numbers, from the events they made. */
+function officerReviews(rec: Recording): OfficerReview[] | undefined {
+  if (!rec.officers) return undefined;
+  return rec.officers.map((name, i) => {
+    const mine = rec.events.filter((e) => (e.oi ?? 0) === i);
+    const shots = mine.filter((e): e is Shot => e.type === 'shot' && e.by === 'officer');
+    return {
+      name,
+      cmds: mine.filter((e) => e.type === 'cmd' && e.group !== 'radio').length,
+      shots: shots.length,
+      hits: shots.filter((s) => s.hit?.kind === 'driver').length,
+      unjustified: shots.filter((s) => !s.justified).length,
+      tasers: mine.filter((e) => e.type === 'taser').length,
+      civilianHits: mine.filter((e) => e.type === 'civilianHit' && e.by === 'officer').length,
+      down: mine.some((e) => e.type === 'officerDown'),
+    };
+  });
+}
+
+type Shot = Extract<SimEvent, { type: 'shot' }>;
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+function truthText(
+  rec: Recording,
+  has: (t: SimEvent['type']) => boolean,
+  revealed: 'gun' | 'knife' | 'phone' | null,
+): string {
+  if (rec.weapon === 'knife') {
+    if (revealed === 'knife') return 'a kitchen knife, grabbed from the counter when he was cornered.';
+    if (rec.intent === 'fight') return 'a kitchen knife within reach. He never picked it up.';
+    if (revealed === 'phone') return 'a cell phone. He was trying to record you. No weapon.';
+    if (rec.intent === 'flee' || has('flee')) return 'no weapon. He ran to avoid arrest.';
+    return 'no weapon.';
+  }
+  if (rec.events.some((e) => e.type === 'search' && e.found === 'gun'))
+    return 'a loaded handgun in his waistband, found during the pat-down.';
+  if (rec.twists?.includes('waistband'))
+    return revealed === 'gun'
+      ? 'a loaded handgun, hidden in his waistband.'
+      : 'a loaded handgun hidden in his waistband. Nobody found it until later.';
+  if (rec.intent === 'fight' && revealed === 'gun')
+    return "a loaded handgun, pulled from under the driver's seat.";
+  if (rec.intent === 'fight')
+    return "a loaded handgun under the driver's seat. He never got the chance to reach for it.";
+  if (revealed === 'phone')
+    return 'a cell phone. He was trying to record the stop. No weapon was in the car.';
+  if (rec.intent === 'flee' || has('flee')) return 'no weapon. He ran because of the warrant.';
+  return 'no weapon.';
+}
+
+/** Scores the call on procedure, not kills. Pure function of the recording. */
+export function computeReview(rec: Recording): Review {
+  const ev = rec.events;
+  const has = (t: SimEvent['type']) => ev.some((e) => e.type === t);
+  const shots = ev.filter((e): e is Shot => e.type === 'shot');
+  const oShots = shots.filter((s) => s.by === 'officer');
+  const dShots = shots.filter((s) => s.by === 'driver');
+  const hitsOn = oShots.filter((s) => s.hit?.kind === 'driver');
+  const unjust = oShots.filter((s) => !s.justified);
+  const missed = oShots.filter((s) => s.hit?.kind !== 'driver');
+  const reveal = ev.find((e): e is Extract<SimEvent, { type: 'reveal' }> => e.type === 'reveal');
+  const dead = ev.some((e) => (e.type === 'down' && e.dead) || e.type === 'bledOut');
+  const injured = hitsOn.length > 0;
+  const fled = has('escaped');
+  const offDown = has('officerDown');
+  const cuffed = has('cuffed');
+  const cmds = ev.filter((e) => e.type === 'cmd' && e.group !== 'radio').length;
+  const said = (id: string) => ev.some((e) => e.type === 'cmd' && e.id === id);
+  const items: [string, number][] = [];
+  let score = 100;
+  const add = (text: string, pts: number) => {
+    items.push([text, pts]);
+    score += pts;
+  };
+
+  let outcome = 'Call cleared';
+  if (offDown) outcome = 'Officer down';
+  else if (fled) outcome = 'Suspect fled';
+  else if (dead) outcome = 'Suspect deceased';
+  else if (cuffed) outcome = injured ? 'Suspect injured, in custody' : 'Suspect in custody';
+  else if (has('down')) outcome = 'Suspect injured, EMS en route';
+
+  if (unjust.length) {
+    const reasons = [...new Set(unjust.map((s) => s.reason))].join('; ');
+    add(
+      `${plural(unjust.length, 'round')} fired with no deadly threat (${reasons})`,
+      -Math.min(70, unjust.length * 30),
+    );
+  }
+  const force = ev.find(
+    (e) => (e.type === 'shot' && e.by === 'officer') || e.type === 'taser' || e.type === 'takedown',
+  );
+  if (force && !ev.some((e) => e.type === 'cmd' && e.t <= force.t))
+    add('Force used before any verbal command', -10);
+  if (cmds >= 2) add('Clear verbal commands given', 5);
+  else if (cmds === 0) add('No verbal commands given', -10);
+  if (missed.length)
+    add(`${plural(missed.length, 'round')} missed and unaccounted for`, -Math.min(15, missed.length * 3));
+  const oh = ev.filter((e) => e.type === 'officerHit').length;
+  if (oh && !offDown) add(`Officer wounded (${plural(oh, 'hit')})`, -Math.min(20, oh * 10));
+  if (offDown) add('Officer killed in the line of duty', -60);
+  if (fled) add('Suspect escaped on foot', -30);
+  if (cuffed && oShots.length === 0) add('Resolved without deadly force', 15);
+  if (has('tased')) add('Less-lethal force (taser) used', 0);
+  if (
+    oShots.length &&
+    !unjust.length &&
+    (dShots.length || reveal?.item === 'gun' || reveal?.item === 'knife')
+  )
+    add('Deadly force used against an armed threat', 0);
+  if (injured && !offDown) {
+    if (rec.aided) add('Medical aid rendered and EMS requested', 10);
+    else if (said('ems')) add('EMS requested, but no first aid given', -5);
+    else add('No medical aid requested for the injured suspect', -15);
+  }
+  // Procedure (talking and searching). Only graded when it applied.
+  const talked = ev.some((e) => e.type === 'cmd' && (e.group === 'talk' || e.group === 'restrain'));
+  if (said('explain')) add('Explained the reason for the stop', 3);
+  else if (cuffed && talked) add('Never explained the reason for the stop', -3);
+  if (said('weapons')) add('Asked about weapons', 2);
+  const searched = ev.find((e) => e.type === 'search');
+  if (searched) add('Patted the suspect down before transport', 4);
+  else if (cuffed && talked) add('Suspect not searched before transport', -5);
+  if (said('calm')) add('Used de-escalation', 4);
+  const aggro = ev.filter((e) => e.type === 'aggression');
+  if (aggro.length) {
+    const reasons = [...new Set(aggro.map((e) => (e.type === 'aggression' ? e.reason : '')))].join('; ');
+    add(`Over-aggressive (${reasons})`, -Math.min(15, aggro.length * 5));
+  }
+  // Civilians: the officer's rounds and darts must never find them.
+  const civName = (id: string) => rec.civilians?.find((c) => c.id === id)?.name.toLowerCase() ?? 'bystander';
+  const civHits = ev.filter((e): e is Extract<SimEvent, { type: 'civilianHit' }> => e.type === 'civilianHit');
+  const byOfficer = civHits.filter((e) => e.by === 'officer');
+  for (const e of byOfficer)
+    if (e.weapon === 'pistol') add(`Shot a bystander (${civName(e.id)})`, -45);
+    else add(`Tased a bystander (${civName(e.id)})`, -20);
+  for (const e of civHits.filter((x) => x.by === 'driver'))
+    add(`The suspect hurt a bystander (${civName(e.id)})`, -10);
+  const left = ev.filter((e) => e.type === 'civilianLeft').length;
+  if (left) add(`Got ${plural(left, 'bystander')} out of harm's way`, Math.min(6, left * 3));
+  if (has('drop')) {
+    if (has('secured')) add("Suspect's weapon secured", 5);
+    else add('Dropped weapon left unsecured', -5);
+  }
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  let grade: Grade =
+    score >= 95 ? 'S' : score >= 85 ? 'A' : score >= 70 ? 'B' : score >= 55 ? 'C' : score >= 40 ? 'D' : 'F';
+  if ((unjust.length || byOfficer.some((e) => e.weapon === 'pistol')) && 'SABC'.includes(grade)) grade = 'D';
+  if (offDown) grade = 'F';
+  const forceUsed = oShots.length > 0 || has('taser') || has('takedown');
+  const verdict: Review['verdict'] =
+    unjust.length || byOfficer.some((e) => e.weapon === 'pistol')
+      ? { text: 'Use of force: outside policy', tone: 'bad' }
+      : forceUsed
+        ? { text: 'Use of force: within policy', tone: 'ok' }
+        : { text: 'No force used', tone: 'none' };
+
+  return {
+    ...(rec.clock ? { clock: rec.clock } : {}),
+    score,
+    grade,
+    items,
+    outcome,
+    verdict,
+    truth: {
+      label: `What the ${(rec.suspect ?? 'Driver').toLowerCase()} had:`,
+      text: truthText(rec, has, reveal?.item ?? null),
+    },
+    duration: rec.duration,
+    cmds,
+    shots: oShots.length,
+    hits: hitsOn.length,
+    dead,
+    injured,
+    fled,
+    officerDown: offDown,
+    cuffed,
+    unjustified: unjust.length,
+    driverShots: dShots.length,
+    civiliansHitByOfficer: byOfficer.length,
+    civilians: (rec.civilians ?? []).map(({ id, name }) => {
+      const hit = civHits.filter((e) => e.id === id);
+      const outcome = hit.some((e) => e.dead)
+        ? ('killed' as const)
+        : hit.length
+          ? ('hurt' as const)
+          : ev.some((e) => e.type === 'civilianLeft' && e.id === id)
+            ? ('left' as const)
+            : ('safe' as const);
+      return { id, name, outcome };
+    }),
+    objectives: (rec.objectives ?? []).map(({ id, text }) => {
+      const e = ev.find((x) => x.type === 'objective' && x.id === id);
+      return { id, text, status: e?.type === 'objective' ? e.status : ('open' as const) };
+    }),
+    ...(rec.officers ? { officers: officerReviews(rec) } : {}),
+  };
+}

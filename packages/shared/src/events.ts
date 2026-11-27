@@ -1,0 +1,166 @@
+import type { Vec3 } from './math';
+import type { CivilianBehavior, RADIO_IDS, TALK_IDS } from './schemas';
+
+export type Zone = 'head' | 'torso' | 'arm' | 'leg';
+export type Hit =
+  | { kind: 'driver'; zone: Zone; part: number; local: Vec3; p: Vec3; n: Vec3 }
+  | { kind: 'world'; p: Vec3; n: Vec3 }
+  | { kind: 'civilian'; id: string; zone: Zone; p: Vec3; n: Vec3 }
+  | { kind: 'officer' }
+  | null;
+
+export type Who = 'dispatch' | 'officer' | 'driver' | 'civilian';
+/** Orders the officer can shout. */
+export type OrderId =
+  | 'out'
+  | 'engine'
+  | 'wheel'
+  | 'hands'
+  | 'stop'
+  | 'turn'
+  | 'walkback'
+  | 'knees'
+  | 'ground'
+  | 'drop'
+  | 'behind'
+  | 'comeHere'
+  | 'leave'
+  | 'getBack';
+/** Questions and talk. */
+export type TalkId = (typeof TALK_IDS)[number];
+export type RestrainId = 'search' | 'cuff';
+export type RadioId = (typeof RADIO_IDS)[number];
+export type CommandId = OrderId | TalkId | RestrainId | RadioId;
+export type CommandGroup = 'order' | 'talk' | 'restrain' | 'radio';
+
+/** Ways a call can go sideways (rolled secretly at the start). */
+export type TwistId = 'waistband' | 'pullAway' | 'boltPatdown' | 'fakeSurrender' | 'stall' | 'liesCar';
+
+/** `oi`: which officer did it on a co-op call (index into the officers; missing means the first). */
+type E<T extends string, D = object> = { t: number; type: T; oi?: number } & D;
+
+export type SimEvent =
+  | E<'radio', { text: string }>
+  | E<'cmd', { id: CommandId; text: string; group?: CommandGroup }>
+  | E<'twist', { id: TwistId | 'panic' | 'anger'; text: string }>
+  | E<'search', { found: 'gun' | null }>
+  | E<'aggression', { reason: string }>
+  /** `civ`: which civilian is talking when `who` is 'civilian'. */
+  | E<'speak', { who: Who; text: string; civ?: string }>
+  | E<'exit'>
+  | E<'reach'>
+  | E<'reveal', { item: 'gun' | 'knife' | 'phone' }>
+  | E<'beatSkipped'>
+  | E<
+      'shot',
+      {
+        by: 'officer' | 'driver';
+        weapon: 'pistol';
+        from: Vec3;
+        dir: Vec3;
+        justified: boolean;
+        reason: string;
+        state: string;
+        hit: Hit;
+      }
+    >
+  | E<'taser', { hit: boolean; a: Vec3; b: Vec3 }>
+  | E<'tased'>
+  | E<'dropItem'>
+  | E<'drop', { pos: Vec3; ry: number; item?: 'gun' | 'knife' }>
+  | E<'kneel'>
+  | E<'fall', { pos: Vec3; ragdoll: boolean }>
+  | E<'down', { pos: Vec3; dead: boolean; ragdoll: boolean }>
+  | E<'settled', { pos: Vec3 }>
+  | E<'bledOut'>
+  | E<'flee'>
+  | E<'escaped'>
+  | E<'takedown', { ok: boolean }>
+  | E<'cuffed'>
+  | E<'secured'>
+  | E<'civilian', { id: string; behavior: CivilianBehavior }>
+  | E<
+      'civilianHit',
+      { id: string; zone: Zone; dead: boolean; by: 'officer' | 'driver'; weapon: 'pistol' | 'taser' }
+    >
+  | E<'civilianLeft', { id: string }>
+  | E<'door', { id: string; open: boolean; how?: 'peek' | 'kick' }>
+  | E<'doorLocked', { id: string }>
+  | E<'roomCleared', { id: string; name: string }>
+  | E<'objective', { id: string; status: 'done' | 'failed'; text: string }>
+  | E<'trigger', { id: string }>
+  | E<'flag', { name: string }>
+  | E<'end', { reason: string }>
+  | E<'aid'>
+  | E<'officerHit', { hp: number; by?: 'gun' | 'knife' }>
+  | E<'stab', { hit: boolean }>
+  | E<'officerDown'>
+  | E<'dryFire'>
+  | E<'reload', { weapon: 'pistol' | 'taser' }>
+  | E<'carEnter'>
+  | E<'carExit'>
+  | E<'carLights', { lights: boolean; siren: boolean }>
+  | E<'carCrash', { speed: number }>
+  | E<'violation', { id: string }>
+  | E<'pullingOver', { id: string }>
+  | E<'pulledOver', { id: string }>;
+
+export type SimEventType = SimEvent['type'];
+
+/** Every event type, for checking scenario data (a type error here means the list is out of date). */
+export const SIM_EVENT_TYPES = [
+  'radio',
+  'cmd',
+  'twist',
+  'search',
+  'aggression',
+  'speak',
+  'exit',
+  'reach',
+  'reveal',
+  'beatSkipped',
+  'shot',
+  'taser',
+  'tased',
+  'dropItem',
+  'drop',
+  'kneel',
+  'fall',
+  'down',
+  'settled',
+  'bledOut',
+  'flee',
+  'escaped',
+  'takedown',
+  'cuffed',
+  'secured',
+  'civilian',
+  'civilianHit',
+  'civilianLeft',
+  'door',
+  'doorLocked',
+  'roomCleared',
+  'objective',
+  'trigger',
+  'flag',
+  'end',
+  'aid',
+  'officerHit',
+  'stab',
+  'officerDown',
+  'dryFire',
+  'reload',
+  'carEnter',
+  'carExit',
+  'carLights',
+  'carCrash',
+  'violation',
+  'pullingOver',
+  'pulledOver',
+] as const satisfies readonly SimEventType[];
+/** Fails to compile if an event type is missing from SIM_EVENT_TYPES. */
+export const SIM_EVENT_TYPES_COMPLETE: [Exclude<SimEventType, (typeof SIM_EVENT_TYPES)[number]>] extends [
+  never,
+]
+  ? true
+  : false = true;

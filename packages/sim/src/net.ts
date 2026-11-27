@@ -1,0 +1,307 @@
+import { z } from 'zod';
+import type { CommandId } from '@ci/shared';
+import { COMMAND_TEXT } from './commands';
+import type { Snapshot } from './snapshot';
+import { stepShift, type Shift } from './shift';
+import { addShiftOfficer, shiftHash, type ShiftSnapshot } from './shiftSnapshot';
+import { addOfficer, stateHash, stepAll } from './world';
+import type { DriverMode, PlayerInput, Weapon, World } from './types';
+
+/**
+ * The co-op wire protocol, shared by the game server and the browser.
+ *
+ * The sim is deterministic, so the server streams each tick's inputs rather than the world:
+ * every client steps the same world from them. The server is still the authority. It decides
+ * which input counts for each officer on each tick, sends a state hash once a second, and sends
+ * a full snapshot to a client that has drifted or just joined.
+ */
+export const NET_VERSION = 1;
+/** Server ticks per state hash. */
+export const HASH_EVERY = 30;
+
+export type MissionPick = {
+  incidentId: string;
+  levelId?: string;
+  seed?: number;
+  driverMode?: DriverMode;
+  /** The host's ragdoll setting; everyone sees the same bodies. */
+  ragdoll?: 'realistic' | 'floppy' | 'ridiculous';
+  /** A Patrol Shift on `levelId` (the patrol map by default) instead of one call. */
+  shift?: { length?: number };
+};
+/** `oi`: their officer on the call under way (-1 in the lobby or before their first tick). */
+export type RoomPlayer = { id: string; name: string; host: boolean; oi: number };
+
+export type ClientMsg =
+  | { t: 'host'; v: number; name: string; mission: MissionPick }
+  | { t: 'join'; v: number; code: string; name: string }
+  /** Host only: start the call (or start it again once it has ended), optionally a different one. */
+  | { t: 'start'; mission?: MissionPick }
+  | { t: 'input'; input: WireInput }
+  /** "My hash didn't match": the server answers with a snapshot. */
+  | { t: 'resync' }
+  /** Voice set-up data for another player (WebRTC offer, answer or candidate). */
+  | { t: 'signal'; to: string; data: unknown }
+  | { t: 'ping'; at: number };
+
+export type ServerMsg =
+  | { t: 'room'; code: string; you: string; players: RoomPlayer[]; playing: boolean; mission: MissionPick }
+  /**
+   * The call (re)starts, or you joined one under way: build the world from `snap` (or, on a
+   * Patrol Shift, the shift from `shift`); you are officer `you`.
+   */
+  | { t: 'start'; snap?: Snapshot; shift?: ShiftSnapshot; you: number; names: string[] }
+  /** One server tick. Add officers for `joins` (in order), then step with `inputs` (one per officer). */
+  | {
+      t: 'tick';
+      tick: number;
+      inputs: WireInput[];
+      /** Per officer, the last input count (`q`) used so far: the player's inputs after it are still on the way. */
+      acks: number[];
+      joins?: string[];
+      hash?: string;
+    }
+  /** A fresh copy of the world (or the shift) after tick `tick`, sent after `resync`. */
+  | { t: 'snap'; snap?: Snapshot; shift?: ShiftSnapshot; tick: number }
+  | { t: 'end' }
+  | { t: 'error'; code: 'noRoom' | 'full' | 'bad' | 'notHost' | 'version'; text: string }
+  | { t: 'signal'; from: string; data: unknown }
+  | { t: 'pong'; at: number };
+
+/**
+ * An input on the wire: the same fields as `PlayerInput`, with every false, zero or missing field
+ * left out (an idle player's tick is a handful of bytes). Yaw and pitch are rounded to 1/10000.
+ */
+export type WireInput = {
+  mx?: number;
+  mz?: number;
+  y: number;
+  p: number;
+  s?: 1;
+  c?: 1;
+  a?: 1;
+  f?: 1;
+  w?: Weapon;
+  r?: 1;
+  fl?: 1;
+  cmd?: CommandId;
+  i?: 1;
+  aid?: 1;
+  cl?: 1;
+  ln?: number;
+  pk?: 1;
+  k?: 1;
+  /** Answer the radio (take the call dispatch is offering on a patrol shift). */
+  ans?: 1;
+  /** The player's own running count of inputs sent, so they can tell which the server has used. */
+  q?: number;
+};
+
+const round = (v: number) => Math.round(v * 10000) / 10000;
+
+export function toWire(input: PlayerInput): WireInput {
+  const w: WireInput = { y: round(input.yaw), p: round(input.pitch) };
+  if (input.move.x) w.mx = round(input.move.x);
+  if (input.move.z) w.mz = round(input.move.z);
+  if (input.sprint) w.s = 1;
+  if (input.crouchToggle) w.c = 1;
+  if (input.aim) w.a = 1;
+  if (input.fire) w.f = 1;
+  if (input.weapon !== undefined) w.w = input.weapon;
+  if (input.reload) w.r = 1;
+  if (input.flashlightToggle) w.fl = 1;
+  if (input.command) w.cmd = input.command;
+  if (input.interact) w.i = 1;
+  if (input.aid) w.aid = 1;
+  if (input.clear) w.cl = 1;
+  if (input.lean) w.ln = round(input.lean);
+  if (input.peek) w.pk = 1;
+  if (input.kick) w.k = 1;
+  if (input.answer) w.ans = 1;
+  return w;
+}
+
+export function fromWire(w: WireInput): PlayerInput {
+  const input: PlayerInput = {
+    move: { x: w.mx ?? 0, z: w.mz ?? 0 },
+    yaw: w.y,
+    pitch: w.p,
+    sprint: !!w.s,
+    crouchToggle: !!w.c,
+    aim: !!w.a,
+    fire: !!w.f,
+    reload: !!w.r,
+    flashlightToggle: !!w.fl,
+    interact: !!w.i,
+    aid: !!w.aid,
+    clear: !!w.cl,
+  };
+  if (w.w !== undefined) input.weapon = w.w;
+  if (w.cmd) input.command = w.cmd;
+  if (w.ln) input.lean = w.ln;
+  if (w.pk) input.peek = true;
+  if (w.k) input.kick = true;
+  if (w.ans) input.answer = true;
+  return input;
+}
+
+const one = z.literal(1).optional();
+const unit = z.number().finite().min(-1).max(1);
+const angle = z.number().finite().min(-1000).max(1000);
+/** Checks an input from a player before the server lets it into the sim. */
+export const WireInputSchema = z
+  .object({
+    mx: unit.optional(),
+    mz: unit.optional(),
+    y: angle,
+    p: angle,
+    s: one,
+    c: one,
+    a: one,
+    f: one,
+    w: z.union([z.literal(0), z.literal(1), z.literal(2)]).optional(),
+    r: one,
+    fl: one,
+    cmd: z
+      .string()
+      .refine((id) => Object.hasOwn(COMMAND_TEXT, id))
+      .optional(),
+    i: one,
+    aid: one,
+    cl: one,
+    ln: unit.optional(),
+    pk: one,
+    ans: one,
+    k: one,
+    q: z.number().int().min(0).optional(),
+  })
+  .strict() as unknown as z.ZodType<WireInput>;
+
+const name = z
+  .string()
+  .transform((s) =>
+    s
+      .replace(/[^\p{L}\p{N} ._-]/gu, '')
+      .trim()
+      .slice(0, 16),
+  )
+  .refine((s) => s.length > 0);
+const mission = z
+  .object({
+    incidentId: z.string().max(64),
+    levelId: z.string().max(64).optional(),
+    seed: z.number().int().min(0).max(0xffffffff).optional(),
+    driverMode: z.enum(['random', 'asHappened', 'comply', 'flee', 'fight']).optional(),
+    ragdoll: z.enum(['realistic', 'floppy', 'ridiculous']).optional(),
+    shift: z
+      .object({
+        length: z
+          .number()
+          .min(60)
+          .max(4 * 3600)
+          .optional(),
+      })
+      .strict()
+      .optional(),
+  })
+  .strict();
+
+/** Every message a player may send, checked before the server acts on it. */
+export const ClientMsgSchema = z.discriminatedUnion('t', [
+  z.object({ t: z.literal('host'), v: z.number(), name, mission }),
+  z.object({ t: z.literal('join'), v: z.number(), code: z.string().max(8), name }),
+  z.object({ t: z.literal('start'), mission: mission.optional() }),
+  z.object({ t: z.literal('input'), input: WireInputSchema }),
+  z.object({ t: z.literal('resync') }),
+  z.object({ t: z.literal('signal'), to: z.string().max(32), data: z.unknown() }),
+  z.object({ t: z.literal('ping'), at: z.number() }),
+]) as unknown as z.ZodType<ClientMsg>;
+
+/** The fields of an input that are a press, not a hold: they must count once, never twice or never. */
+const PRESSES = ['c', 'f', 'r', 'fl', 'i', 'aid', 'cl', 'pk', 'k', 'ans'] as const;
+
+/**
+ * One player's inputs between server ticks. Network jitter makes inputs arrive in bursts and
+ * gaps, so each tick takes the next one in order. In a gap the last input is held (still moving,
+ * still aiming) without repeating its presses. A backlog is squashed so a player who stalled
+ * catches up at once instead of lagging behind for the rest of the call.
+ */
+export class InputQueue {
+  private queue: WireInput[] = [];
+  private last: WireInput = { y: 0, p: 0 };
+  /** The highest input count (`q`) taken so far. */
+  acked = 0;
+
+  constructor(start?: { yaw: number; pitch: number }) {
+    if (start) this.last = { y: round(start.yaw), p: round(start.pitch) };
+  }
+
+  push(input: WireInput): void {
+    this.queue.push(input);
+    while (this.queue.length > InputQueue.MAX) {
+      const [a, b] = this.queue as [WireInput, WireInput];
+      this.queue.splice(0, 2, mergePresses(a, b));
+    }
+  }
+
+  /** The input that counts for this tick. */
+  take(): WireInput {
+    const next = this.queue.shift();
+    if (next) {
+      this.last = next;
+      if (next.q !== undefined && next.q > this.acked) this.acked = next.q;
+      return next;
+    }
+    return hold(this.last);
+  }
+
+  get size(): number {
+    return this.queue.length;
+  }
+
+  static readonly MAX = 4;
+}
+
+/** `b` with `a`'s presses carried over (so a squashed input keeps the shot or the order). */
+function mergePresses(a: WireInput, b: WireInput): WireInput {
+  const m: WireInput = { ...b };
+  for (const k of PRESSES) if (a[k] && !m[k]) m[k] = 1;
+  if (a.cmd && !m.cmd) m.cmd = a.cmd;
+  if (a.w !== undefined && m.w === undefined) m.w = a.w;
+  return m;
+}
+
+/** The held part of an input: movement, view, aim, sprint and lean. */
+function hold(w: WireInput): WireInput {
+  const h: WireInput = { y: w.y, p: w.p };
+  if (w.mx) h.mx = w.mx;
+  if (w.mz) h.mz = w.mz;
+  if (w.s) h.s = 1;
+  if (w.a) h.a = 1;
+  if (w.ln) h.ln = w.ln;
+  return h;
+}
+
+/**
+ * Steps a client's copy of the world by one server tick, exactly as the server did. Returns false
+ * when the server's state hash came with the tick and this world doesn't match it (ask for a
+ * `resync`), true otherwise.
+ */
+export function applyTick(world: World, msg: Extract<ServerMsg, { t: 'tick' }>): boolean {
+  for (const name of msg.joins ?? []) addOfficer(world, name);
+  stepAll(
+    world,
+    msg.inputs.map((w) => fromWire(w)),
+  );
+  return msg.hash === undefined || msg.hash === stateHash(world);
+}
+
+/** `applyTick` for a co-op Patrol Shift: the same tick, stepped through the shift. */
+export function applyShiftTick(shift: Shift, msg: Extract<ServerMsg, { t: 'tick' }>): boolean {
+  for (const name of msg.joins ?? []) addShiftOfficer(shift, name);
+  stepShift(
+    shift,
+    msg.inputs.map((w) => fromWire(w)),
+  );
+  return msg.hash === undefined || msg.hash === shiftHash(shift);
+}

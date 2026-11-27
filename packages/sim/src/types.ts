@@ -1,0 +1,384 @@
+import type {
+  CommandId,
+  Equipment,
+  Incident,
+  Intent,
+  Level,
+  RagdollStyle,
+  SimEvent,
+  Site,
+  CivilianBehavior,
+  TwistId,
+  Vec3,
+} from '@ci/shared';
+import type { Ragdoll } from './ragdoll/body';
+import type { Rng } from './rng';
+import type { RoomState } from './rooms';
+
+export const TICK_HZ = 30;
+export const DT = 1 / TICK_HZ;
+
+export type Weapon = 0 | 1 | 2; // holstered, pistol, taser
+
+export type PlayerInput = {
+  move: { x: number; z: number };
+  yaw: number;
+  pitch: number;
+  sprint: boolean;
+  crouchToggle: boolean;
+  aim: boolean;
+  fire: boolean;
+  weapon?: Weapon;
+  reload: boolean;
+  flashlightToggle: boolean;
+  command?: CommandId;
+  interact: boolean;
+  aid: boolean;
+  clear: boolean;
+  /** Hold to lean: -1 left, 1 right. */
+  lean?: number;
+  /** Crack a closed door open a little (or close a cracked one). */
+  peek?: boolean;
+  /** Kick the door in front of you open (breaks locks, startles whoever is inside). */
+  kick?: boolean;
+  /** Answer the radio: take the call dispatch is offering (patrol shift). */
+  answer?: boolean;
+};
+
+export type DriverMode = 'random' | 'asHappened' | Intent;
+/** 'random' rolls twists from the incident's odds; omitted means none (keeps scripted tests exact). */
+export type TwistMode = 'random' | 'asHappened' | 'none' | TwistId[];
+export type WorldOpts = {
+  seed: number;
+  driverMode: DriverMode;
+  ragdoll?: RagdollStyle;
+  twists?: TwistMode;
+  /** Weapon numbers; defaults to content/equipment/default.json. */
+  equipment?: Equipment;
+  /** Which level site hosts the call; defaults to the first that fits the incident's kind. */
+  site?: string;
+  /** A site made on the spot (a car pulled over anywhere on the map), used instead of `site`. */
+  siteDef?: Site;
+  /**
+   * A quiet patrol world between calls on a shift: just the officers and the map. No suspect,
+   * bystanders, dispatch, objectives or recording; the incident is only a placeholder.
+   */
+  patrol?: boolean;
+};
+
+/** The suspect's hidden state (0-100). Never shown directly; the hint bar shows visible cues. */
+export type Mood = { fear: number; anger: number; panic: number; deception: number };
+
+/** What the officer did that the review grades as procedure. */
+export type Procedure = {
+  explained: boolean;
+  askedWeapons: boolean;
+  searchedAt: number;
+  deescalated: number;
+  aggression: number;
+  emsCalled: boolean;
+  backupCalled: boolean;
+  lastAggroAt: number;
+  aimAggroT: number;
+  lastOrder: string;
+  lastOrderAt: number;
+  orderStreak: number;
+};
+
+export type Officer = {
+  /** Shown to the other players and in the co-op review ("Unit 2"). Missing for a solo officer. */
+  name?: string;
+  pos: Vec3;
+  vel: Vec3;
+  yaw: number;
+  pitch: number;
+  crouch: boolean;
+  hp: number;
+  alive: boolean;
+  weapon: Weapon;
+  ammo: number;
+  mags: number;
+  taser: number;
+  /** Spare taser cartridges on the belt. */
+  taserSpares: number;
+  aimBlend: number;
+  recoil: number;
+  nextShot: number;
+  reloadUntil: number;
+  reloadDoneAt: number;
+  taserDoneAt: number;
+  fl: boolean;
+  cuffProg: number;
+  deathT: number;
+  lastFire: boolean;
+  lastInteract: boolean;
+  /** No second kick before this time. */
+  kickReadyAt: number;
+  /** Cuffing started from the command wheel continues without holding X. */
+  autoCuff: boolean;
+  /** Current lean, -1 (left) to 1 (right); walls limit it. */
+  lean: number;
+  /** In a car seat (the camera sits lower; walking and shooting are off). */
+  seated?: boolean;
+};
+
+export type DriverState =
+  | 'in_car'
+  | 'exiting'
+  | 'standing'
+  | 'reaching'
+  | 'holding'
+  | 'armed'
+  | 'hands_up'
+  | 'kneeling'
+  | 'prone'
+  | 'flee'
+  | 'tased'
+  | 'down'
+  | 'cuffed';
+
+export type Driver = {
+  state: DriverState;
+  t: number;
+  pos: Vec3;
+  yaw: number;
+  hp: number;
+  intent: Intent;
+  compliance: number;
+  lastCmd: number;
+  cmdCount: Record<string, number>;
+  beatAt: number;
+  beatDone: boolean;
+  gunOut: boolean;
+  /** Holding a knife (a call whose `reachItem` is a knife). */
+  knifeOut: boolean;
+  phoneOut: boolean;
+  fireCd: number;
+  /** Route around walls while chasing or fleeing, and when to plan it again. */
+  path: Vec3[];
+  pathAt: number;
+  firstShot: number;
+  wounded: boolean;
+  legHits: number;
+  fledOnce: boolean;
+  escaped: boolean;
+  speakAt: number;
+  exitAt: number;
+  aided: boolean;
+  runPhase: number;
+  flinch: number;
+  deadLogged: boolean;
+  bledOut: boolean;
+  pose: number[];
+  blend: number[];
+  doorAngle: number;
+  /** Active ragdoll body (null while animated). */
+  ragdoll: Ragdoll | null;
+  /** Once true the driver never gets back up. */
+  ragdolled: boolean;
+  settledLogged: boolean;
+  /** Last tick's animated body, so a ragdoll starts with the body's motion. */
+  prevPose: number[];
+  prevPos: Vec3;
+  prevYaw: number;
+  mood: Mood;
+  /** "Get on your knees" keeps him kneeling instead of going prone. */
+  stayKneel: boolean;
+  handsBehind: boolean;
+  /** Gun hidden in his waistband (twist), until found or drawn. */
+  waistGun: boolean;
+  /** Time he pulls the waistband gun (0 = not scheduled). */
+  drawAt: number;
+  /** Time a fake surrender turns into a reach (0 = not scheduled). */
+  surrenderAt: number;
+  stallOuts: number;
+  liedAboutCar: boolean;
+};
+
+/** What a civilian is doing right now. */
+export type CivState = 'idle' | 'film' | 'argue' | 'handsUp' | 'cower' | 'kneel' | 'walk' | 'gone' | 'down';
+/** Why a civilian is walking. */
+export type CivGoal = 'come' | 'leave' | 'back' | 'flee';
+
+export type Civilian = {
+  id: string;
+  name: string;
+  behavior: CivilianBehavior;
+  state: CivState;
+  /** Seconds in the current state. */
+  t: number;
+  pos: Vec3;
+  yaw: number;
+  hp: number;
+  pose: number[];
+  blend: number[];
+  path: Vec3[];
+  goal: CivGoal | null;
+  /** How many times each order has been given to them. */
+  told: Record<string, number>;
+  /** Something frightening has happened (shots, a kicked door, a gun out). */
+  scared: boolean;
+  phoneOut: boolean;
+  speakAt: number;
+  runPhase: number;
+};
+
+export type GroundGun = { visible: boolean; pos: Vec3; ry: number; item?: 'gun' | 'knife' };
+
+export type Mission = {
+  ended: boolean;
+  endAt: number;
+  firstForce: { t: number; kind: string; afterCmd: boolean } | null;
+  cmdTotal: number;
+  cmdReadyAt: number;
+  dispatchIdx: number;
+  /** Why the call ended ('' while running). */
+  endReason: string;
+  /** Objective status, same order as `incident.objectives`. */
+  objectives: ObjectiveStatus[];
+  /** Which `incident.triggers` have fired. */
+  triggersFired: boolean[];
+  /** Flags set by triggers (scenario-local state). */
+  flags: string[];
+  /** Set once required objectives left open at the end have been failed. */
+  finalized: boolean;
+};
+
+export type ObjectiveStatus = 'active' | 'done' | 'failed';
+
+export type Frame = {
+  t: number;
+  officer: {
+    pos: Vec3;
+    /** Officer velocity (m/s); drives the camera's walking bob so it's smooth at any render rate. */
+    vel: Vec3;
+    yaw: number;
+    pitch: number;
+    crouch: boolean;
+    weapon: Weapon;
+    aimBlend: number;
+    recoil: number;
+    fl: boolean;
+    alive: boolean;
+    hp: number;
+    lean: number;
+    /** In a car seat. */
+    seated?: boolean;
+  };
+  /** Drivable cars, same order as `world.cars` (missing when there are none). */
+  cars?: {
+    pos: Vec3;
+    yaw: number;
+    lights: boolean;
+    siren: boolean;
+    speed: number;
+    police: boolean;
+    color?: number;
+  }[];
+  /** Pedestrians (patrol map only). */
+  walkers?: { pos: Vec3; yaw: number; phase: number }[];
+  driver: {
+    pos: Vec3;
+    yaw: number;
+    pose: number[];
+    gunOut: boolean;
+    /** Missing in older recordings. */
+    knifeOut?: boolean;
+    phoneOut: boolean;
+    doorAngle: number;
+    /** 45 particle floats while ragdolled, else null. */
+    ragdoll: number[] | null;
+  };
+  groundGun: GroundGun;
+  /** Door angles, same order as `level.doors`. */
+  doors: number[];
+  /** The other officers on a co-op call, same order as `world.officers` minus the first. */
+  others?: Frame['officer'][];
+  /** Civilians, same order as `incident.civilians` (missing in older recordings). */
+  civilians?: { pos: Vec3; yaw: number; pose: number[]; phone: boolean; gone: boolean }[];
+};
+
+/** A drivable car (see `vehicle.ts`). Faces (sin yaw, cos yaw). */
+export type Vehicle = {
+  id: string;
+  pos: Vec3;
+  yaw: number;
+  /** Metres a second along its heading (negative in reverse). */
+  speed: number;
+  /** Front wheel angle, radians (positive turns toward +x when facing +z). */
+  steer: number;
+  lights: boolean;
+  siren: boolean;
+  /** Officer index in each seat (driver, passenger), -1 when empty. */
+  seats: number[];
+  police: boolean;
+  /** Paint colour (0xrrggbb); police cars are black and white. */
+  color?: number;
+  /** Set on ambient traffic: who drives it is the map's route, not a player. */
+  ai?: TrafficAi;
+  /** The driver's last pedals and wheel, -1 to 1. */
+  input?: { throttle: number; steer: number };
+};
+
+/** How an ambient car drives (see `traffic.ts`). */
+export type TrafficAi = {
+  route: string;
+  /** Index of the route point it is heading for. */
+  next: number;
+  mode: 'drive' | 'pullover' | 'stopped';
+  /** Speeding: an on-view violation you can pull over. */
+  violator: boolean;
+  /** Seconds a police car with its lights on has been right behind it. */
+  behindT: number;
+  /** Where it means to stop at the curb once pulling over. */
+  stopAt?: { x: number; z: number };
+};
+
+/** A pedestrian on the patrol map: walks a sidewalk loop, nothing more. */
+export type Walker = { pos: Vec3; yaw: number; walk: string; next: number; speed: number; phase: number };
+
+export type World = {
+  t: number;
+  tick: number;
+  seed: number;
+  rng: Rng;
+  /** Cosmetic randomness (ragdoll drama, twitches) kept apart so it can never change outcomes. */
+  rngFx: Rng;
+  level: Level;
+  /** The incident site the call runs at (null when the level has no sites). */
+  site: Site | null;
+  incident: Incident;
+  opts: WorldOpts;
+  /** Drivable cars (the patrol car on a shift); empty on a story call. */
+  cars: Vehicle[];
+  /** Pedestrians on the patrol map (empty on a call). */
+  walkers: Walker[];
+  equipment: Equipment;
+  /** Driver intent as rolled at creation. */
+  intent0: Intent;
+  /**
+   * The officer the sim is acting for right now. Between ticks it is always `officers[0]` (the
+   * host, or the only player); `stepAll` points it at each player in turn, and at the officer
+   * nearest the suspect while the suspect and bystanders think.
+   */
+  officer: Officer;
+  /** Every officer on the call, host first. A solo run has one. */
+  officers: Officer[];
+  driver: Driver;
+  groundGun: GroundGun;
+  events: SimEvent[];
+  mission: Mission;
+  frames: Frame[];
+  /** Twists secretly rolled for this run. */
+  twists: TwistId[];
+  /** Twists that have already fired. */
+  twistsFired: TwistId[];
+  proc: Procedure;
+  doors: DoorState[];
+  civilians: Civilian[];
+  /** Room clearing progress, same order as the level's clearable rooms. */
+  rooms: RoomState[];
+};
+
+/** `peek`: cracked open a hand's width. `locked` until kicked. `fast`: swinging from a kick. */
+export type DoorState = { open: boolean; angle: number; peek: boolean; locked: boolean; fast: boolean };

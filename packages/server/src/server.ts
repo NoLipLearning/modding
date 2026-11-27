@@ -1,0 +1,82 @@
+import { createServer, type Server } from 'node:http';
+import { WebSocketServer, type WebSocket } from 'ws';
+import { DT } from '@ci/sim';
+import { loadContent, type Content } from './content';
+import { Lobby } from './room';
+
+/** Biggest message a player may send (voice set-up data is the largest, a few KB). */
+const MAX_MESSAGE = 64 * 1024;
+/** Messages a second before a connection counts as flooding and is dropped. */
+const MAX_RATE = 240;
+
+export type GameServer = { port: number; lobby: Lobby; close(): Promise<void> };
+
+/**
+ * The co-op game server: WebSockets on `/ws`, a health check on `/health`, and every room ticking
+ * at the sim's own 30 Hz. `port` 0 picks a free port (tests).
+ */
+export function startServer(opts: { port: number; content?: Content; host?: string }): Promise<GameServer> {
+  const lobby = new Lobby(opts.content ?? loadContent());
+  const http: Server = createServer((req, res) => {
+    if (req.url === '/health') {
+      res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
+      res.end(JSON.stringify({ ok: true, rooms: lobby.rooms.size }));
+      return;
+    }
+    res.writeHead(404).end();
+  });
+  const wss = new WebSocketServer({ server: http, path: '/ws', maxPayload: MAX_MESSAGE });
+  wss.on('connection', (ws: WebSocket) => {
+    const session = lobby.connect((msg) => {
+      if (ws.readyState === ws.OPEN) ws.send(JSON.stringify(msg));
+    });
+    let windowStart = Date.now();
+    let count = 0;
+    ws.on('message', (data, isBinary) => {
+      const now = Date.now();
+      if (now - windowStart > 1000) {
+        windowStart = now;
+        count = 0;
+      }
+      if (++count > MAX_RATE) return ws.close(1008, 'too many messages');
+      if (isBinary) return;
+      session.receive(data.toString());
+    });
+    ws.on('close', () => session.close());
+    ws.on('error', () => ws.close());
+  });
+
+  // A fixed 30 Hz clock that catches up after a slow tick instead of drifting.
+  let next = performance.now();
+  let timer: NodeJS.Timeout | null = null;
+  const loop = () => {
+    const now = performance.now();
+    let n = 0;
+    while (now >= next && n < 5) {
+      lobby.tickAll();
+      next += DT * 1000;
+      n++;
+    }
+    if (now >= next) next = now; // more than 5 ticks behind: skip ahead rather than spiral
+    timer = setTimeout(loop, Math.max(0, next - performance.now()));
+  };
+  loop();
+
+  return new Promise((resolve) => {
+    http.listen(opts.port, opts.host, () => {
+      const addr = http.address();
+      const port = typeof addr === 'object' && addr ? addr.port : opts.port;
+      resolve({
+        port,
+        lobby,
+        close: () =>
+          new Promise<void>((done) => {
+            if (timer) clearTimeout(timer);
+            for (const c of wss.clients) c.terminate();
+            wss.close();
+            http.close(() => done());
+          }),
+      });
+    });
+  });
+}

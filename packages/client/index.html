@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Critical Incident</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+    />
+  </head>
+  <body>
+    <canvas id="screen" aria-label="Bodycam view"></canvas>
+
+    <div id="menu" class="overlay">
+      <div class="card">
+        <div class="card-inner">
+          <div>
+            <div class="eyebrow">Early build · single player</div>
+            <h1>Critical Incident</h1>
+            <div class="sub" id="missionSub">Mission 01 — Traffic stop, Route 9</div>
+          </div>
+          <div class="cols">
+            <div>
+              <h2>Mission</h2>
+              <div class="missions" id="missionList" role="radiogroup" aria-label="Mission"></div>
+              <h2>Call details</h2>
+              <div class="report" id="briefRows"></div>
+              <p class="note">
+                Inspired by real incidents. All names, faces and places are fictional. "As it happened"
+                follows the real call. "Random" rolls the suspect's intent from the branches the real call
+                could have taken. Your job is to resolve it by procedure.
+              </p>
+              <div class="warn">
+                <b>WARNING</b
+                ><span>Graphic violence and blood. You can turn the gore down on the right.</span>
+              </div>
+            </div>
+            <div>
+              <h2>Settings</h2>
+              <div class="field">
+                <span class="lbl" id="goreLbl">Gore</span>
+                <div class="seg" role="radiogroup" aria-labelledby="goreLbl">
+                  <input type="radio" name="gore" id="goreFull" value="full" checked /><label for="goreFull"
+                    >Full</label
+                  >
+                  <input type="radio" name="gore" id="goreReduced" value="reduced" /><label for="goreReduced"
+                    >Reduced</label
+                  >
+                  <input type="radio" name="gore" id="goreOff" value="off" /><label for="goreOff">Off</label>
+                </div>
+              </div>
+              <div class="field">
+                <label for="driverSel">Suspect behavior</label>
+                <select id="driverSel">
+                  <option value="asHappened">As it happened (real call)</option>
+                  <option value="random">Random variations</option>
+                  <option value="fight">Always armed</option>
+                  <option value="comply">Always compliant</option>
+                  <option value="flee">Always runs</option>
+                </select>
+              </div>
+              <div class="field">
+                <span class="lbl" id="blurLbl">Blur faces in incident video</span>
+                <div class="seg" role="radiogroup" aria-labelledby="blurLbl">
+                  <input type="radio" name="faceBlur" id="blurOff" value="off" checked /><label for="blurOff"
+                    >Off</label
+                  >
+                  <input type="radio" name="faceBlur" id="blurOn" value="on" /><label for="blurOn">On</label>
+                </div>
+              </div>
+              <div class="field">
+                <label for="ragdollSel">Body physics</label>
+                <select id="ragdollSel">
+                  <option value="realistic">Realistic</option>
+                  <option value="floppy" selected>Floppy</option>
+                  <option value="ridiculous">Ridiculous</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="bodiesSel">People</label>
+                <select id="bodiesSel">
+                  <option value="models" selected>3D models (asset packs)</option>
+                  <option value="boxes">Classic blocks</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="qualitySel">Graphics</label>
+                <select id="qualitySel">
+                  <option value="low">Low (laptops, integrated graphics)</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                  <option value="auto">Auto (keeps it smooth)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="volumeRange">Volume</label>
+                <input type="range" id="volumeRange" min="0" max="1" step="0.05" value="0.8" />
+              </div>
+              <div class="field">
+                <label for="voiceRange">Voice volume</label>
+                <input type="range" id="voiceRange" min="0" max="1" step="0.05" value="1" />
+              </div>
+              <div class="field">
+                <label for="sensRange">Mouse sensitivity</label>
+                <input type="range" id="sensRange" min="0.3" max="2.5" step="0.05" value="1" />
+              </div>
+              <button class="btn" id="startBtn">Start patrol</button>
+              <button class="btn2" id="shiftBtn">Patrol Shift</button>
+              <p class="note">
+                A 30-minute shift on the open map: drive, take calls from dispatch, pull speeders over.
+              </p>
+              <button class="btn2" id="editorBtn" type="button">Level editor</button>
+              <p class="note" id="careerLine" hidden></p>
+              <h2>Co-op</h2>
+              <div id="coopForm">
+                <div class="field">
+                  <label for="coopName">Your name</label>
+                  <input type="text" id="coopName" maxlength="16" autocomplete="nickname" />
+                </div>
+                <div class="coopRow">
+                  <button class="btn2" id="hostBtn" type="button">Host a room</button>
+                  <input type="text" id="joinCode" maxlength="4" placeholder="CODE" aria-label="Room code" />
+                  <button class="btn2" id="joinBtn" type="button">Join</button>
+                </div>
+              </div>
+              <div id="lobby" hidden>
+                <div class="lobbyHead">
+                  Room <b id="lobbyCode"></b>
+                  <button class="btn2" id="copyLink" type="button">Copy invite link</button>
+                </div>
+                <ol id="lobbyPlayers"></ol>
+                <button class="btn" id="coopStart" type="button">Start the call together</button>
+                <button class="btn2" id="coopShift" type="button">Start a Patrol Shift together</button>
+                <p class="note" id="lobbyNote"></p>
+                <button class="btn2" id="leaveBtn" type="button">Leave room</button>
+              </div>
+              <p class="note" id="coopStatus" role="status"></p>
+              <p class="note">
+                Clicking locks the mouse. Press <kbd>Esc</kbd> to pause. Turn your sound on: commands,
+                dispatch and the people on the call are voiced.
+              </p>
+            </div>
+          </div>
+          <div>
+            <h2>Controls</h2>
+            <div class="keys">
+              <div><kbd>W A S D</kbd> Move</div>
+              <div><kbd>Shift</kbd> Sprint · <kbd>C</kbd> Crouch</div>
+              <div><kbd>Right mouse</kbd> Raise weapon</div>
+              <div><kbd>Left mouse</kbd> Fire</div>
+              <div><kbd>1</kbd> Pistol · <kbd>2</kbd> Taser · <kbd>3</kbd> Holster</div>
+              <div><kbd>R</kbd> Reload · <kbd>F</kbd> Flashlight</div>
+              <div><kbd>Q</kbd> tap: best order for the moment</div>
+              <div><kbd>Hold Q</kbd> Order wheel: orders, talk, restrain, radio</div>
+              <div>(aim with the mouse or press <kbd>1</kbd>–<kbd>8</kbd>, release Q)</div>
+              <div><kbd>Z</kbd> / <kbd>E</kbd> Lean left / right</div>
+              <div><kbd>X</kbd> Use: doors, take down, hold to cuff</div>
+              <div><kbd>G</kbd> Peek door · <kbd>V</kbd> Kick door</div>
+              <div><kbd>H</kbd> Render aid · call EMS</div>
+              <div><kbd>Enter</kbd> Clear the scene</div>
+              <div><kbd>Arrow keys</kbd> Look (if the mouse won't lock)</div>
+              <div><kbd>Tab</kbd> Show or hide help in game</div>
+              <div>Co-op: <kbd>Hold T</kbd> Radio · <kbd>M</kbd> Mute your mic</div>
+            </div>
+          </div>
+          <div class="foot">
+            <span>Harlow County PD · Fictional agency</span
+            ><span>After the call: narrated incident video of your run</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="coopHud" hidden></div>
+    <div id="review" class="overlay" hidden></div>
+    <div id="editor" class="overlay editor" hidden></div>
+    <div id="videoUi" hidden></div>
+    <div id="err" role="alert" hidden></div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

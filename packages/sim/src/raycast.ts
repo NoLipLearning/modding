@@ -1,0 +1,170 @@
+import { dot, levelGeometry, normalize, sub, type Vec3, type Zone } from '@ci/shared';
+import { doorSegment } from './doors';
+import { applyT, forwardKinematics, hitVolumes, type Skeleton } from './skeleton';
+import type { Frame, World } from './types';
+import { ragdollSkeleton } from './ragdoll/skeleton';
+
+export type RayHit =
+  | { kind: 'driver'; zone: Zone; part: number; local: Vec3; p: Vec3; n: Vec3; dist: number }
+  | { kind: 'civilian'; id: string; zone: Zone; p: Vec3; n: Vec3; dist: number }
+  | { kind: 'world'; p: Vec3; n: Vec3; dist: number; tag: string };
+
+const at = (o: Vec3, d: Vec3, t: number): Vec3 => ({ x: o.x + d.x * t, y: o.y + d.y * t, z: o.z + d.z * t });
+
+/** Ray vs capsule (segment a-b, radius r). Returns distance or -1. (Inigo Quilez's formulation.) */
+function rayCapsule(ro: Vec3, rd: Vec3, a: Vec3, b: Vec3, r: number): number {
+  const ba = sub(b, a);
+  const oa = sub(ro, a);
+  const baba = dot(ba, ba);
+  const bard = dot(ba, rd);
+  const baoa = dot(ba, oa);
+  const rdoa = dot(rd, oa);
+  const oaoa = dot(oa, oa);
+  const A = baba - bard * bard;
+  const B = baba * rdoa - baoa * bard;
+  const C = baba * oaoa - baoa * baoa - r * r * baba;
+  const h = B * B - A * C;
+  if (h >= 0 && A > 1e-9) {
+    const t = (-B - Math.sqrt(h)) / A;
+    const y = baoa + t * bard;
+    if (y > 0 && y < baba && t >= 0) return t;
+  }
+  for (const cap of [a, b]) {
+    const oc = sub(ro, cap);
+    const bb = dot(rd, oc);
+    const cc = dot(oc, oc) - r * r;
+    const hh = bb * bb - cc;
+    if (hh >= 0) {
+      const t = -bb - Math.sqrt(hh);
+      if (t >= 0) return t;
+    }
+  }
+  return -1;
+}
+
+function closestOnSegment(p: Vec3, a: Vec3, b: Vec3): Vec3 {
+  const ab = sub(b, a);
+  const t = Math.max(0, Math.min(1, dot(sub(p, a), ab) / (dot(ab, ab) || 1)));
+  return at(a, ab, t);
+}
+
+/** Ray vs axis-aligned box (slab method). Returns distance and outward normal. */
+function rayBox(ro: Vec3, rd: Vec3, c: Vec3, h: Vec3): { t: number; n: Vec3 } | null {
+  let tmin = -Infinity;
+  let tmax = Infinity;
+  let n: Vec3 = { x: 0, y: 0, z: 0 };
+  for (const ax of ['x', 'y', 'z'] as const) {
+    const lo = c[ax] - h[ax];
+    const hi = c[ax] + h[ax];
+    if (Math.abs(rd[ax]) < 1e-12) {
+      if (ro[ax] < lo || ro[ax] > hi) return null;
+      continue;
+    }
+    let t1 = (lo - ro[ax]) / rd[ax];
+    let t2 = (hi - ro[ax]) / rd[ax];
+    let sign = -1;
+    if (t1 > t2) {
+      [t1, t2] = [t2, t1];
+      sign = 1;
+    }
+    if (t1 > tmin) {
+      tmin = t1;
+      n = { x: 0, y: 0, z: 0 };
+      n[ax] = sign;
+    }
+    tmax = Math.min(tmax, t2);
+    if (tmin > tmax) return null;
+  }
+  return tmin >= 0 ? { t: tmin, n } : null;
+}
+
+/** The driver's body: ragdoll frames while ragdolled, else the animated pose. */
+export function driverSkeleton(world: World): Skeleton {
+  const d = world.driver;
+  return d.ragdoll ? ragdollSkeleton(d.ragdoll) : forwardKinematics(d.pose, d.pos, d.yaw);
+}
+
+/** The driver's body as recorded in a frame (replay). */
+export function driverSkeletonFromFrame(fd: Frame['driver']): Skeleton {
+  return fd.ragdoll ? ragdollSkeleton(fd.ragdoll) : forwardKinematics(fd.pose, fd.pos, fd.yaw);
+}
+
+/** Door panels are this tall (matches the rendered door). */
+export const DOOR_HEIGHT = 2.05;
+
+/** Ray vs a vertical panel standing on segment a-b (XZ), from y = 0 to `h`. Either face counts. */
+function rayPanel(ro: Vec3, rd: Vec3, a: Vec3, b: Vec3, h: number): { t: number; n: Vec3 } | null {
+  const ex = b.x - a.x;
+  const ez = b.z - a.z;
+  let n = { x: -ez, y: 0, z: ex };
+  const nl = Math.hypot(n.x, n.z);
+  if (nl < 1e-9) return null;
+  n = { x: n.x / nl, y: 0, z: n.z / nl };
+  const den = rd.x * n.x + rd.z * n.z;
+  if (Math.abs(den) < 1e-9) return null;
+  const t = ((a.x - ro.x) * n.x + (a.z - ro.z) * n.z) / den;
+  if (t < 0) return null;
+  const p = at(ro, rd, t);
+  if (p.y < 0 || p.y > h) return null;
+  const k = ((p.x - a.x) * ex + (p.z - a.z) * ez) / (ex * ex + ez * ez);
+  if (k < 0 || k > 1) return null;
+  return { t, n: den > 0 ? { x: -n.x, y: 0, z: -n.z } : n };
+}
+
+/** True when nothing solid (walls, closed doors, furniture, cars) is between two points. People don't block. */
+export function lineOfSight(world: World, from: Vec3, to: Vec3): boolean {
+  const d = sub(to, from);
+  const dist = Math.hypot(d.x, d.y, d.z);
+  if (dist < 1e-6) return true;
+  const hit = raycast(world, from, d, dist, { driver: false, civilians: false });
+  return !hit || hit.dist >= dist - 0.05;
+}
+
+/** Casts against the driver's body parts, the level's colliders and the ground plane (y = 0). */
+export function raycast(
+  world: World,
+  origin: Vec3,
+  dir: Vec3,
+  maxDist: number,
+  opts: { driver?: boolean; civilians?: boolean } = {},
+): RayHit | null {
+  const rd = normalize(dir);
+  let best: RayHit | null = null;
+  const skel = driverSkeleton(world);
+  for (const v of opts.driver === false ? [] : hitVolumes(skel)) {
+    const t = rayCapsule(origin, rd, v.a, v.b, v.r);
+    if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
+    const p = at(origin, rd, t);
+    const n = normalize(sub(p, closestOnSegment(p, v.a, v.b)));
+    const j = skel[v.pivot];
+    best = { kind: 'driver', zone: v.zone, part: v.part, local: applyT(j.R, sub(p, j.p)), p, n, dist: t };
+  }
+  for (const c of opts.civilians === false ? [] : world.civilians) {
+    if (c.state === 'gone') continue;
+    for (const v of hitVolumes(forwardKinematics(c.pose, c.pos, c.yaw))) {
+      const t = rayCapsule(origin, rd, v.a, v.b, v.r);
+      if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
+      const p = at(origin, rd, t);
+      const n = normalize(sub(p, closestOnSegment(p, v.a, v.b)));
+      best = { kind: 'civilian', id: c.id, zone: v.zone, p, n, dist: t };
+    }
+  }
+  for (const c of levelGeometry(world.level).colliders) {
+    const r = rayBox(origin, rd, c.center, c.half);
+    if (!r || r.t > maxDist || (best && r.t >= best.dist)) continue;
+    best = { kind: 'world', p: at(origin, rd, r.t), n: r.n, dist: r.t, tag: c.tag };
+  }
+  (world.level.doors ?? []).forEach((def, i) => {
+    if (def.kind === 'gate') return; // bars: sight and bullets pass
+    const [a, b] = doorSegment(def, world.doors[i]?.angle ?? 0);
+    const r = rayPanel(origin, rd, a, b, DOOR_HEIGHT);
+    if (!r || r.t > maxDist || (best && r.t >= best.dist)) return;
+    best = { kind: 'world', p: at(origin, rd, r.t), n: r.n, dist: r.t, tag: `door:${def.id}` };
+  });
+  if (rd.y < -1e-9) {
+    const t = -origin.y / rd.y;
+    if (t >= 0 && t <= maxDist && (!best || t < best.dist))
+      best = { kind: 'world', p: at(origin, rd, t), n: { x: 0, y: 1, z: 0 }, dist: t, tag: 'ground' };
+  }
+  return best;
+}

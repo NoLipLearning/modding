@@ -1,0 +1,261 @@
+import * as THREE from 'three';
+import { clockStr, feet, type Freeze, type VideoPlan } from '@ci/director';
+import type { Review } from '@ci/sim';
+import { W, H } from '../render/renderer';
+import { DISPLAY, drawBodycamOverlay, drawCaptions, txt, wrapLines, type Caption } from '../hud/draw';
+
+export type OverlayState = {
+  phase: 'intro' | 'play' | 'outro';
+  t: number;
+  speed: number;
+  paused: boolean;
+  frozen: Freeze | null;
+  frozenEl: number;
+  orbit: boolean;
+  captions: Caption[];
+  plan: VideoPlan;
+  /** Orbit label for the suspect ("DRIVER", "SUSPECT"). */
+  suspect: string;
+  /** Whose bodycam this is, on a co-op recording (else the default unit). */
+  unit?: string;
+  review: Review;
+  recording: boolean;
+  camera: THREE.PerspectiveCamera;
+  handWorld: THREE.Vector3;
+  chestWorld: THREE.Vector3;
+  headWorld: THREE.Vector3;
+  officerChest: THREE.Vector3;
+  faceBlur: boolean;
+  /** One line under the title card: call type, place and time. */
+  caption: string;
+};
+
+const SEAL_GOLD = '#c9a85a';
+
+/** Said and shown only when the player has opted in to face blur. */
+export const FACE_OBSCURED = "The driver's face has been obscured.";
+
+function project(cam: THREE.PerspectiveCamera, p: THREE.Vector3): { x: number; y: number } | null {
+  const v = p.clone().project(cam);
+  if (v.z > 1) return null;
+  return { x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H };
+}
+
+/** Inverse of the shader's barrel lens, so circles land on the distorted image. */
+function throughLens(pt: { x: number; y: number }, k: number): { x: number; y: number } {
+  const a = W / H;
+  const x = (pt.x / W - 0.5) * a;
+  const y = 0.5 - pt.y / H;
+  let dx = x;
+  let dy = y;
+  for (let i = 0; i < 6; i++) {
+    const s = (1 + k * (dx * dx + dy * dy)) / (1 + k * 0.5);
+    dx = x / s;
+    dy = y / s;
+  }
+  return { x: (dx / a + 0.5) * W, y: (0.5 - dy) * H };
+}
+
+function drawSeal(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = SEAL_GOLD;
+  ctx.fillStyle = '#0d1424';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2 - Math.PI / 2;
+    const rr = i % 2 ? r * 0.86 : r;
+    ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.62, 0, 7);
+  ctx.stroke();
+  ctx.fillStyle = SEAL_GOLD;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+    const rr = i % 2 ? r * 0.2 : r * 0.46;
+    ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+const drawWatermark = (ctx: CanvasRenderingContext2D) =>
+  txt(ctx, 'GAME FOOTAGE — CRITICAL INCIDENT', 28, 40, 15, 'rgba(255,255,255,.85)');
+
+/** Pixelates the driver's head; true when it actually drew a block over it. */
+function pixelateHead(ctx: CanvasRenderingContext2D, s: OverlayState): boolean {
+  const pp = project(s.camera, s.headWorld);
+  if (!pp) return false;
+  const p = throughLens(pp, 0.42);
+  const dist = s.camera.position.distanceTo(s.headWorld);
+  if (dist < 0.3) return false;
+  const size = Math.min(
+    260,
+    Math.max(12, ((0.34 / dist) * (H / 2)) / Math.tan(THREE.MathUtils.degToRad(s.camera.fov / 2))),
+  );
+  const x0 = Math.round(p.x - size / 2);
+  const y0 = Math.round(p.y - size / 2);
+  const sz = Math.round(size);
+  if (x0 + sz < 0 || y0 + sz < 0 || x0 > W || y0 > H) return false;
+  const cx = Math.min(W - 1, Math.max(0, x0));
+  const cy = Math.min(H - 1, Math.max(0, y0));
+  const cw = Math.min(sz, W - cx);
+  const ch = Math.min(sz, H - cy);
+  if (cw < 1 || ch < 1) return false;
+  const img = ctx.getImageData(cx, cy, cw, ch);
+  const b = Math.max(4, Math.round(sz / 6));
+  for (let by = 0; by < ch; by += b)
+    for (let bx = 0; bx < cw; bx += b) {
+      const i = ((by + Math.min(b >> 1, ch - by - 1)) * cw + (bx + Math.min(b >> 1, cw - bx - 1))) * 4;
+      ctx.fillStyle = `rgb(${img.data[i]},${img.data[i + 1]},${img.data[i + 2]})`;
+      ctx.fillRect(cx + bx, cy + by, b, b);
+    }
+  return true;
+}
+
+function titleCard(ctx: CanvasRenderingContext2D, faceBlur: boolean, caption: string): void {
+  ctx.fillStyle = '#04060b';
+  ctx.fillRect(0, 0, W, H);
+  drawSeal(ctx, W / 2, 190, 70);
+  txt(ctx, 'HARLOW COUNTY POLICE DEPARTMENT', W / 2, 315, 34, '#f2f2f2', 'center', DISPLAY, '700');
+  txt(ctx, 'CRITICAL INCIDENT BRIEFING', W / 2, 352, 22, SEAL_GOLD, 'center', DISPLAY);
+  txt(ctx, caption, W / 2, 400, 18, '#cfd3da', 'center', '"Barlow",sans-serif', '500');
+  ctx.strokeStyle = '#ff5a4f';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(W / 2 - 300, 440, 600, faceBlur ? 96 : 64);
+  txt(
+    ctx,
+    'WARNING: THIS VIDEO CONTAINS GRAPHIC CONTENT',
+    W / 2,
+    478,
+    20,
+    '#ff7a70',
+    'center',
+    DISPLAY,
+    '700',
+  );
+  if (faceBlur) txt(ctx, FACE_OBSCURED, W / 2, 510, 16, '#d8d8d8', 'center', '"Barlow",sans-serif', '500');
+  txt(
+    ctx,
+    'Fictional agency. Footage generated from a game session.',
+    W / 2,
+    H - 120,
+    14,
+    'rgba(255,255,255,.55)',
+    'center',
+  );
+}
+
+function summaryCard(ctx: CanvasRenderingContext2D, s: OverlayState): void {
+  ctx.fillStyle = '#04060b';
+  ctx.fillRect(0, 0, W, H);
+  drawSeal(ctx, 120, 120, 46);
+  txt(ctx, 'INCIDENT SUMMARY', 190, 112, 34, '#f2f2f2', 'left', DISPLAY, '700');
+  txt(ctx, s.review.outcome.toUpperCase(), 190, 142, 18, SEAL_GOLD, 'left', DISPLAY);
+  let y = 220;
+  for (const line of s.plan.summary) {
+    for (const l of wrapLines(ctx, line, 980, 22)) {
+      ctx.font = '500 22px "Barlow",sans-serif';
+      ctx.fillStyle = '#e6e8ec';
+      ctx.textAlign = 'left';
+      ctx.fillText(l, 150, y);
+      y += 32;
+    }
+    y += 10;
+  }
+  const o = s.plan.shots.filter((x) => x.by === 'officer').length;
+  const d = s.plan.shots.filter((x) => x.by === 'driver').length;
+  txt(ctx, `ROUNDS FIRED — OFFICER: ${o}   DRIVER: ${d}`, 150, y + 20, 16, '#aab2c0');
+}
+
+function timeline(ctx: CanvasRenderingContext2D, s: OverlayState): void {
+  const x0 = 160;
+  const x1 = W - 160;
+  const y = 110;
+  ctx.fillStyle = 'rgba(0,0,0,.55)';
+  ctx.fillRect(x0 - 8, y - 12, x1 - x0 + 16, 20);
+  ctx.fillStyle = 'rgba(255,255,255,.25)';
+  ctx.fillRect(x0, y - 2, x1 - x0, 3);
+  const tx = (t: number) => x0 + (x1 - x0) * Math.min(1, Math.max(0, t / Math.max(s.plan.duration, 1)));
+  for (const sh of s.plan.shots) {
+    ctx.fillStyle = sh.by === 'officer' ? '#ffffff' : '#ff3b30';
+    ctx.fillRect(tx(sh.t) - 1.5, y - 9, 3, 16);
+  }
+  ctx.fillStyle = '#ffd34d';
+  ctx.fillRect(tx(s.t) - 2, y - 11, 4, 20);
+  txt(ctx, 'SHOTS', x0 - 14, y + 5, 12, '#ddd', 'right');
+}
+
+/** Draws the overlay; returns whether a face was pixelated this frame. */
+export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState): boolean {
+  let blurred = false;
+  if (s.phase === 'intro') titleCard(ctx, s.faceBlur, s.caption);
+  else if (s.phase === 'outro') summaryCard(ctx, s);
+  else {
+    if (!s.orbit) {
+      if (s.faceBlur) blurred = pixelateHead(ctx, s);
+      drawBodycamOverlay(ctx, s.t, s.plan.clock, s.unit);
+    }
+    drawCaptions(ctx, s.captions, s.t, H - 90);
+    const f = s.frozen;
+    if (f && !s.orbit) {
+      txt(ctx, '■ FREEZE FRAME', 28, 70, 15, '#ffd34d');
+      const target = f.target === 'hand' ? s.handWorld : f.target === 'chest' ? s.chestWorld : null;
+      const pp = target ? project(s.camera, target) : null;
+      if (target && pp) {
+        const p = throughLens(pp, 0.42);
+        const r =
+          Math.min(140, Math.max(26, 120 / s.camera.position.distanceTo(target))) *
+          (1 + 0.06 * Math.sin(s.frozenEl * 6));
+        ctx.strokeStyle = f.color;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, 7);
+        ctx.stroke();
+        txt(ctx, f.label, p.x, p.y - r - 14, 20, f.color, 'center', DISPLAY, '700');
+      } else txt(ctx, f.label, W / 2, 160, 26, f.color, 'center', DISPLAY, '700');
+    }
+    if (s.orbit && f?.orbit) {
+      txt(ctx, f.label, W / 2, 64, 20, '#9fd0ff', 'center', DISPLAY, '700');
+      const o = project(s.camera, s.officerChest);
+      const dd = project(s.camera, s.chestWorld);
+      if (o && dd) {
+        ctx.setLineDash([10, 8]);
+        ctx.strokeStyle = '#9fd0ff';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(o.x, o.y);
+        ctx.lineTo(dd.x, dd.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        txt(
+          ctx,
+          `${feet(f.orbit.dist)} FT`,
+          (o.x + dd.x) / 2,
+          (o.y + dd.y) / 2 - 12,
+          24,
+          '#ffffff',
+          'center',
+          DISPLAY,
+          '700',
+        );
+        txt(ctx, 'OFFICER', o.x, o.y - 30, 16, '#9fd0ff', 'center', DISPLAY, '700');
+        txt(ctx, s.suspect, dd.x, dd.y - 30, 16, '#ffd34d', 'center', DISPLAY, '700');
+      }
+    }
+    if (!f && s.speed > 1 && !s.paused) txt(ctx, `▶▶ ${s.speed}×`, 28, 70, 16, '#ffffff');
+    if (s.paused) txt(ctx, '❚❚ PAUSED', 28, 70, 16, '#ffffff');
+    timeline(ctx, s);
+    txt(ctx, clockStr(s.t, false, s.plan.clock), W - 34, 120, 13, 'rgba(255,255,255,.6)', 'right');
+  }
+  drawWatermark(ctx);
+  if (s.recording) txt(ctx, '● REC', W - 34, H - 34, 16, '#ff5a4f', 'right');
+  return blurred;
+}

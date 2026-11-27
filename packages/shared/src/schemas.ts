@@ -1,0 +1,450 @@
+import { z } from 'zod';
+import { SIM_EVENT_TYPES, type SimEventType } from './events';
+
+const Vec3S = z.object({ x: z.number(), y: z.number(), z: z.number() });
+const Aabb2S = z.object({ minX: z.number(), maxX: z.number(), minZ: z.number(), maxZ: z.number() });
+const BoxS = z.object({ center: Vec3S, half: Vec3S, tag: z.string() });
+const PropS = z.object({
+  /**
+   * `model` places a glTF from the city kit by name: `params.model` (see client `render/assets.ts`).
+   * `block` is a plain greybox box, `params` { w, h, d, color, glow? }, standing on `pos`.
+   */
+  kind: z.enum(['car', 'house', 'tree', 'streetlight', 'mailbox', 'trashcan', 'fence', 'model', 'block']),
+  id: z.string().optional(),
+  pos: Vec3S,
+  rotY: z.number().optional(),
+  scale: z.number().positive().optional(),
+  params: z.record(z.string(), z.unknown()).optional(),
+});
+
+/** A color as `#rrggbb` or a number (0xrrggbb). */
+const ColorS = z.union([z.number().int().min(0).max(0xffffff), z.string().regex(/^#[0-9a-fA-F]{6}$/)]);
+export type Color = z.infer<typeof ColorS>;
+/** Sky, fog and ambient light for a level. Defaults match the original night look. */
+const EnvS = z.object({
+  background: ColorS,
+  fog: z.object({ color: ColorS, density: z.number().min(0) }),
+  hemi: z.object({ sky: ColorS, ground: ColorS, intensity: z.number().min(0) }),
+  moon: z.object({ color: ColorS, intensity: z.number().min(0), pos: Vec3S }),
+});
+export type LevelEnv = z.infer<typeof EnvS>;
+/** A placed light. `strobe` lights are driven by the patrol car's light bar (`peak` is their on intensity). */
+const LightS = z.object({
+  id: z.string(),
+  kind: z.enum(['point', 'spot']),
+  color: ColorS,
+  intensity: z.number().min(0),
+  range: z.number().positive(),
+  pos: Vec3S,
+  target: Vec3S.optional(),
+  angle: z.number().positive().optional(),
+  penumbra: z.number().min(0).max(1).optional(),
+  shadow: z.boolean().optional(),
+  strobe: z.enum(['red', 'blue']).optional(),
+  peak: z.number().min(0).optional(),
+});
+export type LevelLight = z.infer<typeof LightS>;
+
+export const SurfaceS = z.enum(['grass', 'road', 'gravel', 'concrete', 'wood', 'carpet', 'tile']);
+export type Surface = z.infer<typeof SurfaceS>;
+
+const XZ = z.object({ x: z.number(), z: z.number() });
+/**
+ * A gap in a wall, `at` metres from the wall's `from` end. Doors and gaps leave the wall open up
+ * to `top`; windows keep it closed to walking but let sight and bullets through between `sill` and `top`.
+ */
+const OpeningS = z.object({
+  at: z.number().min(0),
+  width: z.number().positive(),
+  kind: z.enum(['door', 'gap', 'window']),
+  sill: z.number().min(0).optional(),
+  top: z.number().positive().optional(),
+});
+/** A straight wall, along X or along Z (from and to share one coordinate). */
+const WallS = z
+  .object({
+    from: XZ,
+    to: XZ,
+    thick: z.number().positive().optional(),
+    height: z.number().positive().optional(),
+    openings: z.array(OpeningS).optional(),
+    color: ColorS.optional(),
+  })
+  .refine((w) => w.from.x === w.to.x || w.from.z === w.to.z, 'walls must run along X or Z');
+export const FURNITURE_KINDS = [
+  'sofa',
+  'armchair',
+  'table',
+  'chair',
+  'bed',
+  'counter',
+  'fridge',
+  'stove',
+  'tv',
+  'shelf',
+  'dresser',
+  'toilet',
+  'bathtub',
+  'sink',
+] as const;
+const FurnitureS = z.object({
+  kind: z.enum(FURNITURE_KINDS),
+  pos: Vec3S,
+  /** Turns in quarter turns only (0, ±π/2, π); anything else is rounded to the nearest. */
+  rotY: z.number().optional(),
+  color: ColorS.optional(),
+});
+/** Rooms, walls, floors and furniture of a building's inside (Phase 2 interior kit). */
+const InteriorS = z.object({
+  /** Ceiling height for walls that don't set their own. */
+  height: z.number().positive(),
+  ceiling: z.boolean(),
+  walls: z.array(WallS),
+  floors: z.array(
+    z.object({
+      area: Aabb2S,
+      kind: z.enum(['wood', 'carpet', 'tile', 'concrete']),
+      color: ColorS.optional(),
+    }),
+  ),
+  /** Named areas for room clearing; a room can be several boxes (an L-shaped hall). */
+  rooms: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      areas: z.array(Aabb2S).min(1),
+      /** False for places the officer passes through but doesn't clear (a building hallway). */
+      clearable: z.boolean().optional(),
+      /** Only counts for room clearing while a call runs at this site (a placed building's rooms). */
+      site: z.string().optional(),
+    }),
+  ),
+  furniture: z.array(FurnitureS),
+});
+export type Interior = z.infer<typeof InteriorS>;
+export type Wall = z.infer<typeof WallS>;
+export type Furniture = z.infer<typeof FurnitureS>;
+export type FurnitureKind = (typeof FURNITURE_KINDS)[number];
+
+/** Current level file version. Older files are upgraded by `loadLevel`. */
+export const LEVEL_VERSION = 1;
+
+export const LevelSchema = z.object({
+  version: z.literal(LEVEL_VERSION).optional(),
+  id: z.string(),
+  bounds: Aabb2S,
+  solids: z.array(Aabb2S),
+  colliders: z.array(BoxS),
+  props: z.array(PropS),
+  /** Hinged doors and gates: closed along +X from the hinge when rotY is 0 (axis-aligned only). */
+  doors: z
+    .array(
+      z.object({
+        id: z.string(),
+        hinge: Vec3S,
+        width: z.number().positive(),
+        rotY: z.number(),
+        openAngle: z.number(),
+        open: z.boolean().optional(),
+        kind: z.enum(['door', 'gate']).optional(),
+        /** Locked doors don't open with X; a kick breaks them open. */
+        locked: z.boolean().optional(),
+      }),
+    )
+    .optional(),
+  /** Named spots. Only `playerStart` is required; incidents name the others they use. */
+  points: z.object({ playerStart: Vec3S }).catchall(Vec3S),
+  /**
+   * Incident sites: places a call can happen, tagged with the kinds of incident they fit.
+   * A site's `points` override the level's points of the same name while a call runs there.
+   */
+  sites: z
+    .array(
+      z.object({
+        id: z.string(),
+        kinds: z.array(z.string()).min(1),
+        points: z.record(z.string(), Vec3S).optional(),
+        /** Which way the scene faces (a stopped car's heading); people in it start turned this way. */
+        yaw: z.number().optional(),
+        /**
+         * Things that are only there while a call runs at this site: the suspect's car and your
+         * patrol car behind it, their collision, the light bar, a placed building's lamps.
+         */
+        adds: z
+          .object({
+            props: z.array(PropS),
+            solids: z.array(Aabb2S),
+            colliders: z.array(BoxS),
+            lights: z.array(LightS),
+          })
+          .partial()
+          .optional(),
+      }),
+    )
+    .optional(),
+  env: EnvS.optional(),
+  /** Ground materials for footsteps; first area that contains the point wins, else grass. */
+  surfaces: z.array(z.object({ kind: SurfaceS, area: Aabb2S })).optional(),
+  lights: z.array(LightS).optional(),
+  /** What's drawn under everything: the original roadside scene (default) or a plain lot. */
+  ground: z.enum(['route', 'plain']).optional(),
+  interior: InteriorS.optional(),
+  /**
+   * Buildings copied in from other level files, moved by `at`: their walls, rooms, furniture,
+   * doors, collision and lamps, with each of their sites becoming a site here named by `id`.
+   * Expanded when the content catalog is built (see `placeBuildings`).
+   */
+  place: z.array(z.object({ id: z.string(), level: z.string(), at: XZ })).optional(),
+  /** Loops that ambient traffic drives, in its lane, point to point (patrol map). */
+  routes: z.array(z.object({ id: z.string(), points: z.array(XZ).min(2) })).optional(),
+  /** Loops that pedestrians walk, along the sidewalks (patrol map). */
+  walks: z.array(z.object({ id: z.string(), points: z.array(XZ).min(2) })).optional(),
+});
+
+const Range = z.tuple([z.number(), z.number()]);
+export const TALK_IDS = ['license', 'weapons', 'whose', 'calm', 'explain', 'arrest'] as const;
+export const RADIO_IDS = ['backup', 'plate', 'ems', 'shotsFired'] as const;
+const Intent = z.enum(['fight', 'comply', 'flee']);
+const TwistIdS = z.enum(['waistband', 'pullAway', 'boltPatdown', 'fakeSurrender', 'stall', 'liesCar']);
+
+/**
+ * A mission condition, as data. Checked every tick against the world and its event log.
+ * `event` matches a logged event by type, optionally by its fields (`where`) and how many times (`count`).
+ */
+export type Condition =
+  | { event: SimEventType; where?: Record<string, string | number | boolean>; count?: number }
+  | { after: number }
+  | { state: string[] }
+  | { near: string; radius: number }
+  | { flag: string }
+  | { all: Condition[] }
+  | { any: Condition[] }
+  | { not: Condition };
+const Prim = z.union([z.string(), z.number(), z.boolean()]);
+export const ConditionSchema: z.ZodType<Condition> = z.lazy(() =>
+  z.union([
+    z
+      .object({
+        event: z.enum(SIM_EVENT_TYPES),
+        where: z.record(z.string(), Prim).optional(),
+        count: z.number().int().min(1).optional(),
+      })
+      .strict(),
+    z.object({ after: z.number().min(0) }).strict(),
+    z.object({ state: z.array(z.string()).min(1) }).strict(),
+    z.object({ near: z.string(), radius: z.number().positive() }).strict(),
+    z.object({ flag: z.string() }).strict(),
+    z.object({ all: z.array(ConditionSchema).min(1) }).strict(),
+    z.object({ any: z.array(ConditionSchema).min(1) }).strict(),
+    z.object({ not: ConditionSchema }).strict(),
+  ]),
+);
+/** What a trigger does when its condition first holds. */
+export const ActionSchema = z.union([
+  z.object({ radio: z.string() }).strict(),
+  z.object({ say: z.object({ who: z.enum(['dispatch', 'officer', 'driver']), text: z.string() }) }).strict(),
+  z.object({ flag: z.string() }).strict(),
+  z.object({ end: z.number().min(0), reason: z.string() }).strict(),
+]);
+export type Action = z.infer<typeof ActionSchema>;
+export const ObjectiveSchema = z.object({
+  id: z.string(),
+  text: z.string(),
+  done: ConditionSchema,
+  failed: ConditionSchema.optional(),
+  /** Optional objectives are shown but never count as failed when the call ends. */
+  optional: z.boolean().optional(),
+});
+export type Objective = z.infer<typeof ObjectiveSchema>;
+export const TriggerSchema = z.object({
+  id: z.string(),
+  when: ConditionSchema,
+  do: z.array(ActionSchema).min(1),
+});
+export type Trigger = z.infer<typeof TriggerSchema>;
+
+export const CIVILIAN_BEHAVIORS = ['calm', 'panic', 'freeze', 'film', 'refuse'] as const;
+const CivBehaviorS = z.enum(CIVILIAN_BEHAVIORS);
+export type CivilianBehavior = z.infer<typeof CivBehaviorS>;
+const HexS = z.number().int().min(0).max(0xffffff);
+/**
+ * A bystander, victim or witness. How they act is rolled from `odds` (or pinned to `asHappened`):
+ * calm (does what you say), panic (runs for the exit when things get loud), freeze (hands up, stays
+ * put), film (records you, slow to leave), refuse (argues, won't leave until told several times).
+ */
+export const CivilianSchema = z.object({
+  id: z.string(),
+  /** Shown in captions and the review ("Neighbor", "Caller"). */
+  name: z.string(),
+  /** Level point they start at, and the one they walk to when told to leave. */
+  start: z.string(),
+  exit: z.string(),
+  odds: z
+    .partialRecord(CivBehaviorS, z.number().min(0))
+    .refine((o) => Math.abs(Object.values(o).reduce((a, b) => a + b, 0) - 1) < 1e-6, 'odds must sum to 1'),
+  asHappened: CivBehaviorS,
+  look: z.object({ skin: HexS, top: HexS, bottom: HexS, hair: HexS }).optional(),
+});
+export type CivilianDef = z.infer<typeof CivilianSchema>;
+
+export const IncidentSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  /** Order on the mission select (Mission 01, 02...). */
+  mission: z.number().int().positive(),
+  /** The kind of place the call needs; any level site tagged with it can host the call. */
+  site: z.object({ kind: z.string() }),
+  /** Local time the call starts, "HH:MM:SS", for the camera clock and narration (default 02:14:07). */
+  clock: z
+    .string()
+    .regex(/^\d{1,2}:\d{2}(:\d{2})?$/)
+    .optional(),
+  /** The hand-built level the story mission plays in. */
+  level: z.string(),
+  /** The briefing card: call details rows, and the one-line caption on the incident video's title card. */
+  briefing: z.object({
+    rows: z.array(z.object({ k: z.string(), v: z.string() })).min(1),
+    caption: z.string(),
+  }),
+  roles: z.object({
+    /**
+     * The call's main suspect. `seat`: point they start at (default `driverSeat`).
+     * `onFoot`: starts standing at that point instead of sitting in a car (no exit, no car orders).
+     */
+    driver: z.object({
+      exitAfter: Range,
+      seat: z.string().optional(),
+      onFoot: z.boolean().optional(),
+      /** Caption and review name for the suspect (default "Driver"). */
+      label: z.string().optional(),
+      /** Level point a fleeing suspect runs for, around walls; reaching it is an escape. */
+      fleeTo: z.string().optional(),
+      /** On-foot suspects only: the call's beats start when he first sees the officer, not at the start. */
+      onSight: z.boolean().optional(),
+      /** Dispatch line when the suspect gets away. */
+      escapeRadio: z.string().optional(),
+    }),
+    /** `start`: level point the officer starts at (default `playerStart`). */
+    officer: z.object({ start: z.string().optional() }).optional(),
+  }),
+  intents: z
+    .object({ fight: z.number().min(0), comply: z.number().min(0), flee: z.number().min(0) })
+    .refine((o) => Math.abs(o.fight + o.comply + o.flee - 1) < 1e-6, 'intent odds must sum to 1'),
+  asHappened: z.object({ intent: Intent, twists: z.array(TwistIdS).optional() }),
+  /** Ways the call can go sideways; up to `maxTwists` are rolled secretly at the start. */
+  twists: z
+    .array(z.object({ id: TwistIdS, odds: z.number().min(0).max(1), intents: z.array(Intent) }))
+    .optional(),
+  maxTwists: z.number().int().min(0).optional(),
+  beats: z.array(
+    z.object({
+      id: z.literal('reach'),
+      after: Range,
+      requires: z.object({ states: z.array(z.string()), maxCompliance: z.number() }),
+    }),
+  ),
+  reachItem: z.object({
+    fight: z.enum(['gun', 'knife']),
+    comply: z.literal('phone'),
+    flee: z.literal('phone'),
+  }),
+  dispatch: z.array(z.object({ at: z.number(), text: z.string() })),
+  /** Questions and radio calls offered on the wheel for this call (default: all). */
+  /** What the officer says for a wheel command on this call, by command id (others keep their usual words). */
+  commandText: z.record(z.string(), z.string()).optional(),
+  /** The suspect's lines for this call, by moment (any left out use the traffic-stop lines). */
+  lines: z
+    .partialRecord(
+      z.enum([
+        'agit',
+        'gunOut',
+        'reach',
+        'recording',
+        'stall',
+        'refuse',
+        'yelled',
+        'calmOk',
+        'calmMeh',
+        'explainOk',
+        'explainNo',
+      ]),
+      z.array(z.string()).min(1),
+    )
+    .optional(),
+  talk: z.array(z.enum(TALK_IDS)).min(1).optional(),
+  radio: z.array(z.enum(RADIO_IDS)).min(1).optional(),
+  /** Other people at the call. */
+  civilians: z.array(CivilianSchema).optional(),
+  /** What the officer is asked to do; shown on the HUD and graded on the review. */
+  objectives: z.array(ObjectiveSchema).optional(),
+  /** Scripted reactions: when the condition first holds, run the actions once. */
+  triggers: z.array(TriggerSchema).optional(),
+  intro: z.string(),
+});
+
+export const RagdollStyleSchema = z.object({
+  impulse: z.number(),
+  gravity: z.number(),
+  damping: z.number(),
+  limitLoose: z.number(),
+  bounce: z.number(),
+  spin: z.number(),
+  twitch: z.number(),
+  stiffDuration: z.number(),
+  maxSpeed: z.number(),
+  /** Chance (0-1) that a hit gets an over-the-top reaction. */
+  dramaChance: z.number().min(0).max(1),
+  /** Impulse multiplier for an over-the-top reaction. */
+  dramaBoost: z.number().min(1),
+});
+
+export const RagdollStylesSchema = z.object({
+  realistic: RagdollStyleSchema,
+  floppy: RagdollStyleSchema,
+  ridiculous: RagdollStyleSchema,
+});
+
+const Pair = z.tuple([z.number(), z.number()]);
+/** Weapon and equipment numbers, as data (content/equipment/*.json). */
+export const EquipmentSchema = z.object({
+  pistol: z.object({
+    magSize: z.number().int().positive(),
+    mags: z.number().int().min(0),
+    fireInterval: z.number().positive(),
+    reloadTime: z.number().positive(),
+    reloadReadyAt: z.number().positive(),
+    spreadHip: z.number().min(0),
+    spreadAim: z.number().min(0),
+    spreadMove: z.number().min(0),
+    range: z.number().positive(),
+    damage: z.object({ head: z.number(), torso: z.number(), arm: z.number(), leg: z.number() }),
+  }),
+  taser: z.object({
+    spareCartridges: z.number().int().min(0),
+    range: z.number().positive(),
+    fireInterval: z.number().positive(),
+    reloadTime: z.number().positive(),
+    reloadReadyAt: z.number().positive(),
+    tasedFor: z.number().positive(),
+  }),
+  suspectPistol: z.object({
+    damage: Pair,
+    fireInterval: Pair,
+    baseHit: z.number(),
+    hitFalloff: z.number(),
+    movingPenalty: z.number(),
+    crouchPenalty: z.number(),
+    hitRange: Pair,
+  }),
+});
+export type Equipment = z.infer<typeof EquipmentSchema>;
+
+export type RagdollStyle = z.infer<typeof RagdollStyleSchema>;
+export type RagdollStyleName = keyof z.infer<typeof RagdollStylesSchema>;
+export type Aabb2 = z.infer<typeof Aabb2S>;
+export type Box = z.infer<typeof BoxS>;
+export type Prop = z.infer<typeof PropS>;
+export type Level = z.infer<typeof LevelSchema>;
+export type Incident = z.infer<typeof IncidentSchema>;
+export type Site = NonNullable<Level['sites']>[number];
+export type Intent = z.infer<typeof Intent>;

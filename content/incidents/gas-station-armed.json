@@ -1,0 +1,240 @@
+{
+  "id": "gas-station-armed",
+  "title": "Armed man at the gas station",
+  "mission": 3,
+  "site": {
+    "kind": "gasStation"
+  },
+  "clock": "23:52:40",
+  "level": "neighborhood",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "23:52 · Night shift"
+      },
+      {
+        "k": "Location",
+        "v": "Quik Fuel on Alder St"
+      },
+      {
+        "k": "Caller",
+        "v": "Clerk reports a man showing a handgun at the counter"
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup is six minutes out."
+      }
+    ],
+    "caption": "An armed man inside the station, the clerk still behind the counter."
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [
+        0,
+        0
+      ],
+      "seat": "suspectStart",
+      "label": "Suspect",
+      "onFoot": true,
+      "fleeTo": "backYard",
+      "onSight": true,
+      "escapeRadio": "Unit 12, copy, suspect ran out behind the station. Units are checking the lot."
+    }
+  },
+  "intents": {
+    "fight": 0.35,
+    "comply": 0.4,
+    "flee": 0.25
+  },
+  "asHappened": {
+    "intent": "fight",
+    "twists": []
+  },
+  "twists": [
+    {
+      "id": "fakeSurrender",
+      "odds": 0.3,
+      "intents": [
+        "fight"
+      ]
+    },
+    {
+      "id": "stall",
+      "odds": 0.25,
+      "intents": [
+        "fight",
+        "comply",
+        "flee"
+      ]
+    }
+  ],
+  "maxTwists": 1,
+  "beats": [
+    {
+      "id": "reach",
+      "after": [
+        12,
+        17
+      ],
+      "requires": {
+        "states": [
+          "standing",
+          "hands_up"
+        ],
+        "maxCompliance": 70
+      }
+    }
+  ],
+  "reachItem": {
+    "fight": "gun",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1,
+      "text": "Unit 12, armed subject at the Quik Fuel on Alder. Clerk says he showed a handgun."
+    }
+  ],
+  "lines": {
+    "agit": [
+      "Back up! I'm not doing this!"
+    ]
+  },
+  "civilians": [
+    {
+      "id": "clerk",
+      "name": "Clerk",
+      "start": "clerkStart",
+      "exit": "storeExit",
+      "odds": {
+        "calm": 0.4,
+        "freeze": 0.4,
+        "panic": 0.2
+      },
+      "asHappened": "freeze"
+    }
+  ],
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Make contact with the suspect",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "victim-clerk",
+      "text": "Get the clerk out of the store",
+      "done": {
+        "event": "civilianLeft",
+        "where": {
+          "id": "clerk"
+        }
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "clerk"
+        }
+      }
+    },
+    {
+      "id": "custody",
+      "text": "Take the suspect into custody",
+      "done": {
+        "event": "cuffed"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "search",
+      "text": "Pat him down for weapons",
+      "optional": true,
+      "done": {
+        "event": "search"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "radio-90",
+      "when": {
+        "all": [
+          {
+            "after": 90
+          },
+          {
+            "not": {
+              "event": "end"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "radio": "Unit 14 is two minutes out."
+        }
+      ]
+    }
+  ],
+  "intro": "\"Harlow County Police Department. Critical incident briefing. ...\""
+}

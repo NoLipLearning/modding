@@ -1,0 +1,122 @@
+import type { Intent, SimEvent, Site } from '@ci/shared';
+import type { Frame, Officer, World } from './types';
+
+export type Recording = {
+  seed: number;
+  incidentId: string;
+  /** Level and site the call ran in (missing in older recordings, which are all route9). */
+  levelId?: string;
+  siteId?: string;
+  /** The site itself when it was made on the spot (an on-view stop), since the level doesn't list it. */
+  site?: Site;
+  frames: Frame[];
+  events: SimEvent[];
+  duration: number;
+  /** The driver's intent as rolled at the start (it can change mid-call, e.g. after surrendering). */
+  intent: Intent;
+  aided: boolean;
+  /** Twists rolled for this run (empty for older recordings). */
+  twists?: string[];
+  /** The scenario's objectives (missing in older recordings). Their outcomes are in `events`. */
+  objectives?: { id: string; text: string; optional?: boolean }[];
+  /** The call's civilians, same order as each frame's `civilians` (missing in older recordings). */
+  civilians?: { id: string; name: string }[];
+  /** What a suspect who means to fight reaches for, and what the review calls him (missing in older recordings: gun, Driver). */
+  weapon?: 'gun' | 'knife';
+  suspect?: string;
+  /** Call start time, "HH:MM:SS" (missing: the default 02:14:07). */
+  clock?: string;
+  /** Officer names on a co-op call, host first; frame `others` follow this order after the host. */
+  officers?: string[];
+};
+
+function officerFrame(o: Officer): Frame['officer'] {
+  return {
+    pos: { ...o.pos },
+    vel: { ...o.vel },
+    yaw: o.yaw,
+    pitch: o.pitch,
+    crouch: o.crouch,
+    weapon: o.alive ? o.weapon : 0,
+    aimBlend: o.aimBlend,
+    recoil: o.recoil,
+    fl: o.fl,
+    alive: o.alive,
+    hp: o.hp,
+    lean: o.lean,
+    ...(o.seated ? { seated: true } : {}),
+  };
+}
+
+export function recordFrame(world: World): void {
+  const o = world.officers[0] ?? world.officer;
+  const d = world.driver;
+  world.frames.push({
+    t: world.t,
+    officer: officerFrame(o),
+    ...(world.officers.length > 1 ? { others: world.officers.slice(1).map(officerFrame) } : {}),
+    driver: {
+      pos: { ...d.pos },
+      yaw: d.yaw,
+      pose: d.pose.slice(),
+      gunOut: d.gunOut,
+      knifeOut: d.knifeOut,
+      phoneOut: d.phoneOut,
+      doorAngle: d.doorAngle,
+      ragdoll: d.ragdoll ? Array.from(d.ragdoll.pos) : null,
+    },
+    groundGun: { ...world.groundGun, pos: { ...world.groundGun.pos } },
+    doors: world.doors.map((d) => d.angle),
+    ...(world.cars.length
+      ? {
+          cars: world.cars.map((c) => ({
+            pos: { ...c.pos },
+            yaw: c.yaw,
+            lights: c.lights,
+            siren: c.siren,
+            speed: c.speed,
+            police: c.police,
+            ...(c.color !== undefined ? { color: c.color } : {}),
+          })),
+        }
+      : {}),
+    ...(world.walkers.length
+      ? { walkers: world.walkers.map((w) => ({ pos: { ...w.pos }, yaw: w.yaw, phase: w.phase })) }
+      : {}),
+    civilians: world.civilians.map((c) => ({
+      pos: { ...c.pos },
+      yaw: c.yaw,
+      pose: c.pose.slice(),
+      phone: c.phoneOut,
+      gone: c.state === 'gone',
+    })),
+  });
+}
+
+export function toRecording(world: World): Recording {
+  const last = world.frames[world.frames.length - 1];
+  return {
+    seed: world.seed,
+    incidentId: world.incident.id,
+    levelId: world.level.id,
+    ...(world.site ? { siteId: world.site.id } : {}),
+    ...(world.opts.siteDef ? { site: world.opts.siteDef } : {}),
+    frames: world.frames,
+    events: world.events,
+    duration: last ? last.t : 0,
+    intent: world.intent0,
+    aided: world.driver.aided,
+    twists: [...world.twists],
+    objectives: (world.incident.objectives ?? []).map(({ id, text, optional }) => ({ id, text, optional })),
+    civilians: world.civilians.map(({ id, name }) => ({ id, name })),
+    weapon: world.incident.reachItem.fight,
+    suspect: world.incident.roles.driver.label ?? 'Driver',
+    ...(world.incident.clock ? { clock: world.incident.clock } : {}),
+    ...(world.officers.length > 1 ? { officers: world.officers.map((o, i) => officerName(o, i)) } : {}),
+  };
+}
+
+/** An officer's call sign: its name, or "Unit N" by position. */
+export function officerName(o: Officer, i: number): string {
+  return o.name ?? `Unit ${i + 1}`;
+}

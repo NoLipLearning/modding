@@ -1,0 +1,292 @@
+import {
+  CIVILIAN_BEHAVIORS,
+  damp,
+  dist2d,
+  wrapAngle,
+  type CivilianBehavior,
+  type CivilianDef,
+  type OrderId,
+  type Vec3,
+  type Zone,
+} from '@ci/shared';
+import { POSES } from '../skeleton';
+import { lineOfSight } from '../raycast';
+import { findPath } from '../nav';
+import { walkStep } from '../walk';
+import { pointAt } from '../points';
+import { DT, type Civilian, type CivState, type World } from '../types';
+import { CIV_LINES } from './lines';
+
+const RADIUS = 0.28;
+const WALK = 1.35;
+const RUN = 3.6;
+/** Times an order must be given before a reluctant civilian obeys. */
+const NEEDS: Record<CivilianBehavior, number> = { calm: 1, panic: 1, freeze: 1, film: 2, refuse: 3 };
+
+function rollBehavior(world: World, def: CivilianDef): CivilianBehavior {
+  if (world.opts.driverMode === 'asHappened') return def.asHappened;
+  let r = world.rng.next();
+  for (const b of CIVILIAN_BEHAVIORS) {
+    const p = def.odds[b] ?? 0;
+    if (r < p) return b;
+    r -= p;
+  }
+  return def.asHappened;
+}
+
+/** Builds the call's civilians and logs how each one was rolled. */
+export function createCivilians(world: World): Civilian[] {
+  return (world.incident.civilians ?? []).map((def) => {
+    const p = pointAt(world, def.start);
+    if (!p) throw new Error(`level ${world.level.id} has no point "${def.start}" for civilian ${def.id}`);
+    if (!pointAt(world, def.exit))
+      throw new Error(`level ${world.level.id} has no point "${def.exit}" for civilian ${def.id}`);
+    const behavior = rollBehavior(world, def);
+    world.events.push({ t: 0, type: 'civilian', id: def.id, behavior });
+    const pose = POSES.idle;
+    return {
+      id: def.id,
+      name: def.name,
+      behavior,
+      state: 'idle' as CivState,
+      t: 0,
+      pos: { ...p },
+      yaw: 0,
+      hp: 100,
+      pose: pose.slice(),
+      blend: pose.slice(),
+      path: [],
+      goal: null,
+      told: {},
+      scared: false,
+      phoneOut: false,
+      speakAt: 0,
+      runPhase: 0,
+    };
+  });
+}
+
+export const civGone = (c: Civilian) => c.state === 'gone';
+export const civActive = (c: Civilian) => c.state !== 'gone' && c.state !== 'down';
+
+export function civSay(world: World, c: Civilian, text: string, force = false): void {
+  if (!force && world.t < c.speakAt) return;
+  c.speakAt = world.t + 3 + world.rng.range(0, 2);
+  world.events.push({ t: world.t, type: 'speak', who: 'civilian', civ: c.id, text });
+}
+
+function setState(c: Civilian, s: CivState): void {
+  if (c.state === s) return;
+  c.state = s;
+  c.t = 0;
+}
+
+/** Starts walking (or running) to a point along a path around walls; returns false if there's no way. */
+function walkTo(world: World, c: Civilian, to: Vec3, goal: Civilian['goal']): boolean {
+  const path = findPath(world.level, c.pos, to);
+  if (!path) return false;
+  c.path = path;
+  c.goal = goal;
+  setState(c, 'walk');
+  c.phoneOut = false;
+  return true;
+}
+
+function frightened(world: World, c: Civilian): boolean {
+  const now = world.events.filter((e) => e.t >= world.t - DT / 2);
+  if (now.some((e) => e.type === 'shot' || e.type === 'taser' || (e.type === 'door' && e.how === 'kick')))
+    return true;
+  const d = world.driver;
+  return (
+    (d.gunOut || d.knifeOut) &&
+    dist2d(c.pos, d.pos) < 10 &&
+    lineOfSight(world, { ...c.pos, y: 1.5 }, { ...d.pos, y: 1.3 })
+  );
+}
+
+function onScared(world: World, c: Civilian): void {
+  c.scared = true;
+  civSay(world, c, world.rng.pick(CIV_LINES.scared[c.behavior]), true);
+  if (c.state === 'walk' && c.goal === 'leave') return;
+  switch (c.behavior) {
+    case 'panic': {
+      const exit = pointAt(world, world.incident.civilians!.find((d) => d.id === c.id)!.exit)!;
+      if (!walkTo(world, c, exit, 'flee')) setState(c, 'cower');
+      break;
+    }
+    case 'film':
+      break; // keeps filming
+    case 'refuse':
+      setState(c, 'handsUp');
+      break;
+    default:
+      setState(c, 'cower');
+  }
+}
+
+/** One tick for every civilian: react, walk, pose. */
+export function updateCivilians(world: World): void {
+  for (const c of world.civilians) {
+    c.t += DT;
+    if (c.state === 'gone') continue;
+    if (c.state !== 'down' && !c.scared && frightened(world, c)) onScared(world, c);
+    const o = world.officer;
+    const toOfficer = Math.atan2(o.pos.x - c.pos.x, o.pos.z - c.pos.z);
+    const near = dist2d(o.pos, c.pos) < 9 && o.alive;
+    let target = POSES.idle;
+    let yawT = c.yaw;
+    switch (c.state) {
+      case 'idle':
+        if (near) yawT = toOfficer;
+        if (near && c.behavior === 'film' && !c.scared) {
+          setState(c, 'film');
+          c.phoneOut = true;
+        } else if (near && c.behavior === 'refuse' && !c.scared) setState(c, 'argue');
+        if (near && world.rng.next() < DT * 0.12)
+          civSay(world, c, world.rng.pick(CIV_LINES.idle[c.behavior]));
+        break;
+      case 'film':
+      case 'argue':
+        target = c.state === 'film' ? POSES.holdPhone : POSES.agitated;
+        yawT = toOfficer;
+        if (near && world.rng.next() < DT * 0.2) civSay(world, c, world.rng.pick(CIV_LINES.idle[c.behavior]));
+        break;
+      case 'handsUp':
+        target = POSES.handsUp;
+        yawT = toOfficer;
+        break;
+      case 'cower':
+      case 'kneel':
+        target = POSES.kneel;
+        if (c.state === 'cower') target = mix(POSES.kneel, POSES.handsUp, 0.55);
+        yawT = toOfficer;
+        break;
+      case 'down':
+        target = POSES.down;
+        break;
+      case 'walk':
+        target = c.goal === 'flee' ? POSES.run : POSES.idle;
+        yawT = stepAlong(world, c, c.goal === 'flee' ? RUN : WALK);
+        break;
+    }
+    c.yaw = wrapAngle(c.yaw + wrapAngle(yawT - c.yaw) * (1 - Math.exp(-6 * DT)));
+    for (let i = 0; i < target.length; i++) c.blend[i] = damp(c.blend[i] ?? 0, target[i] ?? 0, 7, DT);
+    const out = c.blend.slice();
+    if (c.state === 'walk') {
+      const amp = c.goal === 'flee' ? 0.9 : 0.45;
+      const s = Math.sin(c.runPhase);
+      out[12]! += s * amp;
+      out[14]! -= s * amp;
+      out[6]! -= s * amp * 0.8;
+      out[9]! += s * amp * 0.8;
+    }
+    c.pose = out;
+  }
+}
+
+/** Blend of two poses. */
+const mix = (a: readonly number[], b: readonly number[], k: number) =>
+  a.map((v, i) => v + ((b[i] ?? 0) - v) * k);
+
+/** Walks along the path; opens closed (unlocked) doors in the way. Returns the facing to turn to. */
+function stepAlong(world: World, c: Civilian, speed: number): number {
+  if (!c.path.length) return arrive(world, c);
+  const { yaw } = walkStep(world, c.pos, c.path, speed, RADIUS);
+  c.runPhase += DT * (speed > 2 ? 11 : 7);
+  return yaw;
+}
+
+function arrive(world: World, c: Civilian): number {
+  const goal = c.goal;
+  c.goal = null;
+  if (goal === 'leave' || goal === 'flee') {
+    setState(c, 'gone');
+    world.events.push({ t: world.t, type: 'civilianLeft', id: c.id });
+  } else setState(c, 'idle');
+  return c.yaw;
+}
+
+/** An order aimed at a civilian. Reluctant people need telling more than once. */
+export function civilianOrder(world: World, c: Civilian, id: OrderId): void {
+  if (!civActive(c)) return;
+  const n = (c.told[id] = (c.told[id] ?? 0) + 1);
+  const ok = n >= NEEDS[c.behavior] || (c.scared && c.behavior !== 'refuse');
+  const def = world.incident.civilians!.find((d) => d.id === c.id)!;
+  const o = world.officer;
+  switch (id) {
+    case 'leave':
+    case 'comeHere': {
+      if (!ok) {
+        civSay(
+          world,
+          c,
+          world.rng.pick(id === 'leave' && c.behavior === 'refuse' ? CIV_LINES.refuseLeave : CIV_LINES.stall),
+          true,
+        );
+        return;
+      }
+      const to =
+        id === 'leave'
+          ? pointAt(world, def.exit)!
+          : (() => {
+              // Stop a step short of the officer, on their side.
+              const dx = c.pos.x - o.pos.x;
+              const dz = c.pos.z - o.pos.z;
+              const l = Math.hypot(dx, dz) || 1;
+              return { x: o.pos.x + (dx / l) * 1.2, y: 0, z: o.pos.z + (dz / l) * 1.2 };
+            })();
+      if (walkTo(world, c, to, id === 'leave' ? 'leave' : 'come'))
+        civSay(world, c, world.rng.pick(id === 'leave' ? CIV_LINES.comply : CIV_LINES.come), true);
+      return;
+    }
+    case 'getBack': {
+      if (!ok && c.behavior === 'refuse') {
+        civSay(world, c, world.rng.pick(CIV_LINES.stall), true);
+        return;
+      }
+      const dx = c.pos.x - o.pos.x;
+      const dz = c.pos.z - o.pos.z;
+      const l = Math.hypot(dx, dz) || 1;
+      const to = { x: c.pos.x + (dx / l) * 2.5, y: 0, z: c.pos.z + (dz / l) * 2.5 };
+      if (walkTo(world, c, to, 'back')) civSay(world, c, world.rng.pick(CIV_LINES.comply), true);
+      return;
+    }
+    case 'hands':
+    case 'stop':
+      c.path = [];
+      c.goal = null;
+      c.phoneOut = false;
+      setState(c, 'handsUp');
+      civSay(world, c, 'Okay! Okay!', true);
+      return;
+    case 'ground':
+    case 'knees':
+      c.path = [];
+      c.goal = null;
+      c.phoneOut = false;
+      setState(c, 'kneel');
+      civSay(world, c, world.rng.pick(CIV_LINES.comply), true);
+      return;
+    default:
+      civSay(world, c, world.rng.pick(CIV_LINES.confused), true);
+  }
+}
+
+/** A civilian hit by a round (or a taser). They go down and stay down. */
+export function damageCivilian(
+  world: World,
+  c: Civilian,
+  zone: Zone,
+  dmg: number,
+  by: 'officer' | 'driver',
+  weapon: 'pistol' | 'taser',
+): void {
+  c.hp -= dmg;
+  const dead = c.hp <= 0;
+  c.path = [];
+  c.goal = null;
+  c.phoneOut = false;
+  setState(c, 'down');
+  world.events.push({ t: world.t, type: 'civilianHit', id: c.id, zone, dead, by, weapon });
+  if (!dead) civSay(world, c, world.rng.pick(CIV_LINES.hurt), true);
+}

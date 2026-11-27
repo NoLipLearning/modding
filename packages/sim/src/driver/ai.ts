@@ -1,0 +1,335 @@
+import { clamp, damp, dist2d, lerp, wrapAngle, type Vec3 } from '@ci/shared';
+import { pointAt } from '../points';
+import { POSES } from '../skeleton';
+import { endMission, radio } from '../mission';
+import { DT, type DriverState, type World } from '../types';
+import { linesOf } from './lines';
+import { aimedAtDriver, driverSay, dropPhone, setState, startExit } from './actions';
+import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
+import { fireTwist } from './twists';
+import { findPath } from '../nav';
+import { walkStep } from '../walk';
+import { lineOfSight } from '../raycast';
+
+/** Walks or runs toward a point around walls (re-planning twice a second). Returns the heading. */
+function chase(world: World, to: Vec3, speed: number): number {
+  const d = world.driver;
+  if (world.t >= d.pathAt || !d.path.length) {
+    d.path = findPath(world.level, d.pos, to) ?? [{ ...to }];
+    d.pathAt = world.t + 0.5;
+  }
+  d.pos = { ...d.pos };
+  return walkStep(world, d.pos, d.path, speed, RADIUS).yaw;
+}
+
+export type DriverHooks = { fire(world: World): void; stab(world: World): void };
+
+const RADIUS = 0.3;
+/** Knife reach, kept in step with combat's KNIFE.reach. */
+const STAB_REACH = 1.25;
+
+/** The driver's car spots; a call that starts in a car must have them (checked when it starts). */
+function spot(world: World, name: 'driverSeat' | 'driverStand' | 'driverDoor'): Vec3 {
+  const seatName = world.incident.roles.driver.seat;
+  const p = pointAt(world, name === 'driverSeat' && seatName ? seatName : name);
+  if (!p) throw new Error(`level ${world.level.id} has no point "${name}"`);
+  return p;
+}
+
+const DECAY_EXEMPT: readonly DriverState[] = [
+  'in_car',
+  'exiting',
+  'down',
+  'cuffed',
+  'prone',
+  'tased',
+  'kneeling',
+];
+
+function checkBeat(world: World): void {
+  const d = world.driver;
+  if (d.beatDone || d.beatAt <= 0 || world.t < d.beatAt) return;
+  d.beatDone = true;
+  const beat = world.incident.beats.find((b) => b.id === 'reach');
+  if (!beat) return;
+  // Faithfulness rule: the real incident's beat fires only if its preconditions still hold.
+  const ok = beat.requires.states.includes(d.state) && d.compliance < beat.requires.maxCompliance;
+  if (!ok) {
+    world.events.push({ t: world.t, type: 'beatSkipped' });
+    return;
+  }
+  setState(world, 'reaching');
+  world.events.push({ t: world.t, type: 'reach' });
+  driverSay(world, world.rng.pick(linesOf(world, 'reach')), true);
+}
+
+function checkFlee(world: World, dist: number): void {
+  const d = world.driver;
+  if (d.intent !== 'flee' || d.fledOnce || d.t < 1) return;
+  if (dist < 3.1) {
+    d.fledOnce = true;
+    dropPhone(world);
+    setState(world, 'flee');
+    world.events.push({ t: world.t, type: 'flee' });
+    driverSay(world, "Nah, man! I ain't doing this!", true);
+  }
+}
+
+/**
+ * An `onSight` suspect waits (idle, quiet) until he can see the officer; then the beat clock starts.
+ * Returns true while he's still waiting.
+ */
+function waitingForOfficer(world: World, dist: number): boolean {
+  const d = world.driver;
+  if (!world.incident.roles.driver.onSight || d.beatAt > 0 || d.beatDone) return false;
+  const o = world.officer;
+  if (dist > 12 || !lineOfSight(world, { ...d.pos, y: 1.6 }, { ...o.pos, y: 1.6 })) return true;
+  const beat = world.incident.beats.find((b) => b.id === 'reach');
+  d.beatAt = beat ? world.t + world.rng.range(beat.after[0], beat.after[1]) : 1e9;
+  driverSay(world, world.rng.pick(linesOf(world, 'agit')), true);
+  return false;
+}
+
+function escape(world: World): void {
+  world.driver.escaped = true;
+  world.events.push({ t: world.t, type: 'escaped' });
+  radio(
+    world,
+    world.incident.roles.driver.escapeRadio ??
+      'Unit 12, copy, suspect fled on foot northbound. Units are setting up a perimeter.',
+  );
+  endMission(world, 3, 'escaped');
+}
+
+export function updateDriver(world: World, hooks: DriverHooks): void {
+  const d = world.driver;
+  const o = world.officer;
+  const seat = spot(world, 'driverSeat');
+  const prevT = d.t;
+  d.prevPose = d.pose.slice();
+  d.prevPos = { ...d.pos };
+  d.prevYaw = d.yaw;
+  d.t += DT;
+  d.flinch = Math.max(0, d.flinch - DT);
+  const dist = dist2d(o.pos, d.pos);
+  const faceYaw = Math.atan2(o.pos.x - d.pos.x, o.pos.z - d.pos.z);
+  const waiting = waitingForOfficer(world, dist);
+  let target = POSES.idle;
+  let yawT = d.yaw;
+  let yawRate = 6;
+  let poseRate = 7;
+  if (!DECAY_EXEMPT.includes(d.state) && world.t - d.lastCmd > 5)
+    d.compliance = Math.max(5, d.compliance - 2.4 * DT);
+
+  switch (d.state) {
+    case 'in_car':
+      target = POSES.sit;
+      d.pos = { ...seat };
+      yawT = 0;
+      if (world.t > d.exitAt) startExit(world);
+      else if (dist2d(o.pos, spot(world, 'driverDoor')) < 2.6) {
+        // Twist: a staller stays put when you walk up, until the stop is explained or ordered twice.
+        if (!world.twists.includes('stall') || world.proc.explained || d.stallOuts >= 2) startExit(world);
+        else if (!world.twistsFired.includes('stall')) {
+          fireTwist(world, 'stall');
+          driverSay(world, world.rng.pick(linesOf(world, 'stall')), true);
+        }
+      }
+      break;
+    case 'exiting': {
+      target = d.t < 0.6 ? POSES.sit : POSES.idle;
+      yawRate = 4;
+      d.doorAngle = damp(d.doorAngle, -1.05, 4, DT);
+      if (d.t > 0.6) {
+        const k = clamp((d.t - 0.6) / 1.2, 0, 1);
+        const stand = spot(world, 'driverStand');
+        d.pos = { x: lerp(seat.x, stand.x, k), y: 0, z: lerp(seat.z, stand.z, k) };
+        yawT = k < 0.5 ? Math.PI / 2 : faceYaw;
+      }
+      if (d.t > 1.9) {
+        setState(world, 'standing');
+        const beat = world.incident.beats.find((b) => b.id === 'reach');
+        if (beat && d.beatAt <= 0) d.beatAt = world.t + world.rng.range(beat.after[0], beat.after[1]);
+        driverSay(world, world.rng.pick(linesOf(world, 'agit')), true);
+      }
+      break;
+    }
+    case 'standing':
+      target = POSES.agitated;
+      yawT = faceYaw;
+      if (waiting) {
+        target = POSES.idle;
+        yawT = d.yaw;
+        break;
+      }
+      if (aimedAtDriver(world) && world.rng.next() < DT * 0.3)
+        driverSay(world, world.rng.pick(linesOf(world, 'gunOut')));
+      else if (world.rng.next() < DT * 0.4) driverSay(world, world.rng.pick(linesOf(world, 'agit')));
+      checkFlee(world, dist);
+      break;
+    case 'reaching':
+      target = POSES.reach;
+      yawT = -Math.PI / 2;
+      if (d.t > 1.0 && !d.gunOut && !d.knifeOut && !d.phoneOut) {
+        const item = world.incident.reachItem[d.intent];
+        if (item === 'gun') d.gunOut = true;
+        else if (item === 'knife') d.knifeOut = true;
+        else d.phoneOut = true;
+        world.events.push({ t: world.t, type: 'reveal', item });
+      }
+      if (d.t > 1.0) yawT = faceYaw;
+      if (d.t > 1.45) {
+        if (d.gunOut || d.knifeOut) {
+          setState(world, 'armed');
+          d.fireCd = d.gunOut ? d.firstShot : 0.5;
+        } else {
+          setState(world, 'holding');
+          driverSay(world, "I'm recording this! I'm recording you!", true);
+        }
+      }
+      break;
+    case 'holding':
+      target = POSES.holdPhone;
+      yawT = faceYaw;
+      if (world.rng.next() < DT * 0.25) driverSay(world, world.rng.pick(linesOf(world, 'recording')));
+      checkFlee(world, dist);
+      break;
+    case 'armed':
+      target = POSES.aim;
+      yawT = faceYaw;
+      yawRate = 9;
+      if (!d.gunOut && !d.knifeOut) {
+        setState(world, 'hands_up');
+        break;
+      }
+      if (d.knifeOut) {
+        // Closes in and swings; slower with a leg wound.
+        target = POSES.agitated;
+        if (prevT < 0.2 && d.t >= 0.2) driverSay(world, 'Get out! Get out of my house!', true);
+        if (dist > STAB_REACH * 0.85 && o.alive && d.flinch <= 0) {
+          yawT = chase(world, o.pos, d.legHits > 0 ? 1.4 : 2.7);
+          d.runPhase += DT * 9;
+        }
+        d.fireCd -= DT;
+        if (dist <= STAB_REACH && d.fireCd <= 0 && o.alive && d.flinch <= 0) {
+          hooks.stab(world);
+          d.fireCd = world.rng.range(0.9, 1.4);
+        }
+        break;
+      }
+      if (prevT < 0.2 && d.t >= 0.2) driverSay(world, 'Back up! Back up!', true);
+      d.fireCd -= DT;
+      if (d.fireCd <= 0 && o.alive && d.flinch <= 0) {
+        hooks.fire(world);
+        const [f0, f1] = world.equipment.suspectPistol.fireInterval;
+        d.fireCd = world.rng.range(f0, f1);
+      }
+      break;
+    case 'hands_up':
+      target = POSES.handsUp;
+      yawT = faceYaw;
+      if (d.compliance < 22) setState(world, 'standing');
+      else if (d.intent === 'flee' && d.compliance < 60) checkFlee(world, dist);
+      break;
+    case 'kneeling':
+      target = POSES.kneel;
+      if (d.t > 1.7 && !d.stayKneel) setState(world, 'prone');
+      break;
+    case 'prone':
+      target = POSES.prone;
+      poseRate = 5;
+      // A ragdolled (tased / tackled / shot) driver never gets back up.
+      if (d.intent === 'flee' && !d.fledOnce && !d.wounded && !d.ragdolled && dist > 5 && d.t > 6) {
+        d.fledOnce = true;
+        setState(world, 'flee');
+        world.events.push({ t: world.t, type: 'flee' });
+        driverSay(world, "I ain't going back!", true);
+      }
+      break;
+    case 'flee': {
+      target = POSES.run;
+      poseRate = 10;
+      const fleeTo = world.incident.roles.driver.fleeTo;
+      const goal = fleeTo ? pointAt(world, fleeTo) : null;
+      if (goal) {
+        yawT = chase(world, goal, d.legHits > 0 ? 2.4 : 4.4);
+        d.runPhase += DT * 11;
+        if (d.legHits >= 1 && world.rng.next() < DT * 1.5) {
+          const ragdoll = startRagdoll(world, 'fall');
+          setState(world, 'prone');
+          world.events.push({ t: world.t, type: 'fall', pos: { ...d.pos }, ragdoll });
+        } else if (dist2d(d.pos, goal) < 0.6 && !d.escaped) escape(world);
+        break;
+      }
+      const ax = d.pos.x - o.pos.x;
+      const az = d.pos.z - o.pos.z;
+      const al = Math.hypot(ax, az) || 1;
+      let dx = (ax / al) * 0.4;
+      let dz = 1;
+      const dl = Math.hypot(dx, dz);
+      dx /= dl;
+      dz /= dl;
+      if (d.pos.z < 10.5 && d.pos.x < -3.4) dx = Math.max(dx, 0.3);
+      const speed = d.legHits > 0 ? 2.6 : 4.9;
+      d.pos = { x: clamp(d.pos.x + dx * speed * DT, -12, 7.5), y: 0, z: d.pos.z + dz * speed * DT };
+      yawT = Math.atan2(dx, dz);
+      d.runPhase += DT * 11;
+      if (d.legHits >= 1 && world.rng.next() < DT * 1.5) {
+        const ragdoll = startRagdoll(world, 'fall');
+        setState(world, 'prone');
+        world.events.push({ t: world.t, type: 'fall', pos: { ...d.pos }, ragdoll });
+      }
+      if (dist > 60 && !d.escaped) escape(world);
+      break;
+    }
+    case 'tased':
+      target = d.t < 0.6 ? POSES.tased : POSES.prone;
+      poseRate = d.t < 0.6 ? 20 : 9;
+      if (d.t > world.equipment.taser.tasedFor) {
+        setState(world, 'prone');
+        d.compliance = 100;
+      }
+      break;
+    case 'down':
+      target = POSES.down;
+      poseRate = 6;
+      if (d.hp > 0 && !d.aided) {
+        d.hp -= DT * 0.8;
+        if (d.hp <= 0 && !d.bledOut) {
+          d.bledOut = true;
+          world.events.push({ t: world.t, type: 'bledOut' });
+        }
+      }
+      break;
+    case 'cuffed':
+      target = POSES.cuffed;
+      break;
+  }
+  if (d.state !== 'in_car' && d.state !== 'exiting') checkBeat(world);
+  if (d.ragdoll) {
+    updateRagdollFollow(world);
+    return;
+  }
+
+  d.yaw = wrapAngle(d.yaw + wrapAngle(yawT - d.yaw) * (1 - Math.exp(-yawRate * DT)));
+  for (let i = 0; i < target.length; i++) d.blend[i] = damp(d.blend[i] ?? 0, target[i] ?? 0, poseRate, DT);
+  const out = d.blend.slice();
+  const charging = d.state === 'armed' && d.knifeOut && dist > STAB_REACH * 0.85;
+  if (d.state === 'flee' || charging) {
+    const s = Math.sin(d.runPhase);
+    const c = Math.cos(d.runPhase);
+    out[12]! += s * 0.9;
+    out[14]! -= s * 0.9;
+    out[13] = Math.max(0, -c) * 1.3 + 0.2;
+    out[15] = Math.max(0, c) * 1.3 + 0.2;
+    out[6]! -= s * 0.8;
+    out[9]! += s * 0.8;
+    out[0]! += Math.abs(s) * 0.04;
+  }
+  if (d.state === 'tased' && d.t < 1.2) for (let i = 2; i < 12; i++) out[i]! += world.rng.range(-0.08, 0.08);
+  if (d.flinch > 0) {
+    out[2]! -= d.flinch * 0.8;
+    out[4]! -= d.flinch * 0.5;
+  }
+  d.pose = out;
+}
