@@ -1755,6 +1755,7 @@
  "sites": [
   {
    "id": "gas-station",
+   "address": "Shell Station, 4100 Main St",
    "kinds": [
     "store",
     "gasStation"
@@ -1789,6 +1790,7 @@
   },
   {
    "id": "strip-mall",
+   "address": "Harbor Plaza, 220 Main St",
    "kinds": [
     "store",
     "bar"
@@ -1823,6 +1825,7 @@
   },
   {
    "id": "alley",
+   "address": "Alley behind Main St",
    "kinds": [
     "alley"
    ],
@@ -1841,6 +1844,7 @@
   },
   {
    "id": "park",
+   "address": "Millbrook Park, Oak St",
    "kinds": [
     "park"
    ],
@@ -1859,6 +1863,7 @@
   },
   {
    "id": "main-st-south",
+   "address": "Main St near Oak St",
    "kinds": [
     "roadside"
    ],
@@ -2049,6 +2054,7 @@
   },
   {
    "id": "main-st-north",
+   "address": "Main St near Cedar St",
    "kinds": [
     "roadside"
    ],
@@ -2239,6 +2245,7 @@
   },
   {
    "id": "birch-ave",
+   "address": "Birch Ave near 5th St",
    "kinds": [
     "roadside"
    ],
@@ -3150,7 +3157,8 @@
    "at": {
     "x": 13,
     "z": 12
-   }
+   },
+   "address": "12 Alder Court"
   },
   {
    "id": "main-st-apts",
@@ -3158,7 +3166,8 @@
    "at": {
     "x": 13,
     "z": 32
-   }
+   },
+   "address": "310 Main St"
   },
   {
    "id": "birch-flats",
@@ -3166,7 +3175,8 @@
    "at": {
     "x": -46.5,
     "z": 12
-   }
+   },
+   "address": "58 Birch Ave"
   }
  ],
  "routes": [

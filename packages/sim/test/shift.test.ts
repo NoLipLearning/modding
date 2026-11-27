@@ -64,8 +64,10 @@ describe('patrol shift', () => {
     const site = hood.sites!.find((x) => x.id === c.siteId)!;
     const inc = cat.incidents.find((i) => i.id === c.incidentId)!;
     expect(site.kinds).toContain(inc.site.kind);
-    expect(s.radio.at(-1)!.text).toContain(c.place);
-    run(s, OFFER_FOR + 1);
+    expect(s.radio.at(-1)!.text).toContain(c.address);
+    run(s, OFFER_FOR / 2 + 1);
+    expect(s.radio.at(-1)!.text).toMatch(/do you copy/);
+    run(s, OFFER_FOR / 2 + 1);
     expect(c.state).toBe('handedOff');
     expect(s.radio.at(-1)!.text).toMatch(/Unit 14/);
   });

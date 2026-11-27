@@ -162,6 +162,8 @@ export const LevelSchema = z.object({
     .array(
       z.object({
         id: z.string(),
+        /** A believable street address or landmark, as dispatch says it on the radio. */
+        address: z.string().optional(),
         kinds: z.array(z.string()).min(1),
         points: z.record(z.string(), Vec3S).optional(),
         /** Which way the scene faces (a stopped car's heading); people in it start turned this way. */
@@ -194,7 +196,9 @@ export const LevelSchema = z.object({
    * doors, collision and lamps, with each of their sites becoming a site here named by `id`.
    * Expanded when the content catalog is built (see `placeBuildings`).
    */
-  place: z.array(z.object({ id: z.string(), level: z.string(), at: XZ })).optional(),
+  place: z
+    .array(z.object({ id: z.string(), level: z.string(), at: XZ, address: z.string().optional() }))
+    .optional(),
   /** Loops that ambient traffic drives, in its lane, point to point (patrol map). */
   routes: z.array(z.object({ id: z.string(), points: z.array(XZ).min(2) })).optional(),
   /** Loops that pedestrians walk, along the sidewalks (patrol map). */
