@@ -29,7 +29,12 @@ export function createCarViews(scene: THREE.Scene) {
     if (!c.police) {
       const view = buildCar(
         { x: 0, y: 0, z: 0 },
-        { color: c.color ?? 0x6e7378, police: false, headOn: true, plate: `KX-${((c.color ?? 0) % 9000) + 1000}` },
+        {
+          color: c.color ?? 0x6e7378,
+          police: false,
+          headOn: true,
+          plate: `KX-${((c.color ?? 0) % 9000) + 1000}`,
+        },
         root,
       );
       return { key, view };
