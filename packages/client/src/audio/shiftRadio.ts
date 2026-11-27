@@ -8,10 +8,10 @@ import { say, type Spoken } from './speech';
  */
 export function voiceShiftLine(
   l: ShiftLine,
-  caption: (who: string, text: string, spoken: Spoken) => void,
+  caption: (who: string, text: string, spoken: Spoken | Promise<Spoken | null>) => void,
 ): void {
   if (l.who === 'notice') return caption('NOTICE', l.text, { seconds: 5.4, ended: null });
   if (l.who === 'dispatch') sfx.radio(Math.min(6, l.text.length * 0.06));
-  const spoken = say(l.text, l.who === 'dispatch' ? 'dispatch' : 'officer', l.who === 'officer');
+  const spoken = say(l.text, l.who === 'dispatch' ? 'dispatch' : 'officer', false);
   caption(l.who === 'dispatch' ? 'DISPATCH' : 'YOU', l.text, spoken);
 }

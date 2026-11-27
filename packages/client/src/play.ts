@@ -156,8 +156,13 @@ export function createPlay(d: PlayDeps) {
   }
   const OWN = new Set(['cmd', 'shot', 'taser', 'officerHit', 'reload', 'dryFire', 'speak']);
 
-  /** Shows a caption for as long as the line is spoken; `spoken` is what `say` returned. */
-  const caption = (who: string, text: string, spoken: Spoken) => {
+  /** Shows a caption when its line starts playing, for as long as it is spoken; a dropped line shows none. */
+  const caption = (who: string, text: string, queued: Promise<Spoken | null> | Spoken) => {
+    void Promise.resolve(queued).then((spoken) => {
+      if (spoken) showCaption(who, text, spoken);
+    });
+  };
+  const showCaption = (who: string, text: string, spoken: Spoken) => {
     if (!world) return;
     const w = world;
     const c: Caption = { who, text, until: w.t + estimateCaptionSeconds(text) };
@@ -182,15 +187,16 @@ export function createPlay(d: PlayDeps) {
     switch (e.type) {
       case 'radio':
         sfx.radio(Math.min(6, e.text.length * 0.06));
-        caption('DISPATCH', e.text, say(e.text, 'dispatch'));
+        caption('DISPATCH', e.text, say(e.text, 'dispatch', /shots? fired|officer down/i.test(e.text)));
         break;
       case 'cmd':
-        caption('YOU', e.text, say(e.text, 'officer', true));
+        // Only the repeated, louder (all-caps) order may cut in on someone else's line.
+        caption('YOU', e.text, say(e.text, 'officer', e.text === e.text.toUpperCase()));
         break;
       case 'speak': {
         const civ = e.who === 'civilian' ? w.civilians.find((c) => c.id === e.civ) : undefined;
         const from = e.who === 'driver' ? w.driver.pos : civ?.pos;
-        let spoken: Spoken;
+        let spoken: Promise<Spoken | null>;
         if (from) {
           const dd = Math.hypot(from.x - w.officer.pos.x, from.z - w.officer.pos.z);
           spoken = say(e.text, civ ? 'civilian' : 'driver', false, Math.min(1, 6 / Math.max(6, dd)));

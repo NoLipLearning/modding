@@ -56,12 +56,30 @@ export function clipStats(): { listed: number; ready: number } {
   return { listed: index ? Object.keys(index).length : 0, ready: buffers.size };
 }
 
+/** True when a recorded clip for this line is loaded and would play. */
+export function hasClip(text: string, voice: VoiceId): boolean {
+  return !!audioGraph() && buffers.has(`${voice}/${lineKey(text)}`);
+}
+
+const radioGains = new Map<GainNode, number>();
+let radioDuck = 1;
+
+/** Turns the dispatch clips down (1 = normal) while someone at the scene speaks; they keep playing. */
+export function duckRadio(factor: number): void {
+  radioDuck = factor;
+  for (const [g, base] of radioGains) g.gain.value = base * radioDuck;
+}
+
 /**
- * Plays the recorded clip of a line if there is one ready, and returns its length in seconds (null
- * when there is no clip, so the caller falls back to the browser voice). Dispatch goes through
- * the shoulder-radio sound; everyone else through the bodycam mic.
+ * Plays the recorded clip of a line if there is one ready: its length in seconds and a way to cut
+ * it off, or null when there is no clip so the caller falls back to the browser voice. Dispatch
+ * goes through the shoulder-radio sound; everyone else through the bodycam mic.
  */
-export function playClip(text: string, voice: VoiceId, interrupt: boolean, volume: number): number | null {
+export function playClip(
+  text: string,
+  voice: VoiceId,
+  volume: number,
+): { seconds: number; stop: () => void } | null {
   const g = audioGraph();
   if (!g) return null;
   const id = `${voice}/${lineKey(text)}`;
@@ -70,18 +88,32 @@ export function playClip(text: string, voice: VoiceId, interrupt: boolean, volum
     if (index?.[id]) void load(id);
     return null;
   }
-  if (interrupt) stopClips();
   const src = g.ctx.createBufferSource();
   src.buffer = buf;
   const gain = g.ctx.createGain();
-  gain.gain.value = Math.max(0, Math.min(1.5, volume * getVolumes().voice));
-  src.connect(gain).connect(voice === 'dispatch' ? g.radio : g.sfx);
-  src.onended = () => playing.delete(src);
+  const base = Math.max(0, Math.min(1.5, volume * getVolumes().voice));
+  const radio = voice === 'dispatch';
+  gain.gain.value = radio ? base * radioDuck : base;
+  src.connect(gain).connect(radio ? g.radio : g.sfx);
+  if (radio) radioGains.set(gain, base);
+  src.onended = () => {
+    playing.delete(src);
+    radioGains.delete(gain);
+  };
   playing.add(src);
   src.start();
   audioLog.push(`clip:${id}`);
   if (audioLog.length > 60) audioLog.shift();
-  return buf.duration;
+  return {
+    seconds: buf.duration,
+    stop: () => {
+      try {
+        src.stop();
+      } catch {
+        /* already stopped */
+      }
+    },
+  };
 }
 
 export function stopClips(): void {
