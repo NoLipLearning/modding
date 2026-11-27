@@ -15,6 +15,8 @@ const ALLOWED = new Set([
   'createWorld',
   'step',
   'restore',
+  // Setting up a test call with extra officers (debug start option), before the first step.
+  'addOfficer',
   'applyTick',
   'viewAs',
   'predictOfficer',

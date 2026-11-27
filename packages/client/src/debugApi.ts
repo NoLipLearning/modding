@@ -10,6 +10,8 @@ export type StartOpts = {
   suspectAt?: string;
   /** Test only: bystanders for this run (replaces the call's own). */
   civilians?: CivilianDef[];
+  /** Test only: more officers on the call (standing by), named in order; makes a co-op recording. */
+  officers?: string[];
 };
 
 export type DebugHost = {

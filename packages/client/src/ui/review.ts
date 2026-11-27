@@ -77,6 +77,28 @@ export function showReview(r: Review, h: ReviewHandlers, best?: BestNote): void 
     );
     people.push(p);
   }
+  if (r.officers) {
+    // A co-op call: each officer's own part, so a bad shot is on the one who fired it.
+    const p = el('div', 'truth');
+    p.id = 'officerOutcomes';
+    p.append(el('b', '', 'Officers'));
+    const list = el('ul', 'officers');
+    for (const o of r.officers) {
+      const parts = [
+        `${o.cmds} ${o.cmds === 1 ? 'command' : 'commands'}`,
+        `${o.shots} fired, ${o.hits} on target`,
+      ];
+      if (o.unjustified) parts.push(`${o.unjustified} outside policy`);
+      if (o.tasers) parts.push(`${o.tasers} taser`);
+      if (o.civilianHits) parts.push(`${o.civilianHits} bystander ${o.civilianHits === 1 ? 'hit' : 'hits'}`);
+      if (o.down) parts.push('went down');
+      const li = el('li', o.unjustified || o.civilianHits ? 'bad' : '');
+      li.append(el('b', '', o.name), document.createTextNode(` ${parts.join(' · ')}`));
+      list.append(li);
+    }
+    p.append(list);
+    people.push(p);
+  }
 
   const findings = el('div');
   findings.append(el('h2', '', 'Review findings'));

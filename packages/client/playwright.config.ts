@@ -12,7 +12,9 @@ export default defineConfig({
   // test that steps the sim while drawing needs far longer there than locally. Tests marked
   // test.slow() (the video scans, co-op) get three times this.
   timeout: process.env.CI ? 300_000 : 120_000,
-  expect: { timeout: 15_000 },
+  // Many checks wait for something the page shows on its next drawn frame (the review card, a
+  // HUD line, a mix level), and on CI one frame can take longer than 15 s.
+  expect: { timeout: process.env.CI ? 60_000 : 15_000 },
   fullyParallel: false,
   workers: 1,
   reporter: [['list']],

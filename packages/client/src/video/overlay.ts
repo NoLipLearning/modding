@@ -16,6 +16,8 @@ export type OverlayState = {
   plan: VideoPlan;
   /** Orbit label for the suspect ("DRIVER", "SUSPECT"). */
   suspect: string;
+  /** Whose bodycam this is, on a co-op recording (else the default unit). */
+  unit?: string;
   review: Review;
   recording: boolean;
   camera: THREE.PerspectiveCamera;
@@ -199,7 +201,7 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
   else {
     if (!s.orbit) {
       if (s.faceBlur) blurred = pixelateHead(ctx, s);
-      drawBodycamOverlay(ctx, s.t, s.plan.clock);
+      drawBodycamOverlay(ctx, s.t, s.plan.clock, s.unit);
     }
     drawCaptions(ctx, s.captions, s.t, H - 90);
     const f = s.frozen;
