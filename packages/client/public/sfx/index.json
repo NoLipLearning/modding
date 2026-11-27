@@ -1,3 +1,98 @@
 {
- "sounds": {}
+ "sounds": {
+  "ambience": [
+   "ambience.m4a"
+  ],
+  "click": [
+   "click.m4a"
+  ],
+  "cuff": [
+   "cuff.m4a"
+  ],
+  "doorClose": [
+   "doorClose_1.m4a",
+   "doorClose_2.m4a",
+   "doorClose_3.m4a"
+  ],
+  "doorOpen": [
+   "doorOpen_1.m4a",
+   "doorOpen_2.m4a"
+  ],
+  "doorPeek": [
+   "doorPeek_1.m4a",
+   "doorPeek_2.m4a",
+   "doorPeek_3.m4a"
+  ],
+  "engine": [
+   "engine.m4a"
+  ],
+  "gateClose": [
+   "gateClose.m4a"
+  ],
+  "kick": [
+   "kick_1.m4a",
+   "kick_2.m4a",
+   "kick_3.m4a"
+  ],
+  "locked": [
+   "locked.m4a"
+  ],
+  "reload": [
+   "reload.m4a"
+  ],
+  "shotTail": [
+   "shotTail_1.m4a",
+   "shotTail_2.m4a"
+  ],
+  "shot": [
+   "shot_1.m4a",
+   "shot_2.m4a",
+   "shot_3.m4a",
+   "shot_4.m4a"
+  ],
+  "static": [
+   "static.m4a"
+  ],
+  "step_carpet": [
+   "step_carpet_1.m4a",
+   "step_carpet_2.m4a",
+   "step_carpet_3.m4a",
+   "step_carpet_4.m4a"
+  ],
+  "step_concrete": [
+   "step_concrete_1.m4a",
+   "step_concrete_2.m4a",
+   "step_concrete_3.m4a",
+   "step_concrete_4.m4a"
+  ],
+  "step_grass": [
+   "step_grass_1.m4a",
+   "step_grass_2.m4a",
+   "step_grass_3.m4a",
+   "step_grass_4.m4a"
+  ],
+  "step_gravel": [
+   "step_gravel_1.m4a",
+   "step_gravel_2.m4a",
+   "step_gravel_3.m4a",
+   "step_gravel_4.m4a"
+  ],
+  "step_road": [
+   "step_road_1.m4a",
+   "step_road_2.m4a",
+   "step_road_3.m4a",
+   "step_road_4.m4a"
+  ],
+  "step_wood": [
+   "step_wood_1.m4a",
+   "step_wood_2.m4a",
+   "step_wood_3.m4a",
+   "step_wood_4.m4a"
+  ],
+  "thud": [
+   "thud_1.m4a",
+   "thud_2.m4a",
+   "thud_3.m4a"
+  ]
+ }
 }
