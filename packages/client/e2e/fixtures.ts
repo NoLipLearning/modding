@@ -44,6 +44,15 @@ export type CI = {
   world(): TestWorld;
   mode(): string;
   shift(): TestShift | null;
+  editor: {
+    info(): {
+      level: { id: string; interior?: { furniture: { kind: string; pos: P3; rotY?: number }[] } };
+      pick: { t: string; i?: number } | null;
+      label: string;
+    };
+    toScreen(x: number, z: number): { x: number; y: number };
+  };
+  toMenu(): void;
   paused(): boolean;
   wheel(): { open: boolean; page: string; hover: number | null };
   audio(): string[];

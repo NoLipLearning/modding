@@ -21,12 +21,13 @@ import { bindMenu } from './ui/menu';
 import { hideReview, showReview, type BestNote } from './ui/review';
 import { showShiftReport } from './ui/shiftReport';
 import { loadSettings, saveSettings, type Settings } from './settings';
+import { mountEditor } from './editor/mount';
 import { installDebugApi, type DebugHost, type StartOpts } from './debugApi';
 import { assetStatus } from './render/assets';
 import { createPlay } from './play';
 import { audioLog, initAudio, setVolumes } from './audio/sfx';
 import { createPerfGovernor, FRAME_BUDGET_MS } from './perf';
-import { loadSave, recordRun, recordShift, writeSave } from './saves';
+import { careerText, loadSave, recordRun, recordShift, writeSave } from './saves';
 import type { Quality } from './quality';
 import { stopSpeech } from './audio/speech';
 import { createVideoPlayer } from './video/player';
@@ -69,11 +70,8 @@ export function createApp(screen: HTMLCanvasElement) {
   const career = document.getElementById('careerLine');
   const showCareer = () => {
     if (!career) return;
-    const b = save.best[mission().incident.id];
     career.hidden = save.runs === 0;
-    career.textContent = b
-      ? `Calls run: ${save.runs} · Best on this call: ${b.grade} (${b.score})`
-      : `Calls run: ${save.runs}`;
+    career.textContent = careerText(save, mission().incident.id);
   };
   showCareer();
   applyQuality();
@@ -198,12 +196,13 @@ export function createApp(screen: HTMLCanvasElement) {
     menu: toMenu,
   };
   document.getElementById('shiftBtn')?.addEventListener('click', () => startShift());
+  const editing = mountEditor(start, menu);
 
   function toMenu(): void {
     hideReview();
     stopSpeech();
     mode = 'menu';
-    menu.show();
+    if (!editing.backFromCall()) menu.show();
   }
 
   function finish(world: World): void {
@@ -405,6 +404,8 @@ export function createApp(screen: HTMLCanvasElement) {
       voice: () => voice.info(),
       /** Rendered teammates (null for your own officer). */
       viewTeammates: () => views.teammates.map((h) => h && onShow(h)),
+      editor: editing.editor,
+      toMenu,
       videoAdvance: (seconds: number) => {
         for (let s = 0; s < seconds - 1e-9; s += 1 / 30) video.tick(1 / 30);
         video.render(0);

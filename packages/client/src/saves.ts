@@ -80,3 +80,11 @@ export function recordShift(save: SaveData, shift: Shift, at: number): SaveData 
     if (c.result) save = recordRun(save, { incidentId: c.incidentId, ...c.result, at }).save;
   return save;
 }
+
+/** The menu's career line: calls run, and the best grade on the selected call. */
+export function careerText(save: SaveData, incidentId: string): string {
+  const b = save.best[incidentId];
+  return b
+    ? `Calls run: ${save.runs} · Best on this call: ${b.grade} (${b.score})`
+    : `Calls run: ${save.runs}`;
+}
