@@ -15,6 +15,7 @@ describe('equipment data', () => {
     eq.pistol.mags = 1;
     const w = makeWorld({ equipment: eq });
     expect(w.officer.ammo).toBe(6);
+    w.officer.weapon = 1;
     w.officer.ammo = 0;
     step(w, { ...emptyInput(w), reload: true });
     run(w, 2);
@@ -51,5 +52,15 @@ describe('equipment data', () => {
     const hit = w.events.find((e) => e.type === 'shot' && e.by === 'officer');
     if (hit?.type === 'shot' && hit.hit?.kind === 'driver' && hit.hit.zone === 'torso')
       expect(hp0 - w.driver.hp).toBe(1);
+  });
+
+  test('a call starts holstered, and raising your hands draws the pistol', () => {
+    const w = makeWorld();
+    expect(w.officer.weapon).toBe(0);
+    step(w, { ...emptyInput(w), aim: true });
+    expect(w.officer.weapon).toBe(1);
+    step(w, { ...emptyInput(w), weapon: 2 });
+    step(w, { ...emptyInput(w), aim: true });
+    expect(w.officer.weapon).toBe(2);
   });
 });

@@ -94,6 +94,7 @@ describe('review fixes', () => {
 
   test('pulling the trigger on an empty pistol logs a dry fire', () => {
     const w = makeWorld();
+    w.officer.weapon = 1;
     w.officer.ammo = 0;
     step(w, { ...emptyInput(w), fire: true });
     expect(w.events.some((e) => e.type === 'dryFire')).toBe(true);
@@ -101,6 +102,7 @@ describe('review fixes', () => {
 
   test('reloading a part-empty pistol logs a reload', () => {
     const w = makeWorld();
+    w.officer.weapon = 1;
     w.officer.ammo = 7;
     step(w, { ...emptyInput(w), reload: true });
     expect(w.events.some((e) => e.type === 'reload')).toBe(true);

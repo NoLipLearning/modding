@@ -3,6 +3,7 @@ import { availableOrders, commandEnabled, COMMANDS, radioFor, RESTRAIN, talkFor,
 import { W, H } from '../render/renderer';
 import { DISPLAY, txt } from './draw';
 import { createQuick } from './quick';
+import { createGear } from './gear';
 
 export type WheelPage = 'top' | 'talk' | 'restrain' | 'radio';
 export type Slice =
@@ -59,6 +60,8 @@ export function createWheel() {
   let touched = false;
   /** The quick lines under the crosshair: what a tap of Q says while the wheel stays shut. */
   const quick = createQuick();
+  /** Hold B: the gear wheel (pistol, taser, flashlight, hands free). */
+  const gear = createGear();
 
   const resetCursor = () => {
     cx = 0;
@@ -83,9 +86,10 @@ export function createWheel() {
 
   return {
     quick,
+    gear,
     /** For tests: where the wheel and the quick lines stand. */
     snapshot() {
-      return { open, page, hover, quick: { lines: [...quick.lines], sel: quick.sel } };
+      return { open, page, hover, gear: gear.open, quick: { lines: [...quick.lines], sel: quick.sel } };
     },
     get open() {
       return open;

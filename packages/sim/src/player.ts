@@ -131,6 +131,8 @@ export function updateOfficerMovement(world: World, input: PlayerInput): void {
     return;
   }
   if (input.weapon !== undefined) o.weapon = input.weapon;
+  // Every call starts holstered; raising your hands with nothing drawn draws the pistol.
+  else if (input.aim && o.weapon === 0) o.weapon = 1;
   if (input.crouchToggle) o.crouch = !o.crouch;
   if (input.flashlightToggle) o.fl = !o.fl;
   o.yaw = input.yaw;

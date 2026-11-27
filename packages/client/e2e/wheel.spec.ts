@@ -132,3 +132,21 @@ test('scrolling picks another quick line, and tapping Q says it', async ({ page,
     .toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('a call starts holstered; holding B opens the gear wheel and 2 draws the taser', async ({
+  page,
+  errors,
+}) => {
+  await openGame(page);
+  await standingDriver(page);
+  expect(await page.evaluate(() => window.__ci.world().officer.weapon)).toBe(0);
+  await page.keyboard.down('KeyB');
+  await expect.poll(() => page.evaluate(() => window.__ci.wheel().gear), frames).toBe(true);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'test-results/gear-wheel.png' });
+  await page.keyboard.press('Digit2');
+  await page.keyboard.up('KeyB');
+  await expect.poll(() => page.evaluate(() => window.__ci.world().officer.weapon), frames).toBe(2);
+  expect(await page.evaluate(() => window.__ci.wheel().gear)).toBe(false);
+  expect(errors).toEqual([]);
+});

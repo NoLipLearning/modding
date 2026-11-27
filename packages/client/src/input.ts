@@ -4,6 +4,7 @@ import { DT, type PlayerInput, type Weapon } from '@ci/sim';
 
 import type { World } from '@ci/sim';
 import type { Wheel } from './hud/wheel';
+import type { GearPick } from './hud/gear';
 
 /** Holding Q (or the middle mouse button) longer than this opens the wheel; a shorter tap says the chosen quick line. */
 const HOLD_MS = 180;
@@ -46,6 +47,12 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
   let qAt = 0;
 
   let shown = false;
+  /** Applies a gear-wheel pick: draw a weapon, holster, or switch the flashlight. */
+  const gearPick = (p: GearPick | null) => {
+    if (!p) return;
+    if ('light' in p) edge.light = true;
+    else weapon = p.weapon;
+  };
   const wheelDown = (at: number) => {
     if (qHeld) return;
     qHeld = true;
@@ -102,6 +109,10 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
       wheelDown(e.timeStamp);
       return;
     }
+    if (wh.wheel.gear.open) {
+      if (e.button === 0) gearPick(wh.wheel.gear.select());
+      return;
+    }
     if (wh.wheel.open) {
       const w = wh.world();
       const id = e.button === 0 && w ? wh.wheel.select(w) : null;
@@ -126,6 +137,7 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('mousemove', (e) => {
     if (!active || paused) return;
+    if (wh.wheel.gear.open) return wh.wheel.gear.move(e.movementX, e.movementY);
     if (wh.wheel.open) return wh.wheel.move(e.movementX, e.movementY);
     const s = 0.0022 * sens();
     yaw -= e.movementX * s;
@@ -141,7 +153,14 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
     keys.add(e.code);
     if (e.repeat || paused) return;
-    if (e.code === 'KeyQ') return wheelDown(e.timeStamp);
+    if (e.code === 'KeyQ' && !wh.wheel.gear.open) return wheelDown(e.timeStamp);
+    if (e.code === 'KeyB' && !wh.wheel.open) return wh.wheel.gear.show();
+    if (wh.wheel.gear.open) {
+      const m = /^Digit([1-4])$/.exec(e.code);
+      if (m) gearPick(wh.wheel.gear.select(Number(m[1]) - 1));
+      if (e.code === 'Escape') wh.wheel.gear.close();
+      return;
+    }
     if (wh.wheel.open) {
       const w = wh.world();
       const m = /^Digit([1-8])$/.exec(e.code);
@@ -167,11 +186,13 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
   window.addEventListener('keyup', (e) => {
     keys.delete(e.code);
     if (e.code === 'KeyQ' && active) wheelUp();
+    if (e.code === 'KeyB' && active && wh.wheel.gear.open) gearPick(wh.wheel.gear.release());
   });
   window.addEventListener('blur', () => {
     keys.clear();
     qHeld = false;
     wh.wheel.close();
+    wh.wheel.gear.close();
     aimHeld = false;
     if (active && lockGranted) paused = true;
   });
@@ -198,6 +219,7 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
       command = undefined;
       qHeld = false;
       wh.wheel.close();
+      wh.wheel.gear.close();
       requestLock();
     },
     end() {
