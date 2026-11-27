@@ -6,7 +6,7 @@ test('the menu lists missions from the content files and the briefing comes from
 }) => {
   await openGame(page);
   const missions = page.locator('#missionList .mission');
-  await expect(missions).toHaveCount(2);
+  await expect(missions).toHaveCount(3);
   await expect(missions.first()).toHaveAttribute('aria-checked', 'true');
   await expect(missions.first()).toContainText('01');
   await expect(page.locator('#missionSub')).toHaveText('Mission 01 — Traffic stop, Route 9');
