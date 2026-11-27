@@ -2467,7 +2467,8 @@
     "maxX": 6,
     "minZ": -100,
     "maxZ": 110
-   }
+   },
+   "name": "Main St"
   },
   {
    "kind": "road",
@@ -2476,7 +2477,8 @@
     "maxX": -52,
     "minZ": -100,
     "maxZ": 110
-   }
+   },
+   "name": "Birch Ave"
   },
   {
    "kind": "road",
@@ -2485,7 +2487,8 @@
     "maxX": 88,
     "minZ": -100,
     "maxZ": 110
-   }
+   },
+   "name": "Elm St"
   },
   {
    "kind": "road",
@@ -2494,7 +2497,8 @@
     "maxX": 110,
     "minZ": -4.5,
     "maxZ": 4.5
-   }
+   },
+   "name": "Oak St"
   },
   {
    "kind": "road",
@@ -2503,7 +2507,8 @@
     "maxX": 110,
     "minZ": 56,
     "maxZ": 65
-   }
+   },
+   "name": "Cedar St"
   },
   {
    "kind": "road",
@@ -2512,7 +2517,8 @@
     "maxX": 110,
     "minZ": -84,
     "maxZ": -76
-   }
+   },
+   "name": "5th St"
   },
   {
    "kind": "concrete",

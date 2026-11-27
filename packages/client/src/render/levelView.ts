@@ -3,6 +3,7 @@ import type { Level, LevelEnv } from '@ci/shared';
 import { loadCityModel } from './assets';
 import { buildCar, type CarParams, type CarView } from './car';
 import { buildInterior } from './interiorView';
+import { buildWorldDetail } from './worldDetail';
 import { mesh, noiseTex, std } from './materials';
 
 export type LevelView = {
@@ -99,7 +100,7 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
     ).rotation.x = -Math.PI / 2;
     buildStreets(level, root, maxAniso);
   }
-  buildInterior(level, root, maxAniso);
+  const interior = buildInterior(level, root, maxAniso);
 
   const flickers: THREE.MeshStandardMaterial[] = [];
   const shadowLights: (THREE.SpotLight | THREE.PointLight)[] = [];
@@ -219,6 +220,7 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
       }
     }
   }
+  const detail = buildWorldDetail(level, root, maxAniso);
   const strobes: { light: THREE.Light; color: 'red' | 'blue'; peak: number }[] = [];
   for (const l of level.lights ?? []) {
     const light =
@@ -278,6 +280,8 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
         lightMats.red.emissiveIntensity = r * 9;
         lightMats.blue.emissiveIntensity = b * 11;
       }
+      detail.update(t);
+      interior.update(t);
       flickers.forEach(
         (m, i) => (m.emissiveIntensity = 1.2 + Math.sin(t * 7 + i) * 0.6 + Math.sin(t * 23) * 0.4),
       );

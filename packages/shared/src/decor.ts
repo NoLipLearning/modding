@@ -1,0 +1,305 @@
+import type { Level, Prop } from './schemas';
+
+type Box = Level['colliders'][number];
+type Aabb = Level['solids'][number];
+
+/** Small seeded generator so the same level always gets the same dressing (sim and render agree). */
+export function seededRng(seed: string): () => number {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+  let a = h >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const STOP_SIGN_MIN_ROAD = 60;
+const BIN_COLORS = [0x1f3a2a, 0x24324a, 0x2c2c30, 0x3a2f1c];
+
+/**
+ * Street furniture and yard dressing for a level, placed deterministically along its sidewalks
+ * and around its houses: bins, mailboxes, hydrants, utility poles, street signs, benches,
+ * hedges, driveway cars, planters. Large pieces also get collision (`colliders` + `solids`), so the
+ * officer and pedestrians go around them. Returns the level unchanged if it has nothing to dress.
+ * Run after `placeBuildings`; the result is what both the sim and the renderer use.
+ */
+export function decorateLevel(level: Level): Level {
+  const surfaces = level.surfaces ?? [];
+  const houses = level.props.filter((p) => p.kind === 'house');
+  if (!surfaces.length && !houses.length) return level;
+  const rand = seededRng(level.id);
+  const between = (a: number, b: number) => a + (b - a) * rand();
+  const props: Prop[] = [];
+  const colliders: Box[] = [];
+  const solids: Aabb[] = [];
+  const roads = surfaces.filter((s) => s.kind === 'road');
+  const walks = level.walks ?? [];
+  // Spots that must stay open: scene points (cars, suspects, officers) and door hinges.
+  const keep: { x: number; z: number; r: number }[] = [];
+  for (const s of level.sites ?? []) {
+    for (const p of Object.values(s.points ?? {})) keep.push({ x: p.x, z: p.z, r: 3.5 });
+    for (const p of s.adds?.props ?? []) keep.push({ x: p.pos.x, z: p.pos.z, r: 3.5 });
+  }
+  for (const p of Object.values(level.points)) keep.push({ x: p.x, z: p.z, r: 3.5 });
+  for (const d of level.doors ?? []) keep.push({ x: d.hinge.x, z: d.hinge.z, r: 1.6 });
+  for (const p of level.props) if (p.kind !== 'house') keep.push({ x: p.pos.x, z: p.pos.z, r: 1.0 });
+  const allSolids = [...level.solids, ...(level.sites ?? []).flatMap((s) => s.adds?.solids ?? []), ...solids];
+
+  const segDist = (px: number, pz: number, ax: number, az: number, bx: number, bz: number) => {
+    const dx = bx - ax;
+    const dz = bz - az;
+    const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz || 1)));
+    return Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+  };
+  /** Is a (hx × hz) footprint at (x, z) clear of walls, roads, walking lines and scene points? */
+  const free = (x: number, z: number, hx: number, hz: number, onRoad = false) => {
+    const b = level.bounds;
+    if (x - hx < b.minX + 1 || x + hx > b.maxX - 1 || z - hz < b.minZ + 1 || z + hz > b.maxZ - 1)
+      return false;
+    const m = 0.7;
+    for (const s of allSolids)
+      if (x + hx > s.minX - m && x - hx < s.maxX + m && z + hz > s.minZ - m && z - hz < s.maxZ + m)
+        return false;
+    if (!onRoad)
+      for (const r of roads) {
+        const a = r.area;
+        if (x + hx > a.minX - 0.1 && x - hx < a.maxX + 0.1 && z + hz > a.minZ - 0.1 && z - hz < a.maxZ + 0.1)
+          return false;
+      }
+    for (const w of walks)
+      for (let i = 0; i + 1 < w.points.length; i++) {
+        const a = w.points[i]!;
+        const c = w.points[i + 1]!;
+        if (segDist(x, z, a.x, a.z, c.x, c.z) < Math.max(hx, hz) + 0.85) return false;
+      }
+    for (const k of keep) if (Math.hypot(x - k.x, z - k.z) < k.r + Math.max(hx, hz)) return false;
+    return true;
+  };
+  const put = (
+    type: string,
+    x: number,
+    z: number,
+    rotY: number,
+    half: { x: number; y: number; z: number } | null,
+    params: Record<string, unknown> = {},
+  ) => {
+    props.push({ kind: 'decor', pos: { x, y: 0, z }, rotY, params: { type, ...params } });
+    if (!half) return;
+    // The footprint turns with the prop; only quarter turns matter for these shapes.
+    const q = Math.abs(Math.sin(rotY)) > 0.7;
+    const hx = q ? half.z : half.x;
+    const hz = q ? half.x : half.z;
+    colliders.push({ center: { x, y: half.y, z }, half: { x: hx, y: half.y, z: hz }, tag: type });
+    const s = { minX: x - hx, maxX: x + hx, minZ: z - hz, maxZ: z + hz };
+    solids.push(s);
+    allSolids.push(s);
+  };
+
+  // --- Sidewalks: furniture along each long strip that borders a road -----------------------
+  let poleLine = 0;
+  let benches = 0;
+  for (const s of surfaces) {
+    if (s.kind !== 'concrete' && s.kind !== 'gravel') continue;
+    const a = s.area;
+    const w = a.maxX - a.minX;
+    const d = a.maxZ - a.minZ;
+    const alongZ = d >= w;
+    const len = alongZ ? d : w;
+    if (len < 40) continue;
+    const lo = alongZ ? a.minZ : a.minX;
+    const perpMin = alongZ ? a.minX : a.minZ;
+    const perpMax = alongZ ? a.maxX : a.maxZ;
+    const touches = (r: (typeof roads)[number]) => {
+      const ra = r.area;
+      const rMin = alongZ ? ra.minX : ra.minZ;
+      const rMax = alongZ ? ra.maxX : ra.maxZ;
+      const oLo = alongZ ? ra.minZ : ra.minX;
+      const oHi = alongZ ? ra.maxZ : ra.maxX;
+      const hit = oHi > lo && oLo < lo + len;
+      if (hit && Math.abs(rMax - perpMin) < 0.3) return -1;
+      if (hit && Math.abs(rMin - perpMax) < 0.3) return 1;
+      return 0;
+    };
+    // Road on the strip's min side (-1) or max side (+1); the dressing goes on the far edge.
+    const road = roads.find((r) => touches(r) !== 0);
+    if (!road) continue;
+    const side = touches(road);
+    const outer =
+      side < 0 ? perpMax - (s.kind === 'gravel' ? -0.6 : 0.5) : perpMin + (s.kind === 'gravel' ? -0.6 : 0.5);
+    const face = side; // toward the road
+    const at = (t: number, off = 0) => {
+      const perp = outer - side * off;
+      return alongZ ? { x: perp, z: t } : { x: t, z: perp };
+    };
+    const toRoad = alongZ ? (face < 0 ? -Math.PI / 2 : Math.PI / 2) : face < 0 ? Math.PI : 0;
+    const along = alongZ ? 0 : Math.PI / 2;
+    // Utility poles on a steady spacing, so wires can run between neighbours.
+    const line = `pole${poleLine++}`;
+    let pi = 0;
+    for (let t = lo + 6; t < lo + len - 4; t += 34) {
+      for (const j of [0, 2.5, -2.5, 5, -5]) {
+        const p = at(t + j, s.kind === 'gravel' ? 0 : 0.15);
+        if (!free(p.x, p.z, 0.3, 0.3)) continue;
+        put('pole', p.x, p.z, along, { x: 0.15, y: 4.2, z: 0.15 }, { line, i: pi++ });
+        break;
+      }
+    }
+    if (s.kind === 'gravel') continue;
+    for (let t = lo + 3; t < lo + len - 3; t += between(7, 15)) {
+      const p = at(t);
+      const r = rand();
+      if (r < 0.34) {
+        const q = at(t, 0.1);
+        if (!free(q.x, q.z, 0.8, 0.5)) continue;
+        const pair = rand() < 0.5;
+        const c = BIN_COLORS[Math.floor(rand() * BIN_COLORS.length)]!;
+        put('bin', p.x, p.z, toRoad, { x: 0.36, y: 0.5, z: 0.36 }, { color: c });
+        if (pair) {
+          const off = alongZ ? { x: 0, z: 0.8 } : { x: 0.8, z: 0 };
+          put(
+            'bin',
+            p.x + off.x,
+            p.z + off.z,
+            toRoad,
+            { x: 0.36, y: 0.5, z: 0.36 },
+            { color: 0x1d3f6e, recycle: 1 },
+          );
+        }
+      } else if (r < 0.58) {
+        if (free(p.x, p.z, 0.3, 0.3))
+          put(
+            'mailbox',
+            p.x,
+            p.z,
+            toRoad,
+            { x: 0.15, y: 0.6, z: 0.25 },
+            { color: [0x1c2a4a, 0x2a2a2a, 0x5a1f1a][Math.floor(rand() * 3)] },
+          );
+      } else if (r < 0.72) {
+        if (free(p.x, p.z, 0.3, 0.3)) put('hydrant', p.x, p.z, toRoad, { x: 0.22, y: 0.4, z: 0.22 }, {});
+      }
+    }
+    // A bus-stop bench on the longest strips, facing the road.
+    if (benches < 3 && Math.abs(len) > 150) {
+      const t = lo + len * (benches % 2 ? 0.62 : 0.35);
+      const p = at(t, 0.05);
+      if (free(p.x, p.z, 1.0, 0.8)) {
+        put('bench', p.x, p.z, toRoad, { x: 0.9, y: 0.45, z: 0.4 }, {});
+        const o = at(t + 1.6, 0.05);
+        if (free(o.x, o.z, 0.2, 0.2))
+          put('sign', o.x, o.z, toRoad, { x: 0.1, y: 1.4, z: 0.1 }, { sign: 'bus' });
+      }
+      benches++;
+    }
+  }
+
+  // --- Intersections: a street-name blade on one corner, a stop sign on another ----------------
+  const long = (r: (typeof roads)[number]) => Math.max(r.area.maxX - r.area.minX, r.area.maxZ - r.area.minZ);
+  const vert = roads.filter(
+    (r) =>
+      r.area.maxZ - r.area.minZ >= STOP_SIGN_MIN_ROAD &&
+      r.area.maxZ - r.area.minZ > r.area.maxX - r.area.minX,
+  );
+  const horiz = roads.filter(
+    (r) =>
+      r.area.maxX - r.area.minX >= STOP_SIGN_MIN_ROAD &&
+      r.area.maxX - r.area.minX > r.area.maxZ - r.area.minZ,
+  );
+  const nameOf = (r: (typeof roads)[number]) => r.name ?? 'Route 9';
+  for (const v of vert)
+    for (const h of horiz) {
+      const V = v.area;
+      const H = h.area;
+      if (long(v) < 1 || V.minZ > H.minZ || V.maxZ < H.maxZ) continue;
+      const names = [nameOf(v), nameOf(h)];
+      const corners: [number, number, number][] = [
+        [V.maxX + 1.7, H.maxZ + 1.7, 0],
+        [V.minX - 1.7, H.minZ - 1.7, 1],
+      ];
+      for (const [x, z, kind] of corners) {
+        if (!free(x, z, 0.2, 0.2)) continue;
+        if (kind === 0) put('sign', x, z, 0, { x: 0.1, y: 1.4, z: 0.1 }, { sign: 'name', names });
+        // Faces Oak-St-style cross traffic coming from the west side of the junction.
+        else put('sign', x, z, -Math.PI / 2, { x: 0.1, y: 1.4, z: 0.1 }, { sign: 'stop' });
+      }
+    }
+
+  // --- Yards: hedges or low fences, driveway cars, planters and a bike ---------------------------
+  let cars = 0;
+  for (const h of houses) {
+    const prm = (h.params ?? {}) as { w?: number; d?: number };
+    const hw = prm.w ?? 8;
+    const hd = prm.d ?? 8;
+    const fx = h.pos.x + hw / 2; // front (+x) wall; the door is 1 m toward -z of centre
+    const doorZ = h.pos.z - 1;
+    const r = rand();
+    const style = rand() < 0.5 ? 'hedge' : 'picket';
+    if (r < 0.7) {
+      const from = h.pos.z - hd / 2;
+      const to = doorZ - 1.1;
+      const len = to - from;
+      const x = fx + 1.5;
+      if (len > 1 && free(x, (from + to) / 2, 0.3, len / 2, true))
+        put('hedge', x, (from + to) / 2, 0, { x: 0.3, y: 0.4, z: len / 2 }, { len, style });
+    }
+    if (cars < 6 && rand() < 0.55) {
+      const x = fx + 3.3;
+      const z = h.pos.z + 3.2;
+      if (free(x, z, 1.0, 2.5, true)) {
+        const flip = rand() < 0.5 ? Math.PI : 0;
+        const colors = [0x6d7480, 0x7a2a2a, 0x2a3a5a, 0x8a8576, 0x2d4a3a];
+        props.push({
+          kind: 'car',
+          pos: { x, y: 0, z },
+          rotY: flip,
+          params: {
+            color: colors[Math.floor(rand() * colors.length)],
+            plate: `HC-${1000 + Math.floor(rand() * 8999)}`,
+          },
+        });
+        const s = flip ? -1 : 1;
+        colliders.push(
+          { center: { x, y: 0.62, z }, half: { x: 0.92, y: 0.42, z: 2.36 }, tag: 'car' },
+          { center: { x, y: 1.24, z: z - 0.25 * s }, half: { x: 0.8, y: 0.29, z: 1.15 }, tag: 'car' },
+        );
+        const sol = { minX: x - 0.95, maxX: x + 0.95, minZ: z - 2.4, maxZ: z + 2.4 };
+        solids.push(sol);
+        allSolids.push(sol);
+        cars++;
+      }
+    }
+    // Small clutter has no collision.
+    if (rand() < 0.8)
+      props.push({
+        kind: 'decor',
+        pos: { x: fx + 0.5, y: 0, z: doorZ - 1.0 },
+        rotY: 0,
+        params: { type: 'planter' },
+      });
+    if (rand() < 0.5)
+      props.push({
+        kind: 'decor',
+        pos: { x: fx + 0.5, y: 0, z: doorZ + 1.0 },
+        rotY: 0,
+        params: { type: 'planter' },
+      });
+    if (rand() < 0.35)
+      props.push({
+        kind: 'decor',
+        pos: { x: fx + between(1.8, 2.6), y: 0, z: h.pos.z - hd / 2 + between(0.8, 1.6) },
+        rotY: between(0, Math.PI),
+        params: { type: 'bike', color: [0xb02a2a, 0x2a6ab0, 0xd0a020][Math.floor(rand() * 3)] },
+      });
+  }
+
+  if (!props.length) return level;
+  return {
+    ...level,
+    props: [...level.props, ...props],
+    colliders: [...level.colliders, ...colliders],
+    solids: [...level.solids, ...solids],
+  };
+}

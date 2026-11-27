@@ -8,8 +8,20 @@ const PropS = z.object({
   /**
    * `model` places a glTF from the city kit by name: `params.model` (see client `render/assets.ts`).
    * `block` is a plain greybox box, `params` { w, h, d, color, glow? }, standing on `pos`.
+   * `decor` is street/yard dressing from `decorateLevel` (`params.type`: bin, pole, sign, hedge, ...).
    */
-  kind: z.enum(['car', 'house', 'tree', 'streetlight', 'mailbox', 'trashcan', 'fence', 'model', 'block']),
+  kind: z.enum([
+    'car',
+    'house',
+    'tree',
+    'streetlight',
+    'mailbox',
+    'trashcan',
+    'fence',
+    'model',
+    'block',
+    'decor',
+  ]),
   id: z.string().optional(),
   pos: Vec3S,
   rotY: z.number().optional(),
@@ -186,7 +198,7 @@ export const LevelSchema = z.object({
     .optional(),
   env: EnvS.optional(),
   /** Ground materials for footsteps; first area that contains the point wins, else grass. */
-  surfaces: z.array(z.object({ kind: SurfaceS, area: Aabb2S })).optional(),
+  surfaces: z.array(z.object({ kind: SurfaceS, area: Aabb2S, name: z.string().optional() })).optional(),
   lights: z.array(LightS).optional(),
   /** What's drawn under everything: the original roadside scene (default) or a plain lot. */
   ground: z.enum(['route', 'plain']).optional(),
