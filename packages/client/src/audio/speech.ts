@@ -25,14 +25,23 @@ if (synth) {
  * Fire-and-forget speech. Never awaited and never used for timing: some browsers (especially inside
  * embedded pages) never report that speech finished, which used to freeze the incident video.
  */
+/**
+ * What `say` reports so captions can follow the voice: `seconds` is the real length of a recorded
+ * clip; `ended` resolves when a browser-voice utterance finishes (or fails). Both are null when
+ * nothing is spoken or the length is unknown, so callers keep their own estimate. Nothing waits on it.
+ */
+export type Spoken = { seconds: number | null; ended: Promise<void> | null };
+const NONE: Spoken = { seconds: null, ended: null };
+
 /** `volume` (0-1) scales with the voice setting, e.g. to quieten a driver who is far away. */
-export function say(text: string, voice: Voice, interrupt = false, volume = 1): void {
+export function say(text: string, voice: Voice, interrupt = false, volume = 1): Spoken {
   // A recorded clip (yours, else the AI one) when there is one; the browser's voice otherwise.
-  if (playClip(text, voice, interrupt, volume)) {
+  const clip = playClip(text, voice, interrupt, volume);
+  if (clip !== null) {
     if (interrupt) synth?.cancel();
-    return;
+    return { seconds: clip, ended: null };
   }
-  if (!synth) return;
+  if (!synth) return NONE;
   try {
     if (interrupt) {
       synth.cancel();
@@ -45,9 +54,15 @@ export function say(text: string, voice: Voice, interrupt = false, volume = 1): 
     u.rate = v.rate;
     u.pitch = v.pitch;
     u.volume = Math.max(0, Math.min(1, volume * getVolumes().voice));
+    const ended = new Promise<void>((resolve) => {
+      u.onend = () => resolve();
+      u.onerror = () => resolve();
+    });
     synth.speak(u);
+    return { seconds: null, ended };
   } catch {
     /* speech unavailable: captions still show */
+    return NONE;
   }
 }
 

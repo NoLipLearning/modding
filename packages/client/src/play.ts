@@ -22,7 +22,13 @@ import { createChestRig } from './render/viewmodel';
 import { createGore } from './render/gore';
 import { createInput } from './input';
 import { setListener, sfx } from './audio/sfx';
-import { say, stopSpeech } from './audio/speech';
+import { say, stopSpeech, type Spoken } from './audio/speech';
+import {
+  CAPTION_TAIL,
+  clipCaptionSeconds,
+  estimateCaptionSeconds,
+  speechSafetyCap,
+} from './audio/captionTime';
 import { voiceShiftLine } from './audio/shiftRadio';
 import { carSounds } from './audio/carAudio';
 import { drawPlayHud } from './hud/hud';
@@ -118,12 +124,10 @@ export function createPlay(d: PlayDeps) {
     const vol = Math.min(1, 8 / Math.max(8, dist));
     switch (e.type) {
       case 'cmd':
-        caption(mateName(e).toUpperCase(), e.text, 2.6);
-        say(e.text, 'officer', false, vol);
+        caption(mateName(e).toUpperCase(), e.text, say(e.text, 'officer', false, vol));
         break;
       case 'speak':
-        caption(mateName(e).toUpperCase(), e.text, 3.5);
-        say(e.text, 'officer', false, vol);
+        caption(mateName(e).toUpperCase(), e.text, say(e.text, 'officer', false, vol));
         break;
       case 'shot': {
         const gun = d.views.teammates[e.oi ?? 0]?.gun;
@@ -152,9 +156,21 @@ export function createPlay(d: PlayDeps) {
   }
   const OWN = new Set(['cmd', 'shot', 'taser', 'officerHit', 'reload', 'dryFire', 'speak']);
 
-  const caption = (who: string, text: string, dur: number) => {
+  /** Shows a caption for as long as the line is spoken; `spoken` is what `say` returned. */
+  const caption = (who: string, text: string, spoken: Spoken) => {
     if (!world) return;
-    captions.push({ who, text, until: world.t + dur });
+    const w = world;
+    const c: Caption = { who, text, until: w.t + estimateCaptionSeconds(text) };
+    if (spoken.seconds !== null) c.until = w.t + clipCaptionSeconds(spoken.seconds);
+    else if (spoken.ended) {
+      const start = w.t;
+      const cap = start + speechSafetyCap(text);
+      c.until = cap;
+      void spoken.ended.then(() => {
+        if (world === w) c.until = Math.min(cap, w.t + CAPTION_TAIL);
+      });
+    }
+    captions.push(c);
     if (captions.length > 3) captions.shift();
   };
 
@@ -166,25 +182,20 @@ export function createPlay(d: PlayDeps) {
     switch (e.type) {
       case 'radio':
         sfx.radio(Math.min(6, e.text.length * 0.06));
-        caption('DISPATCH', e.text, Math.max(4, e.text.length * 0.065));
-        say(e.text, 'dispatch');
+        caption('DISPATCH', e.text, say(e.text, 'dispatch'));
         break;
       case 'cmd':
-        caption('YOU', e.text, 2.6);
-        say(e.text, 'officer', true);
+        caption('YOU', e.text, say(e.text, 'officer', true));
         break;
       case 'speak': {
         const civ = e.who === 'civilian' ? w.civilians.find((c) => c.id === e.civ) : undefined;
-        caption(
-          speakerName(e.who, civ?.name, w.incident.roles.driver.label),
-          e.text,
-          e.who === 'officer' ? 3.5 : 2.8,
-        );
         const from = e.who === 'driver' ? w.driver.pos : civ?.pos;
+        let spoken: Spoken;
         if (from) {
           const dd = Math.hypot(from.x - w.officer.pos.x, from.z - w.officer.pos.z);
-          say(e.text, civ ? 'civilian' : 'driver', false, Math.min(1, 6 / Math.max(6, dd)));
-        } else say(e.text, e.who === 'dispatch' ? 'dispatch' : 'officer');
+          spoken = say(e.text, civ ? 'civilian' : 'driver', false, Math.min(1, 6 / Math.max(6, dd)));
+        } else spoken = say(e.text, e.who === 'dispatch' ? 'dispatch' : 'officer');
+        caption(speakerName(e.who, civ?.name, w.incident.roles.driver.label), e.text, spoken);
         break;
       }
       case 'stab':

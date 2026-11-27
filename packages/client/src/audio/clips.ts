@@ -57,17 +57,18 @@ export function clipStats(): { listed: number; ready: number } {
 }
 
 /**
- * Plays the recorded clip of a line if there is one ready, and returns true. Dispatch goes through
+ * Plays the recorded clip of a line if there is one ready, and returns its length in seconds (null
+ * when there is no clip, so the caller falls back to the browser voice). Dispatch goes through
  * the shoulder-radio sound; everyone else through the bodycam mic.
  */
-export function playClip(text: string, voice: VoiceId, interrupt: boolean, volume: number): boolean {
+export function playClip(text: string, voice: VoiceId, interrupt: boolean, volume: number): number | null {
   const g = audioGraph();
-  if (!g) return false;
+  if (!g) return null;
   const id = `${voice}/${lineKey(text)}`;
   const buf = buffers.get(id);
   if (!buf) {
     if (index?.[id]) void load(id);
-    return false;
+    return null;
   }
   if (interrupt) stopClips();
   const src = g.ctx.createBufferSource();
@@ -80,7 +81,7 @@ export function playClip(text: string, voice: VoiceId, interrupt: boolean, volum
   src.start();
   audioLog.push(`clip:${id}`);
   if (audioLog.length > 60) audioLog.shift();
-  return true;
+  return buf.duration;
 }
 
 export function stopClips(): void {
