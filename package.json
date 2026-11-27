@@ -21,7 +21,9 @@
     "artifact": "node tools/build-artifact.mjs",
     "assets:import": "node tools/import-assets.mjs",
     "server": "npm run start -w @ci/server",
-    "beats": "tsx tools/beats.ts"
+    "beats": "tsx tools/beats.ts",
+    "voices": "tsx tools/voices.ts",
+    "sounds": "node tools/sounds.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
