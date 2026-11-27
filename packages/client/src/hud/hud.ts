@@ -3,7 +3,8 @@ import { drawWheel, type Wheel } from './wheel';
 import { drawQuick } from './quick';
 import { drawGear } from './gear';
 import { W, H } from '../render/renderer';
-import { DISPLAY, drawBodycamOverlay, drawCaptions, txt, type Caption } from './draw';
+import { DISPLAY, drawBodycamOverlay, drawCaptions, drawStatic, txt, type Caption } from './draw';
+import type { CamOffLook } from '../render/camOff';
 import { drawShiftHud } from './shift';
 
 const HELP = [
@@ -27,11 +28,15 @@ export type HudState = {
   wheel?: Wheel;
   /** On a Patrol Shift: the clock, call offers and the way to the call. */
   shift?: Shift;
+  /** While the officer switches the bodycam off at the end of a call. */
+  camOff?: CamOffLook;
 };
 
 export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState): void {
   const o = w.officer;
-  drawBodycamOverlay(ctx, w.t, w.incident.clock, w.officer.name?.toUpperCase());
+  if (s.camOff?.black) return;
+  if (s.camOff?.glitch) return drawStatic(ctx);
+  drawBodycamOverlay(ctx, w.t, w.incident.clock, w.officer.name?.toUpperCase(), s.camOff?.rec ?? true);
   const capTop = drawCaptions(ctx, s.captions, w.t);
   const barY = Math.min(H - 150, capTop - 34);
   let pr = '';

@@ -47,7 +47,7 @@ export {
 export { MOOD_START } from './driver/mood';
 export { TWIST_TEXT } from './driver/twists';
 export { aimedAtDriver } from './driver/actions';
-export { checkCondition, endMission } from './mission';
+export { CAM_OFF_PRESS, CAM_OFF_SECONDS, checkCondition, endMission, hasCamOff } from './mission';
 export { isFinished } from './world';
 export { damageDriver, threatNow, officerEye, officerForward } from './combat';
 export { canAid, canClear, canCuff, canSecure, canTakedown, useHint } from './interactions';

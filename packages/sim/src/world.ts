@@ -17,7 +17,7 @@ import { updateDriver } from './driver/ai';
 import { MOOD_START, updateMood } from './driver/mood';
 import { applyTwists, rollTwists, updateTwists } from './driver/twists';
 import { issueCommand } from './commands';
-import { updateDispatch, updateMission } from './mission';
+import { updateCamOff, updateDispatch, updateMission } from './mission';
 import { driverFire, driverStab, officerFire, updateReload } from './combat';
 import { updateInteractions } from './interactions';
 import { recordFrame } from './recorder';
@@ -383,6 +383,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
     return;
   }
   updateDispatch(world);
+  updateCamOff(world);
   asOfficer(
     world,
     focusOfficer(world),

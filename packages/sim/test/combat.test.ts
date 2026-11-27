@@ -64,7 +64,7 @@ describe('interactions', () => {
     expect(w.mission.endAt).toBeCloseTo(down.t + 5, 5);
   });
 
-  test('clear is ignored while the driver stands, and ends the call 0.3 s after cuffing', () => {
+  test('clear is ignored while the driver stands, and ends the call 2.4 s after cuffing (the bodycam switch-off)', () => {
     const w = makeWorld();
     w.officer.pos = { x: -2.6, y: 0, z: 3.5 };
     w.driver.exitAt = 0;
@@ -74,7 +74,7 @@ describe('interactions', () => {
     w.driver.state = 'cuffed';
     step(w, { ...emptyInput(w), clear: true });
     expect(w.mission.ended).toBe(true);
-    expect(w.mission.endAt).toBeCloseTo(w.t + 0.3, 5);
+    expect(w.mission.endAt).toBeCloseTo(w.t + 2.4, 5);
   });
 });
 

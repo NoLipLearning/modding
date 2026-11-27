@@ -91,6 +91,7 @@ export type SimEvent =
   | E<'trigger', { id: string }>
   | E<'flag', { name: string }>
   | E<'end', { reason: string }>
+  | E<'camOff'>
   | E<'aid'>
   | E<'officerHit', { hp: number; by?: 'gun' | 'knife' }>
   | E<'stab', { hit: boolean }>
@@ -144,6 +145,7 @@ export const SIM_EVENT_TYPES = [
   'trigger',
   'flag',
   'end',
+  'camOff',
   'aid',
   'officerHit',
   'stab',

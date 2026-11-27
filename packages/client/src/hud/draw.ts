@@ -31,10 +31,27 @@ export function drawBodycamOverlay(
   t: number,
   clock?: string,
   unit = 'UNIT 12',
+  rec = true,
 ): void {
   txt(ctx, clockStr(t, true, clock), W - 34, 46, 22, '#f4f4f4', 'right', DISPLAY, '700');
   txt(ctx, 'CI-CAM X1  ·  SN 0412-HC', W - 34, 72, 15, '#e8e8e8', 'right', DISPLAY);
   txt(ctx, unit, W - 34, 94, 15, '#e8e8e8', 'right', DISPLAY);
+  // The recording light blinks until the camera is switched off.
+  if (rec && Math.floor(t * 1.4) % 2 === 0)
+    txt(ctx, '● REC', W - 34, 118, 16, '#ff4a40', 'right', DISPLAY, '700');
+}
+
+/** One or two frames of digital garbage as the camera cuts out. */
+export function drawStatic(ctx: CanvasRenderingContext2D): void {
+  ctx.fillStyle = '#050505';
+  ctx.fillRect(0, 0, W, H);
+  for (let y = 0; y < H;) {
+    const h = 4 + Math.random() * 26;
+    const g = Math.floor(40 + Math.random() * 190);
+    ctx.fillStyle = `rgba(${g},${g},${g},${0.25 + Math.random() * 0.6})`;
+    ctx.fillRect(Math.random() * 60 - 30, y, W, h * 0.6);
+    y += h;
+  }
 }
 
 export function wrapLines(ctx: CanvasRenderingContext2D, s: string, maxW: number, size: number): string[] {

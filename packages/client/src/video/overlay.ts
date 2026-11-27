@@ -2,9 +2,20 @@ import * as THREE from 'three';
 import { clockStr, feet, type Freeze, type VideoPlan } from '@ci/director';
 import type { Review } from '@ci/sim';
 import { W, H } from '../render/renderer';
-import { DISPLAY, drawBodycamOverlay, drawCaptions, txt, wrapLines, type Caption } from '../hud/draw';
+import {
+  DISPLAY,
+  drawBodycamOverlay,
+  drawCaptions,
+  drawStatic,
+  txt,
+  wrapLines,
+  type Caption,
+} from '../hud/draw';
+import type { CamOffLook } from '../render/camOff';
 
 export type OverlayState = {
+  /** The bodycam being switched off by hand at the end of the call. */
+  camOff?: CamOffLook;
   phase: 'intro' | 'play' | 'outro';
   t: number;
   speed: number;
@@ -201,7 +212,8 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
   else {
     if (!s.orbit) {
       if (s.faceBlur) blurred = pixelateHead(ctx, s);
-      drawBodycamOverlay(ctx, s.t, s.plan.clock, s.unit);
+      if (s.camOff?.glitch) drawStatic(ctx);
+      else if (!s.camOff?.black) drawBodycamOverlay(ctx, s.t, s.plan.clock, s.unit, s.camOff?.rec ?? true);
     }
     drawCaptions(ctx, s.captions, s.t, H - 90);
     const f = s.frozen;

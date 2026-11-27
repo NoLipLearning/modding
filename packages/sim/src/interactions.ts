@@ -153,5 +153,5 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     world.events.push({ t: world.t, type: 'aid' });
     officerSay(world, "Dispatch, Unit 12, suspect is injured. Start E.M.S. I'm applying pressure.");
   }
-  if (input.clear && canClear(world)) endMission(world, 0.3, 'cleared');
+  if (input.clear && canClear(world)) endMission(world, 2.4, 'cleared');
 }

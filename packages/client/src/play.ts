@@ -19,6 +19,7 @@ import { surfaceAt, wrapAngle, type SimEvent, type Vec3 } from '@ci/shared';
 import { createFixedLoop } from './loop';
 import { createCameraRig } from './camera/rig';
 import { createChestRig } from './render/viewmodel';
+import { camOffClock, camOffLook, type CamOffLook } from './render/camOff';
 import { createGore } from './render/gore';
 import { createInput } from './input';
 import { setListener, sfx } from './audio/sfx';
@@ -180,6 +181,8 @@ export function createPlay(d: PlayDeps) {
   };
 
   const driverAt = (w: World): Vec3 => ({ ...w.driver.pos, y: 0.9 });
+  const camJolt = new THREE.Quaternion();
+  const camEuler = new THREE.Euler();
   const fwd = new THREE.Vector3();
   const up = new THREE.Vector3();
 
@@ -237,6 +240,9 @@ export function createPlay(d: PlayDeps) {
         damage = 1;
         sfx.thud();
         input.kick(0.05 + Math.random() * 0.07, (Math.random() - 0.5) * 0.2);
+        break;
+      case 'camOff':
+        sfx.camOff();
         break;
       case 'cuffed':
         sfx.cuff(driverAt(w));
@@ -406,10 +412,15 @@ export function createPlay(d: PlayDeps) {
         const cam = d.views.camera;
         cam.position.set(r.pos.x, r.pos.y, r.pos.z);
         cam.quaternion.set(...r.quat);
+        // The officer switches the bodycam off by hand at the end of a cleared / escaped call.
+        const cu = camOffClock(w, n >= 2 ? w.frames[n - 2]!.t + k * DT : w.t);
+        const camOff: CamOffLook | undefined = cu >= 0 ? camOffLook(cu) : undefined;
+        if (camOff) cam.quaternion.multiply(camJolt.setFromEuler(camEuler.set(camOff.pitch, 0, camOff.roll)));
         fwd.set(0, 0, -1).applyQuaternion(cam.quaternion);
         up.set(0, 1, 0).applyQuaternion(cam.quaternion);
         setListener(cam.position, fwd, up);
         chest.set(own.alive ? own.weapon : 0, own.aimBlend, own.recoil, r.bobX * 0.6, r.bobY, own.fl);
+        if (camOff) chest.camOff(camOff.lower, camOff.reach, camOff.press);
         const prevPhase = stepPhase;
         stepPhase += Math.hypot(w.officer.vel.x, w.officer.vel.z) * dt * 2.3;
         if (Math.floor(prevPhase / Math.PI) !== Math.floor(stepPhase / Math.PI))
@@ -431,7 +442,7 @@ export function createPlay(d: PlayDeps) {
             rollShutter: r.rollShutter,
             flash,
             recon: false,
-            fade: w.officer.alive ? 0 : Math.min(0.7, w.officer.deathT / 5),
+            fade: camOff?.black ? 1 : w.officer.alive ? 0 : Math.min(0.7, w.officer.deathT / 5),
           },
           dt,
         );
@@ -440,6 +451,7 @@ export function createPlay(d: PlayDeps) {
           showHelp: input.showHelp,
           cueHints: d.settings.bodyLanguageHints,
           paused: input.paused,
+          ...(camOff ? { camOff } : {}),
           wheel,
           ...(shift ? { shift } : {}),
         });
