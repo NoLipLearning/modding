@@ -1,10 +1,10 @@
 const BASE_CLOCK = 2 * 3600 + 14 * 60 + 7; // 02:14:07, the in-game time at mission start
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** Estimated narration length at ~156 words per minute, clamped so no freeze can stall. */
+/** Estimated time to read a caption: ~2.3 words per second plus 0.8 s, clamped so no freeze can stall. */
 export function speechSeconds(text: string): number {
   const words = text.trim().split(/\s+/).filter(Boolean).length;
-  return Math.max(1.6, Math.min(12, words / 2.6));
+  return Math.max(2, Math.min(16, words / 2.3 + 0.8));
 }
 
 /** Un-clamped estimate, for title and summary cards. */

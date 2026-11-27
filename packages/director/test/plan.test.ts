@@ -44,11 +44,11 @@ describe('buildPlan', () => {
     expect(plan.summary.join(' ')).toContain('No weapon was recovered');
   });
 
-  test('every freeze hold is finite and at most 12.4 s, so the video can never stall', () => {
+  test('every freeze hold is finite and at most 16.4 s, so the video can never stall', () => {
     for (const w of [scripted('fight', true), scripted('comply', true)]) {
       for (const f of planFor(w).freezes) {
         expect(Number.isFinite(f.hold)).toBe(true);
-        expect(f.hold).toBeLessThanOrEqual(12.4);
+        expect(f.hold).toBeLessThanOrEqual(16.4);
       }
     }
   });
@@ -78,9 +78,9 @@ describe('buildPlan', () => {
 
 describe('speechSeconds', () => {
   test('scales with word count and is clamped', () => {
-    expect(speechSeconds('one')).toBe(1.6);
-    expect(speechSeconds(Array(26).fill('word').join(' '))).toBeCloseTo(10, 5);
-    expect(speechSeconds(Array(500).fill('word').join(' '))).toBe(12);
+    expect(speechSeconds('one')).toBe(2);
+    expect(speechSeconds(Array(26).fill('word').join(' '))).toBeCloseTo(26 / 2.3 + 0.8, 5);
+    expect(speechSeconds(Array(500).fill('word').join(' '))).toBe(16);
   });
 });
 
