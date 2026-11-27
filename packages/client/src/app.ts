@@ -26,6 +26,8 @@ import { installDebugApi, type DebugHost, type StartOpts } from './debugApi';
 import { assetStatus } from './render/assets';
 import { createPlay } from './play';
 import { audioLog, initAudio, setVolumes } from './audio/sfx';
+import { clipStats } from './audio/clips';
+import { sampleStats } from './audio/samples';
 import { createPerfGovernor, FRAME_BUDGET_MS } from './perf';
 import { careerText, loadSave, recordRun, recordShift, writeSave } from './saves';
 import type { Quality } from './quality';
@@ -372,6 +374,8 @@ export function createApp(screen: HTMLCanvasElement) {
       wheel: () => play.wheel.snapshot(),
       assets: () => ({ ...assetStatus }),
       audio: () => [...audioLog],
+      clips: () => clipStats(),
+      sounds: () => sampleStats(),
       perf: () => ({ avgMs: governor.avgMs, quality: shownPreset }),
       save: () => save,
       video: () => video.info(),

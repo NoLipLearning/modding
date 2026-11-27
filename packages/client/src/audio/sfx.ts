@@ -1,4 +1,5 @@
 import type { Surface, Vec3 } from '@ci/shared';
+import { initSamples, loopSample, playSample, whenSample } from './samples';
 
 /**
  * Synthesized sound through a clipping "bodycam mic" chain. Silent until `initAudio()` runs from a click.
@@ -16,6 +17,11 @@ let engine: GainNode | null = null;
 let engineOsc: OscillatorNode | null = null;
 let siren: GainNode | null = null;
 let staticGain: GainNode | null = null;
+/** How loud the radio static bed plays (the recording needs more than the synthesized hiss). */
+let staticLevel = 0.025;
+/** Recorded engine and siren loops, once loaded (they replace the synthesized ones). */
+let engineRec: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
+let sirenRec: GainNode | null = null;
 
 export type Volumes = { master: number; sfx: number; radio: number; voice: number };
 const volumes: Volumes = { master: 0.8, sfx: 1, radio: 1, voice: 1 };
@@ -48,6 +54,13 @@ function makeCurve(drive: number): Float32Array<ArrayBuffer> {
   const curve = new Float32Array(n);
   for (let i = 0; i < n; i++) curve[i] = Math.tanh((i / n) * 2 * drive - drive);
   return curve;
+}
+
+const readyHooks: (() => void)[] = [];
+/** Runs `cb` once the audio graph exists (right away if it already does). */
+export function whenAudioReady(cb: () => void): void {
+  if (ctx) cb();
+  else readyHooks.push(cb);
 }
 
 export function initAudio(): void {
@@ -84,6 +97,8 @@ export function initAudio(): void {
   crunch.curve = makeCurve(5);
   radioBus.connect(hp).connect(lp).connect(crunch).connect(master);
   setVolumes({});
+  initSamples(ctx);
+  readyHooks.splice(0).forEach((cb) => cb());
 
   noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const d = noise.getChannelData(0);
@@ -101,8 +116,23 @@ export function initAudio(): void {
     src.start();
     return g;
   };
-  loopNoise(ambBus, 380, 0.05);
+  const hiss = loopNoise(ambBus, 380, 0.05);
   staticGain = loopNoise(radioBus, 6000, 0);
+  // Recorded loops take over from the synthesized ones as they load.
+  whenSample('ambience', (b) => {
+    const l = loopSample(b, ambBus!);
+    if (!l) return;
+    l.gain.gain.value = 0.45;
+    hiss.gain.value = 0;
+  });
+  whenSample('static', (b) => {
+    const l = loopSample(b, radioBus!);
+    if (!l) return;
+    staticGain = l.gain;
+    staticLevel = 0.3;
+  });
+  whenSample('engine', (b) => (engineRec = loopSample(b, ambBus!)));
+  whenSample('siren', (b) => (sirenRec = loopSample(b, sfxBus!)?.gain ?? null));
 
   const eng = ctx.createOscillator();
   eng.type = 'sawtooth';
@@ -236,6 +266,7 @@ export const sfx = {
   shot(at?: Vec3) {
     log('shot');
     const d = out(at);
+    if (playSample('shot', d, 1)) return void playSample('shotTail', sfxBus, 0.5, 0.04);
     noiseHit(d, 0.32, 7000, 700, 1.6);
     tone(d, 110, 0.18, 1.4, 'sine', 38);
     noiseHit(sfxBus, 1.2, 900, 200, 0.12, 'lowpass', 0.7, 0.05); // the street's echo, not placed
@@ -243,27 +274,31 @@ export const sfx = {
   taser(at?: Vec3) {
     log('taser');
     const d = out(at);
+    if (playSample('taser', d, 0.8)) return;
     for (let i = 0; i < 14; i++) noiseHit(d, 0.05, 3500, 2500, 0.35, 'bandpass', 4, i * 0.055);
     tone(d, 70, 0.8, 0.15, 'square');
   },
   /** Radio key-up: squelch, a bed of static for `dur` seconds, then the closing chirp. */
   radio(dur = 0) {
     log('radio');
-    noiseHit(radioBus, 0.14, 2200, 1800, 0.35, 'bandpass', 1.2);
+    if (!playSample('radioOn', radioBus, 0.8)) noiseHit(radioBus, 0.14, 2200, 1800, 0.35, 'bandpass', 1.2);
     if (!ctx || !staticGain) return;
     const t = ctx.currentTime;
     staticGain.gain.cancelScheduledValues(t);
-    staticGain.gain.setValueAtTime(0.025, t + 0.1);
+    staticGain.gain.setValueAtTime(staticLevel, t + 0.1);
     staticGain.gain.setValueAtTime(0, t + 0.1 + dur);
-    noiseHit(radioBus, 0.1, 2600, 2000, 0.3, 'bandpass', 1.5, 0.12 + dur);
+    if (!playSample('radioOff', radioBus, 0.8, 0.12 + dur))
+      noiseHit(radioBus, 0.1, 2600, 2000, 0.3, 'bandpass', 1.5, 0.12 + dur);
   },
   /** A radio key-up or key-down: the short burst of static on a shoulder mic. */
   squelch(open: boolean) {
     log(open ? 'squelch:open' : 'squelch:close');
+    if (playSample(open ? 'radioOn' : 'radioOff', radioBus, 0.7)) return;
     noiseHit(radioBus, open ? 0.06 : 0.11, 2400, 1600, open ? 0.22 : 0.3, 'bandpass', 1.1);
   },
   step(surface: Surface = 'grass') {
     log(`step:${surface}`);
+    if (playSample(`step_${surface}`, sfxBus, 0.55)) return;
     const [dur, f0, f1, vol, type, q, bursts] = STEPS[surface];
     noiseHit(sfxBus, dur, f0, f1, vol, type, q);
     for (let i = 1; i <= bursts; i++)
@@ -272,12 +307,14 @@ export const sfx = {
   thud(at?: Vec3) {
     log('thud');
     const d = out(at);
+    if (playSample('thud', d, 0.9)) return;
     tone(d, 80, 0.12, 0.5, 'sine', 40);
     noiseHit(d, 0.08, 900, 200, 0.3);
   },
   cuff(at?: Vec3) {
     log('cuff');
     const d = out(at);
+    if (playSample('cuff', d, 0.8)) return;
     tone(d, 2300, 0.05, 0.25, 'triangle');
     tone(d, 1900, 0.06, 0.25, 'triangle', undefined, 0.09);
     tone(d, 2100, 0.05, 0.2, 'triangle', undefined, 0.3);
@@ -286,6 +323,8 @@ export const sfx = {
   door(at: Vec3 | undefined, kind: 'door' | 'gate', open: boolean, peek = false) {
     log(`${kind}:${peek ? 'peek' : open ? 'open' : 'close'}`);
     const d = out(at);
+    const rec = peek ? 'doorPeek' : `${kind}${open ? 'Open' : 'Close'}`;
+    if (playSample(rec, d, 0.8)) return;
     if (peek) {
       // Just the latch and a short creak.
       tone(d, 1400, 0.03, 0.12, 'square');
@@ -305,6 +344,7 @@ export const sfx = {
   kick(at?: Vec3) {
     log('door:kick');
     const d = out(at);
+    if (playSample('kick', d, 1)) return;
     tone(d, 70, 0.16, 1.1, 'sine', 35);
     noiseHit(d, 0.22, 2600, 500, 0.9, 'bandpass', 1.2);
     noiseHit(d, 0.12, 1800, 300, 0.7, 'lowpass', 0.8, 0.18);
@@ -314,22 +354,34 @@ export const sfx = {
   locked(at?: Vec3) {
     log('door:locked');
     const d = out(at);
+    if (playSample('locked', d, 0.8)) return;
     for (let i = 0; i < 3; i++) noiseHit(d, 0.04, 2400, 1600, 0.25, 'bandpass', 4, i * 0.07);
   },
-  click: () => (log('click'), tone(sfxBus, 1500, 0.03, 0.2, 'square')),
+  click: () => (log('click'), playSample('click', sfxBus, 0.7) || tone(sfxBus, 1500, 0.03, 0.2, 'square')),
   reload() {
     log('reload');
+    if (playSample('reload', sfxBus, 0.8)) return;
     tone(sfxBus, 900, 0.04, 0.2, 'square');
     tone(sfxBus, 600, 0.05, 0.25, 'square', undefined, 0.25);
   },
-  whiz: () => (log('whiz'), noiseHit(sfxBus, 0.18, 5000, 1500, 0.25, 'bandpass', 3)),
+  whiz: () => (
+    log('whiz'),
+    playSample('whiz', sfxBus, 0.7) || noiseHit(sfxBus, 0.18, 5000, 1500, 0.25, 'bandpass', 3)
+  ),
   setEngine(v: number, rev = 0) {
+    if (engineRec && ctx) {
+      engineRec.gain.gain.setTargetAtTime(v * 4, ctx.currentTime, 0.1);
+      engineRec.src.playbackRate.setTargetAtTime(0.75 + rev * 0.9, ctx.currentTime, 0.1);
+      if (engine) engine.gain.value = 0;
+      return;
+    }
     if (engine) engine.gain.value = v;
     // Idle at 46 Hz, up to about 120 Hz at full speed.
     if (engineOsc && ctx) engineOsc.frequency.setTargetAtTime(46 + rev * 75, ctx.currentTime, 0.1);
   },
   /** Siren loudness, 0 (off) to 1. */
   setSiren(v: number) {
-    if (siren && ctx) siren.gain.setTargetAtTime(v * 0.09, ctx.currentTime, 0.05);
+    if (sirenRec && ctx) sirenRec.gain.setTargetAtTime(v * 0.5, ctx.currentTime, 0.05);
+    else if (siren && ctx) siren.gain.setTargetAtTime(v * 0.09, ctx.currentTime, 0.05);
   },
 };

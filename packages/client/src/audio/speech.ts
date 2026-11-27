@@ -1,6 +1,8 @@
+import type { VoiceId } from '@ci/shared';
 import { getVolumes } from './sfx';
+import { playClip, stopClips } from './clips';
 
-export type Voice = 'dispatch' | 'officer' | 'driver' | 'civilian' | 'narrator';
+export type Voice = VoiceId;
 const VOICE: Record<Voice, { i: number; rate: number; pitch: number }> = {
   dispatch: { i: 0, rate: 1.12, pitch: 1.05 },
   officer: { i: 1, rate: 1.18, pitch: 0.85 },
@@ -25,9 +27,17 @@ if (synth) {
  */
 /** `volume` (0-1) scales with the voice setting, e.g. to quieten a driver who is far away. */
 export function say(text: string, voice: Voice, interrupt = false, volume = 1): void {
+  // A recorded clip (yours, else the AI one) when there is one; the browser's voice otherwise.
+  if (playClip(text, voice, interrupt, volume)) {
+    if (interrupt) synth?.cancel();
+    return;
+  }
   if (!synth) return;
   try {
-    if (interrupt) synth.cancel();
+    if (interrupt) {
+      synth.cancel();
+      stopClips();
+    }
     const u = new SpeechSynthesisUtterance(text);
     const v = VOICE[voice];
     const pick = voices.length ? voices[v.i % voices.length] : undefined;
@@ -42,6 +52,7 @@ export function say(text: string, voice: Voice, interrupt = false, volume = 1): 
 }
 
 export function stopSpeech(): void {
+  stopClips();
   try {
     synth?.cancel();
   } catch {

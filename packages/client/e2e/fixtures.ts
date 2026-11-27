@@ -62,6 +62,8 @@ export type CI = {
     quick: { lines: string[]; sel: number };
   };
   audio(): string[];
+  clips(): { listed: number; ready: number };
+  sounds(): { listed: number; ready: number; played: string[] };
   stats(): { decals: number; events: number };
   videoAdvance(s: number): void;
   driverPelvis(): P3 | null;

@@ -18,6 +18,10 @@ const keep = (head.match(/<title>[\s\S]*?<\/title>|<link[\s\S]*?>|<script[\s\S]*
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, 'index.html'), `${keep.join('\n')}\n${body.trim()}\n`);
-if (existsSync(join(dist, 'assets'))) cpSync(join(dist, 'assets'), join(out, 'assets'), { recursive: true });
+// Built scripts and styles, plus everything from public/ (voice clips, sound effects).
+for (const entry of readdirSync(dist)) {
+  if (entry === 'index.html' || entry === 'packs') continue;
+  cpSync(join(dist, entry), join(out, entry), { recursive: true });
+}
 const files = existsSync(join(out, 'assets')) ? readdirSync(join(out, 'assets')) : [];
 console.log(`artifact/index.html + ${files.length} asset file(s): ${files.join(', ')}`);

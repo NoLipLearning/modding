@@ -1,0 +1,204 @@
+/**
+ * Every line the game can say, for the voice clips. Usage:
+ *   npm run voices            list the lines in content/voices/lines.json and content/voices/LINES.md
+ *   npm run voices -- --index write packages/client/public/voice/index.json from the clips on disk
+ *
+ * Clips live in packages/client/public/voice/:
+ *   ai/<voice>/<key>.mp3     made by the AI voice program (tools/make-voices.sh)
+ *   mine/<voice>/<key>.mp3   your own recording of the same line; it always wins over the AI one
+ * A line with neither is spoken by the browser's voice, as before.
+ *
+ * Lines are found two ways: the line tables (suspect, bystanders, orders, each call's dispatch and
+ * script), and by playing every call many times with a bot that gives random orders and listening
+ * to what gets said (that catches replies written inside the game's code).
+ */
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  IncidentSchema,
+  lineKey,
+  loadLevel,
+  VOICE_IDS,
+  type Incident,
+  type VoiceId,
+} from '../packages/shared/src/index';
+import {
+  COMMAND_TEXT,
+  createShift,
+  createWorld,
+  emptyInput,
+  step,
+  stepShift,
+  type PlayerInput,
+  type World,
+} from '../packages/sim/src/index';
+import { LINES } from '../packages/sim/src/driver/lines';
+import { CIV_LINES } from '../packages/sim/src/civilians/lines';
+
+type Line = { voice: VoiceId; key: string; text: string };
+const VOICE_DIR = 'packages/client/public/voice';
+
+const lines = new Map<string, Line>();
+const add = (voice: VoiceId, text: string) => {
+  const t = text.trim();
+  // Lines with no words, or mostly upper case shouts of a line we already have, share a clip.
+  if (!/[a-z]/i.test(t)) return;
+  const key = lineKey(t);
+  const id = `${voice}/${key}`;
+  const old = lines.get(id);
+  // Keep the mixed-case spelling: it reads better to the voice program than ALL CAPS.
+  if (!old || (old.text === old.text.toUpperCase() && t !== t.toUpperCase()))
+    lines.set(id, { voice, key, text: t });
+};
+const strings = (v: unknown): string[] =>
+  typeof v === 'string'
+    ? [v]
+    : Array.isArray(v)
+      ? v.flatMap(strings)
+      : v && typeof v === 'object'
+        ? Object.values(v).flatMap(strings)
+        : [];
+
+function listLines(): void {
+  const incidents: Incident[] = readdirSync('content/incidents')
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => IncidentSchema.parse(JSON.parse(readFileSync(join('content/incidents', f), 'utf8'))));
+  const levels = new Map(
+    readdirSync('content/levels')
+      .filter((f) => f.endsWith('.json'))
+      .map((f) => {
+        const lv = loadLevel(JSON.parse(readFileSync(join('content/levels', f), 'utf8')));
+        return [lv.id, lv] as const;
+      }),
+  );
+
+  // 1. The tables.
+  strings(LINES).forEach((t) => add('driver', t));
+  strings(CIV_LINES).forEach((t) => add('civilian', t));
+  for (const t of Object.values(COMMAND_TEXT)) add('officer', t);
+  for (const inc of incidents) {
+    inc.dispatch.forEach((d) => add('dispatch', d.text));
+    strings(inc.lines).forEach((t) => add('driver', t));
+    if (inc.intro) add('narrator', inc.intro);
+  }
+  // Calling out each room as you clear it.
+  for (const lv of levels.values())
+    for (const r of lv.interior?.rooms ?? []) if (r.clearable !== false) add('officer', `${r.name} clear!`);
+
+  // 2. Play every call with a bot and keep what gets said.
+  const ids = Object.keys(COMMAND_TEXT);
+  const listen = (w: World, from: number) => {
+    for (const e of w.events.slice(from)) {
+      if (e.type === 'radio') add('dispatch', e.text);
+      else if (e.type === 'cmd') add('officer', e.text);
+      else if (e.type === 'speak')
+        add(
+          e.who === 'driver'
+            ? 'driver'
+            : e.who === 'civilian'
+              ? 'civilian'
+              : e.who === 'dispatch'
+                ? 'dispatch'
+                : 'officer',
+          e.text,
+        );
+    }
+    return w.events.length;
+  };
+  for (const inc of incidents) {
+    const level = levels.get(inc.level);
+    if (!level) continue;
+    for (const driverMode of ['comply', 'fight', 'flee', 'asHappened'] as const)
+      for (let seed = 1; seed <= 6; seed++) {
+        const w = createWorld(level, inc, { seed, driverMode, twists: seed % 2 ? 'random' : 'none' });
+        let seen = 0;
+        let r = seed * 7919;
+        const rnd = () => (r = (Math.imul(r, 1103515245) + 12345) >>> 0) / 4294967296;
+        for (let tick = 0; tick < 30 * 150 && !w.ended; tick++) {
+          const o = w.officer;
+          const d = w.driver;
+          // Stay a few steps from the suspect, facing them.
+          const dx = d.pos.x - o.pos.x;
+          const dz = d.pos.z - o.pos.z;
+          const input: PlayerInput = { ...emptyInput(w), yaw: Math.atan2(-dx, -dz), pitch: -0.05 };
+          if (tick % 45 === 0) input.command = ids[Math.floor(rnd() * ids.length)] as PlayerInput['command'];
+          if (Math.hypot(dx, dz) > 3.5) input.move = { x: 0, z: 1 };
+          if (tick % 300 === 150) input.interact = true;
+          step(w, input);
+          seen = listen(w, seen);
+        }
+      }
+  }
+
+  // 3. A few patrol shifts: offers, acknowledgements and handoffs on the radio.
+  const map = levels.get('neighborhood');
+  if (map) {
+    const callable = incidents.filter((i) => i.site);
+    for (let seed = 1; seed <= 4; seed++) {
+      const shift = createShift(map, { seed, incidents: callable, length: 900 });
+      for (let tick = 0; tick < 30 * 900 && !shift.ended; tick++) {
+        const inp = emptyInput(shift.patrol);
+        if (seed % 2 && tick % 600 === 300) inp.answer = true;
+        stepShift(shift, [inp]);
+      }
+      for (const l of shift.radio)
+        if (l.who !== 'notice') add(l.who === 'dispatch' ? 'dispatch' : 'officer', l.text);
+    }
+  }
+
+  const list = [...lines.values()].sort(
+    (a, b) => a.voice.localeCompare(b.voice) || a.key.localeCompare(b.key),
+  );
+  mkdirSync('content/voices', { recursive: true });
+  writeFileSync('content/voices/lines.json', `${JSON.stringify(list, null, 1)}\n`);
+  const md = [
+    '# Voice lines',
+    '',
+    'Every line the game can say, by who says it. To use your own voice for a line, record it and save it as',
+    '`packages/client/public/voice/mine/<who>/<file>.mp3` (or .wav), using the file name below. Then run',
+    '`npm run voices -- --index`. Your recording replaces the AI voice for that line only.',
+    '',
+    ...VOICE_IDS.flatMap((v) => {
+      const of = list.filter((l) => l.voice === v);
+      return of.length
+        ? [
+            `## ${v} (${of.length})`,
+            '',
+            '| File | Line |',
+            '|---|---|',
+            ...of.map((l) => `| ${l.key} | ${l.text.replace(/\|/g, '/')} |`),
+            '',
+          ]
+        : [];
+    }),
+  ];
+  writeFileSync('content/voices/LINES.md', md.join('\n'));
+  const by = VOICE_IDS.map((v) => `${v} ${list.filter((l) => l.voice === v).length}`).join(', ');
+  console.log(`${list.length} lines (${by}) → content/voices/lines.json and LINES.md`);
+}
+
+/** Lists the clips on disk so the game knows which lines have a recording. */
+function writeIndex(): void {
+  const scan = (kind: 'ai' | 'mine') => {
+    const out: Record<string, string> = {};
+    for (const v of VOICE_IDS) {
+      const dir = join(VOICE_DIR, kind, v);
+      if (!existsSync(dir)) continue;
+      for (const f of readdirSync(dir)) {
+        const m = /^(.+)\.(mp3|wav|ogg|m4a)$/i.exec(f);
+        if (m) out[`${v}/${m[1]}`] = `${kind}/${v}/${f}`;
+      }
+    }
+    return out;
+  };
+  const ai = scan('ai');
+  const mine = scan('mine');
+  mkdirSync(VOICE_DIR, { recursive: true });
+  writeFileSync(join(VOICE_DIR, 'index.json'), `${JSON.stringify({ clips: { ...ai, ...mine } }, null, 1)}\n`);
+  console.log(
+    `voice/index.json: ${Object.keys(ai).length} AI clips, ${Object.keys(mine).length} of your own`,
+  );
+}
+
+if (process.argv.includes('--index')) writeIndex();
+else listLines();
