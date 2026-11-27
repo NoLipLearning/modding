@@ -53,7 +53,17 @@ declare global {
 }
 
 /** Blocks Google Fonts (no network in CI) and collects uncaught page errors. */
-export const test = base.extend<{ errors: string[] }>({
+export const test = base.extend<{ errors: string[]; ownContexts: void }>({
+  // Co-op tests open their own browser contexts, and Playwright leaves those open until the
+  // worker ends: their pages kept running the game and slowed every later test (on CI, several
+  // times over). This closes any context a test opened besides its own.
+  ownContexts: [
+    async ({ browser, context }, use) => {
+      await use();
+      for (const c of browser.contexts()) if (c !== context) await c.close();
+    },
+    { auto: true },
+  ],
   errors: async ({ page }, use) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));

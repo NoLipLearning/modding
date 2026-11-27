@@ -3,6 +3,7 @@ import {
   DT,
   emptyInput,
   isFinished,
+  seatOf,
   smartDefault,
   step,
   type Frame,
@@ -12,7 +13,7 @@ import {
 import type { Coop } from './net/coop';
 import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
-import { surfaceAt, type SimEvent, type Vec3 } from '@ci/shared';
+import { surfaceAt, wrapAngle, type SimEvent, type Vec3 } from '@ci/shared';
 import { createFixedLoop } from './loop';
 import { createCameraRig } from './camera/rig';
 import { createChestRig } from './render/viewmodel';
@@ -53,6 +54,8 @@ export function createPlay(d: PlayDeps) {
   let flash = 0;
   let testInput: Partial<PlayerInput> = {};
   let stepPhase = 0;
+  /** The car's heading last frame, to turn the view with it while you drive. */
+  let lastCarYaw = 0;
   /** Set on a co-op call: the server steps the world, this side only sends inputs. */
   let net: Coop | null = null;
 
@@ -210,6 +213,16 @@ export function createPlay(d: PlayDeps) {
         sfx.locked(dr ? { ...dr.hinge, y: 1 } : undefined);
         break;
       }
+      case 'carEnter':
+      case 'carExit':
+        sfx.door({ ...w.officer.pos, y: 1 }, 'door', e.type === 'carExit', false);
+        break;
+      case 'carLights':
+        sfx.click();
+        break;
+      case 'carCrash':
+        sfx.kick({ ...w.officer.pos, y: 0.8 });
+        break;
       case 'down':
       case 'fall':
       case 'settled':
@@ -327,9 +340,27 @@ export function createPlay(d: PlayDeps) {
         stepPhase += Math.hypot(w.officer.vel.x, w.officer.vel.z) * dt * 2.3;
         if (Math.floor(prevPhase / Math.PI) !== Math.floor(stepPhase / Math.PI))
           sfx.step(surfaceAt(w.level, w.officer.pos.x, w.officer.pos.z));
-        sfx.setEngine(
-          Math.min(0.05, 0.05 / (1 + Math.hypot(w.officer.pos.x + 4.4, w.officer.pos.z + 3) * 0.25)),
-        );
+        if (w.cars.length) {
+          // The unit's car: engine by distance and speed, siren while it is switched on.
+          let near = Infinity;
+          let car = w.cars[0]!;
+          for (const c of w.cars) {
+            const dist = Math.hypot(c.pos.x - w.officer.pos.x, c.pos.z - w.officer.pos.z);
+            if (dist < near) [near, car] = [dist, c];
+          }
+          const rev = Math.min(1, Math.abs(car.speed) / 24);
+          sfx.setEngine(Math.min(0.08, (0.05 + rev * 0.05) / (1 + near * 0.25)), rev);
+          sfx.setSiren(car.siren ? 1 / (1 + near * 0.08) : 0);
+          // Driving turns the bodycam with the car.
+          const mine = seatOf(w, w.officers.indexOf(w.officer));
+          if (mine) input.kick(0, wrapAngle(mine.car.yaw - lastCarYaw));
+          lastCarYaw = (mine ?? { car }).car.yaw;
+        } else {
+          sfx.setSiren(0);
+          sfx.setEngine(
+            Math.min(0.05, 0.05 / (1 + Math.hypot(w.officer.pos.x + 4.4, w.officer.pos.z + 3) * 0.25)),
+          );
+        }
         d.views.level.strobe(w.t);
         gore.update(input.paused ? 0 : dt);
         d.views.flashes.update(dt);

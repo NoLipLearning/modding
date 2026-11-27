@@ -1672,6 +1672,11 @@
  "doors": [],
  "points": {
   "playerStart": {
+   "x": 4.6,
+   "y": 0,
+   "z": -88
+  },
+  "patrolCarStart": {
    "x": 3,
    "y": 0,
    "z": -88

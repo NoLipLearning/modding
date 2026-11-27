@@ -23,6 +23,7 @@ import { updateInteractions } from './interactions';
 import { recordFrame } from './recorder';
 import { pointAt } from './points';
 import { initRooms, updateRooms } from './rooms';
+import { updateCars, updateSeated } from './vehicle';
 import { createCivilians, updateCivilians } from './civilians/ai';
 import { updateDoors } from './doors';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
@@ -167,6 +168,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     incident,
     opts,
     equipment,
+    cars: [],
     intent0: 'comply',
     officer: newOfficer(
       equipment,
@@ -350,14 +352,21 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   world.officers.forEach((o, i) => {
     const input = inputs[i] ?? idleInput(o);
     asOfficer(world, i, () => {
-      updateOfficerMovement(world, input);
+      const seated = updateSeated(world, input);
+      if (!seated) updateOfficerMovement(world, input);
       updateReload(world, input.reload);
-      if (input.fire) officerFire(world);
+      if (input.fire && !seated) officerFire(world);
       if (input.command && !world.opts.patrol) issueCommand(world, input.command);
       updateInteractions(world, input);
     });
   });
-  if (world.opts.patrol) return;
+  updateCars(world);
+  if (world.opts.patrol) {
+    // Nothing to record between calls; keep the last few frames so the view can draw them.
+    recordFrame(world);
+    if (world.frames.length > 8) world.frames.splice(0, world.frames.length - 8);
+    return;
+  }
   updateDispatch(world);
   asOfficer(
     world,
@@ -446,6 +455,7 @@ export function stateHash(world: World): string {
     d.ragdoll ? d.ragdoll.pos[7]! : -1,
     d.ragdoll ? d.ragdoll.pos[8]! : -1,
     ...world.officers.slice(1).flatMap((x) => [x.pos.x, x.pos.z, x.yaw, x.hp]),
+    ...world.cars.flatMap((c) => [c.pos.x, c.pos.z, c.yaw, c.speed]),
   ].map((v) => (typeof v === 'number' ? v.toFixed(4) : v));
   let h = 0x811c9dc5;
   for (const ch of parts.join('|')) {

@@ -96,7 +96,11 @@ export type SimEvent =
   | E<'stab', { hit: boolean }>
   | E<'officerDown'>
   | E<'dryFire'>
-  | E<'reload', { weapon: 'pistol' | 'taser' }>;
+  | E<'reload', { weapon: 'pistol' | 'taser' }>
+  | E<'carEnter'>
+  | E<'carExit'>
+  | E<'carLights', { lights: boolean; siren: boolean }>
+  | E<'carCrash', { speed: number }>;
 
 export type SimEventType = SimEvent['type'];
 
@@ -143,6 +147,10 @@ export const SIM_EVENT_TYPES = [
   'officerDown',
   'dryFire',
   'reload',
+  'carEnter',
+  'carExit',
+  'carLights',
+  'carCrash',
 ] as const satisfies readonly SimEventType[];
 /** Fails to compile if an event type is missing from SIM_EVENT_TYPES. */
 export const SIM_EVENT_TYPES_COMPLETE: [Exclude<SimEventType, (typeof SIM_EVENT_TYPES)[number]>] extends [

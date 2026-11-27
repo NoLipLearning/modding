@@ -1,5 +1,13 @@
 import * as THREE from 'three';
-import { addOfficer, computeReview, createWorld, toRecording, type Review, type World } from '@ci/sim';
+import {
+  addOfficer,
+  computeReview,
+  createWorld,
+  newCar,
+  toRecording,
+  type Review,
+  type World,
+} from '@ci/sim';
 import { CATALOG, EQUIPMENT, incidentById, levelById, RAGDOLL_STYLES } from './content';
 import { createRenderer, shadowMapSize } from './render/renderer';
 import { createWorldViews } from './views';
@@ -122,6 +130,10 @@ export function createApp(screen: HTMLCanvasElement) {
     // The call's site may add its own cars and lamps to the map.
     views.setLevel(world.level);
     for (const name of o.officers ?? []) addOfficer(world, name);
+    if (o.car) {
+      const p = level.points.patrolCarStart ?? { ...world.officer.pos, x: world.officer.pos.x - 1.6 };
+      world.cars.push(newCar('unit', p, 0));
+    }
     renderer.resetExposure();
     play.start(world);
     mode = 'play';

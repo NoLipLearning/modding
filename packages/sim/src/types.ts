@@ -116,6 +116,8 @@ export type Officer = {
   autoCuff: boolean;
   /** Current lean, -1 (left) to 1 (right); walls limit it. */
   lean: number;
+  /** In a car seat (the camera sits lower; walking and shooting are off). */
+  seated?: boolean;
 };
 
 export type DriverState =
@@ -258,7 +260,11 @@ export type Frame = {
     alive: boolean;
     hp: number;
     lean: number;
+    /** In a car seat. */
+    seated?: boolean;
   };
+  /** Drivable cars, same order as `world.cars` (missing when there are none). */
+  cars?: { pos: Vec3; yaw: number; lights: boolean; siren: boolean; speed: number }[];
   driver: {
     pos: Vec3;
     yaw: number;
@@ -280,6 +286,24 @@ export type Frame = {
   civilians?: { pos: Vec3; yaw: number; pose: number[]; phone: boolean; gone: boolean }[];
 };
 
+/** A drivable car (see `vehicle.ts`). Faces (sin yaw, cos yaw). */
+export type Vehicle = {
+  id: string;
+  pos: Vec3;
+  yaw: number;
+  /** Metres a second along its heading (negative in reverse). */
+  speed: number;
+  /** Front wheel angle, radians (positive turns toward +x when facing +z). */
+  steer: number;
+  lights: boolean;
+  siren: boolean;
+  /** Officer index in each seat (driver, passenger), -1 when empty. */
+  seats: number[];
+  police: boolean;
+  /** The driver's last pedals and wheel, -1 to 1. */
+  input?: { throttle: number; steer: number };
+};
+
 export type World = {
   t: number;
   tick: number;
@@ -292,6 +316,8 @@ export type World = {
   site: Site | null;
   incident: Incident;
   opts: WorldOpts;
+  /** Drivable cars (the patrol car on a shift); empty on a story call. */
+  cars: Vehicle[];
   equipment: Equipment;
   /** Driver intent as rolled at creation. */
   intent0: Intent;

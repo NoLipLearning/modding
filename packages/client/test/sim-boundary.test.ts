@@ -17,6 +17,10 @@ const ALLOWED = new Set([
   'restore',
   // Setting up a test call with extra officers (debug start option), before the first step.
   'addOfficer',
+  // A drivable car for a test run (debug start option), before the first step.
+  'newCar',
+  // Which seat you are in, to turn the view with the car you drive (read only).
+  'seatOf',
   'applyTick',
   'viewAs',
   'predictOfficer',

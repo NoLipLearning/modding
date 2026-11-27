@@ -1,6 +1,7 @@
 import type { Equipment, Incident, Level, RagdollStyle, Vec3 } from '@ci/shared';
 import { createRng, type Rng } from './rng';
 import { addOfficer, createWorld, isFinished, matchingSites, stepAll } from './world';
+import { newCar } from './vehicle';
 import { toRecording, type Recording } from './recorder';
 import { computeReview, type Grade } from './review';
 import { DT, type DriverMode, type Officer, type PlayerInput, type TwistMode, type World } from './types';
@@ -101,6 +102,9 @@ export function createShift(level: Level, opts: ShiftOpts): Shift {
   const names = opts.names?.length ? opts.names : ['Unit 12'];
   patrol.officer.name = names[0]!;
   for (const name of names.slice(1)) addOfficer(patrol, name);
+  // One patrol car for the unit, parked where the map says (else beside the start point).
+  const p0 = level.points.playerStart;
+  patrol.cars.push(newCar('unit', level.points.patrolCarStart ?? { ...p0, x: p0.x - 1.6 }, 0));
   return {
     t: 0,
     tick: 0,
@@ -237,10 +241,24 @@ function startCall(shift: Shift, c: ShiftCall): void {
     ...(shift.opts.equipment ? { equipment: shift.opts.equipment } : {}),
     ...(shift.opts.ragdoll ? { ragdoll: shift.opts.ragdoll } : {}),
   });
+  // A roadside stop has your car in its scene already (behind the stopped car, light bar on):
+  // the unit's car becomes that one, and everyone starts on foot at the stop.
+  const staged = !!w.site?.adds?.props?.some((p) => p.id === 'patrol');
   shift.patrol.officers.forEach((o, i) => {
     if (i > 0) addOfficer(w, o.name);
-    carry(o, w.officers[i]!);
+    const to = w.officers[i]!;
+    const at = { ...to.pos };
+    carry(o, to);
+    if (staged) to.pos = at;
   });
+  if (!staged)
+    w.cars = shift.patrol.cars.map((car) => ({
+      ...car,
+      pos: { ...car.pos },
+      seats: [...car.seats],
+      speed: 0,
+    }));
+  w.officers.forEach((o, i) => (o.seated = w.cars.some((car) => car.seats.includes(i))));
   c.state = 'onScene';
   c.startedAt = shift.t;
   shift.call = w;
@@ -256,6 +274,21 @@ function closeCall(shift: Shift): void {
   c.recording = recording;
   c.result = { grade: review.grade, score: review.score, outcome: review.outcome };
   w.officers.forEach((o, i) => carry(o, shift.patrol.officers[i]!));
+  if (w.cars.length) shift.patrol.cars = w.cars;
+  else {
+    // Back from a roadside stop: the unit's car is where the scene's patrol car stood.
+    const car = shift.patrol.cars[0];
+    const p = w.level.props.find((x) => x.id === 'patrol');
+    if (car && p) {
+      car.pos = { ...p.pos };
+      car.yaw = p.rotY ?? 0;
+      car.speed = 0;
+      car.seats = car.seats.map(() => -1);
+    }
+  }
+  shift.patrol.officers.forEach(
+    (o, i) => (o.seated = shift.patrol.cars.some((car) => car.seats.includes(i))),
+  );
   shift.call = null;
   shift.nextCallAt = shift.t + shift.rng.range(GAP[0], GAP[1]);
   if (!shift.patrol.officers.some((o) => o.alive)) return endShift(shift, 'Officer down.');

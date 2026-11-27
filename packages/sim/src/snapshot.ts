@@ -57,6 +57,7 @@ export function restore(level: Level, incident: Incident, snap: Snapshot): World
   const officers = rest.officers?.length ? rest.officers : [rest.officer];
   return {
     ...rest,
+    cars: rest.cars ?? [],
     officer: officers[0]!,
     officers,
     level: siteLevel(level, site),
