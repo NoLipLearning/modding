@@ -73,7 +73,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   } else if (!wheelOpen && !s.paused) {
     txt(ctx, 'Tab  controls', 34, 44, 12, 'rgba(255,255,255,.45)', 'left', DISPLAY, '600');
   }
-  if (!wheelOpen && !w.opts.patrol) drawObjectives(ctx, w);
+  if (!wheelOpen && !w.opts.patrol) drawObjectives(ctx, w, s.showHelp);
   if (s.shift && !s.paused) drawShiftHud(ctx, s.shift);
   if (s.wheel && o.alive) drawWheel(ctx, w, s.wheel);
   if (s.wheel && o.alive) drawGear(ctx, w, s.wheel.gear);
@@ -90,9 +90,24 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   }
 }
 
-/** The scenario's objectives, top right under the camera stamp. Done ones tick off; failed ones turn red. */
-function drawObjectives(ctx: CanvasRenderingContext2D, w: World): void {
+/** Per world: last seen objective states, and until when a state change keeps the list up. */
+const objectiveWatch = new WeakMap<World, { seen?: readonly string[]; until: number }>();
+const OBJECTIVE_FLASH_S = 4;
+
+/**
+ * The scenario's objectives, top right under the camera stamp. Done ones tick off; failed ones turn red.
+ * Shown while the Tab help list is up, and for a few seconds when an objective becomes done or failed.
+ */
+function drawObjectives(ctx: CanvasRenderingContext2D, w: World, helpUp: boolean): void {
   const obs = w.incident.objectives ?? [];
+  const states = obs.map((_, i) => w.mission.objectives[i] ?? 'active');
+  const watch = objectiveWatch.get(w) ?? { until: 0 };
+  objectiveWatch.set(w, watch);
+  if (watch.seen && states.some((st, i) => (st === 'done' || st === 'failed') && st !== watch.seen![i])) {
+    watch.until = w.t + OBJECTIVE_FLASH_S;
+  }
+  watch.seen = states;
+  if (!helpUp && w.t >= watch.until) return;
   obs.forEach((ob, i) => {
     const st = w.mission.objectives[i];
     const mark = st === 'done' ? '✓' : st === 'failed' ? '✗' : ob.optional ? '◦' : '•';
