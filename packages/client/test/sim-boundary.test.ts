@@ -57,6 +57,7 @@ const ALLOWED = new Set([
   'smartDefault',
   'useHint',
   'visibleCues',
+  'someoneInView',
   'COMMANDS',
   'DT',
   'HIT_PARTS',

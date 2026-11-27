@@ -38,3 +38,34 @@ export function commandTarget(world: World): Target {
   }
   return best;
 }
+
+/** How far off the bodycam's centre the suspect can be and still count as "in front of you". */
+const VIEW_CONE = 0.6;
+const VIEW_RANGE = 18;
+
+/**
+ * Whether someone you could talk to is in front of you right now: a bystander you're facing, or the
+ * suspect within range, near the centre of the view and not hidden behind a wall. The HUD only offers
+ * lines then, so nothing pops up while you face an empty lot.
+ */
+export function someoneInView(world: World): boolean {
+  if (commandTarget(world).kind === 'civilian') return true;
+  const d = world.driver;
+  if (d.escaped) return false;
+  const o = world.officer;
+  if (dist2d(d.pos, o.pos) > VIEW_RANGE) return false;
+  const eye = eyeOf(o);
+  const dx = d.pos.x - eye.x;
+  const dz = d.pos.z - eye.z;
+  const l = Math.hypot(dx, dz);
+  if (l > 2) {
+    const dot = (dx * -Math.sin(o.yaw) + dz * -Math.cos(o.yaw)) / l;
+    if (Math.acos(Math.max(-1, Math.min(1, dot))) > VIEW_CONE) return false;
+  }
+  // Seen through car glass counts; otherwise the head or chest has to be in clear sight.
+  if (d.state === 'in_car') return true;
+  return (
+    lineOfSight(world, eye, { x: d.pos.x, y: 1.55, z: d.pos.z }) ||
+    lineOfSight(world, eye, { x: d.pos.x, y: 1.0, z: d.pos.z })
+  );
+}
