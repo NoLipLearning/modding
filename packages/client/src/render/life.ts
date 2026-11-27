@@ -1,0 +1,141 @@
+/**
+ * Makes the box people move like people, on screen only (the sim's pose stays the truth for hits):
+ *  - poses ease in and out with a spring per joint, and arms move a little ahead of the hips and
+ *    knees, so going to hands up, kneeling or prone reads as one fluid motion instead of a snap;
+ *  - a walk cycle whenever someone moves without the sim's own run cycle;
+ *  - breathing and a slow weight shift while standing;
+ *  - the head turns to watch whoever they're watching (usually the nearest officer).
+ */
+import { wrapAngle } from '@ci/shared';
+
+/** Spring stiffness per pose key (higher = quicker); order matches POSE_KEYS in @ci/sim. */
+const OMEGA = [
+  8, // hipsY
+  8, // hipsRX
+  10, // spineX
+  10, // spineY
+  12, // headX
+  12, // headY
+  13, // shLx
+  13, // shLz
+  14, // elL
+  13, // shRx
+  13, // shRz
+  14, // elR
+  9, // hipLx
+  9, // kneeL
+  9, // hipRx
+  9, // kneeR
+];
+const N = OMEGA.length;
+
+export type LifeInput = {
+  /** Sim or replay time (seconds). */
+  t: number;
+  x: number;
+  z: number;
+  /** Body yaw, as set on the view's root. */
+  yaw: number;
+  /** Where to look (world x/z), or null to look straight ahead. */
+  lookAt: { x: number; z: number } | null;
+};
+
+export function createLife(seed: number) {
+  const pos = new Array<number>(N).fill(0);
+  const vel = new Array<number>(N).fill(0);
+  const out = new Array<number>(N).fill(0);
+  let ready = false;
+  let lastT = 0;
+  let lastX = 0;
+  let lastZ = 0;
+  let speed = 0;
+  let stride = 0;
+  let look = 0;
+  const ph = (seed % 997) * 0.37;
+
+  return {
+    /** Forget the motion so far (next call snaps to the pose): after a ragdoll or a jump in time. */
+    reset() {
+      ready = false;
+    },
+    /** The pose to draw this frame, built from the sim's `pose`. */
+    apply(pose: readonly number[], f: LifeInput): readonly number[] {
+      const dt = f.t - lastT;
+      if (!ready || dt < 0 || dt > 0.5) {
+        for (let i = 0; i < N; i++) {
+          pos[i] = pose[i] ?? 0;
+          vel[i] = 0;
+        }
+        ready = true;
+        lastT = f.t;
+        lastX = f.x;
+        lastZ = f.z;
+        speed = 0;
+        look = 0;
+        return pose;
+      }
+      lastT = f.t;
+      if (dt > 0) {
+        const v = Math.hypot(f.x - lastX, f.z - lastZ) / dt;
+        speed += (Math.min(v, 6) - speed) * (1 - Math.exp(-8 * dt));
+      }
+      lastX = f.x;
+      lastZ = f.z;
+
+      // Critically damped springs: ease in, ease out, no overshoot.
+      for (let i = 0; i < N; i++) {
+        const w = OMEGA[i]!;
+        const target = pose[i] ?? 0;
+        const a = w * w * (target - pos[i]!) - 2 * w * vel[i]!;
+        vel[i]! += a * dt;
+        pos[i]! += vel[i]! * dt;
+        out[i] = pos[i]!;
+      }
+
+      const upright = (pose[0] ?? 0) > 0.8 && Math.abs(pose[1] ?? 0) < 0.3;
+      // The sim already swings the legs when someone runs; only add a walk when the legs are still.
+      const legsStill = Math.abs((pose[12] ?? 0) - (pose[14] ?? 0)) < 0.25;
+      if (upright && legsStill && speed > 0.35) {
+        const k = Math.min(1, (speed - 0.35) / 1.2);
+        stride += dt * (5.2 + speed * 1.6);
+        const s = Math.sin(stride);
+        const c = Math.cos(stride);
+        out[12]! += s * 0.5 * k;
+        out[14]! -= s * 0.5 * k;
+        out[13]! += Math.max(0, c) * 0.7 * k;
+        out[15]! += Math.max(0, -c) * 0.7 * k;
+        out[6]! -= s * 0.45 * k;
+        out[9]! += s * 0.45 * k;
+        out[0]! += Math.abs(c) * 0.025 * k - 0.012 * k;
+        out[3]! += s * 0.08 * k;
+        out[2]! += 0.05 * k;
+      } else if (upright) {
+        // Breathing and a slow shift of weight from foot to foot.
+        const b = Math.sin(f.t * 1.7 + ph);
+        out[2]! += b * 0.012;
+        out[7]! += b * 0.015;
+        out[10]! -= b * 0.015;
+        out[3]! += Math.sin(f.t * 0.37 + ph) * 0.05;
+        out[4]! += Math.sin(f.t * 0.53 + ph * 2) * 0.03;
+        out[8]! += Math.sin(f.t * 0.8 + ph) * 0.04;
+        out[11]! += Math.sin(f.t * 0.9 + ph * 3) * 0.04;
+      }
+
+      // Head (and a little of the chest) turns to watch the target.
+      let want = 0;
+      if (f.lookAt && (pose[0] ?? 0) > 0.45) {
+        const dx = f.lookAt.x - f.x;
+        const dz = f.lookAt.z - f.z;
+        if (dx * dx + dz * dz < 14 * 14) {
+          const rel = wrapAngle(Math.atan2(dx, dz) - f.yaw);
+          if (Math.abs(rel) < 2.2) want = Math.max(-1.1, Math.min(1.1, rel));
+        }
+      }
+      look += (want - look) * (1 - Math.exp(-5 * dt));
+      out[5]! += look * 0.75;
+      out[3]! += look * 0.25;
+      return out;
+    },
+  };
+}
+export type Life = ReturnType<typeof createLife>;
