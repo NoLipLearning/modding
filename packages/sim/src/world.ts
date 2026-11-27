@@ -83,6 +83,8 @@ function newDriver(seat: Vec3, onFoot: boolean): Driver {
     cmdCount: {},
     beatAt: 0,
     beatDone: false,
+    beatExt: 0,
+    lastBeatCompliance: 0,
     gunOut: false,
     knifeOut: false,
     phoneOut: false,

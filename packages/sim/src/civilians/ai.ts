@@ -71,7 +71,7 @@ export const civActive = (c: Civilian) => c.state !== 'gone' && c.state !== 'dow
 
 export function civSay(world: World, c: Civilian, text: string, force = false): void {
   if (!force && world.t < c.speakAt) return;
-  c.speakAt = world.t + 3 + world.rng.range(0, 2);
+  c.speakAt = world.t + 6 + world.rng.range(0, 4);
   world.events.push({ t: world.t, type: 'speak', who: 'civilian', civ: c.id, text });
 }
 

@@ -74,8 +74,8 @@
     {
       "id": "reach",
       "after": [
-        12,
-        17
+        20,
+        35
       ],
       "requires": {
         "states": [

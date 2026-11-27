@@ -154,6 +154,10 @@ export type Driver = {
   cmdCount: Record<string, number>;
   beatAt: number;
   beatDone: boolean;
+  /** Seconds the reach beat has been pushed back while the officer talks the subject down (cap 20). */
+  beatExt: number;
+  /** Compliance at the previous beat check, to tell whether it is rising. */
+  lastBeatCompliance: number;
   gunOut: boolean;
   /** Holding a knife (a call whose `reachItem` is a knife). */
   knifeOut: boolean;

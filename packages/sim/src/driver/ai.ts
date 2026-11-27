@@ -48,7 +48,15 @@ const DECAY_EXEMPT: readonly DriverState[] = [
 
 function checkBeat(world: World): void {
   const d = world.driver;
-  if (d.beatDone || d.beatAt <= 0 || world.t < d.beatAt) return;
+  const rising = d.compliance > d.lastBeatCompliance;
+  d.lastBeatCompliance = d.compliance;
+  if (d.beatDone || d.beatAt <= 0) return;
+  // A real subject doesn't escalate while the officer is actively talking them down.
+  if (world.t - d.lastCmd <= 3 && rising && d.beatExt < 20) {
+    d.beatAt += DT;
+    d.beatExt += DT;
+  }
+  if (world.t < d.beatAt) return;
   d.beatDone = true;
   const beat = world.incident.beats.find((b) => b.id === 'reach');
   if (!beat) return;
@@ -118,8 +126,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   let yawT = d.yaw;
   let yawRate = 6;
   let poseRate = 7;
-  if (!DECAY_EXEMPT.includes(d.state) && world.t - d.lastCmd > 5)
-    d.compliance = Math.max(5, d.compliance - 2.4 * DT);
+  if (!DECAY_EXEMPT.includes(d.state) && world.t - d.lastCmd > 8)
+    d.compliance = Math.max(5, d.compliance - 1.0 * DT);
 
   switch (d.state) {
     case 'in_car':
@@ -162,9 +170,9 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         yawT = d.yaw;
         break;
       }
-      if (aimedAtDriver(world) && world.rng.next() < DT * 0.3)
+      if (aimedAtDriver(world) && world.rng.next() < DT * 0.2)
         driverSay(world, world.rng.pick(linesOf(world, 'gunOut')));
-      else if (world.rng.next() < DT * 0.4) driverSay(world, world.rng.pick(linesOf(world, 'agit')));
+      else if (world.rng.next() < DT * 0.15) driverSay(world, world.rng.pick(linesOf(world, 'agit')));
       checkFlee(world, dist);
       break;
     case 'reaching':
@@ -191,7 +199,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     case 'holding':
       target = POSES.holdPhone;
       yawT = faceYaw;
-      if (world.rng.next() < DT * 0.25) driverSay(world, world.rng.pick(linesOf(world, 'recording')));
+      if (world.rng.next() < DT * 0.12) driverSay(world, world.rng.pick(linesOf(world, 'recording')));
       checkFlee(world, dist);
       break;
     case 'armed':

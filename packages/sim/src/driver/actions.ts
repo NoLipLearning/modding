@@ -13,7 +13,9 @@ export function setState(world: World, s: DriverState): void {
 export function driverSay(world: World, text: string, force = false): void {
   const d = world.driver;
   if (!force && world.t < d.speakAt) return;
-  d.speakAt = world.t + world.rng.range(3.5, 6);
+  // Don't queue talk faster than it can be heard: spoken length plus a pause.
+  const words = text.split(/\s+/).filter(Boolean).length;
+  d.speakAt = world.t + words / 2.6 + world.rng.range(6, 10);
   world.events.push({ t: world.t, type: 'speak', who: 'driver', text });
 }
 

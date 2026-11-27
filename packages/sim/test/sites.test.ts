@@ -81,8 +81,8 @@ describe('suspects on foot', () => {
     const w = createWorld(level, inc, { seed: 2, driverMode: 'fight' });
     expect(w.driver.state).toBe('standing');
     expect(w.driver.pos).toEqual(level.points.driverStand);
-    expect(w.driver.beatAt).toBeGreaterThanOrEqual(7);
-    expect(w.driver.beatAt).toBeLessThanOrEqual(12);
+    expect(w.driver.beatAt).toBeGreaterThanOrEqual(25);
+    expect(w.driver.beatAt).toBeLessThanOrEqual(45);
     run(w, w.driver.beatAt + 0.2);
     expect(w.events.some((e) => e.type === 'reach')).toBe(true);
   });
