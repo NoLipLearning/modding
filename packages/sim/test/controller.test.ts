@@ -60,7 +60,7 @@ describe('doors', () => {
     const w = makeWorld();
     atGate(w);
     expect(nearestDoor(w)).toBe(0);
-    expect(useHint(w)).toBe('X  Open gate');
+    expect(useHint(w)).toBe('F  Open gate');
     // Walk +X into the closed gate: stays on this side.
     run(w, 1.5, { yaw: -Math.PI / 2, move: { x: 0, z: 1 } });
     expect(w.officer.pos.x).toBeLessThan(8.2);
@@ -69,7 +69,7 @@ describe('doors', () => {
     expect(types(w)).toContain('door');
     expect(w.doors[0]!.open).toBe(true);
     expect(w.frames.at(-1)!.doors[0]).toBeCloseTo(Math.PI / 2, 3);
-    expect(useHint(w)).toBe('X  Close gate');
+    expect(useHint(w)).toBe('F  Close gate');
     atGate(w);
     run(w, 2, { yaw: -Math.PI / 2, move: { x: 0, z: 1 } });
     expect(w.officer.pos.x).toBeGreaterThan(8.3);

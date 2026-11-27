@@ -7,7 +7,7 @@ import { DISPLAY, txt } from './draw';
 const IDLE_S = 4;
 
 /**
- * "Look and speak": the short list of lines under the crosshair. A tap of Q says the chosen
+ * "Look and speak": the short list of lines under the crosshair. A tap of T says the chosen
  * one, the mouse wheel moves the choice, and the game never pauses for it.
  */
 export function createQuick() {
@@ -38,7 +38,7 @@ export function createQuick() {
       chosen = lines[i] ?? null;
       idle = 0;
     },
-    /** What a tap of Q says right now; the choice then goes back to the best line. */
+    /** What a tap of T says right now; the choice then goes back to the best line. */
     take(w: World): CommandId | null {
       lines = quickLines(w);
       const id = chosen && lines.includes(chosen) ? chosen : (lines[0] ?? null);
@@ -50,7 +50,7 @@ export function createQuick() {
 export type Quick = ReturnType<typeof createQuick>;
 
 /**
- * Draws the list just under the crosshair: the chosen line bright with its Q key, the rest dim.
+ * Draws the list just under the crosshair: the chosen line bright with its T key, the rest dim.
  * `bottom` is where the cue line and captions begin; the list moves up to stay clear of them.
  */
 export function drawQuick(ctx: CanvasRenderingContext2D, w: World, q: Quick, bottom: number): void {
@@ -64,7 +64,7 @@ export function drawQuick(ctx: CanvasRenderingContext2D, w: World, q: Quick, bot
     const label = COMMANDS[id].label;
     if (i === sel) {
       const loud = louderNext(w, id);
-      const text = `Q   ${label}${loud ? '  (again, louder)' : ''}`;
+      const text = `T   ${label}${loud ? '  (again, louder)' : ''}`;
       ctx.font = `700 18px ${DISPLAY}`;
       const tw = ctx.measureText(text).width;
       ctx.fillStyle = 'rgba(0,0,0,.5)';
@@ -73,7 +73,7 @@ export function drawQuick(ctx: CanvasRenderingContext2D, w: World, q: Quick, bot
     } else txt(ctx, label, W / 2, y, 15, 'rgba(255,255,255,.55)', 'center', DISPLAY, '600');
     if (fresh.includes(id)) {
       ctx.font = `700 ${i === sel ? 18 : 15}px ${DISPLAY}`;
-      const half = ctx.measureText(i === sel ? `Q   ${label}` : label).width / 2;
+      const half = ctx.measureText(i === sel ? `T   ${label}` : label).width / 2;
       txt(ctx, 'NEW', W / 2 + half + (i === sel ? 18 : 10), y, 11, '#ffd34d', 'left', DISPLAY, '700');
     }
   });

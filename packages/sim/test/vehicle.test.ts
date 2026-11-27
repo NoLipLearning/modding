@@ -59,9 +59,9 @@ describe('patrol car', () => {
     );
   });
 
-  test('X at the driver door gets in; the seat carries you, and the camera sits lower', () => {
+  test('F at the driver door gets in; the seat carries you, and the camera sits lower', () => {
     const w = patrol();
-    expect(carHint(w)).toBe('X  Get in (drive)');
+    expect(carHint(w)).toBe('F  Get in (drive)');
     press(w);
     expect(seatOf(w, 0)?.seat).toBe(0);
     expect(w.officer.seated).toBe(true);
@@ -120,13 +120,13 @@ describe('patrol car', () => {
     expect(w.events.some((e) => e.type === 'carCrash')).toBe(true);
   });
 
-  test('F cycles lights, siren, off', () => {
+  test('L toggles the light bar; holding L toggles the siren', () => {
     const w = patrol();
     press(w);
     const car = w.cars[0]!;
     tick(w, { flashlightToggle: true });
     expect([car.lights, car.siren]).toEqual([true, false]);
-    tick(w, { flashlightToggle: true });
+    tick(w, { siren: true });
     expect([car.lights, car.siren]).toEqual([true, true]);
     tick(w, { flashlightToggle: true });
     expect([car.lights, car.siren]).toEqual([false, false]);

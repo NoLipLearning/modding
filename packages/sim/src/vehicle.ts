@@ -117,17 +117,17 @@ export function reachableSeat(world: World): { car: Vehicle; seat: number } | nu
   return b ? { car: b.car, seat: b.seat } : null;
 }
 
-/** The X-key hint for cars, or null when X does something else here. */
+/** The use-key (F) hint for cars, or null when F does something else here. */
 export function carHint(world: World): string | null {
   const mine = seatOf(world, officerIndex(world));
   if (mine) {
-    const exit = Math.abs(mine.car.speed) <= EXIT_SPEED ? 'X  Get out' : 'Slow down to get out';
+    const exit = Math.abs(mine.car.speed) <= EXIT_SPEED ? 'F  Get out' : 'Slow down to get out';
     return mine.seat === 0
-      ? `${exit}   F  ${mine.car.lights ? (mine.car.siren ? 'Lights off' : 'Siren') : 'Lights'}`
+      ? `${exit}   L  ${mine.car.lights ? 'Lights off' : 'Lights'}   Hold L  ${mine.car.siren ? 'Siren off' : 'Siren'}`
       : exit;
   }
   const r = reachableSeat(world);
-  return r ? (r.seat === 0 ? 'X  Get in (drive)' : 'X  Get in') : null;
+  return r ? (r.seat === 0 ? 'F  Get in (drive)' : 'F  Get in') : null;
 }
 
 /** Puts the acting officer in a seat, or back out of the car. Returns true if it did either. */
@@ -154,7 +154,7 @@ export function useCar(world: World): boolean {
   return true;
 }
 
-/** Keeps a seated officer in their seat; the driver's keys drive. F cycles lights, siren, off. */
+/** Keeps a seated officer in their seat; the driver's keys drive. L toggles the light bar; holding L toggles the siren. */
 export function updateSeated(world: World, input: PlayerInput): boolean {
   const oi = officerIndex(world);
   const mine = seatOf(world, oi);
@@ -166,10 +166,12 @@ export function updateSeated(world: World, input: PlayerInput): boolean {
       throttle: Math.max(-1, Math.min(1, input.move.z)),
       steer: Math.max(-1, Math.min(1, input.move.x)),
     };
-    if (input.flashlightToggle) {
-      if (!car.lights) car.lights = true;
-      else if (!car.siren) car.siren = true;
-      else car.lights = car.siren = false;
+    if (input.flashlightToggle || input.siren) {
+      if (input.siren) {
+        car.siren = !car.siren;
+        if (car.siren) car.lights = true;
+      } else if (car.lights) car.lights = car.siren = false;
+      else car.lights = true;
       world.events.push({ t: world.t, type: 'carLights', lights: car.lights, siren: car.siren });
     }
   }

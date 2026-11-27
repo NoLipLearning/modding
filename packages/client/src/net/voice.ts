@@ -6,7 +6,7 @@ import { callsFirst, teammateMix } from './voiceMix';
 /** Public STUN only: fine on most home networks. A TURN relay comes with hosted playtests. */
 const ICE: RTCConfiguration = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 /** Hold to talk on the radio (everyone hears you, wherever they are). */
-export const RADIO_KEY = 'KeyT';
+export const RADIO_KEY = 'KeyN';
 /** Mutes or unmutes your microphone. */
 export const MUTE_KEY = 'KeyM';
 

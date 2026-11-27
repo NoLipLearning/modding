@@ -43,6 +43,8 @@ export type PlayerInput = {
   kick?: boolean;
   /** Answer the radio: take the call dispatch is offering (patrol shift). */
   answer?: boolean;
+  /** In a patrol car: switch the siren (a held light key). */
+  siren?: boolean;
 };
 
 export type DriverMode = 'random' | 'asHappened' | Intent;

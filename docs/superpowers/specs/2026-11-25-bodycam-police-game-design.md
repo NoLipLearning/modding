@@ -401,8 +401,8 @@ now "Core systems", in this order. Phases 2-7 above stay as they are and start a
 built on branch `claude/project-thread-5468rp`, opened as its own PR against
 `claude/practical-edison-bwcrqu`, and merged before the next starts. A step is done
 when `npm test`, `npm run typecheck`, `npm run lint` and `npm run test:e2e` pass and
-screenshots have been checked. Keys in use: WASD, Shift, C crouch, Z/E lean, Q order wheel,
-X use/take down/cuff, G peek door, V kick door, H aid, Enter clear, F light, R reload, 1-3 weapons, Tab help.
+screenshots have been checked. Keys in use: WASD, Shift, C crouch, Q/E lean, T order wheel,
+F use/take down/cuff/aid, G peek door, V kick door, Z radio/clear, L light, R reload, 1-3 weapons, Tab help.
 
 ### 11.2 Phase 2 build plan (owner picked it, 2026-11-26)
 

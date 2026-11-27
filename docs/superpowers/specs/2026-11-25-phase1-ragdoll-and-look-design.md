@@ -255,10 +255,10 @@ going sideways", plus better audio "and all that good stuff". The owner asked fo
 look (§7).** Each stage is its own plan with its own reviews.
 
 ### 11.1 Command wheel (Claude's call: option A, Ready-or-Not style)
-- **Hold Q** (or middle mouse) to open a radial wheel in the centre of the screen. While it's
+- **Hold T** (or middle mouse) to open a radial wheel in the centre of the screen. While it's
   open, mouse movement picks a slice instead of turning (the world keeps running in real
   time). Release to issue it. Number keys 1–8 pick a slice directly.
-- **Tap Q** to give the **smart default**: the best order for the moment, shown in the hint bar.
+- **Tap T** to give the **smart default**: the best order for the moment, shown in the hint bar.
 - **Context hint bar** (always visible at the bottom while a suspect is near): the suspect's
   visible cues (e.g. *hands not visible · agitated · in vehicle*), what Q does now, and
   the X / H / Enter prompts. The Tab help sheet still exists.

@@ -8,15 +8,16 @@ import type { CamOffLook } from '../render/camOff';
 import { drawShiftHud } from './shift';
 
 const HELP = [
-  'W A S D move · Shift sprint · C crouch',
-  'Left mouse fire (draw a weapon first)',
-  'Hold B gear wheel · 1 pistol · 2 taser · 3 holster',
-  'Right mouse draws and raises · R reload · F light',
-  'Tap Q say the line under your sights · Scroll pick another',
-  'Hold Q full wheel: Orders, Talk, Restrain, Radio (1-8)',
-  'Z / E lean left / right · G peek door · V kick door',
-  'X use: doors, take down, hold to cuff · H aid · Enter clear',
-  'Arrow keys look · Tab show or hide this list',
+  'MOVE  W A S D · Shift sprint · C crouch · Q / E lean',
+  '       G peek door · V kick door · Arrow keys look',
+  'WEAPON  Left mouse fire · Right mouse draw and raise',
+  '       R reload · 1 pistol · 2 taser · 3 holster',
+  '       Hold B gear wheel · L flashlight',
+  'TALK  Tap T say the line under your sights',
+  '       Scroll pick another · Hold T full wheel (1-8)',
+  'RADIO  Z answer dispatch · Z "Code 4" when the scene is clear',
+  'USE  F doors, car door, take down, render aid',
+  '       Hold F to cuff · Tab show or hide this list',
 ];
 
 export type HudState = {
@@ -45,8 +46,8 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   const add = (p: string) => (pr = pr ? `${pr}     ${p}` : p);
   const use = useHint(w);
   if (use) add(use);
-  if (canAid(w)) add('H  Render aid');
-  if (canClear(w)) add('Enter  Clear the scene');
+  if (canAid(w)) add('F  Render aid');
+  if (canClear(w)) add('Z  Code 4, scene clear');
   const wheelOpen = !!s.wheel?.open || !!s.wheel?.gear.open;
   const cues = s.cueHints && near && o.alive && !wheelOpen ? visibleCues(w) : [];
   if (cues.length) txt(ctx, cues.join('  ·  '), W / 2, barY - 28, 15, '#ffd34d', 'center', DISPLAY, '600');
@@ -69,7 +70,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   txt(ctx, label, 34, H - 34, 14, 'rgba(255,255,255,.8)');
   if (o.hp < 100 && o.alive) txt(ctx, 'INJURED', 34, H - 56, 14, '#ff8a84');
   if (s.showHelp && !wheelOpen) {
-    const help = s.shift ? [...HELP, 'Y answer the radio · X car door · F lights, siren'] : HELP;
+    const help = s.shift ? [...HELP, 'Z answer the radio · F car door · L light bar, hold for siren'] : HELP;
     ctx.fillStyle = 'rgba(0,0,0,.55)';
     ctx.fillRect(24, 24, 452, help.length * 22 + 18);
     help.forEach((l, i) =>
