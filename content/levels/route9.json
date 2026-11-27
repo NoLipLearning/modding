@@ -3450,9 +3450,9 @@
    "density": 0.028
   },
   "hemi": {
-   "sky": "#1c2638",
-   "ground": "#060606",
-   "intensity": 1.1
+   "sky": "#24324c",
+   "ground": "#0a0a0a",
+   "intensity": 1.35
   },
   "moon": {
    "color": "#6c7fa8",

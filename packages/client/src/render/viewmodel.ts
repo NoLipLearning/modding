@@ -56,7 +56,9 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   box(taser, 0.032, 0.1, 0.045, yellow, 0, -0.08, 0, 0.25);
   box(taser, 0.05, 0.07, 0.07, glove, 0, -0.07, 0.02, 0.28);
 
-  const torch = new THREE.SpotLight(0xf2f4ff, 160, 30, 0.36, 0.55, 2);
+  // A softer falloff than physical (decay 1.25, not 2): far things stay lit as before, but a wall or
+  // a person a step away no longer turns pure white.
+  const torch = new THREE.SpotLight(0xf2f4ff, 30, 30, 0.36, 0.55, 1.25);
   torch.castShadow = true;
   torch.shadow.bias = -0.0005;
   torch.shadow.camera.near = 0.2;
@@ -66,6 +68,11 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   target.position.set(0.05, -0.15, -5);
   camera.add(target);
   torch.target = target;
+  // The dim outer ring of spill around the beam, so the edges of the view aren't pitch black.
+  const spill = new THREE.SpotLight(0xe6ebff, 5, 16, 0.8, 1, 1.25);
+  spill.position.copy(torch.position);
+  spill.target = target;
+  camera.add(spill);
 
   return {
     set(weapon, a, recoil, bx, by, flashlight) {
@@ -79,6 +86,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       );
       vm.rotation.set(lerp(-0.55, 0, a) + recoil * 0.22, lerp(0.08, 0, a), 0);
       torch.visible = flashlight;
+      spill.visible = flashlight;
     },
     muzzleWorld() {
       camera.updateMatrixWorld();
