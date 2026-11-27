@@ -36,6 +36,11 @@
  },
  {
   "voice": "civilian",
+  "key": "grandpas-fine-i-was-just-checking-d1f4a5",
+  "text": "Grandpa's fine, I was just checking on him!"
+ },
+ {
+  "voice": "civilian",
   "key": "help-somebody-help-bc04c6",
   "text": "Help! Somebody help!"
  },
@@ -116,6 +121,11 @@
  },
  {
   "voice": "civilian",
+  "key": "ive-had-a-few-okay-but-6939c2",
+  "text": "I've had a few, okay? But I live here too."
+ },
+ {
+  "voice": "civilian",
   "key": "no-i-want-to-see-what-a89135",
   "text": "No. I want to see what happens."
  },
@@ -171,8 +181,18 @@
  },
  {
   "voice": "civilian",
+  "key": "whats-going-on-who-called-you-beb9da",
+  "text": "What's going on? Who called you?"
+ },
+ {
+  "voice": "civilian",
   "key": "why-what-did-i-do-6ee319",
   "text": "Why? What did I do?"
+ },
+ {
+  "voice": "civilian",
+  "key": "you-cant-just-come-in-here-202d84",
+  "text": "You can't just come in here!"
  },
  {
   "voice": "civilian",
@@ -193,11 +213,6 @@
   "voice": "dispatch",
   "key": "copy-unit-12-unit-14-is-6b5fda",
   "text": "Copy, Unit 12. Unit 14 is en route to you, two minutes out."
- },
- {
-  "voice": "dispatch",
-  "key": "unit-12-armed-man-at-the-bb67f5",
-  "text": "Unit 12, armed man at the gas station at Gas Station. Can you take it?"
  },
  {
   "voice": "dispatch",
@@ -231,28 +246,123 @@
  },
  {
   "voice": "dispatch",
+  "key": "unit-12-do-you-copy-ab7af7",
+  "text": "Unit 12, do you copy?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-domestic-disturbance-at-12-95d426",
+  "text": "Unit 12, domestic disturbance at 12 Alder Court. Can you take it?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-domestic-disturbance-at-310-0e05f9",
+  "text": "Unit 12, domestic disturbance at 310 Main St. Can you take it?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-domestic-disturbance-at-58-300801",
+  "text": "Unit 12, domestic disturbance at 58 Birch Ave. Can you take it?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-e-m-s-is-0dbbca",
+  "text": "Unit 12, E.M.S. is six minutes out to 12 Alder Court. Stay with him."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-e-m-s-is-7bc158",
+  "text": "Unit 12, E.M.S. is five minutes out to Main St near Oak St. Keep checking his breathing."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-parked-car-at-main-1b6dc7",
+  "text": "Unit 12, parked car at Main St near Oak St, engine running, driver slumped over the wheel. Caller couldn't wake him. Check his welfare."
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-12-plate-returns-to-a-49d51e",
   "text": "Unit 12, plate returns to a gray sedan, registered owner Marcus Hale. Warrant confirmed."
  },
  {
   "voice": "dispatch",
-  "key": "unit-12-traffic-stop-at-birch-9d4b11",
-  "text": "Unit 12, traffic stop at Birch Ave. Can you take it?"
+  "key": "unit-12-slumped-driver-at-main-673a25",
+  "text": "Unit 12, slumped driver at Main St near Oak St. Can you take it?"
  },
  {
   "voice": "dispatch",
-  "key": "unit-12-traffic-stop-at-main-491e6b",
-  "text": "Unit 12, traffic stop at Main St North. Can you take it?"
+  "key": "unit-12-slumped-driver-at-main-8c03c7",
+  "text": "Unit 12, slumped driver at Main St near Cedar St. Can you take it?"
  },
  {
   "voice": "dispatch",
-  "key": "unit-12-traffic-stop-at-main-c82e81",
-  "text": "Unit 12, traffic stop at Main St South. Can you take it?"
+  "key": "unit-12-traffic-stop-at-birch-1fb388",
+  "text": "Unit 12, traffic stop at Birch Ave near 5th St. Can you take it?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-traffic-stop-at-main-32c539",
+  "text": "Unit 12, traffic stop at Main St near Cedar St. Can you take it?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-traffic-stop-at-main-a42f91",
+  "text": "Unit 12, traffic stop at Main St near Oak St. Can you take it?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-welfare-check-at-12-4fc24f",
+  "text": "Unit 12, welfare check at 12 Alder Court. Can you take it?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-welfare-check-at-12-5e7f40",
+  "text": "Unit 12, welfare check at 12 Alder Court. A neighbor hasn't seen the elderly man in that apartment for two days. No answer when she knocked."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-welfare-check-at-310-20d2f3",
+  "text": "Unit 12, welfare check at 310 Main St. Can you take it?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-welfare-check-at-58-606e1b",
+  "text": "Unit 12, welfare check at 58 Birch Ave. Can you take it?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-well-reassign-unit-14-0ccbe8",
+  "text": "Unit 12, we'll reassign. Unit 14, take the welfare check at Main St Apts."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-well-reassign-unit-14-314824",
+  "text": "Unit 12, we'll reassign. Unit 14, take the traffic stop at Main St South."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-well-reassign-unit-14-553b4f",
+  "text": "Unit 12, we'll reassign. Unit 14, take the traffic stop at Main St North."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-well-reassign-unit-14-5ddcf0",
+  "text": "Unit 12, we'll reassign. Unit 14, take the domestic disturbance at Alder Court."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-well-reassign-unit-14-76794f",
+  "text": "Unit 12, we'll reassign. Unit 14, take the slumped driver at Main St North."
  },
  {
   "voice": "dispatch",
   "key": "unit-12-your-plate-lincoln-adam-16ee99",
   "text": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2, returns to a gray sedan. Registered owner, Marcus Hale, active felony warrant for aggravated assault. Use caution."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-14-is-en-route-if-1fd321",
+  "text": "Unit 14 is en route if you need a second unit. E.T.A. six minutes."
  },
  {
   "voice": "dispatch",
@@ -276,23 +386,48 @@
  },
  {
   "voice": "dispatch",
-  "key": "unit-14-take-the-armed-man-180765",
-  "text": "Unit 14, take the armed man at the gas station at Gas Station."
+  "key": "unit-14-take-the-domestic-disturbance-213ecb",
+  "text": "Unit 14, take the domestic disturbance at 310 Main St."
  },
  {
   "voice": "dispatch",
-  "key": "unit-14-take-the-traffic-stop-421ae0",
-  "text": "Unit 14, take the traffic stop at Birch Ave."
+  "key": "unit-14-take-the-domestic-disturbance-c56ddf",
+  "text": "Unit 14, take the domestic disturbance at 58 Birch Ave."
  },
  {
   "voice": "dispatch",
-  "key": "unit-14-take-the-traffic-stop-45b78d",
-  "text": "Unit 14, take the traffic stop at Main St South."
+  "key": "unit-14-take-the-domestic-disturbance-ec2b80",
+  "text": "Unit 14, take the domestic disturbance at 12 Alder Court."
  },
  {
   "voice": "dispatch",
-  "key": "unit-14-take-the-traffic-stop-cf5304",
-  "text": "Unit 14, take the traffic stop at Main St North."
+  "key": "unit-14-take-the-slumped-driver-1b2c7b",
+  "text": "Unit 14, take the slumped driver at Main St near Cedar St."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-14-take-the-slumped-driver-a88069",
+  "text": "Unit 14, take the slumped driver at Main St near Oak St."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-14-take-the-traffic-stop-e2d940",
+  "text": "Unit 14, take the traffic stop at Birch Ave near 5th St."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-14-take-the-welfare-check-6ea283",
+  "text": "Unit 14, take the welfare check at 12 Alder Court."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-14-take-the-welfare-check-b15b45",
+  "text": "Unit 14, take the welfare check at 58 Birch Ave."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-14-take-the-welfare-check-cd3941",
+  "text": "Unit 14, take the welfare check at 310 Main St."
  },
  {
   "voice": "driver",
@@ -303,6 +438,11 @@
   "voice": "driver",
   "key": "a-warrant-thats-okay-okay-3ebaa3",
   "text": "A warrant? That's... okay. Okay."
+ },
+ {
+  "voice": "driver",
+  "key": "ah-dont-dont-do-that-e3a4c4",
+  "text": "Ah! Don't... don't do that!"
  },
  {
   "voice": "driver",
@@ -376,6 +516,11 @@
  },
  {
   "voice": "driver",
+  "key": "hold-on-my-phone-1923b7",
+  "text": "Hold on, my phone!"
+ },
+ {
+  "voice": "driver",
   "key": "hold-up-4b0245",
   "text": "Hold up—"
  },
@@ -383,6 +528,11 @@
   "voice": "driver",
   "key": "hold-up-hold-up-08ac7d",
   "text": "Hold up, hold up—"
+ },
+ {
+  "voice": "driver",
+  "key": "huh-wha-whats-going-on-090d92",
+  "text": "Huh? Wha... what's going on?"
  },
  {
   "voice": "driver",
@@ -426,13 +576,43 @@
  },
  {
   "voice": "driver",
+  "key": "i-only-had-a-couple-beers-7cc5fa",
+  "text": "I only had... a couple beers."
+ },
+ {
+  "voice": "driver",
+  "key": "i-was-just-resting-my-eyes-00c4d8",
+  "text": "I was just resting my eyes."
+ },
+ {
+  "voice": "driver",
+  "key": "im-calling-my-wife-a3ebee",
+  "text": "I'm calling my wife!"
+ },
+ {
+  "voice": "driver",
   "key": "im-calm-im-calm-5b3ea0",
   "text": "I'm calm. I'm calm."
  },
  {
   "voice": "driver",
+  "key": "im-fine-im-fine-officer-4daa48",
+  "text": "I'm fine. I'm fine, officer."
+ },
+ {
+  "voice": "driver",
   "key": "im-recording-this-youre-in-my-7467c6",
   "text": "I'm recording this! You're in my house!"
+ },
+ {
+  "voice": "driver",
+  "key": "is-that-you-danny-2a8446",
+  "text": "Is that you, Danny?"
+ },
+ {
+  "voice": "driver",
+  "key": "its-just-my-phone-its-just-a6f204",
+  "text": "It's just my phone! It's just my phone!"
  },
  {
   "voice": "driver",
@@ -466,6 +646,16 @@
  },
  {
   "voice": "driver",
+  "key": "mm-what-time-is-it-230caa",
+  "text": "Mm. What time is it?"
+ },
+ {
+  "voice": "driver",
+  "key": "my-hip-i-fell-and-i-74a119",
+  "text": "My hip. I fell, and I can't get up."
+ },
+ {
+  "voice": "driver",
   "key": "nah-i-aint-going-back-6756d8",
   "text": "Nah! I ain't going back!"
  },
@@ -493,6 +683,11 @@
   "voice": "driver",
   "key": "okay-dont-shoot-dont-shoot-a084ab",
   "text": "Okay! Don't shoot! Don't shoot!"
+ },
+ {
+  "voice": "driver",
+  "key": "okay-hands-are-on-the-wheel-a2c575",
+  "text": "Okay. Hands are on the wheel."
  },
  {
   "voice": "driver",
@@ -531,6 +726,11 @@
  },
  {
   "voice": "driver",
+  "key": "please-could-i-have-some-water-9279da",
+  "text": "Please... could I have some water?"
+ },
+ {
+  "voice": "driver",
   "key": "put-the-gun-down-man-0e7a68",
   "text": "Put the gun down, man!"
  },
@@ -561,8 +761,18 @@
  },
  {
   "voice": "driver",
+  "key": "wait-wait-its-my-phone-39b35c",
+  "text": "Wait, wait, it's my phone!"
+ },
+ {
+  "voice": "driver",
   "key": "we-were-just-talking-man-fbec62",
   "text": "We were just talking, man."
+ },
+ {
+  "voice": "driver",
+  "key": "what-day-is-it-i-think-03dd16",
+  "text": "What day is it? I think I fell."
  },
  {
   "voice": "driver",
@@ -578,6 +788,16 @@
   "voice": "driver",
   "key": "whats-this-about-i-aint-getting-bcb422",
   "text": "What's this about? I ain't getting out."
+ },
+ {
+  "voice": "driver",
+  "key": "whoa-what-the-im-up-im-a941a0",
+  "text": "Whoa! What the... I'm up! I'm up!"
+ },
+ {
+  "voice": "driver",
+  "key": "whos-there-i-i-cant-get-68be22",
+  "text": "Who's there? I... I can't get up."
  },
  {
   "voice": "driver",
@@ -641,6 +861,16 @@
  },
  {
   "voice": "narrator",
+  "key": "harlow-county-police-department-critical-9dc624",
+  "text": "Harlow County Police Department. Critical incident briefing. On November 26th, at approximately 1:48 a.m., an officer responded to a report of a driver slumped over the wheel of a parked car with the engine running. The following video was captured by the officer's body-worn camera."
+ },
+ {
+  "voice": "narrator",
+  "key": "harlow-county-police-department-critical-c7b6c7",
+  "text": "Harlow County Police Department. Critical incident briefing. On November 25th, at approximately 9:36 p.m., an officer responded to a welfare check at the Alder Court apartments. A neighbor had not seen the elderly resident of apartment 3B in two days. The following video was captured by the officer's body-worn camera."
+ },
+ {
+  "voice": "narrator",
   "key": "harlow-county-police-department-critical-e486ce",
   "text": "Harlow County Police Department. Critical incident briefing. On November 25th, at approximately 11:40 p.m., an officer responded to a report of a domestic disturbance at the Alder Court apartments, unit 3B. A neighbor reported shouting and the sound of something breaking. The following video was captured by the officer's body-worn camera. It contains graphic content."
  },
@@ -671,6 +901,16 @@
  },
  {
   "voice": "officer",
+  "key": "dispatch-unit-12-send-e-m-09cee8",
+  "text": "Dispatch, Unit 12, send E.M.S. to my location. Elderly male down and hurt, conscious."
+ },
+ {
+  "voice": "officer",
+  "key": "dispatch-unit-12-send-e-m-5f90c8",
+  "text": "Dispatch, Unit 12, send E.M.S. to my location. Unresponsive male in a vehicle, possible overdose."
+ },
+ {
+  "voice": "officer",
   "key": "do-you-have-any-weapons-on-fc75ce",
   "text": "Do you have any weapons on you?"
  },
@@ -698,6 +938,11 @@
   "voice": "officer",
   "key": "get-out-of-here-go-leave-22fb61",
   "text": "Get out of here! Go, leave the area!"
+ },
+ {
+  "voice": "officer",
+  "key": "harlow-police-welfare-check-is-anyone-64051f",
+  "text": "Harlow police! Welfare check! Is anyone home?"
  },
  {
   "voice": "officer",
@@ -736,6 +981,16 @@
  },
  {
   "voice": "officer",
+  "key": "no-answer-and-the-door-is-d82e2a",
+  "text": "No answer, and the door is locked. I'm going in."
+ },
+ {
+  "voice": "officer",
+  "key": "police-department-were-here-because-your-15ec25",
+  "text": "Police department. We're here because your neighbor was worried about you. I just need to make sure everyone is okay."
+ },
+ {
+  "voice": "officer",
   "key": "police-show-me-your-hands-2b9b57",
   "text": "Police! Show me your hands!"
  },
@@ -748,6 +1003,11 @@
   "voice": "officer",
   "key": "put-your-hands-behind-your-back-bcdea6",
   "text": "Put your hands behind your back!"
+ },
+ {
+  "voice": "officer",
+  "key": "sir-a-caller-said-you-were-892ad1",
+  "text": "Sir, a caller said you were slumped over the wheel. I'm checking that you're okay."
  },
  {
   "voice": "officer",
@@ -776,13 +1036,23 @@
  },
  {
   "voice": "officer",
-  "key": "unit-12-copy-en-route-to-45604a",
-  "text": "Unit 12, copy. En route to Birch Ave."
+  "key": "unit-12-copy-en-route-to-28f813",
+  "text": "Unit 12, copy. En route to 310 Main St."
  },
  {
   "voice": "officer",
-  "key": "unit-12-copy-en-route-to-b4f0cb",
-  "text": "Unit 12, copy. En route to Main St North."
+  "key": "unit-12-copy-en-route-to-7e5416",
+  "text": "Unit 12, copy. En route to 12 Alder Court."
+ },
+ {
+  "voice": "officer",
+  "key": "unit-12-copy-en-route-to-907042",
+  "text": "Unit 12, copy. En route to Main St near Oak St."
+ },
+ {
+  "voice": "officer",
+  "key": "unit-12-copy-en-route-to-d9778e",
+  "text": "Unit 12, copy. En route to Main St near Cedar St."
  },
  {
   "voice": "officer",

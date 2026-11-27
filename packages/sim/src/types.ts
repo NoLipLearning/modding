@@ -204,6 +204,8 @@ export type Driver = {
   surrenderAt: number;
   stallOuts: number;
   liedAboutCar: boolean;
+  /** Slumped at the wheel (a slumped-driver call): why, until he wakes or is helped. */
+  slump: 'overdose' | 'drunk' | 'startled' | null;
 };
 
 /** What a civilian is doing right now. */
@@ -367,6 +369,8 @@ export type World = {
   equipment: Equipment;
   /** Driver intent as rolled at creation. */
   intent0: Intent;
+  /** How a slumped driver was found at the start (null for other calls). */
+  slump0: Driver['slump'];
   /**
    * The officer the sim is acting for right now. Between ticks it is always `officers[0]` (the
    * host, or the only player); `stepAll` points it at each player in turn, and at the officer

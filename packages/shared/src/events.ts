@@ -34,7 +34,8 @@ export type CommandId = OrderId | TalkId | RestrainId | RadioId;
 export type CommandGroup = 'order' | 'talk' | 'restrain' | 'radio';
 
 /** Ways a call can go sideways (rolled secretly at the start). */
-export type TwistId = 'waistband' | 'pullAway' | 'boltPatdown' | 'fakeSurrender' | 'stall' | 'liesCar';
+export type TwistId =
+  'waistband' | 'pullAway' | 'boltPatdown' | 'fakeSurrender' | 'stall' | 'liesCar' | 'grandson';
 
 /** `oi`: which officer did it on a co-op call (index into the officers; missing means the first). */
 type E<T extends string, D = object> = { t: number; type: T; oi?: number } & D;

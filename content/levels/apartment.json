@@ -120,7 +120,8 @@
    "id": "apt-3b",
    "address": "Apt 3B, 12 Alder Court",
    "kinds": [
-    "domestic"
+    "domestic",
+    "welfare"
    ]
   }
  ],

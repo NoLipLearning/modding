@@ -29,8 +29,12 @@ export function updateCamOff(world: World): void {
   if (world.t >= at && world.t - DT < at) world.events.push({ t: world.t, type: 'camOff' });
 }
 
+/** `{address}` in a script line becomes the street address of the call's site. */
+const fill = (world: World, text: string) =>
+  text.replace('{address}', world.site?.address ?? 'your location');
+
 export function radio(world: World, text: string): void {
-  world.events.push({ t: world.t, type: 'radio', text });
+  world.events.push({ t: world.t, type: 'radio', text: fill(world, text) });
 }
 
 /** Plays the incident's scheduled dispatch lines. */

@@ -98,6 +98,30 @@ function waitingForOfficer(world: World, dist: number): boolean {
   return false;
 }
 
+/**
+ * A driver slumped at the wheel. An overdose never wakes (he needs first aid and E.M.S.; left alone
+ * he gets worse). A drunk or startled driver comes to when the officer reaches the door or speaks.
+ */
+function slumped(world: World): void {
+  const d = world.driver;
+  if (d.slump === 'overdose') {
+    if (!d.aided && d.hp > 0) {
+      d.hp -= DT * 0.25;
+      if (d.hp <= 0 && !d.bledOut) {
+        d.bledOut = true;
+        world.events.push({ t: world.t, type: 'bledOut' });
+      }
+    }
+    return;
+  }
+  const atDoor = dist2d(world.officer.pos, spot(world, 'driverDoor')) < 2.2;
+  if (!atDoor && world.t - d.lastCmd > 3) return;
+  const was = d.slump;
+  d.slump = null;
+  d.exitAt = world.t + world.rng.range(3, 6);
+  driverSay(world, world.rng.pick(linesOf(world, was === 'drunk' ? 'agit' : 'stall')), true);
+}
+
 function escape(world: World): void {
   world.driver.escaped = true;
   world.events.push({ t: world.t, type: 'escaped' });
@@ -131,9 +155,13 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
 
   switch (d.state) {
     case 'in_car':
-      target = POSES.sit;
+      target = d.slump ? POSES.slump : POSES.sit;
       d.pos = { ...seat };
       yawT = 0;
+      if (d.slump) {
+        slumped(world);
+        break;
+      }
       if (world.t > d.exitAt) startExit(world);
       else if (dist2d(o.pos, spot(world, 'driverDoor')) < 2.6) {
         // Twist: a staller stays put when you walk up, until the stop is explained or ordered twice.
@@ -192,7 +220,11 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
           d.fireCd = d.gunOut ? d.firstShot : 0.5;
         } else {
           setState(world, 'holding');
-          driverSay(world, "I'm recording this! I'm recording you!", true);
+          driverSay(
+            world,
+            world.incident.lines?.recording?.[0] ?? "I'm recording this! I'm recording you!",
+            true,
+          );
         }
       }
       break;
@@ -301,8 +333,10 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     case 'down':
       target = POSES.down;
       poseRate = 6;
+      if (world.incident.roles.driver.startsDown && !d.aided && dist < 6 && world.rng.next() < DT * 0.08)
+        driverSay(world, world.rng.pick(linesOf(world, 'agit')));
       if (d.hp > 0 && !d.aided) {
-        d.hp -= DT * 0.8;
+        d.hp -= DT * (world.incident.roles.driver.startsDown ? 0.2 : 0.8);
         if (d.hp <= 0 && !d.bledOut) {
           d.bledOut = true;
           world.events.push({ t: world.t, type: 'bledOut' });

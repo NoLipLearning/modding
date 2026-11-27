@@ -37,12 +37,15 @@ export const canAid = (w: World): boolean =>
   w.officer.alive &&
   !w.driver.aided &&
   distDriver(w) < 2.2 &&
-  w.driver.wounded &&
-  (w.driver.state === 'down' || w.driver.state === 'prone' || w.driver.state === 'cuffed');
+  (w.driver.wounded || w.driver.slump === 'overdose') &&
+  (w.driver.state === 'down' ||
+    w.driver.state === 'prone' ||
+    w.driver.state === 'cuffed' ||
+    (w.driver.state === 'in_car' && w.driver.slump === 'overdose'));
 export const canClear = (w: World): boolean =>
   !w.mission.ended &&
   w.officer.alive &&
-  (w.driver.state === 'cuffed' || w.driver.state === 'down' || w.driver.escaped);
+  (w.driver.state === 'cuffed' || w.driver.state === 'down' || w.driver.escaped || w.driver.aided);
 
 function takedown(world: World): void {
   const d = world.driver;
@@ -151,7 +154,13 @@ export function updateInteractions(world: World, input: PlayerInput): void {
   if ((input.aid || (pressed && !canCuff(world))) && canAid(world)) {
     world.driver.aided = true;
     world.events.push({ t: world.t, type: 'aid' });
-    officerSay(world, "Dispatch, Unit 12, suspect is injured. Start E.M.S. I'm applying pressure.");
+    const care = world.incident.roles.driver.startsDown || world.incident.roles.driver.slumped;
+    officerSay(
+      world,
+      care
+        ? 'Dispatch, Unit 12, patient needs medical help. Start E.M.S. I am giving first aid.'
+        : "Dispatch, Unit 12, suspect is injured. Start E.M.S. I'm applying pressure.",
+    );
   }
   if (input.clear && canClear(world)) endMission(world, 2.4, 'cleared');
 }

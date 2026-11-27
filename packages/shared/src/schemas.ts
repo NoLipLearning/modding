@@ -209,7 +209,15 @@ const Range = z.tuple([z.number(), z.number()]);
 export const TALK_IDS = ['license', 'weapons', 'whose', 'calm', 'explain', 'arrest'] as const;
 export const RADIO_IDS = ['backup', 'plate', 'ems', 'shotsFired'] as const;
 const Intent = z.enum(['fight', 'comply', 'flee']);
-const TwistIdS = z.enum(['waistband', 'pullAway', 'boltPatdown', 'fakeSurrender', 'stall', 'liesCar']);
+const TwistIdS = z.enum([
+  'waistband',
+  'pullAway',
+  'boltPatdown',
+  'fakeSurrender',
+  'stall',
+  'liesCar',
+  'grandson',
+]);
 
 /**
  * A mission condition, as data. Checked every tick against the world and its event log.
@@ -288,6 +296,10 @@ export const CivilianSchema = z.object({
     .refine((o) => Math.abs(Object.values(o).reduce((a, b) => a + b, 0) - 1) < 1e-6, 'odds must sum to 1'),
   asHappened: CivBehaviorS,
   look: z.object({ skin: HexS, top: HexS, bottom: HexS, hair: HexS }).optional(),
+  /** Only there when this twist was rolled for the run (default: always there). */
+  twist: TwistIdS.optional(),
+  /** What they say when idle, instead of the stock lines for their behavior. */
+  say: z.array(z.string()).min(1).optional(),
 });
 export type CivilianDef = z.infer<typeof CivilianSchema>;
 
@@ -327,6 +339,10 @@ export const IncidentSchema = z.object({
       onSight: z.boolean().optional(),
       /** Dispatch line when the suspect gets away. */
       escapeRadio: z.string().optional(),
+      /** Starts hurt on the floor at his point (an on-foot role): he needs first aid and E.M.S. */
+      startsDown: z.boolean().optional(),
+      /** Starts slumped at the wheel; by intent: flee = overdose, comply = drunk, fight = startled. */
+      slumped: z.boolean().optional(),
     }),
     /** `start`: level point the officer starts at (default `playerStart`). */
     officer: z.object({ start: z.string().optional() }).optional(),
@@ -340,6 +356,8 @@ export const IncidentSchema = z.object({
     .array(z.object({ id: TwistIdS, odds: z.number().min(0).max(1), intents: z.array(Intent) }))
     .optional(),
   maxTwists: z.number().int().min(0).optional(),
+  /** Doors (by id, building prefix not needed) that start locked while this call runs. */
+  lockedDoors: z.array(z.string()).optional(),
   beats: z.array(
     z.object({
       id: z.literal('reach'),
@@ -348,7 +366,7 @@ export const IncidentSchema = z.object({
     }),
   ),
   reachItem: z.object({
-    fight: z.enum(['gun', 'knife']),
+    fight: z.enum(['gun', 'knife', 'phone']),
     comply: z.literal('phone'),
     flee: z.literal('phone'),
   }),

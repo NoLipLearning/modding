@@ -12,6 +12,7 @@ export const TWIST_TEXT: Record<TwistId, string> = {
   fakeSurrender: 'The driver raises his hands, then suddenly reaches back into the car.',
   stall: 'The driver refuses to get out of the car.',
   liesCar: "The driver's story about the car doesn't match the registration.",
+  grandson: 'His drunk grandson is inside and does not want police there.',
 };
 
 /** Secretly picks 0-2 twists for this run. Uses its own seeded stream so other rolls are unchanged. */
