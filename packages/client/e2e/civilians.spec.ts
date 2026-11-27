@@ -33,7 +33,7 @@ test('a bystander shows on screen, Q tells them to leave, and they walk out', as
   await expect.poll(async () => (await shown()).visible).toBe(true);
   expect((await shown()).x).toBeCloseTo(9.5, 0);
 
-  await page.keyboard.press('KeyQ');
+  await page.keyboard.press('KeyT');
   await expect
     .poll(() =>
       page.evaluate(() =>

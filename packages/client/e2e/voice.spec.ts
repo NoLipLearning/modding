@@ -71,7 +71,7 @@ test('co-op voice: teammates link up, fade with distance, and the radio reaches 
       .toEqual([['connected', true]]);
   }
   await expect.poll(async () => (await voice(a)).peers[0]!.mix.prox, frames).toBe(1);
-  await expect(a.locator('#coopHud')).toContainText('hold T for radio', frames);
+  await expect(a.locator('#coopHud')).toContainText('hold N for radio', frames);
 
   // Sam walks off down the road: Eric hears him fade out.
   await b.evaluate(() => window.__ci.input({ move: { x: 0, z: -1 }, sprint: true }));
