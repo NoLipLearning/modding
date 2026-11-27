@@ -57,6 +57,7 @@ const CAPTION_COLOR: Record<string, string> = {
   SUSPECT: '#ffe08a',
   DISPATCH: '#9fd0ff',
   YOU: '#ffffff',
+  NOTICE: '#ffd34d',
 };
 /** Bystanders and anyone else named in a caption. */
 const OTHER_COLOR = '#c9ecc0';

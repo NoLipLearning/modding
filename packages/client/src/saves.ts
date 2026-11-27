@@ -1,4 +1,4 @@
-import type { Grade } from '@ci/sim';
+import type { Grade, Shift } from '@ci/sim';
 
 /** One finished call, as kept in the save. */
 export type RunRecord = { incidentId: string; score: number; grade: Grade; outcome: string; at: number };
@@ -72,4 +72,11 @@ export function writeSave(s: SaveData): void {
   } catch {
     /* storage blocked: progress just won't persist */
   }
+}
+
+/** Adds every call a Patrol Shift ran. Pure. */
+export function recordShift(save: SaveData, shift: Shift, at: number): SaveData {
+  for (const c of shift.calls)
+    if (c.result) save = recordRun(save, { incidentId: c.incidentId, ...c.result, at }).save;
+  return save;
 }

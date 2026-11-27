@@ -25,6 +25,8 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
   let showHelp = true;
   const edge = {
     fire: false,
+    /** Y: answer the radio (take the call dispatch is offering on a shift). */
+    answer: false,
     crouch: false,
     reload: false,
     light: false,
@@ -147,6 +149,7 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
     if (e.code === 'Enter') edge.clear = true;
     if (e.code === 'KeyG') edge.peek = true;
     if (e.code === 'KeyV') edge.kick = true;
+    if (e.code === 'KeyY') edge.answer = true;
   });
   window.addEventListener('keyup', (e) => {
     keys.delete(e.code);
@@ -230,6 +233,7 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
         peek: edge.peek,
         kick: edge.kick,
       };
+      if (edge.answer) inp.answer = true;
       if (weapon !== undefined) inp.weapon = weapon;
       if (command) inp.command = command;
       Object.keys(edge).forEach((k) => (edge[k as keyof typeof edge] = false));

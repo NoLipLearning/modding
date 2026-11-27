@@ -4,8 +4,11 @@ import {
   emptyInput,
   isFinished,
   seatOf,
+  shiftWorld,
   smartDefault,
   step,
+  stepShift,
+  type Shift,
   type Frame,
   type PlayerInput,
   type World,
@@ -21,6 +24,8 @@ import { createGore } from './render/gore';
 import { createInput } from './input';
 import { setListener, sfx } from './audio/sfx';
 import { say, stopSpeech } from './audio/speech';
+import { voiceShiftLine } from './audio/shiftRadio';
+import { carSounds } from './audio/carAudio';
 import { drawPlayHud } from './hud/hud';
 import { speakerName } from './hud/draw';
 import type { Caption } from './hud/draw';
@@ -58,6 +63,34 @@ export function createPlay(d: PlayDeps) {
   let lastCarYaw = 0;
   /** Set on a co-op call: the server steps the world, this side only sends inputs. */
   let net: Coop | null = null;
+  /** Set on a Patrol Shift: the shift steps whichever world you are in (patrol or a call). */
+  let shift: Shift | null = null;
+  /** Shift radio lines already voiced. */
+  let radioSeen = 0;
+  /** Events already handled, per world (the patrol world waits while a call runs). */
+  const seenIn = new WeakMap<World, number>();
+
+  /** Moves the view to the shift's current world when a call starts or ends. */
+  function follow(): void {
+    if (!shift) return;
+    const w = shiftWorld(shift);
+    if (w === world) return;
+    if (world) seenIn.set(world, seen);
+    // Each world keeps its own clock: move captions still on screen onto the new one.
+    const shiftBy = w.t - (world?.t ?? 0);
+    captions = captions.map((c) => ({ ...c, until: c.until + shiftBy }));
+    world = w;
+    seen = seenIn.get(w) ?? 0;
+    d.views.setLevel(w.level);
+    d.views.setCivilians(w.incident.civilians);
+    gore.reset();
+  }
+  function stepOnce(inp: PlayerInput): void {
+    if (shift) {
+      stepShift(shift, [inp]);
+      follow();
+    } else if (world) step(world, inp);
+  }
 
   const loop = createFixedLoop(() => {
     if (!world) return;
@@ -67,7 +100,7 @@ export function createPlay(d: PlayDeps) {
       return;
     }
     if (input.paused) return;
-    step(world, { ...input.build(), ...testInput });
+    stepOnce({ ...input.build(), ...testInput });
   });
 
   /** On a co-op call, whose event this is: true for yours (and for everything on a solo call). */
@@ -277,9 +310,20 @@ export function createPlay(d: PlayDeps) {
     get coop() {
       return net;
     },
+    get shift() {
+      return shift;
+    },
+    /** Starts a Patrol Shift: you begin in its patrol world, and its calls come to you. */
+    startShift(s: Shift): void {
+      this.start(shiftWorld(s));
+      shift = s;
+      radioSeen = 0;
+      input.showHelp = true;
+    },
     start(w: World, coop: Coop | null = null): void {
       world = w;
       net = coop;
+      shift = null;
       d.views.setTeammates(coop ? coop.names : [], coop ? coop.me : -1);
       d.views.setCivilians(w.incident.civilians);
       seen = 0;
@@ -302,14 +346,16 @@ export function createPlay(d: PlayDeps) {
     advance(seconds: number): void {
       if (!world || net) return;
       const n = Math.round(seconds * 30);
-      for (let i = 0; i < n; i++) step(world, { ...emptyInput(world), ...testInput });
+      for (let i = 0; i < n; i++) stepOnce({ ...emptyInput(world!), ...testInput });
     },
-    /** Returns true when the call is over and the review should show. */
+    /** Returns true when the call (or the shift) is over and the review should show. */
     frame(dt: number): boolean {
-      const w = world;
-      if (!w) return false;
+      if (!world) return false;
       if (!input.paused) input.tick(dt);
       const alpha = loop.advance(dt);
+      const w = world;
+      if (shift)
+        for (; radioSeen < shift.radio.length; radioSeen++) voiceShiftLine(shift.radio[radioSeen]!, caption);
       for (; seen < w.events.length; seen++) {
         const e = w.events[seen]!;
         const officers =
@@ -340,27 +386,11 @@ export function createPlay(d: PlayDeps) {
         stepPhase += Math.hypot(w.officer.vel.x, w.officer.vel.z) * dt * 2.3;
         if (Math.floor(prevPhase / Math.PI) !== Math.floor(stepPhase / Math.PI))
           sfx.step(surfaceAt(w.level, w.officer.pos.x, w.officer.pos.z));
-        if (w.cars.length) {
-          // The unit's car: engine by distance and speed, siren while it is switched on.
-          let near = Infinity;
-          let car = w.cars[0]!;
-          for (const c of w.cars) {
-            const dist = Math.hypot(c.pos.x - w.officer.pos.x, c.pos.z - w.officer.pos.z);
-            if (dist < near) [near, car] = [dist, c];
-          }
-          const rev = Math.min(1, Math.abs(car.speed) / 24);
-          sfx.setEngine(Math.min(0.08, (0.05 + rev * 0.05) / (1 + near * 0.25)), rev);
-          sfx.setSiren(car.siren ? 1 / (1 + near * 0.08) : 0);
-          // Driving turns the bodycam with the car.
-          const mine = seatOf(w, w.officers.indexOf(w.officer));
-          if (mine) input.kick(0, wrapAngle(mine.car.yaw - lastCarYaw));
-          lastCarYaw = (mine ?? { car }).car.yaw;
-        } else {
-          sfx.setSiren(0);
-          sfx.setEngine(
-            Math.min(0.05, 0.05 / (1 + Math.hypot(w.officer.pos.x + 4.4, w.officer.pos.z + 3) * 0.25)),
-          );
-        }
+        carSounds(w);
+        // Driving turns the bodycam with the car.
+        const mine = seatOf(w, w.officers.indexOf(w.officer));
+        if (mine && !Number.isNaN(lastCarYaw)) input.kick(0, wrapAngle(mine.car.yaw - lastCarYaw));
+        lastCarYaw = mine ? mine.car.yaw : NaN;
         d.views.level.strobe(w.t);
         gore.update(input.paused ? 0 : dt);
         d.views.flashes.update(dt);
@@ -377,12 +407,18 @@ export function createPlay(d: PlayDeps) {
           },
           dt,
         );
-        drawPlayHud(d.renderer.ctx, w, { captions, showHelp: input.showHelp, paused: input.paused, wheel });
+        drawPlayHud(d.renderer.ctx, w, {
+          captions,
+          showHelp: input.showHelp,
+          paused: input.paused,
+          wheel,
+          ...(shift ? { shift } : {}),
+        });
       }
       damage = Math.max(0, damage - dt * 0.6);
       flash = Math.max(0, flash - dt * 10);
       if (input.showHelp && w.t > 14) input.showHelp = false;
-      return isFinished(w);
+      return shift ? shift.ended : isFinished(w);
     },
   };
 }
