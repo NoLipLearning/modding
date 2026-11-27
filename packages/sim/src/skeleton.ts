@@ -21,6 +21,13 @@ export const POSE_KEYS = [
 ] as const;
 export type PoseKey = (typeof POSE_KEYS)[number];
 
+/**
+ * Uniform body scale: the box rig was authored at 1.96 m head-top; people are 1.78 m (chest bodycam
+ * eye sits at 1.35 m). Pose values (hipsY etc.) and HIT_PARTS stay in authored units; forwardKinematics,
+ * hitVolumes and the ragdoll apply the scale. The client scales its box rig root by the same.
+ */
+export const BODY_SCALE = 1.78 / 1.96;
+
 const BASE: Record<PoseKey, number> = {
   hipsY: 0.97,
   hipsRX: 0,
@@ -211,7 +218,7 @@ export type JointName =
 export type Skeleton = Record<JointName, Joint>;
 
 function child(parent: Joint, offset: Vec3, local: Mat3): Joint {
-  const o = apply(parent.R, offset);
+  const o = apply(parent.R, { x: offset.x * BODY_SCALE, y: offset.y * BODY_SCALE, z: offset.z * BODY_SCALE });
   return { p: { x: parent.p.x + o.x, y: parent.p.y + o.y, z: parent.p.z + o.z }, R: mul(parent.R, local) };
 }
 
@@ -283,10 +290,12 @@ export const HIT_PARTS: readonly Omit<HitVolume, 'part'>[] = [
 export function hitVolumes(s: Skeleton): HitVolume[] {
   return HIT_PARTS.map((h, part) => {
     const j = s[h.pivot];
-    const wa = apply(j.R, h.a);
-    const wb = apply(j.R, h.b);
+    const k = BODY_SCALE;
+    const wa = apply(j.R, { x: h.a.x * k, y: h.a.y * k, z: h.a.z * k });
+    const wb = apply(j.R, { x: h.b.x * k, y: h.b.y * k, z: h.b.z * k });
     return {
       ...h,
+      r: h.r * k,
       part,
       a: { x: j.p.x + wa.x, y: j.p.y + wa.y, z: j.p.z + wa.z },
       b: { x: j.p.x + wb.x, y: j.p.y + wb.y, z: j.p.z + wb.z },

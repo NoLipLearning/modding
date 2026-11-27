@@ -61,6 +61,7 @@ const ALLOWED = new Set([
   'COMMANDS',
   'DT',
   'HIT_PARTS',
+  'BODY_SCALE',
   'LEAN_OFFSET',
   'POSES',
   'RADIO',
