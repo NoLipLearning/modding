@@ -62,11 +62,12 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   // The left hand that reaches up to the camera's button, shown only while the bodycam is switched off.
   const hand = new THREE.Group();
   hand.visible = false;
-  hand.scale.setScalar(0.75);
+  hand.scale.setScalar(0.65);
   camera.add(hand);
-  const sleeve = std(0x10141b, 0.9, 0, { emissive: 0x06080b });
-  const handGlove = std(0x15171c, 0.8, 0, { emissive: 0x08090b });
-  box(hand, 0.06, 0.06, 0.3, sleeve, 0, 0, 0.2); // forearm trailing back toward the body
+  // Unlit, so the car's red and blue strobes can't tint the hand.
+  const sleeve = new THREE.MeshBasicMaterial({ color: 0x0c1226 });
+  const handGlove = new THREE.MeshBasicMaterial({ color: 0x050506 });
+  box(hand, 0.06, 0.045, 0.06, sleeve, 0, 0, 0.045); // navy cuff behind the palm
   box(hand, 0.075, 0.03, 0.09, handGlove, 0, 0.0, -0.02); // palm
   for (let i = 0; i < 4; i++) box(hand, 0.016, 0.018, 0.075, handGlove, -0.027 + i * 0.018, 0.0, -0.1);
   box(hand, 0.022, 0.02, 0.06, handGlove, 0.045, 0.0, -0.05).rotation.y = -0.5; // thumb
@@ -107,13 +108,14 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       vm.position.y -= lower * 0.4;
       vm.visible = vm.visible && lower < 1;
       hand.visible = reach > 0.001;
+      hand.scale.setScalar(lerp(0.6, 0.85, reach));
       // From low in the bottom-left, up to just in front of the lens; the push moves it forward.
       hand.position.set(
-        lerp(-0.34, -0.012, reach),
-        lerp(-0.32, -0.012, reach),
-        lerp(-0.3, -0.1, reach) - press * 0.03,
+        lerp(-0.5, -0.14, reach),
+        lerp(-0.5, -0.09, reach),
+        lerp(-0.5, -0.27, reach) - press * 0.03,
       );
-      hand.rotation.set(lerp(0.9, 0.3, reach), lerp(0.55, -0.2, reach), lerp(0.3, 0.1, reach));
+      hand.rotation.set(lerp(0.45, 0.3, reach), lerp(0.4, -0.2, reach), lerp(0.2, 0.1, reach));
     },
     muzzleWorld() {
       camera.updateMatrixWorld();
