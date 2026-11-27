@@ -12,6 +12,10 @@ const SOURCES = import.meta.glob<string>('../src/**/*.ts', { query: '?raw', impo
  * call; on a co-op call, build the server's world and step it with the server's ticks).
  */
 const ALLOWED = new Set([
+  // Read-only: the quick lines under the crosshair (look and speak).
+  'quickLines',
+  'followUps',
+  'louderNext',
   'createWorld',
   'step',
   // A Patrol Shift: made and stepped like a call, plus read-only views of where it stands.

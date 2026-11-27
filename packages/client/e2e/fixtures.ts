@@ -54,7 +54,12 @@ export type CI = {
   };
   toMenu(): void;
   paused(): boolean;
-  wheel(): { open: boolean; page: string; hover: number | null };
+  wheel(): {
+    open: boolean;
+    page: string;
+    hover: number | null;
+    quick: { lines: string[]; sel: number };
+  };
   audio(): string[];
   stats(): { decals: number; events: number };
   videoAdvance(s: number): void;

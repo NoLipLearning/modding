@@ -221,6 +221,9 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
       lastOrder: '',
       lastOrderAt: -99,
       orderStreak: 0,
+      asked: [],
+      followUps: [],
+      followUntil: -99,
     },
   };
   world.officers.push(world.officer);

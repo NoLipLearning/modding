@@ -369,7 +369,7 @@ export function createApp(screen: HTMLCanvasElement) {
     stats: () => ({ decals: play.gore.count(), events: play.world?.events.length ?? 0 }),
     extra: {
       paused: () => play.input.paused,
-      wheel: () => ({ open: play.wheel.open, page: play.wheel.page, hover: play.wheel.hover }),
+      wheel: () => play.wheel.snapshot(),
       assets: () => ({ ...assetStatus }),
       audio: () => [...audioLog],
       perf: () => ({ avgMs: governor.avgMs, quality: shownPreset }),
