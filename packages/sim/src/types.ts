@@ -57,6 +57,8 @@ export type WorldOpts = {
   equipment?: Equipment;
   /** Which level site hosts the call; defaults to the first that fits the incident's kind. */
   site?: string;
+  /** A site made on the spot (a car pulled over anywhere on the map), used instead of `site`. */
+  siteDef?: Site;
   /**
    * A quiet patrol world between calls on a shift: just the officers and the map. No suspect,
    * bystanders, dispatch, objectives or recording; the incident is only a placeholder.
@@ -264,7 +266,17 @@ export type Frame = {
     seated?: boolean;
   };
   /** Drivable cars, same order as `world.cars` (missing when there are none). */
-  cars?: { pos: Vec3; yaw: number; lights: boolean; siren: boolean; speed: number }[];
+  cars?: {
+    pos: Vec3;
+    yaw: number;
+    lights: boolean;
+    siren: boolean;
+    speed: number;
+    police: boolean;
+    color?: number;
+  }[];
+  /** Pedestrians (patrol map only). */
+  walkers?: { pos: Vec3; yaw: number; phase: number }[];
   driver: {
     pos: Vec3;
     yaw: number;
@@ -300,9 +312,30 @@ export type Vehicle = {
   /** Officer index in each seat (driver, passenger), -1 when empty. */
   seats: number[];
   police: boolean;
+  /** Paint colour (0xrrggbb); police cars are black and white. */
+  color?: number;
+  /** Set on ambient traffic: who drives it is the map's route, not a player. */
+  ai?: TrafficAi;
   /** The driver's last pedals and wheel, -1 to 1. */
   input?: { throttle: number; steer: number };
 };
+
+/** How an ambient car drives (see `traffic.ts`). */
+export type TrafficAi = {
+  route: string;
+  /** Index of the route point it is heading for. */
+  next: number;
+  mode: 'drive' | 'pullover' | 'stopped';
+  /** Speeding: an on-view violation you can pull over. */
+  violator: boolean;
+  /** Seconds a police car with its lights on has been right behind it. */
+  behindT: number;
+  /** Where it means to stop at the curb once pulling over. */
+  stopAt?: { x: number; z: number };
+};
+
+/** A pedestrian on the patrol map: walks a sidewalk loop, nothing more. */
+export type Walker = { pos: Vec3; yaw: number; walk: string; next: number; speed: number; phase: number };
 
 export type World = {
   t: number;
@@ -318,6 +351,8 @@ export type World = {
   opts: WorldOpts;
   /** Drivable cars (the patrol car on a shift); empty on a story call. */
   cars: Vehicle[];
+  /** Pedestrians on the patrol map (empty on a call). */
+  walkers: Walker[];
   equipment: Equipment;
   /** Driver intent as rolled at creation. */
   intent0: Intent;

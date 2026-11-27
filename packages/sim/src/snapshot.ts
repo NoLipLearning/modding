@@ -47,7 +47,10 @@ export function restore(level: Level, incident: Incident, snap: Snapshot): World
     const f = v as { __f64?: number[] } | null;
     return f && typeof f === 'object' && Array.isArray(f.__f64) ? Float64Array.from(f.__f64) : v;
   }) as Omit<World, 'level' | 'site' | 'incident' | 'rng' | 'rngFx'>;
-  const site = snap.siteId ? (level.sites ?? []).find((s) => s.id === snap.siteId) : null;
+  const made = rest.opts.siteDef;
+  const site = snap.siteId
+    ? ((level.sites ?? []).find((s) => s.id === snap.siteId) ?? (made?.id === snap.siteId ? made : undefined))
+    : null;
   if (site === undefined) throw new Error(`level ${level.id} has no site "${snap.siteId}"`);
   const rng = createRng(0);
   rng.setState(snap.rng);
@@ -58,6 +61,7 @@ export function restore(level: Level, incident: Incident, snap: Snapshot): World
   return {
     ...rest,
     cars: rest.cars ?? [],
+    walkers: rest.walkers ?? [],
     officer: officers[0]!,
     officers,
     level: siteLevel(level, site),

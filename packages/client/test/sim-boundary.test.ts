@@ -19,6 +19,8 @@ const ALLOWED = new Set([
   'addOfficer',
   // A drivable car for a test run (debug start option), before the first step.
   'newCar',
+  // Traffic and pedestrians for a test run (debug start option), before the first step.
+  'spawnAmbient',
   // Which seat you are in, to turn the view with the car you drive (read only).
   'seatOf',
   'applyTick',

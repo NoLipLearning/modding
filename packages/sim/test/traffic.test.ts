@@ -1,0 +1,153 @@
+import { describe, expect, test } from 'vitest';
+import { buildCatalog, moveSite, surfaceAt } from '@ci/shared';
+import route9Json from '../../../content/levels/route9.json';
+import apartmentJson from '../../../content/levels/apartment.json';
+import hoodJson from '../../../content/levels/neighborhood.json';
+import trafficJson from '../../../content/incidents/traffic-stop.json';
+import domesticJson from '../../../content/incidents/domestic-3b.json';
+import {
+  carPoint,
+  createShift,
+  emptyInput,
+  pointAt,
+  shiftWorld,
+  stepShift,
+  type PlayerInput,
+  type Shift,
+} from '../src/index';
+
+const cat = buildCatalog([route9Json, apartmentJson, hoodJson], [trafficJson, domesticJson]);
+const hood = cat.levels.neighborhood!;
+
+function shift(seed = 4): Shift {
+  return createShift(hood, { seed, incidents: cat.incidents, length: 1200 });
+}
+const idle = (s: Shift): PlayerInput[] => shiftWorld(s).officers.map((_o, i) => emptyInput(shiftWorld(s), i));
+function run(s: Shift, seconds: number, input: (s: Shift) => Partial<PlayerInput> = () => ({})): void {
+  for (let i = 0; i < Math.round(seconds * 30); i++)
+    stepShift(
+      s,
+      idle(s).map((x) => ({ ...x, ...input(s) })),
+    );
+}
+
+describe('ambient traffic and pedestrians', () => {
+  test('cars drive their routes and stay on the road; people walk the sidewalks', () => {
+    const s = shift();
+    // Keep dispatch quiet for this one.
+    s.nextCallAt = 1e9;
+    s.nextOnViewAt = 1e9;
+    const w = s.patrol;
+    const ai = w.cars.filter((c) => c.ai);
+    expect(ai.length).toBeGreaterThanOrEqual(6);
+    expect(w.walkers.length).toBe(10);
+    const travelled = ai.map(() => 0);
+    let last = ai.map((c) => ({ ...c.pos }));
+    const walker0 = { ...w.walkers[0]!.pos };
+    let offRoad = 0;
+    let samples = 0;
+    for (let k = 0; k < 6; k++) {
+      for (let j = 0; j < 10; j++) {
+        run(s, 1);
+        ai.forEach((c, i) => (travelled[i]! += Math.hypot(c.pos.x - last[i]!.x, c.pos.z - last[i]!.z)));
+        last = ai.map((c) => ({ ...c.pos }));
+      }
+      for (const c of ai) {
+        samples++;
+        if (surfaceAt(hood, c.pos.x, c.pos.z) !== 'road') offRoad++;
+      }
+    }
+    expect(offRoad / samples).toBeLessThan(0.05);
+    const moved = travelled.filter((d) => d > 150);
+    expect(moved.length).toBeGreaterThanOrEqual(ai.length - 1);
+    expect(Math.hypot(w.walkers[0]!.pos.x - walker0.x, w.walkers[0]!.pos.z - walker0.z)).toBeGreaterThan(20);
+  });
+
+  test('a car stops for an officer standing in its lane', () => {
+    const s = shift();
+    s.nextCallAt = 1e9;
+    s.nextOnViewAt = 1e9;
+    const w = s.patrol;
+    const car = w.cars.find((c) => c.ai)!;
+    w.cars = w.cars.filter((c) => !c.ai || c === car);
+    // Stand 15 m ahead of it, in its lane.
+    w.officer.pos = carPoint(car, { x: 0, z: 15 });
+    run(s, 6);
+    expect(Math.abs(car.speed)).toBeLessThan(0.5);
+    expect(Math.hypot(car.pos.x - w.officer.pos.x, car.pos.z - w.officer.pos.z)).toBeGreaterThan(3);
+  });
+});
+
+describe('on-view traffic stops', () => {
+  test('a speeder comes by now and then, and gets away if not stopped', () => {
+    const s = shift(6);
+    s.nextCallAt = 1e9;
+    s.nextOnViewAt = 1;
+    // Stand on Main St, where the loops run past.
+    s.patrol.officer.pos = { x: 10, y: 0, z: 20 };
+    run(s, 2);
+    expect(s.speeder).not.toBeNull();
+    const car = s.patrol.cars.find((c) => c.id === s.speeder!.id)!;
+    expect(car.ai!.violator).toBe(true);
+    expect(s.radio.at(-1)!.who).toBe('notice');
+    run(s, 46);
+    expect(s.speeder).toBeNull();
+    expect(car.ai!.violator).toBe(false);
+  });
+
+  test('lights on right behind a car pull it over, and the stop is staged where it stopped', () => {
+    const s = shift(7);
+    s.nextCallAt = 1e9;
+    s.nextOnViewAt = 1e9;
+    const w = s.patrol;
+    const target = w.cars.find((c) => c.ai)!;
+    w.cars = w.cars.filter((c) => !c.ai || c === target);
+    const unit = w.cars.find((c) => !c.ai)!;
+    // Park the unit car 10 m behind it, lights on, as if following it.
+    unit.pos = carPoint(target, { x: 0, z: -10 });
+    unit.yaw = target.yaw;
+    unit.lights = true;
+    target.speed = 0;
+    let i = 0;
+    for (; i < 30 * 20 && !s.call; i++) {
+      // Keep the unit car tucked in behind while it pulls over.
+      if (target.ai?.mode !== 'stopped') {
+        const p = carPoint(target, { x: 0, z: -10 });
+        unit.pos = p;
+        unit.yaw = target.yaw;
+      }
+      stepShift(s, idle(s));
+    }
+    expect(s.call).not.toBeNull();
+    const c = s.calls.at(-1)!;
+    expect(c).toMatchObject({ kind: 'Traffic stop', place: 'on view', state: 'onScene' });
+    expect(s.patrol.cars.includes(target)).toBe(false);
+    const call = s.call!;
+    expect(call.site!.id).toBe(c.siteId);
+    expect(call.site!.yaw).toBeCloseTo(target.yaw, 5);
+    // The staged sedan sits where the car stopped; the driver is in it.
+    const sedan = call.level.props.find((p) => p.id === 'sedan')!;
+    expect(Math.hypot(sedan.pos.x - target.pos.x, sedan.pos.z - target.pos.z)).toBeLessThan(0.01);
+    const seat = pointAt(call, 'driverSeat')!;
+    expect(Math.hypot(call.driver.pos.x - seat.x, call.driver.pos.z - seat.z)).toBeLessThan(0.01);
+    expect(Math.hypot(seat.x - target.pos.x, seat.z - target.pos.z)).toBeLessThan(2);
+    expect(call.officer.seated).toBe(false);
+  });
+});
+
+describe('moving a site', () => {
+  test('turning a roadside scene a quarter turn keeps its layout', () => {
+    const tpl = hood.sites!.find((x) => x.id === 'main-st-south')!;
+    const a = tpl.points!.suspectCar!;
+    const moved = moveSite(tpl, 'suspectCar', { x: 50, z: 50 }, Math.PI / 2, 'x');
+    expect(moved.points!.suspectCar).toMatchObject({ x: 50, z: 50 });
+    // The patrol car was 10 m behind (−z); facing +x, behind is −x.
+    const p = tpl.points!.patrolCar!;
+    const q = moved.points!.patrolCar!;
+    expect(q.x - 50).toBeCloseTo(p.z - a.z, 5);
+    expect(q.z - 50).toBeCloseTo(-(p.x - a.x), 5);
+    const box = moved.adds!.solids![0]!;
+    const orig = tpl.adds!.solids![0]!;
+    expect(box.maxX - box.minX).toBeCloseTo(orig.maxZ - orig.minZ, 5);
+  });
+});

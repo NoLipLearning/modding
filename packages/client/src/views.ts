@@ -85,6 +85,15 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     officer.setCharacter(createCharacterRig(officer, assets, { skin: 'light' }, maxAniso));
   });
   const cars = createCarViews(scene);
+  /** Pedestrians on the patrol map, one body per walker (boxes; cheap enough for a dozen). */
+  const walkers: HumanView[] = [];
+  const WALKER_LOOKS = [
+    { skin: 0xd1a07e, top: 0x4a5a3a, bottom: 0x2a2c34, hair: 0x3b2618 },
+    { skin: 0x6e4630, top: 0x8a3a2a, bottom: 0x3a3a44, hair: 0x0f0c0a },
+    { skin: 0xe0b896, top: 0x2f4d6a, bottom: 0x4a3d2c, hair: 0x8a6a3a },
+    { skin: 0x9a6a4a, top: 0xb8b4a8, bottom: 0x24262c, hair: 0x1a1410 },
+    { skin: 0xc59374, top: 0x5a2a5a, bottom: 0x3a3226, hair: 0x2a2018 },
+  ];
   let mates: (HumanView | null)[] = [];
   let mateKey = '';
   let civDefs: readonly CivilianDef[] = [];
@@ -211,6 +220,27 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         if (g) g.rotation.y = (levelData.doors?.[i]?.rotY ?? 0) + a;
       });
       cars.apply(f.cars, f.t);
+      const ws = f.walkers ?? [];
+      while (walkers.length > ws.length) scene.remove(walkers.pop()!.root);
+      while (walkers.length < ws.length) {
+        const h = createHumanView(WALKER_LOOKS[walkers.length % WALKER_LOOKS.length]!, scene);
+        h.gun.visible = h.phone.visible = h.knife.visible = false;
+        walkers.push(h);
+      }
+      ws.forEach((w, i) => {
+        const h = walkers[i]!;
+        h.root.position.set(w.pos.x, 0, w.pos.z);
+        h.root.rotation.set(0, w.yaw, 0);
+        // The bystanders' walk: legs and arms swing with the step.
+        const s = Math.sin(w.phase) * 0.45;
+        const p = POSES.idle.slice();
+        p[12]! += s;
+        p[14]! -= s;
+        p[6]! -= s * 0.8;
+        p[9]! += s * 0.8;
+        h.applyPose(p);
+        h.update(f.t);
+      });
       level.groundGun.visible = f.groundGun.visible;
       // A dropped knife is longer and thinner than the handgun.
       if (f.groundGun.item === 'knife') level.groundGun.scale.set(1.7, 0.5, 1.1);

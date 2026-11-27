@@ -4,6 +4,7 @@ import {
   computeReview,
   createWorld,
   newCar,
+  spawnAmbient,
   toRecording,
   type Review,
   type World,
@@ -134,6 +135,7 @@ export function createApp(screen: HTMLCanvasElement) {
       const p = level.points.patrolCarStart ?? { ...world.officer.pos, x: world.officer.pos.x - 1.6 };
       world.cars.push(newCar('unit', p, 0));
     }
+    if (o.traffic) spawnAmbient(world, 8, 10);
     renderer.resetExposure();
     play.start(world);
     mode = 'play';

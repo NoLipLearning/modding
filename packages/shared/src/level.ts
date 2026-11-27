@@ -190,3 +190,58 @@ export function siteLevel(level: Level, site: Site | null): Level {
   siteCache.set(key, out);
   return out;
 }
+
+/**
+ * A copy of a site's scene moved and turned so its `anchor` point (say the stopped car) lands on
+ * `at`, facing `yaw` (0 faces +z, the way the template is laid out). Used to stage a traffic stop
+ * wherever a car pulls over. Collision boxes are turned to the nearest quarter turn.
+ */
+export function moveSite(template: Site, anchor: string, at: XZ, yaw: number, id: string): Site {
+  const a = template.points?.[anchor];
+  if (!a) throw new Error(`site ${template.id} has no point "${anchor}"`);
+  const s = Math.sin(yaw);
+  const c = Math.cos(yaw);
+  const tp = <T extends { x: number; z: number }>(p: T): T => {
+    const lx = p.x - a.x;
+    const lz = p.z - a.z;
+    return { ...p, x: at.x + lx * c + lz * s, z: at.z - lx * s + lz * c };
+  };
+  const quarter = ((Math.round(yaw / (Math.PI / 2)) % 4) + 4) % 4;
+  const turnBox = (b: { minX: number; maxX: number; minZ: number; maxZ: number }) => {
+    const center = tp({ x: (b.minX + b.maxX) / 2, z: (b.minZ + b.maxZ) / 2 });
+    const [hx, hz] =
+      quarter % 2
+        ? [(b.maxZ - b.minZ) / 2, (b.maxX - b.minX) / 2]
+        : [(b.maxX - b.minX) / 2, (b.maxZ - b.minZ) / 2];
+    return { minX: center.x - hx, maxX: center.x + hx, minZ: center.z - hz, maxZ: center.z + hz };
+  };
+  const ad = template.adds ?? {};
+  return {
+    id,
+    kinds: template.kinds,
+    yaw,
+    points: Object.fromEntries(Object.entries(template.points ?? {}).map(([k, p]) => [k, tp(p)])),
+    adds: {
+      props: (ad.props ?? []).map((p) => ({ ...p, pos: tp(p.pos), rotY: (p.rotY ?? 0) + yaw })),
+      solids: (ad.solids ?? []).map(turnBox),
+      colliders: (ad.colliders ?? []).map((b) => {
+        const box = turnBox({
+          minX: b.center.x - b.half.x,
+          maxX: b.center.x + b.half.x,
+          minZ: b.center.z - b.half.z,
+          maxZ: b.center.z + b.half.z,
+        });
+        return {
+          ...b,
+          center: { ...b.center, x: (box.minX + box.maxX) / 2, z: (box.minZ + box.maxZ) / 2 },
+          half: { ...b.half, x: (box.maxX - box.minX) / 2, z: (box.maxZ - box.minZ) / 2 },
+        };
+      }),
+      lights: (ad.lights ?? []).map((l) => ({
+        ...l,
+        pos: tp(l.pos),
+        ...(l.target ? { target: tp(l.target) } : {}),
+      })),
+    },
+  };
+}

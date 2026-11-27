@@ -223,7 +223,7 @@ export function createVideoPlayer(d: VideoDeps) {
     review = rv;
     incident = incidentById(r.incidentId);
     const base = levelById(r.levelId);
-    level = siteLevel(base, (r.siteId && base.sites?.find((s) => s.id === r.siteId)) || null);
+    level = siteLevel(base, r.site ?? ((r.siteId && base.sites?.find((s) => s.id === r.siteId)) || null));
     d.views.setLevel(level);
     d.views.setCivilians(incident.civilians);
     plan = buildPlan(r, rv, d.faceBlur() ? `${incident.intro} ${FACE_OBSCURED}` : incident.intro);

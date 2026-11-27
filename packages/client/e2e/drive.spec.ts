@@ -19,8 +19,9 @@ test('get in the patrol car, switch the lights on, drive up Main St and get out'
       officer: { pos: { x: number; z: number }; seated?: boolean };
       cars: { pos: { z: number }; speed: number; lights: boolean }[];
     };
-    w.officer.pos.x = 4.6;
-    w.officer.pos.z = -88;
+    // At the driver's door of the car parked at the station (5, -93).
+    w.officer.pos.x = 6.45;
+    w.officer.pos.z = -93.15;
     const look = { yaw: Math.PI, pitch: -0.05 };
     ci.input({ ...look, interact: true });
     ci.advance(1 / 30);

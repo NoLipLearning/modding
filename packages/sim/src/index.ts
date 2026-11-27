@@ -86,3 +86,4 @@ export {
   type ShiftOpts,
 } from './shift';
 export { newCar, carPoint, carBounds, carHint, seatOf, reachableSeat, CAR_HALF, DOOR_REACH } from './vehicle';
+export { spawnAmbient, pulledOver, pickViolator } from './traffic';

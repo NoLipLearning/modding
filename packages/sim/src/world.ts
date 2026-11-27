@@ -24,6 +24,7 @@ import { recordFrame } from './recorder';
 import { pointAt } from './points';
 import { initRooms, updateRooms } from './rooms';
 import { updateCars, updateSeated } from './vehicle';
+import { updateTraffic, updateWalkers } from './traffic';
 import { createCivilians, updateCivilians } from './civilians/ai';
 import { updateDoors } from './doors';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
@@ -152,7 +153,7 @@ function pickSite(level: Level, incident: Incident, id?: string): Site | null {
 
 export function createWorld(level: Level, incident: Incident, opts: WorldOpts): World {
   const equipment = opts.equipment ?? DEFAULT_EQUIPMENT;
-  const site = opts.patrol ? null : pickSite(level, incident, opts.site);
+  const site = opts.patrol ? null : (opts.siteDef ?? pickSite(level, incident, opts.site));
   // The site's own cars, lamps and rooms join the shared map for this call.
   const lv = siteLevel(level, site);
   const at = { level: lv, site };
@@ -169,6 +170,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     opts,
     equipment,
     cars: [],
+    walkers: [],
     intent0: 'comply',
     officer: newOfficer(
       equipment,
@@ -223,6 +225,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   };
   world.officers.push(world.officer);
   const d = world.driver;
+  if (site?.yaw !== undefined) d.yaw = site.yaw;
   d.intent = rollIntent(world);
   world.intent0 = d.intent;
   const [e0, e1] = incident.roles.driver.exitAfter;
@@ -360,7 +363,9 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       updateInteractions(world, input);
     });
   });
+  updateTraffic(world);
   updateCars(world);
+  updateWalkers(world);
   if (world.opts.patrol) {
     // Nothing to record between calls; keep the last few frames so the view can draw them.
     recordFrame(world);
