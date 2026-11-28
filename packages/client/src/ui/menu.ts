@@ -78,6 +78,43 @@ function bindMissions(incidents: Incident[], settings: Settings, onChange: () =>
   return (id) => select(id, true);
 }
 
+/**
+ * Binds the four settings that make sense mid-call (graphics, volume, voice volume, mouse
+ * sensitivity) to a set of controls. The main menu and the pause screen each have their own
+ * controls and share this. Returns a function that refreshes the controls from `settings`.
+ */
+export function bindLiveSettings(
+  ids: { quality: string; volume: string; voice: string; sens: string },
+  settings: Settings,
+  onChange: () => void,
+): () => void {
+  const quality = $<HTMLSelectElement>(ids.quality);
+  quality.addEventListener('change', () => {
+    settings.quality = quality.value as Quality | 'auto';
+    onChange();
+  });
+  const ranges = (
+    [
+      [ids.volume, 'volume'],
+      [ids.voice, 'voiceVolume'],
+      [ids.sens, 'sens'],
+    ] as const
+  ).map(([id, key]) => {
+    const el = $<HTMLInputElement>(id);
+    el.addEventListener('input', () => {
+      settings[key] = parseFloat(el.value);
+      onChange();
+    });
+    return [el, key] as const;
+  });
+  const sync = () => {
+    quality.value = settings.quality;
+    for (const [el, key] of ranges) el.value = String(settings[key]);
+  };
+  sync();
+  return sync;
+}
+
 /** The screens of the menu overlay (one `<section data-screen>` each in index.html). */
 export type Screen = 'home' | 'calls' | 'coop' | 'settings' | 'controls' | 'dev';
 const SCREENS: readonly Screen[] = ['home', 'calls', 'coop', 'settings', 'controls', 'dev'];
@@ -227,12 +264,10 @@ export function bindMenu(
   $('missionList').addEventListener('keydown', syncCoopCall);
 
   const gore = document.querySelectorAll<HTMLInputElement>('input[name=gore]');
-  const quality = $<HTMLSelectElement>('qualitySel');
   const ragdoll = $<HTMLSelectElement>('ragdollSel');
   const bodies = $<HTMLSelectElement>('bodiesSel');
   const faceBlur = document.querySelectorAll<HTMLInputElement>('input[name=faceBlur]');
   const bodyHints = document.querySelectorAll<HTMLInputElement>('input[name=bodyHints]');
-  const sens = $<HTMLInputElement>('sensRange');
   gore.forEach((r) => {
     r.checked = r.value === settings.gore;
     r.addEventListener('change', () => {
@@ -264,27 +299,11 @@ export function bindMenu(
     settings.bodies = bodies.value as Bodies;
     onChange();
   });
-  quality.value = settings.quality;
-  quality.addEventListener('change', () => {
-    settings.quality = quality.value as Quality | 'auto';
-    onChange();
-  });
-  for (const [id, key] of [
-    ['volumeRange', 'volume'],
-    ['voiceRange', 'voiceVolume'],
-  ] as const) {
-    const el = $<HTMLInputElement>(id);
-    el.value = String(settings[key]);
-    el.addEventListener('input', () => {
-      settings[key] = parseFloat(el.value);
-      onChange();
-    });
-  }
-  sens.value = String(settings.sens);
-  sens.addEventListener('input', () => {
-    settings.sens = parseFloat(sens.value);
-    onChange();
-  });
+  const syncLive = bindLiveSettings(
+    { quality: 'qualitySel', volume: 'volumeRange', voice: 'voiceRange', sens: 'sensRange' },
+    settings,
+    onChange,
+  );
   $('startBtn').addEventListener('click', onStart);
   // An invite link (?room=CODE) opens straight on the co-op screen.
   if (new URLSearchParams(location.search).get('room')) go('coop');
@@ -293,6 +312,7 @@ export function bindMenu(
       menu.hidden = false;
       syncDriver();
       syncCoopCall();
+      syncLive();
       go(next ?? screen);
     },
     hide() {

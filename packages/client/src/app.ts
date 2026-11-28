@@ -18,6 +18,7 @@ import { createRenderer, shadowMapSize } from './render/renderer';
 import { createWorldViews } from './views';
 import type { HumanView } from './render/humanView';
 import { bindMenu } from './ui/menu';
+import { bindPause } from './ui/pause';
 import { hideReview, showReview, type BestNote } from './ui/review';
 import { showShiftReport } from './ui/shiftReport';
 import { loadSettings, saveSettings, type Settings } from './settings';
@@ -110,14 +111,46 @@ export function createApp(screen: HTMLCanvasElement) {
     (id) => start({ mission: id }),
   );
 
+  /** How the solo call or shift under way was started (seed included), so Restart can run it again. */
+  let lastRun: StartOpts = {};
+  const withSeed = (o: StartOpts): StartOpts => ({
+    ...o,
+    seed: o.seed ?? Math.floor(Math.random() * 2 ** 31),
+  });
+
+  const pauseUi = bindPause(
+    settings,
+    () => {
+      saveSettings(settings);
+      applyQuality();
+    },
+    {
+      resume: () => play.input.resume(),
+      restart: () => start(lastRun),
+      quit: () => {
+        pauseUi.hide();
+        play.stop();
+        stopSpeech();
+        leaveRoom();
+        toMenu();
+      },
+    },
+  );
+
+  function leaveRoom(): void {
+    if (coop.status === 'idle') return;
+    voice.stop();
+    coop.leave();
+    panel.refresh();
+    panel.status('');
+  }
+
   function start(o: StartOpts): void {
-    if (coop.status !== 'idle') {
-      voice.stop();
-      coop.leave();
-      panel.refresh();
-    }
+    leaveRoom();
     initAudio();
     hideReview();
+    o = withSeed(o);
+    lastRun = o;
     if (o.shift) return startShift(o);
     const driverMode = o.driverMode ?? settings.driver;
     let { incident, level } = mission();
@@ -136,7 +169,7 @@ export function createApp(screen: HTMLCanvasElement) {
     if (o.civilians) incident = { ...incident, civilians: o.civilians };
     views.setLevel(level);
     const world = createWorld(level, incident, {
-      seed: o.seed ?? Math.floor(Math.random() * 2 ** 31),
+      seed: o.seed!,
       driverMode,
       twists: o.twists ?? (driverMode === 'asHappened' ? 'asHappened' : 'random'),
       ragdoll: RAGDOLL_STYLES[settings.ragdoll],
@@ -162,8 +195,9 @@ export function createApp(screen: HTMLCanvasElement) {
     initAudio();
     hideReview();
     const level = levelById('neighborhood');
+    lastRun = { ...withSeed(o), shift: o.shift ?? {} };
     const shift = createShift(level, {
-      seed: o.seed ?? Math.floor(Math.random() * 2 ** 31),
+      seed: lastRun.seed!,
       incidents: CATALOG.incidents,
       ...(o.shift?.length ? { length: o.shift.length } : {}),
       driverMode: o.driverMode ?? settings.driver,
@@ -308,12 +342,7 @@ export function createApp(screen: HTMLCanvasElement) {
     join: (code, name) => coop.join(code, name),
     start: () => coop.start(coopPick()),
     startShift: () => coop.start({ ...coopPick(), shift: {} }),
-    leave: () => {
-      voice.stop();
-      coop.leave();
-      panel.refresh();
-      panel.status('');
-    },
+    leave: leaveRoom,
     save: () => saveSettings(settings),
   });
 
@@ -330,6 +359,13 @@ export function createApp(screen: HTMLCanvasElement) {
         if (play.shift) finishShift(play.shift);
         else if (play.world) finish(play.world);
       }
+      if (play.input.paused !== pauseUi.visible) {
+        if (play.input.paused) {
+          // Nothing of the line being spoken should hang on, or leave the radio turned down.
+          stopSpeech();
+          pauseUi.show({ coop: !!play.coop, shift: !!play.shift });
+        } else pauseUi.hide();
+      }
       if (play.coop && coop.status !== 'closed') {
         voice.update();
         showCoopHud();
@@ -337,6 +373,7 @@ export function createApp(screen: HTMLCanvasElement) {
       return;
     }
     coopHud.hidden = true;
+    if (pauseUi.visible) pauseUi.hide();
     if (mode === 'video') {
       video.tick(dt);
       video.render(dt);

@@ -29,6 +29,7 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
   let pitch = 0;
   let active = false;
   let paused = false;
+  let pausedAt = 0;
   let lockGranted = false;
   let showHelp = true;
   const edge = {
@@ -90,6 +91,10 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
     if (id) command = id;
   };
 
+  const markPaused = () => {
+    paused = true;
+    pausedAt = performance.now();
+  };
   const locked = () => document.pointerLockElement === canvas;
   const requestLock = () => {
     try {
@@ -106,15 +111,27 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
       return;
     }
     if (locked()) lockGranted = true;
-    else if (active && lockGranted) paused = true;
+    else if (active && lockGranted) markPaused();
   });
+  /** Esc, or a button on the pause screen. Frees the mouse and lets go of every held key. */
+  const pause = () => {
+    if (!active || paused) return;
+    markPaused();
+    keys.clear();
+    aimHeld = false;
+    qHeld = false;
+    lHeld = false;
+    if (locked()) document.exitPointerLock();
+  };
+  /** Back into the call; asks for the mouse again, and plays on without it where that is refused. */
+  const resume = () => {
+    if (!active || !paused) return;
+    paused = false;
+    requestLock();
+  };
   canvas.addEventListener('mousedown', (e) => {
     if (!active) return;
-    if (paused) {
-      paused = false;
-      requestLock();
-      return;
-    }
+    if (paused) return resume();
     if (!locked()) requestLock();
     if (e.button === 1) {
       e.preventDefault();
@@ -161,6 +178,13 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
       e.preventDefault();
       showHelp = !showHelp;
       return;
+    }
+    if (e.code === 'Escape') {
+      // Esc closes an open wheel first; otherwise it pauses (or, on the pause screen, resumes).
+      if (e.repeat) return;
+      // A browser may report the Esc that freed the mouse after the pause it caused: not a resume.
+      if (paused) return performance.now() - pausedAt > 250 ? resume() : undefined;
+      if (!wh.wheel.open && !wh.wheel.gear.open) return pause();
     }
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
     keys.add(e.code);
@@ -212,7 +236,7 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
     wh.wheel.close();
     wh.wheel.gear.close();
     aimHeld = false;
-    if (active && lockGranted) paused = true;
+    if (active && lockGranted) markPaused();
   });
 
   return {
@@ -225,6 +249,8 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
     set showHelp(v: boolean) {
       showHelp = v;
     },
+    pause,
+    resume,
     begin(startYaw: number) {
       active = true;
       paused = false;
