@@ -124,24 +124,25 @@ export function drawCaptions(
   list: readonly Caption[],
   now: number,
   bottom = H - 58,
+  px = 22,
 ): number {
   const active = list.filter((c) => c.until > now);
   let y = bottom;
   for (let i = active.length - 1; i >= 0; i--) {
     const c = active[i]!;
-    const lines = wrapLines(ctx, `${c.who}: ${c.text}`, 900, 22);
+    const lines = wrapLines(ctx, `${c.who}: ${c.text}`, 900, px);
     for (let j = lines.length - 1; j >= 0; j--) {
-      ctx.font = '600 22px "Barlow",sans-serif';
+      ctx.font = `600 ${px}px "Barlow",sans-serif`;
       const w = ctx.measureText(lines[j]!).width;
       ctx.fillStyle = 'rgba(0,0,0,.62)';
-      ctx.fillRect(W / 2 - w / 2 - 10, y - 22, w + 20, 30);
+      ctx.fillRect(W / 2 - w / 2 - 10, y - px, w + 20, px + 8);
       ctx.fillStyle = CAPTION_COLOR[c.who] ?? OTHER_COLOR;
       ctx.textAlign = 'center';
       ctx.fillText(lines[j]!, W / 2, y);
-      y -= 32;
+      y -= px + 10;
     }
   }
-  return y + 32;
+  return y + px + 10;
 }
 
 export { DISPLAY, MONO };

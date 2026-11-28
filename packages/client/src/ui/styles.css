@@ -1139,3 +1139,32 @@ input[type='text'] {
 .saveBtns .btn2 {
   flex: 1 1 auto;
 }
+
+/* Controls screen: change keys. */
+.rebind {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 6px;
+  margin: 8px 0 12px;
+}
+.rebindRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rebindRow:hover,
+.rebindRow:focus-visible {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+.rebindRow.waiting kbd {
+  color: #ffd34d;
+}

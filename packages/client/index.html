@@ -198,8 +198,39 @@
                 <input type="range" id="voiceRange" min="0" max="1" step="0.05" value="1" />
               </div>
               <div class="field">
+                <label for="sfxRange">Effects volume</label>
+                <input type="range" id="sfxRange" min="0" max="1" step="0.05" value="1" />
+              </div>
+              <div class="field">
+                <label for="radioRange">Radio volume</label>
+                <input type="range" id="radioRange" min="0" max="1" step="0.05" value="1" />
+              </div>
+              <div class="field">
                 <label for="sensRange">Mouse sensitivity</label>
                 <input type="range" id="sensRange" min="0.3" max="2.5" step="0.05" value="1" />
+              </div>
+              <h3>Comfort</h3>
+              <div class="field">
+                <label for="camFxRange">Camera effects (lens warp, wobble, head bob, hit shake)</label>
+                <input type="range" id="camFxRange" min="0" max="1" step="0.05" value="1" />
+              </div>
+              <div class="field">
+                <label for="fovRange">Field of view <span id="fovVal">74°</span></label>
+                <input type="range" id="fovRange" min="60" max="90" step="1" value="74" />
+              </div>
+              <div class="field">
+                <label for="captionSel">Caption size</label>
+                <select id="captionSel">
+                  <option value="small">Small</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="large">Large</option>
+                </select>
+              </div>
+              <div class="field">
+                <label><input type="checkbox" id="invertChk" /> Invert mouse look</label>
+              </div>
+              <div class="field">
+                <label><input type="checkbox" id="aimToggleChk" /> Right mouse toggles aim (instead of holding)</label>
               </div>
               <h3>Save data</h3>
               <div class="field">
@@ -227,25 +258,29 @@
             </div>
           </div>
           <div class="keys">
-            <div><kbd>W A S D</kbd> Move · <kbd>Shift</kbd> Sprint · <kbd>C</kbd> Crouch</div>
-            <div><kbd>Q</kbd> / <kbd>E</kbd> Lean left / right</div>
-            <div><kbd>G</kbd> Peek door · <kbd>V</kbd> Kick door</div>
+            <div><kbd data-act="forward">W</kbd> <kbd data-act="left">A</kbd> <kbd data-act="back">S</kbd> <kbd data-act="right">D</kbd> Move · <kbd data-act="sprint">Shift</kbd> Sprint · <kbd data-act="crouch">C</kbd> Crouch</div>
+            <div><kbd data-act="leanLeft">Q</kbd> / <kbd data-act="leanRight">E</kbd> Lean left / right</div>
+            <div><kbd data-act="peek">G</kbd> Peek door · <kbd data-act="kick">V</kbd> Kick door</div>
             <div><kbd>Arrow keys</kbd> Look (if the mouse won't lock)</div>
             <div>You start each call with your gun holstered</div>
             <div><kbd>Right mouse</kbd> Draw and raise weapon</div>
             <div><kbd>Left mouse</kbd> Fire</div>
-            <div><kbd>Hold B</kbd> Gear wheel: pistol, taser, flashlight, hands free</div>
+            <div>Hold <kbd data-act="gear">B</kbd> Gear wheel: pistol, taser, flashlight, hands free</div>
             <div><kbd>1</kbd> Pistol · <kbd>2</kbd> Taser · <kbd>3</kbd> Holster</div>
-            <div><kbd>R</kbd> Reload · <kbd>L</kbd> Flashlight (in the car: light bar, hold for siren)</div>
-            <div><kbd>T</kbd> tap: say the line under your sights</div>
+            <div><kbd data-act="reload">R</kbd> Reload · <kbd data-act="light">L</kbd> Flashlight (in the car: light bar, hold for siren)</div>
+            <div><kbd data-act="talk">T</kbd> tap: say the line under your sights</div>
             <div><kbd>Mouse wheel</kbd> Pick another line (again = louder)</div>
-            <div><kbd>Hold T</kbd> Full wheel: orders, talk, restrain, radio</div>
-            <div>(aim with the mouse or press <kbd>1</kbd>–<kbd>8</kbd>, release T)</div>
-            <div><kbd>Z</kbd> Radio: answer dispatch · "Code 4, scene clear"</div>
-            <div><kbd>F</kbd> Use: doors, car door, take down, render aid · hold to cuff</div>
+            <div>Hold <kbd data-act="talk">T</kbd> Full wheel: orders, talk, restrain, radio</div>
+            <div>(aim with the mouse or press <kbd>1</kbd>–<kbd>8</kbd>, then let go)</div>
+            <div><kbd data-act="answer">Y</kbd> Answer dispatch · <kbd data-act="codeFour">Z</kbd> "Code 4, scene clear"</div>
+            <div><kbd data-act="use">F</kbd> Use: doors, car door, take down, render aid · hold to cuff</div>
             <div><kbd>Tab</kbd> Show or hide help in game</div>
             <div>Co-op: <kbd>Hold N</kbd> Radio · <kbd>M</kbd> Mute your mic</div>
           </div>
+          <h3>Change keys</h3>
+          <p class="note">Click an action, then press the key you want. A key already in use swaps over.</p>
+          <div class="rebind" id="rebindList"></div>
+          <button class="btn2" type="button" id="keysReset">Reset keys</button>
           <p class="note">
             Clicking the game locks the mouse. Press <kbd>Esc</kbd> to pause. Commands, dispatch and the
             people on the call are voiced, so turn your sound on.

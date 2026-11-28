@@ -21,15 +21,15 @@ function bearing(from: { x: number; z: number }, to: { x: number; z: number }): 
 }
 
 /**
- * The Patrol Shift's part of the HUD. Nothing gamey on screen: a quiet "Z to answer" line while
+ * The Patrol Shift's part of the HUD. Nothing gamey on screen: a quiet "Y to answer" line while
  * dispatch waits, and, only while the officer sits in the patrol car, a small in-car terminal
  * (MDT) with the call, its address, which way and how far, and what is left of the shift.
  */
-export function drawShiftHud(ctx: CanvasRenderingContext2D, shift: Shift): void {
+export function drawShiftHud(ctx: CanvasRenderingContext2D, shift: Shift, answerKey = 'Y'): void {
   const w = shiftWorld(shift);
   const c = pendingCall(shift);
   if (c?.state === 'offered')
-    txt(ctx, 'Z to answer', W / 2, 86, 15, 'rgba(255,255,255,.6)', 'center', MONO, '500');
+    txt(ctx, `${answerKey} to answer`, W / 2, 86, 15, 'rgba(255,255,255,.6)', 'center', MONO, '500');
   if (!w.officer.seated) return;
   const onScene = shift.call ? shift.calls.find((x) => x.state === 'onScene') : undefined;
   const call = onScene ?? (c?.state === 'enRoute' ? c : undefined);

@@ -22,7 +22,8 @@ import { createCameraRig } from './camera/rig';
 import { createChestRig } from './render/viewmodel';
 import { camOffClock, camOffLook, type CamOffLook } from './render/camOff';
 import { createGore } from './render/gore';
-import { createInput } from './input';
+import { createInput, type InputPrefs } from './input';
+import { resolveKeys } from './keys';
 import { setListener, sfx } from './audio/sfx';
 import { tickAcoustics } from './audio/acoustics';
 import { say, stopSpeech, type Spoken } from './audio/speech';
@@ -39,7 +40,7 @@ import { speakerName } from './hud/draw';
 import type { Caption } from './hud/draw';
 import type { GameRenderer } from './render/renderer';
 import type { WorldViews } from './views';
-import { GORE_AMOUNT, type Settings } from './settings';
+import { CAPTION_PX, GORE_AMOUNT, type Settings } from './settings';
 
 export type PlayDeps = {
   views: WorldViews;
@@ -52,11 +53,26 @@ export type PlayDeps = {
 export function createPlay(d: PlayDeps) {
   const wheel = createWheel();
   // `world` is declared below; the hooks read it lazily.
-  const input = createInput(d.screen, () => d.settings.sens, {
-    wheel,
-    world: () => world,
-    smart: () => (world ? wheel.quick.take(world) : null),
-  });
+  // The resolved key map, rebuilt only when the saved choices change.
+  let keysFrom: Settings['keys'] | null = null;
+  let keyMap = resolveKeys({});
+  const prefs = (): InputPrefs => {
+    if (keysFrom !== d.settings.keys) {
+      keysFrom = d.settings.keys;
+      keyMap = resolveKeys(keysFrom);
+    }
+    return { keys: keyMap, invertY: d.settings.invertY, aimToggle: d.settings.aimToggle };
+  };
+  const input = createInput(
+    d.screen,
+    () => d.settings.sens,
+    {
+      wheel,
+      world: () => world,
+      smart: () => (world ? wheel.quick.take(world) : null),
+    },
+    prefs,
+  );
   const rig = createCameraRig();
   const chest = createChestRig(d.views.camera);
   const gore = createGore(d.views.scene, () => GORE_AMOUNT[d.settings.gore]);
@@ -244,7 +260,11 @@ export function createPlay(d: PlayDeps) {
       case 'officerHit':
         damage = 1;
         sfx.thud();
-        input.kick(0.05 + Math.random() * 0.07, (Math.random() - 0.5) * 0.2);
+        // The hit shake is a comfort setting; the hit itself still shows.
+        input.kick(
+          (0.05 + Math.random() * 0.07) * d.settings.camFx,
+          (Math.random() - 0.5) * 0.2 * d.settings.camFx,
+        );
         break;
       case 'camOff':
         sfx.camOff();
@@ -417,8 +437,12 @@ export function createPlay(d: PlayDeps) {
           );
           d.views.applyTeammates(f);
         }
-        const r = rig.update(own, input.paused ? 0 : dt);
+        const r = rig.update(own, input.paused ? 0 : dt, d.settings.camFx);
         const cam = d.views.camera;
+        if (cam.fov !== d.settings.fov) {
+          cam.fov = d.settings.fov;
+          cam.updateProjectionMatrix();
+        }
         cam.position.set(r.pos.x, r.pos.y, r.pos.z);
         cam.quaternion.set(...r.quat);
         // The officer switches the bodycam off by hand at the end of a cleared / escaped call.
@@ -448,8 +472,9 @@ export function createPlay(d: PlayDeps) {
           cam,
           {
             damage,
-            angVel: r.angVel,
-            rollShutter: r.rollShutter,
+            angVel: r.angVel * d.settings.camFx,
+            rollShutter: r.rollShutter * d.settings.camFx,
+            fx: d.settings.camFx,
             flash,
             recon: false,
             fade: camOff?.black ? 1 : w.officer.alive ? 0 : Math.min(0.7, w.officer.deathT / 5),
@@ -464,6 +489,8 @@ export function createPlay(d: PlayDeps) {
           ...(camOff ? { camOff } : {}),
           wheel,
           ...(shift ? { shift } : {}),
+          captionPx: CAPTION_PX[d.settings.captionSize],
+          keys: keyMap,
         });
       }
       damage = Math.max(0, damage - dt * 0.6);
