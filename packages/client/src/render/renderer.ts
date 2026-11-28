@@ -53,6 +53,7 @@ export function createRenderer(screen: HTMLCanvasElement, quality: Quality): Gam
     },
     resetExposure() {
       self.exposure = 1.6;
+      pass.resetExposure();
     },
     render(scene, camera, post, dt) {
       gl.setRenderTarget(rt);
