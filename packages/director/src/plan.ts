@@ -1,5 +1,6 @@
 import type { SimEvent } from '@ci/shared';
 import type { Recording, Review } from '@ci/sim';
+import { buildTimeline, type Chapter, type Marker } from './timeline';
 import { feet, pick, sceneOf, speechSeconds, speechSecondsLong, spokenClock, type Scene } from './narration';
 
 export type Freeze = {
@@ -24,6 +25,9 @@ export type VideoPlan = {
   /** The dispatch call, shown on black after the title card (missing when the call had no radio traffic). */
   dispatch?: { lines: { at: number; text: string }[]; hold: number };
   highlights: Highlight[];
+  /** Scrub-bar tick marks and the chapter list. */
+  markers: Marker[];
+  chapters: Chapter[];
   /** Stretches played at SLOW_MO, the second or so before a freeze frame. */
   slow: [number, number][];
   intro: { text: string; hold: number };
@@ -436,6 +440,7 @@ export function buildPlan(rec: Recording, review: Review, introText: string): Vi
   return {
     duration: rec.duration,
     ...dispatchSegment(rec),
+    ...buildTimeline(rec),
     highlights: hl.filter((h) => h.t <= rec.duration).sort((a, b) => a.t - b.t),
     slow,
     intro: { text: introText, hold: Math.max(4, speechSecondsLong(introText)) },

@@ -88,6 +88,15 @@ describe('video v2 plan', () => {
     if (plan.dispatch) expect(plan.dispatch.hold).toBeGreaterThan(plan.dispatch.lines[0]!.at);
   });
 
+  test('timeline has event ticks and ordered chapters starting at Dispatch', () => {
+    const plan = planFor(scripted('fight', true));
+    expect(plan.markers.map((m) => m.kind)).toEqual(expect.arrayContaining(['command', 'shot']));
+    expect(plan.chapters[0]).toEqual({ name: 'Dispatch', t: 0 });
+    const ts = plan.chapters.map((c) => c.t);
+    expect(ts).toEqual([...ts].sort((a, b) => a - b));
+    expect(plan.chapters.map((c) => c.name)).toContain('Escalation');
+  });
+
   test('narration varies by scene and by run', () => {
     expect(sceneOf('welfare-check')).toBe('welfare');
     expect(sceneOf('slumped-driver')).toBe('slumped');

@@ -728,3 +728,65 @@ ul.officers li.bad {
   font-size: 12px;
   opacity: 0.7;
 }
+#videoUi .scrubWrap {
+  position: relative;
+  flex: 1 1 200px;
+  min-width: 120px;
+  display: flex;
+  align-items: center;
+}
+#videoUi .scrubWrap input[type='range'] {
+  width: 100%;
+}
+#videoUi .ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#videoUi button.tick {
+  position: absolute;
+  top: 0;
+  width: 5px;
+  height: 100%;
+  min-height: 16px;
+  padding: 0;
+  margin-left: -2.5px;
+  border: 0;
+  border-radius: 1px;
+  pointer-events: auto;
+  opacity: 0.9;
+}
+#videoUi button.tick:hover,
+#videoUi button.tick:focus-visible {
+  opacity: 1;
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+#videoUi .tickTip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  max-width: 320px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.9);
+  border: 1px solid #3a4352;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#videoUi .chapters {
+  display: flex;
+  flex: 0 0 100%;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+#videoUi button.chapter {
+  padding: 3px 10px;
+  font-size: 13px;
+}
+#videoUi button.chapter.current {
+  background: var(--amber);
+  color: #120c02;
+  border-color: var(--amber);
+}

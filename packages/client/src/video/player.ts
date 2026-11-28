@@ -70,6 +70,7 @@ export function createVideoPlayer(d: VideoDeps) {
     back: () => seek(Math.max(0, t - 5)),
     next,
     seekFraction: (f) => plan && seek(f * plan.duration),
+    seekTo: (to) => seek(to),
     toggleRecord: () => (exporter.active ? exporter.stop() : exporter.start()),
     exit,
     again: () => rec && review && start(rec, review, camIdx),
@@ -240,6 +241,7 @@ export function createVideoPlayer(d: VideoDeps) {
     d.views.setLevel(level);
     d.views.setCivilians(incident.civilians);
     plan = buildPlan(r, rv, d.faceBlur() ? `${incident.intro} ${FACE_OBSCURED}` : incident.intro);
+    controls.setTimeline(plan.duration, plan.markers, plan.chapters);
     phase = 'intro';
     phaseT = 0;
     t = 0;
