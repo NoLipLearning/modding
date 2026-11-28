@@ -61,7 +61,12 @@ export type BodycamPass = {
   scene: THREE.Scene;
   camera: THREE.OrthographicCamera;
   setUniforms(p: PostParams, exposure: number, bloom: boolean): void;
-  /** Samples scene brightness and moves exposure the way a cheap sensor does: fast down, slow up. */
+  /** Drops any in-flight or stored measurement (new scene). */
+  resetExposure(): void;
+  /**
+   * Samples scene brightness and moves exposure the way a cheap sensor does: fast down, slow up.
+   * The read-back is asynchronous where WebGL2 allows, so the CPU never waits on the GPU for it.
+   */
   measureExposure(renderer: THREE.WebGLRenderer, exposure: number, dt: number): number;
 };
 
@@ -102,6 +107,22 @@ export function createBodycamPass(sceneTexture: THREE.Texture, w: number, h: num
   const lumRT = new THREE.WebGLRenderTarget(16, 9, { type: THREE.UnsignedByteType });
   const lumBuf = new Uint8Array(16 * 9 * 4);
   let frame = 0;
+  let pending = false;
+  let generation = 0;
+  let latestTarget: number | null = null;
+  const targetFromPixels = (buf: Uint8Array): number => {
+    let sum = 0;
+    let wsum = 0;
+    for (let y = 0; y < 9; y++)
+      for (let x = 0; x < 16; x++) {
+        const v = buf[(y * 16 + x) * 4]! / 255;
+        const l = v * v * 8;
+        const wt = 1.6 - Math.hypot((x - 7.5) / 8, (y - 4) / 4.5);
+        sum += Math.log(l + 0.002) * wt;
+        wsum += wt;
+      }
+    return Math.min(4, Math.max(0.35, 0.11 / Math.exp(sum / wsum)));
+  };
 
   return {
     material,
@@ -121,24 +142,41 @@ export function createBodycamPass(sceneTexture: THREE.Texture, w: number, h: num
       u.uFade!.value = p.fade;
       u.uBloom!.value = bloom ? 1 : 0;
     },
+    resetExposure() {
+      generation++;
+      latestTarget = null;
+    },
     measureExposure(renderer, exposure, dt) {
-      if (frame++ % 4 !== 0) return exposure;
-      renderer.setRenderTarget(lumRT);
-      renderer.render(lumScene, camera);
-      renderer.readRenderTargetPixels(lumRT, 0, 0, 16, 9, lumBuf);
-      let sum = 0;
-      let wsum = 0;
-      for (let y = 0; y < 9; y++)
-        for (let x = 0; x < 16; x++) {
-          const v = lumBuf[(y * 16 + x) * 4]! / 255;
-          const l = v * v * 8;
-          const wt = 1.6 - Math.hypot((x - 7.5) / 8, (y - 4) / 4.5);
-          sum += Math.log(l + 0.002) * wt;
-          wsum += wt;
+      const step = frame++ % 4 === 0;
+      const asyncRead =
+        renderer.capabilities.isWebGL2 &&
+        typeof (renderer as { readRenderTargetPixelsAsync?: unknown }).readRenderTargetPixelsAsync ===
+          'function';
+      // Without async readback the stall is unavoidable, so sample far less often.
+      const sample = asyncRead ? step : frame % 16 === 1;
+      if (sample && !pending) {
+        renderer.setRenderTarget(lumRT);
+        renderer.render(lumScene, camera);
+        if (asyncRead) {
+          pending = true;
+          const gen = generation;
+          renderer
+            .readRenderTargetPixelsAsync(lumRT, 0, 0, 16, 9, lumBuf)
+            .then(() => {
+              if (gen === generation) latestTarget = targetFromPixels(lumBuf);
+            })
+            .catch(() => {})
+            .finally(() => {
+              pending = false;
+            });
+        } else {
+          renderer.readRenderTargetPixels(lumRT, 0, 0, 16, 9, lumBuf);
+          latestTarget = targetFromPixels(lumBuf);
         }
-      const target = Math.min(4, Math.max(0.35, 0.11 / Math.exp(sum / wsum)));
-      const rate = target < exposure ? 2.8 : 0.75;
-      return exposure + (target - exposure) * (1 - Math.exp(-rate * dt * 4));
+      }
+      if (!step || latestTarget === null) return exposure;
+      const rate = latestTarget < exposure ? 2.8 : 0.75;
+      return exposure + (latestTarget - exposure) * (1 - Math.exp(-rate * dt * 4));
     },
   };
 }
