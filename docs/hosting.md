@@ -26,7 +26,7 @@ awake.
    of the service page, something like `https://critical-incident.onrender.com`. If that name is
    taken Render adds a few letters to the end.
 
-That address is the game. Bookmark it.
+That address is the game. Bookmark it. Ours is <https://critical-incident.onrender.com>.
 
 ## Playing with friends
 
@@ -55,7 +55,8 @@ just host again.
   and environment variable `SERVE_GAME=1` does the same.
 - The Co-op screen checks `/health` next to the co-op address and shows online, waking (keeps
   checking for about 90 s) or not found. Build with `VITE_GAME_URL=https://...` to make pages
-  without a server (such as the claude.ai artifact) link to the online game.
+  without a server (such as the claude.ai artifact) link to the online game. Build the artifact
+  with `VITE_GAME_URL=https://critical-incident.onrender.com npm run build && npm run artifact`.
 - `SERVE_GAME=1` makes `npm run server` also serve `packages/client/dist`. The page it serves
   carries `<meta name="coop-server" content="same-origin">`, so co-op connects back to the same
   address. Locally nothing changes: `npm run dev` plus `npm run server` still uses port 8787.

@@ -29,7 +29,12 @@ export function bindCoopOnline(
   const url = opts.url ?? (() => serverUrl());
   const get = opts.fetch ?? ((u: string, i?: RequestInit) => fetch(u, i));
   const every = opts.every ?? 5000;
-  const tries = opts.tries ?? 18; // about 90 s, longer than a free server takes to wake
+  // A hosted server (this page came from it, or ?server= names one) may be asleep: keep trying for
+  // about 90 s, longer than a free server takes to wake. Elsewhere one try is enough.
+  const hosted =
+    document.querySelector('meta[name="coop-server"]')?.getAttribute('content') === 'same-origin' ||
+    new URLSearchParams(location.search).has('server');
+  const tries = opts.tries ?? (hosted ? 18 : 1);
   let state: ServerState = 'checking';
   let timer: ReturnType<typeof setTimeout> | null = null;
   let run = 0;

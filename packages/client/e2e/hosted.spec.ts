@@ -55,3 +55,13 @@ test('a page with no co-op server says so instead of failing on Host', async ({ 
   await expect(page.locator('#coopOnline')).toHaveAttribute('data-state', /checking|waking/);
   await expect(page.locator('#coopOnline')).toContainText('Waking the co-op server up');
 });
+
+test('a page with no server of its own says so at once', async ({ page }) => {
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await page.route(/\/health$/, (r) => r.abort());
+  await page.goto('/?test=1');
+  await page.waitForFunction(() => (window as unknown as { __ci?: unknown }).__ci !== undefined);
+  await menuTo(page, 'coop');
+  await expect(page.locator('#coopOnline')).toHaveAttribute('data-state', 'missing');
+  await expect(page.locator('#coopOnline button')).toHaveText('Try again');
+});
