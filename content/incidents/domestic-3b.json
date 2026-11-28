@@ -323,6 +323,7 @@
       ]
     }
   ],
+  "grading": {"wording":{"explained":"Explained why you were there","notExplained":"Never explained why you were there"}},
   "intro": "Harlow County Police Department. Critical incident briefing. On November 25th, at approximately 11:40 p.m., an officer responded to a report of a domestic disturbance at the Alder Court apartments, unit 3B. A neighbor reported shouting and the sound of something breaking. The following video was captured by the officer's body-worn camera. It contains graphic content.",
   "place": "Alder Court 3B"
 }

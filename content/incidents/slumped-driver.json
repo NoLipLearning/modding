@@ -283,6 +283,7 @@
       ]
     }
   ],
+  "grading": {"wording":{"explained":"Explained why you were there","notExplained":"Never explained why you were there","resolved":"Resolved without force"},"goodEndings":["cuffed","aided","ems"]},
   "intro": "Harlow County Police Department. Critical incident briefing. On November 26th, at approximately 1:48 a.m., an officer responded to a report of a driver slumped over the wheel of a parked car with the engine running. The following video was captured by the officer's body-worn camera.",
   "place": "Main Street near Oak Street"
 }

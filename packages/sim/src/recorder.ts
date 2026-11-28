@@ -1,4 +1,4 @@
-import type { Intent, SimEvent, Site } from '@ci/shared';
+import type { Grading, Intent, SimEvent, Site } from '@ci/shared';
 import type { Frame, Officer, World } from './types';
 
 export type Recording = {
@@ -28,6 +28,8 @@ export type Recording = {
   slump?: 'overdose' | 'drunk' | 'startled';
   /** The driver needed first aid when found (a welfare call or an overdose). */
   needsAid?: boolean;
+  /** The call's own grading rules (missing: the traffic-stop rubric). */
+  grading?: Grading;
   /** Call start time, "HH:MM:SS" (missing: the default 02:14:07). */
   clock?: string;
   /** Officer names on a co-op call, host first; frame `others` follow this order after the host. */
@@ -117,6 +119,7 @@ export function toRecording(world: World): Recording {
     suspect: world.incident.roles.driver.label ?? 'Driver',
     ...(world.slump0 ? { slump: world.slump0 } : {}),
     ...(world.incident.roles.driver.startsDown || world.slump0 === 'overdose' ? { needsAid: true } : {}),
+    ...(world.incident.grading ? { grading: world.incident.grading } : {}),
     ...(world.incident.clock ? { clock: world.incident.clock } : {}),
     ...(world.officers.length > 1 ? { officers: world.officers.map((o, i) => officerName(o, i)) } : {}),
   };

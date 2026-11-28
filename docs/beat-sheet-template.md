@@ -77,3 +77,14 @@ intro: "Harlow County Police Department. Critical incident briefing. ..."
 - custody: Take the suspect into custody
 - search: Pat him down for weapons
 - home: Go home safe
+
+## Grading
+> Optional. Leave it out and the call is graded like a traffic stop. One line per setting:
+> skip: items that don't apply, so they are neither rewarded nor penalised (explain, weapons, search).
+> endings: what counts as a good resolution for the no-force bonus (cuffed, aided, ems, talked).
+> wording: replace a review line (explained, notExplained, weapons, searched, notSearched, resolved).
+> bonus / penalty: event, optional field=value, the review line, points. Add "absent" to count it when the event never happened.
+- skip: search
+- endings: cuffed, aided
+- wording: explained = Explained why you were there
+- bonus: cmd id=ems | Called E.M.S. | 4
