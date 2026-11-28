@@ -49,6 +49,7 @@ test('co-op voice: teammates link up, fade with distance, and the radio reaches 
 }) => {
   test.slow();
   const a = await player(browser);
+  await a.locator('#menu .home [data-go=coop]').click();
   await a.fill('#coopName', 'Eric');
   await a.click('#hostBtn');
   await expect

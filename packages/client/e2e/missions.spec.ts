@@ -1,10 +1,11 @@
-import { expect, openGame, test } from './fixtures';
+import { expect, menuTo, openGame, test } from './fixtures';
 
 test('the menu lists missions from the content files and the briefing comes from the call', async ({
   page,
   errors,
 }) => {
   await openGame(page);
+  await menuTo(page, 'calls');
   const missions = page.locator('#missionList .mission');
   await expect(missions).toHaveCount(5);
   await expect(missions.first()).toHaveAttribute('aria-checked', 'true');

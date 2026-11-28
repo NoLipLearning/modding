@@ -28,7 +28,7 @@ function showBriefing(inc: Incident): void {
 }
 
 /** Builds one radio button per mission; picking one updates the briefing and `settings.mission`. */
-function bindMissions(incidents: Incident[], settings: Settings, onChange: () => void): void {
+function bindMissions(incidents: Incident[], settings: Settings, onChange: () => void): (id: string) => void {
   const list = $('missionList');
   const buttons = incidents.map((inc) => {
     const b = document.createElement('button');
@@ -75,19 +75,158 @@ function bindMissions(incidents: Incident[], settings: Settings, onChange: () =>
     buttons[incidents.indexOf(next)]?.focus();
   });
   select(settings.mission, false);
+  return (id) => select(id, true);
 }
 
-/** Wires the static menu markup in index.html to the settings object. */
+/** The screens of the menu overlay (one `<section data-screen>` each in index.html). */
+export type Screen = 'home' | 'calls' | 'coop' | 'settings' | 'controls' | 'dev';
+const SCREENS: readonly Screen[] = ['home', 'calls', 'coop', 'settings', 'controls', 'dev'];
+
+const PLAYER_DRIVERS: readonly DriverMode[] = ['asHappened', 'random'];
+const DEV_DRIVER_LABEL: Partial<Record<DriverMode, string>> = {
+  fight: 'Always armed (set in Developer menu)',
+  comply: 'Always compliant (set in Developer menu)',
+  flee: 'Always runs (set in Developer menu)',
+};
+
+/**
+ * Keeps the player's two-choice "How the suspect acts" list and the developer list in step. A
+ * developer-only choice shows in the player list as one extra entry so it is never blank.
+ */
+function bindDriver(settings: Settings, onChange: () => void): () => void {
+  const player = $<HTMLSelectElement>('driverSel');
+  const dev = $<HTMLSelectElement>('devDriverSel');
+  const extra = document.createElement('option');
+  const sync = () => {
+    const d = settings.driver;
+    if (PLAYER_DRIVERS.includes(d)) extra.remove();
+    else {
+      extra.value = d;
+      extra.textContent = DEV_DRIVER_LABEL[d] ?? d;
+      player.append(extra);
+    }
+    player.value = d;
+    dev.value = d;
+  };
+  for (const el of [player, dev])
+    el.addEventListener('change', () => {
+      settings.driver = el.value as DriverMode;
+      sync();
+      onChange();
+    });
+  sync();
+  return sync;
+}
+
+/** True when focus is in a text box, so typed keys belong to it. */
+const typing = (e: KeyboardEvent) => {
+  const t = e.target as HTMLElement | null;
+  return (
+    !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA') && (t as HTMLInputElement).type === 'text'
+  );
+};
+
+export type Menu = {
+  /** Opens the menu on a screen (by default the last one, or the title screen after a call). */
+  show(screen?: Screen): void;
+  hide(): void;
+  go(screen: Screen): void;
+  readonly screen: Screen;
+  readonly visible: boolean;
+};
+
+/**
+ * Wires the static menu markup in index.html to the settings object. The title screen leads to
+ * Play (pick a call), Patrol Shift, Co-op, Settings and Controls. The developer menu (editor, quick
+ * starts, test settings) is hidden from players: the ` key or Ctrl+Shift+D opens it, `?dev` in
+ * the address or its own toggle puts a Developer button on the title screen.
+ */
 export function bindMenu(
   settings: Settings,
   incidents: Incident[],
   onChange: () => void,
   onStart: () => void,
-): { show(): void; hide(): void } {
+  onQuickStart: (missionId: string) => void,
+): Menu {
   const menu = $('menu');
-  bindMissions(incidents, settings, onChange);
+  const pickMission = bindMissions(incidents, settings, onChange);
+  const sections = SCREENS.map((name) => menu.querySelector<HTMLElement>(`section[data-screen=${name}]`)!);
+  const devFromUrl = new URLSearchParams(location.search).has('dev');
+  const devNav = $('devNavBtn');
+  const showDevNav = () => (devNav.hidden = !(settings.devButton || devFromUrl));
+  showDevNav();
+  let screen: Screen = 'home';
+  function go(next: Screen): void {
+    const from = screen;
+    screen = next;
+    menu.dataset.screen = next;
+    sections.forEach((sec, i) => (sec.hidden = SCREENS[i] !== next));
+    menu.scrollTop = 0;
+    // Keyboard and controller users land on something they can press.
+    const sec = sections[SCREENS.indexOf(next)]!;
+    const target =
+      next === 'home'
+        ? (sec.querySelector<HTMLElement>(`[data-go=${from}]`) ?? sec.querySelector<HTMLElement>('.navBtn'))
+        : sec.querySelector<HTMLElement>('.back');
+    if (!menu.hidden) target?.focus({ preventScroll: true });
+  }
+  menu.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-go]');
+    if (b) go(b.dataset.go as Screen);
+  });
+  window.addEventListener('keydown', (e) => {
+    if (menu.hidden || typing(e)) return;
+    if (e.code === 'Backquote' || (e.code === 'KeyD' && e.ctrlKey && e.shiftKey)) {
+      e.preventDefault();
+      go(screen === 'dev' ? 'home' : 'dev');
+    } else if (e.key === 'Escape' && screen !== 'home') {
+      e.preventDefault();
+      go('home');
+    }
+  });
+  const syncDriver = bindDriver(settings, onChange);
+
+  // Quick starts: one button per call, straight into it with the developer's suspect behavior.
+  $('devCalls').replaceChildren(
+    ...incidents.map((inc) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'devCall';
+      b.dataset.mission = inc.id;
+      b.textContent = `${pad2(inc.mission)}  ${inc.title}`;
+      b.addEventListener('click', () => onQuickStart(inc.id));
+      return b;
+    }),
+  );
+  const devBtn = document.querySelectorAll<HTMLInputElement>('input[name=devBtn]');
+  devBtn.forEach((r) => {
+    r.checked = (r.value === 'on') === settings.devButton;
+    r.addEventListener('change', () => {
+      settings.devButton = r.value === 'on';
+      showDevNav();
+      onChange();
+    });
+  });
+
+  // The co-op lobby's call list follows the Play screen's pick.
+  const coopCall = $<HTMLSelectElement>('coopCallSel');
+  coopCall.replaceChildren(
+    ...incidents.map((inc) => {
+      const o = document.createElement('option');
+      o.value = inc.id;
+      o.textContent = `${pad2(inc.mission)} — ${inc.title}`;
+      return o;
+    }),
+  );
+  const syncCoopCall = () => {
+    coopCall.value = incidents.some((i) => i.id === settings.mission) ? settings.mission : incidents[0]!.id;
+  };
+  syncCoopCall();
+  coopCall.addEventListener('change', () => pickMission(coopCall.value));
+  $('missionList').addEventListener('click', syncCoopCall);
+  $('missionList').addEventListener('keydown', syncCoopCall);
+
   const gore = document.querySelectorAll<HTMLInputElement>('input[name=gore]');
-  const driver = $<HTMLSelectElement>('driverSel');
   const quality = $<HTMLSelectElement>('qualitySel');
   const ragdoll = $<HTMLSelectElement>('ragdollSel');
   const bodies = $<HTMLSelectElement>('bodiesSel');
@@ -100,11 +239,6 @@ export function bindMenu(
       settings.gore = r.value as GoreLevel;
       onChange();
     });
-  });
-  driver.value = settings.driver;
-  driver.addEventListener('change', () => {
-    settings.driver = driver.value as DriverMode;
-    onChange();
   });
   faceBlur.forEach((r) => {
     r.checked = (r.value === 'on') === settings.faceBlur;
@@ -152,12 +286,24 @@ export function bindMenu(
     onChange();
   });
   $('startBtn').addEventListener('click', onStart);
+  // An invite link (?room=CODE) opens straight on the co-op screen.
+  if (new URLSearchParams(location.search).get('room')) go('coop');
   return {
-    show() {
+    show(next?: Screen) {
       menu.hidden = false;
+      syncDriver();
+      syncCoopCall();
+      go(next ?? screen);
     },
     hide() {
       menu.hidden = true;
+    },
+    go,
+    get screen() {
+      return screen;
+    },
+    get visible() {
+      return !menu.hidden;
     },
   };
 }

@@ -1,12 +1,13 @@
-import { expect, openGame, test } from './fixtures';
+import { expect, menuTo, openGame, test } from './fixtures';
 
 test('mission 2: the suspect in the apartment grabs a knife and comes at the officer', async ({
   page,
   errors,
 }) => {
   await openGame(page);
+  await menuTo(page, 'calls');
   await page.locator('#missionList .mission').nth(1).click();
-  await page.getByRole('button', { name: 'Start patrol' }).click();
+  await page.getByRole('button', { name: 'Start call' }).click();
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
   await page.evaluate(() => {
     const ci = window.__ci;
