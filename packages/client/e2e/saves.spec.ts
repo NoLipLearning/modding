@@ -65,3 +65,17 @@ test('finished calls are saved: the review shows the best and the menu counts ru
   await expect(page.locator('#careerLine')).toContainText('Calls run: 2');
   expect(errors).toEqual([]);
 });
+
+test('Reset progress needs a second click and then wipes the save', async ({ page, errors }) => {
+  await openGame(page);
+  await arrest(page);
+  await page.reload();
+  await menuTo(page, 'settings');
+  await page.click('#saveReset');
+  await expect(page.locator('#saveMsg')).toContainText('again');
+  expect(await page.evaluate(() => localStorage.getItem('ci-save-v2'))).toContain('"calls":1');
+  await page.click('#saveReset');
+  await expect(page.locator('#saveMsg')).toHaveText('Progress reset.');
+  expect(await page.evaluate(() => localStorage.getItem('ci-save-v2'))).toContain('"calls":0');
+  expect(errors).toEqual([]);
+});
