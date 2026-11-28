@@ -100,3 +100,5 @@ export {
 export { addShiftOfficer, restoreShift, shiftHash, shiftSnapshot, type ShiftSnapshot } from './shiftSnapshot';
 export { newCar, carPoint, carBounds, carHint, seatOf, reachableSeat, CAR_HALF, DOOR_REACH } from './vehicle';
 export { spawnAmbient, pulledOver, pickViolator } from './traffic';
+export { allSuspects, asSuspect, targetSuspect, nearestSuspect, suspectAt } from './suspects';
+export type { ExtraReview } from './review';

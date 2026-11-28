@@ -28,6 +28,7 @@ import { updateTraffic, updateWalkers } from './traffic';
 import { createCivilians, updateCivilians } from './civilians/ai';
 import { updateDoors } from './doors';
 import { backupInput, updateBackupArrival } from './backup';
+import { asSuspect, nearestSuspect, targetSuspect } from './suspects';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
 
 function rollIntent(world: World): Intent {
@@ -189,6 +190,8 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
       opts.patrol ? { x: 0, y: -50, z: 0 } : rolePoint(at, incident.roles.driver.seat, 'driverSeat'),
       onFoot,
     ),
+    extras: [],
+    si: 0,
     groundGun: { visible: false, pos: { x: 0, y: 0, z: 0 }, ry: 0 },
     events: [],
     mission: {
@@ -279,7 +282,41 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   world.twists = rollTwists(world);
   applyTwists(world);
   world.civilians = createCivilians(world);
+  world.extras = createExtras(world, at);
   return world;
+}
+
+/**
+ * The call's extra suspects, on foot at their own points. Their dice come from their own stream,
+ * so adding one to a call doesn't reshuffle how the main suspect's call plays out at the start.
+ */
+function createExtras(world: World, at: Parameters<typeof rolePoint>[0]): Driver[] {
+  const defs = world.incident.roles.extras ?? [];
+  const rng = createRng((world.seed ^ 0x2c1b3c6d) >>> 0);
+  const beat = world.incident.beats.find((b) => b.id === 'reach');
+  return defs.map((def) => {
+    const d = newDriver(rolePoint(at, def.start, 'driverSeat'), true);
+    d.extra = { label: def.label, unarmed: !!def.unarmed, ...(def.fleeTo ? { fleeTo: def.fleeTo } : {}) };
+    const mode = world.opts.driverMode;
+    const odds = def.intents ?? world.incident.intents;
+    const r = rng.next();
+    d.intent =
+      mode === 'asHappened'
+        ? (def.asHappened ?? world.incident.asHappened.intent)
+        : mode !== 'random'
+          ? mode
+          : r < odds.fight
+            ? 'fight'
+            : r < odds.fight + odds.comply
+              ? 'comply'
+              : 'flee';
+    d.exitAt = 1e9;
+    d.firstShot = rng.range(0.7, 1.2);
+    d.mood = { ...MOOD_START[d.intent] };
+    d.yaw = world.driver.yaw;
+    if (beat && !world.incident.roles.driver.onSight) d.beatAt = rng.range(beat.after[0], beat.after[1]);
+    return d;
+  });
 }
 
 /** A do-nothing input for officer `i` (default: the host): keeps the current view. */
@@ -397,8 +434,9 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       if (!seated) updateOfficerMovement(world, input);
       updateReload(world, input.reload);
       if (input.fire && !seated) officerFire(world);
-      if (input.command && !world.opts.patrol) issueCommand(world, input.command);
-      updateInteractions(world, input);
+      if (input.command && !world.opts.patrol)
+        asSuspect(world, targetSuspect(world), () => issueCommand(world, input.command!));
+      asSuspect(world, nearestSuspect(world), () => updateInteractions(world, input));
     });
   });
   updateTraffic(world);
@@ -422,6 +460,20 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       updateCivilians(world);
     },
     false,
+  );
+  // Each extra suspect thinks in turn, reacting to whichever officer is nearest them.
+  world.extras.forEach((_x, k) =>
+    asSuspect(world, k + 1, () =>
+      asOfficer(
+        world,
+        focusOfficer(world),
+        () => {
+          updateMood(world);
+          updateDriver(world, { fire: driverFire, stab: driverStab });
+        },
+        false,
+      ),
+    ),
   );
   world.officers.forEach((o, i) => !o.ai && asOfficer(world, i, () => updateRooms(world)));
   updateMission(world);
@@ -499,6 +551,7 @@ export function stateHash(world: World): string {
     d.ragdoll ? d.ragdoll.pos[7]! : -1,
     d.ragdoll ? d.ragdoll.pos[8]! : -1,
     ...world.officers.slice(1).flatMap((x) => [x.pos.x, x.pos.z, x.yaw, x.hp]),
+    ...world.extras.flatMap((x) => [x.state, x.pos.x, x.pos.z, x.intent]),
     ...world.cars.flatMap((c) => [c.pos.x, c.pos.z, c.yaw, c.speed]),
   ].map((v) => (typeof v === 'number' ? v.toFixed(4) : v));
   let h = 0x811c9dc5;

@@ -1,11 +1,11 @@
 import { dot, levelGeometry, normalize, sub, type Vec3, type Zone } from '@ci/shared';
 import { doorSegment } from './doors';
 import { applyT, forwardKinematics, hitVolumes, type Skeleton } from './skeleton';
-import type { Frame, World } from './types';
+import type { Driver, Frame, World } from './types';
 import { ragdollSkeleton } from './ragdoll/skeleton';
 
 export type RayHit =
-  | { kind: 'driver'; zone: Zone; part: number; local: Vec3; p: Vec3; n: Vec3; dist: number }
+  | { kind: 'driver'; zone: Zone; part: number; local: Vec3; p: Vec3; n: Vec3; dist: number; si?: number }
   | { kind: 'civilian'; id: string; zone: Zone; p: Vec3; n: Vec3; dist: number }
   | { kind: 'world'; p: Vec3; n: Vec3; dist: number; tag: string };
 
@@ -80,7 +80,11 @@ function rayBox(ro: Vec3, rd: Vec3, c: Vec3, h: Vec3): { t: number; n: Vec3 } | 
 
 /** The driver's body: ragdoll frames while ragdolled, else the animated pose. */
 export function driverSkeleton(world: World): Skeleton {
-  const d = world.driver;
+  return suspectSkeleton(world.driver);
+}
+
+/** Any suspect's body (the main one or an extra). */
+export function suspectSkeleton(d: Driver): Skeleton {
   return d.ragdoll ? ragdollSkeleton(d.ragdoll) : forwardKinematics(d.pose, d.pos, d.yaw);
 }
 
@@ -130,15 +134,21 @@ export function raycast(
 ): RayHit | null {
   const rd = normalize(dir);
   let best: RayHit | null = null;
-  const skel = driverSkeleton(world);
-  for (const v of opts.driver === false ? [] : hitVolumes(skel)) {
-    const t = rayCapsule(origin, rd, v.a, v.b, v.r);
-    if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
-    const p = at(origin, rd, t);
-    const n = normalize(sub(p, closestOnSegment(p, v.a, v.b)));
-    const j = skel[v.pivot];
-    best = { kind: 'driver', zone: v.zone, part: v.part, local: applyT(j.R, sub(p, j.p)), p, n, dist: t };
-  }
+  // Every suspect on the call; `si` says which one was hit (0, the main one, is left off).
+  const suspects = opts.driver === false ? [] : [world.driver, ...world.extras];
+  suspects.forEach((d, si) => {
+    if (si && d.escaped) return;
+    const skel = suspectSkeleton(d);
+    for (const v of hitVolumes(skel)) {
+      const t = rayCapsule(origin, rd, v.a, v.b, v.r);
+      if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
+      const p = at(origin, rd, t);
+      const n = normalize(sub(p, closestOnSegment(p, v.a, v.b)));
+      const j = skel[v.pivot];
+      const local = applyT(j.R, sub(p, j.p));
+      best = { kind: 'driver', zone: v.zone, part: v.part, local, p, n, dist: t, ...(si ? { si } : {}) };
+    }
+  });
   for (const c of opts.civilians === false ? [] : world.civilians) {
     if (c.state === 'gone') continue;
     for (const v of hitVolumes(forwardKinematics(c.pose, c.pos, c.yaw))) {

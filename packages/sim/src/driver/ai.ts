@@ -125,6 +125,15 @@ function slumped(world: World): void {
 function escape(world: World): void {
   world.driver.escaped = true;
   world.events.push({ t: world.t, type: 'escaped' });
+  const extra = world.driver.extra;
+  if (extra) {
+    // One of several got away: the call goes on with the others.
+    radio(
+      world,
+      `Unit 12, copy, the ${extra.label.toLowerCase()} got away on foot. Units will keep an eye out.`,
+    );
+    return;
+  }
   radio(
     world,
     world.incident.roles.driver.escapeRadio ??
@@ -198,8 +207,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         yawT = d.yaw;
         break;
       }
-      if (aimedAtDriver(world) && world.rng.next() < DT * 0.2)
-        driverSay(world, freshLine(world, 'gunOut'));
+      if (aimedAtDriver(world) && world.rng.next() < DT * 0.2) driverSay(world, freshLine(world, 'gunOut'));
       else if (world.rng.next() < DT * 0.15) driverSay(world, freshLine(world, 'agit'));
       checkFlee(world, dist);
       break;
@@ -207,7 +215,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       target = POSES.reach;
       yawT = -Math.PI / 2;
       if (d.t > 1.0 && !d.gunOut && !d.knifeOut && !d.phoneOut) {
-        const item = world.incident.reachItem[d.intent];
+        const item = d.extra?.unarmed ? 'phone' : world.incident.reachItem[d.intent];
         if (item === 'gun') d.gunOut = true;
         else if (item === 'knife') d.knifeOut = true;
         else d.phoneOut = true;
@@ -289,7 +297,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     case 'flee': {
       target = POSES.run;
       poseRate = 10;
-      const fleeTo = world.incident.roles.driver.fleeTo;
+      const fleeTo = d.extra?.fleeTo ?? world.incident.roles.driver.fleeTo;
       const goal = fleeTo ? pointAt(world, fleeTo) : null;
       if (goal) {
         yawT = chase(world, goal, d.legHits > 0 ? 2.4 : 4.4);

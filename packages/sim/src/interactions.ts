@@ -2,6 +2,7 @@ import { dist2d } from '@ci/shared';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { noteForce } from './combat';
 import { endMission } from './mission';
+import { asSuspect, extraSuspects, mainSuspect, nearestSuspect, unresolved } from './suspects';
 import { kickableDoor, kickDoor, nearestDoor, peekDoor, toggleDoor } from './doors';
 import { startleFromKick } from './rooms';
 import { startRagdoll } from './ragdoll/control';
@@ -42,10 +43,17 @@ export const canAid = (w: World): boolean =>
     w.driver.state === 'prone' ||
     w.driver.state === 'cuffed' ||
     (w.driver.state === 'in_car' && w.driver.slump === 'overdose'));
+/**
+ * Code 4 is allowed once the main suspect is cuffed, down, gone or helped, and no extra suspect is
+ * still a danger (armed, or running). An extra who just stands there doesn't hold the call open.
+ */
 export const canClear = (w: World): boolean =>
   !w.mission.ended &&
   w.officer.alive &&
-  (w.driver.state === 'cuffed' || w.driver.state === 'down' || w.driver.escaped || w.driver.aided);
+  !unresolved(mainSuspect(w)) &&
+  !extraSuspects(w).some(
+    (x) => unresolved(x) && (x.gunOut || x.knifeOut || x.state === 'armed' || x.state === 'flee'),
+  );
 
 function takedown(world: World): void {
   const d = world.driver;
@@ -94,6 +102,10 @@ function pullAway(world: World): void {
 
 /** What the use key (F) does right now, for the hint bar; null if nothing. */
 export function useHint(w: World): string | null {
+  return asSuspect(w, nearestSuspect(w), () => useHintNow(w));
+}
+
+function useHintNow(w: World): string | null {
   if (w.officer.seated) return carHint(w);
   if (canCuff(w)) return w.officer.cuffProg > 0 ? 'Handcuffing…' : 'Hold F to handcuff';
   if (canSecure(w)) return 'F  Secure weapon';

@@ -3,6 +3,7 @@ import { apply } from './skeleton';
 import { eyeOf } from './player';
 import { driverSkeleton, raycast, type RayHit } from './raycast';
 import { driverSay, dropGun, setState } from './driver/actions';
+import { asSuspect, suspectAt, targetSuspect } from './suspects';
 import { endMission } from './mission';
 import { shotPush, startRagdoll } from './ragdoll/control';
 import type { World } from './types';
@@ -161,23 +162,28 @@ export function officerFire(world: World): void {
     const spread = (o.aimBlend > 0.8 ? gun.spreadAim : gun.spreadHip) + moving * gun.spreadMove;
     const r = () => world.rng.range(-1, 1) * spread;
     const dir = normalize({ x: fwd.x + r(), y: fwd.y + r(), z: fwd.z + r() });
-    const th = threatNow(world);
-    noteForce(world, 'shot');
     const hit = raycast(world, eye, dir, gun.range);
-    world.events.push({
-      t: world.t,
-      type: 'shot',
-      by: 'officer',
-      weapon: 'pistol',
-      from: eye,
-      dir,
-      justified: th.threat,
-      reason: th.reason,
-      state: world.driver.state,
-      hit: toHit(hit),
+    // The shot is judged on the suspect it hit, or the one it was aimed at.
+    const si = hit?.kind === 'driver' ? (hit.si ?? 0) : targetSuspect(world);
+    asSuspect(world, si, () => {
+      const th = threatNow(world);
+      noteForce(world, 'shot');
+      world.events.push({
+        t: world.t,
+        type: 'shot',
+        by: 'officer',
+        weapon: 'pistol',
+        from: eye,
+        dir,
+        justified: th.threat,
+        reason: th.reason,
+        state: world.driver.state,
+        hit: toHit(hit),
+        ...(si ? { si } : {}),
+      });
+      if (hit?.kind === 'driver') damageDriver(world, hit.zone, { part: hit.part, dir });
     });
-    if (hit?.kind === 'driver') damageDriver(world, hit.zone, { part: hit.part, dir });
-    else if (hit?.kind === 'civilian') hitCivilian(world, hit.id, hit.zone, gun.damage[hit.zone], 'officer');
+    if (hit?.kind === 'civilian') hitCivilian(world, hit.id, hit.zone, gun.damage[hit.zone], 'officer');
   } else if (o.weapon === 2) {
     if (o.taser <= 0) {
       o.nextShot = world.t + 0.25;
@@ -189,20 +195,22 @@ export function officerFire(world: World): void {
     o.nextShot = world.t + tz.fireInterval;
     noteForce(world, 'taser');
     const hit = raycast(world, eye, fwd, tz.range);
-    const st = world.driver.state;
+    const si = hit?.kind === 'driver' ? (hit.si ?? 0) : 0;
+    const st = suspectAt(world, si)!.state;
     const hitDriver = hit?.kind === 'driver' && st !== 'in_car' && st !== 'cuffed' && st !== 'down';
     if (hit?.kind === 'civilian') hitCivilian(world, hit.id, 'torso', 0, 'officer', 'taser');
     const r = tz.range;
     const b = hit ? hit.p : { x: eye.x + fwd.x * r, y: eye.y + fwd.y * r, z: eye.z + fwd.z * r };
-    world.events.push({ t: world.t, type: 'taser', hit: hitDriver, a: eye, b });
-    if (hitDriver) {
-      dropGun(world);
-      world.driver.phoneOut = false;
-      startRagdoll(world, 'tase');
-      setState(world, 'tased');
-      world.events.push({ t: world.t, type: 'tased' });
-      driverSay(world, 'Aaagh!', true);
-    }
+    world.events.push({ t: world.t, type: 'taser', hit: hitDriver, a: eye, b, ...(si ? { si } : {}) });
+    if (hitDriver)
+      asSuspect(world, si, () => {
+        dropGun(world);
+        world.driver.phoneOut = false;
+        startRagdoll(world, 'tase');
+        setState(world, 'tased');
+        world.events.push({ t: world.t, type: 'tased' });
+        driverSay(world, 'Aaagh!', true);
+      });
   }
 }
 

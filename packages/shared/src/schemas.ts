@@ -412,6 +412,31 @@ export const IncidentSchema = z.object({
       /** Starts slumped at the wheel; by intent: flee = overdose, comply = drunk, fight = startled. */
       slumped: z.boolean().optional(),
     }),
+    /**
+     * More suspects on the same call, each on foot at their own level point. They use the main
+     * suspect's lines and AI; orders go to whichever one the officer is facing. `intents`: their own
+     * odds (default the call's); `unarmed`: reaches for a phone, never a weapon.
+     */
+    extras: z
+      .array(
+        z.object({
+          start: z.string(),
+          label: z.string(),
+          intents: z
+            .object({ fight: z.number().min(0), comply: z.number().min(0), flee: z.number().min(0) })
+            .refine((o) => Math.abs(o.fight + o.comply + o.flee - 1) < 1e-6, 'intent odds must sum to 1')
+            .optional(),
+          asHappened: Intent.optional(),
+          unarmed: z.boolean().optional(),
+          /** Level point he runs for when fleeing (default the main suspect's). */
+          fleeTo: z.string().optional(),
+          look: z
+            .object({ skin: z.number(), top: z.number(), bottom: z.number(), hair: z.number() })
+            .optional(),
+        }),
+      )
+      .max(3)
+      .optional(),
     /** `start`: level point the officer starts at (default `playerStart`). */
     officer: z.object({ start: z.string().optional() }).optional(),
   }),

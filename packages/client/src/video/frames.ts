@@ -31,6 +31,17 @@ function lerpOfficer(a: Frame['officer'], b: Frame['officer'], k: number): Frame
   };
 }
 
+function lerpSuspect(a: Frame['driver'], b: Frame['driver'], k: number): Frame['driver'] {
+  return {
+    ...a,
+    pos: lv(a.pos, b.pos, k),
+    yaw: a.yaw + wrapAngle(b.yaw - a.yaw) * k,
+    pose: a.pose.map((v, j) => lerp(v, b.pose[j] ?? v, k)),
+    doorAngle: lerp(a.doorAngle, b.doorAngle, k),
+    ragdoll: a.ragdoll && b.ragdoll ? a.ragdoll.map((v, j) => lerp(v, b.ragdoll![j] ?? v, k)) : a.ragdoll,
+  };
+}
+
 /** Interpolated frame at time t; discrete fields come from the earlier frame. */
 export function frameAt(frames: readonly Frame[], t: number): Frame | null {
   if (!frames.length) return null;
@@ -42,17 +53,8 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
     t,
     officer: lerpOfficer(a.officer, b.officer, k),
     ...(a.others ? { others: a.others.map((o, j) => lerpOfficer(o, b.others?.[j] ?? o, k)) } : {}),
-    driver: {
-      ...a.driver,
-      pos: lv(a.driver.pos, b.driver.pos, k),
-      yaw: a.driver.yaw + wrapAngle(b.driver.yaw - a.driver.yaw) * k,
-      pose: a.driver.pose.map((v, j) => lerp(v, b.driver.pose[j] ?? v, k)),
-      doorAngle: lerp(a.driver.doorAngle, b.driver.doorAngle, k),
-      ragdoll:
-        a.driver.ragdoll && b.driver.ragdoll
-          ? a.driver.ragdoll.map((v, j) => lerp(v, b.driver.ragdoll![j] ?? v, k))
-          : a.driver.ragdoll,
-    },
+    driver: lerpSuspect(a.driver, b.driver, k),
+    ...(a.extras ? { extras: a.extras.map((x, j) => lerpSuspect(x, b.extras?.[j] ?? x, k)) } : {}),
     groundGun: a.groundGun,
     doors: (a.doors ?? []).map((v, j) => lerp(v, b.doors?.[j] ?? v, k)),
     ...(a.cars
