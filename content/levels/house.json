@@ -1,0 +1,628 @@
+{
+ "version": 1,
+ "id": "house",
+ "bounds": {
+  "minX": -6,
+  "maxX": 15,
+  "minZ": -4,
+  "maxZ": 12
+ },
+ "solids": [],
+ "colliders": [],
+ "props": [],
+ "doors": [
+  {
+   "id": "frontDoor",
+   "hinge": {
+    "x": 9,
+    "y": 0,
+    "z": 3
+   },
+   "width": 0.9,
+   "rotY": -1.570796,
+   "openAngle": -1.570796,
+   "kind": "door"
+  },
+  {
+   "id": "sideDoor",
+   "hinge": {
+    "x": 6.5,
+    "y": 0,
+    "z": 8
+   },
+   "width": 0.9,
+   "rotY": 0,
+   "openAngle": 1.570796,
+   "kind": "door"
+  },
+  {
+   "id": "bed1Door",
+   "hinge": {
+    "x": 3,
+    "y": 0,
+    "z": 1.2
+   },
+   "width": 0.9,
+   "rotY": -1.570796,
+   "openAngle": -1.570796,
+   "kind": "door"
+  },
+  {
+   "id": "bathDoor",
+   "hinge": {
+    "x": 3,
+    "y": 0,
+    "z": 3.9
+   },
+   "width": 0.7,
+   "rotY": -1.570796,
+   "openAngle": -1.570796,
+   "open": true,
+   "kind": "door"
+  },
+  {
+   "id": "bed2Door",
+   "hinge": {
+    "x": 3,
+    "y": 0,
+    "z": 6
+   },
+   "width": 0.9,
+   "rotY": -1.570796,
+   "openAngle": -1.570796,
+   "kind": "door"
+  }
+ ],
+ "points": {
+  "playerStart": {
+   "x": 13.5,
+   "y": 0,
+   "z": 3.4
+  },
+  "suspectStart": {
+   "x": 2.4,
+   "y": 0,
+   "z": 6.7
+  },
+  "sisterStart": {
+   "x": 12,
+   "y": 0,
+   "z": 6.5
+  },
+  "frontStep": {
+   "x": 10,
+   "y": 0,
+   "z": 3.4
+  },
+  "streetExit": {
+   "x": 14.5,
+   "y": 0,
+   "z": 9
+  },
+  "backYard": {
+   "x": -3.5,
+   "y": 0,
+   "z": 4
+  },
+  "menuCam": {
+   "x": 8,
+   "y": 1.65,
+   "z": 1
+  },
+  "menuLook": {
+   "x": 3,
+   "y": 1,
+   "z": 5
+  }
+ },
+ "sites": [
+  {
+   "id": "house",
+   "address": "1180 Park Lane",
+   "kinds": [
+    "barricade"
+   ]
+  }
+ ],
+ "env": {
+  "background": "#020307",
+  "fog": {
+   "color": "#05070c",
+   "density": 0.02
+  },
+  "hemi": {
+   "sky": "#1c2230",
+   "ground": "#060606",
+   "intensity": 0.35
+  },
+  "moon": {
+   "color": "#6c7fa8",
+   "intensity": 0.25,
+   "pos": {
+    "x": -30,
+    "y": 40,
+    "z": -20
+   }
+  }
+ },
+ "lights": [
+  {
+   "id": "porchLight",
+   "kind": "point",
+   "color": "#ffc070",
+   "intensity": 24,
+   "range": 9,
+   "pos": {
+    "x": 9.5,
+    "y": 2.5,
+    "z": 2.2
+   }
+  },
+  {
+   "id": "kitchenLight",
+   "kind": "point",
+   "color": "#dfe8ff",
+   "intensity": 18,
+   "range": 7,
+   "pos": {
+    "x": 7,
+    "y": 2.45,
+    "z": 6.5
+   },
+   "shadow": true
+  },
+  {
+   "id": "bed2Lamp",
+   "kind": "point",
+   "color": "#ffb880",
+   "intensity": 8,
+   "range": 5,
+   "pos": {
+    "x": 1.6,
+    "y": 1.2,
+    "z": 7.4
+   }
+  }
+ ],
+ "ground": "plain",
+ "interior": {
+  "height": 2.7,
+  "ceiling": true,
+  "walls": [
+   {
+    "from": {
+     "x": 0,
+     "z": 0
+    },
+    "to": {
+     "x": 9,
+     "z": 0
+    },
+    "openings": [
+     {
+      "at": 6.2,
+      "width": 1.4,
+      "kind": "window"
+     }
+    ],
+    "color": "#8a7d6a"
+   },
+   {
+    "from": {
+     "x": 0,
+     "z": 8
+    },
+    "to": {
+     "x": 9,
+     "z": 8
+    },
+    "openings": [
+     {
+      "at": 1,
+      "width": 1.2,
+      "kind": "window"
+     },
+     {
+      "at": 6.5,
+      "width": 0.9,
+      "kind": "door"
+     }
+    ],
+    "color": "#8a7d6a"
+   },
+   {
+    "from": {
+     "x": 0,
+     "z": 0
+    },
+    "to": {
+     "x": 0,
+     "z": 8
+    },
+    "openings": [
+     {
+      "at": 1.2,
+      "width": 1.2,
+      "kind": "window"
+     },
+     {
+      "at": 5.8,
+      "width": 1.2,
+      "kind": "window"
+     }
+    ],
+    "color": "#8a7d6a"
+   },
+   {
+    "from": {
+     "x": 9,
+     "z": 0
+    },
+    "to": {
+     "x": 9,
+     "z": 8
+    },
+    "openings": [
+     {
+      "at": 0.8,
+      "width": 1.4,
+      "kind": "window"
+     },
+     {
+      "at": 3,
+      "width": 0.9,
+      "kind": "door"
+     },
+     {
+      "at": 5.8,
+      "width": 1.2,
+      "kind": "window"
+     }
+    ],
+    "color": "#8a7d6a"
+   },
+   {
+    "from": {
+     "x": 4.5,
+     "z": 0
+    },
+    "to": {
+     "x": 4.5,
+     "z": 8
+    },
+    "openings": [
+     {
+      "at": 1.4,
+      "width": 1.4,
+      "kind": "gap",
+      "top": 2.3
+     },
+     {
+      "at": 5.6,
+      "width": 1.2,
+      "kind": "gap",
+      "top": 2.3
+     }
+    ]
+   },
+   {
+    "from": {
+     "x": 4.5,
+     "z": 5
+    },
+    "to": {
+     "x": 9,
+     "z": 5
+    },
+    "openings": [
+     {
+      "at": 0.6,
+      "width": 2.4,
+      "kind": "gap",
+      "top": 2.3
+     }
+    ]
+   },
+   {
+    "from": {
+     "x": 3,
+     "z": 0
+    },
+    "to": {
+     "x": 3,
+     "z": 8
+    },
+    "openings": [
+     {
+      "at": 1.2,
+      "width": 0.9,
+      "kind": "door"
+     },
+     {
+      "at": 3.9,
+      "width": 0.7,
+      "kind": "door"
+     },
+     {
+      "at": 6,
+      "width": 0.9,
+      "kind": "door"
+     }
+    ]
+   },
+   {
+    "from": {
+     "x": 0,
+     "z": 3.5
+    },
+    "to": {
+     "x": 3,
+     "z": 3.5
+    }
+   },
+   {
+    "from": {
+     "x": 0,
+     "z": 5
+    },
+    "to": {
+     "x": 3,
+     "z": 5
+    }
+   }
+  ],
+  "floors": [
+   {
+    "area": {
+     "minX": 4.5,
+     "maxX": 9,
+     "minZ": 0,
+     "maxZ": 5
+    },
+    "kind": "wood"
+   },
+   {
+    "area": {
+     "minX": 4.5,
+     "maxX": 9,
+     "minZ": 5,
+     "maxZ": 8
+    },
+    "kind": "tile"
+   },
+   {
+    "area": {
+     "minX": 3,
+     "maxX": 4.5,
+     "minZ": 0,
+     "maxZ": 8
+    },
+    "kind": "wood"
+   },
+   {
+    "area": {
+     "minX": 0,
+     "maxX": 3,
+     "minZ": 0,
+     "maxZ": 3.5
+    },
+    "kind": "carpet"
+   },
+   {
+    "area": {
+     "minX": 0,
+     "maxX": 3,
+     "minZ": 3.5,
+     "maxZ": 5
+    },
+    "kind": "tile"
+   },
+   {
+    "area": {
+     "minX": 0,
+     "maxX": 3,
+     "minZ": 5,
+     "maxZ": 8
+    },
+    "kind": "carpet",
+    "color": "#6d6275"
+   }
+  ],
+  "rooms": [
+   {
+    "id": "living",
+    "name": "Living room",
+    "areas": [
+     {
+      "minX": 4.5,
+      "maxX": 9,
+      "minZ": 0,
+      "maxZ": 5
+     }
+    ]
+   },
+   {
+    "id": "kitchen",
+    "name": "Kitchen",
+    "areas": [
+     {
+      "minX": 4.5,
+      "maxX": 9,
+      "minZ": 5,
+      "maxZ": 8
+     }
+    ]
+   },
+   {
+    "id": "hall",
+    "name": "Hallway",
+    "areas": [
+     {
+      "minX": 3,
+      "maxX": 4.5,
+      "minZ": 0,
+      "maxZ": 8
+     }
+    ]
+   },
+   {
+    "id": "bedroom",
+    "name": "Bedroom",
+    "areas": [
+     {
+      "minX": 0,
+      "maxX": 3,
+      "minZ": 0,
+      "maxZ": 3.5
+     }
+    ]
+   },
+   {
+    "id": "bathroom",
+    "name": "Bathroom",
+    "areas": [
+     {
+      "minX": 0,
+      "maxX": 3,
+      "minZ": 3.5,
+      "maxZ": 5
+     }
+    ]
+   },
+   {
+    "id": "master",
+    "name": "Back bedroom",
+    "areas": [
+     {
+      "minX": 0,
+      "maxX": 3,
+      "minZ": 5,
+      "maxZ": 8
+     }
+    ]
+   }
+  ],
+  "furniture": [
+   {
+    "kind": "sofa",
+    "pos": {
+     "x": 6.8,
+     "y": 0,
+     "z": 0.5
+    }
+   },
+   {
+    "kind": "table",
+    "pos": {
+     "x": 6.8,
+     "y": 0,
+     "z": 1.8
+    }
+   },
+   {
+    "kind": "armchair",
+    "pos": {
+     "x": 8.4,
+     "y": 0,
+     "z": 3.9
+    },
+    "rotY": 3.141593
+   },
+   {
+    "kind": "counter",
+    "pos": {
+     "x": 8.6,
+     "y": 0,
+     "z": 6.6
+    },
+    "rotY": -1.570796
+   },
+   {
+    "kind": "fridge",
+    "pos": {
+     "x": 5,
+     "y": 0,
+     "z": 7.55
+    },
+    "rotY": 3.141593
+   },
+   {
+    "kind": "stove",
+    "pos": {
+     "x": 5.9,
+     "y": 0,
+     "z": 7.6
+    },
+    "rotY": 3.141593
+   },
+   {
+    "kind": "table",
+    "pos": {
+     "x": 7,
+     "y": 0,
+     "z": 6.3
+    }
+   },
+   {
+    "kind": "chair",
+    "pos": {
+     "x": 7,
+     "y": 0,
+     "z": 5.75
+    }
+   },
+   {
+    "kind": "bed",
+    "pos": {
+     "x": 1.1,
+     "y": 0,
+     "z": 1.8
+    },
+    "rotY": 1.570796
+   },
+   {
+    "kind": "dresser",
+    "pos": {
+     "x": 2.6,
+     "y": 0,
+     "z": 0.35
+    }
+   },
+   {
+    "kind": "toilet",
+    "pos": {
+     "x": 0.4,
+     "y": 0,
+     "z": 4.25
+    },
+    "rotY": 1.570796
+   },
+   {
+    "kind": "sink",
+    "pos": {
+     "x": 1.6,
+     "y": 0,
+     "z": 3.8
+    }
+   },
+   {
+    "kind": "bed",
+    "pos": {
+     "x": 1.1,
+     "y": 0,
+     "z": 6.5
+    },
+    "rotY": 1.570796
+   },
+   {
+    "kind": "dresser",
+    "pos": {
+     "x": 2.1,
+     "y": 0,
+     "z": 7.65
+    },
+    "rotY": 3.141593
+   }
+  ]
+ }
+}

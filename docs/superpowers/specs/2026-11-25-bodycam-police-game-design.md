@@ -363,6 +363,14 @@ in Phase 5 so the owner can tweak layouts without code.
 2. **Domestic disturbance in an apartment** (close quarters, civilians).
 3. **Armed person at a gas station / convenience store** (outdoor + interior).
 
+Added since (2026-11-27/28), each also a Patrol Shift call at its site: 4 welfare check,
+5 slumped driver, 6 **daytime shoplifter** at the Harbor Plaza corner store (the first daylight
+call: an incident may set its own `env` sky for the story mission; shift calls keep the shift's
+sky), 7 **person in crisis** in Millbrook Park at dawn (talking him down keeps the knife away),
+8 **bar fight** at The Anchor with the other man, the bartender and two patrons, 9 **barricaded
+man** in 1180 Park Lane, the first enterable house (`content/levels/house.json`, placed on the
+patrol map), behind a locked front door and a locked bedroom door.
+
 ## 11. Phases (each ends with a build the owner plays from a link)
 
 | # | Phase | What the owner gets |

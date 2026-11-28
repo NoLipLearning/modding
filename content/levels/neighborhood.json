@@ -141,12 +141,6 @@
    "maxZ": 89.5
   },
   {
-   "minX": -40.5,
-   "maxX": -31.5,
-   "minZ": 40,
-   "maxZ": 48
-  },
-  {
    "minX": -24.5,
    "maxX": -15.5,
    "minZ": 40,
@@ -587,19 +581,6 @@
     "x": 4,
     "y": 1.7,
     "z": 4.5
-   },
-   "tag": "house"
-  },
-  {
-   "center": {
-    "x": -36,
-    "y": 1.7,
-    "z": 44
-   },
-   "half": {
-    "x": 4.5,
-    "y": 1.7,
-    "z": 4
    },
    "tag": "house"
   },
@@ -1303,7 +1284,8 @@
       16761466,
       false
      ]
-    ]
+    ],
+    "inside": true
    }
   },
   {
@@ -1793,13 +1775,13 @@
    "address": "Harbor Plaza, 220 Main St",
    "kinds": [
     "store",
-    "bar"
+    "shoplift"
    ],
    "points": {
     "playerStart": {
-     "x": -11,
+     "x": -9.5,
      "y": 0,
-     "z": -20
+     "z": -4
     },
     "clerkStart": {
      "x": -20,
@@ -1807,19 +1789,79 @@
      "z": -12.4
     },
     "suspectStart": {
-     "x": -24,
+     "x": -29,
      "y": 0,
-     "z": -31
+     "z": -15.6
     },
     "storeExit": {
-     "x": -12.5,
+     "x": -13,
      "y": 0,
-     "z": -26
+     "z": -12.4
     },
     "backYard": {
-     "x": -38,
+     "x": -12,
      "y": 0,
-     "z": -22
+     "z": -52
+    },
+    "shopperStart": {
+     "x": -24,
+     "y": 0,
+     "z": -10.2
+    }
+   }
+  },
+  {
+   "id": "harbor-bar",
+   "address": "The Anchor, 216 Main St",
+   "kinds": [
+    "bar",
+    "barfight"
+   ],
+   "points": {
+    "playerStart": {
+     "x": -10.5,
+     "y": 0,
+     "z": -31.5
+    },
+    "suspectStart": {
+     "x": -22.5,
+     "y": 0,
+     "z": -30.2
+    },
+    "otherManStart": {
+     "x": -20.6,
+     "y": 0,
+     "z": -29.4
+    },
+    "bartenderStart": {
+     "x": -27.6,
+     "y": 0,
+     "z": -33.2
+    },
+    "patronStart": {
+     "x": -19.5,
+     "y": 0,
+     "z": -34.6
+    },
+    "patron2Start": {
+     "x": -30.5,
+     "y": 0,
+     "z": -29.2
+    },
+    "barExit": {
+     "x": -12,
+     "y": 0,
+     "z": -36
+    },
+    "backYard": {
+     "x": -39,
+     "y": 0,
+     "z": -24
+    },
+    "barDoor": {
+     "x": -15,
+     "y": 0,
+     "z": -31.5
     }
    }
   },
@@ -1846,7 +1888,8 @@
    "id": "park",
    "address": "Millbrook Park, Oak St",
    "kinds": [
-    "park"
+    "park",
+    "crisis"
    ],
    "points": {
     "playerStart": {
@@ -1855,9 +1898,24 @@
      "z": 12
     },
     "suspectStart": {
+     "x": -28.6,
+     "y": 0,
+     "z": 33
+    },
+    "callerStart": {
+     "x": -25.2,
+     "y": 0,
+     "z": 20
+    },
+    "callerExit": {
+     "x": -24,
+     "y": 0,
+     "z": 8.5
+    },
+    "parkExit": {
      "x": -28.5,
      "y": 0,
-     "z": 40
+     "z": 54
     }
    }
   },
@@ -2833,6 +2891,13 @@
      "x": -34,
      "z": -27
     },
+    "openings": [
+     {
+      "at": 6.5,
+      "width": 1,
+      "kind": "door"
+     }
+    ],
     "color": 6965818
    },
    {
@@ -3186,6 +3251,15 @@
     "z": 12
    },
    "address": "58 Birch Ave"
+  },
+  {
+   "id": "park-lane",
+   "level": "house",
+   "at": {
+    "x": -40.5,
+    "z": 40
+   },
+   "address": "1180 Park Lane"
   }
  ],
  "routes": [

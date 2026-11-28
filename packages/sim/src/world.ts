@@ -158,7 +158,9 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   const equipment = opts.equipment ?? DEFAULT_EQUIPMENT;
   const site = opts.patrol ? null : (opts.siteDef ?? pickSite(level, incident, opts.site));
   // The site's own cars, lamps and rooms join the shared map for this call.
-  const lv = siteLevel(level, site);
+  const onSite = siteLevel(level, site);
+  // A story mission can bring its own sky (a daytime call on the night map).
+  const lv = incident.env && !opts.patrol && !opts.inShift ? { ...onSite, env: incident.env } : onSite;
   const at = { level: lv, site };
   const locks = incident.lockedDoors ?? [];
   const onFoot = !!incident.roles.driver.onFoot;

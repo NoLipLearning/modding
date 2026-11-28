@@ -1,0 +1,347 @@
+{
+  "id": "barricaded-man",
+  "title": "Barricaded man, 1180 Park Lane",
+  "mission": 9,
+  "site": {
+    "kind": "barricade"
+  },
+  "clock": "23:05:10",
+  "level": "neighborhood",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "23:05 \u00b7 Night shift"
+      },
+      {
+        "k": "Location",
+        "v": "1180 Park Lane, a one-storey house by Millbrook Park"
+      },
+      {
+        "k": "Caller",
+        "v": "His sister: he threatened her and locked himself inside"
+      },
+      {
+        "k": "History",
+        "v": "Owns a registered handgun. Lost his job this week. Drinking."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is about five minutes out."
+      }
+    ],
+    "caption": "Barricaded subject \u00b7 1180 Park Lane \u00b7 November 26, 2026, 23:05"
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [
+        0,
+        0
+      ],
+      "seat": "suspectStart",
+      "onFoot": true,
+      "onSight": true,
+      "label": "Barricaded man",
+      "fleeTo": "backYard",
+      "escapeRadio": "Unit 12, copy, he went out the side door toward the park. Units are setting up a perimeter."
+    }
+  },
+  "intents": {
+    "fight": 0.35,
+    "comply": 0.45,
+    "flee": 0.2
+  },
+  "asHappened": {
+    "intent": "comply",
+    "twists": []
+  },
+  "maxTwists": 1,
+  "twists": [
+    {
+      "id": "waistband",
+      "odds": 0.3,
+      "intents": [
+        "fight",
+        "flee"
+      ]
+    },
+    {
+      "id": "fakeSurrender",
+      "odds": 0.25,
+      "intents": [
+        "fight"
+      ]
+    }
+  ],
+  "lockedDoors": [
+    "frontDoor",
+    "bed2Door"
+  ],
+  "beats": [
+    {
+      "id": "reach",
+      "after": [
+        6,
+        12
+      ],
+      "requires": {
+        "states": [
+          "standing",
+          "hands_up"
+        ],
+        "maxCompliance": 65
+      }
+    }
+  ],
+  "reachItem": {
+    "fight": "gun",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, barricaded subject at {address}. Male, forty-one, threatened his sister and locked himself in. He owns a handgun. Sister is waiting out front."
+    },
+    {
+      "at": 30,
+      "text": "Unit 12, sister says he is in the back bedroom. No one else is inside."
+    }
+  ],
+  "commandText": {
+    "explain": "Mark, it's the police. Your sister called because she's scared for you. Come out with your hands empty and we can talk.",
+    "calm": "Mark, nobody wants this to go bad tonight. Put whatever you have down and talk to me."
+  },
+  "lines": {
+    "agit": [
+      "Get out of my house!",
+      "I'm not going anywhere!",
+      "She had no right to call you!",
+      "I just want to be left alone!",
+      "This is my house!"
+    ],
+    "gunOut": [
+      "You come in here, it's on you!"
+    ],
+    "reach": [
+      "You want to see? Here!"
+    ],
+    "recording": [
+      "I'm calling my lawyer. I'm calling him right now."
+    ],
+    "yelled": [
+      "Stop yelling in my house!"
+    ],
+    "calmOk": [
+      "...Okay. I'm putting it down."
+    ],
+    "calmMeh": [
+      "You don't know what this week's been like."
+    ],
+    "explainOk": [
+      "Is she okay? ...Tell her I'm sorry."
+    ],
+    "explainNo": [
+      "She's lying to you!"
+    ]
+  },
+  "talk": [
+    "calm",
+    "explain",
+    "weapons",
+    "arrest"
+  ],
+  "radio": [
+    "backup",
+    "ems",
+    "shotsFired"
+  ],
+  "civilians": [
+    {
+      "id": "sister",
+      "name": "Sister",
+      "start": "sisterStart",
+      "exit": "streetExit",
+      "odds": {
+        "calm": 0.5,
+        "refuse": 0.3,
+        "panic": 0.2
+      },
+      "asHappened": "calm",
+      "say": [
+        "He's in the back bedroom.",
+        "Please don't hurt him. He's not himself.",
+        "The front door's locked, the side door might be open.",
+        "He's got the gun in his nightstand."
+      ],
+      "look": {
+        "skin": 13738110,
+        "top": 6978106,
+        "bottom": 2763828,
+        "hair": 4860442
+      }
+    }
+  ],
+  "objectives": [
+    {
+      "id": "sister",
+      "text": "Talk to his sister, then send her back to the street",
+      "done": {
+        "event": "civilianLeft",
+        "where": {
+          "id": "sister"
+        }
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "sister"
+        }
+      }
+    },
+    {
+      "id": "contact",
+      "text": "Make contact with him",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "clear",
+      "text": "Clear the house",
+      "optional": true,
+      "done": {
+        "event": "roomCleared",
+        "count": 5
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    },
+    {
+      "id": "custody",
+      "text": "Take him into custody",
+      "done": {
+        "event": "cuffed"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "arrive",
+      "when": {
+        "after": 2.5
+      },
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, on scene at Park Lane. Talking to the sister."
+          }
+        }
+      ]
+    },
+    {
+      "id": "door",
+      "when": {
+        "near": "frontStep",
+        "radius": 2.2
+      },
+      "do": [
+        {
+          "say": {
+            "who": "driver",
+            "text": "I hear you out there! Get off my porch!"
+          }
+        },
+        {
+          "flag": "heard"
+        }
+      ]
+    },
+    {
+      "id": "door2",
+      "when": {
+        "all": [
+          {
+            "flag": "heard"
+          },
+          {
+            "after": 20
+          }
+        ]
+      },
+      "do": [
+        {
+          "say": {
+            "who": "driver",
+            "text": "I'm not coming out! You hear me? I'm not coming out!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "backup",
+      "when": {
+        "all": [
+          {
+            "after": 150
+          },
+          {
+            "not": {
+              "event": "end"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "radio": "Unit 14 is two minutes out. Hold the perimeter if you can."
+        }
+      ]
+    }
+  ],
+  "intro": "Harlow County Police Department. Critical incident briefing. On November 26th, at approximately 11:05 p.m., an officer responded to a house on Park Lane after a woman reported that her brother had threatened her and barricaded himself inside with a handgun. The following video was captured by the officer's body-worn camera."
+}

@@ -66,6 +66,8 @@ export type WorldOpts = {
    * bystanders, dispatch, objectives or recording; the incident is only a placeholder.
    */
   patrol?: boolean;
+  /** A call on a Patrol Shift: it keeps the shift's sky instead of the incident's own `env`. */
+  inShift?: boolean;
 };
 
 /** The suspect's hidden state (0-100). Never shown directly; the hint bar shows visible cues. */

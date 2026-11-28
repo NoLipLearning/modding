@@ -283,6 +283,7 @@ function startCall(shift: Shift, c: ShiftCall): void {
   const inc = shift.opts.incidents.find((i) => i.id === c.incidentId)!;
   const w = createWorld(shift.level, inc, {
     seed: c.seed,
+    inShift: true,
     driverMode: shift.opts.driverMode ?? 'random',
     twists: shift.opts.twists ?? 'random',
     ...(c.site ? { siteDef: c.site } : { site: c.siteId }),

@@ -1,13 +1,14 @@
 import { describe, expect, test } from 'vitest';
 import { buildCatalog } from '@ci/shared';
 import apartmentJson from '../../../content/levels/apartment.json';
+import houseJson from '../../../content/levels/house.json';
 import hoodJson from '../../../content/levels/neighborhood.json';
 import route9Json from '../../../content/levels/route9.json';
 import welfareJson from '../../../content/incidents/welfare-check.json';
 import { createWorld, type World, type WorldOpts } from '../src/index';
 import { run, runUntil } from './helpers';
 
-const cat = buildCatalog([route9Json, apartmentJson, hoodJson], [welfareJson]);
+const cat = buildCatalog([route9Json, apartmentJson, houseJson, hoodJson], [welfareJson]);
 const hood = cat.levels.neighborhood!;
 const welfare = cat.incidents[0]!;
 

@@ -329,6 +329,11 @@ export const IncidentSchema = z.object({
     .optional(),
   /** The hand-built level the story mission plays in. */
   level: z.string(),
+  /**
+   * Sky, fog and light for the story mission when it isn't the level's own (a daytime call on a
+   * night map). Patrol Shift calls keep the shift's sky.
+   */
+  env: EnvS.optional(),
   /** The briefing card: call details rows, and the one-line caption on the incident video's title card. */
   briefing: z.object({
     rows: z.array(z.object({ k: z.string(), v: z.string() })).min(1),

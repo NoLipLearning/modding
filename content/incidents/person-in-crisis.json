@@ -1,0 +1,306 @@
+{
+  "id": "person-in-crisis",
+  "title": "Person in crisis, Millbrook Park",
+  "mission": 7,
+  "site": {
+    "kind": "crisis"
+  },
+  "clock": "06:48:30",
+  "level": "neighborhood",
+  "env": {
+    "background": "#5a6278",
+    "fog": {
+      "color": "#7a7a86",
+      "density": 0.012
+    },
+    "hemi": {
+      "sky": "#9aa6c0",
+      "ground": "#3a3430",
+      "intensity": 1.6
+    },
+    "moon": {
+      "color": "#ffc89a",
+      "intensity": 1.8,
+      "pos": {
+        "x": 60,
+        "y": 22,
+        "z": 30
+      }
+    }
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "06:48 \u00b7 Dawn"
+      },
+      {
+        "k": "Location",
+        "v": "Millbrook Park, the path off Oak St"
+      },
+      {
+        "k": "Caller",
+        "v": "A jogger: a man by the path is crying and holding something sharp"
+      },
+      {
+        "k": "History",
+        "v": "Family reported him missing last night. He stopped taking his medication."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. A crisis counselor is 15 minutes out."
+      }
+    ],
+    "caption": "Person in crisis \u00b7 Millbrook Park \u00b7 November 27, 2026, 06:48"
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [
+        0,
+        0
+      ],
+      "seat": "suspectStart",
+      "onFoot": true,
+      "onSight": true,
+      "label": "Man in crisis",
+      "fleeTo": "parkExit",
+      "escapeRadio": "Unit 12, copy, he ran north out of the park. We'll get units looking. His family has been told."
+    }
+  },
+  "intents": {
+    "fight": 0.3,
+    "comply": 0.55,
+    "flee": 0.15
+  },
+  "asHappened": {
+    "intent": "comply",
+    "twists": []
+  },
+  "maxTwists": 1,
+  "twists": [
+    {
+      "id": "fakeSurrender",
+      "odds": 0.25,
+      "intents": [
+        "fight"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "reach",
+      "after": [
+        12,
+        20
+      ],
+      "requires": {
+        "states": [
+          "standing",
+          "hands_up"
+        ],
+        "maxCompliance": 55
+      }
+    }
+  ],
+  "reachItem": {
+    "fight": "knife",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, check on a man at {address}. Caller says he's crying by the path and holding something sharp. He may be the missing person from last night, Daniel, thirty-four."
+    },
+    {
+      "at": 35,
+      "text": "Unit 12, his sister says he has never been violent. He likes to be called Danny."
+    }
+  ],
+  "commandText": {
+    "calm": "Danny, I'm not here to hurt you. Take a breath with me. Nobody is in trouble.",
+    "explain": "My name is Officer Reyes. Your family is worried about you. I just want to make sure you're safe.",
+    "ems": "Dispatch, Unit 12, start E.M.S. and the crisis team to my location. Male in crisis, conscious."
+  },
+  "lines": {
+    "agit": [
+      "Just leave me alone. Please.",
+      "Everyone would be better off.",
+      "I can't do this anymore.",
+      "Don't come any closer!",
+      "Did my sister send you?"
+    ],
+    "gunOut": [
+      "Go ahead. Do it.",
+      "Put that away! Please!"
+    ],
+    "reach": [
+      "I've got something in my pocket. Don't..."
+    ],
+    "recording": [
+      "I just want to call my mom."
+    ],
+    "yelled": [
+      "Stop yelling at me!"
+    ],
+    "calmOk": [
+      "Okay... okay. I'm breathing."
+    ],
+    "calmMeh": [
+      "You don't care. Nobody does."
+    ],
+    "explainOk": [
+      "She's worried? ...She really said that?"
+    ],
+    "explainNo": [
+      "They don't want me home."
+    ]
+  },
+  "talk": [
+    "calm",
+    "explain",
+    "weapons"
+  ],
+  "radio": [
+    "backup",
+    "ems"
+  ],
+  "civilians": [
+    {
+      "id": "jogger",
+      "name": "Jogger",
+      "start": "callerStart",
+      "exit": "callerExit",
+      "odds": {
+        "calm": 0.5,
+        "freeze": 0.3,
+        "film": 0.2
+      },
+      "asHappened": "calm",
+      "say": [
+        "He's been sitting there for twenty minutes.",
+        "I think he's got a blade.",
+        "Is he going to be okay?"
+      ],
+      "look": {
+        "skin": 13738110,
+        "top": 13650474,
+        "bottom": 2369068,
+        "hair": 3876376
+      }
+    }
+  ],
+  "objectives": [
+    {
+      "id": "talk",
+      "text": "Talk to him",
+      "done": {
+        "event": "cmd",
+        "where": {
+          "group": "talk"
+        }
+      }
+    },
+    {
+      "id": "jogger",
+      "text": "Send the jogger away",
+      "optional": true,
+      "done": {
+        "event": "civilianLeft",
+        "where": {
+          "id": "jogger"
+        }
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "jogger"
+        }
+      }
+    },
+    {
+      "id": "safe",
+      "text": "Keep him alive and detain him for an evaluation",
+      "done": {
+        "event": "cuffed"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ems",
+      "text": "Call E.M.S. and the crisis team",
+      "optional": true,
+      "done": {
+        "event": "cmd",
+        "where": {
+          "id": "ems"
+        }
+      }
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "arrive",
+      "when": {
+        "after": 2.5
+      },
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, on scene at the park. I see him."
+          }
+        }
+      ]
+    },
+    {
+      "id": "counselor",
+      "when": {
+        "all": [
+          {
+            "after": 120
+          },
+          {
+            "not": {
+              "event": "end"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "radio": "Unit 12, the crisis counselor is five minutes out."
+        }
+      ]
+    }
+  ],
+  "intro": "Harlow County Police Department. Critical incident briefing. On November 27th, at approximately 6:48 a.m., an officer responded to Millbrook Park after a caller reported a man in distress holding a sharp object. The following video was captured by the officer's body-worn camera. It may contain disturbing content."
+}
