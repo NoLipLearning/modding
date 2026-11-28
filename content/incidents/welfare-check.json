@@ -93,6 +93,35 @@
       "Is that you, Danny?",
       "What day is it? I think I fell.",
       "Please... could I have some water?"
+    ],
+    "gunOut": [
+      "Oh! Oh my. Please don't."
+    ],
+    "reach": [
+      "I'm just... getting my glasses."
+    ],
+    "recording": [
+      "Is that a camera? Am I on television?"
+    ],
+    "stall": [
+      "I can't get up. My hip..."
+    ],
+    "yelled": [
+      "No need to shout, dear. I can hear you."
+    ],
+    "calmOk": [
+      "I'm alright. Just a bit shaky.",
+      "Thank you. Thank you for coming."
+    ],
+    "calmMeh": [
+      "I'm not upset. I'm just tired."
+    ],
+    "explainOk": [
+      "Mrs. Park next door? That's kind of her.",
+      "Two days? Has it been that long?"
+    ],
+    "explainNo": [
+      "I don't need anyone fussing over me."
     ]
   },
   "talk": [
@@ -278,5 +307,7 @@
       ]
     }
   ],
-  "intro": "Harlow County Police Department. Critical incident briefing. On November 25th, at approximately 9:36 p.m., an officer responded to a welfare check at the Alder Court apartments. A neighbor had not seen the elderly resident of apartment 3B in two days. The following video was captured by the officer's body-worn camera."
+  "grading": {"procedure":{"explain":false,"weapons":false,"search":false},"wording":{"resolved":"Got him medical help without force"},"goodEndings":["aided","ems"],"extras":[{"event":"cmd","where":{"id":"ems"},"absent":true,"text":"Never called E.M.S.","pts":-10}]},
+  "intro": "Harlow County Police Department. Critical incident briefing. On November 25th, at approximately 9:36 p.m., an officer responded to a welfare check at the Alder Court apartments. A neighbor had not seen the elderly resident of apartment 3B in two days. The following video was captured by the officer's body-worn camera.",
+  "place": "12 Alder Court"
 }

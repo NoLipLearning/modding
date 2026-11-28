@@ -248,6 +248,8 @@ export function parseBeatSheet(md: string): BeatSheetResult {
   });
   if (!objectives.length) notes.push('No objectives: the HUD shows none and the review grades none.');
 
+  const grading = gradingFrom(items(parts.get('grading')), errors);
+
   const incident: Record<string, unknown> = {
     id,
     title: title ?? '',
@@ -267,6 +269,7 @@ export function parseBeatSheet(md: string): BeatSheetResult {
     ...(civilians.length ? { civilians } : {}),
     ...(objectives.length ? { objectives: objectives.filter(Boolean) } : {}),
     ...(triggers.length ? { triggers } : {}),
+    ...(grading ? { grading } : {}),
     intro: kv.get('intro') ?? '',
   };
   if (!kv.has('intro')) errors.push('missing "intro:" line (the incident video\'s opening narration)');
@@ -276,6 +279,53 @@ export function parseBeatSheet(md: string): BeatSheetResult {
   if (!parsed.success)
     for (const i of parsed.error.issues) errors.push(`${i.path.join('.') || 'incident'}: ${i.message}`);
   return { incident, notes, errors: [...new Set(errors)] };
+}
+
+/**
+ * The optional "## Grading" section: `skip: search, weapons`, `endings: cuffed, aided`,
+ * `wording: explained = Explained why you were there`, `bonus: cmd id=ems | Called E.M.S. | 4`
+ * (an event, an optional field=value, the review line, the points; `penalty:` works the same,
+ * and `absent` after the event means "when it never happened").
+ */
+function gradingFrom(lines: string[], errors: string[]): Record<string, unknown> | undefined {
+  const g: Record<string, unknown> = {};
+  const list = (v: string) => v.split(/[\s,]+/).filter(Boolean);
+  for (const l of lines) {
+    const m = /^(skip|endings|wording|bonus|penalty)\s*:\s*(.+)$/.exec(l);
+    if (!m) {
+      errors.push(`grading line "${l}" must start with skip, endings, wording, bonus or penalty`);
+      continue;
+    }
+    const [, key, val] = m as unknown as [string, string, string];
+    if (key === 'skip')
+      g.procedure = { ...(g.procedure as object), ...Object.fromEntries(list(val).map((k) => [k, false])) };
+    else if (key === 'endings') g.goodEndings = list(val);
+    else if (key === 'wording') {
+      const w = /^(\w+)\s*=\s*(.+)$/.exec(val);
+      if (w) g.wording = { ...(g.wording as object), [w[1]!]: w[2]!.trim() };
+      else errors.push(`grading wording "${val}" needs "item = text"`);
+    } else {
+      const [what, text, pts] = val.split('|').map((x) => x.trim());
+      const [event, ...rest] = list(what ?? '');
+      const n = Number(pts);
+      if (!event || !text || !Number.isFinite(n)) {
+        errors.push(`grading ${key} "${val}" needs "event | text | points"`);
+        continue;
+      }
+      const where = Object.fromEntries(
+        rest.filter((r) => r.includes('=')).map((r) => r.split('=') as [string, string]),
+      );
+      g.extras ??= [] as unknown[];
+      (g.extras as unknown[]).push({
+        event,
+        ...(Object.keys(where).length ? { where } : {}),
+        ...(rest.includes('absent') ? { absent: true } : {}),
+        text,
+        pts: key === 'penalty' ? -Math.abs(n) : Math.abs(n),
+      });
+    }
+  }
+  return Object.keys(g).length ? g : undefined;
 }
 
 /** The draft as an incident, once it has no errors. */

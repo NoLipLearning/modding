@@ -1,66 +1,256 @@
-import type { Grade, Shift } from '@ci/sim';
+import { computeReview, type Grade, type Review, type Shift } from '@ci/sim';
 
 /** One finished call, as kept in the save. */
 export type RunRecord = { incidentId: string; score: number; grade: Grade; outcome: string; at: number };
+/** One finished Patrol Shift. */
+export type ShiftRecord = {
+  at: number;
+  /** Shift length in seconds. */
+  duration: number;
+  /** Calls run to the end. */
+  calls: number;
+  grades: Grade[];
+  /** Average score of its calls (0 when none were run). */
+  score: number;
+};
+/** Totals over every call and shift played. */
+export type Career = {
+  calls: number;
+  shifts: number;
+  arrests: number;
+  shotsFired: number;
+  hits: number;
+  /** Shots fired without a deadly threat. */
+  unjustifiedShots: number;
+  suspectsKilled: number;
+  officersDown: number;
+  /** Best run per call. */
+  best: Record<string, RunRecord>;
+};
+/** Room for the campaign: free-form so it can grow without a new save version. */
+export type Campaign = {
+  progress: Record<string, unknown>;
+  unlocked: string[];
+  flags: Record<string, boolean | number | string>;
+};
 /** Player progress. Versioned so later builds can upgrade old saves instead of wiping them. */
 export type SaveData = {
-  version: 1;
-  runs: number;
-  best: Record<string, RunRecord>;
+  version: 2;
+  /** Created 0 = not known yet (set on the first finished call). Play time in seconds. */
+  profile: { name: string; created: number; playTime: number };
+  career: Career;
   /** Newest first, at most HISTORY entries. */
   history: RunRecord[];
+  /** Newest first, at most HISTORY entries. */
+  shifts: ShiftRecord[];
+  campaign: Campaign;
+  /** Tips the player has seen, by id. */
+  tutorials: Record<string, boolean>;
 };
 
 export const HISTORY = 20;
-const KEY = 'ci-save-v1';
-export const emptySave = (): SaveData => ({ version: 1, runs: 0, best: {}, history: [] });
+const KEY = 'ci-save-v2';
+const V1_KEY = 'ci-save-v1';
+
+const emptyCareer = (): Career => ({
+  calls: 0,
+  shifts: 0,
+  arrests: 0,
+  shotsFired: 0,
+  hits: 0,
+  unjustifiedShots: 0,
+  suspectsKilled: 0,
+  officersDown: 0,
+  best: {},
+});
+export const emptySave = (): SaveData => ({
+  version: 2,
+  profile: { name: '', created: 0, playTime: 0 },
+  career: emptyCareer(),
+  history: [],
+  shifts: [],
+  campaign: { progress: {}, unlocked: [], flags: {} },
+  tutorials: {},
+});
 
 const GRADES = ['S', 'A', 'B', 'C', 'D', 'F'];
+const isGrade = (g: unknown): g is Grade => GRADES.includes(g as string);
+const isObj = (o: unknown): o is Record<string, unknown> => !!o && typeof o === 'object' && !Array.isArray(o);
+/** A count: whole and not negative, else 0. */
+const count = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0);
+const amount = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : 0);
 const isRun = (r: unknown): r is RunRecord => {
   const o = r as Partial<RunRecord> | null;
   return (
     !!o &&
     typeof o.incidentId === 'string' &&
     typeof o.score === 'number' &&
-    GRADES.includes(o.grade as string) &&
+    isGrade(o.grade) &&
     typeof o.outcome === 'string' &&
     typeof o.at === 'number'
   );
 };
+const isShift = (r: unknown): r is ShiftRecord => {
+  const o = r as Partial<ShiftRecord> | null;
+  return (
+    !!o &&
+    typeof o.at === 'number' &&
+    typeof o.duration === 'number' &&
+    typeof o.calls === 'number' &&
+    typeof o.score === 'number' &&
+    Array.isArray(o.grades) &&
+    o.grades.every(isGrade)
+  );
+};
+const bestOf = (b: unknown): Record<string, RunRecord> => {
+  const best: Record<string, RunRecord> = {};
+  for (const [k, v] of Object.entries(isObj(b) ? b : {})) if (isRun(v)) best[k] = v;
+  return best;
+};
+const runsOf = (h: unknown) => (Array.isArray(h) ? h : []).filter(isRun).slice(0, HISTORY);
+
+/** A v1 save kept only run count, best per call and recent runs: carry those over. */
+function fromV1(o: Record<string, unknown>): SaveData {
+  const s = emptySave();
+  s.career.calls = count(o.runs);
+  s.career.best = bestOf(o.best);
+  s.history = runsOf(o.history);
+  const times = [...s.history, ...Object.values(s.career.best)].map((r) => r.at).filter((t) => t > 0);
+  s.profile.created = times.length ? Math.min(...times) : 0;
+  return s;
+}
 
 /** Reads a save of any known version; anything unreadable starts fresh rather than crashing. */
 export function parseSave(raw: unknown): SaveData {
-  const o = raw as Partial<SaveData> | null;
-  if (!o || o.version !== 1) return emptySave();
-  const best: Record<string, RunRecord> = {};
-  for (const [k, v] of Object.entries(o.best ?? {})) if (isRun(v)) best[k] = v;
+  if (!isObj(raw)) return emptySave();
+  if (raw.version === 1) return fromV1(raw);
+  if (raw.version !== 2) return emptySave();
+  const p = isObj(raw.profile) ? raw.profile : {};
+  const c = isObj(raw.career) ? raw.career : {};
+  const camp = isObj(raw.campaign) ? raw.campaign : {};
+  const flags: Campaign['flags'] = {};
+  for (const [k, v] of Object.entries(isObj(camp.flags) ? camp.flags : {}))
+    if (typeof v === 'boolean' || typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v)))
+      flags[k] = v;
+  const tutorials: Record<string, boolean> = {};
+  for (const [k, v] of Object.entries(isObj(raw.tutorials) ? raw.tutorials : {}))
+    if (typeof v === 'boolean') tutorials[k] = v;
   return {
-    version: 1,
-    runs: typeof o.runs === 'number' && o.runs >= 0 ? Math.floor(o.runs) : 0,
-    best,
-    history: (Array.isArray(o.history) ? o.history : []).filter(isRun).slice(0, HISTORY),
+    version: 2,
+    profile: {
+      name: typeof p.name === 'string' ? p.name.slice(0, 40) : '',
+      created: amount(p.created),
+      playTime: amount(p.playTime),
+    },
+    career: {
+      calls: count(c.calls),
+      shifts: count(c.shifts),
+      arrests: count(c.arrests),
+      shotsFired: count(c.shotsFired),
+      hits: count(c.hits),
+      unjustifiedShots: count(c.unjustifiedShots),
+      suspectsKilled: count(c.suspectsKilled),
+      officersDown: count(c.officersDown),
+      best: bestOf(c.best),
+    },
+    history: runsOf(raw.history),
+    shifts: (Array.isArray(raw.shifts) ? raw.shifts : []).filter(isShift).slice(0, HISTORY),
+    campaign: {
+      progress: isObj(camp.progress) ? camp.progress : {},
+      unlocked: (Array.isArray(camp.unlocked) ? camp.unlocked : []).filter(
+        (u): u is string => typeof u === 'string',
+      ),
+      flags,
+    },
+    tutorials,
   };
 }
 
-/** Adds a finished call. Returns the new save and whether it beat the previous best. Pure. */
-export function recordRun(save: SaveData, run: RunRecord): { save: SaveData; newBest: boolean } {
-  const prev = save.best[run.incidentId];
+/**
+ * Adds a finished call. With its review the career totals (arrests, shots, officers down) and
+ * play time count it too. Returns the new save and whether it beat the previous best. Pure.
+ */
+export function recordRun(
+  save: SaveData,
+  run: RunRecord,
+  review?: Review,
+  opts: { countTime?: boolean } = {},
+): { save: SaveData; newBest: boolean } {
+  const prev = save.career.best[run.incidentId];
   const newBest = !prev || run.score > prev.score;
+  const c = save.career;
+  const r = review;
   return {
     newBest,
     save: {
-      version: 1,
-      runs: save.runs + 1,
-      best: newBest ? { ...save.best, [run.incidentId]: run } : save.best,
+      ...save,
+      profile: {
+        ...save.profile,
+        created: save.profile.created || run.at,
+        playTime: save.profile.playTime + (r && opts.countTime !== false ? r.duration : 0),
+      },
+      career: {
+        ...c,
+        calls: c.calls + 1,
+        arrests: c.arrests + (r?.cuffed ? 1 : 0),
+        shotsFired: c.shotsFired + (r?.shots ?? 0),
+        hits: c.hits + (r?.hits ?? 0),
+        unjustifiedShots: c.unjustifiedShots + (r?.unjustified ?? 0),
+        suspectsKilled: c.suspectsKilled + (r?.dead ? 1 : 0),
+        officersDown: c.officersDown + (r?.officerDown ? 1 : 0),
+        best: newBest ? { ...c.best, [run.incidentId]: run } : c.best,
+      },
       history: [run, ...save.history].slice(0, HISTORY),
     },
   };
 }
 
+/** Adds a finished Patrol Shift: each call it ran, the shift itself, and its length. Pure. */
+export function recordShift(save: SaveData, shift: Shift, at: number): SaveData {
+  const done = shift.calls.filter((c) => c.result);
+  for (const c of done) {
+    const review = c.recording ? computeReview(c.recording) : undefined;
+    // The shift's own length covers the time on its calls.
+    save = recordRun(save, { incidentId: c.incidentId, ...c.result!, at }, review, { countTime: false }).save;
+  }
+  const scores = done.map((c) => c.result!.score);
+  const rec: ShiftRecord = {
+    at,
+    duration: shift.t,
+    calls: done.length,
+    grades: done.map((c) => c.result!.grade),
+    score: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0,
+  };
+  return {
+    ...save,
+    profile: {
+      ...save.profile,
+      created: save.profile.created || at,
+      playTime: save.profile.playTime + shift.t,
+    },
+    career: { ...save.career, shifts: save.career.shifts + 1 },
+    shifts: [rec, ...save.shifts].slice(0, HISTORY),
+  };
+}
+
+/** The save as a file's text. */
+export const exportSave = (s: SaveData): string => JSON.stringify(s, null, 2);
+
+/** Reads an exported save file; null when it isn't one (so an import never wipes progress). */
+export function importSave(text: string): SaveData | null {
+  try {
+    const raw: unknown = JSON.parse(text);
+    return isObj(raw) && (raw.version === 1 || raw.version === 2) ? parseSave(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Storage can be missing or throw (private windows, blocked storage), so every access is guarded. */
 export function loadSave(): SaveData {
   try {
-    return parseSave(JSON.parse(localStorage.getItem(KEY) ?? 'null'));
+    const v2 = localStorage.getItem(KEY);
+    return parseSave(JSON.parse(v2 ?? localStorage.getItem(V1_KEY) ?? 'null'));
   } catch {
     return emptySave();
   }
@@ -74,17 +264,25 @@ export function writeSave(s: SaveData): void {
   }
 }
 
-/** Adds every call a Patrol Shift ran. Pure. */
-export function recordShift(save: SaveData, shift: Shift, at: number): SaveData {
-  for (const c of shift.calls)
-    if (c.result) save = recordRun(save, { incidentId: c.incidentId, ...c.result, at }).save;
-  return save;
+/** Wipes all progress, old-format save included. */
+export function resetSave(): SaveData {
+  try {
+    localStorage.removeItem(V1_KEY);
+  } catch {
+    /* storage blocked */
+  }
+  const s = emptySave();
+  writeSave(s);
+  return s;
 }
 
-/** The menu's career line: calls run, and the best grade on the selected call. */
+/** The menu's career line: calls and shifts run, and the best grade on the selected call. */
 export function careerText(save: SaveData, incidentId: string): string {
-  const b = save.best[incidentId];
-  return b
-    ? `Calls run: ${save.runs} · Best on this call: ${b.grade} (${b.score})`
-    : `Calls run: ${save.runs}`;
+  const c = save.career;
+  const parts = [`Calls run: ${c.calls}`];
+  if (c.shifts) parts.push(`Shifts: ${c.shifts}`);
+  if (c.arrests) parts.push(`Arrests: ${c.arrests}`);
+  const b = c.best[incidentId];
+  if (b) parts.push(`Best on this call: ${b.grade} (${b.score})`);
+  return parts.join(' · ');
 }
