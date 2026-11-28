@@ -79,6 +79,11 @@ export function playClip(
   text: string,
   voice: VoiceId,
   volume: number,
+  /**
+   * For a voice placed in the world: the low-pass cutoff in Hz when heard through a wall (0 = clear).
+   * Left out, the officer's own voice stays dry.
+   */
+  muffle?: number,
 ): { seconds: number; stop: () => void } | null {
   const g = audioGraph();
   if (!g) return null;
@@ -94,7 +99,14 @@ export function playClip(
   const base = Math.max(0, Math.min(1.5, volume * getVolumes().voice));
   const radio = voice === 'dispatch';
   gain.gain.value = radio ? base * radioDuck : base;
-  src.connect(gain).connect(radio ? g.radio : g.sfx);
+  // The officer's own voice stays dry (no room reverb); everyone else sits in the room's space.
+  const dest = radio ? g.radio : voice === 'officer' && muffle === undefined ? g.dry : g.sfx;
+  if (muffle) {
+    const lp = g.ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = muffle;
+    src.connect(lp).connect(gain).connect(dest);
+  } else src.connect(gain).connect(dest);
   if (radio) radioGains.set(gain, base);
   src.onended = () => {
     playing.delete(src);
