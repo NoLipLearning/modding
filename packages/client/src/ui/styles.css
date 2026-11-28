@@ -1100,3 +1100,11 @@ input[type='text'] {
     opacity: 0.3;
   }
 }
+.saveBtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.saveBtns .btn2 {
+  flex: 1 1 auto;
+}

@@ -57,8 +57,10 @@ test('finished calls are saved: the review shows the best and the menu counts ru
   await arrest(page);
   await expect(page.locator('#bestLine')).toContainText(/Best|New best/);
   await page.screenshot({ path: 'test-results/review-best.png' });
-  const save = await page.evaluate(() => (window.__ci as unknown as { save(): { runs: number } }).save());
-  expect(save.runs).toBe(2);
+  const save = await page.evaluate(() =>
+    (window.__ci as unknown as { save(): { career: { calls: number } } }).save(),
+  );
+  expect(save.career.calls).toBe(2);
   await page.reload();
   await expect(page.locator('#careerLine')).toContainText('Calls run: 2');
   expect(errors).toEqual([]);
