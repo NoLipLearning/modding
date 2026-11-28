@@ -328,6 +328,6 @@
     }
   ],
   "grading": {"procedure":{"search":false},"wording":{"explained":"Explained why you were there","resolved":"Resolved without force"},"goodEndings":["cuffed","aided","ems","talked"],"extras":[{"event":"cmd","where":{"id":"ems"},"text":"Called E.M.S. and the crisis team","pts":4},{"event":"tased","text":"Tased a man in crisis","pts":-10}]},
-  "intro": "Harlow County Police Department. Critical incident briefing. On November 27th, at approximately 6:48 a.m., an officer responded to Millbrook Park after a caller reported a man in distress holding a sharp object. The following video was captured by the officer's body-worn camera. It may contain disturbing content.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On November 27th, at approximately 6:48 a.m., an officer responded to Millbrook Park after a caller reported a man in distress holding a sharp object. The following video was captured by the officer's body-worn camera. It may contain disturbing content.",
   "place": "Millbrook Park"
 }

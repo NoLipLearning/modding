@@ -23,7 +23,7 @@ export function showReview(r: Review, h: ReviewHandlers, best?: BestNote): void 
   const outcome = el('div', 'outcome');
   const left = el('div');
   left.append(
-    el('div', 'eyebrow', `Call cleared · ${clockStr(r.duration, false, r.clock)} · Harlow County PD`),
+    el('div', 'eyebrow', `Call cleared · ${clockStr(r.duration, false, r.clock)} · Paid Leave PD`),
     el('h1', '', r.outcome),
   );
   left.append(el('span', `verdict v-${r.verdict.tone}`, r.verdict.text));

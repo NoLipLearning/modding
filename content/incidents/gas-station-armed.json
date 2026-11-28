@@ -299,7 +299,7 @@
     }
   ],
   "grading": {"wording":{"explained":"Explained why you were detaining him","notExplained":"Never explained why he was being detained"}},
-  "intro": "\"Harlow County Police Department. Critical incident briefing. ...\"",
+  "intro": "\"Paid Leave Police Department. Critical incident briefing. ...\"",
   "place": "Quik Fuel on Alder Street",
   "commandText": {
     "explain": "Sir, the clerk called us. Put the gun down and let's talk about this."

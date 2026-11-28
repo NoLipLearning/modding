@@ -264,7 +264,7 @@
         {
           "say": {
             "who": "officer",
-            "text": "Harlow police! Welfare check! Is anyone home?"
+            "text": "Paid Leave Police! Welfare check! Is anyone home?"
           }
         },
         {
@@ -329,6 +329,6 @@
     }
   ],
   "grading": {"procedure":{"explain":false,"weapons":false,"search":false},"wording":{"resolved":"Got him medical help without force"},"goodEndings":["aided","ems"],"extras":[{"event":"cmd","where":{"id":"ems"},"absent":true,"text":"Never called E.M.S.","pts":-10}]},
-  "intro": "Harlow County Police Department. Critical incident briefing. On November 25th, at approximately 9:36 p.m., an officer responded to a welfare check at the Alder Court apartments. A neighbor had not seen the elderly resident of apartment 3B in two days. The following video was captured by the officer's body-worn camera.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On November 25th, at approximately 9:36 p.m., an officer responded to a welfare check at the Alder Court apartments. A neighbor had not seen the elderly resident of apartment 3B in two days. The following video was captured by the officer's body-worn camera.",
   "place": "12 Alder Court"
 }
