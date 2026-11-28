@@ -322,6 +322,8 @@ export const IncidentSchema = z.object({
   mission: z.number().int().positive(),
   /** The kind of place the call needs; any level site tagged with it can host the call. */
   site: z.object({ kind: z.string() }),
+  /** Where the call is, as the officer says it on the radio ("Route 9", "Alder Court 3B"). */
+  place: z.string().optional(),
   /** Local time the call starts, "HH:MM:SS", for the camera clock and narration (default 02:14:07). */
   clock: z
     .string()
@@ -391,7 +393,9 @@ export const IncidentSchema = z.object({
   /** Questions and radio calls offered on the wheel for this call (default: all). */
   /** What the officer says for a wheel command on this call, by command id (others keep their usual words). */
   commandText: z.record(z.string(), z.string()).optional(),
-  /** The suspect's lines for this call, by moment (any left out use the traffic-stop lines). */
+  /** What dispatch says back for a radio call, where this call has its own answer (plate, plateLie). */
+  radioText: z.partialRecord(z.enum(['plate', 'plateLie']), z.string()).optional(),
+  /** The suspect's lines for this call, by moment (any left out use the traffic-stop lines on the traffic stop, plain ones elsewhere). */
   lines: z
     .partialRecord(
       z.enum([
