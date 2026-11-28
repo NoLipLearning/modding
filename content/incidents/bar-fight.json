@@ -433,6 +433,6 @@
     }
   ],
   "grading": {"wording":{"explained":"Explained why you were there","notExplained":"Never explained why you were there"},"extras":[{"event":"cmd","where":{"id":"ems"},"text":"Called E.M.S. for the injured man","pts":3}]},
-  "intro": "Harlow County Police Department. Critical incident briefing. On November 28th, at approximately 1:12 a.m., an officer responded to a report of a fight in progress at The Anchor bar on Main Street. The following video was captured by the officer's body-worn camera. It contains graphic content.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On November 28th, at approximately 1:12 a.m., an officer responded to a report of a fight in progress at The Anchor bar on Main Street. The following video was captured by the officer's body-worn camera. It contains graphic content.",
   "place": "The Anchor, 216 Main St"
 }

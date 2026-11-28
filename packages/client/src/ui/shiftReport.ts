@@ -32,7 +32,7 @@ export function showShiftReport(shift: Shift, h: ShiftReportHandlers): void {
   const outcome = el('div', 'outcome');
   const left = el('div');
   left.append(
-    el('div', 'eyebrow', `Patrol shift · ${mmss(shift.t)} · Harlow County PD`),
+    el('div', 'eyebrow', `Patrol shift · ${mmss(shift.t)} · Paid Leave PD`),
     el('h1', '', shift.endReason === 'End of shift.' ? 'Shift over' : shift.endReason.replace(/\.$/, '')),
   );
   const grade = el('div', 'grade', done.length ? String(avg) : '—');

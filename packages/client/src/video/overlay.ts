@@ -141,7 +141,7 @@ function titleCard(ctx: CanvasRenderingContext2D, faceBlur: boolean, caption: st
   ctx.fillStyle = '#04060b';
   ctx.fillRect(0, 0, W, H);
   drawSeal(ctx, W / 2, 190, 70);
-  txt(ctx, 'HARLOW COUNTY POLICE DEPARTMENT', W / 2, 315, 34, '#f2f2f2', 'center', DISPLAY, '700');
+  txt(ctx, 'PAID LEAVE POLICE DEPARTMENT', W / 2, 315, 34, '#f2f2f2', 'center', DISPLAY, '700');
   txt(ctx, 'CRITICAL INCIDENT BRIEFING', W / 2, 352, 22, SEAL_GOLD, 'center', DISPLAY);
   txt(ctx, caption, W / 2, 400, 18, '#cfd3da', 'center', '"Barlow",sans-serif', '500');
   ctx.strokeStyle = '#ff5a4f';
@@ -181,7 +181,7 @@ function dispatchCard(ctx: CanvasRenderingContext2D, s: OverlayState): void {
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, W, H);
   const lines = s.plan.dispatch?.lines ?? [];
-  txt(ctx, 'HARLOW COUNTY DISPATCH', W / 2, 120, 26, '#f2f2f2', 'center', DISPLAY, '700');
+  txt(ctx, 'PAID LEAVE DISPATCH', W / 2, 120, 26, '#f2f2f2', 'center', DISPLAY, '700');
   txt(
     ctx,
     `RADIO TRAFFIC · CH 2 · ${clockStr(0, false, s.plan.clock)}`,
