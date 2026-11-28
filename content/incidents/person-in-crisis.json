@@ -154,6 +154,9 @@
     ],
     "explainNo": [
       "They don't want me home."
+    ],
+    "stall": [
+      "I can't move. I can't..."
     ]
   },
   "talk": [
@@ -302,5 +305,6 @@
       ]
     }
   ],
-  "intro": "Harlow County Police Department. Critical incident briefing. On November 27th, at approximately 6:48 a.m., an officer responded to Millbrook Park after a caller reported a man in distress holding a sharp object. The following video was captured by the officer's body-worn camera. It may contain disturbing content."
+  "intro": "Harlow County Police Department. Critical incident briefing. On November 27th, at approximately 6:48 a.m., an officer responded to Millbrook Park after a caller reported a man in distress holding a sharp object. The following video was captured by the officer's body-worn camera. It may contain disturbing content.",
+  "place": "Millbrook Park"
 }

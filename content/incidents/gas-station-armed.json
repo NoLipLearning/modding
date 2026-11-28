@@ -99,7 +99,44 @@
   ],
   "lines": {
     "agit": [
-      "Back up! I'm not doing this!"
+      "Back up! I'm not doing this!",
+      "Stay away from me!",
+      "You don't know what I've been through!"
+    ],
+    "gunOut": [
+      "Whoa! Put that down!",
+      "You're gonna shoot me?!"
+    ],
+    "reach": [
+      "Don't move! I'm just—",
+      "Back off, I mean it!"
+    ],
+    "recording": [
+      "I'm not going back. I'm not."
+    ],
+    "stall": [
+      "I'm not going anywhere.",
+      "Stay where you are!"
+    ],
+    "yelled": [
+      "Stop yelling at me!",
+      "I can't think with you screaming!"
+    ],
+    "calmOk": [
+      "Okay... okay. I hear you.",
+      "Alright. I'm trying."
+    ],
+    "calmMeh": [
+      "Don't tell me to calm down.",
+      "You don't get it."
+    ],
+    "explainOk": [
+      "I just needed the money. I wasn't gonna hurt anybody.",
+      "Okay. Okay, I'll put it down."
+    ],
+    "explainNo": [
+      "The clerk's lying!",
+      "I never pointed it at anyone!"
     ]
   },
   "talk": [
@@ -247,5 +284,9 @@
       ]
     }
   ],
-  "intro": "\"Harlow County Police Department. Critical incident briefing. ...\""
+  "intro": "\"Harlow County Police Department. Critical incident briefing. ...\"",
+  "place": "Quik Fuel on Alder Street",
+  "commandText": {
+    "explain": "Sir, the clerk called us. Put the gun down and let's talk about this."
+  }
 }
