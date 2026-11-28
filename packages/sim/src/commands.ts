@@ -35,11 +35,15 @@ export const COMMANDS: Record<CommandId, CommandInfo> = {
   weapons: { group: 'talk', label: 'Any weapons?', text: 'Do you have any weapons on you?' },
   whose: { group: 'talk', label: 'Whose car?', text: 'Whose car is this?' },
   calm: { group: 'talk', label: 'Calm down', text: "Hey. Calm down, talk to me. Nobody's getting hurt." },
-  explain: { group: 'talk', label: 'Explain', text: "You've got a warrant. That's why I stopped you." },
+  explain: {
+    group: 'talk',
+    label: 'Explain',
+    text: 'Police. I just need to talk to you and make sure everyone is okay.',
+  },
   arrest: { group: 'talk', label: 'Under arrest', text: "You're under arrest." },
   search: { group: 'restrain', label: 'Pat down', text: "I'm going to pat you down. Don't move." },
   cuff: { group: 'restrain', label: 'Handcuff', text: "I'm putting you in handcuffs." },
-  backup: { group: 'radio', label: 'Backup', text: 'Unit 12, requesting backup, Route 9.' },
+  backup: { group: 'radio', label: 'Backup', text: 'Unit 12, requesting backup at my location.' },
   plate: { group: 'radio', label: 'Run plate', text: 'Unit 12, run that plate again for me.' },
   ems: { group: 'radio', label: 'Request EMS', text: 'Unit 12, requesting E.M.S. to my location.' },
   shotsFired: { group: 'radio', label: 'Shots fired', text: 'Unit 12, shots fired! Shots fired!' },
@@ -102,7 +106,7 @@ export function issueCommand(world: World, id: CommandId): void {
   const said =
     id === 'drop' && d.knifeOut
       ? 'Drop the knife! Drop it now!'
-      : (world.incident.commandText?.[id] ?? info.text);
+      : (world.incident.commandText?.[id] ?? (id === 'backup' ? backupText(world) : info.text));
   // Saying it again right away comes out as a shout.
   const text = loud ? said.toUpperCase() : said;
   world.events.push({ t: world.t, type: 'cmd', id, text, group: info.group });
@@ -333,6 +337,12 @@ function restrain(world: World, id: CommandId): void {
   officerSay(world, found ? "Gun! He's got a gun in his waistband. I've got it." : "He's clear. No weapons.");
 }
 
+/** The backup call, naming the place this call is at. */
+function backupText(world: World): string {
+  const place = world.incident.place;
+  return place ? `Unit 12, requesting backup, ${place}.` : COMMANDS.backup.text;
+}
+
 function radioCall(world: World, id: CommandId): void {
   const p = world.proc;
   switch (id) {
@@ -346,13 +356,9 @@ function radioCall(world: World, id: CommandId): void {
         bump(world, 'panic', 20);
         radio(
           world,
-          'Unit 12, plate returns to Marcus Hale. Photo on file matches your driver. No cousin listed.',
+          world.incident.radioText?.plateLie ?? 'Unit 12, that plate does not belong to this vehicle.',
         );
-      } else
-        radio(
-          world,
-          'Unit 12, plate returns to a gray sedan, registered owner Marcus Hale. Warrant confirmed.',
-        );
+      } else radio(world, world.incident.radioText?.plate ?? 'Unit 12, plate comes back clean. No warrants.');
       break;
     case 'ems':
       p.emsCalled = true;
@@ -362,7 +368,7 @@ function radioCall(world: World, id: CommandId): void {
       radio(
         world,
         world.events.some((e) => e.type === 'shot')
-          ? 'All units, shots fired, Route 9. Units responding code three.'
+          ? `All units, shots fired${world.incident.place ? `, ${world.incident.place}` : " at the officer's location"}. Units responding code three.`
           : 'Unit 12, confirm, shots fired? All units stand by.',
       );
       break;

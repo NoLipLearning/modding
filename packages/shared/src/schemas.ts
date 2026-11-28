@@ -315,6 +315,55 @@ export const CivilianSchema = z.object({
 });
 export type CivilianDef = z.infer<typeof CivilianSchema>;
 
+/** Ways a call can end well, for the "resolved without force" bonus (see `GradingSchema`). */
+export const GOOD_ENDINGS = ['cuffed', 'aided', 'ems', 'talked'] as const;
+/** The review lines whose wording a call can replace. */
+export const GRADING_WORDS = [
+  'explained',
+  'notExplained',
+  'weapons',
+  'searched',
+  'notSearched',
+  'resolved',
+] as const;
+/**
+ * How the review grades this call; the traffic-stop rubric applies to anything left out.
+ * A procedure item set to false is neither rewarded nor penalised.
+ */
+export const GradingSchema = z.object({
+  procedure: z
+    .object({
+      explain: z.boolean().optional(),
+      weapons: z.boolean().optional(),
+      search: z.boolean().optional(),
+    })
+    .strict()
+    .optional(),
+  /** Replacement review lines (default: the traffic-stop wording). */
+  wording: z.partialRecord(z.enum(GRADING_WORDS), z.string()).optional(),
+  /**
+   * Endings that earn the no-force bonus, when no round was fired (default: cuffed). cuffed; aided
+   * (first aid given); ems (E.M.S. called); talked (the call was cleared with no force, no escape
+   * and nobody hurt).
+   */
+  goodEndings: z.array(z.enum(GOOD_ENDINGS)).min(1).optional(),
+  /** Extra review lines: points when the event happened (or, with `absent`, when it never did). */
+  extras: z
+    .array(
+      z
+        .object({
+          event: z.enum(SIM_EVENT_TYPES),
+          where: z.record(z.string(), Prim).optional(),
+          absent: z.boolean().optional(),
+          text: z.string(),
+          pts: z.number().int().min(-50).max(50),
+        })
+        .strict(),
+    )
+    .optional(),
+});
+export type Grading = z.infer<typeof GradingSchema>;
+
 export const IncidentSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -322,6 +371,8 @@ export const IncidentSchema = z.object({
   mission: z.number().int().positive(),
   /** The kind of place the call needs; any level site tagged with it can host the call. */
   site: z.object({ kind: z.string() }),
+  /** Where the call is, as the officer says it on the radio ("Route 9", "Alder Court 3B"). */
+  place: z.string().optional(),
   /** Local time the call starts, "HH:MM:SS", for the camera clock and narration (default 02:14:07). */
   clock: z
     .string()
@@ -391,7 +442,9 @@ export const IncidentSchema = z.object({
   /** Questions and radio calls offered on the wheel for this call (default: all). */
   /** What the officer says for a wheel command on this call, by command id (others keep their usual words). */
   commandText: z.record(z.string(), z.string()).optional(),
-  /** The suspect's lines for this call, by moment (any left out use the traffic-stop lines). */
+  /** What dispatch says back for a radio call, where this call has its own answer (plate, plateLie). */
+  radioText: z.partialRecord(z.enum(['plate', 'plateLie']), z.string()).optional(),
+  /** The suspect's lines for this call, by moment (any left out use the traffic-stop lines on the traffic stop, plain ones elsewhere). */
   lines: z
     .partialRecord(
       z.enum([
@@ -418,6 +471,8 @@ export const IncidentSchema = z.object({
   objectives: z.array(ObjectiveSchema).optional(),
   /** Scripted reactions: when the condition first holds, run the actions once. */
   triggers: z.array(TriggerSchema).optional(),
+  /** How the review grades this call (default: the traffic-stop rubric). */
+  grading: GradingSchema.optional(),
   intro: z.string(),
 });
 

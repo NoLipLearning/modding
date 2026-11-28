@@ -10,7 +10,7 @@
     "rows": [
       {
         "k": "Time",
-        "v": "02:14 · Night shift"
+        "v": "02:14 \u00b7 Night shift"
       },
       {
         "k": "Location",
@@ -29,7 +29,7 @@
         "v": "You, Unit 12. Backup Unit 14 is about four minutes out."
       }
     ],
-    "caption": "Traffic stop · Route 9 at mile marker 14 · November 25, 2026, 02:14"
+    "caption": "Traffic stop \u00b7 Route 9 at mile marker 14 \u00b7 November 25, 2026, 02:14"
   },
   "roles": {
     "driver": {
@@ -207,5 +207,14 @@
       ]
     }
   ],
-  "intro": "Harlow County Police Department. Critical incident briefing. On November 25th, at approximately 2:14 a.m., an officer conducted a traffic stop on a gray sedan on Route 9. Dispatch advised that the registered owner had an active warrant for aggravated assault. The following video was captured by the officer's body-worn camera. It contains graphic content."
+  "intro": "Harlow County Police Department. Critical incident briefing. On November 25th, at approximately 2:14 a.m., an officer conducted a traffic stop on a gray sedan on Route 9. Dispatch advised that the registered owner had an active warrant for aggravated assault. The following video was captured by the officer's body-worn camera. It contains graphic content.",
+  "place": "Route 9",
+  "commandText": {
+    "explain": "You've got a warrant. That's why I stopped you.",
+    "backup": "Unit 12, requesting backup, Route 9."
+  },
+  "radioText": {
+    "plate": "Unit 12, plate returns to a gray sedan, registered owner Marcus Hale. Warrant confirmed.",
+    "plateLie": "Unit 12, plate returns to Marcus Hale. Photo on file matches your driver. No cousin listed."
+  }
 }

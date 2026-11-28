@@ -5,6 +5,17 @@ import { incidentFromBeatSheet, parseBeatSheet } from '../src/index';
 const template = readFileSync(new URL('../../../docs/beat-sheet-template.md', import.meta.url), 'utf8');
 
 describe('beat sheets', () => {
+  test('an optional Grading section becomes the incident grading block', () => {
+    expect(incidentFromBeatSheet(template).grading).toEqual({
+      procedure: { search: false },
+      goodEndings: ['cuffed', 'aided'],
+      wording: { explained: 'Explained why you were there' },
+      extras: [{ event: 'cmd', where: { id: 'ems' }, text: 'Called E.M.S.', pts: 4 }],
+    });
+    const bad = parseBeatSheet(template.replace('- skip: search', '- nonsense'));
+    expect(bad.errors.join()).toMatch(/grading line/);
+  });
+
   test('the template turns into a valid incident', () => {
     const r = parseBeatSheet(template);
     expect(r.errors).toEqual([]);
