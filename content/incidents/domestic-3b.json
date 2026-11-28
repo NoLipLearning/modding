@@ -142,39 +142,58 @@
       "We were just talking, man.",
       "Get out of my apartment!",
       "She's fine! Ask her!",
-      "You can't just walk in here!"
+      "You can't just walk in here!",
+      "It's a private matter!",
+      "Why are you even here?",
+      "Somebody's always calling the cops on us."
     ],
     "reach": [
       "Hold up—",
       "Wait, wait—",
       "Hang on!",
-      "Just let me—"
+      "Just let me—",
+      "Hold on, my keys—"
     ],
     "stall": [
       "I ain't going nowhere. This is my place.",
-      "Why? What did I do?"
+      "Why? What did I do?",
+      "I'm not stepping outside.",
+      "Talk to me right here."
     ],
     "explainOk": [
-      "Okay. Okay. Nobody's hurt. We were just yelling."
+      "Okay. Okay. Nobody's hurt. We were just yelling.",
+      "Alright. I'll go cool off.",
+      "Fine. Talk to her. She'll tell you."
     ],
     "explainNo": [
-      "Everybody's fine! You need to leave!"
+      "Everybody's fine! You need to leave!",
+      "She doesn't want you here either!",
+      "You've got it all wrong!"
     ],
     "recording": [
       "I'm recording this! You're in my house!",
-      "I know my rights!"
+      "I know my rights!",
+      "Say that again for the camera."
     ],
     "gunOut": [
-      "Whoa! Nobody needs a gun in here!"
+      "Whoa! Nobody needs a gun in here!",
+      "Put that away! It was just an argument!",
+      "Are you crazy? Not in here!"
     ],
     "yelled": [
-      "Don't yell at me in my own place!"
+      "Don't yell at me in my own place!",
+      "Stop shouting, the neighbors can hear!",
+      "Lower your voice, man."
     ],
     "calmOk": [
-      "Okay. Okay. We're done yelling."
+      "Okay. Okay. We're done yelling.",
+      "Alright. I'm sitting down.",
+      "Fine. Nobody's yelling now."
     ],
     "calmMeh": [
-      "I'm calm. Look, I'm calm."
+      "I'm calm. Look, I'm calm.",
+      "Whatever. Just make it quick.",
+      "I'm calm. She's the one yelling."
     ]
   },
   "civilians": [

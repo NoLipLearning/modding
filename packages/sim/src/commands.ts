@@ -1,6 +1,6 @@
 import { dist2d, type CommandGroup, type CommandId, type OrderId } from '@ci/shared';
 import { aimedAtDriver, driverSay, dropGun, dropPhone, setState, startExit } from './driver/actions';
-import { linesOf } from './driver/lines';
+import { freshLine } from './driver/lines';
 import { aggression, bump, moodFactor, SUBMITTING } from './driver/mood';
 import { fireTwist, hasTwist } from './driver/twists';
 import { radio } from './mission';
@@ -144,7 +144,7 @@ export function issueCommand(world: World, id: CommandId): void {
         d.stallOuts += 1;
         fireTwist(world, 'stall');
         bump(world, 'anger', 4);
-        driverSay(world, world.rng.pick(linesOf(world, 'stall')), true);
+        driverSay(world, freshLine(world, 'stall'), true);
         return;
       }
       return startExit(world);
@@ -232,7 +232,7 @@ function talk(world: World, id: CommandId): void {
   switch (id) {
     case 'license':
       if (mood.anger > 60) {
-        driverSay(world, world.rng.pick(linesOf(world, 'refuse')), true);
+        driverSay(world, freshLine(world, 'refuse'), true);
         follow(world, 'calm');
       } else if (d.intent === 'comply') {
         d.compliance += 6;
@@ -260,7 +260,7 @@ function talk(world: World, id: CommandId): void {
       break;
     case 'calm':
       if (recentlyYelled) {
-        driverSay(world, world.rng.pick(linesOf(world, 'yelled')), true);
+        driverSay(world, freshLine(world, 'yelled'), true);
         break;
       }
       p.deescalated += 1;
@@ -270,9 +270,7 @@ function talk(world: World, id: CommandId): void {
       d.compliance += 6;
       driverSay(
         world,
-        world.rng.pick(
-          d.intent === 'comply' || mood.anger < 30 ? linesOf(world, 'calmOk') : linesOf(world, 'calmMeh'),
-        ),
+        freshLine(world, d.intent === 'comply' || mood.anger < 30 ? 'calmOk' : 'calmMeh'),
         true,
       );
       break;
@@ -281,12 +279,12 @@ function talk(world: World, id: CommandId): void {
       if (d.intent === 'comply') {
         bump(world, 'anger', -8);
         bump(world, 'fear', 6);
-        driverSay(world, world.rng.pick(linesOf(world, 'explainOk')), true);
+        driverSay(world, freshLine(world, 'explainOk'), true);
         follow(world, 'arrest');
       } else {
         bump(world, 'panic', 10);
         bump(world, 'anger', -4);
-        driverSay(world, world.rng.pick(linesOf(world, 'explainNo')), true);
+        driverSay(world, freshLine(world, 'explainNo'), true);
         follow(world, 'calm');
       }
       break;

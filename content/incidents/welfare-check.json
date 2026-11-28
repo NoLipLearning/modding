@@ -92,36 +92,57 @@
       "My hip. I fell, and I can't get up.",
       "Is that you, Danny?",
       "What day is it? I think I fell.",
-      "Please... could I have some water?"
+      "Please... could I have some water?",
+      "I've been calling for help.",
+      "Is somebody there?",
+      "I don't want to be a bother."
     ],
     "gunOut": [
-      "Oh! Oh my. Please don't."
+      "Oh! Oh my. Please don't.",
+      "I'm just an old man!",
+      "Please, put that away."
     ],
     "reach": [
-      "I'm just... getting my glasses."
+      "I'm just... getting my glasses.",
+      "Let me find my glasses.",
+      "My pills are on the table."
     ],
     "recording": [
-      "Is that a camera? Am I on television?"
+      "Is that a camera? Am I on television?",
+      "My grandson does that with his phone.",
+      "I must look a mess."
     ],
     "stall": [
-      "I can't get up. My hip..."
+      "I can't get up. My hip...",
+      "Give me a moment, dear.",
+      "Don't rush me, please."
     ],
     "yelled": [
-      "No need to shout, dear. I can hear you."
+      "No need to shout, dear. I can hear you.",
+      "I'm a little hard of hearing, but not that bad.",
+      "Please, softer."
     ],
     "calmOk": [
       "I'm alright. Just a bit shaky.",
-      "Thank you. Thank you for coming."
+      "Thank you. Thank you for coming.",
+      "You're very kind.",
+      "Yes. I'll be fine now."
     ],
     "calmMeh": [
-      "I'm not upset. I'm just tired."
+      "I'm not upset. I'm just tired.",
+      "I don't need an ambulance.",
+      "I'm fine. Really."
     ],
     "explainOk": [
       "Mrs. Park next door? That's kind of her.",
-      "Two days? Has it been that long?"
+      "Two days? Has it been that long?",
+      "Alright. If you think it's best.",
+      "Okay. You can call them."
     ],
     "explainNo": [
-      "I don't need anyone fussing over me."
+      "I don't need anyone fussing over me.",
+      "I'm not going to any hospital.",
+      "My daughter worries too much."
     ]
   },
   "talk": [

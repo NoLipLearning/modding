@@ -112,34 +112,59 @@
       "You saw what he did? You saw it?",
       "I'm not done with him!",
       "Get out of my face, man!",
-      "He's lucky you showed up."
+      "He's lucky you showed up.",
+      "I was just having a drink!",
+      "Ask the bartender, he saw it!",
+      "Why is it always me?",
+      "He spilled my drink and got in my face!",
+      "Go talk to him, not me!"
     ],
     "gunOut": [
-      "Whoa, whoa! You gonna shoot me over a fight?"
+      "Whoa, whoa! You gonna shoot me over a fight?",
+      "Easy! It was just a fistfight!",
+      "Put it away, man, nobody's armed!"
     ],
     "reach": [
-      "You want some too?"
+      "You want some too?",
+      "Let me get my jacket.",
+      "My wallet, man, my wallet!",
+      "Hold on, my phone fell!"
     ],
     "recording": [
-      "Everybody's filming. Good. Film this!"
+      "Everybody's filming. Good. Film this!",
+      "Put that on the news, go ahead.",
+      "Somebody get this on video!"
     ],
     "yelled": [
-      "Don't yell at me, I didn't do nothing!"
+      "Don't yell at me, I didn't do nothing!",
+      "You don't gotta scream at me!",
+      "I can hear you fine, man!"
     ],
     "calmOk": [
-      "Alright... alright. I'm done."
+      "Alright... alright. I'm done.",
+      "Okay. I'm cool. I'm cool.",
+      "Fine. I'm sitting down.",
+      "Yeah, okay. I'm done fighting."
     ],
     "calmMeh": [
-      "Yeah, sure. Whatever."
+      "Yeah, sure. Whatever.",
+      "I'm calm, he's the problem.",
+      "Can I just go home?"
     ],
     "explainOk": [
-      "Fine. But he swung first."
+      "Fine. But he swung first.",
+      "Okay, okay. I'll tell you what happened.",
+      "Alright. I'll stay right here."
     ],
     "explainNo": [
-      "I know my rights!"
+      "I know my rights!",
+      "You're taking his side?",
+      "That's not how it went down!"
     ],
     "stall": [
-      "I'm not going anywhere. He's the one you want!"
+      "I'm not going anywhere. He's the one you want!",
+      "Why me? Go get him!",
+      "I'm staying right here, thanks."
     ]
   },
   "talk": [

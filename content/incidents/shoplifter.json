@@ -134,37 +134,60 @@
       "I didn't take nothing, man.",
       "I was gonna pay for it!",
       "Why are you on me? Go catch real criminals.",
-      "It's just food, man. Just food."
+      "It's just food, man. Just food.",
+      "The guard's been watching me since I walked in!",
+      "I got money! Look!",
+      "This is so embarrassing."
     ],
     "reach": [
-      "Hold on, my receipt's in here."
+      "Hold on, my receipt's in here.",
+      "Hold up, my phone's buzzing.",
+      "Wait, it's just my wallet!"
     ],
     "recording": [
-      "Yeah, I'm filming this. Say hi."
+      "Yeah, I'm filming this. Say hi.",
+      "My friend's filming this.",
+      "Everybody's watching, man. Thanks."
     ],
     "refuse": [
-      "I ain't giving you my bag."
+      "I ain't giving you my bag.",
+      "You got no right to my bag.",
+      "Not without a warrant."
     ],
     "calmOk": [
-      "Okay. Okay. My bad."
+      "Okay. Okay. My bad.",
+      "Alright. I'll stand right here.",
+      "Okay. I'm not running."
     ],
     "calmMeh": [
-      "Whatever, man."
+      "Whatever, man.",
+      "Fine, I'm calm.",
+      "Can we do this outside?"
     ],
     "explainOk": [
-      "Alright. I'll put it back. Don't arrest me."
+      "Alright. I'll put it back. Don't arrest me.",
+      "Okay. It's in my bag. I'll show you.",
+      "Fine. I'll pay for it."
     ],
     "explainNo": [
-      "You can't prove nothing."
+      "You can't prove nothing.",
+      "That guard's got it out for me!",
+      "I didn't steal nothing!"
     ],
     "gunOut": [
-      "Over a backpack?! Come on!"
+      "Over a backpack?! Come on!",
+      "For a sandwich?! Are you serious?",
+      "Whoa, chill! I'm not armed!"
     ],
     "stall": [
-      "I ain't going nowhere till you tell me why."
+      "I ain't going nowhere till you tell me why.",
+      "I'm not going in the back room.",
+      "Why can't we talk right here?"
     ],
     "yelled": [
-      "Don't yell at me, man. I'm hungry, not dangerous."
+      "Don't yell at me, man. I'm hungry, not dangerous.",
+      "You don't gotta yell, man.",
+      "Okay, okay, quit shouting."
     ]
   },
   "talk": [
