@@ -1,0 +1,344 @@
+{
+  "id": "shoplifter",
+  "title": "Shoplifter, Harbor Plaza corner store",
+  "mission": 6,
+  "site": {
+    "kind": "shoplift"
+  },
+  "clock": "14:22:05",
+  "level": "neighborhood",
+  "env": {
+    "background": "#9fb4c8",
+    "fog": {
+      "color": "#b8c4cc",
+      "density": 0.006
+    },
+    "hemi": {
+      "sky": "#cfe0f0",
+      "ground": "#5a5246",
+      "intensity": 2.2
+    },
+    "moon": {
+      "color": "#fff1dc",
+      "intensity": 3.2,
+      "pos": {
+        "x": -40,
+        "y": 70,
+        "z": -25
+      }
+    }
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "14:22 \u00b7 Day shift"
+      },
+      {
+        "k": "Location",
+        "v": "Harbor Plaza corner store, 220 Main St"
+      },
+      {
+        "k": "Caller",
+        "v": "Store clerk: a man is filling a backpack and won't put things back"
+      },
+      {
+        "k": "History",
+        "v": "Same man took cases of beer from the store last week."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is across town."
+      }
+    ],
+    "caption": "Shoplifting in progress \u00b7 Harbor Plaza, 220 Main St \u00b7 November 26, 2026, 14:22"
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [
+        0,
+        0
+      ],
+      "seat": "suspectStart",
+      "onFoot": true,
+      "onSight": true,
+      "label": "Shoplifter",
+      "fleeTo": "backYard",
+      "escapeRadio": "Unit 12, copy, he ran south on Main with the backpack. Units will keep an eye out."
+    }
+  },
+  "intents": {
+    "fight": 0.15,
+    "comply": 0.35,
+    "flee": 0.5
+  },
+  "asHappened": {
+    "intent": "flee",
+    "twists": []
+  },
+  "maxTwists": 1,
+  "twists": [
+    {
+      "id": "waistband",
+      "odds": 0.2,
+      "intents": [
+        "fight",
+        "flee"
+      ]
+    },
+    {
+      "id": "pullAway",
+      "odds": 0.25,
+      "intents": [
+        "flee",
+        "comply"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "reach",
+      "after": [
+        10,
+        18
+      ],
+      "requires": {
+        "states": [
+          "standing",
+          "hands_up"
+        ],
+        "maxCompliance": 65
+      }
+    }
+  ],
+  "reachItem": {
+    "fight": "knife",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, shoplifting in progress at {address}, the corner store. White backpack, grey hoodie. Clerk says he's still inside."
+    },
+    {
+      "at": 45,
+      "text": "Unit 12, the clerk says he is getting agitated. Use caution."
+    }
+  ],
+  "commandText": {
+    "explain": "Hey, police. The store called about the stuff in your bag. Let's sort this out, and you can walk out of here today."
+  },
+  "lines": {
+    "agit": [
+      "I didn't take nothing, man.",
+      "I was gonna pay for it!",
+      "Why are you on me? Go catch real criminals.",
+      "It's just food, man. Just food."
+    ],
+    "reach": [
+      "Hold on, my receipt's in here."
+    ],
+    "recording": [
+      "Yeah, I'm filming this. Say hi."
+    ],
+    "refuse": [
+      "I ain't giving you my bag."
+    ],
+    "calmOk": [
+      "Okay. Okay. My bad."
+    ],
+    "calmMeh": [
+      "Whatever, man."
+    ],
+    "explainOk": [
+      "Alright. I'll put it back. Don't arrest me."
+    ],
+    "explainNo": [
+      "You can't prove nothing."
+    ]
+  },
+  "talk": [
+    "calm",
+    "explain",
+    "weapons",
+    "arrest"
+  ],
+  "radio": [
+    "backup",
+    "ems"
+  ],
+  "civilians": [
+    {
+      "id": "clerk",
+      "name": "Clerk",
+      "start": "clerkStart",
+      "exit": "storeExit",
+      "odds": {
+        "calm": 0.7,
+        "refuse": 0.3
+      },
+      "asHappened": "calm",
+      "say": [
+        "That's him, in the grey hoodie!",
+        "He does this every week.",
+        "Just get my stuff back, please.",
+        "I already called you guys twice this month."
+      ],
+      "look": {
+        "skin": 12618340,
+        "top": 3041866,
+        "bottom": 2369068,
+        "hair": 1709072
+      }
+    },
+    {
+      "id": "shopper",
+      "name": "Shopper",
+      "start": "shopperStart",
+      "exit": "storeExit",
+      "odds": {
+        "film": 0.5,
+        "panic": 0.3,
+        "calm": 0.2
+      },
+      "asHappened": "film",
+      "look": {
+        "skin": 14727318,
+        "top": 9063018,
+        "bottom": 3816004,
+        "hair": 9071162
+      }
+    }
+  ],
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Find the man in the grey hoodie",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "custody",
+      "text": "Detain him",
+      "done": {
+        "event": "cuffed"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "search",
+      "text": "Search the backpack",
+      "optional": true,
+      "done": {
+        "event": "search"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shopper",
+      "text": "Keep the shopper out of it",
+      "optional": true,
+      "done": {
+        "event": "civilianLeft",
+        "where": {
+          "id": "shopper"
+        }
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "shopper"
+        }
+      }
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "arrive",
+      "when": {
+        "after": 2.5
+      },
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, on scene at the corner store."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ran",
+      "when": {
+        "event": "flee"
+      },
+      "do": [
+        {
+          "radio": "Unit 12, copy, foot pursuit southbound on Main. Units are heading your way."
+        }
+      ]
+    }
+  ],
+  "intro": "Harlow County Police Department. Critical incident briefing. On November 26th, at approximately 2:22 p.m., an officer responded to a report of shoplifting in progress at the Harbor Plaza corner store. The following video was captured by the officer's body-worn camera."
+}

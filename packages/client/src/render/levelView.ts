@@ -52,6 +52,19 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
   const moon = new THREE.DirectionalLight(env.moon.color, env.moon.intensity);
   moon.position.set(env.moon.pos.x, env.moon.pos.y, env.moon.pos.z);
   root.add(moon);
+  // A strong "moon" is the sun: a daytime sky. Streetlights are off and the sun casts shadows.
+  const day = env.moon.intensity >= 1.5;
+  if (day) {
+    moon.castShadow = true;
+    const cam = moon.shadow.camera;
+    cam.left = cam.bottom = -70;
+    cam.right = cam.top = 70;
+    cam.near = 1;
+    cam.far = 260;
+    moon.shadow.mapSize.set(2048, 2048);
+    moon.shadow.bias = -0.0006;
+    root.add(moon.target);
+  }
 
   if ((level.ground ?? 'route') === 'route') {
     const grassMap = noiseTex(28, 36, 22, 26, 256, 0, maxAniso);
@@ -122,17 +135,24 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
         mesh(new THREE.BoxGeometry(2.4, 0.1, 0.12), pole, V(x + dir * 1.2, 6.9, z), root);
         mesh(
           new THREE.BoxGeometry(0.6, 0.14, 0.3),
-          new THREE.MeshStandardMaterial({ color: 0x221a10, emissive: 0xffa448, emissiveIntensity: 6 }),
+          new THREE.MeshStandardMaterial({
+            color: 0x221a10,
+            emissive: 0xffa448,
+            emissiveIntensity: day ? 0 : 6,
+          }),
           V(x + dir * 2.3, 6.82, z),
           root,
           false,
         );
+        if (day) break;
         const L = new THREE.PointLight(0xff9e45, 190, 26, 2);
         L.position.set(x + dir * 2.3, 6.5, z);
         root.add(L);
         break;
       }
       case 'house': {
+        // An enterable house placed from its own level file draws its own walls.
+        if (prm.inside) break;
         const w = prm.w as number;
         const d = prm.d as number;
         const g = new THREE.Group();

@@ -1,0 +1,408 @@
+{
+  "id": "bar-fight",
+  "title": "Fight at The Anchor bar",
+  "mission": 8,
+  "site": {
+    "kind": "barfight"
+  },
+  "clock": "01:12:40",
+  "level": "neighborhood",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "01:12 \u00b7 Closing time"
+      },
+      {
+        "k": "Location",
+        "v": "The Anchor bar, 216 Main St"
+      },
+      {
+        "k": "Caller",
+        "v": "Bartender: two men fighting, one is bleeding, others are filming"
+      },
+      {
+        "k": "History",
+        "v": "Three calls to this bar this month. Last one involved a broken bottle."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is about four minutes out."
+      }
+    ],
+    "caption": "Fight in progress \u00b7 The Anchor, 216 Main St \u00b7 November 28, 2026, 01:12"
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [
+        0,
+        0
+      ],
+      "seat": "suspectStart",
+      "onFoot": true,
+      "label": "Aggressor",
+      "fleeTo": "backYard",
+      "escapeRadio": "Unit 12, copy, he ran out the back of the bar into the alley. Unit 14 will check the lot."
+    }
+  },
+  "intents": {
+    "fight": 0.4,
+    "comply": 0.4,
+    "flee": 0.2
+  },
+  "asHappened": {
+    "intent": "fight",
+    "twists": []
+  },
+  "maxTwists": 1,
+  "twists": [
+    {
+      "id": "pullAway",
+      "odds": 0.3,
+      "intents": [
+        "comply",
+        "flee"
+      ]
+    },
+    {
+      "id": "fakeSurrender",
+      "odds": 0.2,
+      "intents": [
+        "fight"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "reach",
+      "after": [
+        8,
+        15
+      ],
+      "requires": {
+        "states": [
+          "standing",
+          "hands_up"
+        ],
+        "maxCompliance": 60
+      }
+    }
+  ],
+  "reachItem": {
+    "fight": "knife",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, fight in progress at {address}. Two males, one bleeding from the face. The bartender says one of them picked up a bottle."
+    },
+    {
+      "at": 20,
+      "text": "Unit 14 is en route to back you, E.T.A. four minutes."
+    }
+  ],
+  "commandText": {
+    "calm": "Hey! Everybody take a step back. It's over. Nobody else is getting hurt tonight."
+  },
+  "lines": {
+    "agit": [
+      "He started it! Ask anybody!",
+      "You saw what he did? You saw it?",
+      "I'm not done with him!",
+      "Get out of my face, man!",
+      "He's lucky you showed up."
+    ],
+    "gunOut": [
+      "Whoa, whoa! You gonna shoot me over a fight?"
+    ],
+    "reach": [
+      "You want some too?"
+    ],
+    "recording": [
+      "Everybody's filming. Good. Film this!"
+    ],
+    "yelled": [
+      "Don't yell at me, I didn't do nothing!"
+    ],
+    "calmOk": [
+      "Alright... alright. I'm done."
+    ],
+    "calmMeh": [
+      "Yeah, sure. Whatever."
+    ],
+    "explainOk": [
+      "Fine. But he swung first."
+    ],
+    "explainNo": [
+      "I know my rights!"
+    ]
+  },
+  "talk": [
+    "calm",
+    "explain",
+    "weapons",
+    "arrest"
+  ],
+  "radio": [
+    "backup",
+    "ems"
+  ],
+  "civilians": [
+    {
+      "id": "otherMan",
+      "name": "Other man",
+      "start": "otherManStart",
+      "exit": "barExit",
+      "odds": {
+        "refuse": 0.6,
+        "calm": 0.25,
+        "panic": 0.15
+      },
+      "asHappened": "refuse",
+      "say": [
+        "He broke my nose! Arrest him!",
+        "Let me at him, man!",
+        "I didn't touch him first!",
+        "Look at my face, look at it!"
+      ],
+      "look": {
+        "skin": 13738110,
+        "top": 3820154,
+        "bottom": 2763828,
+        "hair": 6965802
+      }
+    },
+    {
+      "id": "bartender",
+      "name": "Bartender",
+      "start": "bartenderStart",
+      "exit": "barExit",
+      "odds": {
+        "calm": 0.8,
+        "freeze": 0.2
+      },
+      "asHappened": "calm",
+      "say": [
+        "I want both of them out of my bar.",
+        "The one in the black shirt grabbed the bottle.",
+        "I've got it all on the camera behind the bar."
+      ],
+      "look": {
+        "skin": 7226928,
+        "top": 1710618,
+        "bottom": 1710618,
+        "hair": 986122
+      }
+    },
+    {
+      "id": "patron",
+      "name": "Patron",
+      "start": "patronStart",
+      "exit": "barExit",
+      "odds": {
+        "film": 0.6,
+        "panic": 0.4
+      },
+      "asHappened": "film",
+      "look": {
+        "skin": 14727318,
+        "top": 12104872,
+        "bottom": 3813926,
+        "hair": 9071162
+      }
+    },
+    {
+      "id": "patron2",
+      "name": "Patron",
+      "start": "patron2Start",
+      "exit": "barExit",
+      "odds": {
+        "panic": 0.6,
+        "film": 0.4
+      },
+      "asHappened": "panic",
+      "look": {
+        "skin": 10119754,
+        "top": 5909082,
+        "bottom": 2369068,
+        "hair": 1709072
+      }
+    }
+  ],
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Break it up",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "custody",
+      "text": "Detain the aggressor",
+      "done": {
+        "event": "cuffed"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other",
+      "text": "Get the other man out of the bar",
+      "done": {
+        "event": "civilianLeft",
+        "where": {
+          "id": "otherMan"
+        }
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "otherMan"
+        }
+      }
+    },
+    {
+      "id": "crowd",
+      "text": "Clear the patrons out",
+      "optional": true,
+      "done": {
+        "all": [
+          {
+            "event": "civilianLeft",
+            "where": {
+              "id": "patron"
+            }
+          },
+          {
+            "event": "civilianLeft",
+            "where": {
+              "id": "patron2"
+            }
+          }
+        ]
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "civilianHit",
+            "where": {
+              "id": "patron"
+            }
+          },
+          {
+            "event": "civilianHit",
+            "where": {
+              "id": "patron2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ems",
+      "text": "Get E.M.S. for the man who was hurt",
+      "optional": true,
+      "done": {
+        "event": "cmd",
+        "where": {
+          "id": "ems"
+        }
+      }
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "arrive",
+      "when": {
+        "after": 2
+      },
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, on scene at The Anchor. I can hear them from the street."
+          }
+        }
+      ]
+    },
+    {
+      "id": "yelling",
+      "when": {
+        "near": "barDoor",
+        "radius": 3
+      },
+      "do": [
+        {
+          "say": {
+            "who": "driver",
+            "text": "Come on! Get up! I'm not done with you!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "backup",
+      "when": {
+        "all": [
+          {
+            "after": 110
+          },
+          {
+            "not": {
+              "event": "end"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "radio": "Unit 14 is one minute out."
+        }
+      ]
+    }
+  ],
+  "intro": "Harlow County Police Department. Critical incident briefing. On November 28th, at approximately 1:12 a.m., an officer responded to a report of a fight in progress at The Anchor bar on Main Street. The following video was captured by the officer's body-worn camera. It contains graphic content."
+}
