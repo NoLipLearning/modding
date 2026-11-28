@@ -1,0 +1,282 @@
+{
+  "id": "welfare-check",
+  "title": "Welfare check, Alder Court",
+  "mission": 4,
+  "site": {
+    "kind": "welfare"
+  },
+  "clock": "21:36:20",
+  "level": "neighborhood",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "21:36 \u00b7 Night shift"
+      },
+      {
+        "k": "Location",
+        "v": "12 Alder Court, apartment 3B"
+      },
+      {
+        "k": "Caller",
+        "v": "Neighbor hasn't seen the elderly man next door for two days"
+      },
+      {
+        "k": "History",
+        "v": "Lives alone. Walks with a cane. A grandson visits now and then."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is about six minutes out."
+      }
+    ],
+    "caption": "Welfare check \u00b7 12 Alder Court, apartment 3B \u00b7 November 25, 2026, 21:36"
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [
+        0,
+        0
+      ],
+      "seat": "suspectStart",
+      "onFoot": true,
+      "label": "Resident",
+      "startsDown": true
+    }
+  },
+  "intents": {
+    "fight": 0,
+    "comply": 1,
+    "flee": 0
+  },
+  "asHappened": {
+    "intent": "comply",
+    "twists": []
+  },
+  "maxTwists": 1,
+  "twists": [
+    {
+      "id": "grandson",
+      "odds": 0.3,
+      "intents": [
+        "comply"
+      ]
+    }
+  ],
+  "lockedDoors": [
+    "frontDoor"
+  ],
+  "beats": [],
+  "reachItem": {
+    "fight": "knife",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, welfare check at {address}. A neighbor hasn't seen the elderly man in that apartment for two days. No answer when she knocked."
+    },
+    {
+      "at": 40,
+      "text": "Unit 14 is en route if you need a second unit. E.T.A. six minutes."
+    }
+  ],
+  "commandText": {
+    "explain": "Police department. We're here because your neighbor was worried about you. I just need to make sure everyone is okay.",
+    "ems": "Dispatch, Unit 12, send E.M.S. to my location. Elderly male down and hurt, conscious."
+  },
+  "lines": {
+    "agit": [
+      "Who's there? I... I can't get up.",
+      "My hip. I fell, and I can't get up.",
+      "Is that you, Danny?",
+      "What day is it? I think I fell.",
+      "Please... could I have some water?"
+    ]
+  },
+  "talk": [
+    "calm",
+    "explain"
+  ],
+  "radio": [
+    "backup",
+    "ems"
+  ],
+  "civilians": [
+    {
+      "id": "grandson",
+      "name": "Grandson",
+      "start": "victimStart",
+      "exit": "hallExit",
+      "odds": {
+        "refuse": 0.5,
+        "calm": 0.3,
+        "freeze": 0.2
+      },
+      "asHappened": "refuse",
+      "twist": "grandson",
+      "say": [
+        "You can't just come in here!",
+        "What's going on? Who called you?",
+        "Grandpa's fine, I was just checking on him!",
+        "I've had a few, okay? But I live here too."
+      ],
+      "look": {
+        "skin": 13404770,
+        "top": 3359829,
+        "bottom": 2368548,
+        "hair": 4337708
+      }
+    }
+  ],
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Make contact at the door",
+      "done": {
+        "flag": "knocked"
+      }
+    },
+    {
+      "id": "resident",
+      "text": "Check on the resident",
+      "done": {
+        "near": "suspectStart",
+        "radius": 2.2
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    },
+    {
+      "id": "help",
+      "text": "Get him medical help",
+      "done": {
+        "all": [
+          {
+            "event": "aid"
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "id": "ems"
+            }
+          }
+        ]
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "grandson",
+      "text": "Get his grandson out of the way",
+      "done": {
+        "event": "civilianLeft",
+        "where": {
+          "id": "grandson"
+        }
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "grandson"
+        }
+      },
+      "optional": true
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "knock",
+      "when": {
+        "after": 3
+      },
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Harlow police! Welfare check! Is anyone home?"
+          }
+        },
+        {
+          "flag": "knocked"
+        }
+      ]
+    },
+    {
+      "id": "noAnswer",
+      "when": {
+        "all": [
+          {
+            "after": 10
+          },
+          {
+            "flag": "knocked"
+          }
+        ]
+      },
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "No answer, and the door is locked. I'm going in."
+          }
+        }
+      ]
+    },
+    {
+      "id": "emsEta",
+      "when": {
+        "event": "cmd",
+        "where": {
+          "id": "ems"
+        }
+      },
+      "do": [
+        {
+          "radio": "Unit 12, E.M.S. is six minutes out to {address}. Stay with him."
+        }
+      ]
+    },
+    {
+      "id": "backupClose",
+      "when": {
+        "all": [
+          {
+            "after": 150
+          },
+          {
+            "not": {
+              "event": "end"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "radio": "Unit 14 is two minutes out. Hold what you've got."
+        }
+      ]
+    }
+  ],
+  "intro": "Harlow County Police Department. Critical incident briefing. On November 25th, at approximately 9:36 p.m., an officer responded to a welfare check at the Alder Court apartments. A neighbor had not seen the elderly resident of apartment 3B in two days. The following video was captured by the officer's body-worn camera."
+}

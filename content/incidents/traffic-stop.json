@@ -81,7 +81,7 @@
   "beats": [
     {
       "id": "reach",
-      "after": [7, 12],
+      "after": [25, 45],
       "requires": {
         "states": ["standing", "hands_up"],
         "maxCompliance": 70

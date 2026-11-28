@@ -34,7 +34,8 @@ export type CommandId = OrderId | TalkId | RestrainId | RadioId;
 export type CommandGroup = 'order' | 'talk' | 'restrain' | 'radio';
 
 /** Ways a call can go sideways (rolled secretly at the start). */
-export type TwistId = 'waistband' | 'pullAway' | 'boltPatdown' | 'fakeSurrender' | 'stall' | 'liesCar';
+export type TwistId =
+  'waistband' | 'pullAway' | 'boltPatdown' | 'fakeSurrender' | 'stall' | 'liesCar' | 'grandson';
 
 /** `oi`: which officer did it on a co-op call (index into the officers; missing means the first). */
 type E<T extends string, D = object> = { t: number; type: T; oi?: number } & D;
@@ -91,6 +92,7 @@ export type SimEvent =
   | E<'trigger', { id: string }>
   | E<'flag', { name: string }>
   | E<'end', { reason: string }>
+  | E<'camOff'>
   | E<'aid'>
   | E<'officerHit', { hp: number; by?: 'gun' | 'knife' }>
   | E<'stab', { hit: boolean }>
@@ -144,6 +146,7 @@ export const SIM_EVENT_TYPES = [
   'trigger',
   'flag',
   'end',
+  'camOff',
   'aid',
   'officerHit',
   'stab',

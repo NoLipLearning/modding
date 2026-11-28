@@ -4,6 +4,8 @@ import { std } from './materials';
 export type ChestRig = {
   /** weapon 0 = holstered, 1 = pistol, 2 = taser; aim 0..1; recoil 0..1; bob from the camera rig. */
   set(weapon: number, aim: number, recoil: number, bobX: number, bobY: number, flashlight: boolean): void;
+  /** Bodycam-off sequence: gun lowers, the gloved left hand reaches for the camera. Call after `set`. */
+  camOff(lower: number, reach: number, press: number): void;
   muzzleWorld(): THREE.Vector3;
   setShadowMapSize(size: number): void;
 };
@@ -36,6 +38,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
     b.position.set(x, y, z);
     b.rotation.x = rx;
     g.add(b);
+    return b;
   };
   const pistol = new THREE.Group();
   vm.add(pistol);
@@ -55,6 +58,19 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   box(taser, 0.04, 0.055, 0.05, std(0x111111, 0.6), 0, -0.01, -0.175);
   box(taser, 0.032, 0.1, 0.045, yellow, 0, -0.08, 0, 0.25);
   box(taser, 0.05, 0.07, 0.07, glove, 0, -0.07, 0.02, 0.28);
+
+  // The left hand that reaches up to the camera's button, shown only while the bodycam is switched off.
+  const hand = new THREE.Group();
+  hand.visible = false;
+  hand.scale.setScalar(0.65);
+  camera.add(hand);
+  // Unlit, so the car's red and blue strobes can't tint the hand.
+  const sleeve = new THREE.MeshBasicMaterial({ color: 0x0c1226 });
+  const handGlove = new THREE.MeshBasicMaterial({ color: 0x050506 });
+  box(hand, 0.06, 0.045, 0.06, sleeve, 0, 0, 0.045); // navy cuff behind the palm
+  box(hand, 0.075, 0.03, 0.09, handGlove, 0, 0.0, -0.02); // palm
+  for (let i = 0; i < 4; i++) box(hand, 0.016, 0.018, 0.075, handGlove, -0.027 + i * 0.018, 0.0, -0.1);
+  box(hand, 0.022, 0.02, 0.06, handGlove, 0.045, 0.0, -0.05).rotation.y = -0.5; // thumb
 
   // A softer falloff than physical (decay 1.25, not 2): far things stay lit as before, but a wall or
   // a person a step away no longer turns pure white.
@@ -87,6 +103,19 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       vm.rotation.set(lerp(-0.55, 0, a) + recoil * 0.22, lerp(0.08, 0, a), 0);
       torch.visible = flashlight;
       spill.visible = flashlight;
+    },
+    camOff(lower, reach, press) {
+      vm.position.y -= lower * 0.4;
+      vm.visible = vm.visible && lower < 1;
+      hand.visible = reach > 0.001;
+      hand.scale.setScalar(lerp(0.6, 0.85, reach));
+      // From low in the bottom-left, up to just in front of the lens; the push moves it forward.
+      hand.position.set(
+        lerp(-0.5, -0.14, reach),
+        lerp(-0.5, -0.09, reach),
+        lerp(-0.5, -0.27, reach) - press * 0.03,
+      );
+      hand.rotation.set(lerp(0.45, 0.3, reach), lerp(0.4, -0.2, reach), lerp(0.2, 0.1, reach));
     },
     muzzleWorld() {
       camera.updateMatrixWorld();

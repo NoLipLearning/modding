@@ -9,6 +9,7 @@ import { incidentById, levelById } from '../content';
 import { speakerName, type Caption } from '../hud/draw';
 import type { GameRenderer } from '../render/renderer';
 import type { ChestRig } from '../render/viewmodel';
+import { camOffClockAt, camOffLook, type CamOffLook } from '../render/camOff';
 import type { Gore } from '../render/gore';
 import type { WorldViews } from '../views';
 import { createVideoControls } from '../ui/videoControls';
@@ -156,6 +157,7 @@ export function createVideoPlayer(d: VideoDeps) {
       if (e.how === 'kick') sfx.kick(at);
       else sfx.door(at, dr?.kind ?? 'door', e.open, e.how === 'peek');
     } else if (e.type === 'cuffed') sfx.cuff();
+    else if (e.type === 'camOff') sfx.camOff();
     else if (e.type === 'takedown')
       sfx.thud({ ...(frameAt(rec!.frames, e.t)?.driver.pos ?? { x: 0, y: 0, z: 0 }), y: 0.9 });
   }
@@ -284,6 +286,9 @@ export function createVideoPlayer(d: VideoDeps) {
     }
   }
 
+  let camOff: CamOffLook | null = null;
+  const joltQ = new THREE.Quaternion();
+  const joltE = new THREE.Euler();
   const ears = new THREE.Vector3();
   const earsUp = new THREE.Vector3();
 
@@ -299,6 +304,9 @@ export function createVideoPlayer(d: VideoDeps) {
       const r = rig.update(fo, 0);
       cam.position.set(r.pos.x, r.pos.y, r.pos.z);
       cam.quaternion.set(...r.quat);
+      const cu = camOffClockAt(rec.events, t);
+      camOff = cu >= 0 ? camOffLook(cu) : null;
+      if (camOff) cam.quaternion.multiply(joltQ.setFromEuler(joltE.set(camOff.pitch, 0, camOff.roll)));
       // The audio stays on the bodycam, even while the picture orbits.
       setListener(
         cam.position,
@@ -306,6 +314,7 @@ export function createVideoPlayer(d: VideoDeps) {
         earsUp.set(0, 1, 0).applyQuaternion(cam.quaternion),
       );
       d.chest.set(fo.alive ? fo.weapon : 0, fo.aimBlend, fo.recoil, r.bobX * 0.6, r.bobY, fo.fl);
+      if (camOff) d.chest.camOff(camOff.lower, camOff.reach, camOff.press);
       const off = d.views.officer;
       off.root.visible = orbit;
       if (orbit) {
@@ -336,7 +345,7 @@ export function createVideoPlayer(d: VideoDeps) {
     d.renderer.render(
       d.views.scene,
       cam,
-      { damage, angVel: av, rollShutter: 0, flash, recon: orbit, fade: 0 },
+      { damage, angVel: av, rollShutter: 0, flash, recon: orbit, fade: camOff?.black ? 1 : 0 },
       dt,
     );
     flash = Math.max(0, flash - dt * 10);
@@ -364,6 +373,7 @@ export function createVideoPlayer(d: VideoDeps) {
       chestWorld,
       headWorld,
       officerChest,
+      ...(camOff ? { camOff } : {}),
       faceBlur: d.faceBlur(),
       caption: incident.briefing.caption,
     });

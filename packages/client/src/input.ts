@@ -8,6 +8,8 @@ import type { GearPick } from './hud/gear';
 
 /** Holding Q (or the middle mouse button) longer than this opens the wheel; a shorter tap says the chosen quick line. */
 const HOLD_MS = 180;
+/** Hold L this long for the siren. */
+const SIREN_MS = 500;
 
 export type WheelHooks = {
   wheel: Wheel;
@@ -31,11 +33,12 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
   let showHelp = true;
   const edge = {
     fire: false,
-    /** Y: answer the radio (take the call dispatch is offering on a shift). */
+    /** Z: answer the radio (take the call dispatch is offering on a shift). */
     answer: false,
     crouch: false,
     reload: false,
     light: false,
+    siren: false,
     aid: false,
     clear: false,
     peek: false,
@@ -52,6 +55,15 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
     if (!p) return;
     if ('light' in p) edge.light = true;
     else weapon = p.weapon;
+  };
+  /** L: a tap switches the flashlight (the light bar in a car); holding it switches the siren. */
+  let lHeld = false;
+  let lDown = 0;
+  let sirenSent = false;
+  const lightUp = () => {
+    if (!lHeld) return;
+    lHeld = false;
+    if (!sirenSent) edge.light = true;
   };
   const wheelDown = (at: number) => {
     if (qHeld) return;
@@ -153,7 +165,7 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
     keys.add(e.code);
     if (e.repeat || paused) return;
-    if (e.code === 'KeyQ' && !wh.wheel.gear.open) return wheelDown(e.timeStamp);
+    if (e.code === 'KeyT' && !wh.wheel.gear.open) return wheelDown(e.timeStamp);
     if (e.code === 'KeyB' && !wh.wheel.open) return wh.wheel.gear.show();
     if (wh.wheel.gear.open) {
       const m = /^Digit([1-4])$/.exec(e.code);
@@ -174,23 +186,29 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
     if (e.code === 'Digit1') weapon = 1;
     if (e.code === 'Digit2') weapon = 2;
     if (e.code === 'Digit3') weapon = 0;
-    if (e.code === 'KeyC') edge.crouch = true;
+    if (e.code === 'KeyC' || e.code === 'ControlLeft') edge.crouch = true;
     if (e.code === 'KeyR') edge.reload = true;
-    if (e.code === 'KeyF') edge.light = true;
-    if (e.code === 'KeyH') edge.aid = true;
-    if (e.code === 'Enter') edge.clear = true;
+    if (e.code === 'KeyL') {
+      lDown = e.timeStamp;
+      lHeld = true;
+      sirenSent = false;
+    }
+    if (e.code === 'KeyF' || e.code === 'KeyH') edge.aid = true;
+    if (e.code === 'KeyZ' || e.code === 'Enter') edge.clear = true;
     if (e.code === 'KeyG') edge.peek = true;
     if (e.code === 'KeyV') edge.kick = true;
-    if (e.code === 'KeyY') edge.answer = true;
+    if (e.code === 'KeyZ' || e.code === 'KeyY') edge.answer = true;
   });
   window.addEventListener('keyup', (e) => {
     keys.delete(e.code);
-    if (e.code === 'KeyQ' && active) wheelUp();
+    if (e.code === 'KeyT' && active) wheelUp();
+    if (e.code === 'KeyL' && active) lightUp();
     if (e.code === 'KeyB' && active && wh.wheel.gear.open) gearPick(wh.wheel.gear.release());
   });
   window.addEventListener('blur', () => {
     keys.clear();
     qHeld = false;
+    lHeld = false;
     wh.wheel.close();
     wh.wheel.gear.close();
     aimHeld = false;
@@ -234,6 +252,10 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
         shown = true;
         wh.wheel.show();
       }
+      if (lHeld && !sirenSent && performance.now() - lDown > SIREN_MS) {
+        sirenSent = true;
+        edge.siren = true;
+      }
       if (w) wh.wheel.update(w, dt);
     },
     /** Recoil kick when the officer fires (the sim owns spread; the client owns where you look). */
@@ -261,13 +283,14 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
         fire: edge.fire,
         reload: edge.reload,
         flashlightToggle: edge.light,
-        interact: keys.has('KeyX'),
+        interact: keys.has('KeyF'),
         aid: edge.aid,
         clear: edge.clear,
-        lean: (keys.has('KeyE') ? 1 : 0) - (keys.has('KeyZ') ? 1 : 0),
+        lean: (keys.has('KeyE') ? 1 : 0) - (keys.has('KeyQ') ? 1 : 0),
         peek: edge.peek,
         kick: edge.kick,
       };
+      if (edge.siren) inp.siren = true;
       if (edge.answer) inp.answer = true;
       if (weapon !== undefined) inp.weapon = weapon;
       if (command) inp.command = command;

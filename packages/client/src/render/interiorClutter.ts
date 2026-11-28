@@ -1,0 +1,279 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { FURNITURE, type Level, type Piece } from '@ci/shared';
+import { std } from './materials';
+
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+
+export type InteriorView = { update(t: number): void };
+
+/**
+ * Small lived-in clutter on and around the furniture (cushions, mugs, books, frames, shoes, a TV
+ * glow). Purely visual and merged by material, so it adds a handful of draw calls.
+ */
+export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): InteriorView {
+  const piles = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  const cache = new Map<string, THREE.MeshStandardMaterial>();
+  const M = (c: number, r = 0.8) => {
+    const k = `${c}:${r}`;
+    let v = cache.get(k);
+    if (!v) cache.set(k, (v = std(c, r)));
+    return v;
+  };
+  type F = { x: number; y: number; z: number; ry: number };
+  const put = (
+    mat: THREE.Material,
+    geo: THREE.BufferGeometry,
+    f: F,
+    x: number,
+    y: number,
+    z: number,
+    ry = 0,
+    rz = 0,
+  ) => {
+    const c = Math.cos(f.ry);
+    const sn = Math.sin(f.ry);
+    geo.applyMatrix4(
+      new THREE.Matrix4().compose(
+        V(f.x + x * c + z * sn, f.y + y, f.z - x * sn + z * c),
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry + f.ry, rz, 'YXZ')),
+        V(1, 1, 1),
+      ),
+    );
+    const a = piles.get(mat);
+    if (a) a.push(geo);
+    else piles.set(mat, [geo]);
+  };
+  const box = (
+    m: THREE.Material,
+    f: F,
+    w: number,
+    h: number,
+    d: number,
+    x: number,
+    y: number,
+    z: number,
+    ry = 0,
+    rz = 0,
+  ) => put(m, new THREE.BoxGeometry(w, h, d), f, x, y, z, ry, rz);
+  const cyl = (m: THREE.Material, f: F, r: number, h: number, x: number, y: number, z: number) =>
+    put(m, new THREE.CylinderGeometry(r, r, h, 8), f, x, y, z);
+  const pick = <T>(a: readonly T[], n: number) => a[Math.floor(n * a.length) % a.length]!;
+  const hs = (x: number, z: number, k = 0) => {
+    const v = Math.sin(x * 127.1 + z * 311.7 + k * 74.7) * 43758.5453;
+    return v - Math.floor(v);
+  };
+  const tvGlow = new THREE.MeshBasicMaterial({
+    map: (() => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 64;
+      const x = c.getContext('2d')!;
+      const g = x.createRadialGradient(32, 32, 1, 32, 32, 31);
+      g.addColorStop(0, 'rgba(120,170,255,1)');
+      g.addColorStop(1, 'rgba(120,170,255,0)');
+      x.fillStyle = g;
+      x.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    })(),
+    transparent: true,
+    opacity: 0.35,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const cushions = [0x8a3a30, 0x2f4f6a, 0xb08a3a, 0x4a6a4a];
+  const mugs = [0xd8d2c4, 0x2f5f8a, 0xa8382a];
+  const bookCols = [0x7a2a2a, 0x2a4a6a, 0x3a5a3a, 0xb0a070, 0x4a3a5a, 0x222222];
+  const paper = M(0xd9d4c4, 0.9);
+  const steel = M(0x8a8f96, 0.35);
+  const dark = M(0x141416, 0.6);
+
+  for (const p of pieces) {
+    if (p.kind !== 'furniture') continue;
+    const kind = p.furniture!;
+    const { w, h, d } = FURNITURE[kind];
+    const f: F = {
+      x: p.center.x,
+      y: p.center.y - p.half.y,
+      z: p.center.z,
+      ry: (p.turns ?? 0) * (Math.PI / 2),
+    };
+    const k = hs(p.center.x, p.center.z);
+    switch (kind) {
+      case 'sofa':
+        for (const sx of [-1, 1])
+          box(
+            M(pick(cushions, hs(sx, p.center.x))),
+            f,
+            0.38,
+            0.34,
+            0.12,
+            sx * (w / 2 - 0.5),
+            0.6,
+            -d / 2 + 0.3,
+            sx * 0.2,
+            sx * 0.12,
+          );
+        box(M(0x59606a, 0.95), f, 0.6, 0.06, 0.4, 0.2, 0.45, 0.05, 0.3);
+        break;
+      case 'armchair':
+        box(M(pick(cushions, k)), f, 0.34, 0.3, 0.12, 0.1, 0.58, -d / 2 + 0.3, 0.2, 0.1);
+        break;
+      case 'table':
+        if (h < 0.6) {
+          // Coffee table: mug, remote, a magazine.
+          cyl(M(pick(mugs, k)), f, 0.04, 0.09, 0.15, h + 0.045, 0.05);
+          box(paper, f, 0.28, 0.012, 0.2, -0.2, h + 0.006, -0.05, 0.4);
+          box(dark, f, 0.05, 0.015, 0.16, 0.0, h + 0.008, 0.12, 0.2);
+        } else {
+          cyl(M(0xdedad0, 0.4), f, 0.11, 0.015, -0.1, h + 0.008, 0.0);
+          cyl(M(pick(mugs, k)), f, 0.04, 0.09, 0.2, h + 0.045, -0.1);
+          box(dark, f, 0.3, 0.02, 0.22, -0.3, h + 0.01, 0.2, 0.2); // laptop shut
+        }
+        break;
+      case 'counter':
+        box(M(0x6a4a2a), f, 0.35, 0.025, 0.25, -w * 0.25, h + 0.012, 0, 0.1);
+        box(steel, f, 0.28, 0.2, 0.18, w * 0.2, h + 0.1, -0.05); // toaster
+        cyl(M(pick(mugs, k)), f, 0.04, 0.09, 0, h + 0.045, 0.15);
+        cyl(M(0x2a2a2e, 0.4), f, 0.09, 0.16, -w * 0.38, h + 0.08, -0.15);
+        box(M(0xd0cfc8), f, 0.3, 0.012, 0.22, w * 0.05, h + 0.006, 0.12, 0.3);
+        break;
+      case 'stove':
+        cyl(M(0x2a2a2e, 0.4), f, 0.11, 0.1, -0.18, h + 0.05, 0.15);
+        break;
+      case 'dresser':
+        for (let i = 0; i < 3; i++) {
+          const fx = -w * 0.3 + i * 0.28;
+          box(M(0x3a2a1c), f, 0.2, 0.26, 0.025, fx, h + 0.14, -d / 2 + 0.06, 0, 0.0);
+          box(
+            M(pick([0x8a9aa8, 0xb8a888, 0x6a8a6a], hs(i, k))),
+            f,
+            0.15,
+            0.2,
+            0.01,
+            fx,
+            h + 0.14,
+            -d / 2 + 0.075,
+          );
+        }
+        break;
+      case 'shelf':
+        for (let r = 0; r < 4; r++) {
+          let x = -w / 2 + 0.06;
+          for (let b = 0; b < 9 && x < w / 2 - 0.1; b++) {
+            const bw = 0.025 + hs(r, b, k) * 0.03;
+            const bh = 0.16 + hs(b, r, k) * 0.1;
+            box(
+              M(pick(bookCols, hs(b, r))),
+              f,
+              bw,
+              bh,
+              d * 0.7,
+              x + bw / 2,
+              0.05 + (r * (h - 0.1)) / 4 + 0.0125 + bh / 2,
+              0,
+            );
+            x += bw + 0.005;
+            if (hs(r, b, 3) < 0.12) x += 0.12;
+          }
+        }
+        break;
+      case 'fridge':
+        for (let i = 0; i < 4; i++)
+          box(
+            M(pick(cushions, hs(i, k))),
+            f,
+            0.06,
+            0.06,
+            0.006,
+            -0.18 + i * 0.1,
+            1.3 + hs(i, 4) * 0.2,
+            d / 2 + 0.004,
+          );
+        break;
+      case 'sink':
+        cyl(M(0xd8d8d4, 0.4), f, 0.035, 0.1, w * 0.25, h + 0.05, -0.1);
+        break;
+      case 'chair':
+        if (k < 0.6) box(M(0x3a4a3a, 0.95), f, 0.4, 0.08, 0.1, 0, 0.62, -d / 2 + 0.1);
+        break;
+      case 'tv': {
+        // Light spilling from the screen onto the floor in front.
+        put(tvGlow, new THREE.PlaneGeometry(2.4, 1.8).rotateX(-Math.PI / 2), f, 0, 0.02 - f.y, d / 2 + 0.9);
+        break;
+      }
+    }
+  }
+  // Entry: shoes and a mat in the hall, picture frames on bare walls.
+  const inRoom = (x: number, z: number) =>
+    (level.interior?.rooms ?? []).some((r) =>
+      r.areas.some((a) => x > a.minX && x < a.maxX && z > a.minZ && z < a.maxZ),
+    );
+  const world: F = { x: 0, y: 0, z: 0, ry: 0 };
+  for (const r of level.interior?.rooms ?? []) {
+    if (!/hall/i.test(r.id)) continue;
+    for (const a of r.areas) {
+      if (a.maxX - a.minX < 3) continue;
+      const cx = a.minX + 0.9;
+      const cz = a.maxZ - 0.25;
+      box(M(0x4a3a2a, 1), world, 0.9, 0.015, 0.55, cx, 0.012, cz - 0.1);
+      for (const [i, dx] of [-0.15, 0.1].entries()) {
+        box(
+          M(i ? 0x1a1a1c : 0x5a4030, 0.7),
+          world,
+          0.1,
+          0.07,
+          0.26,
+          cx + dx,
+          0.05,
+          cz - 0.1,
+          0.2 * (i ? -1 : 1),
+        );
+        box(M(0x1a1a1c, 0.7), world, 0.1, 0.07, 0.26, cx + dx + 0.14, 0.05, cz - 0.1, 0.1);
+      }
+    }
+  }
+  const frameMat = M(0x2a1f16, 0.7);
+  const arts = [0x4a6a8a, 0x8a6a4a, 0x6a8a6a, 0x9a8a5a];
+  let n = 0;
+  for (const w of level.interior?.walls ?? []) {
+    if (w.openings?.length) continue;
+    const dx = w.to.x - w.from.x;
+    const dz = w.to.z - w.from.z;
+    const len = Math.hypot(dx, dz);
+    if (len < 2.4) continue;
+    const mx = (w.from.x + w.to.x) / 2;
+    const mz = (w.from.z + w.to.z) / 2;
+    // Hang on the side that faces a room.
+    const nx = -dz / len;
+    const nz = dx / len;
+    const side = inRoom(mx + nx * 0.4, mz + nz * 0.4) ? 1 : inRoom(mx - nx * 0.4, mz - nz * 0.4) ? -1 : 0;
+    if (!side) continue;
+    const f: F = {
+      x: mx + nx * side * 0.1,
+      y: 0,
+      z: mz + nz * side * 0.1,
+      ry: Math.atan2(nx * side, nz * side),
+    };
+    box(frameMat, f, 0.6, 0.45, 0.03, 0, 1.55, 0);
+    box(M(pick(arts, hs(mx, mz)), 0.9), f, 0.5, 0.35, 0.012, 0, 1.55, 0.012);
+    if (len > 4) {
+      box(frameMat, f, 0.3, 0.4, 0.03, 0.9, 1.5, 0);
+      box(paper, f, 0.22, 0.32, 0.012, 0.9, 1.5, 0.012);
+    }
+    n++;
+  }
+  void n;
+  for (const [mat, geos] of piles) {
+    const merged = geos.length === 1 ? geos[0]! : mergeGeometries(geos, false);
+    if (!merged) continue;
+    const m = new THREE.Mesh(merged, mat);
+    m.castShadow = mat !== tvGlow;
+    m.receiveShadow = mat !== tvGlow;
+    root.add(m);
+  }
+  return {
+    update(t) {
+      tvGlow.opacity = 0.3 + Math.sin(t * 6) * 0.06 + Math.sin(t * 17.3) * 0.05;
+    },
+  };
+}

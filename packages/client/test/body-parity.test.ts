@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import * as THREE from 'three';
 import {
+  BODY_SCALE,
   DEFAULT_RAGDOLL_STYLE,
   P,
   POSES,
@@ -32,7 +33,8 @@ function check(view: HumanView, skel: Skeleton, rotations: boolean) {
     if (!rotations) continue;
     const e = obj.matrixWorld.elements; // column-major: X axis = e[0..2], Y = e[4..6], Z = e[8..10]
     const R = j.R; // row-major, columns are axes
-    const cols = [e[0]!, e[4]!, e[8]!, e[1]!, e[5]!, e[9]!, e[2]!, e[6]!, e[10]!];
+    // The box rig root carries BODY_SCALE, so axes are normalised before comparing rotations.
+    const cols = [e[0]!, e[4]!, e[8]!, e[1]!, e[5]!, e[9]!, e[2]!, e[6]!, e[10]!].map((v) => v / BODY_SCALE);
     cols.forEach((v, i) => expect(Math.abs(v - R[i]!), `${name} R[${i}]`).toBeLessThan(1e-6));
   }
 }

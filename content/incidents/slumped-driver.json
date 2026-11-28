@@ -1,0 +1,266 @@
+{
+  "id": "slumped-driver",
+  "title": "Slumped driver, Main St",
+  "mission": 5,
+  "site": {
+    "kind": "slumped"
+  },
+  "clock": "01:48:30",
+  "level": "neighborhood",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "01:48 \u00b7 Night shift"
+      },
+      {
+        "k": "Location",
+        "v": "Main St near Oak St"
+      },
+      {
+        "k": "Caller",
+        "v": "Passerby reports a parked car, engine running, driver slumped over the wheel"
+      },
+      {
+        "k": "Vehicle",
+        "v": "Gray sedan, parked at the curb, lights on"
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is about five minutes out."
+      }
+    ],
+    "caption": "Slumped driver \u00b7 Main St near Oak St \u00b7 November 26, 2026, 01:48"
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [
+        3,
+        6
+      ],
+      "slumped": true,
+      "label": "Driver"
+    }
+  },
+  "intents": {
+    "fight": 0.34,
+    "comply": 0.33,
+    "flee": 0.33
+  },
+  "asHappened": {
+    "intent": "comply",
+    "twists": []
+  },
+  "maxTwists": 0,
+  "twists": [],
+  "beats": [
+    {
+      "id": "reach",
+      "after": [
+        25,
+        45
+      ],
+      "requires": {
+        "states": [
+          "standing",
+          "hands_up"
+        ],
+        "maxCompliance": 70
+      }
+    }
+  ],
+  "reachItem": {
+    "fight": "phone",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, parked car at {address}, engine running, driver slumped over the wheel. Caller couldn't wake him. Check his welfare."
+    },
+    {
+      "at": 40,
+      "text": "Unit 14 is en route to back you. E.T.A. five minutes."
+    }
+  ],
+  "commandText": {
+    "explain": "Sir, a caller said you were slumped over the wheel. I'm checking that you're okay.",
+    "ems": "Dispatch, Unit 12, send E.M.S. to my location. Unresponsive male in a vehicle, possible overdose."
+  },
+  "lines": {
+    "agit": [
+      "Huh? Wha... what's going on?",
+      "I'm fine. I'm fine, officer.",
+      "I was just resting my eyes.",
+      "I only had... a couple beers.",
+      "Mm. What time is it?"
+    ],
+    "stall": [
+      "Whoa! What the... I'm up! I'm up!",
+      "Ah! Don't... don't do that!"
+    ],
+    "reach": [
+      "Hold on, my phone!",
+      "Wait, wait, it's my phone!"
+    ],
+    "recording": [
+      "It's just my phone! It's just my phone!",
+      "I'm calling my wife!"
+    ]
+  },
+  "talk": [
+    "calm",
+    "weapons",
+    "explain",
+    "arrest"
+  ],
+  "radio": [
+    "backup",
+    "ems"
+  ],
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Check on the driver",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          },
+          {
+            "near": "driverDoor",
+            "radius": 1.6
+          }
+        ]
+      }
+    },
+    {
+      "id": "wake",
+      "text": "Wake him and see what's wrong",
+      "done": {
+        "any": [
+          {
+            "event": "exit"
+          },
+          {
+            "event": "aid"
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome",
+      "text": "Arrest the driver or get him medical aid",
+      "done": {
+        "any": [
+          {
+            "event": "cuffed"
+          },
+          {
+            "event": "aid"
+          }
+        ]
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "search",
+      "text": "Pat him down for weapons",
+      "done": {
+        "event": "search"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      },
+      "optional": true
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "emsEta",
+      "when": {
+        "event": "cmd",
+        "where": {
+          "id": "ems"
+        }
+      },
+      "do": [
+        {
+          "radio": "Unit 12, E.M.S. is five minutes out to {address}. Keep checking his breathing."
+        }
+      ]
+    },
+    {
+      "id": "backupClose",
+      "when": {
+        "all": [
+          {
+            "after": 150
+          },
+          {
+            "not": {
+              "event": "end"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "radio": "Unit 14 is two minutes out."
+        }
+      ]
+    }
+  ],
+  "intro": "Harlow County Police Department. Critical incident briefing. On November 26th, at approximately 1:48 a.m., an officer responded to a report of a driver slumped over the wheel of a parked car with the engine running. The following video was captured by the officer's body-worn camera."
+}

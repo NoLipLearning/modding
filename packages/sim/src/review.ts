@@ -73,6 +73,12 @@ function truthText(
   has: (t: SimEvent['type']) => boolean,
   revealed: 'gun' | 'knife' | 'phone' | null,
 ): string {
+  if (rec.slump === 'overdose')
+    return 'a drug overdose. He was unresponsive behind the wheel and needed medical help.';
+  if (rec.slump === 'drunk') return 'no weapon. He was drunk and had passed out at the wheel.';
+  if (rec.slump === 'startled')
+    return 'a cell phone in the console. He woke up startled and reached for it. No weapon.';
+  if (rec.needsAid) return 'a bad fall. He could not get up and needed medical help.';
   if (rec.weapon === 'knife') {
     if (revealed === 'knife') return 'a kitchen knife, grabbed from the counter when he was cornered.';
     if (rec.intent === 'fight') return 'a kitchen knife within reach. He never picked it up.';
@@ -108,7 +114,7 @@ export function computeReview(rec: Recording): Review {
   const missed = oShots.filter((s) => s.hit?.kind !== 'driver');
   const reveal = ev.find((e): e is Extract<SimEvent, { type: 'reveal' }> => e.type === 'reveal');
   const dead = ev.some((e) => (e.type === 'down' && e.dead) || e.type === 'bledOut');
-  const injured = hitsOn.length > 0;
+  const injured = hitsOn.length > 0 || !!rec.needsAid;
   const fled = has('escaped');
   const offDown = has('officerDown');
   const cuffed = has('cuffed');
@@ -127,6 +133,7 @@ export function computeReview(rec: Recording): Review {
   else if (dead) outcome = 'Suspect deceased';
   else if (cuffed) outcome = injured ? 'Suspect injured, in custody' : 'Suspect in custody';
   else if (has('down')) outcome = 'Suspect injured, EMS en route';
+  else if (rec.needsAid && rec.aided) outcome = 'Medical aid given, EMS en route';
 
   if (unjust.length) {
     const reasons = [...new Set(unjust.map((s) => s.reason))].join('; ');

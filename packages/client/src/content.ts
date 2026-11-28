@@ -3,6 +3,7 @@ import {
   EquipmentSchema,
   loadLevel,
   placeBuildings,
+  decorateLevel,
   RagdollStylesSchema,
   type Incident,
   type Level,
@@ -42,7 +43,7 @@ let tryOut: Level | null = null;
 
 /** Plays `raw` (an edited level file) in place of the level with its id; null goes back to the files. */
 export function setTryOut(raw: Level | null): void {
-  tryOut = raw ? placeBuildings(raw, { ...RAW_LEVELS, [raw.id]: raw }) : null;
+  tryOut = raw ? decorateLevel(placeBuildings(raw, { ...RAW_LEVELS, [raw.id]: raw })) : null;
 }
 
 /** A level by id. Recordings older than level ids all ran on route9. */

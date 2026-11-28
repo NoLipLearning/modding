@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { FURNITURE, levelGeometry, type Level, type Piece } from '@ci/shared';
+import { clutter, type InteriorView } from './interiorClutter';
 import { mesh, noiseTex, std } from './materials';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -134,9 +135,9 @@ function furniture(p: Piece, parent: THREE.Object3D): void {
  * Builds the interior kit (walls, floors, ceilings, glass, furniture) under `root`.
  * Wall blocks are the same boxes the sim collides with and shoots against.
  */
-export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: number): void {
+export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: number): InteriorView {
   const inside = level.interior;
-  if (!inside) return;
+  if (!inside) return { update() {} };
   const tex: Mats = {
     wood: planks(maxAniso),
     tile: tiles(maxAniso),
@@ -219,4 +220,5 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
       ceil.rotation.x = Math.PI / 2;
     }
   }
+  return clutter(level, geo.pieces, root);
 }

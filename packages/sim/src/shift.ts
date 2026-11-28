@@ -28,6 +28,10 @@ export type ShiftCall = {
   kind: string;
   /** "Alder Court" (from the site id). */
   place: string;
+  /** Where dispatch sends you: the site's street address or landmark (else its place name). */
+  address: string;
+  /** Dispatch has repeated an unanswered offer once. */
+  repeated?: boolean;
   seed: number;
   state: ShiftCallState;
   offeredAt: number;
@@ -83,6 +87,8 @@ export type Shift = {
 
 /** Seconds dispatch waits for an answer before giving the call to another unit. */
 export const OFFER_FOR = 30;
+/** Seconds an accepted call can stay unreached before dispatch gives it to another unit. */
+export const EN_ROUTE_FOR = 240;
 /** How close (metres) an officer must get to the call's site for it to start. */
 export const ARRIVE_RADIUS = 15;
 /** When the first call comes, and the gap after each call ends or is handed off (seconds). */
@@ -172,15 +178,36 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
     if (inputs.some((i) => i?.answer)) {
       c.state = 'enRoute';
       c.acceptedAt = shift.t;
-      say(shift, 'officer', `${shift.patrol.officers[0]!.name}, copy. En route to ${c.place}.`);
+      say(shift, 'officer', `${shift.patrol.officers[0]!.name}, copy. En route to ${c.address}.`);
     } else if (shift.t >= c.offeredAt + OFFER_FOR) {
       c.state = 'handedOff';
-      say(shift, 'dispatch', `Unit 14, take the ${c.kind.toLowerCase()} at ${c.place}.`);
+      say(shift, 'dispatch', `Unit 14, take the ${c.kind.toLowerCase()} at ${c.address}.`);
       shift.nextCallAt = shift.t + shift.rng.range(GAP[0], GAP[1]);
+    } else if (!c.repeated && shift.t >= c.offeredAt + OFFER_FOR / 2) {
+      c.repeated = true;
+      say(shift, 'dispatch', `${shift.patrol.officers[0]!.name}, do you copy?`);
     }
   } else if (c?.state === 'enRoute') {
     if (alive.some((o) => Math.hypot(o.pos.x - c.at.x, o.pos.z - c.at.z) <= ARRIVE_RADIUS))
       startCall(shift, c);
+    else if (shift.t >= shift.length) {
+      // Time's up and they never got there: dispatch cancels and the shift ends.
+      c.state = 'handedOff';
+      say(
+        shift,
+        'dispatch',
+        `${shift.patrol.officers[0]!.name}, disregard, Unit 14 will handle. End of shift.`,
+      );
+      return endShift(shift, 'End of shift.');
+    } else if (shift.t >= (c.acceptedAt ?? c.offeredAt) + EN_ROUTE_FOR) {
+      c.state = 'handedOff';
+      say(
+        shift,
+        'dispatch',
+        `${shift.patrol.officers[0]!.name}, we'll reassign. Unit 14, take the ${c.kind.toLowerCase()} at ${c.place}.`,
+      );
+      shift.nextCallAt = shift.t + shift.rng.range(GAP[0], GAP[1]);
+    }
   } else if (shift.t >= shift.length) {
     return endShift(shift, 'End of shift.');
   } else if (shift.t >= shift.nextCallAt && shift.t < shift.length - LAST_CALL_BEFORE_END) {
@@ -221,6 +248,7 @@ function offerCall(shift: Shift): void {
     siteId,
     kind: inc.title.split(',')[0]!.trim(),
     place: placeName(siteId),
+    address: site.address ?? placeName(siteId),
     seed: Math.floor(shift.rng.next() * 2 ** 31),
     state: 'offered',
     offeredAt: shift.t,
@@ -230,7 +258,7 @@ function offerCall(shift: Shift): void {
   say(
     shift,
     'dispatch',
-    `${shift.patrol.officers[0]!.name}, ${call.kind.toLowerCase()} at ${call.place}. Can you take it?`,
+    `${shift.patrol.officers[0]!.name}, ${call.kind.toLowerCase()} at ${call.address}. Can you take it?`,
   );
 }
 
@@ -369,7 +397,7 @@ function startOnView(shift: Shift, carId: string): void {
     say(
       shift,
       'dispatch',
-      `Copy your stop. Unit 14, take the ${pending.kind.toLowerCase()} at ${pending.place}.`,
+      `Copy your stop. Unit 14, take the ${pending.kind.toLowerCase()} at ${pending.address}.`,
     );
   }
   const n = shift.calls.length + 1;
@@ -381,6 +409,7 @@ function startOnView(shift: Shift, carId: string): void {
     site,
     kind: 'Traffic stop',
     place: 'on view',
+    address: 'on view',
     seed: Math.floor(shift.rng.next() * 2 ** 31),
     state: 'enRoute',
     offeredAt: shift.t,

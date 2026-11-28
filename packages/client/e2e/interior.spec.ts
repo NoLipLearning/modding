@@ -13,7 +13,7 @@ test('the apartment interior renders: hallway door, then the living room through
   });
   await page.waitForTimeout(400);
   await page.screenshot({ path: 'test-results/interior-hallway.png' });
-  // X at the door opens it; walking forward goes into the living room.
+  // F at the door opens it; walking forward goes into the living room.
   await page.evaluate(() => {
     const ci = window.__ci;
     const w = ci.world();

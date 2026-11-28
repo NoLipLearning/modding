@@ -19,10 +19,17 @@ import { surfaceAt, wrapAngle, type SimEvent, type Vec3 } from '@ci/shared';
 import { createFixedLoop } from './loop';
 import { createCameraRig } from './camera/rig';
 import { createChestRig } from './render/viewmodel';
+import { camOffClock, camOffLook, type CamOffLook } from './render/camOff';
 import { createGore } from './render/gore';
 import { createInput } from './input';
 import { setListener, sfx } from './audio/sfx';
-import { say, stopSpeech } from './audio/speech';
+import { say, stopSpeech, type Spoken } from './audio/speech';
+import {
+  CAPTION_TAIL,
+  clipCaptionSeconds,
+  estimateCaptionSeconds,
+  speechSafetyCap,
+} from './audio/captionTime';
 import { voiceShiftLine } from './audio/shiftRadio';
 import { carSounds } from './audio/carAudio';
 import { drawPlayHud } from './hud/hud';
@@ -118,12 +125,10 @@ export function createPlay(d: PlayDeps) {
     const vol = Math.min(1, 8 / Math.max(8, dist));
     switch (e.type) {
       case 'cmd':
-        caption(mateName(e).toUpperCase(), e.text, 2.6);
-        say(e.text, 'officer', false, vol);
+        caption(mateName(e).toUpperCase(), e.text, say(e.text, 'officer', false, vol));
         break;
       case 'speak':
-        caption(mateName(e).toUpperCase(), e.text, 3.5);
-        say(e.text, 'officer', false, vol);
+        caption(mateName(e).toUpperCase(), e.text, say(e.text, 'officer', false, vol));
         break;
       case 'shot': {
         const gun = d.views.teammates[e.oi ?? 0]?.gun;
@@ -152,13 +157,32 @@ export function createPlay(d: PlayDeps) {
   }
   const OWN = new Set(['cmd', 'shot', 'taser', 'officerHit', 'reload', 'dryFire', 'speak']);
 
-  const caption = (who: string, text: string, dur: number) => {
+  /** Shows a caption when its line starts playing, for as long as it is spoken; a dropped line shows none. */
+  const caption = (who: string, text: string, queued: Promise<Spoken | null> | Spoken) => {
+    void Promise.resolve(queued).then((spoken) => {
+      if (spoken) showCaption(who, text, spoken);
+    });
+  };
+  const showCaption = (who: string, text: string, spoken: Spoken) => {
     if (!world) return;
-    captions.push({ who, text, until: world.t + dur });
+    const w = world;
+    const c: Caption = { who, text, until: w.t + estimateCaptionSeconds(text) };
+    if (spoken.seconds !== null) c.until = w.t + clipCaptionSeconds(spoken.seconds);
+    else if (spoken.ended) {
+      const start = w.t;
+      const cap = start + speechSafetyCap(text);
+      c.until = cap;
+      void spoken.ended.then(() => {
+        if (world === w) c.until = Math.min(cap, w.t + CAPTION_TAIL);
+      });
+    }
+    captions.push(c);
     if (captions.length > 3) captions.shift();
   };
 
   const driverAt = (w: World): Vec3 => ({ ...w.driver.pos, y: 0.9 });
+  const camJolt = new THREE.Quaternion();
+  const camEuler = new THREE.Euler();
   const fwd = new THREE.Vector3();
   const up = new THREE.Vector3();
 
@@ -166,25 +190,21 @@ export function createPlay(d: PlayDeps) {
     switch (e.type) {
       case 'radio':
         sfx.radio(Math.min(6, e.text.length * 0.06));
-        caption('DISPATCH', e.text, Math.max(4, e.text.length * 0.065));
-        say(e.text, 'dispatch');
+        caption('DISPATCH', e.text, say(e.text, 'dispatch', /shots? fired|officer down/i.test(e.text)));
         break;
       case 'cmd':
-        caption('YOU', e.text, 2.6);
-        say(e.text, 'officer', true);
+        // Only the repeated, louder (all-caps) order may cut in on someone else's line.
+        caption('YOU', e.text, say(e.text, 'officer', e.text === e.text.toUpperCase()));
         break;
       case 'speak': {
         const civ = e.who === 'civilian' ? w.civilians.find((c) => c.id === e.civ) : undefined;
-        caption(
-          speakerName(e.who, civ?.name, w.incident.roles.driver.label),
-          e.text,
-          e.who === 'officer' ? 3.5 : 2.8,
-        );
         const from = e.who === 'driver' ? w.driver.pos : civ?.pos;
+        let spoken: Promise<Spoken | null>;
         if (from) {
           const dd = Math.hypot(from.x - w.officer.pos.x, from.z - w.officer.pos.z);
-          say(e.text, civ ? 'civilian' : 'driver', false, Math.min(1, 6 / Math.max(6, dd)));
-        } else say(e.text, e.who === 'dispatch' ? 'dispatch' : 'officer');
+          spoken = say(e.text, civ ? 'civilian' : 'driver', false, Math.min(1, 6 / Math.max(6, dd)));
+        } else spoken = say(e.text, e.who === 'dispatch' ? 'dispatch' : 'officer');
+        caption(speakerName(e.who, civ?.name, w.incident.roles.driver.label), e.text, spoken);
         break;
       }
       case 'stab':
@@ -220,6 +240,9 @@ export function createPlay(d: PlayDeps) {
         damage = 1;
         sfx.thud();
         input.kick(0.05 + Math.random() * 0.07, (Math.random() - 0.5) * 0.2);
+        break;
+      case 'camOff':
+        sfx.camOff();
         break;
       case 'cuffed':
         sfx.cuff(driverAt(w));
@@ -389,10 +412,15 @@ export function createPlay(d: PlayDeps) {
         const cam = d.views.camera;
         cam.position.set(r.pos.x, r.pos.y, r.pos.z);
         cam.quaternion.set(...r.quat);
+        // The officer switches the bodycam off by hand at the end of a cleared / escaped call.
+        const cu = camOffClock(w, n >= 2 ? w.frames[n - 2]!.t + k * DT : w.t);
+        const camOff: CamOffLook | undefined = cu >= 0 ? camOffLook(cu) : undefined;
+        if (camOff) cam.quaternion.multiply(camJolt.setFromEuler(camEuler.set(camOff.pitch, 0, camOff.roll)));
         fwd.set(0, 0, -1).applyQuaternion(cam.quaternion);
         up.set(0, 1, 0).applyQuaternion(cam.quaternion);
         setListener(cam.position, fwd, up);
         chest.set(own.alive ? own.weapon : 0, own.aimBlend, own.recoil, r.bobX * 0.6, r.bobY, own.fl);
+        if (camOff) chest.camOff(camOff.lower, camOff.reach, camOff.press);
         const prevPhase = stepPhase;
         stepPhase += Math.hypot(w.officer.vel.x, w.officer.vel.z) * dt * 2.3;
         if (Math.floor(prevPhase / Math.PI) !== Math.floor(stepPhase / Math.PI))
@@ -414,14 +442,16 @@ export function createPlay(d: PlayDeps) {
             rollShutter: r.rollShutter,
             flash,
             recon: false,
-            fade: w.officer.alive ? 0 : Math.min(0.7, w.officer.deathT / 5),
+            fade: camOff?.black ? 1 : w.officer.alive ? 0 : Math.min(0.7, w.officer.deathT / 5),
           },
           dt,
         );
         drawPlayHud(d.renderer.ctx, w, {
           captions,
           showHelp: input.showHelp,
+          cueHints: d.settings.bodyLanguageHints,
           paused: input.paused,
+          ...(camOff ? { camOff } : {}),
           wheel,
           ...(shift ? { shift } : {}),
         });

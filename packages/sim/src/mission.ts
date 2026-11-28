@@ -1,18 +1,40 @@
 import type { Action, Condition, SimEvent } from '@ci/shared';
-import type { World } from './types';
+import { DT, type World } from './types';
 import { pointAt } from './points';
+
+/** Seconds the officer takes to switch the bodycam off when a call is cleared or the suspect gets away. */
+export const CAM_OFF_SECONDS = 2.4;
+/** How far into that sequence the button is pressed (the picture cuts out just after). */
+export const CAM_OFF_PRESS = 1.6;
+
+/** Cleared and escaped calls end with the officer switching the bodycam off; a downed officer's camera keeps rolling. */
+export function hasCamOff(reason: string): boolean {
+  return reason === 'cleared' || reason === 'escaped';
+}
 
 /** Ends the call after `delay` seconds and logs why. Only the first call counts. */
 export function endMission(world: World, delay: number, reason = 'ended'): void {
   if (world.mission.ended) return;
   world.mission.ended = true;
-  world.mission.endAt = world.t + delay;
+  world.mission.endAt = world.t + (hasCamOff(reason) ? Math.max(delay, CAM_OFF_SECONDS) : delay);
   world.mission.endReason = reason;
   world.events.push({ t: world.t, type: 'end', reason });
 }
 
+/** Logs the moment the officer's thumb presses the bodycam button, once, on the tick it passes. */
+export function updateCamOff(world: World): void {
+  const m = world.mission;
+  if (!m.ended || !hasCamOff(m.endReason)) return;
+  const at = m.endAt - CAM_OFF_SECONDS + CAM_OFF_PRESS;
+  if (world.t >= at && world.t - DT < at) world.events.push({ t: world.t, type: 'camOff' });
+}
+
+/** `{address}` in a script line becomes the street address of the call's site. */
+const fill = (world: World, text: string) =>
+  text.replace('{address}', world.site?.address ?? 'your location');
+
 export function radio(world: World, text: string): void {
-  world.events.push({ t: world.t, type: 'radio', text });
+  world.events.push({ t: world.t, type: 'radio', text: fill(world, text) });
 }
 
 /** Plays the incident's scheduled dispatch lines. */

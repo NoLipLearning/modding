@@ -15,9 +15,9 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
+  buildCatalog,
   IncidentSchema,
   lineKey,
-  loadLevel,
   VOICE_IDS,
   type Incident,
   type VoiceId,
@@ -64,12 +64,14 @@ function listLines(): void {
     .filter((f) => f.endsWith('.json'))
     .map((f) => IncidentSchema.parse(JSON.parse(readFileSync(join('content/incidents', f), 'utf8'))));
   const levels = new Map(
-    readdirSync('content/levels')
-      .filter((f) => f.endsWith('.json'))
-      .map((f) => {
-        const lv = loadLevel(JSON.parse(readFileSync(join('content/levels', f), 'utf8')));
-        return [lv.id, lv] as const;
-      }),
+    Object.entries(
+      buildCatalog(
+        readdirSync('content/levels')
+          .filter((f) => f.endsWith('.json'))
+          .map((f) => JSON.parse(readFileSync(join('content/levels', f), 'utf8')) as unknown),
+        [],
+      ).levels,
+    ),
   );
 
   // 1. The tables.
@@ -77,7 +79,8 @@ function listLines(): void {
   strings(CIV_LINES).forEach((t) => add('civilian', t));
   for (const t of Object.values(COMMAND_TEXT)) add('officer', t);
   for (const inc of incidents) {
-    inc.dispatch.forEach((d) => add('dispatch', d.text));
+    inc.dispatch.filter((d) => !d.text.includes('{address}')).forEach((d) => add('dispatch', d.text));
+    inc.civilians?.forEach((c) => c.say?.forEach((t) => add('civilian', t)));
     strings(inc.lines).forEach((t) => add('driver', t));
     if (inc.intro) add('narrator', inc.intro);
   }

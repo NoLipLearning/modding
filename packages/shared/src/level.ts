@@ -139,6 +139,7 @@ export function placeBuildings(level: Level, levels: Record<string, Level>, dept
       const a = s.adds ?? {};
       out.sites!.push({
         id: siteIds[i]!,
+        ...((pl.address ?? s.address) ? { address: (pl.address ?? s.address)! } : {}),
         kinds: s.kinds,
         points: {
           ...points,

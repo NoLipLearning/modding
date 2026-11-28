@@ -107,13 +107,8 @@ describe('shots', () => {
     shootDown(w);
     run(w, 4);
     const head = pt(w, P.head);
-    const axis = sub(head, pt(w, P.neck));
-    const l = len(axis);
-    const origin = {
-      x: head.x + (axis.x / l) * 2,
-      y: head.y + (axis.y / l) * 2 + 0.5,
-      z: head.z + (axis.z / l) * 2,
-    };
+    // From straight above: the fallen body's own side may be blocked by the car.
+    const origin = { x: head.x, y: head.y + 2, z: head.z };
     const hit = raycast(w, origin, sub(head, origin), 10);
     expect(hit?.kind === 'driver' && hit.zone).toBe('head');
   });

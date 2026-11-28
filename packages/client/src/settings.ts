@@ -19,6 +19,8 @@ export type Settings = {
   ragdoll: RagdollStyleName;
   /** Off by default: nothing is blurred unless the player asks for it. */
   faceBlur: boolean;
+  /** Words like "calm" or "hands not visible" under the crosshair. Off by default: the player reads people for themselves. */
+  bodyLanguageHints: boolean;
   bodies: Bodies;
   /** Your name on co-op calls (empty until you type one). */
   name: string;
@@ -35,6 +37,7 @@ export const DEFAULT_SETTINGS: Settings = {
   voiceVolume: 1,
   ragdoll: 'floppy',
   faceBlur: false,
+  bodyLanguageHints: false,
   bodies: 'models',
   name: '',
 };
@@ -67,6 +70,7 @@ export function loadSettings(): Settings {
         ? (raw.ragdoll as RagdollStyleName)
         : DEFAULT_SETTINGS.ragdoll,
       faceBlur: raw.faceBlur === true,
+      bodyLanguageHints: raw.bodyLanguageHints === true,
       bodies: raw.bodies === 'boxes' ? 'boxes' : 'models',
       name: typeof raw.name === 'string' ? raw.name.slice(0, 16) : '',
     };

@@ -28,7 +28,7 @@ export function createRenderer(screen: HTMLCanvasElement, quality: Quality): Gam
   gl.setPixelRatio(1);
   gl.outputColorSpace = THREE.LinearSRGBColorSpace;
   gl.toneMapping = THREE.NoToneMapping;
-  gl.shadowMap.type = THREE.PCFSoftShadowMap;
+  gl.shadowMap.type = THREE.PCFShadowMap;
   const rt = new THREE.WebGLRenderTarget(W, H, {
     type: THREE.HalfFloatType,
     minFilter: THREE.LinearMipmapLinearFilter,

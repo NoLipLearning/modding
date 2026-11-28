@@ -22,7 +22,7 @@ test('a patrol shift: answer a call, run it, and get the shift report with its v
   // The offer on the HUD, with the GPS arrow once it's taken.
   await page.waitForTimeout(600);
   await page.screenshot({ path: 'test-results/shift-offer.png' });
-  await page.keyboard.press('KeyY');
+  await page.keyboard.press('KeyZ');
   await page.waitForFunction(() => window.__ci.shift()!.calls[0]!.state === 'enRoute', null, {
     timeout: 60_000,
   });

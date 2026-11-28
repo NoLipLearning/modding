@@ -3438,6 +3438,7 @@
  "sites": [
   {
    "id": "route9-shoulder",
+   "address": "Route 9 near mile marker 14",
    "kinds": [
     "roadside"
    ]

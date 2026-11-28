@@ -14,6 +14,7 @@ import { lineOfSight } from '../raycast';
 import { findPath } from '../nav';
 import { walkStep } from '../walk';
 import { pointAt } from '../points';
+import { fireTwist } from '../driver/twists';
 import { DT, type Civilian, type CivState, type World } from '../types';
 import { CIV_LINES } from './lines';
 
@@ -36,34 +37,36 @@ function rollBehavior(world: World, def: CivilianDef): CivilianBehavior {
 
 /** Builds the call's civilians and logs how each one was rolled. */
 export function createCivilians(world: World): Civilian[] {
-  return (world.incident.civilians ?? []).map((def) => {
-    const p = pointAt(world, def.start);
-    if (!p) throw new Error(`level ${world.level.id} has no point "${def.start}" for civilian ${def.id}`);
-    if (!pointAt(world, def.exit))
-      throw new Error(`level ${world.level.id} has no point "${def.exit}" for civilian ${def.id}`);
-    const behavior = rollBehavior(world, def);
-    world.events.push({ t: 0, type: 'civilian', id: def.id, behavior });
-    const pose = POSES.idle;
-    return {
-      id: def.id,
-      name: def.name,
-      behavior,
-      state: 'idle' as CivState,
-      t: 0,
-      pos: { ...p },
-      yaw: 0,
-      hp: 100,
-      pose: pose.slice(),
-      blend: pose.slice(),
-      path: [],
-      goal: null,
-      told: {},
-      scared: false,
-      phoneOut: false,
-      speakAt: 0,
-      runPhase: 0,
-    };
-  });
+  return (world.incident.civilians ?? [])
+    .filter((def) => !def.twist || world.twists.includes(def.twist))
+    .map((def) => {
+      const p = pointAt(world, def.start);
+      if (!p) throw new Error(`level ${world.level.id} has no point "${def.start}" for civilian ${def.id}`);
+      if (!pointAt(world, def.exit))
+        throw new Error(`level ${world.level.id} has no point "${def.exit}" for civilian ${def.id}`);
+      const behavior = rollBehavior(world, def);
+      world.events.push({ t: 0, type: 'civilian', id: def.id, behavior });
+      const pose = POSES.idle;
+      return {
+        id: def.id,
+        name: def.name,
+        behavior,
+        state: 'idle' as CivState,
+        t: 0,
+        pos: { ...p },
+        yaw: 0,
+        hp: 100,
+        pose: pose.slice(),
+        blend: pose.slice(),
+        path: [],
+        goal: null,
+        told: {},
+        scared: false,
+        phoneOut: false,
+        speakAt: 0,
+        runPhase: 0,
+      };
+    });
 }
 
 export const civGone = (c: Civilian) => c.state === 'gone';
@@ -71,7 +74,7 @@ export const civActive = (c: Civilian) => c.state !== 'gone' && c.state !== 'dow
 
 export function civSay(world: World, c: Civilian, text: string, force = false): void {
   if (!force && world.t < c.speakAt) return;
-  c.speakAt = world.t + 3 + world.rng.range(0, 2);
+  c.speakAt = world.t + 6 + world.rng.range(0, 4);
   world.events.push({ t: world.t, type: 'speak', who: 'civilian', civ: c.id, text });
 }
 
@@ -124,6 +127,9 @@ function onScared(world: World, c: Civilian): void {
   }
 }
 
+const idleLines = (world: World, c: Civilian): readonly string[] =>
+  world.incident.civilians?.find((d) => d.id === c.id)?.say ?? CIV_LINES.idle[c.behavior];
+
 /** One tick for every civilian: react, walk, pose. */
 export function updateCivilians(world: World): void {
   for (const c of world.civilians) {
@@ -133,6 +139,8 @@ export function updateCivilians(world: World): void {
     const o = world.officer;
     const toOfficer = Math.atan2(o.pos.x - c.pos.x, o.pos.z - c.pos.z);
     const near = dist2d(o.pos, c.pos) < 9 && o.alive;
+    const twist = world.incident.civilians?.find((d) => d.id === c.id)?.twist;
+    if (twist && near) fireTwist(world, twist);
     let target = POSES.idle;
     let yawT = c.yaw;
     switch (c.state) {
@@ -142,14 +150,13 @@ export function updateCivilians(world: World): void {
           setState(c, 'film');
           c.phoneOut = true;
         } else if (near && c.behavior === 'refuse' && !c.scared) setState(c, 'argue');
-        if (near && world.rng.next() < DT * 0.12)
-          civSay(world, c, world.rng.pick(CIV_LINES.idle[c.behavior]));
+        if (near && world.rng.next() < DT * 0.12) civSay(world, c, world.rng.pick(idleLines(world, c)));
         break;
       case 'film':
       case 'argue':
         target = c.state === 'film' ? POSES.holdPhone : POSES.agitated;
         yawT = toOfficer;
-        if (near && world.rng.next() < DT * 0.2) civSay(world, c, world.rng.pick(CIV_LINES.idle[c.behavior]));
+        if (near && world.rng.next() < DT * 0.2) civSay(world, c, world.rng.pick(idleLines(world, c)));
         break;
       case 'handsUp':
         target = POSES.handsUp;

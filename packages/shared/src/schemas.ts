@@ -8,8 +8,20 @@ const PropS = z.object({
   /**
    * `model` places a glTF from the city kit by name: `params.model` (see client `render/assets.ts`).
    * `block` is a plain greybox box, `params` { w, h, d, color, glow? }, standing on `pos`.
+   * `decor` is street/yard dressing from `decorateLevel` (`params.type`: bin, pole, sign, hedge, ...).
    */
-  kind: z.enum(['car', 'house', 'tree', 'streetlight', 'mailbox', 'trashcan', 'fence', 'model', 'block']),
+  kind: z.enum([
+    'car',
+    'house',
+    'tree',
+    'streetlight',
+    'mailbox',
+    'trashcan',
+    'fence',
+    'model',
+    'block',
+    'decor',
+  ]),
   id: z.string().optional(),
   pos: Vec3S,
   rotY: z.number().optional(),
@@ -162,6 +174,8 @@ export const LevelSchema = z.object({
     .array(
       z.object({
         id: z.string(),
+        /** A believable street address or landmark, as dispatch says it on the radio. */
+        address: z.string().optional(),
         kinds: z.array(z.string()).min(1),
         points: z.record(z.string(), Vec3S).optional(),
         /** Which way the scene faces (a stopped car's heading); people in it start turned this way. */
@@ -184,7 +198,7 @@ export const LevelSchema = z.object({
     .optional(),
   env: EnvS.optional(),
   /** Ground materials for footsteps; first area that contains the point wins, else grass. */
-  surfaces: z.array(z.object({ kind: SurfaceS, area: Aabb2S })).optional(),
+  surfaces: z.array(z.object({ kind: SurfaceS, area: Aabb2S, name: z.string().optional() })).optional(),
   lights: z.array(LightS).optional(),
   /** What's drawn under everything: the original roadside scene (default) or a plain lot. */
   ground: z.enum(['route', 'plain']).optional(),
@@ -194,7 +208,9 @@ export const LevelSchema = z.object({
    * doors, collision and lamps, with each of their sites becoming a site here named by `id`.
    * Expanded when the content catalog is built (see `placeBuildings`).
    */
-  place: z.array(z.object({ id: z.string(), level: z.string(), at: XZ })).optional(),
+  place: z
+    .array(z.object({ id: z.string(), level: z.string(), at: XZ, address: z.string().optional() }))
+    .optional(),
   /** Loops that ambient traffic drives, in its lane, point to point (patrol map). */
   routes: z.array(z.object({ id: z.string(), points: z.array(XZ).min(2) })).optional(),
   /** Loops that pedestrians walk, along the sidewalks (patrol map). */
@@ -205,7 +221,15 @@ const Range = z.tuple([z.number(), z.number()]);
 export const TALK_IDS = ['license', 'weapons', 'whose', 'calm', 'explain', 'arrest'] as const;
 export const RADIO_IDS = ['backup', 'plate', 'ems', 'shotsFired'] as const;
 const Intent = z.enum(['fight', 'comply', 'flee']);
-const TwistIdS = z.enum(['waistband', 'pullAway', 'boltPatdown', 'fakeSurrender', 'stall', 'liesCar']);
+const TwistIdS = z.enum([
+  'waistband',
+  'pullAway',
+  'boltPatdown',
+  'fakeSurrender',
+  'stall',
+  'liesCar',
+  'grandson',
+]);
 
 /**
  * A mission condition, as data. Checked every tick against the world and its event log.
@@ -284,6 +308,10 @@ export const CivilianSchema = z.object({
     .refine((o) => Math.abs(Object.values(o).reduce((a, b) => a + b, 0) - 1) < 1e-6, 'odds must sum to 1'),
   asHappened: CivBehaviorS,
   look: z.object({ skin: HexS, top: HexS, bottom: HexS, hair: HexS }).optional(),
+  /** Only there when this twist was rolled for the run (default: always there). */
+  twist: TwistIdS.optional(),
+  /** What they say when idle, instead of the stock lines for their behavior. */
+  say: z.array(z.string()).min(1).optional(),
 });
 export type CivilianDef = z.infer<typeof CivilianSchema>;
 
@@ -323,6 +351,10 @@ export const IncidentSchema = z.object({
       onSight: z.boolean().optional(),
       /** Dispatch line when the suspect gets away. */
       escapeRadio: z.string().optional(),
+      /** Starts hurt on the floor at his point (an on-foot role): he needs first aid and E.M.S. */
+      startsDown: z.boolean().optional(),
+      /** Starts slumped at the wheel; by intent: flee = overdose, comply = drunk, fight = startled. */
+      slumped: z.boolean().optional(),
     }),
     /** `start`: level point the officer starts at (default `playerStart`). */
     officer: z.object({ start: z.string().optional() }).optional(),
@@ -336,6 +368,8 @@ export const IncidentSchema = z.object({
     .array(z.object({ id: TwistIdS, odds: z.number().min(0).max(1), intents: z.array(Intent) }))
     .optional(),
   maxTwists: z.number().int().min(0).optional(),
+  /** Doors (by id, building prefix not needed) that start locked while this call runs. */
+  lockedDoors: z.array(z.string()).optional(),
   beats: z.array(
     z.object({
       id: z.literal('reach'),
@@ -344,7 +378,7 @@ export const IncidentSchema = z.object({
     }),
   ),
   reachItem: z.object({
-    fight: z.enum(['gun', 'knife']),
+    fight: z.enum(['gun', 'knife', 'phone']),
     comply: z.literal('phone'),
     flee: z.literal('phone'),
   }),

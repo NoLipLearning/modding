@@ -271,6 +271,13 @@ export const sfx = {
     tone(d, 110, 0.18, 1.4, 'sine', 38);
     noiseHit(sfxBus, 1.2, 900, 200, 0.12, 'lowpass', 0.7, 0.05); // the street's echo, not placed
   },
+  /** The bodycam's two-tone power-off beep (high, then low), with the button's click. */
+  camOff() {
+    log('camOff');
+    noiseHit(sfxBus, 0.015, 3000, 2000, 0.2, 'highpass', 1);
+    tone(sfxBus, 880, 0.11, 0.22, 'square', undefined, 0.02);
+    tone(sfxBus, 660, 0.16, 0.22, 'square', undefined, 0.15);
+  },
   taser(at?: Vec3) {
     log('taser');
     const d = out(at);

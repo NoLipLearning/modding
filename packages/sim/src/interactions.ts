@@ -37,12 +37,15 @@ export const canAid = (w: World): boolean =>
   w.officer.alive &&
   !w.driver.aided &&
   distDriver(w) < 2.2 &&
-  w.driver.wounded &&
-  (w.driver.state === 'down' || w.driver.state === 'prone' || w.driver.state === 'cuffed');
+  (w.driver.wounded || w.driver.slump === 'overdose') &&
+  (w.driver.state === 'down' ||
+    w.driver.state === 'prone' ||
+    w.driver.state === 'cuffed' ||
+    (w.driver.state === 'in_car' && w.driver.slump === 'overdose'));
 export const canClear = (w: World): boolean =>
   !w.mission.ended &&
   w.officer.alive &&
-  (w.driver.state === 'cuffed' || w.driver.state === 'down' || w.driver.escaped);
+  (w.driver.state === 'cuffed' || w.driver.state === 'down' || w.driver.escaped || w.driver.aided);
 
 function takedown(world: World): void {
   const d = world.driver;
@@ -89,22 +92,22 @@ function pullAway(world: World): void {
   driverSay(world, 'Get off me, man!', true);
 }
 
-/** What the use key (X) does right now, for the hint bar; null if nothing. */
+/** What the use key (F) does right now, for the hint bar; null if nothing. */
 export function useHint(w: World): string | null {
   if (w.officer.seated) return carHint(w);
-  if (canCuff(w)) return w.officer.cuffProg > 0 ? 'Handcuffing…' : 'Hold X to handcuff';
-  if (canSecure(w)) return 'X  Secure weapon';
-  if (canTakedown(w)) return 'X  Take down';
+  if (canCuff(w)) return w.officer.cuffProg > 0 ? 'Handcuffing…' : 'Hold F to handcuff';
+  if (canSecure(w)) return 'F  Secure weapon';
+  if (canTakedown(w)) return 'F  Take down';
   const car = carHint(w);
   if (car) return car;
   const i = w.officer.alive ? nearestDoor(w) : -1;
   if (i >= 0) {
     const def = w.level.doors![i]!;
     const st = w.doors[i]!;
-    if (def.kind === 'gate') return `X  ${st.open ? 'Close' : 'Open'} gate`;
-    if (st.open) return 'X  Close door';
+    if (def.kind === 'gate') return `F  ${st.open ? 'Close' : 'Open'} gate`;
+    if (st.open) return 'F  Close door';
     if (st.locked) return 'Locked   V  Kick';
-    return `X  Open door   G  ${st.peek ? 'Close' : 'Peek'}   V  Kick`;
+    return `F  Open door   G  ${st.peek ? 'Close' : 'Peek'}   V  Kick`;
   }
   return null;
 }
@@ -148,10 +151,16 @@ export function updateInteractions(world: World, input: PlayerInput): void {
   } else {
     o.cuffProg = 0;
   }
-  if (input.aid && canAid(world)) {
+  if ((input.aid || (pressed && !canCuff(world))) && canAid(world)) {
     world.driver.aided = true;
     world.events.push({ t: world.t, type: 'aid' });
-    officerSay(world, "Dispatch, Unit 12, suspect is injured. Start E.M.S. I'm applying pressure.");
+    const care = world.incident.roles.driver.startsDown || world.incident.roles.driver.slumped;
+    officerSay(
+      world,
+      care
+        ? 'Dispatch, Unit 12, patient needs medical help. Start E.M.S. I am giving first aid.'
+        : "Dispatch, Unit 12, suspect is injured. Start E.M.S. I'm applying pressure.",
+    );
   }
-  if (input.clear && canClear(world)) endMission(world, 0.3, 'cleared');
+  if (input.clear && canClear(world)) endMission(world, 2.4, 'cleared');
 }

@@ -1,5 +1,5 @@
 import type { RagdollStyle } from '@ci/shared';
-import { apply, type Skeleton } from '../skeleton';
+import { apply, BODY_SCALE, type Skeleton } from '../skeleton';
 
 /** Particle indices. */
 export const P = {
@@ -22,7 +22,7 @@ export const P = {
 export const PARTICLE_COUNT = 15;
 export const PARTICLE_RADIUS: readonly number[] = [
   0.11, 0.07, 0.07, 0.07, 0.07, 0.05, 0.07, 0.07, 0.05, 0.07, 0.07, 0.05, 0.07, 0.07, 0.05,
-];
+].map((r) => r * BODY_SCALE);
 export const TICK = 1 / 30;
 export const SUBSTEPS = 4;
 export const ITERATIONS = 10;
@@ -113,7 +113,7 @@ export function particlesFromSkeleton(s: Skeleton): Float64Array {
     out[i * 3 + 2] = v.z;
   };
   const off = (j: { p: { x: number; y: number; z: number }; R: Parameters<typeof apply>[0] }, y: number) => {
-    const o = apply(j.R, { x: 0, y, z: 0 });
+    const o = apply(j.R, { x: 0, y: y * BODY_SCALE, z: 0 });
     return { x: j.p.x + o.x, y: j.p.y + o.y, z: j.p.z + o.z };
   };
   set(P.head, off(s.neck, 0.17));

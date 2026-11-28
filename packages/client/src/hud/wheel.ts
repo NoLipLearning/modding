@@ -58,7 +58,7 @@ export function createWheel() {
   let dwell = 0;
   /** Set once the player moves the cursor or changes page; an untouched wheel releases as a tap. */
   let touched = false;
-  /** The quick lines under the crosshair: what a tap of Q says while the wheel stays shut. */
+  /** The quick lines under the crosshair: what a tap of T says while the wheel stays shut. */
   const quick = createQuick();
   /** Hold B: the gear wheel (pistol, taser, flashlight, hands free). */
   const gear = createGear();
@@ -142,7 +142,7 @@ export function createWheel() {
     select(w: World, i?: number): CommandId | null {
       return take(w, i ?? hover);
     },
-    /** Q released: issues the hovered command, or closes. */
+    /** T released: issues the hovered command, or closes. */
     release(w: World): CommandId | null {
       const list = slices(w, page);
       const s = hover === null ? undefined : list[hover];
@@ -199,7 +199,7 @@ export function drawWheel(ctx: CanvasRenderingContext2D, w: World, wheel: Wheel)
   const title = wheel.page === 'top' ? 'ORDERS' : wheel.page.toUpperCase();
   txt(ctx, title, cx, cy + 6, 17, '#ffffff', 'center', DISPLAY, '700');
   const h = wheel.hover === null ? undefined : list[wheel.hover];
-  const hint = h?.kind === 'cmd' ? `"${COMMANDS[h.id].text}"` : 'Release Q to give the order · 1-8 pick';
+  const hint = h?.kind === 'cmd' ? `"${COMMANDS[h.id].text}"` : 'Release T to give the order · 1-8 pick';
   txt(ctx, hint, cx, cy - WHEEL_RADIUS - 22, 16, '#e8e8e8', 'center');
   ctx.restore();
 }

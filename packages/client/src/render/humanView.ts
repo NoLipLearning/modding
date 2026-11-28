@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Joint, JointName, Skeleton } from '@ci/sim';
+import { BODY_SCALE, type Joint, type JointName, type Skeleton } from '@ci/sim';
 import { std } from './materials';
 import type { CharacterRig } from './character';
 import { addHumanDetail } from './humanDetail';
@@ -76,6 +76,7 @@ let made = 0;
 export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanView {
   const life = createLife(++made * 7919);
   const root = new THREE.Group();
+  root.scale.setScalar(BODY_SCALE); // box rig is authored at 1.96 m; sim skeleton applies the same scale
   parent.add(root);
   const hips = new THREE.Group();
   hips.position.y = 0.97;
@@ -235,6 +236,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         _local.copy(world);
         if (parent) _local.premultiply(_inv.copy(worlds.get(parent)!).invert());
         _local.decompose(pivots[name].position, pivots[name].quaternion, _scale);
+        // Sim joints are in world metres; pivots live under the scaled root.
+        if (parent) pivots[name].position.divideScalar(BODY_SCALE);
       }
     },
     applyLivePose(a, f) {

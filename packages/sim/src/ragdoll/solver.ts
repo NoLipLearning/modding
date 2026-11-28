@@ -1,4 +1,5 @@
 import type { Aabb2, Box } from '@ci/shared';
+import { BODY_SCALE } from '../skeleton';
 import type { Rng } from '../rng';
 import { CONSTRAINTS, ITERATIONS, P, PARTICLE_COUNT, PARTICLE_RADIUS, SUBSTEPS, type Ragdoll } from './body';
 
@@ -80,9 +81,11 @@ function handsBehind(rd: Ragdoll): void {
   const fx = xy * yz - xz * yy,
     fy = xz * yx - xx * yz,
     fz = xx * yy - xy * yx;
-  const tx = pel.x - fx * 0.15 + yx * 0.1,
-    ty = pel.y - fy * 0.15 + yy * 0.1,
-    tz = pel.z - fz * 0.15 + yz * 0.1;
+  const back = 0.15 * BODY_SCALE,
+    up = 0.1 * BODY_SCALE;
+  const tx = pel.x - fx * back + yx * up,
+    ty = pel.y - fy * back + yy * up,
+    tz = pel.z - fz * back + yz * up;
   for (const h of [P.handL, P.handR]) {
     p[h * 3]! += (tx - p[h * 3]!) * 0.15;
     p[h * 3 + 1]! += (ty - p[h * 3 + 1]!) * 0.15;

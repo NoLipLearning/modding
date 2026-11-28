@@ -43,6 +43,8 @@ export type PlayerInput = {
   kick?: boolean;
   /** Answer the radio: take the call dispatch is offering (patrol shift). */
   answer?: boolean;
+  /** In a patrol car: switch the siren (a held light key). */
+  siren?: boolean;
 };
 
 export type DriverMode = 'random' | 'asHappened' | Intent;
@@ -154,6 +156,10 @@ export type Driver = {
   cmdCount: Record<string, number>;
   beatAt: number;
   beatDone: boolean;
+  /** Seconds the reach beat has been pushed back while the officer talks the subject down (cap 20). */
+  beatExt: number;
+  /** Compliance at the previous beat check, to tell whether it is rising. */
+  lastBeatCompliance: number;
   gunOut: boolean;
   /** Holding a knife (a call whose `reachItem` is a knife). */
   knifeOut: boolean;
@@ -198,6 +204,8 @@ export type Driver = {
   surrenderAt: number;
   stallOuts: number;
   liedAboutCar: boolean;
+  /** Slumped at the wheel (a slumped-driver call): why, until he wakes or is helped. */
+  slump: 'overdose' | 'drunk' | 'startled' | null;
 };
 
 /** What a civilian is doing right now. */
@@ -361,6 +369,8 @@ export type World = {
   equipment: Equipment;
   /** Driver intent as rolled at creation. */
   intent0: Intent;
+  /** How a slumped driver was found at the start (null for other calls). */
+  slump0: Driver['slump'];
   /**
    * The officer the sim is acting for right now. Between ticks it is always `officers[0]` (the
    * host, or the only player); `stepAll` points it at each player in turn, and at the officer

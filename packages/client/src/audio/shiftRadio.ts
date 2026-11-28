@@ -1,6 +1,6 @@
 import type { ShiftLine } from '@ci/sim';
 import { sfx } from './sfx';
-import { say } from './speech';
+import { say, type Spoken } from './speech';
 
 /**
  * Plays one line of the shift's radio: dispatch with the squelch and its voice, your own replies
@@ -8,10 +8,10 @@ import { say } from './speech';
  */
 export function voiceShiftLine(
   l: ShiftLine,
-  caption: (who: string, text: string, dur: number) => void,
+  caption: (who: string, text: string, spoken: Spoken | Promise<Spoken | null>) => void,
 ): void {
-  if (l.who === 'notice') return caption('NOTICE', l.text, 6);
+  if (l.who === 'notice') return caption('NOTICE', l.text, { seconds: 5.4, ended: null });
   if (l.who === 'dispatch') sfx.radio(Math.min(6, l.text.length * 0.06));
-  caption(l.who === 'dispatch' ? 'DISPATCH' : 'YOU', l.text, Math.max(4, l.text.length * 0.065));
-  say(l.text, l.who === 'dispatch' ? 'dispatch' : 'officer', l.who === 'officer');
+  const spoken = say(l.text, l.who === 'dispatch' ? 'dispatch' : 'officer', false);
+  caption(l.who === 'dispatch' ? 'DISPATCH' : 'YOU', l.text, spoken);
 }

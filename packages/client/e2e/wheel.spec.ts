@@ -19,15 +19,15 @@ async function standingDriver(page: import('@playwright/test').Page) {
   await page.waitForTimeout(600);
 }
 
-test('holding Q opens the order wheel; a number key gives that order', async ({ page, errors }) => {
+test('holding T opens the order wheel; a number key gives that order', async ({ page, errors }) => {
   await openGame(page);
   await standingDriver(page);
-  await page.keyboard.down('KeyQ');
+  await page.keyboard.down('KeyT');
   await expect.poll(() => page.evaluate(() => window.__ci.wheel().open), frames).toBe(true);
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'test-results/wheel-orders.png' });
   await page.keyboard.press('Digit1');
-  await page.keyboard.up('KeyQ');
+  await page.keyboard.up('KeyT');
   await expect
     .poll(
       () =>
@@ -44,7 +44,7 @@ test('holding Q opens the order wheel; a number key gives that order', async ({ 
 test('the Talk sub-wheel opens from the top wheel and asks a question', async ({ page, errors }) => {
   await openGame(page);
   await standingDriver(page);
-  await page.keyboard.down('KeyQ');
+  await page.keyboard.down('KeyT');
   await expect.poll(() => page.evaluate(() => window.__ci.wheel().open), frames).toBe(true);
   // Standing driver: 5 orders, then Talk is slice 6.
   await page.keyboard.press('Digit6');
@@ -52,7 +52,7 @@ test('the Talk sub-wheel opens from the top wheel and asks a question', async ({
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'test-results/wheel-talk.png' });
   await page.keyboard.press('Digit2');
-  await page.keyboard.up('KeyQ');
+  await page.keyboard.up('KeyT');
   await expect
     .poll(
       () =>
@@ -65,10 +65,10 @@ test('the Talk sub-wheel opens from the top wheel and asks a question', async ({
   expect(errors).toEqual([]);
 });
 
-test('tapping Q gives the smart default, and the hint bar shows cues', async ({ page, errors }) => {
+test('tapping T gives the smart default, and the hint bar shows cues', async ({ page, errors }) => {
   await openGame(page);
   await standingDriver(page);
-  await page.keyboard.press('KeyQ');
+  await page.keyboard.press('KeyT');
   await expect
     .poll(
       () =>
@@ -84,17 +84,17 @@ test('tapping Q gives the smart default, and the hint bar shows cues', async ({ 
   expect(errors).toEqual([]);
 });
 
-test('holding Q and letting go without touching the wheel gives the default order', async ({
+test('holding T and letting go without touching the wheel gives the default order', async ({
   page,
   errors,
 }) => {
   // Same as a tap on a slow machine, where a frame can open the wheel mid-tap.
   await openGame(page);
   await standingDriver(page);
-  await page.keyboard.down('KeyQ');
+  await page.keyboard.down('KeyT');
   await expect.poll(() => page.evaluate(() => window.__ci.wheel().open), frames).toBe(true);
   await page.waitForTimeout(500);
-  await page.keyboard.up('KeyQ');
+  await page.keyboard.up('KeyT');
   await expect
     .poll(
       () =>
@@ -107,7 +107,7 @@ test('holding Q and letting go without touching the wheel gives the default orde
   expect(errors).toEqual([]);
 });
 
-test('scrolling picks another quick line, and tapping Q says it', async ({ page, errors }) => {
+test('scrolling picks another quick line, and tapping T says it', async ({ page, errors }) => {
   await openGame(page);
   await standingDriver(page);
   await expect
@@ -118,7 +118,7 @@ test('scrolling picks another quick line, and tapping Q says it', async ({ page,
   await page.mouse.wheel(0, 120);
   await expect.poll(() => page.evaluate(() => window.__ci.wheel().quick.sel), frames).toBe(1);
   await page.screenshot({ path: 'test-results/quick-lines.png' });
-  await page.keyboard.press('KeyQ');
+  await page.keyboard.press('KeyT');
   await expect
     .poll(
       () =>

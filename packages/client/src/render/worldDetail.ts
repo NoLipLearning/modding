@@ -1,0 +1,597 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { seededRng, type Level } from '@ci/shared';
+import { std } from './materials';
+
+/**
+ * Night-time dressing for a level: street furniture and yard props (from `decorateLevel`'s
+ * `decor` props), window and porch-light variety on houses, curbs, and wear on the ground
+ * (cracks, patches, oil, puddles, leaves, litter). Everything repeated is merged by material, so
+ * the whole pass is a couple of dozen draw calls.
+ */
+export type WorldDetail = {
+  /** Flickers porch lights and TV windows. `t` is mission time in seconds. */
+  update(t: number): void;
+};
+
+type Frame = { x: number; y: number; z: number; ry: number };
+
+/** Collects geometry per material and turns each pile into one mesh. */
+class Batch {
+  private piles = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  /** Adds `geo` at (x, y, z) in `frame`'s space (or the world), turned `ry` about Y after `rx` and `rz`. */
+  add(
+    mat: THREE.Material,
+    geo: THREE.BufferGeometry,
+    x: number,
+    y: number,
+    z: number,
+    o: { ry?: number; rx?: number; rz?: number; frame?: Frame } = {},
+  ): void {
+    const f = o.frame;
+    const c = f ? Math.cos(f.ry) : 1;
+    const s = f ? Math.sin(f.ry) : 0;
+    const m = new THREE.Matrix4().compose(
+      new THREE.Vector3(f ? f.x + x * c + z * s : x, f ? f.y + y : y, f ? f.z - x * s + z * c : z),
+      new THREE.Quaternion().setFromEuler(
+        new THREE.Euler(o.rx ?? 0, (o.ry ?? 0) + (f?.ry ?? 0), o.rz ?? 0, 'YXZ'),
+      ),
+      new THREE.Vector3(1, 1, 1),
+    );
+    geo.applyMatrix4(m);
+    const pile = this.piles.get(mat);
+    if (pile) pile.push(geo);
+    else this.piles.set(mat, [geo]);
+  }
+  box(
+    mat: THREE.Material,
+    w: number,
+    h: number,
+    d: number,
+    x: number,
+    y: number,
+    z: number,
+    frame?: Frame,
+    ry = 0,
+  ) {
+    this.add(mat, new THREE.BoxGeometry(w, h, d), x, y, z, { frame, ry });
+  }
+  flush(root: THREE.Object3D, cast: boolean): void {
+    for (const [mat, geos] of this.piles) {
+      const merged = geos.length === 1 ? geos[0]! : mergeGeometries(geos, false);
+      if (!merged) continue;
+      const m = new THREE.Mesh(merged, mat);
+      m.castShadow = cast && !mat.transparent;
+      m.receiveShadow = !mat.transparent;
+      root.add(m);
+    }
+    this.piles.clear();
+  }
+}
+
+const canvasTex = (w: number, h: number, paint: (x: CanvasRenderingContext2D) => void) => {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  paint(c.getContext('2d')!);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+};
+
+const blob = (rgb: string, soft: boolean) =>
+  canvasTex(128, 128, (x) => {
+    const g = x.createRadialGradient(64, 64, 2, 64, 64, 62);
+    g.addColorStop(0, `rgba(${rgb},1)`);
+    g.addColorStop(soft ? 0.25 : 0.7, `rgba(${rgb},${soft ? 0.5 : 0.9})`);
+    g.addColorStop(1, `rgba(${rgb},0)`);
+    x.fillStyle = g;
+    x.fillRect(0, 0, 128, 128);
+  });
+
+function crackTex(): THREE.CanvasTexture {
+  const r = seededRng('cracks');
+  return canvasTex(256, 256, (x) => {
+    x.strokeStyle = 'rgba(4,4,6,.85)';
+    x.lineCap = 'round';
+    const branch = (px: number, py: number, ang: number, n: number, w: number) => {
+      x.lineWidth = w;
+      x.beginPath();
+      x.moveTo(px, py);
+      for (let i = 0; i < n; i++) {
+        ang += (r() - 0.5) * 1.1;
+        px += Math.cos(ang) * (12 + r() * 16);
+        py += Math.sin(ang) * (12 + r() * 16);
+        x.lineTo(px, py);
+        if (r() < 0.22 && n > 3) branch(px, py, ang + (r() - 0.5) * 2, n - 3, w * 0.6);
+      }
+      x.stroke();
+    };
+    branch(20, 128, 0, 10, 2.4);
+    branch(236, 100, Math.PI, 6, 1.6);
+  });
+}
+
+function signTex(text: string, bg: string, fg: string, w = 256, h = 64, octagon = false) {
+  return canvasTex(w, h, (x) => {
+    x.fillStyle = bg;
+    x.fillRect(0, 0, w, h);
+    x.strokeStyle = fg;
+    x.lineWidth = octagon ? 8 : 4;
+    x.strokeRect(octagon ? 18 : 3, octagon ? 18 : 3, w - (octagon ? 36 : 6), h - (octagon ? 36 : 6));
+    x.fillStyle = fg;
+    x.font = `bold ${octagon ? 54 : 34}px sans-serif`;
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillText(text, w / 2, h / 2 + 2);
+  });
+}
+
+const hash = (a: number, b: number, c = 0) => {
+  const s = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453;
+  return s - Math.floor(s);
+};
+
+export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: number): WorldDetail {
+  const out = new THREE.Group();
+  out.name = 'worldDetail';
+  root.add(out);
+  const solid = new Batch();
+  const decals = new Batch();
+  const glows = new Batch();
+  const rand = seededRng(`${level.id}:detail`);
+
+  const metal = std(0x3d4046, 0.55, 0.6);
+  const wood = std(0x3b2d20, 0.9);
+  const flickerMats: THREE.MeshStandardMaterial[] = [];
+  const flickerGlow: THREE.MeshBasicMaterial[] = [];
+
+  // --- Materials shared by the whole pass --------------------------------------------------
+  const cache = new Map<string, THREE.MeshStandardMaterial>();
+  /** One material per look, so repeated props merge into a single draw call. */
+  const M = (c: number, rough = 0.7, metal = 0) => {
+    const key = `${c}:${rough}:${metal}`;
+    let v = cache.get(key);
+    if (!v) cache.set(key, (v = std(c, rough, metal)));
+    return v;
+  };
+  const hedgeMat = std(0x17301a, 1);
+  const picketMat = std(0x8c887c, 0.8);
+  const terracotta = std(0x6b3a28, 0.9);
+  const plantMat = std(0x1f3d1f, 1);
+  const nameMats = new Map<string, THREE.MeshStandardMaterial>();
+  const plate = (key: string, text: string, bg: string, fg: string, w = 256, h = 64, oct = false) => {
+    let m = nameMats.get(key);
+    if (!m)
+      nameMats.set(
+        key,
+        (m = new THREE.MeshStandardMaterial({ map: signTex(text, bg, fg, w, h, oct), roughness: 0.5 })),
+      );
+    return m;
+  };
+  const stopMat = plate('stop', 'STOP', '#a31616', '#f2efe8', 128, 128, true);
+  const glowTex = blob('255,190,110', true);
+  const glowOn = new THREE.MeshBasicMaterial({
+    map: glowTex,
+    transparent: true,
+    opacity: 0.55,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const glowFlick = glowOn.clone();
+  flickerGlow.push(glowFlick);
+  const bulbOn = new THREE.MeshStandardMaterial({
+    color: 0x222018,
+    emissive: 0xffc27a,
+    emissiveIntensity: 5,
+  });
+  const bulbFlick = bulbOn.clone();
+  const bulbOff = std(0x2a2a28, 0.6);
+  flickerMats.push(bulbFlick);
+
+  // --- Decor props: furniture, yards ---------------------------------------------------------
+  const poles = new Map<string, { i: number; f: Frame }[]>();
+  for (const p of level.props) {
+    if (p.kind !== 'decor') continue;
+    const prm = (p.params ?? {}) as Record<string, unknown>;
+    const f: Frame = { x: p.pos.x, y: 0, z: p.pos.z, ry: p.rotY ?? 0 };
+    switch (prm.type) {
+      case 'bin': {
+        const m = M(Number(prm.color));
+        solid.add(m, new THREE.CylinderGeometry(0.3, 0.25, 0.9, 10), 0, 0.45, 0, { frame: f });
+        solid.add(M(0x15161a, 0.6), new THREE.CylinderGeometry(0.33, 0.33, 0.07, 10), 0, 0.93, 0, {
+          frame: f,
+        });
+        break;
+      }
+      case 'mailbox': {
+        solid.box(metal, 0.07, 1.0, 0.07, 0, 0.5, 0, f);
+        solid.box(M(Number(prm.color), 0.5), 0.24, 0.22, 0.5, 0, 1.08, 0.05, f);
+        solid.box(M(0xa02820, 0.6), 0.03, 0.14, 0.03, 0.14, 1.2, -0.12, f);
+        break;
+      }
+      case 'hydrant': {
+        const red = hash(p.pos.x, p.pos.z) < 0.6;
+        const m = M(red ? 0xa51f1a : 0xb8962a, 0.5);
+        solid.add(m, new THREE.CylinderGeometry(0.16, 0.19, 0.6, 10), 0, 0.3, 0, { frame: f });
+        solid.add(m, new THREE.SphereGeometry(0.17, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0, 0.6, 0, {
+          frame: f,
+        });
+        solid.add(m, new THREE.CylinderGeometry(0.06, 0.06, 0.5, 8), 0, 0.42, 0, {
+          frame: f,
+          rz: Math.PI / 2,
+        });
+        solid.add(m, new THREE.CylinderGeometry(0.08, 0.08, 0.1, 8), 0, 0.72, 0, { frame: f });
+        break;
+      }
+      case 'pole': {
+        solid.add(wood, new THREE.CylinderGeometry(0.11, 0.15, 8.6, 8), 0, 4.3, 0, { frame: f });
+        solid.box(wood, 2.0, 0.11, 0.11, 0, 8.1, 0, f);
+        solid.box(wood, 1.2, 0.09, 0.09, 0, 7.0, 0, f);
+        for (const sx of [-0.8, 0, 0.8]) solid.box(metal, 0.07, 0.14, 0.07, sx, 8.22, 0, f);
+        if (hash(p.pos.x, p.pos.z, 2) < 0.4)
+          solid.add(metal, new THREE.CylinderGeometry(0.28, 0.28, 0.7, 10), 0.35, 7.4, 0, { frame: f });
+        const line = String(prm.line);
+        const arr = poles.get(line) ?? [];
+        arr.push({ i: Number(prm.i), f });
+        poles.set(line, arr);
+        break;
+      }
+      case 'sign': {
+        solid.add(metal, new THREE.CylinderGeometry(0.035, 0.035, 2.8, 6), 0, 1.4, 0, { frame: f });
+        const kind = prm.sign;
+        if (kind === 'stop') {
+          const geo = new THREE.CircleGeometry(0.4, 8);
+          geo.rotateZ(Math.PI / 8);
+          solid.add(stopMat, geo, 0, 2.35, 0.06, { frame: f });
+          solid.add(
+            metal,
+            new THREE.CircleGeometry(0.4, 8).rotateZ(Math.PI / 8).rotateY(Math.PI),
+            0,
+            2.35,
+            0.055,
+            { frame: f },
+          );
+        } else if (kind === 'bus') {
+          const m = plate('bus', 'BUS', '#1b4f9a', '#f2efe8', 128, 128);
+          solid.add(m, new THREE.PlaneGeometry(0.5, 0.5), 0, 2.4, 0.05, { frame: f });
+          solid.add(m, new THREE.PlaneGeometry(0.5, 0.5), 0, 2.4, -0.05, { frame: f, ry: Math.PI });
+        } else {
+          const names = prm.names as string[];
+          names.forEach((n, k) => {
+            const m = plate(n, n.toUpperCase(), '#1f5a3a', '#eceae0');
+            const ry = k * (Math.PI / 2);
+            solid.add(m, new THREE.PlaneGeometry(1.0, 0.25), 0, 2.62 - k * 0.3, 0.045, { frame: f, ry });
+            solid.add(m, new THREE.PlaneGeometry(1.0, 0.25), 0, 2.62 - k * 0.3, -0.045, {
+              frame: f,
+              ry: ry + Math.PI,
+            });
+          });
+        }
+        break;
+      }
+      case 'bench': {
+        for (let k = 0; k < 3; k++) solid.box(wood, 1.8, 0.04, 0.12, 0, 0.45, -0.12 + k * 0.14, f);
+        for (let k = 0; k < 3; k++) solid.box(wood, 1.8, 0.1, 0.03, 0, 0.62 + k * 0.14, -0.26, f);
+        for (const sx of [-0.8, 0.8]) {
+          solid.box(metal, 0.05, 0.45, 0.5, sx, 0.22, 0, f);
+          solid.box(metal, 0.05, 0.5, 0.05, sx, 0.7, -0.26, f);
+        }
+        break;
+      }
+      case 'hedge': {
+        const len = Number(prm.len);
+        if (prm.style === 'picket') {
+          for (let z = -len / 2 + 0.15; z <= len / 2; z += 0.3)
+            solid.box(picketMat, 0.04, 0.8, 0.07, 0, 0.4, z, f);
+          for (const y of [0.25, 0.6]) solid.box(picketMat, 0.04, 0.06, len, -0.05, y, 0, f);
+        } else {
+          solid.box(hedgeMat, 0.6, 0.85, len, 0, 0.43, 0, f);
+          solid.box(hedgeMat, 0.45, 0.2, len * 0.96, 0, 0.9, 0, f);
+        }
+        break;
+      }
+      case 'planter': {
+        solid.box(terracotta, 0.38, 0.32, 0.38, 0, 0.16, 0, f);
+        solid.add(plantMat, new THREE.SphereGeometry(0.25, 6, 4), 0, 0.5, 0, { frame: f });
+        break;
+      }
+      case 'bike': {
+        const tyre = M(0x0d0d0f, 0.9);
+        for (const sx of [-0.42, 0.42])
+          solid.add(tyre, new THREE.TorusGeometry(0.22, 0.02, 5, 14), sx, 0.04, 0, {
+            frame: f,
+            rx: Math.PI / 2,
+          });
+        const paint = M(Number(prm.color), 0.5, 0.3);
+        solid.box(paint, 0.85, 0.035, 0.035, 0, 0.1, 0, f);
+        solid.box(paint, 0.03, 0.03, 0.4, 0.44, 0.13, 0, f);
+        solid.box(M(0x111111, 0.8), 0.14, 0.03, 0.08, -0.3, 0.14, 0, f);
+        break;
+      }
+    }
+  }
+  // Sagging wires between neighbouring poles: three on the crossarm, one telephone line below.
+  const wirePts: number[] = [];
+  const toWorld = (f: Frame, lx: number, y: number) =>
+    new THREE.Vector3(f.x + lx * Math.cos(f.ry), y, f.z - lx * Math.sin(f.ry));
+  for (const list of poles.values()) {
+    list.sort((a, b) => a.i - b.i);
+    for (let k = 0; k + 1 < list.length; k++) {
+      const a = list[k]!;
+      const b = list[k + 1]!;
+      if (Math.hypot(a.f.x - b.f.x, a.f.z - b.f.z) > 55) continue;
+      for (const [lx, y, sag] of [
+        [-0.8, 8.22, 0.7],
+        [0, 8.22, 0.8],
+        [0.8, 8.22, 0.7],
+        [0.5, 7.05, 1.0],
+      ] as const) {
+        const p0 = toWorld(a.f, lx, y);
+        const p1 = toWorld(b.f, lx, y);
+        let prev = p0;
+        for (let s = 1; s <= 8; s++) {
+          const u = s / 8;
+          const q = p0.clone().lerp(p1, u);
+          q.y -= sag * 4 * u * (1 - u);
+          wirePts.push(prev.x, prev.y, prev.z, q.x, q.y, q.z);
+          prev = q;
+        }
+      }
+    }
+  }
+  if (wirePts.length) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(wirePts, 3));
+    out.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x050507 })));
+  }
+
+  // --- Houses: window frames, blinds and curtains, lit / dark / TV windows, porch light ------
+  const blindTex = canvasTex(16, 32, (x) => {
+    x.clearRect(0, 0, 16, 32);
+    x.fillStyle = '#cbbd9c';
+    for (let y = 0; y < 32; y += 4) x.fillRect(0, y, 16, 3);
+  });
+  const blindMat = new THREE.MeshStandardMaterial({
+    map: blindTex,
+    alphaTest: 0.5,
+    roughness: 0.9,
+    side: THREE.DoubleSide,
+  });
+  const curtainMats = [std(0x6b3a3a, 1), std(0x3a4f6b, 1), std(0x7a7048, 1)];
+  const darkGlass = new THREE.MeshStandardMaterial({
+    color: 0x080b10,
+    roughness: 0.12,
+    metalness: 0.5,
+    emissive: 0x05080c,
+    emissiveIntensity: 0.6,
+  });
+  const trim = std(0x1d1a17, 0.9);
+  const warmWin = new THREE.MeshStandardMaterial({
+    color: 0x111111,
+    emissive: 0xffc27a,
+    emissiveIntensity: 2,
+  });
+  const tvWin = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0x6a99ff, emissiveIntensity: 2 });
+  flickerMats.push(tvWin);
+  for (const p of level.props) {
+    if (p.kind !== 'house') continue;
+    const prm = (p.params ?? {}) as { w: number; d: number; windows: [number, number, number, boolean][] };
+    const f: Frame = { x: p.pos.x, y: p.pos.y, z: p.pos.z, ry: 0 };
+    const fx = prm.w / 2;
+    const wins = prm.windows.map(([wz, wy]) => ({ wz, wy, own: true }));
+    // Extra windows so the face isn't a single lit square.
+    for (const wz of [-2.9, 3.0])
+      if (!wins.some((w) => Math.abs(w.wz - wz) < 1.4)) wins.push({ wz, wy: 1.8, own: false });
+    for (const [idx, w] of wins.entries()) {
+      const h = hash(p.pos.x, p.pos.z, idx + 1);
+      const frameDepth = fx + 0.035;
+      for (const sz of [-0.55, 0.55]) solid.box(trim, 0.05, 1.08, 0.07, frameDepth, w.wy, w.wz + sz, f);
+      for (const sy of [-0.5, 0.5]) solid.box(trim, 0.05, 0.07, 1.18, frameDepth, w.wy + sy, w.wz, f);
+      if (!w.own) {
+        // Lit warm, TV-blue (flickers), or dark.
+        const glass = h < 0.2 ? tvWin : h < 0.4 ? warmWin : darkGlass;
+        solid.add(glass, new THREE.PlaneGeometry(1.1, 1.0), fx + 0.012, w.wy, w.wz, {
+          frame: f,
+          ry: Math.PI / 2,
+        });
+      }
+      const dressing = hash(p.pos.x, p.pos.z, idx + 9);
+      if (dressing < 0.4) {
+        // Blind pulled part-way down.
+        const drop = 0.35 + hash(p.pos.z, p.pos.x, idx) * 0.5;
+        solid.add(blindMat, new THREE.PlaneGeometry(1.08, drop), fx + 0.03, w.wy + 0.5 - drop / 2, w.wz, {
+          frame: f,
+          ry: Math.PI / 2,
+        });
+      } else if (dressing < 0.75) {
+        const cm = curtainMats[Math.floor(hash(idx, p.pos.x) * curtainMats.length)]!;
+        for (const sz of [-0.38, 0.38]) solid.box(cm, 0.03, 1.0, 0.3, fx + 0.03, w.wy, w.wz + sz, f);
+      }
+    }
+    // Door step and porch light over the door (z = -1): on, flickering, or dead.
+    const doorZ = -1;
+    solid.box(M(0x555552, 0.9), 0.5, 0.12, 1.4, fx + 0.25, 0.06, doorZ, f);
+    const state = hash(p.pos.x, p.pos.z, 77);
+    const bulb = state < 0.55 ? bulbOn : state < 0.75 ? bulbFlick : bulbOff;
+    solid.box(bulb, 0.12, 0.16, 0.12, fx + 0.1, 2.45, doorZ, f);
+    if (bulb !== bulbOff) {
+      const gm = bulb === bulbOn ? glowOn : glowFlick;
+      glows.add(gm, new THREE.PlaneGeometry(2.8, 2.8), fx + 0.04, 2.2, doorZ, { frame: f, ry: Math.PI / 2 });
+      glows.add(gm, new THREE.PlaneGeometry(4.2, 3.4), fx + 1.9, 0.03, doorZ, { frame: f, rx: -Math.PI / 2 });
+    }
+  }
+
+  // --- Ground wear ---------------------------------------------------------------------------
+  const surfaces = level.surfaces ?? [];
+  const roads = surfaces.filter((s) => s.kind === 'road').map((s) => s.area);
+  const strips = surfaces.filter((s) => s.kind === 'concrete' || s.kind === 'gravel').map((s) => s.area);
+  const curb = std(0x6d6d6a, 0.9);
+  const flat = (mat: THREE.Material, w: number, d: number, x: number, z: number, ry: number, y = 0.013) =>
+    decals.add(mat, new THREE.PlaneGeometry(w, d), x, y, z, { rx: -Math.PI / 2, ry });
+  const cracks = new THREE.MeshStandardMaterial({
+    map: crackTex(),
+    transparent: true,
+    roughness: 1,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+  });
+  const patch = new THREE.MeshStandardMaterial({
+    color: 0x0c0c0e,
+    roughness: 0.6,
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+  });
+  const oil = new THREE.MeshStandardMaterial({
+    map: blob('3,3,6', false),
+    transparent: true,
+    opacity: 0.75,
+    roughness: 0.25,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -3,
+  });
+  const puddle = new THREE.MeshStandardMaterial({
+    map: blob('14,22,34', false),
+    transparent: true,
+    opacity: 0.85,
+    roughness: 0.03,
+    metalness: 0.55,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -4,
+  });
+  for (const a of roads) {
+    const w = a.maxX - a.minX;
+    const d = a.maxZ - a.minZ;
+    const alongZ = d >= w;
+    const len = Math.max(w, d);
+    const wide = Math.min(w, d);
+    const spot = (edge = false) => {
+      const t = (alongZ ? a.minZ : a.minX) + rand() * len;
+      // Puddles and oil collect along the gutters; cracks and patches are anywhere.
+      const s = edge
+        ? (rand() < 0.5 ? -1 : 1) * (wide / 2 - 0.4 - rand() * 1.2)
+        : (rand() - 0.5) * wide * 0.92;
+      const c = (alongZ ? (a.minX + a.maxX) / 2 : (a.minZ + a.maxZ) / 2) + s;
+      return alongZ ? { x: c, z: t } : { x: t, z: c };
+    };
+    const n = (per: number) => Math.round(len / per);
+    for (let i = 0; i < n(7); i++) {
+      const p = spot();
+      flat(cracks, 2.6, 2.6, p.x, p.z, rand() * Math.PI * 2);
+    }
+    for (let i = 0; i < n(18); i++) {
+      const p = spot();
+      flat(patch, 0.7 + rand() * 1.6, 0.6 + rand() * 1.2, p.x, p.z, alongZ ? 0 : Math.PI / 2, 0.011);
+    }
+    for (let i = 0; i < n(14); i++) {
+      const p = spot();
+      const r = 0.5 + rand() * 0.7;
+      flat(oil, r * 1.2, r, p.x, p.z, rand() * 3);
+    }
+    for (let i = 0; i < n(16); i++) {
+      const p = spot(true);
+      const r = 0.8 + rand() * 1.6;
+      flat(puddle, r * 1.5, r, p.x, p.z, rand() * 3, 0.0145);
+    }
+  }
+  // Curbs along every sidewalk that meets a road, broken at the cross streets.
+  const curbH = 0.13;
+  for (const a of strips) {
+    const w = a.maxX - a.minX;
+    const d = a.maxZ - a.minZ;
+    const alongZ = d >= w;
+    if (Math.max(w, d) < 30) continue;
+    for (const r of roads) {
+      const side = alongZ
+        ? Math.abs(r.maxX - a.minX) < 0.3
+          ? -1
+          : Math.abs(r.minX - a.maxX) < 0.3
+            ? 1
+            : 0
+        : Math.abs(r.maxZ - a.minZ) < 0.3
+          ? -1
+          : Math.abs(r.minZ - a.maxZ) < 0.3
+            ? 1
+            : 0;
+      if (!side) continue;
+      const lo = alongZ ? a.minZ : a.minX;
+      const hi = alongZ ? a.maxZ : a.maxX;
+      const cuts = roads
+        .filter(
+          (c) =>
+            c !== r && (alongZ ? c.maxX > a.minX && c.minX < a.maxX : c.maxZ > a.minZ && c.minZ < a.maxZ),
+        )
+        .map((c) => (alongZ ? [c.minZ, c.maxZ] : [c.minX, c.maxX]) as [number, number])
+        .sort((p, q) => p[0] - q[0]);
+      let cur = lo;
+      const emit = (from: number, to: number) => {
+        if (to - from < 0.5) return;
+        const edge = alongZ ? (side < 0 ? a.minX : a.maxX) : side < 0 ? a.minZ : a.maxZ;
+        const c = edge - side * 0.1;
+        if (alongZ) solid.box(curb, 0.2, curbH, to - from, c, curbH / 2, (from + to) / 2);
+        else solid.box(curb, to - from, curbH, 0.2, (from + to) / 2, curbH / 2, c);
+      };
+      for (const [c0, c1] of cuts) {
+        emit(cur, Math.min(c0, hi));
+        cur = Math.max(cur, c1);
+      }
+      emit(cur, hi);
+    }
+  }
+  // Leaves and litter: one instanced quad mesh scattered over sidewalks and gutters.
+  const spots: { x: number; z: number; kind: number }[] = [];
+  for (const a of strips) {
+    const w = a.maxX - a.minX;
+    const d = a.maxZ - a.minZ;
+    const n = Math.min(500, Math.round((w * d) / 3.5));
+    for (let i = 0; i < n; i++)
+      spots.push({ x: a.minX + rand() * w, z: a.minZ + rand() * d, kind: rand() < 0.88 ? 0 : 1 });
+  }
+  if (spots.length) {
+    const inst = new THREE.InstancedMesh(
+      new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
+      new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide }),
+      spots.length,
+    );
+    const leafCols = [0x4a3418, 0x6b4318, 0x3a2a14, 0x55511c, 0x2d3a18];
+    const litterCols = [0xb8b4a8, 0x8a2a24, 0x2a4a7a, 0x9a9a92];
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const col = new THREE.Color();
+    spots.forEach((s, i) => {
+      const lit = s.kind === 1;
+      const size = lit ? 0.1 + rand() * 0.12 : 0.1 + rand() * 0.08;
+      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rand() * Math.PI * 2);
+      m.compose(
+        new THREE.Vector3(s.x, 0.016, s.z),
+        q,
+        new THREE.Vector3(size * (lit ? 1.2 : 1), 1, size * (lit ? 0.8 : 0.65)),
+      );
+      inst.setMatrixAt(i, m);
+      const cs = lit ? litterCols : leafCols;
+      inst.setColorAt(i, col.setHex(cs[Math.floor(rand() * cs.length)]!));
+    });
+    inst.receiveShadow = true;
+    out.add(inst);
+  }
+
+  solid.flush(out, true);
+  decals.flush(out, false);
+  glows.flush(out, false);
+  for (const o of out.children)
+    if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshBasicMaterial) o.renderOrder = 2;
+  void maxAniso;
+
+  return {
+    update(t) {
+      const on = Math.sin(t * 31) * Math.sin(t * 7.3) > -0.25 ? 1 : 0.08;
+      for (const m of flickerMats)
+        m.emissiveIntensity =
+          m.emissive.b > 0.8 ? 1.2 + Math.sin(t * 7) * 0.6 + Math.sin(t * 23) * 0.4 : 5 * on;
+      for (const m of flickerGlow) m.opacity = 0.55 * on;
+    },
+  };
+}

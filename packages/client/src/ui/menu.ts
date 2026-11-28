@@ -92,6 +92,7 @@ export function bindMenu(
   const ragdoll = $<HTMLSelectElement>('ragdollSel');
   const bodies = $<HTMLSelectElement>('bodiesSel');
   const faceBlur = document.querySelectorAll<HTMLInputElement>('input[name=faceBlur]');
+  const bodyHints = document.querySelectorAll<HTMLInputElement>('input[name=bodyHints]');
   const sens = $<HTMLInputElement>('sensRange');
   gore.forEach((r) => {
     r.checked = r.value === settings.gore;
@@ -109,6 +110,13 @@ export function bindMenu(
     r.checked = (r.value === 'on') === settings.faceBlur;
     r.addEventListener('change', () => {
       settings.faceBlur = r.value === 'on';
+      onChange();
+    });
+  });
+  bodyHints.forEach((r) => {
+    r.checked = (r.value === 'on') === settings.bodyLanguageHints;
+    r.addEventListener('change', () => {
+      settings.bodyLanguageHints = r.value === 'on';
       onChange();
     });
   });

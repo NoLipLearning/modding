@@ -61,7 +61,7 @@ describe('mission 2: domestic disturbance', () => {
   test('as it happened he grabs a knife, closes in and cuts the officer', () => {
     const w = world();
     inside(w);
-    expect(runUntil(w, (x) => x.driver.state === 'armed', 15, still)).toBe(true);
+    expect(runUntil(w, (x) => x.driver.state === 'armed', 45, still)).toBe(true);
     expect(w.driver.knifeOut).toBe(true);
     expect(w.driver.gunOut).toBe(false);
     expect(visibleCues(w)).toContain('KNIFE');
@@ -79,7 +79,7 @@ describe('mission 2: domestic disturbance', () => {
   test('a knife close in is a deadly threat; across the room it is not', () => {
     const w = world();
     inside(w);
-    runUntil(w, (x) => x.driver.state === 'armed', 15, still);
+    runUntil(w, (x) => x.driver.state === 'armed', 45, still);
     w.driver.pos = P(w.officer.pos.x + 3, 0, w.officer.pos.z + 2);
     expect(threatNow(w).threat).toBe(true);
     w.driver.pos = P(w.officer.pos.x + 7, 0, w.officer.pos.z + 3);
@@ -89,7 +89,7 @@ describe('mission 2: domestic disturbance', () => {
   test('shooting him as he closes in is within policy', () => {
     const w = world();
     inside(w);
-    runUntil(w, (x) => x.driver.state === 'armed', 15, still);
+    runUntil(w, (x) => x.driver.state === 'armed', 45, still);
     runUntil(
       w,
       (x) => Math.hypot(x.driver.pos.x - x.officer.pos.x, x.driver.pos.z - x.officer.pos.z) < 3,
@@ -107,7 +107,7 @@ describe('mission 2: domestic disturbance', () => {
   test('"Drop it" asks for the knife, not a gun', () => {
     const w = world();
     inside(w);
-    runUntil(w, (x) => x.driver.state === 'armed', 15, still);
+    runUntil(w, (x) => x.driver.state === 'armed', 45, still);
     step(w, { ...emptyInput(w), ...still(w), command: 'drop' });
     const cmd = w.events.filter((e) => e.type === 'cmd').pop();
     expect(cmd && cmd.type === 'cmd' && cmd.text).toBe('Drop the knife! Drop it now!');

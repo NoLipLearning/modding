@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { HIT_PARTS } from '@ci/sim';
+import { BODY_SCALE, HIT_PARTS } from '@ci/sim';
 import type { SimEvent } from '@ci/shared';
 import type { HumanView } from './humanView';
 
@@ -124,12 +124,17 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
           const s = e.hit.zone === 'head' ? 0.03 : 0.022;
           const w = new THREE.Mesh(sphere, wound);
           w.scale.set(s, s, s * 0.5);
-          w.position.set(e.hit.local.x, e.hit.local.y, e.hit.local.z);
+          // hit.local is in world metres; pivots sit under the BODY_SCALE root.
+          w.position.set(e.hit.local.x / BODY_SCALE, e.hit.local.y / BODY_SCALE, e.hit.local.z / BODY_SCALE);
           pivot.add(w);
           const ss = s * (amount() > 0.5 ? 2.6 : 1.6);
           const st = new THREE.Mesh(sphere, blood);
           st.scale.set(ss, ss * 1.4, ss * 0.3);
-          st.position.set(e.hit.local.x, e.hit.local.y - ss * 0.6, e.hit.local.z);
+          st.position.set(
+            e.hit.local.x / BODY_SCALE,
+            e.hit.local.y / BODY_SCALE - ss * 0.6,
+            e.hit.local.z / BODY_SCALE,
+          );
           pivot.add(st);
           wounds.push(w, st);
         }

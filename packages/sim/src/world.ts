@@ -17,7 +17,7 @@ import { updateDriver } from './driver/ai';
 import { MOOD_START, updateMood } from './driver/mood';
 import { applyTwists, rollTwists, updateTwists } from './driver/twists';
 import { issueCommand } from './commands';
-import { updateDispatch, updateMission } from './mission';
+import { updateCamOff, updateDispatch, updateMission } from './mission';
 import { driverFire, driverStab, officerFire, updateReload } from './combat';
 import { updateInteractions } from './interactions';
 import { recordFrame } from './recorder';
@@ -83,6 +83,8 @@ function newDriver(seat: Vec3, onFoot: boolean): Driver {
     cmdCount: {},
     beatAt: 0,
     beatDone: false,
+    beatExt: 0,
+    lastBeatCompliance: 0,
     gunOut: false,
     knifeOut: false,
     phoneOut: false,
@@ -118,6 +120,7 @@ function newDriver(seat: Vec3, onFoot: boolean): Driver {
     surrenderAt: 0,
     stallOuts: 0,
     liedAboutCar: false,
+    slump: null,
   };
 }
 
@@ -157,6 +160,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   // The site's own cars, lamps and rooms join the shared map for this call.
   const lv = siteLevel(level, site);
   const at = { level: lv, site };
+  const locks = incident.lockedDoors ?? [];
   const onFoot = !!incident.roles.driver.onFoot;
   const world: World = {
     t: 0,
@@ -172,6 +176,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     cars: [],
     walkers: [],
     intent0: 'comply',
+    slump0: null,
     officer: newOfficer(
       equipment,
       rolePoint(at, opts.patrol ? undefined : incident.roles.officer?.start, 'playerStart'),
@@ -202,7 +207,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
       open: !!d.open,
       angle: d.open ? d.openAngle : 0,
       peek: false,
-      locked: !!d.locked && !d.open,
+      locked: (!!d.locked || locks.some((id) => d.id === id || d.id.endsWith(`:${id}`))) && !d.open,
       fast: false,
     })),
     rooms: initRooms(lv),
@@ -240,6 +245,22 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   d.exitAt = world.rng.range(e0, e1);
   d.firstShot = world.rng.range(0.7, 1.2);
   d.mood = { ...MOOD_START[d.intent] };
+  if (incident.roles.driver.startsDown) {
+    // A welfare call: he's already on the floor, hurt, and stays there until helped.
+    d.state = 'down';
+    d.wounded = true;
+    d.pose = POSES.down.slice();
+    d.blend = POSES.down.slice();
+    d.prevPose = POSES.down.slice();
+  }
+  if (incident.roles.driver.slumped) {
+    d.slump = d.intent === 'flee' ? 'overdose' : d.intent === 'comply' ? 'drunk' : 'startled';
+    d.pose = POSES.slump.slice();
+    d.blend = POSES.slump.slice();
+    d.prevPose = POSES.slump.slice();
+    world.slump0 = d.slump;
+    if (d.slump === 'overdose') d.exitAt = 1e9;
+  }
   if (onFoot) {
     // No car to step out of: the real call's beats start counting from the first second.
     const beat = incident.beats.find((b) => b.id === 'reach');
@@ -381,6 +402,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
     return;
   }
   updateDispatch(world);
+  updateCamOff(world);
   asOfficer(
     world,
     focusOfficer(world),

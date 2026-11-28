@@ -1,5 +1,6 @@
 import { IncidentSchema, type Incident, type Level } from './schemas';
 import { loadLevel, placeBuildings } from './level';
+import { decorateLevel } from './decor';
 
 /** Every playable call and the levels they use, checked against each other. */
 export type Catalog = {
@@ -22,7 +23,7 @@ export function buildCatalog(levelFiles: unknown[], incidentFiles: unknown[]): C
   }
   // Buildings placed from other levels are copied in once every file is known.
   const raw = { ...levels };
-  for (const id of Object.keys(levels)) levels[id] = placeBuildings(raw[id]!, raw);
+  for (const id of Object.keys(levels)) levels[id] = decorateLevel(placeBuildings(raw[id]!, raw));
   const incidents: Incident[] = [];
   for (const raw of incidentFiles) {
     const inc = IncidentSchema.parse(raw);

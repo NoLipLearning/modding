@@ -24,6 +24,10 @@ export type Recording = {
   /** What a suspect who means to fight reaches for, and what the review calls him (missing in older recordings: gun, Driver). */
   weapon?: 'gun' | 'knife';
   suspect?: string;
+  /** Slumped-driver calls: how the driver was found (missing otherwise). */
+  slump?: 'overdose' | 'drunk' | 'startled';
+  /** The driver needed first aid when found (a welfare call or an overdose). */
+  needsAid?: boolean;
   /** Call start time, "HH:MM:SS" (missing: the default 02:14:07). */
   clock?: string;
   /** Officer names on a co-op call, host first; frame `others` follow this order after the host. */
@@ -109,8 +113,10 @@ export function toRecording(world: World): Recording {
     twists: [...world.twists],
     objectives: (world.incident.objectives ?? []).map(({ id, text, optional }) => ({ id, text, optional })),
     civilians: world.civilians.map(({ id, name }) => ({ id, name })),
-    weapon: world.incident.reachItem.fight,
+    weapon: world.incident.reachItem.fight === 'knife' ? 'knife' : 'gun',
     suspect: world.incident.roles.driver.label ?? 'Driver',
+    ...(world.slump0 ? { slump: world.slump0 } : {}),
+    ...(world.incident.roles.driver.startsDown || world.slump0 === 'overdose' ? { needsAid: true } : {}),
     ...(world.incident.clock ? { clock: world.incident.clock } : {}),
     ...(world.officers.length > 1 ? { officers: world.officers.map((o, i) => officerName(o, i)) } : {}),
   };

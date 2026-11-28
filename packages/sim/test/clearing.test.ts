@@ -36,7 +36,7 @@ describe('peek and kick', () => {
     expect(doorEvents(w)).toEqual(['frontDoor:true:peek', 'frontDoor:false:peek']);
   });
 
-  test('X opens a cracked door the rest of the way', () => {
+  test('F opens a cracked door the rest of the way', () => {
     const w = world();
     w.officer.pos = P(1.95, 0, -0.7);
     press(w, { peek: true });
