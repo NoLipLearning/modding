@@ -26,5 +26,25 @@ export const LINES = {
 } as const;
 
 export type LineSet = keyof typeof LINES;
-/** The suspect's lines for this call: the incident's own where it has them, else the traffic-stop set. */
-export const linesOf = (world: World, k: LineSet): readonly string[] => world.incident.lines?.[k] ?? LINES[k];
+
+/** Plain lines for a call that has none of its own for a moment: nothing that belongs to one place or story. */
+const NEUTRAL: Record<LineSet, readonly string[]> = {
+  agit: ["What's going on?", 'Back off, man.'],
+  gunOut: ['Whoa! Put that down!'],
+  reach: ['Hold on!', 'Wait, wait!'],
+  recording: ["I'm recording this!"],
+  stall: ["I'm not moving.", 'Why? What did I do?'],
+  refuse: ["I'm not giving you anything."],
+  yelled: ["Don't yell at me!"],
+  calmOk: ['Okay... okay.'],
+  calmMeh: ['Whatever.'],
+  explainOk: ['Okay. I understand.'],
+  explainNo: ["That's not true!"],
+};
+
+/**
+ * The suspect's lines for this call: the incident's own where it has them. Only the traffic stop
+ * falls back to the roadside set; every other call falls back to the neutral one.
+ */
+export const linesOf = (world: World, k: LineSet): readonly string[] =>
+  world.incident.lines?.[k] ?? (world.incident.id === 'traffic-stop' ? LINES[k] : NEUTRAL[k]);

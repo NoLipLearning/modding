@@ -156,6 +156,15 @@
     ],
     "explainNo": [
       "You can't prove nothing."
+    ],
+    "gunOut": [
+      "Over a backpack?! Come on!"
+    ],
+    "stall": [
+      "I ain't going nowhere till you tell me why."
+    ],
+    "yelled": [
+      "Don't yell at me, man. I'm hungry, not dangerous."
     ]
   },
   "talk": [
@@ -341,5 +350,6 @@
     }
   ],
   "grading": {"wording":{"explained":"Explained why you were detaining him","notExplained":"Never explained why he was being detained"}},
-  "intro": "Harlow County Police Department. Critical incident briefing. On November 26th, at approximately 2:22 p.m., an officer responded to a report of shoplifting in progress at the Harbor Plaza corner store. The following video was captured by the officer's body-worn camera."
+  "intro": "Harlow County Police Department. Critical incident briefing. On November 26th, at approximately 2:22 p.m., an officer responded to a report of shoplifting in progress at the Harbor Plaza corner store. The following video was captured by the officer's body-worn camera.",
+  "place": "Harbor Plaza, 220 Main St"
 }

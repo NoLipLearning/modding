@@ -143,6 +143,9 @@
     ],
     "explainNo": [
       "She's lying to you!"
+    ],
+    "stall": [
+      "I'm not coming out. Forget it."
     ]
   },
   "talk": [
@@ -344,5 +347,6 @@
     }
   ],
   "grading": {"wording":{"explained":"Explained why you were there","notExplained":"Never explained why you were there"}},
-  "intro": "Harlow County Police Department. Critical incident briefing. On November 26th, at approximately 11:05 p.m., an officer responded to a house on Park Lane after a woman reported that her brother had threatened her and barricaded himself inside with a handgun. The following video was captured by the officer's body-worn camera."
+  "intro": "Harlow County Police Department. Critical incident briefing. On November 26th, at approximately 11:05 p.m., an officer responded to a house on Park Lane after a woman reported that her brother had threatened her and barricaded himself inside with a handgun. The following video was captured by the officer's body-worn camera.",
+  "place": "1180 Park Lane"
 }
