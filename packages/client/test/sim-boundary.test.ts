@@ -16,6 +16,8 @@ const ALLOWED = new Set([
   'quickLines',
   'followUps',
   'louderNext',
+  // Read-only: a teammate's or the backup officer's call sign.
+  'officerName',
   'createWorld',
   'step',
   // A Patrol Shift: made and stepped like a call, plus read-only views of where it stands.

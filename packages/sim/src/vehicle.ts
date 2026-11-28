@@ -69,6 +69,11 @@ function circles(car: Vehicle): Vec3[] {
 }
 const R = 1.0;
 
+/** True when the car, where it is now, would touch a wall, another car or the map edge. */
+export function carBlocked(world: World, car: Vehicle): boolean {
+  return hits(world, car);
+}
+
 function hits(world: World, car: Vehicle): boolean {
   const b = world.level.bounds;
   const solids = levelGeometry(world.level).solids;

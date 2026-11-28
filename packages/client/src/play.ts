@@ -3,6 +3,7 @@ import {
   DT,
   emptyInput,
   isFinished,
+  officerName,
   seatOf,
   shiftWorld,
   step,
@@ -111,9 +112,12 @@ export function createPlay(d: PlayDeps) {
     stepOnce({ ...input.build(), ...testInput });
   });
 
-  /** On a co-op call, whose event this is: true for yours (and for everything on a solo call). */
-  const mine = (e: SimEvent) => !net || (e.oi ?? 0) === net.me;
-  const mateName = (e: SimEvent) => net?.names[e.oi ?? 0] ?? 'Officer';
+  /** Whose event this is: true for yours (another player's, or the AI backup officer's, is false). */
+  const mine = (e: SimEvent) => (e.oi ?? 0) === (net ? net.me : 0);
+  const mateName = (e: SimEvent) => {
+    const o = world?.officers[e.oi ?? 0];
+    return o ? officerName(o, e.oi ?? 0) : 'Officer';
+  };
   const matePos = (w: World, e: SimEvent): Vec3 => {
     const o = w.officers[e.oi ?? 0] ?? w.officer;
     return { ...o.pos, y: 1.3 };
@@ -404,8 +408,12 @@ export function createPlay(d: PlayDeps) {
       if (f) {
         d.views.applyFrame(f);
         const own = net ? ownFrame(f) : f.officer;
-        if (net) {
-          d.views.setTeammates(net.names, net.me);
+        // Other players, and the backup officer once he's on the call.
+        if (net || w.officers.length > 1) {
+          d.views.setTeammates(
+            w.officers.map((o, i) => officerName(o, i)),
+            net ? net.me : 0,
+          );
           d.views.applyTeammates(f);
         }
         const r = rig.update(own, input.paused ? 0 : dt);

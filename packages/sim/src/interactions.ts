@@ -146,7 +146,10 @@ export function updateInteractions(world: World, input: PlayerInput): void {
       setState(world, 'cuffed');
       world.events.push({ t: world.t, type: 'cuffed' });
       driverSay(world, 'Man, this is messed up.', true);
-      officerSay(world, 'Dispatch, Unit 12, one in custody.');
+      officerSay(
+        world,
+        `Dispatch, ${world.officer.ai ? (world.officer.name ?? 'Unit 14') : 'Unit 12'}, one in custody.`,
+      );
     }
   } else {
     o.cuffProg = 0;

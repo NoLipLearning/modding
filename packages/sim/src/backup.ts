@@ -1,0 +1,510 @@
+import { dist2d, type CommandId, type Vec3 } from '@ci/shared';
+import { canTakedown } from './interactions';
+import { radio } from './mission';
+import { findPath, walkable } from './nav';
+import { eyeOf } from './player';
+import { pointAt } from './points';
+import { lineOfSight } from './raycast';
+import { carBlocked, newCar } from './vehicle';
+import type { Officer, PlayerInput, Vehicle, World } from './types';
+
+/**
+ * Backup: calling for it on the radio sends Unit 14, an AI officer. He drives up in a patrol car
+ * with the lights on (or walks in where no car fits, like an apartment hallway), then helps on
+ * scene: he covers the suspect, gives orders when you go quiet, cuffs a suspect who is down or
+ * kneeling while you cover, tackles one who runs past him, and shoots only at a deadly threat.
+ *
+ * He is an ordinary officer in `world.officers` whose input comes from `backupInput` instead of a
+ * player, so every rule (moving, shooting, cuffing, orders, being shot) is the same for him. It is
+ * worked out inside the tick from the world alone, so co-op players all see the same backup.
+ */
+
+/** Call sign of the backup unit. */
+export const BACKUP_NAME = 'Unit 14';
+/** Id of the backup's patrol car in `world.cars`. */
+export const BACKUP_CAR = 'backup';
+/** Seconds from the radio call to backup pulling up. */
+export const BACKUP_ETA = 20;
+const DRIVE_SPEED = 13;
+const BRAKE_DECEL = 5;
+
+/** A backup unit dispatched to this call. */
+export type BackupCall = {
+  /** When it was called. */
+  calledAt: number;
+  /** When it should be on scene. */
+  dueAt: number;
+  /** In the world yet (driving in or walking in). */
+  spawned: boolean;
+  /** The road in, worked out once when called (null: he walks in). Missing until planned. */
+  lane?: Lane | null;
+};
+
+/** What the backup officer is up to (kept on his `Officer`, so snapshots carry it). */
+export type BackupBrain = {
+  phase: 'driving' | 'exiting' | 'onFoot';
+  /** Where the car stops, on the way in. */
+  stop?: Vec3;
+  /** Route around walls to `goal`, and when it was planned. */
+  path: Vec3[];
+  goal: Vec3 | null;
+  pathAt: number;
+  /** Which side of the suspect he covers from: 1 or -1 (stays put so he doesn't zig-zag). */
+  side: number;
+  nextCmdAt: number;
+  /** His last order and how many times he has given it in a row (he gives up after two). */
+  lastOrder: CommandId | null;
+  orderCount: number;
+  /** You have given the suspect an order yourself: he follows your lead and backs you up. */
+  youOrdered: boolean;
+  /** When he last gave an order himself, to tell yours apart. */
+  ownCmdAt: number;
+  spawnedAt: number;
+  onSceneAt: number;
+  fireToggle: boolean;
+  /** Where he means to cover from, and when that was worked out. */
+  cover: Vec3 | null;
+  coverAt: number;
+};
+
+const isAi = (o: Officer) => !!o.ai;
+/** Officers played by people (the backup officer doesn't count). */
+export const humanOfficers = (w: World) => w.officers.filter((o) => !isAi(o));
+
+/** The radio call: send backup (or say it's already coming). */
+export function requestBackup(world: World, maxOfficers: number): void {
+  if (world.backup) {
+    const left = Math.max(5, Math.round((world.backup.dueAt - world.t) / 5) * 5);
+    radio(
+      world,
+      world.backup.spawned && world.officers.some((o) => o.ai && o.ai.phase === 'onFoot')
+        ? `Unit 12, ${BACKUP_NAME} is on scene with you.`
+        : `Copy, Unit 12. ${BACKUP_NAME} is still en route, about ${left} seconds out.`,
+    );
+    return;
+  }
+  if (world.officers.length >= maxOfficers) {
+    radio(world, 'Copy, Unit 12. No units available right now. Hold what you have.');
+    return;
+  }
+  world.backup = { calledAt: world.t, dueAt: world.t + BACKUP_ETA, spawned: false };
+  radio(world, `Copy, Unit 12. ${BACKUP_NAME} is en route to you, about twenty seconds out.`);
+}
+
+/** Where the backup car drives in from and where it stops. */
+export type Lane = { start: Vec3; stop: Vec3; yaw: number; length: number };
+
+/** The scene's anchor: the player's own patrol car if there is one, else where the call started. */
+function anchorOf(world: World): Vec3 {
+  const car = world.cars.find((c) => c.police && !c.ai && c.id !== BACKUP_CAR);
+  if (car) return { ...car.pos };
+  const p = pointAt(world, 'patrolCar') ?? world.level.props.find((x) => x.id === 'patrol')?.pos;
+  if (p) return { ...p };
+  const start = pointAt(world, world.incident.roles.officer?.start ?? 'playerStart');
+  return start ? { ...start } : { ...world.officers[0]!.pos };
+}
+
+function anchorYaw(world: World): number | null {
+  const car = world.cars.find((c) => c.police && !c.ai && c.id !== BACKUP_CAR);
+  if (car) return car.yaw;
+  const prop = world.level.props.find((x) => x.id === 'patrol');
+  return prop ? (prop.rotY ?? 0) : null;
+}
+
+function people(world: World): Vec3[] {
+  const out = world.officers.map((o) => o.pos);
+  if (!world.driver.escaped) out.push(world.driver.pos);
+  for (const c of world.civilians) if (c.state !== 'gone') out.push(c.pos);
+  return out;
+}
+
+/** Distance from p to the segment a-b, on the ground. */
+function segDist(p: Vec3, a: Vec3, b: Vec3): number {
+  const dx = b.x - a.x;
+  const dz = b.z - a.z;
+  const l2 = dx * dx + dz * dz;
+  const t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / l2)) : 0;
+  return Math.hypot(p.x - (a.x + dx * t), p.z - (a.z + dz * t));
+}
+
+/**
+ * A straight run in for the backup car: it stops near the scene (ideally behind your car, facing
+ * the same way) after driving at least 25 m on clear ground, without passing anyone. Null when
+ * no car fits (small interior maps), so backup walks in instead.
+ */
+export function planLane(world: World): Lane | null {
+  const anchor = anchorOf(world);
+  const ay = anchorYaw(world);
+  const yaws = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
+  if (ay !== null) yaws.unshift(ay);
+  const who = people(world);
+  const d = world.driver.pos;
+  const probe = newCar('probe', anchor, 0);
+  const fits = (p: Vec3, yaw: number) => {
+    probe.pos = { ...p };
+    probe.yaw = yaw;
+    return !carBlocked(world, probe);
+  };
+  let best: (Lane & { score: number }) | null = null;
+  for (const yaw of yaws) {
+    const fx = Math.sin(yaw);
+    const fz = Math.cos(yaw);
+    for (const back of [8, 11, 14, 18])
+      for (const side of [0, 2.5, -2.5, 4.5, -4.5]) {
+        const stop = {
+          x: anchor.x - fx * back + fz * side,
+          y: 0,
+          z: anchor.z - fz * back - fx * side,
+        };
+        if (!fits(stop, yaw)) continue;
+        // Don't park closer to the suspect than your own car is, or on top of anyone.
+        if (dist2d(stop, d) < Math.min(8, dist2d(anchor, d))) continue;
+        if (who.some((p) => dist2d(p, stop) < 3.5)) continue;
+        let length = 0;
+        for (let l = 1; l <= 70; l++) {
+          if (!fits({ x: stop.x - fx * l, y: 0, z: stop.z - fz * l }, yaw)) break;
+          length = l;
+        }
+        if (length < 25) continue;
+        const start = { x: stop.x - fx * length, y: 0, z: stop.z - fz * length };
+        if (who.some((p) => segDist(p, start, stop) < 2.6)) continue;
+        const score =
+          Math.min(length, 55) * 0.1 -
+          Math.abs(back - 10) * 0.3 -
+          Math.abs(side) * 0.4 +
+          (ay !== null && yaw === ay ? 3 : 0);
+        if (!best || score > best.score) best = { start, stop, yaw, length, score };
+      }
+  }
+  if (!best) return null;
+  const { score: _s, ...lane } = best;
+  return lane;
+}
+
+/** Where backup walks in from when no car fits: the way into the building, else where you came in. */
+function walkInPoint(world: World): Vec3 {
+  for (const name of ['hallExit', 'streetExit'])
+    if (pointAt(world, name)) return { ...pointAt(world, name)! };
+  return anchorOf(world);
+}
+
+function newBrain(world: World, phase: BackupBrain['phase']): BackupBrain {
+  return {
+    phase,
+    path: [],
+    goal: null,
+    pathAt: -99,
+    side: 1,
+    nextCmdAt: world.t + 3,
+    lastOrder: null,
+    orderCount: 0,
+    youOrdered: false,
+    ownCmdAt: -99,
+    spawnedAt: world.t,
+    onSceneAt: -1,
+    fireToggle: false,
+    cover: null,
+    coverAt: -99,
+  };
+}
+
+/**
+ * Brings the backup unit in when it's due: the car appears down the road just long enough before
+ * the ETA to drive up, or the officer appears at the way in. `makeOfficer` builds a fresh officer
+ * at a point; `seat` is called with the new officer's index once he is in `world.officers`.
+ */
+export function updateBackupArrival(world: World, makeOfficer: (at: Vec3) => Officer): void {
+  const b = world.backup;
+  if (!b || b.spawned || world.mission.ended) return;
+  if (b.lane === undefined) b.lane = planLane(world);
+  const lane = b.lane;
+  const travel = lane ? lane.length / (DRIVE_SPEED * 0.8) + 2 : 0;
+  if (world.t < b.dueAt - travel) return;
+  b.spawned = true;
+  if (lane) {
+    const car = newCar(BACKUP_CAR, lane.start, lane.yaw);
+    car.lights = true;
+    car.siren = true;
+    const o = makeOfficer(car.pos);
+    o.name = BACKUP_NAME;
+    o.ai = { ...newBrain(world, 'driving'), stop: lane.stop };
+    o.seated = true;
+    world.officers.push(o);
+    car.seats[0] = world.officers.length - 1;
+    world.cars.push(car);
+  } else {
+    const o = makeOfficer(walkInPoint(world));
+    o.name = BACKUP_NAME;
+    o.ai = newBrain(world, 'onFoot');
+    o.fl = true;
+    world.officers.push(o);
+  }
+}
+
+function idle(o: Officer): PlayerInput {
+  return {
+    move: { x: 0, z: 0 },
+    yaw: o.yaw,
+    pitch: o.pitch,
+    sprint: false,
+    crouchToggle: false,
+    aim: false,
+    fire: false,
+    reload: false,
+    flashlightToggle: false,
+    interact: false,
+    aid: false,
+    clear: false,
+  };
+}
+
+const yawTo = (from: Vec3, to: Vec3) => Math.atan2(-(to.x - from.x), -(to.z - from.z));
+const say = (w: World, text: string) => w.events.push({ t: w.t, type: 'speak', who: 'officer', text });
+
+/** A press of the use key: down on one tick, up on the next. */
+function press(o: Officer, input: PlayerInput): void {
+  input.interact = !o.lastInteract;
+}
+
+function drive(world: World, o: Officer, brain: BackupBrain, car: Vehicle | undefined): PlayerInput {
+  const input = idle(o);
+  if (!car || !brain.stop) {
+    brain.phase = 'exiting';
+    return input;
+  }
+  const fx = Math.sin(car.yaw);
+  const fz = Math.cos(car.yaw);
+  const left = (brain.stop.x - car.pos.x) * fx + (brain.stop.z - car.pos.z) * fz;
+  const want = left > 0.3 ? Math.min(DRIVE_SPEED, Math.sqrt(2 * BRAKE_DECEL * left)) : 0;
+  input.move.z = Math.max(-1, Math.min(1, (want - car.speed) * 0.7));
+  if (want === 0 && car.speed > 0.2) input.move.z = -1;
+  input.yaw = car.yaw + Math.PI;
+  // Stopped (or stuck behind something for a while): out of the car.
+  const stuck = world.t - brain.spawnedAt > 25;
+  if ((left <= 0.3 && Math.abs(car.speed) < 0.3) || stuck) {
+    input.move.z = 0;
+    car.siren = false;
+    brain.phase = 'exiting';
+  }
+  return input;
+}
+
+/** Where to stand to cover the suspect: off to one side of you, so you're never in his line of fire. */
+function coverSpot(world: World, brain: BackupBrain): Vec3 {
+  if (brain.cover && world.t - brain.coverAt < 1) return brain.cover;
+  brain.coverAt = world.t;
+  brain.cover = pickCover(world, brain);
+  return brain.cover;
+}
+
+function pickCover(world: World, brain: BackupBrain): Vec3 {
+  const d = world.driver.pos;
+  const me = world.officers[0]!;
+  const toMe = Math.atan2(me.pos.x - d.x, me.pos.z - d.z);
+  const r = Math.max(4, Math.min(7, dist2d(me.pos, d)));
+  const eye = { x: d.x, y: world.driver.state === 'in_car' ? 1.0 : 1.3, z: d.z };
+  const tries: { p: Vec3; side: number }[] = [];
+  for (const a of [0.9, 0.6, 1.3])
+    for (const side of [brain.side, -brain.side])
+      for (const rr of [r, r - 1.5])
+        tries.push({
+          p: { x: d.x + Math.sin(toMe + side * a) * rr, y: 0, z: d.z + Math.cos(toMe + side * a) * rr },
+          side,
+        });
+  // Somewhere he can stand, clear of you, that sees the suspect; else just somewhere clear of you.
+  const stand = (p: Vec3) => walkable(world.level, p, p) && dist2d(p, me.pos) > 2;
+  const pick =
+    tries.find((x) => stand(x.p) && lineOfSight(world, { ...x.p, y: 1.35 }, eye)) ??
+    tries.find((x) => stand(x.p));
+  if (!pick) return { ...world.officers.find((o) => o.ai)!.pos };
+  brain.side = pick.side;
+  return pick.p;
+}
+
+/** Walks toward `goal` (around walls) while facing `face`. */
+function moveTo(
+  world: World,
+  o: Officer,
+  brain: BackupBrain,
+  input: PlayerInput,
+  goal: Vec3,
+  stopAt: number,
+): void {
+  const far = dist2d(o.pos, goal);
+  if (far <= stopAt) {
+    brain.path = [];
+    return;
+  }
+  const moved = !brain.goal || dist2d(brain.goal, goal) > 1;
+  if (moved || world.t - brain.pathAt > 1.5 || !brain.path.length) {
+    brain.goal = { ...goal };
+    brain.pathAt = world.t;
+    brain.path = walkable(world.level, o.pos, goal)
+      ? [{ ...goal }]
+      : (findPath(world.level, o.pos, goal) ?? [{ ...goal }]);
+  }
+  while (brain.path.length > 1 && dist2d(o.pos, brain.path[0]!) < 0.5) brain.path.shift();
+  const next = brain.path[0]!;
+  const dx = next.x - o.pos.x;
+  const dz = next.z - o.pos.z;
+  const l = Math.hypot(dx, dz) || 1;
+  const sy = Math.sin(input.yaw);
+  const cy = Math.cos(input.yaw);
+  // World direction into the officer's own frame: forward (-sin, -cos), right (cos, -sin).
+  input.move.z = (dx * -sy + dz * -cy) / l;
+  input.move.x = (dx * cy + dz * -sy) / l;
+  // Hurry when far and not covering with the gun up.
+  input.sprint = far > 9 && !input.aim && input.move.z > 0.7;
+}
+
+/** An order to give right now, if the suspect needs one. */
+function orderFor(world: World): CommandId | null {
+  const d = world.driver;
+  switch (d.state) {
+    case 'armed':
+      return 'drop';
+    case 'standing':
+    case 'holding':
+    case 'reaching':
+      return 'hands';
+    case 'hands_up':
+      return 'knees';
+    case 'kneeling':
+      return d.handsBehind ? null : 'behind';
+    case 'flee':
+      return 'stop';
+    default:
+      return null;
+  }
+}
+
+function driverShotRecently(world: World, s: number): boolean {
+  for (let k = world.events.length - 1; k >= 0; k--) {
+    const e = world.events[k]!;
+    if (world.t - e.t > s) return false;
+    if (e.type === 'shot' && e.by === 'driver') return true;
+  }
+  return false;
+}
+
+/** True when nothing but the suspect is in the way of a shot at him. */
+function clearShot(world: World, o: Officer): boolean {
+  const eye = eyeOf(o);
+  const d = world.driver.pos;
+  if (!lineOfSight(world, eye, { x: d.x, y: 1.2, z: d.z })) return false;
+  const people = [
+    ...world.officers.filter((x) => x !== o && x.alive).map((x) => x.pos),
+    ...world.civilians.filter((c) => c.state !== 'gone' && c.state !== 'down').map((c) => c.pos),
+  ];
+  return !people.some((p) => segDist(p, o.pos, d) < 1 && dist2d(p, o.pos) < dist2d(d, o.pos));
+}
+
+/** One tick of the backup officer's thinking: the input he "presses". Run while acting as him. */
+export function backupInput(world: World, o: Officer): PlayerInput {
+  const brain = o.ai!;
+  if (!o.alive) return idle(o);
+  const car = world.cars.find((c) => c.id === BACKUP_CAR);
+  if (brain.phase === 'driving') return drive(world, o, brain, car);
+  if (brain.phase === 'exiting') {
+    const input = idle(o);
+    if (!o.seated) {
+      brain.phase = 'onFoot';
+      return input;
+    }
+    if (car && Math.abs(car.speed) > 1) {
+      input.move.z = -1;
+      return input;
+    }
+    press(o, input);
+    return input;
+  }
+
+  const input = idle(o);
+  const d = world.driver;
+  const dist = dist2d(o.pos, d.pos);
+  const me = world.officers[0]!;
+  if (brain.onSceneAt < 0 && (dist < 14 || world.t - brain.spawnedAt > 6)) {
+    brain.onSceneAt = world.t;
+    const busy = d.state !== 'cuffed' && d.state !== 'down' && !d.escaped;
+    say(world, busy ? `${BACKUP_NAME}, on scene. I've got cover, go ahead.` : `${BACKUP_NAME}, on scene.`);
+  }
+  if (d.escaped) {
+    moveTo(world, o, brain, input, me.pos, 3);
+    return input;
+  }
+  const chest = { x: d.pos.x, y: d.state === 'prone' || d.state === 'down' ? 0.3 : 1.15, z: d.pos.z };
+  const eye = eyeOf(o);
+  input.yaw = yawTo(o.pos, d.pos);
+  input.pitch = Math.atan2(chest.y - eye.y, Math.max(0.5, dist));
+
+  const done = d.state === 'cuffed' || d.state === 'down';
+  const threat = d.gunOut || (d.knifeOut && d.state === 'armed');
+  const meCuffing = humanOfficers(world).some(
+    (x) => x.cuffProg > 0 || (x.alive && dist2d(x.pos, d.pos) < 1.6),
+  );
+  const cuffable = d.state === 'prone' || d.state === 'kneeling' || (d.state === 'tased' && d.t > 1);
+
+  if (threat) {
+    // Gun up on a deadly threat; shoot only when he is shooting, or a knife is closing on someone.
+    input.weapon = 1;
+    input.aim = true;
+    const knifeClose =
+      d.knifeOut && world.officers.some((x) => x.alive && dist2d(x.pos, d.pos) < 3.5) && d.state === 'armed';
+    // A gun only in his hand leaves you room to talk him into dropping it; once he fires, he's answered.
+    const shooting = d.gunOut && d.state === 'armed' && driverShotRecently(world, 3);
+    if ((shooting || knifeClose) && dist < 30 && clearShot(world, o)) {
+      if (o.ammo <= 0) input.reload = true;
+      else {
+        brain.fireToggle = !brain.fireToggle;
+        input.fire = brain.fireToggle;
+      }
+    }
+    moveTo(world, o, brain, input, coverSpot(world, brain), 1);
+  } else if (cuffable && !meCuffing && d.t > 1.2) {
+    // You cover, he cuffs.
+    input.weapon = 0;
+    if (dist < 1.5) {
+      input.interact = true;
+      input.move = { x: 0, z: 0 };
+    } else moveTo(world, o, brain, input, d.pos, 1.3);
+  } else if (d.state === 'flee') {
+    input.weapon = 0;
+    moveTo(world, o, brain, input, d.pos, 0.8);
+    input.sprint = true;
+    if (dist < 1.6 && canTakedown(world)) press(o, input);
+  } else if (done) {
+    input.weapon = 0;
+    moveTo(world, o, brain, input, d.pos, 2.6);
+  } else {
+    // Cover: pistol out at low ready, from off to your side.
+    input.weapon = 1;
+    input.aim = d.state === 'reaching' || d.state === 'holding' || d.state === 'exiting';
+    moveTo(world, o, brain, input, coverSpot(world, brain), 1);
+  }
+
+  // Orders: he follows your lead. Only after you've given orders yourself (so he doesn't shout over
+  // a calm talk-down), or at a weapon; only when you've gone quiet; never the same one over and over.
+  const yours = d.lastCmd > brain.ownCmdAt + 0.01 ? d.lastCmd : -99;
+  if (!brain.youOrdered)
+    brain.youOrdered = world.events.some((e) => e.type === 'cmd' && e.group === 'order' && !e.oi);
+  const cmd = orderFor(world);
+  if (cmd !== brain.lastOrder) brain.orderCount = 0;
+  if (
+    cmd &&
+    (brain.youOrdered || threat) &&
+    brain.orderCount < 2 &&
+    brain.onSceneAt >= 0 &&
+    world.t >= brain.nextCmdAt &&
+    world.t - yours > 4 &&
+    world.t >= world.mission.cmdReadyAt &&
+    dist < 14 &&
+    lineOfSight(world, eye, { x: d.pos.x, y: 1.3, z: d.pos.z })
+  ) {
+    brain.nextCmdAt = world.t + 6;
+    brain.ownCmdAt = world.t;
+    brain.lastOrder = cmd;
+    brain.orderCount += 1;
+    input.command = cmd;
+  }
+  return input;
+}

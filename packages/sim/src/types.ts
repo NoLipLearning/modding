@@ -14,6 +14,7 @@ import type {
 import type { Ragdoll } from './ragdoll/body';
 import type { Rng } from './rng';
 import type { RoomState } from './rooms';
+import type { BackupBrain, BackupCall } from './backup';
 
 export const TICK_HZ = 30;
 export const DT = 1 / TICK_HZ;
@@ -129,6 +130,8 @@ export type Officer = {
   lean: number;
   /** In a car seat (the camera sits lower; walking and shooting are off). */
   seated?: boolean;
+  /** Set on the AI backup officer: what he's doing. No player drives him. */
+  ai?: BackupBrain;
 };
 
 export type DriverState =
@@ -395,6 +398,8 @@ export type World = {
   civilians: Civilian[];
   /** Room clearing progress, same order as the level's clearable rooms. */
   rooms: RoomState[];
+  /** Backup called on the radio (see `backup.ts`), once it has been. */
+  backup?: BackupCall;
 };
 
 /** `peek`: cracked open a hand's width. `locked` until kicked. `fast`: swinging from a kick. */
