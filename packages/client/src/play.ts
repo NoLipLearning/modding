@@ -24,6 +24,7 @@ import { camOffClock, camOffLook, type CamOffLook } from './render/camOff';
 import { createGore } from './render/gore';
 import { createInput } from './input';
 import { setListener, sfx } from './audio/sfx';
+import { tickAcoustics } from './audio/acoustics';
 import { say, stopSpeech, type Spoken } from './audio/speech';
 import {
   CAPTION_TAIL,
@@ -129,10 +130,10 @@ export function createPlay(d: PlayDeps) {
     const vol = Math.min(1, 8 / Math.max(8, dist));
     switch (e.type) {
       case 'cmd':
-        caption(mateName(e).toUpperCase(), e.text, say(e.text, 'officer', false, vol));
+        caption(mateName(e).toUpperCase(), e.text, say(e.text, 'officer', false, vol, at));
         break;
       case 'speak':
-        caption(mateName(e).toUpperCase(), e.text, say(e.text, 'officer', false, vol));
+        caption(mateName(e).toUpperCase(), e.text, say(e.text, 'officer', false, vol, at));
         break;
       case 'shot': {
         const gun = d.views.teammates[e.oi ?? 0]?.gun;
@@ -206,7 +207,7 @@ export function createPlay(d: PlayDeps) {
         let spoken: Promise<Spoken | null>;
         if (from) {
           const dd = Math.hypot(from.x - w.officer.pos.x, from.z - w.officer.pos.z);
-          spoken = say(e.text, civ ? 'civilian' : 'driver', false, Math.min(1, 6 / Math.max(6, dd)));
+          spoken = say(e.text, civ ? 'civilian' : 'driver', false, Math.min(1, 6 / Math.max(6, dd)), from);
         } else spoken = say(e.text, e.who === 'dispatch' ? 'dispatch' : 'officer');
         caption(speakerName(e.who, civ?.name, w.incident.roles.driver.label), e.text, spoken);
         break;
@@ -426,6 +427,7 @@ export function createPlay(d: PlayDeps) {
         if (camOff) cam.quaternion.multiply(camJolt.setFromEuler(camEuler.set(camOff.pitch, 0, camOff.roll)));
         fwd.set(0, 0, -1).applyQuaternion(cam.quaternion);
         up.set(0, 1, 0).applyQuaternion(cam.quaternion);
+        tickAcoustics(w, cam.position);
         setListener(cam.position, fwd, up);
         chest.set(own.alive ? own.weapon : 0, own.aimBlend, own.recoil, r.bobX * 0.6, r.bobY, own.fl);
         if (camOff) chest.camOff(camOff.lower, camOff.reach, camOff.press);

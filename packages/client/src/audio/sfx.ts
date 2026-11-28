@@ -1,4 +1,6 @@
 import type { Surface, Vec3 } from '@ci/shared';
+import { listenerPos, ringStrength, listenerSpace, occlusionAt, type Space } from './acoustics';
+import { SPACES, WET, makeImpulse } from './reverb';
 import { initSamples, loopSample, playSample, whenSample } from './samples';
 
 /**
@@ -10,6 +12,13 @@ import { initSamples, loopSample, playSample, whenSample } from './samples';
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let sfxBus: GainNode | null = null;
+/** Voices that stay dry (the officer's own): same level as sfx, but no reverb. */
+let dryBus: GainNode | null = null;
+/** Everything but the ear ring passes through here, so a loud shot can duck the world. */
+let duck: GainNode | null = null;
+let reverbSend: GainNode | null = null;
+const reverbWet = {} as Record<Space, GainNode>;
+let ringTill = 0;
 let radioBus: GainNode | null = null;
 let ambBus: GainNode | null = null;
 let noise: AudioBuffer | null = null;
@@ -37,16 +46,25 @@ export function setVolumes(v: Partial<Volumes>): void {
   Object.assign(volumes, v);
   if (master) master.gain.value = volumes.master;
   if (sfxBus) sfxBus.gain.value = volumes.sfx;
+  if (dryBus) dryBus.gain.value = volumes.sfx;
   if (radioBus) radioBus.gain.value = volumes.radio;
 }
 
 /** The live audio graph once `initAudio` has run (voice chat plugs into it), else null. */
-export function audioGraph(): { ctx: AudioContext; sfx: GainNode; radio: GainNode } | null {
-  return ctx && sfxBus && radioBus ? { ctx, sfx: sfxBus, radio: radioBus } : null;
+export function audioGraph(): { ctx: AudioContext; sfx: GainNode; radio: GainNode; dry: GainNode } | null {
+  return ctx && sfxBus && radioBus && dryBus ? { ctx, sfx: sfxBus, radio: radioBus, dry: dryBus } : null;
 }
 
 export function getVolumes(): Readonly<Volumes> {
   return volumes;
+}
+
+/** Fades the reverb to the listener's space. Cheap enough to call every frame: it only acts on a change. */
+let wetSpace: Space | null = null;
+export function setReverbSpace(sp: Space): void {
+  if (!ctx || sp === wetSpace || !reverbWet.outdoors) return;
+  wetSpace = sp;
+  for (const s of SPACES) reverbWet[s].gain.setTargetAtTime(s === sp ? WET[s] : 0, ctx.currentTime, 0.35);
 }
 
 function makeCurve(drive: number): Float32Array<ArrayBuffer> {
@@ -80,11 +98,28 @@ export function initAudio(): void {
   comp.ratio.value = 8;
   master = ctx.createGain();
   master.connect(shaper).connect(comp).connect(ctx.destination);
+  duck = ctx.createGain();
+  duck.connect(master);
 
   sfxBus = ctx.createGain();
-  sfxBus.connect(master);
+  sfxBus.connect(duck);
+  dryBus = ctx.createGain();
+  dryBus.connect(duck);
   ambBus = ctx.createGain();
-  ambBus.connect(master);
+  ambBus.connect(duck);
+  // Reverb send: the sfx bus feeds one convolver per kind of space; only the listener's space is
+  // turned up, and the levels glide when they walk through a door.
+  reverbSend = ctx.createGain();
+  reverbSend.gain.value = 0.5;
+  sfxBus.connect(reverbSend);
+  for (const sp of SPACES) {
+    const conv = ctx.createConvolver();
+    conv.buffer = makeImpulse(ctx, sp);
+    const wet = ctx.createGain();
+    wet.gain.value = sp === 'outdoors' ? WET[sp] : 0;
+    reverbSend.connect(conv).connect(wet).connect(duck);
+    reverbWet[sp] = wet;
+  }
   // Shoulder radio: telephone band, hard clipping.
   radioBus = ctx.createGain();
   const hp = ctx.createBiquadFilter();
@@ -95,7 +130,7 @@ export function initAudio(): void {
   lp.frequency.value = 2800;
   const crunch = ctx.createWaveShaper();
   crunch.curve = makeCurve(5);
-  radioBus.connect(hp).connect(lp).connect(crunch).connect(master);
+  radioBus.connect(hp).connect(lp).connect(crunch).connect(duck);
   setVolumes({});
   initSamples(ctx);
   readyHooks.splice(0).forEach((cb) => cb());
@@ -165,6 +200,7 @@ export function initAudio(): void {
 /** Moves the ears to the camera. `fwd` and `up` are unit vectors. */
 export function setListener(pos: Vec3, fwd: Vec3, up: Vec3): void {
   if (!ctx) return;
+  setReverbSpace(listenerSpace());
   const l = ctx.listener;
   if (l.positionX) {
     const t = ctx.currentTime;
@@ -188,6 +224,18 @@ function out(at: Vec3 | undefined, bus: AudioNode | null = sfxBus): AudioNode | 
   if (!ctx || !bus) return null;
   if (!at) return bus;
   const p = ctx.createPanner();
+  // A wall or closed door in the way: quieter and dull.
+  const occ = occlusionAt(`${Math.round(at.x)},${Math.round(at.z)}`, at.x, at.y, at.z);
+  let first: AudioNode = p;
+  if (occ.cutoff) {
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = occ.cutoff;
+    const g = ctx.createGain();
+    g.gain.value = occ.gain;
+    lp.connect(g).connect(p);
+    first = lp;
+  }
   p.panningModel = 'HRTF';
   p.distanceModel = 'inverse';
   p.refDistance = 2;
@@ -196,7 +244,7 @@ function out(at: Vec3 | undefined, bus: AudioNode | null = sfxBus): AudioNode | 
   p.positionY.value = at.y;
   p.positionZ.value = at.z;
   p.connect(bus);
-  return p;
+  return first;
 }
 
 function noiseHit(
@@ -261,10 +309,29 @@ const STEPS: Record<Surface, [number, number, number, number, BiquadFilterType, 
   tile: [0.04, 3400, 900, 0.13, 'bandpass', 2.2, 0],
 };
 
+/** A high whine that fades over a few seconds while the rest of the sound dips; longer and louder indoors. */
+function earRing(strength: number): void {
+  if (!ctx || !master || !duck || strength < 0.15) return;
+  const t = ctx.currentTime;
+  if (t < ringTill - 1) return; // one ring at a time
+  const indoors = listenerSpace() !== 'outdoors';
+  const dur = (indoors ? 3.6 : 1.8) * strength + 0.6;
+  const vol = (indoors ? 0.05 : 0.025) * strength;
+  ringTill = t + dur;
+  log('ring');
+  tone(master, 3900, dur, vol, 'sine', 3700, 0.04);
+  tone(master, 5200, dur * 0.7, vol * 0.35, 'sine', undefined, 0.04);
+  duck.gain.cancelScheduledValues(t);
+  duck.gain.setTargetAtTime(1 - 0.5 * strength, t, 0.03);
+  duck.gain.setTargetAtTime(1, t + dur * 0.55, dur * 0.25);
+}
+
 export const sfx = {
   /** Officer's own shot when `at` is missing; otherwise a shot placed in the world. */
   shot(at?: Vec3) {
     log('shot');
+    const l = listenerPos();
+    earRing(ringStrength(at ? Math.hypot(at.x - l.x, at.y - l.y, at.z - l.z) : 0));
     const d = out(at);
     if (playSample('shot', d, 1)) return void playSample('shotTail', sfxBus, 0.5, 0.04);
     noiseHit(d, 0.32, 7000, 700, 1.6);

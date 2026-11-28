@@ -1,5 +1,6 @@
-import type { VoiceId } from '@ci/shared';
+import type { Vec3, VoiceId } from '@ci/shared';
 import { getVolumes } from './sfx';
+import { occlusionAt } from './acoustics';
 import { duckRadio, hasClip, playClip, stopClips } from './clips';
 import { SpeechQueue, type Channel, type Spoken } from './speechQueue';
 
@@ -38,9 +39,16 @@ const queue = new SpeechQueue({
  * captions need: `seconds` is the real length of a recorded clip; `ended` resolves when a
  * browser-voice utterance finishes. Both are null when unknown. Resolves null if the line was
  * replaced, went stale or was cleared. `urgent` lets a line cut in on the line that is playing.
- * `volume` (0-1) scales with the voice setting, e.g. to quieten a driver who is far away.
+ * `volume` (0-1) scales with the voice setting, e.g. to quieten a driver who is far away. `from` is where
+ * the speaker stands: behind a wall or closed door the voice is quieter (and dull, for a recorded clip).
  */
-export function say(text: string, voice: Voice, urgent = false, volume = 1): Promise<Spoken | null> {
+export function say(
+  text: string,
+  voice: Voice,
+  urgent = false,
+  volume = 1,
+  from?: Vec3,
+): Promise<Spoken | null> {
   const channel: Channel = voice === 'dispatch' ? 'radio' : 'voice';
   const clip = hasClip(text, voice);
   let stopNow: (() => void) | undefined;
@@ -53,7 +61,9 @@ export function say(text: string, voice: Voice, urgent = false, volume = 1): Pro
     urgent,
     play: () => {
       if (voice === 'officer') duckRadio(DUCK);
-      const c = playClip(text, voice, volume);
+      const occ = from ? occlusionAt(`say:${voice}`, from.x, 1.5, from.z) : null;
+      const vol = occ ? volume * occ.gain : volume;
+      const c = playClip(text, voice, vol, occ ? occ.cutoff : undefined);
       if (c) {
         stopNow = c.stop;
         return { seconds: c.seconds, ended: null };
@@ -66,7 +76,7 @@ export function say(text: string, voice: Voice, urgent = false, volume = 1): Pro
         if (pick) u.voice = pick;
         u.rate = v.rate;
         u.pitch = v.pitch;
-        u.volume = Math.max(0, Math.min(1, volume * getVolumes().voice));
+        u.volume = Math.max(0, Math.min(1, vol * getVolumes().voice));
         const ended = new Promise<void>((resolve) => {
           u.onend = () => resolve();
           u.onerror = () => resolve();
