@@ -1,6 +1,7 @@
 import type { Coop } from '../net/coop';
 import { joinLink } from '../net/coop';
 import type { Settings } from '../settings';
+import { bindCoopOnline } from './coopOnline';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -66,6 +67,18 @@ export function bindCoopPanel(
   $('coopStart').addEventListener('click', () => on.start());
   $('coopShift').addEventListener('click', () => on.startShift());
   $('leaveBtn').addEventListener('click', () => on.leave());
+
+  // Whether the co-op server is up, checked each time the Co-op screen opens (a free hosted
+  // server may need waking). Single-player pages never ask.
+  const screen = $('coopOnline').closest<HTMLElement>('[data-screen]');
+  let online: ReturnType<typeof bindCoopOnline> | null = null;
+  const onShow = () => {
+    if (!screen || screen.hidden) return;
+    if (!online) online = bindCoopOnline($('coopOnline'));
+    else if (online.state() !== 'ready' && online.state() !== 'waking') online.check();
+  };
+  if (screen) new MutationObserver(onShow).observe(screen, { attributes: true, attributeFilter: ['hidden'] });
+  onShow();
 
   const room = new URLSearchParams(location.search).get('room');
   if (room) codeIn.value = room.toUpperCase().slice(0, 4);
