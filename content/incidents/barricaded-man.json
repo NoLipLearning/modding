@@ -118,34 +118,57 @@
       "I'm not going anywhere!",
       "She had no right to call you!",
       "I just want to be left alone!",
-      "This is my house!"
+      "This is my house!",
+      "Nobody asked you to come here!",
+      "Get off my porch!",
+      "I've got nothing to say to you!",
+      "Just leave! Please!",
+      "I'm not hurting anybody!"
     ],
     "gunOut": [
-      "You come in here, it's on you!"
+      "You come in here, it's on you!",
+      "Don't make me do something stupid!",
+      "You think I'm scared of you?"
     ],
     "reach": [
-      "You want to see? Here!"
+      "You want to see? Here!",
+      "I'm getting my phone!",
+      "Stay back, I'm just grabbing something!"
     ],
     "recording": [
-      "I'm calling my lawyer. I'm calling him right now."
+      "I'm calling my lawyer. I'm calling him right now.",
+      "My neighbors are watching you!",
+      "Everybody's gonna know what you did here."
     ],
     "yelled": [
-      "Stop yelling in my house!"
+      "Stop yelling in my house!",
+      "You're making this worse!",
+      "Quit shouting at me!"
     ],
     "calmOk": [
-      "...Okay. I'm putting it down."
+      "...Okay. I'm putting it down.",
+      "Okay. I'm listening.",
+      "Alright... what do you want me to do?"
     ],
     "calmMeh": [
-      "You don't know what this week's been like."
+      "You don't know what this week's been like.",
+      "Talking won't fix anything.",
+      "You'll just take me in anyway."
     ],
     "explainOk": [
-      "Is she okay? ...Tell her I'm sorry."
+      "Is she okay? ...Tell her I'm sorry.",
+      "I didn't mean for it to get like this.",
+      "Okay. I'll come to the door."
     ],
     "explainNo": [
-      "She's lying to you!"
+      "She's lying to you!",
+      "That's not what happened!",
+      "She's twisting everything!"
     ],
     "stall": [
-      "I'm not coming out. Forget it."
+      "I'm not coming out. Forget it.",
+      "I'm staying in here.",
+      "Give me a minute. Just a minute."
     ]
   },
   "talk": [

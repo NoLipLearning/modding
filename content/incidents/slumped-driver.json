@@ -94,40 +94,57 @@
       "I'm fine. I'm fine, officer.",
       "I was just resting my eyes.",
       "I only had... a couple beers.",
-      "Mm. What time is it?"
+      "Mm. What time is it?",
+      "Where am I?",
+      "I'm not drunk. I'm just tired.",
+      "Can you turn that light off?"
     ],
     "stall": [
       "Whoa! What the... I'm up! I'm up!",
-      "Ah! Don't... don't do that!"
+      "Ah! Don't... don't do that!",
+      "Give me a sec, I'm getting up."
     ],
     "reach": [
       "Hold on, my phone!",
-      "Wait, wait, it's my phone!"
+      "Wait, wait, it's my phone!",
+      "My keys, they're in here somewhere."
     ],
     "recording": [
       "It's just my phone! It's just my phone!",
-      "I'm calling my wife!"
+      "I'm calling my wife!",
+      "Is that... are you filming me?"
     ],
     "gunOut": [
-      "Hey! Hey, whoa! I'm just sitting here!"
+      "Hey! Hey, whoa! I'm just sitting here!",
+      "Please! I don't have anything!",
+      "Don't shoot! I was sleeping!"
     ],
     "yelled": [
       "Ow... not so loud, please.",
-      "Why are you yelling? My head..."
+      "Why are you yelling? My head...",
+      "Okay! Okay! I'm awake!"
     ],
     "calmOk": [
       "Okay. Okay, I'm awake.",
-      "Sorry, officer. Sorry."
+      "Sorry, officer. Sorry.",
+      "Yeah. I'm with you.",
+      "Alright. What do you need?"
     ],
     "calmMeh": [
-      "I'm fine. Just let me go home."
+      "I'm fine. Just let me go home.",
+      "I'm just tired, man.",
+      "Can we do this tomorrow?"
     ],
     "explainOk": [
       "Slumped over? I guess I dozed off.",
-      "Alright. I'll let you check me."
+      "Alright. I'll let you check me.",
+      "I guess I shouldn't be driving.",
+      "Okay. I'll step out."
     ],
     "explainNo": [
-      "I wasn't asleep. I was thinking."
+      "I wasn't asleep. I was thinking.",
+      "I'm fine to drive. Really.",
+      "I wasn't passed out."
     ]
   },
   "talk": [

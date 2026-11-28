@@ -128,35 +128,57 @@
       "Everyone would be better off.",
       "I can't do this anymore.",
       "Don't come any closer!",
-      "Did my sister send you?"
+      "Did my sister send you?",
+      "You don't understand.",
+      "Why does anyone care now?",
+      "Please, just go away.",
+      "I'm so tired."
     ],
     "gunOut": [
       "Go ahead. Do it.",
-      "Put that away! Please!"
+      "Put that away! Please!",
+      "You're scaring me.",
+      "Please don't point that at me."
     ],
     "reach": [
-      "I've got something in my pocket. Don't..."
+      "I've got something in my pocket. Don't...",
+      "It's just my phone. Just my phone.",
+      "Wait. I want to show you something."
     ],
     "recording": [
-      "I just want to call my mom."
+      "I just want to call my mom.",
+      "Don't film me. Please.",
+      "Is someone watching this?"
     ],
     "yelled": [
-      "Stop yelling at me!"
+      "Stop yelling at me!",
+      "Please don't shout.",
+      "I can't think when you yell."
     ],
     "calmOk": [
-      "Okay... okay. I'm breathing."
+      "Okay... okay. I'm breathing.",
+      "Okay. I'll talk to you.",
+      "Alright. I'm still here."
     ],
     "calmMeh": [
-      "You don't care. Nobody does."
+      "You don't care. Nobody does.",
+      "It doesn't matter.",
+      "You're just doing your job."
     ],
     "explainOk": [
-      "She's worried? ...She really said that?"
+      "She's worried? ...She really said that?",
+      "Okay. Maybe I can talk to someone.",
+      "She wants me to come home?"
     ],
     "explainNo": [
-      "They don't want me home."
+      "They don't want me home.",
+      "Nobody's waiting for me.",
+      "That won't change anything."
     ],
     "stall": [
-      "I can't move. I can't..."
+      "I can't move. I can't...",
+      "Just let me sit here.",
+      "Give me a second. Please."
     ]
   },
   "talk": [

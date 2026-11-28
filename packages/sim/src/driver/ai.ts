@@ -3,7 +3,7 @@ import { pointAt } from '../points';
 import { POSES } from '../skeleton';
 import { endMission, radio } from '../mission';
 import { DT, type DriverState, type World } from '../types';
-import { linesOf } from './lines';
+import { freshLine } from './lines';
 import { aimedAtDriver, driverSay, dropPhone, setState, startExit } from './actions';
 import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
 import { fireTwist } from './twists';
@@ -68,7 +68,7 @@ function checkBeat(world: World): void {
   }
   setState(world, 'reaching');
   world.events.push({ t: world.t, type: 'reach' });
-  driverSay(world, world.rng.pick(linesOf(world, 'reach')), true);
+  driverSay(world, freshLine(world, 'reach'), true);
 }
 
 function checkFlee(world: World, dist: number): void {
@@ -94,7 +94,7 @@ function waitingForOfficer(world: World, dist: number): boolean {
   if (dist > 12 || !lineOfSight(world, { ...d.pos, y: 1.6 }, { ...o.pos, y: 1.6 })) return true;
   const beat = world.incident.beats.find((b) => b.id === 'reach');
   d.beatAt = beat ? world.t + world.rng.range(beat.after[0], beat.after[1]) : 1e9;
-  driverSay(world, world.rng.pick(linesOf(world, 'agit')), true);
+  driverSay(world, freshLine(world, 'agit'), true);
   return false;
 }
 
@@ -119,7 +119,7 @@ function slumped(world: World): void {
   const was = d.slump;
   d.slump = null;
   d.exitAt = world.t + world.rng.range(3, 6);
-  driverSay(world, world.rng.pick(linesOf(world, was === 'drunk' ? 'agit' : 'stall')), true);
+  driverSay(world, freshLine(world, was === 'drunk' ? 'agit' : 'stall'), true);
 }
 
 function escape(world: World): void {
@@ -168,7 +168,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         if (!world.twists.includes('stall') || world.proc.explained || d.stallOuts >= 2) startExit(world);
         else if (!world.twistsFired.includes('stall')) {
           fireTwist(world, 'stall');
-          driverSay(world, world.rng.pick(linesOf(world, 'stall')), true);
+          driverSay(world, freshLine(world, 'stall'), true);
         }
       }
       break;
@@ -186,7 +186,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         setState(world, 'standing');
         const beat = world.incident.beats.find((b) => b.id === 'reach');
         if (beat && d.beatAt <= 0) d.beatAt = world.t + world.rng.range(beat.after[0], beat.after[1]);
-        driverSay(world, world.rng.pick(linesOf(world, 'agit')), true);
+        driverSay(world, freshLine(world, 'agit'), true);
       }
       break;
     }
@@ -199,8 +199,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         break;
       }
       if (aimedAtDriver(world) && world.rng.next() < DT * 0.2)
-        driverSay(world, world.rng.pick(linesOf(world, 'gunOut')));
-      else if (world.rng.next() < DT * 0.15) driverSay(world, world.rng.pick(linesOf(world, 'agit')));
+        driverSay(world, freshLine(world, 'gunOut'));
+      else if (world.rng.next() < DT * 0.15) driverSay(world, freshLine(world, 'agit'));
       checkFlee(world, dist);
       break;
     case 'reaching':
@@ -231,7 +231,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     case 'holding':
       target = POSES.holdPhone;
       yawT = faceYaw;
-      if (world.rng.next() < DT * 0.12) driverSay(world, world.rng.pick(linesOf(world, 'recording')));
+      if (world.rng.next() < DT * 0.12) driverSay(world, freshLine(world, 'recording'));
       checkFlee(world, dist);
       break;
     case 'armed':
@@ -334,7 +334,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       target = POSES.down;
       poseRate = 6;
       if (world.incident.roles.driver.startsDown && !d.aided && dist < 6 && world.rng.next() < DT * 0.08)
-        driverSay(world, world.rng.pick(linesOf(world, 'agit')));
+        driverSay(world, freshLine(world, 'agit'));
       if (d.hp > 0 && !d.aided) {
         d.hp -= DT * (world.incident.roles.driver.startsDown ? 0.2 : 0.8);
         if (d.hp <= 0 && !d.bledOut) {
