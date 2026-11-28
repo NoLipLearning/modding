@@ -33,3 +33,21 @@ export function spokenClock(t: number, clock?: string): string {
 }
 
 export const feet = (m: number): number => Math.round(m * 3.281);
+
+export type Scene = 'stop' | 'domestic' | 'armed' | 'welfare' | 'slumped';
+
+/** What kind of call the narration is for, from the incident id. */
+export function sceneOf(incidentId: string): Scene {
+  if (incidentId === 'welfare-check') return 'welfare';
+  if (incidentId === 'slumped-driver') return 'slumped';
+  if (incidentId === 'domestic-3b') return 'domestic';
+  if (incidentId === 'gas-station-armed') return 'armed';
+  return 'stop';
+}
+
+/** A deterministic pick: the same recording always gets the same wording, other runs differ. */
+export function pick<T>(seed: number, key: string, options: readonly T[]): T {
+  let h = Math.imul(Math.floor(seed) | 0, 2654435761) >>> 0;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619) >>> 0;
+  return options[h % options.length]!;
+}

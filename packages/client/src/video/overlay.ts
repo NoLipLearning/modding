@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { clockStr, feet, type Freeze, type VideoPlan } from '@ci/director';
+import { clockStr, feet, speechSeconds, type Freeze, type VideoPlan } from '@ci/director';
 import type { Review } from '@ci/sim';
 import { W, H } from '../render/renderer';
 import {
@@ -16,7 +16,9 @@ import type { CamOffLook } from '../render/camOff';
 export type OverlayState = {
   /** The bodycam being switched off by hand at the end of the call. */
   camOff?: CamOffLook;
-  phase: 'intro' | 'play' | 'outro';
+  phase: 'intro' | 'dispatch' | 'play' | 'outro';
+  /** Seconds into the current phase (drives the dispatch transcript). */
+  phaseT: number;
   t: number;
   speed: number;
   paused: boolean;
@@ -164,6 +166,104 @@ function titleCard(ctx: CanvasRenderingContext2D, faceBlur: boolean, caption: st
   );
 }
 
+/** Pseudo-random 0..1 that only depends on its inputs, so the waveform replays identically. */
+const hash01 = (a: number, b: number) => {
+  const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
+  return x - Math.floor(x);
+};
+
+/** The dispatch call on black: radio waveform, with the transcript typing on as each line is spoken. */
+function dispatchCard(ctx: CanvasRenderingContext2D, s: OverlayState): void {
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, W, H);
+  const lines = s.plan.dispatch?.lines ?? [];
+  txt(ctx, 'HARLOW COUNTY DISPATCH', W / 2, 120, 26, '#f2f2f2', 'center', DISPLAY, '700');
+  txt(
+    ctx,
+    `RADIO TRAFFIC · CH 2 · ${clockStr(0, false, s.plan.clock)}`,
+    W / 2,
+    150,
+    15,
+    SEAL_GOLD,
+    'center',
+    DISPLAY,
+  );
+  const speaking = lines.some((l) => s.phaseT >= l.at && s.phaseT < l.at + speechSeconds(l.text));
+  const bars = 56;
+  const bw = 12;
+  const gap = 8;
+  const x0 = W / 2 - (bars * (bw + gap)) / 2;
+  const step = Math.floor(s.phaseT * 14);
+  ctx.fillStyle = speaking ? '#ffd34d' : 'rgba(255,211,77,.35)';
+  for (let i = 0; i < bars; i++) {
+    const env = Math.sin((i / (bars - 1)) * Math.PI) ** 0.7;
+    const amp = speaking ? 0.12 + 0.88 * hash01(i, step) : 0.04;
+    const h = Math.max(4, 150 * amp * env);
+    ctx.fillRect(x0 + i * (bw + gap), 300 - h / 2, bw, h);
+  }
+  let y = 440;
+  for (const l of lines) {
+    if (s.phaseT < l.at) break;
+    const shown = Math.min(1, (s.phaseT - l.at) / (speechSeconds(l.text) * 0.85));
+    const text = l.text.slice(0, Math.ceil(l.text.length * shown));
+    txt(ctx, 'DISPATCH', 150, y - 30, 14, SEAL_GOLD, 'left', DISPLAY, '700');
+    for (const row of wrapLines(ctx, text, 980, 24)) {
+      ctx.font = '500 24px "Barlow",sans-serif';
+      ctx.fillStyle = '#e6e8ec';
+      ctx.textAlign = 'left';
+      ctx.fillText(row, 150, y);
+      y += 34;
+    }
+    y += 40;
+  }
+}
+
+/** Department-style rings on the live footage: a white outer and a coloured inner ring, with a label. */
+function drawHighlights(ctx: CanvasRenderingContext2D, s: OverlayState): void {
+  for (const h of s.plan.highlights) {
+    const el = s.t - h.t;
+    if (el < 0 || el > h.dur) continue;
+    const target = h.target === 'hand' ? s.handWorld : s.chestWorld;
+    const pp = project(s.camera, target);
+    if (!pp) continue;
+    const p = throughLens(pp, 0.42);
+    if (p.x < 0 || p.y < 0 || p.x > W || p.y > H) continue;
+    const grow = 1 + 0.7 * Math.max(0, 1 - el / 0.25);
+    const fade = Math.min(1, (h.dur - el) / 0.3);
+    const r = Math.min(140, Math.max(26, 120 / s.camera.position.distanceTo(target))) * grow;
+    ctx.save();
+    ctx.globalAlpha = fade;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r + 6, 0, 7);
+    ctx.stroke();
+    ctx.strokeStyle = h.color;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, 7);
+    ctx.stroke();
+    const lx = Math.min(W - 40, Math.max(40, p.x));
+    const ly = p.y - r - 22 < 150 ? p.y + r + 30 : p.y - r - 22;
+    ctx.font = '700 18px "Barlow Condensed",sans-serif';
+    const w = ctx.measureText(h.label).width + 20;
+    ctx.fillStyle = 'rgba(0,0,0,.65)';
+    ctx.fillRect(Math.min(W - w - 8, Math.max(8, lx - w / 2)), ly - 18, w, 28);
+    txt(
+      ctx,
+      h.label,
+      Math.min(W - w / 2 - 8, Math.max(w / 2 + 8, lx)),
+      ly + 2,
+      18,
+      h.color,
+      'center',
+      DISPLAY,
+      '700',
+    );
+    ctx.restore();
+  }
+}
+
 function summaryCard(ctx: CanvasRenderingContext2D, s: OverlayState): void {
   ctx.fillStyle = '#04060b';
   ctx.fillRect(0, 0, W, H);
@@ -208,6 +308,7 @@ function timeline(ctx: CanvasRenderingContext2D, s: OverlayState): void {
 export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState): boolean {
   let blurred = false;
   if (s.phase === 'intro') titleCard(ctx, s.faceBlur, s.caption);
+  else if (s.phase === 'dispatch') dispatchCard(ctx, s);
   else if (s.phase === 'outro') summaryCard(ctx, s);
   else {
     if (!s.orbit) {
@@ -217,6 +318,7 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
     }
     drawCaptions(ctx, s.captions, s.t, H - 90);
     const f = s.frozen;
+    if (!f && !s.orbit && !s.camOff?.black) drawHighlights(ctx, s);
     if (f && !s.orbit) {
       txt(ctx, '■ FREEZE FRAME', 28, 70, 15, '#ffd34d');
       const target = f.target === 'hand' ? s.handWorld : f.target === 'chest' ? s.chestWorld : null;
@@ -263,6 +365,7 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
       }
     }
     if (!f && s.speed > 1 && !s.paused) txt(ctx, `▶▶ ${s.speed}×`, 28, 70, 16, '#ffffff');
+    if (!f && s.speed < 1 && !s.paused) txt(ctx, `◀ SLOW MOTION ${s.speed}×`, 28, 70, 16, '#ffd34d');
     if (s.paused) txt(ctx, '❚❚ PAUSED', 28, 70, 16, '#ffffff');
     timeline(ctx, s);
     txt(ctx, clockStr(s.t, false, s.plan.clock), W - 34, 120, 13, 'rgba(255,255,255,.6)', 'right');

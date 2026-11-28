@@ -10,7 +10,7 @@ export type VideoActions = {
   camera(i: number): void;
 };
 export type VideoUiState = {
-  phase: 'intro' | 'play' | 'outro';
+  phase: 'intro' | 'dispatch' | 'play' | 'outro';
   t: number;
   duration: number;
   paused: boolean;

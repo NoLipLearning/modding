@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildPlan, speedAt, type Freeze, type VideoPlan } from '@ci/director';
+import { buildPlan, slowExtra, speedAt, type Freeze, type VideoPlan } from '@ci/director';
 import { POSES, type Frame, type Recording, type Review } from '@ci/sim';
 import { siteLevel, type SimEvent } from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
@@ -27,7 +27,7 @@ export type VideoDeps = {
   faceBlur(): boolean;
   onExit(): void;
 };
-type Phase = 'intro' | 'play' | 'outro';
+type Phase = 'intro' | 'dispatch' | 'play' | 'outro';
 const STEP = 1 / 30;
 
 /**
@@ -47,6 +47,8 @@ export function createVideoPlayer(d: VideoDeps) {
   let frozen: { f: Freeze; el: number } | null = null;
   let fi = 0;
   let vi = 0;
+  /** Next dispatch line to say during the radio segment. */
+  let di = 0;
   let ei = 0;
   let paused = false;
   let orbitT = 0;
@@ -188,9 +190,18 @@ export function createVideoPlayer(d: VideoDeps) {
     stopSpeech();
   }
 
+  /** Leaves the title card for the dispatch call (or straight to the footage when there was none). */
+  function leaveIntro(): void {
+    phase = plan?.dispatch ? 'dispatch' : 'play';
+    phaseT = 0;
+    di = 0;
+    stopSpeech();
+  }
+
   function next(): void {
     if (!plan) return;
-    if (phase === 'intro') {
+    if (phase === 'intro') return leaveIntro();
+    if (phase === 'dispatch') {
       phase = 'play';
       phaseT = 0;
       stopSpeech();
@@ -233,7 +244,7 @@ export function createVideoPlayer(d: VideoDeps) {
     phaseT = 0;
     t = 0;
     frozen = null;
-    fi = vi = ei = 0;
+    fi = vi = ei = di = 0;
     paused = false;
     captions = [];
     lastHit = -99;
@@ -250,7 +261,16 @@ export function createVideoPlayer(d: VideoDeps) {
     if (!plan || !rec || paused) return;
     phaseT += dt;
     if (phase === 'intro') {
-      if (phaseT >= plan.intro.hold) {
+      if (phaseT >= plan.intro.hold) leaveIntro();
+      return;
+    }
+    if (phase === 'dispatch') {
+      const lines = plan.dispatch?.lines ?? [];
+      while (di < lines.length && phaseT >= lines[di]!.at) {
+        if (di === 0) sfx.radio(0.4);
+        void say(lines[di++]!.text, 'dispatch');
+      }
+      if (phaseT >= (plan.dispatch?.hold ?? 0)) {
         phase = 'play';
         phaseT = 0;
       }
@@ -356,6 +376,7 @@ export function createVideoPlayer(d: VideoDeps) {
     const officerChest = fo ? new THREE.Vector3(fo.pos.x, 1.3, fo.pos.z) : new THREE.Vector3();
     faceBlurred = drawVideoOverlay(d.renderer.ctx, {
       phase,
+      phaseT,
       t,
       speed: speedAt(plan, t),
       paused,
@@ -417,7 +438,11 @@ export function createVideoPlayer(d: VideoDeps) {
       })(),
       nextFreeze: plan?.freezes[fi]?.t ?? null,
       maxRunSeconds: plan
-        ? plan.intro.hold + plan.freezes.reduce((s, f) => s + f.hold, 0) + plan.duration
+        ? plan.intro.hold +
+          (plan.dispatch?.hold ?? 0) +
+          plan.freezes.reduce((s, f) => s + f.hold, 0) +
+          plan.duration +
+          slowExtra(plan)
         : 0,
     }),
   };

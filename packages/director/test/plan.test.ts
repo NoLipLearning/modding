@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { computeReview, emptyInput, step, toRecording, type Recording, type World } from '@ci/sim';
 import { aimAtDriver, incident, makeWorld, run, runUntil } from '../../sim/test/helpers';
-import { buildPlan, speechSeconds, speedAt } from '../src/index';
+import { buildPlan, pick, sceneOf, speechSeconds, speedAt } from '../src/index';
 
 function scripted(intent: 'fight' | 'comply', shoot: boolean): World {
   const w = makeWorld({ driverMode: intent, seed: 3 });
@@ -69,10 +69,31 @@ describe('buildPlan', () => {
 
   test('playback runs at 1x around events and 4x in quiet stretches', () => {
     const plan = planFor(scripted('fight', true));
-    const [a, b] = plan.windows[0]!;
-    expect(speedAt(plan, (a + b) / 2)).toBe(1);
+    const [a] = plan.windows[0]!;
+    expect(speedAt(plan, a + 0.05)).toBe(1);
     const quiet = plan.windows.reduce((m, w) => Math.max(m, w[1]), 0) + 1;
     expect(speedAt(plan, quiet)).toBe(4);
+  });
+});
+
+describe('video v2 plan', () => {
+  test('slow motion precedes freezes, ring highlights mark the key moments, dispatch is the first radio call', () => {
+    const plan = planFor(scripted('fight', true));
+    const f = plan.freezes.find((x) => !x.orbit)!;
+    expect(speedAt(plan, f.t - 0.5)).toBe(0.35);
+    expect(plan.highlights.map((h) => h.label)).toContain('Officer fires');
+    expect(plan.highlights.some((h) => /reaches|visible/.test(h.label))).toBe(true);
+    const ph = planFor(scripted('comply', false));
+    expect(ph.highlights.map((h) => h.label)).toContain('Object later identified as a cell phone');
+    if (plan.dispatch) expect(plan.dispatch.hold).toBeGreaterThan(plan.dispatch.lines[0]!.at);
+  });
+
+  test('narration varies by scene and by run', () => {
+    expect(sceneOf('welfare-check')).toBe('welfare');
+    expect(sceneOf('slumped-driver')).toBe('slumped');
+    const seen = new Set([1, 2, 3, 4, 5, 6].map((s) => pick(s, 'k', ['a', 'b', 'c'])));
+    expect(seen.size).toBeGreaterThan(1);
+    expect(pick(3, 'k', ['a', 'b', 'c'])).toBe(pick(3, 'k', ['a', 'b', 'c']));
   });
 });
 
