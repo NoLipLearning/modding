@@ -3,6 +3,7 @@ import { WebSocketServer, type WebSocket } from 'ws';
 import { DT } from '@ci/sim';
 import { loadContent, type Content } from './content';
 import { Lobby } from './room';
+import { staticFiles } from './static';
 
 /** Biggest message a player may send (voice set-up data is the largest, a few KB). */
 const MAX_MESSAGE = 64 * 1024;
@@ -13,16 +14,25 @@ export type GameServer = { port: number; lobby: Lobby; close(): Promise<void> };
 
 /**
  * The co-op game server: WebSockets on `/ws`, a health check on `/health`, and every room ticking
- * at the sim's own 30 Hz. `port` 0 picks a free port (tests).
+ * at the sim's own 30 Hz. `port` 0 picks a free port (tests). With `staticDir` it also serves the
+ * built game page, so friends can open one link and play.
  */
-export function startServer(opts: { port: number; content?: Content; host?: string }): Promise<GameServer> {
+export function startServer(opts: {
+  port: number;
+  content?: Content;
+  host?: string;
+  /** A built game page to serve too (packages/client/dist), so the same address is the game. */
+  staticDir?: string;
+}): Promise<GameServer> {
   const lobby = new Lobby(opts.content ?? loadContent());
+  const page = opts.staticDir ? staticFiles(opts.staticDir) : null;
   const http: Server = createServer((req, res) => {
     if (req.url === '/health') {
       res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
       res.end(JSON.stringify({ ok: true, rooms: lobby.rooms.size }));
       return;
     }
+    if (page?.(req, res)) return;
     res.writeHead(404).end();
   });
   const wss = new WebSocketServer({ server: http, path: '/ws', maxPayload: MAX_MESSAGE });
