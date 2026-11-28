@@ -1054,6 +1054,37 @@ input[type='text'] {
   display: none;
 }
 
+/* Pause screen: Esc during a call. Same card and buttons as the menu. */
+#pause {
+  z-index: 5;
+  animation: pauseIn 0.15s ease-out;
+}
+#pause[hidden] {
+  display: none;
+}
+@keyframes pauseIn {
+  from {
+    opacity: 0;
+  }
+}
+.pauseCard {
+  width: min(680px, 100%);
+}
+.pauseCard section {
+  display: grid;
+  gap: 4px;
+}
+.pauseCard .mainNav {
+  margin: 12px 0 0;
+}
+.pauseCard .screenHead {
+  margin-bottom: 14px;
+}
+.navBtn.danger .nt {
+  color: #ff8a84;
+  font-size: 24px;
+}
+
 /* Co-op screen: is the co-op server up? */
 #coopOnline {
   display: flex;

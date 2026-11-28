@@ -1,0 +1,128 @@
+import type { Settings } from '../settings';
+import { bindLiveSettings } from './menu';
+
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+type View = 'main' | 'settings' | 'controls' | 'confirm';
+
+export type PauseHooks = {
+  resume(): void;
+  restart(): void;
+  quit(): void;
+};
+
+/** What the pause screen is pausing: decides the wording and whether Restart is offered. */
+export type PauseKind = { coop: boolean; shift: boolean };
+
+export type PauseUi = {
+  show(kind: PauseKind): void;
+  hide(): void;
+  readonly visible: boolean;
+};
+
+const FOCUSABLE = 'button, select, input:not([type=hidden])';
+
+/**
+ * Wires the pause overlay in index.html: Resume, Restart, a small settings view, the controls list
+ * and a confirmed Quit. Settings change live through `onChange`. Esc in a sub-view or on the confirm
+ * step goes back; on the main view the game's own Esc handling resumes the call.
+ */
+export function bindPause(settings: Settings, onChange: () => void, hooks: PauseHooks): PauseUi {
+  const root = $('pause');
+  const views = [...root.querySelectorAll<HTMLElement>('section[data-view]')];
+  const syncLive = bindLiveSettings(
+    { quality: 'pQualitySel', volume: 'pVolumeRange', voice: 'pVoiceRange', sens: 'pSensRange' },
+    settings,
+    onChange,
+  );
+  // The controls list is the main menu's own; no second copy to keep up to date.
+  const keys = document.querySelector('#menu .keys');
+  if (keys) $('pauseKeys').replaceChildren(...[...keys.children].map((c) => c.cloneNode(true)));
+
+  let kind: PauseKind = { coop: false, shift: false };
+  let pending: (() => void) | null = null;
+  const noun = () => (kind.shift ? 'shift' : 'call');
+
+  function setView(v: View): void {
+    views.forEach((s) => (s.hidden = s.dataset.view !== v));
+    root.scrollTop = 0;
+    const sec = views.find((s) => s.dataset.view === v)!;
+    const first = sec.querySelector<HTMLElement>(v === 'main' ? '#pauseResume' : '.navBtn.primary, .back');
+    first?.focus({ preventScroll: true });
+  }
+  function ask(title: string, note: string, yes: string, action: () => void): void {
+    $('pauseAsk').textContent = title;
+    $('pauseAskNote').textContent = note;
+    $('pauseYesText').textContent = yes;
+    pending = action;
+    setView('confirm');
+  }
+
+  root.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-view]');
+    if (b && b.tagName === 'BUTTON') setView(b.dataset.view as View);
+  });
+  $('pauseResume').addEventListener('click', hooks.resume);
+  $('pauseRestart').addEventListener('click', () =>
+    ask(`Restart this ${noun()}?`, `Progress on this ${noun()} is lost.`, `Restart ${noun()}`, hooks.restart),
+  );
+  $('pauseQuit').addEventListener('click', () =>
+    ask(
+      `Quit this ${noun()}?`,
+      kind.coop
+        ? 'You leave the room. The call goes on for your team.'
+        : `Progress on this ${noun()} is lost.`,
+      'Quit to menu',
+      hooks.quit,
+    ),
+  );
+  $('pauseYes').addEventListener('click', () => pending?.());
+
+  // Capture phase, so it runs before the game's own Esc handling.
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (root.hidden) return;
+      if (e.key === 'Escape' && views[0]!.hidden) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        setView('main');
+      } else if (e.key === 'Tab') {
+        // Keep focus inside the overlay.
+        const items = [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent);
+        const at = items.indexOf(document.activeElement as HTMLElement);
+        const next = items[(at + (e.shiftKey ? -1 : 1) + items.length) % items.length];
+        if (next) {
+          e.preventDefault();
+          next.focus();
+        }
+      }
+    },
+    true,
+  );
+
+  return {
+    show(k) {
+      kind = k;
+      syncLive();
+      $('pauseEye').textContent = k.coop ? 'Co-op · bodycam paused' : 'Bodycam paused';
+      $('pauseNote').textContent = k.coop
+        ? 'The call goes on for your team. You stand still until you resume.'
+        : `The ${noun()} is on hold.`;
+      const restart = $('pauseRestart');
+      restart.hidden = k.coop;
+      restart.querySelector('.nt')!.textContent = `Restart ${noun()}`;
+      $('pauseQuit').querySelector('.nd')!.textContent = k.coop ? 'Leave the room' : `Leave this ${noun()}`;
+      root.hidden = false;
+      setView('main');
+    },
+    hide() {
+      root.hidden = true;
+      pending = null;
+      if (root.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+    },
+    get visible() {
+      return !root.hidden;
+    },
+  };
+}

@@ -83,12 +83,6 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (s.shift && !s.paused) drawShiftHud(ctx, s.shift);
   if (s.wheel && o.alive) drawWheel(ctx, w, s.wheel);
   if (s.wheel && o.alive) drawGear(ctx, w, s.wheel.gear);
-  if (s.paused) {
-    ctx.fillStyle = 'rgba(0,0,0,.6)';
-    ctx.fillRect(0, 0, W, H);
-    txt(ctx, 'PAUSED', W / 2, H / 2 - 10, 44, '#fff', 'center', DISPLAY, '700');
-    txt(ctx, 'Click to resume', W / 2, H / 2 + 28, 18, '#ddd', 'center');
-  }
   if (!o.alive) {
     ctx.fillStyle = `rgba(0,0,0,${Math.min(0.8, o.deathT / 4)})`;
     ctx.fillRect(0, 0, W, H);

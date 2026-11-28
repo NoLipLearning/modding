@@ -318,6 +318,89 @@
       </section>
     </div>
 
+    <!-- Pause screen: Esc during a call. Wired by src/ui/pause.ts. -->
+    <div id="pause" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
+      <div class="card pauseCard">
+        <div class="card-inner">
+          <section data-view="main">
+            <div class="eyebrow" id="pauseEye">Bodycam paused</div>
+            <h2 class="screenTitle" id="pauseTitle">Paused</h2>
+            <p class="note" id="pauseNote"></p>
+            <nav class="mainNav" aria-label="Pause menu">
+              <button class="navBtn primary" type="button" id="pauseResume">
+                <span class="nt">Resume</span><span class="nd">Esc</span>
+              </button>
+              <button class="navBtn" type="button" id="pauseRestart">
+                <span class="nt">Restart call</span><span class="nd">Start it over</span>
+              </button>
+              <button class="navBtn" type="button" data-view="settings">
+                <span class="nt">Settings</span><span class="nd">Sound, mouse, graphics</span>
+              </button>
+              <button class="navBtn" type="button" data-view="controls">
+                <span class="nt">Controls</span><span class="nd">Keys and how to talk</span>
+              </button>
+              <button class="navBtn danger" type="button" id="pauseQuit">
+                <span class="nt">Quit to menu</span><span class="nd">Leave this call</span>
+              </button>
+            </nav>
+          </section>
+          <section data-view="settings" hidden>
+            <div class="screenHead">
+              <button class="back" type="button" data-view="main">Back</button>
+              <div>
+                <div class="eyebrow">Saved on this computer</div>
+                <h2 class="screenTitle">Settings</h2>
+              </div>
+            </div>
+            <div class="field">
+              <label for="pQualitySel">Graphics</label>
+              <select id="pQualitySel">
+                <option value="low">Low (laptops, integrated graphics)</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+                <option value="auto">Auto (keeps it smooth)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pVolumeRange">Volume</label>
+              <input type="range" id="pVolumeRange" min="0" max="1" step="0.05" />
+            </div>
+            <div class="field">
+              <label for="pVoiceRange">Voice volume</label>
+              <input type="range" id="pVoiceRange" min="0" max="1" step="0.05" />
+            </div>
+            <div class="field">
+              <label for="pSensRange">Mouse sensitivity</label>
+              <input type="range" id="pSensRange" min="0.3" max="2.5" step="0.05" />
+            </div>
+          </section>
+          <section data-view="controls" hidden>
+            <div class="screenHead">
+              <button class="back" type="button" data-view="main">Back</button>
+              <div>
+                <div class="eyebrow">Keyboard and mouse</div>
+                <h2 class="screenTitle">Controls</h2>
+              </div>
+            </div>
+            <div class="keys" id="pauseKeys"></div>
+          </section>
+          <section data-view="confirm" hidden>
+            <div class="eyebrow">Are you sure?</div>
+            <h2 class="screenTitle" id="pauseAsk"></h2>
+            <p class="note" id="pauseAskNote"></p>
+            <nav class="mainNav" aria-label="Confirm">
+              <button class="navBtn primary" type="button" data-view="main">
+                <span class="nt">Keep playing</span><span class="nd">Back to the pause menu</span>
+              </button>
+              <button class="navBtn danger" type="button" id="pauseYes">
+                <span class="nt" id="pauseYesText">Quit</span>
+              </button>
+            </nav>
+          </section>
+        </div>
+      </div>
+    </div>
+
     <div id="coopHud" hidden></div>
     <div id="review" class="overlay" hidden></div>
     <div id="editor" class="overlay editor" hidden></div>
