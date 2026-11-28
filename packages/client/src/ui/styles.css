@@ -1053,3 +1053,50 @@ input[type='text'] {
 #coopStatus:empty {
   display: none;
 }
+
+/* Co-op screen: is the co-op server up? */
+#coopOnline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0 0 14px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+#coopOnline .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--amber);
+}
+#coopOnline[data-state='ready'] .dot {
+  background: var(--good);
+}
+#coopOnline[data-state='missing'] .dot {
+  background: var(--red);
+}
+#coopOnline[data-state='waking'] .dot,
+#coopOnline[data-state='checking'] .dot {
+  animation: coopPulse 1.2s ease-in-out infinite;
+}
+#coopOnline .txt {
+  flex: 1 1 200px;
+}
+#coopOnline a {
+  color: var(--fg);
+}
+#coopOnline .btn2 {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+@keyframes coopPulse {
+  50% {
+    opacity: 0.3;
+  }
+}

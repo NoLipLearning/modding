@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import type { Page } from '@playwright/test';
 import { startServer, type GameServer } from '@ci/server';
-import { expect, test } from './fixtures';
+import { expect, menuTo, test } from './fixtures';
 
 /**
  * The hosted game: one server hands out the game page and runs co-op on the same address, so
@@ -30,6 +30,9 @@ test('the hosted page joins co-op on its own address from a shared link', async 
   for (const p of [a, b]) p.on('websocket', (ws) => sockets.push(ws.url()));
 
   await open(a);
+  await menuTo(a, 'coop');
+  await expect(a.locator('#coopOnline')).toHaveAttribute('data-state', 'ready');
+  await expect(a.locator('#coopOnline')).toContainText('Co-op server online');
   await a.fill('#coopName', 'Eric');
   await a.click('#hostBtn');
   await expect.poll(async () => (await coop(a)).code, { timeout: 60_000 }).toMatch(/^[A-HJ-NP-Z]{4}$/);
@@ -42,4 +45,13 @@ test('the hosted page joins co-op on its own address from a shared link', async 
   await expect(a.locator('#lobbyPlayers li')).toHaveCount(2);
   expect(sockets.length).toBeGreaterThanOrEqual(2);
   for (const url of sockets) expect(url).toBe(`ws://localhost:${server.port}/ws`);
+});
+
+test('a page with no co-op server says so instead of failing on Host', async ({ page }) => {
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await page.goto('/?test=1&server=ws://localhost:9/ws');
+  await page.waitForFunction(() => (window as unknown as { __ci?: unknown }).__ci !== undefined);
+  await menuTo(page, 'coop');
+  await expect(page.locator('#coopOnline')).toHaveAttribute('data-state', /checking|waking/);
+  await expect(page.locator('#coopOnline')).toContainText('Waking the co-op server up');
 });

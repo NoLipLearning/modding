@@ -30,7 +30,8 @@ That address is the game. Bookmark it.
 
 ## Playing with friends
 
-1. Open the address, type your name and click **Host a room**.
+1. Open the address and click **Co-op**. A green dot means the server is online (an amber pulsing
+   dot means it's still waking up). Type your name and click **Host a room**.
 2. Click **Copy invite link** and send it to your friends. The link already has the room code in it.
 3. They open it, type their name and click **Join**. When everyone's in, you click **Start the call together**.
 
@@ -52,6 +53,9 @@ just host again.
 - `render.yaml` holds the settings. Without a blueprint, a plain Render **Web Service** with
   build command `npm ci && npm run build`, start command `npm run server`, health check `/health`
   and environment variable `SERVE_GAME=1` does the same.
+- The Co-op screen checks `/health` next to the co-op address and shows online, waking (keeps
+  checking for about 90 s) or not found. Build with `VITE_GAME_URL=https://...` to make pages
+  without a server (such as the claude.ai artifact) link to the online game.
 - `SERVE_GAME=1` makes `npm run server` also serve `packages/client/dist`. The page it serves
   carries `<meta name="coop-server" content="same-origin">`, so co-op connects back to the same
   address. Locally nothing changes: `npm run dev` plus `npm run server` still uses port 8787.
