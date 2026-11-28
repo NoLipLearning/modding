@@ -315,6 +315,55 @@ export const CivilianSchema = z.object({
 });
 export type CivilianDef = z.infer<typeof CivilianSchema>;
 
+/** Ways a call can end well, for the "resolved without force" bonus (see `GradingSchema`). */
+export const GOOD_ENDINGS = ['cuffed', 'aided', 'ems', 'talked'] as const;
+/** The review lines whose wording a call can replace. */
+export const GRADING_WORDS = [
+  'explained',
+  'notExplained',
+  'weapons',
+  'searched',
+  'notSearched',
+  'resolved',
+] as const;
+/**
+ * How the review grades this call; the traffic-stop rubric applies to anything left out.
+ * A procedure item set to false is neither rewarded nor penalised.
+ */
+export const GradingSchema = z.object({
+  procedure: z
+    .object({
+      explain: z.boolean().optional(),
+      weapons: z.boolean().optional(),
+      search: z.boolean().optional(),
+    })
+    .strict()
+    .optional(),
+  /** Replacement review lines (default: the traffic-stop wording). */
+  wording: z.partialRecord(z.enum(GRADING_WORDS), z.string()).optional(),
+  /**
+   * Endings that earn the no-force bonus, when no round was fired (default: cuffed). cuffed; aided
+   * (first aid given); ems (E.M.S. called); talked (the call was cleared with no force, no escape
+   * and nobody hurt).
+   */
+  goodEndings: z.array(z.enum(GOOD_ENDINGS)).min(1).optional(),
+  /** Extra review lines: points when the event happened (or, with `absent`, when it never did). */
+  extras: z
+    .array(
+      z
+        .object({
+          event: z.enum(SIM_EVENT_TYPES),
+          where: z.record(z.string(), Prim).optional(),
+          absent: z.boolean().optional(),
+          text: z.string(),
+          pts: z.number().int().min(-50).max(50),
+        })
+        .strict(),
+    )
+    .optional(),
+});
+export type Grading = z.infer<typeof GradingSchema>;
+
 export const IncidentSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -418,6 +467,8 @@ export const IncidentSchema = z.object({
   objectives: z.array(ObjectiveSchema).optional(),
   /** Scripted reactions: when the condition first holds, run the actions once. */
   triggers: z.array(TriggerSchema).optional(),
+  /** How the review grades this call (default: the traffic-stop rubric). */
+  grading: GradingSchema.optional(),
   intro: z.string(),
 });
 

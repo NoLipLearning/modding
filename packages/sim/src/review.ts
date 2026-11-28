@@ -1,4 +1,4 @@
-import type { SimEvent } from '@ci/shared';
+import { GOOD_ENDINGS, type Grading, type SimEvent } from '@ci/shared';
 import type { Recording } from './recorder';
 
 export type Grade = 'S' | 'A' | 'B' | 'C' | 'D' | 'F';
@@ -155,7 +155,18 @@ export function computeReview(rec: Recording): Review {
   if (oh && !offDown) add(`Officer wounded (${plural(oh, 'hit')})`, -Math.min(20, oh * 10));
   if (offDown) add('Officer killed in the line of duty', -60);
   if (fled) add('Suspect escaped on foot', -30);
-  if (cuffed && oShots.length === 0) add('Resolved without deadly force', 15);
+  const g = rec.grading;
+  const word = (k: keyof NonNullable<Grading['wording']>, d: string) => g?.wording?.[k] ?? d;
+  const noForce = oShots.length === 0;
+  const clean = !dead && !fled && !offDown;
+  const endings: Record<(typeof GOOD_ENDINGS)[number], boolean> = {
+    cuffed,
+    aided: has('aid'),
+    ems: said('ems'),
+    talked: has('end') && clean && !ev.some((e) => e.type === 'taser' || e.type === 'takedown'),
+  };
+  const good = (g?.goodEndings ?? ['cuffed']).some((k) => endings[k] && (k === 'cuffed' || clean));
+  if (good && noForce) add(word('resolved', 'Resolved without deadly force'), 15);
   if (has('tased')) add('Less-lethal force (taser) used', 0);
   if (
     oShots.length &&
@@ -170,12 +181,24 @@ export function computeReview(rec: Recording): Review {
   }
   // Procedure (talking and searching). Only graded when it applied.
   const talked = ev.some((e) => e.type === 'cmd' && (e.group === 'talk' || e.group === 'restrain'));
-  if (said('explain')) add('Explained the reason for the stop', 3);
-  else if (cuffed && talked) add('Never explained the reason for the stop', -3);
-  if (said('weapons')) add('Asked about weapons', 2);
-  const searched = ev.find((e) => e.type === 'search');
-  if (searched) add('Patted the suspect down before transport', 4);
-  else if (cuffed && talked) add('Suspect not searched before transport', -5);
+  const applies = (k: 'explain' | 'weapons' | 'search') => g?.procedure?.[k] !== false;
+  if (applies('explain')) {
+    if (said('explain')) add(word('explained', 'Explained the reason for the stop'), 3);
+    else if (cuffed && talked) add(word('notExplained', 'Never explained the reason for the stop'), -3);
+  }
+  if (applies('weapons') && said('weapons')) add(word('weapons', 'Asked about weapons'), 2);
+  if (applies('search')) {
+    if (has('search')) add(word('searched', 'Patted the suspect down before transport'), 4);
+    else if (cuffed && talked) add(word('notSearched', 'Suspect not searched before transport'), -5);
+  }
+  for (const x of g?.extras ?? []) {
+    const hit = ev.some(
+      (e) =>
+        e.type === x.event &&
+        Object.entries(x.where ?? {}).every(([k, v]) => (e as Record<string, unknown>)[k] === v),
+    );
+    if (hit !== !!x.absent) add(x.text, x.pts);
+  }
   if (said('calm')) add('Used de-escalation', 4);
   const aggro = ev.filter((e) => e.type === 'aggression');
   if (aggro.length) {
