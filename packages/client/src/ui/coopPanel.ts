@@ -74,6 +74,7 @@ export function bindCoopPanel(
     const inRoom = coop.status === 'lobby' || coop.status === 'playing' || coop.status === 'ended';
     $('coopForm').hidden = inRoom;
     $('lobby').hidden = !inRoom;
+    $('coopNavNote').textContent = inRoom ? `In room ${coop.code}` : 'Play with up to 5 officers';
     if (!inRoom) return;
     $('lobbyCode').textContent = coop.code;
     $('lobbyPlayers').replaceChildren(
@@ -99,8 +100,9 @@ export function bindCoopPanel(
     start.hidden = !coop.isHost || coop.status === 'playing';
     start.textContent = coop.status === 'lobby' ? 'Start the call together' : 'Run the call again';
     $('coopShift').hidden = start.hidden;
+    $('coopCallField').hidden = start.hidden;
     $('lobbyNote').textContent = coop.isHost
-      ? `Up to 5 officers. The call is the mission picked above.`
+      ? `Up to 5 officers. Send your friends the invite link or the room code.`
       : coop.status === 'playing'
         ? 'A call is under way.'
         : 'Waiting for the host to start the call.';

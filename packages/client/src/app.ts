@@ -107,6 +107,7 @@ export function createApp(screen: HTMLCanvasElement) {
       showCareer();
     },
     () => start({}),
+    (id) => start({ mission: id }),
   );
 
   function start(o: StartOpts): void {
@@ -204,7 +205,9 @@ export function createApp(screen: HTMLCanvasElement) {
     hideReview();
     stopSpeech();
     mode = 'menu';
-    if (!editing.backFromCall()) menu.show();
+    if (editing.backFromCall()) return;
+    const inRoom = coop.status === 'lobby' || coop.status === 'playing' || coop.status === 'ended';
+    menu.show(inRoom ? 'coop' : menu.screen === 'dev' ? 'dev' : 'home');
   }
 
   function finish(world: World): void {
@@ -410,6 +413,8 @@ export function createApp(screen: HTMLCanvasElement) {
       viewTeammates: () => views.teammates.map((h) => h && onShow(h)),
       editor: editing.editor,
       toMenu,
+      /** Which menu screen is up (null while the menu is hidden). */
+      menuScreen: () => (menu.visible ? menu.screen : null),
       videoAdvance: (seconds: number) => {
         for (let s = 0; s < seconds - 1e-9; s += 1 / 30) video.tick(1 / 30);
         video.render(0);

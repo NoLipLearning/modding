@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, openGame, test } from './fixtures';
+import { expect, menuTo, openGame, test } from './fixtures';
 
 /**
  * The whole scripted call in one page.evaluate: the driver gets out, the reach beat fires, the
@@ -79,7 +79,8 @@ test('if the mouse cannot be locked the game still runs and arrow keys aim', asy
       throw new Error('pointer lock blocked');
     };
   });
-  await page.getByRole('button', { name: 'Start patrol' }).click();
+  await menuTo(page, 'calls');
+  await page.getByRole('button', { name: 'Start call' }).click();
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
   await page.locator('#screen').click();
   const yaw0 = await page.evaluate(() => window.__ci.world().officer.yaw);

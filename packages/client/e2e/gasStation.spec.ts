@@ -1,14 +1,15 @@
-import { expect, openGame, test } from './fixtures';
+import { expect, menuTo, openGame, test } from './fixtures';
 
 test('mission 3: the armed man in the gas station store pulls a gun on the officer', async ({
   page,
   errors,
 }) => {
   await openGame(page);
+  await menuTo(page, 'calls');
   await page.locator('#missionList .mission').nth(2).click();
   await expect(page.locator('#missionSub')).toHaveText('Mission 03 — Armed man at the gas station');
   await page.screenshot({ path: 'test-results/gas-menu.png' });
-  await page.getByRole('button', { name: 'Start patrol' }).click();
+  await page.getByRole('button', { name: 'Start call' }).click();
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
   // Under the canopy at the start, looking at the store.
   await page.evaluate(() => {

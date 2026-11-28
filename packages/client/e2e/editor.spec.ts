@@ -1,10 +1,11 @@
-import { expect, openGame, test } from './fixtures';
+import { expect, menuTo, openGame, test } from './fixtures';
 
 test('level editor: drag a sofa, turn it, try the level in game, and come back to the editor', async ({
   page,
   errors,
 }) => {
   await openGame(page);
+  await menuTo(page, 'dev');
   await page.getByRole('button', { name: 'Level editor' }).click();
   await expect(page.locator('#editor')).toBeVisible();
   await page.locator('#edLevel').selectOption('apartment');
@@ -50,6 +51,7 @@ test('level editor: drag a sofa, turn it, try the level in game, and come back t
   await page.screenshot({ path: 'test-results/editor-neighborhood.png' });
   await page.locator('#edClose').click();
   await expect(page.locator('#editor')).toBeHidden();
-  await expect(page.locator('#startBtn')).toBeVisible();
+  // Closing the editor goes back to the developer menu it was opened from.
+  await expect(page.getByRole('button', { name: 'Level editor' })).toBeVisible();
   expect(errors).toEqual([]);
 });

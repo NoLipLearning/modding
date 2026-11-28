@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, openGame, test } from './fixtures';
+import { expect, menuTo, openGame, test } from './fixtures';
 import { armedRun } from './helpers';
 
 const silentSpeech = () => {
@@ -70,6 +70,7 @@ test('by default gore is full and nothing is blurred, in play or in the incident
 test('face blur only appears after the player turns it on in settings', async ({ page, errors }) => {
   test.slow(); // scans the whole video, which is slow on CI's software GL
   await openGame(page, silentSpeech);
+  await menuTo(page, 'settings');
   await page.locator('label[for=blurOn]').click();
   await expect(page.locator('#blurOn')).toBeChecked();
   await openVideo(page);

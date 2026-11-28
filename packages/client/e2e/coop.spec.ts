@@ -37,6 +37,7 @@ test('two players: host a room, join by link, play the same call and see each ot
   for (const p of [a, b]) p.on('pageerror', (e) => errors.push(e.message));
 
   await open(a);
+  await a.locator('#menu .home [data-go=coop]').click();
   await a.fill('#coopName', 'Eric');
   await a.click('#hostBtn');
   await poll(async () => (await ci(a)).code).toMatch(/^[A-HJ-NP-Z]{4}$/);

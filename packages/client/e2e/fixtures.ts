@@ -131,3 +131,13 @@ export async function centreLuminance(page: Page): Promise<number> {
     return sum / (data.length / 4);
   });
 }
+
+/** Opens one menu screen from the title screen the way a player does (the dev menu by its key). */
+export async function menuTo(
+  page: Page,
+  screen: 'calls' | 'coop' | 'settings' | 'controls' | 'dev',
+): Promise<void> {
+  if (screen === 'dev') await page.keyboard.press('Backquote');
+  else await page.locator(`#menu .home [data-go=${screen}]`).click();
+  await expect(page.locator(`#menu section[data-screen=${screen}]`)).toBeVisible();
+}

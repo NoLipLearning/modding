@@ -24,6 +24,8 @@ export type Settings = {
   bodies: Bodies;
   /** Your name on co-op calls (empty until you type one). */
   name: string;
+  /** Shows the Developer button on the main menu. Off for players; the ` key opens it anyway. */
+  devButton: boolean;
 };
 
 export const GORE_AMOUNT: Record<GoreLevel, number> = { full: 1, reduced: 0.35, off: 0 };
@@ -40,6 +42,7 @@ export const DEFAULT_SETTINGS: Settings = {
   bodyLanguageHints: false,
   bodies: 'models',
   name: '',
+  devButton: false,
 };
 
 const KEY = 'ci-settings-v1';
@@ -73,6 +76,7 @@ export function loadSettings(): Settings {
       bodyLanguageHints: raw.bodyLanguageHints === true,
       bodies: raw.bodies === 'boxes' ? 'boxes' : 'models',
       name: typeof raw.name === 'string' ? raw.name.slice(0, 16) : '',
+      devButton: raw.devButton === true,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

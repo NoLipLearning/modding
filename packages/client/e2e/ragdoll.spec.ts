@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, openGame, test } from './fixtures';
+import { expect, menuTo, openGame, test } from './fixtures';
 
 const silentSpeech = () => {
   if (window.speechSynthesis) window.speechSynthesis.speak = () => undefined;
@@ -109,6 +109,7 @@ test('tased driver ragdolls, the 3D body follows the physics, and he can be cuff
 
 test('Ridiculous body physics runs a tase with no errors', async ({ page, errors }) => {
   await openGame(page, silentSpeech);
+  await menuTo(page, 'dev');
   await page.selectOption('#ragdollSel', 'ridiculous');
   await tase(page, 3);
   await nextFrame(page);

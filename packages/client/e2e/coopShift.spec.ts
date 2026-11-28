@@ -23,6 +23,7 @@ test('two players start a Patrol Shift together and share it', async ({ browser 
   for (const p of [a, b]) p.on('pageerror', (e) => errors.push(e.message));
 
   await open(a);
+  await a.locator('#menu .home [data-go=coop]').click();
   await a.fill('#coopName', 'Eric');
   await a.click('#hostBtn');
   await expect(a.locator('#lobbyCode')).toHaveText(/^[A-Z]{4}$/);

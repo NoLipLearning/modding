@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, openGame, test } from './fixtures';
+import { expect, menuTo, openGame, test } from './fixtures';
 
 /** Runs a quick clean arrest and clears the call, ending on the review card. */
 async function arrest(page: Page) {
@@ -38,6 +38,7 @@ test('volume and graphics settings persist across a reload', async ({ page, erro
       el.dispatchEvent(new Event('input'));
     }
   });
+  await menuTo(page, 'settings');
   await page.selectOption('#qualitySel', 'auto');
   await page.reload();
   await expect(page.locator('#volumeRange')).toHaveValue('0.3');
