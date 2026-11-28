@@ -79,6 +79,10 @@ export type CI = {
     faceBlurred: boolean;
     introText: string;
     nextFreeze: number | null;
+    highlight: string | null;
+    angle: string;
+    hasDash: boolean;
+    dashOn: boolean;
     frameDriverPelvis: P3 | null;
   };
 };

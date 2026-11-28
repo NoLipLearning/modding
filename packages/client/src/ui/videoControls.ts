@@ -10,8 +10,8 @@ export type VideoActions = {
   toggleRecord(): void;
   exit(): void;
   again(): void;
-  /** Co-op video: switch to officer `i`'s bodycam. */
-  camera(i: number): void;
+  /** Switch the camera: a co-op officer's bodycam ("0", "1"...) or, in single player, "auto" / "body" / "dash". */
+  camera(id: string): void;
 };
 export type VideoUiState = {
   phase: 'intro' | 'dispatch' | 'play' | 'outro';
@@ -20,9 +20,9 @@ export type VideoUiState = {
   paused: boolean;
   recording: boolean;
   canRecord: boolean;
-  /** Co-op video: every officer's name (fewer than two: no camera picker). */
-  cams: readonly string[];
-  cam: number;
+  /** The camera picker's choices (fewer than two: no picker). */
+  views: readonly { id: string; label: string }[];
+  view: string;
 };
 
 const btn = (label: string, onClick: () => void, cls = '') => {
@@ -90,8 +90,8 @@ export function createVideoControls(a: VideoActions) {
   const toReview = btn('Back to review', a.exit, 'primary');
   const camSel = document.createElement('select');
   camSel.id = 'bodycamSel';
-  camSel.setAttribute('aria-label', 'Bodycam');
-  camSel.addEventListener('change', () => a.camera(Number(camSel.value)));
+  camSel.setAttribute('aria-label', 'Camera angle');
+  camSel.addEventListener('change', () => a.camera(camSel.value));
   let lastPhase = '';
   let lastCams = '';
   let lastChapter = -1;
@@ -137,19 +137,19 @@ export function createVideoControls(a: VideoActions) {
       lastPhase = '';
     },
     update(s: VideoUiState) {
-      const cams = s.cams.join('|');
+      const cams = s.views.map((v) => `${v.id}:${v.label}`).join('|');
       if (s.phase !== lastPhase || cams !== lastCams) {
         lastPhase = s.phase;
         lastCams = cams;
         camSel.replaceChildren(
-          ...s.cams.map((name, i) => {
+          ...s.views.map((v) => {
             const o = document.createElement('option');
-            o.value = String(i);
-            o.textContent = `Bodycam ${i + 1}: ${name}`;
+            o.value = v.id;
+            o.textContent = v.label;
             return o;
           }),
         );
-        const picker = s.cams.length > 1 ? [camSel] : [];
+        const picker = s.views.length > 1 ? [camSel] : [];
         if (s.phase === 'outro') root.replaceChildren(again, toReview);
         else
           root.replaceChildren(
@@ -164,7 +164,7 @@ export function createVideoControls(a: VideoActions) {
             exit,
           );
       }
-      if (document.activeElement !== camSel) camSel.value = String(s.cam);
+      if (document.activeElement !== camSel) camSel.value = s.view;
       const ci = chapterAt(chapters, s.phase === 'play' ? s.t : 0);
       if (ci !== lastChapter) {
         lastChapter = ci;

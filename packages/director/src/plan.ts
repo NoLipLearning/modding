@@ -30,6 +30,8 @@ export type VideoPlan = {
   chapters: Chapter[];
   /** Stretches played at SLOW_MO, the second or so before a freeze frame. */
   slow: [number, number][];
+  /** Stretches where the director cuts to the dashcam for a wide shot (used when the scene has a patrol car). */
+  dashCuts: [number, number][];
   intro: { text: string; hold: number };
   freezes: Freeze[];
   voiceovers: { t: number; text: string }[];
@@ -443,6 +445,7 @@ export function buildPlan(rec: Recording, review: Review, introText: string): Vi
     ...buildTimeline(rec),
     highlights: hl.filter((h) => h.t <= rec.duration).sort((a, b) => a.t - b.t),
     slow,
+    dashCuts: dashCuts(rec),
     intro: { text: introText, hold: Math.max(4, speechSecondsLong(introText)) },
     freezes,
     voiceovers: vo.filter((v) => v.t <= rec.duration).sort((a, b) => a.t - b.t),
@@ -468,6 +471,16 @@ function dispatchSegment(rec: Recording): { dispatch?: NonNullable<VideoPlan['di
     at += speechSeconds(c.text) + 0.6;
   }
   return { dispatch: { lines, hold: at + 0.8 } };
+}
+
+/** Wide dashcam shots: the car-door arrival (or the start of the call), and a foot chase leaving the bodycam's view. */
+function dashCuts(rec: Recording): [number, number][] {
+  const out: [number, number][] = [];
+  const exit = rec.events.find((e) => e.type === 'carExit');
+  out.push(exit ? [exit.t, exit.t + 3.5] : [0, 3.2]);
+  const flee = rec.events.find((e) => e.type === 'flee');
+  if (flee && distanceAt(rec, flee.t + 2) > 6) out.push([flee.t + 0.8, flee.t + 5]);
+  return out.filter(([a]) => a < rec.duration);
 }
 
 /** Real seconds added by slow motion (an upper bound for the whole video's length). */

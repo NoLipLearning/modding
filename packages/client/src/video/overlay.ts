@@ -5,6 +5,8 @@ import { W, H } from '../render/renderer';
 import {
   DISPLAY,
   drawBodycamOverlay,
+  drawDashcamOverlay,
+  lowRes,
   drawCaptions,
   drawStatic,
   txt,
@@ -25,6 +27,8 @@ export type OverlayState = {
   frozen: Freeze | null;
   frozenEl: number;
   orbit: boolean;
+  /** Which camera the picture is from. */
+  angle: 'body' | 'dash';
   captions: Caption[];
   plan: VideoPlan;
   /** Orbit label for the suspect ("DRIVER", "SUSPECT"). */
@@ -311,7 +315,11 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
   else if (s.phase === 'dispatch') dispatchCard(ctx, s);
   else if (s.phase === 'outro') summaryCard(ctx, s);
   else {
-    if (!s.orbit) {
+    if (!s.orbit && s.angle === 'dash') {
+      lowRes(ctx);
+      if (s.faceBlur) blurred = pixelateHead(ctx, s);
+      drawDashcamOverlay(ctx, s.t, s.plan.clock);
+    } else if (!s.orbit) {
       if (s.faceBlur) blurred = pixelateHead(ctx, s);
       if (s.camOff?.glitch) drawStatic(ctx);
       else if (!s.camOff?.black) drawBodycamOverlay(ctx, s.t, s.plan.clock, s.unit, s.camOff?.rec ?? true);

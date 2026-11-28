@@ -41,6 +41,38 @@ export function drawBodycamOverlay(
     txt(ctx, '● REC', W - 34, 118, 16, '#ff4a40', 'right', DISPLAY, '700');
 }
 
+/** Dashcam look: the picture re-sampled at low resolution, with faint scanlines. */
+let lowCanvas: HTMLCanvasElement | null = null;
+export function lowRes(ctx: CanvasRenderingContext2D): void {
+  const lw = 480;
+  const lh = 270;
+  lowCanvas ??= Object.assign(document.createElement('canvas'), { width: lw, height: lh });
+  const lc = lowCanvas.getContext('2d');
+  if (!lc) return;
+  lc.drawImage(ctx.canvas, 0, 0, W, H, 0, 0, lw, lh);
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.filter = 'grayscale(0.55) contrast(0.9)';
+  ctx.drawImage(lowCanvas, 0, 0, lw, lh, 0, 0, W, H);
+  ctx.restore();
+  ctx.fillStyle = 'rgba(0,0,0,.14)';
+  for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 1);
+}
+
+/** Dashcam overlay: its own date and time stamp (top left) and unit tag, unlike the bodycam's. */
+export function drawDashcamOverlay(
+  ctx: CanvasRenderingContext2D,
+  t: number,
+  clock?: string,
+  unit = 'UNIT 12',
+): void {
+  const [, y, mo, d, time] = /(\d+)-(\d+)-(\d+) T([\d:]+)Z/.exec(clockStr(t, true, clock)) ?? [];
+  txt(ctx, `${mo}/${d}/${y}  ${time}`, W - 34, 46, 20, '#ffffff', 'right', MONO, '700');
+  txt(ctx, `DASHCAM ${unit}`, W - 34, 72, 15, '#ffffff', 'right', MONO, '700');
+  txt(ctx, 'FRONT · 0 MPH', W - 34, 94, 13, '#d8d8d8', 'right', MONO);
+  if (Math.floor(t * 1.4) % 2 === 0) txt(ctx, '● REC', W - 34, 146, 16, '#ff4a40', 'right', MONO, '700');
+}
+
 /** One or two frames of digital garbage as the camera cuts out. */
 export function drawStatic(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = '#050505';

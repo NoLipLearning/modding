@@ -60,6 +60,13 @@ export function createVideoPlayer(d: VideoDeps) {
   let camIdx = 0;
   const camOf = (f: Frame): Frame['officer'] =>
     camIdx === 0 ? f.officer : (f.others?.[camIdx - 1] ?? f.officer);
+  /** The patrol car's windshield cam, when the scene has a patrol car (single player only). */
+  let dash: { x: number; y: number; z: number; yaw: number } | null = null;
+  /** Single player: the director's cut (bodycam, cutting to the dashcam for wide shots), or one camera only. */
+  let angle: 'auto' | 'body' | 'dash' = 'auto';
+  let viewList: { id: string; label: string }[] = [];
+  const dashActive = () =>
+    !!dash && (angle === 'dash' || (angle === 'auto' && !!plan?.dashCuts.some(([a, b]) => t >= a && t < b)));
   const officerName = (e: SimEvent) => rec?.officers?.[e.oi ?? 0]?.toUpperCase() ?? 'OFFICER';
   /** The level and call the recording came from. */
   let level = levelById(undefined);
@@ -74,7 +81,7 @@ export function createVideoPlayer(d: VideoDeps) {
     toggleRecord: () => (exporter.active ? exporter.stop() : exporter.start()),
     exit,
     again: () => rec && review && start(rec, review, camIdx),
-    camera: setCamera,
+    camera: setView,
   });
   window.addEventListener('keydown', (e) => {
     if (!active) return;
@@ -86,6 +93,11 @@ export function createVideoPlayer(d: VideoDeps) {
     else if (e.code === 'Escape') exit();
     else if (/^Digit[1-5]$/.test(e.code)) setCamera(Number(e.code.slice(5)) - 1);
   });
+
+  function setView(id: string): void {
+    if (rec?.officers) setCamera(Number(id));
+    else if (dash && (id === 'auto' || id === 'body' || id === 'dash')) angle = id;
+  }
 
   /** Switches to another officer's bodycam (co-op recordings), keeping the place in the video. */
   function setCamera(i: number): void {
@@ -239,6 +251,20 @@ export function createVideoPlayer(d: VideoDeps) {
     const base = levelById(r.levelId);
     level = siteLevel(base, r.site ?? ((r.siteId && base.sites?.find((s) => s.id === r.siteId)) || null));
     d.views.setLevel(level);
+    const car = r.officers ? undefined : level.props.find((x) => x.id === 'patrol');
+    dash = car ? { x: car.pos.x, y: car.pos.y, z: car.pos.z, yaw: car.rotY ?? 0 } : null;
+    angle = 'auto';
+    viewList = r.officers
+      ? r.officers.length > 1
+        ? r.officers.map((n, i) => ({ id: String(i), label: `Bodycam ${i + 1}: ${n}` }))
+        : []
+      : dash
+        ? [
+            { id: 'auto', label: "Director's cut" },
+            { id: 'body', label: 'Bodycam' },
+            { id: 'dash', label: 'Dashcam' },
+          ]
+        : [];
     d.views.setCivilians(incident.civilians);
     plan = buildPlan(r, rv, d.faceBlur() ? `${incident.intro} ${FACE_OBSCURED}` : incident.intro);
     controls.setTimeline(plan.duration, plan.markers, plan.chapters);
@@ -319,6 +345,7 @@ export function createVideoPlayer(d: VideoDeps) {
     const cam = d.views.camera;
     const f = frameAt(rec.frames, t);
     const orbit = phase === 'play' && !!frozen?.f.orbit;
+    const dashOn = !orbit && phase === 'play' && dashActive();
     const fo = f ? camOf(f) : null;
     if (f && fo) {
       d.views.applyFrame(f);
@@ -327,7 +354,7 @@ export function createVideoPlayer(d: VideoDeps) {
       cam.position.set(r.pos.x, r.pos.y, r.pos.z);
       cam.quaternion.set(...r.quat);
       const cu = camOffClockAt(rec.events, t);
-      camOff = cu >= 0 ? camOffLook(cu) : null;
+      camOff = cu >= 0 && !dashOn ? camOffLook(cu) : null;
       if (camOff) cam.quaternion.multiply(joltQ.setFromEuler(joltE.set(camOff.pitch, 0, camOff.roll)));
       // The audio stays on the bodycam, even while the picture orbits.
       setListener(
@@ -338,7 +365,15 @@ export function createVideoPlayer(d: VideoDeps) {
       d.chest.set(fo.alive ? fo.weapon : 0, fo.aimBlend, fo.recoil, r.bobX * 0.6, r.bobY, fo.fl);
       if (camOff) d.chest.camOff(camOff.lower, camOff.reach, camOff.press);
       const off = d.views.officer;
-      off.root.visible = orbit;
+      off.root.visible = orbit || dashOn;
+      if (dashOn && dash) {
+        // Fixed at the windshield, looking down the hood, wider than the bodycam.
+        const sin = Math.sin(dash.yaw);
+        const cos = Math.cos(dash.yaw);
+        cam.position.set(dash.x + sin * 0.95, dash.y + 1.28, dash.z + cos * 0.95);
+        cam.rotation.set(-0.03, dash.yaw + Math.PI, 0);
+        d.chest.set(0, 0, 0, 0, 0, fo.fl);
+      }
       if (orbit) {
         const o = fo.pos;
         const dr = f.driver.pos;
@@ -350,7 +385,9 @@ export function createVideoPlayer(d: VideoDeps) {
         cam.position.set(cx + Math.sin(ang) * rad, 3.4, cz + Math.cos(ang) * rad);
         cam.lookAt(cx, 0.9, cz);
         d.chest.set(0, 0, 0, 0, 0, fo.fl);
-        off.root.position.set(o.x, 0, o.z);
+      }
+      if (orbit || dashOn) {
+        off.root.position.set(fo.pos.x, 0, fo.pos.z);
         off.root.rotation.y = fo.yaw + Math.PI;
         const pose = POSES.offLow.map((v, i) => v + ((POSES.offAim[i] ?? v) - v) * fo.aimBlend);
         off.applyPose(fo.alive ? pose : POSES.down);
@@ -364,6 +401,11 @@ export function createVideoPlayer(d: VideoDeps) {
     const damage = damageAt();
     const i = frameIndex(rec.frames, t);
     const av = i > 0 ? Math.abs(camOf(rec.frames[i]!).yaw - camOf(rec.frames[i - 1]!).yaw) * 30 : 0;
+    const fov = dashOn ? 100 : 74;
+    if (cam.fov !== fov) {
+      cam.fov = fov;
+      cam.updateProjectionMatrix();
+    }
     d.renderer.render(
       d.views.scene,
       cam,
@@ -385,6 +427,7 @@ export function createVideoPlayer(d: VideoDeps) {
       frozen: frozen?.f ?? null,
       frozenEl: frozen?.el ?? 0,
       orbit,
+      angle: dashOn ? 'dash' : 'body',
       captions,
       plan,
       suspect: (rec?.suspect ?? 'Driver').toUpperCase(),
@@ -407,8 +450,8 @@ export function createVideoPlayer(d: VideoDeps) {
       paused,
       recording: exporter.active,
       canRecord: canExport(d.screen),
-      cams: rec.officers ?? [],
-      cam: camIdx,
+      views: viewList,
+      view: rec.officers ? String(camIdx) : angle,
     });
   }
 
@@ -420,11 +463,16 @@ export function createVideoPlayer(d: VideoDeps) {
     next,
     exit,
     setCamera,
+    setView,
     /** Upper bound on how long the video can take to reach the end card, in real seconds. */
     info: () => ({
       phase,
       cam: camIdx,
       cams: rec?.officers ?? [],
+      highlight: plan?.highlights.find((h) => t >= h.t && t <= h.t + h.dur)?.label ?? null,
+      angle,
+      hasDash: !!dash,
+      dashOn: dashActive(),
       t,
       duration: plan?.duration ?? 0,
       eventCount: rec?.events.length ?? 0,
