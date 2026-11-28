@@ -54,7 +54,8 @@ export function createCameraRig() {
       angVel = 0;
       time = 0;
     },
-    update(o: Officer, dt: number): RigOut {
+    /** `comfort` (0-1) scales head bob, step roll and breathing: the comfort setting. The video uses 1. */
+    update(o: Officer, dt: number, comfort = 1): RigOut {
       time += dt;
       const vx = o.vel.x;
       const vz = o.vel.z;
@@ -69,10 +70,10 @@ export function createCameraRig() {
         const sp = Math.hypot(vx, vz);
         stepPhase += sp * dt * 2.3;
         const m = clamp(sp / 2.5, 0, 1.8);
-        bobX = Math.sin(stepPhase) * 0.018 * m;
-        bobY = Math.abs(Math.cos(stepPhase)) * 0.03 * m;
+        bobX = Math.sin(stepPhase) * 0.018 * m * comfort;
+        bobY = Math.abs(Math.cos(stepPhase)) * 0.03 * m * comfort;
         const lateral = (vx * Math.cos(o.yaw) - vz * Math.sin(o.yaw)) / 2.5;
-        roll = damp(roll, Math.sin(stepPhase) * 0.012 * m - lateral * 0.025, 8, dt);
+        roll = damp(roll, (Math.sin(stepPhase) * 0.012 * m - lateral * 0.025) * comfort, 8, dt);
         eyeH = damp(eyeH, o.seated ? 1.12 : o.crouch ? 0.92 : 1.35, 9, dt);
       }
       const prevYaw = camYaw;
@@ -92,7 +93,7 @@ export function createCameraRig() {
       const fz = -Math.cos(camYaw);
       const rx = Math.cos(camYaw);
       const rz = -Math.sin(camYaw);
-      const breathe = Math.sin(time * 1.7) * 0.004;
+      const breathe = Math.sin(time * 1.7) * 0.004 * comfort;
       // Lean: the sim owns the offset (shots come from the leaned eye); the camera also tilts into it.
       const lean = o.alive ? (o.lean ?? 0) : 0;
       const lx = Math.cos(o.yaw) * lean * LEAN_OFFSET;

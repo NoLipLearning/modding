@@ -6,19 +6,32 @@ import { W, H } from '../render/renderer';
 import { DISPLAY, drawBodycamOverlay, drawCaptions, drawStatic, txt, type Caption } from './draw';
 import type { CamOffLook } from '../render/camOff';
 import { drawShiftHud } from './shift';
+import { DEFAULT_KEYS, keyLabel, type Action, type KeyMap } from '../keys';
 
-const HELP = [
-  'MOVE  W A S D · Shift sprint · C crouch · Q / E lean',
-  '       G peek door · V kick door · Arrow keys look',
-  'WEAPON  Left mouse fire · Right mouse draw and raise',
-  '       R reload · 1 pistol · 2 taser · 3 holster',
-  '       Hold B gear wheel · L flashlight',
-  'TALK  Tap T say the line under your sights',
-  '       Scroll pick another · Hold T full wheel (1-8)',
-  'RADIO  Z answer dispatch · Z "Code 4" when the scene is clear',
-  'USE  F doors, car door, take down, render aid',
-  '       Hold F to cuff · Tab show or hide this list',
-];
+/** The in-game help list, with the player's own keys. */
+function helpLines(k: KeyMap): string[] {
+  const L = (a: Action) => keyLabel(k[a]);
+  return [
+    `MOVE  ${L('forward')} ${L('left')} ${L('back')} ${L('right')} · ${L('sprint')} sprint · ${L('crouch')} crouch · ${L('leanLeft')} / ${L('leanRight')} lean`,
+    `       ${L('peek')} peek door · ${L('kick')} kick door · Arrow keys look`,
+    'WEAPON  Left mouse fire · Right mouse draw and raise',
+    `       ${L('reload')} reload · 1 pistol · 2 taser · 3 holster`,
+    `       Hold ${L('gear')} gear wheel · ${L('light')} flashlight`,
+    `TALK  Tap ${L('talk')} say the line under your sights`,
+    `       Scroll pick another · Hold ${L('talk')} full wheel (1-8)`,
+    `RADIO  ${L('answer')} answer dispatch · ${L('codeFour')} "Code 4" when the scene is clear`,
+    `USE  ${L('use')} doors, car door, take down, render aid`,
+    `       Hold ${L('use')} to cuff · Tab show or hide this list · Esc pause`,
+  ];
+}
+
+/** The sim's prompts name the default keys (F, G, V); show the player's own instead. */
+export function withKeys(hint: string, k: KeyMap): string {
+  return hint.replace(/\b([FGV])\b(?= {2}|\s+to\s)/g, (m) => {
+    const a: Action = m === 'F' ? 'use' : m === 'G' ? 'peek' : 'kick';
+    return keyLabel(k[a]);
+  });
+}
 
 export type HudState = {
   captions: readonly Caption[];
@@ -31,6 +44,10 @@ export type HudState = {
   shift?: Shift;
   /** While the officer switches the bodycam off at the end of a call. */
   camOff?: CamOffLook;
+  /** Caption text size in pixels (settings). */
+  captionPx?: number;
+  /** The player's keys, for the prompts and the help list. */
+  keys?: KeyMap;
 };
 
 export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState): void {
@@ -38,16 +55,17 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (s.camOff?.black) return;
   if (s.camOff?.glitch) return drawStatic(ctx);
   drawBodycamOverlay(ctx, w.t, w.incident.clock, w.officer.name?.toUpperCase(), s.camOff?.rec ?? true);
-  const capTop = drawCaptions(ctx, s.captions, w.t);
+  const k = s.keys ?? DEFAULT_KEYS;
+  const capTop = drawCaptions(ctx, s.captions, w.t, undefined, s.captionPx);
   const barY = Math.min(H - 150, capTop - 34);
   let pr = '';
   // Lines and cues show only while someone is actually in front of you (never on patrol between calls).
   const near = !w.opts.patrol && someoneInView(w);
   const add = (p: string) => (pr = pr ? `${pr}     ${p}` : p);
   const use = useHint(w);
-  if (use) add(use);
-  if (canAid(w)) add('F  Render aid');
-  if (canClear(w)) add('Z  Code 4, scene clear');
+  if (use) add(withKeys(use, k));
+  if (canAid(w)) add(`${keyLabel(k.use)}  Render aid`);
+  if (canClear(w)) add(`${keyLabel(k.codeFour)}  Code 4, scene clear`);
   const wheelOpen = !!s.wheel?.open || !!s.wheel?.gear.open;
   const cues = s.cueHints && near && o.alive && !wheelOpen ? visibleCues(w) : [];
   if (cues.length) txt(ctx, cues.join('  ·  '), W / 2, barY - 28, 15, '#ffd34d', 'center', DISPLAY, '600');
@@ -70,9 +88,15 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   txt(ctx, label, 34, H - 34, 14, 'rgba(255,255,255,.8)');
   if (o.hp < 100 && o.alive) txt(ctx, 'INJURED', 34, H - 56, 14, '#ff8a84');
   if (s.showHelp && !wheelOpen) {
-    const help = s.shift ? [...HELP, 'Z answer the radio · F car door · L light bar, hold for siren'] : HELP;
+    const base = helpLines(k);
+    const help = s.shift
+      ? [
+          ...base,
+          `${keyLabel(k.answer)} answer the radio · ${keyLabel(k.use)} car door · ${keyLabel(k.light)} light bar, hold for siren`,
+        ]
+      : base;
     ctx.fillStyle = 'rgba(0,0,0,.55)';
-    ctx.fillRect(24, 24, 452, help.length * 22 + 18);
+    ctx.fillRect(24, 24, 500, help.length * 22 + 18);
     help.forEach((l, i) =>
       txt(ctx, l, 36, 48 + i * 22, 14, '#e8e8e8', 'left', '"IBM Plex Mono",monospace', '500'),
     );
@@ -80,7 +104,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
     txt(ctx, 'Tab  controls', 34, 44, 12, 'rgba(255,255,255,.45)', 'left', DISPLAY, '600');
   }
   if (!wheelOpen && !w.opts.patrol) drawObjectives(ctx, w, s.showHelp);
-  if (s.shift && !s.paused) drawShiftHud(ctx, s.shift);
+  if (s.shift && !s.paused) drawShiftHud(ctx, s.shift, keyLabel(k.answer));
   if (s.wheel && o.alive) drawWheel(ctx, w, s.wheel);
   if (s.wheel && o.alive) drawGear(ctx, w, s.wheel.gear);
   if (!o.alive) {

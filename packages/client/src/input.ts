@@ -5,6 +5,10 @@ import { DT, type PlayerInput, type Weapon } from '@ci/sim';
 import type { World } from '@ci/sim';
 import type { Wheel } from './hud/wheel';
 import type { GearPick } from './hud/gear';
+import { isKey, type Action, type KeyMap } from './keys';
+
+/** Player choices that change how input is read (settings: keys, invert look, aim toggle). */
+export type InputPrefs = { keys: KeyMap; invertY: boolean; aimToggle: boolean };
 
 /** Holding Q (or the middle mouse button) longer than this opens the wheel; a shorter tap says the chosen quick line. */
 const HOLD_MS = 180;
@@ -22,7 +26,18 @@ export type WheelHooks = {
  * Keyboard + mouse → PlayerInput, one per sim tick. Owns the look angles (yaw/pitch).
  * Works without pointer lock (embedded pages often refuse it): unlocked mouse movement and arrow keys still aim.
  */
-export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: WheelHooks) {
+export function createInput(
+  canvas: HTMLCanvasElement,
+  sens: () => number,
+  wh: WheelHooks,
+  prefs: () => InputPrefs,
+) {
+  const is = (a: Action, code: string) => isKey(prefs().keys, a, code);
+  /** Is any key for this action held down? */
+  const held = (a: Action) => {
+    for (const k of keys) if (is(a, k)) return true;
+    return false;
+  };
   const keys = new Set<string>();
   let aimHeld = false;
   let yaw = Math.PI;
@@ -150,10 +165,10 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
       return;
     }
     if (e.button === 0) edge.fire = true;
-    if (e.button === 2) aimHeld = true;
+    if (e.button === 2) aimHeld = prefs().aimToggle ? !aimHeld : true;
   });
   window.addEventListener('mouseup', (e) => {
-    if (e.button === 2) aimHeld = false;
+    if (e.button === 2 && !prefs().aimToggle) aimHeld = false;
     if (e.button === 1) wheelUp();
   });
   window.addEventListener(
@@ -171,7 +186,7 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
     if (wh.wheel.open) return wh.wheel.move(e.movementX, e.movementY);
     const s = 0.0022 * sens();
     yaw -= e.movementX * s;
-    pitch = clamp(pitch - e.movementY * s, -1.35, 1.35);
+    pitch = clamp(pitch - e.movementY * s * (prefs().invertY ? -1 : 1), -1.35, 1.35);
   });
   window.addEventListener('keydown', (e) => {
     if (!active) return;
@@ -190,8 +205,8 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
     keys.add(e.code);
     if (e.repeat || paused) return;
-    if (e.code === 'KeyT' && !wh.wheel.gear.open) return wheelDown(e.timeStamp);
-    if (e.code === 'KeyB' && !wh.wheel.open) return wh.wheel.gear.show();
+    if (is('talk', e.code) && !wh.wheel.gear.open) return wheelDown(e.timeStamp);
+    if (is('gear', e.code) && !wh.wheel.open) return wh.wheel.gear.show();
     if (wh.wheel.gear.open) {
       const m = /^Digit([1-4])$/.exec(e.code);
       if (m) gearPick(wh.wheel.gear.select(Number(m[1]) - 1));
@@ -211,24 +226,24 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
     if (e.code === 'Digit1') weapon = 1;
     if (e.code === 'Digit2') weapon = 2;
     if (e.code === 'Digit3') weapon = 0;
-    if (e.code === 'KeyC' || e.code === 'ControlLeft') edge.crouch = true;
-    if (e.code === 'KeyR') edge.reload = true;
-    if (e.code === 'KeyL') {
+    if (is('crouch', e.code)) edge.crouch = true;
+    if (is('reload', e.code)) edge.reload = true;
+    if (is('light', e.code)) {
       lDown = e.timeStamp;
       lHeld = true;
       sirenSent = false;
     }
-    if (e.code === 'KeyF' || e.code === 'KeyH') edge.aid = true;
-    if (e.code === 'KeyZ' || e.code === 'Enter') edge.clear = true;
-    if (e.code === 'KeyG') edge.peek = true;
-    if (e.code === 'KeyV') edge.kick = true;
-    if (e.code === 'KeyZ' || e.code === 'KeyY') edge.answer = true;
+    if (is('use', e.code)) edge.aid = true;
+    if (is('codeFour', e.code)) edge.clear = true;
+    if (is('peek', e.code)) edge.peek = true;
+    if (is('kick', e.code)) edge.kick = true;
+    if (is('answer', e.code)) edge.answer = true;
   });
   window.addEventListener('keyup', (e) => {
     keys.delete(e.code);
-    if (e.code === 'KeyT' && active) wheelUp();
-    if (e.code === 'KeyL' && active) lightUp();
-    if (e.code === 'KeyB' && active && wh.wheel.gear.open) gearPick(wh.wheel.gear.release());
+    if (is('talk', e.code) && active) wheelUp();
+    if (is('light', e.code) && active) lightUp();
+    if (is('gear', e.code) && active && wh.wheel.gear.open) gearPick(wh.wheel.gear.release());
   });
   window.addEventListener('blur', () => {
     keys.clear();
@@ -299,21 +314,21 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
       if (keys.has('ArrowDown')) pitch = clamp(pitch - turn * 0.7, -1.35, 1.35);
       const inp: PlayerInput = {
         move: {
-          x: (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0),
-          z: (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0),
+          x: (held('right') ? 1 : 0) - (held('left') ? 1 : 0),
+          z: (held('forward') ? 1 : 0) - (held('back') ? 1 : 0),
         },
         yaw,
         pitch,
-        sprint: keys.has('ShiftLeft') || keys.has('ShiftRight'),
+        sprint: held('sprint'),
         crouchToggle: edge.crouch,
         aim: aimHeld,
         fire: edge.fire,
         reload: edge.reload,
         flashlightToggle: edge.light,
-        interact: keys.has('KeyF'),
+        interact: held('use'),
         aid: edge.aid,
         clear: edge.clear,
-        lean: (keys.has('KeyE') ? 1 : 0) - (keys.has('KeyQ') ? 1 : 0),
+        lean: (held('leanRight') ? 1 : 0) - (held('leanLeft') ? 1 : 0),
         peek: edge.peek,
         kick: edge.kick,
       };

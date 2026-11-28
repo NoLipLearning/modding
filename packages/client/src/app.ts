@@ -68,7 +68,12 @@ export function createApp(screen: HTMLCanvasElement) {
     if (settings.quality !== 'auto') governor.reset(settings.quality);
     applyPreset(preset());
     views.useCharacterModels(settings.bodies === 'models');
-    setVolumes({ master: settings.volume, voice: settings.voiceVolume });
+    setVolumes({
+      master: settings.volume,
+      voice: settings.voiceVolume,
+      sfx: settings.sfxVolume,
+      radio: settings.radioVolume,
+    });
   };
   let save = loadSave();
   const career = document.getElementById('careerLine');

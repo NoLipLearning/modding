@@ -51,6 +51,8 @@ export type PostParams = {
   damage: number;
   angVel: number;
   rollShutter: number;
+  /** 0-1: comfort setting scaling the lens warp (1 when left out). */
+  fx?: number;
   flash: number;
   recon: boolean;
   fade: number;
@@ -137,7 +139,7 @@ export function createBodycamPass(sceneTexture: THREE.Texture, w: number, h: num
       u.uRoll!.value = p.recon ? 0 : p.rollShutter;
       u.uFlash!.value = p.flash;
       u.uRecon!.value = p.recon ? 1 : 0;
-      u.uDistort!.value = p.recon ? 0 : 0.42;
+      u.uDistort!.value = p.recon ? 0 : 0.42 * (p.fx ?? 1);
       u.uGrain!.value = p.recon ? 0.03 : 0.09;
       u.uFade!.value = p.fade;
       u.uBloom!.value = bloom ? 1 : 0;

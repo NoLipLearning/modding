@@ -26,7 +26,23 @@ export type Settings = {
   name: string;
   /** Shows the Developer button on the main menu. Off for players; the ` key opens it anyway. */
   devButton: boolean;
+  /** 0-1: how strong the bodycam's lens warp, wobble, head bob and hit shake are (comfort). */
+  camFx: number;
+  /** Vertical field of view in degrees. */
+  fov: number;
+  captionSize: CaptionSize;
+  /** 0-1: world sounds, and the shoulder radio (dispatch). */
+  sfxVolume: number;
+  radioVolume: number;
+  invertY: boolean;
+  /** Right mouse toggles the raised weapon instead of holding it up. */
+  aimToggle: boolean;
+  /** Your own keys: action -> KeyboardEvent.code. Missing actions use the defaults in keys.ts. */
+  keys: Partial<Record<string, string>>;
 };
+export type CaptionSize = 'small' | 'medium' | 'large';
+export const CAPTION_PX: Record<CaptionSize, number> = { small: 18, medium: 22, large: 30 };
+export const FOV_RANGE = [60, 90] as const;
 
 export const GORE_AMOUNT: Record<GoreLevel, number> = { full: 1, reduced: 0.35, off: 0 };
 export const DEFAULT_SETTINGS: Settings = {
@@ -43,6 +59,14 @@ export const DEFAULT_SETTINGS: Settings = {
   bodies: 'models',
   name: '',
   devButton: false,
+  camFx: 1,
+  fov: 74,
+  captionSize: 'medium',
+  sfxVolume: 1,
+  radioVolume: 1,
+  invertY: false,
+  aimToggle: false,
+  keys: {},
 };
 
 const KEY = 'ci-settings-v1';
@@ -51,6 +75,15 @@ const DRIVERS: readonly DriverMode[] = ['asHappened', 'random', 'fight', 'comply
 const QUALITIES: readonly (Quality | 'auto')[] = ['low', 'medium', 'high', 'auto'];
 const unit = (v: unknown, d: number) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : d);
 const RAGDOLLS: readonly RagdollStyleName[] = ['realistic', 'floppy', 'ridiculous'];
+
+/** Keeps only string -> string pairs from a stored key map. */
+function cleanKeys(raw: unknown): Partial<Record<string, string>> {
+  const out: Partial<Record<string, string>> = {};
+  if (raw && typeof raw === 'object')
+    for (const [k, v] of Object.entries(raw as Record<string, unknown>))
+      if (typeof v === 'string' && v.length < 32) out[k] = v;
+  return out;
+}
 
 /** Per-viewer convenience only; storage can be missing or throw, so every access is guarded. */
 export function loadSettings(): Settings {
@@ -77,6 +110,19 @@ export function loadSettings(): Settings {
       bodies: raw.bodies === 'boxes' ? 'boxes' : 'models',
       name: typeof raw.name === 'string' ? raw.name.slice(0, 16) : '',
       devButton: raw.devButton === true,
+      camFx: unit(raw.camFx, DEFAULT_SETTINGS.camFx),
+      fov:
+        typeof raw.fov === 'number' && raw.fov >= FOV_RANGE[0] && raw.fov <= FOV_RANGE[1]
+          ? raw.fov
+          : DEFAULT_SETTINGS.fov,
+      captionSize: (['small', 'medium', 'large'] as const).includes(raw.captionSize as CaptionSize)
+        ? (raw.captionSize as CaptionSize)
+        : DEFAULT_SETTINGS.captionSize,
+      sfxVolume: unit(raw.sfxVolume, DEFAULT_SETTINGS.sfxVolume),
+      radioVolume: unit(raw.radioVolume, DEFAULT_SETTINGS.radioVolume),
+      invertY: raw.invertY === true,
+      aimToggle: raw.aimToggle === true,
+      keys: cleanKeys(raw.keys),
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

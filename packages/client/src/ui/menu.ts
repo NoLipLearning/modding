@@ -1,7 +1,8 @@
 import type { Incident, RagdollStyleName } from '@ci/shared';
 import type { DriverMode } from '@ci/sim';
 import type { Quality } from '../quality';
-import type { Bodies, GoreLevel, Settings } from '../settings';
+import type { Bodies, CaptionSize, GoreLevel, Settings } from '../settings';
+import { bindRebind } from './keysUi';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -111,6 +112,47 @@ export function bindLiveSettings(
     quality.value = settings.quality;
     for (const [el, key] of ranges) el.value = String(settings[key]);
   };
+  sync();
+  return sync;
+}
+
+/** Settings screen: the extra sound sliders and the comfort options. Returns a re-sync. */
+function bindComfort(settings: Settings, onChange: () => void): () => void {
+  const range = (id: string, key: 'sfxVolume' | 'radioVolume' | 'camFx' | 'fov') => {
+    const el = document.getElementById(id) as HTMLInputElement | null;
+    el?.addEventListener('input', () => {
+      settings[key] = parseFloat(el.value);
+      showFov();
+      onChange();
+    });
+    return () => el && (el.value = String(settings[key]));
+  };
+  const fovVal = document.getElementById('fovVal');
+  const showFov = () => fovVal && (fovVal.textContent = `${settings.fov}°`);
+  const caption = document.getElementById('captionSel') as HTMLSelectElement | null;
+  caption?.addEventListener('change', () => {
+    settings.captionSize = caption.value as CaptionSize;
+    onChange();
+  });
+  const check = (id: string, key: 'invertY' | 'aimToggle') => {
+    const el = document.getElementById(id) as HTMLInputElement | null;
+    el?.addEventListener('change', () => {
+      settings[key] = el.checked;
+      onChange();
+    });
+    return () => el && (el.checked = settings[key]);
+  };
+  const syncs = [
+    range('sfxRange', 'sfxVolume'),
+    range('radioRange', 'radioVolume'),
+    range('camFxRange', 'camFx'),
+    range('fovRange', 'fov'),
+    check('invertChk', 'invertY'),
+    check('aimToggleChk', 'aimToggle'),
+    () => caption && (caption.value = settings.captionSize),
+    showFov,
+  ];
+  const sync = () => syncs.forEach((f) => f());
   sync();
   return sync;
 }
@@ -304,6 +346,8 @@ export function bindMenu(
     settings,
     onChange,
   );
+  const syncComfort = bindComfort(settings, onChange);
+  bindRebind(settings, onChange);
   $('startBtn').addEventListener('click', onStart);
   // An invite link (?room=CODE) opens straight on the co-op screen.
   if (new URLSearchParams(location.search).get('room')) go('coop');
@@ -313,6 +357,7 @@ export function bindMenu(
       syncDriver();
       syncCoopCall();
       syncLive();
+      syncComfort();
       go(next ?? screen);
     },
     hide() {
