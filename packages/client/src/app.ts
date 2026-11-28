@@ -30,6 +30,7 @@ import { clipStats } from './audio/clips';
 import { sampleStats } from './audio/samples';
 import { createPerfGovernor, FRAME_BUDGET_MS } from './perf';
 import { careerText, loadSave, recordRun, recordShift, writeSave } from './saves';
+import { bindSaveTools } from './ui/saveTools';
 import type { Quality } from './quality';
 import { stopSpeech } from './audio/speech';
 import { createVideoPlayer } from './video/player';
@@ -72,10 +73,17 @@ export function createApp(screen: HTMLCanvasElement) {
   const career = document.getElementById('careerLine');
   const showCareer = () => {
     if (!career) return;
-    career.hidden = save.runs === 0;
+    career.hidden = save.career.calls === 0;
     career.textContent = careerText(save, mission().incident.id);
   };
   showCareer();
+  bindSaveTools(
+    () => save,
+    (s) => {
+      save = s;
+      showCareer();
+    },
+  );
   applyQuality();
   let mode: Mode = 'menu';
   const video = createVideoPlayer({
@@ -216,14 +224,18 @@ export function createApp(screen: HTMLCanvasElement) {
     lastWorld = world;
     lastShift = null;
     lastReview = computeReview(toRecording(world));
-    const prevBest = save.best[world.incident.id];
-    const rec = recordRun(save, {
-      incidentId: world.incident.id,
-      score: lastReview.score,
-      grade: lastReview.grade,
-      outcome: lastReview.outcome,
-      at: Date.now(),
-    });
+    const prevBest = save.career.best[world.incident.id];
+    const rec = recordRun(
+      save,
+      {
+        incidentId: world.incident.id,
+        score: lastReview.score,
+        grade: lastReview.grade,
+        outcome: lastReview.outcome,
+        at: Date.now(),
+      },
+      lastReview,
+    );
     save = rec.save;
     writeSave(save);
     showCareer();

@@ -57,9 +57,25 @@ test('finished calls are saved: the review shows the best and the menu counts ru
   await arrest(page);
   await expect(page.locator('#bestLine')).toContainText(/Best|New best/);
   await page.screenshot({ path: 'test-results/review-best.png' });
-  const save = await page.evaluate(() => (window.__ci as unknown as { save(): { runs: number } }).save());
-  expect(save.runs).toBe(2);
+  const save = await page.evaluate(() =>
+    (window.__ci as unknown as { save(): { career: { calls: number } } }).save(),
+  );
+  expect(save.career.calls).toBe(2);
   await page.reload();
   await expect(page.locator('#careerLine')).toContainText('Calls run: 2');
+  expect(errors).toEqual([]);
+});
+
+test('Reset progress needs a second click and then wipes the save', async ({ page, errors }) => {
+  await openGame(page);
+  await arrest(page);
+  await page.reload();
+  await menuTo(page, 'settings');
+  await page.click('#saveReset');
+  await expect(page.locator('#saveMsg')).toContainText('again');
+  expect(await page.evaluate(() => localStorage.getItem('ci-save-v2'))).toContain('"calls":1');
+  await page.click('#saveReset');
+  await expect(page.locator('#saveMsg')).toHaveText('Progress reset.');
+  expect(await page.evaluate(() => localStorage.getItem('ci-save-v2'))).toContain('"calls":0');
   expect(errors).toEqual([]);
 });
