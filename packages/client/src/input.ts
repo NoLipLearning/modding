@@ -105,8 +105,9 @@ export function createInput(canvas: HTMLCanvasElement, sens: () => number, wh: W
     }
   };
   document.addEventListener('pointerlockchange', () => {
-    if (locked() && !active) {
-      // A lock request can resolve after the call ended; never keep the mouse captured on menus.
+    if (locked() && (!active || paused)) {
+      // A lock request can resolve after the call ended or after Esc paused it; never keep the
+      // mouse captured on a menu, or the pause screen's buttons can't be clicked.
       document.exitPointerLock();
       return;
     }
