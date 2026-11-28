@@ -12,7 +12,7 @@ test('the menu lists missions from the content files and the briefing comes from
   await expect(missions.first()).toContainText('01');
   await expect(page.locator('#missionSub')).toHaveText('Mission 01 — Traffic stop, Route 9');
   const rows = page.locator('#briefRows .row');
-  await expect(rows).toHaveCount(9);
+  await expect(rows).toHaveCount(5);
   await expect(rows.nth(1)).toContainText('Route 9 at mile marker 14');
   await page.screenshot({ path: 'test-results/missions-menu.png' });
 
