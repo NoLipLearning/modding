@@ -69,7 +69,8 @@ test('tased driver ragdolls, the 3D body follows the physics, and he can be cuff
     ci.input({ clear: true });
     ci.advance(1 / 30);
     ci.input({});
-    ci.advance(1);
+    // Code 4 ends the call once the officer has switched the bodycam off (2.4 s).
+    ci.advance(3);
   });
   await expect(page.locator('#review h1')).toHaveText(/in custody/);
 

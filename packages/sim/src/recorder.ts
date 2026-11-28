@@ -1,5 +1,5 @@
 import type { Grading, Intent, SimEvent, Site } from '@ci/shared';
-import type { Frame, Officer, World } from './types';
+import type { Driver, Frame, Officer, World } from './types';
 
 export type Recording = {
   seed: number;
@@ -34,7 +34,11 @@ export type Recording = {
   clock?: string;
   /** Officer names on a co-op call, host first; frame `others` follow this order after the host. */
   officers?: string[];
+  /** Extra suspects (same order as each frame's `extras`): name, intent, and how each ended up. */
+  extras?: { label: string; intent: Intent; state: string; escaped: boolean; dead: boolean; look?: Look }[];
 };
+
+type Look = { skin: number; top: number; bottom: number; hair: number };
 
 function officerFrame(o: Officer): Frame['officer'] {
   return {
@@ -54,23 +58,27 @@ function officerFrame(o: Officer): Frame['officer'] {
   };
 }
 
+function suspectFrame(d: Driver): Frame['driver'] {
+  return {
+    pos: { ...d.pos },
+    yaw: d.yaw,
+    pose: d.pose.slice(),
+    gunOut: d.gunOut,
+    knifeOut: d.knifeOut,
+    phoneOut: d.phoneOut,
+    doorAngle: d.doorAngle,
+    ragdoll: d.ragdoll ? Array.from(d.ragdoll.pos) : null,
+  };
+}
+
 export function recordFrame(world: World): void {
   const o = world.officers[0] ?? world.officer;
-  const d = world.driver;
   world.frames.push({
     t: world.t,
     officer: officerFrame(o),
     ...(world.officers.length > 1 ? { others: world.officers.slice(1).map(officerFrame) } : {}),
-    driver: {
-      pos: { ...d.pos },
-      yaw: d.yaw,
-      pose: d.pose.slice(),
-      gunOut: d.gunOut,
-      knifeOut: d.knifeOut,
-      phoneOut: d.phoneOut,
-      doorAngle: d.doorAngle,
-      ragdoll: d.ragdoll ? Array.from(d.ragdoll.pos) : null,
-    },
+    driver: suspectFrame(world.driver),
+    ...(world.extras.length ? { extras: world.extras.map(suspectFrame) } : {}),
     groundGun: { ...world.groundGun, pos: { ...world.groundGun.pos } },
     doors: world.doors.map((d) => d.angle),
     ...(world.cars.length
@@ -122,6 +130,21 @@ export function toRecording(world: World): Recording {
     ...(world.incident.grading ? { grading: world.incident.grading } : {}),
     ...(world.incident.clock ? { clock: world.incident.clock } : {}),
     ...(world.officers.length > 1 ? { officers: world.officers.map((o, i) => officerName(o, i)) } : {}),
+    ...(world.extras.length
+      ? {
+          extras: world.extras.map((d, i) => {
+            const look = world.incident.roles.extras?.[i]?.look;
+            return {
+              label: d.extra?.label ?? 'Suspect',
+              intent: d.intent,
+              state: d.state,
+              escaped: d.escaped,
+              dead: d.hp <= 0,
+              ...(look ? { look } : {}),
+            };
+          }),
+        }
+      : {}),
   };
 }
 

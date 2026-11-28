@@ -50,6 +50,8 @@ export function updateDispatch(world: World): void {
 
 function eventMatches(e: SimEvent, c: Extract<Condition, { event: string }>): boolean {
   if (e.type !== c.event) return false;
+  // Events about an extra suspect count only for conditions that name that suspect (`si`).
+  if (e.si && c.where?.si === undefined) return false;
   if (!c.where) return true;
   const rec = e as unknown as Record<string, unknown>;
   return Object.entries(c.where).every(([k, v]) => rec[k] === v);

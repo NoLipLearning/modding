@@ -11,6 +11,7 @@ import { canSearch, COMMANDS } from './commands';
 import { canCuff } from './interactions';
 import type { Civilian, DriverState, World } from './types';
 import { commandTarget } from './civilians/target';
+import { asSuspect, targetSuspect } from './suspects';
 
 /** What a civilian you're facing looks like they're doing. */
 function civCues(c: Civilian): string[] {
@@ -50,7 +51,7 @@ export const talkFor = (w: World): readonly TalkId[] => w.incident.talk ?? TALK;
 export const radioFor = (w: World): readonly RadioId[] => w.incident.radio ?? RADIO;
 
 /** Orders shown on the top wheel right now (at most 5, leaving room for Talk / Restrain / Radio). */
-export function availableOrders(w: World): OrderId[] {
+function availableOrdersNow(w: World): OrderId[] {
   if (commandTarget(w).kind === 'civilian') return [...CIV_ORDERS];
   return ORDERS[w.driver.state].slice(0, 5);
 }
@@ -59,13 +60,13 @@ export function availableOrders(w: World): OrderId[] {
 const CIV_ORDERS: readonly OrderId[] = ['leave', 'comeHere', 'getBack', 'hands', 'ground'];
 
 /** Name of the person an order would go to right now (the suspect is just "suspect"). */
-export function targetName(w: World): string | null {
+function targetNameNow(w: World): string | null {
   const t = commandTarget(w);
-  return t.kind === 'civilian' ? t.civ.name : null;
+  return t.kind === 'civilian' ? t.civ.name : (w.driver.extra?.label ?? null);
 }
 
 /** Whether a wheel slice would do anything now (greyed out if not). */
-export function commandEnabled(w: World, id: CommandId): boolean {
+function commandEnabledNow(w: World, id: CommandId): boolean {
   if (!w.officer.alive) return false;
   if (id === 'search') return canSearch(w);
   if (id === 'cuff') return canCuff(w);
@@ -73,7 +74,7 @@ export function commandEnabled(w: World, id: CommandId): boolean {
 }
 
 /** The best single order for the moment: what a tap of Q gives. */
-export function smartDefault(w: World): CommandId | null {
+function smartDefaultNow(w: World): CommandId | null {
   const t = commandTarget(w);
   if (t.kind === 'civilian') return t.civ.state === 'walk' ? null : 'leave';
   const d = w.driver;
@@ -106,7 +107,7 @@ export function smartDefault(w: World): CommandId | null {
 }
 
 /** What the officer can see: shown in the hint bar. Never the hidden numbers. */
-export function visibleCues(w: World): string[] {
+function visibleCuesNow(w: World): string[] {
   const t = commandTarget(w);
   if (t.kind === 'civilian') return civCues(t.civ);
   const d = w.driver;
@@ -135,7 +136,7 @@ export function visibleCues(w: World): string[] {
 }
 
 /** Lines that just became worth saying because of what the person answered (gone after a few seconds). */
-export function followUps(w: World): CommandId[] {
+function followUpsNow(w: World): CommandId[] {
   if (w.t >= w.proc.followUntil) return [];
   const talk = talkFor(w);
   const radio = radioFor(w);
@@ -164,7 +165,7 @@ function nextQuestion(w: World): TalkId | null {
  * The short list under the crosshair (at most 4): the best line first (what a tap of Q says),
  * then anything the last answer opened up, then what else fits the moment. Scrolling picks one.
  */
-export function quickLines(w: World): CommandId[] {
+function quickLinesNow(w: World): CommandId[] {
   const out: CommandId[] = [];
   const add = (id: CommandId | null) => {
     if (id && out.length < 4 && !out.includes(id) && commandEnabled(w, id)) out.push(id);
@@ -181,4 +182,39 @@ export function quickLines(w: World): CommandId[] {
   add(nextQuestion(w));
   availableOrders(w).forEach(add);
   return out;
+}
+
+/** availableOrders, for the suspect the officer is facing on a call with more than one. */
+export function availableOrders(w: World): OrderId[] {
+  return asSuspect(w, targetSuspect(w), () => availableOrdersNow(w));
+}
+
+/** targetName, for the suspect the officer is facing on a call with more than one. */
+export function targetName(w: World): string | null {
+  return asSuspect(w, targetSuspect(w), () => targetNameNow(w));
+}
+
+/** commandEnabled, for the suspect the officer is facing on a call with more than one. */
+export function commandEnabled(w: World, id: CommandId): boolean {
+  return asSuspect(w, targetSuspect(w), () => commandEnabledNow(w, id));
+}
+
+/** smartDefault, for the suspect the officer is facing on a call with more than one. */
+export function smartDefault(w: World): CommandId | null {
+  return asSuspect(w, targetSuspect(w), () => smartDefaultNow(w));
+}
+
+/** visibleCues, for the suspect the officer is facing on a call with more than one. */
+export function visibleCues(w: World): string[] {
+  return asSuspect(w, targetSuspect(w), () => visibleCuesNow(w));
+}
+
+/** followUps, for the suspect the officer is facing on a call with more than one. */
+export function followUps(w: World): CommandId[] {
+  return asSuspect(w, targetSuspect(w), () => followUpsNow(w));
+}
+
+/** quickLines, for the suspect the officer is facing on a call with more than one. */
+export function quickLines(w: World): CommandId[] {
+  return asSuspect(w, targetSuspect(w), () => quickLinesNow(w));
 }

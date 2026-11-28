@@ -150,6 +150,8 @@ export type DriverState =
   | 'cuffed';
 
 export type Driver = {
+  /** An extra suspect only: their caption and review name, flee point and whether they carry a weapon. */
+  extra?: { label: string; unarmed: boolean; fleeTo?: string };
   state: DriverState;
   t: number;
   pos: Vec3;
@@ -314,6 +316,8 @@ export type Frame = {
   others?: Frame['officer'][];
   /** Civilians, same order as `incident.civilians` (missing in older recordings). */
   civilians?: { pos: Vec3; yaw: number; pose: number[]; phone: boolean; gone: boolean }[];
+  /** Extra suspects, same order as `world.extras` (missing when the call has none). */
+  extras?: Frame['driver'][];
 };
 
 /** A drivable car (see `vehicle.ts`). Faces (sin yaw, cos yaw). */
@@ -384,7 +388,15 @@ export type World = {
   officer: Officer;
   /** Every officer on the call, host first. A solo run has one. */
   officers: Officer[];
+  /**
+   * The call's main suspect. While `asSuspect` runs an extra suspect's turn, this points at that
+   * extra instead (and `extras` holds the main one in its place), so the suspect code needs no index.
+   */
   driver: Driver;
+  /** More suspects on the call (`incident.roles.extras`), in content order. Empty on most calls. */
+  extras: Driver[];
+  /** Whose turn it is: 0 = the main suspect, n = `extras[n - 1]`. Always 0 between ticks. */
+  si: number;
   groundGun: GroundGun;
   events: SimEvent[];
   mission: Mission;

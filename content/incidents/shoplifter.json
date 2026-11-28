@@ -47,6 +47,10 @@
         "v": "Same man took cases of beer from the store last week."
       },
       {
+        "k": "Second man",
+        "v": "Came in with him and waits by the door; the clerk thinks he's the lookout"
+      },
+      {
         "k": "Units",
         "v": "You, Unit 12. Backup Unit 14 is across town."
       }
@@ -65,7 +69,27 @@
       "label": "Shoplifter",
       "fleeTo": "backYard",
       "escapeRadio": "Unit 12, copy, he ran south on Main with the backpack. Units will keep an eye out."
-    }
+    },
+    "extras": [
+      {
+        "start": "lookoutStart",
+        "label": "Lookout",
+        "intents": {
+          "fight": 0.05,
+          "comply": 0.5,
+          "flee": 0.45
+        },
+        "asHappened": "comply",
+        "unarmed": true,
+        "fleeTo": "backYard",
+        "look": {
+          "skin": 13147042,
+          "top": 2697513,
+          "bottom": 2236962,
+          "hair": 2362123
+        }
+      }
+    ]
   },
   "intents": {
     "fight": 0.15,
@@ -318,6 +342,43 @@
       }
     },
     {
+      "id": "lookout",
+      "text": "Detain the lookout too",
+      "optional": true,
+      "done": {
+        "event": "cuffed",
+        "where": {
+          "si": 1
+        }
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped",
+            "where": {
+              "si": 1
+            }
+          },
+          {
+            "event": "down",
+            "where": {
+              "si": 1,
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut",
+            "where": {
+              "si": 1
+            }
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
       "id": "shopper",
       "text": "Keep the shopper out of it",
       "optional": true,
@@ -372,7 +433,12 @@
       ]
     }
   ],
-  "grading": {"wording":{"explained":"Explained why you were detaining him","notExplained":"Never explained why he was being detained"}},
+  "grading": {
+    "wording": {
+      "explained": "Explained why you were detaining him",
+      "notExplained": "Never explained why he was being detained"
+    }
+  },
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 2:22 p.m., an officer responded to a report of shoplifting in progress at the Harbor Plaza corner store. The following video was captured by the officer's body-worn camera.",
   "place": "Harbor Plaza, 220 Main St"
 }

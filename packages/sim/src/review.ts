@@ -30,7 +30,12 @@ export type Review = {
   civiliansHitByOfficer: number;
   /** A co-op call: what each officer did, host first (missing on a solo call). */
   officers?: OfficerReview[];
+  /** Extra suspects and how each ended up (missing on a one-suspect call). */
+  extras?: ExtraReview[];
 };
+
+/** One extra suspect's outcome: in custody, got away, killed, down (hurt or tased) or still loose. */
+export type ExtraReview = { label: string; outcome: 'custody' | 'fled' | 'dead' | 'down' | 'loose' };
 
 /** One officer's part in a co-op call. */
 export type OfficerReview = {
@@ -105,16 +110,18 @@ function truthText(
 /** Scores the call on procedure, not kills. Pure function of the recording. */
 export function computeReview(rec: Recording): Review {
   const ev = rec.events;
-  const has = (t: SimEvent['type']) => ev.some((e) => e.type === t);
+  // Outcome events about the main suspect; extra suspects (`si`) are reviewed on their own below.
+  const main = ev.filter((e) => !e.si);
+  const has = (t: SimEvent['type']) => main.some((e) => e.type === t);
   const shots = ev.filter((e): e is Shot => e.type === 'shot');
   const oShots = shots.filter((s) => s.by === 'officer');
   const dShots = shots.filter((s) => s.by === 'driver');
   const hitsOn = oShots.filter((s) => s.hit?.kind === 'driver');
   const unjust = oShots.filter((s) => !s.justified);
   const missed = oShots.filter((s) => s.hit?.kind !== 'driver');
-  const reveal = ev.find((e): e is Extract<SimEvent, { type: 'reveal' }> => e.type === 'reveal');
-  const dead = ev.some((e) => (e.type === 'down' && e.dead) || e.type === 'bledOut');
-  const injured = hitsOn.length > 0 || !!rec.needsAid;
+  const reveal = main.find((e): e is Extract<SimEvent, { type: 'reveal' }> => e.type === 'reveal');
+  const dead = main.some((e) => (e.type === 'down' && e.dead) || e.type === 'bledOut');
+  const injured = hitsOn.some((s) => !s.si) || !!rec.needsAid;
   const fled = has('escaped');
   const offDown = has('officerDown');
   const cuffed = has('cuffed');
@@ -220,6 +227,12 @@ export function computeReview(rec: Recording): Review {
     if (has('secured')) add("Suspect's weapon secured", 5);
     else add('Dropped weapon left unsecured', -5);
   }
+  const extras = extraReviews(rec);
+  for (const x of extras) {
+    const who = x.label.toLowerCase();
+    if (x.outcome === 'fled') add(`The ${who} got away`, -15);
+    else if (x.outcome === 'custody') add(`The ${who} detained too`, 5);
+  }
   score = Math.max(0, Math.min(100, Math.round(score)));
   let grade: Grade =
     score >= 95 ? 'S' : score >= 85 ? 'A' : score >= 70 ? 'B' : score >= 55 ? 'C' : score >= 40 ? 'D' : 'F';
@@ -272,5 +285,24 @@ export function computeReview(rec: Recording): Review {
       return { id, text, status: e?.type === 'objective' ? e.status : ('open' as const) };
     }),
     ...(rec.officers ? { officers: officerReviews(rec) } : {}),
+    ...(extras.length ? { extras } : {}),
   };
+}
+
+/** How each extra suspect ended up, from their own events (`si`). */
+function extraReviews(rec: Recording): ExtraReview[] {
+  return (rec.extras ?? []).map((x, k) => {
+    const si = k + 1;
+    const mine = rec.events.filter((e) => e.si === si);
+    const outcome: ExtraReview['outcome'] = x.escaped
+      ? 'fled'
+      : x.dead || mine.some((e) => e.type === 'bledOut' || (e.type === 'down' && e.dead))
+        ? 'dead'
+        : mine.some((e) => e.type === 'cuffed')
+          ? 'custody'
+          : x.state === 'down' || x.state === 'tased' || x.state === 'prone'
+            ? 'down'
+            : 'loose';
+    return { label: x.label, outcome };
+  });
 }

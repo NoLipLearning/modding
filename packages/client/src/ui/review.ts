@@ -67,6 +67,22 @@ export function showReview(r: Review, h: ReviewHandlers, best?: BestNote): void 
   truth.append(el('b', '', r.truth.label), document.createTextNode(` ${r.truth.text}`));
 
   const people: HTMLElement[] = [];
+  if (r.extras?.length) {
+    const WORD = {
+      custody: 'in custody',
+      fled: 'got away',
+      dead: 'deceased',
+      down: 'down, EMS en route',
+      loose: 'released at the scene',
+    } as const;
+    const p = el('div', 'truth');
+    p.id = 'extraOutcomes';
+    p.append(
+      el('b', '', 'Also on scene'),
+      document.createTextNode(` ${r.extras.map((x) => `${x.label} ${WORD[x.outcome]}`).join(' · ')}`),
+    );
+    people.push(p);
+  }
   if (r.civilians.length) {
     const WORD = { safe: 'unhurt', left: 'got clear', hurt: 'injured', killed: 'killed' } as const;
     const p = el('div', 'truth');

@@ -23,6 +23,12 @@ export type WorldViews = {
   civilians: HumanView[];
   /** Sets up a body for each civilian of a call (or none). */
   setCivilians(defs: readonly CivilianDef[] | undefined): void;
+  /** Extra suspects' bodies, same order as `incident.roles.extras`. */
+  extras: HumanView[];
+  /** Sets up a body for each extra suspect of a call (or none). */
+  setExtras(
+    looks: readonly ({ skin: number; top: number; bottom: number; hair: number } | undefined)[] | undefined,
+  ): void;
   /** Puts the driver, door and dropped gun where a frame says. */
   applyFrame(f: Frame): void;
   /** Co-op: one body and name tag per officer on the call (`names`, host first), except yours (`me`). */
@@ -67,6 +73,20 @@ const OFFICER_LOOK = {
   gloves: true,
 };
 
+/** Poses a suspect's body (main or extra) from a frame: ragdoll, or animated and facing the officer. */
+function placeSuspect(h: HumanView, d: Frame['driver'], f: Frame): void {
+  if (d.ragdoll) h.applySkeleton(driverSkeletonFromFrame(d));
+  else {
+    h.root.position.set(d.pos.x, d.pos.y, d.pos.z);
+    h.root.rotation.set(0, d.yaw, 0);
+    h.applyLivePose(d.pose, { t: f.t, x: d.pos.x, z: d.pos.z, yaw: d.yaw, lookAt: f.officer.pos });
+  }
+  h.update(f.t);
+  h.gun.visible = d.gunOut;
+  h.knife.visible = !!d.knifeOut;
+  h.phone.visible = d.phoneOut;
+}
+
 export function createWorldViews(firstLevel: Level, maxAniso: number): WorldViews {
   const scene = new THREE.Scene();
   let levelData = firstLevel;
@@ -98,6 +118,9 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   let mateKey = '';
   let civDefs: readonly CivilianDef[] = [];
   let civilians: HumanView[] = [];
+  let extraKey = '';
+  let extras: HumanView[] = [];
+  const EXTRA_LOOK = { skin: 0xc9a07a, top: 0x3a2a20, bottom: 0x22252a, hair: 0x241a12 };
   let models = true;
   let assetsLoaded: Awaited<ReturnType<typeof loadCharacterAssets>> = null;
   const CIV_LOOKS = [
@@ -113,6 +136,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   void loadCharacterAssets().then((assets) => {
     assetsLoaded = assets;
     civilians.forEach(dressCiv);
+    extras.forEach((h, i) => dressCiv(h, i + 1));
     mates.forEach((h, i) => h && dressMate(h, i));
   });
   const dressMate = (h: HumanView, i: number) => {
@@ -149,6 +173,21 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.gun.visible = false;
         h.phone.visible = false;
         dressCiv(h, i);
+        return h;
+      });
+    },
+    get extras() {
+      return extras;
+    },
+    setExtras(looks = []) {
+      const key = JSON.stringify(looks);
+      if (key === extraKey) return;
+      extraKey = key;
+      for (const h of extras) scene.remove(h.root);
+      extras = looks.map((look, i) => {
+        const h = createHumanView(look ?? EXTRA_LOOK, scene);
+        h.gun.visible = h.knife.visible = h.phone.visible = false;
+        dressCiv(h, i + 1);
         return h;
       });
     },
@@ -192,19 +231,15 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       driver.useCharacter(on);
       officer.useCharacter(on);
       for (const h of civilians) h.useCharacter(on);
+      for (const h of extras) h.useCharacter(on);
     },
     applyFrame(f) {
-      if (f.driver.ragdoll) driver.applySkeleton(driverSkeletonFromFrame(f.driver));
-      else {
-        driver.root.position.set(f.driver.pos.x, f.driver.pos.y, f.driver.pos.z);
-        driver.root.rotation.set(0, f.driver.yaw, 0);
-        const d = f.driver;
-        driver.applyLivePose(d.pose, { t: f.t, x: d.pos.x, z: d.pos.z, yaw: d.yaw, lookAt: f.officer.pos });
-      }
-      driver.update(f.t);
-      driver.gun.visible = f.driver.gunOut;
-      driver.knife.visible = !!f.driver.knifeOut;
-      driver.phone.visible = f.driver.phoneOut;
+      placeSuspect(driver, f.driver, f);
+      extras.forEach((h, i) => {
+        const x = f.extras?.[i];
+        h.root.visible = !!x;
+        if (x) placeSuspect(h, x, f);
+      });
       civilians.forEach((h, i) => {
         const c = f.civilians?.[i];
         h.root.visible = !!c && !c.gone;

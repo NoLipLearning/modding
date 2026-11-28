@@ -49,6 +49,8 @@ const ALLOWED = new Set([
   'computeReview',
   'toRecording',
   'driverSkeletonFromFrame',
+  // Read-only: which suspect an event is about, for its caption, sound and wounds.
+  'suspectAt',
   // Read-only: is a wall or closed door between the ears and a sound.
   'raycast',
   'availableOrders',

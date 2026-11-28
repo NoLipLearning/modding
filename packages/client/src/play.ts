@@ -12,6 +12,7 @@ import {
   type Frame,
   type PlayerInput,
   type World,
+  suspectAt,
 } from '@ci/sim';
 import type { Coop } from './net/coop';
 import { createWheel } from './hud/wheel';
@@ -109,6 +110,7 @@ export function createPlay(d: PlayDeps) {
     seen = seenIn.get(w) ?? (w === shift.patrol ? w.events.length : 0);
     d.views.setLevel(w.level);
     d.views.setCivilians(w.incident.civilians);
+    d.views.setExtras(w.incident.roles.extras?.map((x) => x.look));
     gore.reset();
   }
   function stepOnce(inp: PlayerInput): void {
@@ -159,12 +161,12 @@ export function createPlay(d: PlayDeps) {
         d.views.flashes.flash(mz, 1);
         sfx.shot(mz);
         if (e.hit?.kind === 'driver') sfx.thud(e.hit.p);
-        gore.applyEvent(e, d.views.driver);
+        gore.applyEvent(e, bodyOf(e));
         break;
       }
       case 'taser':
         sfx.taser(at);
-        gore.applyEvent({ ...e, a: at }, d.views.driver);
+        gore.applyEvent({ ...e, a: at }, bodyOf(e));
         break;
       case 'officerHit':
         sfx.thud(at);
@@ -201,7 +203,11 @@ export function createPlay(d: PlayDeps) {
     if (captions.length > 3) captions.shift();
   };
 
-  const driverAt = (w: World): Vec3 => ({ ...w.driver.pos, y: 0.9 });
+  /** Where the suspect an event is about stands (an extra's when it is tagged with one). */
+  const suspectOf = (w: World, e: SimEvent) => (e.si ? (suspectAt(w, e.si) ?? w.driver) : w.driver);
+  const driverAt = (w: World, e: SimEvent): Vec3 => ({ ...suspectOf(w, e).pos, y: 0.9 });
+  /** The body an event's wounds and blood go on. */
+  const bodyOf = (e: SimEvent) => (e.si ? (d.views.extras[e.si - 1] ?? d.views.driver) : d.views.driver);
   const camJolt = new THREE.Quaternion();
   const camEuler = new THREE.Euler();
   const fwd = new THREE.Vector3();
@@ -219,13 +225,14 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'speak': {
         const civ = e.who === 'civilian' ? w.civilians.find((c) => c.id === e.civ) : undefined;
-        const from = e.who === 'driver' ? w.driver.pos : civ?.pos;
+        const from = e.who === 'driver' ? suspectOf(w, e).pos : civ?.pos;
         let spoken: Promise<Spoken | null>;
         if (from) {
           const dd = Math.hypot(from.x - w.officer.pos.x, from.z - w.officer.pos.z);
           spoken = say(e.text, civ ? 'civilian' : 'driver', false, Math.min(1, 6 / Math.max(6, dd)), from);
         } else spoken = say(e.text, e.who === 'dispatch' ? 'dispatch' : 'officer');
-        caption(speakerName(e.who, civ?.name, w.incident.roles.driver.label), e.text, spoken);
+        const label = e.si ? suspectOf(w, e).extra?.label : w.incident.roles.driver.label;
+        caption(speakerName(e.who, civ?.name, label), e.text, spoken);
         break;
       }
       case 'stab':
@@ -251,11 +258,11 @@ export function createPlay(d: PlayDeps) {
           if (e.hit?.kind !== 'officer') sfx.whiz();
         }
         if (e.hit?.kind === 'driver') sfx.thud(e.hit.p);
-        gore.applyEvent(e, d.views.driver);
+        gore.applyEvent(e, bodyOf(e));
         break;
       case 'taser':
         sfx.taser();
-        gore.applyEvent({ ...e, a: chest.muzzleWorld() }, d.views.driver);
+        gore.applyEvent({ ...e, a: chest.muzzleWorld() }, bodyOf(e));
         break;
       case 'officerHit':
         damage = 1;
@@ -270,7 +277,7 @@ export function createPlay(d: PlayDeps) {
         sfx.camOff();
         break;
       case 'cuffed':
-        sfx.cuff(driverAt(w));
+        sfx.cuff(driverAt(w, e));
         break;
       case 'reload':
         sfx.reload();
@@ -279,7 +286,7 @@ export function createPlay(d: PlayDeps) {
         sfx.click();
         break;
       case 'takedown':
-        sfx.thud(driverAt(w));
+        sfx.thud(driverAt(w, e));
         break;
       case 'door': {
         const dr = w.level.doors?.find((x) => x.id === e.id);
@@ -308,7 +315,7 @@ export function createPlay(d: PlayDeps) {
       case 'down':
       case 'fall':
       case 'settled':
-        gore.applyEvent(e, d.views.driver);
+        gore.applyEvent(e, bodyOf(e));
         break;
       default:
         break;
@@ -382,6 +389,7 @@ export function createPlay(d: PlayDeps) {
       shift = null;
       d.views.setTeammates(coop ? coop.names : [], coop ? coop.me : -1);
       d.views.setCivilians(w.incident.civilians);
+      d.views.setExtras(w.incident.roles.extras?.map((x) => x.look));
       seen = 0;
       captions = [];
       damage = 0;

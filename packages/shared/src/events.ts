@@ -3,7 +3,7 @@ import type { CivilianBehavior, RADIO_IDS, TALK_IDS } from './schemas';
 
 export type Zone = 'head' | 'torso' | 'arm' | 'leg';
 export type Hit =
-  | { kind: 'driver'; zone: Zone; part: number; local: Vec3; p: Vec3; n: Vec3 }
+  | { kind: 'driver'; zone: Zone; part: number; local: Vec3; p: Vec3; n: Vec3; si?: number }
   | { kind: 'world'; p: Vec3; n: Vec3 }
   | { kind: 'civilian'; id: string; zone: Zone; p: Vec3; n: Vec3 }
   | { kind: 'officer' }
@@ -37,8 +37,11 @@ export type CommandGroup = 'order' | 'talk' | 'restrain' | 'radio';
 export type TwistId =
   'waistband' | 'pullAway' | 'boltPatdown' | 'fakeSurrender' | 'stall' | 'liesCar' | 'grandson';
 
-/** `oi`: which officer did it on a co-op call (index into the officers; missing means the first). */
-type E<T extends string, D = object> = { t: number; type: T; oi?: number } & D;
+/**
+ * `oi`: which officer did it on a co-op call (index into the officers; missing means the first).
+ * `si`: which suspect it was about on a call with more than one (1 = the first extra; missing means the main one).
+ */
+type E<T extends string, D = object> = { t: number; type: T; oi?: number; si?: number } & D;
 
 export type SimEvent =
   | E<'radio', { text: string }>

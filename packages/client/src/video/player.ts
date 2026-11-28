@@ -129,7 +129,7 @@ export function createVideoPlayer(d: VideoDeps) {
       captions.push({
         who:
           e.who === 'driver'
-            ? speakerName('driver', undefined, rec?.suspect)
+            ? speakerName('driver', undefined, e.si ? rec?.extras?.[e.si - 1]?.label : rec?.suspect)
             : e.who === 'civilian'
               ? speakerName('civilian', rec?.civilians?.find((c) => c.id === e.civ)?.name)
               : officerName(e),
@@ -146,7 +146,7 @@ export function createVideoPlayer(d: VideoDeps) {
       e.type === 'settled' ||
       e.type === 'taser'
     )
-      d.gore.applyEvent(e, d.views.driver, live);
+      d.gore.applyEvent(e, (e.si ? d.views.extras[e.si - 1] : undefined) ?? d.views.driver, live);
     if (!live) return;
     if (e.type === 'shot') {
       const mate = e.by === 'officer' && (e.oi ?? 0) !== camIdx ? d.views.teammates[e.oi ?? 0] : null;
@@ -266,6 +266,7 @@ export function createVideoPlayer(d: VideoDeps) {
           ]
         : [];
     d.views.setCivilians(incident.civilians);
+    d.views.setExtras(r.extras?.map((x) => x.look) ?? []);
     plan = buildPlan(r, rv, d.faceBlur() ? `${incident.intro} ${FACE_OBSCURED}` : incident.intro);
     controls.setTimeline(plan.duration, plan.markers, plan.chapters);
     phase = 'intro';
