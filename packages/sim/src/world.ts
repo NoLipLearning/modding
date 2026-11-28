@@ -27,6 +27,7 @@ import { updateCars, updateSeated } from './vehicle';
 import { updateTraffic, updateWalkers } from './traffic';
 import { createCivilians, updateCivilians } from './civilians/ai';
 import { updateDoors } from './doors';
+import { backupInput, updateBackupArrival } from './backup';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
 
 function rollIntent(world: World): Intent {
@@ -38,7 +39,7 @@ function rollIntent(world: World): Intent {
   return r < fight ? 'fight' : r < fight + comply ? 'comply' : 'flee';
 }
 
-function newOfficer(eq: Equipment, start: Vec3): Officer {
+export function newOfficer(eq: Equipment, start: Vec3): Officer {
   return {
     pos: { ...start },
     vel: { x: 0, y: 0, z: 0 },
@@ -324,9 +325,13 @@ export function addOfficer(world: World, name?: string): number {
   if (world.officers.length >= MAX_OFFICERS) throw new Error(`a call holds at most ${MAX_OFFICERS} officers`);
   const o = newOfficer(world.equipment, spawnPoint(world, world.officers.length));
   o.yaw = world.officers[0]!.yaw;
-  o.name = name ?? `Unit ${world.officers.length + 1}`;
-  world.officers.push(o);
-  return world.officers.length - 1;
+  // Players come before the AI backup officer, so a player's number matches on every world.
+  let at = world.officers.findIndex((x) => x.ai);
+  if (at < 0) at = world.officers.length;
+  o.name = name ?? `Unit ${at + 1}`;
+  world.officers.splice(at, 0, o);
+  for (const car of world.cars) car.seats = car.seats.map((s) => (s >= at ? s + 1 : s));
+  return at;
 }
 
 /**
@@ -383,9 +388,11 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   world.t += DT;
   world.tick += 1;
   updateDoors(world);
+  updateBackupArrival(world, (at) => newOfficer(world.equipment, at));
   world.officers.forEach((o, i) => {
-    const input = inputs[i] ?? idleInput(o);
     asOfficer(world, i, () => {
+      // The backup officer thinks for himself; everyone else is a player.
+      const input = o.ai ? backupInput(world, o) : (inputs[i] ?? idleInput(o));
       const seated = updateSeated(world, input);
       if (!seated) updateOfficerMovement(world, input);
       updateReload(world, input.reload);
@@ -416,7 +423,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
     },
     false,
   );
-  world.officers.forEach((_o, i) => asOfficer(world, i, () => updateRooms(world)));
+  world.officers.forEach((o, i) => !o.ai && asOfficer(world, i, () => updateRooms(world)));
   updateMission(world);
   recordFrame(world);
 }

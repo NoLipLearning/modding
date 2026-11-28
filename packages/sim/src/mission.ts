@@ -42,6 +42,8 @@ export function updateDispatch(world: World): void {
   const next = world.incident.dispatch[world.mission.dispatchIdx];
   if (next && world.t >= next.at) {
     world.mission.dispatchIdx += 1;
+    // Once you've called backup yourself, the script's own "Unit 14 is on the way" line is old news.
+    if (world.backup && /Unit 14/.test(next.text)) return;
     radio(world, next.text);
   }
 }
@@ -67,7 +69,8 @@ export function checkCondition(world: World, c: Condition): boolean {
     const p = pointAt(world, c.near);
     if (!p) return false;
     // Any officer on the call counts (a solo call has just the one).
-    return (world.officers.length ? world.officers : [world.officer]).some(
+    // Any player on the call counts (a solo call has just the one); the AI backup doesn't.
+    return (world.officers.length ? world.officers.filter((o) => !o.ai) : [world.officer]).some(
       (o) => Math.hypot(o.pos.x - p.x, o.pos.z - p.z) <= c.radius,
     );
   }

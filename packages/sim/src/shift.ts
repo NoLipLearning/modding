@@ -2,6 +2,7 @@ import type { Equipment, Incident, Level, RagdollStyle, Vec3 } from '@ci/shared'
 import { createRng, type Rng } from './rng';
 import { addOfficer, createWorld, isFinished, matchingSites, stepAll } from './world';
 import { newCar } from './vehicle';
+import { BACKUP_CAR } from './backup';
 import { pickViolator, pulledOver, spawnAmbient } from './traffic';
 import { moveSite, type Site } from '@ci/shared';
 import { toRecording, type Recording } from './recorder';
@@ -322,9 +323,11 @@ function closeCall(shift: Shift): void {
   c.endedAt = shift.t;
   c.recording = recording;
   c.result = { grade: review.grade, score: review.score, outcome: review.outcome };
-  w.officers.forEach((o, i) => carry(o, shift.patrol.officers[i]!));
+  // The backup officer and his car stay at the scene.
+  w.officers.forEach((o, i) => !o.ai && shift.patrol.officers[i] && carry(o, shift.patrol.officers[i]));
   const traffic = shift.patrol.cars.filter((car) => car.ai);
-  if (w.cars.length) shift.patrol.cars = [...w.cars, ...traffic];
+  const ours = w.cars.filter((car) => car.id !== BACKUP_CAR);
+  if (ours.length) shift.patrol.cars = [...ours, ...traffic];
   else {
     // Back from a roadside stop: the unit's car is where the scene's patrol car stood.
     const car = unitCars(shift)[0];

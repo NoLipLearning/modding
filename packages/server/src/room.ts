@@ -179,7 +179,8 @@ export class Room {
       p.oi = shift ? addShiftOfficer(shift, p.name) : addOfficer(world, p.name);
       this.queues[p.oi] = idleQueue(world, p.oi);
     }
-    const inputs = world.officers.map((_o, i) => this.queues[i]!.take());
+    // The AI backup officer has no player: he gets an idle queue nobody fills (he ignores it).
+    const inputs = world.officers.map((_o, i) => (this.queues[i] ??= idleQueue(world, i)).take());
     if (shift) {
       stepShift(
         shift,

@@ -137,7 +137,8 @@ export function officerHit(world: World, by: 'gun' | 'knife' = 'gun'): void {
     o.alive = false;
     world.events.push({ t: world.t, type: 'officerDown', ...tag });
     // On a co-op call the others carry on; the call is lost only when nobody is left standing.
-    if (!world.officers.some((x) => x.alive)) endMission(world, 5, 'officerDown');
+    // The AI backup officer doesn't keep the call going for a player who is down.
+    if (!world.officers.some((x) => x.alive && !x.ai)) endMission(world, 5, 'officerDown');
   }
 }
 

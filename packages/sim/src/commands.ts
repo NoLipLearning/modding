@@ -6,6 +6,7 @@ import { fireTwist, hasTwist } from './driver/twists';
 import { radio } from './mission';
 import { commandTarget } from './civilians/target';
 import { civilianOrder } from './civilians/ai';
+import { requestBackup } from './backup';
 import type { World } from './types';
 
 export type CommandInfo = { group: CommandGroup; label: string; text: string };
@@ -47,6 +48,9 @@ export const COMMANDS: Record<CommandId, CommandInfo> = {
 export const COMMAND_TEXT: Record<CommandId, string> = Object.fromEntries(
   Object.entries(COMMANDS).map(([k, v]) => [k, v.text]),
 ) as Record<CommandId, string>;
+
+/** Backup is turned away once a call already has this many officers (matches `MAX_OFFICERS`). */
+const MAX_BACKUP_OFFICERS = 5;
 
 const INTENT_FACTOR = { fight: 0.5, flee: 0.8, comply: 1.25 } as const;
 const DROP_FACTOR = { fight: 0.6, flee: 1, comply: 1.3 } as const;
@@ -334,7 +338,7 @@ function radioCall(world: World, id: CommandId): void {
   switch (id) {
     case 'backup':
       p.backupCalled = true;
-      radio(world, 'Copy, Unit 12. Unit 14 is en route to you, two minutes out.');
+      requestBackup(world, MAX_BACKUP_OFFICERS);
       break;
     case 'plate':
       if (world.driver.liedAboutCar) {

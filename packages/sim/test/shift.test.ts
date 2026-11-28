@@ -104,6 +104,25 @@ describe('patrol shift', () => {
     expect(s.radio.at(-1)!.text).toContain('clear');
   });
 
+  test('backup called on a shift call comes, and stays behind when you clear', () => {
+    const s = shift(9);
+    untilOffer(s);
+    const c = pendingCall(s)!;
+    answer(s);
+    const o = s.patrol.officers[0]!;
+    o.pos = { x: c.at.x + 3, y: 0, z: c.at.z };
+    stepShift(s, idle(s));
+    const w = shiftWorld(s);
+    stepShift(s, [{ ...idle(s)[0]!, command: 'backup' }]);
+    run(s, 25);
+    expect(w.officers.some((x) => x.ai)).toBe(true);
+    endMission(w, 0, 'Test over.');
+    run(s, 0.5);
+    expect(c.state).toBe('done');
+    expect(s.patrol.officers).toHaveLength(1);
+    expect(s.patrol.cars.some((car) => car.id === 'backup')).toBe(false);
+  });
+
   test('the shift ends on time and no new call comes near the end', () => {
     const s = createShift(hood, { seed: 3, incidents: cat.incidents, length: 120 });
     run(s, 125);
