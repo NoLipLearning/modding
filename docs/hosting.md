@@ -1,0 +1,59 @@
+# Hosting the game so friends can join co-op
+
+The hosted game is one free web service on [Render](https://render.com). It hands out the game
+page and runs the co-op server on the same address, so a friend only needs a link such as
+`https://critical-incident.onrender.com/?room=ABCD`. Nobody installs anything.
+
+## What it costs
+
+Nothing. Render's free plan needs no credit card. The catch: after about 15 minutes with nobody
+playing, the server goes to sleep. The next person to open the link waits about a minute while it
+wakes up (Render shows a loading page), then it plays normally. A co-op game in progress keeps it
+awake.
+
+## One-time setup (about 10 minutes)
+
+1. Go to <https://dashboard.render.com/register> and choose **Sign up with GitHub**. Use the
+   GitHub account that owns the `NoLipLearning/modding` repository.
+2. When Render asks for access to GitHub, allow it for the `modding` repository (you can pick
+   "Only select repositories" and choose just that one).
+3. In the Render dashboard click **New +**, then **Blueprint**.
+4. Pick the `modding` repository. For the branch, choose `claude/practical-edison-bwcrqu` (that's
+   where the game lives; `main` only has a README).
+5. Render reads `render.yaml` and shows one service called `critical-incident` on the **Free**
+   plan. Click **Apply** (or **Deploy Blueprint**).
+6. The first build takes a few minutes. When the service says **Live**, its address is at the top
+   of the service page, something like `https://critical-incident.onrender.com`. If that name is
+   taken Render adds a few letters to the end.
+
+That address is the game. Bookmark it.
+
+## Playing with friends
+
+1. Open the address, type your name and click **Host a room**.
+2. Click **Copy invite link** and send it to your friends. The link already has the room code in it.
+3. They open it, type their name and click **Join**. When everyone's in, you click **Start the call together**.
+
+## Updates
+
+Every time a change is merged into the game branch, Render rebuilds and the link gets the new
+version on its own, in a few minutes. Anyone in a game at that moment is disconnected and can
+just host again.
+
+## If something goes wrong
+
+- **The page takes a minute to load**: the server was asleep. Wait for it.
+- **"Connection to the co-op server lost"**: the server restarted (usually an update). Host a new room.
+- **The service won't build**: in Render open the service, click **Logs**, and paste the last
+  lines into the project chat.
+
+## For developers
+
+- `render.yaml` holds the settings. Without a blueprint, a plain Render **Web Service** with
+  build command `npm ci && npm run build`, start command `npm run server`, health check `/health`
+  and environment variable `SERVE_GAME=1` does the same.
+- `SERVE_GAME=1` makes `npm run server` also serve `packages/client/dist`. The page it serves
+  carries `<meta name="coop-server" content="same-origin">`, so co-op connects back to the same
+  address. Locally nothing changes: `npm run dev` plus `npm run server` still uses port 8787.
+- Any other Node host that allows WebSockets works the same way (it must set `PORT`).
+- The 3D asset packs are not in git, so the hosted game uses the same look as the artifact page.

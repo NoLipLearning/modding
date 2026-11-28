@@ -44,11 +44,20 @@ export type CoopHooks = {
   onSignal?(from: string, data: unknown): void;
 };
 
-/** Where the game server is: `?server=` in the page URL, else this host on port 8787. */
-export function serverUrl(loc: Location = location): string {
+/**
+ * Where the game server is: `?server=` in the page URL; else, when the game server itself served
+ * this page (the hosted game, marked by a `coop-server` meta tag), this same address; else this
+ * host on port 8787 (running the game locally with `npm run server`).
+ */
+export function serverUrl(
+  loc: Location = location,
+  doc: Document | null = globalThis.document ?? null,
+): string {
   const fromUrl = new URLSearchParams(loc.search).get('server');
   if (fromUrl) return fromUrl;
   const proto = loc.protocol === 'https:' ? 'wss' : 'ws';
+  const meta = doc?.querySelector('meta[name="coop-server"]')?.getAttribute('content');
+  if (meta === 'same-origin') return `${proto}://${loc.host}/ws`;
   return `${proto}://${loc.hostname || 'localhost'}:8787/ws`;
 }
 
