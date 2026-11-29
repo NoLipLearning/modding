@@ -187,7 +187,9 @@ export function computeReview(rec: Recording): Review {
     else add('No medical aid requested for the injured suspect', -15);
   }
   // Procedure (talking and searching). Only graded when it applied.
-  const talked = ev.some((e) => e.type === 'cmd' && (e.group === 'talk' || e.group === 'restrain'));
+  const talked = ev.some(
+    (e) => (e.type === 'cmd' && (e.group === 'talk' || e.group === 'restrain')) || e.type === 'ask',
+  );
   const applies = (k: 'explain' | 'weapons' | 'search') => g?.procedure?.[k] !== false;
   if (applies('explain')) {
     if (said('explain')) add(word('explained', 'Explained the reason for the stop'), 3);
@@ -207,6 +209,15 @@ export function computeReview(rec: Recording): Review {
     if (hit !== !!x.absent) add(x.text, x.pts);
   }
   if (said('calm')) add('Used de-escalation', 4);
+  // Conversations: lies found out, and honest people called liars.
+  const caught = main.filter((e): e is Extract<SimEvent, { type: 'caught' }> => e.type === 'caught');
+  if (caught.length)
+    add(
+      `Caught the suspect lying (${caught.map((e) => e.label.toLowerCase()).join(', ')})`,
+      Math.min(15, caught.length * 5),
+    );
+  const wrongly = main.filter((e) => e.type === 'accused' && e.honest).length;
+  if (wrongly) add(`Called a truthful answer a lie (${plural(wrongly, 'time')})`, -Math.min(10, wrongly * 5));
   const aggro = ev.filter((e) => e.type === 'aggression');
   if (aggro.length) {
     const reasons = [...new Set(aggro.map((e) => (e.type === 'aggression' ? e.reason : '')))].join('; ');

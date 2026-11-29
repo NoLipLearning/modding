@@ -1,0 +1,116 @@
+import { expect, openGame, test } from './fixtures';
+
+type Fact = {
+  id: string;
+  lying: boolean;
+  claim: string;
+  said: boolean;
+  caught: boolean;
+  ev: { src: string }[];
+};
+/** The parts of the world this test reads and sets. */
+type DW = {
+  officer: { pos: { x: number; y: number; z: number }; yaw: number };
+  driver: { state: string; exitAt: number; pos: { x: number; z: number }; story: { facts: Fact[] } };
+  events: { type: string; id?: string }[];
+};
+
+/**
+ * The conversation system end to end (docs/dialogue.md): ask for ID through the quick list, hear a
+ * fake name, see the notebook flag it, and call it out.
+ */
+test('asking questions fills the notebook and a lie can be called out', async ({ page, errors }) => {
+  test.slow();
+  await openGame(page);
+  await page.evaluate(() => window.__ci.start({ seed: 11, driverMode: 'comply' }));
+  await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    const w = ci.world() as unknown as DW;
+    w.driver.exitAt = 0;
+    for (let i = 0; i < 100 && w.driver.state !== 'standing'; i++) ci.advance(0.1);
+    // Whatever was rolled, this driver gives a fake name (the test is about the screen, not the dice).
+    const name = w.driver.story.facts.find((f) => f.id === 'name')!;
+    name.lying = true;
+    name.claim = 'Mike Cole';
+    w.officer.pos = { x: w.driver.pos.x + 2.2, y: 0, z: w.driver.pos.z };
+    const yaw = Math.atan2(-(w.driver.pos.x - w.officer.pos.x), -(w.driver.pos.z - w.officer.pos.z));
+    w.officer.yaw = yaw;
+    ci.input({ yaw, pitch: -0.05 });
+    ci.advance(0.5);
+  });
+  // The ID question sits on the quick list under the sights (a warrant puts hands first): scroll to it, tap T.
+  await page.evaluate(() => window.__ci.advance(1.3));
+  await expect
+    .poll(() => page.evaluate(() => window.__ci.wheel().quick.lines.indexOf('ask:license')))
+    .toBeGreaterThan(0);
+  const at = await page.evaluate(() => window.__ci.wheel().quick.lines.indexOf('ask:license'));
+  await page.mouse.move(640, 360);
+  for (let i = 0; i < at; i++) await page.mouse.wheel(0, 120);
+  await expect.poll(() => page.evaluate(() => window.__ci.wheel().quick.sel)).toBe(at);
+  await page.screenshot({ path: 'test-results/dialogue-quick.png' });
+  await page.keyboard.press('KeyT');
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window.__ci.world() as unknown as DW).events.some((e) => e.type === 'ask')),
+    )
+    .toBe(true);
+  const ask = async (id: string) =>
+    page.evaluate((q) => {
+      const ci = window.__ci;
+      const w = ci.world() as unknown as DW;
+      const look = { yaw: w.officer.yaw, pitch: -0.05 };
+      ci.advance(1.3);
+      ci.input({ ...look, ask: q });
+      ci.advance(1 / 30);
+      ci.input(look);
+      ci.advance(1.5);
+    }, id);
+  await ask('name');
+  const before = await page.evaluate(() => {
+    const w = window.__ci.world() as unknown as DW;
+    const name = w.driver.story.facts.find((f) => f.id === 'name')!;
+    return {
+      asked: w.events.filter((e) => e.type === 'ask').map((e) => e.id),
+      said: name.said,
+      ev: name.ev.map((e) => e.src),
+    };
+  });
+  expect(before.asked).toEqual(['license', 'name']);
+  expect(before.said).toBe(true);
+  // Someone giving a fake name won't hand over the ID that shows the real one.
+  expect(before.ev).toEqual([]);
+
+  // Cuffed and patted down: the wallet has the real ID in it.
+  const found = await page.evaluate(() => {
+    const ci = window.__ci;
+    const w = ci.world() as unknown as DW;
+    w.driver.state = 'cuffed';
+    w.officer.pos = { x: w.driver.pos.x + 1.2, y: 0, z: w.driver.pos.z };
+    const look = { yaw: w.officer.yaw, pitch: -0.05 };
+    ci.advance(1.3);
+    ci.input({ ...look, command: 'search' });
+    ci.advance(1 / 30);
+    ci.input(look);
+    ci.advance(1);
+    return w.driver.story.facts.find((f) => f.id === 'name')!.ev.map((e) => e.src);
+  });
+  expect(found).toContain('search');
+
+  await page.keyboard.press('KeyJ');
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: 'test-results/dialogue-notebook.png' });
+
+  await ask('callout:name');
+  const after = await page.evaluate(() => {
+    const w = window.__ci.world() as unknown as DW;
+    return {
+      caught: w.driver.story.facts.find((f) => f.id === 'name')!.caught,
+      event: w.events.some((e) => e.type === 'caught'),
+    };
+  });
+  expect(after).toEqual({ caught: true, event: true });
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/dialogue-caught.png' });
+  expect(errors).toEqual([]);
+});

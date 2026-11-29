@@ -148,6 +148,7 @@ export function createPlay(d: PlayDeps) {
     const vol = Math.min(1, 8 / Math.max(8, dist));
     switch (e.type) {
       case 'cmd':
+      case 'ask':
         caption(mateName(e).toUpperCase(), e.text, say(e.text, 'officer', false, vol, at));
         break;
       case 'speak':
@@ -178,7 +179,7 @@ export function createPlay(d: PlayDeps) {
         onEvent(w, e);
     }
   }
-  const OWN = new Set(['cmd', 'shot', 'taser', 'officerHit', 'reload', 'dryFire', 'speak']);
+  const OWN = new Set(['cmd', 'ask', 'shot', 'taser', 'officerHit', 'reload', 'dryFire', 'speak']);
 
   /** Shows a caption when its line starts playing, for as long as it is spoken; a dropped line shows none. */
   const caption = (who: string, text: string, queued: Promise<Spoken | null> | Spoken) => {
@@ -222,6 +223,9 @@ export function createPlay(d: PlayDeps) {
       case 'cmd':
         // Only the repeated, louder (all-caps) order may cut in on someone else's line.
         caption('YOU', e.text, say(e.text, 'officer', e.text === e.text.toUpperCase()));
+        break;
+      case 'ask':
+        caption('YOU', e.text, say(e.text, 'officer'));
         break;
       case 'speak': {
         const civ = e.who === 'civilian' ? w.civilians.find((c) => c.id === e.civ) : undefined;
@@ -492,6 +496,7 @@ export function createPlay(d: PlayDeps) {
         drawPlayHud(d.renderer.ctx, w, {
           captions,
           showHelp: input.showHelp,
+          showNotes: input.showNotes,
           cueHints: d.settings.bodyLanguageHints,
           paused: input.paused,
           ...(camOff ? { camOff } : {}),

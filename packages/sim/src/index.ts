@@ -36,6 +36,11 @@ export {
   smartDefault,
   quickLines,
   followUps,
+  storyLines,
+  lineLabel,
+  lineText,
+  isAsk,
+  type LineId,
   visibleCues,
   TALK,
   RESTRAIN,
@@ -102,3 +107,5 @@ export { newCar, carPoint, carBounds, carHint, seatOf, reachableSeat, CAR_HALF, 
 export { spawnAmbient, pulledOver, pickViolator } from './traffic';
 export { allSuspects, asSuspect, targetSuspect, nearestSuspect, suspectAt } from './suspects';
 export type { ExtraReview } from './review';
+export { contradicted, notedFacts, type Story, type StoryFact } from './dialogue/story';
+export { TELL_CUE, type TellKind } from './dialogue/talk';

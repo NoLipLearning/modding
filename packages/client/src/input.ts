@@ -1,6 +1,5 @@
 import { clamp } from '@ci/shared';
-import type { CommandId } from '@ci/shared';
-import { DT, type PlayerInput, type Weapon } from '@ci/sim';
+import { DT, isAsk, type LineId, type PlayerInput, type Weapon } from '@ci/sim';
 
 import type { World } from '@ci/sim';
 import type { Wheel } from './hud/wheel';
@@ -19,7 +18,7 @@ export type WheelHooks = {
   wheel: Wheel;
   world: () => World | null;
   /** What a tap of Q says: the line chosen under the crosshair. */
-  smart: () => CommandId | null;
+  smart: () => LineId | null;
 };
 
 /**
@@ -47,6 +46,7 @@ export function createInput(
   let pausedAt = 0;
   let lockGranted = false;
   let showHelp = true;
+  let showNotes = false;
   const edge = {
     fire: false,
     /** Z: answer the radio (take the call dispatch is offering on a shift). */
@@ -61,7 +61,7 @@ export function createInput(
     kick: false,
   };
   let weapon: Weapon | undefined;
-  let command: CommandId | undefined;
+  let command: LineId | undefined;
   let qHeld = false;
   let qAt = 0;
 
@@ -98,7 +98,7 @@ export function createInput(
     qHeld = false;
     const w = wh.world();
     if (!w) return wh.wheel.close();
-    let id: CommandId | null = null;
+    let id: LineId | null = null;
     if (!shown || (wh.wheel.open && !wh.wheel.touched && wh.wheel.hover === null)) {
       wh.wheel.close();
       id = wh.smart();
@@ -238,6 +238,11 @@ export function createInput(
     if (is('peek', e.code)) edge.peek = true;
     if (is('kick', e.code)) edge.kick = true;
     if (is('answer', e.code)) edge.answer = true;
+    if (is('notes', e.code) && !e.repeat) {
+      showNotes = !showNotes;
+      // The notebook sits where the help list does: opening it puts the list away.
+      if (showNotes) showHelp = false;
+    }
   });
   window.addEventListener('keyup', (e) => {
     keys.delete(e.code);
@@ -264,6 +269,9 @@ export function createInput(
     },
     set showHelp(v: boolean) {
       showHelp = v;
+    },
+    get showNotes() {
+      return showNotes;
     },
     pause,
     resume,
@@ -335,7 +343,9 @@ export function createInput(
       if (edge.siren) inp.siren = true;
       if (edge.answer) inp.answer = true;
       if (weapon !== undefined) inp.weapon = weapon;
-      if (command) inp.command = command;
+      // A story line goes out as a question; anything else is an order.
+      if (command && isAsk(command)) inp.ask = command.slice(4);
+      else if (command) inp.command = command;
       Object.keys(edge).forEach((k) => (edge[k as keyof typeof edge] = false));
       weapon = undefined;
       command = undefined;

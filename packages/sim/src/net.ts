@@ -85,6 +85,8 @@ export type WireInput = {
   r?: 1;
   fl?: 1;
   cmd?: CommandId;
+  /** A story question (see `PlayerInput.ask`). */
+  ak?: string;
   i?: 1;
   aid?: 1;
   cl?: 1;
@@ -112,6 +114,7 @@ export function toWire(input: PlayerInput): WireInput {
   if (input.reload) w.r = 1;
   if (input.flashlightToggle) w.fl = 1;
   if (input.command) w.cmd = input.command;
+  if (input.ask) w.ak = input.ask;
   if (input.interact) w.i = 1;
   if (input.aid) w.aid = 1;
   if (input.clear) w.cl = 1;
@@ -140,6 +143,7 @@ export function fromWire(w: WireInput): PlayerInput {
   };
   if (w.w !== undefined) input.weapon = w.w;
   if (w.cmd) input.command = w.cmd;
+  if (w.ak) input.ask = w.ak;
   if (w.ln) input.lean = w.ln;
   if (w.pk) input.peek = true;
   if (w.k) input.kick = true;
@@ -168,6 +172,10 @@ export const WireInputSchema = z
     cmd: z
       .string()
       .refine((id) => Object.hasOwn(COMMAND_TEXT, id))
+      .optional(),
+    ak: z
+      .string()
+      .regex(/^[a-zA-Z0-9_:-]{1,48}$/)
       .optional(),
     i: one,
     aid: one,
@@ -271,6 +279,7 @@ function mergePresses(a: WireInput, b: WireInput): WireInput {
   const m: WireInput = { ...b };
   for (const k of PRESSES) if (a[k] && !m[k]) m[k] = 1;
   if (a.cmd && !m.cmd) m.cmd = a.cmd;
+  if (a.ak && !m.ak) m.ak = a.ak;
   if (a.w !== undefined && m.w === undefined) m.w = a.w;
   return m;
 }

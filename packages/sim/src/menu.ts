@@ -12,6 +12,8 @@ import { canCuff } from './interactions';
 import type { Civilian, DriverState, World } from './types';
 import { commandTarget } from './civilians/target';
 import { asSuspect, targetSuspect } from './suspects';
+import { COMMON, questionById, questionsFor, storyText } from './dialogue/story';
+import { callOuts, TALKABLE, TELL_CUE } from './dialogue/talk';
 
 /** What a civilian you're facing looks like they're doing. */
 function civCues(c: Civilian): string[] {
@@ -45,8 +47,67 @@ export const TALK: readonly TalkId[] = TALK_IDS;
 export const RESTRAIN: RestrainId[] = ['search', 'cuff'];
 export const RADIO: readonly RadioId[] = RADIO_IDS;
 
+/** Old fixed questions that a call with a story asks its own way (see `storyLines`). */
+const STORY_REPLACES: readonly TalkId[] = ['license', 'whose'];
+
 /** Questions offered on the wheel for this call (the incident can narrow them). */
-export const talkFor = (w: World): readonly TalkId[] => w.incident.talk ?? TALK;
+export const talkFor = (w: World): readonly TalkId[] => {
+  const list = w.incident.talk ?? TALK;
+  return w.incident.story ? list.filter((id) => !STORY_REPLACES.includes(id)) : list;
+};
+
+/**
+ * A line on the quick list or the Talk page: a fixed command, or a story line (`ask:<question>`,
+ * `ask:callout:<fact>`, `ask:accuse`) that goes out as `PlayerInput.ask`.
+ */
+export type LineId = CommandId | `ask:${string}`;
+export const isAsk = (id: LineId): id is `ask:${string}` => id.startsWith('ask:');
+
+/** The short label for any quick-list line. */
+function lineLabelNow(w: World, id: LineId): string {
+  if (!isAsk(id)) return COMMANDS[id].label;
+  const a = id.slice(4);
+  if (a === 'accuse') return COMMON.accuse.label;
+  if (a.startsWith('callout:')) {
+    const f = w.driver.story?.facts.find((x) => x.id === a.slice(8));
+    return `Call out: ${f?.label ?? 'lie'}`;
+  }
+  return questionById(w, a)?.label ?? a;
+}
+
+/** What the officer would say for a line (the wheel's hint). */
+function lineTextNow(w: World, id: LineId): string {
+  if (!isAsk(id)) return COMMANDS[id].text;
+  const a = id.slice(4);
+  const story = w.driver.story;
+  if (a === 'accuse') return COMMON.accuse.text;
+  if (a.startsWith('callout:')) {
+    const f = story?.facts.find((x) => x.id === a.slice(8));
+    const def = w.incident.story?.facts.find((x) => x.id === f?.id);
+    return story && f ? storyText(story, def?.callout ?? "That's not what this says.", f) : '';
+  }
+  const q = questionById(w, a);
+  return story && q ? storyText(story, q.text) : '';
+}
+
+/** Story questions not asked yet that can be asked now, in the call's order. */
+function openQuestions(w: World): string[] {
+  const d = w.driver;
+  if (!d.story) return [];
+  return questionsFor(w)
+    .filter((q) => !d.askedQ.includes(q.id) && (q.needs ?? []).every((n) => d.askedQ.includes(n)))
+    .map((q) => q.id);
+}
+
+/** Story lines for the Talk page: every question still open, call-outs, and "are you lying?". */
+function storyLinesNow(w: World): LineId[] {
+  const d = w.driver;
+  if (!d.story || !TALKABLE.includes(d.state)) return [];
+  const out: LineId[] = callOuts(w).map((f) => `ask:callout:${f.id}` as const);
+  for (const id of openQuestions(w)) out.push(`ask:${id}`);
+  if (d.story.facts.some((f) => f.said)) out.push('ask:accuse');
+  return out;
+}
 /** Radio calls offered on the wheel for this call. */
 export const radioFor = (w: World): readonly RadioId[] => w.incident.radio ?? RADIO;
 
@@ -132,6 +193,8 @@ function visibleCuesNow(w: World): string[] {
   if (d.state === 'flee') out.push('running');
   if (d.state === 'cuffed') out.push('cuffed');
   if (d.state === 'down') out.push(d.hp > 0 ? 'injured' : 'not moving');
+  // A tell, for as long as it shows: the officer reads it, never the hidden truth.
+  if (d.tell) out.push(TELL_CUE[d.tell.kind]);
   if (d.state !== 'down' && d.state !== 'cuffed' && d.state !== 'tased') {
     if (m.panic > 60) out.push('panicking');
     else if (m.anger > 55) out.push('agitated');
@@ -141,7 +204,16 @@ function visibleCuesNow(w: World): string[] {
 }
 
 /** Lines that just became worth saying because of what the person answered (gone after a few seconds). */
-function followUpsNow(w: World): CommandId[] {
+function followUpsNow(w: World): LineId[] {
+  const d = w.driver;
+  const story: LineId[] =
+    d.story && w.t < d.followQUntil
+      ? d.followQ.filter((id) => !d.askedQ.includes(id)).map((id) => `ask:${id}` as const)
+      : [];
+  return [...story, ...fixedFollowUps(w)];
+}
+
+function fixedFollowUps(w: World): CommandId[] {
   if (w.t >= w.proc.followUntil) return [];
   const talk = talkFor(w);
   const radio = radioFor(w);
@@ -153,13 +225,16 @@ function followUpsNow(w: World): CommandId[] {
   });
 }
 
-/** States where the driver is calm enough to be asked something. */
-const TALKABLE: DriverState[] = ['in_car', 'standing', 'hands_up', 'kneeling', 'prone', 'cuffed'];
-
 /** The question worth asking next: calm them first if they look worked up, else the first one not yet asked. */
-function nextQuestion(w: World): TalkId | null {
+function nextQuestion(w: World): LineId | null {
   const d = w.driver;
   if (!TALKABLE.includes(d.state)) return null;
+  if (d.story) {
+    const worked = d.mood.anger > 55 || d.mood.panic > 60;
+    if (worked && talkFor(w).includes('calm') && !w.proc.asked.includes('calm')) return 'calm';
+    const q = openQuestions(w)[0];
+    if (q) return `ask:${q}`;
+  }
   const talk = talkFor(w);
   const worked = d.mood.anger > 55 || d.mood.panic > 60;
   if (worked && talk.includes('calm')) return 'calm';
@@ -170,10 +245,10 @@ function nextQuestion(w: World): TalkId | null {
  * The short list under the crosshair (at most 4): the best line first (what a tap of Q says),
  * then anything the last answer opened up, then what else fits the moment. Scrolling picks one.
  */
-function quickLinesNow(w: World): CommandId[] {
-  const out: CommandId[] = [];
-  const add = (id: CommandId | null) => {
-    if (id && out.length < 4 && !out.includes(id) && commandEnabled(w, id)) out.push(id);
+function quickLinesNow(w: World): LineId[] {
+  const out: LineId[] = [];
+  const add = (id: LineId | null) => {
+    if (id && out.length < 4 && !out.includes(id) && (isAsk(id) || commandEnabled(w, id))) out.push(id);
   };
   if (!w.officer.alive) return out;
   add(smartDefault(w));
@@ -181,7 +256,11 @@ function quickLinesNow(w: World): CommandId[] {
     CIV_ORDERS.forEach(add);
     return out;
   }
+  // A lie the evidence just caught out is the most interesting thing to say.
+  if (TALKABLE.includes(w.driver.state)) callOuts(w).forEach((f) => add(`ask:callout:${f.id}`));
   followUps(w).forEach(add);
+  // They just gave something away: press them.
+  if (w.driver.tell && w.driver.story?.facts.some((f) => f.said)) add('ask:accuse');
   if (canCuff(w)) add('cuff');
   if (canSearch(w)) add('search');
   add(nextQuestion(w));
@@ -214,12 +293,27 @@ export function visibleCues(w: World): string[] {
   return asSuspect(w, targetSuspect(w), () => visibleCuesNow(w));
 }
 
+/** storyLines, for the suspect the officer is facing on a call with more than one. */
+export function storyLines(w: World): LineId[] {
+  return asSuspect(w, targetSuspect(w), () => storyLinesNow(w));
+}
+
 /** followUps, for the suspect the officer is facing on a call with more than one. */
-export function followUps(w: World): CommandId[] {
+export function followUps(w: World): LineId[] {
   return asSuspect(w, targetSuspect(w), () => followUpsNow(w));
 }
 
 /** quickLines, for the suspect the officer is facing on a call with more than one. */
-export function quickLines(w: World): CommandId[] {
+export function quickLines(w: World): LineId[] {
   return asSuspect(w, targetSuspect(w), () => quickLinesNow(w));
+}
+
+/** The short label for a quick-list or Talk-page line, about the suspect the officer is facing. */
+export function lineLabel(w: World, id: LineId): string {
+  return asSuspect(w, targetSuspect(w), () => lineLabelNow(w, id));
+}
+
+/** What the officer would say for a line, about the suspect the officer is facing. */
+export function lineText(w: World, id: LineId): string {
+  return asSuspect(w, targetSuspect(w), () => lineTextNow(w, id));
 }

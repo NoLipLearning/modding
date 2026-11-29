@@ -29,6 +29,8 @@ function marker(e: SimEvent): Marker | null {
   switch (e.type) {
     case 'cmd':
       return e.group === 'radio' ? null : { t: e.t, kind: 'command', label: `Command: ${e.text}` };
+    case 'caught':
+      return { t: e.t, kind: 'command', label: `Caught lying: ${e.label.toLowerCase()}` };
     case 'reach':
       return { t: e.t, kind: 'reveal', label: 'Reaches' };
     case 'reveal':
@@ -65,6 +67,7 @@ export function buildTimeline(rec: Recording): { markers: Marker[]; chapters: Ch
   const contact = firstOf(
     (e) =>
       (e.type === 'cmd' && e.group !== 'radio') ||
+      e.type === 'ask' ||
       (e.type === 'speak' && e.who !== 'dispatch') ||
       e.type === 'exit',
   );

@@ -51,13 +51,14 @@ test('the Talk sub-wheel opens from the top wheel and asks a question', async ({
   await expect.poll(() => page.evaluate(() => window.__ci.wheel().page), frames).toBe('talk');
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'test-results/wheel-talk.png' });
-  await page.keyboard.press('Digit2');
+  // The suspect's own questions come first on the Talk page (docs/dialogue.md).
+  await page.keyboard.press('Digit1');
   await page.keyboard.up('KeyT');
   await expect
     .poll(
       () =>
         page.evaluate(() =>
-          window.__ci.world().events.some((e) => e.type === 'cmd' && (e as { id?: string }).id === 'weapons'),
+          window.__ci.world().events.some((e) => e.type === 'ask' && (e as { id?: string }).id === 'license'),
         ),
       frames,
     )
@@ -124,7 +125,13 @@ test('scrolling picks another quick line, and tapping T says it', async ({ page,
       () =>
         page.evaluate(
           (id) =>
-            window.__ci.world().events.some((e) => e.type === 'cmd' && (e as { id?: string }).id === id),
+            window.__ci
+              .world()
+              .events.some(
+                (e) =>
+                  (e.type === 'cmd' && (e as { id?: string }).id === id) ||
+                  (e.type === 'ask' && `ask:${(e as { id?: string }).id}` === id),
+              ),
           second,
         ),
       frames,

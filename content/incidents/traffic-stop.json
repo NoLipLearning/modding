@@ -207,6 +207,211 @@
       ]
     }
   ],
+  "story": {
+    "known": ["plate"],
+    "vars": {
+      "alias": ["Mark Cole", "Jay Hollis", "Darnell Price", "Mike Stevens", "Tony Reyes"],
+      "from": [
+        "work",
+        "my girlfriend's place",
+        "the casino off Route 9",
+        "my cousin's birthday thing",
+        "the gym. At two in the morning. Don't ask."
+      ],
+      "going": ["home", "to my mom's", "to get tacos", "nowhere special"]
+    },
+    "cast": [
+      {
+        "weight": {
+          "fight": 1.2,
+          "comply": 0.4,
+          "flee": 0.8
+        },
+        "vars": {
+          "name": ["Marcus Hale"],
+          "car": ["mine"],
+          "stash": ["a baggie of pills"],
+          "found": ["Baggie of pills in his jacket"],
+          "drank": ["a couple beers", "three beers. Four. Small ones."],
+          "smell": ["Smells of beer"]
+        },
+        "lies": {
+          "name": {
+            "fight": 0.85,
+            "comply": 0.35,
+            "flee": 0.8
+          },
+          "car": {
+            "fight": 0.3,
+            "comply": 0.1,
+            "flee": 0.4
+          }
+        }
+      },
+      {
+        "weight": {
+          "fight": 1.8,
+          "comply": 0.6,
+          "flee": 1.2
+        },
+        "vars": {
+          "name": ["Marcus Hale"],
+          "car": ["mine"],
+          "stash": ["a baggie of pills"],
+          "found": ["Baggie of pills in his jacket"],
+          "drank": ["nothing"],
+          "smell": [""]
+        },
+        "lies": {
+          "name": {
+            "fight": 0.85,
+            "comply": 0.35,
+            "flee": 0.8
+          },
+          "car": {
+            "fight": 0.3,
+            "comply": 0.1,
+            "flee": 0.4
+          }
+        }
+      },
+      {
+        "weight": {
+          "fight": 0.4,
+          "comply": 1.2,
+          "flee": 0.8
+        },
+        "vars": {
+          "name": ["Devon Hale"],
+          "car": ["my cousin Marcus's"],
+          "stash": ["nothing"],
+          "found": [""],
+          "drank": ["a couple beers", "three beers. Four. Small ones."],
+          "smell": ["Smells of beer"]
+        },
+        "lies": {
+          "name": {
+            "fight": 0,
+            "comply": 0,
+            "flee": 0
+          },
+          "car": {
+            "fight": 0,
+            "comply": 0,
+            "flee": 0
+          }
+        }
+      },
+      {
+        "weight": {
+          "fight": 0.6,
+          "comply": 1.8,
+          "flee": 1.2
+        },
+        "vars": {
+          "name": ["Devon Hale"],
+          "car": ["my cousin Marcus's"],
+          "stash": ["nothing"],
+          "found": [""],
+          "drank": ["nothing"],
+          "smell": [""]
+        },
+        "lies": {
+          "name": {
+            "fight": 0,
+            "comply": 0,
+            "flee": 0
+          },
+          "car": {
+            "fight": 0,
+            "comply": 0,
+            "flee": 0
+          }
+        }
+      }
+    ],
+    "facts": [
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{name}",
+        "lie": ["{alias}"],
+        "evidence": {
+          "license": "{name}",
+          "search": "ID in his wallet: {name}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": [
+          "Fine. It's {truth}. Happy?",
+          "...Yeah. Okay. It's {truth}.",
+          "It's {truth}. I panicked, man."
+        ]
+      },
+      {
+        "id": "car",
+        "label": "Whose car",
+        "truth": "{car}",
+        "lie": ["mine", "my girl's", "a friend's"],
+        "evidence": {
+          "plate": "Registered to Marcus Hale"
+        },
+        "callout": "This car's registered to Marcus Hale. So whose is it really?",
+        "confess": ["Okay, it's {truth}. I just didn't want trouble.", "Alright. It's {truth}."]
+      },
+      {
+        "id": "from",
+        "label": "Coming from",
+        "truth": "{from}",
+        "lie": ["work", "home", "church"],
+        "lieOdds": {
+          "fight": 0.4,
+          "comply": 0.15,
+          "flee": 0.4
+        }
+      },
+      {
+        "id": "going",
+        "label": "Headed",
+        "truth": "{going}"
+      },
+      {
+        "id": "drinking",
+        "label": "Drinking",
+        "truth": "{drank}",
+        "lie": ["nothing"],
+        "lieOdds": {
+          "fight": 0.7,
+          "comply": 0.5,
+          "flee": 0.7
+        },
+        "evidence": {
+          "near": "{smell}"
+        },
+        "callout": "I can smell it on you. How much have you had?",
+        "confess": ["Okay. {truth}. But I'm fine to drive. Mostly.", "{truth}. It was a long day, man."]
+      },
+      {
+        "id": "stash",
+        "label": "In the car",
+        "truth": "{stash}",
+        "lie": ["nothing"],
+        "lieOdds": {
+          "fight": 0.9,
+          "comply": 0.6,
+          "flee": 0.95
+        },
+        "evidence": {
+          "search": "{found}"
+        },
+        "callout": "Nothing, huh? Then what's this in your jacket?",
+        "confess": [
+          "That's... not mine. Okay, it's mine.",
+          "Those are for my back. Prescription. From a guy."
+        ]
+      }
+    ],
+    "questions": []
+  },
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 25th, at approximately 2:14 a.m., an officer conducted a traffic stop on a gray sedan on Route 9. Dispatch advised that the registered owner had an active warrant for aggravated assault. The following video was captured by the officer's body-worn camera. It contains graphic content.",
   "place": "Route 9",
   "commandText": {

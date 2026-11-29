@@ -1,0 +1,91 @@
+{
+  "questions": [
+    {
+      "id": "license",
+      "label": "License",
+      "text": "License and registration, please.",
+      "gives": "license",
+      "truth": ["Yeah, here.", "Here you go.", "Sure. Here.", "It's a terrible photo. Don't judge me."],
+      "lie": ["I, uh... left it at home.", "Don't have it on me.", "My wallet's at my girl's place."],
+      "opens": ["name", "car"]
+    },
+    {
+      "id": "name",
+      "label": "Name?",
+      "text": "What's your name?",
+      "fact": "name",
+      "truth": ["{claim}.", "It's {claim}.", "{claim}. Why?"],
+      "lie": ["{claim}.", "It's... {claim}.", "{claim}. Like it says. Or would say."],
+      "opens": ["from"]
+    },
+    {
+      "id": "car",
+      "label": "Whose car?",
+      "text": "Whose car is this?",
+      "fact": "car",
+      "truth": ["It's {claim}.", "{claim}. Why?"],
+      "lie": ["It's {claim}.", "{claim}. Obviously."]
+    },
+    {
+      "id": "from",
+      "label": "Coming from?",
+      "text": "Where are you coming from tonight?",
+      "fact": "from",
+      "truth": ["Just coming from {claim}.", "{claim}.", "{claim}. Long night."],
+      "lie": ["From {claim}.", "{claim}. Yeah. {claim}."],
+      "opens": ["drinking", "going"]
+    },
+    {
+      "id": "going",
+      "label": "Headed where?",
+      "text": "Where are you headed?",
+      "fact": "going",
+      "truth": ["{claim}.", "Heading {claim}."],
+      "lie": ["{claim}. Straight {claim}.", "Uh, {claim}."]
+    },
+    {
+      "id": "drinking",
+      "label": "Been drinking?",
+      "text": "Have you had anything to drink tonight?",
+      "fact": "drinking",
+      "truth": ["{claim}, officer.", "Honestly? {claim}.", "{claim}. I know my limits."],
+      "lie": [
+        "{claim}, officer.",
+        "{claim}. I don't even like the taste.",
+        "{claim}. Smell my breath. Actually, don't."
+      ]
+    },
+    {
+      "id": "stash",
+      "label": "Anything in the car?",
+      "text": "Anything in the car or on you I should know about?",
+      "fact": "stash",
+      "truth": ["{claim}.", "Uh, {claim}. That's it."],
+      "lie": ["{claim}. Nothing at all.", "{claim}. Search me. Wait, no. Don't."]
+    }
+  ],
+  "lines": {
+    "hesitate": ["Uh...", "Um...", "Well...", "Hm..."],
+    "overshare": [
+      "I swear. Ask anybody.",
+      "I'm a very honest person, officer. Like, famously.",
+      "You can call my mom. Actually, don't call my mom.",
+      "I go to church. Sometimes. On the big ones."
+    ],
+    "accuseLiar": ["Okay. Okay, look...", "Alright, man. Alright."],
+    "accuseHonest": [
+      "Lying? I just told you the truth, man.",
+      "Wow. Okay. Great job, officer.",
+      "Why would I lie about that?",
+      "Is this how you talk to everybody?"
+    ],
+    "accuseDenies": ["I'm not lying! Why would I lie?", "Nope. That's the truth.", "Swear on my life, man."],
+    "caughtRun": ["Screw this!", "Nope. Nope, nope, nope.", "I'm out!"],
+    "caughtAngry": [
+      "You calling me a liar? Huh?",
+      "You don't know nothing about me!",
+      "Get out my face, man!"
+    ]
+  },
+  "accuse": { "label": "Are you lying?", "text": "Are you lying to me right now?" }
+}

@@ -20,6 +20,7 @@ export const ACTIONS = [
   ['reload', 'Reload', 'KeyR'],
   ['codeFour', 'Code 4, scene clear', 'KeyZ'],
   ['answer', 'Answer dispatch', 'KeyY'],
+  ['notes', 'Notebook', 'KeyJ'],
 ] as const;
 
 export type Action = (typeof ACTIONS)[number][0];
