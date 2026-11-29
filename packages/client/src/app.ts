@@ -434,6 +434,8 @@ export function createApp(screen: HTMLCanvasElement) {
       clips: () => clipStats(),
       sounds: () => sampleStats(),
       perf: () => ({ avgMs: governor.avgMs, quality: shownPreset }),
+      /** Shader programs built so far: a jump mid-call means a frame stalled to compile. */
+      programs: () => renderer.gl.info.programs?.length ?? 0,
       save: () => save,
       video: () => video.info(),
       /** The Patrol Shift under way (or just finished), if any. */

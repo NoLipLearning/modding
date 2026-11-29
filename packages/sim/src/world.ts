@@ -11,7 +11,7 @@ import {
 import { DEFAULT_EQUIPMENT } from './equipment';
 import { createRng } from './rng';
 import { OFFICER_RADIUS, updateOfficerMovement } from './player';
-import { walkable } from './nav';
+import { navGrid, walkable } from './nav';
 import { POSES } from './skeleton';
 import { updateDriver } from './driver/ai';
 import { MOOD_START, updateMood } from './driver/mood';
@@ -164,6 +164,9 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   // A story mission can bring its own sky (a daytime call on the night map).
   const lv = incident.env && !opts.patrol && !opts.inShift ? { ...onSite, env: incident.env } : onSite;
   const at = { level: lv, site };
+  // The walking grid for this call's level, built now while the call loads rather than the first
+  // time someone walks somewhere (which stalled a frame mid-call).
+  navGrid(lv);
   const locks = incident.lockedDoors ?? [];
   const onFoot = !!incident.roles.driver.onFoot;
   const world: World = {
