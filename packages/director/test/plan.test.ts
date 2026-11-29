@@ -1,7 +1,16 @@
 import { describe, expect, test } from 'vitest';
 import { computeReview, emptyInput, step, toRecording, type Recording, type World } from '@ci/sim';
 import { aimAtDriver, incident, makeWorld, run, runUntil } from '../../sim/test/helpers';
-import { buildPlan, pick, sceneOf, speechSeconds, speedAt } from '../src/index';
+import {
+  buildPlan,
+  CUT_TARGET_S,
+  cutFootage,
+  pick,
+  sceneOf,
+  skipAt,
+  speechSeconds,
+  speedAt,
+} from '../src/index';
 
 function scripted(intent: 'fight' | 'comply', shoot: boolean): World {
   const w = makeWorld({ driverMode: intent, seed: 3 });
@@ -151,5 +160,41 @@ describe('mission 2 narration', () => {
     expect(plan.freezes.map((f) => f.text).join(' ')).not.toMatch(/driver|vehicle/i);
     expect(plan.summary).toContain('A kitchen knife was recovered.');
     expect(plan.clock).toBe('23:40:12');
+  });
+});
+
+describe('highlight cut', () => {
+  /** Four minutes of a calm stop: a question or an order every ten seconds, then an arrest. */
+  function longTalk(): World {
+    const w = makeWorld({ driverMode: 'comply', seed: 5 });
+    w.officer.pos = { x: -2.6, y: 0, z: 3.5 };
+    w.driver.exitAt = 0;
+    w.driver.beatAt = 1e9;
+    runUntil(w, (x) => x.driver.state === 'standing', 5);
+    const lines = ['license', 'name', 'car', 'from', 'going', 'drinking', 'stash'];
+    for (let i = 0; i < 24; i++) {
+      step(w, { ...emptyInput(w), ...(i % 3 ? { ask: lines[i % lines.length]! } : { command: 'calm' }) });
+      run(w, 10);
+    }
+    step(w, { ...emptyInput(w), command: 'hands' });
+    run(w, 3);
+    return w;
+  }
+
+  test('a long, talky call is cut down to about a minute of footage', () => {
+    const w = longTalk();
+    const plan = planFor(w);
+    expect(plan.duration).toBeGreaterThan(200);
+    expect(plan.skips.length).toBeGreaterThan(0);
+    expect(cutFootage(plan)).toBeLessThanOrEqual(CUT_TARGET_S + 15);
+    // It still opens on the arrival and ends on the last moment.
+    expect(skipAt(plan, 1)).toBeUndefined();
+    expect(skipAt(plan, plan.duration - 1)).toBeUndefined();
+  });
+
+  test('action and freeze frames are never cut', () => {
+    const plan = planFor(scripted('fight', true));
+    for (const f of plan.freezes) expect(skipAt(plan, f.t), f.label).toBeUndefined();
+    for (const s of plan.shots) expect(skipAt(plan, s.t)).toBeUndefined();
   });
 });

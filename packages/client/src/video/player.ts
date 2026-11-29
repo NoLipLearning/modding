@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildPlan, slowExtra, speedAt, type Freeze, type VideoPlan } from '@ci/director';
+import { buildPlan, skipAt, slowExtra, speedAt, type Freeze, type VideoPlan } from '@ci/director';
 import { POSES, type Frame, type Recording, type Review } from '@ci/sim';
 import { siteLevel, type SimEvent } from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
@@ -64,6 +64,8 @@ export function createVideoPlayer(d: VideoDeps) {
   let di = 0;
   let ei = 0;
   let paused = false;
+  /** The last jump cut: how much was skipped, and the footage time it landed on. */
+  let jumped: { by: number; at: number } | null = null;
   let orbitT = 0;
   let captions: Caption[] = [];
   let lastHit = -99;
@@ -201,6 +203,7 @@ export function createVideoPlayer(d: VideoDeps) {
   function seek(to: number): void {
     if (!rec || !plan) return;
     t = Math.max(0, Math.min(plan.duration, to));
+    jumped = null;
     phase = 'play';
     phaseT = 0;
     frozen = null;
@@ -216,6 +219,20 @@ export function createVideoPlayer(d: VideoDeps) {
     if (vi < 0) vi = plan.voiceovers.length;
     settleRig();
     stopSpeech();
+  }
+
+  /**
+   * The highlight cut jumps over a quiet stretch: no sounds or captions from it, narration about it
+   * skipped, and a "time skip" card on screen for a moment.
+   */
+  function jumpCut(to: number): void {
+    if (!plan) return;
+    jumped = { by: to - t, at: to };
+    applyUpTo(to, false);
+    t = to;
+    while (vi < plan.voiceovers.length && plan.voiceovers[vi]!.t <= t) vi++;
+    while (fi < plan.freezes.length && plan.freezes[fi]!.t < t) fi++;
+    settleRig();
   }
 
   /** Leaves the title card for the dispatch call (or straight to the footage when there was none). */
@@ -327,6 +344,8 @@ export function createVideoPlayer(d: VideoDeps) {
       if (frozen.el >= frozen.f.hold) frozen = null;
       return;
     }
+    const skip = skipAt(plan, t);
+    if (skip) return jumpCut(skip[1]);
     const speed = speedAt(plan, t);
     let t1 = Math.min(plan.duration, t + dt * speed);
     const nf = plan.freezes[fi];
@@ -454,6 +473,7 @@ export function createVideoPlayer(d: VideoDeps) {
       t,
       speed: speedAt(plan, t),
       paused,
+      ...(jumped && t - jumped.at < 1.6 ? { jumped: jumped.by } : {}),
       frozen: frozen?.f ?? null,
       frozenEl: frozen?.el ?? 0,
       orbit,
