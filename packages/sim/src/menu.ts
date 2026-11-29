@@ -53,7 +53,12 @@ export const radioFor = (w: World): readonly RadioId[] => w.incident.radio ?? RA
 /** Orders shown on the top wheel right now (at most 5, leaving room for Talk / Restrain / Radio). */
 function availableOrdersNow(w: World): OrderId[] {
   if (commandTarget(w).kind === 'civilian') return [...CIV_ORDERS];
-  return ORDERS[w.driver.state].slice(0, 5);
+  const d = w.driver;
+  // Once his back is turned, "Turn around" makes way for "Walk back".
+  const list = d.facingAway
+    ? ORDERS[d.state].map((id) => (id === 'turn' ? 'walkback' : id))
+    : ORDERS[d.state];
+  return [...new Set(list)].slice(0, 5);
 }
 
 /** Orders for a bystander you're facing. */

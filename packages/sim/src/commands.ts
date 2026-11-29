@@ -1,5 +1,13 @@
 import { dist2d, type CommandGroup, type CommandId, type OrderId } from '@ci/shared';
-import { aimedAtDriver, driverSay, dropGun, dropPhone, setState, startExit } from './driver/actions';
+import {
+  aimedAtDriver,
+  driverSay,
+  dropGun,
+  dropPhone,
+  setState,
+  startExit,
+  WALKBACK_STOP,
+} from './driver/actions';
 import { freshLine } from './driver/lines';
 import { aggression, bump, moodFactor, SUBMITTING } from './driver/mood';
 import { fireTwist, hasTwist } from './driver/twists';
@@ -176,8 +184,13 @@ export function issueCommand(world: World, id: CommandId): void {
     case 'turn':
     case 'walkback':
       d.compliance += 8 * factor;
-      if (st === 'hands_up' || st === 'standing')
+      if (st !== 'hands_up' && st !== 'standing') break;
+      if (d.compliance >= (id === 'turn' ? 35 : 40)) {
+        // Walking back is done with his back to you, so it turns him around too.
+        d.facingAway = true;
+        if (id === 'walkback') d.walkBack = dist2d(d.pos, world.officer.pos) > WALKBACK_STOP;
         driverSay(world, id === 'turn' ? "Alright, I'm turning." : "Okay, I'm coming back.", true);
+      } else driverSay(world, id === 'turn' ? 'Why? What for?' : "I'm not walking anywhere, man.", true);
       break;
     case 'knees':
     case 'ground':

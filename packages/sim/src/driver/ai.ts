@@ -4,7 +4,7 @@ import { POSES } from '../skeleton';
 import { endMission, radio } from '../mission';
 import { DT, type DriverState, type World } from '../types';
 import { freshLine } from './lines';
-import { aimedAtDriver, driverSay, dropPhone, setState, startExit } from './actions';
+import { aimedAtDriver, driverSay, dropPhone, setState, startExit, WALKBACK_STOP } from './actions';
 import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
 import { fireTwist } from './twists';
 import { findPath } from '../nav';
@@ -354,6 +354,23 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     case 'cuffed':
       target = POSES.cuffed;
       break;
+  }
+  if (d.state === 'hands_up' || d.state === 'standing') {
+    if (d.facingAway && !waiting) {
+      // Back to the officer. Walking back, he backs up to them (slowly, hands where they can be seen).
+      yawT = wrapAngle(faceYaw + Math.PI);
+      yawRate = 4;
+      if (d.walkBack && dist > WALKBACK_STOP) chase(world, o.pos, 0.75);
+      else if (d.walkBack) {
+        d.walkBack = false;
+        d.path = [];
+        driverSay(world, "Okay. I'm here.", true);
+      }
+    }
+  } else if (d.state !== 'kneeling' && d.state !== 'prone' && d.state !== 'cuffed') {
+    // Reaching, armed, running, down: he has turned to face things again.
+    d.facingAway = false;
+    d.walkBack = false;
   }
   if (d.state !== 'in_car' && d.state !== 'exiting') checkBeat(world);
   if (d.ragdoll) {
