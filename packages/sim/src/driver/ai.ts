@@ -9,6 +9,8 @@ import { brawl } from './brawl';
 import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
 import { fireTwist } from './twists';
 import { lineOfSight } from '../raycast';
+import { onGurney } from '../ems';
+import { emsCared } from '../emsPatient';
 
 export type DriverHooks = { fire(world: World): void; stab(world: World): void };
 
@@ -92,11 +94,11 @@ function waitingForOfficer(world: World, dist: number): boolean {
 function slumped(world: World): void {
   const d = world.driver;
   if (d.slump === 'overdose') {
-    if (d.aided && d.reviveAt > 0 && world.t >= d.reviveAt) {
+    if ((d.aided || emsCared(world)) && d.reviveAt > 0 && world.t >= d.reviveAt) {
       revive(world);
       return;
     }
-    if (!d.aided && d.hp > 0) {
+    if (!d.aided && !emsCared(world) && d.hp > 0) {
       d.hp -= DT * 0.25;
       if (d.hp <= 0 && !d.bledOut) {
         d.bledOut = true;
@@ -159,6 +161,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   d.prevPose = d.pose.slice();
   d.prevPos = { ...d.pos };
   d.prevYaw = d.yaw;
+  // On the gurney (or in the ambulance): the medics move him now.
+  if (world.si === 0 && onGurney(world, 'driver')) return;
   d.t += DT;
   d.flinch = Math.max(0, d.flinch - DT);
   const dist = dist2d(o.pos, d.pos);
@@ -362,7 +366,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       poseRate = 6;
       if (world.incident.roles.driver.startsDown && !d.aided && dist < 6 && world.rng.next() < DT * 0.08)
         driverSay(world, freshLine(world, 'agit'));
-      if (d.hp > 0 && !d.aided) {
+      if (d.hp > 0 && !d.aided && !emsCared(world)) {
         d.hp -= DT * (world.incident.roles.driver.startsDown ? 0.2 : 0.8);
         if (d.hp <= 0 && !d.bledOut) {
           d.bledOut = true;

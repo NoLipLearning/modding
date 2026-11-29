@@ -326,7 +326,7 @@ function closeCall(shift: Shift): void {
   // The backup officer and his car stay at the scene.
   w.officers.forEach((o, i) => !o.ai && shift.patrol.officers[i] && carry(o, shift.patrol.officers[i]));
   const traffic = shift.patrol.cars.filter((car) => car.ai);
-  const ours = w.cars.filter((car) => car.id !== BACKUP_CAR);
+  const ours = w.cars.filter((car) => car.id !== BACKUP_CAR && !car.ambulance);
   if (ours.length) shift.patrol.cars = [...ours, ...traffic];
   else {
     // Back from a roadside stop: the unit's car is where the scene's patrol car stood.

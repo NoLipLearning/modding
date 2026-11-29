@@ -91,6 +91,7 @@ export function recordFrame(world: World): void {
             speed: c.speed,
             police: c.police,
             ...(c.color !== undefined ? { color: c.color } : {}),
+            ...(c.ambulance ? { ambulance: true } : {}),
           })),
         }
       : {}),
@@ -104,6 +105,18 @@ export function recordFrame(world: World): void {
       phone: c.phoneOut,
       gone: c.state === 'gone',
     })),
+    ...(world.ems && world.ems.medics.length
+      ? {
+          ems: {
+            medics: world.ems.medics
+              .filter((m) => !m.gone)
+              .map((m) => ({ pos: { ...m.pos }, yaw: m.yaw, pose: m.pose.slice() })),
+            gurney: world.ems.gurney.visible
+              ? { pos: { ...world.ems.gurney.pos }, yaw: world.ems.gurney.yaw }
+              : null,
+          },
+        }
+      : {}),
   });
 }
 

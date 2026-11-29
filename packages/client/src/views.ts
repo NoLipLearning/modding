@@ -4,6 +4,7 @@ import { buildLevelView, type LevelView } from './render/levelView';
 import { createHumanView, type HumanView } from './render/humanView';
 import { createFlashLights, type FlashLights } from './render/lights';
 import { createCarViews } from './render/carViews';
+import { buildGurney } from './render/ambulance';
 import { createCharacterRig, loadCharacterAssets } from './render/character';
 import type { CivilianDef, Level } from '@ci/shared';
 
@@ -114,6 +115,14 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     { skin: 0x9a6a4a, top: 0xb8b4a8, bottom: 0x24262c, hair: 0x1a1410 },
     { skin: 0xc59374, top: 0x5a2a5a, bottom: 0x3a3226, hair: 0x2a2018 },
   ];
+  /** The ambulance crew (box people in navy, so they read as medics) and their gurney. */
+  const medics: HumanView[] = [];
+  const MEDIC_LOOKS = [
+    { skin: 0xc59374, top: 0x26375a, bottom: 0x1b1f27, hair: 0x2a2018, gloves: true },
+    { skin: 0x7a5038, top: 0x26375a, bottom: 0x1b1f27, hair: 0x0f0c0a, gloves: true },
+  ];
+  const gurney = buildGurney(scene);
+  gurney.visible = false;
   let mates: (HumanView | null)[] = [];
   let mateKey = '';
   let civDefs: readonly CivilianDef[] = [];
@@ -256,6 +265,27 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         if (g) g.rotation.y = (levelData.doors?.[i]?.rotY ?? 0) + a;
       });
       cars.apply(f.cars, f.t);
+      const crew = f.ems?.medics ?? [];
+      while (medics.length < crew.length) {
+        const h = createHumanView(MEDIC_LOOKS[medics.length % MEDIC_LOOKS.length]!, scene);
+        h.gun.visible = h.phone.visible = h.knife.visible = false;
+        medics.push(h);
+      }
+      medics.forEach((h, i) => {
+        const m = crew[i];
+        h.root.visible = !!m;
+        if (!m) return;
+        h.root.position.set(m.pos.x, 0, m.pos.z);
+        h.root.rotation.set(0, m.yaw, 0);
+        h.applyPose(m.pose);
+        h.update(f.t);
+      });
+      const gy = f.ems?.gurney;
+      gurney.visible = !!gy;
+      if (gy) {
+        gurney.position.set(gy.pos.x, 0, gy.pos.z);
+        gurney.rotation.set(0, gy.yaw, 0);
+      }
       const ws = f.walkers ?? [];
       while (walkers.length > ws.length) scene.remove(walkers.pop()!.root);
       while (walkers.length < ws.length) {

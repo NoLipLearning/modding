@@ -9,7 +9,7 @@ export type Hit =
   | { kind: 'officer' }
   | null;
 
-export type Who = 'dispatch' | 'officer' | 'driver' | 'civilian';
+export type Who = 'dispatch' | 'officer' | 'driver' | 'civilian' | 'medic';
 /** Orders the officer can shout. */
 export type OrderId =
   | 'out'
@@ -92,6 +92,18 @@ export type SimEvent =
   | E<'brawlHit', { by: string; id: string }>
   /** An overdose brought round (Narcan): he comes to. */
   | E<'revived'>
+  /** The ambulance is on scene (it pulled up, or its medics walked in). */
+  | E<'emsArrived'>
+  /**
+   * The medics have seen their patient (`patient`: 'driver' or a civilian's id) and what they made
+   * of it: taking him to hospital, patched up and left, brought round with Narcan, beyond help, or
+   * nothing wrong with him.
+   */
+  | E<'emsTreat', { patient: string; outcome: 'transport' | 'release' | 'narcan' | 'dead' | 'fine' }>
+  /** The patient is on the gurney and in the ambulance. */
+  | E<'emsTransport', { patient: string }>
+  /** The ambulance has gone. */
+  | E<'emsLeft'>
   | E<'door', { id: string; open: boolean; how?: 'peek' | 'kick' }>
   | E<'doorLocked', { id: string }>
   | E<'roomCleared', { id: string; name: string }>
@@ -161,6 +173,10 @@ export const SIM_EVENT_TYPES = [
   'civilianLeft',
   'brawlHit',
   'revived',
+  'emsArrived',
+  'emsTreat',
+  'emsTransport',
+  'emsLeft',
   'door',
   'doorLocked',
   'roomCleared',

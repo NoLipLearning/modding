@@ -91,5 +91,27 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
           }),
         }
       : {}),
+    ...(a.ems ? { ems: lerpEms(a.ems, b.ems, k) } : {}),
+  };
+}
+
+function lerpEms(a: NonNullable<Frame['ems']>, b: Frame['ems'], k: number): NonNullable<Frame['ems']> {
+  const same = b && b.medics.length === a.medics.length;
+  return {
+    medics: a.medics.map((m, j) => {
+      const n = same ? b.medics[j]! : m;
+      return {
+        pos: lv(m.pos, n.pos, k),
+        yaw: m.yaw + wrapAngle(n.yaw - m.yaw) * k,
+        pose: m.pose.map((v, q) => lerp(v, n.pose[q] ?? v, k)),
+      };
+    }),
+    gurney:
+      a.gurney && b?.gurney
+        ? {
+            pos: lv(a.gurney.pos, b.gurney.pos, k),
+            yaw: a.gurney.yaw + wrapAngle(b.gurney.yaw - a.gurney.yaw) * k,
+          }
+        : a.gurney,
   };
 }

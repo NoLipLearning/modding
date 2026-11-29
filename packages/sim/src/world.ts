@@ -30,6 +30,7 @@ import { updateTraffic, updateWalkers } from './traffic';
 import { createCivilians, updateCivilians } from './civilians/ai';
 import { updateDoors } from './doors';
 import { backupInput, updateBackupArrival } from './backup';
+import { updateEms } from './ems';
 import { asSuspect, nearestSuspect, targetSuspect } from './suspects';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
 
@@ -504,6 +505,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       ),
     ),
   );
+  updateEms(world);
   world.officers.forEach((o, i) => !o.ai && asOfficer(world, i, () => updateRooms(world)));
   updateMission(world);
   recordFrame(world);

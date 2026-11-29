@@ -79,6 +79,9 @@ const ACTION: readonly SimEvent['type'][] = [
   'revived',
   'brawlHit',
   'escaped',
+  'emsArrived',
+  'emsTreat',
+  'emsTransport',
 ];
 /** Talk: in the cut when it leads up to the action, opens the call, or fits the budget. */
 const TALK: readonly SimEvent['type'][] = ['cmd', 'speak', 'radio', 'ask'];
@@ -426,6 +429,24 @@ export function buildPlan(rec: Recording, review: Review, introText: string): Vi
               'The officer requests emergency medical services and begins first aid.',
               'The officer calls for medical help and begins first aid.',
             ]),
+    });
+  const ea = first('emsArrived');
+  if (ea)
+    vo.push({
+      t: ea.t,
+      text: pick(rec.seed, 'ems', [
+        `An ambulance arrives at ${clock(ea.t)}.`,
+        `Paramedics arrive at ${clock(ea.t)}.`,
+      ]),
+    });
+  const et = first('emsTransport');
+  if (et)
+    vo.push({
+      t: et.t,
+      text:
+        et.patient === 'driver'
+          ? `The ${who} is taken to hospital by ambulance.`
+          : 'The injured bystander is taken to hospital by ambulance.',
     });
   const cf = first('cuffed');
   if (cf) {

@@ -14,6 +14,7 @@ import type {
   Vec3,
 } from '@ci/shared';
 import type { Ragdoll } from './ragdoll/body';
+import type { EmsCall } from './ems';
 import type { Rng } from './rng';
 import type { RoomState } from './rooms';
 import type { BackupBrain, BackupCall } from './backup';
@@ -323,6 +324,7 @@ export type Frame = {
     speed: number;
     police: boolean;
     color?: number;
+    ambulance?: boolean;
   }[];
   /** Pedestrians (patrol map only). */
   walkers?: { pos: Vec3; yaw: number; phase: number }[];
@@ -347,6 +349,8 @@ export type Frame = {
   civilians?: { pos: Vec3; yaw: number; pose: number[]; phone: boolean; gone: boolean }[];
   /** Extra suspects, same order as `world.extras` (missing when the call has none). */
   extras?: Frame['driver'][];
+  /** The ambulance crew on scene and their gurney (missing until they arrive). */
+  ems?: { medics: { pos: Vec3; yaw: number; pose: number[] }[]; gurney: { pos: Vec3; yaw: number } | null };
 };
 
 /** A drivable car (see `vehicle.ts`). Faces (sin yaw, cos yaw). */
@@ -369,6 +373,8 @@ export type Vehicle = {
   ai?: TrafficAi;
   /** The driver's last pedals and wheel, -1 to 1. */
   input?: { throttle: number; steer: number };
+  /** The ambulance (see `ems.ts`): drawn as one, and driven by its crew through `input`. */
+  ambulance?: boolean;
 };
 
 /** How an ambient car drives (see `traffic.ts`). */
@@ -441,6 +447,8 @@ export type World = {
   rooms: RoomState[];
   /** Backup called on the radio (see `backup.ts`), once it has been. */
   backup?: BackupCall;
+  /** The ambulance called on the radio (see `ems.ts`), once it has been. */
+  ems?: EmsCall;
 };
 
 /** `peek`: cracked open a hand's width. `locked` until kicked. `fast`: swinging from a kick. */

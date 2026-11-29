@@ -47,7 +47,7 @@ describe('welfare check', () => {
     expect(objective(w, 'help')).toBe('done');
     const lines = w.events.flatMap((e) => (e.type === 'radio' ? [e.text] : []));
     expect(lines.some((t) => /12 Alder Court/.test(t))).toBe(true);
-    expect(lines.some((t) => /six minutes/.test(t))).toBe(true);
+    expect(lines.some((t) => /forty-five seconds/.test(t))).toBe(true);
     expect(lines.some((t) => /\{address\}/.test(t))).toBe(false);
   });
 

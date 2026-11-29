@@ -275,7 +275,7 @@
       },
       "do": [
         {
-          "radio": "Unit 12, E.M.S. is five minutes out to {address}. Keep checking his breathing."
+          "radio": "Unit 12, E.M.S. is responding to {address}. Keep checking his breathing."
         }
       ]
     },

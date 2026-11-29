@@ -303,7 +303,7 @@
       },
       "do": [
         {
-          "radio": "Unit 12, E.M.S. is six minutes out to {address}. Stay with him."
+          "radio": "Unit 12, E.M.S. is responding to {address}. Stay with him."
         }
       ]
     },

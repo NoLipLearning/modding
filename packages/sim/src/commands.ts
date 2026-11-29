@@ -15,6 +15,7 @@ import { officerSay, radio } from './mission';
 import { commandTarget } from './civilians/target';
 import { civilianOrder } from './civilians/ai';
 import { requestBackup } from './backup';
+import { requestEms } from './ems';
 import { gainEvidence } from './dialogue/talk';
 import type { World } from './types';
 
@@ -375,7 +376,7 @@ function radioCall(world: World, id: CommandId): void {
       break;
     case 'ems':
       p.emsCalled = true;
-      radio(world, 'Copy, Unit 12. E.M.S. is en route to your location.');
+      requestEms(world);
       break;
     case 'shotsFired':
       radio(

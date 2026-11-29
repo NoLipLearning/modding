@@ -182,7 +182,7 @@ export function planLane(world: World): Lane | null {
 }
 
 /** Where backup walks in from when no car fits: the way into the building, else where you came in. */
-function walkInPoint(world: World): Vec3 {
+export function walkInPoint(world: World): Vec3 {
   for (const name of ['hallExit', 'streetExit'])
     if (pointAt(world, name)) return { ...pointAt(world, name)! };
   return anchorOf(world);
