@@ -3,6 +3,8 @@ import type { Frame } from '@ci/sim';
 import { buildCar, type CarView } from './car';
 
 type Car = NonNullable<Frame['cars']>[number];
+/** Police cars a call can have at once: yours and Unit 14's. */
+const POLICE_CARS = 2;
 type Live = {
   key: string;
   view: CarView;
@@ -21,6 +23,34 @@ export function createCarViews(scene: THREE.Scene) {
   root.name = 'cars';
   scene.add(root);
   let live: Live[] = [];
+
+  type Rig = { red: THREE.PointLight; blue: THREE.PointLight; head: THREE.SpotLight };
+  const lightRig = (): Rig => {
+    const red = new THREE.PointLight(0xff2014, 0, 15, 2);
+    red.position.set(0.3, 1.9, -0.2);
+    const blue = new THREE.PointLight(0x2a50ff, 0, 15, 2);
+    blue.position.set(-0.3, 1.9, -0.2);
+    const head = new THREE.SpotLight(0xfff4e0, 0, 40, 0.5, 0.6, 2);
+    head.position.set(0, 0.8, 2.2);
+    head.target.position.set(0, 0, 14);
+    return { red, blue, head };
+  };
+  /**
+   * Light bars for every police car a call can have (yours and Unit 14's), in the scene from the
+   * start at zero brightness. A light joining the scene mid-call changes the light count, which
+   * makes every material rebuild its shader: the freeze when backup pulled up.
+   */
+  const spare: Rig[] = [];
+  const park = (r: Rig) => {
+    r.red.intensity = r.blue.intensity = r.head.intensity = 0;
+    root.add(r.red, r.blue, r.head, r.head.target);
+    spare.push(r);
+  };
+  for (let i = 0; i < POLICE_CARS; i++) park(lightRig());
+  const drop = (l: Live) => {
+    root.remove(l.view.group);
+    if (l.red && l.blue && l.head) park({ red: l.red, blue: l.blue, head: l.head });
+  };
 
   const keyOf = (c: Car) => (c.police ? 'police' : `car${c.color ?? 0x6e7378}`);
 
@@ -44,14 +74,10 @@ export function createCarViews(scene: THREE.Scene) {
       { color: 0x101216, police: true, headOn: true, plate: 'HC-0012' },
       root,
     );
-    const red = new THREE.PointLight(0xff2014, 0, 15, 2);
-    red.position.set(0.3, 1.9, -0.2);
-    const blue = new THREE.PointLight(0x2a50ff, 0, 15, 2);
-    blue.position.set(-0.3, 1.9, -0.2);
-    const head = new THREE.SpotLight(0xfff4e0, 120, 40, 0.5, 0.6, 2);
-    head.position.set(0, 0.8, 2.2);
-    head.target.position.set(0, 0, 14);
-    view.group.add(red, blue, head, head.target);
+    const rig = spare.pop() ?? lightRig();
+    rig.head.intensity = 120;
+    view.group.add(rig.red, rig.blue, rig.head, rig.head.target);
+    const { red, blue, head } = rig;
     return { key, view, red, blue, head };
   }
 
@@ -59,10 +85,10 @@ export function createCarViews(scene: THREE.Scene) {
     /** Places the cars from a frame and runs their light bars at time `t`. */
     apply(cars: readonly Car[] | undefined, t: number): void {
       const list = cars ?? [];
-      while (live.length > list.length) root.remove(live.pop()!.view.group);
+      while (live.length > list.length) drop(live.pop()!);
       list.forEach((c, i) => {
         if (live[i]?.key === keyOf(c)) return;
-        if (live[i]) root.remove(live[i]!.view.group);
+        if (live[i]) drop(live[i]!);
         live[i] = add(c);
       });
       const ph = (t * 1.6) % 1;
@@ -82,7 +108,7 @@ export function createCarViews(scene: THREE.Scene) {
       });
     },
     clear(): void {
-      for (const l of live) root.remove(l.view.group);
+      for (const l of live) drop(l);
       live = [];
     },
   };

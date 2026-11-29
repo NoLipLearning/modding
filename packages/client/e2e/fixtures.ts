@@ -63,6 +63,7 @@ export type CI = {
   };
   audio(): string[];
   clips(): { listed: number; ready: number };
+  programs(): number;
   sounds(): { listed: number; ready: number; played: string[] };
   stats(): { decals: number; events: number };
   videoAdvance(s: number): void;

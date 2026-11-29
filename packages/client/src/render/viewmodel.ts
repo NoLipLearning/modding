@@ -101,8 +101,11 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
         lerp(-0.42, -0.5, a) + recoil * 0.06,
       );
       vm.rotation.set(lerp(-0.55, 0, a) + recoil * 0.22, lerp(0.08, 0, a), 0);
-      torch.visible = flashlight;
-      spill.visible = flashlight;
+      // Dimmed, never hidden: a light leaving the scene changes the light count, and every
+      // material in view would rebuild its shader (a second-long freeze on a laptop).
+      torch.intensity = flashlight ? 30 : 0;
+      spill.intensity = flashlight ? 5 : 0;
+      torch.shadow.autoUpdate = flashlight;
     },
     camOff(lower, reach, press) {
       vm.position.y -= lower * 0.4;
