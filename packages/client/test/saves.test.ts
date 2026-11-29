@@ -61,6 +61,16 @@ describe('saves', () => {
     expect(s.profile).toMatchObject({ playTime: 90, created: 500 });
   });
 
+  test('extra suspects arrested or killed count toward the career too', () => {
+    const extras = [
+      { label: 'Lookout', outcome: 'custody' as const },
+      { label: 'Driver', outcome: 'dead' as const },
+      { label: 'Runner', outcome: 'fled' as const },
+    ];
+    const s = recordRun(emptySave(), run(70, 500), review({ extras })).save;
+    expect(s.career).toMatchObject({ arrests: 2, suspectsKilled: 1 });
+  });
+
   test('a shift records its calls, its own entry and its length once', () => {
     const call = (n: number, incidentId: string, score: number) => ({
       n,

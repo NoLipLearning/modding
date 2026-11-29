@@ -34,6 +34,7 @@ describe('beat sheets', () => {
       at: 1,
       text: 'Unit 12, armed subject at the Quik Fuel on Alder. Clerk says he showed a handgun.',
     });
+    expect(inc.intro).toMatch(/^Paid Leave Police Department\. /);
     expect(inc.beats[0]!.after).toEqual([12, 17]);
     expect(inc.lines?.agit).toEqual(["Back up! I'm not doing this!"]);
     expect(inc.civilians![0]).toMatchObject({ id: 'clerk', odds: { calm: 0.4, freeze: 0.4, panic: 0.2 } });

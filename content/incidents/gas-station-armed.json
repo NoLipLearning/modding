@@ -299,7 +299,7 @@
     }
   ],
   "grading": {"wording":{"explained":"Explained why you were detaining him","notExplained":"Never explained why he was being detained"}},
-  "intro": "\"Paid Leave Police Department. Critical incident briefing. ...\"",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On November 27th, at approximately 11:52 p.m., an officer responded to the Quik Fuel on Alder Street after the clerk reported a man showing a handgun at the counter. The following video was captured by the officer's body-worn camera. It may contain graphic content.",
   "place": "Quik Fuel on Alder Street",
   "commandText": {
     "explain": "Sir, the clerk called us. Put the gun down and let's talk about this."
