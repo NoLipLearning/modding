@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {
+  callLooks,
   DT,
   emptyInput,
   isFinished,
@@ -109,9 +110,15 @@ export function createPlay(d: PlayDeps) {
     // A new call plays from its first event; a patrol world we haven't drawn yet (a resync) from now.
     seen = seenIn.get(w) ?? (w === shift.patrol ? w.events.length : 0);
     d.views.setLevel(w.level);
-    d.views.setCivilians(w.incident.civilians);
-    d.views.setExtras(w.incident.roles.extras?.map((x) => x.look));
+    dress(w);
     gore.reset();
+  }
+  /** Everyone on the call dressed as this run rolled them. */
+  function dress(w: World): void {
+    const looks = callLooks(w.incident, w.seed);
+    d.views.setCivilians(w.incident.civilians, looks.civilians);
+    d.views.setExtras(looks.extras);
+    d.views.setDriverLook(looks.driver);
   }
   function stepOnce(inp: PlayerInput): void {
     if (shift) {
@@ -399,8 +406,7 @@ export function createPlay(d: PlayDeps) {
       net = coop;
       shift = null;
       d.views.setTeammates(coop ? coop.names : [], coop ? coop.me : -1);
-      d.views.setCivilians(w.incident.civilians);
-      d.views.setExtras(w.incident.roles.extras?.map((x) => x.look));
+      dress(w);
       seen = 0;
       captions = [];
       damage = 0;

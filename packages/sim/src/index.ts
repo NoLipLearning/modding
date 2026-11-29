@@ -109,3 +109,4 @@ export { allSuspects, asSuspect, targetSuspect, nearestSuspect, suspectAt } from
 export type { ExtraReview } from './review';
 export { contradicted, notedFacts, type Story, type StoryFact } from './dialogue/story';
 export { TELL_CUE, type TellKind } from './dialogue/talk';
+export { callLooks, lightSkin, rollLook, type Look } from './looks';

@@ -414,6 +414,8 @@ export const IncidentSchema = z.object({
       slumped: z.boolean().optional(),
       /** On foot: already fighting this civilian when the call starts, until the officer breaks it up. */
       brawlWith: z.string().optional(),
+      /** What the call says about how he looks (the dispatcher's "grey hoodie"); the rest is rolled fresh each run. */
+      look: z.object({ skin: HexS, top: HexS, bottom: HexS, hair: HexS }).partial().optional(),
     }),
     /**
      * More suspects on the same call, each on foot at their own level point. They use the main

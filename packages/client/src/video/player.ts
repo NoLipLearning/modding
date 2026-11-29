@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { buildPlan, skipAt, slowExtra, speedAt, type Freeze, type VideoPlan } from '@ci/director';
-import { POSES, type Frame, type Recording, type Review } from '@ci/sim';
+import { callLooks, POSES, type Frame, type Recording, type Review } from '@ci/sim';
 import { siteLevel, type SimEvent } from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
 import { say, stopSpeech } from '../audio/speech';
@@ -297,8 +297,10 @@ export function createVideoPlayer(d: VideoDeps) {
             { id: 'dash', label: 'Dashcam' },
           ]
         : [];
-    d.views.setCivilians(incident.civilians);
-    d.views.setExtras(r.extras?.map((x) => x.look) ?? []);
+    const looks = callLooks(incident, r.seed);
+    d.views.setCivilians(incident.civilians, looks.civilians);
+    d.views.setExtras(r.extras?.map((x, i) => x.look ?? looks.extras[i]) ?? []);
+    d.views.setDriverLook(looks.driver);
     plan = buildPlan(r, rv, d.faceBlur() ? `${incident.intro} ${FACE_OBSCURED}` : incident.intro);
     controls.setTimeline(plan.duration, plan.markers, plan.chapters);
     phase = 'intro';

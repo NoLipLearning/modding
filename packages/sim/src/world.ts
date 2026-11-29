@@ -157,13 +157,17 @@ export function matchingSites(level: Level, incident: Incident): Site[] {
  * Where the call happens. A level without sites hosts the call on its own points; otherwise the
  * named site (or the first that fits) must be tagged with the incident's kind.
  */
-function pickSite(level: Level, incident: Incident, id?: string): Site | null {
+function pickSite(level: Level, incident: Incident, seed: number, id?: string): Site | null {
   if (!level.sites?.length) {
     if (id) throw new Error(`level ${level.id} has no sites (asked for "${id}")`);
     return null;
   }
   const fits = matchingSites(level, incident);
-  const site = id ? fits.find((s) => s.id === id) : fits[0];
+  // Each run of a call that fits several places happens at one of them, picked by the seed (without
+  // touching the run's dice, so everything else about a seed stays the same).
+  const site = id
+    ? fits.find((s) => s.id === id)
+    : fits[(Math.imul(seed ^ 0x5bd1e995, 2654435761) >>> 0) % fits.length];
   if (!site)
     throw new Error(
       `level ${level.id} has no ${id ? `site "${id}" for` : 'site for'} kind "${incident.site.kind}"`,
@@ -173,7 +177,7 @@ function pickSite(level: Level, incident: Incident, id?: string): Site | null {
 
 export function createWorld(level: Level, incident: Incident, opts: WorldOpts): World {
   const equipment = opts.equipment ?? DEFAULT_EQUIPMENT;
-  const site = opts.patrol ? null : (opts.siteDef ?? pickSite(level, incident, opts.site));
+  const site = opts.patrol ? null : (opts.siteDef ?? pickSite(level, incident, opts.seed, opts.site));
   // The site's own cars, lamps and rooms join the shared map for this call.
   const onSite = siteLevel(level, site);
   // A story mission can bring its own sky (a daytime call on the night map).
