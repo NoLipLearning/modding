@@ -50,42 +50,47 @@ export function createQuick() {
 export type Quick = ReturnType<typeof createQuick>;
 
 /**
- * Draws the list just under the crosshair: the chosen line bright with its T key, the rest dim.
- * `bottom` is where the cue line and captions begin; the list moves up to stay clear of them.
+ * Draws the list beside the crosshair, to its right, so it never covers the person you are
+ * talking to: the chosen line bright with its T key, the rest dim. `bottom` is where the cue line
+ * and captions begin; the list moves up to stay clear of them.
  */
 export function drawQuick(ctx: CanvasRenderingContext2D, w: World, q: Quick, bottom: number): void {
   const lines = q.lines;
   if (!lines.length) return;
   const fresh = followUps(w);
   const sel = q.sel;
-  const y0 = Math.min(H / 2 + 70, bottom - (lines.length + 1) * 22);
+  const x = W / 2 + 58;
+  const y0 = Math.min(H / 2 + 6, bottom - (lines.length + 1) * 22);
   lines.forEach((id, i) => {
     const y = y0 + i * 22;
     const label = COMMANDS[id].label;
+    let end: number;
     if (i === sel) {
       const loud = louderNext(w, id);
       const text = `T   ${label}${loud ? '  (again, louder)' : ''}`;
       ctx.font = `700 18px ${DISPLAY}`;
       const tw = ctx.measureText(text).width;
-      ctx.fillStyle = 'rgba(0,0,0,.5)';
-      ctx.fillRect(W / 2 - tw / 2 - 10, y - 17, tw + 20, 24);
-      txt(ctx, text, W / 2, y, 18, '#ffffff', 'center', DISPLAY, '700');
-    } else txt(ctx, label, W / 2, y, 15, 'rgba(255,255,255,.55)', 'center', DISPLAY, '600');
-    if (fresh.includes(id)) {
-      ctx.font = `700 ${i === sel ? 18 : 15}px ${DISPLAY}`;
-      const half = ctx.measureText(i === sel ? `T   ${label}` : label).width / 2;
-      txt(ctx, 'NEW', W / 2 + half + (i === sel ? 18 : 10), y, 11, '#ffd34d', 'left', DISPLAY, '700');
+      ctx.fillStyle = 'rgba(0,0,0,.45)';
+      ctx.beginPath();
+      ctx.roundRect(x - 8, y - 17, tw + 16, 24, 5);
+      ctx.fill();
+      txt(ctx, text, x, y, 18, '#ffffff', 'left', DISPLAY, '700');
+      end = x + ctx.measureText(`T   ${label}`).width;
+    } else {
+      txt(ctx, label, x + 28, y, 15, 'rgba(255,255,255,.6)', 'left', DISPLAY, '600');
+      end = x + 28 + ctx.measureText(label).width;
     }
+    if (fresh.includes(id)) txt(ctx, 'NEW', end + 8, y, 11, '#ffd34d', 'left', DISPLAY, '700');
   });
   if (lines.length > 1)
     txt(
       ctx,
       'scroll to pick',
-      W / 2,
+      x + 28,
       y0 + lines.length * 22,
       11,
       'rgba(255,255,255,.4)',
-      'center',
+      'left',
       DISPLAY,
       '600',
     );
