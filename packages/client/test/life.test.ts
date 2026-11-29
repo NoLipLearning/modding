@@ -1,8 +1,8 @@
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { createLife } from '../src/render/life';
 
 /** Drives one body from a raised-arm pose to a lowered one, stepping `dt` seconds per frame. */
-function swing(dt: number): number {
+function swingArms(dt: number): number {
   const life = createLife(1);
   const up = Array.from({ length: 20 }, () => 0);
   const down = up.map((_, i) => (i >= 6 && i <= 11 ? -1.5 : 0));
@@ -18,5 +18,44 @@ function swing(dt: number): number {
 
 test('arms ease to a new pose without overshooting, even when a frame covers a lot of time', () => {
   // 60 fps live play, the replay at 4x, and a slow frame at 4x.
-  for (const dt of [1 / 60, 4 / 60, 0.25]) expect(swing(dt)).toBeLessThanOrEqual(1.5 + 0.06);
+  for (const dt of [1 / 60, 4 / 60, 0.25]) expect(swingArms(dt)).toBeLessThanOrEqual(1.5 + 0.06);
+});
+
+
+const POSE = Array.from({ length: 16 }, (_, i) => (i === 0 ? 1 : 0));
+const at = (t: number) => ({ t, x: 0, z: 0, yaw: 0, lookAt: null });
+
+/** Runs a body standing still from 0 to `until`, with a hit at 1 s if `hit`. */
+function run(until: number, hit: boolean): readonly number[] {
+  const life = createLife(1);
+  if (hit) life.hit(1, 1, 0, -1);
+  let out: readonly number[] = POSE;
+  for (let t = 0; t <= until + 1e-9; t += 1 / 60) out = [...life.apply(POSE, at(t))];
+  return out;
+}
+
+describe('hit wobble', () => {
+  test('a shot from the front knocks the chest back, then it settles', () => {
+    const calm = run(1.06, false);
+    const hit = run(1.06, true);
+    // Pushed toward -z while facing +z: the chest bends back.
+    expect(hit[2]! - calm[2]!).toBeLessThan(-0.1);
+    const later = run(3, true);
+    const laterCalm = run(3, false);
+    for (let i = 0; i < 16; i++) expect(later[i]).toBeCloseTo(laterCalm[i]!, 6);
+  });
+
+  test('the same hit twice (a replay seek) counts once, and a hit still to come does nothing', () => {
+    const once = createLife(1);
+    once.hit(1, 1, 0, -1);
+    const twice = createLife(1);
+    twice.hit(1, 1, 0, -1);
+    twice.hit(1, 1, 0, -1);
+    for (let t = 0; t <= 1.1; t += 1 / 60) {
+      const a = [...once.apply(POSE, at(t))];
+      const b = [...twice.apply(POSE, at(t))];
+      expect(b).toEqual(a);
+      if (t < 1) expect(a[2]).toBeCloseTo(run(t, false)[2]!, 9);
+    }
+  });
 });

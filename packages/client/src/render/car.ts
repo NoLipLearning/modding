@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buildInterior } from './carInterior';
 import { mesh, plateTex, std } from './materials';
 
 export type CarParams = {
@@ -68,6 +69,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
     false,
   );
   plate.rotation.y = Math.PI;
+  buildInterior(g, { police: p.police, key: `${p.plate ?? ''}:${p.color}` });
   const view: CarView = { group: g, door: null, lightMats: null };
   if (p.police) {
     const white = std(0xdedfe2, 0.35, 0.4);

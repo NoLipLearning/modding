@@ -24,6 +24,8 @@ export type HumanView = {
   applyPose(p: readonly number[]): void;
   /** Like `applyPose`, but eased and brought to life on screen: walk, breathing, head tracking (see `life.ts`). */
   applyLivePose(p: readonly number[], f: LifeInput): void;
+  /** A hit at time `t` (strength `k`, 1 = a pistol round) that knocks the body along (`dx`, `dz`). */
+  jolt(t: number, k: number, dx: number, dz: number): void;
   /** Places every joint exactly where a sim skeleton says (used for ragdolls). */
   applySkeleton(skel: Skeleton): void;
   /** The box body parts (not the gun or phone), hidden when a skinned character takes over. */
@@ -248,6 +250,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         // Sim joints are in world metres; pivots live under the scaled root.
         if (parent) pivots[name].position.divideScalar(BODY_SCALE);
       }
+    },
+    jolt(t, k, dx, dz) {
+      life.hit(t, k, dx, dz);
     },
     applyLivePose(a, f) {
       this.applyPose(life.apply(a, f));

@@ -170,6 +170,7 @@ export function createPlay(d: PlayDeps) {
         sfx.shot(mz);
         if (e.hit?.kind === 'driver') sfx.thud(e.hit.p);
         gore.applyEvent(e, bodyOf(e));
+        d.views.jolt(e);
         break;
       }
       case 'taser':
@@ -255,6 +256,7 @@ export function createPlay(d: PlayDeps) {
       case 'brawlHit': {
         const c = w.civilians.find((x) => x.id === e.id);
         if (c) sfx.thud({ ...c.pos, y: 1.5 });
+        d.views.jolt(e);
         break;
       }
       case 'civilianHit': {
@@ -277,6 +279,7 @@ export function createPlay(d: PlayDeps) {
         }
         if (e.hit?.kind === 'driver') sfx.thud(e.hit.p);
         gore.applyEvent(e, bodyOf(e));
+        d.views.jolt(e);
         break;
       case 'taser':
         sfx.taser();
