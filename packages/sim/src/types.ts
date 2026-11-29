@@ -202,6 +202,10 @@ export type Driver = {
   mood: Mood;
   /** "Get on your knees" keeps him kneeling instead of going prone. */
   stayKneel: boolean;
+  /** "Turn around": he keeps his back to the officer while he stands or has his hands up. */
+  facingAway: boolean;
+  /** "Walk backwards toward my voice": he backs up toward the officer, back turned, until close. */
+  walkBack: boolean;
   handsBehind: boolean;
   /** Gun hidden in his waistband (twist), until found or drawn. */
   waistGun: boolean;

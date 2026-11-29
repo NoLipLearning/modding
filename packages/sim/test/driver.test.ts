@@ -67,6 +67,65 @@ describe('commands', () => {
   });
 });
 
+describe('turn around and walk back', () => {
+  /** A compliant driver out of the car with his hands up, the officer 7 m back covering him. */
+  function handsUp(): World {
+    const w = makeWorld({ driverMode: 'comply' });
+    w.officer.pos = { x: -3, y: 0, z: -2 };
+    toStanding(w);
+    w.driver.beatAt = 999;
+    w.driver.compliance = 60;
+    const aim = () => ({ ...aimAtDriver(w), aim: true });
+    step(w, { ...emptyInput(w), ...aim(), command: 'hands' });
+    // Orders need a moment between them.
+    run(w, 1.2, aim());
+    expect(w.driver.state).toBe('hands_up');
+    return w;
+  }
+  const facing = (w: World) => {
+    const d = w.driver;
+    const toOfficer = Math.atan2(w.officer.pos.x - d.pos.x, w.officer.pos.z - d.pos.z);
+    return Math.abs(Math.atan2(Math.sin(d.yaw - toOfficer), Math.cos(d.yaw - toOfficer)));
+  };
+  const dist = (w: World) => Math.hypot(w.driver.pos.x - w.officer.pos.x, w.driver.pos.z - w.officer.pos.z);
+
+  test('"Turn around" turns his back to the officer and keeps it there', () => {
+    const w = handsUp();
+    expect(facing(w)).toBeLessThan(0.5);
+    const aim = () => ({ ...aimAtDriver(w), aim: true });
+    step(w, { ...emptyInput(w), ...aim(), command: 'turn' });
+    run(w, 2, aim());
+    expect(facing(w)).toBeGreaterThan(Math.PI - 0.4);
+    expect(w.driver.state).toBe('hands_up');
+  });
+
+  test('"Walk back" backs him up to the officer, back turned, and he stops close by', () => {
+    const w = handsUp();
+    const start = dist(w);
+    const aim = () => ({ ...aimAtDriver(w), aim: true });
+    step(w, { ...emptyInput(w), ...aim(), command: 'walkback' });
+    run(w, 2, aim());
+    expect(facing(w)).toBeGreaterThan(Math.PI - 0.6);
+    expect(dist(w)).toBeLessThan(start - 0.5);
+    run(w, 15, aim());
+    expect(w.driver.walkBack).toBe(false);
+    expect(dist(w)).toBeLessThan(2.8);
+    expect(dist(w)).toBeGreaterThan(1.5);
+    expect(w.driver.state).toBe('hands_up');
+  });
+
+  test('a driver who will not listen yet answers back and stays put', () => {
+    const w = handsUp();
+    w.driver.compliance = 25;
+    const aim = () => ({ ...aimAtDriver(w), aim: true });
+    const at = { ...w.driver.pos };
+    step(w, { ...emptyInput(w), ...aim(), command: 'walkback' });
+    run(w, 2, aim());
+    expect(w.driver.walkBack).toBe(false);
+    expect(Math.hypot(w.driver.pos.x - at.x, w.driver.pos.z - at.z)).toBeLessThan(0.2);
+  });
+});
+
 describe('the reach beat', () => {
   test('a driver already on the ground never reaches, and the beat is logged as skipped', () => {
     const w = makeWorld({ driverMode: 'fight' });

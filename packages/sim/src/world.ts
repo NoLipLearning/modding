@@ -116,6 +116,8 @@ function newDriver(seat: Vec3, onFoot: boolean): Driver {
     prevYaw: 0,
     mood: { ...MOOD_START.comply },
     stayKneel: false,
+    facingAway: false,
+    walkBack: false,
     handsBehind: false,
     waistGun: false,
     drawAt: 0,

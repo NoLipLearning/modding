@@ -3,6 +3,9 @@ import { driverSkeleton } from '../raycast';
 import { eyeOf } from '../player';
 import type { DriverState, World } from '../types';
 
+/** "Walk back" brings him this close to the officer (metres), then he stops. */
+export const WALKBACK_STOP = 2.4;
+
 export function setState(world: World, s: DriverState): void {
   const d = world.driver;
   if (d.state === s) return;
