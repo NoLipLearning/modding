@@ -46,7 +46,8 @@ the client only draws it. A question goes through `PlayerInput.ask` (wire `ak`).
       // What they claim instead, when they lie. lieOdds by intent (fight / comply / flee).
       "lie": ["{alias} Cole", "{alias} Hale"],
       "lieOdds": { "fight": 0.8, "comply": 0.1, "flee": 0.7 },
-      // Where the truth can be found: license, plate, search, near (smell, sight), witness.
+      // Where the truth can be found: license, plate, search, near (smell, sight), witness,
+      // dispatch (what the radio said).
       "evidence": { "license": "{first} {last}", "plate": "{first} {last}" },
       // Calling it out, and what a caught liar says.
       "callout": "Your license says {truth}. Try again.",
@@ -74,5 +75,22 @@ until another has been asked.
   "opens": ["drinking"],
 }
 ```
+
+## Witnesses
+
+`witnesses` lists the bystanders who saw something, by civilian id, with what each says. Facing one
+puts "What did you see?" first on the quick list; asking it adds every fact's `witness` evidence to
+the notebook.
+
+```jsonc
+"witnesses": { "bartender": ["{bartender}"] }
+```
+
+A var can differ by cast, so the bartender tells the version of events that really happened.
+
+## Calls
+
+Every call has a story except the welfare check, where the resident is on the floor. The story
+belongs to the main suspect: a lookout or second suspect has none yet.
 
 A call without a `story` block still uses the old fixed questions (license, weapons, whose car).

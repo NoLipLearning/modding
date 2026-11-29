@@ -439,6 +439,214 @@
       "notExplained": "Never explained why he was being detained"
     }
   },
+  "story": {
+    "vars": {
+      "first": [
+        "Ricky",
+        "Dale",
+        "Brandon",
+        "Travis",
+        "Cody",
+        "Wade",
+        "Darnell",
+        "Kyle"
+      ],
+      "last": [
+        "Mercer",
+        "Doyle",
+        "Pratt",
+        "Kowalski",
+        "Reyes",
+        "Haskins",
+        "Booker",
+        "Lund"
+      ],
+      "alias": [
+        "John Smith",
+        "Mike Jones",
+        "Steve. Just Steve.",
+        "Uh... Tom Brady",
+        "Chris Johnson"
+      ],
+      "found": [
+        "6 energy drinks, 4 phone chargers and a rotisserie chicken",
+        "2 bottles of vodka and 9 packs of gum",
+        "3 steaks, a single lime and some batteries"
+      ]
+    },
+    "facts": [
+      {
+        "id": "bag",
+        "label": "In the backpack",
+        "truth": "stuff I didn't pay for",
+        "lie": [
+          "my gym stuff",
+          "just my own stuff"
+        ],
+        "lieOdds": {
+          "fight": 0.8,
+          "comply": 0.5,
+          "flee": 0.95
+        },
+        "evidence": {
+          "search": "Backpack: {found}, tags still on",
+          "witness": "the clerk says he filled it off the shelves"
+        },
+        "callout": "Gym stuff, with the price tags still on? Try again.",
+        "confess": [
+          "Fine. {truth}. It's a big company.",
+          "Okay. {truth}. You got me."
+        ]
+      },
+      {
+        "id": "lastWeek",
+        "label": "Last week",
+        "truth": "yeah. I took the beer",
+        "lie": [
+          "never been here in my life"
+        ],
+        "lieOdds": {
+          "fight": 0.8,
+          "comply": 0.4,
+          "flee": 0.9
+        },
+        "evidence": {
+          "witness": "the clerk says he's the same guy who took the beer last week"
+        },
+        "callout": "The clerk knows your face from last week. Want to try again?",
+        "confess": [
+          "Okay, the beer was me. It was a party.",
+          "Yeah. {truth}."
+        ]
+      },
+      {
+        "id": "friend",
+        "label": "The man by the door",
+        "truth": "my buddy. He watches for you guys",
+        "lie": [
+          "never seen him before"
+        ],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.8
+        },
+        "evidence": {
+          "witness": "the clerk says they walked in together"
+        },
+        "callout": "You walked in together. Who is he?",
+        "confess": [
+          "He's my buddy. He was supposed to watch the door. Great job, Kev.",
+          "{truth}."
+        ]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": [
+          "{alias}"
+        ],
+        "lieOdds": {
+          "fight": 0.4,
+          "comply": 0.2,
+          "flee": 0.7
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "ID in his wallet says {first} {last}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": [
+          "Fine. It's {truth}.",
+          "...Yeah. {truth}. Happy?",
+          "It's {truth}. I panicked."
+        ]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "bag",
+        "label": "What's in the bag?",
+        "text": "What's in the backpack?",
+        "fact": "bag",
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Why?"
+        ],
+        "opens": [
+          "lastWeek",
+          "friend"
+        ]
+      },
+      {
+        "id": "lastWeek",
+        "label": "Here last week?",
+        "text": "Were you in this store last week?",
+        "fact": "lastWeek",
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Never even heard of this store."
+        ]
+      },
+      {
+        "id": "friend",
+        "label": "Who's by the door?",
+        "text": "Who's the guy by the door?",
+        "fact": "friend",
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "Who? Oh. {claim}."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "Yeah. Here.",
+          "Here.",
+          "Sure. Here you go."
+        ],
+        "lie": [
+          "Left it at home.",
+          "Don't have it on me.",
+          "Lost my wallet. Tonight. Just now."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": [
+          "{claim}.",
+          "It's {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "It's... {claim}."
+        ]
+      }
+    ],
+    "witnesses": {
+      "clerk": [
+        "That's him. He filled the whole bag. Same guy who took the beer last week, came in with the guy at the door.",
+        "He loaded it right off the shelf. He was here last week too, with his buddy by the door."
+      ]
+    }
+  },
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 2:22 p.m., an officer responded to a report of shoplifting in progress at the Harbor Plaza corner store. The following video was captured by the officer's body-worn camera.",
   "place": "Harbor Plaza, 220 Main St"
 }

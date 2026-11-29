@@ -11,7 +11,7 @@
     "rows": [
       {
         "k": "Time",
-        "v": "23:40 · Night shift"
+        "v": "23:40 \u00b7 Night shift"
       },
       {
         "k": "Location",
@@ -30,7 +30,7 @@
         "v": "You, Unit 12. Backup Unit 14 is about five minutes out."
       }
     ],
-    "caption": "Domestic disturbance · Alder Court 3B · November 25, 2026, 23:40"
+    "caption": "Domestic disturbance \u00b7 Alder Court 3B \u00b7 November 25, 2026, 23:40"
   },
   "roles": {
     "driver": {
@@ -148,11 +148,11 @@
       "Somebody's always calling the cops on us."
     ],
     "reach": [
-      "Hold up—",
-      "Wait, wait—",
+      "Hold up\u2014",
+      "Wait, wait\u2014",
       "Hang on!",
-      "Just let me—",
-      "Hold on, my keys—"
+      "Just let me\u2014",
+      "Hold on, my keys\u2014"
     ],
     "stall": [
       "I ain't going nowhere. This is my place.",
@@ -342,7 +342,212 @@
       ]
     }
   ],
-  "grading": {"wording":{"explained":"Explained why you were there","notExplained":"Never explained why you were there"}},
+  "grading": {
+    "wording": {
+      "explained": "Explained why you were there",
+      "notExplained": "Never explained why you were there"
+    }
+  },
+  "story": {
+    "vars": {
+      "drank": [
+        "a few beers",
+        "most of a bottle of wine",
+        "a six-pack"
+      ],
+      "smell": [
+        "Smells of beer, eyes red"
+      ]
+    },
+    "cast": [
+      {
+        "weight": {
+          "fight": 1.5,
+          "comply": 0.5,
+          "flee": 1
+        },
+        "vars": {
+          "happened": [
+            "I grabbed her arm and threw a plate at the wall"
+          ],
+          "happenedSeen": [
+            "Kara says he grabbed her and threw a plate"
+          ],
+          "hurt": [
+            "she's got a bruise on her arm. I grabbed her. Okay?"
+          ],
+          "hurtSeen": [
+            "Kara has a fresh bruise on her arm"
+          ],
+          "plate": [
+            "Broken plate by the wall, his knuckles are scraped"
+          ],
+          "kara": [
+            "He grabbed my arm. Then he threw a plate at me. At the wall. Near me.",
+            "He grabbed me. Look at my arm. Then the plate."
+          ],
+          "neighbor": [
+            "I heard her scream and something smash. Third time this year.",
+            "She was screaming 'let go'. Then a crash. I've got it recorded."
+          ]
+        },
+        "lies": {
+          "happened": {
+            "fight": 0.9,
+            "comply": 0.5,
+            "flee": 0.8
+          },
+          "hurt": {
+            "fight": 0.9,
+            "comply": 0.5,
+            "flee": 0.8
+          }
+        }
+      },
+      {
+        "weight": {
+          "fight": 0.5,
+          "comply": 1.5,
+          "flee": 1
+        },
+        "vars": {
+          "happened": [
+            "we were just yelling. Loud. That's it"
+          ],
+          "happenedSeen": [
+            "Kara says they were yelling, he didn't touch her"
+          ],
+          "hurt": [
+            "she's fine. Nobody's hurt"
+          ],
+          "hurtSeen": [
+            ""
+          ],
+          "plate": [
+            "A plate in pieces on the floor, nobody near it"
+          ],
+          "kara": [
+            "We were yelling. He didn't touch me. I dropped the plate.",
+            "It was loud, okay? He didn't put a hand on me."
+          ],
+          "neighbor": [
+            "Lots of yelling. A crash. That's all I heard.",
+            "They were screaming at each other. Again. I've got it on my phone."
+          ]
+        }
+      }
+    ],
+    "facts": [
+      {
+        "id": "happened",
+        "label": "What happened",
+        "truth": "{happened}",
+        "lie": [
+          "we were just yelling. Loud. That's it"
+        ],
+        "evidence": {
+          "witness": "{happenedSeen}",
+          "near": "{plate}"
+        },
+        "callout": "That's not what she says happened. Try again, Troy.",
+        "confess": [
+          "...I grabbed her. And the plate. I didn't mean it.",
+          "Fine. {truth}. I lost it."
+        ]
+      },
+      {
+        "id": "hurt",
+        "label": "Is she hurt",
+        "truth": "{hurt}",
+        "lie": [
+          "she's fine. Nobody's hurt"
+        ],
+        "evidence": {
+          "witness": "{hurtSeen}"
+        },
+        "callout": "She's got a bruise on her arm, Troy. Where'd it come from?",
+        "confess": [
+          "That's from me. I grabbed her.",
+          "...Yeah. That was me."
+        ]
+      },
+      {
+        "id": "drinking",
+        "label": "Drinking",
+        "truth": "{drank}",
+        "lie": [
+          "nothing"
+        ],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.6
+        },
+        "evidence": {
+          "near": "{smell}"
+        },
+        "callout": "I can smell it from here, Troy. How much?",
+        "confess": [
+          "{truth}. So what?",
+          "Okay. {truth}."
+        ]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "happened",
+        "label": "What happened?",
+        "text": "What happened in here tonight?",
+        "fact": "happened",
+        "truth": [
+          "{claim}.",
+          "Honestly? {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "Nothing! {claim}. Like normal people."
+        ],
+        "opens": [
+          "hurt"
+        ]
+      },
+      {
+        "id": "hurt",
+        "label": "Is she hurt?",
+        "text": "Is Kara hurt?",
+        "fact": "hurt",
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Ask her."
+        ]
+      },
+      {
+        "id": "drinking",
+        "label": "Been drinking?",
+        "text": "Have you been drinking tonight?",
+        "fact": "drinking",
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Why does everybody ask that?"
+        ]
+      }
+    ],
+    "witnesses": {
+      "kara": [
+        "{kara}"
+      ],
+      "neighbor": [
+        "{neighbor}"
+      ]
+    }
+  },
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 25th, at approximately 11:40 p.m., an officer responded to a report of a domestic disturbance at the Alder Court apartments, unit 3B. A neighbor reported shouting and the sound of something breaking. The following video was captured by the officer's body-worn camera. It contains graphic content.",
   "place": "Alder Court 3B"
 }

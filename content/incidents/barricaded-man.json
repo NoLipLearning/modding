@@ -369,7 +369,193 @@
       ]
     }
   ],
-  "grading": {"wording":{"explained":"Explained why you were there","notExplained":"Never explained why you were there"}},
+  "grading": {
+    "wording": {
+      "explained": "Explained why you were there",
+      "notExplained": "Never explained why you were there"
+    }
+  },
+  "story": {
+    "vars": {
+      "drank": [
+        "half a bottle of bourbon",
+        "all the beer in the fridge",
+        "enough"
+      ],
+      "smell": [
+        "Smells of bourbon, unsteady on his feet"
+      ]
+    },
+    "cast": [
+      {
+        "weight": {
+          "fight": 1,
+          "comply": 1.4,
+          "flee": 1
+        },
+        "vars": {
+          "gun": [
+            "in the nightstand"
+          ],
+          "gunSeen": [
+            "his sister says he keeps it in the nightstand"
+          ],
+          "gunFound": [
+            ""
+          ],
+          "sister": [
+            "He's got the gun in his nightstand. He said he'd use it if I called anybody.",
+            "He said he'd shoot me if I called you. It's in the nightstand. Please don't hurt him."
+          ]
+        }
+      },
+      {
+        "weight": {
+          "fight": 1.6,
+          "comply": 0.6,
+          "flee": 1
+        },
+        "vars": {
+          "gun": [
+            "on me. In my belt"
+          ],
+          "gunSeen": [
+            "his sister says he had it in his belt when he locked the door"
+          ],
+          "gunFound": [
+            "Loaded handgun in his waistband"
+          ],
+          "sister": [
+            "He had it in his belt when he locked the door. He said he'd shoot me if I called.",
+            "It was in his belt. He told me he'd use it if anybody came. Please be careful."
+          ]
+        }
+      }
+    ],
+    "facts": [
+      {
+        "id": "gun",
+        "label": "Where the gun is",
+        "truth": "{gun}",
+        "lie": [
+          "I sold it. I don't have a gun anymore"
+        ],
+        "lieOdds": {
+          "fight": 0.8,
+          "comply": 0.3,
+          "flee": 0.6
+        },
+        "evidence": {
+          "witness": "{gunSeen}",
+          "search": "{gunFound}"
+        },
+        "callout": "Your sister says you've still got it. Where's the gun?",
+        "confess": [
+          "...It's {truth}.",
+          "Okay. {truth}. I wasn't gonna..."
+        ]
+      },
+      {
+        "id": "threat",
+        "label": "Threatened his sister",
+        "truth": "I said I'd shoot her if she called. I didn't mean it",
+        "lie": [
+          "I never said anything to her"
+        ],
+        "lieOdds": {
+          "fight": 0.7,
+          "comply": 0.4,
+          "flee": 0.6
+        },
+        "evidence": {
+          "witness": "his sister says he threatened to shoot her if she called"
+        },
+        "callout": "She says you threatened to shoot her. Did you?",
+        "confess": [
+          "{truth}. God. I didn't mean it.",
+          "...Yeah. {truth}."
+        ]
+      },
+      {
+        "id": "drinking",
+        "label": "Drinking",
+        "truth": "{drank}",
+        "lie": [
+          "one beer"
+        ],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.4,
+          "flee": 0.6
+        },
+        "evidence": {
+          "near": "{smell}"
+        },
+        "callout": "I can smell it on you. How much tonight?",
+        "confess": [
+          "{truth}. It's been a bad week.",
+          "Fine. {truth}."
+        ]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "gun",
+        "label": "Where's the gun?",
+        "text": "Where's your gun right now?",
+        "fact": "gun",
+        "truth": [
+          "{claim}.",
+          "It's {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Months ago."
+        ]
+      },
+      {
+        "id": "threat",
+        "label": "Threaten her?",
+        "text": "Did you threaten your sister tonight?",
+        "fact": "threat",
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}! She's being dramatic."
+        ]
+      },
+      {
+        "id": "drinking",
+        "label": "Been drinking?",
+        "text": "How much have you had to drink tonight?",
+        "fact": "drinking",
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Maybe two."
+        ]
+      },
+      {
+        "id": "job",
+        "label": "Rough week?",
+        "text": "Your sister says it's been a rough week. Want to tell me about it?",
+        "truth": [
+          "Twelve years. Twelve years, and they let me go with a cardboard box.",
+          "They let me go. Twelve years. Nobody even said thanks."
+        ]
+      }
+    ],
+    "witnesses": {
+      "sister": [
+        "{sister}"
+      ]
+    }
+  },
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 11:05 p.m., an officer responded to a house on Park Lane after a woman reported that her brother had threatened her and barricaded himself inside with a handgun. The following video was captured by the officer's body-worn camera.",
   "place": "1180 Park Lane"
 }
