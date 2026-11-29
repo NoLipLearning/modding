@@ -1,16 +1,10 @@
 import type { Review } from '@ci/sim';
 import { clockStr } from '@ci/director';
+import { el } from './dom';
 
 export type ReviewHandlers = { watch(): void; again(): void; menu(): void };
 /** How this run compares with the saved best for the call. */
 export type BestNote = { prev: { grade: string; score: number } | null; newBest: boolean };
-
-const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-};
 
 /** Renders the review card into #review. All text goes through textContent. */
 export function showReview(r: Review, h: ReviewHandlers, best?: BestNote): void {

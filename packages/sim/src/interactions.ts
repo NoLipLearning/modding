@@ -1,7 +1,7 @@
 import { dist2d } from '@ci/shared';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { noteForce } from './combat';
-import { endMission } from './mission';
+import { endMission, officerSay } from './mission';
 import { asSuspect, extraSuspects, mainSuspect, nearestSuspect, unresolved } from './suspects';
 import { kickableDoor, kickDoor, nearestDoor, peekDoor, toggleDoor } from './doors';
 import { startleFromKick } from './rooms';
@@ -20,7 +20,6 @@ const TAKEDOWN_CHANCE: Partial<Record<DriverState, number>> = {
 };
 
 const distDriver = (w: World) => dist2d(w.officer.pos, w.driver.pos);
-const officerSay = (w: World, text: string) => w.events.push({ t: w.t, type: 'speak', who: 'officer', text });
 
 export const canCuff = (w: World): boolean => {
   const s = w.driver.state;

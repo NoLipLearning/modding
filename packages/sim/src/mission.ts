@@ -33,6 +33,10 @@ export function updateCamOff(world: World): void {
 const fill = (world: World, text: string) =>
   text.replace('{address}', world.site?.address ?? 'your location');
 
+/** The current officer says something out loud. */
+export const officerSay = (w: World, text: string) =>
+  w.events.push({ t: w.t, type: 'speak', who: 'officer', text });
+
 export function radio(world: World, text: string): void {
   world.events.push({ t: world.t, type: 'radio', text: fill(world, text) });
 }

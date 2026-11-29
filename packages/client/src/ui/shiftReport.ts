@@ -1,13 +1,7 @@
 import type { Shift } from '@ci/sim';
+import { el, mmss } from './dom';
 
 export type ShiftReportHandlers = { watch(n: number): void; again(): void; menu(): void };
-
-const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-};
 
 const STATE = {
   offered: 'Offered',
@@ -16,8 +10,6 @@ const STATE = {
   done: 'Cleared',
   handedOff: 'Handed off',
 };
-
-const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 /** The end-of-shift report in #review: each call with its grade, and its incident video. */
 export function showShiftReport(shift: Shift, h: ShiftReportHandlers): void {
