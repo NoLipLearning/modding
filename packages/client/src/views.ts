@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { driverSkeletonFromFrame, POSES, type Frame } from '@ci/sim';
+import { driverSkeletonFromFrame, lightSkin, POSES, type Frame, type Look } from '@ci/sim';
 import { buildLevelView, type LevelView } from './render/levelView';
 import { createHumanView, type HumanView } from './render/humanView';
 import { createFlashLights, type FlashLights } from './render/lights';
@@ -22,8 +22,10 @@ export type WorldViews = {
   useCharacterModels(on: boolean): void;
   /** Bystanders on show, one per incident civilian (rebuilt only when the list changes). */
   civilians: HumanView[];
-  /** Sets up a body for each civilian of a call (or none). */
-  setCivilians(defs: readonly CivilianDef[] | undefined): void;
+  /** Sets up a body for each civilian of a call (or none), dressed as `looks` says (same order). */
+  setCivilians(defs: readonly CivilianDef[] | undefined, looks?: readonly Look[]): void;
+  /** Dresses the main suspect for this run (box colours, and the light or dark skinned character). */
+  setDriverLook(look: Look): void;
   /** Extra suspects' bodies, same order as `incident.roles.extras`. */
   extras: HumanView[];
   /** Sets up a body for each extra suspect of a call (or none). */
@@ -100,9 +102,10 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   officer.root.visible = false;
   officer.gun.visible = true;
   // Skinned characters replace the box bodies once the packs load (they stay boxes without them).
+  let driverSkin: 'light' | 'dark' = 'dark';
   void loadCharacterAssets().then((assets) => {
     if (!assets) return;
-    driver.setCharacter(createCharacterRig(driver, assets, { skin: 'dark' }, maxAniso));
+    driver.setCharacter(createCharacterRig(driver, assets, { skin: driverSkin }, maxAniso));
     officer.setCharacter(createCharacterRig(officer, assets, { skin: 'light' }, maxAniso));
   });
   const cars = createCarViews(scene);
@@ -137,9 +140,12 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     { skin: 0x6e4630, top: 0x2f5d7a, bottom: 0x24262c, hair: 0x0f0c0a },
     { skin: 0xe0b896, top: 0x8a7a52, bottom: 0x4a3d2c, hair: 0x8a6a3a },
   ];
+  let civLooks: readonly Look[] = [];
   const dressCiv = (h: HumanView, i: number) => {
     if (!assetsLoaded) return;
-    h.setCharacter(createCharacterRig(h, assetsLoaded, { skin: i % 2 ? 'dark' : 'light' }, maxAniso));
+    const look = civLooks[i];
+    const skin = look ? (lightSkin(look) ? 'light' : 'dark') : i % 2 ? 'dark' : 'light';
+    h.setCharacter(createCharacterRig(h, assetsLoaded, { skin }, maxAniso));
     h.useCharacter(models);
   };
   void loadCharacterAssets().then((assets) => {
@@ -173,12 +179,23 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     get civilians() {
       return civilians;
     },
-    setCivilians(defs = []) {
-      if (defs === civDefs) return;
+    setDriverLook(look) {
+      driver.setLook(look);
+      const skin = lightSkin(look) ? 'light' : 'dark';
+      if (skin === driverSkin) return;
+      driverSkin = skin;
+      if (assetsLoaded) {
+        driver.setCharacter(createCharacterRig(driver, assetsLoaded, { skin }, maxAniso));
+        driver.useCharacter(models);
+      }
+    },
+    setCivilians(defs = [], looks = []) {
+      if (defs === civDefs && JSON.stringify(looks) === JSON.stringify(civLooks)) return;
       for (const h of civilians) scene.remove(h.root);
       civDefs = defs;
+      civLooks = looks;
       civilians = defs.map((def, i) => {
-        const h = createHumanView(def.look ?? CIV_LOOKS[i % CIV_LOOKS.length]!, scene);
+        const h = createHumanView(looks[i] ?? def.look ?? CIV_LOOKS[i % CIV_LOOKS.length]!, scene);
         h.gun.visible = false;
         h.phone.visible = false;
         dressCiv(h, i);

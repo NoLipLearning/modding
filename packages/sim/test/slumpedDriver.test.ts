@@ -23,7 +23,14 @@ describe('slumped driver', () => {
     expect(world('flee').driver.slump).toBe('overdose');
     expect(world('comply').driver.slump).toBe('drunk');
     expect(world('fight').driver.slump).toBe('startled');
-    expect(world('comply').site?.id).toBe('main-st-south');
+    expect(world('comply').site?.id).toBe('birch-ave');
+  });
+
+  test('the seed picks which of the roadside spots the car is parked at', () => {
+    const sites = new Set<string>();
+    for (let seed = 1; seed <= 12; seed++)
+      sites.add(createWorld(hood, slumped, { seed, driverMode: 'comply', twists: 'none' }).site!.id);
+    expect([...sites].sort()).toEqual(['birch-ave', 'main-st-north', 'main-st-south']);
   });
 
   test('an overdose does not wake; first aid and an E.M.S. call get him help', () => {

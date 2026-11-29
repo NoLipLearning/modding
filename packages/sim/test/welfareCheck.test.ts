@@ -13,7 +13,13 @@ const hood = cat.levels.neighborhood!;
 const welfare = cat.incidents[0]!;
 
 const world = (opts: Partial<WorldOpts> = {}): World =>
-  createWorld(hood, welfare, { seed: 3, driverMode: 'asHappened', twists: 'none', ...opts });
+  createWorld(hood, welfare, {
+    seed: 3,
+    driverMode: 'asHappened',
+    twists: 'none',
+    site: 'alder-court',
+    ...opts,
+  });
 const objective = (w: World, id: string) =>
   w.mission.objectives[welfare.objectives!.findIndex((o) => o.id === id)];
 

@@ -34,6 +34,8 @@ export type HumanView = {
   setCharacter(rig: CharacterRig): void;
   /** Shows the skinned character (if one was set) or the box body. */
   useCharacter(on: boolean): void;
+  /** Re-dresses the box body (skin, clothes, hair). */
+  setLook(c: Omit<HumanColors, 'vest' | 'gloves'>): void;
   /** Call once per rendered frame after posing, with the sim (or replay) time. */
   update(t: number): void;
 };
@@ -217,8 +219,15 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       free = true;
     },
     setCharacter(rig) {
+      if (character && character !== rig) character.object.removeFromParent();
       character = rig;
       showCharacter();
+    },
+    setLook(look) {
+      mSkin.color.setHex(look.skin);
+      mTop.color.setHex(look.top);
+      mBot.color.setHex(look.bottom);
+      mHair.color.setHex(look.hair);
     },
     useCharacter(on) {
       wantCharacter = on;

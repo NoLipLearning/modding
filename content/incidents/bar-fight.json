@@ -43,7 +43,10 @@
       "label": "Aggressor",
       "fleeTo": "backYard",
       "escapeRadio": "Unit 12, copy, he ran out the back of the bar into the alley. Unit 14 will check the lot.",
-      "brawlWith": "otherMan"
+      "brawlWith": "otherMan",
+      "look": {
+        "top": 1842208
+      }
     }
   },
   "intents": {

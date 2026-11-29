@@ -7,6 +7,7 @@ import { questionsFor, rollStory, storyText } from '../src/dialogue/story';
 import { callOuts } from '../src/dialogue/talk';
 import { quickLines } from '../src/menu';
 import { run } from './helpers';
+import { callLooks } from '../src/looks';
 
 /** Every call's story (docs/dialogue.md): data that holds together, and witnesses that can be asked. */
 
@@ -116,5 +117,22 @@ describe('witnesses', () => {
     expect(started.ev.map((e) => e.src)).toContain('witness');
     expect(w.events.some((e) => e.type === 'note' && e.src === 'witness')).toBe(true);
     expect(callOuts(w).map((f) => f.id)).toContain('started');
+  });
+});
+
+describe('looks', () => {
+  test('each run brings new faces, but the dispatcher’s description holds', () => {
+    const shop = incidents.find((i) => i.id === 'shoplifter')!;
+    const tops = new Set<number>();
+    const skins = new Set<number>();
+    for (let seed = 1; seed <= 20; seed++) {
+      const l = callLooks(shop, seed);
+      expect(l.driver.top).toBe(0x6e7076); // "grey hoodie"
+      skins.add(l.driver.skin);
+      for (const c of l.civilians) tops.add(c.top);
+    }
+    expect(skins.size).toBeGreaterThan(3);
+    expect(tops.size).toBeGreaterThan(1);
+    expect(callLooks(shop, 7)).toEqual(callLooks(shop, 7));
   });
 });
