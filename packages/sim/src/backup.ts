@@ -1,6 +1,6 @@
 import { dist2d, type CommandId, type Vec3 } from '@ci/shared';
 import { canTakedown } from './interactions';
-import { radio } from './mission';
+import { officerSay, radio } from './mission';
 import { findPath, walkable } from './nav';
 import { eyeOf } from './player';
 import { pointAt } from './points';
@@ -259,7 +259,6 @@ function idle(o: Officer): PlayerInput {
 }
 
 const yawTo = (from: Vec3, to: Vec3) => Math.atan2(-(to.x - from.x), -(to.z - from.z));
-const say = (w: World, text: string) => w.events.push({ t: w.t, type: 'speak', who: 'officer', text });
 
 /** A press of the use key: down on one tick, up on the next. */
 function press(o: Officer, input: PlayerInput): void {
@@ -426,7 +425,10 @@ export function backupInput(world: World, o: Officer): PlayerInput {
   if (brain.onSceneAt < 0 && (dist < 14 || world.t - brain.spawnedAt > 6)) {
     brain.onSceneAt = world.t;
     const busy = d.state !== 'cuffed' && d.state !== 'down' && !d.escaped;
-    say(world, busy ? `${BACKUP_NAME}, on scene. I've got cover, go ahead.` : `${BACKUP_NAME}, on scene.`);
+    officerSay(
+      world,
+      busy ? `${BACKUP_NAME}, on scene. I've got cover, go ahead.` : `${BACKUP_NAME}, on scene.`,
+    );
   }
   if (d.escaped) {
     moveTo(world, o, brain, input, me.pos, 3);

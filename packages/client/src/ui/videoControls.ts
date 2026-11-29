@@ -1,4 +1,5 @@
 import { chapterAt, type Chapter, type Marker, type MarkerKind } from '@ci/director';
+import { mmss } from './dom';
 
 export type VideoActions = {
   togglePlay(): void;
@@ -49,7 +50,6 @@ const KIND_NAME: Record<MarkerKind, string> = {
   aid: 'Aid',
   camOff: 'Camera off',
 };
-const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 /** Clickable controls under the incident video (keys are shortcuts, never the only way). */
 export function createVideoControls(a: VideoActions) {

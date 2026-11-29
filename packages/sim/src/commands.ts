@@ -3,7 +3,7 @@ import { aimedAtDriver, driverSay, dropGun, dropPhone, setState, startExit } fro
 import { freshLine } from './driver/lines';
 import { aggression, bump, moodFactor, SUBMITTING } from './driver/mood';
 import { fireTwist, hasTwist } from './driver/twists';
-import { radio } from './mission';
+import { officerSay, radio } from './mission';
 import { commandTarget } from './civilians/target';
 import { civilianOrder } from './civilians/ai';
 import { requestBackup } from './backup';
@@ -80,7 +80,6 @@ function follow(w: World, ...ids: CommandId[]): void {
   w.proc.followUntil = w.t + FOLLOW_S;
 }
 
-const officerSay = (w: World, text: string) => w.events.push({ t: w.t, type: 'speak', who: 'officer', text });
 const near = (w: World, r: number) => dist2d(w.officer.pos, w.driver.pos) < r;
 
 /** True when the pat-down can be done right now (close, and he's under control). */

@@ -69,7 +69,6 @@ export function createCivilians(world: World): Civilian[] {
     });
 }
 
-export const civGone = (c: Civilian) => c.state === 'gone';
 export const civActive = (c: Civilian) => c.state !== 'gone' && c.state !== 'down';
 
 export function civSay(world: World, c: Civilian, text: string, force = false): void {

@@ -14,6 +14,7 @@ import {
   type EditState,
   type Pick,
 } from './ops';
+import { el } from '../ui/dom';
 
 export type EditorHandlers = {
   /** Every level file as written, by id. */
@@ -33,12 +34,6 @@ export type Editor = {
   toScreen(x: number, z: number): { x: number; y: number };
 };
 
-const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-};
 const SNAP = 0.1;
 const snap = (v: number) => Math.round(v / SNAP) * SNAP;
 
