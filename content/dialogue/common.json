@@ -87,5 +87,6 @@
       "Get out my face, man!"
     ]
   },
-  "accuse": { "label": "Are you lying?", "text": "Are you lying to me right now?" }
+  "accuse": { "label": "Are you lying?", "text": "Are you lying to me right now?" },
+  "witness": { "label": "What did you see?", "text": "Did you see what happened here?" }
 }

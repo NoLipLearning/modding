@@ -432,7 +432,306 @@
       ]
     }
   ],
-  "grading": {"wording":{"explained":"Explained why you were there","notExplained":"Never explained why you were there"},"extras":[{"event":"cmd","where":{"id":"ems"},"text":"Called E.M.S. for the injured man","pts":3}]},
+  "grading": {
+    "wording": {
+      "explained": "Explained why you were there",
+      "notExplained": "Never explained why you were there"
+    },
+    "extras": [
+      {
+        "event": "cmd",
+        "where": {
+          "id": "ems"
+        },
+        "text": "Called E.M.S. for the injured man",
+        "pts": 3
+      }
+    ]
+  },
+  "story": {
+    "vars": {
+      "first": [
+        "Ricky",
+        "Dale",
+        "Brandon",
+        "Travis",
+        "Cody",
+        "Wade",
+        "Darnell",
+        "Kyle"
+      ],
+      "last": [
+        "Mercer",
+        "Doyle",
+        "Pratt",
+        "Kowalski",
+        "Reyes",
+        "Haskins",
+        "Booker",
+        "Lund"
+      ],
+      "alias": [
+        "John Smith",
+        "Mike Jones",
+        "Steve. Just Steve.",
+        "Uh... Tom Brady",
+        "Chris Johnson"
+      ],
+      "drank": [
+        "about six beers",
+        "beers. And shots. I lost count around the shots",
+        "a pitcher. Maybe two"
+      ],
+      "smell": [
+        "Reeks of beer and tequila, can't stand still"
+      ]
+    },
+    "cast": [
+      {
+        "weight": {
+          "fight": 1.5,
+          "comply": 0.6,
+          "flee": 1
+        },
+        "vars": {
+          "started": [
+            "I swung first"
+          ],
+          "startedSeen": [
+            "the bartender says your guy threw the first punch"
+          ],
+          "bottle": [
+            "I grabbed a bottle. I didn't swing it, though"
+          ],
+          "bottleSeen": [
+            "the bartender says he grabbed a bottle off the bar"
+          ],
+          "bottleNear": [
+            "Glass cuts on his knuckles"
+          ],
+          "bartender": [
+            "Your guy in the black shirt threw the first punch. Then he grabbed a bottle off my bar.",
+            "He hit first. Then he went for a bottle. I've got it on camera."
+          ],
+          "patron": [
+            "He just walked up and hit him. Then he grabbed a bottle!",
+            "The black shirt started it. I got the whole thing."
+          ]
+        },
+        "lies": {
+          "started": {
+            "fight": 0.9,
+            "comply": 0.5,
+            "flee": 0.8
+          },
+          "bottle": {
+            "fight": 0.8,
+            "comply": 0.4,
+            "flee": 0.7
+          }
+        }
+      },
+      {
+        "weight": {
+          "fight": 0.6,
+          "comply": 1.4,
+          "flee": 1
+        },
+        "vars": {
+          "started": [
+            "He swung first. I was defending myself"
+          ],
+          "startedSeen": [
+            "the bartender says the other guy started it"
+          ],
+          "bottle": [
+            "nothing. Just my fists"
+          ],
+          "bottleSeen": [
+            ""
+          ],
+          "bottleNear": [
+            ""
+          ],
+          "bartender": [
+            "The other guy started it. Shoved him off his stool. Yours just hit back harder.",
+            "Honestly? The other one swung first. Yours finished it."
+          ],
+          "patron": [
+            "The other guy started it, I swear. Shoved him first.",
+            "The bleeding guy threw the first punch. Bad idea."
+          ]
+        }
+      }
+    ],
+    "facts": [
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": [
+          "{alias}"
+        ],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.1,
+          "flee": 0.6
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "ID in his wallet says {first} {last}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": [
+          "Fine. It's {truth}.",
+          "...Yeah. {truth}. Happy?",
+          "It's {truth}. I panicked."
+        ]
+      },
+      {
+        "id": "started",
+        "label": "Who started it",
+        "truth": "{started}",
+        "lie": [
+          "He swung first. I was defending myself"
+        ],
+        "evidence": {
+          "witness": "{startedSeen}"
+        },
+        "callout": "That's not what the bartender says. Who swung first?",
+        "confess": [
+          "Okay. I swung first. He had it coming, though.",
+          "...Fine. I hit him first. He spilled my drink!"
+        ]
+      },
+      {
+        "id": "bottle",
+        "label": "The bottle",
+        "truth": "{bottle}",
+        "lie": [
+          "nothing. Just my fists"
+        ],
+        "evidence": {
+          "witness": "{bottleSeen}",
+          "near": "{bottleNear}"
+        },
+        "callout": "You've got glass in your knuckles and a witness. Try again.",
+        "confess": [
+          "Alright, I picked up a bottle. I didn't use it!",
+          "I grabbed it. I wasn't gonna swing it. Probably."
+        ]
+      },
+      {
+        "id": "drinking",
+        "label": "Drinking",
+        "truth": "{drank}",
+        "lie": [
+          "just one beer"
+        ],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.3,
+          "flee": 0.5
+        },
+        "evidence": {
+          "near": "{smell}"
+        },
+        "callout": "One beer? You smell like the whole bar. Try again.",
+        "confess": [
+          "Okay. {truth}. It's a bar, man!",
+          "Fine. {truth}."
+        ]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "started",
+        "label": "Who started it?",
+        "text": "Who threw the first punch?",
+        "fact": "started",
+        "truth": [
+          "{claim}.",
+          "Honestly? {claim}."
+        ],
+        "lie": [
+          "{claim}. Ask anybody.",
+          "{claim}! Look at me!"
+        ],
+        "opens": [
+          "bottle"
+        ]
+      },
+      {
+        "id": "bottle",
+        "label": "The bottle?",
+        "text": "Did you have anything in your hand?",
+        "fact": "bottle",
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}. What bottle?",
+          "{claim}. I'm a fists guy."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "Yeah. Here.",
+          "Here.",
+          "Sure. Here you go."
+        ],
+        "lie": [
+          "Left it at home.",
+          "Don't have it on me.",
+          "Lost my wallet. Tonight. Just now."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": [
+          "{claim}.",
+          "It's {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "It's... {claim}."
+        ]
+      },
+      {
+        "id": "drinking",
+        "label": "How much tonight?",
+        "text": "How much have you had to drink tonight?",
+        "fact": "drinking",
+        "truth": [
+          "{claim}.",
+          "Honestly? {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Maybe."
+        ]
+      }
+    ],
+    "witnesses": {
+      "bartender": [
+        "{bartender}"
+      ],
+      "patron": [
+        "{patron}"
+      ],
+      "patron2": [
+        "{patron}"
+      ]
+    }
+  },
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 28th, at approximately 1:12 a.m., an officer responded to a report of a fight in progress at The Anchor bar on Main Street. The following video was captured by the officer's body-worn camera. It contains graphic content.",
   "place": "The Anchor, 216 Main St"
 }

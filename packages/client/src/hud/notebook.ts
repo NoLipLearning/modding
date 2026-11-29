@@ -31,7 +31,8 @@ export function drawNotebook(ctx: CanvasRenderingContext2D, w: World, open: bool
       color: markColor(f.caught, contradicted(f)),
       size: 14,
     });
-    if (f.said) for (const l of wrapLines(ctx, `Says: ${f.claim}`, PANEL_W - 28, 13)) rows.push(row(l));
+    const says = `Says: ${f.claim.charAt(0).toUpperCase()}${f.claim.slice(1)}`;
+    if (f.said) for (const l of wrapLines(ctx, says, PANEL_W - 28, 13)) rows.push(row(l));
     for (const e of f.ev)
       for (const l of wrapLines(ctx, `${EVIDENCE_LABEL[e.src]}: ${e.text}`, PANEL_W - 28, 13))
         rows.push(row(l, '#9fd0ff'));

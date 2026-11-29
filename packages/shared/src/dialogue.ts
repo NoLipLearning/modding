@@ -7,7 +7,7 @@ import { z } from 'zod';
  */
 
 /** Where the truth about a fact can turn up. */
-export const EVIDENCE_SOURCES = ['license', 'plate', 'search', 'near', 'witness'] as const;
+export const EVIDENCE_SOURCES = ['license', 'plate', 'search', 'near', 'witness', 'dispatch'] as const;
 export type EvidenceSource = (typeof EVIDENCE_SOURCES)[number];
 
 /** How an officer would put each source in the notebook. */
@@ -17,6 +17,7 @@ export const EVIDENCE_LABEL: Record<EvidenceSource, string> = {
   search: 'Pat-down',
   near: 'Up close',
   witness: 'Witness',
+  dispatch: 'Dispatch',
 };
 
 const Odds = z.object({ fight: z.number(), comply: z.number(), flee: z.number() }).strict();
@@ -94,6 +95,11 @@ export const StorySchema = z
      * shared question whose fact the story has, plus the ones about no fact.
      */
     common: z.array(z.string()).optional(),
+    /**
+     * Bystanders who saw something, by civilian id: what each says when asked "What did you see?".
+     * Asking one turns up every fact's `witness` evidence.
+     */
+    witnesses: z.record(z.string(), Lines).optional(),
   })
   .strict();
 export type StoryDef = z.infer<typeof StorySchema>;
@@ -115,6 +121,8 @@ export const CommonDialogueSchema = z
       .strict(),
     /** The officer's generic "are you lying to me" line. */
     accuse: z.object({ label: z.string(), text: z.string() }).strict(),
+    /** The officer asking a bystander what they saw. */
+    witness: z.object({ label: z.string(), text: z.string() }).strict(),
   })
   .strict();
 export type CommonDialogue = z.infer<typeof CommonDialogueSchema>;

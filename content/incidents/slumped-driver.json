@@ -300,7 +300,276 @@
       ]
     }
   ],
-  "grading": {"wording":{"explained":"Explained why you were there","notExplained":"Never explained why you were there","resolved":"Resolved without force"},"goodEndings":["cuffed","aided","ems"]},
+  "grading": {
+    "wording": {
+      "explained": "Explained why you were there",
+      "notExplained": "Never explained why you were there",
+      "resolved": "Resolved without force"
+    },
+    "goodEndings": [
+      "cuffed",
+      "aided",
+      "ems"
+    ]
+  },
+  "story": {
+    "vars": {
+      "first": [
+        "Ricky",
+        "Dale",
+        "Brandon",
+        "Travis",
+        "Cody",
+        "Wade",
+        "Darnell",
+        "Kyle"
+      ],
+      "last": [
+        "Mercer",
+        "Doyle",
+        "Pratt",
+        "Kowalski",
+        "Reyes",
+        "Haskins",
+        "Booker",
+        "Lund"
+      ],
+      "alias": [
+        "John Smith",
+        "Mike Jones",
+        "Steve. Just Steve.",
+        "Uh... Tom Brady",
+        "Chris Johnson"
+      ]
+    },
+    "cast": [
+      {
+        "weight": {
+          "fight": 1,
+          "comply": 1,
+          "flee": 1.2
+        },
+        "vars": {
+          "took": [
+            "a couple of pills a guy sold me. Blues"
+          ],
+          "tookNear": [
+            "Pinpoint pupils, slurring, burnt foil on the passenger seat"
+          ],
+          "tookFound": [
+            "Two blue pills wrapped in foil in his pocket"
+          ],
+          "drove": [
+            "yeah. I pulled over when it hit"
+          ]
+        },
+        "lies": {
+          "took": {
+            "fight": 0.9,
+            "comply": 0.6,
+            "flee": 0.9
+          },
+          "drove": {
+            "fight": 0.7,
+            "comply": 0.4,
+            "flee": 0.7
+          }
+        }
+      },
+      {
+        "weight": {
+          "fight": 1,
+          "comply": 1,
+          "flee": 1
+        },
+        "vars": {
+          "took": [
+            "a few whiskeys at the bar"
+          ],
+          "tookNear": [
+            "Reeks of whiskey, can't find the door handle"
+          ],
+          "tookFound": [
+            ""
+          ],
+          "drove": [
+            "yeah. Just from the bar. It's like a mile"
+          ]
+        },
+        "lies": {
+          "took": {
+            "fight": 0.8,
+            "comply": 0.5,
+            "flee": 0.8
+          },
+          "drove": {
+            "fight": 0.8,
+            "comply": 0.5,
+            "flee": 0.8
+          }
+        }
+      },
+      {
+        "weight": {
+          "fight": 0.4,
+          "comply": 1,
+          "flee": 0.6
+        },
+        "vars": {
+          "took": [
+            "nothing. My sugar crashed. I'm diabetic"
+          ],
+          "tookNear": [
+            "Insulin pen on the seat, sweating and shaking"
+          ],
+          "tookFound": [
+            "Glucose meter and insulin pen in his jacket"
+          ],
+          "drove": [
+            "yeah. I pulled over when I felt it coming"
+          ]
+        }
+      }
+    ],
+    "facts": [
+      {
+        "id": "took",
+        "label": "What he took",
+        "truth": "{took}",
+        "lie": [
+          "nothing. I'm just tired",
+          "nothing, man. Long shift"
+        ],
+        "evidence": {
+          "near": "{tookNear}",
+          "search": "{tookFound}"
+        },
+        "callout": "Just tired? I can see your eyes. What did you take?",
+        "confess": [
+          "...{truth}. I'm sorry.",
+          "Okay. {truth}. Don't tell my mom."
+        ]
+      },
+      {
+        "id": "drove",
+        "label": "Drove like this",
+        "truth": "{drove}",
+        "lie": [
+          "I wasn't driving. I was just sitting here"
+        ],
+        "evidence": {
+          "near": "Engine running, keys in the ignition, in the driver's seat"
+        },
+        "callout": "Engine's running and you're behind the wheel. Did you drive here?",
+        "confess": [
+          "{truth}.",
+          "Fine. {truth}."
+        ]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": [
+          "{alias}"
+        ],
+        "lieOdds": {
+          "fight": 0.3,
+          "comply": 0.1,
+          "flee": 0.5
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "ID in his wallet says {first} {last}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": [
+          "Fine. It's {truth}.",
+          "...Yeah. {truth}. Happy?",
+          "It's {truth}. I panicked."
+        ]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "ok",
+        "label": "You okay?",
+        "text": "Hey. Hey! Are you okay? Can you hear me?",
+        "truth": [
+          "Wha... yeah. Yeah. I'm up.",
+          "I'm good. I'm good. Who are you?",
+          "Mm. Five more minutes."
+        ],
+        "opens": [
+          "took"
+        ]
+      },
+      {
+        "id": "took",
+        "label": "Take anything?",
+        "text": "Did you take anything tonight? Pills, drinks, anything?",
+        "fact": "took",
+        "truth": [
+          "{claim}.",
+          "Honestly? {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Swear."
+        ],
+        "opens": [
+          "drove"
+        ],
+        "needs": [
+          "ok"
+        ]
+      },
+      {
+        "id": "drove",
+        "label": "Drive like this?",
+        "text": "Did you drive here like this?",
+        "fact": "drove",
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Parked. Napping. Legal."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "Yeah. Here.",
+          "Here.",
+          "Sure. Here you go."
+        ],
+        "lie": [
+          "Left it at home.",
+          "Don't have it on me.",
+          "Lost my wallet. Tonight. Just now."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": [
+          "{claim}.",
+          "It's {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "It's... {claim}."
+        ]
+      }
+    ]
+  },
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 1:48 a.m., an officer responded to a report of a driver slumped over the wheel of a parked car with the engine running. The following video was captured by the officer's body-worn camera.",
   "place": "Main Street near Oak Street"
 }

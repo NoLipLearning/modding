@@ -297,7 +297,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   world.civilians = createCivilians(world);
   world.extras = createExtras(world, at);
   d.story = rollStory(world, d, 0);
-  world.extras.forEach((x, i) => (x.story = rollStory(world, x, i + 1)));
+  // The story is the main suspect's: a lookout or second suspect has none of their own yet.
   return world;
 }
 

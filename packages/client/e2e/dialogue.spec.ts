@@ -114,3 +114,33 @@ test('asking questions fills the notebook and a lie can be called out', async ({
   await page.screenshot({ path: 'test-results/dialogue-caught.png' });
   expect(errors).toEqual([]);
 });
+
+test('a bystander can be asked what they saw, and it goes in the notebook', async ({ page, errors }) => {
+  test.slow();
+  await openGame(page);
+  await page.evaluate(() => window.__ci.start({ seed: 4, mission: 'bar-fight', driverMode: 'fight' }));
+  await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    type C = { id: string; pos: { x: number; z: number } };
+    const w = ci.world() as unknown as DW & { civilians: C[] };
+    ci.advance(1);
+    const c = w.civilians.find((x) => x.id === 'bartender')!;
+    w.officer.pos = { x: c.pos.x + 1.5, y: 0, z: c.pos.z };
+    const yaw = Math.atan2(1.5, 0);
+    w.officer.yaw = yaw;
+    ci.input({ yaw, pitch: -0.05 });
+    ci.advance(0.3);
+  });
+  await expect.poll(() => page.evaluate(() => window.__ci.wheel().quick.lines[0])).toBe('ask:witness');
+  await page.keyboard.press('KeyT');
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window.__ci.world() as unknown as DW).events.some((e) => e.type === 'note')),
+    )
+    .toBe(true);
+  await page.keyboard.press('KeyJ');
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: 'test-results/dialogue-witness.png' });
+  expect(errors).toEqual([]);
+});

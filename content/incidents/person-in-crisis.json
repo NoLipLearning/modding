@@ -327,7 +327,216 @@
       ]
     }
   ],
-  "grading": {"procedure":{"search":false},"wording":{"explained":"Explained why you were there","resolved":"Resolved without force"},"goodEndings":["cuffed","aided","ems","talked"],"extras":[{"event":"cmd","where":{"id":"ems"},"text":"Called E.M.S. and the crisis team","pts":4},{"event":"tased","text":"Tased a man in crisis","pts":-10}]},
+  "grading": {
+    "procedure": {
+      "search": false
+    },
+    "wording": {
+      "explained": "Explained why you were there",
+      "resolved": "Resolved without force"
+    },
+    "goodEndings": [
+      "cuffed",
+      "aided",
+      "ems",
+      "talked"
+    ],
+    "extras": [
+      {
+        "event": "cmd",
+        "where": {
+          "id": "ems"
+        },
+        "text": "Called E.M.S. and the crisis team",
+        "pts": 4
+      },
+      {
+        "event": "tased",
+        "text": "Tased a man in crisis",
+        "pts": -10
+      }
+    ]
+  },
+  "story": {
+    "known": [
+      "dispatch"
+    ],
+    "cast": [
+      {
+        "weight": {
+          "fight": 1,
+          "comply": 1,
+          "flee": 1
+        },
+        "vars": {
+          "hurt": [
+            "I cut my arm. A little"
+          ],
+          "hurtNear": [
+            "Fresh cuts on his left forearm"
+          ]
+        },
+        "lies": {
+          "hurt": {
+            "fight": 0.8,
+            "comply": 0.6,
+            "flee": 0.8
+          }
+        }
+      },
+      {
+        "weight": {
+          "fight": 1,
+          "comply": 1,
+          "flee": 1
+        },
+        "vars": {
+          "hurt": [
+            "I'm not hurt"
+          ],
+          "hurtNear": [
+            ""
+          ]
+        }
+      }
+    ],
+    "facts": [
+      {
+        "id": "blade",
+        "label": "In his hand",
+        "truth": "a box cutter",
+        "lie": [
+          "nothing. It's nothing"
+        ],
+        "lieOdds": {
+          "fight": 0.7,
+          "comply": 0.4,
+          "flee": 0.6
+        },
+        "evidence": {
+          "witness": "the jogger says he's had a blade out the whole time",
+          "near": "A box cutter in his right hand"
+        },
+        "callout": "Danny, I can see it. I'm not mad. Can you set it down for me?",
+        "confess": [
+          "...It's {truth}. I'm sorry.",
+          "It's {truth}. I don't know why I have it."
+        ]
+      },
+      {
+        "id": "hurt",
+        "label": "Is he hurt",
+        "truth": "{hurt}",
+        "lie": [
+          "I'm not hurt"
+        ],
+        "evidence": {
+          "near": "{hurtNear}"
+        },
+        "callout": "I can see your arm, Danny. Let's get that looked at. Okay?",
+        "confess": [
+          "...Yeah. {truth}.",
+          "{truth}. It doesn't hurt. That's the weird part."
+        ]
+      },
+      {
+        "id": "meds",
+        "label": "His medication",
+        "truth": "not for a couple of weeks",
+        "lie": [
+          "yeah. Every day"
+        ],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.5,
+          "flee": 0.6
+        },
+        "evidence": {
+          "dispatch": "his family says he stopped taking it"
+        },
+        "callout": "Your sister says you stopped. That's okay. When did you stop?",
+        "confess": [
+          "{truth}. They make me feel like nothing.",
+          "...{truth}. I'm sorry."
+        ]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "name",
+        "label": "Danny?",
+        "text": "Hey. Are you Danny? I'm here to help.",
+        "truth": [
+          "...Yeah. I'm Danny.",
+          "Who told you that? ...Yeah. Danny."
+        ],
+        "opens": [
+          "blade",
+          "hurt"
+        ]
+      },
+      {
+        "id": "blade",
+        "label": "What's in your hand?",
+        "text": "What have you got in your hand there, Danny?",
+        "fact": "blade",
+        "truth": [
+          "{claim}.",
+          "It's {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Don't worry about it."
+        ]
+      },
+      {
+        "id": "hurt",
+        "label": "Are you hurt?",
+        "text": "Are you hurt anywhere?",
+        "fact": "hurt",
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. I'm fine. Everybody keeps asking."
+        ],
+        "opens": [
+          "meds"
+        ]
+      },
+      {
+        "id": "meds",
+        "label": "Taking your meds?",
+        "text": "Have you been taking your medication?",
+        "fact": "meds",
+        "truth": [
+          "{claim}.",
+          "Honestly? {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Every single day."
+        ]
+      },
+      {
+        "id": "sister",
+        "label": "Your sister",
+        "text": "Your sister's worried about you. She called us.",
+        "truth": [
+          "She did? ...She always worries.",
+          "Is she mad? I didn't want her to see me like this."
+        ]
+      }
+    ],
+    "witnesses": {
+      "jogger": [
+        "He's had the blade out the whole time. He keeps looking at his arm.",
+        "He's been holding a blade for twenty minutes. He hasn't moved."
+      ]
+    }
+  },
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 27th, at approximately 6:48 a.m., an officer responded to Millbrook Park after a caller reported a man in distress holding a sharp object. The following video was captured by the officer's body-worn camera. It may contain disturbing content.",
   "place": "Millbrook Park"
 }

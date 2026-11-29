@@ -11,7 +11,7 @@
     "rows": [
       {
         "k": "Time",
-        "v": "23:52 · Night shift"
+        "v": "23:52 \u00b7 Night shift"
       },
       {
         "k": "Location",
@@ -113,7 +113,7 @@
       "Don't do it, man!"
     ],
     "reach": [
-      "Don't move! I'm just—",
+      "Don't move! I'm just\u2014",
       "Back off, I mean it!",
       "I'm not reaching, I'm not reaching!"
     ],
@@ -298,7 +298,246 @@
       ]
     }
   ],
-  "grading": {"wording":{"explained":"Explained why you were detaining him","notExplained":"Never explained why he was being detained"}},
+  "grading": {
+    "wording": {
+      "explained": "Explained why you were detaining him",
+      "notExplained": "Never explained why he was being detained"
+    }
+  },
+  "story": {
+    "vars": {
+      "first": [
+        "Ricky",
+        "Dale",
+        "Brandon",
+        "Travis",
+        "Cody",
+        "Wade",
+        "Darnell",
+        "Kyle"
+      ],
+      "last": [
+        "Mercer",
+        "Doyle",
+        "Pratt",
+        "Kowalski",
+        "Reyes",
+        "Haskins",
+        "Booker",
+        "Lund"
+      ],
+      "alias": [
+        "John Smith",
+        "Mike Jones",
+        "Steve. Just Steve.",
+        "Uh... Tom Brady",
+        "Chris Johnson"
+      ]
+    },
+    "cast": [
+      {
+        "weight": {
+          "fight": 1.6,
+          "comply": 0.6,
+          "flee": 1
+        },
+        "vars": {
+          "gun": [
+            "a nine-millimeter. In my waistband"
+          ],
+          "gunFound": [
+            "Loaded 9mm pistol in his waistband"
+          ],
+          "gunSeen": [
+            "the clerk says it looked real and he racked it"
+          ],
+          "why": [
+            "I wanted what's in the register. I wasn't gonna shoot nobody"
+          ],
+          "whySeen": [
+            "the clerk says he told her to open the register"
+          ],
+          "clerk": [
+            "He told me to open the register. Then he saw your lights.",
+            "He racked it and said 'the register'. It was real. I know real."
+          ]
+        },
+        "lies": {
+          "gun": {
+            "fight": 0.7,
+            "comply": 0.3,
+            "flee": 0.8
+          },
+          "why": {
+            "fight": 0.9,
+            "comply": 0.5,
+            "flee": 0.9
+          }
+        }
+      },
+      {
+        "weight": {
+          "fight": 0.6,
+          "comply": 1.5,
+          "flee": 1
+        },
+        "vars": {
+          "gun": [
+            "a BB gun. It's a toy, man"
+          ],
+          "gunFound": [
+            "Plastic BB pistol, the orange tip painted black"
+          ],
+          "gunSeen": [
+            "the clerk says it looked real but he laughed it off"
+          ],
+          "why": [
+            "I was showing it to him. A joke. A really dumb joke"
+          ],
+          "whySeen": [
+            "the clerk says he laughed and called it a joke"
+          ],
+          "clerk": [
+            "He pulled it out and laughed. Said it was a joke. I didn't laugh.",
+            "He showed me a gun and said 'just kidding'. Who does that?"
+          ]
+        },
+        "lies": {
+          "gun": {
+            "fight": 0.5,
+            "comply": 0.2,
+            "flee": 0.6
+          }
+        }
+      }
+    ],
+    "facts": [
+      {
+        "id": "gun",
+        "label": "The gun",
+        "truth": "{gun}",
+        "lie": [
+          "I don't have a gun!"
+        ],
+        "evidence": {
+          "search": "{gunFound}",
+          "witness": "{gunSeen}"
+        },
+        "callout": "No gun? That's not what I've got here. Try again.",
+        "confess": [
+          "Okay! {truth}.",
+          "...Yeah. {truth}. I didn't use it."
+        ]
+      },
+      {
+        "id": "why",
+        "label": "What he wanted",
+        "truth": "{why}",
+        "lie": [
+          "nothing! I was buying smokes"
+        ],
+        "evidence": {
+          "witness": "{whySeen}"
+        },
+        "callout": "Buying smokes? The clerk says different. What were you doing?",
+        "confess": [
+          "{truth}.",
+          "Fine. {truth}. Happy?"
+        ]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": [
+          "{alias}"
+        ],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.1,
+          "flee": 0.7
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "ID in his wallet says {first} {last}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": [
+          "Fine. It's {truth}.",
+          "...Yeah. {truth}. Happy?",
+          "It's {truth}. I panicked."
+        ]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "gun",
+        "label": "Any gun on you?",
+        "text": "Do you have a gun on you right now?",
+        "fact": "gun",
+        "truth": [
+          "{claim}.",
+          "Yeah. {claim}."
+        ],
+        "lie": [
+          "{claim}",
+          "{claim} What gun?"
+        ],
+        "opens": [
+          "why"
+        ]
+      },
+      {
+        "id": "why",
+        "label": "Why the gun?",
+        "text": "What were you doing with a gun at the counter?",
+        "fact": "why",
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Menthols."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "Yeah. Here.",
+          "Here.",
+          "Sure. Here you go."
+        ],
+        "lie": [
+          "Left it at home.",
+          "Don't have it on me.",
+          "Lost my wallet. Tonight. Just now."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": [
+          "{claim}.",
+          "It's {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "It's... {claim}."
+        ]
+      }
+    ],
+    "witnesses": {
+      "clerk": [
+        "{clerk}"
+      ]
+    }
+  },
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 27th, at approximately 11:52 p.m., an officer responded to the Quik Fuel on Alder Street after the clerk reported a man showing a handgun at the counter. The following video was captured by the officer's body-worn camera. It may contain graphic content.",
   "place": "Quik Fuel on Alder Street",
   "commandText": {

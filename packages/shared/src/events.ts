@@ -114,7 +114,7 @@ export type SimEvent =
   /** The suspect gives something away while answering. */
   | E<'tell', { kind: 'hesitate' | 'eyes' | 'fidget' | 'overshare' }>
   /** Evidence about a fact of the suspect's story turned up. */
-  | E<'note', { fact: string; src: 'license' | 'plate' | 'search' | 'near' | 'witness'; text: string }>
+  | E<'note', { fact: string; src: 'license' | 'plate' | 'search' | 'near' | 'witness' | 'dispatch'; text: string }>
   /** A lie found out, and how the suspect took it. */
   | E<'caught', { fact: string; label: string; how: 'confess' | 'run' | 'angry' }>
   /** "Are you lying to me?" (`honest`: they weren't). */

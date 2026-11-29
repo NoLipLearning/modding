@@ -2,7 +2,9 @@ import { dist2d, fillText, type EvidenceSource } from '@ci/shared';
 import { driverSay, dropPhone, setState } from '../driver/actions';
 import { freshLine } from '../driver/lines';
 import { bump } from '../driver/mood';
-import type { DriverState, World } from '../types';
+import { civActive, civSay } from '../civilians/ai';
+import { commandTarget } from '../civilians/target';
+import type { Civilian, DriverState, World } from '../types';
 import {
   COMMON,
   contradicted,
@@ -254,9 +256,33 @@ export function updateDialogue(world: World): void {
   if (dist2d(world.officer.pos, d.pos) < NEAR_M && d.state !== 'down') gainEvidence(world, 'near');
 }
 
-/** A story line from the player's input: a question id, "accuse", or "callout:<fact>". */
+/** Whether this bystander saw something and hasn't been asked yet. */
+export function canAskWitness(world: World, c: Civilian): boolean {
+  const lines = world.incident.story?.witnesses?.[c.id];
+  return !!lines && !!world.driver.story && civActive(c) && !world.driver.askedQ.includes(`witness:${c.id}`);
+}
+
+/** "What did you see?" to the bystander in front of the officer: their account goes in the notebook. */
+export function askWitness(world: World): void {
+  const t = commandTarget(world);
+  const story = world.driver.story;
+  if (t.kind !== 'civilian' || !story || !canAskWitness(world, t.civ) || !ready(world)) return;
+  world.events.push({ t: world.t, type: 'ask', id: 'witness', text: COMMON.witness.text });
+  world.driver.askedQ.push(`witness:${t.civ.id}`);
+  const lines = world.incident.story!.witnesses![t.civ.id]!;
+  civSay(
+    world,
+    t.civ,
+    withStoryRng(story, (rng) => storyText(story, rng.pick(lines))),
+    true,
+  );
+  gainEvidence(world, 'witness');
+}
+
+/** A story line from the player's input: a question id, "accuse", "witness", or "callout:<fact>". */
 export function talkInput(world: World, id: string): void {
-  if (id === 'accuse') accuse(world);
+  if (id === 'witness') askWitness(world);
+  else if (id === 'accuse') accuse(world);
   else if (id.startsWith('callout:')) callOut(world, id.slice(8));
   else askQuestion(world, id);
 }

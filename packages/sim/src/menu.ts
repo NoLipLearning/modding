@@ -13,7 +13,7 @@ import type { Civilian, DriverState, World } from './types';
 import { commandTarget } from './civilians/target';
 import { asSuspect, targetSuspect } from './suspects';
 import { COMMON, questionById, questionsFor, storyText } from './dialogue/story';
-import { callOuts, TALKABLE, TELL_CUE } from './dialogue/talk';
+import { callOuts, canAskWitness, TALKABLE, TELL_CUE } from './dialogue/talk';
 
 /** What a civilian you're facing looks like they're doing. */
 function civCues(c: Civilian): string[] {
@@ -68,6 +68,7 @@ function lineLabelNow(w: World, id: LineId): string {
   if (!isAsk(id)) return COMMANDS[id].label;
   const a = id.slice(4);
   if (a === 'accuse') return COMMON.accuse.label;
+  if (a === 'witness') return COMMON.witness.label;
   if (a.startsWith('callout:')) {
     const f = w.driver.story?.facts.find((x) => x.id === a.slice(8));
     return `Call out: ${f?.label ?? 'lie'}`;
@@ -81,6 +82,7 @@ function lineTextNow(w: World, id: LineId): string {
   const a = id.slice(4);
   const story = w.driver.story;
   if (a === 'accuse') return COMMON.accuse.text;
+  if (a === 'witness') return COMMON.witness.text;
   if (a.startsWith('callout:')) {
     const f = story?.facts.find((x) => x.id === a.slice(8));
     const def = w.incident.story?.facts.find((x) => x.id === f?.id);
@@ -251,8 +253,11 @@ function quickLinesNow(w: World): LineId[] {
     if (id && out.length < 4 && !out.includes(id) && (isAsk(id) || commandEnabled(w, id))) out.push(id);
   };
   if (!w.officer.alive) return out;
+  const target = commandTarget(w);
+  // A bystander who saw what happened: ask them first.
+  if (target.kind === 'civilian' && canAskWitness(w, target.civ)) add('ask:witness');
   add(smartDefault(w));
-  if (commandTarget(w).kind === 'civilian') {
+  if (target.kind === 'civilian') {
     CIV_ORDERS.forEach(add);
     return out;
   }
