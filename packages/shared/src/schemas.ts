@@ -412,6 +412,8 @@ export const IncidentSchema = z.object({
       startsDown: z.boolean().optional(),
       /** Starts slumped at the wheel; by intent: flee = overdose, comply = drunk, fight = startled. */
       slumped: z.boolean().optional(),
+      /** On foot: already fighting this civilian when the call starts, until the officer breaks it up. */
+      brawlWith: z.string().optional(),
     }),
     /**
      * More suspects on the same call, each on foot at their own level point. They use the main

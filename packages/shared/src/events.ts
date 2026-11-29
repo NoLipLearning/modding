@@ -88,6 +88,10 @@ export type SimEvent =
       { id: string; zone: Zone; dead: boolean; by: 'officer' | 'driver'; weapon: 'pistol' | 'taser' }
     >
   | E<'civilianLeft', { id: string }>
+  /** A punch in a fight the officer walked in on (a bar fight): who threw it, who took it. */
+  | E<'brawlHit', { by: string; id: string }>
+  /** An overdose brought round (Narcan): he comes to. */
+  | E<'revived'>
   | E<'door', { id: string; open: boolean; how?: 'peek' | 'kick' }>
   | E<'doorLocked', { id: string }>
   | E<'roomCleared', { id: string; name: string }>
@@ -155,6 +159,8 @@ export const SIM_EVENT_TYPES = [
   'civilian',
   'civilianHit',
   'civilianLeft',
+  'brawlHit',
+  'revived',
   'door',
   'doorLocked',
   'roomCleared',

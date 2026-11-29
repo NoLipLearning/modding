@@ -243,6 +243,11 @@ export function createPlay(d: PlayDeps) {
         if (e.hit) sfx.thud();
         else sfx.whiz();
         break;
+      case 'brawlHit': {
+        const c = w.civilians.find((x) => x.id === e.id);
+        if (c) sfx.thud({ ...c.pos, y: 1.5 });
+        break;
+      }
       case 'civilianHit': {
         const c = w.civilians.find((x) => x.id === e.id);
         if (c) sfx.thud({ ...c.pos, y: 1 });

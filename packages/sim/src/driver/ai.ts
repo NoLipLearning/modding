@@ -4,27 +4,14 @@ import { POSES } from '../skeleton';
 import { endMission, radio } from '../mission';
 import { DT, type DriverState, type World } from '../types';
 import { freshLine } from './lines';
-import { aimedAtDriver, driverSay, dropPhone, setState, startExit, WALKBACK_STOP } from './actions';
+import { aimedAtDriver, chase, driverSay, dropPhone, setState, startExit, WALKBACK_STOP } from './actions';
+import { brawl } from './brawl';
 import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
 import { fireTwist } from './twists';
-import { findPath } from '../nav';
-import { walkStep } from '../walk';
 import { lineOfSight } from '../raycast';
-
-/** Walks or runs toward a point around walls (re-planning twice a second). Returns the heading. */
-function chase(world: World, to: Vec3, speed: number): number {
-  const d = world.driver;
-  if (world.t >= d.pathAt || !d.path.length) {
-    d.path = findPath(world.level, d.pos, to) ?? [{ ...to }];
-    d.pathAt = world.t + 0.5;
-  }
-  d.pos = { ...d.pos };
-  return walkStep(world, d.pos, d.path, speed, RADIUS).yaw;
-}
 
 export type DriverHooks = { fire(world: World): void; stab(world: World): void };
 
-const RADIUS = 0.3;
 /** Knife reach, kept in step with combat's KNIFE.reach. */
 const STAB_REACH = 1.25;
 
@@ -105,6 +92,10 @@ function waitingForOfficer(world: World, dist: number): boolean {
 function slumped(world: World): void {
   const d = world.driver;
   if (d.slump === 'overdose') {
+    if (d.aided && d.reviveAt > 0 && world.t >= d.reviveAt) {
+      revive(world);
+      return;
+    }
     if (!d.aided && d.hp > 0) {
       d.hp -= DT * 0.25;
       if (d.hp <= 0 && !d.bledOut) {
@@ -120,6 +111,24 @@ function slumped(world: World): void {
   d.slump = null;
   d.exitAt = world.t + world.rng.range(3, 6);
   driverSay(world, freshLine(world, was === 'drunk' ? 'agit' : 'stall'), true);
+}
+
+/** What a man brought round by Narcan says: gasping, confused, often angry about it. */
+const REVIVED = [
+  '*gasps* What... what the hell?! What did you do to me?',
+  "*gasps* Whoa. Whoa. Where am I? Why's my head... ugh.",
+  '*gasps* Who... I was fine! I was fine, man!',
+];
+
+/** The Narcan kicks in: he comes to all at once, sick and scared, and is a suspect again. */
+function revive(world: World): void {
+  const d = world.driver;
+  d.slump = null;
+  d.reviveAt = 0;
+  d.mood.panic = Math.min(100, d.mood.panic + 30);
+  d.exitAt = world.t + world.rng.range(5, 9);
+  world.events.push({ t: world.t, type: 'revived' });
+  driverSay(world, world.rng.pick(REVIVED), true);
 }
 
 function escape(world: World): void {
@@ -199,7 +208,16 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       }
       break;
     }
-    case 'standing':
+    case 'standing': {
+      // A fight in progress (bar fight): he's busy with the other man until it's broken up.
+      const fight = d.brawl ? brawl(world, dist) : null;
+      if (fight) {
+        target = fight.pose;
+        yawT = fight.yaw;
+        yawRate = 10;
+        poseRate = 14;
+        break;
+      }
       target = POSES.agitated;
       yawT = faceYaw;
       if (waiting) {
@@ -211,6 +229,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       else if (world.rng.next() < DT * 0.15) driverSay(world, freshLine(world, 'agit'));
       checkFlee(world, dist);
       break;
+    }
     case 'reaching':
       target = POSES.reach;
       yawT = -Math.PI / 2;

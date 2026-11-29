@@ -345,9 +345,9 @@
     "cast": [
       {
         "weight": {
-          "fight": 1,
-          "comply": 1,
-          "flee": 1.2
+          "fight": 0,
+          "comply": 0,
+          "flee": 1
         },
         "vars": {
           "took": [
@@ -378,9 +378,9 @@
       },
       {
         "weight": {
-          "fight": 1,
+          "fight": 0,
           "comply": 1,
-          "flee": 1
+          "flee": 0
         },
         "vars": {
           "took": [
@@ -411,9 +411,9 @@
       },
       {
         "weight": {
-          "fight": 0.4,
-          "comply": 1,
-          "flee": 0.6
+          "fight": 1,
+          "comply": 0,
+          "flee": 0
         },
         "vars": {
           "took": [

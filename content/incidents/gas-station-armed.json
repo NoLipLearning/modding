@@ -175,7 +175,13 @@
         "freeze": 0.4,
         "panic": 0.2
       },
-      "asHappened": "freeze"
+      "asHappened": "freeze",
+      "say": [
+        "He pointed it right at me!",
+        "The register's open, just take it! Not you. Him.",
+        "Is he gone? Is he gone?",
+        "I make eleven dollars an hour for this."
+      ]
     }
   ],
   "objectives": [

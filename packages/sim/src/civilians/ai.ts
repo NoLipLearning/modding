@@ -65,6 +65,7 @@ export function createCivilians(world: World): Civilian[] {
         phoneOut: false,
         speakAt: 0,
         runPhase: 0,
+        stagger: 0,
       };
     });
 }
@@ -175,6 +176,13 @@ export function updateCivilians(world: World): void {
         yawT = stepAlong(world, c, c.goal === 'flee' ? RUN : WALK);
         break;
     }
+    const d = world.driver;
+    if (d.brawl === c.id && (c.state === 'idle' || c.state === 'argue')) {
+      // In the fight: squared up to the suspect, reeling when a punch lands.
+      yawT = Math.atan2(d.pos.x - c.pos.x, d.pos.z - c.pos.z);
+      target = c.stagger > 0 ? mix(POSES.agitated, POSES.kneel, 0.35) : POSES.agitated;
+    }
+    c.stagger = Math.max(0, c.stagger - DT);
     c.yaw = wrapAngle(c.yaw + wrapAngle(yawT - c.yaw) * (1 - Math.exp(-6 * DT)));
     for (let i = 0; i < target.length; i++) c.blend[i] = damp(c.blend[i] ?? 0, target[i] ?? 0, 7, DT);
     const out = c.blend.slice();

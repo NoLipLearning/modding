@@ -179,6 +179,7 @@ export function createVideoPlayer(d: VideoDeps) {
         flash = Math.max(flash, 0.4);
       }
     } else if (e.type === 'taser') sfx.taser();
+    else if (e.type === 'brawlHit') sfx.thud();
     else if (e.type === 'radio') sfx.radio(Math.min(6, e.text.length * 0.06));
     else if (e.type === 'door') {
       const dr = level.doors?.find((x) => x.id === e.id);
