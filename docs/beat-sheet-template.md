@@ -41,7 +41,7 @@ as happened: fight
 twists: fakeSurrender 30 fight; stall 25 all
 > Optional surprises: name, percent, and which ways of the call they fit.
 caption: An armed man inside the station, the clerk still behind the counter.
-intro: "Harlow County Police Department. Critical incident briefing. ..."
+intro: "Paid Leave Police Department. Critical incident briefing. ..."
 > The narration that opens the incident video.
 
 ## Briefing

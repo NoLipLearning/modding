@@ -180,6 +180,7 @@ export function recordRun(
   const newBest = !prev || run.score > prev.score;
   const c = save.career;
   const r = review;
+  const extras = (o: string) => r?.extras?.filter((x) => x.outcome === o).length ?? 0;
   return {
     newBest,
     save: {
@@ -192,11 +193,11 @@ export function recordRun(
       career: {
         ...c,
         calls: c.calls + 1,
-        arrests: c.arrests + (r?.cuffed ? 1 : 0),
+        arrests: c.arrests + (r?.cuffed ? 1 : 0) + extras('custody'),
         shotsFired: c.shotsFired + (r?.shots ?? 0),
         hits: c.hits + (r?.hits ?? 0),
         unjustifiedShots: c.unjustifiedShots + (r?.unjustified ?? 0),
-        suspectsKilled: c.suspectsKilled + (r?.dead ? 1 : 0),
+        suspectsKilled: c.suspectsKilled + (r?.dead ? 1 : 0) + extras('dead'),
         officersDown: c.officersDown + (r?.officerDown ? 1 : 0),
         best: newBest ? { ...c.best, [run.incidentId]: run } : c.best,
       },

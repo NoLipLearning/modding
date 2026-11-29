@@ -270,7 +270,7 @@ export function parseBeatSheet(md: string): BeatSheetResult {
     ...(objectives.length ? { objectives: objectives.filter(Boolean) } : {}),
     ...(triggers.length ? { triggers } : {}),
     ...(grading ? { grading } : {}),
-    intro: kv.get('intro') ?? '',
+    intro: unquote(kv.get('intro') ?? ''),
   };
   if (!kv.has('intro')) errors.push('missing "intro:" line (the incident video\'s opening narration)');
   if (!kv.has('mission')) notes.push('No "mission:" number: it sorts last on the menu (99).');

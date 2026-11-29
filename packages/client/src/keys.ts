@@ -57,9 +57,14 @@ export function resolveKeys(own: Partial<Record<string, string>>): KeyMap {
   return map;
 }
 
-/** True when `code` triggers `action` in this map. */
+/**
+ * True when `code` triggers `action` in this map. A fixed second key gives way once the player
+ * binds it to another action, so it never does two jobs.
+ */
 export function isKey(map: KeyMap, action: Action, code: string): boolean {
-  return map[action] === code || (map[action] === DEFAULT_KEYS[action] && !!EXTRA[action]?.includes(code));
+  if (map[action] === code) return true;
+  if (map[action] !== DEFAULT_KEYS[action] || !EXTRA[action]?.includes(code)) return false;
+  return !ACTIONS.some(([a]) => map[a] === code);
 }
 
 /**

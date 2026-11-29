@@ -22,6 +22,12 @@ describe('keys', () => {
     expect(isKey(moved, 'codeFour', 'Enter')).toBe(false);
     expect(isKey(moved, 'codeFour', 'KeyX')).toBe(true);
   });
+  it('a default extra gives way when the player binds that key to something else', () => {
+    const map = resolveKeys({ use: 'ControlLeft' });
+    expect(isKey(map, 'use', 'ControlLeft')).toBe(true);
+    expect(isKey(map, 'crouch', 'ControlLeft')).toBe(false);
+    expect(isKey(map, 'crouch', 'KeyC')).toBe(true);
+  });
   it('labels and prompts show the player keys', () => {
     expect(keyLabel('ShiftLeft')).toBe('Shift');
     const map = resolveKeys({ use: 'KeyX', kick: 'KeyK' });
