@@ -10,6 +10,7 @@ import { fireTwist, hasTwist } from './driver/twists';
 import { bump } from './driver/mood';
 import { carHint, reachableSeat, useCar } from './vehicle';
 import { DT, type DriverState, type PlayerInput, type World } from './types';
+import { requestEms } from './ems';
 
 const TAKEDOWN_CHANCE: Partial<Record<DriverState, number>> = {
   hands_up: 0.85,
@@ -180,6 +181,8 @@ export function updateInteractions(world: World, input: PlayerInput): void {
           ? 'Dispatch, Unit 12, patient needs medical help. Start E.M.S. I am giving first aid.'
           : "Dispatch, Unit 12, suspect is injured. Start E.M.S. I'm applying pressure.",
     );
+    // That's a request for an ambulance, so dispatch sends one.
+    if (!world.ems) requestEms(world);
   }
   if (input.clear && canClear(world)) endMission(world, 2.4, 'cleared');
 }

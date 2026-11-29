@@ -17,6 +17,7 @@ import { pointAt } from '../points';
 import { fireTwist } from '../driver/twists';
 import { DT, type Civilian, type CivState, type World } from '../types';
 import { CIV_LINES } from './lines';
+import { onGurney } from '../ems';
 
 const RADIUS = 0.28;
 const WALK = 1.35;
@@ -134,7 +135,7 @@ const idleLines = (world: World, c: Civilian): readonly string[] =>
 export function updateCivilians(world: World): void {
   for (const c of world.civilians) {
     c.t += DT;
-    if (c.state === 'gone') continue;
+    if (c.state === 'gone' || onGurney(world, c.id)) continue;
     if (c.state !== 'down' && !c.scared && frightened(world, c)) onScared(world, c);
     const o = world.officer;
     const toOfficer = Math.atan2(o.pos.x - c.pos.x, o.pos.z - c.pos.z);

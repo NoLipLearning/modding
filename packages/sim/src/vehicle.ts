@@ -192,7 +192,7 @@ export function updateSeated(world: World, input: PlayerInput): boolean {
 export function updateCars(world: World): void {
   for (const car of world.cars) {
     const drv = car.seats[0]!;
-    const driving = !!car.ai || (drv >= 0 && world.officers[drv]?.alive);
+    const driving = !!car.ai || !!car.ambulance || (drv >= 0 && world.officers[drv]?.alive);
     const { throttle, steer } = driving && car.input ? car.input : { throttle: 0, steer: 0 };
     let v = car.speed;
     if (throttle > 0) v += (v < 0 ? BRAKE : ACCEL * (1 - v / MAX_SPEED)) * throttle * DT;

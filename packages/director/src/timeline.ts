@@ -47,6 +47,10 @@ function marker(e: SimEvent): Marker | null {
       return e.hit ? { t: e.t, kind: 'force', label: 'Stabbing attack' } : null;
     case 'aid':
       return { t: e.t, kind: 'aid', label: 'First aid' };
+    case 'emsArrived':
+      return { t: e.t, kind: 'aid', label: 'Ambulance on scene' };
+    case 'emsTransport':
+      return { t: e.t, kind: 'aid', label: 'Taken to hospital' };
     case 'camOff':
       return { t: e.t, kind: 'camOff', label: 'Camera off' };
     default:

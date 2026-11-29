@@ -134,12 +134,16 @@ export function computeReview(rec: Recording): Review {
     score += pts;
   };
 
+  const took = ev.find((e): e is Extract<SimEvent, { type: 'emsTransport' }> => e.type === 'emsTransport');
+  const toHospital = took?.patient === 'driver';
   let outcome = 'Call cleared';
   if (offDown) outcome = 'Officer down';
   else if (fled) outcome = 'Suspect fled';
   else if (dead) outcome = 'Suspect deceased';
   else if (cuffed) outcome = injured ? 'Suspect injured, in custody' : 'Suspect in custody';
-  else if (has('down')) outcome = 'Suspect injured, EMS en route';
+  else if (has('down'))
+    outcome = toHospital ? 'Suspect injured, taken to hospital' : 'Suspect injured, EMS en route';
+  else if (toHospital) outcome = 'Taken to hospital by EMS';
   else if (rec.needsAid && rec.aided) outcome = 'Medical aid given, EMS en route';
 
   if (unjust.length) {
@@ -186,6 +190,14 @@ export function computeReview(rec: Recording): Review {
     else if (said('ems')) add('EMS requested, but no first aid given', -5);
     else add('No medical aid requested for the injured suspect', -15);
   }
+  // Waiting for the ambulance and handing over is part of the job.
+  if (took)
+    add(
+      toHospital
+        ? `EMS took the ${(rec.suspect ?? 'driver').toLowerCase()} to hospital`
+        : 'EMS took the injured bystander to hospital',
+      3,
+    );
   // Procedure (talking and searching). Only graded when it applied.
   const talked = ev.some(
     (e) => (e.type === 'cmd' && (e.group === 'talk' || e.group === 'restrain')) || e.type === 'ask',

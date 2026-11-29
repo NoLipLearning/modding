@@ -146,8 +146,8 @@ export function createVideoPlayer(d: VideoDeps) {
         who:
           e.who === 'driver'
             ? speakerName('driver', undefined, e.si ? rec?.extras?.[e.si - 1]?.label : rec?.suspect)
-            : e.who === 'civilian'
-              ? speakerName('civilian', rec?.civilians?.find((c) => c.id === e.civ)?.name)
+            : e.who === 'civilian' || e.who === 'medic'
+              ? speakerName(e.who, rec?.civilians?.find((c) => c.id === e.civ)?.name)
               : officerName(e),
         text: e.text,
         until: e.t + 2.6,

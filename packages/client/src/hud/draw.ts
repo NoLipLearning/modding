@@ -114,6 +114,7 @@ const OTHER_COLOR = '#c9ecc0';
 /** Caption label for a speaker: DRIVER, a bystander's name, YOU or DISPATCH. */
 export function speakerName(who: string, civName?: string, suspect = 'Driver'): string {
   if (who === 'civilian') return (civName ?? 'BYSTANDER').toUpperCase();
+  if (who === 'medic') return 'MEDIC';
   if (who === 'driver') return suspect.toUpperCase();
   if (who === 'dispatch') return 'DISPATCH';
   return 'YOU';

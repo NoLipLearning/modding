@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
+import { buildAmbulance } from './ambulance';
 import { buildCar, type CarView } from './car';
 
 type Car = NonNullable<Frame['cars']>[number];
@@ -52,10 +53,11 @@ export function createCarViews(scene: THREE.Scene) {
     if (l.red && l.blue && l.head) park({ red: l.red, blue: l.blue, head: l.head });
   };
 
-  const keyOf = (c: Car) => (c.police ? 'police' : `car${c.color ?? 0x6e7378}`);
+  const keyOf = (c: Car) => (c.ambulance ? 'ambulance' : c.police ? 'police' : `car${c.color ?? 0x6e7378}`);
 
   function add(c: Car): Live {
     const key = keyOf(c);
+    if (c.ambulance) return { key, view: buildAmbulance(root) };
     if (!c.police) {
       const view = buildCar(
         { x: 0, y: 0, z: 0 },
@@ -101,7 +103,12 @@ export function createCarViews(scene: THREE.Scene) {
         const b = c.lights && ph >= 0.5 && on ? 1 : 0;
         if (l.red) l.red.intensity = r * 80;
         if (l.blue) l.blue.intensity = b * 95;
-        if (l.view.lightMats) {
+        if (l.view.lightMats && c.ambulance) {
+          // Red and white, out of step with the police bars.
+          const fast = Math.sin(t * 31) > 0;
+          l.view.lightMats.red.emissiveIntensity = c.lights && fast ? 9 : 0;
+          l.view.lightMats.blue.emissiveIntensity = c.lights && !fast && on ? 6 : 0;
+        } else if (l.view.lightMats) {
           l.view.lightMats.red.emissiveIntensity = r * 9;
           l.view.lightMats.blue.emissiveIntensity = b * 11;
         }
