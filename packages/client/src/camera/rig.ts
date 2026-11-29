@@ -50,7 +50,7 @@ export function createCameraRig() {
       camPitch = o.pitch;
       stepPhase = 0;
       roll = 0;
-      eyeH = o.seated ? 1.12 : o.crouch ? 0.92 : 1.35;
+      eyeH = o.seated ? 1.22 : o.crouch ? 0.92 : 1.35;
       angVel = 0;
       time = 0;
     },
@@ -74,7 +74,7 @@ export function createCameraRig() {
         bobY = Math.abs(Math.cos(stepPhase)) * 0.03 * m * comfort;
         const lateral = (vx * Math.cos(o.yaw) - vz * Math.sin(o.yaw)) / 2.5;
         roll = damp(roll, (Math.sin(stepPhase) * 0.012 * m - lateral * 0.025) * comfort, 8, dt);
-        eyeH = damp(eyeH, o.seated ? 1.12 : o.crouch ? 0.92 : 1.35, 9, dt);
+        eyeH = damp(eyeH, o.seated ? 1.22 : o.crouch ? 0.92 : 1.35, 9, dt);
       }
       const prevYaw = camYaw;
       const prevPitch = camPitch;

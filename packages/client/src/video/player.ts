@@ -163,6 +163,7 @@ export function createVideoPlayer(d: VideoDeps) {
       e.type === 'taser'
     )
       d.gore.applyEvent(e, (e.si ? d.views.extras[e.si - 1] : undefined) ?? d.views.driver, live);
+    if (e.type === 'shot' || e.type === 'brawlHit') d.views.jolt(e);
     if (!live) return;
     if (e.type === 'shot') {
       const mate = e.by === 'officer' && (e.oi ?? 0) !== camIdx ? d.views.teammates[e.oi ?? 0] : null;

@@ -6,7 +6,7 @@ import { createFlashLights, type FlashLights } from './render/lights';
 import { createCarViews } from './render/carViews';
 import { buildGurney } from './render/ambulance';
 import { createCharacterRig, loadCharacterAssets } from './render/character';
-import type { CivilianDef, Level } from '@ci/shared';
+import type { CivilianDef, Level, SimEvent } from '@ci/shared';
 
 export type WorldViews = {
   /** The level on show; replaced by `setLevel`. */
@@ -32,6 +32,8 @@ export type WorldViews = {
   setExtras(
     looks: readonly ({ skin: number; top: number; bottom: number; hair: number } | undefined)[] | undefined,
   ): void;
+  /** Knocks a body back for a hit that lands (a shot, a punch): it wobbles as it recovers. */
+  jolt(e: SimEvent): void;
   /** Puts the driver, door and dropped gun where a frame says. */
   applyFrame(f: Frame): void;
   /** Co-op: one body and name tag per officer on the call (`names`, host first), except yours (`me`). */
@@ -178,6 +180,23 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     flashes: createFlashLights(scene),
     get civilians() {
       return civilians;
+    },
+    jolt(e) {
+      if (e.type === 'shot' && e.hit && (e.hit.kind === 'driver' || e.hit.kind === 'civilian')) {
+        const h =
+          e.hit.kind === 'driver'
+            ? e.hit.si
+              ? extras[e.hit.si - 1]
+              : driver
+            : civilians[civDefs.findIndex((c) => c.id === (e.hit as { id: string }).id)];
+        const k = e.hit.zone === 'head' ? 1.3 : e.hit.zone === 'torso' ? 1 : 0.6;
+        h?.jolt(e.t, k, e.dir.x, e.dir.z);
+      } else if (e.type === 'brawlHit') {
+        const h = civilians[civDefs.findIndex((c) => c.id === e.id)];
+        if (!h) return;
+        const from = driver.root.position;
+        h.jolt(e.t, 1.1, h.root.position.x - from.x, h.root.position.z - from.z);
+      }
     },
     setDriverLook(look) {
       driver.setLook(look);

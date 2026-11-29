@@ -4,7 +4,9 @@
  *    knees, so going to hands up, kneeling or prone reads as one fluid motion instead of a snap;
  *  - a walk cycle whenever someone moves without the sim's own run cycle;
  *  - breathing and a slow weight shift while standing;
- *  - the head turns to watch whoever they're watching (usually the nearest officer).
+ *  - the head turns to watch whoever they're watching (usually the nearest officer);
+ *  - a hit (a bullet that doesn't drop him, a punch) knocks the body back and it wobbles as it
+ *    recovers. Worked out from the hit's time, not stepped, so seeking a replay gives the same pose.
  */
 import { wrapAngle } from '@ci/shared';
 
@@ -40,7 +42,16 @@ export type LifeInput = {
   lookAt: { x: number; z: number } | null;
 };
 
+/** How long a hit's wobble lasts (seconds). */
+const JOLT_FOR = 1.4;
+type Jolt = { t: number; k: number; dx: number; dz: number };
+
+/** A hit's wobble at `s` seconds after it: a quick knock, then a few dying swings. */
+const swing = (s: number, w: number, lag: number) =>
+  s < lag ? 0 : Math.exp(-4.2 * (s - lag)) * Math.sin(w * (s - lag));
+
 export function createLife(seed: number) {
+  const jolts: Jolt[] = [];
   const pos = new Array<number>(N).fill(0);
   const vel = new Array<number>(N).fill(0);
   const out = new Array<number>(N).fill(0);
@@ -57,6 +68,16 @@ export function createLife(seed: number) {
     /** Forget the motion so far (next call snaps to the pose): after a ragdoll or a jump in time. */
     reset() {
       ready = false;
+    },
+    /**
+     * A hit at time `t` of strength `k` (1 is a pistol round), pushing the body along (`dx`, `dz`)
+     * in world space. The same hit given twice (a replay rebuilt after a seek) counts once.
+     */
+    hit(t: number, k: number, dx: number, dz: number) {
+      if (jolts.some((j) => j.t === t && j.k === k)) return;
+      const l = Math.hypot(dx, dz) || 1;
+      jolts.push({ t, k, dx: dx / l, dz: dz / l });
+      if (jolts.length > 8) jolts.shift();
     },
     /** The pose to draw this frame, built from the sim's `pose`. */
     apply(pose: readonly number[], f: LifeInput): readonly number[] {
@@ -139,6 +160,30 @@ export function createLife(seed: number) {
       look += (want - look) * (1 - Math.exp(-5 * dt));
       out[5]! += look * 0.75;
       out[3]! += look * 0.25;
+
+      // Hits: knocked the way the blow went, the head snapping a beat behind the chest.
+      const sy = Math.sin(f.yaw);
+      const cy = Math.cos(f.yaw);
+      for (const j of jolts) {
+        const s = f.t - j.t;
+        if (s < 0 || s > JOLT_FOR) continue;
+        const fb = (j.dx * sy + j.dz * cy) * j.k;
+        const side = (j.dx * cy - j.dz * sy) * j.k;
+        const a = swing(s, 15, 0);
+        const b = swing(s, 13, 0.05);
+        out[2]! += fb * a * 0.45;
+        out[1]! += fb * a * 0.12;
+        out[4]! += fb * b * 0.7;
+        out[3]! += side * a * 0.4;
+        out[5]! += side * b * 0.5;
+        // Arms fling out, and the knees give a little.
+        const fling = Math.abs(a) * j.k;
+        out[7]! += fling * 0.5;
+        out[10]! -= fling * 0.5;
+        out[6]! -= fling * 0.3;
+        out[9]! -= fling * 0.3;
+        if (upright) out[0]! -= fling * 0.06;
+      }
       return out;
     },
   };
