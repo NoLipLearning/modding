@@ -119,30 +119,108 @@ export function speakerName(who: string, civName?: string, suspect = 'Driver'): 
   return 'YOU';
 }
 
+/** At most this many people's lines show at once (the newest); older ones have been read. */
+const MAX_CAPTIONS = 3;
+
+/**
+ * Subtitles along the bottom, like a film: the newest few lines on one soft dark panel, the
+ * speaker's name in their colour and the words in white, older lines dimmed. Returns the top of
+ * the panel so other HUD parts can sit above it.
+ */
 export function drawCaptions(
   ctx: CanvasRenderingContext2D,
   list: readonly Caption[],
   now: number,
-  bottom = H - 58,
+  bottom = H - 40,
   px = 22,
+  /** Dispatch lines go to a radio strip at the top of the screen (live play) instead of the bottom. */
+  radioTop = false,
 ): number {
-  const active = list.filter((c) => c.until > now);
-  let y = bottom;
-  for (let i = active.length - 1; i >= 0; i--) {
-    const c = active[i]!;
-    const lines = wrapLines(ctx, `${c.who}: ${c.text}`, 900, px);
-    for (let j = lines.length - 1; j >= 0; j--) {
-      ctx.font = `600 ${px}px "Barlow",sans-serif`;
-      const w = ctx.measureText(lines[j]!).width;
-      ctx.fillStyle = 'rgba(0,0,0,.62)';
-      ctx.fillRect(W / 2 - w / 2 - 10, y - px, w + 20, px + 8);
-      ctx.fillStyle = CAPTION_COLOR[c.who] ?? OTHER_COLOR;
-      ctx.textAlign = 'center';
-      ctx.fillText(lines[j]!, W / 2, y);
-      y -= px + 10;
+  const live = list.filter((c) => c.until > now);
+  // The radio has its own strip at the top, so the bottom stays for the people in front of you.
+  if (radioTop) drawRadio(ctx, live.filter((c) => c.who === 'DISPATCH').slice(-1), px);
+  const active = (radioTop ? live.filter((c) => c.who !== 'DISPATCH') : live).slice(-MAX_CAPTIONS);
+  if (!active.length) return bottom;
+  const gap = Math.round(px * 0.38);
+  const lineH = px + gap;
+  const maxW = Math.min(820, W * 0.62);
+  ctx.font = `600 ${px}px "Barlow",sans-serif`;
+  // Each caption as wrapped rows; the name only on its first row.
+  const rows: { name: string; text: string; color: string; alpha: number }[] = [];
+  active.forEach((c, i) => {
+    const name = `${c.who}: `;
+    const lines = wrapLines(ctx, `${name}${c.text}`, maxW, px);
+    const alpha = i === active.length - 1 ? 1 : 0.72;
+    const color = CAPTION_COLOR[c.who] ?? OTHER_COLOR;
+    lines.forEach((l, j) =>
+      rows.push(
+        j === 0 ? { name, text: l.slice(name.length), color, alpha } : { name: '', text: l, color, alpha },
+      ),
+    );
+  });
+  const widths = rows.map((r) => {
+    ctx.font = `700 ${px}px "Barlow",sans-serif`;
+    const nw = ctx.measureText(r.name).width;
+    ctx.font = `500 ${px}px "Barlow",sans-serif`;
+    return nw + ctx.measureText(r.text).width;
+  });
+  const panelW = Math.max(...widths) + px * 1.4;
+  const top = bottom - rows.length * lineH - gap;
+  ctx.fillStyle = 'rgba(0,0,0,.5)';
+  ctx.beginPath();
+  ctx.roundRect(W / 2 - panelW / 2, top, panelW, bottom - top + gap, px * 0.4);
+  ctx.fill();
+  ctx.textAlign = 'left';
+  rows.forEach((r, i) => {
+    const y = top + gap + (i + 1) * lineH - gap * 1.2;
+    let x = W / 2 - widths[i]! / 2;
+    ctx.globalAlpha = r.alpha;
+    if (r.name) {
+      ctx.font = `700 ${px}px "Barlow",sans-serif`;
+      ctx.fillStyle = r.color;
+      ctx.fillText(r.name, x, y);
+      x += ctx.measureText(r.name).width;
     }
-  }
-  return y + px + 10;
+    ctx.font = `500 ${px}px "Barlow",sans-serif`;
+    ctx.fillStyle = '#f4f4f0';
+    ctx.fillText(r.text, x, y);
+  });
+  ctx.globalAlpha = 1;
+  return top;
+}
+
+/** The latest dispatch line, top centre, styled as shoulder-radio traffic. */
+function drawRadio(ctx: CanvasRenderingContext2D, list: readonly Caption[], px: number): void {
+  const c = list[0];
+  if (!c) return;
+  const size = Math.round(px * 0.8);
+  const lines = wrapLines(ctx, c.text, Math.min(620, W * 0.48), size);
+  const lineH = size + Math.round(size * 0.4);
+  ctx.font = `500 ${size}px "Barlow",sans-serif`;
+  const w = Math.max(...lines.map((l) => ctx.measureText(l).width)) + size * 1.6;
+  const top = 26;
+  const h = lines.length * lineH + size * 1.9;
+  ctx.fillStyle = 'rgba(6,14,24,.6)';
+  ctx.beginPath();
+  ctx.roundRect(W / 2 - w / 2, top, w, h, 6);
+  ctx.fill();
+  ctx.fillStyle = CAPTION_COLOR.DISPATCH!;
+  ctx.fillRect(W / 2 - w / 2, top, 3, h);
+  txt(
+    ctx,
+    'DISPATCH · RADIO',
+    W / 2,
+    top + size * 1.15,
+    Math.round(size * 0.62),
+    CAPTION_COLOR.DISPATCH!,
+    'center',
+    MONO,
+    '700',
+  );
+  ctx.font = `500 ${size}px "Barlow",sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#dceeff';
+  lines.forEach((l, i) => ctx.fillText(l, W / 2, top + size * 1.3 + (i + 1) * lineH - size * 0.2));
 }
 
 export { DISPLAY, MONO };

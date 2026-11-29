@@ -56,7 +56,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (s.camOff?.glitch) return drawStatic(ctx);
   drawBodycamOverlay(ctx, w.t, w.incident.clock, w.officer.name?.toUpperCase(), s.camOff?.rec ?? true);
   const k = s.keys ?? DEFAULT_KEYS;
-  const capTop = drawCaptions(ctx, s.captions, w.t, undefined, s.captionPx);
+  const capTop = drawCaptions(ctx, s.captions, w.t, undefined, s.captionPx, true);
   const barY = Math.min(H - 150, capTop - 34);
   let pr = '';
   // Lines and cues show only while someone is actually in front of you (never on patrol between calls).
