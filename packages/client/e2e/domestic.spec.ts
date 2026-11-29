@@ -17,7 +17,8 @@ test('mission 2: the suspect in the apartment grabs a knife and comes at the off
     w.officer.pos.z = 0.9;
     const yaw = Math.atan2(-(w.driver.pos.x - 2), -(w.driver.pos.z - 0.9));
     ci.input({ yaw, pitch: -0.05 });
-    for (let i = 0; i < 40 && w.driver.state !== 'armed'; i++) ci.advance(0.5);
+    // The menu picks a random seed; he goes for the knife 20-30 s in.
+    for (let i = 0; i < 90 && w.driver.state !== 'armed'; i++) ci.advance(0.5);
     ci.advance(0.3);
   });
   expect(await page.evaluate(() => window.__ci.world().driver.state)).toBe('armed');

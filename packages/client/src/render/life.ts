@@ -82,13 +82,18 @@ export function createLife(seed: number) {
       lastX = f.x;
       lastZ = f.z;
 
-      // Critically damped springs: ease in, ease out, no overshoot.
+      // Critically damped springs: ease in, ease out, no overshoot. Stepped with the exact solution,
+      // not a plain Euler step, which went unstable (arms whipping about) when a frame covered a lot
+      // of time: the replay at 4x speed, or a slow frame.
       for (let i = 0; i < N; i++) {
         const w = OMEGA[i]!;
         const target = pose[i] ?? 0;
-        const a = w * w * (target - pos[i]!) - 2 * w * vel[i]!;
-        vel[i]! += a * dt;
-        pos[i]! += vel[i]! * dt;
+        const x = pos[i]! - target;
+        const v = vel[i]!;
+        const e = Math.exp(-w * dt);
+        const j = v + w * x;
+        pos[i] = target + (x + j * dt) * e;
+        vel[i] = (v - w * j * dt) * e;
         out[i] = pos[i]!;
       }
 

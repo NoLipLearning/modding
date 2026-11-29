@@ -16,6 +16,7 @@ import { createVideoControls } from '../ui/videoControls';
 import { frameAt, frameIndex } from './frames';
 import { drawVideoOverlay, FACE_OBSCURED } from './overlay';
 import { canExport, createExporter } from './export';
+import { createCutaway } from './cutaway';
 
 export type VideoDeps = {
   views: WorldViews;
@@ -29,6 +30,16 @@ export type VideoDeps = {
 };
 type Phase = 'intro' | 'dispatch' | 'play' | 'outro';
 const STEP = 1 / 30;
+/** Points on a body (offset x, height, offset z) the 3D reconstruction keeps in clear view. */
+const BODY_SAMPLES = [
+  [0, 0.4, 0],
+  [0, 1.0, 0],
+  [0, 1.65, 0],
+  [0.35, 1.1, 0],
+  [-0.35, 1.1, 0],
+  [0, 1.1, 0.35],
+  [0, 1.1, -0.35],
+] as const;
 
 /**
  * Plays the incident video. Timing comes only from the plan's holds and the clock;
@@ -37,6 +48,8 @@ const STEP = 1 / 30;
 export function createVideoPlayer(d: VideoDeps) {
   const rig = createCameraRig();
   const exporter = createExporter(d.screen);
+  let cutaway = createCutaway(d.views.level.root);
+  let cutRoot = d.views.level.root;
   let rec: Recording | null = null;
   let review: Review | null = null;
   let plan: VideoPlan | null = null;
@@ -340,6 +353,7 @@ export function createVideoPlayer(d: VideoDeps) {
   const joltE = new THREE.Euler();
   const ears = new THREE.Vector3();
   const earsUp = new THREE.Vector3();
+  const focus = Array.from({ length: BODY_SAMPLES.length * 2 + 1 }, () => new THREE.Vector3());
 
   function render(dt: number): void {
     if (!plan || !rec || !review) return;
@@ -407,12 +421,25 @@ export function createVideoPlayer(d: VideoDeps) {
       cam.fov = fov;
       cam.updateProjectionMatrix();
     }
+    if (orbit && f && fo) {
+      if (cutRoot !== d.views.level.root) {
+        cutRoot = d.views.level.root;
+        cutaway = createCutaway(cutRoot);
+      }
+      // Feet to head of both people, and the line between them.
+      let n = 0;
+      for (const p of [fo.pos, f.driver.pos])
+        for (const [dx, y, dz] of BODY_SAMPLES) focus[n++]!.set(p.x + dx, y, p.z + dz);
+      focus[n]!.set((fo.pos.x + f.driver.pos.x) / 2, 1.0, (fo.pos.z + f.driver.pos.z) / 2);
+      cutaway.clear(cam.position, focus);
+    }
     d.renderer.render(
       d.views.scene,
       cam,
       { damage, angVel: av, rollShutter: 0, flash, recon: orbit, fade: camOff?.black ? 1 : 0 },
       dt,
     );
+    cutaway.restore();
     flash = Math.max(0, flash - dt * 10);
     const sk = d.views.driver;
     const handWorld = sk.gun.getWorldPosition(new THREE.Vector3());
