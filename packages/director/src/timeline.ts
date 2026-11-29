@@ -31,6 +31,8 @@ function marker(e: SimEvent): Marker | null {
       return e.group === 'radio' ? null : { t: e.t, kind: 'command', label: `Command: ${e.text}` };
     case 'caught':
       return { t: e.t, kind: 'command', label: `Caught lying: ${e.label.toLowerCase()}` };
+    case 'revived':
+      return { t: e.t, kind: 'aid', label: 'Narcan: he comes to' };
     case 'reach':
       return { t: e.t, kind: 'reveal', label: 'Reaches' };
     case 'reveal':

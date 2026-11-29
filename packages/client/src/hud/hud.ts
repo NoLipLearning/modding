@@ -99,10 +99,13 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
           `${keyLabel(k.answer)} answer the radio · ${keyLabel(k.use)} car door · ${keyLabel(k.light)} light bar, hold for siren`,
         ]
       : base;
+    // Below the dispatch strip while a radio line is up, so neither covers the other.
+    const radioUp = s.captions.some((c) => c.who === 'DISPATCH' && c.until > w.t);
+    const top = radioUp ? 150 : 24;
     ctx.fillStyle = 'rgba(0,0,0,.55)';
-    ctx.fillRect(24, 24, 500, help.length * 22 + 18);
+    ctx.fillRect(24, top, 500, help.length * 22 + 18);
     help.forEach((l, i) =>
-      txt(ctx, l, 36, 48 + i * 22, 14, '#e8e8e8', 'left', '"IBM Plex Mono",monospace', '500'),
+      txt(ctx, l, 36, top + 24 + i * 22, 14, '#e8e8e8', 'left', '"IBM Plex Mono",monospace', '500'),
     );
   } else if (!wheelOpen && !s.paused) {
     txt(ctx, 'Tab  controls', 34, 44, 12, 'rgba(255,255,255,.45)', 'left', DISPLAY, '600');

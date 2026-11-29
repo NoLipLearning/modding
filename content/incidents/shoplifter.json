@@ -159,7 +159,7 @@
       "I was gonna pay for it!",
       "Why are you on me? Go catch real criminals.",
       "It's just food, man. Just food.",
-      "The guard's been watching me since I walked in!",
+      "The clerk's been staring at me since I walked in!",
       "I got money! Look!",
       "This is so embarrassing."
     ],
@@ -259,6 +259,12 @@
         "calm": 0.2
       },
       "asHappened": "film",
+      "say": [
+        "I just came in for milk.",
+        "Is this a robbery? Should I get down?",
+        "I've seen him in here before.",
+        "Do I still have to pay for this?"
+      ],
       "look": {
         "skin": 14727318,
         "top": 9063018,

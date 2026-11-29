@@ -232,6 +232,14 @@ export type Driver = {
   liedAboutCar: boolean;
   /** Slumped at the wheel (a slumped-driver call): why, until he wakes or is helped. */
   slump: 'overdose' | 'drunk' | 'startled' | null;
+  /** Given Narcan: when he comes to (0 = not given). */
+  reviveAt: number;
+  /** In a fight with this civilian when the officer arrives (a bar fight), until it's broken up. */
+  brawl: string | null;
+  /** When the brawler first saw the officer (-1 = not yet). */
+  brawlSeenAt: number;
+  /** Seconds left of the punch being thrown. */
+  punchT: number;
 };
 
 /** What a civilian is doing right now. */
@@ -260,6 +268,8 @@ export type Civilian = {
   phoneOut: boolean;
   speakAt: number;
   runPhase: number;
+  /** Seconds left of reeling from a punch. */
+  stagger: number;
 };
 
 export type GroundGun = { visible: boolean; pos: Vec3; ry: number; item?: 'gun' | 'knife' };

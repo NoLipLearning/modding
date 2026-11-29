@@ -170,6 +170,17 @@ export const POSES = {
     headX: -0.3,
   }),
   run: pose({ spineX: 0.3, elL: -1.3, elR: -1.3 }),
+  /** A right hook landing: right arm out, left up to guard, shoulders turned into it. */
+  punch: pose({
+    shRx: -1.5,
+    shRz: 0.05,
+    elR: -0.1,
+    shLx: -0.6,
+    shLz: 0.4,
+    elL: -1.6,
+    spineY: 0.35,
+    spineX: 0.1,
+  }),
   offLow: pose({ shRx: -0.7, shRz: 0.15, elR: -0.4, shLx: -0.6, shLz: -0.35, elL: -0.6 }),
   offAim: pose({ shRx: -1.55, shRz: 0.15, elR: -0.05, shLx: -1.45, shLz: -0.45, elL: -0.35 }),
 } satisfies Record<string, number[]>;

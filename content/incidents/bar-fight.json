@@ -42,7 +42,8 @@
       "onFoot": true,
       "label": "Aggressor",
       "fleeTo": "backYard",
-      "escapeRadio": "Unit 12, copy, he ran out the back of the bar into the alley. Unit 14 will check the lot."
+      "escapeRadio": "Unit 12, copy, he ran out the back of the bar into the alley. Unit 14 will check the lot.",
+      "brawlWith": "otherMan"
     }
   },
   "intents": {
@@ -234,6 +235,12 @@
         "panic": 0.4
       },
       "asHappened": "film",
+      "say": [
+        "He just snapped!",
+        "Somebody get that guy an ambulance!",
+        "This is going on my story.",
+        "Best night at the Anchor ever."
+      ],
       "look": {
         "skin": 14727318,
         "top": 12104872,
@@ -251,6 +258,12 @@
         "film": 0.4
       },
       "asHappened": "panic",
+      "say": [
+        "Oh my God, his face!",
+        "I just want to go home!",
+        "Is he gonna do it again?",
+        "I told Jen this bar was a bad idea."
+      ],
       "look": {
         "skin": 10119754,
         "top": 5909082,

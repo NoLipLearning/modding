@@ -68,6 +68,8 @@ export function askQuestion(world: World, id: string): void {
   m.cmdTotal += 1;
   d.lastCmd = world.t;
   world.events.push({ t: world.t, type: 'ask', id, text: storyText(story, q.text) });
+  // Out cold at the wheel: no answer (a sleeper wakes at the sound; an overdose doesn't).
+  if (d.slump) return;
   if (!d.askedQ.includes(id)) d.askedQ.push(id);
   if (d.mood.anger > 70) {
     driverSay(world, freshLine(world, 'refuse'), true);
@@ -148,7 +150,7 @@ export function callOut(world: World, factId: string): void {
   const d = world.driver;
   const story = d.story;
   const f = story?.facts.find((x) => x.id === factId);
-  if (!story || !f || !contradicted(f) || !TALKABLE.includes(d.state)) return;
+  if (!story || !f || !contradicted(f) || !TALKABLE.includes(d.state) || d.slump) return;
   if (!ready(world)) return;
   const def = world.incident.story?.facts.find((x) => x.id === f.id);
   const text = storyText(story, def?.callout ?? "That's not what this says. It says {truth}.", f);
@@ -160,7 +162,7 @@ export function callOut(world: World, factId: string): void {
 export function accuse(world: World): void {
   const d = world.driver;
   const story = d.story;
-  if (!story || !TALKABLE.includes(d.state) || !ready(world)) return;
+  if (!story || !TALKABLE.includes(d.state) || d.slump || !ready(world)) return;
   world.events.push({ t: world.t, type: 'ask', id: 'accuse', text: COMMON.accuse.text });
   const lie = story.facts.find((f) => f.said && f.lying && !f.caught);
   if (!lie) {

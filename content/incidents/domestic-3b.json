@@ -208,6 +208,12 @@
         "panic": 0.3
       },
       "asHappened": "freeze",
+      "say": [
+        "He didn't mean it. He didn't mean it.",
+        "Please don't arrest him. Please.",
+        "I'm okay. I'm okay.",
+        "Can you just make him leave for tonight?"
+      ],
       "look": {
         "skin": 13011554,
         "top": 4024972,
@@ -226,6 +232,12 @@
         "calm": 0.3
       },
       "asHappened": "film",
+      "say": [
+        "I'm the one who called. Third time this year.",
+        "I heard something smash in there.",
+        "I'm recording, in case he says it didn't happen.",
+        "They do this every weekend. I have work in the morning."
+      ],
       "look": {
         "skin": 14858646,
         "top": 9145178,

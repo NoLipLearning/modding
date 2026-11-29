@@ -169,11 +169,16 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     world.driver.aided = true;
     world.events.push({ t: world.t, type: 'aid' });
     const care = world.incident.roles.driver.startsDown || world.incident.roles.driver.slumped;
+    const od = world.driver.slump === 'overdose';
+    // Narcan works in a few minutes in life; a few seconds here.
+    if (od) world.driver.reviveAt = world.t + world.rng.range(4, 7);
     officerSay(
       world,
-      care
-        ? 'Dispatch, Unit 12, patient needs medical help. Start E.M.S. I am giving first aid.'
-        : "Dispatch, Unit 12, suspect is injured. Start E.M.S. I'm applying pressure.",
+      od
+        ? "Dispatch, Unit 12, possible overdose, he's barely breathing. Giving Narcan now. Start E.M.S."
+        : care
+          ? 'Dispatch, Unit 12, patient needs medical help. Start E.M.S. I am giving first aid.'
+          : "Dispatch, Unit 12, suspect is injured. Start E.M.S. I'm applying pressure.",
     );
   }
   if (input.clear && canClear(world)) endMission(world, 2.4, 'cleared');

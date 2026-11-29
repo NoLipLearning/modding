@@ -1,10 +1,15 @@
 import { apply } from '../skeleton';
 import { driverSkeleton } from '../raycast';
 import { eyeOf } from '../player';
+import type { Vec3 } from '@ci/shared';
+import { findPath } from '../nav';
+import { walkStep } from '../walk';
 import type { DriverState, World } from '../types';
 
 /** "Walk back" brings him this close to the officer (metres), then he stops. */
 export const WALKBACK_STOP = 2.4;
+/** How wide he is, walking around walls. */
+const BODY_RADIUS = 0.3;
 
 export function setState(world: World, s: DriverState): void {
   const d = world.driver;
@@ -62,4 +67,15 @@ export function aimedAtDriver(world: World): boolean {
   const f = { x: -Math.sin(o.yaw) * cp, y: Math.sin(o.pitch), z: -Math.cos(o.yaw) * cp };
   const cos = (f.x * to.x + f.y * to.y + f.z * to.z) / (d || 1);
   return d < 25 && Math.acos(Math.max(-1, Math.min(1, cos))) < 0.22;
+}
+
+/** Walks or runs toward a point around walls (re-planning twice a second). Returns the heading. */
+export function chase(world: World, to: Vec3, speed: number): number {
+  const d = world.driver;
+  if (world.t >= d.pathAt || !d.path.length) {
+    d.path = findPath(world.level, d.pos, to) ?? [{ ...to }];
+    d.pathAt = world.t + 0.5;
+  }
+  d.pos = { ...d.pos };
+  return walkStep(world, d.pos, d.path, speed, BODY_RADIUS).yaw;
 }

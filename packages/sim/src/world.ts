@@ -133,6 +133,10 @@ function newDriver(seat: Vec3, onFoot: boolean): Driver {
     stallOuts: 0,
     liedAboutCar: false,
     slump: null,
+    reviveAt: 0,
+    brawl: null,
+    brawlSeenAt: -1,
+    punchT: 0,
   };
 }
 
@@ -295,6 +299,12 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   world.twists = rollTwists(world);
   applyTwists(world);
   world.civilians = createCivilians(world);
+  const foe = incident.roles.driver.brawlWith;
+  if (foe && world.civilians.some((c) => c.id === foe)) {
+    // A fight in progress: the reach beat waits until the officer breaks it up.
+    d.brawl = foe;
+    d.beatAt = 0;
+  }
   world.extras = createExtras(world, at);
   d.story = rollStory(world, d, 0);
   // The story is the main suspect's: a lookout or second suspect has none of their own yet.

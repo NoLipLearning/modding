@@ -82,7 +82,7 @@ function truthText(
     return 'a drug overdose. He was unresponsive behind the wheel and needed medical help.';
   if (rec.slump === 'drunk') return 'no weapon. He was drunk and had passed out at the wheel.';
   if (rec.slump === 'startled')
-    return 'a cell phone in the console. He woke up startled and reached for it. No weapon.';
+    return 'a cell phone in the console. He is diabetic, his blood sugar had crashed, and he woke up startled and reached for it. No weapon.';
   if (rec.needsAid) return 'a bad fall. He could not get up and needed medical help.';
   if (rec.weapon === 'knife') {
     if (revealed === 'knife') return 'a kitchen knife, grabbed from the counter when he was cornered.';
