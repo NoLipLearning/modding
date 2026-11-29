@@ -28,6 +28,11 @@ export type VideoPlan = {
   /** Scrub-bar tick marks and the chapter list. */
   markers: Marker[];
   chapters: Chapter[];
+  /**
+   * The highlight cut: stretches of footage jumped over (a quiet minute of standing around), so the
+   * video is the action and the talk that leads up to it, not the whole call in real time.
+   */
+  skips: [number, number][];
   /** Stretches played at SLOW_MO, the second or so before a freeze frame. */
   slow: [number, number][];
   /** Stretches where the director cuts to the dashcam for a wide shot (used when the scene has a patrol car). */
@@ -49,9 +54,9 @@ const SLOW_LEAD = 1;
 const WHITE = '#ffffff';
 const YELLOW = '#ffd34d';
 const RED = '#ff3b30';
-const NOTABLE: readonly SimEvent['type'][] = [
+/** Things happening: always in the cut, with a few seconds either side. */
+const ACTION: readonly SimEvent['type'][] = [
   'exit',
-  'cmd',
   'reach',
   'reveal',
   'shot',
@@ -66,13 +71,23 @@ const NOTABLE: readonly SimEvent['type'][] = [
   'aid',
   'secured',
   'tased',
-  'speak',
-  'radio',
   'fall',
   'kneel',
   'twist',
   'search',
+  'caught',
+  'revived',
+  'brawlHit',
+  'escaped',
 ];
+/** Talk: in the cut when it leads up to the action, opens the call, or fits the budget. */
+const TALK: readonly SimEvent['type'][] = ['cmd', 'speak', 'radio', 'ask'];
+/** Seconds of footage the cut aims for (freeze frames, title and summary come on top). */
+export const CUT_TARGET_S = 70;
+/** Talk this long before an action is the lead-up, and always stays. */
+const LEAD_UP_S = 8;
+/** A gap shorter than this plays fast instead of jumping. */
+const MIN_SKIP_S = 3;
 
 type Draft = Omit<Freeze, 'hold'>;
 const hold = (f: Draft): Freeze => ({
@@ -449,15 +464,71 @@ export function buildPlan(rec: Recording, review: Review, introText: string): Vi
     intro: { text: introText, hold: Math.max(4, speechSecondsLong(introText)) },
     freezes,
     voiceovers: vo.filter((v) => v.t <= rec.duration).sort((a, b) => a.t - b.t),
-    windows: ev
-      .filter((e) => NOTABLE.includes(e.type))
-      .map((e) => [e.t - 1.8, e.t + (e.type === 'radio' ? 4 : 2.6)]),
+    ...highlightCut(rec, freezes),
     summary,
     outro: { text: outroText, hold: speechSecondsLong(outroText) },
     clock: rec.clock,
     shots: ev.flatMap((e) => (e.type === 'shot' ? [{ t: e.t, by: e.by }] : [])),
   };
 }
+
+/** Merges overlapping [a, b] stretches (sorted by start). */
+function merge(list: [number, number][]): [number, number][] {
+  const out: [number, number][] = [];
+  for (const w of [...list].sort((a, b) => a[0] - b[0])) {
+    const last = out[out.length - 1];
+    if (last && w[0] <= last[1]) last[1] = Math.max(last[1], w[1]);
+    else out.push([w[0], w[1]]);
+  }
+  return out;
+}
+const span = (list: [number, number][]) => list.reduce((s, [a, b]) => s + b - a, 0);
+
+/**
+ * Which footage the video plays (`windows`, at 1x) and which it jumps over (`skips`). Action and
+ * freeze frames always stay, with the talk that leads up to them and the opening exchange; other
+ * talk stays while the cut is under CUT_TARGET_S, earliest first. Short gaps play at 4x instead.
+ */
+function highlightCut(
+  rec: Recording,
+  freezes: Freeze[],
+): { windows: [number, number][]; skips: [number, number][] } {
+  const end = rec.duration;
+  const actions = rec.events.filter((e) => ACTION.includes(e.type)).map((e) => e.t);
+  const must: [number, number][] = [
+    [0, 3.5],
+    [Math.max(0, end - 3), end],
+    ...actions.map((t): [number, number] => [t - 2.5, t + 3]),
+    ...freezes.map((f): [number, number] => [f.t - 2.5, f.t + 1]),
+  ];
+  const talk = rec.events.filter((e) => TALK.includes(e.type));
+  const firstTalk = talk.slice(0, 4).map((e) => e.t);
+  const leadUp = (t: number) => actions.some((a) => a >= t && a - t <= LEAD_UP_S);
+  const optional: [number, number][] = [];
+  for (const e of talk) {
+    const w: [number, number] = [e.t - 1, e.t + (e.type === 'radio' ? 4 : 2.6)];
+    if (leadUp(e.t) || firstTalk.includes(e.t)) must.push(w);
+    else optional.push(w);
+  }
+  let keep = merge(must);
+  for (const w of optional) {
+    const next = merge([...keep, w]);
+    if (span(next) > CUT_TARGET_S) break;
+    keep = next;
+  }
+  keep = keep.map(([a, b]): [number, number] => [Math.max(0, a), Math.min(end, b)]);
+  const skips: [number, number][] = [];
+  let at = 0;
+  for (const [a, b] of keep) {
+    if (a - at >= MIN_SKIP_S) skips.push([at, a]);
+    at = Math.max(at, b);
+  }
+  if (end - at >= MIN_SKIP_S) skips.push([at, end - 0.01]);
+  return { windows: keep, skips };
+}
+
+/** Seconds of footage left after the skips (before speed changes). */
+export const cutFootage = (plan: VideoPlan): number => plan.duration - span(plan.skips);
 
 /** The opening radio call: the dispatcher's first lines, one after another. */
 function dispatchSegment(rec: Recording): { dispatch?: NonNullable<VideoPlan['dispatch']> } {
@@ -483,12 +554,17 @@ function dashCuts(rec: Recording): [number, number][] {
   return out.filter(([a]) => a < rec.duration);
 }
 
+/** The skip `t` falls in, if any: the player jumps to its end. */
+export const skipAt = (plan: VideoPlan, t: number): [number, number] | undefined =>
+  plan.skips.find(([a, b]) => t >= a && t < b);
+
 /** Real seconds added by slow motion (an upper bound for the whole video's length). */
 export const slowExtra = (plan: VideoPlan): number =>
   plan.slow.reduce((s, [a, b]) => s + (b - a) * (1 / SLOW_MO - 1), 0);
 
 /** Playback speed: slow motion just before a freeze, real time near anything notable, 4x through quiet stretches. */
 export function speedAt(plan: VideoPlan, t: number): number {
+  if (skipAt(plan, t)) return 4;
   if (plan.slow.some(([a, b]) => t >= a && t < b)) return SLOW_MO;
   return plan.windows.some(([a, b]) => t >= a && t <= b) ? 1 : 4;
 }

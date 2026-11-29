@@ -24,6 +24,8 @@ export type OverlayState = {
   t: number;
   speed: number;
   paused: boolean;
+  /** Seconds of quiet footage just cut out (shown for a moment after the jump). */
+  jumped?: number;
   frozen: Freeze | null;
   frozenEl: number;
   orbit: boolean;
@@ -375,6 +377,21 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
     if (!f && s.speed > 1 && !s.paused) txt(ctx, `▶▶ ${s.speed}×`, 28, 70, 16, '#ffffff');
     if (!f && s.speed < 1 && !s.paused) txt(ctx, `◀ SLOW MOTION ${s.speed}×`, 28, 70, 16, '#ffd34d');
     if (s.paused) txt(ctx, '❚❚ PAUSED', 28, 70, 16, '#ffffff');
+    if (s.jumped && !f) {
+      const m = Math.floor(s.jumped / 60);
+      const sec = Math.round(s.jumped % 60);
+      txt(
+        ctx,
+        `▶▶ ${m}:${String(sec).padStart(2, '0')} LATER`,
+        28,
+        96,
+        16,
+        '#ffffff',
+        'left',
+        DISPLAY,
+        '700',
+      );
+    }
     timeline(ctx, s);
     txt(ctx, clockStr(s.t, false, s.plan.clock), W - 34, 120, 13, 'rgba(255,255,255,.6)', 'right');
   }
