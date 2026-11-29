@@ -2,6 +2,7 @@ import { canAid, canClear, useHint, someoneInView, visibleCues, type Shift, type
 import { drawWheel, type Wheel } from './wheel';
 import { drawQuick } from './quick';
 import { drawGear } from './gear';
+import { drawNotebook } from './notebook';
 import { W, H } from '../render/renderer';
 import { DISPLAY, drawBodycamOverlay, drawCaptions, drawStatic, txt, type Caption } from './draw';
 import type { CamOffLook } from '../render/camOff';
@@ -19,6 +20,7 @@ function helpLines(k: KeyMap): string[] {
     `       Hold ${L('gear')} gear wheel · ${L('light')} flashlight`,
     `TALK  Tap ${L('talk')} say the line under your sights`,
     `       Scroll pick another · Hold ${L('talk')} full wheel (1-8)`,
+    `       ${L('notes')} notebook: what they said vs what you found`,
     `RADIO  ${L('answer')} answer dispatch · ${L('codeFour')} "Code 4" when the scene is clear`,
     `USE  ${L('use')} doors, car door, take down, render aid`,
     `       Hold ${L('use')} to cuff · Tab show or hide this list · Esc pause`,
@@ -36,6 +38,8 @@ export function withKeys(hint: string, k: KeyMap): string {
 export type HudState = {
   captions: readonly Caption[];
   showHelp: boolean;
+  /** The notebook (J) is open. */
+  showNotes?: boolean;
   paused: boolean;
   /** Settings: draw the yellow body-language words under the crosshair. */
   cueHints?: boolean;
@@ -104,6 +108,8 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
     txt(ctx, 'Tab  controls', 34, 44, 12, 'rgba(255,255,255,.45)', 'left', DISPLAY, '600');
   }
   if (!wheelOpen && !w.opts.patrol) drawObjectives(ctx, w, s.showHelp);
+  if (!wheelOpen && !s.showHelp && !w.opts.patrol && o.alive)
+    drawNotebook(ctx, w, !!s.showNotes, keyLabel(k.notes));
   if (s.shift && !s.paused) drawShiftHud(ctx, s.shift, keyLabel(k.answer));
   if (s.wheel && o.alive) drawWheel(ctx, w, s.wheel);
   if (s.wheel && o.alive) drawGear(ctx, w, s.wheel.gear);

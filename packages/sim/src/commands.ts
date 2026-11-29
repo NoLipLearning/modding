@@ -15,6 +15,7 @@ import { officerSay, radio } from './mission';
 import { commandTarget } from './civilians/target';
 import { civilianOrder } from './civilians/ai';
 import { requestBackup } from './backup';
+import { gainEvidence } from './dialogue/talk';
 import type { World } from './types';
 
 export type CommandInfo = { group: CommandGroup; label: string; text: string };
@@ -344,6 +345,7 @@ function restrain(world: World, id: CommandId): void {
   d.waistGun = false;
   d.drawAt = 0;
   world.events.push({ t: world.t, type: 'search', found });
+  gainEvidence(world, 'search');
   officerSay(world, found ? "Gun! He's got a gun in his waistband. I've got it." : "He's clear. No weapons.");
 }
 
@@ -369,6 +371,7 @@ function radioCall(world: World, id: CommandId): void {
           world.incident.radioText?.plateLie ?? 'Unit 12, that plate does not belong to this vehicle.',
         );
       } else radio(world, world.incident.radioText?.plate ?? 'Unit 12, plate comes back clean. No warrants.');
+      gainEvidence(world, 'plate');
       break;
     case 'ems':
       p.emsCalled = true;

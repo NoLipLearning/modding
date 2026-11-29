@@ -1,0 +1,262 @@
+import { dist2d, fillText, type EvidenceSource } from '@ci/shared';
+import { driverSay, dropPhone, setState } from '../driver/actions';
+import { freshLine } from '../driver/lines';
+import { bump } from '../driver/mood';
+import type { DriverState, World } from '../types';
+import {
+  COMMON,
+  contradicted,
+  questionById,
+  storyText,
+  withStoryRng,
+  type Story,
+  type StoryFact,
+} from './story';
+
+/**
+ * Talking with a suspect who has a story (docs/dialogue.md): questions and their answers, the
+ * tells a lie can come with, evidence turning up, and calling a lie out. Works on `world.driver`,
+ * so `asSuspect` points it at whichever suspect the officer is facing.
+ */
+
+/** How long a follow-up question stays marked NEW on the quick list. */
+export const FOLLOW_Q_S = 10;
+/** Close enough to smell their breath or see into the car. */
+const NEAR_M = 1.8;
+/** How long a tell shows in the cue bar. */
+const TELL_S = 2.6;
+/** A hesitation holds the answer back this long. */
+const HESITATE_S = 1.1;
+
+export type TellKind = 'hesitate' | 'eyes' | 'fidget' | 'overshare';
+/** What the cue bar says while a tell shows. */
+export const TELL_CUE: Record<TellKind, string> = {
+  hesitate: 'hesitates',
+  eyes: 'looks away',
+  fidget: 'fidgeting',
+  overshare: 'over-explaining',
+};
+
+/** How often a lie shows a tell, by intent: the compliant one is a bad liar, the fighter a good one. */
+const TELL_ODDS = { comply: 0.8, flee: 0.6, fight: 0.45 } as const;
+
+/** States calm and close enough to hold a conversation in. */
+export const TALKABLE: DriverState[] = [
+  'in_car',
+  'standing',
+  'hands_up',
+  'kneeling',
+  'prone',
+  'cuffed',
+  'holding',
+];
+
+const factOf = (story: Story, id: string | undefined) =>
+  id ? story.facts.find((f) => f.id === id) : undefined;
+
+/** The officer asks a question from the call's list. */
+export function askQuestion(world: World, id: string): void {
+  const d = world.driver;
+  const story = d.story;
+  const q = questionById(world, id);
+  if (!story || !q || !TALKABLE.includes(d.state)) return;
+  const m = world.mission;
+  if (world.t < m.cmdReadyAt || !world.officer.alive) return;
+  m.cmdReadyAt = world.t + 1.1;
+  m.cmdTotal += 1;
+  d.lastCmd = world.t;
+  world.events.push({ t: world.t, type: 'ask', id, text: storyText(story, q.text) });
+  if (!d.askedQ.includes(id)) d.askedQ.push(id);
+  if (d.mood.anger > 70) {
+    driverSay(world, freshLine(world, 'refuse'), true);
+    return;
+  }
+  const fact = factOf(story, q.fact);
+  // The question that hands over evidence: someone lying about what it would show won't hand it over.
+  const hiding = q.gives
+    ? story.facts.some((f) => f.lying && !f.caught && hasEvidence(world, f, q.gives!))
+    : false;
+  const lie = fact ? fact.lying && !fact.caught : hiding;
+  const lines = lie && q.lie ? q.lie : q.truth;
+  if (fact) fact.said = true;
+  const answer = withStoryRng(story, (rng) => storyText(story, rng.pick(lines), fact));
+  d.followQ = (q.opens ?? []).filter((o) => !d.askedQ.includes(o) && questionById(world, o));
+  d.followQUntil = world.t + FOLLOW_Q_S;
+  respond(world, answer, lie);
+  if (q.gives && !hiding) gainEvidence(world, q.gives);
+}
+
+/** Says an answer, with a tell when the dice (and the lie, and their nerves) say so. */
+function respond(world: World, answer: string, lie: boolean): void {
+  const d = world.driver;
+  const story = d.story!;
+  const kind = withStoryRng(story, (rng): TellKind | null => {
+    const odds = lie ? TELL_ODDS[d.intent] + d.mood.panic / 300 : d.mood.panic > 45 ? 0.2 : 0;
+    if (rng.next() >= odds) return null;
+    const r = rng.next();
+    // Nervous honest people hesitate and fidget; only liars look away or over-explain.
+    if (!lie) return r < 0.6 ? 'hesitate' : 'fidget';
+    return r < 0.4 ? 'hesitate' : r < 0.7 ? 'eyes' : r < 0.9 ? 'fidget' : 'overshare';
+  });
+  if (!kind) {
+    driverSay(world, answer, true);
+    return;
+  }
+  d.tell = { kind, until: world.t + TELL_S };
+  world.events.push({ t: world.t, type: 'tell', kind });
+  if (kind === 'hesitate') {
+    const um = withStoryRng(story, (rng) => rng.pick(COMMON.lines.hesitate));
+    d.pending = { at: world.t + HESITATE_S, text: `${um} ${answer}` };
+  } else if (kind === 'overshare') {
+    const extra = withStoryRng(story, (rng) => rng.pick(COMMON.lines.overshare));
+    driverSay(world, `${answer} ${extra}`, true);
+  } else driverSay(world, answer, true);
+}
+
+/** Whether a source would show anything about this fact. */
+function hasEvidence(world: World, f: StoryFact, src: EvidenceSource): boolean {
+  const def = world.incident.story?.facts.find((x) => x.id === f.id);
+  const text = def?.evidence?.[src];
+  return !!text && fillText(text, world.driver.story!.vars).trim() !== '';
+}
+
+/**
+ * Evidence turns up: the ID handed over, the plate return, the pat-down, or what the officer
+ * smells and sees up close. Each fact it speaks to gets a note.
+ */
+export function gainEvidence(world: World, src: EvidenceSource): void {
+  const story = world.driver.story;
+  const defs = world.incident.story?.facts ?? [];
+  if (!story) return;
+  for (const f of story.facts) {
+    if (f.ev.some((e) => e.src === src)) continue;
+    const raw = defs.find((x) => x.id === f.id)?.evidence?.[src];
+    const text = raw ? storyText(story, raw, f) : '';
+    if (!text.trim()) continue;
+    f.ev.push({ src, text });
+    world.events.push({ t: world.t, type: 'note', fact: f.id, src, text });
+  }
+}
+
+/** Facts the officer can call out right now. */
+export const callOuts = (world: World): StoryFact[] => world.driver.story?.facts.filter(contradicted) ?? [];
+
+/** The officer confronts the suspect with the evidence against one thing they said. */
+export function callOut(world: World, factId: string): void {
+  const d = world.driver;
+  const story = d.story;
+  const f = story?.facts.find((x) => x.id === factId);
+  if (!story || !f || !contradicted(f) || !TALKABLE.includes(d.state)) return;
+  if (!ready(world)) return;
+  const def = world.incident.story?.facts.find((x) => x.id === f.id);
+  const text = storyText(story, def?.callout ?? "That's not what this says. It says {truth}.", f);
+  world.events.push({ t: world.t, type: 'ask', id: `callout:${f.id}`, text });
+  caught(world, f, false);
+}
+
+/** "Are you lying to me?": a rattled liar may own up; an honest person takes offence. */
+export function accuse(world: World): void {
+  const d = world.driver;
+  const story = d.story;
+  if (!story || !TALKABLE.includes(d.state) || !ready(world)) return;
+  world.events.push({ t: world.t, type: 'ask', id: 'accuse', text: COMMON.accuse.text });
+  const lie = story.facts.find((f) => f.said && f.lying && !f.caught);
+  if (!lie) {
+    bump(world, 'anger', 15);
+    world.events.push({ t: world.t, type: 'accused', honest: true });
+    driverSay(
+      world,
+      withStoryRng(story, (rng) => rng.pick(COMMON.lines.accuseHonest)),
+      true,
+    );
+    return;
+  }
+  world.events.push({ t: world.t, type: 'accused', honest: false });
+  const rattled = d.tell && world.t < d.tell.until + 4 ? 0.25 : 0;
+  const owns = withStoryRng(story, (rng) => rng.next() < 0.3 + rattled + d.mood.fear / 200);
+  if (owns) caught(world, lie, true);
+  else {
+    bump(world, 'anger', 5);
+    d.tell = { kind: 'eyes', until: world.t + TELL_S };
+    driverSay(
+      world,
+      withStoryRng(story, (rng) => rng.pick(COMMON.lines.accuseDenies)),
+      true,
+    );
+  }
+}
+
+/** One question, call-out or accusation at a time, like any order. */
+function ready(world: World): boolean {
+  const m = world.mission;
+  if (world.t < m.cmdReadyAt || !world.officer.alive) return false;
+  m.cmdReadyAt = world.t + 1.1;
+  m.cmdTotal += 1;
+  world.driver.lastCmd = world.t;
+  return true;
+}
+
+/**
+ * A lie found out. Who they are decides what happens: the compliant one owns up, the runner may
+ * bolt, the fighter gets angry (and closer to doing something stupid). `pressed` = owned up to "are
+ * you lying?" rather than evidence.
+ */
+function caught(world: World, f: StoryFact, pressed: boolean): void {
+  const d = world.driver;
+  const story = d.story!;
+  f.caught = true;
+  const def = world.incident.story?.facts.find((x) => x.id === f.id);
+  const loose = d.state === 'standing' || d.state === 'hands_up' || d.state === 'holding';
+  const roll = withStoryRng(story, (rng) => rng.next());
+  if (d.intent === 'flee' && loose && !d.fledOnce && roll < 0.55) {
+    d.fledOnce = true;
+    dropPhone(world);
+    setState(world, 'flee');
+    world.events.push({ t: world.t, type: 'flee' });
+    world.events.push({ t: world.t, type: 'caught', fact: f.id, label: f.label, how: 'run' });
+    driverSay(
+      world,
+      withStoryRng(story, (rng) => rng.pick(COMMON.lines.caughtRun)),
+      true,
+    );
+    return;
+  }
+  if (d.intent === 'fight' && !pressed && roll < 0.6) {
+    bump(world, 'anger', 25);
+    // Cornered: whatever he was going to do, he does it sooner.
+    if (!d.beatDone && d.beatAt > world.t + 3) d.beatAt = world.t + 3;
+    world.events.push({ t: world.t, type: 'caught', fact: f.id, label: f.label, how: 'angry' });
+    driverSay(
+      world,
+      withStoryRng(story, (rng) => rng.pick(COMMON.lines.caughtAngry)),
+      true,
+    );
+    return;
+  }
+  const lines = def?.confess ?? ["Fine. It's {truth}. Happy?"];
+  const prefix = pressed ? withStoryRng(story, (rng) => rng.pick(COMMON.lines.accuseLiar)) + ' ' : '';
+  driverSay(world, prefix + withStoryRng(story, (rng) => storyText(story, rng.pick(lines), f)), true);
+  f.claim = f.truth;
+  d.compliance = Math.min(100, d.compliance + 15);
+  bump(world, 'anger', -10);
+  world.events.push({ t: world.t, type: 'caught', fact: f.id, label: f.label, how: 'confess' });
+}
+
+/** Each tick: a held-back answer comes out, a tell fades, and close up the officer notices things. */
+export function updateDialogue(world: World): void {
+  const d = world.driver;
+  if (!d.story) return;
+  if (d.pending && world.t >= d.pending.at) {
+    driverSay(world, d.pending.text, true);
+    d.pending = null;
+  }
+  if (d.tell && world.t > d.tell.until) d.tell = null;
+  if (dist2d(world.officer.pos, d.pos) < NEAR_M && d.state !== 'down') gainEvidence(world, 'near');
+}
+
+/** A story line from the player's input: a question id, "accuse", or "callout:<fact>". */
+export function talkInput(world: World, id: string): void {
+  if (id === 'accuse') accuse(world);
+  else if (id.startsWith('callout:')) callOut(world, id.slice(8));
+  else askQuestion(world, id);
+}

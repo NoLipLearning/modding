@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { StorySchema } from './dialogue';
 import { SIM_EVENT_TYPES, type SimEventType } from './events';
 
 const Vec3S = z.object({ x: z.number(), y: z.number(), z: z.number() });
@@ -498,6 +499,8 @@ export const IncidentSchema = z.object({
   triggers: z.array(TriggerSchema).optional(),
   /** How the review grades this call (default: the traffic-stop rubric). */
   grading: GradingSchema.optional(),
+  /** The suspect's story and this call's own questions (see docs/dialogue.md). */
+  story: StorySchema.optional(),
   intro: z.string(),
 });
 

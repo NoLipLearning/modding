@@ -16,6 +16,13 @@ const ALLOWED = new Set([
   'quickLines',
   'followUps',
   'louderNext',
+  // Read-only: the suspect's story lines (questions, call-outs) and the notebook.
+  'isAsk',
+  'lineLabel',
+  'lineText',
+  'storyLines',
+  'notedFacts',
+  'contradicted',
   // Read-only: a teammate's or the backup officer's call sign.
   'officerName',
   'createWorld',

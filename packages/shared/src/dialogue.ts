@@ -1,0 +1,129 @@
+import { z } from 'zod';
+
+/**
+ * Conversations as data (see docs/dialogue.md): a suspect's story, rolled when the call starts, and
+ * the questions that ask about it. Text can use {var} for any story var, and in answers {claim}
+ * (what the suspect says the fact is) and {truth} (what it really is).
+ */
+
+/** Where the truth about a fact can turn up. */
+export const EVIDENCE_SOURCES = ['license', 'plate', 'search', 'near', 'witness'] as const;
+export type EvidenceSource = (typeof EVIDENCE_SOURCES)[number];
+
+/** How an officer would put each source in the notebook. */
+export const EVIDENCE_LABEL: Record<EvidenceSource, string> = {
+  license: 'ID',
+  plate: 'Plate',
+  search: 'Pat-down',
+  near: 'Up close',
+  witness: 'Witness',
+};
+
+const Odds = z.object({ fight: z.number(), comply: z.number(), flee: z.number() }).strict();
+const Lines = z.array(z.string().min(1)).min(1);
+
+export const FactSchema = z
+  .object({
+    id: z.string().regex(/^[a-zA-Z0-9_-]+$/),
+    /** Shown in the notebook ("Name", "Coming from"). */
+    label: z.string(),
+    /** The real value; one is picked if there are several. */
+    truth: z.union([z.string(), Lines]),
+    /** What they claim instead when they lie. Left out: this fact is never lied about. */
+    lie: Lines.optional(),
+    /** Chance of lying by intent (default: never). */
+    lieOdds: Odds.optional(),
+    /** What each source shows: the truth, worded for the notebook. */
+    evidence: z.partialRecord(z.enum(EVIDENCE_SOURCES), z.string()).optional(),
+    /** The officer calling out the lie once the evidence contradicts it. */
+    callout: z.string().optional(),
+    /** A caught liar owning up. */
+    confess: Lines.optional(),
+  })
+  .strict();
+export type FactDef = z.infer<typeof FactSchema>;
+
+export const QuestionSchema = z
+  .object({
+    id: z.string().regex(/^[a-zA-Z0-9_-]+$/),
+    /** Short label for the quick list and wheel. */
+    label: z.string(),
+    /** What the officer says. */
+    text: z.string(),
+    /** The fact it asks about. Without one it is small talk: `truth` lines are the only answers. */
+    fact: z.string().optional(),
+    truth: Lines,
+    lie: Lines.optional(),
+    /** Questions this one leads on to (offered next, marked NEW). */
+    opens: z.array(z.string()).optional(),
+    /** Only offered once these have been asked. */
+    needs: z.array(z.string()).optional(),
+    /** Asking it hands the officer this evidence (e.g. the license question gives the ID). */
+    gives: z.enum(EVIDENCE_SOURCES).optional(),
+  })
+  .strict();
+export type QuestionDef = z.infer<typeof QuestionSchema>;
+
+/** Var values may be empty: an empty evidence text means that source shows nothing. */
+const VarValues = z.array(z.string()).min(1);
+
+/**
+ * One version of who the suspect is. Its vars sit on top of the story's; `lies` replaces a fact's
+ * lie odds for this version (the man with the warrant lies about his name, his cousin doesn't).
+ */
+export const CastSchema = z
+  .object({
+    /** How likely this version is, by intent (default 1 each). */
+    weight: Odds.optional(),
+    vars: z.record(z.string(), VarValues),
+    lies: z.record(z.string(), Odds).optional(),
+  })
+  .strict();
+
+export const StorySchema = z
+  .object({
+    vars: z.record(z.string(), VarValues).optional(),
+    /** Evidence the officer has from the start (the plate return in the dispatch call). */
+    known: z.array(z.enum(EVIDENCE_SOURCES)).optional(),
+    /** Versions of the suspect; one is picked by intent. */
+    cast: z.array(CastSchema).optional(),
+    facts: z.array(FactSchema).default([]),
+    questions: z.array(QuestionSchema).default([]),
+    /**
+     * Shared questions (content/dialogue/common.json) this call offers, in order. Left out: every
+     * shared question whose fact the story has, plus the ones about no fact.
+     */
+    common: z.array(z.string()).optional(),
+  })
+  .strict();
+export type StoryDef = z.infer<typeof StorySchema>;
+
+export const CommonDialogueSchema = z
+  .object({
+    questions: z.array(QuestionSchema),
+    /** Generic lines for every story: how tells sound, pressure, being accused. */
+    lines: z
+      .object({
+        hesitate: Lines,
+        overshare: Lines,
+        accuseLiar: Lines,
+        accuseHonest: Lines,
+        accuseDenies: Lines,
+        caughtRun: Lines,
+        caughtAngry: Lines,
+      })
+      .strict(),
+    /** The officer's generic "are you lying to me" line. */
+    accuse: z.object({ label: z.string(), text: z.string() }).strict(),
+  })
+  .strict();
+export type CommonDialogue = z.infer<typeof CommonDialogueSchema>;
+
+/** Fills {name} placeholders from `vars`; unknown names are left as they are. */
+export function fillText(text: string, vars: Readonly<Record<string, string>>): string {
+  return text.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
+}
+
+/** Loose comparison for a claim against evidence ("Marcus Hale" vs "marcus hale."). */
+export const sameAnswer = (a: string, b: string): boolean =>
+  a.toLowerCase().replace(/[^a-z0-9]/g, '') === b.toLowerCase().replace(/[^a-z0-9]/g, '');

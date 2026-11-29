@@ -1,5 +1,4 @@
-import type { CommandId } from '@ci/shared';
-import { COMMANDS, followUps, louderNext, quickLines, type World } from '@ci/sim';
+import { followUps, isAsk, lineLabel, louderNext, quickLines, type LineId, type World } from '@ci/sim';
 import { W, H } from '../render/renderer';
 import { DISPLAY, txt } from './draw';
 
@@ -11,8 +10,8 @@ const IDLE_S = 4;
  * one, the mouse wheel moves the choice, and the game never pauses for it.
  */
 export function createQuick() {
-  let lines: CommandId[] = [];
-  let chosen: CommandId | null = null;
+  let lines: LineId[] = [];
+  let chosen: LineId | null = null;
   let idle = 0;
   const reset = () => {
     chosen = lines[0] ?? null;
@@ -39,7 +38,7 @@ export function createQuick() {
       idle = 0;
     },
     /** What a tap of T says right now; the choice then goes back to the best line. */
-    take(w: World): CommandId | null {
+    take(w: World): LineId | null {
       lines = quickLines(w);
       const id = chosen && lines.includes(chosen) ? chosen : (lines[0] ?? null);
       reset();
@@ -63,10 +62,10 @@ export function drawQuick(ctx: CanvasRenderingContext2D, w: World, q: Quick, bot
   const y0 = Math.min(H / 2 + 6, bottom - (lines.length + 1) * 22);
   lines.forEach((id, i) => {
     const y = y0 + i * 22;
-    const label = COMMANDS[id].label;
+    const label = lineLabel(w, id);
     let end: number;
     if (i === sel) {
-      const loud = louderNext(w, id);
+      const loud = !isAsk(id) && louderNext(w, id);
       const text = `T   ${label}${loud ? '  (again, louder)' : ''}`;
       ctx.font = `700 18px ${DISPLAY}`;
       const tw = ctx.measureText(text).width;

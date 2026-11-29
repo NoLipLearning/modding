@@ -1,5 +1,16 @@
-import type { CommandId } from '@ci/shared';
-import { availableOrders, commandEnabled, COMMANDS, radioFor, RESTRAIN, talkFor, type World } from '@ci/sim';
+import {
+  availableOrders,
+  commandEnabled,
+  isAsk,
+  lineLabel,
+  lineText,
+  radioFor,
+  RESTRAIN,
+  storyLines,
+  talkFor,
+  type LineId,
+  type World,
+} from '@ci/sim';
 import { W, H } from '../render/renderer';
 import { DISPLAY, txt } from './draw';
 import { createQuick } from './quick';
@@ -7,7 +18,7 @@ import { createGear } from './gear';
 
 export type WheelPage = 'top' | 'talk' | 'restrain' | 'radio';
 export type Slice =
-  | { kind: 'cmd'; id: CommandId; label: string; enabled: boolean }
+  | { kind: 'cmd'; id: LineId; label: string; enabled: boolean }
   | { kind: 'page'; page: WheelPage; label: string; enabled: boolean };
 
 const PAGE_LABEL: Record<Exclude<WheelPage, 'top'>, string> = {
@@ -19,17 +30,30 @@ export const WHEEL_RADIUS = 210;
 const INNER = 62;
 const DWELL = 0.35;
 
-const cmdSlice = (w: World, id: CommandId): Slice => ({
+const cmdSlice = (w: World, id: LineId): Slice => ({
   kind: 'cmd',
   id,
-  label: COMMANDS[id].label,
-  enabled: commandEnabled(w, id),
+  label: lineLabel(w, id),
+  enabled: isAsk(id) || commandEnabled(w, id),
 });
+/** A page holds what the number keys can reach (1-8), Back included. */
+const PAGE_SLICES = 8;
 
 /** The slices of one wheel page, in clockwise order from the top. */
 export function slices(w: World, page: WheelPage): Slice[] {
   const back: Slice = { kind: 'page', page: 'top', label: '‹ Back', enabled: true };
-  if (page === 'talk') return [...talkFor(w).map((id) => cmdSlice(w, id)), back];
+  if (page === 'talk') {
+    // The suspect's own questions first (the open ones, newest leads first), then the fixed lines.
+    const talk = talkFor(w);
+    const room = Math.max(0, PAGE_SLICES - 1 - talk.length);
+    return [
+      ...storyLines(w)
+        .slice(0, room)
+        .map((id) => cmdSlice(w, id)),
+      ...talk.map((id) => cmdSlice(w, id)),
+      back,
+    ];
+  }
   if (page === 'restrain') return [...RESTRAIN.map((id) => cmdSlice(w, id)), back];
   if (page === 'radio') return [...radioFor(w).map((id) => cmdSlice(w, id)), back];
   const pages = (['talk', 'restrain', 'radio'] as const).map((p): Slice => ({
@@ -70,7 +94,7 @@ export function createWheel() {
     dwell = 0;
   };
   /** Takes a slice: a command comes back to be issued, a page switches the wheel. */
-  const take = (w: World, i: number | null): CommandId | null => {
+  const take = (w: World, i: number | null): LineId | null => {
     if (i === null) return null;
     const s = slices(w, page)[i];
     if (!s || !s.enabled) return null;
@@ -139,11 +163,11 @@ export function createWheel() {
       }
     },
     /** Click or number key: picks a slice. */
-    select(w: World, i?: number): CommandId | null {
+    select(w: World, i?: number): LineId | null {
       return take(w, i ?? hover);
     },
     /** T released: issues the hovered command, or closes. */
-    release(w: World): CommandId | null {
+    release(w: World): LineId | null {
       const list = slices(w, page);
       const s = hover === null ? undefined : list[hover];
       open = false;
@@ -199,7 +223,8 @@ export function drawWheel(ctx: CanvasRenderingContext2D, w: World, wheel: Wheel)
   const title = wheel.page === 'top' ? 'ORDERS' : wheel.page.toUpperCase();
   txt(ctx, title, cx, cy + 6, 17, '#ffffff', 'center', DISPLAY, '700');
   const h = wheel.hover === null ? undefined : list[wheel.hover];
-  const hint = h?.kind === 'cmd' ? `"${COMMANDS[h.id].text}"` : 'Release T to give the order · 1-8 pick';
-  txt(ctx, hint, cx, cy - WHEEL_RADIUS - 22, 16, '#e8e8e8', 'center');
+  const hint = h?.kind === 'cmd' ? `"${lineText(w, h.id)}"` : 'Release T to give the order · 1-8 pick';
+  // Under the wheel: the dispatch strip owns the top of the screen.
+  txt(ctx, hint, cx, cy + WHEEL_RADIUS + 30, 16, '#e8e8e8', 'center');
   ctx.restore();
 }

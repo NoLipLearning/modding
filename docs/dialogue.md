@@ -1,0 +1,78 @@
+# Conversations: stories, lies and tells
+
+Every suspect gets a **story** when the call starts: who they are, where they're coming from, whose
+car it is, whether they've been drinking. Each fact is true or a lie, and it's rolled from the
+call's data file with the call's seed, so co-op players all get the same story. The officer finds
+lies three ways:
+
+1. **Contradictions.** What the suspect says doesn't match the evidence: the ID they hand over, the
+   plate return on the radio, what the pat-down finds, the smell of alcohol up close, or what a
+   witness says.
+2. **Tells.** A lie can come out with a hesitation ("Uh..."), eyes looking away, fidgeting hands or
+   too much detail. Nervous honest people show tells sometimes too, so a tell is a hint, not proof.
+3. **Pressure.** "Are you lying to me?" works on a liar who is rattled, and makes an honest person
+   angry.
+
+The **notebook** (J) lists every fact the officer has heard about, with what the suspect said and
+what the evidence says. A mismatch is marked, and the quick list offers to call it out ("Your
+license says Marcus Hale."). A suspect caught in a lie confesses, runs or blows up, depending on
+who they are.
+
+## Where it lives
+
+| Piece                                      | File                                               |
+| ------------------------------------------ | -------------------------------------------------- |
+| Data format (zod)                          | `packages/shared/src/dialogue.ts`                  |
+| Shared questions                           | `content/dialogue/common.json`                     |
+| A call's story and extra questions         | the `story` block of `content/incidents/<id>.json` |
+| Rolling a story                            | `packages/sim/src/dialogue/story.ts`               |
+| Asking, answering, tells, notes, call-outs | `packages/sim/src/dialogue/talk.ts`                |
+| Notebook on screen                         | `packages/client/src/hud/notebook.ts`              |
+
+Everything is in the sim (state on the suspect: `driver.story`, `driver.notes`, `driver.tell`), so
+the client only draws it. A question goes through `PlayerInput.ask` (wire `ak`).
+
+## Writing a call's story
+
+```jsonc
+"story": {
+  // Random picks, filled into any text as {name}. A pick can list several values.
+  "vars": { "first": ["Marcus"], "last": ["Hale"], "alias": ["Mark", "Mike", "Jay"] },
+  "facts": [
+    {
+      "id": "name",
+      "label": "Name",
+      "truth": "{first} {last}",
+      // What they claim instead, when they lie. lieOdds by intent (fight / comply / flee).
+      "lie": ["{alias} Cole", "{alias} Hale"],
+      "lieOdds": { "fight": 0.8, "comply": 0.1, "flee": 0.7 },
+      // Where the truth can be found: license, plate, search, near (smell, sight), witness.
+      "evidence": { "license": "{first} {last}", "plate": "{first} {last}" },
+      // Calling it out, and what a caught liar says.
+      "callout": "Your license says {truth}. Try again.",
+      "confess": ["Fine. It's {truth}. Happy?"]
+    }
+  ],
+  // Questions only this call has (the shared ones are in common.json).
+  "questions": []
+}
+```
+
+A question names the fact it asks about and gives answer lines for the truth and for the lie.
+`{claim}` is what the suspect says the fact is, `{truth}` is the real value, and `{name}` is any
+var. `opens` adds follow-up questions to the quick list, marked NEW. `needs` holds a question back
+until another has been asked.
+
+```jsonc
+{
+  "id": "where",
+  "label": "Coming from?",
+  "text": "Where are you coming from tonight?",
+  "fact": "from",
+  "truth": ["Just coming from {claim}."],
+  "lie": ["From... {claim}. Yeah."],
+  "opens": ["drinking"],
+}
+```
+
+A call without a `story` block still uses the old fixed questions (license, weapons, whose car).

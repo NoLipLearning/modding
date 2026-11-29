@@ -12,6 +12,8 @@ import { DEFAULT_EQUIPMENT } from './equipment';
 import { createRng } from './rng';
 import { OFFICER_RADIUS, updateOfficerMovement } from './player';
 import { navGrid, walkable } from './nav';
+import { rollStory } from './dialogue/story';
+import { talkInput, updateDialogue } from './dialogue/talk';
 import { POSES } from './skeleton';
 import { updateDriver } from './driver/ai';
 import { MOOD_START, updateMood } from './driver/mood';
@@ -118,6 +120,12 @@ function newDriver(seat: Vec3, onFoot: boolean): Driver {
     stayKneel: false,
     facingAway: false,
     walkBack: false,
+    story: null,
+    askedQ: [],
+    followQ: [],
+    followQUntil: 0,
+    tell: null,
+    pending: null,
     handsBehind: false,
     waistGun: false,
     drawAt: 0,
@@ -288,6 +296,8 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   applyTwists(world);
   world.civilians = createCivilians(world);
   world.extras = createExtras(world, at);
+  d.story = rollStory(world, d, 0);
+  world.extras.forEach((x, i) => (x.story = rollStory(world, x, i + 1)));
   return world;
 }
 
@@ -441,6 +451,8 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       if (input.fire && !seated) officerFire(world);
       if (input.command && !world.opts.patrol)
         asSuspect(world, targetSuspect(world), () => issueCommand(world, input.command!));
+      if (input.ask && !world.opts.patrol)
+        asSuspect(world, targetSuspect(world), () => talkInput(world, input.ask!));
       asSuspect(world, nearestSuspect(world), () => updateInteractions(world, input));
     });
   });
@@ -462,6 +474,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       updateMood(world);
       updateTwists(world);
       updateDriver(world, { fire: driverFire, stab: driverStab });
+      updateDialogue(world);
       updateCivilians(world);
     },
     false,
@@ -475,6 +488,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
         () => {
           updateMood(world);
           updateDriver(world, { fire: driverFire, stab: driverStab });
+          updateDialogue(world);
         },
         false,
       ),

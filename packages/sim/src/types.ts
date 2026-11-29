@@ -1,3 +1,5 @@
+import type { Story } from './dialogue/story';
+import type { TellKind } from './dialogue/talk';
 import type {
   CommandId,
   Equipment,
@@ -33,6 +35,8 @@ export type PlayerInput = {
   reload: boolean;
   flashlightToggle: boolean;
   command?: CommandId;
+  /** A question from the call's story (docs/dialogue.md), "accuse", or "callout:<fact>". */
+  ask?: string;
   interact: boolean;
   aid: boolean;
   clear: boolean;
@@ -206,6 +210,17 @@ export type Driver = {
   facingAway: boolean;
   /** "Walk backwards toward my voice": he backs up toward the officer, back turned, until close. */
   walkBack: boolean;
+  /** His story for this call, and what the officer knows of it (null: the call has none). */
+  story: Story | null;
+  /** Story questions asked so far. */
+  askedQ: string[];
+  /** Questions his last answer opened up, offered until `followQUntil`. */
+  followQ: string[];
+  followQUntil: number;
+  /** A tell showing right now (hesitating, looking away...). */
+  tell: { kind: TellKind; until: number } | null;
+  /** An answer held back by a hesitation. */
+  pending: { at: number; text: string } | null;
   handsBehind: boolean;
   /** Gun hidden in his waistband (twist), until found or drawn. */
   waistGun: boolean;

@@ -7,3 +7,4 @@ export * from './decor';
 export * from './interior';
 export * from './beatSheet';
 export * from './voice';
+export * from './dialogue';

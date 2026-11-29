@@ -91,7 +91,8 @@ describe('suspects on foot', () => {
 describe('wheel choices per call', () => {
   test('an incident can narrow the talk and radio pages', async () => {
     const { talkFor, radioFor, TALK, RADIO } = await import('../src/index');
-    const plain = createWorld(level, incident(), { seed: 1, driverMode: 'comply' });
+    // A call without a story (the traffic stop's story asks for the license its own way).
+    const plain = createWorld(level, incident({ story: undefined }), { seed: 1, driverMode: 'comply' });
     expect(talkFor(plain)).toEqual(TALK);
     expect(radioFor(plain)).toEqual(RADIO);
     const narrow = createWorld(level, incident({ talk: ['calm', 'weapons'], radio: ['backup', 'ems'] }), {

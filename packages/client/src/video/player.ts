@@ -137,7 +137,8 @@ export function createVideoPlayer(d: VideoDeps) {
   const damageAt = () => Math.min(1, Math.max(0, 1 - (t - lastHit) * 0.6));
 
   function applyEvent(e: SimEvent, live: boolean): void {
-    if (e.type === 'cmd') captions.push({ who: officerName(e), text: e.text, until: e.t + 2.6 });
+    if (e.type === 'cmd' || e.type === 'ask')
+      captions.push({ who: officerName(e), text: e.text, until: e.t + 2.6 });
     else if (e.type === 'speak')
       captions.push({
         who:
