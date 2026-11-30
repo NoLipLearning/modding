@@ -14,7 +14,9 @@ import { callLooks } from '../src/looks';
 const dir = new URL('../../../content/incidents/', import.meta.url);
 const incidents = readdirSync(dir)
   .filter((f) => f.endsWith('.json'))
-  .map((f) => IncidentSchema.parse(JSON.parse(readFileSync(new URL(f, dir), 'utf8'))));
+  .map((f) => IncidentSchema.parse(JSON.parse(readFileSync(new URL(f, dir), 'utf8'))))
+  // The ride-along tutorial is a scripted copy of the traffic stop with an honest driver.
+  .filter((i) => !i.tutorial);
 const withStory = incidents.filter((i) => i.story);
 const INTENTS: Intent[] = ['fight', 'comply', 'flee'];
 

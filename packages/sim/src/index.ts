@@ -54,6 +54,7 @@ export { TWIST_TEXT } from './driver/twists';
 export { aimedAtDriver } from './driver/actions';
 export { CAM_OFF_PRESS, CAM_OFF_SECONDS, checkCondition, endMission, hasCamOff } from './mission';
 export { isFinished } from './world';
+export { updateTutorial } from './tutorial';
 export { damageDriver, threatNow, officerEye, officerForward } from './combat';
 export { canAid, canClear, canCuff, canSecure, canTakedown, useHint } from './interactions';
 export { doorSegment, nearestDoor, kickableDoor, PEEK_ANGLE } from './doors';
@@ -103,7 +104,17 @@ export {
   type ShiftOpts,
 } from './shift';
 export { addShiftOfficer, restoreShift, shiftHash, shiftSnapshot, type ShiftSnapshot } from './shiftSnapshot';
-export { newCar, carPoint, carBounds, carHint, seatOf, reachableSeat, CAR_HALF, DOOR_REACH } from './vehicle';
+export {
+  DOORS as CAR_DOORS,
+  newCar,
+  carPoint,
+  carBounds,
+  carHint,
+  seatOf,
+  reachableSeat,
+  CAR_HALF,
+  DOOR_REACH,
+} from './vehicle';
 export { spawnAmbient, pulledOver, pickViolator } from './traffic';
 export { allSuspects, asSuspect, targetSuspect, nearestSuspect, suspectAt } from './suspects';
 export type { ExtraReview } from './review';

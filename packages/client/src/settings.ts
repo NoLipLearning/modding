@@ -21,6 +21,10 @@ export type Settings = {
   faceBlur: boolean;
   /** Words like "calm" or "hands not visible" under the crosshair. Off by default: the player reads people for themselves. */
   bodyLanguageHints: boolean;
+  /** Small key prompts that appear when they matter ("T Talk") and retire once you've used them. */
+  hints: boolean;
+  /** A soft glow round the person, door or car door you can use. */
+  useOutlines: boolean;
   bodies: Bodies;
   /** Your name on co-op calls (empty until you type one). */
   name: string;
@@ -58,6 +62,8 @@ export const DEFAULT_SETTINGS: Settings = {
   ragdoll: 'floppy',
   faceBlur: false,
   bodyLanguageHints: false,
+  hints: true,
+  useOutlines: true,
   bodies: 'models',
   name: '',
   devButton: false,
@@ -110,6 +116,8 @@ export function loadSettings(): Settings {
         : DEFAULT_SETTINGS.ragdoll,
       faceBlur: raw.faceBlur === true,
       bodyLanguageHints: raw.bodyLanguageHints === true,
+      hints: raw.hints !== false,
+      useOutlines: raw.useOutlines !== false,
       bodies: raw.bodies === 'boxes' ? 'boxes' : 'models',
       name: typeof raw.name === 'string' ? raw.name.slice(0, 16) : '',
       devButton: raw.devButton === true,

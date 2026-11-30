@@ -14,7 +14,7 @@ import {
   type Shift,
   type World,
 } from '@ci/sim';
-import { CATALOG, EQUIPMENT, incidentById, levelById, RAGDOLL_STYLES } from './content';
+import { EQUIPMENT, incidentById, levelById, PLAY_INCIDENTS, RAGDOLL_STYLES, RIDE_ALONG_ID } from './content';
 import { createRenderer, shadowMapSize } from './render/renderer';
 import { createWorldViews } from './views';
 import type { HumanView } from './render/humanView';
@@ -31,7 +31,17 @@ import { audioLog, initAudio, sceneLevels, setScene, setVolumes } from './audio/
 import { clipStats } from './audio/clips';
 import { sampleStats } from './audio/samples';
 import { createPerfGovernor, FRAME_BUDGET_MS } from './perf';
-import { careerText, loadSave, recordRun, recordShift, writeSave } from './saves';
+import {
+  careerText,
+  hintUses,
+  loadSave,
+  recordRun,
+  recordShift,
+  rideAlongDone,
+  withTutorial,
+  writeSave,
+} from './saves';
+import type { HintId } from './hud/hints';
 import { bindSaveTools } from './ui/saveTools';
 import type { Quality } from './quality';
 import { setSculptQuality } from './render/sculpt';
@@ -60,7 +70,20 @@ export function createApp(screen: HTMLCanvasElement) {
     return { incident, level: levelById(incident.level) };
   };
   const views = createWorldViews(mission().level, renderer.gl.capabilities.getMaxAnisotropy());
-  const play = createPlay({ views, renderer, settings, screen });
+  const play = createPlay({
+    views,
+    renderer,
+    settings,
+    screen,
+    hints: {
+      enabled: () => settings.hints,
+      uses: (id: HintId) => hintUses(save, id),
+      use: (id: HintId) => {
+        save = withTutorial(save, `hint.${id}`, hintUses(save, id) + 1);
+        writeSave(save);
+      },
+    },
+  });
   let shownPreset: Quality | null = null;
   const applyPreset = (q: Quality) => {
     if (q === shownPreset) return;
@@ -118,9 +141,18 @@ export function createApp(screen: HTMLCanvasElement) {
   let lastReview: Review | null = null;
   let bestNote: BestNote | undefined;
 
+  /** The ride-along tutorial: the sergeant's scripted call, with a compliant driver and no twists. */
+  const startRideAlong = () => start({ mission: RIDE_ALONG_ID, driverMode: 'comply', twists: 'none' });
+  /** Done or skipped: the title screen stops pushing it. */
+  const markRideAlong = () => {
+    save = withTutorial(save, 'rideAlong', true);
+    writeSave(save);
+    menu.setRideAlongDone(true);
+  };
+
   const menu = bindMenu(
     settings,
-    CATALOG.incidents,
+    PLAY_INCIDENTS,
     () => {
       saveSettings(settings);
       applyQuality();
@@ -129,7 +161,9 @@ export function createApp(screen: HTMLCanvasElement) {
     },
     () => start({}),
     (id) => start({ mission: id }),
+    startRideAlong,
   );
+  menu.setRideAlongDone(rideAlongDone(save));
 
   // Browsers start sound only from a click or key press: the first one on the title screen
   // starts the menu music.
@@ -157,6 +191,13 @@ export function createApp(screen: HTMLCanvasElement) {
     {
       resume: () => play.input.resume(),
       restart: () => start(lastRun),
+      skip: () => {
+        markRideAlong();
+        pauseUi.hide();
+        play.stop();
+        stopSpeech();
+        toMenu();
+      },
       quit: () => {
         pauseUi.hide();
         play.stop();
@@ -229,7 +270,7 @@ export function createApp(screen: HTMLCanvasElement) {
     lastRun = { ...withSeed(o), shift: o.shift ?? {} };
     const shift = createShift(level, {
       seed: lastRun.seed!,
-      incidents: CATALOG.incidents,
+      incidents: PLAY_INCIDENTS,
       ...(o.shift?.length ? { length: o.shift.length } : {}),
       driverMode: o.driverMode ?? settings.driver,
       twists: o.twists ?? 'random',
@@ -284,6 +325,15 @@ export function createApp(screen: HTMLCanvasElement) {
     lastWorld = world;
     lastShift = null;
     lastReview = computeReview(toRecording(world));
+    if (world.incident.tutorial) {
+      // The ride-along is practice: it doesn't count toward the career or best grades.
+      markRideAlong();
+      bestNote = undefined;
+      mode = 'review';
+      setScene('quiet');
+      showReview(lastReview, reviewHandlers, bestNote);
+      return;
+    }
     const prevBest = save.career.best[world.incident.id];
     const rec = recordRun(
       save,
@@ -322,6 +372,7 @@ export function createApp(screen: HTMLCanvasElement) {
     watch,
     // After a co-op call the host runs it again for everyone; the others wait for that.
     again: () => {
+      if (lastWorld?.incident.tutorial) return startRideAlong();
       if (!coop.world) return start({});
       if (coop.isHost) coop.start(coopPick());
       else toMenu();
@@ -404,7 +455,11 @@ export function createApp(screen: HTMLCanvasElement) {
         if (play.input.paused) {
           // Nothing of the line being spoken should hang on, or leave the radio turned down.
           stopSpeech();
-          pauseUi.show({ coop: !!play.coop, shift: !!play.shift });
+          pauseUi.show({
+            coop: !!play.coop,
+            shift: !!play.shift,
+            tutorial: !!play.world?.incident.tutorial,
+          });
         } else pauseUi.hide();
       }
       if (play.coop && coop.status !== 'closed') {
@@ -501,6 +556,18 @@ export function createApp(screen: HTMLCanvasElement) {
       viewTeammates: () => views.teammates.map((h) => h && onShow(h)),
       editor: editing.editor,
       toMenu,
+      /** The key hint on screen, and what the use outline is on (ids), for tests. */
+      hint: () => play.hint,
+      useTarget: () => (play.useTarget ? { kind: play.useTarget.kind, id: play.useTarget.id } : null),
+      /** Starts the ride-along tutorial, as the title screen's button does. */
+      rideAlong: startRideAlong,
+      /** Tutorial step now: its id and number, or null. */
+      tutorial: () => {
+        const w = play.world;
+        const t = w?.mission.tut;
+        const s = w?.incident.tutorial?.[t?.step ?? -1];
+        return s ? { id: s.id, n: t!.step } : null;
+      },
       /** Which menu screen is up (null while the menu is hidden). */
       menuScreen: () => (menu.visible ? menu.screen : null),
       videoAdvance: (seconds: number) => {

@@ -20,6 +20,7 @@ import { MOOD_START, updateMood } from './driver/mood';
 import { applyTwists, rollTwists, updateTwists } from './driver/twists';
 import { issueCommand } from './commands';
 import { updateCamOff, updateDispatch, updateMission } from './mission';
+import { updateTutorial } from './tutorial';
 import { driverFire, driverStab, officerFire, updateReload } from './combat';
 import { updateInteractions } from './interactions';
 import { recordFrame } from './recorder';
@@ -231,6 +232,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
       triggersFired: (incident.triggers ?? []).map(() => false),
       flags: [],
       finalized: false,
+      ...(incident.tutorial ? { tut: { step: 0, at: -1, x: 0, z: 0, yaw: 0 } } : {}),
     },
     frames: [],
     twists: [],
@@ -474,6 +476,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       asSuspect(world, nearestSuspect(world), () => updateInteractions(world, input));
     });
   });
+  updateTutorial(world, inputs[0]);
   updateTraffic(world);
   updateCars(world);
   updateWalkers(world);

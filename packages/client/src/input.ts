@@ -340,6 +340,7 @@ export function createInput(
         peek: edge.peek,
         kick: edge.kick,
       };
+      if (showNotes) inp.notes = true;
       if (edge.siren) inp.siren = true;
       if (edge.answer) inp.answer = true;
       if (weapon !== undefined) inp.weapon = weapon;

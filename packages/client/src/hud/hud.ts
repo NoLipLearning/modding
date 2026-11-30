@@ -7,6 +7,9 @@ import { W, H } from '../render/renderer';
 import { DISPLAY, drawBodycamOverlay, drawCaptions, drawStatic, txt, type Caption } from './draw';
 import type { CamOffLook } from '../render/camOff';
 import { drawShiftHud } from './shift';
+import { drawHint, type Hint } from './hints';
+import { drawTutorial } from './tutorial';
+import { drawOutline, type Box } from './outline';
 import { DEFAULT_KEYS, keyLabel, type Action, type KeyMap } from '../keys';
 
 /** The in-game help list, with the player's own keys. */
@@ -52,6 +55,10 @@ export type HudState = {
   captionPx?: number;
   /** The player's keys, for the prompts and the help list. */
   keys?: KeyMap;
+  /** A contextual key hint to show under the crosshair. */
+  hint?: Hint | null;
+  /** The screen rectangle of what you are looking at that you can use (drawn as a glow outline). */
+  outline?: Box | null;
 };
 
 export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState): void {
@@ -60,6 +67,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (s.camOff?.glitch) return drawStatic(ctx);
   drawBodycamOverlay(ctx, w.t, w.incident.clock, w.officer.name?.toUpperCase(), s.camOff?.rec ?? true);
   const k = s.keys ?? DEFAULT_KEYS;
+  if (s.outline && o.alive && !s.paused) drawOutline(ctx, s.outline, w.t);
   const capTop = drawCaptions(ctx, s.captions, w.t, undefined, s.captionPx, true);
   const barY = Math.min(H - 150, capTop - 34);
   let pr = '';
@@ -75,6 +83,8 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (cues.length) txt(ctx, cues.join('  ·  '), W / 2, barY - 28, 15, '#ffd34d', 'center', DISPLAY, '600');
   if (s.wheel && near && o.alive && !wheelOpen && !s.paused) drawQuick(ctx, w, s.wheel.quick, barY - 50);
   if (pr && !wheelOpen) txt(ctx, pr, W / 2, barY, 19, '#ffffff', 'center', DISPLAY, '700');
+  if (s.hint && !wheelOpen && !s.paused) drawHint(ctx, s.hint);
+  if (!s.paused) drawTutorial(ctx, w, k);
   if (o.cuffProg > 0) {
     ctx.strokeStyle = 'rgba(255,255,255,.9)';
     ctx.lineWidth = 4;

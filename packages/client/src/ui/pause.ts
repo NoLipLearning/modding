@@ -9,10 +9,12 @@ export type PauseHooks = {
   resume(): void;
   restart(): void;
   quit(): void;
+  /** Leave the ride-along tutorial for good (it counts as done). */
+  skip(): void;
 };
 
 /** What the pause screen is pausing: decides the wording and whether Restart is offered. */
-export type PauseKind = { coop: boolean; shift: boolean };
+export type PauseKind = { coop: boolean; shift: boolean; tutorial?: boolean };
 
 export type PauseUi = {
   show(kind: PauseKind): void;
@@ -76,6 +78,14 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
       hooks.quit,
     ),
   );
+  $('pauseSkip').addEventListener('click', () =>
+    ask(
+      'Skip the tutorial?',
+      'Sgt. Dozer goes back to his coffee. You can replay it from the title screen.',
+      'Skip tutorial',
+      hooks.skip,
+    ),
+  );
   $('pauseYes').addEventListener('click', () => pending?.());
 
   // Capture phase, so it runs before the game's own Esc handling.
@@ -111,6 +121,7 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
         : `The ${noun()} is on hold.`;
       const restart = $('pauseRestart');
       restart.hidden = k.coop;
+      $('pauseSkip').hidden = !k.tutorial;
       restart.querySelector('.nt')!.textContent = `Restart ${noun()}`;
       $('pauseQuit').querySelector('.nd')!.textContent = k.coop ? 'Leave the room' : `Leave this ${noun()}`;
       root.hidden = false;

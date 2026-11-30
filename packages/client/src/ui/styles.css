@@ -1168,3 +1168,19 @@ input[type='text'] {
 .rebindRow.waiting kbd {
   color: #ffd34d;
 }
+
+/* The "new hire" tag beside the ride-along button on the title screen. */
+.navBtn .newTag {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 10px;
+  padding: 2px 8px;
+  border: 1.5px solid var(--amber);
+  border-radius: 4px;
+  color: var(--amber);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+.navBtn .newTag[hidden] {
+  display: none;
+}

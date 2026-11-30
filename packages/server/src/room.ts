@@ -139,7 +139,7 @@ export class Room {
     try {
       shift = createShift(level, {
         seed: pick.seed ?? this.lobby.seed(),
-        incidents: catalog.incidents,
+        incidents: catalog.incidents.filter((i) => !i.tutorial),
         names: this.players.map((p) => p.name),
         ...(pick.shift?.length ? { length: pick.shift.length } : {}),
         driverMode: pick.driverMode ?? 'random',

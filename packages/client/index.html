@@ -22,7 +22,11 @@
           <h1>Critical Incident</h1>
           <p class="tag">Answer the call. Follow procedure. Live with the footage.</p>
           <nav class="mainNav" aria-label="Main menu">
-            <button class="navBtn primary" type="button" data-go="calls">
+            <button class="navBtn primary" type="button" id="rideBtn">
+              <span class="nt">Ride-Along</span
+              ><span class="nd"><span class="newTag">NEW HIRE</span> Start here</span>
+            </button>
+            <button class="navBtn" type="button" data-go="calls">
               <span class="nt">Play</span><span class="nd">Pick a call and respond</span>
             </button>
             <button class="navBtn" type="button" id="shiftBtn">
@@ -176,6 +180,33 @@
                   >
                 </div>
                 <p class="note">Shows words like 'calm' or 'hands not visible' under the crosshair.</p>
+              </div>
+              <div class="field">
+                <span class="lbl" id="keyHintsLbl">Hints</span>
+                <div class="seg" role="radiogroup" aria-labelledby="keyHintsLbl">
+                  <input type="radio" name="keyHints" id="keyHintsOff" value="off" /><label for="keyHintsOff"
+                    >Off</label
+                  >
+                  <input type="radio" name="keyHints" id="keyHintsOn" value="on" checked /><label
+                    for="keyHintsOn"
+                    >On</label
+                  >
+                </div>
+                <p class="note">Small key prompts ("T Talk") that fade out once you've used them.</p>
+              </div>
+              <div class="field">
+                <span class="lbl" id="outlinesLbl">Use outlines</span>
+                <div class="seg" role="radiogroup" aria-labelledby="outlinesLbl">
+                  <input type="radio" name="useOutlines" id="outlinesOff" value="off" /><label
+                    for="outlinesOff"
+                    >Off</label
+                  >
+                  <input type="radio" name="useOutlines" id="outlinesOn" value="on" checked /><label
+                    for="outlinesOn"
+                    >On</label
+                  >
+                </div>
+                <p class="note">A soft glow round the person, door or car door you can use.</p>
               </div>
             </div>
             <div>
@@ -377,6 +408,9 @@
               </button>
               <button class="navBtn" type="button" data-view="controls">
                 <span class="nt">Controls</span><span class="nd">Keys and how to talk</span>
+              </button>
+              <button class="navBtn" type="button" id="pauseSkip" hidden>
+                <span class="nt">Skip tutorial</span><span class="nd">Sgt. Dozer will pretend to be hurt</span>
               </button>
               <button class="navBtn danger" type="button" id="pauseQuit">
                 <span class="nt">Quit to menu</span><span class="nd">Leave this call</span>

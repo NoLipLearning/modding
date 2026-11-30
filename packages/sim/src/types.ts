@@ -51,6 +51,8 @@ export type PlayerInput = {
   answer?: boolean;
   /** In a patrol car: switch the siren (a held light key). */
   siren?: boolean;
+  /** The notebook is open (only the ride-along tutorial reads it; it is not sent over the wire). */
+  notes?: boolean;
 };
 
 export type DriverMode = 'random' | 'asHappened' | Intent;
@@ -302,6 +304,8 @@ export type Mission = {
   flags: string[];
   /** Set once required objectives left open at the end have been failed. */
   finalized: boolean;
+  /** Ride-along tutorial progress: the current step, when it came up (-1 until announced), and where the officer started. */
+  tut?: { step: number; at: number; x: number; z: number; yaw: number };
 };
 
 export type ObjectiveStatus = 'active' | 'done' | 'failed';

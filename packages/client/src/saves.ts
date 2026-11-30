@@ -44,8 +44,8 @@ export type SaveData = {
   /** Newest first, at most HISTORY entries. */
   shifts: ShiftRecord[];
   campaign: Campaign;
-  /** Tips the player has seen, by id. */
-  tutorials: Record<string, boolean>;
+  /** Tutorial progress by id: `rideAlong` is true once the ride-along is done or skipped; `hint.<id>` counts uses of a key hint. */
+  tutorials: Record<string, boolean | number>;
 };
 
 export const HISTORY = 20;
@@ -132,9 +132,9 @@ export function parseSave(raw: unknown): SaveData {
   for (const [k, v] of Object.entries(isObj(camp.flags) ? camp.flags : {}))
     if (typeof v === 'boolean' || typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v)))
       flags[k] = v;
-  const tutorials: Record<string, boolean> = {};
+  const tutorials: Record<string, boolean | number> = {};
   for (const [k, v] of Object.entries(isObj(raw.tutorials) ? raw.tutorials : {}))
-    if (typeof v === 'boolean') tutorials[k] = v;
+    if (typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v) && v >= 0)) tutorials[k] = v;
   return {
     version: 2,
     profile: {
@@ -276,6 +276,19 @@ export function resetSave(): SaveData {
   writeSave(s);
   return s;
 }
+
+/** True once the ride-along has been finished or skipped. */
+export const rideAlongDone = (s: SaveData): boolean => s.tutorials.rideAlong === true;
+/** How many times the player has used this key hint's action (hints retire after a few). */
+export const hintUses = (s: SaveData, id: string): number => {
+  const n = s.tutorials[`hint.${id}`];
+  return typeof n === 'number' ? n : 0;
+};
+/** The save with one tutorial entry set. Pure. */
+export const withTutorial = (s: SaveData, id: string, v: boolean | number): SaveData => ({
+  ...s,
+  tutorials: { ...s.tutorials, [id]: v },
+});
 
 /** The menu's career line: calls and shifts run, and the best grade on the selected call. */
 export function careerText(save: SaveData, incidentId: string): string {

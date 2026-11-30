@@ -48,7 +48,7 @@ test('the title screen leads to each screen, Esc comes back, and the developer m
 }) => {
   await openGame(page);
   const nav = page.locator('#menu .home .navBtn:visible .nt');
-  await expect(nav).toHaveText(['Play', 'Patrol Shift', 'Co-op', 'Settings', 'Controls']);
+  await expect(nav).toHaveText(['Ride-Along', 'Play', 'Patrol Shift', 'Co-op', 'Settings', 'Controls']);
   await page.screenshot({ path: 'test-results/menu-home.png' });
   for (const s of ['calls', 'coop', 'settings', 'controls'] as const) {
     await menuTo(page, s);

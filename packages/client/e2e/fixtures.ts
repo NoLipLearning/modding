@@ -16,7 +16,7 @@ export type TestWorld = {
   civilians: { id: string; state: string; pos: { x: number; z: number } }[];
   level: { id: string };
   site: { id: string } | null;
-  mission: { ended: boolean; endAt: number };
+  mission: { ended: boolean; endAt: number; tut?: { step: number } };
   rooms: { id: string; cleared: boolean }[];
 };
 type P3 = { x: number; y: number; z: number };
@@ -54,6 +54,13 @@ export type CI = {
     toScreen(x: number, z: number): { x: number; y: number };
   };
   toMenu(): void;
+  /** Key hint on screen, what the use outline is on, the ride-along step, and the save. */
+  hint(): { id: string; key: string; text: string } | null;
+  useTarget(): { kind: string; id: string } | null;
+  tutorial(): { id: string; n: number } | null;
+  rideAlong(): void;
+  save(): { tutorials: Record<string, boolean | number> };
+  menuScreen(): string | null;
   paused(): boolean;
   wheel(): {
     open: boolean;

@@ -213,6 +213,8 @@ export type Menu = {
   go(screen: Screen): void;
   readonly screen: Screen;
   readonly visible: boolean;
+  /** Tells the title screen whether the ride-along has been done: new players see it first, with a NEW tag. */
+  setRideAlongDone(done: boolean): void;
 };
 
 /**
@@ -227,6 +229,7 @@ export function bindMenu(
   onChange: () => void,
   onStart: () => void,
   onQuickStart: (missionId: string) => void,
+  onRideAlong: () => void,
 ): Menu {
   const menu = $('menu');
   const pickMission = bindMissions(incidents, settings, onChange);
@@ -311,6 +314,16 @@ export function bindMenu(
   const bodies = $<HTMLSelectElement>('bodiesSel');
   const faceBlur = document.querySelectorAll<HTMLInputElement>('input[name=faceBlur]');
   const bodyHints = document.querySelectorAll<HTMLInputElement>('input[name=bodyHints]');
+  const bindOnOff = (name: string, key: 'hints' | 'useOutlines') =>
+    document.querySelectorAll<HTMLInputElement>(`input[name=${name}]`).forEach((r) => {
+      r.checked = (r.value === 'on') === settings[key];
+      r.addEventListener('change', () => {
+        settings[key] = r.value === 'on';
+        onChange();
+      });
+    });
+  bindOnOff('keyHints', 'hints');
+  bindOnOff('useOutlines', 'useOutlines');
   gore.forEach((r) => {
     r.checked = r.value === settings.gore;
     r.addEventListener('change', () => {
@@ -350,6 +363,20 @@ export function bindMenu(
   const syncComfort = bindComfort(settings, onChange);
   bindRebind(settings, onChange);
   $('startBtn').addEventListener('click', onStart);
+  const ride = $('rideBtn');
+  ride.addEventListener('click', onRideAlong);
+  const nav = ride.parentElement!;
+  const playBtn = nav.querySelector<HTMLElement>('[data-go=calls]')!;
+  const setRideAlongDone = (done: boolean) => {
+    // New players: the ride-along comes first and is the main button. Everyone else finds it after Controls.
+    ride.classList.toggle('primary', !done);
+    playBtn.classList.toggle('primary', done);
+    ride.querySelector<HTMLElement>('.newTag')!.hidden = done;
+    ride.querySelector('.nd')!.lastChild!.textContent = done ? 'Replay the tutorial' : ' Start here';
+    if (done) nav.querySelector('[data-go=controls]')!.after(ride);
+    else nav.prepend(ride);
+  };
+  setRideAlongDone(false);
   // An invite link (?room=CODE) opens straight on the co-op screen.
   if (new URLSearchParams(location.search).get('room')) go('coop');
   return {
@@ -365,6 +392,7 @@ export function bindMenu(
       menu.hidden = true;
     },
     go,
+    setRideAlongDone,
     get screen() {
       return screen;
     },

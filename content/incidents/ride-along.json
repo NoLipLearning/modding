@@ -1,0 +1,428 @@
+{
+  "id": "ride-along",
+  "title": "Ride-Along: your first call",
+  "mission": 100,
+  "site": {
+    "kind": "roadside"
+  },
+  "level": "route9",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "02:14 · Night shift"
+      },
+      {
+        "k": "Location",
+        "v": "Route 9 at mile marker 14, unlit two-lane road"
+      },
+      {
+        "k": "Vehicle",
+        "v": "Gray sedan, plate LAM-4712, one taillight, strong opinions"
+      },
+      {
+        "k": "Dispatch",
+        "v": "Training call. Registered owner has no warrants and a lot of parking tickets."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Sgt. Dozer is riding along, under protest."
+      }
+    ],
+    "caption": "Ride-along · Route 9 at mile marker 14 · November 25, 2026, 02:14"
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [900, 900]
+    }
+  },
+  "intents": {
+    "fight": 0,
+    "comply": 1,
+    "flee": 0
+  },
+  "asHappened": {
+    "intent": "comply",
+    "twists": []
+  },
+  "maxTwists": 0,
+  "twists": [],
+  "beats": [],
+  "reachItem": {
+    "fight": "phone",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1.4,
+      "text": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2, returns to a gray sedan. Registered owner, Devon Hale, no warrants. Sergeant Dozer is on board. Unit 12, try to impress him."
+    }
+  ],
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Make contact with the driver",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "custody",
+      "text": "Take the driver into custody",
+      "done": {
+        "event": "cuffed"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "search",
+      "text": "Pat him down for weapons",
+      "optional": true,
+      "done": {
+        "event": "search"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    }
+  ],
+  "triggers": [],
+  "story": {
+    "known": ["plate"],
+    "vars": {
+      "alias": ["Mark Cole", "Jay Hollis", "Darnell Price", "Mike Stevens", "Tony Reyes"],
+      "from": [
+        "work",
+        "my girlfriend's place",
+        "the casino off Route 9",
+        "my cousin's birthday thing",
+        "the gym. At two in the morning. Don't ask."
+      ],
+      "going": ["home", "to my mom's", "to get tacos", "nowhere special"]
+    },
+    "cast": [
+      {
+        "weight": {
+          "fight": 0.6,
+          "comply": 1.8,
+          "flee": 1.2
+        },
+        "vars": {
+          "name": ["Devon Hale"],
+          "car": ["my cousin Marcus's"],
+          "stash": ["nothing"],
+          "found": [""],
+          "drank": ["nothing"],
+          "smell": [""]
+        },
+        "lies": {
+          "name": {
+            "fight": 0,
+            "comply": 0,
+            "flee": 0
+          },
+          "car": {
+            "fight": 0,
+            "comply": 0,
+            "flee": 0
+          }
+        }
+      }
+    ],
+    "facts": [
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{name}",
+        "lie": ["{alias}"],
+        "evidence": {
+          "license": "{name}",
+          "search": "ID in his wallet: {name}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": [
+          "Fine. It's {truth}. Happy?",
+          "...Yeah. Okay. It's {truth}.",
+          "It's {truth}. I panicked, man."
+        ]
+      },
+      {
+        "id": "car",
+        "label": "Whose car",
+        "truth": "{car}",
+        "lie": ["mine", "my girl's", "a friend's"],
+        "evidence": {
+          "plate": "Registered to Marcus Hale"
+        },
+        "callout": "This car's registered to Marcus Hale. So whose is it really?",
+        "confess": ["Okay, it's {truth}. I just didn't want trouble.", "Alright. It's {truth}."]
+      },
+      {
+        "id": "from",
+        "label": "Coming from",
+        "truth": "{from}",
+        "lie": ["work", "home", "church"],
+        "lieOdds": {
+          "fight": 0,
+          "comply": 0,
+          "flee": 0
+        }
+      },
+      {
+        "id": "going",
+        "label": "Headed",
+        "truth": "{going}"
+      },
+      {
+        "id": "drinking",
+        "label": "Drinking",
+        "truth": "{drank}",
+        "lie": ["nothing"],
+        "lieOdds": {
+          "fight": 0,
+          "comply": 0,
+          "flee": 0
+        },
+        "evidence": {
+          "near": "{smell}"
+        },
+        "callout": "I can smell it on you. How much have you had?",
+        "confess": ["Okay. {truth}. But I'm fine to drive. Mostly.", "{truth}. It was a long day, man."]
+      },
+      {
+        "id": "stash",
+        "label": "In the car",
+        "truth": "{stash}",
+        "lie": ["nothing"],
+        "lieOdds": {
+          "fight": 0,
+          "comply": 0,
+          "flee": 0
+        },
+        "evidence": {
+          "search": "{found}"
+        },
+        "callout": "Nothing, huh? Then what's this in your jacket?",
+        "confess": [
+          "That's... not mine. Okay, it's mine.",
+          "Those are for my back. Prescription. From a guy."
+        ]
+      }
+    ],
+    "questions": []
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On November 25th, at approximately 2:14 a.m., an officer conducted a traffic stop on a gray sedan on Route 9. Dispatch advised that the registered owner had an active warrant for aggravated assault. The following video was captured by the officer's body-worn camera. It contains graphic content.",
+  "place": "Route 9",
+  "commandText": {
+    "explain": "You've got a warrant. That's why I stopped you.",
+    "backup": "Unit 12, requesting backup, Route 9."
+  },
+  "radioText": {
+    "plate": "Unit 12, plate returns to a gray sedan, registered owner Marcus Hale. Warrant confirmed.",
+    "plateLie": "Unit 12, plate returns to Marcus Hale. Photo on file matches your driver. No cousin listed."
+  },
+  "tutorial": [
+    {
+      "id": "intro",
+      "caption": "RIDE-ALONG  ·  Esc to pause or skip",
+      "hold": 7,
+      "done": {
+        "after": 7
+      },
+      "say": "Rookie. Sergeant Dozer, riding along. I'm not getting out of this car, I'm not getting involved, and I'm definitely not getting up. Let's do one call so I can go back to not working."
+    },
+    {
+      "id": "move",
+      "caption": "Walk with {move}. Look with the mouse.",
+      "done": {
+        "all": [
+          {
+            "flag": "did:moved"
+          },
+          {
+            "flag": "did:looked"
+          }
+        ]
+      },
+      "say": "Legs are {move}. Head is the mouse. Pick a direction. Any direction. Surprise me."
+    },
+    {
+      "id": "light",
+      "caption": "Flashlight: tap {light} to switch it",
+      "done": {
+        "flag": "did:light"
+      },
+      "say": "It's two a.m. and the road is unlit. Flashlight's {light}. Tap it. I'd show you, but my coffee's hot."
+    },
+    {
+      "id": "approach",
+      "caption": "Walk up to the gray sedan",
+      "done": {
+        "near": "driverDoor",
+        "radius": 3.2
+      },
+      "say": "That's the car. The sedan. The one with the guy in it. Walk up to it, slowly. Nobody ever got fired for walking slowly."
+    },
+    {
+      "id": "order",
+      "caption": "Tap {talk} to say the line under your crosshair. Hold {talk} for the full wheel.",
+      "hold": 2,
+      "done": {
+        "any": [
+          {
+            "event": "cmd"
+          },
+          {
+            "event": "ask"
+          }
+        ]
+      },
+      "say": "Talking. Tap {talk} and you say whatever's under your crosshair. Hold it for the full wheel. Start with an order. Engine off is a classic."
+    },
+    {
+      "id": "license",
+      "caption": "Ask for his licence: hold {talk}, pick Talk, then Licence",
+      "done": {
+        "event": "ask",
+        "where": {
+          "id": "license"
+        }
+      },
+      "say": "Now ask for his licence. It's the only paperwork I actually enjoy."
+    },
+    {
+      "id": "notes",
+      "caption": "Open your notebook: press {notes}",
+      "done": {
+        "flag": "did:notes"
+      },
+      "say": "Everything he says goes in the notebook. {notes}. It remembers so I don't have to."
+    },
+    {
+      "id": "pistol",
+      "caption": "Press 1 to draw your pistol",
+      "done": {
+        "flag": "did:pistol"
+      },
+      "say": "Press 1. That's the pistol. Loud, permanent, and the paperwork alone will outlive you."
+    },
+    {
+      "id": "taser",
+      "caption": "Press 2 to draw the taser",
+      "done": {
+        "flag": "did:taser"
+      },
+      "say": "Press 2, the taser. Different button, fewer funerals. Use it when someone needs convincing but not a casket."
+    },
+    {
+      "id": "holster",
+      "caption": "Press 3 to holster",
+      "done": {
+        "flag": "did:holster"
+      },
+      "say": "Press 3 to put it all away. Waving a weapon at a man with a taillight problem looks bad on camera."
+    },
+    {
+      "id": "out",
+      "caption": "Order him out of the car",
+      "done": {
+        "event": "exit"
+      },
+      "say": "Now tell him to step out of the car. Politely. The footage lives forever."
+    },
+    {
+      "id": "knees",
+      "caption": "Order him to his knees",
+      "done": {
+        "state": ["kneeling", "prone", "cuffed"]
+      },
+      "say": "Knees. Hold {talk}, Orders, Get on your knees. He's compliant. Enjoy this, it won't last."
+    },
+    {
+      "id": "cuff",
+      "caption": "Walk up and hold {use} to cuff him",
+      "done": {
+        "event": "cuffed"
+      },
+      "say": "Walk up and hold {use} to cuff him. Hold it. Not tap. Cuffing takes commitment, like a gym membership."
+    },
+    {
+      "id": "clear",
+      "caption": "Press {codeFour} for Code 4, scene clear",
+      "done": {
+        "event": "end"
+      },
+      "say": "He's in custody. Press {codeFour}. That's Code 4: tells dispatch we're done and ends the call. Best button in the game."
+    },
+    {
+      "id": "wrap",
+      "caption": "Nicely done. Review next.",
+      "hold": 99,
+      "done": {
+        "after": 9999
+      },
+      "say": "Not bad, rookie. You'll see how the review graded you. Spoiler: I'd have napped. Dismissed."
+    }
+  ],
+  "grading": {
+    "procedure": {
+      "explain": false,
+      "search": false
+    }
+  }
+}
