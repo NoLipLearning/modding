@@ -4,6 +4,7 @@ import { BODY_SCALE, HIT_PARTS } from '@ci/sim';
 import type { SimEvent } from '@ci/shared';
 import type { HumanView } from './humanView';
 import { createLumps } from './lumps';
+import { createImpacts } from './impacts';
 import { hash32 } from './sculpt/sdf';
 import { HEAD_EYE_Y } from './sculpt/anatomy';
 
@@ -12,7 +13,7 @@ export type Gore = {
   /** Visuals for one sim event. `particles` false when seeking (decals only). */
   applyEvent(e: SimEvent, driver: HumanView, particles?: boolean): void;
   update(dt: number): void;
-  /** Visible persistent marks: splats, pools, wounds, carved craters, torn lumps and bullet holes. */
+  /** Visible persistent marks: splats, pools, wounds, carved craters, torn lumps and chipped walls, cars and glass. */
   count(): number;
 };
 
@@ -53,7 +54,12 @@ function spareEyes(p: THREE.Vector3, dir: THREE.Vector3, seed: number): void {
   p.x += Math.sign(p.x || 1) * 0.015 * ((seed & 3) / 3);
 }
 
-export function createGore(scene: THREE.Scene, amount: () => number): Gore {
+export function createGore(
+  scene: THREE.Scene,
+  amount: () => number,
+  /** The level on show, for bullet impacts to find what they hit. */
+  levelRoot: () => THREE.Object3D | null = () => null,
+): Gore {
   const pos = new Float32Array(MAXP * 3);
   const vel = new Float32Array(MAXP * 3);
   const life = new Float32Array(MAXP);
@@ -78,7 +84,6 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
     polygonOffsetFactor: -2,
   });
   const circle = new THREE.CircleGeometry(1, 20);
-  const holeGeo = new THREE.CircleGeometry(0.018, 8);
   const disc = new THREE.CircleGeometry(1, 12);
   /** An exit wound's torn edge: a circle with every other rim point pulled in. */
   const jagged = new THREE.CircleGeometry(1, 14);
@@ -93,13 +98,12 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
   });
   const splats: THREE.Mesh[] = [];
   let splatHead = 0;
-  const holes: THREE.Mesh[] = [];
-  let holeHead = 0;
   const pools: { m: THREE.Mesh; r: number; max: number }[] = [];
   const wounds: THREE.Mesh[] = [];
   const wires: { l: THREE.Line; life: number }[] = [];
 
   const lumps = createLumps(scene);
+  const impacts = createImpacts(scene, levelRoot);
   /** Wounds dug into sculpted bodies and the bodies to mend again on reset. */
   let carves = 0;
   const carved = new Set<HumanView>();
@@ -176,18 +180,6 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
       return m;
     });
   };
-  const hole = (p: THREE.Vector3Like, n: THREE.Vector3Like) => {
-    let m = holes.length < 80 ? undefined : holes[holeHead++ % holes.length];
-    if (!m) {
-      m = new THREE.Mesh(holeGeo, holeMat);
-      scene.add(m);
-      holes.push(m);
-    }
-    m.visible = true;
-    m.position.set(p.x + n.x * 0.004, p.y + n.y * 0.004, p.z + n.z * 0.004);
-    m.lookAt(p.x + n.x, p.y + n.y, p.z + n.z);
-  };
-
   return {
     reset() {
       for (let i = 0; i < MAXP; i++) {
@@ -196,7 +188,6 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
       }
       geo.attributes.position!.needsUpdate = true;
       splats.forEach((s) => (s.visible = false));
-      holes.forEach((h) => (h.visible = false));
       pools.forEach((p) => scene.remove(p.m));
       pools.length = 0;
       wounds.forEach((w) => w.removeFromParent());
@@ -208,6 +199,7 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
       carved.clear();
       carves = 0;
       lumps.reset();
+      impacts.reset();
     },
     applyEvent(e, driver, particles = true) {
       if (e.type === 'shot' && e.hit?.kind === 'driver') {
@@ -273,7 +265,7 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
         const k = 0.6 + Math.random() * 1.0;
         splat(e.hit.p.x + e.dir.x * k, e.hit.p.z + e.dir.z * k, (0.02 + Math.random() * 0.04) * amount());
       } else if (e.type === 'shot' && e.hit?.kind === 'world') {
-        hole(e.hit.p, e.hit.n);
+        impacts.hit(e, particles);
       } else if (e.type === 'down') {
         // A ragdoll is still moving: the pool waits for where the body comes to rest.
         if (e.ragdoll) pendingPool = Math.max(pendingPool, e.dead ? 1.1 : 0.8);
@@ -312,6 +304,7 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
       }
       geo.attributes.position!.needsUpdate = true;
       lumps.update(dt);
+      impacts.update(dt);
       for (const p of pools)
         if (p.r < p.max) {
           p.r += dt * 0.05;
@@ -328,11 +321,11 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
     count() {
       return (
         splats.filter((s) => s.visible).length +
-        holes.filter((h) => h.visible).length +
         pools.length +
         wounds.length +
         carves +
-        lumps.count()
+        lumps.count() +
+        impacts.count()
       );
     },
   };

@@ -1,4 +1,4 @@
-import { openGame, test } from './fixtures';
+import { expect, openGame, test } from './fixtures';
 
 type V = { x: number; y: number; z: number };
 type W = {
@@ -369,5 +369,94 @@ test('people shots', async ({ page, errors }) => {
     ci.advance(0.3);
   });
   await shot('civilian', true);
+  void errors;
+});
+
+/** Bullet damage: a house wall, a car's body and windows, a bin and a mailbox, shot with the pistol. */
+test('chips', async ({ page, errors }) => {
+  test.slow();
+  await openGame(page);
+  const shot = async (name: string) => {
+    // Chips and dust move with drawn frames: give them time to land.
+    await page.waitForTimeout(3500);
+    await page.screenshot({ path: `test-results/chips-${name}.png` });
+  };
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    ci.start({ seed: 5, mission: 'traffic-stop', driverMode: 'comply' });
+    const w = ci.world() as unknown as W & { officer: { hp: number } };
+    w.officer.hp = 100000;
+    w.driver.exitAt = 999;
+    ci.advance(0.5);
+  });
+  await page.keyboard.press('Tab'); // hide the controls list
+  const marks = () => page.evaluate(() => window.__ci.stats().decals);
+  /** Stands at `from`, aims at `to` (x, y, z) and fires `n` rounds, `jitter` metres apart along z. */
+  const fire = (from: [number, number], to: [number, number, number], n: number, jitter = 0) =>
+    page.evaluate(
+      ([from, to, n, jitter]) => {
+        const ci = window.__ci;
+        const w = ci.world() as unknown as W;
+        w.officer.pos.x = from[0];
+        w.officer.pos.z = from[1];
+        for (let i = 0; i < n; i++) {
+          const tz = to[2] + (i - (n - 1) / 2) * jitter;
+          const dx = to[0] - from[0];
+          const dz = tz - from[1];
+          const aim = {
+            yaw: Math.atan2(-dx, -dz),
+            pitch: Math.atan2(to[1] + (i % 2) * 0.05 - 1.38, Math.hypot(dx, dz)),
+            aim: true,
+          };
+          ci.input(aim);
+          ci.advance(0.6);
+          ci.input({ ...aim, fire: true });
+          ci.advance(1 / 30);
+          ci.input({ ...aim, aim: false });
+          ci.advance(0.35);
+        }
+      },
+      [from, to, n, jitter] as const,
+    );
+  const look = (from: [number, number], to: [number, number, number]) =>
+    page.evaluate(
+      ([from, to]) => {
+        const ci = window.__ci;
+        const w = ci.world() as unknown as W;
+        w.officer.pos.x = from[0];
+        w.officer.pos.z = from[1];
+        const dx = to[0] - from[0];
+        const dz = to[2] - from[1];
+        ci.input({ yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(to[1] - 1.38, Math.hypot(dx, dz)) });
+        ci.advance(1.2);
+      },
+      [from, to] as const,
+    );
+  const m0 = await marks();
+  // The first house's wall, shot from the road.
+  await fire([-9.5, 2.5], [-15.5, 1.4, 5], 4, 0.6);
+  await look([-9.5, 2.5], [-15.5, 1.4, 5]);
+  await shot('wall');
+  await look([-12.3, 3.4], [-15.5, 1.4, 5]);
+  await shot('wall-close');
+  // The suspect's car (the sedan at the far kerb): paint on the rear door, then the rear window.
+  await fire([-0.6, 5.6], [-3.75, 0.65, 5.8], 3, 0.35);
+  await look([-0.2, 4.2], [-4.6, 0.9, 6.2]);
+  await shot('car-body');
+  await look([-1.8, 5.6], [-3.75, 0.75, 6]);
+  await shot('car-close');
+  const m1 = await marks();
+  expect(m1).toBeGreaterThan(m0);
+  await fire([-0.6, 6.1], [-3.8, 1.2, 6.1], 1);
+  await look([-0.2, 4.2], [-4.6, 0.9, 6.2]);
+  await shot('car-window-1');
+  await fire([-0.6, 6.1], [-3.8, 1.2, 6.1], 2, 0.1);
+  await look([-0.2, 4.2], [-4.6, 0.9, 6.2]);
+  await shot('car-window-shattered');
+  // A bin and the mailbox beside it.
+  await fire([-4.5, 14.5], [-8.1, 0.55, 12.4], 3, 0.1);
+  await fire([-4.5, 11.5], [-7.4, 1.05, 10], 2, 0.05);
+  await look([-4.6, 13.8], [-7.9, 0.7, 11.2]);
+  await shot('props');
   void errors;
 });

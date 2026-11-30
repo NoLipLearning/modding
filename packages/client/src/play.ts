@@ -77,7 +77,11 @@ export function createPlay(d: PlayDeps) {
   );
   const rig = createCameraRig();
   const chest = createChestRig(d.views.camera);
-  const gore = createGore(d.views.scene, () => GORE_AMOUNT[d.settings.gore]);
+  const gore = createGore(
+    d.views.scene,
+    () => GORE_AMOUNT[d.settings.gore],
+    () => d.views.level.root,
+  );
   let world: World | null = null;
   let seen = 0;
   let helpAutoHide = true;

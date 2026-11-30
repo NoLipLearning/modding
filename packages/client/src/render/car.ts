@@ -98,7 +98,11 @@ function addParts(
   for (const [k, geo] of Object.entries(geos)) {
     const m = mat(k);
     if (!m) continue;
-    const me = new THREE.Mesh(geo, m);
+    const part = k.replace(/^[LR]:/, '');
+    // Glass panes get their own copy of the shared geometry, so a shot-out pane can be collapsed.
+    const glass = part === 'glass' || part === 'glassDoor';
+    const me = new THREE.Mesh(glass ? geo.clone() : geo, m);
+    me.userData.part = part;
     me.castShadow = CASTS.has(k.replace(/^[LR]:/, ''));
     me.receiveShadow = true;
     into.add(me);
@@ -123,6 +127,7 @@ const decalPlane = (
 export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Object3D): CarView {
   const g = new THREE.Group();
   g.position.set(pos.x, pos.y, pos.z);
+  g.userData.car = { paint: p.color };
   parent.add(g);
   const sh = mats();
   const plate = p.plate ?? 'HC-0000';

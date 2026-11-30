@@ -4,7 +4,8 @@ import type { CivilianBehavior, RADIO_IDS, TALK_IDS } from './schemas';
 export type Zone = 'head' | 'torso' | 'arm' | 'leg';
 export type Hit =
   | { kind: 'driver'; zone: Zone; part: number; local: Vec3; p: Vec3; n: Vec3; si?: number }
-  | { kind: 'world'; p: Vec3; n: Vec3 }
+  /** `tag` names what the round hit (a collider tag, `door:<id>` or `ground`); absent in older recordings. */
+  | { kind: 'world'; p: Vec3; n: Vec3; tag?: string }
   | { kind: 'civilian'; id: string; zone: Zone; p: Vec3; n: Vec3 }
   | { kind: 'officer' }
   | null;

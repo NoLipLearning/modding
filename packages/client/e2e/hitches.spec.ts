@@ -37,3 +37,53 @@ test('flashlight, backup and orders build no new shaders mid-call', async ({ pag
   expect(after - before, `programs before ${before}, after ${after}`).toBe(0);
   expect(errors).toEqual([]);
 });
+
+/** Chips, craters, cracked and shot-out glass and dust are all built up front: shooting compiles nothing. */
+test('bullet impacts build no new shaders', async ({ page, errors }) => {
+  await openGame(page);
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    ci.start({ seed: 5, mission: 'traffic-stop', driverMode: 'comply' });
+    const w = ci.world() as unknown as { officer: { hp: number }; driver: { exitAt: number } };
+    w.officer.hp = 100000;
+    w.driver.exitAt = 999;
+    ci.advance(1);
+  });
+  await page.waitForTimeout(1500);
+  const before = await page.evaluate(() => window.__ci.programs());
+  const fire = (from: [number, number], to: [number, number, number], n: number) =>
+    page.evaluate(
+      ([from, to, n]) => {
+        const ci = window.__ci;
+        const w = ci.world() as unknown as { officer: { pos: { x: number; z: number } } };
+        w.officer.pos.x = from[0];
+        w.officer.pos.z = from[1];
+        for (let i = 0; i < n; i++) {
+          const dx = to[0] - from[0];
+          const dz = to[2] - from[1];
+          const aim = {
+            yaw: Math.atan2(-dx, -dz),
+            pitch: Math.atan2(to[1] - 1.38, Math.hypot(dx, dz)),
+            aim: true,
+          };
+          ci.input(aim);
+          ci.advance(0.6);
+          ci.input({ ...aim, fire: true });
+          ci.advance(1 / 30);
+          ci.input({ ...aim, aim: false });
+          ci.advance(0.35);
+        }
+      },
+      [from, to, n] as const,
+    );
+  await fire([-9.5, 2.5], [-15.5, 1.4, 5], 2); // a house wall
+  await fire([-0.6, 5.6], [-3.75, 0.65, 5.8], 1); // car paint
+  await fire([-0.6, 6.1], [-3.8, 1.2, 6.1], 3); // a car window, until it goes
+  await fire([-4.5, 14.5], [-8.1, 0.55, 12.4], 1); // a bin
+  await fire([-0.6, 5.6], [-3, 0, 4], 1); // the road
+  await page.waitForTimeout(3000);
+  const after = await page.evaluate(() => window.__ci.programs());
+  expect(after - before, `programs before ${before}, after ${after}`).toBe(0);
+  expect(await page.evaluate(() => window.__ci.stats().decals)).toBeGreaterThan(5);
+  expect(errors).toEqual([]);
+});
