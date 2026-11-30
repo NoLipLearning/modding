@@ -343,12 +343,16 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.applyPose(p);
         h.update(f.t);
       });
-      level.groundGun.visible = f.groundGun.visible;
-      // A dropped knife is longer and thinner than the handgun.
-      if (f.groundGun.item === 'knife') level.groundGun.scale.set(1.7, 0.5, 1.1);
-      else level.groundGun.scale.set(1, 1, 1);
-      level.groundGun.position.set(f.groundGun.pos.x, f.groundGun.pos.y, f.groundGun.pos.z);
-      level.groundGun.rotation.y = f.groundGun.ry;
+      // The dropped weapon lies where it fell: the pistol or the knife.
+      const knife = f.groundGun.item === 'knife';
+      for (const [g, on] of [
+        [level.groundGun, !knife],
+        [level.groundKnife, knife],
+      ] as const) {
+        g.visible = f.groundGun.visible && on;
+        g.position.set(f.groundGun.pos.x, f.groundGun.pos.y, f.groundGun.pos.z);
+        g.rotation.y = f.groundGun.ry;
+      }
     },
   };
 }

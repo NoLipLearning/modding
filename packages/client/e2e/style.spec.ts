@@ -95,6 +95,75 @@ test('style shots', async ({ page, errors }) => {
   void errors;
 });
 
+/** The world: a street of houses, a house front, interiors, items and the far road (test-results/world-*.png). */
+test('world', async ({ page, errors }) => {
+  test.slow();
+  await openGame(page);
+  let first = true;
+  const shot = async (name: string) => {
+    if (first) await page.keyboard.press('Tab'); // each new call shows the controls list again: hide it
+    first = false;
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `test-results/world-${name}.png` });
+  };
+  /** Stands the officer at (x, z) looking at (tx, th, tz). */
+  const look = (from: [number, number], to: [number, number, number], secs = 0.4) =>
+    page.evaluate(
+      ([from, to, secs]) => {
+        const ci = window.__ci;
+        const w = ci.world() as unknown as W;
+        w.officer.pos.x = from[0];
+        w.officer.pos.z = from[1];
+        const dx = to[0] - from[0];
+        const dz = to[2] - from[1];
+        ci.input({ yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(to[1] - 1.38, Math.hypot(dx, dz)) });
+        ci.advance(secs);
+      },
+      [from, to, secs] as const,
+    );
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    ci.start({
+      seed: 3,
+      mission: 'traffic-stop',
+      levelId: 'neighborhood',
+      site: 'main-st-north',
+      driverMode: 'comply',
+      car: true,
+    });
+    ci.advance(0.3);
+  });
+  await look([32, 60], [25, 1.5, 78]);
+  await shot('street');
+  await look([-13.5, 80.5], [-19.5, 2.4, 77]);
+  await shot('house');
+  await look([30, 72], [24.5, 2, 77]);
+  await shot('house2');
+  await look([3, -70], [0, 1, 30]);
+  await shot('road');
+  await page.evaluate(() => {
+    const ci = window.__ci as unknown as { showItems(x: number, y: number, z: number): void };
+    ci.showItems(28, 0, 72);
+  });
+  await look([28.2, 72.75], [28.2, 0.05, 72]);
+  await shot('items');
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    ci.start({ seed: 2, mission: 'bar-fight' });
+    ci.advance(1.5);
+  });
+  await page.keyboard.press('Tab');
+  await look([-16, -31], [-24, 1, -32]);
+  await shot('bar');
+  await look([-24.4, -31.8], [-26, 0.95, -33]);
+  await shot('bar-counter');
+  await look([16.5, 13.2], [21, 0.7, 17]);
+  await shot('kitchen');
+  await look([19.2, 13.4], [14.6, 0.8, 16.4]);
+  await shot('living');
+  void errors;
+});
+
 /** The cars: the patrol car (front three-quarter and the door lettering), a stopped car and a street. */
 test('cars', async ({ page, errors }) => {
   test.slow();

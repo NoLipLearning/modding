@@ -12,7 +12,7 @@ import { toon, toonUnique } from './style';
 
 const rbCache = new Map<string, THREE.BufferGeometry>();
 /** A rounded box, shared by size. */
-function rb(w: number, h: number, d: number, r = 0.004): THREE.BufferGeometry {
+export function rb(w: number, h: number, d: number, r = 0.004): THREE.BufferGeometry {
   const key = `${w}|${h}|${d}|${r}`;
   let g = rbCache.get(key);
   if (!g) {

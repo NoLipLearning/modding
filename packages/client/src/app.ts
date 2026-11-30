@@ -1,3 +1,4 @@
+import { buildItemSet } from './render/itemModels';
 import * as THREE from 'three';
 import {
   addOfficer,
@@ -461,6 +462,12 @@ export function createApp(screen: HTMLCanvasElement) {
       perf: () => ({ avgMs: governor.avgMs, quality: shownPreset }),
       /** Shader programs built so far: a jump mid-call means a frame stalled to compile. */
       programs: () => renderer.gl.info.programs?.length ?? 0,
+      /** Test only: lays out every item model (phone, knife, bottle, wallet, cuffs...) at (x, y, z). */
+      showItems: (x: number, y: number, z: number) => {
+        const set = buildItemSet();
+        set.position.set(x, y, z);
+        views.level.root.add(set);
+      },
       save: () => save,
       video: () => video.info(),
       /** The Patrol Shift under way (or just finished), if any. */

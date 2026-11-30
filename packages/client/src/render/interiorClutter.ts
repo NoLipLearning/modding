@@ -87,9 +87,60 @@ export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): In
   const steel = M(0x8a8f96, 0.35);
   const dark = M(0x141416, 0.6);
 
+  // Which kind of place a piece stands in. The sim's level keeps only the rooms of the current site,
+  // so read it off the call sites instead: scene points of a bar or store site mark its floor.
+  const near = (kind: string, x: number, z: number) =>
+    (level.sites ?? []).some(
+      (st) =>
+        st.kinds.includes(kind) &&
+        Object.entries(st.points ?? {}).some(
+          ([name, q]) =>
+            !/^(playerStart|storeExit|backYard|patrolCar|callerExit|parkExit)$/.test(name) &&
+            Math.hypot(q.x - x, q.z - z) < 5.5,
+        ),
+    );
+  const bottleCols = [0xb4620e, 0x2f7a3a, 0xcfe0e0, 0x7a2a1a, 0x2a5a8a];
+  const goodsCols = [0xd23a2a, 0xe8b020, 0x2a7ac8, 0x3a9a4a, 0xe86a20, 0xd8d4c4, 0x8a3a9a];
+  /** A bottle standing at (x, y, z): body, shoulder, neck and cap, every one a chunky 8-sided piece. */
+  const bottle = (f: F, x: number, y: number, z: number, hex: number, big = 1) => {
+    put(
+      M(hex, 0.3),
+      new THREE.CylinderGeometry(0.032 * big, 0.034 * big, 0.15 * big, 8),
+      f,
+      x,
+      y + 0.075 * big,
+      z,
+    );
+    put(
+      M(hex, 0.3),
+      new THREE.CylinderGeometry(0.014 * big, 0.032 * big, 0.05 * big, 8),
+      f,
+      x,
+      y + 0.175 * big,
+      z,
+    );
+    put(
+      M(hex, 0.3),
+      new THREE.CylinderGeometry(0.014 * big, 0.014 * big, 0.07 * big, 8),
+      f,
+      x,
+      y + 0.235 * big,
+      z,
+    );
+    put(
+      M(0xc9a24a, 0.4),
+      new THREE.CylinderGeometry(0.016 * big, 0.016 * big, 0.012, 8),
+      f,
+      x,
+      y + 0.275 * big,
+      z,
+    );
+  };
   for (const p of pieces) {
     if (p.kind !== 'furniture') continue;
     const kind = p.furniture!;
+    const isBar = near('bar', p.center.x, p.center.z);
+    const isShop = !isBar && near('store', p.center.x, p.center.z);
     const { w, h, d } = FURNITURE[kind];
     const f: F = {
       x: p.center.x,
@@ -131,6 +182,25 @@ export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): In
         }
         break;
       case 'counter':
+        if (isBar) {
+          // Behind the bar: a row of bottles, a beer tap with its handles, glasses, a till.
+          for (let i = 0; i < 6; i++)
+            bottle(
+              f,
+              -w * 0.42 + i * 0.17,
+              h,
+              -d * 0.28,
+              bottleCols[Math.floor(hs(i, k) * bottleCols.length)]!,
+            );
+          box(steel, f, 0.05, 0.28, 0.05, w * 0.1, h + 0.14, 0.05);
+          box(steel, f, 0.2, 0.04, 0.05, w * 0.1, h + 0.28, 0.05);
+          for (const sx of [-1, 0, 1])
+            box(M(0x2a2a2e, 0.5), f, 0.04, 0.12, 0.04, w * 0.1 + sx * 0.07, h + 0.34, 0.05);
+          for (const sx of [0.3, 0.42]) cyl(M(0xd8e4e8, 0.2), f, 0.032, 0.11, w * 0.1 + sx, h + 0.055, 0.1);
+          box(M(0x2a2a2e, 0.5), f, 0.3, 0.2, 0.26, w * 0.38, h + 0.1, -0.05);
+          box(M(0xa83020, 0.5), f, 0.34, 0.02, 0.3, w * 0.38, h + 0.21, -0.05);
+          break;
+        }
         box(M(0x6a4a2a), f, 0.35, 0.025, 0.25, -w * 0.25, h + 0.012, 0, 0.1);
         box(steel, f, 0.28, 0.2, 0.18, w * 0.2, h + 0.1, -0.05); // toaster
         cyl(M(pick(mugs, k)), f, 0.04, 0.09, 0, h + 0.045, 0.15);
@@ -157,6 +227,21 @@ export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): In
         }
         break;
       case 'shelf':
+        if (isBar || isShop) {
+          // Bottles behind the bar, boxes and cans of stock in the shop.
+          for (let r = 0; r < 4; r++)
+            for (let b = 0; b < 6; b++) {
+              const x = -w / 2 + 0.1 + b * ((w - 0.2) / 5);
+              const y = 0.065 + (r * (h - 0.1)) / 4;
+              const c = (isBar ? bottleCols : goodsCols)[
+                Math.floor(hs(r, b, k) * (isBar ? bottleCols : goodsCols).length)
+              ]!;
+              if (isBar) bottle(f, x, y, 0, c);
+              else if (hs(b, r, 5) < 0.5) cyl(M(c, 0.4), f, 0.04, 0.14, x, y + 0.07, 0);
+              else box(M(c, 0.7), f, 0.12, 0.17, d * 0.6, x, y + 0.085, 0);
+            }
+          break;
+        }
         for (let r = 0; r < 4; r++) {
           let x = -w / 2 + 0.06;
           for (let b = 0; b < 9 && x < w / 2 - 0.1; b++) {

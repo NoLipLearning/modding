@@ -1,8 +1,7 @@
 import { buildWorldPistol } from './weaponModels';
+import { buildItem } from './itemModels';
 import * as THREE from 'three';
-import { toonUnique } from './style';
 import { BODY_SCALE, type Joint, type JointName, type Skeleton } from '@ci/sim';
-import { std } from './materials';
 import type { CharacterRig } from './character';
 import { addHumanDetail } from './humanDetail';
 import { createSculptBody } from './sculpt';
@@ -108,22 +107,6 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   hips.position.y = 0.97;
   root.add(hips);
   const meshes: THREE.Mesh[] = [];
-  const part = (
-    geo: THREE.BufferGeometry,
-    mat: THREE.Material,
-    p: THREE.Object3D,
-    x: number,
-    y: number,
-    z: number,
-  ) => {
-    const m = new THREE.Mesh(geo, mat);
-    meshes.push(m);
-    m.position.set(x, y, z);
-    m.castShadow = true;
-    m.receiveShadow = true;
-    p.add(m);
-    return m;
-  };
   const group = (p: THREE.Object3D, x: number, y: number, z: number) => {
     const g = new THREE.Group();
     g.position.set(x, y, z);
@@ -181,20 +164,30 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   gun.add(buildWorldPistol());
   gun.visible = false;
   const knife = group(R.hand, 0, 0, 0);
-  part(new THREE.BoxGeometry(0.026, 0.11, 0.032), std(0x1a1410, 0.7, 0), knife, 0, -0.07, 0.03);
-  part(new THREE.BoxGeometry(0.004, 0.2, 0.034), std(0xc8ccd2, 0.25, 0.9), knife, 0, -0.225, 0.03);
+  // The chunky item models, turned to the fist: the knife points down out of the hand, the phone
+  // stands upright with its screen toward the viewer.
+  const knifeModel = buildItem('knife', false);
+  knifeModel.quaternion.setFromRotationMatrix(
+    new THREE.Matrix4().makeBasis(
+      new THREE.Vector3(0, -1, 0),
+      new THREE.Vector3(1, 0, 0),
+      new THREE.Vector3(0, 0, 1),
+    ),
+  );
+  knifeModel.position.set(0, -0.015, 0.03);
+  knife.add(knifeModel);
   knife.visible = false;
   const phone = group(R.hand, 0, 0, 0);
-  part(new THREE.BoxGeometry(0.075, 0.15, 0.012), std(0x0a0a0c, 0.3, 0.3), phone, 0, -0.08, 0.035);
-  const scr = part(
-    new THREE.PlaneGeometry(0.066, 0.13),
-    toonUnique({ color: 0, emissive: 0xaec8ff, emissiveIntensity: 1.6 }),
-    phone,
-    0,
-    -0.08,
-    0.042,
+  const phoneModel = buildItem('phone', false);
+  phoneModel.quaternion.setFromRotationMatrix(
+    new THREE.Matrix4().makeBasis(
+      new THREE.Vector3(0, 1, 0),
+      new THREE.Vector3(0, 0, 1),
+      new THREE.Vector3(1, 0, 0),
+    ),
   );
-  scr.castShadow = false;
+  phoneModel.position.set(0, -0.08, 0.035);
+  phone.add(phoneModel);
   phone.visible = false;
 
   // Rest offsets: applySkeleton moves pivots freely, applyPose puts them back.
