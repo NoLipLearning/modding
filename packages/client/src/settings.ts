@@ -1,5 +1,5 @@
 import type { RagdollStyleName } from '@ci/shared';
-import type { DriverMode } from '@ci/sim';
+import { cleanMods, type DriverMode, type ModId } from '@ci/sim';
 import type { Quality } from './quality';
 
 export type GoreLevel = 'full' | 'reduced' | 'off';
@@ -45,6 +45,8 @@ export type Settings = {
   aimToggle: boolean;
   /** Your own keys: action -> KeyboardEvent.code. Missing actions use the defaults in keys.ts. */
   keys: Partial<Record<string, string>>;
+  /** Modifiers switched on for a normal Patrol Shift ("mutators"). */
+  mutators: ModId[];
 };
 export type CaptionSize = 'small' | 'medium' | 'large';
 export const CAPTION_PX: Record<CaptionSize, number> = { small: 18, medium: 22, large: 30 };
@@ -76,6 +78,7 @@ export const DEFAULT_SETTINGS: Settings = {
   invertY: false,
   aimToggle: false,
   keys: {},
+  mutators: [],
 };
 
 const KEY = 'ci-settings-v1';
@@ -135,6 +138,7 @@ export function loadSettings(): Settings {
       invertY: raw.invertY === true,
       aimToggle: raw.aimToggle === true,
       keys: cleanKeys(raw.keys),
+      mutators: cleanMods(raw.mutators),
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

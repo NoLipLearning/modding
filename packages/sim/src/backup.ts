@@ -1,6 +1,7 @@
 import { dist2d, type CommandId, type Vec3 } from '@ci/shared';
 import { canTakedown } from './interactions';
 import { officerSay, radio } from './mission';
+import { hasMod } from './modifiers';
 import { findPath, walkable } from './nav';
 import { eyeOf } from './player';
 import { pointAt } from './points';
@@ -73,6 +74,11 @@ export const humanOfficers = (w: World) => w.officers.filter((o) => !isAi(o));
 
 /** The radio call: send backup (or say it's already coming). */
 export function requestBackup(world: World, maxOfficers: number): void {
+  if (hasMod(world.opts.mods, 'budget')) {
+    // Budget Cuts: the radio call goes out, and nothing comes of it.
+    radio(world, 'Unit 12, copy. Budget cuts: Unit 14 is a rumour. You are the backup.');
+    return;
+  }
   if (world.backup) {
     const left = Math.max(5, Math.round((world.backup.dueAt - world.t) / 5) * 5);
     radio(

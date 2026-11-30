@@ -63,6 +63,16 @@ const ALLOWED = new Set([
   'rankIndex',
   'reviewXp',
   'xpProgress',
+  // Read-only: shift modifiers (names, the daily's seed and roll, XP lines, the rookie's call sign).
+  'MODIFIERS',
+  'modById',
+  'modNames',
+  'cleanMods',
+  'dailySeed',
+  'dailyMods',
+  'modCallXp',
+  'DAILY_BONUS_XP',
+  'PARTNER',
   'toRecording',
   'driverSkeletonFromFrame',
   // Read-only: which suspect an event is about, for its caption, sound and wounds.

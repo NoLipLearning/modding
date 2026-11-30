@@ -7,6 +7,16 @@ import { pickViolator, pulledOver, spawnAmbient } from './traffic';
 import { moveSite, type Site } from '@ci/shared';
 import { toRecording, type Recording } from './recorder';
 import { computeReview, type Grade } from './review';
+import { DEFAULT_EQUIPMENT } from './equipment';
+import {
+  FOG_CORRECTION,
+  fogTold,
+  hasMod,
+  modEquipment,
+  partnerQuip,
+  type ModId,
+  type Told,
+} from './modifiers';
 import { DT, type DriverMode, type Officer, type PlayerInput, type TwistMode, type World } from './types';
 
 /**
@@ -41,13 +51,15 @@ export type ShiftCall = {
   endedAt?: number;
   /** Where to go: the site's start point. */
   at: Vec3;
+  /** Fog of Paperwork: what dispatch said, when it was not quite the truth (`kind` and `address` are real). */
+  told?: Told;
   result?: { grade: Grade; score: number; outcome: string };
   /** The call's recording, for its incident video. */
   recording?: Recording;
 };
 
 /** What dispatch and the officers say on the radio during the shift (not during a call). */
-export type ShiftLine = { t: number; who: 'dispatch' | 'officer' | 'notice'; text: string };
+export type ShiftLine = { t: number; who: 'dispatch' | 'officer' | 'notice' | 'partner'; text: string };
 
 export type ShiftOpts = {
   seed: number;
@@ -61,6 +73,10 @@ export type ShiftOpts = {
   twists?: TwistMode;
   equipment?: Equipment;
   ragdoll?: RagdollStyle;
+  /** Modifiers in force for the whole shift (see `modifiers.ts`). */
+  mods?: ModId[];
+  /** The UTC date ("YYYY-MM-DD") when this is a Daily Shift; only a label for the sim. */
+  daily?: string;
 };
 
 export type Shift = {
@@ -110,6 +126,11 @@ const placeName = (siteId: string) =>
     .map((w) => (w === 'st' ? 'St' : w.charAt(0).toUpperCase() + w.slice(1)))
     .join(' ');
 
+/** The loadout the shift's worlds start with: the options' own, with the modifiers' changes. */
+function equipmentOf(opts: ShiftOpts) {
+  return opts.mods?.length ? modEquipment(opts.equipment ?? DEFAULT_EQUIPMENT, opts.mods) : opts.equipment;
+}
+
 export function createShift(level: Level, opts: ShiftOpts): Shift {
   if (!opts.incidents.length) throw new Error('a shift needs at least one kind of call');
   const rng = createRng((opts.seed ^ 0x2c1b3c6d) >>> 0);
@@ -117,7 +138,8 @@ export function createShift(level: Level, opts: ShiftOpts): Shift {
     seed: opts.seed,
     driverMode: 'comply',
     patrol: true,
-    ...(opts.equipment ? { equipment: opts.equipment } : {}),
+    ...(opts.mods?.length ? { mods: opts.mods } : {}),
+    ...(equipmentOf(opts) ? { equipment: equipmentOf(opts)! } : {}),
     ...(opts.ragdoll ? { ragdoll: opts.ragdoll } : {}),
   });
   const names = opts.names?.length ? opts.names : ['Unit 12'];
@@ -174,12 +196,14 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   const stopped = pulledOver(shift.patrol);
   if (stopped) return startOnView(shift, stopped.id);
   updateSpeeder(shift);
+  const quip = partnerQuip(shift.opts.mods, shift.seed, shift.t, DT, 55);
+  if (quip) say(shift, 'partner', quip);
   const c = pendingCall(shift);
   if (c?.state === 'offered') {
     if (inputs.some((i) => i?.answer)) {
       c.state = 'enRoute';
       c.acceptedAt = shift.t;
-      say(shift, 'officer', `${shift.patrol.officers[0]!.name}, copy. En route to ${c.address}.`);
+      say(shift, 'officer', `${shift.patrol.officers[0]!.name}, copy. En route to ${(c.told ?? c).address}.`);
     } else if (shift.t >= c.offeredAt + OFFER_FOR) {
       c.state = 'handedOff';
       say(shift, 'dispatch', `Unit 14, take the ${c.kind.toLowerCase()} at ${c.address}.`);
@@ -255,11 +279,16 @@ function offerCall(shift: Shift): void {
     offeredAt: shift.t,
     at: { ...at },
   };
+  if (hasMod(shift.opts.mods, 'fog')) {
+    const told = fogTold(call.kind, call.address, shift.rng.next(), shift.rng.next());
+    if (told) call.told = told;
+  }
   shift.calls.push(call);
+  const heard = call.told ?? call;
   say(
     shift,
     'dispatch',
-    `${shift.patrol.officers[0]!.name}, ${call.kind.toLowerCase()} at ${call.address}. Can you take it?`,
+    `${shift.patrol.officers[0]!.name}, ${heard.kind.toLowerCase()} at ${heard.address}. Can you take it?`,
   );
 }
 
@@ -289,7 +318,8 @@ function startCall(shift: Shift, c: ShiftCall): void {
     driverMode: shift.opts.driverMode ?? 'random',
     twists: shift.opts.twists ?? 'random',
     ...(c.site ? { siteDef: c.site } : { site: c.siteId }),
-    ...(shift.opts.equipment ? { equipment: shift.opts.equipment } : {}),
+    ...(shift.opts.mods?.length ? { mods: shift.opts.mods } : {}),
+    ...(equipmentOf(shift.opts) ? { equipment: equipmentOf(shift.opts)! } : {}),
     ...(shift.opts.ragdoll ? { ragdoll: shift.opts.ragdoll } : {}),
   });
   // A roadside stop has your car in its scene already (behind the stopped car, light bar on):
@@ -312,6 +342,7 @@ function startCall(shift: Shift, c: ShiftCall): void {
   w.officers.forEach((o, i) => (o.seated = w.cars.some((car) => car.seats.includes(i))));
   c.state = 'onScene';
   c.startedAt = shift.t;
+  if (c.told) say(shift, 'dispatch', FOG_CORRECTION(c.kind, c.address));
   shift.call = w;
 }
 

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { STYLE_LIGHT, toonUnique } from './style';
+import { STYLE_LIGHT, toonUnique, type NightLook } from './style';
 import type { Level, LevelEnv } from '@ci/shared';
 import { loadCityModel } from './assets';
 import { buildCar, type CarParams, type CarView } from './car';
@@ -45,13 +45,22 @@ const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
  * Builds the visible world from the level file. Light intensities are physical units (three r155+),
  * tuned so the scene matches the prototype's look after auto-exposure.
  */
-export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scene): LevelView {
+export function buildLevelView(
+  level: Level,
+  maxAniso: number,
+  scene: THREE.Scene,
+  look?: NightLook | null,
+): LevelView {
   setWorldAniso(maxAniso);
   const env = level.env ?? DEFAULT_ENV;
-  scene.background = new THREE.Color(env.background);
+  // A shift modifier can change the night's colours (never a daytime level's).
+  const tint = env.moon.intensity >= 1.5 ? null : (look ?? null);
+  scene.background = new THREE.Color(tint ? tint.background : env.background);
+  const fogColor = new THREE.Color(env.fog.color);
+  if (tint) fogColor.lerp(new THREE.Color(tint.fog), tint.fogMix);
   scene.fog = new THREE.FogExp2(
-    new THREE.Color(env.fog.color).getHex(),
-    env.fog.density * (env.moon.intensity >= 1.5 ? 1 : STYLE_LIGHT.fogDensity),
+    fogColor.getHex(),
+    env.fog.density * (env.moon.intensity >= 1.5 ? 1 : STYLE_LIGHT.fogDensity) * (tint?.fogGain ?? 1),
   );
   // Everything the level adds lives under one group, so switching levels removes it in one go.
   const root = new THREE.Group();
@@ -62,14 +71,18 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
   const dayLevel = env.moon.intensity >= 1.5;
   const sky = new THREE.Color(env.hemi.sky);
   if (!dayLevel) sky.lerp(new THREE.Color(STYLE_LIGHT.hemiSky), STYLE_LIGHT.hemiSkyMix);
+  if (tint) sky.lerp(new THREE.Color(tint.sky), tint.skyMix);
   root.add(
     new THREE.HemisphereLight(
       sky,
       env.hemi.ground,
-      env.hemi.intensity * (dayLevel ? 1 : STYLE_LIGHT.hemiIntensity),
+      env.hemi.intensity * (dayLevel ? 1 : STYLE_LIGHT.hemiIntensity) * (tint?.hemiGain ?? 1),
     ),
   );
-  const moon = new THREE.DirectionalLight(env.moon.color, env.moon.intensity);
+  const moon = new THREE.DirectionalLight(
+    tint ? new THREE.Color(tint.moon) : env.moon.color,
+    env.moon.intensity * (tint?.moonGain ?? 1),
+  );
   moon.position.set(env.moon.pos.x, env.moon.pos.y, env.moon.pos.z);
   root.add(moon);
   // A strong "moon" is the sun: a daytime sky. Streetlights are off and the sun casts shadows.

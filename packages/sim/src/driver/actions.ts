@@ -4,6 +4,7 @@ import { eyeOf } from '../player';
 import type { Vec3 } from '@ci/shared';
 import { findPath } from '../nav';
 import { walkStep } from '../walk';
+import { modStamina } from '../modifiers';
 import type { DriverState, World } from '../types';
 
 /** "Walk back" brings him this close to the officer (metres), then he stops. */
@@ -77,5 +78,5 @@ export function chase(world: World, to: Vec3, speed: number): number {
     d.pathAt = world.t + 0.5;
   }
   d.pos = { ...d.pos };
-  return walkStep(world, d.pos, d.path, speed, BODY_RADIUS).yaw;
+  return walkStep(world, d.pos, d.path, speed * modStamina(world.t, world.opts.mods), BODY_RADIUS).yaw;
 }

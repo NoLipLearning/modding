@@ -1,10 +1,14 @@
 import {
   baseXp,
+  cleanMods,
   computeReview,
+  DAILY_BONUS_XP,
+  modCallXp,
   personnelEntries,
   rankIndex,
   reviewXp,
   type Grade,
+  type ModId,
   type PersonnelEntry,
   type Review,
   type Shift,
@@ -22,6 +26,24 @@ export type ShiftRecord = {
   grades: Grade[];
   /** Average score of its calls (0 when none were run). */
   score: number;
+};
+/**
+ * One day's Daily Shift. The first attempt of the UTC day is the official one and the only one
+ * that sets the day's score; `done` is false while it is under way or if the player walked off.
+ * Later attempts are practice: counted, with their best, never replacing the official result.
+ */
+export type DailyRecord = {
+  /** "YYYY-MM-DD" in UTC. */
+  date: string;
+  mods: ModId[];
+  /** Average call score of the official attempt (0 when it ran no calls). */
+  score: number;
+  grades: Grade[];
+  calls: number;
+  done: boolean;
+  at: number;
+  practice: number;
+  practiceBest: number;
 };
 /** Totals over every call and shift played. */
 export type Career = {
@@ -63,6 +85,8 @@ export type SaveData = {
   history: RunRecord[];
   /** Newest first, at most HISTORY entries. */
   shifts: ShiftRecord[];
+  /** Daily Shifts, newest date first, at most DAILY_KEPT. */
+  daily: DailyRecord[];
   campaign: Campaign;
   personnel: Personnel;
   cosmetics: Cosmetics;
@@ -71,6 +95,7 @@ export type SaveData = {
 };
 
 export const HISTORY = 20;
+export const DAILY_KEPT = 90;
 const KEY = 'ci-save-v3';
 const V2_KEY = 'ci-save-v2';
 const V1_KEY = 'ci-save-v1';
@@ -93,6 +118,7 @@ export const emptySave = (): SaveData => ({
   career: emptyCareer(),
   history: [],
   shifts: [],
+  daily: [],
   campaign: { progress: {}, unlocked: [], flags: {} },
   personnel: { commendations: 0, complaints: 0, log: [] },
   cosmetics: { uniform: 'navy', livery: 'classic' },
@@ -137,6 +163,42 @@ const isShift = (r: unknown): r is ShiftRecord => {
     Array.isArray(o.grades) &&
     o.grades.every(isGrade)
   );
+};
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const isDaily = (r: unknown): r is DailyRecord => {
+  const o = r as Partial<DailyRecord> | null;
+  return (
+    !!o &&
+    typeof o.date === 'string' &&
+    DATE.test(o.date) &&
+    typeof o.score === 'number' &&
+    typeof o.calls === 'number' &&
+    typeof o.done === 'boolean' &&
+    typeof o.at === 'number' &&
+    typeof o.practice === 'number' &&
+    typeof o.practiceBest === 'number' &&
+    Array.isArray(o.mods) &&
+    Array.isArray(o.grades) &&
+    o.grades.every(isGrade)
+  );
+};
+/** Daily records as stored: valid ones only, one per date, newest date first. */
+const dailyOf = (d: unknown): DailyRecord[] => {
+  const seen = new Set<string>();
+  const out: DailyRecord[] = [];
+  for (const r of Array.isArray(d) ? d : [])
+    if (isDaily(r) && !seen.has(r.date)) {
+      seen.add(r.date);
+      out.push({
+        ...r,
+        mods: cleanMods(r.mods),
+        score: amount(r.score),
+        calls: count(r.calls),
+        practice: count(r.practice),
+        practiceBest: amount(r.practiceBest),
+      });
+    }
+  return out.sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, DAILY_KEPT);
 };
 const bestOf = (b: unknown): Record<string, RunRecord> => {
   const best: Record<string, RunRecord> = {};
@@ -206,6 +268,7 @@ export function parseSave(raw: unknown): SaveData {
     },
     history: runsOf(raw.history),
     shifts: (Array.isArray(raw.shifts) ? raw.shifts : []).filter(isShift).slice(0, HISTORY),
+    daily: dailyOf(raw.daily),
     campaign: {
       progress: isObj(camp.progress) ? camp.progress : {},
       unlocked: (Array.isArray(camp.unlocked) ? camp.unlocked : []).filter(
@@ -290,8 +353,59 @@ export function recordRun(
   };
 }
 
+/** What a shift's calls were worth before modifiers (from the footage when it is kept). */
+const callBase = (c: Shift['calls'][number]): number =>
+  c.recording
+    ? reviewXp(computeReview(c.recording)).total
+    : baseXp(c.result?.score ?? 0, c.result?.grade ?? 'F');
+
+/** The Daily Shift being played: its date, and whether this attempt is the day's official one. */
+export type DailyRun = { date: string; official: boolean };
+
+/**
+ * The XP lines a finished shift pays beyond its calls' own: each modifier's bonus (Donut Run's quick
+ * clears, the manual's +50%) summed over the calls, and the Daily Shift's filing bonus on the
+ * official attempt (once it has run a call).
+ */
+export function shiftBonuses(shift: Shift, daily?: DailyRun): [string, number][] {
+  const sums = new Map<string, number>();
+  for (const c of shift.calls) {
+    if (!c.result) continue;
+    const seconds = c.endedAt !== undefined ? c.endedAt - (c.acceptedAt ?? c.offeredAt) : null;
+    for (const [label, xp] of modCallXp(shift.opts?.mods, callBase(c), seconds))
+      sums.set(label, (sums.get(label) ?? 0) + xp);
+  }
+  const parts = [...sums];
+  if (daily?.official && shift.calls.some((c) => c.result)) parts.push(['Daily Shift filed', DAILY_BONUS_XP]);
+  return parts;
+}
+
+/** The save with today's Daily Shift marked as started: the first start of a date is the official attempt. */
+export function beginDaily(
+  save: SaveData,
+  date: string,
+  mods: ModId[],
+  at: number,
+): { save: SaveData; official: boolean } {
+  if (save.daily.some((d) => d.date === date)) return { save, official: false };
+  const rec: DailyRecord = {
+    date,
+    mods,
+    score: 0,
+    grades: [],
+    calls: 0,
+    done: false,
+    at,
+    practice: 0,
+    practiceBest: 0,
+  };
+  const daily = [rec, ...save.daily].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, DAILY_KEPT);
+  return { save: { ...save, daily }, official: true };
+}
+
 /** Adds a finished Patrol Shift: each call it ran, the shift itself, and its length. Pure. */
-export function recordShift(save: SaveData, shift: Shift, at: number): SaveData {
+export function recordShift(save: SaveData, shift: Shift, at: number, daily?: DailyRun): SaveData {
+  const bonus = shiftBonuses(shift, daily).reduce((a, [, xp]) => a + xp, 0);
   const done = shift.calls.filter((c) => c.result);
   for (const c of done) {
     const review = c.recording ? computeReview(c.recording) : undefined;
@@ -313,9 +427,32 @@ export function recordShift(save: SaveData, shift: Shift, at: number): SaveData 
       created: save.profile.created || at,
       playTime: save.profile.playTime + shift.t,
     },
-    career: { ...save.career, shifts: save.career.shifts + 1 },
+    career: { ...save.career, shifts: save.career.shifts + 1, xp: save.career.xp + bonus },
     shifts: [rec, ...save.shifts].slice(0, HISTORY),
+    daily: daily ? withDailyResult(save.daily, daily, rec, shift.opts?.mods ?? []) : save.daily,
   };
+}
+
+/** Files a finished Daily Shift: the official attempt sets the day's result, any other counts as practice. */
+function withDailyResult(list: DailyRecord[], run: DailyRun, rec: ShiftRecord, mods: ModId[]): DailyRecord[] {
+  const cur = list.find((d) => d.date === run.date);
+  const next: DailyRecord =
+    run.official || !cur
+      ? {
+          date: run.date,
+          mods: cur?.mods ?? mods,
+          score: rec.score,
+          grades: rec.grades,
+          calls: rec.calls,
+          done: true,
+          at: rec.at,
+          practice: cur?.practice ?? 0,
+          practiceBest: cur?.practiceBest ?? 0,
+        }
+      : { ...cur, practice: cur.practice + 1, practiceBest: Math.max(cur.practiceBest, rec.score) };
+  return [next, ...list.filter((d) => d.date !== run.date)]
+    .sort((a, b) => (a.date < b.date ? 1 : -1))
+    .slice(0, DAILY_KEPT);
 }
 
 /** The save as a file's text. */

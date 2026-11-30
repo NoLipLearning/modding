@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { driverSkeletonFromFrame, lightSkin, POSES, type Frame, type Look } from '@ci/sim';
 import { buildLevelView, type LevelView } from './render/levelView';
+import type { NightLook } from './render/style';
 import { createHumanView, type HumanView } from './render/humanView';
 import { createFlashLights, type FlashLights } from './render/lights';
 import { createCarViews } from './render/carViews';
@@ -14,6 +15,8 @@ export type WorldViews = {
   readonly scene: THREE.Scene;
   /** Shows another level (no-op when it's already the one on show). People, camera and lights stay. */
   setLevel(level: Level): void;
+  /** A modifier's night (Heatwave, Full Moon) for the levels shown from now on; null for the usual one. Rebuilds the level on show. */
+  setLook(look: NightLook | null): void;
   driver: HumanView;
   officer: HumanView;
   flashes: FlashLights;
@@ -97,6 +100,7 @@ function placeSuspect(h: HumanView, d: Frame['driver'], f: Frame): void {
 export function createWorldViews(firstLevel: Level, maxAniso: number): WorldViews {
   const scene = new THREE.Scene();
   let levelData = firstLevel;
+  let look: NightLook | null = null;
   let level = buildLevelView(levelData, maxAniso, scene);
   const camera = new THREE.PerspectiveCamera(74, 16 / 9, 0.03, 400);
   camera.rotation.order = 'YXZ';
@@ -173,7 +177,15 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       const shadow = level.shadowMapSize;
       level.dispose();
       levelData = next;
-      level = buildLevelView(next, maxAniso, scene);
+      level = buildLevelView(next, maxAniso, scene, look);
+      level.setShadowMapSize(shadow);
+    },
+    setLook(next) {
+      if (next === look) return;
+      look = next;
+      const shadow = level.shadowMapSize;
+      level.dispose();
+      level = buildLevelView(levelData, maxAniso, scene, look);
       level.setShadowMapSize(shadow);
     },
     driver,

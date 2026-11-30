@@ -3,6 +3,7 @@ import type { CommandId } from '@ci/shared';
 import { COMMAND_TEXT } from './commands';
 import type { Snapshot } from './snapshot';
 import { stepShift, type Shift } from './shift';
+import { MODIFIERS, type ModId } from './modifiers';
 import { addShiftOfficer, shiftHash, type ShiftSnapshot } from './shiftSnapshot';
 import { addOfficer, stateHash, stepAll } from './world';
 import type { DriverMode, PlayerInput, Weapon, World } from './types';
@@ -27,7 +28,7 @@ export type MissionPick = {
   /** The host's ragdoll setting; everyone sees the same bodies. */
   ragdoll?: 'realistic' | 'floppy' | 'ridiculous';
   /** A Patrol Shift on `levelId` (the patrol map by default) instead of one call. */
-  shift?: { length?: number };
+  shift?: { length?: number; mods?: ModId[] };
 };
 /** `oi`: their officer on the call under way (-1 in the lobby or before their first tick). */
 export type RoomPlayer = { id: string; name: string; host: boolean; oi: number };
@@ -211,6 +212,10 @@ const mission = z
           .number()
           .min(60)
           .max(4 * 3600)
+          .optional(),
+        mods: z
+          .array(z.enum(MODIFIERS.map((m) => m.id) as [ModId, ...ModId[]]))
+          .max(MODIFIERS.length)
           .optional(),
       })
       .strict()

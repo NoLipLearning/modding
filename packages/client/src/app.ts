@@ -5,10 +5,14 @@ import {
   computeReview,
   createShift,
   createWorld,
+  dailyMods,
+  dailySeed,
+  MODIFIERS,
   shiftWorld,
   newCar,
   spawnAmbient,
   toRecording,
+  type ModId,
   type Recording,
   type Review,
   type Shift,
@@ -22,6 +26,9 @@ import { bindMenu } from './ui/menu';
 import { bindPause } from './ui/pause';
 import { hideReview, showReview, type BestNote } from './ui/review';
 import { showShiftReport } from './ui/shiftReport';
+import { bindDailyPanel, bindMutators, hideShiftCard, showShiftCard } from './ui/daily';
+import { todayUtc } from './daily';
+import { lookFor } from './render/style';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { mountEditor } from './editor/mount';
 import { installDebugApi, type DebugHost, type StartOpts } from './debugApi';
@@ -32,12 +39,15 @@ import { clipStats } from './audio/clips';
 import { sampleStats } from './audio/samples';
 import { createPerfGovernor, FRAME_BUDGET_MS } from './perf';
 import {
+  beginDaily,
   careerText,
   hintUses,
   loadSave,
   recordRun,
   recordShift,
   rideAlongDone,
+  shiftBonuses,
+  type DailyRun,
   withTutorial,
   writeSave,
 } from './saves';
@@ -123,9 +133,22 @@ export function createApp(screen: HTMLCanvasElement) {
     views.setUniform(u.top, u.bottom);
   };
   let careerUi: { refresh(): void } | null = null;
+  const refreshDaily = bindDailyPanel(document.getElementById('dailyPanel')!, {
+    start: () => startShift({ daily: todayUtc() }),
+  });
+  const syncMutators = bindMutators(
+    document.getElementById('mutatorList')!,
+    () => settings.mutators,
+    (mods) => {
+      settings.mutators = mods;
+      saveSettings(settings);
+    },
+    MODIFIERS,
+  );
   const showCareer = () => {
     applyCosmetics();
     careerUi?.refresh();
+    refreshDaily(save);
     if (!career) return;
     career.hidden = save.career.calls === 0;
     career.textContent = careerText(save, mission().incident.id);
@@ -158,7 +181,7 @@ export function createApp(screen: HTMLCanvasElement) {
     onExit: () => {
       mode = 'review';
       setScene('quiet');
-      if (lastShift) showShiftReport(lastShift, shiftHandlers, lastGain);
+      if (lastShift) showShiftReport(lastShift, shiftHandlers, lastGain, lastDaily);
       else if (lastReview) showReview(lastReview, reviewHandlers, bestNote, lastGain);
     },
   });
@@ -193,6 +216,8 @@ export function createApp(screen: HTMLCanvasElement) {
     startRideAlong,
   );
   menu.setRideAlongDone(rideAlongDone(save));
+  document.getElementById('shiftNavBtn')?.addEventListener('click', syncMutators);
+  syncMutators();
 
   // Browsers start sound only from a click or key press: the first one on the title screen
   // starts the menu music.
@@ -251,7 +276,7 @@ export function createApp(screen: HTMLCanvasElement) {
     hideReview();
     o = withSeed(o);
     lastRun = o;
-    if (o.shift) return startShift(o);
+    if (o.shift || o.daily) return startShift(o);
     const driverMode = o.driverMode ?? settings.driver;
     let { incident, level } = mission();
     if (o.mission) {
@@ -267,6 +292,7 @@ export function createApp(screen: HTMLCanvasElement) {
       incident = { ...incident, site: { kind }, roles: { ...incident.roles, driver } };
     }
     if (o.civilians) incident = { ...incident, civilians: o.civilians };
+    views.setLook(null);
     views.setLevel(level);
     const world = createWorld(level, incident, {
       seed: o.seed!,
@@ -296,7 +322,24 @@ export function createApp(screen: HTMLCanvasElement) {
     initAudio();
     hideReview();
     const level = levelById('neighborhood');
-    lastRun = { ...withSeed(o), shift: o.shift ?? {} };
+    // The Daily Shift: today's seed and today's two modifiers, the same for everyone. The first
+    // start of the UTC day is the official attempt (marked in the save now, so quitting does not
+    // buy a second go); any later one is practice.
+    let seed = o.seed;
+    let mods: ModId[] = o.mods ?? settings.mutators;
+    dailyRun = null;
+    if (o.daily) {
+      seed = dailySeed(o.daily);
+      mods = dailyMods(o.daily);
+      const began = beginDaily(save, o.daily, mods, Date.now());
+      if (began.save !== save) {
+        save = began.save;
+        writeSave(save);
+        showCareer();
+      }
+      dailyRun = { date: o.daily, official: began.official };
+    }
+    lastRun = { ...withSeed({ ...o, ...(seed !== undefined ? { seed } : {}) }), shift: o.shift ?? {}, mods };
     const shift = createShift(level, {
       seed: lastRun.seed!,
       incidents: PLAY_INCIDENTS,
@@ -305,41 +348,82 @@ export function createApp(screen: HTMLCanvasElement) {
       twists: o.twists ?? 'random',
       ragdoll: RAGDOLL_STYLES[settings.ragdoll],
       equipment: EQUIPMENT,
+      ...(mods.length ? { mods } : {}),
+      ...(o.daily ? { daily: o.daily } : {}),
     });
+    views.setLook(lookFor(mods));
     views.setLevel(shift.patrol.level);
     renderer.resetExposure();
     play.startShift(shift);
     mode = 'play';
     setScene('world');
     menu.hide();
+    if (o.daily)
+      showShiftCard(
+        `Daily shift · ${o.daily} · ${dailyRun!.official ? 'official run' : 'practice run'}`,
+        'Two modifiers. No refunds.',
+        dailyRun!.official
+          ? 'One official run a day. Make it count, or at least make it look like you tried.'
+          : "Practice run: it never replaces today's official result.",
+        mods,
+      );
+    else
+      showShiftCard(
+        'Mutators on',
+        'Your rules. Your fault.',
+        'Switched on in the Patrol Shift menu. Not part of the Daily.',
+        mods,
+      );
   }
+  /** The Daily Shift being played (solo), if any. */
+  let dailyRun: DailyRun | null = null;
 
   /** The shift is over: save each call it ran, and show the report. */
   function finishShift(shift: Shift): void {
     play.stop();
     stopSpeech();
+    hideShiftCard();
     const xpBefore = save.career.xp;
-    save = recordShift(save, shift, Date.now());
+    const run = shift.opts.daily ? dailyRun : null;
+    save = recordShift(save, shift, Date.now(), run ?? undefined);
     writeSave(save);
     showCareer();
     lastShift = shift;
+    const xp = save.career.xp - xpBefore;
+    const bonuses = shiftBonuses(shift, run ?? undefined);
+    const extra = bonuses.reduce((a, [, p]) => a + p, 0);
     lastGain = {
-      xp: save.career.xp - xpBefore,
+      xp,
+      parts: [['Calls', xp - extra], ...bonuses],
       from: rankIndex(xpBefore),
       to: rankIndex(save.career.xp),
       total: save.career.xp,
     };
+    const rec = save.shifts[0]!;
+    lastDaily = run
+      ? {
+          rec: { date: run.date, mods: shift.opts.mods ?? [], grades: rec.grades, score: rec.score },
+          practice: !run.official,
+        }
+      : undefined;
     mode = 'review';
     setScene('quiet');
-    showShiftReport(shift, shiftHandlers, lastGain);
+    showShiftReport(shift, shiftHandlers, lastGain, lastDaily);
   }
+  /** The share line's facts for the shift just finished, when it was a Daily Shift. */
+  let lastDaily: Parameters<typeof showShiftReport>[3];
   const shiftHandlers = {
     watch: (n: number) => {
       const rec = lastShift?.calls.find((x) => x.n === n)?.recording;
       if (rec) showVideo(rec, computeReview(rec));
     },
     // After a co-op shift the host starts another for everyone; the others wait for that.
-    again: () => (!coop.shift ? startShift() : coop.isHost ? coop.start(coop.mission!) : toMenu()),
+    again: () =>
+      !coop.shift
+        ? startShift(lastRun.daily ? { daily: lastRun.daily } : {})
+        : coop.isHost
+          ? coop.start(coop.mission!)
+          : toMenu(),
     menu: toMenu,
   };
   document.getElementById('shiftBtn')?.addEventListener('click', () => startShift());
@@ -349,6 +433,8 @@ export function createApp(screen: HTMLCanvasElement) {
     hideReview();
     stopSpeech();
     mode = 'menu';
+    hideShiftCard();
+    views.setLook(null);
     setScene('menu');
     if (editing.backFromCall()) return;
     const inRoom = coop.status === 'lobby' || coop.status === 'playing' || coop.status === 'ended';
@@ -454,6 +540,7 @@ export function createApp(screen: HTMLCanvasElement) {
     initAudio();
     hideReview();
     if (mode === 'video') video.exit();
+    views.setLook(lookFor(shift?.opts.mods));
     views.setLevel(world.level);
     renderer.resetExposure();
     if (shift) play.startShift(shift, coop);
@@ -463,6 +550,13 @@ export function createApp(screen: HTMLCanvasElement) {
     setScene('world');
     menu.hide();
     panel.status(`On the ${shift ? 'shift' : 'call'} as ${coop.names[me] ?? 'an officer'}.`);
+    if (shift?.opts.mods?.length)
+      showShiftCard(
+        'Mutators on',
+        'Your rules. Your fault.',
+        "The host's shift, the host's mutators.",
+        shift.opts.mods,
+      );
   }
   const voice = createVoice(coop, () => play.world);
   const panel = bindCoopPanel(coop, settings, {
@@ -471,7 +565,8 @@ export function createApp(screen: HTMLCanvasElement) {
     host: (name) => coop.host(name, coopPick()),
     join: (code, name) => coop.join(code, name),
     start: () => coop.start(coopPick()),
-    startShift: () => coop.start({ ...coopPick(), shift: {} }),
+    startShift: () =>
+      coop.start({ ...coopPick(), shift: settings.mutators.length ? { mods: settings.mutators } : {} }),
     leave: leaveRoom,
     save: () => saveSettings(settings),
   });

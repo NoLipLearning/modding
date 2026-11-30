@@ -249,7 +249,8 @@ export function createPlay(d: PlayDeps) {
     switch (e.type) {
       case 'radio':
         sfx.radio(Math.min(6, e.text.length * 0.06));
-        caption('DISPATCH', e.text, say(e.text, 'dispatch', /shots? fired|officer down/i.test(e.text)));
+        if (e.from) caption(e.from, e.text, say(e.text, 'civilian', false));
+        else caption('DISPATCH', e.text, say(e.text, 'dispatch', /shots? fired|officer down/i.test(e.text)));
         break;
       case 'tutorial': {
         const text = fillKeys(e.text, keyMap);
@@ -568,7 +569,7 @@ export function createPlay(d: PlayDeps) {
         hint = hints.update(w, dt, {
           keys: keyMap,
           notesOpen: input.showNotes,
-          busy: idle || !!tutorialState(w, keyMap),
+          busy: idle || !!tutorialState(w, keyMap) || !!shift?.opts.mods?.includes('manual'),
         });
         target = d.settings.useOutlines && !idle ? useTarget(w) : null;
         let outline: Box | null = null;

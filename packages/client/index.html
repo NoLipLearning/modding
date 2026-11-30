@@ -35,7 +35,7 @@
             <button class="navBtn" type="button" data-go="calls">
               <span class="nt">Play</span><span class="nd">Pick a call and respond</span>
             </button>
-            <button class="navBtn" type="button" id="shiftBtn">
+            <button class="navBtn" type="button" data-go="shift" id="shiftNavBtn">
               <span class="nt">Patrol Shift</span><span class="nd">30 minutes on the open map</span>
             </button>
             <button class="navBtn" type="button" data-go="personnel" id="personnelBtn">
@@ -62,6 +62,7 @@
             <b>WARNING</b><span>Graphic violence and blood. You can turn the gore down in Settings.</span>
           </div>
         </div>
+        <aside class="dailyPanel" id="dailyPanel" aria-label="Daily Shift"></aside>
         <div class="foot homeFoot">
           <span>Early build · Fictional agency</span><span>Turn your sound on</span>
         </div>
@@ -295,6 +296,28 @@
                 </p>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Patrol Shift: the open map for a shift, with optional mutators (the daily's modifiers, your pick). -->
+      <section class="screen card narrow" data-screen="shift" aria-labelledby="shiftTitle" hidden>
+        <div class="card-inner">
+          <div class="screenHead">
+            <button class="back" type="button" data-go="home">Back</button>
+            <div>
+              <div class="eyebrow">Paid Leave PD · Dispatch</div>
+              <h2 class="screenTitle" id="shiftTitle">Patrol Shift</h2>
+            </div>
+          </div>
+          <p class="note">
+            Thirty minutes on the open map. Dispatch sends calls, you decide how bad the night gets. Mutators
+            change the rules for this shift only; they never count toward the Daily.
+          </p>
+          <h3 class="mutHead">Mutators</h3>
+          <div id="mutatorList" class="mutatorList"></div>
+          <div class="actions">
+            <button class="btn" type="button" id="shiftBtn">Start shift</button>
           </div>
         </div>
       </section>

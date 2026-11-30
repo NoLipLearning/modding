@@ -1,5 +1,6 @@
 export * from './types';
 export { DEFAULT_EQUIPMENT } from './equipment';
+export * from './modifiers';
 export { createRng, type Rng } from './rng';
 export {
   addOfficer,

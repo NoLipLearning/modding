@@ -1,5 +1,7 @@
-import type { Shift } from '@ci/sim';
+import { modNames, type Shift } from '@ci/sim';
+import type { DailyRecord } from '../saves';
 import { el, mmss } from './dom';
+import { shareBlock } from './daily';
 import { xpBlock, type XpShown } from './xp';
 
 export type ShiftReportHandlers = { watch(n: number): void; again(): void; menu(): void };
@@ -13,7 +15,12 @@ const STATE = {
 };
 
 /** The end-of-shift report in #review: each call with its grade, and its incident video. */
-export function showShiftReport(shift: Shift, h: ShiftReportHandlers, gain?: XpShown): void {
+export function showShiftReport(
+  shift: Shift,
+  h: ShiftReportHandlers,
+  gain?: XpShown,
+  daily?: { rec: Pick<DailyRecord, 'date' | 'mods' | 'grades' | 'score'>; practice: boolean },
+): void {
   const root = document.getElementById('review')!;
   root.replaceChildren();
   const card = el('div', 'card');
@@ -25,12 +32,26 @@ export function showShiftReport(shift: Shift, h: ShiftReportHandlers, gain?: XpS
   const outcome = el('div', 'outcome');
   const left = el('div');
   left.append(
-    el('div', 'eyebrow', `Patrol shift · ${mmss(shift.t)} · Paid Leave PD`),
+    el(
+      'div',
+      'eyebrow',
+      `${shift.opts.daily ? `Daily shift ${shift.opts.daily}` : 'Patrol shift'} · ${mmss(shift.t)} · Paid Leave PD`,
+    ),
     el('h1', '', shift.endReason === 'End of shift.' ? 'Shift over' : shift.endReason.replace(/\.$/, '')),
   );
   const grade = el('div', 'grade', done.length ? String(avg) : '—');
   grade.append(el('small', '', done.length ? 'average score' : 'no calls run'));
   outcome.append(left, grade);
+
+  if (shift.opts.mods?.length) {
+    const m = el(
+      'div',
+      'reportMods',
+      `${shift.opts.daily ? 'Modifiers' : 'Mutators'}: ${modNames(shift.opts.mods)}`,
+    );
+    m.id = 'reportMods';
+    left.append(m);
+  }
 
   const stats = el('div', 'stats');
   const stat = (v: string, k: string) => {
@@ -72,14 +93,21 @@ export function showShiftReport(shift: Shift, h: ShiftReportHandlers, gain?: XpS
   list.append(ul);
 
   const actions = el('div', 'actions');
-  const again = el('button', 'btn', 'New shift');
+  const again = el('button', 'btn', shift.opts.daily ? 'Practice run' : 'New shift');
   again.id = 'againBtn';
   const menu = el('button', 'btn2', 'Menu');
   menu.id = 'menuBtn';
   again.addEventListener('click', h.again);
   menu.addEventListener('click', h.menu);
   actions.append(again, menu);
-  inner.append(outcome, stats, list, ...(gain && gain.xp > 0 ? [xpBlock(gain)] : []), actions);
+  inner.append(
+    outcome,
+    stats,
+    list,
+    ...(daily ? [shareBlock(daily.rec, daily.practice)] : []),
+    ...(gain && gain.xp > 0 ? [xpBlock(gain)] : []),
+    actions,
+  );
   root.append(card);
   root.hidden = false;
   again.focus({ preventScroll: true });

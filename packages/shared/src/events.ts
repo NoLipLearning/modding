@@ -45,7 +45,7 @@ export type TwistId =
 type E<T extends string, D = object> = { t: number; type: T; oi?: number; si?: number } & D;
 
 export type SimEvent =
-  | E<'radio', { text: string }>
+  | E<'radio', { text: string; from?: string }>
   | E<'cmd', { id: CommandId; text: string; group?: CommandGroup }>
   | E<'twist', { id: TwistId | 'panic' | 'anger'; text: string }>
   | E<'search', { found: 'gun' | null }>

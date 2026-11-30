@@ -18,6 +18,7 @@ import type { EmsCall } from './ems';
 import type { Rng } from './rng';
 import type { RoomState } from './rooms';
 import type { BackupBrain, BackupCall } from './backup';
+import type { ModId } from './modifiers';
 
 export const TICK_HZ = 30;
 export const DT = 1 / TICK_HZ;
@@ -76,6 +77,8 @@ export type WorldOpts = {
   patrol?: boolean;
   /** A call on a Patrol Shift: it keeps the shift's sky instead of the incident's own `env`. */
   inShift?: boolean;
+  /** Shift modifiers in force (see `modifiers.ts`); a call inside a shift carries the shift's. */
+  mods?: readonly ModId[];
 };
 
 /** The suspect's hidden state (0-100). Never shown directly; the hint bar shows visible cues. */

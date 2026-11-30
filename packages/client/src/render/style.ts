@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { ModId } from '@ci/sim';
 
 /**
  * The game-wide "chunky faceted" look: toon-stepped lighting, flat-shaded facets, saturated colour
@@ -20,6 +21,53 @@ export const STYLE_LIGHT = {
   flatGain: 4.5,
   albedoCap: 0.6,
 };
+
+/**
+ * A shift modifier's night: colours and gains applied on top of a level's own (and the chunky
+ * style's) lighting. Same lights, different numbers, so no new shader programs.
+ */
+export type NightLook = {
+  background: number;
+  fog: number;
+  /** 0-1: how far the fog colour moves toward `fog`. */
+  fogMix: number;
+  fogGain: number;
+  sky: number;
+  skyMix: number;
+  hemiGain: number;
+  moon: number;
+  moonGain: number;
+};
+export const NIGHT_LOOKS = {
+  /** Heatwave: a brighter, hazy orange night. */
+  heat: {
+    background: 0x1c0d07,
+    fog: 0x4a2410,
+    fogMix: 0.8,
+    fogGain: 0.8,
+    sky: 0xffa869,
+    skyMix: 0.72,
+    hemiGain: 1.3,
+    moon: 0xffbe85,
+    moonGain: 2.2,
+  },
+  /** Full Moon: a big silver moon, cold and bright. */
+  moon: {
+    background: 0x050a1a,
+    fog: 0x16213d,
+    fogMix: 0.6,
+    fogGain: 0.85,
+    sky: 0xb4c6ff,
+    skyMix: 0.6,
+    hemiGain: 1.2,
+    moon: 0xe3ecff,
+    moonGain: 3.1,
+  },
+} satisfies Record<string, NightLook>;
+
+/** The night a set of shift modifiers asks for: a heatwave beats a full moon when both are on. */
+export const lookFor = (mods: readonly ModId[] | undefined): NightLook | null =>
+  mods?.includes('heatwave') ? NIGHT_LOOKS.heat : mods?.includes('fullMoon') ? NIGHT_LOOKS.moon : null;
 
 function steps(values: number[]): THREE.DataTexture {
   const data = new Uint8Array(values.length * 4);
