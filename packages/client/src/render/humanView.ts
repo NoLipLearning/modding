@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { toonUnique } from './style';
 import { BODY_SCALE, type Joint, type JointName, type Skeleton } from '@ci/sim';
 import { std } from './materials';
 import type { CharacterRig } from './character';
@@ -188,7 +189,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   part(new THREE.BoxGeometry(0.075, 0.15, 0.012), std(0x0a0a0c, 0.3, 0.3), phone, 0, -0.08, 0.035);
   const scr = part(
     new THREE.PlaneGeometry(0.066, 0.13),
-    new THREE.MeshStandardMaterial({ color: 0, emissive: 0xaec8ff, emissiveIntensity: 1.6 }),
+    toonUnique({ color: 0, emissive: 0xaec8ff, emissiveIntensity: 1.6 }),
     phone,
     0,
     -0.08,

@@ -23,7 +23,7 @@ const box = (w: number, h: number, d: number) => {
   if (!g) geos.set(k, (g = new THREE.BoxGeometry(w, h, d)));
   return g;
 };
-const mats = new Map<string, THREE.MeshStandardMaterial>();
+const mats = new Map<string, THREE.MeshToonMaterial>();
 const mat = (hex: number, rough = 0.85, metal = 0) => {
   const k = `${hex}|${rough}|${metal}`;
   let m = mats.get(k);

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { JointName } from '@ci/sim';
+import { setFlat } from './style';
 import { loadGltf, PACKS, setAnisotropy } from './assets';
 
 /**
@@ -116,7 +117,8 @@ export function createCharacterRig(
     m.castShadow = m.receiveShadow = true;
     m.frustumCulled = false; // ragdolls leave the bind-pose bounds far behind
     if (look.skin === 'light' && m.isSkinnedMesh) {
-      const mat = (m.material as THREE.MeshStandardMaterial).clone();
+      const mat = (m.material as THREE.MeshToonMaterial).clone();
+      setFlat(mat, true);
       if (/Superhero/.test(mat.name)) {
         lightSkin ??= new THREE.TextureLoader().load(encodeURI(LIGHT_SKIN), undefined, undefined, () =>
           console.warn(`asset not loaded (${LIGHT_SKIN})`),

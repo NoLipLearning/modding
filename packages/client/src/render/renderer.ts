@@ -35,7 +35,9 @@ export function createRenderer(screen: HTMLCanvasElement, quality: Quality): Gam
     magFilter: THREE.LinearFilter,
     generateMipmaps: true,
   });
-  const pass = createBodycamPass(rt.texture, W, H);
+  // The outline pass reads scene depth.
+  rt.depthTexture = new THREE.DepthTexture(W, H, THREE.UnsignedIntType);
+  const pass = createBodycamPass(rt.texture, rt.depthTexture, W, H);
   let preset = QUALITY[quality];
 
   const self: GameRenderer = {
@@ -60,6 +62,8 @@ export function createRenderer(screen: HTMLCanvasElement, quality: Quality): Gam
       gl.render(scene, camera);
       self.exposure = pass.measureExposure(gl, self.exposure, dt);
       pass.setUniforms(post, self.exposure, preset.bloom);
+      const persp = camera as THREE.PerspectiveCamera;
+      pass.setDepth(persp.near, persp.far, rt.width, rt.height);
       gl.setRenderTarget(null);
       gl.render(pass.scene, pass.camera);
       ctx.drawImage(gl.domElement, 0, 0, W, H);

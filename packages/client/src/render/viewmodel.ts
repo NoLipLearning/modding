@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { toonUnique } from './style';
 import { std } from './materials';
 
 export type ChestRig = {
@@ -18,7 +19,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   camera.add(vm);
   const polymer = std(0x0e0f12, 0.55, 0.2);
   const glove = std(0x08080a, 0.85);
-  const tritium = new THREE.MeshStandardMaterial({
+  const tritium = toonUnique({
     color: 0x0a1a0a,
     emissive: 0x44ff66,
     emissiveIntensity: 2.5,
@@ -74,7 +75,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
 
   // A softer falloff than physical (decay 1.25, not 2): far things stay lit as before, but a wall or
   // a person a step away no longer turns pure white.
-  const torch = new THREE.SpotLight(0xf2f4ff, 30, 30, 0.36, 0.55, 1.25);
+  const torch = new THREE.SpotLight(0xf2f4ff, 9, 30, 0.36, 0.55, 1.25);
   torch.castShadow = true;
   torch.shadow.bias = -0.0005;
   torch.shadow.camera.near = 0.2;
@@ -85,7 +86,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   camera.add(target);
   torch.target = target;
   // The dim outer ring of spill around the beam, so the edges of the view aren't pitch black.
-  const spill = new THREE.SpotLight(0xe6ebff, 5, 16, 0.8, 1, 1.25);
+  const spill = new THREE.SpotLight(0xe6ebff, 3, 16, 0.8, 1, 1.25);
   spill.position.copy(torch.position);
   spill.target = target;
   camera.add(spill);
@@ -103,8 +104,8 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       vm.rotation.set(lerp(-0.55, 0, a) + recoil * 0.22, lerp(0.08, 0, a), 0);
       // Dimmed, never hidden: a light leaving the scene changes the light count, and every
       // material in view would rebuild its shader (a second-long freeze on a laptop).
-      torch.intensity = flashlight ? 30 : 0;
-      spill.intensity = flashlight ? 5 : 0;
+      torch.intensity = flashlight ? 9 : 0;
+      spill.intensity = flashlight ? 2.2 : 0;
       torch.shadow.autoUpdate = flashlight;
     },
     camOff(lower, reach, press) {

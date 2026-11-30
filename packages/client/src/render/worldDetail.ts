@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { setFlat, toonUnique } from './style';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { seededRng, type Level } from '@ci/shared';
 import { std } from './materials';
@@ -143,11 +144,11 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
 
   const metal = std(0x3d4046, 0.55, 0.6);
   const wood = std(0x3b2d20, 0.9);
-  const flickerMats: THREE.MeshStandardMaterial[] = [];
+  const flickerMats: THREE.MeshToonMaterial[] = [];
   const flickerGlow: THREE.MeshBasicMaterial[] = [];
 
   // --- Materials shared by the whole pass --------------------------------------------------
-  const cache = new Map<string, THREE.MeshStandardMaterial>();
+  const cache = new Map<string, THREE.MeshToonMaterial>();
   /** One material per look, so repeated props merge into a single draw call. */
   const M = (c: number, rough = 0.7, metal = 0) => {
     const key = `${c}:${rough}:${metal}`;
@@ -159,14 +160,10 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
   const picketMat = std(0x8c887c, 0.8);
   const terracotta = std(0x6b3a28, 0.9);
   const plantMat = std(0x1f3d1f, 1);
-  const nameMats = new Map<string, THREE.MeshStandardMaterial>();
+  const nameMats = new Map<string, THREE.MeshToonMaterial>();
   const plate = (key: string, text: string, bg: string, fg: string, w = 256, h = 64, oct = false) => {
     let m = nameMats.get(key);
-    if (!m)
-      nameMats.set(
-        key,
-        (m = new THREE.MeshStandardMaterial({ map: signTex(text, bg, fg, w, h, oct), roughness: 0.5 })),
-      );
+    if (!m) nameMats.set(key, (m = toonUnique({ map: signTex(text, bg, fg, w, h, oct), roughness: 0.5 })));
     return m;
   };
   const stopMat = plate('stop', 'STOP', '#a31616', '#f2efe8', 128, 128, true);
@@ -180,12 +177,13 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
   });
   const glowFlick = glowOn.clone();
   flickerGlow.push(glowFlick);
-  const bulbOn = new THREE.MeshStandardMaterial({
+  const bulbOn = toonUnique({
     color: 0x222018,
     emissive: 0xffc27a,
     emissiveIntensity: 5,
   });
   const bulbFlick = bulbOn.clone();
+  setFlat(bulbFlick, true);
   const bulbOff = std(0x2a2a28, 0.6);
   flickerMats.push(bulbFlick);
 
@@ -352,27 +350,28 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
     x.fillStyle = '#cbbd9c';
     for (let y = 0; y < 32; y += 4) x.fillRect(0, y, 16, 3);
   });
-  const blindMat = new THREE.MeshStandardMaterial({
+  const blindMat = toonUnique({
     map: blindTex,
     alphaTest: 0.5,
     roughness: 0.9,
     side: THREE.DoubleSide,
   });
   const curtainMats = [std(0x6b3a3a, 1), std(0x3a4f6b, 1), std(0x7a7048, 1)];
-  const darkGlass = new THREE.MeshStandardMaterial({
+  const darkGlass = toonUnique({
     color: 0x080b10,
+    raw: true,
     roughness: 0.12,
     metalness: 0.5,
     emissive: 0x05080c,
     emissiveIntensity: 0.6,
   });
   const trim = std(0x1d1a17, 0.9);
-  const warmWin = new THREE.MeshStandardMaterial({
+  const warmWin = toonUnique({
     color: 0x111111,
     emissive: 0xffc27a,
     emissiveIntensity: 2,
   });
-  const tvWin = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0x6a99ff, emissiveIntensity: 2 });
+  const tvWin = toonUnique({ color: 0x111111, emissive: 0x6a99ff, emissiveIntensity: 2 });
   flickerMats.push(tvWin);
   for (const p of level.props) {
     if (p.kind !== 'house') continue;
@@ -429,7 +428,7 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
   const curb = std(0x6d6d6a, 0.9);
   const flat = (mat: THREE.Material, w: number, d: number, x: number, z: number, ry: number, y = 0.013) =>
     decals.add(mat, new THREE.PlaneGeometry(w, d), x, y, z, { rx: -Math.PI / 2, ry });
-  const cracks = new THREE.MeshStandardMaterial({
+  const cracks = toonUnique({
     map: crackTex(),
     transparent: true,
     roughness: 1,
@@ -437,14 +436,15 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
     polygonOffset: true,
     polygonOffsetFactor: -2,
   });
-  const patch = new THREE.MeshStandardMaterial({
+  const patch = toonUnique({
     color: 0x0c0c0e,
     roughness: 0.6,
     polygonOffset: true,
     polygonOffsetFactor: -2,
   });
-  const oil = new THREE.MeshStandardMaterial({
+  const oil = toonUnique({
     map: blob('3,3,6', false),
+    raw: true,
     transparent: true,
     opacity: 0.75,
     roughness: 0.25,
@@ -452,8 +452,9 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
     polygonOffset: true,
     polygonOffsetFactor: -3,
   });
-  const puddle = new THREE.MeshStandardMaterial({
+  const puddle = toonUnique({
     map: blob('14,22,34', false),
+    raw: true,
     transparent: true,
     opacity: 0.85,
     roughness: 0.03,
@@ -553,7 +554,7 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
   if (spots.length) {
     const inst = new THREE.InstancedMesh(
       new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
-      new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide }),
+      toonUnique({ roughness: 1, side: THREE.DoubleSide }),
       spots.length,
     );
     const leafCols = [0x4a3418, 0x6b4318, 0x3a2a14, 0x55511c, 0x2d3a18];

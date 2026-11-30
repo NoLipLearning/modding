@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { STYLE_LIGHT, toonUnique } from './style';
 import type { Level, LevelEnv } from '@ci/shared';
 import { loadCityModel } from './assets';
 import { buildCar, type CarParams, type CarView } from './car';
@@ -42,13 +43,26 @@ type Window = [number, number, number, boolean];
 export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scene): LevelView {
   const env = level.env ?? DEFAULT_ENV;
   scene.background = new THREE.Color(env.background);
-  scene.fog = new THREE.FogExp2(new THREE.Color(env.fog.color).getHex(), env.fog.density);
+  scene.fog = new THREE.FogExp2(
+    new THREE.Color(env.fog.color).getHex(),
+    env.fog.density * (env.moon.intensity >= 1.5 ? 1 : STYLE_LIGHT.fogDensity),
+  );
   // Everything the level adds lives under one group, so switching levels removes it in one go.
   const root = new THREE.Group();
   root.name = `level:${level.id}`;
   scene.add(root);
   let disposed = false;
-  root.add(new THREE.HemisphereLight(env.hemi.sky, env.hemi.ground, env.hemi.intensity));
+  // The chunky style reads a brighter purple-blue night than the levels were authored for.
+  const dayLevel = env.moon.intensity >= 1.5;
+  const sky = new THREE.Color(env.hemi.sky);
+  if (!dayLevel) sky.lerp(new THREE.Color(STYLE_LIGHT.hemiSky), STYLE_LIGHT.hemiSkyMix);
+  root.add(
+    new THREE.HemisphereLight(
+      sky,
+      env.hemi.ground,
+      env.hemi.intensity * (dayLevel ? 1 : STYLE_LIGHT.hemiIntensity),
+    ),
+  );
   const moon = new THREE.DirectionalLight(env.moon.color, env.moon.intensity);
   moon.position.set(env.moon.pos.x, env.moon.pos.y, env.moon.pos.z);
   root.add(moon);
@@ -71,7 +85,7 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
     grassMap.repeat.set(60, 60);
     mesh(
       new THREE.PlaneGeometry(320, 320),
-      new THREE.MeshStandardMaterial({ map: grassMap, roughness: 1, color: 0x9aa08f }),
+      toonUnique({ map: grassMap, roughness: 1, color: 0x9aa08f }),
       V(0, -0.01, 30),
       root,
       false,
@@ -80,19 +94,20 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
     roadMap.repeat.set(2, 50);
     mesh(
       new THREE.PlaneGeometry(8.4, 260),
-      new THREE.MeshStandardMaterial({ map: roadMap, roughness: 0.92, color: 0xb8b8b8 }),
+      toonUnique({ map: roadMap, roughness: 0.92, color: 0xb8b8b8 }),
       V(0, 0, 30),
       root,
       false,
     ).rotation.x = -Math.PI / 2;
     const gravelMap = noiseTex(58, 54, 48, 60, 256, 0, maxAniso);
     gravelMap.repeat.set(2, 80);
-    const gravel = new THREE.MeshStandardMaterial({ map: gravelMap, roughness: 1, color: 0x9a958c });
+    const gravel = toonUnique({ map: gravelMap, roughness: 1, color: 0x9a958c });
     for (const sx of [-1, 1])
       mesh(new THREE.PlaneGeometry(2.6, 260), gravel, V(sx * 5.5, 0.002, 30), root, false).rotation.x =
         -Math.PI / 2;
-    const paintY = std(0xc9a12a, 0.55);
-    const paintW = std(0xcfd2d6, 0.6);
+    const lift = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
+    const paintY = std(0xc9a12a, 0.55, 0, lift);
+    const paintW = std(0xcfd2d6, 0.6, 0, lift);
     for (let z = -95; z < 160; z += 6)
       mesh(new THREE.PlaneGeometry(0.12, 3), paintY, V(0, 0.006, z), root, false).rotation.x = -Math.PI / 2;
     for (const ex of [-4.05, 4.05])
@@ -106,7 +121,7 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
     lot.repeat.set(size / 5, size / 5);
     mesh(
       new THREE.PlaneGeometry(size, size),
-      new THREE.MeshStandardMaterial({ map: lot, roughness: 1, color: 0x8a8a82 }),
+      toonUnique({ map: lot, roughness: 1, color: 0x8a8a82 }),
       V((level.bounds.minX + level.bounds.maxX) / 2, -0.01, (level.bounds.minZ + level.bounds.maxZ) / 2),
       root,
       false,
@@ -115,7 +130,7 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
   }
   const interior = buildInterior(level, root, maxAniso);
 
-  const flickers: THREE.MeshStandardMaterial[] = [];
+  const flickers: THREE.MeshToonMaterial[] = [];
   const shadowLights: (THREE.SpotLight | THREE.PointLight)[] = [];
   let patrol: CarView | null = null;
   let sedan: CarView | null = null;
@@ -135,7 +150,7 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
         mesh(new THREE.BoxGeometry(2.4, 0.1, 0.12), pole, V(x + dir * 1.2, 6.9, z), root);
         mesh(
           new THREE.BoxGeometry(0.6, 0.14, 0.3),
-          new THREE.MeshStandardMaterial({
+          toonUnique({
             color: 0x221a10,
             emissive: 0xffa448,
             emissiveIntensity: day ? 0 : 6,
@@ -168,7 +183,7 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
         roof.rotation.y = Math.PI / 4;
         roof.scale.set(1, 1, d / w);
         for (const [wz, wy, c, flick] of prm.windows as Window[]) {
-          const m = new THREE.MeshStandardMaterial({
+          const m = toonUnique({
             color: 0x111111,
             emissive: c,
             emissiveIntensity: flick ? 1.5 : 2.2,
@@ -340,7 +355,11 @@ function buildStreets(level: Level, root: THREE.Group, maxAniso: number): void {
     concrete: { map: walkMap, color: 0x8c8c88, y: 0.008 },
     gravel: { map: gravelMap, color: 0x9a958c, y: 0.006 },
   } as const;
-  const paint = std(0xc9a12a, 0.55);
+  const paint = std(0xc9a12a, 0.55, 0, {
+    polygonOffset: true,
+    polygonOffsetFactor: -2,
+    polygonOffsetUnits: -2,
+  });
   for (const s of level.surfaces ?? []) {
     if (s.kind !== 'road' && s.kind !== 'concrete' && s.kind !== 'gravel') continue;
     const a = s.area;
@@ -354,7 +373,7 @@ function buildStreets(level: Level, root: THREE.Group, maxAniso: number): void {
     const cz = (a.minZ + a.maxZ) / 2;
     mesh(
       new THREE.PlaneGeometry(w, d),
-      new THREE.MeshStandardMaterial({ map, roughness: 0.95, color: L.color }),
+      toonUnique({ map, roughness: 0.95, color: L.color }),
       V(cx, L.y, cz),
       root,
       false,

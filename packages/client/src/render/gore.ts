@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { toonUnique } from './style';
 import { BODY_SCALE, HIT_PARTS } from '@ci/sim';
 import type { SimEvent } from '@ci/shared';
 import type { HumanView } from './humanView';
@@ -48,8 +49,9 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
   points.frustumCulled = false;
   scene.add(points);
   let head = 0;
-  const blood = new THREE.MeshStandardMaterial({
+  const blood = toonUnique({
     color: 0x3a0000,
+    raw: true,
     roughness: 0.18,
     metalness: 0.05,
     polygonOffset: true,
@@ -67,8 +69,9 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
   const jagged = new THREE.CircleGeometry(1, 14);
   const jp = jagged.attributes.position!;
   for (let i = 1; i < jp.count; i += 2) jp.setXY(i, jp.getX(i) * 0.62, jp.getY(i) * 0.62);
-  const rimMat = new THREE.MeshStandardMaterial({
+  const rimMat = toonUnique({
     color: 0x4a0a08,
+    raw: true,
     roughness: 0.55,
     polygonOffset: true,
     polygonOffsetFactor: -2,

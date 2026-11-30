@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { toonUnique } from './style';
 import { buildInterior } from './carInterior';
 import { mesh, plateTex, std } from './materials';
 
@@ -13,7 +14,7 @@ export type CarParams = {
 export type CarView = {
   group: THREE.Group;
   door: THREE.Group | null;
-  lightMats: { red: THREE.MeshStandardMaterial; blue: THREE.MeshStandardMaterial } | null;
+  lightMats: { red: THREE.MeshToonMaterial; blue: THREE.MeshToonMaterial } | null;
 };
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -24,8 +25,9 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
   parent.add(g);
   const paint = std(p.color, 0.32, 0.55);
   const plastic = std(0x141518, 0.7);
-  const glass = new THREE.MeshStandardMaterial({
+  const glass = toonUnique({
     color: 0x0b0e12,
+    raw: true,
     roughness: 0.06,
     metalness: 0.9,
     transparent: true,
@@ -47,14 +49,14 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
       mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.25, 12), chrome, V(wx, 0.34, wz), g).rotation.z =
         Math.PI / 2;
     }
-  const head = new THREE.MeshStandardMaterial({
+  const head = toonUnique({
     color: 0x222222,
     emissive: 0xfff2d8,
     emissiveIntensity: p.headOn ? 7 : 0,
   });
   for (const hx of [-0.62, 0.62])
     mesh(new THREE.BoxGeometry(0.38, 0.14, 0.04), head, V(hx, 0.78, 2.36), g, false);
-  const tail = new THREE.MeshStandardMaterial({
+  const tail = toonUnique({
     color: 0x2a0505,
     emissive: 0xff1a10,
     emissiveIntensity: p.tailOn ? 3.5 : 0.3,
@@ -63,7 +65,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
     mesh(new THREE.BoxGeometry(0.34, 0.16, 0.04), tail, V(tx, 0.84, -2.36), g, false);
   const plate = mesh(
     new THREE.PlaneGeometry(0.52, 0.26),
-    new THREE.MeshStandardMaterial({ map: plateTex(p.plate ?? 'HC-0000'), roughness: 0.5 }),
+    toonUnique({ map: plateTex(p.plate ?? 'HC-0000'), roughness: 0.5 }),
     V(0, 0.55, -2.371),
     g,
     false,
@@ -75,8 +77,8 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
     const white = std(0xdedfe2, 0.35, 0.4);
     for (const sx of [-0.915, 0.915]) mesh(new THREE.BoxGeometry(0.02, 0.5, 2.2), white, V(sx, 0.7, -0.2), g);
     mesh(new THREE.BoxGeometry(1.2, 0.12, 0.28), plastic, V(0, 1.62, -0.2), g);
-    const red = new THREE.MeshStandardMaterial({ color: 0x330000, emissive: 0xff1010, emissiveIntensity: 0 });
-    const blue = new THREE.MeshStandardMaterial({
+    const red = toonUnique({ color: 0x330000, emissive: 0xff1010, emissiveIntensity: 0 });
+    const blue = toonUnique({
       color: 0x000033,
       emissive: 0x1a40ff,
       emissiveIntensity: 0,

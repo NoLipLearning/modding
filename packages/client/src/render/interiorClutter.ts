@@ -13,7 +13,7 @@ export type InteriorView = { update(t: number): void };
  */
 export function clutter(level: Level, pieces: Piece[], root: THREE.Object3D): InteriorView {
   const piles = new Map<THREE.Material, THREE.BufferGeometry[]>();
-  const cache = new Map<string, THREE.MeshStandardMaterial>();
+  const cache = new Map<string, THREE.MeshToonMaterial>();
   const M = (c: number, r = 0.8) => {
     const k = `${c}:${r}`;
     let v = cache.get(k);

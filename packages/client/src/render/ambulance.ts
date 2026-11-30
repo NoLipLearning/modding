@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { toonUnique } from './style';
 import type { CarView } from './car';
 import { mesh, std } from './materials';
 
@@ -48,15 +49,16 @@ export function buildAmbulance(parent: THREE.Object3D): CarView {
   const plastic = std(0x16171a, 0.7);
   const rubber = std(0x0c0c0c, 0.9);
   const chrome = std(0x9aa0a8, 0.25, 0.9);
-  const glass = new THREE.MeshStandardMaterial({
+  const glass = toonUnique({
     color: 0x0b0e12,
+    raw: true,
     roughness: 0.06,
     metalness: 0.9,
     transparent: true,
     opacity: 0.5,
   });
   sides ??= sideTex();
-  const side = new THREE.MeshStandardMaterial({ map: sides, roughness: 0.45, metalness: 0.15 });
+  const side = toonUnique({ map: sides, roughness: 0.45, metalness: 0.15 });
   // Box body (the back two thirds) and cab, both on a dark chassis.
   mesh(new THREE.BoxGeometry(1.9, 0.26, 4.8), plastic, V(0, 0.42, 0), g);
   const box = mesh(new THREE.BoxGeometry(1.98, 1.95, 3.2), white, V(0, 1.53, -0.8), g);
@@ -87,10 +89,10 @@ export function buildAmbulance(parent: THREE.Object3D): CarView {
       mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.27, 12), chrome, V(wx, 0.36, wz), g).rotation.z =
         Math.PI / 2;
     }
-  const head = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0xfff2d8, emissiveIntensity: 7 });
+  const head = toonUnique({ color: 0x222222, emissive: 0xfff2d8, emissiveIntensity: 7 });
   for (const hx of [-0.66, 0.66])
     mesh(new THREE.BoxGeometry(0.34, 0.16, 0.04), head, V(hx, 0.96, 2.41), g, false);
-  const tail = new THREE.MeshStandardMaterial({
+  const tail = toonUnique({
     color: 0x2a0505,
     emissive: 0xff1a10,
     emissiveIntensity: 0.6,
@@ -98,12 +100,12 @@ export function buildAmbulance(parent: THREE.Object3D): CarView {
   for (const tx of [-0.8, 0.8])
     mesh(new THREE.BoxGeometry(0.2, 0.36, 0.04), tail, V(tx, 0.9, -2.42), g, false);
   // Light bars: red at the four top corners of the box and on the cab roof, white in between.
-  const redLight = new THREE.MeshStandardMaterial({
+  const redLight = toonUnique({
     color: 0x330000,
     emissive: 0xff1010,
     emissiveIntensity: 0,
   });
-  const whiteLight = new THREE.MeshStandardMaterial({
+  const whiteLight = toonUnique({
     color: 0x333333,
     emissive: 0xffffff,
     emissiveIntensity: 0,

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { toonUnique } from './style';
 import { rng } from './sculpt/sdf';
 
 /** Torn lumps kept on the ground (the oldest are reused). */
@@ -29,7 +30,7 @@ export type Lumps = {
 export function createLumps(scene: THREE.Scene): Lumps {
   const lumpMesh = new THREE.InstancedMesh(
     new THREE.DodecahedronGeometry(0.01, 0),
-    new THREE.MeshStandardMaterial({ roughness: 0.45 }),
+    toonUnique({ roughness: 0.45 }),
     MAXLUMPS,
   );
   lumpMesh.count = 0;

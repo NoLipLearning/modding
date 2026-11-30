@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { toonUnique } from './style';
 import { FURNITURE, levelGeometry, type Level, type Piece } from '@ci/shared';
 import { clutter, type InteriorView } from './interiorClutter';
 import { mesh, noiseTex, std } from './materials';
@@ -112,7 +113,7 @@ function furniture(p: Piece, parent: THREE.Object3D): void {
       break;
     case 'tv': {
       box(w, h, d, 0, h / 2, 0);
-      const screen = new THREE.MeshStandardMaterial({
+      const screen = toonUnique({
         color: 0x050608,
         emissive: 0x2a4a6a,
         emissiveIntensity: 0.6,
@@ -147,8 +148,8 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
   };
   const repeat = { wood: 1.2, tile: 0.3, carpet: 1, concrete: 3 };
   const geo = levelGeometry(level);
-  const plaster = new THREE.MeshStandardMaterial({ map: tex.plaster, color: 0xd9d2c4, roughness: 0.95 });
-  const byColor = new Map<string, THREE.MeshStandardMaterial>();
+  const plaster = toonUnique({ map: tex.plaster, color: 0xd9d2c4, roughness: 0.95 });
+  const byColor = new Map<string, THREE.MeshToonMaterial>();
   for (const p of geo.pieces) {
     if (p.kind === 'furniture') {
       furniture(p, root);
@@ -159,7 +160,7 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
       const key = String(p.color);
       mat =
         byColor.get(key) ??
-        new THREE.MeshStandardMaterial({
+        toonUnique({
           map: tex.plaster,
           color: new THREE.Color(p.color),
           roughness: 0.95,
@@ -173,8 +174,9 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
       root,
     );
   }
-  const glass = new THREE.MeshStandardMaterial({
+  const glass = toonUnique({
     color: 0x0b1420,
+    raw: true,
     roughness: 0.05,
     metalness: 0.4,
     transparent: true,
@@ -195,7 +197,7 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
     const t = tex[f.kind].clone();
     t.needsUpdate = true;
     t.repeat.set(w / repeat[f.kind], d / repeat[f.kind]);
-    const mat = new THREE.MeshStandardMaterial({
+    const mat = toonUnique({
       map: t,
       roughness: f.kind === 'tile' ? 0.35 : 0.85,
       ...(f.color !== undefined ? { color: new THREE.Color(f.color) } : {}),

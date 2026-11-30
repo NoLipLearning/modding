@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { toonUnique } from './style';
 import { mesh, std } from './materials';
 
 /**
@@ -96,20 +97,20 @@ function mats(): Mats {
     seat: std(0x2a2b30, 0.9),
     carpet: std(0x111214, 0.95),
     dash: std(0x18191c, 0.6),
-    gauge: new THREE.MeshStandardMaterial({
+    gauge: toonUnique({
       color: 0x000000,
       emissive: 0xffffff,
       emissiveMap: gaugeTex(),
       emissiveIntensity: 0.5,
       roughness: 0.4,
     }),
-    screen: new THREE.MeshStandardMaterial({
+    screen: toonUnique({
       color: 0x0a0c10,
       emissive: 0x9fd2ff,
       emissiveIntensity: 0.18,
       roughness: 0.3,
     }),
-    mdt: new THREE.MeshStandardMaterial({
+    mdt: toonUnique({
       color: 0x000000,
       emissive: 0xffffff,
       emissiveMap: mdtTex(),
@@ -220,8 +221,9 @@ export function buildInterior(g: THREE.Object3D, p: { police?: boolean; key: str
       mesh(new THREE.BoxGeometry(0.04, 0.52, 0.04), frame, V(sx, 1.22, -0.66), g, false);
     mesh(new THREE.BoxGeometry(1.5, 0.04, 0.04), frame, V(0, 1.47, -0.66), g, false);
     mesh(new THREE.BoxGeometry(1.5, 0.04, 0.04), frame, V(0, BELT + 0.04, -0.66), g, false);
-    const plex = new THREE.MeshStandardMaterial({
+    const plex = toonUnique({
       color: 0x9aa4ae,
+      raw: true,
       roughness: 0.3,
       transparent: true,
       opacity: 0.18,

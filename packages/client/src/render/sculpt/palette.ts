@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { capAlbedo, saturate } from '../style';
 
 /** Material slots of a sculpted body. The geometry stores slots; colours come from a palette. */
 export const Slot = {
@@ -91,7 +92,7 @@ export function buildPalette(
   };
   const col = new THREE.Color();
   for (let i = 0; i < SLOT_COUNT; i++) {
-    col.setHex(hex[i] ?? 0x777777);
+    capAlbedo(saturate(col.setHex(hex[i] ?? 0x777777)));
     out[i * 3] = col.r;
     out[i * 3 + 1] = col.g;
     out[i * 3 + 2] = col.b;

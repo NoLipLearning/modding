@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { setFlat, toonGradient } from '../style';
 import { BODY_SCALE, type JointName } from '@ci/sim';
 import { SEGMENTS, SEGMENT_BY_NAME, out, type SegmentDef, type SegmentName, type Variant } from './anatomy';
 import { allocGrid, meshGrid, type Grid, type MeshData } from './mesher';
@@ -18,9 +19,13 @@ export function setSculptQuality(q: SculptQuality): void {
 }
 
 /** One shared material: every sculpted body uses it, so no new shader programs appear. */
-let material: THREE.MeshStandardMaterial | null = null;
-function sharedMaterial(): THREE.MeshStandardMaterial {
-  return (material ??= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0 }));
+let material: THREE.MeshToonMaterial | null = null;
+function sharedMaterial(): THREE.MeshToonMaterial {
+  if (!material) {
+    material = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() });
+    setFlat(material, true);
+  }
+  return material;
 }
 
 // ---- pristine segments, meshed once per (segment, variant, quality) and shared -----------------
