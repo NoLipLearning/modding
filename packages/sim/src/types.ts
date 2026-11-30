@@ -124,6 +124,8 @@ export type Officer = {
   taserDoneAt: number;
   fl: boolean;
   cuffProg: number;
+  /** The suspect (index) the probes of the spent cartridge are still in, so the trigger can send another cycle; -1 for none. */
+  taserLink: number;
   deathT: number;
   lastFire: boolean;
   lastInteract: boolean;
@@ -151,6 +153,10 @@ export type DriverState =
   | 'prone'
   | 'flee'
   | 'tased'
+  /** Back from the taser and fighting to get up off the ground (still a ragdoll). */
+  | 'struggling'
+  /** Made it up onto hands and knees and is getting to his feet (animated again). */
+  | 'rising'
   | 'down'
   | 'cuffed';
 
@@ -197,8 +203,12 @@ export type Driver = {
   doorAngle: number;
   /** Active ragdoll body (null while animated). */
   ragdoll: Ragdoll | null;
-  /** Once true the driver never gets back up. */
+  /** True while he is (or was last) a ragdoll; cleared if he fights his way back up after a tase. */
   ragdolled: boolean;
+  /** 0-1: how close he is to getting back up while struggling after a tase. */
+  rise: number;
+  /** How many taser cycles have hit him this call (each one makes fighting on less likely). */
+  tasedCount: number;
   settledLogged: boolean;
   /** Last tick's animated body, so a ragdoll starts with the body's motion. */
   prevPose: number[];

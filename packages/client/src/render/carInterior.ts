@@ -85,7 +85,10 @@ function mdtTex(): THREE.CanvasTexture {
   });
 }
 
-type Mats = Record<'trim' | 'seat' | 'carpet' | 'dash' | 'gauge' | 'screen' | 'mdt' | 'chrome', THREE.Material>;
+type Mats = Record<
+  'trim' | 'seat' | 'carpet' | 'dash' | 'gauge' | 'screen' | 'mdt' | 'chrome',
+  THREE.Material
+>;
 let shared: Mats | null = null;
 function mats(): Mats {
   shared ??= {

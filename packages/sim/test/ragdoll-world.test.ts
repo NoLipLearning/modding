@@ -220,8 +220,10 @@ describe('shots', () => {
 });
 
 describe('rules', () => {
-  test('a ragdolled runner never gets back up', () => {
+  test('a tased runner who gives up never gets back up', () => {
     const w = driverReady('flee', 'holding');
+    // Tased many times already: no fight left in him (see struggle.test.ts for one who fights on).
+    w.driver.tasedCount = 30;
     tase(w);
     runUntil(w, (x) => x.driver.state === 'prone', 7);
     w.officer.pos = { x: w.driver.pos.x + 8, y: 0, z: w.driver.pos.z };

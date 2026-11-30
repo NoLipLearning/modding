@@ -6,6 +6,7 @@ import { P, createRagdoll } from './body';
 import { stepRagdoll } from './solver';
 import { applyImpulse, pushBody, twitch } from './forces';
 import { DEFAULT_RAGDOLL_STYLE } from './styles';
+import { struggleDrive } from '../driver/struggle';
 
 export type RagdollKind = 'tase' | 'shot' | 'fall' | 'takedown';
 export type Push = { particle: number; dir: Vec3; speed: number };
@@ -58,7 +59,8 @@ function spin(w: World, boost: number): void {
 
 /**
  * Turns the driver into a ragdoll (or jolts the one he already is). Returns false while he is in
- * or getting out of the car (no ragdoll there). Once ragdolled he stays ragdolled.
+ * or getting out of the car (no ragdoll there). He stays a ragdoll unless he fights his way back up
+ * after a tase (driver/struggle.ts).
  */
 export function startRagdoll(w: World, kind: RagdollKind, push?: Push): boolean {
   const d = w.driver;
@@ -108,6 +110,7 @@ export function updateRagdollFollow(w: World): void {
   const style = styleOf(w);
   if (d.state === 'tased' && w.t < rd.stiffUntil + 0.4 && w.rngFx.next() < 0.6)
     twitch(rd, w.rngFx, style.twitch);
+  struggleDrive(w);
   rd.handsBehind = d.state === 'cuffed';
   if (rd.handsBehind) rd.sleeping = false;
   stepRagdoll(rd, DT, w.t, levelGeometry(w.level).colliders, w.level.bounds, w.rngFx);

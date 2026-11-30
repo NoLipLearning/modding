@@ -14,6 +14,8 @@ import { requestEms } from './ems';
 
 const TAKEDOWN_CHANCE: Partial<Record<DriverState, number>> = {
   hands_up: 0.85,
+  /** Off balance, halfway up after a tase. */
+  rising: 0.9,
   flee: 0.7,
   standing: 0.45,
   holding: 0.5,
@@ -27,7 +29,7 @@ export const canCuff = (w: World): boolean => {
   return (
     w.officer.alive &&
     distDriver(w) < 1.9 &&
-    (s === 'prone' || s === 'kneeling' || (s === 'tased' && w.driver.t > 1))
+    (s === 'prone' || s === 'kneeling' || s === 'struggling' || (s === 'tased' && w.driver.t > 1))
   );
 };
 export const canTakedown = (w: World): boolean =>
@@ -58,12 +60,17 @@ export const canClear = (w: World): boolean =>
 function takedown(world: World): void {
   const d = world.driver;
   const chance = TAKEDOWN_CHANCE[d.state] ?? 0;
+  const wasRising = d.state === 'rising';
   noteForce(world, 'takedown');
   if (world.rng.next() < chance) {
     dropGun(world);
     d.phoneOut = false;
     startRagdoll(world, 'takedown');
-    setState(world, 'prone');
+    // Taken back down mid-way up, he keeps fighting from the ground.
+    if (wasRising) {
+      setState(world, 'struggling');
+      d.rise = 0;
+    } else setState(world, 'prone');
     world.events.push({ t: world.t, type: 'takedown', ok: true });
     driverSay(world, 'Get off me!', true);
   } else {
@@ -107,6 +114,10 @@ export function useHint(w: World): string | null {
 
 function useHintNow(w: World): string | null {
   if (w.officer.seated) return carHint(w);
+  if (canCuff(w) && w.driver.state === 'struggling')
+    return w.officer.cuffProg > 0
+      ? 'Pinning him… keep holding F'
+      : "He's fighting to get up! Hold F to pin and cuff";
   if (canCuff(w)) return w.officer.cuffProg > 0 ? 'Handcuffing…' : 'Hold F to handcuff';
   if (canSecure(w)) return 'F  Secure weapon';
   if (canTakedown(w)) return 'F  Take down';
@@ -150,7 +161,9 @@ export function updateInteractions(world: World, input: PlayerInput): void {
   }
   if (!canCuff(world)) o.autoCuff = false;
   if ((input.interact || o.autoCuff) && canCuff(world)) {
-    o.cuffProg += DT / (world.driver.handsBehind ? 1.1 : 1.6);
+    // A suspect fighting on the ground takes longer to get the cuffs on.
+    const cuffS = world.driver.state === 'struggling' ? 2.6 : world.driver.handsBehind ? 1.1 : 1.6;
+    o.cuffProg += DT / cuffS;
     if (o.cuffProg > 0.55 && hasTwist(world, 'pullAway')) return pullAway(world);
     if (o.cuffProg >= 1) {
       o.cuffProg = 0;

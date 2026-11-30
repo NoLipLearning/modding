@@ -34,6 +34,8 @@ export type Settings = {
   /** 0-1: world sounds, and the shoulder radio (dispatch). */
   sfxVolume: number;
   radioVolume: number;
+  /** 0-1: the music on the title screens. */
+  musicVolume: number;
   invertY: boolean;
   /** Right mouse toggles the raised weapon instead of holding it up. */
   aimToggle: boolean;
@@ -64,6 +66,7 @@ export const DEFAULT_SETTINGS: Settings = {
   captionSize: 'medium',
   sfxVolume: 1,
   radioVolume: 1,
+  musicVolume: 0.7,
   invertY: false,
   aimToggle: false,
   keys: {},
@@ -120,6 +123,7 @@ export function loadSettings(): Settings {
         : DEFAULT_SETTINGS.captionSize,
       sfxVolume: unit(raw.sfxVolume, DEFAULT_SETTINGS.sfxVolume),
       radioVolume: unit(raw.radioVolume, DEFAULT_SETTINGS.radioVolume),
+      musicVolume: unit(raw.musicVolume, DEFAULT_SETTINGS.musicVolume),
       invertY: raw.invertY === true,
       aimToggle: raw.aimToggle === true,
       keys: cleanKeys(raw.keys),

@@ -70,6 +70,8 @@ export type SimEvent =
     >
   | E<'taser', { hit: boolean; a: Vec3; b: Vec3 }>
   | E<'tased'>
+  /** A tased suspect fought his way back up off the ground. */
+  | E<'getUp', { pos: Vec3 }>
   | E<'dropItem'>
   | E<'drop', { pos: Vec3; ry: number; item?: 'gun' | 'knife' }>
   | E<'kneel'>
@@ -156,6 +158,7 @@ export const SIM_EVENT_TYPES = [
   'shot',
   'taser',
   'tased',
+  'getUp',
   'dropItem',
   'drop',
   'kneel',

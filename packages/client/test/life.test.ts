@@ -21,7 +21,6 @@ test('arms ease to a new pose without overshooting, even when a frame covers a l
   for (const dt of [1 / 60, 4 / 60, 0.25]) expect(swingArms(dt)).toBeLessThanOrEqual(1.5 + 0.06);
 });
 
-
 const POSE = Array.from({ length: 16 }, (_, i) => (i === 0 ? 1 : 0));
 const at = (t: number) => ({ t, x: 0, z: 0, yaw: 0, lookAt: null });
 

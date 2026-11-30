@@ -42,3 +42,27 @@ test('footsteps follow the ground, the gate makes a sound, and dispatch keys the
   await expect.poll(heard, { timeout: 30_000 }).toContain('radio');
   expect(errors).toEqual([]);
 });
+
+test('the crickets stop on the menu, menu music plays there, and a new call starts the night again', async ({
+  page,
+  errors,
+}) => {
+  test.slow();
+  await openGame(page);
+  // The first click on the title screen is what lets the browser start sound.
+  await page.mouse.click(5, 5);
+  const scene = () => page.evaluate(() => window.__ci.soundScene());
+  await expect.poll(async () => (await scene()).musicLoaded, { timeout: 60_000 }).toBe(true);
+  await expect.poll(async () => (await scene()).music, { timeout: 20_000 }).toBeGreaterThan(0.8);
+  expect((await scene()).ambience).toBeLessThan(0.05);
+
+  await page.evaluate(() => window.__ci.start({ seed: 1, driverMode: 'comply' }));
+  await expect.poll(async () => (await scene()).ambience, { timeout: 20_000 }).toBeGreaterThan(0.9);
+  await expect.poll(async () => (await scene()).music, { timeout: 20_000 }).toBeLessThan(0.05);
+
+  await page.evaluate(() => window.__ci.toMenu());
+  await expect.poll(async () => (await scene()).ambience, { timeout: 20_000 }).toBeLessThan(0.05);
+  await expect.poll(async () => (await scene()).music, { timeout: 20_000 }).toBeGreaterThan(0.8);
+  expect((await scene()).scene).toBe('menu');
+  expect(errors).toEqual([]);
+});

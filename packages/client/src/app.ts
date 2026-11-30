@@ -26,7 +26,7 @@ import { mountEditor } from './editor/mount';
 import { installDebugApi, type DebugHost, type StartOpts } from './debugApi';
 import { assetStatus } from './render/assets';
 import { createPlay } from './play';
-import { audioLog, initAudio, setVolumes } from './audio/sfx';
+import { audioLog, initAudio, sceneLevels, setScene, setVolumes } from './audio/sfx';
 import { clipStats } from './audio/clips';
 import { sampleStats } from './audio/samples';
 import { createPerfGovernor, FRAME_BUDGET_MS } from './perf';
@@ -73,6 +73,7 @@ export function createApp(screen: HTMLCanvasElement) {
       voice: settings.voiceVolume,
       sfx: settings.sfxVolume,
       radio: settings.radioVolume,
+      music: settings.musicVolume,
     });
   };
   let save = loadSave();
@@ -101,6 +102,7 @@ export function createApp(screen: HTMLCanvasElement) {
     faceBlur: () => settings.faceBlur,
     onExit: () => {
       mode = 'review';
+      setScene('quiet');
       if (lastShift) showShiftReport(lastShift, shiftHandlers);
       else if (lastReview) showReview(lastReview, reviewHandlers, bestNote);
     },
@@ -123,6 +125,16 @@ export function createApp(screen: HTMLCanvasElement) {
     () => start({}),
     (id) => start({ mission: id }),
   );
+
+  // Browsers start sound only from a click or key press: the first one on the title screen
+  // starts the menu music.
+  const wakeAudio = () => {
+    removeEventListener('pointerdown', wakeAudio, true);
+    removeEventListener('keydown', wakeAudio, true);
+    initAudio();
+  };
+  addEventListener('pointerdown', wakeAudio, true);
+  addEventListener('keydown', wakeAudio, true);
 
   /** How the solo call or shift under way was started (seed included), so Restart can run it again. */
   let lastRun: StartOpts = {};
@@ -200,6 +212,7 @@ export function createApp(screen: HTMLCanvasElement) {
     renderer.resetExposure();
     play.start(world);
     mode = 'play';
+    setScene('world');
     menu.hide();
   }
 
@@ -222,6 +235,7 @@ export function createApp(screen: HTMLCanvasElement) {
     renderer.resetExposure();
     play.startShift(shift);
     mode = 'play';
+    setScene('world');
     menu.hide();
   }
 
@@ -234,6 +248,7 @@ export function createApp(screen: HTMLCanvasElement) {
     showCareer();
     lastShift = shift;
     mode = 'review';
+    setScene('quiet');
     showShiftReport(shift, shiftHandlers);
   }
   const shiftHandlers = {
@@ -252,6 +267,7 @@ export function createApp(screen: HTMLCanvasElement) {
     hideReview();
     stopSpeech();
     mode = 'menu';
+    setScene('menu');
     if (editing.backFromCall()) return;
     const inRoom = coop.status === 'lobby' || coop.status === 'playing' || coop.status === 'ended';
     menu.show(inRoom ? 'coop' : menu.screen === 'dev' ? 'dev' : 'home');
@@ -283,6 +299,7 @@ export function createApp(screen: HTMLCanvasElement) {
       newBest: rec.newBest,
     };
     mode = 'review';
+    setScene('quiet');
     showReview(lastReview, reviewHandlers, bestNote);
   }
 
@@ -290,6 +307,7 @@ export function createApp(screen: HTMLCanvasElement) {
     initAudio();
     hideReview();
     mode = 'video';
+    setScene('world');
     video.start(rec, r, me);
   }
   function watch(): void {
@@ -348,6 +366,7 @@ export function createApp(screen: HTMLCanvasElement) {
     else play.start(world, coop);
     void voice.start();
     mode = 'play';
+    setScene('world');
     menu.hide();
     panel.status(`On the ${shift ? 'shift' : 'call'} as ${coop.names[me] ?? 'an officer'}.`);
   }
@@ -431,6 +450,8 @@ export function createApp(screen: HTMLCanvasElement) {
       wheel: () => play.wheel.snapshot(),
       assets: () => ({ ...assetStatus }),
       audio: () => [...audioLog],
+      /** Which sound scene is on, and the ambience and menu music levels. */
+      soundScene: () => sceneLevels(),
       clips: () => clipStats(),
       sounds: () => sampleStats(),
       perf: () => ({ avgMs: governor.avgMs, quality: shownPreset }),

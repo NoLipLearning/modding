@@ -323,7 +323,7 @@ function extraReviews(rec: Recording): ExtraReview[] {
         ? 'dead'
         : mine.some((e) => e.type === 'cuffed')
           ? 'custody'
-          : x.state === 'down' || x.state === 'tased' || x.state === 'prone'
+          : x.state === 'down' || x.state === 'tased' || x.state === 'struggling' || x.state === 'prone'
             ? 'down'
             : 'loose';
     return { label: x.label, outcome };

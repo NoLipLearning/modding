@@ -38,3 +38,4 @@ around -3 dB, m4a/mp3, under about 300 KB each and about 8 MB in total.
 | engine | Car engine idling (loop, a few seconds; the game pitches it up with speed) |
 | siren | Police siren wail (loop) |
 | static | Radio static hiss (loop, short) |
+| menuMusic | Title screen music (loop). Made by `python3 tools/make-menu-music.py`; it plays only on the menu screens, outside the bodycam mic sound |
