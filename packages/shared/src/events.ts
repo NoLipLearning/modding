@@ -71,6 +71,8 @@ export type SimEvent =
     >
   | E<'taser', { hit: boolean; a: Vec3; b: Vec3 }>
   | E<'tased'>
+  /** A burst of pepper spray; `hit` when it reached a suspect (or a bystander). */
+  | E<'spray', { hit: boolean; a: Vec3; b: Vec3 }>
   /** A tased suspect fought his way back up off the ground. */
   | E<'getUp', { pos: Vec3 }>
   | E<'dropItem'>
@@ -88,7 +90,13 @@ export type SimEvent =
   | E<'civilian', { id: string; behavior: CivilianBehavior }>
   | E<
       'civilianHit',
-      { id: string; zone: Zone; dead: boolean; by: 'officer' | 'driver'; weapon: 'pistol' | 'taser' }
+      {
+        id: string;
+        zone: Zone;
+        dead: boolean;
+        by: 'officer' | 'driver';
+        weapon: 'pistol' | 'taser' | 'spray';
+      }
     >
   | E<'civilianLeft', { id: string }>
   /** A punch in a fight the officer walked in on (a bar fight): who threw it, who took it. */
@@ -161,6 +169,7 @@ export const SIM_EVENT_TYPES = [
   'shot',
   'taser',
   'tased',
+  'spray',
   'getUp',
   'dropItem',
   'drop',

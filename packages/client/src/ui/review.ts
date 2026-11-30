@@ -1,13 +1,14 @@
-import type { Review } from '@ci/sim';
+import { personnelEntries, type Review } from '@ci/sim';
 import { clockStr } from '@ci/director';
 import { el } from './dom';
+import { xpBlock, type XpShown } from './xp';
 
 export type ReviewHandlers = { watch(): void; again(): void; menu(): void };
 /** How this run compares with the saved best for the call. */
 export type BestNote = { prev: { grade: string; score: number } | null; newBest: boolean };
 
 /** Renders the review card into #review. All text goes through textContent. */
-export function showReview(r: Review, h: ReviewHandlers, best?: BestNote): void {
+export function showReview(r: Review, h: ReviewHandlers, best?: BestNote, gain?: XpShown): void {
   const root = document.getElementById('review')!;
   root.replaceChildren();
   const card = el('div', 'card');
@@ -56,6 +57,34 @@ export function showReview(r: Review, h: ReviewHandlers, best?: BestNote): void 
     stat(String(r.shots), 'Rounds fired'),
     stat(String(r.hits), 'Rounds on target'),
   );
+
+  // Practice calls (the ride-along) pay no XP and leave nothing in the personnel file.
+  const career: HTMLElement[] = [];
+  const xpEl: HTMLElement[] = gain ? [xpBlock(gain)] : [];
+  if (gain) {
+    const entries = personnelEntries(r);
+    if (entries.length) {
+      const box = el('div', 'persNew');
+      box.id = 'persNew';
+      box.append(el('h2', '', 'Added to your personnel file'));
+      const ul = el('ul', 'items');
+      for (const e of entries) {
+        const li = el('li');
+        li.dataset.kind = e.kind;
+        li.append(
+          el('span', '', e.text),
+          el(
+            'span',
+            `pts ${e.kind === 'commendation' ? 'pos' : 'neg'}`,
+            e.kind === 'commendation' ? 'Commendation' : 'Complaint',
+          ),
+        );
+        ul.append(li);
+      }
+      box.append(ul);
+      career.push(box);
+    }
+  }
 
   const truth = el('div', 'truth');
   truth.append(el('b', '', r.truth.label), document.createTextNode(` ${r.truth.text}`));
@@ -154,10 +183,10 @@ export function showReview(r: Review, h: ReviewHandlers, best?: BestNote): void 
     'note',
     "The incident video is rebuilt from what you just did: every position, shot and command was logged. Narration is written from templates for now and read by your browser's built-in voice.",
   );
-  inner.append(outcome, stats, truth, ...people, findings, actions, note);
+  inner.append(outcome, stats, ...xpEl, truth, ...people, findings, ...career, actions, note);
   root.append(card);
   root.hidden = false;
-  watch.focus();
+  watch.focus({ preventScroll: true });
 }
 
 export function hideReview(): void {

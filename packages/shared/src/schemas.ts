@@ -572,6 +572,14 @@ export const EquipmentSchema = z.object({
     reloadReadyAt: z.number().positive(),
     tasedFor: z.number().positive(),
   }),
+  /** Pepper spray: a short cone, a few bursts, and it settles a suspect down (see combat.ts). */
+  pepper: z.object({
+    charges: z.number().int().min(1),
+    range: z.number().positive(),
+    /** Half-angle of the cone, in radians. */
+    cone: z.number().positive(),
+    fireInterval: z.number().positive(),
+  }),
   suspectPistol: z.object({
     damage: Pair,
     fireInterval: Pair,

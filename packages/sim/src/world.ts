@@ -58,6 +58,7 @@ export function newOfficer(eq: Equipment, start: Vec3): Officer {
     mags: eq.pistol.mags,
     taser: 1,
     taserSpares: eq.taser.spareCartridges,
+    pepper: eq.pepper.charges,
     aimBlend: 0,
     recoil: 0,
     nextShot: 0,

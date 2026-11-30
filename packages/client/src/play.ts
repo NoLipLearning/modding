@@ -196,6 +196,10 @@ export function createPlay(d: PlayDeps) {
         sfx.taser(at);
         gore.applyEvent({ ...e, a: at }, bodyOf(e));
         break;
+      case 'spray':
+        sfx.spray(at);
+        gore.applyEvent(e, bodyOf(e));
+        break;
       case 'officerHit':
         sfx.thud(at);
         break;
@@ -206,7 +210,7 @@ export function createPlay(d: PlayDeps) {
         onEvent(w, e);
     }
   }
-  const OWN = new Set(['cmd', 'ask', 'shot', 'taser', 'officerHit', 'reload', 'dryFire', 'speak']);
+  const OWN = new Set(['cmd', 'ask', 'shot', 'taser', 'spray', 'officerHit', 'reload', 'dryFire', 'speak']);
 
   /** Shows a caption when its line starts playing, for as long as it is spoken; a dropped line shows none. */
   const caption = (who: string, text: string, queued: Promise<Spoken | null> | Spoken) => {
@@ -308,6 +312,10 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'taser':
         sfx.taser();
+        gore.applyEvent({ ...e, a: chest.muzzleWorld() }, bodyOf(e));
+        break;
+      case 'spray':
+        sfx.spray();
         gore.applyEvent({ ...e, a: chest.muzzleWorld() }, bodyOf(e));
         break;
       case 'officerHit':

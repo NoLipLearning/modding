@@ -95,6 +95,23 @@ class Bag {
 
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
+let sleeveM: THREE.MeshToonMaterial | null = null;
+/** The sleeve in first person: its own material, so the uniform colourway can recolour it. */
+function sleeveMat(): THREE.MeshToonMaterial {
+  return (sleeveM ??= toonUnique({
+    color: 0x203a96,
+    raw: true,
+    emissive: 0x203a96,
+    emissiveIntensity: 0.32,
+  }));
+}
+/** Dresses the first-person sleeves in a uniform's colour. */
+export function setSleeveColor(hex: number): void {
+  const m = sleeveMat();
+  m.color.setHex(hex);
+  m.emissive.setHex(hex);
+}
+
 /** Materials shared by all the props (toon cache: the same colours give the same instances). */
 function mats() {
   // Held items get a soft self-light so they read at night like a game prop, not a silhouette.
@@ -107,7 +124,8 @@ function mats() {
     glove: t(0x9a7448),
     knuckle: t(0xc29a62),
     cuff: t(0x5a6cb0),
-    sleeve: t(0x203a96),
+    sleeve: sleeveMat(),
+    orange: t(0xd8481c),
     yellow: t(0xe0b810),
     black: t(0x111216),
   };
@@ -233,6 +251,22 @@ export function buildTaser(): TaserParts {
   c.build(cartridge);
   group.add(cartridge);
   return { group, cartridge, muzzle: v(0, 0.02, -0.16) };
+}
+
+/** A canister of pepper spray held in the right grip: orange can, black cap, nozzle pointing forward. */
+export function buildPepper(): { group: THREE.Group; muzzle: THREE.Vector3 } {
+  const M = mats();
+  const group = new THREE.Group();
+  const b = new Bag();
+  const gs = gripSpace;
+  b.limb(M.orange, gs(0, -0.05, 0), gs(0, 0.045, 0), 0.026);
+  b.limb(M.black, gs(0, 0.045, 0), gs(0, 0.066, 0), 0.027); // cap
+  b.limb(M.black, gs(0, -0.054, 0), gs(0, -0.046, 0), 0.027); // base
+  b.box(0.012, 0.012, 0.03, M.black, 0, gs(0, 0.07, 0).y, gs(0, 0.07, 0).z - 0.03, 0, 0, 0, 0.002); // nozzle
+  b.box(0.014, 0.008, 0.026, M.yellow, 0, gs(0, 0.076, 0).y, gs(0, 0.076, 0).z - 0.004, 0, 0, 0, 0.002); // safety clip
+  b.box(0.05, 0.026, 0.002, M.yellow, 0, gs(0, 0.0, 0).y, gs(0, 0, 0).z - 0.026, GRIP.tilt, 0, 0, 0.001); // label
+  b.build(group);
+  return { group, muzzle: v(0, gs(0, 0.07, 0).y, gs(0, 0.07, 0).z - 0.06) };
 }
 
 /** Both gloved hands in the two-handed grip, built to fit the pistol and taser grips. */

@@ -121,3 +121,15 @@ export type { ExtraReview } from './review';
 export { contradicted, notedFacts, type Story, type StoryFact } from './dialogue/story';
 export { TELL_CUE, type TellKind } from './dialogue/talk';
 export { callLooks, lightSkin, rollLook, type Look } from './looks';
+export {
+  RANKS,
+  SHOWING_UP_XP,
+  baseXp,
+  personnelEntries,
+  rankIndex,
+  reviewXp,
+  xpProgress,
+  type PersonnelEntry,
+  type Rank,
+  type XpProgress,
+} from './career';

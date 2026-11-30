@@ -21,6 +21,12 @@
           <div class="eyebrow">Paid Leave PD · Bodycam</div>
           <h1>Critical Incident</h1>
           <p class="tag">Answer the call. Follow procedure. Live with the footage.</p>
+          <div class="rankLine" id="rankLine" aria-label="Your rank">
+            <div class="rl-top">
+              <b id="rankTitle">Probationary Liability</b><span id="rankXp">0 XP</span>
+            </div>
+            <div class="xpBar"><i id="rankBar"></i></div>
+          </div>
           <nav class="mainNav" aria-label="Main menu">
             <button class="navBtn primary" type="button" id="rideBtn">
               <span class="nt">Ride-Along</span
@@ -31,6 +37,12 @@
             </button>
             <button class="navBtn" type="button" id="shiftBtn">
               <span class="nt">Patrol Shift</span><span class="nd">30 minutes on the open map</span>
+            </button>
+            <button class="navBtn" type="button" data-go="personnel" id="personnelBtn">
+              <span class="nt">Personnel File</span><span class="nd">Rank, commendations, complaints</span>
+            </button>
+            <button class="navBtn" type="button" data-go="locker" id="lockerBtn">
+              <span class="nt">Locker</span><span class="nd">Uniform, patrol car, gear</span>
             </button>
             <button class="navBtn" type="button" data-go="coop">
               <span class="nt">Co-op</span><span class="nd" id="coopNavNote">Play with up to 5 officers</span>
@@ -265,7 +277,10 @@
                 <label><input type="checkbox" id="invertChk" /> Invert mouse look</label>
               </div>
               <div class="field">
-                <label><input type="checkbox" id="aimToggleChk" /> Right mouse toggles aim (instead of holding)</label>
+                <label
+                  ><input type="checkbox" id="aimToggleChk" /> Right mouse toggles aim (instead of
+                  holding)</label
+                >
               </div>
               <h3>Save data</h3>
               <div class="field">
@@ -275,10 +290,40 @@
                   <button class="btn2" type="button" id="saveReset">Reset progress</button>
                 </div>
                 <input type="file" id="saveFile" accept=".json,application/json" hidden />
-                <p class="note" id="saveMsg" role="status">Your progress is kept in this browser. Export it to back it up.</p>
+                <p class="note" id="saveMsg" role="status">
+                  Your progress is kept in this browser. Export it to back it up.
+                </p>
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- Personnel file: rank, career numbers, and what the department wrote down about you. -->
+      <section class="screen card" data-screen="personnel" aria-labelledby="persTitle" hidden>
+        <div class="card-inner">
+          <div class="screenHead">
+            <button class="back" type="button" data-go="home">Back</button>
+            <div>
+              <div class="eyebrow">Paid Leave PD · Human Resources · Confidential</div>
+              <h2 class="screenTitle" id="persTitle">Personnel File</h2>
+            </div>
+          </div>
+          <div id="persBody"></div>
+        </div>
+      </section>
+
+      <!-- Locker: uniform colourways, patrol car liveries and gear the ranks unlock. -->
+      <section class="screen card" data-screen="locker" aria-labelledby="lockTitle" hidden>
+        <div class="card-inner">
+          <div class="screenHead">
+            <button class="back" type="button" data-go="home">Back</button>
+            <div>
+              <div class="eyebrow">Issued by Supply · Returned never</div>
+              <h2 class="screenTitle" id="lockTitle">Locker</h2>
+            </div>
+          </div>
+          <div id="lockBody"></div>
         </div>
       </section>
 
@@ -293,7 +338,11 @@
             </div>
           </div>
           <div class="keys">
-            <div><kbd data-act="forward">W</kbd> <kbd data-act="left">A</kbd> <kbd data-act="back">S</kbd> <kbd data-act="right">D</kbd> Move · <kbd data-act="sprint">Shift</kbd> Sprint · <kbd data-act="crouch">C</kbd> Crouch</div>
+            <div>
+              <kbd data-act="forward">W</kbd> <kbd data-act="left">A</kbd> <kbd data-act="back">S</kbd>
+              <kbd data-act="right">D</kbd> Move · <kbd data-act="sprint">Shift</kbd> Sprint ·
+              <kbd data-act="crouch">C</kbd> Crouch
+            </div>
             <div><kbd data-act="leanLeft">Q</kbd> / <kbd data-act="leanRight">E</kbd> Lean left / right</div>
             <div><kbd data-act="peek">G</kbd> Peek door · <kbd data-act="kick">V</kbd> Kick door</div>
             <div><kbd>Arrow keys</kbd> Look (if the mouse won't lock)</div>
@@ -302,12 +351,18 @@
             <div><kbd>Left mouse</kbd> Fire</div>
             <div>Hold <kbd data-act="gear">B</kbd> Gear wheel: pistol, taser, flashlight, hands free</div>
             <div><kbd>1</kbd> Pistol · <kbd>2</kbd> Taser · <kbd>3</kbd> Holster</div>
-            <div><kbd data-act="reload">R</kbd> Reload · <kbd data-act="light">L</kbd> Flashlight (in the car: light bar, hold for siren)</div>
+            <div>
+              <kbd data-act="reload">R</kbd> Reload · <kbd data-act="light">L</kbd> Flashlight (in the car:
+              light bar, hold for siren)
+            </div>
             <div><kbd data-act="talk">T</kbd> tap: say the line under your sights</div>
             <div><kbd>Mouse wheel</kbd> Pick another line (again = louder)</div>
             <div>Hold <kbd data-act="talk">T</kbd> Full wheel: orders, talk, restrain, radio</div>
             <div>(aim with the mouse or press <kbd>1</kbd>–<kbd>8</kbd>, then let go)</div>
-            <div><kbd data-act="answer">Y</kbd> Answer dispatch · <kbd data-act="codeFour">Z</kbd> "Code 4, scene clear"</div>
+            <div>
+              <kbd data-act="answer">Y</kbd> Answer dispatch · <kbd data-act="codeFour">Z</kbd> "Code 4, scene
+              clear"
+            </div>
             <div><kbd data-act="use">F</kbd> Use: doors, car door, take down, render aid · hold to cuff</div>
             <div><kbd>Tab</kbd> Show or hide help in game</div>
             <div>Co-op: <kbd>Hold N</kbd> Radio · <kbd>M</kbd> Mute your mic</div>
@@ -410,7 +465,8 @@
                 <span class="nt">Controls</span><span class="nd">Keys and how to talk</span>
               </button>
               <button class="navBtn" type="button" id="pauseSkip" hidden>
-                <span class="nt">Skip tutorial</span><span class="nd">Sgt. Dozer will pretend to be hurt</span>
+                <span class="nt">Skip tutorial</span
+                ><span class="nd">Sgt. Dozer will pretend to be hurt</span>
               </button>
               <button class="navBtn danger" type="button" id="pauseQuit">
                 <span class="nt">Quit to menu</span><span class="nd">Leave this call</span>

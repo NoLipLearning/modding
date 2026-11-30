@@ -276,6 +276,7 @@ function carry(from: Officer, to: Officer): void {
   to.mags = from.mags;
   to.taser = from.taser;
   to.taserSpares = from.taserSpares;
+  to.pepper = from.pepper;
   to.fl = from.fl;
   if (from.name !== undefined) to.name = from.name;
 }

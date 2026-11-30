@@ -1,8 +1,8 @@
 import * as THREE from 'three';
-import { buildHands, buildPistol, buildTaser } from './weaponModels';
+import { buildHands, buildPepper, buildPistol, buildTaser } from './weaponModels';
 
 export type ChestRig = {
-  /** weapon 0 = holstered, 1 = pistol, 2 = taser; aim 0..1; recoil 0..1; bob from the camera rig. */
+  /** weapon 0 = holstered, 1 = pistol, 2 = taser, 3 = pepper spray; aim 0..1; recoil 0..1; bob from the camera rig. */
   set(
     weapon: number,
     aim: number,
@@ -28,10 +28,11 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   camera.add(vm);
   const pistolParts = buildPistol();
   const taserParts = buildTaser();
+  const pepperParts = buildPepper();
   const pistol = pistolParts.group;
   const taser = taserParts.group;
   const hands = buildHands();
-  vm.add(pistol, taser, hands);
+  vm.add(pistol, taser, pepperParts.group, hands);
   vm.scale.setScalar(VM_SCALE);
   const box = (
     g: THREE.Group,
@@ -89,6 +90,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
     set(weapon, a, recoil, bx, by, flashlight, reload = 0) {
       pistol.visible = weapon === 1;
       taser.visible = weapon === 2;
+      pepperParts.group.visible = weapon === 3;
       vm.visible = weapon !== 0;
       // Drawn: low and to the right; aimed: up in the lower middle of the view, sights on the crosshair.
       vm.position.set(
@@ -149,7 +151,9 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       camera.updateMatrixWorld();
       return pistol.visible
         ? pistol.localToWorld(pistolParts.muzzle.clone())
-        : taser.localToWorld(taserParts.muzzle.clone());
+        : pepperParts.group.visible
+          ? pepperParts.group.localToWorld(pepperParts.muzzle.clone())
+          : taser.localToWorld(taserParts.muzzle.clone());
     },
     setShadowMapSize(size) {
       torch.shadow.mapSize.set(size, size);

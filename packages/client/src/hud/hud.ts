@@ -19,7 +19,7 @@ function helpLines(k: KeyMap): string[] {
     `MOVE  ${L('forward')} ${L('left')} ${L('back')} ${L('right')} · ${L('sprint')} sprint · ${L('crouch')} crouch · ${L('leanLeft')} / ${L('leanRight')} lean`,
     `       ${L('peek')} peek door · ${L('kick')} kick door · Arrow keys look`,
     'WEAPON  Left mouse fire · Right mouse draw and raise',
-    `       ${L('reload')} reload · 1 pistol · 2 taser · 3 holster`,
+    `       ${L('reload')} reload · 1 pistol · 2 taser · 3 holster · 4 pepper`,
     `       Hold ${L('gear')} gear wheel · ${L('light')} flashlight`,
     `TALK  Tap ${L('talk')} say the line under your sights`,
     `       Scroll pick another · Hold ${L('talk')} full wheel (1-8)`,
@@ -98,7 +98,9 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
       ? `PISTOL  ${reloading ? 'RELOADING' : `${o.ammo} / ${w.equipment.pistol.magSize}`}  ·  ${o.mags} MAGS`
       : o.weapon === 2
         ? `TASER  ${o.taser ? 'READY' : reloading ? 'RELOADING' : o.taserSpares ? 'EMPTY · R' : 'EMPTY'}  ·  ${o.taserSpares} SPARE`
-        : 'HOLSTERED';
+        : o.weapon === 3
+          ? `PEPPER SPRAY  ${o.pepper ? `${o.pepper} BURSTS` : 'EMPTY'}`
+          : 'HOLSTERED';
   txt(ctx, label, 34, H - 34, 14, 'rgba(255,255,255,.8)');
   if (o.hp < 100 && o.alive) txt(ctx, 'INJURED', 34, H - 56, 14, '#ff8a84');
   if (s.showHelp && !wheelOpen) {

@@ -16,6 +16,8 @@ import { createChips } from './chips';
 export type Impacts = {
   /** One `shot` that hit the world. `fly` false (seeking) skips the dust and puts the debris at rest. */
   hit(e: SimEvent, fly: boolean): void;
+  /** A burst of pepper spray: a trail of orange puffs from the nozzle to where it ends. */
+  spray(e: Extract<SimEvent, { type: 'spray' }>): void;
   update(dt: number): void;
   reset(): void;
   /** Marks, debris and shot-out panes on show. */
@@ -352,6 +354,23 @@ export function createImpacts(scene: THREE.Scene, root: () => THREE.Object3D | n
           if (fly) chips.puff(p, n0, 3, hash32(seed, 2), dusty(colour));
           break;
         }
+      }
+    },
+    spray(e) {
+      const d = { x: e.b.x - e.a.x, y: e.b.y - e.a.y, z: e.b.z - e.a.z };
+      const len = Math.hypot(d.x, d.y, d.z) || 1;
+      const u = { x: d.x / len, y: d.y / len, z: d.z / len };
+      // A thin trail from a little way out of the nozzle to where the burst ends.
+      for (let k = 0; k < 4; k++) {
+        const m = Math.min(len, 0.9 + k * 0.7);
+        const at = { x: e.a.x + u.x * m, y: e.a.y - 0.15 + u.y * m, z: e.a.z + u.z * m };
+        chips.puff(
+          at,
+          { x: u.x, y: u.y + 0.15, z: u.z },
+          1,
+          hash32(Math.round(e.t * 100), k),
+          k % 2 ? 0x9a4a1a : 0xb8703a,
+        );
       }
     },
     update(dt) {

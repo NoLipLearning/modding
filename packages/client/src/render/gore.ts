@@ -266,6 +266,8 @@ export function createGore(
         splat(e.hit.p.x + e.dir.x * k, e.hit.p.z + e.dir.z * k, (0.02 + Math.random() * 0.04) * amount());
       } else if (e.type === 'shot' && e.hit?.kind === 'world') {
         impacts.hit(e, particles);
+      } else if (e.type === 'spray') {
+        if (particles) impacts.spray(e);
       } else if (e.type === 'down') {
         // A ragdoll is still moving: the pool waits for where the body comes to rest.
         if (e.ragdoll) pendingPool = Math.max(pendingPool, e.dead ? 1.1 : 0.8);

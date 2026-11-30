@@ -21,6 +21,9 @@ export type Review = {
   officerDown: boolean;
   cuffed: boolean;
   unjustified: number;
+  /** Taser cartridges fired that hit a suspect, and pepper spray bursts fired. */
+  tased: boolean;
+  sprayed: number;
   driverShots: number;
   /** Scenario objectives and how each ended ('open' = optional, never done). */
   objectives: { id: string; text: string; status: 'done' | 'failed' | 'open' }[];
@@ -179,6 +182,7 @@ export function computeReview(rec: Recording): Review {
   const good = (g?.goodEndings ?? ['cuffed']).some((k) => endings[k] && (k === 'cuffed' || clean));
   if (good && noForce) add(word('resolved', 'Resolved without deadly force'), 15);
   if (has('tased')) add('Less-lethal force (taser) used', 0);
+  if (ev.some((e) => e.type === 'spray' && e.hit)) add('Less-lethal force (pepper spray) used', 0);
   if (
     oShots.length &&
     !unjust.length &&
@@ -241,6 +245,7 @@ export function computeReview(rec: Recording): Review {
   const byOfficer = civHits.filter((e) => e.by === 'officer');
   for (const e of byOfficer)
     if (e.weapon === 'pistol') add(`Shot a bystander (${civName(e.id)})`, -45);
+    else if (e.weapon === 'spray') add(`Pepper-sprayed a bystander (${civName(e.id)})`, -15);
     else add(`Tased a bystander (${civName(e.id)})`, -20);
   for (const e of civHits.filter((x) => x.by === 'driver'))
     add(`The suspect hurt a bystander (${civName(e.id)})`, -10);
@@ -290,6 +295,8 @@ export function computeReview(rec: Recording): Review {
     officerDown: offDown,
     cuffed,
     unjustified: unjust.length,
+    tased: has('tased'),
+    sprayed: ev.filter((e) => e.type === 'spray').length,
     driverShots: dShots.length,
     civiliansHitByOfficer: byOfficer.length,
     civilians: (rec.civilians ?? []).map(({ id, name }) => {

@@ -38,6 +38,8 @@ export type WorldViews = {
   applyFrame(f: Frame): void;
   /** Co-op: one body and name tag per officer on the call (`names`, host first), except yours (`me`). */
   setTeammates(names: readonly string[], me: number): void;
+  /** Dresses your own officer (seen in the incident video) in a uniform colourway; this computer only. */
+  setUniform(top: number, bottom: number): void;
   /** Bodies of the other officers, same order as the call's officers (yours is null). */
   teammates: (HumanView | null)[];
   /** Puts the other officers where a frame says. */
@@ -238,6 +240,9 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     },
     get teammates() {
       return mates;
+    },
+    setUniform(top, bottom) {
+      officer.setLook({ skin: OFFICER_LOOK.skin, top, bottom, hair: OFFICER_LOOK.hair });
     },
     setTeammates(names, me) {
       const key = `${me}|${names.join('|')}`;

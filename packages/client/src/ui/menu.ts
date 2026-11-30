@@ -159,8 +159,17 @@ function bindComfort(settings: Settings, onChange: () => void): () => void {
 }
 
 /** The screens of the menu overlay (one `<section data-screen>` each in index.html). */
-export type Screen = 'home' | 'calls' | 'coop' | 'settings' | 'controls' | 'dev';
-const SCREENS: readonly Screen[] = ['home', 'calls', 'coop', 'settings', 'controls', 'dev'];
+export type Screen = 'home' | 'calls' | 'coop' | 'settings' | 'controls' | 'dev' | 'personnel' | 'locker';
+const SCREENS: readonly Screen[] = [
+  'home',
+  'calls',
+  'coop',
+  'settings',
+  'controls',
+  'dev',
+  'personnel',
+  'locker',
+];
 
 const PLAYER_DRIVERS: readonly DriverMode[] = ['asHappened', 'random'];
 const DEV_DRIVER_LABEL: Partial<Record<DriverMode, string>> = {

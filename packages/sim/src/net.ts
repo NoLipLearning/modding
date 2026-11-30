@@ -166,7 +166,7 @@ export const WireInputSchema = z
     c: one,
     a: one,
     f: one,
-    w: z.union([z.literal(0), z.literal(1), z.literal(2)]).optional(),
+    w: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]).optional(),
     r: one,
     fl: one,
     cmd: z

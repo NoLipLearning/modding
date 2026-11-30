@@ -1,5 +1,6 @@
 import type { Shift } from '@ci/sim';
 import { el, mmss } from './dom';
+import { xpBlock, type XpShown } from './xp';
 
 export type ShiftReportHandlers = { watch(n: number): void; again(): void; menu(): void };
 
@@ -12,7 +13,7 @@ const STATE = {
 };
 
 /** The end-of-shift report in #review: each call with its grade, and its incident video. */
-export function showShiftReport(shift: Shift, h: ShiftReportHandlers): void {
+export function showShiftReport(shift: Shift, h: ShiftReportHandlers, gain?: XpShown): void {
   const root = document.getElementById('review')!;
   root.replaceChildren();
   const card = el('div', 'card');
@@ -78,8 +79,8 @@ export function showShiftReport(shift: Shift, h: ShiftReportHandlers): void {
   again.addEventListener('click', h.again);
   menu.addEventListener('click', h.menu);
   actions.append(again, menu);
-  inner.append(outcome, stats, list, actions);
+  inner.append(outcome, stats, list, ...(gain && gain.xp > 0 ? [xpBlock(gain)] : []), actions);
   root.append(card);
   root.hidden = false;
-  again.focus();
+  again.focus({ preventScroll: true });
 }

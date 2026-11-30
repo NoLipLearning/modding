@@ -1,13 +1,14 @@
 import type { Weapon, World } from '@ci/sim';
 import { W, H } from '../render/renderer';
 import { DISPLAY, txt } from './draw';
+import { pepperUnlocked, rankLabel, PEPPER_RANK } from '../cosmetics';
 
 /** What a gear-wheel slice does: draw a weapon (0 = holster, hands free) or switch the flashlight. */
 export type GearPick = { weapon: Weapon } | { light: true };
 
 type GearSlice = { label: string; sub: (w: World) => string; pick: GearPick; on: (w: World) => boolean };
 
-/** Clockwise from the top: pistol, taser, flashlight, hands free. */
+/** Clockwise from the top: pistol, taser, flashlight, hands free, pepper spray (unlocked by rank). */
 export const GEAR: readonly GearSlice[] = [
   {
     label: 'Pistol',
@@ -32,6 +33,12 @@ export const GEAR: readonly GearSlice[] = [
     sub: () => 'holster',
     pick: { weapon: 0 },
     on: (w) => w.officer.weapon === 0,
+  },
+  {
+    label: 'Pepper spray',
+    sub: (w) => (pepperUnlocked() ? `${w.officer.pepper} bursts` : `locked · ${rankLabel(PEPPER_RANK)}`),
+    pick: { weapon: 3 },
+    on: (w) => w.officer.weapon === 3,
   },
 ];
 
@@ -136,6 +143,6 @@ export function drawGear(ctx: CanvasRenderingContext2D, w: World, g: Gear): void
     );
   });
   txt(ctx, 'GEAR', cx, cy + 6, 16, '#ffffff', 'center', DISPLAY, '700');
-  txt(ctx, 'Move the mouse and let go of B · 1-4 pick', cx, cy - RADIUS - 20, 15, '#e8e8e8', 'center');
+  txt(ctx, 'Move the mouse and let go of B · 1-5 pick', cx, cy - RADIUS - 20, 15, '#e8e8e8', 'center');
   ctx.restore();
 }

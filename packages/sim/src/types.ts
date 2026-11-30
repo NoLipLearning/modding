@@ -22,7 +22,7 @@ import type { BackupBrain, BackupCall } from './backup';
 export const TICK_HZ = 30;
 export const DT = 1 / TICK_HZ;
 
-export type Weapon = 0 | 1 | 2; // holstered, pistol, taser
+export type Weapon = 0 | 1 | 2 | 3; // holstered, pistol, taser, pepper spray
 
 export type PlayerInput = {
   move: { x: number; z: number };
@@ -118,6 +118,8 @@ export type Officer = {
   taser: number;
   /** Spare taser cartridges on the belt. */
   taserSpares: number;
+  /** Pepper spray bursts left. */
+  pepper: number;
   aimBlend: number;
   recoil: number;
   nextShot: number;

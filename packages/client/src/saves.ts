@@ -1,4 +1,14 @@
-import { computeReview, type Grade, type Review, type Shift } from '@ci/sim';
+import {
+  baseXp,
+  computeReview,
+  personnelEntries,
+  rankIndex,
+  reviewXp,
+  type Grade,
+  type PersonnelEntry,
+  type Review,
+  type Shift,
+} from '@ci/sim';
 
 /** One finished call, as kept in the save. */
 export type RunRecord = { incidentId: string; score: number; grade: Grade; outcome: string; at: number };
@@ -24,9 +34,19 @@ export type Career = {
   unjustifiedShots: number;
   suspectsKilled: number;
   officersDown: number;
+  /** Experience points: they buy ranks (see `RANKS` in @ci/sim). */
+  xp: number;
   /** Best run per call. */
   best: Record<string, RunRecord>;
 };
+/** One line in the personnel file. */
+export type PersonnelRecord = PersonnelEntry & { at: number; incidentId: string };
+/** What the department has on file: counts, and the latest entries (newest first). */
+export type Personnel = { commendations: number; complaints: number; log: PersonnelRecord[] };
+/** Chosen cosmetics, by id (see `cosmetics.ts`). Kept on this computer only. */
+export type Cosmetics = { uniform: string; livery: string };
+export const PERSONNEL_LOG = 30;
+
 /** Room for the campaign: free-form so it can grow without a new save version. */
 export type Campaign = {
   progress: Record<string, unknown>;
@@ -35,7 +55,7 @@ export type Campaign = {
 };
 /** Player progress. Versioned so later builds can upgrade old saves instead of wiping them. */
 export type SaveData = {
-  version: 2;
+  version: 3;
   /** Created 0 = not known yet (set on the first finished call). Play time in seconds. */
   profile: { name: string; created: number; playTime: number };
   career: Career;
@@ -44,12 +64,15 @@ export type SaveData = {
   /** Newest first, at most HISTORY entries. */
   shifts: ShiftRecord[];
   campaign: Campaign;
+  personnel: Personnel;
+  cosmetics: Cosmetics;
   /** Tutorial progress by id: `rideAlong` is true once the ride-along is done or skipped; `hint.<id>` counts uses of a key hint. */
   tutorials: Record<string, boolean | number>;
 };
 
 export const HISTORY = 20;
-const KEY = 'ci-save-v2';
+const KEY = 'ci-save-v3';
+const V2_KEY = 'ci-save-v2';
 const V1_KEY = 'ci-save-v1';
 
 const emptyCareer = (): Career => ({
@@ -61,15 +84,18 @@ const emptyCareer = (): Career => ({
   unjustifiedShots: 0,
   suspectsKilled: 0,
   officersDown: 0,
+  xp: 0,
   best: {},
 });
 export const emptySave = (): SaveData => ({
-  version: 2,
+  version: 3,
   profile: { name: '', created: 0, playTime: 0 },
   career: emptyCareer(),
   history: [],
   shifts: [],
   campaign: { progress: {}, unlocked: [], flags: {} },
+  personnel: { commendations: 0, complaints: 0, log: [] },
+  cosmetics: { uniform: 'navy', livery: 'classic' },
   tutorials: {},
 });
 
@@ -88,6 +114,16 @@ const isRun = (r: unknown): r is RunRecord => {
     isGrade(o.grade) &&
     typeof o.outcome === 'string' &&
     typeof o.at === 'number'
+  );
+};
+const isRecord = (r: unknown): r is PersonnelRecord => {
+  const o = r as Partial<PersonnelRecord> | null;
+  return (
+    !!o &&
+    (o.kind === 'commendation' || o.kind === 'complaint') &&
+    typeof o.text === 'string' &&
+    typeof o.at === 'number' &&
+    typeof o.incidentId === 'string'
   );
 };
 const isShift = (r: unknown): r is ShiftRecord => {
@@ -109,6 +145,17 @@ const bestOf = (b: unknown): Record<string, RunRecord> => {
 };
 const runsOf = (h: unknown) => (Array.isArray(h) ? h : []).filter(isRun).slice(0, HISTORY);
 
+/**
+ * Starting XP for a save from before ranks: what its recent runs would have earned, and the calls
+ * older than the history at their average. Everyone starts with the progress they already made.
+ */
+export function startingXp(s: SaveData): number {
+  const runs = s.history.map((r) => baseXp(r.score, r.grade));
+  const sum = runs.reduce((a, b) => a + b, 0);
+  const older = Math.max(0, s.career.calls - runs.length);
+  return sum + (runs.length ? Math.round((sum / runs.length) * older) : 0);
+}
+
 /** A v1 save kept only run count, best per call and recent runs: carry those over. */
 function fromV1(o: Record<string, unknown>): SaveData {
   const s = emptySave();
@@ -117,6 +164,7 @@ function fromV1(o: Record<string, unknown>): SaveData {
   s.history = runsOf(o.history);
   const times = [...s.history, ...Object.values(s.career.best)].map((r) => r.at).filter((t) => t > 0);
   s.profile.created = times.length ? Math.min(...times) : 0;
+  s.career.xp = startingXp(s);
   return s;
 }
 
@@ -124,7 +172,7 @@ function fromV1(o: Record<string, unknown>): SaveData {
 export function parseSave(raw: unknown): SaveData {
   if (!isObj(raw)) return emptySave();
   if (raw.version === 1) return fromV1(raw);
-  if (raw.version !== 2) return emptySave();
+  if (raw.version !== 2 && raw.version !== 3) return emptySave();
   const p = isObj(raw.profile) ? raw.profile : {};
   const c = isObj(raw.career) ? raw.career : {};
   const camp = isObj(raw.campaign) ? raw.campaign : {};
@@ -135,8 +183,10 @@ export function parseSave(raw: unknown): SaveData {
   const tutorials: Record<string, boolean | number> = {};
   for (const [k, v] of Object.entries(isObj(raw.tutorials) ? raw.tutorials : {}))
     if (typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v) && v >= 0)) tutorials[k] = v;
-  return {
-    version: 2,
+  const per = isObj(raw.personnel) ? raw.personnel : {};
+  const cos = isObj(raw.cosmetics) ? raw.cosmetics : {};
+  const save: SaveData = {
+    version: 3,
     profile: {
       name: typeof p.name === 'string' ? p.name.slice(0, 40) : '',
       created: amount(p.created),
@@ -151,6 +201,7 @@ export function parseSave(raw: unknown): SaveData {
       unjustifiedShots: count(c.unjustifiedShots),
       suspectsKilled: count(c.suspectsKilled),
       officersDown: count(c.officersDown),
+      xp: count(c.xp),
       best: bestOf(c.best),
     },
     history: runsOf(raw.history),
@@ -162,8 +213,27 @@ export function parseSave(raw: unknown): SaveData {
       ),
       flags,
     },
+    personnel: {
+      commendations: count(per.commendations),
+      complaints: count(per.complaints),
+      log: (Array.isArray(per.log) ? per.log : []).filter(isRecord).slice(0, PERSONNEL_LOG),
+    },
+    cosmetics: {
+      uniform: typeof cos.uniform === 'string' ? cos.uniform.slice(0, 24) : 'navy',
+      livery: typeof cos.livery === 'string' ? cos.livery.slice(0, 24) : 'classic',
+    },
     tutorials,
   };
+  // A v2 save has no XP yet: start from the history it has.
+  if (raw.version === 2) save.career.xp = startingXp(save);
+  return save;
+}
+
+/** What a call earned: XP, the lines it came from, and the rank change (if any). */
+export type Gain = { xp: number; parts: [string, number][]; from: number; to: number; total: number };
+export function xpGain(before: number, r: Review): Gain {
+  const { total, parts } = reviewXp(r);
+  return { xp: total, parts, from: rankIndex(before), to: rankIndex(before + total), total: before + total };
 }
 
 /**
@@ -175,14 +245,17 @@ export function recordRun(
   run: RunRecord,
   review?: Review,
   opts: { countTime?: boolean } = {},
-): { save: SaveData; newBest: boolean } {
+): { save: SaveData; newBest: boolean; gain: Gain | null } {
   const prev = save.career.best[run.incidentId];
   const newBest = !prev || run.score > prev.score;
   const c = save.career;
   const r = review;
+  const gain = r ? xpGain(c.xp, r) : null;
+  const entries = r ? personnelEntries(r) : [];
   const extras = (o: string) => r?.extras?.filter((x) => x.outcome === o).length ?? 0;
   return {
     newBest,
+    gain,
     save: {
       ...save,
       profile: {
@@ -199,9 +272,20 @@ export function recordRun(
         unjustifiedShots: c.unjustifiedShots + (r?.unjustified ?? 0),
         suspectsKilled: c.suspectsKilled + (r?.dead ? 1 : 0) + extras('dead'),
         officersDown: c.officersDown + (r?.officerDown ? 1 : 0),
+        xp: c.xp + (gain?.xp ?? 0),
         best: newBest ? { ...c.best, [run.incidentId]: run } : c.best,
       },
       history: [run, ...save.history].slice(0, HISTORY),
+      personnel: {
+        commendations: save.personnel.commendations + entries.filter((e) => e.kind === 'commendation').length,
+        complaints: save.personnel.complaints + entries.filter((e) => e.kind === 'complaint').length,
+        log: [
+          ...entries
+            .map((e): PersonnelRecord => ({ ...e, at: run.at, incidentId: run.incidentId }))
+            .reverse(),
+          ...save.personnel.log,
+        ].slice(0, PERSONNEL_LOG),
+      },
     },
   };
 }
@@ -241,7 +325,9 @@ export const exportSave = (s: SaveData): string => JSON.stringify(s, null, 2);
 export function importSave(text: string): SaveData | null {
   try {
     const raw: unknown = JSON.parse(text);
-    return isObj(raw) && (raw.version === 1 || raw.version === 2) ? parseSave(raw) : null;
+    return isObj(raw) && (raw.version === 1 || raw.version === 2 || raw.version === 3)
+      ? parseSave(raw)
+      : null;
   } catch {
     return null;
   }
@@ -250,8 +336,10 @@ export function importSave(text: string): SaveData | null {
 /** Storage can be missing or throw (private windows, blocked storage), so every access is guarded. */
 export function loadSave(): SaveData {
   try {
-    const v2 = localStorage.getItem(KEY);
-    return parseSave(JSON.parse(v2 ?? localStorage.getItem(V1_KEY) ?? 'null'));
+    const now = localStorage.getItem(KEY);
+    return parseSave(
+      JSON.parse(now ?? localStorage.getItem(V2_KEY) ?? localStorage.getItem(V1_KEY) ?? 'null'),
+    );
   } catch {
     return emptySave();
   }
@@ -269,6 +357,7 @@ export function writeSave(s: SaveData): void {
 export function resetSave(): SaveData {
   try {
     localStorage.removeItem(V1_KEY);
+    localStorage.removeItem(V2_KEY);
   } catch {
     /* storage blocked */
   }

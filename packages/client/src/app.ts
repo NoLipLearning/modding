@@ -43,6 +43,12 @@ import {
 } from './saves';
 import type { HintId } from './hud/hints';
 import { bindSaveTools } from './ui/saveTools';
+import { bindCareer } from './ui/career';
+import type { XpShown } from './ui/xp';
+import { setLivery } from './render/car';
+import { setSleeveColor } from './render/weaponModels';
+import { setRankNow, uniformOf, wearable } from './cosmetics';
+import { rankIndex, xpProgress } from '@ci/sim';
 import type { Quality } from './quality';
 import { setSculptQuality } from './render/sculpt';
 import { stopSpeech } from './audio/speech';
@@ -106,12 +112,33 @@ export function createApp(screen: HTMLCanvasElement) {
   };
   let save = loadSave();
   const career = document.getElementById('careerLine');
+  /** Dresses the officer, sleeves and patrol car in what the player picked and has unlocked. */
+  const applyCosmetics = () => {
+    const rank = xpProgress(save.career.xp).rank;
+    setRankNow(rank);
+    const w = wearable(save.cosmetics, rank);
+    const u = uniformOf(w.uniform);
+    setLivery(w.livery);
+    setSleeveColor(u.sleeve);
+    views.setUniform(u.top, u.bottom);
+  };
+  let careerUi: { refresh(): void } | null = null;
   const showCareer = () => {
+    applyCosmetics();
+    careerUi?.refresh();
     if (!career) return;
     career.hidden = save.career.calls === 0;
     career.textContent = careerText(save, mission().incident.id);
   };
   showCareer();
+  careerUi = bindCareer(
+    () => save,
+    (kind, id) => {
+      save = { ...save, cosmetics: { ...save.cosmetics, [kind]: id } };
+      writeSave(save);
+      showCareer();
+    },
+  );
   bindSaveTools(
     () => save,
     (s) => {
@@ -131,8 +158,8 @@ export function createApp(screen: HTMLCanvasElement) {
     onExit: () => {
       mode = 'review';
       setScene('quiet');
-      if (lastShift) showShiftReport(lastShift, shiftHandlers);
-      else if (lastReview) showReview(lastReview, reviewHandlers, bestNote);
+      if (lastShift) showShiftReport(lastShift, shiftHandlers, lastGain);
+      else if (lastReview) showReview(lastReview, reviewHandlers, bestNote, lastGain);
     },
   });
   let lastWorld: World | null = null;
@@ -140,6 +167,8 @@ export function createApp(screen: HTMLCanvasElement) {
   let lastShift: Shift | null = null;
   let lastReview: Review | null = null;
   let bestNote: BestNote | undefined;
+  /** The XP the call or shift just finished paid (none for the ride-along). */
+  let lastGain: XpShown | undefined;
 
   /** The ride-along tutorial: the sergeant's scripted call, with a compliant driver and no twists. */
   const startRideAlong = () => start({ mission: RIDE_ALONG_ID, driverMode: 'comply', twists: 'none' });
@@ -289,13 +318,20 @@ export function createApp(screen: HTMLCanvasElement) {
   function finishShift(shift: Shift): void {
     play.stop();
     stopSpeech();
+    const xpBefore = save.career.xp;
     save = recordShift(save, shift, Date.now());
     writeSave(save);
     showCareer();
     lastShift = shift;
+    lastGain = {
+      xp: save.career.xp - xpBefore,
+      from: rankIndex(xpBefore),
+      to: rankIndex(save.career.xp),
+      total: save.career.xp,
+    };
     mode = 'review';
     setScene('quiet');
-    showShiftReport(shift, shiftHandlers);
+    showShiftReport(shift, shiftHandlers, lastGain);
   }
   const shiftHandlers = {
     watch: (n: number) => {
@@ -329,6 +365,7 @@ export function createApp(screen: HTMLCanvasElement) {
       // The ride-along is practice: it doesn't count toward the career or best grades.
       markRideAlong();
       bestNote = undefined;
+      lastGain = undefined;
       mode = 'review';
       setScene('quiet');
       showReview(lastReview, reviewHandlers, bestNote);
@@ -353,9 +390,10 @@ export function createApp(screen: HTMLCanvasElement) {
       prev: prevBest ? { grade: prevBest.grade, score: prevBest.score } : null,
       newBest: rec.newBest,
     };
+    lastGain = rec.gain ?? undefined;
     mode = 'review';
     setScene('quiet');
-    showReview(lastReview, reviewHandlers, bestNote);
+    showReview(lastReview, reviewHandlers, bestNote, lastGain);
   }
 
   function showVideo(rec: Recording, r: Review, me = 0): void {

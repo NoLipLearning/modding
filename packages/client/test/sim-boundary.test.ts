@@ -56,6 +56,13 @@ const ALLOWED = new Set([
   'emptyInput',
   'isFinished',
   'computeReview',
+  // Read-only career maths over a finished review: XP, ranks and personnel-file entries.
+  'RANKS',
+  'baseXp',
+  'personnelEntries',
+  'rankIndex',
+  'reviewXp',
+  'xpProgress',
   'toRecording',
   'driverSkeletonFromFrame',
   // Read-only: which suspect an event is about, for its caption, sound and wounds.

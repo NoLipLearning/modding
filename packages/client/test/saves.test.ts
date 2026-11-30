@@ -116,7 +116,7 @@ describe('saves', () => {
       history: [run(40, 900), run(88, 300)],
     };
     const s = parseSave(v1);
-    expect(s.version).toBe(2);
+    expect(s.version).toBe(3);
     expect(s.career.calls).toBe(7);
     expect(s.career.best).toEqual(v1.best);
     expect(s.history).toEqual(v1.history);

@@ -160,7 +160,8 @@ export function createVideoPlayer(d: VideoDeps) {
       e.type === 'down' ||
       e.type === 'fall' ||
       e.type === 'settled' ||
-      e.type === 'taser'
+      e.type === 'taser' ||
+      e.type === 'spray'
     )
       d.gore.applyEvent(e, (e.si ? d.views.extras[e.si - 1] : undefined) ?? d.views.driver, live);
     if (e.type === 'shot' || e.type === 'brawlHit') d.views.jolt(e);
@@ -182,6 +183,7 @@ export function createVideoPlayer(d: VideoDeps) {
         flash = Math.max(flash, 0.4);
       }
     } else if (e.type === 'taser') sfx.taser();
+    else if (e.type === 'spray') sfx.spray();
     else if (e.type === 'brawlHit') sfx.thud();
     else if (e.type === 'radio') sfx.radio(Math.min(6, e.text.length * 0.06));
     else if (e.type === 'door') {

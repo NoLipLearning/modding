@@ -4,6 +4,7 @@ import { buildInterior, hash } from './carInterior';
 import { mesh, plateTex, std } from './materials';
 import { CAR_TYPES, DOOR_PIVOT, SPEC_OF, carGeometry, type CarType } from './carShapes';
 import { doorFrontTex, doorRearTex, unitTex } from './carLivery';
+import { LIVERIES, liveryOf } from '../cosmetics';
 
 export type { CarType } from './carShapes';
 export type CarParams = {
@@ -42,11 +43,38 @@ let shared: {
   white: THREE.Material;
   bumper: THREE.Material;
   bumperP: THREE.Material;
-  decal: { front: THREE.Material; rear: THREE.Material };
 } | null = null;
+
+type LiveryMats = {
+  paint: THREE.Material;
+  door: THREE.Material;
+  decal: { front: THREE.Material; rear: THREE.Material };
+};
+/** The patrol car's paint and door pictures per livery, built once each (when picked, in the menu). */
+const liveries = new Map<string, LiveryMats>();
+let activeLivery = 'classic';
+function liveryMats(id: string): LiveryMats {
+  let m = liveries.get(id);
+  if (!m) {
+    const l = liveryOf(id);
+    const decal = (map: THREE.Texture) =>
+      toonUnique({ map, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    m = {
+      paint: std(l.paint, 0.32, 0.55),
+      door: std(l.door, 0.35, 0.4),
+      decal: { front: decal(doorFrontTex(l)), rear: decal(doorRearTex(l)) },
+    };
+    liveries.set(id, m);
+  }
+  return m;
+}
+/** Picks the patrol car livery for cars built from now on (the car views rebuild on a change). */
+export function setLivery(id: string): void {
+  activeLivery = LIVERIES.some((l) => l.id === id) ? id : 'classic';
+  liveryMats(activeLivery);
+}
+export const currentLivery = (): string => activeLivery;
 function mats() {
-  const decal = (map: THREE.Texture) =>
-    toonUnique({ map, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   shared ??= {
     trim: std(0x1c1e23, 0.7),
     dark: std(0x07080a, 0.9),
@@ -67,7 +95,6 @@ function mats() {
     white: std(0xf2f3f6, 0.35, 0.4),
     bumper: std(0x2b2d33, 0.6, 0.2),
     bumperP: std(0x15161a, 0.6, 0.2),
-    decal: { front: decal(doorFrontTex()), rear: decal(doorRearTex()) },
   };
   return shared;
 }
@@ -132,7 +159,8 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
   const sh = mats();
   const plate = p.plate ?? 'HC-0000';
   const type: CarType = p.police ? 'sedan' : (p.type ?? carTypeFor(plate, p.color));
-  const paint = std(p.color, 0.32, 0.55);
+  const lv = p.police ? liveryMats(activeLivery) : null;
+  const paint = lv ? lv.paint : std(p.color, 0.32, 0.55);
   const head = toonUnique({
     color: 0x222222,
     emissive: 0xfff2d8,
@@ -145,7 +173,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
   });
   const red = p.police ? toonUnique({ color: 0x330000, emissive: 0xff1010, emissiveIntensity: 0 }) : null;
   const blue = p.police ? toonUnique({ color: 0x000033, emissive: 0x1a40ff, emissiveIntensity: 0 }) : null;
-  const door = p.police ? sh.white : paint;
+  const door = lv ? lv.door : paint;
   const bySide = (k: string): THREE.Material | null => {
     switch (k) {
       case 'paint':
@@ -153,7 +181,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
       case 'door':
         return door;
       case 'sill':
-        return p.police ? sh.white : sh.trim;
+        return lv ? lv.door : sh.trim;
       case 'bumper':
         return p.police ? sh.bumperP : sh.bumper;
       case 'head':
@@ -190,10 +218,10 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
     // Door lettering, and the unit number on the roof and the trunk.
     const sx = [-1, 1] as const;
     for (const s of sx) {
-      if (s < 0) decalPlane(1.02, 0.51, sh.decal.front, -0.951, 0.66, DOOR_PIVOT.z - 0.575, g, -Math.PI / 2);
+      if (s < 0) decalPlane(1.02, 0.51, lv!.decal.front, -0.951, 0.66, DOOR_PIVOT.z - 0.575, g, -Math.PI / 2);
       else if (!p.door)
-        decalPlane(1.02, 0.51, sh.decal.front, 0.951, 0.66, DOOR_PIVOT.z - 0.575, g, Math.PI / 2);
-      decalPlane(0.9, 0.45, sh.decal.rear, s * 0.951, 0.66, -0.81, g, (s * Math.PI) / 2);
+        decalPlane(1.02, 0.51, lv!.decal.front, 0.951, 0.66, DOOR_PIVOT.z - 0.575, g, Math.PI / 2);
+      decalPlane(0.9, 0.45, lv!.decal.rear, s * 0.951, 0.66, -0.81, g, (s * Math.PI) / 2);
     }
     const unit = String(parseInt(/\d+/.exec(plate)?.[0] ?? '12', 10) || 12);
     const um = unitMat(unit);
@@ -212,7 +240,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
     pivot.position.copy(DOOR_PIVOT);
     g.add(pivot);
     addParts(pivot, geo.door, (k) => (k === 'door' ? door : k === 'glassDoor' ? sh.glass : bySide(k)));
-    if (p.police) decalPlane(1.02, 0.51, sh.decal.front, 0.0305, 0.04, -0.575, pivot, Math.PI / 2);
+    if (p.police) decalPlane(1.02, 0.51, lv!.decal.front, 0.0305, 0.04, -0.575, pivot, Math.PI / 2);
     view.door = pivot;
   }
   if (type === 'pickup') {
