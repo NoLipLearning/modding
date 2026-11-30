@@ -7,6 +7,7 @@ import {
   getBuilt,
   meshGrid,
   SEGMENTS,
+  Slot,
   setSculptQuality,
   variantFor,
   type Grid,
@@ -142,5 +143,37 @@ describe('carving', () => {
       body.heal();
     }
     console.log('carve timings:', times.join(', '));
+  });
+});
+
+describe('faces', () => {
+  const headSeg = SEGMENTS.find((s) => s.name === 'neck')!;
+  const count = (q: 'high' | 'low', slot: number) => {
+    const m = getBuilt(headSeg, variantFor(look), q).mesh;
+    let n = 0;
+    for (let v = 0; v < m.vertexCount; v++) if (m.slots[v * 3] === slot) n++;
+    return n;
+  };
+  it('eyes, brows and mouth show at both qualities', () => {
+    for (const q of ['high', 'low'] as const) {
+      expect(count(q, Slot.eyeWhite), `${q} whites`).toBeGreaterThan(6);
+      expect(count(q, Slot.pupil) + count(q, Slot.iris), `${q} iris`).toBeGreaterThan(2);
+      expect(count(q, Slot.brow), `${q} brows`).toBeGreaterThan(3);
+      expect(count(q, Slot.mouth), `${q} mouth`).toBeGreaterThan(2);
+    }
+  });
+  it('gives a longer neck: the chin clears the shoulders', () => {
+    const m = getBuilt(
+      headSeg,
+      { ...variantFor(look), hair: 'bald', beard: false, stache: false },
+      'high',
+    ).mesh;
+    // Neck pivot is at rig y 1.65; the chin must sit well above the shoulder line (about y 1.64).
+    let chin = 9;
+    for (let v = 0; v < m.vertexCount; v++) {
+      const z = m.position[v * 3 + 2]!;
+      if (z > 0.085) chin = Math.min(chin, m.position[v * 3 + 1]!);
+    }
+    expect(chin + 1.65).toBeGreaterThan(1.69);
   });
 });

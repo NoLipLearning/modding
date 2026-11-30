@@ -5,6 +5,7 @@ import type { SimEvent } from '@ci/shared';
 import type { HumanView } from './humanView';
 import { createLumps } from './lumps';
 import { hash32 } from './sculpt/sdf';
+import { HEAD_EYE_Y } from './sculpt/anatomy';
 
 export type Gore = {
   reset(): void;
@@ -36,6 +37,20 @@ function exitPoint(
   const disc = b * b - (pc.lengthSq() - part.r * part.r);
   const t = disc > 0 ? -b + Math.sqrt(disc) : part.r * 2;
   return p.clone().addScaledVector(d, Math.max(part.r * 0.6, t));
+}
+
+/**
+ * A round that lands on the eyes would carve them out and look wrong; slide it to the brow, the
+ * forehead or the cheek instead (above or below the eye line, the way it was aimed). Deterministic.
+ * `p` is in the neck pivot's space, `dir` the shot's heading there.
+ */
+function spareEyes(p: THREE.Vector3, dir: THREE.Vector3, seed: number): void {
+  const ey = p.y - HEAD_EYE_Y;
+  const front = p.z > 0.04 && dir.z < 0.3;
+  if (!front || Math.abs(ey) > 0.052 || Math.abs(p.x) < 0.012 || Math.abs(p.x) > 0.09) return;
+  // Mostly toward the temple and cheekbone so the eyes stay whole.
+  p.y = HEAD_EYE_Y + (ey >= 0 ? 0.075 : -0.075);
+  p.x += Math.sign(p.x || 1) * 0.015 * ((seed & 3) / 3);
 }
 
 export function createGore(scene: THREE.Scene, amount: () => number): Gore {
@@ -214,6 +229,7 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
             // where it comes out. The capsule that was hit is rougher than the sculpt, so find the
             // real skin along the shot and dig there.
             const seed = hash32(e.t, e.hit.part);
+            if (head) spareEyes(entry, dir, seed);
             const hit = driver.probe(spec.pivot, entry.clone().addScaledVector(dir, -0.08), dir, 0.8);
             const rin = head ? 0.03 : 0.027;
             const rout = head ? 0.045 : 0.042;

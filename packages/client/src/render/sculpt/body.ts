@@ -216,11 +216,20 @@ export function lookSeed(c: SculptColors): number {
 export function variantFor(c: SculptColors): Variant {
   const seed = lookSeed(c);
   const officer = !!c.vest;
+  const pick = <T>(list: readonly T[], salt: number): T =>
+    list[(((seed >>> salt) ^ (seed >>> 3)) >>> 0) % list.length]!;
+  const hair = officer
+    ? pick(['buzz', 'buzz', 'short', 'cap', 'cap'] as const, 5)
+    : pick(['short', 'long', 'buzz', 'cap', 'bald', 'bun', 'curly', 'short'] as const, 2);
+  const beard = !officer && (seed >> 3) % 3 === 0 && hair !== 'cap';
   return {
     vest: officer,
     longSleeves: officer,
-    hair: officer ? 'buzz' : (['short', 'long', 'buzz', 'cap'] as const)[seed % 4]!,
-    beard: !officer && (seed >> 3) % 3 === 0,
+    hair,
+    beard,
+    stache: !beard && (seed >> 7) % (officer ? 3 : 6) === 0,
+    belly: pick([0, 1, 1, 2] as const, 9),
+    shirt: officer ? 0 : pick([0, 0, 1, 2] as const, 11),
   };
 }
 

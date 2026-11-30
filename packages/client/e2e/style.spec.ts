@@ -143,3 +143,97 @@ test('hands and weapons', async ({ page, errors }) => {
   await shot('pistol-reload');
   void errors;
 });
+
+/** People close up, officer full body and a civilian at mid range (test-results/people-*.png). */
+test('people shots', async ({ page, errors }) => {
+  test.slow();
+  await openGame(page);
+  const aimAt = (
+    who: 'driver' | 'officer1' | 'civ',
+    dist: number,
+    height: number,
+    side: number,
+    fromBehind = false,
+  ) =>
+    page.evaluate(
+      ([who, d, h, s, behind]) => {
+        const ci = window.__ci;
+        const w = ci.world() as unknown as W & {
+          officers: { pos: V }[];
+          civilians: { pos: V }[];
+        };
+        const t =
+          who === 'driver' ? w.driver.pos : who === 'officer1' ? w.officers[1]!.pos : w.civilians[0]!.pos;
+        w.officer.pos.x = t.x + s;
+        w.officer.pos.z = t.z + (behind ? -d : d);
+        const dx = t.x - w.officer.pos.x;
+        const dz = t.z - w.officer.pos.z;
+        ci.input({ yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(h - 1.38, Math.hypot(dx, dz)) });
+        ci.advance(0.35);
+      },
+      [who, dist, height, side, fromBehind] as const,
+    );
+  const shot = async (name: string, hide = false) => {
+    if (hide) await page.keyboard.press('Tab'); // each new call shows the controls list again: hide it
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `test-results/people-${name}.png` });
+  };
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    ci.start({ seed: 3, mission: 'traffic-stop', driverMode: 'fight' });
+    const w = ci.world() as unknown as W & {
+      officer: { hp: number; fl?: boolean };
+      driver: { beatAt: number };
+    };
+    w.officer.hp = 100000;
+    w.driver.exitAt = 0;
+    for (let i = 0; i < 100 && w.driver.state !== 'standing'; i++) ci.advance(0.1);
+    w.driver.beatAt = ci.world().t + 1000;
+    if (w.officer.fl) {
+      ci.input({ flashlightToggle: true });
+      ci.advance(1 / 30);
+      ci.input({});
+    }
+  });
+  await aimAt('driver', 1.1, 1.68, 0.1);
+  await shot('face-close', true);
+  await aimAt('driver', 3.2, 1.6, 0.4);
+  await shot('face-mid');
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    ci.start({ seed: 3, mission: 'traffic-stop', driverMode: 'comply', officers: ['Reyes'] });
+    ci.advance(0.5);
+  });
+  await aimAt('officer1', 2.6, 1.0, 0.7);
+  await shot('officer', true);
+  await aimAt('officer1', 2.2, 1.0, -0.5, true);
+  await shot('officer-back');
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    ci.start({
+      seed: 1,
+      driverMode: 'comply',
+      levelId: 'apartment',
+      suspectAt: 'suspectStart',
+      civilians: [
+        {
+          id: 'neighbor',
+          name: 'Neighbor',
+          start: 'neighborStart',
+          exit: 'hallExit',
+          odds: { calm: 1 },
+          asHappened: 'calm' as const,
+        },
+      ],
+    });
+    ci.advance(0.5);
+    const w = ci.world() as unknown as W & { civilians: { pos: V }[] };
+    const c = w.civilians[0]!;
+    const dx = c.pos.x - w.officer.pos.x;
+    const dz = c.pos.z - w.officer.pos.z;
+    ci.input({ yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(1.2 - 1.38, Math.hypot(dx, dz)) });
+    ci.advance(0.3);
+  });
+  await shot('civilian', true);
+  void errors;
+});

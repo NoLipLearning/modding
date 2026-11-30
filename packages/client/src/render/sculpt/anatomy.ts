@@ -8,8 +8,19 @@ import { cone, ell, rbox, smin, sph } from './sdf';
  * no gap opens when a joint bends. The head, torso and legs were tuned in a 1.83 m mockup and are
  * mapped onto the rig's proportions below.
  */
-export type HairStyle = 'short' | 'long' | 'buzz' | 'cap';
-export type Variant = { vest: boolean; longSleeves: boolean; hair: HairStyle; beard: boolean };
+export type HairStyle = 'short' | 'long' | 'buzz' | 'cap' | 'bald' | 'bun' | 'curly';
+export type Variant = {
+  vest: boolean;
+  longSleeves: boolean;
+  hair: HairStyle;
+  beard: boolean;
+  /** A moustache without the beard. */
+  stache: boolean;
+  /** 0 lean, 1 average, 2 round belly. */
+  belly: 0 | 1 | 2;
+  /** Shirt: 0 plain, 1 striped, 2 zip jacket. */
+  shirt: 0 | 1 | 2;
+};
 
 export type SegmentName =
   | 'hips'
@@ -47,51 +58,66 @@ export type SegmentDef = {
 
 // ---- head ------------------------------------------------------------------------------------
 
-const HK = 1.1; // rig head is about 10% bigger than the mockup head
+const HK = 1.06; // rig head is a little bigger than the mockup head (chunky, toy-like proportions)
+/** How far the head sits above where the 1.96 m mockup mapping put it: a real neck shows now. */
+const HEAD_UP = 0.04;
+/** Head centre, eye line and brow line in the neck pivot's space (rig units; the neck pivot is at y 1.65). */
+export const HEAD_CENTER_Y = 1.82 + HEAD_UP - 1.65;
+export const HEAD_EYE_Y = HEAD_CENTER_Y - 0.003 * HK;
+const EYE_X = 0.042;
+const EYE_Y = 1.7;
 
 function headSdf(x: number, y: number, z: number, v: Variant): number {
   // Rig space to mockup space (uniform scale about the head centre).
   const mx = x / HK;
-  const my = 1.7 + (y - 1.82) / HK;
+  const my = 1.7 + (y - 1.82 - HEAD_UP) / HK;
   const mz = -0.004 + (z - 0.01) / HK;
   const ax = Math.abs(mx);
   let head = smin(
-    ell(mx, my, mz, 0, 1.7, -0.004, 0.096, 0.112, 0.106),
-    ell(mx, my, mz, 0, 1.618, 0.024, 0.074, 0.058, 0.08),
+    ell(mx, my, mz, 0, 1.7, -0.004, 0.098, 0.112, 0.106),
+    ell(mx, my, mz, 0, 1.618, 0.026, 0.078, 0.06, 0.082),
     0.045,
   );
-  head = smin(head, cone(mx, my, mz, 0, 1.698, 0.098, 0, 1.648, 0.124, 0.012, 0.019), 0.014); // nose
-  head = smin(head, cone(ax, my, mz, 0.012, 1.722, 0.094, 0.066, 1.718, 0.084, 0.014, 0.011), 0.012); // brow ridge
-  head = smin(head, sph(ax, my, mz, 0.05, 1.66, 0.08, 0.022), 0.02); // cheeks
-  head = Math.max(head, -sph(ax, my, mz, 0.038, 1.697, 0.115, 0.017)); // shallow eye socket
-  head = smin(head, ell(ax, my, mz, 0.097, 1.682, -0.006, 0.016, 0.033, 0.024), 0.008); // ears
+  head = smin(head, cone(mx, my, mz, 0, 1.702, 0.098, 0, 1.65, 0.128, 0.015, 0.026), 0.016); // nose
+  head = smin(head, cone(ax, my, mz, 0.01, 1.74, 0.1, 0.075, 1.736, 0.086, 0.023, 0.018), 0.014); // brow ridge
+  head = smin(head, sph(ax, my, mz, 0.052, 1.662, 0.082, 0.024), 0.02); // cheeks
+  head = smin(head, sph(ax, my, mz, EYE_X, EYE_Y, 0.086, 0.03), 0.008); // eyeballs
+  head = smin(head, ell(ax, my, mz, 0, 1.614, 0.1, 0.03, 0.009, 0.013), 0.007); // upper lip
+  head = smin(head, ell(ax, my, mz, 0, 1.596, 0.098, 0.026, 0.01, 0.014), 0.007); // lower lip
+  head = smin(head, ell(ax, my, mz, 0.1, 1.682, -0.006, 0.016, 0.033, 0.024), 0.008); // ears
 
   // Hair, hat and beard share the head's frame.
   let hair = 1e9;
-  const cut = -(my - 1.735 + Math.max(0, mz) * 0.25) - (mz < 0.045 ? 0.06 : 0) - (mz < -0.02 ? 0.06 : 0);
-  if (v.hair === 'short' || v.hair === 'long')
-    hair = Math.max(ell(mx, my, mz, 0, 1.722, -0.016, 0.106, 0.112, 0.118), cut);
-  else if (v.hair === 'buzz') hair = Math.max(ell(mx, my, mz, 0, 1.706, -0.006, 0.102, 0.118, 0.112), cut);
-  if (v.hair === 'long') hair = Math.min(hair, ell(mx, my, mz, 0, 1.655, -0.072, 0.098, 0.092, 0.05));
+  // A clear hairline: low at the temples and the back, high over the forehead.
+  const line = 1.758 - ax * ax * 7;
+  const cut = -(my - line) - (mz < 0.045 ? 0.06 : 0) - (mz < -0.02 ? 0.06 : 0);
+  if (v.hair === 'short' || v.hair === 'long' || v.hair === 'bun')
+    hair = Math.max(ell(mx, my, mz, 0, 1.724, -0.016, 0.108, 0.112, 0.12), cut);
+  else if (v.hair === 'buzz') hair = Math.max(ell(mx, my, mz, 0, 1.708, -0.006, 0.103, 0.118, 0.113), cut);
+  else if (v.hair === 'curly') hair = Math.max(ell(mx, my, mz, 0, 1.742, -0.02, 0.124, 0.124, 0.128), cut);
+  if (v.hair === 'long') hair = Math.min(hair, ell(mx, my, mz, 0, 1.655, -0.072, 0.1, 0.092, 0.05));
+  if (v.hair === 'bun') hair = Math.min(hair, sph(mx, my, mz, 0, 1.838, -0.07, 0.046));
   let hat = 1e9;
   if (v.hair === 'cap') {
     hat = Math.min(
-      Math.max(ell(mx, my, mz, 0, 1.722, -0.01, 0.108, 0.118, 0.12), -(my - 1.738)),
-      rbox(mx, my, mz, 0, 1.742, 0.118, 0.066, 0.004, 0.058, 0.003),
+      Math.max(ell(mx, my, mz, 0, 1.724, -0.01, 0.11, 0.118, 0.122), -(my - 1.748)),
+      rbox(mx, my, mz, 0, 1.752, 0.12, 0.068, 0.005, 0.06, 0.004),
     );
   }
   let beard = 1e9;
   if (v.beard) {
     beard = Math.max(
       Math.min(
-        ell(ax, my, mz, 0, 1.598, 0.045, 0.08, 0.056, 0.07),
-        cone(ax, my, mz, 0.004, 1.633, 0.105, 0.034, 1.628, 0.094, 0.009, 0.007), // moustache
+        ell(ax, my, mz, 0, 1.598, 0.047, 0.082, 0.056, 0.072),
+        cone(ax, my, mz, 0.004, 1.634, 0.106, 0.036, 1.629, 0.096, 0.01, 0.008), // moustache
       ),
-      -ell(ax, my, mz, 0, 1.612, 0.1, 0.03, 0.013, 0.04), // the mouth stays bare
+      -ell(ax, my, mz, 0, 1.606, 0.1, 0.034, 0.016, 0.04), // the mouth stays bare
     );
+  } else if (v.stache) {
+    beard = cone(ax, my, mz, 0.004, 1.634, 0.107, 0.04, 1.627, 0.096, 0.011, 0.009);
   }
-  // Neck (native rig space).
-  const neck = cone(x, y, z, 0, 1.58, -0.012, 0, 1.7, -0.005, 0.058, 0.05);
+  // Neck (native rig space): long enough to show above the collar.
+  const neck = cone(x, y, z, 0, 1.56, -0.012, 0, 1.78, -0.005, 0.064, 0.057);
 
   const dHead = head * HK;
   const skin = smin(dHead, neck, 0.035);
@@ -106,23 +132,25 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
   if (dHat <= dHair && dHat <= dBeard && dHat < skin) out.slot = Slot.hat;
   else if (dHair < skin && dHair <= dBeard) out.slot = mz > 0.06 && my < 1.74 ? Slot.hairDim : Slot.hair;
   else if (dBeard < skin) out.slot = Slot.hair;
-  else if (neck < dHead) out.slot = y > 1.625 ? Slot.skin : Slot.topDark;
+  else if (neck < dHead) out.slot = y > 1.6 ? Slot.skin : Slot.topDark;
   else {
     out.slot = Slot.skin;
     if (mz > 0.06) {
-      const ex = ax - 0.038;
-      const ey = my - 1.697;
-      if ((ex * ex) / (0.021 * 0.021) + (ey * ey) / (0.011 * 0.011) < 1)
-        out.slot =
-          Math.abs(ex) < 0.0095
-            ? Math.abs(ex) < 0.004 && Math.abs(ey) < 0.004
-              ? Slot.pupil
-              : Slot.iris
-            : Slot.eyeWhite;
-      else if (Math.abs(my - 1.714) < 0.004 && ax > 0.016 && ax < 0.062) out.slot = Slot.lid;
-      else if (mz > 0.07 && Math.abs(my - 1.733) < 0.007 && ax > 0.014 && ax < 0.068) out.slot = Slot.hair;
-      else if (mz > 0.07 && ax < 0.032 && Math.abs(my - 1.612) < 0.008) out.slot = Slot.lip;
-      else if (mz > 0.07 && ax < 0.026 && Math.abs(my - 1.6045) < 0.003) out.slot = Slot.lipLine;
+      const ex = ax - EYE_X;
+      const ey = my - EYE_Y;
+      const e = (ex * ex) / (0.0295 * 0.0295) + (ey * ey) / (0.0215 * 0.0215);
+      const browY = 1.749 - (0.07 - ax) * 0.16; // inner ends lower: a mild, slightly stern slant
+      if (e < 1) {
+        const r2 = ex * ex + ey * ey;
+        out.slot = r2 < 0.0078 * 0.0078 ? Slot.pupil : r2 < 0.0148 * 0.0148 ? Slot.iris : Slot.eyeWhite;
+      } else if (e < 1.75)
+        out.slot = Slot.lid; // dark ring: lashes and shadow round the eye
+      else if (Math.abs(my - browY) < 0.0125 && ax > 0.006 && ax < 0.086) out.slot = Slot.brow;
+      else if (mz > 0.07 && ax > 0.004 && ax < 0.017 && Math.abs(my - 1.648) < 0.0065)
+        out.slot = Slot.lid; // nostrils
+      else if (mz > 0.07 && ax < 0.038 && Math.abs(my - (1.606 + ax * ax * 3.2)) < 0.0075)
+        out.slot = Slot.mouth;
+      else if (mz > 0.07 && ax < 0.026 && Math.abs(my - 1.604) < 0.0095) out.slot = Slot.lip;
     }
   }
   return d;
@@ -132,12 +160,13 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
 
 function spineSdf(x: number, y: number, z: number, v: Variant): number {
   const ax = Math.abs(x);
+  const b = v.belly;
   let t = smin(
     rbox(x, y, z, 0, 1.44, 0, 0.215, 0.15, 0.125, 0.09),
-    rbox(x, y, z, 0, 1.17, 0, 0.165, 0.13, 0.105, 0.075),
+    rbox(x, y, z, 0, 1.17, 0.012 * b, 0.165 + 0.014 * b, 0.13, 0.105 + 0.026 * b, 0.075),
     0.08,
   );
-  t = smin(t, cone(ax, y, z, 0.035, 1.6, -0.015, 0.2, 1.57, -0.01, 0.06, 0.052), 0.06); // traps
+  t = smin(t, cone(ax, y, z, 0.035, 1.575, -0.015, 0.2, 1.55, -0.01, 0.06, 0.052), 0.06); // traps
   if (v.vest) {
     const vd = rbox(x, y, z, 0, 1.41, 0, 0.225, 0.19, 0.14, 0.075);
     if (vd < t) {
@@ -145,13 +174,22 @@ function spineSdf(x: number, y: number, z: number, v: Variant): number {
       return vd;
     }
   }
-  out.slot = y > 1.6 && ax < 0.075 ? Slot.topRing : Slot.top; // crew collar ring
+  if (y > 1.585 && ax < 0.078)
+    out.slot = Slot.topRing; // crew collar ring
+  else if (v.shirt === 1 && z > -0.1 && Math.floor((y + 1) * 14) % 2 === 0 && y > 1.1 && y < 1.55)
+    out.slot = Slot.topRing; // stripes
+  else if (v.shirt === 2 && z > 0 && ax < 0.008 && y < 1.585)
+    out.slot = Slot.topDark; // zip
+  else if (v.shirt === 2 && y < 1.1)
+    out.slot = Slot.topDark; // jacket hem
+  else out.slot = Slot.top;
   return t;
 }
 
-function hipsSdf(x: number, y: number, z: number): number {
-  const pelvis = rbox(x, y, z, 0, 0.995, 0, 0.175, 0.09, 0.112, 0.07);
-  const belt = rbox(x, y, z, 0, 1.06, 0, 0.185, 0.026, 0.118, 0.02);
+function hipsSdf(x: number, y: number, z: number, v: Variant): number {
+  const b = v.belly;
+  const pelvis = rbox(x, y, z, 0, 0.995, 0.01 * b, 0.175 + 0.008 * b, 0.09, 0.112 + 0.022 * b, 0.07);
+  const belt = rbox(x, y, z, 0, 1.06, 0.012 * b, 0.185 + 0.01 * b, 0.026, 0.118 + 0.026 * b, 0.02);
   if (belt < pelvis && y > 1.03) {
     out.slot = z > 0.1 && Math.abs(x) < 0.03 ? Slot.buckle : Slot.belt;
     return belt;
@@ -277,28 +315,28 @@ export const SEGMENTS: readonly SegmentDef[] = [
     name: 'hips',
     origin: [0, 0.97, 0],
     side: 1,
-    box: [-0.2, 0.2, -0.15, 0.12, -0.14, 0.14],
+    box: [-0.22, 0.22, -0.15, 0.12, -0.15, 0.2],
     head: false,
     sample: at(hipsSdf, [0, 0.97, 0]),
-    variantKey: none,
+    variantKey: (v) => `${v.belly}`,
   },
   {
     name: 'spine',
     origin: [0, 1.05, 0],
     side: 1,
-    box: [-0.25, 0.25, -0.12, 0.64, -0.17, 0.17],
+    box: [-0.26, 0.26, -0.12, 0.64, -0.17, 0.2],
     head: false,
     sample: at(spineSdf, [0, 1.05, 0]),
-    variantKey: (v) => (v.vest ? 'v' : ''),
+    variantKey: (v) => `${v.vest ? 'v' : ''}${v.belly}${v.vest ? 0 : v.shirt}`,
   },
   {
     name: 'neck',
     origin: [0, 1.65, 0],
     side: 1,
-    box: [-0.14, 0.14, -0.11, 0.35, -0.17, 0.2],
+    box: [-0.16, 0.16, -0.11, 0.42, -0.2, 0.2],
     head: true,
     sample: at(headSdf, [0, 1.65, 0]),
-    variantKey: (v) => `${v.hair}${v.beard ? 'b' : ''}`,
+    variantKey: (v) => `${v.hair}${v.beard ? 'b' : v.stache ? 's' : ''}`,
   },
   ...limbs(
     { box: [-0.09, 0.09, -0.34, 0.09, -0.09, 0.09], head: false, sample: shoulderSdf, variantKey: arm },
