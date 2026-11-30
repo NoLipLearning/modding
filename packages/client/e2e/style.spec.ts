@@ -95,6 +95,71 @@ test('style shots', async ({ page, errors }) => {
   void errors;
 });
 
+/** The cars: the patrol car (front three-quarter and the door lettering), a stopped car and a street. */
+test('cars', async ({ page, errors }) => {
+  test.slow();
+  await openGame(page);
+  const shot = async (name: string, hide = false) => {
+    if (hide) await page.keyboard.press('Tab'); // each new call shows the controls list again: hide it
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `test-results/style-cars-${name}.png` });
+  };
+  /** Stands the officer at (x, z) looking at (tx, th, tz). */
+  const look = (from: [number, number], to: [number, number, number], standing = false) =>
+    page.evaluate(
+      ([from, to, standing]) => {
+        const ci = window.__ci;
+        const w = ci.world() as unknown as W;
+        w.officer.pos.x = from[0];
+        w.officer.pos.z = from[1];
+        const dx = to[0] - from[0];
+        const dz = to[2] - from[1];
+        ci.input({ yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(to[1] - 1.38, Math.hypot(dx, dz)) });
+        ci.advance(standing ? 0.6 : 0.4);
+      },
+      [from, to, standing] as const,
+    );
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    ci.start({ seed: 5, mission: 'traffic-stop', driverMode: 'comply' });
+    const w = ci.world() as unknown as W;
+    w.driver.exitAt = 999;
+    ci.advance(0.5);
+  });
+  await look([-1.4, 1.2], [-4.4, 0.9, -2.4]);
+  await shot('patrol-front', true);
+  await look([-0.2, -5.6], [-4.4, 0.75, -3.0]);
+  await shot('patrol-side');
+  await look([-9.5, -9], [-6, 0.9, 6]);
+  await shot('street');
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    ci.start({ seed: 5, mission: 'traffic-stop', driverMode: 'comply' });
+    const w = ci.world() as unknown as W;
+    w.driver.exitAt = 0;
+    for (let i = 0; i < 100 && w.driver.state !== 'standing'; i++) ci.advance(0.1);
+  });
+  await look([-0.6, 11.5], [-4.6, 0.95, 7.2], true);
+  await shot('stop', true);
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    ci.start({
+      seed: 3,
+      mission: 'traffic-stop',
+      levelId: 'neighborhood',
+      site: 'main-st-north',
+      driverMode: 'comply',
+      car: true,
+    });
+    ci.advance(0.3);
+  });
+  await look([-1.5, 62], [3, 0.9, 82]);
+  await shot('street-two', true);
+  await look([-49.2, -26], [-52.9, 0.95, -21]);
+  await shot('pickup');
+  void errors;
+});
+
 /** The chest-cam hands and weapons (saved to test-results/hands-*.png for review). */
 test('hands and weapons', async ({ page, errors }) => {
   test.slow();
