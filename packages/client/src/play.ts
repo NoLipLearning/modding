@@ -481,7 +481,17 @@ export function createPlay(d: PlayDeps) {
         up.set(0, 1, 0).applyQuaternion(cam.quaternion);
         tickAcoustics(w, cam.position);
         setListener(cam.position, fwd, up);
-        chest.set(own.alive ? own.weapon : 0, own.aimBlend, own.recoil, r.bobX * 0.6, r.bobY, own.fl);
+        const rd = w.officer.reloadUntil - w.t;
+        const rt = own.weapon === 2 ? w.equipment.taser.reloadTime : w.equipment.pistol.reloadTime;
+        chest.set(
+          own.alive ? own.weapon : 0,
+          own.aimBlend,
+          own.recoil,
+          r.bobX * 0.6,
+          r.bobY,
+          own.fl,
+          rd > 0 ? 1 - rd / rt : 0,
+        );
         if (camOff) chest.camOff(camOff.lower, camOff.reach, camOff.press);
         const prevPhase = stepPhase;
         stepPhase += Math.hypot(w.officer.vel.x, w.officer.vel.z) * dt * 2.3;

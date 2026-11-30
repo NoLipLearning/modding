@@ -1,3 +1,4 @@
+import { buildWorldPistol } from './weaponModels';
 import * as THREE from 'three';
 import { toonUnique } from './style';
 import { BODY_SCALE, type Joint, type JointName, type Skeleton } from '@ci/sim';
@@ -176,10 +177,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   );
 
   const bodyMeshes = meshes.slice();
-  const gm = std(0x101114, 0.45, 0.6);
   const gun = group(R.hand, 0, 0, 0);
-  part(new THREE.BoxGeometry(0.03, 0.17, 0.045), gm, gun, 0, -0.1, 0.03);
-  part(new THREE.BoxGeometry(0.028, 0.05, 0.1), gm, gun, 0, -0.02, -0.01);
+  gun.add(buildWorldPistol());
   gun.visible = false;
   const knife = group(R.hand, 0, 0, 0);
   part(new THREE.BoxGeometry(0.026, 0.11, 0.032), std(0x1a1410, 0.7, 0), knife, 0, -0.07, 0.03);

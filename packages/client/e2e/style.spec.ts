@@ -94,3 +94,52 @@ test('style shots', async ({ page, errors }) => {
   await shot('patrol');
   void errors;
 });
+
+/** The chest-cam hands and weapons (saved to test-results/hands-*.png for review). */
+test('hands and weapons', async ({ page, errors }) => {
+  test.slow();
+  await openGame(page);
+  const prep = (weapon: number, aim: boolean) =>
+    page.evaluate(
+      ([weapon, aim]) => {
+        const ci = window.__ci;
+        ci.start({ seed: 5, mission: 'traffic-stop', driverMode: 'comply' });
+        const w = ci.world() as unknown as W;
+        w.driver.exitAt = 0;
+        for (let i = 0; i < 100 && w.driver.state !== 'standing'; i++) ci.advance(0.1);
+        const d = w.driver.pos;
+        w.officer.pos.x = d.x + 0.4;
+        w.officer.pos.z = d.z + 3;
+        w.officer.weapon = weapon as number;
+        const dx = d.x - w.officer.pos.x;
+        const dz = d.z - w.officer.pos.z;
+        ci.input({ yaw: Math.atan2(-dx, -dz), pitch: -0.05, aim: aim as boolean });
+        ci.advance(1);
+      },
+      [weapon, aim] as const,
+    );
+  const shot = async (name: string) => {
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: `test-results/hands-${name}.png` });
+  };
+  await prep(1, true);
+  await shot('pistol-aim');
+  await prep(1, false);
+  await shot('pistol-low');
+  await prep(2, true);
+  await shot('taser-aim');
+  await prep(1, true);
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    const w = ci.world() as unknown as W & { officer: { ammo: number } };
+    w.officer.ammo = 6;
+    const look = { yaw: w.officer.yaw ?? 0, pitch: -0.05, aim: true };
+    ci.input({ ...look, reload: true });
+    ci.advance(0.1);
+    ci.input(look);
+    ci.advance(0.4);
+  });
+  await shot('pistol-reload');
+  void errors;
+});
