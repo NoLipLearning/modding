@@ -444,7 +444,11 @@ export function backupInput(world: World, o: Officer): PlayerInput {
   const meCuffing = humanOfficers(world).some(
     (x) => x.cuffProg > 0 || (x.alive && dist2d(x.pos, d.pos) < 1.6),
   );
-  const cuffable = d.state === 'prone' || d.state === 'kneeling' || (d.state === 'tased' && d.t > 1);
+  const cuffable =
+    d.state === 'prone' ||
+    d.state === 'kneeling' ||
+    d.state === 'struggling' ||
+    (d.state === 'tased' && d.t > 1);
 
   if (threat) {
     // Gun up on a deadly threat; shoot only when he is shooting, or a knife is closing on someone.

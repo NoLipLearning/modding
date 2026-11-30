@@ -40,6 +40,8 @@ const ORDERS: Record<DriverState, OrderId[]> = {
   prone: ['behind', 'hands'],
   flee: ['stop', 'ground'],
   tased: ['behind'],
+  struggling: ['ground', 'behind'],
+  rising: ['ground', 'stop'],
   down: [],
   cuffed: [],
 };
@@ -165,6 +167,10 @@ function smartDefaultNow(w: World): CommandId | null {
     case 'tased':
       if (canCuff(w)) return 'cuff';
       return d.state === 'kneeling' ? 'ground' : 'behind';
+    case 'struggling':
+      return canCuff(w) ? 'cuff' : 'ground';
+    case 'rising':
+      return 'ground';
     case 'flee':
       return 'stop';
     case 'cuffed':
@@ -192,12 +198,14 @@ function visibleCuesNow(w: World): string[] {
     out.push('hands not visible');
   if (d.state === 'kneeling') out.push('kneeling');
   if (d.state === 'prone' || d.state === 'tased') out.push('on the ground');
+  if (d.state === 'struggling') out.push('fighting to get up');
+  if (d.state === 'rising') out.push('getting up');
   if (d.state === 'flee') out.push('running');
   if (d.state === 'cuffed') out.push('cuffed');
   if (d.state === 'down') out.push(d.hp > 0 ? 'injured' : 'not moving');
   // A tell, for as long as it shows: the officer reads it, never the hidden truth.
   if (d.tell) out.push(TELL_CUE[d.tell.kind]);
-  if (d.state !== 'down' && d.state !== 'cuffed' && d.state !== 'tased') {
+  if (d.state !== 'down' && d.state !== 'cuffed' && d.state !== 'tased' && d.state !== 'struggling') {
     if (m.panic > 60) out.push('panicking');
     else if (m.anger > 55) out.push('agitated');
     else if (m.anger < 25 && m.panic < 25) out.push('calm');

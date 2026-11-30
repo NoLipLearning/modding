@@ -11,6 +11,7 @@ import { fireTwist } from './twists';
 import { lineOfSight } from '../raycast';
 import { onGurney } from '../ems';
 import { emsCared } from '../emsPatient';
+import { afterTase, rising, struggle } from './struggle';
 
 export type DriverHooks = { fire(world: World): void; stab(world: World): void };
 
@@ -32,6 +33,7 @@ const DECAY_EXEMPT: readonly DriverState[] = [
   'cuffed',
   'prone',
   'tased',
+  'struggling',
   'kneeling',
 ];
 
@@ -356,11 +358,21 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     case 'tased':
       target = d.t < 0.6 ? POSES.tased : POSES.prone;
       poseRate = d.t < 0.6 ? 20 : 9;
-      if (d.t > world.equipment.taser.tasedFor) {
-        setState(world, 'prone');
-        d.compliance = 100;
-      }
+      if (d.t > world.equipment.taser.tasedFor) afterTase(world);
       break;
+    case 'struggling':
+      // The ragdoll moves him; if he makes it up this tick, the animated body starts on hands and knees.
+      target = POSES.crawl;
+      struggle(world);
+      break;
+    case 'rising': {
+      const r = rising(world);
+      target = r.pose;
+      poseRate = r.rate;
+      yawT = faceYaw;
+      yawRate = 3;
+      break;
+    }
     case 'down':
       target = POSES.down;
       poseRate = 6;

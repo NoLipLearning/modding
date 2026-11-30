@@ -21,6 +21,8 @@ async function tase(page: Page, seconds: number) {
     w.officer.pos.z = 3.5;
     w.officer.hp = 100000;
     w.driver.exitAt = 0;
+    // These checks are about the body, so he has no fight left in him after the tase.
+    w.driver.tasedCount = 30;
     for (let i = 0; i < 100 && w.driver.state !== 'standing'; i++) ci.advance(0.1);
     const dx = w.driver.pos.x - w.officer.pos.x;
     const dz = w.driver.pos.z - w.officer.pos.z;
@@ -116,5 +118,78 @@ test('Ridiculous body physics runs a tase with no errors', async ({ page, errors
   await nextFrame(page);
   expect(await page.evaluate(() => window.__ci.world().driver.ragdoll)).not.toBeNull();
   await page.screenshot({ path: 'test-results/ragdoll-ridiculous.png' });
+  expect(errors).toEqual([]);
+});
+
+test('a tased fighter struggles back up onto his hands and knees and gets to his feet', async ({
+  page,
+  errors,
+}) => {
+  test.slow();
+  await openGame(page, silentSpeech);
+  const watch = async (until: string, max: number) =>
+    page.evaluate(
+      ([s, m]) => {
+        const ci = window.__ci;
+        const w = ci.world();
+        for (let i = 0; i < (m as number) * 10 && w.driver.state !== s; i++) {
+          const dx = w.driver.pos.x - w.officer.pos.x;
+          const dz = w.driver.pos.z - w.officer.pos.z;
+          ci.input({ yaw: Math.atan2(-dx, -dz), pitch: -0.3 });
+          ci.advance(0.1);
+        }
+        return w.driver.state;
+      },
+      [until, max] as const,
+    );
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    ci.start({ seed: 1, driverMode: 'fight' });
+    const w = ci.world();
+    w.officer.pos.x = -2.6;
+    w.officer.pos.z = 3.5;
+    w.officer.hp = 100000;
+    w.driver.exitAt = 0;
+    for (let i = 0; i < 100 && w.driver.state !== 'standing'; i++) ci.advance(0.1);
+    w.driver.beatAt = w.t;
+    for (let i = 0; i < 60 && w.driver.state !== 'armed'; i++) ci.advance(0.1);
+    const dx = w.driver.pos.x - w.officer.pos.x;
+    const dz = w.driver.pos.z - w.officer.pos.z;
+    const aim = { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(1.25 - 1.38, Math.hypot(dx, dz)), aim: true };
+    ci.input({ ...aim, weapon: 2 });
+    ci.advance(0.6);
+    ci.input({ ...aim, fire: true });
+    ci.advance(1 / 30);
+    ci.input({});
+  });
+  expect(await watch('struggling', 8)).toBe('struggling');
+  // Step out from behind the car door for a clear look (still in reach of the taser wires).
+  await page.evaluate(() => {
+    const w = window.__ci.world();
+    w.officer.pos.x = w.driver.pos.x + 3.4;
+    w.officer.pos.z = w.driver.pos.z - 1;
+  });
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    const w = ci.world();
+    const y = () => (w.driver.ragdoll as { pos: number[] } | null)?.pos[7] ?? 0;
+    for (let i = 0; i < 120 && w.driver.state === 'struggling' && y() < 0.4; i++) {
+      const dx = w.driver.pos.x - w.officer.pos.x;
+      const dz = w.driver.pos.z - w.officer.pos.z;
+      ci.input({ yaw: Math.atan2(-dx, -dz), pitch: -0.3 });
+      ci.advance(1 / 30);
+    }
+  });
+  await nextFrame(page);
+  // Pushed up onto his hands and knees.
+  expect((await page.evaluate(() => window.__ci.viewDriverHips())).y).toBeGreaterThan(0.3);
+  await page.screenshot({ path: 'test-results/struggle-hands-knees.png' });
+  expect(await watch('rising', 8)).toBe('rising');
+  await page.evaluate(() => window.__ci.advance(0.4));
+  await nextFrame(page);
+  await page.screenshot({ path: 'test-results/struggle-getting-up.png' });
+  expect(await watch('standing', 4)).toBe('standing');
+  await nextFrame(page);
+  await page.screenshot({ path: 'test-results/struggle-back-up.png' });
   expect(errors).toEqual([]);
 });

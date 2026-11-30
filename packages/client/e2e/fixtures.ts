@@ -9,6 +9,7 @@ export type TestWorld = {
     pos: { x: number; z: number };
     exitAt: number;
     beatAt: number;
+    tasedCount: number;
     ragdoll: object | null;
   };
   events: { t: number; type: string }[];

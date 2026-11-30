@@ -9,6 +9,7 @@ import {
   WALKBACK_STOP,
 } from './driver/actions';
 import { freshLine } from './driver/lines';
+import { giveUp } from './driver/struggle';
 import { aggression, bump, moodFactor, SUBMITTING } from './driver/mood';
 import { fireTwist, hasTwist } from './driver/twists';
 import { officerSay, radio } from './mission';
@@ -196,6 +197,10 @@ export function issueCommand(world: World, id: CommandId): void {
       break;
     case 'knees':
     case 'ground':
+      if (st === 'struggling' || st === 'rising') {
+        stopResisting(world, aimed, dist, rep);
+        break;
+      }
       d.compliance += (id === 'knees' ? 17 : 15) * factor;
       if (st === 'kneeling' && id === 'ground') {
         d.stayKneel = false;
@@ -213,7 +218,8 @@ export function issueCommand(world: World, id: CommandId): void {
       }
       break;
     case 'behind':
-      if (SUBMITTING.includes(st) && st !== 'cuffed') {
+      if (st === 'struggling') stopResisting(world, aimed, dist, rep);
+      else if (SUBMITTING.includes(st) && st !== 'cuffed') {
         d.compliance += 8 * factor;
         d.handsBehind = true;
         driverSay(world, "Okay, they're behind my back.", true);
@@ -234,13 +240,25 @@ export function issueCommand(world: World, id: CommandId): void {
   d.compliance = Math.max(0, Math.min(100, d.compliance));
 }
 
+/**
+ * "Stop resisting! Stay down!" to a man fighting to get up: it makes him hesitate (he loses some
+ * ground), and enough of it gets him to quit. Unlike other orders it works on fighters too: he has
+ * just been tased and knows what comes next.
+ */
+function stopResisting(world: World, aimed: boolean, dist: number, rep: number): void {
+  const d = world.driver;
+  d.compliance += (14 * (aimed ? 1.45 : 1) * (dist < 12 ? 1 : 0.55)) / (1 + 0.2 * (rep - 1));
+  d.rise = Math.max(0, d.rise - 0.2);
+  if (d.compliance >= 40 && world.rng.next() < 0.6) giveUp(world);
+}
+
 const hiding = (w: World) => w.driver.waistGun || (w.driver.intent === 'fight' && !w.driver.gunOut);
 
 function talk(world: World, id: CommandId): void {
   const d = world.driver;
   const mood = d.mood;
   const p = world.proc;
-  if (d.state === 'down' || d.state === 'tased') return;
+  if (d.state === 'down' || d.state === 'tased' || d.state === 'struggling' || d.state === 'rising') return;
   if (!p.asked.includes(id)) p.asked.push(id);
   const recentlyYelled = world.t - p.lastAggroAt < 4;
   switch (id) {

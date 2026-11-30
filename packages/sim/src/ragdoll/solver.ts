@@ -11,6 +11,10 @@ const MAX_PUSH = 0.03;
 const SLEEP_MOVE = 0.002;
 const SLEEP_TIME = 0.5;
 const NEARBY = 4;
+/** Muscle drive: how quickly a particle heads for its target (s), its top speed (m/s), and pull per substep. */
+const DRIVE_TAU = 0.18;
+const DRIVE_MAX = 2.4;
+const DRIVE_GAIN = 0.3;
 
 /** Moves a and b toward `target` apart; `wa`/`wb` are inverse masses (grounded particles move less). */
 function solveDistance(pos: Float64Array, a: number, b: number, target: number, wa = 1, wb = 1): void {
@@ -186,6 +190,8 @@ export function stepRagdoll(
   );
   const stiff = t < rd.stiffUntil;
   const maxStep = style.maxSpeed * h;
+  const drive = rd.drive && rd.drive.strength > 0 ? rd.drive : null;
+  const pull = drive ? Math.min(1, drive.strength) * DRIVE_GAIN : 0;
   const budget = new Float64Array(PARTICLE_COUNT);
   const contact = new Uint8Array(PARTICLE_COUNT);
   for (let s = 0; s < SUBSTEPS; s++) {
@@ -193,6 +199,23 @@ export function stepRagdoll(
       let vx = (pos[o]! - prev[o]!) * style.damping;
       let vy = (pos[o + 1]! - prev[o + 1]!) * style.damping - GRAVITY * style.gravity * h * h;
       let vz = (pos[o + 2]! - prev[o + 2]!) * style.damping;
+      if (drive) {
+        // Steer this substep's motion toward the muscles' target (capped, so it reads as effort).
+        const tg = drive.target;
+        let dx = ((tg[o]! - pos[o]!) * h) / DRIVE_TAU;
+        let dy = ((tg[o + 1]! - pos[o + 1]!) * h) / DRIVE_TAU;
+        let dz = ((tg[o + 2]! - pos[o + 2]!) * h) / DRIVE_TAU;
+        const dl = Math.hypot(dx, dy, dz);
+        if (dl > DRIVE_MAX * h) {
+          const k = (DRIVE_MAX * h) / dl;
+          dx *= k;
+          dy *= k;
+          dz *= k;
+        }
+        vx += (dx - vx) * pull;
+        vy += (dy - vy) * pull;
+        vz += (dz - vz) * pull;
+      }
       const v = Math.hypot(vx, vy, vz);
       if (v > maxStep) {
         const k = maxStep / v;
@@ -242,7 +265,7 @@ export function stepRagdoll(
       ),
     );
   rd.lastTick.set(pos);
-  rd.calmTime = moved < SLEEP_MOVE && !stiff ? rd.calmTime + dt : 0;
+  rd.calmTime = moved < SLEEP_MOVE && !stiff && !drive ? rd.calmTime + dt : 0;
   if (rd.calmTime >= SLEEP_TIME) {
     rd.sleeping = true;
     rd.settledOnce = true;

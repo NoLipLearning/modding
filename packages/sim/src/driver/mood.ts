@@ -64,7 +64,7 @@ export function updateMood(world: World): void {
 function checkFlip(world: World): void {
   const d = world.driver;
   const m = d.mood;
-  if (d.state === 'cuffed' || d.state === 'tased' || d.state === 'flee') return;
+  if (d.state === 'cuffed' || d.state === 'tased' || d.state === 'struggling' || d.state === 'flee') return;
   if (d.intent === 'comply' && m.panic > 85) {
     d.intent = 'flee';
     d.fledOnce = false;

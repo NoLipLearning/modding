@@ -99,6 +99,11 @@ export type Ragdoll = {
   sleeping: boolean;
   calmTime: number;
   handsBehind: boolean;
+  /**
+   * Muscles: while set, every particle is pulled toward `target` (particle positions of a pose),
+   * `strength` 0-1. A tased suspect fighting to get up uses it to push himself onto hands and knees.
+   */
+  drive: { target: Float64Array; strength: number } | null;
   settledOnce: boolean;
   /** Positions at the end of the previous tick (sleep detection). */
   lastTick: Float64Array;
@@ -184,6 +189,7 @@ export function createRagdoll(now: Skeleton, prev: Skeleton, style: RagdollStyle
     sleeping: false,
     calmTime: 0,
     handsBehind: false,
+    drive: null,
     settledOnce: false,
     lastTick: pos.slice(),
   };

@@ -8,6 +8,7 @@ const ABOUT_SUSPECT = new Set<SimEvent['type']>([
   'reveal',
   'beatSkipped',
   'tased',
+  'getUp',
   'dropItem',
   'drop',
   'kneel',

@@ -23,6 +23,8 @@ const STATE_REASON: Record<string, string> = {
   prone: 'driver lying on the ground',
   cuffed: 'driver in handcuffs',
   tased: 'driver on the ground',
+  struggling: 'driver struggling on the ground, unarmed',
+  rising: 'driver getting back up, unarmed',
   flee: 'driver running away, unarmed',
   standing: 'driver standing, unarmed',
   in_car: 'driver seated in the car',
@@ -186,6 +188,8 @@ export function officerFire(world: World): void {
     if (hit?.kind === 'civilian') hitCivilian(world, hit.id, hit.zone, gun.damage[hit.zone], 'officer');
   } else if (o.weapon === 2) {
     if (o.taser <= 0) {
+      // The probes are still in him: the trigger sends another cycle down the wires.
+      if (linkedSuspect(world) >= 0) return recycleTaser(world, eye);
       o.nextShot = world.t + 0.25;
       world.events.push({ t: world.t, type: 'dryFire' });
       return;
@@ -202,16 +206,50 @@ export function officerFire(world: World): void {
     const r = tz.range;
     const b = hit ? hit.p : { x: eye.x + fwd.x * r, y: eye.y + fwd.y * r, z: eye.z + fwd.z * r };
     world.events.push({ t: world.t, type: 'taser', hit: hitDriver, a: eye, b, ...(si ? { si } : {}) });
-    if (hitDriver)
-      asSuspect(world, si, () => {
-        dropGun(world);
-        world.driver.phoneOut = false;
-        startRagdoll(world, 'tase');
-        setState(world, 'tased');
-        world.events.push({ t: world.t, type: 'tased' });
-        driverSay(world, 'Aaagh!', true);
-      });
+    o.taserLink = hitDriver ? si : -1;
+    if (hitDriver) asSuspect(world, si, () => tase(world));
   }
+}
+
+/** The current suspect takes a taser cycle: rigid, down, and dropping whatever he held. */
+function tase(world: World): void {
+  dropGun(world);
+  world.driver.phoneOut = false;
+  world.driver.tasedCount += 1;
+  startRagdoll(world, 'tase');
+  setState(world, 'tased');
+  world.events.push({ t: world.t, type: 'tased' });
+  driverSay(world, 'Aaagh!', true);
+}
+
+/** States in which the probes stay in him (once he is up and moving, they have pulled out). */
+const LINKED: readonly string[] = ['tased', 'struggling', 'rising'];
+
+/** The suspect the spent cartridge's wires still reach, or -1. */
+export function linkedSuspect(world: World): number {
+  const o = world.officer;
+  if (o.taserLink < 0) return -1;
+  const s = suspectAt(world, o.taserLink);
+  const reach = world.equipment.taser.range + 0.5;
+  if (!s || !LINKED.includes(s.state) || Math.hypot(s.pos.x - o.pos.x, s.pos.z - o.pos.z) > reach) {
+    o.taserLink = -1;
+    return -1;
+  }
+  return o.taserLink;
+}
+
+/** Another cycle through the probes already in him (no new cartridge needed). */
+function recycleTaser(world: World, eye: Vec3): void {
+  const o = world.officer;
+  const si = o.taserLink;
+  o.nextShot = world.t + world.equipment.taser.fireInterval;
+  noteForce(world, 'taser');
+  asSuspect(world, si, () => {
+    const p = world.driver.pos;
+    const b = { x: p.x, y: world.driver.ragdoll ? 0.3 : 1.1, z: p.z };
+    world.events.push({ t: world.t, type: 'taser', hit: true, a: eye, b, ...(si ? { si } : {}) });
+    tase(world);
+  });
 }
 
 export function updateReload(world: World, reload: boolean): void {
@@ -224,6 +262,8 @@ export function updateReload(world: World, reload: boolean): void {
   if (o.taserDoneAt > 0 && world.t >= o.taserDoneAt) {
     o.taser = 1;
     o.taserDoneAt = 0;
+    // A fresh cartridge: the old wires are let go.
+    o.taserLink = -1;
   }
   if (!reload || world.t < o.reloadUntil) return;
   if (o.weapon === 1 && o.ammo < pistol.magSize && o.mags > 0) {
