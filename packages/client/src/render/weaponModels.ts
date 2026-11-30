@@ -97,14 +97,15 @@ const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 /** Materials shared by all the props (toon cache: the same colours give the same instances). */
 function mats() {
-  const t = (hex: number) => toon(hex, { raw: true });
+  // Held items get a soft self-light so they read at night like a game prop, not a silhouette.
+  const t = (hex: number) => toon(hex, { raw: true, emissive: hex, emissiveIntensity: 0.32 });
   return {
-    slide: t(0x636b7c),
-    frame: t(0x25272e),
+    slide: t(0x8a93a8),
+    frame: t(0x3c404c),
     dark: t(0x0e0f13),
     steel: t(0x7b8291),
-    glove: t(0x2a2f40),
-    knuckle: t(0x6d7798),
+    glove: t(0x9a7448),
+    knuckle: t(0xc29a62),
     cuff: t(0x5a6cb0),
     sleeve: t(0x203a96),
     yellow: t(0xe0b810),
@@ -290,8 +291,8 @@ export function buildHands(): THREE.Group {
 /** The small pistol the sim's people carry (their right hand: grip hangs down, barrel forward). */
 export function buildWorldPistol(): THREE.Group {
   const group = new THREE.Group();
-  const slide = toon(0x636b7c, { raw: true });
-  const frame = toon(0x25272e, { raw: true });
+  const slide = toon(0x8a93a8, { raw: true });
+  const frame = toon(0x3c404c, { raw: true });
   const b = new Bag();
   b.box(0.032, 0.04, 0.19, slide, 0, -0.025, -0.035, 0, 0, 0, 0.005);
   b.box(0.03, 0.02, 0.14, frame, 0, -0.052, -0.01, 0, 0, 0, 0.004);
