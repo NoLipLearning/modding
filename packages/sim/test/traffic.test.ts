@@ -133,6 +133,9 @@ describe('on-view traffic stops', () => {
     expect(Math.hypot(call.driver.pos.x - seat.x, call.driver.pos.z - seat.z)).toBeLessThan(0.01);
     expect(Math.hypot(seat.x - target.pos.x, seat.z - target.pos.z)).toBeLessThan(2);
     expect(call.officer.seated).toBe(false);
+    // The traffic-stop rules come along: he stays seated until ordered out.
+    expect(call.incident.roles.driver.staysInCar).toBe(true);
+    expect(call.driver.exitAt).toBeGreaterThan(1e8);
   });
 });
 

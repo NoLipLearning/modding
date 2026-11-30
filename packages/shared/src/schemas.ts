@@ -230,6 +230,7 @@ const TwistIdS = z.enum([
   'stall',
   'liesCar',
   'grandson',
+  'jumpsOut',
 ]);
 
 /**
@@ -398,6 +399,8 @@ export const IncidentSchema = z.object({
      */
     driver: z.object({
       exitAfter: Range,
+      /** The driver stays seated until ordered out (or a twist makes them): the exit timer and walking up don't. */
+      staysInCar: z.boolean().optional(),
       seat: z.string().optional(),
       onFoot: z.boolean().optional(),
       /** Caption and review name for the suspect (default "Driver"). */

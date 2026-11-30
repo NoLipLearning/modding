@@ -27,11 +27,12 @@ describe('driver intent', () => {
 });
 
 describe('driver exit', () => {
-  test('exits when the officer walks up to the door', () => {
+  test('stays seated when the officer walks up to the door (traffic stop)', () => {
     const w = makeWorld();
     w.officer.pos = { x: -2.2, y: 0, z: 6.5 };
-    run(w, 0.2);
-    expect(types(w)).toContain('exit');
+    run(w, 2);
+    expect(w.driver.state).toBe('in_car');
+    expect(types(w)).not.toContain('exit');
   });
 
   test('exits on the "out" command', () => {

@@ -135,6 +135,9 @@ function newDriver(seat: Vec3, onFoot: boolean): Driver {
     drawAt: 0,
     surrenderAt: 0,
     stallOuts: 0,
+    jumpMode: 0,
+    jumpDelay: 4,
+    atWindowAt: -1,
     liedAboutCar: false,
     slump: null,
     reviveAt: 0,
@@ -274,6 +277,8 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   world.intent0 = d.intent;
   const [e0, e1] = incident.roles.driver.exitAfter;
   d.exitAt = world.rng.range(e0, e1);
+  // A driver who stays seated ignores the timer (an explicit exitAt still works).
+  if (incident.roles.driver.staysInCar) d.exitAt = 1e9;
   d.firstShot = world.rng.range(0.7, 1.2);
   d.mood = { ...MOOD_START[d.intent] };
   if (incident.roles.driver.startsDown) {

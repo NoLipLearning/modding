@@ -7,7 +7,7 @@ import { freshLine } from './lines';
 import { aimedAtDriver, chase, driverSay, dropPhone, setState, startExit, WALKBACK_STOP } from './actions';
 import { brawl } from './brawl';
 import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
-import { fireTwist } from './twists';
+import { fireTwist, updateJumpOut } from './twists';
 import { lineOfSight } from '../raycast';
 import { onGurney } from '../ems';
 import { emsCared } from '../emsPatient';
@@ -187,7 +187,12 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         break;
       }
       if (world.t > d.exitAt) startExit(world);
-      else if (dist2d(o.pos, spot(world, 'driverDoor')) < 2.6) {
+      else if (world.incident.roles.driver.staysInCar) {
+        // Staying put is normal. Turn toward the officer at the window; getting out unasked is a twist.
+        const atWindow = dist2d(o.pos, spot(world, 'driverDoor')) < 2.6;
+        if (atWindow) yawT = clamp(wrapAngle(faceYaw), -0.7, 0.7);
+        updateJumpOut(world, atWindow, seat);
+      } else if (dist2d(o.pos, spot(world, 'driverDoor')) < 2.6) {
         // Twist: a staller stays put when you walk up, until the stop is explained or ordered twice.
         if (!world.twists.includes('stall') || world.proc.explained || d.stallOuts >= 2) startExit(world);
         else if (!world.twistsFired.includes('stall')) {

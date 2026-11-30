@@ -33,7 +33,8 @@
   },
   "roles": {
     "driver": {
-      "exitAfter": [22, 30]
+      "exitAfter": [22, 30],
+      "staysInCar": true
     }
   },
   "intents": {
@@ -76,6 +77,11 @@
       "id": "liesCar",
       "odds": 0.35,
       "intents": ["fight", "comply", "flee"]
+    },
+    {
+      "id": "jumpsOut",
+      "odds": 0.4,
+      "intents": ["fight", "flee"]
     }
   ],
   "beats": [

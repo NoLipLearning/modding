@@ -1,7 +1,8 @@
-import type { TwistId } from '@ci/shared';
+import { dist2d, type TwistId, type Vec3 } from '@ci/shared';
 import { createRng } from '../rng';
 import type { DriverState, World } from '../types';
-import { driverSay, setState } from './actions';
+import { freshLine } from './lines';
+import { driverSay, setState, startExit } from './actions';
 import { bump } from './mood';
 
 /** Narration for each twist, used by the event log, the incident video and the review. */
@@ -13,6 +14,7 @@ export const TWIST_TEXT: Record<TwistId, string> = {
   stall: 'The driver refuses to get out of the car.',
   liesCar: "The driver's story about the car doesn't match the registration.",
   grandson: 'His drunk grandson is inside and does not want police there.',
+  jumpsOut: 'The driver gets out without being told.',
 };
 
 /** Secretly picks 0-2 twists for this run. Uses its own seeded stream so other rolls are unchanged. */
@@ -50,6 +52,36 @@ export function applyTwists(world: World): void {
     d.beatDone = true;
   }
   if (world.twists.includes('stall')) d.exitAt += 40;
+  if (world.twists.includes('jumpsOut')) {
+    const rng = createRng((world.seed ^ 0x5bd1e995) >>> 0);
+    d.jumpMode = Math.floor(rng.next() * 3) as 0 | 1 | 2;
+    d.jumpDelay = rng.range(2, 8);
+  }
+}
+
+/** How long the "got out without being told" cue shows. */
+const BAILED_CUE_S = 8;
+
+/**
+ * A driver with the jump-out twist, still seated, gets out unasked at his own moment: as the officer
+ * closes in, a few seconds after reaching the window, or as the officer walks back to the car.
+ */
+export function updateJumpOut(world: World, atWindow: boolean, seat: Vec3): void {
+  const d = world.driver;
+  if (!hasTwist(world, 'jumpsOut') || d.state !== 'in_car') return;
+  if (atWindow && d.atWindowAt < 0) d.atWindowAt = world.t;
+  const away = dist2d(world.officer.pos, seat);
+  const go =
+    d.jumpMode === 0
+      ? away < 6
+      : d.jumpMode === 1
+        ? d.atWindowAt >= 0 && world.t >= d.atWindowAt + d.jumpDelay
+        : d.atWindowAt >= 0 && !atWindow && away > 8;
+  if (!go) return;
+  fireTwist(world, 'jumpsOut');
+  startExit(world);
+  d.tell = { kind: 'bailed', until: world.t + BAILED_CUE_S };
+  driverSay(world, freshLine(world, 'agit'), true);
 }
 
 const DRAW_STATES: readonly DriverState[] = ['standing', 'hands_up', 'holding', 'kneeling'];

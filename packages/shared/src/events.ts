@@ -35,7 +35,7 @@ export type CommandGroup = 'order' | 'talk' | 'restrain' | 'radio';
 
 /** Ways a call can go sideways (rolled secretly at the start). */
 export type TwistId =
-  'waistband' | 'pullAway' | 'boltPatdown' | 'fakeSurrender' | 'stall' | 'liesCar' | 'grandson';
+  'waistband' | 'pullAway' | 'boltPatdown' | 'fakeSurrender' | 'stall' | 'liesCar' | 'grandson' | 'jumpsOut';
 
 /**
  * `oi`: which officer did it on a co-op call (index into the officers; missing means the first).
@@ -130,7 +130,7 @@ export type SimEvent =
   /** The officer asks a story question, calls out a lie ("callout:<fact>") or asks "are you lying?" ("accuse"). */
   | E<'ask', { id: string; text: string }>
   /** The suspect gives something away while answering. */
-  | E<'tell', { kind: 'hesitate' | 'eyes' | 'fidget' | 'overshare' }>
+  | E<'tell', { kind: 'hesitate' | 'eyes' | 'fidget' | 'overshare' | 'bailed' }>
   /** Evidence about a fact of the suspect's story turned up. */
   | E<
       'note',

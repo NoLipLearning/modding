@@ -240,6 +240,12 @@ export type Driver = {
   /** Time a fake surrender turns into a reach (0 = not scheduled). */
   surrenderAt: number;
   stallOuts: number;
+  /** Jump-out twist: how he picks his moment (0 = officer close, 1 = after the window, 2 = officer walking back). */
+  jumpMode: 0 | 1 | 2;
+  /** Jump-out twist: seconds after reaching the window before he bails (mode 1). */
+  jumpDelay: number;
+  /** When the officer first stood at his window (-1 = not yet). */
+  atWindowAt: number;
   liedAboutCar: boolean;
   /** Slumped at the wheel (a slumped-driver call): why, until he wakes or is helped. */
   slump: 'overdose' | 'drunk' | 'startled' | null;
