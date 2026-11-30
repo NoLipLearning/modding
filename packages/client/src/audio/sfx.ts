@@ -31,9 +31,26 @@ let staticLevel = 0.025;
 /** Recorded engine and siren loops, once loaded (they replace the synthesized ones). */
 let engineRec: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
 let sirenRec: GainNode | null = null;
+/** The night ambience loop (crickets), restarted from its top each time a call begins. */
+let ambRec: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
+let ambBuf: AudioBuffer | null = null;
+/** Menu music skips the bodycam mic chain: it goes straight to the speakers, clean. */
+let musicBus: GainNode | null = null;
+let musicFade: GainNode | null = null;
+let musicStarted = false;
+let musicLoaded = false;
+/** Length of one pass of menuMusic.m4a (32 bars at 84 BPM), so it loops on the beat. */
+const MUSIC_LOOP_S = (32 * 4 * 60) / 84;
 
-export type Volumes = { master: number; sfx: number; radio: number; voice: number };
-const volumes: Volumes = { master: 0.8, sfx: 1, radio: 1, voice: 1 };
+/**
+ * What the speakers should be playing: `world` (a call or its video: ambience on), `menu` (the
+ * title screens: ambience, engine and siren off, menu music on) or `quiet` (the report after a call).
+ */
+export type Scene = 'world' | 'menu' | 'quiet';
+let scene: Scene = 'menu';
+
+export type Volumes = { master: number; sfx: number; radio: number; voice: number; music: number };
+const volumes: Volumes = { master: 0.8, sfx: 1, radio: 1, voice: 1, music: 0.7 };
 
 /** The last sounds played (newest last), for tests and debugging. */
 export const audioLog: string[] = [];
@@ -48,6 +65,65 @@ export function setVolumes(v: Partial<Volumes>): void {
   if (sfxBus) sfxBus.gain.value = volumes.sfx;
   if (dryBus) dryBus.gain.value = volumes.sfx;
   if (radioBus) radioBus.gain.value = volumes.radio;
+  // Music skips the mic chain's compressor, so it sits a little lower to match.
+  if (musicBus) musicBus.gain.value = volumes.master * volumes.music * 0.55;
+}
+
+/** The scene set last, and how loud the ambience and music beds are right now (for tests). */
+export const sceneLevels = (): { scene: Scene; ambience: number; music: number; musicLoaded: boolean } => ({
+  scene,
+  ambience: ambBus?.gain.value ?? 0,
+  music: musicFade?.gain.value ?? 0,
+  musicLoaded: musicLoaded,
+});
+
+/**
+ * Switches what plays. Leaving a call fades out the crickets, engine, siren and radio static,
+ * so nothing from the scene carries on behind the menu; starting one brings the ambience back
+ * from the top of its loop.
+ */
+export function setScene(next: Scene): void {
+  const was = scene;
+  scene = next;
+  log(`scene:${next}`);
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  const world = next === 'world';
+  if (world && was !== 'world') restartAmbience();
+  ambBus?.gain.cancelScheduledValues(t);
+  ambBus?.gain.setTargetAtTime(world ? 1 : 0, t, world ? 0.3 : 0.15);
+  if (!world) {
+    sfx.setSiren(0);
+    sfx.setEngine(0);
+    staticGain?.gain.cancelScheduledValues(t);
+    staticGain?.gain.setValueAtTime(0, t);
+  }
+  if (next === 'menu') startMusic();
+  musicFade?.gain.cancelScheduledValues(t);
+  musicFade?.gain.setTargetAtTime(next === 'menu' ? 1 : 0, t, next === 'menu' ? 0.8 : 0.25);
+}
+
+function restartAmbience(): void {
+  if (!ctx || !ambBus || !ambBuf) return;
+  ambRec?.src.stop();
+  ambRec?.gain.disconnect();
+  ambRec = loopSample(ambBuf, ambBus);
+  if (ambRec) ambRec.gain.gain.value = 0.45;
+}
+
+/** Starts the menu loop once its file has loaded (it then keeps running, faded in and out). */
+function startMusic(): void {
+  if (musicStarted || !ctx || !musicFade) return;
+  musicStarted = true;
+  whenSample('menuMusic', (b) => {
+    const l = loopSample(b, musicFade!);
+    if (!l) return;
+    l.src.loopStart = 0;
+    l.src.loopEnd = Math.min(b.duration, MUSIC_LOOP_S);
+    l.gain.gain.value = 1;
+    musicLoaded = true;
+    log('music:menu');
+  });
 }
 
 /** The live audio graph once `initAudio` has run (voice chat plugs into it), else null. */
@@ -107,6 +183,11 @@ export function initAudio(): void {
   dryBus.connect(duck);
   ambBus = ctx.createGain();
   ambBus.connect(duck);
+  musicBus = ctx.createGain();
+  musicBus.connect(ctx.destination);
+  musicFade = ctx.createGain();
+  musicFade.gain.value = 0;
+  musicFade.connect(musicBus);
   // Reverb send: the sfx bus feeds one convolver per kind of space; only the listener's space is
   // turned up, and the levels glide when they walk through a door.
   reverbSend = ctx.createGain();
@@ -155,9 +236,8 @@ export function initAudio(): void {
   staticGain = loopNoise(radioBus, 6000, 0);
   // Recorded loops take over from the synthesized ones as they load.
   whenSample('ambience', (b) => {
-    const l = loopSample(b, ambBus!);
-    if (!l) return;
-    l.gain.gain.value = 0.45;
+    ambBuf = b;
+    restartAmbience();
     hiss.gain.value = 0;
   });
   whenSample('static', (b) => {
@@ -195,6 +275,8 @@ export function initAudio(): void {
   sir.connect(siren).connect(sfxBus);
   sir.start();
   lfo.start();
+  // Whatever was asked for before the sound could start (the menu, usually) takes effect now.
+  setScene(scene);
 }
 
 /** Moves the ears to the camera. `fwd` and `up` are unit vectors. */

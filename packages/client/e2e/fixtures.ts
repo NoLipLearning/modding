@@ -62,6 +62,7 @@ export type CI = {
     quick: { lines: string[]; sel: number };
   };
   audio(): string[];
+  soundScene(): { scene: string; ambience: number; music: number; musicLoaded: boolean };
   clips(): { listed: number; ready: number };
   programs(): number;
   sounds(): { listed: number; ready: number; played: string[] };

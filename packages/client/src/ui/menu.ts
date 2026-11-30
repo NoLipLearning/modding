@@ -118,7 +118,7 @@ export function bindLiveSettings(
 
 /** Settings screen: the extra sound sliders and the comfort options. Returns a re-sync. */
 function bindComfort(settings: Settings, onChange: () => void): () => void {
-  const range = (id: string, key: 'sfxVolume' | 'radioVolume' | 'camFx' | 'fov') => {
+  const range = (id: string, key: 'sfxVolume' | 'radioVolume' | 'musicVolume' | 'camFx' | 'fov') => {
     const el = document.getElementById(id) as HTMLInputElement | null;
     el?.addEventListener('input', () => {
       settings[key] = parseFloat(el.value);
@@ -145,6 +145,7 @@ function bindComfort(settings: Settings, onChange: () => void): () => void {
   const syncs = [
     range('sfxRange', 'sfxVolume'),
     range('radioRange', 'radioVolume'),
+    range('musicRange', 'musicVolume'),
     range('camFxRange', 'camFx'),
     range('fovRange', 'fov'),
     check('invertChk', 'invertY'),

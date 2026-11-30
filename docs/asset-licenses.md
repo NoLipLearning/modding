@@ -65,6 +65,10 @@ Each file was converted to mono AAC (.m4a), trimmed, and normalised to a peak of
 Kenney packs were downloaded from kenney.nl; each pack's License.txt says Creative Commons Zero (CC0).
 The Free Firearm Sound Library (OpenGameArt, CC0) is the source of the gunshots.
 
+## Music (`packages/client/public/sfx/menuMusic.m4a`)
+
+Not third-party: the menu music is synthesized from scratch by `tools/make-menu-music.py` (no samples or outside recordings), so it is ours to use in any release, paid ones included.
+
 ## AI voice clips (`packages/client/public/voice/ai/`)
 
 Made locally with Piper (https://github.com/rhasspy/piper) by `tools/make-voices.sh`, using these voice models
