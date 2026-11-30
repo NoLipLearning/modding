@@ -1,4 +1,5 @@
 import {
+  dist2d,
   RADIO_IDS,
   TALK_IDS,
   type CommandId,
@@ -7,7 +8,6 @@ import {
   type RestrainId,
   type TalkId,
 } from '@ci/shared';
-import { dist2d } from '@ci/shared';
 import { pointAt } from './points';
 import { canSearch, COMMANDS } from './commands';
 import { canCuff } from './interactions';
