@@ -30,13 +30,14 @@ const TELL_S = 2.6;
 /** A hesitation holds the answer back this long. */
 const HESITATE_S = 1.1;
 
-export type TellKind = 'hesitate' | 'eyes' | 'fidget' | 'overshare';
+export type TellKind = 'hesitate' | 'eyes' | 'fidget' | 'overshare' | 'bailed';
 /** What the cue bar says while a tell shows. */
 export const TELL_CUE: Record<TellKind, string> = {
   hesitate: 'hesitates',
   eyes: 'looks away',
   fidget: 'fidgeting',
   overshare: 'over-explaining',
+  bailed: 'got out without being told',
 };
 
 /** How often a lie shows a tell, by intent: the compliant one is a bad liar, the fighter a good one. */

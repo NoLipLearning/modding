@@ -1,4 +1,5 @@
 import {
+  dist2d,
   RADIO_IDS,
   TALK_IDS,
   type CommandId,
@@ -7,6 +8,7 @@ import {
   type RestrainId,
   type TalkId,
 } from '@ci/shared';
+import { pointAt } from './points';
 import { canSearch, COMMANDS } from './commands';
 import { canCuff } from './interactions';
 import type { Civilian, DriverState, World } from './types';
@@ -143,6 +145,12 @@ function commandEnabledNow(w: World, id: CommandId): boolean {
   return true;
 }
 
+/** True when the officer is at the window of a driver who stays seated. */
+function atSeatedWindow(w: World): boolean {
+  const door = pointAt(w, 'driverDoor');
+  return !!w.incident.roles.driver.staysInCar && !!door && dist2d(w.officer.pos, door) < 2.6;
+}
+
 /** The best single order for the moment: what a tap of Q gives. */
 function smartDefaultNow(w: World): CommandId | null {
   const t = commandTarget(w);
@@ -152,6 +160,8 @@ function smartDefaultNow(w: World): CommandId | null {
   if (!w.officer.alive) return null;
   switch (d.state) {
     case 'in_car':
+      // At the window of a driver who stays seated, the first thing is to talk to them.
+      if (atSeatedWindow(w)) return null;
       return 'out';
     case 'armed':
       return 'drop';
@@ -194,6 +204,7 @@ function visibleCuesNow(w: World): string[] {
   else if (d.state === 'reaching') out.push('reaching');
   else if (d.state === 'hands_up') out.push('hands up');
   else if (d.handsBehind && (d.state === 'kneeling' || d.state === 'prone')) out.push('hands behind back');
+  else if (d.state === 'in_car' && d.intent === 'comply' && atSeatedWindow(w)) out.push('hands on the wheel');
   else if (d.state === 'standing' || d.state === 'exiting' || d.state === 'in_car')
     out.push('hands not visible');
   if (d.state === 'kneeling') out.push('kneeling');
