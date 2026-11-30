@@ -2,13 +2,15 @@ import * as THREE from 'three';
 import { BODY_SCALE, HIT_PARTS } from '@ci/sim';
 import type { SimEvent } from '@ci/shared';
 import type { HumanView } from './humanView';
+import { createLumps } from './lumps';
+import { hash32 } from './sculpt/sdf';
 
 export type Gore = {
   reset(): void;
   /** Visuals for one sim event. `particles` false when seeking (decals only). */
   applyEvent(e: SimEvent, driver: HumanView, particles?: boolean): void;
   update(dt: number): void;
-  /** Visible persistent marks: splats, pools, wounds and bullet holes. */
+  /** Visible persistent marks: splats, pools, wounds, carved craters, torn lumps and bullet holes. */
   count(): number;
 };
 
@@ -78,6 +80,11 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
   const pools: { m: THREE.Mesh; r: number; max: number }[] = [];
   const wounds: THREE.Mesh[] = [];
   const wires: { l: THREE.Line; life: number }[] = [];
+
+  const lumps = createLumps(scene);
+  /** Wounds dug into sculpted bodies and the bodies to mend again on reset. */
+  let carves = 0;
+  const carved = new Set<HumanView>();
 
   const splat = (x: number, z: number, s: number) => {
     if (amount() === 0) return;
@@ -179,6 +186,10 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
       wires.forEach((w) => scene.remove(w.l));
       wires.length = 0;
       pendingPool = 0;
+      for (const h of carved) h.heal();
+      carved.clear();
+      carves = 0;
+      lumps.reset();
     },
     applyEvent(e, driver, particles = true) {
       if (e.type === 'shot' && e.hit?.kind === 'driver') {
@@ -192,11 +203,46 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
           const toLocal = pivot.getWorldQuaternion(new THREE.Quaternion()).invert();
           const n = new THREE.Vector3(e.hit.n.x, e.hit.n.y, e.hit.n.z).applyQuaternion(toLocal).normalize();
           const dir = new THREE.Vector3(e.dir.x, e.dir.y, e.dir.z).applyQuaternion(toLocal).normalize();
-          const r = e.hit.zone === 'head' ? 0.011 : 0.009;
-          wounds.push(...bodyHole(pivot, entry, n, r, false));
-          // Through and through: a bigger, ragged hole where the round leaves the body.
+          const head = e.hit.zone === 'head';
+          const r = head ? 0.011 : 0.009;
           const exit = exitPoint(entry, dir, spec);
-          wounds.push(...bodyHole(pivot, exit, dir, r * 1.8, true));
+          if (amount() > 0 && driver.sculptShown()) {
+            // Dig the wound into the body itself: a crater where the round goes in and a bigger one
+            // where it comes out. The capsule that was hit is rougher than the sculpt, so find the
+            // real skin along the shot and dig there.
+            const seed = hash32(e.t, e.hit.part);
+            const hit = driver.probe(spec.pivot, entry.clone().addScaledVector(dir, -0.08), dir, 0.8);
+            const rin = head ? 0.03 : 0.027;
+            const rout = head ? 0.045 : 0.042;
+            const inP = (hit.enter ?? entry).clone().addScaledVector(dir, (rin * 0.35) / BODY_SCALE);
+            driver.carve(spec.pivot, inP, rin, seed);
+            const outP = (hit.exit ?? exit).clone().addScaledVector(dir, (-rout * 0.2) / BODY_SCALE);
+            driver.carve(spec.pivot, outP, rout, hash32(seed, 3));
+            carved.add(driver);
+            carves += 2;
+            exit.copy(hit.exit ?? exit);
+            pivot.updateWorldMatrix(true, false);
+            const from = pivot.localToWorld(exit.clone());
+            const look = driver.look();
+            const area =
+              spec.pivot === 'hips' || spec.pivot.startsWith('hip') || spec.pivot.startsWith('knee')
+                ? look.bottom
+                : spec.zone === 'torso' || spec.pivot.startsWith('shoulder')
+                  ? look.top
+                  : look.skin;
+            lumps.throw(
+              from,
+              e.dir,
+              Math.round((head ? 16 : 11) * Math.min(1, amount() + 0.25)),
+              hash32(seed, 5),
+              area,
+              particles,
+            );
+          } else {
+            wounds.push(...bodyHole(pivot, entry, n, r, false));
+            // Through and through: a bigger, ragged hole where the round leaves the body.
+            wounds.push(...bodyHole(pivot, exit, dir, r * 1.8, true));
+          }
           exitWorld = pivot.localToWorld(exit.clone());
         }
         if (particles) {
@@ -246,6 +292,7 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
         } else if (life[i]! <= 0) pos[i * 3 + 1] = -200;
       }
       geo.attributes.position!.needsUpdate = true;
+      lumps.update(dt);
       for (const p of pools)
         if (p.r < p.max) {
           p.r += dt * 0.05;
@@ -264,7 +311,9 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
         splats.filter((s) => s.visible).length +
         holes.filter((h) => h.visible).length +
         pools.length +
-        wounds.length
+        wounds.length +
+        carves +
+        lumps.count()
       );
     },
   };

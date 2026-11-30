@@ -33,6 +33,7 @@ import { createPerfGovernor, FRAME_BUDGET_MS } from './perf';
 import { careerText, loadSave, recordRun, recordShift, writeSave } from './saves';
 import { bindSaveTools } from './ui/saveTools';
 import type { Quality } from './quality';
+import { setSculptQuality } from './render/sculpt';
 import { stopSpeech } from './audio/speech';
 import { createVideoPlayer } from './video/player';
 import { createCoop } from './net/coop';
@@ -49,6 +50,8 @@ export function createApp(screen: HTMLCanvasElement) {
   const settings: Settings = loadSettings();
   const governor = createPerfGovernor(settings.quality === 'auto' ? 'medium' : settings.quality);
   const preset = (): Quality => (settings.quality === 'auto' ? governor.quality : settings.quality);
+  // Sculpted bodies are meshed once at a grid size; low quality uses a coarser one (for bodies made from now on).
+  setSculptQuality(preset() === 'low' ? 'low' : 'high');
   const renderer = createRenderer(screen, preset());
   /** The selected call and its level. */
   const mission = () => {
@@ -61,6 +64,7 @@ export function createApp(screen: HTMLCanvasElement) {
   const applyPreset = (q: Quality) => {
     if (q === shownPreset) return;
     shownPreset = q;
+    setSculptQuality(q === 'low' ? 'low' : 'high');
     renderer.setQuality(q);
     views.level.setShadowMapSize(shadowMapSize(q));
   };
