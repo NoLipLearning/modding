@@ -10,7 +10,19 @@ import type { Mood } from './types';
  * seed and the world's own time.
  */
 
-export type ModId = 'fullMoon' | 'rookie' | 'taser5' | 'heatwave' | 'budget' | 'fog' | 'donut' | 'manual';
+export type ModId =
+  | 'fullMoon'
+  | 'rookie'
+  | 'taser5'
+  | 'heatwave'
+  | 'rain'
+  | 'budget'
+  | 'fog'
+  | 'viral'
+  | 'donut'
+  | 'manual'
+  | 'surplus'
+  | 'audit';
 
 export type ModDef = {
   id: ModId;
@@ -19,7 +31,15 @@ export type ModDef = {
   blurb: string;
   /** The daily roll never picks two modifiers from one group. */
   group: 'weather' | 'dispatch' | 'gear' | 'xp';
+  /**
+   * The first UTC date ("YYYY-MM-DD") the daily roll may pick it. Modifiers added later carry one,
+   * so the days already played keep the modifiers they had.
+   */
+  since?: string;
 };
+
+/** The day the second batch of modifiers joined the daily roll. */
+const BATCH_2 = '2026-12-02';
 
 export const MODIFIERS: readonly ModDef[] = [
   {
@@ -35,6 +55,13 @@ export const MODIFIERS: readonly ModDef[] = [
     group: 'weather',
   },
   {
+    id: 'rain',
+    name: 'Rain Night',
+    blurb: 'Wet, dark and hard to see. Nobody wants to fight in the rain. Everybody wants to run home.',
+    group: 'weather',
+    since: BATCH_2,
+  },
+  {
     id: 'rookie',
     name: 'Rookie Partner',
     blurb: 'Rides along and narrates. Has never once been helpful.',
@@ -45,6 +72,13 @@ export const MODIFIERS: readonly ModDef[] = [
     name: 'Fog of Paperwork',
     blurb: 'Dispatch details are vague, outdated or flat wrong.',
     group: 'dispatch',
+  },
+  {
+    id: 'viral',
+    name: 'Going Viral',
+    blurb: "Everyone is filming. Half the things people pull out are phones. Don't shoot a phone.",
+    group: 'dispatch',
+    since: BATCH_2,
   },
   {
     id: 'taser5',
@@ -59,6 +93,13 @@ export const MODIFIERS: readonly ModDef[] = [
     group: 'gear',
   },
   {
+    id: 'surplus',
+    name: 'Taser Surplus',
+    blurb: 'Procurement ordered 400 tasers by mistake. Three spare cartridges, one spare magazine.',
+    group: 'gear',
+    since: BATCH_2,
+  },
+  {
     id: 'donut',
     name: 'Donut Run',
     blurb: 'Bonus XP for clearing calls fast. The donuts are getting cold.',
@@ -69,6 +110,14 @@ export const MODIFIERS: readonly ModDef[] = [
     name: 'Nobody Reads the Manual',
     blurb: 'Key hints are off. +50% XP for figuring it out yourself.',
     group: 'xp',
+  },
+  {
+    id: 'audit',
+    name: 'Audit Week',
+    blurb:
+      'Internal Affairs is reading every report. S and A grades pay extra. Everything else pays in paperwork.',
+    group: 'xp',
+    since: BATCH_2,
   },
 ];
 
@@ -100,7 +149,8 @@ export function dailyMods(date: string): ModId[] {
   const rng = createRng(hashSeed(`paid-leave-pd-mods:${date}`));
   const first = Math.floor(rng.next() * GROUPS.length);
   const second = (first + 1 + Math.floor(rng.next() * (GROUPS.length - 1))) % GROUPS.length;
-  const pick = (g: ModDef['group']) => rng.pick(MODIFIERS.filter((m) => m.group === g)).id;
+  const pick = (g: ModDef['group']) =>
+    rng.pick(MODIFIERS.filter((m) => m.group === g && (!m.since || m.since <= date))).id;
   const chosen = [pick(GROUPS[first]!), pick(GROUPS[second]!)];
   return IDS.filter((id) => chosen.includes(id));
 }
@@ -110,27 +160,55 @@ export const modNames = (mods: readonly ModId[]): string => mods.map((m) => modB
 
 // ---- effects -------------------------------------------------------------------------------
 
-/** The loadout for a shift's mods: Taser at 5% has no spare cartridge, Budget Cuts one spare magazine. */
+/**
+ * The loadout for a shift's mods: Taser at 5% has no spare cartridge, Budget Cuts one spare magazine,
+ * and the Taser Surplus three more cartridges but one spare magazine.
+ */
 export function modEquipment(eq: Equipment, mods: readonly ModId[] | undefined): Equipment {
   if (!mods?.length) return eq;
   return {
     ...eq,
-    pistol: hasMod(mods, 'budget') ? { ...eq.pistol, mags: Math.min(eq.pistol.mags, 1) } : eq.pistol,
-    taser: hasMod(mods, 'taser5') ? { ...eq.taser, spareCartridges: 0 } : eq.taser,
+    pistol:
+      hasMod(mods, 'budget') || hasMod(mods, 'surplus')
+        ? { ...eq.pistol, mags: Math.min(eq.pistol.mags, 1) }
+        : eq.pistol,
+    taser: hasMod(mods, 'taser5')
+      ? { ...eq.taser, spareCartridges: 0 }
+      : hasMod(mods, 'surplus')
+        ? { ...eq.taser, spareCartridges: eq.taser.spareCartridges + 3 }
+        : eq.taser,
   };
 }
 
 /**
  * The odds a suspect fights or complies, shifted: under a full moon fewer people stay calm, and
- * the ones who don't split between fighting and running. Odds are `fight`, `comply`; the rest flee.
+ * the ones who don't split between fighting and running; in the rain fewer fight and more run.
+ * Odds are `fight`, `comply`; the rest flee.
  */
 export function modIntentOdds(
   odds: { fight: number; comply: number },
   mods: readonly ModId[] | undefined,
 ): { fight: number; comply: number } {
-  if (!hasMod(mods, 'fullMoon')) return odds;
-  const comply = Math.max(0, odds.comply - 0.26);
-  return { fight: Math.min(1, odds.fight + 0.1), comply };
+  let { fight, comply } = odds;
+  if (hasMod(mods, 'fullMoon')) {
+    comply = Math.max(0, comply - 0.26);
+    fight = Math.min(1, fight + 0.1);
+  }
+  if (hasMod(mods, 'rain')) fight = Math.max(0, fight - 0.1);
+  return fight === odds.fight && comply === odds.comply ? odds : { fight, comply };
+}
+
+/**
+ * Going Viral: what a suspect who meant to fight actually pulls out. On about half the calls
+ * (picked from the seed, so every peer and replay agrees) the gun is a phone, and he films instead.
+ */
+export function modReachItem<T extends string>(
+  mods: readonly ModId[] | undefined,
+  seed: number,
+  item: T,
+): T | 'phone' {
+  if (item !== 'gun' || !hasMod(mods, 'viral')) return item;
+  return hashSeed(`viral:${seed}`) % 2 === 0 ? 'phone' : item;
 }
 
 /** A suspect's starting mood, nudged: a full moon and a heatwave both make people grumpier. */
@@ -161,6 +239,16 @@ const QUIPS: readonly string[] = [
   'I could take him. I have not been asked to. But I could.',
   'Do we say "ten four" or "copy"? I have been saying both.',
   'I think I left the stove on. At the academy. In 2019.',
+];
+const RAIN_LINES: readonly string[] = [
+  'Be advised, heavy rain tonight. Suspects are running for cover. So is dispatch.',
+  'All units, it is raining. Your cruiser windows are not, in fact, closed.',
+  'Rain advisory: the department umbrella has been checked out. By the chief. In 2021.',
+];
+const VIRAL_LINES: readonly string[] = [
+  'Heads up, everyone out there is filming tonight. Smile, and check what is in their hand before you do anything.',
+  'All units, the press office reminds you a phone is not a weapon. It just feels like one.',
+  "Be advised, last night's stop has two million views. Do not make tonight's.",
 ];
 const MOON_LINES: readonly string[] = [
   'Be advised, full moon tonight. Every caller is exactly as normal as they sound.',
@@ -198,6 +286,19 @@ export function moonLine(
   const at = 2.5;
   if (t < at || t - dt >= at) return null;
   return MOON_LINES[seed % MOON_LINES.length]!;
+}
+
+/** Dispatch's word on the rain and the cameras, a couple of seconds after a call starts (once each). */
+export function weatherLine(
+  mods: readonly ModId[] | undefined,
+  seed: number,
+  t: number,
+  dt: number,
+): string | null {
+  const due = (at: number) => t >= at && t - dt < at;
+  if (hasMod(mods, 'rain') && due(4.5)) return RAIN_LINES[seed % RAIN_LINES.length]!;
+  if (hasMod(mods, 'viral') && due(7)) return VIRAL_LINES[seed % VIRAL_LINES.length]!;
+  return null;
 }
 
 /** What dispatch says (and the MDT shows) about a call, and what is really there. */
@@ -240,14 +341,18 @@ const DONUT_TIERS: readonly [number, number][] = [
   [300, 10],
 ];
 
+/** Audit Week's bonus by grade, as a share of the call's own XP. */
+const AUDIT_BONUS: Record<string, number> = { S: 0.6, A: 0.3 };
+
 /**
  * Extra XP a modifier pays on a call that was worth `base` XP: a line each, in the department's
- * voice. `seconds` is accept-to-clear (null when unknown).
+ * voice. `seconds` is accept-to-clear (null when unknown); `grade` is the call's grade.
  */
 export function modCallXp(
   mods: readonly ModId[] | undefined,
   base: number,
   seconds: number | null,
+  grade?: string,
 ): [string, number][] {
   const parts: [string, number][] = [];
   if (hasMod(mods, 'donut') && seconds !== null) {
@@ -255,6 +360,9 @@ export function modCallXp(
     if (tier) parts.push(['Donut Run: quick clear', tier[1]]);
   }
   if (hasMod(mods, 'manual') && base > 0) parts.push(['Never read the manual', Math.round(base * 0.5)]);
+  const audit = grade ? AUDIT_BONUS[grade] : undefined;
+  if (hasMod(mods, 'audit') && audit && base > 0)
+    parts.push(['Audit Week: survived', Math.round(base * audit)]);
   return parts;
 }
 

@@ -1,3 +1,4 @@
+import { modReachItem } from '../modifiers';
 import { clamp, damp, dist2d, lerp, wrapAngle, type Vec3 } from '@ci/shared';
 import { pointAt } from '../points';
 import { POSES } from '../skeleton';
@@ -253,7 +254,9 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       target = POSES.reach;
       yawT = -Math.PI / 2;
       if (d.t > 1.0 && !d.gunOut && !d.knifeOut && !d.phoneOut) {
-        const item = d.extra?.unarmed ? 'phone' : world.incident.reachItem[d.intent];
+        const item = d.extra?.unarmed
+          ? 'phone'
+          : modReachItem(world.opts.mods, world.seed, world.incident.reachItem[d.intent]);
         if (item === 'gun') d.gunOut = true;
         else if (item === 'knife') d.knifeOut = true;
         else d.phoneOut = true;

@@ -500,6 +500,30 @@ const CALL_POOLS: Record<string, readonly Item[]> = {
 };
 
 const MOD_POOLS: Record<string, readonly Item[]> = {
+  rain: [
+    [
+      'Rain Washes Away Evidence, Department Calls It "Natural Discretion"',
+      'The rain has been offered a job in records management.',
+    ],
+  ],
+  viral: [
+    [
+      'Arrest Footage Hits Two Million Views; Officer Asks About Monetization',
+      'Legal says no. The comments say "ratio."',
+    ],
+  ],
+  surplus: [
+    [
+      'Department Buys 400 Tasers, One Bullet; Calls It "A Pivot"',
+      'Procurement insists the order form had a typo, and also a very good salesman.',
+    ],
+  ],
+  audit: [
+    [
+      'Internal Affairs Audits Report, Finds It "Disturbingly Fine"',
+      'Investigators have asked for a second report to compare it to.',
+    ],
+  ],
   fullMoon: [
     [
       'Full Moon Blamed for Everything, Including This',

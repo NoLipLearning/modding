@@ -24,6 +24,8 @@ import {
   modMood,
   modStamina,
   moonLine,
+  modReachItem,
+  weatherLine,
   partnerQuip,
   pendingCall,
   shiftHash,
@@ -36,6 +38,7 @@ import {
   type PlayerInput,
   type Shift,
 } from '../src/index';
+import { hasGun } from '../src/driver/personality';
 import { incident, level, makeWorld, run } from './helpers';
 
 const cat = buildCatalog([route9Json, apartmentJson, houseJson, hoodJson], [trafficJson, domesticJson]);
@@ -248,5 +251,66 @@ describe('modifier effects', () => {
     expect(shiftHash(a)).toBe(shiftHash(b));
     expect(stateHash(shiftWorld(a))).toBe(stateHash(shiftWorld(b)));
     expect(a.radio).toEqual(b.radio);
+  });
+});
+
+describe('second batch of modifiers (Dec 2026)', () => {
+  test('days already played keep their modifiers; the new ones join the roll from 2026-12-02', () => {
+    const NEW: ModId[] = ['rain', 'viral', 'surplus', 'audit'];
+    for (let d = 0; d < 335; d++) {
+      const date = new Date(Date.UTC(2026, 0, 1 + d)).toISOString().slice(0, 10);
+      expect(dailyMods(date).some((m) => NEW.includes(m))).toBe(false);
+    }
+    const seen = new Set<ModId>();
+    for (let d = 0; d < 120; d++)
+      dailyMods(new Date(Date.UTC(2026, 11, 2 + d)).toISOString().slice(0, 10)).forEach((m) => seen.add(m));
+    for (const m of NEW) expect(seen.has(m)).toBe(true);
+  });
+
+  test('Taser Surplus: three more cartridges, one spare magazine', () => {
+    const eq = modEquipment(DEFAULT_EQUIPMENT, ['surplus']);
+    expect(eq.taser.spareCartridges).toBe(DEFAULT_EQUIPMENT.taser.spareCartridges + 3);
+    expect(eq.pistol.mags).toBe(1);
+  });
+
+  test('Rain Night: fewer suspects fight, the same number comply', () => {
+    const odds = { fight: 0.25, comply: 0.55 };
+    const wet = modIntentOdds(odds, ['rain']);
+    expect(wet.fight).toBeCloseTo(0.15);
+    expect(wet.comply).toBe(0.55);
+    expect(modIntentOdds(odds, [])).toBe(odds);
+  });
+
+  test('Going Viral: on about half the seeds the gun is a phone; knives and phones stay', () => {
+    let phones = 0;
+    for (let seed = 1; seed <= 200; seed++) if (modReachItem(['viral'], seed, 'gun') === 'phone') phones++;
+    expect(phones).toBeGreaterThan(70);
+    expect(phones).toBeLessThan(130);
+    expect(modReachItem(['viral'], 3, 'knife')).toBe('knife');
+    expect(modReachItem([], 3, 'gun')).toBe('gun');
+  });
+
+  test('Going Viral: a fighting driver with a phone gives no gun tells; one with a gun still does', () => {
+    const seeds = [...Array(40).keys()].map((s) => s + 1);
+    const phone = seeds.find((s) => modReachItem(['viral'], s, 'gun') === 'phone')!;
+    const gun = seeds.find((s) => modReachItem(['viral'], s, 'gun') === 'gun')!;
+    const armed = (seed: number) => hasGun(makeWorld({ seed, driverMode: 'fight', mods: ['viral'] }));
+    const w = makeWorld({ seed: phone, driverMode: 'fight', mods: ['viral'] });
+    if (!w.driver.waistGun) expect(armed(phone)).toBe(false);
+    expect(armed(gun)).toBe(true);
+  });
+
+  test('Rain Night and Going Viral: dispatch says so once, early in the call', () => {
+    expect(weatherLine(['rain'], 1, 4.5, 1 / 30)).toMatch(/rain/i);
+    expect(weatherLine(['rain'], 1, 10, 1 / 30)).toBeNull();
+    expect(weatherLine(['viral'], 1, 7, 1 / 30)).toBeTruthy();
+    expect(weatherLine([], 1, 4.5, 1 / 30)).toBeNull();
+  });
+
+  test('Audit Week: S and A grades pay extra, the rest nothing', () => {
+    expect(modCallXp(['audit'], 100, null, 'S')).toEqual([['Audit Week: survived', 60]]);
+    expect(modCallXp(['audit'], 100, null, 'A')).toEqual([['Audit Week: survived', 30]]);
+    expect(modCallXp(['audit'], 100, null, 'C')).toEqual([]);
+    expect(modCallXp(['audit'], 100, null)).toEqual([]);
   });
 });

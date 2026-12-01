@@ -1,3 +1,4 @@
+import { modReachItem } from '../modifiers';
 import {
   clamp,
   PersonalitiesFileSchema,
@@ -207,7 +208,8 @@ export function vibeNote(world: World): string | null {
 /** A driver with a gun on him or in the car (the real warning sign when his hand drifts). */
 export const hasGun = (world: World): boolean => {
   const d = world.driver;
-  return !d.gunOut && (d.waistGun || (d.intent === 'fight' && world.incident.reachItem.fight === 'gun'));
+  const reach = modReachItem(world.opts.mods, world.seed, world.incident.reachItem.fight);
+  return !d.gunOut && (d.waistGun || (d.intent === 'fight' && reach === 'gun'));
 };
 
 /** Which tells he could show now, repeated to weight them. */

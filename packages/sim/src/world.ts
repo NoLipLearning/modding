@@ -33,7 +33,7 @@ import { updateTraffic, updateWalkers } from './traffic';
 import { createCivilians, updateCivilians } from './civilians/ai';
 import { updateDoors } from './doors';
 import { backupInput, updateBackupArrival } from './backup';
-import { modIntentOdds, modMood, moonLine, partnerQuip, PARTNER } from './modifiers';
+import { modIntentOdds, modMood, moonLine, partnerQuip, PARTNER, weatherLine } from './modifiers';
 import { updateEms } from './ems';
 import { asSuspect, nearestSuspect, targetSuspect } from './suspects';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
@@ -463,12 +463,14 @@ export function step(world: World, input: PlayerInput): void {
   stepAll(world, [input]);
 }
 
-/** The full moon's dispatch warning and the rookie partner's remarks, on a call. */
+/** The full moon's, the rain's and the cameras' dispatch warnings and the rookie partner's remarks, on a call. */
 function updateModLines(world: World): void {
   const mods = world.opts.mods;
   if (!mods?.length) return;
   const moon = moonLine(mods, world.seed, world.t, DT);
   if (moon) world.events.push({ t: world.t, type: 'radio', text: moon });
+  const weather = weatherLine(mods, world.seed, world.t, DT);
+  if (weather) world.events.push({ t: world.t, type: 'radio', text: weather });
   const quip = partnerQuip(mods, world.seed, world.t, DT, 41);
   if (quip) world.events.push({ t: world.t, type: 'radio', text: quip, from: PARTNER.toUpperCase() });
 }
