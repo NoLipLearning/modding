@@ -39,12 +39,12 @@ test('asking questions fills the notebook and a lie can be called out', async ({
     ci.input({ yaw, pitch: -0.05 });
     ci.advance(0.5);
   });
-  // The ID question sits on the quick list under the sights (a warrant puts hands first): scroll to it, tap T.
+  // "Know why I stopped you?" leads the quick list under the sights: scroll to it, tap T.
   await page.evaluate(() => window.__ci.advance(1.3));
   await expect
-    .poll(() => page.evaluate(() => window.__ci.wheel().quick.lines.indexOf('ask:license')))
-    .toBeGreaterThan(0);
-  const at = await page.evaluate(() => window.__ci.wheel().quick.lines.indexOf('ask:license'));
+    .poll(() => page.evaluate(() => window.__ci.wheel().quick.lines.indexOf('ask:why')))
+    .toBeGreaterThanOrEqual(0);
+  const at = await page.evaluate(() => window.__ci.wheel().quick.lines.indexOf('ask:why'));
   await page.mouse.move(640, 360);
   for (let i = 0; i < at; i++) await page.mouse.wheel(0, 120);
   await expect.poll(() => page.evaluate(() => window.__ci.wheel().quick.sel)).toBe(at);
@@ -66,6 +66,7 @@ test('asking questions fills the notebook and a lie can be called out', async ({
       ci.input(look);
       ci.advance(1.5);
     }, id);
+  await ask('license');
   await ask('name');
   const before = await page.evaluate(() => {
     const w = window.__ci.world() as unknown as DW;
@@ -76,7 +77,7 @@ test('asking questions fills the notebook and a lie can be called out', async ({
       ev: name.ev.map((e) => e.src),
     };
   });
-  expect(before.asked).toEqual(['license', 'name']);
+  expect(before.asked).toEqual(['why', 'license', 'name']);
   expect(before.said).toBe(true);
   // Someone giving a fake name won't hand over the ID that shows the real one.
   expect(before.ev).toEqual([]);

@@ -10,7 +10,7 @@
     "rows": [
       {
         "k": "Time",
-        "v": "02:14 \u00b7 Night shift"
+        "v": "02:14 · Night shift"
       },
       {
         "k": "Location",
@@ -21,30 +21,32 @@
         "v": "Gray sedan, plate LAM-4712"
       },
       {
-        "k": "Dispatch",
-        "v": "Registered owner has an active felony warrant for aggravated assault"
+        "k": "Reason",
+        "v": "Traffic violation. Who the driver really is, you'll find out."
       },
       {
         "k": "Units",
         "v": "You, Unit 12. Backup Unit 14 is about four minutes out."
       }
     ],
-    "caption": "Traffic stop \u00b7 Route 9 at mile marker 14 \u00b7 November 25, 2026, 02:14"
+    "caption": "Traffic stop · Route 9 at mile marker 14 · November 25, 2026, 02:14"
   },
   "roles": {
     "driver": {
-      "exitAfter": [22, 30]
+      "exitAfter": [22, 30],
+      "staysInCar": true
     }
   },
   "intents": {
-    "fight": 0.4,
-    "comply": 0.3,
-    "flee": 0.3
+    "fight": 0.25,
+    "comply": 0.55,
+    "flee": 0.2
   },
   "asHappened": {
     "intent": "fight",
     "twists": []
   },
+  "personalities": true,
   "maxTwists": 2,
   "twists": [
     {
@@ -73,9 +75,9 @@
       "intents": ["fight", "comply", "flee"]
     },
     {
-      "id": "liesCar",
-      "odds": 0.35,
-      "intents": ["fight", "comply", "flee"]
+      "id": "jumpsOut",
+      "odds": 0.4,
+      "intents": ["fight", "flee"]
     }
   ],
   "beats": [
@@ -96,7 +98,7 @@
   "dispatch": [
     {
       "at": 1.4,
-      "text": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2, returns to a gray sedan. Registered owner, Marcus Hale, active felony warrant for aggravated assault. Use caution."
+      "text": "Unit 12, your plate, Lincoln Adam Mary 4 7 1 2, returns to a gray sedan. {plateReturn}"
     },
     {
       "at": 16,
@@ -126,9 +128,25 @@
     },
     {
       "id": "custody",
-      "text": "Take the driver into custody",
+      "text": "Resolve the stop",
       "done": {
-        "event": "cuffed"
+        "any": [
+          {
+            "event": "cuffed"
+          },
+          {
+            "event": "end",
+            "where": {
+              "reason": "warned"
+            }
+          },
+          {
+            "event": "end",
+            "where": {
+              "reason": "ticketed"
+            }
+          }
+        ]
       },
       "failed": {
         "any": [
@@ -210,7 +228,29 @@
   "story": {
     "known": ["plate"],
     "vars": {
+      "first": ["Marcus", "Devon", "Luis", "Greg", "Ahmed", "Walt", "Dale", "Kevin", "Hector", "Jun", "Sam"],
+      "last": [
+        "Hale",
+        "Okafor",
+        "Brennan",
+        "Alvarez",
+        "Kowalski",
+        "Nguyen",
+        "Whitfield",
+        "Duarte",
+        "Fitzgerald",
+        "Banerjee"
+      ],
       "alias": ["Mark Cole", "Jay Hollis", "Darnell Price", "Mike Stevens", "Tony Reyes"],
+      "reason": [
+        "doing 58 in a 35",
+        "a taillight that's out",
+        "rolling the stop sign back there",
+        "drifting over the center line",
+        "expired tags",
+        "no seatbelt",
+        "window tint so dark I thought the car was driving itself"
+      ],
       "from": [
         "work",
         "my girlfriend's place",
@@ -222,80 +262,163 @@
     },
     "cast": [
       {
+        "id": "clean",
         "weight": {
-          "fight": 1.2,
-          "comply": 0.4,
-          "flee": 0.8
+          "fight": 1,
+          "comply": 10,
+          "flee": 1
         },
         "vars": {
-          "name": ["Marcus Hale"],
+          "record": ["clean"],
+          "name": ["{first} {last}"],
+          "owner": ["{first} {last}"],
           "car": ["mine"],
-          "stash": ["a baggie of pills"],
-          "found": ["Baggie of pills in his jacket"],
-          "drank": ["a couple beers", "three beers. Four. Small ones."],
-          "smell": ["Smells of beer"]
-        },
-        "lies": {
-          "name": {
-            "fight": 0.85,
-            "comply": 0.35,
-            "flee": 0.8
-          },
-          "car": {
-            "fight": 0.3,
-            "comply": 0.1,
-            "flee": 0.4
-          }
-        }
-      },
-      {
-        "weight": {
-          "fight": 1.8,
-          "comply": 0.6,
-          "flee": 1.2
-        },
-        "vars": {
-          "name": ["Marcus Hale"],
-          "car": ["mine"],
-          "stash": ["a baggie of pills"],
-          "found": ["Baggie of pills in his jacket"],
+          "stash": ["nothing"],
+          "found": [""],
           "drank": ["nothing"],
-          "smell": [""]
+          "smell": [""],
+          "drunk": ["no"],
+          "status": ["Everything's in order"],
+          "runResult": ["Valid. No wants, no warrants."],
+          "plateReturn": ["Registered to {owner}."],
+          "plateNote": ["Registered to {owner}"],
+          "testResult": ["Passed the sobriety tests"]
         },
         "lies": {
           "name": {
-            "fight": 0.85,
-            "comply": 0.35,
-            "flee": 0.8
+            "fight": 0,
+            "comply": 0,
+            "flee": 0
           },
           "car": {
-            "fight": 0.3,
+            "fight": 0,
+            "comply": 0,
+            "flee": 0
+          },
+          "record": {
+            "fight": 0,
+            "comply": 0,
+            "flee": 0
+          }
+        }
+      },
+      {
+        "id": "suspended",
+        "weight": {
+          "fight": 1.5,
+          "comply": 1.5,
+          "flee": 1.5
+        },
+        "vars": {
+          "record": ["suspended"],
+          "name": ["{first} {last}"],
+          "owner": ["{first} {last}"],
+          "car": ["mine"],
+          "stash": ["nothing"],
+          "found": [""],
+          "drank": ["nothing"],
+          "smell": [""],
+          "drunk": ["no"],
+          "status": ["My license got suspended. I meant to deal with that"],
+          "runResult": ["Suspended. Three unpaid tickets and a very rude letter."],
+          "plateReturn": ["Registered to {owner}."],
+          "plateNote": ["Registered to {owner}"],
+          "testResult": ["Passed the sobriety tests"]
+        },
+        "lies": {
+          "name": {
+            "fight": 0.2,
+            "comply": 0.05,
+            "flee": 0.2
+          },
+          "car": {
+            "fight": 0,
+            "comply": 0,
+            "flee": 0
+          },
+          "record": {
+            "fight": 0.7,
+            "comply": 0.3,
+            "flee": 0.7
+          }
+        }
+      },
+      {
+        "id": "expired",
+        "weight": {
+          "fight": 0.5,
+          "comply": 1.5,
+          "flee": 0.5
+        },
+        "vars": {
+          "record": ["expired"],
+          "name": ["{first} {last}"],
+          "owner": ["{first} {last}"],
+          "car": ["mine"],
+          "stash": ["nothing"],
+          "found": [""],
+          "drank": ["nothing"],
+          "smell": [""],
+          "drunk": ["no"],
+          "status": ["The registration ran out. I've been meaning to get to it"],
+          "runResult": ["License is valid. Registration expired in March."],
+          "plateReturn": ["Registered to {owner}."],
+          "plateNote": ["Registered to {owner}"],
+          "testResult": ["Passed the sobriety tests"]
+        },
+        "lies": {
+          "name": {
+            "fight": 0,
+            "comply": 0,
+            "flee": 0
+          },
+          "car": {
+            "fight": 0,
+            "comply": 0,
+            "flee": 0
+          },
+          "record": {
+            "fight": 0.4,
             "comply": 0.1,
             "flee": 0.4
           }
         }
       },
       {
+        "id": "dui",
         "weight": {
-          "fight": 0.4,
+          "fight": 1.5,
           "comply": 1.2,
-          "flee": 0.8
+          "flee": 1
         },
         "vars": {
-          "name": ["Devon Hale"],
-          "car": ["my cousin Marcus's"],
+          "record": ["dui"],
+          "name": ["{first} {last}"],
+          "owner": ["{first} {last}"],
+          "car": ["mine"],
           "stash": ["nothing"],
           "found": [""],
-          "drank": ["a couple beers", "three beers. Four. Small ones."],
-          "smell": ["Smells of beer"]
+          "drank": ["a couple beers", "three beers. Four. Small ones.", "two margaritas. Large ones."],
+          "smell": ["Smells of alcohol"],
+          "drunk": ["yes"],
+          "status": ["Everything's in order"],
+          "runResult": ["Valid. No wants, no warrants."],
+          "plateReturn": ["Registered to {owner}."],
+          "plateNote": ["Registered to {owner}"],
+          "testResult": ["Failed the sobriety tests"]
         },
         "lies": {
           "name": {
+            "fight": 0.2,
+            "comply": 0.05,
+            "flee": 0.2
+          },
+          "car": {
             "fight": 0,
             "comply": 0,
             "flee": 0
           },
-          "car": {
+          "record": {
             "fight": 0,
             "comply": 0,
             "flee": 0
@@ -303,29 +426,91 @@
         }
       },
       {
+        "id": "warrant",
+        "asHappened": true,
         "weight": {
-          "fight": 0.6,
-          "comply": 1.8,
-          "flee": 1.2
+          "fight": 4,
+          "comply": 0.1,
+          "flee": 3
         },
         "vars": {
-          "name": ["Devon Hale"],
-          "car": ["my cousin Marcus's"],
-          "stash": ["nothing"],
-          "found": [""],
+          "record": ["warrant"],
+          "first": ["Marcus", "Dwayne", "Terrence", "Ray"],
+          "last": ["Hale", "Crowe", "Vance"],
+          "name": ["{first} {last}"],
+          "owner": ["{first} {last}"],
+          "car": ["mine"],
+          "stash": ["a baggie of pills"],
+          "found": ["Baggie of pills in his jacket"],
           "drank": ["nothing"],
-          "smell": [""]
+          "smell": [""],
+          "drunk": ["no"],
+          "status": ["There might be a warrant. Misunderstanding. Total misunderstanding"],
+          "runResult": ["Active felony warrant, aggravated assault. Use caution."],
+          "plateReturn": [
+            "Registered owner, {owner}, active felony warrant for aggravated assault. Use caution."
+          ],
+          "plateNote": ["Registered to {owner}. Active felony warrant"],
+          "testResult": ["Passed the sobriety tests"]
         },
         "lies": {
           "name": {
-            "fight": 0,
-            "comply": 0,
-            "flee": 0
+            "fight": 0.85,
+            "comply": 0.35,
+            "flee": 0.8
           },
           "car": {
             "fight": 0,
             "comply": 0,
             "flee": 0
+          },
+          "record": {
+            "fight": 0.9,
+            "comply": 0.5,
+            "flee": 0.8
+          }
+        }
+      },
+      {
+        "id": "stolen",
+        "weight": {
+          "fight": 1.5,
+          "comply": 0.1,
+          "flee": 4
+        },
+        "vars": {
+          "record": ["stolen"],
+          "name": ["{first} {last}"],
+          "ofirst": ["Gloria", "Walt", "Ahmed", "Priya"],
+          "olast": ["Brennan", "Okafor", "Duarte", "Whitfield"],
+          "owner": ["{ofirst} {olast}"],
+          "car": ["my cousin's", "a friend's. Basically.", "borrowed. Long-term."],
+          "stash": ["nothing"],
+          "found": [""],
+          "drank": ["nothing"],
+          "smell": [""],
+          "drunk": ["no"],
+          "status": ["This car isn't exactly mine. It's complicated"],
+          "runResult": ["That vehicle's reported stolen."],
+          "plateReturn": ["That plate is a hit. The vehicle is reported stolen. Use caution."],
+          "plateNote": ["Reported stolen. Owner: {owner}"],
+          "testResult": ["Passed the sobriety tests"]
+        },
+        "lies": {
+          "name": {
+            "fight": 0.3,
+            "comply": 0.1,
+            "flee": 0.5
+          },
+          "car": {
+            "fight": 0.6,
+            "comply": 0.3,
+            "flee": 0.7
+          },
+          "record": {
+            "fight": 0.8,
+            "comply": 0.5,
+            "flee": 0.8
           }
         }
       }
@@ -353,10 +538,22 @@
         "truth": "{car}",
         "lie": ["mine", "my girl's", "a friend's"],
         "evidence": {
-          "plate": "Registered to Marcus Hale"
+          "plate": "{plateNote}"
         },
-        "callout": "This car's registered to Marcus Hale. So whose is it really?",
+        "callout": "This car's registered to {owner}. So whose is it really?",
         "confess": ["Okay, it's {truth}. I just didn't want trouble.", "Alright. It's {truth}."]
+      },
+      {
+        "id": "reason",
+        "label": "Why stopped",
+        "truth": "{reason}",
+        "lie": ["no idea", "not a clue", "no clue. Honestly"],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.2,
+          "flee": 0.5
+        },
+        "confess": ["Fine. It's {truth}. Happy?", "...Yeah. {truth}. I knew."]
       },
       {
         "id": "from",
@@ -385,7 +582,8 @@
           "flee": 0.7
         },
         "evidence": {
-          "near": "{smell}"
+          "near": "{smell}",
+          "tests": "{testResult}"
         },
         "callout": "I can smell it on you. How much have you had?",
         "confess": ["Okay. {truth}. But I'm fine to drive. Mostly.", "{truth}. It was a long day, man."]
@@ -408,18 +606,64 @@
           "That's... not mine. Okay, it's mine.",
           "Those are for my back. Prescription. From a guy."
         ]
+      },
+      {
+        "id": "record",
+        "label": "Record",
+        "truth": "{status}",
+        "lie": ["Everything's in order", "My license is fine. Totally fine", "Nothing. I'm a model citizen"],
+        "evidence": {
+          "dispatch": "{runResult}"
+        },
+        "callout": "That's not what dispatch says. Care to explain?",
+        "confess": ["Fine. {truth}.", "Okay. {truth}. Happy?"]
       }
     ],
-    "questions": []
+    "questions": [
+      {
+        "id": "why",
+        "label": "Know why I stopped you?",
+        "text": "Do you know why I stopped you?",
+        "fact": "reason",
+        "truth": [
+          "{claim}? Yeah. In my defense, the road was empty.",
+          "Let me guess. {claim}. Or you're behind on the monthly number.",
+          "{claim}? Fair. Tell the chief I said hi. He loves these.",
+          "It's {claim}, isn't it. I knew it as soon as I saw the lights. My heart knew."
+        ],
+        "lie": [
+          "No idea, officer. I was just a man, driving, with no idea.",
+          "I was going exactly the speed of traffic. The traffic was me.",
+          "Honestly, I thought you were just waving.",
+          "Not a clue. Was I supposed to be somewhere else?"
+        ],
+        "opens": ["license"]
+      },
+      {
+        "id": "record",
+        "label": "Any problems?",
+        "text": "Any problems with your license or registration I should know about?",
+        "fact": "record",
+        "needs": ["license"],
+        "truth": ["{claim}.", "Look. {claim}.", "{claim}. That's it."],
+        "lie": ["{claim}.", "Nope. {claim}. Why, what did dispatch say?", "{claim}. Why would you even ask?"]
+      }
+    ],
+    "common": ["why", "license", "name", "car", "record", "from", "going", "drinking", "stash"]
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On November 25th, at approximately 2:14 a.m., an officer conducted a traffic stop on a gray sedan on Route 9. Dispatch advised that the registered owner had an active warrant for aggravated assault. The following video was captured by the officer's body-worn camera. It contains graphic content.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On November 25th, at approximately 2:14 a.m., an officer conducted a traffic stop on a gray sedan on Route 9. The following video was captured by the officer's body-worn camera. It contains graphic content.",
   "place": "Route 9",
   "commandText": {
-    "explain": "You've got a warrant. That's why I stopped you.",
+    "explain": "I pulled you over for {reason}.",
     "backup": "Unit 12, requesting backup, Route 9."
   },
   "radioText": {
-    "plate": "Unit 12, plate returns to a gray sedan, registered owner Marcus Hale. Warrant confirmed.",
-    "plateLie": "Unit 12, plate returns to Marcus Hale. Photo on file matches your driver. No cousin listed."
+    "plate": "Unit 12, your plate returns to a gray sedan. {plateReturn}",
+    "plateLie": "Unit 12, plate returns to {owner}. Photo on file matches your driver. No cousin listed."
+  },
+  "talk": ["calm", "explain", "arrest", "warn", "ticket", "sobriety"],
+  "radio": ["backup", "plate", "runLicense", "ems", "shotsFired"],
+  "grading": {
+    "goodEndings": ["cuffed", "warned", "ticketed"]
   }
 }

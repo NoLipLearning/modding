@@ -27,6 +27,9 @@ import { DT, type DriverMode, type Officer, type PlayerInput, type TwistMode, ty
  * Deterministic from the seed and the inputs, like a call, so co-op can run it in lockstep.
  */
 
+/** Why an on-view stop was made (the traffic stop's `reason` var). */
+export const ON_VIEW_REASON = 'doing 58 in a 35';
+
 export type ShiftCallState = 'offered' | 'enRoute' | 'onScene' | 'done' | 'handedOff';
 
 export type ShiftCall = {
@@ -45,6 +48,8 @@ export type ShiftCall = {
   /** Dispatch has repeated an unanswered offer once. */
   repeated?: boolean;
   seed: number;
+  /** Story vars pinned for this call (an on-view stop is for speeding). */
+  storyVars?: Record<string, string>;
   state: ShiftCallState;
   offeredAt: number;
   acceptedAt?: number;
@@ -320,6 +325,7 @@ function startCall(shift: Shift, c: ShiftCall): void {
   const w = createWorld(shift.level, inc, {
     seed: c.seed,
     inShift: true,
+    ...(c.storyVars ? { storyVars: c.storyVars } : {}),
     driverMode: shift.opts.driverMode ?? 'random',
     twists: shift.opts.twists ?? 'random',
     ...(c.site ? { siteDef: c.site } : { site: c.siteId }),
@@ -452,6 +458,8 @@ function startOnView(shift: Shift, carId: string): void {
     place: 'on view',
     address: 'on view',
     seed: Math.floor(shift.rng.next() * 2 ** 31),
+    // A car you lit up for speeding was stopped for speeding.
+    storyVars: { reason: ON_VIEW_REASON },
     state: 'enRoute',
     offeredAt: shift.t,
     acceptedAt: shift.t,

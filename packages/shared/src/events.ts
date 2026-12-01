@@ -36,7 +36,7 @@ export type CommandGroup = 'order' | 'talk' | 'restrain' | 'radio';
 
 /** Ways a call can go sideways (rolled secretly at the start). */
 export type TwistId =
-  'waistband' | 'pullAway' | 'boltPatdown' | 'fakeSurrender' | 'stall' | 'liesCar' | 'grandson';
+  'waistband' | 'pullAway' | 'boltPatdown' | 'fakeSurrender' | 'stall' | 'liesCar' | 'grandson' | 'jumpsOut';
 
 /**
  * `oi`: which officer did it on a co-op call (index into the officers; missing means the first).
@@ -139,18 +139,26 @@ export type SimEvent =
   /** The officer asks a story question, calls out a lie ("callout:<fact>") or asks "are you lying?" ("accuse"). */
   | E<'ask', { id: string; text: string }>
   /** The suspect gives something away while answering. */
-  | E<'tell', { kind: 'hesitate' | 'eyes' | 'fidget' | 'overshare' }>
+  | E<'tell', { kind: 'hesitate' | 'eyes' | 'fidget' | 'overshare' | 'bailed' }>
   /** Evidence about a fact of the suspect's story turned up. */
   | E<
       'note',
-      { fact: string; src: 'license' | 'plate' | 'search' | 'near' | 'witness' | 'dispatch'; text: string }
+      {
+        fact: string;
+        src: 'license' | 'plate' | 'search' | 'near' | 'witness' | 'dispatch' | 'tests';
+        text: string;
+      }
     >
   /** A lie found out, and how the suspect took it. */
   | E<'caught', { fact: string; label: string; how: 'confess' | 'run' | 'angry' }>
   /** "Are you lying to me?" (`honest`: they weren't). */
   | E<'accused', { honest: boolean }>
   /** The ride-along tutorial moved on to step `n` (`id`); `text` is what the Sergeant says. */
-  | E<'tutorial', { id: string; n: number; text: string }>;
+  | E<'tutorial', { id: string; n: number; text: string }>
+  /** The license was run (`how`: on the patrol car's laptop or by radio) and the answer came back. */
+  | E<'licenseRun', { how: 'laptop' | 'radio'; result: string }>
+  /** The field sobriety tests were done; `pass` is whether the driver passed. */
+  | E<'sobriety', { pass: boolean }>;
 
 export type SimEventType = SimEvent['type'];
 
@@ -219,6 +227,8 @@ export const SIM_EVENT_TYPES = [
   'caught',
   'accused',
   'tutorial',
+  'licenseRun',
+  'sobriety',
 ] as const satisfies readonly SimEventType[];
 /** Fails to compile if an event type is missing from SIM_EVENT_TYPES. */
 export const SIM_EVENT_TYPES_COMPLETE: [Exclude<SimEventType, (typeof SIM_EVENT_TYPES)[number]>] extends [

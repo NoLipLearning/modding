@@ -17,21 +17,22 @@ describe('driver intent', () => {
       expect(makeWorld({ seed: s, driverMode: 'asHappened' }).driver.intent).toBe('fight');
   });
 
-  test('random mode follows the template odds (fight 0.4)', () => {
+  test('random mode follows the template odds (fight 0.25)', () => {
     let fight = 0;
     for (let s = 1; s <= 1000; s++)
       if (makeWorld({ seed: s, driverMode: 'random' }).driver.intent === 'fight') fight++;
-    expect(fight / 1000).toBeGreaterThan(0.35);
-    expect(fight / 1000).toBeLessThan(0.45);
+    expect(fight / 1000).toBeGreaterThan(0.21);
+    expect(fight / 1000).toBeLessThan(0.29);
   });
 });
 
 describe('driver exit', () => {
-  test('exits when the officer walks up to the door', () => {
+  test('stays seated when the officer walks up to the door (traffic stop)', () => {
     const w = makeWorld();
     w.officer.pos = { x: -2.2, y: 0, z: 6.5 };
-    run(w, 0.2);
-    expect(types(w)).toContain('exit');
+    run(w, 2);
+    expect(w.driver.state).toBe('in_car');
+    expect(types(w)).not.toContain('exit');
   });
 
   test('exits on the "out" command', () => {

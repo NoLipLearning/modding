@@ -16,6 +16,7 @@ import { rollStory } from './dialogue/story';
 import { talkInput, updateDialogue } from './dialogue/talk';
 import { POSES } from './skeleton';
 import { updateDriver } from './driver/ai';
+import { applyPersonalityMood } from './driver/personality';
 import { MOOD_START, updateMood } from './driver/mood';
 import { applyTwists, rollTwists, updateTwists } from './driver/twists';
 import { issueCommand } from './commands';
@@ -23,6 +24,7 @@ import { updateCamOff, updateDispatch, updateMission } from './mission';
 import { updateTutorial } from './tutorial';
 import { driverFire, driverStab, officerFire, updateReload } from './combat';
 import { updateInteractions } from './interactions';
+import { updateStop } from './stop';
 import { recordFrame } from './recorder';
 import { pointAt } from './points';
 import { initRooms, updateRooms } from './rooms';
@@ -128,6 +130,7 @@ function newDriver(seat: Vec3, onFoot: boolean): Driver {
     facingAway: false,
     walkBack: false,
     story: null,
+    personality: null,
     askedQ: [],
     followQ: [],
     followQUntil: 0,
@@ -138,6 +141,9 @@ function newDriver(seat: Vec3, onFoot: boolean): Driver {
     drawAt: 0,
     surrenderAt: 0,
     stallOuts: 0,
+    jumpMode: 0,
+    jumpDelay: 4,
+    atWindowAt: -1,
     liedAboutCar: false,
     slump: null,
     reviveAt: 0,
@@ -264,6 +270,9 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
       asked: [],
       followUps: [],
       followUntil: -99,
+      licenseRun: null,
+      sobrietyRun: null,
+      sobrietyDone: false,
     },
   };
   world.officers.push(world.officer);
@@ -278,6 +287,8 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   world.intent0 = d.intent;
   const [e0, e1] = incident.roles.driver.exitAfter;
   d.exitAt = world.rng.range(e0, e1);
+  // A driver who stays seated ignores the timer (an explicit exitAt still works).
+  if (incident.roles.driver.staysInCar) d.exitAt = 1e9;
   d.firstShot = world.rng.range(0.7, 1.2);
   d.mood = modMood({ ...MOOD_START[d.intent] }, opts.mods);
   if (incident.roles.driver.startsDown) {
@@ -319,6 +330,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   }
   world.extras = createExtras(world, at);
   d.story = rollStory(world, d, 0);
+  applyPersonalityMood(d);
   // The story is the main suspect's: a lookout or second suspect has none of their own yet.
   return world;
 }
@@ -509,6 +521,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       updateTwists(world);
       updateDriver(world, { fire: driverFire, stab: driverStab });
       updateDialogue(world);
+      updateStop(world);
       updateCivilians(world);
     },
     false,

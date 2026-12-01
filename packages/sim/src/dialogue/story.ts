@@ -9,6 +9,7 @@ import {
 } from '@ci/shared';
 import commonJson from '../../../../content/dialogue/common.json' with { type: 'json' };
 import { createRng } from '../rng';
+import { lieMultiplier, rollPersonality } from '../driver/personality';
 import type { Driver, World } from '../types';
 
 /** The shared questions and lines (content/dialogue/common.json). */
@@ -52,16 +53,21 @@ export function rollStory(world: World, d: Driver, which: number): Story | null 
   const rng = createRng((world.seed ^ (0x51a7e + which * 0x9e37)) >>> 0);
   const vars: Record<string, string> = {};
   for (const [k, v] of Object.entries(def.vars ?? {})) vars[k] = rng.pick(v);
-  const cast = pickCast(def, d.intent, rng.next());
+  const cast = pickCast(def, d.intent, rng.next(), world.opts?.driverMode === 'asHappened');
   for (const [k, v] of Object.entries(cast?.vars ?? {})) vars[k] = rng.pick(v);
   // Vars may refer to vars ("{first} {last}"): fill twice so one level of nesting resolves.
+  // Pinned vars (an on-view stop is for speeding) win over whatever was rolled.
+  Object.assign(vars, world.opts?.storyVars);
   for (const k of Object.keys(vars)) vars[k] = fillText(fillText(vars[k]!, vars), vars);
+  // His personality is rolled once the record is known (a stoner leans to the drinking cast).
+  d.personality = rollPersonality(world, d.intent, vars.record ?? '');
+  const lieMult = lieMultiplier(d);
   const facts = def.facts.map((f): StoryFact => {
     const truth = fillText(typeof f.truth === 'string' ? f.truth : rng.pick(f.truth), vars);
     const odds = cast?.lies?.[f.id] ?? f.lieOdds;
     const forced = f.id === 'car' && world.twists.includes('liesCar');
     const lies = (f.lie ?? []).map((l) => fillText(l, vars)).filter((l) => !sameAnswer(l, truth));
-    const lying = lies.length > 0 && (forced || rng.next() < (odds?.[d.intent] ?? 0));
+    const lying = lies.length > 0 && (forced || rng.next() < (odds?.[d.intent] ?? 0) * lieMult);
     return {
       id: f.id,
       label: f.label,
@@ -83,9 +89,11 @@ export function rollStory(world: World, d: Driver, which: number): Story | null 
   return { vars, facts, rng: rng.state() };
 }
 
-function pickCast(def: StoryDef, intent: Intent, r: number) {
+function pickCast(def: StoryDef, intent: Intent, r: number, asHappened = false) {
   const list = def.cast ?? [];
   if (!list.length) return null;
+  const fixed = asHappened ? list.find((c) => c.asHappened) : undefined;
+  if (fixed) return fixed;
   const weights = list.map((c) => c.weight?.[intent] ?? 1);
   const total = weights.reduce((a, b) => a + b, 0);
   let x = r * total;
@@ -110,12 +118,16 @@ export function questionsFor(world: World): QuestionDef[] {
   const def = world.incident.story;
   if (!def) return [];
   const has = new Set(def.facts.map((f) => f.id));
-  const common = def.common
-    ? def.common.map((id) => COMMON.questions.find((q) => q.id === id)).filter((q) => !!q)
-    : COMMON.questions.filter((q) => (q.fact ? has.has(q.fact) : true));
   const own = def.questions;
+  // A call's `common` list is the order, and may name its own questions too (to lead with one).
+  const named = def.common
+    ? def.common
+        .map((id) => own.find((o) => o.id === id) ?? COMMON.questions.find((q) => q.id === id))
+        .filter((q) => !!q)
+    : COMMON.questions.filter((q) => (q.fact ? has.has(q.fact) : true));
   // A call's own question replaces a shared one with the same id.
-  return [...common.filter((q) => !own.some((o) => o.id === q.id)), ...own];
+  const rest = own.filter((o) => !named.some((q) => q.id === o.id));
+  return [...named.map((q) => own.find((o) => o.id === q.id) ?? q), ...rest];
 }
 
 export const questionById = (world: World, id: string): QuestionDef | undefined =>
