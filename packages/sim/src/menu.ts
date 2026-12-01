@@ -1,6 +1,8 @@
 import {
   dist2d,
   RADIO_IDS,
+  STOP_RADIO_IDS,
+  STOP_TALK_IDS,
   TALK_IDS,
   type CommandId,
   type OrderId,
@@ -11,6 +13,7 @@ import {
 import { pointAt } from './points';
 import { canSearch, COMMANDS } from './commands';
 import { canCuff } from './interactions';
+import { canEndStop, canRunByLaptop, canRunByRadio, canSobriety, hasLicense, isStop } from './stop';
 import type { Civilian, DriverState, World } from './types';
 import { commandTarget } from './civilians/target';
 import { asSuspect, targetSuspect } from './suspects';
@@ -47,9 +50,14 @@ const ORDERS: Record<DriverState, OrderId[]> = {
   down: [],
   cuffed: [],
 };
-export const TALK: readonly TalkId[] = TALK_IDS;
+/** What every call offers; the traffic-stop endings and license checks are for calls that list them. */
+export const TALK: readonly TalkId[] = TALK_IDS.filter(
+  (id) => !(STOP_TALK_IDS as readonly string[]).includes(id),
+);
 export const RESTRAIN: RestrainId[] = ['search', 'cuff'];
-export const RADIO: readonly RadioId[] = RADIO_IDS;
+export const RADIO: readonly RadioId[] = RADIO_IDS.filter(
+  (id) => !(STOP_RADIO_IDS as readonly string[]).includes(id),
+);
 
 /** Old fixed questions that a call with a story asks its own way (see `storyLines`). */
 const STORY_REPLACES: readonly TalkId[] = ['license', 'whose'];
@@ -142,6 +150,10 @@ function commandEnabledNow(w: World, id: CommandId): boolean {
   if (!w.officer.alive) return false;
   if (id === 'search') return canSearch(w);
   if (id === 'cuff') return canCuff(w);
+  if (id === 'warn' || id === 'ticket') return canEndStop(w);
+  if (id === 'sobriety') return canSobriety(w);
+  if (id === 'runLicense') return canRunByRadio(w);
+  if (id === 'laptop') return canRunByLaptop(w);
   return true;
 }
 
@@ -287,7 +299,14 @@ function quickLinesNow(w: World): LineId[] {
   if (w.driver.tell && w.driver.story?.facts.some((f) => f.said)) add('ask:accuse');
   if (canCuff(w)) add('cuff');
   if (canSearch(w)) add('search');
+  // On a traffic stop: the laptop in the patrol car, then the quiet ways to end it.
+  if (isStop(w)) add('laptop');
   add(nextQuestion(w));
+  if (isStop(w) && hasLicense(w)) {
+    if (w.driver.story?.facts.some((f) => f.id === 'drinking' && f.said)) add('sobriety');
+    add('warn');
+    add('ticket');
+  }
   availableOrders(w).forEach(add);
   return out;
 }

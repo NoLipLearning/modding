@@ -219,8 +219,22 @@ export const LevelSchema = z.object({
 });
 
 const Range = z.tuple([z.number(), z.number()]);
-export const TALK_IDS = ['license', 'weapons', 'whose', 'calm', 'explain', 'arrest'] as const;
-export const RADIO_IDS = ['backup', 'plate', 'ems', 'shotsFired'] as const;
+export const TALK_IDS = [
+  'license',
+  'weapons',
+  'whose',
+  'calm',
+  'explain',
+  'arrest',
+  'warn',
+  'ticket',
+  'sobriety',
+] as const;
+/** Talk lines only a traffic stop offers, unless a call lists them in its own `talk`. */
+export const STOP_TALK_IDS = ['warn', 'ticket', 'sobriety'] as const;
+export const RADIO_IDS = ['backup', 'plate', 'ems', 'shotsFired', 'runLicense', 'laptop'] as const;
+/** Radio lines only a traffic stop offers, unless a call lists them in its own `radio`. */
+export const STOP_RADIO_IDS = ['runLicense', 'laptop'] as const;
 const Intent = z.enum(['fight', 'comply', 'flee']);
 const TwistIdS = z.enum([
   'waistband',
@@ -318,7 +332,7 @@ export const CivilianSchema = z.object({
 export type CivilianDef = z.infer<typeof CivilianSchema>;
 
 /** Ways a call can end well, for the "resolved without force" bonus (see `GradingSchema`). */
-export const GOOD_ENDINGS = ['cuffed', 'aided', 'ems', 'talked'] as const;
+export const GOOD_ENDINGS = ['cuffed', 'aided', 'ems', 'talked', 'warned', 'ticketed'] as const;
 /** The review lines whose wording a call can replace. */
 export const GRADING_WORDS = [
   'explained',
@@ -346,7 +360,7 @@ export const GradingSchema = z.object({
   /**
    * Endings that earn the no-force bonus, when no round was fired (default: cuffed). cuffed; aided
    * (first aid given); ems (E.M.S. called); talked (the call was cleared with no force, no escape
-   * and nobody hurt).
+   * and nobody hurt); warned / ticketed (a traffic stop let off with a warning or a citation).
    */
   goodEndings: z.array(z.enum(GOOD_ENDINGS)).min(1).optional(),
   /** Extra review lines: points when the event happened (or, with `absent`, when it never did). */

@@ -7,7 +7,15 @@ import { z } from 'zod';
  */
 
 /** Where the truth about a fact can turn up. */
-export const EVIDENCE_SOURCES = ['license', 'plate', 'search', 'near', 'witness', 'dispatch'] as const;
+export const EVIDENCE_SOURCES = [
+  'license',
+  'plate',
+  'search',
+  'near',
+  'witness',
+  'dispatch',
+  'tests',
+] as const;
 export type EvidenceSource = (typeof EVIDENCE_SOURCES)[number];
 
 /** How an officer would put each source in the notebook. */
@@ -18,6 +26,7 @@ export const EVIDENCE_LABEL: Record<EvidenceSource, string> = {
   near: 'Up close',
   witness: 'Witness',
   dispatch: 'Dispatch',
+  tests: 'Sobriety test',
 };
 
 const Odds = z.object({ fight: z.number(), comply: z.number(), flee: z.number() }).strict();
@@ -74,6 +83,10 @@ const VarValues = z.array(z.string()).min(1);
  */
 export const CastSchema = z
   .object({
+    /** A name for this version (a run can be pinned to it). */
+    id: z.string().optional(),
+    /** The version a run "as it happened" gets. */
+    asHappened: z.boolean().optional(),
     /** How likely this version is, by intent (default 1 each). */
     weight: Odds.optional(),
     vars: z.record(z.string(), VarValues),

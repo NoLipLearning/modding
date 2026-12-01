@@ -34,10 +34,11 @@ describe('look and speak: quick lines', () => {
   test('offers a question not asked yet, and stops offering it once asked', () => {
     // The traffic stop has a story, so its questions come from it (docs/dialogue.md).
     const w = standing('comply');
-    expect(quickLines(w)).toContain('ask:license');
-    step(w, { ...emptyInput(w), ask: 'license' });
+    expect(quickLines(w)).toContain('ask:why');
+    step(w, { ...emptyInput(w), ask: 'why' });
     run(w, 1.2);
-    expect(quickLines(w)).not.toContain('ask:license');
+    expect(quickLines(w)).not.toContain('ask:why');
+    expect(quickLines(w)).toContain('ask:license');
   });
 
   test('an answer opens a follow-up for a few seconds', () => {

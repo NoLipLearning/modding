@@ -74,6 +74,8 @@ export type WorldOpts = {
   patrol?: boolean;
   /** A call on a Patrol Shift: it keeps the shift's sky instead of the incident's own `env`. */
   inShift?: boolean;
+  /** Story vars pinned for this run (an on-view stop is always for speeding), over the rolled ones. */
+  storyVars?: Record<string, string>;
 };
 
 /** The suspect's hidden state (0-100). Never shown directly; the hint bar shows visible cues. */
@@ -98,6 +100,11 @@ export type Procedure = {
   /** Lines worth saying next because of what the person just said, offered until `followUntil`. */
   followUps: CommandId[];
   followUntil: number;
+  /** Traffic stop: a license check under way (laptop or radio) and when its answer comes. */
+  licenseRun: { at: number; how: 'laptop' | 'radio' } | null;
+  /** Traffic stop: the field sobriety tests under way (steps still to say) and their verdict. */
+  sobrietyRun: { steps: { at: number; text: string }[]; pass: boolean } | null;
+  sobrietyDone: boolean;
 };
 
 export type Officer = {

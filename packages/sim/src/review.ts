@@ -107,6 +107,47 @@ function truthText(
   return 'no weapon.';
 }
 
+/** What an arrest on a traffic stop was for. */
+function stopArrest(record?: string): string {
+  switch (record) {
+    case 'dui':
+      return 'Arrested for DUI';
+    case 'warrant':
+      return 'Arrested on an active warrant';
+    case 'stolen':
+      return 'Arrested, stolen car recovered';
+    case 'suspended':
+      return 'Arrested for driving on a suspended license';
+    default:
+      return 'Suspect in custody';
+  }
+}
+
+/** The traffic stop's own review lines: the license check, letting people go, and arresting the wrong man. */
+function stopItems(
+  add: (text: string, pts: number) => void,
+  ev: SimEvent[],
+  stop: NonNullable<Recording['stop']>,
+  s: { cuffed: boolean; ending: string; said: (id: string) => boolean; intent: string },
+): void {
+  if (ev.some((e) => e.type === 'licenseRun')) add('Ran the license before deciding', 5);
+  if (!s.said('explain') && s.said('ticket')) add('Explained the reason for the stop', 3);
+  const letGo = s.ending === 'warned' || s.ending === 'ticketed';
+  if (letGo && ['warrant', 'stolen'].includes(stop.record))
+    add('Let a wanted man drive off into the night', -40);
+  else if (letGo && stop.record === 'dui') add('Let a drunk driver back onto the road', -40);
+  if (s.ending === 'ticketed') add('Ticket quota: 1 of 40 this month. The chief is thrilled.', 0);
+  const fought =
+    s.intent !== 'comply' || ev.some((e) => e.type === 'taser' || e.type === 'takedown' || e.type === 'flee');
+  if (s.cuffed && stop.record === 'clean' && !stop.lied && !fought)
+    add('Arrested a driver with a clean record', -30);
+  // A car that can't stay on the road gets towed: no truck on screen, just the paperwork.
+  const towed =
+    stop.record === 'stolen' ||
+    (stop.record === 'suspended' && (s.cuffed || s.ending === 'ticketed' || s.ending === 'warned'));
+  if (towed && (s.cuffed || letGo)) add('Car towed to the impound lot. Nobody is thrilled.', 0);
+}
+
 /** Scores the call on procedure, not kills. Pure function of the recording. */
 export function computeReview(rec: Recording): Review {
   const ev = rec.events;
@@ -136,11 +177,17 @@ export function computeReview(rec: Recording): Review {
 
   const took = ev.find((e): e is Extract<SimEvent, { type: 'emsTransport' }> => e.type === 'emsTransport');
   const toHospital = took?.patient === 'driver';
+  const endReason = main.find((e) => e.type === 'end');
+  const ending = endReason?.type === 'end' ? endReason.reason : '';
+  const stop = rec.stop;
+  const wanted = !!stop && ['warrant', 'stolen', 'dui'].includes(stop.record);
   let outcome = 'Call cleared';
   if (offDown) outcome = 'Officer down';
+  else if (ending === 'warned' && !fled) outcome = 'Warning issued';
+  else if (ending === 'ticketed' && !fled) outcome = 'Citation issued';
   else if (fled) outcome = 'Suspect fled';
   else if (dead) outcome = 'Suspect deceased';
-  else if (cuffed) outcome = injured ? 'Suspect injured, in custody' : 'Suspect in custody';
+  else if (cuffed) outcome = injured ? 'Suspect injured, in custody' : stopArrest(stop?.record);
   else if (has('down'))
     outcome = toHospital ? 'Suspect injured, taken to hospital' : 'Suspect injured, EMS en route';
   else if (toHospital) outcome = 'Taken to hospital by EMS';
@@ -174,6 +221,8 @@ export function computeReview(rec: Recording): Review {
     cuffed,
     aided: has('aid'),
     ems: said('ems'),
+    warned: ending === 'warned' && clean && !wanted,
+    ticketed: ending === 'ticketed' && clean && !wanted,
     talked: has('end') && clean && !ev.some((e) => e.type === 'taser' || e.type === 'takedown'),
   };
   const good = (g?.goodEndings ?? ['cuffed']).some((k) => endings[k] && (k === 'cuffed' || clean));
@@ -207,6 +256,7 @@ export function computeReview(rec: Recording): Review {
     if (said('explain')) add(word('explained', 'Explained the reason for the stop'), 3);
     else if (cuffed && talked) add(word('notExplained', 'Never explained the reason for the stop'), -3);
   }
+  if (stop) stopItems(add, ev, stop, { cuffed, ending, said, intent: rec.intent });
   if (applies('weapons') && said('weapons')) add(word('weapons', 'Asked about weapons'), 2);
   if (applies('search')) {
     if (has('search')) add(word('searched', 'Patted the suspect down before transport'), 4);
