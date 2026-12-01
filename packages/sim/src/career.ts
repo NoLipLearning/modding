@@ -14,11 +14,17 @@ export const RANKS: readonly Rank[] = [
   { title: 'Patrol Officer (Pending)', xp: 200, blurb: 'Approved, pending approval.' },
   { title: 'Senior Officer of Record', xp: 380, blurb: 'Appears in a lot of records.' },
   { title: 'Sergeant Major Inconvenience', xp: 620, blurb: 'Can order a recruit to fetch the coffee.' },
-  { title: 'Lieutenant Colonel Coffee', xp: 920, blurb: 'Runs on it. So does the precinct.' },
-  { title: 'Captain Hindsight', xp: 1300, blurb: 'Would have done it differently. Was not there.' },
-  { title: 'Deputy Chief of Optics', xp: 1800, blurb: 'It is not what happened. It is how it looks.' },
-  { title: 'Assistant Chief of Plausible Deniability', xp: 2400, blurb: 'Knew nothing. Saw nothing.' },
-  { title: 'Chief of Not My Problem', xp: 3200, blurb: 'The buck stops somewhere else.' },
+  { title: 'Lieutenant Colonel Coffee', xp: 950, blurb: 'Runs on it. So does the precinct.' },
+  { title: 'Captain Hindsight', xp: 1400, blurb: 'Would have done it differently. Was not there.' },
+  { title: 'Deputy Chief of Optics', xp: 2000, blurb: 'It is not what happened. It is how it looks.' },
+  { title: 'Assistant Chief of Plausible Deniability', xp: 2800, blurb: 'Knew nothing. Saw nothing.' },
+  { title: 'Chief of Not My Problem', xp: 3800, blurb: 'The buck stops somewhere else.' },
+  { title: 'Commissioner of Press Conferences', xp: 5000, blurb: 'Has a podium. Will not take questions.' },
+  {
+    title: 'Paid Leave Emeritus',
+    xp: 6500,
+    blurb: 'Retired with full pay. Still files a report out of habit.',
+  },
 ];
 
 /** Index into RANKS for a total of XP. */
@@ -56,7 +62,7 @@ export function xpProgress(xp: number): XpProgress {
   };
 }
 
-const GRADE_XP: Record<Grade, number> = { S: 40, A: 25, B: 15, C: 8, D: 4, F: 0 };
+const GRADE_XP: Record<Grade, number> = { S: 50, A: 30, B: 15, C: 8, D: 4, F: 0 };
 /** Everyone who shows up gets this, even when it goes badly. */
 export const SHOWING_UP_XP = 15;
 
