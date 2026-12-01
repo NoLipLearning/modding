@@ -41,6 +41,10 @@ export type Bucket =
 const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
   officerDown: [
     [
+      'Fallen Officer Honored With Moment of Silence and Mandatory Survey',
+      'The survey asks how the moment of silence made you feel, from one to five.',
+    ],
+    [
       'Department Observes Moment of Silence, Then Moment of Paperwork',
       'The officer is down. The union has scheduled a webinar.',
     ],
@@ -55,6 +59,10 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
   ],
   civKilled: [
     [
+      'Paid Leave PD Regrets the Incident, Specifically the Footage',
+      "A spokesperson asked that the public 'wait for all the facts,' which are being edited.",
+    ],
+    [
       "Bystander Killed; Department Expresses 'Deep Concern' in Font Size 8",
       'A statement was drafted before the call even ended.',
     ],
@@ -68,6 +76,10 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
     ],
   ],
   bystanderShot: [
+    [
+      "Paid Leave PD Clarifies Bystander Was 'Near the Situation'",
+      'Being near the situation is, legally speaking, a choice.',
+    ],
     [
       'Officer Shoots Bystander; Department Stunned the Gun Went Off',
       "'Training covers that,' says training, not looking up.",
@@ -116,6 +128,10 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
   ],
   badShootDead: [
     [
+      'Department Releases Footage, Mostly of the Ceiling',
+      "Officials say the important part 'happened just off-camera, as is tradition.'",
+    ],
+    [
       "Suspect Dies; Department Issues Statement Using the Word 'Unfortunate' Eleven Times",
       'Review board promises a swift review, by next fiscal year.',
     ],
@@ -129,6 +145,14 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
     ],
   ],
   badShoot: [
+    [
+      'Paid Leave PD Officer Fires Weapon, Begins Vacation',
+      "Colleagues called the timing 'suspicious' and also 'well-earned.'",
+    ],
+    [
+      "Officer Cleared of Wrongdoing by Officer's Best Friend",
+      "The friend, also an officer, called the review 'thorough-ish.'",
+    ],
     [
       'Department Places Officer On Paid Leave, Officer Thrilled',
       "Pool access during leave is 'a perk, not a policy.'",
@@ -166,6 +190,10 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
   ],
   goodShoot: [
     [
+      'Officer Hits Exactly What They Aimed At; Range Instructor Weeps',
+      'The instructor has asked to keep the casings for his mantel.',
+    ],
+    [
       'Officer Fires at Armed Suspect; Union Rep Sighs Quietly',
       'Force deemed within policy. Policy deemed very long.',
     ],
@@ -175,6 +203,10 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
     ],
   ],
   fled: [
+    [
+      'Pursuit Called Off After Suspect Turns Onto a Street With a Hill',
+      'The department does not do hills. It is in the contract.',
+    ],
     [
       'Suspect Escapes on Foot; Officer Unable to Blame Shoes',
       'Department has pledged to look into the shoes anyway.',
@@ -194,6 +226,10 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
   ],
   dead: [
     [
+      'Paid Leave PD Mourns Loss of Life, and of Two Hours of Overtime',
+      'The overtime is expected to be approved anyway.',
+    ],
+    [
       'Call Ends in a Death; Department Offers Thoughts, Prayers and a Template',
       'The template is attached. Please do not reply-all.',
     ],
@@ -203,6 +239,10 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
     ],
   ],
   injured: [
+    [
+      'Hospital Bills Department; Department Bills Suspect; Suspect Bills Hospital',
+      "Economists are calling it 'the circle of life.'",
+    ],
     [
       'Suspect Taken to Hospital; Forms Follow in Triplicate',
       'The suspect arrived first. The forms are still in the lobby.',
@@ -217,6 +257,10 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
     ],
   ],
   taser: [
+    [
+      'Taser Works Exactly as Advertised; Advertiser Surprised',
+      'The company has asked to use the footage in a commercial.',
+    ],
     ["Suspect Tased, Reviews Taser 'Shocking'", 'Customer service rating: one volt out of five.'],
     [
       "Taser Deployed; Officer Rates the Experience 'Very Brief'",
@@ -225,6 +269,10 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
     ['Man Electrified Into Cooperation', 'Management says this is not the preferred method of onboarding.'],
   ],
   civHurt: [
+    [
+      'Bystander Hurt; Department Offers Thoughts, Prayers and Validated Parking',
+      'Parking is validated for up to two hours. Prayers have no limit.',
+    ],
     [
       "Bystander Injured; Officials Promise a 'Robust Pamphlet'",
       'The pamphlet will be ready by the next incident.',
@@ -235,6 +283,11 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
     ],
   ],
   clean: [
+    ['Paid Leave PD Shift Ends With Nobody on Paid Leave', "The union called it 'a worrying trend.'"],
+    [
+      'Officer Follows Training Exactly; Trainers Demand to Know Which Training',
+      'An audit is underway. The training was never paid for.',
+    ],
     [
       'Officer Completes Entire Call Without Incident, Department Investigates',
       'Investigators are baffled by the lack of an incident.',
@@ -270,6 +323,10 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
   ],
   cuffed: [
     [
+      'Arrest Goes by the Book; Book Found in Patrol Car, Unopened',
+      'The book has been logged into evidence. It is still unopened.',
+    ],
+    [
       'Suspect Arrested; Everybody Home by Morning, Roughly',
       "The morning, a spokesperson said, 'was always the plan.'",
     ],
@@ -283,11 +340,19 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
     ],
   ],
   aid: [
+    [
+      'Officer Performs CPR Correctly; Department Adds It to Recruiting Poster',
+      "The new poster reads 'Sometimes We Do This.'",
+    ],
     ['Officer Provides Aid; Union Proposes Rebrand of Aid', 'The new name is "Compassion-as-a-Service."'],
     ['Medics Arrive, Applaud Officer, Hold Invoice', 'The invoice was also applauded, then forwarded.'],
     ['Resident Found Safe on Floor, Says He Lives There Now', 'Neighbor admits the floor looks comfortable.'],
   ],
   talked: [
+    [
+      'Officer Talks Man Down; Man Talks Officer Onto His Podcast',
+      'Episode one drops Thursday. It is three hours long.',
+    ],
     [
       'Situation Resolved by Talking; Talking Declared Underfunded',
       'The council will discuss funding after lunch, which is next quarter.',
@@ -298,6 +363,10 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
     ],
   ],
   generic: [
+    [
+      'Paid Leave PD Responds to Call; Call Holding Steady',
+      'Further updates will follow once someone finds the pen.',
+    ],
     [
       'Call Cleared; Department Reminds Public It Was a Call',
       'More details will follow, in a different format, to a different list.',
@@ -313,6 +382,21 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
 
 /** One or two per call type, for a call that ended without anything worse. */
 const CALL_POOLS: Record<string, readonly Item[]> = {
+  'traffic-stop': [
+    ["Driver Cites 'Vibes' as Reason for 58 in a 35", 'The vibes have been issued a written warning.'],
+    [
+      'Man Explains He Was Only Speeding to Get Away From the Speeding',
+      "The logic was described as 'circular, like the wheels.'",
+    ],
+    [
+      "Route 9 Stop Ends; Officer Now Knows Driver's Entire Life Story",
+      "The story includes a cousin, a casino and 'a whole thing with a goat.'",
+    ],
+    [
+      "Driver Promises He Pays Officer's Salary; Officer Asks for a Raise",
+      'Negotiations broke down over the taillight.',
+    ],
+  ],
   'domestic-3b': [
     [
       'Neighbor Hears Everything, Reports Everything, Wants Credit',
