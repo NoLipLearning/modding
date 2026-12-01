@@ -182,11 +182,25 @@ export function showShiftCard(kind: string, title: string, sub: string, mods: re
   card.setAttribute('role', 'status');
   card.append(el('div', 'sc-kind', kind), el('div', 'sc-title', title), modList(mods, 'modList sc-list'));
   if (sub) card.append(el('div', 'sc-sub', sub));
+  const skip = el('div', 'sc-skip', ' dismiss');
+  skip.prepend(el('kbd', '', 'Space'));
+  card.append(skip);
   document.body.append(card);
+  // Space puts the card away (it is only a reminder; the call has already started).
+  const away = () => {
+    removeEventListener('keydown', onKey, true);
+    if (!card.isConnected) return;
+    card.classList.add('out');
+    setTimeout(() => card.remove(), 900);
+  };
+  function onKey(e: KeyboardEvent): void {
+    if (!card.isConnected) return removeEventListener('keydown', onKey, true);
+    if (e.code === 'Space' && !e.repeat) away();
+  }
+  addEventListener('keydown', onKey, true);
   // A test page keeps it up: frames drawn in software take seconds, and a check should not race the fade.
   const hold = new URLSearchParams(location.search).get('test') === '1' ? 300_000 : 7500;
-  setTimeout(() => card.classList.add('out'), hold);
-  setTimeout(() => card.remove(), hold + 900);
+  setTimeout(away, hold);
 }
 
 export const hideShiftCard = (): void => document.getElementById('shiftCard')?.remove();

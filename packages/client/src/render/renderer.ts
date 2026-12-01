@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { QUALITY, type Quality } from '../quality';
+import type { QualityPreset } from '../quality';
 import { createBodycamPass, type PostParams } from './bodycamPass';
 
 /** Internal output resolution. The page canvas is this size and the browser scales it to the window. */
@@ -10,12 +10,17 @@ export type GameRenderer = {
   gl: THREE.WebGLRenderer;
   ctx: CanvasRenderingContext2D;
   exposure: number;
-  setQuality(q: Quality): void;
+  setQuality(preset: QualityPreset): void;
   resetExposure(): void;
   render(scene: THREE.Scene, camera: THREE.Camera, post: PostParams, dt: number): void;
+  /**
+   * Builds the shader programs the scene and the bodycam pass need, in parallel where the browser
+   * can, so the first drawn frame does not stall on compiling them one after another.
+   */
+  prewarm(scene: THREE.Scene, camera: THREE.Camera): Promise<void>;
 };
 
-export function createRenderer(screen: HTMLCanvasElement, quality: Quality): GameRenderer {
+export function createRenderer(screen: HTMLCanvasElement, initial: QualityPreset): GameRenderer {
   screen.width = W;
   screen.height = H;
   const ctx = screen.getContext('2d');
@@ -38,20 +43,23 @@ export function createRenderer(screen: HTMLCanvasElement, quality: Quality): Gam
   // The outline pass reads scene depth.
   rt.depthTexture = new THREE.DepthTexture(W, H, THREE.UnsignedIntType);
   const pass = createBodycamPass(rt.texture, rt.depthTexture, W, H);
-  let preset = QUALITY[quality];
+  let preset = initial;
 
   const self: GameRenderer = {
     gl,
     ctx,
     exposure: 1.6,
-    setQuality(q) {
-      preset = QUALITY[q];
+    setQuality(next) {
+      preset = next;
       const w = Math.round(W * preset.renderScale);
       const h = Math.round(H * preset.renderScale);
       gl.setSize(w, h, false);
       rt.setSize(w, h);
       gl.shadowMap.enabled = preset.shadows;
       gl.shadowMap.needsUpdate = true;
+    },
+    async prewarm(scene, camera) {
+      await Promise.all([gl.compileAsync(scene, camera), gl.compileAsync(pass.scene, pass.camera)]);
     },
     resetExposure() {
       self.exposure = 1.6;
@@ -69,10 +77,6 @@ export function createRenderer(screen: HTMLCanvasElement, quality: Quality): Gam
       ctx.drawImage(gl.domElement, 0, 0, W, H);
     },
   };
-  self.setQuality(quality);
+  self.setQuality(initial);
   return self;
-}
-
-export function shadowMapSize(q: Quality): number {
-  return QUALITY[q].shadowMap;
 }

@@ -29,7 +29,7 @@ import { createInput, type InputPrefs } from './input';
 import { resolveKeys } from './keys';
 import { setListener, sfx } from './audio/sfx';
 import { tickAcoustics } from './audio/acoustics';
-import { say, stopSpeech, type Spoken } from './audio/speech';
+import { say, skipRadio, stopSpeech, type Spoken } from './audio/speech';
 import {
   CAPTION_TAIL,
   clipCaptionSeconds,
@@ -78,6 +78,7 @@ export function createPlay(d: PlayDeps) {
       wheel,
       world: () => world,
       smart: () => (world ? wheel.quick.take(world) : null),
+      skip: () => skipDispatch(),
     },
     prefs,
   );
@@ -211,6 +212,16 @@ export function createPlay(d: PlayDeps) {
     }
   }
   const OWN = new Set(['cmd', 'ask', 'shot', 'taser', 'spray', 'officerHit', 'reload', 'dryFire', 'speak']);
+
+  /** Space: the radio line being read out (and any waiting behind it) is cut off and its strip goes away. */
+  function skipDispatch(): void {
+    const w = world;
+    if (!w) return;
+    const live = captions.filter((c) => c.who === 'DISPATCH' && c.until > w.t);
+    if (!live.length) return;
+    skipRadio();
+    for (const c of live) c.until = w.t;
+  }
 
   /** Shows a caption when its line starts playing, for as long as it is spoken; a dropped line shows none. */
   const caption = (who: string, text: string, queued: Promise<Spoken | null> | Spoken) => {
@@ -428,6 +439,11 @@ export function createPlay(d: PlayDeps) {
     },
     get coop() {
       return net;
+    },
+    /** Captions on screen right now (tests). */
+    liveCaptions(): { who: string; text: string }[] {
+      const t = world?.t ?? 0;
+      return captions.filter((c) => c.until > t).map((c) => ({ who: c.who, text: c.text }));
     },
     /** The key hint on screen and the use target outlined (tests). */
     get hint() {

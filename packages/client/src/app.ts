@@ -19,7 +19,7 @@ import {
   type World,
 } from '@ci/sim';
 import { EQUIPMENT, incidentById, levelById, PLAY_INCIDENTS, RAGDOLL_STYLES, RIDE_ALONG_ID } from './content';
-import { createRenderer, shadowMapSize } from './render/renderer';
+import { createRenderer } from './render/renderer';
 import { createWorldViews } from './views';
 import type { HumanView } from './render/humanView';
 import { bindMenu } from './ui/menu';
@@ -40,7 +40,7 @@ import { createPlay } from './play';
 import { audioLog, initAudio, sceneLevels, setScene, setVolumes } from './audio/sfx';
 import { clipStats } from './audio/clips';
 import { sampleStats } from './audio/samples';
-import { createPerfGovernor, FRAME_BUDGET_MS } from './perf';
+import { createPerfGovernor, createProbe, FRAME_BUDGET_MS, presetFromProbe } from './perf';
 import {
   beginDaily,
   careerText,
@@ -63,7 +63,7 @@ import { setSleeveColor } from './render/weaponModels';
 import { setRankNow, uniformOf, wearable } from './cosmetics';
 import { headlineFor, rankIndex, xpProgress } from '@ci/sim';
 import { pickBestMoment } from '@ci/director';
-import type { Quality } from './quality';
+import { presetKey, QUALITY, type QualityPreset } from './quality';
 import { setSculptQuality } from './render/sculpt';
 import { stopSpeech } from './audio/speech';
 import { createVideoPlayer } from './video/player';
@@ -79,10 +79,16 @@ export type Mode = 'menu' | 'play' | 'review' | 'video' | 'clip';
 
 export function createApp(screen: HTMLCanvasElement) {
   const settings: Settings = loadSettings();
-  const governor = createPerfGovernor(settings.quality === 'auto' ? 'medium' : settings.quality);
-  const preset = (): Quality => (settings.quality === 'auto' ? governor.quality : settings.quality);
-  // Sculpted bodies are meshed once at a grid size; low quality uses a coarser one (for bodies made from now on).
-  setSculptQuality(preset() === 'low' ? 'low' : 'high');
+  const governor = createPerfGovernor(
+    settings.quality === 'auto' || settings.quality === 'custom' ? 'medium' : settings.quality,
+  );
+  /** The graphics in force: a preset, the governor's pick (Auto) or the player's own mix (Custom). */
+  const preset = (): QualityPreset =>
+    settings.quality === 'custom'
+      ? settings.custom
+      : QUALITY[settings.quality === 'auto' ? governor.quality : settings.quality];
+  // Sculpted bodies are meshed once at a grid size; low detail uses a coarser one (for bodies made from now on).
+  setSculptQuality(preset().sculpt);
   const renderer = createRenderer(screen, preset());
   /** The selected call and its level. */
   const mission = () => {
@@ -104,16 +110,30 @@ export function createApp(screen: HTMLCanvasElement) {
       },
     },
   });
-  let shownPreset: Quality | null = null;
-  const applyPreset = (q: Quality) => {
-    if (q === shownPreset) return;
-    shownPreset = q;
-    setSculptQuality(q === 'low' ? 'low' : 'high');
+  let shownPreset: string | null = null;
+  const applyPreset = (q: QualityPreset) => {
+    const key = presetKey(q);
+    if (key === shownPreset) return;
+    shownPreset = key;
+    setSculptQuality(q.sculpt);
     renderer.setQuality(q);
-    views.level.setShadowMapSize(shadowMapSize(q));
+    views.level.setShadowMapSize(q.shadowMap);
+  };
+  /** Auto's first guess comes from timing a few menu frames; set again each time Auto is picked. */
+  let probe = createProbe();
+  let wasAuto = settings.quality === 'auto';
+  const gpuName = () => {
+    const gl = renderer.gl.getContext();
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    return info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
   };
   const applyQuality = () => {
-    if (settings.quality !== 'auto') governor.reset(settings.quality);
+    if (settings.quality !== 'auto' && settings.quality !== 'custom') governor.reset(settings.quality);
+    if (settings.quality === 'auto' && !wasAuto) {
+      probe = createProbe();
+      governor.reset('medium');
+    }
+    wasAuto = settings.quality === 'auto';
     applyPreset(preset());
     views.useCharacterModels(settings.bodies === 'models');
     setVolumes({
@@ -219,6 +239,7 @@ export function createApp(screen: HTMLCanvasElement) {
     () => start({}),
     (id) => start({ mission: id }),
     startRideAlong,
+    { current: preset },
   );
   menu.setRideAlongDone(rideAlongDone(save));
   document.getElementById('shiftNavBtn')?.addEventListener('click', syncMutators);
@@ -236,6 +257,11 @@ export function createApp(screen: HTMLCanvasElement) {
 
   /** How the solo call or shift under way was started (seed included), so Restart can run it again. */
   let lastRun: StartOpts = {};
+  /** The same run with a new seed (a Daily Shift keeps the day's own, and plays as practice). */
+  const freshSeed = (o: StartOpts): StartOpts => {
+    const { seed: _old, ...rest } = o;
+    return rest;
+  };
   const withSeed = (o: StartOpts): StartOpts => ({
     ...o,
     seed: o.seed ?? Math.floor(Math.random() * 2 ** 31),
@@ -249,7 +275,7 @@ export function createApp(screen: HTMLCanvasElement) {
     },
     {
       resume: () => play.input.resume(),
-      restart: () => start(lastRun),
+      restart: (sameSeed) => start(sameSeed ? lastRun : freshSeed(lastRun)),
       skip: () => {
         markRideAlong();
         pauseUi.hide();
@@ -298,7 +324,6 @@ export function createApp(screen: HTMLCanvasElement) {
     }
     if (o.civilians) incident = { ...incident, civilians: o.civilians };
     views.setLook(null);
-    views.setLevel(level);
     const world = createWorld(level, incident, {
       seed: o.seed!,
       driverMode,
@@ -424,11 +449,11 @@ export function createApp(screen: HTMLCanvasElement) {
     },
     // After a co-op shift the host starts another for everyone; the others wait for that.
     again: () =>
-      !coop.shift
-        ? startShift(lastRun.daily ? { daily: lastRun.daily } : {})
-        : coop.isHost
-          ? coop.start(coop.mission!)
-          : toMenu(),
+      !coop.shift ? startShift(freshSeed(lastRun)) : coop.isHost ? coop.start(coop.mission!) : toMenu(),
+    // The Daily has only the day's seed (its "again" is the practice run), and a co-op shift is the host's.
+    get sameSeed() {
+      return coop.shift || lastRun.daily ? null : () => startShift(lastRun);
+    },
     menu: toMenu,
   };
   document.getElementById('shiftBtn')?.addEventListener('click', () => startShift());
@@ -440,6 +465,9 @@ export function createApp(screen: HTMLCanvasElement) {
     mode = 'menu';
     hideShiftCard();
     views.setLook(null);
+    // The title screen's camera is placed for the picked call's own level, not for the map the last
+    // call or shift left on show (the same backdrop every time).
+    views.setLevel(mission().level);
     setScene('menu');
     if (editing.backFromCall()) return;
     const inRoom = coop.status === 'lobby' || coop.status === 'playing' || coop.status === 'ended';
@@ -501,10 +529,12 @@ export function createApp(screen: HTMLCanvasElement) {
     watch,
     // After a co-op call the host runs it again for everyone; the others wait for that.
     again: () => {
-      if (lastWorld?.incident.tutorial) return startRideAlong();
-      if (!coop.world) return start({});
+      if (!coop.world) return start(freshSeed(lastRun));
       if (coop.isHost) coop.start(coopPick());
       else toMenu();
+    },
+    get sameSeed() {
+      return coop.world ? null : () => start(lastRun);
     },
     menu: toMenu,
     share: () => void shareClip(),
@@ -580,6 +610,16 @@ export function createApp(screen: HTMLCanvasElement) {
       clipPanel.done(`Could not make the clip: ${e instanceof Error ? e.message : String(e)}`, false, back);
     }
   }
+  // R on the review or shift report: run it again (Shift+R: the same seed).
+  addEventListener('keydown', (e) => {
+    if (e.code !== 'KeyR' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (mode !== 'review' || document.getElementById('review')!.hidden) return;
+    if ((e.target as HTMLElement | null)?.closest?.('input, textarea, select')) return;
+    e.preventDefault();
+    const h = lastShift ? shiftHandlers : reviewHandlers;
+    if (e.shiftKey) h.sameSeed?.();
+    else h.again();
+  });
   addEventListener('keydown', (e) => {
     if (e.code !== 'KeyC' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     if (mode !== 'review' || document.getElementById('review')!.hidden) return;
@@ -661,7 +701,7 @@ export function createApp(screen: HTMLCanvasElement) {
     lastNow = now;
     if (settings.quality === 'auto' && (mode === 'play' || mode === 'video')) {
       const q = governor.frame(ms);
-      if (q) applyPreset(q);
+      if (q) applyPreset(QUALITY[q]);
     }
     if (mode === 'play') {
       if (play.frame(dt)) {
@@ -676,6 +716,9 @@ export function createApp(screen: HTMLCanvasElement) {
             coop: !!play.coop,
             shift: !!play.shift,
             tutorial: !!play.world?.incident.tutorial,
+            ...(play.shift?.opts.daily && dailyRun
+              ? { daily: dailyRun.official ? ('official' as const) : ('practice' as const) }
+              : {}),
           });
         } else pauseUi.hide();
       }
@@ -703,12 +746,26 @@ export function createApp(screen: HTMLCanvasElement) {
     cam.position.set(from.x + Math.sin(t * 0.07) * 1.5, from.y, from.z + Math.sin(t * 0.05) * 1.2);
     cam.lookAt(to.x, to.y || 1, to.z);
     views.flashes.update(dt);
+    // Nothing is held out in front of the title screen, and the chest light stays off.
+    play.chest.set(0, 0, 0, 0, 0, false);
+    play.chest.camOff(0, 0, 0);
+    const probing = settings.quality === 'auto' && !probe.done;
+    const t0 = probing ? performance.now() : 0;
     renderer.render(
       views.scene,
       cam,
       { damage: 0, angVel: 0, rollShutter: 0, flash: 0, recon: false, fade: 0 },
       dt,
     );
+    if (probing) {
+      renderer.gl.getContext().finish();
+      const work = probe.feed(performance.now() - t0);
+      if (work !== null) {
+        const q = presetFromProbe(work, gpuName());
+        governor.reset(q);
+        applyPreset(preset());
+      }
+    }
   }
 
   const host: DebugHost = {
@@ -788,6 +845,8 @@ export function createApp(screen: HTMLCanvasElement) {
         const s = w?.incident.tutorial?.[t?.step ?? -1];
         return s ? { id: s.id, n: t!.step } : null;
       },
+      /** Captions showing now: who is speaking and what (test hook). */
+      captions: () => play.liveCaptions(),
       /** Which menu screen is up (null while the menu is hidden). */
       menuScreen: () => (menu.visible ? menu.screen : null),
       videoAdvance: (seconds: number) => {
@@ -800,6 +859,8 @@ export function createApp(screen: HTMLCanvasElement) {
   return {
     frame,
     host,
+    /** Resolves once the title screen's shaders are built (or the browser gave up on doing it ahead). */
+    ready: renderer.prewarm(views.scene, views.camera).catch(() => undefined),
     get lastWorld() {
       return lastWorld;
     },

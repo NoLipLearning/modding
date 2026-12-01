@@ -3,6 +3,7 @@ import { test as base, expect, type Page } from '@playwright/test';
 /** Shape of the `window.__ci` test hook (only present with ?test=1). */
 export type TestWorld = {
   t: number;
+  seed: number;
   officer: { pos: { x: number; z: number }; hp: number; yaw: number; weapon: number };
   driver: {
     state: string;
@@ -73,6 +74,9 @@ export type CI = {
   soundScene(): { scene: string; ambience: number; music: number; musicLoaded: boolean };
   clips(): { listed: number; ready: number };
   programs(): number;
+  /** Captions showing now. */
+  captions(): { who: string; text: string }[];
+  perf(): { avgMs: number; quality: string | null };
   /** Caps a share clip's footage to this many seconds (0 = no cap). */
   clipMax(seconds: number): number;
   sounds(): { listed: number; ready: number; played: string[] };

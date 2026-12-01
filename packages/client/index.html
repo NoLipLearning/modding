@@ -227,12 +227,52 @@
               <div class="field">
                 <label for="qualitySel">Graphics</label>
                 <select id="qualitySel">
+                  <option value="auto">Auto (picks for this computer)</option>
                   <option value="low">Low (laptops, integrated graphics)</option>
-                  <option value="medium" selected>Medium</option>
+                  <option value="medium">Medium</option>
                   <option value="high">High</option>
-                  <option value="auto">Auto (keeps it smooth)</option>
+                  <option value="ultra">Ultra (needs a strong graphics card)</option>
+                  <option value="custom">Custom</option>
                 </select>
               </div>
+              <p class="note" id="gfxNote"></p>
+              <details class="advGfx" id="advGfx">
+                <summary>Individual graphics options</summary>
+                <div class="field">
+                  <label for="gfxScale">Resolution</label>
+                  <select id="gfxScale">
+                    <option value="0.6">60%</option>
+                    <option value="0.75">75%</option>
+                    <option value="0.85">85%</option>
+                    <option value="1">100%</option>
+                    <option value="1.25">125% (sharper)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="gfxShadows">Shadows</label>
+                  <select id="gfxShadows">
+                    <option value="0">Off</option>
+                    <option value="1024">Soft</option>
+                    <option value="2048">Sharp</option>
+                    <option value="4096">Crisp</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="gfxBloom">Glow (bloom)</label>
+                  <select id="gfxBloom">
+                    <option value="on">On</option>
+                    <option value="off">Off</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="gfxBodies">Body detail</label>
+                  <select id="gfxBodies">
+                    <option value="high">High</option>
+                    <option value="low">Low (faster)</option>
+                  </select>
+                </div>
+                <p class="note">Changing any of these switches Graphics to Custom.</p>
+              </details>
               <div class="field">
                 <label for="volumeRange">Volume</label>
                 <input type="range" id="volumeRange" min="0" max="1" step="0.05" value="0.8" />
@@ -387,6 +427,7 @@
               clear"
             </div>
             <div><kbd data-act="use">F</kbd> Use: doors, car door, take down, render aid · hold to cuff</div>
+            <div><kbd>Space</kbd> Skip the dispatch radio line being read out</div>
             <div><kbd>Tab</kbd> Show or hide help in game</div>
             <div>Co-op: <kbd>Hold N</kbd> Radio · <kbd>M</kbd> Mute your mic</div>
           </div>
@@ -479,7 +520,10 @@
                 <span class="nt">Resume</span><span class="nd">Esc</span>
               </button>
               <button class="navBtn" type="button" id="pauseRestart">
-                <span class="nt">Restart call</span><span class="nd">Start it over</span>
+                <span class="nt">Restart call</span><span class="nd">Same call, new seed</span>
+              </button>
+              <button class="navBtn" type="button" id="pauseSame">
+                <span class="nt">Retry same seed</span><span class="nd">Exactly the same call again</span>
               </button>
               <button class="navBtn" type="button" data-view="settings">
                 <span class="nt">Settings</span><span class="nd">Sound, mouse, graphics</span>
@@ -507,10 +551,12 @@
             <div class="field">
               <label for="pQualitySel">Graphics</label>
               <select id="pQualitySel">
+                <option value="auto">Auto (picks for this computer)</option>
                 <option value="low">Low (laptops, integrated graphics)</option>
                 <option value="medium">Medium</option>
                 <option value="high">High</option>
-                <option value="auto">Auto (keeps it smooth)</option>
+                <option value="ultra">Ultra (needs a strong graphics card)</option>
+                <option value="custom">Custom</option>
               </select>
             </div>
             <div class="field">

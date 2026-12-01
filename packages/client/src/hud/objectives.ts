@@ -1,0 +1,138 @@
+import type { World } from '@ci/sim';
+import { W } from '../render/renderer';
+import { DISPLAY, txt } from './draw';
+
+/** Seconds the whole list stays up after an objective is done or failed. */
+export const OBJECTIVE_FLASH_S = 4;
+/** Seconds the tick pops, and the toast stays up. */
+export const TICK_S = 0.9;
+export const TOAST_S = 3.5;
+
+export type ObjectiveState = 'active' | 'done' | 'failed';
+export type ObjectiveToast = { text: string; kind: 'done' | 'failed'; at: number };
+export type ObjectiveWatch = {
+  seen?: readonly ObjectiveState[];
+  /** The full list stays up until this world time. */
+  until: number;
+  /** World time each objective turned done or failed (-1 while active). */
+  changedAt: number[];
+  toast?: ObjectiveToast;
+};
+
+/**
+ * Notes which objectives changed since the last look. Sets `changedAt`, keeps the list up for a
+ * few seconds and raises a toast for the newest change. Pure (no drawing), so it can be tested.
+ */
+export function trackObjectives(
+  watch: ObjectiveWatch,
+  states: readonly ObjectiveState[],
+  texts: readonly string[],
+  t: number,
+): void {
+  const prev = watch.seen;
+  states.forEach((st, i) => {
+    if (watch.changedAt[i] === undefined) watch.changedAt[i] = -1;
+    if (prev && st !== 'active' && st !== prev[i]) {
+      watch.changedAt[i] = t;
+      watch.until = t + OBJECTIVE_FLASH_S;
+      watch.toast = { text: texts[i] ?? '', kind: st, at: t };
+    }
+  });
+  watch.seen = states;
+}
+
+/** The objective to do now: the first open required one, else the first open optional one. */
+export function currentObjective(states: readonly ObjectiveState[], optional: readonly boolean[]): number {
+  const open = (i: number) => states[i] === 'active';
+  const req = states.findIndex((_, i) => open(i) && !optional[i]);
+  return req >= 0 ? req : states.findIndex((_, i) => open(i));
+}
+
+const watches = new WeakMap<World, ObjectiveWatch>();
+const ROW = 22;
+const TOP = 134;
+const GREEN = '127,214,154';
+const AMBER = '240,165,58';
+
+/**
+ * The scenario's objectives, top right under the camera stamp. The one to do now is marked and
+ * bright (and is the only line shown while the list is away); done ones tick off with a pop and a
+ * short toast; failed ones turn red. The whole list shows with the Tab help list, and for a few
+ * seconds when an objective changes.
+ */
+export function drawObjectives(ctx: CanvasRenderingContext2D, w: World, helpUp: boolean): void {
+  const obs = w.incident.objectives ?? [];
+  if (!obs.length) return;
+  const states = obs.map((_, i) => (w.mission.objectives[i] ?? 'active') as ObjectiveState);
+  let watch = watches.get(w);
+  if (!watch) watches.set(w, (watch = { until: 0, changedAt: [] }));
+  trackObjectives(
+    watch,
+    states,
+    obs.map((o) => o.text),
+    w.t,
+  );
+  const cur = currentObjective(
+    states,
+    obs.map((o) => !!o.optional),
+  );
+  const full = helpUp || w.t < watch.until;
+  const rows = full ? obs.map((_, i) => i) : cur >= 0 ? [cur] : [];
+  const right = W - 34;
+  rows.forEach((i, n) => {
+    const ob = obs[i]!;
+    const st = states[i]!;
+    const y = TOP + n * ROW;
+    const isCur = i === cur;
+    const age = st === 'active' ? 99 : w.t - (watch!.changedAt[i] ?? -99);
+    const pop = age >= 0 && age < TICK_S ? 1 - age / TICK_S : 0;
+    const mark = st === 'done' ? '✓' : st === 'failed' ? '✗' : ob.optional ? '◦' : '•';
+    const base = st === 'done' ? '#7fd69a' : st === 'failed' ? '#ff8a84' : '#ffffff';
+    const alpha = st === 'active' ? (isCur ? 1 : 0.55) : 0.8;
+    const label = `${ob.text}${ob.optional && st === 'active' ? ' (optional)' : ''}`;
+    const size = isCur ? 16 : 14;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.font = `${isCur ? 700 : 600} ${size}px ${DISPLAY}`;
+    const tw = ctx.measureText(`${label}  ${mark}`).width;
+    if (isCur) {
+      // The one to do now: a dark plate with an amber edge.
+      ctx.fillStyle = 'rgba(0,0,0,.5)';
+      ctx.beginPath();
+      ctx.roundRect(right - tw - 14, y - 17, tw + 22, 24, 4);
+      ctx.fill();
+      ctx.fillStyle = `rgb(${AMBER})`;
+      ctx.fillRect(right - tw - 14, y - 17, 3, 24);
+    }
+    if (pop > 0) {
+      ctx.fillStyle = `rgba(${st === 'done' ? GREEN : '255,138,132'},${0.28 * pop})`;
+      ctx.beginPath();
+      ctx.roundRect(right - tw - 14, y - 17, tw + 22, 24, 4);
+      ctx.fill();
+    }
+    txt(ctx, label, right - 24, y, size, base, 'right', DISPLAY, isCur ? '700' : '600');
+    // The mark pops up bigger and settles.
+    txt(ctx, mark, right, y, Math.round(size * (1 + 0.9 * pop)), base, 'right', DISPLAY, '700');
+    ctx.restore();
+  });
+  const t = watch.toast;
+  if (t && w.t - t.at < TOAST_S && w.t >= t.at) {
+    const age = w.t - t.at;
+    const a = Math.min(1, age / 0.25, (TOAST_S - age) / 0.5);
+    const text = `${t.kind === 'done' ? 'Objective complete' : 'Objective failed'}: ${t.text}`;
+    const y = TOP + Math.max(1, rows.length) * ROW + 14;
+    const col = t.kind === 'done' ? GREEN : '255,138,132';
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, a);
+    ctx.font = `700 15px ${DISPLAY}`;
+    const tw = ctx.measureText(text).width;
+    ctx.fillStyle = 'rgba(0,0,0,.6)';
+    ctx.beginPath();
+    ctx.roundRect(right - tw - 24, y - 17, tw + 30, 26, 4);
+    ctx.fill();
+    ctx.fillStyle = `rgb(${col})`;
+    ctx.fillRect(right - tw - 24, y - 17, 3, 26);
+    txt(ctx, text, right - 6, y, 15, `rgb(${col})`, 'right', DISPLAY, '700');
+    ctx.restore();
+  }
+}

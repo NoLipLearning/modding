@@ -137,10 +137,12 @@ export function drawCaptions(
   px = 22,
   /** Dispatch lines go to a radio strip at the top of the screen (live play) instead of the bottom. */
   radioTop = false,
+  /** The key that skips the radio line, shown on its strip (live play only). */
+  skipKey?: string,
 ): number {
   const live = list.filter((c) => c.until > now);
   // The radio has its own strip at the top, so the bottom stays for the people in front of you.
-  if (radioTop) drawRadio(ctx, live.filter((c) => c.who === 'DISPATCH').slice(-1), px);
+  if (radioTop) drawRadio(ctx, live.filter((c) => c.who === 'DISPATCH').slice(-1), px, skipKey);
   const active = (radioTop ? live.filter((c) => c.who !== 'DISPATCH') : live).slice(-MAX_CAPTIONS);
   if (!active.length) return bottom;
   const gap = Math.round(px * 0.38);
@@ -192,7 +194,12 @@ export function drawCaptions(
 }
 
 /** The latest dispatch line, top centre, styled as shoulder-radio traffic. */
-function drawRadio(ctx: CanvasRenderingContext2D, list: readonly Caption[], px: number): void {
+function drawRadio(
+  ctx: CanvasRenderingContext2D,
+  list: readonly Caption[],
+  px: number,
+  skipKey?: string,
+): void {
   const c = list[0];
   if (!c) return;
   const size = Math.round(px * 0.8);
@@ -219,6 +226,18 @@ function drawRadio(ctx: CanvasRenderingContext2D, list: readonly Caption[], px: 
     MONO,
     '700',
   );
+  if (skipKey)
+    txt(
+      ctx,
+      `${skipKey}  skip`,
+      W / 2 + w / 2 - 10,
+      top + size * 1.15,
+      Math.round(size * 0.62),
+      'rgba(220,238,255,.55)',
+      'right',
+      MONO,
+      '600',
+    );
   ctx.font = `500 ${size}px "Barlow",sans-serif`;
   ctx.textAlign = 'center';
   ctx.fillStyle = '#dceeff';

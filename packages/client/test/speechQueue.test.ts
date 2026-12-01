@@ -81,4 +81,13 @@ describe('speech queue', () => {
     advance(2.1);
     expect(n).toBe(1);
   });
+
+  test('clearing the radio cuts the dispatch line and its queue but leaves the people talking', () => {
+    const { q, log, job } = setup();
+    void q.enqueue(job('dispatch', 'r1'));
+    void q.enqueue(job('dispatch', 'r2'));
+    void q.enqueue(job('driver', 'v'));
+    q.clear('radio');
+    expect(log).toEqual(['start:r1', 'start:v', 'stop:r1']);
+  });
 });

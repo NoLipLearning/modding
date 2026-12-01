@@ -1,6 +1,6 @@
 import type { RagdollStyleName } from '@ci/shared';
 import { cleanMods, type DriverMode, type ModId } from '@ci/sim';
-import type { Quality } from './quality';
+import { cleanCustom, QUALITY, QUALITY_NAMES, type GraphicsChoice, type QualityPreset } from './quality';
 
 export type GoreLevel = 'full' | 'reduced' | 'off';
 /** `models` uses the imported character pack when present; `boxes` keeps the code-built people. */
@@ -11,8 +11,10 @@ export type Settings = {
   gore: GoreLevel;
   driver: DriverMode;
   sens: number;
-  /** A fixed preset, or `auto` to keep the frame time inside the budget (see perf.ts). */
-  quality: Quality | 'auto';
+  /** A preset, `auto` (picked from a quick probe, then kept inside the frame budget: see perf.ts), or `custom` (see `custom`). */
+  quality: GraphicsChoice;
+  /** The player's own graphics mix, used while `quality` is `custom` (starts as High). */
+  custom: QualityPreset;
   /** 0-1. Everything, and voices on top of that. */
   volume: number;
   voiceVolume: number;
@@ -58,7 +60,10 @@ export const DEFAULT_SETTINGS: Settings = {
   gore: 'full',
   driver: 'asHappened',
   sens: 1,
-  quality: 'medium',
+  // Auto picks a preset for this machine. A test page pins Medium: a software renderer would send
+  // Auto down to Low and change the look (and the shaders) the checks are made against.
+  quality: typeof location !== 'undefined' && /[?&]test=1\b/.test(location.search) ? 'medium' : 'auto',
+  custom: { ...QUALITY.high },
   volume: 0.8,
   voiceVolume: 1,
   ragdoll: 'floppy',
@@ -84,7 +89,7 @@ export const DEFAULT_SETTINGS: Settings = {
 const KEY = 'ci-settings-v1';
 const GORES: readonly GoreLevel[] = ['full', 'reduced', 'off'];
 const DRIVERS: readonly DriverMode[] = ['asHappened', 'random', 'fight', 'comply', 'flee'];
-const QUALITIES: readonly (Quality | 'auto')[] = ['low', 'medium', 'high', 'auto'];
+const QUALITIES: readonly GraphicsChoice[] = [...QUALITY_NAMES, 'auto', 'custom'];
 const unit = (v: unknown, d: number) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : d);
 const RAGDOLLS: readonly RagdollStyleName[] = ['realistic', 'floppy', 'ridiculous'];
 
@@ -109,9 +114,10 @@ export function loadSettings(): Settings {
         ? (raw.driver as DriverMode)
         : DEFAULT_SETTINGS.driver,
       sens: typeof raw.sens === 'number' && raw.sens > 0 && raw.sens < 5 ? raw.sens : DEFAULT_SETTINGS.sens,
-      quality: QUALITIES.includes(raw.quality as Quality)
-        ? (raw.quality as Quality)
+      quality: QUALITIES.includes(raw.quality as GraphicsChoice)
+        ? (raw.quality as GraphicsChoice)
         : DEFAULT_SETTINGS.quality,
+      custom: cleanCustom(raw.custom),
       volume: unit(raw.volume, DEFAULT_SETTINGS.volume),
       voiceVolume: unit(raw.voiceVolume, DEFAULT_SETTINGS.voiceVolume),
       ragdoll: RAGDOLLS.includes(raw.ragdoll as RagdollStyleName)

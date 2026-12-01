@@ -6,7 +6,10 @@ import { xpBlock, type XpShown } from './xp';
 
 export type ReviewHandlers = {
   watch(): void;
+  /** Same call, a new seed (R). */
   again(): void;
+  /** Same call, same seed (Shift+R); null where that makes no sense (co-op). */
+  sameSeed?: (() => void) | null;
   menu(): void;
   /** Renders the best moment as a shareable clip (the C key does the same). */
   share(): void;
@@ -179,8 +182,14 @@ export function showReview(r: Review, h: ReviewHandlers, best?: BestNote, gain?:
   const actions = el('div', 'actions');
   const watch = el('button', 'btn', 'Watch incident video');
   watch.id = 'watchBtn';
-  const again = el('button', 'btn2', 'Run it again');
+  const again = el('button', 'btn2', 'Run it again ');
   again.id = 'againBtn';
+  again.title = 'The same call with a new seed (R)';
+  again.append(el('kbd', '', 'R'));
+  const same = el('button', 'btn2', 'Retry same seed ');
+  same.id = 'sameSeedBtn';
+  same.title = 'Replay this exact call, same seed, to beat your grade (Shift+R)';
+  same.append(el('kbd', '', 'Shift R'));
   const menu = el('button', 'btn2', 'Menu');
   menu.id = 'menuBtn';
   const share = el('button', 'btn share', 'Share clip ');
@@ -197,8 +206,9 @@ export function showReview(r: Review, h: ReviewHandlers, best?: BestNote, gain?:
     setTimeout(() => (copy.textContent = 'Copy headline'), 1600);
   });
   again.addEventListener('click', h.again);
+  if (h.sameSeed) same.addEventListener('click', h.sameSeed);
   menu.addEventListener('click', h.menu);
-  actions.append(watch, again, menu);
+  actions.append(watch, again, ...(h.sameSeed ? [same] : []), menu);
   // Right under the headline it is about, where the eye lands first.
   const shareRow = el('div', 'shareRow');
   shareRow.append(share, copy);

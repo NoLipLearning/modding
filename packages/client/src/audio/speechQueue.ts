@@ -59,13 +59,14 @@ export class SpeechQueue {
     });
   }
 
-  /** Drops everything queued and cuts off whatever is playing. */
-  clear(): void {
+  /** Drops everything queued and cuts off whatever is playing (only the given channel's lines when one is named). */
+  clear(channel?: Channel): void {
+    const mine = (job: Job) => !channel || job.channel === channel;
     for (const lane of this.lanes.values()) {
-      for (const q of lane.queue) q.resolve(null);
-      lane.queue = [];
-      if (lane.cur) this.finish(lane, lane.cur.gen, true);
-      lane.freeAt = 0;
+      for (const q of lane.queue) if (mine(q.job)) q.resolve(null);
+      lane.queue = lane.queue.filter((q) => !mine(q.job));
+      if (lane.cur && mine(lane.cur.item.job)) this.finish(lane, lane.cur.gen, true);
+      if (!channel) lane.freeAt = 0;
     }
   }
 

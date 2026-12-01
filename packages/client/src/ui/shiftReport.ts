@@ -5,7 +5,14 @@ import { newsLine } from './news';
 import { shareBlock } from './daily';
 import { xpBlock, type XpShown } from './xp';
 
-export type ShiftReportHandlers = { watch(n: number): void; again(): void; menu(): void };
+export type ShiftReportHandlers = {
+  watch(n: number): void;
+  /** A new shift (R); for the Daily, a practice run. */
+  again(): void;
+  /** The same shift again, same seed (Shift+R); null for the Daily (its seed is the day's) and co-op. */
+  sameSeed?: (() => void) | null;
+  menu(): void;
+};
 
 const STATE = {
   offered: 'Offered',
@@ -95,13 +102,18 @@ export function showShiftReport(
   list.append(ul);
 
   const actions = el('div', 'actions');
-  const again = el('button', 'btn', shift.opts.daily ? 'Practice run' : 'New shift');
+  const again = el('button', 'btn', shift.opts.daily ? 'Practice run ' : 'New shift ');
   again.id = 'againBtn';
+  again.append(el('kbd', '', 'R'));
+  const same = el('button', 'btn2', 'Retry same seed ');
+  same.id = 'sameSeedBtn';
+  same.append(el('kbd', '', 'Shift R'));
   const menu = el('button', 'btn2', 'Menu');
   menu.id = 'menuBtn';
   again.addEventListener('click', h.again);
+  if (h.sameSeed) same.addEventListener('click', h.sameSeed);
   menu.addEventListener('click', h.menu);
-  actions.append(again, menu);
+  actions.append(again, ...(h.sameSeed ? [same] : []), menu);
   inner.append(
     outcome,
     stats,

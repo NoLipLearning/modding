@@ -96,6 +96,12 @@ export function say(
   });
 }
 
+/** Cuts off the dispatch radio line playing and any waiting behind it; the people at the scene carry on. */
+export function skipRadio(): void {
+  queue.clear('radio');
+  duckRadio(1);
+}
+
 export function stopSpeech(): void {
   queue.clear();
   stopClips();

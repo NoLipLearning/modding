@@ -173,6 +173,31 @@ h2 {
   text-transform: uppercase;
   color: var(--muted);
 }
+.advGfx {
+  margin: 0 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0 12px;
+}
+.advGfx summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.advGfx[open] summary {
+  color: var(--fg);
+}
+.advGfx[open] {
+  padding-bottom: 10px;
+}
+.advGfx summary:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
 .seg {
   display: flex;
   border: 1px solid var(--line);
@@ -433,6 +458,28 @@ kbd {
 }
 .actions .btn2 {
   flex: 0 1 auto;
+}
+/* On the review the buttons stay in view while the findings scroll (they sit far below the fold at 720p). */
+#review .actions {
+  position: sticky;
+  bottom: -16px;
+  z-index: 2;
+  margin: 0 -28px -24px;
+  padding: 16px 28px 28px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(to top, rgb(11, 14, 19) 78%, rgba(11, 14, 19, 0));
+}
+.actions kbd {
+  margin-left: 8px;
+  font-size: 11px;
+  letter-spacing: 0;
+  opacity: 0.8;
+  vertical-align: 2px;
+}
+.actions .btn kbd {
+  color: inherit;
+  border-color: currentColor;
+  background: transparent;
 }
 .truth {
   font-size: 15px;
@@ -1039,6 +1086,29 @@ code {
   .navBtn {
     grid-template-columns: 1fr;
     gap: 0;
+  }
+}
+/* A short window (a 720p screen): the title screen's whole button list has to fit without scrolling. */
+@media (min-width: 721px) and (max-height: 820px) {
+  .home h1 {
+    font-size: clamp(44px, 8vw, 72px);
+    margin-top: 4px;
+  }
+  .home .tag {
+    margin-bottom: 14px;
+  }
+  .home .navBtn {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .home .navBtn .nt {
+    font-size: 24px;
+  }
+  .home .navBtn.primary .nt {
+    font-size: 30px;
+  }
+  .home .mainNav {
+    margin-bottom: 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1721,6 +1791,17 @@ input[type='text'] {
 }
 .shiftCard .modList {
   margin-bottom: 8px;
+}
+.sc-skip {
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  text-align: right;
+}
+.sc-skip kbd {
+  font-size: 10px;
+  padding: 1px 5px;
 }
 @keyframes cardIn {
   from {

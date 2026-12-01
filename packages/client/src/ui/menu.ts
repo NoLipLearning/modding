@@ -1,6 +1,6 @@
 import type { Incident, RagdollStyleName } from '@ci/shared';
 import type { DriverMode } from '@ci/sim';
-import type { Quality } from '../quality';
+import { QUALITY, type GraphicsChoice, type QualityPreset } from '../quality';
 import type { Bodies, CaptionSize, GoreLevel, Settings } from '../settings';
 import { bindRebind } from './keysUi';
 
@@ -91,7 +91,7 @@ export function bindLiveSettings(
 ): () => void {
   const quality = $<HTMLSelectElement>(ids.quality);
   quality.addEventListener('change', () => {
-    settings.quality = quality.value as Quality | 'auto';
+    settings.quality = quality.value as GraphicsChoice;
     onChange();
   });
   const ranges = (
@@ -112,6 +112,63 @@ export function bindLiveSettings(
     quality.value = settings.quality;
     for (const [el, key] of ranges) el.value = String(settings[key]);
   };
+  sync();
+  return sync;
+}
+
+/** What the Graphics setting is doing right now, for the Settings screen. */
+export type GraphicsInfo = {
+  /** The graphics in force (a preset's values, Auto's pick, or the custom mix). */
+  current(): QualityPreset;
+};
+
+/**
+ * The individual graphics options. Changing one while a preset is chosen starts a custom mix from
+ * that preset's values, so nothing else moves. Returns a re-sync.
+ */
+function bindGraphics(settings: Settings, onChange: () => void, info: GraphicsInfo): () => void {
+  const scale = $<HTMLSelectElement>('gfxScale');
+  const shadows = $<HTMLSelectElement>('gfxShadows');
+  const bloom = $<HTMLSelectElement>('gfxBloom');
+  const bodies = $<HTMLSelectElement>('gfxBodies');
+  const note = $('gfxNote');
+  const edit = (change: (p: QualityPreset) => void) => {
+    const mix = { ...info.current() };
+    change(mix);
+    settings.custom = mix;
+    settings.quality = 'custom';
+    onChange();
+    sync();
+  };
+  scale.addEventListener('change', () => edit((p) => (p.renderScale = parseFloat(scale.value))));
+  shadows.addEventListener('change', () => {
+    const v = parseInt(shadows.value, 10);
+    edit((p) => {
+      p.shadows = v > 0;
+      p.shadowMap = v || p.shadowMap;
+    });
+  });
+  bloom.addEventListener('change', () => edit((p) => (p.bloom = bloom.value === 'on')));
+  bodies.addEventListener('change', () => edit((p) => (p.sculpt = bodies.value === 'low' ? 'low' : 'high')));
+  const NAMES: Record<string, string> = { low: 'Low', medium: 'Medium', high: 'High', ultra: 'Ultra' };
+  function sync(): void {
+    const p = info.current();
+    scale.value = String(p.renderScale);
+    shadows.value = String(p.shadows ? p.shadowMap : 0);
+    bloom.value = p.bloom ? 'on' : 'off';
+    bodies.value = p.sculpt;
+    const q = settings.quality;
+    const same = (Object.keys(QUALITY) as (keyof typeof QUALITY)[]).find(
+      (k) => JSON.stringify(QUALITY[k]) === JSON.stringify(p),
+    );
+    note.textContent =
+      q === 'auto'
+        ? `Auto: ${same ? NAMES[same] : 'a mix'} for now. It checks your computer when you open the menu and steps down if a call stutters.`
+        : q === 'custom'
+          ? 'Custom: your own mix below.'
+          : '';
+    note.hidden = !note.textContent;
+  }
   sync();
   return sync;
 }
@@ -241,6 +298,7 @@ export function bindMenu(
   onStart: () => void,
   onQuickStart: (missionId: string) => void,
   onRideAlong: () => void,
+  graphics: GraphicsInfo,
 ): Menu {
   const menu = $('menu');
   const pickMission = bindMissions(incidents, settings, onChange);
@@ -372,6 +430,15 @@ export function bindMenu(
     onChange,
   );
   const syncComfort = bindComfort(settings, onChange);
+  const syncGraphics = bindGraphics(
+    settings,
+    () => {
+      onChange();
+      syncLive();
+    },
+    graphics,
+  );
+  $('qualitySel').addEventListener('change', syncGraphics);
   bindRebind(settings, onChange);
   $('startBtn').addEventListener('click', onStart);
   const ride = $('rideBtn');
@@ -397,6 +464,7 @@ export function bindMenu(
       syncCoopCall();
       syncLive();
       syncComfort();
+      syncGraphics();
       go(next ?? screen);
     },
     hide() {

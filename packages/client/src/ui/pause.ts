@@ -7,14 +7,21 @@ type View = 'main' | 'settings' | 'controls' | 'confirm';
 
 export type PauseHooks = {
   resume(): void;
-  restart(): void;
+  /** Starts the call or shift over: with a new seed, or (`sameSeed`) the exact same one. */
+  restart(sameSeed: boolean): void;
   quit(): void;
   /** Leave the ride-along tutorial for good (it counts as done). */
   skip(): void;
 };
 
 /** What the pause screen is pausing: decides the wording and whether Restart is offered. */
-export type PauseKind = { coop: boolean; shift: boolean; tutorial?: boolean };
+export type PauseKind = {
+  coop: boolean;
+  shift: boolean;
+  tutorial?: boolean;
+  /** A Daily Shift: its seed is the day's, so there is only one restart, and it is a practice run. */
+  daily?: 'official' | 'practice';
+};
 
 export type PauseUi = {
   show(kind: PauseKind): void;
@@ -65,8 +72,21 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
     if (b && b.tagName === 'BUTTON') setView(b.dataset.view as View);
   });
   $('pauseResume').addEventListener('click', hooks.resume);
-  $('pauseRestart').addEventListener('click', () =>
-    ask(`Restart this ${noun()}?`, `Progress on this ${noun()} is lost.`, `Restart ${noun()}`, hooks.restart),
+  $('pauseRestart').addEventListener('click', () => {
+    const lost = `Progress on this ${noun()} is lost.`;
+    const note =
+      kind.daily === 'official'
+        ? `${lost} This is today's official run: a restart is a practice run, and the official result is lost.`
+        : lost;
+    ask(`Restart this ${noun()}?`, note, `Restart ${noun()}`, () => hooks.restart(false));
+  });
+  $('pauseSame').addEventListener('click', () =>
+    ask(
+      `Retry this ${noun()} with the same seed?`,
+      `Progress is lost. Everything is rolled exactly as before: same people, same twists.`,
+      'Retry same seed',
+      () => hooks.restart(true),
+    ),
   );
   $('pauseQuit').addEventListener('click', () =>
     ask(
@@ -121,8 +141,13 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
         : `The ${noun()} is on hold.`;
       const restart = $('pauseRestart');
       restart.hidden = k.coop;
+      // The Daily has one seed; its restart is always the same shift (as practice).
+      $('pauseSame').hidden = k.coop || !!k.daily;
       $('pauseSkip').hidden = !k.tutorial;
-      restart.querySelector('.nt')!.textContent = `Restart ${noun()}`;
+      restart.querySelector('.nt')!.textContent = k.daily ? 'Restart as practice' : `Restart ${noun()}`;
+      restart.querySelector('.nd')!.textContent = k.daily
+        ? 'The same Daily shift, as a practice run'
+        : `Same ${noun()}, new seed`;
       $('pauseQuit').querySelector('.nd')!.textContent = k.coop ? 'Leave the room' : `Leave this ${noun()}`;
       root.hidden = false;
       setView('main');

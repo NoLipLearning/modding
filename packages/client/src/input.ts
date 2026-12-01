@@ -20,6 +20,8 @@ export type WheelHooks = {
   world: () => World | null;
   /** What a tap of Q says: the line chosen under the crosshair. */
   smart: () => LineId | null;
+  /** Space: skip the dispatch radio line being spoken. */
+  skip: () => void;
 };
 
 /**
@@ -206,6 +208,7 @@ export function createInput(
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
     keys.add(e.code);
     if (e.repeat || paused) return;
+    if (e.code === 'Space') return wh.skip();
     if (is('talk', e.code) && !wh.wheel.gear.open) return wheelDown(e.timeStamp);
     if (is('gear', e.code) && !wh.wheel.open) return wh.wheel.gear.show();
     if (wh.wheel.gear.open) {
