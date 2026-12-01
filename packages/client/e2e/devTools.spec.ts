@@ -47,8 +47,10 @@ test('dev menu: Patrol Shift quick start takes the chosen modifiers and the firs
   await page.evaluate(() => window.__ci.toMenu());
   await expect(page.locator('#menu section[data-screen=dev]')).toBeVisible();
   // Unchecked, on a save that has never finished a shift: the explicit choice wins.
-  await page.locator('#devFirstShift').uncheck();
-  await page.locator('#devShiftBtn').click();
+  // The shift asked for pointer lock and __ci.toMenu() doesn't release it (Esc would): click in the page.
+  await page.locator('#devFirstShift').evaluate((e: HTMLInputElement) => e.click());
+  await expect(page.locator('#devFirstShift')).not.toBeChecked();
+  await page.locator('#devShiftBtn').evaluate((e: HTMLButtonElement) => e.click());
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
   expect(await page.evaluate(() => window.__ci.shift()!.length)).toBe(1800);
   expect(errors).toEqual([]);
