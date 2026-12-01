@@ -114,12 +114,22 @@ export function createInput(
     pausedAt = performance.now();
   };
   const locked = () => document.pointerLockElement === canvas;
+  /**
+   * While a lock request is out (at most this long) the unlocked mouse does not turn the view: the
+   * click that starts a call moves the cursor a little before the browser grants the lock, and that
+   * made the view jerk. If the lock is refused (an embedded page) the mouse aims freely again at once.
+   */
+  const LOCK_WAIT_MS = 250;
+  let lockWaitUntil = 0;
+  const lockRefused = () => (lockWaitUntil = 0);
+  document.addEventListener('pointerlockerror', lockRefused);
   const requestLock = () => {
+    lockWaitUntil = performance.now() + LOCK_WAIT_MS;
     try {
       const p = canvas.requestPointerLock() as unknown as Promise<void> | undefined;
-      p?.catch?.(() => undefined);
+      p?.catch?.(lockRefused);
     } catch {
-      /* blocked here: keep playing unlocked */
+      lockRefused(); /* blocked here: keep playing unlocked */
     }
   };
   document.addEventListener('pointerlockchange', () => {
@@ -185,6 +195,7 @@ export function createInput(
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('mousemove', (e) => {
     if (!active || paused) return;
+    if (!locked() && performance.now() < lockWaitUntil) return;
     if (wh.wheel.gear.open) return wh.wheel.gear.move(e.movementX, e.movementY);
     if (wh.wheel.open) return wh.wheel.move(e.movementX, e.movementY);
     const s = 0.0022 * sens();
