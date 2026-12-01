@@ -28,6 +28,8 @@ const DOORS: readonly { x: number; z: number }[] = [
   { x: 1.45, z: -0.15 },
   { x: -1.45, z: -0.15 },
 ];
+/** The driver's door, in the car's own frame. */
+export const DRIVER_DOOR = DOORS[0]!;
 /** How close to a door you must be to get in. */
 export const DOOR_REACH = 1.5;
 /** Too fast to jump out above this (m/s). */

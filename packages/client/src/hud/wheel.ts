@@ -36,8 +36,8 @@ const cmdSlice = (w: World, id: LineId): Slice => ({
   label: lineLabel(w, id),
   enabled: isAsk(id) || commandEnabled(w, id),
 });
-/** A page holds what the number keys can reach (1-8), Back included. */
-const PAGE_SLICES = 8;
+/** A page holds what the number keys can reach (1-9), Back included. */
+const PAGE_SLICES = 9;
 
 /** The slices of one wheel page, in clockwise order from the top. */
 export function slices(w: World, page: WheelPage): Slice[] {

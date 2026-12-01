@@ -133,7 +133,7 @@ describe('objectives', () => {
     expect(objectives(w)).toEqual(['contact:done', 'custody:done', 'search:done', 'home:done']);
     const r = computeReview(toRecording(w));
     expect(r.objectives.map((o) => o.status)).toEqual(['done', 'done', 'done', 'done']);
-    expect(r.objectives[1]!.text).toBe('Take the driver into custody');
+    expect(r.objectives[1]!.text).toBe('Resolve the stop');
   });
 
   test('an officer death fails what is left; so does a failed optional one', () => {

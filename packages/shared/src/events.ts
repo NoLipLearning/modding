@@ -134,12 +134,20 @@ export type SimEvent =
   /** Evidence about a fact of the suspect's story turned up. */
   | E<
       'note',
-      { fact: string; src: 'license' | 'plate' | 'search' | 'near' | 'witness' | 'dispatch'; text: string }
+      {
+        fact: string;
+        src: 'license' | 'plate' | 'search' | 'near' | 'witness' | 'dispatch' | 'tests';
+        text: string;
+      }
     >
   /** A lie found out, and how the suspect took it. */
   | E<'caught', { fact: string; label: string; how: 'confess' | 'run' | 'angry' }>
   /** "Are you lying to me?" (`honest`: they weren't). */
-  | E<'accused', { honest: boolean }>;
+  | E<'accused', { honest: boolean }>
+  /** The license was run (`how`: on the patrol car's laptop or by radio) and the answer came back. */
+  | E<'licenseRun', { how: 'laptop' | 'radio'; result: string }>
+  /** The field sobriety tests were done; `pass` is whether the driver passed. */
+  | E<'sobriety', { pass: boolean }>;
 
 export type SimEventType = SimEvent['type'];
 
@@ -206,6 +214,8 @@ export const SIM_EVENT_TYPES = [
   'note',
   'caught',
   'accused',
+  'licenseRun',
+  'sobriety',
 ] as const satisfies readonly SimEventType[];
 /** Fails to compile if an event type is missing from SIM_EVENT_TYPES. */
 export const SIM_EVENT_TYPES_COMPLETE: [Exclude<SimEventType, (typeof SIM_EVENT_TYPES)[number]>] extends [

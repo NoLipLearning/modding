@@ -17,12 +17,12 @@ describe('driver intent', () => {
       expect(makeWorld({ seed: s, driverMode: 'asHappened' }).driver.intent).toBe('fight');
   });
 
-  test('random mode follows the template odds (fight 0.4)', () => {
+  test('random mode follows the template odds (fight 0.25)', () => {
     let fight = 0;
     for (let s = 1; s <= 1000; s++)
       if (makeWorld({ seed: s, driverMode: 'random' }).driver.intent === 'fight') fight++;
-    expect(fight / 1000).toBeGreaterThan(0.35);
-    expect(fight / 1000).toBeLessThan(0.45);
+    expect(fight / 1000).toBeGreaterThan(0.21);
+    expect(fight / 1000).toBeLessThan(0.29);
   });
 });
 

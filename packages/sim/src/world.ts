@@ -22,6 +22,7 @@ import { issueCommand } from './commands';
 import { updateCamOff, updateDispatch, updateMission } from './mission';
 import { driverFire, driverStab, officerFire, updateReload } from './combat';
 import { updateInteractions } from './interactions';
+import { updateStop } from './stop';
 import { recordFrame } from './recorder';
 import { pointAt } from './points';
 import { initRooms, updateRooms } from './rooms';
@@ -263,6 +264,9 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
       asked: [],
       followUps: [],
       followUntil: -99,
+      licenseRun: null,
+      sobrietyRun: null,
+      sobrietyDone: false,
     },
   };
   world.officers.push(world.officer);
@@ -498,6 +502,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       updateTwists(world);
       updateDriver(world, { fire: driverFire, stab: driverStab });
       updateDialogue(world);
+      updateStop(world);
       updateCivilians(world);
     },
     false,

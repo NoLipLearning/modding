@@ -215,7 +215,7 @@ export function createInput(
     }
     if (wh.wheel.open) {
       const w = wh.world();
-      const m = /^Digit([1-8])$/.exec(e.code);
+      const m = /^Digit([1-9])$/.exec(e.code);
       if (m && w) {
         const id = wh.wheel.select(w, Number(m[1]) - 1);
         if (id) command = id;
