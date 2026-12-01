@@ -283,6 +283,8 @@ export type Menu = {
   readonly visible: boolean;
   /** Tells the title screen whether the ride-along has been done: new players see it first, with a NEW tag. */
   setRideAlongDone(done: boolean): void;
+  /** Tells the Play screen whether the next Patrol Shift is the player's first (a shorter one). */
+  setFirstShift(first: boolean): void;
 };
 
 /**
@@ -465,6 +467,12 @@ export function bindMenu(
       : ' Starts with a ride-along';
   };
   setRideAlongDone(false);
+  const setFirstShift = (first: boolean) => {
+    $('shiftNote').textContent = first
+      ? 'Your first shift is a short one: fifteen minutes on the open map, and dispatch has an easy call for you almost at once. After that, calls come when they come and you decide how bad the night gets.'
+      : 'Thirty minutes on the open map. Dispatch sends calls, you decide how bad the night gets.';
+  };
+  setFirstShift(false);
   // An invite link (?room=CODE) opens straight on the co-op screen.
   if (new URLSearchParams(location.search).get('room')) go('coop');
   return {
@@ -482,6 +490,7 @@ export function bindMenu(
     },
     go,
     setRideAlongDone,
+    setFirstShift,
     get screen() {
       return screen;
     },

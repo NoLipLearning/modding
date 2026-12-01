@@ -1830,6 +1830,12 @@ input[type='text'] {
 .mutHead {
   margin: 16px 0 8px;
 }
+.mutDetails {
+  margin-top: 16px;
+}
+.mutDetails .note {
+  margin: 0 0 10px;
+}
 .mutatorList {
   display: grid;
   gap: 6px;

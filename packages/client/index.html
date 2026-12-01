@@ -339,15 +339,19 @@
               <h2 class="screenTitle" id="shiftTitle">Play</h2>
             </div>
           </div>
-          <p class="note">
-            Thirty minutes on the open map. Dispatch sends calls, you decide how bad the night gets. Mutators
-            change the rules for this shift only; they never count toward the Daily.
+          <p class="note" id="shiftNote">
+            Thirty minutes on the open map. Dispatch sends calls, you decide how bad the night gets.
           </p>
-          <h3 class="mutHead">Mutators</h3>
-          <div id="mutatorList" class="mutatorList"></div>
           <div class="actions">
             <button class="btn" type="button" id="shiftBtn">Start a Patrol Shift</button>
           </div>
+          <details class="advGfx mutDetails" id="mutDetails">
+            <summary>Shift options (mutators)</summary>
+            <p class="note">
+              Mutators change the rules for this shift only; they never count toward the Daily.
+            </p>
+            <div id="mutatorList" class="mutatorList"></div>
+          </details>
           <div class="orLine"><span>or</span></div>
           <div class="playMore">
             <button class="btn2" type="button" data-go="calls" id="callsBtn">Pick a single call</button>

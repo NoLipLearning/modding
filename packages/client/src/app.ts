@@ -170,7 +170,10 @@ export function createApp(screen: HTMLCanvasElement) {
     },
     MODIFIERS,
   );
+  /** Menu bits that follow the save (set once the menu exists). */
+  let onSaveShown: () => void = () => {};
   const showCareer = () => {
+    onSaveShown();
     applyCosmetics();
     careerUi?.refresh();
     refreshDaily(save);
@@ -243,6 +246,8 @@ export function createApp(screen: HTMLCanvasElement) {
     { current: preset },
   );
   menu.setRideAlongDone(rideAlongDone(save));
+  onSaveShown = () => menu.setFirstShift(isFirstShift(save));
+  onSaveShown();
   document.getElementById('playBtn')?.addEventListener('click', syncMutators);
   syncMutators();
 
