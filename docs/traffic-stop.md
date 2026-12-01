@@ -22,14 +22,14 @@ The story's `cast` has six records, picked by his intent (`weight` by intent). T
 comply 0.55, fight 0.25, flee 0.2, and the casts are weighted so a clean driver almost always
 complies and a warrant or stolen-car driver almost never does.
 
-| Record      | Var `record` | What is true                                      |
-| ----------- | ------------ | ------------------------------------------------- |
-| Clean       | `clean`      | Nothing. The most common.                         |
-| Suspended   | `suspended`  | License suspended.                                |
-| Expired     | `expired`    | Registration expired.                             |
-| Drinking    | `dui`        | Drunk (`drunk: yes`): smell, tests, "nothing".    |
-| Warrant     | `warrant`    | Aggravated assault warrant; may carry the pills.  |
-| Stolen car  | `stolen`     | Car reported stolen, owner is someone else.       |
+| Record     | Var `record` | What is true                                     |
+| ---------- | ------------ | ------------------------------------------------ |
+| Clean      | `clean`      | Nothing. The most common.                        |
+| Suspended  | `suspended`  | License suspended.                               |
+| Expired    | `expired`    | Registration expired.                            |
+| Drinking   | `dui`        | Drunk (`drunk: yes`): smell, tests, "nothing".   |
+| Warrant    | `warrant`    | Aggravated assault warrant; may carry the pills. |
+| Stolen car | `stolen`     | Car reported stolen, owner is someone else.      |
 
 "As it happened" runs get the cast marked `asHappened` (the warrant). Each cast sets name, owner,
 car, `status` (what he'd admit), `runResult` (what dispatch says), `plateReturn` (the 1.4 s
@@ -72,3 +72,75 @@ The "Resolve the stop" objective is done by cuffing, a warning or a ticket.
   line. A ticket gets the quota line (0 points).
 - `goodEndings` for the call is `cuffed`, `warned`, `ticketed`; a warning or ticket only counts
   for a driver who isn't wanted.
+
+## Personalities and seated tells
+
+Each traffic stop rolls a **personality**: who the driver is as a person, apart from what he is
+hiding. The data is `content/dialogue/personalities.json` (zod schema in
+`packages/shared/src/personality.ts`); the logic is `packages/sim/src/driver/personality.ts`. An
+incident opts in with `"personalities": true`; other calls have none. A run can be pinned with
+`WorldOpts.personality` (tests, debugging).
+
+The roll uses its own seeded stream (`seed ^ 0x7e4501a1`), so it never reshuffles the story, the
+twists or anything else, and co-op peers agree. It is stored on the driver (`driver.personality`:
+id, its own dice, and what it is doing right now), so snapshots carry it.
+
+| Id         | Who                                                                             |
+| ---------- | ------------------------------------------------------------------------------- |
+| `nervous`  | First-timer. Over-apologises, tells show even when honest, hands glued to wheel |
+| `chief`    | "I know the chief". Name-drops, angry, folds when the record comes back         |
+| `traveler` | "Traveling, not driving". Refuses the license once, quotes the Wheel Code       |
+| `stoner`   | The chill one. Friendly, overshares, eating, may lie about "nothing in the car" |
+| `streamer` | Narrates to "chat", films you                                                   |
+| `hurry`    | Late for a pickup. "Can you just write it fast?"                                |
+
+### Format
+
+```jsonc
+{
+  "id": "traveler",
+  "name": "\"I'm traveling, not driving\"", // review name
+  "vibe": "Says he is 'traveling'...", // the notebook note, shown once you have met him
+  "weight": {
+    // every part multiplies; missing is 1
+    "base": 1,
+    "intent": { "comply": 1.6, "fight": 0.5 },
+    "record": { "dui": 2.5, "warrant": 0.3 }, // the story's record var (the cast)
+  },
+  "mood": { "anger": 8, "fear": -6 }, // added to MOOD_START[intent]
+  "lieOdds": 0.7, // multiplies every fact's lie odds
+  "seatTells": ["glance"], // tells shown even when honest
+  "tellEvery": [5, 11], // seconds between tells (default)
+  "refuseLicense": 1, // refuses this many times (explaining the stop ends it)
+  "foldsOnRecord": false, // anger drops when dispatch's answer is bad
+  "lines": { "greet": ["..."], "licenseRefuse": ["..."] },
+}
+```
+
+Line moments (all optional, each falls back to the shared lines): `greet` (the officer reaches the
+window), `whyPrefix` / `whySuffix` (wrapped around the "Know why I stopped you?" answer),
+`licenseOk`, `licenseRefuse`, `licenseRelent`, `explain` / `explainAgain`, `recordBad` /
+`recordClean` (dispatch's answer), `warn`, `warnBad` (a warning to a wanted driver), `ticket`,
+`out` (told to step out), `arrest`, and `idle` (muttering while the officer is at the patrol car).
+A line must not be about race, ethnicity, religion, disability or sexuality: the joke is on the
+excuses and the department.
+
+### Seated tells
+
+While the officer is within about 3.4 m of the window, a seeded timer shows one tell at a time
+for 3 to 4 seconds, then waits. The cue bar says it (`SEAT_TELL_CUE`) and the driver's seated pose
+or yaw changes a little (`seatPose`, `seatLook`).
+
+| Tell     | Cue                            | Who shows it                                                      |
+| -------- | ------------------------------ | ----------------------------------------------------------------- |
+| `grip`   | gripping the wheel             | the personality's `seatTells` (nervous)                           |
+| `glance` | glancing at the passenger seat | `seatTells`, a lie about the stash, or a gun on or in the car     |
+| `drift`  | hand drifting out of sight     | only a driver with a gun: `fight` intent or the waistband twist   |
+| `film`   | filming you                    | `seatTells` (streamer; no phone prop, so it never reads as reach) |
+| `eat`    | eating                         | `seatTells` (stoner), cosmetic                                    |
+| `clock`  | checking the time              | `seatTells` (chief, hurry)                                        |
+
+Tells are hints, not proof: an honest nervous driver glances and grips, and a gun driver mostly
+shows nothing but "hands on the wheel". That is the default cue for everyone at the window, so it
+no longer leaks his intent. A drifting hand is a real warning: "Hands on the wheel" (`wheel`)
+brings it back up and keeps it up for 15 seconds.

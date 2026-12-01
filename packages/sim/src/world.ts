@@ -16,6 +16,7 @@ import { rollStory } from './dialogue/story';
 import { talkInput, updateDialogue } from './dialogue/talk';
 import { POSES } from './skeleton';
 import { updateDriver } from './driver/ai';
+import { applyPersonalityMood } from './driver/personality';
 import { MOOD_START, updateMood } from './driver/mood';
 import { applyTwists, rollTwists, updateTwists } from './driver/twists';
 import { issueCommand } from './commands';
@@ -126,6 +127,7 @@ function newDriver(seat: Vec3, onFoot: boolean): Driver {
     facingAway: false,
     walkBack: false,
     story: null,
+    personality: null,
     askedQ: [],
     followQ: [],
     followQUntil: 0,
@@ -324,6 +326,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   }
   world.extras = createExtras(world, at);
   d.story = rollStory(world, d, 0);
+  applyPersonalityMood(d);
   // The story is the main suspect's: a lookout or second suspect has none of their own yet.
   return world;
 }

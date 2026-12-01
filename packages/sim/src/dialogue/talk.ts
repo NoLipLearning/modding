@@ -2,6 +2,7 @@ import { dist2d, fillText, type EvidenceSource } from '@ci/shared';
 import { driverSay, dropPhone, setState } from '../driver/actions';
 import { freshLine } from '../driver/lines';
 import { bump } from '../driver/mood';
+import { flavourWhy, licenseLines, refusesLicense } from '../driver/personality';
 import { civActive, civSay } from '../civilians/ai';
 import { commandTarget } from '../civilians/target';
 import type { Civilian, DriverState, World } from '../types';
@@ -71,6 +72,8 @@ export function askQuestion(world: World, id: string): void {
   world.events.push({ t: world.t, type: 'ask', id, text: storyText(story, q.text) });
   // Out cold at the wheel: no answer (a sleeper wakes at the sound; an overdose doesn't).
   if (d.slump) return;
+  // A sovereign-citizen type won't hand the license over the first time.
+  if (id === 'license' && d.mood.anger <= 70 && refusesLicense(world)) return;
   if (!d.askedQ.includes(id)) d.askedQ.push(id);
   if (d.mood.anger > 70) {
     driverSay(world, freshLine(world, 'refuse'), true);
@@ -82,9 +85,11 @@ export function askQuestion(world: World, id: string): void {
     ? story.facts.some((f) => f.lying && !f.caught && hasEvidence(world, f, q.gives!))
     : false;
   const lie = fact ? fact.lying && !fact.caught : hiding;
-  const lines = lie && q.lie ? q.lie : q.truth;
+  const own = !lie && id === 'license' ? licenseLines(world) : null;
+  const lines = own ?? (lie && q.lie ? q.lie : q.truth);
   if (fact) fact.said = true;
-  const answer = withStoryRng(story, (rng) => storyText(story, rng.pick(lines), fact));
+  const said = withStoryRng(story, (rng) => storyText(story, rng.pick(lines), fact));
+  const answer = id === 'why' ? flavourWhy(world, said) : said;
   d.followQ = (q.opens ?? []).filter((o) => !d.askedQ.includes(o) && questionById(world, o));
   d.followQUntil = world.t + FOLLOW_Q_S;
   respond(world, answer, lie);

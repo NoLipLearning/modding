@@ -130,6 +130,7 @@ function stopItems(
   stop: NonNullable<Recording['stop']>,
   s: { cuffed: boolean; ending: string; said: (id: string) => boolean; intent: string },
 ): void {
+  if (stop.personality) add(`Driver type: ${stop.personality}`, 0);
   if (ev.some((e) => e.type === 'licenseRun')) add('Ran the license before deciding', 5);
   if (!s.said('explain') && s.said('ticket')) add('Explained the reason for the stop', 3);
   const letGo = s.ending === 'warned' || s.ending === 'ticketed';

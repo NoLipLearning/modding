@@ -22,6 +22,7 @@ const ALLOWED = new Set([
   'lineText',
   'storyLines',
   'notedFacts',
+  'vibeNote',
   'contradicted',
   'callLooks',
   'lightSkin',

@@ -1,4 +1,5 @@
 import type { Story } from './dialogue/story';
+import type { PersonalityState } from './driver/personality';
 import type { TellKind } from './dialogue/talk';
 import type {
   CommandId,
@@ -76,6 +77,8 @@ export type WorldOpts = {
   inShift?: boolean;
   /** Story vars pinned for this run (an on-view stop is always for speeding), over the rolled ones. */
   storyVars?: Record<string, string>;
+  /** Pins the driver's personality (content/dialogue/personalities.json) instead of rolling one. */
+  personality?: string;
 };
 
 /** The suspect's hidden state (0-100). Never shown directly; the hint bar shows visible cues. */
@@ -235,6 +238,8 @@ export type Driver = {
   /** Questions his last answer opened up, offered until `followQUntil`. */
   followQ: string[];
   followQUntil: number;
+  /** His personality for this call (null: the call has none), and what it is doing right now. */
+  personality: PersonalityState | null;
   /** A tell showing right now (hesitating, looking away...). */
   tell: { kind: TellKind; until: number } | null;
   /** An answer held back by a hesitation. */
