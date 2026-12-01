@@ -28,30 +28,18 @@
             <div class="xpBar"><i id="rankBar"></i></div>
           </div>
           <nav class="mainNav" aria-label="Main menu">
-            <button class="navBtn primary" type="button" id="rideBtn">
-              <span class="nt">Ride-Along</span
-              ><span class="nd"><span class="newTag">NEW HIRE</span> Start here</span>
-            </button>
-            <button class="navBtn" type="button" data-go="calls">
-              <span class="nt">Play</span><span class="nd">Pick a call and respond</span>
-            </button>
-            <button class="navBtn" type="button" data-go="shift" id="shiftNavBtn">
-              <span class="nt">Patrol Shift</span><span class="nd">30 minutes on the open map</span>
-            </button>
-            <button class="navBtn" type="button" data-go="personnel" id="personnelBtn">
-              <span class="nt">Personnel File</span><span class="nd">Rank, commendations, complaints</span>
-            </button>
-            <button class="navBtn" type="button" data-go="locker" id="lockerBtn">
-              <span class="nt">Locker</span><span class="nd">Uniform, patrol car, gear</span>
+            <button class="navBtn primary" type="button" data-go="shift" id="playBtn">
+              <span class="nt">Play</span
+              ><span class="nd" id="playNote"><span class="newTag">NEW HIRE</span> Starts with a ride-along</span>
             </button>
             <button class="navBtn" type="button" data-go="coop">
               <span class="nt">Co-op</span><span class="nd" id="coopNavNote">Play with up to 5 officers</span>
             </button>
-            <button class="navBtn" type="button" data-go="settings">
-              <span class="nt">Settings</span><span class="nd">Gore, graphics, sound, mouse</span>
+            <button class="navBtn" type="button" data-go="personnel" id="personnelBtn">
+              <span class="nt">Career</span><span class="nd">Rank, personnel file, locker</span>
             </button>
-            <button class="navBtn" type="button" data-go="controls">
-              <span class="nt">Controls</span><span class="nd">Keys and how to talk</span>
+            <button class="navBtn" type="button" data-go="settings">
+              <span class="nt">Settings</span><span class="nd">Gore, graphics, sound, controls</span>
             </button>
             <button class="navBtn dev" type="button" data-go="dev" id="devNavBtn" hidden>
               <span class="nt">Developer</span><span class="nd">Editor and test tools</span>
@@ -72,7 +60,7 @@
       <section class="screen card" data-screen="calls" aria-labelledby="callsTitle" hidden>
         <div class="card-inner">
           <div class="screenHead">
-            <button class="back" type="button" data-go="home">Back</button>
+            <button class="back" type="button" data-go="shift">Back</button>
             <div>
               <div class="eyebrow">Play · single player</div>
               <h2 class="screenTitle" id="callsTitle">Choose a call</h2>
@@ -156,6 +144,7 @@
               <div class="eyebrow">Saved on this computer</div>
               <h2 class="screenTitle" id="setTitle">Settings</h2>
             </div>
+            <button class="btn2 headBtn" type="button" data-go="controls" id="controlsBtn">Controls</button>
           </div>
           <div class="cols even">
             <div>
@@ -347,7 +336,7 @@
             <button class="back" type="button" data-go="home">Back</button>
             <div>
               <div class="eyebrow">Paid Leave PD · Dispatch</div>
-              <h2 class="screenTitle" id="shiftTitle">Patrol Shift</h2>
+              <h2 class="screenTitle" id="shiftTitle">Play</h2>
             </div>
           </div>
           <p class="note">
@@ -357,7 +346,14 @@
           <h3 class="mutHead">Mutators</h3>
           <div id="mutatorList" class="mutatorList"></div>
           <div class="actions">
-            <button class="btn" type="button" id="shiftBtn">Start shift</button>
+            <button class="btn" type="button" id="shiftBtn">Start a Patrol Shift</button>
+          </div>
+          <div class="orLine"><span>or</span></div>
+          <div class="playMore">
+            <button class="btn2" type="button" data-go="calls" id="callsBtn">Pick a single call</button>
+            <button class="btn2" type="button" id="rideBtn">
+              Ride-Along <span class="nd">(tutorial)</span>
+            </button>
           </div>
         </div>
       </section>
@@ -371,6 +367,7 @@
               <div class="eyebrow">Paid Leave PD · Human Resources · Confidential</div>
               <h2 class="screenTitle" id="persTitle">Personnel File</h2>
             </div>
+            <button class="btn2 headBtn" type="button" data-go="locker" id="lockerBtn">Locker</button>
           </div>
           <div id="persBody"></div>
         </div>
@@ -380,7 +377,7 @@
       <section class="screen card" data-screen="locker" aria-labelledby="lockTitle" hidden>
         <div class="card-inner">
           <div class="screenHead">
-            <button class="back" type="button" data-go="home">Back</button>
+            <button class="back" type="button" data-go="personnel">Back</button>
             <div>
               <div class="eyebrow">Issued by Supply · Returned never</div>
               <h2 class="screenTitle" id="lockTitle">Locker</h2>
@@ -394,7 +391,7 @@
       <section class="screen card" data-screen="controls" aria-labelledby="keysTitle" hidden>
         <div class="card-inner">
           <div class="screenHead">
-            <button class="back" type="button" data-go="home">Back</button>
+            <button class="back" type="button" data-go="settings">Back</button>
             <div>
               <div class="eyebrow">Keyboard and mouse</div>
               <h2 class="screenTitle" id="keysTitle">Controls</h2>

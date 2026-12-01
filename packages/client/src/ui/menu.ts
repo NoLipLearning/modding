@@ -333,7 +333,9 @@ export function bindMenu(
       go(screen === 'dev' ? 'home' : 'dev');
     } else if (e.key === 'Escape' && screen !== 'home') {
       e.preventDefault();
-      go('home');
+      // Back one level (Controls to Settings, Locker to Career, a single call to Play).
+      const back = sections[SCREENS.indexOf(screen)]!.querySelector<HTMLElement>('.back');
+      go((back?.dataset.go as Screen | undefined) ?? 'home');
     }
   });
   const syncDriver = bindDriver(settings, onChange);
@@ -443,16 +445,24 @@ export function bindMenu(
   $('startBtn').addEventListener('click', onStart);
   const ride = $('rideBtn');
   ride.addEventListener('click', onRideAlong);
-  const nav = ride.parentElement!;
-  const playBtn = nav.querySelector<HTMLElement>('[data-go=calls]')!;
+  // New players: Play starts the ride-along first; after that it opens the Play screen.
+  const playBtn = $('playBtn');
+  let rideDone = false;
+  playBtn.addEventListener(
+    'click',
+    (e) => {
+      if (rideDone) return;
+      e.stopPropagation();
+      onRideAlong();
+    },
+    true,
+  );
   const setRideAlongDone = (done: boolean) => {
-    // New players: the ride-along comes first and is the main button. Everyone else finds it after Controls.
-    ride.classList.toggle('primary', !done);
-    playBtn.classList.toggle('primary', done);
-    ride.querySelector<HTMLElement>('.newTag')!.hidden = done;
-    ride.querySelector('.nd')!.lastChild!.textContent = done ? 'Replay the tutorial' : ' Start here';
-    if (done) nav.querySelector('[data-go=controls]')!.after(ride);
-    else nav.prepend(ride);
+    rideDone = done;
+    playBtn.querySelector<HTMLElement>('.newTag')!.hidden = done;
+    playBtn.querySelector('#playNote')!.lastChild!.textContent = done
+      ? 'Patrol Shift, single calls, ride-along'
+      : ' Starts with a ride-along';
   };
   setRideAlongDone(false);
   // An invite link (?room=CODE) opens straight on the co-op screen.

@@ -242,7 +242,7 @@ export function createApp(screen: HTMLCanvasElement) {
     { current: preset },
   );
   menu.setRideAlongDone(rideAlongDone(save));
-  document.getElementById('shiftNavBtn')?.addEventListener('click', syncMutators);
+  document.getElementById('playBtn')?.addEventListener('click', syncMutators);
   syncMutators();
 
   // Browsers start sound only from a click or key press: the first one on the title screen
@@ -838,6 +838,8 @@ export function createApp(screen: HTMLCanvasElement) {
       useTarget: () => (play.useTarget ? { kind: play.useTarget.kind, id: play.useTarget.id } : null),
       /** Starts the ride-along tutorial, as the title screen's button does. */
       rideAlong: startRideAlong,
+      /** Marks the ride-along done, as finishing or skipping it does (so Play opens the Play screen). */
+      skipRideAlong: markRideAlong,
       /** Tutorial step now: its id and number, or null. */
       tutorial: () => {
         const w = play.world;
