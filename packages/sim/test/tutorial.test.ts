@@ -66,6 +66,8 @@ function play(w: World): string[] {
     },
     40,
   );
+  // Cuffed is not the same as checked: pat him down.
+  until('search', () => ({ command: 'search' }), 6);
   until('clear', () => ({ clear: true }), 10);
   tick(w, {}, 2);
   log();
@@ -122,6 +124,7 @@ describe('ride-along tutorial', () => {
       'out',
       'knees',
       'cuff',
+      'search',
       'clear',
       'wrap',
     ]);

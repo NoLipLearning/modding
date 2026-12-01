@@ -402,6 +402,14 @@
       "say": "Walk up and hold {use} to cuff him. Hold it. Not tap. Cuffing takes commitment, like a gym membership."
     },
     {
+      "id": "search",
+      "caption": "Pat him down: hold {talk}, Restrain, Pat down",
+      "done": {
+        "event": "search"
+      },
+      "say": "Cuffed isn't the same as checked. Hold {talk}, Restrain, Pat down. Weapons, not feelings. I'd do it myself, but I just sat down."
+    },
+    {
       "id": "clear",
       "caption": "Press {codeFour} for Code 4, scene clear",
       "done": {

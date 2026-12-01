@@ -53,6 +53,7 @@ test('new players see the ride-along first, and it plays through to the review',
       },
       30 * 40,
     );
+    go('search', () => ({ command: 'search' }), 30 * 6);
     go('clear', () => ({ clear: true }), 30 * 10);
     for (let i = 0; i < 40 && !(w.mission.ended && w.t >= w.mission.endAt); i++) ci.advance(0.25);
     return ids;
@@ -71,6 +72,7 @@ test('new players see the ride-along first, and it plays through to the review',
     'out',
     'knees',
     'cuff',
+    'search',
     'clear',
   ]);
   await expect(page.locator('#review')).toBeVisible();
