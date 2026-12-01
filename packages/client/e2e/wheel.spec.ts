@@ -58,7 +58,7 @@ test('the Talk sub-wheel opens from the top wheel and asks a question', async ({
     .poll(
       () =>
         page.evaluate(() =>
-          window.__ci.world().events.some((e) => e.type === 'ask' && (e as { id?: string }).id === 'license'),
+          window.__ci.world().events.some((e) => e.type === 'ask' && (e as { id?: string }).id === 'why'),
         ),
       frames,
     )
