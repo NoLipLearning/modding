@@ -33,6 +33,7 @@ export type TestShift = {
   calls: {
     n: number;
     state: string;
+    incidentId: string;
     place: string;
     at: { x: number; z: number };
     result?: { grade: string; score: number };

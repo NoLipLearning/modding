@@ -64,6 +64,8 @@ const ALLOWED = new Set([
   'rankIndex',
   'reviewXp',
   'xpProgress',
+  // Read-only: the driver personalities, for the developer menu's traffic stop overrides.
+  'PERSONALITIES',
   // Read-only: shift modifiers (names, the daily's seed and roll, XP lines, the rookie's call sign).
   'MODIFIERS',
   'modById',

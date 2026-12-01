@@ -6,7 +6,7 @@ test('a patrol shift: answer a call, run it, and get the shift report with its v
 }) => {
   test.slow();
   await openGame(page);
-  await page.getByRole('button', { name: 'Patrol Shift' }).waitFor();
+  await page.locator('#playBtn').waitFor();
   const offered = await page.evaluate(() => {
     const ci = window.__ci;
     ci.start({ shift: { length: 600 }, seed: 11, driverMode: 'comply' });
@@ -72,5 +72,41 @@ test('a patrol shift: answer a call, run it, and get the shift report with its v
   await page.screenshot({ path: 'test-results/shift-report.png' });
   await rows.first().getByRole('button', { name: 'Video' }).click();
   await page.waitForFunction(() => window.__ci.mode() === 'video', null, { timeout: 60_000 });
+  expect(errors).toEqual([]);
+});
+
+test("a new player's first shift is short, starts with Dozer, and offers the easy traffic stop first", async ({
+  page,
+  errors,
+}) => {
+  await openGame(page);
+  await page.evaluate(() => window.__ci.skipRideAlong());
+  await page.locator('#menu .home [data-go=shift]').click();
+  // The Start button sits right under the description, and the mutators fold away below it.
+  await expect(page.locator('#shiftNote')).toContainText('fifteen minutes');
+  await expect(page.locator('#mutatorList')).toBeHidden();
+  const note = await page.locator('#shiftNote').boundingBox();
+  const btn = await page.locator('#shiftBtn').boundingBox();
+  const mut = await page.locator('#mutDetails').boundingBox();
+  expect(btn!.y).toBeGreaterThan(note!.y);
+  expect(mut!.y).toBeGreaterThan(btn!.y);
+  await page.locator('#shiftBtn').click();
+  await page.waitForFunction(() => window.__ci.mode() === 'play');
+  const s = await page.evaluate(() => {
+    const ci = window.__ci;
+    const sh = ci.shift()!;
+    return { length: sh.length, first: sh.radio[0]?.who, text: sh.radio[0]?.text, next: sh.nextCallAt };
+  });
+  expect(s.length).toBe(900);
+  expect(s.first).toBe('sergeant');
+  expect(s.text).toContain("Car's right there");
+  expect(s.next).toBeLessThanOrEqual(12);
+  const offered = await page.evaluate(() => {
+    const ci = window.__ci;
+    ci.advance(13);
+    return ci.shift()!.calls[0];
+  });
+  expect(offered?.state).toBe('offered');
+  expect(offered?.incidentId).toBe('traffic-stop');
   expect(errors).toEqual([]);
 });

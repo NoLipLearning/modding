@@ -28,6 +28,8 @@ export type StartOpts = {
    * Omitted: on only when the save has never finished a shift (never on a Daily).
    */
   firstShift?: boolean;
+  /** Developer menu: pins a traffic stop's driver personality, stop reason and record (omitted: rolled by the seed). */
+  stop?: { personality?: string; reason?: string; record?: string };
   /** Modifiers for a Patrol Shift (the Daily's own come from its date). */
   mods?: ModId[];
   /** Start the Daily Shift for this UTC date ("YYYY-MM-DD"): its seed and modifiers, whatever `seed` says. */

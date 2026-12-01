@@ -503,10 +503,10 @@ export function resetSave(): SaveData {
   return s;
 }
 
-/** True once the ride-along has been finished or skipped. */
 /** The player has never finished a Patrol Shift (Daily or not): the next one is their first. */
 export const isFirstShift = (s: SaveData): boolean => s.career.shifts === 0 && s.shifts.length === 0;
 
+/** True once the ride-along has been finished or skipped. */
 export const rideAlongDone = (s: SaveData): boolean => s.tutorials.rideAlong === true;
 /** How many times the player has used this key hint's action (hints retire after a few). */
 export const hintUses = (s: SaveData, id: string): number => {

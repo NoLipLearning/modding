@@ -29,6 +29,7 @@ import { copyText, createClipPanel } from './ui/clipUi';
 import { clipUnsupported } from './video/clipEncoder';
 import { downloadBlob } from './video/export';
 import { showShiftReport } from './ui/shiftReport';
+import { bindDevTools } from './ui/devTools';
 import { bindDailyPanel, bindMutators, hideShiftCard, showShiftCard } from './ui/daily';
 import { todayUtc } from './daily';
 import { lookFor } from './render/style';
@@ -242,12 +243,33 @@ export function createApp(screen: HTMLCanvasElement) {
       showCareer();
     },
     () => start({}),
-    (id) => start({ mission: id }),
+    (id) => start({ mission: id, ...(id === 'traffic-stop' ? { stop: devTools.stop() } : {}) }),
     startRideAlong,
     { current: preset },
   );
   menu.setRideAlongDone(rideAlongDone(save));
-  onSaveShown = () => menu.setFirstShift(isFirstShift(save));
+  /** Developer menu tools for the newer systems (traffic stop overrides, shift quick start, career). */
+  const devTools = bindDevTools({
+    trafficStop: PLAY_INCIDENTS.find((i) => i.id === 'traffic-stop'),
+    startShift: (o) => start({ shift: {}, ...o }),
+    xp: () => save.career.xp,
+    setXp: (xp) => {
+      save = { ...save, career: { ...save.career, xp } };
+      writeSave(save);
+      showCareer();
+    },
+    resetRideAlong: () => {
+      save = withTutorial(save, 'rideAlong', false);
+      writeSave(save);
+      menu.setRideAlongDone(false);
+    },
+    modifiers: MODIFIERS,
+    bindModList: (root, get, set) => bindMutators(root, get, set, MODIFIERS),
+  });
+  onSaveShown = () => {
+    menu.setFirstShift(isFirstShift(save));
+    devTools.refresh();
+  };
   onSaveShown();
   document.getElementById('playBtn')?.addEventListener('click', syncMutators);
   syncMutators();
@@ -338,6 +360,9 @@ export function createApp(screen: HTMLCanvasElement) {
       ragdoll: RAGDOLL_STYLES[settings.ragdoll],
       equipment: EQUIPMENT,
       ...(o.site ? { site: o.site } : {}),
+      ...(o.stop?.personality ? { personality: o.stop.personality } : {}),
+      ...(o.stop?.record ? { record: o.stop.record } : {}),
+      ...(o.stop?.reason ? { storyVars: { reason: o.stop.reason } } : {}),
     });
     // The call's site may add its own cars and lamps to the map.
     views.setLevel(world.level);
