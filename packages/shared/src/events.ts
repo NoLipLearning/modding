@@ -47,7 +47,7 @@ type E<T extends string, D = object> = { t: number; type: T; oi?: number; si?: n
 export type SimEvent =
   | E<'radio', { text: string; from?: string }>
   | E<'cmd', { id: CommandId; text: string; group?: CommandGroup }>
-  | E<'twist', { id: TwistId | 'panic' | 'anger'; text: string }>
+  | E<'twist', { id: TwistId | 'panic' | 'anger' | 'gag'; text: string }>
   | E<'search', { found: 'gun' | null }>
   | E<'aggression', { reason: string }>
   /** `civ`: which civilian is talking when `who` is 'civilian'. */

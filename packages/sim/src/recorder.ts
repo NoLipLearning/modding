@@ -30,6 +30,8 @@ export type Recording = {
   needsAid?: boolean;
   /** The call's own grading rules (missing: the traffic-stop rubric). */
   grading?: Grading;
+  /** Shift modifiers in force (missing: none). */
+  mods?: string[];
   /** Call start time, "HH:MM:SS" (missing: the default 02:14:07). */
   clock?: string;
   /** Officer names on a co-op call, host first; frame `others` follow this order after the host. */
@@ -142,6 +144,7 @@ export function toRecording(world: World): Recording {
     ...(world.incident.roles.driver.startsDown || world.slump0 === 'overdose' ? { needsAid: true } : {}),
     ...(world.incident.grading ? { grading: world.incident.grading } : {}),
     ...(world.incident.clock ? { clock: world.incident.clock } : {}),
+    ...(world.opts.mods?.length ? { mods: [...world.opts.mods] } : {}),
     ...(world.officers.length > 1 ? { officers: world.officers.map((o, i) => officerName(o, i)) } : {}),
     ...(world.extras.length
       ? {

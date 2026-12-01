@@ -313,6 +313,13 @@ export const CivilianSchema = z.object({
   twist: TwistIdS.optional(),
   /** What they say when idle, instead of the stock lines for their behavior. */
   say: z.array(z.string()).min(1).optional(),
+  /**
+   * A comic walk-on: turns up with this chance (0-1) on a run that rolls twists, decided from the
+   * seed alone. `gag` is the line the call's log gives when they arrive. List these last, so a
+   * call without them keeps every other civilian in the same place.
+   */
+  chance: z.number().min(0).max(1).optional(),
+  gag: z.string().optional(),
 });
 export type CivilianDef = z.infer<typeof CivilianSchema>;
 

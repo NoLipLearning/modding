@@ -17,6 +17,7 @@ import {
   type ModId,
   type Told,
 } from './modifiers';
+import { banterLine } from './banter';
 import { DT, type DriverMode, type Officer, type PlayerInput, type TwistMode, type World } from './types';
 
 /**
@@ -199,6 +200,10 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   const quip = partnerQuip(shift.opts.mods, shift.seed, shift.t, DT, 55);
   if (quip) say(shift, 'partner', quip);
   const c = pendingCall(shift);
+  // Idle chatter: only in a quiet stretch, never close to a call coming out or on top of a line.
+  const chat = banterLine(shift.seed, shift.t, DT);
+  if (chat && !c && shift.nextCallAt - shift.t > 8 && shift.t - (shift.radio.at(-1)?.t ?? -99) > 8)
+    say(shift, 'dispatch', chat);
   if (c?.state === 'offered') {
     if (inputs.some((i) => i?.answer)) {
       c.state = 'enRoute';

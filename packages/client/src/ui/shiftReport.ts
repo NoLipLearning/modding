@@ -1,6 +1,7 @@
-import { modNames, type Shift } from '@ci/sim';
+import { computeReview, headlineFor, modNames, type Shift } from '@ci/sim';
 import type { DailyRecord } from '../saves';
 import { el, mmss } from './dom';
+import { newsLine } from './news';
 import { shareBlock } from './daily';
 import { xpBlock, type XpShown } from './xp';
 
@@ -88,6 +89,7 @@ export function showShiftReport(
       }
     } else right.textContent = STATE[c.state];
     li.append(what, right);
+    if (c.recording) li.append(newsLine(headlineFor(computeReview(c.recording))));
     ul.append(li);
   }
   list.append(ul);

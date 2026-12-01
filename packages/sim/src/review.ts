@@ -3,6 +3,12 @@ import type { Recording } from './recorder';
 
 export type Grade = 'S' | 'A' | 'B' | 'C' | 'D' | 'F';
 export type Review = {
+  /** Which call it was, its seed and the shift modifiers (for the headline; missing in older reviews). */
+  callId?: string;
+  seed?: number;
+  mods?: string[];
+  /** The worst thing the officer's own fire did to a bystander (missing: nothing). */
+  bystander?: 'shot' | 'tased' | 'sprayed';
   /** Call start time from the recording, "HH:MM:SS" (missing: the default). */
   clock?: string;
   score: number;
@@ -274,7 +280,18 @@ export function computeReview(rec: Recording): Review {
         ? { text: 'Use of force: within policy', tone: 'ok' }
         : { text: 'No force used', tone: 'none' };
 
+  const worst = byOfficer.some((e) => e.weapon === 'pistol')
+    ? ('shot' as const)
+    : byOfficer.some((e) => e.weapon === 'spray')
+      ? ('sprayed' as const)
+      : byOfficer.length
+        ? ('tased' as const)
+        : undefined;
   return {
+    callId: rec.incidentId,
+    seed: rec.seed,
+    ...(rec.mods?.length ? { mods: rec.mods } : {}),
+    ...(worst ? { bystander: worst } : {}),
     ...(rec.clock ? { clock: rec.clock } : {}),
     score,
     grade,

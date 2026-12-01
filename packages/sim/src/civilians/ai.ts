@@ -9,6 +9,7 @@ import {
   type Vec3,
   type Zone,
 } from '@ci/shared';
+import { hashSeed } from '../modifiers';
 import { POSES } from '../skeleton';
 import { lineOfSight } from '../raycast';
 import { findPath } from '../nav';
@@ -36,10 +37,18 @@ function rollBehavior(world: World, def: CivilianDef): CivilianBehavior {
   return def.asHappened;
 }
 
+/** A comic walk-on (a civilian with a `chance`) is there only on a run that rolls twists, by the seed alone. */
+function walksOn(world: World, def: { id: string; chance?: number }): boolean {
+  if (def.chance === undefined) return true;
+  return (
+    world.opts.twists === 'random' && (hashSeed(`gag:${world.seed}:${def.id}`) % 1000) / 1000 < def.chance
+  );
+}
+
 /** Builds the call's civilians and logs how each one was rolled. */
 export function createCivilians(world: World): Civilian[] {
   return (world.incident.civilians ?? [])
-    .filter((def) => !def.twist || world.twists.includes(def.twist))
+    .filter((def) => (!def.twist || world.twists.includes(def.twist)) && walksOn(world, def))
     .map((def) => {
       const p = pointAt(world, def.start);
       if (!p) throw new Error(`level ${world.level.id} has no point "${def.start}" for civilian ${def.id}`);
@@ -142,6 +151,9 @@ export function updateCivilians(world: World): void {
     const near = dist2d(o.pos, c.pos) < 9 && o.alive;
     const twist = world.incident.civilians?.find((d) => d.id === c.id)?.twist;
     if (twist && near) fireTwist(world, twist);
+    const gag = world.incident.civilians?.find((d) => d.id === c.id)?.gag;
+    if (gag && near && !world.events.some((e) => e.type === 'twist' && e.id === 'gag' && e.text === gag))
+      world.events.push({ t: world.t, type: 'twist', id: 'gag', text: gag });
     let target = POSES.idle;
     let yawT = c.yaw;
     switch (c.state) {

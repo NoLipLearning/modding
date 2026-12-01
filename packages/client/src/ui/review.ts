@@ -1,6 +1,7 @@
-import { personnelEntries, type Review } from '@ci/sim';
+import { headlineFor, personnelEntries, type Review } from '@ci/sim';
 import { clockStr } from '@ci/director';
 import { el } from './dom';
+import { newsCard } from './news';
 import { xpBlock, type XpShown } from './xp';
 
 export type ReviewHandlers = { watch(): void; again(): void; menu(): void };
@@ -183,7 +184,18 @@ export function showReview(r: Review, h: ReviewHandlers, best?: BestNote, gain?:
     'note',
     "The incident video is rebuilt from what you just did: every position, shot and command was logged. Narration is written from templates for now and read by your browser's built-in voice.",
   );
-  inner.append(outcome, stats, ...xpEl, truth, ...people, findings, ...career, actions, note);
+  inner.append(
+    newsCard(headlineFor(r)),
+    outcome,
+    stats,
+    ...xpEl,
+    truth,
+    ...people,
+    findings,
+    ...career,
+    actions,
+    note,
+  );
   root.append(card);
   root.hidden = false;
   watch.focus({ preventScroll: true });

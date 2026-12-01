@@ -105,7 +105,18 @@
       "Everybody just stay back!",
       "I didn't come here for this!",
       "Don't come any closer!",
-      "I'm not playing!"
+      "I'm not playing!",
+      "It's not a gun! It's... a very serious flashlight!",
+      "He said 'cash only'. I'm just reading the sign!",
+      "I came for a slushie and a bad decision.",
+      "I don't even have a hat! This is a very low-budget crime!",
+      "The pump ate my card and then my dignity!",
+      "I'm just here for the hot dog! The warm one!",
+      "Your coffee is overpriced, you know that?",
+      "I've never done this before. I watched a video. It was cut off.",
+      "Does the 'take a penny' tray count?",
+      "I thought the sign said 'free air'. Not the free kind.",
+      "Can everyone just stop looking at me?"
     ],
     "gunOut": [
       "Whoa! Put that down!",
@@ -120,17 +131,23 @@
     "recording": [
       "I'm not going back. I'm not.",
       "Is that camera on? Turn it off!",
-      "Everybody's watching. Great."
+      "Everybody's watching. Great.",
+      "Say cheese, officer! I'm a creator now!",
+      "Nobody film this! Okay, film this."
     ],
     "stall": [
       "I'm not going anywhere.",
       "Stay where you are!",
-      "I need a minute!"
+      "I need a minute!",
+      "I'm waiting for my change. It's a principle.",
+      "I just need a second. It's a lot of bad decisions at once."
     ],
     "yelled": [
       "Stop yelling at me!",
       "I can't think with you screaming!",
-      "Quit shouting!"
+      "Quit shouting!",
+      "You're louder than the alarm!",
+      "Relax, man. I'm the one with the day."
     ],
     "calmOk": [
       "Okay... okay. I hear you.",
@@ -150,7 +167,9 @@
     "explainNo": [
       "The clerk's lying!",
       "I never pointed it at anyone!",
-      "You don't know what happened in there!"
+      "You don't know what happened in there!",
+      "I was never here. You're thinking of a different me.",
+      "That clerk is a liar. Famously. Ask the lottery tickets."
     ]
   },
   "talk": [
@@ -180,8 +199,38 @@
         "He pointed it right at me!",
         "The register's open, just take it! Not you. Him.",
         "Is he gone? Is he gone?",
-        "I make eleven dollars an hour for this."
+        "I make eleven dollars an hour for this.",
+        "It's an hourly wage, not an hourly hazard.",
+        "I told him cash was in the drawer. Not the one he wanted.",
+        "He tipped me a quarter. After."
       ]
+    },
+    {
+      "id": "pizza",
+      "name": "Pizza Driver",
+      "start": "storeExit",
+      "exit": "storeExit",
+      "odds": {
+        "calm": 0.7,
+        "freeze": 0.3
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 10453621,
+        "top": 14423100,
+        "bottom": 3355443,
+        "hair": 2763306
+      },
+      "say": [
+        "Large pepperoni, extra cheese? Somebody ordered a large pepperoni?",
+        "I only deliver. I have no opinions about any of this.",
+        "It's getting cold. The pizza. Also me.",
+        "The app said this was the address. The app lies a lot.",
+        "Cash or card? Asking for the pizza.",
+        "Is this a bad time? Do I still get a tip?"
+      ],
+      "chance": 0.25,
+      "gag": "A delivery driver turns up with a hot pizza for the wrong address."
     }
   ],
   "objectives": [
@@ -484,11 +533,13 @@
         "fact": "gun",
         "truth": [
           "{claim}.",
-          "Yeah. {claim}."
+          "Yeah. {claim}.",
+          "{claim}. I know how it looks."
         ],
         "lie": [
           "{claim}",
-          "{claim} What gun?"
+          "{claim} What gun?",
+          "{claim}. It's a lighter. A big lighter."
         ],
         "opens": [
           "why"
@@ -500,11 +551,13 @@
         "text": "What were you doing with a gun at the counter?",
         "fact": "why",
         "truth": [
-          "{claim}."
+          "{claim}.",
+          "{claim}. Rent. It's always rent."
         ],
         "lie": [
           "{claim}.",
-          "{claim}. Menthols."
+          "{claim}. Menthols.",
+          "{claim}. A misunderstanding with the slushie."
         ]
       },
       {

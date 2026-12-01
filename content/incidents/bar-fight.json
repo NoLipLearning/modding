@@ -121,7 +121,19 @@
       "Ask the bartender, he saw it!",
       "Why is it always me?",
       "He spilled my drink and got in my face!",
-      "Go talk to him, not me!"
+      "Go talk to him, not me!",
+      "He called my pool shot lucky! It was skill!",
+      "It's a tradition. We fight every second Friday.",
+      "I'm a designated driver. For the other guy. Out of respect.",
+      "He insulted my fantasy football team. Publicly.",
+      "I paid for that stool. I'm taking the stool.",
+      "My nose is fine. It's the same shape as before. Mostly.",
+      "That was a hug that went badly.",
+      "It's not a brawl if only two guys are in it.",
+      "The jukebox started it. Play something else next time.",
+      "I only came for the wings. The wings were a lie.",
+      "I'm a regular! I have a punch card!",
+      "Whoever said last call, I'd like to speak to him."
     ],
     "gunOut": [
       "Whoa, whoa! You gonna shoot me over a fight?",
@@ -137,12 +149,16 @@
     "recording": [
       "Everybody's filming. Good. Film this!",
       "Put that on the news, go ahead.",
-      "Somebody get this on video!"
+      "Somebody get this on video!",
+      "Get my good side. The left one that isn't bleeding.",
+      "Tag the bar! Tag the bar!"
     ],
     "yelled": [
       "Don't yell at me, I didn't do nothing!",
       "You don't gotta scream at me!",
-      "I can hear you fine, man!"
+      "I can hear you fine, man!",
+      "The music's loud enough, man, you don't gotta help.",
+      "Use your inside voice! Oh wait. We're inside."
     ],
     "calmOk": [
       "Alright... alright. I'm done.",
@@ -163,12 +179,17 @@
     "explainNo": [
       "I know my rights!",
       "You're taking his side?",
-      "That's not how it went down!"
+      "That's not how it went down!",
+      "Paperwork? At this hour? Who raised you?",
+      "You can't arrest me, I'm in a good mood."
     ],
     "stall": [
       "I'm not going anywhere. He's the one you want!",
       "Why me? Go get him!",
-      "I'm staying right here, thanks."
+      "I'm staying right here, thanks.",
+      "Can I at least finish my drink? It's a classic.",
+      "Let me close my tab first. I'm a good customer.",
+      "I'm not leaving without my hat. It's lucky."
     ]
   },
   "talk": [
@@ -197,7 +218,10 @@
         "He broke my nose! Arrest him!",
         "Let me at him, man!",
         "I didn't touch him first!",
-        "Look at my face, look at it!"
+        "Look at my face, look at it!",
+        "He broke my nose with a lime!",
+        "I want a bill from that man for my face.",
+        "I swung back out of respect."
       ],
       "look": {
         "skin": 13738110,
@@ -219,7 +243,10 @@
       "say": [
         "I want both of them out of my bar.",
         "The one in the black shirt grabbed the bottle.",
-        "I've got it all on the camera behind the bar."
+        "I've got it all on the camera behind the bar.",
+        "Third fight this month. I'm ordering a bigger mop.",
+        "He broke my good stool. It was not a good stool, but still.",
+        "Please arrest whoever drank the tip jar."
       ],
       "look": {
         "skin": 7226928,
@@ -242,7 +269,9 @@
         "He just snapped!",
         "Somebody get that guy an ambulance!",
         "This is going on my story.",
-        "Best night at the Anchor ever."
+        "Best night at the Anchor ever.",
+        "Round two? Somebody say round two.",
+        "I had money on the little guy."
       ],
       "look": {
         "skin": 14727318,
@@ -265,7 +294,9 @@
         "Oh my God, his face!",
         "I just want to go home!",
         "Is he gonna do it again?",
-        "I told Jen this bar was a bad idea."
+        "I told Jen this bar was a bad idea.",
+        "I'm not even in this fight and I'm winning it.",
+        "Can I still use my coupon?"
       ],
       "look": {
         "skin": 10119754,
@@ -273,6 +304,33 @@
         "bottom": 2369068,
         "hair": 1709072
       }
+    },
+    {
+      "id": "lawyer",
+      "name": "Man in a Suit",
+      "start": "barExit",
+      "exit": "barExit",
+      "odds": {
+        "refuse": 0.8,
+        "calm": 0.2
+      },
+      "asHappened": "refuse",
+      "look": {
+        "skin": 15064194,
+        "top": 2105376,
+        "bottom": 1579032,
+        "hair": 5855577
+      },
+      "say": [
+        "I'm his attorney. Of sorts. Dental, mostly.",
+        "My client has the right to a really good toothbrush.",
+        "Don't say anything. Unless it's flattering.",
+        "I'd like it on the record that I object. To most of this.",
+        "I'm licensed. Somewhere. In an adjacent field.",
+        "Open wide. I mean, speak freely."
+      ],
+      "chance": 0.25,
+      "gag": "A man in a suit announces he is the suspect's lawyer. He is a dentist."
     }
   ],
   "objectives": [
@@ -668,11 +726,15 @@
         "fact": "started",
         "truth": [
           "{claim}.",
-          "Honestly? {claim}."
+          "Honestly? {claim}.",
+          "{claim}. I swear. And I'd say it twice.",
+          "{claim}. Ask the stool."
         ],
         "lie": [
           "{claim}. Ask anybody.",
-          "{claim}! Look at me!"
+          "{claim}! Look at me!",
+          "{claim}. I'm a lover, not a fighter.",
+          "{claim}! The jukebox saw it!"
         ],
         "opens": [
           "bottle"
@@ -684,11 +746,14 @@
         "text": "Did you have anything in your hand?",
         "fact": "bottle",
         "truth": [
+          "{claim}.",
           "{claim}."
         ],
         "lie": [
           "{claim}. What bottle?",
-          "{claim}. I'm a fists guy."
+          "{claim}. I'm a fists guy.",
+          "{claim}. That was a prop bottle.",
+          "{claim}. It's a very small bottle."
         ]
       },
       {
@@ -728,11 +793,13 @@
         "fact": "drinking",
         "truth": [
           "{claim}.",
-          "Honestly? {claim}."
+          "Honestly? {claim}.",
+          "{claim}. Plus the free peanuts."
         ],
         "lie": [
           "{claim}.",
-          "{claim}. Maybe."
+          "{claim}. Maybe.",
+          "{claim}. Mostly water. Water-adjacent."
         ]
       }
     ],

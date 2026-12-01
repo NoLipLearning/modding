@@ -104,6 +104,9 @@ const ALLOWED = new Set([
   'CAM_OFF_SECONDS',
   'hasCamOff',
   'COMMANDS',
+  // Pure: the review's news headline, derived from a finished review.
+  'headlineFor',
+  'PAPER_MOTTO',
   'DT',
   'HIT_PARTS',
   'BODY_SCALE',

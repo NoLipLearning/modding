@@ -1,5 +1,5 @@
 import type { SimEvent } from '@ci/shared';
-import type { Recording, Review } from '@ci/sim';
+import { headlineFor, type Recording, type Review } from '@ci/sim';
 import { buildTimeline, type Chapter, type Marker } from './timeline';
 import { feet, pick, sceneOf, speechSeconds, speechSecondsLong, spokenClock, type Scene } from './narration';
 
@@ -42,6 +42,8 @@ export type VideoPlan = {
   voiceovers: { t: number; text: string }[];
   windows: [number, number][];
   summary: string[];
+  /** The fake local-news clipping about the call, for the end card. */
+  news: { paper: string; headline: string; sub: string };
   outro: { text: string; hold: number };
   shots: { t: number; by: 'officer' | 'driver' }[];
   /** Call start time, "HH:MM:SS" (the camera clock); missing means the default 02:14:07. */
@@ -465,7 +467,8 @@ export function buildPlan(rec: Recording, review: Review, introText: string): Vi
     .sort((a, b) => a.t - b.t)
     .map(hold);
   const summary = summaryLines(rec, review);
-  const outroText = `${summaryLead(scene, review, rec.seed)} ${summary.join(' ')} This video was generated from the incident log of a game session.`;
+  const news = headlineFor(review);
+  const outroText = `${summaryLead(scene, review, rec.seed)} ${summary.join(' ')} Local coverage: ${news.headline}. This video was generated from the incident log of a game session.`;
   const slow = freezes
     .filter((f) => !f.orbit)
     .map((f): [number, number] => [Math.max(0, f.t - SLOW_LEAD), f.t])
@@ -487,6 +490,7 @@ export function buildPlan(rec: Recording, review: Review, introText: string): Vi
     voiceovers: vo.filter((v) => v.t <= rec.duration).sort((a, b) => a.t - b.t),
     ...highlightCut(rec, freezes),
     summary,
+    news: { paper: news.paper, headline: news.headline, sub: news.sub },
     outro: { text: outroText, hold: speechSecondsLong(outroText) },
     clock: rec.clock,
     shots: ev.flatMap((e) => (e.type === 'shot' ? [{ t: e.t, by: e.by }] : [])),

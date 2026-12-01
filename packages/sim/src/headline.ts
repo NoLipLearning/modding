@@ -1,0 +1,518 @@
+import type { Review } from './review';
+import { hashSeed } from './modifiers';
+
+/**
+ * The fake local-news card on the review: a headline and a subhead written from what happened.
+ * A pure function of the review (its call, seed, outcome, grade, force and bystanders), so the
+ * same call always gets the same story and every peer sees it. Satire of the institution, never
+ * of the person: the punchline is the paperwork.
+ */
+
+export const PAPER = 'The Daily Disclaimer';
+export const PAPER_MOTTO = 'All the news that fits the press release';
+
+export type Headline = { paper: string; bucket: Bucket; headline: string; sub: string };
+type Item = readonly [headline: string, sub: string];
+
+export type Bucket =
+  | 'officerDown'
+  | 'civKilled'
+  | 'bystanderShot'
+  | 'bystanderTased'
+  | 'bystanderSprayed'
+  | 'badShootDead'
+  | 'badShoot'
+  | 'goodShootDead'
+  | 'goodShoot'
+  | 'fled'
+  | 'dead'
+  | 'injured'
+  | 'taser'
+  | 'civHurt'
+  | 'clean'
+  | 'cuffedRough'
+  | 'cuffed'
+  | 'aid'
+  | 'talked'
+  | 'call'
+  | 'mod'
+  | 'generic';
+
+const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
+  officerDown: [
+    [
+      'Department Observes Moment of Silence, Then Moment of Paperwork',
+      'The officer is down. The union has scheduled a webinar.',
+    ],
+    [
+      'Colleagues Mourn; HR Offers Grief Seminar With Pizza',
+      'Attendance is mandatory. The pizza is not guaranteed.',
+    ],
+    [
+      'Officer Lost in the Line of Duty, Parking Spot Reassigned by Friday',
+      'The department takes this very seriously, in writing, in triplicate.',
+    ],
+  ],
+  civKilled: [
+    [
+      "Bystander Killed; Department Expresses 'Deep Concern' in Font Size 8",
+      'A statement was drafted before the call even ended.',
+    ],
+    [
+      'Tragedy at the Scene; Press Release Already Approved',
+      "Legal says the word 'regret' is available at a premium.",
+    ],
+    [
+      "Officials 'Reviewing the Footage,' Mostly the Part That Helps",
+      'The camera, reportedly, was also having a night.',
+    ],
+  ],
+  bystanderShot: [
+    [
+      'Officer Shoots Bystander; Department Stunned the Gun Went Off',
+      "'Training covers that,' says training, not looking up.",
+    ],
+    [
+      'Wrong Person Hit, Right Person Handed a Pamphlet',
+      'The pamphlet is titled "Aim: A Beginner\'s Guide."',
+    ],
+    ['Department Unveils Bold New Policy: Aim Better', 'The policy runs one line and is already late.'],
+    [
+      'Civilian Shot in Error; Error Placed on Paid Leave',
+      'The civilian, reached for comment, was in surgery.',
+    ],
+  ],
+  bystanderTased: [
+    [
+      'Local Man Tased While Holding Burrito; Burrito Survives',
+      'The burrito has asked for privacy and a fresh tortilla.',
+    ],
+    [
+      'Bystander Tased, Taser Cites Honest Mistake',
+      "'It was a very crowded sidewalk,' said a taser, in a statement.",
+    ],
+    [
+      'Neighbor Receives Free Taser Demo, Declines to Review',
+      'The product received one star and a stern look.',
+    ],
+    [
+      'Passerby Learns What Taser Feels Like; Reviews Poor',
+      "'Would not recommend,' he said, from the sidewalk.",
+    ],
+  ],
+  bystanderSprayed: [
+    [
+      "Bystander Pepper-Sprayed, Calls It 'Seasoning Gone Wrong'",
+      'Officials insist it was the onions. There were no onions.',
+    ],
+    [
+      'Man Weeps at Scene; Department Blames Allergy Season',
+      'The season, a spokesperson noted, is "always."',
+    ],
+    [
+      'Innocent Face Gets Full Spice Treatment',
+      'The department has apologized, via a form, which also stings.',
+    ],
+  ],
+  badShootDead: [
+    [
+      "Suspect Dies; Department Issues Statement Using the Word 'Unfortunate' Eleven Times",
+      'Review board promises a swift review, by next fiscal year.',
+    ],
+    [
+      'Shots Fired Without Threat; Department Convenes a Meeting About a Meeting',
+      'A committee will form a subcommittee to study the committee.',
+    ],
+    [
+      'Fatal Shooting Ruled "Outside Policy"; Policy Surprised to Be Mentioned',
+      'The officer was handed a pen and a very long form.',
+    ],
+  ],
+  badShoot: [
+    [
+      'Department Places Officer On Paid Leave, Officer Thrilled',
+      "Pool access during leave is 'a perk, not a policy.'",
+    ],
+    [
+      'Rounds Fired, Questions Asked, Answers Pending Until Retirement',
+      'The answers are expected shortly after the pension.',
+    ],
+    [
+      'Officer Used Force Before Reading the Room; Room Unavailable for Comment',
+      'The room has retained a very good lawyer.',
+    ],
+    [
+      'Internal Affairs Opens Case, Closes Blinds',
+      "'We have concerns,' said a man staring into a spreadsheet.",
+    ],
+    [
+      'Shots Fired, Policy Not Consulted',
+      'The policy was in the car. The car was in the shop. The shop was closed.',
+    ],
+  ],
+  goodShootDead: [
+    [
+      'Armed Man Down; Department Says Procedure Followed, Nobody Happy',
+      'Everyone present agrees it went exactly as the manual says. Nobody enjoyed the manual.',
+    ],
+    [
+      'Justified Shooting Ruled Justified; Paperwork Is the Real Casualty',
+      'Forms were reportedly filed in three colors.',
+    ],
+    [
+      'Review Finds Force Reasonable; Review Itself Reasonable, Also Slow',
+      'The review took longer than the call, and the call took a while.',
+    ],
+  ],
+  goodShoot: [
+    [
+      'Officer Fires at Armed Suspect; Union Rep Sighs Quietly',
+      'Force deemed within policy. Policy deemed very long.',
+    ],
+    [
+      'Armed Threat Stopped; Report to Be Titled "Event"',
+      "Dispatch has asked whether 'event' can be spelled differently.",
+    ],
+  ],
+  fled: [
+    [
+      'Suspect Escapes on Foot; Officer Unable to Blame Shoes',
+      'Department has pledged to look into the shoes anyway.',
+    ],
+    [
+      "Man Runs Away, Department Describes Him as 'Running'",
+      "Accuracy praised. Arrests described as 'a future goal.'",
+    ],
+    [
+      'Suspect at Large, Presumably Sitting Down Somewhere',
+      'Police advise residents to check their couches, cautiously.',
+    ],
+    [
+      "Foot Pursuit Ends in 'Cardio Reassessment'",
+      "A spokesperson said everyone should 'probably start jogging.'",
+    ],
+  ],
+  dead: [
+    [
+      'Call Ends in a Death; Department Offers Thoughts, Prayers and a Template',
+      'The template is attached. Please do not reply-all.',
+    ],
+    [
+      'Fatal Incident Under Review; Review Under Review',
+      'The review of the review is expected to be reviewed.',
+    ],
+  ],
+  injured: [
+    [
+      'Suspect Taken to Hospital; Forms Follow in Triplicate',
+      'The suspect arrived first. The forms are still in the lobby.',
+    ],
+    [
+      'Ambulance Arrives Faster Than the Department Reply-All',
+      "EMS praised for 'doing the job the email chain pretended to.'",
+    ],
+    [
+      'Injured Man Gets Care; Paperwork Gets Admitted Too',
+      'Both are in stable condition, and both are very long.',
+    ],
+  ],
+  taser: [
+    ["Suspect Tased, Reviews Taser 'Shocking'", 'Customer service rating: one volt out of five.'],
+    [
+      "Taser Deployed; Officer Rates the Experience 'Very Brief'",
+      'The suspect rated it higher, then lower, then sat down.',
+    ],
+    ['Man Electrified Into Cooperation', 'Management says this is not the preferred method of onboarding.'],
+  ],
+  civHurt: [
+    [
+      "Bystander Injured; Officials Promise a 'Robust Pamphlet'",
+      'The pamphlet will be ready by the next incident.',
+    ],
+    [
+      'Civilian Hurt in the Chaos; Department Calls It a Learning Opportunity',
+      'The civilian called it something else, in a different font.',
+    ],
+  ],
+  clean: [
+    [
+      'Officer Completes Entire Call Without Incident, Department Investigates',
+      'Investigators are baffled by the lack of an incident.',
+    ],
+    ['Calm Voice Defeats Situation; Training Budget Baffled', 'The budget says it did not pay for this.'],
+    ['Nobody Hurt, Everybody Confused, Paperwork Thrilled', 'The paperwork asked to be framed and mounted.'],
+    [
+      'Officer Uses Words; Words Work; Department Wants to Know How',
+      'A task force has been formed to repeat the experiment.',
+    ],
+    [
+      'Peaceful Resolution Reported; Locals Check Calendars',
+      'It is not a holiday. Residents say they are "cautiously suspicious."',
+    ],
+    [
+      'Call Cleared With Zero Drama, Zero Rounds, Several Forms',
+      'The forms were not clear about which zero was which.',
+    ],
+  ],
+  cuffedRough: [
+    [
+      "Suspect Arrested Eventually; Process Described as 'Scenic'",
+      'Several detours were taken, none of them planned.',
+    ],
+    [
+      'Arrest Made After Several Detours and One Lecture',
+      'The lecture was not requested and, per witnesses, not helpful.',
+    ],
+    [
+      'Officer Gets There in the End, With Notes',
+      'The notes were sent to a supervisor who wrote back, "Noted."',
+    ],
+  ],
+  cuffed: [
+    [
+      'Suspect Arrested; Everybody Home by Morning, Roughly',
+      "The morning, a spokesperson said, 'was always the plan.'",
+    ],
+    [
+      "Standard Arrest Described as 'Standard' by Standard Source",
+      'The source stands by the standard. It is standing.',
+    ],
+    [
+      'Man Taken In Without Incident, Pending Incident Report',
+      'The report lists the incident as "a typical Tuesday."',
+    ],
+  ],
+  aid: [
+    ['Officer Provides Aid; Union Proposes Rebrand of Aid', 'The new name is "Compassion-as-a-Service."'],
+    ['Medics Arrive, Applaud Officer, Hold Invoice', 'The invoice was also applauded, then forwarded.'],
+    ['Resident Found Safe on Floor, Says He Lives There Now', 'Neighbor admits the floor looks comfortable.'],
+  ],
+  talked: [
+    [
+      'Situation Resolved by Talking; Talking Declared Underfunded',
+      'The council will discuss funding after lunch, which is next quarter.',
+    ],
+    [
+      "Officer Leaves Scene Better Than Found, Cites 'Vibes'",
+      "The department says 'vibes' are not a metric and asks for a metric.",
+    ],
+  ],
+  generic: [
+    [
+      'Call Cleared; Department Reminds Public It Was a Call',
+      'More details will follow, in a different format, to a different list.',
+    ],
+    [
+      'Officer Responds to Incident; Incident Responds Back',
+      'Both parties reached the end of the shift, eventually.',
+    ],
+    ['Police Handle Thing; Thing Handled, Mostly', "The department's statement was 'we handled it, ish.'"],
+    ['Another Call Closed; Another Form Opened', "Sources say the form is 'the actual job.'"],
+  ],
+};
+
+/** One or two per call type, for a call that ended without anything worse. */
+const CALL_POOLS: Record<string, readonly Item[]> = {
+  'domestic-3b': [
+    [
+      'Neighbor Hears Everything, Reports Everything, Wants Credit',
+      'The neighbor keeps a log. The log has tabs and a dedicated color.',
+    ],
+    [
+      'Couple Agrees on One Thing: Officer Should Leave',
+      'Officer reports it was the most agreement of the year.',
+    ],
+    ['Third Disturbance This Year; Neighbor Starts New Tab in the Log', 'The tab is titled "Again."'],
+    [
+      'Plate Dies in Domestic Dispute; Plate Survived by Pieces',
+      'Funeral arrangements will be made by a broom.',
+    ],
+  ],
+  'bar-fight': [
+    ['Anchor Bar Brawl Ends; Stool Declared Total Loss', 'It was not a good stool, but it was their stool.'],
+    [
+      'Closing Time Fistfight Settled Before Last Call, Barely',
+      "Bartender requests that next time police 'pick one fight and stay.'",
+    ],
+    ['Two Men, One Spilled Drink, Zero Winners', 'The drink, however, is believed to have been delicious.'],
+    [
+      "Bartender Asks Police to 'Take Them Both,' Offers Receipt",
+      'The receipt included a line for the stool.',
+    ],
+  ],
+  shoplifter: [
+    [
+      'Man Detained Over Rotisserie Chicken; Chicken Declines to Comment',
+      'Sources say the chicken was last seen near a lime.',
+    ],
+    [
+      'Corner Store Theft Foiled; Lime Recovered Unharmed',
+      'The lime has been returned to its family, the produce section.',
+    ],
+    [
+      "'It Fell in the Bag,' Says Man; Bag Declines to Comment",
+      "The bag, reached by phone, 'had a long day too.'",
+    ],
+    [
+      'Loss Prevention Prevents Loss of One Sandwich',
+      'The sandwich is expected to make a full recovery, on a shelf.',
+    ],
+  ],
+  'welfare-check': [
+    [
+      "Elderly Man Found on Floor, Says He 'Was Just Resting'",
+      'Neighbor says the floor is not a resting place. The floor disagrees.',
+    ],
+    [
+      "Neighbor's Hunch Pays Off; Neighbor Pleased, Cat Indifferent",
+      'The cat was asked for comment and was asleep.',
+    ],
+    ['Welfare Check Finds Welfare, Mostly', 'The "mostly" is under review and has a cane.'],
+  ],
+  'person-in-crisis': [
+    [
+      'Officer Sits on Bench, Listens; Department Reviews Bench Policy',
+      'The bench was found to be the most effective piece of equipment.',
+    ],
+    ['Man in Park Connects With Help; Pigeons Applaud', 'The pigeons were not asked, but they were present.'],
+    [
+      "Park Visitor Hears 'Take Your Time,' Decides To",
+      'Officials call this the cheapest tool in the department. It was free.',
+    ],
+  ],
+  'slumped-driver': [
+    [
+      'Driver Found Asleep at Wheel; Wheel Unharmed',
+      'The wheel was unavailable for comment but looked relieved.',
+    ],
+    [
+      "'I Was Resting My Eyes,' Says Man Whose Eyes Were Resting Loudly",
+      'The eyes, per sources, were also snoring.',
+    ],
+    ['Parked Car Becomes Bedroom, Officer Becomes Alarm Clock', 'The alarm clock was rated "firm but fair."'],
+  ],
+  'gas-station-armed': [
+    [
+      "Man Brings 'Very Serious Flashlight' to Gas Station; Slushie Survives",
+      'The slushie has since been reclassified as a witness.',
+    ],
+    ['Quik Fuel Hold-Up Ends; Clerk Asks if Shift Is Over', 'It was not. The clerk has an hour and a mop.'],
+    [
+      'Standoff at the Pumps Ends; Hot Dog Unharmed',
+      "The hot dog, which had been rolling since Tuesday, 'stayed strong.'",
+    ],
+  ],
+  'barricaded-man': [
+    [
+      'Man Surrenders to Couch Defense; Couch Honored',
+      'The couch will be awarded a small plaque and no cushion.',
+    ],
+    [
+      'Standoff Ends Without Incident; Casserole Delivered Anyway',
+      'The casserole was cold. The family was warm. A statement was issued.',
+    ],
+    ['Door Situation Resolved; Door Declines Comment', 'The door has asked for time to process, and a lock.'],
+  ],
+};
+
+const MOD_POOLS: Record<string, readonly Item[]> = {
+  fullMoon: [
+    [
+      'Full Moon Blamed for Everything, Including This',
+      'The moon denies the allegations and asks for counsel.',
+    ],
+  ],
+  heatwave: [
+    [
+      'Heat Wave Blamed; Officers Blame Heat Wave, Heat Wave Blames Officers',
+      'Everyone agrees it was a very warm shift.',
+    ],
+  ],
+  rookie: [
+    [
+      'Rookie Partner Narrates Entire Call; Nobody Asked',
+      'The partner has since requested a performance review of the call.',
+    ],
+  ],
+  budget: [
+    ['Budget Cuts Leave One Magazine, One Mural', "The mural is 'very inspiring,' per the mural committee."],
+  ],
+  taser5: [
+    [
+      'Taser Runs at Five Percent; Officer Runs at Four',
+      'The charger is in a drawer, in a different building.',
+    ],
+  ],
+  fog: [['Dispatch Gets Address Mostly Right, Wrong in a Creative Way', "'It was close,' said a map."]],
+  donut: [['Officer Clears Call Fast; Donuts Remain at Risk', 'The donuts, unaware, were sitting out.']],
+  manual: [
+    [
+      'Officer Declines to Read Manual, Discovers Controls Anyway',
+      "The manual, a spokesperson said, 'felt seen.'",
+    ],
+  ],
+};
+
+/** Which story the review tells, worst first. Pure function of the review. */
+export function bucketOf(r: Review): Bucket {
+  if (r.officerDown) return 'officerDown';
+  if (r.civilians.some((c) => c.outcome === 'killed')) return 'civKilled';
+  if (r.bystander === 'shot') return 'bystanderShot';
+  if (r.bystander === 'tased') return 'bystanderTased';
+  if (r.bystander === 'sprayed') return 'bystanderSprayed';
+  const forced = r.shots > 0;
+  if (r.unjustified > 0) return r.dead ? 'badShootDead' : 'badShoot';
+  if (forced && r.dead) return 'goodShootDead';
+  if (forced) return 'goodShoot';
+  if (r.dead) return 'dead';
+  if (r.fled) return 'fled';
+  if (r.civilians.some((c) => c.outcome === 'hurt')) return 'civHurt';
+  if (r.injured) return 'injured';
+  if (r.tased) return 'taser';
+  return 'clean';
+}
+
+const mix = (r: Review, key: string): number =>
+  hashSeed(
+    `${r.seed ?? 0}:${r.callId ?? ''}:${r.outcome}:${r.grade}:${r.score}:${Math.floor(r.duration)}:${key}`,
+  );
+
+/**
+ * The headline for a finished call. A clean call splits between a line about the call itself,
+ * a line about the shift's modifiers, and a line about how it went (a clean sweep, a rough
+ * arrest, medical aid, a talk-down); anything worse gets its own story.
+ */
+export function headlineFor(r: Review): Headline {
+  const bucket = bucketOf(r);
+  const item = (pool: readonly Item[], key: string): Item => pool[mix(r, key) % pool.length]!;
+  const done = (b: Bucket, it: Item): Headline => ({ paper: PAPER, bucket: b, headline: it[0], sub: it[1] });
+  if (bucket !== 'clean') {
+    return done(bucket, item(POOLS[bucket as Exclude<Bucket, 'call' | 'mod' | 'clean'>], 'main'));
+  }
+  const roll = mix(r, 'kind') % 100;
+  const mods = r.mods?.filter((m) => MOD_POOLS[m]) ?? [];
+  if (mods.length && roll < 22) {
+    const m = mods[mix(r, 'mod') % mods.length]!;
+    return done('mod', item(MOD_POOLS[m]!, 'modline'));
+  }
+  const calls = CALL_POOLS[r.callId ?? ''];
+  if (calls && roll < 62) return done('call', item(calls, 'callline'));
+  // How it went.
+  const o = r.outcome.toLowerCase();
+  if (o.includes('medical') || o.includes('ems') || o.includes('hospital'))
+    return done('aid', item(POOLS.aid, 'aid'));
+  if (r.cuffed) {
+    const how = r.grade === 'S' || r.grade === 'A' ? 'clean' : r.grade === 'B' ? 'cuffed' : 'cuffedRough';
+    return done(how, item(POOLS[how], 'how'));
+  }
+  return r.score >= 70
+    ? done('talked', item(POOLS.talked, 'talk'))
+    : done('generic', item(POOLS.generic, 'gen'));
+}
+
+/** Every headline the paper can run (for tests and the curious). */
+export const ALL_HEADLINES: readonly Item[] = [
+  ...Object.values(POOLS).flat(),
+  ...Object.values(CALL_POOLS).flat(),
+  ...Object.values(MOD_POOLS).flat(),
+];

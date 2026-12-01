@@ -62,6 +62,16 @@ export { doorSegment, nearestDoor, kickableDoor, PEEK_ANGLE } from './doors';
 export { roomSamples, roomSeen, CLEAR_SHARE, type RoomState } from './rooms';
 export { eyeOf, LEAN_OFFSET } from './player';
 export { toRecording, recordFrame, officerName, type Recording } from './recorder';
+export {
+  headlineFor,
+  bucketOf,
+  ALL_HEADLINES,
+  PAPER,
+  PAPER_MOTTO,
+  type Headline,
+  type Bucket,
+} from './headline';
+export { banterLine } from './banter';
 export { computeReview, type Review, type Grade, type OfficerReview } from './review';
 export {
   P,

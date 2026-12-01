@@ -290,6 +290,30 @@ function summaryCard(ctx: CanvasRenderingContext2D, s: OverlayState): void {
   const o = s.plan.shots.filter((x) => x.by === 'officer').length;
   const d = s.plan.shots.filter((x) => x.by === 'driver').length;
   txt(ctx, `ROUNDS FIRED — OFFICER: ${o}   DRIVER: ${d}`, 150, y + 20, 16, '#aab2c0');
+  newsClip(ctx, s);
+}
+
+/** The fake local-news clipping along the bottom of the end card. */
+function newsClip(ctx: CanvasRenderingContext2D, s: OverlayState): void {
+  const n = s.plan.news;
+  if (!n) return;
+  const x = 150;
+  const w = W - 300;
+  const head = wrapLines(ctx, n.headline, w - 40, 28);
+  const h = 74 + head.length * 32;
+  const y = H - h - 70;
+  ctx.fillStyle = '#ece6d6';
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = '#1a1812';
+  ctx.fillRect(x + 20, y + 40, w - 40, 2);
+  ctx.textAlign = 'left';
+  ctx.font = 'italic 700 22px Georgia,serif';
+  ctx.fillText(n.paper, x + 20, y + 30);
+  ctx.font = '700 26px Georgia,serif';
+  head.forEach((l, i) => ctx.fillText(l, x + 20, y + 74 + i * 32));
+  ctx.font = 'italic 18px Georgia,serif';
+  ctx.fillStyle = '#3d3a30';
+  ctx.fillText(n.sub, x + 20, y + 74 + head.length * 32 - 4);
 }
 
 function timeline(ctx: CanvasRenderingContext2D, s: OverlayState): void {
