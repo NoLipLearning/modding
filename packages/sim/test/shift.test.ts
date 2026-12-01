@@ -8,6 +8,8 @@ import trafficJson from '../../../content/incidents/traffic-stop.json';
 import domesticJson from '../../../content/incidents/domestic-3b.json';
 import {
   createShift,
+  createWorld,
+  step,
   emptyInput,
   endMission,
   fromWire,
@@ -181,5 +183,35 @@ describe('patrol shift', () => {
 
   test('answering travels over the wire', () => {
     expect(fromWire(toWire({ ...emptyInput(shiftWorld(shift())), answer: true })).answer).toBe(true);
+  });
+});
+
+describe('arriving on a shift call', () => {
+  test('dispatch briefs you within a second of arrival; a single call keeps its own timing', () => {
+    const first = (w: ReturnType<typeof shiftWorld>) => w.events.find((e) => e.type === 'radio');
+    for (const seed of [3, 4, 9]) {
+      const s = shift(seed);
+      untilOffer(s);
+      const c = pendingCall(s)!;
+      answer(s);
+      s.patrol.officers[0]!.pos = { x: c.at.x + 3, y: 0, z: c.at.z };
+      stepShift(s, idle(s));
+      const w = s.call!;
+      run(s, 2);
+      const line = first(w);
+      expect(line, `${c.incidentId} briefs on arrival`).toBeDefined();
+      expect(line!.t).toBeLessThanOrEqual(1);
+    }
+    // The same incident as a stand-alone call still opens at the script's own time.
+    const w = createWorld(
+      hood,
+      cat.incidents.find((i) => i.id === 'traffic-stop')!,
+      {
+        seed: 1,
+        driverMode: 'comply',
+      },
+    );
+    for (let i = 0; i < 30 * 3; i++) step(w, emptyInput(w));
+    expect(w.events.find((e) => e.type === 'radio')!.t).toBeGreaterThan(1);
   });
 });
