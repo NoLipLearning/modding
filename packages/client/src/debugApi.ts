@@ -23,6 +23,11 @@ export type StartOpts = {
   civilians?: CivilianDef[];
   /** A Patrol Shift on the patrol map instead of one call (`length` in seconds, for tests). */
   shift?: { length?: number };
+  /**
+   * A Patrol Shift as a new player's first one (short, quick first call, an easy funny traffic stop).
+   * Omitted: on only when the save has never finished a shift (never on a Daily).
+   */
+  firstShift?: boolean;
   /** Modifiers for a Patrol Shift (the Daily's own come from its date). */
   mods?: ModId[];
   /** Start the Daily Shift for this UTC date ("YYYY-MM-DD"): its seed and modifiers, whatever `seed` says. */
@@ -49,7 +54,7 @@ export function installDebugApi(host: DebugHost): void {
     mode: () => host.mode(),
     world: () => host.world(),
     /** Scripted test runs get no twists unless they ask for them. */
-    start: (o: StartOpts) => host.start({ twists: 'none', ...o }),
+    start: (o: StartOpts) => host.start({ twists: 'none', firstShift: false, ...o }),
     advance: (s: number) => host.advance(s),
     input: (p: Partial<PlayerInput>) => {
       host.testInput = p;

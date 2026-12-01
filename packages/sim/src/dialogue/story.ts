@@ -53,7 +53,13 @@ export function rollStory(world: World, d: Driver, which: number): Story | null 
   const rng = createRng((world.seed ^ (0x51a7e + which * 0x9e37)) >>> 0);
   const vars: Record<string, string> = {};
   for (const [k, v] of Object.entries(def.vars ?? {})) vars[k] = rng.pick(v);
-  const cast = pickCast(def, d.intent, rng.next(), world.opts?.driverMode === 'asHappened');
+  const cast = pickCast(
+    def,
+    d.intent,
+    rng.next(),
+    world.opts?.driverMode === 'asHappened',
+    world.opts?.record,
+  );
   for (const [k, v] of Object.entries(cast?.vars ?? {})) vars[k] = rng.pick(v);
   // Vars may refer to vars ("{first} {last}"): fill twice so one level of nesting resolves.
   // Pinned vars (an on-view stop is for speeding) win over whatever was rolled.
@@ -89,9 +95,11 @@ export function rollStory(world: World, d: Driver, which: number): Story | null 
   return { vars, facts, rng: rng.state() };
 }
 
-function pickCast(def: StoryDef, intent: Intent, r: number, asHappened = false) {
+function pickCast(def: StoryDef, intent: Intent, r: number, asHappened = false, pinned?: string) {
   const list = def.cast ?? [];
   if (!list.length) return null;
+  const pin = pinned ? list.find((c) => c.id === pinned) : undefined;
+  if (pin) return pin;
   const fixed = asHappened ? list.find((c) => c.asHappened) : undefined;
   if (fixed) return fixed;
   const weights = list.map((c) => c.weight?.[intent] ?? 1);

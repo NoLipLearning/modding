@@ -49,6 +49,7 @@ import {
   recordRun,
   recordShift,
   rideAlongDone,
+  isFirstShift,
   shiftBonuses,
   type DailyRun,
   withTutorial,
@@ -370,10 +371,13 @@ export function createApp(screen: HTMLCanvasElement) {
       dailyRun = { date: o.daily, official: began.official };
     }
     lastRun = { ...withSeed({ ...o, ...(seed !== undefined ? { seed } : {}) }), shift: o.shift ?? {}, mods };
+    // A new player's first shift is short and starts with an easy call; never on the Daily.
+    const firstShift = !o.daily && (o.firstShift ?? isFirstShift(save));
     const shift = createShift(level, {
       seed: lastRun.seed!,
       incidents: PLAY_INCIDENTS,
       ...(o.shift?.length ? { length: o.shift.length } : {}),
+      ...(firstShift ? { firstShift } : {}),
       driverMode: o.driverMode ?? settings.driver,
       twists: o.twists ?? 'random',
       ragdoll: RAGDOLL_STYLES[settings.ragdoll],
