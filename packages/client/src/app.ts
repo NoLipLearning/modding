@@ -102,6 +102,7 @@ export function createApp(screen: HTMLCanvasElement) {
     renderer,
     settings,
     screen,
+    rideAlongDone: () => rideAlongDone(save),
     hints: {
       enabled: () => settings.hints,
       uses: (id: HintId) => hintUses(save, id),
