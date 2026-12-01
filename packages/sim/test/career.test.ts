@@ -28,8 +28,8 @@ const base: Review = {
 const rev = (o: Partial<Review>): Review => ({ ...base, ...o });
 
 describe('ranks', () => {
-  test('ten ranks, rising thresholds from zero', () => {
-    expect(RANKS.length).toBe(10);
+  test('twelve ranks, rising thresholds from zero', () => {
+    expect(RANKS.length).toBe(12);
     expect(RANKS[0]!.xp).toBe(0);
     for (let i = 1; i < RANKS.length; i++) expect(RANKS[i]!.xp).toBeGreaterThan(RANKS[i - 1]!.xp);
   });
@@ -56,7 +56,7 @@ describe('ranks', () => {
 describe('XP', () => {
   test('a perfect clean arrest pays the most', () => {
     const { total, parts } = reviewXp(base);
-    expect(total).toBe(15 + 50 + 40 + 20 + 10);
+    expect(total).toBe(15 + 50 + 50 + 20 + 10);
     expect(parts.map(([t]) => t)).toContain('Clean arrest');
   });
 

@@ -6,6 +6,7 @@ import { createHumanView, type HumanView } from './render/humanView';
 import { createFlashLights, type FlashLights } from './render/lights';
 import { createCarViews } from './render/carViews';
 import { buildGurney } from './render/ambulance';
+import { createRain } from './render/rain';
 import { createCharacterRig, loadCharacterAssets } from './render/character';
 import type { CivilianDef, Level, SimEvent } from '@ci/shared';
 
@@ -15,7 +16,7 @@ export type WorldViews = {
   readonly scene: THREE.Scene;
   /** Shows another level (no-op when it's already the one on show). People, camera and lights stay. */
   setLevel(level: Level): void;
-  /** A modifier's night (Heatwave, Full Moon) for the levels shown from now on; null for the usual one. Rebuilds the level on show. */
+  /** A modifier's night (Heatwave, Rain Night, Full Moon) for the levels shown from now on; null for the usual one. Rebuilds the level on show. */
   setLook(look: NightLook | null): void;
   driver: HumanView;
   officer: HumanView;
@@ -105,6 +106,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const camera = new THREE.PerspectiveCamera(74, 16 / 9, 0.03, 400);
   camera.rotation.order = 'YXZ';
   scene.add(camera);
+  const rain = createRain(scene);
   const driver = createHumanView({ skin: 0x8a5a3c, top: 0x2d3138, bottom: 0x2b3552, hair: 0x14110f }, scene);
   const officer = createHumanView(OFFICER_LOOK, scene);
   officer.root.visible = false;
@@ -183,6 +185,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     setLook(next) {
       if (next === look) return;
       look = next;
+      rain.visible = !!look?.rain;
       const shadow = level.shadowMapSize;
       level.dispose();
       level = buildLevelView(levelData, maxAniso, scene, look);

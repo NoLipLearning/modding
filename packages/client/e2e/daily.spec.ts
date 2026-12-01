@@ -193,7 +193,7 @@ test('mutators on a normal shift: pick them on the Patrol Shift screen and they 
   await openOn(page, '2026-11-30', base());
   await page.locator('#menu .home [data-go=shift]').click();
   await expect(page.locator('#menu section[data-screen=shift]')).toBeVisible();
-  await expect(page.locator('#mutatorList .mutator')).toHaveCount(8);
+  await expect(page.locator('#mutatorList .mutator')).toHaveCount(12);
   await page.locator('#mutatorList input[data-mod=taser5]').check();
   await page.locator('#mutatorList input[data-mod=budget]').check();
   await page.locator('#shiftBtn').click();

@@ -47,8 +47,8 @@
     }
   },
   "intents": {
-    "fight": 0.4,
-    "comply": 0.35,
+    "fight": 0.33,
+    "comply": 0.42,
     "flee": 0.25
   },
   "asHappened": {

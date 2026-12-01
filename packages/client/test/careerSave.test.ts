@@ -100,10 +100,10 @@ describe('XP and the personnel file on a finished call', () => {
     const s = emptySave();
     s.career.xp = 70;
     const r = recordRun(s, run(1, 'S', 100), review);
-    expect(r.gain!.xp).toBe(135);
+    expect(r.gain!.xp).toBe(145);
     expect(r.gain!.from).toBe(0);
     expect(r.gain!.to).toBeGreaterThan(0);
-    expect(r.save.career.xp).toBe(205);
+    expect(r.save.career.xp).toBe(215);
     expect(r.save.personnel.commendations).toBeGreaterThan(0);
     expect(r.save.personnel.log[0]!.kind).toBe('commendation');
   });

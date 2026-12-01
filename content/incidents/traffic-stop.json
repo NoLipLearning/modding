@@ -249,16 +249,37 @@
         "drifting over the center line",
         "expired tags",
         "no seatbelt",
-        "window tint so dark I thought the car was driving itself"
+        "window tint so dark I thought the car was driving itself",
+        "going 22 in a 45, which is somehow more suspicious",
+        "high beams so bright I saw my whole life flash",
+        "a left turn with no signal",
+        "a muffler that sounds like it owes somebody money",
+        "a missing front plate",
+        "a headlight that's out, and the other one looks tired"
       ],
       "from": [
         "work",
         "my girlfriend's place",
         "the casino off Route 9",
         "my cousin's birthday thing",
-        "the gym. At two in the morning. Don't ask."
+        "the gym. At two in the morning. Don't ask.",
+        "Bible study, the late one",
+        "a gender reveal. It was a boy, and a small brush fire",
+        "my ex's place, getting my stuff, some of my stuff",
+        "the all-night diner, and the pie was a mistake",
+        "a crypto seminar, so I'm basically rich now, on paper",
+        "a meeting I'm not allowed to talk about. It's anonymous"
       ],
-      "going": ["home", "to my mom's", "to get tacos", "nowhere special"]
+      "going": [
+        "home",
+        "to my mom's",
+        "to get tacos",
+        "nowhere special",
+        "to check if I left the stove on",
+        "to my ex's, to win her back with this rotisserie chicken",
+        "wherever the road takes me, which was here, apparently",
+        "to the airport. My flight was yesterday"
+      ]
     },
     "cast": [
       {
@@ -629,13 +650,20 @@
           "{claim}? Yeah. In my defense, the road was empty.",
           "Let me guess. {claim}. Or you're behind on the monthly number.",
           "{claim}? Fair. Tell the chief I said hi. He loves these.",
-          "It's {claim}, isn't it. I knew it as soon as I saw the lights. My heart knew."
+          "It's {claim}, isn't it. I knew it as soon as I saw the lights. My heart knew.",
+          "Yeah, {claim}. I'm aware. I've been aware for about four miles.",
+          "{claim}. Look, the GPS lady told me to. Write her up.",
+          "{claim}? Okay. But in fairness, I didn't think anyone was working tonight."
         ],
         "lie": [
           "No idea, officer. I was just a man, driving, with no idea.",
           "I was going exactly the speed of traffic. The traffic was me.",
           "Honestly, I thought you were just waving.",
-          "Not a clue. Was I supposed to be somewhere else?"
+          "Not a clue. Was I supposed to be somewhere else?",
+          "I thought the lights meant you wanted to race.",
+          "Is this about the thing? Because I can explain the thing. What thing? No thing.",
+          "Officer, I'm a careful driver. I've only hit, like, two things. Ever.",
+          "My cousin's a cop. Well, a mall cop. Well, he applied."
         ],
         "opens": ["license"]
       },

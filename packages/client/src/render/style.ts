@@ -37,6 +37,8 @@ export type NightLook = {
   hemiGain: number;
   moon: number;
   moonGain: number;
+  /** Falling rain streaks around the camera. */
+  rain?: boolean;
 };
 export const NIGHT_LOOKS = {
   /** Heatwave: a brighter, hazy orange night. */
@@ -63,11 +65,30 @@ export const NIGHT_LOOKS = {
     moon: 0xe3ecff,
     moonGain: 3.1,
   },
+  /** Rain Night: a low, wet, blue-grey night with thick haze and no moon to speak of. */
+  rain: {
+    background: 0x0a0f16,
+    fog: 0x2a3644,
+    fogMix: 0.85,
+    fogGain: 1.45,
+    sky: 0x7d8ea6,
+    skyMix: 0.55,
+    hemiGain: 0.95,
+    moon: 0x9fb0c8,
+    moonGain: 0.9,
+    rain: true,
+  },
 } satisfies Record<string, NightLook>;
 
-/** The night a set of shift modifiers asks for: a heatwave beats a full moon when both are on. */
+/** The night a set of shift modifiers asks for: heatwave, then rain, then a full moon. */
 export const lookFor = (mods: readonly ModId[] | undefined): NightLook | null =>
-  mods?.includes('heatwave') ? NIGHT_LOOKS.heat : mods?.includes('fullMoon') ? NIGHT_LOOKS.moon : null;
+  mods?.includes('heatwave')
+    ? NIGHT_LOOKS.heat
+    : mods?.includes('rain')
+      ? NIGHT_LOOKS.rain
+      : mods?.includes('fullMoon')
+        ? NIGHT_LOOKS.moon
+        : null;
 
 function steps(values: number[]): THREE.DataTexture {
   const data = new Uint8Array(values.length * 4);

@@ -2,6 +2,9 @@ import type { World } from '../types';
 
 export const LINES = {
   agit: [
+    "This is about the tint, isn't it? It's medical. My eyes are allergic to the sun.",
+    'I pay your salary, man. Like a nickel of it.',
+    "Shouldn't you be out catching real criminals? Like, at the donut place?",
     "What'd I do?",
     'Why are you stopping me, man?',
     'This is harassment!',
@@ -36,6 +39,8 @@ export const LINES = {
     "What's your badge number?",
   ],
   stall: [
+    "My lawyer says I don't gotta get out. He's also my cousin.",
+    "Can I finish this song first? It's almost at the good part.",
     "Nah. I'm good right here.",
     "What's this about? I ain't getting out.",
     'Why I gotta get out? Just tell me what I did.',

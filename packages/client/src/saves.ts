@@ -372,7 +372,7 @@ export function shiftBonuses(shift: Shift, daily?: DailyRun): [string, number][]
   for (const c of shift.calls) {
     if (!c.result) continue;
     const seconds = c.endedAt !== undefined ? c.endedAt - (c.acceptedAt ?? c.offeredAt) : null;
-    for (const [label, xp] of modCallXp(shift.opts?.mods, callBase(c), seconds))
+    for (const [label, xp] of modCallXp(shift.opts?.mods, callBase(c), seconds, c.result.grade))
       sums.set(label, (sums.get(label) ?? 0) + xp);
   }
   const parts = [...sums];
