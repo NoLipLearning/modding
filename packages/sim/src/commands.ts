@@ -19,6 +19,7 @@ import { mainSuspect } from './suspects';
 import { requestBackup } from './backup';
 import { requestEms } from './ems';
 import { gainEvidence } from './dialogue/talk';
+import { explainSay, handsOnWheel, personalSay } from './driver/personality';
 import { isStop, runLicense, sobriety, ticket, warn } from './stop';
 import type { World } from './types';
 
@@ -180,11 +181,13 @@ export function issueCommand(world: World, id: CommandId): void {
         driverSay(world, freshLine(world, 'stall'), true);
         return;
       }
+      personalSay(world, 'out');
       return startExit(world);
     case 'engine':
     case 'wheel':
       d.compliance += (st === 'in_car' ? 5 : 2) * factor;
       if (st === 'in_car') {
+        if (id === 'wheel') handsOnWheel(world);
         bump(world, 'fear', -2);
         driverSay(world, id === 'engine' ? "It's off, it's off." : 'Okay. Hands are on the wheel.', true);
       }
@@ -334,13 +337,13 @@ function talk(world: World, id: CommandId): void {
       if (d.intent === 'comply') {
         bump(world, 'anger', -8);
         bump(world, 'fear', 6);
-        driverSay(world, freshLine(world, 'explainOk'), true);
+        if (!explainSay(world)) driverSay(world, freshLine(world, 'explainOk'), true);
         if (isStop(world)) follow(world, 'ticket', 'warn');
         else follow(world, 'arrest');
       } else {
         bump(world, 'panic', 10);
         bump(world, 'anger', -4);
-        driverSay(world, freshLine(world, 'explainNo'), true);
+        if (!explainSay(world)) driverSay(world, freshLine(world, 'explainNo'), true);
         follow(world, 'calm');
       }
       break;
@@ -365,6 +368,7 @@ function talk(world: World, id: CommandId): void {
         driverSay(world, "Nah! I ain't going back!", true);
       } else {
         d.compliance += 8;
+        personalSay(world, 'arrest');
         follow(world, 'behind', 'cuff');
       }
       break;

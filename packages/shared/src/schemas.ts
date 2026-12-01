@@ -522,6 +522,8 @@ export const IncidentSchema = z.object({
   grading: GradingSchema.optional(),
   /** The suspect's story and this call's own questions (see docs/dialogue.md). */
   story: StorySchema.optional(),
+  /** The driver gets a rolled personality (content/dialogue/personalities.json), a traffic stop for now. */
+  personalities: z.boolean().optional(),
   intro: z.string(),
 });
 

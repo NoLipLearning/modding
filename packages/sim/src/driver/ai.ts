@@ -12,6 +12,7 @@ import { lineOfSight } from '../raycast';
 import { onGurney } from '../ems';
 import { emsCared } from '../emsPatient';
 import { afterTase, rising, struggle } from './struggle';
+import { seatLook, seatPose, updateSeated } from './personality';
 
 export type DriverHooks = { fire(world: World): void; stab(world: World): void };
 
@@ -192,6 +193,13 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         const atWindow = dist2d(o.pos, spot(world, 'driverDoor')) < 2.6;
         if (atWindow) yawT = clamp(wrapAngle(faceYaw), -0.7, 0.7);
         updateJumpOut(world, atWindow, seat);
+        // His personality: greets you at the window, shows tells while you're near, mutters while you're away.
+        if (d.state === 'in_car') {
+          updateSeated(world, dist2d(o.pos, spot(world, 'driverDoor')), atWindow);
+          target = seatPose(d);
+          const look = seatLook(d, faceYaw);
+          if (look !== null) yawT = look;
+        }
       } else if (dist2d(o.pos, spot(world, 'driverDoor')) < 2.6) {
         // Twist: a staller stays put when you walk up, until the stop is explained or ordered twice.
         if (!world.twists.includes('stall') || world.proc.explained || d.stallOuts >= 2) startExit(world);

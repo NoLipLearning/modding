@@ -1,5 +1,6 @@
 import {
   dist2d,
+  SEAT_TELL_CUE,
   RADIO_IDS,
   STOP_RADIO_IDS,
   STOP_TALK_IDS,
@@ -14,11 +15,12 @@ import { pointAt } from './points';
 import { canSearch, COMMANDS } from './commands';
 import { canCuff } from './interactions';
 import { canEndStop, canRunByLaptop, canRunByRadio, canSobriety, hasLicense, isStop } from './stop';
-import type { Civilian, DriverState, World } from './types';
+import type { Civilian, Driver, DriverState, World } from './types';
 import { commandTarget } from './civilians/target';
 import { asSuspect, targetSuspect } from './suspects';
 import { COMMON, questionById, questionsFor, storyText } from './dialogue/story';
 import { callOuts, canAskWitness, TALKABLE, TELL_CUE } from './dialogue/talk';
+import { seatTellKind } from './driver/personality';
 
 /** What a civilian you're facing looks like they're doing. */
 function civCues(c: Civilian): string[] {
@@ -202,6 +204,15 @@ function smartDefaultNow(w: World): CommandId | null {
   }
 }
 
+/** Seated tells that are about what his hands are doing (they replace "hands on the wheel"). */
+const HAND_TELLS = ['grip', 'drift', 'film', 'eat'];
+
+/** What his hands are doing at the window. Everyone starts with "hands on the wheel"; the tell says if not. */
+const seatHandsCue = (d: Driver): string => {
+  const k = seatTellKind(d);
+  return k && HAND_TELLS.includes(k) ? SEAT_TELL_CUE[k] : 'hands on the wheel';
+};
+
 /** What the officer can see: shown in the hint bar. Never the hidden numbers. */
 function visibleCuesNow(w: World): string[] {
   const t = commandTarget(w);
@@ -216,7 +227,7 @@ function visibleCuesNow(w: World): string[] {
   else if (d.state === 'reaching') out.push('reaching');
   else if (d.state === 'hands_up') out.push('hands up');
   else if (d.handsBehind && (d.state === 'kneeling' || d.state === 'prone')) out.push('hands behind back');
-  else if (d.state === 'in_car' && d.intent === 'comply' && atSeatedWindow(w)) out.push('hands on the wheel');
+  else if (d.state === 'in_car' && atSeatedWindow(w)) out.push(seatHandsCue(d));
   else if (d.state === 'standing' || d.state === 'exiting' || d.state === 'in_car')
     out.push('hands not visible');
   if (d.state === 'kneeling') out.push('kneeling');
@@ -226,6 +237,9 @@ function visibleCuesNow(w: World): string[] {
   if (d.state === 'flee') out.push('running');
   if (d.state === 'cuffed') out.push('cuffed');
   if (d.state === 'down') out.push(d.hp > 0 ? 'injured' : 'not moving');
+  // A seated tell that is not about his hands (a glance, a look at the time).
+  const seat = seatTellKind(d);
+  if (d.state === 'in_car' && seat && !HAND_TELLS.includes(seat)) out.push(SEAT_TELL_CUE[seat]);
   // A tell, for as long as it shows: the officer reads it, never the hidden truth.
   if (d.tell) out.push(TELL_CUE[d.tell.kind]);
   if (d.state !== 'down' && d.state !== 'cuffed' && d.state !== 'tased' && d.state !== 'struggling') {

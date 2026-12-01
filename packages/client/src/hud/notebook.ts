@@ -1,5 +1,5 @@
 import { EVIDENCE_LABEL } from '@ci/shared';
-import { contradicted, notedFacts, type World } from '@ci/sim';
+import { contradicted, notedFacts, vibeNote, type World } from '@ci/sim';
 import { H } from '../render/renderer';
 import { DISPLAY, txt, wrapLines } from './draw';
 
@@ -24,6 +24,9 @@ export function drawNotebook(ctx: CanvasRenderingContext2D, w: World, open: bool
     return;
   }
   const rows: { text: string; color: string; size: number }[] = [];
+  // What the officer jotted down about the driver once they met.
+  const vibe = vibeNote(w);
+  if (vibe) for (const l of wrapLines(ctx, `Vibe: ${vibe}`, PANEL_W - 28, 13)) rows.push(row(l, '#ffd98a'));
   for (const f of facts) {
     const mark = f.caught ? '  ✓ caught' : contradicted(f) ? "  ✗ doesn't match" : '';
     rows.push({

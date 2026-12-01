@@ -9,6 +9,7 @@ import {
 } from '@ci/shared';
 import commonJson from '../../../../content/dialogue/common.json';
 import { createRng } from '../rng';
+import { lieMultiplier, rollPersonality } from '../driver/personality';
 import type { Driver, World } from '../types';
 
 /** The shared questions and lines (content/dialogue/common.json). */
@@ -58,12 +59,15 @@ export function rollStory(world: World, d: Driver, which: number): Story | null 
   // Pinned vars (an on-view stop is for speeding) win over whatever was rolled.
   Object.assign(vars, world.opts?.storyVars);
   for (const k of Object.keys(vars)) vars[k] = fillText(fillText(vars[k]!, vars), vars);
+  // His personality is rolled once the record is known (a stoner leans to the drinking cast).
+  d.personality = rollPersonality(world, d.intent, vars.record ?? '');
+  const lieMult = lieMultiplier(d);
   const facts = def.facts.map((f): StoryFact => {
     const truth = fillText(typeof f.truth === 'string' ? f.truth : rng.pick(f.truth), vars);
     const odds = cast?.lies?.[f.id] ?? f.lieOdds;
     const forced = f.id === 'car' && world.twists.includes('liesCar');
     const lies = (f.lie ?? []).map((l) => fillText(l, vars)).filter((l) => !sameAnswer(l, truth));
-    const lying = lies.length > 0 && (forced || rng.next() < (odds?.[d.intent] ?? 0));
+    const lying = lies.length > 0 && (forced || rng.next() < (odds?.[d.intent] ?? 0) * lieMult);
     return {
       id: f.id,
       label: f.label,

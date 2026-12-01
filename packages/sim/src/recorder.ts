@@ -1,3 +1,4 @@
+import { defOf } from './driver/personality';
 import type { Grading, Intent, SimEvent, Site } from '@ci/shared';
 import type { Driver, Frame, Officer, World } from './types';
 
@@ -35,7 +36,7 @@ export type Recording = {
   /** Officer names on a co-op call, host first; frame `others` follow this order after the host. */
   officers?: string[];
   /** Traffic stop: who the driver really was, for the review (missing on other calls). */
-  stop?: { record: string; reason: string; lied: boolean };
+  stop?: { record: string; reason: string; lied: boolean; personality?: string };
   /** Extra suspects (same order as each frame's `extras`): name, intent, and how each ended up. */
   extras?: { label: string; intent: Intent; state: string; escaped: boolean; dead: boolean; look?: Look }[];
 };
@@ -172,6 +173,7 @@ function stopInfo(world: World): Recording['stop'] | null {
     record,
     reason: story.vars.reason ?? '',
     lied: story.facts.some((f) => f.lying && f.id !== 'reason'),
+    ...(defOf(world.driver) ? { personality: defOf(world.driver)!.name } : {}),
   };
 }
 

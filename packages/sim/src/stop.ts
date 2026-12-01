@@ -1,5 +1,6 @@
 import { dist2d, type EvidenceSource } from '@ci/shared';
 import { driverSay } from './driver/actions';
+import { personalLine, recordBack } from './driver/personality';
 import { gainEvidence } from './dialogue/talk';
 import { withStoryRng } from './dialogue/story';
 import { endMission, officerSay, radio } from './mission';
@@ -82,6 +83,7 @@ export function updateStop(w: World): void {
     gainEvidence(w, 'dispatch');
     if (r.how === 'radio') radio(w, `Unit 12, that license returns: ${result}`);
     else officerSay(w, `Laptop's back. ${result}`);
+    recordBack(w, recordOf(w) !== 'clean');
   }
   const s = w.proc.sobrietyRun;
   while (s && s.steps.length && w.t >= s.steps[0]!.at) {
@@ -144,14 +146,14 @@ const TICKET = [
 export function warn(w: World): void {
   if (!canEndStop(w)) return;
   const bad = WANTED.includes(recordOf(w));
-  driverSay(w, pick(w, bad ? WARN_BAD : WARN_OK), true);
+  driverSay(w, personalLine(w, bad ? 'warnBad' : 'warn') ?? pick(w, bad ? WARN_BAD : WARN_OK), true);
   endMission(w, 3.5, 'warned');
 }
 
 /** "I'm writing you a ticket for {reason}." He grumbles; the call ends. */
 export function ticket(w: World): void {
   if (!canEndStop(w)) return;
-  driverSay(w, pick(w, TICKET), true);
+  driverSay(w, personalLine(w, 'ticket') ?? pick(w, TICKET), true);
   endMission(w, 3.5, 'ticketed');
 }
 

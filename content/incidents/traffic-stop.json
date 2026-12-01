@@ -46,6 +46,7 @@
     "intent": "fight",
     "twists": []
   },
+  "personalities": true,
   "maxTwists": 2,
   "twists": [
     {
