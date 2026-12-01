@@ -2,8 +2,9 @@ import { expect, openGame, test } from './fixtures';
 
 test('new players see the ride-along first, and it plays through to the review', async ({ page, errors }) => {
   await openGame(page);
+  // Play is the first button, and for a new hire it starts the ride-along.
   const first = page.locator('#menu .home .mainNav .navBtn').first();
-  await expect(first).toHaveAttribute('id', 'rideBtn');
+  await expect(first).toHaveAttribute('id', 'playBtn');
   await expect(first.locator('.newTag')).toBeVisible();
   await first.click();
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
@@ -78,7 +79,7 @@ test('new players see the ride-along first, and it plays through to the review',
   expect(errors).toEqual([]);
 });
 
-test('Esc offers Skip tutorial; skipping goes to the menu and moves the ride-along down', async ({
+test('Esc offers Skip tutorial; skipping goes to the menu and Play opens the Play screen', async ({
   page,
   errors,
 }) => {
@@ -91,9 +92,11 @@ test('Esc offers Skip tutorial; skipping goes to the menu and moves the ride-alo
   await page.locator('#pauseYes').click();
   await expect(page.locator('#menu')).toBeVisible();
   expect((await page.evaluate(() => window.__ci.save().tutorials)).rideAlong).toBe(true);
-  const first = page.locator('#menu .home .mainNav .navBtn').first();
-  await expect(first).toHaveAttribute('data-go', 'calls');
-  await expect(page.locator('#rideBtn .nd')).toContainText('Replay');
+  // Play now opens the Play screen, where the ride-along can still be replayed.
+  await expect(page.locator('#playBtn .newTag')).toBeHidden();
+  await page.locator('#playBtn').click();
+  await expect(page.locator('#menu section[data-screen=shift]')).toBeVisible();
+  await expect(page.locator('#rideBtn')).toBeVisible();
   expect(errors).toEqual([]);
 });
 

@@ -60,6 +60,7 @@ export type CI = {
   useTarget(): { kind: string; id: string } | null;
   tutorial(): { id: string; n: number } | null;
   rideAlong(): void;
+  skipRideAlong(): void;
   save(): { tutorials: Record<string, boolean | number> };
   menuScreen(): string | null;
   paused(): boolean;
@@ -153,7 +154,13 @@ export async function menuTo(
   page: Page,
   screen: 'calls' | 'coop' | 'settings' | 'controls' | 'dev' | 'personnel' | 'locker',
 ): Promise<void> {
+  // Some screens sit one level down: Play > single call, Settings > Controls, Career > Locker.
+  const parent = { calls: 'shift', controls: 'settings', locker: 'personnel' }[screen as string];
   if (screen === 'dev') await page.keyboard.press('Backquote');
-  else await page.locator(`#menu .home [data-go=${screen}]`).click();
+  else if (parent) {
+    if (parent === 'shift') await page.evaluate(() => window.__ci.skipRideAlong());
+    await page.locator(`#menu .home [data-go=${parent}]`).click();
+    await page.locator(`#menu section[data-screen=${parent}] [data-go=${screen}]`).click();
+  } else await page.locator(`#menu .home [data-go=${screen}]`).click();
   await expect(page.locator(`#menu section[data-screen=${screen}]`)).toBeVisible();
 }

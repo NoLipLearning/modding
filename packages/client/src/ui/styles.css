@@ -2054,3 +2054,21 @@ input[type='text'] {
   border-radius: 3px;
   opacity: 0.85;
 }
+
+/* Play screen: the other ways to play, under the Patrol Shift. */
+.playMore {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.playMore .btn2 {
+  flex: 1 1 180px;
+}
+.playMore .nd {
+  opacity: 0.7;
+}
+/* A screen's one side door (Settings > Controls, Career > Locker), at the right of its header. */
+.screenHead .headBtn {
+  margin-left: auto;
+  align-self: center;
+}
