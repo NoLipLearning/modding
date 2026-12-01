@@ -13,6 +13,10 @@ export type VideoActions = {
   again(): void;
   /** Switch the camera: a co-op officer's bodycam ("0", "1"...) or, in single player, "auto" / "body" / "dash". */
   camera(id: string): void;
+  /** Mark the clip's start and end at the current time, and share the marked range as a clip. */
+  markIn(): void;
+  markOut(): void;
+  share(): void;
 };
 export type VideoUiState = {
   phase: 'intro' | 'dispatch' | 'play' | 'outro';
@@ -68,6 +72,9 @@ export function createVideoControls(a: VideoActions) {
   scrub.addEventListener('pointerdown', () => (dragging = true));
   scrub.addEventListener('pointerup', () => (dragging = false));
   scrub.addEventListener('input', () => a.seekFraction(Number(scrub.value) / 1000));
+  const range = document.createElement('div');
+  range.className = 'clipRange';
+  range.hidden = true;
   const wrap = document.createElement('div');
   wrap.className = 'scrubWrap';
   const ticks = document.createElement('div');
@@ -75,7 +82,7 @@ export function createVideoControls(a: VideoActions) {
   const tip = document.createElement('div');
   tip.className = 'tickTip';
   tip.hidden = true;
-  wrap.append(scrub, ticks, tip);
+  wrap.append(scrub, ticks, range, tip);
   const chaptersEl = document.createElement('div');
   chaptersEl.className = 'chapters';
   chaptersEl.setAttribute('aria-label', 'Chapters');
@@ -85,6 +92,10 @@ export function createVideoControls(a: VideoActions) {
   const time = document.createElement('span');
   time.className = 'time';
   const record = btn('Record video', a.toggleRecord);
+  const markIn = btn('Mark in', a.markIn);
+  const markOut = btn('Mark out', a.markOut);
+  const share = btn('Share clip', a.share);
+  share.id = 'clipRangeBtn';
   const exit = btn('Exit', a.exit);
   const again = btn('Watch again', a.again);
   const toReview = btn('Back to review', a.exit, 'primary');
@@ -129,6 +140,16 @@ export function createVideoControls(a: VideoActions) {
       chaptersEl.replaceChildren(...chapterBtns);
       lastChapter = -1;
     },
+    /** Shows the marked clip range on the scrub bar and in the buttons. */
+    setMarks(from: number | null, to: number | null) {
+      markIn.textContent = from === null ? 'Mark in' : `In ${mmss(from)}`;
+      markOut.textContent = to === null ? 'Mark out' : `Out ${mmss(to)}`;
+      const a = from ?? to ?? 0;
+      const b = to ?? from ?? 0;
+      range.hidden = from === null && to === null;
+      range.style.left = place(Math.min(a, b));
+      range.style.width = from !== null && to !== null ? `calc(${place(Math.abs(b - a))} - 8px)` : '3px';
+    },
     show() {
       root.hidden = false;
     },
@@ -159,6 +180,9 @@ export function createVideoControls(a: VideoActions) {
             next,
             wrap,
             time,
+            markIn,
+            markOut,
+            share,
             ...picker,
             ...(s.canRecord ? [record] : []),
             exit,

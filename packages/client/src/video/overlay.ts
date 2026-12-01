@@ -47,9 +47,11 @@ export type OverlayState = {
   faceBlur: boolean;
   /** One line under the title card: call type, place and time. */
   caption: string;
+  /** Rendering a share clip: bodycam overlay and captions only, no player chrome. */
+  clip?: boolean;
 };
 
-const SEAL_GOLD = '#c9a85a';
+export const SEAL_GOLD = '#c9a85a';
 
 /** Said and shown only when the player has opted in to face blur. */
 export const FACE_OBSCURED = "The driver's face has been obscured.";
@@ -75,7 +77,7 @@ function throughLens(pt: { x: number; y: number }, k: number): { x: number; y: n
   return { x: (dx / a + 0.5) * W, y: (0.5 - dy) * H };
 }
 
-function drawSeal(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+export function drawSeal(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
   ctx.save();
   ctx.translate(x, y);
   ctx.strokeStyle = SEAL_GOLD;
@@ -416,8 +418,9 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
         '700',
       );
     }
-    timeline(ctx, s);
-    txt(ctx, clockStr(s.t, false, s.plan.clock), W - 34, 120, 13, 'rgba(255,255,255,.6)', 'right');
+    if (!s.clip) timeline(ctx, s);
+    if (!s.clip)
+      txt(ctx, clockStr(s.t, false, s.plan.clock), W - 34, 120, 13, 'rgba(255,255,255,.6)', 'right');
   }
   drawWatermark(ctx);
   if (s.recording) txt(ctx, '● REC', W - 34, H - 34, 16, '#ff5a4f', 'right');

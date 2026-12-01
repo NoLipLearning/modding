@@ -73,6 +73,8 @@ export type CI = {
   soundScene(): { scene: string; ambience: number; music: number; musicLoaded: boolean };
   clips(): { listed: number; ready: number };
   programs(): number;
+  /** Caps a share clip's footage to this many seconds (0 = no cap). */
+  clipMax(seconds: number): number;
   sounds(): { listed: number; ready: number; played: string[] };
   stats(): { decals: number; events: number };
   videoAdvance(s: number): void;

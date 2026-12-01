@@ -59,6 +59,11 @@ const log = (name: string) => {
   if (audioLog.length > 60) audioLog.shift();
 };
 
+/** Mutes everything while a clip is rendered off-screen (the sounds of its events must not play). */
+export function setSilenced(on: boolean): void {
+  if (master) master.gain.value = on ? 0 : volumes.master;
+}
+
 export function setVolumes(v: Partial<Volumes>): void {
   Object.assign(volumes, v);
   if (master) master.gain.value = volumes.master;

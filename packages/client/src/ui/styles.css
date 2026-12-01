@@ -1886,3 +1886,90 @@ input[type='text'] {
     transform: none;
   }
 }
+
+/* Share clip: the button on the review, the range marks on the video, and the progress card. */
+#videoUi .clipRange {
+  position: absolute;
+  top: 50%;
+  height: 8px;
+  margin-top: -4px;
+  min-width: 3px;
+  border-radius: 2px;
+  background: rgba(224, 65, 59, 0.55);
+  border: 1px solid var(--red);
+  pointer-events: none;
+}
+#clipUi {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  padding: 16px 16px 40px;
+  z-index: 25;
+  background: linear-gradient(transparent 40%, rgba(0, 0, 0, 0.7));
+}
+#clipUi[hidden] {
+  display: none;
+}
+.clipCard {
+  width: min(460px, 100%);
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.clipCard h2 {
+  margin: 0;
+}
+.clipTrack {
+  height: 10px;
+  border-radius: 2px;
+  background: #1b212b;
+  overflow: hidden;
+}
+.clipBar {
+  height: 100%;
+  width: 0;
+  background: var(--red);
+}
+.clipLabel,
+.clipMsg {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.clipCard[data-ok='false'] .clipMsg {
+  color: #ff8a84;
+}
+.shareRow {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: -8px;
+}
+.shareRow .btn {
+  width: auto;
+  flex: 1 1 260px;
+}
+.shareRow .btn.share {
+  background: var(--red);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.shareRow kbd {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  opacity: 0.85;
+}

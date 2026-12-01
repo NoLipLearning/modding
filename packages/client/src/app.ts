@@ -24,7 +24,10 @@ import { createWorldViews } from './views';
 import type { HumanView } from './render/humanView';
 import { bindMenu } from './ui/menu';
 import { bindPause } from './ui/pause';
-import { hideReview, showReview, type BestNote } from './ui/review';
+import { hideReview, revealReview, showReview, type BestNote } from './ui/review';
+import { copyText, createClipPanel } from './ui/clipUi';
+import { clipUnsupported } from './video/clipEncoder';
+import { downloadBlob } from './video/export';
 import { showShiftReport } from './ui/shiftReport';
 import { bindDailyPanel, bindMutators, hideShiftCard, showShiftCard } from './ui/daily';
 import { todayUtc } from './daily';
@@ -58,7 +61,8 @@ import type { XpShown } from './ui/xp';
 import { setLivery } from './render/car';
 import { setSleeveColor } from './render/weaponModels';
 import { setRankNow, uniformOf, wearable } from './cosmetics';
-import { rankIndex, xpProgress } from '@ci/sim';
+import { headlineFor, rankIndex, xpProgress } from '@ci/sim';
+import { pickBestMoment } from '@ci/director';
 import type { Quality } from './quality';
 import { setSculptQuality } from './render/sculpt';
 import { stopSpeech } from './audio/speech';
@@ -71,7 +75,7 @@ import { bindCoopPanel } from './ui/coopPanel';
 /** Where a rendered body stands and whether it is on show (test hook). */
 const onShow = (h: HumanView) => ({ visible: h.root.visible, x: h.root.position.x, z: h.root.position.z });
 
-export type Mode = 'menu' | 'play' | 'review' | 'video';
+export type Mode = 'menu' | 'play' | 'review' | 'video' | 'clip';
 
 export function createApp(screen: HTMLCanvasElement) {
   const settings: Settings = loadSettings();
@@ -178,6 +182,7 @@ export function createApp(screen: HTMLCanvasElement) {
     gore: play.gore,
     screen,
     faceBlur: () => settings.faceBlur,
+    onShare: (r) => void shareClip(r),
     onExit: () => {
       mode = 'review';
       setScene('quiet');
@@ -502,7 +507,86 @@ export function createApp(screen: HTMLCanvasElement) {
       else toMenu();
     },
     menu: toMenu,
+    share: () => void shareClip(),
+    copyHeadline: () => {
+      if (lastReview) void copyText(headlineText(lastReview));
+    },
   };
+  const headlineText = (r: Review) => {
+    const h = headlineFor(r);
+    return `${h.headline}\n${h.sub}\n— ${h.paper}`;
+  };
+
+  /** Share clip: render the best moment (or a marked range from the video) off-screen and download it. */
+  const clipPanel = createClipPanel();
+  let clipRun: AbortController | null = null;
+  /** Tests only: cap the clip's footage to this many seconds. */
+  let testClipMax = 0;
+  async function shareClip(range?: { start: number; end: number }): Promise<void> {
+    if (clipRun || (mode !== 'review' && mode !== 'video') || !lastWorld || !lastReview) return;
+    const from = mode;
+    const review = lastReview;
+    const rec = toRecording(lastWorld);
+    const back = () => {
+      clipPanel.hide();
+      clipRun = null;
+      if (from === 'review') {
+        mode = 'review';
+        setScene('quiet');
+        revealReview();
+      } else {
+        mode = 'video';
+        video.chrome(true);
+      }
+    };
+    const bad = clipUnsupported(screen);
+    mode = 'clip';
+    if (from === 'review') hideReview();
+    else video.chrome(false);
+    if (bad) {
+      clipPanel.done(bad, false, back);
+      return;
+    }
+    const moment = range ?? pickBestMoment(rec);
+    const { start } = moment;
+    let { end } = moment;
+    if (end - start < 2) end = Math.min(rec.duration, start + 8);
+    if (end - start > 30) end = start + 30;
+    if (testClipMax) end = Math.min(end, start + testClipMax);
+    if (from === 'review') video.start(rec, review, play.coop?.me ?? 0, true);
+    const ctl = (clipRun = new AbortController());
+    const cancel = () => ctl.abort();
+    clipPanel.progress(0, cancel);
+    try {
+      const res = await video.makeClip(
+        { start, end },
+        { signal: ctl.signal, onProgress: (p) => clipPanel.progress(p, cancel) },
+      );
+      const name = `critical-incident-${rec.incidentId}-clip.${res.ext}`;
+      const ok = downloadBlob(res.blob, name);
+      const mb = (res.blob.size / 1e6).toFixed(1);
+      clipPanel.done(
+        ok
+          ? `Saved ${name} (${res.seconds.toFixed(0)} s, ${mb} MB). Post it anywhere.`
+          : 'The browser would not start the download. Try again, or allow downloads for this page.',
+        ok,
+        back,
+        () => void copyText(headlineText(review)),
+      );
+      clipRun = null;
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return back();
+      clipRun = null;
+      clipPanel.done(`Could not make the clip: ${e instanceof Error ? e.message : String(e)}`, false, back);
+    }
+  }
+  addEventListener('keydown', (e) => {
+    if (e.code !== 'KeyC' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (mode !== 'review' || document.getElementById('review')!.hidden) return;
+    if ((e.target as HTMLElement | null)?.closest?.('input, textarea, select')) return;
+    e.preventDefault();
+    void shareClip();
+  });
 
   // Co-op: the server steps the call, this page plays its copy as one of the officers.
   const coopHud = document.getElementById('coopHud')!;
@@ -603,6 +687,7 @@ export function createApp(screen: HTMLCanvasElement) {
     }
     coopHud.hidden = true;
     if (pauseUi.visible) pauseUi.hide();
+    if (mode === 'clip') return;
     if (mode === 'video') {
       video.tick(dt);
       video.render(dt);
@@ -646,6 +731,8 @@ export function createApp(screen: HTMLCanvasElement) {
       /** Which sound scene is on, and the ambience and menu music levels. */
       soundScene: () => sceneLevels(),
       clips: () => clipStats(),
+      /** Test only: cap a share clip's footage to this many seconds (0 = no cap). */
+      clipMax: (seconds: number) => (testClipMax = seconds),
       sounds: () => sampleStats(),
       perf: () => ({ avgMs: governor.avgMs, quality: shownPreset }),
       /** Shader programs built so far: a jump mid-call means a frame stalled to compile. */

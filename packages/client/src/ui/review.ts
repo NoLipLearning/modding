@@ -4,7 +4,15 @@ import { el } from './dom';
 import { newsCard } from './news';
 import { xpBlock, type XpShown } from './xp';
 
-export type ReviewHandlers = { watch(): void; again(): void; menu(): void };
+export type ReviewHandlers = {
+  watch(): void;
+  again(): void;
+  menu(): void;
+  /** Renders the best moment as a shareable clip (the C key does the same). */
+  share(): void;
+  /** Copies the news headline as text. */
+  copyHeadline(): void;
+};
 /** How this run compares with the saved best for the call. */
 export type BestNote = { prev: { grade: string; score: number } | null; newBest: boolean };
 
@@ -175,10 +183,25 @@ export function showReview(r: Review, h: ReviewHandlers, best?: BestNote, gain?:
   again.id = 'againBtn';
   const menu = el('button', 'btn2', 'Menu');
   menu.id = 'menuBtn';
+  const share = el('button', 'btn share', 'Share clip ');
+  share.id = 'shareBtn';
+  share.title = 'Render the best moment of the call as a short video you can post (C)';
+  share.append(el('kbd', '', 'C'));
+  const copy = el('button', 'btn2', 'Copy headline');
+  copy.id = 'copyHeadlineBtn';
   watch.addEventListener('click', h.watch);
+  share.addEventListener('click', h.share);
+  copy.addEventListener('click', () => {
+    h.copyHeadline();
+    copy.textContent = 'Copied';
+    setTimeout(() => (copy.textContent = 'Copy headline'), 1600);
+  });
   again.addEventListener('click', h.again);
   menu.addEventListener('click', h.menu);
   actions.append(watch, again, menu);
+  // Right under the headline it is about, where the eye lands first.
+  const shareRow = el('div', 'shareRow');
+  shareRow.append(share, copy);
   const note = el(
     'p',
     'note',
@@ -186,6 +209,7 @@ export function showReview(r: Review, h: ReviewHandlers, best?: BestNote, gain?:
   );
   inner.append(
     newsCard(headlineFor(r)),
+    shareRow,
     outcome,
     stats,
     ...xpEl,
@@ -203,4 +227,10 @@ export function showReview(r: Review, h: ReviewHandlers, best?: BestNote, gain?:
 
 export function hideReview(): void {
   document.getElementById('review')!.hidden = true;
+}
+
+/** Shows the review again exactly as it was (after a share clip rendered over it). */
+export function revealReview(): void {
+  document.getElementById('review')!.hidden = false;
+  document.getElementById('watchBtn')?.focus({ preventScroll: true });
 }
