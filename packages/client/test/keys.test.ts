@@ -16,6 +16,9 @@ describe('keys', () => {
     expect(rebind({}, 'reload', 'KeyR')).toEqual({});
     expect(resolveKeys({ reload: 'Escape', nonsense: 'KeyP' }).reload).toBe('KeyR');
   });
+  it('Space skips the radio and cannot be bound to anything else', () => {
+    expect(resolveKeys({ crouch: 'Space' }).crouch).toBe(DEFAULT_KEYS.crouch);
+  });
   it('default extras (Enter for Code 4) only apply while the default key is kept', () => {
     expect(isKey(DEFAULT_KEYS, 'codeFour', 'Enter')).toBe(true);
     const moved = resolveKeys({ codeFour: 'KeyX' });

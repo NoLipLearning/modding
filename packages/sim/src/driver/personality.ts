@@ -6,7 +6,7 @@ import {
   type PersonalityMoment,
   type SeatTell,
 } from '@ci/shared';
-import personalitiesJson from '../../../../content/dialogue/personalities.json';
+import personalitiesJson from '../../../../content/dialogue/personalities.json' with { type: 'json' };
 import { createRng } from '../rng';
 import { POSE_KEYS, POSES, type PoseKey } from '../skeleton';
 import type { Driver, World } from '../types';

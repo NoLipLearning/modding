@@ -60,6 +60,8 @@ test('armed driver shot after drawing: review says deceased, within policy', asy
   await expect(page.locator('#review')).toBeVisible();
   await expect(page.locator('#review h1')).toHaveText('Suspect deceased');
   await expect(page.locator('#review .verdict')).toHaveText('Use of force: within policy');
+  await expect(page.locator('#review #newsCard .newsHead')).not.toBeEmpty();
+  await expect(page.locator('#review #newsCard .newsPaper')).toHaveText('The Daily Disclaimer');
   await page.screenshot({ path: 'test-results/review-armed.png' });
   expect(errors).toEqual([]);
 });
@@ -70,6 +72,8 @@ test('shooting a driver holding a phone is outside policy', async ({ page, error
     'holding',
   );
   await expect(page.locator('#review .verdict')).toHaveText('Use of force: outside policy');
+  // The paper reports the shooting, not a tidy arrest.
+  await expect(page.locator('#review #newsCard')).toHaveAttribute('data-bucket', /badShoot/);
   expect(errors).toEqual([]);
 });
 

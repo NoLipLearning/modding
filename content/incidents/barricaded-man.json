@@ -123,7 +123,17 @@
       "Get off my porch!",
       "I've got nothing to say to you!",
       "Just leave! Please!",
-      "I'm not hurting anybody!"
+      "I'm not hurting anybody!",
+      "I paid for this door. It's staying shut!",
+      "The HOA told me no more flags. So I'm a sovereign state now.",
+      "My sister called you? She said she'd bring a casserole!",
+      "I've got canned beans. I can wait a year.",
+      "It's my house and my feelings!",
+      "Tell her I'm not mad. I'm in a mood. It's different.",
+      "I put the couch against the door. It's a very good couch.",
+      "I'm in a standoff with my own thermostat. Please give me a moment.",
+      "I told you, I'm busy. I'm being angry.",
+      "Whoever mowed that lawn did a bad job. Not my job. Just saying."
     ],
     "gunOut": [
       "You come in here, it's on you!",
@@ -138,12 +148,16 @@
     "recording": [
       "I'm calling my lawyer. I'm calling him right now.",
       "My neighbors are watching you!",
-      "Everybody's gonna know what you did here."
+      "Everybody's gonna know what you did here.",
+      "Put that on the news! I'd like a better headline.",
+      "I want a refund on my week."
     ],
     "yelled": [
       "Stop yelling in my house!",
       "You're making this worse!",
-      "Quit shouting at me!"
+      "Quit shouting at me!",
+      "My neighbors will hear! I like them! Quiet down!",
+      "My sister yells like that. Great. Now there's two."
     ],
     "calmOk": [
       "...Okay. I'm putting it down.",
@@ -163,12 +177,16 @@
     "explainNo": [
       "She's lying to you!",
       "That's not what happened!",
-      "She's twisting everything!"
+      "She's twisting everything!",
+      "I lost my job, not my mind! Okay, maybe some of it.",
+      "She's overreacting. She cried at the toaster commercial."
     ],
     "stall": [
       "I'm not coming out. Forget it.",
       "I'm staying in here.",
-      "Give me a minute. Just a minute."
+      "Give me a minute. Just a minute.",
+      "Not until you say please. In writing.",
+      "I need to find my shoes. They're a long way from here."
     ]
   },
   "talk": [
@@ -198,7 +216,9 @@
         "He's in the back bedroom.",
         "Please don't hurt him. He's not himself.",
         "The front door's locked, the side door might be open.",
-        "He's got the gun in his nightstand."
+        "He's got the gun in his nightstand.",
+        "He's good with a spreadsheet and bad with a feeling.",
+        "He texted me 'I'm fine' forty times. That's not fine."
       ],
       "look": {
         "skin": 13738110,
@@ -507,11 +527,13 @@
         "fact": "gun",
         "truth": [
           "{claim}.",
-          "It's {claim}."
+          "It's {claim}.",
+          "{claim}. It's in a drawer. Next to the spoons."
         ],
         "lie": [
           "{claim}.",
-          "{claim}. Months ago."
+          "{claim}. Months ago.",
+          "{claim}. Who told you that? The couch?"
         ]
       },
       {
@@ -520,11 +542,13 @@
         "text": "Did you threaten your sister tonight?",
         "fact": "threat",
         "truth": [
-          "{claim}."
+          "{claim}.",
+          "{claim}. I was loud. I'm sorry."
         ],
         "lie": [
           "{claim}.",
-          "{claim}! She's being dramatic."
+          "{claim}! She's being dramatic.",
+          "{claim}. Words were exchanged. Mostly mine."
         ]
       },
       {
@@ -546,7 +570,8 @@
         "text": "Your sister says it's been a rough week. Want to tell me about it?",
         "truth": [
           "Twelve years. Twelve years, and they let me go with a cardboard box.",
-          "They let me go. Twelve years. Nobody even said thanks."
+          "They let me go. Twelve years. Nobody even said thanks.",
+          "It was a good job. They had a pizza Friday. Nobody's mentioned the pizza."
         ]
       }
     ],

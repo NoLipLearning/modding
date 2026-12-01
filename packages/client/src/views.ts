@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { driverSkeletonFromFrame, lightSkin, POSES, type Frame, type Look } from '@ci/sim';
 import { buildLevelView, type LevelView } from './render/levelView';
+import type { NightLook } from './render/style';
 import { createHumanView, type HumanView } from './render/humanView';
 import { createFlashLights, type FlashLights } from './render/lights';
 import { createCarViews } from './render/carViews';
@@ -14,6 +15,8 @@ export type WorldViews = {
   readonly scene: THREE.Scene;
   /** Shows another level (no-op when it's already the one on show). People, camera and lights stay. */
   setLevel(level: Level): void;
+  /** A modifier's night (Heatwave, Full Moon) for the levels shown from now on; null for the usual one. Rebuilds the level on show. */
+  setLook(look: NightLook | null): void;
   driver: HumanView;
   officer: HumanView;
   flashes: FlashLights;
@@ -38,6 +41,8 @@ export type WorldViews = {
   applyFrame(f: Frame): void;
   /** Co-op: one body and name tag per officer on the call (`names`, host first), except yours (`me`). */
   setTeammates(names: readonly string[], me: number): void;
+  /** Dresses your own officer (seen in the incident video) in a uniform colourway; this computer only. */
+  setUniform(top: number, bottom: number): void;
   /** Bodies of the other officers, same order as the call's officers (yours is null). */
   teammates: (HumanView | null)[];
   /** Puts the other officers where a frame says. */
@@ -95,6 +100,7 @@ function placeSuspect(h: HumanView, d: Frame['driver'], f: Frame): void {
 export function createWorldViews(firstLevel: Level, maxAniso: number): WorldViews {
   const scene = new THREE.Scene();
   let levelData = firstLevel;
+  let look: NightLook | null = null;
   let level = buildLevelView(levelData, maxAniso, scene);
   const camera = new THREE.PerspectiveCamera(74, 16 / 9, 0.03, 400);
   camera.rotation.order = 'YXZ';
@@ -171,7 +177,15 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       const shadow = level.shadowMapSize;
       level.dispose();
       levelData = next;
-      level = buildLevelView(next, maxAniso, scene);
+      level = buildLevelView(next, maxAniso, scene, look);
+      level.setShadowMapSize(shadow);
+    },
+    setLook(next) {
+      if (next === look) return;
+      look = next;
+      const shadow = level.shadowMapSize;
+      level.dispose();
+      level = buildLevelView(levelData, maxAniso, scene, look);
       level.setShadowMapSize(shadow);
     },
     driver,
@@ -238,6 +252,9 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     },
     get teammates() {
       return mates;
+    },
+    setUniform(top, bottom) {
+      officer.setLook({ skin: OFFICER_LOOK.skin, top, bottom, hair: OFFICER_LOOK.hair });
     },
     setTeammates(names, me) {
       const key = `${me}|${names.join('|')}`;
@@ -343,12 +360,16 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.applyPose(p);
         h.update(f.t);
       });
-      level.groundGun.visible = f.groundGun.visible;
-      // A dropped knife is longer and thinner than the handgun.
-      if (f.groundGun.item === 'knife') level.groundGun.scale.set(1.7, 0.5, 1.1);
-      else level.groundGun.scale.set(1, 1, 1);
-      level.groundGun.position.set(f.groundGun.pos.x, f.groundGun.pos.y, f.groundGun.pos.z);
-      level.groundGun.rotation.y = f.groundGun.ry;
+      // The dropped weapon lies where it fell: the pistol or the knife.
+      const knife = f.groundGun.item === 'knife';
+      for (const [g, on] of [
+        [level.groundGun, !knife],
+        [level.groundKnife, knife],
+      ] as const) {
+        g.visible = f.groundGun.visible && on;
+        g.position.set(f.groundGun.pos.x, f.groundGun.pos.y, f.groundGun.pos.z);
+        g.rotation.y = f.groundGun.ry;
+      }
     },
   };
 }

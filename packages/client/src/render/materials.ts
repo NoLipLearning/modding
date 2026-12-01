@@ -1,11 +1,12 @@
 import * as THREE from 'three';
+import { toon, type ToonOpts } from './style';
 
-export const std = (
-  hex: number,
-  roughness = 0.8,
-  metalness = 0,
-  extra: THREE.MeshStandardMaterialParameters = {},
-) => new THREE.MeshStandardMaterial({ color: hex, roughness, metalness, ...extra });
+/** A shared toon material in the game's style (roughness and metalness no longer matter). */
+export const std = (hex: number, roughness = 0.8, metalness = 0, extra: ToonOpts = {}) => {
+  void roughness;
+  void metalness;
+  return toon(hex, extra);
+};
 
 export function noiseTex(
   r: number,
@@ -62,6 +63,9 @@ export function noiseTex(
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = maxAniso;
+  // The style drops fine noise: a material using this swaps it for the mean colour.
+  const mean = new THREE.Color().setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace);
+  t.userData.flatMean = [mean.r, mean.g, mean.b]; // plain data: texture clones copy userData as JSON
   return t;
 }
 

@@ -1,0 +1,117 @@
+import * as THREE from 'three';
+import { capAlbedo, saturate } from '../style';
+
+/** Material slots of a sculpted body. The geometry stores slots; colours come from a palette. */
+export const Slot = {
+  skin: 0,
+  top: 1,
+  topDark: 2,
+  topRing: 3,
+  bottom: 4,
+  bottomSeam: 5,
+  bottomHem: 6,
+  hair: 7,
+  hairDim: 8,
+  shoe: 9,
+  sole: 10,
+  lace: 11,
+  eyeWhite: 12,
+  iris: 13,
+  pupil: 14,
+  lid: 15,
+  lip: 16,
+  lipLine: 17,
+  belt: 18,
+  buckle: 19,
+  vest: 20,
+  hand: 21,
+  hat: 22,
+  flesh: 23,
+  fleshB: 24,
+  fleshDark: 25,
+  rim: 26,
+  rimDark: 27,
+  brow: 28,
+  mouth: 29,
+} as const;
+export const SLOT_COUNT = 30;
+
+export type SculptColors = {
+  skin: number;
+  top: number;
+  bottom: number;
+  hair: number;
+  vest?: boolean;
+  gloves?: boolean;
+};
+
+/** Multiplies each colour channel by `f` (below 1 darkens). */
+export function shade(hex: number, f: number): number {
+  const c = (s: number) => Math.max(0, Math.min(255, Math.round(((hex >> s) & 255) * f)));
+  return (c(16) << 16) | (c(8) << 8) | c(0);
+}
+
+function mix(a: number, b: number, t: number): number {
+  const c = (s: number) => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t);
+  return (c(16) << 16) | (c(8) << 8) | c(0);
+}
+
+/** Same colours, same hash (the sculpt's look seed uses the same numbers). */
+function looksHash(c: SculptColors): number {
+  let h = 2166136261;
+  for (const v of [c.skin, c.top, c.bottom, c.hair]) h = Math.imul(h ^ v, 16777619);
+  return h >>> 0;
+}
+/** A deterministic pick from a list, independent per `salt`. */
+function pick<T>(h: number, salt: number, list: readonly T[]): T {
+  return list[(Math.imul(h ^ (salt * 0x9e3779b1), 2246822519) >>> 8) % list.length]!;
+}
+
+/** Linear RGB triples per slot (the colour space vertex colours are read in). */
+export function buildPalette(
+  c: SculptColors,
+  out: Float32Array = new Float32Array(SLOT_COUNT * 3),
+): Float32Array {
+  const h = looksHash(c);
+  const lip = mix(c.skin, 0x8a3a3a, 0.5);
+  const hex: Record<number, number> = {
+    [Slot.skin]: c.skin,
+    [Slot.top]: c.top,
+    [Slot.topDark]: shade(c.top, 0.8),
+    [Slot.topRing]: shade(c.top, 0.78),
+    [Slot.bottom]: c.bottom,
+    [Slot.bottomSeam]: shade(c.bottom, 0.78),
+    [Slot.bottomHem]: shade(c.bottom, 0.85),
+    [Slot.hair]: c.hair,
+    [Slot.hairDim]: shade(c.hair, 0.85),
+    [Slot.shoe]: c.vest ? 0x141416 : pick(h, 2, [0x1c1c1e, 0xe2e0d8, 0x6a3a20, 0x2a4a8a, 0x1c1c1e]),
+    [Slot.sole]: 0xd4d0c8,
+    [Slot.lace]: 0xcfcfcf,
+    [Slot.eyeWhite]: 0xf4f0e6,
+    [Slot.iris]: pick(h, 1, [0x2c4a6a, 0x3a2410, 0x2c5a3a, 0x3a2410]),
+    [Slot.pupil]: 0x050505,
+    [Slot.lid]: shade(c.skin, 0.6),
+    [Slot.lip]: lip,
+    [Slot.lipLine]: shade(lip, 0.6),
+    [Slot.brow]: mix(c.hair, 0x120a06, 0.6),
+    [Slot.mouth]: 0x2a0a0a,
+    [Slot.belt]: c.vest ? 0x0c0c0c : 0x2a1c12,
+    [Slot.buckle]: c.vest ? 0x9a9a9a : 0xbfa458,
+    [Slot.vest]: 0x121418,
+    [Slot.hand]: c.gloves ? 0x121212 : c.skin,
+    [Slot.hat]: c.vest ? shade(c.top, 0.7) : pick(h, 3, [0xb02a2a, 0x2a4a9a, 0x2a7a4a, 0xd8b030, 0x4a4a52]),
+    [Slot.flesh]: 0x7a0808,
+    [Slot.fleshB]: 0x9a1414,
+    [Slot.fleshDark]: 0x4a0303,
+    [Slot.rim]: 0x5a0606,
+    [Slot.rimDark]: 0x3a0202,
+  };
+  const col = new THREE.Color();
+  for (let i = 0; i < SLOT_COUNT; i++) {
+    capAlbedo(saturate(col.setHex(hex[i] ?? 0x777777)));
+    out[i * 3] = col.r;
+    out[i * 3 + 1] = col.g;
+    out[i * 3 + 2] = col.b;
+  }
+  return out;
+}

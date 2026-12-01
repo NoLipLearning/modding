@@ -49,9 +49,46 @@ export function createPerfGovernor(start: Quality, budgetMs = FRAME_BUDGET_MS): 
       return q;
     },
     reset(nq) {
-      q = nq;
+      // The ladder stops at High; Ultra is a fixed choice only.
+      q = nq === 'ultra' ? 'high' : nq;
       avg = budgetMs;
       over = under = cooldown = 0;
+    },
+  };
+}
+
+/** Renderer names that mean no real GPU: Auto starts these on Low. */
+const SOFTWARE = /swiftshader|llvmpipe|software|basic render|softpipe/i;
+
+/**
+ * Auto's first guess, from how long one drawn frame took (ms of CPU + GPU work, not the vsync
+ * interval, which hides a fast GPU) with the Medium preset on, and the GPU's name when known.
+ */
+export function presetFromProbe(workMs: number, gpuName = ''): Quality {
+  if (SOFTWARE.test(gpuName)) return 'low';
+  if (workMs < 5) return 'high';
+  if (workMs < 14) return 'medium';
+  return 'low';
+}
+
+/** Collects frame work times (ms); after `warmup` + `frames` it answers once with their median. */
+export function createProbe(frames = 45, warmup = 15) {
+  const t: number[] = [];
+  let n = 0;
+  let done = false;
+  return {
+    get done() {
+      return done;
+    },
+    feed(ms: number): number | null {
+      if (done) return null;
+      if (n++ < warmup) return null;
+      // A tab switch or a stall is not the GPU's speed: skip the outliers' worst.
+      t.push(Math.min(ms, 250));
+      if (t.length < frames) return null;
+      done = true;
+      const sorted = [...t].sort((a, b) => a - b);
+      return sorted[Math.floor(sorted.length / 2)]!;
     },
   };
 }

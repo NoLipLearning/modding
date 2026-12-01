@@ -1,4 +1,4 @@
-import { pendingCall, shiftWorld, type Shift } from '@ci/sim';
+import { modById, pendingCall, shiftWorld, type Shift } from '@ci/sim';
 import { H, W } from '../render/renderer';
 import { txt } from './draw';
 
@@ -35,10 +35,13 @@ export function drawShiftHud(ctx: CanvasRenderingContext2D, shift: Shift, answer
   const call = onScene ?? (c?.state === 'enRoute' ? c : undefined);
   const lines: [string, string][] = [[`MDT  ${(w.officer.name ?? 'Unit 12').toUpperCase()}`, '#7fd69a']];
   if (call) {
-    lines.push([call.kind.toUpperCase(), '#d8ffe2'], [call.address, '#d8ffe2']);
+    // Fog of Paperwork: until you are on scene, the terminal shows what dispatch said.
+    const heard = onScene ? call : (call.told ?? call);
+    lines.push([heard.kind.toUpperCase(), '#d8ffe2'], [heard.address, '#d8ffe2']);
     if (!onScene) lines.push([bearing(w.officer.pos, call.at), '#d8ffe2']);
   } else lines.push(['NO ACTIVE CALL', 'rgba(216,255,226,.6)']);
   lines.push([`SHIFT ${hm(shift.length - shift.t)} LEFT`, 'rgba(216,255,226,.6)']);
+  for (const id of shift.opts.mods ?? []) lines.push([`+ ${modById(id).name.toUpperCase()}`, '#e8c26a']);
   const bw = 250;
   const lh = 19;
   const bh = lines.length * lh + 16;

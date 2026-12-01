@@ -132,7 +132,16 @@
       "You don't understand.",
       "Why does anyone care now?",
       "Please, just go away.",
-      "I'm so tired."
+      "I'm so tired.",
+      "My phone had a bad notification and then everything piled on.",
+      "The county sent me a feelings form. Form 12. Page eleven is blank.",
+      "I just wanted to sit on a bench. Even the bench had a policy.",
+      "Everyone keeps handing me pamphlets.",
+      "I tried the hotline. I was caller number forty-one.",
+      "I'm not dramatic. I'm just very thorough.",
+      "The duck pond is the only place that doesn't ask how I'm doing.",
+      "The pigeons are the only ones who listen.",
+      "I know. It's not a good look. I wore a hoodie to look okay."
     ],
     "gunOut": [
       "Go ahead. Do it.",
@@ -148,12 +157,16 @@
     "recording": [
       "I just want to call my mom.",
       "Don't film me. Please.",
-      "Is someone watching this?"
+      "Is someone watching this?",
+      "Great. Now I'm the content.",
+      "Please don't put this online. My mom follows me."
     ],
     "yelled": [
       "Stop yelling at me!",
       "Please don't shout.",
-      "I can't think when you yell."
+      "I can't think when you yell.",
+      "You don't have to shout. I'm already loud inside.",
+      "Please, softer. My head's already too loud."
     ],
     "calmOk": [
       "Okay... okay. I'm breathing.",
@@ -173,12 +186,16 @@
     "explainNo": [
       "They don't want me home.",
       "Nobody's waiting for me.",
-      "That won't change anything."
+      "That won't change anything.",
+      "I don't want a case number. I want a quiet bench.",
+      "Is this going on my record? It's my first record."
     ],
     "stall": [
       "I can't move. I can't...",
       "Just let me sit here.",
-      "Give me a second. Please."
+      "Give me a second. Please.",
+      "I just need to finish this thought. It's a long one.",
+      "Could you just sit with me? Not close. Just... there."
     ]
   },
   "talk": [
@@ -205,7 +222,9 @@
       "say": [
         "He's been sitting there for twenty minutes.",
         "I think he's got a blade.",
-        "Is he going to be okay?"
+        "Is he going to be okay?",
+        "I only came for my miles. Now I'm in the report.",
+        "I'm on mile four. I'd like to also not be a witness."
       ],
       "look": {
         "skin": 13738110,
@@ -469,7 +488,8 @@
         "text": "Hey. Are you Danny? I'm here to help.",
         "truth": [
           "...Yeah. I'm Danny.",
-          "Who told you that? ...Yeah. Danny."
+          "Who told you that? ...Yeah. Danny.",
+          "...Yeah. Danny. Nobody uses it anymore."
         ],
         "opens": [
           "blade",
@@ -483,11 +503,13 @@
         "fact": "blade",
         "truth": [
           "{claim}.",
-          "It's {claim}."
+          "It's {claim}.",
+          "{claim}. It's the only thing I had in my pocket."
         ],
         "lie": [
           "{claim}.",
-          "{claim}. Don't worry about it."
+          "{claim}. Don't worry about it.",
+          "{claim}. It's a pen. A pointy pen."
         ]
       },
       {
@@ -526,7 +548,8 @@
         "text": "Your sister's worried about you. She called us.",
         "truth": [
           "She did? ...She always worries.",
-          "Is she mad? I didn't want her to see me like this."
+          "Is she mad? I didn't want her to see me like this.",
+          "She worries too much. She's right though. Don't tell her."
         ]
       }
     ],

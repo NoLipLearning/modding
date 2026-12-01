@@ -6,7 +6,7 @@ import { DISPLAY, txt } from './draw';
 const IDLE_S = 4;
 
 /**
- * "Look and speak": the short list of lines under the crosshair. A tap of T says the chosen
+ * "Look and speak": the short list of lines under the crosshair. A tap of the talk key says the chosen
  * one, the mouse wheel moves the choice, and the game never pauses for it.
  */
 export function createQuick() {
@@ -37,7 +37,7 @@ export function createQuick() {
       chosen = lines[i] ?? null;
       idle = 0;
     },
-    /** What a tap of T says right now; the choice then goes back to the best line. */
+    /** What a tap of the talk key says right now; the choice then goes back to the best line. */
     take(w: World): LineId | null {
       lines = quickLines(w);
       const id = chosen && lines.includes(chosen) ? chosen : (lines[0] ?? null);
@@ -50,23 +50,33 @@ export type Quick = ReturnType<typeof createQuick>;
 
 /**
  * Draws the list beside the crosshair, to its right, so it never covers the person you are
- * talking to: the chosen line bright with its T key, the rest dim. `bottom` is where the cue line
+ * talking to: the chosen line bright with the talk key, the rest dim. `bottom` is where the cue line
  * and captions begin; the list moves up to stay clear of them.
  */
-export function drawQuick(ctx: CanvasRenderingContext2D, w: World, q: Quick, bottom: number): void {
+export function drawQuick(
+  ctx: CanvasRenderingContext2D,
+  w: World,
+  q: Quick,
+  bottom: number,
+  /** The player's own talk key, as it is shown ("T" unless rebound). */
+  talkKey = 'T',
+): void {
   const lines = q.lines;
   if (!lines.length) return;
   const fresh = followUps(w);
   const sel = q.sel;
   const x = W / 2 + 58;
   const y0 = Math.min(H / 2 + 6, bottom - (lines.length + 1) * 22);
+  // The key label's width (a rebound key can be longer than one letter): the other lines line up after it.
+  ctx.font = `700 18px ${DISPLAY}`;
+  const indent = Math.max(28, ctx.measureText(`${talkKey}   `).width);
   lines.forEach((id, i) => {
     const y = y0 + i * 22;
     const label = lineLabel(w, id);
     let end: number;
     if (i === sel) {
       const loud = !isAsk(id) && louderNext(w, id);
-      const text = `T   ${label}${loud ? '  (again, louder)' : ''}`;
+      const text = `${talkKey}   ${label}${loud ? '  (again, louder)' : ''}`;
       ctx.font = `700 18px ${DISPLAY}`;
       const tw = ctx.measureText(text).width;
       ctx.fillStyle = 'rgba(0,0,0,.45)';
@@ -74,10 +84,10 @@ export function drawQuick(ctx: CanvasRenderingContext2D, w: World, q: Quick, bot
       ctx.roundRect(x - 8, y - 17, tw + 16, 24, 5);
       ctx.fill();
       txt(ctx, text, x, y, 18, '#ffffff', 'left', DISPLAY, '700');
-      end = x + ctx.measureText(`T   ${label}`).width;
+      end = x + ctx.measureText(`${talkKey}   ${label}`).width;
     } else {
-      txt(ctx, label, x + 28, y, 15, 'rgba(255,255,255,.6)', 'left', DISPLAY, '600');
-      end = x + 28 + ctx.measureText(label).width;
+      txt(ctx, label, x + indent, y, 15, 'rgba(255,255,255,.6)', 'left', DISPLAY, '600');
+      end = x + indent + ctx.measureText(label).width;
     }
     if (fresh.includes(id)) txt(ctx, 'NEW', end + 8, y, 11, '#ffd34d', 'left', DISPLAY, '700');
   });
@@ -85,7 +95,7 @@ export function drawQuick(ctx: CanvasRenderingContext2D, w: World, q: Quick, bot
     txt(
       ctx,
       'scroll to pick',
-      x + 28,
+      x + indent,
       y0 + lines.length * 22,
       11,
       'rgba(255,255,255,.4)',

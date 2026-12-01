@@ -21,12 +21,28 @@
           <div class="eyebrow">Paid Leave PD · Bodycam</div>
           <h1>Critical Incident</h1>
           <p class="tag">Answer the call. Follow procedure. Live with the footage.</p>
+          <div class="rankLine" id="rankLine" aria-label="Your rank">
+            <div class="rl-top">
+              <b id="rankTitle">Probationary Liability</b><span id="rankXp">0 XP</span>
+            </div>
+            <div class="xpBar"><i id="rankBar"></i></div>
+          </div>
           <nav class="mainNav" aria-label="Main menu">
-            <button class="navBtn primary" type="button" data-go="calls">
+            <button class="navBtn primary" type="button" id="rideBtn">
+              <span class="nt">Ride-Along</span
+              ><span class="nd"><span class="newTag">NEW HIRE</span> Start here</span>
+            </button>
+            <button class="navBtn" type="button" data-go="calls">
               <span class="nt">Play</span><span class="nd">Pick a call and respond</span>
             </button>
-            <button class="navBtn" type="button" id="shiftBtn">
+            <button class="navBtn" type="button" data-go="shift" id="shiftNavBtn">
               <span class="nt">Patrol Shift</span><span class="nd">30 minutes on the open map</span>
+            </button>
+            <button class="navBtn" type="button" data-go="personnel" id="personnelBtn">
+              <span class="nt">Personnel File</span><span class="nd">Rank, commendations, complaints</span>
+            </button>
+            <button class="navBtn" type="button" data-go="locker" id="lockerBtn">
+              <span class="nt">Locker</span><span class="nd">Uniform, patrol car, gear</span>
             </button>
             <button class="navBtn" type="button" data-go="coop">
               <span class="nt">Co-op</span><span class="nd" id="coopNavNote">Play with up to 5 officers</span>
@@ -46,6 +62,7 @@
             <b>WARNING</b><span>Graphic violence and blood. You can turn the gore down in Settings.</span>
           </div>
         </div>
+        <aside class="dailyPanel" id="dailyPanel" aria-label="Daily Shift"></aside>
         <div class="foot homeFoot">
           <span>Early build · Fictional agency</span><span>Turn your sound on</span>
         </div>
@@ -177,18 +194,85 @@
                 </div>
                 <p class="note">Shows words like 'calm' or 'hands not visible' under the crosshair.</p>
               </div>
+              <div class="field">
+                <span class="lbl" id="keyHintsLbl">Hints</span>
+                <div class="seg" role="radiogroup" aria-labelledby="keyHintsLbl">
+                  <input type="radio" name="keyHints" id="keyHintsOff" value="off" /><label for="keyHintsOff"
+                    >Off</label
+                  >
+                  <input type="radio" name="keyHints" id="keyHintsOn" value="on" checked /><label
+                    for="keyHintsOn"
+                    >On</label
+                  >
+                </div>
+                <p class="note">Small key prompts ("T Talk") that fade out once you've used them.</p>
+              </div>
+              <div class="field">
+                <span class="lbl" id="outlinesLbl">Use outlines</span>
+                <div class="seg" role="radiogroup" aria-labelledby="outlinesLbl">
+                  <input type="radio" name="useOutlines" id="outlinesOff" value="off" /><label
+                    for="outlinesOff"
+                    >Off</label
+                  >
+                  <input type="radio" name="useOutlines" id="outlinesOn" value="on" checked /><label
+                    for="outlinesOn"
+                    >On</label
+                  >
+                </div>
+                <p class="note">A soft glow round the person, door or car door you can use.</p>
+              </div>
             </div>
             <div>
               <h3>Graphics and sound</h3>
               <div class="field">
                 <label for="qualitySel">Graphics</label>
                 <select id="qualitySel">
+                  <option value="auto">Auto (picks for this computer)</option>
                   <option value="low">Low (laptops, integrated graphics)</option>
-                  <option value="medium" selected>Medium</option>
+                  <option value="medium">Medium</option>
                   <option value="high">High</option>
-                  <option value="auto">Auto (keeps it smooth)</option>
+                  <option value="ultra">Ultra (needs a strong graphics card)</option>
+                  <option value="custom">Custom</option>
                 </select>
               </div>
+              <p class="note" id="gfxNote"></p>
+              <details class="advGfx" id="advGfx">
+                <summary>Individual graphics options</summary>
+                <div class="field">
+                  <label for="gfxScale">Resolution</label>
+                  <select id="gfxScale">
+                    <option value="0.6">60%</option>
+                    <option value="0.75">75%</option>
+                    <option value="0.85">85%</option>
+                    <option value="1">100%</option>
+                    <option value="1.25">125% (sharper)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="gfxShadows">Shadows</label>
+                  <select id="gfxShadows">
+                    <option value="0">Off</option>
+                    <option value="1024">Soft</option>
+                    <option value="2048">Sharp</option>
+                    <option value="4096">Crisp</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="gfxBloom">Glow (bloom)</label>
+                  <select id="gfxBloom">
+                    <option value="on">On</option>
+                    <option value="off">Off</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="gfxBodies">Body detail</label>
+                  <select id="gfxBodies">
+                    <option value="high">High</option>
+                    <option value="low">Low (faster)</option>
+                  </select>
+                </div>
+                <p class="note">Changing any of these switches Graphics to Custom.</p>
+              </details>
               <div class="field">
                 <label for="volumeRange">Volume</label>
                 <input type="range" id="volumeRange" min="0" max="1" step="0.05" value="0.8" />
@@ -234,7 +318,10 @@
                 <label><input type="checkbox" id="invertChk" /> Invert mouse look</label>
               </div>
               <div class="field">
-                <label><input type="checkbox" id="aimToggleChk" /> Right mouse toggles aim (instead of holding)</label>
+                <label
+                  ><input type="checkbox" id="aimToggleChk" /> Right mouse toggles aim (instead of
+                  holding)</label
+                >
               </div>
               <h3>Save data</h3>
               <div class="field">
@@ -244,10 +331,62 @@
                   <button class="btn2" type="button" id="saveReset">Reset progress</button>
                 </div>
                 <input type="file" id="saveFile" accept=".json,application/json" hidden />
-                <p class="note" id="saveMsg" role="status">Your progress is kept in this browser. Export it to back it up.</p>
+                <p class="note" id="saveMsg" role="status">
+                  Your progress is kept in this browser. Export it to back it up.
+                </p>
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <!-- Patrol Shift: the open map for a shift, with optional mutators (the daily's modifiers, your pick). -->
+      <section class="screen card narrow" data-screen="shift" aria-labelledby="shiftTitle" hidden>
+        <div class="card-inner">
+          <div class="screenHead">
+            <button class="back" type="button" data-go="home">Back</button>
+            <div>
+              <div class="eyebrow">Paid Leave PD · Dispatch</div>
+              <h2 class="screenTitle" id="shiftTitle">Patrol Shift</h2>
+            </div>
+          </div>
+          <p class="note">
+            Thirty minutes on the open map. Dispatch sends calls, you decide how bad the night gets. Mutators
+            change the rules for this shift only; they never count toward the Daily.
+          </p>
+          <h3 class="mutHead">Mutators</h3>
+          <div id="mutatorList" class="mutatorList"></div>
+          <div class="actions">
+            <button class="btn" type="button" id="shiftBtn">Start shift</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Personnel file: rank, career numbers, and what the department wrote down about you. -->
+      <section class="screen card" data-screen="personnel" aria-labelledby="persTitle" hidden>
+        <div class="card-inner">
+          <div class="screenHead">
+            <button class="back" type="button" data-go="home">Back</button>
+            <div>
+              <div class="eyebrow">Paid Leave PD · Human Resources · Confidential</div>
+              <h2 class="screenTitle" id="persTitle">Personnel File</h2>
+            </div>
+          </div>
+          <div id="persBody"></div>
+        </div>
+      </section>
+
+      <!-- Locker: uniform colourways, patrol car liveries and gear the ranks unlock. -->
+      <section class="screen card" data-screen="locker" aria-labelledby="lockTitle" hidden>
+        <div class="card-inner">
+          <div class="screenHead">
+            <button class="back" type="button" data-go="home">Back</button>
+            <div>
+              <div class="eyebrow">Issued by Supply · Returned never</div>
+              <h2 class="screenTitle" id="lockTitle">Locker</h2>
+            </div>
+          </div>
+          <div id="lockBody"></div>
         </div>
       </section>
 
@@ -262,7 +401,11 @@
             </div>
           </div>
           <div class="keys">
-            <div><kbd data-act="forward">W</kbd> <kbd data-act="left">A</kbd> <kbd data-act="back">S</kbd> <kbd data-act="right">D</kbd> Move · <kbd data-act="sprint">Shift</kbd> Sprint · <kbd data-act="crouch">C</kbd> Crouch</div>
+            <div>
+              <kbd data-act="forward">W</kbd> <kbd data-act="left">A</kbd> <kbd data-act="back">S</kbd>
+              <kbd data-act="right">D</kbd> Move · <kbd data-act="sprint">Shift</kbd> Sprint ·
+              <kbd data-act="crouch">C</kbd> Crouch
+            </div>
             <div><kbd data-act="leanLeft">Q</kbd> / <kbd data-act="leanRight">E</kbd> Lean left / right</div>
             <div><kbd data-act="peek">G</kbd> Peek door · <kbd data-act="kick">V</kbd> Kick door</div>
             <div><kbd>Arrow keys</kbd> Look (if the mouse won't lock)</div>
@@ -271,13 +414,20 @@
             <div><kbd>Left mouse</kbd> Fire</div>
             <div>Hold <kbd data-act="gear">B</kbd> Gear wheel: pistol, taser, flashlight, hands free</div>
             <div><kbd>1</kbd> Pistol · <kbd>2</kbd> Taser · <kbd>3</kbd> Holster</div>
-            <div><kbd data-act="reload">R</kbd> Reload · <kbd data-act="light">L</kbd> Flashlight (in the car: light bar, hold for siren)</div>
+            <div>
+              <kbd data-act="reload">R</kbd> Reload · <kbd data-act="light">L</kbd> Flashlight (in the car:
+              light bar, hold for siren)
+            </div>
             <div><kbd data-act="talk">T</kbd> tap: say the line under your sights</div>
             <div><kbd>Mouse wheel</kbd> Pick another line (again = louder)</div>
             <div>Hold <kbd data-act="talk">T</kbd> Full wheel: orders, talk, restrain, radio</div>
             <div>(aim with the mouse or press <kbd>1</kbd>–<kbd>8</kbd>, then let go)</div>
-            <div><kbd data-act="answer">Y</kbd> Answer dispatch · <kbd data-act="codeFour">Z</kbd> "Code 4, scene clear"</div>
+            <div>
+              <kbd data-act="answer">Y</kbd> Answer dispatch · <kbd data-act="codeFour">Z</kbd> "Code 4, scene
+              clear"
+            </div>
             <div><kbd data-act="use">F</kbd> Use: doors, car door, take down, render aid · hold to cuff</div>
+            <div><kbd>Space</kbd> Skip the dispatch radio line being read out</div>
             <div><kbd>Tab</kbd> Show or hide help in game</div>
             <div>Co-op: <kbd>Hold N</kbd> Radio · <kbd>M</kbd> Mute your mic</div>
           </div>
@@ -370,13 +520,20 @@
                 <span class="nt">Resume</span><span class="nd">Esc</span>
               </button>
               <button class="navBtn" type="button" id="pauseRestart">
-                <span class="nt">Restart call</span><span class="nd">Start it over</span>
+                <span class="nt">Restart call</span><span class="nd">Same call, new seed</span>
+              </button>
+              <button class="navBtn" type="button" id="pauseSame">
+                <span class="nt">Retry same seed</span><span class="nd">Exactly the same call again</span>
               </button>
               <button class="navBtn" type="button" data-view="settings">
                 <span class="nt">Settings</span><span class="nd">Sound, mouse, graphics</span>
               </button>
               <button class="navBtn" type="button" data-view="controls">
                 <span class="nt">Controls</span><span class="nd">Keys and how to talk</span>
+              </button>
+              <button class="navBtn" type="button" id="pauseSkip" hidden>
+                <span class="nt">Skip tutorial</span
+                ><span class="nd">Sgt. Dozer will pretend to be hurt</span>
               </button>
               <button class="navBtn danger" type="button" id="pauseQuit">
                 <span class="nt">Quit to menu</span><span class="nd">Leave this call</span>
@@ -394,10 +551,12 @@
             <div class="field">
               <label for="pQualitySel">Graphics</label>
               <select id="pQualitySel">
+                <option value="auto">Auto (picks for this computer)</option>
                 <option value="low">Low (laptops, integrated graphics)</option>
                 <option value="medium">Medium</option>
                 <option value="high">High</option>
-                <option value="auto">Auto (keeps it smooth)</option>
+                <option value="ultra">Ultra (needs a strong graphics card)</option>
+                <option value="custom">Custom</option>
               </select>
             </div>
             <div class="field">

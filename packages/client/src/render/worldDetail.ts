@@ -1,5 +1,11 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { setFlat, toon, toonUnique } from './style';
+import { Batch, type Frame } from './batch';
+import { addHouse } from './houseKit';
+import { BUSH, Scatter, addBin, addChainLink, addHydrant, addMailbox, addPlanter } from './streetKit';
+import { slabTex } from './worldTex';
+import { itemParts, type ItemKind } from './itemModels';
+import { metreBox } from './batch';
 import { seededRng, type Level } from '@ci/shared';
 import { std } from './materials';
 
@@ -13,61 +19,6 @@ export type WorldDetail = {
   /** Flickers porch lights and TV windows. `t` is mission time in seconds. */
   update(t: number): void;
 };
-
-type Frame = { x: number; y: number; z: number; ry: number };
-
-/** Collects geometry per material and turns each pile into one mesh. */
-class Batch {
-  private piles = new Map<THREE.Material, THREE.BufferGeometry[]>();
-  /** Adds `geo` at (x, y, z) in `frame`'s space (or the world), turned `ry` about Y after `rx` and `rz`. */
-  add(
-    mat: THREE.Material,
-    geo: THREE.BufferGeometry,
-    x: number,
-    y: number,
-    z: number,
-    o: { ry?: number; rx?: number; rz?: number; frame?: Frame } = {},
-  ): void {
-    const f = o.frame;
-    const c = f ? Math.cos(f.ry) : 1;
-    const s = f ? Math.sin(f.ry) : 0;
-    const m = new THREE.Matrix4().compose(
-      new THREE.Vector3(f ? f.x + x * c + z * s : x, f ? f.y + y : y, f ? f.z - x * s + z * c : z),
-      new THREE.Quaternion().setFromEuler(
-        new THREE.Euler(o.rx ?? 0, (o.ry ?? 0) + (f?.ry ?? 0), o.rz ?? 0, 'YXZ'),
-      ),
-      new THREE.Vector3(1, 1, 1),
-    );
-    geo.applyMatrix4(m);
-    const pile = this.piles.get(mat);
-    if (pile) pile.push(geo);
-    else this.piles.set(mat, [geo]);
-  }
-  box(
-    mat: THREE.Material,
-    w: number,
-    h: number,
-    d: number,
-    x: number,
-    y: number,
-    z: number,
-    frame?: Frame,
-    ry = 0,
-  ) {
-    this.add(mat, new THREE.BoxGeometry(w, h, d), x, y, z, { frame, ry });
-  }
-  flush(root: THREE.Object3D, cast: boolean): void {
-    for (const [mat, geos] of this.piles) {
-      const merged = geos.length === 1 ? geos[0]! : mergeGeometries(geos, false);
-      if (!merged) continue;
-      const m = new THREE.Mesh(merged, mat);
-      m.castShadow = cast && !mat.transparent;
-      m.receiveShadow = !mat.transparent;
-      root.add(m);
-    }
-    this.piles.clear();
-  }
-}
 
 const canvasTex = (w: number, h: number, paint: (x: CanvasRenderingContext2D) => void) => {
   const c = document.createElement('canvas');
@@ -137,17 +88,18 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
   out.name = 'worldDetail';
   root.add(out);
   const solid = new Batch();
+  const scatter = new Scatter();
   const decals = new Batch();
   const glows = new Batch();
   const rand = seededRng(`${level.id}:detail`);
 
   const metal = std(0x3d4046, 0.55, 0.6);
   const wood = std(0x3b2d20, 0.9);
-  const flickerMats: THREE.MeshStandardMaterial[] = [];
+  const flickerMats: THREE.MeshToonMaterial[] = [];
   const flickerGlow: THREE.MeshBasicMaterial[] = [];
 
   // --- Materials shared by the whole pass --------------------------------------------------
-  const cache = new Map<string, THREE.MeshStandardMaterial>();
+  const cache = new Map<string, THREE.MeshToonMaterial>();
   /** One material per look, so repeated props merge into a single draw call. */
   const M = (c: number, rough = 0.7, metal = 0) => {
     const key = `${c}:${rough}:${metal}`;
@@ -156,17 +108,10 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
     return v;
   };
   const hedgeMat = std(0x17301a, 1);
-  const picketMat = std(0x8c887c, 0.8);
-  const terracotta = std(0x6b3a28, 0.9);
-  const plantMat = std(0x1f3d1f, 1);
-  const nameMats = new Map<string, THREE.MeshStandardMaterial>();
+  const nameMats = new Map<string, THREE.MeshToonMaterial>();
   const plate = (key: string, text: string, bg: string, fg: string, w = 256, h = 64, oct = false) => {
     let m = nameMats.get(key);
-    if (!m)
-      nameMats.set(
-        key,
-        (m = new THREE.MeshStandardMaterial({ map: signTex(text, bg, fg, w, h, oct), roughness: 0.5 })),
-      );
+    if (!m) nameMats.set(key, (m = toonUnique({ map: signTex(text, bg, fg, w, h, oct), roughness: 0.5 })));
     return m;
   };
   const stopMat = plate('stop', 'STOP', '#a31616', '#f2efe8', 128, 128, true);
@@ -180,12 +125,13 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
   });
   const glowFlick = glowOn.clone();
   flickerGlow.push(glowFlick);
-  const bulbOn = new THREE.MeshStandardMaterial({
+  const bulbOn = toonUnique({
     color: 0x222018,
     emissive: 0xffc27a,
     emissiveIntensity: 5,
   });
   const bulbFlick = bulbOn.clone();
+  setFlat(bulbFlick, true);
   const bulbOff = std(0x2a2a28, 0.6);
   flickerMats.push(bulbFlick);
 
@@ -196,34 +142,15 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
     const prm = (p.params ?? {}) as Record<string, unknown>;
     const f: Frame = { x: p.pos.x, y: 0, z: p.pos.z, ry: p.rotY ?? 0 };
     switch (prm.type) {
-      case 'bin': {
-        const m = M(Number(prm.color));
-        solid.add(m, new THREE.CylinderGeometry(0.3, 0.25, 0.9, 10), 0, 0.45, 0, { frame: f });
-        solid.add(M(0x15161a, 0.6), new THREE.CylinderGeometry(0.33, 0.33, 0.07, 10), 0, 0.93, 0, {
-          frame: f,
-        });
+      case 'bin':
+        addBin(solid, f, Number(prm.color), !!prm.recycle);
         break;
-      }
-      case 'mailbox': {
-        solid.box(metal, 0.07, 1.0, 0.07, 0, 0.5, 0, f);
-        solid.box(M(Number(prm.color), 0.5), 0.24, 0.22, 0.5, 0, 1.08, 0.05, f);
-        solid.box(M(0xa02820, 0.6), 0.03, 0.14, 0.03, 0.14, 1.2, -0.12, f);
+      case 'mailbox':
+        addMailbox(solid, f, Number(prm.color));
         break;
-      }
-      case 'hydrant': {
-        const red = hash(p.pos.x, p.pos.z) < 0.6;
-        const m = M(red ? 0xa51f1a : 0xb8962a, 0.5);
-        solid.add(m, new THREE.CylinderGeometry(0.16, 0.19, 0.6, 10), 0, 0.3, 0, { frame: f });
-        solid.add(m, new THREE.SphereGeometry(0.17, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0, 0.6, 0, {
-          frame: f,
-        });
-        solid.add(m, new THREE.CylinderGeometry(0.06, 0.06, 0.5, 8), 0, 0.42, 0, {
-          frame: f,
-          rz: Math.PI / 2,
-        });
-        solid.add(m, new THREE.CylinderGeometry(0.08, 0.08, 0.1, 8), 0, 0.72, 0, { frame: f });
+      case 'hydrant':
+        addHydrant(solid, f, hash(p.pos.x, p.pos.z) < 0.6 ? 0xc42a22 : 0xd0a42a);
         break;
-      }
       case 'pole': {
         solid.add(wood, new THREE.CylinderGeometry(0.11, 0.15, 8.6, 8), 0, 4.3, 0, { frame: f });
         solid.box(wood, 2.0, 0.11, 0.11, 0, 8.1, 0, f);
@@ -282,20 +209,20 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
       case 'hedge': {
         const len = Number(prm.len);
         if (prm.style === 'picket') {
-          for (let z = -len / 2 + 0.15; z <= len / 2; z += 0.3)
-            solid.box(picketMat, 0.04, 0.8, 0.07, 0, 0.4, z, f);
-          for (const y of [0.25, 0.6]) solid.box(picketMat, 0.04, 0.06, len, -0.05, y, 0, f);
+          const k = hash(p.pos.x, p.pos.z, 5);
+          if (k < 0.35) addChainLink(solid, f, -len / 2, len / 2);
+          else scatter.fence(f, -len / 2, len / 2, k < 0.7 ? 0xe8e4d8 : 0xb8c8d8, solid);
         } else {
-          solid.box(hedgeMat, 0.6, 0.85, len, 0, 0.43, 0, f);
-          solid.box(hedgeMat, 0.45, 0.2, len * 0.96, 0, 0.9, 0, f);
+          solid.box(hedgeMat, 0.6, 0.8, len, 0, 0.4, 0, f);
+          solid.add(hedgeMat, new THREE.BoxGeometry(0.46, 0.3, len * 0.96), 0, 0.92, 0, { frame: f, rz: 0 });
+          for (let z = -len / 2 + 0.5; z < len / 2 - 0.2; z += 0.9)
+            solid.add(hedgeMat, new THREE.IcosahedronGeometry(0.34, 0), 0, 1.02, z, { frame: f });
         }
         break;
       }
-      case 'planter': {
-        solid.box(terracotta, 0.38, 0.32, 0.38, 0, 0.16, 0, f);
-        solid.add(plantMat, new THREE.SphereGeometry(0.25, 6, 4), 0, 0.5, 0, { frame: f });
+      case 'planter':
+        addPlanter(solid, f, hash(p.pos.x, p.pos.z, 3));
         break;
-      }
       case 'bike': {
         const tyre = M(0x0d0d0f, 0.9);
         for (const sx of [-0.42, 0.42])
@@ -352,31 +279,70 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
     x.fillStyle = '#cbbd9c';
     for (let y = 0; y < 32; y += 4) x.fillRect(0, y, 16, 3);
   });
-  const blindMat = new THREE.MeshStandardMaterial({
+  const blindMat = toonUnique({
     map: blindTex,
     alphaTest: 0.5,
     roughness: 0.9,
     side: THREE.DoubleSide,
   });
   const curtainMats = [std(0x6b3a3a, 1), std(0x3a4f6b, 1), std(0x7a7048, 1)];
-  const darkGlass = new THREE.MeshStandardMaterial({
+  const darkGlass = toonUnique({
     color: 0x080b10,
+    raw: true,
     roughness: 0.12,
     metalness: 0.5,
     emissive: 0x05080c,
     emissiveIntensity: 0.6,
   });
   const trim = std(0x1d1a17, 0.9);
-  const warmWin = new THREE.MeshStandardMaterial({
+  const warmWin = toonUnique({
     color: 0x111111,
     emissive: 0xffc27a,
     emissiveIntensity: 2,
   });
-  const tvWin = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0x6a99ff, emissiveIntensity: 2 });
+  const tvWin = toonUnique({ color: 0x111111, emissive: 0x6a99ff, emissiveIntensity: 2 });
   flickerMats.push(tvWin);
+  const houseCtx = {
+    solid,
+    glows,
+    glass: { warm: warmWin, tv: tvWin, dark: darkGlass },
+    blind: blindMat,
+    curtains: curtainMats,
+    bulb: { on: bulbOn, flick: bulbFlick, off: bulbOff },
+    glow: { on: glowOn, flick: glowFlick },
+  };
+  const slab = toon(0xb4b2ac, { map: slabTex() });
+  /** Foundation bushes beside the porch and a driveway slab under the parked car. */
+  const yardDressing = (hx0: number, hz0: number, w: number, d: number) => {
+    const fx = hx0 + w / 2;
+    for (let z = -d / 2 + 0.9; z < d / 2 - 0.5; z += 1.25 + hash(hx0, z) * 0.5) {
+      if (z > -2.7 && z < 0.8) continue;
+      scatter.bush(
+        fx + 0.6,
+        hz0 + z,
+        0.8 + hash(z, hx0) * 0.5,
+        BUSH[Math.floor(hash(hx0, hz0, z) * BUSH.length)]!,
+      );
+    }
+    const car = level.props.find(
+      (c) =>
+        c.kind === 'car' && Math.abs(c.pos.x - (fx + 3.3)) < 0.1 && Math.abs(c.pos.z - (hz0 + 3.2)) < 0.1,
+    );
+    if (car) solid.add(slab, metreBox(2.9, 0.03, 6.8), car.pos.x, 0.016, car.pos.z);
+  };
   for (const p of level.props) {
     if (p.kind !== 'house') continue;
-    const prm = (p.params ?? {}) as { w: number; d: number; windows: [number, number, number, boolean][] };
+    const prm = (p.params ?? {}) as {
+      w: number;
+      d: number;
+      windows: [number, number, number, boolean][];
+      inside?: boolean;
+    };
+    if (!prm.inside) {
+      addHouse(houseCtx, { x: p.pos.x, y: p.pos.y, z: p.pos.z, w: prm.w, d: prm.d, windows: prm.windows });
+      yardDressing(p.pos.x, p.pos.z, prm.w, prm.d);
+      continue;
+    }
     const f: Frame = { x: p.pos.x, y: p.pos.y, z: p.pos.z, ry: 0 };
     const fx = prm.w / 2;
     const wins = prm.windows.map(([wz, wy]) => ({ wz, wy, own: true }));
@@ -429,7 +395,7 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
   const curb = std(0x6d6d6a, 0.9);
   const flat = (mat: THREE.Material, w: number, d: number, x: number, z: number, ry: number, y = 0.013) =>
     decals.add(mat, new THREE.PlaneGeometry(w, d), x, y, z, { rx: -Math.PI / 2, ry });
-  const cracks = new THREE.MeshStandardMaterial({
+  const cracks = toonUnique({
     map: crackTex(),
     transparent: true,
     roughness: 1,
@@ -437,14 +403,15 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
     polygonOffset: true,
     polygonOffsetFactor: -2,
   });
-  const patch = new THREE.MeshStandardMaterial({
+  const patch = toonUnique({
     color: 0x0c0c0e,
     roughness: 0.6,
     polygonOffset: true,
     polygonOffsetFactor: -2,
   });
-  const oil = new THREE.MeshStandardMaterial({
+  const oil = toonUnique({
     map: blob('3,3,6', false),
+    raw: true,
     transparent: true,
     opacity: 0.75,
     roughness: 0.25,
@@ -452,8 +419,9 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
     polygonOffset: true,
     polygonOffsetFactor: -3,
   });
-  const puddle = new THREE.MeshStandardMaterial({
+  const puddle = toonUnique({
     map: blob('14,22,34', false),
+    raw: true,
     transparent: true,
     opacity: 0.85,
     roughness: 0.03,
@@ -541,6 +509,33 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
       emit(cur, hi);
     }
   }
+  // Things people left on the sidewalk: bottles and cans mostly, now and then a wallet, a baggie or a lost phone.
+  const things: ItemKind[] = [
+    'bottle',
+    'bottle',
+    'can',
+    'can',
+    'can',
+    'bottle',
+    'baggie',
+    'wallet',
+    'licence',
+    'phone',
+  ];
+  for (const a of strips) {
+    const w = a.maxX - a.minX;
+    const d = a.maxZ - a.minZ;
+    const n = Math.min(24, Math.round((w * d) / 45));
+    for (let i = 0; i < n; i++) {
+      const k = things[Math.floor(rand() * things.length)]!;
+      const x = a.minX + 0.3 + rand() * Math.max(0.1, w - 0.6);
+      const z = a.minZ + 0.3 + rand() * Math.max(0.1, d - 0.6);
+      const ry = rand() * Math.PI * 2;
+      const tip = (k === 'bottle' || k === 'can') && rand() < 0.5;
+      for (const part of itemParts(k))
+        solid.add(part.mat, part.geo, x, tip ? 0.034 : 0.012, z, { ry, rz: tip ? Math.PI / 2 : 0 });
+    }
+  }
   // Leaves and litter: one instanced quad mesh scattered over sidewalks and gutters.
   const spots: { x: number; z: number; kind: number }[] = [];
   for (const a of strips) {
@@ -553,7 +548,7 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
   if (spots.length) {
     const inst = new THREE.InstancedMesh(
       new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
-      new THREE.MeshStandardMaterial({ roughness: 1, side: THREE.DoubleSide }),
+      toonUnique({ roughness: 1, side: THREE.DoubleSide }),
       spots.length,
     );
     const leafCols = [0x4a3418, 0x6b4318, 0x3a2a14, 0x55511c, 0x2d3a18];
@@ -578,6 +573,7 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
     out.add(inst);
   }
 
+  scatter.flush(out);
   solid.flush(out, true);
   decals.flush(out, false);
   glows.flush(out, false);

@@ -1,7 +1,18 @@
-import type { Shift } from '@ci/sim';
+import { computeReview, headlineFor, modNames, type Shift } from '@ci/sim';
+import type { DailyRecord } from '../saves';
 import { el, mmss } from './dom';
+import { newsLine } from './news';
+import { shareBlock } from './daily';
+import { xpBlock, type XpShown } from './xp';
 
-export type ShiftReportHandlers = { watch(n: number): void; again(): void; menu(): void };
+export type ShiftReportHandlers = {
+  watch(n: number): void;
+  /** A new shift (R); for the Daily, a practice run. */
+  again(): void;
+  /** The same shift again, same seed (Shift+R); null for the Daily (its seed is the day's) and co-op. */
+  sameSeed?: (() => void) | null;
+  menu(): void;
+};
 
 const STATE = {
   offered: 'Offered',
@@ -12,7 +23,12 @@ const STATE = {
 };
 
 /** The end-of-shift report in #review: each call with its grade, and its incident video. */
-export function showShiftReport(shift: Shift, h: ShiftReportHandlers): void {
+export function showShiftReport(
+  shift: Shift,
+  h: ShiftReportHandlers,
+  gain?: XpShown,
+  daily?: { rec: Pick<DailyRecord, 'date' | 'mods' | 'grades' | 'score'>; practice: boolean },
+): void {
   const root = document.getElementById('review')!;
   root.replaceChildren();
   const card = el('div', 'card');
@@ -24,12 +40,26 @@ export function showShiftReport(shift: Shift, h: ShiftReportHandlers): void {
   const outcome = el('div', 'outcome');
   const left = el('div');
   left.append(
-    el('div', 'eyebrow', `Patrol shift · ${mmss(shift.t)} · Paid Leave PD`),
+    el(
+      'div',
+      'eyebrow',
+      `${shift.opts.daily ? `Daily shift ${shift.opts.daily}` : 'Patrol shift'} · ${mmss(shift.t)} · Paid Leave PD`,
+    ),
     el('h1', '', shift.endReason === 'End of shift.' ? 'Shift over' : shift.endReason.replace(/\.$/, '')),
   );
   const grade = el('div', 'grade', done.length ? String(avg) : '—');
   grade.append(el('small', '', done.length ? 'average score' : 'no calls run'));
   outcome.append(left, grade);
+
+  if (shift.opts.mods?.length) {
+    const m = el(
+      'div',
+      'reportMods',
+      `${shift.opts.daily ? 'Modifiers' : 'Mutators'}: ${modNames(shift.opts.mods)}`,
+    );
+    m.id = 'reportMods';
+    left.append(m);
+  }
 
   const stats = el('div', 'stats');
   const stat = (v: string, k: string) => {
@@ -66,20 +96,33 @@ export function showShiftReport(shift: Shift, h: ShiftReportHandlers): void {
       }
     } else right.textContent = STATE[c.state];
     li.append(what, right);
+    if (c.recording) li.append(newsLine(headlineFor(computeReview(c.recording))));
     ul.append(li);
   }
   list.append(ul);
 
   const actions = el('div', 'actions');
-  const again = el('button', 'btn', 'New shift');
+  const again = el('button', 'btn', shift.opts.daily ? 'Practice run ' : 'New shift ');
   again.id = 'againBtn';
+  again.append(el('kbd', '', 'R'));
+  const same = el('button', 'btn2', 'Retry same seed ');
+  same.id = 'sameSeedBtn';
+  same.append(el('kbd', '', 'Shift R'));
   const menu = el('button', 'btn2', 'Menu');
   menu.id = 'menuBtn';
   again.addEventListener('click', h.again);
+  if (h.sameSeed) same.addEventListener('click', h.sameSeed);
   menu.addEventListener('click', h.menu);
-  actions.append(again, menu);
-  inner.append(outcome, stats, list, actions);
+  actions.append(again, ...(h.sameSeed ? [same] : []), menu);
+  inner.append(
+    outcome,
+    stats,
+    list,
+    ...(daily ? [shareBlock(daily.rec, daily.practice)] : []),
+    ...(gain && gain.xp > 0 ? [xpBlock(gain)] : []),
+    actions,
+  );
   root.append(card);
   root.hidden = false;
-  again.focus();
+  again.focus({ preventScroll: true });
 }

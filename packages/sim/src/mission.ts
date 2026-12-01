@@ -2,6 +2,7 @@ import { fillText, type Action, type Condition, type SimEvent } from '@ci/shared
 import { mainSuspect } from './suspects';
 import { DT, type World } from './types';
 import { pointAt } from './points';
+import { hasMod } from './modifiers';
 
 /** Seconds the officer takes to switch the bodycam off when a call is cleared or the suspect gets away. */
 export const CAM_OFF_SECONDS = 2.4;
@@ -51,7 +52,7 @@ export function updateDispatch(world: World): void {
   if (next && world.t >= next.at) {
     world.mission.dispatchIdx += 1;
     // Once you've called backup yourself, the script's own "Unit 14 is on the way" line is old news.
-    if (world.backup && /Unit 14/.test(next.text)) return;
+    if ((world.backup || hasMod(world.opts.mods, 'budget')) && /Unit 14/.test(next.text)) return;
     radio(world, next.text);
   }
 }

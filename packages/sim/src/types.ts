@@ -19,11 +19,12 @@ import type { EmsCall } from './ems';
 import type { Rng } from './rng';
 import type { RoomState } from './rooms';
 import type { BackupBrain, BackupCall } from './backup';
+import type { ModId } from './modifiers';
 
 export const TICK_HZ = 30;
 export const DT = 1 / TICK_HZ;
 
-export type Weapon = 0 | 1 | 2; // holstered, pistol, taser
+export type Weapon = 0 | 1 | 2 | 3; // holstered, pistol, taser, pepper spray
 
 export type PlayerInput = {
   move: { x: number; z: number };
@@ -52,6 +53,8 @@ export type PlayerInput = {
   answer?: boolean;
   /** In a patrol car: switch the siren (a held light key). */
   siren?: boolean;
+  /** The notebook is open (only the ride-along tutorial reads it; it is not sent over the wire). */
+  notes?: boolean;
 };
 
 export type DriverMode = 'random' | 'asHappened' | Intent;
@@ -75,6 +78,8 @@ export type WorldOpts = {
   patrol?: boolean;
   /** A call on a Patrol Shift: it keeps the shift's sky instead of the incident's own `env`. */
   inShift?: boolean;
+  /** Shift modifiers in force (see `modifiers.ts`); a call inside a shift carries the shift's. */
+  mods?: readonly ModId[];
   /** Story vars pinned for this run (an on-view stop is always for speeding), over the rolled ones. */
   storyVars?: Record<string, string>;
   /** Pins the driver's personality (content/dialogue/personalities.json) instead of rolling one. */
@@ -126,6 +131,8 @@ export type Officer = {
   taser: number;
   /** Spare taser cartridges on the belt. */
   taserSpares: number;
+  /** Pepper spray bursts left. */
+  pepper: number;
   aimBlend: number;
   recoil: number;
   nextShot: number;
@@ -320,6 +327,8 @@ export type Mission = {
   flags: string[];
   /** Set once required objectives left open at the end have been failed. */
   finalized: boolean;
+  /** Ride-along tutorial progress: the current step, when it came up (-1 until announced), and where the officer started. */
+  tut?: { step: number; at: number; x: number; z: number; yaw: number };
 };
 
 export type ObjectiveStatus = 'active' | 'done' | 'failed';

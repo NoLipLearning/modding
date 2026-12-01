@@ -1,13 +1,26 @@
-import type { Review } from '@ci/sim';
+import { headlineFor, personnelEntries, type Review } from '@ci/sim';
 import { clockStr } from '@ci/director';
 import { el } from './dom';
+import { newsCard } from './news';
+import { xpBlock, type XpShown } from './xp';
 
-export type ReviewHandlers = { watch(): void; again(): void; menu(): void };
+export type ReviewHandlers = {
+  watch(): void;
+  /** Same call, a new seed (R). */
+  again(): void;
+  /** Same call, same seed (Shift+R); null where that makes no sense (co-op). */
+  sameSeed?: (() => void) | null;
+  menu(): void;
+  /** Renders the best moment as a shareable clip (the C key does the same). */
+  share(): void;
+  /** Copies the news headline as text. */
+  copyHeadline(): void;
+};
 /** How this run compares with the saved best for the call. */
 export type BestNote = { prev: { grade: string; score: number } | null; newBest: boolean };
 
 /** Renders the review card into #review. All text goes through textContent. */
-export function showReview(r: Review, h: ReviewHandlers, best?: BestNote): void {
+export function showReview(r: Review, h: ReviewHandlers, best?: BestNote, gain?: XpShown): void {
   const root = document.getElementById('review')!;
   root.replaceChildren();
   const card = el('div', 'card');
@@ -56,6 +69,34 @@ export function showReview(r: Review, h: ReviewHandlers, best?: BestNote): void 
     stat(String(r.shots), 'Rounds fired'),
     stat(String(r.hits), 'Rounds on target'),
   );
+
+  // Practice calls (the ride-along) pay no XP and leave nothing in the personnel file.
+  const career: HTMLElement[] = [];
+  const xpEl: HTMLElement[] = gain ? [xpBlock(gain)] : [];
+  if (gain) {
+    const entries = personnelEntries(r);
+    if (entries.length) {
+      const box = el('div', 'persNew');
+      box.id = 'persNew';
+      box.append(el('h2', '', 'Added to your personnel file'));
+      const ul = el('ul', 'items');
+      for (const e of entries) {
+        const li = el('li');
+        li.dataset.kind = e.kind;
+        li.append(
+          el('span', '', e.text),
+          el(
+            'span',
+            `pts ${e.kind === 'commendation' ? 'pos' : 'neg'}`,
+            e.kind === 'commendation' ? 'Commendation' : 'Complaint',
+          ),
+        );
+        ul.append(li);
+      }
+      box.append(ul);
+      career.push(box);
+    }
+  }
 
   const truth = el('div', 'truth');
   truth.append(el('b', '', r.truth.label), document.createTextNode(` ${r.truth.text}`));
@@ -141,25 +182,65 @@ export function showReview(r: Review, h: ReviewHandlers, best?: BestNote): void 
   const actions = el('div', 'actions');
   const watch = el('button', 'btn', 'Watch incident video');
   watch.id = 'watchBtn';
-  const again = el('button', 'btn2', 'Run it again');
+  const again = el('button', 'btn2', 'Run it again ');
   again.id = 'againBtn';
+  again.title = 'The same call with a new seed (R)';
+  again.append(el('kbd', '', 'R'));
+  const same = el('button', 'btn2', 'Retry same seed ');
+  same.id = 'sameSeedBtn';
+  same.title = 'Replay this exact call, same seed, to beat your grade (Shift+R)';
+  same.append(el('kbd', '', 'Shift R'));
   const menu = el('button', 'btn2', 'Menu');
   menu.id = 'menuBtn';
+  const share = el('button', 'btn share', 'Share clip ');
+  share.id = 'shareBtn';
+  share.title = 'Render the best moment of the call as a short video you can post (C)';
+  share.append(el('kbd', '', 'C'));
+  const copy = el('button', 'btn2', 'Copy headline');
+  copy.id = 'copyHeadlineBtn';
   watch.addEventListener('click', h.watch);
+  share.addEventListener('click', h.share);
+  copy.addEventListener('click', () => {
+    h.copyHeadline();
+    copy.textContent = 'Copied';
+    setTimeout(() => (copy.textContent = 'Copy headline'), 1600);
+  });
   again.addEventListener('click', h.again);
+  if (h.sameSeed) same.addEventListener('click', h.sameSeed);
   menu.addEventListener('click', h.menu);
-  actions.append(watch, again, menu);
+  actions.append(watch, again, ...(h.sameSeed ? [same] : []), menu);
+  // Right under the headline it is about, where the eye lands first.
+  const shareRow = el('div', 'shareRow');
+  shareRow.append(share, copy);
   const note = el(
     'p',
     'note',
     "The incident video is rebuilt from what you just did: every position, shot and command was logged. Narration is written from templates for now and read by your browser's built-in voice.",
   );
-  inner.append(outcome, stats, truth, ...people, findings, actions, note);
+  inner.append(
+    newsCard(headlineFor(r)),
+    shareRow,
+    outcome,
+    stats,
+    ...xpEl,
+    truth,
+    ...people,
+    findings,
+    ...career,
+    actions,
+    note,
+  );
   root.append(card);
   root.hidden = false;
-  watch.focus();
+  watch.focus({ preventScroll: true });
 }
 
 export function hideReview(): void {
   document.getElementById('review')!.hidden = true;
+}
+
+/** Shows the review again exactly as it was (after a share clip rendered over it). */
+export function revealReview(): void {
+  document.getElementById('review')!.hidden = false;
+  document.getElementById('watchBtn')?.focus({ preventScroll: true });
 }

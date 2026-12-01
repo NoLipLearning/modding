@@ -51,3 +51,18 @@ export function createExporter(canvas: HTMLCanvasElement) {
     },
   };
 }
+
+/** Saves a blob as a file download; false when the page can't (embedded in another page). */
+export function downloadBlob(blob: Blob, name: string): boolean {
+  if (isEmbedded()) return false;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  setTimeout(() => {
+    a.remove();
+    URL.revokeObjectURL(a.href);
+  }, 4000);
+  return true;
+}

@@ -1,5 +1,6 @@
 export * from './types';
 export { DEFAULT_EQUIPMENT } from './equipment';
+export * from './modifiers';
 export { createRng, type Rng } from './rng';
 export {
   addOfficer,
@@ -55,12 +56,23 @@ export { TWIST_TEXT } from './driver/twists';
 export { aimedAtDriver } from './driver/actions';
 export { CAM_OFF_PRESS, CAM_OFF_SECONDS, checkCondition, endMission, hasCamOff } from './mission';
 export { isFinished } from './world';
+export { updateTutorial } from './tutorial';
 export { damageDriver, threatNow, officerEye, officerForward } from './combat';
 export { canAid, canClear, canCuff, canSecure, canTakedown, useHint } from './interactions';
 export { doorSegment, nearestDoor, kickableDoor, PEEK_ANGLE } from './doors';
 export { roomSamples, roomSeen, CLEAR_SHARE, type RoomState } from './rooms';
 export { eyeOf, LEAN_OFFSET } from './player';
 export { toRecording, recordFrame, officerName, type Recording } from './recorder';
+export {
+  headlineFor,
+  bucketOf,
+  ALL_HEADLINES,
+  PAPER,
+  PAPER_MOTTO,
+  type Headline,
+  type Bucket,
+} from './headline';
+export { banterLine } from './banter';
 export { computeReview, type Review, type Grade, type OfficerReview } from './review';
 export {
   P,
@@ -104,10 +116,32 @@ export {
   type ShiftOpts,
 } from './shift';
 export { addShiftOfficer, restoreShift, shiftHash, shiftSnapshot, type ShiftSnapshot } from './shiftSnapshot';
-export { newCar, carPoint, carBounds, carHint, seatOf, reachableSeat, CAR_HALF, DOOR_REACH } from './vehicle';
+export {
+  DOORS as CAR_DOORS,
+  newCar,
+  carPoint,
+  carBounds,
+  carHint,
+  seatOf,
+  reachableSeat,
+  CAR_HALF,
+  DOOR_REACH,
+} from './vehicle';
 export { spawnAmbient, pulledOver, pickViolator } from './traffic';
 export { allSuspects, asSuspect, targetSuspect, nearestSuspect, suspectAt } from './suspects';
 export type { ExtraReview } from './review';
 export { contradicted, notedFacts, type Story, type StoryFact } from './dialogue/story';
 export { TELL_CUE, type TellKind } from './dialogue/talk';
 export { callLooks, lightSkin, rollLook, type Look } from './looks';
+export {
+  RANKS,
+  SHOWING_UP_XP,
+  baseXp,
+  personnelEntries,
+  rankIndex,
+  reviewXp,
+  xpProgress,
+  type PersonnelEntry,
+  type Rank,
+  type XpProgress,
+} from './career';

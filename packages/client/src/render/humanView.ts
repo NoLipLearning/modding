@@ -1,8 +1,10 @@
+import { buildWorldPistol } from './weaponModels';
+import { buildItem } from './itemModels';
 import * as THREE from 'three';
 import { BODY_SCALE, type Joint, type JointName, type Skeleton } from '@ci/sim';
-import { std } from './materials';
 import type { CharacterRig } from './character';
 import { addHumanDetail } from './humanDetail';
+import { createSculptBody } from './sculpt';
 import { createLife, type LifeInput } from './life';
 
 export type HumanColors = {
@@ -28,16 +30,34 @@ export type HumanView = {
   jolt(t: number, k: number, dx: number, dz: number): void;
   /** Places every joint exactly where a sim skeleton says (used for ragdolls). */
   applySkeleton(skel: Skeleton): void;
-  /** The box body parts (not the gun or phone), hidden when a skinned character takes over. */
+  /** The body parts (sculpted body and extras, not the gun or phone), hidden when a skinned character takes over. */
   bodyMeshes: THREE.Mesh[];
   /** Pivots were moved by something else; `applyPose` must reset them first. */
   markFree(): void;
   /** Swaps in a skinned character (see `render/character.ts`); the box parts are hidden. */
   setCharacter(rig: CharacterRig): void;
-  /** Shows the skinned character (if one was set) or the box body. */
+  /** Shows the skinned character (if one was set) or the sculpted body. */
   useCharacter(on: boolean): void;
-  /** Re-dresses the box body (skin, clothes, hair). */
+  /** Re-dresses the sculpted body (skin, clothes, hair). */
   setLook(c: Omit<HumanColors, 'vest' | 'gloves'>): void;
+  /**
+   * Tears a ragged crater out of the sculpted body part on `pivot`. `local` is in that pivot's space
+   * (the same space `pivots[...]` use), `radius` in world metres. Same seed, same hole.
+   */
+  carve(pivot: JointName, local: THREE.Vector3Like, radius: number, seed: number): void;
+  /** Where a ray (pivot space, rig units) enters and leaves the sculpted part on `pivot`. */
+  probe(
+    pivot: JointName,
+    from: THREE.Vector3Like,
+    dir: THREE.Vector3Like,
+    maxDist: number,
+  ): { enter: THREE.Vector3 | null; exit: THREE.Vector3 | null };
+  /** Mends every wound: the pristine shared geometry comes back. */
+  heal(): void;
+  /** False while a skinned character is on show (wounds then ride as decals instead). */
+  sculptShown(): boolean;
+  /** The colours the body is dressed in now. */
+  look(): HumanColors;
   /** Call once per rendered frame after posing, with the sim (or replay) time. */
   update(t: number): void;
 };
@@ -79,104 +99,37 @@ let made = 0;
 
 export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanView {
   const life = createLife(++made * 7919);
+  let colors = c;
   const root = new THREE.Group();
   root.scale.setScalar(BODY_SCALE); // box rig is authored at 1.96 m; sim skeleton applies the same scale
   parent.add(root);
   const hips = new THREE.Group();
   hips.position.y = 0.97;
   root.add(hips);
-  const mSkin = std(c.skin, 0.62);
-  const mTop = std(c.top, 0.92);
-  const mBot = std(c.bottom, 0.86);
-  const mShoe = std(0x121212, 0.7);
-  const mHair = std(c.hair, 0.95);
   const meshes: THREE.Mesh[] = [];
-  const part = (
-    geo: THREE.BufferGeometry,
-    mat: THREE.Material,
-    p: THREE.Object3D,
-    x: number,
-    y: number,
-    z: number,
-  ) => {
-    const m = new THREE.Mesh(geo, mat);
-    meshes.push(m);
-    m.position.set(x, y, z);
-    m.castShadow = true;
-    m.receiveShadow = true;
-    p.add(m);
-    return m;
-  };
   const group = (p: THREE.Object3D, x: number, y: number, z: number) => {
     const g = new THREE.Group();
     g.position.set(x, y, z);
     p.add(g);
     return g;
   };
-  part(new THREE.BoxGeometry(0.36, 0.22, 0.22), mBot, hips, 0, 0, 0);
   const spine = group(hips, 0, 0.08, 0);
-  part(new THREE.BoxGeometry(0.42, 0.56, 0.25), mTop, spine, 0, 0.3, 0);
-  if (c.vest) part(new THREE.BoxGeometry(0.44, 0.42, 0.28), std(0x121418, 0.8), spine, 0, 0.36, 0);
   const neck = group(spine, 0, 0.6, 0);
-  part(new THREE.CylinderGeometry(0.05, 0.06, 0.1, 8), mSkin, neck, 0, 0.03, 0);
-  const head = part(new THREE.SphereGeometry(0.115, 16, 12), mSkin, neck, 0, 0.17, 0.01);
-  head.scale.set(0.9, 1.1, 1);
-  part(new THREE.SphereGeometry(0.122, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), mHair, neck, 0, 0.19, -0.006);
   const arm = (side: number) => {
     const sh = group(spine, side * 0.26, 0.54, 0);
-    part(new THREE.CylinderGeometry(0.056, 0.05, 0.3, 8), mTop, sh, 0, -0.15, 0);
     const el = group(sh, 0, -0.3, 0);
-    part(new THREE.CylinderGeometry(0.048, 0.04, 0.27, 8), mTop, el, 0, -0.135, 0);
     const hand = group(el, 0, -0.29, 0);
-    part(new THREE.BoxGeometry(0.07, 0.1, 0.04), c.gloves ? mShoe : mSkin, hand, 0, -0.02, 0);
     return { sh, el, hand };
   };
   const L = arm(1);
   const R = arm(-1);
   const leg = (side: number) => {
     const hip = group(hips, side * 0.1, -0.05, 0);
-    part(new THREE.CylinderGeometry(0.075, 0.06, 0.45, 8), mBot, hip, 0, -0.225, 0);
     const knee = group(hip, 0, -0.45, 0);
-    part(new THREE.CylinderGeometry(0.058, 0.045, 0.44, 8), mBot, knee, 0, -0.22, 0);
-    part(new THREE.BoxGeometry(0.1, 0.07, 0.25), mShoe, knee, 0, -0.45, 0.05);
     return { hip, knee };
   };
   const LL = leg(1);
   const RL = leg(-1);
-  meshes.push(
-    ...addHumanDetail(c, {
-      hips,
-      spine,
-      neck,
-      hands: [L.hand, R.hand],
-      shoulders: [L.sh, R.sh],
-      knees: [LL.knee, RL.knee],
-    }),
-  );
-
-  const bodyMeshes = meshes.slice();
-  const gm = std(0x101114, 0.45, 0.6);
-  const gun = group(R.hand, 0, 0, 0);
-  part(new THREE.BoxGeometry(0.03, 0.17, 0.045), gm, gun, 0, -0.1, 0.03);
-  part(new THREE.BoxGeometry(0.028, 0.05, 0.1), gm, gun, 0, -0.02, -0.01);
-  gun.visible = false;
-  const knife = group(R.hand, 0, 0, 0);
-  part(new THREE.BoxGeometry(0.026, 0.11, 0.032), std(0x1a1410, 0.7, 0), knife, 0, -0.07, 0.03);
-  part(new THREE.BoxGeometry(0.004, 0.2, 0.034), std(0xc8ccd2, 0.25, 0.9), knife, 0, -0.225, 0.03);
-  knife.visible = false;
-  const phone = group(R.hand, 0, 0, 0);
-  part(new THREE.BoxGeometry(0.075, 0.15, 0.012), std(0x0a0a0c, 0.3, 0.3), phone, 0, -0.08, 0.035);
-  const scr = part(
-    new THREE.PlaneGeometry(0.066, 0.13),
-    new THREE.MeshStandardMaterial({ color: 0, emissive: 0xaec8ff, emissiveIntensity: 1.6 }),
-    phone,
-    0,
-    -0.08,
-    0.042,
-  );
-  scr.castShadow = false;
-  phone.visible = false;
-
   const pivots: Record<PivotName, THREE.Object3D> = {
     root,
     hips,
@@ -193,6 +146,50 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     hipR: RL.hip,
     kneeR: RL.knee,
   };
+  const sculpt = createSculptBody(c, pivots);
+  meshes.push(...sculpt.meshes);
+  meshes.push(
+    ...addHumanDetail(c, {
+      hips,
+      spine,
+      neck,
+      hands: [L.hand, R.hand],
+      shoulders: [L.sh, R.sh],
+      knees: [LL.knee, RL.knee],
+    }),
+  );
+
+  const bodyMeshes = meshes.slice();
+  const gun = group(R.hand, 0, 0, 0);
+  gun.add(buildWorldPistol());
+  gun.visible = false;
+  const knife = group(R.hand, 0, 0, 0);
+  // The chunky item models, turned to the fist: the knife points down out of the hand, the phone
+  // stands upright with its screen toward the viewer.
+  const knifeModel = buildItem('knife', false);
+  knifeModel.quaternion.setFromRotationMatrix(
+    new THREE.Matrix4().makeBasis(
+      new THREE.Vector3(0, -1, 0),
+      new THREE.Vector3(1, 0, 0),
+      new THREE.Vector3(0, 0, 1),
+    ),
+  );
+  knifeModel.position.set(0, -0.015, 0.03);
+  knife.add(knifeModel);
+  knife.visible = false;
+  const phone = group(R.hand, 0, 0, 0);
+  const phoneModel = buildItem('phone', false);
+  phoneModel.quaternion.setFromRotationMatrix(
+    new THREE.Matrix4().makeBasis(
+      new THREE.Vector3(0, 1, 0),
+      new THREE.Vector3(0, 0, 1),
+      new THREE.Vector3(1, 0, 0),
+    ),
+  );
+  phoneModel.position.set(0, -0.08, 0.035);
+  phone.add(phoneModel);
+  phone.visible = false;
+
   // Rest offsets: applySkeleton moves pivots freely, applyPose puts them back.
   const restPos = new Map<PivotName, THREE.Vector3>();
   for (const [name] of PARENTS) restPos.set(name, pivots[name].position.clone());
@@ -211,7 +208,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
 
   return {
     root,
-    head,
+    head: sculpt.head,
     gun,
     knife,
     phone,
@@ -220,16 +217,29 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     markFree() {
       free = true;
     },
+    carve(pivot, local, radius, seed) {
+      sculpt.carve(pivot, local, radius, seed);
+    },
+    probe(pivot, from, dir, maxDist) {
+      return sculpt.probe(pivot, from, dir, maxDist);
+    },
+    heal() {
+      sculpt.heal();
+    },
+    sculptShown() {
+      return !(character && wantCharacter);
+    },
+    look() {
+      return colors;
+    },
     setCharacter(rig) {
       if (character && character !== rig) character.object.removeFromParent();
       character = rig;
       showCharacter();
     },
     setLook(look) {
-      mSkin.color.setHex(look.skin);
-      mTop.color.setHex(look.top);
-      mBot.color.setHex(look.bottom);
-      mHair.color.setHex(look.hair);
+      colors = { ...colors, ...look };
+      sculpt.setLook(colors);
     },
     useCharacter(on) {
       wantCharacter = on;

@@ -68,6 +68,7 @@ test('a patrol shift: answer a call, run it, and get the shift report with its v
   const rows = page.locator('#shiftCalls li');
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText(back.call!.result!.grade);
+  await expect(rows.first().locator('.newsLine')).not.toBeEmpty();
   await page.screenshot({ path: 'test-results/shift-report.png' });
   await rows.first().getByRole('button', { name: 'Video' }).click();
   await page.waitForFunction(() => window.__ci.mode() === 'video', null, { timeout: 60_000 });

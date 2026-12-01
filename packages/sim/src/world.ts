@@ -21,6 +21,7 @@ import { MOOD_START, updateMood } from './driver/mood';
 import { applyTwists, rollTwists, updateTwists } from './driver/twists';
 import { issueCommand } from './commands';
 import { updateCamOff, updateDispatch, updateMission } from './mission';
+import { updateTutorial } from './tutorial';
 import { driverFire, driverStab, officerFire, updateReload } from './combat';
 import { updateInteractions } from './interactions';
 import { updateStop } from './stop';
@@ -32,6 +33,7 @@ import { updateTraffic, updateWalkers } from './traffic';
 import { createCivilians, updateCivilians } from './civilians/ai';
 import { updateDoors } from './doors';
 import { backupInput, updateBackupArrival } from './backup';
+import { modIntentOdds, modMood, moonLine, partnerQuip, PARTNER } from './modifiers';
 import { updateEms } from './ems';
 import { asSuspect, nearestSuspect, targetSuspect } from './suspects';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
@@ -41,7 +43,7 @@ function rollIntent(world: World): Intent {
   if (mode === 'asHappened') return world.incident.asHappened.intent;
   if (mode !== 'random') return mode;
   const r = world.rng.next();
-  const { fight, comply } = world.incident.intents;
+  const { fight, comply } = modIntentOdds(world.incident.intents, world.opts.mods);
   return r < fight ? 'fight' : r < fight + comply ? 'comply' : 'flee';
 }
 
@@ -59,6 +61,7 @@ export function newOfficer(eq: Equipment, start: Vec3): Officer {
     mags: eq.pistol.mags,
     taser: 1,
     taserSpares: eq.taser.spareCartridges,
+    pepper: eq.pepper.charges,
     aimBlend: 0,
     recoil: 0,
     nextShot: 0,
@@ -237,6 +240,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
       triggersFired: (incident.triggers ?? []).map(() => false),
       flags: [],
       finalized: false,
+      ...(incident.tutorial ? { tut: { step: 0, at: -1, x: 0, z: 0, yaw: 0 } } : {}),
     },
     frames: [],
     twists: [],
@@ -286,7 +290,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   // A driver who stays seated ignores the timer (an explicit exitAt still works).
   if (incident.roles.driver.staysInCar) d.exitAt = 1e9;
   d.firstShot = world.rng.range(0.7, 1.2);
-  d.mood = { ...MOOD_START[d.intent] };
+  d.mood = modMood({ ...MOOD_START[d.intent] }, opts.mods);
   if (incident.roles.driver.startsDown) {
     // A welfare call: he's already on the floor, hurt, and stays there until helped.
     d.state = 'down';
@@ -357,7 +361,7 @@ function createExtras(world: World, at: Parameters<typeof rolePoint>[0]): Driver
               : 'flee';
     d.exitAt = 1e9;
     d.firstShot = rng.range(0.7, 1.2);
-    d.mood = { ...MOOD_START[d.intent] };
+    d.mood = modMood({ ...MOOD_START[d.intent] }, world.opts.mods);
     d.yaw = world.driver.yaw;
     if (beat && !world.incident.roles.driver.onSight) d.beatAt = rng.range(beat.after[0], beat.after[1]);
     return d;
@@ -459,6 +463,16 @@ export function step(world: World, input: PlayerInput): void {
   stepAll(world, [input]);
 }
 
+/** The full moon's dispatch warning and the rookie partner's remarks, on a call. */
+function updateModLines(world: World): void {
+  const mods = world.opts.mods;
+  if (!mods?.length) return;
+  const moon = moonLine(mods, world.seed, world.t, DT);
+  if (moon) world.events.push({ t: world.t, type: 'radio', text: moon });
+  const quip = partnerQuip(mods, world.seed, world.t, DT, 41);
+  if (quip) world.events.push({ t: world.t, type: 'radio', text: quip, from: PARTNER.toUpperCase() });
+}
+
 /**
  * One tick with every officer's input (same order as `world.officers`; a missing input stands
  * still). Each officer moves and acts in turn, then the suspect and bystanders react to whoever
@@ -486,6 +500,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       asSuspect(world, nearestSuspect(world), () => updateInteractions(world, input));
     });
   });
+  updateTutorial(world, inputs[0]);
   updateTraffic(world);
   updateCars(world);
   updateWalkers(world);
@@ -497,6 +512,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   }
   updateDispatch(world);
   updateCamOff(world);
+  updateModLines(world);
   asOfficer(
     world,
     focusOfficer(world),

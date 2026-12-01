@@ -7,7 +7,9 @@ import { LINES, linesOf, type LineSet } from '../src/driver/lines';
 const dir = new URL('../../../content/incidents/', import.meta.url);
 const incidents = readdirSync(dir)
   .filter((f) => f.endsWith('.json'))
-  .map((f) => IncidentSchema.parse(JSON.parse(readFileSync(new URL(f, dir), 'utf8'))));
+  .map((f) => IncidentSchema.parse(JSON.parse(readFileSync(new URL(f, dir), 'utf8'))))
+  // The ride-along tutorial is a scripted copy of the traffic stop with an honest driver.
+  .filter((i) => !i.tutorial);
 const others = incidents.filter((i) => i.id !== 'traffic-stop');
 const keys = Object.keys(LINES) as LineSet[];
 const trafficLines = new Set<string>(Object.values(LINES).flat());

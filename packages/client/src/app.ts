@@ -1,26 +1,37 @@
+import { buildItemSet } from './render/itemModels';
 import * as THREE from 'three';
 import {
   addOfficer,
   computeReview,
   createShift,
   createWorld,
+  dailyMods,
+  dailySeed,
+  MODIFIERS,
   shiftWorld,
   newCar,
   spawnAmbient,
   toRecording,
+  type ModId,
   type Recording,
   type Review,
   type Shift,
   type World,
 } from '@ci/sim';
-import { CATALOG, EQUIPMENT, incidentById, levelById, RAGDOLL_STYLES } from './content';
-import { createRenderer, shadowMapSize } from './render/renderer';
+import { EQUIPMENT, incidentById, levelById, PLAY_INCIDENTS, RAGDOLL_STYLES, RIDE_ALONG_ID } from './content';
+import { createRenderer } from './render/renderer';
 import { createWorldViews } from './views';
 import type { HumanView } from './render/humanView';
 import { bindMenu } from './ui/menu';
 import { bindPause } from './ui/pause';
-import { hideReview, showReview, type BestNote } from './ui/review';
+import { hideReview, revealReview, showReview, type BestNote } from './ui/review';
+import { copyText, createClipPanel } from './ui/clipUi';
+import { clipUnsupported } from './video/clipEncoder';
+import { downloadBlob } from './video/export';
 import { showShiftReport } from './ui/shiftReport';
+import { bindDailyPanel, bindMutators, hideShiftCard, showShiftCard } from './ui/daily';
+import { todayUtc } from './daily';
+import { lookFor } from './render/style';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { mountEditor } from './editor/mount';
 import { installDebugApi, type DebugHost, type StartOpts } from './debugApi';
@@ -29,10 +40,31 @@ import { createPlay } from './play';
 import { audioLog, initAudio, sceneLevels, setScene, setVolumes } from './audio/sfx';
 import { clipStats } from './audio/clips';
 import { sampleStats } from './audio/samples';
-import { createPerfGovernor, FRAME_BUDGET_MS } from './perf';
-import { careerText, loadSave, recordRun, recordShift, writeSave } from './saves';
+import { createPerfGovernor, createProbe, FRAME_BUDGET_MS, presetFromProbe } from './perf';
+import {
+  beginDaily,
+  careerText,
+  hintUses,
+  loadSave,
+  recordRun,
+  recordShift,
+  rideAlongDone,
+  shiftBonuses,
+  type DailyRun,
+  withTutorial,
+  writeSave,
+} from './saves';
+import type { HintId } from './hud/hints';
 import { bindSaveTools } from './ui/saveTools';
-import type { Quality } from './quality';
+import { bindCareer } from './ui/career';
+import type { XpShown } from './ui/xp';
+import { setLivery } from './render/car';
+import { setSleeveColor } from './render/weaponModels';
+import { setRankNow, uniformOf, wearable } from './cosmetics';
+import { headlineFor, rankIndex, xpProgress } from '@ci/sim';
+import { pickBestMoment } from '@ci/director';
+import { presetKey, QUALITY, type QualityPreset } from './quality';
+import { setSculptQuality } from './render/sculpt';
 import { stopSpeech } from './audio/speech';
 import { createVideoPlayer } from './video/player';
 import { createCoop } from './net/coop';
@@ -43,12 +75,20 @@ import { bindCoopPanel } from './ui/coopPanel';
 /** Where a rendered body stands and whether it is on show (test hook). */
 const onShow = (h: HumanView) => ({ visible: h.root.visible, x: h.root.position.x, z: h.root.position.z });
 
-export type Mode = 'menu' | 'play' | 'review' | 'video';
+export type Mode = 'menu' | 'play' | 'review' | 'video' | 'clip';
 
 export function createApp(screen: HTMLCanvasElement) {
   const settings: Settings = loadSettings();
-  const governor = createPerfGovernor(settings.quality === 'auto' ? 'medium' : settings.quality);
-  const preset = (): Quality => (settings.quality === 'auto' ? governor.quality : settings.quality);
+  const governor = createPerfGovernor(
+    settings.quality === 'auto' || settings.quality === 'custom' ? 'medium' : settings.quality,
+  );
+  /** The graphics in force: a preset, the governor's pick (Auto) or the player's own mix (Custom). */
+  const preset = (): QualityPreset =>
+    settings.quality === 'custom'
+      ? settings.custom
+      : QUALITY[settings.quality === 'auto' ? governor.quality : settings.quality];
+  // Sculpted bodies are meshed once at a grid size; low detail uses a coarser one (for bodies made from now on).
+  setSculptQuality(preset().sculpt);
   const renderer = createRenderer(screen, preset());
   /** The selected call and its level. */
   const mission = () => {
@@ -56,16 +96,44 @@ export function createApp(screen: HTMLCanvasElement) {
     return { incident, level: levelById(incident.level) };
   };
   const views = createWorldViews(mission().level, renderer.gl.capabilities.getMaxAnisotropy());
-  const play = createPlay({ views, renderer, settings, screen });
-  let shownPreset: Quality | null = null;
-  const applyPreset = (q: Quality) => {
-    if (q === shownPreset) return;
-    shownPreset = q;
+  const play = createPlay({
+    views,
+    renderer,
+    settings,
+    screen,
+    hints: {
+      enabled: () => settings.hints,
+      uses: (id: HintId) => hintUses(save, id),
+      use: (id: HintId) => {
+        save = withTutorial(save, `hint.${id}`, hintUses(save, id) + 1);
+        writeSave(save);
+      },
+    },
+  });
+  let shownPreset: string | null = null;
+  const applyPreset = (q: QualityPreset) => {
+    const key = presetKey(q);
+    if (key === shownPreset) return;
+    shownPreset = key;
+    setSculptQuality(q.sculpt);
     renderer.setQuality(q);
-    views.level.setShadowMapSize(shadowMapSize(q));
+    views.level.setShadowMapSize(q.shadowMap);
+  };
+  /** Auto's first guess comes from timing a few menu frames; set again each time Auto is picked. */
+  let probe = createProbe();
+  let wasAuto = settings.quality === 'auto';
+  const gpuName = () => {
+    const gl = renderer.gl.getContext();
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    return info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
   };
   const applyQuality = () => {
-    if (settings.quality !== 'auto') governor.reset(settings.quality);
+    if (settings.quality !== 'auto' && settings.quality !== 'custom') governor.reset(settings.quality);
+    if (settings.quality === 'auto' && !wasAuto) {
+      probe = createProbe();
+      governor.reset('medium');
+    }
+    wasAuto = settings.quality === 'auto';
     applyPreset(preset());
     views.useCharacterModels(settings.bodies === 'models');
     setVolumes({
@@ -78,12 +146,46 @@ export function createApp(screen: HTMLCanvasElement) {
   };
   let save = loadSave();
   const career = document.getElementById('careerLine');
+  /** Dresses the officer, sleeves and patrol car in what the player picked and has unlocked. */
+  const applyCosmetics = () => {
+    const rank = xpProgress(save.career.xp).rank;
+    setRankNow(rank);
+    const w = wearable(save.cosmetics, rank);
+    const u = uniformOf(w.uniform);
+    setLivery(w.livery);
+    setSleeveColor(u.sleeve);
+    views.setUniform(u.top, u.bottom);
+  };
+  let careerUi: { refresh(): void } | null = null;
+  const refreshDaily = bindDailyPanel(document.getElementById('dailyPanel')!, {
+    start: () => startShift({ daily: todayUtc() }),
+  });
+  const syncMutators = bindMutators(
+    document.getElementById('mutatorList')!,
+    () => settings.mutators,
+    (mods) => {
+      settings.mutators = mods;
+      saveSettings(settings);
+    },
+    MODIFIERS,
+  );
   const showCareer = () => {
+    applyCosmetics();
+    careerUi?.refresh();
+    refreshDaily(save);
     if (!career) return;
     career.hidden = save.career.calls === 0;
     career.textContent = careerText(save, mission().incident.id);
   };
   showCareer();
+  careerUi = bindCareer(
+    () => save,
+    (kind, id) => {
+      save = { ...save, cosmetics: { ...save.cosmetics, [kind]: id } };
+      writeSave(save);
+      showCareer();
+    },
+  );
   bindSaveTools(
     () => save,
     (s) => {
@@ -100,11 +202,12 @@ export function createApp(screen: HTMLCanvasElement) {
     gore: play.gore,
     screen,
     faceBlur: () => settings.faceBlur,
+    onShare: (r) => void shareClip(r),
     onExit: () => {
       mode = 'review';
       setScene('quiet');
-      if (lastShift) showShiftReport(lastShift, shiftHandlers);
-      else if (lastReview) showReview(lastReview, reviewHandlers, bestNote);
+      if (lastShift) showShiftReport(lastShift, shiftHandlers, lastGain, lastDaily);
+      else if (lastReview) showReview(lastReview, reviewHandlers, bestNote, lastGain);
     },
   });
   let lastWorld: World | null = null;
@@ -112,10 +215,21 @@ export function createApp(screen: HTMLCanvasElement) {
   let lastShift: Shift | null = null;
   let lastReview: Review | null = null;
   let bestNote: BestNote | undefined;
+  /** The XP the call or shift just finished paid (none for the ride-along). */
+  let lastGain: XpShown | undefined;
+
+  /** The ride-along tutorial: the sergeant's scripted call, with a compliant driver and no twists. */
+  const startRideAlong = () => start({ mission: RIDE_ALONG_ID, driverMode: 'comply', twists: 'none' });
+  /** Done or skipped: the title screen stops pushing it. */
+  const markRideAlong = () => {
+    save = withTutorial(save, 'rideAlong', true);
+    writeSave(save);
+    menu.setRideAlongDone(true);
+  };
 
   const menu = bindMenu(
     settings,
-    CATALOG.incidents,
+    PLAY_INCIDENTS,
     () => {
       saveSettings(settings);
       applyQuality();
@@ -124,7 +238,12 @@ export function createApp(screen: HTMLCanvasElement) {
     },
     () => start({}),
     (id) => start({ mission: id }),
+    startRideAlong,
+    { current: preset },
   );
+  menu.setRideAlongDone(rideAlongDone(save));
+  document.getElementById('shiftNavBtn')?.addEventListener('click', syncMutators);
+  syncMutators();
 
   // Browsers start sound only from a click or key press: the first one on the title screen
   // starts the menu music.
@@ -138,6 +257,11 @@ export function createApp(screen: HTMLCanvasElement) {
 
   /** How the solo call or shift under way was started (seed included), so Restart can run it again. */
   let lastRun: StartOpts = {};
+  /** The same run with a new seed (a Daily Shift keeps the day's own, and plays as practice). */
+  const freshSeed = (o: StartOpts): StartOpts => {
+    const { seed: _old, ...rest } = o;
+    return rest;
+  };
   const withSeed = (o: StartOpts): StartOpts => ({
     ...o,
     seed: o.seed ?? Math.floor(Math.random() * 2 ** 31),
@@ -151,7 +275,14 @@ export function createApp(screen: HTMLCanvasElement) {
     },
     {
       resume: () => play.input.resume(),
-      restart: () => start(lastRun),
+      restart: (sameSeed) => start(sameSeed ? lastRun : freshSeed(lastRun)),
+      skip: () => {
+        markRideAlong();
+        pauseUi.hide();
+        play.stop();
+        stopSpeech();
+        toMenu();
+      },
       quit: () => {
         pauseUi.hide();
         play.stop();
@@ -176,7 +307,7 @@ export function createApp(screen: HTMLCanvasElement) {
     hideReview();
     o = withSeed(o);
     lastRun = o;
-    if (o.shift) return startShift(o);
+    if (o.shift || o.daily) return startShift(o);
     const driverMode = o.driverMode ?? settings.driver;
     let { incident, level } = mission();
     if (o.mission) {
@@ -192,7 +323,7 @@ export function createApp(screen: HTMLCanvasElement) {
       incident = { ...incident, site: { kind }, roles: { ...incident.roles, driver } };
     }
     if (o.civilians) incident = { ...incident, civilians: o.civilians };
-    views.setLevel(level);
+    views.setLook(null);
     const world = createWorld(level, incident, {
       seed: o.seed!,
       driverMode,
@@ -221,43 +352,108 @@ export function createApp(screen: HTMLCanvasElement) {
     initAudio();
     hideReview();
     const level = levelById('neighborhood');
-    lastRun = { ...withSeed(o), shift: o.shift ?? {} };
+    // The Daily Shift: today's seed and today's two modifiers, the same for everyone. The first
+    // start of the UTC day is the official attempt (marked in the save now, so quitting does not
+    // buy a second go); any later one is practice.
+    let seed = o.seed;
+    let mods: ModId[] = o.mods ?? settings.mutators;
+    dailyRun = null;
+    if (o.daily) {
+      seed = dailySeed(o.daily);
+      mods = dailyMods(o.daily);
+      const began = beginDaily(save, o.daily, mods, Date.now());
+      if (began.save !== save) {
+        save = began.save;
+        writeSave(save);
+        showCareer();
+      }
+      dailyRun = { date: o.daily, official: began.official };
+    }
+    lastRun = { ...withSeed({ ...o, ...(seed !== undefined ? { seed } : {}) }), shift: o.shift ?? {}, mods };
     const shift = createShift(level, {
       seed: lastRun.seed!,
-      incidents: CATALOG.incidents,
+      incidents: PLAY_INCIDENTS,
       ...(o.shift?.length ? { length: o.shift.length } : {}),
       driverMode: o.driverMode ?? settings.driver,
       twists: o.twists ?? 'random',
       ragdoll: RAGDOLL_STYLES[settings.ragdoll],
       equipment: EQUIPMENT,
+      ...(mods.length ? { mods } : {}),
+      ...(o.daily ? { daily: o.daily } : {}),
     });
+    views.setLook(lookFor(mods));
     views.setLevel(shift.patrol.level);
     renderer.resetExposure();
     play.startShift(shift);
     mode = 'play';
     setScene('world');
     menu.hide();
+    if (o.daily)
+      showShiftCard(
+        `Daily shift · ${o.daily} · ${dailyRun!.official ? 'official run' : 'practice run'}`,
+        'Two modifiers. No refunds.',
+        dailyRun!.official
+          ? 'One official run a day. Make it count, or at least make it look like you tried.'
+          : "Practice run: it never replaces today's official result.",
+        mods,
+      );
+    else
+      showShiftCard(
+        'Mutators on',
+        'Your rules. Your fault.',
+        'Switched on in the Patrol Shift menu. Not part of the Daily.',
+        mods,
+      );
   }
+  /** The Daily Shift being played (solo), if any. */
+  let dailyRun: DailyRun | null = null;
 
   /** The shift is over: save each call it ran, and show the report. */
   function finishShift(shift: Shift): void {
     play.stop();
     stopSpeech();
-    save = recordShift(save, shift, Date.now());
+    hideShiftCard();
+    const xpBefore = save.career.xp;
+    const run = shift.opts.daily ? dailyRun : null;
+    save = recordShift(save, shift, Date.now(), run ?? undefined);
     writeSave(save);
     showCareer();
     lastShift = shift;
+    const xp = save.career.xp - xpBefore;
+    const bonuses = shiftBonuses(shift, run ?? undefined);
+    const extra = bonuses.reduce((a, [, p]) => a + p, 0);
+    lastGain = {
+      xp,
+      parts: [['Calls', xp - extra], ...bonuses],
+      from: rankIndex(xpBefore),
+      to: rankIndex(save.career.xp),
+      total: save.career.xp,
+    };
+    const rec = save.shifts[0]!;
+    lastDaily = run
+      ? {
+          rec: { date: run.date, mods: shift.opts.mods ?? [], grades: rec.grades, score: rec.score },
+          practice: !run.official,
+        }
+      : undefined;
     mode = 'review';
     setScene('quiet');
-    showShiftReport(shift, shiftHandlers);
+    showShiftReport(shift, shiftHandlers, lastGain, lastDaily);
   }
+  /** The share line's facts for the shift just finished, when it was a Daily Shift. */
+  let lastDaily: Parameters<typeof showShiftReport>[3];
   const shiftHandlers = {
     watch: (n: number) => {
       const rec = lastShift?.calls.find((x) => x.n === n)?.recording;
       if (rec) showVideo(rec, computeReview(rec));
     },
     // After a co-op shift the host starts another for everyone; the others wait for that.
-    again: () => (!coop.shift ? startShift() : coop.isHost ? coop.start(coop.mission!) : toMenu()),
+    again: () =>
+      !coop.shift ? startShift(freshSeed(lastRun)) : coop.isHost ? coop.start(coop.mission!) : toMenu(),
+    // The Daily has only the day's seed (its "again" is the practice run), and a co-op shift is the host's.
+    get sameSeed() {
+      return coop.shift || lastRun.daily ? null : () => startShift(lastRun);
+    },
     menu: toMenu,
   };
   document.getElementById('shiftBtn')?.addEventListener('click', () => startShift());
@@ -267,6 +463,11 @@ export function createApp(screen: HTMLCanvasElement) {
     hideReview();
     stopSpeech();
     mode = 'menu';
+    hideShiftCard();
+    views.setLook(null);
+    // The title screen's camera is placed for the picked call's own level, not for the map the last
+    // call or shift left on show (the same backdrop every time).
+    views.setLevel(mission().level);
     setScene('menu');
     if (editing.backFromCall()) return;
     const inRoom = coop.status === 'lobby' || coop.status === 'playing' || coop.status === 'ended';
@@ -279,6 +480,16 @@ export function createApp(screen: HTMLCanvasElement) {
     lastWorld = world;
     lastShift = null;
     lastReview = computeReview(toRecording(world));
+    if (world.incident.tutorial) {
+      // The ride-along is practice: it doesn't count toward the career or best grades.
+      markRideAlong();
+      bestNote = undefined;
+      lastGain = undefined;
+      mode = 'review';
+      setScene('quiet');
+      showReview(lastReview, reviewHandlers, bestNote);
+      return;
+    }
     const prevBest = save.career.best[world.incident.id];
     const rec = recordRun(
       save,
@@ -298,9 +509,10 @@ export function createApp(screen: HTMLCanvasElement) {
       prev: prevBest ? { grade: prevBest.grade, score: prevBest.score } : null,
       newBest: rec.newBest,
     };
+    lastGain = rec.gain ?? undefined;
     mode = 'review';
     setScene('quiet');
-    showReview(lastReview, reviewHandlers, bestNote);
+    showReview(lastReview, reviewHandlers, bestNote, lastGain);
   }
 
   function showVideo(rec: Recording, r: Review, me = 0): void {
@@ -317,12 +529,104 @@ export function createApp(screen: HTMLCanvasElement) {
     watch,
     // After a co-op call the host runs it again for everyone; the others wait for that.
     again: () => {
-      if (!coop.world) return start({});
+      if (!coop.world) return start(freshSeed(lastRun));
       if (coop.isHost) coop.start(coopPick());
       else toMenu();
     },
+    get sameSeed() {
+      return coop.world ? null : () => start(lastRun);
+    },
     menu: toMenu,
+    share: () => void shareClip(),
+    copyHeadline: () => {
+      if (lastReview) void copyText(headlineText(lastReview));
+    },
   };
+  const headlineText = (r: Review) => {
+    const h = headlineFor(r);
+    return `${h.headline}\n${h.sub}\n— ${h.paper}`;
+  };
+
+  /** Share clip: render the best moment (or a marked range from the video) off-screen and download it. */
+  const clipPanel = createClipPanel();
+  let clipRun: AbortController | null = null;
+  /** Tests only: cap the clip's footage to this many seconds. */
+  let testClipMax = 0;
+  async function shareClip(range?: { start: number; end: number }): Promise<void> {
+    if (clipRun || (mode !== 'review' && mode !== 'video') || !lastWorld || !lastReview) return;
+    const from = mode;
+    const review = lastReview;
+    const rec = toRecording(lastWorld);
+    const back = () => {
+      clipPanel.hide();
+      clipRun = null;
+      if (from === 'review') {
+        mode = 'review';
+        setScene('quiet');
+        revealReview();
+      } else {
+        mode = 'video';
+        video.chrome(true);
+      }
+    };
+    const bad = clipUnsupported(screen);
+    mode = 'clip';
+    if (from === 'review') hideReview();
+    else video.chrome(false);
+    if (bad) {
+      clipPanel.done(bad, false, back);
+      return;
+    }
+    const moment = range ?? pickBestMoment(rec);
+    const { start } = moment;
+    let { end } = moment;
+    if (end - start < 2) end = Math.min(rec.duration, start + 8);
+    if (end - start > 30) end = start + 30;
+    if (testClipMax) end = Math.min(end, start + testClipMax);
+    if (from === 'review') video.start(rec, review, play.coop?.me ?? 0, true);
+    const ctl = (clipRun = new AbortController());
+    const cancel = () => ctl.abort();
+    clipPanel.progress(0, cancel);
+    try {
+      const res = await video.makeClip(
+        { start, end },
+        { signal: ctl.signal, onProgress: (p) => clipPanel.progress(p, cancel) },
+      );
+      const name = `critical-incident-${rec.incidentId}-clip.${res.ext}`;
+      const ok = downloadBlob(res.blob, name);
+      const mb = (res.blob.size / 1e6).toFixed(1);
+      clipPanel.done(
+        ok
+          ? `Saved ${name} (${res.seconds.toFixed(0)} s, ${mb} MB). Post it anywhere.`
+          : 'The browser would not start the download. Try again, or allow downloads for this page.',
+        ok,
+        back,
+        () => void copyText(headlineText(review)),
+      );
+      clipRun = null;
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return back();
+      clipRun = null;
+      clipPanel.done(`Could not make the clip: ${e instanceof Error ? e.message : String(e)}`, false, back);
+    }
+  }
+  // R on the review or shift report: run it again (Shift+R: the same seed).
+  addEventListener('keydown', (e) => {
+    if (e.code !== 'KeyR' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (mode !== 'review' || document.getElementById('review')!.hidden) return;
+    if ((e.target as HTMLElement | null)?.closest?.('input, textarea, select')) return;
+    e.preventDefault();
+    const h = lastShift ? shiftHandlers : reviewHandlers;
+    if (e.shiftKey) h.sameSeed?.();
+    else h.again();
+  });
+  addEventListener('keydown', (e) => {
+    if (e.code !== 'KeyC' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (mode !== 'review' || document.getElementById('review')!.hidden) return;
+    if ((e.target as HTMLElement | null)?.closest?.('input, textarea, select')) return;
+    e.preventDefault();
+    void shareClip();
+  });
 
   // Co-op: the server steps the call, this page plays its copy as one of the officers.
   const coopHud = document.getElementById('coopHud')!;
@@ -360,6 +664,7 @@ export function createApp(screen: HTMLCanvasElement) {
     initAudio();
     hideReview();
     if (mode === 'video') video.exit();
+    views.setLook(lookFor(shift?.opts.mods));
     views.setLevel(world.level);
     renderer.resetExposure();
     if (shift) play.startShift(shift, coop);
@@ -369,6 +674,13 @@ export function createApp(screen: HTMLCanvasElement) {
     setScene('world');
     menu.hide();
     panel.status(`On the ${shift ? 'shift' : 'call'} as ${coop.names[me] ?? 'an officer'}.`);
+    if (shift?.opts.mods?.length)
+      showShiftCard(
+        'Mutators on',
+        'Your rules. Your fault.',
+        "The host's shift, the host's mutators.",
+        shift.opts.mods,
+      );
   }
   const voice = createVoice(coop, () => play.world);
   const panel = bindCoopPanel(coop, settings, {
@@ -377,7 +689,8 @@ export function createApp(screen: HTMLCanvasElement) {
     host: (name) => coop.host(name, coopPick()),
     join: (code, name) => coop.join(code, name),
     start: () => coop.start(coopPick()),
-    startShift: () => coop.start({ ...coopPick(), shift: {} }),
+    startShift: () =>
+      coop.start({ ...coopPick(), shift: settings.mutators.length ? { mods: settings.mutators } : {} }),
     leave: leaveRoom,
     save: () => saveSettings(settings),
   });
@@ -388,7 +701,7 @@ export function createApp(screen: HTMLCanvasElement) {
     lastNow = now;
     if (settings.quality === 'auto' && (mode === 'play' || mode === 'video')) {
       const q = governor.frame(ms);
-      if (q) applyPreset(q);
+      if (q) applyPreset(QUALITY[q]);
     }
     if (mode === 'play') {
       if (play.frame(dt)) {
@@ -399,7 +712,14 @@ export function createApp(screen: HTMLCanvasElement) {
         if (play.input.paused) {
           // Nothing of the line being spoken should hang on, or leave the radio turned down.
           stopSpeech();
-          pauseUi.show({ coop: !!play.coop, shift: !!play.shift });
+          pauseUi.show({
+            coop: !!play.coop,
+            shift: !!play.shift,
+            tutorial: !!play.world?.incident.tutorial,
+            ...(play.shift?.opts.daily && dailyRun
+              ? { daily: dailyRun.official ? ('official' as const) : ('practice' as const) }
+              : {}),
+          });
         } else pauseUi.hide();
       }
       if (play.coop && coop.status !== 'closed') {
@@ -410,6 +730,7 @@ export function createApp(screen: HTMLCanvasElement) {
     }
     coopHud.hidden = true;
     if (pauseUi.visible) pauseUi.hide();
+    if (mode === 'clip') return;
     if (mode === 'video') {
       video.tick(dt);
       video.render(dt);
@@ -425,12 +746,26 @@ export function createApp(screen: HTMLCanvasElement) {
     cam.position.set(from.x + Math.sin(t * 0.07) * 1.5, from.y, from.z + Math.sin(t * 0.05) * 1.2);
     cam.lookAt(to.x, to.y || 1, to.z);
     views.flashes.update(dt);
+    // Nothing is held out in front of the title screen, and the chest light stays off.
+    play.chest.set(0, 0, 0, 0, 0, false);
+    play.chest.camOff(0, 0, 0);
+    const probing = settings.quality === 'auto' && !probe.done;
+    const t0 = probing ? performance.now() : 0;
     renderer.render(
       views.scene,
       cam,
       { damage: 0, angVel: 0, rollShutter: 0, flash: 0, recon: false, fade: 0 },
       dt,
     );
+    if (probing) {
+      renderer.gl.getContext().finish();
+      const work = probe.feed(performance.now() - t0);
+      if (work !== null) {
+        const q = presetFromProbe(work, gpuName());
+        governor.reset(q);
+        applyPreset(preset());
+      }
+    }
   }
 
   const host: DebugHost = {
@@ -453,10 +788,18 @@ export function createApp(screen: HTMLCanvasElement) {
       /** Which sound scene is on, and the ambience and menu music levels. */
       soundScene: () => sceneLevels(),
       clips: () => clipStats(),
+      /** Test only: cap a share clip's footage to this many seconds (0 = no cap). */
+      clipMax: (seconds: number) => (testClipMax = seconds),
       sounds: () => sampleStats(),
       perf: () => ({ avgMs: governor.avgMs, quality: shownPreset }),
       /** Shader programs built so far: a jump mid-call means a frame stalled to compile. */
       programs: () => renderer.gl.info.programs?.length ?? 0,
+      /** Test only: lays out every item model (phone, knife, bottle, wallet, cuffs...) at (x, y, z). */
+      showItems: (x: number, y: number, z: number) => {
+        const set = buildItemSet();
+        set.position.set(x, y, z);
+        views.level.root.add(set);
+      },
       save: () => save,
       video: () => video.info(),
       /** The Patrol Shift under way (or just finished), if any. */
@@ -490,6 +833,20 @@ export function createApp(screen: HTMLCanvasElement) {
       viewTeammates: () => views.teammates.map((h) => h && onShow(h)),
       editor: editing.editor,
       toMenu,
+      /** The key hint on screen, and what the use outline is on (ids), for tests. */
+      hint: () => play.hint,
+      useTarget: () => (play.useTarget ? { kind: play.useTarget.kind, id: play.useTarget.id } : null),
+      /** Starts the ride-along tutorial, as the title screen's button does. */
+      rideAlong: startRideAlong,
+      /** Tutorial step now: its id and number, or null. */
+      tutorial: () => {
+        const w = play.world;
+        const t = w?.mission.tut;
+        const s = w?.incident.tutorial?.[t?.step ?? -1];
+        return s ? { id: s.id, n: t!.step } : null;
+      },
+      /** Captions showing now: who is speaking and what (test hook). */
+      captions: () => play.liveCaptions(),
       /** Which menu screen is up (null while the menu is hidden). */
       menuScreen: () => (menu.visible ? menu.screen : null),
       videoAdvance: (seconds: number) => {
@@ -502,6 +859,8 @@ export function createApp(screen: HTMLCanvasElement) {
   return {
     frame,
     host,
+    /** Resolves once the title screen's shaders are built (or the browser gave up on doing it ahead). */
+    ready: renderer.prewarm(views.scene, views.camera).catch(() => undefined),
     get lastWorld() {
       return lastWorld;
     },

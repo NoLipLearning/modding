@@ -95,7 +95,17 @@
       "Please... could I have some water?",
       "I've been calling for help.",
       "Is somebody there?",
-      "I don't want to be a bother."
+      "I don't want to be a bother.",
+      "Is it Tuesday? It feels like a Tuesday.",
+      "I've been talking to the radio. It talks back, sometimes.",
+      "My cat is on strike. She wants a raise.",
+      "I fell, but gracefully. Like a swan. A swan with a hip.",
+      "The remote is somewhere. It's always somewhere.",
+      "I called the pharmacy. It's a long hold. I'm still holding.",
+      "I do have a phone. It's in the other room. I'm in this one.",
+      "Danny usually brings soup. Do you have soup?",
+      "I'm not a bother. I'm a very pleasant resident.",
+      "The neighbor is nice. She just worries like it's a sport."
     ],
     "gunOut": [
       "Oh! Oh my. Please don't.",
@@ -105,7 +115,9 @@
     "reach": [
       "I'm just... getting my glasses.",
       "Let me find my glasses.",
-      "My pills are on the table."
+      "My pills are on the table.",
+      "My other glasses. The ones for finding the glasses.",
+      "Hold on. My crossword. I need to finish it."
     ],
     "recording": [
       "Is that a camera? Am I on television?",
@@ -115,12 +127,16 @@
     "stall": [
       "I can't get up. My hip...",
       "Give me a moment, dear.",
-      "Don't rush me, please."
+      "Don't rush me, please.",
+      "Let me find my slippers. I can't be seen without my slippers.",
+      "Wait. Is it the good police or the other kind?"
     ],
     "yelled": [
       "No need to shout, dear. I can hear you.",
       "I'm a little hard of hearing, but not that bad.",
-      "Please, softer."
+      "Please, softer.",
+      "I'm old, dear, not underwater.",
+      "My hearing aids are in the drawer. Please don't shout at the drawer."
     ],
     "calmOk": [
       "I'm alright. Just a bit shaky.",
@@ -142,7 +158,9 @@
     "explainNo": [
       "I don't need anyone fussing over me.",
       "I'm not going to any hospital.",
-      "My daughter worries too much."
+      "My daughter worries too much.",
+      "A welfare check? How about a welfare check on the neighbor?",
+      "I'm perfectly fine. I just fell down for a while."
     ]
   },
   "talk": [
@@ -170,7 +188,10 @@
         "You can't just come in here!",
         "What's going on? Who called you?",
         "Grandpa's fine, I was just checking on him!",
-        "I've had a few, okay? But I live here too."
+        "I've had a few, okay? But I live here too.",
+        "Gran, you didn't call? I told you to call. Did you eat?",
+        "Please don't take her phone. It's got her whole life on it. And all those games.",
+        "She falls every Tuesday. It's basically her cardio."
       ],
       "look": {
         "skin": 13404770,
@@ -328,7 +349,31 @@
       ]
     }
   ],
-  "grading": {"procedure":{"explain":false,"weapons":false,"search":false},"wording":{"resolved":"Got him medical help without force"},"goodEndings":["aided","ems"],"extras":[{"event":"cmd","where":{"id":"ems"},"absent":true,"text":"Never called E.M.S.","pts":-10}]},
+  "grading": {
+    "procedure": {
+      "explain": false,
+      "weapons": false,
+      "search": false
+    },
+    "wording": {
+      "resolved": "Got him medical help without force"
+    },
+    "goodEndings": [
+      "aided",
+      "ems"
+    ],
+    "extras": [
+      {
+        "event": "cmd",
+        "where": {
+          "id": "ems"
+        },
+        "absent": true,
+        "text": "Never called E.M.S.",
+        "pts": -10
+      }
+    ]
+  },
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 25th, at approximately 9:36 p.m., an officer responded to a welfare check at the Alder Court apartments. A neighbor had not seen the elderly resident of apartment 3B in two days. The following video was captured by the officer's body-worn camera.",
   "place": "12 Alder Court"
 }

@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { buildPlan, skipAt, slowExtra, speedAt, type Freeze, type VideoPlan } from '@ci/director';
-import { callLooks, POSES, type Frame, type Recording, type Review } from '@ci/sim';
+import { callLooks, headlineFor, POSES, type Frame, type Recording, type Review } from '@ci/sim';
 import { siteLevel, type SimEvent } from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
 import { say, stopSpeech } from '../audio/speech';
-import { setListener, sfx } from '../audio/sfx';
+import { setListener, setSilenced, sfx } from '../audio/sfx';
 import { incidentById, levelById } from '../content';
 import { speakerName, type Caption } from '../hud/draw';
 import type { GameRenderer } from '../render/renderer';
@@ -17,6 +17,8 @@ import { frameAt, frameIndex } from './frames';
 import { drawVideoOverlay, FACE_OBSCURED } from './overlay';
 import { canExport, createExporter } from './export';
 import { createCutaway } from './cutaway';
+import { createClipEncoder } from './clipEncoder';
+import { drawClipEnd, drawClipTitle, END_S, TITLE_S } from './clipCards';
 
 export type VideoDeps = {
   views: WorldViews;
@@ -27,7 +29,25 @@ export type VideoDeps = {
   /** Blur the suspect's face in the incident video (off unless the player turns it on). */
   faceBlur(): boolean;
   onExit(): void;
+  /** The viewer asked to share the marked range (call seconds) as a clip. */
+  onShare(range: { start: number; end: number }): void;
 };
+export type ClipOptions = {
+  /** Frames per second of the clip (default 30). */
+  fps?: number;
+  signal?: AbortSignal;
+  /** Called after every frame with 0..1. */
+  onProgress?(p: number): void;
+};
+export type ClipResult = { blob: Blob; ext: string; seconds: number };
+export const CLIP_FPS = 30;
+/** Lets the page paint and handle clicks between frames, without the throttling timers get in a background tab. */
+const yieldToUi = () =>
+  new Promise<void>((resolve) => {
+    const c = new MessageChannel();
+    c.port1.onmessage = () => resolve();
+    c.port2.postMessage(0);
+  });
 type Phase = 'intro' | 'dispatch' | 'play' | 'outro';
 const STEP = 1 / 30;
 /** Points on a body (offset x, height, offset z) the 3D reconstruction keeps in clear view. */
@@ -71,6 +91,10 @@ export function createVideoPlayer(d: VideoDeps) {
   let lastHit = -99;
   let flash = 0;
   let active = false;
+  /** Rendering a share clip: steady 1x speed, no player chrome. */
+  let clipMode = false;
+  /** Marked start and end of a clip range, in call seconds. */
+  const marks: { in: number | null; out: number | null } = { in: null, out: null };
   /** Whose bodycam is on show (co-op recordings have one per officer). */
   let camIdx = 0;
   const camOf = (f: Frame): Frame['officer'] =>
@@ -81,7 +105,9 @@ export function createVideoPlayer(d: VideoDeps) {
   let angle: 'auto' | 'body' | 'dash' = 'auto';
   let viewList: { id: string; label: string }[] = [];
   const dashActive = () =>
-    !!dash && (angle === 'dash' || (angle === 'auto' && !!plan?.dashCuts.some(([a, b]) => t >= a && t < b)));
+    !clipMode &&
+    !!dash &&
+    (angle === 'dash' || (angle === 'auto' && !!plan?.dashCuts.some(([a, b]) => t >= a && t < b)));
   const officerName = (e: SimEvent) => rec?.officers?.[e.oi ?? 0]?.toUpperCase() ?? 'OFFICER';
   /** The level and call the recording came from. */
   let level = levelById(undefined);
@@ -97,7 +123,24 @@ export function createVideoPlayer(d: VideoDeps) {
     exit,
     again: () => rec && review && start(rec, review, camIdx),
     camera: setView,
+    markIn: () => {
+      marks.in = t;
+      if (marks.out !== null && marks.out <= t) marks.out = null;
+      controls.setMarks(marks.in, marks.out);
+    },
+    markOut: () => {
+      marks.out = t;
+      if (marks.in !== null && marks.in >= t) marks.in = null;
+      controls.setMarks(marks.in, marks.out);
+    },
+    share: shareMarked,
   });
+  /** Shares the marked range; with no marks, the 12 seconds from just before now. */
+  function shareMarked(): void {
+    const a = marks.in ?? Math.max(0, t - 6);
+    const b = marks.out ?? Math.min(rec?.duration ?? t, a + 12);
+    d.onShare({ start: a, end: b });
+  }
   window.addEventListener('keydown', (e) => {
     if (!active) return;
     if (e.code === 'Space') {
@@ -105,6 +148,7 @@ export function createVideoPlayer(d: VideoDeps) {
       paused = !paused;
     } else if (e.code === 'ArrowRight') next();
     else if (e.code === 'ArrowLeft') seek(Math.max(0, t - 5));
+    else if (e.code === 'KeyC' && !e.ctrlKey && !e.metaKey && !e.altKey) shareMarked();
     else if (e.code === 'Escape') exit();
     else if (/^Digit[1-5]$/.test(e.code)) setCamera(Number(e.code.slice(5)) - 1);
   });
@@ -160,7 +204,8 @@ export function createVideoPlayer(d: VideoDeps) {
       e.type === 'down' ||
       e.type === 'fall' ||
       e.type === 'settled' ||
-      e.type === 'taser'
+      e.type === 'taser' ||
+      e.type === 'spray'
     )
       d.gore.applyEvent(e, (e.si ? d.views.extras[e.si - 1] : undefined) ?? d.views.driver, live);
     if (e.type === 'shot' || e.type === 'brawlHit') d.views.jolt(e);
@@ -182,6 +227,7 @@ export function createVideoPlayer(d: VideoDeps) {
         flash = Math.max(flash, 0.4);
       }
     } else if (e.type === 'taser') sfx.taser();
+    else if (e.type === 'spray') sfx.spray();
     else if (e.type === 'brawlHit') sfx.thud();
     else if (e.type === 'radio') sfx.radio(Math.min(6, e.text.length * 0.06));
     else if (e.type === 'door') {
@@ -275,7 +321,7 @@ export function createVideoPlayer(d: VideoDeps) {
   }
 
   /** Plays a recording; on a co-op call, from bodycam `startCam` (your own). */
-  function start(r: Recording, rv: Review, startCam = 0): void {
+  function start(r: Recording, rv: Review, startCam = 0, quiet = false): void {
     rec = r;
     camIdx = r.officers && startCam < r.officers.length ? startCam : 0;
     d.views.setTeammates(r.officers ?? [], r.officers ? camIdx : -1);
@@ -312,12 +358,106 @@ export function createVideoPlayer(d: VideoDeps) {
     paused = false;
     captions = [];
     lastHit = -99;
-    active = true;
+    marks.in = marks.out = null;
+    controls.setMarks(null, null);
     d.gore.reset();
     const f0 = r.frames[0];
     if (f0) rig.reset(camOf(f0));
+    // A quiet start only sets the scene up for rendering a clip: no controls, no narration.
+    active = !quiet;
+    if (quiet) return;
     controls.show();
     say(plan.intro.text, 'narrator', true);
+  }
+
+  /** The clip loop's step: footage time moves on by `dt` at normal speed, with the sounds and flashes of its events. */
+  function clipStep(dt: number): void {
+    if (!rec) return;
+    const t1 = Math.min(rec.duration, t + dt);
+    applyUpTo(t1, true);
+    const prevT = t;
+    t = t1;
+    const f = frameAt(rec.frames, t);
+    if (f) rig.update(camOf(f), t - prevT);
+  }
+
+  /**
+   * Renders a stretch of the footage (call seconds `range.start` to `range.end`) off the plan's clock:
+   * a title card, the footage at a steady 30 fps with the bodycam overlay and captions, then the end
+   * card with the headline and grade. Frames are stamped by their index, so how long it takes to draw
+   * never changes the result. Resolves with the file; rejects with an AbortError when cancelled.
+   */
+  async function makeClip(range: { start: number; end: number }, o: ClipOptions = {}): Promise<ClipResult> {
+    if (!rec || !plan || !review) throw new Error('No recording to clip.');
+    const fps = o.fps ?? CLIP_FPS;
+    const start = Math.max(0, Math.min(range.start, rec.duration));
+    const end = Math.max(start + 1 / fps, Math.min(range.end, rec.duration));
+    const enc = await createClipEncoder(d.screen, fps);
+    if (!enc) throw new Error('This browser cannot encode video.');
+    const saved = { t, phase, phaseT, paused, wasActive: active };
+    const nTitle = Math.round(TITLE_S * fps);
+    const nClip = Math.max(1, Math.round((end - start) * fps));
+    const nEnd = Math.round(END_S * fps);
+    const total = nTitle + nClip + nEnd;
+    const blur = d.faceBlur();
+    const headline = headlineFor(review);
+    let idx = 0;
+    const push = async () => {
+      if (o.signal?.aborted) throw new DOMException('Clip cancelled', 'AbortError');
+      await enc.frame(idx++);
+      o.onProgress?.(idx / total);
+      if (idx % 2 === 0) await yieldToUi();
+    };
+    clipMode = true;
+    paused = false;
+    setSilenced(true);
+    stopSpeech();
+    try {
+      for (let i = 0; i < nTitle; i++) {
+        drawClipTitle(
+          d.renderer.ctx,
+          {
+            title: incident.title,
+            caption: incident.briefing.caption,
+            ...(plan.clock ? { clock: plan.clock } : {}),
+            at: start,
+            faceBlur: blur,
+          },
+          i / fps,
+        );
+        await push();
+      }
+      seek(start);
+      for (let i = 0; i < nClip; i++) {
+        if (i > 0) clipStep(1 / fps);
+        render(1 / fps);
+        await push();
+      }
+      for (let i = 0; i < nEnd; i++) {
+        drawClipEnd(
+          d.renderer.ctx,
+          { headline, grade: review.grade, score: review.score, outcome: review.outcome, faceBlur: blur },
+          i / fps,
+        );
+        await push();
+      }
+      const { blob, ext } = await enc.finish();
+      return { blob, ext, seconds: total / fps };
+    } catch (e) {
+      enc.cancel();
+      throw e;
+    } finally {
+      clipMode = false;
+      setSilenced(false);
+      if (saved.wasActive) {
+        if (saved.phase === 'play') seek(saved.t);
+        else {
+          phase = saved.phase;
+          phaseT = saved.phaseT;
+        }
+        paused = saved.paused || saved.phase === 'play';
+      }
+    }
   }
 
   /** Advances by real time `dt`. */
@@ -434,8 +574,9 @@ export function createVideoPlayer(d: VideoDeps) {
       }
     }
     d.views.level.strobe(t);
+    const speed = clipMode ? 1 : speedAt(plan, t);
     const live = phase === 'play' && !frozen && !paused;
-    d.gore.update(live ? dt * speedAt(plan, t) : 0);
+    d.gore.update(live ? dt * speed : 0);
     d.views.flashes.update(dt);
     const damage = damageAt();
     const i = frameIndex(rec.frames, t);
@@ -474,7 +615,7 @@ export function createVideoPlayer(d: VideoDeps) {
       phase,
       phaseT,
       t,
-      speed: speedAt(plan, t),
+      speed,
       paused,
       ...(jumped && t - jumped.at < 1.6 ? { jumped: jumped.by } : {}),
       frozen: frozen?.f ?? null,
@@ -495,7 +636,9 @@ export function createVideoPlayer(d: VideoDeps) {
       ...(camOff ? { camOff } : {}),
       faceBlur: d.faceBlur(),
       caption: incident.briefing.caption,
+      ...(clipMode ? { clip: true } : {}),
     });
+    if (clipMode) return;
     controls.update({
       phase,
       t,
@@ -510,6 +653,9 @@ export function createVideoPlayer(d: VideoDeps) {
 
   return {
     start,
+    makeClip,
+    /** Shows or hides the player's buttons (hidden while a clip renders). */
+    chrome: (on: boolean) => (on ? controls.show() : controls.hide()),
     tick,
     render,
     seek,

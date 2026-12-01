@@ -7,7 +7,7 @@ import {
   type QuestionDef,
   type StoryDef,
 } from '@ci/shared';
-import commonJson from '../../../../content/dialogue/common.json';
+import commonJson from '../../../../content/dialogue/common.json' with { type: 'json' };
 import { createRng } from '../rng';
 import { lieMultiplier, rollPersonality } from '../driver/personality';
 import type { Driver, World } from '../types';

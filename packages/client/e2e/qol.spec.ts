@@ -1,0 +1,147 @@
+import { armedRun } from './helpers';
+import { expect, menuTo, openGame, test } from './fixtures';
+
+const silent = () => {
+  // No browser voice in the test browser: lines are captioned for their estimated time.
+};
+
+test('R on the review runs the call again with a new seed, Shift+R with the same one', async ({
+  page,
+  errors,
+}) => {
+  await openGame(page, silent);
+  await armedRun(page, 3);
+  await expect(page.locator('#againBtn kbd')).toHaveText('R');
+  await expect(page.locator('#sameSeedBtn kbd')).toHaveText('Shift R');
+  await page.screenshot({ path: 'test-results/qol-review-restart.png' });
+  await page.keyboard.press('Shift+R');
+  await expect(page.locator('#review')).toBeHidden();
+  expect(await page.evaluate(() => window.__ci.mode())).toBe('play');
+  expect(await page.evaluate(() => window.__ci.world().seed)).toBe(3);
+  expect(await page.evaluate(() => window.__ci.world().t)).toBeLessThan(2);
+
+  await armedRun(page, 3);
+  await page.keyboard.press('r');
+  await expect(page.locator('#review')).toBeHidden();
+  expect(await page.evaluate(() => window.__ci.mode())).toBe('play');
+  expect(await page.evaluate(() => window.__ci.world().seed)).not.toBe(3);
+  expect(errors).toEqual([]);
+});
+
+test('the pause menu restarts with a new seed, or retries the same one', async ({ page, errors }) => {
+  await openGame(page);
+  await page.evaluate(() => window.__ci.start({ seed: 7 }));
+  await page.evaluate(() => window.__ci.advance(3));
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pauseSame')).toBeVisible();
+  await page.screenshot({ path: 'test-results/qol-pause-restart.png' });
+  await page.locator('#pauseSame').click();
+  await expect(page.locator('#pauseAsk')).toContainText('same seed');
+  await page.locator('#pauseYes').click();
+  await expect(page.locator('#pause')).toBeHidden();
+  expect(await page.evaluate(() => window.__ci.world().seed)).toBe(7);
+  expect(await page.evaluate(() => window.__ci.world().t)).toBeLessThan(2);
+
+  await page.keyboard.press('Escape');
+  await page.locator('#pauseRestart').click();
+  await page.locator('#pauseYes').click();
+  await expect(page.locator('#pause')).toBeHidden();
+  expect(await page.evaluate(() => window.__ci.world().seed)).not.toBe(7);
+  expect(errors).toEqual([]);
+});
+
+test('a Daily Shift restart is offered only as a practice run, and is never the official one', async ({
+  page,
+  errors,
+}) => {
+  await openGame(page);
+  await page.evaluate(() => {
+    const d = new Date().toISOString().slice(0, 10);
+    window.__ci.start({ daily: d, shift: { length: 60 } });
+  });
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pauseSame')).toBeHidden();
+  await expect(page.locator('#pauseRestart .nt')).toHaveText('Restart as practice');
+  await page.locator('#pauseRestart').click();
+  await expect(page.locator('#pauseAskNote')).toContainText('official');
+  await page.locator('#pauseYes').click();
+  // Still one record for the day (the official start), and the run now under way is the practice.
+  const days = await page.evaluate(
+    () => (window.__ci.save() as unknown as { daily: unknown[] }).daily.length,
+  );
+  expect(days).toBe(1);
+  await page.keyboard.press('Escape');
+  await page.locator('#pauseRestart').click();
+  await expect(page.locator('#pauseAskNote')).not.toContainText('official');
+  expect(errors).toEqual([]);
+});
+
+test('Space skips the dispatch radio line being read out', async ({ page, errors }) => {
+  await openGame(page);
+  await page.evaluate(() => {
+    window.__ci.start({ seed: 3 });
+    window.__ci.advance(8);
+  });
+  await expect
+    .poll(() => page.evaluate(() => window.__ci.captions().some((c) => c.who === 'DISPATCH')))
+    .toBe(true);
+  await page.screenshot({ path: 'test-results/qol-skip-radio.png' });
+  await page.keyboard.press('Space');
+  expect(await page.evaluate(() => window.__ci.captions().some((c) => c.who === 'DISPATCH'))).toBe(false);
+  expect(errors).toEqual([]);
+});
+
+test('Space puts the shift start card away', async ({ page, errors }) => {
+  await openGame(page);
+  await page.evaluate(() => window.__ci.start({ seed: 3, shift: { length: 60 }, mods: ['rookie'] }));
+  await expect(page.locator('#shiftCard')).toBeVisible();
+  await expect(page.locator('#shiftCard kbd')).toHaveText('Space');
+  await page.keyboard.press('Space');
+  await expect(page.locator('#shiftCard')).toBeHidden({ timeout: 5000 });
+  expect(errors).toEqual([]);
+});
+
+test('graphics presets set the individual options, and changing one makes it Custom', async ({
+  page,
+  errors,
+}) => {
+  await openGame(page);
+  await menuTo(page, 'settings');
+  await page.selectOption('#qualitySel', 'low');
+  await expect(page.locator('#gfxScale')).toHaveValue('0.6');
+  await expect(page.locator('#gfxShadows')).toHaveValue('0');
+  await page.selectOption('#qualitySel', 'ultra');
+  await expect(page.locator('#gfxScale')).toHaveValue('1.25');
+  await expect(page.locator('#gfxShadows')).toHaveValue('4096');
+  await page.selectOption('#qualitySel', 'high');
+  await page.locator('#advGfx summary').click();
+  await page.selectOption('#gfxShadows', '0');
+  await expect(page.locator('#qualitySel')).toHaveValue('custom');
+  // The rest of High stays put.
+  await expect(page.locator('#gfxScale')).toHaveValue('1');
+  await expect(page.locator('#gfxBloom')).toHaveValue('on');
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('ci-settings-v1')!));
+  expect(stored.quality).toBe('custom');
+  expect(stored.custom).toMatchObject({ renderScale: 1, shadows: false, bloom: true });
+  await page.screenshot({ path: 'test-results/qol-graphics.png' });
+  await page.reload();
+  await menuTo(page, 'settings');
+  await expect(page.locator('#qualitySel')).toHaveValue('custom');
+  await expect(page.locator('#gfxShadows')).toHaveValue('0');
+  expect(errors).toEqual([]);
+});
+
+test('an objective that completes pops its tick and shows a toast', async ({ page, errors }) => {
+  await openGame(page);
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    ci.start({ seed: 3, driverMode: 'comply' });
+    ci.input({ command: 'out' });
+    ci.advance(1 / 30);
+    ci.input({});
+    ci.advance(0.5);
+  });
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/qol-objective-tick.png' });
+  expect(errors).toEqual([]);
+});

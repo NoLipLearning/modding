@@ -1,10 +1,15 @@
 import * as THREE from 'three';
+import { STYLE_LIGHT, toonUnique, type NightLook } from './style';
 import type { Level, LevelEnv } from '@ci/shared';
 import { loadCityModel } from './assets';
 import { buildCar, type CarParams, type CarView } from './car';
 import { buildInterior } from './interiorView';
 import { buildWorldDetail } from './worldDetail';
 import { mesh, noiseTex, std } from './materials';
+import { Batch } from './batch';
+import { buildItem } from './itemModels';
+import { Scatter, addBin, addMailbox, addTree } from './streetKit';
+import { lineRun, setWorldAniso, slabTex } from './worldTex';
 
 export type LevelView = {
   scene: THREE.Scene;
@@ -14,7 +19,9 @@ export type LevelView = {
   strobe(t: number): void;
   /** The suspect's car door, when the level has a sedan. */
   sedanDoor: THREE.Group | null;
-  groundGun: THREE.Mesh;
+  /** A dropped pistol and a dropped knife (the sim drops `y = 0.02`); `views` shows whichever fell. */
+  groundGun: THREE.Group;
+  groundKnife: THREE.Group;
   /** One hinge group per `level.doors` entry; rotation.y = rotY + swing angle. */
   doors: THREE.Group[];
   setShadowMapSize(size: number): void;
@@ -33,23 +40,49 @@ const DEFAULT_ENV: LevelEnv = {
 };
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-type Window = [number, number, number, boolean];
 
 /**
  * Builds the visible world from the level file. Light intensities are physical units (three r155+),
  * tuned so the scene matches the prototype's look after auto-exposure.
  */
-export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scene): LevelView {
+export function buildLevelView(
+  level: Level,
+  maxAniso: number,
+  scene: THREE.Scene,
+  look?: NightLook | null,
+): LevelView {
+  setWorldAniso(maxAniso);
   const env = level.env ?? DEFAULT_ENV;
-  scene.background = new THREE.Color(env.background);
-  scene.fog = new THREE.FogExp2(new THREE.Color(env.fog.color).getHex(), env.fog.density);
+  // A shift modifier can change the night's colours (never a daytime level's).
+  const tint = env.moon.intensity >= 1.5 ? null : (look ?? null);
+  scene.background = new THREE.Color(tint ? tint.background : env.background);
+  const fogColor = new THREE.Color(env.fog.color);
+  if (tint) fogColor.lerp(new THREE.Color(tint.fog), tint.fogMix);
+  scene.fog = new THREE.FogExp2(
+    fogColor.getHex(),
+    env.fog.density * (env.moon.intensity >= 1.5 ? 1 : STYLE_LIGHT.fogDensity) * (tint?.fogGain ?? 1),
+  );
   // Everything the level adds lives under one group, so switching levels removes it in one go.
   const root = new THREE.Group();
   root.name = `level:${level.id}`;
   scene.add(root);
   let disposed = false;
-  root.add(new THREE.HemisphereLight(env.hemi.sky, env.hemi.ground, env.hemi.intensity));
-  const moon = new THREE.DirectionalLight(env.moon.color, env.moon.intensity);
+  // The chunky style reads a brighter purple-blue night than the levels were authored for.
+  const dayLevel = env.moon.intensity >= 1.5;
+  const sky = new THREE.Color(env.hemi.sky);
+  if (!dayLevel) sky.lerp(new THREE.Color(STYLE_LIGHT.hemiSky), STYLE_LIGHT.hemiSkyMix);
+  if (tint) sky.lerp(new THREE.Color(tint.sky), tint.skyMix);
+  root.add(
+    new THREE.HemisphereLight(
+      sky,
+      env.hemi.ground,
+      env.hemi.intensity * (dayLevel ? 1 : STYLE_LIGHT.hemiIntensity) * (tint?.hemiGain ?? 1),
+    ),
+  );
+  const moon = new THREE.DirectionalLight(
+    tint ? new THREE.Color(tint.moon) : env.moon.color,
+    env.moon.intensity * (tint?.moonGain ?? 1),
+  );
   moon.position.set(env.moon.pos.x, env.moon.pos.y, env.moon.pos.z);
   root.add(moon);
   // A strong "moon" is the sun: a daytime sky. Streetlights are off and the sun casts shadows.
@@ -71,7 +104,7 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
     grassMap.repeat.set(60, 60);
     mesh(
       new THREE.PlaneGeometry(320, 320),
-      new THREE.MeshStandardMaterial({ map: grassMap, roughness: 1, color: 0x9aa08f }),
+      toonUnique({ map: grassMap, roughness: 1, color: 0x9aa08f }),
       V(0, -0.01, 30),
       root,
       false,
@@ -80,24 +113,39 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
     roadMap.repeat.set(2, 50);
     mesh(
       new THREE.PlaneGeometry(8.4, 260),
-      new THREE.MeshStandardMaterial({ map: roadMap, roughness: 0.92, color: 0xb8b8b8 }),
+      toonUnique({ map: roadMap, roughness: 0.92, color: 0xb8b8b8 }),
       V(0, 0, 30),
       root,
       false,
     ).rotation.x = -Math.PI / 2;
     const gravelMap = noiseTex(58, 54, 48, 60, 256, 0, maxAniso);
     gravelMap.repeat.set(2, 80);
-    const gravel = new THREE.MeshStandardMaterial({ map: gravelMap, roughness: 1, color: 0x9a958c });
+    const gravel = toonUnique({ map: gravelMap, roughness: 1, color: 0x9a958c });
     for (const sx of [-1, 1])
       mesh(new THREE.PlaneGeometry(2.6, 260), gravel, V(sx * 5.5, 0.002, 30), root, false).rotation.x =
         -Math.PI / 2;
-    const paintY = std(0xc9a12a, 0.55);
-    const paintW = std(0xcfd2d6, 0.6);
-    for (let z = -95; z < 160; z += 6)
-      mesh(new THREE.PlaneGeometry(0.12, 3), paintY, V(0, 0.006, z), root, false).rotation.x = -Math.PI / 2;
-    for (const ex of [-4.05, 4.05])
-      mesh(new THREE.PlaneGeometry(0.12, 260), paintW, V(ex, 0.006, 30), root, false).rotation.x =
-        -Math.PI / 2;
+    // Painted lines are textured strips: mip-mapping fades them with distance instead of aliasing.
+    const line = (dash: boolean, hex: number, x: number, z0: number, z1: number) => {
+      const len = z1 - z0;
+      const m = mesh(
+        new THREE.PlaneGeometry(0.5, len),
+        toonUnique({
+          map: lineRun(dash, len),
+          color: hex,
+          transparent: true,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
+          polygonOffsetUnits: -2,
+        }),
+        V(x, 0.006, (z0 + z1) / 2),
+        root,
+        false,
+      );
+      m.rotation.x = -Math.PI / 2;
+    };
+    line(true, 0xc9a12a, 0, -95, 160);
+    for (const ex of [-4.05, 4.05]) line(false, 0xcfd2d6, ex, -100, 160);
   } else {
     // A plain dark lot around a building, sized to the level.
     const b = level.bounds;
@@ -106,7 +154,7 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
     lot.repeat.set(size / 5, size / 5);
     mesh(
       new THREE.PlaneGeometry(size, size),
-      new THREE.MeshStandardMaterial({ map: lot, roughness: 1, color: 0x8a8a82 }),
+      toonUnique({ map: lot, roughness: 1, color: 0x6f9a68 }),
       V((level.bounds.minX + level.bounds.maxX) / 2, -0.01, (level.bounds.minZ + level.bounds.maxZ) / 2),
       root,
       false,
@@ -115,12 +163,16 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
   }
   const interior = buildInterior(level, root, maxAniso);
 
-  const flickers: THREE.MeshStandardMaterial[] = [];
+  const flickers: THREE.MeshToonMaterial[] = [];
   const shadowLights: (THREE.SpotLight | THREE.PointLight)[] = [];
   let patrol: CarView | null = null;
   let sedan: CarView | null = null;
-  const trunk = std(0x2a2017, 1);
-  const leaf = std(0x1a2414, 1);
+  const props = new Batch();
+  const scatter = new Scatter();
+  const hash2 = (a: number, b: number) => {
+    const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+    return v - Math.floor(v);
+  };
   const pole = std(0x3a3d42, 0.6, 0.5);
   const fence = std(0x3a3128, 0.95);
 
@@ -135,7 +187,7 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
         mesh(new THREE.BoxGeometry(2.4, 0.1, 0.12), pole, V(x + dir * 1.2, 6.9, z), root);
         mesh(
           new THREE.BoxGeometry(0.6, 0.14, 0.3),
-          new THREE.MeshStandardMaterial({
+          toonUnique({
             color: 0x221a10,
             emissive: 0xffa448,
             emissiveIntensity: day ? 0 : 6,
@@ -150,64 +202,27 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
         root.add(L);
         break;
       }
-      case 'house': {
-        // An enterable house placed from its own level file draws its own walls.
-        if (prm.inside) break;
-        const w = prm.w as number;
-        const d = prm.d as number;
-        const g = new THREE.Group();
-        g.position.set(x, y, z);
-        root.add(g);
-        mesh(new THREE.BoxGeometry(w, 3.4, d), std(prm.color as number, 0.9), V(0, 1.7, 0), g);
-        const roof = mesh(
-          new THREE.ConeGeometry((Math.hypot(w, d) / 2) * 1.02, 2.2, 4),
-          std(0x2a2522, 0.9),
-          V(0, 4.5, 0),
-          g,
-        );
-        roof.rotation.y = Math.PI / 4;
-        roof.scale.set(1, 1, d / w);
-        for (const [wz, wy, c, flick] of prm.windows as Window[]) {
-          const m = new THREE.MeshStandardMaterial({
-            color: 0x111111,
-            emissive: c,
-            emissiveIntensity: flick ? 1.5 : 2.2,
-          });
-          mesh(new THREE.PlaneGeometry(1.1, 1.0), m, V(w / 2 + 0.01, wy, wz), g, false).rotation.y =
-            Math.PI / 2;
-          if (flick) flickers.push(m);
-        }
-        mesh(new THREE.BoxGeometry(0.06, 2.1, 1.0), std(0x3a2a20, 0.7), V(w / 2 + 0.02, 1.05, -1), g);
+      case 'house':
+        // Houses are built (walls, roof, windows, porch) by the world-detail pass.
         break;
-      }
-      case 'tree': {
-        const s = prm.s as number;
-        mesh(new THREE.CylinderGeometry(0.12 * s, 0.18 * s, 2.2 * s, 7), trunk, V(x, 1.1 * s, z), root);
-        for (let i = 0; i < 3; i++)
-          mesh(
-            new THREE.ConeGeometry((1.6 - i * 0.4) * s, 2.2 * s, 9),
-            leaf,
-            V(x, (2.4 + i * 1.1) * s, z),
-            root,
-          );
+      case 'tree':
+        addTree(props, x, z, prm.s as number, hash2(x, z));
         break;
-      }
       case 'mailbox':
-        mesh(new THREE.BoxGeometry(0.25, 0.25, 0.5), std(0x222222, 0.5, 0.6), V(x, 1.05, z), root);
-        mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 6), std(0x444444, 0.8), V(x, 0.5, z), root);
+        addMailbox(props, { x, y: 0, z, ry: x < 0 ? Math.PI / 2 : -Math.PI / 2 }, 0x2a3a5a);
         break;
       case 'trashcan':
-        mesh(new THREE.CylinderGeometry(0.32, 0.28, 0.95, 14), std(0x1f3a2a, 0.6), V(x, 0.48, z), root);
+        addBin(props, { x, y: 0, z, ry: x < 0 ? Math.PI / 2 : -Math.PI / 2 }, 0x1f4a32);
         break;
-      case 'fence': {
-        const from = prm.from as number;
-        const to = prm.to as number;
-        for (let fz = from; fz < to; fz += 3)
-          mesh(new THREE.BoxGeometry(0.1, 1.1, 0.1), fence, V(x, 0.55, fz), root);
-        for (const fy of [0.4, 0.9])
-          mesh(new THREE.BoxGeometry(0.05, 0.08, to - from), fence, V(x, fy, (from + to) / 2), root);
+      case 'fence':
+        scatter.fence(
+          { x, y: 0, z: 0, ry: 0 },
+          prm.from as number,
+          prm.to as number,
+          hash2(x, 3) < 0.5 ? 0xe8e4d8 : 0xb8c8d8,
+          props,
+        );
         break;
-      }
       case 'model': {
         // City-kit glTF; loads in the background and is simply absent if the packs aren't imported.
         const name = String(prm.model);
@@ -240,6 +255,8 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
       }
     }
   }
+  props.flush(root, true);
+  scatter.flush(root);
   const detail = buildWorldDetail(level, root, maxAniso);
   const strobes: { light: THREE.Light; color: 'red' | 'blue'; peak: number }[] = [];
   for (const l of level.lights ?? []) {
@@ -263,10 +280,17 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
     if (l.strobe) strobes.push({ light, color: l.strobe, peak: l.peak ?? 80 });
   }
 
-  const groundGun = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.035, 0.03), std(0x101114, 0.45, 0.6));
-  groundGun.visible = false;
-  groundGun.castShadow = true;
-  root.add(groundGun);
+  const dropped = (kind: 'pistol' | 'knife') => {
+    const g = new THREE.Group();
+    const m = buildItem(kind);
+    m.position.y = -0.02;
+    g.add(m);
+    g.visible = false;
+    root.add(g);
+    return g;
+  };
+  const groundGun = dropped('pistol');
+  const groundKnife = dropped('knife');
   const lightMats = (patrol as CarView | null)?.lightMats ?? null;
   const doors = (level.doors ?? []).map((d) => {
     const g = new THREE.Group();
@@ -289,6 +313,7 @@ export function buildLevelView(level: Level, maxAniso: number, scene: THREE.Scen
     root,
     sedanDoor: (sedan as CarView | null)?.door ?? null,
     groundGun,
+    groundKnife,
     doors,
     strobe(t) {
       const ph = (t * 1.6) % 1;
@@ -340,21 +365,22 @@ function buildStreets(level: Level, root: THREE.Group, maxAniso: number): void {
     concrete: { map: walkMap, color: 0x8c8c88, y: 0.008 },
     gravel: { map: gravelMap, color: 0x9a958c, y: 0.006 },
   } as const;
-  const paint = std(0xc9a12a, 0.55);
   for (const s of level.surfaces ?? []) {
     if (s.kind !== 'road' && s.kind !== 'concrete' && s.kind !== 'gravel') continue;
     const a = s.area;
     const w = a.maxX - a.minX;
     const d = a.maxZ - a.minZ;
     const L = look[s.kind];
-    const map = L.map.clone();
-    map.repeat.set(Math.max(1, w / 4), Math.max(1, d / 4));
+    const slabs = s.kind === 'concrete';
+    const map = (slabs ? slabTex() : L.map).clone();
+    if (slabs) map.repeat.set(w / 1.5, d / 1.5);
+    else map.repeat.set(Math.max(1, w / 4), Math.max(1, d / 4));
     map.needsUpdate = true;
     const cx = (a.minX + a.maxX) / 2;
     const cz = (a.minZ + a.maxZ) / 2;
     mesh(
       new THREE.PlaneGeometry(w, d),
-      new THREE.MeshStandardMaterial({ map, roughness: 0.95, color: L.color }),
+      toonUnique({ map, roughness: 0.95, color: slabs ? 0xb4b2ac : L.color }),
       V(cx, L.y, cz),
       root,
       false,
@@ -362,16 +388,24 @@ function buildStreets(level: Level, root: THREE.Group, maxAniso: number): void {
     if (s.kind !== 'road') continue;
     const alongZ = d >= w;
     const len = alongZ ? d : w;
-    for (let k = 3; k < len - 3; k += 6) {
-      const m = mesh(
-        new THREE.PlaneGeometry(0.12, 3),
-        paint,
-        alongZ ? V(cx, 0.01, a.minZ + k) : V(a.minX + k, 0.01, cz),
-        root,
-        false,
-      );
-      m.rotation.x = -Math.PI / 2;
-      if (!alongZ) m.rotation.z = Math.PI / 2;
-    }
+    // One strip with a dash texture (mip-mapped, so it fades with distance rather than flickering).
+    const run = len - 6;
+    const strip = mesh(
+      new THREE.PlaneGeometry(0.5, run),
+      toonUnique({
+        map: lineRun(true, run),
+        color: 0xc9a12a,
+        transparent: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2,
+      }),
+      alongZ ? V(cx, 0.01, cz) : V(cx, 0.01, cz),
+      root,
+      false,
+    );
+    strip.rotation.x = -Math.PI / 2;
+    if (!alongZ) strip.rotation.z = Math.PI / 2;
   }
 }

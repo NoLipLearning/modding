@@ -1,0 +1,112 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+/**
+ * A bag of baked parts, merged per material key: a car is built from a handful of merged meshes
+ * (one per material) instead of a few hundred boxes, and the merged geometry is shared by every
+ * car of the same type.
+ */
+export class Kit {
+  readonly parts = new Map<string, THREE.BufferGeometry[]>();
+
+  put(key: string, geo: THREE.BufferGeometry, m?: THREE.Matrix4): void {
+    let g = geo.index ? geo.toNonIndexed() : geo;
+    if (g !== geo) geo.dispose();
+    if (m) g.applyMatrix4(m);
+    // Only what the toon material reads, so every part merges.
+    for (const name of Object.keys(g.attributes))
+      if (!['position', 'normal', 'uv'].includes(name)) g.deleteAttribute(name);
+    g = g.clone();
+    let list = this.parts.get(key);
+    if (!list) this.parts.set(key, (list = []));
+    list.push(g);
+  }
+
+  private xf(x: number, y: number, z: number, rx = 0, ry = 0, rz = 0): THREE.Matrix4 {
+    return new THREE.Matrix4().compose(
+      new THREE.Vector3(x, y, z),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')),
+      new THREE.Vector3(1, 1, 1),
+    );
+  }
+
+  box(
+    key: string,
+    w: number,
+    h: number,
+    d: number,
+    x: number,
+    y: number,
+    z: number,
+    rx = 0,
+    ry = 0,
+    rz = 0,
+  ): void {
+    this.put(key, new THREE.BoxGeometry(w, h, d), this.xf(x, y, z, rx, ry, rz));
+  }
+
+  /** A cylinder whose axis runs along x (a wheel) unless `rz` says otherwise. */
+  cyl(
+    key: string,
+    r: number,
+    h: number,
+    seg: number,
+    x: number,
+    y: number,
+    z: number,
+    rx = 0,
+    ry = 0,
+    rz = Math.PI / 2,
+  ): void {
+    this.put(key, new THREE.CylinderGeometry(r, r, h, seg), this.xf(x, y, z, rx, ry, rz));
+  }
+
+  /** A box from point `a` to point `b` (pillars). */
+  strut(key: string, a: THREE.Vector3, b: THREE.Vector3, w: number, d: number): void {
+    const dir = b.clone().sub(a);
+    const len = dir.length();
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir.normalize());
+    const m = new THREE.Matrix4().compose(
+      a.clone().add(b).multiplyScalar(0.5),
+      q,
+      new THREE.Vector3(1, 1, 1),
+    );
+    this.put(key, new THREE.BoxGeometry(w, d, len), m);
+  }
+
+  /** A flat four-sided face, wound so it faces the way `out` points (no double-sided material needed). */
+  quad(
+    key: string,
+    a: THREE.Vector3,
+    b: THREE.Vector3,
+    c: THREE.Vector3,
+    d: THREE.Vector3,
+    out: THREE.Vector3,
+  ): void {
+    const n = b.clone().sub(a).cross(c.clone().sub(a));
+    const pts = n.dot(out) >= 0 ? [a, b, c, a, c, d] : [a, c, b, a, d, c];
+    const g = new THREE.BufferGeometry();
+    g.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute(
+        pts.flatMap((p) => [p.x, p.y, p.z]),
+        3,
+      ),
+    );
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(12).fill(0), 2));
+    g.computeVertexNormals();
+    this.put(key, g);
+  }
+
+  /** The merged geometry for each material key. */
+  build(): Record<string, THREE.BufferGeometry> {
+    const out: Record<string, THREE.BufferGeometry> = {};
+    for (const [k, list] of this.parts) {
+      const g = mergeGeometries(list, false);
+      for (const p of list) p.dispose();
+      if (g) out[k] = g;
+    }
+    this.parts.clear();
+    return out;
+  }
+}

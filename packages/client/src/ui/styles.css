@@ -173,6 +173,31 @@ h2 {
   text-transform: uppercase;
   color: var(--muted);
 }
+.advGfx {
+  margin: 0 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0 12px;
+}
+.advGfx summary {
+  cursor: pointer;
+  padding: 10px 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.advGfx[open] summary {
+  color: var(--fg);
+}
+.advGfx[open] {
+  padding-bottom: 10px;
+}
+.advGfx summary:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
 .seg {
   display: flex;
   border: 1px solid var(--line);
@@ -433,6 +458,28 @@ kbd {
 }
 .actions .btn2 {
   flex: 0 1 auto;
+}
+/* On the review the buttons stay in view while the findings scroll (they sit far below the fold at 720p). */
+#review .actions {
+  position: sticky;
+  bottom: -16px;
+  z-index: 2;
+  margin: 0 -28px -24px;
+  padding: 16px 28px 28px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(to top, rgb(11, 14, 19) 78%, rgba(11, 14, 19, 0));
+}
+.actions kbd {
+  margin-left: 8px;
+  font-size: 11px;
+  letter-spacing: 0;
+  opacity: 0.8;
+  vertical-align: 2px;
+}
+.actions .btn kbd {
+  color: inherit;
+  border-color: currentColor;
+  background: transparent;
 }
 .truth {
   font-size: 15px;
@@ -1041,6 +1088,29 @@ code {
     gap: 0;
   }
 }
+/* A short window (a 720p screen): the title screen's whole button list has to fit without scrolling. */
+@media (min-width: 721px) and (max-height: 820px) {
+  .home h1 {
+    font-size: clamp(44px, 8vw, 72px);
+    margin-top: 4px;
+  }
+  .home .tag {
+    margin-bottom: 14px;
+  }
+  .home .navBtn {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .home .navBtn .nt {
+    font-size: 24px;
+  }
+  .home .navBtn.primary .nt {
+    font-size: 30px;
+  }
+  .home .mainNav {
+    margin-bottom: 10px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .navBtn:hover,
   .navBtn:focus-visible {
@@ -1167,4 +1237,820 @@ input[type='text'] {
 }
 .rebindRow.waiting kbd {
   color: #ffd34d;
+}
+
+/* The "new hire" tag beside the ride-along button on the title screen. */
+.navBtn .newTag {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 10px;
+  padding: 2px 8px;
+  border: 1.5px solid var(--amber);
+  border-radius: 4px;
+  color: var(--amber);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+.navBtn .newTag[hidden] {
+  display: none;
+}
+
+/* Career: rank strip, XP block and promotion stamp, personnel file, locker. */
+.rankLine {
+  margin: 0 0 14px;
+  max-width: 420px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+.rl-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.rl-top b {
+  color: var(--amber);
+  font-weight: 600;
+}
+.xpBar {
+  height: 6px;
+  margin-top: 6px;
+  background: #1a202b;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.xpBar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--amber), #ffd36b);
+  transition: width 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.xpBlock {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 14px 16px 12px;
+  background: rgba(240, 165, 58, 0.05);
+}
+.xp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  font-family: var(--display);
+  font-size: 20px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.xp-gain {
+  font-size: 34px;
+  color: var(--amber);
+}
+.xp-next {
+  margin-top: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.xp-parts {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.xp-parts li {
+  display: flex;
+  gap: 8px;
+}
+.rankStamp {
+  position: absolute;
+  right: 18px;
+  top: -10px;
+  transform: rotate(-7deg);
+  border: 4px solid var(--red);
+  color: var(--red);
+  border-radius: 6px;
+  padding: 6px 14px 8px;
+  text-align: center;
+  font-family: var(--display);
+  text-transform: uppercase;
+  background: rgba(10, 12, 16, 0.92);
+  box-shadow: 0 0 0 2px rgba(10, 12, 16, 0.92);
+  max-width: 62%;
+  animation: stampIn 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) 0.9s both;
+}
+.rankStamp small {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.3em;
+}
+.rankStamp b {
+  display: block;
+  font-size: 25px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+.rankStamp em {
+  display: block;
+  font-size: 11px;
+  font-style: normal;
+  font-family: var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: none;
+  margin-top: 3px;
+  opacity: 0.85;
+}
+@keyframes stampIn {
+  from {
+    opacity: 0;
+    transform: rotate(-7deg) scale(2.6);
+  }
+  60% {
+    opacity: 1;
+    transform: rotate(-7deg) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-7deg) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rankStamp {
+    animation: none;
+  }
+  .xpBar i {
+    transition: none;
+  }
+}
+.persNew .items li[data-kind='complaint'] span:first-child {
+  color: #ffb4ae;
+}
+.persRank h1 {
+  font-size: clamp(34px, 6vw, 56px);
+}
+.tally {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.tally div {
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 12px 16px;
+  display: grid;
+  gap: 2px;
+}
+.tally b {
+  font-family: var(--display);
+  font-size: 44px;
+  line-height: 1;
+}
+.tally span {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tally .good b {
+  color: var(--good);
+}
+.tally .bad b {
+  color: #ff8a84;
+}
+.persStats {
+  grid-template-columns: repeat(4, 1fr);
+}
+.persLog li[data-kind='complaint'] span:first-child {
+  color: #ffb4ae;
+}
+.lockHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 18px 0 8px;
+}
+.lockHead h3 {
+  margin: 0;
+}
+.lockHead span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.lockGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.lockCard {
+  appearance: none;
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  font: inherit;
+  color: var(--fg);
+  background: #0c1016;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 8px;
+  cursor: pointer;
+}
+.lockCard canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 2px;
+  display: block;
+}
+.lockCard b {
+  font-family: var(--display);
+  font-size: 19px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+.lc-blurb {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.lc-state {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.lockCard:hover:not(:disabled),
+.lockCard:focus-visible {
+  border-color: var(--amber);
+  outline: none;
+}
+.lockCard[data-state='on'] {
+  border-color: var(--good);
+}
+.lockCard[data-state='on'] .lc-state {
+  color: var(--good);
+}
+.lockCard:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.lockCard:disabled canvas {
+  filter: grayscale(1);
+}
+.gearList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.gearList li {
+  display: grid;
+  grid-template-columns: 170px 1fr auto;
+  gap: 14px;
+  align-items: baseline;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 9px 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.gearList b {
+  font-family: var(--display);
+  font-size: 18px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--fg);
+}
+.gearList em {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.gearList li[data-state='open'] em {
+  color: var(--good);
+}
+.gearList li[data-state='soon'] {
+  opacity: 0.6;
+}
+@media (max-width: 720px) {
+  .persStats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .gearList li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+/* Daily Shift: the title-screen panel, modifier lists, the start card, mutators and the share line. */
+.screen.home {
+  position: relative;
+}
+.dailyPanel {
+  width: min(440px, 100%);
+  box-sizing: border-box;
+  margin: 18px 0 0;
+  padding: 14px 16px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--amber);
+  border-radius: 3px;
+  font-family: var(--body);
+}
+@media (min-width: 1040px) {
+  .dailyPanel {
+    position: absolute;
+    top: clamp(24px, 6vh, 64px);
+    right: clamp(16px, 5vw, 80px);
+    width: 380px;
+    margin: 0;
+  }
+}
+.dp-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-family: var(--display);
+  font-size: 26px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.dp-head b {
+  color: var(--amber);
+}
+.dp-head span {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.dp-sub {
+  margin: 2px 0 10px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.modList {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.modList li {
+  display: grid;
+  gap: 1px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--amber);
+  background: rgba(240, 165, 58, 0.07);
+}
+.modList b {
+  font-family: var(--display);
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.modList span {
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.dp-result {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.dp-result b {
+  font-size: 14px;
+}
+.dp-result b.ok {
+  color: var(--good);
+}
+.dp-result b.lo {
+  color: #ff8a84;
+}
+.dp-k {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.dp-practice {
+  margin: -2px 0 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+.dp-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  margin-bottom: 10px;
+}
+.dp-stats div {
+  padding: 6px 10px;
+  border-right: 1px solid var(--line);
+}
+.dp-stats div:last-child {
+  border-right: 0;
+}
+.dp-stats b {
+  display: block;
+  font-family: var(--mono);
+  font-size: 18px;
+}
+.dp-stats span {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.dp-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.dp-day {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 4px 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-family: var(--mono);
+  color: var(--muted);
+}
+.dp-day.today {
+  border-color: var(--amber);
+}
+.dp-day .dp-dow {
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.dp-day b {
+  font-size: 13px;
+  font-weight: 600;
+}
+.dp-day.done.hi {
+  background: rgba(95, 191, 122, 0.18);
+  color: var(--good);
+}
+.dp-day.done.mid {
+  background: rgba(240, 165, 58, 0.16);
+  color: var(--amber);
+}
+.dp-day.done.lo,
+.dp-day.dnf {
+  background: rgba(224, 65, 59, 0.14);
+  color: #ff8a84;
+}
+.dp-actions {
+  display: flex;
+  gap: 8px;
+}
+.dp-actions .btn {
+  flex: 1 1 auto;
+  width: auto;
+  font-size: 18px;
+  padding: 11px 14px;
+}
+.dp-actions .btn2 {
+  flex: 0 0 auto;
+}
+.dp-note {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* The card that announces a shift's modifiers as it starts. */
+.shiftCard {
+  position: fixed;
+  right: 34px;
+  top: 138px;
+  z-index: 4;
+  width: min(400px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 14px 18px 14px;
+  background: rgba(8, 11, 16, 0.93);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--amber);
+  border-radius: 3px;
+  pointer-events: none;
+  animation: cardIn 0.35s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  transition: opacity 0.8s ease;
+}
+.shiftCard.out {
+  opacity: 0;
+}
+.sc-kind {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.sc-title {
+  margin: 2px 0 10px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.sc-sub {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+.shiftCard .modList {
+  margin-bottom: 8px;
+}
+.sc-skip {
+  margin-top: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  text-align: right;
+}
+.sc-skip kbd {
+  font-size: 10px;
+  padding: 1px 5px;
+}
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 720px) {
+  .shiftCard {
+    right: 16px;
+    top: 110px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shiftCard {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Mutators on the Patrol Shift screen. */
+.mutHead {
+  margin: 16px 0 8px;
+}
+.mutatorList {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.mutator {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.mutator:hover,
+.mutator:focus-within {
+  border-color: var(--muted);
+}
+.mutator input {
+  accent-color: var(--amber);
+  margin-top: 4px;
+}
+.mutator b {
+  display: block;
+  font-family: var(--display);
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.mutator em {
+  display: block;
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* The share line on the end-of-shift report. */
+.shareBlock {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px dashed var(--muted);
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.sb-k {
+  grid-column: 1 / -1;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.shareBlock code {
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.reportMods {
+  margin-top: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--amber);
+}
+
+/* The fake local-news clipping on the review, and its one-line echo in the shift report. */
+.news {
+  background: #ece6d6;
+  color: #1a1812;
+  border: 1px solid #b9b19a;
+  padding: 12px 16px 14px;
+  border-radius: 2px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+  transform: rotate(-0.25deg);
+}
+.newsMast {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 2px double #1a1812;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+}
+.newsPaper {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 0.02em;
+  font-style: italic;
+}
+.newsMotto {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #5b5546;
+}
+.newsHead {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  font-size: clamp(20px, 3.4vw, 28px);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.newsSub {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: #3d3a30;
+  margin-top: 6px;
+}
+.newsLine {
+  grid-column: 1 / -1;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--muted);
+  padding-top: 2px;
+}
+.newsLine::before {
+  content: '\201C';
+}
+.newsLine::after {
+  content: '\201D';
+}
+@media (prefers-reduced-motion: reduce) {
+  .news {
+    transform: none;
+  }
+}
+
+/* Share clip: the button on the review, the range marks on the video, and the progress card. */
+#videoUi .clipRange {
+  position: absolute;
+  top: 50%;
+  height: 8px;
+  margin-top: -4px;
+  min-width: 3px;
+  border-radius: 2px;
+  background: rgba(224, 65, 59, 0.55);
+  border: 1px solid var(--red);
+  pointer-events: none;
+}
+#clipUi {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  padding: 16px 16px 40px;
+  z-index: 25;
+  background: linear-gradient(transparent 40%, rgba(0, 0, 0, 0.7));
+}
+#clipUi[hidden] {
+  display: none;
+}
+.clipCard {
+  width: min(460px, 100%);
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+.clipCard h2 {
+  margin: 0;
+}
+.clipTrack {
+  height: 10px;
+  border-radius: 2px;
+  background: #1b212b;
+  overflow: hidden;
+}
+.clipBar {
+  height: 100%;
+  width: 0;
+  background: var(--red);
+}
+.clipLabel,
+.clipMsg {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.clipCard[data-ok='false'] .clipMsg {
+  color: #ff8a84;
+}
+.shareRow {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: -8px;
+}
+.shareRow .btn {
+  width: auto;
+  flex: 1 1 260px;
+}
+.shareRow .btn.share {
+  background: var(--red);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.shareRow kbd {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  opacity: 0.85;
 }

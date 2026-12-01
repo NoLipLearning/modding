@@ -59,6 +59,11 @@ const log = (name: string) => {
   if (audioLog.length > 60) audioLog.shift();
 };
 
+/** Mutes everything while a clip is rendered off-screen (the sounds of its events must not play). */
+export function setSilenced(on: boolean): void {
+  if (master) master.gain.value = on ? 0 : volumes.master;
+}
+
 export function setVolumes(v: Partial<Volumes>): void {
   Object.assign(volumes, v);
   if (master) master.gain.value = volumes.master;
@@ -433,6 +438,13 @@ export const sfx = {
     if (playSample('taser', d, 0.8)) return;
     for (let i = 0; i < 14; i++) noiseHit(d, 0.05, 3500, 2500, 0.35, 'bandpass', 4, i * 0.055);
     tone(d, 70, 0.8, 0.15, 'square');
+  },
+  /** Pepper spray: a long hiss from the can. */
+  spray(at?: Vec3) {
+    log('spray');
+    const d = out(at);
+    noiseHit(d, 0.7, 5200, 3800, 0.3, 'highpass', 0.8);
+    noiseHit(d, 0.5, 2600, 2200, 0.18, 'bandpass', 2, 0.05);
   },
   /** Radio key-up: squelch, a bed of static for `dur` seconds, then the closing chirp. */
   radio(dur = 0) {

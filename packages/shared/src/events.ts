@@ -4,7 +4,8 @@ import type { CivilianBehavior, RADIO_IDS, TALK_IDS } from './schemas';
 export type Zone = 'head' | 'torso' | 'arm' | 'leg';
 export type Hit =
   | { kind: 'driver'; zone: Zone; part: number; local: Vec3; p: Vec3; n: Vec3; si?: number }
-  | { kind: 'world'; p: Vec3; n: Vec3 }
+  /** `tag` names what the round hit (a collider tag, `door:<id>` or `ground`); absent in older recordings. */
+  | { kind: 'world'; p: Vec3; n: Vec3; tag?: string }
   | { kind: 'civilian'; id: string; zone: Zone; p: Vec3; n: Vec3 }
   | { kind: 'officer' }
   | null;
@@ -44,9 +45,9 @@ export type TwistId =
 type E<T extends string, D = object> = { t: number; type: T; oi?: number; si?: number } & D;
 
 export type SimEvent =
-  | E<'radio', { text: string }>
+  | E<'radio', { text: string; from?: string }>
   | E<'cmd', { id: CommandId; text: string; group?: CommandGroup }>
-  | E<'twist', { id: TwistId | 'panic' | 'anger'; text: string }>
+  | E<'twist', { id: TwistId | 'panic' | 'anger' | 'gag'; text: string }>
   | E<'search', { found: 'gun' | null }>
   | E<'aggression', { reason: string }>
   /** `civ`: which civilian is talking when `who` is 'civilian'. */
@@ -70,6 +71,8 @@ export type SimEvent =
     >
   | E<'taser', { hit: boolean; a: Vec3; b: Vec3 }>
   | E<'tased'>
+  /** A burst of pepper spray; `hit` when it reached a suspect (or a bystander). */
+  | E<'spray', { hit: boolean; a: Vec3; b: Vec3 }>
   /** A tased suspect fought his way back up off the ground. */
   | E<'getUp', { pos: Vec3 }>
   | E<'dropItem'>
@@ -87,7 +90,13 @@ export type SimEvent =
   | E<'civilian', { id: string; behavior: CivilianBehavior }>
   | E<
       'civilianHit',
-      { id: string; zone: Zone; dead: boolean; by: 'officer' | 'driver'; weapon: 'pistol' | 'taser' }
+      {
+        id: string;
+        zone: Zone;
+        dead: boolean;
+        by: 'officer' | 'driver';
+        weapon: 'pistol' | 'taser' | 'spray';
+      }
     >
   | E<'civilianLeft', { id: string }>
   /** A punch in a fight the officer walked in on (a bar fight): who threw it, who took it. */
@@ -144,6 +153,8 @@ export type SimEvent =
   | E<'caught', { fact: string; label: string; how: 'confess' | 'run' | 'angry' }>
   /** "Are you lying to me?" (`honest`: they weren't). */
   | E<'accused', { honest: boolean }>
+  /** The ride-along tutorial moved on to step `n` (`id`); `text` is what the Sergeant says. */
+  | E<'tutorial', { id: string; n: number; text: string }>
   /** The license was run (`how`: on the patrol car's laptop or by radio) and the answer came back. */
   | E<'licenseRun', { how: 'laptop' | 'radio'; result: string }>
   /** The field sobriety tests were done; `pass` is whether the driver passed. */
@@ -166,6 +177,7 @@ export const SIM_EVENT_TYPES = [
   'shot',
   'taser',
   'tased',
+  'spray',
   'getUp',
   'dropItem',
   'drop',
@@ -214,6 +226,7 @@ export const SIM_EVENT_TYPES = [
   'note',
   'caught',
   'accused',
+  'tutorial',
   'licenseRun',
   'sobriety',
 ] as const satisfies readonly SimEventType[];

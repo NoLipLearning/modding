@@ -328,6 +328,13 @@ export const CivilianSchema = z.object({
   twist: TwistIdS.optional(),
   /** What they say when idle, instead of the stock lines for their behavior. */
   say: z.array(z.string()).min(1).optional(),
+  /**
+   * A comic walk-on: turns up with this chance (0-1) on a run that rolls twists, decided from the
+   * seed alone. `gag` is the line the call's log gives when they arrive. List these last, so a
+   * call without them keeps every other civilian in the same place.
+   */
+  chance: z.number().min(0).max(1).optional(),
+  gag: z.string().optional(),
 });
 export type CivilianDef = z.infer<typeof CivilianSchema>;
 
@@ -380,11 +387,30 @@ export const GradingSchema = z.object({
 });
 export type Grading = z.infer<typeof GradingSchema>;
 
+/**
+ * One step of the ride-along tutorial: the Sergeant says `say` (also the caption's long form) and the
+ * HUD shows `caption` until `done` holds. `{talk}`-style words in the text become the player's own keys
+ * (talk, light, notes, use, codeFour, reload, and `{move}` for the four walking keys).
+ */
+export const TutorialStepSchema = z.object({
+  id: z.string(),
+  /** Short instruction on screen. */
+  caption: z.string(),
+  /** What the Sergeant says out loud. */
+  say: z.string(),
+  done: ConditionSchema,
+  /** Seconds the step stays up before it can finish (default 1.5), so it is read. */
+  hold: z.number().min(0).optional(),
+});
+export type TutorialStep = z.infer<typeof TutorialStepSchema>;
+
 export const IncidentSchema = z.object({
   id: z.string(),
   title: z.string(),
   /** Order on the mission select (Mission 01, 02...). */
   mission: z.number().int().positive(),
+  /** Scripted steps that teach the controls (the ride-along). Such a call is kept out of the call list and patrol shifts. */
+  tutorial: z.array(TutorialStepSchema).min(1).optional(),
   /** The kind of place the call needs; any level site tagged with it can host the call. */
   site: z.object({ kind: z.string() }),
   /** Where the call is, as the officer says it on the radio ("Route 9", "Alder Court 3B"). */
@@ -571,6 +597,14 @@ export const EquipmentSchema = z.object({
     reloadTime: z.number().positive(),
     reloadReadyAt: z.number().positive(),
     tasedFor: z.number().positive(),
+  }),
+  /** Pepper spray: a short cone, a few bursts, and it settles a suspect down (see combat.ts). */
+  pepper: z.object({
+    charges: z.number().int().min(1),
+    range: z.number().positive(),
+    /** Half-angle of the cone, in radians. */
+    cone: z.number().positive(),
+    fireInterval: z.number().positive(),
   }),
   suspectPistol: z.object({
     damage: Pair,

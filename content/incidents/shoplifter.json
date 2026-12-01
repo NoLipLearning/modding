@@ -164,7 +164,19 @@
       "It's just food, man. Just food.",
       "The clerk's been staring at me since I walked in!",
       "I got money! Look!",
-      "This is so embarrassing."
+      "This is so embarrassing.",
+      "It's a rotisserie chicken. It was lonely.",
+      "I was gonna pay on the way out. The way out was fast.",
+      "The self-checkout judges me. Every time.",
+      "That sign says 'free samples'. I interpreted it broadly.",
+      "I'm doing inventory. For fun. Unpaid.",
+      "The batteries are for my smoke alarm. It's a safety thing!",
+      "That guy by the door is my business partner. We've never met.",
+      "I thought the store was closing. That's on them.",
+      "Prices are crazy. I'm making a political statement. With gum.",
+      "Do you know how much a lime is?! One lime!",
+      "I have a loyalty card! Somewhere! In a different life!",
+      "My lawyer is a guy I know. He's busy."
     ],
     "reach": [
       "Hold on, my receipt's in here.",
@@ -179,7 +191,9 @@
     "refuse": [
       "I ain't giving you my bag.",
       "You got no right to my bag.",
-      "Not without a warrant."
+      "Not without a warrant.",
+      "The bag is a medical device. Do not open it.",
+      "There's a hamster in there. Don't scare him."
     ],
     "calmOk": [
       "Okay. Okay. My bad.",
@@ -199,7 +213,9 @@
     "explainNo": [
       "You can't prove nothing.",
       "That guard's got it out for me!",
-      "I didn't steal nothing!"
+      "I didn't steal nothing!",
+      "It fell in. The bag fell in. Multiple times.",
+      "That's not stealing, that's relocation."
     ],
     "gunOut": [
       "Over a backpack?! Come on!",
@@ -209,12 +225,17 @@
     "stall": [
       "I ain't going nowhere till you tell me why.",
       "I'm not going in the back room.",
-      "Why can't we talk right here?"
+      "Why can't we talk right here?",
+      "Can we do this after I finish this sandwich?",
+      "I'll leave when the chicken is paid for. Legally.",
+      "I'm waiting for the manager. To apologize."
     ],
     "yelled": [
       "Don't yell at me, man. I'm hungry, not dangerous.",
       "You don't gotta yell, man.",
-      "Okay, okay, quit shouting."
+      "Okay, okay, quit shouting.",
+      "You're scaring the chicken, man.",
+      "I'm fragile, okay? Be gentle with the shouting."
     ]
   },
   "talk": [
@@ -242,7 +263,10 @@
         "That's him, in the grey hoodie!",
         "He does this every week.",
         "Just get my stuff back, please.",
-        "I already called you guys twice this month."
+        "I already called you guys twice this month.",
+        "He took the chicken. Not even the good chicken. The warm one.",
+        "I'm not paid enough to chase a man holding a lime.",
+        "It's on camera. The camera is also a lie, but still."
       ],
       "look": {
         "skin": 12618340,
@@ -266,7 +290,10 @@
         "I just came in for milk.",
         "Is this a robbery? Should I get down?",
         "I've seen him in here before.",
-        "Do I still have to pay for this?"
+        "Do I still have to pay for this?",
+        "I was next in line. Now I'm a witness. Great.",
+        "Is the buy-one-get-one still on? Asking for me.",
+        "I'm not saying anything. I'm just standing here with a baguette."
       ],
       "look": {
         "skin": 14727318,
@@ -274,6 +301,32 @@
         "bottom": 3816004,
         "hair": 9071162
       }
+    },
+    {
+      "id": "streamer",
+      "name": "Streamer",
+      "start": "storeExit",
+      "exit": "storeExit",
+      "odds": {
+        "film": 1.0
+      },
+      "asHappened": "film",
+      "look": {
+        "skin": 13084041,
+        "top": 3368601,
+        "bottom": 2763306,
+        "hair": 3355443
+      },
+      "say": [
+        "Chat, he is walking toward him. Slowly. Very slowly. Subscribe.",
+        "We're LIVE. Say hi to the officer. He is not saying hi.",
+        "Okay, big moment. I'm going to say 'big moment' again.",
+        "Smash that like button. Not near the officer.",
+        "Eight viewers! Dad's watching!",
+        "And he's reaching for the sandwich. Folks, this is cinema."
+      ],
+      "chance": 0.25,
+      "gag": "A bystander starts livestreaming the call and narrating every move."
     }
   ],
   "objectives": [
@@ -581,11 +634,14 @@
         "text": "What's in the backpack?",
         "fact": "bag",
         "truth": [
-          "{claim}."
+          "{claim}.",
+          "{claim}. I know how it looks."
         ],
         "lie": [
           "{claim}.",
-          "{claim}. Why?"
+          "{claim}. Why?",
+          "{claim}. Mostly my own stuff. From home.",
+          "{claim}. It's a very organized bag."
         ],
         "opens": [
           "lastWeek",
@@ -598,11 +654,13 @@
         "text": "Were you in this store last week?",
         "fact": "lastWeek",
         "truth": [
+          "{claim}.",
           "{claim}."
         ],
         "lie": [
           "{claim}.",
-          "{claim}. Never even heard of this store."
+          "{claim}. Never even heard of this store.",
+          "{claim}. I was in a different store. Same store. Different me."
         ]
       },
       {
@@ -611,11 +669,13 @@
         "text": "Who's the guy by the door?",
         "fact": "friend",
         "truth": [
+          "{claim}.",
           "{claim}."
         ],
         "lie": [
           "{claim}.",
-          "Who? Oh. {claim}."
+          "Who? Oh. {claim}.",
+          "{claim}. Just a guy. He likes doors."
         ]
       },
       {

@@ -1,28 +1,39 @@
 import * as THREE from 'three';
-import { std } from './materials';
+import { buildHands, buildPepper, buildPistol, buildTaser } from './weaponModels';
 
 export type ChestRig = {
-  /** weapon 0 = holstered, 1 = pistol, 2 = taser; aim 0..1; recoil 0..1; bob from the camera rig. */
-  set(weapon: number, aim: number, recoil: number, bobX: number, bobY: number, flashlight: boolean): void;
+  /** weapon 0 = holstered, 1 = pistol, 2 = taser, 3 = pepper spray; aim 0..1; recoil 0..1; bob from the camera rig. */
+  set(
+    weapon: number,
+    aim: number,
+    recoil: number,
+    bobX: number,
+    bobY: number,
+    flashlight: boolean,
+    /** Reload progress 0..1 (0 = not reloading). */
+    reload?: number,
+  ): void;
   /** Bodycam-off sequence: gun lowers, the gloved left hand reaches for the camera. Call after `set`. */
   camOff(lower: number, reach: number, press: number): void;
   muzzleWorld(): THREE.Vector3;
   setShadowMapSize(size: number): void;
 };
 
+const VM_SCALE = 1.05;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** Pistol/taser held up into the chest camera's view, plus the chest-mounted flashlight. */
 export function createChestRig(camera: THREE.Camera): ChestRig {
   const vm = new THREE.Group();
   camera.add(vm);
-  const polymer = std(0x0e0f12, 0.55, 0.2);
-  const glove = std(0x08080a, 0.85);
-  const tritium = new THREE.MeshStandardMaterial({
-    color: 0x0a1a0a,
-    emissive: 0x44ff66,
-    emissiveIntensity: 2.5,
-  });
+  const pistolParts = buildPistol();
+  const taserParts = buildTaser();
+  const pepperParts = buildPepper();
+  const pistol = pistolParts.group;
+  const taser = taserParts.group;
+  const hands = buildHands();
+  vm.add(pistol, taser, pepperParts.group, hands);
+  vm.scale.setScalar(VM_SCALE);
   const box = (
     g: THREE.Group,
     w: number,
@@ -32,33 +43,12 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
     x: number,
     y: number,
     z: number,
-    rx = 0,
   ) => {
     const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
     b.position.set(x, y, z);
-    b.rotation.x = rx;
     g.add(b);
     return b;
   };
-  const pistol = new THREE.Group();
-  vm.add(pistol);
-  box(pistol, 0.03, 0.034, 0.19, std(0x1b1c20, 0.35, 0.7), 0, 0, -0.095);
-  box(pistol, 0.028, 0.026, 0.17, polymer, 0, -0.03, -0.085);
-  box(pistol, 0.03, 0.11, 0.05, polymer, 0, -0.085, -0.005, 0.28);
-  box(pistol, 0.005, 0.009, 0.005, tritium, 0, 0.021, -0.183);
-  box(pistol, 0.006, 0.008, 0.005, polymer, -0.009, 0.02, -0.01);
-  box(pistol, 0.006, 0.008, 0.005, polymer, 0.009, 0.02, -0.01);
-  box(pistol, 0.003, 0.004, 0.004, tritium, -0.009, 0.021, -0.0125);
-  box(pistol, 0.003, 0.004, 0.004, tritium, 0.009, 0.021, -0.0125);
-  box(pistol, 0.042, 0.06, 0.06, glove, 0, -0.075, 0.015, 0.28);
-  const taser = new THREE.Group();
-  vm.add(taser);
-  const yellow = std(0xd7c21c, 0.5);
-  box(taser, 0.036, 0.05, 0.15, yellow, 0, -0.01, -0.08);
-  box(taser, 0.04, 0.055, 0.05, std(0x111111, 0.6), 0, -0.01, -0.175);
-  box(taser, 0.032, 0.1, 0.045, yellow, 0, -0.08, 0, 0.25);
-  box(taser, 0.05, 0.07, 0.07, glove, 0, -0.07, 0.02, 0.28);
-
   // The left hand that reaches up to the camera's button, shown only while the bodycam is switched off.
   const hand = new THREE.Group();
   hand.visible = false;
@@ -74,7 +64,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
 
   // A softer falloff than physical (decay 1.25, not 2): far things stay lit as before, but a wall or
   // a person a step away no longer turns pure white.
-  const torch = new THREE.SpotLight(0xf2f4ff, 30, 30, 0.36, 0.55, 1.25);
+  const torch = new THREE.SpotLight(0xf2f4ff, 9, 30, 0.36, 0.55, 1.25);
   torch.castShadow = true;
   torch.shadow.bias = -0.0005;
   torch.shadow.camera.near = 0.2;
@@ -85,26 +75,63 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   camera.add(target);
   torch.target = target;
   // The dim outer ring of spill around the beam, so the edges of the view aren't pitch black.
-  const spill = new THREE.SpotLight(0xe6ebff, 5, 16, 0.8, 1, 1.25);
+  const spill = new THREE.SpotLight(0xe6ebff, 3, 16, 0.8, 1, 1.25);
   spill.position.copy(torch.position);
   spill.target = target;
   camera.add(spill);
 
+  const lensCam = new THREE.Vector3();
+  const gunDir = new THREE.Vector3();
+  const camFwd = new THREE.Vector3(0, 0, -1);
+  const mountPos = torch.position.clone();
+  const mountTarget = target.position.clone();
+
   return {
-    set(weapon, a, recoil, bx, by, flashlight) {
+    set(weapon, a, recoil, bx, by, flashlight, reload = 0) {
       pistol.visible = weapon === 1;
       taser.visible = weapon === 2;
+      pepperParts.group.visible = weapon === 3;
       vm.visible = weapon !== 0;
+      // Drawn: low and to the right; aimed: up in the lower middle of the view, sights on the crosshair.
       vm.position.set(
-        lerp(0.05, 0, a) + bx * (1 - a * 0.7),
-        lerp(-0.27, -0.046, a) - by * 0.4 * (1 - a * 0.6) + recoil * 0.012,
-        lerp(-0.42, -0.5, a) + recoil * 0.06,
+        lerp(0.13, 0.11, a) + bx * (1 - a * 0.7),
+        lerp(-0.17, -0.08, a) - by * 0.4 * (1 - a * 0.6) + recoil * 0.012,
+        lerp(-0.37, -0.4, a) + recoil * 0.06,
       );
-      vm.rotation.set(lerp(-0.55, 0, a) + recoil * 0.22, lerp(0.08, 0, a), 0);
+      vm.rotation.set(lerp(-0.35, 0.03, a) + recoil * 0.22, lerp(0.15, 0.055, a), 0);
+      // Reload: the gun cants up toward the eye, the magazine (or taser cartridge) drops out and back in.
+      const rl = reload > 0 ? Math.sin(Math.min(1, reload) * Math.PI) : 0;
+      if (rl > 0) {
+        vm.rotation.z += rl * 0.4;
+        vm.rotation.x += rl * 0.25;
+        vm.position.y += rl * 0.025;
+        vm.position.x -= rl * 0.03;
+      }
+      const out =
+        reload > 0
+          ? Math.max(0, Math.min(1, reload < 0.5 ? (reload - 0.12) / 0.14 : (0.78 - reload) / 0.14))
+          : 0;
+      pistolParts.mag.position.set(0, -out * 0.09, out * 0.022);
+      pistolParts.mag.visible = !(reload > 0.26 && reload < 0.64);
+      taserParts.cartridge.position.z = -out * 0.07;
+      taserParts.cartridge.visible = !(reload > 0.26 && reload < 0.64);
+      vm.updateMatrix();
+      // The flashlight is the pistol's weapon light while the pistol is up (otherwise the chest mount).
+      // Mostly camera-forward so it still lights the scene at low ready.
+      if (weapon === 1) {
+        lensCam.copy(pistolParts.lens).applyMatrix4(vm.matrix);
+        gunDir.set(0, 0, -1).applyQuaternion(vm.quaternion).lerp(camFwd, 0.75).normalize();
+        torch.position.copy(lensCam).addScaledVector(gunDir, 0.03);
+        target.position.copy(lensCam).addScaledVector(gunDir, 6);
+      } else {
+        torch.position.copy(mountPos);
+        target.position.copy(mountTarget);
+      }
+      spill.position.copy(torch.position);
       // Dimmed, never hidden: a light leaving the scene changes the light count, and every
       // material in view would rebuild its shader (a second-long freeze on a laptop).
-      torch.intensity = flashlight ? 30 : 0;
-      spill.intensity = flashlight ? 5 : 0;
+      torch.intensity = flashlight ? 9 : 0;
+      spill.intensity = flashlight ? 2.2 : 0;
       torch.shadow.autoUpdate = flashlight;
     },
     camOff(lower, reach, press) {
@@ -123,8 +150,10 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
     muzzleWorld() {
       camera.updateMatrixWorld();
       return pistol.visible
-        ? pistol.localToWorld(new THREE.Vector3(0, 0, -0.2))
-        : taser.localToWorld(new THREE.Vector3(0, -0.01, -0.2));
+        ? pistol.localToWorld(pistolParts.muzzle.clone())
+        : pepperParts.group.visible
+          ? pepperParts.group.localToWorld(pepperParts.muzzle.clone())
+          : taser.localToWorld(taserParts.muzzle.clone());
     },
     setShadowMapSize(size) {
       torch.shadow.mapSize.set(size, size);

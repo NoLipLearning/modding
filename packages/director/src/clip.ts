@@ -1,0 +1,153 @@
+import type { SimEvent } from '@ci/shared';
+import type { Recording } from '@ci/sim';
+
+/** A stretch of footage worth sharing: `start` to `end` seconds of call time, built around the `peak` event. */
+export type Moment = { start: number; end: number; peak: number; score: number; label: string };
+
+/** The shortest and longest clip the one-key share makes. */
+export const CLIP_MIN_S = 8;
+export const CLIP_MAX_S = 15;
+/** Seconds of lead-up before the peak, and of reaction after it. */
+const LEAD_S = 5.5;
+const TAIL_S = 6;
+
+/** What each kind of event is worth. Action first, then the funny and the aftermath. */
+function weight(e: SimEvent): number {
+  switch (e.type) {
+    case 'shot':
+      return e.hit && e.hit.kind !== 'world' ? 8 : 5;
+    case 'officerDown':
+      return 9;
+    case 'officerHit':
+      return 7;
+    case 'civilianHit':
+      return e.dead ? 9 : 7;
+    case 'down':
+      return e.dead ? 9 : 7;
+    case 'taser':
+      return e.hit ? 6 : 4;
+    case 'spray':
+      return e.hit ? 5 : 3;
+    case 'takedown':
+      return e.ok ? 6 : 3;
+    case 'stab':
+      return e.hit ? 7 : 3;
+    case 'carCrash':
+      return 6;
+    case 'cuffed':
+      return 5;
+    case 'escaped':
+      return 4;
+    case 'flee':
+      return 4;
+    case 'caught':
+      return 5;
+    case 'revived':
+      return 5;
+    case 'twist':
+      return e.id === 'gag' ? 5 : 4;
+    case 'reveal':
+      return 4;
+    case 'reach':
+      return 2.5;
+    case 'brawlHit':
+      return 2;
+    case 'aggression':
+      return 2;
+    case 'secured':
+      return 2;
+    case 'aid':
+      return 2;
+    case 'emsArrived':
+      return 1;
+    case 'tell':
+      return 1;
+    default:
+      return 0;
+  }
+}
+
+const isTalk = (e: SimEvent) => e.type === 'speak' && e.who !== 'dispatch';
+/** The event the clip is named after. */
+function label(e: SimEvent): string {
+  switch (e.type) {
+    case 'shot':
+      return e.by === 'officer' ? 'Shots fired' : 'Suspect fires';
+    case 'officerDown':
+    case 'officerHit':
+      return 'Officer down';
+    case 'down':
+      return e.dead ? 'Suspect down' : 'Suspect down';
+    case 'taser':
+      return 'Taser';
+    case 'takedown':
+      return 'Takedown';
+    case 'cuffed':
+      return 'Cuffed';
+    case 'escaped':
+    case 'flee':
+      return 'Pursuit';
+    case 'twist':
+      return 'Plot twist';
+    case 'caught':
+      return 'Caught lying';
+    case 'revived':
+      return 'Narcan';
+    default:
+      return 'Highlight';
+  }
+}
+
+/**
+ * The single best 8-15 second moment of a call, found from the recorded events alone (so every peer
+ * and every replay picks the same one). Each weighted event is tried as the peak; a window scores
+ * what happens in it (action, a reaction line afterwards, a mix of different things) and the best
+ * window wins, the earlier one on a tie. A call with nothing in it gets the stretch around its first
+ * talk or, failing that, its middle.
+ */
+export function pickBestMoment(rec: Pick<Recording, 'events' | 'duration'>): Moment {
+  const dur = Math.max(0, rec.duration);
+  const ev = rec.events;
+  const frame = (peak: number, score: number, lab: string): Moment => {
+    let start = peak - LEAD_S;
+    let end = peak + TAIL_S;
+    if (start < 0) {
+      end -= start;
+      start = 0;
+    }
+    if (end > dur) {
+      start = Math.max(0, start - (end - dur));
+      end = dur;
+    }
+    // Stay inside 8..15 s whenever the call is long enough.
+    if (end - start < CLIP_MIN_S && dur >= CLIP_MIN_S) {
+      start = Math.max(0, Math.min(start, dur - CLIP_MIN_S));
+      end = start + CLIP_MIN_S;
+    }
+    if (end - start > CLIP_MAX_S) end = start + CLIP_MAX_S;
+    return { start, end, peak: Math.min(Math.max(peak, start), end), score, label: lab };
+  };
+  let best: Moment | null = null;
+  for (const e of ev) {
+    const w = weight(e);
+    if (w <= 0 || e.t > dur) continue;
+    let score = w * 1.4;
+    const kinds = new Set<string>();
+    let reaction = 0;
+    for (const o of ev) {
+      if (o === e || o.t < e.t - LEAD_S || o.t > e.t + TAIL_S) continue;
+      const ow = weight(o);
+      // Closer to the peak counts for more.
+      const near = 1 - Math.min(1, Math.abs(o.t - e.t) / (LEAD_S + TAIL_S)) * 0.5;
+      score += ow * 0.6 * near;
+      if (ow > 0) kinds.add(o.type);
+      // Someone reacting (a line or a command) in the seconds after the action.
+      if (o.t > e.t && o.t <= e.t + 4 && (isTalk(o) || o.type === 'cmd')) reaction += 1;
+    }
+    score += Math.min(reaction, 3) * 1.2 + Math.min(kinds.size, 4) * 0.8;
+    if (!best || score > best.score + 1e-9) best = frame(e.t, score, label(e));
+  }
+  if (best) return best;
+  const talk = ev.find(isTalk);
+  return frame(talk?.t ?? dur / 2, 0, 'Highlight');
+}

@@ -22,6 +22,7 @@ export const DEFAULT_EQUIPMENT: Equipment = {
     reloadReadyAt: 1.8,
     tasedFor: 5.5,
   },
+  pepper: { charges: 3, range: 3.4, cone: 0.32, fireInterval: 1.2 },
   suspectPistol: {
     damage: [24, 36],
     fireInterval: [0.75, 1.4],

@@ -1,14 +1,19 @@
 import * as THREE from 'three';
+import { toonUnique } from './style';
 import { BODY_SCALE, HIT_PARTS } from '@ci/sim';
 import type { SimEvent } from '@ci/shared';
 import type { HumanView } from './humanView';
+import { createLumps } from './lumps';
+import { createImpacts } from './impacts';
+import { hash32 } from './sculpt/sdf';
+import { HEAD_EYE_Y } from './sculpt/anatomy';
 
 export type Gore = {
   reset(): void;
   /** Visuals for one sim event. `particles` false when seeking (decals only). */
   applyEvent(e: SimEvent, driver: HumanView, particles?: boolean): void;
   update(dt: number): void;
-  /** Visible persistent marks: splats, pools, wounds and bullet holes. */
+  /** Visible persistent marks: splats, pools, wounds, carved craters, torn lumps and chipped walls, cars and glass. */
   count(): number;
 };
 
@@ -35,7 +40,26 @@ function exitPoint(
   return p.clone().addScaledVector(d, Math.max(part.r * 0.6, t));
 }
 
-export function createGore(scene: THREE.Scene, amount: () => number): Gore {
+/**
+ * A round that lands on the eyes would carve them out and look wrong; slide it to the brow, the
+ * forehead or the cheek instead (above or below the eye line, the way it was aimed). Deterministic.
+ * `p` is in the neck pivot's space, `dir` the shot's heading there.
+ */
+function spareEyes(p: THREE.Vector3, dir: THREE.Vector3, seed: number): void {
+  const ey = p.y - HEAD_EYE_Y;
+  const front = p.z > 0.04 && dir.z < 0.3;
+  if (!front || Math.abs(ey) > 0.052 || Math.abs(p.x) < 0.012 || Math.abs(p.x) > 0.09) return;
+  // Mostly toward the temple and cheekbone so the eyes stay whole.
+  p.y = HEAD_EYE_Y + (ey >= 0 ? 0.075 : -0.075);
+  p.x += Math.sign(p.x || 1) * 0.015 * ((seed & 3) / 3);
+}
+
+export function createGore(
+  scene: THREE.Scene,
+  amount: () => number,
+  /** The level on show, for bullet impacts to find what they hit. */
+  levelRoot: () => THREE.Object3D | null = () => null,
+): Gore {
   const pos = new Float32Array(MAXP * 3);
   const vel = new Float32Array(MAXP * 3);
   const life = new Float32Array(MAXP);
@@ -46,8 +70,9 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
   points.frustumCulled = false;
   scene.add(points);
   let head = 0;
-  const blood = new THREE.MeshStandardMaterial({
+  const blood = toonUnique({
     color: 0x3a0000,
+    raw: true,
     roughness: 0.18,
     metalness: 0.05,
     polygonOffset: true,
@@ -59,25 +84,29 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
     polygonOffsetFactor: -2,
   });
   const circle = new THREE.CircleGeometry(1, 20);
-  const holeGeo = new THREE.CircleGeometry(0.018, 8);
   const disc = new THREE.CircleGeometry(1, 12);
   /** An exit wound's torn edge: a circle with every other rim point pulled in. */
   const jagged = new THREE.CircleGeometry(1, 14);
   const jp = jagged.attributes.position!;
   for (let i = 1; i < jp.count; i += 2) jp.setXY(i, jp.getX(i) * 0.62, jp.getY(i) * 0.62);
-  const rimMat = new THREE.MeshStandardMaterial({
+  const rimMat = toonUnique({
     color: 0x4a0a08,
+    raw: true,
     roughness: 0.55,
     polygonOffset: true,
     polygonOffsetFactor: -2,
   });
   const splats: THREE.Mesh[] = [];
   let splatHead = 0;
-  const holes: THREE.Mesh[] = [];
-  let holeHead = 0;
   const pools: { m: THREE.Mesh; r: number; max: number }[] = [];
   const wounds: THREE.Mesh[] = [];
   const wires: { l: THREE.Line; life: number }[] = [];
+
+  const lumps = createLumps(scene);
+  const impacts = createImpacts(scene, levelRoot);
+  /** Wounds dug into sculpted bodies and the bodies to mend again on reset. */
+  let carves = 0;
+  const carved = new Set<HumanView>();
 
   const splat = (x: number, z: number, s: number) => {
     if (amount() === 0) return;
@@ -151,18 +180,6 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
       return m;
     });
   };
-  const hole = (p: THREE.Vector3Like, n: THREE.Vector3Like) => {
-    let m = holes.length < 80 ? undefined : holes[holeHead++ % holes.length];
-    if (!m) {
-      m = new THREE.Mesh(holeGeo, holeMat);
-      scene.add(m);
-      holes.push(m);
-    }
-    m.visible = true;
-    m.position.set(p.x + n.x * 0.004, p.y + n.y * 0.004, p.z + n.z * 0.004);
-    m.lookAt(p.x + n.x, p.y + n.y, p.z + n.z);
-  };
-
   return {
     reset() {
       for (let i = 0; i < MAXP; i++) {
@@ -171,7 +188,6 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
       }
       geo.attributes.position!.needsUpdate = true;
       splats.forEach((s) => (s.visible = false));
-      holes.forEach((h) => (h.visible = false));
       pools.forEach((p) => scene.remove(p.m));
       pools.length = 0;
       wounds.forEach((w) => w.removeFromParent());
@@ -179,6 +195,11 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
       wires.forEach((w) => scene.remove(w.l));
       wires.length = 0;
       pendingPool = 0;
+      for (const h of carved) h.heal();
+      carved.clear();
+      carves = 0;
+      lumps.reset();
+      impacts.reset();
     },
     applyEvent(e, driver, particles = true) {
       if (e.type === 'shot' && e.hit?.kind === 'driver') {
@@ -192,11 +213,47 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
           const toLocal = pivot.getWorldQuaternion(new THREE.Quaternion()).invert();
           const n = new THREE.Vector3(e.hit.n.x, e.hit.n.y, e.hit.n.z).applyQuaternion(toLocal).normalize();
           const dir = new THREE.Vector3(e.dir.x, e.dir.y, e.dir.z).applyQuaternion(toLocal).normalize();
-          const r = e.hit.zone === 'head' ? 0.011 : 0.009;
-          wounds.push(...bodyHole(pivot, entry, n, r, false));
-          // Through and through: a bigger, ragged hole where the round leaves the body.
+          const head = e.hit.zone === 'head';
+          const r = head ? 0.011 : 0.009;
           const exit = exitPoint(entry, dir, spec);
-          wounds.push(...bodyHole(pivot, exit, dir, r * 1.8, true));
+          if (amount() > 0 && driver.sculptShown()) {
+            // Dig the wound into the body itself: a crater where the round goes in and a bigger one
+            // where it comes out. The capsule that was hit is rougher than the sculpt, so find the
+            // real skin along the shot and dig there.
+            const seed = hash32(e.t, e.hit.part);
+            if (head) spareEyes(entry, dir, seed);
+            const hit = driver.probe(spec.pivot, entry.clone().addScaledVector(dir, -0.08), dir, 0.8);
+            const rin = head ? 0.03 : 0.027;
+            const rout = head ? 0.045 : 0.042;
+            const inP = (hit.enter ?? entry).clone().addScaledVector(dir, (rin * 0.35) / BODY_SCALE);
+            driver.carve(spec.pivot, inP, rin, seed);
+            const outP = (hit.exit ?? exit).clone().addScaledVector(dir, (-rout * 0.2) / BODY_SCALE);
+            driver.carve(spec.pivot, outP, rout, hash32(seed, 3));
+            carved.add(driver);
+            carves += 2;
+            exit.copy(hit.exit ?? exit);
+            pivot.updateWorldMatrix(true, false);
+            const from = pivot.localToWorld(exit.clone());
+            const look = driver.look();
+            const area =
+              spec.pivot === 'hips' || spec.pivot.startsWith('hip') || spec.pivot.startsWith('knee')
+                ? look.bottom
+                : spec.zone === 'torso' || spec.pivot.startsWith('shoulder')
+                  ? look.top
+                  : look.skin;
+            lumps.throw(
+              from,
+              e.dir,
+              Math.round((head ? 16 : 11) * Math.min(1, amount() + 0.25)),
+              hash32(seed, 5),
+              area,
+              particles,
+            );
+          } else {
+            wounds.push(...bodyHole(pivot, entry, n, r, false));
+            // Through and through: a bigger, ragged hole where the round leaves the body.
+            wounds.push(...bodyHole(pivot, exit, dir, r * 1.8, true));
+          }
           exitWorld = pivot.localToWorld(exit.clone());
         }
         if (particles) {
@@ -208,7 +265,9 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
         const k = 0.6 + Math.random() * 1.0;
         splat(e.hit.p.x + e.dir.x * k, e.hit.p.z + e.dir.z * k, (0.02 + Math.random() * 0.04) * amount());
       } else if (e.type === 'shot' && e.hit?.kind === 'world') {
-        hole(e.hit.p, e.hit.n);
+        impacts.hit(e, particles);
+      } else if (e.type === 'spray') {
+        if (particles) impacts.spray(e);
       } else if (e.type === 'down') {
         // A ragdoll is still moving: the pool waits for where the body comes to rest.
         if (e.ragdoll) pendingPool = Math.max(pendingPool, e.dead ? 1.1 : 0.8);
@@ -246,6 +305,8 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
         } else if (life[i]! <= 0) pos[i * 3 + 1] = -200;
       }
       geo.attributes.position!.needsUpdate = true;
+      lumps.update(dt);
+      impacts.update(dt);
       for (const p of pools)
         if (p.r < p.max) {
           p.r += dt * 0.05;
@@ -262,9 +323,11 @@ export function createGore(scene: THREE.Scene, amount: () => number): Gore {
     count() {
       return (
         splats.filter((s) => s.visible).length +
-        holes.filter((h) => h.visible).length +
         pools.length +
-        wounds.length
+        wounds.length +
+        carves +
+        lumps.count() +
+        impacts.count()
       );
     },
   };
