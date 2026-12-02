@@ -84,6 +84,8 @@ export type WorldOpts = {
   storyVars?: Record<string, string>;
   /** Pins the driver's personality (content/dialogue/personalities.json) instead of rolling one. */
   personality?: string;
+  /** Pins a traffic stop's driver record (the story cast: clean, expired, suspended, dui, warrant, stolen). */
+  record?: string;
 };
 
 /** The suspect's hidden state (0-100). Never shown directly; the hint bar shows visible cues. */

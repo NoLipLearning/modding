@@ -215,7 +215,7 @@ export function showReview(r: Review, h: ReviewHandlers, best?: BestNote, gain?:
   const note = el(
     'p',
     'note',
-    "The incident video is rebuilt from what you just did: every position, shot and command was logged. Narration is written from templates for now and read by your browser's built-in voice.",
+    'The incident video is rebuilt from what you just did: every position, shot and command was logged.',
   );
   inner.append(
     newsCard(headlineFor(r)),

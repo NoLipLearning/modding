@@ -1,6 +1,7 @@
 import { PARTNER, type ShiftLine } from '@ci/sim';
 import { sfx } from './sfx';
 import { say, type Spoken } from './speech';
+import { SERGEANT } from '../hud/tutorial';
 
 /**
  * Plays one line of the shift's radio: dispatch with the squelch and its voice, your own replies
@@ -12,6 +13,10 @@ export function voiceShiftLine(
 ): void {
   if (l.who === 'partner') {
     return caption(PARTNER.toUpperCase(), l.text, say(l.text, 'civilian', false));
+  }
+  if (l.who === 'sergeant') {
+    sfx.radio(Math.min(6, l.text.length * 0.06));
+    return caption(SERGEANT, l.text, say(l.text, 'dispatch', false));
   }
   if (l.who === 'notice') return caption('NOTICE', l.text, { seconds: 5.4, ended: null });
   if (l.who === 'dispatch') sfx.radio(Math.min(6, l.text.length * 0.06));

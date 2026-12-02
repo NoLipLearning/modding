@@ -55,6 +55,8 @@ export type PlayDeps = {
   screen: HTMLCanvasElement;
   /** What the player has already learned, for the key hints. */
   hints: HintStore;
+  /** The ride-along is done (or skipped): a shift then starts without the full controls list. */
+  rideAlongDone?: () => boolean;
 };
 
 /** One live call: sim stepping, input, chest camera, sound, gore, HUD. */
@@ -460,6 +462,8 @@ export function createPlay(d: PlayDeps) {
       this.start(shiftWorld(s), coop);
       shift = s;
       radioSeen = 0;
+      // Someone who has done the ride-along knows the keys: just the small "Tab controls" hint.
+      if (d.rideAlongDone?.()) input.showHelp = false;
     },
     start(w: World, coop: Coop | null = null): void {
       world = w;

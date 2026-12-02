@@ -29,6 +29,7 @@ import { copyText, createClipPanel } from './ui/clipUi';
 import { clipUnsupported } from './video/clipEncoder';
 import { downloadBlob } from './video/export';
 import { showShiftReport } from './ui/shiftReport';
+import { bindDevTools } from './ui/devTools';
 import { bindDailyPanel, bindMutators, hideShiftCard, showShiftCard } from './ui/daily';
 import { todayUtc } from './daily';
 import { lookFor } from './render/style';
@@ -49,6 +50,7 @@ import {
   recordRun,
   recordShift,
   rideAlongDone,
+  isFirstShift,
   shiftBonuses,
   type DailyRun,
   withTutorial,
@@ -101,6 +103,7 @@ export function createApp(screen: HTMLCanvasElement) {
     renderer,
     settings,
     screen,
+    rideAlongDone: () => rideAlongDone(save),
     hints: {
       enabled: () => settings.hints,
       uses: (id: HintId) => hintUses(save, id),
@@ -169,7 +172,10 @@ export function createApp(screen: HTMLCanvasElement) {
     },
     MODIFIERS,
   );
+  /** Menu bits that follow the save (set once the menu exists). */
+  let onSaveShown: () => void = () => {};
   const showCareer = () => {
+    onSaveShown();
     applyCosmetics();
     careerUi?.refresh();
     refreshDaily(save);
@@ -237,11 +243,34 @@ export function createApp(screen: HTMLCanvasElement) {
       showCareer();
     },
     () => start({}),
-    (id) => start({ mission: id }),
+    (id) => start({ mission: id, ...(id === 'traffic-stop' ? { stop: devTools.stop() } : {}) }),
     startRideAlong,
     { current: preset },
   );
   menu.setRideAlongDone(rideAlongDone(save));
+  /** Developer menu tools for the newer systems (traffic stop overrides, shift quick start, career). */
+  const devTools = bindDevTools({
+    trafficStop: PLAY_INCIDENTS.find((i) => i.id === 'traffic-stop'),
+    startShift: (o) => start({ shift: {}, ...o }),
+    xp: () => save.career.xp,
+    setXp: (xp) => {
+      save = { ...save, career: { ...save.career, xp } };
+      writeSave(save);
+      showCareer();
+    },
+    resetRideAlong: () => {
+      save = withTutorial(save, 'rideAlong', false);
+      writeSave(save);
+      menu.setRideAlongDone(false);
+    },
+    modifiers: MODIFIERS,
+    bindModList: (root, get, set) => bindMutators(root, get, set, MODIFIERS),
+  });
+  onSaveShown = () => {
+    menu.setFirstShift(isFirstShift(save));
+    devTools.refresh();
+  };
+  onSaveShown();
   document.getElementById('playBtn')?.addEventListener('click', syncMutators);
   syncMutators();
 
@@ -331,6 +360,9 @@ export function createApp(screen: HTMLCanvasElement) {
       ragdoll: RAGDOLL_STYLES[settings.ragdoll],
       equipment: EQUIPMENT,
       ...(o.site ? { site: o.site } : {}),
+      ...(o.stop?.personality ? { personality: o.stop.personality } : {}),
+      ...(o.stop?.record ? { record: o.stop.record } : {}),
+      ...(o.stop?.reason ? { storyVars: { reason: o.stop.reason } } : {}),
     });
     // The call's site may add its own cars and lamps to the map.
     views.setLevel(world.level);
@@ -370,10 +402,13 @@ export function createApp(screen: HTMLCanvasElement) {
       dailyRun = { date: o.daily, official: began.official };
     }
     lastRun = { ...withSeed({ ...o, ...(seed !== undefined ? { seed } : {}) }), shift: o.shift ?? {}, mods };
+    // A new player's first shift is short and starts with an easy call; never on the Daily.
+    const firstShift = !o.daily && (o.firstShift ?? isFirstShift(save));
     const shift = createShift(level, {
       seed: lastRun.seed!,
       incidents: PLAY_INCIDENTS,
       ...(o.shift?.length ? { length: o.shift.length } : {}),
+      ...(firstShift ? { firstShift } : {}),
       driverMode: o.driverMode ?? settings.driver,
       twists: o.twists ?? 'random',
       ragdoll: RAGDOLL_STYLES[settings.ragdoll],

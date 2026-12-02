@@ -1,4 +1,11 @@
-import type { Equipment, Incident, Level, RagdollStyle, Vec3 } from '@ci/shared';
+import {
+  wrapAngle,
+  type Equipment,
+  type Incident,
+  type Level,
+  type RagdollStyle,
+  type Vec3,
+} from '@ci/shared';
 import { createRng, type Rng } from './rng';
 import { addOfficer, createWorld, isFinished, matchingSites, stepAll } from './world';
 import { newCar } from './vehicle';
@@ -18,6 +25,7 @@ import {
   type Told,
 } from './modifiers';
 import { banterLine } from './banter';
+import { PERSONALITIES } from './driver/personality';
 import { DT, type DriverMode, type Officer, type PlayerInput, type TwistMode, type World } from './types';
 
 /**
@@ -62,17 +70,28 @@ export type ShiftCall = {
   result?: { grade: Grade; score: number; outcome: string };
   /** The call's recording, for its incident video. */
   recording?: Recording;
+  /** The first-shift call is set up to be easy and funny: a pinned driver, always compliant. */
+  pinned?: { personality: string; record: string };
 };
 
 /** What dispatch and the officers say on the radio during the shift (not during a call). */
-export type ShiftLine = { t: number; who: 'dispatch' | 'officer' | 'notice' | 'partner'; text: string };
+export type ShiftLine = {
+  t: number;
+  who: 'dispatch' | 'officer' | 'notice' | 'partner' | 'sergeant';
+  text: string;
+};
 
 export type ShiftOpts = {
   seed: number;
   /** The calls dispatch can send; each runs at any site of the map that fits its kind. */
   incidents: Incident[];
-  /** Shift length in seconds (default 30 minutes). */
+  /** Shift length in seconds (default 30 minutes, 15 on a first shift). */
   length?: number;
+  /**
+   * A new player's first Patrol Shift (solo, never a Daily): the first call comes within seconds,
+   * is always an easy and funny traffic stop, and the shift is 15 minutes long.
+   */
+  firstShift?: boolean;
   /** Officer names, host first (default one officer, "Unit 12"). */
   names?: string[];
   driverMode?: DriverMode;
@@ -116,6 +135,18 @@ export const EN_ROUTE_FOR = 240;
 export const ARRIVE_RADIUS = 15;
 /** When the first call comes, and the gap after each call ends or is handed off (seconds). */
 const FIRST_CALL: [number, number] = [20, 40];
+/** The same on a first shift: a new player should not stand around. */
+const FIRST_SHIFT_CALL: [number, number] = [8, 12];
+/** A first shift is 15 minutes, a normal one 30. */
+export const FIRST_SHIFT_LENGTH = 15 * 60;
+export const SHIFT_LENGTH = 30 * 60;
+/** The first call's driver: one of the funny ones, never a violent record. */
+const FIRST_SHIFT_PERSONALITIES = ['chief', 'stoner', 'streamer', 'traveler'];
+const FIRST_SHIFT_RECORDS = ['clean', 'expired', 'suspended'];
+/** The traffic stop incident a first shift opens with. */
+const FIRST_SHIFT_INCIDENT = 'traffic-stop';
+/** Sgt. Dozer's welcome on a first shift. */
+export const FIRST_SHIFT_LINE = "Car's right there, rookie. F to get in. I'll wait. I'm great at waiting.";
 const GAP: [number, number] = [40, 90];
 /** No new calls this close to the end of the shift. */
 const LAST_CALL_BEFORE_END = 90;
@@ -153,26 +184,32 @@ export function createShift(level: Level, opts: ShiftOpts): Shift {
   for (const name of names.slice(1)) addOfficer(patrol, name);
   // One patrol car for the unit, parked where the map says (else beside the start point).
   const p0 = level.points.playerStart;
-  patrol.cars.push(newCar('unit', level.points.patrolCarStart ?? { ...p0, x: p0.x - 1.6 }, 0));
+  const carAt = level.points.patrolCarStart ?? { ...p0, x: p0.x - 1.6 };
+  patrol.cars.push(newCar('unit', carAt, 0));
+  // Everyone starts the shift looking at the car they are about to get into.
+  for (const o of patrol.officers) o.yaw = wrapAngle(Math.atan2(-(carAt.x - o.pos.x), -(carAt.z - o.pos.z)));
   spawnAmbient(patrol, TRAFFIC_CARS, PEDESTRIANS);
-  return {
+  const first = !!opts.firstShift;
+  const shift: Shift = {
     t: 0,
     tick: 0,
     seed: opts.seed,
     rng,
     level,
     opts,
-    length: opts.length ?? 30 * 60,
+    length: opts.length ?? (first ? FIRST_SHIFT_LENGTH : SHIFT_LENGTH),
     patrol,
     call: null,
     calls: [],
-    nextCallAt: rng.range(FIRST_CALL[0], FIRST_CALL[1]),
+    nextCallAt: rng.range(...(first ? FIRST_SHIFT_CALL : FIRST_CALL)),
     nextOnViewAt: rng.range(ON_VIEW_GAP[0], ON_VIEW_GAP[1]),
     speeder: null,
     radio: [],
     ended: false,
     endReason: '',
   };
+  if (first) say(shift, 'sergeant', FIRST_SHIFT_LINE);
+  return shift;
 }
 
 /** The world the officers are in right now: the call on scene, else the patrol world. */
@@ -263,9 +300,13 @@ function endShift(shift: Shift, reason: string): void {
 
 /** Picks a kind of call and a free site that fits it, and puts it out on the radio. */
 function offerCall(shift: Shift): void {
-  const options: { inc: Incident; siteId: string }[] = [];
+  let options: { inc: Incident; siteId: string }[] = [];
   for (const inc of shift.opts.incidents)
     for (const s of matchingSites(shift.level, inc)) options.push({ inc, siteId: s.id });
+  // A first shift opens with the easy traffic stop (when the shift has one).
+  const opening = !!shift.opts.firstShift && !shift.calls.length;
+  if (opening && options.some((o) => o.inc.id === FIRST_SHIFT_INCIDENT))
+    options = options.filter((o) => o.inc.id === FIRST_SHIFT_INCIDENT);
   // Don't send the same place twice in a row.
   const last = shift.calls.at(-1)?.siteId;
   const fresh = options.filter((o) => o.siteId !== last);
@@ -289,6 +330,13 @@ function offerCall(shift: Shift): void {
     offeredAt: shift.t,
     at: { ...at },
   };
+  if (opening && inc.id === FIRST_SHIFT_INCIDENT) {
+    const known = FIRST_SHIFT_PERSONALITIES.filter((id) => PERSONALITIES.some((p) => p.id === id));
+    call.pinned = {
+      personality: shift.rng.pick(known.length ? known : FIRST_SHIFT_PERSONALITIES),
+      record: shift.rng.pick(FIRST_SHIFT_RECORDS),
+    };
+  }
   if (hasMod(shift.opts.mods, 'fog')) {
     const told = fogTold(call.kind, call.address, shift.rng.next(), shift.rng.next());
     if (told) call.told = told;
@@ -326,8 +374,9 @@ function startCall(shift: Shift, c: ShiftCall): void {
     seed: c.seed,
     inShift: true,
     ...(c.storyVars ? { storyVars: c.storyVars } : {}),
-    driverMode: shift.opts.driverMode ?? 'random',
-    twists: shift.opts.twists ?? 'random',
+    driverMode: c.pinned ? 'comply' : (shift.opts.driverMode ?? 'random'),
+    twists: c.pinned ? 'none' : (shift.opts.twists ?? 'random'),
+    ...(c.pinned ? { personality: c.pinned.personality, record: c.pinned.record } : {}),
     ...(c.site ? { siteDef: c.site } : { site: c.siteId }),
     ...(shift.opts.mods?.length ? { mods: shift.opts.mods } : {}),
     ...(equipmentOf(shift.opts) ? { equipment: equipmentOf(shift.opts)! } : {}),

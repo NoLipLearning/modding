@@ -620,7 +620,8 @@ kbd {
 }
 
 /* Co-op */
-input[type='text'] {
+input[type='text'],
+input[type='number'] {
   width: 100%;
   background: #0d0f12;
   color: var(--fg);
@@ -1043,6 +1044,24 @@ h3 {
 }
 .devEye {
   color: #7fd1ff;
+}
+.devHead {
+  margin: 18px 0 8px;
+}
+.devCheck {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  cursor: pointer;
+}
+.devCheck input {
+  accent-color: #7fd1ff;
+}
+#devXp {
+  box-sizing: border-box;
 }
 .devCalls {
   display: grid;
@@ -1829,6 +1848,12 @@ input[type='text'] {
 /* Mutators on the Patrol Shift screen. */
 .mutHead {
   margin: 16px 0 8px;
+}
+.mutDetails {
+  margin-top: 16px;
+}
+.mutDetails .note {
+  margin: 0 0 10px;
 }
 .mutatorList {
   display: grid;

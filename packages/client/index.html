@@ -339,15 +339,19 @@
               <h2 class="screenTitle" id="shiftTitle">Play</h2>
             </div>
           </div>
-          <p class="note">
-            Thirty minutes on the open map. Dispatch sends calls, you decide how bad the night gets. Mutators
-            change the rules for this shift only; they never count toward the Daily.
+          <p class="note" id="shiftNote">
+            Thirty minutes on the open map. Dispatch sends calls, you decide how bad the night gets.
           </p>
-          <h3 class="mutHead">Mutators</h3>
-          <div id="mutatorList" class="mutatorList"></div>
           <div class="actions">
             <button class="btn" type="button" id="shiftBtn">Start a Patrol Shift</button>
           </div>
+          <details class="advGfx mutDetails" id="mutDetails">
+            <summary>Shift options (mutators)</summary>
+            <p class="note">
+              Mutators change the rules for this shift only; they never count toward the Daily.
+            </p>
+            <div id="mutatorList" class="mutatorList"></div>
+          </details>
           <div class="orLine"><span>or</span></div>
           <div class="playMore">
             <button class="btn2" type="button" data-go="calls" id="callsBtn">Pick a single call</button>
@@ -463,10 +467,40 @@
                   <option value="flee">Always runs</option>
                 </select>
               </div>
+              <h3 class="devHead">Traffic stop overrides</h3>
+              <p class="note">Applied when you quick start the traffic stop above.</p>
+              <div class="field">
+                <label for="devPersonality">Driver personality</label>
+                <select id="devPersonality"></select>
+              </div>
+              <div class="field">
+                <label for="devReason">Stop reason</label>
+                <select id="devReason"></select>
+              </div>
+              <div class="field">
+                <label for="devRecord">Driver record</label>
+                <select id="devRecord"></select>
+              </div>
+              <h3 class="devHead">Patrol Shift quick start</h3>
+              <div id="devModList" class="mutatorList"></div>
+              <label class="devCheck"><input type="checkbox" id="devFirstShift" /> First shift (short, easy opening call)</label>
+              <button class="btn2 wide" id="devShiftBtn" type="button">Start Patrol Shift</button>
               <button class="btn2 wide" id="editorBtn" type="button">Level editor</button>
             </div>
             <div>
-              <h3>Test settings</h3>
+              <h3>Career tools</h3>
+              <p class="note" id="devCareerNow"></p>
+              <div class="field">
+                <label for="devRank">Rank</label>
+                <select id="devRank"></select>
+              </div>
+              <div class="field">
+                <label for="devXp">XP</label>
+                <input type="number" id="devXp" min="0" step="10" value="0" />
+              </div>
+              <button class="btn2 wide" id="devXpApply" type="button">Apply XP</button>
+              <button class="btn2 wide" id="devRideReset" type="button">Reset ride-along</button>
+              <h3 class="devHead">Test settings</h3>
               <div class="field">
                 <label for="ragdollSel">Body physics</label>
                 <select id="ragdollSel">

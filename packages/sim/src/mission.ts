@@ -46,10 +46,17 @@ export function radio(world: World, text: string): void {
   world.events.push({ t: world.t, type: 'radio', text: fill(world, text) });
 }
 
+/** On a shift call dispatch has already said where you are going: the briefing starts at once. */
+const SHIFT_BRIEFING_AT = 0.5;
+
 /** Plays the incident's scheduled dispatch lines. */
 export function updateDispatch(world: World): void {
   const next = world.incident.dispatch[world.mission.dispatchIdx];
-  if (next && world.t >= next.at) {
+  const at =
+    next && world.opts.inShift && world.mission.dispatchIdx === 0
+      ? Math.min(next.at, SHIFT_BRIEFING_AT)
+      : next?.at;
+  if (next && world.t >= at!) {
     world.mission.dispatchIdx += 1;
     // Once you've called backup yourself, the script's own "Unit 14 is on the way" line is old news.
     if ((world.backup || hasMod(world.opts.mods, 'budget')) && /Unit 14/.test(next.text)) return;

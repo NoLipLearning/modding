@@ -107,6 +107,8 @@ export {
   shiftWorld,
   pendingCall,
   OFFER_FOR,
+  FIRST_SHIFT_LENGTH,
+  SHIFT_LENGTH,
   EN_ROUTE_FOR,
   ARRIVE_RADIUS,
   type Shift,
