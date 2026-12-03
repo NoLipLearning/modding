@@ -79,11 +79,10 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
     0.045,
   );
   head = smin(head, cone(mx, my, mz, 0, 1.702, 0.098, 0, 1.65, 0.128, 0.015, 0.026), 0.016); // nose
-  head = smin(head, cone(ax, my, mz, 0.01, 1.74, 0.1, 0.075, 1.736, 0.086, 0.023, 0.018), 0.014); // brow ridge
+  // A soft brow, no bulging eyeballs or lips: a toy face, not a realistic one (playtest: the
+  // realistic eyes and lips sat in the uncanny valley and read as creepy).
+  head = smin(head, cone(ax, my, mz, 0.01, 1.742, 0.096, 0.075, 1.738, 0.082, 0.016, 0.012), 0.016); // brow
   head = smin(head, sph(ax, my, mz, 0.052, 1.662, 0.082, 0.024), 0.02); // cheeks
-  head = smin(head, sph(ax, my, mz, EYE_X, EYE_Y, 0.086, 0.03), 0.008); // eyeballs
-  head = smin(head, ell(ax, my, mz, 0, 1.614, 0.1, 0.03, 0.009, 0.013), 0.007); // upper lip
-  head = smin(head, ell(ax, my, mz, 0, 1.596, 0.098, 0.026, 0.01, 0.014), 0.007); // lower lip
   head = smin(head, ell(ax, my, mz, 0.1, 1.682, -0.006, 0.016, 0.033, 0.024), 0.008); // ears
 
   // Hair, hat and beard share the head's frame.
@@ -136,21 +135,16 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
   else {
     out.slot = Slot.skin;
     if (mz > 0.06) {
-      const ex = ax - EYE_X;
-      const ey = my - EYE_Y;
-      const e = (ex * ex) / (0.0295 * 0.0295) + (ey * ey) / (0.0215 * 0.0215);
-      const browY = 1.749 - (0.07 - ax) * 0.16; // inner ends lower: a mild, slightly stern slant
-      if (e < 1) {
-        const r2 = ex * ex + ey * ey;
-        out.slot = r2 < 0.0078 * 0.0078 ? Slot.pupil : r2 < 0.0148 * 0.0148 ? Slot.iris : Slot.eyeWhite;
-      } else if (e < 1.75)
-        out.slot = Slot.lid; // dark ring: lashes and shadow round the eye
-      else if (Math.abs(my - browY) < 0.0125 && ax > 0.006 && ax < 0.086) out.slot = Slot.brow;
-      else if (mz > 0.07 && ax > 0.004 && ax < 0.017 && Math.abs(my - 1.648) < 0.0065)
-        out.slot = Slot.lid; // nostrils
-      else if (mz > 0.07 && ax < 0.038 && Math.abs(my - (1.606 + ax * ax * 3.2)) < 0.0075)
-        out.slot = Slot.mouth;
-      else if (mz > 0.07 && ax < 0.026 && Math.abs(my - 1.604) < 0.0095) out.slot = Slot.lip;
+      // Bean eyes: one dark, slightly tall oval each, set a touch wider apart. Cartoon faces stay
+      // friendly at any distance; the old white-iris-pupil eyes smeared into a stare at this grid size.
+      const ex = ax - EYE_X - 0.004;
+      const ey = my - EYE_Y + 0.002;
+      const e = (ex * ex) / (0.0175 * 0.0175) + (ey * ey) / (0.024 * 0.024);
+      const browY = 1.75 - (0.07 - ax) * 0.08; // nearly level: calm, not glaring
+      if (e < 1) out.slot = Slot.pupil;
+      else if (Math.abs(my - browY) < 0.009 && ax > 0.018 && ax < 0.078) out.slot = Slot.brow;
+      else if (mz > 0.07 && ax < 0.033 && Math.abs(my - (1.608 + ax * ax * 4)) < 0.0075)
+        out.slot = Slot.mouth; // a small, easy smile
     }
   }
   return d;
