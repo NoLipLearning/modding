@@ -41,6 +41,13 @@ let musicStarted = false;
 let musicLoaded = false;
 /** Length of one pass of menuMusic.m4a (32 bars at 84 BPM), so it loops on the beat. */
 const MUSIC_LOOP_S = (32 * 4 * 60) / 84;
+/** How loud the cricket loop plays inside the ambience bus. */
+export const AMBIENCE_LEVEL = 0.16;
+/**
+ * The whole mic chain runs hot (soft clip, then a hard compressor), so its output is trimmed before
+ * the speakers. Playtest: at the old level the game was far too loud next to everything else.
+ */
+export const OUTPUT_TRIM = 0.5;
 
 /**
  * What the speakers should be playing: `world` (a call or its video: ambience on), `menu` (the
@@ -113,7 +120,8 @@ function restartAmbience(): void {
   ambRec?.src.stop();
   ambRec?.gain.disconnect();
   ambRec = loopSample(ambBuf, ambBus);
-  if (ambRec) ambRec.gain.gain.value = 0.45;
+  // Crickets sit well under everything else (playtest: they drowned the scene).
+  if (ambRec) ambRec.gain.gain.value = AMBIENCE_LEVEL;
 }
 
 /** Starts the menu loop once its file has loaded (it then keeps running, faded in and out). */
@@ -178,7 +186,9 @@ export function initAudio(): void {
   comp.threshold.value = -18;
   comp.ratio.value = 8;
   master = ctx.createGain();
-  master.connect(shaper).connect(comp).connect(ctx.destination);
+  const trim = ctx.createGain();
+  trim.gain.value = OUTPUT_TRIM;
+  master.connect(shaper).connect(comp).connect(trim).connect(ctx.destination);
   duck = ctx.createGain();
   duck.connect(master);
 
@@ -196,7 +206,7 @@ export function initAudio(): void {
   // Reverb send: the sfx bus feeds one convolver per kind of space; only the listener's space is
   // turned up, and the levels glide when they walk through a door.
   reverbSend = ctx.createGain();
-  reverbSend.gain.value = 0.5;
+  reverbSend.gain.value = 0.35;
   sfxBus.connect(reverbSend);
   for (const sp of SPACES) {
     const conv = ctx.createConvolver();
