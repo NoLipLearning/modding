@@ -329,6 +329,14 @@ export function createInput(
       pitch = clamp(pitch + dPitch, -1.35, 1.35);
       yaw += dYaw;
     },
+    /** A line said out loud (voice control): goes out with the next tick, like a wheel pick. */
+    say(id: LineId): void {
+      command ??= id;
+    },
+    /** Answers the radio (voice control: "copy", "en route"). */
+    answerRadio(): void {
+      edge.answer = true;
+    },
     /** Builds this tick's input and consumes one-shot presses. */
     build(): PlayerInput {
       const turn = 2.2 * DT * sens();

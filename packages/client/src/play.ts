@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {
   callLooks,
+  commandEnabled,
   DT,
   emptyInput,
   isFinished,
@@ -17,6 +18,7 @@ import {
   walkerIndex,
 } from '@ci/sim';
 import type { Coop } from './net/coop';
+import { createVoiceCommands, type Heard } from './voiceCommands';
 import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
 import { surfaceAt, wrapAngle, type SimEvent, type Vec3 } from '@ci/shared';
@@ -86,6 +88,21 @@ export function createPlay(d: PlayDeps) {
     },
     prefs,
   );
+  /** The last thing voice control heard, and whether it became an order (shown for a moment). */
+  let heard: (Heard & { ok: boolean }) | null = null;
+  const voice = createVoiceCommands((h) => {
+    const w = world;
+    let ok = false;
+    const a = h.action;
+    if (a === 'answer') {
+      input.answerRadio();
+      ok = !!w;
+    } else if (a && w && commandEnabled(w, a)) {
+      input.say(a);
+      ok = true;
+    }
+    heard = { ...h, ok };
+  });
   const hints = createHints(d.hints);
   let hint: Hint | null = null;
   let target: UseTarget | null = null;
@@ -497,6 +514,7 @@ export function createPlay(d: PlayDeps) {
     },
     stop(): void {
       input.end();
+      voice.want(false);
     },
     /** Steps the sim synchronously (tests). */
     advance(seconds: number): void {
@@ -510,6 +528,7 @@ export function createPlay(d: PlayDeps) {
       if (shift && net) follow();
       if (!world) return false;
       if (!input.paused) input.tick(dt);
+      voice.want(d.settings.voiceCommands && !input.paused && world.officer.alive);
       const alpha = loop.advance(dt);
       const w = world;
       if (shift)
@@ -630,6 +649,17 @@ export function createPlay(d: PlayDeps) {
           ...(shift ? { shift } : {}),
           captionPx: CAPTION_PX[d.settings.captionSize],
           keys: keyMap,
+          ...(d.settings.voiceCommands
+            ? {
+                voice: {
+                  listening: voice.listening,
+                  blocked: voice.blocked,
+                  ...(heard && performance.now() - heard.at < 2500
+                    ? { heard: { text: heard.text, ok: heard.ok } }
+                    : {}),
+                },
+              }
+            : {}),
         });
       }
       damage = Math.max(0, damage - dt * 0.6);
