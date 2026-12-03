@@ -82,7 +82,10 @@ function drunkWeight(world: World, d: Driver, base: number): number {
  */
 export function rollTemper(world: World, d: Driver, key: number): void {
   const rng = createRng((world.seed ^ 0x51a7c3d9 ^ Math.imul(key + 1, 0x9e3779b1)) >>> 0);
-  const pinned = key === 0 ? world.opts.temper : undefined;
+  const pinned =
+    key === 0
+      ? (world.opts.temper ?? world.incident.roles.driver.temper)
+      : world.incident.roles.extras?.[key - 1]?.temper;
   let kind: Temper;
   if (pinned) kind = pinned;
   else if (d.slump === 'drunk') kind = 'drunk';

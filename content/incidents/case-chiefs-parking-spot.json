@@ -1,0 +1,558 @@
+{
+  "id": "case-chiefs-parking-spot",
+  "title": "Case: Who Stole the Chief's Parking Spot",
+  "mission": 202,
+  "site": {
+    "kind": "slumped"
+  },
+  "clock": "01:48:30",
+  "level": "neighborhood",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "07:40 · Shift change"
+      },
+      {
+        "k": "Location",
+        "v": "Main St, the space with the sign that says \"RESERVED: THE CHIEF\""
+      },
+      {
+        "k": "Caller",
+        "v": "Front desk: someone is asleep in the Chief's spot. The Chief says \"fix it\" and left."
+      },
+      {
+        "k": "Vehicle",
+        "v": "A minivan with a \"My Brother-in-Law Is a Police Chief\" bumper sticker."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Everyone else has suddenly gone to lunch."
+      }
+    ],
+    "caption": "Who Stole the Chief's Parking Spot · Main St · November 26, 2026"
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [
+        3,
+        6
+      ],
+      "slumped": true,
+      "label": "Gary",
+      "temper": "drunk"
+    }
+  },
+  "intents": {
+    "fight": 0,
+    "comply": 1,
+    "flee": 0
+  },
+  "asHappened": {
+    "intent": "comply",
+    "twists": []
+  },
+  "maxTwists": 0,
+  "twists": [],
+  "beats": [
+    {
+      "id": "reach",
+      "after": [
+        25,
+        45
+      ],
+      "requires": {
+        "states": [
+          "standing",
+          "hands_up"
+        ],
+        "maxCompliance": 70
+      }
+    }
+  ],
+  "reachItem": {
+    "fight": "phone",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, a vehicle is occupying the Chief's reserved space at {address}. The Chief has been very calm about it. The Chief is not calm about it."
+    },
+    {
+      "at": 24,
+      "text": "Unit 12, be advised the vehicle is registered to the Chief's brother-in-law. Dispatch has no comment. Dispatch has been asked to have no comment."
+    }
+  ],
+  "commandText": {
+    "explain": "Sir, a caller said you were slumped over the wheel. I'm checking that you're okay.",
+    "ems": "Dispatch, Unit 12, send E.M.S. to my location. Unresponsive male in a vehicle, possible overdose."
+  },
+  "lines": {
+    "agit": [
+      "Do you know whose spot this is? It is my sister's husband's spot.",
+      "I was parked here legally. In spirit.",
+      "I'm not drunk. I'm reserved.",
+      "Get the Chief on the radio. He and I go to the same barbecue.",
+      "This is a very comfortable spot.",
+      "Officer, I will see you at Thanksgiving."
+    ],
+    "stall": [
+      "Whoa! What the... I'm up! I'm up!",
+      "Ah! Don't... don't do that!",
+      "Give me a sec, I'm getting up.",
+      "I can't get out. The door's in a mood.",
+      "Give me a minute. My legs haven't been briefed."
+    ],
+    "reach": [
+      "Hold on, my phone!",
+      "Wait, wait, it's my phone!",
+      "My keys, they're in here somewhere.",
+      "My license is in my... uh... my other life.",
+      "My phone. It has the proof. Of something."
+    ],
+    "recording": [
+      "It's just my phone! It's just my phone!",
+      "I'm calling my wife!",
+      "Is that... are you filming me?"
+    ],
+    "gunOut": [
+      "Hey! Hey, whoa! I'm just sitting here!",
+      "Please! I don't have anything!",
+      "Don't shoot! I was sleeping!"
+    ],
+    "yelled": [
+      "Ow... not so loud, please.",
+      "Why are you yelling? My head...",
+      "Okay! Okay! I'm awake!",
+      "I can hear you. I can hear everybody. I just can't see.",
+      "Please. Lower the sun. It's very loud."
+    ],
+    "calmOk": [
+      "Okay. Okay, I'm awake.",
+      "Sorry, officer. Sorry.",
+      "Yeah. I'm with you.",
+      "Alright. What do you need?"
+    ],
+    "calmMeh": [
+      "I'm fine. Just let me go home.",
+      "I'm just tired, man.",
+      "Can we do this tomorrow?"
+    ],
+    "explainOk": [
+      "Slumped over? I guess I dozed off.",
+      "Alright. I'll let you check me.",
+      "I guess I shouldn't be driving.",
+      "Okay. I'll step out."
+    ],
+    "explainNo": [
+      "I wasn't asleep. I was thinking.",
+      "I'm fine to drive. Really.",
+      "I wasn't passed out.",
+      "A welfare thing? I'm very well-fed, officer.",
+      "Nobody told me parking was a crime. This is a parking lot. Sort of."
+    ]
+  },
+  "talk": [
+    "calm",
+    "weapons",
+    "explain",
+    "arrest"
+  ],
+  "radio": [
+    "backup",
+    "ems"
+  ],
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Check on the driver",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          },
+          {
+            "near": "driverDoor",
+            "radius": 1.6
+          }
+        ]
+      }
+    },
+    {
+      "id": "wake",
+      "text": "Wake him and see what's wrong",
+      "done": {
+        "any": [
+          {
+            "event": "exit"
+          },
+          {
+            "event": "aid"
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome",
+      "text": "Arrest the driver or get him medical aid",
+      "done": {
+        "any": [
+          {
+            "event": "cuffed"
+          },
+          {
+            "event": "aid"
+          }
+        ]
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "search",
+      "text": "Pat him down for weapons",
+      "done": {
+        "event": "search"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      },
+      "optional": true
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "emsEta",
+      "when": {
+        "event": "cmd",
+        "where": {
+          "id": "ems"
+        }
+      },
+      "do": [
+        {
+          "radio": "Unit 12, E.M.S. is responding to {address}. Keep checking his breathing."
+        }
+      ]
+    },
+    {
+      "id": "backupClose",
+      "when": {
+        "all": [
+          {
+            "after": 150
+          },
+          {
+            "not": {
+              "event": "end"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "radio": "Unit 14 is two minutes out."
+        }
+      ]
+    }
+  ],
+  "grading": {
+    "wording": {
+      "explained": "Explained why you were there",
+      "notExplained": "Never explained why you were there",
+      "resolved": "Resolved without force"
+    },
+    "goodEndings": [
+      "cuffed",
+      "aided",
+      "ems"
+    ]
+  },
+  "story": {
+    "vars": {
+      "first": [
+        "Gary"
+      ],
+      "last": [
+        "Plunkett"
+      ],
+      "alias": [
+        "Gary (the Chief's brother-in-law)"
+      ]
+    },
+    "cast": [
+      {
+        "weight": {
+          "fight": 0,
+          "comply": 1,
+          "flee": 0
+        },
+        "vars": {
+          "took": [
+            "a few whiskeys at the retirement party. Not mine. Somebody's"
+          ],
+          "tookNear": [
+            "Reeks of whiskey, can't find the door handle"
+          ],
+          "tookFound": [
+            ""
+          ],
+          "drove": [
+            "yeah. It is a very short drive from the party to the Chief's spot"
+          ]
+        },
+        "lies": {
+          "took": {
+            "fight": 0.8,
+            "comply": 0.5,
+            "flee": 0.8
+          },
+          "drove": {
+            "fight": 0.8,
+            "comply": 0.5,
+            "flee": 0.8
+          }
+        }
+      }
+    ],
+    "facts": [
+      {
+        "id": "took",
+        "label": "What he took",
+        "truth": "{took}",
+        "lie": [
+          "nothing. I'm just tired",
+          "nothing, man. Long shift"
+        ],
+        "evidence": {
+          "near": "{tookNear}",
+          "search": "{tookFound}"
+        },
+        "callout": "Just tired? I can see your eyes. What did you take?",
+        "confess": [
+          "...{truth}. I'm sorry.",
+          "Okay. {truth}. Don't tell my mom."
+        ]
+      },
+      {
+        "id": "drove",
+        "label": "Drove like this",
+        "truth": "{drove}",
+        "lie": [
+          "I wasn't driving. I was just sitting here"
+        ],
+        "evidence": {
+          "near": "Engine running, keys in the ignition, in the driver's seat"
+        },
+        "callout": "Engine's running and you're behind the wheel. Did you drive here?",
+        "confess": [
+          "{truth}.",
+          "Fine. {truth}."
+        ]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": [
+          "{alias}"
+        ],
+        "lieOdds": {
+          "fight": 0.3,
+          "comply": 0.1,
+          "flee": 0.5
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "ID in his wallet says {first} {last}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": [
+          "Fine. It's {truth}.",
+          "...Yeah. {truth}. Happy?",
+          "It's {truth}. I panicked."
+        ]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "ok",
+        "label": "You okay?",
+        "text": "Hey. Hey! Are you okay? Can you hear me?",
+        "truth": [
+          "Wha... yeah. Yeah. I'm up.",
+          "I'm good. I'm good. Who are you?",
+          "Mm. Five more minutes.",
+          "I'm fine. Long day. Longer parking."
+        ],
+        "opens": [
+          "took"
+        ]
+      },
+      {
+        "id": "took",
+        "label": "Take anything?",
+        "text": "Did you take anything tonight? Pills, drinks, anything?",
+        "fact": "took",
+        "truth": [
+          "{claim}.",
+          "Honestly? {claim}.",
+          "{claim}. I swear that's all."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Swear.",
+          "{claim}. Vitamins. A lot of vitamins."
+        ],
+        "opens": [
+          "drove"
+        ],
+        "needs": [
+          "ok"
+        ]
+      },
+      {
+        "id": "drove",
+        "label": "Drive like this?",
+        "text": "Did you drive here like this?",
+        "fact": "drove",
+        "truth": [
+          "{claim}.",
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Parked. Napping. Legal.",
+          "{claim}. The car drove itself. Mostly."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "Yeah. Here.",
+          "Here.",
+          "Sure. Here you go."
+        ],
+        "lie": [
+          "Left it at home.",
+          "Don't have it on me.",
+          "Lost my wallet. Tonight. Just now."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": [
+          "{claim}.",
+          "It's {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "It's... {claim}."
+        ]
+      }
+    ]
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 7:40 a.m., an officer responded to a driver asleep in the Chief's reserved parking space. The following video was captured by the officer's body-worn camera.",
+  "place": "Main Street near Oak Street",
+  "case": {
+    "rank": 1,
+    "slot": 2,
+    "title": "Who Stole the Chief's Parking Spot",
+    "teaser": "A reserved space. A sign with the Chief's name on it. A car where the sign is. This is the biggest case in department history.",
+    "blurb": "Somebody is asleep behind the wheel in the Chief's reserved spot. The Chief wants him removed. Dispatch says he is registered to the Chief's brother-in-law. Both of those facts will matter to your career.",
+    "endings": [
+      {
+        "id": "careerLimiting",
+        "name": "Career Limiting Move",
+        "text": "You arrested the Chief's brother-in-law in the Chief's own spot. Your parking permit has been \"reviewed\".",
+        "when": {
+          "cuffed": true
+        }
+      },
+      {
+        "id": "wellness",
+        "name": "Wellness Check Hero",
+        "text": "You got him help instead of handcuffs. A hospital bracelet is now the only thing in his pocket that is legal.",
+        "when": {
+          "outcome": [
+            "Medical aid",
+            "Taken to hospital",
+            "Suspect injured"
+          ]
+        }
+      },
+      {
+        "id": "reservedForever",
+        "name": "Reserved Forever",
+        "text": "The spot is open now. The department held a moment of silence, then a meeting about the spot.",
+        "when": {
+          "dead": true
+        }
+      },
+      {
+        "id": "quietlyTowed",
+        "name": "Quietly Towed",
+        "text": "Nobody was arrested, nobody was helped. By morning the car was gone and so were all the records. The spot is fine.",
+        "when": {}
+      }
+    ]
+  }
+}

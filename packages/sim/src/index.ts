@@ -148,3 +148,12 @@ export {
   type Rank,
   type XpProgress,
 } from './career';
+export {
+  caseEnding,
+  caseUnlocked,
+  casesOf,
+  endingsText,
+  matchesWhen,
+  stampCase,
+  type CaseStamp,
+} from './cases';

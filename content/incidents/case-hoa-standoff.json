@@ -1,0 +1,578 @@
+{
+  "id": "case-hoa-standoff",
+  "title": "Case: The HOA Standoff",
+  "mission": 206,
+  "site": {
+    "kind": "barricade"
+  },
+  "clock": "23:05:10",
+  "level": "neighborhood",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "23:05 · Night shift"
+      },
+      {
+        "k": "Location",
+        "v": "1180 Park Lane, a one-storey house with eleven plastic flamingos"
+      },
+      {
+        "k": "Caller",
+        "v": "His sister: he locked himself in over an HOA fine and told her not to call anyone"
+      },
+      {
+        "k": "History",
+        "v": "Registered handgun. Four violation notices this month. One was for the flamingos. One was for how he waved."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is about five minutes out."
+      }
+    ],
+    "caption": "The HOA Standoff · 1180 Park Lane · November 26, 2026, 23:05"
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [
+        0,
+        0
+      ],
+      "seat": "suspectStart",
+      "onFoot": true,
+      "onSight": true,
+      "label": "Gordon (the barricaded man)",
+      "fleeTo": "backYard",
+      "escapeRadio": "Unit 12, copy, he went out the side door toward the park. Units are setting up a perimeter.",
+      "temper": "hostile"
+    }
+  },
+  "intents": {
+    "fight": 0.3,
+    "comply": 0.5,
+    "flee": 0.2
+  },
+  "asHappened": {
+    "intent": "comply",
+    "twists": []
+  },
+  "maxTwists": 1,
+  "twists": [
+    {
+      "id": "fakeSurrender",
+      "odds": 1,
+      "intents": [
+        "fight"
+      ]
+    }
+  ],
+  "lockedDoors": [
+    "frontDoor",
+    "bed2Door"
+  ],
+  "beats": [
+    {
+      "id": "reach",
+      "after": [
+        6,
+        12
+      ],
+      "requires": {
+        "states": [
+          "standing",
+          "hands_up"
+        ],
+        "maxCompliance": 65
+      }
+    }
+  ],
+  "reachItem": {
+    "fight": "gun",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, barricaded subject at {address}. Male, forty-one, locked himself in over a homeowners' association fine. He owns a handgun. Sister is waiting out front."
+    },
+    {
+      "at": 30,
+      "text": "Unit 12, the HOA board has sent a second letter. It is addressed to you."
+    }
+  ],
+  "commandText": {
+    "explain": "Mark, it's the police. Your sister called because she's scared for you. Come out with your hands empty and we can talk.",
+    "calm": "Mark, nobody wants this to go bad tonight. Put whatever you have down and talk to me."
+  },
+  "lines": {
+    "agit": [
+      "I have read the bylaws. I have read them out loud.",
+      "The flamingos were here first!",
+      "Section nine says nothing about flamingos!",
+      "I'm not coming out until the board apologizes.",
+      "You're being used by the board, officer.",
+      "This is my yard. This is my hill."
+    ],
+    "gunOut": [
+      "You come in here, it's on you!",
+      "Don't make me do something stupid!",
+      "You think I'm scared of you?"
+    ],
+    "reach": [
+      "You want to see? Here!",
+      "I'm getting my phone!",
+      "Stay back, I'm just grabbing something!"
+    ],
+    "recording": [
+      "I'm calling my lawyer. I'm calling him right now.",
+      "My neighbors are watching you!",
+      "Everybody's gonna know what you did here.",
+      "Put that on the news! I'd like a better headline.",
+      "I want a refund on my week."
+    ],
+    "yelled": [
+      "Stop yelling in my house!",
+      "You're making this worse!",
+      "Quit shouting at me!",
+      "My neighbors will hear! I like them! Quiet down!",
+      "My sister yells like that. Great. Now there's two."
+    ],
+    "calmOk": [
+      "...Okay. I'm putting it down.",
+      "Okay. I'm listening.",
+      "Alright... what do you want me to do?"
+    ],
+    "calmMeh": [
+      "You don't know what this week's been like.",
+      "Talking won't fix anything.",
+      "You'll just take me in anyway."
+    ],
+    "explainOk": [
+      "Is she okay? ...Tell her I'm sorry.",
+      "I didn't mean for it to get like this.",
+      "Okay. I'll come to the door."
+    ],
+    "explainNo": [
+      "She's lying to you!",
+      "That's not what happened!",
+      "She's twisting everything!",
+      "I lost my job, not my mind! Okay, maybe some of it.",
+      "She's overreacting. She cried at the toaster commercial."
+    ],
+    "stall": [
+      "I'm not coming out. Forget it.",
+      "I'm staying in here.",
+      "Give me a minute. Just a minute.",
+      "Not until you say please. In writing.",
+      "I need to find my shoes. They're a long way from here."
+    ]
+  },
+  "talk": [
+    "calm",
+    "explain",
+    "weapons",
+    "arrest"
+  ],
+  "radio": [
+    "backup",
+    "ems",
+    "shotsFired"
+  ],
+  "civilians": [
+    {
+      "id": "sister",
+      "name": "Denise",
+      "start": "sisterStart",
+      "exit": "streetExit",
+      "odds": {
+        "calm": 0.5,
+        "refuse": 0.3,
+        "panic": 0.2
+      },
+      "asHappened": "calm",
+      "say": [
+        "It is a seventy-five dollar fine. He is acting like it is a hundred.",
+        "Please do not shoot the flamingos. They are not involved.",
+        "The HOA president is on a cruise. He will be back Tuesday. He sent a letter."
+      ],
+      "look": {
+        "skin": 13738110,
+        "top": 6978106,
+        "bottom": 2763828,
+        "hair": 4860442
+      }
+    }
+  ],
+  "objectives": [
+    {
+      "id": "sister",
+      "text": "Talk to his sister, then send her back to the street",
+      "done": {
+        "event": "civilianLeft",
+        "where": {
+          "id": "sister"
+        }
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "sister"
+        }
+      }
+    },
+    {
+      "id": "contact",
+      "text": "Make contact with him",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "clear",
+      "text": "Clear the house",
+      "optional": true,
+      "done": {
+        "event": "roomCleared",
+        "count": 5
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    },
+    {
+      "id": "custody",
+      "text": "Take him into custody",
+      "done": {
+        "event": "cuffed"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "arrive",
+      "when": {
+        "after": 2.5
+      },
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, on scene at Park Lane. Talking to the sister."
+          }
+        }
+      ]
+    },
+    {
+      "id": "door",
+      "when": {
+        "near": "frontStep",
+        "radius": 2.2
+      },
+      "do": [
+        {
+          "say": {
+            "who": "driver",
+            "text": "I hear you out there! Get off my porch!"
+          }
+        },
+        {
+          "flag": "heard"
+        }
+      ]
+    },
+    {
+      "id": "door2",
+      "when": {
+        "all": [
+          {
+            "flag": "heard"
+          },
+          {
+            "after": 20
+          }
+        ]
+      },
+      "do": [
+        {
+          "say": {
+            "who": "driver",
+            "text": "I'm not coming out! You hear me? I'm not coming out!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "backup",
+      "when": {
+        "all": [
+          {
+            "after": 150
+          },
+          {
+            "not": {
+              "event": "end"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "radio": "Unit 14 is two minutes out. Hold the perimeter if you can."
+        }
+      ]
+    }
+  ],
+  "grading": {
+    "wording": {
+      "explained": "Explained why you were there",
+      "notExplained": "Never explained why you were there"
+    }
+  },
+  "story": {
+    "vars": {
+      "drank": [
+        "two beers and a speech"
+      ],
+      "smell": [
+        "Smells of beer, red-faced, still holding the HOA letter"
+      ]
+    },
+    "cast": [
+      {
+        "weight": {
+          "fight": 1,
+          "comply": 1.6,
+          "flee": 1
+        },
+        "vars": {
+          "gun": [
+            "in the nightstand"
+          ],
+          "gunSeen": [
+            "his sister says he keeps it in the nightstand"
+          ],
+          "gunFound": [
+            ""
+          ],
+          "sister": [
+            "He's got the gun in his nightstand. He said he'd use it if I called anybody.",
+            "He said he'd shoot me if I called you. It's in the nightstand. Please don't hurt him."
+          ]
+        }
+      }
+    ],
+    "facts": [
+      {
+        "id": "gun",
+        "label": "Where the gun is",
+        "truth": "{gun}",
+        "lie": [
+          "I sold it. I don't have a gun anymore"
+        ],
+        "lieOdds": {
+          "fight": 0.8,
+          "comply": 0.3,
+          "flee": 0.6
+        },
+        "evidence": {
+          "witness": "{gunSeen}",
+          "search": "{gunFound}"
+        },
+        "callout": "Your sister says you've still got it. Where's the gun?",
+        "confess": [
+          "...It's {truth}.",
+          "Okay. {truth}. I wasn't gonna..."
+        ]
+      },
+      {
+        "id": "threat",
+        "label": "Threatened his sister",
+        "truth": "I said I'd shoot her if she called. I didn't mean it",
+        "lie": [
+          "I never said anything to her"
+        ],
+        "lieOdds": {
+          "fight": 0.7,
+          "comply": 0.4,
+          "flee": 0.6
+        },
+        "evidence": {
+          "witness": "his sister says he threatened to shoot her if she called"
+        },
+        "callout": "She says you threatened to shoot her. Did you?",
+        "confess": [
+          "{truth}. God. I didn't mean it.",
+          "...Yeah. {truth}."
+        ]
+      },
+      {
+        "id": "drinking",
+        "label": "Drinking",
+        "truth": "{drank}",
+        "lie": [
+          "one beer"
+        ],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.4,
+          "flee": 0.6
+        },
+        "evidence": {
+          "near": "{smell}"
+        },
+        "callout": "I can smell it on you. How much tonight?",
+        "confess": [
+          "{truth}. It's been a bad week.",
+          "Fine. {truth}."
+        ]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "gun",
+        "label": "Where's the gun?",
+        "text": "Where's your gun right now?",
+        "fact": "gun",
+        "truth": [
+          "{claim}.",
+          "It's {claim}.",
+          "{claim}. It's in a drawer. Next to the spoons."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Months ago.",
+          "{claim}. Who told you that? The couch?"
+        ]
+      },
+      {
+        "id": "threat",
+        "label": "Threaten her?",
+        "text": "Did you threaten your sister tonight?",
+        "fact": "threat",
+        "truth": [
+          "{claim}.",
+          "{claim}. I was loud. I'm sorry."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}! She's being dramatic.",
+          "{claim}. Words were exchanged. Mostly mine."
+        ]
+      },
+      {
+        "id": "drinking",
+        "label": "Been drinking?",
+        "text": "How much have you had to drink tonight?",
+        "fact": "drinking",
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Maybe two."
+        ]
+      },
+      {
+        "id": "job",
+        "label": "Rough week?",
+        "text": "Your sister says it's been a rough week. Want to tell me about it?",
+        "truth": [
+          "Twelve years. Twelve years, and they let me go with a cardboard box.",
+          "They let me go. Twelve years. Nobody even said thanks.",
+          "It was a good job. They had a pizza Friday. Nobody's mentioned the pizza."
+        ]
+      }
+    ],
+    "witnesses": {
+      "sister": [
+        "{sister}"
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 11:05 p.m., an officer responded to a house on Park Lane, where a man had barricaded himself inside after a dispute with his homeowners' association. The following video was captured by the officer's body-worn camera.",
+  "place": "1180 Park Lane",
+  "case": {
+    "rank": 5,
+    "slot": 6,
+    "title": "The HOA Standoff",
+    "teaser": "A man, a locked door and a letter about his lawn flamingos. The final case. Bring a clipboard.",
+    "blurb": "Gordon has locked himself in over a $75 fine for his flamingos. His sister is out front holding the letter. The HOA board has asked the department to \"send a message\". The message is that you are a police officer.",
+    "endings": [
+      {
+        "id": "compliance",
+        "name": "Notice of Compliance",
+        "text": "He came out with his hands up and the flamingos still in the yard. The HOA is \"reviewing the language\".",
+        "when": {
+          "cuffed": true,
+          "shotsMax": 0
+        }
+      },
+      {
+        "id": "variance",
+        "name": "Variance Granted",
+        "text": "He slipped out the side. No arrest, no fine, no flamingos moved. The board is calling an emergency meeting.",
+        "when": {
+          "fled": true
+        }
+      },
+      {
+        "id": "fine",
+        "name": "Fine Assessed",
+        "text": "He is in custody and somebody has been fined. Nobody can agree on who. The flamingos are pink and unbothered.",
+        "when": {
+          "cuffed": true
+        }
+      },
+      {
+        "id": "lien",
+        "name": "A Lien on the Property",
+        "text": "It went badly. The house is now a scene and a line in a lawyer's file. The HOA is \"monitoring the situation\".",
+        "when": {}
+      }
+    ]
+  }
+}

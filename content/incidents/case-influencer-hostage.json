@@ -1,0 +1,606 @@
+{
+  "id": "case-influencer-hostage",
+  "title": "Case: The Influencer Hostage Situation",
+  "mission": 204,
+  "site": {
+    "kind": "gasStation"
+  },
+  "clock": "23:52:40",
+  "level": "neighborhood",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "23:52 · Night shift"
+      },
+      {
+        "k": "Location",
+        "v": "Quik Fuel on Alder St"
+      },
+      {
+        "k": "Caller",
+        "v": "Viewer of a livestream: a man appears to be holding a clerk at gunpoint \"for the algorithm\""
+      },
+      {
+        "k": "History",
+        "v": "The account has 4,012 followers and one previous warning for \"pranks\"."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup is six minutes out and watching the stream."
+      }
+    ],
+    "caption": "The Influencer Hostage Situation · Quik Fuel, Alder St · November 26, 2026, 23:52"
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [
+        0,
+        0
+      ],
+      "seat": "suspectStart",
+      "label": "Chad (the streamer)",
+      "onFoot": true,
+      "fleeTo": "backYard",
+      "onSight": true,
+      "escapeRadio": "Unit 12, copy, suspect ran out behind the station. Units are checking the lot.",
+      "temper": "hostile"
+    }
+  },
+  "intents": {
+    "fight": 0.45,
+    "comply": 0.3,
+    "flee": 0.25
+  },
+  "asHappened": {
+    "intent": "fight",
+    "twists": []
+  },
+  "twists": [
+    {
+      "id": "fakeSurrender",
+      "odds": 1,
+      "intents": [
+        "fight"
+      ]
+    }
+  ],
+  "maxTwists": 1,
+  "beats": [
+    {
+      "id": "reach",
+      "after": [
+        20,
+        35
+      ],
+      "requires": {
+        "states": [
+          "standing",
+          "hands_up"
+        ],
+        "maxCompliance": 70
+      }
+    }
+  ],
+  "reachItem": {
+    "fight": "gun",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1,
+      "text": "Unit 12, armed subject at the Quik Fuel on Alder. Multiple callers are watching it live. Several are tipping."
+    },
+    {
+      "at": 28,
+      "text": "Unit 12, update: the \"hostage\" has told the chat \"this is fine.\" Dispatch cannot confirm this is fine."
+    }
+  ],
+  "lines": {
+    "agit": [
+      "Chat, he is reaching. He is REACHING. Subscribe!",
+      "Do not shoot, I'm a creator!",
+      "This is a bit! This is content!",
+      "I'm doing a social experiment. On the public.",
+      "Say hi to the chat, officer!",
+      "I have a sponsor!"
+    ],
+    "gunOut": [
+      "Whoa! Put that down!",
+      "You're gonna shoot me?!",
+      "Don't do it, man!"
+    ],
+    "reach": [
+      "Don't move! I'm just—",
+      "Back off, I mean it!",
+      "I'm not reaching, I'm not reaching!"
+    ],
+    "recording": [
+      "I'm not going back. I'm not.",
+      "Is that camera on? Turn it off!",
+      "Everybody's watching. Great.",
+      "Say cheese, officer! I'm a creator now!",
+      "Nobody film this! Okay, film this."
+    ],
+    "stall": [
+      "I'm not going anywhere.",
+      "Stay where you are!",
+      "I need a minute!",
+      "I'm waiting for my change. It's a principle.",
+      "I just need a second. It's a lot of bad decisions at once."
+    ],
+    "yelled": [
+      "Stop yelling at me!",
+      "I can't think with you screaming!",
+      "Quit shouting!",
+      "You're louder than the alarm!",
+      "Relax, man. I'm the one with the day."
+    ],
+    "calmOk": [
+      "Okay... okay. I hear you.",
+      "Alright. I'm trying.",
+      "Okay. Tell me what to do."
+    ],
+    "calmMeh": [
+      "Don't tell me to calm down.",
+      "You don't get it.",
+      "Everybody keeps telling me that."
+    ],
+    "explainOk": [
+      "I just needed the money. I wasn't gonna hurt anybody.",
+      "Okay. Okay, I'll put it down.",
+      "Okay. I'm listening. I'm listening."
+    ],
+    "explainNo": [
+      "The clerk's lying!",
+      "I never pointed it at anyone!",
+      "You don't know what happened in there!",
+      "I was never here. You're thinking of a different me.",
+      "That clerk is a liar. Famously. Ask the lottery tickets."
+    ]
+  },
+  "talk": [
+    "calm",
+    "weapons",
+    "explain",
+    "arrest"
+  ],
+  "radio": [
+    "backup",
+    "ems",
+    "shotsFired"
+  ],
+  "civilians": [
+    {
+      "id": "clerk",
+      "name": "Marcus (the \"hostage\")",
+      "start": "clerkStart",
+      "exit": "storeExit",
+      "odds": {
+        "freeze": 1
+      },
+      "asHappened": "freeze",
+      "say": [
+        "He said this would be \"authentic\".",
+        "I'm not a hostage. I'm a co-star. I am being paid in nachos.",
+        "Please, he is going to ask me to say \"smash that like\"."
+      ]
+    },
+    {
+      "id": "pizza",
+      "name": "Cameraman",
+      "start": "storeExit",
+      "exit": "storeExit",
+      "odds": {
+        "calm": 1
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 10453621,
+        "top": 14423100,
+        "bottom": 3355443,
+        "hair": 2763306
+      },
+      "say": [
+        "Can you guys do the part where you shout again? The light was off.",
+        "He told me to hold the phone sideways.",
+        "Eight thousand viewers! Wow! Please shoot nobody!"
+      ],
+      "chance": 1,
+      "gag": "A delivery driver turns up with a hot pizza for the wrong address."
+    }
+  ],
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Make contact with the suspect",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "victim-clerk",
+      "text": "Get the clerk out of the store",
+      "done": {
+        "event": "civilianLeft",
+        "where": {
+          "id": "clerk"
+        }
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "clerk"
+        }
+      }
+    },
+    {
+      "id": "custody",
+      "text": "Take the suspect into custody",
+      "done": {
+        "event": "cuffed"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "search",
+      "text": "Pat him down for weapons",
+      "optional": true,
+      "done": {
+        "event": "search"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "radio-90",
+      "when": {
+        "all": [
+          {
+            "after": 90
+          },
+          {
+            "not": {
+              "event": "end"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "radio": "Unit 14 is two minutes out."
+        }
+      ]
+    }
+  ],
+  "grading": {
+    "wording": {
+      "explained": "Explained why you were detaining him",
+      "notExplained": "Never explained why he was being detained"
+    }
+  },
+  "story": {
+    "vars": {
+      "first": [
+        "Chad"
+      ],
+      "last": [
+        "Brewer"
+      ],
+      "alias": [
+        "Chaddington Prime"
+      ]
+    },
+    "cast": [
+      {
+        "weight": {
+          "fight": 1.6,
+          "comply": 0.6,
+          "flee": 1
+        },
+        "vars": {
+          "gun": [
+            "a nine-millimeter. In my waistband"
+          ],
+          "gunFound": [
+            "Loaded 9mm pistol in his waistband"
+          ],
+          "gunSeen": [
+            "the clerk says it looked real and he racked it"
+          ],
+          "why": [
+            "I wanted what's in the register. I wasn't gonna shoot nobody"
+          ],
+          "whySeen": [
+            "the clerk says he told her to open the register"
+          ],
+          "clerk": [
+            "He told me to open the register. Then he saw your lights.",
+            "He racked it and said 'the register'. It was real. I know real."
+          ]
+        },
+        "lies": {
+          "gun": {
+            "fight": 0.7,
+            "comply": 0.3,
+            "flee": 0.8
+          },
+          "why": {
+            "fight": 0.9,
+            "comply": 0.5,
+            "flee": 0.9
+          }
+        }
+      },
+      {
+        "weight": {
+          "fight": 0.6,
+          "comply": 1.5,
+          "flee": 1
+        },
+        "vars": {
+          "gun": [
+            "a BB gun. It's a toy, man"
+          ],
+          "gunFound": [
+            "Plastic BB pistol, the orange tip painted black"
+          ],
+          "gunSeen": [
+            "the clerk says it looked real but he laughed it off"
+          ],
+          "why": [
+            "I was showing it to him. A joke. A really dumb joke"
+          ],
+          "whySeen": [
+            "the clerk says he laughed and called it a joke"
+          ],
+          "clerk": [
+            "He pulled it out and laughed. Said it was a joke. I didn't laugh.",
+            "He showed me a gun and said 'just kidding'. Who does that?"
+          ]
+        },
+        "lies": {
+          "gun": {
+            "fight": 0.5,
+            "comply": 0.2,
+            "flee": 0.6
+          }
+        }
+      }
+    ],
+    "facts": [
+      {
+        "id": "gun",
+        "label": "The gun",
+        "truth": "{gun}",
+        "lie": [
+          "I don't have a gun!"
+        ],
+        "evidence": {
+          "search": "{gunFound}",
+          "witness": "{gunSeen}"
+        },
+        "callout": "No gun? That's not what I've got here. Try again.",
+        "confess": [
+          "Okay! {truth}.",
+          "...Yeah. {truth}. I didn't use it."
+        ]
+      },
+      {
+        "id": "why",
+        "label": "What he wanted",
+        "truth": "{why}",
+        "lie": [
+          "nothing! I was buying smokes"
+        ],
+        "evidence": {
+          "witness": "{whySeen}"
+        },
+        "callout": "Buying smokes? The clerk says different. What were you doing?",
+        "confess": [
+          "{truth}.",
+          "Fine. {truth}. Happy?"
+        ]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": [
+          "{alias}"
+        ],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.1,
+          "flee": 0.7
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "ID in his wallet says {first} {last}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": [
+          "Fine. It's {truth}.",
+          "...Yeah. {truth}. Happy?",
+          "It's {truth}. I panicked."
+        ]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "gun",
+        "label": "Any gun on you?",
+        "text": "Do you have a gun on you right now?",
+        "fact": "gun",
+        "truth": [
+          "{claim}.",
+          "Yeah. {claim}.",
+          "{claim}. I know how it looks."
+        ],
+        "lie": [
+          "{claim}",
+          "{claim} What gun?",
+          "{claim}. It's a lighter. A big lighter."
+        ],
+        "opens": [
+          "why"
+        ]
+      },
+      {
+        "id": "why",
+        "label": "Why the gun?",
+        "text": "What were you doing with a gun at the counter?",
+        "fact": "why",
+        "truth": [
+          "{claim}.",
+          "{claim}. Rent. It's always rent."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Menthols.",
+          "{claim}. A misunderstanding with the slushie."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "Yeah. Here.",
+          "Here.",
+          "Sure. Here you go."
+        ],
+        "lie": [
+          "Left it at home.",
+          "Don't have it on me.",
+          "Lost my wallet. Tonight. Just now."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": [
+          "{claim}.",
+          "It's {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "It's... {claim}."
+        ]
+      }
+    ],
+    "witnesses": {
+      "clerk": [
+        "{clerk}"
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 11:52 p.m., an officer responded to a gas station where a man appeared to be holding a clerk at gunpoint while livestreaming. The following video was captured by the officer's body-worn camera.",
+  "place": "Quik Fuel on Alder Street",
+  "commandText": {
+    "explain": "Sir, the clerk called us. Put the gun down and let's talk about this."
+  },
+  "case": {
+    "rank": 3,
+    "slot": 4,
+    "title": "The Influencer Hostage Situation",
+    "teaser": "A man, a ring light, a \"hostage\", and four thousand followers who all think this is going great.",
+    "blurb": "A man at the Quik Fuel is holding a phone, a sidearm and a clerk, in that order of importance. The stream says \"LIVE\". The clerk's eyes say \"please\". Somebody is getting content out of this.",
+    "endings": [
+      {
+        "id": "wrap",
+        "name": "That's a Wrap",
+        "text": "Cuffed, no shots, clerk out the door. The stream hit nine thousand views. The department made a statement about \"engagement\".",
+        "when": {
+          "cuffed": true,
+          "shotsMax": 0
+        }
+      },
+      {
+        "id": "goingLive",
+        "name": "Going Live Elsewhere",
+        "text": "He ran out the back, still streaming. For a full minute it was a very good chase video.",
+        "when": {
+          "fled": true
+        }
+      },
+      {
+        "id": "viral",
+        "name": "Viral for the Wrong Reasons",
+        "text": "Rounds were fired, and now it is clips. Everyone has an opinion. Nobody has a permit.",
+        "when": {
+          "shotsMin": 1,
+          "dead": false
+        }
+      },
+      {
+        "id": "demonetized",
+        "name": "Demonetized",
+        "text": "The worst outcome. The stream was taken down, and the footage is in an evidence locker nobody can find.",
+        "when": {}
+      }
+    ]
+  }
+}

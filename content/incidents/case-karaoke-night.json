@@ -1,0 +1,821 @@
+{
+  "id": "case-karaoke-night",
+  "title": "Case: Last Call at Karaoke Night",
+  "mission": 205,
+  "site": {
+    "kind": "barfight"
+  },
+  "clock": "01:12:40",
+  "level": "neighborhood",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "01:12 · Closing time"
+      },
+      {
+        "k": "Location",
+        "v": "The Anchor bar, 216 Main St"
+      },
+      {
+        "k": "Caller",
+        "v": "Bartender: karaoke night turned into a fight, one man is bleeding"
+      },
+      {
+        "k": "History",
+        "v": "Three calls to this bar this month, all on Thursdays. The machine has a restraining order."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is about four minutes out and doing the harmony."
+      }
+    ],
+    "caption": "Last Call at Karaoke Night · The Anchor, 216 Main St · November 26, 2026, 01:12"
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [
+        0,
+        0
+      ],
+      "seat": "suspectStart",
+      "onFoot": true,
+      "label": "Ricky (the singer)",
+      "fleeTo": "backYard",
+      "escapeRadio": "Unit 12, copy, he ran out the back of the bar into the alley. Unit 14 will check the lot.",
+      "brawlWith": "otherMan",
+      "look": {
+        "top": 1842208
+      },
+      "temper": "drunk"
+    }
+  },
+  "intents": {
+    "fight": 0.4,
+    "comply": 0.4,
+    "flee": 0.2
+  },
+  "asHappened": {
+    "intent": "fight",
+    "twists": []
+  },
+  "maxTwists": 1,
+  "twists": [
+    {
+      "id": "fakeSurrender",
+      "odds": 1,
+      "intents": [
+        "fight"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "reach",
+      "after": [
+        8,
+        15
+      ],
+      "requires": {
+        "states": [
+          "standing",
+          "hands_up"
+        ],
+        "maxCompliance": 60
+      }
+    }
+  ],
+  "reachItem": {
+    "fight": "knife",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, fight in progress at {address}. Karaoke night. Two males, one bleeding, one still holding the microphone."
+    },
+    {
+      "at": 18,
+      "text": "Unit 12, the bartender says he is not allowed to unplug the machine. He has been told it is \"a liability\"."
+    }
+  ],
+  "commandText": {
+    "calm": "Hey! Everybody take a step back. It's over. Nobody else is getting hurt tonight."
+  },
+  "lines": {
+    "agit": [
+      "I was in the middle of the bridge!",
+      "That song needs a key change and nobody else understands.",
+      "I'll be right back. I have the second verse.",
+      "He said I sound like a tow truck!",
+      "Turn around! Bright eyes!",
+      "This is a private performance!"
+    ],
+    "gunOut": [
+      "Whoa, whoa! You gonna shoot me over a fight?",
+      "Easy! It was just a fistfight!",
+      "Put it away, man, nobody's armed!"
+    ],
+    "reach": [
+      "You want some too?",
+      "Let me get my jacket.",
+      "My wallet, man, my wallet!",
+      "Hold on, my phone fell!"
+    ],
+    "recording": [
+      "Everybody's filming. Good. Film this!",
+      "Put that on the news, go ahead.",
+      "Somebody get this on video!",
+      "Get my good side. The left one that isn't bleeding.",
+      "Tag the bar! Tag the bar!"
+    ],
+    "yelled": [
+      "Don't yell at me, I didn't do nothing!",
+      "You don't gotta scream at me!",
+      "I can hear you fine, man!",
+      "The music's loud enough, man, you don't gotta help.",
+      "Use your inside voice! Oh wait. We're inside."
+    ],
+    "calmOk": [
+      "Alright... alright. I'm done.",
+      "Okay. I'm cool. I'm cool.",
+      "Fine. I'm sitting down.",
+      "Yeah, okay. I'm done fighting."
+    ],
+    "calmMeh": [
+      "Yeah, sure. Whatever.",
+      "I'm calm, he's the problem.",
+      "Can I just go home?"
+    ],
+    "explainOk": [
+      "Fine. But he swung first.",
+      "Okay, okay. I'll tell you what happened.",
+      "Alright. I'll stay right here."
+    ],
+    "explainNo": [
+      "I know my rights!",
+      "You're taking his side?",
+      "That's not how it went down!",
+      "Paperwork? At this hour? Who raised you?",
+      "You can't arrest me, I'm in a good mood."
+    ],
+    "stall": [
+      "I'm not going anywhere. He's the one you want!",
+      "Why me? Go get him!",
+      "I'm staying right here, thanks.",
+      "Can I at least finish my drink? It's a classic.",
+      "Let me close my tab first. I'm a good customer.",
+      "I'm not leaving without my hat. It's lucky."
+    ]
+  },
+  "talk": [
+    "calm",
+    "explain",
+    "weapons",
+    "arrest"
+  ],
+  "radio": [
+    "backup",
+    "ems"
+  ],
+  "civilians": [
+    {
+      "id": "otherMan",
+      "name": "Kyle",
+      "start": "otherManStart",
+      "exit": "barExit",
+      "odds": {
+        "refuse": 0.6,
+        "calm": 0.25,
+        "panic": 0.15
+      },
+      "asHappened": "refuse",
+      "say": [
+        "He sang it THREE times. It is a LOT of heart.",
+        "I'm not hurt. I'm mostly hurt in the ears.",
+        "I want that on the record: the song has a key."
+      ],
+      "look": {
+        "skin": 13738110,
+        "top": 3820154,
+        "bottom": 2763828,
+        "hair": 6965802
+      }
+    },
+    {
+      "id": "bartender",
+      "name": "Bartender",
+      "start": "bartenderStart",
+      "exit": "barExit",
+      "odds": {
+        "calm": 0.8,
+        "freeze": 0.2
+      },
+      "asHappened": "calm",
+      "say": [
+        "I locked the bottles. He found the bottles.",
+        "I am three weeks from retirement. Please, just go home.",
+        "The karaoke machine is a monster I built."
+      ],
+      "look": {
+        "skin": 7226928,
+        "top": 1710618,
+        "bottom": 1710618,
+        "hair": 986122
+      }
+    },
+    {
+      "id": "patron",
+      "name": "Patron",
+      "start": "patronStart",
+      "exit": "barExit",
+      "odds": {
+        "film": 0.6,
+        "panic": 0.4
+      },
+      "asHappened": "film",
+      "say": [
+        "He just snapped!",
+        "Somebody get that guy an ambulance!",
+        "This is going on my story.",
+        "Best night at the Anchor ever.",
+        "Round two? Somebody say round two.",
+        "I had money on the little guy."
+      ],
+      "look": {
+        "skin": 14727318,
+        "top": 12104872,
+        "bottom": 3813926,
+        "hair": 9071162
+      }
+    },
+    {
+      "id": "patron2",
+      "name": "Patron",
+      "start": "patron2Start",
+      "exit": "barExit",
+      "odds": {
+        "panic": 0.6,
+        "film": 0.4
+      },
+      "asHappened": "panic",
+      "say": [
+        "Oh my God, his face!",
+        "I just want to go home!",
+        "Is he gonna do it again?",
+        "I told Jen this bar was a bad idea.",
+        "I'm not even in this fight and I'm winning it.",
+        "Can I still use my coupon?"
+      ],
+      "look": {
+        "skin": 10119754,
+        "top": 5909082,
+        "bottom": 2369068,
+        "hair": 1709072
+      }
+    },
+    {
+      "id": "lawyer",
+      "name": "Man in a Suit",
+      "start": "barExit",
+      "exit": "barExit",
+      "odds": {
+        "refuse": 0.8,
+        "calm": 0.2
+      },
+      "asHappened": "refuse",
+      "look": {
+        "skin": 15064194,
+        "top": 2105376,
+        "bottom": 1579032,
+        "hair": 5855577
+      },
+      "say": [
+        "I'm his attorney. Of sorts. Dental, mostly.",
+        "My client has the right to a really good toothbrush.",
+        "Don't say anything. Unless it's flattering.",
+        "I'd like it on the record that I object. To most of this.",
+        "I'm licensed. Somewhere. In an adjacent field.",
+        "Open wide. I mean, speak freely."
+      ],
+      "chance": 0.25,
+      "gag": "A man in a suit announces he is the suspect's lawyer. He is a dentist."
+    }
+  ],
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Break it up",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "custody",
+      "text": "Detain the aggressor",
+      "done": {
+        "event": "cuffed"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other",
+      "text": "Get the other man out of the bar",
+      "done": {
+        "event": "civilianLeft",
+        "where": {
+          "id": "otherMan"
+        }
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "otherMan"
+        }
+      }
+    },
+    {
+      "id": "crowd",
+      "text": "Clear the patrons out",
+      "optional": true,
+      "done": {
+        "all": [
+          {
+            "event": "civilianLeft",
+            "where": {
+              "id": "patron"
+            }
+          },
+          {
+            "event": "civilianLeft",
+            "where": {
+              "id": "patron2"
+            }
+          }
+        ]
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "civilianHit",
+            "where": {
+              "id": "patron"
+            }
+          },
+          {
+            "event": "civilianHit",
+            "where": {
+              "id": "patron2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ems",
+      "text": "Get E.M.S. for the man who was hurt",
+      "optional": true,
+      "done": {
+        "event": "cmd",
+        "where": {
+          "id": "ems"
+        }
+      }
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "arrive",
+      "when": {
+        "after": 2
+      },
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, on scene at The Anchor. I can hear them from the street."
+          }
+        }
+      ]
+    },
+    {
+      "id": "yelling",
+      "when": {
+        "near": "barDoor",
+        "radius": 3
+      },
+      "do": [
+        {
+          "say": {
+            "who": "driver",
+            "text": "Come on! Get up! I'm not done with you!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "backup",
+      "when": {
+        "all": [
+          {
+            "after": 110
+          },
+          {
+            "not": {
+              "event": "end"
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "radio": "Unit 14 is one minute out."
+        }
+      ]
+    }
+  ],
+  "grading": {
+    "wording": {
+      "explained": "Explained why you were there",
+      "notExplained": "Never explained why you were there"
+    },
+    "extras": [
+      {
+        "event": "cmd",
+        "where": {
+          "id": "ems"
+        },
+        "text": "Called E.M.S. for the injured man",
+        "pts": 3
+      }
+    ]
+  },
+  "story": {
+    "vars": {
+      "first": [
+        "Ricky"
+      ],
+      "last": [
+        "Doyle"
+      ],
+      "alias": [
+        "Meat Loaf"
+      ],
+      "drank": [
+        "about six beers",
+        "beers. And shots. I lost count around the shots",
+        "a pitcher. Maybe two"
+      ],
+      "smell": [
+        "Reeks of beer and tequila, can't stand still"
+      ]
+    },
+    "cast": [
+      {
+        "weight": {
+          "fight": 1.5,
+          "comply": 0.6,
+          "flee": 1
+        },
+        "vars": {
+          "started": [
+            "I swung first"
+          ],
+          "startedSeen": [
+            "the bartender says your guy threw the first punch"
+          ],
+          "bottle": [
+            "I grabbed a bottle. I didn't swing it, though"
+          ],
+          "bottleSeen": [
+            "the bartender says he grabbed a bottle off the bar"
+          ],
+          "bottleNear": [
+            "Glass cuts on his knuckles"
+          ],
+          "bartender": [
+            "Your guy in the black shirt threw the first punch. Then he grabbed a bottle off my bar.",
+            "He hit first. Then he went for a bottle. I've got it on camera."
+          ],
+          "patron": [
+            "He just walked up and hit him. Then he grabbed a bottle!",
+            "The black shirt started it. I got the whole thing."
+          ]
+        },
+        "lies": {
+          "started": {
+            "fight": 0.9,
+            "comply": 0.5,
+            "flee": 0.8
+          },
+          "bottle": {
+            "fight": 0.8,
+            "comply": 0.4,
+            "flee": 0.7
+          }
+        }
+      },
+      {
+        "weight": {
+          "fight": 0.6,
+          "comply": 1.4,
+          "flee": 1
+        },
+        "vars": {
+          "started": [
+            "He swung first. I was defending myself"
+          ],
+          "startedSeen": [
+            "the bartender says the other guy started it"
+          ],
+          "bottle": [
+            "nothing. Just my fists"
+          ],
+          "bottleSeen": [
+            ""
+          ],
+          "bottleNear": [
+            ""
+          ],
+          "bartender": [
+            "The other guy started it. Shoved him off his stool. Yours just hit back harder.",
+            "Honestly? The other one swung first. Yours finished it."
+          ],
+          "patron": [
+            "The other guy started it, I swear. Shoved him first.",
+            "The bleeding guy threw the first punch. Bad idea."
+          ]
+        }
+      }
+    ],
+    "facts": [
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": [
+          "{alias}"
+        ],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.1,
+          "flee": 0.6
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "ID in his wallet says {first} {last}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": [
+          "Fine. It's {truth}.",
+          "...Yeah. {truth}. Happy?",
+          "It's {truth}. I panicked."
+        ]
+      },
+      {
+        "id": "started",
+        "label": "Who started it",
+        "truth": "{started}",
+        "lie": [
+          "He swung first. I was defending myself"
+        ],
+        "evidence": {
+          "witness": "{startedSeen}"
+        },
+        "callout": "That's not what the bartender says. Who swung first?",
+        "confess": [
+          "Okay. I swung first. He had it coming, though.",
+          "...Fine. I hit him first. He spilled my drink!"
+        ]
+      },
+      {
+        "id": "bottle",
+        "label": "The bottle",
+        "truth": "{bottle}",
+        "lie": [
+          "nothing. Just my fists"
+        ],
+        "evidence": {
+          "witness": "{bottleSeen}",
+          "near": "{bottleNear}"
+        },
+        "callout": "You've got glass in your knuckles and a witness. Try again.",
+        "confess": [
+          "Alright, I picked up a bottle. I didn't use it!",
+          "I grabbed it. I wasn't gonna swing it. Probably."
+        ]
+      },
+      {
+        "id": "drinking",
+        "label": "Drinking",
+        "truth": "{drank}",
+        "lie": [
+          "just one beer"
+        ],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.3,
+          "flee": 0.5
+        },
+        "evidence": {
+          "near": "{smell}"
+        },
+        "callout": "One beer? You smell like the whole bar. Try again.",
+        "confess": [
+          "Okay. {truth}. It's a bar, man!",
+          "Fine. {truth}."
+        ]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "started",
+        "label": "Who started it?",
+        "text": "Who threw the first punch?",
+        "fact": "started",
+        "truth": [
+          "{claim}.",
+          "Honestly? {claim}.",
+          "{claim}. I swear. And I'd say it twice.",
+          "{claim}. Ask the stool."
+        ],
+        "lie": [
+          "{claim}. Ask anybody.",
+          "{claim}! Look at me!",
+          "{claim}. I'm a lover, not a fighter.",
+          "{claim}! The jukebox saw it!"
+        ],
+        "opens": [
+          "bottle"
+        ]
+      },
+      {
+        "id": "bottle",
+        "label": "The bottle?",
+        "text": "Did you have anything in your hand?",
+        "fact": "bottle",
+        "truth": [
+          "{claim}.",
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}. What bottle?",
+          "{claim}. I'm a fists guy.",
+          "{claim}. That was a prop bottle.",
+          "{claim}. It's a very small bottle."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "Yeah. Here.",
+          "Here.",
+          "Sure. Here you go."
+        ],
+        "lie": [
+          "Left it at home.",
+          "Don't have it on me.",
+          "Lost my wallet. Tonight. Just now."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": [
+          "{claim}.",
+          "It's {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "It's... {claim}."
+        ]
+      },
+      {
+        "id": "drinking",
+        "label": "How much tonight?",
+        "text": "How much have you had to drink tonight?",
+        "fact": "drinking",
+        "truth": [
+          "{claim}.",
+          "Honestly? {claim}.",
+          "{claim}. Plus the free peanuts."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Maybe.",
+          "{claim}. Mostly water. Water-adjacent."
+        ]
+      }
+    ],
+    "witnesses": {
+      "bartender": [
+        "{bartender}"
+      ],
+      "patron": [
+        "{patron}"
+      ],
+      "patron2": [
+        "{patron}"
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 1:12 a.m., an officer responded to a fight at The Anchor bar on karaoke night. The following video was captured by the officer's body-worn camera.",
+  "place": "The Anchor, 216 Main St",
+  "case": {
+    "rank": 4,
+    "slot": 5,
+    "title": "Last Call at Karaoke Night",
+    "teaser": "Two men, one microphone and a song that everyone agrees should not have been sung.",
+    "blurb": "Karaoke night at The Anchor. Ricky has sung \"Total Eclipse of the Heart\" three times and Kyle has a bottle of opinions. The bartender wants the building to survive until Tuesday.",
+    "endings": [
+      {
+        "id": "encore",
+        "name": "Encore",
+        "text": "Ricky cuffed, Kyle fine, the bartender tipped. The song gets requested again. By Ricky. From a holding cell.",
+        "when": {
+          "cuffed": true,
+          "shotsMax": 0,
+          "civilians": [
+            {
+              "id": "otherMan",
+              "is": [
+                "safe",
+                "left"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "backDoor",
+        "name": "Left Through the Back Door",
+        "text": "Ricky left via the alley, mid-verse. The bar gave him a standing ovation. The department gave him a warrant.",
+        "when": {
+          "fled": true
+        }
+      },
+      {
+        "id": "duet",
+        "name": "Duet",
+        "text": "Both of them ended up in the report, one of them with a bandage. The song, naturally, still plays.",
+        "when": {
+          "cuffed": true
+        }
+      },
+      {
+        "id": "micDrop",
+        "name": "Mic Drop",
+        "text": "The mic got dropped, and so did a few other things. The Anchor will be closed until the paperwork is.",
+        "when": {}
+      }
+    ]
+  }
+}

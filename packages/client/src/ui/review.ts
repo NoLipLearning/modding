@@ -19,8 +19,22 @@ export type ReviewHandlers = {
 /** How this run compares with the saved best for the call. */
 export type BestNote = { prev: { grade: string; score: number } | null; newBest: boolean };
 
+/** A story call from the case board: the ending this run found and how many of the case's endings are found. */
+export type CaseNote = {
+  title: string;
+  ending: { name: string; text: string };
+  isNew: boolean;
+  found: string;
+};
+
 /** Renders the review card into #review. All text goes through textContent. */
-export function showReview(r: Review, h: ReviewHandlers, best?: BestNote, gain?: XpShown): void {
+export function showReview(
+  r: Review,
+  h: ReviewHandlers,
+  best?: BestNote,
+  gain?: XpShown,
+  caseNote?: CaseNote,
+): void {
   const root = document.getElementById('review')!;
   root.replaceChildren();
   const card = el('div', 'card');
@@ -96,6 +110,23 @@ export function showReview(r: Review, h: ReviewHandlers, best?: BestNote, gain?:
       box.append(ul);
       career.push(box);
     }
+  }
+
+  const caseEl: HTMLElement[] = [];
+  if (caseNote) {
+    const box = el('div', 'caseClosed');
+    box.id = 'caseClosed';
+    box.append(
+      el('div', 'eyebrow', `Case closed · ${caseNote.title}`),
+      el('h2', '', caseNote.ending.name),
+      el('p', '', caseNote.ending.text),
+      el(
+        'div',
+        `caseCount${caseNote.isNew ? ' pos' : ''}`,
+        `${caseNote.isNew ? 'New ending! ' : ''}${caseNote.found}`,
+      ),
+    );
+    caseEl.push(box);
   }
 
   const truth = el('div', 'truth');
@@ -222,6 +253,7 @@ export function showReview(r: Review, h: ReviewHandlers, best?: BestNote, gain?:
     shareRow,
     outcome,
     stats,
+    ...caseEl,
     ...xpEl,
     truth,
     ...people,

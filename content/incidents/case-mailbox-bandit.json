@@ -1,0 +1,735 @@
+{
+  "id": "case-mailbox-bandit",
+  "title": "Case: The Mailbox Bandit",
+  "mission": 201,
+  "site": {
+    "kind": "shoplift"
+  },
+  "clock": "14:22:05",
+  "level": "neighborhood",
+  "env": {
+    "background": "#9fb4c8",
+    "fog": {
+      "color": "#b8c4cc",
+      "density": 0.006
+    },
+    "hemi": {
+      "sky": "#cfe0f0",
+      "ground": "#5a5246",
+      "intensity": 2.2
+    },
+    "moon": {
+      "color": "#fff1dc",
+      "intensity": 3.2,
+      "pos": {
+        "x": -40,
+        "y": 70,
+        "z": -25
+      }
+    }
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "14:22 · Day shift"
+      },
+      {
+        "k": "Location",
+        "v": "Harbor Plaza corner store, 220 Main St"
+      },
+      {
+        "k": "Caller",
+        "v": "Store clerk: the man everyone calls the Mailbox Bandit is filling a backpack"
+      },
+      {
+        "k": "History",
+        "v": "Three months of missing mail on Alder Court. Cards, bills, one very sad tax refund."
+      },
+      {
+        "k": "Second person",
+        "v": "An older woman by the door. The clerk says she keeps checking the street."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is across town, mailing something."
+      }
+    ],
+    "caption": "The Mailbox Bandit · Harbor Plaza, 220 Main St · November 26, 2026, 14:22"
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [
+        0,
+        0
+      ],
+      "seat": "suspectStart",
+      "onFoot": true,
+      "onSight": true,
+      "label": "The Mailbox Bandit",
+      "fleeTo": "backYard",
+      "escapeRadio": "Unit 12, copy, he ran south on Main with the backpack. Units will keep an eye out.",
+      "look": {
+        "top": 7237750
+      },
+      "temper": "nervous"
+    },
+    "extras": [
+      {
+        "start": "lookoutStart",
+        "label": "Lookout (his mom)",
+        "intents": {
+          "fight": 0,
+          "comply": 0.55,
+          "flee": 0.45
+        },
+        "asHappened": "comply",
+        "unarmed": true,
+        "fleeTo": "backYard",
+        "look": {
+          "skin": 13147042,
+          "top": 2697513,
+          "bottom": 2236962,
+          "hair": 2362123
+        },
+        "temper": "calm"
+      }
+    ]
+  },
+  "intents": {
+    "fight": 0.05,
+    "comply": 0.35,
+    "flee": 0.6
+  },
+  "asHappened": {
+    "intent": "flee",
+    "twists": []
+  },
+  "maxTwists": 1,
+  "twists": [
+    {
+      "id": "pullAway",
+      "odds": 1,
+      "intents": [
+        "flee",
+        "comply"
+      ]
+    }
+  ],
+  "beats": [
+    {
+      "id": "reach",
+      "after": [
+        10,
+        18
+      ],
+      "requires": {
+        "states": [
+          "standing",
+          "hands_up"
+        ],
+        "maxCompliance": 65
+      }
+    }
+  ],
+  "reachItem": {
+    "fight": "knife",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, the Mailbox Bandit is at {address}, the corner store. White backpack, grey hoodie. Clerk says it is full of envelopes."
+    },
+    {
+      "at": 38,
+      "text": "Unit 12, update: the older woman by the door is his mother. Dispatch has been asked to say she is \"not a person of interest\". She is a person of interest."
+    }
+  ],
+  "commandText": {
+    "explain": "Hey, police. The store called about the stuff in your bag. Let's sort this out, and you can walk out of here today."
+  },
+  "lines": {
+    "agit": [
+      "It is not stealing. It is forwarding.",
+      "Those envelopes were lonely.",
+      "I never read any of them. Okay, the birthday ones.",
+      "Ethel is fine. Ethel is thriving.",
+      "You need a warrant to open a man's bag. This is a very legal bag.",
+      "My mom is just here for the snacks!"
+    ],
+    "reach": [
+      "Hold on, my receipt's in here.",
+      "Hold up, my phone's buzzing.",
+      "Wait, it's just my wallet!"
+    ],
+    "recording": [
+      "Yeah, I'm filming this. Say hi.",
+      "My friend's filming this.",
+      "Everybody's watching, man. Thanks."
+    ],
+    "refuse": [
+      "I ain't giving you my bag.",
+      "You got no right to my bag.",
+      "Not without a warrant.",
+      "The bag is a medical device. Do not open it.",
+      "There's a hamster in there. Don't scare him."
+    ],
+    "calmOk": [
+      "Okay. Okay. My bad.",
+      "Alright. I'll stand right here.",
+      "Okay. I'm not running."
+    ],
+    "calmMeh": [
+      "Whatever, man.",
+      "Fine, I'm calm.",
+      "Can we do this outside?"
+    ],
+    "explainOk": [
+      "Alright. I'll put it back. Don't arrest me.",
+      "Okay. It's in my bag. I'll show you.",
+      "Fine. I'll pay for it."
+    ],
+    "explainNo": [
+      "You can't prove nothing.",
+      "That guard's got it out for me!",
+      "I didn't steal nothing!",
+      "It fell in. The bag fell in. Multiple times.",
+      "That's not stealing, that's relocation."
+    ],
+    "gunOut": [
+      "Over a backpack?! Come on!",
+      "For a sandwich?! Are you serious?",
+      "Whoa, chill! I'm not armed!"
+    ],
+    "stall": [
+      "I ain't going nowhere till you tell me why.",
+      "I'm not going in the back room.",
+      "Why can't we talk right here?",
+      "Can we do this after I finish this sandwich?",
+      "I'll leave when the chicken is paid for. Legally.",
+      "I'm waiting for the manager. To apologize."
+    ],
+    "yelled": [
+      "Don't yell at me, man. I'm hungry, not dangerous.",
+      "You don't gotta yell, man.",
+      "Okay, okay, quit shouting.",
+      "You're scaring the chicken, man.",
+      "I'm fragile, okay? Be gentle with the shouting."
+    ]
+  },
+  "talk": [
+    "calm",
+    "explain",
+    "weapons",
+    "arrest"
+  ],
+  "radio": [
+    "backup",
+    "ems"
+  ],
+  "civilians": [
+    {
+      "id": "clerk",
+      "name": "Clerk",
+      "start": "clerkStart",
+      "exit": "storeExit",
+      "odds": {
+        "calm": 1
+      },
+      "asHappened": "calm",
+      "say": [
+        "That is the Mailbox Bandit. I have a laminated picture of him.",
+        "He keeps the postmarks. He says it is \"for the art\".",
+        "The chicken is separate. The chicken is just theft."
+      ],
+      "look": {
+        "skin": 12618340,
+        "top": 3041866,
+        "bottom": 2369068,
+        "hair": 1709072
+      }
+    },
+    {
+      "id": "shopper",
+      "name": "Shopper",
+      "start": "shopperStart",
+      "exit": "storeExit",
+      "odds": {
+        "film": 0.5,
+        "panic": 0.3,
+        "calm": 0.2
+      },
+      "asHappened": "film",
+      "say": [
+        "I just came in for milk.",
+        "Is this a robbery? Should I get down?",
+        "I've seen him in here before.",
+        "Do I still have to pay for this?",
+        "I was next in line. Now I'm a witness. Great.",
+        "Is the buy-one-get-one still on? Asking for me.",
+        "I'm not saying anything. I'm just standing here with a baguette."
+      ],
+      "look": {
+        "skin": 14727318,
+        "top": 9063018,
+        "bottom": 3816004,
+        "hair": 9071162
+      }
+    },
+    {
+      "id": "streamer",
+      "name": "Streamer",
+      "start": "storeExit",
+      "exit": "storeExit",
+      "odds": {
+        "film": 1
+      },
+      "asHappened": "film",
+      "look": {
+        "skin": 13084041,
+        "top": 3368601,
+        "bottom": 2763306,
+        "hair": 3355443
+      },
+      "say": [
+        "Chat, he is walking toward him. Slowly. Very slowly. Subscribe.",
+        "We're LIVE. Say hi to the officer. He is not saying hi.",
+        "Okay, big moment. I'm going to say 'big moment' again.",
+        "Smash that like button. Not near the officer.",
+        "Eight viewers! Dad's watching!",
+        "And he's reaching for the sandwich. Folks, this is cinema."
+      ],
+      "chance": 0.25,
+      "gag": "A bystander starts livestreaming the call and narrating every move."
+    }
+  ],
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Find the man in the grey hoodie",
+      "done": {
+        "any": [
+          {
+            "event": "cmd",
+            "where": {
+              "group": "order"
+            }
+          },
+          {
+            "event": "cmd",
+            "where": {
+              "group": "talk"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "custody",
+      "text": "Detain him",
+      "done": {
+        "event": "cuffed"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "search",
+      "text": "Search the backpack",
+      "optional": true,
+      "done": {
+        "event": "search"
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped"
+          },
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut"
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lookout",
+      "text": "Detain the lookout too",
+      "optional": true,
+      "done": {
+        "event": "cuffed",
+        "where": {
+          "si": 1
+        }
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "escaped",
+            "where": {
+              "si": 1
+            }
+          },
+          {
+            "event": "down",
+            "where": {
+              "si": 1,
+              "dead": true
+            }
+          },
+          {
+            "event": "bledOut",
+            "where": {
+              "si": 1
+            }
+          },
+          {
+            "event": "officerDown"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shopper",
+      "text": "Keep the shopper out of it",
+      "optional": true,
+      "done": {
+        "event": "civilianLeft",
+        "where": {
+          "id": "shopper"
+        }
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "shopper"
+        }
+      }
+    },
+    {
+      "id": "home",
+      "text": "Go home safe",
+      "done": {
+        "event": "end"
+      },
+      "failed": {
+        "event": "officerDown"
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "arrive",
+      "when": {
+        "after": 2.5
+      },
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, on scene at the corner store."
+          }
+        }
+      ]
+    },
+    {
+      "id": "ran",
+      "when": {
+        "event": "flee"
+      },
+      "do": [
+        {
+          "radio": "Unit 12, copy, foot pursuit southbound on Main. Units are heading your way."
+        }
+      ]
+    }
+  ],
+  "grading": {
+    "wording": {
+      "explained": "Explained why you were detaining him",
+      "notExplained": "Never explained why he was being detained"
+    }
+  },
+  "story": {
+    "vars": {
+      "first": [
+        "Dale"
+      ],
+      "last": [
+        "Pratt"
+      ],
+      "alias": [
+        "The Postmaster General"
+      ],
+      "found": [
+        "41 envelopes that are not his, a birthday card for someone named Ethel, and a rotisserie chicken"
+      ]
+    },
+    "facts": [
+      {
+        "id": "bag",
+        "label": "In the backpack",
+        "truth": "other people's mail. And a chicken",
+        "lie": [
+          "my gym stuff",
+          "just my own stuff"
+        ],
+        "lieOdds": {
+          "fight": 0.8,
+          "comply": 0.5,
+          "flee": 0.95
+        },
+        "evidence": {
+          "search": "Backpack: {found}, tags still on",
+          "witness": "the clerk says he filled it off the shelves"
+        },
+        "callout": "Gym stuff, with the price tags still on? Try again.",
+        "confess": [
+          "Fine. {truth}. It's a big company.",
+          "Okay. {truth}. You got me."
+        ]
+      },
+      {
+        "id": "lastWeek",
+        "label": "Last week",
+        "truth": "yeah. I took the beer",
+        "lie": [
+          "never been here in my life"
+        ],
+        "lieOdds": {
+          "fight": 0.8,
+          "comply": 0.4,
+          "flee": 0.9
+        },
+        "evidence": {
+          "witness": "the clerk says he's the same guy who took the beer last week"
+        },
+        "callout": "The clerk knows your face from last week. Want to try again?",
+        "confess": [
+          "Okay, the beer was me. It was a party.",
+          "Yeah. {truth}."
+        ]
+      },
+      {
+        "id": "friend",
+        "label": "The man by the door",
+        "truth": "my mom. She watches the door for you guys",
+        "lie": [
+          "never seen him before"
+        ],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.8
+        },
+        "evidence": {
+          "witness": "the clerk says the lady by the door brought him in and keeps checking the street"
+        },
+        "callout": "You walked in together. Who is he?",
+        "confess": [
+          "He's my buddy. He was supposed to watch the door. Great job, Kev.",
+          "{truth}."
+        ]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": [
+          "{alias}"
+        ],
+        "lieOdds": {
+          "fight": 0.4,
+          "comply": 0.2,
+          "flee": 0.7
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "ID in his wallet says {first} {last}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": [
+          "Fine. It's {truth}.",
+          "...Yeah. {truth}. Happy?",
+          "It's {truth}. I panicked."
+        ]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "bag",
+        "label": "What's in the bag?",
+        "text": "What's in the backpack?",
+        "fact": "bag",
+        "truth": [
+          "{claim}.",
+          "{claim}. I know how it looks."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Why?",
+          "{claim}. Mostly my own stuff. From home.",
+          "{claim}. It's a very organized bag."
+        ],
+        "opens": [
+          "lastWeek",
+          "friend"
+        ]
+      },
+      {
+        "id": "lastWeek",
+        "label": "Here last week?",
+        "text": "Were you in this store last week?",
+        "fact": "lastWeek",
+        "truth": [
+          "{claim}.",
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Never even heard of this store.",
+          "{claim}. I was in a different store. Same store. Different me."
+        ]
+      },
+      {
+        "id": "friend",
+        "label": "Who's by the door?",
+        "text": "Who's the guy by the door?",
+        "fact": "friend",
+        "truth": [
+          "{claim}.",
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "Who? Oh. {claim}.",
+          "{claim}. Just a guy. He likes doors."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "Yeah. Here.",
+          "Here.",
+          "Sure. Here you go."
+        ],
+        "lie": [
+          "Left it at home.",
+          "Don't have it on me.",
+          "Lost my wallet. Tonight. Just now."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": [
+          "{claim}.",
+          "It's {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "It's... {claim}."
+        ]
+      }
+    ],
+    "witnesses": {
+      "clerk": [
+        "That's him. He filled the whole bag. Same guy who took the beer last week, came in with the guy at the door.",
+        "He loaded it right off the shelf. He was here last week too, with his buddy by the door."
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 2:22 p.m., an officer responded to the Harbor Plaza corner store, where the man known as the Mailbox Bandit was said to be filling a backpack with other people's mail and a chicken. The following video was captured by the officer's body-worn camera.",
+  "place": "Harbor Plaza, 220 Main St",
+  "case": {
+    "rank": 0,
+    "slot": 1,
+    "title": "The Mailbox Bandit",
+    "teaser": "Someone is stealing the neighbourhood mail. The department has a suspect and a cardboard cutout of one.",
+    "blurb": "Three months of missing birthday cards. Today the Bandit is at the corner store with a backpack full of other people's envelopes and a rotisserie chicken. His lookout is closer to him than you think.",
+    "endings": [
+      {
+        "id": "postmaster",
+        "name": "Postmaster Approved",
+        "text": "Both of them in custody, nobody hurt. The Postmaster General sends a thank-you card. It arrives in four to six weeks.",
+        "when": {
+          "cuffed": true,
+          "shotsMax": 0,
+          "extras": [
+            {
+              "label": "Lookout (his mom)",
+              "is": [
+                "custody"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "momGotAway",
+        "name": "Mom Got Away With It",
+        "text": "The Bandit is in custody. His mother is on a bus, humming. The case file lists her as \"an influence\".",
+        "when": {
+          "cuffed": true,
+          "extras": [
+            {
+              "label": "Lookout (his mom)",
+              "is": [
+                "fled",
+                "loose",
+                "down"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "returnToSender",
+        "name": "Return to Sender",
+        "text": "He ran. The chicken went with him. The mail is still out there, somewhere, being late.",
+        "when": {
+          "fled": true
+        }
+      },
+      {
+        "id": "deadLetter",
+        "name": "Dead Letter Office",
+        "text": "It got loud. Now everyone is a case number and the envelopes are evidence.",
+        "when": {}
+      }
+    ]
+  }
+}

@@ -7,6 +7,7 @@ import {
   personnelEntries,
   rankIndex,
   reviewXp,
+  type CaseStamp,
   type Grade,
   type ModId,
   type PersonnelEntry,
@@ -529,3 +530,32 @@ export function careerText(save: SaveData, incidentId: string): string {
   if (b) parts.push(`Best on this call: ${b.grade} (${b.score})`);
   return parts.join(' · ');
 }
+
+/**
+ * The case board's stamps live in `campaign.progress` (free-form, so no new save version): one entry
+ * per case id, the best grade and every ending found. Anything that does not look like a stamp is ignored.
+ */
+export function caseStamp(s: SaveData, id: string): CaseStamp | undefined {
+  const o = s.campaign.progress[id];
+  if (!isObj(o) || !isGrade(o.grade)) return undefined;
+  return {
+    grade: o.grade,
+    score: amount(o.score),
+    endings: (Array.isArray(o.endings) ? o.endings : []).filter((e): e is string => typeof e === 'string'),
+    plays: count(o.plays),
+  };
+}
+
+/** The save with this case's stamp written. */
+export const withCaseStamp = (s: SaveData, id: string, stamp: CaseStamp): SaveData => ({
+  ...s,
+  campaign: { ...s.campaign, progress: { ...s.campaign.progress, [id]: stamp } },
+});
+
+/** Developer switch: every case open whatever the rank. */
+export const DEV_CASES_FLAG = 'devAllCases';
+export const casesUnlockedByDev = (s: SaveData): boolean => s.campaign.flags[DEV_CASES_FLAG] === true;
+export const withDevCases = (s: SaveData, on: boolean): SaveData => ({
+  ...s,
+  campaign: { ...s.campaign, flags: { ...s.campaign.flags, [DEV_CASES_FLAG]: on } },
+});

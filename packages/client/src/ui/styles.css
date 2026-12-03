@@ -2098,3 +2098,174 @@ input[type='text'] {
   margin-left: auto;
   align-self: center;
 }
+
+/* Case board: pinned case files on a corkboard, red string between the pins. */
+.corkboard {
+  position: relative;
+  margin-top: 10px;
+  padding: 26px 22px 30px;
+  border: 6px solid #3b2a1a;
+  border-radius: 4px;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(255, 220, 160, 0.1), transparent 40%),
+    repeating-linear-gradient(45deg, #8a6540 0 6px, #94704a 6px 12px);
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.5);
+}
+.corkboard .string {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.corkboard .string.front {
+  z-index: 2;
+}
+.corkboard .string path {
+  fill: none;
+  stroke: #d8342c;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.45));
+}
+.caseGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 30px 22px;
+}
+.caseCard {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px 16px 16px;
+  color: #2a2418;
+  background: #f1e7c8;
+  border-radius: 2px;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.45);
+  transform: rotate(var(--tilt, 0deg));
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.caseCard.locked {
+  background: #cfc7ae;
+  color: #5b5444;
+  filter: saturate(0.5);
+}
+.caseCard .pin {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a7a, #b3201a 70%);
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.5);
+  z-index: 3;
+}
+.caseNo {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.caseTitle {
+  margin: 0;
+  color: #1d1810;
+  font-family: var(--display);
+  font-size: 22px;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.caseBlurb,
+.caseTeaser {
+  margin: 0;
+  line-height: 1.45;
+}
+.caseTeaser {
+  font-style: italic;
+}
+.caseLock {
+  align-self: flex-start;
+  padding: 3px 7px;
+  border: 2px solid #8c2a24;
+  color: #8c2a24;
+  font-weight: 700;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  transform: rotate(-2deg);
+}
+.caseEnds {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.caseEnds li {
+  padding: 2px 7px;
+  border: 1px dashed #7a6c4a;
+  border-radius: 2px;
+}
+.caseEnds li.found {
+  border-style: solid;
+  background: #d9ecc9;
+  color: #1f4a22;
+}
+.caseEnds li.hidden {
+  opacity: 0.6;
+}
+.caseCount {
+  font-weight: 700;
+}
+.caseStamp {
+  position: absolute;
+  top: 14px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 3px solid #b3201a;
+  border-radius: 50%;
+  color: #b3201a;
+  font-family: var(--display);
+  font-size: 24px;
+  transform: rotate(14deg);
+  opacity: 0.85;
+}
+.caseActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+.caseClosed {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--amber);
+  background: rgba(240, 165, 58, 0.08);
+  border-radius: 3px;
+}
+.caseClosed h2 {
+  margin: 4px 0;
+}
+.caseClosed .pos {
+  color: #7fd69a;
+}
+
+.caseCard .btn2 {
+  color: #2a2418;
+  border-color: #6b5d3f;
+  background: rgba(255, 255, 255, 0.35);
+}
+.caseCard .btn,
+.caseCard .btn2 {
+  flex: 1 1 auto;
+}
