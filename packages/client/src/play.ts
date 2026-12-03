@@ -39,10 +39,11 @@ import {
 } from './audio/captionTime';
 import { voiceShiftLine } from './audio/shiftRadio';
 import { carSounds } from './audio/carAudio';
-import { drawPlayHud } from './hud/hud';
+import { drawPlayHud, type HudState } from './hud/hud';
 import { createHints, type Hint, type HintStore } from './hud/hints';
 import { fillKeys, SERGEANT, tutorialState } from './hud/tutorial';
 import { screenBox, useTarget, type Box, type UseTarget } from './hud/outline';
+import { waypointFor, waypointScreen } from './hud/waypoint';
 import { speakerName } from './hud/draw';
 import type { Caption } from './hud/draw';
 import type { GameRenderer } from './render/renderer';
@@ -599,9 +600,22 @@ export function createPlay(d: PlayDeps) {
           cam.updateMatrixWorld();
           outline = screenBox(target, project);
         }
+        let waypoint: HudState['waypoint'] = null;
+        const wp = d.settings.waypoints && !idle ? waypointFor(w, shift) : null;
+        if (wp) {
+          const o = w.officer;
+          const dx = wp.pos.x - o.pos.x;
+          const dz = wp.pos.z - o.pos.z;
+          const side = dx * Math.cos(o.yaw) - dz * Math.sin(o.yaw) < 0 ? -1 : 1;
+          const ahead = -dx * Math.sin(o.yaw) - dz * Math.cos(o.yaw) > 0;
+          cam.updateMatrixWorld();
+          const at = project({ x: wp.pos.x, y: 1.8, z: wp.pos.z });
+          waypoint = { wp, spot: waypointScreen(at, !ahead, side), side, dist: Math.hypot(dx, dz) };
+        }
         drawPlayHud(d.renderer.ctx, w, {
           hint,
           outline,
+          waypoint,
           captions,
           showHelp: input.showHelp,
           showNotes: input.showNotes,

@@ -1,0 +1,89 @@
+import type { Vec3 } from '@ci/shared';
+import { pendingCall, shiftWorld, type Shift, type World } from '@ci/sim';
+import { W, H } from '../render/renderer';
+import { DISPLAY, txt } from './draw';
+
+/**
+ * Waypoints (playtest round 2: "add waypoints showing where to go"). One marker at a time:
+ *  - on a Patrol Shift, while a call is en route: the call's address;
+ *  - on a call: the scene (where the suspect was when the call began), until you get there.
+ * It sits over the spot in the world, or pins to the screen edge with an arrow when the spot is
+ * behind you or off screen. Settings can turn it off.
+ */
+export type Waypoint = { pos: Vec3; label: string };
+
+/** How close counts as there: the scene marker then goes for good. */
+export const ARRIVED_M = 8;
+
+const sceneOf = new WeakMap<World, { pos: Vec3; reached: boolean }>();
+
+export function waypointFor(w: World, shift?: Shift | null): Waypoint | null {
+  if (shift) {
+    const c = pendingCall(shift);
+    if (c?.state === 'enRoute' && shiftWorld(shift) === w)
+      return { pos: c.at, label: c.address.toUpperCase() };
+  }
+  if (w.opts.patrol || !w.officer.alive) return null;
+  let s = sceneOf.get(w);
+  if (!s) {
+    s = { pos: { ...w.driver.pos }, reached: false };
+    sceneOf.set(w, s);
+  }
+  if (!s.reached && Math.hypot(w.officer.pos.x - s.pos.x, w.officer.pos.z - s.pos.z) < ARRIVED_M)
+    s.reached = true;
+  return s.reached ? null : { pos: s.pos, label: 'SCENE' };
+}
+
+/** Where on screen to draw it: on the spot when in view, else pinned to the edge (with `edge` set). */
+export function waypointScreen(
+  at: { x: number; y: number } | null,
+  behind: boolean,
+  side: number,
+): { x: number; y: number; edge: boolean } {
+  const m = 60;
+  if (at && !behind && at.x >= m && at.x <= W - m && at.y >= m && at.y <= H - m)
+    return { ...at, edge: false };
+  // Off screen: pin to the left or right edge, below the controls list and the objectives.
+  const x = side < 0 ? m : W - m;
+  const y = H * 0.66;
+  return { x, y, edge: true };
+}
+
+export function drawWaypoint(
+  ctx: CanvasRenderingContext2D,
+  wp: Waypoint,
+  spot: { x: number; y: number; edge: boolean },
+  side: number,
+  dist: number,
+): void {
+  const { x, y } = spot;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = 'rgba(0,0,0,.5)';
+  ctx.strokeStyle = 'rgba(255,211,77,.95)';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(0, -11);
+  ctx.lineTo(11, 0);
+  ctx.lineTo(0, 11);
+  ctx.lineTo(-11, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  if (spot.edge) {
+    ctx.fillStyle = 'rgba(255,211,77,.95)';
+    ctx.beginPath();
+    const s = side < 0 ? -1 : 1;
+    ctx.moveTo(s * 26, 0);
+    ctx.lineTo(s * 16, -7);
+    ctx.lineTo(s * 16, 7);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+  const align = spot.edge ? (side < 0 ? 'left' : 'right') : 'center';
+  const tx = spot.edge ? (side < 0 ? x - 12 : x + 12) : x;
+  const m = dist >= 1000 ? `${(dist / 1000).toFixed(1)} km` : `${Math.round(dist)} m`;
+  txt(ctx, wp.label.slice(0, 24), tx, y + 28, 12, 'rgba(255,211,77,.95)', align, DISPLAY, '700');
+  txt(ctx, m, tx, y + 44, 12, 'rgba(255,255,255,.85)', align, DISPLAY, '600');
+}
