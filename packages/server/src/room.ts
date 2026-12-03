@@ -10,6 +10,7 @@ import {
   type Shift,
   ClientMsgSchema,
   createWorld,
+  DT,
   fromWire,
   HASH_EVERY,
   InputQueue,
@@ -21,6 +22,7 @@ import {
   stepAll,
   type ClientMsg,
   type MissionPick,
+  type ServerLoad,
   type ServerMsg,
   type WireInput,
   type World,
@@ -264,6 +266,8 @@ export type Session = { receive(raw: string): void; close(): void };
 export class Lobby {
   readonly rooms = new Map<string, Room>();
   private nextId = 1;
+  /** Recent tick times (ms) and skips, for the lag readout. */
+  readonly meter = new TickMeter();
 
   constructor(
     readonly content: Content,
@@ -290,7 +294,14 @@ export class Lobby {
 
   /** Steps every room with a call under way. The transport calls this 30 times a second. */
   tickAll(): void {
+    const t0 = performance.now();
     for (const room of this.rooms.values()) room.tick();
+    this.meter.tick(performance.now() - t0, t0);
+  }
+
+  load(): ServerLoad {
+    const rooms = [...this.rooms.values()].filter((r) => r.isPlaying).length;
+    return { ...this.meter.read(), rooms };
   }
 
   connect(send: Send): Session {
@@ -360,7 +371,43 @@ export class Lobby {
       case 'signal':
         return room?.signal(peer, msg.to, msg.data);
       case 'ping':
-        return peer.send({ t: 'pong', at: msg.at });
+        return peer.send({ t: 'pong', at: msg.at, load: this.load() });
     }
+  }
+}
+
+/** Keeps the last few seconds of tick times and skipped ticks. */
+export class TickMeter {
+  static readonly WINDOW_MS = 5000;
+  private ticks: { at: number; ms: number }[] = [];
+  private skips: number[] = [];
+
+  tick(ms: number, at: number): void {
+    this.ticks.push({ at, ms });
+    this.trim(at);
+  }
+
+  skip(n: number, at: number): void {
+    for (let i = 0; i < n; i++) this.skips.push(at);
+    this.trim(at);
+  }
+
+  read(now = performance.now()): Omit<ServerLoad, 'rooms'> {
+    this.trim(now);
+    const ms = this.ticks.map((t) => t.ms);
+    const tickMs = ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : 0;
+    const r = (v: number) => Math.round(v * 100) / 100;
+    return {
+      tickMs: r(tickMs),
+      tickMaxMs: r(ms.length ? Math.max(...ms) : 0),
+      busy: r(tickMs / (DT * 1000)),
+      skipped: this.skips.length,
+    };
+  }
+
+  private trim(now: number): void {
+    const cut = now - TickMeter.WINDOW_MS;
+    while (this.ticks.length && this.ticks[0]!.at < cut) this.ticks.shift();
+    while (this.skips.length && this.skips[0]! < cut) this.skips.shift();
   }
 }

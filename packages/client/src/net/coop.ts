@@ -23,6 +23,7 @@ import {
   type World,
 } from '@ci/sim';
 import { CATALOG } from '../content';
+import { LagMeter } from './lag';
 
 /** How many server ticks the jitter buffer aims to hold (2 = about 66 ms of smoothing). */
 export const BUFFER_TARGET = 2;
@@ -124,7 +125,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
    * (the rubberbanding in playtests). `pump` plays them out at the game's own pace instead.
    */
   const ticks: Extract<ServerMsg, { t: 'tick' }>[] = [];
-  let pingMs = 0;
+  const lag = new LagMeter();
   let pingTimer: ReturnType<typeof setInterval> | null = null;
   const outbox: ClientMsg[] = [];
 
@@ -172,6 +173,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
     lastTickAt = performance.now();
     if (!ok && !resyncing) {
       resyncing = true;
+      lag.resync();
       send({ t: 'resync' });
     }
   }
@@ -245,7 +247,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         hooks.onError(m.text);
         return;
       case 'pong':
-        pingMs = performance.now() - m.at;
+        lag.pong(performance.now() - m.at, m.load);
         return;
       case 'watch':
         hooks.onWatch?.(m.state);
@@ -287,7 +289,11 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
       return names;
     },
     get pingMs() {
-      return pingMs;
+      return lag.last;
+    },
+    /** Ping, server load and resyncs for the lag readout. */
+    get lag() {
+      return lag;
     },
     /** Milliseconds since the last server tick arrived (smooths drawing between ticks). */
     /**
@@ -295,6 +301,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
      * grown past its target (catching up after a stall without falling ever further behind).
      */
     pump(): void {
+      lag.buffer(ticks.length);
       if (ticks.length) applyServerTick(ticks.shift()!);
       while (ticks.length > BUFFER_TARGET) applyServerTick(ticks.shift()!);
     },
