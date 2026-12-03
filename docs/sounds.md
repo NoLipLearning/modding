@@ -3,8 +3,10 @@
 ## Voices (tools/make-voices.sh)
 
 `npm run voices` lists every line the game can say in `content/voices/lines.json` and `content/voices/LINES.md`.
-`bash tools/make-voices.sh` (on a Mac or Linux machine with internet) installs the free Piper voice program,
-downloads one voice per speaker and writes a clip per line to `packages/client/public/voice/ai/<who>/`.
+`bash tools/make-voices.sh` (on a Mac or Linux machine with internet and Python 3.10-3.12) installs the free
+Kokoro-82M voice program (Apache-2.0), downloads its voices and writes a clip per line to
+`packages/client/public/voice/ai/<who>/`. Add `--again` to remake every clip. The voice for each speaker is set in
+`tools/make-voices-kokoro.py`.
 
 **Your own recordings win.** Record a line, save it as `packages/client/public/voice/mine/<who>/<file>.m4a`
 (or .mp3 / .wav) with the file name from `LINES.md`, then run `npm run voices -- --index`. Lines without any

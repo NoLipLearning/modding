@@ -71,13 +71,17 @@ Not third-party: the menu music is synthesized from scratch by `tools/make-menu-
 
 ## AI voice clips (`packages/client/public/voice/ai/`)
 
-Made locally with Piper (https://github.com/rhasspy/piper) by `tools/make-voices.sh`, using these voice models
-from https://huggingface.co/rhasspy/piper-voices. The license of each voice follows its training dataset, as stated in the model's MODEL_CARD:
+Made locally with Kokoro-82M (https://huggingface.co/hexgrad/Kokoro-82M, code at https://github.com/hexgrad/kokoro)
+by `tools/make-voices.sh` and `tools/make-voices-kokoro.py`. The model weights and voices are **Apache-2.0**
+(checked on the model card, 2026-11-30), so the clips can ship in any release, paid ones included.
 
-| Speaker | Piper voice | Dataset license (from MODEL_CARD) |
+| Speaker | Kokoro voice | Speed |
 |---|---|---|
-| dispatch | en_US-amy-medium | "See URL" (https://github.com/MycroftAI/mimic3-voices): not stated, needs checking |
-| officer | en_US-ryan-medium | **CC BY-NC-SA 4.0** (non-commercial, share-alike): swap this voice before any commercial release |
-| driver | en_US-joe-medium | CC0 |
-| civilian | en_US-kristin-medium | Public domain (LibriVox) |
-| narrator | en_US-norman-medium | Public domain (LibriVox) |
+| officer | am_michael | 0.95 |
+| dispatch | af_sarah | 1.0 |
+| driver | am_fenrir | 1.0 |
+| civilian | af_bella | 1.0 |
+| medic | am_eric | 1.0 |
+| narrator | am_onyx | 1.0 |
+
+These replace the earlier Piper clips (one of which, the officer voice, was non-commercial only).

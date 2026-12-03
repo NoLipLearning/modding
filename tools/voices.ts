@@ -102,7 +102,9 @@ function listLines(): void {
               ? 'civilian'
               : e.who === 'dispatch'
                 ? 'dispatch'
-                : 'officer',
+                : e.who === 'medic'
+                  ? 'medic'
+                  : 'officer',
           e.text,
         );
     }

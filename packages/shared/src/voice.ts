@@ -1,5 +1,5 @@
 /** Who speaks a line; each has its own AI voice and its own folder of clips. */
-export const VOICE_IDS = ['dispatch', 'officer', 'driver', 'civilian', 'narrator'] as const;
+export const VOICE_IDS = ['dispatch', 'officer', 'driver', 'civilian', 'narrator', 'medic'] as const;
 export type VoiceId = (typeof VOICE_IDS)[number];
 
 /** Lower case, punctuation gone, single spaces: "GET OUT!" and "Get out." are the same line. */

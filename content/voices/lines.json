@@ -716,6 +716,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "all-units-shots-fired-millbrook-park-49dca5",
+  "text": "All units, shots fired, Millbrook Park. Units responding code three."
+ },
+ {
+  "voice": "dispatch",
   "key": "all-units-shots-fired-quik-fuel-b7cbfd",
   "text": "All units, shots fired, Quik Fuel on Alder Street. Units responding code three."
  },
@@ -773,6 +778,16 @@
   "voice": "dispatch",
   "key": "copy-unit-12-medic-7-is-7e6160",
   "text": "Copy, Unit 12. Medic 7 is still en route, about 5 seconds out."
+ },
+ {
+  "voice": "dispatch",
+  "key": "copy-unit-12-medic-7-is-a07b0b",
+  "text": "Copy, Unit 12. Medic 7 is still en route, about 15 seconds out."
+ },
+ {
+  "voice": "dispatch",
+  "key": "copy-unit-12-medic-7-is-ba58ac",
+  "text": "Copy, Unit 12. Medic 7 is still en route, about 40 seconds out."
  },
  {
   "voice": "dispatch",
@@ -846,6 +861,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "unit-12-copy-he-ran-north-d4327e",
+  "text": "Unit 12, copy, he ran north out of the park. We'll get units looking. His family has been told."
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-12-copy-he-ran-out-a82108",
   "text": "Unit 12, copy, he ran out the back of the bar into the alley. Unit 14 will check the lot."
  },
@@ -863,6 +883,11 @@
   "voice": "dispatch",
   "key": "unit-12-copy-suspect-fled-out-5ecc81",
   "text": "Unit 12, copy, suspect fled out the back of Alder Court. Units are checking the alley."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-copy-suspect-ran-out-3a8a61",
+  "text": "Unit 12, copy, suspect ran out behind the station. Units are checking the lot."
  },
  {
   "voice": "dispatch",
@@ -961,6 +986,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "unit-12-person-in-crisis-at-61b873",
+  "text": "Unit 12, person in crisis at Millbrook Park, Oak St. Can you take it?"
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-12-plate-comes-back-clean-36d842",
   "text": "Unit 12, plate comes back clean. No warrants."
  },
@@ -1008,6 +1038,11 @@
   "voice": "dispatch",
   "key": "unit-12-slumped-driver-at-main-673a25",
   "text": "Unit 12, slumped driver at Main St near Oak St. Can you take it?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-slumped-driver-at-main-8c03c7",
+  "text": "Unit 12, slumped driver at Main St near Cedar St. Can you take it?"
  },
  {
   "voice": "dispatch",
@@ -1083,6 +1118,11 @@
   "voice": "dispatch",
   "key": "unit-12-well-reassign-unit-14-5ddcf0",
   "text": "Unit 12, we'll reassign. Unit 14, take the domestic disturbance at Alder Court."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-well-reassign-unit-14-76794f",
+  "text": "Unit 12, we'll reassign. Unit 14, take the slumped driver at Main St North."
  },
  {
   "voice": "dispatch",
@@ -1271,8 +1311,18 @@
  },
  {
   "voice": "dispatch",
+  "key": "unit-14-take-the-domestic-disturbance-c56ddf",
+  "text": "Unit 14, take the domestic disturbance at 58 Birch Ave."
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-14-take-the-fight-at-e9ff21",
   "text": "Unit 14, take the fight at the anchor bar at The Anchor, 216 Main St."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-14-take-the-person-in-29a1ad",
+  "text": "Unit 14, take the person in crisis at Millbrook Park, Oak St."
  },
  {
   "voice": "dispatch",
@@ -1293,6 +1343,11 @@
   "voice": "dispatch",
   "key": "unit-14-take-the-shoplifter-at-8f85a5",
   "text": "Unit 14, take the shoplifter at Harbor Plaza, 220 Main St."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-14-take-the-slumped-driver-1b2c7b",
+  "text": "Unit 14, take the slumped driver at Main St near Cedar St."
  },
  {
   "voice": "dispatch",
@@ -1771,6 +1826,11 @@
  },
  {
   "voice": "driver",
+  "key": "gasps-what-what-the-hell-what-423c3f",
+  "text": "*gasps* What... what the hell?! What did you do to me?"
+ },
+ {
+  "voice": "driver",
   "key": "gasps-who-i-was-fine-i-bd731d",
   "text": "*gasps* Who... I was fine! I was fine, man!"
  },
@@ -1978,6 +2038,11 @@
   "voice": "driver",
   "key": "i-aint-giving-you-nothing-671045",
   "text": "I ain't giving you nothing."
+ },
+ {
+  "voice": "driver",
+  "key": "i-aint-going-back-634a41",
+  "text": "I ain't going back!"
  },
  {
   "voice": "driver",
@@ -3541,6 +3606,11 @@
  },
  {
   "voice": "driver",
+  "key": "stay-down-7336c1",
+  "text": "Stay down!"
+ },
+ {
+  "voice": "driver",
   "key": "stay-where-you-are-bc81ba",
   "text": "Stay where you are!"
  },
@@ -4265,6 +4335,76 @@
   "text": "You've got it wrong!"
  },
  {
+  "voice": "medic",
+  "key": "breathings-shallow-second-dose-of-narcan-17221a",
+  "text": "Breathing's shallow. Second dose of Narcan. Okay, he's coming round. Good luck with him."
+ },
+ {
+  "voice": "medic",
+  "key": "doors-locked-officer-can-you-get-785c7c",
+  "text": "Door's locked, officer. Can you get it open?"
+ },
+ {
+  "voice": "medic",
+  "key": "fire-rescue-ambulance-where-is-he-8351f8",
+  "text": "Fire rescue, ambulance. Where is he?"
+ },
+ {
+  "voice": "medic",
+  "key": "hes-fine-vitals-are-good-were-dc509a",
+  "text": "He's fine. Vitals are good. We're clearing."
+ },
+ {
+  "voice": "medic",
+  "key": "im-sorry-officer-theres-nothing-we-d03713",
+  "text": "I'm sorry, officer. There's nothing we can do. Calling it."
+ },
+ {
+  "voice": "medic",
+  "key": "medic-7-coming-through-who-are-824aaa",
+  "text": "Medic 7, coming through. Who are we here for?"
+ },
+ {
+  "voice": "medic",
+  "key": "medic-7-where-is-our-patient-9ebcac",
+  "text": "Medic 7. Where is our patient?"
+ },
+ {
+  "voice": "medic",
+  "key": "no-pulse-hes-gone-well-leave-848c2f",
+  "text": "No pulse. He's gone. We'll leave him for the coroner."
+ },
+ {
+  "voice": "medic",
+  "key": "nose-is-broken-but-youll-live-07fc0b",
+  "text": "Nose is broken, but you'll live. Ice and a lawyer, my friend."
+ },
+ {
+  "voice": "medic",
+  "key": "nothing-a-few-stitches-wont-fix-9b0c84",
+  "text": "Nothing a few stitches won't fix. You can make your own way to the E.R."
+ },
+ {
+  "voice": "medic",
+  "key": "officer-theres-nothing-wrong-with-this-f1a657",
+  "text": "Officer, there's nothing wrong with this guy. Next time call him a cab."
+ },
+ {
+  "voice": "medic",
+  "key": "okay-we-are-coming-in-8c8d31",
+  "text": "Okay, we are coming in."
+ },
+ {
+  "voice": "medic",
+  "key": "on-the-cot-on-three-one-6d2119",
+  "text": "On the cot. On three. One, two, three."
+ },
+ {
+  "voice": "medic",
+  "key": "sir-can-you-hear-me-okay-8d6cbf",
+  "text": "Sir, can you hear me? Okay. Pressure here. Good work, officer."
+ },
+ {
   "voice": "narrator",
   "key": "paid-leave-police-department-critical-in-0b2929",
   "text": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 2:22 p.m., an officer responded to a report of shoplifting in progress at the Harbor Plaza corner store. The following video was captured by the officer's body-worn camera."
@@ -4738,6 +4878,11 @@
   "voice": "officer",
   "key": "unit-12-copy-en-route-to-9a2032",
   "text": "Unit 12, copy. En route to 58 Birch Ave."
+ },
+ {
+  "voice": "officer",
+  "key": "unit-12-copy-en-route-to-d9778e",
+  "text": "Unit 12, copy. En route to Main St near Cedar St."
  },
  {
   "voice": "officer",
