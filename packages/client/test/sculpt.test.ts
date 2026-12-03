@@ -154,10 +154,11 @@ describe('faces', () => {
     for (let v = 0; v < m.vertexCount; v++) if (m.slots[v * 3] === slot) n++;
     return n;
   };
-  it('eyes, brows and mouth show at both qualities', () => {
+  it('bean eyes, brows and mouth show at both qualities', () => {
     for (const q of ['high', 'low'] as const) {
-      expect(count(q, Slot.eyeWhite), `${q} whites`).toBeGreaterThan(6);
-      expect(count(q, Slot.pupil) + count(q, Slot.iris), `${q} iris`).toBeGreaterThan(2);
+      // Toy faces since playtest round 2: dark bean eyes, no whites (those read as a creepy stare).
+      expect(count(q, Slot.eyeWhite), `${q} whites`).toBe(0);
+      expect(count(q, Slot.pupil), `${q} eyes`).toBeGreaterThan(2);
       expect(count(q, Slot.brow), `${q} brows`).toBeGreaterThan(3);
       expect(count(q, Slot.mouth), `${q} mouth`).toBeGreaterThan(2);
     }
