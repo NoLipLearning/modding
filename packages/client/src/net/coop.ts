@@ -18,6 +18,7 @@ import {
   type RoomPlayer,
   type ServerMsg,
   type Snapshot,
+  type WatchState,
   type WireInput,
   type World,
 } from '@ci/sim';
@@ -45,6 +46,8 @@ export type CoopHooks = {
   onError(text: string): void;
   /** The connection dropped. */
   onClose(): void;
+  /** The host's incident video moved on: follow it (watching together). */
+  onWatch?(state: WatchState): void;
   /** The call ended on the server (finished, or the host ended it early). */
   onEnd?(): void;
   /** Voice set-up data from another player. */
@@ -244,6 +247,9 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
       case 'pong':
         pingMs = performance.now() - m.at;
         return;
+      case 'watch':
+        hooks.onWatch?.(m.state);
+        return;
       case 'signal':
         hooks.onSignal?.(m.from, m.data);
         return;
@@ -336,6 +342,10 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         me,
         pending.map((w) => fromWire(w)),
       );
+    },
+    /** Host only: tell the room where the incident video is. */
+    watch(state: WatchState): void {
+      send({ t: 'watch', state });
     },
     /** Host only: end the call for everyone and go back to the lobby. */
     stop(): void {

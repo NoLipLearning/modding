@@ -210,6 +210,10 @@ export function createApp(screen: HTMLCanvasElement) {
     faceBlur: () => settings.faceBlur,
     onShare: (r) => void shareClip(r),
     onExit: () => {
+      if (hostingWatch()) coop.watch({ on: false, t: 0, paused: false });
+      // A guest who closes the shared video stays out of it until the host's next one.
+      if (following) declined = true;
+      following = false;
       mode = 'review';
       setScene('quiet');
       if (lastShift) showShiftReport(lastShift, shiftHandlers, lastGain, lastDaily);
@@ -217,6 +221,13 @@ export function createApp(screen: HTMLCanvasElement) {
     },
   });
   let lastWorld: World | null = null;
+  /** Following the co-op host's video (it opened because theirs did). */
+  let following = false;
+  let watchClock = 0;
+  let declined = false;
+  /** The host of a co-op room watching their call's video: the room watches along. */
+  const hostingWatch = () =>
+    coop.isHost && !!coop.world && (coop.status === 'ended' || coop.status === 'lobby');
   /** The shift just finished (its report is up), else null. */
   let lastShift: Shift | null = null;
   let lastReview: Review | null = null;
@@ -700,6 +711,23 @@ export function createApp(screen: HTMLCanvasElement) {
     onShift: (shift) => play.replaceShift(shift),
     onWorld: (world) => play.replaceWorld(world),
     onError: (text) => panel.status(text),
+    // Watching together: the host's video drives everyone's (playtest round 2).
+    onWatch: (s) => {
+      if (!s.on) {
+        if (mode === 'video' && following) video.exit();
+        declined = false;
+        return;
+      }
+      if (declined) return;
+      if (mode === 'review' && lastWorld && lastReview) {
+        watch();
+        following = true;
+      }
+      if (mode !== 'video' || !following) return;
+      const v = video.info();
+      if (v.phase !== 'play' || Math.abs(v.t - s.t) > 0.75) video.seek(s.t);
+      video.setPaused(s.paused);
+    },
     // The host ended the call early: whoever is still on it goes back to the lobby. A call that
     // finished normally shows its review instead (the play loop gets there first).
     onEnd: () =>
@@ -795,6 +823,13 @@ export function createApp(screen: HTMLCanvasElement) {
     if (mode === 'video') {
       video.tick(dt);
       video.render(dt);
+      // Hosting a co-op room: the others' videos follow this one, twice a second.
+      watchClock += dt;
+      if (hostingWatch() && watchClock >= 0.5) {
+        watchClock = 0;
+        const v = video.info();
+        if (v.phase === 'play') coop.watch({ on: true, t: v.t, paused: v.paused });
+      }
       return;
     }
     const cam = views.camera;

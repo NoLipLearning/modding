@@ -659,6 +659,10 @@ export function createVideoPlayer(d: VideoDeps) {
     tick,
     render,
     seek,
+    /** Pauses or resumes the footage (watching together follows the host's). */
+    setPaused: (p: boolean) => {
+      paused = p;
+    },
     next,
     exit,
     setCamera,
@@ -666,6 +670,7 @@ export function createVideoPlayer(d: VideoDeps) {
     /** Upper bound on how long the video can take to reach the end card, in real seconds. */
     info: () => ({
       phase,
+      paused,
       cam: camIdx,
       cams: rec?.officers ?? [],
       highlight: plan?.highlights.find((h) => t >= h.t && t <= h.t + h.dur)?.label ?? null,
