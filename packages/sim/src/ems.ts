@@ -37,7 +37,7 @@ export const MEDIC_NAME = 'Medic 7';
 /** Id of the ambulance in `world.cars`. */
 export const AMBULANCE = 'ambulance';
 /** Seconds from the radio call to the ambulance pulling up. */
-export const EMS_ETA = 45;
+export const EMS_ETA = 25;
 /** Where the patient's body sits on the gurney (the root of his skeleton). */
 export const GURNEY_Y = 0.74;
 const DRIVE_SPEED = 11;
@@ -155,7 +155,10 @@ function setPhase(world: World, e: EmsCall, phase: EmsCall['phase']): void {
 
 function arrive(world: World, e: EmsCall): void {
   if (world.mission.ended) return;
-  if (e.lane === undefined) e.lane = planLane(world);
+  // Pull up as near the patient as a straight run allows (playtest: the crew parked 20 m off and
+  // took ages on foot); else behind your car, like backup.
+  if (e.lane === undefined)
+    e.lane = planLane(world, patientPos(world, pickPatient(world))) ?? planLane(world);
   const lane = e.lane;
   const travel = lane ? lane.length / (DRIVE_SPEED * 0.8) + 2 : 0;
   if (world.t < e.dueAt - travel) return;
@@ -170,9 +173,10 @@ function arrive(world: World, e: EmsCall): void {
     return;
   }
   // No road to the door: the crew walks in from the way into the building, pushing the gurney.
-  const at = walkInPoint(world);
+  const target = patientPos(world, pickPatient(world));
+  const at = walkInPoint(world, target);
   e.base = { ...at };
-  const yaw = towards(at, patientPos(world, pickPatient(world)));
+  const yaw = towards(at, target);
   e.medics = [newMedic(sideStep(at, yaw, 0.7), yaw), newMedic(at, yaw)];
   e.medics[1]!.act = 'push';
   e.gurney.visible = true;

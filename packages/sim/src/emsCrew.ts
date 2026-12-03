@@ -10,8 +10,9 @@ import type { EmsOutcome } from './ems';
 
 /** How far ahead of the medic pushing it the gurney's middle is. */
 export const GURNEY_REACH = 1.15;
-const WALK = 1.8;
-const PUSH = 1.5;
+/** Brisk: playtest said the crew felt slow, and an emergency should feel urgent. */
+const WALK = 3.1;
+const PUSH = 2.6;
 const RADIUS = 0.3;
 
 export type Act = 'stand' | 'walk' | 'push' | 'kneel' | 'lift' | 'treat';
@@ -158,15 +159,8 @@ export function animate(world: World, m: Medic): void {
   m.yaw = wrapAngle(m.yaw + wrapAngle(yawT - m.yaw) * (1 - Math.exp(-6 * DT)));
   for (let i = 0; i < target.length; i++) m.blend[i] = damp(m.blend[i] ?? 0, target[i] ?? 0, 6, DT);
   const out = m.blend.slice();
-  if (walking) {
-    const s = Math.sin(m.runPhase);
-    out[12]! += s * 0.45;
-    out[14]! -= s * 0.45;
-    if (m.act !== 'push') {
-      out[6]! -= s * 0.36;
-      out[9]! += s * 0.36;
-    }
-  }
+  // The walk cycle (legs with knees, arm swing) is drawn on screen by the client's life layer.
+  void walking;
   m.pose = out;
 }
 

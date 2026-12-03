@@ -13,6 +13,7 @@ import {
   stepAll,
   type World,
 } from '../src/index';
+import { BACKUP_ETA } from '../src/backup';
 import { driverReady, incident, level, makeWorld, run, runUntil } from './helpers';
 
 const dist = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -39,8 +40,8 @@ describe('backup: Unit 14 really comes', () => {
     const onScene = (x: World) =>
       x.events.some((e) => e.type === 'speak' && e.oi === 1 && e.text.startsWith('Unit 14, on scene'));
     expect(runUntil(w, onScene, 15)).toBe(true);
-    expect(w.t).toBeGreaterThan(17);
-    expect(w.t).toBeLessThan(26);
+    expect(w.t).toBeGreaterThan(BACKUP_ETA - 3);
+    expect(w.t).toBeLessThan(BACKUP_ETA + 6);
     expect(Math.abs(car.speed)).toBeLessThan(0.5);
     expect(car.siren).toBe(false);
     const b = backupOf(w)!;

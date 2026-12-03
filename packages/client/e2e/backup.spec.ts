@@ -18,7 +18,7 @@ test('call for backup: Unit 14 drives up, gets out and stands cover where you ca
     ci.advance(1 / 30);
     // Look back down the road the car comes up.
     ci.input({ yaw: 0, pitch: -0.02 });
-    ci.advance(17);
+    ci.advance(9);
     const driving = w.officers[1]?.ai?.phase;
     return {
       driving,
