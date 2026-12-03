@@ -1,4 +1,5 @@
 import { apply } from '../skeleton';
+import { slur } from './temper';
 import { driverSkeleton } from '../raycast';
 import { eyeOf } from '../player';
 import type { Vec3 } from '@ci/shared';
@@ -22,6 +23,7 @@ export function setState(world: World, s: DriverState): void {
 export function driverSay(world: World, text: string, force = false): void {
   const d = world.driver;
   if (!force && world.t < d.speakAt) return;
+  if (d.temper.kind === 'drunk') text = slur(text);
   // Don't queue talk faster than it can be heard: spoken length plus a pause.
   const words = text.split(/\s+/).filter(Boolean).length;
   d.speakAt = world.t + words / 2.6 + world.rng.range(6, 10);

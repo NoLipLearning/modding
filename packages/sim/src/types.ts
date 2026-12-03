@@ -1,5 +1,6 @@
 import type { Story } from './dialogue/story';
 import type { PersonalityState } from './driver/personality';
+import type { TemperState } from './driver/temper';
 import type { TellKind } from './dialogue/talk';
 import type {
   CommandId,
@@ -12,6 +13,7 @@ import type {
   Site,
   CivilianBehavior,
   TwistId,
+  Temper,
   Vec3,
 } from '@ci/shared';
 import type { Ragdoll } from './ragdoll/body';
@@ -82,6 +84,8 @@ export type WorldOpts = {
   mods?: readonly ModId[];
   /** Story vars pinned for this run (an on-view stop is always for speeding), over the rolled ones. */
   storyVars?: Record<string, string>;
+  /** Pins the main suspect's temperament (calm, nervous, drunk, hostile) instead of rolling one. */
+  temper?: Temper;
   /** Pins the driver's personality (content/dialogue/personalities.json) instead of rolling one. */
   personality?: string;
   /** Pins a traffic stop's driver record (the story cast: clean, expired, suspended, dui, warrant, stolen). */
@@ -278,6 +282,8 @@ export type Driver = {
   brawlSeenAt: number;
   /** Seconds left of the punch being thrown. */
   punchT: number;
+  /** How he reads at a glance: rolled at the start, flipped by how he is treated (see `driver/temper.ts`). */
+  temper: TemperState;
 };
 
 /** What a civilian is doing right now. */

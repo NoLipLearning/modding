@@ -52,6 +52,7 @@ export {
 } from './menu';
 export { MOOD_START } from './driver/mood';
 export { PERSONALITIES, vibeNote, type PersonalityState } from './driver/personality';
+export { seemsNote, TEMPER_WORD, type TemperState } from './driver/temper';
 export { TWIST_TEXT } from './driver/twists';
 export { aimedAtDriver } from './driver/actions';
 export { CAM_OFF_PRESS, CAM_OFF_SECONDS, checkCondition, endMission, hasCamOff } from './mission';

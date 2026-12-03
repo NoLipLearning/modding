@@ -35,6 +35,9 @@ export type RadioId = (typeof RADIO_IDS)[number];
 export type CommandId = OrderId | TalkId | RestrainId | RadioId;
 export type CommandGroup = 'order' | 'talk' | 'restrain' | 'radio';
 
+/** How a person reads at a glance: calm, nervous, drunk or hostile (see `driver/temper.ts`). */
+export type Temper = 'calm' | 'nervous' | 'drunk' | 'hostile';
+
 /** Ways a call can go sideways (rolled secretly at the start). */
 export type TwistId =
   'waistband' | 'pullAway' | 'boltPatdown' | 'fakeSurrender' | 'stall' | 'liesCar' | 'grandson' | 'jumpsOut';
@@ -139,6 +142,11 @@ export type SimEvent =
   | E<'pulledOver', { id: string }>
   /** The officer asks a story question, calls out a lie ("callout:<fact>") or asks "are you lying?" ("accuse"). */
   | E<'ask', { id: string; text: string }>
+  /**
+   * A person's temperament flipped (calm to nervous, hostile to calm...). `why` is what moved it:
+   * a gun in the face, rough handling, talking, or just time.
+   */
+  | E<'mood', { from: Temper; to: Temper; why: 'gun' | 'rough' | 'talk' | 'time'; text: string }>
   /** The suspect gives something away while answering. */
   | E<'tell', { kind: 'hesitate' | 'eyes' | 'fidget' | 'overshare' | 'bailed' }>
   /** Evidence about a fact of the suspect's story turned up. */
@@ -224,6 +232,7 @@ export const SIM_EVENT_TYPES = [
   'pulledOver',
   'ask',
   'tell',
+  'mood',
   'note',
   'caught',
   'accused',

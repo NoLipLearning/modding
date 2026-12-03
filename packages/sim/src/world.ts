@@ -17,6 +17,7 @@ import { talkInput, updateDialogue } from './dialogue/talk';
 import { POSES } from './skeleton';
 import { updateDriver } from './driver/ai';
 import { applyPersonalityMood } from './driver/personality';
+import { newTemper, rollTemper } from './driver/temper';
 import { MOOD_START, updateMood } from './driver/mood';
 import { applyTwists, rollTwists, updateTwists } from './driver/twists';
 import { issueCommand } from './commands';
@@ -126,6 +127,7 @@ function newDriver(seat: Vec3, onFoot: boolean): Driver {
     prevPos: { ...seat },
     prevYaw: 0,
     mood: { ...MOOD_START.comply },
+    temper: newTemper(),
     stayKneel: false,
     facingAway: false,
     walkBack: false,
@@ -331,6 +333,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   world.extras = createExtras(world, at);
   d.story = rollStory(world, d, 0);
   applyPersonalityMood(d);
+  rollTemper(world, d, 0);
   // The story is the main suspect's: a lookout or second suspect has none of their own yet.
   return world;
 }
@@ -343,7 +346,7 @@ function createExtras(world: World, at: Parameters<typeof rolePoint>[0]): Driver
   const defs = world.incident.roles.extras ?? [];
   const rng = createRng((world.seed ^ 0x2c1b3c6d) >>> 0);
   const beat = world.incident.beats.find((b) => b.id === 'reach');
-  return defs.map((def) => {
+  return defs.map((def, i) => {
     const d = newDriver(rolePoint(at, def.start, 'driverSeat'), true);
     d.extra = { label: def.label, unarmed: !!def.unarmed, ...(def.fleeTo ? { fleeTo: def.fleeTo } : {}) };
     const mode = world.opts.driverMode;
@@ -362,6 +365,7 @@ function createExtras(world: World, at: Parameters<typeof rolePoint>[0]): Driver
     d.exitAt = 1e9;
     d.firstShot = rng.range(0.7, 1.2);
     d.mood = modMood({ ...MOOD_START[d.intent] }, world.opts.mods);
+    rollTemper(world, d, i + 1);
     d.yaw = world.driver.yaw;
     if (beat && !world.incident.roles.driver.onSight) d.beatAt = rng.range(beat.after[0], beat.after[1]);
     return d;

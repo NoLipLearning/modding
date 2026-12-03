@@ -1,5 +1,7 @@
 import { clamp, dist2d, type Intent } from '@ci/shared';
 import { aimedAtDriver, driverSay } from './actions';
+import { officerSay } from '../mission';
+import { gunInTheFace, temperListen, updateTemper } from './temper';
 import { DT, type DriverState, type Mood, type World } from '../types';
 
 /** Starting mood for each intent: a fighter is angry, a runner is scared. */
@@ -20,7 +22,7 @@ export function bump(world: World, k: keyof Mood, by: number): void {
 /** Multiplier on how much an order moves compliance: calm suspects listen, angry or panicked ones don't. */
 export function moodFactor(world: World): number {
   const m = world.driver.mood;
-  return clamp(1.15 - (m.anger + m.panic) / 220, 0.55, 1.2);
+  return clamp(1.15 - (m.anger + m.panic) / 220, 0.55, 1.2) * temperListen(world.driver);
 }
 
 /** Over-aggression: penalised in the review, and it winds the suspect up. */
@@ -48,7 +50,10 @@ export function updateMood(world: World): void {
       p.aimAggroT = 0;
       aggression(world, 'kept a gun pointed at a suspect who was complying');
     }
-  } else p.aimAggroT = Math.max(0, p.aimAggroT - DT);
+  } else {
+    p.aimAggroT = Math.max(0, p.aimAggroT - DT);
+    if (aimedAtDriver(world)) gunInTheFace(world);
+  }
   if (d.state !== 'in_car' && dist2d(o.pos, d.pos) < 0.9 && !SUBMITTING.includes(d.state)) {
     bump(world, 'anger', 6 * DT);
   }
@@ -56,6 +61,19 @@ export function updateMood(world: World): void {
   if (world.t - d.lastCmd > 6) {
     bump(world, 'panic', -0.8 * DT);
     bump(world, 'anger', -0.5 * DT);
+  }
+  const flip = updateTemper(world, aimedAtDriver(world));
+  if (flip) {
+    world.events.push({
+      t: world.t,
+      type: 'mood',
+      from: flip.from,
+      to: flip.flip.to,
+      why: flip.flip.why,
+      text: flip.text,
+    });
+    // A caption only for the person the officer is dealing with, never a lookout across the street.
+    if (!world.driver.extra) officerSay(world, flip.text);
   }
   checkFlip(world);
 }

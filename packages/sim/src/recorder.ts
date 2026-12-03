@@ -1,5 +1,5 @@
 import { defOf } from './driver/personality';
-import type { Grading, Intent, SimEvent, Site } from '@ci/shared';
+import type { Grading, Intent, SimEvent, Site, Temper } from '@ci/shared';
 import type { Driver, Frame, Officer, World } from './types';
 
 export type Recording = {
@@ -37,6 +37,8 @@ export type Recording = {
   clock?: string;
   /** Officer names on a co-op call, host first; frame `others` follow this order after the host. */
   officers?: string[];
+  /** How the main suspect read when the call started (missing in older recordings). */
+  temper?: Temper;
   /** Traffic stop: who the driver really was, for the review (missing on other calls). */
   stop?: { record: string; reason: string; lied: boolean; personality?: string };
   /** Extra suspects (same order as each frame's `extras`): name, intent, and how each ended up. */
@@ -153,6 +155,7 @@ export function toRecording(world: World): Recording {
     ...(world.slump0 ? { slump: world.slump0 } : {}),
     ...(world.incident.roles.driver.startsDown || world.slump0 === 'overdose' ? { needsAid: true } : {}),
     ...(world.incident.grading ? { grading: world.incident.grading } : {}),
+    temper: world.driver.temper.start,
     ...(stopInfo(world) ? { stop: stopInfo(world)! } : {}),
     ...(world.incident.clock ? { clock: world.incident.clock } : {}),
     ...(world.opts.mods?.length ? { mods: [...world.opts.mods] } : {}),

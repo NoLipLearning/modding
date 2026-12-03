@@ -117,6 +117,7 @@ describe('turn around and walk back', () => {
 
   test('a driver who will not listen yet answers back and stays put', () => {
     const w = handsUp();
+    w.driver.temper.kind = 'hostile';
     w.driver.compliance = 25;
     const aim = () => ({ ...aimAtDriver(w), aim: true });
     const at = { ...w.driver.pos };

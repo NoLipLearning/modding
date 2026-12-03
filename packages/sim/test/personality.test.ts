@@ -80,9 +80,10 @@ describe('personalities: the roll', () => {
   });
 
   test('mood offsets are added to the intent mood', () => {
-    const w = makeWorld({ seed: 5, personality: 'chief' });
+    // A calm temper shaves 3 off anger (see driver/temper.ts).
+    const w = makeWorld({ seed: 5, personality: 'chief', temper: 'calm' });
     const base = MOOD_START[w.driver.intent];
-    expect(w.driver.mood.anger).toBe(Math.min(100, base.anger + def('chief').mood.anger!));
+    expect(w.driver.mood.anger).toBe(Math.min(100, base.anger + def('chief').mood.anger! - 3));
     const n = makeWorld({ seed: 5, personality: 'nervous' });
     expect(n.driver.mood.fear).toBeGreaterThan(MOOD_START[n.driver.intent].fear);
   });

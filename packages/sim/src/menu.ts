@@ -243,7 +243,8 @@ function visibleCuesNow(w: World): string[] {
   // A tell, for as long as it shows: the officer reads it, never the hidden truth.
   if (d.tell) out.push(TELL_CUE[d.tell.kind]);
   if (d.state !== 'down' && d.state !== 'cuffed' && d.state !== 'tased' && d.state !== 'struggling') {
-    if (m.panic > 60) out.push('panicking');
+    if (d.temper.kind === 'drunk') out.push('unsteady');
+    else if (m.panic > 60) out.push('panicking');
     else if (m.anger > 55) out.push('agitated');
     else if (m.anger < 25 && m.panic < 25) out.push('calm');
   }

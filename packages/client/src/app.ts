@@ -384,6 +384,7 @@ export function createApp(screen: HTMLCanvasElement) {
       ragdoll: RAGDOLL_STYLES[settings.ragdoll],
       equipment: EQUIPMENT,
       ...(o.site ? { site: o.site } : {}),
+      ...(o.temper ? { temper: o.temper } : {}),
       ...(o.stop?.personality ? { personality: o.stop.personality } : {}),
       ...(o.stop?.record ? { record: o.stop.record } : {}),
       ...(o.stop?.reason ? { storyVars: { reason: o.stop.reason } } : {}),
