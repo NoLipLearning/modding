@@ -1,6 +1,5 @@
 import { clamp, dist2d, type Intent } from '@ci/shared';
 import { aimedAtDriver, driverSay } from './actions';
-import { officerSay } from '../mission';
 import { gunInTheFace, temperListen, updateTemper } from './temper';
 import { DT, type DriverState, type Mood, type World } from '../types';
 
@@ -72,8 +71,6 @@ export function updateMood(world: World): void {
       why: flip.flip.why,
       text: flip.text,
     });
-    // A caption only for the person the officer is dealing with, never a lookout across the street.
-    if (!world.driver.extra) officerSay(world, flip.text);
   }
   checkFlip(world);
 }

@@ -84,9 +84,7 @@ describe('temperament: flips', () => {
     run(w, 12, aim());
     expect(w.driver.temper.kind).toBe('nervous');
     expect(flips(w)[0]).toMatchObject({ from: 'calm', to: 'nervous', why: 'gun' });
-    expect(w.events.some((e) => e.type === 'speak' && e.who === 'officer' && /nervous/.test(e.text))).toBe(
-      true,
-    );
+    expect(flips(w)[0]).toMatchObject({ text: "They're getting nervous." });
   });
 
   test('talking a hostile person down makes them calm', () => {
