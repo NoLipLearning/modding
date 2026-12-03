@@ -9,7 +9,7 @@ type VoiceInfo = {
     state: string;
     audio: boolean;
     radioOn: boolean;
-    mix: { prox: number; radio: number };
+    mix: { prox: number; radio: number; cutoff: number };
   }[];
 };
 type VoiceCI = {
@@ -72,6 +72,8 @@ test('co-op voice: teammates link up, fade with distance, and the radio reaches 
       .toEqual([['connected', true]]);
   }
   await expect.poll(async () => (await voice(a)).peers[0]!.mix.prox, frames).toBe(1);
+  // Side by side on an open road: nothing in between, so the voice is clear, not muffled.
+  expect((await voice(a)).peers[0]!.mix.cutoff).toBe(20_000);
   await expect(a.locator('#coopHud')).toContainText('hold N for radio', frames);
 
   // Sam walks off down the road: Eric hears him fade out.
