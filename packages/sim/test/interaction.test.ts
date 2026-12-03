@@ -21,7 +21,7 @@ const types = (w: World) => w.events.map((e) => e.type);
 const twistsFired = (w: World) => w.events.flatMap((e) => (e.type === 'twist' ? [e.id] : []));
 
 function standing(intent: 'fight' | 'comply' | 'flee', twists: TwistId[] = []): World {
-  const w = makeWorld({ driverMode: intent, twists });
+  const w = makeWorld({ driverMode: intent, twists, temper: 'calm' });
   w.officer.pos = { x: -2.6, y: 0, z: 2.5 };
   w.driver.exitAt = 0;
   expect(runUntil(w, (x) => x.driver.state === 'standing', 5)).toBe(true);

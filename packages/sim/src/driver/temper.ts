@@ -41,9 +41,9 @@ const WEIGHTS: Record<Intent, Record<Temper, number>> = {
 /** A small push to the hidden numbers, so a nervous man starts jumpy and a hostile one starts hot. */
 const OFFSET: Record<Temper, Partial<Record<'fear' | 'anger' | 'panic', number>>> = {
   calm: { anger: -3, panic: -3 },
-  nervous: { fear: 8, panic: 8 },
+  nervous: { fear: 10, panic: 18 },
   drunk: { anger: 4, fear: -8 },
-  hostile: { anger: 12 },
+  hostile: { anger: 32 },
 };
 
 /** How well orders land: calm people listen, a drunk or a hostile one does not. */
@@ -129,7 +129,7 @@ function wanted(d: Driver, aimed: boolean, talked: boolean): Flip | null {
     return m.anger < 32 && m.panic < 50 ? { to: home, why: talked ? 'talk' : 'time' } : null;
   if (k === 'nervous') {
     if (m.anger > 60 && m.anger > m.panic) return { to: 'hostile', why: 'rough' };
-    if (m.panic < 22 && m.anger < 40) return { to: 'calm', why: talked ? 'talk' : 'time' };
+    if (m.panic < 16 && m.anger < 40) return { to: 'calm', why: talked ? 'talk' : 'time' };
     return null;
   }
   if (k === 'calm') {

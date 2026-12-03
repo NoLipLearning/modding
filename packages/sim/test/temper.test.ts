@@ -164,3 +164,14 @@ describe('temperament: body language and review', () => {
     ]);
   });
 });
+
+describe('temperament: it holds until treatment changes it', () => {
+  test.each(['nervous', 'hostile', 'calm', 'drunk'] as const)(
+    'a %s person is still %s after a quiet minute',
+    (k) => {
+      const w = makeWorld({ seed: 2, driverMode: 'comply', temper: k });
+      run(w, 4);
+      expect(w.driver.temper.kind).toBe(k);
+    },
+  );
+});
