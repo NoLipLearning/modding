@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
-import { levelGeometry } from '@ci/shared';
-import { makeWorld } from '../../sim/test/helpers';
+import { IncidentSchema, levelGeometry, loadLevel } from '@ci/shared';
+import { createWorld } from '@ci/sim';
+import levelJson from '../../../content/levels/route9.json';
+import incidentJson from '../../../content/incidents/traffic-stop.json';
 import {
   callsFirst,
   FAR,
@@ -63,7 +65,10 @@ describe('co-op voice mix', () => {
   });
 
   test('a solid thing between two officers walls them off; open ground does not', () => {
-    const w = makeWorld();
+    const w = createWorld(loadLevel(levelJson), IncidentSchema.parse(incidentJson), {
+      seed: 1,
+      driverMode: 'comply',
+    });
     const tall = levelGeometry(w.level).colliders.find(
       (c) => c.center.y - c.half.y < 1.0 && c.center.y + c.half.y > 1.7 && c.half.z > 0.6,
     );
