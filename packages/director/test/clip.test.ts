@@ -29,7 +29,7 @@ const inRange = (m: { start: number; end: number }, dur: number) => {
 };
 
 describe('pickBestMoment', () => {
-  test('is deterministic and 8-15 s inside the call', () => {
+  test('is deterministic and 10-30 s inside the call', () => {
     const rec = toRecording(scripted(true));
     const a = pickBestMoment(rec);
     const b = pickBestMoment(structuredClone(rec));

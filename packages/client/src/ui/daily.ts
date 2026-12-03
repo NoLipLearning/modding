@@ -9,7 +9,7 @@ import {
   shareLine,
   todayUtc,
 } from '../daily';
-import type { DailyRecord, SaveData } from '../saves';
+import { dailyBest, dailyVsBest, type DailyRecord, type SaveData } from '../saves';
 import { el } from './dom';
 
 const WEEKDAY = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
@@ -73,7 +73,17 @@ export function bindDailyPanel(root: HTMLElement, h: DailyHandlers): (save: Save
         el('span', 'dp-k', 'Best today (official)'),
         el('b', 'ok', `${rec.score} pts · ${gradeText(rec.grades)}`),
       );
+    // The number to beat: your best official Daily before today, and a stamp when today beat it.
+    const vs = dailyVsBest(save, today);
+    if (vs.newBest) result.append(el('span', 'dp-new', 'New best!'));
     root.append(result);
+    if (!rec?.done && vs.prev) {
+      const beat = el('div', 'dp-beat');
+      beat.id = 'dailyBeat';
+      beat.append(el('span', 'dp-k', 'Score to beat'), el('b', '', `${vs.prev.score} pts`));
+      beat.append(el('span', 'dp-when', `your best, ${vs.prev.date}`));
+      root.append(beat);
+    }
     if (rec && rec.practice > 0)
       root.append(
         el(
@@ -93,6 +103,7 @@ export function bindDailyPanel(root: HTMLElement, h: DailyHandlers): (save: Save
     stats.append(
       stat(String(streak), 'day streak'),
       stat(String(bestStreak(dates)), 'best streak'),
+      stat(String(dailyBest(save)?.score ?? 0), 'best Daily'),
       stat(String(dates.length), 'days worked'),
     );
     root.append(stats);
@@ -209,6 +220,7 @@ export const hideShiftCard = (): void => document.getElementById('shiftCard')?.r
 export function shareBlock(
   rec: Pick<DailyRecord, 'date' | 'mods' | 'grades' | 'score'>,
   practice: boolean,
+  best?: { prev: Pick<DailyRecord, 'date' | 'score'> | null; newBest: boolean },
 ): HTMLElement {
   const box = el('div', 'shareBlock');
   box.id = 'shareBlock';
@@ -229,5 +241,19 @@ export function shareBlock(
     text,
     copy,
   );
+  if (!practice && best) {
+    const line = best.newBest
+      ? best.prev
+        ? `New best Daily! ${rec.score} pts beats your ${best.prev.score} from ${best.prev.date}.`
+        : `New best Daily! ${rec.score} pts. Now beat it tomorrow.`
+      : best.prev
+        ? `Your best Daily is still ${best.prev.score} pts (${best.prev.date}). Tomorrow, maybe.`
+        : '';
+    if (line) {
+      const b = el('div', `sb-best${best.newBest ? ' pos' : ''}`, line);
+      b.id = 'dailyBestNote';
+      box.append(b);
+    }
+  }
   return box;
 }

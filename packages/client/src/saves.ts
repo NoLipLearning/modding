@@ -559,3 +559,17 @@ export const withDevCases = (s: SaveData, on: boolean): SaveData => ({
   ...s,
   campaign: { ...s.campaign, flags: { ...s.campaign.flags, [DEV_CASES_FLAG]: on } },
 });
+
+/** The best official Daily Shift on record (finished runs only), leaving out one date if given. */
+export function dailyBest(s: SaveData, except?: string): DailyRecord | null {
+  let best: DailyRecord | null = null;
+  for (const d of s.daily) if (d.done && d.date !== except && (!best || d.score > best.score)) best = d;
+  return best;
+}
+
+/** What a finished official Daily means against your record: the old best to beat, and whether this beat it. */
+export function dailyVsBest(s: SaveData, date: string): { prev: DailyRecord | null; newBest: boolean } {
+  const rec = s.daily.find((d) => d.date === date);
+  const prev = dailyBest(s, date);
+  return { prev, newBest: !!rec?.done && rec.score > 0 && (!prev || rec.score > prev.score) };
+}

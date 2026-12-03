@@ -27,7 +27,11 @@ export function showShiftReport(
   shift: Shift,
   h: ShiftReportHandlers,
   gain?: XpShown,
-  daily?: { rec: Pick<DailyRecord, 'date' | 'mods' | 'grades' | 'score'>; practice: boolean },
+  daily?: {
+    rec: Pick<DailyRecord, 'date' | 'mods' | 'grades' | 'score'>;
+    practice: boolean;
+    best?: { prev: Pick<DailyRecord, 'date' | 'score'> | null; newBest: boolean };
+  },
 ): void {
   const root = document.getElementById('review')!;
   root.replaceChildren();
@@ -118,7 +122,7 @@ export function showShiftReport(
     outcome,
     stats,
     list,
-    ...(daily ? [shareBlock(daily.rec, daily.practice)] : []),
+    ...(daily ? [shareBlock(daily.rec, daily.practice, daily.best)] : []),
     ...(gain && gain.xp > 0 ? [xpBlock(gain)] : []),
     actions,
   );
