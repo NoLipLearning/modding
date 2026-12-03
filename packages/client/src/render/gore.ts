@@ -17,7 +17,7 @@ export type Gore = {
   count(): number;
 };
 
-const MAXP = 700;
+const MAXP = 1200;
 const FORWARD = new THREE.Vector3(0, 0, 1);
 
 /**
@@ -66,7 +66,7 @@ export function createGore(
   for (let i = 0; i < MAXP; i++) pos[i * 3 + 1] = -200;
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const points = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x6a0202, size: 0.032 }));
+  const points = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x6a0202, size: 0.05 }));
   points.frustumCulled = false;
   scene.add(points);
   let head = 0;
@@ -84,6 +84,18 @@ export function createGore(
     polygonOffsetFactor: -2,
   });
   const circle = new THREE.CircleGeometry(1, 20);
+  /** Splashes: blobs with a lumpy rim (perfect circles read as red dots, not blood). */
+  const blobs = [0, 1, 2, 3].map((v) => {
+    const g = new THREE.CircleGeometry(1, 22);
+    const a = g.attributes.position!;
+    for (let i = 1; i < a.count; i++) {
+      const k = 0.62 + ((hash32(v, i) % 1000) / 1000) * 0.55;
+      a.setXY(i, a.getX(i) * k, a.getY(i) * k);
+    }
+    // Close the rim on itself.
+    a.setXY(a.count - 1, a.getX(1), a.getY(1));
+    return g;
+  });
   const disc = new THREE.CircleGeometry(1, 12);
   /** An exit wound's torn edge: a circle with every other rim point pulled in. */
   const jagged = new THREE.CircleGeometry(1, 14);
@@ -119,8 +131,10 @@ export function createGore(
       splats.push(m);
     }
     m.visible = true;
+    m.geometry = blobs[Math.floor(Math.random() * blobs.length)]!;
     m.position.set(x, 0.008 + Math.random() * 0.003, z);
-    m.scale.setScalar(s);
+    m.rotation.z = Math.random() * Math.PI * 2;
+    m.scale.set(s * (1 + Math.random() * 0.6), s, 1);
   };
   const emit = (p: THREE.Vector3Like, d: THREE.Vector3Like, n: number, speed: number) => {
     const count = Math.round(n * amount());
@@ -202,35 +216,62 @@ export function createGore(
       impacts.reset();
     },
     applyEvent(e, driver, particles = true) {
-      if (e.type === 'shot' && e.hit?.kind === 'driver') {
-        const spec = HIT_PARTS[e.hit.part];
+      // The suspects, and since the playtest bystanders and passers-by too (older recordings have no
+      // `part` on a civilian hit: those get the old blood-only treatment).
+      const flesh =
+        e.type === 'shot' && (e.hit?.kind === 'driver' || e.hit?.kind === 'civilian') ? e.hit : null;
+      if (e.type === 'shot' && flesh && flesh.part !== undefined && flesh.local !== undefined) {
+        const part = flesh.part;
+        const spec = HIT_PARTS[part];
+        const local = flesh.local;
         const pivot = driver.pivots[spec?.pivot ?? 'spine'];
         // hit.local is in world metres; pivots sit under the BODY_SCALE root.
-        const entry = new THREE.Vector3(e.hit.local.x, e.hit.local.y, e.hit.local.z).divideScalar(BODY_SCALE);
+        const entry = new THREE.Vector3(local.x, local.y, local.z).divideScalar(BODY_SCALE);
         let exitWorld: THREE.Vector3 | null = null;
         if (pivot && spec) {
           pivot.updateWorldMatrix(true, false);
           const toLocal = pivot.getWorldQuaternion(new THREE.Quaternion()).invert();
-          const n = new THREE.Vector3(e.hit.n.x, e.hit.n.y, e.hit.n.z).applyQuaternion(toLocal).normalize();
+          const n = new THREE.Vector3(flesh.n.x, flesh.n.y, flesh.n.z).applyQuaternion(toLocal).normalize();
           const dir = new THREE.Vector3(e.dir.x, e.dir.y, e.dir.z).applyQuaternion(toLocal).normalize();
-          const head = e.hit.zone === 'head';
+          const head = flesh.zone === 'head';
           const r = head ? 0.011 : 0.009;
           const exit = exitPoint(entry, dir, spec);
           if (amount() > 0 && driver.sculptShown()) {
             // Dig the wound into the body itself: a crater where the round goes in and a bigger one
             // where it comes out. The capsule that was hit is rougher than the sculpt, so find the
             // real skin along the shot and dig there.
-            const seed = hash32(e.t, e.hit.part);
+            const seed = hash32(e.t, part);
             if (head) spareEyes(entry, dir, seed);
             const hit = driver.probe(spec.pivot, entry.clone().addScaledVector(dir, -0.08), dir, 0.8);
-            const rin = head ? 0.03 : 0.027;
-            const rout = head ? 0.045 : 0.042;
+            // Chunky (playtest: the neat little holes weren't what Eric wanted): the exit tears out a
+            // crater sized to the limb, ringed by a few smaller bites, and the entry is a real hole.
+            const rout = THREE.MathUtils.clamp(spec.r * BODY_SCALE * 0.75, 0.04, 0.085);
+            const rin = rout * 0.6;
             const inP = (hit.enter ?? entry).clone().addScaledVector(dir, (rin * 0.35) / BODY_SCALE);
             driver.carve(spec.pivot, inP, rin, seed);
             const outP = (hit.exit ?? exit).clone().addScaledVector(dir, (-rout * 0.2) / BODY_SCALE);
             driver.carve(spec.pivot, outP, rout, hash32(seed, 3));
+            const side = new THREE.Vector3(0, 1, 0).cross(dir);
+            if (side.lengthSq() < 1e-4) side.set(1, 0, 0);
+            side.normalize();
+            const up = dir.clone().cross(side).normalize();
+            const bites = rout > 0.06 ? 3 : 2;
+            for (let b = 0; b < bites; b++) {
+              const a = ((hash32(seed, 10 + b) % 1000) / 1000) * Math.PI * 2;
+              const off = (rout * 0.8) / BODY_SCALE;
+              const at = outP
+                .clone()
+                .addScaledVector(side, Math.cos(a) * off)
+                .addScaledVector(up, Math.sin(a) * off);
+              driver.carve(
+                spec.pivot,
+                at,
+                rout * (0.45 + ((hash32(seed, 20 + b) % 100) / 100) * 0.2),
+                hash32(seed, 30 + b),
+              );
+            }
             carved.add(driver);
-            carves += 2;
+            carves += 2 + bites;
             exit.copy(hit.exit ?? exit);
             pivot.updateWorldMatrix(true, false);
             const from = pivot.localToWorld(exit.clone());
@@ -244,7 +285,7 @@ export function createGore(
             lumps.throw(
               from,
               e.dir,
-              Math.round((head ? 16 : 11) * Math.min(1, amount() + 0.25)),
+              Math.round((head ? 28 : 20) * Math.min(1, amount() + 0.25)),
               hash32(seed, 5),
               area,
               particles,
@@ -257,13 +298,18 @@ export function createGore(
           exitWorld = pivot.localToWorld(exit.clone());
         }
         if (particles) {
-          // A small puff out the back, not a fountain.
-          const out = exitWorld ?? e.hit.p;
-          emit(out, e.dir, e.hit.zone === 'head' ? 18 : 8, 2.4);
-          emit(e.hit.p, e.hit.n, 3, 0.8);
+          // A burst out the back and a spit from the way in.
+          const out = exitWorld ?? flesh.p;
+          emit(out, e.dir, flesh.zone === 'head' ? 45 : 24, 3.2);
+          emit(flesh.p, flesh.n, 8, 1.2);
         }
         const k = 0.6 + Math.random() * 1.0;
-        splat(e.hit.p.x + e.dir.x * k, e.hit.p.z + e.dir.z * k, (0.02 + Math.random() * 0.04) * amount());
+        splat(flesh.p.x + e.dir.x * k, flesh.p.z + e.dir.z * k, (0.05 + Math.random() * 0.07) * amount());
+        splat(
+          flesh.p.x + e.dir.x * k * 1.7,
+          flesh.p.z + e.dir.z * k * 1.7,
+          (0.03 + Math.random() * 0.05) * amount(),
+        );
       } else if (e.type === 'shot' && e.hit?.kind === 'world') {
         impacts.hit(e, particles);
       } else if (e.type === 'spray') {
@@ -299,7 +345,7 @@ export function createGore(
         pos[i * 3 + 1]! += vel[i * 3 + 1]! * dt;
         pos[i * 3 + 2]! += vel[i * 3 + 2]! * dt;
         if (pos[i * 3 + 1]! < 0.01) {
-          if (Math.random() < 0.35) splat(pos[i * 3]!, pos[i * 3 + 2]!, 0.015 + Math.random() * 0.045);
+          if (Math.random() < 0.45) splat(pos[i * 3]!, pos[i * 3 + 2]!, 0.025 + Math.random() * 0.06);
           life[i] = 0;
           pos[i * 3 + 1] = -200;
         } else if (life[i]! <= 0) pos[i * 3 + 1] = -200;

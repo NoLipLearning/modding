@@ -178,7 +178,11 @@ describe('passers-by can be shot (playtest round 2)', () => {
     w.cars = w.cars.filter((c) => Math.hypot(c.pos.x - o.pos.x, c.pos.z - o.pos.z) > 8);
     const ray = raycast(w, { x: o.pos.x, y: 1.4, z: o.pos.z }, { x: 0, y: 0, z: -1 }, 10);
     expect(ray).toMatchObject({ kind: 'civilian', id: 'walker:0' });
+    // Where on the body, so the wound can be dug there (chunky gore on passers-by too).
+    expect(ray?.kind === 'civilian' && typeof ray.part === 'number' && !!ray.local).toBe(true);
     officerFire(w);
+    const shot = w.events.find((e) => e.type === 'shot');
+    expect(shot?.type === 'shot' && shot.hit?.kind === 'civilian' && shot.hit.part !== undefined).toBe(true);
     expect(walker.down).toBe(true);
     expect(w.events.some((e) => e.type === 'civilianHit' && e.id === 'walker:0' && e.by === 'officer')).toBe(
       true,

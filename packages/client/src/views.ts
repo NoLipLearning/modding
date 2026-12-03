@@ -36,6 +36,8 @@ export type WorldViews = {
   setExtras(
     looks: readonly ({ skin: number; top: number; bottom: number; hair: number } | undefined)[] | undefined,
   ): void;
+  /** The body a shot landed on (a suspect, a bystander or a passer-by), if it is on show. */
+  bodyHit(hit: Extract<SimEvent, { type: 'shot' }>['hit']): HumanView | undefined;
   /** Knocks a body back for a hit that lands (a shot, a punch): it wobbles as it recovers. */
   jolt(e: SimEvent): void;
   /** Puts the driver, door and dropped gun where a frame says. */
@@ -203,16 +205,15 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     get civilians() {
       return civilians;
     },
+    bodyHit(hit) {
+      if (hit?.kind === 'driver') return hit.si ? extras[hit.si - 1] : driver;
+      if (hit?.kind !== 'civilian') return undefined;
+      const wi = walkerIndex(hit.id);
+      return wi >= 0 ? walkers[wi] : civilians[civDefs.findIndex((c) => c.id === hit.id)];
+    },
     jolt(e) {
       if (e.type === 'shot' && e.hit && (e.hit.kind === 'driver' || e.hit.kind === 'civilian')) {
-        const h =
-          e.hit.kind === 'driver'
-            ? e.hit.si
-              ? extras[e.hit.si - 1]
-              : driver
-            : walkerIndex(e.hit.id) >= 0
-              ? walkers[walkerIndex(e.hit.id)]
-              : civilians[civDefs.findIndex((c) => c.id === (e.hit as { id: string }).id)];
+        const h = this.bodyHit(e.hit);
         const k = e.hit.zone === 'head' ? 1.3 : e.hit.zone === 'torso' ? 1 : 0.6;
         h?.jolt(e.t, k, e.dir.x, e.dir.z);
       } else if (e.type === 'brawlHit') {

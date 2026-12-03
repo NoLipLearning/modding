@@ -207,7 +207,13 @@ export function createVideoPlayer(d: VideoDeps) {
       e.type === 'taser' ||
       e.type === 'spray'
     )
-      d.gore.applyEvent(e, (e.si ? d.views.extras[e.si - 1] : undefined) ?? d.views.driver, live);
+      d.gore.applyEvent(
+        e,
+        (e.type === 'shot' && e.hit?.kind === 'civilian' ? d.views.bodyHit(e.hit) : undefined) ??
+          (e.si ? d.views.extras[e.si - 1] : undefined) ??
+          d.views.driver,
+        live,
+      );
     if (e.type === 'shot' || e.type === 'brawlHit') d.views.jolt(e);
     if (!live) return;
     if (e.type === 'shot') {

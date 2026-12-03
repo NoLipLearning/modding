@@ -256,7 +256,9 @@ export function createPlay(d: PlayDeps) {
   const suspectOf = (w: World, e: SimEvent) => (e.si ? (suspectAt(w, e.si) ?? w.driver) : w.driver);
   const driverAt = (w: World, e: SimEvent): Vec3 => ({ ...suspectOf(w, e).pos, y: 0.9 });
   /** The body an event's wounds and blood go on. */
-  const bodyOf = (e: SimEvent) => (e.si ? (d.views.extras[e.si - 1] ?? d.views.driver) : d.views.driver);
+  const bodyOf = (e: SimEvent) =>
+    (e.type === 'shot' && e.hit?.kind === 'civilian' ? d.views.bodyHit(e.hit) : undefined) ??
+    (e.si ? (d.views.extras[e.si - 1] ?? d.views.driver) : d.views.driver);
   const camJolt = new THREE.Quaternion();
   const camEuler = new THREE.Euler();
   const fwd = new THREE.Vector3();

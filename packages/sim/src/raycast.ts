@@ -6,7 +6,7 @@ import { ragdollSkeleton } from './ragdoll/skeleton';
 
 export type RayHit =
   | { kind: 'driver'; zone: Zone; part: number; local: Vec3; p: Vec3; n: Vec3; dist: number; si?: number }
-  | { kind: 'civilian'; id: string; zone: Zone; p: Vec3; n: Vec3; dist: number }
+  | { kind: 'civilian'; id: string; zone: Zone; part: number; local: Vec3; p: Vec3; n: Vec3; dist: number }
   | { kind: 'world'; p: Vec3; n: Vec3; dist: number; tag: string };
 
 const at = (o: Vec3, d: Vec3, t: number): Vec3 => ({ x: o.x + d.x * t, y: o.y + d.y * t, z: o.z + d.z * t });
@@ -156,24 +156,30 @@ export function raycast(
   });
   for (const c of opts.civilians === false ? [] : world.civilians) {
     if (c.state === 'gone') continue;
-    for (const v of hitVolumes(forwardKinematics(c.pose, c.pos, c.yaw))) {
+    const skel = forwardKinematics(c.pose, c.pos, c.yaw);
+    for (const v of hitVolumes(skel)) {
       const t = rayCapsule(origin, rd, v.a, v.b, v.r);
       if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
       const p = at(origin, rd, t);
       const n = normalize(sub(p, closestOnSegment(p, v.a, v.b)));
-      best = { kind: 'civilian', id: c.id, zone: v.zone, p, n, dist: t };
+      const j = skel[v.pivot];
+      const local = applyT(j.R, sub(p, j.p));
+      best = { kind: 'civilian', id: c.id, zone: v.zone, part: v.part, local, p, n, dist: t };
     }
   }
   // Passers-by on the pavements: shootable too (playtest), reported as civilians with a walker id.
   if (opts.civilians !== false)
     world.walkers.forEach((w, i) => {
       if (w.down) return;
-      for (const v of hitVolumes(forwardKinematics(POSES.idle, w.pos, w.yaw))) {
+      const skel = forwardKinematics(POSES.idle, w.pos, w.yaw);
+      for (const v of hitVolumes(skel)) {
         const t = rayCapsule(origin, rd, v.a, v.b, v.r);
         if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
         const p = at(origin, rd, t);
         const n = normalize(sub(p, closestOnSegment(p, v.a, v.b)));
-        best = { kind: 'civilian', id: walkerId(i), zone: v.zone, p, n, dist: t };
+        const j = skel[v.pivot];
+        const local = applyT(j.R, sub(p, j.p));
+        best = { kind: 'civilian', id: walkerId(i), zone: v.zone, part: v.part, local, p, n, dist: t };
       }
     });
   for (const c of levelGeometry(world.level).colliders) {
