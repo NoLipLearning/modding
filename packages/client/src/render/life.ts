@@ -125,20 +125,39 @@ export function createLife(seed: number) {
       const legsStill = Math.abs((pose[12] ?? 0) - (pose[14] ?? 0)) < 0.25;
       if (upright && legsStill && speed > 0.35) {
         const k = Math.min(1, (speed - 0.35) / 1.2);
-        stride += dt * (5.2 + speed * 1.6);
+        // 0 walking, 1 running: longer, higher strides, bent arms pumping, a lean and a lower body.
+        const run = Math.min(1, Math.max(0, (speed - 2.2) / 1.8));
+        // Step rate from the stride length, so the feet keep up with the ground instead of sliding.
+        const strideLen = 1.5 + run * 1.9;
+        stride += dt * ((Math.PI * 2 * Math.max(speed, 0.9)) / strideLen);
         const s = Math.sin(stride);
         const c = Math.cos(stride);
-        out[12]! += s * 0.5 * k;
-        out[14]! -= s * 0.5 * k;
-        out[13]! += Math.max(0, c) * 0.7 * k;
-        out[15]! += Math.max(0, -c) * 0.7 * k;
+        const swingAmp = (0.42 + run * 0.4) * k;
+        const reach = run * 0.18 * k; // a runner's legs work more in front of the body
+        out[12]! += s * swingAmp - reach;
+        out[14]! -= s * swingAmp + reach;
+        // A knee folds while its leg swings forward (the hip angle falling) and stays nearly straight
+        // while it carries the weight. The old cycle had this backwards: legs swung through stiff
+        // and buckled while pushing off, which is what made the walk look so wrong.
+        const kneeAmp = (0.75 + run * 0.85) * k;
+        const lift = (v: number) => (v > 0 ? v * v * (3 - 2 * v) : 0);
+        out[13]! += lift(-c) * kneeAmp + 0.08 * k;
+        out[15]! += lift(c) * kneeAmp + 0.08 * k;
         if (!f.armsHeld) {
-          out[6]! -= s * 0.45 * k;
-          out[9]! += s * 0.45 * k;
+          const arm = (0.38 + run * 0.32) * k;
+          out[6]! -= s * arm;
+          out[9]! += s * arm;
+          // Elbows: a relaxed bend walking, a tight pump running (kept if the pose bends them more).
+          const el = -(0.25 + run * 1.05) * k;
+          out[8] = Math.min(out[8]!, el + (pose[8] ?? 0) * 0.3);
+          out[11] = Math.min(out[11]!, el + (pose[11] ?? 0) * 0.3);
+          out[7]! += 0.06 * k;
+          out[10]! -= 0.06 * k;
         }
-        out[0]! += Math.abs(c) * 0.025 * k - 0.012 * k;
-        out[3]! += s * 0.08 * k;
-        out[2]! += 0.05 * k;
+        // Up at mid-stance, down as the feet pass; lower and bouncier running.
+        out[0]! += Math.abs(c) * (0.022 + run * 0.03) * k - (0.012 + run * 0.04) * k;
+        out[3]! += s * (0.07 + run * 0.05) * k;
+        out[2]! += (0.04 + run * ((pose[2] ?? 0) > 0.2 ? 0.05 : 0.22)) * k;
       } else if (upright) {
         // Breathing and a slow shift of weight from foot to foot.
         const b = Math.sin(f.t * 1.7 + ph);
