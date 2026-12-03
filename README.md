@@ -6,6 +6,7 @@ released bodycam incident with everyone anonymized. After each call you get a na
 
 - Design: `docs/superpowers/specs/2026-11-25-bodycam-police-game-design.md`
 - Current plan: `docs/superpowers/plans/2026-11-25-phase0-foundation.md`
+- AI coders and helpers: read `AGENTS.md` first
 - The first throwaway prototype (one HTML file): `prototype/`
 
 ## Run it
