@@ -30,7 +30,9 @@
           <nav class="mainNav" aria-label="Main menu">
             <button class="navBtn primary" type="button" data-go="shift" id="playBtn">
               <span class="nt">Play</span
-              ><span class="nd" id="playNote"><span class="newTag">NEW HIRE</span> Starts with a ride-along</span>
+              ><span class="nd" id="playNote"
+                ><span class="newTag">NEW HIRE</span> Starts with a ride-along</span
+              >
             </button>
             <button class="navBtn" type="button" data-go="coop">
               <span class="nt">Co-op</span><span class="nd" id="coopNavNote">Play with up to 5 officers</span>
@@ -209,6 +211,20 @@
                   >
                 </div>
                 <p class="note">A soft glow round the person, door or car door you can use.</p>
+              </div>
+              <div class="field">
+                <span class="lbl" id="waypointsLbl">Waypoints</span>
+                <div class="seg" role="radiogroup" aria-labelledby="waypointsLbl">
+                  <input type="radio" name="waypoints" id="waypointsOff" value="off" /><label
+                    for="waypointsOff"
+                    >Off</label
+                  >
+                  <input type="radio" name="waypoints" id="waypointsOn" value="on" checked /><label
+                    for="waypointsOn"
+                    >On</label
+                  >
+                </div>
+                <p class="note">A marker showing where the call is, until you get there.</p>
               </div>
             </div>
             <div>
@@ -483,7 +499,9 @@
               </div>
               <h3 class="devHead">Patrol Shift quick start</h3>
               <div id="devModList" class="mutatorList"></div>
-              <label class="devCheck"><input type="checkbox" id="devFirstShift" /> First shift (short, easy opening call)</label>
+              <label class="devCheck"
+                ><input type="checkbox" id="devFirstShift" /> First shift (short, easy opening call)</label
+              >
               <button class="btn2 wide" id="devShiftBtn" type="button">Start Patrol Shift</button>
               <button class="btn2 wide" id="editorBtn" type="button">Level editor</button>
             </div>

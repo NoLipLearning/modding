@@ -27,6 +27,8 @@ export type Settings = {
   hints: boolean;
   /** A soft glow round the person, door or car door you can use. */
   useOutlines: boolean;
+  /** A marker showing where to go: the call's address on a shift, the scene on a call. */
+  waypoints: boolean;
   bodies: Bodies;
   /** Your name on co-op calls (empty until you type one). */
   name: string;
@@ -71,6 +73,7 @@ export const DEFAULT_SETTINGS: Settings = {
   bodyLanguageHints: false,
   hints: true,
   useOutlines: true,
+  waypoints: true,
   bodies: 'models',
   name: '',
   devButton: false,
@@ -127,6 +130,7 @@ export function loadSettings(): Settings {
       bodyLanguageHints: raw.bodyLanguageHints === true,
       hints: raw.hints !== false,
       useOutlines: raw.useOutlines !== false,
+      waypoints: raw.waypoints !== false,
       bodies: raw.bodies === 'boxes' ? 'boxes' : 'models',
       name: typeof raw.name === 'string' ? raw.name.slice(0, 16) : '',
       devButton: raw.devButton === true,

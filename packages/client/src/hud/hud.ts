@@ -12,6 +12,7 @@ import { drawTutorial } from './tutorial';
 import { drawObjectives } from './objectives';
 import { drawOutline, type Box } from './outline';
 import { drawCrosshair } from './crosshair';
+import { drawWaypoint, type Waypoint } from './waypoint';
 import { DEFAULT_KEYS, keyLabel, type Action, type KeyMap } from '../keys';
 
 /** The in-game help list, with the player's own keys. */
@@ -62,6 +63,13 @@ export type HudState = {
   hint?: Hint | null;
   /** The screen rectangle of what you are looking at that you can use (drawn as a glow outline). */
   outline?: Box | null;
+  /** Where to go: the call's address or the scene, placed on screen (see waypoint.ts). */
+  waypoint?: {
+    wp: Waypoint;
+    spot: { x: number; y: number; edge: boolean };
+    side: number;
+    dist: number;
+  } | null;
 };
 
 export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState): void {
@@ -71,6 +79,8 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   drawBodycamOverlay(ctx, w.t, w.incident.clock, w.officer.name?.toUpperCase(), s.camOff?.rec ?? true);
   const k = s.keys ?? DEFAULT_KEYS;
   if (s.outline && o.alive && !s.paused) drawOutline(ctx, s.outline, w.t);
+  if (s.waypoint && o.alive && !s.paused)
+    drawWaypoint(ctx, s.waypoint.wp, s.waypoint.spot, s.waypoint.side, s.waypoint.dist);
   const capTop = drawCaptions(ctx, s.captions, w.t, undefined, s.captionPx, true, 'Space');
   const barY = Math.min(H - 150, capTop - 34);
   let pr = '';
