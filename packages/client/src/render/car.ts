@@ -101,13 +101,15 @@ function mats() {
     amber: toon(0xff9a1a, { emissive: 0xff8010, emissiveIntensity: 0.5 }),
     clear: toon(0xe4ecff, { emissive: 0xcfdcff, emissiveIntensity: 0.4 }),
     push: std(0x15161a, 0.6, 0.4),
+    // Clear enough to see the seats, dash and driver through (playtest: at 0.9 metalness and
+    // 0.42 opacity the windows read as solid black panels, so the interiors looked solid).
     glass: toonUnique({
-      color: 0x0b0e12,
+      color: 0x1a2630,
       raw: true,
-      roughness: 0.06,
-      metalness: 0.9,
+      roughness: 0.08,
+      metalness: 0.25,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.2,
     }),
     white: std(0xf2f3f6, 0.35, 0.4),
     bumper: std(0x2b2d33, 0.6, 0.2),
