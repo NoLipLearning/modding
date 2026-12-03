@@ -50,6 +50,9 @@ export type WorldViews = {
   applyTeammates(f: Frame): void;
 };
 
+/** The driver's seat in a car's own frame (matches the suspect's seat in the stopped sedan). */
+const SEAT = { x: 0.42, z: 0.15 };
+
 /** A name floating over a teammate's head. */
 function nameTag(text: string): THREE.Sprite {
   const c = document.createElement('canvas');
@@ -121,6 +124,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const cars = createCarViews(scene);
   /** Pedestrians on the patrol map, one body per walker (boxes; cheap enough for a dozen). */
   const walkers: HumanView[] = [];
+  /** Someone behind the wheel of each traffic car (playtest: the cars drove themselves). */
+  const motorists: HumanView[] = [];
   const WALKER_LOOKS = [
     { skin: 0xd1a07e, top: 0x4a5a3a, bottom: 0x2a2c34, hair: 0x3b2618 },
     { skin: 0x6e4630, top: 0x8a3a2a, bottom: 0x3a3a44, hair: 0x0f0c0a },
@@ -281,9 +286,26 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       mates.forEach((h, i) => {
         if (!h) return;
         const o = i === 0 ? f.officer : f.others?.[i - 1];
-        // A teammate in a car seat is hidden by the car (no sitting pose yet).
-        h.root.visible = !!o && !o.seated;
-        if (!o || o.seated) return;
+        h.root.visible = !!o;
+        if (!o) return;
+        if (o.seated) {
+          // Sits facing the way the car points (the nearest car is the one they're in).
+          const car = (f.cars ?? []).reduce<NonNullable<Frame['cars']>[number] | null>(
+            (best, c) =>
+              !best ||
+              Math.hypot(c.pos.x - o.pos.x, c.pos.z - o.pos.z) <
+                Math.hypot(best.pos.x - o.pos.x, best.pos.z - o.pos.z)
+                ? c
+                : best,
+            null,
+          );
+          h.root.position.set(o.pos.x, 0, o.pos.z);
+          h.root.rotation.set(0, car?.yaw ?? o.yaw + Math.PI, 0);
+          h.applyPose(POSES.sit);
+          h.gun.visible = false;
+          h.update(f.t);
+          return;
+        }
         h.root.position.set(o.pos.x, o.crouch ? -0.35 : 0, o.pos.z);
         h.root.rotation.set(0, o.yaw + Math.PI, 0);
         const pose = POSES.offLow.map((v, k) => v + ((POSES.offAim[k] ?? v) - v) * o.aimBlend);
@@ -371,6 +393,23 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         if (w.down) h.applyLivePose(POSES.down, { t: f.t, x: w.pos.x, z: w.pos.z, yaw: w.yaw, lookAt: null });
         else h.applyLivePose(POSES.idle, { t: f.t, x: w.pos.x, z: w.pos.z, yaw: w.yaw, lookAt: null });
         h.update(f.t);
+      });
+      // Traffic drivers sit in the driver's seat (same spot as the suspect's in the stopped sedan).
+      const civCars = (f.cars ?? []).filter((c) => !c.police && !c.ambulance);
+      while (motorists.length > civCars.length) scene.remove(motorists.pop()!.root);
+      while (motorists.length < civCars.length) {
+        const n = motorists.length;
+        const h = createHumanView(WALKER_LOOKS[(n + 2) % WALKER_LOOKS.length]!, scene);
+        h.gun.visible = h.phone.visible = h.knife.visible = false;
+        h.applyPose(POSES.sit);
+        motorists.push(h);
+      }
+      civCars.forEach((c, i) => {
+        const h = motorists[i]!;
+        const s = Math.sin(c.yaw);
+        const k = Math.cos(c.yaw);
+        h.root.position.set(c.pos.x + SEAT.x * k + SEAT.z * s, 0, c.pos.z - SEAT.x * s + SEAT.z * k);
+        h.root.rotation.set(0, c.yaw, 0);
       });
       // The dropped weapon lies where it fell: the pistol or the knife.
       const knife = f.groundGun.item === 'knife';
