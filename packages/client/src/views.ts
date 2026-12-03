@@ -285,7 +285,17 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.root.position.set(o.pos.x, o.crouch ? -0.35 : 0, o.pos.z);
         h.root.rotation.set(0, o.yaw + Math.PI, 0);
         const pose = POSES.offLow.map((v, k) => v + ((POSES.offAim[k] ?? v) - v) * o.aimBlend);
-        h.applyPose(o.alive ? pose : POSES.down);
+        // Live pose: legs walk and run when they move (backup and co-op partners used to glide).
+        if (o.alive)
+          h.applyLivePose(pose, {
+            t: f.t,
+            x: o.pos.x,
+            z: o.pos.z,
+            yaw: o.yaw,
+            lookAt: null,
+            armsHeld: o.weapon !== 0,
+          });
+        else h.applyPose(POSES.down);
         h.gun.visible = o.alive && o.weapon !== 0;
         h.update(f.t);
       });
@@ -333,7 +343,9 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         if (!m) return;
         h.root.position.set(m.pos.x, 0, m.pos.z);
         h.root.rotation.set(0, m.yaw, 0);
-        h.applyPose(m.pose);
+        // Arms forward (pushing the gurney, treating): keep them there while the legs walk.
+        const busy = Math.abs((m.pose[6] ?? 0) - (POSES.idle[6] ?? 0)) > 0.3;
+        h.applyLivePose(m.pose, { t: f.t, x: m.pos.x, z: m.pos.z, yaw: m.yaw, lookAt: null, armsHeld: busy });
         h.update(f.t);
       });
       const gy = f.ems?.gurney;

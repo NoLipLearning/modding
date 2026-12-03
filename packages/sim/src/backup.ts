@@ -1,4 +1,5 @@
 import { dist2d, type CommandId, type Vec3 } from '@ci/shared';
+import { doorSegment } from './doors';
 import { canTakedown } from './interactions';
 import { officerSay, radio } from './mission';
 import { hasMod } from './modifiers';
@@ -25,7 +26,7 @@ export const BACKUP_NAME = 'Unit 14';
 /** Id of the backup's patrol car in `world.cars`. */
 export const BACKUP_CAR = 'backup';
 /** Seconds from the radio call to backup pulling up. */
-export const BACKUP_ETA = 20;
+export const BACKUP_ETA = 12;
 const DRIVE_SPEED = 13;
 const BRAKE_DECEL = 5;
 
@@ -138,9 +139,10 @@ function segDist(p: Vec3, a: Vec3, b: Vec3): number {
  * the same way) after driving at least 25 m on clear ground, without passing anyone. Null when
  * no car fits (small interior maps), so backup walks in instead.
  */
-export function planLane(world: World): Lane | null {
-  const anchor = anchorOf(world);
-  const ay = anchorYaw(world);
+export function planLane(world: World, near?: Vec3): Lane | null {
+  // Given `near` (the patient, for the ambulance), park close to it instead of behind your car.
+  const anchor = near ? { ...near, y: 0 } : anchorOf(world);
+  const ay = near ? null : anchorYaw(world);
   const yaws = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
   if (ay !== null) yaws.unshift(ay);
   const who = people(world);
@@ -155,7 +157,7 @@ export function planLane(world: World): Lane | null {
   for (const yaw of yaws) {
     const fx = Math.sin(yaw);
     const fz = Math.cos(yaw);
-    for (const back of [8, 11, 14, 18])
+    for (const back of near ? [5, 7, 9, 12] : [8, 11, 14, 18])
       for (const side of [0, 2.5, -2.5, 4.5, -4.5]) {
         const stop = {
           x: anchor.x - fx * back + fz * side,
@@ -164,7 +166,7 @@ export function planLane(world: World): Lane | null {
         };
         if (!fits(stop, yaw)) continue;
         // Don't park closer to the suspect than your own car is, or on top of anyone.
-        if (dist2d(stop, d) < Math.min(8, dist2d(anchor, d))) continue;
+        if (!near && dist2d(stop, d) < Math.min(8, dist2d(anchor, d))) continue;
         if (who.some((p) => dist2d(p, stop) < 3.5)) continue;
         let length = 0;
         for (let l = 1; l <= 70; l++) {
@@ -176,7 +178,7 @@ export function planLane(world: World): Lane | null {
         if (who.some((p) => segDist(p, start, stop) < 2.6)) continue;
         const score =
           Math.min(length, 55) * 0.1 -
-          Math.abs(back - 10) * 0.3 -
+          Math.abs(back - (near ? 6 : 10)) * 0.3 -
           Math.abs(side) * 0.4 +
           (ay !== null && yaw === ay ? 3 : 0);
         if (!best || score > best.score) best = { start, stop, yaw, length, score };
@@ -187,11 +189,68 @@ export function planLane(world: World): Lane | null {
   return lane;
 }
 
-/** Where backup walks in from when no car fits: the way into the building, else where you came in. */
-export function walkInPoint(world: World): Vec3 {
+/** How far (along the walk) from the scene help appears when it comes in on foot. */
+export const WALK_IN_NEAR = 12;
+
+/**
+ * Where help walks in from when no car fits. Given `toward` (the scene), it is a spot on the way in
+ * from the building's entrance, about WALK_IN_NEAR metres short of the scene: playtesters saw medics
+ * appear at the far door and spend ages walking, which felt slow rather than urgent. Without a path
+ * it falls back to the way in itself, else where you came in.
+ */
+export function walkInPoint(world: World, toward?: Vec3): Vec3 {
+  let door: Vec3 | null = null;
   for (const name of ['hallExit', 'streetExit'])
-    if (pointAt(world, name)) return { ...pointAt(world, name)! };
-  return anchorOf(world);
+    if (!door && pointAt(world, name)) door = { ...pointAt(world, name)! };
+  if (!door) return anchorOf(world);
+  if (!toward) return door;
+  const path = findPath(world.level, door, toward);
+  if (!path?.length) return door;
+  let pts = [door, ...path];
+  // Never past a shut door: the crew should knock (or wait at a locked one), not appear inside.
+  for (let i = 1; i < pts.length; i++) {
+    const cut = shutDoorCrossing(world, pts[i - 1]!, pts[i]!);
+    if (cut === null) continue;
+    const a = pts[i - 1]!;
+    const b = pts[i]!;
+    const d = dist2d(a, b);
+    const f = d > 0 ? Math.max(0, cut - 1.2 / d) : 0;
+    pts = [...pts.slice(0, i), { x: a.x + (b.x - a.x) * f, y: 0, z: a.z + (b.z - a.z) * f }];
+    break;
+  }
+  // Walk back from the scene end of the path until WALK_IN_NEAR metres have been covered.
+  let left = WALK_IN_NEAR;
+  for (let i = pts.length - 1; i > 0; i--) {
+    const a = pts[i]!;
+    const b = pts[i - 1]!;
+    const d = dist2d(a, b);
+    if (d >= left) {
+      const f = left / d;
+      return { x: a.x + (b.x - a.x) * f, y: 0, z: a.z + (b.z - a.z) * f };
+    }
+    left -= d;
+  }
+  return door;
+}
+
+/** Where (0-1 along a to b) the walk a to b runs into a door that is shut, or null. */
+function shutDoorCrossing(world: World, a: Vec3, b: Vec3): number | null {
+  let best: number | null = null;
+  (world.level.doors ?? []).forEach((def, i) => {
+    const st = world.doors[i];
+    if (!st || st.open || Math.abs(st.angle) > 0.3) return;
+    const [p, q] = doorSegment(def, st.angle);
+    const rx = b.x - a.x;
+    const rz = b.z - a.z;
+    const sx = q.x - p.x;
+    const sz = q.z - p.z;
+    const den = rx * sz - rz * sx;
+    if (Math.abs(den) < 1e-9) return;
+    const t = ((p.x - a.x) * sz - (p.z - a.z) * sx) / den;
+    const u = ((p.x - a.x) * rz - (p.z - a.z) * rx) / den;
+    if (t >= 0 && t <= 1 && u >= -0.05 && u <= 1.05 && (best === null || t < best)) best = t;
+  });
+  return best;
 }
 
 function newBrain(world: World, phase: BackupBrain['phase']): BackupBrain {
@@ -239,7 +298,7 @@ export function updateBackupArrival(world: World, makeOfficer: (at: Vec3) => Off
     car.seats[0] = world.officers.length - 1;
     world.cars.push(car);
   } else {
-    const o = makeOfficer(walkInPoint(world));
+    const o = makeOfficer(walkInPoint(world, anchorOf(world)));
     o.name = BACKUP_NAME;
     o.ai = newBrain(world, 'onFoot');
     o.fl = true;

@@ -40,6 +40,8 @@ export type LifeInput = {
   yaw: number;
   /** Where to look (world x/z), or null to look straight ahead. */
   lookAt: { x: number; z: number } | null;
+  /** The hands are busy (a raised gun, a gurney): walk with the legs only, no arm swing. */
+  armsHeld?: boolean;
 };
 
 /** How long a hit's wobble lasts (seconds). */
@@ -130,8 +132,10 @@ export function createLife(seed: number) {
         out[14]! -= s * 0.5 * k;
         out[13]! += Math.max(0, c) * 0.7 * k;
         out[15]! += Math.max(0, -c) * 0.7 * k;
-        out[6]! -= s * 0.45 * k;
-        out[9]! += s * 0.45 * k;
+        if (!f.armsHeld) {
+          out[6]! -= s * 0.45 * k;
+          out[9]! += s * 0.45 * k;
+        }
         out[0]! += Math.abs(c) * 0.025 * k - 0.012 * k;
         out[3]! += s * 0.08 * k;
         out[2]! += 0.05 * k;

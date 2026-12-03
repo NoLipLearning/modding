@@ -58,3 +58,26 @@ describe('hit wobble', () => {
     }
   });
 });
+
+describe('walking with busy hands', () => {
+  test('armsHeld keeps the arms on the gun or gurney while the legs still walk', () => {
+    const pose = new Array(16).fill(0);
+    pose[0] = 1;
+    const run = (armsHeld: boolean) => {
+      const l = createLife(1);
+      let maxArm = 0;
+      let maxLeg = 0;
+      for (let i = 0; i <= 60; i++) {
+        const out = l.apply(pose, { t: i / 30, x: i * 0.1, z: 0, yaw: 0, lookAt: null, armsHeld });
+        maxArm = Math.max(maxArm, Math.abs(out[6]!));
+        maxLeg = Math.max(maxLeg, Math.abs(out[12]!));
+      }
+      return { maxArm, maxLeg };
+    };
+    const free = run(false);
+    const held = run(true);
+    expect(free.maxArm).toBeGreaterThan(0.2);
+    expect(held.maxArm).toBeLessThan(0.05);
+    expect(held.maxLeg).toBeGreaterThan(0.2);
+  });
+});
