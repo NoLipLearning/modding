@@ -73,3 +73,72 @@ test('a marked range in the video player is shared with the same exporter', asyn
   await expect(page.getByRole('button', { name: 'Share clip' })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+/** Reads PixelWidth / PixelHeight out of a WebM header (our writer stores them as 8-byte-sized uints). */
+function webmSize(bytes: Buffer): { w: number; h: number } | null {
+  const read = (id: number) => {
+    for (let i = 0; i < Math.min(bytes.length, 4096) - 11; i++) {
+      if (bytes[i] !== id || bytes[i + 1] !== 0x01) continue;
+      const len = bytes[i + 8]!;
+      if (len < 1 || len > 4 || bytes.subarray(i + 2, i + 8).some((b) => b !== 0)) continue;
+      let v = 0;
+      for (let k = 0; k < len; k++) v = v * 256 + bytes[i + 9 + k]!;
+      return v;
+    }
+    return 0;
+  };
+  const w = read(0xb0);
+  const h = read(0xba);
+  return w && h ? { w, h } : null;
+}
+
+test('the Vertical 9:16 switch makes a phone-shaped clip, and the pick is remembered', async ({
+  page,
+  errors,
+}) => {
+  test.slow();
+  await openGame(page, silentSpeech);
+  await armedRun(page);
+  const fmt = page.locator('#clipFormatBtn');
+  await expect(fmt).toHaveText('Landscape 16:9');
+  await fmt.click();
+  await expect(fmt).toHaveText('Vertical 9:16');
+  await expect(fmt).toHaveAttribute('data-format', 'vertical');
+  await page.evaluate(() => window.__ci.clipMax(1));
+  const dl = page.waitForEvent('download', { timeout: 120_000 });
+  await page.getByRole('button', { name: /Share clip/ }).click();
+  const file = await dl;
+  expect(file.suggestedFilename()).toMatch(/^critical-incident-.*-vertical\.(webm|mp4)$/);
+  const bytes = readFileSync((await file.path())!);
+  expect(bytes.length).toBeGreaterThan(2000);
+  if (file.suggestedFilename().endsWith('.webm')) {
+    const size = webmSize(bytes);
+    expect(size).not.toBeNull();
+    expect(size!.h).toBeGreaterThan(size!.w);
+    expect(size!.w / size!.h).toBeCloseTo(9 / 16, 2);
+    // A look at one frame of it, for people reviewing the change.
+    const shots = process.env.CLIP_SHOTS;
+    if (shots) {
+      const b64 = bytes.toString('base64');
+      await page.evaluate(async (data) => {
+        const blob = new Blob([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], { type: 'video/webm' });
+        const v = document.createElement('video');
+        v.id = 'vertPeek';
+        v.muted = true;
+        v.style.cssText = 'position:fixed;inset:0;margin:auto;height:100vh;z-index:99999;background:#000';
+        v.src = URL.createObjectURL(blob);
+        document.body.append(v);
+        await new Promise((r) => (v.onloadeddata = r));
+        v.currentTime = 2.3;
+        await new Promise((r) => (v.onseeked = r));
+      }, b64);
+      await page.locator('#vertPeek').screenshot({ path: `${shots}clip-vertical.png` });
+      await page.evaluate(() => document.getElementById('vertPeek')?.remove());
+    }
+  }
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.locator('#review')).toBeVisible();
+  // The pick survives a reload.
+  expect(await page.evaluate(() => localStorage.getItem('ci.clipFormat'))).toBe('vertical');
+  expect(errors).toEqual([]);
+});

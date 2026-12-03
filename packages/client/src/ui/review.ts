@@ -3,6 +3,7 @@ import { clockStr } from '@ci/director';
 import { el } from './dom';
 import { newsCard } from './news';
 import { xpBlock, type XpShown } from './xp';
+import { clipFormat, formatLabel, setClipFormat } from '../video/clipFormat';
 
 export type ReviewHandlers = {
   watch(): void;
@@ -242,7 +243,19 @@ export function showReview(
   actions.append(watch, again, ...(h.sameSeed ? [same] : []), menu);
   // Right under the headline it is about, where the eye lands first.
   const shareRow = el('div', 'shareRow');
-  shareRow.append(share, copy);
+  // The clip's shape: landscape as recorded, or vertical for TikTok, Shorts and Reels.
+  const fmt = el('button', 'btn2 fmt', formatLabel(clipFormat()));
+  fmt.type = 'button';
+  fmt.id = 'clipFormatBtn';
+  fmt.title = 'Switch the share clip between landscape and vertical (for TikTok, Shorts and Reels)';
+  fmt.dataset.format = clipFormat();
+  fmt.addEventListener('click', () => {
+    const next = clipFormat() === 'vertical' ? 'landscape' : 'vertical';
+    setClipFormat(next);
+    fmt.textContent = formatLabel(next);
+    fmt.dataset.format = next;
+  });
+  shareRow.append(share, fmt, copy);
   const note = el(
     'p',
     'note',

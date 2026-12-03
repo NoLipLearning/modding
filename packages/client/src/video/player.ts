@@ -18,6 +18,7 @@ import { drawVideoOverlay, FACE_OBSCURED } from './overlay';
 import { canExport, createExporter } from './export';
 import { createCutaway } from './cutaway';
 import { createClipEncoder } from './clipEncoder';
+import { drawVertical, verticalSize, type ClipFormat } from './vertical';
 import { drawClipEnd, drawClipTitle, END_S, TITLE_S } from './clipCards';
 
 export type VideoDeps = {
@@ -38,6 +39,8 @@ export type ClipOptions = {
   signal?: AbortSignal;
   /** Called after every frame with 0..1. */
   onProgress?(p: number): void;
+  /** Landscape (the bodycam as it is) or vertical 9:16 for TikTok, Shorts and Reels. */
+  format?: ClipFormat;
 };
 export type ClipResult = { blob: Blob; ext: string; seconds: number };
 export const CLIP_FPS = 30;
@@ -135,10 +138,10 @@ export function createVideoPlayer(d: VideoDeps) {
     },
     share: shareMarked,
   });
-  /** Shares the marked range; with no marks, the 12 seconds from just before now. */
+  /** Shares the marked range; with no marks, the 20 seconds from just before now. */
   function shareMarked(): void {
-    const a = marks.in ?? Math.max(0, t - 6);
-    const b = marks.out ?? Math.min(rec?.duration ?? t, a + 12);
+    const a = marks.in ?? Math.max(0, t - 8);
+    const b = marks.out ?? Math.min(rec?.duration ?? t, a + 20);
     d.onShare({ start: a, end: b });
   }
   window.addEventListener('keydown', (e) => {
@@ -398,7 +401,18 @@ export function createVideoPlayer(d: VideoDeps) {
     const fps = o.fps ?? CLIP_FPS;
     const start = Math.max(0, Math.min(range.start, rec.duration));
     const end = Math.max(start + 1 / fps, Math.min(range.end, rec.duration));
-    const enc = await createClipEncoder(d.screen, fps);
+    const vertical = o.format === 'vertical';
+    let target: HTMLCanvasElement = d.screen;
+    let vctx: CanvasRenderingContext2D | null = null;
+    if (vertical) {
+      const size = verticalSize(d.screen.height);
+      target = document.createElement('canvas');
+      target.width = size.w;
+      target.height = size.h;
+      vctx = target.getContext('2d');
+      if (!vctx) throw new Error('This browser cannot draw a vertical clip.');
+    }
+    const enc = await createClipEncoder(target, fps);
     if (!enc) throw new Error('This browser cannot encode video.');
     const saved = { t, phase, phaseT, paused, wasActive: active };
     const nTitle = Math.round(TITLE_S * fps);
@@ -408,8 +422,10 @@ export function createVideoPlayer(d: VideoDeps) {
     const blur = d.faceBlur();
     const headline = headlineFor(review);
     let idx = 0;
+    const vText = { title: incident.title, footer: headline.headline };
     const push = async () => {
       if (o.signal?.aborted) throw new DOMException('Clip cancelled', 'AbortError');
+      if (vctx) drawVertical(vctx, d.screen, vText);
       await enc.frame(idx++);
       o.onProgress?.(idx / total);
       if (idx % 2 === 0) await yieldToUi();

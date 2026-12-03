@@ -35,6 +35,7 @@ import { bindPause } from './ui/pause';
 import { hideReview, revealReview, showReview, type BestNote, type CaseNote } from './ui/review';
 import { copyText, createClipPanel } from './ui/clipUi';
 import { clipUnsupported } from './video/clipEncoder';
+import { clipFormat } from './video/clipFormat';
 import { downloadBlob } from './video/export';
 import { showShiftReport } from './ui/shiftReport';
 import { bindDevTools } from './ui/devTools';
@@ -52,6 +53,7 @@ import { sampleStats } from './audio/samples';
 import { createPerfGovernor, createProbe, FRAME_BUDGET_MS, presetFromProbe } from './perf';
 import {
   beginDaily,
+  dailyVsBest,
   caseStamp,
   careerText,
   casesUnlockedByDev,
@@ -538,6 +540,7 @@ export function createApp(screen: HTMLCanvasElement) {
       ? {
           rec: { date: run.date, mods: shift.opts.mods ?? [], grades: rec.grades, score: rec.score },
           practice: !run.official,
+          ...(run.official ? { best: dailyVsBest(save, run.date) } : {}),
         }
       : undefined;
     mode = 'review';
@@ -709,11 +712,12 @@ export function createApp(screen: HTMLCanvasElement) {
     const cancel = () => ctl.abort();
     clipPanel.progress(0, cancel);
     try {
+      const format = clipFormat();
       const res = await video.makeClip(
         { start, end },
-        { signal: ctl.signal, onProgress: (p) => clipPanel.progress(p, cancel) },
+        { signal: ctl.signal, onProgress: (p) => clipPanel.progress(p, cancel), format },
       );
-      const name = `critical-incident-${rec.incidentId}-clip.${res.ext}`;
+      const name = `critical-incident-${rec.incidentId}-${format === 'vertical' ? 'vertical' : 'clip'}.${res.ext}`;
       const ok = downloadBlob(res.blob, name);
       const mb = (res.blob.size / 1e6).toFixed(1);
       clipPanel.done(

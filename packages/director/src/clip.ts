@@ -4,12 +4,12 @@ import type { Recording } from '@ci/sim';
 /** A stretch of footage worth sharing: `start` to `end` seconds of call time, built around the `peak` event. */
 export type Moment = { start: number; end: number; peak: number; score: number; label: string };
 
-/** The shortest and longest clip the one-key share makes. */
-export const CLIP_MIN_S = 8;
-export const CLIP_MAX_S = 15;
-/** Seconds of lead-up before the peak, and of reaction after it. */
-const LEAD_S = 5.5;
-const TAIL_S = 6;
+/** The shortest and longest clip the one-key share makes (TikTok and Shorts like 15-30 s). */
+export const CLIP_MIN_S = 10;
+export const CLIP_MAX_S = 30;
+/** Seconds of lead-up before the peak, and of reaction after it: about 17 s around the moment. */
+const LEAD_S = 7;
+const TAIL_S = 10;
 
 /** What each kind of event is worth. Action first, then the funny and the aftermath. */
 function weight(e: SimEvent): number {
@@ -99,7 +99,7 @@ function label(e: SimEvent): string {
 }
 
 /**
- * The single best 8-15 second moment of a call, found from the recorded events alone (so every peer
+ * The single best 10-30 second moment of a call, found from the recorded events alone (so every peer
  * and every replay picks the same one). Each weighted event is tried as the peak; a window scores
  * what happens in it (action, a reaction line afterwards, a mix of different things) and the best
  * window wins, the earlier one on a tie. A call with nothing in it gets the stretch around its first
@@ -119,7 +119,7 @@ export function pickBestMoment(rec: Pick<Recording, 'events' | 'duration'>): Mom
       start = Math.max(0, start - (end - dur));
       end = dur;
     }
-    // Stay inside 8..15 s whenever the call is long enough.
+    // Stay inside 10..30 s whenever the call is long enough.
     if (end - start < CLIP_MIN_S && dur >= CLIP_MIN_S) {
       start = Math.max(0, Math.min(start, dur - CLIP_MIN_S));
       end = start + CLIP_MIN_S;

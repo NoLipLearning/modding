@@ -11,7 +11,16 @@ import {
   todayUtc,
   utcDate,
 } from '../src/daily';
-import { beginDaily, emptySave, parseSave, recordShift, shiftBonuses, type DailyRecord } from '../src/saves';
+import {
+  beginDaily,
+  dailyBest,
+  dailyVsBest,
+  emptySave,
+  parseSave,
+  recordShift,
+  shiftBonuses,
+  type DailyRecord,
+} from '../src/saves';
 
 describe('daily dates', () => {
   test('a UTC date gives the same seed and modifiers no matter the clock', () => {
@@ -171,5 +180,38 @@ describe('the daily in the save', () => {
     expect(junk.daily.map((d) => d.date)).toEqual(['2026-11-30', '2026-11-29']);
     expect(junk.daily[1]!.mods).toEqual(['fog']);
     expect(parseSave({ ...emptySave(), daily: 'x' }).daily).toEqual([]);
+  });
+});
+
+describe('the Daily score to beat', () => {
+  const day = (date: string, score: number, done = true): DailyRecord => ({
+    date,
+    mods: [],
+    score,
+    grades: [],
+    calls: 1,
+    done,
+    at: 0,
+    practice: 0,
+    practiceBest: 0,
+  });
+  test('the best is the highest finished official run; walked-off days never count', () => {
+    const save = {
+      ...emptySave(),
+      daily: [day('2026-12-01', 70), day('2026-12-02', 95, false), day('2026-12-03', 82)],
+    };
+    expect(dailyBest(save)?.date).toBe('2026-12-03');
+    expect(dailyBest(save, '2026-12-03')?.score).toBe(70);
+    expect(dailyBest(emptySave())).toBeNull();
+  });
+  test('today is a new best only when it beats every earlier day', () => {
+    const save = { ...emptySave(), daily: [day('2026-12-03', 82), day('2026-12-01', 70)] };
+    expect(dailyVsBest(save, '2026-12-03')).toMatchObject({ newBest: true, prev: { score: 70 } });
+    const worse = { ...emptySave(), daily: [day('2026-12-03', 60), day('2026-12-01', 70)] };
+    expect(dailyVsBest(worse, '2026-12-03').newBest).toBe(false);
+    const first = { ...emptySave(), daily: [day('2026-12-03', 50)] };
+    expect(dailyVsBest(first, '2026-12-03')).toEqual({ prev: null, newBest: true });
+    const unfinished = { ...emptySave(), daily: [day('2026-12-03', 0, false)] };
+    expect(dailyVsBest(unfinished, '2026-12-03').newBest).toBe(false);
   });
 });
