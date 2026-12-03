@@ -17,6 +17,8 @@ export type PauseHooks = {
 /** What the pause screen is pausing: decides the wording and whether Restart is offered. */
 export type PauseKind = {
   coop: boolean;
+  /** You host the co-op room: leaving ends the call for everyone. */
+  host?: boolean;
   shift: boolean;
   tutorial?: boolean;
   /** A Daily Shift: its seed is the day's, so there is only one restart, and it is a practice run. */
@@ -90,11 +92,13 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
   );
   $('pauseQuit').addEventListener('click', () =>
     ask(
-      `Quit this ${noun()}?`,
+      kind.coop ? 'Back to the lobby?' : `Quit this ${noun()}?`,
       kind.coop
-        ? 'You leave the room. The call goes on for your team.'
+        ? kind.host
+          ? `This ends the ${noun()} for everyone. You all go back to the lobby, still in the room.`
+          : `You go back to the lobby, still in the room. The ${noun()} goes on for your team, and you join the next one.`
         : `Progress on this ${noun()} is lost.`,
-      'Quit to menu',
+      kind.coop ? 'Back to lobby' : 'Quit to menu',
       hooks.quit,
     ),
   );
@@ -148,7 +152,9 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
       restart.querySelector('.nd')!.textContent = k.daily
         ? 'The same Daily shift, as a practice run'
         : `Same ${noun()}, new seed`;
-      $('pauseQuit').querySelector('.nd')!.textContent = k.coop ? 'Leave the room' : `Leave this ${noun()}`;
+      $('pauseQuit').querySelector('.nd')!.textContent = k.coop
+        ? 'Back to the lobby'
+        : `Leave this ${noun()}`;
       root.hidden = false;
       setView('main');
     },

@@ -154,6 +154,8 @@ export function createPlay(d: PlayDeps) {
   const loop = createFixedLoop(() => {
     if (!world) return;
     if (net) {
+      // Server ticks play out at this steady pace (the jitter buffer), not as they land.
+      net.pump();
       // Paused on a co-op call: the call goes on, so stand still rather than keep walking.
       net.sendInput(input.paused ? emptyInput(world, net.me) : { ...input.build(), ...testInput });
       return;

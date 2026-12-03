@@ -63,7 +63,7 @@ import type { XpShown } from './ui/xp';
 import { setLivery } from './render/car';
 import { setSleeveColor } from './render/weaponModels';
 import { setRankNow, uniformOf, wearable } from './cosmetics';
-import { headlineFor, rankIndex, xpProgress } from '@ci/sim';
+import { headlineFor, isFinished, rankIndex, xpProgress } from '@ci/sim';
 import { pickBestMoment } from '@ci/director';
 import { presetKey, QUALITY, type QualityPreset } from './quality';
 import { setSculptQuality } from './render/sculpt';
@@ -314,8 +314,21 @@ export function createApp(screen: HTMLCanvasElement) {
       },
       quit: () => {
         pauseUi.hide();
+        const inCall = !!play.coop && coop.status === 'playing';
         play.stop();
         stopSpeech();
+        // Co-op: back to the room's lobby, not out of the room (playtest round 2). The host ends
+        // the call for everyone; a guest steps out and joins the next one.
+        if (inCall) {
+          if (coop.isHost) coop.stop();
+          toMenu();
+          panel.status(
+            coop.isHost
+              ? 'Call ended. Start the next one when everyone is ready.'
+              : 'You stepped out. You join the next call.',
+          );
+          return;
+        }
         leaveRoom();
         toMenu();
       },
@@ -687,6 +700,18 @@ export function createApp(screen: HTMLCanvasElement) {
     onShift: (shift) => play.replaceShift(shift),
     onWorld: (world) => play.replaceWorld(world),
     onError: (text) => panel.status(text),
+    // The host ended the call early: whoever is still on it goes back to the lobby. A call that
+    // finished normally shows its review instead (the play loop gets there first).
+    onEnd: () =>
+      setTimeout(() => {
+        if (mode !== 'play' || !play.coop) return;
+        const done = play.shift ? play.shift.ended : !!play.world && isFinished(play.world);
+        if (done) return;
+        play.stop();
+        stopSpeech();
+        toMenu();
+        panel.status('The host ended the call. Back in the lobby.');
+      }, 400),
     onClose: () => {
       voice.stop();
       panel.status('Disconnected from the co-op server.');
@@ -749,6 +774,7 @@ export function createApp(screen: HTMLCanvasElement) {
           stopSpeech();
           pauseUi.show({
             coop: !!play.coop,
+            host: !!play.coop && coop.isHost,
             shift: !!play.shift,
             tutorial: !!play.world?.incident.tutorial,
             ...(play.shift?.opts.daily && dailyRun

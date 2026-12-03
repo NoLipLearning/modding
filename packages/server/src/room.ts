@@ -93,6 +93,14 @@ export class Room {
     else this.sendRoom();
   }
 
+  /** The host ended the call early: everyone goes back to the lobby (the room stays open). */
+  stop(): void {
+    if (!this.playing) return;
+    this.playing = false;
+    for (const p of this.players) p.send({ t: 'end' });
+    this.sendRoom();
+  }
+
   /** Builds the call and puts every player in it. Also restarts a call that has ended. */
   start(pick: MissionPick = this.mission): string | null {
     const { catalog, equipment, ragdolls } = this.lobby.content;
@@ -337,6 +345,9 @@ export class Lobby {
         if (err) error('bad', err);
         return;
       }
+      case 'stop':
+        if (room && room.host === peer) room.stop();
+        return;
       case 'input':
         return room?.input(peer, msg.input);
       case 'resync':
