@@ -157,3 +157,35 @@ describe('moving a site', () => {
     expect(box.maxX - box.minX).toBeCloseTo(orig.maxZ - orig.minZ, 5);
   });
 });
+
+describe('passers-by can be shot (playtest round 2)', () => {
+  test('a round fired at a walker drops them, they stop walking, and it is logged as a bystander hit', async () => {
+    const { officerFire } = await import('../src/combat');
+    const { raycast } = await import('../src/raycast');
+    const s = shift();
+    s.nextCallAt = 1e9;
+    s.nextOnViewAt = 1e9;
+    const w = s.patrol;
+    const walker = w.walkers[0]!;
+    walker.speed = 0;
+    const o = w.officer;
+    o.pos = { x: walker.pos.x, y: 0, z: walker.pos.z + 4 };
+    o.yaw = 0;
+    o.pitch = 0;
+    o.weapon = 1;
+    o.aimBlend = 1;
+    o.vel = { x: 0, y: 0, z: 0 };
+    w.cars = w.cars.filter((c) => Math.hypot(c.pos.x - o.pos.x, c.pos.z - o.pos.z) > 8);
+    const ray = raycast(w, { x: o.pos.x, y: 1.4, z: o.pos.z }, { x: 0, y: 0, z: -1 }, 10);
+    expect(ray).toMatchObject({ kind: 'civilian', id: 'walker:0' });
+    officerFire(w);
+    expect(walker.down).toBe(true);
+    expect(w.events.some((e) => e.type === 'civilianHit' && e.id === 'walker:0' && e.by === 'officer')).toBe(
+      true,
+    );
+    const at = { ...walker.pos };
+    walker.speed = 1.4;
+    run(s, 2);
+    expect(walker.pos).toEqual(at);
+  });
+});

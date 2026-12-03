@@ -366,7 +366,7 @@ export type Frame = {
     ambulance?: boolean;
   }[];
   /** Pedestrians (patrol map only). */
-  walkers?: { pos: Vec3; yaw: number; phase: number }[];
+  walkers?: { pos: Vec3; yaw: number; phase: number; down?: boolean }[];
   driver: {
     pos: Vec3;
     yaw: number;
@@ -431,7 +431,16 @@ export type TrafficAi = {
 };
 
 /** A pedestrian on the patrol map: walks a sidewalk loop, nothing more. */
-export type Walker = { pos: Vec3; yaw: number; walk: string; next: number; speed: number; phase: number };
+export type Walker = {
+  pos: Vec3;
+  yaw: number;
+  walk: string;
+  next: number;
+  speed: number;
+  phase: number;
+  /** Hit by a round or a dart: lying where they fell, walking no more. */
+  down?: boolean;
+};
 
 export type World = {
   t: number;

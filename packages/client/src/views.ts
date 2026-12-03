@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { driverSkeletonFromFrame, lightSkin, POSES, type Frame, type Look } from '@ci/sim';
+import { driverSkeletonFromFrame, lightSkin, POSES, walkerIndex, type Frame, type Look } from '@ci/sim';
 import { buildLevelView, type LevelView } from './render/levelView';
 import type { NightLook } from './render/style';
 import { createHumanView, type HumanView } from './render/humanView';
@@ -205,7 +205,9 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
             ? e.hit.si
               ? extras[e.hit.si - 1]
               : driver
-            : civilians[civDefs.findIndex((c) => c.id === (e.hit as { id: string }).id)];
+            : walkerIndex(e.hit.id) >= 0
+              ? walkers[walkerIndex(e.hit.id)]
+              : civilians[civDefs.findIndex((c) => c.id === (e.hit as { id: string }).id)];
         const k = e.hit.zone === 'head' ? 1.3 : e.hit.zone === 'torso' ? 1 : 0.6;
         h?.jolt(e.t, k, e.dir.x, e.dir.z);
       } else if (e.type === 'brawlHit') {
@@ -365,14 +367,9 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         const h = walkers[i]!;
         h.root.position.set(w.pos.x, 0, w.pos.z);
         h.root.rotation.set(0, w.yaw, 0);
-        // The bystanders' walk: legs and arms swing with the step.
-        const s = Math.sin(w.phase) * 0.45;
-        const p = POSES.idle.slice();
-        p[12]! += s;
-        p[14]! -= s;
-        p[6]! -= s * 0.8;
-        p[9]! += s * 0.8;
-        h.applyPose(p);
+        // A passer-by who was hit lies where they fell; the rest walk with the live cycle (knees, arms).
+        if (w.down) h.applyLivePose(POSES.down, { t: f.t, x: w.pos.x, z: w.pos.z, yaw: w.yaw, lookAt: null });
+        else h.applyLivePose(POSES.idle, { t: f.t, x: w.pos.x, z: w.pos.z, yaw: w.yaw, lookAt: null });
         h.update(f.t);
       });
       // The dropped weapon lies where it fell: the pistol or the knife.

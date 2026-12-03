@@ -101,7 +101,14 @@ export function recordFrame(world: World): void {
         }
       : {}),
     ...(world.walkers.length
-      ? { walkers: world.walkers.map((w) => ({ pos: { ...w.pos }, yaw: w.yaw, phase: w.phase })) }
+      ? {
+          walkers: world.walkers.map((w) => ({
+            pos: { ...w.pos },
+            yaw: w.yaw,
+            phase: w.phase,
+            ...(w.down ? { down: true } : {}),
+          })),
+        }
       : {}),
     civilians: world.civilians.map((c) => ({
       pos: { ...c.pos },

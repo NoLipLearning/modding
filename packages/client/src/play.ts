@@ -14,6 +14,7 @@ import {
   type PlayerInput,
   type World,
   suspectAt,
+  walkerIndex,
 } from '@ci/sim';
 import type { Coop } from './net/coop';
 import { createWheel } from './hud/wheel';
@@ -304,7 +305,7 @@ export function createPlay(d: PlayDeps) {
         break;
       }
       case 'civilianHit': {
-        const c = w.civilians.find((x) => x.id === e.id);
+        const c = w.civilians.find((x) => x.id === e.id) ?? w.walkers[walkerIndex(e.id)];
         if (c) sfx.thud({ ...c.pos, y: 1 });
         break;
       }

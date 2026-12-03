@@ -1,6 +1,6 @@
 import { dot, levelGeometry, normalize, sub, type Vec3, type Zone } from '@ci/shared';
 import { doorSegment } from './doors';
-import { applyT, forwardKinematics, hitVolumes, type Skeleton } from './skeleton';
+import { applyT, forwardKinematics, hitVolumes, POSES, type Skeleton } from './skeleton';
 import type { Driver, Frame, World } from './types';
 import { ragdollSkeleton } from './ragdoll/skeleton';
 
@@ -125,6 +125,11 @@ export function lineOfSight(world: World, from: Vec3, to: Vec3): boolean {
 }
 
 /** Casts against the driver's body parts, the level's colliders and the ground plane (y = 0). */
+/** The civilian id a hit on passer-by `i` (world.walkers[i]) carries. */
+export const walkerId = (i: number): string => `walker:${i}`;
+/** The walker index a civilian id names, or -1 for a real civilian. */
+export const walkerIndex = (id: string): number => (id.startsWith('walker:') ? Number(id.slice(7)) : -1);
+
 export function raycast(
   world: World,
   origin: Vec3,
@@ -159,6 +164,18 @@ export function raycast(
       best = { kind: 'civilian', id: c.id, zone: v.zone, p, n, dist: t };
     }
   }
+  // Passers-by on the pavements: shootable too (playtest), reported as civilians with a walker id.
+  if (opts.civilians !== false)
+    world.walkers.forEach((w, i) => {
+      if (w.down) return;
+      for (const v of hitVolumes(forwardKinematics(POSES.idle, w.pos, w.yaw))) {
+        const t = rayCapsule(origin, rd, v.a, v.b, v.r);
+        if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
+        const p = at(origin, rd, t);
+        const n = normalize(sub(p, closestOnSegment(p, v.a, v.b)));
+        best = { kind: 'civilian', id: walkerId(i), zone: v.zone, p, n, dist: t };
+      }
+    });
   for (const c of levelGeometry(world.level).colliders) {
     const r = rayBox(origin, rd, c.center, c.half);
     if (!r || r.t > maxDist || (best && r.t >= best.dist)) continue;

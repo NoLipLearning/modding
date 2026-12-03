@@ -18,7 +18,14 @@ const REACH = 3;
 const LOOKAHEAD = 6;
 /** How long lights must be on right behind a car before it pulls over (s). */
 const PULLOVER_AFTER = 1.2;
-const COLORS = [0x6e7378, 0x2c3e5a, 0x5a1e1e, 0xb8b4a8, 0x2d4a32, 0x3a3a3e, 0x7a5a2a];
+/**
+ * Civilian paint: bright and varied, so traffic never reads as a patrol car at night (playtest:
+ * the old greys, navies and blacks all looked like cop cars under the street lights).
+ */
+export const CIVILIAN_COLORS = [
+  0xc8352a, 0x2f7fd0, 0xe0b52a, 0x2a9a6a, 0xd2702a, 0x7a3fb0, 0x8fc23a, 0x3fb8c0, 0xa52a4a,
+];
+const COLORS = CIVILIAN_COLORS;
 
 /** Puts up to `cars` cars on the routes (spread along them) and `people` walkers on the walks. */
 export function spawnAmbient(world: World, cars: number, people: number): void {
@@ -179,6 +186,7 @@ export function updateTraffic(world: World): void {
 export function updateWalkers(world: World): void {
   const walks = world.level.walks ?? [];
   for (const w of world.walkers) {
+    if (w.down) continue;
     const pts = walks.find((x) => x.id === w.walk)?.points;
     if (!pts) continue;
     let p = pts[w.next]!;
