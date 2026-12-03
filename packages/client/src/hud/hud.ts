@@ -11,6 +11,7 @@ import { drawHint, type Hint } from './hints';
 import { drawTutorial } from './tutorial';
 import { drawObjectives } from './objectives';
 import { drawOutline, type Box } from './outline';
+import { drawCrosshair } from './crosshair';
 import { DEFAULT_KEYS, keyLabel, type Action, type KeyMap } from '../keys';
 
 /** The in-game help list, with the player's own keys. */
@@ -88,6 +89,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (pr && !wheelOpen) txt(ctx, pr, W / 2, barY, 19, '#ffffff', 'center', DISPLAY, '700');
   if (s.hint && !wheelOpen && !s.paused) drawHint(ctx, s.hint);
   if (!s.paused) drawTutorial(ctx, w, k);
+  if (o.alive && !o.seated && !s.paused && !wheelOpen && o.cuffProg <= 0) drawCrosshair(ctx, w);
   if (o.cuffProg > 0) {
     ctx.strokeStyle = 'rgba(255,255,255,.9)';
     ctx.lineWidth = 4;

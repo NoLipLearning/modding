@@ -1,10 +1,13 @@
 import type { Space } from './acoustics';
 
 export const SPACES: readonly Space[] = ['outdoors', 'small', 'hall'];
-/** How much reverb each space adds, and the impulse shape: [seconds, decay rate, echo taps (sparse slap)]. */
-export const WET: Record<Space, number> = { outdoors: 0.5, small: 0.6, hall: 0.85 };
-const IMPULSE: Record<Space, [number, number, number]> = {
-  outdoors: [1.1, 5, 3],
+/**
+ * How much reverb each space adds, and the impulse shape: [seconds, decay rate, echo taps (sparse slap)].
+ * Outdoors has no slap taps any more: playtesters heard them as a weird repeating echo on every sound.
+ */
+export const WET: Record<Space, number> = { outdoors: 0.25, small: 0.45, hall: 0.65 };
+export const IMPULSE: Record<Space, [number, number, number]> = {
+  outdoors: [0.7, 7, 0],
   small: [0.4, 12, 0],
   hall: [1.6, 3.2, 0],
 };
@@ -19,8 +22,8 @@ export function makeImpulse(c: AudioContext, space: Space): AudioBuffer {
     for (let i = 0; i < n; i++) {
       const t = i / c.sampleRate;
       const env = Math.exp(-decay * t) * (1 - Math.exp(-t * 400));
-      // Outdoors the tail is thin: only the slap-back off distant walls, no wash.
-      d[i] = (Math.random() * 2 - 1) * env * (taps ? 0.08 : 0.7);
+      // Outdoors the tail is thin and short; indoors it is a fuller wash.
+      d[i] = (Math.random() * 2 - 1) * env * (space === 'outdoors' ? 0.25 : 0.7);
     }
     for (let k = 1; k <= taps; k++) {
       const at = Math.floor(c.sampleRate * (0.09 * k * k + 0.05 + Math.random() * 0.03));
