@@ -23,6 +23,11 @@ import {
 } from '@ci/sim';
 import { CATALOG } from '../content';
 
+/** How many server ticks the jitter buffer aims to hold (2 = about 66 ms of smoothing). */
+export const BUFFER_TARGET = 2;
+/** Past this many (the game isn't pumping, say from the lobby), they are all played at once. */
+const MAX_BUFFER = 30;
+
 export type CoopStatus = 'idle' | 'connecting' | 'lobby' | 'playing' | 'ended' | 'closed';
 
 export type CoopHooks = {
@@ -40,6 +45,8 @@ export type CoopHooks = {
   onError(text: string): void;
   /** The connection dropped. */
   onClose(): void;
+  /** The call ended on the server (finished, or the host ended it early). */
+  onEnd?(): void;
   /** Voice set-up data from another player. */
   onSignal?(from: string, data: unknown): void;
 };
@@ -108,6 +115,12 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
   let pending: WireInput[] = [];
   let resyncing = false;
   let lastTickAt = 0;
+  /**
+   * Ticks from the server not yet played: the jitter buffer. Ticks often arrive in bunches over a
+   * real connection; applied the moment they landed, everyone else jumped forward and then froze
+   * (the rubberbanding in playtests). `pump` plays them out at the game's own pace instead.
+   */
+  const ticks: Extract<ServerMsg, { t: 'tick' }>[] = [];
   let pingMs = 0;
   let pingTimer: ReturnType<typeof setInterval> | null = null;
   const outbox: ClientMsg[] = [];
@@ -144,7 +157,30 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
     };
   }
 
+  /** Applies one tick from the server to the local copy of the call. */
+  function applyServerTick(m: Extract<ServerMsg, { t: 'tick' }>): void {
+    if (!world) return;
+    names.push(...(m.joins ?? []));
+    const ok = shift ? applyShiftTick(shift, m) : applyTick(world, m);
+    if (shift) world = shiftWorld(shift);
+    viewAs(world, me);
+    const acked = m.acks[me] ?? 0;
+    pending = pending.filter((w) => (w.q ?? 0) > acked);
+    lastTickAt = performance.now();
+    if (!ok && !resyncing) {
+      resyncing = true;
+      send({ t: 'resync' });
+    }
+  }
+
+  /** Plays out every buffered tick at once (before a snapshot, an end or a new start). */
+  function flush(): void {
+    for (const t of ticks.splice(0)) applyServerTick(t);
+  }
+
   function onMsg(m: ServerMsg): void {
+    // Anything but a tick lands after the ticks that came before it.
+    if (m.t !== 'tick' && m.t !== 'pong' && m.t !== 'signal') flush();
     switch (m.t) {
       case 'room':
         code = m.code;
@@ -168,21 +204,11 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         else hooks.onStart(world, me);
         hooks.onRoom();
         return;
-      case 'tick': {
-        if (!world) return;
-        names.push(...(m.joins ?? []));
-        const ok = shift ? applyShiftTick(shift, m) : applyTick(world, m);
-        if (shift) world = shiftWorld(shift);
-        viewAs(world, me);
-        const acked = m.acks[me] ?? 0;
-        pending = pending.filter((w) => (w.q ?? 0) > acked);
-        lastTickAt = performance.now();
-        if (!ok && !resyncing) {
-          resyncing = true;
-          send({ t: 'resync' });
-        }
+      case 'tick':
+        // Into the jitter buffer: `pump` plays them out one per tick (see there).
+        ticks.push(m);
+        if (ticks.length > MAX_BUFFER) flush();
         return;
-      }
       case 'snap': {
         if (m.shift) {
           // Keep the videos of calls this player was on; the snapshot leaves them out.
@@ -210,6 +236,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
       case 'end':
         status = 'ended';
         hooks.onRoom();
+        hooks.onEnd?.();
         return;
       case 'error':
         hooks.onError(m.text);
@@ -257,6 +284,18 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
       return pingMs;
     },
     /** Milliseconds since the last server tick arrived (smooths drawing between ticks). */
+    /**
+     * Called once per game tick: plays one buffered server tick, or more when the buffer has
+     * grown past its target (catching up after a stall without falling ever further behind).
+     */
+    pump(): void {
+      if (ticks.length) applyServerTick(ticks.shift()!);
+      while (ticks.length > BUFFER_TARGET) applyServerTick(ticks.shift()!);
+    },
+    /** Server ticks waiting in the jitter buffer (tests). */
+    get buffered(): number {
+      return ticks.length;
+    },
     sinceTick(): number {
       return performance.now() - lastTickAt;
     },
@@ -298,8 +337,13 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         pending.map((w) => fromWire(w)),
       );
     },
+    /** Host only: end the call for everyone and go back to the lobby. */
+    stop(): void {
+      send({ t: 'stop' });
+    },
     leave(): void {
       status = 'idle';
+      ticks.length = 0;
       const sock = ws;
       ws = null;
       if (pingTimer) clearInterval(pingTimer);

@@ -38,6 +38,8 @@ export type ClientMsg =
   | { t: 'join'; v: number; code: string; name: string }
   /** Host only: start the call (or start it again once it has ended), optionally a different one. */
   | { t: 'start'; mission?: MissionPick }
+  /** Host only: end the call under way for everyone; all go back to the lobby. */
+  | { t: 'stop' }
   | { t: 'input'; input: WireInput }
   /** "My hash didn't match": the server answers with a snapshot. */
   | { t: 'resync' }
@@ -230,6 +232,7 @@ export const ClientMsgSchema = z.discriminatedUnion('t', [
   z.object({ t: z.literal('start'), mission: mission.optional() }),
   z.object({ t: z.literal('input'), input: WireInputSchema }),
   z.object({ t: z.literal('resync') }),
+  z.object({ t: z.literal('stop') }),
   z.object({ t: z.literal('signal'), to: z.string().max(32), data: z.unknown() }),
   z.object({ t: z.literal('ping'), at: z.number() }),
 ]) as unknown as z.ZodType<ClientMsg>;
@@ -276,7 +279,12 @@ export class InputQueue {
     return this.queue.length;
   }
 
-  static readonly MAX = 4;
+  /**
+   * About a third of a second of input. It was 4: a burst of inputs after a hiccup on the line got
+   * squashed together, so the server walked you less far than your screen did, and you snapped
+   * back (rubberbanding).
+   */
+  static readonly MAX = 10;
 }
 
 /** `b` with `a`'s presses carried over (so a squashed input keeps the shot or the order). */

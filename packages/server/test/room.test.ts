@@ -116,6 +116,22 @@ describe('co-op server: rooms', () => {
     expect(players[1]!.last('start')!.names).toEqual(['Eric', 'P2']);
   });
 
+  test('the host can end the call early: everyone goes back to the lobby, still in the room', () => {
+    const { lobby, players } = room(2);
+    players[0]!.send({ t: 'start' });
+    lobby.tickAll();
+    players[1]!.send({ t: 'stop' });
+    expect(players[1]!.last('end')).toBeUndefined();
+    players[0]!.send({ t: 'stop' });
+    for (const p of players) {
+      expect(p.last('end')).toBeDefined();
+      expect(p.last('room')!.playing).toBe(false);
+      expect(p.last('room')!.players.length).toBe(2);
+    }
+    players[0]!.send({ t: 'start' });
+    expect(players[1]!.last('start')!.names).toEqual(['Eric', 'P2']);
+  });
+
   test('every player steps the same world as the server, tick for tick', () => {
     const { lobby, players } = room(3);
     players[0]!.send({ t: 'start' });
@@ -225,12 +241,20 @@ describe('co-op server: inputs between ticks', () => {
   test('a burst is squashed without losing a press', () => {
     const q = new InputQueue();
     q.push({ y: 0, p: 0, cmd: 'hands' });
-    for (let i = 1; i <= 6; i++) q.push({ y: i, p: 0, ...(i === 2 ? { f: 1 as const } : {}) });
+    const n = InputQueue.MAX + 2;
+    for (let i = 1; i <= n; i++) q.push({ y: i, p: 0, ...(i === 2 ? { f: 1 as const } : {}) });
     expect(q.size).toBe(InputQueue.MAX);
-    const all = [q.take(), q.take(), q.take(), q.take()];
+    const all = Array.from({ length: InputQueue.MAX }, () => q.take());
     expect(all.some((w) => w.cmd === 'hands')).toBe(true);
     expect(all.filter((w) => w.f).length).toBe(1);
-    expect(all.at(-1)!.y).toBe(6);
+    expect(all.at(-1)!.y).toBe(n);
+  });
+
+  test('a short burst after a hiccup is kept whole, so no movement is lost (rubberbanding)', () => {
+    const q = new InputQueue();
+    for (let i = 1; i <= 8; i++) q.push({ y: i, p: 0, mz: -1 });
+    expect(q.size).toBe(8);
+    expect(Array.from({ length: 8 }, () => q.take().y)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 
   test('a co-op Patrol Shift: everyone steps the same shift, into a call and out again', () => {
