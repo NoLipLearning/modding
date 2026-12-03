@@ -16,8 +16,23 @@
  },
  {
   "voice": "civilian",
+  "key": "best-night-at-the-anchor-ever-deaa29",
+  "text": "Best night at the Anchor ever."
+ },
+ {
+  "voice": "civilian",
+  "key": "can-you-just-make-him-leave-c02f87",
+  "text": "Can you just make him leave for tonight?"
+ },
+ {
+  "voice": "civilian",
   "key": "did-you-see-that-726c33",
   "text": "Did you see that?!"
+ },
+ {
+  "voice": "civilian",
+  "key": "do-i-still-have-to-pay-8217e7",
+  "text": "Do I still have to pay for this?"
  },
  {
   "voice": "civilian",
@@ -41,8 +56,48 @@
  },
  {
   "voice": "civilian",
+  "key": "he-broke-my-nose-arrest-him-5c4a6d",
+  "text": "He broke my nose! Arrest him!"
+ },
+ {
+  "voice": "civilian",
+  "key": "he-didnt-mean-it-he-didnt-bcf402",
+  "text": "He didn't mean it. He didn't mean it."
+ },
+ {
+  "voice": "civilian",
+  "key": "he-does-this-every-week-414b17",
+  "text": "He does this every week."
+ },
+ {
+  "voice": "civilian",
+  "key": "he-just-snapped-d4f6a7",
+  "text": "He just snapped!"
+ },
+ {
+  "voice": "civilian",
+  "key": "he-pointed-it-right-at-me-f2677c",
+  "text": "He pointed it right at me!"
+ },
+ {
+  "voice": "civilian",
   "key": "help-somebody-help-bc04c6",
   "text": "Help! Somebody help!"
+ },
+ {
+  "voice": "civilian",
+  "key": "hes-been-sitting-there-for-twenty-57649a",
+  "text": "He's been sitting there for twenty minutes."
+ },
+ {
+  "voice": "civilian",
+  "key": "hes-got-the-gun-in-his-5c1e92",
+  "text": "He's got the gun in his nightstand."
+ },
+ {
+  "voice": "civilian",
+  "key": "hes-in-the-back-bedroom-062b6f",
+  "text": "He's in the back bedroom."
  },
  {
   "voice": "civilian",
@@ -56,6 +111,11 @@
  },
  {
   "voice": "civilian",
+  "key": "i-already-called-you-guys-twice-287b9f",
+  "text": "I already called you guys twice this month."
+ },
+ {
+  "voice": "civilian",
   "key": "i-cant-be-here-972a20",
   "text": "I can't be here."
  },
@@ -66,8 +126,48 @@
  },
  {
   "voice": "civilian",
+  "key": "i-didnt-touch-him-first-ce633e",
+  "text": "I didn't touch him first!"
+ },
+ {
+  "voice": "civilian",
+  "key": "i-heard-something-smash-in-there-2b8365",
+  "text": "I heard something smash in there."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-just-came-in-for-milk-1c736a",
+  "text": "I just came in for milk."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-just-want-to-go-home-ce0717",
+  "text": "I just want to go home!"
+ },
+ {
+  "voice": "civilian",
   "key": "i-live-here-im-not-leaving-ea66c2",
   "text": "I live here! I'm not leaving!"
+ },
+ {
+  "voice": "civilian",
+  "key": "i-make-eleven-dollars-an-hour-a2f07d",
+  "text": "I make eleven dollars an hour for this."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-think-hes-got-a-blade-a48951",
+  "text": "I think he's got a blade."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-told-jen-this-bar-was-82fdfc",
+  "text": "I told Jen this bar was a bad idea."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-want-both-of-them-out-53e89a",
+  "text": "I want both of them out of my bar."
  },
  {
   "voice": "civilian",
@@ -96,6 +196,16 @@
  },
  {
   "voice": "civilian",
+  "key": "im-okay-im-okay-c6bcd6",
+  "text": "I'm okay. I'm okay."
+ },
+ {
+  "voice": "civilian",
+  "key": "im-recording-in-case-he-says-c68b5a",
+  "text": "I'm recording, in case he says it didn't happen."
+ },
+ {
+  "voice": "civilian",
   "key": "im-recording-this-2b4398",
   "text": "I'm recording this."
  },
@@ -111,8 +221,38 @@
  },
  {
   "voice": "civilian",
+  "key": "im-the-one-who-called-third-c5f5f4",
+  "text": "I'm the one who called. Third time this year."
+ },
+ {
+  "voice": "civilian",
+  "key": "is-he-going-to-be-okay-dec4f4",
+  "text": "Is he going to be okay?"
+ },
+ {
+  "voice": "civilian",
+  "key": "is-he-gone-is-he-gone-ec78c0",
+  "text": "Is he gone? Is he gone?"
+ },
+ {
+  "voice": "civilian",
+  "key": "is-he-gonna-do-it-again-8b9ffb",
+  "text": "Is he gonna do it again?"
+ },
+ {
+  "voice": "civilian",
   "key": "is-he-gonna-hurt-somebody-8b3e17",
   "text": "Is he gonna hurt somebody?"
+ },
+ {
+  "voice": "civilian",
+  "key": "is-this-a-robbery-should-i-51cb09",
+  "text": "Is this a robbery? Should I get down?"
+ },
+ {
+  "voice": "civilian",
+  "key": "ive-got-it-all-on-the-541851",
+  "text": "I've got it all on the camera behind the bar."
  },
  {
   "voice": "civilian",
@@ -123,6 +263,26 @@
   "voice": "civilian",
   "key": "ive-had-a-few-okay-but-6939c2",
   "text": "I've had a few, okay? But I live here too."
+ },
+ {
+  "voice": "civilian",
+  "key": "ive-seen-him-in-here-before-b7eb6b",
+  "text": "I've seen him in here before."
+ },
+ {
+  "voice": "civilian",
+  "key": "just-get-my-stuff-back-please-1a7ed3",
+  "text": "Just get my stuff back, please."
+ },
+ {
+  "voice": "civilian",
+  "key": "let-me-at-him-man-179584",
+  "text": "Let me at him, man!"
+ },
+ {
+  "voice": "civilian",
+  "key": "look-at-my-face-look-at-0cad8c",
+  "text": "Look at my face, look at it!"
  },
  {
   "voice": "civilian",
@@ -146,6 +306,11 @@
  },
  {
   "voice": "civilian",
+  "key": "oh-my-god-his-face-6a495f",
+  "text": "Oh my God, his face!"
+ },
+ {
+  "voice": "civilian",
   "key": "okay-coming-f8ccdb",
   "text": "Okay, coming."
  },
@@ -156,13 +321,63 @@
  },
  {
   "voice": "civilian",
+  "key": "okay-okay-enough-4066f7",
+  "text": "Okay! Okay! Enough!"
+ },
+ {
+  "voice": "civilian",
   "key": "please-4dd58d",
   "text": "Please!"
  },
  {
   "voice": "civilian",
+  "key": "please-dont-arrest-him-please-1d2bbd",
+  "text": "Please don't arrest him. Please."
+ },
+ {
+  "voice": "civilian",
+  "key": "please-dont-hurt-him-hes-not-69d683",
+  "text": "Please don't hurt him. He's not himself."
+ },
+ {
+  "voice": "civilian",
   "key": "please-just-help-her-7a46c2",
   "text": "Please, just help her."
+ },
+ {
+  "voice": "civilian",
+  "key": "somebody-get-that-guy-an-ambulance-2f05ac",
+  "text": "Somebody get that guy an ambulance!"
+ },
+ {
+  "voice": "civilian",
+  "key": "thats-him-in-the-grey-hoodie-5cfca5",
+  "text": "That's him, in the grey hoodie!"
+ },
+ {
+  "voice": "civilian",
+  "key": "the-front-doors-locked-the-side-018eb0",
+  "text": "The front door's locked, the side door might be open."
+ },
+ {
+  "voice": "civilian",
+  "key": "the-one-in-the-black-shirt-b52ea0",
+  "text": "The one in the black shirt grabbed the bottle."
+ },
+ {
+  "voice": "civilian",
+  "key": "the-registers-open-just-take-it-538286",
+  "text": "The register's open, just take it! Not you. Him."
+ },
+ {
+  "voice": "civilian",
+  "key": "they-do-this-every-weekend-i-307716",
+  "text": "They do this every weekend. I have work in the morning."
+ },
+ {
+  "voice": "civilian",
+  "key": "this-is-going-on-my-story-0cd1cd",
+  "text": "This is going on my story."
  },
  {
   "voice": "civilian",
@@ -201,18 +416,78 @@
  },
  {
   "voice": "dispatch",
-  "key": "all-units-shots-fired-route-9-0fc15b",
-  "text": "All units, shots fired, Route 9. Units responding code three."
+  "key": "all-units-shots-fired-1180-park-f51ad6",
+  "text": "All units, shots fired, 1180 Park Lane. Units responding code three."
  },
  {
   "voice": "dispatch",
-  "key": "copy-unit-12-e-m-s-a3b501",
-  "text": "Copy, Unit 12. E.M.S. is en route to your location."
+  "key": "all-units-shots-fired-harbor-plaza-2dd945",
+  "text": "All units, shots fired, Harbor Plaza, 220 Main St. Units responding code three."
  },
  {
   "voice": "dispatch",
-  "key": "copy-unit-12-unit-14-is-6b5fda",
-  "text": "Copy, Unit 12. Unit 14 is en route to you, two minutes out."
+  "key": "all-units-shots-fired-millbrook-park-49dca5",
+  "text": "All units, shots fired, Millbrook Park. Units responding code three."
+ },
+ {
+  "voice": "dispatch",
+  "key": "all-units-shots-fired-quik-fuel-b7cbfd",
+  "text": "All units, shots fired, Quik Fuel on Alder Street. Units responding code three."
+ },
+ {
+  "voice": "dispatch",
+  "key": "copy-unit-12-medic-7-has-007f82",
+  "text": "Copy, Unit 12. Medic 7 has cleared. Starting another unit."
+ },
+ {
+  "voice": "dispatch",
+  "key": "copy-unit-12-medic-7-is-1de280",
+  "text": "Copy, Unit 12. Medic 7 is still en route, about 20 seconds out."
+ },
+ {
+  "voice": "dispatch",
+  "key": "copy-unit-12-medic-7-is-34850d",
+  "text": "Copy, Unit 12. Medic 7 is still en route, about 35 seconds out."
+ },
+ {
+  "voice": "dispatch",
+  "key": "copy-unit-12-medic-7-is-414bc5",
+  "text": "Copy, Unit 12. Medic 7 is still en route, about 10 seconds out."
+ },
+ {
+  "voice": "dispatch",
+  "key": "copy-unit-12-medic-7-is-7e2b49",
+  "text": "Copy, Unit 12. Medic 7 is en route to you, about forty-five seconds out."
+ },
+ {
+  "voice": "dispatch",
+  "key": "copy-unit-12-medic-7-is-a07b0b",
+  "text": "Copy, Unit 12. Medic 7 is still en route, about 15 seconds out."
+ },
+ {
+  "voice": "dispatch",
+  "key": "copy-unit-12-medic-7-is-ba58ac",
+  "text": "Copy, Unit 12. Medic 7 is still en route, about 40 seconds out."
+ },
+ {
+  "voice": "dispatch",
+  "key": "copy-unit-12-unit-14-is-02e264",
+  "text": "Copy, Unit 12. Unit 14 is still en route, about 5 seconds out."
+ },
+ {
+  "voice": "dispatch",
+  "key": "copy-unit-12-unit-14-is-1751c9",
+  "text": "Copy, Unit 12. Unit 14 is en route to you, about twenty seconds out."
+ },
+ {
+  "voice": "dispatch",
+  "key": "copy-unit-12-unit-14-is-379457",
+  "text": "Copy, Unit 12. Unit 14 is still en route, about 15 seconds out."
+ },
+ {
+  "voice": "dispatch",
+  "key": "copy-unit-12-unit-14-is-d86511",
+  "text": "Copy, Unit 12. Unit 14 is still en route, about 10 seconds out."
  },
  {
   "voice": "dispatch",
@@ -221,13 +496,48 @@
  },
  {
   "voice": "dispatch",
+  "key": "unit-12-barricaded-man-at-1180-87ce9d",
+  "text": "Unit 12, barricaded man at 1180 Park Lane. Can you take it?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-barricaded-subject-at-1180-9b0809",
+  "text": "Unit 12, barricaded subject at 1180 Park Lane. Male, forty-one, threatened his sister and locked himself in. He owns a handgun. Sister is waiting out front."
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-12-caller-in-3c-reports-8bb523",
   "text": "Unit 12, caller in 3C reports a male and female shouting in 3B, something breaking. Resident is Troy Becker. Two prior calls to that unit."
  },
  {
   "voice": "dispatch",
+  "key": "unit-12-check-on-a-man-815f68",
+  "text": "Unit 12, check on a man at Millbrook Park, Oak St. Caller says he's crying by the path and holding something sharp. He may be the missing person from last night, Daniel, thirty-four."
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-12-confirm-shots-fired-all-74df32",
   "text": "Unit 12, confirm, shots fired? All units stand by."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-copy-foot-pursuit-southbound-902b28",
+  "text": "Unit 12, copy, foot pursuit southbound on Main. Units are heading your way."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-copy-he-ran-north-d4327e",
+  "text": "Unit 12, copy, he ran north out of the park. We'll get units looking. His family has been told."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-copy-he-ran-out-a82108",
+  "text": "Unit 12, copy, he ran out the back of the bar into the alley. Unit 14 will check the lot."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-copy-he-ran-south-abc9e3",
+  "text": "Unit 12, copy, he ran south on Main with the backpack. Units will keep an eye out."
  },
  {
   "voice": "dispatch",
@@ -246,6 +556,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "unit-12-copy-the-lookout-got-39c4cd",
+  "text": "Unit 12, copy, the lookout got away on foot. Units will keep an eye out."
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-12-do-you-copy-ab7af7",
   "text": "Unit 12, do you copy?"
  },
@@ -256,23 +571,68 @@
  },
  {
   "voice": "dispatch",
-  "key": "unit-12-domestic-disturbance-at-310-0e05f9",
-  "text": "Unit 12, domestic disturbance at 310 Main St. Can you take it?"
- },
- {
-  "voice": "dispatch",
   "key": "unit-12-domestic-disturbance-at-58-300801",
   "text": "Unit 12, domestic disturbance at 58 Birch Ave. Can you take it?"
  },
  {
   "voice": "dispatch",
-  "key": "unit-12-e-m-s-is-0dbbca",
-  "text": "Unit 12, E.M.S. is six minutes out to 12 Alder Court. Stay with him."
+  "key": "unit-12-e-m-s-is-a88b56",
+  "text": "Unit 12, E.M.S. is responding to 310 Main St. Stay with him."
  },
  {
   "voice": "dispatch",
-  "key": "unit-12-e-m-s-is-7bc158",
-  "text": "Unit 12, E.M.S. is five minutes out to Main St near Oak St. Keep checking his breathing."
+  "key": "unit-12-e-m-s-is-a940ab",
+  "text": "Unit 12, E.M.S. is responding to Main St near Cedar St. Keep checking his breathing."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-e-m-s-is-ac84cf",
+  "text": "Unit 12, E.M.S. is responding to Birch Ave near 5th St. Keep checking his breathing."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-e-m-s-is-b7fc72",
+  "text": "Unit 12, E.M.S. is responding to Main St near Oak St. Keep checking his breathing."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-e-m-s-is-e64f8e",
+  "text": "Unit 12, E.M.S. is responding to 58 Birch Ave. Stay with him."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-e-m-s-is-ef4dbc",
+  "text": "Unit 12, E.M.S. is responding to 12 Alder Court. Stay with him."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-fight-at-the-anchor-007711",
+  "text": "Unit 12, fight at the anchor bar at The Anchor, 216 Main St. Can you take it?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-fight-in-progress-at-3e7b67",
+  "text": "Unit 12, fight in progress at The Anchor, 216 Main St. Two males, one bleeding from the face. The bartender says one of them picked up a bottle."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-his-sister-says-he-9eaca4",
+  "text": "Unit 12, his sister says he has never been violent. He likes to be called Danny."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-medic-7-is-on-b0fe62",
+  "text": "Unit 12, Medic 7 is on scene with you."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-medic-7-is-staging-18c44b",
+  "text": "Unit 12, Medic 7 is staging nearby. Advise when the scene is secure."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-parked-car-at-birch-4ad5b7",
+  "text": "Unit 12, parked car at Birch Ave near 5th St, engine running, driver slumped over the wheel. Caller couldn't wake him. Check his welfare."
  },
  {
   "voice": "dispatch",
@@ -281,13 +641,38 @@
  },
  {
   "voice": "dispatch",
+  "key": "unit-12-parked-car-at-main-5baa33",
+  "text": "Unit 12, parked car at Main St near Cedar St, engine running, driver slumped over the wheel. Caller couldn't wake him. Check his welfare."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-person-in-crisis-at-61b873",
+  "text": "Unit 12, person in crisis at Millbrook Park, Oak St. Can you take it?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-plate-comes-back-clean-36d842",
+  "text": "Unit 12, plate comes back clean. No warrants."
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-12-plate-returns-to-a-49d51e",
   "text": "Unit 12, plate returns to a gray sedan, registered owner Marcus Hale. Warrant confirmed."
  },
  {
   "voice": "dispatch",
-  "key": "unit-12-slumped-driver-at-main-673a25",
-  "text": "Unit 12, slumped driver at Main St near Oak St. Can you take it?"
+  "key": "unit-12-shoplifter-at-harbor-plaza-de33d7",
+  "text": "Unit 12, shoplifter at Harbor Plaza, 220 Main St. Can you take it?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-shoplifting-in-progress-at-12ac10",
+  "text": "Unit 12, shoplifting in progress at Harbor Plaza, 220 Main St, the corner store. White backpack, grey hoodie. Clerk says he's still inside."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-sister-says-he-is-6580af",
+  "text": "Unit 12, sister says he is in the back bedroom. No one else is inside."
  },
  {
   "voice": "dispatch",
@@ -296,18 +681,28 @@
  },
  {
   "voice": "dispatch",
+  "key": "unit-12-the-clerk-says-he-a6fb36",
+  "text": "Unit 12, the clerk says he is getting agitated. Use caution."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-the-crisis-counselor-is-b7fcc1",
+  "text": "Unit 12, the crisis counselor is five minutes out."
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-12-traffic-stop-at-birch-1fb388",
   "text": "Unit 12, traffic stop at Birch Ave near 5th St. Can you take it?"
  },
  {
   "voice": "dispatch",
-  "key": "unit-12-traffic-stop-at-main-32c539",
-  "text": "Unit 12, traffic stop at Main St near Cedar St. Can you take it?"
+  "key": "unit-12-traffic-stop-at-main-a42f91",
+  "text": "Unit 12, traffic stop at Main St near Oak St. Can you take it?"
  },
  {
   "voice": "dispatch",
-  "key": "unit-12-traffic-stop-at-main-a42f91",
-  "text": "Unit 12, traffic stop at Main St near Oak St. Can you take it?"
+  "key": "unit-12-unit-14-is-on-8b0ad9",
+  "text": "Unit 12, Unit 14 is on scene with you."
  },
  {
   "voice": "dispatch",
@@ -326,6 +721,16 @@
  },
  {
   "voice": "dispatch",
+  "key": "unit-12-welfare-check-at-310-3822a4",
+  "text": "Unit 12, welfare check at 310 Main St. A neighbor hasn't seen the elderly man in that apartment for two days. No answer when she knocked."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-welfare-check-at-58-26ddf6",
+  "text": "Unit 12, welfare check at 58 Birch Ave. A neighbor hasn't seen the elderly man in that apartment for two days. No answer when she knocked."
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-12-welfare-check-at-58-606e1b",
   "text": "Unit 12, welfare check at 58 Birch Ave. Can you take it?"
  },
@@ -336,13 +741,8 @@
  },
  {
   "voice": "dispatch",
-  "key": "unit-12-well-reassign-unit-14-314824",
-  "text": "Unit 12, we'll reassign. Unit 14, take the traffic stop at Main St South."
- },
- {
-  "voice": "dispatch",
-  "key": "unit-12-well-reassign-unit-14-553b4f",
-  "text": "Unit 12, we'll reassign. Unit 14, take the traffic stop at Main St North."
+  "key": "unit-12-well-reassign-unit-14-5aab56",
+  "text": "Unit 12, we'll reassign. Unit 14, take the domestic disturbance at Birch Flats."
  },
  {
   "voice": "dispatch",
@@ -353,6 +753,11 @@
   "voice": "dispatch",
   "key": "unit-12-well-reassign-unit-14-76794f",
   "text": "Unit 12, we'll reassign. Unit 14, take the slumped driver at Main St North."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-well-reassign-unit-14-b90f64",
+  "text": "Unit 12, we'll reassign. Unit 14, take the welfare check at Alder Court."
  },
  {
   "voice": "dispatch",
@@ -372,7 +777,12 @@
  {
   "voice": "dispatch",
   "key": "unit-14-is-en-route-to-417475",
-  "text": "Unit 14 is en route to back you. E.T.A. four minutes."
+  "text": "Unit 14 is en route to back you, E.T.A. four minutes."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-14-is-one-minute-out-342a21",
+  "text": "Unit 14 is one minute out."
  },
  {
   "voice": "dispatch",
@@ -386,8 +796,8 @@
  },
  {
   "voice": "dispatch",
-  "key": "unit-14-take-the-domestic-disturbance-213ecb",
-  "text": "Unit 14, take the domestic disturbance at 310 Main St."
+  "key": "unit-14-take-the-barricaded-man-d3fb5f",
+  "text": "Unit 14, take the barricaded man at 1180 Park Lane."
  },
  {
   "voice": "dispatch",
@@ -396,8 +806,18 @@
  },
  {
   "voice": "dispatch",
-  "key": "unit-14-take-the-domestic-disturbance-ec2b80",
-  "text": "Unit 14, take the domestic disturbance at 12 Alder Court."
+  "key": "unit-14-take-the-fight-at-e9ff21",
+  "text": "Unit 14, take the fight at the anchor bar at The Anchor, 216 Main St."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-14-take-the-person-in-29a1ad",
+  "text": "Unit 14, take the person in crisis at Millbrook Park, Oak St."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-14-take-the-shoplifter-at-8f85a5",
+  "text": "Unit 14, take the shoplifter at Harbor Plaza, 220 Main St."
  },
  {
   "voice": "dispatch",
@@ -406,8 +826,8 @@
  },
  {
   "voice": "dispatch",
-  "key": "unit-14-take-the-slumped-driver-a88069",
-  "text": "Unit 14, take the slumped driver at Main St near Oak St."
+  "key": "unit-14-take-the-traffic-stop-5b9752",
+  "text": "Unit 14, take the traffic stop at Main St near Oak St."
  },
  {
   "voice": "dispatch",
@@ -441,8 +861,23 @@
  },
  {
   "voice": "driver",
+  "key": "aah-3d45e1",
+  "text": "Aah!"
+ },
+ {
+  "voice": "driver",
   "key": "ah-dont-dont-do-that-e3a4c4",
   "text": "Ah! Don't... don't do that!"
+ },
+ {
+  "voice": "driver",
+  "key": "alright-alright-im-done-78b91d",
+  "text": "Alright... alright. I'm done."
+ },
+ {
+  "voice": "driver",
+  "key": "alright-can-i-call-somebody-first-3ac3db",
+  "text": "Alright. Can I call somebody first?"
  },
  {
   "voice": "driver",
@@ -451,8 +886,58 @@
  },
  {
   "voice": "driver",
+  "key": "alright-i-hear-you-damn-31f4bd",
+  "text": "Alright! I hear you! Damn!"
+ },
+ {
+  "voice": "driver",
+  "key": "alright-if-you-think-its-best-1e2723",
+  "text": "Alright. If you think it's best."
+ },
+ {
+  "voice": "driver",
+  "key": "alright-ill-go-cool-off-b0036d",
+  "text": "Alright. I'll go cool off."
+ },
+ {
+  "voice": "driver",
+  "key": "alright-ill-let-you-check-me-e7b0b6",
+  "text": "Alright. I'll let you check me."
+ },
+ {
+  "voice": "driver",
+  "key": "alright-ill-put-it-back-dont-60ca87",
+  "text": "Alright. I'll put it back. Don't arrest me."
+ },
+ {
+  "voice": "driver",
+  "key": "alright-ill-stand-right-here-f9359e",
+  "text": "Alright. I'll stand right here."
+ },
+ {
+  "voice": "driver",
+  "key": "alright-ill-stay-right-here-d7b409",
+  "text": "Alright. I'll stay right here."
+ },
+ {
+  "voice": "driver",
   "key": "alright-im-getting-down-2b1529",
   "text": "Alright! I'm getting down!"
+ },
+ {
+  "voice": "driver",
+  "key": "alright-im-sitting-down-09589e",
+  "text": "Alright. I'm sitting down."
+ },
+ {
+  "voice": "driver",
+  "key": "alright-im-still-here-ccc632",
+  "text": "Alright. I'm still here."
+ },
+ {
+  "voice": "driver",
+  "key": "alright-im-trying-f9a059",
+  "text": "Alright. I'm trying."
  },
  {
   "voice": "driver",
@@ -466,6 +951,31 @@
  },
  {
   "voice": "driver",
+  "key": "alright-what-do-you-need-8ce439",
+  "text": "Alright. What do you need?"
+ },
+ {
+  "voice": "driver",
+  "key": "alright-what-do-you-want-me-69a67f",
+  "text": "Alright... what do you want me to do?"
+ },
+ {
+  "voice": "driver",
+  "key": "are-you-crazy-not-in-here-1ad6a8",
+  "text": "Are you crazy? Not in here!"
+ },
+ {
+  "voice": "driver",
+  "key": "ask-the-bartender-he-saw-it-3fb3fc",
+  "text": "Ask the bartender, he saw it!"
+ },
+ {
+  "voice": "driver",
+  "key": "back-off-i-mean-it-dd9d75",
+  "text": "Back off, I mean it!"
+ },
+ {
+  "voice": "driver",
   "key": "back-up-back-up-3fb127",
   "text": "Back up! Back up!"
  },
@@ -476,13 +986,198 @@
  },
  {
   "voice": "driver",
+  "key": "can-i-just-go-home-2eaeb4",
+  "text": "Can I just go home?"
+ },
+ {
+  "voice": "driver",
+  "key": "can-we-do-this-outside-310340",
+  "text": "Can we do this outside?"
+ },
+ {
+  "voice": "driver",
+  "key": "can-we-do-this-tomorrow-50e1fa",
+  "text": "Can we do this tomorrow?"
+ },
+ {
+  "voice": "driver",
+  "key": "can-you-turn-that-light-off-b6e2ed",
+  "text": "Can you turn that light off?"
+ },
+ {
+  "voice": "driver",
+  "key": "come-on-get-up-im-not-ebf884",
+  "text": "Come on! Get up! I'm not done with you!"
+ },
+ {
+  "voice": "driver",
+  "key": "did-my-sister-send-you-cb6fe2",
+  "text": "Did my sister send you?"
+ },
+ {
+  "voice": "driver",
+  "key": "dont-come-any-closer-02f0ae",
+  "text": "Don't come any closer!"
+ },
+ {
+  "voice": "driver",
+  "key": "dont-do-it-man-d707f1",
+  "text": "Don't do it, man!"
+ },
+ {
+  "voice": "driver",
+  "key": "dont-film-me-please-b7b91b",
+  "text": "Don't film me. Please."
+ },
+ {
+  "voice": "driver",
+  "key": "dont-make-me-do-something-stupid-83d3be",
+  "text": "Don't make me do something stupid!"
+ },
+ {
+  "voice": "driver",
+  "key": "dont-move-im-just-b3cea2",
+  "text": "Don't move! I'm just—"
+ },
+ {
+  "voice": "driver",
+  "key": "dont-rush-me-please-bd7bb4",
+  "text": "Don't rush me, please."
+ },
+ {
+  "voice": "driver",
+  "key": "dont-shoot-i-was-sleeping-605f41",
+  "text": "Don't shoot! I was sleeping!"
+ },
+ {
+  "voice": "driver",
+  "key": "dont-tell-me-to-calm-down-b28ba0",
+  "text": "Don't tell me to calm down."
+ },
+ {
+  "voice": "driver",
   "key": "dont-touch-me-0de385",
   "text": "Don't touch me!"
  },
  {
   "voice": "driver",
+  "key": "dont-yell-at-me-i-didnt-074acb",
+  "text": "Don't yell at me, I didn't do nothing!"
+ },
+ {
+  "voice": "driver",
+  "key": "dont-yell-at-me-in-my-569b95",
+  "text": "Don't yell at me in my own place!"
+ },
+ {
+  "voice": "driver",
+  "key": "dont-yell-at-me-man-im-cc5ae9",
+  "text": "Don't yell at me, man. I'm hungry, not dangerous."
+ },
+ {
+  "voice": "driver",
+  "key": "easy-it-was-just-a-fistfight-3aa7da",
+  "text": "Easy! It was just a fistfight!"
+ },
+ {
+  "voice": "driver",
+  "key": "every-time-every-time-man-82dca8",
+  "text": "Every time. Every time, man."
+ },
+ {
+  "voice": "driver",
+  "key": "everybody-just-stay-back-370a1a",
+  "text": "Everybody just stay back!"
+ },
+ {
+  "voice": "driver",
+  "key": "everybody-keeps-telling-me-that-9aa3ea",
+  "text": "Everybody keeps telling me that."
+ },
+ {
+  "voice": "driver",
+  "key": "everybodys-filming-good-film-this-d78d30",
+  "text": "Everybody's filming. Good. Film this!"
+ },
+ {
+  "voice": "driver",
   "key": "everybodys-fine-you-need-to-leave-68e664",
   "text": "Everybody's fine! You need to leave!"
+ },
+ {
+  "voice": "driver",
+  "key": "everybodys-gonna-know-what-you-did-23e879",
+  "text": "Everybody's gonna know what you did here."
+ },
+ {
+  "voice": "driver",
+  "key": "everybodys-watching-great-0441b9",
+  "text": "Everybody's watching. Great."
+ },
+ {
+  "voice": "driver",
+  "key": "everybodys-watching-man-thanks-69e1bc",
+  "text": "Everybody's watching, man. Thanks."
+ },
+ {
+  "voice": "driver",
+  "key": "everyone-would-be-better-off-1d8762",
+  "text": "Everyone would be better off."
+ },
+ {
+  "voice": "driver",
+  "key": "fine-but-he-swung-first-b8e5b3",
+  "text": "Fine. But he swung first."
+ },
+ {
+  "voice": "driver",
+  "key": "fine-ill-pay-for-it-bedfec",
+  "text": "Fine. I'll pay for it."
+ },
+ {
+  "voice": "driver",
+  "key": "fine-im-calm-81fe55",
+  "text": "Fine, I'm calm."
+ },
+ {
+  "voice": "driver",
+  "key": "fine-im-sitting-down-d93c53",
+  "text": "Fine. I'm sitting down."
+ },
+ {
+  "voice": "driver",
+  "key": "fine-nobodys-yelling-now-0338e5",
+  "text": "Fine. Nobody's yelling now."
+ },
+ {
+  "voice": "driver",
+  "key": "fine-talk-to-her-shell-tell-668974",
+  "text": "Fine. Talk to her. She'll tell you."
+ },
+ {
+  "voice": "driver",
+  "key": "for-a-sandwich-are-you-serious-0f2a42",
+  "text": "For a sandwich?! Are you serious?"
+ },
+ {
+  "voice": "driver",
+  "key": "gasps-what-what-the-hell-what-423c3f",
+  "text": "*gasps* What... what the hell?! What did you do to me?"
+ },
+ {
+  "voice": "driver",
+  "key": "get-off-me-d4c69f",
+  "text": "Get off me!"
+ },
+ {
+  "voice": "driver",
+  "key": "get-off-me-man-48077e",
+  "text": "Get off me, man!"
+ },
+ {
+  "voice": "driver",
+  "key": "get-off-my-porch-304913",
+  "text": "Get off my porch!"
  },
  {
   "voice": "driver",
@@ -496,13 +1191,73 @@
  },
  {
   "voice": "driver",
+  "key": "get-out-of-my-face-man-9f91c7",
+  "text": "Get out of my face, man!"
+ },
+ {
+  "voice": "driver",
+  "key": "get-out-of-my-house-ab9c2c",
+  "text": "Get out of my house!"
+ },
+ {
+  "voice": "driver",
   "key": "get-that-gun-out-my-face-d0af77",
   "text": "Get that gun out my face and I'll talk!"
  },
  {
   "voice": "driver",
+  "key": "give-me-a-minute-just-a-432f93",
+  "text": "Give me a minute. Just a minute."
+ },
+ {
+  "voice": "driver",
+  "key": "give-me-a-moment-dear-a0ed53",
+  "text": "Give me a moment, dear."
+ },
+ {
+  "voice": "driver",
+  "key": "give-me-a-sec-im-getting-f8efac",
+  "text": "Give me a sec, I'm getting up."
+ },
+ {
+  "voice": "driver",
+  "key": "give-me-a-second-please-8ea38b",
+  "text": "Give me a second. Please."
+ },
+ {
+  "voice": "driver",
+  "key": "go-ahead-do-it-3630e9",
+  "text": "Go ahead. Do it."
+ },
+ {
+  "voice": "driver",
+  "key": "go-talk-to-him-not-me-000254",
+  "text": "Go talk to him, not me!"
+ },
+ {
+  "voice": "driver",
   "key": "hang-on-009a6d",
   "text": "Hang on!"
+ },
+ {
+  "voice": "driver",
+  "key": "he-spilled-my-drink-and-got-b6bf73",
+  "text": "He spilled my drink and got in my face!"
+ },
+ {
+  "voice": "driver",
+  "key": "he-started-it-ask-anybody-d2530b",
+  "text": "He started it! Ask anybody!"
+ },
+ {
+  "voice": "driver",
+  "key": "hes-lucky-you-showed-up-0188ae",
+  "text": "He's lucky you showed up."
+ },
+ {
+  "voice": "driver",
+  "key": "hey-hey-whoa-im-just-sitting-5aa2c3",
+  "text": "Hey! Hey, whoa! I'm just sitting here!"
  },
  {
   "voice": "driver",
@@ -516,8 +1271,23 @@
  },
  {
   "voice": "driver",
+  "key": "hold-on-my-keys-f9e0d7",
+  "text": "Hold on, my keys—"
+ },
+ {
+  "voice": "driver",
   "key": "hold-on-my-phone-1923b7",
   "text": "Hold on, my phone!"
+ },
+ {
+  "voice": "driver",
+  "key": "hold-on-my-phone-fell-713832",
+  "text": "Hold on, my phone fell!"
+ },
+ {
+  "voice": "driver",
+  "key": "hold-on-my-receipts-in-here-7e3b96",
+  "text": "Hold on, my receipt's in here."
  },
  {
   "voice": "driver",
@@ -531,8 +1301,23 @@
  },
  {
   "voice": "driver",
+  "key": "hold-up-my-phones-buzzing-db7750",
+  "text": "Hold up, my phone's buzzing."
+ },
+ {
+  "voice": "driver",
+  "key": "how-long-is-this-gonna-take-e100fa",
+  "text": "How long is this gonna take?"
+ },
+ {
+  "voice": "driver",
   "key": "huh-wha-whats-going-on-090d92",
   "text": "Huh? Wha... what's going on?"
+ },
+ {
+  "voice": "driver",
+  "key": "i-aint-giving-you-my-bag-3a57bc",
+  "text": "I ain't giving you my bag."
  },
  {
   "voice": "driver",
@@ -551,8 +1336,53 @@
  },
  {
   "voice": "driver",
+  "key": "i-aint-going-nowhere-till-you-e90528",
+  "text": "I ain't going nowhere till you tell me why."
+ },
+ {
+  "voice": "driver",
+  "key": "i-can-hear-you-fine-from-ac94be",
+  "text": "I can hear you fine from in here."
+ },
+ {
+  "voice": "driver",
+  "key": "i-can-hear-you-fine-man-9a253d",
+  "text": "I can hear you fine, man!"
+ },
+ {
+  "voice": "driver",
+  "key": "i-cant-do-this-anymore-df960b",
+  "text": "I can't do this anymore."
+ },
+ {
+  "voice": "driver",
   "key": "i-cant-do-this-man-i-e51d67",
   "text": "I can't do this, man! I can't!"
+ },
+ {
+  "voice": "driver",
+  "key": "i-cant-get-up-my-hip-ef43c9",
+  "text": "I can't get up. My hip..."
+ },
+ {
+  "voice": "driver",
+  "key": "i-cant-move-i-cant-ce55e2",
+  "text": "I can't move. I can't..."
+ },
+ {
+  "voice": "driver",
+  "key": "i-cant-think-when-you-yell-b90098",
+  "text": "I can't think when you yell."
+ },
+ {
+  "voice": "driver",
+  "key": "i-cant-think-with-you-screaming-1afd22",
+  "text": "I can't think with you screaming!"
+ },
+ {
+  "voice": "driver",
+  "key": "i-didnt-come-here-for-this-2fe795",
+  "text": "I didn't come here for this!"
  },
  {
   "voice": "driver",
@@ -561,8 +1391,73 @@
  },
  {
   "voice": "driver",
+  "key": "i-didnt-mean-for-it-to-0339ed",
+  "text": "I didn't mean for it to get like this."
+ },
+ {
+  "voice": "driver",
+  "key": "i-didnt-steal-nothing-87c3ab",
+  "text": "I didn't steal nothing!"
+ },
+ {
+  "voice": "driver",
+  "key": "i-didnt-take-nothing-man-36eed0",
+  "text": "I didn't take nothing, man."
+ },
+ {
+  "voice": "driver",
+  "key": "i-dont-gotta-get-out-for-c3d470",
+  "text": "I don't gotta get out for a ticket."
+ },
+ {
+  "voice": "driver",
+  "key": "i-dont-need-an-ambulance-45e95d",
+  "text": "I don't need an ambulance."
+ },
+ {
+  "voice": "driver",
+  "key": "i-dont-need-anyone-fussing-over-3b2649",
+  "text": "I don't need anyone fussing over me."
+ },
+ {
+  "voice": "driver",
+  "key": "i-dont-want-to-be-a-7e554e",
+  "text": "I don't want to be a bother."
+ },
+ {
+  "voice": "driver",
+  "key": "i-got-money-look-4919ae",
+  "text": "I got money! Look!"
+ },
+ {
+  "voice": "driver",
   "key": "i-gotta-get-my-ff1b58",
   "text": "I gotta get my—"
+ },
+ {
+  "voice": "driver",
+  "key": "i-guess-i-shouldnt-be-driving-fd753a",
+  "text": "I guess I shouldn't be driving."
+ },
+ {
+  "voice": "driver",
+  "key": "i-hear-you-out-there-get-df62e4",
+  "text": "I hear you out there! Get off my porch!"
+ },
+ {
+  "voice": "driver",
+  "key": "i-just-needed-the-money-i-71d7bd",
+  "text": "I just needed the money. I wasn't gonna hurt anybody."
+ },
+ {
+  "voice": "driver",
+  "key": "i-just-want-to-be-left-a6b79d",
+  "text": "I just want to be left alone!"
+ },
+ {
+  "voice": "driver",
+  "key": "i-just-want-to-call-my-b7e585",
+  "text": "I just want to call my mom."
  },
  {
   "voice": "driver",
@@ -576,8 +1471,38 @@
  },
  {
   "voice": "driver",
+  "key": "i-must-look-a-mess-607aed",
+  "text": "I must look a mess."
+ },
+ {
+  "voice": "driver",
+  "key": "i-need-a-minute-881692",
+  "text": "I need a minute!"
+ },
+ {
+  "voice": "driver",
+  "key": "i-never-pointed-it-at-anyone-b683e0",
+  "text": "I never pointed it at anyone!"
+ },
+ {
+  "voice": "driver",
   "key": "i-only-had-a-couple-beers-7cc5fa",
   "text": "I only had... a couple beers."
+ },
+ {
+  "voice": "driver",
+  "key": "i-was-doing-the-speed-limit-8f5686",
+  "text": "I was doing the speed limit!"
+ },
+ {
+  "voice": "driver",
+  "key": "i-was-gonna-pay-for-it-7b0524",
+  "text": "I was gonna pay for it!"
+ },
+ {
+  "voice": "driver",
+  "key": "i-was-just-having-a-drink-a65a1c",
+  "text": "I was just having a drink!"
  },
  {
   "voice": "driver",
@@ -586,8 +1511,38 @@
  },
  {
   "voice": "driver",
+  "key": "i-wasnt-asleep-i-was-thinking-fcbc99",
+  "text": "I wasn't asleep. I was thinking."
+ },
+ {
+  "voice": "driver",
+  "key": "i-wasnt-passed-out-f63188",
+  "text": "I wasn't passed out."
+ },
+ {
+  "voice": "driver",
+  "key": "im-a-little-hard-of-hearing-ff954e",
+  "text": "I'm a little hard of hearing, but not that bad."
+ },
+ {
+  "voice": "driver",
+  "key": "im-alright-just-a-bit-shaky-d4ef6f",
+  "text": "I'm alright. Just a bit shaky."
+ },
+ {
+  "voice": "driver",
+  "key": "im-calling-my-lawyer-im-calling-e4e74e",
+  "text": "I'm calling my lawyer. I'm calling him right now."
+ },
+ {
+  "voice": "driver",
   "key": "im-calling-my-wife-a3ebee",
   "text": "I'm calling my wife!"
+ },
+ {
+  "voice": "driver",
+  "key": "im-calm-hes-the-problem-99c1c2",
+  "text": "I'm calm, he's the problem."
  },
  {
   "voice": "driver",
@@ -596,8 +1551,143 @@
  },
  {
   "voice": "driver",
+  "key": "im-calm-look-im-calm-d5a00e",
+  "text": "I'm calm. Look, I'm calm."
+ },
+ {
+  "voice": "driver",
+  "key": "im-calm-shes-the-one-yelling-69844b",
+  "text": "I'm calm. She's the one yelling."
+ },
+ {
+  "voice": "driver",
+  "key": "im-calm-youre-the-one-with-ed1389",
+  "text": "I'm calm. You're the one with the gun."
+ },
+ {
+  "voice": "driver",
   "key": "im-fine-im-fine-officer-4daa48",
   "text": "I'm fine. I'm fine, officer."
+ },
+ {
+  "voice": "driver",
+  "key": "im-fine-just-let-me-go-34de7b",
+  "text": "I'm fine. Just let me go home."
+ },
+ {
+  "voice": "driver",
+  "key": "im-fine-really-9e4e4c",
+  "text": "I'm fine. Really."
+ },
+ {
+  "voice": "driver",
+  "key": "im-fine-to-drive-really-ec8747",
+  "text": "I'm fine to drive. Really."
+ },
+ {
+  "voice": "driver",
+  "key": "im-getting-my-phone-c8f900",
+  "text": "I'm getting my phone!"
+ },
+ {
+  "voice": "driver",
+  "key": "im-going-live-everybodys-watching-43409b",
+  "text": "I'm going live. Everybody's watching."
+ },
+ {
+  "voice": "driver",
+  "key": "im-just-an-old-man-881244",
+  "text": "I'm just an old man!"
+ },
+ {
+  "voice": "driver",
+  "key": "im-just-getting-my-glasses-68f6fd",
+  "text": "I'm just... getting my glasses."
+ },
+ {
+  "voice": "driver",
+  "key": "im-just-tired-man-608a40",
+  "text": "I'm just tired, man."
+ },
+ {
+  "voice": "driver",
+  "key": "im-just-trying-to-get-home-ea18b9",
+  "text": "I'm just trying to get home."
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-coming-out-forget-it-7cb2f7",
+  "text": "I'm not coming out. Forget it."
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-coming-out-you-hear-9ffdac",
+  "text": "I'm not coming out! You hear me? I'm not coming out!"
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-done-with-him-0693bc",
+  "text": "I'm not done with him!"
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-drunk-im-just-tired-9e0175",
+  "text": "I'm not drunk. I'm just tired."
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-going-anywhere-3d099d",
+  "text": "I'm not going anywhere!"
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-going-anywhere-hes-the-15ae21",
+  "text": "I'm not going anywhere. He's the one you want!"
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-going-back-im-not-86ee26",
+  "text": "I'm not going back. I'm not."
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-going-in-the-back-3cdca3",
+  "text": "I'm not going in the back room."
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-going-to-any-hospital-96e059",
+  "text": "I'm not going to any hospital."
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-hurting-anybody-1bbf2c",
+  "text": "I'm not hurting anybody!"
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-playing-09aa7c",
+  "text": "I'm not playing!"
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-reaching-im-not-reaching-a9bfce",
+  "text": "I'm not reaching, I'm not reaching!"
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-stepping-outside-a410cb",
+  "text": "I'm not stepping outside."
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-upset-im-just-tired-5d5617",
+  "text": "I'm not upset. I'm just tired."
+ },
+ {
+  "voice": "driver",
+  "key": "im-not-walking-anywhere-man-e178d1",
+  "text": "I'm not walking anywhere, man."
  },
  {
   "voice": "driver",
@@ -606,13 +1696,83 @@
  },
  {
   "voice": "driver",
+  "key": "im-so-tired-d8f82e",
+  "text": "I'm so tired."
+ },
+ {
+  "voice": "driver",
+  "key": "im-staying-in-here-9a5d17",
+  "text": "I'm staying in here."
+ },
+ {
+  "voice": "driver",
+  "key": "im-staying-right-here-thanks-08a135",
+  "text": "I'm staying right here, thanks."
+ },
+ {
+  "voice": "driver",
+  "key": "is-she-okay-tell-her-im-bd36da",
+  "text": "Is she okay? ...Tell her I'm sorry."
+ },
+ {
+  "voice": "driver",
+  "key": "is-somebody-there-69a223",
+  "text": "Is somebody there?"
+ },
+ {
+  "voice": "driver",
+  "key": "is-someone-watching-this-f5d899",
+  "text": "Is someone watching this?"
+ },
+ {
+  "voice": "driver",
+  "key": "is-that-a-camera-am-i-90fb25",
+  "text": "Is that a camera? Am I on television?"
+ },
+ {
+  "voice": "driver",
+  "key": "is-that-are-you-filming-me-418d85",
+  "text": "Is that... are you filming me?"
+ },
+ {
+  "voice": "driver",
+  "key": "is-that-camera-on-turn-it-87624a",
+  "text": "Is that camera on? Turn it off!"
+ },
+ {
+  "voice": "driver",
   "key": "is-that-you-danny-2a8446",
   "text": "Is that you, Danny?"
  },
  {
   "voice": "driver",
+  "key": "it-doesnt-matter-026d84",
+  "text": "It doesn't matter."
+ },
+ {
+  "voice": "driver",
+  "key": "its-a-private-matter-d86cab",
+  "text": "It's a private matter!"
+ },
+ {
+  "voice": "driver",
+  "key": "its-in-the-glovebox-81f16a",
+  "text": "It's in the glovebox!"
+ },
+ {
+  "voice": "driver",
+  "key": "its-just-food-man-just-food-e37269",
+  "text": "It's just food, man. Just food."
+ },
+ {
+  "voice": "driver",
   "key": "its-just-my-phone-its-just-a6f204",
   "text": "It's just my phone! It's just my phone!"
+ },
+ {
+  "voice": "driver",
+  "key": "its-just-my-phone-just-my-c4b416",
+  "text": "It's just my phone. Just my phone."
  },
  {
   "voice": "driver",
@@ -626,6 +1786,26 @@
  },
  {
   "voice": "driver",
+  "key": "its-two-in-the-morning-man-afc7ff",
+  "text": "It's two in the morning, man. Come on."
+ },
+ {
+  "voice": "driver",
+  "key": "ive-been-calling-for-help-a4b16c",
+  "text": "I've been calling for help."
+ },
+ {
+  "voice": "driver",
+  "key": "ive-got-nothing-to-say-to-a6856f",
+  "text": "I've got nothing to say to you!"
+ },
+ {
+  "voice": "driver",
+  "key": "ive-got-something-in-my-pocket-c4d00e",
+  "text": "I've got something in my pocket. Don't..."
+ },
+ {
+  "voice": "driver",
   "key": "just-give-me-my-ticket-man-2dd26a",
   "text": "Just give me my ticket, man."
  },
@@ -636,8 +1816,38 @@
  },
  {
   "voice": "driver",
+  "key": "just-leave-me-alone-please-3122a8",
+  "text": "Just leave me alone. Please."
+ },
+ {
+  "voice": "driver",
+  "key": "just-leave-please-7dc5cb",
+  "text": "Just leave! Please!"
+ },
+ {
+  "voice": "driver",
   "key": "just-let-me-e62c5b",
   "text": "Just let me—"
+ },
+ {
+  "voice": "driver",
+  "key": "just-let-me-sit-here-99459a",
+  "text": "Just let me sit here."
+ },
+ {
+  "voice": "driver",
+  "key": "let-me-find-my-glasses-976fc6",
+  "text": "Let me find my glasses."
+ },
+ {
+  "voice": "driver",
+  "key": "let-me-get-my-jacket-0c75bb",
+  "text": "Let me get my jacket."
+ },
+ {
+  "voice": "driver",
+  "key": "lower-your-voice-man-051d68",
+  "text": "Lower your voice, man."
  },
  {
   "voice": "driver",
@@ -646,13 +1856,68 @@
  },
  {
   "voice": "driver",
+  "key": "man-i-thought-that-got-cleared-73055d",
+  "text": "Man... I thought that got cleared up."
+ },
+ {
+  "voice": "driver",
+  "key": "man-this-is-messed-up-91121b",
+  "text": "Man, this is messed up."
+ },
+ {
+  "voice": "driver",
   "key": "mm-what-time-is-it-230caa",
   "text": "Mm. What time is it?"
  },
  {
   "voice": "driver",
+  "key": "mrs-park-next-door-thats-kind-320797",
+  "text": "Mrs. Park next door? That's kind of her."
+ },
+ {
+  "voice": "driver",
+  "key": "my-daughter-worries-too-much-e99d4d",
+  "text": "My daughter worries too much."
+ },
+ {
+  "voice": "driver",
+  "key": "my-friends-filming-this-ee0c6e",
+  "text": "My friend's filming this."
+ },
+ {
+  "voice": "driver",
+  "key": "my-grandson-does-that-with-his-5c4afe",
+  "text": "My grandson does that with his phone."
+ },
+ {
+  "voice": "driver",
   "key": "my-hip-i-fell-and-i-74a119",
   "text": "My hip. I fell, and I can't get up."
+ },
+ {
+  "voice": "driver",
+  "key": "my-keys-theyre-in-here-somewhere-326167",
+  "text": "My keys, they're in here somewhere."
+ },
+ {
+  "voice": "driver",
+  "key": "my-license-is-in-here-5da785",
+  "text": "My license is in here—"
+ },
+ {
+  "voice": "driver",
+  "key": "my-neighbors-are-watching-you-aa38a0",
+  "text": "My neighbors are watching you!"
+ },
+ {
+  "voice": "driver",
+  "key": "my-pills-are-on-the-table-ba184c",
+  "text": "My pills are on the table."
+ },
+ {
+  "voice": "driver",
+  "key": "my-wallet-man-my-wallet-947c7a",
+  "text": "My wallet, man, my wallet!"
  },
  {
   "voice": "driver",
@@ -666,8 +1931,18 @@
  },
  {
   "voice": "driver",
+  "key": "nah-man-i-aint-doing-this-0ee599",
+  "text": "Nah, man! I ain't doing this!"
+ },
+ {
+  "voice": "driver",
   "key": "no-man-nothing-i-swear-45c22c",
   "text": "No, man. Nothing. I swear."
+ },
+ {
+  "voice": "driver",
+  "key": "no-need-to-shout-dear-i-b97c79",
+  "text": "No need to shout, dear. I can hear you."
  },
  {
   "voice": "driver",
@@ -676,8 +1951,33 @@
  },
  {
   "voice": "driver",
+  "key": "nobody-asked-you-to-come-here-a2e3a4",
+  "text": "Nobody asked you to come here!"
+ },
+ {
+  "voice": "driver",
   "key": "nobody-called-you-671a12",
   "text": "Nobody called you!"
+ },
+ {
+  "voice": "driver",
+  "key": "nobodys-waiting-for-me-e9a0b2",
+  "text": "Nobody's waiting for me."
+ },
+ {
+  "voice": "driver",
+  "key": "not-till-you-tell-me-why-8cd3a7",
+  "text": "Not till you tell me why."
+ },
+ {
+  "voice": "driver",
+  "key": "not-without-a-warrant-fc443b",
+  "text": "Not without a warrant."
+ },
+ {
+  "voice": "driver",
+  "key": "oh-oh-my-please-dont-6e1b49",
+  "text": "Oh! Oh my. Please don't."
  },
  {
   "voice": "driver",
@@ -691,8 +1991,48 @@
  },
  {
   "voice": "driver",
+  "key": "okay-ill-come-to-the-door-af24f4",
+  "text": "Okay. I'll come to the door."
+ },
+ {
+  "voice": "driver",
+  "key": "okay-ill-step-out-f6842c",
+  "text": "Okay. I'll step out."
+ },
+ {
+  "voice": "driver",
+  "key": "okay-ill-talk-to-you-b3a0b7",
+  "text": "Okay. I'll talk to you."
+ },
+ {
+  "voice": "driver",
   "key": "okay-im-coming-back-d0f5d6",
   "text": "Okay, I'm coming back."
+ },
+ {
+  "voice": "driver",
+  "key": "okay-im-cool-im-cool-f8e87c",
+  "text": "Okay. I'm cool. I'm cool."
+ },
+ {
+  "voice": "driver",
+  "key": "okay-im-here-7f11ca",
+  "text": "Okay. I'm here."
+ },
+ {
+  "voice": "driver",
+  "key": "okay-im-listening-ef4a51",
+  "text": "Okay. I'm listening."
+ },
+ {
+  "voice": "driver",
+  "key": "okay-im-listening-im-listening-936eb1",
+  "text": "Okay. I'm listening. I'm listening."
+ },
+ {
+  "voice": "driver",
+  "key": "okay-im-not-running-107ad9",
+  "text": "Okay. I'm not running."
  },
  {
   "voice": "driver",
@@ -701,13 +2041,58 @@
  },
  {
   "voice": "driver",
+  "key": "okay-im-putting-it-down-5e0c73",
+  "text": "...Okay. I'm putting it down."
+ },
+ {
+  "voice": "driver",
+  "key": "okay-its-in-my-bag-ill-f5df9a",
+  "text": "Okay. It's in my bag. I'll show you."
+ },
+ {
+  "voice": "driver",
+  "key": "okay-maybe-i-can-talk-to-d99be9",
+  "text": "Okay. Maybe I can talk to someone."
+ },
+ {
+  "voice": "driver",
   "key": "okay-okay-301c36",
   "text": "Okay... okay."
  },
  {
   "voice": "driver",
+  "key": "okay-okay-i-hear-you-b240e6",
+  "text": "Okay... okay. I hear you."
+ },
+ {
+  "voice": "driver",
+  "key": "okay-okay-ill-put-it-down-92bfb8",
+  "text": "Okay. Okay, I'll put it down."
+ },
+ {
+  "voice": "driver",
+  "key": "okay-okay-ill-tell-you-what-35e10b",
+  "text": "Okay, okay. I'll tell you what happened."
+ },
+ {
+  "voice": "driver",
+  "key": "okay-okay-im-awake-67d5f6",
+  "text": "Okay! Okay! I'm awake!"
+ },
+ {
+  "voice": "driver",
+  "key": "okay-okay-im-breathing-6e7828",
+  "text": "Okay... okay. I'm breathing."
+ },
+ {
+  "voice": "driver",
   "key": "okay-okay-im-stopping-edab18",
   "text": "Okay! Okay! I'm stopping!"
+ },
+ {
+  "voice": "driver",
+  "key": "okay-okay-my-bad-94448d",
+  "text": "Okay. Okay. My bad."
  },
  {
   "voice": "driver",
@@ -721,8 +2106,48 @@
  },
  {
   "voice": "driver",
+  "key": "okay-okay-quit-shouting-ce6bf8",
+  "text": "Okay, okay, quit shouting."
+ },
+ {
+  "voice": "driver",
+  "key": "okay-okay-were-done-yelling-a4c5a9",
+  "text": "Okay. Okay. We're done yelling."
+ },
+ {
+  "voice": "driver",
+  "key": "okay-tell-me-what-to-do-2bbdda",
+  "text": "Okay. Tell me what to do."
+ },
+ {
+  "voice": "driver",
   "key": "okay-theyre-behind-my-back-cde709",
   "text": "Okay, they're behind my back."
+ },
+ {
+  "voice": "driver",
+  "key": "okay-what-you-need-c85d79",
+  "text": "Okay. What you need?"
+ },
+ {
+  "voice": "driver",
+  "key": "okay-you-can-call-them-8803bc",
+  "text": "Okay. You can call them."
+ },
+ {
+  "voice": "driver",
+  "key": "over-a-backpack-come-on-361a7a",
+  "text": "Over a backpack?! Come on!"
+ },
+ {
+  "voice": "driver",
+  "key": "over-a-traffic-stop-790999",
+  "text": "Over a traffic stop?!"
+ },
+ {
+  "voice": "driver",
+  "key": "ow-not-so-loud-please-02d723",
+  "text": "Ow... not so loud, please."
  },
  {
   "voice": "driver",
@@ -731,8 +2156,88 @@
  },
  {
   "voice": "driver",
+  "key": "please-dont-point-that-at-me-4a6621",
+  "text": "Please don't point that at me."
+ },
+ {
+  "voice": "driver",
+  "key": "please-dont-shout-bb3969",
+  "text": "Please don't shout."
+ },
+ {
+  "voice": "driver",
+  "key": "please-i-dont-have-anything-1f4de0",
+  "text": "Please! I don't have anything!"
+ },
+ {
+  "voice": "driver",
+  "key": "please-just-go-away-b7aee9",
+  "text": "Please, just go away."
+ },
+ {
+  "voice": "driver",
+  "key": "please-put-that-away-33669a",
+  "text": "Please, put that away."
+ },
+ {
+  "voice": "driver",
+  "key": "please-softer-1ba723",
+  "text": "Please, softer."
+ },
+ {
+  "voice": "driver",
+  "key": "put-it-away-man-nobodys-armed-6e6d59",
+  "text": "Put it away, man, nobody's armed!"
+ },
+ {
+  "voice": "driver",
+  "key": "put-that-away-it-was-just-b3d77c",
+  "text": "Put that away! It was just an argument!"
+ },
+ {
+  "voice": "driver",
+  "key": "put-that-away-please-2a8319",
+  "text": "Put that away! Please!"
+ },
+ {
+  "voice": "driver",
+  "key": "put-that-on-the-news-go-a9aede",
+  "text": "Put that on the news, go ahead."
+ },
+ {
+  "voice": "driver",
   "key": "put-the-gun-down-man-0e7a68",
   "text": "Put the gun down, man!"
+ },
+ {
+  "voice": "driver",
+  "key": "quit-shouting-0cacae",
+  "text": "Quit shouting!"
+ },
+ {
+  "voice": "driver",
+  "key": "quit-shouting-at-me-463e9e",
+  "text": "Quit shouting at me!"
+ },
+ {
+  "voice": "driver",
+  "key": "say-that-again-for-the-camera-aa33ec",
+  "text": "Say that again for the camera."
+ },
+ {
+  "voice": "driver",
+  "key": "she-doesnt-want-you-here-either-6f8c26",
+  "text": "She doesn't want you here either!"
+ },
+ {
+  "voice": "driver",
+  "key": "she-had-no-right-to-call-c12038",
+  "text": "She had no right to call you!"
+ },
+ {
+  "voice": "driver",
+  "key": "she-wants-me-to-come-home-9e6628",
+  "text": "She wants me to come home?"
  },
  {
   "voice": "driver",
@@ -741,8 +2246,133 @@
  },
  {
   "voice": "driver",
+  "key": "shes-lying-to-you-a7c6ef",
+  "text": "She's lying to you!"
+ },
+ {
+  "voice": "driver",
+  "key": "shes-twisting-everything-71551c",
+  "text": "She's twisting everything!"
+ },
+ {
+  "voice": "driver",
+  "key": "shes-worried-she-really-said-that-3529b6",
+  "text": "She's worried? ...She really said that?"
+ },
+ {
+  "voice": "driver",
+  "key": "slumped-over-i-guess-i-dozed-0cc300",
+  "text": "Slumped over? I guess I dozed off."
+ },
+ {
+  "voice": "driver",
+  "key": "somebody-get-this-on-video-6a5487",
+  "text": "Somebody get this on video!"
+ },
+ {
+  "voice": "driver",
+  "key": "somebodys-always-calling-the-cops-on-e17f28",
+  "text": "Somebody's always calling the cops on us."
+ },
+ {
+  "voice": "driver",
+  "key": "sorry-officer-sorry-cb2636",
+  "text": "Sorry, officer. Sorry."
+ },
+ {
+  "voice": "driver",
+  "key": "stay-away-from-me-4f6a52",
+  "text": "Stay away from me!"
+ },
+ {
+  "voice": "driver",
+  "key": "stay-back-im-just-grabbing-something-d3fed2",
+  "text": "Stay back, I'm just grabbing something!"
+ },
+ {
+  "voice": "driver",
+  "key": "stay-down-7336c1",
+  "text": "Stay down!"
+ },
+ {
+  "voice": "driver",
+  "key": "stay-where-you-are-bc81ba",
+  "text": "Stay where you are!"
+ },
+ {
+  "voice": "driver",
+  "key": "stop-shouting-the-neighbors-can-hear-4b14fc",
+  "text": "Stop shouting, the neighbors can hear!"
+ },
+ {
+  "voice": "driver",
+  "key": "stop-yelling-at-me-872f7b",
+  "text": "Stop yelling at me!"
+ },
+ {
+  "voice": "driver",
+  "key": "stop-yelling-in-my-house-d1c1fa",
+  "text": "Stop yelling in my house!"
+ },
+ {
+  "voice": "driver",
+  "key": "talk-to-me-right-here-b049c2",
+  "text": "Talk to me right here."
+ },
+ {
+  "voice": "driver",
+  "key": "talking-wont-fix-anything-2fe15e",
+  "text": "Talking won't fix anything."
+ },
+ {
+  "voice": "driver",
+  "key": "thank-you-thank-you-for-coming-f51eee",
+  "text": "Thank you. Thank you for coming."
+ },
+ {
+  "voice": "driver",
+  "key": "that-guards-got-it-out-for-12e728",
+  "text": "That guard's got it out for me!"
+ },
+ {
+  "voice": "driver",
+  "key": "that-was-years-ago-872a64",
+  "text": "That was years ago!"
+ },
+ {
+  "voice": "driver",
+  "key": "that-wont-change-anything-fa99b7",
+  "text": "That won't change anything."
+ },
+ {
+  "voice": "driver",
+  "key": "thats-not-how-it-went-down-0253a6",
+  "text": "That's not how it went down!"
+ },
+ {
+  "voice": "driver",
+  "key": "thats-not-what-happened-dcc49d",
+  "text": "That's not what happened!"
+ },
+ {
+  "voice": "driver",
+  "key": "the-clerks-been-staring-at-me-222859",
+  "text": "The clerk's been staring at me since I walked in!"
+ },
+ {
+  "voice": "driver",
+  "key": "the-clerks-lying-037157",
+  "text": "The clerk's lying!"
+ },
+ {
+  "voice": "driver",
   "key": "then-stop-yelling-at-me-00eaaf",
   "text": "Then stop yelling at me!"
+ },
+ {
+  "voice": "driver",
+  "key": "they-dont-want-me-home-117308",
+  "text": "They don't want me home."
  },
  {
   "voice": "driver",
@@ -753,6 +2383,26 @@
   "voice": "driver",
   "key": "this-is-my-house-daf210",
   "text": "This is my house!"
+ },
+ {
+  "voice": "driver",
+  "key": "this-is-so-embarrassing-5495c2",
+  "text": "This is so embarrassing."
+ },
+ {
+  "voice": "driver",
+  "key": "two-days-has-it-been-that-65f35c",
+  "text": "Two days? Has it been that long?"
+ },
+ {
+  "voice": "driver",
+  "key": "wait-i-want-to-show-you-90fb1e",
+  "text": "Wait. I want to show you something."
+ },
+ {
+  "voice": "driver",
+  "key": "wait-its-just-my-wallet-d60d20",
+  "text": "Wait, it's just my wallet!"
  },
  {
   "voice": "driver",
@@ -781,6 +2431,11 @@
  },
  {
   "voice": "driver",
+  "key": "whatever-just-make-it-quick-5c811a",
+  "text": "Whatever. Just make it quick."
+ },
+ {
+  "voice": "driver",
   "key": "whatever-man-c1fbf5",
   "text": "Whatever, man."
  },
@@ -791,8 +2446,43 @@
  },
  {
   "voice": "driver",
+  "key": "whats-your-badge-number-d0eaaf",
+  "text": "What's your badge number?"
+ },
+ {
+  "voice": "driver",
+  "key": "where-am-i-4fe2ef",
+  "text": "Where am I?"
+ },
+ {
+  "voice": "driver",
+  "key": "whoa-chill-im-not-armed-3b43fa",
+  "text": "Whoa, chill! I'm not armed!"
+ },
+ {
+  "voice": "driver",
+  "key": "whoa-i-aint-got-nothing-b91c3d",
+  "text": "Whoa! I ain't got nothing!"
+ },
+ {
+  "voice": "driver",
+  "key": "whoa-nobody-needs-a-gun-in-748588",
+  "text": "Whoa! Nobody needs a gun in here!"
+ },
+ {
+  "voice": "driver",
+  "key": "whoa-put-that-down-dd286e",
+  "text": "Whoa! Put that down!"
+ },
+ {
+  "voice": "driver",
   "key": "whoa-what-the-im-up-im-a941a0",
   "text": "Whoa! What the... I'm up! I'm up!"
+ },
+ {
+  "voice": "driver",
+  "key": "whoa-whoa-you-gonna-shoot-me-2c85e9",
+  "text": "Whoa, whoa! You gonna shoot me over a fight?"
  },
  {
   "voice": "driver",
@@ -801,13 +2491,48 @@
  },
  {
   "voice": "driver",
+  "key": "why-are-you-even-here-1c3778",
+  "text": "Why are you even here?"
+ },
+ {
+  "voice": "driver",
+  "key": "why-are-you-on-me-go-21b935",
+  "text": "Why are you on me? Go catch real criminals."
+ },
+ {
+  "voice": "driver",
   "key": "why-are-you-stopping-me-man-3429d4",
   "text": "Why are you stopping me, man?"
  },
  {
   "voice": "driver",
+  "key": "why-are-you-yelling-my-head-664199",
+  "text": "Why are you yelling? My head..."
+ },
+ {
+  "voice": "driver",
+  "key": "why-cant-we-talk-right-here-577df3",
+  "text": "Why can't we talk right here?"
+ },
+ {
+  "voice": "driver",
+  "key": "why-does-anyone-care-now-de7d47",
+  "text": "Why does anyone care now?"
+ },
+ {
+  "voice": "driver",
   "key": "why-i-gotta-get-out-just-7020b6",
   "text": "Why I gotta get out? Just tell me what I did."
+ },
+ {
+  "voice": "driver",
+  "key": "why-is-it-always-me-725c3c",
+  "text": "Why is it always me?"
+ },
+ {
+  "voice": "driver",
+  "key": "why-me-go-get-him-98d78f",
+  "text": "Why me? Go get him!"
  },
  {
   "voice": "driver",
@@ -818,6 +2543,11 @@
   "voice": "driver",
   "key": "why-what-did-i-do-6ee319",
   "text": "Why? What did I do?"
+ },
+ {
+  "voice": "driver",
+  "key": "why-what-for-d7c56e",
+  "text": "Why? What for?"
  },
  {
   "voice": "driver",
@@ -836,8 +2566,38 @@
  },
  {
   "voice": "driver",
+  "key": "yeah-im-filming-this-say-hi-69b1b0",
+  "text": "Yeah, I'm filming this. Say hi."
+ },
+ {
+  "voice": "driver",
+  "key": "yeah-im-with-you-f01831",
+  "text": "Yeah. I'm with you."
+ },
+ {
+  "voice": "driver",
+  "key": "yeah-okay-im-done-fighting-b5c2b1",
+  "text": "Yeah, okay. I'm done fighting."
+ },
+ {
+  "voice": "driver",
   "key": "yeah-okay-its-in-my-wallet-4bb094",
   "text": "Yeah, okay. It's in my wallet."
+ },
+ {
+  "voice": "driver",
+  "key": "yeah-sure-whatever-65478c",
+  "text": "Yeah, sure. Whatever."
+ },
+ {
+  "voice": "driver",
+  "key": "yes-ill-be-fine-now-2b0586",
+  "text": "Yes. I'll be fine now."
+ },
+ {
+  "voice": "driver",
+  "key": "you-aint-taking-me-in-e2fe88",
+  "text": "You ain't taking me in!"
  },
  {
   "voice": "driver",
@@ -846,33 +2606,258 @@
  },
  {
   "voice": "driver",
+  "key": "you-cant-prove-nothing-c2702a",
+  "text": "You can't prove nothing."
+ },
+ {
+  "voice": "driver",
+  "key": "you-come-in-here-its-on-35c89e",
+  "text": "You come in here, it's on you!"
+ },
+ {
+  "voice": "driver",
+  "key": "you-dont-care-nobody-does-73c6cc",
+  "text": "You don't care. Nobody does."
+ },
+ {
+  "voice": "driver",
+  "key": "you-dont-get-it-5cca6c",
+  "text": "You don't get it."
+ },
+ {
+  "voice": "driver",
+  "key": "you-dont-gotta-scream-at-me-21b3d6",
+  "text": "You don't gotta scream at me!"
+ },
+ {
+  "voice": "driver",
+  "key": "you-dont-gotta-scream-man-81a33b",
+  "text": "You don't gotta scream, man!"
+ },
+ {
+  "voice": "driver",
+  "key": "you-dont-gotta-yell-man-430038",
+  "text": "You don't gotta yell, man."
+ },
+ {
+  "voice": "driver",
+  "key": "you-dont-know-what-happened-in-f6d0c5",
+  "text": "You don't know what happened in there!"
+ },
+ {
+  "voice": "driver",
+  "key": "you-dont-know-what-ive-been-f6dcca",
+  "text": "You don't know what I've been through!"
+ },
+ {
+  "voice": "driver",
+  "key": "you-dont-know-what-this-weeks-a08df5",
+  "text": "You don't know what this week's been like."
+ },
+ {
+  "voice": "driver",
+  "key": "you-dont-understand-96c452",
+  "text": "You don't understand."
+ },
+ {
+  "voice": "driver",
+  "key": "you-got-no-right-to-my-509d81",
+  "text": "You got no right to my bag."
+ },
+ {
+  "voice": "driver",
+  "key": "you-got-the-wrong-guy-7d20d6",
+  "text": "You got the wrong guy!"
+ },
+ {
+  "voice": "driver",
+  "key": "you-pulled-me-over-for-nothing-f5ee5f",
+  "text": "You pulled me over for nothing."
+ },
+ {
+  "voice": "driver",
+  "key": "you-saw-what-he-did-you-14630d",
+  "text": "You saw what he did? You saw it?"
+ },
+ {
+  "voice": "driver",
   "key": "you-see-this-im-recording-d6ed0d",
   "text": "You see this? I'm recording!"
  },
  {
-  "voice": "narrator",
-  "key": "harlow-county-police-department-critical-11aff5",
-  "text": "Harlow County Police Department. Critical incident briefing. On November 25th, at approximately 2:14 a.m., an officer conducted a traffic stop on a gray sedan on Route 9. Dispatch advised that the registered owner had an active warrant for aggravated assault. The following video was captured by the officer's body-worn camera. It contains graphic content."
+  "voice": "driver",
+  "key": "you-think-im-scared-of-you-fc511a",
+  "text": "You think I'm scared of you?"
+ },
+ {
+  "voice": "driver",
+  "key": "you-want-some-too-33b8cc",
+  "text": "You want some too?"
+ },
+ {
+  "voice": "driver",
+  "key": "you-want-to-see-here-38b5c0",
+  "text": "You want to see? Here!"
+ },
+ {
+  "voice": "driver",
+  "key": "youll-just-take-me-in-anyway-68bc65",
+  "text": "You'll just take me in anyway."
+ },
+ {
+  "voice": "driver",
+  "key": "youre-gonna-shoot-me-ade973",
+  "text": "You're gonna shoot me?!"
+ },
+ {
+  "voice": "driver",
+  "key": "youre-just-doing-your-job-e0e82d",
+  "text": "You're just doing your job."
+ },
+ {
+  "voice": "driver",
+  "key": "youre-making-this-worse-5d6b04",
+  "text": "You're making this worse!"
+ },
+ {
+  "voice": "driver",
+  "key": "youre-scaring-me-56cbdf",
+  "text": "You're scaring me."
+ },
+ {
+  "voice": "driver",
+  "key": "youre-taking-his-side-7371c3",
+  "text": "You're taking his side?"
+ },
+ {
+  "voice": "driver",
+  "key": "youre-very-kind-c2f02a",
+  "text": "You're very kind."
+ },
+ {
+  "voice": "driver",
+  "key": "youve-got-it-all-wrong-40b3be",
+  "text": "You've got it all wrong!"
+ },
+ {
+  "voice": "medic",
+  "key": "breathings-shallow-second-dose-of-narcan-17221a",
+  "text": "Breathing's shallow. Second dose of Narcan. Okay, he's coming round. Good luck with him."
+ },
+ {
+  "voice": "medic",
+  "key": "doors-locked-officer-can-you-get-785c7c",
+  "text": "Door's locked, officer. Can you get it open?"
+ },
+ {
+  "voice": "medic",
+  "key": "fire-rescue-ambulance-where-is-he-8351f8",
+  "text": "Fire rescue, ambulance. Where is he?"
+ },
+ {
+  "voice": "medic",
+  "key": "hes-fine-vitals-are-good-were-dc509a",
+  "text": "He's fine. Vitals are good. We're clearing."
+ },
+ {
+  "voice": "medic",
+  "key": "im-sorry-officer-theres-nothing-we-d03713",
+  "text": "I'm sorry, officer. There's nothing we can do. Calling it."
+ },
+ {
+  "voice": "medic",
+  "key": "medic-7-coming-through-who-are-824aaa",
+  "text": "Medic 7, coming through. Who are we here for?"
+ },
+ {
+  "voice": "medic",
+  "key": "medic-7-where-is-our-patient-9ebcac",
+  "text": "Medic 7. Where is our patient?"
+ },
+ {
+  "voice": "medic",
+  "key": "no-pulse-hes-gone-well-leave-848c2f",
+  "text": "No pulse. He's gone. We'll leave him for the coroner."
+ },
+ {
+  "voice": "medic",
+  "key": "nose-is-broken-but-youll-live-07fc0b",
+  "text": "Nose is broken, but you'll live. Ice and a lawyer, my friend."
+ },
+ {
+  "voice": "medic",
+  "key": "nothing-a-few-stitches-wont-fix-9b0c84",
+  "text": "Nothing a few stitches won't fix. You can make your own way to the E.R."
+ },
+ {
+  "voice": "medic",
+  "key": "officer-theres-nothing-wrong-with-this-f1a657",
+  "text": "Officer, there's nothing wrong with this guy. Next time call him a cab."
+ },
+ {
+  "voice": "medic",
+  "key": "okay-we-are-coming-in-8c8d31",
+  "text": "Okay, we are coming in."
+ },
+ {
+  "voice": "medic",
+  "key": "on-the-cot-on-three-one-6d2119",
+  "text": "On the cot. On three. One, two, three."
+ },
+ {
+  "voice": "medic",
+  "key": "sir-can-you-hear-me-okay-8d6cbf",
+  "text": "Sir, can you hear me? Okay. Pressure here. Good work, officer."
  },
  {
   "voice": "narrator",
-  "key": "harlow-county-police-department-critical-559918",
-  "text": "\"Harlow County Police Department. Critical incident briefing. ...\""
+  "key": "paid-leave-police-department-critical-in-0b2929",
+  "text": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 2:22 p.m., an officer responded to a report of shoplifting in progress at the Harbor Plaza corner store. The following video was captured by the officer's body-worn camera."
  },
  {
   "voice": "narrator",
-  "key": "harlow-county-police-department-critical-9dc624",
-  "text": "Harlow County Police Department. Critical incident briefing. On November 26th, at approximately 1:48 a.m., an officer responded to a report of a driver slumped over the wheel of a parked car with the engine running. The following video was captured by the officer's body-worn camera."
+  "key": "paid-leave-police-department-critical-in-3e19a4",
+  "text": "Paid Leave Police Department. Critical incident briefing. On November 27th, at approximately 6:48 a.m., an officer responded to Millbrook Park after a caller reported a man in distress holding a sharp object. The following video was captured by the officer's body-worn camera. It may contain disturbing content."
  },
  {
   "voice": "narrator",
-  "key": "harlow-county-police-department-critical-c7b6c7",
-  "text": "Harlow County Police Department. Critical incident briefing. On November 25th, at approximately 9:36 p.m., an officer responded to a welfare check at the Alder Court apartments. A neighbor had not seen the elderly resident of apartment 3B in two days. The following video was captured by the officer's body-worn camera."
+  "key": "paid-leave-police-department-critical-in-4ef439",
+  "text": "Paid Leave Police Department. Critical incident briefing. On November 25th, at approximately 2:14 a.m., an officer conducted a traffic stop on a gray sedan on Route 9. Dispatch advised that the registered owner had an active warrant for aggravated assault. The following video was captured by the officer's body-worn camera. It contains graphic content."
  },
  {
   "voice": "narrator",
-  "key": "harlow-county-police-department-critical-e486ce",
-  "text": "Harlow County Police Department. Critical incident briefing. On November 25th, at approximately 11:40 p.m., an officer responded to a report of a domestic disturbance at the Alder Court apartments, unit 3B. A neighbor reported shouting and the sound of something breaking. The following video was captured by the officer's body-worn camera. It contains graphic content."
+  "key": "paid-leave-police-department-critical-in-5600fa",
+  "text": "Paid Leave Police Department. Critical incident briefing. On November 25th, at approximately 11:40 p.m., an officer responded to a report of a domestic disturbance at the Alder Court apartments, unit 3B. A neighbor reported shouting and the sound of something breaking. The following video was captured by the officer's body-worn camera. It contains graphic content."
+ },
+ {
+  "voice": "narrator",
+  "key": "paid-leave-police-department-critical-in-5f29b6",
+  "text": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 11:05 p.m., an officer responded to a house on Park Lane after a woman reported that her brother had threatened her and barricaded himself inside with a handgun. The following video was captured by the officer's body-worn camera."
+ },
+ {
+  "voice": "narrator",
+  "key": "paid-leave-police-department-critical-in-6e20e2",
+  "text": "Paid Leave Police Department. Critical incident briefing. On November 28th, at approximately 1:12 a.m., an officer responded to a report of a fight in progress at The Anchor bar on Main Street. The following video was captured by the officer's body-worn camera. It contains graphic content."
+ },
+ {
+  "voice": "narrator",
+  "key": "paid-leave-police-department-critical-in-ad0bba",
+  "text": "Paid Leave Police Department. Critical incident briefing. On November 27th, at approximately 11:52 p.m., an officer responded to the Quik Fuel on Alder Street after the clerk reported a man showing a handgun at the counter. The following video was captured by the officer's body-worn camera. It may contain graphic content."
+ },
+ {
+  "voice": "narrator",
+  "key": "paid-leave-police-department-critical-in-b73aa1",
+  "text": "Paid Leave Police Department. Critical incident briefing. On November 25th, at approximately 9:36 p.m., an officer responded to a welfare check at the Alder Court apartments. A neighbor had not seen the elderly resident of apartment 3B in two days. The following video was captured by the officer's body-worn camera."
+ },
+ {
+  "voice": "narrator",
+  "key": "paid-leave-police-department-critical-in-d45a56",
+  "text": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 1:48 a.m., an officer responded to a report of a driver slumped over the wheel of a parked car with the engine running. The following video was captured by the officer's body-worn camera."
+ },
+ {
+  "voice": "officer",
+  "key": "back-bedroom-clear-38eb18",
+  "text": "Back bedroom clear!"
  },
  {
   "voice": "officer",
@@ -901,6 +2886,21 @@
  },
  {
   "voice": "officer",
+  "key": "danny-im-not-here-to-hurt-b90de3",
+  "text": "Danny, I'm not here to hurt you. Take a breath with me. Nobody is in trouble."
+ },
+ {
+  "voice": "officer",
+  "key": "dispatch-unit-12-one-in-custody-9c9c59",
+  "text": "Dispatch, Unit 12, one in custody."
+ },
+ {
+  "voice": "officer",
+  "key": "dispatch-unit-12-possible-overdose-hes-a50022",
+  "text": "Dispatch, Unit 12, possible overdose, he's barely breathing. Giving Narcan now. Start E.M.S."
+ },
+ {
+  "voice": "officer",
   "key": "dispatch-unit-12-send-e-m-09cee8",
   "text": "Dispatch, Unit 12, send E.M.S. to my location. Elderly male down and hurt, conscious."
  },
@@ -911,6 +2911,16 @@
  },
  {
   "voice": "officer",
+  "key": "dispatch-unit-12-start-e-m-c74d36",
+  "text": "Dispatch, Unit 12, start E.M.S. and the crisis team to my location. Male in crisis, conscious."
+ },
+ {
+  "voice": "officer",
+  "key": "dispatch-unit-14-one-in-custody-339558",
+  "text": "Dispatch, Unit 14, one in custody."
+ },
+ {
+  "voice": "officer",
   "key": "do-you-have-any-weapons-on-fc75ce",
   "text": "Do you have any weapons on you?"
  },
@@ -918,6 +2928,11 @@
   "voice": "officer",
   "key": "drop-the-gun-drop-it-a4ec79",
   "text": "Drop the gun! Drop it!"
+ },
+ {
+  "voice": "officer",
+  "key": "drop-the-knife-drop-it-now-b4ad8a",
+  "text": "Drop the knife! Drop it now!"
  },
  {
   "voice": "officer",
@@ -941,13 +2956,28 @@
  },
  {
   "voice": "officer",
-  "key": "harlow-police-welfare-check-is-anyone-64051f",
-  "text": "Harlow police! Welfare check! Is anyone home?"
+  "key": "hallway-clear-7e6435",
+  "text": "Hallway clear!"
+ },
+ {
+  "voice": "officer",
+  "key": "hes-clear-no-weapons-c2f44f",
+  "text": "He's clear. No weapons."
  },
  {
   "voice": "officer",
   "key": "hey-calm-down-talk-to-me-752636",
   "text": "Hey. Calm down, talk to me. Nobody's getting hurt."
+ },
+ {
+  "voice": "officer",
+  "key": "hey-everybody-take-a-step-back-d81a8e",
+  "text": "Hey! Everybody take a step back. It's over. Nobody else is getting hurt tonight."
+ },
+ {
+  "voice": "officer",
+  "key": "hey-police-the-store-called-about-ad94a8",
+  "text": "Hey, police. The store called about the stuff in your bag. Let's sort this out, and you can walk out of here today."
  },
  {
   "voice": "officer",
@@ -981,13 +3011,38 @@
  },
  {
   "voice": "officer",
+  "key": "mark-its-the-police-your-sister-d83053",
+  "text": "Mark, it's the police. Your sister called because she's scared for you. Come out with your hands empty and we can talk."
+ },
+ {
+  "voice": "officer",
+  "key": "mark-nobody-wants-this-to-go-e01464",
+  "text": "Mark, nobody wants this to go bad tonight. Put whatever you have down and talk to me."
+ },
+ {
+  "voice": "officer",
+  "key": "my-name-is-officer-reyes-your-8a8815",
+  "text": "My name is Officer Reyes. Your family is worried about you. I just want to make sure you're safe."
+ },
+ {
+  "voice": "officer",
   "key": "no-answer-and-the-door-is-d82e2a",
   "text": "No answer, and the door is locked. I'm going in."
  },
  {
   "voice": "officer",
+  "key": "paid-leave-police-welfare-check-is-c2b391",
+  "text": "Paid Leave Police! Welfare check! Is anyone home?"
+ },
+ {
+  "voice": "officer",
   "key": "police-department-were-here-because-your-15ec25",
   "text": "Police department. We're here because your neighbor was worried about you. I just need to make sure everyone is okay."
+ },
+ {
+  "voice": "officer",
+  "key": "police-i-just-need-to-talk-4d692f",
+  "text": "Police. I just need to talk to you and make sure everyone is okay."
  },
  {
   "voice": "officer",
@@ -1008,6 +3063,11 @@
   "voice": "officer",
   "key": "sir-a-caller-said-you-were-892ad1",
   "text": "Sir, a caller said you were slumped over the wheel. I'm checking that you're okay."
+ },
+ {
+  "voice": "officer",
+  "key": "sir-the-clerk-called-us-put-c5b085",
+  "text": "Sir, the clerk called us. Put the gun down and let's talk about this."
  },
  {
   "voice": "officer",
@@ -1046,8 +3106,8 @@
  },
  {
   "voice": "officer",
-  "key": "unit-12-copy-en-route-to-907042",
-  "text": "Unit 12, copy. En route to Main St near Oak St."
+  "key": "unit-12-copy-en-route-to-9a2032",
+  "text": "Unit 12, copy. En route to 58 Birch Ave."
  },
  {
   "voice": "officer",
@@ -1056,13 +3116,73 @@
  },
  {
   "voice": "officer",
+  "key": "unit-12-on-scene-at-park-595216",
+  "text": "Unit 12, on scene at Park Lane. Talking to the sister."
+ },
+ {
+  "voice": "officer",
+  "key": "unit-12-on-scene-at-the-0f7ea3",
+  "text": "Unit 12, on scene at the corner store."
+ },
+ {
+  "voice": "officer",
+  "key": "unit-12-on-scene-at-the-9459ce",
+  "text": "Unit 12, on scene at the park. I see him."
+ },
+ {
+  "voice": "officer",
+  "key": "unit-12-on-scene-at-the-a8af7a",
+  "text": "Unit 12, on scene at The Anchor. I can hear them from the street."
+ },
+ {
+  "voice": "officer",
+  "key": "unit-12-requesting-backup-1180-park-fa575a",
+  "text": "Unit 12, requesting backup, 1180 Park Lane."
+ },
+ {
+  "voice": "officer",
+  "key": "unit-12-requesting-backup-12-alder-63bd19",
+  "text": "Unit 12, requesting backup, 12 Alder Court."
+ },
+ {
+  "voice": "officer",
   "key": "unit-12-requesting-backup-alder-court-157441",
   "text": "Unit 12, requesting backup, Alder Court 3B."
  },
  {
   "voice": "officer",
+  "key": "unit-12-requesting-backup-at-my-543896",
+  "text": "Unit 12, requesting backup at my location."
+ },
+ {
+  "voice": "officer",
+  "key": "unit-12-requesting-backup-harbor-plaza-5045ce",
+  "text": "Unit 12, requesting backup, Harbor Plaza, 220 Main St."
+ },
+ {
+  "voice": "officer",
+  "key": "unit-12-requesting-backup-main-street-4bb70a",
+  "text": "Unit 12, requesting backup, Main Street near Oak Street."
+ },
+ {
+  "voice": "officer",
+  "key": "unit-12-requesting-backup-millbrook-park-c6e85b",
+  "text": "Unit 12, requesting backup, Millbrook Park."
+ },
+ {
+  "voice": "officer",
+  "key": "unit-12-requesting-backup-quik-fuel-43dbd2",
+  "text": "Unit 12, requesting backup, Quik Fuel on Alder Street."
+ },
+ {
+  "voice": "officer",
   "key": "unit-12-requesting-backup-route-9-240549",
   "text": "Unit 12, requesting backup, Route 9."
+ },
+ {
+  "voice": "officer",
+  "key": "unit-12-requesting-backup-the-anchor-e754fb",
+  "text": "Unit 12, requesting backup, The Anchor, 216 Main St."
  },
  {
   "voice": "officer",
@@ -1081,6 +3201,16 @@
  },
  {
   "voice": "officer",
+  "key": "unit-14-on-scene-9f7a78",
+  "text": "Unit 14, on scene."
+ },
+ {
+  "voice": "officer",
+  "key": "unit-14-on-scene-ive-got-20fe1e",
+  "text": "Unit 14, on scene. I've got cover, go ahead."
+ },
+ {
+  "voice": "officer",
   "key": "walk-backwards-toward-my-voice-slowly-6d1f02",
   "text": "Walk backwards toward my voice! Slowly!"
  },
@@ -1088,6 +3218,11 @@
   "voice": "officer",
   "key": "we-got-a-call-about-shouting-f4dabc",
   "text": "We got a call about shouting. I need to make sure everyone in here is okay."
+ },
+ {
+  "voice": "officer",
+  "key": "weapon-secured-77fca0",
+  "text": "Weapon secured."
  },
  {
   "voice": "officer",

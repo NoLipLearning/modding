@@ -12,6 +12,7 @@ const VOICE: Record<Voice, { i: number; rate: number; pitch: number }> = {
   driver: { i: 2, rate: 1.08, pitch: 0.75 },
   civilian: { i: 4, rate: 1.14, pitch: 1.2 },
   narrator: { i: 3, rate: 0.98, pitch: 0.92 },
+  medic: { i: 5, rate: 1.1, pitch: 0.95 },
 };
 
 let voices: SpeechSynthesisVoice[] = [];

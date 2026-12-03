@@ -242,9 +242,10 @@ export function createPlay(d: PlayDeps) {
         let spoken: Promise<Spoken | null>;
         if (from) {
           const dd = Math.hypot(from.x - w.officer.pos.x, from.z - w.officer.pos.z);
-          const voice = civ || medic ? 'civilian' : 'driver';
+          const voice = medic ? 'medic' : civ ? 'civilian' : 'driver';
           spoken = say(e.text, voice, false, Math.min(1, 6 / Math.max(6, dd)), from);
-        } else spoken = say(e.text, e.who === 'dispatch' ? 'dispatch' : 'officer');
+        } else
+          spoken = say(e.text, e.who === 'dispatch' ? 'dispatch' : e.who === 'medic' ? 'medic' : 'officer');
         const label = e.si ? suspectOf(w, e).extra?.label : w.incident.roles.driver.label;
         caption(speakerName(e.who, civ?.name, label), e.text, spoken);
         break;
