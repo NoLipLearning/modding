@@ -1,5 +1,5 @@
 import type { DriverMode, ModId, PlayerInput, TwistMode, World } from '@ci/sim';
-import type { CivilianDef } from '@ci/shared';
+import type { CivilianDef, Temper } from '@ci/shared';
 
 export type StartOpts = {
   seed?: number;
@@ -28,6 +28,8 @@ export type StartOpts = {
    * Omitted: on only when the save has never finished a shift (never on a Daily).
    */
   firstShift?: boolean;
+  /** Test only: pins the main suspect's temperament (calm, nervous, drunk, hostile). */
+  temper?: Temper;
   /** Developer menu: pins a traffic stop's driver personality, stop reason and record (omitted: rolled by the seed). */
   stop?: { personality?: string; reason?: string; record?: string };
   /** Modifiers for a Patrol Shift (the Daily's own come from its date). */

@@ -271,4 +271,12 @@ describe('sobriety tests', () => {
     run(good, 10);
     expect(good.events.find((e) => e.type === 'sobriety')).toMatchObject({ pass: true });
   });
+
+  test('a driver who reads as drunk fails whatever his record says', () => {
+    const w = standing('clean');
+    w.driver.temper.start = 'drunk';
+    say(w, 'sobriety');
+    run(w, 10);
+    expect(w.events.find((e) => e.type === 'sobriety')).toMatchObject({ pass: false });
+  });
 });

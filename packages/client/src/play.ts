@@ -316,6 +316,10 @@ export function createPlay(d: PlayDeps) {
         caption(speakerName(e.who, civ?.name, label), e.text, spoken);
         break;
       }
+      case 'mood':
+        // The officer's read of the person: a caption only, so a line being spoken never drops it.
+        if (!e.si) caption('YOU', e.text, { seconds: 3.2, ended: null });
+        break;
       case 'stab':
         if (e.hit) sfx.thud();
         else sfx.whiz();

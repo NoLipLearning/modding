@@ -166,7 +166,7 @@ export function sobriety(w: World): void {
     return;
   }
   if (!canSobriety(w)) return;
-  const pass = vars(w).drunk !== 'yes';
+  const pass = vars(w).drunk !== 'yes' && d.temper.start !== 'drunk';
   const t = w.t;
   w.proc.sobrietyRun = {
     pass,

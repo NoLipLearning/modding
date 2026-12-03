@@ -22,6 +22,7 @@ import {
   type PlayerInput,
   type World,
   type WorldOpts,
+  MOOD_START,
 } from '../src/index';
 import { targetSuspect } from '../src/suspects';
 
@@ -29,8 +30,21 @@ const cat = buildCatalog([route9Json, apartmentJson, houseJson, hoodJson], [shop
 const hood = cat.levels.neighborhood!;
 const shop: Incident = cat.incidents.find((i) => i.id === 'shoplifter')!;
 
-const world = (opts: Partial<WorldOpts> = {}): World =>
-  createWorld(hood, shop, { seed: 5, driverMode: 'comply', twists: 'none', ...opts });
+/** These tests are about who is told what, so everyone starts calm (a rolled temperament would change how they listen). */
+const world = (opts: Partial<WorldOpts> = {}): World => {
+  const w = createWorld(hood, shop, {
+    seed: 5,
+    driverMode: 'comply',
+    twists: 'none',
+    temper: 'calm',
+    ...opts,
+  });
+  for (const x of w.extras) {
+    x.temper.kind = 'calm';
+    x.mood = { ...MOOD_START[x.intent] };
+  }
+  return w;
+};
 const lookout = (w: World): Driver => w.extras[0]!;
 
 /** Officer standing `back` metres from `p`, facing it. */

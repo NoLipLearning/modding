@@ -1,4 +1,4 @@
-import { GOOD_ENDINGS, type Grading, type SimEvent } from '@ci/shared';
+import { GOOD_ENDINGS, type Grading, type SimEvent, type Temper } from '@ci/shared';
 import type { Recording } from './recorder';
 
 export type Grade = 'S' | 'A' | 'B' | 'C' | 'D' | 'F';
@@ -11,6 +11,8 @@ export type Review = {
   bystander?: 'shot' | 'tased' | 'sprayed';
   /** Call start time from the recording, "HH:MM:SS" (missing: the default). */
   clock?: string;
+  /** How the main suspect read through the call: where it started, then each flip (missing in older reviews). */
+  moodPath?: Temper[];
   score: number;
   grade: Grade;
   items: [string, number][];
@@ -158,6 +160,32 @@ function stopItems(
   if (towed && (s.cuffed || letGo)) add('Car towed to the impound lot. Nobody is thrilled.', 0);
 }
 
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** Where the main suspect's temperament started, then each flip. Empty on a recording that has none. */
+function moodPathOf(rec: Recording, main: SimEvent[]): Temper[] {
+  const flips = main.filter((e): e is Extract<SimEvent, { type: 'mood' }> => e.type === 'mood');
+  const start = rec.temper ?? flips[0]?.from;
+  if (!start) return [];
+  return [start, ...flips.map((e) => e.to)];
+}
+
+/** The review line for how a person's mood went ("Hostile, then calm: nicely talked down"). */
+function moodItem(add: (text: string, pts: number) => void, path: Temper[], main: SimEvent[]): void {
+  const flips = main.filter((e): e is Extract<SimEvent, { type: 'mood' }> => e.type === 'mood');
+  const words = path.map((t, i) => (i === 0 ? cap(t) : t)).join(', then ');
+  const last = flips[flips.length - 1];
+  const start = path[0]!;
+  if (last && last.to === 'calm' && last.why === 'talk' && start !== 'calm')
+    add(`Mood: ${words}. Nicely talked down`, 6);
+  else if (last && last.to === 'calm') add(`Mood: ${words}. Settled on its own`, 0);
+  else if (flips.some((e) => e.from === 'calm' && e.why === 'gun'))
+    add(`Mood: ${words}. Pointed a gun at a calm person`, -3);
+  else if (flips.some((e) => e.to === 'hostile' && e.why === 'rough'))
+    add(`Mood: ${words}. The way it was handled made it worse`, -3);
+  else add(`Mood: ${words}`, 0);
+}
+
 /** Scores the call on procedure, not kills. Pure function of the recording. */
 export function computeReview(rec: Recording): Review {
   const ev = rec.events;
@@ -282,6 +310,8 @@ export function computeReview(rec: Recording): Review {
     if (hit !== !!x.absent) add(x.text, x.pts);
   }
   if (said('calm')) add('Used de-escalation', 4);
+  const moodPath = moodPathOf(rec, main);
+  if (moodPath.length) moodItem(add, moodPath, main);
   // Conversations: lies found out, and honest people called liars.
   const caught = main.filter((e): e is Extract<SimEvent, { type: 'caught' }> => e.type === 'caught');
   if (caught.length)
@@ -344,6 +374,7 @@ export function computeReview(rec: Recording): Review {
     ...(rec.mods?.length ? { mods: rec.mods } : {}),
     ...(worst ? { bystander: worst } : {}),
     ...(rec.clock ? { clock: rec.clock } : {}),
+    ...(moodPath.length ? { moodPath } : {}),
     score,
     grade,
     items,

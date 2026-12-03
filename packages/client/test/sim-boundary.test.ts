@@ -23,6 +23,7 @@ const ALLOWED = new Set([
   'storyLines',
   'notedFacts',
   'vibeNote',
+  'seemsNote',
   'contradicted',
   'callLooks',
   'lightSkin',

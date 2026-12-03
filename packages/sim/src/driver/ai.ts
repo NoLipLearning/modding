@@ -13,6 +13,7 @@ import { lineOfSight } from '../raycast';
 import { onGurney } from '../ems';
 import { emsCared } from '../emsPatient';
 import { afterTase, rising, struggle } from './struggle';
+import { temperPose } from './temper';
 import { seatLook, seatPose, updateSeated } from './personality';
 
 export type DriverHooks = { fire(world: World): void; stab(world: World): void };
@@ -246,7 +247,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         break;
       }
       if (aimedAtDriver(world) && world.rng.next() < DT * 0.2) driverSay(world, freshLine(world, 'gunOut'));
-      else if (world.rng.next() < DT * 0.15) driverSay(world, freshLine(world, 'agit'));
+      else if (world.rng.next() < DT * (d.temper.kind === 'hostile' ? 0.25 : 0.15))
+        driverSay(world, freshLine(world, 'agit'));
       checkFlee(world, dist);
       break;
     }
@@ -432,6 +434,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   d.yaw = wrapAngle(d.yaw + wrapAngle(yawT - d.yaw) * (1 - Math.exp(-yawRate * DT)));
   for (let i = 0; i < target.length; i++) d.blend[i] = damp(d.blend[i] ?? 0, target[i] ?? 0, poseRate, DT);
   const out = d.blend.slice();
+  temperPose(world, d, out);
   const charging = d.state === 'armed' && d.knifeOut && dist > STAB_REACH * 0.85;
   if (d.state === 'flee' || charging) {
     const s = Math.sin(d.runPhase);
