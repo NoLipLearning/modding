@@ -1,6 +1,7 @@
 import {
   addOfficer,
   addShiftOfficer,
+  cleanMods,
   createShift,
   shiftHash,
   shiftSnapshot,
@@ -139,9 +140,10 @@ export class Room {
     try {
       shift = createShift(level, {
         seed: pick.seed ?? this.lobby.seed(),
-        incidents: catalog.incidents,
+        incidents: catalog.incidents.filter((i) => !i.tutorial),
         names: this.players.map((p) => p.name),
         ...(pick.shift?.length ? { length: pick.shift.length } : {}),
+        ...(pick.shift?.mods?.length ? { mods: cleanMods(pick.shift.mods) } : {}),
         driverMode: pick.driverMode ?? 'random',
         twists: 'random',
         ragdoll: ragdolls[pick.ragdoll ?? 'floppy'],

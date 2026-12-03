@@ -47,9 +47,11 @@ export type OverlayState = {
   faceBlur: boolean;
   /** One line under the title card: call type, place and time. */
   caption: string;
+  /** Rendering a share clip: bodycam overlay and captions only, no player chrome. */
+  clip?: boolean;
 };
 
-const SEAL_GOLD = '#c9a85a';
+export const SEAL_GOLD = '#c9a85a';
 
 /** Said and shown only when the player has opted in to face blur. */
 export const FACE_OBSCURED = "The driver's face has been obscured.";
@@ -75,7 +77,7 @@ function throughLens(pt: { x: number; y: number }, k: number): { x: number; y: n
   return { x: (dx / a + 0.5) * W, y: (0.5 - dy) * H };
 }
 
-function drawSeal(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+export function drawSeal(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
   ctx.save();
   ctx.translate(x, y);
   ctx.strokeStyle = SEAL_GOLD;
@@ -290,6 +292,30 @@ function summaryCard(ctx: CanvasRenderingContext2D, s: OverlayState): void {
   const o = s.plan.shots.filter((x) => x.by === 'officer').length;
   const d = s.plan.shots.filter((x) => x.by === 'driver').length;
   txt(ctx, `ROUNDS FIRED — OFFICER: ${o}   DRIVER: ${d}`, 150, y + 20, 16, '#aab2c0');
+  newsClip(ctx, s);
+}
+
+/** The fake local-news clipping along the bottom of the end card. */
+function newsClip(ctx: CanvasRenderingContext2D, s: OverlayState): void {
+  const n = s.plan.news;
+  if (!n) return;
+  const x = 150;
+  const w = W - 300;
+  const head = wrapLines(ctx, n.headline, w - 40, 28);
+  const h = 74 + head.length * 32;
+  const y = H - h - 70;
+  ctx.fillStyle = '#ece6d6';
+  ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = '#1a1812';
+  ctx.fillRect(x + 20, y + 40, w - 40, 2);
+  ctx.textAlign = 'left';
+  ctx.font = 'italic 700 22px Georgia,serif';
+  ctx.fillText(n.paper, x + 20, y + 30);
+  ctx.font = '700 26px Georgia,serif';
+  head.forEach((l, i) => ctx.fillText(l, x + 20, y + 74 + i * 32));
+  ctx.font = 'italic 18px Georgia,serif';
+  ctx.fillStyle = '#3d3a30';
+  ctx.fillText(n.sub, x + 20, y + 74 + head.length * 32 - 4);
 }
 
 function timeline(ctx: CanvasRenderingContext2D, s: OverlayState): void {
@@ -392,8 +418,9 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
         '700',
       );
     }
-    timeline(ctx, s);
-    txt(ctx, clockStr(s.t, false, s.plan.clock), W - 34, 120, 13, 'rgba(255,255,255,.6)', 'right');
+    if (!s.clip) timeline(ctx, s);
+    if (!s.clip)
+      txt(ctx, clockStr(s.t, false, s.plan.clock), W - 34, 120, 13, 'rgba(255,255,255,.6)', 'right');
   }
   drawWatermark(ctx);
   if (s.recording) txt(ctx, '● REC', W - 34, H - 34, 16, '#ff5a4f', 'right');

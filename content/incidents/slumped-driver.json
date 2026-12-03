@@ -43,8 +43,8 @@
     }
   },
   "intents": {
-    "fight": 0.34,
-    "comply": 0.33,
+    "fight": 0.26,
+    "comply": 0.41,
     "flee": 0.33
   },
   "asHappened": {
@@ -97,17 +97,31 @@
       "Mm. What time is it?",
       "Where am I?",
       "I'm not drunk. I'm just tired.",
-      "Can you turn that light off?"
+      "Can you turn that light off?",
+      "I wasn't asleep. I was in a deep meditation. Parked.",
+      "The car does that. It's a smart car. It parks itself.",
+      "I'm waiting for a friend. For three hours. He's late.",
+      "I was just charging. The car. And me.",
+      "This is my office. I work from the car. Remote.",
+      "The seat has a cool-down mode. I used it.",
+      "I fell asleep after the green light. Then there was no light.",
+      "Officer, is this about the other thing? What other thing? Exactly.",
+      "I'm a morning person. It's a long night.",
+      "My GPS said 'you have arrived'. I took that personally."
     ],
     "stall": [
       "Whoa! What the... I'm up! I'm up!",
       "Ah! Don't... don't do that!",
-      "Give me a sec, I'm getting up."
+      "Give me a sec, I'm getting up.",
+      "I can't get out. The door's in a mood.",
+      "Give me a minute. My legs haven't been briefed."
     ],
     "reach": [
       "Hold on, my phone!",
       "Wait, wait, it's my phone!",
-      "My keys, they're in here somewhere."
+      "My keys, they're in here somewhere.",
+      "My license is in my... uh... my other life.",
+      "My phone. It has the proof. Of something."
     ],
     "recording": [
       "It's just my phone! It's just my phone!",
@@ -122,7 +136,9 @@
     "yelled": [
       "Ow... not so loud, please.",
       "Why are you yelling? My head...",
-      "Okay! Okay! I'm awake!"
+      "Okay! Okay! I'm awake!",
+      "I can hear you. I can hear everybody. I just can't see.",
+      "Please. Lower the sun. It's very loud."
     ],
     "calmOk": [
       "Okay. Okay, I'm awake.",
@@ -144,7 +160,9 @@
     "explainNo": [
       "I wasn't asleep. I was thinking.",
       "I'm fine to drive. Really.",
-      "I wasn't passed out."
+      "I wasn't passed out.",
+      "A welfare thing? I'm very well-fed, officer.",
+      "Nobody told me parking was a crime. This is a parking lot. Sort of."
     ]
   },
   "talk": [
@@ -499,7 +517,8 @@
         "truth": [
           "Wha... yeah. Yeah. I'm up.",
           "I'm good. I'm good. Who are you?",
-          "Mm. Five more minutes."
+          "Mm. Five more minutes.",
+          "I'm fine. Long day. Longer parking."
         ],
         "opens": [
           "took"
@@ -512,11 +531,13 @@
         "fact": "took",
         "truth": [
           "{claim}.",
-          "Honestly? {claim}."
+          "Honestly? {claim}.",
+          "{claim}. I swear that's all."
         ],
         "lie": [
           "{claim}.",
-          "{claim}. Swear."
+          "{claim}. Swear.",
+          "{claim}. Vitamins. A lot of vitamins."
         ],
         "opens": [
           "drove"
@@ -531,11 +552,13 @@
         "text": "Did you drive here like this?",
         "fact": "drove",
         "truth": [
+          "{claim}.",
           "{claim}."
         ],
         "lie": [
           "{claim}.",
-          "{claim}. Parked. Napping. Legal."
+          "{claim}. Parked. Napping. Legal.",
+          "{claim}. The car drove itself. Mostly."
         ]
       },
       {

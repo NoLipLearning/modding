@@ -1,6 +1,8 @@
-import type { Action, Condition, SimEvent } from '@ci/shared';
+import { fillText, type Action, type Condition, type SimEvent } from '@ci/shared';
+import { mainSuspect } from './suspects';
 import { DT, type World } from './types';
 import { pointAt } from './points';
+import { hasMod } from './modifiers';
 
 /** Seconds the officer takes to switch the bodycam off when a call is cleared or the suspect gets away. */
 export const CAM_OFF_SECONDS = 2.4;
@@ -9,7 +11,7 @@ export const CAM_OFF_PRESS = 1.6;
 
 /** Cleared and escaped calls end with the officer switching the bodycam off; a downed officer's camera keeps rolling. */
 export function hasCamOff(reason: string): boolean {
-  return reason === 'cleared' || reason === 'escaped';
+  return reason === 'cleared' || reason === 'escaped' || reason === 'warned' || reason === 'ticketed';
 }
 
 /** Ends the call after `delay` seconds and logs why. Only the first call counts. */
@@ -31,7 +33,10 @@ export function updateCamOff(world: World): void {
 
 /** `{address}` in a script line becomes the street address of the call's site. */
 const fill = (world: World, text: string) =>
-  text.replace('{address}', world.site?.address ?? 'your location');
+  fillText(
+    text.replace('{address}', world.site?.address ?? 'your location'),
+    mainSuspect(world).story?.vars ?? {},
+  );
 
 /** The current officer says something out loud. */
 export const officerSay = (w: World, text: string) =>
@@ -41,13 +46,20 @@ export function radio(world: World, text: string): void {
   world.events.push({ t: world.t, type: 'radio', text: fill(world, text) });
 }
 
+/** On a shift call dispatch has already said where you are going: the briefing starts at once. */
+const SHIFT_BRIEFING_AT = 0.5;
+
 /** Plays the incident's scheduled dispatch lines. */
 export function updateDispatch(world: World): void {
   const next = world.incident.dispatch[world.mission.dispatchIdx];
-  if (next && world.t >= next.at) {
+  const at =
+    next && world.opts.inShift && world.mission.dispatchIdx === 0
+      ? Math.min(next.at, SHIFT_BRIEFING_AT)
+      : next?.at;
+  if (next && world.t >= at!) {
     world.mission.dispatchIdx += 1;
     // Once you've called backup yourself, the script's own "Unit 14 is on the way" line is old news.
-    if (world.backup && /Unit 14/.test(next.text)) return;
+    if ((world.backup || hasMod(world.opts.mods, 'budget')) && /Unit 14/.test(next.text)) return;
     radio(world, next.text);
   }
 }

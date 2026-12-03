@@ -1,4 +1,4 @@
-import { dist2d, type CommandGroup, type CommandId, type OrderId } from '@ci/shared';
+import { dist2d, fillText, type CommandGroup, type CommandId, type OrderId } from '@ci/shared';
 import {
   aimedAtDriver,
   driverSay,
@@ -15,9 +15,12 @@ import { fireTwist, hasTwist } from './driver/twists';
 import { officerSay, radio } from './mission';
 import { commandTarget } from './civilians/target';
 import { civilianOrder } from './civilians/ai';
+import { mainSuspect } from './suspects';
 import { requestBackup } from './backup';
 import { requestEms } from './ems';
 import { gainEvidence } from './dialogue/talk';
+import { explainSay, handsOnWheel, personalSay } from './driver/personality';
+import { isStop, runLicense, sobriety, ticket, warn } from './stop';
 import type { World } from './types';
 
 export type CommandInfo = { group: CommandGroup; label: string; text: string };
@@ -52,10 +55,27 @@ export const COMMANDS: Record<CommandId, CommandInfo> = {
     text: 'Police. I just need to talk to you and make sure everyone is okay.',
   },
   arrest: { group: 'talk', label: 'Under arrest', text: "You're under arrest." },
+  warn: {
+    group: 'talk',
+    label: 'Warning',
+    text: "I'm letting you off with a warning. Drive safe.",
+  },
+  ticket: { group: 'talk', label: 'Write ticket', text: "I'm writing you a ticket for {reason}." },
+  sobriety: {
+    group: 'talk',
+    label: 'Sobriety test',
+    text: 'I need you to do a few tests for me.',
+  },
   search: { group: 'restrain', label: 'Pat down', text: "I'm going to pat you down. Don't move." },
   cuff: { group: 'restrain', label: 'Handcuff', text: "I'm putting you in handcuffs." },
   backup: { group: 'radio', label: 'Backup', text: 'Unit 12, requesting backup at my location.' },
   plate: { group: 'radio', label: 'Run plate', text: 'Unit 12, run that plate again for me.' },
+  runLicense: {
+    group: 'radio',
+    label: 'Run license',
+    text: 'Unit 12, run a license for me. Name on it is {name}.',
+  },
+  laptop: { group: 'radio', label: 'Run license', text: 'Running his license on the laptop.' },
   ems: { group: 'radio', label: 'Request EMS', text: 'Unit 12, requesting E.M.S. to my location.' },
   shotsFired: { group: 'radio', label: 'Shots fired', text: 'Unit 12, shots fired! Shots fired!' },
 };
@@ -91,6 +111,9 @@ function follow(w: World, ...ids: CommandId[]): void {
   w.proc.followUntil = w.t + FOLLOW_S;
 }
 
+/** The story vars of the call's main suspect, for filling {reason} and the like into what the officer says. */
+const mainSuspectVars = (w: World): Record<string, string> => mainSuspect(w).story?.vars ?? {};
+
 const near = (w: World, r: number) => dist2d(w.officer.pos, w.driver.pos) < r;
 
 /** True when the pat-down can be done right now (close, and he's under control). */
@@ -118,7 +141,8 @@ export function issueCommand(world: World, id: CommandId): void {
       ? 'Drop the knife! Drop it now!'
       : (world.incident.commandText?.[id] ?? (id === 'backup' ? backupText(world) : info.text));
   // Saying it again right away comes out as a shout.
-  const text = loud ? said.toUpperCase() : said;
+  const filled = fillText(said, mainSuspectVars(world));
+  const text = loud ? filled.toUpperCase() : filled;
   world.events.push({ t: world.t, type: 'cmd', id, text, group: info.group });
   if (info.group === 'radio') return radioCall(world, id);
   m.cmdTotal += 1;
@@ -157,11 +181,13 @@ export function issueCommand(world: World, id: CommandId): void {
         driverSay(world, freshLine(world, 'stall'), true);
         return;
       }
+      personalSay(world, 'out');
       return startExit(world);
     case 'engine':
     case 'wheel':
       d.compliance += (st === 'in_car' ? 5 : 2) * factor;
       if (st === 'in_car') {
+        if (id === 'wheel') handsOnWheel(world);
         bump(world, 'fear', -2);
         driverSay(world, id === 'engine' ? "It's off, it's off." : 'Okay. Hands are on the wheel.', true);
       }
@@ -311,15 +337,22 @@ function talk(world: World, id: CommandId): void {
       if (d.intent === 'comply') {
         bump(world, 'anger', -8);
         bump(world, 'fear', 6);
-        driverSay(world, freshLine(world, 'explainOk'), true);
-        follow(world, 'arrest');
+        if (!explainSay(world)) driverSay(world, freshLine(world, 'explainOk'), true);
+        if (isStop(world)) follow(world, 'ticket', 'warn');
+        else follow(world, 'arrest');
       } else {
         bump(world, 'panic', 10);
         bump(world, 'anger', -4);
-        driverSay(world, freshLine(world, 'explainNo'), true);
+        if (!explainSay(world)) driverSay(world, freshLine(world, 'explainNo'), true);
         follow(world, 'calm');
       }
       break;
+    case 'warn':
+      return warn(world);
+    case 'ticket':
+      return ticket(world);
+    case 'sobriety':
+      return sobriety(world);
     case 'arrest': {
       if (d.state === 'cuffed') {
         driverSay(world, 'Man, this is messed up.', true);
@@ -335,6 +368,7 @@ function talk(world: World, id: CommandId): void {
         driverSay(world, "Nah! I ain't going back!", true);
       } else {
         d.compliance += 8;
+        personalSay(world, 'arrest');
         follow(world, 'behind', 'cuff');
       }
       break;
@@ -391,6 +425,12 @@ function radioCall(world: World, id: CommandId): void {
         );
       } else radio(world, world.incident.radioText?.plate ?? 'Unit 12, plate comes back clean. No warrants.');
       gainEvidence(world, 'plate');
+      break;
+    case 'runLicense':
+      runLicense(world, 'radio');
+      break;
+    case 'laptop':
+      runLicense(world, 'laptop');
       break;
     case 'ems':
       p.emsCalled = true;

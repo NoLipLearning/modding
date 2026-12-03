@@ -37,21 +37,36 @@ describe('stories', () => {
     const a = world(7).driver.story!;
     const b = world(7).driver.story!;
     expect(a.facts.map((f) => [f.id, f.claim])).toEqual(b.facts.map((f) => [f.id, f.claim]));
-    expect(a.facts.map((f) => f.id)).toEqual(['name', 'car', 'from', 'going', 'drinking', 'stash']);
+    expect(a.facts.map((f) => f.id)).toEqual([
+      'name',
+      'car',
+      'reason',
+      'from',
+      'going',
+      'drinking',
+      'stash',
+      'record',
+    ]);
     // The plate came back over the radio before the stop: whose car it is, is known already.
-    expect(a.facts.find((f) => f.id === 'car')!.ev[0]!.text).toBe('Registered to Marcus Hale');
+    expect(a.facts.find((f) => f.id === 'car')!.ev[0]!.text).toMatch(/^(Registered to|Reported stolen)/);
   });
 
-  test('Marcus, with the warrant, lies about his name far more often than his cousin Devon', () => {
-    let marcusLies = 0;
-    let devonLies = 0;
-    for (let s = 1; s < 200; s++) {
-      const n = world(s, 'fight').driver.story!.facts.find((f) => f.id === 'name')!;
-      if (n.truth === 'Marcus Hale' && n.lying) marcusLies++;
-      if (n.truth === 'Devon Hale' && n.lying) devonLies++;
+  test('a man with a warrant lies about his name far more often than a clean driver', () => {
+    let wantedLies = 0;
+    let wanted = 0;
+    let cleanLies = 0;
+    for (let s = 1; s < 300; s++) {
+      const story = world(s, 'fight').driver.story!;
+      const n = story.facts.find((f) => f.id === 'name')!;
+      if (story.vars.record === 'warrant') {
+        wanted++;
+        if (n.lying) wantedLies++;
+      }
+      if (story.vars.record === 'clean' && n.lying) cleanLies++;
     }
-    expect(marcusLies).toBeGreaterThan(40);
-    expect(devonLies).toBe(0);
+    expect(wanted).toBeGreaterThan(30);
+    expect(wantedLies / wanted).toBeGreaterThan(0.6);
+    expect(cleanLies).toBe(0);
   });
 });
 
@@ -142,12 +157,12 @@ describe('asking, lying and getting caught', () => {
     throw new Error('no tell in 200 calls');
   });
 
-  test('up close, a drinker smells of beer, and "nothing to drink" can be called out', () => {
+  test('up close, a drinker smells of alcohol, and "nothing to drink" can be called out', () => {
     const w = world(seedWhere((x) => fact(x, 'drinking').lying));
     face(w);
     ask(w, 'drinking');
     run(w, 0.2);
-    expect(fact(w, 'drinking').ev[0]?.text).toBe('Smells of beer');
+    expect(fact(w, 'drinking').ev[0]?.text).toBe('Smells of alcohol');
     expect(quickLines(w)).toContain('ask:callout:drinking');
   });
 

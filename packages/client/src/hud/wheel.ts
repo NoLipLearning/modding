@@ -36,8 +36,8 @@ const cmdSlice = (w: World, id: LineId): Slice => ({
   label: lineLabel(w, id),
   enabled: isAsk(id) || commandEnabled(w, id),
 });
-/** A page holds what the number keys can reach (1-8), Back included. */
-const PAGE_SLICES = 8;
+/** A page holds what the number keys can reach (1-9), Back included. */
+const PAGE_SLICES = 9;
 
 /** The slices of one wheel page, in clockwise order from the top. */
 export function slices(w: World, page: WheelPage): Slice[] {
@@ -82,7 +82,7 @@ export function createWheel() {
   let dwell = 0;
   /** Set once the player moves the cursor or changes page; an untouched wheel releases as a tap. */
   let touched = false;
-  /** The quick lines under the crosshair: what a tap of T says while the wheel stays shut. */
+  /** The quick lines under the crosshair: what a tap of the talk key says while the wheel stays shut. */
   const quick = createQuick();
   /** Hold B: the gear wheel (pistol, taser, flashlight, hands free). */
   const gear = createGear();
@@ -178,7 +178,7 @@ export function createWheel() {
 export type Wheel = ReturnType<typeof createWheel>;
 
 /** Draws the wheel in the centre of the screen. */
-export function drawWheel(ctx: CanvasRenderingContext2D, w: World, wheel: Wheel): void {
+export function drawWheel(ctx: CanvasRenderingContext2D, w: World, wheel: Wheel, talkKey = 'T'): void {
   if (!wheel.open) return;
   const list = slices(w, wheel.page);
   const n = list.length;
@@ -223,7 +223,8 @@ export function drawWheel(ctx: CanvasRenderingContext2D, w: World, wheel: Wheel)
   const title = wheel.page === 'top' ? 'ORDERS' : wheel.page.toUpperCase();
   txt(ctx, title, cx, cy + 6, 17, '#ffffff', 'center', DISPLAY, '700');
   const h = wheel.hover === null ? undefined : list[wheel.hover];
-  const hint = h?.kind === 'cmd' ? `"${lineText(w, h.id)}"` : 'Release T to give the order · 1-8 pick';
+  const hint =
+    h?.kind === 'cmd' ? `"${lineText(w, h.id)}"` : `Release ${talkKey} to give the order · 1-8 pick`;
   // Under the wheel: the dispatch strip owns the top of the screen.
   txt(ctx, hint, cx, cy + WHEEL_RADIUS + 30, 16, '#e8e8e8', 'center');
   ctx.restore();

@@ -132,7 +132,12 @@ describe('on-view traffic stops', () => {
     const seat = pointAt(call, 'driverSeat')!;
     expect(Math.hypot(call.driver.pos.x - seat.x, call.driver.pos.z - seat.z)).toBeLessThan(0.01);
     expect(Math.hypot(seat.x - target.pos.x, seat.z - target.pos.z)).toBeLessThan(2);
+    // A car you lit up for speeding was stopped for speeding.
+    expect(call.driver.story!.vars.reason).toBe('doing 58 in a 35');
     expect(call.officer.seated).toBe(false);
+    // The traffic-stop rules come along: he stays seated until ordered out.
+    expect(call.incident.roles.driver.staysInCar).toBe(true);
+    expect(call.driver.exitAt).toBeGreaterThan(1e8);
   });
 });
 

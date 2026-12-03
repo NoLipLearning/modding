@@ -3,6 +3,7 @@ import { test as base, expect, type Page } from '@playwright/test';
 /** Shape of the `window.__ci` test hook (only present with ?test=1). */
 export type TestWorld = {
   t: number;
+  seed: number;
   officer: { pos: { x: number; z: number }; hp: number; yaw: number; weapon: number };
   driver: {
     state: string;
@@ -16,7 +17,7 @@ export type TestWorld = {
   civilians: { id: string; state: string; pos: { x: number; z: number } }[];
   level: { id: string };
   site: { id: string } | null;
-  mission: { ended: boolean; endAt: number };
+  mission: { ended: boolean; endAt: number; tut?: { step: number } };
   rooms: { id: string; cleared: boolean }[];
 };
 type P3 = { x: number; y: number; z: number };
@@ -32,6 +33,7 @@ export type TestShift = {
   calls: {
     n: number;
     state: string;
+    incidentId: string;
     place: string;
     at: { x: number; z: number };
     result?: { grade: string; score: number };
@@ -54,6 +56,14 @@ export type CI = {
     toScreen(x: number, z: number): { x: number; y: number };
   };
   toMenu(): void;
+  /** Key hint on screen, what the use outline is on, the ride-along step, and the save. */
+  hint(): { id: string; key: string; text: string } | null;
+  useTarget(): { kind: string; id: string } | null;
+  tutorial(): { id: string; n: number } | null;
+  rideAlong(): void;
+  skipRideAlong(): void;
+  save(): { tutorials: Record<string, boolean | number> };
+  menuScreen(): string | null;
   paused(): boolean;
   wheel(): {
     open: boolean;
@@ -66,6 +76,11 @@ export type CI = {
   soundScene(): { scene: string; ambience: number; music: number; musicLoaded: boolean };
   clips(): { listed: number; ready: number };
   programs(): number;
+  /** Captions showing now. */
+  captions(): { who: string; text: string }[];
+  perf(): { avgMs: number; quality: string | null };
+  /** Caps a share clip's footage to this many seconds (0 = no cap). */
+  clipMax(seconds: number): number;
   sounds(): { listed: number; ready: number; played: string[] };
   stats(): { decals: number; events: number };
   videoAdvance(s: number): void;
@@ -138,9 +153,15 @@ export async function centreLuminance(page: Page): Promise<number> {
 /** Opens one menu screen from the title screen the way a player does (the dev menu by its key). */
 export async function menuTo(
   page: Page,
-  screen: 'calls' | 'coop' | 'settings' | 'controls' | 'dev',
+  screen: 'calls' | 'coop' | 'settings' | 'controls' | 'dev' | 'personnel' | 'locker',
 ): Promise<void> {
+  // Some screens sit one level down: Play > single call, Settings > Controls, Career > Locker.
+  const parent = { calls: 'shift', controls: 'settings', locker: 'personnel' }[screen as string];
   if (screen === 'dev') await page.keyboard.press('Backquote');
-  else await page.locator(`#menu .home [data-go=${screen}]`).click();
+  else if (parent) {
+    if (parent === 'shift') await page.evaluate(() => window.__ci.skipRideAlong());
+    await page.locator(`#menu .home [data-go=${parent}]`).click();
+    await page.locator(`#menu section[data-screen=${parent}] [data-go=${screen}]`).click();
+  } else await page.locator(`#menu .home [data-go=${screen}]`).click();
   await expect(page.locator(`#menu section[data-screen=${screen}]`)).toBeVisible();
 }

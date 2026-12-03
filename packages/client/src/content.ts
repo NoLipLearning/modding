@@ -25,6 +25,11 @@ export const CATALOG = buildCatalog(Object.values(levelFiles), Object.values(inc
 export const RAGDOLL_STYLES = RagdollStylesSchema.parse(ragdollJson);
 export const EQUIPMENT = EquipmentSchema.parse(equipmentJson);
 
+/** The tutorial call (content/incidents/ride-along.json). It is kept off the call list and out of patrol shifts. */
+export const RIDE_ALONG_ID = 'ride-along';
+/** Every call a player can pick: the catalog without the tutorial. */
+export const PLAY_INCIDENTS = CATALOG.incidents.filter((i) => !i.tutorial);
+
 /** The call with this id, or the first mission when the id is unknown (e.g. a stale setting). */
 export function incidentById(id: string): Incident {
   return CATALOG.incidents.find((i) => i.id === id) ?? CATALOG.incidents[0]!;

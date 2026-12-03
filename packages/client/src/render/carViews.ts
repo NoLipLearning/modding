@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
 import { buildAmbulance } from './ambulance';
-import { buildCar, type CarView } from './car';
+import { buildCar, currentLivery, type CarView } from './car';
 
 type Car = NonNullable<Frame['cars']>[number];
 /** Police cars a call can have at once: yours and Unit 14's. */
@@ -53,7 +53,8 @@ export function createCarViews(scene: THREE.Scene) {
     if (l.red && l.blue && l.head) park({ red: l.red, blue: l.blue, head: l.head });
   };
 
-  const keyOf = (c: Car) => (c.ambulance ? 'ambulance' : c.police ? 'police' : `car${c.color ?? 0x6e7378}`);
+  const keyOf = (c: Car) =>
+    c.ambulance ? 'ambulance' : c.police ? `police:${currentLivery()}` : `car${c.color ?? 0x6e7378}`;
 
   function add(c: Car): Live {
     const key = keyOf(c);

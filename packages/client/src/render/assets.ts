@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { toonifyTree } from './style';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /**
@@ -26,6 +27,7 @@ export function loadGltf(url: string): Promise<GLTF | null> {
     p = loader.loadAsync(encodeURI(url)).then(
       (gltf) => {
         assetStatus[url] = 'loaded';
+        toonifyTree(gltf.scene);
         return gltf;
       },
       (e: unknown) => {
@@ -39,19 +41,17 @@ export function loadGltf(url: string): Promise<GLTF | null> {
   return p;
 }
 
-function forEachMaterial(root: THREE.Object3D, f: (m: THREE.MeshStandardMaterial) => void): void {
+function forEachMaterial(root: THREE.Object3D, f: (m: THREE.MeshToonMaterial) => void): void {
   root.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
-    for (const mat of Array.isArray(m.material) ? m.material : [m.material])
-      f(mat as THREE.MeshStandardMaterial);
+    for (const mat of Array.isArray(m.material) ? m.material : [m.material]) f(mat as THREE.MeshToonMaterial);
   });
 }
 
 export function setAnisotropy(root: THREE.Object3D, maxAniso: number): void {
   forEachMaterial(root, (m) => {
-    for (const tex of [m.map, m.normalMap, m.roughnessMap, m.metalnessMap, m.emissiveMap])
-      if (tex) tex.anisotropy = maxAniso;
+    for (const tex of [m.map, m.normalMap, m.emissiveMap]) if (tex) tex.anisotropy = maxAniso;
   });
 }
 

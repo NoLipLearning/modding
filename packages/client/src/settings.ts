@@ -1,6 +1,6 @@
 import type { RagdollStyleName } from '@ci/shared';
-import type { DriverMode } from '@ci/sim';
-import type { Quality } from './quality';
+import { cleanMods, type DriverMode, type ModId } from '@ci/sim';
+import { cleanCustom, QUALITY, QUALITY_NAMES, type GraphicsChoice, type QualityPreset } from './quality';
 
 export type GoreLevel = 'full' | 'reduced' | 'off';
 /** `models` uses the imported character pack when present; `boxes` keeps the code-built people. */
@@ -11,8 +11,10 @@ export type Settings = {
   gore: GoreLevel;
   driver: DriverMode;
   sens: number;
-  /** A fixed preset, or `auto` to keep the frame time inside the budget (see perf.ts). */
-  quality: Quality | 'auto';
+  /** A preset, `auto` (picked from a quick probe, then kept inside the frame budget: see perf.ts), or `custom` (see `custom`). */
+  quality: GraphicsChoice;
+  /** The player's own graphics mix, used while `quality` is `custom` (starts as High). */
+  custom: QualityPreset;
   /** 0-1. Everything, and voices on top of that. */
   volume: number;
   voiceVolume: number;
@@ -21,6 +23,10 @@ export type Settings = {
   faceBlur: boolean;
   /** Words like "calm" or "hands not visible" under the crosshair. Off by default: the player reads people for themselves. */
   bodyLanguageHints: boolean;
+  /** Small key prompts that appear when they matter ("T Talk") and retire once you've used them. */
+  hints: boolean;
+  /** A soft glow round the person, door or car door you can use. */
+  useOutlines: boolean;
   bodies: Bodies;
   /** Your name on co-op calls (empty until you type one). */
   name: string;
@@ -41,6 +47,8 @@ export type Settings = {
   aimToggle: boolean;
   /** Your own keys: action -> KeyboardEvent.code. Missing actions use the defaults in keys.ts. */
   keys: Partial<Record<string, string>>;
+  /** Modifiers switched on for a normal Patrol Shift ("mutators"). */
+  mutators: ModId[];
 };
 export type CaptionSize = 'small' | 'medium' | 'large';
 export const CAPTION_PX: Record<CaptionSize, number> = { small: 18, medium: 22, large: 30 };
@@ -52,12 +60,17 @@ export const DEFAULT_SETTINGS: Settings = {
   gore: 'full',
   driver: 'asHappened',
   sens: 1,
-  quality: 'medium',
+  // Auto picks a preset for this machine. A test page pins Medium: a software renderer would send
+  // Auto down to Low and change the look (and the shaders) the checks are made against.
+  quality: typeof location !== 'undefined' && /[?&]test=1\b/.test(location.search) ? 'medium' : 'auto',
+  custom: { ...QUALITY.high },
   volume: 0.8,
   voiceVolume: 1,
   ragdoll: 'floppy',
   faceBlur: false,
   bodyLanguageHints: false,
+  hints: true,
+  useOutlines: true,
   bodies: 'models',
   name: '',
   devButton: false,
@@ -70,12 +83,13 @@ export const DEFAULT_SETTINGS: Settings = {
   invertY: false,
   aimToggle: false,
   keys: {},
+  mutators: [],
 };
 
 const KEY = 'ci-settings-v1';
 const GORES: readonly GoreLevel[] = ['full', 'reduced', 'off'];
 const DRIVERS: readonly DriverMode[] = ['asHappened', 'random', 'fight', 'comply', 'flee'];
-const QUALITIES: readonly (Quality | 'auto')[] = ['low', 'medium', 'high', 'auto'];
+const QUALITIES: readonly GraphicsChoice[] = [...QUALITY_NAMES, 'auto', 'custom'];
 const unit = (v: unknown, d: number) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : d);
 const RAGDOLLS: readonly RagdollStyleName[] = ['realistic', 'floppy', 'ridiculous'];
 
@@ -100,9 +114,10 @@ export function loadSettings(): Settings {
         ? (raw.driver as DriverMode)
         : DEFAULT_SETTINGS.driver,
       sens: typeof raw.sens === 'number' && raw.sens > 0 && raw.sens < 5 ? raw.sens : DEFAULT_SETTINGS.sens,
-      quality: QUALITIES.includes(raw.quality as Quality)
-        ? (raw.quality as Quality)
+      quality: QUALITIES.includes(raw.quality as GraphicsChoice)
+        ? (raw.quality as GraphicsChoice)
         : DEFAULT_SETTINGS.quality,
+      custom: cleanCustom(raw.custom),
       volume: unit(raw.volume, DEFAULT_SETTINGS.volume),
       voiceVolume: unit(raw.voiceVolume, DEFAULT_SETTINGS.voiceVolume),
       ragdoll: RAGDOLLS.includes(raw.ragdoll as RagdollStyleName)
@@ -110,6 +125,8 @@ export function loadSettings(): Settings {
         : DEFAULT_SETTINGS.ragdoll,
       faceBlur: raw.faceBlur === true,
       bodyLanguageHints: raw.bodyLanguageHints === true,
+      hints: raw.hints !== false,
+      useOutlines: raw.useOutlines !== false,
       bodies: raw.bodies === 'boxes' ? 'boxes' : 'models',
       name: typeof raw.name === 'string' ? raw.name.slice(0, 16) : '',
       devButton: raw.devButton === true,
@@ -127,6 +144,7 @@ export function loadSettings(): Settings {
       invertY: raw.invertY === true,
       aimToggle: raw.aimToggle === true,
       keys: cleanKeys(raw.keys),
+      mutators: cleanMods(raw.mutators),
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

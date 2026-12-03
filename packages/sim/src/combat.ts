@@ -1,13 +1,14 @@
 import { clamp, normalize, type Hit, type Vec3, type Zone } from '@ci/shared';
 import { apply } from './skeleton';
 import { eyeOf } from './player';
-import { driverSkeleton, raycast, type RayHit } from './raycast';
+import { driverSkeleton, lineOfSight, raycast, type RayHit } from './raycast';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { asSuspect, suspectAt, targetSuspect } from './suspects';
 import { endMission } from './mission';
 import { shotPush, startRagdoll } from './ragdoll/control';
 import type { World } from './types';
 import { damageCivilian } from './civilians/ai';
+import { aggression } from './driver/mood';
 
 export const officerEye = (w: World): Vec3 => eyeOf(w.officer);
 export const officerForward = (w: World): Vec3 => {
@@ -56,7 +57,7 @@ function toHit(h: RayHit | null): Hit {
   if (h.kind === 'driver')
     return { kind: 'driver', zone: h.zone, part: h.part, local: h.local, p: h.p, n: h.n };
   if (h.kind === 'civilian') return { kind: 'civilian', id: h.id, zone: h.zone, p: h.p, n: h.n };
-  return { kind: 'world', p: h.p, n: h.n };
+  return { kind: 'world', p: h.p, n: h.n, tag: h.tag };
 }
 
 function chestPos(world: World): Vec3 {
@@ -123,7 +124,7 @@ function hitCivilian(
   zone: Zone,
   dmg: number,
   by: 'officer' | 'driver',
-  weapon: 'pistol' | 'taser' = 'pistol',
+  weapon: 'pistol' | 'taser' | 'spray' = 'pistol',
 ): void {
   const c = world.civilians.find((x) => x.id === id);
   if (c && c.state !== 'down') damageCivilian(world, c, zone, dmg, by, weapon);
@@ -208,7 +209,81 @@ export function officerFire(world: World): void {
     world.events.push({ t: world.t, type: 'taser', hit: hitDriver, a: eye, b, ...(si ? { si } : {}) });
     o.taserLink = hitDriver ? si : -1;
     if (hitDriver) asSuspect(world, si, () => tase(world));
+  } else if (o.weapon === 3) spray(world, eye, fwd);
+}
+
+/** States in which a burst of spray settles him: on his feet, or running. */
+const SPRAYABLE: readonly string[] = [
+  'standing',
+  'hands_up',
+  'holding',
+  'reaching',
+  'armed',
+  'flee',
+  'exiting',
+];
+/** States in which he is already giving up: spraying him is over-aggressive. */
+const GIVING_UP: readonly string[] = ['hands_up', 'kneeling', 'prone'];
+const SPRAY_LINES = [
+  'AAAH! My eyes! My EYES!',
+  '*coughing* Okay! Okay! Stop! I give up!',
+  "*gagging* What is that?! I can't see!",
+];
+
+/** Pepper spray: a short cone. The first suspect or bystander in it takes the burst. */
+function spray(world: World, eye: Vec3, fwd: Vec3): void {
+  const o = world.officer;
+  const pz = world.equipment.pepper;
+  if (o.pepper <= 0) {
+    o.nextShot = world.t + 0.25;
+    world.events.push({ t: world.t, type: 'dryFire' });
+    return;
   }
+  o.pepper -= 1;
+  o.nextShot = world.t + pz.fireInterval;
+  noteForce(world, 'spray');
+  const cosCone = Math.cos(pz.cone);
+  /** Distance to a point if it is inside the cone and in view, else -1. */
+  const inCone = (p: Vec3): number => {
+    const to = { x: p.x - eye.x, y: p.y - eye.y, z: p.z - eye.z };
+    const d = Math.hypot(to.x, to.y, to.z);
+    if (d > pz.range || d < 0.01) return -1;
+    if ((to.x * fwd.x + to.y * fwd.y + to.z * fwd.z) / d < cosCone) return -1;
+    return lineOfSight(world, eye, p) ? d : -1;
+  };
+  let best: { d: number; si: number; civ?: string } | null = null;
+  const consider = (d: number, si: number, civ?: string) => {
+    if (d >= 0 && (!best || d < best.d)) best = { d, si, ...(civ ? { civ } : {}) };
+  };
+  for (let si = 0; si <= world.extras.length; si++) {
+    const s = suspectAt(world, si)!;
+    if (s.escaped || s.state === 'in_car') continue;
+    consider(inCone({ x: s.pos.x, y: 1.2, z: s.pos.z }), si);
+  }
+  for (const c of world.civilians)
+    if (c.state !== 'down' && c.state !== 'gone')
+      consider(inCone({ x: c.pos.x, y: 1.2, z: c.pos.z }), -1, c.id);
+  const hit = best as { d: number; si: number; civ?: string } | null;
+  const b = hit
+    ? { x: eye.x + fwd.x * hit.d, y: eye.y + fwd.y * hit.d, z: eye.z + fwd.z * hit.d }
+    : { x: eye.x + fwd.x * pz.range, y: eye.y + fwd.y * pz.range, z: eye.z + fwd.z * pz.range };
+  const si = hit && hit.si > 0 ? hit.si : 0;
+  world.events.push({ t: world.t, type: 'spray', hit: !!hit, a: eye, b, ...(si ? { si } : {}) });
+  if (!hit) return;
+  if (hit.civ) return hitCivilian(world, hit.civ, 'torso', 0, 'officer', 'spray');
+  asSuspect(world, hit.si, () => {
+    const d = world.driver;
+    if (GIVING_UP.includes(d.state) || (d.state === 'standing' && d.compliance >= 60))
+      aggression(world, 'pepper spray on a compliant suspect');
+    if (!SPRAYABLE.includes(d.state)) return;
+    dropGun(world);
+    d.phoneOut = false;
+    d.stayKneel = true;
+    d.compliance = 100;
+    setState(world, 'kneeling');
+    world.events.push({ t: world.t, type: 'kneel' });
+    driverSay(world, world.rng.pick(SPRAY_LINES), true);
+  });
 }
 
 /** The current suspect takes a taser cycle: rigid, down, and dropping whatever he held. */

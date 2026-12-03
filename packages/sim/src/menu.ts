@@ -1,5 +1,9 @@
 import {
+  dist2d,
+  SEAT_TELL_CUE,
   RADIO_IDS,
+  STOP_RADIO_IDS,
+  STOP_TALK_IDS,
   TALK_IDS,
   type CommandId,
   type OrderId,
@@ -7,13 +11,16 @@ import {
   type RestrainId,
   type TalkId,
 } from '@ci/shared';
+import { pointAt } from './points';
 import { canSearch, COMMANDS } from './commands';
 import { canCuff } from './interactions';
-import type { Civilian, DriverState, World } from './types';
+import { canEndStop, canRunByLaptop, canRunByRadio, canSobriety, hasLicense, isStop } from './stop';
+import type { Civilian, Driver, DriverState, World } from './types';
 import { commandTarget } from './civilians/target';
 import { asSuspect, targetSuspect } from './suspects';
 import { COMMON, questionById, questionsFor, storyText } from './dialogue/story';
 import { callOuts, canAskWitness, TALKABLE, TELL_CUE } from './dialogue/talk';
+import { seatTellKind } from './driver/personality';
 
 /** What a civilian you're facing looks like they're doing. */
 function civCues(c: Civilian): string[] {
@@ -45,9 +52,14 @@ const ORDERS: Record<DriverState, OrderId[]> = {
   down: [],
   cuffed: [],
 };
-export const TALK: readonly TalkId[] = TALK_IDS;
+/** What every call offers; the traffic-stop endings and license checks are for calls that list them. */
+export const TALK: readonly TalkId[] = TALK_IDS.filter(
+  (id) => !(STOP_TALK_IDS as readonly string[]).includes(id),
+);
 export const RESTRAIN: RestrainId[] = ['search', 'cuff'];
-export const RADIO: readonly RadioId[] = RADIO_IDS;
+export const RADIO: readonly RadioId[] = RADIO_IDS.filter(
+  (id) => !(STOP_RADIO_IDS as readonly string[]).includes(id),
+);
 
 /** Old fixed questions that a call with a story asks its own way (see `storyLines`). */
 const STORY_REPLACES: readonly TalkId[] = ['license', 'whose'];
@@ -140,7 +152,17 @@ function commandEnabledNow(w: World, id: CommandId): boolean {
   if (!w.officer.alive) return false;
   if (id === 'search') return canSearch(w);
   if (id === 'cuff') return canCuff(w);
+  if (id === 'warn' || id === 'ticket') return canEndStop(w);
+  if (id === 'sobriety') return canSobriety(w);
+  if (id === 'runLicense') return canRunByRadio(w);
+  if (id === 'laptop') return canRunByLaptop(w);
   return true;
+}
+
+/** True when the officer is at the window of a driver who stays seated. */
+function atSeatedWindow(w: World): boolean {
+  const door = pointAt(w, 'driverDoor');
+  return !!w.incident.roles.driver.staysInCar && !!door && dist2d(w.officer.pos, door) < 2.6;
 }
 
 /** The best single order for the moment: what a tap of Q gives. */
@@ -152,6 +174,8 @@ function smartDefaultNow(w: World): CommandId | null {
   if (!w.officer.alive) return null;
   switch (d.state) {
     case 'in_car':
+      // At the window of a driver who stays seated, the first thing is to talk to them.
+      if (atSeatedWindow(w)) return null;
       return 'out';
     case 'armed':
       return 'drop';
@@ -180,6 +204,15 @@ function smartDefaultNow(w: World): CommandId | null {
   }
 }
 
+/** Seated tells that are about what his hands are doing (they replace "hands on the wheel"). */
+const HAND_TELLS = ['grip', 'drift', 'film', 'eat'];
+
+/** What his hands are doing at the window. Everyone starts with "hands on the wheel"; the tell says if not. */
+const seatHandsCue = (d: Driver): string => {
+  const k = seatTellKind(d);
+  return k && HAND_TELLS.includes(k) ? SEAT_TELL_CUE[k] : 'hands on the wheel';
+};
+
 /** What the officer can see: shown in the hint bar. Never the hidden numbers. */
 function visibleCuesNow(w: World): string[] {
   const t = commandTarget(w);
@@ -194,6 +227,7 @@ function visibleCuesNow(w: World): string[] {
   else if (d.state === 'reaching') out.push('reaching');
   else if (d.state === 'hands_up') out.push('hands up');
   else if (d.handsBehind && (d.state === 'kneeling' || d.state === 'prone')) out.push('hands behind back');
+  else if (d.state === 'in_car' && atSeatedWindow(w)) out.push(seatHandsCue(d));
   else if (d.state === 'standing' || d.state === 'exiting' || d.state === 'in_car')
     out.push('hands not visible');
   if (d.state === 'kneeling') out.push('kneeling');
@@ -203,6 +237,9 @@ function visibleCuesNow(w: World): string[] {
   if (d.state === 'flee') out.push('running');
   if (d.state === 'cuffed') out.push('cuffed');
   if (d.state === 'down') out.push(d.hp > 0 ? 'injured' : 'not moving');
+  // A seated tell that is not about his hands (a glance, a look at the time).
+  const seat = seatTellKind(d);
+  if (d.state === 'in_car' && seat && !HAND_TELLS.includes(seat)) out.push(SEAT_TELL_CUE[seat]);
   // A tell, for as long as it shows: the officer reads it, never the hidden truth.
   if (d.tell) out.push(TELL_CUE[d.tell.kind]);
   if (d.state !== 'down' && d.state !== 'cuffed' && d.state !== 'tased' && d.state !== 'struggling') {
@@ -276,7 +313,14 @@ function quickLinesNow(w: World): LineId[] {
   if (w.driver.tell && w.driver.story?.facts.some((f) => f.said)) add('ask:accuse');
   if (canCuff(w)) add('cuff');
   if (canSearch(w)) add('search');
+  // On a traffic stop: the laptop in the patrol car, then the quiet ways to end it.
+  if (isStop(w)) add('laptop');
   add(nextQuestion(w));
+  if (isStop(w) && hasLicense(w)) {
+    if (w.driver.story?.facts.some((f) => f.id === 'drinking' && f.said)) add('sobriety');
+    add('warn');
+    add('ticket');
+  }
   availableOrders(w).forEach(add);
   return out;
 }

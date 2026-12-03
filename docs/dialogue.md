@@ -94,3 +94,14 @@ Every call has a story except the welfare check, where the resident is on the fl
 belongs to the main suspect: a lookout or second suspect has none yet.
 
 A call without a `story` block still uses the old fixed questions (license, weapons, whose car).
+
+## Traffic stops: the driver stays seated
+
+On a traffic stop the driver stays in the car, and you talk through the window. Staying seated is normal; getting out without being told is the red flag.
+
+- `roles.driver.staysInCar: true` (set in `traffic-stop.json`): the driver does not get out when you walk up and does not get out on the `exitAfter` timer (it is ignored; `exitAfter` stays required for other calls). He leaves only when you order "Step out" (`out`), or a twist makes him. Calls without the flag keep the old behaviour. On-view stops on the patrol map reuse this incident, so they get it too.
+- While seated he faces forward, turns his head and shoulders toward you when you are at the window, and a compliant driver keeps his hands on the wheel (the cue bar says so). At the window the quick list leads with the first story question; "Step out" is still on the order list.
+- `stall` now only means he refuses the first one or two "Step out" orders until you explain the stop (the line he says is the call's `stall` line). It no longer keeps him in the car when you walk up.
+- `jumpsOut` (traffic stop odds 0.4, for `fight` and `flee`): he gets out unasked, at a rolled moment: when you first come within about 6 m, 2-8 s after you reach the window, or after you've been at the window and walk back more than 8 m. He says an agitated line, the twist is logged for the review, and the cue bar shows "got out without being told" for a few seconds.
+
+See docs/traffic-stop.md for the stop's reason, the driver's record (cast), running the license and the endings.

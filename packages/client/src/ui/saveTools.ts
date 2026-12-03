@@ -1,5 +1,15 @@
 import { exportSave, importSave, resetSave, writeSave, type SaveData } from '../saves';
 
+/** How long a "click again to confirm" stays armed. */
+export const CONFIRM_MS = 6000;
+
+/**
+ * The confirm window. A test page (?test=1) holds it open for minutes: frames drawn in software take
+ * seconds each, and a check must not race the real six-second window. Players always get CONFIRM_MS.
+ */
+export const confirmWindowMs = (search: string = location.search): number =>
+  new URLSearchParams(search).get('test') === '1' ? 300_000 : CONFIRM_MS;
+
 /** Settings screen buttons: back up the save as a file, restore one, or start over. */
 export function bindSaveTools(get: () => SaveData, set: (s: SaveData) => void): void {
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
@@ -18,7 +28,7 @@ export function bindSaveTools(get: () => SaveData, set: (s: SaveData) => void): 
       run();
       return;
     }
-    armed = { id, until: Date.now() + 6000, run };
+    armed = { id, until: Date.now() + confirmWindowMs(), run };
     say(`${question} Click it again within 6 seconds to confirm.`);
   };
 
@@ -56,7 +66,7 @@ export function bindSaveTools(get: () => SaveData, set: (s: SaveData) => void): 
       say(
         `This save has ${s.career.calls} calls run. Click Import save again within 6 seconds to replace your progress with it.`,
       );
-      armed = { id: 'import', until: Date.now() + 6000, run: () => undefined };
+      armed = { id: 'import', until: Date.now() + confirmWindowMs(), run: () => undefined };
     });
   });
   $('saveReset')?.addEventListener('click', () => {

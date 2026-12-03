@@ -1,7 +1,12 @@
 import * as THREE from 'three';
-import { buildInterior } from './carInterior';
+import { toon, toonUnique } from './style';
+import { buildInterior, hash } from './carInterior';
 import { mesh, plateTex, std } from './materials';
+import { CAR_TYPES, DOOR_PIVOT, SPEC_OF, carGeometry, type CarType } from './carShapes';
+import { doorFrontTex, doorRearTex, unitTex } from './carLivery';
+import { LIVERIES, liveryOf } from '../cosmetics';
 
+export type { CarType } from './carShapes';
 export type CarParams = {
   color: number;
   police?: boolean;
@@ -9,90 +14,243 @@ export type CarParams = {
   door?: boolean;
   headOn?: boolean;
   tailOn?: boolean;
+  /** Body type; by default picked from the plate and colour so the same car always looks the same. */
+  type?: CarType;
 };
 export type CarView = {
   group: THREE.Group;
   door: THREE.Group | null;
-  lightMats: { red: THREE.MeshStandardMaterial; blue: THREE.MeshStandardMaterial } | null;
+  lightMats: { red: THREE.MeshToonMaterial; blue: THREE.MeshToonMaterial } | null;
 };
 
-const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+/** The body type of a civilian car: mostly sedans, then hatchbacks and the odd pickup. */
+export function carTypeFor(plate: string, color: number): CarType {
+  const r = hash(`${plate}/${color}`) % 20;
+  return CAR_TYPES[r < 9 ? 0 : r < 15 ? 2 : 1]!;
+}
+
+/** Materials every car shares, built once (so no new shader appears mid-play). */
+let shared: {
+  trim: THREE.Material;
+  dark: THREE.Material;
+  chrome: THREE.Material;
+  rim: THREE.Material;
+  rubber: THREE.Material;
+  amber: THREE.Material;
+  clear: THREE.Material;
+  push: THREE.Material;
+  glass: THREE.Material;
+  white: THREE.Material;
+  bumper: THREE.Material;
+  bumperP: THREE.Material;
+} | null = null;
+
+type LiveryMats = {
+  paint: THREE.Material;
+  door: THREE.Material;
+  decal: { front: THREE.Material; rear: THREE.Material };
+};
+/** The patrol car's paint and door pictures per livery, built once each (when picked, in the menu). */
+const liveries = new Map<string, LiveryMats>();
+let activeLivery = 'classic';
+function liveryMats(id: string): LiveryMats {
+  let m = liveries.get(id);
+  if (!m) {
+    const l = liveryOf(id);
+    const decal = (map: THREE.Texture) =>
+      toonUnique({ map, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    m = {
+      paint: std(l.paint, 0.32, 0.55),
+      door: std(l.door, 0.35, 0.4),
+      decal: { front: decal(doorFrontTex(l)), rear: decal(doorRearTex(l)) },
+    };
+    liveries.set(id, m);
+  }
+  return m;
+}
+/** Picks the patrol car livery for cars built from now on (the car views rebuild on a change). */
+export function setLivery(id: string): void {
+  activeLivery = LIVERIES.some((l) => l.id === id) ? id : 'classic';
+  liveryMats(activeLivery);
+}
+export const currentLivery = (): string => activeLivery;
+function mats() {
+  shared ??= {
+    trim: std(0x1c1e23, 0.7),
+    dark: std(0x07080a, 0.9),
+    chrome: std(0xa6acb6, 0.25, 0.9),
+    rim: std(0x9ca2ac, 0.3, 0.8),
+    rubber: std(0x0b0b0d, 0.9),
+    amber: toon(0xff9a1a, { emissive: 0xff8010, emissiveIntensity: 0.5 }),
+    clear: toon(0xe4ecff, { emissive: 0xcfdcff, emissiveIntensity: 0.4 }),
+    push: std(0x15161a, 0.6, 0.4),
+    glass: toonUnique({
+      color: 0x0b0e12,
+      raw: true,
+      roughness: 0.06,
+      metalness: 0.9,
+      transparent: true,
+      opacity: 0.42,
+    }),
+    white: std(0xf2f3f6, 0.35, 0.4),
+    bumper: std(0x2b2d33, 0.6, 0.2),
+    bumperP: std(0x15161a, 0.6, 0.2),
+  };
+  return shared;
+}
+
+const roofDecals = new Map<string, THREE.Material>();
+function unitMat(unit: string): THREE.Material {
+  let m = roofDecals.get(unit);
+  if (!m) {
+    m = toonUnique({
+      map: unitTex(unit),
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    });
+    roofDecals.set(unit, m);
+  }
+  return m;
+}
+
+const CASTS = new Set(['paint', 'door', 'rubber', 'trim', 'bumper', 'dark']);
+
+/** Adds a car's merged parts to `into`, each with the material its key names. */
+function addParts(
+  into: THREE.Object3D,
+  geos: Record<string, THREE.BufferGeometry>,
+  mat: (key: string) => THREE.Material | null,
+): void {
+  for (const [k, geo] of Object.entries(geos)) {
+    const m = mat(k);
+    if (!m) continue;
+    const part = k.replace(/^[LR]:/, '');
+    // Glass panes get their own copy of the shared geometry, so a shot-out pane can be collapsed.
+    const glass = part === 'glass' || part === 'glassDoor';
+    const me = new THREE.Mesh(glass ? geo.clone() : geo, m);
+    me.userData.part = part;
+    me.castShadow = CASTS.has(k.replace(/^[LR]:/, ''));
+    me.receiveShadow = true;
+    into.add(me);
+  }
+}
+
+const decalPlane = (
+  w: number,
+  h: number,
+  m: THREE.Material,
+  x: number,
+  y: number,
+  z: number,
+  parent: THREE.Object3D,
+  ry: number,
+): void => {
+  const p = mesh(new THREE.PlaneGeometry(w, h), m, { x, y, z }, parent, false);
+  p.rotation.y = ry;
+  p.receiveShadow = false;
+};
 
 export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Object3D): CarView {
   const g = new THREE.Group();
   g.position.set(pos.x, pos.y, pos.z);
+  g.userData.car = { paint: p.color };
   parent.add(g);
-  const paint = std(p.color, 0.32, 0.55);
-  const plastic = std(0x141518, 0.7);
-  const glass = new THREE.MeshStandardMaterial({
-    color: 0x0b0e12,
-    roughness: 0.06,
-    metalness: 0.9,
-    transparent: true,
-    opacity: 0.42,
-  });
-  const rubber = std(0x0c0c0c, 0.9);
-  const chrome = std(0x9aa0a8, 0.25, 0.9);
-  mesh(new THREE.BoxGeometry(1.82, 0.6, 4.7), paint, V(0, 0.66, 0), g);
-  mesh(new THREE.BoxGeometry(1.84, 0.24, 4.62), plastic, V(0, 0.36, 0), g);
-  mesh(new THREE.BoxGeometry(1.6, 0.56, 2.3), glass, V(0, 1.24, -0.25), g, false);
-  mesh(new THREE.BoxGeometry(1.56, 0.06, 1.95), paint, V(0, 1.53, -0.3), g);
-  for (const px of [-0.77, 0.77])
-    for (const pz of [0.85, -0.25, -1.35])
-      mesh(new THREE.BoxGeometry(0.06, 0.56, 0.08), paint, V(px, 1.24, pz), g);
-  for (const wx of [-0.86, 0.86])
-    for (const wz of [1.45, -1.45]) {
-      mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 16), rubber, V(wx, 0.34, wz), g).rotation.z =
-        Math.PI / 2;
-      mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.25, 12), chrome, V(wx, 0.34, wz), g).rotation.z =
-        Math.PI / 2;
-    }
-  const head = new THREE.MeshStandardMaterial({
+  const sh = mats();
+  const plate = p.plate ?? 'HC-0000';
+  const type: CarType = p.police ? 'sedan' : (p.type ?? carTypeFor(plate, p.color));
+  const lv = p.police ? liveryMats(activeLivery) : null;
+  const paint = lv ? lv.paint : std(p.color, 0.32, 0.55);
+  const head = toonUnique({
     color: 0x222222,
     emissive: 0xfff2d8,
     emissiveIntensity: p.headOn ? 7 : 0,
   });
-  for (const hx of [-0.62, 0.62])
-    mesh(new THREE.BoxGeometry(0.38, 0.14, 0.04), head, V(hx, 0.78, 2.36), g, false);
-  const tail = new THREE.MeshStandardMaterial({
+  const tail = toonUnique({
     color: 0x2a0505,
     emissive: 0xff1a10,
     emissiveIntensity: p.tailOn ? 3.5 : 0.3,
   });
-  for (const tx of [-0.66, 0.66])
-    mesh(new THREE.BoxGeometry(0.34, 0.16, 0.04), tail, V(tx, 0.84, -2.36), g, false);
-  const plate = mesh(
-    new THREE.PlaneGeometry(0.52, 0.26),
-    new THREE.MeshStandardMaterial({ map: plateTex(p.plate ?? 'HC-0000'), roughness: 0.5 }),
-    V(0, 0.55, -2.371),
-    g,
-    false,
-  );
-  plate.rotation.y = Math.PI;
+  const red = p.police ? toonUnique({ color: 0x330000, emissive: 0xff1010, emissiveIntensity: 0 }) : null;
+  const blue = p.police ? toonUnique({ color: 0x000033, emissive: 0x1a40ff, emissiveIntensity: 0 }) : null;
+  const door = lv ? lv.door : paint;
+  const bySide = (k: string): THREE.Material | null => {
+    switch (k) {
+      case 'paint':
+        return paint;
+      case 'door':
+        return door;
+      case 'sill':
+        return lv ? lv.door : sh.trim;
+      case 'bumper':
+        return p.police ? sh.bumperP : sh.bumper;
+      case 'head':
+        return head;
+      case 'tail':
+        return tail;
+      case 'red':
+        return red;
+      case 'blue':
+        return blue;
+      case 'glass':
+      case 'glassDoor':
+        return sh.glass;
+      default:
+        return (sh as unknown as Record<string, THREE.Material>)[k] ?? null;
+    }
+  };
+
+  const geo = carGeometry(type, !!p.police);
+  // 'L:' and 'R:' parts are the fixed front doors (the driver's is missing when the car has an opening one).
+  addParts(g, geo.body, (k) => (k.startsWith('R:') && p.door ? null : bySide(k.replace(/^[LR]:/, ''))));
+
+  // Plates: rear on every car, front where there's no push bar.
+  const plateMat = toonUnique({ map: plateTex(plate), roughness: 0.5 });
+  const rear = mesh(new THREE.PlaneGeometry(0.52, 0.26), plateMat, { x: 0, y: 0.72, z: -2.372 }, g, false);
+  rear.rotation.y = Math.PI;
+  if (!p.police) mesh(new THREE.PlaneGeometry(0.52, 0.26), plateMat, { x: 0, y: 0.46, z: 2.406 }, g, false);
+
   buildInterior(g, { police: p.police, key: `${p.plate ?? ''}:${p.color}` });
   const view: CarView = { group: g, door: null, lightMats: null };
+  const roof = SPEC_OF[type].roof;
+
   if (p.police) {
-    const white = std(0xdedfe2, 0.35, 0.4);
-    for (const sx of [-0.915, 0.915]) mesh(new THREE.BoxGeometry(0.02, 0.5, 2.2), white, V(sx, 0.7, -0.2), g);
-    mesh(new THREE.BoxGeometry(1.2, 0.12, 0.28), plastic, V(0, 1.62, -0.2), g);
-    const red = new THREE.MeshStandardMaterial({ color: 0x330000, emissive: 0xff1010, emissiveIntensity: 0 });
-    const blue = new THREE.MeshStandardMaterial({
-      color: 0x000033,
-      emissive: 0x1a40ff,
-      emissiveIntensity: 0,
-    });
-    mesh(new THREE.BoxGeometry(0.55, 0.1, 0.24), red, V(0.3, 1.69, -0.2), g, false);
-    mesh(new THREE.BoxGeometry(0.55, 0.1, 0.24), blue, V(-0.3, 1.69, -0.2), g, false);
-    mesh(new THREE.BoxGeometry(1.5, 0.5, 0.1), plastic, V(0, 0.6, 2.45), g);
-    view.lightMats = { red, blue };
+    // Door lettering, and the unit number on the roof and the trunk.
+    const sx = [-1, 1] as const;
+    for (const s of sx) {
+      if (s < 0) decalPlane(1.02, 0.51, lv!.decal.front, -0.951, 0.66, DOOR_PIVOT.z - 0.575, g, -Math.PI / 2);
+      else if (!p.door)
+        decalPlane(1.02, 0.51, lv!.decal.front, 0.951, 0.66, DOOR_PIVOT.z - 0.575, g, Math.PI / 2);
+      decalPlane(0.9, 0.45, lv!.decal.rear, s * 0.951, 0.66, -0.81, g, (s * Math.PI) / 2);
+    }
+    const unit = String(parseInt(/\d+/.exec(plate)?.[0] ?? '12', 10) || 12);
+    const um = unitMat(unit);
+    for (const [w, y, z] of [
+      [0.5, roof + 0.004, -0.85],
+      [0.36, 0.99, -2.0],
+    ] as const) {
+      const d = mesh(new THREE.PlaneGeometry(w, w), um, { x: 0, y, z }, g, false);
+      d.rotation.set(-Math.PI / 2, Math.PI, 0, 'YXZ');
+      d.receiveShadow = false;
+    }
+    view.lightMats = { red: red as THREE.MeshToonMaterial, blue: blue as THREE.MeshToonMaterial };
   }
   if (p.door) {
     const pivot = new THREE.Group();
-    pivot.position.set(0.93, 0.62, 0.85);
+    pivot.position.copy(DOOR_PIVOT);
     g.add(pivot);
-    mesh(new THREE.BoxGeometry(0.06, 0.6, 1.15), paint, V(0, 0.04, -0.575), pivot);
-    mesh(new THREE.BoxGeometry(0.04, 0.5, 1.0), glass, V(0, 0.6, -0.55), pivot, false);
+    addParts(pivot, geo.door, (k) => (k === 'door' ? door : k === 'glassDoor' ? sh.glass : bySide(k)));
+    if (p.police) decalPlane(1.02, 0.51, lv!.decal.front, 0.0305, 0.04, -0.575, pivot, Math.PI / 2);
     view.door = pivot;
+  }
+  if (type === 'pickup') {
+    // Something in the bed, the same every time for this truck.
+    const h = hash(plate);
+    const crate = std(0x9b7a4e, 0.9);
+    const tarp = std([0x2b4a7a, 0x7a3b2b, 0x3b6a3f][h % 3]!, 0.9);
+    if (h % 3 !== 2)
+      mesh(new THREE.BoxGeometry(0.7, 0.4, 0.6), crate, { x: -0.25, y: 1.1, z: -1.95 }, g).rotation.y = 0.2;
+    mesh(new THREE.BoxGeometry(0.5, 0.18, 0.7), tarp, { x: 0.4, y: 1.0, z: -1.95 }, g).rotation.y = -0.1;
   }
   return view;
 }

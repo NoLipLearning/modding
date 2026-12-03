@@ -1,0 +1,75 @@
+import { readFileSync } from 'node:fs';
+import { expect, openGame, test } from './fixtures';
+import { armedRun } from './helpers';
+
+const silentSpeech = () => {
+  if (window.speechSynthesis) window.speechSynthesis.speak = () => undefined;
+};
+
+test('Share clip on the review renders the best moment and downloads a video', async ({ page, errors }) => {
+  test.slow();
+  await openGame(page, silentSpeech);
+  await armedRun(page);
+  const btn = page.getByRole('button', { name: /Share clip/ });
+  await expect(btn).toBeVisible();
+  await expect(btn).toContainText('C');
+  await expect(page.getByRole('button', { name: 'Copy headline' })).toBeVisible();
+  await page.screenshot({ path: 'test-results/clip-review.png' });
+  // One second of footage keeps the software-GL render short; the cards come on top.
+  await page.evaluate(() => window.__ci.clipMax(1));
+  const programs = await page.evaluate(() => window.__ci.programs());
+  const dl = page.waitForEvent('download', { timeout: 120_000 });
+  await btn.click();
+  await expect(page.locator('#clipCancel')).toBeVisible();
+  await page.screenshot({ path: 'test-results/clip-progress.png' });
+  const file = await dl;
+  expect(file.suggestedFilename()).toMatch(/^critical-incident-.*-clip\.(webm|mp4)$/);
+  const path = await file.path();
+  const bytes = readFileSync(path);
+  expect(bytes.length).toBeGreaterThan(2000);
+  if (file.suggestedFilename().endsWith('.webm'))
+    expect([...bytes.subarray(0, 4)]).toEqual([0x1a, 0x45, 0xdf, 0xa3]);
+  await expect(page.locator('#clipDone')).toBeVisible();
+  await expect(page.locator('#clipDone')).toHaveAttribute('data-ok', 'true');
+  await page.screenshot({ path: 'test-results/clip-done.png' });
+  expect(await page.evaluate(() => window.__ci.programs())).toBeGreaterThanOrEqual(programs);
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.locator('#review')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('the C key starts a clip and Esc cancels it', async ({ page, errors }) => {
+  test.slow();
+  await openGame(page, silentSpeech);
+  await armedRun(page);
+  await page.evaluate(() => window.__ci.clipMax(2));
+  await page.keyboard.press('KeyC');
+  await expect(page.locator('#clipCancel')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#review')).toBeVisible();
+  await expect(page.locator('#clipUi')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('a marked range in the video player is shared with the same exporter', async ({ page, errors }) => {
+  test.slow();
+  await openGame(page, silentSpeech);
+  await armedRun(page);
+  await page.evaluate(() => window.__ci.clipMax(1));
+  await page.getByRole('button', { name: 'Watch incident video' }).click();
+  await page.getByRole('button', { name: 'Next highlight' }).click();
+  await page.getByRole('button', { name: 'Next highlight' }).click();
+  await page.getByRole('button', { name: 'Next highlight' }).click();
+  await page.evaluate(() => window.__ci.videoAdvance(1));
+  await page.getByRole('button', { name: /^Mark in/ }).click();
+  await page.evaluate(() => window.__ci.videoAdvance(4));
+  await page.getByRole('button', { name: /^Mark out/ }).click();
+  await expect(page.getByRole('button', { name: /^In / })).toBeVisible();
+  const dl = page.waitForEvent('download', { timeout: 120_000 });
+  await page.getByRole('button', { name: 'Share clip' }).click();
+  const file = await dl;
+  expect(readFileSync((await file.path())!).length).toBeGreaterThan(2000);
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Share clip' })).toBeVisible();
+  expect(errors).toEqual([]);
+});

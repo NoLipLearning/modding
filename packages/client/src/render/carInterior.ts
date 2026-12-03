@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { toonUnique } from './style';
 import { mesh, std } from './materials';
 
 /**
@@ -96,20 +97,20 @@ function mats(): Mats {
     seat: std(0x2a2b30, 0.9),
     carpet: std(0x111214, 0.95),
     dash: std(0x18191c, 0.6),
-    gauge: new THREE.MeshStandardMaterial({
+    gauge: toonUnique({
       color: 0x000000,
       emissive: 0xffffff,
       emissiveMap: gaugeTex(),
       emissiveIntensity: 0.5,
       roughness: 0.4,
     }),
-    screen: new THREE.MeshStandardMaterial({
+    screen: toonUnique({
       color: 0x0a0c10,
       emissive: 0x9fd2ff,
       emissiveIntensity: 0.18,
       roughness: 0.3,
     }),
-    mdt: new THREE.MeshStandardMaterial({
+    mdt: toonUnique({
       color: 0x000000,
       emissive: 0xffffff,
       emissiveMap: mdtTex(),
@@ -122,7 +123,7 @@ function mats(): Mats {
 }
 
 /** A small, stable number from a car's plate (and colour), for picking its clutter. */
-function hash(s: string): number {
+export function hash(s: string): number {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   return h >>> 0;
@@ -149,7 +150,7 @@ const CLUTTER: readonly Item[][] = [
     { size: [0.2, 0.005, 0.12], color: 0xf7f7f0, at: [-0.3, 1.068, 0.66], yaw: -0.15 },
   ],
   // A pine air freshener under the mirror.
-  [{ size: [0.06, 0.1, 0.005], color: 0x1f8c3a, at: [0, 1.32, 0.76] }],
+  [{ size: [0.06, 0.1, 0.005], color: 0x1f8c3a, at: [0, 1.32, 0.7] }],
   // Gym bag on the back seat.
   [{ size: [0.55, 0.24, 0.26], color: 0x22303f, at: [0.25, 1.11, -0.95], yaw: 0.15 }],
   // Cardboard box and a jacket on the back seat.
@@ -207,11 +208,11 @@ export function buildInterior(g: THREE.Object3D, p: { police?: boolean; key: str
   mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.2, 8), m.trim, V(0, 0, 0.12), col, false).rotation.x =
     Math.PI / 2;
   // Rear-view mirror on the windscreen.
-  mesh(new THREE.BoxGeometry(0.24, 0.07, 0.03), m.trim, V(0, 1.43, 0.78), g, false);
-  mesh(new THREE.BoxGeometry(0.21, 0.05, 0.005), m.chrome, V(0, 1.43, 0.764), g, false);
+  mesh(new THREE.BoxGeometry(0.24, 0.07, 0.03), m.trim, V(0, 1.43, 0.7), g, false);
+  mesh(new THREE.BoxGeometry(0.21, 0.05, 0.005), m.chrome, V(0, 1.43, 0.684), g, false);
   // Sun visors.
   for (const sx of [0.4, -0.4])
-    mesh(new THREE.BoxGeometry(0.4, 0.015, 0.16), m.seat, V(sx, 1.49, 0.72), g, false);
+    mesh(new THREE.BoxGeometry(0.4, 0.015, 0.16), m.seat, V(sx, 1.49, 0.62), g, false);
 
   if (p.police) {
     // The cage between the front and back seats: a frame and a scuffed plexiglass window.
@@ -220,8 +221,9 @@ export function buildInterior(g: THREE.Object3D, p: { police?: boolean; key: str
       mesh(new THREE.BoxGeometry(0.04, 0.52, 0.04), frame, V(sx, 1.22, -0.66), g, false);
     mesh(new THREE.BoxGeometry(1.5, 0.04, 0.04), frame, V(0, 1.47, -0.66), g, false);
     mesh(new THREE.BoxGeometry(1.5, 0.04, 0.04), frame, V(0, BELT + 0.04, -0.66), g, false);
-    const plex = new THREE.MeshStandardMaterial({
+    const plex = toonUnique({
       color: 0x9aa4ae,
+      raw: true,
       roughness: 0.3,
       transparent: true,
       opacity: 0.18,

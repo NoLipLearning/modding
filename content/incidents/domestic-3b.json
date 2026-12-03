@@ -47,8 +47,8 @@
     }
   },
   "intents": {
-    "fight": 0.4,
-    "comply": 0.35,
+    "fight": 0.33,
+    "comply": 0.42,
     "flee": 0.25
   },
   "asHappened": {
@@ -145,7 +145,19 @@
       "You can't just walk in here!",
       "It's a private matter!",
       "Why are you even here?",
-      "Somebody's always calling the cops on us."
+      "Somebody's always calling the cops on us.",
+      "She threw the plate first. It's a lot of plate, man.",
+      "The lease says quiet hours start at ten. It's ten-oh-four, Greg is a snitch.",
+      "We were rehearsing a play. A loud one.",
+      "I have a noise permit. It's in the other pants.",
+      "Honestly the real victim is the plate.",
+      "Third floor sound travels. Nobody told me.",
+      "I pay rent. I'm legally allowed one bad night per quarter.",
+      "Ask her. Actually don't ask her. Ask the plate.",
+      "That was a dramatic reading of my own feelings.",
+      "My therapist said to express myself. I expressed.",
+      "The smoke alarm is also yelling. Nobody calls the cops on it.",
+      "Can this wait? The game's on."
     ],
     "reach": [
       "Hold up\u2014",
@@ -158,7 +170,10 @@
       "I ain't going nowhere. This is my place.",
       "Why? What did I do?",
       "I'm not stepping outside.",
-      "Talk to me right here."
+      "Talk to me right here.",
+      "Can you come back with a form? I'd like a form.",
+      "I'm in the middle of a sentence, officer.",
+      "Not in the hallway. The hallway has ears."
     ],
     "explainOk": [
       "Okay. Okay. Nobody's hurt. We were just yelling.",
@@ -168,12 +183,16 @@
     "explainNo": [
       "Everybody's fine! You need to leave!",
       "She doesn't want you here either!",
-      "You've got it all wrong!"
+      "You've got it all wrong!",
+      "A noise complaint? That's what we call dinner.",
+      "Who called? Let me guess. Greg."
     ],
     "recording": [
       "I'm recording this! You're in my house!",
       "I know my rights!",
-      "Say that again for the camera."
+      "Say that again for the camera.",
+      "Smile, officer. This is going on my channel. Both of them.",
+      "I'm live. All forty-one of my followers can see this."
     ],
     "gunOut": [
       "Whoa! Nobody needs a gun in here!",
@@ -183,7 +202,9 @@
     "yelled": [
       "Don't yell at me in my own place!",
       "Stop shouting, the neighbors can hear!",
-      "Lower your voice, man."
+      "Lower your voice, man.",
+      "You're yelling louder than we were!",
+      "That's a very large voice for a small hallway."
     ],
     "calmOk": [
       "Okay. Okay. We're done yelling.",
@@ -212,7 +233,10 @@
         "He didn't mean it. He didn't mean it.",
         "Please don't arrest him. Please.",
         "I'm okay. I'm okay.",
-        "Can you just make him leave for tonight?"
+        "Can you just make him leave for tonight?",
+        "He's usually great at apologies. Terrible at timing.",
+        "The plate was a wedding present. From his mother.",
+        "Can we do this without the gold star on my file?"
       ],
       "look": {
         "skin": 13011554,
@@ -236,7 +260,10 @@
         "I'm the one who called. Third time this year.",
         "I heard something smash in there.",
         "I'm recording, in case he says it didn't happen.",
-        "They do this every weekend. I have work in the morning."
+        "They do this every weekend. I have work in the morning.",
+        "I have a log. I keep a log. It has tabs.",
+        "I'm not nosy. I have excellent hearing and no hobbies.",
+        "This is the fourth complaint. I'm on first-name terms with dispatch."
       ],
       "look": {
         "skin": 14858646,
@@ -244,6 +271,33 @@
         "bottom": 3882826,
         "hair": 6965802
       }
+    },
+    {
+      "id": "mom",
+      "name": "Troy's Mom",
+      "start": "hallExit",
+      "exit": "hallExit",
+      "odds": {
+        "refuse": 0.7,
+        "calm": 0.3
+      },
+      "asHappened": "refuse",
+      "look": {
+        "skin": 14726284,
+        "top": 9132587,
+        "bottom": 4073251,
+        "hair": 12566463
+      },
+      "say": [
+        "I did not raise you to yell at plates. Stand up straight.",
+        "Have you eaten? You look thin. Everybody here looks thin.",
+        "Officer, he's a good boy. He just makes bad choices. Constantly.",
+        "Don't you take that tone with me. Either of you.",
+        "I drove forty minutes for this. In slippers.",
+        "Who left this plate on the floor? Whoever it is, you're grounded."
+      ],
+      "chance": 0.25,
+      "gag": "The suspect's mother turns up in slippers, takes in the scene and scolds everyone present."
     }
   ],
   "objectives": [
@@ -514,11 +568,15 @@
         "fact": "happened",
         "truth": [
           "{claim}.",
-          "Honestly? {claim}."
+          "Honestly? {claim}.",
+          "{claim}. I'm not proud.",
+          "{claim}. Write whatever you want."
         ],
         "lie": [
           "{claim}.",
-          "Nothing! {claim}. Like normal people."
+          "Nothing! {claim}. Like normal people.",
+          "{claim}. I swear on the plate.",
+          "{claim}. Greg is exaggerating."
         ],
         "opens": [
           "hurt"
@@ -530,11 +588,13 @@
         "text": "Is Kara hurt?",
         "fact": "hurt",
         "truth": [
-          "{claim}."
+          "{claim}.",
+          "{claim}. Ask her. Don't make it weird."
         ],
         "lie": [
           "{claim}.",
-          "{claim}. Ask her."
+          "{claim}. Ask her.",
+          "{claim}. She bruises like a peach. It's not on me."
         ]
       },
       {
@@ -543,11 +603,13 @@
         "text": "Have you been drinking tonight?",
         "fact": "drinking",
         "truth": [
-          "{claim}."
+          "{claim}.",
+          "{claim}. In my defense, they were small."
         ],
         "lie": [
           "{claim}.",
-          "{claim}. Why does everybody ask that?"
+          "{claim}. Why does everybody ask that?",
+          "{claim}. Mostly kombucha."
         ]
       }
     ],

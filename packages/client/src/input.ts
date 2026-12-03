@@ -4,6 +4,7 @@ import { DT, isAsk, type LineId, type PlayerInput, type Weapon } from '@ci/sim';
 import type { World } from '@ci/sim';
 import type { Wheel } from './hud/wheel';
 import type { GearPick } from './hud/gear';
+import { pepperUnlocked } from './cosmetics';
 import { isKey, type Action, type KeyMap } from './keys';
 
 /** Player choices that change how input is read (settings: keys, invert look, aim toggle). */
@@ -19,6 +20,8 @@ export type WheelHooks = {
   world: () => World | null;
   /** What a tap of Q says: the line chosen under the crosshair. */
   smart: () => LineId | null;
+  /** Space: skip the dispatch radio line being spoken. */
+  skip: () => void;
 };
 
 /**
@@ -70,7 +73,7 @@ export function createInput(
   const gearPick = (p: GearPick | null) => {
     if (!p) return;
     if ('light' in p) edge.light = true;
-    else weapon = p.weapon;
+    else if (p.weapon !== 3 || pepperUnlocked()) weapon = p.weapon;
   };
   /** L: a tap switches the flashlight (the light bar in a car); holding it switches the siren. */
   let lHeld = false;
@@ -111,12 +114,22 @@ export function createInput(
     pausedAt = performance.now();
   };
   const locked = () => document.pointerLockElement === canvas;
+  /**
+   * While a lock request is out (at most this long) the unlocked mouse does not turn the view: the
+   * click that starts a call moves the cursor a little before the browser grants the lock, and that
+   * made the view jerk. If the lock is refused (an embedded page) the mouse aims freely again at once.
+   */
+  const LOCK_WAIT_MS = 250;
+  let lockWaitUntil = 0;
+  const lockRefused = () => (lockWaitUntil = 0);
+  document.addEventListener('pointerlockerror', lockRefused);
   const requestLock = () => {
+    lockWaitUntil = performance.now() + LOCK_WAIT_MS;
     try {
       const p = canvas.requestPointerLock() as unknown as Promise<void> | undefined;
-      p?.catch?.(() => undefined);
+      p?.catch?.(lockRefused);
     } catch {
-      /* blocked here: keep playing unlocked */
+      lockRefused(); /* blocked here: keep playing unlocked */
     }
   };
   document.addEventListener('pointerlockchange', () => {
@@ -182,6 +195,7 @@ export function createInput(
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('mousemove', (e) => {
     if (!active || paused) return;
+    if (!locked() && performance.now() < lockWaitUntil) return;
     if (wh.wheel.gear.open) return wh.wheel.gear.move(e.movementX, e.movementY);
     if (wh.wheel.open) return wh.wheel.move(e.movementX, e.movementY);
     const s = 0.0022 * sens();
@@ -205,17 +219,18 @@ export function createInput(
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
     keys.add(e.code);
     if (e.repeat || paused) return;
+    if (e.code === 'Space') return wh.skip();
     if (is('talk', e.code) && !wh.wheel.gear.open) return wheelDown(e.timeStamp);
     if (is('gear', e.code) && !wh.wheel.open) return wh.wheel.gear.show();
     if (wh.wheel.gear.open) {
-      const m = /^Digit([1-4])$/.exec(e.code);
+      const m = /^Digit([1-5])$/.exec(e.code);
       if (m) gearPick(wh.wheel.gear.select(Number(m[1]) - 1));
       if (e.code === 'Escape') wh.wheel.gear.close();
       return;
     }
     if (wh.wheel.open) {
       const w = wh.world();
-      const m = /^Digit([1-8])$/.exec(e.code);
+      const m = /^Digit([1-9])$/.exec(e.code);
       if (m && w) {
         const id = wh.wheel.select(w, Number(m[1]) - 1);
         if (id) command = id;
@@ -226,6 +241,7 @@ export function createInput(
     if (e.code === 'Digit1') weapon = 1;
     if (e.code === 'Digit2') weapon = 2;
     if (e.code === 'Digit3') weapon = 0;
+    if (e.code === 'Digit4' && pepperUnlocked()) weapon = 3;
     if (is('crouch', e.code)) edge.crouch = true;
     if (is('reload', e.code)) edge.reload = true;
     if (is('light', e.code)) {
@@ -340,6 +356,7 @@ export function createInput(
         peek: edge.peek,
         kick: edge.kick,
       };
+      if (showNotes) inp.notes = true;
       if (edge.siren) inp.siren = true;
       if (edge.answer) inp.answer = true;
       if (weapon !== undefined) inp.weapon = weapon;

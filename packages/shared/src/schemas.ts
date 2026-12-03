@@ -219,8 +219,22 @@ export const LevelSchema = z.object({
 });
 
 const Range = z.tuple([z.number(), z.number()]);
-export const TALK_IDS = ['license', 'weapons', 'whose', 'calm', 'explain', 'arrest'] as const;
-export const RADIO_IDS = ['backup', 'plate', 'ems', 'shotsFired'] as const;
+export const TALK_IDS = [
+  'license',
+  'weapons',
+  'whose',
+  'calm',
+  'explain',
+  'arrest',
+  'warn',
+  'ticket',
+  'sobriety',
+] as const;
+/** Talk lines only a traffic stop offers, unless a call lists them in its own `talk`. */
+export const STOP_TALK_IDS = ['warn', 'ticket', 'sobriety'] as const;
+export const RADIO_IDS = ['backup', 'plate', 'ems', 'shotsFired', 'runLicense', 'laptop'] as const;
+/** Radio lines only a traffic stop offers, unless a call lists them in its own `radio`. */
+export const STOP_RADIO_IDS = ['runLicense', 'laptop'] as const;
 const Intent = z.enum(['fight', 'comply', 'flee']);
 const TwistIdS = z.enum([
   'waistband',
@@ -230,6 +244,7 @@ const TwistIdS = z.enum([
   'stall',
   'liesCar',
   'grandson',
+  'jumpsOut',
 ]);
 
 /**
@@ -313,11 +328,18 @@ export const CivilianSchema = z.object({
   twist: TwistIdS.optional(),
   /** What they say when idle, instead of the stock lines for their behavior. */
   say: z.array(z.string()).min(1).optional(),
+  /**
+   * A comic walk-on: turns up with this chance (0-1) on a run that rolls twists, decided from the
+   * seed alone. `gag` is the line the call's log gives when they arrive. List these last, so a
+   * call without them keeps every other civilian in the same place.
+   */
+  chance: z.number().min(0).max(1).optional(),
+  gag: z.string().optional(),
 });
 export type CivilianDef = z.infer<typeof CivilianSchema>;
 
 /** Ways a call can end well, for the "resolved without force" bonus (see `GradingSchema`). */
-export const GOOD_ENDINGS = ['cuffed', 'aided', 'ems', 'talked'] as const;
+export const GOOD_ENDINGS = ['cuffed', 'aided', 'ems', 'talked', 'warned', 'ticketed'] as const;
 /** The review lines whose wording a call can replace. */
 export const GRADING_WORDS = [
   'explained',
@@ -345,7 +367,7 @@ export const GradingSchema = z.object({
   /**
    * Endings that earn the no-force bonus, when no round was fired (default: cuffed). cuffed; aided
    * (first aid given); ems (E.M.S. called); talked (the call was cleared with no force, no escape
-   * and nobody hurt).
+   * and nobody hurt); warned / ticketed (a traffic stop let off with a warning or a citation).
    */
   goodEndings: z.array(z.enum(GOOD_ENDINGS)).min(1).optional(),
   /** Extra review lines: points when the event happened (or, with `absent`, when it never did). */
@@ -365,11 +387,30 @@ export const GradingSchema = z.object({
 });
 export type Grading = z.infer<typeof GradingSchema>;
 
+/**
+ * One step of the ride-along tutorial: the Sergeant says `say` (also the caption's long form) and the
+ * HUD shows `caption` until `done` holds. `{talk}`-style words in the text become the player's own keys
+ * (talk, light, notes, use, codeFour, reload, and `{move}` for the four walking keys).
+ */
+export const TutorialStepSchema = z.object({
+  id: z.string(),
+  /** Short instruction on screen. */
+  caption: z.string(),
+  /** What the Sergeant says out loud. */
+  say: z.string(),
+  done: ConditionSchema,
+  /** Seconds the step stays up before it can finish (default 1.5), so it is read. */
+  hold: z.number().min(0).optional(),
+});
+export type TutorialStep = z.infer<typeof TutorialStepSchema>;
+
 export const IncidentSchema = z.object({
   id: z.string(),
   title: z.string(),
   /** Order on the mission select (Mission 01, 02...). */
   mission: z.number().int().positive(),
+  /** Scripted steps that teach the controls (the ride-along). Such a call is kept out of the call list and patrol shifts. */
+  tutorial: z.array(TutorialStepSchema).min(1).optional(),
   /** The kind of place the call needs; any level site tagged with it can host the call. */
   site: z.object({ kind: z.string() }),
   /** Where the call is, as the officer says it on the radio ("Route 9", "Alder Court 3B"). */
@@ -398,6 +439,8 @@ export const IncidentSchema = z.object({
      */
     driver: z.object({
       exitAfter: Range,
+      /** The driver stays seated until ordered out (or a twist makes them): the exit timer and walking up don't. */
+      staysInCar: z.boolean().optional(),
       seat: z.string().optional(),
       onFoot: z.boolean().optional(),
       /** Caption and review name for the suspect (default "Driver"). */
@@ -505,6 +548,8 @@ export const IncidentSchema = z.object({
   grading: GradingSchema.optional(),
   /** The suspect's story and this call's own questions (see docs/dialogue.md). */
   story: StorySchema.optional(),
+  /** The driver gets a rolled personality (content/dialogue/personalities.json), a traffic stop for now. */
+  personalities: z.boolean().optional(),
   intro: z.string(),
 });
 
@@ -552,6 +597,14 @@ export const EquipmentSchema = z.object({
     reloadTime: z.number().positive(),
     reloadReadyAt: z.number().positive(),
     tasedFor: z.number().positive(),
+  }),
+  /** Pepper spray: a short cone, a few bursts, and it settles a suspect down (see combat.ts). */
+  pepper: z.object({
+    charges: z.number().int().min(1),
+    range: z.number().positive(),
+    /** Half-angle of the cone, in radians. */
+    cone: z.number().positive(),
+    fireInterval: z.number().positive(),
   }),
   suspectPistol: z.object({
     damage: Pair,

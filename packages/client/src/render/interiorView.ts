@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { toon, toonUnique } from './style';
+import { Batch, type Frame } from './batch';
+import { rb } from './weaponModels';
 import { FURNITURE, levelGeometry, type Level, type Piece } from '@ci/shared';
 import { clutter, type InteriorView } from './interiorClutter';
 import { mesh, noiseTex, std } from './materials';
@@ -52,82 +55,191 @@ function tiles(maxAniso: number) {
 
 type Mats = Record<'wood' | 'carpet' | 'tile' | 'concrete', THREE.Texture> & { plaster: THREE.Texture };
 
-/** Each furniture kind is a few boxes inside its footprint (local space: X across, Z depth, back at -Z). */
-function furniture(p: Piece, parent: THREE.Object3D): void {
+const cyl = (rt: number, rb2: number, h: number, seg = 8) => new THREE.CylinderGeometry(rt, rb2, h, seg);
+
+/**
+ * Each furniture kind is chunky shaped boxes inside its footprint (local space: X across, Z depth,
+ * back at -Z), merged per material into the shared batch: cushions, drawers, handles, legs.
+ */
+function furniture(p: Piece, batch: Batch): void {
   const kind = p.furniture!;
   const spec = FURNITURE[kind];
-  const g = new THREE.Group();
-  g.position.set(p.center.x, p.center.y - p.half.y, p.center.z);
-  g.rotation.y = (p.turns ?? 0) * (Math.PI / 2);
-  parent.add(g);
+  const f: Frame = {
+    x: p.center.x,
+    y: p.center.y - p.half.y,
+    z: p.center.z,
+    ry: (p.turns ?? 0) * (Math.PI / 2),
+  };
   const col = typeof p.color === 'string' ? new THREE.Color(p.color).getHex() : (p.color ?? spec.color);
-  const m = std(col, 0.85);
-  const dark = std(new THREE.Color(col).multiplyScalar(0.6).getHex(), 0.85);
+  const shade = (k: number) => new THREE.Color(col).multiplyScalar(k).getHex();
+  const m = toon(col);
+  const dark = toon(shade(0.62));
+  const light = toon(new THREE.Color(col).lerp(new THREE.Color(0xffffff), 0.22).getHex());
+  const wood = toon(0x4a3524);
+  const steel = toon(0x9aa0aa);
+  const black = toon(0x15171c);
   const { w, h, d } = spec;
-  const box = (bw: number, bh: number, bd: number, x: number, y: number, z: number, mat = m) =>
-    mesh(new THREE.BoxGeometry(bw, bh, bd), mat, V(x, y, z), g);
+  /** A chunky rounded box centred at (x, y, z). */
+  const box = (
+    mat: THREE.Material,
+    bw: number,
+    bh: number,
+    bd: number,
+    x: number,
+    y: number,
+    z: number,
+    ry = 0,
+  ) => batch.add(mat, rb(bw, bh, bd, Math.min(0.03, bw / 3, bh / 3, bd / 3)), x, y, z, { frame: f, ry });
+  const legs = (mat: THREE.Material, lw: number, lh: number, inset: number) => {
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1])
+        batch.add(mat, cyl(lw, lw * 0.8, lh, 6), sx * (w / 2 - inset), lh / 2, sz * (d / 2 - inset), {
+          frame: f,
+        });
+  };
   switch (kind) {
     case 'sofa':
-    case 'armchair':
-      box(w, 0.42, d, 0, 0.21, 0);
-      box(w, h - 0.42, 0.22, 0, 0.42 + (h - 0.42) / 2, -d / 2 + 0.11, dark);
-      for (const sx of [-1, 1]) box(0.2, 0.62, d, sx * (w / 2 - 0.1), 0.31, 0, dark);
+    case 'armchair': {
+      const arm = kind === 'sofa' ? 0.2 : 0.16;
+      legs(black, 0.035, 0.1, 0.08);
+      box(dark, w, 0.2, d, 0, 0.2, 0);
+      const seats = kind === 'sofa' ? 2 : 1;
+      const sw = (w - arm * 2) / seats;
+      for (let i = 0; i < seats; i++) {
+        box(m, sw - 0.02, 0.17, d - 0.3, -(w - arm * 2) / 2 + sw * (i + 0.5), 0.38, 0.12);
+        box(light, sw - 0.06, 0.4, 0.16, -(w - arm * 2) / 2 + sw * (i + 0.5), 0.6, -d / 2 + 0.3, 0);
+      }
+      box(dark, w, h - 0.12, 0.2, 0, 0.12 + (h - 0.12) / 2, -d / 2 + 0.1);
+      for (const sx of [-1, 1]) box(m, arm, 0.52, d, sx * (w / 2 - arm / 2), 0.38, 0);
       break;
-    case 'table':
+    }
+    case 'table': {
+      if (h < 0.6) {
+        box(wood, w, 0.05, d, 0, h - 0.025, 0);
+        box(dark, w - 0.1, 0.03, d - 0.1, 0, 0.16, 0);
+        legs(dark, 0.035, h - 0.05, 0.06);
+      } else {
+        box(m, w, 0.06, d, 0, h - 0.03, 0);
+        box(dark, w - 0.12, 0.08, d - 0.12, 0, h - 0.1, 0);
+        legs(dark, 0.045, h - 0.06, 0.07);
+      }
+      break;
+    }
     case 'dresser':
     case 'counter':
     case 'stove':
-    case 'sink':
-      if (kind === 'table') {
-        box(w, 0.05, d, 0, h - 0.025, 0);
+    case 'sink': {
+      const top = kind === 'counter' ? toon(0x3b3a38) : kind === 'dresser' ? dark : toon(0xcfd0d4);
+      box(dark, w - 0.04, 0.09, d - 0.06, 0, 0.045, 0);
+      box(m, w, h - 0.14, d, 0, 0.09 + (h - 0.14) / 2, 0);
+      box(top, w + 0.04, 0.05, d + 0.04, 0, h - 0.025, 0);
+      if (kind === 'stove') {
+        box(black, w - 0.12, 0.5, 0.03, 0, 0.45, d / 2 + 0.005);
+        box(steel, w - 0.2, 0.025, 0.04, 0, 0.74, d / 2 + 0.04);
+        for (const sx of [-1, -0.33, 0.33, 1])
+          batch.add(black, cyl(0.022, 0.022, 0.03, 6), sx * (w / 2 - 0.12), h - 0.1, d / 2 + 0.02, {
+            frame: f,
+            rx: Math.PI / 2,
+          });
         for (const sx of [-1, 1])
           for (const sz of [-1, 1])
-            box(0.06, h - 0.05, 0.06, sx * (w / 2 - 0.06), (h - 0.05) / 2, sz * (d / 2 - 0.06));
+            batch.add(black, cyl(0.1, 0.1, 0.012, 10), sx * 0.18, h + 0.006, sz * 0.14, { frame: f });
+      } else if (kind === 'sink') {
+        box(black, w * 0.6, 0.04, d * 0.6, 0, h + 0.0, 0.02);
+        batch.add(steel, cyl(0.015, 0.015, 0.2, 6), 0, h + 0.1, -d / 2 + 0.07, { frame: f });
+        batch.add(steel, cyl(0.012, 0.012, 0.12, 6), 0, h + 0.2, -d / 2 + 0.12, {
+          frame: f,
+          rx: Math.PI / 2,
+        });
+        for (const sx of [-1, 1]) box(light, w / 2 - 0.06, h - 0.22, 0.03, sx * (w / 4), 0.45, d / 2 + 0.01);
       } else {
-        box(w, h - 0.04, d, 0, (h - 0.04) / 2, 0);
-        box(w + 0.02, 0.04, d + 0.02, 0, h - 0.02, 0, kind === 'counter' ? std(0x3b3a38, 0.4) : dark);
-        if (kind === 'stove')
-          for (const sx of [-1, 1])
-            for (const sz of [-1, 1])
-              mesh(
-                new THREE.CylinderGeometry(0.09, 0.09, 0.01, 16),
-                std(0x111111, 0.5),
-                V(sx * 0.18, h + 0.005, sz * 0.15),
-                g,
+        const n = kind === 'dresser' ? 3 : Math.max(2, Math.round(w / 0.6));
+        for (let i = 0; i < n; i++) {
+          const x = -w / 2 + (w * (i + 0.5)) / n;
+          box(
+            light,
+            w / n - 0.05,
+            kind === 'dresser' ? 0.22 : h - 0.28,
+            0.03,
+            x,
+            kind === 'dresser' ? 0.18 + (i % 2) * 0.0 : 0.5,
+            d / 2 + 0.01,
+          );
+          box(steel, 0.1, 0.02, 0.025, x, kind === 'dresser' ? 0.22 : 0.74, d / 2 + 0.035);
+        }
+        if (kind === 'dresser')
+          for (let r = 0; r < 2; r++)
+            for (let i = 0; i < 3; i++)
+              box(
+                light,
+                w / 3 - 0.06,
+                0.2,
+                0.03,
+                -w / 2 + (w * (i + 0.5)) / 3,
+                0.2 + r * 0.26 + 0.1 * 0,
+                d / 2 + 0.012,
               );
       }
       break;
-    case 'chair':
-      box(w, 0.05, d, 0, 0.45, 0);
-      box(w, 0.45, 0.05, 0, 0.7, -d / 2 + 0.025);
-      for (const sx of [-1, 1])
-        for (const sz of [-1, 1]) box(0.04, 0.45, 0.04, sx * (w / 2 - 0.03), 0.22, sz * (d / 2 - 0.03));
-      break;
-    case 'bed':
-      box(w, 0.3, d, 0, 0.15, 0, dark);
-      box(w - 0.05, 0.22, d - 0.1, 0, 0.41, 0.03);
-      box(w, 0.9, 0.08, 0, 0.45, -d / 2 + 0.04, std(0x4a3524, 0.8));
-      box(w * 0.35, 0.1, 0.4, -w * 0.22, 0.57, -d / 2 + 0.35, std(0xe2e0da, 0.9));
-      box(w * 0.35, 0.1, 0.4, w * 0.22, 0.57, -d / 2 + 0.35, std(0xe2e0da, 0.9));
-      break;
-    case 'tv': {
-      box(w, h, d, 0, h / 2, 0);
-      const screen = new THREE.MeshStandardMaterial({
-        color: 0x050608,
-        emissive: 0x2a4a6a,
-        emissiveIntensity: 0.6,
-      });
-      mesh(new THREE.PlaneGeometry(w - 0.06, h - 0.06), screen, V(0, h / 2, d / 2 + 0.002), g, false);
+    }
+    case 'chair': {
+      legs(wood, 0.022, 0.45, 0.04);
+      box(m, w, 0.05, d, 0, 0.47, 0);
+      box(m, w - 0.04, 0.05, 0.04, 0, 0.88, -d / 2 + 0.03);
+      for (const sx of [-1, 0, 1]) box(m, 0.04, 0.4, 0.03, sx * (w / 2 - 0.05), 0.67, -d / 2 + 0.03);
       break;
     }
-    case 'shelf':
-      box(w, h, 0.03, 0, h / 2, -d / 2 + 0.015);
-      for (const sx of [-1, 1]) box(0.03, h, d, sx * (w / 2 - 0.015), h / 2, 0);
-      for (let k = 0; k < 5; k++) box(w, 0.025, d, 0, 0.05 + (k * (h - 0.1)) / 4, 0);
+    case 'bed': {
+      box(wood, w + 0.04, 0.22, d + 0.04, 0, 0.19, 0);
+      box(light, w - 0.06, 0.18, d - 0.12, 0, 0.4, 0.04);
+      box(m, w - 0.02, 0.1, d * 0.62, 0, 0.5, d * 0.17);
+      box(dark, w - 0.02, 0.05, 0.16, 0, 0.55, -d * 0.14);
+      box(wood, w + 0.08, 0.95, 0.09, 0, 0.47, -d / 2 - 0.02);
+      for (const sx of [-1, 1]) box(wood, 0.1, 0.98, 0.1, sx * (w / 2 + 0.04), 0.49, -d / 2 - 0.02);
+      for (const sx of [-1, 1]) box(toon(0xe8e6e0), w * 0.38, 0.12, 0.4, sx * w * 0.22, 0.58, -d / 2 + 0.3);
       break;
+    }
+    case 'tv': {
+      box(black, w, h - 0.12, d, 0, 0.12 + (h - 0.12) / 2, 0);
+      box(black, 0.5, 0.03, d * 3, 0, 0.015, 0);
+      box(black, 0.08, 0.1, d, 0, 0.07, 0);
+      const screen = toonUnique({ color: 0x050608, emissive: 0x2a4a6a, emissiveIntensity: 0.6 });
+      batch.add(screen, new THREE.PlaneGeometry(w - 0.08, h - 0.2), 0, 0.12 + (h - 0.12) / 2, d / 2 + 0.003, {
+        frame: f,
+      });
+      break;
+    }
+    case 'shelf': {
+      box(wood, 0.03, h, d, -w / 2 + 0.015, h / 2, 0);
+      box(wood, 0.03, h, d, w / 2 - 0.015, h / 2, 0);
+      box(dark, w, h, 0.03, 0, h / 2, -d / 2 + 0.015);
+      for (let k = 0; k < 5; k++) box(m, w, 0.03, d, 0, 0.04 + (k * (h - 0.1)) / 4, 0);
+      box(m, w + 0.04, 0.04, d + 0.04, 0, h - 0.02, 0);
+      break;
+    }
+    case 'fridge': {
+      box(m, w, h - 0.06, d, 0, 0.03 + (h - 0.06) / 2, 0);
+      box(dark, w - 0.06, 0.03, 0.02, 0, h * 0.64, d / 2 + 0.005);
+      for (const y of [h * 0.78, h * 0.5]) box(steel, 0.035, 0.28, 0.04, w / 2 - 0.1, y, d / 2 + 0.03);
+      box(black, w - 0.08, 0.06, d - 0.1, 0, 0.03, 0);
+      break;
+    }
+    case 'toilet': {
+      box(light, w * 0.9, 0.26, 0.2, 0, 0.62, -d / 2 + 0.12);
+      batch.add(light, cyl(0.17, 0.12, 0.4, 8).scale(1, 1, 1.35), 0, 0.2, 0.05, { frame: f });
+      batch.add(m, cyl(0.19, 0.19, 0.05, 8).scale(1, 1, 1.3), 0, 0.42, 0.06, { frame: f });
+      box(steel, 0.05, 0.03, 0.04, 0.12, 0.77, -d / 2 + 0.12);
+      break;
+    }
+    case 'bathtub': {
+      box(m, w, h, d, 0, h / 2, 0);
+      box(toon(0x6a7a8a), w - 0.2, 0.06, d - 0.2, 0, h + 0.002, 0);
+      box(light, w + 0.03, 0.05, d + 0.03, 0, h - 0.02, 0);
+      batch.add(steel, cyl(0.018, 0.018, 0.14, 6), -w / 2 + 0.1, h + 0.08, 0, { frame: f });
+      break;
+    }
     default:
-      // fridge, toilet, bathtub: one block, close enough for a greybox.
-      box(w, h, d, 0, h / 2, 0);
+      box(m, w, h, d, 0, h / 2, 0);
   }
 }
 
@@ -147,11 +259,12 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
   };
   const repeat = { wood: 1.2, tile: 0.3, carpet: 1, concrete: 3 };
   const geo = levelGeometry(level);
-  const plaster = new THREE.MeshStandardMaterial({ map: tex.plaster, color: 0xd9d2c4, roughness: 0.95 });
-  const byColor = new Map<string, THREE.MeshStandardMaterial>();
+  const plaster = toonUnique({ map: tex.plaster, color: 0xd9d2c4, roughness: 0.95 });
+  const byColor = new Map<string, THREE.MeshToonMaterial>();
+  const furnishings = new Batch();
   for (const p of geo.pieces) {
     if (p.kind === 'furniture') {
-      furniture(p, root);
+      furniture(p, furnishings);
       continue;
     }
     let mat = plaster;
@@ -159,7 +272,7 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
       const key = String(p.color);
       mat =
         byColor.get(key) ??
-        new THREE.MeshStandardMaterial({
+        toonUnique({
           map: tex.plaster,
           color: new THREE.Color(p.color),
           roughness: 0.95,
@@ -173,8 +286,9 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
       root,
     );
   }
-  const glass = new THREE.MeshStandardMaterial({
+  const glass = toonUnique({
     color: 0x0b1420,
+    raw: true,
     roughness: 0.05,
     metalness: 0.4,
     transparent: true,
@@ -195,7 +309,7 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
     const t = tex[f.kind].clone();
     t.needsUpdate = true;
     t.repeat.set(w / repeat[f.kind], d / repeat[f.kind]);
-    const mat = new THREE.MeshStandardMaterial({
+    const mat = toonUnique({
       map: t,
       roughness: f.kind === 'tile' ? 0.35 : 0.85,
       ...(f.color !== undefined ? { color: new THREE.Color(f.color) } : {}),
@@ -220,5 +334,6 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
       ceil.rotation.x = Math.PI / 2;
     }
   }
+  furnishings.flush(root, true);
   return clutter(level, geo.pieces, root);
 }

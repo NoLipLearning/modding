@@ -31,10 +31,11 @@ const EXTRA: Partial<Record<Action, readonly string[]>> = {
   crouch: ['ControlLeft'],
   sprint: ['ShiftRight'],
 };
-/** Keys the game uses for something fixed (pause, help, wheel slots, co-op mic, the dev menu); not rebindable. */
+/** Keys the game uses for something fixed (pause, help, skip radio, wheel slots, co-op mic, the dev menu); not rebindable. */
 export const RESERVED = new Set([
   'Escape',
   'Tab',
+  'Space',
   'Enter',
   'Backquote',
   'KeyN',

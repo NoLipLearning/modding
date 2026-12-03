@@ -6,7 +6,14 @@
       "text": "License and registration, please.",
       "gives": "license",
       "truth": ["Yeah, here.", "Here you go.", "Sure. Here.", "It's a terrible photo. Don't judge me."],
-      "lie": ["I, uh... left it at home.", "Don't have it on me.", "My wallet's at my girl's place."],
+      "lie": [
+        "I, uh... left it at home.",
+        "Don't have it on me.",
+        "My wallet's at my girl's place.",
+        "It's in my other pants. These are my driving pants.",
+        "It's digital now. On my phone. Which is dead.",
+        "My dog ate it. I know how that sounds. He's a big dog."
+      ],
       "opens": ["name", "car"]
     },
     {
@@ -70,7 +77,10 @@
       "I swear. Ask anybody.",
       "I'm a very honest person, officer. Like, famously.",
       "You can call my mom. Actually, don't call my mom.",
-      "I go to church. Sometimes. On the big ones."
+      "I go to church. Sometimes. On the big ones.",
+      "I tip twenty percent, officer. Twenty-five at Christmas.",
+      "My rideshare rating is a four point nine. Four point nine.",
+      "I donated to the police ball. Twice. Check the program."
     ],
     "accuseLiar": ["Okay. Okay, look...", "Alright, man. Alright."],
     "accuseHonest": [

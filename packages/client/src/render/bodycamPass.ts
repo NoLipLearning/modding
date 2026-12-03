@@ -1,13 +1,24 @@
 import * as THREE from 'three';
+import { OUTLINE_HEX } from './style';
 
 const QUAD_VS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 
 /** Chest-camera look: fisheye, chromatic edges, bloom, laggy exposure, compression smear, grain, vignette. */
 const POST_FS = /* glsl */ `
-uniform sampler2D tScene;uniform vec2 uRes;uniform float uTime,uExposure,uDistort,uBlock,uRoll,uDamage,uGrain,uFlash,uRecon,uFade,uBloom;
+uniform sampler2D tScene,tDepth;uniform vec2 uRes,uTexel;uniform float uNear,uFar,uOutline;uniform vec3 uOutlineCol;uniform float uTime,uExposure,uDistort,uBlock,uRoll,uDamage,uGrain,uFlash,uRecon,uFade,uBloom;
 varying vec2 vUv;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 barrel(vec2 uv,float k){vec2 p=uv-.5;float a=uRes.x/uRes.y;p.x*=a;float r2=dot(p,p);p*=(1.+k*r2)/(1.+k*.5);p.x/=a;return p+.5;}
+float lz(vec2 uv){float zn=texture2D(tDepth,uv).x*2.-1.;return 2.*uNear*uFar/(uFar+uNear-zn*(uFar-uNear));}
+/* Thin depth-edge outline: the far side of a depth jump, found with a second difference of linear depth
+   (flat ground at a grazing angle has none), relative to the nearer surface so distance does not matter. */
+float outline(vec2 uv){
+  vec2 t=uTexel;
+  float c=lz(uv),l=lz(uv-vec2(t.x,0.)),r=lz(uv+vec2(t.x,0.)),u=lz(uv+vec2(0.,t.y)),d=lz(uv-vec2(0.,t.y));
+  float zn=min(min(min(c,l),min(r,u)),d);
+  float e=max(-(l+r-2.*c),-(u+d-2.*c))/zn;
+  return smoothstep(.07,.14,e)*(1.-smoothstep(45.,110.,zn));
+}
 vec3 S(vec2 uv){return texture2D(tScene,uv).rgb;}
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){
@@ -29,6 +40,7 @@ void main(){
   c*=mix(vec3(.97,1.02,.99),vec3(.78,.9,1.12),uRecon);
   c=pow(c,vec3(1./2.2));
   c=(c-.5)*1.08+.5;
+  c=mix(c,uOutlineCol,outline(uG)*uOutline);
   float g=hash(vUv*uRes+fract(uTime*7.)*91.)-.5;
   c+=g*uGrain*(1.15-l);
   c=floor(c*60.)/60.;
@@ -63,6 +75,8 @@ export type BodycamPass = {
   scene: THREE.Scene;
   camera: THREE.OrthographicCamera;
   setUniforms(p: PostParams, exposure: number, bloom: boolean): void;
+  /** Depth-edge outline inputs: the camera's clip planes and the scene target's size. */
+  setDepth(near: number, far: number, width: number, height: number): void;
   /** Drops any in-flight or stored measurement (new scene). */
   resetExposure(): void;
   /**
@@ -72,10 +86,21 @@ export type BodycamPass = {
   measureExposure(renderer: THREE.WebGLRenderer, exposure: number, dt: number): number;
 };
 
-export function createBodycamPass(sceneTexture: THREE.Texture, w: number, h: number): BodycamPass {
+export function createBodycamPass(
+  sceneTexture: THREE.Texture,
+  depthTexture: THREE.Texture,
+  w: number,
+  h: number,
+): BodycamPass {
   const material = new THREE.ShaderMaterial({
     uniforms: {
       tScene: { value: sceneTexture },
+      tDepth: { value: depthTexture },
+      uTexel: { value: new THREE.Vector2(1 / w, 1 / h) },
+      uNear: { value: 0.03 },
+      uFar: { value: 400 },
+      uOutline: { value: 1 },
+      uOutlineCol: { value: new THREE.Color(OUTLINE_HEX).convertLinearToSRGB() },
       uRes: { value: new THREE.Vector2(w, h) },
       uTime: { value: 0 },
       uExposure: { value: 1.6 },
@@ -143,6 +168,12 @@ export function createBodycamPass(sceneTexture: THREE.Texture, w: number, h: num
       u.uGrain!.value = p.recon ? 0.03 : 0.09;
       u.uFade!.value = p.fade;
       u.uBloom!.value = bloom ? 1 : 0;
+    },
+    setDepth(near, far, width, height) {
+      const u = material.uniforms;
+      u.uNear!.value = near;
+      u.uFar!.value = far;
+      (u.uTexel!.value as THREE.Vector2).set(1 / width, 1 / height);
     },
     resetExposure() {
       generation++;

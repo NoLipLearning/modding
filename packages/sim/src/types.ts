@@ -1,4 +1,5 @@
 import type { Story } from './dialogue/story';
+import type { PersonalityState } from './driver/personality';
 import type { TellKind } from './dialogue/talk';
 import type {
   CommandId,
@@ -18,11 +19,12 @@ import type { EmsCall } from './ems';
 import type { Rng } from './rng';
 import type { RoomState } from './rooms';
 import type { BackupBrain, BackupCall } from './backup';
+import type { ModId } from './modifiers';
 
 export const TICK_HZ = 30;
 export const DT = 1 / TICK_HZ;
 
-export type Weapon = 0 | 1 | 2; // holstered, pistol, taser
+export type Weapon = 0 | 1 | 2 | 3; // holstered, pistol, taser, pepper spray
 
 export type PlayerInput = {
   move: { x: number; z: number };
@@ -51,6 +53,8 @@ export type PlayerInput = {
   answer?: boolean;
   /** In a patrol car: switch the siren (a held light key). */
   siren?: boolean;
+  /** The notebook is open (only the ride-along tutorial reads it; it is not sent over the wire). */
+  notes?: boolean;
 };
 
 export type DriverMode = 'random' | 'asHappened' | Intent;
@@ -74,6 +78,14 @@ export type WorldOpts = {
   patrol?: boolean;
   /** A call on a Patrol Shift: it keeps the shift's sky instead of the incident's own `env`. */
   inShift?: boolean;
+  /** Shift modifiers in force (see `modifiers.ts`); a call inside a shift carries the shift's. */
+  mods?: readonly ModId[];
+  /** Story vars pinned for this run (an on-view stop is always for speeding), over the rolled ones. */
+  storyVars?: Record<string, string>;
+  /** Pins the driver's personality (content/dialogue/personalities.json) instead of rolling one. */
+  personality?: string;
+  /** Pins a traffic stop's driver record (the story cast: clean, expired, suspended, dui, warrant, stolen). */
+  record?: string;
 };
 
 /** The suspect's hidden state (0-100). Never shown directly; the hint bar shows visible cues. */
@@ -98,6 +110,11 @@ export type Procedure = {
   /** Lines worth saying next because of what the person just said, offered until `followUntil`. */
   followUps: CommandId[];
   followUntil: number;
+  /** Traffic stop: a license check under way (laptop or radio) and when its answer comes. */
+  licenseRun: { at: number; how: 'laptop' | 'radio' } | null;
+  /** Traffic stop: the field sobriety tests under way (steps still to say) and their verdict. */
+  sobrietyRun: { steps: { at: number; text: string }[]; pass: boolean } | null;
+  sobrietyDone: boolean;
 };
 
 export type Officer = {
@@ -116,6 +133,8 @@ export type Officer = {
   taser: number;
   /** Spare taser cartridges on the belt. */
   taserSpares: number;
+  /** Pepper spray bursts left. */
+  pepper: number;
   aimBlend: number;
   recoil: number;
   nextShot: number;
@@ -228,6 +247,8 @@ export type Driver = {
   /** Questions his last answer opened up, offered until `followQUntil`. */
   followQ: string[];
   followQUntil: number;
+  /** His personality for this call (null: the call has none), and what it is doing right now. */
+  personality: PersonalityState | null;
   /** A tell showing right now (hesitating, looking away...). */
   tell: { kind: TellKind; until: number } | null;
   /** An answer held back by a hesitation. */
@@ -240,6 +261,12 @@ export type Driver = {
   /** Time a fake surrender turns into a reach (0 = not scheduled). */
   surrenderAt: number;
   stallOuts: number;
+  /** Jump-out twist: how he picks his moment (0 = officer close, 1 = after the window, 2 = officer walking back). */
+  jumpMode: 0 | 1 | 2;
+  /** Jump-out twist: seconds after reaching the window before he bails (mode 1). */
+  jumpDelay: number;
+  /** When the officer first stood at his window (-1 = not yet). */
+  atWindowAt: number;
   liedAboutCar: boolean;
   /** Slumped at the wheel (a slumped-driver call): why, until he wakes or is helped. */
   slump: 'overdose' | 'drunk' | 'startled' | null;
@@ -302,6 +329,8 @@ export type Mission = {
   flags: string[];
   /** Set once required objectives left open at the end have been failed. */
   finalized: boolean;
+  /** Ride-along tutorial progress: the current step, when it came up (-1 until announced), and where the officer started. */
+  tut?: { step: number; at: number; x: number; z: number; yaw: number };
 };
 
 export type ObjectiveStatus = 'active' | 'done' | 'failed';

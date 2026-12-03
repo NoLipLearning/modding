@@ -73,9 +73,9 @@ test('Reset progress needs a second click and then wipes the save', async ({ pag
   await menuTo(page, 'settings');
   await page.click('#saveReset');
   await expect(page.locator('#saveMsg')).toContainText('again');
-  expect(await page.evaluate(() => localStorage.getItem('ci-save-v2'))).toContain('"calls":1');
+  expect(await page.evaluate(() => localStorage.getItem('ci-save-v3'))).toContain('"calls":1');
   await page.click('#saveReset');
   await expect(page.locator('#saveMsg')).toHaveText('Progress reset.');
-  expect(await page.evaluate(() => localStorage.getItem('ci-save-v2'))).toContain('"calls":0');
+  expect(await page.evaluate(() => localStorage.getItem('ci-save-v3'))).toContain('"calls":0');
   expect(errors).toEqual([]);
 });

@@ -85,7 +85,10 @@ test('a punch knocks the body back (hit wobble)', async ({ page, errors }) => {
   });
   expect(hit).not.toBeNull();
   for (const k of [0, 1, 2, 3]) {
-    await page.screenshot({ path: `test-results/jolt-${k}.png`, clip: { x: 440, y: 160, width: 400, height: 340 } });
+    await page.screenshot({
+      path: `test-results/jolt-${k}.png`,
+      clip: { x: 440, y: 160, width: 400, height: 340 },
+    });
     await page.evaluate(() => window.__ci.advance(0.07));
   }
   expect(errors).toEqual([]);

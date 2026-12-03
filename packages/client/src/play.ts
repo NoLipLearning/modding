@@ -20,6 +20,7 @@ import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
 import { surfaceAt, wrapAngle, type SimEvent, type Vec3 } from '@ci/shared';
 import { createFixedLoop } from './loop';
+import { W, H } from './render/renderer';
 import { createCameraRig } from './camera/rig';
 import { createChestRig } from './render/viewmodel';
 import { camOffClock, camOffLook, type CamOffLook } from './render/camOff';
@@ -28,7 +29,7 @@ import { createInput, type InputPrefs } from './input';
 import { resolveKeys } from './keys';
 import { setListener, sfx } from './audio/sfx';
 import { tickAcoustics } from './audio/acoustics';
-import { say, stopSpeech, type Spoken } from './audio/speech';
+import { say, skipRadio, stopSpeech, type Spoken } from './audio/speech';
 import {
   CAPTION_TAIL,
   clipCaptionSeconds,
@@ -38,6 +39,9 @@ import {
 import { voiceShiftLine } from './audio/shiftRadio';
 import { carSounds } from './audio/carAudio';
 import { drawPlayHud } from './hud/hud';
+import { createHints, type Hint, type HintStore } from './hud/hints';
+import { fillKeys, SERGEANT, tutorialState } from './hud/tutorial';
+import { screenBox, useTarget, type Box, type UseTarget } from './hud/outline';
 import { speakerName } from './hud/draw';
 import type { Caption } from './hud/draw';
 import type { GameRenderer } from './render/renderer';
@@ -49,6 +53,10 @@ export type PlayDeps = {
   renderer: GameRenderer;
   settings: Settings;
   screen: HTMLCanvasElement;
+  /** What the player has already learned, for the key hints. */
+  hints: HintStore;
+  /** The ride-along is done (or skipped): a shift then starts without the full controls list. */
+  rideAlongDone?: () => boolean;
 };
 
 /** One live call: sim stepping, input, chest camera, sound, gore, HUD. */
@@ -72,12 +80,26 @@ export function createPlay(d: PlayDeps) {
       wheel,
       world: () => world,
       smart: () => (world ? wheel.quick.take(world) : null),
+      skip: () => skipDispatch(),
     },
     prefs,
   );
+  const hints = createHints(d.hints);
+  let hint: Hint | null = null;
+  let target: UseTarget | null = null;
   const rig = createCameraRig();
+  const ndc = new THREE.Vector3();
+  /** A world point on the screen (the HUD canvas is W x H), or null behind the camera. */
+  const project = (p: Vec3) => {
+    ndc.set(p.x, p.y, p.z).project(d.views.camera);
+    return ndc.z > 1 ? null : { x: (ndc.x * 0.5 + 0.5) * W, y: (0.5 - ndc.y * 0.5) * H };
+  };
   const chest = createChestRig(d.views.camera);
-  const gore = createGore(d.views.scene, () => GORE_AMOUNT[d.settings.gore]);
+  const gore = createGore(
+    d.views.scene,
+    () => GORE_AMOUNT[d.settings.gore],
+    () => d.views.level.root,
+  );
   let world: World | null = null;
   let seen = 0;
   let helpAutoHide = true;
@@ -177,6 +199,10 @@ export function createPlay(d: PlayDeps) {
         sfx.taser(at);
         gore.applyEvent({ ...e, a: at }, bodyOf(e));
         break;
+      case 'spray':
+        sfx.spray(at);
+        gore.applyEvent(e, bodyOf(e));
+        break;
       case 'officerHit':
         sfx.thud(at);
         break;
@@ -187,7 +213,17 @@ export function createPlay(d: PlayDeps) {
         onEvent(w, e);
     }
   }
-  const OWN = new Set(['cmd', 'ask', 'shot', 'taser', 'officerHit', 'reload', 'dryFire', 'speak']);
+  const OWN = new Set(['cmd', 'ask', 'shot', 'taser', 'spray', 'officerHit', 'reload', 'dryFire', 'speak']);
+
+  /** Space: the radio line being read out (and any waiting behind it) is cut off and its strip goes away. */
+  function skipDispatch(): void {
+    const w = world;
+    if (!w) return;
+    const live = captions.filter((c) => c.who === 'DISPATCH' && c.until > w.t);
+    if (!live.length) return;
+    skipRadio();
+    for (const c of live) c.until = w.t;
+  }
 
   /** Shows a caption when its line starts playing, for as long as it is spoken; a dropped line shows none. */
   const caption = (who: string, text: string, queued: Promise<Spoken | null> | Spoken) => {
@@ -226,8 +262,15 @@ export function createPlay(d: PlayDeps) {
     switch (e.type) {
       case 'radio':
         sfx.radio(Math.min(6, e.text.length * 0.06));
-        caption('DISPATCH', e.text, say(e.text, 'dispatch', /shots? fired|officer down/i.test(e.text)));
+        if (e.from) caption(e.from, e.text, say(e.text, 'civilian', false));
+        else caption('DISPATCH', e.text, say(e.text, 'dispatch', /shots? fired|officer down/i.test(e.text)));
         break;
+      case 'tutorial': {
+        const text = fillKeys(e.text, keyMap);
+        sfx.radio(Math.min(6, text.length * 0.06));
+        caption(SERGEANT, text, say(text, 'dispatch'));
+        break;
+      }
       case 'cmd':
         // Only the repeated, louder (all-caps) order may cut in on someone else's line.
         caption('YOU', e.text, say(e.text, 'officer', e.text === e.text.toUpperCase()));
@@ -284,6 +327,10 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'taser':
         sfx.taser();
+        gore.applyEvent({ ...e, a: chest.muzzleWorld() }, bodyOf(e));
+        break;
+      case 'spray':
+        sfx.spray();
         gore.applyEvent({ ...e, a: chest.muzzleWorld() }, bodyOf(e));
         break;
       case 'officerHit':
@@ -396,6 +443,18 @@ export function createPlay(d: PlayDeps) {
     get coop() {
       return net;
     },
+    /** Captions on screen right now (tests). */
+    liveCaptions(): { who: string; text: string }[] {
+      const t = world?.t ?? 0;
+      return captions.filter((c) => c.until > t).map((c) => ({ who: c.who, text: c.text }));
+    },
+    /** The key hint on screen and the use target outlined (tests). */
+    get hint() {
+      return hint;
+    },
+    get useTarget() {
+      return target;
+    },
     get shift() {
       return shift;
     },
@@ -404,6 +463,8 @@ export function createPlay(d: PlayDeps) {
       this.start(shiftWorld(s), coop);
       shift = s;
       radioSeen = 0;
+      // Someone who has done the ride-along knows the keys: just the small "Tab controls" hint.
+      if (d.rideAlongDone?.()) input.showHelp = false;
     },
     start(w: World, coop: Coop | null = null): void {
       world = w;
@@ -422,8 +483,11 @@ export function createPlay(d: PlayDeps) {
       stopSpeech();
       rig.reset(w.frames[0]?.officer ?? { ...w.officer, weapon: w.officer.weapon });
       input.begin(w.officer.yaw);
-      input.showHelp = true;
+      // The ride-along's own panel teaches the keys; the list would crowd it.
+      input.showHelp = !w.incident.tutorial;
       helpAutoHide = true;
+      hint = null;
+      target = null;
     },
     stop(): void {
       input.end();
@@ -482,7 +546,17 @@ export function createPlay(d: PlayDeps) {
         up.set(0, 1, 0).applyQuaternion(cam.quaternion);
         tickAcoustics(w, cam.position);
         setListener(cam.position, fwd, up);
-        chest.set(own.alive ? own.weapon : 0, own.aimBlend, own.recoil, r.bobX * 0.6, r.bobY, own.fl);
+        const rd = w.officer.reloadUntil - w.t;
+        const rt = own.weapon === 2 ? w.equipment.taser.reloadTime : w.equipment.pistol.reloadTime;
+        chest.set(
+          own.alive ? own.weapon : 0,
+          own.aimBlend,
+          own.recoil,
+          r.bobX * 0.6,
+          r.bobY,
+          own.fl,
+          rd > 0 ? 1 - rd / rt : 0,
+        );
         if (camOff) chest.camOff(camOff.lower, camOff.reach, camOff.press);
         const prevPhase = stepPhase;
         stepPhase += Math.hypot(w.officer.vel.x, w.officer.vel.z) * dt * 2.3;
@@ -510,7 +584,23 @@ export function createPlay(d: PlayDeps) {
           },
           dt,
         );
+        // Key hints and the use outline: only while you are actually playing.
+        const wheelUp = wheel.open || wheel.gear.open;
+        const idle = input.paused || wheelUp || !!camOff || !w.officer.alive;
+        hint = hints.update(w, dt, {
+          keys: keyMap,
+          notesOpen: input.showNotes,
+          busy: idle || !!tutorialState(w, keyMap) || !!shift?.opts.mods?.includes('manual'),
+        });
+        target = d.settings.useOutlines && !idle ? useTarget(w) : null;
+        let outline: Box | null = null;
+        if (target) {
+          cam.updateMatrixWorld();
+          outline = screenBox(target, project);
+        }
         drawPlayHud(d.renderer.ctx, w, {
+          hint,
+          outline,
           captions,
           showHelp: input.showHelp,
           showNotes: input.showNotes,

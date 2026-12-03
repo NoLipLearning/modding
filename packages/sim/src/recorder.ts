@@ -1,3 +1,4 @@
+import { defOf } from './driver/personality';
 import type { Grading, Intent, SimEvent, Site } from '@ci/shared';
 import type { Driver, Frame, Officer, World } from './types';
 
@@ -30,10 +31,14 @@ export type Recording = {
   needsAid?: boolean;
   /** The call's own grading rules (missing: the traffic-stop rubric). */
   grading?: Grading;
+  /** Shift modifiers in force (missing: none). */
+  mods?: string[];
   /** Call start time, "HH:MM:SS" (missing: the default 02:14:07). */
   clock?: string;
   /** Officer names on a co-op call, host first; frame `others` follow this order after the host. */
   officers?: string[];
+  /** Traffic stop: who the driver really was, for the review (missing on other calls). */
+  stop?: { record: string; reason: string; lied: boolean; personality?: string };
   /** Extra suspects (same order as each frame's `extras`): name, intent, and how each ended up. */
   extras?: { label: string; intent: Intent; state: string; escaped: boolean; dead: boolean; look?: Look }[];
 };
@@ -141,7 +146,9 @@ export function toRecording(world: World): Recording {
     ...(world.slump0 ? { slump: world.slump0 } : {}),
     ...(world.incident.roles.driver.startsDown || world.slump0 === 'overdose' ? { needsAid: true } : {}),
     ...(world.incident.grading ? { grading: world.incident.grading } : {}),
+    ...(stopInfo(world) ? { stop: stopInfo(world)! } : {}),
     ...(world.incident.clock ? { clock: world.incident.clock } : {}),
+    ...(world.opts.mods?.length ? { mods: [...world.opts.mods] } : {}),
     ...(world.officers.length > 1 ? { officers: world.officers.map((o, i) => officerName(o, i)) } : {}),
     ...(world.extras.length
       ? {
@@ -158,6 +165,18 @@ export function toRecording(world: World): Recording {
           }),
         }
       : {}),
+  };
+}
+
+function stopInfo(world: World): Recording['stop'] | null {
+  const story = world.driver.story;
+  const record = story?.vars.record;
+  if (!story || !record) return null;
+  return {
+    record,
+    reason: story.vars.reason ?? '',
+    lied: story.facts.some((f) => f.lying && f.id !== 'reason'),
+    ...(defOf(world.driver) ? { personality: defOf(world.driver)!.name } : {}),
   };
 }
 

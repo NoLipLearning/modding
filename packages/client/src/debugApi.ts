@@ -1,4 +1,4 @@
-import type { DriverMode, PlayerInput, TwistMode, World } from '@ci/sim';
+import type { DriverMode, ModId, PlayerInput, TwistMode, World } from '@ci/sim';
 import type { CivilianDef } from '@ci/shared';
 
 export type StartOpts = {
@@ -23,6 +23,17 @@ export type StartOpts = {
   civilians?: CivilianDef[];
   /** A Patrol Shift on the patrol map instead of one call (`length` in seconds, for tests). */
   shift?: { length?: number };
+  /**
+   * A Patrol Shift as a new player's first one (short, quick first call, an easy funny traffic stop).
+   * Omitted: on only when the save has never finished a shift (never on a Daily).
+   */
+  firstShift?: boolean;
+  /** Developer menu: pins a traffic stop's driver personality, stop reason and record (omitted: rolled by the seed). */
+  stop?: { personality?: string; reason?: string; record?: string };
+  /** Modifiers for a Patrol Shift (the Daily's own come from its date). */
+  mods?: ModId[];
+  /** Start the Daily Shift for this UTC date ("YYYY-MM-DD"): its seed and modifiers, whatever `seed` says. */
+  daily?: string;
   /** Test only: more officers on the call (standing by), named in order; makes a co-op recording. */
   officers?: string[];
 };
@@ -45,7 +56,7 @@ export function installDebugApi(host: DebugHost): void {
     mode: () => host.mode(),
     world: () => host.world(),
     /** Scripted test runs get no twists unless they ask for them. */
-    start: (o: StartOpts) => host.start({ twists: 'none', ...o }),
+    start: (o: StartOpts) => host.start({ twists: 'none', firstShift: false, ...o }),
     advance: (s: number) => host.advance(s),
     input: (p: Partial<PlayerInput>) => {
       host.testInput = p;
