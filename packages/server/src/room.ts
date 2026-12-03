@@ -348,6 +348,11 @@ export class Lobby {
       case 'stop':
         if (room && room.host === peer) room.stop();
         return;
+      case 'watch':
+        // The host's video place goes to everyone else in the room.
+        if (room && room.host === peer)
+          for (const p of room.players) if (p !== peer) p.send({ t: 'watch', state: msg.state });
+        return;
       case 'input':
         return room?.input(peer, msg.input);
       case 'resync':

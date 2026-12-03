@@ -132,6 +132,18 @@ describe('co-op server: rooms', () => {
     expect(players[1]!.last('start')!.names).toEqual(['Eric', 'P2']);
   });
 
+  test("the host's video place goes to the others (watching together); a guest's goes nowhere", () => {
+    const { players } = room(3);
+    const state = { on: true, t: 12.5, paused: false };
+    players[1]!.send({ t: 'watch', state: { ...state, t: 99 } });
+    expect(players[0]!.last('watch')).toBeUndefined();
+    expect(players[2]!.last('watch')).toBeUndefined();
+    players[0]!.send({ t: 'watch', state });
+    expect(players[0]!.last('watch')).toBeUndefined();
+    expect(players[1]!.last('watch')!.state).toEqual(state);
+    expect(players[2]!.last('watch')!.state).toEqual(state);
+  });
+
   test('every player steps the same world as the server, tick for tick', () => {
     const { lobby, players } = room(3);
     players[0]!.send({ t: 'start' });

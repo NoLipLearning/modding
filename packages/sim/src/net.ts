@@ -40,12 +40,17 @@ export type ClientMsg =
   | { t: 'start'; mission?: MissionPick }
   /** Host only: end the call under way for everyone; all go back to the lobby. */
   | { t: 'stop' }
+  /** Host only: where the incident video is, so the room watches it together. */
+  | { t: 'watch'; state: WatchState }
   | { t: 'input'; input: WireInput }
   /** "My hash didn't match": the server answers with a snapshot. */
   | { t: 'resync' }
   /** Voice set-up data for another player (WebRTC offer, answer or candidate). */
   | { t: 'signal'; to: string; data: unknown }
   | { t: 'ping'; at: number };
+
+/** The host's incident video, shared with the room: open or not, the place in it, paused or not. */
+export type WatchState = { on: boolean; t: number; paused: boolean };
 
 export type ServerMsg =
   | { t: 'room'; code: string; you: string; players: RoomPlayer[]; playing: boolean; mission: MissionPick }
@@ -69,7 +74,9 @@ export type ServerMsg =
   | { t: 'end' }
   | { t: 'error'; code: 'noRoom' | 'full' | 'bad' | 'notHost' | 'version'; text: string }
   | { t: 'signal'; from: string; data: unknown }
-  | { t: 'pong'; at: number };
+  | { t: 'pong'; at: number }
+  /** The host's video moved on (see WatchState). */
+  | { t: 'watch'; state: WatchState };
 
 /**
  * An input on the wire: the same fields as `PlayerInput`, with every false, zero or missing field
@@ -233,6 +240,10 @@ export const ClientMsgSchema = z.discriminatedUnion('t', [
   z.object({ t: z.literal('input'), input: WireInputSchema }),
   z.object({ t: z.literal('resync') }),
   z.object({ t: z.literal('stop') }),
+  z.object({
+    t: z.literal('watch'),
+    state: z.object({ on: z.boolean(), t: z.number().min(0).max(36000), paused: z.boolean() }).strict(),
+  }),
   z.object({ t: z.literal('signal'), to: z.string().max(32), data: z.unknown() }),
   z.object({ t: z.literal('ping'), at: z.number() }),
 ]) as unknown as z.ZodType<ClientMsg>;
