@@ -1,7 +1,7 @@
 import type { World } from '@ci/sim';
 import { audioGraph, sfx } from '../audio/sfx';
 import type { Coop } from './coop';
-import { callsFirst, teammateMix } from './voiceMix';
+import { callsFirst, FAR, OPEN_CUTOFF, teammateMix, walledOff } from './voiceMix';
 
 /** Public STUN only: fine on most home networks. A TURN relay comes with hosted playtests. */
 const ICE: RTCConfiguration = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
@@ -21,13 +21,15 @@ type Peer = {
   el: HTMLAudioElement | null;
   src: MediaStreamAudioSourceNode | null;
   prox: GainNode | null;
+  /** Low-pass on the in-the-air voice: open normally, muffled through a wall. */
+  muffle: BiquadFilterNode | null;
   pan: PannerNode | null;
   radio: GainNode | null;
   radioOn: boolean;
   /** Muted by you (you don't hear them). */
   muted: boolean;
   /** Last mix applied (tests read it). */
-  mix: { prox: number; radio: number };
+  mix: { prox: number; radio: number; cutoff: number };
 };
 
 export type MicState = 'off' | 'asking' | 'on' | 'denied' | 'unsupported';
@@ -60,11 +62,12 @@ export function createVoice(coop: Coop, world: () => World | null) {
       el: null,
       src: null,
       prox: null,
+      muffle: null,
       pan: null,
       radio: null,
       radioOn: false,
       muted: false,
-      mix: { prox: 0, radio: 0 },
+      mix: { prox: 0, radio: 0, cutoff: OPEN_CUTOFF },
     };
     peers.set(id, p);
     if (mic) for (const t of mic.getTracks()) pc.addTrack(t, mic);
@@ -93,9 +96,13 @@ export function createVoice(coop: Coop, world: () => World | null) {
     p.pan.panningModel = 'HRTF';
     p.pan.distanceModel = 'linear';
     p.pan.rolloffFactor = 0; // distance is in the gain; the panner only gives direction
+    p.muffle = g.ctx.createBiquadFilter();
+    p.muffle.type = 'lowpass';
+    p.muffle.frequency.value = OPEN_CUTOFF;
+    p.muffle.Q.value = 0.7;
     p.radio = g.ctx.createGain();
     p.radio.gain.value = 0;
-    p.src.connect(p.prox).connect(p.pan).connect(g.sfx);
+    p.src.connect(p.prox).connect(p.muffle).connect(p.pan).connect(g.sfx);
     p.src.connect(p.radio).connect(g.radio);
   }
 
@@ -146,6 +153,7 @@ export function createVoice(coop: Coop, world: () => World | null) {
     p.pc.close();
     p.src?.disconnect();
     p.prox?.disconnect();
+    p.muffle?.disconnect();
     p.pan?.disconnect();
     p.radio?.disconnect();
     if (p.el) p.el.srcObject = null;
@@ -213,9 +221,13 @@ export function createVoice(coop: Coop, world: () => World | null) {
         const oi = coop.players.find((x) => x.id === p.id)?.oi ?? -1;
         const o = oi >= 0 ? w.officers[oi] : undefined;
         const dist = o ? Math.hypot(o.pos.x - me.pos.x, o.pos.z - me.pos.z) : Infinity;
-        p.mix = teammateMix({ dist, radio: p.radioOn, muted: p.muted, alive: o?.alive ?? true });
+        // Only worth a ray when they are close enough to hear at all.
+        const walled = !!o && dist < FAR && walledOff(w, me, o);
+        p.mix = teammateMix({ dist, radio: p.radioOn, muted: p.muted, alive: o?.alive ?? true, walled });
         const t = g.ctx.currentTime;
         p.prox?.gain.setTargetAtTime(p.mix.prox, t, 0.05);
+        // A gentle slide, so stepping through a doorway opens the voice up instead of clicking.
+        p.muffle?.frequency.setTargetAtTime(p.mix.cutoff, t, 0.12);
         p.radio?.gain.setTargetAtTime(p.mix.radio, t, 0.02);
         if (o && p.pan) {
           p.pan.positionX.value = o.pos.x;
