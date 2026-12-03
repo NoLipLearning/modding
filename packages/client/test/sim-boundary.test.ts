@@ -26,6 +26,7 @@ const ALLOWED = new Set([
   'contradicted',
   'callLooks',
   'lightSkin',
+  'walkerIndex',
   // Read-only: a teammate's or the backup officer's call sign.
   'officerName',
   'createWorld',

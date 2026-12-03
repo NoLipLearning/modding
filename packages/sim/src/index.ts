@@ -20,7 +20,7 @@ export { findPath, walkable } from './nav';
 export { pointAt } from './points';
 export { collide, OFFICER_RADIUS } from './player';
 export * from './skeleton';
-export { raycast, lineOfSight, driverSkeleton, type RayHit } from './raycast';
+export { raycast, lineOfSight, driverSkeleton, walkerIndex, type RayHit } from './raycast';
 export { someoneInView } from './civilians/target';
 export {
   issueCommand,

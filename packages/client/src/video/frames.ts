@@ -73,6 +73,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
               pos: lv(w.pos, n.pos, k),
               yaw: w.yaw + wrapAngle(n.yaw - w.yaw) * k,
               phase: lerp(w.phase, n.phase, k),
+              ...(n.down || w.down ? { down: true } : {}),
             };
           }),
         }

@@ -1,7 +1,7 @@
 import { clamp, normalize, type Hit, type Vec3, type Zone } from '@ci/shared';
 import { apply } from './skeleton';
 import { eyeOf } from './player';
-import { driverSkeleton, lineOfSight, raycast, type RayHit } from './raycast';
+import { driverSkeleton, lineOfSight, raycast, walkerIndex, type RayHit } from './raycast';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { asSuspect, suspectAt, targetSuspect } from './suspects';
 import { endMission } from './mission';
@@ -126,6 +126,15 @@ function hitCivilian(
   by: 'officer' | 'driver',
   weapon: 'pistol' | 'taser' | 'spray' = 'pistol',
 ): void {
+  const wi = walkerIndex(id);
+  if (wi >= 0) {
+    // A passer-by: no story role, so they simply go down where they stand (and the review counts it).
+    const w = world.walkers[wi];
+    if (!w || w.down) return;
+    w.down = true;
+    world.events.push({ t: world.t, type: 'civilianHit', id, zone, dead: dmg >= 60, by, weapon });
+    return;
+  }
   const c = world.civilians.find((x) => x.id === id);
   if (c && c.state !== 'down') damageCivilian(world, c, zone, dmg, by, weapon);
 }

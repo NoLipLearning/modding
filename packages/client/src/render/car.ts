@@ -25,8 +25,9 @@ export type CarView = {
 
 /** The body type of a civilian car: mostly sedans, then hatchbacks and the odd pickup. */
 export function carTypeFor(plate: string, color: number): CarType {
-  const r = hash(`${plate}/${color}`) % 20;
-  return CAR_TYPES[r < 9 ? 0 : r < 15 ? 2 : 1]!;
+  // A fair mix: sedans (the patrol car's shape) are only a third of civilian cars.
+  const r = hash(`${plate}/${color}`) % 3;
+  return CAR_TYPES[r]!;
 }
 
 /** Materials every car shares, built once (so no new shader appears mid-play). */
@@ -43,7 +44,23 @@ let shared: {
   white: THREE.Material;
   bumper: THREE.Material;
   bumperP: THREE.Material;
+  ground: THREE.Material;
 } | null = null;
+
+/** A soft dark oval for under a car: the contact shadow that plants it on the road. */
+function groundShadowTex(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 128;
+  const x = c.getContext('2d')!;
+  const g = x.createRadialGradient(32, 64, 4, 32, 64, 62);
+  g.addColorStop(0, 'rgba(0,0,0,0.95)');
+  g.addColorStop(0.6, 'rgba(0,0,0,0.8)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = g;
+  x.fillRect(0, 0, 64, 128);
+  return new THREE.CanvasTexture(c);
+}
 
 type LiveryMats = {
   paint: THREE.Material;
@@ -95,6 +112,15 @@ function mats() {
     white: std(0xf2f3f6, 0.35, 0.4),
     bumper: std(0x2b2d33, 0.6, 0.2),
     bumperP: std(0x15161a, 0.6, 0.2),
+    ground: toonUnique({
+      map: groundShadowTex(),
+      raw: true,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -4,
+    }),
   };
   return shared;
 }
@@ -211,6 +237,14 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
   if (!p.police) mesh(new THREE.PlaneGeometry(0.52, 0.26), plateMat, { x: 0, y: 0.46, z: 2.406 }, g, false);
 
   buildInterior(g, { police: p.police, key: `${p.plate ?? ''}:${p.color}` });
+  // Planted on the road (playtest: cars looked like they floated). A dark underbody fills the see-
+  // through gap under the sills, and a soft contact shadow sits under the whole car.
+  const sh0 = mats();
+  mesh(new THREE.BoxGeometry(1.62, 0.2, 4.1), sh0.dark, { x: 0, y: 0.27, z: 0 }, g, false);
+  const shadow = mesh(new THREE.PlaneGeometry(2.5, 5.4), sh0.ground, { x: 0, y: 0.015, z: 0 }, g, false);
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.renderOrder = -1;
+  shadow.receiveShadow = false;
   const view: CarView = { group: g, door: null, lightMats: null };
   const roof = SPEC_OF[type].roof;
 
