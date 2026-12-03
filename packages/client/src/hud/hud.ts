@@ -63,6 +63,8 @@ export type HudState = {
   hint?: Hint | null;
   /** The screen rectangle of what you are looking at that you can use (drawn as a glow outline). */
   outline?: Box | null;
+  /** Voice control is on: whether it is listening, and the last phrase it heard (for a moment). */
+  voice?: { listening: boolean; blocked: boolean; heard?: { text: string; ok: boolean } };
   /** Where to go: the call's address or the scene, placed on screen (see waypoint.ts). */
   waypoint?: {
     wp: Waypoint;
@@ -98,6 +100,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
     drawQuick(ctx, w, s.wheel.quick, barY - 50, keyLabel(k.talk));
   if (pr && !wheelOpen) txt(ctx, pr, W / 2, barY, 19, '#ffffff', 'center', DISPLAY, '700');
   if (s.hint && !wheelOpen && !s.paused) drawHint(ctx, s.hint);
+  if (s.voice && !s.paused) drawVoice(ctx, s.voice);
   if (!s.paused) drawTutorial(ctx, w, k);
   if (o.alive && !o.seated && !s.paused && !wheelOpen && o.cuffProg <= 0) drawCrosshair(ctx, w);
   if (o.cuffProg > 0) {
@@ -147,5 +150,37 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
     ctx.fillStyle = `rgba(0,0,0,${Math.min(0.8, o.deathT / 4)})`;
     ctx.fillRect(0, 0, W, H);
     if (o.deathT > 1.5) txt(ctx, 'OFFICER DOWN', W / 2, H / 2, 46, '#ff6a60', 'center', DISPLAY, '700');
+  }
+}
+
+/** Voice control's corner line: a mic mark, then what it heard (green if it became an order). */
+function drawVoice(ctx: CanvasRenderingContext2D, v: NonNullable<HudState['voice']>): void {
+  const x = 34;
+  const y = H - 72;
+  const mark = v.blocked ? 'MIC BLOCKED' : v.listening ? 'MIC ●' : 'MIC ○';
+  txt(
+    ctx,
+    mark,
+    x,
+    y,
+    13,
+    v.blocked ? '#ff6a5a' : v.listening ? '#7ee08a' : '#9aa0a6',
+    'left',
+    DISPLAY,
+    '700',
+  );
+  if (v.heard) {
+    const said = v.heard.text.length > 48 ? `${v.heard.text.slice(0, 47)}…` : v.heard.text;
+    txt(
+      ctx,
+      `"${said}"${v.heard.ok ? '' : '  (not an order)'}`,
+      x + 96,
+      y,
+      14,
+      v.heard.ok ? '#c8f5cf' : '#c9c9c9',
+      'left',
+      DISPLAY,
+      '600',
+    );
   }
 }

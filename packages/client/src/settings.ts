@@ -29,6 +29,8 @@ export type Settings = {
   useOutlines: boolean;
   /** A marker showing where to go: the call's address on a shift, the scene on a call. */
   waypoints: boolean;
+  /** Say orders out loud into the microphone (off by default: the browser's speech service hears it). */
+  voiceCommands: boolean;
   bodies: Bodies;
   /** Your name on co-op calls (empty until you type one). */
   name: string;
@@ -74,6 +76,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hints: true,
   useOutlines: true,
   waypoints: true,
+  voiceCommands: false,
   bodies: 'models',
   name: '',
   devButton: false,
@@ -131,6 +134,7 @@ export function loadSettings(): Settings {
       hints: raw.hints !== false,
       useOutlines: raw.useOutlines !== false,
       waypoints: raw.waypoints !== false,
+      voiceCommands: raw.voiceCommands === true,
       bodies: raw.bodies === 'boxes' ? 'boxes' : 'models',
       name: typeof raw.name === 'string' ? raw.name.slice(0, 16) : '',
       devButton: raw.devButton === true,
