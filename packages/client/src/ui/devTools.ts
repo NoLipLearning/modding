@@ -19,6 +19,9 @@ export type DevDeps = {
   setXp(xp: number): void;
   /** Marks the ride-along as not done, so Play starts it again. */
   resetRideAlong(): void;
+  /** Whether every case on the board is open whatever the rank, and a way to switch that. */
+  allCases(): boolean;
+  setAllCases(on: boolean): void;
   modifiers: readonly { id: ModId; name: string; blurb: string }[];
   /** Fills a checklist of the modifiers (the same one the Play screen uses). */
   bindModList(root: HTMLElement, get: () => ModId[], set: (m: ModId[]) => void): () => void;
@@ -70,6 +73,7 @@ export function bindDevTools(d: DevDeps): { stop(): StopOverrides; refresh(): vo
     now.textContent = `Now: ${p.title}, ${Math.floor(d.xp())} XP.`;
     rank.value = String(p.rank);
     xp.value = String(Math.floor(d.xp()));
+    $<HTMLInputElement>('devAllCases').checked = d.allCases();
   };
   // Picking a rank fills in the XP it takes; Apply writes whatever the number says.
   rank.addEventListener('change', () => (xp.value = String(RANKS[Number(rank.value)]!.xp)));
@@ -83,6 +87,11 @@ export function bindDevTools(d: DevDeps): { stop(): StopOverrides; refresh(): vo
   });
   $('devRideReset').addEventListener('click', () => {
     d.resetRideAlong();
+    refresh();
+  });
+  const all = $<HTMLInputElement>('devAllCases');
+  all.addEventListener('change', () => {
+    d.setAllCases(all.checked);
     refresh();
   });
   refresh();

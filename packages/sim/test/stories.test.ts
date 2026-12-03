@@ -26,7 +26,7 @@ describe('call stories', () => {
     expect(withStory.map((i) => i.id).sort()).toEqual(
       incidents
         .map((i) => i.id)
-        .filter((id) => id !== 'welfare-check')
+        .filter((id) => id !== 'welfare-check' && id !== 'case-the-will')
         .sort(),
     );
   });

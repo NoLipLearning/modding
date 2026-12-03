@@ -217,7 +217,7 @@ function bindComfort(settings: Settings, onChange: () => void): () => void {
 
 /** The screens of the menu overlay (one `<section data-screen>` each in index.html). */
 export type Screen =
-  'home' | 'calls' | 'coop' | 'settings' | 'controls' | 'dev' | 'personnel' | 'locker' | 'shift';
+  'home' | 'calls' | 'coop' | 'settings' | 'controls' | 'dev' | 'personnel' | 'locker' | 'shift' | 'cases';
 const SCREENS: readonly Screen[] = [
   'home',
   'calls',
@@ -228,6 +228,7 @@ const SCREENS: readonly Screen[] = [
   'personnel',
   'locker',
   'shift',
+  'cases',
 ];
 
 const PLAYER_DRIVERS: readonly DriverMode[] = ['asHappened', 'random'];
@@ -274,6 +275,14 @@ const typing = (e: KeyboardEvent) => {
   );
 };
 
+/** The case board's part of the co-op call list: the story calls, which one the host has picked, and which are open. */
+export type CoopCases = {
+  cases: readonly Incident[];
+  get(): string | null;
+  set(id: string | null): void;
+  open(id: string): boolean;
+};
+
 export type Menu = {
   /** Opens the menu on a screen (by default the last one, or the title screen after a call). */
   show(screen?: Screen): void;
@@ -301,6 +310,7 @@ export function bindMenu(
   onQuickStart: (missionId: string) => void,
   onRideAlong: () => void,
   graphics: GraphicsInfo,
+  coopCases?: CoopCases,
 ): Menu {
   const menu = $('menu');
   const pickMission = bindMissions(incidents, settings, onChange);
@@ -374,13 +384,42 @@ export function bindMenu(
       return o;
     }),
   );
+  const caseGroup = document.createElement('optgroup');
+  caseGroup.label = 'Case board (story calls)';
+  for (const inc of coopCases?.cases ?? []) {
+    const o = document.createElement('option');
+    o.value = inc.id;
+    o.dataset.title = inc.case?.title ?? inc.title;
+    o.textContent = o.dataset.title;
+    caseGroup.append(o);
+  }
+  if (caseGroup.children.length) coopCall.append(caseGroup);
   const syncCoopCall = () => {
-    coopCall.value = incidents.some((i) => i.id === settings.mission) ? settings.mission : incidents[0]!.id;
+    for (const o of caseGroup.querySelectorAll('option')) {
+      const open = coopCases?.open(o.value) ?? false;
+      o.disabled = !open;
+      o.textContent = `${open ? '' : '(locked) '}${o.dataset.title}`;
+    }
+    const picked = coopCases?.get();
+    coopCall.value =
+      picked && coopCall.querySelector(`option[value="${picked}"]`)
+        ? picked
+        : incidents.some((i) => i.id === settings.mission)
+          ? settings.mission
+          : incidents[0]!.id;
   };
   syncCoopCall();
-  coopCall.addEventListener('change', () => pickMission(coopCall.value));
-  $('missionList').addEventListener('click', syncCoopCall);
-  $('missionList').addEventListener('keydown', syncCoopCall);
+  coopCall.addEventListener('change', () => {
+    const isCase = !!coopCases?.cases.some((c) => c.id === coopCall.value);
+    coopCases?.set(isCase ? coopCall.value : null);
+    if (!isCase) pickMission(coopCall.value);
+  });
+  const clearCase = () => {
+    coopCases?.set(null);
+    syncCoopCall();
+  };
+  $('missionList').addEventListener('click', clearCase);
+  $('missionList').addEventListener('keydown', clearCase);
 
   const gore = document.querySelectorAll<HTMLInputElement>('input[name=gore]');
   const ragdoll = $<HTMLSelectElement>('ragdollSel');

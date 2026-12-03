@@ -34,6 +34,10 @@
                 ><span class="newTag">NEW HIRE</span> Starts with a ride-along</span
               >
             </button>
+            <button class="navBtn" type="button" data-go="cases" id="casesBtn">
+              <span class="nt">Case Board</span
+              ><span class="nd" id="casesNote">Story calls that unlock by rank</span>
+            </button>
             <button class="navBtn" type="button" data-go="coop">
               <span class="nt">Co-op</span><span class="nd" id="coopNavNote">Play with up to 5 officers</span>
             </button>
@@ -395,6 +399,20 @@
         </div>
       </section>
 
+      <!-- Case board: six handmade story calls pinned to a corkboard, opened by rank. -->
+      <section class="screen card" data-screen="cases" aria-labelledby="casesTitle" hidden>
+        <div class="card-inner">
+          <div class="screenHead">
+            <button class="back" type="button" data-go="home">Back</button>
+            <div>
+              <div class="eyebrow">Paid Leave PD · Cold Cases · Mostly Cold</div>
+              <h2 class="screenTitle" id="casesTitle">Case Board</h2>
+            </div>
+          </div>
+          <div id="caseBoard"></div>
+        </div>
+      </section>
+
       <!-- Personnel file: rank, career numbers, and what the department wrote down about you. -->
       <section class="screen card" data-screen="personnel" aria-labelledby="persTitle" hidden>
         <div class="card-inner">
@@ -535,6 +553,9 @@
               </div>
               <button class="btn2 wide" id="devXpApply" type="button">Apply XP</button>
               <button class="btn2 wide" id="devRideReset" type="button">Reset ride-along</button>
+              <label class="check"
+                ><input type="checkbox" id="devAllCases" /> Unlock every case on the board</label
+              >
               <h3 class="devHead">Test settings</h3>
               <div class="field">
                 <label for="ragdollSel">Body physics</label>

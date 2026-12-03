@@ -8,6 +8,7 @@ import {
   type Incident,
   type Level,
 } from '@ci/shared';
+import { casesOf } from '@ci/sim';
 import ragdollJson from '../../../content/physics/ragdoll.json';
 import equipmentJson from '../../../content/equipment/default.json';
 
@@ -27,8 +28,8 @@ export const EQUIPMENT = EquipmentSchema.parse(equipmentJson);
 
 /** The tutorial call (content/incidents/ride-along.json). It is kept off the call list and out of patrol shifts. */
 export const RIDE_ALONG_ID = 'ride-along';
-/** Every call a player can pick: the catalog without the tutorial. */
-export const PLAY_INCIDENTS = CATALOG.incidents.filter((i) => !i.tutorial);
+/** Every call a player can pick: the catalog without the tutorial and the case-board story calls. */
+export const PLAY_INCIDENTS = CATALOG.incidents.filter((i) => !i.tutorial && !i.case);
 
 /** The call with this id, or the first mission when the id is unknown (e.g. a stale setting). */
 export function incidentById(id: string): Incident {
@@ -59,3 +60,6 @@ export function levelById(id: string | undefined): Level {
   if (!l) throw new Error(`unknown level "${id}"`);
   return l;
 }
+
+/** The six story calls of the case board, in board order. */
+export const CASE_INCIDENTS = casesOf(CATALOG.incidents);

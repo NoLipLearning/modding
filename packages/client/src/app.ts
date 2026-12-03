@@ -18,13 +18,21 @@ import {
   type Shift,
   type World,
 } from '@ci/sim';
-import { EQUIPMENT, incidentById, levelById, PLAY_INCIDENTS, RAGDOLL_STYLES, RIDE_ALONG_ID } from './content';
+import {
+  CASE_INCIDENTS,
+  EQUIPMENT,
+  incidentById,
+  levelById,
+  PLAY_INCIDENTS,
+  RAGDOLL_STYLES,
+  RIDE_ALONG_ID,
+} from './content';
 import { createRenderer } from './render/renderer';
 import { createWorldViews } from './views';
 import type { HumanView } from './render/humanView';
 import { bindMenu } from './ui/menu';
 import { bindPause } from './ui/pause';
-import { hideReview, revealReview, showReview, type BestNote } from './ui/review';
+import { hideReview, revealReview, showReview, type BestNote, type CaseNote } from './ui/review';
 import { copyText, createClipPanel } from './ui/clipUi';
 import { clipUnsupported } from './video/clipEncoder';
 import { downloadBlob } from './video/export';
@@ -44,7 +52,11 @@ import { sampleStats } from './audio/samples';
 import { createPerfGovernor, createProbe, FRAME_BUDGET_MS, presetFromProbe } from './perf';
 import {
   beginDaily,
+  caseStamp,
   careerText,
+  casesUnlockedByDev,
+  withCaseStamp,
+  withDevCases,
   hintUses,
   loadSave,
   recordRun,
@@ -59,11 +71,12 @@ import {
 import type { HintId } from './hud/hints';
 import { bindSaveTools } from './ui/saveTools';
 import { bindCareer } from './ui/career';
+import { bindCases, boardNote, caseOpen } from './ui/cases';
 import type { XpShown } from './ui/xp';
 import { setLivery } from './render/car';
 import { setSleeveColor } from './render/weaponModels';
 import { setRankNow, uniformOf, wearable } from './cosmetics';
-import { headlineFor, isFinished, rankIndex, xpProgress } from '@ci/sim';
+import { caseEnding, endingsText, headlineFor, isFinished, rankIndex, stampCase, xpProgress } from '@ci/sim';
 import { pickBestMoment } from '@ci/director';
 import { presetKey, QUALITY, type QualityPreset } from './quality';
 import { setSculptQuality } from './render/sculpt';
@@ -160,6 +173,9 @@ export function createApp(screen: HTMLCanvasElement) {
     views.setUniform(u.top, u.bottom);
   };
   let careerUi: { refresh(): void } | null = null;
+  let caseBoard: { refresh(): void } | null = null;
+  /** The story call the co-op host picked on the case board or the call list (null: the call list's own pick). */
+  let coopCaseId: string | null = null;
   const refreshDaily = bindDailyPanel(document.getElementById('dailyPanel')!, {
     start: () => startShift({ daily: todayUtc() }),
   });
@@ -178,6 +194,9 @@ export function createApp(screen: HTMLCanvasElement) {
     onSaveShown();
     applyCosmetics();
     careerUi?.refresh();
+    caseBoard?.refresh();
+    const cn = document.getElementById('casesNote');
+    if (cn) cn.textContent = boardNote(CASE_INCIDENTS, save);
     refreshDaily(save);
     if (!career) return;
     career.hidden = save.career.calls === 0;
@@ -257,7 +276,26 @@ export function createApp(screen: HTMLCanvasElement) {
     (id) => start({ mission: id, ...(id === 'traffic-stop' ? { stop: devTools.stop() } : {}) }),
     startRideAlong,
     { current: preset },
+    {
+      cases: CASE_INCIDENTS,
+      get: () => coopCaseId,
+      set: (id) => (coopCaseId = id),
+      open: (id) => {
+        const c = incidentById(id).case;
+        return !!c && caseOpen(c, save);
+      },
+    },
   );
+  caseBoard = bindCases(document.getElementById('caseBoard')!, {
+    cases: CASE_INCIDENTS,
+    save: () => save,
+    play: (id) => start({ mission: id, driverMode: 'random', twists: 'random' }),
+    hostCoop: (id) => {
+      coopCaseId = id;
+      menu.go('coop');
+    },
+  });
+  caseBoard.refresh();
   menu.setRideAlongDone(rideAlongDone(save));
   /** Developer menu tools for the newer systems (traffic stop overrides, shift quick start, career). */
   const devTools = bindDevTools({
@@ -266,6 +304,12 @@ export function createApp(screen: HTMLCanvasElement) {
     xp: () => save.career.xp,
     setXp: (xp) => {
       save = { ...save, career: { ...save.career, xp } };
+      writeSave(save);
+      showCareer();
+    },
+    allCases: () => casesUnlockedByDev(save),
+    setAllCases: (on) => {
+      save = withDevCases(save, on);
       writeSave(save);
       showCareer();
     },
@@ -570,9 +614,26 @@ export function createApp(screen: HTMLCanvasElement) {
       newBest: rec.newBest,
     };
     lastGain = rec.gain ?? undefined;
+    // A story call from the case board: find the ending, stamp the case, show it on the review.
+    const def = world.incident.case;
+    let caseNote: CaseNote | undefined;
+    const ending = caseEnding(def, lastReview);
+    if (def && ending) {
+      const prevStamp = caseStamp(save, world.incident.id);
+      const stamp = stampCase(prevStamp, lastReview, ending.id);
+      save = withCaseStamp(save, world.incident.id, stamp);
+      writeSave(save);
+      showCareer();
+      caseNote = {
+        title: def.title,
+        ending,
+        isNew: !prevStamp?.endings.includes(ending.id),
+        found: endingsText(def, stamp),
+      };
+    }
     mode = 'review';
     setScene('quiet');
-    showReview(lastReview, reviewHandlers, bestNote, lastGain);
+    showReview(lastReview, reviewHandlers, bestNote, lastGain, caseNote);
   }
 
   function showVideo(rec: Recording, r: Review, me = 0): void {
@@ -697,8 +758,8 @@ export function createApp(screen: HTMLCanvasElement) {
     else coopHud.textContent = coopHudText(coop, voice);
   };
   const coopPick = () => ({
-    incidentId: mission().incident.id,
-    driverMode: settings.driver,
+    incidentId: coopCaseId ?? mission().incident.id,
+    driverMode: coopCaseId ? ('random' as const) : settings.driver,
     ragdoll: settings.ragdoll,
   });
   const coop = createCoop({

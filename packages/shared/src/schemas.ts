@@ -236,6 +236,54 @@ export const RADIO_IDS = ['backup', 'plate', 'ems', 'shotsFired', 'runLicense', 
 /** Radio lines only a traffic stop offers, unless a call lists them in its own `radio`. */
 export const STOP_RADIO_IDS = ['runLicense', 'laptop'] as const;
 const Intent = z.enum(['fight', 'comply', 'flee']);
+const TemperS = z.enum(['calm', 'nervous', 'drunk', 'hostile']);
+
+/**
+ * What a case ending needs, all of it at once (an empty one matches anything). Read off the finished
+ * call's review: how it ended, the numbers, how the civilians and extra suspects came out.
+ */
+export const CaseWhenSchema = z.object({
+  cuffed: z.boolean().optional(),
+  dead: z.boolean().optional(),
+  fled: z.boolean().optional(),
+  officerDown: z.boolean().optional(),
+  injured: z.boolean().optional(),
+  shotsMax: z.number().int().min(0).optional(),
+  shotsMin: z.number().int().min(0).optional(),
+  /** The review's outcome line starts with one of these. */
+  outcome: z.array(z.string()).optional(),
+  /** Best grade this ending still accepts ("B" accepts S, A and B), and worst grade it accepts. */
+  gradeAtLeast: z.enum(['S', 'A', 'B', 'C', 'D', 'F']).optional(),
+  gradeAtMost: z.enum(['S', 'A', 'B', 'C', 'D', 'F']).optional(),
+  /** Civilians by id and how they must have come out. */
+  civilians: z.array(z.object({ id: z.string(), is: z.array(z.string()).min(1) })).optional(),
+  /** Extra suspects by label and how they must have ended. */
+  extras: z.array(z.object({ label: z.string(), is: z.array(z.string()).min(1) })).optional(),
+  /** Objectives by id and their final state. */
+  objectives: z.array(z.object({ id: z.string(), is: z.enum(['done', 'failed', 'open']) })).optional(),
+});
+export type CaseWhen = z.infer<typeof CaseWhenSchema>;
+
+/**
+ * A story call on the Paid Leave PD case board. The incident is an ordinary call (its own site,
+ * people and lines) plus this: the rank that opens it, the teaser shown while it is locked, and its
+ * endings. The first ending whose `when` fits the finished call is the one found.
+ */
+export const CaseSchema = z.object({
+  /** Index into the rank ladder (0 = open from the start). */
+  rank: z.number().int().min(0),
+  /** Shown on the board, and its position on it (1-6). */
+  title: z.string(),
+  slot: z.number().int().min(1),
+  /** One line while locked: a carrot, not a spoiler. */
+  teaser: z.string(),
+  /** The case file once open. */
+  blurb: z.string(),
+  endings: z
+    .array(z.object({ id: z.string(), name: z.string(), text: z.string(), when: CaseWhenSchema }))
+    .min(3),
+});
+export type CaseDef = z.infer<typeof CaseSchema>;
 const TwistIdS = z.enum([
   'waistband',
   'pullAway',
@@ -411,6 +459,8 @@ export const IncidentSchema = z.object({
   mission: z.number().int().positive(),
   /** Scripted steps that teach the controls (the ride-along). Such a call is kept out of the call list and patrol shifts. */
   tutorial: z.array(TutorialStepSchema).min(1).optional(),
+  /** A story call for the case board: kept off the call list, patrol shifts and the co-op list of ordinary calls. */
+  case: CaseSchema.optional(),
   /** The kind of place the call needs; any level site tagged with it can host the call. */
   site: z.object({ kind: z.string() }),
   /** Where the call is, as the officer says it on the radio ("Route 9", "Alder Court 3B"). */
@@ -457,6 +507,8 @@ export const IncidentSchema = z.object({
       slumped: z.boolean().optional(),
       /** On foot: already fighting this civilian when the call starts, until the officer breaks it up. */
       brawlWith: z.string().optional(),
+      /** How he reads when the call starts (a story call sets it; otherwise it is rolled). */
+      temper: TemperS.optional(),
       /** What the call says about how he looks (the dispatcher's "grey hoodie"); the rest is rolled fresh each run. */
       look: z.object({ skin: HexS, top: HexS, bottom: HexS, hair: HexS }).partial().optional(),
     }),
@@ -476,6 +528,7 @@ export const IncidentSchema = z.object({
             .optional(),
           asHappened: Intent.optional(),
           unarmed: z.boolean().optional(),
+          temper: TemperS.optional(),
           /** Level point he runs for when fleeing (default the main suspect's). */
           fleeTo: z.string().optional(),
           look: z
