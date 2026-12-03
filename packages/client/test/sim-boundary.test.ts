@@ -12,6 +12,12 @@ const SOURCES = import.meta.glob<string>('../src/**/*.ts', { query: '?raw', impo
  * call; on a co-op call, build the server's world and step it with the server's ticks).
  */
 const ALLOWED = new Set([
+  // Pure: the case board (unlocks, endings, the player's own stamp). No world involved.
+  'caseUnlocked',
+  'caseEnding',
+  'stampCase',
+  'endingsText',
+  'casesOf',
   // Read-only: the quick lines under the crosshair (look and speak).
   'quickLines',
   'followUps',
