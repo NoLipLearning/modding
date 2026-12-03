@@ -3,7 +3,7 @@ import { toonUnique } from './style';
 import { rng } from './sculpt/sdf';
 
 /** Torn lumps kept on the ground (the oldest are reused). */
-const MAXLUMPS = 200;
+const MAXLUMPS = 400;
 const LUMP_FLESH = [0x7a0a0a, 0x5a0404, 0x9a1414, 0x6a0808];
 const LUMP_Y = 0.006;
 
@@ -29,7 +29,7 @@ export type Lumps = {
 /** Low-poly bits of flesh and clothing flung out of an exit wound; they stay where they land. */
 export function createLumps(scene: THREE.Scene): Lumps {
   const lumpMesh = new THREE.InstancedMesh(
-    new THREE.DodecahedronGeometry(0.01, 0),
+    new THREE.DodecahedronGeometry(0.02, 0),
     toonUnique({ roughness: 0.45 }),
     MAXLUMPS,
   );
@@ -88,7 +88,8 @@ export function createLumps(scene: THREE.Scene): Lumps {
       const x0 = from.x + (r() - 0.5) * 0.04;
       const y0 = Math.max(LUMP_Y, from.y + (r() - 0.5) * 0.04);
       const z0 = from.z + (r() - 0.5) * 0.04;
-      const sc = 0.55 + r() * 1.1;
+      // Mostly chunks, with the odd big one (playtest: "needs to be more chunky").
+      const sc = (0.5 + r() * 0.9) * (r() < 0.2 ? 1.8 : 1);
       ls[i * 3] = sc;
       ls[i * 3 + 1] = sc * (0.55 + r() * 0.35);
       ls[i * 3 + 2] = sc * (0.9 + r() * 0.5);

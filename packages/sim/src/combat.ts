@@ -56,7 +56,8 @@ function toHit(h: RayHit | null): Hit {
   if (!h) return null;
   if (h.kind === 'driver')
     return { kind: 'driver', zone: h.zone, part: h.part, local: h.local, p: h.p, n: h.n };
-  if (h.kind === 'civilian') return { kind: 'civilian', id: h.id, zone: h.zone, p: h.p, n: h.n };
+  if (h.kind === 'civilian')
+    return { kind: 'civilian', id: h.id, zone: h.zone, part: h.part, local: h.local, p: h.p, n: h.n };
   return { kind: 'world', p: h.p, n: h.n, tag: h.tag };
 }
 
