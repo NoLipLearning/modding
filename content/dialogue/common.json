@@ -249,6 +249,84 @@
       "I love you, man. Seriously."
     ]
   },
+  "silence": {
+    "liar": [
+      "Okay, look, it's not what it looks like.",
+      "And I only said that because, uh, never mind.",
+      "I mean, mostly. Mostly that's true.",
+      "You can check. Actually, don't check.",
+      "Why are you looking at me like that? I told you.",
+      "Fine. There might be one small detail I left out.",
+      "I can explain the other thing too. If there was another thing.",
+      "It's a long story and I come out of it fine."
+    ],
+    "calm": [
+      "Is that everything, officer?",
+      "Anything else you need from me?",
+      "So... are we good here?",
+      "I can wait. Take your time.",
+      "Did you need something else?",
+      "Should I be doing something?"
+    ],
+    "nervous": [
+      "Am I in trouble?",
+      "Is this bad? This feels bad.",
+      "Why aren't you saying anything?",
+      "Did I say something wrong?",
+      "Oh God. It's the quiet ones.",
+      "Should I... should I keep talking?",
+      "Is this the part where I get arrested?",
+      "I can hear my own heartbeat."
+    ],
+    "drunk": [
+      "...you ever really look at a streetlight?",
+      "This is nice. Just two guys. Standing.",
+      "Are we doing a staring thing? I'm great at this.",
+      "You're a good listener. Nobody listens.",
+      "I forgot what we were... hi.",
+      "Is it my turn? I think it's my turn."
+    ],
+    "hostile": [
+      "What? You got something to say?",
+      "Staring contest. Real professional.",
+      "Cat got your tongue, officer?",
+      "Either charge me or blink.",
+      "Is this supposed to scare me?",
+      "Take a picture. It lasts longer.",
+      "You done? Because I'm done.",
+      "Yeah. That's what I thought."
+    ]
+  },
+  "prompts": {
+    "calm": [
+      "So... can I go?",
+      "Officer? What happens now?",
+      "Do you need me for anything else?",
+      "Should I just wait here, or...?",
+      "Is there something I'm supposed to do?"
+    ],
+    "nervous": [
+      "So, um... can I go? Please?",
+      "Are you waiting for something? Is someone coming?",
+      "Is this normal? Is this how it normally goes?",
+      "Should I say something? I don't know the rules.",
+      "Please just tell me what to do."
+    ],
+    "drunk": [
+      "Hey. Hey. We leaving or what?",
+      "Am I free? I feel pretty free.",
+      "Is this a stakeout? Are we on a stakeout?",
+      "Officer. Buddy. What's the plan?",
+      "I'm gonna need a snack if this takes longer."
+    ],
+    "hostile": [
+      "Am I being detained or not?",
+      "You going to do your job, or just stand there?",
+      "Hello? I've got places to be.",
+      "Tick tock, officer.",
+      "Either write the ticket or let me go."
+    ]
+  },
   "accuse": {
     "label": "Are you lying?",
     "text": "Are you lying to me right now?"

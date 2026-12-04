@@ -125,3 +125,12 @@ the same thing at the same moment.
 
 `npm run conversations` plays ten set calls and writes what was said when, with the pause before
 each answer and the reactions, into `conversations/`.
+- **Interruptions** (step 4, `interrupt.ts`). A question over someone's answer cuts in at once
+  unless they have under 0.6 s left. They take it by mood (`INTERRUPT_MOOD`, lines in
+  `interruptions`); a nervous person may have to find their place (`lostPlace`). Orders cut in with
+  no mood cost. Hostile and drunk people sometimes cut into an officer's line of 2.8 s or more
+  (`buttIn`), at most once every 25 s.
+- **Silence** (step 5, `silence.ts`). After an exchange, about 6 s of the officer just looking at
+  them (10 s for a calm person) gets a response: a liar fills the silence at `OVERSHARE_ODDS`
+  (a visible tell), otherwise a line by mood (`silence`). After 20 s with nothing said to them the
+  person asks what happens now (`prompts`), up to three times, 30 s apart.

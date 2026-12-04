@@ -145,6 +145,13 @@ export const CommonDialogueSchema = z
     lostPlace: Lines,
     /** What the two moods that do it say when they cut into a long line of the officer's. */
     buttIn: z.object({ hostile: Lines, drunk: Lines }).strict(),
+    /**
+     * Saying nothing is a move: what someone says after about six seconds of the officer just
+     * looking at them. A liar fills the silence; otherwise it goes by mood.
+     */
+    silence: z.object({ liar: Lines, calm: Lines, nervous: Lines, drunk: Lines, hostile: Lines }).strict(),
+    /** After about twenty seconds with nothing said to them: the person asks what happens now. */
+    prompts: z.object({ calm: Lines, nervous: Lines, drunk: Lines, hostile: Lines }).strict(),
     /** The officer's generic "are you lying to me" line. */
     accuse: z.object({ label: z.string(), text: z.string() }).strict(),
     /** The officer asking a bystander what they saw. */

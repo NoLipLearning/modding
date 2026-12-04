@@ -140,11 +140,11 @@ type Played = {
   waiting: number;
   letGo: number;
   place: string;
-  /** Short reactions (they hold no floor, so they are not lines). */
   reacts: { t: number; who: string; text: string }[];
   /** Interruptions: the officer asking over an answer, and the person cutting into his line. */
   cutIns: { officer: number; person: number };
-  /** Seconds of quiet between each question's end and its answer's start. */
+  /** What the person did about the officer saying nothing (step 5). */
+  silences: { moves: number; overshares: number; prompts: number };
   pauses: number[];
 };
 function play(call: Call): Played {
@@ -224,8 +224,8 @@ function play(call: Call): Played {
     }
     run(1 / 30);
   }
-  // Let whatever is still waiting its turn be said.
-  run(20);
+  // Let whatever is still waiting its turn be said, and stop there.
+  for (let i = 0; i < 600 && (w.floor.waiting.length || w.t < w.floor.freeAt.talk); i++) run(1 / 30);
   const waiting = w.floor.waiting.length;
   const letGo = w.floor.dropped;
   const reacts = w.events.flatMap((e) => (e.type === 'react' ? [{ t: e.t, who: e.who, text: e.text }] : []));
@@ -241,6 +241,11 @@ function play(call: Call): Played {
     waiting,
     letGo,
     reacts,
+    silences: {
+      moves: w.events.filter((e) => e.type === 'silence' && e.kind === 'move').length,
+      overshares: w.events.filter((e) => e.type === 'silence' && e.overshare).length,
+      prompts: w.events.filter((e) => e.type === 'silence' && e.kind === 'prompt').length,
+    },
     cutIns: {
       officer: w.events.filter((e) => e.type === 'interrupt' && e.by === 'officer').length,
       person: w.events.filter((e) => e.type === 'interrupt' && e.by === 'driver').length,
@@ -361,7 +366,7 @@ for (const call of CALLS) {
     `| ${call.id} | ${c.lines} | ${c.noClip} | ${c.dropped} | ${c.cut} | ${c.overlaps} | ${c.radioOver} | ${c.late} | ${c.worstLate.toFixed(1)} | ${c.gaps} | ${c.longestGap.toFixed(1)} |`,
   );
   rhythm.push(
-    `| ${call.id} | ${call.temper ?? ''} | ${r.pauses.length ? `${Math.min(...r.pauses).toFixed(2)} to ${Math.max(...r.pauses).toFixed(2)}` : '-'} | ${r.pauses.length ? avg(r.pauses).toFixed(2) : '-'} | ${r.reacts.filter((x) => x.who === 'driver').length} | ${r.reacts.filter((x) => x.who === 'officer').length} | ${r.cutIns.officer} | ${r.cutIns.person} |`,
+    `| ${call.id} | ${call.temper ?? ''} | ${r.pauses.length ? `${Math.min(...r.pauses).toFixed(2)} to ${Math.max(...r.pauses).toFixed(2)}` : '-'} | ${r.pauses.length ? avg(r.pauses).toFixed(2) : '-'} | ${r.reacts.filter((x) => x.who === 'driver').length} | ${r.reacts.filter((x) => x.who === 'officer').length} | ${r.cutIns.officer} | ${r.cutIns.person} | ${r.silences.moves} (${r.silences.overshares}) | ${r.silences.prompts} |`,
   );
   console.log(
     `${call.id}: ${c.lines} lines, ${c.dropped} never heard, ${c.overlaps} overlaps, ${c.gaps} long silences`,
@@ -386,8 +391,8 @@ writeFileSync(
     '',
     'The pause is the quiet between the end of a question and the start of its answer. Reactions are the short words dropped in under a line ("Uh huh.") or into silence after a long answer ("Okay."); they never hold a line up. Asking over an answer stops it mid-word (the bot here presses on a timer, so it does this far more than a person would); hostile and drunk people sometimes cut into a long line of the officer\'s.',
     '',
-    '| call | mood | pause before an answer (s) | average (s) | suspect reactions | officer acknowledgements | officer asked over an answer | person cut into the officer |',
-    '|---|---|---:|---:|---:|---:|---:|---:|',
+    '| call | mood | pause before an answer (s) | average (s) | suspect reactions | officer acknowledgements | officer asked over an answer | person cut into the officer | answered a silence (liar overshared) | asked what happens now |',
+    '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|',
     ...rhythm,
     '',
   ].join('\n'),

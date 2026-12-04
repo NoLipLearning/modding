@@ -72,6 +72,11 @@ export type Floor = {
   /** The person cutting into a long line of the officer's: the one planned, and the rate cap. */
   butt: { at: number; line: number; text: string } | null;
   buttAt: number;
+  /**
+   * Silence (see silence.ts): since when no officer has spoken, the question last asked and the
+   * one the person has already answered the quiet after, and how often they have asked what now.
+   */
+  silence: { from: number; asked: number; moved: number; prompts: number };
   /** An exchange is going on until here: the officer's question or calm word, then the reply to it. */
   convUntil: number;
 };
@@ -86,6 +91,7 @@ export const newFloor = (): Floor => ({
   cuts: 0,
   convUntil: 0,
   react: { seen: -1, nextAt: 0, ackAt: 0, due: null, askedAt: -99, askedBy: 0 },
+  silence: { from: 0, asked: -1, moved: -1, prompts: 0 },
   cutIn: null,
   lostPlace: false,
   butt: null,

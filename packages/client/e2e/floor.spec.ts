@@ -280,3 +280,56 @@ test('a question over an answer cuts it off, and the person reacts', async ({ pa
   await page.screenshot({ path: 'test-results/floor-interrupt.png' });
   expect(errors).toEqual([]);
 });
+
+/**
+ * Step 5: saying nothing is a move. Ask one thing, then just look at them: after a few seconds
+ * they say something about the quiet, and it is heard and captioned like any other line.
+ */
+test('left in silence after a question, the person says something about it', async ({ page, errors }) => {
+  test.slow();
+  await openGame(page);
+  await page.evaluate(() => window.__ci.start({ seed: 11, driverMode: 'comply' }));
+  await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
+  const out = await page.evaluate(() => {
+    const ci = window.__ci;
+    const w = ci.world() as unknown as FW;
+    w.driver.exitAt = 0;
+    w.driver.beatAt = 9999;
+    for (let i = 0; i < 100 && w.driver.state !== 'standing'; i++) ci.advance(0.1);
+    w.officer.pos = { x: w.driver.pos.x + 2.2, y: 0, z: w.driver.pos.z };
+    const yaw = Math.atan2(-(w.driver.pos.x - w.officer.pos.x), -(w.driver.pos.z - w.officer.pos.z));
+    w.officer.yaw = yaw;
+    const look = { yaw, pitch: -0.05 };
+    ci.input(look);
+    const quiet = () => {
+      for (let i = 0; i < 900; i++) {
+        const f = w.floor;
+        if (w.t >= f.freeAt.talk && !f.waiting.length && !Object.keys(f.held).length) break;
+        ci.advance(1 / 30);
+      }
+    };
+    quiet();
+    ci.input({ ...look, ask: 'name' });
+    ci.advance(1 / 30);
+    ci.input(look);
+    quiet();
+    const answered = w.t;
+    const moved = () => w.events.find((e) => e.type === 'silence');
+    for (let i = 0; i < 30 * 14 && !moved(); i++) ci.advance(1 / 30);
+    const at = moved()?.t;
+    const line = w.events.find((e) => e.type === 'speak' && e.who === 'driver' && e.t === at);
+    return { waited: (at ?? 0) - answered, text: line?.text };
+  });
+  expect(out.text).toBeTruthy();
+  expect(out.waited).toBeGreaterThanOrEqual(5.5);
+  expect(out.waited).toBeLessThan(13);
+  const shown = await page.evaluate(
+    () =>
+      new Promise<string[]>((done) =>
+        requestAnimationFrame(() => done(window.__ci.captions().map((c) => c.text))),
+      ),
+  );
+  expect(shown).toContain(out.text);
+  expect((await page.evaluate(() => window.__ci.lines())).at(-1)!.text).toBe(out.text);
+  expect(errors).toEqual([]);
+});
