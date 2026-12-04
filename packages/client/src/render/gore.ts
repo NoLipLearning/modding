@@ -245,7 +245,10 @@ export function createGore(
             const hit = driver.probe(spec.pivot, entry.clone().addScaledVector(dir, -0.08), dir, 0.8);
             // Chunky (playtest: the neat little holes weren't what Eric wanted): the exit tears out a
             // crater sized to the limb, ringed by a few smaller bites, and the entry is a real hole.
-            const rout = THREE.MathUtils.clamp(spec.r * BODY_SCALE * 0.75, 0.04, 0.085);
+            // Arms and legs keep a bone core that cannot be dug out, so their craters can be as bold as
+            // the torso's: nearly the width of the limb.
+            const limb = spec.zone === 'arm' || spec.zone === 'leg';
+            const rout = THREE.MathUtils.clamp(spec.r * BODY_SCALE * (limb ? 0.95 : 0.75), 0.04, 0.085);
             const rin = rout * 0.6;
             const inP = (hit.enter ?? entry).clone().addScaledVector(dir, (rin * 0.35) / BODY_SCALE);
             driver.carve(spec.pivot, inP, rin, seed);

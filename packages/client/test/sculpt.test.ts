@@ -95,6 +95,61 @@ describe('carving', () => {
     expect(red).toBeGreaterThan(20);
   });
 
+  it('comes apart in layers: cloth rim, red flesh, then bone that cannot be dug out', () => {
+    const g = pristine();
+    const base = getBuilt(seg, variantFor(look), 'high').grid;
+    const layers = { d0: base.d, slot0: base.slot, bone: seg.bone };
+    const slotsOf = () => {
+      const m = meshGrid(g);
+      const seen = new Set<number>();
+      for (let v = 0; v < m.vertexCount; v++) seen.add(m.slots[v * 3]!);
+      return seen;
+    };
+    carveGrid(g, 0.07, 0.36, 0.125, 0.04, 1, layers);
+    const first = slotsOf();
+    expect(first.has(Slot.flesh) || first.has(Slot.fleshB)).toBe(true);
+    expect(first.has(Slot.bone)).toBe(false);
+    // The same place again, deeper: the ribs show.
+    carveGrid(g, 0.07, 0.36, 0.08, 0.05, 2, layers);
+    expect(slotsOf().has(Slot.bone)).toBe(true);
+  });
+
+  it('twenty shots into one forearm never split it', () => {
+    const arm = SEGMENTS.find((s) => s.name === 'elbowL')!;
+    const base = getBuilt(arm, variantFor(look), 'high').grid;
+    const g = { ...base, d: base.d.slice(), slot: base.slot.slice() };
+    const layers = { d0: base.d, slot0: base.slot, bone: arm.bone };
+    for (let i = 0; i < 20; i++) {
+      const a = i * 2.4;
+      carveGrid(g, Math.cos(a) * 0.04, -0.03 - (i % 10) * 0.025, Math.sin(a) * 0.04, 0.055, 100 + i, layers);
+    }
+    // Every slice along the arm still has something solid in it.
+    for (let j = 0; j < g.ny; j++) {
+      const y = g.oy + j * g.cell;
+      if (y > -0.02 || y < -0.27) continue;
+      let solid = 0;
+      for (let k = 0; k < g.nz; k++)
+        for (let i = 0; i < g.nx; i++) if (g.d[(j * g.nz + k) * g.nx + i]! < 0) solid++;
+      expect(solid, `slice at ${y.toFixed(2)}`).toBeGreaterThan(0);
+    }
+    // And without the bone the same shots would have cut it.
+    const bare = { ...base, d: base.d.slice(), slot: base.slot.slice() };
+    for (let i = 0; i < 20; i++) {
+      const a = i * 2.4;
+      carveGrid(bare, Math.cos(a) * 0.04, -0.03 - (i % 10) * 0.025, Math.sin(a) * 0.04, 0.055, 100 + i);
+    }
+    let cut = false;
+    for (let j = 0; j < bare.ny && !cut; j++) {
+      const y = bare.oy + j * bare.cell;
+      if (y > -0.02 || y < -0.27) continue;
+      let solid = 0;
+      for (let k = 0; k < bare.nz; k++)
+        for (let i = 0; i < bare.nx; i++) if (bare.d[(j * bare.nz + k) * bare.nx + i]! < 0) solid++;
+      cut = solid === 0;
+    }
+    expect(cut).toBe(true);
+  });
+
   it('a body shares pristine geometry, carves per body and heals back to the shared geometry', () => {
     setSculptQuality('high');
     const names = SEGMENTS.map((s) => s.name);

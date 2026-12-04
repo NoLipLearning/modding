@@ -318,7 +318,11 @@ export function createSculptBody(
         p.grid = { ...g, d: g.d.slice(), slot: g.slot.slice() };
       }
       const t0 = performance.now();
-      carveGrid(p.grid, local.x, local.y, local.z, radius / BODY_SCALE, seed);
+      carveGrid(p.grid, local.x, local.y, local.z, radius / BODY_SCALE, seed, {
+        d0: p.built.grid.d,
+        slot0: p.built.grid.slot,
+        bone: p.seg.bone,
+      });
       remesh(p);
       const ms = performance.now() - t0;
       carveCost.carves += 1;
@@ -354,11 +358,45 @@ export function createSculptBody(
   };
 }
 
+/** How deep the clothing goes, and the thin line of skin under it (rig units). */
+const CLOTH_DEEP = 0.015;
+const SKIN_DEEP = 0.007;
+const CLOTH_SLOTS = new Set<number>([
+  Slot.top,
+  Slot.topDark,
+  Slot.topRing,
+  Slot.bottom,
+  Slot.bottomSeam,
+  Slot.bottomHem,
+  Slot.vest,
+  Slot.belt,
+  Slot.shoe,
+  Slot.sole,
+  Slot.lace,
+  Slot.hat,
+]);
+/** The untouched body under a carve: its distances and slots, and the bone that cannot be dug out. */
+export type Layers = {
+  d0: Float32Array;
+  slot0: Uint8Array;
+  bone(x: number, y: number, z: number): number;
+};
+
 /**
- * Digs a ragged sphere out of a grid: nodes inside it become outside, nodes on the new surface turn
- * flesh, and a band around it is blood-stained. Everything comes from `seed`, never Math.random.
+ * Digs a ragged sphere out of a grid: nodes inside it become outside, nodes on the new surface take
+ * the colour of the layer they are in, and a band around it is blood-stained. With `layers` the body
+ * comes apart in order: a frayed rim of clothing, a thin line of skin, red flesh, and a pale bone
+ * core that stays whatever is dug. Everything comes from `seed`, never Math.random.
  */
-export function carveGrid(g: Grid, cx: number, cy: number, cz: number, radius: number, seed: number): void {
+export function carveGrid(
+  g: Grid,
+  cx: number,
+  cy: number,
+  cz: number,
+  radius: number,
+  seed: number,
+  layers?: Layers,
+): void {
   const r = rng(hash32(seed, 7));
   const nox = r() * 6.28;
   const noy = r() * 6.28;
@@ -380,9 +418,20 @@ export function carveGrid(g: Grid, cx: number, cy: number, cz: number, radius: n
         const d = g.d[n]!;
         if (-carve > d - 0.004 && d < 0.02) {
           const q = rnd(n * 0.37 + sd * 1e-5);
-          g.slot[n] = q < 0.55 ? Slot.flesh : q < 0.85 ? Slot.fleshB : Slot.fleshDark;
+          const red = q < 0.55 ? Slot.flesh : q < 0.85 ? Slot.fleshB : Slot.fleshDark;
+          if (!layers) g.slot[n] = red;
+          else {
+            const deep = -layers.d0[n]!;
+            const was = layers.slot0[n]!;
+            const cloth = CLOTH_SLOTS.has(was);
+            if (layers.bone(x, y, z) < cell * 0.8) g.slot[n] = q < 0.8 ? Slot.bone : Slot.boneDark;
+            else if (cloth && deep < CLOTH_DEEP)
+              g.slot[n] = q < 0.3 ? Slot.rimDark : was; // frayed cloth, soaked in places
+            else if (deep < (cloth ? CLOTH_DEEP + SKIN_DEEP : SKIN_DEEP)) g.slot[n] = cloth ? Slot.skin : was;
+            else g.slot[n] = red;
+          }
         } else if (carve < 0.025 && d < 0) g.slot[n] = carve < 0.012 ? Slot.rimDark : Slot.rim;
-        if (-carve > d) g.d[n] = -carve;
+        if (-carve > d) g.d[n] = layers ? Math.min(-carve, layers.bone(x, y, z)) : -carve;
       }
 }
 

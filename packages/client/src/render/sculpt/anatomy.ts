@@ -52,6 +52,11 @@ export type SegmentDef = {
   head: boolean;
   /** Distance of a point given in pivot space (x mirrored for the right side). */
   sample: Eval;
+  /**
+   * The pale bone core, in the same space as `sample`. It sits well inside the flesh and can never
+   * be carved away, so a limb can be chewed down to the bone but not cut in two.
+   */
+  bone(x: number, y: number, z: number): number;
   /** Which variant fields change this segment's shape. */
   variantKey(v: Variant): string;
 };
@@ -264,6 +269,30 @@ function kneeSdf(xs: number, y: number, z: number): number {
 // ---- segment table ---------------------------------------------------------------------------
 
 const none = () => '';
+
+// ---- bone cores (pivot space) ----------------------------------------------------------------
+
+const skull = (x: number, y: number, z: number) =>
+  Math.min(
+    ell(x, y, z, 0, HEAD_CENTER_Y, 0.005, 0.078 * HK, 0.09 * HK, 0.084 * HK),
+    cone(x, y, z, 0, -0.07, -0.012, 0, HEAD_CENTER_Y, -0.008, 0.022, 0.022),
+  );
+const ribs = (x: number, y: number, z: number) =>
+  Math.min(
+    ell(x, y, z, 0, 0.36, 0, 0.13, 0.13, 0.062),
+    cone(x, y, z, 0, 0, -0.03, 0, 0.56, -0.03, 0.028, 0.026),
+  );
+const pelvisBone = (x: number, y: number, z: number) => ell(x, y, z, 0, 0.03, 0, 0.125, 0.05, 0.06);
+const upperArmBone = (x: number, y: number, z: number) => cone(x, y, z, 0, 0, 0, 0, -0.3, 0, 0.024, 0.02);
+const foreArmBone = (x: number, y: number, z: number) => cone(x, y, z, 0, 0, 0, 0, -0.29, 0.01, 0.02, 0.016);
+const handBone = (x: number, y: number, z: number) =>
+  cone(x, y, z, 0, -0.035, 0.008, 0, -0.14, 0.02, 0.015, 0.013);
+const thighBone = (x: number, y: number, z: number) => cone(x, y, z, 0, 0, 0, 0, -0.45, 0.012, 0.03, 0.026);
+const shinBone = (x: number, y: number, z: number) =>
+  Math.min(
+    cone(x, y, z, 0, 0, 0, 0, -0.44, -0.008, 0.026, 0.022),
+    cone(x, y, z, 0, -0.455, -0.01, 0, -0.455, 0.15, 0.02, 0.018),
+  );
 /** Wraps an evaluator written in rig space so it takes pivot-space points. */
 const at =
   (f: (x: number, y: number, z: number, v: Variant) => number, o: readonly [number, number, number]) =>
@@ -272,7 +301,8 @@ const at =
 const arm = (v: Variant) => (v.longSleeves ? 'ls' : '');
 
 function limbs(
-  base: Omit<SegmentDef, 'name' | 'origin' | 'side' | 'sample'> & {
+  base: Omit<SegmentDef, 'name' | 'origin' | 'side' | 'sample' | 'bone'> & {
+    bone: (x: number, y: number, z: number) => number;
     sample: (x: number, y: number, z: number, v: Variant) => number;
   },
   names: readonly [SegmentName, SegmentName],
@@ -285,6 +315,7 @@ function limbs(
     side,
     // Mirror x so the right side reuses the left side's shape.
     sample: (x, y, z, v) => base.sample(x * side, y, z, v),
+    bone: (x, y, z) => base.bone(x * side, y, z),
   }));
 }
 
@@ -296,6 +327,7 @@ export const SEGMENTS: readonly SegmentDef[] = [
     box: [-0.24, 0.24, -0.15, 0.12, -0.15, 0.2],
     head: false,
     sample: at(hipsSdf, [0, 0.97, 0]),
+    bone: pelvisBone,
     variantKey: (v) => `${v.belly}`,
   },
   {
@@ -305,6 +337,7 @@ export const SEGMENTS: readonly SegmentDef[] = [
     box: [-0.28, 0.28, -0.12, 0.64, -0.17, 0.2],
     head: false,
     sample: at(spineSdf, [0, 1.05, 0]),
+    bone: ribs,
     variantKey: (v) => `${v.vest ? 'v' : ''}${v.belly}${v.vest ? 0 : v.shirt}`,
   },
   {
@@ -314,30 +347,61 @@ export const SEGMENTS: readonly SegmentDef[] = [
     box: [-0.18, 0.18, -0.11, 0.45, -0.22, 0.25],
     head: true,
     sample: at(headSdf, [0, 1.65, 0]),
+    bone: skull,
     variantKey: (v) => `${v.hair}${v.beard ? 'b' : v.stache ? 's' : ''}`,
   },
   ...limbs(
-    { box: [-0.11, 0.11, -0.34, 0.11, -0.11, 0.11], head: false, sample: shoulderSdf, variantKey: arm },
+    {
+      box: [-0.11, 0.11, -0.34, 0.11, -0.11, 0.11],
+      head: false,
+      sample: shoulderSdf,
+      bone: upperArmBone,
+      variantKey: arm,
+    },
     ['shoulderL', 'shoulderR'],
     [0.26, 1.59, 0],
   ),
   ...limbs(
-    { box: [-0.1, 0.1, -0.33, 0.1, -0.1, 0.1], head: false, sample: elbowSdf, variantKey: arm },
+    {
+      box: [-0.1, 0.1, -0.33, 0.1, -0.1, 0.1],
+      head: false,
+      sample: elbowSdf,
+      bone: foreArmBone,
+      variantKey: arm,
+    },
     ['elbowL', 'elbowR'],
     [0.26, 1.29, 0],
   ),
   ...limbs(
-    { box: [-0.09, 0.09, -0.26, 0.06, -0.1, 0.15], head: false, sample: handSdf, variantKey: none },
+    {
+      box: [-0.09, 0.09, -0.26, 0.06, -0.1, 0.15],
+      head: false,
+      sample: handSdf,
+      bone: handBone,
+      variantKey: none,
+    },
     ['handL', 'handR'],
     [0.26, 1.0, 0],
   ),
   ...limbs(
-    { box: [-0.12, 0.12, -0.5, 0.12, -0.12, 0.12], head: false, sample: hipLegSdf, variantKey: none },
+    {
+      box: [-0.12, 0.12, -0.5, 0.12, -0.12, 0.12],
+      head: false,
+      sample: hipLegSdf,
+      bone: thighBone,
+      variantKey: none,
+    },
     ['hipL', 'hipR'],
     [0.1, 0.92, 0],
   ),
   ...limbs(
-    { box: [-0.1, 0.1, -0.53, 0.09, -0.13, 0.24], head: false, sample: kneeSdf, variantKey: none },
+    {
+      box: [-0.1, 0.1, -0.53, 0.09, -0.13, 0.24],
+      head: false,
+      sample: kneeSdf,
+      bone: shinBone,
+      variantKey: none,
+    },
     ['kneeL', 'kneeR'],
     [0.1, 0.47, 0],
   ),
