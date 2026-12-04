@@ -230,7 +230,18 @@ export {
   type ChaosResult,
 } from './chaos';
 export { rookieBot, roadPath, type Rookie } from './rookie';
-export { aidSecondsLeft, bleedOutSeconds, BLEED_OUT_MIN, BLEED_OUT_S, AID_BLEED, BLEED_MAX, BLEED_PER_WOUND, DRIP_EVERY, DRIP_MIN, dripSpacing } from './bleed';
+export {
+  aidSecondsLeft,
+  bleedOutSeconds,
+  BLEED_OUT_MIN,
+  BLEED_OUT_S,
+  AID_BLEED,
+  BLEED_MAX,
+  BLEED_PER_WOUND,
+  DRIP_EVERY,
+  DRIP_MIN,
+  dripSpacing,
+} from './bleed';
 export * from './spikes';
 export { FLAT_MAX, FLAT_BRAKE } from './vehicle';
 export * from './pursuit';
