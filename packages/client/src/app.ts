@@ -14,6 +14,7 @@ import {
   driverSkeleton,
   hitVolumes,
   officerEye,
+  lineOfSight,
   toRecording,
   type ModId,
   type Recording,
@@ -1092,6 +1093,17 @@ export function createApp(screen: HTMLCanvasElement) {
       /** Test only: the pistol's slide and spent cases, and where its sights are on screen. */
       pistolLook: () => play.chest.pistolLook(),
       sights: (height: number) => play.chest.sights(height),
+      /** Test only: the tool's sway (tuck against a wall, low ready), and whether anything is between the eye and its tip. */
+      swayLook: () => {
+        const w = play.world;
+        const eye = views.camera.position;
+        const tip = play.chest.muzzleWorld();
+        return {
+          ...play.chest.swayLook(),
+          tip: tip.toArray(),
+          clear: !w || lineOfSight(w, { x: eye.x, y: eye.y, z: eye.z }, { x: tip.x, y: tip.y, z: tip.z }),
+        };
+      },
       /** Test only: the spray can's guard and gauge, the clouds in the air, and how hard the view stings. */
       sprayLook: () => ({ ...play.chest.sprayLook(), clouds: play.mist.look(), sting: play.mist.sting() }),
       /** Test only: your taser's readout and arc, the wires still joined to something, and the wires left lying. */

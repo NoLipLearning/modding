@@ -29,6 +29,7 @@ import { createChestRig } from './render/viewmodel';
 import { camOffClock, camOffLook, type CamOffLook } from './render/camOff';
 import { createGore } from './render/gore';
 import { createTaserScene } from './taserScene';
+import { toolClearance } from './render/handClearance';
 import { createSprayMist, mistFromEvent } from './render/sprayMist';
 import { createInput, type InputPrefs } from './input';
 import { resolveKeys } from './keys';
@@ -353,7 +354,10 @@ export function createPlay(d: PlayDeps) {
           d.views.flashes.flash(mz, 1);
           sfx.shot(mz);
           flash = Math.max(flash, 0.4);
-          if (e.hit?.kind !== 'officer') sfx.whiz();
+          if (e.hit?.kind !== 'officer') {
+            sfx.whiz();
+            chest.rattle(0.6);
+          }
         }
         if (e.hit?.kind === 'driver') sfx.thud(e.hit.p);
         gore.applyEvent(e, bodyOf(e));
@@ -370,6 +374,7 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'officerHit':
         damage = 1;
+        chest.rattle(1);
         sfx.thud();
         // The hit shake is a comfort setting; the hit itself still shows.
         input.kick(
@@ -593,6 +598,13 @@ export function createPlay(d: PlayDeps) {
         const rt = own.weapon === 2 ? w.equipment.taser.reloadTime : w.equipment.pistol.reloadTime;
         chest.pistolState(w.officer.ammo === 0);
         tasers.before(w);
+        chest.moving({
+          yaw: w.officer.yaw,
+          pitch: w.officer.pitch,
+          speed: Math.hypot(w.officer.vel.x, w.officer.vel.z),
+          wall: own.alive && own.weapon ? toolClearance(w, cam.position, cam.quaternion) : Infinity,
+          fx: d.settings.camFx,
+        });
         chest.sprayState(w.officer.pepper);
         chest.set(
           own.alive ? own.weapon : 0,

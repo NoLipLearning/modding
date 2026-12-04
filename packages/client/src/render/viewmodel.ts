@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createCasings } from './casings';
 import { createHandMotion, type HandPose } from './handMotion';
+import { createHandSway, type SwayIn, type SwayOut } from './handSway';
 import { HAND_SHAPES, handGeometry, handMaterial, paintHand, type HandLook } from './handSculpt';
 import { buildHands } from './handGrips';
 import { createTaserRig, type TaserState } from './taserModel';
@@ -48,6 +49,12 @@ export type ChestRig = {
   sights(height: number): { front: { x: number; y: number }; rear: { x: number; y: number } };
   /** Which tool is on screen and how far up it is (0 = at the belt, 1 = in the hand). */
   hand(): HandPose;
+  /** Where the view points, how fast you move, and how close a wall is: the tool sways, tucks and lowers. Call before `set`. */
+  moving(m: Omit<SwayIn, 'aim' | 'busy'>): void;
+  /** A fright (shot at, hit): the hands shake for a few seconds. 0..1. */
+  rattle(amount: number): void;
+  /** Test only: the sway now (tuck and low ready 0..1, and the offsets). */
+  swayLook(): SwayOut;
   /** Skin and glove colours of the officer's hands. */
   setHandLook(look: HandLook): void;
   /** Bodycam-off sequence: gun lowers, the gloved left hand reaches for the camera. Call after `set`. */
@@ -110,6 +117,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   camera.add(spill);
 
   const lensCam = new THREE.Vector3();
+  const tip = new THREE.Vector3();
   const gunDir = new THREE.Vector3();
   const camFwd = new THREE.Vector3(0, 0, -1);
   const mountPos = torch.position.clone();
@@ -151,6 +159,9 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   const brass = createCasings(camera);
 
   const motion = createHandMotion();
+  const sway = createHandSway();
+  let move: Omit<SwayIn, 'aim' | 'busy'> = { yaw: 0, pitch: 0, speed: 0, wall: Infinity, fx: 1 };
+  let swayNow: SwayOut = { x: 0, y: 0, z: 0, pitch: 0, yaw: 0, roll: 0, tuck: 0, low: 0 };
   // Where each tool sits on the belt, as an offset from the drawn pose: [x, y, z, pitch, yaw, roll].
   // The pistol is on the right hip, the taser across on the left, the spray front and centre.
   const BELT: readonly (readonly [number, number, number, number, number, number])[] = [
@@ -162,6 +173,11 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
 
   return {
     hand: () => motion.pose(),
+    moving(m) {
+      move = m;
+    },
+    rattle: (amount) => sway.rattle(amount),
+    swayLook: () => swayNow,
     setHandLook(look) {
       hands.setLook(look);
       paintHand(offHand.geometry, look);
@@ -289,6 +305,15 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
         vm.rotation.z += Math.sin(clock * 113) * 0.006 * tz.buzz;
       }
       // Drawing and holstering: the tool travels between its place on the belt and the hand.
+      // Sway, tuck against a wall, low ready and nerves (none in the video or the menu, where there is no `dt`).
+      const busy = recoil > 0.02 || reload > 0 || trig > 0 || taserNow.left > 0 || pose.up < 1;
+      swayNow = sway.update({ ...move, aim: a, busy }, dt ?? 0);
+      vm.position.x += swayNow.x;
+      vm.position.y += swayNow.y;
+      vm.position.z += swayNow.z;
+      vm.rotation.x += swayNow.pitch;
+      vm.rotation.y += swayNow.yaw;
+      vm.rotation.z += swayNow.roll;
       const away = 1 - pose.up;
       if (away > 0) {
         const b = BELT[weapon] ?? BELT[0]!;
@@ -303,6 +328,16 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       if (weapon === 2) hands.pose(weapon, 0, taserParts.carry, tz.carryW);
       else hands.pose(weapon, a * (1 - rl), carry, carryW);
       vm.updateMatrix();
+      // Whatever the pose, the tip never reaches the wall: this close, the whole tool comes back.
+      if (weapon && move.wall < 1.5) {
+        const local =
+          weapon === 1 ? pistolParts.muzzle : weapon === 2 ? taserParts.muzzle : pepperParts.muzzle;
+        const over = -tip.copy(local).applyMatrix4(vm.matrix).z - (move.wall * 0.8 - 0.04);
+        if (over > 0) {
+          vm.position.z += over;
+          vm.updateMatrix();
+        }
+      }
       // The flashlight is the pistol's weapon light while the pistol is up (otherwise the chest mount).
       // Mostly camera-forward so it still lights the scene at low ready.
       if (weapon === 1) {
