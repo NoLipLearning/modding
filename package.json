@@ -24,6 +24,7 @@
     "beats": "tsx tools/beats.ts",
     "voices": "tsx tools/voices.ts",
     "chaos": "tsx tools/chaos.ts",
+    "balance": "tsx tools/balance.ts",
     "content": "tsx tools/content-table.ts",
     "conversations": "tsx tools/conversations.ts",
     "line-lengths": "tsx tools/line-lengths.ts",
