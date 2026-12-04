@@ -1089,6 +1089,9 @@ export function createApp(screen: HTMLCanvasElement) {
       sculptStats: () => sculptStats(),
       /** Test only: which tool is on screen and how far up it is, and which models are showing. */
       hand: () => play.chest.hand(),
+      /** Test only: the pistol's slide and spent cases, and where its sights are on screen. */
+      pistolLook: () => play.chest.pistolLook(),
+      sights: (height: number) => play.chest.sights(height),
       /** Test only: recolours the first-person hands. */
       handLook: (look: HandLook) => play.chest.setHandLook(look),
       /** Test only: holds up the empty left hand that switches the bodycam off (0 = away, 1 = at the lens). */

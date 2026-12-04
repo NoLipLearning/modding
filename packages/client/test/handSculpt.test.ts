@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { describe, expect, test } from 'vitest';
 import { bonesOf, HAND_SHAPES, sculptHand, type HandShape } from '../src/render/handSculpt';
-import { GRIP, HAND_PLACES } from '../src/render/weaponModels';
+import { HAND_PLACES } from '../src/render/handGrips';
+import { GRIP } from '../src/render/weaponModels';
 
 const SHAPES = Object.entries(HAND_SHAPES) as [string, HandShape][];
 

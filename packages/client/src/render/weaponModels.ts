@@ -1,14 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import {
-  HAND_SHAPES,
-  handGeometry,
-  handMaterial,
-  paintHand,
-  type HandLook,
-  type HandShape,
-} from './handSculpt';
 import { toon, toonUnique } from './style';
 
 /**
@@ -31,7 +23,7 @@ export function rb(w: number, h: number, d: number, r = 0.004): THREE.BufferGeom
 }
 
 /** Collects transformed copies of shared geometries, then merges them into one mesh per material. */
-class Bag {
+export class Bag {
   private by = new Map<THREE.Material, THREE.BufferGeometry[]>();
   private m = new THREE.Matrix4();
   private e = new THREE.Euler();
@@ -101,7 +93,7 @@ class Bag {
   }
 }
 
-const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+export const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 let sleeveM: THREE.MeshToonMaterial | null = null;
 /** The sleeve in first person: its own material, so the uniform colourway can recolour it. */
@@ -121,7 +113,7 @@ export function setSleeveColor(hex: number): void {
 }
 
 /** Materials shared by all the props (toon cache: the same colours give the same instances). */
-function mats() {
+export function mats() {
   // Held items get a soft self-light so they read at night like a game prop, not a silhouette.
   const t = (hex: number) => toon(hex, { raw: true, emissive: hex, emissiveIntensity: 0.32 });
   return {
@@ -136,6 +128,9 @@ function mats() {
     orange: t(0xd8481c),
     yellow: t(0xe0b810),
     black: t(0x111216),
+    stripe: t(0x2a6fd6),
+    brass: t(0xc9a23a),
+    copper: t(0xb5683a),
   };
 }
 
@@ -155,70 +150,145 @@ function glows() {
 
 /** Grip frame: the grip sits at this origin, leaning with its top forward. */
 export const GRIP = { y: -0.06, z: 0.05, tilt: -0.25 };
-const gripSpace = (x: number, y: number, z: number): THREE.Vector3 =>
+export const gripSpace = (x: number, y: number, z: number): THREE.Vector3 =>
   v(x, y, z)
     .applyEuler(new THREE.Euler(GRIP.tilt, 0, 0))
     .add(v(0, GRIP.y, GRIP.z));
 
 export type PistolParts = {
   group: THREE.Group;
+  /** The slide and its sights: slides back along +z when a round fires, and stays back when empty. */
+  slide: THREE.Group;
   /** Moves with the magazine on a reload. */
   mag: THREE.Group;
+  /** Swings back about its pin when pulled. */
+  trigger: THREE.Group;
   /** Where the weapon light's lens is, in gun space. */
   lens: THREE.Vector3;
   muzzle: THREE.Vector3;
+  /** The ejection port, where spent brass leaves. */
+  port: THREE.Vector3;
+  /** The front sight's dot, and the point midway between the two rear dots. */
+  frontSight: THREE.Vector3;
+  rearSight: THREE.Vector3;
 };
 
+/** How far the slide travels back, in metres. */
+export const SLIDE_TRAVEL = 0.034;
+/** How far the magazine drops along the grip to clear the magazine well. */
+export const MAG_TRAVEL = 0.13;
+
+/**
+ * The Paid Leave PD service pistol, our own design: a chunky slide with a flat top rib and a blue
+ * department stripe, slanted grip cuts, a square trigger guard, a flared magazine well and a weapon
+ * light under the rail.
+ */
 export function buildPistol(): PistolParts {
   const M = mats();
   const G = glows();
   const group = new THREE.Group();
-  const b = new Bag();
-  // Slide, with a darker top inset (ejection port) and serrations front and back.
-  b.box(0.03, 0.036, 0.2, M.slide, 0, 0.03, -0.035, 0, 0, 0, 0.005);
-  b.box(0.012, 0.004, 0.032, M.dark, 0, 0.0485, -0.02);
-  for (let i = 0; i < 5; i++) b.box(0.0325, 0.026, 0.004, M.dark, 0, 0.032, 0.05 - i * 0.008, 0, 0, 0, 0.001);
+  const gp = gripSpace;
+
+  // ---- the slide (moves) ----
+  const slide = new THREE.Group();
+  const sb = new Bag();
+  sb.box(0.03, 0.03, 0.2, M.slide, 0, 0.027, -0.035, 0, 0, 0, 0.006);
+  sb.box(0.02, 0.008, 0.19, M.slide, 0, 0.0445, -0.035, 0, 0, 0, 0.003); // flat top rib
+  sb.box(0.0306, 0.005, 0.15, M.stripe, 0, 0.0165, -0.035, 0, 0, 0, 0.001); // department stripe
+  sb.box(0.0312, 0.012, 0.012, M.dark, 0, 0.027, -0.1325, 0, 0, 0, 0.003); // muzzle face
+  // Slanted grip cuts, front and back.
+  for (let i = 0; i < 5; i++)
+    sb.box(0.0308, 0.02, 0.0036, M.dark, 0, 0.031, 0.052 - i * 0.0085, 0.4, 0, 0, 0.001);
   for (let i = 0; i < 3; i++)
-    b.box(0.0325, 0.026, 0.004, M.dark, 0, 0.032, -0.105 - i * 0.008, 0, 0, 0, 0.001);
-  b.box(0.012, 0.012, 0.012, M.dark, 0, 0.03, -0.14, 0, 0, 0, 0.002); // muzzle
-  // Frame with accessory rail, and the weapon light slung under it.
-  b.box(0.028, 0.026, 0.17, M.frame, 0, 0.0, -0.025, 0, 0, 0, 0.004);
-  b.box(0.032, 0.008, 0.06, M.dark, 0, -0.014, -0.085, 0, 0, 0, 0.002);
-  b.box(0.036, 0.034, 0.058, M.dark, 0, -0.028, -0.095, 0, 0, 0, 0.007);
-  b.box(0.026, 0.024, 0.006, M.steel, 0, -0.028, -0.126, 0, 0, 0, 0.003);
-  // Grip with side panels, finger-grooved front strap and textured ribs.
-  const gp = (x: number, y: number, z: number) => gripSpace(x, y, z);
-  b.box(0.03, 0.105, 0.046, M.frame, 0, GRIP.y + 0.0, GRIP.z, GRIP.tilt, 0, 0, 0.006);
-  for (let i = 0; i < 6; i++)
-    for (const s of [-1, 1]) {
-      const p = gp(s * 0.0155, 0.036 - i * 0.014, 0.0);
-      b.box(0.003, 0.007, 0.038, M.dark, p.x, p.y, p.z, GRIP.tilt, 0, 0, 0.001);
-    }
-  // Trigger guard (a chunky rectangle) and trigger.
-  b.box(0.008, 0.008, 0.052, M.frame, 0, -0.04, -0.014, 0, 0, 0, 0.002);
-  b.box(0.008, 0.034, 0.008, M.frame, 0, -0.024, -0.04, 0, 0, 0, 0.002);
-  b.box(0.007, 0.022, 0.009, M.steel, 0, -0.026, -0.003, 0.35, 0, 0, 0.002);
-  // Sights: a rear pair and a front post, each carrying a glowing dot.
-  b.box(0.008, 0.01, 0.008, M.steel, -0.0095, 0.0545, 0.058, 0, 0, 0, 0.002);
-  b.box(0.008, 0.01, 0.008, M.steel, 0.0095, 0.0545, 0.058, 0, 0, 0, 0.002);
-  b.box(0.007, 0.011, 0.008, M.steel, 0, 0.0555, -0.125, 0, 0, 0, 0.002);
-  b.build(group);
+    sb.box(0.0308, 0.02, 0.0036, M.dark, 0, 0.031, -0.098 - i * 0.0085, 0.4, 0, 0, 0.001);
+  // Ejection port, cut into the top right.
+  sb.box(0.017, 0.012, 0.036, M.dark, 0.0072, 0.0395, -0.018, 0, 0, 0, 0.002);
+  sb.box(0.004, 0.004, 0.012, M.steel, 0.0158, 0.03, 0.006, 0, 0, 0, 0.001); // extractor
+  sb.box(0.026, 0.026, 0.004, M.steel, 0, 0.027, 0.0655, 0, 0, 0, 0.003); // rear plate
+  // Sights: a rear pair and a front post.
+  sb.box(0.008, 0.01, 0.009, M.dark, -0.0095, 0.0525, 0.057, 0, 0, 0, 0.002);
+  sb.box(0.008, 0.01, 0.009, M.dark, 0.0095, 0.0525, 0.057, 0, 0, 0, 0.002);
+  sb.box(0.027, 0.005, 0.009, M.dark, 0, 0.0495, 0.057, 0, 0, 0, 0.001);
+  sb.box(0.006, 0.011, 0.009, M.dark, 0, 0.0535, -0.124, 0, 0, 0, 0.002);
+  sb.build(slide);
   const dots = new Bag();
   for (const s of [-1, 1])
-    dots.box(0.0055, 0.0055, 0.002, G.sight, s * 0.0095, 0.0555, 0.0625, 0, 0, 0, 0.001);
-  dots.box(0.0055, 0.0055, 0.002, G.sight, 0, 0.0575, -0.1205, 0, 0, 0, 0.001);
-  dots.box(0.02, 0.016, 0.003, G.lens, 0, -0.028, -0.1265, 0, 0, 0, 0.003);
-  dots.build(group);
-  // The magazine floor and a stub of magazine below it: one group so a reload can drop it.
+    dots.box(0.0052, 0.0052, 0.002, G.sight, s * 0.0095, 0.0545, 0.0618, 0, 0, 0, 0.001);
+  dots.box(0.0048, 0.0052, 0.002, G.sight, 0, 0.0555, -0.1192, 0, 0, 0, 0.001);
+  dots.build(slide);
+  group.add(slide);
+
+  // ---- barrel and frame (fixed) ----
+  const b = new Bag();
+  // The barrel shows at the muzzle, and stands proud when the slide is back.
+  b.limb(M.steel, v(0, 0.029, -0.136), v(0, 0.029, 0.01), 0.0068);
+  b.limb(M.dark, v(0, 0.017, -0.13), v(0, 0.017, -0.02), 0.003); // guide rod
+  b.box(0.013, 0.01, 0.03, M.steel, 0.0052, 0.0375, -0.018, 0, 0, 0, 0.002); // chamber, seen through the port
+  // Frame: dust cover with a slotted rail, the trigger housing and a beavertail over the hand.
+  b.box(0.028, 0.02, 0.125, M.frame, 0, 0.002, -0.058, 0, 0, 0, 0.004);
+  for (let i = 0; i < 3; i++)
+    b.box(0.0286, 0.004, 0.006, M.dark, 0, -0.007, -0.075 - i * 0.014, 0, 0, 0, 0.001);
+  b.box(0.028, 0.024, 0.07, M.frame, 0, 0.0, 0.028, 0, 0, 0, 0.004);
+  b.box(0.022, 0.01, 0.026, M.frame, 0, 0.002, 0.07, 0.35, 0, 0, 0.004); // beavertail
+  // Controls on the left side: slide stop, takedown tab, magazine release.
+  b.box(0.004, 0.006, 0.024, M.steel, -0.0152, 0.008, 0.014, 0, 0, 0, 0.001);
+  b.box(0.004, 0.005, 0.008, M.steel, -0.0152, 0.004, -0.03, 0, 0, 0, 0.001);
+  b.box(0.005, 0.008, 0.008, M.steel, -0.0155, -0.021, 0.02, 0, 0, 0, 0.002);
+  // Square trigger guard.
+  b.box(0.009, 0.007, 0.05, M.frame, 0, -0.041, -0.013, 0, 0, 0, 0.003);
+  b.box(0.009, 0.036, 0.007, M.frame, 0, -0.024, -0.0385, -0.12, 0, 0, 0.003);
+  // Grip: the body, a swell on the back strap, side panels with grooves and a flared magazine well.
+  b.box(0.03, 0.105, 0.046, M.frame, 0, GRIP.y, GRIP.z, GRIP.tilt, 0, 0, 0.007);
+  const swell = gp(0, -0.004, 0.022);
+  b.box(0.026, 0.07, 0.012, M.frame, swell.x, swell.y, swell.z, GRIP.tilt, 0, 0, 0.006);
+  for (const s of [-1, 1]) {
+    const panel = gp(s * 0.0152, -0.004, 0.001);
+    b.box(0.003, 0.078, 0.034, M.dark, panel.x, panel.y, panel.z, GRIP.tilt, 0, 0, 0.0014);
+    for (let i = 0; i < 5; i++) {
+      const g = gp(s * 0.0162, 0.026 - i * 0.015, 0.001);
+      b.box(0.0022, 0.005, 0.028, M.frame, g.x, g.y, g.z, GRIP.tilt, 0, 0, 0.001);
+    }
+  }
+  const well = gp(0, -0.051, 0.001);
+  b.box(0.035, 0.009, 0.052, M.frame, well.x, well.y, well.z, GRIP.tilt, 0, 0, 0.004);
+  // Weapon light under the rail: body, bezel and two switch paddles.
+  b.box(0.03, 0.028, 0.05, M.dark, 0, -0.026, -0.094, 0, 0, 0, 0.008);
+  b.box(0.032, 0.03, 0.008, M.steel, 0, -0.026, -0.121, 0, 0, 0, 0.006);
+  for (const s of [-1, 1]) b.box(0.006, 0.012, 0.012, M.steel, s * 0.014, -0.03, -0.064, 0, 0, 0, 0.002);
+  b.build(group);
+  new Bag().box(0.022, 0.02, 0.003, G.lens, 0, -0.026, -0.1255, 0, 0, 0, 0.004).build(group);
+
+  // The trigger swings about a pin at the top of the guard.
+  const trigger = new THREE.Group();
+  trigger.position.set(0, -0.012, -0.006);
+  new Bag()
+    .box(0.007, 0.016, 0.006, M.steel, 0, -0.008, 0.001, 0.3, 0, 0, 0.002)
+    .box(0.007, 0.01, 0.006, M.steel, 0, -0.019, -0.002, -0.25, 0, 0, 0.002)
+    .build(trigger);
+  group.add(trigger);
+
+  // The magazine: body, floor plate, and the top round you see when it is out of the gun.
   const mag = new THREE.Group();
   const mb = new Bag();
-  const mp = gp(0, -0.062, 0.002);
-  mb.box(0.026, 0.02, 0.04, M.dark, mp.x, mp.y, mp.z, GRIP.tilt, 0, 0, 0.003);
-  const mp2 = gp(0, -0.074, 0.004);
-  mb.box(0.033, 0.01, 0.052, M.steel, mp2.x, mp2.y, mp2.z, GRIP.tilt, 0, 0, 0.004);
+  const body = gp(0, -0.004, 0.002);
+  mb.box(0.021, 0.094, 0.033, M.steel, body.x, body.y, body.z, GRIP.tilt, 0, 0, 0.003);
+  const floor = gp(0, -0.06, 0.003);
+  mb.box(0.033, 0.011, 0.053, M.dark, floor.x, floor.y, floor.z, GRIP.tilt, 0, 0, 0.004);
+  mb.limb(M.brass, gp(0, 0.046, 0.011), gp(0, 0.046, -0.006), 0.0048);
+  mb.limb(M.copper, gp(0, 0.046, -0.006), gp(0, 0.046, -0.013), 0.004);
   mb.build(mag);
   group.add(mag);
-  return { group, mag, lens: v(0, -0.028, -0.128), muzzle: v(0, 0.03, -0.15) };
+  return {
+    group,
+    slide,
+    mag,
+    trigger,
+    lens: v(0, -0.026, -0.127),
+    muzzle: v(0, 0.029, -0.142),
+    port: v(0.014, 0.04, -0.018),
+    frontSight: v(0, 0.0555, -0.1192),
+    rearSight: v(0, 0.0545, 0.0618),
+  };
 }
 
 export type TaserParts = { group: THREE.Group; cartridge: THREE.Group; muzzle: THREE.Vector3 };
@@ -275,119 +345,6 @@ export function buildPepper(): { group: THREE.Group; muzzle: THREE.Vector3 } {
   b.box(0.05, 0.026, 0.002, M.yellow, 0, gs(0, 0.0, 0).y, gs(0, 0, 0).z - 0.026, GRIP.tilt, 0, 0, 0.001); // label
   b.build(group);
   return { group, muzzle: v(0, gs(0, 0.07, 0).y, gs(0, 0.07, 0).z - 0.06) };
-}
-
-export type Hands = {
-  group: THREE.Group;
-  /**
-   * Fits the hands to a tool (1 pistol, 2 taser, 3 pepper spray). `join` 0..1 is how far the left
-   * hand has come up to support the pistol.
-   */
-  pose(tool: number, join: number): void;
-  /** Skin and glove colours. */
-  setLook(look: HandLook): void;
-  triangles: number;
-};
-
-/** A rotation that takes hand space (x thumb side, y fingers, z palm) to these three directions. */
-const frame = (x: THREE.Vector3, y: THREE.Vector3, z: THREE.Vector3): THREE.Quaternion =>
-  new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
-const TILT = new THREE.Quaternion().setFromEuler(new THREE.Euler(GRIP.tilt, 0, 0));
-const euler = (x: number, y: number, z: number) =>
-  new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
-
-type Place = { pos: THREE.Vector3; quat: THREE.Quaternion };
-/** Right hand on a grip: thumb side up, fingers forward, palm against the right of the grip. */
-const RIGHT_GRIP: Place = {
-  pos: gripSpace(0.0285, 0.003, 0.06),
-  quat: TILT.clone()
-    .multiply(frame(v(0, 1, 0), v(0, 0, -1), v(-1, 0, 0)))
-    .multiply(euler(0, 0, 0)),
-};
-/** Right hand round the spray can. */
-const RIGHT_CAN: Place = {
-  pos: gripSpace(0.041, -0.012, 0.075),
-  quat: TILT.clone().multiply(frame(v(0, 1, 0), v(0, 0, -1), v(-1, 0, 0))),
-};
-/** Left hand wrapped over the right hand's fingers, a little lower and canted forward. */
-const LEFT_JOINED: Place = {
-  pos: gripSpace(-0.05, -0.012, 0.05),
-  quat: TILT.clone()
-    .multiply(frame(v(0, -1, 0), v(0, 0, -1), v(1, 0, 0)))
-    .multiply(euler(-0.28, 0, 0)),
-};
-/** Where the left hand waits, below and left of the view, before it comes up. */
-const LEFT_AWAY: Place = {
-  pos: v(-0.2, -0.26, 0.16),
-  quat: LEFT_JOINED.quat.clone().multiply(euler(0.5, 0.5, 0.3)),
-};
-
-/** Where each hand sits on each tool, in the tool's own space (for tests). */
-export const HAND_PLACES = { rightGrip: RIGHT_GRIP, rightCan: RIGHT_CAN, leftJoined: LEFT_JOINED };
-
-/** The officer's hands, sculpted, in the grips the three tools need. */
-export function buildHands(): Hands {
-  const M = mats();
-  const group = new THREE.Group();
-  const mat = handMaterial();
-  let triangles = 0;
-  const hand = (shape: HandShape, left: boolean): THREE.Mesh => {
-    const mesh = new THREE.Mesh(handGeometry(shape, left), mat);
-    mesh.frustumCulled = false;
-    triangles += mesh.geometry.index!.count / 3;
-    return mesh;
-  };
-  /** A cuff and a sleeve running back from the wrist toward the elbow. */
-  const arm = (): THREE.Group => {
-    const g = new THREE.Group();
-    new Bag()
-      .limb(M.cuff, v(0, -0.024, 0), v(0, -0.058, 0), 0.033)
-      .limb(M.sleeve, v(0, -0.058, 0), v(0, -0.4, 0), 0.038)
-      .build(g);
-    return g;
-  };
-  // The forearms run back, down and out of the bottom corners of the view, whatever the wrist does.
-  const DOWN = v(0, -1, 0);
-  const inv = new THREE.Quaternion();
-  const aimArm = (a: THREE.Group, handQuat: THREE.Quaternion, toElbow: THREE.Vector3): void => {
-    a.quaternion.setFromUnitVectors(DOWN, toElbow).premultiply(inv.copy(handQuat).invert());
-  };
-  const R_ELBOW = v(0.2, -0.24, 0.34).normalize();
-  const L_ELBOW = v(-0.24, -0.22, 0.34).normalize();
-  const right = new THREE.Group();
-  const grip = hand(HAND_SHAPES.gripRight, false);
-  const can = hand(HAND_SHAPES.can, false);
-  const rArm = arm();
-  right.add(grip, can, rArm);
-  const left = new THREE.Group();
-  const lArm = arm();
-  left.add(hand(HAND_SHAPES.supportLeft, true), lArm);
-  group.add(right, left);
-  const meshes = [grip, can, left.children[0] as THREE.Mesh];
-  return {
-    group,
-    pose(tool, join) {
-      const place = tool === 3 ? RIGHT_CAN : RIGHT_GRIP;
-      right.position.copy(place.pos);
-      right.quaternion.copy(place.quat);
-      grip.visible = tool !== 3;
-      can.visible = tool === 3;
-      // Only the pistol is held two-handed.
-      const j = tool === 1 ? Math.max(0, Math.min(1, join)) : 0;
-      left.visible = j > 0.02;
-      const e = j * j * (3 - 2 * j);
-      left.position.lerpVectors(LEFT_AWAY.pos, LEFT_JOINED.pos, e);
-      left.quaternion.slerpQuaternions(LEFT_AWAY.quat, LEFT_JOINED.quat, e);
-      aimArm(rArm, right.quaternion, R_ELBOW);
-      aimArm(lArm, left.quaternion, L_ELBOW);
-    },
-    setLook(look) {
-      for (const m of meshes) paintHand(m.geometry, look);
-    },
-    get triangles() {
-      return triangles;
-    },
-  };
 }
 
 /** The small pistol the sim's people carry (their right hand: grip hangs down, barrel forward). */

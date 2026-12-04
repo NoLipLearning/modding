@@ -338,6 +338,7 @@ export function createPlay(d: PlayDeps) {
       case 'shot':
         if (e.by === 'officer') {
           d.views.flashes.flash(chest.muzzleWorld(), 0);
+          chest.shot(w.officer.pos.y);
           sfx.shot();
           flash = 1;
           input.kick(0.032 + Math.random() * 0.018, (Math.random() - 0.5) * 0.024);
@@ -380,6 +381,7 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'dryFire':
         sfx.click();
+        chest.dryFire();
         break;
       case 'takedown':
         sfx.thud(driverAt(w, e));
@@ -577,6 +579,7 @@ export function createPlay(d: PlayDeps) {
         setListener(cam.position, fwd, up);
         const rd = w.officer.reloadUntil - w.t;
         const rt = own.weapon === 2 ? w.equipment.taser.reloadTime : w.equipment.pistol.reloadTime;
+        chest.pistolState(w.officer.ammo === 0);
         chest.set(
           own.alive ? own.weapon : 0,
           own.aimBlend,

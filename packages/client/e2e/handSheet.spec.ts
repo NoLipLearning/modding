@@ -149,6 +149,86 @@ test('drawing, switching and holstering a tool is a motion', async ({ page, erro
   expect(errors).toEqual([]);
 });
 
+type Pistol = {
+  pistolLook(): { slide: number; casings: number };
+  sights(h: number): { front: { x: number; y: number }; rear: { x: number; y: number } };
+};
+
+test('the pistol: sights on the crosshair, the slide cycles, locks open when empty, brass flies', async ({
+  page,
+  errors,
+}) => {
+  test.setTimeout(300_000);
+  await openGame(page);
+  await street(page);
+  const step = (input: Record<string, unknown>, seconds: number) =>
+    page.evaluate(
+      ([input, seconds]) => {
+        window.__ci.input({ yaw: 0, pitch: 0, ...input });
+        window.__ci.advance(seconds);
+      },
+      [input, seconds] as const,
+    );
+  const look = () => page.evaluate(() => (window.__ci as unknown as Pistol).pistolLook());
+  /** Fires one round and reports the pistol as drawn over the next three frames (the furthest back the slide is seen). */
+  const fireAndWatch = () =>
+    page.evaluate(
+      () =>
+        new Promise<{ slide: number; casings: number }>((done) => {
+          const ci = window.__ci;
+          ci.input({ yaw: 0, pitch: 0, aim: true, fire: true });
+          ci.advance(1 / 30);
+          ci.input({ yaw: 0, pitch: 0, aim: true });
+          const seen = { slide: 0, casings: 0 };
+          let left = 3;
+          const tick = () => {
+            const p = (ci as unknown as Pistol).pistolLook();
+            seen.slide = Math.max(seen.slide, p.slide);
+            seen.casings = Math.max(seen.casings, p.casings);
+            if (--left > 0) requestAnimationFrame(tick);
+            else done(seen);
+          };
+          requestAnimationFrame(tick);
+        }),
+    );
+  await step({ weapon: 1 }, 1 / 30);
+  await step({ aim: true }, 0.8);
+  await settled(page, 1);
+  await page.waitForTimeout(600);
+
+  // Aimed: the front sight's dot is on the crosshair (the middle of the view) within 2 pixels at
+  // 1280 by 720, and the rear sight is straight below it, close.
+  const s = await page.evaluate(() => (window.__ci as unknown as Pistol).sights(720));
+  expect(Math.hypot(s.front.x, s.front.y)).toBeLessThan(2);
+  expect(Math.abs(s.rear.x)).toBeLessThan(2);
+  expect(s.rear.y).toBeGreaterThan(0);
+  expect(s.rear.y).toBeLessThan(14);
+
+  // A shot: the slide is fully back on the very next drawn frame, a case is thrown, then it returns.
+  expect((await look()).slide).toBe(0);
+  await page.evaluate(() => ((window.__ci.world() as unknown as W).officer.ammo = 2));
+  const fired = await fireAndWatch();
+  expect(fired.slide).toBeGreaterThan(0.85);
+  expect(fired.casings).toBe(1);
+  await step({ aim: true }, 0.5);
+  await expect.poll(async () => (await look()).slide, { timeout: 10_000 }).toBe(0);
+
+  // The last round: the slide stays locked back, and pulling the trigger again only clicks.
+  await step({ aim: true, fire: true }, 1 / 30);
+  await step({ aim: true }, 0.6);
+  await page.waitForTimeout(800);
+  expect((await look()).slide).toBeGreaterThan(0.85);
+  await step({ aim: true, fire: true }, 1 / 30);
+  await step({ aim: true }, 0.3);
+  expect((await look()).casings).toBe(2);
+
+  // A reload ends with the slide forward again.
+  await step({ aim: true, reload: true }, 1 / 30);
+  await step({ aim: true }, 2.2);
+  await expect.poll(async () => (await look()).slide, { timeout: 10_000 }).toBe(0);
+  expect(errors).toEqual([]);
+});
+
 test.describe('hand sheets', () => {
   test.skip(!OUT, 'set HAND_SHEET=<dir> to make the hand sheets');
   test.beforeAll(() => {
@@ -183,15 +263,43 @@ test.describe('hand sheets', () => {
         tiles.push({ src: await tile(page), label: `${name}: (no reload)` });
         continue;
       }
+      if (tool === 1) {
+        // The last round leaves the slide locked back; then the reload in three stages.
+        await page.evaluate(() => ((window.__ci.world() as unknown as W).officer.ammo = 1));
+        await step({ aim: true }, 0.4);
+        await step({ aim: true, fire: true }, 1 / 30);
+        await step({ aim: true }, 0.5);
+        await page.waitForTimeout(500);
+        tiles.push({ src: await tile(page), label: `${name}: empty, slide locked back` });
+        // The game also runs in real time between pictures, so the reload is stretched to half a
+        // minute for these three: each stage then holds still long enough to photograph.
+        type Slow = { equipment: { pistol: { reloadTime: number; reloadReadyAt: number } } };
+        const real = await page.evaluate(() => {
+          const p = (window.__ci.world() as unknown as Slow).equipment.pistol;
+          const was = { reloadTime: p.reloadTime, reloadReadyAt: p.reloadReadyAt };
+          p.reloadTime = 30;
+          p.reloadReadyAt = 29;
+          return was;
+        });
+        await step({ reload: true }, 1 / 30);
+        for (const [wait, label] of [
+          [4.6, 'old magazine dropping'],
+          [9, 'fresh magazine coming up'],
+          [7, 'seated, slide still back'],
+        ] as const) {
+          await step({}, wait);
+          tiles.push({ src: await tile(page), label: `${name}: reload, ${label}` });
+        }
+        await page.evaluate((real) => {
+          Object.assign((window.__ci.world() as unknown as Slow).equipment.pistol, real);
+        }, real);
+        continue;
+      }
       // Empty it, then catch the reload half way.
-      await page.evaluate((tool) => {
-        const w = window.__ci.world() as unknown as W;
-        if (tool === 1) w.officer.ammo = 3;
-        else w.officer.taser = 0;
-      }, tool);
-      await step({}, tool === 2 ? 6 : 0.5);
+      await page.evaluate(() => ((window.__ci.world() as unknown as W).officer.taser = 0));
+      await step({}, 6);
       await step({ reload: true }, 1 / 30);
-      await step({}, tool === 2 ? 0.9 : 0.7);
+      await step({}, 0.9);
       tiles.push({ src: await tile(page), label: `${name}: reloading` });
     }
     await saveSheet(browser, `${OUT}/hands.png`, 'Hands and tools (night, flashlight)', 4, tiles);
