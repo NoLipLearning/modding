@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Frame } from '@ci/sim';
+import { TRUNK_OPEN_S, type Frame } from '@ci/sim';
 import { buildAmbulance } from './ambulance';
 import { buildCar, currentLivery, type CarView } from './car';
 
@@ -111,6 +111,16 @@ export function createCarViews(scene: THREE.Scene) {
           c.yaw,
           (bit(1) + bit(3) - bit(0) - bit(2)) * 0.02,
         );
+        const tr = l.view.trunk;
+        if (tr) {
+          // Up fast, a moment's hold, then down (TRUNK_OPEN_S seconds in all, as the sim has it).
+          const since = c.trunkAt === undefined ? Infinity : t - c.trunkAt;
+          const k =
+            since < 0 || since >= TRUNK_OPEN_S ? 0 : Math.min(1, since / 0.35, (TRUNK_OPEN_S - since) / 0.5);
+          tr.lid.rotation.x = -k * 1.25;
+          tr.inside.visible = k > 0.05;
+          tr.strips.forEach((s, n) => (s.visible = n < (c.strips ?? 0)));
+        }
         const r = c.lights && ph < 0.5 && on ? 1 : 0;
         const b = c.lights && ph >= 0.5 && on ? 1 : 0;
         if (l.red) l.red.intensity = r * 80;

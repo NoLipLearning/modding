@@ -21,6 +21,10 @@ import {
   STRIP_LEN,
   stripsIn,
   TRUNK,
+  TRUNK_OPEN_S,
+  trunkCar,
+  trunkOpen,
+  recordFrame,
   useHint,
   type PlayerInput,
   type Vehicle,
@@ -209,5 +213,45 @@ describe('spike strips', () => {
     tick(a, {}, 30);
     tick(back, {}, 30);
     expect(stateHash(back)).toBe(stateHash(a));
+  });
+});
+
+describe('the trunk (plan 08, step K1)', () => {
+  test('the lid comes up when a strip is taken, and goes down again on its own', () => {
+    const w = patrol();
+    const car = w.cars[0]!;
+    w.officer.pos = carPoint(car, TRUNK);
+    expect(trunkOpen(w, car)).toBe(false);
+    press(w);
+    expect(trunkOpen(w, car)).toBe(true);
+    tick(w, {}, Math.ceil(TRUNK_OPEN_S * 30) + 2);
+    expect(trunkOpen(w, car)).toBe(false);
+    // The recording carries it, so the other player and the incident video see the lid move.
+    recordFrame(w);
+    const f = w.frames.at(-1)!;
+    expect(f.cars?.[0]?.trunkAt).toBe(car.trunkAt);
+    expect(f.cars?.[0]?.strips).toBe(1);
+  });
+
+  test('an empty trunk still opens, and says why there is nothing to take', () => {
+    const w = patrol();
+    const car = w.cars[0]!;
+    car.strips = 0;
+    w.officer.pos = carPoint(car, TRUNK);
+    expect(useHint(w)).toMatch(/Open the trunk \(no strips left\)/);
+    press(w);
+    expect(trunkOpen(w, car)).toBe(true);
+    expect(w.officer.strip).toBeUndefined();
+    expect(types(w)).toContain('trunkOpened');
+  });
+
+  test('the trunk cannot be opened while the car is moving', () => {
+    const w = patrol();
+    const car = w.cars[0]!;
+    w.officer.pos = carPoint(car, TRUNK);
+    car.speed = 3;
+    expect(trunkCar(w)).toBeNull();
+    press(w);
+    expect(car.trunkAt).toBeUndefined();
   });
 });
