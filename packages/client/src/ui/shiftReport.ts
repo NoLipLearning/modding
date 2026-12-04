@@ -4,6 +4,7 @@ import { el, mmss } from './dom';
 import { newsLine } from './news';
 import { shareBlock } from './daily';
 import { xpBlock, type XpShown } from './xp';
+import { tomorrowBlock } from './tomorrow';
 
 export type ShiftReportHandlers = {
   watch(n: number): void;
@@ -32,6 +33,7 @@ export function showShiftReport(
     practice: boolean;
     best?: { prev: Pick<DailyRecord, 'date' | 'score'> | null; newBest: boolean };
   },
+  tomorrow?: readonly string[],
 ): void {
   const root = document.getElementById('review')!;
   root.replaceChildren();
@@ -106,7 +108,7 @@ export function showShiftReport(
   list.append(ul);
 
   const actions = el('div', 'actions');
-  const again = el('button', 'btn', shift.opts.daily ? 'Practice run ' : 'New shift ');
+  const again = el('button', 'btn big', shift.opts.daily ? 'Practice run ' : 'One more shift ');
   again.id = 'againBtn';
   again.append(el('kbd', '', 'R'));
   const same = el('button', 'btn2', 'Retry same seed ');
@@ -124,6 +126,7 @@ export function showShiftReport(
     list,
     ...(daily ? [shareBlock(daily.rec, daily.practice, daily.best)] : []),
     ...(gain && gain.xp > 0 ? [xpBlock(gain)] : []),
+    ...(tomorrow?.length ? [tomorrowBlock(tomorrow)] : []),
     actions,
   );
   root.append(card);

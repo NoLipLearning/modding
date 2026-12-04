@@ -157,8 +157,10 @@ describe('the daily in the save', () => {
     ).toEqual([]);
     expect(shiftBonuses(shiftOf([], [], '2026-11-30'), { date: '2026-11-30', official: true })).toEqual([]);
     // The bonus lands in the career's XP, through the same path as a call's.
-    const base = recordShift(emptySave(), shiftOf([call(1, 80, 100)]), 1).career.xp;
-    const donut = recordShift(emptySave(), shiftOf([call(1, 80, 100)], ['donut']), 1).career.xp;
+    // A veteran: the rookie floor would hide the difference on the first three shifts.
+    const vet = () => ({ ...emptySave(), career: { ...emptySave().career, shifts: 3 } });
+    const base = recordShift(vet(), shiftOf([call(1, 80, 100)]), 1).career.xp;
+    const donut = recordShift(vet(), shiftOf([call(1, 80, 100)], ['donut']), 1).career.xp;
     expect(donut - base).toBe(20);
   });
 

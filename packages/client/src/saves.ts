@@ -6,6 +6,7 @@ import {
   modCallXp,
   personnelEntries,
   rankIndex,
+  RANKS,
   reviewXp,
   type CaseStamp,
   type Grade,
@@ -27,6 +28,8 @@ export type ShiftRecord = {
   grades: Grade[];
   /** Average score of its calls (0 when none were run). */
   score: number;
+  /** The rookie floor's extra XP, when it paid (see `rookieBonus`). */
+  rookie?: number;
 };
 /**
  * One day's Daily Shift. The first attempt of the UTC day is the official one and the only one
@@ -61,6 +64,10 @@ export type Career = {
   xp: number;
   /** Best run per call. */
   best: Record<string, RunRecord>;
+  /** Days on the job: different days with a call or shift played (plan W7). No penalty for gaps. */
+  days: number;
+  /** The last of those days, as YYYY-MM-DD in local time ('' before the first). */
+  lastDay: string;
 };
 /** One line in the personnel file. */
 export type PersonnelRecord = PersonnelEntry & { at: number; incidentId: string };
@@ -112,6 +119,8 @@ const emptyCareer = (): Career => ({
   officersDown: 0,
   xp: 0,
   best: {},
+  days: 0,
+  lastDay: '',
 });
 export const emptySave = (): SaveData => ({
   version: 3,
@@ -266,6 +275,8 @@ export function parseSave(raw: unknown): SaveData {
       officersDown: count(c.officersDown),
       xp: count(c.xp),
       best: bestOf(c.best),
+      days: count(c.days),
+      lastDay: typeof c.lastDay === 'string' ? c.lastDay.slice(0, 10) : '',
     },
     history: runsOf(raw.history),
     shifts: (Array.isArray(raw.shifts) ? raw.shifts : []).filter(isShift).slice(0, HISTORY),
@@ -338,6 +349,7 @@ export function recordRun(
         officersDown: c.officersDown + (r?.officerDown ? 1 : 0),
         xp: c.xp + (gain?.xp ?? 0),
         best: newBest ? { ...c.best, [run.incidentId]: run } : c.best,
+        ...dayOf(c, run.at),
       },
       history: [run, ...save.history].slice(0, HISTORY),
       personnel: {
@@ -404,8 +416,30 @@ export function beginDaily(
   return { save: { ...save, daily }, official: true };
 }
 
+/** The local date of a moment, YYYY-MM-DD. */
+export const localDay = (at: number): string => {
+  const d = new Date(at);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+/** The days-on-the-job count after playing at `at`. */
+const dayOf = (c: Career, at: number): Pick<Career, 'days' | 'lastDay'> => {
+  const day = localDay(at);
+  return day === c.lastDay ? { days: c.days, lastDay: day } : { days: c.days + 1, lastDay: day };
+};
+
+/**
+ * The rookie floor (plan W7): each of a new player's first three shifts ends on a rank-up, however
+ * badly it went. Returns the extra XP that takes them to the next rank (0 when they made it anyway).
+ */
+export function rookieBonus(shiftsBefore: number, xpNow: number, daily: boolean): number {
+  if (daily || shiftsBefore >= 3) return 0;
+  const target = RANKS[shiftsBefore + 1]?.xp ?? 0;
+  return Math.max(0, target - xpNow);
+}
+
 /** Adds a finished Patrol Shift: each call it ran, the shift itself, and its length. Pure. */
 export function recordShift(save: SaveData, shift: Shift, at: number, daily?: DailyRun): SaveData {
+  const shiftsBefore = save.career.shifts;
   const bonus = shiftBonuses(shift, daily).reduce((a, [, xp]) => a + xp, 0);
   const done = shift.calls.filter((c) => c.result);
   for (const c of done) {
@@ -414,12 +448,14 @@ export function recordShift(save: SaveData, shift: Shift, at: number, daily?: Da
     save = recordRun(save, { incidentId: c.incidentId, ...c.result!, at }, review, { countTime: false }).save;
   }
   const scores = done.map((c) => c.result!.score);
+  const rookie = rookieBonus(shiftsBefore, save.career.xp + bonus, !!daily);
   const rec: ShiftRecord = {
     at,
     duration: shift.t,
     calls: done.length,
     grades: done.map((c) => c.result!.grade),
     score: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0,
+    ...(rookie ? { rookie } : {}),
   };
   return {
     ...save,
@@ -428,7 +464,12 @@ export function recordShift(save: SaveData, shift: Shift, at: number, daily?: Da
       created: save.profile.created || at,
       playTime: save.profile.playTime + shift.t,
     },
-    career: { ...save.career, shifts: save.career.shifts + 1, xp: save.career.xp + bonus },
+    career: {
+      ...save.career,
+      shifts: save.career.shifts + 1,
+      xp: save.career.xp + bonus + rookie,
+      ...dayOf(save.career, at),
+    },
     shifts: [rec, ...save.shifts].slice(0, HISTORY),
     daily: daily ? withDailyResult(save.daily, daily, rec, shift.opts?.mods ?? []) : save.daily,
   };
