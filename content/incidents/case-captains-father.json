@@ -78,7 +78,10 @@
       "temper": "nervous",
       "look": {
         "top": 9132587,
-        "hair": 13421772
+        "hair": 13421772,
+        "outfit": "cardigan",
+        "hat": "headlamp",
+        "glasses": true
       }
     }
   },

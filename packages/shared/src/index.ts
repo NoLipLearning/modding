@@ -13,3 +13,4 @@ export * from './generator';
 export * from './timeOfDay';
 export * from './secrets';
 export * from './contentDepth';
+export * from './outfits';

@@ -71,7 +71,8 @@
       "fleeTo": "backYard",
       "escapeRadio": "Unit 12, copy, he ran south on Main with the backpack. Units will keep an eye out.",
       "look": {
-        "top": 7237750
+        "top": 7237750,
+        "outfit": "hoodie"
       },
       "temper": "nervous"
     },
