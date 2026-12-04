@@ -8,7 +8,7 @@ type DownWorld = {
     alive: boolean;
     down?: { until: number; prog: number };
   };
-  driver: { pos: { x: number; z: number }; exitAt: number };
+  driver: { pos: { x: number; z: number }; exitAt: number; beatAt: number; state: string };
   events: { type: string }[];
   mission: { ended: boolean; endReason: string };
 };
@@ -29,6 +29,9 @@ test('shot down, the player lies there with a clock, then gives up and the call 
     const w = ci.world() as unknown as DownWorld;
     w.driver.exitAt = 0;
     ci.advance(4);
+    // He goes for it now.
+    w.driver.beatAt = w.t;
+    ci.advance(3);
     w.officer.hp = 1;
     // Stand in front of him until he shoots.
     for (let i = 0; i < 120 && w.officer.alive; i++) {
