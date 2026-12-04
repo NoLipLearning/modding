@@ -1,5 +1,5 @@
 import { PERSONALITIES, RANKS, rankIndex, xpProgress, type ModId } from '@ci/sim';
-import type { Incident } from '@ci/shared';
+import type { Incident, TimeOfDay } from '@ci/shared';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -13,7 +13,7 @@ export type DevDeps = {
   /** The traffic stop call, for its list of stop reasons. */
   trafficStop: Incident | undefined;
   /** Starts a Patrol Shift with these modifiers (and as the first shift, or not). */
-  startShift(o: { mods: ModId[]; firstShift: boolean }): void;
+  startShift(o: { mods: ModId[]; firstShift: boolean; time: TimeOfDay }): void;
   /** The save's XP, and a way to set it. */
   xp(): number;
   setXp(xp: number): void;
@@ -60,8 +60,9 @@ export function bindDevTools(d: DevDeps): { stop(): StopOverrides; refresh(): vo
   );
   syncMods();
   const first = $<HTMLInputElement>('devFirstShift');
+  const time = $<HTMLSelectElement>('devTime');
   $('devShiftBtn').addEventListener('click', () =>
-    d.startShift({ mods: [...mods], firstShift: first.checked }),
+    d.startShift({ mods: [...mods], firstShift: first.checked, time: time.value as TimeOfDay }),
   );
 
   const rank = $<HTMLSelectElement>('devRank');

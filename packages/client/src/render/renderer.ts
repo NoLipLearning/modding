@@ -36,6 +36,8 @@ export function createRenderer(screen: HTMLCanvasElement, initial: QualityPreset
   gl.shadowMap.type = THREE.PCFShadowMap;
   const rt = new THREE.WebGLRenderTarget(W, H, {
     type: THREE.HalfFloatType,
+    // The flat daytime shadows (Low preset) mark pixels so overlapping shapes don't darken twice.
+    stencilBuffer: true,
     minFilter: THREE.LinearMipmapLinearFilter,
     magFilter: THREE.LinearFilter,
     generateMipmaps: true,

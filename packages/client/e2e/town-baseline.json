@@ -1,158 +1,158 @@
 {
- "low:1-shift-start-north": {
-  "calls": 1878,
-  "triangles": 530534,
-  "lights": 23,
-  "ms": 182.79999999996895
- },
- "low:2-fifth-east": {
-  "calls": 304,
-  "triangles": 164934,
-  "lights": 23,
-  "ms": 145.7333333333178
- },
- "low:3-main-north": {
-  "calls": 1556,
-  "triangles": 469852,
-  "lights": 23,
-  "ms": 177.53333333328678
- },
- "low:4-centre-north": {
-  "calls": 1065,
-  "triangles": 367758,
-  "lights": 23,
-  "ms": 161.2333333333178
- },
- "low:4-centre-east": {
-  "calls": 611,
-  "triangles": 301828,
-  "lights": 23,
-  "ms": 199.56666666672876
- },
- "low:4-centre-south": {
-  "calls": 640,
-  "triangles": 253316,
-  "lights": 23,
-  "ms": 173.23333333339542
- },
- "low:4-centre-west": {
-  "calls": 923,
-  "triangles": 300506,
-  "lights": 23,
-  "ms": 179.3666666666201
- },
- "low:5-motel-southeast": {
-  "calls": 190,
-  "triangles": 129344,
-  "lights": 23,
-  "ms": 137.56666666665114
- },
- "low:6-harbor-east": {
-  "calls": 101,
-  "triangles": 99398,
-  "lights": 23,
-  "ms": 137.1000000000155
- },
- "low:7-birch-northwest": {
-  "calls": 301,
-  "triangles": 182770,
-  "lights": 23,
-  "ms": 128.7333333333178
- },
- "low:8-cedar-west": {
-  "calls": 815,
-  "triangles": 325774,
-  "lights": 23,
-  "ms": 231.3999999999845
- },
- "low:8-cedar-east": {
-  "calls": 583,
-  "triangles": 271726,
-  "lights": 23,
-  "ms": 172.96666666671322
- },
- "low:9-pier-west": {
-  "calls": 1866,
-  "triangles": 498536,
-  "lights": 23,
-  "ms": 183.6000000000155
- },
- "high:1-shift-start-north": {
-  "calls": 1991,
-  "triangles": 1110452,
-  "lights": 23,
-  "ms": 466.7666666666046
- },
- "high:2-fifth-east": {
-  "calls": 439,
-  "triangles": 404102,
-  "lights": 23,
-  "ms": 353.43333333334886
- },
- "high:3-main-north": {
-  "calls": 1715,
-  "triangles": 1049892,
-  "lights": 23,
-  "ms": 457.26666666668217
- },
- "high:4-centre-north": {
-  "calls": 1265,
-  "triangles": 827402,
-  "lights": 23,
-  "ms": 519.7666666666046
- },
- "high:4-centre-east": {
-  "calls": 826,
-  "triangles": 641154,
-  "lights": 23,
-  "ms": 426.93333333334886
- },
- "high:4-centre-south": {
-  "calls": 840,
-  "triangles": 578320,
-  "lights": 23,
-  "ms": 512.1333333333799
- },
- "high:4-centre-west": {
-  "calls": 1121,
-  "triangles": 601482,
-  "lights": 23,
-  "ms": 456.5
- },
- "high:5-motel-southeast": {
-  "calls": 269,
-  "triangles": 256842,
-  "lights": 23,
-  "ms": 265.5999999999379
- },
- "high:6-harbor-east": {
-  "calls": 179,
-  "triangles": 201256,
-  "lights": 23,
-  "ms": 352.3333333333333
- },
- "high:7-birch-northwest": {
-  "calls": 416,
-  "triangles": 360276,
-  "lights": 23,
-  "ms": 430.4666666666356
- },
- "high:8-cedar-west": {
-  "calls": 1039,
-  "triangles": 739664,
-  "lights": 23,
-  "ms": 568.0333333333643
- },
- "high:8-cedar-east": {
-  "calls": 727,
-  "triangles": 526894,
-  "lights": 23,
-  "ms": 425.8666666666977
- },
- "high:9-pier-west": {
-  "calls": 1952,
-  "triangles": 1005860,
-  "lights": 23,
-  "ms": 423.26666666668217
- }
+  "low:1-shift-start-north": {
+    "calls": 1878,
+    "triangles": 530534,
+    "lights": 23,
+    "ms": 182.79999999996895
+  },
+  "low:2-fifth-east": {
+    "calls": 304,
+    "triangles": 164934,
+    "lights": 23,
+    "ms": 145.7333333333178
+  },
+  "low:3-main-north": {
+    "calls": 1556,
+    "triangles": 469852,
+    "lights": 23,
+    "ms": 177.53333333328678
+  },
+  "low:4-centre-north": {
+    "calls": 1065,
+    "triangles": 367758,
+    "lights": 23,
+    "ms": 161.2333333333178
+  },
+  "low:4-centre-east": {
+    "calls": 611,
+    "triangles": 301828,
+    "lights": 23,
+    "ms": 199.56666666672876
+  },
+  "low:4-centre-south": {
+    "calls": 640,
+    "triangles": 253316,
+    "lights": 23,
+    "ms": 173.23333333339542
+  },
+  "low:4-centre-west": {
+    "calls": 923,
+    "triangles": 300506,
+    "lights": 23,
+    "ms": 179.3666666666201
+  },
+  "low:5-motel-southeast": {
+    "calls": 190,
+    "triangles": 129344,
+    "lights": 23,
+    "ms": 137.56666666665114
+  },
+  "low:6-harbor-east": {
+    "calls": 101,
+    "triangles": 99398,
+    "lights": 23,
+    "ms": 137.1000000000155
+  },
+  "low:7-birch-northwest": {
+    "calls": 301,
+    "triangles": 182770,
+    "lights": 23,
+    "ms": 128.7333333333178
+  },
+  "low:8-cedar-west": {
+    "calls": 815,
+    "triangles": 325774,
+    "lights": 23,
+    "ms": 231.3999999999845
+  },
+  "low:8-cedar-east": {
+    "calls": 583,
+    "triangles": 271726,
+    "lights": 23,
+    "ms": 172.96666666671322
+  },
+  "low:9-pier-west": {
+    "calls": 1866,
+    "triangles": 498536,
+    "lights": 23,
+    "ms": 183.6000000000155
+  },
+  "high:1-shift-start-north": {
+    "calls": 1991,
+    "triangles": 1110452,
+    "lights": 23,
+    "ms": 466.7666666666046
+  },
+  "high:2-fifth-east": {
+    "calls": 439,
+    "triangles": 404102,
+    "lights": 23,
+    "ms": 353.43333333334886
+  },
+  "high:3-main-north": {
+    "calls": 1715,
+    "triangles": 1049892,
+    "lights": 23,
+    "ms": 457.26666666668217
+  },
+  "high:4-centre-north": {
+    "calls": 1265,
+    "triangles": 827402,
+    "lights": 23,
+    "ms": 519.7666666666046
+  },
+  "high:4-centre-east": {
+    "calls": 826,
+    "triangles": 641154,
+    "lights": 23,
+    "ms": 426.93333333334886
+  },
+  "high:4-centre-south": {
+    "calls": 840,
+    "triangles": 578320,
+    "lights": 23,
+    "ms": 512.1333333333799
+  },
+  "high:4-centre-west": {
+    "calls": 1121,
+    "triangles": 601482,
+    "lights": 23,
+    "ms": 456.5
+  },
+  "high:5-motel-southeast": {
+    "calls": 269,
+    "triangles": 256842,
+    "lights": 23,
+    "ms": 265.5999999999379
+  },
+  "high:6-harbor-east": {
+    "calls": 179,
+    "triangles": 201256,
+    "lights": 23,
+    "ms": 352.3333333333333
+  },
+  "high:7-birch-northwest": {
+    "calls": 416,
+    "triangles": 360276,
+    "lights": 23,
+    "ms": 430.4666666666356
+  },
+  "high:8-cedar-west": {
+    "calls": 1039,
+    "triangles": 739664,
+    "lights": 23,
+    "ms": 568.0333333333643
+  },
+  "high:8-cedar-east": {
+    "calls": 727,
+    "triangles": 526894,
+    "lights": 23,
+    "ms": 425.8666666666977
+  },
+  "high:9-pier-west": {
+    "calls": 1952,
+    "triangles": 1005860,
+    "lights": 23,
+    "ms": 423.26666666668217
+  }
 }

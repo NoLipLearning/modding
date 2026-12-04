@@ -1,0 +1,27 @@
+import type { TimeOfDay } from '@ci/shared';
+import { clockAt } from '@ci/shared';
+
+/**
+ * The time of day the town is drawn at, for the shift on show (null: the level's own look, which
+ * for every level today is night, or the story calls' own skies). Set before the level view is
+ * built; the builders read it once, the flicker updates every frame.
+ */
+let current: TimeOfDay | null = null;
+
+export function setRenderTime(t: TimeOfDay | null): void {
+  current = t;
+}
+
+export function renderTime(): TimeOfDay | null {
+  return current;
+}
+
+/** How brightly lamps, signs and windows glow: off by day, coming on at dusk, full at night. */
+export function litLevel(): number {
+  return current === 'day' ? 0 : current === 'dusk' ? 0.6 : 1;
+}
+
+/** The bodycam clock for the time on show (a night shift keeps the call's own clock). */
+export function shownClock(clock: string | undefined): string | undefined {
+  return current && current !== 'night' ? clockAt(current, clock) : clock;
+}

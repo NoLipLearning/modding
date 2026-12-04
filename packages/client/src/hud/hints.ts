@@ -1,4 +1,5 @@
 import { someoneInView, type World } from '@ci/sim';
+import { shownClock } from '../render/timeOfDay';
 import { keyLabel, type KeyMap } from '../keys';
 import { W, H } from '../render/renderer';
 import { DISPLAY, txt } from './draw';
@@ -31,7 +32,7 @@ export type HintCtx = {
 
 /** It's dark out when the call's clock is between 7pm and 6am. */
 export function isDark(w: World): boolean {
-  const h = Number((w.incident.clock ?? '02:14:07').split(':')[0]);
+  const h = Number((shownClock(w.incident.clock) ?? '02:14:07').split(':')[0]);
   return h >= 19 || h < 6;
 }
 

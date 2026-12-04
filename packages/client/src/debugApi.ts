@@ -1,5 +1,5 @@
 import type { DriverMode, ModId, PlayerInput, TwistMode, World } from '@ci/sim';
-import type { CivilianDef, Temper } from '@ci/shared';
+import type { CivilianDef, Temper, TimeOfDay } from '@ci/shared';
 
 export type StartOpts = {
   seed?: number;
@@ -36,6 +36,8 @@ export type StartOpts = {
   mods?: ModId[];
   /** Start the Daily Shift for this UTC date ("YYYY-MM-DD"): its seed and modifiers, whatever `seed` says. */
   daily?: string;
+  /** The time of day a Patrol Shift is drawn at (developer menu and tests; omitted: night). */
+  time?: TimeOfDay;
   /** Test only: more officers on the call (standing by), named in order; makes a co-op recording. */
   officers?: string[];
 };
