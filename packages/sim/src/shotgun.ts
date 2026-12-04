@@ -2,6 +2,7 @@ import { normalize, type Hit, type Vec3, type Zone } from '@ci/shared';
 import { damageDriver, hitCivilian, noteForce, threatNow } from './combat';
 import { noteWound } from './bleed';
 import { DEFAULT_EQUIPMENT } from './equipment';
+import { limbFrom, takeLimb } from './limbs';
 import { raycast, type RayHit } from './raycast';
 import { asSuspect, targetSuspect } from './suspects';
 import type { World } from './types';
@@ -112,13 +113,20 @@ export function fireShotgun(world: World, eye: Vec3, fwd: Vec3): void {
     (x, y) => x - y,
   );
   for (const k of suspects) {
-    const mine = onSuspect
-      .filter((p) => ((p.hit as { si?: number }).si ?? 0) === k)
-      .sort((x, y) => x.dmg - y.dmg);
-    const last = mine.pop()!;
+    const all = onSuspect.filter((p) => ((p.hit as { si?: number }).si ?? 0) === k);
     asSuspect(world, k, () => {
       const d = world.driver;
+      // Very close, enough of the pattern on a forearm or a lower leg takes it off. Those pellets
+      // are spent on the limb: losing it puts him down, it does not kill him by itself.
+      const hits = all.map((p) => p.hit as Extract<RayHit, { kind: 'driver' }>);
+      const off = limbFrom(hits, sg.limbRange);
+      const dir = [...all].sort((x, y) => y.dmg - x.dmg)[0]!.dir;
+      if (off && takeLimb(world, off.limb, off.part, hits.find((h) => h.part === off.part)!.p, dir))
+        for (const p of all) if ((p.hit as { part?: number }).part === off.part) p.dmg = 0;
+      const mine = [...all].sort((x, y) => x.dmg - y.dmg);
+      const last = mine.pop()!;
       for (const p of mine) {
+        if (p.dmg <= 0) continue;
         const h = p.hit as Extract<RayHit, { kind: 'driver' }>;
         d.hp -= p.dmg;
         d.wounded = true;

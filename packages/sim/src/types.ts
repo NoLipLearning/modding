@@ -78,6 +78,10 @@ export type PlayerInput = {
   trunkGun?: LongGunId | 'return';
 };
 
+export type Limb = 'handL' | 'armL' | 'handR' | 'armR' | 'legL' | 'legR';
+/** A limb that came off: which, and where it lies on the ground (`ry` is how it is turned). */
+export type LostLimb = { limb: Limb; at: { x: number; z: number }; ry: number };
+
 export type DriverMode = 'random' | 'asHappened' | Intent;
 /** 'random' rolls twists from the incident's odds; omitted means none (keeps scripted tests exact). */
 export type TwistMode = 'random' | 'asHappened' | 'none' | TwistId[];
@@ -253,6 +257,8 @@ export type Driver = {
   legHits: number;
   /** Damage taken per hit area (the 11 `HIT_PARTS`), and how fast the wounds bleed (0 = not at all). */
   wounds: number[];
+  /** Limbs a shotgun took off (`limbs.ts`), and where each one lies. */
+  lost?: LostLimb[];
   bleed: number;
   /** Where the last drop of the blood trail fell, and how many have fallen. */
   dripAt: { x: number; z: number } | null;
@@ -451,6 +457,8 @@ export type Frame = {
     doorAngle: number;
     /** 45 particle floats while ragdolled, else null. */
     ragdoll: number[] | null;
+    /** Limbs taken off, and where each lies. */
+    lost?: LostLimb[];
   };
   groundGun: GroundGun;
   /** Door angles, same order as `level.doors`. */

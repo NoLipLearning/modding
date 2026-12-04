@@ -274,6 +274,9 @@ export function createPlay(d: PlayDeps) {
         sfx.shot(at);
         if (e.hit) sfx.thud(e.b);
         break;
+      case 'limbOff':
+        sfx.thud(e.pos);
+        break;
       case 'spray':
         sfx.spray(at);
         mistFromEvent(mist, new THREE.Vector3(at.x, at.y, at.z), e, w.equipment.pepper);
@@ -555,6 +558,9 @@ export function createPlay(d: PlayDeps) {
         if (e.hit) sfx.thud(e.b);
         flash = 0.6;
         input.kick(0.05 + Math.random() * 0.02, (Math.random() - 0.5) * 0.03);
+        break;
+      case 'limbOff':
+        sfx.thud(e.pos);
         break;
       case 'spray':
         sfx.spray();

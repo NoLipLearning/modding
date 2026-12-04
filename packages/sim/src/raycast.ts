@@ -1,5 +1,6 @@
 import { dot, levelGeometry, normalize, sub, type Vec3, type Zone } from '@ci/shared';
 import { doorSegment } from './doors';
+import { partLost } from './limbs';
 import { applyT, forwardKinematics, hitVolumes, POSES, type Skeleton } from './skeleton';
 import type { Driver, Frame, World } from './types';
 import { ragdollSkeleton } from './ragdoll/skeleton';
@@ -145,6 +146,7 @@ export function raycast(
     if (si && d.escaped) return;
     const skel = suspectSkeleton(d);
     for (const v of hitVolumes(skel)) {
+      if (d.lost && partLost(d, v.part)) continue;
       const t = rayCapsule(origin, rd, v.a, v.b, v.r);
       if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
       const p = at(origin, rd, t);
