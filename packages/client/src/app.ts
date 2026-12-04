@@ -84,6 +84,7 @@ import { bindSaveTools } from './ui/saveTools';
 import { bindCareer } from './ui/career';
 import { bindCases, boardNote, caseOpen } from './ui/cases';
 import type { XpShown } from './ui/xp';
+import { tomorrowLines } from './ui/tomorrow';
 import { setLivery } from './render/car';
 import type { HandLook } from './render/handSculpt';
 import { setSleeveColor } from './render/weaponModels';
@@ -252,7 +253,7 @@ export function createApp(screen: HTMLCanvasElement) {
       following = false;
       mode = 'review';
       setScene('quiet');
-      if (lastShift) showShiftReport(lastShift, shiftHandlers, lastGain, lastDaily);
+      if (lastShift) showShiftReport(lastShift, shiftHandlers, lastGain, lastDaily, lastTomorrow);
       else if (lastReview) showReview(lastReview, reviewHandlers, bestNote, lastGain);
     },
   });
@@ -599,10 +600,15 @@ export function createApp(screen: HTMLCanvasElement) {
     lastShift = shift;
     const xp = save.career.xp - xpBefore;
     const bonuses = shiftBonuses(shift, run ?? undefined);
-    const extra = bonuses.reduce((a, [, p]) => a + p, 0);
+    const rookie = save.shifts[0]?.rookie ?? 0;
+    const extra = bonuses.reduce((a, [, p]) => a + p, 0) + rookie;
     lastGain = {
       xp,
-      parts: [['Calls', xp - extra], ...bonuses],
+      parts: [
+        ['Calls', xp - extra],
+        ...bonuses,
+        ...(rookie ? [['Rookie bonus', rookie] as [string, number]] : []),
+      ],
       from: rankIndex(xpBefore),
       to: rankIndex(save.career.xp),
       total: save.career.xp,
@@ -617,8 +623,10 @@ export function createApp(screen: HTMLCanvasElement) {
       : undefined;
     mode = 'review';
     setScene('quiet');
-    showShiftReport(shift, shiftHandlers, lastGain, lastDaily);
+    lastTomorrow = coop.shift ? undefined : tomorrowLines(save.career.xp, CASE_INCIDENTS);
+    showShiftReport(shift, shiftHandlers, lastGain, lastDaily, lastTomorrow);
   }
+  let lastTomorrow: string[] | undefined;
   /** The share line's facts for the shift just finished, when it was a Daily Shift. */
   let lastDaily: Parameters<typeof showShiftReport>[3];
   const shiftHandlers = {
