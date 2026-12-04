@@ -79,6 +79,9 @@ describe('the pursuit aftermath', () => {
     expect(c.state).toBe('onScene');
     expect(shift.patrol.cars.some((car) => car.id === 'runner')).toBe(false);
     expect(shift.call!.opts.storyVars?.crash).toBe(c.address);
+    // The building the runner went into is still smashed in the call's own world.
+    expect(shift.call!.crashes?.length).toBe(shift.patrol.crashes?.length);
+    expect(shift.call!.crashes![0]!.t).toBeLessThan(shift.call!.t);
     const r = computeReview(toRecording(shift.call!));
     expect(r.items.some(([t]) => t.startsWith('Property damage: one (1)'))).toBe(true);
   });

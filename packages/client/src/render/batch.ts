@@ -98,8 +98,12 @@ export class Batch {
       else plain.set(flat, [...geos]);
       this.piles.delete(mat);
     }
-    for (const [flat, geos] of plain) this.piles.set(paletteMaterial(flat), geos);
-    for (const [mat, geos] of this.piles) {
+    const out: [THREE.Material, THREE.BufferGeometry[]][] = [...this.piles];
+    // The shared-colour piles hold most of the town, so each is cut into map tiles: a view only
+    // pays for the tiles in front of it (one merged pile spanning the town was always "in view",
+    // and every new building anywhere added to every view's triangles).
+    for (const [flat, geos] of plain) for (const tile of tiles(geos)) out.push([paletteMaterial(flat), tile]);
+    for (const [mat, geos] of out) {
       const merged = geos.length === 1 ? geos[0]! : mergeGeometries(geos, false);
       for (const g of geos) if (g !== merged) g.dispose();
       if (!merged) continue;
@@ -110,6 +114,26 @@ export class Batch {
     }
     this.piles.clear();
   }
+}
+
+/** Size of a map tile for the shared-colour piles, in metres. */
+export const TILE = 48;
+/** Groups geometries by the map tile their middle is in (only piles over a few thousand triangles are cut). */
+function tiles(geos: THREE.BufferGeometry[]): THREE.BufferGeometry[][] {
+  let tris = 0;
+  for (const g of geos) tris += g.attributes.position!.count / 3;
+  if (tris < 20_000) return [geos];
+  const by = new Map<string, THREE.BufferGeometry[]>();
+  const c = new THREE.Vector3();
+  for (const g of geos) {
+    if (!g.boundingBox) g.computeBoundingBox();
+    g.boundingBox!.getCenter(c);
+    const k = `${Math.floor(c.x / TILE)},${Math.floor(c.z / TILE)}`;
+    const list = by.get(k);
+    if (list) list.push(g);
+    else by.set(k, [g]);
+  }
+  return [...by.values()];
 }
 
 const palettes = new Map<boolean, THREE.MeshToonMaterial>();

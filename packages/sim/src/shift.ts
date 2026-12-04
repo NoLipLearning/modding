@@ -622,6 +622,10 @@ function startCall(shift: Shift, c: ShiftCall): void {
       speed: 0,
     }));
   w.officers.forEach((o, i) => (o.seated = w.cars.some((car) => car.seats.includes(i))));
+  // A building the pursuit drove into stays smashed through the calls after it (the aftermath is
+  // played right in front of it). Times are moved onto the call's clock, so their age carries on.
+  if (shift.patrol.crashes?.length)
+    w.crashes = shift.patrol.crashes.map((k) => ({ ...k, at: { ...k.at }, t: k.t - shift.patrol.t + w.t }));
   if (c.carId) shift.patrol.cars = shift.patrol.cars.filter((car) => car.id !== c.carId);
   c.state = 'onScene';
   c.startedAt = shift.t;
