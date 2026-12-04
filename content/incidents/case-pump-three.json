@@ -2,13 +2,13 @@
   "id": "case-pump-three",
   "base": "pump-dispute",
   "mission": 208,
-  "title": "Pump Three Must Answer, Shell Station",
+  "title": "Pump Three Must Answer, Quik Fuel",
   "case": {
     "rank": 7,
     "slot": 8,
     "title": "Pump Three Must Answer",
     "teaser": "One man, one penny, one pump. He has been building this case for nine years.",
-    "blurb": "Ron Haskins says pump three at the Shell has shorted him one cent per fill-up since 2017. He has kept every receipt. He has a binder. He has chained himself to pump three and will not leave until it 'answers for its crimes'.",
+    "blurb": "Ron Haskins says pump three at the Quik Fuel has shorted him one cent per fill-up since 2017. He has kept every receipt. He has a binder. He has chained himself to pump three and will not leave until it 'answers for its crimes'.",
     "endings": [
       {
         "id": "justice",
@@ -54,7 +54,7 @@
       },
       {
         "k": "Location",
-        "v": "Shell Station, 4100 Main St, pump three"
+        "v": "Quik Fuel, 4100 Main St, pump three"
       },
       {
         "k": "Caller",
@@ -69,7 +69,7 @@
         "v": "You, Unit 12. Backup Unit 14 is two minutes out."
       }
     ],
-    "caption": "Case file 08: Pump Three Must Answer · Shell Station · December 7, 2026, 17:15"
+    "caption": "Case file 08: Pump Three Must Answer · Quik Fuel · December 7, 2026, 17:15"
   },
   "roles": {
     "driver": {
@@ -202,5 +202,5 @@
       ]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 7th, at approximately 5:15 p.m., an officer responded to the Shell station on Main Street, where a customer had chained himself to a fuel pump over a nine-year billing dispute. The following video was captured by the officer's body-worn camera."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 7th, at approximately 5:15 p.m., an officer responded to the Quik Fuel on Main Street, where a customer had chained himself to a fuel pump over a nine-year billing dispute. The following video was captured by the officer's body-worn camera."
 }

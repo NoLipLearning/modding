@@ -97,4 +97,45 @@ describe('town guard rails', () => {
     const raw = Object.fromEntries(files('levels').map((f) => [loadLevel(f).id, loadLevel(f)]));
     expect(JSON.stringify(decorateLevel(placeBuildings(raw.neighborhood!, raw)))).toBe(JSON.stringify(town));
   });
+
+  test('every place the radio names has its name on a sign or a street blade in town', () => {
+    const norm = (t: string) =>
+      t
+        .toUpperCase()
+        .replace(/\bSTREET\b/g, 'ST')
+        .replace(/\bAVENUE\b/g, 'AVE');
+    const shown = [
+      ...town.props.map((p) => String((p.params as { text?: unknown } | undefined)?.text ?? '')),
+      ...town.props.flatMap((p) => ((p.params as { names?: string[] } | undefined)?.names ?? []) as string[]),
+      ...(town.surfaces ?? []).map((s) => s.name ?? ''),
+    ]
+      .map(norm)
+      .join('\n');
+    const spoken = norm(
+      [
+        ...catalog.incidents.filter((i) => i.level === 'neighborhood').map((i) => JSON.stringify(i)),
+        ...(town.sites ?? []).map((s) => s.address ?? ''),
+      ].join('\n'),
+    );
+    const places = [
+      'Main St',
+      'Oak St',
+      'Alder St',
+      'Alder Court',
+      'Park Lane',
+      'Millbrook Park',
+      'Harbor Plaza',
+      'The Anchor',
+      'Quik Fuel',
+      'Birch Ave',
+      'Birch Flats',
+      'Cedar St',
+      '5th St',
+      'Elm St',
+    ];
+    const missing = places.map(norm).filter((p) => spoken.includes(p) && !shown.includes(p));
+    expect(missing).toEqual([]);
+    // No real fuel brand on the radio or on a sign.
+    expect(spoken.includes('SHELL STATION')).toBe(false);
+  });
 });
