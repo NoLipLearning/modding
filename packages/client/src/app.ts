@@ -539,6 +539,8 @@ export function createApp(screen: HTMLCanvasElement) {
       incidents: PLAY_INCIDENTS,
       ...(o.shift?.length ? { length: o.shift.length } : {}),
       ...(firstShift ? { firstShift } : {}),
+      // A new player's first three shifts have shorter gaps between calls.
+      ...(!o.daily && !o.rideAlong && save.career.shifts < 3 ? { early: true } : {}),
       driverMode: o.driverMode ?? settings.driver,
       twists: o.twists ?? 'random',
       ragdoll: RAGDOLL_STYLES[settings.ragdoll],

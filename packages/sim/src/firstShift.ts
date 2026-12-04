@@ -58,7 +58,7 @@ const MOMENTS: Moment[] = [
   {
     id: 'quiet',
     text: 'Quiet. I love quiet. Quiet means nobody is filming us.',
-    when: (s) => !s.call && s.calls.some((c) => c.state === 'done') && s.t - lastLine(s) > 30,
+    when: (s) => !s.call && s.calls.some((c) => c.state === 'done') && s.t - lastLine(s) > 20,
   },
 ];
 
