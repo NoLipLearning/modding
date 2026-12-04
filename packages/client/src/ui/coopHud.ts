@@ -12,5 +12,7 @@ export function coopHudText(coop: Coop, voice: Voice): string {
         ? 'allow the microphone to talk'
         : 'no microphone';
   const ping = Math.round(coop.pingMs);
+  const trouble = voice.trouble();
+  if (trouble && !voice.talking) return `Room ${coop.code} · ${ping} ms · ${trouble}`;
   return `Room ${coop.code} · ${coop.names.join(', ')} · ${ping} ms · ${voice.talking ? 'ON THE RADIO' : mic}`;
 }

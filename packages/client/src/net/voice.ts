@@ -1,10 +1,27 @@
 import type { World } from '@ci/sim';
 import { audioGraph, sfx } from '../audio/sfx';
 import type { Coop } from './coop';
-import { callsFirst, FAR, OPEN_CUTOFF, teammateMix, walledOff } from './voiceMix';
+import {
+  callsFirst,
+  clampVolume,
+  FAR,
+  iceConfig,
+  OPEN_CUTOFF,
+  teammateMix,
+  voiceTrouble,
+  walledOff,
+  type MicState,
+} from './voiceMix';
 
-/** Public STUN only: fine on most home networks. A TURN relay comes with hosted playtests. */
-const ICE: RTCConfiguration = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+/**
+ * Public STUN, plus a relay (TURN) only if one is set at build time with VITE_TURN_URL (and
+ * VITE_TURN_USER, VITE_TURN_PASS). Unset, nothing changes. A relay costs money: Eric decides.
+ */
+const ICE: RTCConfiguration = iceConfig({
+  url: import.meta.env.VITE_TURN_URL as string | undefined,
+  user: import.meta.env.VITE_TURN_USER as string | undefined,
+  pass: import.meta.env.VITE_TURN_PASS as string | undefined,
+});
 /** Hold to talk on the radio (everyone hears you, wherever they are). */
 export const RADIO_KEY = 'KeyN';
 /** Mutes or unmutes your microphone. */
@@ -26,13 +43,11 @@ type Peer = {
   pan: PannerNode | null;
   radio: GainNode | null;
   radioOn: boolean;
-  /** Muted by you (you don't hear them). */
-  muted: boolean;
   /** Last mix applied (tests read it). */
   mix: { prox: number; radio: number; cutoff: number };
 };
 
-export type MicState = 'off' | 'asking' | 'on' | 'denied' | 'unsupported';
+export type { MicState };
 
 /**
  * Voice between the players on a co-op call: a WebRTC audio link to each teammate, set up
@@ -49,6 +64,12 @@ export function createVoice(coop: Coop, world: () => World | null) {
   let active = false;
   let ready = false;
   const early: { from: string; data: Signal }[] = [];
+  /** Your volume for each teammate, by name (ids change when someone rejoins). */
+  const volumes = new Map<string, number>();
+  const nameOf = (id: string) => coop.players.find((x) => x.id === id)?.name ?? id;
+  /** Teammates you muted, by name. */
+  const mutedNames = new Set<string>();
+  const isMuted = (id: string) => mutedNames.has(nameOf(id));
 
   const send = (to: string, s: Signal) => coop.signal(to, s);
 
@@ -66,7 +87,6 @@ export function createVoice(coop: Coop, world: () => World | null) {
       pan: null,
       radio: null,
       radioOn: false,
-      muted: false,
       mix: { prox: 0, radio: 0, cutoff: OPEN_CUTOFF },
     };
     peers.set(id, p);
@@ -120,7 +140,7 @@ export function createVoice(coop: Coop, world: () => World | null) {
     }
     const p = peer(from);
     if (s.kind === 'radio') {
-      if (s.on !== p.radioOn && !p.muted) sfx.squelch(s.on);
+      if (s.on !== p.radioOn && !isMuted(p.id)) sfx.squelch(s.on);
       p.radioOn = s.on;
     } else if (s.kind === 'sdp') {
       await p.pc.setRemoteDescription(s.sdp);
@@ -223,7 +243,14 @@ export function createVoice(coop: Coop, world: () => World | null) {
         const dist = o ? Math.hypot(o.pos.x - me.pos.x, o.pos.z - me.pos.z) : Infinity;
         // Only worth a ray when they are close enough to hear at all.
         const walled = !!o && dist < FAR && walledOff(w, me, o);
-        p.mix = teammateMix({ dist, radio: p.radioOn, muted: p.muted, alive: o?.alive ?? true, walled });
+        p.mix = teammateMix({
+          dist,
+          radio: p.radioOn,
+          muted: isMuted(p.id),
+          alive: o?.alive ?? true,
+          walled,
+          volume: volumes.get(nameOf(p.id)) ?? 1,
+        });
         const t = g.ctx.currentTime;
         p.prox?.gain.setTargetAtTime(p.mix.prox, t, 0.05);
         // A gentle slide, so stepping through a doorway opens the voice up instead of clicking.
@@ -244,10 +271,28 @@ export function createVoice(coop: Coop, world: () => World | null) {
       peers.clear();
       early.length = 0;
     },
-    /** Mutes or unmutes one teammate for you. */
+    /** Mutes or unmutes one teammate for you (by name, so it holds before the call and after a rejoin). */
     mute(id: string, on: boolean): void {
-      const p = peers.get(id);
-      if (p) p.muted = on;
+      if (on) mutedNames.add(nameOf(id));
+      else mutedNames.delete(nameOf(id));
+    },
+    /** Your volume for one teammate, 0 to 2 (kept by name for the rest of the session). */
+    setVolume(id: string, v: number): void {
+      volumes.set(nameOf(id), clampVolume(v));
+    },
+    volume(id: string): number {
+      return volumes.get(nameOf(id)) ?? 1;
+    },
+    /** What is wrong with voice right now, in words ('' when nothing is). */
+    trouble(): string {
+      if (!active) return '';
+      return voiceTrouble(
+        micState,
+        [...peers.values()].map((p) => ({ name: nameOf(p.id), state: p.pc.connectionState })),
+      );
+    },
+    muted(id: string): boolean {
+      return isMuted(id);
     },
     get micState() {
       return micState;
@@ -268,7 +313,8 @@ export function createVoice(coop: Coop, world: () => World | null) {
           state: p.pc.connectionState,
           audio: !!p.src,
           radioOn: p.radioOn,
-          muted: p.muted,
+          muted: isMuted(p.id),
+          volume: volumes.get(nameOf(p.id)) ?? 1,
           mix: { ...p.mix },
         })),
       };
