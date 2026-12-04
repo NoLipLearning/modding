@@ -19,6 +19,15 @@ const LOOKAHEAD = 6;
 /** How long lights must be on right behind a car before it pulls over (s). */
 const PULLOVER_AFTER = 1.2;
 /**
+ * Whether a walk, route or wait point runs now. Shifts are at night until day shifts arrive; a
+ * piece with no `when` runs at any time.
+ */
+const NOW = 'night';
+function runsNow(when: readonly string[] | undefined): boolean {
+  return !when || when.includes(NOW);
+}
+
+/**
  * Civilian paint: bright and varied, so traffic never reads as a patrol car at night (playtest:
  * the old greys, navies and blacks all looked like cop cars under the street lights).
  */
@@ -29,7 +38,7 @@ const COLORS = CIVILIAN_COLORS;
 
 /** Puts up to `cars` cars on the routes (spread along them) and `people` walkers on the walks. */
 export function spawnAmbient(world: World, cars: number, people: number): void {
-  const routes = world.level.routes ?? [];
+  const routes = (world.level.routes ?? []).filter((r) => runsNow(r.when));
   const slots: { route: string; i: number }[] = [];
   for (const r of routes) r.points.forEach((_p, i) => slots.push({ route: r.id, i }));
   for (let n = 0; n < cars && slots.length; n++) {
@@ -47,9 +56,10 @@ export function spawnAmbient(world: World, cars: number, people: number): void {
     if (world.cars.some((c) => Math.hypot(c.pos.x - pos.x, c.pos.z - pos.z) < 9)) continue;
     world.cars.push(car);
   }
-  const walks = world.level.walks ?? [];
+  const walks = (world.level.walks ?? []).filter((w) => runsNow(w.when));
   for (let n = 0; n < people && walks.length; n++) {
-    const w = walks[n % walks.length]!;
+    // Spread over every loop rather than filling the first few.
+    const w = walks[Math.floor((n * walks.length) / people) % walks.length]!;
     const i = Math.floor(world.rng.next() * w.points.length);
     const a = w.points[i]!;
     const b = w.points[(i + 1) % w.points.length]!;
@@ -185,8 +195,29 @@ export function updateTraffic(world: World): void {
 /** Walks every pedestrian along their loop. */
 export function updateWalkers(world: World): void {
   const walks = world.level.walks ?? [];
-  for (const w of world.walkers) {
+  const waits = world.level.waits ?? [];
+  for (const [wi, w] of world.walkers.entries()) {
     if (w.down) continue;
+    if (w.waitT) {
+      // Waiting: stand still (the walk cycle stops) until the time is up.
+      w.waitT = Math.max(0, w.waitT - DT);
+      if (!w.waitT) {
+        delete w.pose;
+        w.waitCool = 25;
+      }
+      continue;
+    }
+    if (w.waitCool) w.waitCool = Math.max(0, w.waitCool - DT);
+    else
+      for (const k of waits) {
+        if (!runsNow(k.when) || Math.hypot(k.at.x - w.pos.x, k.at.z - w.pos.z) > 0.35) continue;
+        // How long is picked from the tick and the walker, not the dice, so it can't shift a run.
+        const u = (((world.tick + wi * 977) * 2654435761) >>> 0) / 4294967296;
+        w.waitT = k.secs[0] + (k.secs[1] - k.secs[0]) * u;
+        w.pose = k.pose;
+        break;
+      }
+    if (w.waitT) continue;
     const pts = walks.find((x) => x.id === w.walk)?.points;
     if (!pts) continue;
     let p = pts[w.next]!;

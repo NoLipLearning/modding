@@ -446,6 +446,11 @@ export type Walker = {
   phase: number;
   /** Hit by a round or a dart: lying where they fell, walking no more. */
   down?: boolean;
+  /** Stopped at a wait point (a bus stop, a shop window): seconds left, and the look named there. */
+  waitT?: number;
+  pose?: string;
+  /** Seconds before this walker will stop at a wait point again. */
+  waitCool?: number;
 };
 
 export type World = {

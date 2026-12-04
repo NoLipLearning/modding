@@ -6,6 +6,7 @@ import { buildGround } from './groundKit';
 import { buildEdges, type EdgeView } from './edgeKit';
 import { buildShops, type ShopView } from './shopKit';
 import { buildPark, type ParkView } from './parkKit';
+import { startSoundZones } from '../audio/soundZones';
 import { signFaces, signTexture, stripeTexture } from './signKit';
 import { STYLE_LIGHT, toonUnique, type NightLook } from './style';
 import { TOWN_ENVS, type Level, type LevelEnv } from '@ci/shared';
@@ -127,6 +128,9 @@ export function buildLevelView(
   let park: ParkView | null = null;
   // One batch for every set-piece kit, so pieces that share a material draw in one call.
   const props = new Batch();
+  // Ambient sound zones (patrol map only): the nearest few play, by day or by night.
+  const sounds = level.sounds?.length ? startSoundZones(level, () => litLevel() < 0.5) : null;
+  let lastT = 0;
   if ((level.ground ?? 'route') === 'route') {
     const grassMap = noiseTex(28, 36, 22, 26, 256, 0, maxAniso);
     grassMap.repeat.set(60, 60);
@@ -195,6 +199,8 @@ export function buildLevelView(
   const interior = buildInterior(level, root, maxAniso);
 
   const flickers: THREE.MeshToonMaterial[] = [];
+  /** Streetlamps on their way out: they stutter and drop out now and then. */
+  const failing: { light: THREE.PointLight; head: THREE.MeshToonMaterial; peak: number; seed: number }[] = [];
   const shadowLights: (THREE.SpotLight | THREE.PointLight)[] = [];
   let patrol: CarView | null = null;
   let sedan: CarView | null = null;
@@ -222,21 +228,18 @@ export function buildLevelView(
     switch (p.kind) {
       case 'streetlight': {
         // The arm points +x unless `params.dir` is -1.
+        // `color` tints the lamp by district, `flicker` makes it stutter, `dead` leaves it dark.
         const dir = prm.dir === -1 ? -1 : 1;
+        const tint = typeof prm.color === 'number' ? prm.color : 0xffd6a0;
         mesh(new THREE.CylinderGeometry(0.09, 0.13, 7, 10), pole, V(x, 3.5, z), root);
         mesh(new THREE.BoxGeometry(2.4, 0.1, 0.12), pole, V(x + dir * 1.2, 6.9, z), root);
-        mesh(
-          new THREE.BoxGeometry(0.6, 0.14, 0.3),
-          toonUnique({
-            color: 0x221a10,
-            emissive: 0xffd6a0,
-            emissiveIntensity: day ? 0 : 3.2,
-          }),
-          V(x + dir * 2.3, 6.82, z),
-          root,
-          false,
-        );
-        if (day) break;
+        const head = toonUnique({
+          color: 0x221a10,
+          emissive: tint,
+          emissiveIntensity: day || prm.dead ? 0 : 3.2,
+        });
+        mesh(new THREE.BoxGeometry(0.6, 0.14, 0.3), head, V(x + dir * 2.3, 6.82, z), root, false);
+        if (day || prm.dead) break;
         if (prm.fake) {
           // A back-street lamp: no real light (they cost), just a warm pool on the ground.
           const pool = new THREE.Mesh(new THREE.CircleGeometry(5, 20), fakePool);
@@ -246,9 +249,10 @@ export function buildLevelView(
           root.add(pool);
           break;
         }
-        const L = new THREE.PointLight(0xffa860, 320, 30, 2);
+        const L = new THREE.PointLight(typeof prm.color === 'number' ? prm.color : 0xffa860, 320, 30, 2);
         L.position.set(x + dir * 2.3, 6.5, z);
         root.add(L);
+        if (prm.flicker) failing.push({ light: L, head, peak: 320, seed: hash2(x, z) * 10 });
         break;
       }
       case 'house':
@@ -441,12 +445,21 @@ export function buildLevelView(
       edges?.update(t);
       shops?.update(t);
       park?.update(t);
+      for (const f of failing) {
+        const k = t + f.seed;
+        const on = Math.sin(k * 0.7) > -0.75 && Math.sin(k * 31) + Math.sin(k * 17) > -1.1;
+        f.light.intensity = on ? f.peak : 0;
+        f.head.emissiveIntensity = on ? 3.2 : 0.1;
+      }
+      sounds?.update(Math.max(0, t - lastT));
+      lastT = t;
       flickers.forEach(
         (m, i) => (m.emissiveIntensity = (1.2 + Math.sin(t * 7 + i) * 0.6 + Math.sin(t * 23) * 0.4) * lit),
       );
     },
     dispose() {
       disposed = true;
+      sounds?.dispose();
       scene.onBeforeRender = prevBefore;
       scene.remove(root);
       root.traverse((o) => {
