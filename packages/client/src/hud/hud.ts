@@ -165,6 +165,10 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
     drawPrompt(ctx, [{ key: 'Tab', text: 'Controls' }], 24, 44, { size: 16, align: 'left' });
   }
   if (!wheelOpen && !w.opts.patrol) drawObjectives(ctx, w, s.showHelp);
+  // Code 4 refused: say exactly why (plan W5).
+  const ref = w.mission.refused;
+  if (ref && w.t - ref.t < 3 && !w.mission.ended && o.alive)
+    drawPrompt(ctx, [{ key: keyLabel(k.codeFour), text: ref.why }], W / 2, H / 2 + 120, { size: 18 });
   if (!wheelOpen && !s.showHelp && !w.opts.patrol && o.alive)
     drawNotebook(ctx, w, !!s.showNotes, keyLabel(k.notes));
   if (s.shift && !s.paused) drawShiftHud(ctx, s.shift, keyLabel(k.answer));

@@ -88,3 +88,34 @@ export function drawWaypoint(
   txt(ctx, wp.label.slice(0, 24), tx, y + fs(30), 16, 'rgba(255,211,77,.95)', align, DISPLAY, '700');
   txt(ctx, m, tx, y + fs(50), 16, 'rgba(255,255,255,.92)', align, DISPLAY, '600');
 }
+
+/** Seconds on foot far from the call before its marker comes back even with waypoints off. */
+export const LOST_AFTER = 30;
+/** How far from the call counts as lost (m). */
+export const LOST_M = 60;
+
+/**
+ * The never-stuck marker (plan W5), shown whatever the waypoint setting says: on a call where the
+ * player has been stuck a while, it points at the person; on patrol, lost on foot far from the call
+ * for a while, it points at the call.
+ */
+export function helpWaypoint(w: World, shift: Shift | null | undefined, lostFor: number): Waypoint | null {
+  if (!w.opts.patrol && w.officer.alive && (w.mission.nudge?.level ?? 0) >= 2 && !w.mission.ended)
+    return { pos: w.driver.pos, label: 'HERE' };
+  if (shift && lostFor >= LOST_AFTER) {
+    const c = pendingCall(shift);
+    if (c?.state === 'enRoute') return { pos: c.at, label: c.address.toUpperCase() };
+  }
+  return null;
+}
+
+/** Whether the officer is on foot and far from the call they are heading to. */
+export function isLost(w: World, shift: Shift | null | undefined): boolean {
+  const c = shift ? pendingCall(shift) : null;
+  return (
+    !!c &&
+    c.state === 'enRoute' &&
+    !w.officer.seated &&
+    Math.hypot(w.officer.pos.x - c.at.x, w.officer.pos.z - c.at.z) > LOST_M
+  );
+}

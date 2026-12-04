@@ -104,6 +104,14 @@ export function drawObjectives(ctx: CanvasRenderingContext2D, w: World, helpUp: 
       ctx.fill();
       ctx.fillStyle = `rgb(${AMBER})`;
       ctx.fillRect(right - tw - 14, y - fs(19), 3, fs(27));
+      // Stuck on it a while (plan W5): the plate pulses amber until something happens.
+      if ((w.mission.nudge?.level ?? 0) >= 2) {
+        ctx.strokeStyle = `rgba(${AMBER},${0.35 + 0.35 * Math.sin(w.t * 5)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(right - tw - 15, y - fs(20), tw + 24, fs(29), 5);
+        ctx.stroke();
+      }
     }
     if (pop > 0) {
       ctx.fillStyle = `rgba(${st === 'done' ? GREEN : '255,138,132'},${0.28 * pop})`;

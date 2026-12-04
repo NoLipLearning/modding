@@ -345,6 +345,10 @@ export type Mission = {
   flags: string[];
   /** Set once required objectives left open at the end have been failed. */
   finalized: boolean;
+  /** Never-stuck help (see `nudge.ts`): when the call last moved, how far the help has gone, events read. */
+  nudge?: { since: number; level: number; seen: number };
+  /** Why the last Code 4 was refused, and when (the HUD shows it for a few seconds). */
+  refused?: { t: number; why: string };
   /** Ride-along tutorial progress: the current step, when it came up (-1 until announced), and where the officer started. */
   tut?: { step: number; at: number; x: number; z: number; yaw: number };
 };
@@ -430,6 +434,8 @@ export type Vehicle = {
   input?: { throttle: number; steer: number };
   /** The ambulance (see `ems.ts`): drawn as one, and driven by its crew through `input`. */
   ambulance?: boolean;
+  /** Seconds a player has driven it into a wall without getting anywhere (see `unstick`). */
+  stuck?: number;
 };
 
 /** How an ambient car drives (see `traffic.ts`). */
