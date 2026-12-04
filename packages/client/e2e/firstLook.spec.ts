@@ -26,11 +26,11 @@ const drawn = (page: Page, text: string) =>
 const frame = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(null))));
 
 test('a loading screen with a bar shows until the title screen draws', async ({ page }) => {
-  await page.goto('/?test=1');
   // It is in the page itself, so it is there before any code has loaded.
-  const at = await page.evaluate(() => !!document.getElementById('boot'));
-  expect(at).toBe(true);
-  await expect(page.locator('#bootNote')).toContainText('Department notice');
+  const html = await (await page.request.get('/')).text();
+  expect(html).toContain('id="bootBar"');
+  expect(html).toContain('Department notice');
+  await page.goto('/?test=1');
   await expect(page.locator('#boot')).toHaveCount(0, { timeout: 60_000 });
   await expect(page.locator('#playBtn')).toBeVisible();
 });
@@ -40,8 +40,11 @@ test('the opening views are clear: nothing close in the middle, the car in sight
   await page.locator('#playBtn').click();
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
   await frame(page);
-  const ride = await page.evaluate(() => (window.__ci.world() as unknown as { cars: { pos: P }[] }).cars.map((c) => c.pos));
-  const r = await viewBlock(page, ride.map((p) => ({ ...p, y: 0.8 })));
+  // The stopped car is part of the scene (the call's suspect car point).
+  const ride = await page.evaluate(
+    () => (window.__ci.world() as unknown as { level: { points: Record<string, P> } }).level.points.suspectCar!,
+  );
+  const r = await viewBlock(page, [{ ...ride, y: 0.8 }]);
   expect(r.near[0]?.d ?? 99, `ride-along: ${JSON.stringify(r.near)}`).toBeGreaterThanOrEqual(3);
   expect(r.seen.some(Boolean), 'ride-along: the stopped car is in view').toBe(true);
 
