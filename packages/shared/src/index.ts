@@ -12,3 +12,4 @@ export * from './personality';
 export * from './generator';
 export * from './timeOfDay';
 export * from './secrets';
+export * from './contentDepth';
