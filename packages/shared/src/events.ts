@@ -174,6 +174,8 @@ export type SimEvent =
         outcome?: 'spiked' | 'missed';
       }
     >
+  /** The player tried something around the chase or the strips (roadblock, standing in the road...): noted once each. */
+  | E<'tried', { what: 'roadblock' | 'inRoad' | 'ownStrip' | 'leftStrip' }>
   /** The officer asks a story question, calls out a lie ("callout:<fact>") or asks "are you lying?" ("accuse"). */
   | E<'ask', { id: string; text: string } & Spoken>
   /**
@@ -302,6 +304,7 @@ export const SIM_EVENT_TYPES = [
   'tyresFixed',
   'crash',
   'pursuit',
+  'tried',
   'ask',
   'react',
   'interrupt',

@@ -315,6 +315,7 @@ function finish(world: World, p: Pursuit, line: Vehicle[]): void {
   const outcome = p.phase === 'spiked' ? 'spiked' : 'missed';
   p.phase = 'over';
   p.outcome = outcome;
+  p.overAt = world.t;
   const runner = line[0];
   if (runner) p.endedAt = { x: runner.pos.x, y: 0, z: runner.pos.z };
   for (const car of line) {

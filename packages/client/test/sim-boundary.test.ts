@@ -17,6 +17,7 @@ const ALLOWED = new Set([
   'rookieBot',
   // Read-only: where a carried spike strip would land (the ghost outline).
   'stripGhost',
+  'tryNotes',
   'pursuitInfo',
   // Read-only: where the suspect's hit capsules are and where shots leave from (test hooks).
   'driverSkeleton',

@@ -1,6 +1,7 @@
 import { DS, railOf, spikePoints, type XZ } from './pursuitRail';
 import type { Vehicle, World } from './types';
 import { CAR_HALF } from './vehicle';
+import { isOwnCar, noteTry } from './pursuitTries';
 
 /** Traffic pulls over until it is this far from the middle of the road the chase is using (m). */
 const YIELD_AT = 3;
@@ -103,6 +104,7 @@ export function shoveFromChase(world: World): number {
       c.pos.x += right.x * push;
       c.pos.z += right.z * push;
       c.speed = 0;
+      if (isOwnCar(c)) noteTry(world, 'roadblock');
       n += 1;
     }
   }
