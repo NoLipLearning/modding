@@ -1,9 +1,10 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { dist2d, IncidentSchema, loadLevel } from '@ci/shared';
 import neighborhoodJson from '../../../content/levels/neighborhood.json';
 import { createWorld, emptyInput, step, type World } from '../src/index';
 import { run } from './helpers';
+import { ALL_INCIDENTS } from './content';
 
 /** The bar fight is happening when the officer gets there, and stops when he breaks it up. */
 const bar = IncidentSchema.parse(
@@ -91,9 +92,7 @@ describe('slumped driver', () => {
 
 describe('bystanders', () => {
   test("every civilian has lines of their own (the generic ones don't fit every call)", () => {
-    const dir = new URL('../../../content/incidents/', import.meta.url);
-    for (const f of readdirSync(dir)) {
-      const inc = IncidentSchema.parse(JSON.parse(readFileSync(new URL(f, dir), 'utf8')));
+    for (const inc of ALL_INCIDENTS) {
       for (const c of inc.civilians ?? []) expect(c.say?.length, `${inc.id}: ${c.id}`).toBeGreaterThan(0);
     }
   });

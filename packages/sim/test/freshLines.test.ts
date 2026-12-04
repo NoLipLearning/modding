@@ -1,14 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { readdirSync, readFileSync } from 'node:fs';
-import { IncidentSchema } from '@ci/shared';
 import type { World } from '../src/index';
 import { createRng } from '../src/rng';
 import { LINES, freshLine, linesOf, type LineSet } from '../src/driver/lines';
+import { ALL_INCIDENTS } from './content';
 
-const dir = new URL('../../../content/incidents/', import.meta.url);
-const incidents = readdirSync(dir)
-  .filter((f) => f.endsWith('.json'))
-  .map((f) => IncidentSchema.parse(JSON.parse(readFileSync(new URL(f, dir), 'utf8'))));
+const incidents = ALL_INCIDENTS;
 const keys = Object.keys(LINES) as LineSet[];
 
 /** A bare world that records what the suspect says, the way driverSay does. */

@@ -1,3 +1,4 @@
+import { callKey } from '@ci/shared';
 import type { World } from '../types';
 import { temperLine } from './temper';
 
@@ -94,7 +95,7 @@ const NEUTRAL: Record<LineSet, readonly string[]> = {
  * falls back to the roadside set; every other call falls back to the neutral one.
  */
 export const linesOf = (world: World, k: LineSet): readonly string[] =>
-  world.incident.lines?.[k] ?? (world.incident.id === 'traffic-stop' ? LINES[k] : NEUTRAL[k]);
+  world.incident.lines?.[k] ?? (callKey(world.incident) === 'traffic-stop' ? LINES[k] : NEUTRAL[k]);
 
 /** How many of the suspect's last lines from a set a new line from it avoids (fewer for a short set). */
 const FRESH = 4;

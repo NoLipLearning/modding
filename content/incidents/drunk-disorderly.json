@@ -1,0 +1,432 @@
+{
+  "id": "drunk-disorderly",
+  "base": "bar-fight",
+  "mission": 11,
+  "title": "Drunk and disorderly, The Anchor",
+  "clock": "22:40:10",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "22:40 · Night shift"
+      },
+      {
+        "k": "Location",
+        "v": "The Anchor, 216 Main St"
+      },
+      {
+        "k": "Caller",
+        "v": "Bartender: a regular won't leave and is 'officiating' a wedding nobody asked for"
+      },
+      {
+        "k": "History",
+        "v": "Banned twice. Unbanned twice. Says he's the bar's 'unofficial mayor'."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is four minutes out."
+      }
+    ],
+    "caption": "Drunk and disorderly · The Anchor, 216 Main St · December 2, 2026, 22:40"
+  },
+  "roles": {
+    "driver": {
+      "label": "The Regular",
+      "brawlWith": null,
+      "temper": "drunk",
+      "escapeRadio": "Unit 12, copy, he stumbled out the back. Unit 14 will check the alley. He's not fast.",
+      "look": {
+        "top": 9109504
+      }
+    }
+  },
+  "intents": {
+    "fight": 0.25,
+    "comply": 0.5,
+    "flee": 0.25
+  },
+  "asHappened": {
+    "intent": "comply",
+    "twists": []
+  },
+  "twists": [
+    {
+      "id": "pullAway",
+      "odds": 0.35,
+      "intents": [
+        "comply",
+        "flee",
+        "fight"
+      ]
+    },
+    {
+      "id": "fakeSurrender",
+      "odds": 0.2,
+      "intents": [
+        "fight"
+      ]
+    },
+    {
+      "id": "stall",
+      "odds": 0.3,
+      "intents": [
+        "comply",
+        "flee"
+      ]
+    }
+  ],
+  "maxTwists": 1,
+  "reachItem": {
+    "fight": "knife",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, drunk and disorderly at {address}. Bartender says a regular is refusing to leave and has started marrying people. Nobody asked him to."
+    },
+    {
+      "at": 30,
+      "text": "Unit 12, bartender says he has now married two strangers and a coat rack."
+    }
+  ],
+  "commandText": {
+    "calm": "Hey, buddy. Party's over. Let's get you some air before somebody gets hurt.",
+    "explain": "The bartender wants you to leave for the night. Walk out with me and this ends easy."
+  },
+  "lines": {
+    "agit": [
+      "I am the mayor of this bar!",
+      "Do you know who I am? Neither do I, but it's someone!",
+      "I've been coming here since before it was a bar. It was a different bar.",
+      "Dearly beloved! We are gathered here today!",
+      "This is my stool. It has my shape.",
+      "I'm not drunk, I'm emotionally hydrated.",
+      "Last call is a suggestion.",
+      "I pronounce you... arrested? No. That's you. That's your line.",
+      "You want to fight? I'll fight. After a nap."
+    ],
+    "gunOut": [
+      "Whoa, whoa! I'll go! I'll go!",
+      "For a drunk?! Put it away!",
+      "That is a big reaction, officer."
+    ],
+    "reach": [
+      "Lemme get my tab.",
+      "Hold on, my phone. I gotta call a cab. A horse cab.",
+      "My wallet's in here. Somewhere. In a pocket."
+    ],
+    "recording": [
+      "Film my good side. It's this one. No, this one.",
+      "Everybody's watching! This is my wedding!",
+      "Put it on the internet. I'm famous here."
+    ],
+    "stall": [
+      "One more drink. For the road. The road's thirsty.",
+      "I'm not done with my speech.",
+      "I can't leave. I'm officiating."
+    ],
+    "refuse": [
+      "I'm not going nowhere. This is my bar.",
+      "Make me. Politely.",
+      "My stool and I are a package deal."
+    ],
+    "yelled": [
+      "Don't yell, I'm sensitive.",
+      "Shhh! There's a wedding happening!",
+      "Indoor voice, officer. Bar voice."
+    ],
+    "calmOk": [
+      "Okay. You're right. You're right. You're a good cop. Good.",
+      "Alright. I'll go. Tell 'em I said goodbye.",
+      "Okay. Okay. I love this bar."
+    ],
+    "calmMeh": [
+      "Fine. But I'm the mayor.",
+      "Whatever, man. I'm calm. I'm the calmest.",
+      "Can I finish my drink? It's mostly ice."
+    ],
+    "explainOk": [
+      "She wants me gone? ...She's right. She's always right.",
+      "Okay. I'll walk. Slowly. With dignity.",
+      "Fine. I'll sleep it off. Not here though."
+    ],
+    "explainNo": [
+      "She can't ban me. I'm in the photos on the wall!",
+      "I'm a regular. Regulars have rights!",
+      "I'm the one who keeps this place in business!"
+    ]
+  },
+  "civilians": {
+    "otherMan": {
+      "name": "Groom",
+      "odds": {
+        "refuse": 0.4,
+        "calm": 0.4,
+        "film": 0.2
+      },
+      "asHappened": "calm",
+      "say": [
+        "He married me to a woman I met eleven minutes ago.",
+        "Is it legally binding? Asking for my wife. New wife.",
+        "I just came in for wings.",
+        "He made us exchange coasters."
+      ]
+    },
+    "bartender": {
+      "say": [
+        "I called. He's been 'officiating' for an hour.",
+        "He's banned. He was banned. Then I felt bad. Now he's banned again.",
+        "He tipped me in mints. Used mints.",
+        "Please take him somewhere that isn't here."
+      ]
+    },
+    "patron": {
+      "say": [
+        "He married me to the jukebox. I said yes.",
+        "Is this the wedding reception or the bar?",
+        "Best night I've had in years, honestly."
+      ]
+    },
+    "patron2": {
+      "say": [
+        "He's been doing vows for an hour.",
+        "I'm the flower girl. Don't ask.",
+        "Can we keep him? Like, as a mascot?"
+      ]
+    }
+  },
+  "objectives": {
+    "contact": {
+      "text": "Talk to the regular"
+    },
+    "custody": {
+      "text": "Detain him or get him out of the bar",
+      "optional": true
+    },
+    "other": {
+      "text": "Get the groom away from him"
+    },
+    "ems": null
+  },
+  "triggers": {
+    "yelling": {
+      "do": [
+        {
+          "say": {
+            "who": "driver",
+            "text": "Do you take this coat rack to be your lawfully wedded coat rack?"
+          }
+        }
+      ]
+    },
+    "arrive": {
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, on scene at The Anchor. I can hear wedding vows from the street."
+          }
+        }
+      ]
+    }
+  },
+  "grading": {
+    "wording": {
+      "explained": "Explained why he had to leave",
+      "notExplained": "Never explained why he had to leave"
+    },
+    "goodEndings": [
+      "cuffed",
+      "talked"
+    ],
+    "extras": []
+  },
+  "story": {
+    "vars": {
+      "first": [
+        "Ricky",
+        "Dale",
+        "Brandon",
+        "Travis",
+        "Cody",
+        "Wade",
+        "Darnell",
+        "Kyle",
+        "Shane",
+        "Marco"
+      ],
+      "last": [
+        "Mercer",
+        "Doyle",
+        "Pratt",
+        "Kowalski",
+        "Reyes",
+        "Haskins",
+        "Booker",
+        "Lund",
+        "Okafor",
+        "Varga"
+      ],
+      "alias": [
+        "The Mayor",
+        "Mayor of The Anchor",
+        "Your Honor",
+        "Big Earl. My name's not Earl"
+      ],
+      "drank": [
+        "eleven beers. Twelve. Eleven and a half",
+        "a pitcher. Of each kind",
+        "just the one. The one was a bucket"
+      ],
+      "smell": [
+        "Reeks of beer, swaying, holding a coaster like a Bible"
+      ]
+    },
+    "facts": [
+      {
+        "id": "drinking",
+        "label": "Drinking",
+        "truth": "{drank}",
+        "lie": [
+          "two light beers"
+        ],
+        "lieOdds": {
+          "fight": 0.7,
+          "comply": 0.5,
+          "flee": 0.8
+        },
+        "evidence": {
+          "near": "{smell}",
+          "witness": "the bartender says he's been drinking since four"
+        },
+        "callout": "The bartender says you've been here since four. How much?",
+        "confess": [
+          "{truth}. It's a special occasion.",
+          "Fine. {truth}. I'm celebrating. Other people's weddings."
+        ]
+      },
+      {
+        "id": "banned",
+        "label": "Banned",
+        "truth": "yeah. Twice. Three times now",
+        "lie": [
+          "never been banned in my life"
+        ],
+        "lieOdds": {
+          "fight": 0.8,
+          "comply": 0.4,
+          "flee": 0.8
+        },
+        "evidence": {
+          "witness": "the bartender says he's banned"
+        },
+        "callout": "The bartender says you're banned. Again.",
+        "confess": [
+          "Okay, {truth}. But they always let me back.",
+          "{truth}. It doesn't stick."
+        ]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": [
+          "{alias}"
+        ],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.2,
+          "flee": 0.7
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "ID in his wallet says {first} {last}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": [
+          "Fine. It's {truth}.",
+          "...Yeah. {truth}. Happy?",
+          "It's {truth}. I panicked."
+        ]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "drinking",
+        "label": "How much?",
+        "text": "How much have you had tonight?",
+        "fact": "drinking",
+        "truth": [
+          "{claim}.",
+          "{claim}. Who's counting? Not me."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Maybe one."
+        ],
+        "opens": [
+          "banned"
+        ]
+      },
+      {
+        "id": "banned",
+        "label": "Are you banned?",
+        "text": "Aren't you banned from here?",
+        "fact": "banned",
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. That's a rumor. From the owner."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "Yeah. Here.",
+          "Here.",
+          "Sure. Don't look at the photo."
+        ],
+        "lie": [
+          "Left it at home.",
+          "Don't have it on me.",
+          "My ID is in my other pants. In my other life."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": [
+          "{claim}.",
+          "It's {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "It's... {claim}."
+        ]
+      }
+    ],
+    "witnesses": {
+      "bartender": [
+        "He's been here since four. He's banned. He keeps marrying people.",
+        "I cut him off an hour ago. He started serving himself."
+      ],
+      "patron": [
+        "He married me to the jukebox. Lovely ceremony."
+      ],
+      "patron2": [
+        "He's been doing vows for an hour. They're actually pretty good."
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 2nd, at approximately 10:40 p.m., an officer responded to a report of a disorderly patron at The Anchor bar. The following video was captured by the officer's body-worn camera. Several marriages performed during this incident are not legally binding."
+}

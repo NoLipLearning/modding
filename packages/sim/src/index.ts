@@ -157,4 +157,13 @@ export {
   stampCase,
   type CaseStamp,
 } from './cases';
-export { chaosBot, chaosCall, chaosShift, badReview, notANumber, seedsFrom, type ChaosProblem, type ChaosResult } from './chaos';
+export {
+  chaosBot,
+  chaosCall,
+  chaosShift,
+  badReview,
+  notANumber,
+  seedsFrom,
+  type ChaosProblem,
+  type ChaosResult,
+} from './chaos';

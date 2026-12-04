@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { buildCatalog, IncidentSchema, type Incident } from '@ci/shared';
+import { buildCatalog, type Incident } from '@ci/shared';
 import {
   caseEnding,
   caseUnlocked,
@@ -15,11 +15,9 @@ import {
   type Review,
 } from '../src/index';
 import { run } from './helpers';
+import { ALL_INCIDENTS } from './content';
 
-const dir = new URL('../../../content/incidents/', import.meta.url);
-const incidents = readdirSync(dir)
-  .filter((f) => f.endsWith('.json'))
-  .map((f) => IncidentSchema.parse(JSON.parse(readFileSync(new URL(f, dir), 'utf8'))));
+const incidents = ALL_INCIDENTS;
 const folder = (name: string) =>
   readdirSync(new URL(`../../../content/${name}/`, import.meta.url))
     .filter((f) => f.endsWith('.json'))
@@ -55,12 +53,12 @@ const base = (o: Partial<Review> = {}): Review => ({
 });
 
 describe('the case board content', () => {
-  test('there are six cases, one per slot, opened by rising ranks starting at the first', () => {
-    expect(cases.map((c) => c.case.slot)).toEqual([1, 2, 3, 4, 5, 6]);
+  test('there are ten cases, one per slot, opened by rising ranks starting at the first', () => {
+    expect(cases.map((c) => c.case.slot)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(cases[0]!.case.rank).toBe(0);
     const ranks = cases.map((c) => c.case.rank);
     expect([...ranks].sort((a, b) => a - b)).toEqual(ranks);
-    expect(new Set(ranks).size).toBe(6);
+    expect(new Set(ranks).size).toBe(10);
     for (const r of ranks) expect(r).toBeLessThan(RANKS.length);
   });
 

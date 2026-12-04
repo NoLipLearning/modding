@@ -1,4 +1,13 @@
-import { IncidentSchema, type Incident, type Level } from './schemas';
+import { IncidentSchema, type Condition, type Incident, type Level } from './schemas';
+import {
+  assembleSituation,
+  isSituation,
+  isWalkOnPool,
+  SituationSchema,
+  WalkOnPoolSchema,
+  withWalkOns,
+  type WalkOn,
+} from './generator';
 import { loadLevel, placeBuildings } from './level';
 import { decorateLevel } from './decor';
 
@@ -25,8 +34,9 @@ export function buildCatalog(levelFiles: unknown[], incidentFiles: unknown[]): C
   const raw = { ...levels };
   for (const id of Object.keys(levels)) levels[id] = decorateLevel(placeBuildings(raw[id]!, raw));
   const incidents: Incident[] = [];
-  for (const raw of incidentFiles) {
-    const inc = IncidentSchema.parse(raw);
+  const situations = [];
+  const walkOns: WalkOn[] = [];
+  const add = (inc: Incident) => {
     if (incidents.some((i) => i.id === inc.id)) throw new Error(`two incidents have the id "${inc.id}"`);
     if (incidents.some((i) => i.mission === inc.mission))
       throw new Error(`two incidents are mission ${inc.mission}`);
@@ -34,8 +44,67 @@ export function buildCatalog(levelFiles: unknown[], incidentFiles: unknown[]): C
     if (!level) throw new Error(`incident ${inc.id} needs level "${inc.level}", which doesn't exist`);
     if (level.sites?.length && !level.sites.some((s) => s.kinds.includes(inc.site.kind)))
       throw new Error(`level ${level.id} has no site of kind "${inc.site.kind}" for incident ${inc.id}`);
+    const missing = missingPoints(level, inc);
+    if (missing.length)
+      throw new Error(`incident ${inc.id} uses points its places don't have: ${missing.join(', ')}`);
     incidents.push(inc);
+  };
+  for (const raw of incidentFiles) {
+    if (isWalkOnPool(raw)) walkOns.push(...WalkOnPoolSchema.parse(raw).walkOns);
+    else if (isSituation(raw)) situations.push(SituationSchema.parse(raw));
+    else add(IncidentSchema.parse(raw));
   }
+  // New calls built on other calls (the call generator); one may build on another.
+  let left = situations;
+  while (left.length) {
+    const next = left.filter((s) => !incidents.some((i) => i.id === s.base));
+    if (next.length === left.length)
+      throw new Error(`call ${left[0]!.id} builds on "${left[0]!.base}", which doesn't exist`);
+    for (const s of left.filter((x) => !next.includes(x))) {
+      const parsed = IncidentSchema.safeParse(
+        assembleSituation(
+          incidents.find((i) => i.id === s.base)!,
+          s,
+        ),
+      );
+      if (!parsed.success)
+        throw new Error(
+          `call ${s.id}: ${parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`,
+        );
+      add(parsed.data);
+    }
+    left = next;
+  }
+  for (let i = 0; i < incidents.length; i++) incidents[i] = withWalkOns(incidents[i]!, walkOns);
   incidents.sort((a, b) => a.mission - b.mission);
   return { levels, incidents };
+}
+
+/** Every level point a call names (where people start, run to and leave by, and `near` checks). */
+export function pointsUsed(inc: Incident): string[] {
+  const out = new Set<string>();
+  const r = inc.roles;
+  for (const p of [r.driver.seat, r.driver.fleeTo, r.officer?.start]) if (p) out.add(p);
+  for (const e of r.extras ?? []) for (const p of [e.start, e.fleeTo]) if (p) out.add(p);
+  for (const c of inc.civilians ?? []) out.add(c.start).add(c.exit);
+  const walk = (c: Condition | undefined): void => {
+    if (!c) return;
+    if ('near' in c) out.add(c.near);
+    if ('all' in c) c.all.forEach(walk);
+    if ('any' in c) c.any.forEach(walk);
+    if ('not' in c) walk(c.not);
+  };
+  for (const o of inc.objectives ?? []) {
+    walk(o.done);
+    walk(o.failed);
+  }
+  for (const t of inc.triggers ?? []) walk(t.when);
+  return [...out];
+}
+
+/** Points a call names that some place it can run at doesn't have (a site's own points, then the level's). */
+export function missingPoints(level: Level, inc: Incident): string[] {
+  const sites = (level.sites ?? []).filter((s) => s.kinds.includes(inc.site.kind));
+  const places = sites.length ? sites.map((s) => s.points ?? {}) : [{}];
+  return pointsUsed(inc).filter((p) => places.some((own) => !own[p] && !level.points[p]));
 }

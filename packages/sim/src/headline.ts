@@ -497,6 +497,67 @@ const CALL_POOLS: Record<string, readonly Item[]> = {
     ],
     ['Door Situation Resolved; Door Declines Comment', 'The door has asked for time to process, and a lock.'],
   ],
+  'noise-complaint': [
+    [
+      "Tuesday Rager Ends; DJ Mayhem Retires 'For Now'",
+      'The fog machine has been returned to its rightful owner, a dentist.',
+    ],
+    [
+      'Police Turn Down Bass; Neighbor Hears Own Thoughts for First Time in Days',
+      'Her thoughts were mostly about the bass.',
+    ],
+  ],
+  'drunk-disorderly': [
+    [
+      'Self-Appointed Bar Mayor Removed From Office',
+      'Three marriages he performed are under review. One coat rack is not contesting.',
+    ],
+    [
+      'Regular Escorted From The Anchor; Stool Keeps His Shape',
+      'Staff say the stool "will never be the same".',
+    ],
+  ],
+  'alley-prowler': [
+    [
+      'Headlamp Man Explains Car Doors Were "a Survey"',
+      'The survey found most doors were locked, and one guitar.',
+    ],
+    ['Alley Prowler Stopped; Napkins Returned to Owner', 'The owner says the napkins were the least of it.'],
+  ],
+  'pump-dispute': [
+    [
+      'Four Dollars and Twelve Cents: A Standoff',
+      'Pump three has not commented. Pump four sided with the customer.',
+    ],
+    [
+      'Man Fights Gas Station Over a Penny; Penny Unavailable for Comment',
+      'Experts say the penny is worth about a penny.',
+    ],
+  ],
+  'park-streaker': [
+    [
+      'Man Found Blessing Ducks; Ducks Decline to Press Charges',
+      'His jeans were recovered from the pond and placed into evidence, wetly.',
+    ],
+    ['Park Incident Ends With Pants', 'Witnesses describe the pants as "a relief".'],
+  ],
+  'hedge-feud': [
+    [
+      'Hedge Halved; Neighbors Still Not Speaking, Now Through Police',
+      'A laminated survey made with a cat laser was entered into the record.',
+    ],
+    [
+      'Park Lane Standoff Ends; Property Line Remains "Vibes-Based"',
+      'Both parties have agreed to disagree, loudly.',
+    ],
+  ],
+  'gamer-welfare': [
+    [
+      'Local Man Found Alive, Online',
+      'His mother in Ohio has asked him to call. He has agreed to "after this match".',
+    ],
+    ['Welfare Check Ends in Vegetable', 'Paramedics report it was his first in three days.'],
+  ],
 };
 
 const MOD_POOLS: Record<string, readonly Item[]> = {

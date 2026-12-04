@@ -9,3 +9,4 @@ export * from './beatSheet';
 export * from './voice';
 export * from './dialogue';
 export * from './personality';
+export * from './generator';

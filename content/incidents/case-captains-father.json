@@ -1,0 +1,265 @@
+{
+  "id": "case-captains-father",
+  "base": "alley-prowler",
+  "mission": 209,
+  "title": "The Captain's Father, the alley behind Main St",
+  "case": {
+    "rank": 8,
+    "slot": 9,
+    "title": "The Captain's Father",
+    "teaser": "A prowler in a headlamp. A car he sold in 1991. A last name you will recognize from your paycheck.",
+    "blurb": "Every night this week someone has tried every car door in the alley behind Main. Tonight the caller got a good look: it's Walter Hindsight, eighty-one, father of your Captain, looking for the sedan he sold in 1991. The Captain does not know. Yet.",
+    "endings": [
+      {
+        "id": "rideHome",
+        "name": "A Ride Home",
+        "text": "You drove Walter home. He told you about the sedan the whole way. The Captain sent a fruit basket and a non-disclosure agreement.",
+        "when": {
+          "cuffed": false,
+          "fled": false,
+          "shotsMax": 0,
+          "officerDown": false
+        }
+      },
+      {
+        "id": "booked",
+        "name": "Booked the Captain's Dad",
+        "text": "You booked Walter Hindsight. Your next assignment is parking enforcement at the airport. Long-term lot.",
+        "when": {
+          "cuffed": true,
+          "shotsMax": 0
+        }
+      },
+      {
+        "id": "stillLooking",
+        "name": "Still Looking",
+        "text": "Walter got away down the alley. He is still out there, trying doors, looking for a 1987 sedan. The Captain has been told. The Captain has taken leave. Paid.",
+        "when": {
+          "fled": true
+        }
+      },
+      {
+        "id": "inquiry",
+        "name": "Internal Inquiry",
+        "text": "It went badly, and it was the Captain's father. There will be an inquiry. The inquiry will also be paid leave.",
+        "when": {}
+      }
+    ]
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "03:20 · Night shift"
+      },
+      {
+        "k": "Location",
+        "v": "The alley behind Main St"
+      },
+      {
+        "k": "Caller",
+        "v": "Car owner: same headlamp prowler as every night this week"
+      },
+      {
+        "k": "Subject",
+        "v": "Older male, headlamp, cardigan. Says he's looking for 'the Buick'."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. The Captain is asleep. Let's keep it that way."
+      }
+    ],
+    "caption": "Case file 09: The Captain's Father · The alley behind Main St · December 8, 2026, 03:20"
+  },
+  "roles": {
+    "driver": {
+      "label": "Walter",
+      "temper": "nervous",
+      "look": {
+        "top": 9132587,
+        "hair": 13421772
+      }
+    }
+  },
+  "intents": {
+    "fight": 0.1,
+    "comply": 0.55,
+    "flee": 0.35
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, prowler at {address}. Older male in a headlamp and a cardigan, trying car doors. Says he's looking for his Buick."
+    },
+    {
+      "at": 40,
+      "text": "Unit 12, records show a Walter Hindsight sold a 1987 Buick in 1991. Dispatch would like to note the last name."
+    }
+  ],
+  "lines": {
+    "agit": [
+      "Where's my Buick? It was right here.",
+      "I parked it right here in 1987!",
+      "Young man, do you know who my son is?",
+      "These cars all look the same now. Like jellybeans.",
+      "I've got the key! It's to a Buick!",
+      "My son's a police captain, you know. He never calls.",
+      "The Buick had a tape deck. You'd know it if you saw it.",
+      "I'm not lost. The car is lost."
+    ],
+    "gunOut": ["Good heavens! Put that away!", "I'm eighty-one!", "I'm telling your Captain! He's my son!"],
+    "reach": [
+      "Hold on, my reading glasses.",
+      "Let me find the key. It's on a ring with a rabbit foot.",
+      "Wait, I've got a photo of the Buick."
+    ],
+    "recording": [
+      "Is that one of those phones with the camera?",
+      "Make sure you get the cardigan. My wife knitted it.",
+      "Send that to my son. He never calls."
+    ],
+    "stall": [
+      "I'm not leaving without the Buick.",
+      "I'll wait. It'll turn up. It always turns up.",
+      "Just one more row of cars."
+    ],
+    "refuse": [
+      "You can't search me, I'm a taxpayer since 1962.",
+      "My pockets are private. There's hard candy in there.",
+      "Not without my son present."
+    ],
+    "yelled": [
+      "No need to shout, I've got my hearing aid in. Somewhere.",
+      "Don't you raise your voice at me, I knew your Captain in diapers.",
+      "Goodness. Inside voice."
+    ],
+    "calmOk": [
+      "Alright. Alright. Maybe the Buick's at home.",
+      "Okay, officer. You seem like a nice young person.",
+      "Fine. I'm tired anyway."
+    ],
+    "calmMeh": ["Hmph. Fine.", "I'm calm. I'm just looking for my car.", "Whatever you say, sonny."],
+    "explainOk": [
+      "Sold it? In 1991? ...Oh. I did, didn't I.",
+      "Oh dear. People called you about me?",
+      "Alright. Maybe you could drive me home. In your car. Is it a Buick?"
+    ],
+    "explainNo": [
+      "I never sold the Buick. I'd remember that.",
+      "Nonsense. It's right here somewhere.",
+      "My son would never let me sell the Buick."
+    ]
+  },
+  "civilians": {
+    "clerk": {
+      "say": [
+        "That's him again. Every night this week.",
+        "He's very polite. He apologizes to each car.",
+        "He asked if my car was a Buick. It's a Prius.",
+        "He's got a cardigan. I feel bad calling."
+      ]
+    },
+    "pizza": null
+  },
+  "story": {
+    "known": ["dispatch"],
+    "vars": {
+      "first": ["Walter"],
+      "last": ["Hindsight"],
+      "alias": ["Walt", "Mr. H", "The Buick's owner"],
+      "found": ["a key to a 1987 Buick, hard candy and a photo of the Buick"]
+    },
+    "facts": [
+      {
+        "id": "car",
+        "label": "Which car is his",
+        "truth": "the Buick. I sold it in 1991, didn't I",
+        "lie": ["the Buick. It's right here"],
+        "lieOdds": {
+          "fight": 0.4,
+          "comply": 0.2,
+          "flee": 0.5
+        },
+        "evidence": {
+          "dispatch": "records say he sold the Buick in 1991"
+        },
+        "callout": "Walter, records say you sold the Buick in 1991.",
+        "confess": ["...{truth}.", "Oh. {truth}. I miss it."]
+      },
+      {
+        "id": "bag",
+        "label": "In his pockets",
+        "truth": "the old key, some candy, a photo",
+        "lie": ["nothing"],
+        "lieOdds": {
+          "fight": 0.4,
+          "comply": 0.2,
+          "flee": 0.4
+        },
+        "evidence": {
+          "search": "Pockets: {found}"
+        },
+        "callout": "Walter, what's in the pockets?",
+        "confess": ["{truth}. Want a candy?"]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": ["{alias}"],
+        "lieOdds": {
+          "fight": 0.3,
+          "comply": 0.1,
+          "flee": 0.5
+        },
+        "evidence": {
+          "license": "{first} {last}"
+        },
+        "callout": "Your ID says {truth}. Hindsight. Like the Captain.",
+        "confess": ["{truth}. Yes. Like my son. Don't tell him."]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "car",
+        "label": "Which car is yours?",
+        "text": "Which one of these is your car, sir?",
+        "fact": "car",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. Somewhere."],
+        "opens": ["bag"]
+      },
+      {
+        "id": "bag",
+        "label": "What's in your pockets?",
+        "text": "What have you got in your pockets?",
+        "fact": "bag",
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID, sir?",
+        "truth": ["Here. It's expired. So am I, nearly.", "Here you go."],
+        "lie": ["It's in the Buick."],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name, sir?",
+        "fact": "name",
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
+      }
+    ],
+    "witnesses": {
+      "clerk": [
+        "It's the same older man every night. He tries each door and says sorry. He keeps asking about a Buick."
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 8th, at approximately 3:20 a.m., an officer responded to a report of a prowler in the alley behind Main Street. The subject was later identified as a relative of department command staff. The following video was captured by the officer's body-worn camera."
+}

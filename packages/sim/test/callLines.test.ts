@@ -1,13 +1,9 @@
-import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { IncidentSchema } from '@ci/shared';
 import type { World } from '../src/index';
 import { LINES, linesOf, type LineSet } from '../src/driver/lines';
+import { ALL_INCIDENTS } from './content';
 
-const dir = new URL('../../../content/incidents/', import.meta.url);
-const incidents = readdirSync(dir)
-  .filter((f) => f.endsWith('.json'))
-  .map((f) => IncidentSchema.parse(JSON.parse(readFileSync(new URL(f, dir), 'utf8'))))
+const incidents = ALL_INCIDENTS
   // The ride-along tutorial is a scripted copy of the traffic stop with an honest driver.
   .filter((i) => !i.tutorial);
 const others = incidents.filter((i) => i.id !== 'traffic-stop');

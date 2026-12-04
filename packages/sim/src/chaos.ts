@@ -10,6 +10,7 @@ import { toRecording } from './recorder';
 import { computeReview, type Review } from './review';
 import { createRng, type Rng } from './rng';
 import { createShift, shiftWorld, stepShift, type Shift } from './shift';
+import { findPath } from './nav';
 import { mainSuspect } from './suspects';
 import { DT, type DriverMode, type PlayerInput, type World } from './types';
 import { createWorld, emptyInput, isFinished, stateHash, step } from './world';
@@ -49,9 +50,9 @@ const GRADES = ['S', 'A', 'B', 'C', 'D', 'F'];
 const COMMAND_IDS = Object.keys(COMMANDS) as (keyof typeof COMMANDS)[];
 
 /**
- * A restless rookie: walks toward the suspect or off somewhere, looks around, shouts random
- * commands, now and then draws, fires, tases, kicks doors, gives aid and tries to clear the call.
- * Its own random stream (from the seed) makes a run repeatable.
+ * A restless rookie: walks toward the suspect (around walls, kicking in a door that won't open) or
+ * off somewhere, looks around, shouts random commands, now and then draws, fires, tases, gives aid
+ * and tries to clear the call. Its own random stream (from the seed) makes a run repeatable.
  */
 export function chaosBot(seed: number): (world: World, i: number) => PlayerInput {
   const rng = createRng((seed ^ 0x5eed_c4a0) >>> 0);
@@ -60,6 +61,11 @@ export function chaosBot(seed: number): (world: World, i: number) => PlayerInput
   let wander = { x: 0, z: -1 };
   let weapon: 1 | 2 | 3 = 1;
   let aiming = false;
+  /** The way to the suspect, around walls (looked up again every second), and how long it's been stuck. */
+  let path: { x: number; z: number }[] = [];
+  let pathLeft = 0;
+  let last = { x: 0, z: 0 };
+  let stuck = 0;
   return (world, i) => {
     const o = world.officers[i] ?? world.officer;
     const base = emptyInput(world, i);
@@ -76,15 +82,29 @@ export function chaosBot(seed: number): (world: World, i: number) => PlayerInput
     const dx = s.pos.x - o.pos.x;
     const dz = s.pos.z - o.pos.z;
     const dist = Math.hypot(dx, dz);
-    // Facing: at the suspect most of the time, with a wobble; the bot "walks forward" in its facing.
+    pathLeft -= DT;
+    if (pathLeft <= 0) {
+      pathLeft = 1;
+      path = dist > 3 ? (findPath(world.level, o.pos, s.pos) ?? []) : [];
+    }
+    while (path.length > 1 && Math.hypot(path[0]!.x - o.pos.x, path[0]!.z - o.pos.z) < 0.6) path.shift();
+    const moved = Math.hypot(o.pos.x - last.x, o.pos.z - last.z);
+    last = { x: o.pos.x, z: o.pos.z };
+    stuck = mode === 'approach' && dist > 2 && moved < 0.01 ? stuck + DT : 0;
+    // Facing: the next turn on the way to the suspect (or the suspect, when in sight) most of the
+    // time, with a wobble; the bot "walks forward" in its facing.
+    const next = path[0] ?? s.pos;
+    const ax = next.x - o.pos.x;
+    const az = next.z - o.pos.z;
     const faceSuspect = mode !== 'wander' || rng.next() < 0.2;
     const yaw = faceSuspect
-      ? Math.atan2(-dx, -dz) + rng.range(-0.25, 0.25)
+      ? Math.atan2(-ax, -az) + rng.range(-0.25, 0.25)
       : Math.atan2(-wander.x, -wander.z);
     const forward = mode === 'stand' || (mode === 'approach' && dist < 1.6) ? 0 : 1;
     const input: PlayerInput = {
       ...base,
-      move: { x: rng.next() < 0.1 ? rng.range(-1, 1) : 0, z: -forward },
+      // +z is forward (see player.ts).
+      move: { x: rng.next() < 0.1 ? rng.range(-1, 1) : 0, z: forward },
       yaw,
       pitch: Math.atan2(1.25 - 1.38, Math.max(dist, 0.5)) + rng.range(-0.1, 0.1),
       sprint: mode === 'approach' && dist > 12 && rng.next() < 0.5,
@@ -94,11 +114,11 @@ export function chaosBot(seed: number): (world: World, i: number) => PlayerInput
       weapon,
       reload: rng.next() < 0.003,
       flashlightToggle: rng.next() < 0.003,
-      interact: rng.next() < 0.05,
+      interact: rng.next() < 0.05 || (stuck > 0.8 && rng.next() < 0.2),
       aid: dist < 2 && rng.next() < 0.03,
       clear: world.t > 45 && rng.next() < 0.01,
       peek: rng.next() < 0.004,
-      kick: rng.next() < 0.002,
+      kick: rng.next() < 0.002 || (stuck > 2 && rng.next() < 0.1),
       lean: rng.next() < 0.02 ? rng.pick([-1, 1]) : 0,
       answer: rng.next() < 0.02,
     };

@@ -1,0 +1,206 @@
+{
+  "id": "case-pump-three",
+  "base": "pump-dispute",
+  "mission": 208,
+  "title": "Pump Three Must Answer, Shell Station",
+  "case": {
+    "rank": 7,
+    "slot": 8,
+    "title": "Pump Three Must Answer",
+    "teaser": "One man, one penny, one pump. He has been building this case for nine years.",
+    "blurb": "Ron Haskins says pump three at the Shell has shorted him one cent per fill-up since 2017. He has kept every receipt. He has a binder. He has chained himself to pump three and will not leave until it 'answers for its crimes'.",
+    "endings": [
+      {
+        "id": "justice",
+        "name": "Justice, Partially",
+        "text": "The station refunded Ron one dollar and eighty-three cents, the total of nine years. He framed the receipt. Pump three remains in service, under a cloud.",
+        "when": {
+          "cuffed": false,
+          "fled": false,
+          "shotsMax": 0,
+          "officerDown": false
+        }
+      },
+      {
+        "id": "binder",
+        "name": "The Binder Goes to Court",
+        "text": "Ron was booked with his binder. He has filed a counter-suit against the pump. The pump has retained counsel.",
+        "when": {
+          "cuffed": true,
+          "shotsMax": 0
+        }
+      },
+      {
+        "id": "penniless",
+        "name": "Penniless",
+        "text": "Ron fled into the night, leaving only the binder. It is now the most organized evidence in department history.",
+        "when": {
+          "fled": true
+        }
+      },
+      {
+        "id": "pumpWins",
+        "name": "The Pump Wins",
+        "text": "Things escalated well past four dollars. Pump three has been named Employee of the Month.",
+        "when": {}
+      }
+    ]
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "17:15 · Rush hour"
+      },
+      {
+        "k": "Location",
+        "v": "Shell Station, 4100 Main St, pump three"
+      },
+      {
+        "k": "Caller",
+        "v": "Clerk: a man has chained himself to pump three with a bike lock"
+      },
+      {
+        "k": "Subject",
+        "v": "Ron Haskins. Nine years of receipts. One binder. One cent per fill-up."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is two minutes out."
+      }
+    ],
+    "caption": "Case file 08: Pump Three Must Answer · Shell Station · December 7, 2026, 17:15"
+  },
+  "roles": {
+    "driver": {
+      "label": "Ron",
+      "temper": "nervous"
+    }
+  },
+  "intents": {
+    "fight": 0.15,
+    "comply": 0.5,
+    "flee": 0.35
+  },
+  "dispatch": [
+    {
+      "at": 1,
+      "text": "Unit 12, respond to {address}. A man has chained himself to pump three with a bike lock. He says the pump owes him a dollar eighty-three."
+    },
+    {
+      "at": 40,
+      "text": "Unit 12, the clerk says he is now reading receipts aloud. From 2017."
+    }
+  ],
+  "civilians": {
+    "clerk": {
+      "name": "Station Manager",
+      "say": [
+        "Nine years. He's been in every week for nine years. Same pump.",
+        "Corporate says the pump is 'within tolerance'. I don't know what that means.",
+        "I'll give him the dollar eighty-three. Out of my own pocket. Please.",
+        "He named the pump. He calls it 'the defendant'."
+      ]
+    }
+  },
+  "story": {
+    "vars": {
+      "first": ["Ron"],
+      "last": ["Haskins"],
+      "alias": ["Plaintiff", "The Penny Avenger", "A Concerned Customer"],
+      "owed": ["one dollar and eighty-three cents. Over nine years. With interest it's two dollars"]
+    },
+    "facts": [
+      {
+        "id": "owed",
+        "label": "How much",
+        "truth": "{owed}",
+        "lie": ["it's not about the money"],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.3,
+          "flee": 0.5
+        },
+        "evidence": {
+          "witness": "the manager says Ron's binder adds up to $1.83"
+        },
+        "callout": "Your binder says a dollar eighty-three, Ron.",
+        "confess": ["{truth}.", "Okay. It's {truth}. And the principle."]
+      },
+      {
+        "id": "lock",
+        "label": "The bike lock",
+        "truth": "I've got the key. It's in my shoe",
+        "lie": ["I swallowed the key. For justice"],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.8
+        },
+        "evidence": {
+          "witness": "the manager saw him put the key in his shoe"
+        },
+        "callout": "The manager saw the key go in your shoe, Ron.",
+        "confess": ["Fine. {truth}.", "{truth}. Left shoe."]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": ["{alias}"],
+        "lieOdds": {
+          "fight": 0.4,
+          "comply": 0.2,
+          "flee": 0.6
+        },
+        "evidence": {
+          "license": "{first} {last}"
+        },
+        "callout": "Your license says {truth}.",
+        "confess": ["{truth}. Plaintiff."]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "owed",
+        "label": "How much?",
+        "text": "How much does the pump owe you, Ron?",
+        "fact": "owed",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. It's about respect."],
+        "opens": ["lock"]
+      },
+      {
+        "id": "lock",
+        "label": "Where's the key?",
+        "text": "Where's the key to that lock?",
+        "fact": "lock",
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Can I see some ID?",
+        "truth": ["Here. And my receipts.", "Here. Laminated."],
+        "lie": ["It's in the binder. Somewhere."],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
+      }
+    ],
+    "witnesses": {
+      "clerk": [
+        "He's owed a dollar eighty-three. He chained himself to pump three and put the key in his shoe."
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 7th, at approximately 5:15 p.m., an officer responded to the Shell station on Main Street, where a customer had chained himself to a fuel pump over a nine-year billing dispute. The following video was captured by the officer's body-worn camera."
+}

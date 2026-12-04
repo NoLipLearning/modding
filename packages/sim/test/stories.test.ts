@@ -1,6 +1,5 @@
-import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { IncidentSchema, loadLevel, type Intent } from '@ci/shared';
+import { loadLevel, type Intent } from '@ci/shared';
 import neighborhoodJson from '../../../content/levels/neighborhood.json';
 import { createWorld, emptyInput, step, type Driver, type World } from '../src/index';
 import { questionsFor, rollStory, storyText } from '../src/dialogue/story';
@@ -8,13 +7,11 @@ import { callOuts } from '../src/dialogue/talk';
 import { quickLines } from '../src/menu';
 import { run } from './helpers';
 import { callLooks } from '../src/looks';
+import { ALL_INCIDENTS } from './content';
 
 /** Every call's story (docs/dialogue.md): data that holds together, and witnesses that can be asked. */
 
-const dir = new URL('../../../content/incidents/', import.meta.url);
-const incidents = readdirSync(dir)
-  .filter((f) => f.endsWith('.json'))
-  .map((f) => IncidentSchema.parse(JSON.parse(readFileSync(new URL(f, dir), 'utf8'))))
+const incidents = ALL_INCIDENTS
   // The ride-along tutorial is a scripted copy of the traffic stop with an honest driver.
   .filter((i) => !i.tutorial);
 const withStory = incidents.filter((i) => i.story);
@@ -22,11 +19,11 @@ const INTENTS: Intent[] = ['fight', 'comply', 'flee'];
 
 describe('call stories', () => {
   test('every call with someone to talk to has a story', () => {
-    // The welfare check's resident is on the floor the whole call: nothing to ask him.
+    // The welfare check's resident is on the floor the whole call (and in calls built on it): nothing to ask him.
     expect(withStory.map((i) => i.id).sort()).toEqual(
       incidents
+        .filter((i) => i.id !== 'welfare-check' && i.from !== 'welfare-check' && i.id !== 'case-the-will')
         .map((i) => i.id)
-        .filter((id) => id !== 'welfare-check' && id !== 'case-the-will')
         .sort(),
     );
   });

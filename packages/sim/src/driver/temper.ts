@@ -1,4 +1,4 @@
-import { clamp, type Intent, type Temper } from '@ci/shared';
+import { callKey, clamp, type Intent, type Temper } from '@ci/shared';
 import { createRng } from '../rng';
 import { DT, type Driver, type World } from '../types';
 
@@ -72,7 +72,7 @@ function withDice<T>(d: Driver, fn: (rng: Dice) => T): T {
 function drunkWeight(world: World, d: Driver, base: number): number {
   const story = d.story?.vars.drunk;
   if (story) return story === 'yes' ? 1e6 : 0;
-  if (world.incident.id === 'bar-fight') return base * 4;
+  if (callKey(world.incident) === 'bar-fight') return base * 4;
   return base;
 }
 

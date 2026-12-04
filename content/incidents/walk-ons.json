@@ -1,0 +1,109 @@
+{
+  "walkOns": [
+    {
+      "id": "delivery",
+      "name": "Delivery Driver",
+      "odds": { "calm": 0.6, "film": 0.4 },
+      "asHappened": "calm",
+      "chance": 0.06,
+      "gag": "A food delivery driver walks into the scene looking for an address.",
+      "say": [
+        "Is this 220 Main? I've got a pad thai for 'Big Daddy'.",
+        "Can one of you sign for this? It's a burrito.",
+        "The app says I'm already here. The app is wrong a lot.",
+        "If I'm late, I get a sad face. A real one, from my manager.",
+        "Do you know a 'Big Daddy'? Not you. Okay, maybe you."
+      ]
+    },
+    {
+      "id": "podcaster",
+      "name": "Podcaster",
+      "odds": { "film": 0.8, "refuse": 0.2 },
+      "asHappened": "film",
+      "chance": 0.06,
+      "gag": "A true crime podcaster starts narrating the call into a microphone.",
+      "say": [
+        "Episode forty-one. The officer approaches. The tension is... palpable.",
+        "Sponsored by a mattress. The officer is not sponsored. Yet.",
+        "Could you repeat that, but slower, and with more mystery?",
+        "This is going to be a six-part series. You're in part four.",
+        "I'm not a reporter. I'm a storyteller. With ads."
+      ]
+    },
+    {
+      "id": "appMom",
+      "name": "Neighborhood App Mom",
+      "odds": { "film": 0.6, "refuse": 0.4 },
+      "asHappened": "film",
+      "chance": 0.06,
+      "gag": "A neighbor shows up to post the call on the neighborhood app.",
+      "say": [
+        "I'm posting this. 'Suspicious activity, possibly police.'",
+        "Forty-two comments already. Somebody thinks it's a coyote.",
+        "Is it okay if I tag you? I'll tag you.",
+        "I've reported this street eleven times. Mostly for vibes.",
+        "Can you confirm it's not a coyote? For the thread."
+      ]
+    },
+    {
+      "id": "sovereign",
+      "name": "Sovereign Bystander",
+      "odds": { "refuse": 0.8, "film": 0.2 },
+      "asHappened": "refuse",
+      "chance": 0.05,
+      "gag": "A bystander announces he does not consent to the sidewalk.",
+      "say": [
+        "I do not consent to this sidewalk.",
+        "I'm not standing here, I'm traveling. Very slowly.",
+        "Am I being detained? I'm not? I'd like to be asked anyway.",
+        "My name is spelled in all capitals. Legally that's a different me.",
+        "I'm just a witness. A sovereign witness."
+      ]
+    },
+    {
+      "id": "detector",
+      "name": "Metal Detector Guy",
+      "odds": { "calm": 0.7, "freeze": 0.3 },
+      "asHappened": "calm",
+      "chance": 0.05,
+      "gag": "A man with a metal detector sweeps right through the scene.",
+      "say": [
+        "Don't mind me. It's beeping near you. Probably your badge.",
+        "Found a quarter. Carry on.",
+        "This is the best spot in town. Lot of dropped keys around police.",
+        "I'm looking for my wedding ring. Different marriage.",
+        "Beep. Beep. Okay, that was me. Sorry."
+      ]
+    },
+    {
+      "id": "candidate",
+      "name": "Council Candidate",
+      "odds": { "refuse": 0.5, "calm": 0.5 },
+      "asHappened": "calm",
+      "chance": 0.05,
+      "gag": "A city council candidate turns up to shake hands at the scene.",
+      "say": [
+        "Doug Pemberton, city council. Doug supports police. Doug supports whatever you support.",
+        "Mind if I get a photo? Just me, near you, looking concerned.",
+        "If elected, I'll make sure this never happens. Whatever this is.",
+        "Can I count on your vote? Your bodycam's vote?",
+        "I'm tough on crime. I'm also soft on crime. Depends on the room."
+      ]
+    },
+    {
+      "id": "tourist",
+      "name": "Tourist",
+      "odds": { "freeze": 0.4, "film": 0.6 },
+      "asHappened": "film",
+      "chance": 0.05,
+      "gag": "A lost tourist asks for directions in the middle of the call.",
+      "say": [
+        "Excuse me, is this the famous street? From the show?",
+        "Can I get a photo with you? Arrest pose? No?",
+        "Which way to the waterfront? There is a waterfront? No?",
+        "In my country, the police also do this. Similar, but with hats.",
+        "Is this a tour? Do I pay at the end?"
+      ]
+    }
+  ]
+}

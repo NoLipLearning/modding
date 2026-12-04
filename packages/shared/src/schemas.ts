@@ -454,6 +454,10 @@ export type TutorialStep = z.infer<typeof TutorialStepSchema>;
 
 export const IncidentSchema = z.object({
   id: z.string(),
+  /** Set by the call generator: the call this one was built from (see generator.ts). */
+  from: z.string().optional(),
+  /** false keeps the shared walk-on bystanders off this call. */
+  walkOns: z.boolean().optional(),
   title: z.string(),
   /** Order on the mission select (Mission 01, 02...). */
   mission: z.number().int().positive(),
