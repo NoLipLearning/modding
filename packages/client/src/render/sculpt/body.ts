@@ -4,6 +4,7 @@ import { BODY_SCALE, type JointName } from '@ci/sim';
 import { SEGMENTS, SEGMENT_BY_NAME, out, type SegmentDef, type SegmentName, type Variant } from './anatomy';
 import { allocGrid, meshGrid, type Grid, type MeshData } from './mesher';
 import { buildPalette, SLOT_COUNT, type SculptColors } from './palette';
+import type { Build } from '@ci/shared';
 import { carveGrid, probeGrid, soakColors, SOAK_SECONDS, type Soak } from './carve';
 
 export type SculptQuality = 'high' | 'low';
@@ -175,6 +176,13 @@ function paint(color: Float32Array, slots: Float32Array, palette: Float32Array):
   }
 }
 
+/** Outfits with long sleeves, the belly each build gets, and how wide its torso is drawn (plan C8). */
+const LONG_SLEEVES = new Set(['hoodie', 'suit', 'cardigan', 'robe', 'jogger']);
+const BELLY: Record<Build, 0 | 1 | 2> = { slim: 0, average: 1, heavy: 2, stocky: 1 };
+export const BUILD_WIDTH: Record<Build, number> = { slim: 0.9, average: 1, heavy: 1.06, stocky: 1.12 };
+/** The segments a build widens. */
+const WIDENED = new Set<SegmentName>(['spine', 'hips']);
+
 /** Same seed logic as the old blocky details: one look always gets the same hair and beard. */
 export function lookSeed(c: SculptColors): number {
   let h = 2166136261;
@@ -190,14 +198,22 @@ export function variantFor(c: SculptColors): Variant {
     ? pick(['buzz', 'buzz', 'short', 'cap', 'cap'] as const, 5)
     : pick(['short', 'long', 'buzz', 'cap', 'bald', 'bun', 'curly', 'short'] as const, 2);
   const beard = !officer && (seed >> 3) % 3 === 0 && hair !== 'cap';
+  const outfit = c.outfit ?? 'tee';
   return {
     vest: officer,
-    longSleeves: officer,
-    hair,
+    longSleeves: officer || LONG_SLEEVES.has(outfit),
+    // A worn hat sits on real hair, not on the sculpted cap.
+    hair: c.hat && hair === 'cap' ? 'short' : hair,
     beard,
     stache: !beard && (seed >> 7) % (officer ? 3 : 6) === 0,
-    belly: pick([0, 1, 1, 2] as const, 9),
-    shirt: officer ? 0 : pick([0, 0, 1, 2] as const, 11),
+    belly: c.build ? BELLY[c.build] : pick([0, 1, 1, 2] as const, 9),
+    shirt: officer
+      ? 0
+      : outfit === 'hoodie' || outfit === 'jogger'
+        ? 2
+        : outfit === 'tee'
+          ? pick([0, 0, 1, 2] as const, 11)
+          : 0,
   };
 }
 
@@ -206,6 +222,7 @@ export function createSculptBody(
   pivots: Partial<Record<PivotName, THREE.Object3D>>,
 ): SculptBody {
   const variant = variantFor(c);
+  const width = BUILD_WIDTH[c.build ?? 'average'];
   const q = quality;
   const palette = buildPalette(c);
   const parts = new Map<SegmentName, Part>();
@@ -223,6 +240,7 @@ export function createSculptBody(
     base.setAttribute('color', baseColor);
     base.boundingSphere = built.sphere.clone();
     const mesh = new THREE.Mesh(base, sharedMaterial());
+    if (WIDENED.has(seg.name)) mesh.scale.set(width, 1, width);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     pivot.add(mesh);
@@ -304,9 +322,12 @@ export function createSculptBody(
         stain(p);
       }
     },
-    carve(pivot, local, radius, seed) {
+    carve(pivot, at, radius, seed) {
       const p = parts.get(segmentOf(pivot));
       if (!p) return;
+      // A widened segment's mesh is scaled: dig where the hit is in the mesh's own space.
+      const sx = p.mesh.scale.x;
+      const local = sx === 1 ? at : { x: at.x / sx, y: at.y, z: at.z / sx };
       if (!p.grid) {
         const g = p.built.grid;
         p.grid = { ...g, d: g.d.slice(), slot: g.slot.slice() };
@@ -329,7 +350,16 @@ export function createSculptBody(
     probe(pivot, from, dir, maxDist) {
       const p = parts.get(segmentOf(pivot));
       if (!p) return { enter: null, exit: null };
-      return probeGrid(p.grid ?? p.built.grid, from, dir, maxDist);
+      const sx = p.mesh.scale.x;
+      if (sx === 1) return probeGrid(p.grid ?? p.built.grid, from, dir, maxDist);
+      const r = probeGrid(
+        p.grid ?? p.built.grid,
+        { x: from.x / sx, y: from.y, z: from.z / sx },
+        { x: dir.x / sx, y: dir.y, z: dir.z / sx },
+        maxDist,
+      );
+      for (const v of [r.enter, r.exit]) v?.set(v.x * sx, v.y, v.z * sx);
+      return r;
     },
     heal() {
       for (const p of parts.values()) {

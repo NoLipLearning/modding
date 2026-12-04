@@ -1,10 +1,13 @@
 import { createMateTools, type MateTools } from './worldTools';
 import { buildItem } from './itemModels';
 import * as THREE from 'three';
+import type { Build, Hat, Outfit } from '@ci/shared';
 import { BODY_SCALE, type Joint, type JointName, type Skeleton } from '@ci/sim';
 import type { CharacterRig } from './character';
 import { addHumanDetail } from './humanDetail';
 import { createSculptBody } from './sculpt';
+import { variantFor } from './sculpt/body';
+import { addWear, type Wear } from './outfitKit';
 import { createLife, type LifeInput } from './life';
 
 export type HumanColors = {
@@ -14,6 +17,11 @@ export type HumanColors = {
   hair: number;
   vest?: boolean;
   gloves?: boolean;
+  /** What they wear (plan C8; see `@ci/shared` outfits). */
+  outfit?: Outfit;
+  build?: Build;
+  hat?: Hat;
+  glasses?: boolean;
 };
 export type HumanView = {
   root: THREE.Group;
@@ -54,8 +62,13 @@ export type HumanView = {
     dir: THREE.Vector3Like,
     maxDist: number,
   ): { enter: THREE.Vector3 | null; exit: THREE.Vector3 | null };
-  /** Mends every wound: the pristine shared geometry comes back. */
+  /** Mends every wound: the pristine shared geometry comes back (and anything knocked off goes back on). */
   heal(): void;
+  /**
+   * Knocks the hat (and on a hard hit the glasses) off at time `t`, flying along (`dx`, `dz`).
+   * Plan C8: they tumble to the ground on their own and stay there until the body is re-dressed.
+   */
+  knockOff(t: number, dx: number, dz: number, what?: 'hat' | 'glasses' | 'all'): boolean;
   /** False while a skinned character is on show (wounds then ride as decals instead). */
   sculptShown(): boolean;
   /** Limbs a close shotgun blast took off (the sim's `Driver.lost`): the part goes and a stump shows. */
@@ -151,18 +164,26 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     hipR: RL.hip,
     kneeR: RL.knee,
   };
-  const sculpt = createSculptBody(c, pivots);
+  let sculpt = createSculptBody(c, pivots);
   meshes.push(...sculpt.meshes);
-  meshes.push(
-    ...addHumanDetail(c, {
-      hips,
-      spine,
-      neck,
-      hands: [L.hand, R.hand],
-      shoulders: [L.sh, R.sh],
-      knees: [LL.knee, RL.knee],
-    }),
-  );
+  const mounts = {
+    hips,
+    spine,
+    neck,
+    hands: [L.hand, R.hand],
+    shoulders: [L.sh, R.sh],
+    knees: [LL.knee, RL.knee],
+  };
+  meshes.push(...addHumanDetail(c, mounts));
+  let wear: Wear = addWear(c, mounts);
+  meshes.push(...wear.meshes);
+  /** What decides the sculpted shape and the add-ons: when it changes, they are rebuilt. */
+  const shapeKey = (x: HumanColors) => JSON.stringify(variantFor(x)) + (x.build ?? '');
+  const wearKey = (x: HumanColors) => `${x.outfit}|${x.build}|${x.hat}|${x.glasses}|${x.top}`;
+  let shape = shapeKey(c);
+  let wearing = wearKey(c);
+  /** Hats and glasses in the air or on the ground, with their motion. */
+  const flying: { obj: THREE.Object3D; v: THREE.Vector3; spin: THREE.Vector3; last: number }[] = [];
 
   const bodyMeshes = meshes.slice();
   const gun = group(R.hand, 0, 0, 0);
@@ -246,7 +267,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
 
   return {
     root,
-    head: sculpt.head,
+    get head() {
+      return sculpt.head;
+    },
     gun,
     tools,
     knife,
@@ -264,6 +287,14 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     },
     heal() {
       sculpt.heal();
+      for (const item of wear.loose)
+        if (item.obj.parent !== item.home) {
+          item.home.add(item.obj);
+          item.obj.position.set(0, 0, 0);
+          item.obj.rotation.set(0, 0, 0);
+          item.obj.scale.set(1, 1, 1);
+        }
+      flying.length = 0;
     },
     sculptShown() {
       return !(character && wantCharacter);
@@ -285,8 +316,61 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       showCharacter();
     },
     setLook(look) {
-      colors = { ...colors, ...look };
-      sculpt.setLook(colors);
+      // Wear fields left out mean none (a look without them is a plain tee on an average build).
+      colors = {
+        ...colors,
+        outfit: undefined,
+        build: undefined,
+        hat: undefined,
+        glasses: undefined,
+        ...look,
+      };
+      const nextShape = shapeKey(colors);
+      const nextWear = wearKey(colors);
+      const shown = bodyMeshes.length ? bodyMeshes[0]!.visible : true;
+      if (nextShape !== shape) {
+        // A new build or hair: the sculpted body is rebuilt (its shapes are cached per variant).
+        for (const m of sculpt.meshes) {
+          m.removeFromParent();
+          bodyMeshes.splice(bodyMeshes.indexOf(m), 1);
+        }
+        sculpt = createSculptBody(colors, pivots);
+        for (const m of sculpt.meshes) m.visible = shown;
+        bodyMeshes.push(...sculpt.meshes);
+        shape = nextShape;
+      } else sculpt.setLook(colors);
+      if (nextWear !== wearing || flying.length) {
+        for (const m of wear.meshes) {
+          m.removeFromParent();
+          const i = bodyMeshes.indexOf(m);
+          if (i >= 0) bodyMeshes.splice(i, 1);
+        }
+        for (const l of wear.loose) l.obj.removeFromParent();
+        flying.length = 0;
+        wear = addWear(colors, mounts);
+        for (const m of wear.meshes) m.visible = shown;
+        bodyMeshes.push(...wear.meshes);
+        wearing = nextWear;
+      }
+    },
+    knockOff(t, dx, dz, what = 'hat') {
+      let any = false;
+      const l = Math.hypot(dx, dz) || 1;
+      for (const item of wear.loose) {
+        if (item.obj.parent !== item.home || (what !== 'all' && item.what !== what)) continue;
+        const scene = root.parent;
+        if (!scene) continue;
+        scene.attach(item.obj); // keeps where it is in the world
+        const kick = item.what === 'hat' ? 2.6 : 1.6;
+        flying.push({
+          obj: item.obj,
+          v: new THREE.Vector3((dx / l) * kick, 2.2, (dz / l) * kick),
+          spin: new THREE.Vector3(6 * Math.sign(dz || 1), 3, -5 * Math.sign(dx || 1)),
+          last: t,
+        });
+        any = true;
+      }
+      return any;
     },
     useCharacter(on) {
       wantCharacter = on;
@@ -301,6 +385,22 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
           stump.quaternion.copy(pv.quaternion);
         }
       sculpt.update(t);
+      for (const f of flying) {
+        const dt = Math.min(Math.max(t - f.last, 0), 0.1);
+        f.last = t;
+        if (!dt || f.obj.position.y <= 0.03) continue;
+        f.v.y -= 9.8 * dt;
+        f.obj.position.addScaledVector(f.v, dt);
+        f.obj.rotation.x += f.spin.x * dt;
+        f.obj.rotation.y += f.spin.y * dt;
+        f.obj.rotation.z += f.spin.z * dt;
+        if (f.obj.position.y <= 0.03) {
+          // Landed: flat on the ground, where it fell.
+          f.obj.position.y = 0.03;
+          f.obj.rotation.x = Math.round(f.obj.rotation.x / Math.PI) * Math.PI;
+          f.obj.rotation.z = 0;
+        }
+      }
       if (character && wantCharacter) character.update(t, ragdoll, lastPose);
     },
     applySkeleton(skel) {

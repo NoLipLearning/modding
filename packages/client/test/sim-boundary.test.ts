@@ -60,6 +60,7 @@ const ALLOWED = new Set([
   'seemsNote',
   'contradicted',
   'callLooks',
+  'rollLook',
   'lightSkin',
   'walkerIndex',
   // Read-only: a teammate's or the backup officer's call sign.

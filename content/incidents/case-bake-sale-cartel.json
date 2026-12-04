@@ -76,7 +76,10 @@
     "driver": {
       "label": "Delphine",
       "temper": "calm",
-      "escapeRadio": "Unit 12, copy, Delphine Moss left the lawn with the cash box. She is believed to be heading for the next bake sale."
+      "escapeRadio": "Unit 12, copy, Delphine Moss left the lawn with the cash box. She is believed to be heading for the next bake sale.",
+      "look": {
+        "outfit": "apron"
+      }
     }
   },
   "intents": {

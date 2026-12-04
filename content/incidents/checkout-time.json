@@ -33,7 +33,7 @@
       "label": "Guest in room 2",
       "fleeTo": "backYard",
       "escapeRadio": "Unit 12, copy, he left room 2 in a towel and the ice bucket. Units are checking the vending machines.",
-      "look": { "top": 15132390 }
+      "look": { "top": 15132390, "outfit": "robe" }
     }
   },
   "intents": { "fight": 0.15, "comply": 0.6, "flee": 0.25 },

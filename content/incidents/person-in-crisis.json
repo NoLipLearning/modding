@@ -57,6 +57,7 @@
   },
   "roles": {
     "driver": {
+      "look": { "outfit": "hoodie" },
       "exitAfter": [
         0,
         0
