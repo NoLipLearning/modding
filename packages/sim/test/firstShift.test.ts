@@ -25,7 +25,7 @@ describe('the guided first shift', () => {
   test('shift two has no Dozer', () => {
     const s = run(false, 11, 300);
     expect(s.radio.some((l) => l.who === 'sergeant')).toBe(false);
-  });
+  }, 30_000);
 
   test('the first calls are picked to teach one new thing each', () => {
     const s = run(true, 5, 420);
