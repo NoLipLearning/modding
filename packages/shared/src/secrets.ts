@@ -17,6 +17,15 @@ export type TownSecret = {
   r?: number;
   /** In the town now. */
   built: boolean;
+  /**
+   * For a `do` secret, what sets it off (the sim checks it, so co-op players both see it):
+   * `use` presses the use key there facing it (`presses` times in a row), `stand` waits there
+   * `secs`, `light` holds the flashlight on it from within `r` for `secs`.
+   */
+  trigger?: { kind: 'use' | 'stand' | 'light'; secs?: number; presses?: number };
+  /** What answers (a name for the caption) and what it says; one line per press for `presses`. */
+  who?: string;
+  lines?: string[];
 };
 
 const look = (n: number, id: string, name: string, x: number, z: number, r = 9): TownSecret => ({
@@ -28,6 +37,17 @@ const look = (n: number, id: string, name: string, x: number, z: number, r = 9):
   r,
   built: true,
 });
+const act = (
+  n: number,
+  id: string,
+  name: string,
+  x: number,
+  z: number,
+  r: number,
+  trigger: NonNullable<TownSecret['trigger']>,
+  who: string,
+  lines: string[],
+): TownSecret => ({ id, n, name, how: 'do', at: { x, z }, r, built: true, trigger, who, lines });
 const later = (n: number, id: string, name: string, how: 'look' | 'do' = 'do'): TownSecret => ({
   id,
   n,
@@ -60,17 +80,39 @@ export const TOWN_SECRETS: readonly TownSecret[] = [
   later(21, 'the-cat', 'The cat', 'look'),
   look(22, 'initials', 'Initials', -23.5, 30, 7),
   later(23, 'googly', 'Googly', 'look'),
-  later(24, 'evidence-return', 'Evidence return'),
+  act(24, 'evidence-return', 'Evidence return', 23.5, -88.7, 1.6, { kind: 'use' }, 'EVIDENCE SLOT', [
+    '*tape rewinding* ... *thunk*',
+  ]),
   later(25, 'chiefs-spot', "The Chief's spot"),
   later(26, 'open-for-you', 'Open for you'),
-  later(27, 'crime-scene', 'Sir, this is a crime scene'),
+  act(
+    27,
+    'crime-scene',
+    'Sir, this is a crime scene',
+    26,
+    -40.2,
+    2.2,
+    { kind: 'use', presses: 3 },
+    'DRIVE-THRU',
+    [
+      'Welcome to Burger Warrant, can I take your *static*',
+      'We do not serve police. We do serve police. Which one are you?',
+      'Sir, this is a crime scene.',
+    ],
+  ),
   later(28, 'tube-man-down', 'Tube man down'),
   later(29, 'brownout', 'Brownout'),
-  later(30, 'occupied', 'Occupied'),
+  act(30, 'occupied', 'Occupied', -24.4, 37.1, 1.8, { kind: 'use' }, 'SOMEONE INSIDE', ['Occupied!']),
   later(31, 'unit-13', 'Unit 13'),
-  later(32, 'founders-rest', "Founder's rest"),
-  later(33, 'train', 'Train'),
-  later(34, 'paid-leave-unofficial', 'Paid leave, unofficial'),
+  act(32, 'founders-rest', "Founder's rest", -14, 28, 7, { kind: 'light', secs: 3 }, 'THE FOUNDER', [
+    '*snore*',
+  ]),
+  act(33, 'train', 'Train', -95.5, 0, 6, { kind: 'stand', secs: 60 }, 'TRAIN', [
+    '*HORN, very close* ... no train.',
+  ]),
+  act(34, 'paid-leave-unofficial', 'Paid leave, unofficial', -71.3, -15.4, 1.6, { kind: 'use' }, 'YOU', [
+    'Took a moment.',
+  ]),
   later(35, 'pet-the-cat', 'Pet the cat'),
   later(36, 'the-ducks', 'The ducks'),
 ];

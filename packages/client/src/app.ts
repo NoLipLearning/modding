@@ -1,5 +1,5 @@
 import { buildItemSet } from './render/itemModels';
-import { SHIFT_NAMES, SHIFT_TAGLINES } from '@ci/shared';
+import { SHIFT_NAMES, SHIFT_TAGLINES, TOWN_SECRETS, type SimEvent, type TownSecret } from '@ci/shared';
 import * as THREE from 'three';
 import {
   addOfficer,
@@ -925,15 +925,29 @@ export function createApp(screen: HTMLCanvasElement) {
 
   let lastNow = 0;
   const secretDir = new THREE.Vector3();
-  const secretWatch = createSecretWatch(
-    () => foundSecrets(save),
-    (found) => {
-      save = withSecret(save, found.id);
-      writeSave(save);
-      showSecretToast(found, foundSecrets(save));
-      showCareer();
-    },
-  );
+  const markSecret = (found: TownSecret) => {
+    if (foundSecrets(save).includes(found.id)) return;
+    save = withSecret(save, found.id);
+    writeSave(save);
+    showSecretToast(found, foundSecrets(save));
+    showCareer();
+  };
+  const secretWatch = createSecretWatch(() => foundSecrets(save), markSecret);
+  // The do-something secrets come from the sim as events; only this player's own count.
+  let secretWorld: unknown = null;
+  let secretSeen = 0;
+  function readSecretEvents(w: { events: readonly SimEvent[] }): void {
+    if (w !== secretWorld) {
+      secretWorld = w;
+      secretSeen = 0;
+    }
+    for (; secretSeen < w.events.length; secretSeen++) {
+      const e = w.events[secretSeen]!;
+      if (e.type !== 'secret' || (e.oi ?? 0) !== (play.coop?.me ?? 0)) continue;
+      const s = TOWN_SECRETS.find((x) => x.id === e.id);
+      if (s) markSecret(s);
+    }
+  }
   function frame(dt: number, now: number): void {
     const ms = lastNow ? now - lastNow : FRAME_BUDGET_MS;
     lastNow = now;
@@ -952,6 +966,7 @@ export function createApp(screen: HTMLCanvasElement) {
         cam.getWorldDirection(secretDir);
         secretWatch.update(dt, cam.position.x, cam.position.z, secretDir.x, secretDir.z);
       }
+      if (play.world?.level.id === 'neighborhood') readSecretEvents(play.world);
       if (play.input.paused !== pauseUi.visible) {
         if (play.input.paused) {
           // Nothing of the line being spoken should hang on, or leave the radio turned down.

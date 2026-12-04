@@ -24,3 +24,19 @@ test('looking at a town secret finds it once, and the personnel file counts it',
   // The personnel file lists it by name; the rest stay "???".
   await expect(page.locator('#secretList li.found')).toHaveText(['Regret']);
 });
+
+test('pressing use on the porta-potty finds the "Occupied" secret', async ({ page }) => {
+  await openGame(page);
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    ci.start({ shift: { length: 600 }, seed: 11, driverMode: 'comply' });
+    // Just north of the Millbrook Park porta-potty (-24.4, 37.1), facing it (yaw 0 looks toward -z).
+    const o = ci.world().officer;
+    o.pos.x = -24.4;
+    o.pos.z = 37.5;
+    ci.input({ yaw: 0, interact: true });
+  });
+  await expect(page.locator('#secretToast')).toContainText('Occupied');
+  await page.evaluate(() => window.__ci.input({}));
+  expect(await page.evaluate(() => localStorage.getItem('ci-save-v3') ?? '')).toContain('occupied');
+});

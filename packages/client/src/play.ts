@@ -21,7 +21,7 @@ import type { Coop } from './net/coop';
 import { createVoiceCommands, type Heard } from './voiceCommands';
 import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
-import { surfaceAt, wrapAngle, type SimEvent, type Vec3 } from '@ci/shared';
+import { surfaceAt, TOWN_SECRETS, wrapAngle, type SimEvent, type Vec3 } from '@ci/shared';
 import { createFixedLoop } from './loop';
 import { W, H } from './render/renderer';
 import { createCameraRig } from './camera/rig';
@@ -230,11 +230,53 @@ export function createPlay(d: PlayDeps) {
       case 'reload':
       case 'dryFire':
         break; // too quiet to hear across the scene
+      case 'secret':
+        voiceSecret(w, e.id, e.who, e.text, { name: mateName(e).toUpperCase(), vol, at });
+        break;
       default:
         onEvent(w, e);
     }
   }
-  const OWN = new Set(['cmd', 'ask', 'shot', 'taser', 'spray', 'officerHit', 'reload', 'dryFire', 'speak']);
+  const OWN = new Set([
+    'cmd',
+    'ask',
+    'shot',
+    'taser',
+    'spray',
+    'officerHit',
+    'reload',
+    'dryFire',
+    'speak',
+    'secret',
+  ]);
+
+  /**
+   * A town secret going off: the caption shows the whole line; only the words (not the *sounds*) are voiced,
+   * from the secret's spot, or from the officer when the officer says it. `mate` names a teammate who found it.
+   */
+  function voiceSecret(
+    w: World,
+    id: string,
+    who: string,
+    text: string,
+    mate?: { name: string; vol: number; at: Vec3 },
+  ) {
+    const s = TOWN_SECRETS.find((x) => x.id === id);
+    const spot = s?.at ? { x: s.at.x, y: 1.4, z: s.at.z } : undefined;
+    const words = text
+      .replace(/\*[^*]*\*/g, ' ')
+      .replace(/\.{3}/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (/HORN/.test(text)) sfx.horn(mate?.at);
+    const mine = who === 'YOU';
+    const dist = spot ? Math.hypot(spot.x - w.officer.pos.x, spot.z - w.officer.pos.z) : 0;
+    const vol = mate ? mate.vol : mine ? 1 : Math.min(1, 6 / Math.max(6, dist));
+    const spoken: Promise<Spoken | null> | Spoken = /[a-z]/i.test(words)
+      ? say(words, mine ? 'officer' : 'civilian', false, vol, mine ? mate?.at : spot)
+      : { seconds: Math.max(2.5, text.length * 0.06), ended: null };
+    caption(mine && mate ? mate.name : who, text, spoken);
+  }
 
   /** Space: the radio line being read out (and any waiting behind it) is cut off and its strip goes away. */
   function skipDispatch(): void {
@@ -316,6 +358,9 @@ export function createPlay(d: PlayDeps) {
         caption(speakerName(e.who, civ?.name, label), e.text, spoken);
         break;
       }
+      case 'secret':
+        voiceSecret(w, e.id, e.who, e.text);
+        break;
       case 'mood':
         // The officer's read of the person: a caption only, so a line being spoken never drops it.
         if (!e.si) caption('YOU', e.text, { seconds: 3.2, ended: null });
