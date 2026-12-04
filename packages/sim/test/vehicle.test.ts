@@ -3,6 +3,7 @@ import { buildCatalog } from '@ci/shared';
 import route9Json from '../../../content/levels/route9.json';
 import apartmentJson from '../../../content/levels/apartment.json';
 import houseJson from '../../../content/levels/house.json';
+import donutJson from '../../../content/levels/donut-shop.json';
 import hoodJson from '../../../content/levels/neighborhood.json';
 import trafficJson from '../../../content/incidents/traffic-stop.json';
 import domesticJson from '../../../content/incidents/domestic-3b.json';
@@ -23,7 +24,10 @@ import {
   type World,
 } from '../src/index';
 
-const cat = buildCatalog([route9Json, apartmentJson, houseJson, hoodJson], [trafficJson, domesticJson]);
+const cat = buildCatalog(
+  [route9Json, apartmentJson, houseJson, donutJson, hoodJson],
+  [trafficJson, domesticJson],
+);
 const hood = cat.levels.neighborhood!;
 
 /** A patrol world on the map with the unit's car, the officer standing at its driver's door. */

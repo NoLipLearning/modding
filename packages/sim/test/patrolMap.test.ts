@@ -3,13 +3,17 @@ import { buildCatalog, levelGeometry, roomAt, siteLevel } from '@ci/shared';
 import route9Json from '../../../content/levels/route9.json';
 import apartmentJson from '../../../content/levels/apartment.json';
 import houseJson from '../../../content/levels/house.json';
+import donutJson from '../../../content/levels/donut-shop.json';
 import hoodJson from '../../../content/levels/neighborhood.json';
 import trafficJson from '../../../content/incidents/traffic-stop.json';
 import domesticJson from '../../../content/incidents/domestic-3b.json';
 import { createWorld, matchingSites, restore, snapshot, step, emptyInput } from '../src/index';
 import { run, runUntil } from './helpers';
 
-const cat = buildCatalog([route9Json, apartmentJson, houseJson, hoodJson], [trafficJson, domesticJson]);
+const cat = buildCatalog(
+  [route9Json, apartmentJson, houseJson, donutJson, hoodJson],
+  [trafficJson, domesticJson],
+);
 const hood = cat.levels.neighborhood!;
 const [traffic, domestic] = cat.incidents as [(typeof cat.incidents)[0], (typeof cat.incidents)[0]];
 const apt = cat.levels.apartment!;
@@ -42,6 +46,7 @@ describe('the patrol map', () => {
       'main-st-apts:frontDoor',
       'birch-flats:frontDoor',
       'park-lane:frontDoor',
+      'donut-shop:frontDoor',
     ]);
     const orig = apt.doors!.find((d) => d.id === 'frontDoor')!;
     expect(front[0]!.hinge).toEqual({ ...orig.hinge, x: orig.hinge.x + 13, z: orig.hinge.z + 12 });
