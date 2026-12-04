@@ -199,7 +199,7 @@ export {
   type Floor,
   type SpokenEvent,
 } from './dialogue/floor';
-export { callLooks, lightSkin, rollLook, type Look } from './looks';
+export { callLooks, describeWear, lightSkin, rollLook, type Look } from './looks';
 export {
   RANKS,
   SHOWING_UP_XP,

@@ -38,6 +38,7 @@
   "roles": {
     "driver": {
       "label": "Man at the grill",
+      "look": { "outfit": "apron" },
       "temper": null,
       "escapeRadio": "Unit 12, copy, he ran off between the trailers with the tongs. Units are aware. The brisket remains."
     }

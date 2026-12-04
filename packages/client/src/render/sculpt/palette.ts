@@ -1,3 +1,4 @@
+import type { Build, Hat, Outfit } from '@ci/shared';
 import * as THREE from 'three';
 import { capAlbedo, saturate } from '../style';
 
@@ -45,6 +46,11 @@ export type SculptColors = {
   hair: number;
   vest?: boolean;
   gloves?: boolean;
+  /** What they wear (plan C8; see `@ci/shared` outfits). Missing: tee and jeans, average build. */
+  outfit?: Outfit;
+  build?: Build;
+  hat?: Hat;
+  glasses?: boolean;
 };
 
 /** Multiplies each colour channel by `f` (below 1 darkens). */

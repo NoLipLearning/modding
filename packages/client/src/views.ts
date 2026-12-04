@@ -1,7 +1,15 @@
 import * as THREE from 'three';
 import type { TimeOfDay } from '@ci/shared';
 import { renderTime, setRenderTime } from './render/timeOfDay';
-import { driverSkeletonFromFrame, lightSkin, POSES, walkerIndex, type Frame, type Look } from '@ci/sim';
+import {
+  driverSkeletonFromFrame,
+  lightSkin,
+  POSES,
+  rollLook,
+  walkerIndex,
+  type Frame,
+  type Look,
+} from '@ci/sim';
 import { buildLevelView, type LevelView } from './render/levelView';
 import type { NightLook } from './render/style';
 import { createHumanView, type HumanView } from './render/humanView';
@@ -140,6 +148,11 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const walkers: HumanView[] = [];
   /** Someone behind the wheel of each traffic car (playtest: the cars drove themselves). */
   const motorists: HumanView[] = [];
+  /** A motorist's top half only shows: an outfit and maybe a hat or glasses, no new colours. */
+  const wearOf = (n: number) => {
+    const { outfit, build, hat, glasses } = rollLook(n * 104729 + 7, 'motorist');
+    return { outfit, build, hat, glasses };
+  };
   const WALKER_LOOKS = [
     { skin: 0xd1a07e, top: 0x4a5a3a, bottom: 0x2a2c34, hair: 0x3b2618 },
     { skin: 0x6e4630, top: 0x8a3a2a, bottom: 0x3a3a44, hair: 0x0f0c0a },
@@ -231,6 +244,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         const h = this.bodyHit(e.hit);
         const k = e.hit.zone === 'head' ? 1.3 : e.hit.zone === 'torso' ? 1 : 0.6;
         h?.jolt(e.t, k, e.dir.x, e.dir.z);
+        // Plan C8: a head hit knocks the hat (and the glasses) off.
+        if (e.hit.zone === 'head') h?.knockOff(e.t, e.dir.x, e.dir.z, 'all');
       } else if (e.type === 'brawlHit') {
         const h = civilians[civDefs.findIndex((c) => c.id === e.id)];
         if (!h) return;
@@ -400,7 +415,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       const ws = f.walkers ?? [];
       while (walkers.length > ws.length) scene.remove(walkers.pop()!.root);
       while (walkers.length < ws.length) {
-        const h = createHumanView(WALKER_LOOKS[walkers.length % WALKER_LOOKS.length]!, scene);
+        // Passers-by roll an outfit and a build too (plan C8), the same for everyone who sees them.
+        const h = createHumanView(rollLook(walkers.length * 7919 + 13, 'walker'), scene);
         h.gun.visible = h.phone.visible = h.knife.visible = false;
         walkers.push(h);
       }
@@ -418,7 +434,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       while (motorists.length > civCars.length) scene.remove(motorists.pop()!.root);
       while (motorists.length < civCars.length) {
         const n = motorists.length;
-        const h = createHumanView(WALKER_LOOKS[(n + 2) % WALKER_LOOKS.length]!, scene);
+        const h = createHumanView({ ...WALKER_LOOKS[(n + 2) % WALKER_LOOKS.length]!, ...wearOf(n) }, scene);
         h.gun.visible = h.phone.visible = h.knife.visible = false;
         h.applyPose(POSES.sit);
         motorists.push(h);

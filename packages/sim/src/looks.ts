@@ -1,7 +1,19 @@
-import type { Incident } from '@ci/shared';
+import { HAT_WORDS, OUTFIT_WORDS, type Build, type Hat, type Incident, type Outfit } from '@ci/shared';
 
-/** Box-body colours of a person (the skinned characters take only the skin tone). */
-export type Look = { skin: number; top: number; bottom: number; hair: number };
+/**
+ * How a person looks: colours, plus (plan C8) a build, an outfit and the things that can come off.
+ * The wear fields are optional: a look without them is a plain tee and jeans on an average build.
+ */
+export type Look = {
+  skin: number;
+  top: number;
+  bottom: number;
+  hair: number;
+  outfit?: Outfit;
+  build?: Build;
+  hat?: Hat;
+  glasses?: boolean;
+};
 
 const SKINS = [0xf0c8a8, 0xe0b896, 0xd1a07e, 0xc59374, 0xa8775a, 0x8a5a3c, 0x6e4630, 0x4f3222];
 const TOPS = [
@@ -24,11 +36,101 @@ function dice(seed: number, salt: string): () => number {
   };
 }
 
+/** How often each build and outfit comes up (out of the sum). */
+const BUILD_ODDS: readonly [Build, number][] = [
+  ['average', 40],
+  ['slim', 20],
+  ['heavy', 25],
+  ['stocky', 15],
+];
+const OUTFIT_ODDS: readonly [Outfit, number][] = [
+  ['tee', 22],
+  ['hoodie', 12],
+  ['tank', 8],
+  ['polo', 8],
+  ['jogger', 7],
+  ['cardigan', 6],
+  ['hivis', 6],
+  ['apron', 6],
+  ['robe', 6],
+  ['suit', 6],
+  ['biker', 5],
+  ['bartender', 4],
+];
+/** An outfit's own colours: [tops, bottoms] to pick from, or null to keep the rolled colours. */
+const SCHEMES: Partial<Record<Outfit, [readonly number[], readonly number[]]>> = {
+  bartender: [[0xe8e6e0], [0x18181c]],
+  tank: [
+    [0xd8d0b8, 0xe4e0d4],
+    [0x2b3552, 0x5a5a60, 0x3c4a5a],
+  ],
+  jogger: [
+    [0xd23a3a, 0x2f7ad0, 0x30a060, 0xf0a020],
+    [0x24262c, 0x5a5a60],
+  ],
+  polo: [
+    [0xa8d0e8, 0xf0c8d0, 0xe8e0b0, 0xffffff, 0x9ad0a0],
+    [0xc8b48a, 0x2b3552],
+  ],
+  robe: [
+    [0xe8a0b8, 0x7aa0d8, 0xe8e0d0, 0x8a5a8a],
+    [0x1d2230, 0x5a5a60],
+  ],
+  suit: [
+    [0x23262e, 0x2a3450, 0x3a3a40],
+    [0x23262e, 0x2a3450, 0x3a3a40],
+  ],
+  cardigan: [
+    [0x8a6a4a, 0x6a5a48, 0x9a8a6a, 0x5a3a3a],
+    [0x4a3d2c, 0x5a5a60],
+  ],
+  biker: [
+    [0x1c1c20, 0x2d3138],
+    [0x2b3552, 0x1d2230],
+  ],
+};
+/** The chance of each hat with an outfit (the rest: a cap now and then). */
+const HAT_FOR: Partial<Record<Outfit, [Hat, number]>> = {
+  jogger: ['cap', 0.5],
+  polo: ['visor', 0.6],
+  hivis: ['hardhat', 0.5],
+  tank: ['cap', 0.35],
+  hoodie: ['beanie', 0.25],
+};
+
 /** A look rolled from the run's seed for one person (`who` tells them apart). */
 export function rollLook(seed: number, who: string): Look {
   const r = dice(seed, who);
-  const pick = (a: readonly number[]) => a[Math.floor(r() * a.length)]!;
-  return { skin: pick(SKINS), top: pick(TOPS), bottom: pick(BOTTOMS), hair: pick(HAIRS) };
+  const pick = <T>(a: readonly T[]) => a[Math.floor(r() * a.length)]!;
+  const look: Look = { skin: pick(SKINS), top: pick(TOPS), bottom: pick(BOTTOMS), hair: pick(HAIRS) };
+  // Drawn after the colours, so the colours a seed gave before outfits existed stay the same.
+  const odds = <T>(list: readonly [T, number][]) => {
+    let x = r() * list.reduce((a, [, w]) => a + w, 0);
+    for (const [v, w] of list) if ((x -= w) < 0) return v;
+    return list[0]![0];
+  };
+  look.build = odds(BUILD_ODDS);
+  look.outfit = odds(OUTFIT_ODDS);
+  const scheme = SCHEMES[look.outfit];
+  const top = pick(scheme?.[0] ?? [look.top]);
+  const bottom = pick(scheme?.[1] ?? [look.bottom]);
+  look.top = top;
+  look.bottom = bottom;
+  const [hat, chance] = HAT_FOR[look.outfit] ?? ['cap', 0.12];
+  const roll = r();
+  if (roll < chance) look.hat = hat;
+  else if (roll > 0.97) look.hat = 'headlamp';
+  const specs = look.outfit === 'suit' || look.outfit === 'cardigan' ? 0.45 : 0.2;
+  if (r() < specs) look.glasses = true;
+  return look;
+}
+
+/** How dispatch would describe a look's clothes ("hoodie, red cap"). */
+export function describeWear(l: Look): string {
+  const out = [OUTFIT_WORDS[l.outfit ?? 'tee']];
+  if (l.hat) out.push(HAT_WORDS[l.hat]);
+  if (l.glasses) out.push('glasses');
+  return out.join(', ');
 }
 
 /** Light skin (the skinned character pack has a light and a dark texture). */
@@ -42,8 +144,14 @@ export function callLooks(
   incident: Incident,
   seed: number,
 ): { driver: Look; civilians: Look[]; extras: Look[] } {
+  // A call that pins the suspect's colours but names no outfit is describing plain clothes:
+  // keep the dispatcher honest and leave the outfit's add-ons off.
+  const pinned = incident.roles.driver.look;
+  const rolled = rollLook(seed, 'driver');
+  if (pinned && (pinned.top !== undefined || pinned.bottom !== undefined) && !pinned.outfit)
+    rolled.outfit = 'tee';
   return {
-    driver: { ...rollLook(seed, 'driver'), ...incident.roles.driver.look },
+    driver: { ...rolled, ...pinned },
     civilians: (incident.civilians ?? []).map((c) => c.look ?? rollLook(seed, `civ:${c.id}`)),
     extras: (incident.roles.extras ?? []).map((x, i) => x.look ?? rollLook(seed, `extra:${i}`)),
   };

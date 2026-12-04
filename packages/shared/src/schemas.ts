@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { StorySchema } from './dialogue';
 import { SIM_EVENT_TYPES, type SimEventType } from './events';
+import { BUILDS, HATS, OUTFITS } from './outfits';
 
 const Vec3S = z.object({ x: z.number(), y: z.number(), z: z.number() });
 const Aabb2S = z.object({ minX: z.number(), maxX: z.number(), minZ: z.number(), maxZ: z.number() });
@@ -548,6 +549,13 @@ export const CIVILIAN_BEHAVIORS = ['calm', 'panic', 'freeze', 'film', 'refuse'] 
 const CivBehaviorS = z.enum(CIVILIAN_BEHAVIORS);
 export type CivilianBehavior = z.infer<typeof CivBehaviorS>;
 const HexS = z.number().int().min(0).max(0xffffff);
+/** What a person wears (plan C8): all optional, rolled from the seed when a call does not say. */
+const WearS = {
+  outfit: z.enum(OUTFITS).optional(),
+  build: z.enum(BUILDS).optional(),
+  hat: z.enum(HATS).optional(),
+  glasses: z.boolean().optional(),
+};
 /**
  * A bystander, victim or witness. How they act is rolled from `odds` (or pinned to `asHappened`):
  * calm (does what you say), panic (runs for the exit when things get loud), freeze (hands up, stays
@@ -564,7 +572,7 @@ export const CivilianSchema = z.object({
     .partialRecord(CivBehaviorS, z.number().min(0))
     .refine((o) => Math.abs(Object.values(o).reduce((a, b) => a + b, 0) - 1) < 1e-6, 'odds must sum to 1'),
   asHappened: CivBehaviorS,
-  look: z.object({ skin: HexS, top: HexS, bottom: HexS, hair: HexS }).optional(),
+  look: z.object({ skin: HexS, top: HexS, bottom: HexS, hair: HexS, ...WearS }).optional(),
   /** Only there when this twist was rolled for the run (default: always there). */
   twist: TwistIdS.optional(),
   /** What they say when idle, instead of the stock lines for their behavior. */
@@ -719,7 +727,10 @@ export const IncidentSchema = z.object({
       /** How he reads when the call starts (a story call sets it; otherwise it is rolled). */
       temper: TemperS.optional(),
       /** What the call says about how he looks (the dispatcher's "grey hoodie"); the rest is rolled fresh each run. */
-      look: z.object({ skin: HexS, top: HexS, bottom: HexS, hair: HexS }).partial().optional(),
+      look: z
+        .object({ skin: HexS, top: HexS, bottom: HexS, hair: HexS, ...WearS })
+        .partial()
+        .optional(),
     }),
     /**
      * More suspects on the same call, each on foot at their own level point. They use the main
@@ -741,7 +752,7 @@ export const IncidentSchema = z.object({
           /** Level point he runs for when fleeing (default the main suspect's). */
           fleeTo: z.string().optional(),
           look: z
-            .object({ skin: z.number(), top: z.number(), bottom: z.number(), hair: z.number() })
+            .object({ skin: z.number(), top: z.number(), bottom: z.number(), hair: z.number(), ...WearS })
             .optional(),
         }),
       )
