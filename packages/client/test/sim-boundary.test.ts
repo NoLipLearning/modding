@@ -17,6 +17,8 @@ const ALLOWED = new Set([
   'rookieBot',
   // Read-only: the long-gun names, what a trunk holds, which gun H takes, and whether both hands are full.
   'LONG_GUN_NAME',
+  // Read-only: the on-view moment showing now (its waypoint).
+  'sightNow',
   'gunsIn',
   'nextTrunkGun',
   'trunkCar',
