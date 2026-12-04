@@ -814,7 +814,7 @@
   },
   {
    "minX": -48.68,
-   "maxX": -20.32,
+   "maxX": -24.52,
    "minZ": -73.38,
    "maxZ": -73.22
   },
@@ -3028,12 +3028,12 @@
   },
   {
    "center": {
-    "x": -34.5,
+    "x": -36.6,
     "y": 1.2,
     "z": -73.3
    },
    "half": {
-    "x": 14.18,
+    "x": 12.08,
     "y": 1.2,
     "z": 0.08
    },
@@ -6734,6 +6734,654 @@
      }
     ]
    }
+  },
+  {
+   "id": "elm-harbor",
+   "address": "Elm St by the harbor",
+   "kinds": [
+    "roadside",
+    "slumped"
+   ],
+   "points": {
+    "playerStart": {
+     "x": 82.8,
+     "y": 0,
+     "z": 37.4
+    },
+    "driverSeat": {
+     "x": 81.82,
+     "y": 0,
+     "z": 46.15
+    },
+    "driverStand": {
+     "x": 82.85,
+     "y": 0,
+     "z": 46.45
+    },
+    "driverDoor": {
+     "x": 83.12,
+     "y": 0,
+     "z": 46.15
+    },
+    "patrolCar": {
+     "x": 81.6,
+     "y": 0,
+     "z": 36
+    },
+    "suspectCar": {
+     "x": 81.4,
+     "y": 0,
+     "z": 46
+    }
+   },
+   "adds": {
+    "props": [
+     {
+      "kind": "car",
+      "id": "patrol",
+      "pos": {
+       "x": 81.6,
+       "y": 0,
+       "z": 36
+      },
+      "params": {
+       "color": 1053206,
+       "police": true,
+       "headOn": true,
+       "plate": "HC-0012"
+      }
+     },
+     {
+      "kind": "car",
+      "id": "sedan",
+      "pos": {
+       "x": 81.4,
+       "y": 0,
+       "z": 46
+      },
+      "params": {
+       "color": 7238520,
+       "door": true,
+       "tailOn": true,
+       "plate": "GUL-0044"
+      }
+     }
+    ],
+    "solids": [
+     {
+      "minX": 80.65,
+      "maxX": 82.55,
+      "minZ": 33.6,
+      "maxZ": 38.4
+     },
+     {
+      "minX": 80.45,
+      "maxX": 82.35,
+      "minZ": 43.6,
+      "maxZ": 48.4
+     }
+    ],
+    "colliders": [
+     {
+      "center": {
+       "x": 81.6,
+       "y": 0.62,
+       "z": 36
+      },
+      "half": {
+       "x": 0.92,
+       "y": 0.42,
+       "z": 2.36
+      },
+      "tag": "car"
+     },
+     {
+      "center": {
+       "x": 81.6,
+       "y": 1.24,
+       "z": 35.75
+      },
+      "half": {
+       "x": 0.8,
+       "y": 0.29,
+       "z": 1.15
+      },
+      "tag": "car"
+     },
+     {
+      "center": {
+       "x": 81.4,
+       "y": 0.62,
+       "z": 46
+      },
+      "half": {
+       "x": 0.92,
+       "y": 0.42,
+       "z": 2.36
+      },
+      "tag": "car"
+     },
+     {
+      "center": {
+       "x": 81.4,
+       "y": 1.24,
+       "z": 45.75
+      },
+      "half": {
+       "x": 0.8,
+       "y": 0.29,
+       "z": 1.15
+      },
+      "tag": "car"
+     }
+    ],
+    "lights": [
+     {
+      "id": "lightbarRed",
+      "kind": "point",
+      "color": "#ff2014",
+      "intensity": 0,
+      "range": 15,
+      "pos": {
+       "x": 81.9,
+       "y": 1.9,
+       "z": 35.8
+      },
+      "strobe": "red",
+      "peak": 80
+     },
+     {
+      "id": "lightbarBlue",
+      "kind": "point",
+      "color": "#2a50ff",
+      "intensity": 0,
+      "range": 15,
+      "pos": {
+       "x": 81.3,
+       "y": 1.9,
+       "z": 35.8
+      },
+      "strobe": "blue",
+      "peak": 95
+     },
+     {
+      "id": "takedown",
+      "kind": "spot",
+      "color": "#fff4e0",
+      "intensity": 230,
+      "range": 45,
+      "pos": {
+       "x": 81.6,
+       "y": 1.1,
+       "z": 38.4
+      },
+      "target": {
+       "x": 81.8,
+       "y": 0.9,
+       "z": 45
+      },
+      "angle": 0.42,
+      "penumbra": 0.6,
+      "shadow": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "elm-motel",
+   "address": "Elm St by the Alibi Inn",
+   "kinds": [
+    "roadside",
+    "slumped"
+   ],
+   "points": {
+    "playerStart": {
+     "x": 82.8,
+     "y": 0,
+     "z": -60.6
+    },
+    "driverSeat": {
+     "x": 81.82,
+     "y": 0,
+     "z": -51.85
+    },
+    "driverStand": {
+     "x": 82.85,
+     "y": 0,
+     "z": -51.55
+    },
+    "driverDoor": {
+     "x": 83.12,
+     "y": 0,
+     "z": -51.85
+    },
+    "patrolCar": {
+     "x": 81.6,
+     "y": 0,
+     "z": -62
+    },
+    "suspectCar": {
+     "x": 81.4,
+     "y": 0,
+     "z": -52
+    }
+   },
+   "adds": {
+    "props": [
+     {
+      "kind": "car",
+      "id": "patrol",
+      "pos": {
+       "x": 81.6,
+       "y": 0,
+       "z": -62
+      },
+      "params": {
+       "color": 1053206,
+       "police": true,
+       "headOn": true,
+       "plate": "HC-0012"
+      }
+     },
+     {
+      "kind": "car",
+      "id": "sedan",
+      "pos": {
+       "x": 81.4,
+       "y": 0,
+       "z": -52
+      },
+      "params": {
+       "color": 7238520,
+       "door": true,
+       "tailOn": true,
+       "plate": "NOQ-7713"
+      }
+     }
+    ],
+    "solids": [
+     {
+      "minX": 80.65,
+      "maxX": 82.55,
+      "minZ": -64.4,
+      "maxZ": -59.6
+     },
+     {
+      "minX": 80.45,
+      "maxX": 82.35,
+      "minZ": -54.4,
+      "maxZ": -49.6
+     }
+    ],
+    "colliders": [
+     {
+      "center": {
+       "x": 81.6,
+       "y": 0.62,
+       "z": -62
+      },
+      "half": {
+       "x": 0.92,
+       "y": 0.42,
+       "z": 2.36
+      },
+      "tag": "car"
+     },
+     {
+      "center": {
+       "x": 81.6,
+       "y": 1.24,
+       "z": -62.25
+      },
+      "half": {
+       "x": 0.8,
+       "y": 0.29,
+       "z": 1.15
+      },
+      "tag": "car"
+     },
+     {
+      "center": {
+       "x": 81.4,
+       "y": 0.62,
+       "z": -52
+      },
+      "half": {
+       "x": 0.92,
+       "y": 0.42,
+       "z": 2.36
+      },
+      "tag": "car"
+     },
+     {
+      "center": {
+       "x": 81.4,
+       "y": 1.24,
+       "z": -52.25
+      },
+      "half": {
+       "x": 0.8,
+       "y": 0.29,
+       "z": 1.15
+      },
+      "tag": "car"
+     }
+    ],
+    "lights": [
+     {
+      "id": "lightbarRed",
+      "kind": "point",
+      "color": "#ff2014",
+      "intensity": 0,
+      "range": 15,
+      "pos": {
+       "x": 81.9,
+       "y": 1.9,
+       "z": -62.2
+      },
+      "strobe": "red",
+      "peak": 80
+     },
+     {
+      "id": "lightbarBlue",
+      "kind": "point",
+      "color": "#2a50ff",
+      "intensity": 0,
+      "range": 15,
+      "pos": {
+       "x": 81.3,
+       "y": 1.9,
+       "z": -62.2
+      },
+      "strobe": "blue",
+      "peak": 95
+     },
+     {
+      "id": "takedown",
+      "kind": "spot",
+      "color": "#fff4e0",
+      "intensity": 230,
+      "range": 45,
+      "pos": {
+       "x": 81.6,
+       "y": 1.1,
+       "z": -59.6
+      },
+      "target": {
+       "x": 81.8,
+       "y": 0.9,
+       "z": -53
+      },
+      "angle": 0.42,
+      "penumbra": 0.6,
+      "shadow": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "pine-court",
+   "address": "Pine Court, Elm Heights",
+   "kinds": [
+    "roadside",
+    "slumped"
+   ],
+   "points": {
+    "playerStart": {
+     "x": 74.6,
+     "y": 0,
+     "z": 29.8
+    },
+    "driverSeat": {
+     "x": 65.85,
+     "y": 0,
+     "z": 28.82
+    },
+    "driverStand": {
+     "x": 65.55,
+     "y": 0,
+     "z": 29.85
+    },
+    "driverDoor": {
+     "x": 65.85,
+     "y": 0,
+     "z": 30.12
+    },
+    "patrolCar": {
+     "x": 76,
+     "y": 0,
+     "z": 28.6
+    },
+    "suspectCar": {
+     "x": 66,
+     "y": 0,
+     "z": 28.4
+    }
+   },
+   "adds": {
+    "props": [
+     {
+      "kind": "car",
+      "id": "patrol",
+      "pos": {
+       "x": 76,
+       "y": 0,
+       "z": 28.6
+      },
+      "rotY": -1.570796,
+      "params": {
+       "color": 1053206,
+       "police": true,
+       "headOn": true,
+       "plate": "HC-0012"
+      }
+     },
+     {
+      "kind": "car",
+      "id": "sedan",
+      "pos": {
+       "x": 66,
+       "y": 0,
+       "z": 28.4
+      },
+      "rotY": -1.570796,
+      "params": {
+       "color": 7238520,
+       "door": true,
+       "tailOn": true,
+       "plate": "HOA-0001"
+      }
+     }
+    ],
+    "solids": [
+     {
+      "minX": 73.6,
+      "maxX": 78.4,
+      "minZ": 27.65,
+      "maxZ": 29.55
+     },
+     {
+      "minX": 63.6,
+      "maxX": 68.4,
+      "minZ": 27.45,
+      "maxZ": 29.35
+     }
+    ],
+    "colliders": [
+     {
+      "center": {
+       "x": 76,
+       "y": 0.62,
+       "z": 28.6
+      },
+      "half": {
+       "x": 2.36,
+       "y": 0.42,
+       "z": 0.92
+      },
+      "tag": "car"
+     },
+     {
+      "center": {
+       "x": 76.25,
+       "y": 1.24,
+       "z": 28.6
+      },
+      "half": {
+       "x": 1.15,
+       "y": 0.29,
+       "z": 0.8
+      },
+      "tag": "car"
+     },
+     {
+      "center": {
+       "x": 66,
+       "y": 0.62,
+       "z": 28.4
+      },
+      "half": {
+       "x": 2.36,
+       "y": 0.42,
+       "z": 0.92
+      },
+      "tag": "car"
+     },
+     {
+      "center": {
+       "x": 66.25,
+       "y": 1.24,
+       "z": 28.4
+      },
+      "half": {
+       "x": 1.15,
+       "y": 0.29,
+       "z": 0.8
+      },
+      "tag": "car"
+     }
+    ],
+    "lights": [
+     {
+      "id": "lightbarRed",
+      "kind": "point",
+      "color": "#ff2014",
+      "intensity": 0,
+      "range": 15,
+      "pos": {
+       "x": 76.2,
+       "y": 1.9,
+       "z": 28.9
+      },
+      "strobe": "red",
+      "peak": 80
+     },
+     {
+      "id": "lightbarBlue",
+      "kind": "point",
+      "color": "#2a50ff",
+      "intensity": 0,
+      "range": 15,
+      "pos": {
+       "x": 76.2,
+       "y": 1.9,
+       "z": 28.3
+      },
+      "strobe": "blue",
+      "peak": 95
+     },
+     {
+      "id": "takedown",
+      "kind": "spot",
+      "color": "#fff4e0",
+      "intensity": 230,
+      "range": 45,
+      "pos": {
+       "x": 73.6,
+       "y": 1.1,
+       "z": 28.6
+      },
+      "target": {
+       "x": 67,
+       "y": 0.9,
+       "z": 28.8
+      },
+      "angle": 0.42,
+      "penumbra": 0.6,
+      "shadow": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "storage-yard",
+   "address": "U-Hide-It Self Storage, Mill Ln",
+   "kinds": [
+    "alley",
+    "prowler"
+   ],
+   "points": {
+    "playerStart": {
+     "x": -36,
+     "y": 0,
+     "z": -53.8
+    },
+    "suspectStart": {
+     "x": -23.4,
+     "y": 0,
+     "z": -70
+    },
+    "clerkStart": {
+     "x": -23.5,
+     "y": 0,
+     "z": -56.2
+    },
+    "storeExit": {
+     "x": -30,
+     "y": 0,
+     "z": -54
+    },
+    "backYard": {
+     "x": -22.5,
+     "y": 0,
+     "z": -75
+    }
+   }
+  },
+  {
+   "id": "motel-back",
+   "address": "Behind the Alibi Inn, Elm St",
+   "kinds": [
+    "alley",
+    "prowler"
+   ],
+   "points": {
+    "playerStart": {
+     "x": 66.5,
+     "y": 0,
+     "z": -47
+    },
+    "suspectStart": {
+     "x": 66,
+     "y": 0,
+     "z": -38.6
+    },
+    "clerkStart": {
+     "x": 66,
+     "y": 0,
+     "z": -43.6
+    },
+    "storeExit": {
+     "x": 66.5,
+     "y": 0,
+     "z": -46.3
+    },
+    "backYard": {
+     "x": 78.6,
+     "y": 0,
+     "z": -77
+    }
+   }
   }
  ],
  "env": {
@@ -8550,7 +9198,7 @@
   {
    "area": {
     "minX": -47,
-    "maxX": -25,
+    "maxX": -27,
     "minZ": -62,
     "maxZ": -58
    },
@@ -8558,13 +9206,13 @@
    "facing": "n",
    "wall": 13157560,
    "trim": 5921370,
-   "rooms": 7,
+   "rooms": 6,
    "rollups": true
   },
   {
    "area": {
     "minX": -47,
-    "maxX": -25,
+    "maxX": -27,
     "minZ": -67.5,
     "maxZ": -63.5
    },
@@ -8572,13 +9220,13 @@
    "facing": "n",
    "wall": 13157560,
    "trim": 5921370,
-   "rooms": 7,
+   "rooms": 6,
    "rollups": true
   },
   {
    "area": {
     "minX": -47,
-    "maxX": -25,
+    "maxX": -27,
     "minZ": -73,
     "maxZ": -69
    },
@@ -8586,7 +9234,7 @@
    "facing": "n",
    "wall": 13157560,
    "trim": 5921370,
-   "rooms": 7,
+   "rooms": 6,
    "rollups": true
   },
   {
@@ -9371,7 +10019,7 @@
   {
    "kind": "fence",
    "at": {
-    "x": -20.4,
+    "x": -24.6,
     "z": -73.3
    },
    "to": {
@@ -10123,6 +10771,17 @@
    "h": 0.5,
    "color": 16769088,
    "text": "VIOLATION:\nSIGN TOO TALL"
+  },
+  {
+   "kind": "sign",
+   "at": {
+    "x": -26.2,
+    "z": -73.5
+   },
+   "rotY": 1.570796,
+   "h": 1,
+   "color": 16752704,
+   "text": "BACK GATE\nBROKEN SINCE 2019"
   }
  ],
  "edges": [

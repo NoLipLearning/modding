@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { IncidentSchema, LevelSchema, type Incident, type Level } from '@ci/shared';
 import incidentJson from '../../../content/incidents/traffic-stop.json';
+import caseJson from '../../../content/incidents/case-chiefs-parking-spot.json';
 import { createWorld, matchingSites, pointAt, restore, snapshot, step, emptyInput } from '../src/index';
 import { level, run } from './helpers';
 
@@ -30,6 +31,14 @@ function twoSites(): Level {
 }
 
 describe('incident sites', () => {
+  test('a story call keeps the place it was written for: the first site of its kind', () => {
+    const lv = twoSites();
+    const story = incident({ case: caseJson.case as Incident['case'] });
+    expect(matchingSites(lv, story).map((s) => s.id)).toEqual(['near']);
+    for (let seed = 1; seed <= 8; seed++)
+      expect(createWorld(lv, story, { seed, driverMode: 'comply' }).site?.id).toBe('near');
+  });
+
   test('the call runs at the first site that fits, or the one asked for', () => {
     const lv = twoSites();
     const inc = incident();
