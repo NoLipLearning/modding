@@ -4,6 +4,7 @@ import { driverSay, dropGun, setState } from './driver/actions';
 import { DEFAULT_EQUIPMENT } from './equipment';
 import { raycast } from './raycast';
 import { startRagdoll } from './ragdoll/control';
+import { fireShotgun, shotgunStats } from './shotgun';
 import { asSuspect, suspectAt, targetSuspect } from './suspects';
 import type { World } from './types';
 
@@ -11,7 +12,7 @@ import type { World } from './types';
  * Long guns fired from the hands (weapon 4). Plan 08, step L3: the beanbag shotgun. One heavy
  * beanbag per shot: inside the knock-down range a body hit puts a person flat without hurting them,
  * past it they only stagger, and a head hit is a serious injury. The review grades it like the taser.
- * The shotgun and rifle fire in L4 and L5; until then their trigger clicks.
+ * The shotgun's own firing is in `shotgun.ts` (L4); the rifle fires in L5.
  */
 
 const beanbagStats = (w: World) => w.equipment.beanbag ?? DEFAULT_EQUIPMENT.beanbag!;
@@ -38,11 +39,13 @@ export function fireLongGun(world: World, eye: Vec3, fwd: Vec3): void {
   const o = world.officer;
   const lg = o.longGun;
   if (!lg) return;
-  if (lg.id !== 'beanbag' || lg.mag <= 0) {
+  // The rifle fires in L5; until then its trigger clicks.
+  if (lg.id === 'rifle' || lg.mag <= 0) {
     o.nextShot = world.t + 0.25;
     world.events.push({ t: world.t, type: 'dryFire' });
     return;
   }
+  if (lg.id === 'shotgun') return fireShotgun(world, eye, fwd);
   const bb = beanbagStats(world);
   lg.mag -= 1;
   lg.loadAt = 0;
@@ -108,8 +111,9 @@ export function fireLongGun(world: World, eye: Vec3, fwd: Vec3): void {
 export function updateLongGunLoad(world: World, reload: boolean): void {
   const o = world.officer;
   const lg = o.longGun;
-  if (!lg || lg.id !== 'beanbag') return;
-  const bb = beanbagStats(world);
+  if (!lg || lg.id === 'rifle') return;
+  // Both shotguns load the same way, one shell at a time.
+  const bb = lg.id === 'shotgun' ? shotgunStats(world) : beanbagStats(world);
   if (lg.loadAt && world.t >= lg.loadAt) {
     lg.mag += 1;
     lg.spare -= 1;

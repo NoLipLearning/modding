@@ -438,6 +438,14 @@ export const sfx = {
     tone(d, 110, 0.18, 1.4, 'sine', 38);
     noiseHit(sfxBus, 1.2, 900, 200, 0.12, 'lowpass', 0.7, 0.05); // the street's echo, not placed
   },
+  /** The shotgun's extra weight on top of `shot`: a low thump and a longer roll. */
+  boom(at?: Vec3) {
+    log('boom');
+    const d = out(at);
+    tone(d, 62, 0.34, 1.6, 'sine', 30);
+    noiseHit(d, 0.5, 2400, 300, 1.2, 'lowpass', 0.8);
+    noiseHit(sfxBus, 1.6, 600, 140, 0.14, 'lowpass', 0.7, 0.07);
+  },
   /** The bodycam's two-tone power-off beep (high, then low), with the button's click. */
   camOff() {
     log('camOff');

@@ -59,6 +59,7 @@ import {
 import { voiceShiftLine } from './audio/shiftRadio';
 import { carSounds } from './audio/carAudio';
 import { drawPlayHud, type HudState } from './hud/hud';
+import { pelletShots } from './render/pellets';
 import { HIT_MARK_S, type HitMark } from './hud/hitDir';
 import { setTextScale } from './hud/scale';
 import { createHints, type Hint, type HintStore } from './hud/hints';
@@ -258,9 +259,11 @@ export function createPlay(d: PlayDeps) {
           : new THREE.Vector3(at.x, at.y, at.z);
         d.views.flashes.flash(mz, 1);
         sfx.shot(mz);
+        if (e.gun === 'shotgun') sfx.boom(mz);
         if (e.hit?.kind === 'driver') sfx.thud(e.hit.p);
         gore.applyEvent(e, bodyOf(e));
         d.views.jolt(e);
+        for (const p of pelletShots(e)) gore.applyEvent(p, bodyOf(p));
         break;
       }
       case 'taser':
@@ -521,7 +524,11 @@ export function createPlay(d: PlayDeps) {
           chest.shot(w.officer.pos.y);
           sfx.shot();
           flash = 1;
-          input.kick(0.032 + Math.random() * 0.018, (Math.random() - 0.5) * 0.024);
+          if (e.gun === 'shotgun') {
+            // A bigger bang and a bigger shove than the pistol's.
+            sfx.boom();
+            input.kick(0.07 + Math.random() * 0.03, (Math.random() - 0.5) * 0.05);
+          } else input.kick(0.032 + Math.random() * 0.018, (Math.random() - 0.5) * 0.024);
         } else {
           const mz = d.views.driver.gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03));
           d.views.flashes.flash(mz, 1);
@@ -535,6 +542,7 @@ export function createPlay(d: PlayDeps) {
         if (e.hit?.kind === 'driver') sfx.thud(e.hit.p);
         gore.applyEvent(e, bodyOf(e));
         d.views.jolt(e);
+        for (const p of pelletShots(e)) gore.applyEvent(p, bodyOf(p));
         break;
       case 'taser':
         sfx.taser();

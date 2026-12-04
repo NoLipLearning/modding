@@ -8,7 +8,7 @@ import { driverSkeleton, lineOfSight, raycast, walkerIndex, type RayHit } from '
 import { driverSay, dropGun, setState } from './driver/actions';
 import { asSuspect, suspectAt, targetSuspect } from './suspects';
 import { officerFalls } from './officerDown';
-import { shotPush, startRagdoll } from './ragdoll/control';
+import { shotPush, startRagdoll, type WeaponKind } from './ragdoll/control';
 import type { Officer, World } from './types';
 import { damageCivilian } from './civilians/ai';
 import { aggression } from './driver/mood';
@@ -78,13 +78,20 @@ function noteForce(world: World, kind: string): void {
  * turn the driver into a ragdoll thrown along the shot (`hit`); hits on an already ragdolled
  * body jolt it.
  */
-export function damageDriver(world: World, zone: Zone, hit?: { part: number; dir: Vec3 }): void {
+export function damageDriver(
+  world: World,
+  zone: Zone,
+  hit?: { part: number; dir: Vec3; dmg?: number; weapon?: WeaponKind },
+): void {
   const d = world.driver;
-  d.hp -= world.equipment.pistol.damage[zone];
+  // A pistol round unless the caller says otherwise (a shotgun pellet, scaled by distance).
+  const dmg = hit?.dmg ?? world.equipment.pistol.damage[zone];
+  d.hp -= dmg;
   d.wounded = true;
-  noteWound(d, zone, hit?.part, world.equipment.pistol.damage[zone]);
+  noteWound(d, zone, hit?.part, dmg);
   d.flinch = 0.3;
-  const push = (fall: boolean) => (hit ? shotPush(world, zone, hit.part, hit.dir, fall) : undefined);
+  const push = (fall: boolean) =>
+    hit ? shotPush(world, zone, hit.part, hit.dir, fall, hit.weapon ?? 'pistol') : undefined;
   const jolt = () => d.ragdoll && startRagdoll(world, 'shot', push(false));
   if (d.hp <= 0) {
     if (d.deadLogged) {

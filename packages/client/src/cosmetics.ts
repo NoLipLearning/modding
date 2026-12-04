@@ -184,9 +184,9 @@ export const GEAR_UNLOCKS: readonly GearUnlock[] = [
   {
     id: 'shotgun',
     name: 'Shotgun',
-    blurb: 'Close range, one pump, a lot of paperwork. In the trunk. Back-ordered.',
+    blurb: 'Close range, one pump, a lot of paperwork. In the trunk.',
     rank: 2,
-    ready: false,
+    ready: true,
   },
   {
     id: 'rifle',

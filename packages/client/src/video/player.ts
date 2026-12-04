@@ -3,6 +3,7 @@ import { buildPlan, camAt, skipAt, slowExtra, speedAt, type Freeze, type VideoPl
 import { callLooks, headlineFor, POSES, type Frame, type Recording, type Review } from '@ci/sim';
 import { siteLevel, type SimEvent } from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
+import { pelletShots } from '../render/pellets';
 import { say, stopSpeech } from '../audio/speech';
 import { setListener, setSilenced, sfx } from '../audio/sfx';
 import { incidentById, levelById } from '../content';
@@ -248,6 +249,14 @@ export function createVideoPlayer(d: VideoDeps) {
         e,
         (e.type === 'shot' && e.hit?.kind === 'civilian' ? d.views.bodyHit(e.hit) : undefined) ??
           (e.si ? d.views.extras[e.si - 1] : undefined) ??
+          d.views.driver,
+        live,
+      );
+    for (const p of pelletShots(e))
+      d.gore.applyEvent(
+        p,
+        (p.hit?.kind === 'civilian' ? d.views.bodyHit(p.hit) : undefined) ??
+          (p.si ? d.views.extras[p.si - 1] : undefined) ??
           d.views.driver,
         live,
       );

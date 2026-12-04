@@ -77,12 +77,16 @@ export type SimEvent =
       {
         by: 'officer' | 'driver';
         weapon: 'pistol';
+        /** Fired from a long gun (missing: the pistol). */
+        gun?: 'shotgun' | 'rifle';
         from: Vec3;
         dir: Vec3;
         justified: boolean;
         reason: string;
         state: string;
         hit: Hit;
+        /** A shotgun's other pellets: where each went and what it struck. `dir` and `hit` above are the main one. */
+        pellets?: { dir: Vec3; hit: Hit }[];
       }
     >
   | E<'taser', { hit: boolean; a: Vec3; b: Vec3 }>
