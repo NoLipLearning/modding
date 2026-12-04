@@ -826,6 +826,67 @@ export const EquipmentSchema = z.object({
     cone: z.number().positive(),
     fireInterval: z.number().positive(),
   }),
+  /**
+   * Long guns from the cruiser's trunk (plan 08, part L). Numbers only for now: step L1 writes them
+   * down, L3 to L5 make the guns use them. Optional so older equipment files still load.
+   */
+  beanbag: z
+    .object({
+      shells: z.number().int().positive(),
+      spareShells: z.number().int().min(0),
+      /** Pump between shots. */
+      fireInterval: z.number().positive(),
+      /** One shell loads in this long. */
+      shellTime: z.number().positive(),
+      spread: z.number().min(0),
+      range: z.number().positive(),
+      /** A torso hit inside this distance puts a standing person on the ground; past it, a stagger. */
+      knockDownRange: z.number().positive(),
+      /** Seconds on the ground after a knock-down. */
+      downFor: z.number().positive(),
+      /** A head hit is a serious injury (graded as one); body hits never do damage. */
+      headDamage: z.number().min(0),
+    })
+    .optional(),
+  shotgun: z
+    .object({
+      shells: z.number().int().positive(),
+      spareShells: z.number().int().min(0),
+      fireInterval: z.number().positive(),
+      shellTime: z.number().positive(),
+      pellets: z.number().int().positive(),
+      /** Half-angle of the pellet cone, in radians. */
+      cone: z.number().positive(),
+      range: z.number().positive(),
+      /** Per pellet. */
+      damage: z.object({ head: z.number(), torso: z.number(), arm: z.number(), leg: z.number() }),
+      /** Full damage inside the first distance, falling to `farScale` at the second. */
+      falloff: z.tuple([z.number().positive(), z.number().positive()]),
+      farScale: z.number().min(0).max(1),
+      /** Limbs can come off inside this distance (step L8). */
+      limbRange: z.number().positive(),
+    })
+    .optional(),
+  rifle: z
+    .object({
+      magSize: z.number().int().positive(),
+      mags: z.number().int().min(0),
+      fireInterval: z.number().positive(),
+      reloadTime: z.number().positive(),
+      reloadReadyAt: z.number().positive(),
+      spreadHip: z.number().min(0),
+      spreadAim: z.number().min(0),
+      spreadMove: z.number().min(0),
+      range: z.number().positive(),
+      damage: z.object({ head: z.number(), torso: z.number(), arm: z.number(), leg: z.number() }),
+      /** Goes through thin things: what it passes, how many, and how much damage is left after each. */
+      pierce: z.object({
+        tags: z.array(z.string()).min(1),
+        max: z.number().int().min(0),
+        keep: z.number().min(0).max(1),
+      }),
+    })
+    .optional(),
   suspectPistol: z.object({
     damage: Pair,
     fireInterval: Pair,

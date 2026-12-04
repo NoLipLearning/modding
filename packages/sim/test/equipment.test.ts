@@ -64,3 +64,21 @@ describe('equipment data', () => {
     expect(w.officer.weapon).toBe(2);
   });
 });
+
+describe('long-gun numbers (plan 08, step L1)', () => {
+  const eq = EquipmentSchema.parse(equipmentJson);
+  test('the rifle hits about three times as hard as the pistol', () => {
+    expect(eq.rifle!.damage.torso / eq.pistol.damage.torso).toBeCloseTo(3, 0);
+  });
+  test('the shotgun cone puts most pellets on a body at 5 m and few at 25 m', () => {
+    // A torso is about 0.2 m from its middle to its side. Pellets spread evenly over the cone's disc.
+    const onBody = (m: number) =>
+      Math.min(1, (0.2 / (m * Math.tan(eq.shotgun!.cone))) ** 2) * eq.shotgun!.pellets;
+    expect(onBody(5)).toBeGreaterThanOrEqual(6);
+    expect(onBody(25)).toBeLessThanOrEqual(2);
+  });
+  test('a beanbag knocks down inside 15 m and its body hits do no damage', () => {
+    expect(eq.beanbag!.knockDownRange).toBe(15);
+    expect(eq.beanbag!.headDamage).toBeLessThan(eq.pistol.damage.head);
+  });
+});
