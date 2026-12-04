@@ -256,6 +256,14 @@ export const LevelSchema = z.object({
         band: z.tuple([z.number(), z.number()]).optional(),
         parapet: z.enum(['flat', 'stepped', 'false']).optional(),
         windows: z.enum(['lit', 'dark', 'blinds', 'boarded']).optional(),
+        /** Split the front into this many rooms, each with its own door (motel) or roll-up door. */
+        rooms: z.number().int().positive().optional(),
+        rollups: z.boolean().optional(),
+        /** Room numbers (from 1): the one with a flickering TV, and the one with tape across the door. */
+        tv: z.number().optional(),
+        taped: z.number().optional(),
+        /** A covered walkway on posts along the front. */
+        walkway: z.boolean().optional(),
         /** Where the door is along the front, as a world x (n/s fronts) or z (e/w fronts). Default: the middle. */
         door: z.number().optional(),
         notes: z
