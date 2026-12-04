@@ -37,6 +37,7 @@ import { updateTraffic, updateWalkers } from './traffic';
 import { updateSpikes } from './spikes';
 import { updatePursuit } from './pursuit';
 import { shoveFromChase } from './pursuitTraffic';
+import { updateTries } from './pursuitTries';
 import { createCivilians, updateCivilians } from './civilians/ai';
 import { updateDoors } from './doors';
 import { backupInput, updateBackupArrival } from './backup';
@@ -558,6 +559,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateCars(world);
   shoveFromChase(world);
   updateSpikes(world);
+  updateTries(world);
   updateWalkers(world);
   if (world.opts.patrol) {
     // Nothing to record between calls; keep the last few frames so the view can draw them.
@@ -690,6 +692,7 @@ export function stateHash(world: World): string {
     world.strips?.length ?? 0,
     world.pursuit?.phase ?? '',
     world.crashes?.length ?? 0,
+    world.tries?.length ?? 0,
   ].map((v) => (typeof v === 'number' ? v.toFixed(4) : v));
   let h = 0x811c9dc5;
   for (const ch of parts.join('|')) {

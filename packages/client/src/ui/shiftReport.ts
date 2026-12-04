@@ -1,4 +1,4 @@
-import { computeReview, headlineFor, modNames, type Shift } from '@ci/sim';
+import { computeReview, headlineFor, modNames, tryNotes, type Shift } from '@ci/sim';
 import type { DailyRecord } from '../saves';
 import { el, mmss } from './dom';
 import { newsLine } from './news';
@@ -106,6 +106,15 @@ export function showShiftReport(
     ul.append(li);
   }
   list.append(ul);
+  // What the patrol footage caught between calls (a roadblock tried, a strip left behind...).
+  const notes = tryNotes(shift.patrol);
+  if (notes.length) {
+    list.append(el('h2', '', 'Also on the footage'));
+    const nl = el('ul', 'items');
+    nl.id = 'shiftNotes';
+    for (const n of notes) nl.append(el('li', '', n));
+    list.append(nl);
+  }
 
   const actions = el('div', 'actions');
   const again = el('button', 'btn big', shift.opts.daily ? 'Practice run ' : 'One more shift ');

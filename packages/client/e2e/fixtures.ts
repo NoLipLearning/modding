@@ -4,7 +4,7 @@ import { test as base, expect, type Page } from '@playwright/test';
 export type TestWorld = {
   t: number;
   seed: number;
-  officer: { pos: { x: number; z: number }; hp: number; yaw: number; weapon: number };
+  officer: { pos: { x: number; z: number }; hp: number; yaw: number; weapon: number; strip?: boolean };
   driver: {
     state: string;
     pos: { x: number; z: number };

@@ -17,6 +17,8 @@ const ALLOWED = new Set([
   'rookieBot',
   // Read-only: where a carried spike strip would land (the ghost outline).
   'stripGhost',
+  // Read-only: the footage notes for things tried around the chase (the shift report lists them).
+  'tryNotes',
   // A number: how long the trunk lid stays up, so the car model lowers it in step with the sim.
   'TRUNK_OPEN_S',
   'pursuitInfo',

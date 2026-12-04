@@ -514,6 +514,8 @@ export type Pursuit = {
   };
   /** It is in the wall. */
   crashed?: boolean;
+  /** When it was all over. */
+  overAt?: number;
 };
 
 /** A spike strip lying on the road, end to end. `by`: the officer who threw it; `t`: when. */
@@ -577,6 +579,8 @@ export type World = {
   pursuit?: Pursuit;
   /** Fronts a car has gone into this shift (they stay smashed until the shift ends). */
   crashes?: { target: string; at: { x: number; z: number }; yaw: number; t: number }[];
+  /** Things the player tried around the chase and the strips, each noted once (see `pursuitTries.ts`). */
+  tries?: ('roadblock' | 'inRoad' | 'ownStrip' | 'leftStrip')[];
   equipment: Equipment;
   /** Driver intent as rolled at creation. */
   intent0: Intent;
