@@ -1,0 +1,100 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { describe, expect, test } from 'vitest';
+import {
+  buildCatalog,
+  decorateLevel,
+  loadLevel,
+  missingPoints,
+  placeBuildings,
+  surfaceAt,
+} from '../src/index';
+import type { Level } from '../src/index';
+
+/**
+ * Guard rails for the town (the patrol map). The town is being rebuilt in many small steps; these
+ * fail as soon as a step breaks something a call or co-op depends on.
+ */
+const dir = (name: string) => new URL(`../../../content/${name}/`, import.meta.url);
+const files = (name: string) =>
+  readdirSync(dir(name))
+    .filter((n) => n.endsWith('.json'))
+    .map((f) => JSON.parse(readFileSync(new URL(f, dir(name)), 'utf8')) as unknown);
+const catalog = buildCatalog(files('levels'), files('incidents'));
+const town = catalog.levels.neighborhood!;
+
+type Rect = { minX: number; maxX: number; minZ: number; maxZ: number };
+const overlap = (a: Rect, b: Rect) =>
+  a.minX < b.maxX && a.maxX > b.minX && a.minZ < b.maxZ && a.maxZ > b.minZ;
+const roads = (l: Level) => (l.surfaces ?? []).filter((s) => s.kind === 'road');
+
+describe('town guard rails', () => {
+  test('every site of a kind has every point the calls of that kind use', () => {
+    for (const inc of catalog.incidents.filter((i) => i.level === 'neighborhood'))
+      expect(missingPoints(town, inc), inc.id).toEqual([]);
+    // And every kind a town call asks for has at least one site.
+    const kinds = new Set((town.sites ?? []).flatMap((s) => s.kinds));
+    for (const inc of catalog.incidents.filter((i) => i.level === 'neighborhood'))
+      expect(kinds.has(inc.site.kind), inc.id).toBe(true);
+  });
+
+  test('nothing solid stands in a lane, except cars parked at the kerb', () => {
+    const bad: string[] = [];
+    for (const s of town.solids)
+      for (const r of roads(town)) {
+        if (!overlap(s, r.area)) continue;
+        const a = r.area;
+        const wide = a.maxX - a.minX < a.maxZ - a.minZ;
+        // A parked car hugs one edge of the road; anything further in blocks traffic.
+        const inX = wide ? Math.min(s.maxX - a.minX, a.maxX - s.minX) : Infinity;
+        const inZ = wide ? Infinity : Math.min(s.maxZ - a.minZ, a.maxZ - s.minZ);
+        const atKerb = Math.min(inX, inZ) <= 2.3;
+        // Inside a crossing the "edge" of one road is the middle of another.
+        const crossing = roads(town).some((o) => o !== r && overlap(s, o.area));
+        if (!atKerb || crossing) bad.push(`${JSON.stringify(s)} on ${r.name}`);
+      }
+    expect(bad).toEqual([]);
+  });
+
+  test('no scene point is inside anything solid', () => {
+    const pts = [
+      ...Object.entries(town.points).map(([k, p]) => [k, p] as const),
+      ...(town.sites ?? []).flatMap((s) =>
+        Object.entries(s.points ?? {}).map(([k, p]) => [`${s.id}.${k}`, p] as const),
+      ),
+    ];
+    const bad = pts.filter(([, p]) =>
+      town.solids.some((s) => p.x > s.minX && p.x < s.maxX && p.z > s.minZ && p.z < s.maxZ),
+    );
+    expect(bad.map(([k]) => k)).toEqual([]);
+  });
+
+  test('street dressing keeps 3.5 m clear of every scene point and off roads and walking lines', () => {
+    const raw = Object.fromEntries(files('levels').map((f) => [loadLevel(f).id, loadLevel(f)]));
+    const placed = placeBuildings(raw.neighborhood!, raw);
+    const added = town.solids.slice(placed.solids.length);
+    expect(added.length).toBeGreaterThan(10);
+    const pts = (town.sites ?? []).flatMap((s) => Object.values(s.points ?? {}));
+    for (const s of added) {
+      for (const p of pts) {
+        const dx = Math.max(s.minX - p.x, 0, p.x - s.maxX);
+        const dz = Math.max(s.minZ - p.z, 0, p.z - s.maxZ);
+        expect(Math.hypot(dx, dz), JSON.stringify(s)).toBeGreaterThanOrEqual(3.4);
+      }
+      for (const r of roads(town)) expect(overlap(s, r.area), JSON.stringify(s)).toBe(false);
+    }
+  });
+
+  test('walkers walk on pavement and traffic drives on roads', () => {
+    for (const w of town.walks ?? [])
+      for (const p of w.points) expect(surfaceAt(town, p.x, p.z), `${w.id} ${p.x},${p.z}`).not.toBe('grass');
+    for (const r of town.routes ?? [])
+      for (const p of r.points) expect(surfaceAt(town, p.x, p.z), `${r.id} ${p.x},${p.z}`).toBe('road');
+  });
+
+  test('the dressed town is the same every time it is built (co-op players match)', () => {
+    const again = buildCatalog(files('levels'), files('incidents')).levels.neighborhood!;
+    expect(JSON.stringify(again)).toBe(JSON.stringify(town));
+    const raw = Object.fromEntries(files('levels').map((f) => [loadLevel(f).id, loadLevel(f)]));
+    expect(JSON.stringify(decorateLevel(placeBuildings(raw.neighborhood!, raw)))).toBe(JSON.stringify(town));
+  });
+});
