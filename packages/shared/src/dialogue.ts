@@ -139,6 +139,12 @@ export const CommonDialogueSchema = z
     reactions: z
       .object({ calm: Lines, nervous: Lines, drunk: Lines, hostile: Lines, officer: Lines })
       .strict(),
+    /** Cut off by the officer's question mid-answer: how each mood takes it (a word under his line). */
+    interruptions: z.object({ calm: Lines, nervous: Lines, drunk: Lines, hostile: Lines }).strict(),
+    /** A flustered person picking their answer back up after being cut off. */
+    lostPlace: Lines,
+    /** What the two moods that do it say when they cut into a long line of the officer's. */
+    buttIn: z.object({ hostile: Lines, drunk: Lines }).strict(),
     /** The officer's generic "are you lying to me" line. */
     accuse: z.object({ label: z.string(), text: z.string() }).strict(),
     /** The officer asking a bystander what they saw. */

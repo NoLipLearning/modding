@@ -160,6 +160,11 @@ export type SimEvent =
    * under whoever is speaking, never delaying or cutting a line.
    */
   | E<'react', { who: 'driver' | 'officer'; text: string; dur: number }>
+  /**
+   * Someone cut in on someone else's conversation line: the officer asking over an answer (`mood`
+   * is how the person takes it), or the person cutting into a long line of the officer's.
+   */
+  | E<'interrupt', { by: 'officer' | 'driver'; mood: 'calm' | 'nervous' | 'drunk' | 'hostile' }>
   | E<'tell', { kind: 'hesitate' | 'eyes' | 'fidget' | 'overshare' | 'bailed' }>
   /** Evidence about a fact of the suspect's story turned up. */
   | E<
@@ -247,6 +252,7 @@ export const SIM_EVENT_TYPES = [
   'pulledOver',
   'ask',
   'react',
+  'interrupt',
   'tell',
   'mood',
   'note',

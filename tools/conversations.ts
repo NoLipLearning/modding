@@ -142,6 +142,8 @@ type Played = {
   place: string;
   /** Short reactions (they hold no floor, so they are not lines). */
   reacts: { t: number; who: string; text: string }[];
+  /** Interruptions: the officer asking over an answer, and the person cutting into his line. */
+  cutIns: { officer: number; person: number };
   /** Seconds of quiet between each question's end and its answer's start. */
   pauses: number[];
 };
@@ -239,6 +241,10 @@ function play(call: Call): Played {
     waiting,
     letGo,
     reacts,
+    cutIns: {
+      officer: w.events.filter((e) => e.type === 'interrupt' && e.by === 'officer').length,
+      person: w.events.filter((e) => e.type === 'interrupt' && e.by === 'driver').length,
+    },
     pauses,
     place: `${incident.title ?? incident.id} · seed ${call.seed}`,
   };
@@ -355,7 +361,7 @@ for (const call of CALLS) {
     `| ${call.id} | ${c.lines} | ${c.noClip} | ${c.dropped} | ${c.cut} | ${c.overlaps} | ${c.radioOver} | ${c.late} | ${c.worstLate.toFixed(1)} | ${c.gaps} | ${c.longestGap.toFixed(1)} |`,
   );
   rhythm.push(
-    `| ${call.id} | ${call.temper ?? ''} | ${r.pauses.length ? `${Math.min(...r.pauses).toFixed(2)} to ${Math.max(...r.pauses).toFixed(2)}` : '-'} | ${r.pauses.length ? avg(r.pauses).toFixed(2) : '-'} | ${r.reacts.filter((x) => x.who === 'driver').length} | ${r.reacts.filter((x) => x.who === 'officer').length} |`,
+    `| ${call.id} | ${call.temper ?? ''} | ${r.pauses.length ? `${Math.min(...r.pauses).toFixed(2)} to ${Math.max(...r.pauses).toFixed(2)}` : '-'} | ${r.pauses.length ? avg(r.pauses).toFixed(2) : '-'} | ${r.reacts.filter((x) => x.who === 'driver').length} | ${r.reacts.filter((x) => x.who === 'officer').length} | ${r.cutIns.officer} | ${r.cutIns.person} |`,
   );
   console.log(
     `${call.id}: ${c.lines} lines, ${c.dropped} never heard, ${c.overlaps} overlaps, ${c.gaps} long silences`,
@@ -378,10 +384,10 @@ writeFileSync(
     '',
     '## Rhythm',
     '',
-    'The pause is the quiet between the end of a question and the start of its answer. Reactions are the short words dropped in under a line ("Uh huh.") or into silence after a long answer ("Okay."); they never hold a line up.',
+    'The pause is the quiet between the end of a question and the start of its answer. Reactions are the short words dropped in under a line ("Uh huh.") or into silence after a long answer ("Okay."); they never hold a line up. Asking over an answer stops it mid-word (the bot here presses on a timer, so it does this far more than a person would); hostile and drunk people sometimes cut into a long line of the officer\'s.',
     '',
-    '| call | mood | pause before an answer (s) | average (s) | suspect reactions | officer acknowledgements |',
-    '|---|---|---:|---:|---:|---:|',
+    '| call | mood | pause before an answer (s) | average (s) | suspect reactions | officer acknowledgements | officer asked over an answer | person cut into the officer |',
+    '|---|---|---:|---:|---:|---:|---:|---:|',
     ...rhythm,
     '',
   ].join('\n'),

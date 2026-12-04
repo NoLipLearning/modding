@@ -169,6 +169,86 @@
       "Go on."
     ]
   },
+  "interruptions": {
+    "calm": [
+      "Sorry. Go ahead.",
+      "Oh. Sure.",
+      "No, you go.",
+      "Okay, go on.",
+      "Right, sorry.",
+      "Go ahead, officer.",
+      "My bad. Go.",
+      "Sure, what?",
+      "Okay. Listening.",
+      "Fine, yeah."
+    ],
+    "nervous": [
+      "Oh! Sorry!",
+      "Sorry, sorry.",
+      "I, uh... okay.",
+      "Oh God. Yes?",
+      "Sorry, I talk too much.",
+      "Okay! Okay.",
+      "Right. Shutting up.",
+      "Am I in trouble?",
+      "Sorry. What?",
+      "Yes. Sorry. Yes."
+    ],
+    "drunk": [
+      "Huh?",
+      "Wait, I was talking.",
+      "...and another thing.",
+      "Shh. I'm telling it.",
+      "Were you saying something?",
+      "Hold on, hold on.",
+      "Who said that?",
+      "Mm? Oh. Hi.",
+      "I wasn't done, bud.",
+      "Anyway."
+    ],
+    "hostile": [
+      "I'm TALKING!",
+      "Let me FINISH!",
+      "Don't cut me off!",
+      "Excuse me?!",
+      "Oh, so I don't get to talk.",
+      "You asked, I'm answering!",
+      "Rude.",
+      "Wow. Okay.",
+      "Typical.",
+      "You done? You DONE?"
+    ]
+  },
+  "lostPlace": [
+    "Sorry, where was I...",
+    "Uh, I lost my... okay.",
+    "Wait, what did you ask?",
+    "Sorry, I, um...",
+    "Okay, um, okay.",
+    "I forgot what I was saying."
+  ],
+  "buttIn": {
+    "hostile": [
+      "Yeah, yeah, I heard you.",
+      "Blah, blah, blah.",
+      "Is this going to take long?",
+      "You like hearing yourself talk?",
+      "Save the speech.",
+      "I pay your salary, you know.",
+      "Get to the point.",
+      "Oh, here comes the lecture."
+    ],
+    "drunk": [
+      "Hey. Hey. Is that a real badge?",
+      "You have kind eyes, officer.",
+      "Shh, shh, shh. I know.",
+      "Wait. Do I know you?",
+      "You talk a LOT, man.",
+      "Hey, can I tell you something?",
+      "Is it me or is it loud?",
+      "I love you, man. Seriously."
+    ]
+  },
   "accuse": {
     "label": "Are you lying?",
     "text": "Are you lying to me right now?"

@@ -17,6 +17,8 @@ export const FLOOR_GAP = 0.25;
 export const REMARK_KEEP = 6;
 /** How long after the officer's line a reply can start and still be part of the exchange. */
 const REPLY_WINDOW = 1;
+/** With less than this left of someone's line, the officer's question waits for it instead of cutting in. */
+export const INTERRUPT_GRACE = 0.6;
 /** "Never": an answer or a radio call waits as long as it takes. A plain number so the world stays JSON. */
 const NEVER = 1e9;
 
@@ -51,11 +53,25 @@ export type Floor = {
     seen: number;
     nextAt: number;
     ackAt: number;
-    due: { at: number; who: 'driver' | 'officer'; text: string; line: number; oi?: number } | null;
+    due: {
+      at: number;
+      who: 'driver' | 'officer';
+      text: string;
+      line: number;
+      oi?: number;
+      must?: boolean;
+    } | null;
     /** When an officer last asked or said something to the suspect, and which officer. */
     askedAt: number;
     askedBy: number;
   };
+  /** The officer's question that just cut in on someone (see interrupt.ts), until it is dealt with. */
+  cutIn: { at: number; who: string; by: number; left: number } | null;
+  /** A flustered person's next answer starts by finding their place again. */
+  lostPlace: boolean;
+  /** The person cutting into a long line of the officer's: the one planned, and the rate cap. */
+  butt: { at: number; line: number; text: string } | null;
+  buttAt: number;
   /** An exchange is going on until here: the officer's question or calm word, then the reply to it. */
   convUntil: number;
 };
@@ -70,6 +86,10 @@ export const newFloor = (): Floor => ({
   cuts: 0,
   convUntil: 0,
   react: { seen: -1, nextAt: 0, ackAt: 0, due: null, askedAt: -99, askedBy: 0 },
+  cutIn: null,
+  lostPlace: false,
+  butt: null,
+  buttAt: 0,
 });
 
 /** The voice that says an event (the same choice the sound side makes). */
@@ -140,7 +160,7 @@ export type SayOpts = {
    * couple of seconds. `cut`: starts now, stopping whoever is speaking and anything waiting to be
    * said at the scene (the officer cutting in, a shouted order, "shots fired" on the radio).
    */
-  how?: 'wait' | 'remark' | 'cut';
+  how?: 'wait' | 'remark' | 'cut' | 'butt';
   /**
    * The pause before this line once the last one has ended, when that is longer than a breath: how
    * long this person takes to answer (see beats.ts).
@@ -165,6 +185,28 @@ export function say(world: World, line: Line, opts: SayOpts = {}): boolean {
     const before = f.waiting.length;
     f.waiting = f.waiting.filter((w) => w.lane !== lane);
     f.dropped += before - f.waiting.length;
+    cut(world, lane);
+    start(world, e, lane, world.t);
+    return true;
+  }
+  // The officer can always speak: a question or a calm word over someone's answer is an
+  // interruption. They stop mid-word and what they had lined up is gone. With only a moment of
+  // their line left he lets them finish instead.
+  const n = f.now[lane];
+  const conv = e.type === 'ask' || (e.type === 'cmd' && e.group === 'talk');
+  if (how === 'wait' && conv && n && n.until - world.t > INTERRUPT_GRACE && !n.who.startsWith('officer:')) {
+    const before = f.waiting.length;
+    f.waiting = f.waiting.filter((w) => w.lane !== lane);
+    f.dropped += before - f.waiting.length;
+    f.cutIn = { at: world.t, who: n.who, by: world.oiTag, left: n.until - world.t };
+    // A nervous person may lose their place (the answer to this very question shows it).
+    f.lostPlace = n.who.startsWith('driver:') && world.driver.temper.kind === 'nervous';
+    cut(world, lane);
+    start(world, e, lane, world.t);
+    return true;
+  }
+  if (how === 'butt') {
+    // Cutting into the officer's line: he stops, but whatever was due after him is still due.
     cut(world, lane);
     start(world, e, lane, world.t);
     return true;

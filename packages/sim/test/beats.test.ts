@@ -47,7 +47,8 @@ function gapAfter(w: World, ask: (typeof QUESTIONS)[number]): { gap: number; tel
   const fresh = w.events.slice(from);
   const q = fresh.find((e): e is Spoken => e.type === 'ask');
   const a = fresh.find((e): e is Spoken => e.type === 'speak' && e.who === 'driver' && e.t > (q?.t ?? 0));
-  if (!q || !a) return null;
+  // Cut off mid-question by the person (step 4): there is no pause to measure.
+  if (!q || !a || fresh.some((e) => e.type === 'interrupt')) return null;
   return { gap: a.t - (q.t + q.dur!), tell: fresh.some((e) => e.type === 'tell' && e.kind === 'hesitate') };
 }
 

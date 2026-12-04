@@ -194,3 +194,89 @@ test('short reactions are heard and captioned, and hold nothing up', async ({ pa
   await page.screenshot({ path: 'test-results/floor-reaction.png' });
   expect(errors).toEqual([]);
 });
+
+/**
+ * Step 4: asking over an answer is an interruption. The voice stops, the caption breaks off with a
+ * dash, the question is on screen at once, and the person says what they think of it.
+ */
+test('a question over an answer cuts it off, and the person reacts', async ({ page, errors }) => {
+  test.slow();
+  await openGame(page);
+  await page.evaluate(() => window.__ci.start({ seed: 11, driverMode: 'comply' }));
+  await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
+  const frame = <T>(read: () => T) =>
+    page.evaluate(
+      (src) => new Promise<T>((done) => requestAnimationFrame(() => done((0, eval)(`(${src})()`) as T))),
+      read.toString(),
+    );
+  const answer = await page.evaluate(() => {
+    const ci = window.__ci;
+    const w = ci.world() as unknown as FW;
+    w.driver.exitAt = 0;
+    w.driver.beatAt = 9999;
+    for (let i = 0; i < 100 && w.driver.state !== 'standing'; i++) ci.advance(0.1);
+    w.officer.pos = { x: w.driver.pos.x + 2.2, y: 0, z: w.driver.pos.z };
+    const yaw = Math.atan2(-(w.driver.pos.x - w.officer.pos.x), -(w.driver.pos.z - w.officer.pos.z));
+    w.officer.yaw = yaw;
+    const look = { yaw, pitch: -0.05 };
+    ci.input(look);
+    for (let i = 0; i < 900; i++) {
+      const f = w.floor;
+      if (w.t >= f.freeAt.talk && !f.waiting.length && !Object.keys(f.held).length) break;
+      ci.advance(1 / 30);
+    }
+    const replies = () => w.events.filter((e) => e.type === 'speak' && e.who === 'driver');
+    const n = replies().length;
+    ci.input({ ...look, ask: 'why' });
+    ci.advance(1 / 30);
+    ci.input(look);
+    for (let i = 0; i < 600 && replies().length === n; i++) ci.advance(1 / 30);
+    ci.advance(0.5);
+    const a = replies().at(-1)!;
+    return { text: a.text!, dur: a.dur!, t: a.t };
+  });
+  expect(answer.dur).toBeGreaterThan(1.5);
+  expect(await frame(() => window.__ci.captions().map((c) => c.text))).toContain(answer.text);
+  // Ask over it.
+  const cut = await page.evaluate(() => {
+    const ci = window.__ci;
+    const w = ci.world() as unknown as FW;
+    const look = { yaw: w.officer.yaw, pitch: -0.05 };
+    const at = w.t;
+    ci.input({ ...look, ask: 'name' });
+    ci.advance(1 / 30);
+    ci.input(look);
+    const stop = w.events.find((e) => e.type === 'cutOff' && e.t >= at);
+    const q = w.events.find((e) => e.type === 'ask' && e.t >= at);
+    return {
+      at,
+      stop: stop?.t,
+      who: stop?.who,
+      q: q?.t,
+      interrupts: w.events.filter((e) => e.type === 'interrupt').length,
+    };
+  });
+  // The voice was told to stop within a fifth of a second, and the question started with it.
+  expect(cut.who).toBe('driver');
+  expect(cut.stop! - cut.at).toBeLessThanOrEqual(0.2);
+  expect(cut.q! - cut.at).toBeLessThanOrEqual(0.2);
+  expect(cut.interrupts).toBe(1);
+  const after = await frame(() => window.__ci.captions().map((c) => `${c.who}: ${c.text}`));
+  expect(after.some((c) => c.endsWith('—') && answer.text.startsWith(c.slice(c.indexOf(': ') + 2, -1)))).toBe(
+    true,
+  );
+  expect(after.at(-1)).toMatch(/^YOU: /);
+  // The person's word about it arrives under the question.
+  await page.evaluate(() => window.__ci.advance(1.2));
+  const said = await frame(() => ({
+    reactions: window.__ci.reactions(),
+    sim: (window.__ci.world() as unknown as { events: { type: string; t: number; text?: string }[] }).events
+      .filter((e) => e.type === 'react')
+      .map((e) => ({ t: Math.round(e.t * 1000) / 1000, text: e.text! })),
+  }));
+  expect(said.sim.length).toBeGreaterThan(0);
+  expect(said.sim.at(-1)!.t).toBeGreaterThanOrEqual(cut.q!);
+  expect(said.reactions).toEqual(said.sim);
+  await page.screenshot({ path: 'test-results/floor-interrupt.png' });
+  expect(errors).toEqual([]);
+});
