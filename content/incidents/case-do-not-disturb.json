@@ -1,0 +1,320 @@
+{
+  "id": "case-do-not-disturb",
+  "base": "checkout-time",
+  "mission": 212,
+  "title": "Do Not Disturb, Alibi Inn",
+  "case": {
+    "rank": 10,
+    "slot": 12,
+    "title": "Do Not Disturb",
+    "teaser": "Forty-one nights. No payment. One sign on the door, and a lawyer on speakerphone who will not hang up.",
+    "blurb": "Dale Ruckus checked into room 2 at the Alibi Inn for one night in October. That was forty-one nights ago. He has stopped paying, started calling himself a 'resident', and put a hand-written sign on the bathroom door: TENANT RIGHTS. His lawyer is on speakerphone. His lawyer is also his cousin.",
+    "endings": [
+      {
+        "id": "checkedOut",
+        "name": "Checked Out",
+        "text": "You talked Dale out of the bathroom. He left a one-star review and a forwarding address. It's room 3.",
+        "when": {
+          "cuffed": false,
+          "fled": false,
+          "shotsMax": 0,
+          "officerDown": false
+        }
+      },
+      {
+        "id": "evicted",
+        "name": "Evicted With Prejudice",
+        "text": "You cuffed Dale in a towel. His cousin the lawyer has filed a motion. The motion is a napkin.",
+        "when": {
+          "cuffed": true,
+          "shotsMax": 0
+        }
+      },
+      {
+        "id": "lateCheckout",
+        "name": "Late Checkout",
+        "text": "Dale went out the bathroom window with the ice bucket. He has since checked into another motel under the name 'Tenant Rights'.",
+        "when": {
+          "fled": true
+        }
+      },
+      {
+        "id": "noVacancy",
+        "name": "No Vacancy",
+        "text": "It went wrong in a motel bathroom. The Alibi Inn now lists the incident as an amenity.",
+        "when": {}
+      }
+    ]
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "11:58 · Two minutes to checkout"
+      },
+      {
+        "k": "Location",
+        "v": "Alibi Inn, room 2"
+      },
+      {
+        "k": "Caller",
+        "v": "Night manager: guest has refused to check out for forty-one nights"
+      },
+      {
+        "k": "Subject",
+        "v": "Dale Ruckus. Says he is now a tenant. Has a sign that says so."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is getting ice."
+      }
+    ],
+    "caption": "Case file 12: Do Not Disturb · Alibi Inn, room 2 · December 10, 2026, 11:58"
+  },
+  "roles": {
+    "driver": {
+      "label": "Dale",
+      "temper": "hostile",
+      "escapeRadio": "Unit 12, copy, Dale Ruckus left through the bathroom window with the ice bucket. He is believed to be looking for a new motel."
+    }
+  },
+  "intents": {
+    "fight": 0.2,
+    "comply": 0.4,
+    "flee": 0.4
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, civil standby at {address}. The guest in room 2 has not paid in forty-one nights and has barricaded the bathroom."
+    },
+    {
+      "at": 40,
+      "text": "Unit 12, a man claiming to be his lawyer just called dispatch. He asked if we validate parking."
+    }
+  ],
+  "lines": {
+    "agit": [
+      "I'm a resident! Residents have rights!",
+      "Read the sign! TENANT RIGHTS! It's in marker!",
+      "My lawyer is listening! Say hi, Ronnie!",
+      "Forty-one nights is a lease, officer. Look it up.",
+      "I've got the shower running and a lot of opinions.",
+      "You can't evict a man mid-shampoo."
+    ],
+    "gunOut": [
+      "Whoa! It's a motel, not a war!",
+      "Ronnie, he's got a gun! Ronnie? Ronnie, are you on mute?",
+      "I'm in a towel, man! Put it down!"
+    ],
+    "reach": [
+      "I'm getting my lease. It's on a napkin.",
+      "Hold on, it's my phone. My lawyer's on it.",
+      "Just the remote. I'm not leaving without the remote."
+    ],
+    "recording": [
+      "Good, film this. Ronnie, we're getting it on tape.",
+      "This is going on my review. One star. For you.",
+      "Make sure you get the sign in the shot."
+    ],
+    "stall": [
+      "Five more minutes. It's a late checkout.",
+      "I'm waiting for my lawyer to call back. He went to lunch.",
+      "Let me rinse. You can't evict a man with conditioner in."
+    ],
+    "refuse": [
+      "You're not searching a tenant's towel.",
+      "Everything in this room is mine now. Squatter's math.",
+      "Ronnie says no searches. Ronnie, say no searches."
+    ],
+    "yelled": [
+      "Inside voice! This is my home!",
+      "Yelling at a resident? That's harassment. Ronnie, write that down.",
+      "I can't hear you over my rights."
+    ],
+    "calmOk": [
+      "Alright. Alright. The water's gone cold anyway.",
+      "Okay, I'll come out. Don't look at the towel.",
+      "Fine. You're nicer than the manager."
+    ],
+    "calmMeh": [
+      "I'm calm. I'm a calm tenant.",
+      "Calm's not the issue. The rent is the issue.",
+      "Whatever. I'm still a resident."
+    ],
+    "explainOk": [
+      "Forty-one nights is a lot of nights. I lost count after the free breakfast stopped.",
+      "Okay. Ronnie says I should probably just leave. Ronnie's not a real lawyer.",
+      "Fine. I'll check out. Do I get my deposit back?"
+    ],
+    "explainNo": [
+      "I know my rights. I read them on a napkin.",
+      "Ronnie says this is a landmark case.",
+      "I'm not leaving. I've got mail coming here now."
+    ]
+  },
+  "civilians": {
+    "sister": {
+      "say": [
+        "Forty-one nights. He paid for one. With a coupon.",
+        "He's put up a sign on the bathroom door. It says TENANT RIGHTS.",
+        "He's had his cousin on speakerphone since Tuesday. The cousin says he's a lawyer.",
+        "He asked for fresh towels yesterday. Through the door. Politely.",
+        "We're the Alibi Inn. We've seen everything. We haven't seen this."
+      ]
+    }
+  },
+  "story": {
+    "vars": {
+      "first": [
+        "Dale"
+      ],
+      "last": [
+        "Ruckus"
+      ],
+      "alias": [
+        "The Tenant",
+        "Resident of room 2",
+        "Mister Do Not Disturb"
+      ],
+      "nights": [
+        "forty-one"
+      ]
+    },
+    "facts": [
+      {
+        "id": "nights",
+        "label": "Nights stayed",
+        "truth": "{nights} nights. I stopped counting at the free waffles",
+        "lie": [
+          "one night. Just the one"
+        ],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.7
+        },
+        "evidence": {
+          "witness": "the night manager says he has been in room 2 for {nights} nights"
+        },
+        "callout": "The manager says you've been here {nights} nights.",
+        "confess": [
+          "...{truth}.",
+          "Okay. {truth}."
+        ]
+      },
+      {
+        "id": "paid",
+        "label": "Paid",
+        "truth": "one night, with a coupon",
+        "lie": [
+          "I paid. Ronnie has the receipt"
+        ],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.7
+        },
+        "evidence": {
+          "witness": "the night manager says he paid for one night with a coupon",
+          "search": "a motel coupon for one free night, used, and a napkin titled LEASE"
+        },
+        "callout": "The coupon was for one night, Dale.",
+        "confess": [
+          "Fine. {truth}.",
+          "{truth}. It was a good coupon."
+        ]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": [
+          "{alias}"
+        ],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.2,
+          "flee": 0.6
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "ID in the wallet says {first} {last}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": [
+          "Fine. It's {truth}.",
+          "{truth}. Room 2. Resident."
+        ]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "nights",
+        "label": "How long?",
+        "text": "How long have you been in this room?",
+        "fact": "nights",
+        "truth": [
+          "{claim}.",
+          "Honestly? {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Give or take a month."
+        ],
+        "opens": [
+          "paid"
+        ]
+      },
+      {
+        "id": "paid",
+        "label": "Paid?",
+        "text": "Have you paid for the room?",
+        "fact": "paid",
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Probably."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID?",
+        "truth": [
+          "It's on the sink. Under the soap.",
+          "Here. It's a little damp."
+        ],
+        "lie": [
+          "My ID is my lease. My lease is a napkin.",
+          "Ronnie has it. Ronnie's in Florida."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": [
+          "{claim}.",
+          "It's {claim}. Resident."
+        ],
+        "lie": [
+          "{claim}.",
+          "Call me {claim}."
+        ]
+      }
+    ],
+    "witnesses": {
+      "sister": [
+        "He checked in for one night in October. He's still here. He put a sign on the bathroom door.",
+        "He paid with a coupon. It was for one night. He says it 'rolled over'."
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 10th, at approximately 11:58 a.m., an officer responded to the Alibi Inn regarding a guest who had refused to vacate his room for forty-one nights. The following video was captured by the officer's body-worn camera."
+}
