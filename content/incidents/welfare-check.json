@@ -1,5 +1,6 @@
 {
   "id": "welfare-check",
+  "longGun": "unwarranted",
   "title": "Welfare check, Alder Court",
   "when": ["dusk", "night"],
   "mission": 4,

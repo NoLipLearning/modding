@@ -1,5 +1,6 @@
 {
   "id": "motel-noise",
+  "longGun": "unwarranted",
   "base": "noise-complaint",
   "mission": 21,
   "title": "Motel noise, Alibi Inn",

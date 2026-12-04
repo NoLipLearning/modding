@@ -1,5 +1,6 @@
 {
   "id": "pump-dispute",
+  "longGun": "unwarranted",
   "base": "gas-station-armed",
   "mission": 13,
   "title": "Customer won't pay, Quik Fuel",

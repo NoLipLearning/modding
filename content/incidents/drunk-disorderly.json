@@ -1,5 +1,6 @@
 {
   "id": "drunk-disorderly",
+  "longGun": "unwarranted",
   "base": "bar-fight",
   "mission": 11,
   "title": "Drunk and disorderly, The Anchor",

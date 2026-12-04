@@ -1,5 +1,6 @@
 {
   "id": "domestic-3b",
+  "longGun": "unwarranted",
   "title": "Domestic disturbance, Alder Court 3B",
   "when": ["dusk", "night"],
   "mission": 2,

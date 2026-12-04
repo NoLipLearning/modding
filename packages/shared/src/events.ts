@@ -241,7 +241,9 @@ export type SimEvent =
    * A beanbag round (plan 08, step L3). Less-lethal, graded like the taser: `down` when it knocked a
    * suspect flat, `zone` when it hit a suspect (a head hit is a serious injury).
    */
-  | E<'beanbag', { a: Vec3; b: Vec3; hit: boolean; down: boolean; zone?: Zone }>;
+  | E<'beanbag', { a: Vec3; b: Vec3; hit: boolean; down: boolean; zone?: Zone }>
+  /** The suspect saw a long gun (plan 08, step L6), on a call that did or didn't warrant one. */
+  | E<'longGunSeen', { gun: 'beanbag' | 'shotgun' | 'rifle'; warranted: boolean }>;
 
 export type SimEventType = SimEvent['type'];
 
@@ -335,6 +337,7 @@ export const SIM_EVENT_TYPES = [
   'trunkOpened',
   'longGun',
   'beanbag',
+  'longGunSeen',
 ] as const satisfies readonly SimEventType[];
 /** Fails to compile if an event type is missing from SIM_EVENT_TYPES. */
 export const SIM_EVENT_TYPES_COMPLETE: [Exclude<SimEventType, (typeof SIM_EVENT_TYPES)[number]>] extends [

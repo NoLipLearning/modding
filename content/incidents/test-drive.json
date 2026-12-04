@@ -1,5 +1,6 @@
 {
   "id": "test-drive",
+  "longGun": "unwarranted",
   "base": "traffic-stop",
   "mission": 30,
   "title": "Test drive, Elm St",
