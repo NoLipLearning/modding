@@ -37,7 +37,16 @@ import { createInput, type InputPrefs } from './input';
 import { resolveKeys } from './keys';
 import { setListener, sfx } from './audio/sfx';
 import { tickAcoustics } from './audio/acoustics';
-import { cutSpeech, say, sayOnCue, skipRadio, stopSpeech, type Spoken, type Voice } from './audio/speech';
+import {
+  cutSpeech,
+  say,
+  sayAside,
+  sayOnCue,
+  skipRadio,
+  stopSpeech,
+  type Spoken,
+  type Voice,
+} from './audio/speech';
 import type { Channel } from './audio/speechQueue';
 import {
   CAPTION_TAIL,
@@ -136,6 +145,7 @@ export function createPlay(d: PlayDeps) {
   let captions: Caption[] = [];
   /** When each timed line started, in call seconds: every player on a call logs the same list. */
   const spokenLog: { t: number; text: string }[] = [];
+  const reactLog: { t: number; text: string }[] = [];
   let damage = 0;
   let flash = 0;
   let testInput: Partial<PlayerInput> = {};
@@ -348,6 +358,24 @@ export function createPlay(d: PlayDeps) {
       case 'cutOff':
         cutOff(w, e.radio ? 'radio' : 'voice');
         break;
+      case 'react': {
+        // A word under someone else's line: heard quietly, captioned briefly, and it holds nothing up.
+        const cop = e.who === 'officer';
+        const from = !cop ? suspectOf(w, e).pos : mine(e) ? undefined : matePos(w, e);
+        const dd = from ? Math.hypot(from.x - w.officer.pos.x, from.z - w.officer.pos.z) : 0;
+        sayAside(e.text, cop ? 'officer' : 'driver', Math.min(1, 6 / Math.max(6, dd)), from);
+        reactLog.push({ t: Math.round(e.t * 1000) / 1000, text: e.text });
+        if (reactLog.length > 100) reactLog.shift();
+        const label = w.incident.roles.driver.label;
+        const who = !cop
+          ? speakerName('driver', undefined, label)
+          : mine(e)
+            ? 'YOU'
+            : mateName(e).toUpperCase();
+        captions.push({ who, text: e.text, until: w.t + e.dur + 0.4 });
+        if (captions.length > 3) captions.shift();
+        break;
+      }
       case 'tutorial': {
         const text = fillKeys(e.text, keyMap);
         sfx.radio(Math.min(6, text.length * 0.06));
@@ -556,6 +584,10 @@ export function createPlay(d: PlayDeps) {
     spokenLines() {
       return [...spokenLog];
     },
+    /** The short reactions heard so far (tests). */
+    reactions() {
+      return [...reactLog];
+    },
     /** The key hint on screen and the use target outlined (tests). */
     get hint() {
       return hint;
@@ -583,6 +615,7 @@ export function createPlay(d: PlayDeps) {
       seen = 0;
       captions = [];
       spokenLog.length = 0;
+      reactLog.length = 0;
       damage = 0;
       flash = 0;
       stepPhase = 0;

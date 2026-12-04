@@ -7,6 +7,7 @@ import { findPath } from '../nav';
 import { walkStep } from '../walk';
 import { modStamina } from '../modifiers';
 import type { DriverState, World } from '../types';
+import { replyBeat } from '../dialogue/beats';
 import { say } from '../dialogue/floor';
 
 /** "Walk back" brings him this close to the officer (metres), then he stops. */
@@ -21,14 +22,30 @@ export function setState(world: World, s: DriverState): void {
   d.t = 0;
 }
 
-export function driverSay(world: World, text: string, force = false): void {
+/**
+ * The suspect says something. `force` is an answer or anything else that must be heard: it takes
+ * its turn, after the pause this person takes before speaking (longer for a lie, plus `pause`).
+ * Without it the line is a passing remark.
+ */
+export function driverSay(
+  world: World,
+  text: string,
+  force = false,
+  reply: { lying?: boolean; pause?: number } = {},
+): void {
   const d = world.driver;
   if (!force && world.t < d.speakAt) return;
   if (d.temper.kind === 'drunk') text = slur(text);
   // Don't queue talk faster than it can be heard: spoken length plus a pause.
   const words = text.split(/\s+/).filter(Boolean).length;
   d.speakAt = world.t + words / 2.6 + world.rng.range(6, 10);
-  say(world, { type: 'speak', who: 'driver', text }, { how: force ? 'wait' : 'remark' });
+  if (!force) say(world, { type: 'speak', who: 'driver', text }, { how: 'remark' });
+  else
+    say(
+      world,
+      { type: 'speak', who: 'driver', text },
+      { beat: replyBeat(world, reply.lying) + (reply.pause ?? 0) },
+    );
 }
 
 export function startExit(world: World): void {

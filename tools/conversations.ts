@@ -134,7 +134,18 @@ function spoken(
   return { who, voice: voice === 'dispatch' ? 'dispatch' : voice, urgent: false, text: e.text };
 }
 
-function play(call: Call): { call: Call; lines: Line[]; waiting: number; letGo: number; place: string } {
+type Played = {
+  call: Call;
+  lines: Line[];
+  waiting: number;
+  letGo: number;
+  place: string;
+  /** Short reactions (they hold no floor, so they are not lines). */
+  reacts: { t: number; who: string; text: string }[];
+  /** Seconds of quiet between each question's end and its answer's start. */
+  pauses: number[];
+};
+function play(call: Call): Played {
   const { catalog } = loadContent();
   const incident = catalog.incidents.find((i) => i.id === call.incident);
   if (!incident) throw new Error(`no incident ${call.incident}`);
@@ -215,7 +226,22 @@ function play(call: Call): { call: Call; lines: Line[]; waiting: number; letGo: 
   run(20);
   const waiting = w.floor.waiting.length;
   const letGo = w.floor.dropped;
-  return { call, lines, waiting, letGo, place: `${incident.title ?? incident.id} · seed ${call.seed}` };
+  const reacts = w.events.flatMap((e) => (e.type === 'react' ? [{ t: e.t, who: e.who, text: e.text }] : []));
+  const pauses: number[] = [];
+  w.events.forEach((q, i) => {
+    if (q.type !== 'ask' || q.dur === undefined) return;
+    const a = w.events.slice(i + 1).find((e) => e.type === 'speak' || e.type === 'ask' || e.type === 'cmd');
+    if (a?.type === 'speak' && a.who === 'driver') pauses.push(a.t - (q.t + q.dur));
+  });
+  return {
+    call,
+    lines,
+    waiting,
+    letGo,
+    reacts,
+    pauses,
+    place: `${incident.title ?? incident.id} · seed ${call.seed}`,
+  };
 }
 
 type Counts = {
@@ -281,6 +307,8 @@ function count(lines: Line[]): Counts & { notes: Map<Line, string[]> } {
 mkdirSync(outDir, { recursive: true });
 const fmt = (n: number | null) => (n === null ? '   -  ' : n.toFixed(1).padStart(6));
 const rows: string[] = [];
+const rhythm: string[] = [];
+const avg = (a: number[]) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
 const total: Record<string, number> = {};
 for (const call of CALLS) {
   const r = play(call);
@@ -303,6 +331,18 @@ for (const call of CALLS) {
     `Never heard counts lines the game let go because their moment had passed (${r.letGo}) and lines still waiting at the end (${r.waiting}); they are not in the table.`,
     'A length marked ~ is an estimate: the line has no recorded clip and would be read by the browser voice.',
     '',
+    ...(r.reacts.length
+      ? [
+          `Short reactions (said under someone else's line, or into silence; they hold nothing up): ${r.reacts.map((x) => `${x.t.toFixed(1)} ${x.who === 'officer' ? 'OFFICER' : 'SUSPECT'} "${x.text}"`).join(' · ')}`,
+          '',
+        ]
+      : []),
+    ...(r.pauses.length
+      ? [
+          `Pause before an answer: ${Math.min(...r.pauses).toFixed(2)} to ${Math.max(...r.pauses).toFixed(2)} s (average ${avg(r.pauses).toFixed(2)} s over ${r.pauses.length} answers)`,
+          '',
+        ]
+      : []),
     `Lines ${c.lines} · no clip ${c.noClip} · let go or still waiting ${c.dropped} · cut in on ${c.cut} · talking over each other ${c.overlaps} · radio over talk ${c.radioOver} · key presses heard over 3 s later ${c.late} (worst ${c.worstLate.toFixed(1)} s) · silences over 3 s ${c.gaps} (longest ${c.longestGap.toFixed(1)} s)`,
     '',
   ];
@@ -313,6 +353,9 @@ for (const call of CALLS) {
       k.startsWith('worst') || k.startsWith('longest') ? Math.max(total[k] ?? 0, v) : (total[k] ?? 0) + v;
   rows.push(
     `| ${call.id} | ${c.lines} | ${c.noClip} | ${c.dropped} | ${c.cut} | ${c.overlaps} | ${c.radioOver} | ${c.late} | ${c.worstLate.toFixed(1)} | ${c.gaps} | ${c.longestGap.toFixed(1)} |`,
+  );
+  rhythm.push(
+    `| ${call.id} | ${call.temper ?? ''} | ${r.pauses.length ? `${Math.min(...r.pauses).toFixed(2)} to ${Math.max(...r.pauses).toFixed(2)}` : '-'} | ${r.pauses.length ? avg(r.pauses).toFixed(2) : '-'} | ${r.reacts.filter((x) => x.who === 'driver').length} | ${r.reacts.filter((x) => x.who === 'officer').length} |`,
   );
   console.log(
     `${call.id}: ${c.lines} lines, ${c.dropped} never heard, ${c.overlaps} overlaps, ${c.gaps} long silences`,
@@ -332,6 +375,14 @@ writeFileSync(
     '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
     ...rows,
     `| **all ten** | ${t.lines} | ${t.noClip} | ${t.dropped} | ${t.cut} | ${t.overlaps} | ${t.radioOver} | ${t.late} | ${t.worstLate!.toFixed(1)} | ${t.gaps} | ${t.longestGap!.toFixed(1)} |`,
+    '',
+    '## Rhythm',
+    '',
+    'The pause is the quiet between the end of a question and the start of its answer. Reactions are the short words dropped in under a line ("Uh huh.") or into silence after a long answer ("Okay."); they never hold a line up.',
+    '',
+    '| call | mood | pause before an answer (s) | average (s) | suspect reactions | officer acknowledgements |',
+    '|---|---|---:|---:|---:|---:|',
+    ...rhythm,
     '',
   ].join('\n'),
 );

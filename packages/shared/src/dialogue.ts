@@ -132,6 +132,13 @@ export const CommonDialogueSchema = z
         caughtAngry: Lines,
       })
       .strict(),
+    /**
+     * Tiny reactions that do not take the floor: what each mood drops in while the officer talks,
+     * and what the officer says when a long answer ends and the player has picked nothing.
+     */
+    reactions: z
+      .object({ calm: Lines, nervous: Lines, drunk: Lines, hostile: Lines, officer: Lines })
+      .strict(),
     /** The officer's generic "are you lying to me" line. */
     accuse: z.object({ label: z.string(), text: z.string() }).strict(),
     /** The officer asking a bystander what they saw. */

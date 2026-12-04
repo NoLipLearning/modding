@@ -24,16 +24,18 @@ export type SpokenEvent = Extract<SimEvent, { type: 'speak' | 'cmd' | 'ask' | 'r
 /** A line to say: its event without the time, which the floor fills in. */
 export type Line = SpokenEvent extends infer E ? (E extends SpokenEvent ? Omit<E, 't'> : never) : never;
 type Lane = 'talk' | 'radio';
-type Now = { who: string; voice: VoiceId; civ?: string; until: number; conv?: boolean };
+type Now = { who: string; voice: VoiceId; civ?: string; from: number; until: number; conv?: boolean };
 /** A talk or question key pressed mid-line. */
 export type Held = { command?: string; ask?: string; at: number };
-type Waiting = { e: SpokenEvent; asked: number; keepUntil: number; lane: Lane };
+type Waiting = { e: SpokenEvent; asked: number; keepUntil: number; lane: Lane; beat?: number };
 
 export type Floor = {
   /** The line being said in each lane, until it ends. */
   now: { talk: Now | null; radio: Now | null };
   /** When each lane is free for the next speaker (the line's end plus a breath). */
   freeAt: { talk: number; radio: number };
+  /** When the last line in each lane ended (or was cut off): a reply's pause is counted from here. */
+  endedAt: { talk: number; radio: number };
   waiting: Waiting[];
   /**
    * What each officer pressed while still saying his last line: remembered, and said when he has
@@ -43,6 +45,17 @@ export type Floor = {
   /** Lines that were never said because their moment passed, and lines cut off mid-word. */
   dropped: number;
   cuts: number;
+  /** Short reactions (see beats.ts): the one that is due, and what keeps them rare. */
+  react: {
+    /** The line (by its start time) already considered for a reaction. */
+    seen: number;
+    nextAt: number;
+    ackAt: number;
+    due: { at: number; who: 'driver' | 'officer'; text: string; line: number; oi?: number } | null;
+    /** When an officer last asked or said something to the suspect, and which officer. */
+    askedAt: number;
+    askedBy: number;
+  };
   /** An exchange is going on until here: the officer's question or calm word, then the reply to it. */
   convUntil: number;
 };
@@ -50,11 +63,13 @@ export type Floor = {
 export const newFloor = (): Floor => ({
   now: { talk: null, radio: null },
   freeAt: { talk: 0, radio: 0 },
+  endedAt: { talk: -99, radio: -99 },
   waiting: [],
   held: {},
   dropped: 0,
   cuts: 0,
   convUntil: 0,
+  react: { seen: -1, nextAt: 0, ackAt: 0, due: null, askedAt: -99, askedBy: 0 },
 });
 
 /** The voice that says an event (the same choice the sound side makes). */
@@ -89,8 +104,10 @@ function start(world: World, e: SpokenEvent, lane: Lane, asked: number): void {
     voice: voiceOf(e),
     ...(e.type === 'speak' && e.civ ? { civ: e.civ } : {}),
     ...(e.type === 'ask' || (e.type === 'cmd' && e.group === 'talk') ? { conv: true } : {}),
+    from: world.t,
     until: world.t + e.dur,
   };
+  f.endedAt[lane] = world.t + e.dur;
   f.freeAt[lane] = world.t + e.dur + FLOOR_GAP;
   // The exchange lasts through the officer's line, a moment for the reply to start, and the reply.
   if (f.now[lane]!.conv) f.convUntil = world.t + e.dur + REPLY_WINDOW;
@@ -103,6 +120,7 @@ function cut(world: World, lane: Lane): void {
   const f = world.floor;
   const n = f.now[lane];
   f.freeAt[lane] = world.t;
+  f.endedAt[lane] = Math.min(f.endedAt[lane], world.t);
   if (!n || n.until <= world.t) return;
   f.now[lane] = null;
   f.cuts++;
@@ -123,6 +141,11 @@ export type SayOpts = {
    * said at the scene (the officer cutting in, a shouted order, "shots fired" on the radio).
    */
   how?: 'wait' | 'remark' | 'cut';
+  /**
+   * The pause before this line once the last one has ended, when that is longer than a breath: how
+   * long this person takes to answer (see beats.ts).
+   */
+  beat?: number;
 };
 
 /**
@@ -146,12 +169,23 @@ export function say(world: World, line: Line, opts: SayOpts = {}): boolean {
     start(world, e, lane, world.t);
     return true;
   }
-  const busy = world.t < f.freeAt[lane] || f.waiting.some((w) => w.lane === lane);
+  // A line with a beat of its own starts that long after the last one ended, even under a breath.
+  const beat = opts.beat;
+  const readyAt = beat === undefined ? f.freeAt[lane] : f.endedAt[lane] + beat;
+  const busy = world.t < readyAt || f.waiting.some((w) => w.lane === lane);
   if (!busy) {
     start(world, e, lane, world.t);
     return true;
   }
-  f.waiting.push({ e, asked: world.t, keepUntil: how === 'remark' ? world.t + REMARK_KEEP : NEVER, lane });
+  // A slow answer is still part of the exchange it answers.
+  if (beat !== undefined && world.t < f.convUntil) f.convUntil = Math.max(f.convUntil, readyAt + 0.1);
+  f.waiting.push({
+    e,
+    asked: world.t,
+    keepUntil: how === 'remark' ? world.t + REMARK_KEEP : NEVER,
+    lane,
+    ...(beat === undefined ? {} : { beat }),
+  });
   return false;
 }
 
@@ -160,9 +194,13 @@ export function updateFloor(world: World): void {
   const f = world.floor;
   for (const lane of ['talk', 'radio'] as const) {
     if (f.now[lane] && f.now[lane].until <= world.t) f.now[lane] = null;
-    while (world.t >= f.freeAt[lane]) {
+    for (;;) {
       const i = f.waiting.findIndex((w) => w.lane === lane);
       if (i < 0) break;
+      // Whoever is next takes their own time to answer: longer than a breath, or shorter.
+      const next = f.waiting[i]!;
+      const readyAt = next.beat === undefined ? f.freeAt[lane] : f.endedAt[lane] + next.beat;
+      if (world.t < readyAt && (next.beat === undefined || world.t <= next.keepUntil)) break;
       const [w] = f.waiting.splice(i, 1);
       if (world.t > w!.keepUntil) f.dropped++;
       else start(world, w!.e, lane, w!.asked);
@@ -255,6 +293,7 @@ export function officerConversing(world: World): boolean {
 export function talkDoneAt(world: World): number {
   const f = world.floor;
   let t = Math.max(world.t, f.freeAt.talk);
-  for (const w of f.waiting) if (w.lane === 'talk') t += lineSeconds(w.e.text, voiceOf(w.e)) + FLOOR_GAP;
+  for (const w of f.waiting)
+    if (w.lane === 'talk') t += lineSeconds(w.e.text, voiceOf(w.e)) + (w.beat ?? FLOOR_GAP);
   return t;
 }

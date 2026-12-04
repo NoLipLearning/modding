@@ -29,7 +29,7 @@ export const FOLLOW_Q_S = 10;
 const NEAR_M = 1.8;
 /** How long a tell shows in the cue bar. */
 const TELL_S = 2.6;
-/** A hesitation holds the answer back this long. */
+/** A hesitation adds this much silence before the answer. */
 const HESITATE_S = 1.1;
 
 export type TellKind = 'hesitate' | 'eyes' | 'fidget' | 'overshare' | 'bailed';
@@ -110,7 +110,7 @@ function respond(world: World, answer: string, lie: boolean): void {
     return r < 0.4 ? 'hesitate' : r < 0.7 ? 'eyes' : r < 0.9 ? 'fidget' : 'overshare';
   });
   if (!kind) {
-    driverSay(world, answer, true);
+    driverSay(world, answer, true, { lying: lie });
     return;
   }
   // The tell shows while the question is asked and through the start of the answer.
@@ -118,11 +118,12 @@ function respond(world: World, answer: string, lie: boolean): void {
   world.events.push({ t: world.t, type: 'tell', kind });
   if (kind === 'hesitate') {
     const um = withStoryRng(story, (rng) => rng.pick(COMMON.lines.hesitate));
-    d.pending = { at: world.t + HESITATE_S, text: `${um} ${answer}` };
+    // The hesitation is a longer silence after the question, then the "um".
+    driverSay(world, `${um} ${answer}`, true, { lying: lie, pause: HESITATE_S });
   } else if (kind === 'overshare') {
     const extra = withStoryRng(story, (rng) => rng.pick(COMMON.lines.overshare));
-    driverSay(world, `${answer} ${extra}`, true);
-  } else driverSay(world, answer, true);
+    driverSay(world, `${answer} ${extra}`, true, { lying: lie });
+  } else driverSay(world, answer, true, { lying: lie });
 }
 
 /** Whether a source would show anything about this fact. */

@@ -2,9 +2,11 @@ import { describe, expect, test } from 'vitest';
 import type { SimEvent } from '@ci/shared';
 import {
   addOfficer,
+  BEATS,
   createWorld,
   emptyInput,
   FLOOR_GAP,
+  LIE_BEAT,
   lineSeconds,
   REMARK_KEEP,
   stateHash,
@@ -73,8 +75,10 @@ describe('who has the floor', () => {
     const [q, a] = lines(w).filter((e) => w.events.indexOf(e) >= from);
     expect(q!.type).toBe('ask');
     expect(a).toMatchObject({ type: 'speak', who: 'driver' });
-    expect(a!.t).toBeGreaterThanOrEqual(q!.t + q!.dur! + FLOOR_GAP - 0.04);
-    expect(a!.t).toBeLessThan(q!.t + q!.dur! + FLOOR_GAP + 0.1);
+    // The pause before it is the person's own (step 3): never shorter than a breath.
+    const [lo, hi] = BEATS[w.driver.temper.kind];
+    expect(a!.t).toBeGreaterThanOrEqual(q!.t + q!.dur! + Math.min(lo, FLOOR_GAP) - 0.04);
+    expect(a!.t).toBeLessThan(q!.t + q!.dur! + hi + LIE_BEAT[1] + 0.1);
     // The answer was ready the moment he was asked; it waited for its turn.
     expect(a!.wait).toBeGreaterThan(1);
   });

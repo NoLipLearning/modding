@@ -97,6 +97,84 @@
       "Get out my face, man!"
     ]
   },
-  "accuse": { "label": "Are you lying?", "text": "Are you lying to me right now?" },
-  "witness": { "label": "What did you see?", "text": "Did you see what happened here?" }
+  "reactions": {
+    "calm": [
+      "Uh huh.",
+      "Okay.",
+      "Right.",
+      "Mm hm.",
+      "Sure.",
+      "Yeah.",
+      "Got it.",
+      "Fair enough.",
+      "Alright.",
+      "I hear you.",
+      "Okay, yeah.",
+      "Makes sense."
+    ],
+    "nervous": [
+      "Uh...",
+      "Oh.",
+      "Okay, okay.",
+      "Yeah. Yes.",
+      "Oh no.",
+      "Right, right.",
+      "Um.",
+      "Yes, sir.",
+      "Oh man.",
+      "Okay. Sorry.",
+      "Uh huh, uh huh.",
+      "Oh boy."
+    ],
+    "drunk": [
+      "Whaaat?",
+      "Mm.",
+      "Sure, sure.",
+      "Huh?",
+      "Yeeeah.",
+      "Okay, buddy.",
+      "Wait, what?",
+      "Mm hm hm.",
+      "Say again?",
+      "Riiight.",
+      "Shh, shh.",
+      "Oh, totally."
+    ],
+    "hostile": [
+      "Pff.",
+      "Whatever.",
+      "Yeah, right.",
+      "Tch.",
+      "Here we go.",
+      "Unbelievable.",
+      "Uh huh. Sure.",
+      "Oh, come on.",
+      "Save it.",
+      "Wow.",
+      "Keep talking.",
+      "Right. Of course."
+    ],
+    "officer": [
+      "Okay.",
+      "Mm hm.",
+      "Alright.",
+      "Uh huh.",
+      "Right.",
+      "Got it.",
+      "I see.",
+      "Okay then.",
+      "Noted.",
+      "Sure.",
+      "Understood.",
+      "Go on."
+    ]
+  },
+  "accuse": {
+    "label": "Are you lying?",
+    "text": "Are you lying to me right now?"
+  },
+  "witness": {
+    "label": "What did you see?",
+    "text": "Did you see what happened here?"
+  }
 }

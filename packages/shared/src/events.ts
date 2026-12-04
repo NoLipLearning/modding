@@ -155,6 +155,11 @@ export type SimEvent =
    */
   | E<'mood', { from: Temper; to: Temper; why: 'gun' | 'rough' | 'talk' | 'time'; text: string }>
   /** The suspect gives something away while answering. */
+  /**
+   * A short reaction that does not take the floor ("Uh huh.", a scoff, the officer's "Okay."): said
+   * under whoever is speaking, never delaying or cutting a line.
+   */
+  | E<'react', { who: 'driver' | 'officer'; text: string; dur: number }>
   | E<'tell', { kind: 'hesitate' | 'eyes' | 'fidget' | 'overshare' | 'bailed' }>
   /** Evidence about a fact of the suspect's story turned up. */
   | E<
@@ -239,6 +244,7 @@ export const SIM_EVENT_TYPES = [
   'pullingOver',
   'pulledOver',
   'ask',
+  'react',
   'tell',
   'mood',
   'note',

@@ -16,7 +16,6 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from 'node:path';
 import {
   buildCatalog,
-  IncidentSchema,
   lineKey,
   VOICE_IDS,
   type Incident,
@@ -32,8 +31,10 @@ import {
   type PlayerInput,
   type World,
 } from '../packages/sim/src/index';
+import { loadContent } from '../packages/server/src/content';
 import { LINES } from '../packages/sim/src/driver/lines';
 import { CIV_LINES } from '../packages/sim/src/civilians/lines';
+import { COMMON } from '../packages/sim/src/dialogue/story';
 
 type Line = { voice: VoiceId; key: string; text: string };
 const VOICE_DIR = 'packages/client/public/voice';
@@ -60,9 +61,8 @@ const strings = (v: unknown): string[] =>
         : [];
 
 function listLines(): void {
-  const incidents: Incident[] = readdirSync('content/incidents')
-    .filter((f) => f.endsWith('.json'))
-    .map((f) => IncidentSchema.parse(JSON.parse(readFileSync(join('content/incidents', f), 'utf8'))));
+  // The game's own loader: it fills in the calls that are built on top of another call.
+  const incidents: Incident[] = loadContent().catalog.incidents;
   const levels = new Map(
     Object.entries(
       buildCatalog(
@@ -78,6 +78,9 @@ function listLines(): void {
   strings(LINES).forEach((t) => add('driver', t));
   strings(CIV_LINES).forEach((t) => add('civilian', t));
   for (const t of Object.values(COMMAND_TEXT)) add('officer', t);
+  // The short reactions dropped in under someone else's line (dialogue step 3).
+  for (const [who, lines] of Object.entries(COMMON.reactions))
+    lines.forEach((t) => add(who === 'officer' ? 'officer' : 'driver', t));
   for (const inc of incidents) {
     inc.dispatch.filter((d) => !d.text.includes('{address}')).forEach((d) => add('dispatch', d.text));
     inc.civilians?.forEach((c) => c.say?.forEach((t) => add('civilian', t)));

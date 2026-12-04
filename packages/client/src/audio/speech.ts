@@ -27,6 +27,8 @@ if (synth) {
 
 /** How loud the radio stays while the officer talks over it. */
 const DUCK = 0.35;
+/** A reaction sits under the line it reacts to. */
+const ASIDE_VOLUME = 0.7;
 
 const queue = new SpeechQueue({
   now: () => performance.now() / 1000,
@@ -115,6 +117,9 @@ export function sayOnCue(text: string, voice: Voice, seconds: number, volume = 1
   const id = ++cueId;
   // Whoever had the channel has finished as far as the game is concerned.
   onCue[channel]?.done();
+  // Nobody talks over their own aside.
+  asides[voice]?.();
+  delete asides[voice];
   const occ = from ? occlusionAt(`say:${voice}`, from.x, 1.5, from.z) : null;
   const vol = occ ? volume * occ.gain : volume;
   if (voice === 'officer') duckRadio(DUCK);
@@ -156,6 +161,28 @@ export function sayOnCue(text: string, voice: Voice, seconds: number, volume = 1
   return { seconds, ended: null };
 }
 
+/** The short reaction each voice is in the middle of, if any. */
+const asides: Partial<Record<Voice, () => void>> = {};
+
+/**
+ * A word dropped in under someone else's line ("Uh huh.", "Okay."). It holds no channel, ducks
+ * nothing and delays nothing. Only a recorded clip is played: the browser's own voice says one
+ * thing at a time, so using it here would push the real lines back.
+ */
+export function sayAside(text: string, voice: Voice, volume = 1, from?: Vec3): boolean {
+  asides[voice]?.();
+  const occ = from ? occlusionAt(`say:${voice}`, from.x, 1.5, from.z) : null;
+  const c = playClip(
+    text,
+    voice,
+    (occ ? volume * occ.gain : volume) * ASIDE_VOLUME,
+    occ ? occ.cutoff : undefined,
+  );
+  if (!c) return false;
+  asides[voice] = c.stop;
+  return true;
+}
+
 /** Stops the timed line being said on a channel mid-word (someone cut in). */
 export function cutSpeech(channel: Channel): void {
   onCue[channel]?.stop();
@@ -173,6 +200,7 @@ export function stopSpeech(): void {
   cutSpeech('radio');
   cutSpeech('voice');
   stopClips();
+  for (const v of Object.keys(asides) as Voice[]) delete asides[v];
   duckRadio(1);
   try {
     synth?.cancel();

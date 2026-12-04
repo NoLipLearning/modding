@@ -38,6 +38,7 @@ import { backupInput, updateBackupArrival } from './backup';
 import { modIntentOdds, modMood, moonLine, partnerQuip, PARTNER, weatherLine } from './modifiers';
 import { updateEms } from './ems';
 import { asSuspect, nearestSuspect, targetSuspect } from './suspects';
+import { updateReactions } from './dialogue/beats';
 import { newFloor, say, talkKeys, updateFloor } from './dialogue/floor';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
 
@@ -571,6 +572,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   world.officers.forEach((o, i) => !o.ai && asOfficer(world, i, () => updateRooms(world)));
   updateMission(world);
   updateFloor(world);
+  updateReactions(world);
   recordFrame(world);
 }
 

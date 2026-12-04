@@ -80,6 +80,8 @@ export type CI = {
   captions(): { who: string; text: string }[];
   /** Every line the game has timed so far on this call, with the call second it started. */
   lines(): { t: number; text: string }[];
+  /** Short reactions heard so far (they never hold the floor). */
+  reactions(): { t: number; text: string }[];
   perf(): { avgMs: number; quality: string | null };
   renderInfo(
     frames?: number,

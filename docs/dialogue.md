@@ -105,3 +105,23 @@ On a traffic stop the driver stays in the car, and you talk through the window. 
 - `jumpsOut` (traffic stop odds 0.4, for `fight` and `flee`): he gets out unasked, at a rolled moment: when you first come within about 6 m, 2-8 s after you reach the window, or after you've been at the window and walk back more than 8 m. He says an agitated line, the twist is logged for the review, and the cue bar shows "got out without being told" for a few seconds.
 
 See docs/traffic-stop.md for the stop's reason, the driver's record (cast), running the license and the endings.
+
+## Who talks when (dialogue flow, steps 2 and 3)
+
+The rules live in `packages/sim/src/dialogue/floor.ts` and `beats.ts`, so both players in co-op hear
+the same thing at the same moment.
+
+- **One person at a time.** Every line gets a start time and a length from the game. A line waits
+  for whoever is talking; a shouted order cuts in; a passing remark that finds no gap is let go.
+- **A pause before answering, by mood** (`BEATS`): hostile 0.12 to 0.35 s, calm 0.35 to 0.7 s,
+  nervous 0.5 to 1.0 s, drunk 0.9 to 1.6 s. Panicking, almost none. A lie adds 0.3 to 0.6 s, and a
+  hesitation adds a full second more.
+- **Short reactions** (`content/dialogue/common.json`, `reactions`). While an officer talks, the
+  person may drop in "Uh huh." or "What?". After a long answer, if the player says nothing, the
+  officer may say "Okay.". These are their own kind of event (`react`): they never wait in line,
+  never delay a line and never cut one off. Each has a rate cap so they stay rare.
+- None of this rolls the dice, so adding or changing a pause or a reaction line never changes how a
+  call plays out for a given seed.
+
+`npm run conversations` plays ten set calls and writes what was said when, with the pause before
+each answer and the reactions, into `conversations/`.

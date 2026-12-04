@@ -118,3 +118,79 @@ test('lines take their turns, captions follow them, and cutting in breaks a capt
   await page.screenshot({ path: 'test-results/floor-cut-in.png' });
   expect(errors).toEqual([]);
 });
+
+/**
+ * Step 3: a short reaction ("Uh huh.", "Okay.") is its own kind of event. The game plays each one
+ * the sim made, shows it for a moment, and the full lines keep exactly the times the sim gave them.
+ */
+test('short reactions are heard and captioned, and hold nothing up', async ({ page, errors }) => {
+  test.slow();
+  await openGame(page);
+  await page.evaluate(() => window.__ci.start({ seed: 7, driverMode: 'comply' }));
+  await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
+  const talk = (rounds: number) =>
+    page.evaluate((n) => {
+      const ci = window.__ci;
+      const w = ci.world() as unknown as FW;
+      const quiet = () => {
+        for (let i = 0; i < 900; i++) {
+          const f = w.floor;
+          if (w.t >= f.freeAt.talk && !f.waiting.length && !Object.keys(f.held).length) break;
+          ci.advance(1 / 30);
+        }
+      };
+      if (w.driver.state !== 'standing') {
+        w.driver.exitAt = 0;
+        w.driver.beatAt = 9999;
+        for (let i = 0; i < 100 && w.driver.state !== 'standing'; i++) ci.advance(0.1);
+        w.officer.pos = { x: w.driver.pos.x + 2.2, y: 0, z: w.driver.pos.z };
+        w.officer.yaw = Math.atan2(-(w.driver.pos.x - w.officer.pos.x), -(w.driver.pos.z - w.officer.pos.z));
+      }
+      const look = { yaw: w.officer.yaw, pitch: -0.05 };
+      const asks = ['from', 'drinking', 'headed', 'owner'] as const;
+      for (let i = 0; i < n; i++) {
+        quiet();
+        ci.input(i % 3 === 2 ? { ...look, command: 'calm' } : { ...look, ask: asks[i % asks.length]! });
+        ci.advance(1 / 30);
+        ci.input(look);
+        quiet();
+        ci.advance(0.9);
+        if (w.events.some((e) => e.type === 'react' && e.t > w.t - 1.2)) return true;
+      }
+      return false;
+    }, rounds);
+  // Talk until someone reacts; the game draws it on its next frame.
+  expect(await talk(14)).toBe(true);
+  const seen = await page.evaluate(
+    () =>
+      new Promise<{
+        captions: string[];
+        reactions: { t: number; text: string }[];
+        lines: { t: number; text: string }[];
+      }>((done) =>
+        requestAnimationFrame(() =>
+          done({
+            captions: window.__ci.captions().map((c) => c.text),
+            reactions: window.__ci.reactions(),
+            lines: window.__ci.lines(),
+          }),
+        ),
+      ),
+  );
+  const sim = await page.evaluate(() => {
+    const w = window.__ci.world() as unknown as FW;
+    const at = (e: FW['events'][number]) => ({ t: Math.round(e.t * 1000) / 1000, text: e.text! });
+    return {
+      reacts: w.events.filter((e) => e.type === 'react').map(at),
+      lines: w.events.filter((e) => ['ask', 'cmd', 'speak', 'radio'].includes(e.type)).map(at),
+    };
+  });
+  expect(sim.reacts.length).toBeGreaterThan(0);
+  expect(seen.reactions).toEqual(sim.reacts);
+  expect(seen.captions).toContain(sim.reacts.at(-1)!.text);
+  // The full lines were played on the sim's schedule, reactions or not.
+  expect(seen.lines).toEqual(sim.lines.slice(0, seen.lines.length));
+  expect(sim.lines.length - seen.lines.length).toBeLessThan(3);
+  await page.screenshot({ path: 'test-results/floor-reaction.png' });
+  expect(errors).toEqual([]);
+});
