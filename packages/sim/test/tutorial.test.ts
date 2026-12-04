@@ -4,6 +4,7 @@ import rideAlong from '../../../content/incidents/ride-along.json';
 import route9Json from '../../../content/levels/route9.json';
 import apartmentJson from '../../../content/levels/apartment.json';
 import houseJson from '../../../content/levels/house.json';
+import donutJson from '../../../content/levels/donut-shop.json';
 import hoodJson from '../../../content/levels/neighborhood.json';
 import trafficJson from '../../../content/incidents/traffic-stop.json';
 import domesticJson from '../../../content/incidents/domestic-3b.json';
@@ -19,7 +20,10 @@ import {
 } from '../src/index';
 
 const incident = IncidentSchema.parse(rideAlong);
-const cat = buildCatalog([route9Json, apartmentJson, houseJson, hoodJson], [trafficJson, domesticJson]);
+const cat = buildCatalog(
+  [route9Json, apartmentJson, houseJson, donutJson, hoodJson],
+  [trafficJson, domesticJson],
+);
 const hood = cat.levels.neighborhood!;
 const mk = () => createShift(hood, { seed: 7, incidents: cat.incidents, tutorial: incident });
 

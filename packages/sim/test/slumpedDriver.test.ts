@@ -2,13 +2,14 @@ import { describe, expect, test } from 'vitest';
 import { buildCatalog } from '@ci/shared';
 import apartmentJson from '../../../content/levels/apartment.json';
 import houseJson from '../../../content/levels/house.json';
+import donutJson from '../../../content/levels/donut-shop.json';
 import hoodJson from '../../../content/levels/neighborhood.json';
 import route9Json from '../../../content/levels/route9.json';
 import slumpedJson from '../../../content/incidents/slumped-driver.json';
 import { createWorld, pointAt, type DriverMode, type World } from '../src/index';
 import { heard, run, runUntil } from './helpers';
 
-const cat = buildCatalog([route9Json, apartmentJson, houseJson, hoodJson], [slumpedJson]);
+const cat = buildCatalog([route9Json, apartmentJson, houseJson, donutJson, hoodJson], [slumpedJson]);
 const hood = cat.levels.neighborhood!;
 const slumped = cat.incidents[0]!;
 
