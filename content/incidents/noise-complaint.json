@@ -3,6 +3,7 @@
   "base": "domestic-3b",
   "mission": 10,
   "title": "Noise complaint, Alder Court 3B",
+  "when": ["day"],
   "clock": "14:05:30",
   "briefing": {
     "rows": [

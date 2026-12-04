@@ -3,6 +3,7 @@
   "base": "gas-station-armed",
   "mission": 13,
   "title": "Customer won't pay, Quik Fuel",
+  "when": ["dusk"],
   "clock": "17:15:40",
   "briefing": {
     "rows": [

@@ -6,6 +6,9 @@ import houseJson from '../../../content/levels/house.json';
 import hoodJson from '../../../content/levels/neighborhood.json';
 import trafficJson from '../../../content/incidents/traffic-stop.json';
 import domesticJson from '../../../content/incidents/domestic-3b.json';
+import shopJson from '../../../content/incidents/shoplifter.json';
+import crisisJson from '../../../content/incidents/person-in-crisis.json';
+import welfareJson from '../../../content/incidents/welfare-check.json';
 import {
   createShift,
   createWorld,
@@ -19,6 +22,10 @@ import {
   toWire,
   OFFER_FOR,
   EN_ROUTE_FOR,
+  restoreShift,
+  shiftSnapshot,
+  BANTER_EVERY,
+  banterLine,
   type PlayerInput,
   type Shift,
 } from '../src/index';
@@ -27,7 +34,13 @@ const cat = buildCatalog([route9Json, apartmentJson, houseJson, hoodJson], [traf
 const hood = cat.levels.neighborhood!;
 
 function shift(seed = 5, names?: string[]): Shift {
-  return createShift(hood, { seed, incidents: cat.incidents, length: 600, ...(names ? { names } : {}) });
+  return createShift(hood, {
+    seed,
+    incidents: cat.incidents,
+    length: 600,
+    time: 'night',
+    ...(names ? { names } : {}),
+  });
 }
 const idle = (s: Shift): PlayerInput[] => shiftWorld(s).officers.map((_o, i) => emptyInput(shiftWorld(s), i));
 function run(s: Shift, seconds: number, input: (s: Shift) => PlayerInput[] = idle): void {
@@ -215,5 +228,70 @@ describe('arriving on a shift call', () => {
     );
     for (let i = 0; i < 30 * 3; i++) step(w, emptyInput(w));
     expect(w.events.find((e) => e.type === 'radio')!.t).toBeGreaterThan(1);
+  });
+});
+
+describe('day shifts (town step 14)', () => {
+  // Calls for every time: night (traffic stop), dusk and night (domestic, welfare), day (shoplifter, crisis).
+  const all = buildCatalog(
+    [route9Json, apartmentJson, houseJson, hoodJson],
+    [trafficJson, domesticJson, shopJson, crisisJson, welfareJson],
+  );
+  const idle = (s: Shift): PlayerInput[] =>
+    shiftWorld(s).officers.map((_o, i) => emptyInput(shiftWorld(s), i));
+  test('shifts from different seeds come at all three times, about half at night', () => {
+    const seen = { day: 0, dusk: 0, night: 0 };
+    for (let seed = 1; seed <= 200; seed++)
+      seen[createShift(hood, { seed, incidents: cat.incidents, length: 60 }).time]++;
+    expect(seen.day).toBeGreaterThan(20);
+    expect(seen.dusk).toBeGreaterThan(20);
+    expect(seen.night).toBeGreaterThan(70);
+    expect(seen.night).toBeLessThan(130);
+  });
+
+  test('the time is fixed by the seed (co-op players share it), and Full Moon and a first shift keep it at night', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const a = createShift(hood, { seed, incidents: cat.incidents, length: 60 });
+      const b = createShift(hood, { seed, incidents: cat.incidents, length: 60, names: ['A', 'B'] });
+      expect(b.time).toBe(a.time);
+      expect(restoreShift(hood, cat.incidents, shiftSnapshot(a)).time).toBe(a.time);
+      expect(createShift(hood, { seed, incidents: cat.incidents, length: 60, mods: ['fullMoon'] }).time).toBe(
+        'night',
+      );
+      expect(createShift(hood, { seed, incidents: cat.incidents, length: 60, firstShift: true }).time).toBe(
+        'night',
+      );
+    }
+  });
+
+  test('dispatch only sends calls that fit the time, and a day shift is busier on the street', () => {
+    for (const time of ['day', 'dusk', 'night'] as const) {
+      const s = createShift(hood, { seed: 5, incidents: all.incidents, length: 3600, time });
+      for (let i = 0; i < 30 * 60 * 25 && s.calls.length < 6; i++) {
+        stepShift(s, idle(s));
+        const c = s.calls.at(-1);
+        if (c?.state === 'offered') c.state = 'handedOff';
+      }
+      expect(s.calls.length).toBeGreaterThan(2);
+      for (const c of s.calls) {
+        const inc = all.incidents.find((x) => x.id === c.incidentId)!;
+        expect(!inc.when || inc.when.includes(time), `${c.incidentId} at ${time}`).toBe(true);
+      }
+    }
+    const day = createShift(hood, { seed: 5, incidents: cat.incidents, length: 60, time: 'day' });
+    const night = createShift(hood, { seed: 5, incidents: cat.incidents, length: 60, time: 'night' });
+    expect(day.patrol.walkers.length).toBeGreaterThan(night.patrol.walkers.length);
+  });
+
+  test('no radio line says "tonight" on a day shift', () => {
+    let heard = 0;
+    for (let seed = 0; seed < 400; seed++)
+      for (let t = 0; t < BANTER_EVERY * 3; t += 1) {
+        const line = banterLine(seed, t, 1, 'day');
+        if (!line) continue;
+        heard++;
+        expect(line).not.toMatch(/tonight|last night/i);
+      }
+    expect(heard).toBeGreaterThan(500);
   });
 });

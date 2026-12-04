@@ -1,6 +1,9 @@
 import {
+  runsAt,
+  shiftTime,
   wrapAngle,
   type Equipment,
+  type TimeOfDay,
   type Incident,
   type Level,
   type RagdollStyle,
@@ -102,6 +105,8 @@ export type ShiftOpts = {
   mods?: ModId[];
   /** The UTC date ("YYYY-MM-DD") when this is a Daily Shift; only a label for the sim. */
   daily?: string;
+  /** The time of day, when the player picked one; otherwise it is rolled from the seed. */
+  time?: TimeOfDay;
 };
 
 export type Shift = {
@@ -111,6 +116,8 @@ export type Shift = {
   rng: Rng;
   level: Level;
   opts: ShiftOpts;
+  /** Day, dusk or night, fixed for the whole shift (both co-op players share it). */
+  time: TimeOfDay;
   length: number;
   /** The quiet world between calls. */
   patrol: World;
@@ -154,8 +161,9 @@ const LAST_CALL_BEFORE_END = 90;
 const ON_VIEW_GAP: [number, number] = [60, 150];
 const SPEEDER_FOR = 45;
 /** Ambient cars and pedestrians on the map. */
-const TRAFFIC_CARS = 8;
-const PEDESTRIANS = 10;
+/** Cars and passers-by out on the town: busiest by day, fewest at night (one cap on people, the costly part). */
+const TRAFFIC_CARS: Record<TimeOfDay, number> = { day: 10, dusk: 9, night: 8 };
+const PEDESTRIANS: Record<TimeOfDay, number> = { day: 12, dusk: 11, night: 10 };
 
 const placeName = (siteId: string) =>
   siteId
@@ -171,8 +179,12 @@ function equipmentOf(opts: ShiftOpts) {
 export function createShift(level: Level, opts: ShiftOpts): Shift {
   if (!opts.incidents.length) throw new Error('a shift needs at least one kind of call');
   const rng = createRng((opts.seed ^ 0x2c1b3c6d) >>> 0);
+  const time =
+    opts.time ??
+    shiftTime(opts.seed, { ...(opts.mods ? { mods: opts.mods } : {}), firstShift: !!opts.firstShift });
   const patrol = createWorld(level, opts.incidents[0]!, {
     seed: opts.seed,
+    time,
     driverMode: 'comply',
     patrol: true,
     ...(opts.mods?.length ? { mods: opts.mods } : {}),
@@ -188,7 +200,7 @@ export function createShift(level: Level, opts: ShiftOpts): Shift {
   patrol.cars.push(newCar('unit', carAt, 0));
   // Everyone starts the shift looking at the car they are about to get into.
   for (const o of patrol.officers) o.yaw = wrapAngle(Math.atan2(-(carAt.x - o.pos.x), -(carAt.z - o.pos.z)));
-  spawnAmbient(patrol, TRAFFIC_CARS, PEDESTRIANS);
+  spawnAmbient(patrol, TRAFFIC_CARS[time], PEDESTRIANS[time]);
   const first = !!opts.firstShift;
   const shift: Shift = {
     t: 0,
@@ -197,6 +209,7 @@ export function createShift(level: Level, opts: ShiftOpts): Shift {
     rng,
     level,
     opts,
+    time,
     length: opts.length ?? (first ? FIRST_SHIFT_LENGTH : SHIFT_LENGTH),
     patrol,
     call: null,
@@ -243,7 +256,7 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   if (quip) say(shift, 'partner', quip);
   const c = pendingCall(shift);
   // Idle chatter: only in a quiet stretch, never close to a call coming out or on top of a line.
-  const chat = banterLine(shift.seed, shift.t, DT);
+  const chat = banterLine(shift.seed, shift.t, DT, shift.time);
   if (chat && !c && shift.nextCallAt - shift.t > 8 && shift.t - (shift.radio.at(-1)?.t ?? -99) > 8)
     say(shift, 'dispatch', chat);
   if (c?.state === 'offered') {
@@ -295,14 +308,16 @@ function endShift(shift: Shift, reason: string): void {
   shift.ended = true;
   shift.endReason = reason;
   for (const c of shift.calls) if (c.state === 'offered' || c.state === 'enRoute') c.state = 'handedOff';
-  say(shift, 'dispatch', reason === 'End of shift.' ? 'All units, shift change. Good night.' : reason);
+  const bye = shift.time === 'night' ? 'Good night.' : 'Go home.';
+  say(shift, 'dispatch', reason === 'End of shift.' ? `All units, shift change. ${bye}` : reason);
 }
 
 /** Picks a kind of call and a free site that fits it, and puts it out on the radio. */
 function offerCall(shift: Shift): void {
   let options: { inc: Incident; siteId: string }[] = [];
   for (const inc of shift.opts.incidents)
-    for (const s of matchingSites(shift.level, inc)) options.push({ inc, siteId: s.id });
+    if (runsAt(inc.when, shift.time))
+      for (const s of matchingSites(shift.level, inc)) options.push({ inc, siteId: s.id });
   // A first shift opens with the easy traffic stop (when the shift has one).
   const opening = !!shift.opts.firstShift && !shift.calls.length;
   if (opening && options.some((o) => o.inc.id === FIRST_SHIFT_INCIDENT))
@@ -372,6 +387,7 @@ function startCall(shift: Shift, c: ShiftCall): void {
   const inc = shift.opts.incidents.find((i) => i.id === c.incidentId)!;
   const w = createWorld(shift.level, inc, {
     seed: c.seed,
+    time: shift.time,
     inShift: true,
     ...(c.storyVars ? { storyVars: c.storyVars } : {}),
     driverMode: c.pinned ? 'comply' : (shift.opts.driverMode ?? 'random'),
@@ -446,6 +462,11 @@ function unitCars(shift: Shift) {
 }
 
 /** Now and then a car speeds past near the unit; it gets away if nobody lights it up in time. */
+/** The traffic stop this shift can run for a car you pull over (one that fits its time), if any. */
+function roadsideCall(shift: Shift): Incident | undefined {
+  return shift.opts.incidents.find((i) => i.site.kind === 'roadside' && runsAt(i.when, shift.time));
+}
+
 function updateSpeeder(shift: Shift): void {
   const sp = shift.speeder;
   if (sp) {
@@ -458,7 +479,12 @@ function updateSpeeder(shift: Shift): void {
     }
     return;
   }
-  if (shift.t < shift.nextOnViewAt || pendingCall(shift) || shift.t >= shift.length - LAST_CALL_BEFORE_END)
+  if (
+    !roadsideCall(shift) ||
+    shift.t < shift.nextOnViewAt ||
+    pendingCall(shift) ||
+    shift.t >= shift.length - LAST_CALL_BEFORE_END
+  )
     return;
   const o = shift.patrol.officers[0]!;
   const car = pickViolator(shift.patrol, o.pos, 12, 70);
@@ -480,7 +506,7 @@ function updateSpeeder(shift: Shift): void {
  * own roadside site is staged around the stopped car, and the call runs there.
  */
 function startOnView(shift: Shift, carId: string): void {
-  const inc = shift.opts.incidents.find((i) => i.site.kind === 'roadside');
+  const inc = roadsideCall(shift);
   const template = shift.level.sites?.find((s) => s.kinds.includes('roadside') && s.points?.suspectCar);
   const i = shift.patrol.cars.findIndex((c) => c.id === carId);
   const car = shift.patrol.cars[i]!;

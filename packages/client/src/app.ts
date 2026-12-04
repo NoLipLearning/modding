@@ -1,4 +1,5 @@
 import { buildItemSet } from './render/itemModels';
+import { SHIFT_NAMES, SHIFT_TAGLINES } from '@ci/shared';
 import * as THREE from 'three';
 import {
   addOfficer,
@@ -529,30 +530,34 @@ export function createApp(screen: HTMLCanvasElement) {
       equipment: EQUIPMENT,
       ...(mods.length ? { mods } : {}),
       ...(o.daily ? { daily: o.daily } : {}),
+      ...(o.time ? { time: o.time } : {}),
     });
-    views.setLook(lookFor(mods), o.time ?? null);
+    views.setLook(lookFor(mods), shift.time);
     views.setLevel(shift.patrol.level);
     renderer.resetExposure();
     play.startShift(shift);
     mode = 'play';
     setScene('world');
     menu.hide();
+    const when = SHIFT_NAMES[shift.time];
     if (o.daily)
       showShiftCard(
-        `Daily shift · ${o.daily} · ${dailyRun!.official ? 'official run' : 'practice run'}`,
+        `${when} · Daily · ${o.daily} · ${dailyRun!.official ? 'official run' : 'practice run'}`,
         'Two modifiers. No refunds.',
         dailyRun!.official
           ? 'One official run a day. Make it count, or at least make it look like you tried.'
           : "Practice run: it never replaces today's official result.",
         mods,
       );
-    else
+    else if (mods.length)
       showShiftCard(
-        'Mutators on',
+        `${when} · Mutators on`,
         'Your rules. Your fault.',
         'Switched on in the Patrol Shift menu. Not part of the Daily.',
         mods,
       );
+    // The night is what everyone expects; a day or swing shift gets named so it isn't a surprise.
+    else if (shift.time !== 'night') showShiftCard(when, SHIFT_TAGLINES[shift.time], '', [], true);
   }
   /** The Daily Shift being played (solo), if any. */
   let dailyRun: DailyRun | null = null;
@@ -884,7 +889,7 @@ export function createApp(screen: HTMLCanvasElement) {
     initAudio();
     hideReview();
     if (mode === 'video') video.exit();
-    views.setLook(lookFor(shift?.opts.mods));
+    views.setLook(lookFor(shift?.opts.mods), shift?.time ?? null);
     views.setLevel(world.level);
     renderer.resetExposure();
     if (shift) play.startShift(shift, coop);

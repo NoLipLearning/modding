@@ -1,6 +1,7 @@
 {
   "id": "gas-station-armed",
   "title": "Armed man at the gas station",
+  "when": ["dusk", "night"],
   "mission": 3,
   "site": {
     "kind": "gasStation"
