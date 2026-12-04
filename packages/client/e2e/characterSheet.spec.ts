@@ -21,7 +21,7 @@ type W = {
   t: number;
   officer: { pos: V; hp: number; yaw: number; fl?: boolean };
   driver: { pos: V; yaw: number; state: string; exitAt: number; beatAt: number; hp: number };
-  walkers: { pos: V; yaw: number; next: number; speed: number }[];
+  walkers: { pos: V; yaw: number; speed: number }[];
   events: { type: string; hit?: { kind?: string; part?: number } }[];
 };
 type Sheet = {
@@ -48,12 +48,18 @@ async function stand(page: Page, seed: number, mode: 'comply' | 'fight'): Promis
   await page.evaluate(
     ([seed, mode]) => {
       const ci = window.__ci;
+      (ci as unknown as { skipRideAlong(): void }).skipRideAlong();
       ci.start({ seed, mission: 'traffic-stop', driverMode: mode });
       const w = ci.world() as unknown as W;
       w.officer.hp = 100000;
+      const open = { ...w.officer.pos };
       w.driver.exitAt = 0;
       for (let i = 0; i < 100 && w.driver.state !== 'standing'; i++) ci.advance(0.1);
       w.driver.beatAt = w.t + 1000;
+      // Out from behind his car door, onto the open road where the officer started.
+      w.driver.pos.x = open.x;
+      w.driver.pos.z = open.z;
+      ci.advance(0.1);
     },
     [seed, mode] as const,
   );
@@ -125,13 +131,12 @@ test.describe('character sheets', () => {
     const tiles: { src: string; label: string }[] = [];
     for (let seed = 1; seed <= 12; seed++) {
       await stand(page, seed, 'comply');
-      if (seed === 1) await page.keyboard.press('Tab');
       await lookAt(page, null, 2.6, 0, true);
       tiles.push({ src: await tile(page, 250, 520), label: `seed ${seed} front` });
       await lookAt(page, null, 2.6, Math.PI / 2, true);
       tiles.push({ src: await tile(page, 250, 520), label: `seed ${seed} side` });
     }
-    await saveSheet(browser, `${OUT}/people.png`, 'People: 12 seeds, front and side (night, flashlight)', 12, [
+    await saveSheet(browser, `${OUT}/people.png`, 'People: 12 seeds, front and side (night, flashlight)', 6, [
       ...tiles.filter((_t, i) => i % 2 === 0).slice(0, 6),
       ...tiles.filter((_t, i) => i % 2 === 1).slice(0, 6),
       ...tiles.filter((_t, i) => i % 2 === 0).slice(6),
@@ -174,17 +179,17 @@ test.describe('character sheets', () => {
       );
     for (let part = 0; part < PART_NAMES.length; part++) {
       await stand(page, 3, 'fight');
-      if (part === 0) await page.keyboard.press('Tab');
       await lookAt(page, null, 1.6, 0, false);
       landed.push(await shoot(await partAt(part)));
-      await lookAt(page, await partAt(part), 1.15, 0.5, true);
+      await page.evaluate(() => window.__ci.advance(1.6));
+      await lookAt(page, await partAt(part), 0.9, 0.5, true);
       tiles.push({ src: await tile(page, 300, 300), label: `${PART_NAMES[part]}: 1 round` });
       for (let n = 0; n < 2; n++) {
         await lookAt(page, await partAt(part), 1.6, 0, false);
         await shoot(await partAt(part));
       }
-      await page.evaluate(() => window.__ci.advance(1.2));
-      await lookAt(page, await partAt(part), 1.15, 0.5, true);
+      await page.evaluate(() => window.__ci.advance(1.6));
+      await lookAt(page, await partAt(part), 0.9, 0.5, true);
       tiles.push({ src: await tile(page, 300, 300), label: `${PART_NAMES[part]}: 3 rounds` });
     }
     await saveSheet(browser, `${OUT}/wounds.png`, 'Wounds: each hit capsule, 1 round and 3 rounds', 6, tiles);
@@ -222,7 +227,6 @@ test.describe('character sheets', () => {
           p.pos.x = o.x - 4.5 + (i % 5) * 2.2;
           p.pos.z = o.z + 5 + Math.floor(i / 5) * 2.5;
           p.speed = 0;
-          p.next = 1e9;
         });
         ci.input({ yaw: Math.PI, pitch: 0 });
         ci.advance(0.5);
