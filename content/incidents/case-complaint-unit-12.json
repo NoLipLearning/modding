@@ -1,0 +1,317 @@
+{
+  "id": "case-complaint-unit-12",
+  "base": "report-an-officer",
+  "mission": 214,
+  "title": "The Complaint Against Unit 12, Paid Leave PD",
+  "case": {
+    "rank": 11,
+    "slot": 14,
+    "title": "The Complaint Against Unit 12",
+    "teaser": "Four hundred complaints. One complainant. Today, for the first time, the officer he is complaining about is you.",
+    "blurb": "Dennis Fogg has filed four hundred complaints against the Paid Leave PD, most of them about the lobby chairs. Complaint four hundred and one is about Unit 12: your parking, your tone, and 'the way you held a coffee'. He is in the lobby now, with a binder and a stopwatch, and he would like a word. With you.",
+    "endings": [
+      {
+        "id": "resolved",
+        "name": "Complaint Resolved",
+        "text": "You heard Dennis out. He withdrew complaint four hundred and one and filed four hundred and two: 'Officer was reasonable. Suspicious.'",
+        "when": {
+          "cuffed": false,
+          "fled": false,
+          "shotsMax": 0,
+          "officerDown": false
+        }
+      },
+      {
+        "id": "contempt",
+        "name": "Detained in the Lobby",
+        "text": "You cuffed Dennis in your own lobby. He has filed four complaints since, from the back seat, by dictation.",
+        "when": {
+          "cuffed": true,
+          "shotsMax": 0
+        }
+      },
+      {
+        "id": "unresolved",
+        "name": "Complaint Unresolved",
+        "text": "Dennis left with every complaint form in the building. He is still filing them. The drawer is full.",
+        "when": {
+          "fled": true
+        }
+      },
+      {
+        "id": "affairs",
+        "name": "Internal Affairs",
+        "text": "It went badly, with the complainant, in the lobby, on camera. Internal Affairs has opened file four hundred and one. It is about you.",
+        "when": {}
+      }
+    ]
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "09:05 · Lobby hours"
+      },
+      {
+        "k": "Location",
+        "v": "Paid Leave PD, front lobby"
+      },
+      {
+        "k": "Caller",
+        "v": "Desk sergeant: the complainant is back, and this one is about you"
+      },
+      {
+        "k": "Subject",
+        "v": "Dennis Fogg. Four hundred complaints filed. One binder. One stopwatch."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 has asked not to be mentioned."
+      }
+    ],
+    "caption": "Case file 14: The Complaint Against Unit 12 · Paid Leave PD lobby · December 14, 2026, 09:05"
+  },
+  "roles": {
+    "driver": {
+      "label": "Dennis",
+      "temper": "nervous",
+      "escapeRadio": "Unit 12, copy, Dennis Fogg left the lobby with the complaint forms. All of them. Again."
+    }
+  },
+  "intents": {
+    "fight": 0.1,
+    "comply": 0.5,
+    "flee": 0.4
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, to the front lobby. Dennis Fogg is filing complaint four hundred and one. It names you."
+    },
+    {
+      "at": 40,
+      "text": "Unit 12, the desk sergeant asks that you not make it four hundred and two."
+    }
+  ],
+  "lines": {
+    "agit": [
+      "Unit 12! At last. I have timed your coffee breaks.",
+      "Complaint four hundred and one, officer. It's about you.",
+      "You parked across two spaces on Tuesday. I have photos.",
+      "Your tone on the radio was 'brisk'. I wrote 'brisk'.",
+      "I'm a taxpayer. I'm your boss, technically.",
+      "I have a binder. You don't have a binder. Think about that."
+    ],
+    "gunOut": [
+      "In the lobby?! I'm adding this to the binder!",
+      "Oh, that's four hundred and two. Easily.",
+      "I'm unarmed! Unless you count the stopwatch!"
+    ],
+    "reach": [
+      "I'm getting my binder. Section D. Your parking.",
+      "It's my stopwatch. I'm timing this.",
+      "Just a pen. I'm writing that you asked."
+    ],
+    "recording": [
+      "Good. Now we're both filming. Mine's for the binder.",
+      "Turn it so it gets the binder.",
+      "I'll be requesting this footage. Form nine."
+    ],
+    "stall": [
+      "Let me finish this paragraph.",
+      "I'm on page six. There are nine pages.",
+      "Wait, I need to number this page."
+    ],
+    "yelled": [
+      "Raised voice. Nine oh six a.m. Noted.",
+      "You're yelling at a complainant in a police lobby. Do you hear yourself?",
+      "My stopwatch says that was four seconds of yelling."
+    ],
+    "calmOk": [
+      "Alright. You're being reasonable. I'm noting that too.",
+      "Okay. I'll sit down. Not in that chair. That chair has a complaint.",
+      "Fine. Let's talk like adults. I'll go first."
+    ],
+    "calmMeh": [
+      "I'm calm. Complaints are a calm activity.",
+      "Calm doesn't change the facts in the binder.",
+      "Hmph."
+    ],
+    "explainOk": [
+      "You're saying the coffee was for the desk sergeant? ...That changes section C.",
+      "Alright. I'll withdraw the part about your tone. Not the parking.",
+      "Okay. Maybe four hundred is enough. For this month."
+    ],
+    "explainNo": [
+      "I've heard explanations. I have a section for explanations.",
+      "That's exactly what Unit 9 said. Complaint two-twelve.",
+      "The binder doesn't lie, officer."
+    ]
+  },
+  "civilians": {
+    "neighbor": {
+      "say": [
+        "He's got four hundred of these. I've read most of them. Some are good.",
+        "He timed my coffee break once. Eleven minutes. He was right.",
+        "This one's about you. I'm staying behind the glass.",
+        "He calls the drawer 'the archive'."
+      ]
+    }
+  },
+  "story": {
+    "vars": {
+      "first": [
+        "Dennis"
+      ],
+      "last": [
+        "Fogg"
+      ],
+      "alias": [
+        "Concerned Taxpayer",
+        "Citizen Oversight",
+        "D. F., Esquire"
+      ],
+      "what": [
+        "your parking, your tone on the radio, and the way you held a coffee"
+      ],
+      "pages": [
+        "nine pages, with photos and a diagram of your parking"
+      ]
+    },
+    "facts": [
+      {
+        "id": "what",
+        "label": "The complaint",
+        "truth": "{what}",
+        "lie": [
+          "nothing personal. Just general standards"
+        ],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.7
+        },
+        "evidence": {
+          "witness": "the desk sergeant says complaint four hundred and one names Unit 12"
+        },
+        "callout": "The sergeant says this one names me, Dennis.",
+        "confess": [
+          "...Yes. {truth}.",
+          "Fine. {truth}."
+        ]
+      },
+      {
+        "id": "pages",
+        "label": "The binder",
+        "truth": "{pages}",
+        "lie": [
+          "a few notes"
+        ],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.7
+        },
+        "evidence": {
+          "witness": "the desk sergeant says the complaint is on page six of nine",
+          "search": "a binder with a photo of your patrol car across two spaces"
+        },
+        "callout": "That binder has a photo of my car in it.",
+        "confess": [
+          "{truth}.",
+          "Yes. {truth}. It's a good diagram."
+        ]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": [
+          "{alias}"
+        ],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.2,
+          "flee": 0.6
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "ID in the wallet says {first} {last}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": [
+          "Fine. It's {truth}.",
+          "{truth}. You'll see it on the form."
+        ]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "what",
+        "label": "What's the complaint?",
+        "text": "What's the complaint about, sir?",
+        "fact": "what",
+        "truth": [
+          "{claim}.",
+          "It's {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Mostly."
+        ],
+        "opens": [
+          "pages"
+        ]
+      },
+      {
+        "id": "pages",
+        "label": "How long is it?",
+        "text": "How long is this complaint?",
+        "fact": "pages",
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. And an appendix."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID?",
+        "truth": [
+          "Here. Laminated. I laminate everything.",
+          "Of course. Front pocket of the binder."
+        ],
+        "lie": [
+          "You know who I am. Everyone here knows who I am.",
+          "My ID is on file. Complaint one."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name, sir?",
+        "fact": "name",
+        "truth": [
+          "{claim}.",
+          "{claim}. Like the weather."
+        ],
+        "lie": [
+          "{claim}.",
+          "Put down {claim}."
+        ]
+      }
+    ],
+    "witnesses": {
+      "neighbor": [
+        "He came in at nine with a binder and asked for you by unit number.",
+        "Complaint four hundred and one is about your parking, your tone and a coffee."
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 14th, at approximately 9:05 a.m., an officer responded to the front lobby of the Paid Leave Police Department, where a member of the public was filing a complaint against that same officer. The following video was captured by the officer's body-worn camera."
+}
