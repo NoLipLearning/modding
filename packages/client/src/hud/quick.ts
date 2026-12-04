@@ -1,6 +1,7 @@
 import { followUps, isAsk, lineLabel, louderNext, quickLines, type LineId, type World } from '@ci/sim';
 import { W, H } from '../render/renderer';
 import { DISPLAY, txt } from './draw';
+import { fs } from './scale';
 
 /** A scrolled-to line snaps back to the best one after this long without scrolling. */
 const IDLE_S = 4;
@@ -66,39 +67,40 @@ export function drawQuick(
   const fresh = followUps(w);
   const sel = q.sel;
   const x = W / 2 + 58;
-  const y0 = Math.min(H / 2 + 6, bottom - (lines.length + 1) * 22);
+  const rowH = fs(24);
+  const y0 = Math.min(H / 2 + 6, bottom - (lines.length + 1) * rowH);
   // The key label's width (a rebound key can be longer than one letter): the other lines line up after it.
-  ctx.font = `700 18px ${DISPLAY}`;
+  ctx.font = `700 ${fs(18)}px ${DISPLAY}`;
   const indent = Math.max(28, ctx.measureText(`${talkKey}   `).width);
   lines.forEach((id, i) => {
-    const y = y0 + i * 22;
+    const y = y0 + i * rowH;
     const label = lineLabel(w, id);
     let end: number;
     if (i === sel) {
       const loud = !isAsk(id) && louderNext(w, id);
       const text = `${talkKey}   ${label}${loud ? '  (again, louder)' : ''}`;
-      ctx.font = `700 18px ${DISPLAY}`;
+      ctx.font = `700 ${fs(18)}px ${DISPLAY}`;
       const tw = ctx.measureText(text).width;
       ctx.fillStyle = 'rgba(0,0,0,.45)';
       ctx.beginPath();
-      ctx.roundRect(x - 8, y - 17, tw + 16, 24, 5);
+      ctx.roundRect(x - 8, y - fs(18), tw + 16, fs(25), 5);
       ctx.fill();
       txt(ctx, text, x, y, 18, '#ffffff', 'left', DISPLAY, '700');
       end = x + ctx.measureText(`${talkKey}   ${label}`).width;
     } else {
-      txt(ctx, label, x + indent, y, 15, 'rgba(255,255,255,.6)', 'left', DISPLAY, '600');
+      txt(ctx, label, x + indent, y, 16, 'rgba(255,255,255,.78)', 'left', DISPLAY, '600');
       end = x + indent + ctx.measureText(label).width;
     }
-    if (fresh.includes(id)) txt(ctx, 'NEW', end + 8, y, 11, '#ffd34d', 'left', DISPLAY, '700');
+    if (fresh.includes(id)) txt(ctx, 'NEW', end + 8, y, 13, '#ffd34d', 'left', DISPLAY, '700');
   });
   if (lines.length > 1)
     txt(
       ctx,
-      'scroll to pick',
+      'Scroll to pick',
       x + indent,
-      y0 + lines.length * 22,
-      11,
-      'rgba(255,255,255,.4)',
+      y0 + lines.length * rowH,
+      16,
+      'rgba(255,255,255,.8)',
       'left',
       DISPLAY,
       '600',

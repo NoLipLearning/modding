@@ -37,6 +37,7 @@ export const RESERVED = new Set([
   'Tab',
   'Space',
   'Enter',
+  'Backspace',
   'Backquote',
   'KeyN',
   'KeyM',

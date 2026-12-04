@@ -1,21 +1,21 @@
 {
   "id": "ride-along",
   "title": "Ride-Along: your first call",
-  "when": ["night"],
+  "when": ["day", "dusk", "night"],
   "mission": 100,
   "site": {
     "kind": "roadside"
   },
-  "level": "route9",
+  "level": "neighborhood",
   "briefing": {
     "rows": [
       {
         "k": "Time",
-        "v": "02:14 · Night shift"
+        "v": "Dusk · Your first evening"
       },
       {
         "k": "Location",
-        "v": "Route 9 at mile marker 14, unlit two-lane road"
+        "v": "Station lot, then Main St near Oak St"
       },
       {
         "k": "Vehicle",
@@ -30,20 +30,21 @@
         "v": "You, Unit 12. Sgt. Dozer is riding along, under protest."
       }
     ],
-    "caption": "Ride-along · Route 9 at mile marker 14 · November 25, 2026, 02:14"
+    "caption": "Ride-along · Main St near Oak St · your first evening"
   },
   "roles": {
     "driver": {
-      "exitAfter": [900, 900]
+      "exitAfter": [900, 900],
+      "boltFor": 10
     }
   },
   "intents": {
     "fight": 0,
-    "comply": 1,
-    "flee": 0
+    "comply": 0,
+    "flee": 1
   },
   "asHappened": {
-    "intent": "comply",
+    "intent": "flee",
     "twists": []
   },
   "maxTwists": 0,
@@ -267,8 +268,8 @@
     ],
     "questions": []
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On November 25th, at approximately 2:14 a.m., an officer conducted a traffic stop on a gray sedan on Route 9. Dispatch advised that the registered owner had an active warrant for aggravated assault. The following video was captured by the officer's body-worn camera. It contains graphic content.",
-  "place": "Route 9",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On the evening of an officer's first ride-along, a gray sedan ran the stop sign on Main Street near Oak. The officer conducted a traffic stop with a field training sergeant on board, in the passenger seat, not getting up. The following video was captured by the officer's body-worn camera. It contains graphic content.",
+  "place": "Main St",
   "commandText": {
     "explain": "You've got a warrant. That's why I stopped you.",
     "backup": "Unit 12, requesting backup, Route 9."
@@ -280,49 +281,66 @@
   "tutorial": [
     {
       "id": "intro",
-      "caption": "RIDE-ALONG  ·  Esc to pause or skip",
-      "hold": 7,
+      "caption": "RIDE-ALONG  ·  Hold Backspace to skip a step  ·  Esc to pause",
+      "say": "Rookie. Sergeant Dozer, riding along. I'm not getting out of this car, I'm not getting involved, and I'm definitely not getting up. Let's do one call so I can go back to not working.",
       "done": {
         "after": 7
       },
-      "say": "Rookie. Sergeant Dozer, riding along. I'm not getting out of this car, I'm not getting involved, and I'm definitely not getting up. Let's do one call so I can go back to not working."
+      "hold": 7
     },
     {
-      "id": "move",
-      "caption": "Walk with {move}. Look with the mouse.",
+      "id": "walk",
+      "caption": "Walk to the cruiser with {move}. Look with the mouse.",
+      "say": "Legs are {move}. Head is the mouse. The car's right there. The one with lights on the roof. Walk to it.",
       "done": {
-        "all": [
-          {
-            "flag": "did:moved"
-          },
-          {
-            "flag": "did:looked"
-          }
-        ]
-      },
-      "say": "Legs are {move}. Head is the mouse. Pick a direction. Any direction. Surprise me."
+        "flag": "did:nearCar"
+      }
     },
     {
-      "id": "light",
-      "caption": "Flashlight: tap {light} to switch it",
+      "id": "answer",
+      "caption": "Dispatch is calling. Press {answer} to answer",
+      "say": "That's dispatch. Press {answer} to take it. Saying no is an option. Not for you.",
       "done": {
-        "flag": "did:light"
-      },
-      "say": "It's two a.m. and the road is unlit. Flashlight's {light}. Tap it. I'd show you, but my coffee's hot."
+        "flag": "shift:answered"
+      }
+    },
+    {
+      "id": "getIn",
+      "caption": "Get in: {use} at the driver's door",
+      "say": "Driver's door. {use}. I'll take the passenger seat. I've been taking it for nine years.",
+      "done": {
+        "flag": "did:seated"
+      }
+    },
+    {
+      "id": "lights",
+      "caption": "Light bar on: tap {light}",
+      "say": "Tap {light} for the light bar. Hold it for the siren. Use the siren sparingly. It gives me a headache.",
+      "done": {
+        "flag": "did:lights"
+      }
+    },
+    {
+      "id": "drive",
+      "caption": "Drive to the marker. {move} to drive and steer",
+      "say": "Follow the marker. Forward to go, back to brake, left and right to steer. Don't hit anything I'd have to write up.",
+      "done": {
+        "flag": "shift:onScene"
+      }
     },
     {
       "id": "approach",
       "caption": "Walk up to the gray sedan",
+      "say": "That's the car. The sedan. The one with the guy in it. Walk up to it, slowly. Nobody ever got fired for walking slowly.",
       "done": {
         "near": "driverDoor",
         "radius": 3.2
-      },
-      "say": "That's the car. The sedan. The one with the guy in it. Walk up to it, slowly. Nobody ever got fired for walking slowly."
+      }
     },
     {
       "id": "order",
       "caption": "Tap {talk} to say the line under your crosshair. Hold {talk} for the full wheel.",
-      "hold": 2,
+      "say": "Talking. Tap {talk} and you say whatever's under your crosshair. Hold it for the full wheel. Start with an order. Engine off is a classic.",
       "done": {
         "any": [
           {
@@ -333,99 +351,83 @@
           }
         ]
       },
-      "say": "Talking. Tap {talk} and you say whatever's under your crosshair. Hold it for the full wheel. Start with an order. Engine off is a classic."
+      "hold": 2
     },
     {
       "id": "license",
-      "caption": "Ask for his licence: hold {talk}, pick Talk, then Licence",
+      "caption": "Ask for his licence: hold {talk}, pick Talk, then Licence. What he says goes in the notebook ({notes})",
+      "say": "Now ask for his licence. Whatever he says goes in the notebook, {notes}. It remembers so I don't have to.",
       "done": {
         "event": "ask",
         "where": {
           "id": "license"
         }
-      },
-      "say": "Now ask for his licence. It's the only paperwork I actually enjoy."
-    },
-    {
-      "id": "notes",
-      "caption": "Open your notebook: press {notes}",
-      "done": {
-        "flag": "did:notes"
-      },
-      "say": "Everything he says goes in the notebook. {notes}. It remembers so I don't have to."
-    },
-    {
-      "id": "pistol",
-      "caption": "Press 1 to draw your pistol",
-      "done": {
-        "flag": "did:pistol"
-      },
-      "say": "Press 1. That's the pistol. Loud, permanent, and the paperwork alone will outlive you."
-    },
-    {
-      "id": "taser",
-      "caption": "Press 2 to draw the taser",
-      "done": {
-        "flag": "did:taser"
-      },
-      "say": "Press 2, the taser. Different button, fewer funerals. Use it when someone needs convincing but not a casket."
-    },
-    {
-      "id": "holster",
-      "caption": "Press 3 to holster",
-      "done": {
-        "flag": "did:holster"
-      },
-      "say": "Press 3 to put it all away. Waving a weapon at a man with a taillight problem looks bad on camera."
+      }
     },
     {
       "id": "out",
       "caption": "Order him out of the car",
+      "say": "Now tell him to step out of the car. Politely. The footage lives forever.",
       "done": {
         "event": "exit"
-      },
-      "say": "Now tell him to step out of the car. Politely. The footage lives forever."
+      }
+    },
+    {
+      "id": "bolt",
+      "caption": "He's running! Press 2: taser out. Don't fire.",
+      "say": "Oh, he's running. Press 2, taser out. Don't fire. Watch. He's not built for this. And 1 is the pistol. We don't press 1. The paperwork alone would outlive you.",
+      "done": {
+        "flag": "did:taser"
+      }
+    },
+    {
+      "id": "holster",
+      "caption": "Holster: press 3",
+      "say": "See? Ten metres and he's done. Press 3, put it away. Waving a weapon at a man with no cardio looks bad on camera.",
+      "done": {
+        "flag": "did:holster"
+      }
     },
     {
       "id": "knees",
       "caption": "Order him to his knees",
+      "say": "Knees. Hold {talk}, Orders, Get on your knees. He's done running. Enjoy this, it won't last.",
       "done": {
         "state": ["kneeling", "prone", "cuffed"]
-      },
-      "say": "Knees. Hold {talk}, Orders, Get on your knees. He's compliant. Enjoy this, it won't last."
+      }
     },
     {
       "id": "cuff",
       "caption": "Walk up and hold {use} to cuff him",
+      "say": "Walk up and hold {use} to cuff him. Hold it. Not tap. Cuffing takes commitment, like a gym membership.",
       "done": {
         "event": "cuffed"
-      },
-      "say": "Walk up and hold {use} to cuff him. Hold it. Not tap. Cuffing takes commitment, like a gym membership."
+      }
     },
     {
       "id": "search",
       "caption": "Pat him down: hold {talk}, Restrain, Pat down",
+      "say": "Cuffed isn't the same as checked. Hold {talk}, Restrain, Pat down. Weapons, not feelings. I'd do it myself, but I just sat down.",
       "done": {
         "event": "search"
-      },
-      "say": "Cuffed isn't the same as checked. Hold {talk}, Restrain, Pat down. Weapons, not feelings. I'd do it myself, but I just sat down."
+      }
     },
     {
       "id": "clear",
       "caption": "Press {codeFour} for Code 4, scene clear",
+      "say": "He's in custody. Press {codeFour}. That's Code 4: tells dispatch we're done and ends the call. Best button in the game.",
       "done": {
         "event": "end"
-      },
-      "say": "He's in custody. Press {codeFour}. That's Code 4: tells dispatch we're done and ends the call. Best button in the game."
+      }
     },
     {
       "id": "wrap",
       "caption": "Nicely done. Review next.",
-      "hold": 99,
+      "say": "Not bad, rookie. You'll see how the review graded you. Spoiler: I'd have napped. Dismissed.",
       "done": {
         "after": 9999
       },
-      "say": "Not bad, rookie. You'll see how the review graded you. Spoiler: I'd have napped. Dismissed."
+      "hold": 99
     }
   ],
   "grading": {

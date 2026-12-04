@@ -25,6 +25,7 @@ import { COMMANDS, issueCommand } from './commands';
 import type { CommandId } from '@ci/shared';
 import { updateCamOff, updateDispatch, updateMission } from './mission';
 import { updateTutorial } from './tutorial';
+import { updateNudge } from './nudge';
 import { driverFire, driverStab, officerFire, updateReload } from './combat';
 import { updateInteractions } from './interactions';
 import { updateStop } from './stop';
@@ -586,6 +587,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateEms(world);
   world.officers.forEach((o, i) => !o.ai && asOfficer(world, i, () => updateRooms(world)));
   updateMission(world);
+  updateNudge(world, inputs);
   updateFloor(world);
   updateReactions(world);
   updateInterruptions(world);

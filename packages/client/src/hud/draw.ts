@@ -1,6 +1,7 @@
 import { clockStr } from '@ci/director';
 import { captionLive, captionShown } from '../audio/captionTime';
 import { W, H } from '../render/renderer';
+import { fs, textScale } from './scale';
 
 /**
  * `from` and `spoken` are set for a line the game timed: when its voice started and when it stops.
@@ -21,6 +22,7 @@ export function txt(
   font = MONO,
   weight = '600',
 ): void {
+  size = fs(size);
   ctx.font = `${weight} ${size}px ${font}`;
   ctx.textAlign = align;
   ctx.lineWidth = Math.max(2, size / 6);
@@ -228,7 +230,7 @@ function drawRadio(
     'DISPATCH · RADIO',
     W / 2,
     top + size * 1.15,
-    Math.round(size * 0.62),
+    Math.max(14, Math.round((size * 0.62) / textScale())),
     CAPTION_COLOR.DISPATCH!,
     'center',
     MONO,
@@ -240,8 +242,8 @@ function drawRadio(
       `${skipKey}  skip`,
       W / 2 + w / 2 - 10,
       top + size * 1.15,
-      Math.round(size * 0.62),
-      'rgba(220,238,255,.55)',
+      Math.max(16, Math.round((size * 0.62) / textScale())),
+      'rgba(235,244,255,.9)',
       'right',
       MONO,
       '600',

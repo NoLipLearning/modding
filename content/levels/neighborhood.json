@@ -5809,12 +5809,12 @@
  "doors": [],
  "points": {
   "playerStart": {
-   "x": 6.8,
+   "x": 8.6,
    "y": 0,
    "z": -93
   },
   "patrolCarStart": {
-   "x": 5,
+   "x": 3,
    "y": 0,
    "z": -93
   },

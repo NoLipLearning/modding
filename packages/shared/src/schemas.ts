@@ -467,6 +467,8 @@ export type Action = z.infer<typeof ActionSchema>;
 export const ObjectiveSchema = z.object({
   id: z.string(),
   text: z.string(),
+  /** What dispatch says when the player is stuck on it, in plain words (defaults to `text`). */
+  nudge: z.string().optional(),
   done: ConditionSchema,
   failed: ConditionSchema.optional(),
   /** Optional objectives are shown but never count as failed when the call ends. */
@@ -635,6 +637,8 @@ export const IncidentSchema = z.object({
       label: z.string().optional(),
       /** Level point a fleeing suspect runs for, around walls; reaching it is an escape. */
       fleeTo: z.string().optional(),
+      /** A short bolt: after running this many metres he stops, out of breath, hands up (the ride-along). */
+      boltFor: z.number().positive().optional(),
       /** On-foot suspects only: the call's beats start when he first sees the officer, not at the start. */
       onSight: z.boolean().optional(),
       /** Dispatch line when the suspect gets away. */

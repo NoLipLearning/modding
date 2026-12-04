@@ -10,6 +10,7 @@ import {
   shiftWorld,
   step,
   stepShift,
+  type Rookie,
   type Shift,
   type Frame,
   type PlayerInput,
@@ -57,10 +58,11 @@ import {
 import { voiceShiftLine } from './audio/shiftRadio';
 import { carSounds } from './audio/carAudio';
 import { drawPlayHud, type HudState } from './hud/hud';
+import { setTextScale } from './hud/scale';
 import { createHints, type Hint, type HintStore } from './hud/hints';
 import { fillKeys, SERGEANT, tutorialState } from './hud/tutorial';
 import { screenBox, useTarget, type Box, type UseTarget } from './hud/outline';
-import { waypointFor, waypointScreen } from './hud/waypoint';
+import { helpWaypoint, isLost, waypointFor, waypointScreen } from './hud/waypoint';
 import { speakerName } from './hud/draw';
 import type { Caption } from './hud/draw';
 import type { GameRenderer } from './render/renderer';
@@ -119,6 +121,8 @@ export function createPlay(d: PlayDeps) {
     heard = { ...h, ok };
   });
   const hints = createHints(d.hints);
+  /** Seconds on foot far from the call (the never-stuck marker). */
+  let lostFor = 0;
   let hint: Hint | null = null;
   let target: UseTarget | null = null;
   const rig = createCameraRig();
@@ -156,6 +160,10 @@ export function createPlay(d: PlayDeps) {
   let net: Coop | null = null;
   /** Set on a Patrol Shift: the shift steps whichever world you are in (patrol or a call). */
   let shift: Shift | null = null;
+  /** The last call world of the shift (the ride-along's review is that call's). */
+  let lastCall: World | null = null;
+  /** Test only: a bot plays instead of the keyboard (the first-hour run); time then moves only by `advance`. */
+  let autopilot: Rookie | null = null;
   /** Shift radio lines already voiced. */
   let radioSeen = 0;
   /** Events already handled, per world (the patrol world waits while a call runs). */
@@ -166,6 +174,7 @@ export function createPlay(d: PlayDeps) {
     if (!shift) return;
     const w = shiftWorld(shift);
     if (w === world) return;
+    if (shift.call === w) lastCall = w;
     if (world) seenIn.set(world, seen);
     // Each world keeps its own clock: move captions still on screen onto the new one.
     const shiftBy = w.t - (world?.t ?? 0);
@@ -195,6 +204,7 @@ export function createPlay(d: PlayDeps) {
     d.views.setDriverLook(looks.driver);
   }
   function stepOnce(inp: PlayerInput): void {
+    if (autopilot && !net) inp = autopilot.input(shift, shift ? shiftWorld(shift) : world!);
     if (shift) {
       stepShift(shift, [inp]);
       follow();
@@ -210,7 +220,7 @@ export function createPlay(d: PlayDeps) {
       net.sendInput(input.paused ? emptyInput(world, net.me) : { ...input.build(), ...testInput });
       return;
     }
-    if (input.paused) return;
+    if (input.paused || autopilot) return;
     stepOnce({ ...input.build(), ...testInput });
   });
 
@@ -636,6 +646,15 @@ export function createPlay(d: PlayDeps) {
     get coop() {
       return net;
     },
+    get lastCall() {
+      return lastCall;
+    },
+    get autopilot() {
+      return autopilot;
+    },
+    set autopilot(r: Rookie | null) {
+      autopilot = r;
+    },
     /** Captions on screen right now (tests). */
     liveCaptions(): { who: string; text: string }[] {
       const t = world?.t ?? 0;
@@ -837,7 +856,10 @@ export function createPlay(d: PlayDeps) {
           outline = screenBox(target, project);
         }
         let waypoint: HudState['waypoint'] = null;
-        const wp = d.settings.waypoints && !idle ? waypointFor(w, shift) : null;
+        lostFor = isLost(w, shift) ? lostFor + dt : 0;
+        const wp = idle
+          ? null
+          : ((d.settings.waypoints ? waypointFor(w, shift) : null) ?? helpWaypoint(w, shift, lostFor));
         if (wp) {
           const o = w.officer;
           const dx = wp.pos.x - o.pos.x;
@@ -848,6 +870,7 @@ export function createPlay(d: PlayDeps) {
           const at = project({ x: wp.pos.x, y: 1.8, z: wp.pos.z });
           waypoint = { wp, spot: waypointScreen(at, !ahead, side), side, dist: Math.hypot(dx, dz) };
         }
+        setTextScale(d.settings.textScale);
         drawPlayHud(d.renderer.ctx, w, {
           hint,
           outline,
@@ -860,7 +883,7 @@ export function createPlay(d: PlayDeps) {
           ...(camOff ? { camOff } : {}),
           wheel,
           ...(shift ? { shift } : {}),
-          captionPx: CAPTION_PX[d.settings.captionSize],
+          captionPx: Math.round(CAPTION_PX[d.settings.captionSize] * d.settings.textScale),
           keys: keyMap,
           ...(d.settings.voiceCommands
             ? {

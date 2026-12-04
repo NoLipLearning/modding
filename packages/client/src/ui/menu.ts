@@ -1,7 +1,7 @@
 import type { Incident, RagdollStyleName } from '@ci/shared';
 import type { DriverMode } from '@ci/sim';
 import { QUALITY, type GraphicsChoice, type QualityPreset } from '../quality';
-import type { Bodies, CaptionSize, GoreLevel, Settings } from '../settings';
+import type { Bodies, CaptionSize, GoreLevel, Settings, TextScale } from '../settings';
 import { bindRebind } from './keysUi';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -191,6 +191,11 @@ function bindComfort(settings: Settings, onChange: () => void): () => void {
     settings.captionSize = caption.value as CaptionSize;
     onChange();
   });
+  const textScale = document.getElementById('textScaleSel') as HTMLSelectElement | null;
+  textScale?.addEventListener('change', () => {
+    settings.textScale = Number(textScale.value) as TextScale;
+    onChange();
+  });
   const check = (id: string, key: 'invertY' | 'aimToggle') => {
     const el = document.getElementById(id) as HTMLInputElement | null;
     el?.addEventListener('change', () => {
@@ -208,6 +213,7 @@ function bindComfort(settings: Settings, onChange: () => void): () => void {
     check('invertChk', 'invertY'),
     check('aimToggleChk', 'aimToggle'),
     () => caption && (caption.value = settings.captionSize),
+    () => textScale && (textScale.value = String(settings.textScale)),
     showFov,
   ];
   const sync = () => syncs.forEach((f) => f());

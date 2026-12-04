@@ -373,6 +373,8 @@ export function createInput(
         kick: edge.kick,
       };
       if (showNotes) inp.notes = true;
+      // Held Backspace: the ride-along does its current step for you.
+      if (keys.has('Backspace')) inp.skipStep = true;
       if (edge.siren) inp.siren = true;
       if (edge.answer) inp.answer = true;
       if (weapon !== undefined) inp.weapon = weapon;

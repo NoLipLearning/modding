@@ -28,6 +28,9 @@ import {
   type Told,
 } from './modifiers';
 import { banterLine } from './banter';
+import { rideAlongTick } from './rideAlong';
+import { dozerTick, firstShiftOptions } from './firstShift';
+import { FILL_AFTER, fillLine, toneOf, toneOptions } from './laughs';
 import { PERSONALITIES } from './driver/personality';
 import { DT, type DriverMode, type Officer, type PlayerInput, type TwistMode, type World } from './types';
 
@@ -95,6 +98,8 @@ export type ShiftOpts = {
    * is always an easy and funny traffic stop, and the shift is 15 minutes long.
    */
   firstShift?: boolean;
+  /** One of a new player's first three shifts: shorter gaps between calls (plan W6). */
+  early?: boolean;
   /** Officer names, host first (default one officer, "Unit 12"). */
   names?: string[];
   driverMode?: DriverMode;
@@ -107,6 +112,11 @@ export type ShiftOpts = {
   daily?: string;
   /** The time of day, when the player picked one; otherwise it is rolled from the seed. */
   time?: TimeOfDay;
+  /**
+   * The ride-along: this incident's tutorial steps run the shift (see rideAlong.ts). Dispatch sends
+   * only its one call, nothing else happens on the radio, and the shift ends when that call does.
+   */
+  tutorial?: Incident;
 };
 
 export type Shift = {
@@ -132,6 +142,12 @@ export type Shift = {
   radio: ShiftLine[];
   ended: boolean;
   endReason: string;
+  /** Ride-along: seconds the skip key has been held. */
+  skipHeld?: number;
+  /** First shift: the moments Sgt. Dozer has already spoken to. */
+  dozer?: string[];
+  /** Filler radio lines played so far (plan W6). */
+  fills?: number;
 };
 
 /** Seconds dispatch waits for an answer before giving the call to another unit. */
@@ -142,11 +158,19 @@ export const EN_ROUTE_FOR = 240;
 export const ARRIVE_RADIUS = 15;
 /** When the first call comes, and the gap after each call ends or is handed off (seconds). */
 const FIRST_CALL: [number, number] = [20, 40];
+/** The gap after a call in a new player's first three shifts (plan W6). */
+const EARLY_GAP: [number, number] = [15, 30];
+const nextGap = (shift: Shift) => {
+  const g = shift.opts.early || shift.opts.firstShift ? EARLY_GAP : GAP;
+  return shift.rng.range(g[0], g[1]);
+};
 /** The same on a first shift: a new player should not stand around. */
 const FIRST_SHIFT_CALL: [number, number] = [8, 12];
 /** A first shift is 15 minutes, a normal one 30. */
 export const FIRST_SHIFT_LENGTH = 15 * 60;
 export const SHIFT_LENGTH = 30 * 60;
+/** The ride-along has no clock to beat; this is only a backstop. */
+export const RIDE_ALONG_LENGTH = 60 * 60;
 /** The first call's driver: one of the funny ones, never a violent record. */
 const FIRST_SHIFT_PERSONALITIES = ['chief', 'stoner', 'streamer', 'traveler'];
 const FIRST_SHIFT_RECORDS = ['clean', 'expired', 'suspended'];
@@ -182,11 +206,13 @@ export function createShift(level: Level, opts: ShiftOpts): Shift {
   const time =
     opts.time ??
     shiftTime(opts.seed, { ...(opts.mods ? { mods: opts.mods } : {}), firstShift: !!opts.firstShift });
-  const patrol = createWorld(level, opts.incidents[0]!, {
+  const tut = opts.tutorial;
+  const patrol = createWorld(level, tut ?? opts.incidents[0]!, {
     seed: opts.seed,
     time,
     driverMode: 'comply',
     patrol: true,
+    ...(tut ? { rideAlong: true } : {}),
     ...(opts.mods?.length ? { mods: opts.mods } : {}),
     ...(equipmentOf(opts) ? { equipment: equipmentOf(opts)! } : {}),
     ...(opts.ragdoll ? { ragdoll: opts.ragdoll } : {}),
@@ -210,18 +236,18 @@ export function createShift(level: Level, opts: ShiftOpts): Shift {
     level,
     opts,
     time,
-    length: opts.length ?? (first ? FIRST_SHIFT_LENGTH : SHIFT_LENGTH),
+    length: opts.length ?? (tut ? RIDE_ALONG_LENGTH : first ? FIRST_SHIFT_LENGTH : SHIFT_LENGTH),
     patrol,
     call: null,
     calls: [],
-    nextCallAt: rng.range(...(first ? FIRST_SHIFT_CALL : FIRST_CALL)),
-    nextOnViewAt: rng.range(ON_VIEW_GAP[0], ON_VIEW_GAP[1]),
+    nextCallAt: tut ? Infinity : rng.range(...(first ? FIRST_SHIFT_CALL : FIRST_CALL)),
+    nextOnViewAt: tut ? Infinity : rng.range(ON_VIEW_GAP[0], ON_VIEW_GAP[1]),
     speeder: null,
     radio: [],
     ended: false,
     endReason: '',
   };
-  if (first) say(shift, 'sergeant', FIRST_SHIFT_LINE);
+  if (first && !tut) say(shift, 'sergeant', FIRST_SHIFT_LINE);
   return shift;
 }
 
@@ -241,6 +267,9 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   if (shift.ended) return;
   shift.t += DT;
   shift.tick += 1;
+  const tutorial = !!shift.opts.tutorial;
+  if (tutorial) inputs = rideAlongTick(shift, inputs);
+  dozerTick(shift, (text) => say(shift, 'sergeant', text));
   if (shift.call) {
     stepAll(shift.call, inputs);
     if (isFinished(shift.call)) closeCall(shift);
@@ -252,22 +281,38 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   const stopped = pulledOver(shift.patrol);
   if (stopped) return startOnView(shift, stopped.id);
   updateSpeeder(shift);
-  const quip = partnerQuip(shift.opts.mods, shift.seed, shift.t, DT, 55);
+  const quip = tutorial ? null : partnerQuip(shift.opts.mods, shift.seed, shift.t, DT, 55);
   if (quip) say(shift, 'partner', quip);
   const c = pendingCall(shift);
   // Idle chatter: only in a quiet stretch, never close to a call coming out or on top of a line.
   const chat = banterLine(shift.seed, shift.t, DT, shift.time);
-  if (chat && !c && shift.nextCallAt - shift.t > 8 && shift.t - (shift.radio.at(-1)?.t ?? -99) > 8)
+  if (
+    chat &&
+    !tutorial &&
+    !c &&
+    shift.nextCallAt - shift.t > 8 &&
+    shift.t - (shift.radio.at(-1)?.t ?? -99) > 8
+  )
     say(shift, 'dispatch', chat);
+  // A long quiet stretch on patrol: other units' calls fill the radio (plan W6).
+  else if (
+    !tutorial &&
+    c?.state !== 'offered' &&
+    (c?.state === 'enRoute' || shift.nextCallAt - shift.t > 6) &&
+    shift.t - (shift.radio.at(-1)?.t ?? 0) > FILL_AFTER
+  )
+    say(shift, 'dispatch', fillLine(shift.seed, (shift.fills = (shift.fills ?? 0) + 1) - 1));
   if (c?.state === 'offered') {
     if (inputs.some((i) => i?.answer)) {
       c.state = 'enRoute';
       c.acceptedAt = shift.t;
       say(shift, 'officer', `${shift.patrol.officers[0]!.name}, copy. En route to ${(c.told ?? c).address}.`);
+    } else if (tutorial) {
+      // Dozer waits. He's great at waiting.
     } else if (shift.t >= c.offeredAt + OFFER_FOR) {
       c.state = 'handedOff';
       say(shift, 'dispatch', `Unit 14, take the ${c.kind.toLowerCase()} at ${c.address}.`);
-      shift.nextCallAt = shift.t + shift.rng.range(GAP[0], GAP[1]);
+      shift.nextCallAt = shift.t + nextGap(shift);
     } else if (!c.repeated && shift.t >= c.offeredAt + OFFER_FOR / 2) {
       c.repeated = true;
       say(shift, 'dispatch', `${shift.patrol.officers[0]!.name}, do you copy?`);
@@ -275,7 +320,9 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   } else if (c?.state === 'enRoute') {
     if (alive.some((o) => Math.hypot(o.pos.x - c.at.x, o.pos.z - c.at.z) <= ARRIVE_RADIUS))
       startCall(shift, c);
-    else if (shift.t >= shift.length) {
+    else if (tutorial) {
+      // No hurry on the ride-along.
+    } else if (shift.t >= shift.length) {
       // Time's up and they never got there: dispatch cancels and the shift ends.
       c.state = 'handedOff';
       say(
@@ -291,9 +338,9 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
         'dispatch',
         `${shift.patrol.officers[0]!.name}, we'll reassign. Unit 14, take the ${c.kind.toLowerCase()} at ${c.place}.`,
       );
-      shift.nextCallAt = shift.t + shift.rng.range(GAP[0], GAP[1]);
+      shift.nextCallAt = shift.t + nextGap(shift);
     }
-  } else if (shift.t >= shift.length) {
+  } else if (shift.t >= shift.length && !tutorial) {
     return endShift(shift, 'End of shift.');
   } else if (shift.t >= shift.nextCallAt && shift.t < shift.length - LAST_CALL_BEFORE_END) {
     offerCall(shift);
@@ -318,10 +365,23 @@ function offerCall(shift: Shift): void {
   for (const inc of shift.opts.incidents)
     if (runsAt(inc.when, shift.time))
       for (const s of matchingSites(shift.level, inc)) options.push({ inc, siteId: s.id });
-  // A first shift opens with the easy traffic stop (when the shift has one).
+  // A first shift's calls are picked: the easy traffic stop, then one new thing each, close by.
   const opening = !!shift.opts.firstShift && !shift.calls.length;
-  if (opening && options.some((o) => o.inc.id === FIRST_SHIFT_INCIDENT))
-    options = options.filter((o) => o.inc.id === FIRST_SHIFT_INCIDENT);
+  if (shift.opts.firstShift) {
+    const o = shift.patrol.officers[0]!.pos;
+    const dist = options.map((x) => {
+      const site = shift.level.sites!.find((s) => s.id === x.siteId)!;
+      const p = site.points?.playerStart ?? shift.level.points.playerStart;
+      return { ...x, d: Math.hypot(p.x - o.x, p.z - o.z) };
+    });
+    options = firstShiftOptions(shift, dist).map(({ inc, siteId }) => ({ inc, siteId }));
+  }
+  // A laugh in every shift: a loud call early, never two dry ones in a row (plan W6).
+  const tones = shift.calls.map((c) => {
+    const inc = shift.opts.incidents.find((i) => i.id === c.incidentId);
+    return inc ? toneOf(inc) : 'wry';
+  });
+  options = toneOptions(tones, options);
   // Don't send the same place twice in a row.
   const last = shift.calls.at(-1)?.siteId;
   const fresh = options.filter((o) => o.siteId !== last);
@@ -384,14 +444,15 @@ function carry(from: Officer, to: Officer): void {
 }
 
 function startCall(shift: Shift, c: ShiftCall): void {
-  const inc = shift.opts.incidents.find((i) => i.id === c.incidentId)!;
+  const tut = shift.opts.tutorial?.id === c.incidentId ? shift.opts.tutorial : undefined;
+  const inc = tut ?? shift.opts.incidents.find((i) => i.id === c.incidentId)!;
   const w = createWorld(shift.level, inc, {
     seed: c.seed,
     time: shift.time,
     inShift: true,
     ...(c.storyVars ? { storyVars: c.storyVars } : {}),
-    driverMode: c.pinned ? 'comply' : (shift.opts.driverMode ?? 'random'),
-    twists: c.pinned ? 'none' : (shift.opts.twists ?? 'random'),
+    driverMode: tut ? 'asHappened' : c.pinned ? 'comply' : (shift.opts.driverMode ?? 'random'),
+    twists: tut || c.pinned ? 'none' : (shift.opts.twists ?? 'random'),
     ...(c.pinned ? { personality: c.pinned.personality, record: c.pinned.record } : {}),
     ...(c.site ? { siteDef: c.site } : { site: c.siteId }),
     ...(shift.opts.mods?.length ? { mods: shift.opts.mods } : {}),
@@ -419,6 +480,8 @@ function startCall(shift: Shift, c: ShiftCall): void {
   c.state = 'onScene';
   c.startedAt = shift.t;
   if (c.told) say(shift, 'dispatch', FOG_CORRECTION(c.kind, c.address));
+  // The ride-along's steps go on from where the drive left them.
+  if (tut && shift.patrol.mission.tut) w.mission.tut = shift.patrol.mission.tut;
   shift.call = w;
 }
 
@@ -451,8 +514,9 @@ function closeCall(shift: Shift): void {
     (o, i) => (o.seated = shift.patrol.cars.some((car) => car.seats.includes(i))),
   );
   shift.call = null;
-  shift.nextCallAt = shift.t + shift.rng.range(GAP[0], GAP[1]);
+  shift.nextCallAt = shift.t + nextGap(shift);
   if (!shift.patrol.officers.some((o) => o.alive)) return endShift(shift, 'Officer down.');
+  if (shift.opts.tutorial) return endShift(shift, 'Ride-along done.');
   say(shift, 'officer', `${shift.patrol.officers[0]!.name}, clear from ${c.place}.`);
 }
 

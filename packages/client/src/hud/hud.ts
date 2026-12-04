@@ -14,24 +14,31 @@ import { drawObjectives } from './objectives';
 import { drawOutline, type Box } from './outline';
 import { drawCrosshair } from './crosshair';
 import { drawWaypoint, type Waypoint } from './waypoint';
+import { drawPrompt, parsePrompt } from './prompt';
+import { fs } from './scale';
 import { DEFAULT_KEYS, keyLabel, type Action, type KeyMap } from '../keys';
 
-/** The in-game help list, with the player's own keys. */
-function helpLines(k: KeyMap): string[] {
+/**
+ * The in-game help list, with the player's own keys, in two groups: the eight things a new player
+ * needs, then everything else (plan W4).
+ */
+export function helpLines(k: KeyMap): string[] {
   const L = (a: Action) => keyLabel(k[a]);
   return [
-    `MOVE  ${L('forward')} ${L('left')} ${L('back')} ${L('right')} · ${L('sprint')} sprint · ${L('crouch')} crouch · ${L('leanLeft')} / ${L('leanRight')} lean`,
-    `       ${L('peek')} peek door · ${L('kick')} kick door · Arrow keys look`,
-    'WEAPON  Left mouse fire · Right mouse draw and raise',
-    `       ${L('reload')} reload · 1 pistol · 2 taser · 3 holster · 4 pepper`,
-    `       Hold ${L('gear')} gear wheel · ${L('light')} flashlight`,
-    `TALK  Tap ${L('talk')} say the line under your sights`,
-    `       Scroll pick another · Hold ${L('talk')} full wheel (1-8)`,
-    `       ${L('notes')} notebook: what they said vs what you found`,
-    `RADIO  ${L('answer')} answer dispatch · ${L('codeFour')} "Code 4" when the scene is clear`,
-    '       Space skip a dispatch radio line',
-    `USE  ${L('use')} doors, car door, take down, render aid`,
-    `       Hold ${L('use')} to cuff · Tab show or hide this list · Esc pause`,
+    'YOU NEED THESE',
+    `  ${L('forward')} ${L('left')} ${L('back')} ${L('right')}  move · mouse to look`,
+    `  ${L('use')}  doors, get in and out of the car · hold ${L('use')} to cuff`,
+    `  ${L('talk')}  talk · hold ${L('talk')} for the full list`,
+    `  ${L('answer')}  answer the radio`,
+    `  ${L('light')}  flashlight · in the car: lights, hold for siren`,
+    `  Left mouse  fire · Right mouse  draw and raise`,
+    `  ${L('codeFour')}  Code 4, the call is done`,
+    `  Esc  pause · Tab  show or hide this list`,
+    'LATER',
+    `  ${L('sprint')} sprint · ${L('crouch')} crouch · ${L('leanLeft')} / ${L('leanRight')} lean · ${L('peek')} peek door · ${L('kick')} kick door`,
+    `  ${L('reload')} reload · 1 pistol · 2 taser · 3 holster · 4 pepper · hold ${L('gear')} gear wheel`,
+    `  ${L('notes')} notebook: what they said vs what you found · scroll to pick another line`,
+    '  Space skip a radio line',
   ];
 }
 
@@ -105,7 +112,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (cues.length) txt(ctx, cues.join('  ·  '), W / 2, barY - 28, 15, '#ffd34d', 'center', DISPLAY, '600');
   if (s.wheel && near && o.alive && !wheelOpen && !s.paused)
     drawQuick(ctx, w, s.wheel.quick, barY - 50, keyLabel(k.talk));
-  if (pr && !wheelOpen) txt(ctx, pr, W / 2, barY, 19, '#ffffff', 'center', DISPLAY, '700');
+  if (pr && !wheelOpen) drawPrompt(ctx, parsePrompt(pr), W / 2, barY - 6, { size: 19 });
   if (s.hint && !wheelOpen && !s.paused) drawHint(ctx, s.hint);
   if (s.voice && !s.paused) drawVoice(ctx, s.voice);
   if (!s.paused) drawTutorial(ctx, w, k);
@@ -126,28 +133,42 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
         : o.weapon === 3
           ? `PEPPER SPRAY  ${o.pepper ? `${o.pepper} BURSTS` : 'EMPTY'}`
           : 'HOLSTERED';
-  txt(ctx, label, 34, H - 34, 14, 'rgba(255,255,255,.8)');
-  if (o.hp < 100 && o.alive) txt(ctx, 'INJURED', 34, H - 56, 14, '#ff8a84');
+  txt(ctx, label, 34, H - 34, 16, 'rgba(255,255,255,.9)');
+  if (o.hp < 100 && o.alive) txt(ctx, 'INJURED', 34, H - 34 - fs(24), 16, '#ff8a84');
   if (s.showHelp && !wheelOpen) {
     const base = helpLines(k);
-    const help = s.shift
-      ? [
-          ...base,
-          `${keyLabel(k.answer)} answer the radio · ${keyLabel(k.use)} car door · ${keyLabel(k.light)} light bar, hold for siren`,
-        ]
-      : base;
+    const help = base;
     // Below the dispatch strip while a radio line is up, so neither covers the other.
     const radioUp = s.captions.some((c) => c.who === 'DISPATCH' && c.until > w.t);
     const top = radioUp ? 150 : 24;
-    ctx.fillStyle = 'rgba(0,0,0,.55)';
-    ctx.fillRect(24, top, 500, help.length * 22 + 18);
-    help.forEach((l, i) =>
-      txt(ctx, l, 36, top + 24 + i * 22, 14, '#e8e8e8', 'left', '"IBM Plex Mono",monospace', '500'),
-    );
+    const font = '"IBM Plex Mono",monospace';
+    ctx.font = `500 ${fs(16)}px ${font}`;
+    const boxW = Math.max(...help.map((l) => ctx.measureText(l).width)) + 24;
+    const lh = fs(24);
+    ctx.fillStyle = 'rgba(0,0,0,.72)';
+    ctx.fillRect(24, top, boxW, help.length * lh + 18);
+    help.forEach((l, i) => {
+      const head = !l.startsWith(' ');
+      txt(
+        ctx,
+        l,
+        36,
+        top + fs(24) + i * lh,
+        16,
+        head ? '#ffd34d' : '#f2f2f2',
+        'left',
+        font,
+        head ? '700' : '500',
+      );
+    });
   } else if (!wheelOpen && !s.paused) {
-    txt(ctx, 'Tab  controls', 34, 44, 12, 'rgba(255,255,255,.45)', 'left', DISPLAY, '600');
+    drawPrompt(ctx, [{ key: 'Tab', text: 'Controls' }], 24, 44, { size: 16, align: 'left' });
   }
   if (!wheelOpen && !w.opts.patrol) drawObjectives(ctx, w, s.showHelp);
+  // Code 4 refused: say exactly why (plan W5).
+  const ref = w.mission.refused;
+  if (ref && w.t - ref.t < 3 && !w.mission.ended && o.alive)
+    drawPrompt(ctx, [{ key: keyLabel(k.codeFour), text: ref.why }], W / 2, H / 2 + 120, { size: 18 });
   if (!wheelOpen && !s.showHelp && !w.opts.patrol && o.alive)
     drawNotebook(ctx, w, !!s.showNotes, keyLabel(k.notes));
   if (s.shift && !s.paused) drawShiftHud(ctx, s.shift, keyLabel(k.answer));
@@ -170,7 +191,7 @@ function drawVoice(ctx: CanvasRenderingContext2D, v: NonNullable<HudState['voice
     mark,
     x,
     y,
-    13,
+    16,
     v.blocked ? '#ff6a5a' : v.listening ? '#7ee08a' : '#9aa0a6',
     'left',
     DISPLAY,
@@ -181,9 +202,9 @@ function drawVoice(ctx: CanvasRenderingContext2D, v: NonNullable<HudState['voice
     txt(
       ctx,
       `"${said}"${v.heard.ok ? '' : '  (not an order)'}`,
-      x + 96,
+      x + fs(110),
       y,
-      14,
+      16,
       v.heard.ok ? '#c8f5cf' : '#c9c9c9',
       'left',
       DISPLAY,

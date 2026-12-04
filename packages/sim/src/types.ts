@@ -61,6 +61,8 @@ export type PlayerInput = {
   siren?: boolean;
   /** The notebook is open (only the ride-along tutorial reads it; it is not sent over the wire). */
   notes?: boolean;
+  /** Held: skip the ride-along's current step (it does the step for you). Solo ride-along only. */
+  skipStep?: boolean;
 };
 
 export type DriverMode = 'random' | 'asHappened' | Intent;
@@ -96,6 +98,8 @@ export type WorldOpts = {
   personality?: string;
   /** Pins a traffic stop's driver record (the story cast: clean, expired, suspended, dui, warrant, stolen). */
   record?: string;
+  /** The ride-along's patrol world: its tutorial steps run between calls too (see rideAlong.ts). */
+  rideAlong?: boolean;
 };
 
 /** The suspect's hidden state (0-100). Never shown directly; the hint bar shows visible cues. */
@@ -219,6 +223,8 @@ export type Driver = {
   wounded: boolean;
   legHits: number;
   fledOnce: boolean;
+  /** Where a short bolt (`boltFor`) started. */
+  boltFrom?: { x: number; z: number };
   escaped: boolean;
   speakAt: number;
   exitAt: number;
@@ -341,6 +347,10 @@ export type Mission = {
   flags: string[];
   /** Set once required objectives left open at the end have been failed. */
   finalized: boolean;
+  /** Never-stuck help (see `nudge.ts`): when the call last moved, how far the help has gone, events read. */
+  nudge?: { since: number; level: number; seen: number };
+  /** Why the last Code 4 was refused, and when (the HUD shows it for a few seconds). */
+  refused?: { t: number; why: string };
   /** Ride-along tutorial progress: the current step, when it came up (-1 until announced), and where the officer started. */
   tut?: { step: number; at: number; x: number; z: number; yaw: number };
 };
@@ -426,6 +436,8 @@ export type Vehicle = {
   input?: { throttle: number; steer: number };
   /** The ambulance (see `ems.ts`): drawn as one, and driven by its crew through `input`. */
   ambulance?: boolean;
+  /** Seconds a player has driven it into a wall without getting anywhere (see `unstick`). */
+  stuck?: number;
 };
 
 /** How an ambient car drives (see `traffic.ts`). */

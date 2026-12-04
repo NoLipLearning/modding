@@ -1,10 +1,11 @@
-import { someoneInView, type World } from '@ci/sim';
+import { canClear, seatOf, someoneInView, type World } from '@ci/sim';
 import { shownClock } from '../render/timeOfDay';
-import { keyLabel, type KeyMap } from '../keys';
+import { keyLabel, type Action, type KeyMap } from '../keys';
 import { W, H } from '../render/renderer';
-import { DISPLAY, txt } from './draw';
+import { drawPrompt } from './prompt';
 
-export type HintId = 'talk' | 'light' | 'reload' | 'notes';
+export type HintId =
+  'talk' | 'light' | 'reload' | 'notes' | 'lights' | 'crouch' | 'sprint' | 'search' | 'codeFour';
 export type Hint = { id: HintId; key: string; text: string };
 
 /** A hint retires once its action has been used this many times (saved with the player). */
@@ -39,14 +40,28 @@ export function isDark(w: World): boolean {
 /** Which hints would apply right now, most useful first. Pure: no timing, no memory. */
 export function hintsNow(w: World, notesOpen: boolean): HintId[] {
   const o = w.officer;
-  if (!o.alive || w.mission.ended || w.opts.patrol) return [];
+  if (!o.alive || w.mission.ended) return [];
+  // On patrol: lights while driving with them off. (Get in and get out are on the use bar.)
+  if (w.opts.patrol) {
+    const seat = seatOf(w, 0);
+    return seat?.seat === 0 && seat.car.speed > 4 && !seat.car.lights ? ['lights'] : [];
+  }
   const out: HintId[] = [];
+  const d = w.driver;
+  const near = Math.hypot(d.pos.x - o.pos.x, d.pos.z - o.pos.z);
+  // Being shot at: get low.
+  const shotAt = w.events.some((e) => e.type === 'shot' && e.by === 'driver' && w.t - e.t < 3);
+  if (shotAt && !o.crouch) out.push('crouch');
+  if (d.state === 'flee' && near > 4) out.push('sprint');
   const emptyGun = o.weapon === 1 && o.ammo === 0 && o.mags > 0;
   const emptyTaser = o.weapon === 2 && o.taser === 0 && o.taserSpares > 0;
   if ((emptyGun || emptyTaser) && w.t >= o.reloadUntil) out.push('reload');
+  // Cuffed is not checked: pat him down, then call Code 4.
+  const searched = w.events.some((e) => e.type === 'search');
+  if (d.state === 'cuffed' && !searched && near < 3) out.push('search');
+  if (canClear(w) && (d.state === 'cuffed' ? searched : w.t > 20) && w.t > 8) out.push('codeFour');
   if (!o.fl && isDark(w) && w.t > 3) out.push('light');
-  if (someoneInView(w) && Math.hypot(w.driver.pos.x - o.pos.x, w.driver.pos.z - o.pos.z) < 12)
-    out.push('talk');
+  if (someoneInView(w) && near < 12) out.push('talk');
   if (!notesOpen && w.events.some((e) => e.type === 'note')) out.push('notes');
   return out;
 }
@@ -56,12 +71,22 @@ const TEXT: Record<HintId, string> = {
   light: 'Flashlight',
   reload: 'Reload',
   notes: 'Notebook',
+  lights: 'Lights (hold: siren)',
+  crouch: 'Get down',
+  sprint: 'Sprint after him',
+  search: 'Hold: Pat down',
+  codeFour: 'Code 4, call done',
 };
-const KEY_OF: Record<HintId, 'talk' | 'light' | 'reload' | 'notes'> = {
+const KEY_OF: Record<HintId, Action> = {
   talk: 'talk',
   light: 'light',
   reload: 'reload',
   notes: 'notes',
+  lights: 'light',
+  crouch: 'crouch',
+  sprint: 'sprint',
+  search: 'talk',
+  codeFour: 'codeFour',
 };
 
 /**
@@ -73,6 +98,8 @@ export function createHints(store: HintStore) {
   let seen = 0;
   let wasLight = true;
   let wasNotes = false;
+  let wasCrouch = false;
+  let wasLights = false;
   const holding = new Map<HintId, number>();
   const shown = new Map<HintId, number>();
 
@@ -93,12 +120,20 @@ export function createHints(store: HintStore) {
       for (; seen < w.events.length; seen++) {
         const e = w.events[seen]!;
         if ((e.oi ?? 0) !== 0) continue;
+        if (e.type === 'search') store.use('search');
         if (e.type === 'cmd' || e.type === 'ask') store.use('talk');
         else if (e.type === 'reload') store.use('reload');
+        else if (e.type === 'end' && e.reason === 'cleared') store.use('codeFour');
       }
       if (w.officer.fl && !wasLight) store.use('light');
       wasLight = w.officer.fl;
       if (ctx.notesOpen && !wasNotes) store.use('notes');
+      if (w.officer.crouch && !wasCrouch) store.use('crouch');
+      wasCrouch = w.officer.crouch;
+      const lights = !!seatOf(w, 0)?.car.lights;
+      if (lights && !wasLights) store.use('lights');
+      wasLights = lights;
+      if (Math.hypot(w.officer.vel.x, w.officer.vel.z) > 5) store.use('sprint');
       wasNotes = ctx.notesOpen;
 
       if (!store.enabled() || ctx.busy) {
@@ -122,24 +157,7 @@ export function createHints(store: HintStore) {
 }
 export type Hints = ReturnType<typeof createHints>;
 
-/** A small key cap and a word, under the crosshair, low-key so it never covers the view. */
+/** A key cap and a word, under the crosshair, on the prompt plate every key prompt uses. */
 export function drawHint(ctx: CanvasRenderingContext2D, h: Hint): void {
-  ctx.font = `700 16px ${DISPLAY}`;
-  const kw = Math.max(26, ctx.measureText(h.key).width + 16);
-  ctx.font = `600 17px ${DISPLAY}`;
-  const tw = ctx.measureText(h.text).width;
-  const total = kw + 10 + tw;
-  const x = W / 2 - total / 2;
-  const y = H / 2 + 74;
-  ctx.fillStyle = 'rgba(0,0,0,.42)';
-  ctx.beginPath();
-  ctx.roundRect(x - 10, y - 18, total + 20, 30, 8);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,.7)';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.roundRect(x, y - 14, kw, 22, 5);
-  ctx.stroke();
-  txt(ctx, h.key, x + kw / 2, y + 2, 16, '#ffffff', 'center', DISPLAY, '700');
-  txt(ctx, h.text, x + kw + 10, y + 2, 17, 'rgba(255,255,255,.85)', 'left', DISPLAY, '600');
+  drawPrompt(ctx, [{ key: h.key, text: h.text }], W / 2, H / 2 + 74, { size: 17 });
 }

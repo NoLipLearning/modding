@@ -6,6 +6,7 @@ import {
   computeReview,
   createShift,
   createWorld,
+  rookieBot,
   dailyMods,
   dailySeed,
   MODIFIERS,
@@ -271,7 +272,7 @@ export function createApp(screen: HTMLCanvasElement) {
   let lastGain: XpShown | undefined;
 
   /** The ride-along tutorial: the sergeant's scripted call, with a compliant driver and no twists. */
-  const startRideAlong = () => start({ mission: RIDE_ALONG_ID, driverMode: 'comply', twists: 'none' });
+  const startRideAlong = () => start({ rideAlong: true });
   /** Done or skipped: the title screen stops pushing it. */
   const markRideAlong = () => {
     save = withTutorial(save, 'rideAlong', true);
@@ -383,9 +384,11 @@ export function createApp(screen: HTMLCanvasElement) {
   };
   if (isHostedGame() && !new URLSearchParams(location.search).has('test'))
     installCrashReporter(reportContext);
+  /** Test only: seeds handed out in order to runs started without one (the first-hour run replays). */
+  const pinnedSeeds: number[] = [];
   const withSeed = (o: StartOpts): StartOpts => ({
     ...o,
-    seed: o.seed ?? Math.floor(Math.random() * 2 ** 31),
+    seed: o.seed ?? pinnedSeeds.shift() ?? Math.floor(Math.random() * 2 ** 31),
   });
 
   const pauseUi = bindPause(
@@ -460,7 +463,7 @@ export function createApp(screen: HTMLCanvasElement) {
     hideReview();
     o = withSeed(o);
     lastRun = o;
-    if (o.shift || o.daily) return startShift(o);
+    if (o.shift || o.daily || o.rideAlong) return startShift(o);
     const driverMode = o.driverMode ?? settings.driver;
     let { incident, level } = mission();
     if (o.mission) {
@@ -513,7 +516,7 @@ export function createApp(screen: HTMLCanvasElement) {
     // start of the UTC day is the official attempt (marked in the save now, so quitting does not
     // buy a second go); any later one is practice.
     let seed = o.seed;
-    let mods: ModId[] = o.mods ?? settings.mutators;
+    let mods: ModId[] = o.rideAlong ? [] : (o.mods ?? settings.mutators);
     dailyRun = null;
     if (o.daily) {
       seed = dailySeed(o.daily);
@@ -528,12 +531,16 @@ export function createApp(screen: HTMLCanvasElement) {
     }
     lastRun = { ...withSeed({ ...o, ...(seed !== undefined ? { seed } : {}) }), shift: o.shift ?? {}, mods };
     // A new player's first shift is short and starts with an easy call; never on the Daily.
-    const firstShift = !o.daily && (o.firstShift ?? isFirstShift(save));
+    const firstShift = !o.daily && !o.rideAlong && (o.firstShift ?? isFirstShift(save));
+    const ride = o.rideAlong ? incidentById(RIDE_ALONG_ID) : undefined;
     const shift = createShift(level, {
+      ...(ride ? { tutorial: ride, time: o.time ?? 'dusk' } : {}),
       seed: lastRun.seed!,
       incidents: PLAY_INCIDENTS,
       ...(o.shift?.length ? { length: o.shift.length } : {}),
       ...(firstShift ? { firstShift } : {}),
+      // A new player's first three shifts have shorter gaps between calls.
+      ...(!o.daily && !o.rideAlong && save.career.shifts < 3 ? { early: true } : {}),
       driverMode: o.driverMode ?? settings.driver,
       twists: o.twists ?? 'random',
       ragdoll: RAGDOLL_STYLES[settings.ragdoll],
@@ -567,13 +574,20 @@ export function createApp(screen: HTMLCanvasElement) {
         mods,
       );
     // The night is what everyone expects; a day or swing shift gets named so it isn't a surprise.
-    else if (shift.time !== 'night') showShiftCard(when, SHIFT_TAGLINES[shift.time], '', [], true);
+    else if (shift.time !== 'night' && !o.rideAlong)
+      showShiftCard(when, SHIFT_TAGLINES[shift.time], '', [], true);
   }
   /** The Daily Shift being played (solo), if any. */
   let dailyRun: DailyRun | null = null;
 
   /** The shift is over: save each call it ran, and show the report. */
   function finishShift(shift: Shift): void {
+    // The ride-along ends on its one call's review, like a single call (it doesn't count).
+    if (shift.opts.tutorial) {
+      if (play.lastCall) return finish(play.lastCall);
+      markRideAlong();
+      return toMenu();
+    }
     play.stop();
     stopSpeech();
     hideShiftCard();
@@ -1149,6 +1163,96 @@ export function createApp(screen: HTMLCanvasElement) {
       video: () => video.info(),
       /** The Patrol Shift under way (or just finished), if any. */
       shift: () => play.shift ?? lastShift,
+      /** Test only: a new-player bot plays from now on (null: the keyboard again). */
+      autopilot: (seed: number | null) => {
+        play.autopilot = seed === null ? null : rookieBot(seed);
+      },
+      /** Test only: the seeds the next runs started from the menu get, in order. */
+      pinSeeds: (seeds: number[]) => {
+        pinnedSeeds.splice(0, pinnedSeeds.length, ...seeds);
+      },
+      /** Test only: where the first-hour run is (see tools in packages/client/firsthour). */
+      /**
+       * Test only: what is in the middle third of the view now. `near`: the closest thing hit along
+       * a 5 by 5 grid of rays there (anything within 3 m blocks the opening view). `seen`: whether
+       * each of `points` is on screen with nothing solid in front of it.
+       */
+      viewBlock: (points: { x: number; y: number; z: number }[] = []) => {
+        const cam = views.camera;
+        cam.updateMatrixWorld(true);
+        const ray = new THREE.Raycaster();
+        const solid = (o: THREE.Object3D) => {
+          for (let a: THREE.Object3D | null = o; a; a = a.parent) if (!a.visible || a === cam) return false;
+          const m = o as THREE.Mesh;
+          return !!m.isMesh && !(o as THREE.Sprite).isSprite;
+        };
+        const first = () =>
+          ray.intersectObjects(views.scene.children, true).find((h) => solid(h.object)) ?? null;
+        const near: { d: number; name: string }[] = [];
+        for (let i = 0; i < 5; i++)
+          for (let j = 0; j < 5; j++) {
+            ray.setFromCamera(new THREE.Vector2(-1 / 3 + (i / 4) * (2 / 3), -1 / 3 + (j / 4) * (2 / 3)), cam);
+            const h = first();
+            if (h)
+              near.push({ d: h.distance, name: h.object.name || h.object.parent?.name || h.object.type });
+          }
+        near.sort((a, b) => a.d - b.d);
+        const seen = points.map((p) => {
+          const v = new THREE.Vector3(p.x, p.y, p.z);
+          const ndc = v.clone().project(cam);
+          if (ndc.z > 1 || Math.abs(ndc.x) > 1 || Math.abs(ndc.y) > 1) return false;
+          const from = cam.getWorldPosition(new THREE.Vector3());
+          const dist = from.distanceTo(v);
+          ray.set(from, v.clone().sub(from).normalize());
+          const h = first();
+          return !h || h.distance > dist - 2.5;
+        });
+        return { near: near.slice(0, 5), seen };
+      },
+      firstHour: (since = 0, radioSince = 0) => {
+        const w = play.world;
+        const s = play.shift ?? lastShift;
+        const bot = play.autopilot;
+        return {
+          mode,
+          clock: bot?.clock ?? 0,
+          stuck: bot ? [...bot.stuck] : [],
+          call: w
+            ? {
+                id: w.incident.id,
+                seed: w.seed,
+                t: w.t,
+                tut: w.mission.tut?.step ?? null,
+                steps: w.incident.tutorial?.length ?? 0,
+              }
+            : null,
+          events: (w?.events ?? []).slice(since).map((e) => ({
+            t: e.t,
+            type: e.type,
+            ...('text' in e && typeof e.text === 'string' ? { text: e.text } : {}),
+          })),
+          shift: s
+            ? {
+                t: s.t,
+                length: s.length,
+                ended: s.ended,
+                radio: s.radio.slice(radioSince).map((r) => ({ t: r.t, who: r.who, text: r.text })),
+                radioCount: s.radio.length,
+                calls: s.calls.map((c) => ({
+                  n: c.n,
+                  kind: c.kind,
+                  state: c.state,
+                  offeredAt: c.offeredAt,
+                  acceptedAt: c.acceptedAt ?? null,
+                  startedAt: c.startedAt ?? null,
+                  endedAt: c.endedAt ?? null,
+                })),
+              }
+            : null,
+          captions: play.liveCaptions(),
+          at: w ? { x: w.officer.pos.x, z: w.officer.pos.z, seated: !!w.officer.seated } : null,
+        };
+      },
       /** Test only: what carving wounds has cost so far, and how many pristine body parts are cached. */
       sculptStats: () => sculptStats(),
       /** Test only: which tool is on screen and how far up it is, and which models are showing. */
