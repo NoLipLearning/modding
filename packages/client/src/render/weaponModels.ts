@@ -291,22 +291,6 @@ export function buildPistol(): PistolParts {
   };
 }
 
-/** A canister of pepper spray held in the right grip: orange can, black cap, nozzle pointing forward. */
-export function buildPepper(): { group: THREE.Group; muzzle: THREE.Vector3 } {
-  const M = mats();
-  const group = new THREE.Group();
-  const b = new Bag();
-  const gs = gripSpace;
-  b.limb(M.orange, gs(0, -0.05, 0), gs(0, 0.045, 0), 0.026);
-  b.limb(M.black, gs(0, 0.045, 0), gs(0, 0.066, 0), 0.027); // cap
-  b.limb(M.black, gs(0, -0.054, 0), gs(0, -0.046, 0), 0.027); // base
-  b.box(0.012, 0.012, 0.03, M.black, 0, gs(0, 0.07, 0).y, gs(0, 0.07, 0).z - 0.03, 0, 0, 0, 0.002); // nozzle
-  b.box(0.014, 0.008, 0.026, M.yellow, 0, gs(0, 0.076, 0).y, gs(0, 0.076, 0).z - 0.004, 0, 0, 0, 0.002); // safety clip
-  b.box(0.05, 0.026, 0.002, M.yellow, 0, gs(0, 0.0, 0).y, gs(0, 0, 0).z - 0.026, GRIP.tilt, 0, 0, 0.001); // label
-  b.build(group);
-  return { group, muzzle: v(0, gs(0, 0.07, 0).y, gs(0, 0.07, 0).z - 0.06) };
-}
-
 /** The small pistol the sim's people carry (their right hand: grip hangs down, barrel forward). */
 export function buildWorldPistol(): THREE.Group {
   const group = new THREE.Group();

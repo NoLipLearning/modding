@@ -1092,6 +1092,8 @@ export function createApp(screen: HTMLCanvasElement) {
       /** Test only: the pistol's slide and spent cases, and where its sights are on screen. */
       pistolLook: () => play.chest.pistolLook(),
       sights: (height: number) => play.chest.sights(height),
+      /** Test only: the spray can's guard and gauge, the clouds in the air, and how hard the view stings. */
+      sprayLook: () => ({ ...play.chest.sprayLook(), clouds: play.mist.look(), sting: play.mist.sting() }),
       /** Test only: your taser's readout and arc, the wires still joined to something, and the wires left lying. */
       taserLook: () => ({
         ...play.chest.taserLook(),

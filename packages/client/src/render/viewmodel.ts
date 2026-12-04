@@ -4,7 +4,8 @@ import { createHandMotion, type HandPose } from './handMotion';
 import { HAND_SHAPES, handGeometry, handMaterial, paintHand, type HandLook } from './handSculpt';
 import { buildHands } from './handGrips';
 import { createTaserRig, type TaserState } from './taserModel';
-import { buildPepper, buildPistol, GRIP, MAG_TRAVEL, SLIDE_TRAVEL } from './weaponModels';
+import { createSprayRig } from './sprayModel';
+import { buildPistol, GRIP, MAG_TRAVEL, SLIDE_TRAVEL } from './weaponModels';
 
 export type ChestRig = {
   /** weapon 0 = holstered, 1 = pistol, 2 = taser, 3 = pepper spray; aim 0..1; recoil 0..1; bob from the camera rig. */
@@ -33,6 +34,12 @@ export type ChestRig = {
   taserState(s: TaserState): void;
   /** The taser's trigger sent a cycle: the arc snaps at the front. */
   taserFired(): void;
+  /** Bursts left in the pepper spray, for its gauge. Call before `set`. */
+  sprayState(charges: number): void;
+  /** The spray's button went down. */
+  sprayPressed(): void;
+  /** Test only: how far the spray's guard is flipped up (0..1) and how many gauge lights are lit. */
+  sprayLook(): { guard: number; lit: number; press: number };
   /** Test only: the taser's readout, and whether its arc and cartridge doors show. */
   taserLook(): { readout: string; arc: boolean; doors: boolean };
   /** Test only: how far back the slide is (0 forward, 1 fully back), and the cases in the air or on the ground. */
@@ -60,7 +67,8 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   const taserParts = createTaserRig();
   let taserNow: TaserState = { armed: true, linked: false, left: 0 };
   let clock = 0;
-  const pepperParts = buildPepper();
+  const pepperParts = createSprayRig();
+  let bursts = 3;
   const pistol = pistolParts.group;
   const taser = taserParts.group;
   const hands = buildHands();
@@ -178,6 +186,11 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       taserNow = s;
     },
     taserFired: () => taserParts.fired(),
+    sprayState(charges) {
+      bursts = charges;
+    },
+    sprayPressed: () => pepperParts.pressed(),
+    sprayLook: () => pepperParts.look(),
     taserLook: () => taserParts.look(),
     pistolLook: () => ({ slide: slideAt, casings: brass.count() }),
     sights(height) {
@@ -269,6 +282,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       // The taser: its arc buzzes in the hand, and its reload brings a fresh cartridge up in the left hand.
       const tz = taserParts.update(taserNow, weapon === 2 ? reload : 0, step);
       clock += step;
+      pepperParts.update(bursts, weapon === 3 ? a : 0, dt ?? 0);
       if (weapon === 2 && tz.buzz > 0) {
         vm.position.x += Math.sin(clock * 97) * 0.0012 * tz.buzz;
         vm.position.y += Math.sin(clock * 131) * 0.0012 * tz.buzz;
