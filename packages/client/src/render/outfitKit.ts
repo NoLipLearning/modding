@@ -42,6 +42,9 @@ const mat = (hex: number) => {
 const HEAD_TOP = 0.3; // neck group: crown of the head
 const HEAD_Y = 0.17; // neck group: middle of the head
 const FACE_Z = 0.105; // neck group: front of the face
+/** Glasses sit over the eyes (head centre y 0.183, eyes at x ±0.051, face front z ~0.14). */
+const GLASSES_Y = 0.186;
+const GLASSES_Z = 0.146;
 
 const CAP_COLORS = [0xd23a3a, 0x2f5d7a, 0x1c1c20, 0x3e5a36, 0xf0f0ec, 0xe0a020];
 const APRON_COLORS = [0x3e6a3a, 0x8a6a3a, 0xe8e4da, 0x2f4a6e];
@@ -162,9 +165,8 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
   if (c.hat) hat(c.hat, loose('hat'), tint(CAP_COLORS, 11), add);
   if (c.glasses) {
     const g = loose('glasses');
-    for (const s of [1, -1])
-      add(box(0.05, 0.034, 0.012), 0x111114, g, s * 0.038, HEAD_Y + 0.02, FACE_Z + 0.01);
-    add(box(0.03, 0.008, 0.01), 0x111114, g, 0, HEAD_Y + 0.025, FACE_Z + 0.01);
+    for (const s of [1, -1]) add(box(0.046, 0.032, 0.01), 0x111114, g, s * 0.052, GLASSES_Y, GLASSES_Z);
+    add(box(0.024, 0.008, 0.01), 0x111114, g, 0, GLASSES_Y + 0.006, GLASSES_Z + 0.006);
   }
   return out;
 }

@@ -263,3 +263,4 @@ export * from './pursuit';
 export * from './pursuitTries';
 export * from './officerDown';
 export * from './balance';
+export * from './faces';

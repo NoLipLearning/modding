@@ -1,3 +1,4 @@
+import { faceOf } from './faces';
 import { defOf } from './driver/personality';
 import type { Grading, Intent, SimEvent, Site, Temper } from '@ci/shared';
 import { stripsIn } from './spikes';
@@ -87,6 +88,7 @@ function suspectFrame(d: Driver): Frame['driver'] {
     doorAngle: d.doorAngle,
     ragdoll: d.ragdoll ? Array.from(d.ragdoll.pos) : null,
     ...(d.lost?.length ? { lost: d.lost.map((l) => ({ ...l, at: { ...l.at } })) } : {}),
+    face: faceOf(d),
   };
 }
 

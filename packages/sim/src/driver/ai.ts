@@ -7,6 +7,7 @@ import { POSES } from '../skeleton';
 import { endMission, radio } from '../mission';
 import { DT, type DriverState, type World } from '../types';
 import { freshLine } from './lines';
+import { moodPose } from '../faces';
 import { aimedAtDriver, chase, driverSay, dropPhone, setState, startExit, WALKBACK_STOP } from './actions';
 import { brawl } from './brawl';
 import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
@@ -251,10 +252,10 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         poseRate = 14;
         break;
       }
-      target = POSES.agitated;
+      // Plan C9: how he stands says how he feels (folded arms, fidgeting, swaying), not arms out.
+      target = moodPose(d, world.t, aimedAtDriver(world));
       yawT = faceYaw;
       if (waiting) {
-        target = POSES.idle;
         yawT = d.yaw;
         break;
       }
