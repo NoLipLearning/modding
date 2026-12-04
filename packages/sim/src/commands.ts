@@ -21,6 +21,7 @@ import { requestEms } from './ems';
 import { gainEvidence } from './dialogue/talk';
 import { explainSay, handsOnWheel, personalSay } from './driver/personality';
 import { isStop, runLicense, sobriety, ticket, warn } from './stop';
+import { firmly } from './dialogue/onekey';
 import type { World } from './types';
 import { say, officerMayTalk } from './dialogue/floor';
 
@@ -129,7 +130,7 @@ export function canSearch(w: World): boolean {
 }
 
 /** Officer shouts a command; compliance moves by distance, aim, intent, mood and repetition. */
-export function issueCommand(world: World, id: CommandId): void {
+export function issueCommand(world: World, id: CommandId, firm = false): void {
   const m = world.mission;
   const o = world.officer;
   const d = world.driver;
@@ -138,7 +139,7 @@ export function issueCommand(world: World, id: CommandId): void {
   // A shouted order cuts in on anyone, and a pat-down or a radio call is done now with its line
   // said when there is room. Conversation waits for the officer's own mouth to be free.
   if (info.group === 'talk' && !officerMayTalk(world)) return;
-  const loud = louderNext(world, id);
+  const loud = louderNext(world, id) || (firm && info.group === 'order');
   m.cmdReadyAt = world.t + 1.1;
   const said =
     id === 'drop' && d.knifeOut
@@ -149,6 +150,8 @@ export function issueCommand(world: World, id: CommandId): void {
   const text = loud ? filled.toUpperCase() : filled;
   say(world, { type: 'cmd', id, text, group: info.group }, { how: info.group === 'order' ? 'cut' : 'wait' });
   if (info.group === 'radio') return radioCall(world, id);
+  // Held a moment longer: said firmly.
+  const firmer = firm ? firmly(world, info.group) : 1;
   m.cmdTotal += 1;
   d.lastCmd = world.t;
   if (info.group === 'talk') return talk(world, id);
@@ -162,7 +165,7 @@ export function issueCommand(world: World, id: CommandId): void {
   p.lastOrderAt = world.t;
   if (p.orderStreak >= 3) aggression(world, 'shouted the same order over and over');
   // The second, louder time adds pressure; a third becomes shouting at them.
-  const pressure = p.orderStreak === 2 ? 1.3 : 1;
+  const pressure = (p.orderStreak === 2 ? 1.3 : 1) * firmer;
   if (p.orderStreak === 2) bump(world, 'fear', 4);
 
   const dist = dist2d(o.pos, d.pos);

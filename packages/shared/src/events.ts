@@ -56,6 +56,10 @@ type Spoken = { dur?: number; wait?: number };
 export type SimEvent =
   | E<'radio', { text: string; from?: string } & Spoken>
   | E<'cmd', { id: CommandId; text: string; group?: CommandGroup } & Spoken>
+  /** A line said firmly (the talk key held a moment longer), and the mood it landed on. */
+  | E<'firm', { mood: 'calm' | 'nervous' | 'drunk' | 'hostile' }>
+  /** The officer asked something already answered, and was told so. */
+  | E<'again', { mood: 'calm' | 'nervous' | 'drunk' | 'hostile' }>
   | E<'twist', { id: TwistId | 'panic' | 'anger' | 'gag'; text: string }>
   | E<'search', { found: 'gun' | null }>
   | E<'aggression', { reason: string }>
@@ -268,6 +272,8 @@ export const SIM_EVENT_TYPES = [
   'ask',
   'react',
   'interrupt',
+  'firm',
+  'again',
   'unasked',
   'answered',
   'silence',

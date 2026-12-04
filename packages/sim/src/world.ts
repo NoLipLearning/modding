@@ -522,12 +522,15 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
             {
               ...(input.command ? { command: input.command } : {}),
               ...(input.ask ? { ask: input.ask } : {}),
+              ...(input.firm ? { firm: true } : {}),
             },
             (c) => COMMANDS[c as CommandId].group !== 'talk',
           );
       if (keys.command)
-        asSuspect(world, targetSuspect(world), () => issueCommand(world, keys.command as CommandId));
-      if (keys.ask) asSuspect(world, targetSuspect(world), () => talkInput(world, keys.ask!));
+        asSuspect(world, targetSuspect(world), () =>
+          issueCommand(world, keys.command as CommandId, !!keys.firm),
+        );
+      if (keys.ask) asSuspect(world, targetSuspect(world), () => talkInput(world, keys.ask!, !!keys.firm));
       asSuspect(world, nearestSuspect(world), () => updateInteractions(world, input));
       updateSecrets(world);
     });

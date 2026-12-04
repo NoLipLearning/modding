@@ -145,3 +145,14 @@ each answer and the reactions, into `conversations/`.
   in `common.json`, by mood). Nothing is said while anyone has the floor, and no dice are rolled.
   The silence rules go first after a question, and the 20 s prompt only takes over once they have
   run out of things to bring up.
+- **One key holds a conversation** (step 7, `onekey.ts`). The quick list's first line (what a tap
+  says) follows a traffic stop's own steps while the driver is seated (`stopNext`): why I stopped
+  you, license, run it (the laptop when standing at the patrol car, else the radio), then by what
+  came back: explain and a warning (clean), explain and a ticket (expired, suspended), or step out
+  (wanted, stolen, drunk, or a caught lie about drinking). Urgent orders for his state still come
+  first, then answers to a question he asked, then a caught lie, then the stop's step, then
+  follow-ups. A follow-up stays on offer for `FOLLOW_Q_S` or until asked. Asking what was already
+  answered gets `alreadyAsked` by mood (`AGAIN_MOOD`), unless the lie was caught since. Holding the
+  talk key past 0.35 s and letting go without touching the wheel says the line firmly
+  (`input.firm`, `FIRM`): orders are shouted and land harder, most on nervous people; hostile
+  people get angrier. The wheel reopens on its last page for 15 s and dims lines already said.

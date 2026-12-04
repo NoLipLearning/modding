@@ -37,6 +37,8 @@ const given = (w: World, src: EvidenceSource) =>
   !!w.driver.story?.facts.some((f) => f.ev.some((e) => e.src === src));
 /** The driver has handed over his license. */
 export const hasLicense = (w: World): boolean => given(w, 'license');
+/** Dispatch's (or the laptop's) answer on the license is back. */
+export const licenseRan = (w: World): boolean => ran(w);
 const ran = (w: World) => w.events.some((e) => e.type === 'licenseRun');
 
 /** True when the officer sits in, or stands at the driver door of, their own patrol car. */

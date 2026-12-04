@@ -41,6 +41,7 @@ export {
   lineLabel,
   lineText,
   isAsk,
+  lineSaid,
   type LineId,
   visibleCues,
   TALK,
@@ -167,6 +168,7 @@ export {
   UNASKED_FIRST,
   UNASKED_QUIET,
 } from './dialogue/unasked';
+export { AGAIN_MOOD, FIRM, stopNext } from './dialogue/onekey';
 export { BUTT_EVERY, BUTT_MIN_LINE, INTERRUPT_MOOD, LOST_PLACE_ODDS } from './dialogue/interrupt';
 export {
   FLOOR_GAP,

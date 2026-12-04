@@ -368,6 +368,24 @@
       ]
     }
   },
+  "alreadyAsked": {
+    "calm": ["You already asked me that, officer.", "Same answer as before.", "Like I said the first time."],
+    "nervous": [
+      "I, I already told you that. Did I say it wrong?",
+      "You asked that already. Is it a test? Is this a test?",
+      "I said. I already said. Should I say it again?"
+    ],
+    "drunk": [
+      "You asked me that. I think. Somebody did.",
+      "Déjà vu, man. We did this one.",
+      "Again? Okay. Same as last time. Whatever I said."
+    ],
+    "hostile": [
+      "You already asked me that. Write it down this time.",
+      "Asked and answered. You deaf?",
+      "Same answer. Ask me a third time, see what happens."
+    ]
+  },
   "accuse": {
     "label": "Are you lying?",
     "text": "Are you lying to me right now?"

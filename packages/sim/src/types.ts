@@ -44,6 +44,8 @@ export type PlayerInput = {
   command?: CommandId;
   /** A question from the call's story (docs/dialogue.md), "accuse", or "callout:<fact>". */
   ask?: string;
+  /** The talk key was held a moment longer: the line is said firmly. */
+  firm?: boolean;
   interact: boolean;
   aid: boolean;
   clear: boolean;

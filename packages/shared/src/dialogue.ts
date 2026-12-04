@@ -159,6 +159,8 @@ export const CommonDialogueSchema = z
      * backup being called, a search that found nothing. By mood.
      */
     comments: z.object({ drawn: ByMood, backup: ByMood, searchClean: ByMood }).strict(),
+    /** Asked something they have already answered (step 7): what each mood says to that. */
+    alreadyAsked: ByMood,
     /** The officer's generic "are you lying to me" line. */
     accuse: z.object({ label: z.string(), text: z.string() }).strict(),
     /** The officer asking a bystander what they saw. */

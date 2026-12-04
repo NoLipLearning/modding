@@ -22,6 +22,7 @@ import { COMMON, questionById, questionsFor, storyText } from './dialogue/story'
 import { callOuts, canAskWitness, TALKABLE, TELL_CUE } from './dialogue/talk';
 import { seatTellKind } from './driver/personality';
 import { backAnswers } from './dialogue/unasked';
+import { stopNext } from './dialogue/onekey';
 
 /** What a civilian you're facing looks like they're doing. */
 function civCues(c: Civilian): string[] {
@@ -90,6 +91,12 @@ function lineLabelNow(w: World, id: LineId): string {
     return `Call out: ${f?.label ?? 'lie'}`;
   }
   return questionById(w, a)?.label ?? a;
+}
+
+/** A line that has been said and answered already (the wheel dims it). */
+export function lineSaid(w: World, id: LineId): boolean {
+  if (isAsk(id)) return w.driver.askedQ.includes(id.slice(4));
+  return COMMANDS[id].group === 'talk' && w.proc.asked.includes(id);
 }
 
 /** What the officer would say for a line (the wheel's hint). */
@@ -314,6 +321,8 @@ function quickLinesNow(w: World): LineId[] {
   backAnswers(w).forEach((_, i) => add(`ask:back:${i}`));
   // A lie the evidence just caught out is the most interesting thing to say.
   if (TALKABLE.includes(w.driver.state)) callOuts(w).forEach((f) => add(`ask:callout:${f.id}`));
+  // What the stop is waiting on, then what the last answer opened up.
+  add(stopNext(w) as LineId | null);
   followUps(w).forEach(add);
   // They just gave something away: press them.
   if (w.driver.tell && w.driver.story?.facts.some((f) => f.said)) add('ask:accuse');

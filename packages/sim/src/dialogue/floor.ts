@@ -28,7 +28,7 @@ export type Line = SpokenEvent extends infer E ? (E extends SpokenEvent ? Omit<E
 type Lane = 'talk' | 'radio';
 type Now = { who: string; voice: VoiceId; civ?: string; from: number; until: number; conv?: boolean };
 /** A talk or question key pressed mid-line. */
-export type Held = { command?: string; ask?: string; at: number };
+export type Held = { command?: string; ask?: string; firm?: boolean; at: number };
 type Waiting = { e: SpokenEvent; asked: number; keepUntil: number; lane: Lane; beat?: number };
 
 export type Floor = {
@@ -315,9 +315,9 @@ export function officerMidLine(world: World, i: number): boolean {
 export function talkKeys(
   world: World,
   i: number,
-  pressed: { command?: string; ask?: string },
+  pressed: { command?: string; ask?: string; firm?: boolean },
   actsNow: (command: string) => boolean,
-): { command?: string; ask?: string } {
+): { command?: string; ask?: string; firm?: boolean } {
   const f = world.floor;
   if (pressed.command !== undefined && actsNow(pressed.command)) {
     delete f.held[i];
@@ -339,6 +339,7 @@ export function talkKeys(
   return {
     ...(h.command !== undefined ? { command: h.command } : {}),
     ...(h.ask !== undefined ? { ask: h.ask } : {}),
+    ...(h.firm ? { firm: true } : {}),
   };
 }
 
