@@ -77,7 +77,10 @@ export function createCarViews(scene: THREE.Scene) {
       { color: 0x101216, police: true, headOn: true, plate: 'HC-0012' },
       root,
     );
-    const rig = spare.pop() ?? lightRig();
+    // More police cars than light rigs (the line of cars in a pursuit): the extra ones make do with
+    // glowing bars. A new light mid-scene would rebuild every shader, which is a freeze.
+    const rig = spare.pop();
+    if (!rig) return { key, view };
     rig.head.intensity = 120;
     view.group.add(rig.red, rig.blue, rig.head, rig.head.target);
     const { red, blue, head } = rig;

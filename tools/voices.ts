@@ -23,6 +23,14 @@ import {
   FIRST_SHIFT_LINE,
   FIXED_RADIO,
   FLAT_RADIO,
+  runnerFor,
+  SPIKE_DONE,
+  SPIKE_MISSED,
+  SPIKE_REQUEST,
+  SPIKE_UNANSWERED,
+  spikePoints,
+  startPursuit,
+  stepAll,
   createWorld,
   emptyInput,
   step,
@@ -162,6 +170,23 @@ function listLines(): void {
   for (const t of [FLAT_RADIO, FIXED_RADIO]) add('dispatch', t);
   const map = levels.get('neighborhood');
   if (map) {
+    // The pursuit: the request for spikes, the units calling the chase, and how it ended.
+    for (const t of [SPIKE_DONE, SPIKE_MISSED, SPIKE_UNANSWERED]) add('dispatch', t);
+    for (const point of spikePoints(map))
+      for (let seed = 1; seed <= 8; seed++) {
+        add(
+          'dispatch',
+          SPIKE_REQUEST.replace('{name}', 'Unit 12')
+            .replace('{what}', runnerFor(seed).what)
+            .replace('{where}', point.name),
+        );
+        const w = createShift(map, { seed, incidents: [] }).patrol;
+        w.cars = w.cars.filter((c) => !c.ai);
+        startPursuit(w, { point: point.id, seed });
+        for (let tick = 0; tick < 30 * 120 && w.pursuit?.phase !== 'over'; tick++)
+          stepAll(w, [emptyInput(w)]);
+        for (const e of w.events) if (e.type === 'radio' && e.from) add('civilian', e.text);
+      }
     const callable = incidents.filter((i) => i.site);
     for (let seed = 1; seed <= 4; seed++) {
       const shift = createShift(map, { seed, incidents: callable, length: 900 });
