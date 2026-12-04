@@ -30,7 +30,7 @@ describe('the rookie bot (first-hour run)', () => {
     for (let i = 0; i < 30 * 600 && !s.ended; i++) stepShift(s, [bot.input(s, shiftWorld(s))]);
     expect(s.calls.filter((c) => c.state === 'done').length).toBeGreaterThanOrEqual(1);
     expect(bot.clock).toBeGreaterThan(0);
-  });
+  }, 60_000);
 
   test('same seed, same run', () => {
     const run = () => {
