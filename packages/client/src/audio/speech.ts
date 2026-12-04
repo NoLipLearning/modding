@@ -1,5 +1,5 @@
 import type { Vec3, VoiceId } from '@ci/shared';
-import { getVolumes } from './sfx';
+import { getVolumes, sfx } from './sfx';
 import { occlusionAt } from './acoustics';
 import { duckRadio, hasClip, playClip, stopClips } from './clips';
 import { SpeechQueue, VOICE_GAP, type Channel, type Spoken } from './speechQueue';
@@ -23,6 +23,35 @@ const loadVoices = () => {
 if (synth) {
   loadVoices();
   synth.addEventListener?.('voiceschanged', loadVoices);
+}
+
+/**
+ * No robot voice (plan W8): a line with no recorded clip plays as a burst of radio static under its
+ * caption, never the browser's own voice. The browser voice stays behind a developer setting.
+ */
+const BROWSER_VOICE_KEY = 'ci-browser-voice';
+export function browserVoiceOn(): boolean {
+  try {
+    return localStorage.getItem(BROWSER_VOICE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+export function setBrowserVoice(on: boolean): void {
+  try {
+    if (on) localStorage.setItem(BROWSER_VOICE_KEY, '1');
+    else localStorage.removeItem(BROWSER_VOICE_KEY);
+  } catch {
+    /* private window: stays off */
+  }
+}
+/** About how long a line takes to say (seconds), for the caption and the static. */
+export const lineSeconds = (text: string): number => 0.6 + text.split(/\s+/).length / 2.6;
+/** The static stand-in for a line with no clip; returns its length. */
+function staticFor(text: string): number {
+  const sec = lineSeconds(text);
+  sfx.radio(Math.min(1.2, sec));
+  return sec;
 }
 
 /** How loud the radio stays while the officer talks over it. */
@@ -58,7 +87,7 @@ export function say(
   return queue.enqueue({
     channel,
     // The browser voice has one global queue: everything spoken that way shares a lane.
-    lane: clip || !synth ? undefined : 'tts',
+    lane: clip || !synth || !browserVoiceOn() ? undefined : 'tts',
     who: voice,
     text,
     urgent,
@@ -71,7 +100,7 @@ export function say(
         stopNow = c.stop;
         return { seconds: c.seconds, ended: null };
       }
-      if (!synth) return { seconds: null, ended: null };
+      if (!synth || !browserVoiceOn()) return { seconds: staticFor(text), ended: null };
       try {
         const u = new SpeechSynthesisUtterance(text);
         const v = VOICE[voice];
@@ -126,7 +155,8 @@ export function sayOnCue(text: string, voice: Voice, seconds: number, volume = 1
   let stop: () => void = () => undefined;
   const c = playClip(text, voice, vol, occ ? occ.cutoff : undefined);
   if (c) stop = c.stop;
-  else if (synth) {
+  else if (!synth || !browserVoiceOn()) staticFor(text);
+  else {
     try {
       const u = new SpeechSynthesisUtterance(text);
       const v = VOICE[voice];

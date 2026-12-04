@@ -1,3 +1,4 @@
+import { browserVoiceOn, setBrowserVoice } from '../audio/speech';
 import { PERSONALITIES, RANKS, rankIndex, xpProgress, type ModId } from '@ci/sim';
 import type { Incident, TimeOfDay } from '@ci/shared';
 
@@ -95,6 +96,10 @@ export function bindDevTools(d: DevDeps): { stop(): StopOverrides; refresh(): vo
     d.setAllCases(all.checked);
     refresh();
   });
+  // Lines with no recorded clip: radio static (default) or the browser's own voice.
+  const tts = $<HTMLInputElement>('devBrowserVoice');
+  tts.checked = browserVoiceOn();
+  tts.addEventListener('change', () => setBrowserVoice(tts.checked));
   refresh();
 
   const pick = (sel: HTMLSelectElement) => (sel.value === 'random' ? undefined : sel.value);
