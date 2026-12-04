@@ -147,7 +147,16 @@ export {
   REACT_EVERY,
   REACT_MIN_LINE,
 } from './dialogue/beats';
-export { FLOOR_GAP, REMARK_KEEP, lineSeconds, voiceOf, type Floor, type SpokenEvent } from './dialogue/floor';
+export { BUTT_EVERY, BUTT_MIN_LINE, INTERRUPT_MOOD, LOST_PLACE_ODDS } from './dialogue/interrupt';
+export {
+  FLOOR_GAP,
+  INTERRUPT_GRACE,
+  REMARK_KEEP,
+  lineSeconds,
+  voiceOf,
+  type Floor,
+  type SpokenEvent,
+} from './dialogue/floor';
 export { callLooks, lightSkin, rollLook, type Look } from './looks';
 export {
   RANKS,

@@ -7,7 +7,9 @@ import { findPath } from '../nav';
 import { walkStep } from '../walk';
 import { modStamina } from '../modifiers';
 import type { DriverState, World } from '../types';
-import { replyBeat } from '../dialogue/beats';
+import { chance, replyBeat } from '../dialogue/beats';
+import { LOST_PLACE_ODDS } from '../dialogue/interrupt';
+import { COMMON } from '../dialogue/story';
 import { say } from '../dialogue/floor';
 
 /** "Walk back" brings him this close to the officer (metres), then he stops. */
@@ -35,6 +37,12 @@ export function driverSay(
 ): void {
   const d = world.driver;
   if (!force && world.t < d.speakAt) return;
+  if (force && world.floor.lostPlace) {
+    // Flustered by being cut off: they have to find their place first.
+    world.floor.lostPlace = false;
+    const lost = COMMON.lostPlace[Math.floor(chance(world, 16) * COMMON.lostPlace.length)];
+    if (lost && chance(world, 12) < LOST_PLACE_ODDS) text = `${lost} ${text}`;
+  }
   if (d.temper.kind === 'drunk') text = slur(text);
   // Don't queue talk faster than it can be heard: spoken length plus a pause.
   const words = text.split(/\s+/).filter(Boolean).length;
