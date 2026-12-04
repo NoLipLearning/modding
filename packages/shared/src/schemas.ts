@@ -230,6 +230,25 @@ export const LevelSchema = z.object({
       }),
     )
     .optional(),
+  /**
+   * Why the map stops, drawn only: water, a rail bed with crossings, a tree ridge, road-end
+   * barricades, a boardwalk, a pier and boats. Anything that should block someone goes in `solids`
+   * and `colliders` like everything else; past `bounds` nothing needs to.
+   */
+  edges: z
+    .array(
+      z.object({
+        kind: z.enum(['water', 'rail', 'ridge', 'barricade', 'boardwalk', 'pier', 'boat', 'wagon']),
+        area: Aabb2S.optional(),
+        at: XZ.optional(),
+        /** The way it faces (barricade boards, boats): north is +z, east is +x. */
+        facing: z.enum(['n', 's', 'e', 'w']).optional(),
+        text: z.string().optional(),
+        /** barricade: `closed` (boards and blinkers) or `blocks` (concrete); boat: `fishing`, `row`, `sunk`. */
+        style: z.string().optional(),
+      }),
+    )
+    .optional(),
 });
 
 const Range = z.tuple([z.number(), z.number()]);

@@ -325,6 +325,90 @@
    "maxX": -26.36,
    "minZ": 52.46,
    "maxZ": 52.74
+  },
+  {
+   "minX": 96.9,
+   "maxX": 97.1,
+   "minZ": -98,
+   "maxZ": -2.1
+  },
+  {
+   "minX": 96.9,
+   "maxX": 97.1,
+   "minZ": 2.1,
+   "maxZ": 108
+  },
+  {
+   "minX": 97,
+   "maxX": 100,
+   "minZ": -1.95,
+   "maxZ": -1.65
+  },
+  {
+   "minX": 97,
+   "maxX": 100,
+   "minZ": 1.65,
+   "maxZ": 1.95
+  },
+  {
+   "minX": -91.1,
+   "maxX": -90.9,
+   "minZ": -98,
+   "maxZ": -87
+  },
+  {
+   "minX": -91.1,
+   "maxX": -90.9,
+   "minZ": -73,
+   "maxZ": -7.5
+  },
+  {
+   "minX": -91.1,
+   "maxX": -90.9,
+   "minZ": 7.5,
+   "maxZ": 53
+  },
+  {
+   "minX": -91.1,
+   "maxX": -90.9,
+   "minZ": 68,
+   "maxZ": 108
+  },
+  {
+   "minX": -97.4,
+   "maxX": -93.6,
+   "minZ": 10,
+   "maxZ": 21.5
+  },
+  {
+   "minX": -97.4,
+   "maxX": -93.6,
+   "minZ": 22.5,
+   "maxZ": 34
+  },
+  {
+   "minX": 93.85,
+   "maxX": 94.15,
+   "minZ": -57.35,
+   "maxZ": -57.05
+  },
+  {
+   "minX": 93.85,
+   "maxX": 94.15,
+   "minZ": -52.95,
+   "maxZ": -52.65
+  },
+  {
+   "minX": 93.85,
+   "maxX": 94.15,
+   "minZ": 57.65,
+   "maxZ": 57.95
+  },
+  {
+   "minX": 93.85,
+   "maxX": 94.15,
+   "minZ": 62.05,
+   "maxZ": 62.35
   }
  ],
  "colliders": [
@@ -371,7 +455,7 @@
    "center": {
     "x": -7.4,
     "y": 3.5,
-    "z": -9.0
+    "z": -9
    },
    "half": {
     "x": 0.12,
@@ -397,7 +481,7 @@
    "center": {
     "x": -7.4,
     "y": 3.5,
-    "z": 69.0
+    "z": 69
    },
    "half": {
     "x": 0.12,
@@ -1016,6 +1100,136 @@
     "z": 0.14
    },
    "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 97,
+    "y": 0.6,
+    "z": -50.05
+   },
+   "half": {
+    "x": 0.1,
+    "y": 0.6,
+    "z": 47.95
+   },
+   "tag": "rail"
+  },
+  {
+   "center": {
+    "x": 97,
+    "y": 0.6,
+    "z": 55.05
+   },
+   "half": {
+    "x": 0.1,
+    "y": 0.6,
+    "z": 52.95
+   },
+   "tag": "rail"
+  },
+  {
+   "center": {
+    "x": 98.5,
+    "y": 0.6,
+    "z": -1.8
+   },
+   "half": {
+    "x": 1.5,
+    "y": 0.6,
+    "z": 0.15
+   },
+   "tag": "rail"
+  },
+  {
+   "center": {
+    "x": 98.5,
+    "y": 0.6,
+    "z": 1.8
+   },
+   "half": {
+    "x": 1.5,
+    "y": 0.6,
+    "z": 0.15
+   },
+   "tag": "rail"
+  },
+  {
+   "center": {
+    "x": -95.5,
+    "y": 1.9,
+    "z": 15.75
+   },
+   "half": {
+    "x": 1.9,
+    "y": 1.9,
+    "z": 5.75
+   },
+   "tag": "wagon"
+  },
+  {
+   "center": {
+    "x": -95.5,
+    "y": 1.9,
+    "z": 28.25
+   },
+   "half": {
+    "x": 1.9,
+    "y": 1.9,
+    "z": 5.75
+   },
+   "tag": "wagon"
+  },
+  {
+   "center": {
+    "x": 94,
+    "y": 2.1,
+    "z": -57.2
+   },
+   "half": {
+    "x": 0.15,
+    "y": 2.1,
+    "z": 0.15
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 94,
+    "y": 2.1,
+    "z": -52.8
+   },
+   "half": {
+    "x": 0.15,
+    "y": 2.1,
+    "z": 0.15
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 94,
+    "y": 2.1,
+    "z": 57.8
+   },
+   "half": {
+    "x": 0.15,
+    "y": 2.1,
+    "z": 0.15
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 94,
+    "y": 2.1,
+    "z": 62.2
+   },
+   "half": {
+    "x": 0.15,
+    "y": 2.1,
+    "z": 0.15
+   },
+   "tag": "pole"
   }
  ],
  "props": [
@@ -1057,7 +1271,7 @@
    "pos": {
     "x": -7.4,
     "y": 0,
-    "z": -9.0
+    "z": -9
    },
    "params": {
     "dir": 1
@@ -1079,7 +1293,7 @@
    "pos": {
     "x": -7.4,
     "y": 0,
-    "z": 69.0
+    "z": 69
    },
    "params": {
     "dir": 1
@@ -1904,7 +2118,7 @@
    "kind": "block",
    "pos": {
     "x": 10.6,
-    "y": 7.0,
+    "y": 7,
     "z": -10.8
    },
    "params": {
@@ -2154,7 +2368,7 @@
     "z": 29.65
    },
    "params": {
-    "w": 3.0,
+    "w": 3,
     "h": 0.6,
     "d": 0.1,
     "color": 1710626,
@@ -2209,6 +2423,94 @@
      "Main St",
      "Oak St"
     ]
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": 94,
+    "y": 0,
+    "z": -57.2
+   },
+   "params": {
+    "w": 0.25,
+    "h": 4.2,
+    "d": 0.25,
+    "color": 2764083
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": 94,
+    "y": 0,
+    "z": -52.8
+   },
+   "params": {
+    "w": 0.25,
+    "h": 4.2,
+    "d": 0.25,
+    "color": 2764083
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": 94,
+    "y": 3.4,
+    "z": -55
+   },
+   "params": {
+    "w": 0.3,
+    "h": 2.4,
+    "d": 6.4,
+    "color": 1710882,
+    "glow": 16769696,
+    "text": "ALIBI INN\nWe don't ask. You don't tell."
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": 94,
+    "y": 0,
+    "z": 57.8
+   },
+   "params": {
+    "w": 0.25,
+    "h": 4.2,
+    "d": 0.25,
+    "color": 2764083
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": 94,
+    "y": 0,
+    "z": 62.2
+   },
+   "params": {
+    "w": 0.25,
+    "h": 4.2,
+    "d": 0.25,
+    "color": 2764083
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": 94,
+    "y": 3.4,
+    "z": 60
+   },
+   "params": {
+    "w": 0.3,
+    "h": 2.4,
+    "d": 6.4,
+    "color": 1710882,
+    "glow": 16769696,
+    "text": "PAID LEAVE PD\nNow hiring. Now firing."
    }
   }
  ],
@@ -3184,6 +3486,24 @@
  },
  "surfaces": [
   {
+   "kind": "wood",
+   "area": {
+    "minX": 97,
+    "maxX": 100,
+    "minZ": -2,
+    "maxZ": 2
+   }
+  },
+  {
+   "kind": "wood",
+   "area": {
+    "minX": 90.5,
+    "maxX": 97,
+    "minZ": -98,
+    "maxZ": 108
+   }
+  },
+  {
    "kind": "road",
    "area": {
     "minX": -6,
@@ -3217,7 +3537,7 @@
    "kind": "road",
    "area": {
     "minX": 0,
-    "maxX": 110,
+    "maxX": 90.5,
     "minZ": -4.5,
     "maxZ": 4.5
    },
@@ -3237,7 +3557,7 @@
    "kind": "road",
    "area": {
     "minX": -110,
-    "maxX": 110,
+    "maxX": 90.5,
     "minZ": 56,
     "maxZ": 65
    },
@@ -3247,7 +3567,7 @@
    "kind": "road",
    "area": {
     "minX": -110,
-    "maxX": 110,
+    "maxX": 90.5,
     "minZ": -84,
     "maxZ": -76
    },
@@ -3311,7 +3631,7 @@
    "kind": "concrete",
    "area": {
     "minX": -110,
-    "maxX": 110,
+    "maxX": 90.5,
     "minZ": -7,
     "maxZ": -4.5
    }
@@ -3320,7 +3640,7 @@
    "kind": "concrete",
    "area": {
     "minX": -110,
-    "maxX": 110,
+    "maxX": 90.5,
     "minZ": 4.5,
     "maxZ": 7
    }
@@ -3329,7 +3649,7 @@
    "kind": "concrete",
    "area": {
     "minX": -110,
-    "maxX": 110,
+    "maxX": 90.5,
     "minZ": 53.5,
     "maxZ": 56
    }
@@ -3338,7 +3658,7 @@
    "kind": "concrete",
    "area": {
     "minX": -110,
-    "maxX": 110,
+    "maxX": 90.5,
     "minZ": 65,
     "maxZ": 67.5
    }
@@ -3347,7 +3667,7 @@
    "kind": "concrete",
    "area": {
     "minX": -110,
-    "maxX": 110,
+    "maxX": 90.5,
     "minZ": -86.5,
     "maxZ": -84
    }
@@ -3356,7 +3676,7 @@
    "kind": "concrete",
    "area": {
     "minX": -110,
-    "maxX": 110,
+    "maxX": 90.5,
     "minZ": -76,
     "maxZ": -73.5
    }
@@ -4110,6 +4430,156 @@
    },
    "kind": "parking",
    "facing": "n"
+  }
+ ],
+ "edges": [
+  {
+   "kind": "water",
+   "area": {
+    "minX": 97,
+    "maxX": 320,
+    "minZ": -220,
+    "maxZ": 280
+   }
+  },
+  {
+   "kind": "rail",
+   "area": {
+    "minX": -100,
+    "maxX": -91,
+    "minZ": -170,
+    "maxZ": 190
+   }
+  },
+  {
+   "kind": "wagon",
+   "area": {
+    "minX": -97.4,
+    "maxX": -93.6,
+    "minZ": 10,
+    "maxZ": 21.5
+   }
+  },
+  {
+   "kind": "wagon",
+   "area": {
+    "minX": -97.4,
+    "maxX": -93.6,
+    "minZ": 22.5,
+    "maxZ": 34
+   }
+  },
+  {
+   "kind": "ridge",
+   "area": {
+    "minX": -150,
+    "maxX": 96,
+    "minZ": 110,
+    "maxZ": 150
+   }
+  },
+  {
+   "kind": "boardwalk",
+   "area": {
+    "minX": 90.5,
+    "maxX": 97,
+    "minZ": -98,
+    "maxZ": 108
+   }
+  },
+  {
+   "kind": "pier",
+   "area": {
+    "minX": 97,
+    "maxX": 125,
+    "minZ": -2,
+    "maxZ": 2
+   }
+  },
+  {
+   "kind": "boat",
+   "at": {
+    "x": 103,
+    "z": 4.6
+   },
+   "facing": "e",
+   "style": "fishing"
+  },
+  {
+   "kind": "boat",
+   "at": {
+    "x": 100.5,
+    "z": -4.2
+   },
+   "facing": "e",
+   "style": "row"
+  },
+  {
+   "kind": "boat",
+   "at": {
+    "x": 112,
+    "z": -11
+   },
+   "facing": "n",
+   "style": "sunk"
+  },
+  {
+   "kind": "barricade",
+   "at": {
+    "x": 0,
+    "z": 109.4
+   },
+   "facing": "s",
+   "text": "ROAD CLOSED\nREOPENS: when the budget does",
+   "style": "closed"
+  },
+  {
+   "kind": "barricade",
+   "at": {
+    "x": -56,
+    "z": 109.4
+   },
+   "facing": "s",
+   "text": "SCENIC ROUTE CLOSED\nit wasn't",
+   "style": "gravel"
+  },
+  {
+   "kind": "barricade",
+   "at": {
+    "x": 84,
+    "z": 109.4
+   },
+   "facing": "s",
+   "text": "SCENIC ROUTE CLOSED\nit wasn't",
+   "style": "gravel"
+  },
+  {
+   "kind": "barricade",
+   "at": {
+    "x": 0,
+    "z": -99.2
+   },
+   "facing": "n",
+   "text": "BRIDGE OUT\nsince 2009",
+   "style": "closed"
+  },
+  {
+   "kind": "barricade",
+   "at": {
+    "x": -56,
+    "z": -99.2
+   },
+   "facing": "n",
+   "style": "blocks"
+  },
+  {
+   "kind": "barricade",
+   "at": {
+    "x": 84,
+    "z": -99.2
+   },
+   "facing": "n",
+   "style": "blocks"
   }
  ]
 }
