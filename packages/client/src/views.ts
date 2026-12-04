@@ -108,6 +108,7 @@ function placeSuspect(h: HumanView, d: Frame['driver'], f: Frame): void {
 
 export function createWorldViews(firstLevel: Level, maxAniso: number): WorldViews {
   const scene = new THREE.Scene();
+  scene.add(shadowWarmer());
   let levelData = firstLevel;
   let look: NightLook | null = null;
   let level = buildLevelView(levelData, maxAniso, scene);
@@ -429,4 +430,24 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       }
     },
   };
+}
+
+/**
+ * A speck under the ground that casts a shadow from every light, every frame, with a texture on it.
+ * A shadow-casting light builds a second depth shader for the first textured thing it sees, so
+ * without this the flashlight swinging onto a textured wall (aiming at a house, say) stalled a frame
+ * to compile it mid-call. Never seen: it is below the ground and draws no colour or depth.
+ */
+function shadowWarmer(): THREE.Mesh {
+  const tex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  tex.needsUpdate = true;
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.01, 0.01),
+    new THREE.MeshBasicMaterial({ map: tex, colorWrite: false, depthWrite: false }),
+  );
+  m.position.set(0, -20, 0);
+  m.castShadow = true;
+  m.frustumCulled = false;
+  m.name = 'shadowWarmer';
+  return m;
 }
