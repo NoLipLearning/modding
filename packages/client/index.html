@@ -13,14 +13,71 @@
   </head>
   <body>
     <!-- Shown from the first moment until the title screen has drawn: a real bar and a notice. -->
-    <div id="boot" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
-      style="position:fixed;inset:0;z-index:50;background:#0b0d10;color:#f2f2ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:600 18px/1.4 Barlow,Arial,sans-serif;transition:opacity .4s">
-      <div style="font:700 15px 'IBM Plex Mono',monospace;letter-spacing:.2em;color:#ffd34d">PAID LEAVE PD</div>
-      <div style="font:700 44px 'Barlow Condensed',Arial,sans-serif;letter-spacing:.02em">Critical Incident</div>
-      <div style="width:min(420px,80vw);height:10px;border-radius:5px;background:#23272e;overflow:hidden">
-        <i id="bootBar" style="display:block;height:100%;width:3%;background:#ffd34d;transition:width .3s"></i>
+    <div
+      id="boot"
+      role="progressbar"
+      aria-label="Loading"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      style="
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: #0b0d10;
+        color: #f2f2ee;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        font:
+          600 18px/1.4 Barlow,
+          Arial,
+          sans-serif;
+        transition: opacity 0.4s;
+      "
+    >
+      <div
+        style="
+          font:
+            700 15px 'IBM Plex Mono',
+            monospace;
+          letter-spacing: 0.2em;
+          color: #ffd34d;
+        "
+      >
+        PAID LEAVE PD
       </div>
-      <div id="bootNote" style="min-height:2.8em;max-width:min(520px,86vw);text-align:center;color:#d8d8d2"></div>
+      <div
+        style="
+          font:
+            700 44px 'Barlow Condensed',
+            Arial,
+            sans-serif;
+          letter-spacing: 0.02em;
+        "
+      >
+        Critical Incident
+      </div>
+      <div
+        style="
+          width: min(420px, 80vw);
+          height: 10px;
+          border-radius: 5px;
+          background: #23272e;
+          overflow: hidden;
+        "
+      >
+        <i
+          id="bootBar"
+          style="display: block; height: 100%; width: 3%; background: #ffd34d; transition: width 0.3s"
+        ></i>
+      </div>
+      <div
+        id="bootNote"
+        style="min-height: 2.8em; max-width: min(520px, 86vw); text-align: center; color: #d8d8d2"
+      ></div>
     </div>
     <script>
       (function () {
@@ -184,6 +241,11 @@
               <button class="btn2" id="copyLink" type="button">Copy invite link</button>
             </div>
             <ol id="lobbyPlayers"></ol>
+            <div class="micTest">
+              <button class="btn2" type="button" id="micTestBtn">Test your mic</button>
+              <span class="micBar" id="micBar" hidden><i></i></span>
+              <span class="note" id="micNote" role="status"></span>
+            </div>
             <div class="field" id="coopCallField">
               <label for="coopCallSel">Call</label>
               <select id="coopCallSel"></select>
@@ -630,7 +692,8 @@
                 ><input type="checkbox" id="devAllCases" /> Unlock every case on the board</label
               >
               <label class="check"
-                ><input type="checkbox" id="devBrowserVoice" /> Browser voice for lines with no clip (default: radio static)</label
+                ><input type="checkbox" id="devBrowserVoice" /> Browser voice for lines with no clip (default:
+                radio static)</label
               >
               <h3 class="devHead">Test settings</h3>
               <div class="field">
@@ -681,6 +744,11 @@
             <div id="pauseLag" hidden>
               <div id="pauseLagBox" class="lagBox" aria-live="polite"></div>
               <button class="btn2" type="button" id="copyLagBtn">Copy lag report</button>
+            </div>
+            <div id="pauseVoice" hidden>
+              <div class="eyebrow">Team voices</div>
+              <ol id="pauseMates"></ol>
+              <p class="note" id="pauseVoiceNote"></p>
             </div>
             <nav class="mainNav" aria-label="Pause menu">
               <button class="navBtn primary" type="button" id="pauseResume">

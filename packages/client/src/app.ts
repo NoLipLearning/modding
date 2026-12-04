@@ -98,6 +98,7 @@ import { createVideoPlayer } from './video/player';
 import { createCoop } from './net/coop';
 import { createVoice } from './net/voice';
 import { coopHudText } from './ui/coopHud';
+import { teammateRows } from './ui/voiceUi';
 import { BUILD_ID, installCrashReporter, isHostedGame, sendReport, type ReportContext } from './report';
 import { renderLagPanel } from './ui/lagPanel';
 import { lagReport } from './net/lag';
@@ -865,6 +866,17 @@ export function createApp(screen: HTMLCanvasElement) {
       () => done(false),
     );
   });
+  // The pause screen's team voices: a volume and mute per teammate, and what is wrong if anything.
+  const pauseVoice = document.getElementById('pauseVoice')!;
+  const showPauseVoice = () => {
+    const mates = coop.players.filter((p) => p.id !== coop.id);
+    pauseVoice.hidden = !play.coop || !mates.length;
+    if (pauseVoice.hidden) return;
+    document
+      .getElementById('pauseMates')!
+      .replaceChildren(...teammateRows(mates, coop.id, coop.players[0]?.id, voice));
+    document.getElementById('pauseVoiceNote')!.textContent = voice.trouble();
+  };
   const coopPick = () => ({
     incidentId: coopCaseId ?? mission().incident.id,
     driverMode: coopCaseId ? ('random' as const) : settings.driver,
@@ -943,7 +955,9 @@ export function createApp(screen: HTMLCanvasElement) {
   const voice = createVoice(coop, () => play.world);
   const panel = bindCoopPanel(coop, settings, {
     mute: (id, on) => voice.mute(id, on),
-    muted: (id) => voice.info().peers.find((p) => p.id === id)?.muted ?? false,
+    muted: (id) => voice.muted(id),
+    setVolume: (id, v) => voice.setVolume(id, v),
+    volume: (id) => voice.volume(id),
     host: (name) => coop.host(name, coopPick()),
     join: (code, name) => coop.join(code, name),
     start: () => coop.start(coopPick()),
@@ -1003,6 +1017,7 @@ export function createApp(screen: HTMLCanvasElement) {
           stopSpeech();
           lagWrap.hidden = !play.coop;
           lagShownAt = -Infinity;
+          showPauseVoice();
           pauseUi.show({
             coop: !!play.coop,
             host: !!play.coop && coop.isHost,

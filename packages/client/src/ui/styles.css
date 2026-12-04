@@ -750,7 +750,48 @@ input[type='number'] {
   font-weight: 600;
   text-align: right;
 }
-#lobbyPlayers .mute {
+li.mate {
+  margin: 2px 0;
+}
+.mateVol {
+  width: 110px;
+  margin-left: 10px;
+  vertical-align: middle;
+}
+.micTest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.micTest .note {
+  margin: 0;
+}
+.micBar {
+  display: inline-block;
+  width: 120px;
+  height: 8px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.micBar i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--good);
+  transition: width 60ms linear;
+}
+#pauseVoice {
+  margin: 4px 0 14px;
+}
+#pauseMates {
+  margin: 4px 0;
+  padding-left: 1.4em;
+}
+#lobbyPlayers .mute,
+#pauseMates .mute {
   margin-left: 8px;
   padding: 2px 8px;
   font-size: 12px;
