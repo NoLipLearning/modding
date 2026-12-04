@@ -338,9 +338,36 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
       d: number;
       windows: [number, number, number, boolean][];
       inside?: boolean;
+      look?: 'nice' | 'rough';
     };
+    if (!prm.inside && p.rotY) {
+      // A house turned to face its street: built at the origin, then turned and moved into place.
+      const own = { ...houseCtx, solid: new Batch(), glows: new Batch() };
+      addHouse(own, {
+        x: 0,
+        y: 0,
+        z: 0,
+        w: prm.w,
+        d: prm.d,
+        windows: prm.windows,
+        seed: p.pos,
+        look: prm.look,
+      });
+      const m = new THREE.Matrix4().makeRotationY(p.rotY).setPosition(p.pos.x, p.pos.y, p.pos.z);
+      own.solid.moveInto(solid, m);
+      own.glows.moveInto(glows, m);
+      continue;
+    }
     if (!prm.inside) {
-      addHouse(houseCtx, { x: p.pos.x, y: p.pos.y, z: p.pos.z, w: prm.w, d: prm.d, windows: prm.windows });
+      addHouse(houseCtx, {
+        x: p.pos.x,
+        y: p.pos.y,
+        z: p.pos.z,
+        w: prm.w,
+        d: prm.d,
+        windows: prm.windows,
+        look: prm.look,
+      });
       yardDressing(p.pos.x, p.pos.z, prm.w, prm.d);
       continue;
     }

@@ -465,12 +465,17 @@ export function buildShops(level: Level, root: THREE.Object3D): ShopView {
       }
       case 'trailer': {
         // A site office: a long white box on blocks with a door, steps and two windows.
-        b.box(toon(0xe8e6de), 2.6, 2.5, 8, 0, 1.65, 0, f);
+        b.box(toon(lm.color ?? 0xe8e6de), 2.6, 2.5, 8, 0, 1.65, 0, f);
         for (const z of [-3, 3]) b.box(footing, 0.5, 0.4, 0.5, 0, 0.2, z, f);
         b.box(glassLit, 0.06, 0.9, 1.4, 1.31, 1.9, -2, f);
         b.box(glassLit, 0.06, 0.9, 1.4, 1.31, 1.9, 2.2, f);
         b.box(toon(0x5a5048), 0.06, 1.9, 0.9, 1.31, 1.4, 0.2, f);
         b.box(toon(0x6a6a6a), 0.9, 0.2, 1.1, 1.75, 0.3, 0.2, f);
+        if (lm.color !== undefined) {
+          // A mobile home: a dark skirt hiding the blocks and a stripe down both long sides.
+          b.box(toon(0x4a4640), 2.5, 0.42, 7.9, 0, 0.21, 0, f);
+          b.box(toon(0x8a4a3a), 2.64, 0.18, 8.02, 0, 1.15, 0, f);
+        }
         break;
       }
       case 'tyres':
@@ -552,6 +557,119 @@ export function buildShops(level: Level, root: THREE.Object3D): ShopView {
       case 'hut':
         b.box(toon(lm.color ?? 0xb8bcc2), 2.2, 2.4, 2.2, 0, 1.2, 0, f);
         b.box(glassLit, 0.06, 0.8, 1.2, 1.11, 1.6, 0, f);
+        break;
+      // --- Yard pieces -------------------------------------------------------------------------
+      case 'sofa': {
+        const c = toon(lm.color ?? 0x6a5a3a);
+        b.box(c, 0.9, 0.45, 2.0, 0, 0.3, 0, f);
+        b.box(c, 0.25, 0.85, 2.0, -0.35, 0.5, 0, f);
+        for (const z of [-0.9, 0.9]) b.box(c, 0.9, 0.6, 0.22, 0, 0.4, z, f);
+        break;
+      }
+      case 'dish':
+        b.add(
+          toon(0xd8d8d4, { side: THREE.DoubleSide }),
+          new THREE.SphereGeometry(0.45, 10, 6, 0, Math.PI * 2, 0, 0.9),
+          0,
+          lm.h ?? 3.2,
+          0,
+          {
+            frame: f,
+            rz: -1.1,
+          },
+        );
+        b.box(steel, 0.06, 0.6, 0.06, -0.15, (lm.h ?? 3.2) - 0.2, 0, f);
+        break;
+      case 'kiddiepool':
+        b.add(toon(0x4ab0e0), new THREE.CylinderGeometry(1.0, 1.0, 0.25, 14), 0, 0.12, 0, { frame: f });
+        b.add(toon(0x9ad8f0), new THREE.CylinderGeometry(0.88, 0.88, 0.02, 14), 0, 0.25, 0, { frame: f });
+        break;
+      case 'grill':
+        b.add(
+          dark,
+          new THREE.SphereGeometry(0.32, 10, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
+          0,
+          0.85,
+          0,
+          { frame: f },
+        );
+        for (const z of [-0.2, 0.2]) b.box(steel, 0.04, 0.85, 0.04, 0, 0.42, z, f);
+        break;
+      case 'chair': {
+        const c = toon(lm.color ?? 0x3a7ad0);
+        b.box(c, 0.5, 0.05, 0.5, 0, 0.42, 0, f);
+        b.box(c, 0.05, 0.55, 0.5, -0.25, 0.68, 0, f, 0);
+        for (const [x, z] of [
+          [0.22, 0.22],
+          [0.22, -0.22],
+          [-0.22, 0.22],
+          [-0.22, -0.22],
+        ] as const)
+          b.box(steel, 0.03, 0.42, 0.03, x, 0.21, z, f);
+        break;
+      }
+      case 'washline': {
+        const to = lm.to ?? at;
+        for (const p of [at, to])
+          b.add(steel, new THREE.CylinderGeometry(0.04, 0.05, 1.9, 6), p.x, 0.95, p.z);
+        const n = 5;
+        const ry = Math.atan2(to.x - at.x, to.z - at.z);
+        for (let i = 1; i < n; i++) {
+          const u = i / n;
+          b.add(
+            toon([0xf0f0f0, 0xd04040, 0x4060c0, 0xe0c040][i % 4]!),
+            new THREE.BoxGeometry(0.03, 0.6, 0.5),
+            at.x + (to.x - at.x) * u,
+            1.5,
+            at.z + (to.z - at.z) * u,
+            { ry },
+          );
+        }
+        break;
+      }
+      case 'flamingo': {
+        const pink = toon(0xf06aa0);
+        b.add(pink, new THREE.SphereGeometry(0.2, 8, 6), 0, 0.75, 0, { frame: f });
+        b.add(pink, new THREE.CylinderGeometry(0.03, 0.04, 0.4, 5), 0.15, 1.0, 0, { frame: f, rz: -0.3 });
+        b.add(pink, new THREE.SphereGeometry(0.08, 6, 5), 0.22, 1.22, 0, { frame: f });
+        b.add(steel, new THREE.CylinderGeometry(0.01, 0.01, 0.6, 4), 0, 0.3, 0, { frame: f });
+        break;
+      }
+      case 'postbox':
+        b.box(toon(lm.color ?? 0x2a2a30), 0.45, 0.35, 0.25, 0, 1.05, 0, f);
+        b.box(toon(0x6a5a48), 0.08, 0.9, 0.08, 0, 0.45, 0, f);
+        break;
+      case 'carport': {
+        // A flat roof on posts from `at` to `to` (opposite corners).
+        const to = lm.to ?? at;
+        const x0 = Math.min(at.x, to.x);
+        const x1 = Math.max(at.x, to.x);
+        const z0 = Math.min(at.z, to.z);
+        const z1 = Math.max(at.z, to.z);
+        const h = lm.h ?? 2.6;
+        b.add(
+          toon(lm.color ?? 0x8a9098),
+          new THREE.BoxGeometry(x1 - x0, 0.12, z1 - z0),
+          (x0 + x1) / 2,
+          h,
+          (z0 + z1) / 2,
+        );
+        for (const x of [x0 + 0.15, x1 - 0.15])
+          for (
+            let z = z0 + 0.15;
+            z <= z1 - 0.1;
+            z += Math.max(2, (z1 - z0 - 0.3) / Math.max(1, Math.round((z1 - z0) / 5.2)))
+          )
+            b.add(steel, new THREE.BoxGeometry(0.12, h, 0.12), x, h / 2, z);
+        break;
+      }
+      case 'hoop':
+        b.box(steel, 0.12, 3.05, 0.12, 0, 1.52, 0, f);
+        b.box(toon(0xf0f0f0), 0.06, 1.05, 1.8, 0.25, 3.3, 0, f);
+        b.add(toon(0xe0602a), new THREE.TorusGeometry(0.23, 0.02, 5, 12), 0.55, 3.05, 0, {
+          frame: f,
+          rx: Math.PI / 2,
+        });
         break;
       case 'pallets':
         for (let i = 0; i < 4; i++)

@@ -249,6 +249,8 @@ export function decorateLevel(input: Level): Level {
   // --- Yards: hedges or low fences, driveway cars, planters and a bike ---------------------------
   let cars = 0;
   for (const h of houses) {
+    // A house turned to face its street gets its yard from the level file instead.
+    if (h.rotY) continue;
     const prm = (h.params ?? {}) as { w?: number; d?: number };
     const hw = prm.w ?? 8;
     const hd = prm.d ?? 8;
