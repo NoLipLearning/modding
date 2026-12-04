@@ -3,6 +3,7 @@ import { buildCatalog } from '@ci/shared';
 import route9Json from '../../../content/levels/route9.json';
 import apartmentJson from '../../../content/levels/apartment.json';
 import houseJson from '../../../content/levels/house.json';
+import donutJson from '../../../content/levels/donut-shop.json';
 import hoodJson from '../../../content/levels/neighborhood.json';
 import trafficJson from '../../../content/incidents/traffic-stop.json';
 import {
@@ -26,7 +27,7 @@ import {
   type World,
 } from '../src/index';
 
-const cat = buildCatalog([route9Json, apartmentJson, houseJson, hoodJson], [trafficJson]);
+const cat = buildCatalog([route9Json, apartmentJson, houseJson, donutJson, hoodJson], [trafficJson]);
 const hood = cat.levels.neighborhood!;
 
 function patrol(traffic = false): World {

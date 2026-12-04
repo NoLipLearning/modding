@@ -8533,6 +8533,15 @@
     "z": 40
    },
    "address": "1180 Park Lane"
+  },
+  {
+   "id": "donut-shop",
+   "level": "donut-shop",
+   "at": {
+    "x": 9,
+    "z": -73.5
+   },
+   "address": "Probable Cause Donuts, Main St"
   }
  ],
  "routes": [
@@ -9446,6 +9455,7 @@
     16773364
    ],
    "windows": "lit",
+   "hollow": true,
    "door": 17,
    "notes": [
     {

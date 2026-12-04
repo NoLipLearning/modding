@@ -122,9 +122,10 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
     const h = bd.h;
     const wall = toon(bd.wall);
     const trim = toon(bd.trim ?? 0x3a2e2a);
-    // Body, footing, a band under the roofline, and the parapet.
-    b.mbox(wall, D, h, W, -D / 2, h / 2, 0, f);
-    b.box(footing, D + 0.08, 0.45, W + 0.08, -D / 2, 0.22, 0, f);
+    // Body, footing, a band under the roofline, and the parapet. A hollow shop's body is its
+    // interior's walls (painted the same colour), so it has no solid block and no painted door.
+    if (!bd.hollow) b.mbox(wall, D, h, W, -D / 2, h / 2, 0, f);
+    if (!bd.hollow) b.box(footing, D + 0.08, 0.45, W + 0.08, -D / 2, 0.22, 0, f);
     b.box(trim, D + 0.16, 0.3, W + 0.16, -D / 2, h - 0.15, 0, f);
     const par = bd.parapet ?? 'flat';
     const ph = 0.8;
@@ -175,7 +176,7 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
       b.box(toonUnique({ map: tex, color: 0xffffff, raw: true }), 0.06, 0.4, W, 0.03, h - 0.55, 0, f);
     }
     // Door, with an awning over the front if it has one.
-    if (!bd.rooms) b.box(glassDark, 0.08, 2.3, 1.2, 0.04, 1.15, door, f);
+    if (!bd.rooms && !bd.hollow) b.box(glassDark, 0.08, 2.3, 1.2, 0.04, 1.15, door, f);
     if (!bd.rooms) b.box(trim, 0.14, 0.14, 1.5, 0.07, 2.37, door, f);
     if (bd.awning) {
       const [c1, c2] = bd.awning;
