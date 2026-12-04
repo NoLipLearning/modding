@@ -58,9 +58,9 @@ export type SegmentDef = {
 
 // ---- head ------------------------------------------------------------------------------------
 
-const HK = 1.06; // rig head is a little bigger than the mockup head (chunky, toy-like proportions)
-/** How far the head sits above where the 1.96 m mockup mapping put it: a real neck shows now. */
-const HEAD_UP = 0.04;
+const HK = 1.22; // the rig head is a fifth bigger than the mockup head: a toy head that reads at distance
+/** How far the head sits above where the 1.96 m mockup mapping put it: a short neck shows. */
+const HEAD_UP = 0.013;
 /** Head centre, eye line and brow line in the neck pivot's space (rig units; the neck pivot is at y 1.65). */
 export const HEAD_CENTER_Y = 1.82 + HEAD_UP - 1.65;
 export const HEAD_EYE_Y = HEAD_CENTER_Y - 0.003 * HK;
@@ -116,7 +116,7 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
     beard = cone(ax, my, mz, 0.004, 1.634, 0.107, 0.04, 1.627, 0.096, 0.011, 0.009);
   }
   // Neck (native rig space): long enough to show above the collar.
-  const neck = cone(x, y, z, 0, 1.56, -0.012, 0, 1.78, -0.005, 0.064, 0.057);
+  const neck = cone(x, y, z, 0, 1.56, -0.012, 0, 1.78, -0.005, 0.074, 0.068);
 
   const dHead = head * HK;
   const skin = smin(dHead, neck, 0.035);
@@ -143,7 +143,7 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
       const browY = 1.75 - (0.07 - ax) * 0.08; // nearly level: calm, not glaring
       if (e < 1) out.slot = Slot.pupil;
       else if (Math.abs(my - browY) < 0.009 && ax > 0.018 && ax < 0.078) out.slot = Slot.brow;
-      else if (mz > 0.07 && ax < 0.033 && Math.abs(my - (1.608 + ax * ax * 4)) < 0.0075)
+      else if (mz > 0.07 && ax < 0.036 && Math.abs(my - (1.608 + ax * ax * 4)) < 0.0095)
         out.slot = Slot.mouth; // a small, easy smile
     }
   }
@@ -156,13 +156,13 @@ function spineSdf(x: number, y: number, z: number, v: Variant): number {
   const ax = Math.abs(x);
   const b = v.belly;
   let t = smin(
-    rbox(x, y, z, 0, 1.44, 0, 0.215, 0.15, 0.125, 0.09),
+    rbox(x, y, z, 0, 1.44, 0, 0.234, 0.15, 0.128, 0.09),
     rbox(x, y, z, 0, 1.17, 0.012 * b, 0.165 + 0.014 * b, 0.13, 0.105 + 0.026 * b, 0.075),
     0.08,
   );
-  t = smin(t, cone(ax, y, z, 0.035, 1.575, -0.015, 0.2, 1.55, -0.01, 0.06, 0.052), 0.06); // traps
+  t = smin(t, cone(ax, y, z, 0.035, 1.575, -0.015, 0.215, 1.55, -0.01, 0.062, 0.056), 0.06); // traps
   if (v.vest) {
-    const vd = rbox(x, y, z, 0, 1.41, 0, 0.225, 0.19, 0.14, 0.075);
+    const vd = rbox(x, y, z, 0, 1.41, 0, 0.243, 0.19, 0.14, 0.075);
     if (vd < t) {
       out.slot = Slot.vest;
       return vd;
@@ -182,8 +182,8 @@ function spineSdf(x: number, y: number, z: number, v: Variant): number {
 
 function hipsSdf(x: number, y: number, z: number, v: Variant): number {
   const b = v.belly;
-  const pelvis = rbox(x, y, z, 0, 0.995, 0.01 * b, 0.175 + 0.008 * b, 0.09, 0.112 + 0.022 * b, 0.07);
-  const belt = rbox(x, y, z, 0, 1.06, 0.012 * b, 0.185 + 0.01 * b, 0.026, 0.118 + 0.026 * b, 0.02);
+  const pelvis = rbox(x, y, z, 0, 0.995, 0.01 * b, 0.192 + 0.008 * b, 0.09, 0.116 + 0.022 * b, 0.07);
+  const belt = rbox(x, y, z, 0, 1.06, 0.012 * b, 0.2 + 0.01 * b, 0.026, 0.122 + 0.026 * b, 0.02);
   if (belt < pelvis && y > 1.03) {
     out.slot = z > 0.1 && Math.abs(x) < 0.03 ? Slot.buckle : Slot.belt;
     return belt;
@@ -195,10 +195,10 @@ function hipsSdf(x: number, y: number, z: number, v: Variant): number {
 // ---- arms (side-local: x grows outward) ------------------------------------------------------
 
 function shoulderSdf(x: number, y: number, z: number, v: Variant): number {
-  const skin = cone(x, y, z, 0, -0.055, 0, 0, -0.3, 0, 0.052, 0.046);
+  const skin = cone(x, y, z, 0, -0.055, 0, 0, -0.3, 0, 0.072, 0.064);
   const sleeve = v.longSleeves
-    ? cone(x, y, z, 0, -0.025, 0, 0, -0.3, 0, 0.06, 0.053)
-    : cone(x, y, z, 0, -0.03, 0, 0, -0.17, 0, 0.06, 0.059);
+    ? cone(x, y, z, 0, -0.025, 0, 0, -0.3, 0, 0.08, 0.071)
+    : cone(x, y, z, 0, -0.03, 0, 0, -0.17, 0, 0.08, 0.078);
   if (sleeve <= skin) {
     out.slot = !v.longSleeves && y < -0.15 ? Slot.topDark : Slot.top;
     return sleeve;
@@ -208,9 +208,9 @@ function shoulderSdf(x: number, y: number, z: number, v: Variant): number {
 }
 
 function elbowSdf(x: number, y: number, z: number, v: Variant): number {
-  const fore = cone(x, y, z, 0, 0.0, 0, 0, -0.29, 0.01, 0.048, 0.037);
+  const fore = cone(x, y, z, 0, 0.0, 0, 0, -0.29, 0.01, 0.063, 0.05);
   if (v.longSleeves) {
-    const sleeve = cone(x, y, z, 0, 0.0, 0, 0, -0.255, 0.008, 0.054, 0.046);
+    const sleeve = cone(x, y, z, 0, 0.0, 0, 0, -0.255, 0.008, 0.069, 0.058);
     if (sleeve <= fore) {
       out.slot = y < -0.235 ? Slot.topDark : Slot.top;
       return sleeve;
@@ -220,55 +220,39 @@ function elbowSdf(x: number, y: number, z: number, v: Variant): number {
   return fore;
 }
 
+/** How much bigger the mitten is than the mockup hand. */
+const HAND_K = 1.3;
 function handSdf(xs: number, y: number, z: number): number {
-  // Mockup hand frame: the arm axis sits at x 0.268, the wrist at y 0.93.
-  const qx = 0.268 + xs;
-  const qy = y + 0.93;
-  const qz = z + 0.03;
-  const palm = rbox(qx, qy, qz, 0.268, 0.872, 0.04, 0.021, 0.048, 0.043, 0.015);
-  let fing = 9;
-  for (let f = 0; f < 4; f++) {
-    const fz = 0.01 + f * 0.02;
-    fing = Math.min(
-      fing,
-      cone(
-        qx,
-        qy,
-        qz,
-        0.268,
-        0.835,
-        fz,
-        0.262,
-        0.775 + Math.abs(f - 1.5) * 0.008,
-        fz + 0.012,
-        0.0105,
-        0.0095,
-      ),
-    );
-  }
-  const thumb = cone(qx, qy, qz, 0.25, 0.89, 0.07, 0.242, 0.845, 0.092, 0.011, 0.009);
+  // Mockup hand frame: the arm axis sits at x 0.268, the wrist at y 0.93. Scaled about the wrist.
+  const qx = 0.268 + xs / HAND_K;
+  const qy = y / HAND_K + 0.93;
+  const qz = z / HAND_K + 0.03;
+  const palm = rbox(qx, qy, qz, 0.268, 0.872, 0.04, 0.022, 0.048, 0.043, 0.016);
+  // A mitten: the four fingers are one rounded block, curled a little toward the palm side.
+  const fing = rbox(qx, qy, qz, 0.265, 0.808, 0.044, 0.019, 0.036, 0.04, 0.017);
+  const thumb = cone(qx, qy, qz, 0.25, 0.89, 0.072, 0.24, 0.838, 0.098, 0.015, 0.013);
   out.slot = Slot.hand;
-  return Math.min(smin(palm, fing, 0.006), smin(palm, thumb, 0.01));
+  return Math.min(smin(palm, fing, 0.012), smin(palm, thumb, 0.012)) * HAND_K;
 }
 
 // ---- legs ------------------------------------------------------------------------------------
 
 function hipLegSdf(xs: number, y: number, z: number): number {
-  const d = cone(xs, y, z, 0, 0, 0, 0, -0.45, 0.012, 0.078, 0.056);
+  const d = cone(xs, y, z, 0, 0, 0, 0, -0.45, 0.012, 0.097, 0.076);
   out.slot = xs > 0.02 && Math.abs(z) < 0.006 ? Slot.bottomSeam : Slot.bottom; // outer seam
   return d;
 }
 
 const SOLE_Y = -0.501; // knee pivot to the bottom of the shoe
 function kneeSdf(xs: number, y: number, z: number): number {
-  const shin = cone(xs, y, z, 0, 0, 0, 0, -0.415, -0.008, 0.056, 0.046);
-  const shoe = Math.max(rbox(xs, y, z, 0.003, SOLE_Y + 0.045, 0.037, 0.052, 0.045, 0.125, 0.035), SOLE_Y - y);
+  const shin = cone(xs, y, z, 0, 0, 0, 0, -0.415, -0.008, 0.078, 0.064);
+  const shoe = Math.max(rbox(xs, y, z, 0.003, SOLE_Y + 0.052, 0.052, 0.066, 0.052, 0.156, 0.04), SOLE_Y - y);
   if (shoe < shin) {
     const h = y - SOLE_Y; // height above the sole
     out.slot =
       h < 0.018
         ? Slot.sole
-        : h > 0.06 && z > 0.04 && z < 0.12 && Math.abs(((z * 1000) % 22) - 11) < 4 && Math.abs(xs) < 0.03
+        : h > 0.072 && z > 0.05 && z < 0.16 && Math.abs(((z * 1000) % 26) - 13) < 5 && Math.abs(xs) < 0.036
           ? Slot.lace
           : Slot.shoe;
     return shoe;
@@ -309,7 +293,7 @@ export const SEGMENTS: readonly SegmentDef[] = [
     name: 'hips',
     origin: [0, 0.97, 0],
     side: 1,
-    box: [-0.22, 0.22, -0.15, 0.12, -0.15, 0.2],
+    box: [-0.24, 0.24, -0.15, 0.12, -0.15, 0.2],
     head: false,
     sample: at(hipsSdf, [0, 0.97, 0]),
     variantKey: (v) => `${v.belly}`,
@@ -318,7 +302,7 @@ export const SEGMENTS: readonly SegmentDef[] = [
     name: 'spine',
     origin: [0, 1.05, 0],
     side: 1,
-    box: [-0.26, 0.26, -0.12, 0.64, -0.17, 0.2],
+    box: [-0.28, 0.28, -0.12, 0.64, -0.17, 0.2],
     head: false,
     sample: at(spineSdf, [0, 1.05, 0]),
     variantKey: (v) => `${v.vest ? 'v' : ''}${v.belly}${v.vest ? 0 : v.shirt}`,
@@ -327,33 +311,33 @@ export const SEGMENTS: readonly SegmentDef[] = [
     name: 'neck',
     origin: [0, 1.65, 0],
     side: 1,
-    box: [-0.16, 0.16, -0.11, 0.42, -0.2, 0.2],
+    box: [-0.18, 0.18, -0.11, 0.45, -0.22, 0.25],
     head: true,
     sample: at(headSdf, [0, 1.65, 0]),
     variantKey: (v) => `${v.hair}${v.beard ? 'b' : v.stache ? 's' : ''}`,
   },
   ...limbs(
-    { box: [-0.09, 0.09, -0.34, 0.09, -0.09, 0.09], head: false, sample: shoulderSdf, variantKey: arm },
+    { box: [-0.11, 0.11, -0.34, 0.11, -0.11, 0.11], head: false, sample: shoulderSdf, variantKey: arm },
     ['shoulderL', 'shoulderR'],
     [0.26, 1.59, 0],
   ),
   ...limbs(
-    { box: [-0.08, 0.08, -0.33, 0.08, -0.08, 0.08], head: false, sample: elbowSdf, variantKey: arm },
+    { box: [-0.1, 0.1, -0.33, 0.1, -0.1, 0.1], head: false, sample: elbowSdf, variantKey: arm },
     ['elbowL', 'elbowR'],
     [0.26, 1.29, 0],
   ),
   ...limbs(
-    { box: [-0.07, 0.07, -0.2, 0.05, -0.07, 0.11], head: false, sample: handSdf, variantKey: none },
+    { box: [-0.09, 0.09, -0.26, 0.06, -0.1, 0.15], head: false, sample: handSdf, variantKey: none },
     ['handL', 'handR'],
     [0.26, 1.0, 0],
   ),
   ...limbs(
-    { box: [-0.1, 0.1, -0.5, 0.1, -0.1, 0.1], head: false, sample: hipLegSdf, variantKey: none },
+    { box: [-0.12, 0.12, -0.5, 0.12, -0.12, 0.12], head: false, sample: hipLegSdf, variantKey: none },
     ['hipL', 'hipR'],
     [0.1, 0.92, 0],
   ),
   ...limbs(
-    { box: [-0.09, 0.09, -0.53, 0.06, -0.12, 0.2], head: false, sample: kneeSdf, variantKey: none },
+    { box: [-0.1, 0.1, -0.53, 0.09, -0.13, 0.24], head: false, sample: kneeSdf, variantKey: none },
     ['kneeL', 'kneeR'],
     [0.1, 0.47, 0],
   ),
