@@ -1,6 +1,7 @@
 {
   "id": "domestic-3b",
   "title": "Domestic disturbance, Alder Court 3B",
+  "when": ["dusk", "night"],
   "mission": 2,
   "site": {
     "kind": "domestic"

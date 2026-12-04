@@ -4,7 +4,7 @@
  * not a number, a review that makes no sense, two runs of the same seed and inputs that disagree,
  * or a call that never ends. `tools/chaos.ts` runs it over every call type many times.
  */
-import type { Incident, Level } from '@ci/shared';
+import type { Incident, Level, TimeOfDay } from '@ci/shared';
 import { COMMANDS } from './commands';
 import { toRecording } from './recorder';
 import { computeReview, type Review } from './review';
@@ -44,6 +44,8 @@ export type ChaosOpts = {
   /** Run the same seed and inputs a second time and compare. Default false. */
   checkDeterminism?: boolean;
   driverMode?: DriverMode;
+  /** The time of day to run at (default night; a shift without it rolls its own from the seed). */
+  time?: TimeOfDay;
 };
 
 const GRADES = ['S', 'A', 'B', 'C', 'D', 'F'];
@@ -134,6 +136,7 @@ export function chaosCall(level: Level, incident: Incident, opts: ChaosOpts): Ch
   const make = () =>
     createWorld(level, incident, {
       seed: opts.seed,
+      ...(opts.time ? { time: opts.time } : {}),
       driverMode: opts.driverMode ?? 'random',
       twists: 'random',
     });
@@ -152,6 +155,7 @@ export function chaosShift(level: Level, incidents: readonly Incident[], opts: C
   const make = () =>
     createShift(level, {
       seed: opts.seed,
+      ...(opts.time ? { time: opts.time } : {}),
       incidents: incidents.filter((i) => !i.tutorial && !i.case),
       names: ['Chaos'],
       length: 10 * 60,

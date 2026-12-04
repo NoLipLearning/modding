@@ -13,6 +13,7 @@
  *   --strict       calls that never end fail the run too
  */
 import { writeFileSync } from 'node:fs';
+import { TIMES_OF_DAY } from '@ci/shared';
 import { chaosCall, chaosShift, seedsFrom, type ChaosResult } from '@ci/sim';
 import { loadContent } from '../packages/server/src/content';
 
@@ -42,7 +43,11 @@ for (const incident of incidents) {
     continue;
   }
   const seeds = seedsFrom(seed0 ^ hash(incident.id), runs);
-  const mine = seeds.map((seed, k) => chaosCall(level, incident, { seed, checkDeterminism: k % 5 === 0 }));
+  // Each call runs at every time of day it allows, in turn.
+  const times = incident.when ?? TIMES_OF_DAY;
+  const mine = seeds.map((seed, k) =>
+    chaosCall(level, incident, { seed, time: times[k % times.length]!, checkDeterminism: k % 5 === 0 }),
+  );
   results.push(...mine);
   const ended = mine.filter((r) => r.ended).length;
   const bad = mine.reduce((n, r) => n + r.problems.filter((p) => p.kind !== 'neverEnds').length, 0);

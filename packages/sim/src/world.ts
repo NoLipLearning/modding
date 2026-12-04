@@ -208,6 +208,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     t: 0,
     tick: 0,
     seed: opts.seed,
+    ...(opts.time ? { time: opts.time } : {}),
     rng: createRng(opts.seed),
     rngFx: createRng((opts.seed ^ 0x5bd1e995) >>> 0),
     level: lv,
@@ -475,7 +476,7 @@ function updateModLines(world: World): void {
   if (!mods?.length) return;
   const moon = moonLine(mods, world.seed, world.t, DT);
   if (moon) world.events.push({ t: world.t, type: 'radio', text: moon });
-  const weather = weatherLine(mods, world.seed, world.t, DT);
+  const weather = weatherLine(mods, world.seed, world.t, DT, (world.time ?? 'night') === 'night');
   if (weather) world.events.push({ t: world.t, type: 'radio', text: weather });
   const quip = partnerQuip(mods, world.seed, world.t, DT, 41);
   if (quip) world.events.push({ t: world.t, type: 'radio', text: quip, from: PARTNER.toUpperCase() });

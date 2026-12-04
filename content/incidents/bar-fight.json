@@ -1,6 +1,7 @@
 {
   "id": "bar-fight",
   "title": "Fight at The Anchor bar",
+  "when": ["night"],
   "mission": 8,
   "site": {
     "kind": "barfight"

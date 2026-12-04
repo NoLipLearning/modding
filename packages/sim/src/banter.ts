@@ -1,3 +1,4 @@
+import type { TimeOfDay } from '@ci/shared';
 import { hashSeed } from './modifiers';
 
 /**
@@ -79,9 +80,14 @@ export const BANTER_EVERY = 95;
  * Banter for a clock reading, or null. A line is due once per window, at a seeded moment inside
  * it (never in the first 25 seconds); `t` and `dt` are the shift clock and the tick length.
  */
-export function banterLine(seed: number, t: number, dt: number): string | null {
+export function banterLine(seed: number, t: number, dt: number, time: TimeOfDay = 'night'): string | null {
   const n = Math.floor(t / BANTER_EVERY);
   const at = n * BANTER_EVERY + 25 + (hashSeed(`banter-at:${seed}:${n}`) % (BANTER_EVERY - 40));
   if (t < at || t - dt >= at) return null;
-  return LINES[hashSeed(`banter:${seed}:${n}`) % LINES.length]!;
+  const lines = time === 'night' ? LINES : DAYTIME_LINES;
+  return lines[hashSeed(`banter:${seed}:${n}`) % lines.length]!;
 }
+
+/** A line that names the night ("tonight", "last night") only fits a night shift. */
+export const saysNight = (line: string): boolean => /\btonight\b|\blast night\b|\bgood night\b/i.test(line);
+const DAYTIME_LINES = LINES.filter((l) => !saysNight(l));

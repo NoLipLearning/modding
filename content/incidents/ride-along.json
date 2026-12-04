@@ -1,6 +1,7 @@
 {
   "id": "ride-along",
   "title": "Ride-Along: your first call",
+  "when": ["night"],
   "mission": 100,
   "site": {
     "kind": "roadside"
