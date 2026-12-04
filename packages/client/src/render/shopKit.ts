@@ -41,6 +41,16 @@ export function buildShops(level: Level, root: THREE.Object3D): ShopView {
     emissiveIntensity: 0.35,
   });
   const boards = toon(0x8a6c4a);
+  const headOn = toonUnique({ color: 0xfff6d8, emissive: 0xfff2c0, emissiveIntensity: 2, raw: true });
+  const bulb = toonUnique({ color: 0xffe0a0, emissive: 0xffc870, emissiveIntensity: 2.4, raw: true });
+  const flagGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(0, 0.18, -0.2),
+    new THREE.Vector3(0, 0.18, 0.2),
+    new THREE.Vector3(0, -0.22, 0),
+  ]);
+  flagGeo.computeVertexNormals();
+  const tyreGeo = new THREE.TorusGeometry(0.34, 0.13, 6, 14);
+  const wavers: THREE.Object3D[] = [];
 
   /** A lit board (letters on dark), thin along local x, facing out of the frame. */
   const board = (
@@ -143,8 +153,10 @@ export function buildShops(level: Level, root: THREE.Object3D): ShopView {
       const step = ground ? 3.2 : 2.2;
       const n = Math.max(1, Math.floor((W - 1.2) / step));
       for (let i = 0; i < n; i++) {
-        const z = -((n - 1) * step) / 2 + i * step;
-        if (ground && Math.abs(z - door) < 2.6) continue;
+        let z = -((n - 1) * step) / 2 + i * step;
+        // A narrow shop with one window: put it beside the door rather than losing it.
+        if (ground && n === 1 && door !== 0) z = door > 0 ? door - 2.0 : door + 2.0;
+        if (ground && Math.abs(z - door) < (n === 1 ? 1.9 : 2.6)) continue;
         const lit = winMat === glassLit && !ground ? (rand() < 0.3 ? glassLit : glassDark) : winMat;
         b.box(lit, 0.08, wh, ww, 0.04, wy, z, f);
         b.box(trim, 0.12, 0.1, ww + 0.2, 0.06, wy - wh / 2 - 0.05, z, f);
@@ -310,6 +322,7 @@ export function buildShops(level: Level, root: THREE.Object3D): ShopView {
           );
         break;
       case 'cruiser':
+      case 'parked':
       case 'wreck': {
         // A parked car as plain merged boxes (a full car model costs about 70 draw calls).
         const wreck = lm.kind === 'wreck';
@@ -322,7 +335,15 @@ export function buildShops(level: Level, root: THREE.Object3D): ShopView {
           rx: wreck ? 0.04 : 0,
         });
         b.add(glassDark, new THREE.BoxGeometry(1.64, 0.36, 2.0), 0, 1.2, -0.2, { frame: f, rz: tilt });
-        if (lm.kind === 'cruiser' || lm.text === 'police') {
+        if (lm.text && lm.text !== 'police') {
+          // A price on the windscreen, readable from the side the car is parked toward.
+          board(lm.text, 0xfff0a0, 1.3, 0.42, f, 0.82, 1.2, -0.2);
+          // The cursed free car keeps its headlights on.
+          if (/CURSED/.test(lm.text))
+            for (const x of [-0.6, 0.6])
+              b.add(headOn, new THREE.BoxGeometry(0.4, 0.18, 0.06), x, 0.78, 2.31, { frame: f });
+        }
+        if (lm.text === 'police') {
           b.add(toon(0xf2f2ee), new THREE.BoxGeometry(1.88, 0.4, 1.9), 0, 0.66, -0.1, { frame: f, rz: tilt });
           b.add(toon(0xd02a2a), new THREE.BoxGeometry(0.6, 0.12, 0.3), -0.32, 1.5, -0.2, { frame: f });
           b.add(toon(0x2a52d0), new THREE.BoxGeometry(0.6, 0.12, 0.3), 0.32, 1.5, -0.2, { frame: f });
@@ -342,6 +363,82 @@ export function buildShops(level: Level, root: THREE.Object3D): ShopView {
         if (wreck) b.box(toon(0x6a6a6a), 0.4, 0.3, 0.5, 0.7, 0.15, 1.45, f);
         break;
       }
+      case 'tubeman': {
+        // The inflatable waving man: a stack of segments that sway, each a little more than the last.
+        const g = new THREE.Group();
+        g.position.set(at.x, 0, at.z);
+        const m = toonUnique({
+          color: lm.color ?? 0xff6a20,
+          emissive: lm.color ?? 0xff6a20,
+          emissiveIntensity: 0.25,
+        });
+        b.add(toon(0x3a3a40), new THREE.CylinderGeometry(0.5, 0.6, 0.6, 10), 0, 0.3, 0, { frame: f });
+        let parent: THREE.Object3D = g;
+        for (let i = 0; i < 6; i++) {
+          const seg = new THREE.Group();
+          seg.position.y = i === 0 ? 0.6 : 0.85;
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.85, 8), m);
+          body.position.y = 0.42;
+          seg.add(body);
+          if (i === 4)
+            for (const sx of [-1, 1]) {
+              const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.2, 6), m);
+              arm.position.set(sx * 0.6, 0.5, 0);
+              arm.rotation.z = sx * 1.1;
+              seg.add(arm);
+            }
+          parent.add(seg);
+          wavers.push(seg);
+          parent = seg;
+        }
+        extra.push(g);
+        break;
+      }
+      case 'bulbs':
+      case 'pennants': {
+        // A sagging line between two poles: warm bulbs, or little coloured flags.
+        const to = lm.to ?? at;
+        const h = lm.h ?? 4.2;
+        for (const p of [at, to]) b.add(steel, new THREE.CylinderGeometry(0.07, 0.09, h, 6), p.x, h / 2, p.z);
+        const len = Math.hypot(to.x - at.x, to.z - at.z);
+        const n = Math.max(2, Math.round(len / (lm.kind === 'bulbs' ? 1.1 : 0.7)));
+        const ry = Math.atan2(to.x - at.x, to.z - at.z);
+        for (let i = 1; i < n; i++) {
+          const u = i / n;
+          const x = at.x + (to.x - at.x) * u;
+          const z = at.z + (to.z - at.z) * u;
+          const y = h - 0.15 - Math.sin(u * Math.PI) * 0.9;
+          if (lm.kind === 'bulbs') b.add(bulb, new THREE.SphereGeometry(0.09, 6, 5), x, y - 0.1, z);
+          else
+            b.add(
+              toon([0xd03030, 0xf0f0f0, 0x2a5ad0, 0xf0c020][i % 4]!, { side: THREE.DoubleSide }),
+              flagGeo,
+              x,
+              y - 0.18,
+              z,
+              { ry },
+            );
+        }
+        break;
+      }
+      case 'trailer': {
+        // A site office: a long white box on blocks with a door, steps and two windows.
+        b.box(toon(0xe8e6de), 2.6, 2.5, 8, 0, 1.65, 0, f);
+        for (const z of [-3, 3]) b.box(footing, 0.5, 0.4, 0.5, 0, 0.2, z, f);
+        b.box(glassLit, 0.06, 0.9, 1.4, 1.31, 1.9, -2, f);
+        b.box(glassLit, 0.06, 0.9, 1.4, 1.31, 1.9, 2.2, f);
+        b.box(toon(0x5a5048), 0.06, 1.9, 0.9, 1.31, 1.4, 0.2, f);
+        b.box(toon(0x6a6a6a), 0.9, 0.2, 1.1, 1.75, 0.3, 0.2, f);
+        break;
+      }
+      case 'tyres':
+        for (let i = 0; i < 5; i++)
+          b.add(dark, tyreGeo, (i % 2) * 0.1, 0.13 + i * 0.26, 0, { frame: f, rx: Math.PI / 2 });
+        break;
+      case 'pallets':
+        for (let i = 0; i < 4; i++)
+          b.box(toon(0xa88a5a), 1.2, 0.14, 1.0, 0, 0.07 + i * 0.16, (i % 2) * 0.06, f);
+        break;
       case 'cone':
         b.add(toon(0xe0602a), new THREE.ConeGeometry(0.2, 0.75, 8), 0, 0.37, 0, { frame: f });
         break;
@@ -421,6 +518,10 @@ export function buildShops(level: Level, root: THREE.Object3D): ShopView {
       flickers.forEach((m, i) => {
         const on = Math.sin(t * 11 + i * 3) + Math.sin(t * 29 + i) > -0.6;
         m.color.setScalar(on ? 1 : 0.12);
+      });
+      wavers.forEach((seg, i) => {
+        seg.rotation.z = Math.sin(t * 2.3 - i * 0.7) * 0.18 * (1 + i * 0.25);
+        seg.rotation.x = Math.sin(t * 1.7 - i * 0.9) * 0.12;
       });
     },
   };
