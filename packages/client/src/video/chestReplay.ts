@@ -157,6 +157,7 @@ export function createChestReplay(d: {
       d.chest.pistolState(k.ammo === 0);
       d.chest.taserState({ armed: k.taserArmed, linked: k.stuck >= 0, left });
       d.chest.sprayState(k.pepper);
+      d.chest.longGunLook(fo.lg);
       d.chest.moving({
         yaw: fo.yaw,
         pitch: fo.pitch,

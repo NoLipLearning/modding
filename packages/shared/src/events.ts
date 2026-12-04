@@ -234,7 +234,9 @@ export type SimEvent =
   /** The field sobriety tests were done; `pass` is whether the driver passed. */
   | E<'sobriety', { pass: boolean }>
   /** A town secret went off here (`who` answered with `text`); changes nothing in play. */
-  | E<'secret', { id: string; who: string; text: string }>;
+  | E<'secret', { id: string; who: string; text: string }>
+  /** A long gun taken from a patrol car's trunk or put back (plan 08, step L2). */
+  | E<'longGun', { gun: 'beanbag' | 'shotgun' | 'rifle'; how: 'taken' | 'returned' }>;
 
 export type SimEventType = SimEvent['type'];
 
@@ -326,6 +328,7 @@ export const SIM_EVENT_TYPES = [
   'sobriety',
   'secret',
   'trunkOpened',
+  'longGun',
 ] as const satisfies readonly SimEventType[];
 /** Fails to compile if an event type is missing from SIM_EVENT_TYPES. */
 export const SIM_EVENT_TYPES_COMPLETE: [Exclude<SimEventType, (typeof SIM_EVENT_TYPES)[number]>] extends [

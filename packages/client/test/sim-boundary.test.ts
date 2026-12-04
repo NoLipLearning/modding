@@ -15,6 +15,13 @@ const ALLOWED = new Set([
   // Test only (?test=1, solo): the first-hour bot turns a world into inputs. When it is stuck it
   // plays the friend who takes the mouse and moves the officer, so it never runs on a co-op call.
   'rookieBot',
+  // Read-only: the long-gun names, what a trunk holds, which gun H takes, and whether both hands are full.
+  'LONG_GUN_NAME',
+  'gunsIn',
+  'nextTrunkGun',
+  'trunkCar',
+  'handsFull',
+  'slingFirst',
   // Read-only: where a carried spike strip would land (the ghost outline).
   'stripGhost',
   // Read-only: the footage notes for things tried around the chase (the shift report lists them).

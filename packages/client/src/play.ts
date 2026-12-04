@@ -799,6 +799,7 @@ export function createPlay(d: PlayDeps) {
           fx: d.settings.camFx,
         });
         chest.sprayState(w.officer.pepper);
+        chest.longGunLook(w.officer.longGun?.id);
         chest.set(
           own.alive ? own.weapon : 0,
           own.aimBlend,
