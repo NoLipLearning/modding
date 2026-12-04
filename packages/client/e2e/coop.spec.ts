@@ -102,6 +102,34 @@ test('two players: host a room, join by link, play the same call and see each ot
   await b.evaluate(() => window.__ci.input({ weapon: 0 }));
   await poll(async () => (await wires()).wires.length).toBe(0);
   expect((await wires()).lying).toBe(1);
+
+  // Sam's hand shows the tool he holds on Eric's screen: nothing, then the spray can, then the
+  // pistol, which swings up as he draws it and kicks as he fires. Eric hears the draw.
+  type Mate = { tool: number; rise: number; kick: number; shown: boolean } | null;
+  const sams = () => a.evaluate(() => (window.__ci as unknown as { mateTools(): Mate[] }).mateTools()[1]!);
+  await poll(async () => (await sams()).shown).toBe(false);
+  await b.evaluate(() => window.__ci.input({ weapon: 3 }));
+  await poll(async () => (await sams()).tool).toBe(3);
+  expect((await sams()).shown).toBe(true);
+  await b.evaluate(() => window.__ci.input({ weapon: 1 }));
+  await poll(async () => (await sams()).tool).toBe(1);
+  await poll(async () => (await sams()).rise).toBe(1);
+  expect(await a.evaluate(() => window.__ci.audio())).toContain('tool:draw');
+  // The kick is over in a few frames, so Eric's page watches every frame while Sam fires.
+  const kicked = a.evaluate(
+    () =>
+      new Promise<number>((done) => {
+        const t0 = performance.now();
+        const look = () => {
+          const k = (window.__ci as unknown as { mateTools(): Mate[] }).mateTools()[1]!.kick;
+          if (k > 0 || performance.now() - t0 > 30_000) done(k);
+          else requestAnimationFrame(look);
+        };
+        look();
+      }),
+  );
+  await b.evaluate(() => window.__ci.input({ weapon: 1, pitch: 0.4, fire: true }));
+  expect(await kicked).toBeGreaterThan(0);
   await b.evaluate(() => window.__ci.input({}));
 
   // The pause screen shows how the connection is doing, with the server's own numbers.

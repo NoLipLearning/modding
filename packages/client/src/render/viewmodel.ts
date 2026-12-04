@@ -29,6 +29,8 @@ export type ChestRig = {
   pistolState(empty: boolean): void;
   /** A round left the pistol: the trigger breaks and a spent case flips out and lands at `groundY`. */
   shot(groundY: number): void;
+  /** Drops what is left of the last shot (slide, trigger, flash): the video jumped somewhere else. */
+  settle(): void;
   /** The trigger was pulled on an empty tool: a click and a small dip, nothing else. */
   dryFire(): void;
   /** What the taser is doing (cartridge, wires, the cycle's seconds left). Call before `set`. */
@@ -44,7 +46,7 @@ export type ChestRig = {
   /** Test only: the taser's readout, and whether its arc and cartridge doors show. */
   taserLook(): { readout: string; arc: boolean; doors: boolean };
   /** Test only: how far back the slide is (0 forward, 1 fully back), and the cases in the air or on the ground. */
-  pistolLook(): { slide: number; casings: number };
+  pistolLook(): { slide: number; casings: number; landed: number };
   /** Test only: where the pistol's front and rear sights are on screen, in pixels from the middle of a view `height` tall. */
   sights(height: number): { front: { x: number; y: number }; rear: { x: number; y: number } };
   /** Which tool is on screen and how far up it is (0 = at the belt, 1 = in the hand). */
@@ -182,6 +184,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       hands.setLook(look);
       paintHand(offHand.geometry, look);
     },
+    settle: () => void (trig = slideKick = flashT = 0),
     pistolState(isEmpty) {
       empty = isEmpty;
     },
@@ -208,7 +211,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
     sprayPressed: () => pepperParts.pressed(),
     sprayLook: () => pepperParts.look(),
     taserLook: () => taserParts.look(),
-    pistolLook: () => ({ slide: slideAt, casings: brass.count() }),
+    pistolLook: () => ({ slide: slideAt, casings: brass.count(), landed: brass.landed() }),
     sights(height) {
       camera.updateMatrixWorld();
       const px = (local: THREE.Vector3) => {

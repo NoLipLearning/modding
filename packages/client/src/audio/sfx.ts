@@ -395,6 +395,9 @@ function tone(
   o.stop(t + dur + 0.05);
 }
 
+/** The synth pieces, for sound modules that live in their own files (see toolSounds.ts). */
+export const synth = { noiseHit, tone, log, out, bus: (): AudioNode | null => sfxBus };
+
 /** Footstep recipes per ground material: [dur, f0, f1, vol, filter, q, extra crunch bursts]. */
 const STEPS: Record<Surface, [number, number, number, number, BiquadFilterType, number, number]> = {
   grass: [0.09, 700, 160, 0.09, 'lowpass', 0.7, 0],

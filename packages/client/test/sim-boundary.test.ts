@@ -17,6 +17,7 @@ const ALLOWED = new Set([
   // Read-only: where a suspect's body is and whose taser wires are in it, to draw the wires.
   'suspectSkeleton',
   'taserLinkOf',
+  'DEFAULT_EQUIPMENT',
   'hitVolumes',
   'officerEye',
   // Pure: the case board (unlocks, endings, the player's own stamp). No world involved.

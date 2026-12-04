@@ -7,6 +7,8 @@ export type Casings = {
   update(dt: number): void;
   /** Cases in the air or on the ground. */
   count(): number;
+  /** How many cases have hit the ground so far (each counts once, on its first bounce). */
+  landed(): number;
 };
 
 /** Spent cases: a small pool, thrown up and to the right of the camera, bouncing once or twice where they land. */
@@ -20,6 +22,7 @@ export function createCasings(camera: THREE.Camera): Casings {
     hops: number;
   };
   const casings: Casing[] = [];
+  let landed = 0;
   const casingGeo = new THREE.CapsuleGeometry(0.0055, 0.016, 2, 6);
   const casingMat = toon(0xc9a23a, { raw: true, emissive: 0xc9a23a, emissiveIntensity: 0.4 });
   const CASING_LIFE = 4;
@@ -74,6 +77,7 @@ export function createCasings(camera: THREE.Camera): Casings {
       if (c.mesh.position.y < c.ground && c.vel.y < 0) {
         c.mesh.position.y = c.ground;
         c.hops++;
+        if (c.hops === 1) landed++;
         c.vel.y *= -0.38;
         c.vel.x *= 0.55;
         c.vel.z *= 0.55;
@@ -83,5 +87,5 @@ export function createCasings(camera: THREE.Camera): Casings {
       }
     }
   };
-  return { eject, update, count: () => casings.filter((c) => c.mesh.visible).length };
+  return { eject, update, count: () => casings.filter((c) => c.mesh.visible).length, landed: () => landed };
 }

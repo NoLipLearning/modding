@@ -60,6 +60,9 @@ async function load(name: string, file: string): Promise<void> {
   }
 }
 
+/** Whether a recording of this sound has loaded. */
+export const hasSample = (name: string): boolean => !!buffers.get(name)?.length;
+
 /** Runs `cb` with the sound's recording once it has loaded (never, if there is none). */
 export function whenSample(name: string, cb: (b: AudioBuffer) => void): void {
   const b = buffers.get(name)?.[0];

@@ -18,6 +18,9 @@ import { drawVideoOverlay, FACE_OBSCURED } from './overlay';
 import { canExport, createExporter } from './export';
 import { createCutaway } from './cutaway';
 import { createClipEncoder } from './clipEncoder';
+import { createChestReplay } from './chestReplay';
+import type { SprayMist } from '../render/sprayMist';
+import type { TaserWires } from '../render/taserWires';
 import { drawVertical, verticalSize, type ClipFormat } from './vertical';
 import { drawClipEnd, drawClipTitle, END_S, TITLE_S } from './clipCards';
 
@@ -26,6 +29,9 @@ export type VideoDeps = {
   renderer: GameRenderer;
   chest: ChestRig;
   gore: Gore;
+  /** The spray mist and taser wires of the call scene, shown again in the video. */
+  mist?: SprayMist;
+  wires?: TaserWires;
   screen: HTMLCanvasElement;
   /** Blur the suspect's face in the incident video (off unless the player turns it on). */
   faceBlur(): boolean;
@@ -70,6 +76,7 @@ const BODY_SAMPLES = [
  */
 export function createVideoPlayer(d: VideoDeps) {
   const rig = createCameraRig();
+  const tools = createChestReplay(d);
   const exporter = createExporter(d.screen);
   let cutaway = createCutaway(d.views.level.root);
   let cutRoot = d.views.level.root;
@@ -207,8 +214,8 @@ export function createVideoPlayer(d: VideoDeps) {
       e.type === 'down' ||
       e.type === 'fall' ||
       e.type === 'settled' ||
-      e.type === 'taser' ||
-      e.type === 'spray'
+      (e.type === 'taser' && !d.wires) ||
+      (e.type === 'spray' && !d.mist)
     )
       d.gore.applyEvent(
         e,
@@ -218,6 +225,7 @@ export function createVideoPlayer(d: VideoDeps) {
         live,
       );
     if (e.type === 'shot' || e.type === 'brawlHit') d.views.jolt(e);
+    tools.event(e, live, camIdx);
     if (!live) return;
     if (e.type === 'shot') {
       const mate = e.by === 'officer' && (e.oi ?? 0) !== camIdx ? d.views.teammates[e.oi ?? 0] : null;
@@ -266,6 +274,7 @@ export function createVideoPlayer(d: VideoDeps) {
     lastHit = -99;
     flash = 0;
     d.gore.reset();
+    tools.reset();
     captions = [];
     ei = 0;
     applyUpTo(t, false);
@@ -339,6 +348,7 @@ export function createVideoPlayer(d: VideoDeps) {
     const base = levelById(r.levelId);
     level = siteLevel(base, r.site ?? ((r.siteId && base.sites?.find((s) => s.id === r.siteId)) || null));
     d.views.setLevel(level);
+    tools.setLevel(level);
     const car = r.officers ? undefined : level.props.find((x) => x.id === 'patrol');
     dash = car ? { x: car.pos.x, y: car.pos.y, z: car.pos.z, yaw: car.rotY ?? 0 } : null;
     angle = 'auto';
@@ -370,6 +380,7 @@ export function createVideoPlayer(d: VideoDeps) {
     marks.in = marks.out = null;
     controls.setMarks(null, null);
     d.gore.reset();
+    tools.reset();
     const f0 = r.frames[0];
     if (f0) rig.reset(camOf(f0));
     // A quiet start only sets the scene up for rendering a clip: no controls, no narration.
@@ -548,6 +559,8 @@ export function createVideoPlayer(d: VideoDeps) {
     const orbit = phase === 'play' && !!frozen?.f.orbit;
     const dashOn = !orbit && phase === 'play' && dashActive();
     const fo = f ? camOf(f) : null;
+    const speed = clipMode ? 1 : speedAt(plan, t);
+    const live = phase === 'play' && !frozen && !paused;
     if (f && fo) {
       d.views.applyFrame(f);
       d.views.applyTeammates(f);
@@ -563,7 +576,7 @@ export function createVideoPlayer(d: VideoDeps) {
         ears.set(0, 0, -1).applyQuaternion(cam.quaternion),
         earsUp.set(0, 1, 0).applyQuaternion(cam.quaternion),
       );
-      d.chest.set(fo.alive ? fo.weapon : 0, fo.aimBlend, fo.recoil, r.bobX * 0.6, r.bobY, fo.fl);
+      tools.pose(fo, camIdx, t, r.bobX * 0.6, r.bobY, live ? dt * speed : 0);
       if (camOff) d.chest.camOff(camOff.lower, camOff.reach, camOff.press);
       const off = d.views.officer;
       off.root.visible = orbit || dashOn;
@@ -592,13 +605,14 @@ export function createVideoPlayer(d: VideoDeps) {
         off.root.rotation.y = fo.yaw + Math.PI;
         const pose = POSES.offLow.map((v, i) => v + ((POSES.offAim[i] ?? v) - v) * fo.aimBlend);
         off.applyPose(fo.alive ? pose : POSES.down);
+        off.gun.visible = fo.alive && fo.weapon !== 0;
+        off.tools.set(fo.weapon, fo.recoil, f.t);
         off.update(f.t);
       }
     }
     d.views.level.strobe(t);
-    const speed = clipMode ? 1 : speedAt(plan, t);
-    const live = phase === 'play' && !frozen && !paused;
     d.gore.update(live ? dt * speed : 0);
+    if (f) tools.update(f, camIdx, t, live ? dt * speed : 0, !orbit && !dashOn);
     d.views.flashes.update(dt);
     const damage = damageAt();
     const i = frameIndex(rec.frames, t);
@@ -694,6 +708,7 @@ export function createVideoPlayer(d: VideoDeps) {
       phase,
       paused,
       cam: camIdx,
+      tools: tools.look(camIdx, t),
       cams: rec?.officers ?? [],
       highlight: plan?.highlights.find((h) => t >= h.t && t <= h.t + h.dur)?.label ?? null,
       angle,

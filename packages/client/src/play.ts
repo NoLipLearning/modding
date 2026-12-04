@@ -28,6 +28,8 @@ import { createCameraRig } from './camera/rig';
 import { createChestRig } from './render/viewmodel';
 import { camOffClock, camOffLook, type CamOffLook } from './render/camOff';
 import { createGore } from './render/gore';
+import { createChestCues } from './chestCues';
+import { toolSounds } from './audio/toolSounds';
 import { createTaserScene } from './taserScene';
 import { toolClearance } from './render/handClearance';
 import { createSprayMist, mistFromEvent } from './render/sprayMist';
@@ -119,6 +121,9 @@ export function createPlay(d: PlayDeps) {
   const chest = createChestRig(d.views.camera);
   const tasers = createTaserScene(d.views, chest);
   const mist = createSprayMist(d.views.scene, d.views.camera);
+  const cues = createChestCues(chest);
+  /** The tool each partner held last frame, to hear them draw and holster. */
+  let mateTool: number[] = [];
   const gore = createGore(
     d.views.scene,
     () => GORE_AMOUNT[d.settings.gore],
@@ -158,6 +163,8 @@ export function createPlay(d: PlayDeps) {
     d.views.setLevel(w.level);
     dress(w);
     gore.reset();
+    cues.reset();
+    mateTool = [];
     tasers.reset();
     mist.clear();
   }
@@ -523,6 +530,8 @@ export function createPlay(d: PlayDeps) {
       stepPhase = 0;
       testInput = {};
       gore.reset();
+      cues.reset();
+      mateTool = [];
       tasers.reset();
       mist.clear();
       loop.reset();
@@ -597,7 +606,7 @@ export function createPlay(d: PlayDeps) {
         const rd = w.officer.reloadUntil - w.t;
         const rt = own.weapon === 2 ? w.equipment.taser.reloadTime : w.equipment.pistol.reloadTime;
         chest.pistolState(w.officer.ammo === 0);
-        tasers.before(w);
+        const tz = tasers.before(w);
         chest.moving({
           yaw: w.officer.yaw,
           pitch: w.officer.pitch,
@@ -618,6 +627,23 @@ export function createPlay(d: PlayDeps) {
         );
         if (camOff) chest.camOff(camOff.lower, camOff.reach, camOff.press);
         tasers.after(w, input.paused ? 0 : dt);
+        cues.update(
+          {
+            weapon: own.alive ? own.weapon : 0,
+            reload: rd > 0 ? 1 - rd / rt : 0,
+            empty: w.officer.ammo === 0,
+            left: tz.left,
+            lying: tasers.wires.lying(),
+            surface: surfaceAt(w.level, w.officer.pos.x, w.officer.pos.z),
+          },
+          input.paused,
+        );
+        w.officers.forEach((o, i) => {
+          const was = mateTool[i];
+          mateTool[i] = o.alive ? o.weapon : 0;
+          if (o === w.officer || was === undefined || was === mateTool[i] || input.paused) return;
+          (mateTool[i] ? toolSounds.draw : toolSounds.holster)({ x: o.pos.x, y: o.pos.y + 1.1, z: o.pos.z });
+        });
         mist.update(input.paused ? 0 : dt, cam.position);
         const prevPhase = stepPhase;
         stepPhase += Math.hypot(w.officer.vel.x, w.officer.vel.z) * dt * 2.3;

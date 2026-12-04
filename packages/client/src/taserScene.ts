@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { hitVolumes, suspectAt, suspectSkeleton, taserLinkOf, type World } from '@ci/sim';
 import type { SimEvent, Vec3 } from '@ci/shared';
 import type { ChestRig } from './render/viewmodel';
+import type { TaserState } from './render/taserModel';
 import { createTaserWires, type TaserWires } from './render/taserWires';
 import type { WorldViews } from './views';
 
@@ -10,7 +11,7 @@ export type TaserScene = {
   /** A taser was fired (yours or a teammate's): the wires fly. */
   fired(w: World, e: Extract<SimEvent, { type: 'taser' }>): void;
   /** Before the hands are posed: tells your taser what the sim says (cartridge, wires, seconds left). */
-  before(w: World): void;
+  before(w: World): TaserState;
   /** After the hands are posed: moves every officer's wires. */
   after(w: World, dt: number): void;
   reset(): void;
@@ -67,7 +68,9 @@ export function createTaserScene(views: WorldViews, chest: ChestRig): TaserScene
       const link = taserLinkOf(w, o);
       const s = link >= 0 ? suspectAt(w, link) : undefined;
       const left = s?.state === 'tased' ? Math.max(0, w.equipment.taser.tasedFor - s.t) : 0;
-      chest.taserState({ armed: o.taser > 0, linked: link >= 0, left });
+      const state = { armed: o.taser > 0, linked: link >= 0, left };
+      chest.taserState(state);
+      return state;
     },
     after(w, dt) {
       wires.update(dt, (oi) => {

@@ -235,6 +235,8 @@ export function createApp(screen: HTMLCanvasElement) {
     renderer,
     chest: play.chest,
     gore: play.gore,
+    mist: play.mist,
+    wires: play.tasers.wires,
     screen,
     faceBlur: () => settings.faceBlur,
     onShare: (r) => void shareClip(r),
@@ -1113,6 +1115,8 @@ export function createApp(screen: HTMLCanvasElement) {
         lying: play.tasers.wires.lying(),
         muzzle: play.chest.muzzleWorld().toArray(),
       }),
+      /** Test only: the tool in each partner's hand (0 none, 1 pistol, 2 taser, 3 spray), how far it is drawn and its kick. */
+      mateTools: () => views.teammates.map((h) => (h ? { ...h.tools.look(), shown: h.gun.visible } : null)),
       /** Test only: recolours the first-person hands. */
       handLook: (look: HandLook) => play.chest.setHandLook(look),
       /** Test only: holds up the empty left hand that switches the bodycam off (0 = away, 1 = at the lens). */

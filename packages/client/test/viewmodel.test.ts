@@ -42,10 +42,10 @@ describe('the pistol in the hand', () => {
   test('the slide is fully back on the frame of a shot, throws one case, and runs forward again', () => {
     const { chest, run, scene } = rig();
     run(1, 1);
-    expect(chest.pistolLook()).toEqual({ slide: 0, casings: 0 });
+    expect(chest.pistolLook()).toEqual({ slide: 0, casings: 0, landed: 0 });
     chest.shot(0);
     chest.set(1, 1, 1, 0, 0, false, 0, DT);
-    expect(chest.pistolLook()).toEqual({ slide: 1, casings: 1 });
+    expect(chest.pistolLook()).toEqual({ slide: 1, casings: 1, landed: 0 });
     // The case is in the scene itself, not stuck to the camera.
     expect(scene.children.some((c) => (c as THREE.Mesh).isMesh)).toBe(true);
     run(0.4, 1);
