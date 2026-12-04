@@ -86,6 +86,17 @@ test('two players: host a room, join by link, play the same call and see each ot
   expect((await a.evaluate(() => (window.__ci as unknown as CoopCI).viewTeammates()))[0]).toBeNull();
   expect((await b.evaluate(() => (window.__ci as unknown as CoopCI).viewTeammates()))[1]).toBeNull();
 
+  // The pause screen shows how the connection is doing, with the server's own numbers.
+  await a.bringToFront();
+  await a.keyboard.press('Escape');
+  await expect(a.locator('#pauseLag')).toBeVisible();
+  await expect(a.locator('#pauseLagBox')).toContainText(/Ping\s*\d+ ms/, { timeout: 20_000 });
+  await expect(a.locator('#pauseLagBox')).toContainText(/Server\s*[\d.]+ ms a tick/, { timeout: 20_000 });
+  await a.screenshot({ path: 'test-results/coop-lag.png' });
+  await a.locator('#copyLagBtn').click();
+  await expect(a.locator('#copyLagBtn')).toHaveText(/Copied|Copy failed/);
+  await a.keyboard.press('Escape');
+
   // Leaving drops the connection; the other player sees the room shrink.
   await b.close();
   await poll(async () => (await ci(a)).players.length).toBe(1);

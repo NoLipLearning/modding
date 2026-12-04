@@ -353,6 +353,11 @@ export function computeReview(rec: Recording): Review {
     score >= 95 ? 'S' : score >= 85 ? 'A' : score >= 70 ? 'B' : score >= 55 ? 'C' : score >= 40 ? 'D' : 'F';
   if ((unjust.length || byOfficer.some((e) => e.weapon === 'pistol')) && 'SABC'.includes(grade)) grade = 'D';
   if (offDown) grade = 'F';
+  // "Flawless" means flawless: a failed objective or a wounded officer caps the run at A.
+  const failedObjective = (rec.objectives ?? []).some((o) =>
+    ev.some((x) => x.type === 'objective' && x.id === o.id && x.status === 'failed'),
+  );
+  if (grade === 'S' && (failedObjective || oh > 0)) grade = 'A';
   const forceUsed = oShots.length > 0 || has('taser') || has('takedown');
   const verdict: Review['verdict'] =
     unjust.length || byOfficer.some((e) => e.weapon === 'pistol')

@@ -79,7 +79,11 @@ export function startServer(opts: {
       next += DT * 1000;
       n++;
     }
-    if (now >= next) next = now; // more than 5 ticks behind: skip ahead rather than spiral
+    if (now >= next) {
+      // More than 5 ticks behind: skip ahead rather than spiral (and say so in the lag readout).
+      lobby.meter.skip(Math.floor((now - next) / (DT * 1000)) + 1, now);
+      next = now;
+    }
     timer = setTimeout(loop, Math.max(0, next - performance.now()));
   };
   loop();

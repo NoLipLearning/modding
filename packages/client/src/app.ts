@@ -88,6 +88,8 @@ import { createCoop } from './net/coop';
 import { createVoice } from './net/voice';
 import { coopHudText } from './ui/coopHud';
 import { BUILD_ID, installCrashReporter, isHostedGame, sendReport, type ReportContext } from './report';
+import { renderLagPanel } from './ui/lagPanel';
+import { lagReport } from './net/lag';
 import { bindCoopPanel } from './ui/coopPanel';
 
 /** Where a rendered body stands and whether it is on show (test hook). */
@@ -360,7 +362,7 @@ export function createApp(screen: HTMLCanvasElement) {
       shift: play.shift ? `seed ${play.shift.seed}, ${Math.round(play.shift.t)} s in` : undefined,
       at: w ? `${Math.round(w.t)} s into the call` : undefined,
       coop: play.coop
-        ? `room ${coop.code}, ${coop.names.length} players, ping ${Math.round(coop.pingMs)} ms`
+        ? `room ${coop.code}, ${coop.names.length} players, ${coop.lag.summary().verdict}`
         : undefined,
       fps: governor.avgMs > 0 ? Math.round(1000 / governor.avgMs) : undefined,
       graphics: settings.quality,
@@ -799,9 +801,32 @@ export function createApp(screen: HTMLCanvasElement) {
   const showCoopHud = (lost = false) => {
     coopHud.hidden = mode !== 'play' || !play.coop;
     coopHud.classList.toggle('lost', lost);
+    coopHud.dataset.lag = lost ? 'bad' : coop.lag.summary().grade;
     if (lost) coopHud.textContent = 'Connection to the co-op server lost. The call can’t go on.';
     else coopHud.textContent = coopHudText(coop, voice);
   };
+  // The pause screen's connection box, and the report Eric pastes after a laggy session.
+  const lagWrap = document.getElementById('pauseLag')!;
+  const lagBox = document.getElementById('pauseLagBox')!;
+  const copyLag = document.getElementById('copyLagBtn')!;
+  let lagShownAt = -Infinity;
+  copyLag.addEventListener('click', () => {
+    const text = lagReport(coop.lag.summary(), {
+      room: coop.code,
+      players: coop.names.length,
+      when: new Date(),
+      fps: governor.avgMs > 0 ? 1000 / governor.avgMs : undefined,
+    });
+    const done = (ok: boolean) => {
+      copyLag.textContent = ok ? 'Copied' : 'Copy failed';
+      setTimeout(() => (copyLag.textContent = 'Copy lag report'), 1600);
+    };
+    if (!navigator.clipboard) return done(false);
+    navigator.clipboard.writeText(text).then(
+      () => done(true),
+      () => done(false),
+    );
+  });
   const coopPick = () => ({
     incidentId: coopCaseId ?? mission().incident.id,
     driverMode: coopCaseId ? ('random' as const) : settings.driver,
@@ -907,6 +932,8 @@ export function createApp(screen: HTMLCanvasElement) {
         if (play.input.paused) {
           // Nothing of the line being spoken should hang on, or leave the radio turned down.
           stopSpeech();
+          lagWrap.hidden = !play.coop;
+          lagShownAt = -Infinity;
           pauseUi.show({
             coop: !!play.coop,
             host: !!play.coop && coop.isHost,
@@ -921,6 +948,10 @@ export function createApp(screen: HTMLCanvasElement) {
       if (play.coop && coop.status !== 'closed') {
         voice.update();
         showCoopHud();
+        if (pauseUi.visible && now - lagShownAt > 500) {
+          lagShownAt = now;
+          renderLagPanel(lagBox, coop.lag.summary());
+        }
       } else if (!play.coop) coopHud.hidden = true;
       return;
     }
