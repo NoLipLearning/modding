@@ -485,6 +485,9 @@ export function buildLevelView(
  * Roads, sidewalks and gravel from the level's `surfaces`, for levels on a plain lot (the patrol
  * map). Roads get a dashed yellow centre line along their long side.
  */
+/** How much brighter the asphalt is by day (dusk gets part of it). */
+const DAY_ROAD = 3.5;
+
 function buildStreets(level: Level, root: THREE.Group, maxAniso: number): void {
   const roadMap = noiseTex(44, 44, 46, 34, 512, 40, maxAniso);
   const walkMap = noiseTex(70, 70, 68, 20, 256, 10, maxAniso);
@@ -509,7 +512,14 @@ function buildStreets(level: Level, root: THREE.Group, maxAniso: number): void {
     const cz = (a.minZ + a.maxZ) / 2;
     mesh(
       new THREE.PlaneGeometry(w, d),
-      toonUnique({ map, roughness: 0.95, color: slabs ? 0x96948e : L.color }),
+      toonUnique({
+        map,
+        roughness: 0.95,
+        // Asphalt is built for lamplight; in sunlight the same dark mix reads as black, so it greys up by day.
+        color: slabs
+          ? 0x96948e
+          : new THREE.Color(L.color).multiplyScalar(s.kind === 'road' ? 1 + (1 - litLevel()) * DAY_ROAD : 1),
+      }),
       V(cx, L.y, cz),
       root,
       false,
