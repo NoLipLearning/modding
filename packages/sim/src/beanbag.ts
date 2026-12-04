@@ -1,0 +1,120 @@
+import { normalize, type Vec3 } from '@ci/shared';
+import { hitCivilian } from './combat';
+import { driverSay, dropGun, setState } from './driver/actions';
+import { DEFAULT_EQUIPMENT } from './equipment';
+import { raycast } from './raycast';
+import { startRagdoll } from './ragdoll/control';
+import { asSuspect, suspectAt, targetSuspect } from './suspects';
+import type { World } from './types';
+
+/**
+ * Long guns fired from the hands (weapon 4). Plan 08, step L3: the beanbag shotgun. One heavy
+ * beanbag per shot: inside the knock-down range a body hit puts a person flat without hurting them,
+ * past it they only stagger, and a head hit is a serious injury. The review grades it like the taser.
+ * The shotgun and rifle fire in L4 and L5; until then their trigger clicks.
+ */
+
+const beanbagStats = (w: World) => w.equipment.beanbag ?? DEFAULT_EQUIPMENT.beanbag!;
+
+/** States in which a beanbag can still put him down (not already down, cuffed or in a car). */
+const STANDING: readonly string[] = [
+  'standing',
+  'hands_up',
+  'holding',
+  'reaching',
+  'armed',
+  'flee',
+  'exiting',
+  'kneeling',
+  'rising',
+  'struggling',
+  'fighting',
+];
+const KNOCKED = ['OOF!', 'Agh! My ribs!', 'Ow! What was that, a sock?!', 'Okay! Okay! I felt that one!'];
+const STAGGER = ['Ow! Hey!', 'Ow! That stings!', 'Did you just throw a bean bag at me?!'];
+
+/** The trigger with a long gun up. */
+export function fireLongGun(world: World, eye: Vec3, fwd: Vec3): void {
+  const o = world.officer;
+  const lg = o.longGun;
+  if (!lg) return;
+  if (lg.id !== 'beanbag' || lg.mag <= 0) {
+    o.nextShot = world.t + 0.25;
+    world.events.push({ t: world.t, type: 'dryFire' });
+    return;
+  }
+  const bb = beanbagStats(world);
+  lg.mag -= 1;
+  lg.loadAt = 0;
+  o.nextShot = world.t + bb.fireInterval;
+  o.recoil = 1;
+  if (!world.mission.firstForce)
+    world.mission.firstForce = { t: world.t, kind: 'beanbag', afterCmd: world.mission.cmdTotal > 0 };
+  const r = () => world.rng.range(-1, 1) * bb.spread;
+  const dir = normalize({ x: fwd.x + r(), y: fwd.y + r(), z: fwd.z + r() });
+  const hit = raycast(world, eye, dir, bb.range);
+  const b = hit
+    ? hit.p
+    : { x: eye.x + dir.x * bb.range, y: eye.y + dir.y * bb.range, z: eye.z + dir.z * bb.range };
+  if (hit?.kind === 'civilian') {
+    // A bystander goes down either way; only a head hit hurts.
+    hitCivilian(world, hit.id, hit.zone, hit.zone === 'head' ? bb.headDamage : 0, 'officer', 'beanbag');
+  }
+  if (hit?.kind !== 'driver') {
+    const si = targetSuspect(world);
+    world.events.push({
+      t: world.t,
+      type: 'beanbag',
+      a: eye,
+      b,
+      hit: false,
+      down: false,
+      ...(si ? { si } : {}),
+    });
+    return;
+  }
+  const si = hit.si ?? 0;
+  asSuspect(world, si, () => {
+    const d = world.driver;
+    const st = suspectAt(world, si)!.state;
+    const close = hit.dist <= bb.knockDownRange;
+    const head = hit.zone === 'head';
+    const down = (close || head) && STANDING.includes(st);
+    if (head) d.hp -= bb.headDamage;
+    world.events.push({
+      t: world.t,
+      type: 'beanbag',
+      a: eye,
+      b,
+      hit: true,
+      down,
+      zone: hit.zone,
+      ...(si ? { si } : {}),
+    });
+    if (down) {
+      dropGun(world);
+      d.phoneOut = false;
+      startRagdoll(world, 'tase');
+      setState(world, 'tased');
+      driverSay(world, world.rng.pick(KNOCKED), true);
+    } else if (STANDING.includes(st)) driverSay(world, world.rng.pick(STAGGER), true);
+  });
+}
+
+/**
+ * Reload with a long gun up: shells go in one at a time from the spares while R was pressed, until
+ * the gun is full or the spares run out. Firing stops the loading.
+ */
+export function updateLongGunLoad(world: World, reload: boolean): void {
+  const o = world.officer;
+  const lg = o.longGun;
+  if (!lg || lg.id !== 'beanbag') return;
+  const bb = beanbagStats(world);
+  if (lg.loadAt && world.t >= lg.loadAt) {
+    lg.mag += 1;
+    lg.spare -= 1;
+    lg.loadAt = lg.mag < bb.shells && lg.spare > 0 ? world.t + bb.shellTime : 0;
+  }
+  if (reload && o.weapon === 4 && !lg.loadAt && lg.mag < bb.shells && lg.spare > 0)
+    lg.loadAt = world.t + bb.shellTime;
+}

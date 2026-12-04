@@ -28,6 +28,7 @@ import { districtLine } from './districts';
 import { updateTutorial } from './tutorial';
 import { updateNudge } from './nudge';
 import { driverFire, driverStab, officerFire, updateReload } from './combat';
+import { updateLongGunLoad } from './beanbag';
 import { updateInteractions } from './interactions';
 import { updateStop } from './stop';
 import { recordFrame } from './recorder';
@@ -533,6 +534,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       const seated = updateSeated(world, input);
       if (!seated) updateOfficerMovement(world, input);
       updateReload(world, input.reload);
+      updateLongGunLoad(world, input.reload);
       if (input.fire && !seated) officerFire(world);
       // A talk key pressed while he is still mid-line is kept and said when he finishes.
       const keys = world.opts.patrol

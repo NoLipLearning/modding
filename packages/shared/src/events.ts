@@ -114,7 +114,7 @@ export type SimEvent =
         zone: Zone;
         dead: boolean;
         by: 'officer' | 'driver';
-        weapon: 'pistol' | 'taser' | 'spray';
+        weapon: 'pistol' | 'taser' | 'spray' | 'beanbag';
       }
     >
   | E<'civilianLeft', { id: string }>
@@ -236,7 +236,12 @@ export type SimEvent =
   /** A town secret went off here (`who` answered with `text`); changes nothing in play. */
   | E<'secret', { id: string; who: string; text: string }>
   /** A long gun taken from a patrol car's trunk or put back (plan 08, step L2). */
-  | E<'longGun', { gun: 'beanbag' | 'shotgun' | 'rifle'; how: 'taken' | 'returned' }>;
+  | E<'longGun', { gun: 'beanbag' | 'shotgun' | 'rifle'; how: 'taken' | 'returned' }>
+  /**
+   * A beanbag round (plan 08, step L3). Less-lethal, graded like the taser: `down` when it knocked a
+   * suspect flat, `zone` when it hit a suspect (a head hit is a serious injury).
+   */
+  | E<'beanbag', { a: Vec3; b: Vec3; hit: boolean; down: boolean; zone?: Zone }>;
 
 export type SimEventType = SimEvent['type'];
 
@@ -329,6 +334,7 @@ export const SIM_EVENT_TYPES = [
   'secret',
   'trunkOpened',
   'longGun',
+  'beanbag',
 ] as const satisfies readonly SimEventType[];
 /** Fails to compile if an event type is missing from SIM_EVENT_TYPES. */
 export const SIM_EVENT_TYPES_COMPLETE: [Exclude<SimEventType, (typeof SIM_EVENT_TYPES)[number]>] extends [

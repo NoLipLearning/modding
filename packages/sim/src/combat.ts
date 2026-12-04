@@ -1,4 +1,5 @@
 import { noteWound } from './bleed';
+import { fireLongGun } from './beanbag';
 import { STAGGER_S } from './driver/woundPose';
 import { clamp, normalize, type Hit, type Vec3, type Zone } from '@ci/shared';
 import { apply } from './skeleton';
@@ -144,13 +145,13 @@ export function damageDriver(world: World, zone: Zone, hit?: { part: number; dir
   }
 }
 
-function hitCivilian(
+export function hitCivilian(
   world: World,
   id: string,
   zone: Zone,
   dmg: number,
   by: 'officer' | 'driver',
-  weapon: 'pistol' | 'taser' | 'spray' = 'pistol',
+  weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' = 'pistol',
 ): void {
   const wi = walkerIndex(id);
   if (wi >= 0) {
@@ -245,6 +246,7 @@ export function officerFire(world: World): void {
     o.taserLink = hitDriver ? si : -1;
     if (hitDriver) asSuspect(world, si, () => tase(world));
   } else if (o.weapon === 3) spray(world, eye, fwd);
+  else if (o.weapon === 4) fireLongGun(world, eye, fwd);
 }
 
 /** States in which a burst of spray settles him: on his feet, or running. */

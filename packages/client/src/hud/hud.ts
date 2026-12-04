@@ -167,7 +167,9 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
         ? `TASER  ${o.taser ? 'READY' : reloading ? 'RELOADING' : o.taserSpares ? 'EMPTY · R' : 'EMPTY'}  ·  ${o.taserSpares} SPARE`
         : o.weapon === 3
           ? `PEPPER SPRAY  ${o.pepper ? `${o.pepper} BURSTS` : 'EMPTY'}`
-          : 'HOLSTERED';
+          : o.weapon === 4 && o.longGun
+            ? `${LONG_GUN_NAME[o.longGun.id].toUpperCase()}  ${o.longGun.loadAt ? 'LOADING' : `${o.longGun.mag} IN`}  ·  ${o.longGun.spare} SPARE`
+            : 'HOLSTERED';
   txt(ctx, label, 34, H - 34, 16, 'rgba(255,255,255,.9)');
   if (o.hp < 100 && o.alive) txt(ctx, 'INJURED', 34, H - 34 - fs(24), 16, '#ff8a84');
   if (s.showHelp && !wheelOpen) {
