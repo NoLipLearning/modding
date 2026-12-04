@@ -57,6 +57,9 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
     ...(a.extras ? { extras: a.extras.map((x, j) => lerpSuspect(x, b.extras?.[j] ?? x, k)) } : {}),
     groundGun: a.groundGun,
     doors: (a.doors ?? []).map((v, j) => lerp(v, b.doors?.[j] ?? v, k)),
+    // Things that lie where they are: passed through as they stand.
+    ...(a.strips ? { strips: a.strips } : {}),
+    ...(a.crashes ? { crashes: a.crashes.map((c) => ({ ...c, age: c.age + (t - a.t) })) } : {}),
     ...(a.cars
       ? {
           cars: a.cars.map((c, j) => {

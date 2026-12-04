@@ -539,6 +539,7 @@ export function createApp(screen: HTMLCanvasElement) {
       seed: lastRun.seed!,
       incidents: PLAY_INCIDENTS,
       ...(o.shift?.length ? { length: o.shift.length } : {}),
+      ...(o.shift?.spike ? { spike: o.shift.spike } : {}),
       ...(firstShift ? { firstShift } : {}),
       // A new player's first three shifts have shorter gaps between calls.
       ...(!o.daily && !o.rideAlong && save.career.shifts < 3 ? { early: true } : {}),

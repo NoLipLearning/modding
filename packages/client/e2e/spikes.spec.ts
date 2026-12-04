@@ -42,12 +42,12 @@ test('a spike strip: take it from the car, see where it will land, throw it, and
     w.officer.pos.z = car.pos.z + 9;
     ci.input({ yaw: Math.PI / 2, pitch: -0.4 });
     ci.advance(0.2);
-    const ghost = ci.strips();
-    return { took, left, ghost };
+    return { took, left };
   });
   expect(r.took).toBe(true);
   expect(r.left).toBe(1);
-  expect(r.ghost).toEqual({ laid: 0, ghost: true });
+  // The outline is drawn with the next frame.
+  await expect.poll(() => page.evaluate(() => window.__ci.strips())).toEqual({ laid: 0, ghost: true });
   await page.screenshot({ path: 'test-results/spikes-ghost.png' });
   const laid = await page.evaluate(() => {
     const ci = window.__ci;
@@ -56,9 +56,10 @@ test('a spike strip: take it from the car, see where it will land, throw it, and
     ci.advance(1 / 30);
     ci.input({ yaw: Math.PI / 2, pitch: -0.4 });
     ci.advance(0.3);
-    return { n: w.strips?.length ?? 0, shown: ci.strips(), carrying: !!w.officer.strip };
+    return { n: w.strips?.length ?? 0, carrying: !!w.officer.strip };
   });
-  expect(laid).toEqual({ n: 1, shown: { laid: 1, ghost: false }, carrying: false });
+  expect(laid).toEqual({ n: 1, carrying: false });
+  await expect.poll(() => page.evaluate(() => window.__ci.strips())).toEqual({ laid: 1, ghost: false });
   await page.screenshot({ path: 'test-results/spikes-laid.png' });
   const drove = await page.evaluate(() => {
     const ci = window.__ci;
