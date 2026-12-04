@@ -11,6 +11,8 @@ import {
   shiftWorld,
   newCar,
   spawnAmbient,
+  driverSkeleton,
+  hitVolumes,
   toRecording,
   type ModId,
   type Recording,
@@ -81,7 +83,7 @@ import { setRankNow, uniformOf, wearable } from './cosmetics';
 import { caseEnding, endingsText, headlineFor, isFinished, rankIndex, stampCase, xpProgress } from '@ci/sim';
 import { pickBestMoment } from '@ci/director';
 import { presetKey, QUALITY, type QualityPreset } from './quality';
-import { setSculptQuality } from './render/sculpt';
+import { sculptStats, setSculptQuality } from './render/sculpt';
 import { stopSpeech } from './audio/speech';
 import { createVideoPlayer } from './video/player';
 import { createCoop } from './net/coop';
@@ -1072,6 +1074,19 @@ export function createApp(screen: HTMLCanvasElement) {
       video: () => video.info(),
       /** The Patrol Shift under way (or just finished), if any. */
       shift: () => play.shift ?? lastShift,
+      /** Test only: what carving wounds has cost so far, and how many pristine body parts are cached. */
+      sculptStats: () => sculptStats(),
+      /** Test only: the middle of each of the main suspect's hit capsules, in `HIT_PARTS` order. */
+      driverHitParts: () => {
+        const w = play.world;
+        if (!w) return [];
+        return hitVolumes(driverSkeleton(w)).map((h) => ({
+          zone: h.zone,
+          x: (h.a.x + h.b.x) / 2,
+          y: (h.a.y + h.b.y) / 2,
+          z: (h.a.z + h.b.z) / 2,
+        }));
+      },
       /** Live sim ragdoll pelvis (null when the driver isn't ragdolled). */
       driverPelvis: () => {
         const r = play.world?.driver.ragdoll;
