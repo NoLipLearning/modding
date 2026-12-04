@@ -66,7 +66,14 @@
       "vibe": "Dropped the chief's name three times before I said hello.",
       "weight": {
         "intent": { "comply": 1.2, "fight": 0.8, "flee": 0.5 },
-        "record": { "clean": 1.2, "suspended": 1.5, "expired": 1.5, "dui": 1.5, "warrant": 0.4, "stolen": 0.3 }
+        "record": {
+          "clean": 1.2,
+          "suspended": 1.5,
+          "expired": 1.5,
+          "dui": 1.5,
+          "warrant": 0.4,
+          "stolen": 0.3
+        }
       },
       "mood": { "anger": 22, "fear": -8, "panic": -4 },
       "lieOdds": 1.2,
@@ -106,9 +113,7 @@
           "That's, uh, older than it looks. Forget I said anything about anyone.",
           "Right. Well. The chief and I aren't actually that close. We've never really spoken."
         ],
-        "recordClean": [
-          "See? Clean. As I told you. Several times. Chief will hear how polite I was."
-        ],
+        "recordClean": ["See? Clean. As I told you. Several times. Chief will hear how polite I was."],
         "warn": [
           "A warning. As it should be. Tell the chief I was gracious.",
           "Good call, officer. You'll go far. Probably not here, but far."
@@ -358,7 +363,10 @@
           "License. Registration. Insurance. All good. Please. Please be fast.",
           "Right here. I already had it out. I'm very prepared when I'm late."
         ],
-        "explain": ["Yes, yes. Got it. Can you just write it? Please? Thanks.", "Right. Fine. Understood. Clock's ticking."],
+        "explain": [
+          "Yes, yes. Got it. Can you just write it? Please? Thanks.",
+          "Right. Fine. Understood. Clock's ticking."
+        ],
         "recordBad": ["Oh no. Oh no. That's going to take a while, isn't it."],
         "recordClean": ["See? Clean. Can I go now? Please?"],
         "warn": [

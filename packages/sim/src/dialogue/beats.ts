@@ -25,7 +25,7 @@ export const LIE_BEAT: readonly [number, number] = [0.3, 0.6];
 export const BYSTANDER_BEAT: readonly [number, number] = [0.3, 0.7];
 
 /** A number from 0 to 1 that is the same for the same call, tick and purpose (no dice rolled). */
-function chance(world: World, salt: number): number {
+export function chance(world: World, salt: number): number {
   let h = (world.seed ^ Math.imul(world.tick + 1, 0x9e3779b1) ^ Math.imul(salt + 1, 0x85ebca6b)) >>> 0;
   h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0;
   h = Math.imul(h ^ (h >>> 12), 0x297a2d39) >>> 0;
@@ -111,11 +111,11 @@ export function updateReactions(world: World): void {
   const due = r.due;
   if (!due || world.t < due.at) return;
   r.due = null;
-  if (world.t < (due.who === 'driver' ? r.nextAt : r.ackAt)) return;
+  if (!due.must && world.t < (due.who === 'driver' ? r.nextAt : r.ackAt)) return;
   const dur = lineSeconds(due.text, due.who === 'driver' ? 'driver' : 'officer');
   if (due.who === 'driver') {
     // Only under the line it was a reaction to, and done before that line is.
-    if (!now || now.from !== due.line || now.until < world.t + dur) return;
+    if (!now || now.from !== due.line || (!due.must && now.until < world.t + dur)) return;
   } else {
     // Only into silence: nobody speaking, nothing waiting, no key held back.
     const quiet = !(now && now.until > world.t) && !f.waiting.some((w) => w.lane === 'talk');

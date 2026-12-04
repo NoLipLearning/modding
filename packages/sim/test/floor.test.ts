@@ -6,6 +6,7 @@ import {
   createWorld,
   emptyInput,
   FLOOR_GAP,
+  INTERRUPT_GRACE,
   LIE_BEAT,
   lineSeconds,
   REMARK_KEEP,
@@ -161,16 +162,26 @@ describe('who has the floor', () => {
     ).toEqual(['ask', 'speak:driver', 'ask', 'speak:driver']);
   });
 
-  test('pressing again while waiting for him to finish cuts in', () => {
+  test('a question over an answer cuts in at once (step 4); with a moment left he lets them finish', () => {
     const w = talking();
     say(w, { type: 'speak', who: 'driver', text: 'word '.repeat(40).trim() });
-    step(w, { ...emptyInput(w), ask: 'name' });
-    run(w, 1.5);
-    expect(lines(w).some((e) => e.type === 'ask')).toBe(false);
+    run(w, 1);
     step(w, { ...emptyInput(w), ask: 'name' });
     expect(lines(w).filter((e) => e.type === 'ask')).toHaveLength(1);
     expect(w.events.some((e) => e.type === 'cutOff' && e.who === 'driver')).toBe(true);
     heard(w);
+    expect(overlaps(w)).toEqual([]);
+    // The last half second of a line is not worth cutting off.
+    const cuts = w.events.filter((e) => e.type === 'cutOff').length;
+    say(w, { type: 'speak', who: 'driver', text: 'One two three.' });
+    const line = lines(w).at(-1)!;
+    run(w, line.dur! - INTERRUPT_GRACE + 0.1);
+    w.mission.cmdReadyAt = 0;
+    step(w, { ...emptyInput(w), ask: 'from' });
+    expect(w.events.filter((e) => e.type === 'cutOff')).toHaveLength(cuts);
+    heard(w);
+    const asked = [...lines(w)].reverse().find((e) => e.type === 'ask')!;
+    expect(asked.t).toBeGreaterThanOrEqual(line.t + line.dur!);
     expect(overlaps(w)).toEqual([]);
   });
 

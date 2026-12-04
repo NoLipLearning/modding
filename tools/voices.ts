@@ -14,13 +14,7 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import {
-  buildCatalog,
-  lineKey,
-  VOICE_IDS,
-  type Incident,
-  type VoiceId,
-} from '../packages/shared/src/index';
+import { buildCatalog, lineKey, VOICE_IDS, type Incident, type VoiceId } from '../packages/shared/src/index';
 import {
   COMMAND_TEXT,
   createShift,
@@ -81,6 +75,9 @@ function listLines(): void {
   // The short reactions dropped in under someone else's line (dialogue step 3).
   for (const [who, lines] of Object.entries(COMMON.reactions))
     lines.forEach((t) => add(who === 'officer' ? 'officer' : 'driver', t));
+  // Interruptions (step 4): how each mood takes being cut off, and what they cut in with.
+  for (const group of [COMMON.interruptions, COMMON.buttIn])
+    Object.values(group).forEach((lines) => lines.forEach((t) => add('driver', t)));
   for (const inc of incidents) {
     inc.dispatch.filter((d) => !d.text.includes('{address}')).forEach((d) => add('dispatch', d.text));
     inc.civilians?.forEach((c) => c.say?.forEach((t) => add('civilian', t)));
