@@ -120,6 +120,6 @@ export function updateRagdollFollow(w: World): void {
   d.yaw = Math.atan2(rd.pos[P.head * 3]! - px, rd.pos[P.head * 3 + 2]! - pz);
   if (rd.settledOnce && !d.settledLogged) {
     d.settledLogged = true;
-    w.events.push({ t: w.t, type: 'settled', pos: { x: px, y: 0, z: pz } });
+    w.events.push({ t: w.t, type: 'settled', pos: { x: px, y: 0, z: pz }, bleed: w.driver.bleed });
   }
 }

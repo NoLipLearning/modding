@@ -95,8 +95,10 @@ export type SimEvent =
   | E<'drop', { pos: Vec3; ry: number; item?: 'gun' | 'knife' }>
   | E<'kneel'>
   | E<'fall', { pos: Vec3; ragdoll: boolean }>
-  | E<'down', { pos: Vec3; dead: boolean; ragdoll: boolean }>
-  | E<'settled', { pos: Vec3 }>
+  | E<'down', { pos: Vec3; dead: boolean; ragdoll: boolean; bleed?: number }>
+  | E<'settled', { pos: Vec3; bleed?: number }>
+  /** A drop of blood on the ground behind a wounded person on the move (`n` counts them). */
+  | E<'drip', { pos: Vec3; size: number; n: number }>
   | E<'bledOut'>
   | E<'flee'>
   | E<'escaped'>
@@ -236,6 +238,7 @@ export const SIM_EVENT_TYPES = [
   'fall',
   'down',
   'settled',
+  'drip',
   'bledOut',
   'flee',
   'escaped',

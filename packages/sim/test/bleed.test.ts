@@ -1,0 +1,90 @@
+import { describe, expect, test } from 'vitest';
+import type { SimEvent } from '@ci/shared';
+import { AID_BLEED, BLEED_PER_WOUND, damageDriver, dripSpacing, stateHash } from '../src/index';
+import { updateBleed } from '../src/bleed';
+import { makeWorld, run } from './helpers';
+
+type Drip = Extract<SimEvent, { type: 'drip' }>;
+const drips = (w: { events: SimEvent[] }) => w.events.filter((e): e is Drip => e.type === 'drip');
+
+/** A standing suspect, shot once in the arm, then walked along a line by hand. */
+function woundedWalk(seed: number, metres: number, shots = 1) {
+  const w = makeWorld({ seed });
+  w.driver.exitAt = 0;
+  run(w, 4);
+  w.driver.hp = 1000;
+  for (let i = 0; i < shots; i++) damageDriver(w, 'arm', { part: 4, dir: { x: 0, y: 0, z: 1 } });
+  w.driver.beatAt = 9999;
+  const x0 = w.driver.pos.x;
+  for (let m = 0; m < metres * 20; m++) {
+    w.driver.pos.x = x0 + m * 0.05;
+    updateBleed(w);
+  }
+  return w;
+}
+
+describe('the wound record and the blood trail', () => {
+  test('a hit is recorded on the part that was hit and starts the bleeding', () => {
+    const w = makeWorld({ seed: 3 });
+    w.driver.hp = 1000;
+    expect(w.driver.bleed).toBe(0);
+    damageDriver(w, 'leg', { part: 8, dir: { x: 0, y: 0, z: 1 } });
+    expect(w.driver.wounds[8]).toBeGreaterThan(0);
+    expect(w.driver.wounds.filter((x) => x > 0)).toHaveLength(1);
+    expect(w.driver.bleed).toBeCloseTo(BLEED_PER_WOUND.leg);
+    damageDriver(w, 'torso', { part: 1, dir: { x: 0, y: 0, z: 1 } });
+    expect(w.driver.bleed).toBeCloseTo(BLEED_PER_WOUND.leg + BLEED_PER_WOUND.torso);
+  });
+
+  test('nobody who is not wounded leaves a trail', () => {
+    const w = makeWorld({ seed: 3 });
+    run(w, 30);
+    expect(drips(w)).toEqual([]);
+  });
+
+  test('a wounded person on the move drops blood about every metre, closer together when bleeding more', () => {
+    const one = drips(woundedWalk(5, 12));
+    const gap = dripSpacing(BLEED_PER_WOUND.arm);
+    expect(one.length).toBeGreaterThanOrEqual(Math.floor(12 / gap) - 1);
+    expect(one.length).toBeLessThanOrEqual(Math.ceil(12 / gap) + 1);
+    // The drops follow the path, in order.
+    for (let i = 1; i < one.length; i++) expect(one[i]!.pos.x).toBeGreaterThan(one[i - 1]!.pos.x - 0.35);
+    const three = drips(woundedWalk(5, 12, 3));
+    expect(three.length).toBeGreaterThan(one.length * 1.5);
+  });
+
+  test('standing still adds nothing to the trail', () => {
+    const w = woundedWalk(5, 3);
+    const n = drips(w).length;
+    for (let i = 0; i < 300; i++) updateBleed(w);
+    expect(drips(w).length).toBe(n);
+  });
+
+  test('the same call leaves the same trail (both co-op players and the replay agree)', () => {
+    const a = woundedWalk(9, 8, 2);
+    const b = woundedWalk(9, 8, 2);
+    expect(drips(a)).toEqual(drips(b));
+    expect(stateHash(a)).toBe(stateHash(b));
+  });
+
+  test('a real runner who is shot in the arm leaves a trail behind him', () => {
+    const w = makeWorld({ seed: 4, driverMode: 'flee' });
+    w.driver.exitAt = 0;
+    run(w, 4);
+    w.driver.beatAt = 999;
+    w.officer.pos = { x: w.driver.pos.x + 1.5, y: 0, z: w.driver.pos.z - 1.5 };
+    run(w, 1.5);
+    expect(w.driver.state).toBe('flee');
+    w.driver.hp = 1000;
+    damageDriver(w, 'arm', { part: 4, dir: { x: 0, y: 0, z: 1 } });
+    const from = { ...w.driver.pos };
+    run(w, 4);
+    const ran = Math.hypot(w.driver.pos.x - from.x, w.driver.pos.z - from.z);
+    expect(ran).toBeGreaterThan(5);
+    expect(drips(w).length).toBeGreaterThanOrEqual(Math.floor(ran / dripSpacing(w.driver.bleed)) - 1);
+  });
+
+  test('first aid slows the bleeding', () => {
+    expect(AID_BLEED).toBeLessThan(0.5);
+  });
+});

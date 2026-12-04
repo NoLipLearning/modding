@@ -222,6 +222,12 @@ export type Driver = {
   firstShot: number;
   wounded: boolean;
   legHits: number;
+  /** Damage taken per hit area (the 11 `HIT_PARTS`), and how fast the wounds bleed (0 = not at all). */
+  wounds: number[];
+  bleed: number;
+  /** Where the last drop of the blood trail fell, and how many have fallen. */
+  dripAt: { x: number; z: number } | null;
+  drips: number;
   fledOnce: boolean;
   /** Where a short bolt (`boltFor`) started. */
   boltFrom?: { x: number; z: number };

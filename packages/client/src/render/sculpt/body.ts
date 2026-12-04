@@ -3,8 +3,8 @@ import { setFlat, toonGradient } from '../style';
 import { BODY_SCALE, type JointName } from '@ci/sim';
 import { SEGMENTS, SEGMENT_BY_NAME, out, type SegmentDef, type SegmentName, type Variant } from './anatomy';
 import { allocGrid, meshGrid, type Grid, type MeshData } from './mesher';
-import { buildPalette, Slot, SLOT_COUNT, type SculptColors } from './palette';
-import { hash32, rng, rnd, vnoise } from './sdf';
+import { buildPalette, SLOT_COUNT, type SculptColors } from './palette';
+import { carveGrid, probeGrid, soakColors, SOAK_SECONDS, type Soak } from './carve';
 
 export type SculptQuality = 'high' | 'low';
 /** Grid cell sizes in rig units (the rig is 1.96 m tall; the root scales it by BODY_SCALE). */
@@ -139,6 +139,8 @@ export type SculptBody = {
     dir: THREE.Vector3Like,
     maxDist: number,
   ): { enter: THREE.Vector3 | null; exit: THREE.Vector3 | null };
+  /** Call each frame with the clock (seconds): clothing round a fresh wound darkens outward. */
+  update(t: number): void;
   /** Restores the pristine shared geometry everywhere. */
   heal(): void;
   /** Number of segments currently carved. */
@@ -154,61 +156,13 @@ type Part = {
   baseColor: THREE.BufferAttribute;
   grid: Grid | null;
   wound: { geo: THREE.BufferGeometry; slots: THREE.BufferAttribute; color: THREE.BufferAttribute } | null;
+  /** Where this part was wounded and when: the stain spreads from each. */
+  soaks: Soak[];
+  soakedAt: number;
 };
 
 const segmentOf = (pivot: JointName) =>
   (pivot === 'footL' ? 'kneeL' : pivot === 'footR' ? 'kneeR' : pivot) as SegmentName;
-
-/** Trilinear signed distance at a point (outside the grid counts as empty). */
-function sampleGrid(g: Grid, x: number, y: number, z: number): number {
-  const fx = (x - g.ox) / g.cell;
-  const fy = (y - g.oy) / g.cell;
-  const fz = (z - g.oz) / g.cell;
-  const i = Math.floor(fx);
-  const j = Math.floor(fy);
-  const k = Math.floor(fz);
-  if (i < 0 || j < 0 || k < 0 || i >= g.nx - 1 || j >= g.ny - 1 || k >= g.nz - 1) return 1;
-  const tx = fx - i;
-  const ty = fy - j;
-  const tz = fz - k;
-  const at = (a: number, b: number, c: number) => g.d[((j + b) * g.nz + (k + c)) * g.nx + i + a]!;
-  const l = (a: number, b: number, t: number) => a + (b - a) * t;
-  return l(
-    l(l(at(0, 0, 0), at(1, 0, 0), tx), l(at(0, 0, 1), at(1, 0, 1), tx), tz),
-    l(l(at(0, 1, 0), at(1, 1, 0), tx), l(at(0, 1, 1), at(1, 1, 1), tx), tz),
-    ty,
-  );
-}
-
-function probeGrid(
-  g: Grid,
-  from: THREE.Vector3Like,
-  dir: THREE.Vector3Like,
-  maxDist: number,
-): { enter: THREE.Vector3 | null; exit: THREE.Vector3 | null } {
-  const step = g.cell * 0.5;
-  const at = (t: number) => sampleGrid(g, from.x + dir.x * t, from.y + dir.y * t, from.z + dir.z * t);
-  const refine = (lo: number, hi: number) => {
-    for (let n = 0; n < 5; n++) {
-      const mid = (lo + hi) / 2;
-      if (at(mid) < 0 === at(hi) < 0) hi = mid;
-      else lo = mid;
-    }
-    return (lo + hi) / 2;
-  };
-  const point = (t: number) => new THREE.Vector3(from.x + dir.x * t, from.y + dir.y * t, from.z + dir.z * t);
-  let enter: number | null = null;
-  let prev = at(0);
-  if (prev < 0) enter = 0;
-  for (let t = step; t <= maxDist; t += step) {
-    const d = at(t);
-    if (enter === null && d < 0 && prev >= 0) enter = refine(t - step, t);
-    else if (enter !== null && d >= 0 && prev < 0)
-      return { enter: point(enter), exit: point(refine(t - step, t)) };
-    prev = d;
-  }
-  return { enter: enter === null ? null : point(enter), exit: null };
-}
 
 function paint(color: Float32Array, slots: Float32Array, palette: Float32Array): void {
   for (let i = 0, n = slots.length / 3; i < n; i++) {
@@ -273,7 +227,17 @@ export function createSculptBody(
     mesh.receiveShadow = true;
     pivot.add(mesh);
     meshes.push(mesh);
-    parts.set(seg.name, { seg, built, mesh, base, baseColor, grid: null, wound: null });
+    parts.set(seg.name, {
+      seg,
+      built,
+      mesh,
+      base,
+      baseColor,
+      grid: null,
+      wound: null,
+      soaks: [],
+      soakedAt: 0,
+    });
   }
   const headPart = parts.get('neck')!;
 
@@ -290,6 +254,23 @@ export function createSculptBody(
     p.wound?.geo.dispose();
     p.wound = { geo, slots: new THREE.BufferAttribute(data.slots, 3), color };
     p.mesh.geometry = geo;
+    stain(p);
+  };
+  let clock = 0;
+  /** Paints the spreading stains onto a wounded part's colours as they stand at `clock`. */
+  const stain = (p: Part) => {
+    if (!p.wound || !p.soaks.length) return;
+    const pos = p.wound.geo.getAttribute('position').array as Float32Array;
+    soakColors(
+      p.wound.color.array as Float32Array,
+      pos,
+      p.wound.slots.array as Float32Array,
+      p.soaks,
+      palette,
+      clock,
+    );
+    p.wound.color.needsUpdate = true;
+    p.soakedAt = clock;
   };
 
   return {
@@ -307,7 +288,20 @@ export function createSculptBody(
             palette,
           );
           p.wound.color.needsUpdate = true;
+          stain(p);
         }
+      }
+    },
+    update(t) {
+      clock = t;
+      for (const p of parts.values()) {
+        if (!p.wound || !p.soaks.length) continue;
+        const newest = p.soaks[p.soaks.length - 1]!.t0;
+        // Repaint twice a second while a stain is still spreading, and once more when it is done.
+        const spreading = t - newest < SOAK_SECONDS + 0.6;
+        if (!(spreading && Math.abs(t - p.soakedAt) >= 0.5)) continue;
+        paint(p.wound.color.array as Float32Array, p.wound.slots.array as Float32Array<ArrayBuffer>, palette);
+        stain(p);
       }
     },
     carve(pivot, local, radius, seed) {
@@ -317,6 +311,8 @@ export function createSculptBody(
         const g = p.built.grid;
         p.grid = { ...g, d: g.d.slice(), slot: g.slot.slice() };
       }
+      if (!p.soaks.some((k) => Math.hypot(k.x - local.x, k.y - local.y, k.z - local.z) < 0.05))
+        p.soaks.push({ x: local.x, y: local.y, z: local.z, t0: clock });
       const t0 = performance.now();
       carveGrid(p.grid, local.x, local.y, local.z, radius / BODY_SCALE, seed, {
         d0: p.built.grid.d,
@@ -342,6 +338,7 @@ export function createSculptBody(
         p.wound.geo.dispose();
         p.wound = null;
         p.grid = null;
+        p.soaks.length = 0;
       }
     },
     carved() {
@@ -358,81 +355,4 @@ export function createSculptBody(
   };
 }
 
-/** How deep the clothing goes, and the thin line of skin under it (rig units). */
-const CLOTH_DEEP = 0.015;
-const SKIN_DEEP = 0.007;
-const CLOTH_SLOTS = new Set<number>([
-  Slot.top,
-  Slot.topDark,
-  Slot.topRing,
-  Slot.bottom,
-  Slot.bottomSeam,
-  Slot.bottomHem,
-  Slot.vest,
-  Slot.belt,
-  Slot.shoe,
-  Slot.sole,
-  Slot.lace,
-  Slot.hat,
-]);
-/** The untouched body under a carve: its distances and slots, and the bone that cannot be dug out. */
-export type Layers = {
-  d0: Float32Array;
-  slot0: Uint8Array;
-  bone(x: number, y: number, z: number): number;
-};
-
-/**
- * Digs a ragged sphere out of a grid: nodes inside it become outside, nodes on the new surface take
- * the colour of the layer they are in, and a band around it is blood-stained. With `layers` the body
- * comes apart in order: a frayed rim of clothing, a thin line of skin, red flesh, and a pale bone
- * core that stays whatever is dug. Everything comes from `seed`, never Math.random.
- */
-export function carveGrid(
-  g: Grid,
-  cx: number,
-  cy: number,
-  cz: number,
-  radius: number,
-  seed: number,
-  layers?: Layers,
-): void {
-  const r = rng(hash32(seed, 7));
-  const nox = r() * 6.28;
-  const noy = r() * 6.28;
-  const noz = r() * 6.28;
-  const reach = radius * 1.4 + 0.03;
-  const { nx, ny, nz, cell } = g;
-  const lo = (c: number, o: number) => Math.max(0, Math.floor((c - reach - o) / cell));
-  const hi = (c: number, o: number, n: number) => Math.min(n - 1, Math.ceil((c + reach - o) / cell));
-  const sd = hash32(seed, 11);
-  for (let j = lo(cy, g.oy); j <= hi(cy, g.oy, ny); j++)
-    for (let k = lo(cz, g.oz); k <= hi(cz, g.oz, nz); k++)
-      for (let i = lo(cx, g.ox); i <= hi(cx, g.ox, nx); i++) {
-        const n = (j * nz + k) * nx + i;
-        const x = g.ox + i * cell;
-        const y = g.oy + j * cell;
-        const z = g.oz + k * cell;
-        const e = Math.hypot(x - cx, y - cy, z - cz);
-        const carve = e - radius * (1 + 0.38 * vnoise(x + nox, y + noy, z + noz));
-        const d = g.d[n]!;
-        if (-carve > d - 0.004 && d < 0.02) {
-          const q = rnd(n * 0.37 + sd * 1e-5);
-          const red = q < 0.55 ? Slot.flesh : q < 0.85 ? Slot.fleshB : Slot.fleshDark;
-          if (!layers) g.slot[n] = red;
-          else {
-            const deep = -layers.d0[n]!;
-            const was = layers.slot0[n]!;
-            const cloth = CLOTH_SLOTS.has(was);
-            if (layers.bone(x, y, z) < cell * 0.8) g.slot[n] = q < 0.8 ? Slot.bone : Slot.boneDark;
-            else if (cloth && deep < CLOTH_DEEP)
-              g.slot[n] = q < 0.3 ? Slot.rimDark : was; // frayed cloth, soaked in places
-            else if (deep < (cloth ? CLOTH_DEEP + SKIN_DEEP : SKIN_DEEP)) g.slot[n] = cloth ? Slot.skin : was;
-            else g.slot[n] = red;
-          }
-        } else if (carve < 0.025 && d < 0) g.slot[n] = carve < 0.012 ? Slot.rimDark : Slot.rim;
-        if (-carve > d) g.d[n] = layers ? Math.min(-carve, layers.bone(x, y, z)) : -carve;
-      }
-}
-
-export { SLOT_COUNT, SEGMENT_BY_NAME };
+export { SLOT_COUNT, SEGMENT_BY_NAME, carveGrid };

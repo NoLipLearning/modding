@@ -1,3 +1,4 @@
+import { noteWound } from './bleed';
 import { clamp, normalize, type Hit, type Vec3, type Zone } from '@ci/shared';
 import { apply } from './skeleton';
 import { eyeOf } from './player';
@@ -79,6 +80,7 @@ export function damageDriver(world: World, zone: Zone, hit?: { part: number; dir
   const d = world.driver;
   d.hp -= world.equipment.pistol.damage[zone];
   d.wounded = true;
+  noteWound(d, zone, hit?.part, world.equipment.pistol.damage[zone]);
   d.flinch = 0.3;
   const push = (fall: boolean) => (hit ? shotPush(world, zone, hit.part, hit.dir, fall) : undefined);
   const jolt = () => d.ragdoll && startRagdoll(world, 'shot', push(false));
@@ -92,7 +94,14 @@ export function damageDriver(world: World, zone: Zone, hit?: { part: number; dir
     d.phoneOut = false;
     const ragdoll = startRagdoll(world, 'shot', push(false));
     setState(world, 'down');
-    world.events.push({ t: world.t, type: 'down', pos: chestPos(world), dead: true, ragdoll });
+    world.events.push({
+      t: world.t,
+      type: 'down',
+      pos: chestPos(world),
+      dead: true,
+      ragdoll,
+      bleed: d.bleed,
+    });
     return;
   }
   driverSay(world, zone === 'leg' ? 'Aah! My leg!' : 'Aah!', true);
@@ -108,7 +117,14 @@ export function damageDriver(world: World, zone: Zone, hit?: { part: number; dir
     d.phoneOut = false;
     const ragdoll = startRagdoll(world, 'shot', push(false));
     setState(world, 'down');
-    world.events.push({ t: world.t, type: 'down', pos: chestPos(world), dead: false, ragdoll });
+    world.events.push({
+      t: world.t,
+      type: 'down',
+      pos: chestPos(world),
+      dead: false,
+      ragdoll,
+      bleed: d.bleed,
+    });
   } else if (d.state !== 'cuffed' && d.state !== 'prone') {
     d.phoneOut = false;
     const ragdoll = startRagdoll(world, 'fall', push(true));

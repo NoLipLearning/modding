@@ -44,6 +44,7 @@ import { updateReactions } from './dialogue/beats';
 import { updateInterruptions } from './dialogue/interrupt';
 import { updateSilence } from './dialogue/silence';
 import { updateUnasked } from './dialogue/unasked';
+import { updateBleed } from './bleed';
 import { noteTone, twoAtOnce } from './dialogue/delivery';
 import { newFloor, say, talkKeys, updateFloor } from './dialogue/floor';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
@@ -115,6 +116,10 @@ function newDriver(seat: Vec3, onFoot: boolean): Driver {
     firstShot: 1,
     wounded: false,
     legHits: 0,
+    wounds: new Array<number>(11).fill(0),
+    bleed: 0,
+    dripAt: null,
+    drips: 0,
     fledOnce: false,
     escaped: false,
     speakAt: 0,
@@ -593,6 +598,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateInterruptions(world);
   updateSilence(world);
   updateUnasked(world);
+  updateBleed(world);
   recordFrame(world);
 }
 

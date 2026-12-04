@@ -225,3 +225,4 @@ export {
   type ChaosResult,
 } from './chaos';
 export { rookieBot, type Rookie } from './rookie';
+export { AID_BLEED, BLEED_MAX, BLEED_PER_WOUND, DRIP_EVERY, DRIP_MIN, dripSpacing } from './bleed';

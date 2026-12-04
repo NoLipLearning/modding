@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   allocGrid,
   carveGrid,
+  soakColors,
+  buildPalette,
   createSculptBody,
   getBuilt,
   meshGrid,
@@ -112,6 +114,24 @@ describe('carving', () => {
     // The same place again, deeper: the ribs show.
     carveGrid(g, 0.07, 0.36, 0.08, 0.05, 2, layers);
     expect(slotsOf().has(Slot.bone)).toBe(true);
+  });
+
+  it('clothing round a wound darkens outward over about ten seconds', () => {
+    const base = getBuilt(seg, variantFor(look), 'high');
+    const pos = base.mesh.position;
+    const slots = base.mesh.slots;
+    const palette = buildPalette(look);
+    const fresh = () => new Float32Array(pos.length).fill(0.5);
+    const wound = [{ x: 0.07, y: 0.36, z: 0.125, t0: 100 }];
+    const at = (t: number) => soakColors(fresh(), pos, slots, wound, palette, t);
+    const start = at(100);
+    const mid = at(105);
+    const end = at(110);
+    expect(start).toBeGreaterThan(0);
+    expect(mid).toBeGreaterThan(start);
+    expect(end).toBeGreaterThan(mid);
+    // It stops spreading after that.
+    expect(at(140)).toBe(end);
   });
 
   it('twenty shots into one forearm never split it', () => {

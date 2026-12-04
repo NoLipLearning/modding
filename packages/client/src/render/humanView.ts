@@ -249,6 +249,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       showCharacter();
     },
     update(t) {
+      sculpt.update(t);
       if (character && wantCharacter) character.update(t, ragdoll, lastPose);
     },
     applySkeleton(skel) {

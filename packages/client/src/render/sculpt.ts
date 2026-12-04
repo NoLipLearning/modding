@@ -14,3 +14,4 @@ export type { Grid, MeshData } from './sculpt/mesher';
 export { SEGMENTS } from './sculpt/anatomy';
 export type { Variant, HairStyle, SegmentName } from './sculpt/anatomy';
 export { Slot, buildPalette, shade } from './sculpt/palette';
+export { soakColors, SOAK_SECONDS } from './sculpt/carve';

@@ -1,3 +1,4 @@
+import { AID_BLEED } from './bleed';
 import { dist2d } from '@ci/shared';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { noteForce } from './combat';
@@ -184,6 +185,7 @@ export function updateInteractions(world: World, input: PlayerInput): void {
   }
   if ((input.aid || (pressed && !canCuff(world))) && canAid(world)) {
     world.driver.aided = true;
+    world.driver.bleed *= AID_BLEED;
     world.events.push({ t: world.t, type: 'aid' });
     const care = world.incident.roles.driver.startsDown || world.incident.roles.driver.slumped;
     const od = world.driver.slump === 'overdose';

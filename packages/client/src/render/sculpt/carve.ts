@@ -1,0 +1,174 @@
+import * as THREE from 'three';
+import type { Grid } from './mesher';
+import { Slot } from './palette';
+import { hash32, rng, rnd, vnoise } from './sdf';
+
+/** How deep the clothing goes, and the thin line of skin under it (rig units). */
+const CLOTH_DEEP = 0.015;
+const SKIN_DEEP = 0.007;
+const CLOTH_SLOTS = new Set<number>([
+  Slot.top,
+  Slot.topDark,
+  Slot.topRing,
+  Slot.bottom,
+  Slot.bottomSeam,
+  Slot.bottomHem,
+  Slot.vest,
+  Slot.belt,
+  Slot.shoe,
+  Slot.sole,
+  Slot.lace,
+  Slot.hat,
+]);
+/** The untouched body under a carve: its distances and slots, and the bone that cannot be dug out. */
+export type Layers = {
+  d0: Float32Array;
+  slot0: Uint8Array;
+  bone(x: number, y: number, z: number): number;
+};
+
+/**
+ * Digs a ragged sphere out of a grid: nodes inside it become outside, nodes on the new surface take
+ * the colour of the layer they are in, and a band around it is blood-stained. With `layers` the body
+ * comes apart in order: a frayed rim of clothing, a thin line of skin, red flesh, and a pale bone
+ * core that stays whatever is dug. Everything comes from `seed`, never Math.random.
+ */
+export function carveGrid(
+  g: Grid,
+  cx: number,
+  cy: number,
+  cz: number,
+  radius: number,
+  seed: number,
+  layers?: Layers,
+): void {
+  const r = rng(hash32(seed, 7));
+  const nox = r() * 6.28;
+  const noy = r() * 6.28;
+  const noz = r() * 6.28;
+  const reach = radius * 1.4 + 0.03;
+  const { nx, ny, nz, cell } = g;
+  const lo = (c: number, o: number) => Math.max(0, Math.floor((c - reach - o) / cell));
+  const hi = (c: number, o: number, n: number) => Math.min(n - 1, Math.ceil((c + reach - o) / cell));
+  const sd = hash32(seed, 11);
+  for (let j = lo(cy, g.oy); j <= hi(cy, g.oy, ny); j++)
+    for (let k = lo(cz, g.oz); k <= hi(cz, g.oz, nz); k++)
+      for (let i = lo(cx, g.ox); i <= hi(cx, g.ox, nx); i++) {
+        const n = (j * nz + k) * nx + i;
+        const x = g.ox + i * cell;
+        const y = g.oy + j * cell;
+        const z = g.oz + k * cell;
+        const e = Math.hypot(x - cx, y - cy, z - cz);
+        const carve = e - radius * (1 + 0.38 * vnoise(x + nox, y + noy, z + noz));
+        const d = g.d[n]!;
+        if (-carve > d - 0.004 && d < 0.02) {
+          const q = rnd(n * 0.37 + sd * 1e-5);
+          const red = q < 0.55 ? Slot.flesh : q < 0.85 ? Slot.fleshB : Slot.fleshDark;
+          if (!layers) g.slot[n] = red;
+          else {
+            const deep = -layers.d0[n]!;
+            const was = layers.slot0[n]!;
+            const cloth = CLOTH_SLOTS.has(was);
+            if (layers.bone(x, y, z) < cell * 0.8) g.slot[n] = q < 0.8 ? Slot.bone : Slot.boneDark;
+            else if (cloth && deep < CLOTH_DEEP)
+              g.slot[n] = q < 0.3 ? Slot.rimDark : was; // frayed cloth, soaked in places
+            else if (deep < (cloth ? CLOTH_DEEP + SKIN_DEEP : SKIN_DEEP)) g.slot[n] = cloth ? Slot.skin : was;
+            else g.slot[n] = red;
+          }
+        } else if (carve < 0.025 && d < 0) g.slot[n] = carve < 0.012 ? Slot.rimDark : Slot.rim;
+        if (-carve > d) g.d[n] = layers ? Math.min(-carve, layers.bone(x, y, z)) : -carve;
+      }
+}
+
+/** A wound's place on its part (pivot space, rig units) and when it was made (seconds). */
+export type Soak = { x: number; y: number; z: number; t0: number };
+/** How long a stain takes to spread, and how far it reaches at the start and at the end. */
+export const SOAK_SECONDS = 10;
+export const SOAK_FROM = 0.04;
+export const SOAK_TO = 0.16;
+
+/**
+ * Darkens the clothing round each wound, further out the older the wound is. It only repaints the
+ * colours already on the mesh (`color` freshly painted from `slots`); no geometry changes.
+ */
+export function soakColors(
+  color: Float32Array,
+  position: Float32Array,
+  slots: Float32Array,
+  soaks: readonly Soak[],
+  palette: Float32Array,
+  now: number,
+): number {
+  const dr = palette[Slot.rimDark * 3]!;
+  const dg = palette[Slot.rimDark * 3 + 1]!;
+  const db = palette[Slot.rimDark * 3 + 2]!;
+  let stained = 0;
+  for (let i = 0, n = position.length / 3; i < n; i++) {
+    if (!CLOTH_SLOTS.has(slots[i * 3]!)) continue;
+    let w = 0;
+    for (const s of soaks) {
+      const age = Math.max(0, Math.min(1, (now - s.t0) / SOAK_SECONDS));
+      const reach = SOAK_FROM + (SOAK_TO - SOAK_FROM) * age;
+      const e = Math.hypot(position[i * 3]! - s.x, position[i * 3 + 1]! - s.y, position[i * 3 + 2]! - s.z);
+      w = Math.max(w, 1 - e / reach);
+    }
+    if (w <= 0) continue;
+    const k = Math.min(0.85, w * 1.5);
+    color[i * 3] = color[i * 3]! + (dr - color[i * 3]!) * k;
+    color[i * 3 + 1] = color[i * 3 + 1]! + (dg - color[i * 3 + 1]!) * k;
+    color[i * 3 + 2] = color[i * 3 + 2]! + (db - color[i * 3 + 2]!) * k;
+    stained++;
+  }
+  return stained;
+}
+
+/** Trilinear signed distance at a point (outside the grid counts as empty). */
+function sampleGrid(g: Grid, x: number, y: number, z: number): number {
+  const fx = (x - g.ox) / g.cell;
+  const fy = (y - g.oy) / g.cell;
+  const fz = (z - g.oz) / g.cell;
+  const i = Math.floor(fx);
+  const j = Math.floor(fy);
+  const k = Math.floor(fz);
+  if (i < 0 || j < 0 || k < 0 || i >= g.nx - 1 || j >= g.ny - 1 || k >= g.nz - 1) return 1;
+  const tx = fx - i;
+  const ty = fy - j;
+  const tz = fz - k;
+  const at = (a: number, b: number, c: number) => g.d[((j + b) * g.nz + (k + c)) * g.nx + i + a]!;
+  const l = (a: number, b: number, t: number) => a + (b - a) * t;
+  return l(
+    l(l(at(0, 0, 0), at(1, 0, 0), tx), l(at(0, 0, 1), at(1, 0, 1), tx), tz),
+    l(l(at(0, 1, 0), at(1, 1, 0), tx), l(at(0, 1, 1), at(1, 1, 1), tx), tz),
+    ty,
+  );
+}
+
+export function probeGrid(
+  g: Grid,
+  from: THREE.Vector3Like,
+  dir: THREE.Vector3Like,
+  maxDist: number,
+): { enter: THREE.Vector3 | null; exit: THREE.Vector3 | null } {
+  const step = g.cell * 0.5;
+  const at = (t: number) => sampleGrid(g, from.x + dir.x * t, from.y + dir.y * t, from.z + dir.z * t);
+  const refine = (lo: number, hi: number) => {
+    for (let n = 0; n < 5; n++) {
+      const mid = (lo + hi) / 2;
+      if (at(mid) < 0 === at(hi) < 0) hi = mid;
+      else lo = mid;
+    }
+    return (lo + hi) / 2;
+  };
+  const point = (t: number) => new THREE.Vector3(from.x + dir.x * t, from.y + dir.y * t, from.z + dir.z * t);
+  let enter: number | null = null;
+  let prev = at(0);
+  if (prev < 0) enter = 0;
+  for (let t = step; t <= maxDist; t += step) {
+    const d = at(t);
+    if (enter === null && d < 0 && prev >= 0) enter = refine(t - step, t);
+    else if (enter !== null && d >= 0 && prev < 0)
+      return { enter: point(enter), exit: point(refine(t - step, t)) };
+    prev = d;
+  }
+  return { enter: enter === null ? null : point(enter), exit: null };
+}
