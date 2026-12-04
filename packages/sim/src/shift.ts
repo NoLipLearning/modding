@@ -429,16 +429,21 @@ function seeded(seed: number, salt: number, n: number): number {
 
 /**
  * Whether the next call out is the pursuit: at most once a shift, in about one shift in three,
- * never the first call, and not on a first shift or the ride-along (plan K7 features it there).
+ * never the first call, and not on the ride-along. On a first shift it is the finale (plan K7):
+ * the call offered once the shift is in its last few minutes, after a couple of ordinary calls.
  */
 function wantsSpike(shift: Shift): boolean {
   const mode = shift.opts.spike;
   if (mode === 'never' || shift.opts.tutorial || !spikePoints(shift.level).length) return false;
   if (shift.calls.some((c) => c.pursuit)) return false;
   if (mode === 'always') return true;
-  if (shift.opts.firstShift) return false;
+  if (shift.opts.firstShift) return shift.calls.length >= FINALE_AFTER && shift.length - shift.t <= FINALE_S;
   return shift.calls.length === spikeCallIndex(shift.seed);
 }
+
+/** A first shift's finale: the pursuit comes in the last this-many seconds, after at least this many calls. */
+export const FINALE_S = 300;
+export const FINALE_AFTER = 2;
 
 /** Which call of a shift with this seed is the pursuit (0 is the first call), or -1 for none. */
 export const spikeCallIndex = (seed: number): number =>

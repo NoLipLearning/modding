@@ -106,6 +106,8 @@ export * from './net';
 export {
   createShift,
   spikeCallIndex,
+  FINALE_S,
+  FINALE_AFTER,
   SPIKE_DONE,
   SPIKE_MISSED,
   SPIKE_REQUEST,

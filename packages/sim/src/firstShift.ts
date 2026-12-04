@@ -15,6 +15,14 @@ const lastLine = (s: Shift) => s.radio.at(-1)?.t ?? -99;
 /** Seconds since anything happened on the call (any event). */
 const callQuiet = (s: Shift) => (s.call ? s.call.t - (s.call.events.at(-1)?.t ?? 0) : 0);
 
+/** The spike-strip pursuit, while it is the current call (the first shift's finale, plan K7). */
+const chase = (s: Shift) => {
+  const c = s.calls.at(-1);
+  return c?.pursuit && (c.state === 'offered' || c.state === 'enRoute') ? c : null;
+};
+const me = (s: Shift) => s.patrol.officers[0]!;
+const stripDown = (s: Shift) => !!s.patrol.strips?.length;
+
 /** In the order they tend to come up. Each is said at most once per shift; under 15 in all. */
 const MOMENTS: Moment[] = [
   {
@@ -49,6 +57,34 @@ const MOMENTS: Moment[] = [
     id: 'code4',
     text: 'When it is handled, Z for Code 4. Then we watch the tape and see how bad it was.',
     when: (s) => !!s.call && s.call.t > 15 && canClear(s.call),
+  },
+  {
+    id: 'spike',
+    text: 'A pursuit. Not ours, thank God. They want a spike strip. Y, then drive to the marker. Fast.',
+    when: (s) => chase(s)?.state === 'offered' && s.t - chase(s)!.offeredAt > 2,
+  },
+  {
+    id: 'trunk',
+    text: "Strip's in the trunk, rookie. Back of our car. F. It's next to the donuts.",
+    when: (s) => {
+      const c = chase(s);
+      return c?.state === 'enRoute' && !seatOf(s.patrol, 0) && !me(s).strip && !stripDown(s);
+    },
+  },
+  {
+    id: 'throw',
+    text: 'Side of the road, face across it, F. Then get off the road. I mean it. I am not filling in that form.',
+    when: (s) => chase(s)?.state === 'enRoute' && !!me(s).strip,
+  },
+  {
+    id: 'clear',
+    text: "Off the road! Behind the car! Let the strip do the work, that's what we pay it for.",
+    when: (s) => chase(s)?.state === 'enRoute' && stripDown(s) && s.patrol.pursuit?.phase === 'chase',
+  },
+  {
+    id: 'crashed',
+    text: "Now THAT is policing. Nobody chased anybody. Write that down. Actually don't.",
+    when: (s) => s.patrol.pursuit?.outcome === 'spiked' && s.patrol.pursuit.phase === 'over',
   },
   {
     id: 'review',

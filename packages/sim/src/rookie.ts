@@ -9,6 +9,8 @@ import type { CommandId } from '@ci/shared';
 import { pointAt } from './points';
 import { emptyInput } from './world';
 import { canClear } from './interactions';
+import { spikePoints } from './pursuit';
+import { STRIP_LEN, TRUNK } from './spikes';
 
 /**
  * The fresh-eyes rookie (first-hour plan, W1): plays the way a careful new player does, at a
@@ -283,6 +285,7 @@ export function rookieBot(seed: number): Rookie {
     }
     if (c?.state !== 'enRoute') return;
     const car = w.cars.find((x) => x.id === 'unit') ?? w.cars[0];
+    if (!seat && c.pursuit && car && spikeStep(w, input, car, c.siteId)) return;
     if (!seat) {
       if (!car || walkingIn === c.n) {
         walkTo(w, input, c.at, 2);
@@ -297,6 +300,58 @@ export function rookieBot(seed: number): Rookie {
       walkingIn = c.n;
       press(w, input);
     }
+  }
+
+  /**
+   * The spike-strip pursuit, once out of the car (plan K7): the trunk, then the side of the road at
+   * the marker, face across, throw, step back. False when there is nothing to do here (drive first).
+   */
+  function spikeStep(w: World, input: PlayerInput, car: Vehicle, pointId: string): boolean {
+    const point = spikePoints(w.level).find((x) => x.id === pointId);
+    if (!point || !w.pursuit || w.pursuit.phase === 'over') return false;
+    const o = w.officer;
+    // Across the road: square to the runner's path where it passes the point.
+    let best = 0;
+    let bestD = Infinity;
+    for (let i = 0; i + 1 < point.path.length; i++) {
+      const a = point.path[i]!;
+      const b = point.path[i + 1]!;
+      const d = dist2d(a, point.at) + dist2d(b, point.at) - dist2d(a, b);
+      if (d < bestD) {
+        bestD = d;
+        best = i;
+      }
+    }
+    const a = point.path[best]!;
+    const b = point.path[best + 1]!;
+    const l = dist2d(a, b) || 1;
+    let nx = -(b.z - a.z) / l;
+    let nz = (b.x - a.x) / l;
+    // Throw from whichever side of the road the officer is on.
+    if ((o.pos.x - point.at.x) * nx + (o.pos.z - point.at.z) * nz > 0) {
+      nx = -nx;
+      nz = -nz;
+    }
+    const back = 0.7 + STRIP_LEN / 2;
+    const stand = { x: point.at.x - nx * back, y: 0, z: point.at.z - nz * back };
+    if (w.strips?.length) {
+      // Laid: off the road and watch.
+      walkTo(w, input, { x: stand.x - nx * 3, y: 0, z: stand.z - nz * 3 }, 0.8);
+      input.yaw = yawTo(o.pos, point.at);
+      return true;
+    }
+    if (o.strip) {
+      if (!walkTo(w, input, stand, 0.5)) return true;
+      input.yaw = Math.atan2(-nx, -nz);
+      if (
+        read(`throw:${pointId}`, 'Throw the spike strip across the road') &&
+        Math.abs(wrapAngle(o.yaw - input.yaw)) < 0.05
+      )
+        press(w, input);
+      return true;
+    }
+    if (walkTo(w, input, carPoint(car, TRUNK), 0.6)) press(w, input);
+    return true;
   }
 
   /** On a call: out of the car, then the plain procedure for whatever state the suspect is in. */

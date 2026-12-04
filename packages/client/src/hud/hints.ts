@@ -5,7 +5,7 @@ import { W, H } from '../render/renderer';
 import { drawPrompt } from './prompt';
 
 export type HintId =
-  'talk' | 'light' | 'reload' | 'notes' | 'lights' | 'crouch' | 'sprint' | 'search' | 'codeFour';
+  'talk' | 'light' | 'reload' | 'notes' | 'lights' | 'crouch' | 'sprint' | 'search' | 'codeFour' | 'trunk';
 export type Hint = { id: HintId; key: string; text: string };
 
 /** A hint retires once its action has been used this many times (saved with the player). */
@@ -44,6 +44,10 @@ export function hintsNow(w: World, notesOpen: boolean): HintId[] {
   // On patrol: lights while driving with them off. (Get in and get out are on the use bar.)
   if (w.opts.patrol) {
     const seat = seatOf(w, 0);
+    // A pursuit asked for a spike strip and none is out yet: the strips are in the trunk (plan K7).
+    const p = w.pursuit;
+    if (!seat && p && (p.phase === 'coming' || p.phase === 'chase') && !o.strip && !w.strips?.length)
+      return ['trunk'];
     return seat?.seat === 0 && seat.car.speed > 4 && !seat.car.lights ? ['lights'] : [];
   }
   const out: HintId[] = [];
@@ -76,6 +80,7 @@ const TEXT: Record<HintId, string> = {
   sprint: 'Sprint after him',
   search: 'Hold: Pat down',
   codeFour: 'Code 4, call done',
+  trunk: 'Spike strip: back of your car',
 };
 const KEY_OF: Record<HintId, Action> = {
   talk: 'talk',
@@ -87,6 +92,7 @@ const KEY_OF: Record<HintId, Action> = {
   sprint: 'sprint',
   search: 'talk',
   codeFour: 'codeFour',
+  trunk: 'use',
 };
 
 /**
@@ -124,6 +130,7 @@ export function createHints(store: HintStore) {
         if (e.type === 'cmd' || e.type === 'ask') store.use('talk');
         else if (e.type === 'reload') store.use('reload');
         else if (e.type === 'end' && e.reason === 'cleared') store.use('codeFour');
+        else if (e.type === 'stripTaken') store.use('trunk');
       }
       if (w.officer.fl && !wasLight) store.use('light');
       wasLight = w.officer.fl;
