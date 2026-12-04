@@ -78,6 +78,8 @@ export type CI = {
   programs(): number;
   /** Captions showing now. */
   captions(): { who: string; text: string }[];
+  /** Every line the game has timed so far on this call, with the call second it started. */
+  lines(): { t: number; text: string }[];
   perf(): { avgMs: number; quality: string | null };
   renderInfo(
     frames?: number,

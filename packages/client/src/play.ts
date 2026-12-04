@@ -37,7 +37,8 @@ import { createInput, type InputPrefs } from './input';
 import { resolveKeys } from './keys';
 import { setListener, sfx } from './audio/sfx';
 import { tickAcoustics } from './audio/acoustics';
-import { say, skipRadio, stopSpeech, type Spoken } from './audio/speech';
+import { cutSpeech, say, sayOnCue, skipRadio, stopSpeech, type Spoken, type Voice } from './audio/speech';
+import type { Channel } from './audio/speechQueue';
 import {
   CAPTION_TAIL,
   clipCaptionSeconds,
@@ -133,6 +134,8 @@ export function createPlay(d: PlayDeps) {
   let seen = 0;
   let helpAutoHide = true;
   let captions: Caption[] = [];
+  /** When each timed line started, in call seconds: every player on a call logs the same list. */
+  const spokenLog: { t: number; text: string }[] = [];
   let damage = 0;
   let flash = 0;
   let testInput: Partial<PlayerInput> = {};
@@ -213,10 +216,8 @@ export function createPlay(d: PlayDeps) {
     switch (e.type) {
       case 'cmd':
       case 'ask':
-        caption(mateName(e).toUpperCase(), e.text, say(e.text, 'officer', false, vol, at));
-        break;
       case 'speak':
-        caption(mateName(e).toUpperCase(), e.text, say(e.text, 'officer', false, vol, at));
+        caption(mateName(e).toUpperCase(), e.text, voiced(e, 'officer', vol, at), 'voice');
         break;
       case 'shot': {
         const gun = d.views.teammates[e.oi ?? 0]?.gun;
@@ -260,16 +261,52 @@ export function createPlay(d: PlayDeps) {
     for (const c of live) c.until = w.t;
   }
 
+  /**
+   * Says a line from the sim. The sim has already decided when it starts and how long it lasts
+   * (`dur`), so it plays now; an event from an older recording without a length takes its turn in
+   * the queue the old way.
+   */
+  const voiced = (
+    e: Extract<SimEvent, { type: 'cmd' | 'ask' | 'speak' | 'radio' }>,
+    voice: Voice,
+    volume = 1,
+    from?: Vec3,
+    urgent = false,
+  ): Promise<Spoken | null> | Spoken => {
+    if (e.dur === undefined) return say(e.text, voice, urgent, volume, from);
+    spokenLog.push({ t: Math.round(e.t * 1000) / 1000, text: e.text });
+    if (spokenLog.length > 400) spokenLog.shift();
+    return sayOnCue(e.text, voice, e.dur, volume, from);
+  };
+  /** The caption of the line being said on each channel, so a cut-off can end it mid-sentence. */
+  const saying: Partial<Record<Channel, { c: Caption; from: number; full: string }>> = {};
+
+  /** Someone cut in: the voice stops and the caption breaks off where the speaker had got to. */
+  function cutOff(w: World, channel: Channel): void {
+    cutSpeech(channel);
+    const s = saying[channel];
+    if (!s || s.c.until <= w.t) return;
+    const words = s.full.split(' ');
+    const part = Math.min(1, (w.t - s.from) / Math.max(0.5, s.c.until - CAPTION_TAIL - s.from));
+    const kept = words.slice(0, Math.max(1, Math.floor(words.length * part)));
+    if (kept.length < words.length) s.c.text = `${kept.join(' ').replace(/[.,!?]+$/, '')}\u2014`;
+    s.c.until = w.t + 0.5;
+    delete saying[channel];
+  }
+
   /** Shows a caption when its line starts playing, for as long as it is spoken; a dropped line shows none. */
-  const caption = (who: string, text: string, queued: Promise<Spoken | null> | Spoken) => {
-    void Promise.resolve(queued).then((spoken) => {
-      if (spoken) showCaption(who, text, spoken);
+  const caption = (who: string, text: string, queued: Promise<Spoken | null> | Spoken, channel?: Channel) => {
+    // A timed line starts this instant: no waiting a turn of the event loop for its caption.
+    if (!(queued instanceof Promise)) return showCaption(who, text, queued, channel);
+    void queued.then((spoken) => {
+      if (spoken) showCaption(who, text, spoken, channel);
     });
   };
-  const showCaption = (who: string, text: string, spoken: Spoken) => {
+  const showCaption = (who: string, text: string, spoken: Spoken, channel?: Channel) => {
     if (!world) return;
     const w = world;
     const c: Caption = { who, text, until: w.t + estimateCaptionSeconds(text) };
+    if (channel) saying[channel] = { c, from: w.t, full: text };
     if (spoken.seconds !== null) c.until = w.t + clipCaptionSeconds(spoken.seconds);
     else if (spoken.ended) {
       const start = w.t;
@@ -299,8 +336,17 @@ export function createPlay(d: PlayDeps) {
     switch (e.type) {
       case 'radio':
         sfx.radio(Math.min(6, e.text.length * 0.06));
-        if (e.from) caption(e.from, e.text, say(e.text, 'civilian', false));
-        else caption('DISPATCH', e.text, say(e.text, 'dispatch', /shots? fired|officer down/i.test(e.text)));
+        if (e.from) caption(e.from, e.text, voiced(e, 'civilian'), 'voice');
+        else
+          caption(
+            'DISPATCH',
+            e.text,
+            voiced(e, 'dispatch', 1, undefined, /shots? fired|officer down/i.test(e.text)),
+            'radio',
+          );
+        break;
+      case 'cutOff':
+        cutOff(w, e.radio ? 'radio' : 'voice');
         break;
       case 'tutorial': {
         const text = fillKeys(e.text, keyMap);
@@ -310,24 +356,32 @@ export function createPlay(d: PlayDeps) {
       }
       case 'cmd':
         // Only the repeated, louder (all-caps) order may cut in on someone else's line.
-        caption('YOU', e.text, say(e.text, 'officer', e.text === e.text.toUpperCase()));
+        caption('YOU', e.text, voiced(e, 'officer', 1, undefined, e.text === e.text.toUpperCase()), 'voice');
         break;
       case 'ask':
-        caption('YOU', e.text, say(e.text, 'officer'));
+        caption('YOU', e.text, voiced(e, 'officer'), 'voice');
         break;
       case 'speak': {
         const civ = e.who === 'civilian' ? w.civilians.find((c) => c.id === e.civ) : undefined;
         const medic = e.who === 'medic' ? w.ems?.medics.find((m) => !m.gone) : undefined;
         const from = e.who === 'driver' ? suspectOf(w, e).pos : (civ?.pos ?? medic?.pos);
-        let spoken: Promise<Spoken | null>;
+        let spoken: Promise<Spoken | null> | Spoken;
+        let voice: Voice;
         if (from) {
           const dd = Math.hypot(from.x - w.officer.pos.x, from.z - w.officer.pos.z);
-          const voice = medic ? 'medic' : civ ? 'civilian' : 'driver';
-          spoken = say(e.text, voice, false, Math.min(1, 6 / Math.max(6, dd)), from);
-        } else
-          spoken = say(e.text, e.who === 'dispatch' ? 'dispatch' : e.who === 'medic' ? 'medic' : 'officer');
+          voice = medic ? 'medic' : civ ? 'civilian' : 'driver';
+          spoken = voiced(e, voice, Math.min(1, 6 / Math.max(6, dd)), from);
+        } else {
+          voice = e.who === 'dispatch' ? 'dispatch' : e.who === 'medic' ? 'medic' : 'officer';
+          spoken = voiced(e, voice);
+        }
         const label = e.si ? suspectOf(w, e).extra?.label : w.incident.roles.driver.label;
-        caption(speakerName(e.who, civ?.name, label), e.text, spoken);
+        caption(
+          speakerName(e.who, civ?.name, label),
+          e.text,
+          spoken,
+          voice === 'dispatch' ? 'radio' : 'voice',
+        );
         break;
       }
       case 'mood':
@@ -499,6 +553,9 @@ export function createPlay(d: PlayDeps) {
       const t = world?.t ?? 0;
       return captions.filter((c) => c.until > t).map((c) => ({ who: c.who, text: c.text }));
     },
+    spokenLines() {
+      return [...spokenLog];
+    },
     /** The key hint on screen and the use target outlined (tests). */
     get hint() {
       return hint;
@@ -525,6 +582,7 @@ export function createPlay(d: PlayDeps) {
       dress(w);
       seen = 0;
       captions = [];
+      spokenLog.length = 0;
       damage = 0;
       flash = 0;
       stepPhase = 0;

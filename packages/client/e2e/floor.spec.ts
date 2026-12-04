@@ -1,0 +1,120 @@
+import { expect, openGame, test } from './fixtures';
+
+/** The parts of the world this test reads and sets. */
+type FW = {
+  t: number;
+  officer: { pos: { x: number; y: number; z: number }; yaw: number };
+  driver: { state: string; exitAt: number; beatAt: number; pos: { x: number; z: number } };
+  events: { t: number; type: string; text?: string; dur?: number; who?: string }[];
+  floor: { freeAt: { talk: number }; waiting: unknown[]; held: Record<string, unknown> };
+};
+
+/**
+ * Who has the floor (plans/10-dialogue-flow.md, step 2): the sim times every line, the sound side
+ * plays it on that cue, and captions follow. A question is on screen, then its answer; nothing
+ * talks over anything; cutting in stops the voice and breaks the caption off with a dash.
+ */
+test('lines take their turns, captions follow them, and cutting in breaks a caption off', async ({
+  page,
+  errors,
+}) => {
+  test.slow();
+  await openGame(page);
+  await page.evaluate(() => window.__ci.start({ seed: 11, driverMode: 'comply' }));
+  await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
+  /** Captions as they stand right after the game has drawn its next frame (it reads new lines then). */
+  const shown = () =>
+    page.evaluate(
+      () =>
+        new Promise<string[]>((done) =>
+          requestAnimationFrame(() => done(window.__ci.captions().map((c) => `${c.who}: ${c.text}`))),
+        ),
+    );
+  // Out of the car, face to face, nobody mid-line; then a question.
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    const w = ci.world() as unknown as FW;
+    w.driver.exitAt = 0;
+    w.driver.beatAt = 9999;
+    for (let i = 0; i < 100 && w.driver.state !== 'standing'; i++) ci.advance(0.1);
+    w.officer.pos = { x: w.driver.pos.x + 2.2, y: 0, z: w.driver.pos.z };
+    const yaw = Math.atan2(-(w.driver.pos.x - w.officer.pos.x), -(w.driver.pos.z - w.officer.pos.z));
+    w.officer.yaw = yaw;
+    ci.input({ yaw, pitch: -0.05 });
+    for (let i = 0; i < 900; i++) {
+      const f = w.floor;
+      if (w.t >= f.freeAt.talk && !f.waiting.length && !Object.keys(f.held).length) break;
+      ci.advance(1 / 30);
+    }
+    (window as unknown as { from: number }).from = w.events.length;
+    ci.input({ yaw, pitch: -0.05, ask: 'name' });
+    ci.advance(1 / 30);
+    ci.input({ yaw, pitch: -0.05 });
+  });
+  const duringQuestion = await shown();
+  // The answer follows; then a long answer, with an order shouted over it a second in.
+  const mid = await page.evaluate(() => {
+    const ci = window.__ci;
+    const w = ci.world() as unknown as FW;
+    const look = { yaw: w.officer.yaw, pitch: -0.05 };
+    const replies = () => w.events.filter((e) => e.type === 'speak' && e.who === 'driver');
+    for (let i = 0; i < 900; i++) {
+      const f = w.floor;
+      if (w.t >= f.freeAt.talk && !f.waiting.length && !Object.keys(f.held).length) break;
+      ci.advance(1 / 30);
+    }
+    const pair = w.events
+      .slice((window as unknown as { from: number }).from)
+      .filter((e) => e.type === 'ask' || (e.type === 'speak' && e.who === 'driver'))
+      .slice(0, 2);
+    const n = replies().length;
+    ci.input({ ...look, ask: 'why' });
+    ci.advance(1 / 30);
+    ci.input(look);
+    for (let i = 0; i < 600 && replies().length === n; i++) ci.advance(1 / 30);
+    const answer = replies().at(-1)!;
+    ci.advance(0.6);
+    return { pair, answer: { text: answer.text!, dur: answer.dur! } };
+  });
+  const before = await shown();
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    const w = ci.world() as unknown as FW;
+    const look = { yaw: w.officer.yaw, pitch: -0.05 };
+    ci.input({ ...look, command: 'hands' });
+    ci.advance(1 / 30);
+    ci.input(look);
+  });
+  const after = await shown();
+  const end = await page.evaluate(() => {
+    const ci = window.__ci;
+    const w = ci.world() as unknown as FW;
+    return {
+      cut: w.events.some((e) => e.type === 'cutOff' && e.who === 'driver'),
+      lines: ci.lines(),
+      events: w.events
+        .filter((e) => ['ask', 'cmd', 'speak', 'radio'].includes(e.type))
+        .map((e) => ({ t: Math.round(e.t * 1000) / 1000, text: e.text! })),
+    };
+  });
+  const said = { duringQuestion, ...mid, before, after, ...end };
+  const text = (c: string) => c.slice(c.indexOf(': ') + 2);
+  // The question is on screen as it is asked, then the answer starts once it is done.
+  expect(said.duringQuestion.at(-1)).toMatch(/^YOU: /);
+  expect(said.pair.map((e) => e.type)).toEqual(['ask', 'speak']);
+  expect(said.pair[1]!.t).toBeGreaterThanOrEqual(said.pair[0]!.t + said.pair[0]!.dur!);
+  // Every line the sim timed was played on its cue: the log is the sim's schedule.
+  expect(said.lines.length).toBeGreaterThan(3);
+  expect(said.lines).toEqual(said.events.slice(0, said.lines.length));
+  expect(said.events.length - said.lines.length).toBeLessThan(3);
+  // The answer was more than a second long, was on screen whole, and broke off when the order came.
+  expect(said.answer.dur).toBeGreaterThan(1.5);
+  expect(said.before.map(text)).toContain(said.answer.text);
+  expect(said.cut).toBe(true);
+  expect(said.after.map(text)).not.toContain(said.answer.text);
+  expect(
+    said.after.map(text).some((t) => t.endsWith('—') && said.answer.text.startsWith(t.slice(0, -1))),
+  ).toBe(true);
+  await page.screenshot({ path: 'test-results/floor-cut-in.png' });
+  expect(errors).toEqual([]);
+});

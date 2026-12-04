@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { IncidentSchema } from '@ci/shared';
 import trafficJson from '../../../content/incidents/traffic-stop.json';
 import { computeReview, createWorld, emptyInput, step, toRecording, type World } from '../src/index';
-import { level, run } from './helpers';
+import { level, heard, run } from './helpers';
 import { quickLines, visibleCues } from '../src/menu';
 
 const traffic = IncidentSchema.parse(trafficJson);
@@ -21,7 +21,7 @@ function face(w: World): void {
 }
 function ask(w: World, id: string): void {
   step(w, { ...emptyInput(w), ask: id });
-  run(w, 1.5);
+  heard(w, 1.5);
 }
 const said = (w: World) =>
   w.events.filter((e) => e.type === 'speak' && e.who === 'driver').map((e) => (e as { text: string }).text);
@@ -147,10 +147,12 @@ describe('asking, lying and getting caught', () => {
     for (let s = 1; s < 200; s++) {
       const w = world(s, 'comply');
       face(w);
-      ask(w, 'name');
+      step(w, { ...emptyInput(w), ask: 'name' });
+      run(w, 0.5);
       if (!w.driver.tell) continue;
       expect(visibleCues(w).some((c) => /hesitates|looks away|fidgeting|over-explaining/.test(c))).toBe(true);
-      run(w, 4);
+      // It lasts through the question and the start of the answer, then goes.
+      run(w, 12);
       expect(w.driver.tell).toBeNull();
       return;
     }

@@ -2,6 +2,7 @@ import type { Story } from './dialogue/story';
 import type { PersonalityState } from './driver/personality';
 import type { TemperState } from './driver/temper';
 import type { TellKind } from './dialogue/talk';
+import type { Floor } from './dialogue/floor';
 import type {
   CommandId,
   Equipment,
@@ -486,6 +487,10 @@ export type World = {
   extras: Driver[];
   /** Whose turn it is: 0 = the main suspect, n = `extras[n - 1]`. Always 0 between ticks. */
   si: number;
+  /** The officer whose turn is being run when events made now are tagged with them (0: none, or the host). */
+  oiTag: number;
+  /** Who is speaking and what is waiting to be said (see dialogue/floor.ts). */
+  floor: Floor;
   groundGun: GroundGun;
   events: SimEvent[];
   mission: Mission;

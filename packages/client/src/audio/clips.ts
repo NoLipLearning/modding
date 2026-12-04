@@ -118,9 +118,11 @@ export function playClip(
   if (audioLog.length > 60) audioLog.shift();
   return {
     seconds: buf.duration,
+    // A quick fade, so a voice that is cut off stops like a person does, not like a switch.
     stop: () => {
       try {
-        src.stop();
+        gain.gain.setTargetAtTime(0, g.ctx.currentTime, 0.025);
+        src.stop(g.ctx.currentTime + 0.12);
       } catch {
         /* already stopped */
       }

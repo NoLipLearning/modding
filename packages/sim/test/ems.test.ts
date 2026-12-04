@@ -4,6 +4,7 @@ import { IncidentSchema, loadLevel, type Intent } from '@ci/shared';
 import { createWorld, emptyInput, issueCommand, step, type World } from '../src/index';
 import { computeReview } from '../src/review';
 import { toRecording } from '../src/recorder';
+import { heard } from './helpers';
 
 /** E.M.S. (src/ems.ts): the ambulance comes, the medics see to the patient, and the review credits it. */
 
@@ -39,6 +40,7 @@ describe('E.M.S.', () => {
   test('the ambulance drives up with its lights on, and the medics take the wounded driver to hospital', () => {
     const w = shotDriver();
     issueCommand(w, 'ems');
+    heard(w, 0, true);
     expect(w.events.some((e) => e.type === 'radio' && /Medic 7 is en route/.test(e.text))).toBe(true);
     expect(runUntil(w, () => w.cars.some((c) => c.ambulance), 50)).toBe(true);
     const amb = w.cars.find((c) => c.ambulance)!;

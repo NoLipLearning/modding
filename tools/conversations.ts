@@ -5,18 +5,16 @@
  * overlapped and what was never heard. A summary counts the overlaps, the lines dropped and the
  * silent gaps over 3 seconds, so the dialogue work has a "before" and an "after".
  *
- * What is heard is worked out by the game's own speech queue (packages/client/src/audio/speechQueue)
- * on the sim's clock, with each recorded clip's real length (ffprobe) and the caption estimate for
- * lines that have no clip.
+ * The sim decides when each line starts and how long it lasts (who has the floor), so the script is
+ * read straight off its events: a line that waited its turn shows when it was asked for and when it
+ * was heard, and a line someone cut in on shows where it stopped.
  *
  *   --out DIR   where to write (default: conversations/)
  */
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { lineKey, type SimEvent, type VoiceId } from '@ci/shared';
 import { createWorld, emptyInput, isAsk, quickLines, step, type DriverMode, type World } from '@ci/sim';
 import { estimateCaptionSeconds } from '../packages/client/src/audio/captionTime';
-import { SpeechQueue, STALE_AFTER, type Job } from '../packages/client/src/audio/speechQueue';
 import { loadContent } from '../packages/server/src/content';
 
 const args = process.argv.slice(2);
@@ -25,26 +23,10 @@ const VOICE_DIR = 'packages/client/public/voice';
 const clips = (
   JSON.parse(readFileSync(`${VOICE_DIR}/index.json`, 'utf8')) as { clips: Record<string, string> }
 ).clips;
-const lengths = new Map<string, number>();
-/** A recorded clip's length in seconds, or null when the line has no clip. */
-function clipSeconds(text: string, voice: VoiceId): number | null {
+/** Whether a line has a recorded clip (without one the browser voice reads it, at an estimated length). */
+function hasClip(text: string, voice: VoiceId): boolean {
   const file = clips[`${voice}/${lineKey(text)}`];
-  if (!file || !existsSync(`${VOICE_DIR}/${file}`)) return null;
-  let s = lengths.get(file);
-  if (s === undefined) {
-    const probe = [
-      '-v',
-      'error',
-      '-show_entries',
-      'format=duration',
-      '-of',
-      'csv=p=0',
-      `${VOICE_DIR}/${file}`,
-    ];
-    s = Number(execFileSync('ffprobe', probe, { encoding: 'utf8' }));
-    lengths.set(file, s);
-  }
-  return s;
+  return !!file && existsSync(`${VOICE_DIR}/${file}`);
 }
 
 /** How fast the bot talks: seconds between its lines. */
@@ -122,6 +104,8 @@ type Line = {
   heardAt: number | null;
   endedAt: number | null;
   cut: boolean;
+  /** A line the player pressed a key for (an order or a question), not one the game added. */
+  pressed: boolean;
   dropped: '' | 'waited too long' | 'replaced by a newer line';
 };
 
@@ -150,7 +134,7 @@ function spoken(
   return { who, voice: voice === 'dispatch' ? 'dispatch' : voice, urgent: false, text: e.text };
 }
 
-async function play(call: Call): Promise<{ call: Call; lines: Line[]; place: string }> {
+function play(call: Call): { call: Call; lines: Line[]; waiting: number; letGo: number; place: string } {
   const { catalog } = loadContent();
   const incident = catalog.incidents.find((i) => i.id === call.incident);
   if (!incident) throw new Error(`no incident ${call.incident}`);
@@ -162,58 +146,40 @@ async function play(call: Call): Promise<{ call: Call; lines: Line[]; place: str
   });
   w.officer.hp = 1e6;
 
-  // The game's speech queue, on the sim's clock.
-  let now = 0;
-  const timers: { at: number; fn: () => void }[] = [];
-  const queue = new SpeechQueue({ now: () => now, after: (s, fn) => void timers.push({ at: now + s, fn }) });
-  const tick = (t: number) => {
-    for (;;) {
-      timers.sort((a, b) => a.at - b.at);
-      if (!timers.length || timers[0]!.at > t) break;
-      const next = timers.shift()!;
-      now = next.at;
-      next.fn();
-    }
-    now = t;
-  };
+  // The sim says when each line starts and how long it lasts (the floor, packages/sim/src/dialogue/
+  // floor.ts); the sound side plays exactly that. So the script is read straight off the events.
   const lines: Line[] = [];
+  const now: { talk: Line | null; radio: Line | null } = { talk: null, radio: null };
   let seen = 0;
   const hear = () => {
     for (; seen < w.events.length; seen++) {
       const e = w.events[seen]!;
+      if (e.type === 'cutOff') {
+        const l = now[e.radio ? 'radio' : 'talk'];
+        if (l && l.endedAt! > e.t) {
+          l.endedAt = e.t;
+          l.cut = true;
+        }
+        continue;
+      }
       const s = spoken(w, e);
-      if (!s) continue;
-      const real = clipSeconds(s.text, s.voice);
+      if (!s || (e.type !== 'radio' && e.type !== 'cmd' && e.type !== 'ask' && e.type !== 'speak')) continue;
+      const dur = e.dur ?? estimateCaptionSeconds(s.text);
       const line: Line = {
-        t: e.t,
+        t: e.t - (e.wait ?? 0),
         who: s.who,
         voice: s.voice,
         text: s.text,
-        clip: real !== null,
-        seconds: real ?? estimateCaptionSeconds(s.text),
-        heardAt: null,
-        endedAt: null,
+        clip: hasClip(s.text, s.voice),
+        seconds: dur,
+        heardAt: e.t,
+        endedAt: e.t + dur,
         cut: false,
+        pressed: e.type === 'cmd' || e.type === 'ask',
         dropped: '',
       };
       lines.push(line);
-      const job: Job = {
-        channel: s.voice === 'dispatch' ? 'radio' : 'voice',
-        // The browser voice has one queue of its own (see speech.ts).
-        ...(real === null ? { lane: 'tts' } : {}),
-        who: s.voice,
-        text: s.text,
-        urgent: s.urgent,
-        play: () => ((line.heardAt = now), { seconds: line.seconds, ended: null }),
-        stop: () => void (line.cut = true),
-        done: () => void (line.endedAt = now),
-      };
-      // A speaker's newer line takes the place of their line still waiting (see SpeechQueue.enqueue).
-      if (job.channel === 'voice')
-        for (const old of lines)
-          if (old !== line && old.voice === line.voice && old.heardAt === null && !old.dropped)
-            old.dropped = now - old.t > STALE_AFTER ? 'waited too long' : 'replaced by a newer line';
-      void queue.enqueue(job);
+      now[s.voice === 'dispatch' || e.type === 'radio' ? 'radio' : 'talk'] = line;
     }
   };
 
@@ -222,7 +188,6 @@ async function play(call: Call): Promise<{ call: Call; lines: Line[]; place: str
   const run = (seconds: number, input: () => object = () => ({})) => {
     for (let i = 0; i < Math.round(seconds * 30); i++) {
       step(w, { ...emptyInput(w), ...face(), ...input() });
-      tick(w.t);
       hear();
     }
   };
@@ -246,10 +211,11 @@ async function play(call: Call): Promise<{ call: Call; lines: Line[]; place: str
     }
     run(1 / 30);
   }
-  // Let whatever is still queued play out, and the queue report what it dropped.
-  for (let i = 0; i < 20 * 30; i++) tick(now + 1 / 30);
-  await new Promise((r) => setImmediate(r));
-  return { call, lines, place: `${incident.title ?? incident.id} · seed ${call.seed}` };
+  // Let whatever is still waiting its turn be said.
+  run(20);
+  const waiting = w.floor.waiting.length;
+  const letGo = w.floor.dropped;
+  return { call, lines, waiting, letGo, place: `${incident.title ?? incident.id} · seed ${call.seed}` };
 }
 
 type Counts = {
@@ -282,12 +248,16 @@ function count(lines: Line[]): Counts & { notes: Map<Line, string[]> } {
   };
   for (const l of lines) {
     if (l.heardAt === null) note(l, `NEVER HEARD (${l.dropped || 'waited too long'})`);
-    else if (l.heardAt - l.t > 1) {
-      c.late++;
-      c.worstLate = Math.max(c.worstLate, l.heardAt - l.t);
-      note(l, `heard ${(l.heardAt - l.t).toFixed(1)} s after the game said it`);
+    else if (l.heardAt - l.t > 0.3) {
+      // An answer waits for its question to finish: that is a turn, not a delay. What a player
+      // feels is how long their own key press takes to be heard.
+      if (l.pressed && l.heardAt - l.t > 3) {
+        c.late++;
+        c.worstLate = Math.max(c.worstLate, l.heardAt - l.t);
+      }
+      note(l, `waited ${(l.heardAt - l.t).toFixed(1)} s for its turn`);
     }
-    if (l.cut) note(l, 'cut off');
+    if (l.cut) note(l, 'cut off (someone cut in)');
   }
   heard.forEach((a, i) => {
     for (const b of heard.slice(i + 1)) {
@@ -313,24 +283,27 @@ const fmt = (n: number | null) => (n === null ? '   -  ' : n.toFixed(1).padStart
 const rows: string[] = [];
 const total: Record<string, number> = {};
 for (const call of CALLS) {
-  const r = await play(call);
+  const r = play(call);
   const c = count(r.lines);
+  // Lines the sim let go because their moment had passed, and any still waiting at the end.
+  c.dropped += r.letGo + r.waiting;
   const out = [
     `# ${call.id}`,
     '',
     `${r.place} · the bot talks ${call.pace.name}${call.temper ? ` · person is ${call.temper}` : ''}`,
     '',
-    '| said | heard | length | who | line | notes |',
+    '| wanted | heard | length | who | line | notes |',
     '|---:|---:|---:|---|---|---|',
     ...r.lines.map(
       (l) =>
         `| ${fmt(l.t)} | ${fmt(l.heardAt)} | ${l.seconds.toFixed(1)}${l.clip ? '' : '~'} | ${l.who} | ${l.text.replace(/\|/g, '/')} | ${(c.notes.get(l) ?? []).join('; ')} |`,
     ),
     '',
-    'Times are call seconds. "said" is when the game made the line, "heard" is when its sound would start.',
+    'Times are call seconds. "wanted" is when the game or the player asked for the line, "heard" is when it starts.',
+    `Never heard counts lines the game let go because their moment had passed (${r.letGo}) and lines still waiting at the end (${r.waiting}); they are not in the table.`,
     'A length marked ~ is an estimate: the line has no recorded clip and would be read by the browser voice.',
     '',
-    `Lines ${c.lines} · no clip ${c.noClip} · never heard ${c.dropped} · cut off ${c.cut} · talking over each other ${c.overlaps} · radio over talk ${c.radioOver} · heard over 1 s late ${c.late} (worst ${c.worstLate.toFixed(1)} s) · silences over 3 s ${c.gaps} (longest ${c.longestGap.toFixed(1)} s)`,
+    `Lines ${c.lines} · no clip ${c.noClip} · let go or still waiting ${c.dropped} · cut in on ${c.cut} · talking over each other ${c.overlaps} · radio over talk ${c.radioOver} · key presses heard over 3 s later ${c.late} (worst ${c.worstLate.toFixed(1)} s) · silences over 3 s ${c.gaps} (longest ${c.longestGap.toFixed(1)} s)`,
     '',
   ];
   writeFileSync(`${outDir}/${call.id}.md`, out.join('\n'));
@@ -353,7 +326,9 @@ writeFileSync(
     '',
     `Ten set calls, ${TALK_SECONDS} seconds of talking each. The bot always says the first line the quick list offers.`,
     '',
-    '| call | lines | no clip | never heard | cut off | talking over | radio over talk | over 1 s late | worst late (s) | silences over 3 s | longest (s) |',
+    '"Let go" are passing remarks that found no gap within a few seconds, and lines that were waiting when an order was shouted. "Cut in on" are lines stopped mid-word by an order or by the player pressing again. Both are the rules working, not accidents. "Talking over" is two people at the scene speaking at once, which should never happen.',
+    '',
+    '| call | lines heard | no clip | let go or still waiting | cut in on | talking over | radio over talk | key press heard over 3 s later | worst (s) | silences over 3 s | longest (s) |',
     '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
     ...rows,
     `| **all ten** | ${t.lines} | ${t.noClip} | ${t.dropped} | ${t.cut} | ${t.overlaps} | ${t.radioOver} | ${t.late} | ${t.worstLate!.toFixed(1)} | ${t.gaps} | ${t.longestGap!.toFixed(1)} |`,

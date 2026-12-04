@@ -2,7 +2,7 @@ import type { Vec3, VoiceId } from '@ci/shared';
 import { getVolumes } from './sfx';
 import { occlusionAt } from './acoustics';
 import { duckRadio, hasClip, playClip, stopClips } from './clips';
-import { SpeechQueue, type Channel, type Spoken } from './speechQueue';
+import { SpeechQueue, VOICE_GAP, type Channel, type Spoken } from './speechQueue';
 
 export type Voice = VoiceId;
 export type { Spoken };
@@ -97,14 +97,81 @@ export function say(
   });
 }
 
+/** The line the game timed that is being said on each channel, so it can be cut off. */
+const onCue: Record<Channel, { stop: () => void; done: () => void; id: number } | null> = {
+  radio: null,
+  voice: null,
+};
+let cueId = 0;
+
+/**
+ * A line the game has timed (the sim decides who has the floor and for how long, the same for every
+ * player): it starts now and lasts `seconds`. Nothing here waits or drops; lines from outside the
+ * sim that use the queue (the tutorial, the video's narrator) wait behind it.
+ */
+export function sayOnCue(text: string, voice: Voice, seconds: number, volume = 1, from?: Vec3): Spoken {
+  const channel: Channel = voice === 'dispatch' ? 'radio' : 'voice';
+  queue.hold(channel, seconds + VOICE_GAP);
+  const id = ++cueId;
+  // Whoever had the channel has finished as far as the game is concerned.
+  onCue[channel]?.done();
+  const occ = from ? occlusionAt(`say:${voice}`, from.x, 1.5, from.z) : null;
+  const vol = occ ? volume * occ.gain : volume;
+  if (voice === 'officer') duckRadio(DUCK);
+  let stop: () => void = () => undefined;
+  const c = playClip(text, voice, vol, occ ? occ.cutoff : undefined);
+  if (c) stop = c.stop;
+  else if (synth) {
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      const v = VOICE[voice];
+      const pick = voices.length ? voices[v.i % voices.length] : undefined;
+      if (pick) u.voice = pick;
+      u.rate = v.rate;
+      u.pitch = v.pitch;
+      u.volume = Math.max(0, Math.min(1, vol * getVolumes().voice));
+      stop = () => synth.cancel();
+      // The browser says one thing at a time, so a line that runs long just pushes the next one back.
+      synth.speak(u);
+    } catch {
+      /* speech unavailable: captions still show */
+    }
+  }
+  let over = false;
+  const done = () => {
+    if (over) return;
+    over = true;
+    if (onCue[channel]?.id === id) onCue[channel] = null;
+    if (voice === 'officer') duckRadio(1);
+  };
+  onCue[channel] = {
+    id,
+    done,
+    stop: () => {
+      stop();
+      done();
+    },
+  };
+  setTimeout(done, seconds * 1000);
+  return { seconds, ended: null };
+}
+
+/** Stops the timed line being said on a channel mid-word (someone cut in). */
+export function cutSpeech(channel: Channel): void {
+  onCue[channel]?.stop();
+}
+
 /** Cuts off the dispatch radio line playing and any waiting behind it; the people at the scene carry on. */
 export function skipRadio(): void {
   queue.clear('radio');
+  cutSpeech('radio');
   duckRadio(1);
 }
 
 export function stopSpeech(): void {
   queue.clear();
+  cutSpeech('radio');
+  cutSpeech('voice');
   stopClips();
   duckRadio(1);
   try {

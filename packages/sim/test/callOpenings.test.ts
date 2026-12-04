@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { dist2d, IncidentSchema, loadLevel } from '@ci/shared';
 import neighborhoodJson from '../../../content/levels/neighborhood.json';
 import { createWorld, emptyInput, step, type World } from '../src/index';
-import { run } from './helpers';
+import { run, heard } from './helpers';
 import { ALL_INCIDENTS } from './content';
 
 /** The bar fight is happening when the officer gets there, and stops when he breaks it up. */
@@ -85,7 +85,7 @@ describe('slumped driver', () => {
     expect(w.driver.slump).toBeNull();
     // Awake: now he answers.
     step(w, { ...emptyInput(w), ask: 'ok' });
-    run(w, 2);
+    heard(w, 2);
     expect(w.events.filter((e) => e.type === 'speak' && e.who === 'driver').length).toBeGreaterThan(1);
   });
 });

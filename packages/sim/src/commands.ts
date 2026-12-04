@@ -22,6 +22,7 @@ import { gainEvidence } from './dialogue/talk';
 import { explainSay, handsOnWheel, personalSay } from './driver/personality';
 import { isStop, runLicense, sobriety, ticket, warn } from './stop';
 import type { World } from './types';
+import { say, officerMayTalk } from './dialogue/floor';
 
 export type CommandInfo = { group: CommandGroup; label: string; text: string };
 
@@ -134,6 +135,9 @@ export function issueCommand(world: World, id: CommandId): void {
   const d = world.driver;
   if (world.t < m.cmdReadyAt || !o.alive) return;
   const info = COMMANDS[id];
+  // A shouted order cuts in on anyone, and a pat-down or a radio call is done now with its line
+  // said when there is room. Conversation waits for the officer's own mouth to be free.
+  if (info.group === 'talk' && !officerMayTalk(world)) return;
   const loud = louderNext(world, id);
   m.cmdReadyAt = world.t + 1.1;
   const said =
@@ -143,7 +147,7 @@ export function issueCommand(world: World, id: CommandId): void {
   // Saying it again right away comes out as a shout.
   const filled = fillText(said, mainSuspectVars(world));
   const text = loud ? filled.toUpperCase() : filled;
-  world.events.push({ t: world.t, type: 'cmd', id, text, group: info.group });
+  say(world, { type: 'cmd', id, text, group: info.group }, { how: info.group === 'order' ? 'cut' : 'wait' });
   if (info.group === 'radio') return radioCall(world, id);
   m.cmdTotal += 1;
   d.lastCmd = world.t;
@@ -399,7 +403,11 @@ function restrain(world: World, id: CommandId): void {
   d.drawAt = 0;
   world.events.push({ t: world.t, type: 'search', found });
   gainEvidence(world, 'search');
-  officerSay(world, found ? "Gun! He's got a gun in his waistband. I've got it." : "He's clear. No weapons.");
+  officerSay(
+    world,
+    found ? "Gun! He's got a gun in his waistband. I've got it." : "He's clear. No weapons.",
+    !!found,
+  );
 }
 
 /** The backup call, naming the place this call is at. */

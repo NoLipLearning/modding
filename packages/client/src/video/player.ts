@@ -192,9 +192,12 @@ export function createVideoPlayer(d: VideoDeps) {
   /** Red edge after the officer is hit, fading over ~1.7 s of video time. */
   const damageAt = () => Math.min(1, Math.max(0, 1 - (t - lastHit) * 0.6));
 
+  /** A caption stays up as long as its line took to say (older recordings have no length: a guess). */
+  const heldFor = (e: { dur?: number }, guess: number) => (e.dur !== undefined ? e.dur + 0.6 : guess);
+
   function applyEvent(e: SimEvent, live: boolean): void {
     if (e.type === 'cmd' || e.type === 'ask')
-      captions.push({ who: officerName(e), text: e.text, until: e.t + 2.6 });
+      captions.push({ who: officerName(e), text: e.text, until: e.t + heldFor(e, 2.6) });
     else if (e.type === 'speak')
       captions.push({
         who:
@@ -204,9 +207,10 @@ export function createVideoPlayer(d: VideoDeps) {
               ? speakerName(e.who, rec?.civilians?.find((c) => c.id === e.civ)?.name)
               : officerName(e),
         text: e.text,
-        until: e.t + 2.6,
+        until: e.t + heldFor(e, 2.6),
       });
-    else if (e.type === 'radio') captions.push({ who: 'DISPATCH', text: e.text, until: e.t + 4.5 });
+    else if (e.type === 'radio')
+      captions.push({ who: 'DISPATCH', text: e.text, until: e.t + heldFor(e, 4.5) });
     if (captions.length > 2) captions.shift();
     if (e.type === 'officerHit' && (e.oi ?? 0) === camIdx) lastHit = e.t;
     if (

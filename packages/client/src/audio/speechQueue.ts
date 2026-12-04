@@ -70,7 +70,16 @@ export class SpeechQueue {
     }
   }
 
-  private lane(job: Job): Lane {
+  /**
+   * Keeps a channel's waiting lines back for `seconds`: something outside the queue (a line the
+   * game itself timed) is speaking there.
+   */
+  hold(channel: Channel, seconds: number): void {
+    const lane = this.lane({ channel });
+    lane.freeAt = Math.max(lane.freeAt, this.clock.now() + seconds);
+  }
+
+  private lane(job: Pick<Job, 'channel' | 'lane'>): Lane {
     const key = job.lane ?? job.channel;
     let l = this.lanes.get(key);
     if (!l) this.lanes.set(key, (l = { queue: [], cur: null, freeAt: 0, wake: false }));

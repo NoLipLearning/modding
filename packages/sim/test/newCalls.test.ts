@@ -105,8 +105,9 @@ describe('four new calls on the neighborhood map', () => {
     let n = 0;
     runUntil(
       w,
-      () => false,
-      30,
+      (x) => x.events.some((e) => e.type === 'beatSkipped'),
+      // He hears each calm word out before deciding anything, so this takes about a minute.
+      70,
       (x) => ({ ...still(x), ...(n++ % 90 === 0 ? { command: 'calm' } : {}) }),
     );
     expect(w.driver.knifeOut).toBe(false);

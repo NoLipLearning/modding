@@ -4,6 +4,7 @@ import { eyeOf } from './player';
 import { bump } from './driver/mood';
 import { driverSay } from './driver/actions';
 import type { DriverState, World } from './types';
+import { say } from './dialogue/floor';
 
 /** Sample spacing, height, how wide the bodycam "sees", how far, and how much of a room must be seen. */
 const GRID = 0.75;
@@ -82,7 +83,7 @@ export function updateRooms(world: World): void {
     if (!loose && roomSeen(st) >= CLEAR_SHARE) {
       st.cleared = true;
       world.events.push({ t: world.t, type: 'roomCleared', id: r.id, name: r.name });
-      world.events.push({ t: world.t, type: 'speak', who: 'officer', text: `${r.name} clear!` });
+      say(world, { type: 'speak', who: 'officer', text: `${r.name} clear!` });
     }
   });
 }

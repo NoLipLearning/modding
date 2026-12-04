@@ -6,7 +6,7 @@ import hoodJson from '../../../content/levels/neighborhood.json';
 import route9Json from '../../../content/levels/route9.json';
 import slumpedJson from '../../../content/incidents/slumped-driver.json';
 import { createWorld, pointAt, type DriverMode, type World } from '../src/index';
-import { run, runUntil } from './helpers';
+import { heard, run, runUntil } from './helpers';
 
 const cat = buildCatalog([route9Json, apartmentJson, houseJson, hoodJson], [slumpedJson]);
 const hood = cat.levels.neighborhood!;
@@ -43,6 +43,7 @@ describe('slumped driver', () => {
     expect(w.driver.aided).toBe(true);
     const outcome = w.mission.objectives[slumped.objectives!.findIndex((o) => o.id === 'outcome')];
     expect(outcome).toBe('done');
+    heard(w, 0, true);
     expect(w.events.some((e) => e.type === 'radio' && /forty-five seconds/.test(e.text))).toBe(true);
   });
 

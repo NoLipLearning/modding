@@ -25,6 +25,7 @@
     "voices": "tsx tools/voices.ts",
     "chaos": "tsx tools/chaos.ts",
     "conversations": "tsx tools/conversations.ts",
+    "line-lengths": "tsx tools/line-lengths.ts",
     "sounds": "node tools/sounds.mjs"
   },
   "devDependencies": {

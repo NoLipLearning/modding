@@ -22,3 +22,12 @@ export function lineKey(text: string): string {
   const slug = n.split(' ').slice(0, 6).join('-').slice(0, 40).replace(/-+$/, '') || 'line';
   return `${slug}-${(h >>> 0).toString(16).padStart(8, '0').slice(0, 6)}`;
 }
+
+/**
+ * How long a line with no recorded clip is taken to last: its words at a talking pace, plus a
+ * breath. The sim schedules by this until the line is voiced and the length table has the real one.
+ */
+export function estimateLineSeconds(text: string): number {
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  return Math.round(Math.max(0.9, words / 2.7 + 0.35) * 100) / 100;
+}

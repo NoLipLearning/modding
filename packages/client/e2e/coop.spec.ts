@@ -132,6 +132,24 @@ test('two players: host a room, join by link, play the same call and see each ot
   expect(await kicked).toBeGreaterThan(0);
   await b.evaluate(() => window.__ci.input({}));
 
+  // Both players hear the same conversation: every line starts at the same call second on both
+  // screens (the sim times the lines; the sound side only plays them).
+  type Lines = { lines(): { t: number; text: string }[] };
+  const heard = (p: Page) => p.evaluate(() => (window.__ci as unknown as Lines).lines());
+  await a.bringToFront();
+  await a.evaluate(() => window.__ci.input({ command: 'hands' }));
+  await poll(async () => (await heard(a)).some((l) => /hands/i.test(l.text))).toBe(true);
+  await a.evaluate(() => window.__ci.input({}));
+  await b.bringToFront();
+  await poll(async () => (await heard(b)).some((l) => /hands/i.test(l.text))).toBe(true);
+  const [la, lb] = [await heard(a), await heard(b)];
+  const n = Math.min(la.length, lb.length);
+  expect(n).toBeGreaterThan(1);
+  for (let i = 0; i < n; i++) {
+    expect(lb[i]!.text).toBe(la[i]!.text);
+    expect(Math.abs(lb[i]!.t - la[i]!.t)).toBeLessThan(0.1);
+  }
+
   // The pause screen shows how the connection is doing, with the server's own numbers.
   await a.bringToFront();
   await a.keyboard.press('Escape');

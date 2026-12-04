@@ -7,6 +7,7 @@ import { findPath } from '../nav';
 import { walkStep } from '../walk';
 import { modStamina } from '../modifiers';
 import type { DriverState, World } from '../types';
+import { say } from '../dialogue/floor';
 
 /** "Walk back" brings him this close to the officer (metres), then he stops. */
 export const WALKBACK_STOP = 2.4;
@@ -27,7 +28,7 @@ export function driverSay(world: World, text: string, force = false): void {
   // Don't queue talk faster than it can be heard: spoken length plus a pause.
   const words = text.split(/\s+/).filter(Boolean).length;
   d.speakAt = world.t + words / 2.6 + world.rng.range(6, 10);
-  world.events.push({ t: world.t, type: 'speak', who: 'driver', text });
+  say(world, { type: 'speak', who: 'driver', text }, { how: force ? 'wait' : 'remark' });
 }
 
 export function startExit(world: World): void {

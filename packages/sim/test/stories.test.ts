@@ -5,7 +5,7 @@ import { createWorld, emptyInput, step, type Driver, type World } from '../src/i
 import { questionsFor, rollStory, storyText } from '../src/dialogue/story';
 import { callOuts } from '../src/dialogue/talk';
 import { quickLines } from '../src/menu';
-import { run } from './helpers';
+import { heard, run } from './helpers';
 import { callLooks } from '../src/looks';
 import { ALL_INCIDENTS } from './content';
 
@@ -102,7 +102,10 @@ describe('witnesses', () => {
     expect(quickLines(w)[0]).toBe('ask:witness');
     step(w, { ...emptyInput(w), yaw: w.officer.yaw, ask: 'witness' });
     expect(quickLines(w)).not.toContain('ask:witness');
-    const said = w.events.filter((e) => e.type === 'speak' && e.who === 'civilian').at(-1) as { civ: string };
+    heard(w);
+    // The next thing said after the question is the bartender's account.
+    const asked = w.events.findIndex((e) => e.type === 'ask' && e.id === 'witness');
+    const said = w.events.slice(asked).find((e) => e.type === 'speak') as { civ: string };
     expect(said.civ).toBe('bartender');
   });
 

@@ -47,15 +47,22 @@ export type TwistId =
  * `si`: which suspect it was about on a call with more than one (1 = the first extra; missing means the main one).
  */
 type E<T extends string, D = object> = { t: number; type: T; oi?: number; si?: number } & D;
+/**
+ * On every spoken line: `dur` is how long it takes to say, in seconds (from the length table), and
+ * `wait` how long it waited for the floor before it could start (left out when it did not wait).
+ */
+type Spoken = { dur?: number; wait?: number };
 
 export type SimEvent =
-  | E<'radio', { text: string; from?: string }>
-  | E<'cmd', { id: CommandId; text: string; group?: CommandGroup }>
+  | E<'radio', { text: string; from?: string } & Spoken>
+  | E<'cmd', { id: CommandId; text: string; group?: CommandGroup } & Spoken>
   | E<'twist', { id: TwistId | 'panic' | 'anger' | 'gag'; text: string }>
   | E<'search', { found: 'gun' | null }>
   | E<'aggression', { reason: string }>
   /** `civ`: which civilian is talking when `who` is 'civilian'. */
-  | E<'speak', { who: Who; text: string; civ?: string }>
+  | E<'speak', { who: Who; text: string; civ?: string } & Spoken>
+  /** The line `who` was saying stopped mid-word: somebody cut in. `radio` when it was a radio line. */
+  | E<'cutOff', { who: Who; civ?: string; radio?: boolean }>
   | E<'exit'>
   | E<'reach'>
   | E<'reveal', { item: 'gun' | 'knife' | 'phone' }>
@@ -141,7 +148,7 @@ export type SimEvent =
   | E<'pullingOver', { id: string }>
   | E<'pulledOver', { id: string }>
   /** The officer asks a story question, calls out a lie ("callout:<fact>") or asks "are you lying?" ("accuse"). */
-  | E<'ask', { id: string; text: string }>
+  | E<'ask', { id: string; text: string } & Spoken>
   /**
    * A person's temperament flipped (calm to nervous, hostile to calm...). `why` is what moved it:
    * a gun in the face, rough handling, talking, or just time.
@@ -179,6 +186,7 @@ export const SIM_EVENT_TYPES = [
   'search',
   'aggression',
   'speak',
+  'cutOff',
   'exit',
   'reach',
   'reveal',

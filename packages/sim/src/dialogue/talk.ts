@@ -15,6 +15,7 @@ import {
   type Story,
   type StoryFact,
 } from './story';
+import { officerMayTalk, say, talkDoneAt } from './floor';
 
 /**
  * Talking with a suspect who has a story (docs/dialogue.md): questions and their answers, the
@@ -65,11 +66,11 @@ export function askQuestion(world: World, id: string): void {
   const q = questionById(world, id);
   if (!story || !q || !TALKABLE.includes(d.state)) return;
   const m = world.mission;
-  if (world.t < m.cmdReadyAt || !world.officer.alive) return;
+  if (world.t < m.cmdReadyAt || !world.officer.alive || !officerMayTalk(world)) return;
   m.cmdReadyAt = world.t + 1.1;
   m.cmdTotal += 1;
   d.lastCmd = world.t;
-  world.events.push({ t: world.t, type: 'ask', id, text: storyText(story, q.text) });
+  say(world, { type: 'ask', id, text: storyText(story, q.text) });
   // Out cold at the wheel: no answer (a sleeper wakes at the sound; an overdose doesn't).
   if (d.slump) return;
   // A sovereign-citizen type won't hand the license over the first time.
@@ -112,7 +113,8 @@ function respond(world: World, answer: string, lie: boolean): void {
     driverSay(world, answer, true);
     return;
   }
-  d.tell = { kind, until: world.t + TELL_S };
+  // The tell shows while the question is asked and through the start of the answer.
+  d.tell = { kind, until: talkDoneAt(world) + TELL_S };
   world.events.push({ t: world.t, type: 'tell', kind });
   if (kind === 'hesitate') {
     const um = withStoryRng(story, (rng) => rng.pick(COMMON.lines.hesitate));
@@ -160,7 +162,7 @@ export function callOut(world: World, factId: string): void {
   if (!ready(world)) return;
   const def = world.incident.story?.facts.find((x) => x.id === f.id);
   const text = storyText(story, def?.callout ?? "That's not what this says. It says {truth}.", f);
-  world.events.push({ t: world.t, type: 'ask', id: `callout:${f.id}`, text });
+  say(world, { type: 'ask', id: `callout:${f.id}`, text });
   caught(world, f, false);
 }
 
@@ -169,7 +171,7 @@ export function accuse(world: World): void {
   const d = world.driver;
   const story = d.story;
   if (!story || !TALKABLE.includes(d.state) || d.slump || !ready(world)) return;
-  world.events.push({ t: world.t, type: 'ask', id: 'accuse', text: COMMON.accuse.text });
+  say(world, { type: 'ask', id: 'accuse', text: COMMON.accuse.text });
   const lie = story.facts.find((f) => f.said && f.lying && !f.caught);
   if (!lie) {
     bump(world, 'anger', 15);
@@ -199,7 +201,7 @@ export function accuse(world: World): void {
 /** One question, call-out or accusation at a time, like any order. */
 function ready(world: World): boolean {
   const m = world.mission;
-  if (world.t < m.cmdReadyAt || !world.officer.alive) return false;
+  if (world.t < m.cmdReadyAt || !world.officer.alive || !officerMayTalk(world)) return false;
   m.cmdReadyAt = world.t + 1.1;
   m.cmdTotal += 1;
   world.driver.lastCmd = world.t;
@@ -275,7 +277,7 @@ export function askWitness(world: World): void {
   const t = commandTarget(world);
   const story = world.driver.story;
   if (t.kind !== 'civilian' || !story || !canAskWitness(world, t.civ) || !ready(world)) return;
-  world.events.push({ t: world.t, type: 'ask', id: 'witness', text: COMMON.witness.text });
+  say(world, { type: 'ask', id: 'witness', text: COMMON.witness.text });
   world.driver.askedQ.push(`witness:${t.civ.id}`);
   const lines = world.incident.story!.witnesses![t.civ.id]!;
   civSay(

@@ -1194,6 +1194,7 @@ export function createApp(screen: HTMLCanvasElement) {
       },
       /** Captions showing now: who is speaking and what (test hook). */
       captions: () => play.liveCaptions(),
+      lines: () => play.spokenLines(),
       /** Which menu screen is up (null while the menu is hidden). */
       menuScreen: () => (menu.visible ? menu.screen : null),
       videoAdvance: (seconds: number) => {
