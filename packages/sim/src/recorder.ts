@@ -101,9 +101,11 @@ export function recordFrame(world: World): void {
             police: c.police,
             ...(c.color !== undefined ? { color: c.color } : {}),
             ...(c.ambulance ? { ambulance: true } : {}),
+            ...(c.flats ? { flats: c.flats } : {}),
           })),
         }
       : {}),
+    ...(world.strips?.length ? { strips: world.strips.map((s) => ({ a: { ...s.a }, b: { ...s.b } })) } : {}),
     ...(world.walkers.length
       ? {
           walkers: world.walkers.map((w) => ({

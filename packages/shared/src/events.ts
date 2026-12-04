@@ -156,6 +156,13 @@ export type SimEvent =
   | E<'violation', { id: string }>
   | E<'pullingOver', { id: string }>
   | E<'pulledOver', { id: string }>
+  /** Spike strips: taken from a car or picked up off the road, put back, and thrown out (`a` to `b`). */
+  | E<'stripTaken', { from: 'car' | 'road'; at?: Vec3 }>
+  | E<'stripStowed'>
+  | E<'stripLaid', { a: Vec3; b: Vec3 }>
+  /** A car rolled over a strip. `tyres`: its flat tyres now, one bit each (FL, FR, RL, RR). */
+  | E<'spiked', { id: string; tyres: number; pos: Vec3; speed: number; police?: boolean }>
+  | E<'tyresFixed', { id: string }>
   /** The officer asks a story question, calls out a lie ("callout:<fact>") or asks "are you lying?" ("accuse"). */
   | E<'ask', { id: string; text: string } & Spoken>
   /**
@@ -277,6 +284,11 @@ export const SIM_EVENT_TYPES = [
   'violation',
   'pullingOver',
   'pulledOver',
+  'stripTaken',
+  'stripStowed',
+  'stripLaid',
+  'spiked',
+  'tyresFixed',
   'ask',
   'react',
   'interrupt',

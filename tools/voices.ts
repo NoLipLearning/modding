@@ -21,6 +21,8 @@ import {
   DOZER_LINES,
   FILL_LINES,
   FIRST_SHIFT_LINE,
+  FIXED_RADIO,
+  FLAT_RADIO,
   createWorld,
   emptyInput,
   step,
@@ -156,6 +158,8 @@ function listLines(): void {
   // 3. A few patrol shifts: offers, acknowledgements and handoffs on the radio.
   // Sgt. Dozer's first-shift lines play in the dispatch voice over the radio.
   for (const t of [FIRST_SHIFT_LINE, ...DOZER_LINES, ...FILL_LINES]) add('dispatch', t);
+  // Fleet services on flat tyres (spike strips).
+  for (const t of [FLAT_RADIO, FIXED_RADIO]) add('dispatch', t);
   const map = levels.get('neighborhood');
   if (map) {
     const callable = incidents.filter((i) => i.site);

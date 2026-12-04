@@ -13,6 +13,7 @@ import { carHint, reachableSeat, useCar } from './vehicle';
 import { DT, type DriverState, type PlayerInput, type World } from './types';
 import { requestEms } from './ems';
 import { secretToUse, useSecret } from './secrets';
+import { spikeHint, useSpikes } from './spikes';
 
 const TAKEDOWN_CHANCE: Partial<Record<DriverState, number>> = {
   hands_up: 0.85,
@@ -123,6 +124,8 @@ function useHintNow(w: World): string | null {
   if (canCuff(w)) return w.officer.cuffProg > 0 ? 'Handcuffing…' : 'Hold F to handcuff';
   if (canSecure(w)) return 'F  Secure weapon';
   if (canTakedown(w)) return 'F  Take down';
+  const spikes = spikeHint(w);
+  if (spikes) return spikes;
   const car = carHint(w);
   if (car) return car;
   const i = w.officer.alive ? nearestDoor(w) : -1;
@@ -153,6 +156,8 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     takedown(world);
   } else if (pressed && !canCuff(world) && secretToUse(world)) {
     useSecret(world, secretToUse(world)!);
+  } else if (pressed && !canCuff(world) && useSpikes(world)) {
+    // Took, threw, picked up or put back a spike strip.
   } else if (pressed && reachableSeat(world)) {
     useCar(world);
   } else if (pressed && !canCuff(world) && nearestDoor(world) >= 0) {

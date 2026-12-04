@@ -6,6 +6,7 @@ import {
   emptyInput,
   isFinished,
   officerName,
+  stripGhost,
   seatOf,
   shiftWorld,
   step,
@@ -584,6 +585,12 @@ export function createPlay(d: PlayDeps) {
       case 'carCrash':
         sfx.kick({ ...w.officer.pos, y: 0.8 });
         break;
+      case 'spiked':
+        sfx.tyre({ ...e.pos, y: 0.3 });
+        break;
+      case 'stripLaid':
+        sfx.strip({ ...e.a, y: 0.1 });
+        break;
       case 'down':
       case 'fall':
       case 'settled':
@@ -750,6 +757,7 @@ export function createPlay(d: PlayDeps) {
       const f = n >= 2 ? frameAt(w.frames, w.frames[n - 2]!.t + k * DT) : w.frames[n - 1];
       if (f) {
         d.views.applyFrame(f);
+        d.views.strips.setGhost(stripGhost(w, net ? net.me : 0));
         const own = net ? ownFrame(f) : f.officer;
         // Other players, and the backup officer once he's on the call.
         if (net || w.officers.length > 1) {

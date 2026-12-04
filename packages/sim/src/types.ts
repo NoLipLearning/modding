@@ -172,6 +172,8 @@ export type Officer = {
   seated?: boolean;
   /** Set on the AI backup officer: what he's doing. No player drives him. */
   ai?: BackupBrain;
+  /** Carrying a spike strip (see `spikes.ts`). */
+  strip?: boolean;
 };
 
 export type DriverState =
@@ -396,7 +398,10 @@ export type Frame = {
     police: boolean;
     color?: number;
     ambulance?: boolean;
+    flats?: number;
   }[];
+  /** Spike strips on the road (missing when there are none). */
+  strips?: { a: { x: number; z: number }; b: { x: number; z: number } }[];
   /** Pedestrians (patrol map only). */
   walkers?: { pos: Vec3; yaw: number; phase: number; down?: boolean }[];
   driver: {
@@ -448,14 +453,24 @@ export type Vehicle = {
   ambulance?: boolean;
   /** Seconds a player has driven it into a wall without getting anywhere (see `unstick`). */
   stuck?: number;
+  /** Flat tyres, one bit each: front left, front right, rear left, rear right (see `spikes.ts`). */
+  flats?: number;
+  /** Seconds a patrol car has been on flats, toward fleet services changing them. */
+  flatT?: number;
+  /** Spike strips still in the car (a patrol car starts with two; missing means untouched). */
+  strips?: number;
 };
+
+/** A spike strip lying on the road, end to end. `by`: the officer who threw it; `t`: when. */
+export type Strip = { a: { x: number; z: number }; b: { x: number; z: number }; by: number; t: number };
 
 /** How an ambient car drives (see `traffic.ts`). */
 export type TrafficAi = {
   route: string;
   /** Index of the route point it is heading for. */
   next: number;
-  mode: 'drive' | 'pullover' | 'stopped';
+  /** `flat`: stopped at the kerb on flat tyres (not a traffic stop). */
+  mode: 'drive' | 'pullover' | 'stopped' | 'flat';
   /** Speeding: an on-view violation you can pull over. */
   violator: boolean;
   /** Seconds a police car with its lights on has been right behind it. */
@@ -501,6 +516,8 @@ export type World = {
   cars: Vehicle[];
   /** Pedestrians on the patrol map (empty on a call). */
   walkers: Walker[];
+  /** Spike strips lying on the road (missing until one is laid). */
+  strips?: Strip[];
   equipment: Equipment;
   /** Driver intent as rolled at creation. */
   intent0: Intent;

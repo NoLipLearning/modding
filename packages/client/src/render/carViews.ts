@@ -98,8 +98,16 @@ export function createCarViews(scene: THREE.Scene) {
       const on = Math.sin(t * 44) > -0.2;
       list.forEach((c, i) => {
         const l = live[i]!;
-        l.view.group.position.set(c.pos.x, 0, c.pos.z);
-        l.view.group.rotation.set(0, c.yaw, 0);
+        // On flat tyres the car sits on its rims, down at whichever corners have gone.
+        const fl = c.flats ?? 0;
+        const bit = (n: number) => (fl >> n) & 1;
+        l.view.group.position.set(c.pos.x, fl ? -0.035 : 0, c.pos.z);
+        l.view.group.rotation.order = 'YXZ';
+        l.view.group.rotation.set(
+          (bit(0) + bit(1) - bit(2) - bit(3)) * 0.012,
+          c.yaw,
+          (bit(1) + bit(3) - bit(0) - bit(2)) * 0.02,
+        );
         const r = c.lights && ph < 0.5 && on ? 1 : 0;
         const b = c.lights && ph >= 0.5 && on ? 1 : 0;
         if (l.red) l.red.intensity = r * 80;

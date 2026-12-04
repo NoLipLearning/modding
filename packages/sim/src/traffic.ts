@@ -139,7 +139,15 @@ export function updateTraffic(world: World): void {
       const rel = cop ? relative(car, cop.pos) : null;
       if (rel && rel.ahead < -3 && rel.ahead > -30 && Math.abs(rel.side) < 4) ai.behindT += DT;
       else ai.behindT = Math.max(0, ai.behindT - DT);
-      if (ai.behindT >= PULLOVER_AFTER) {
+      // On flat tyres it limps to the kerb (see `spikes.ts`); that is not a traffic stop.
+      if (car.flats) {
+        ai.mode = 'pullover';
+        ai.violator = false;
+        const f = fwdOf(car);
+        const r = rightOf(car);
+        const k = 6 + Math.abs(car.speed) * 1.2;
+        ai.stopAt = { x: car.pos.x + f.x * k + r.x * 1.6, z: car.pos.z + f.z * k + r.z * 1.6 };
+      } else if (ai.behindT >= PULLOVER_AFTER) {
         ai.mode = 'pullover';
         ai.violator = false;
         const f = fwdOf(car);
@@ -154,9 +162,9 @@ export function updateTraffic(world: World): void {
       if (left < 2.5 || relative(car, target).ahead < 0) {
         cruise = 0;
         if (Math.abs(car.speed) < 0.3) {
-          ai.mode = 'stopped';
+          ai.mode = car.flats ? 'flat' : 'stopped';
           car.speed = 0;
-          world.events.push({ t: world.t, type: 'pulledOver', id: car.id });
+          if (!car.flats) world.events.push({ t: world.t, type: 'pulledOver', id: car.id });
         }
       }
     } else {

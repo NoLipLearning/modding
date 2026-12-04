@@ -1330,6 +1330,8 @@ export function createApp(screen: HTMLCanvasElement) {
       toMenu,
       /** The key hint on screen, and what the use outline is on (ids), for tests. */
       hint: () => play.hint,
+      /** Spike strips drawn on the road, and whether the carry outline is showing. */
+      strips: () => views.strips.shown(),
       useTarget: () => (play.useTarget ? { kind: play.useTarget.kind, id: play.useTarget.id } : null),
       /** Starts the ride-along tutorial, as the title screen's button does. */
       rideAlong: startRideAlong,

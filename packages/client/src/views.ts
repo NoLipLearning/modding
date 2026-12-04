@@ -7,6 +7,7 @@ import type { NightLook } from './render/style';
 import { createHumanView, type HumanView } from './render/humanView';
 import { createFlashLights, type FlashLights } from './render/lights';
 import { createCarViews } from './render/carViews';
+import { createSpikeStrips, type SpikeStrips } from './render/spikeStrip';
 import { buildGurney } from './render/ambulance';
 import { createRain } from './render/rain';
 import { createCharacterRig, loadCharacterAssets } from './render/character';
@@ -16,6 +17,8 @@ export type WorldViews = {
   /** The level on show; replaced by `setLevel`. */
   readonly level: LevelView;
   readonly scene: THREE.Scene;
+  /** Spike strips on the road and the outline of the one being carried. */
+  readonly strips: SpikeStrips;
   /** Shows another level (no-op when it's already the one on show). People, camera and lights stay. */
   setLevel(level: Level): void;
   /** A modifier's night (Heatwave, Rain Night, Full Moon) for the levels shown from now on; null for the usual one. Rebuilds the level on show. */
@@ -128,6 +131,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     officer.setCharacter(createCharacterRig(officer, assets, { skin: 'light' }, maxAniso));
   });
   const cars = createCarViews(scene);
+  const strips = createSpikeStrips(scene);
   /** Pedestrians on the patrol map, one body per walker (boxes; cheap enough for a dozen). */
   const walkers: HumanView[] = [];
   /** Someone behind the wheel of each traffic car (playtest: the cars drove themselves). */
@@ -185,6 +189,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       return level;
     },
     scene,
+    strips,
     setLevel(next) {
       if (next === levelData) return;
       const shadow = level.shadowMapSize;
@@ -362,6 +367,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         if (g) g.rotation.y = (levelData.doors?.[i]?.rotY ?? 0) + a;
       });
       cars.apply(f.cars, f.t);
+      strips.apply(f.strips);
       const crew = f.ems?.medics ?? [];
       while (medics.length < crew.length) {
         const h = createHumanView(MEDIC_LOOKS[medics.length % MEDIC_LOOKS.length]!, scene);

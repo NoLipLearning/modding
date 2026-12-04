@@ -538,6 +538,20 @@ export const sfx = {
     if (playSample('locked', d, 0.8)) return;
     for (let i = 0; i < 3; i++) noiseHit(d, 0.04, 2400, 1600, 0.25, 'bandpass', 4, i * 0.07);
   },
+  /** A tyre going over a spike strip: the bang, then the air leaving. */
+  tyre(at?: Vec3) {
+    log('tyre');
+    const d = out(at);
+    tone(d, 110, 0.09, 0.9, 'sine', 50);
+    noiseHit(d, 0.06, 3200, 900, 0.8, 'bandpass', 1.5);
+    noiseHit(d, 1.1, 5200, 2600, 0.22, 'highpass', 0.7, 0.05);
+  },
+  /** A spike strip thrown out across the road: steel clattering on tarmac. */
+  strip(at?: Vec3) {
+    log('strip');
+    const d = out(at);
+    for (let i = 0; i < 5; i++) noiseHit(d, 0.05, 4200, 2200, 0.3 - i * 0.04, 'bandpass', 5, i * 0.06);
+  },
   /** A train horn, very close: a loud two-note chord with no train behind it. */
   horn(at?: Vec3) {
     log('horn');

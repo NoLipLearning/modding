@@ -34,6 +34,7 @@ import { pointAt } from './points';
 import { initRooms, updateRooms } from './rooms';
 import { updateCars, updateSeated } from './vehicle';
 import { updateTraffic, updateWalkers } from './traffic';
+import { updateSpikes } from './spikes';
 import { createCivilians, updateCivilians } from './civilians/ai';
 import { updateDoors } from './doors';
 import { backupInput, updateBackupArrival } from './backup';
@@ -552,6 +553,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateTutorial(world, inputs[0]);
   updateTraffic(world);
   updateCars(world);
+  updateSpikes(world);
   updateWalkers(world);
   if (world.opts.patrol) {
     // Nothing to record between calls; keep the last few frames so the view can draw them.
@@ -680,7 +682,8 @@ export function stateHash(world: World): string {
     d.ragdoll ? d.ragdoll.pos[8]! : -1,
     ...world.officers.slice(1).flatMap((x) => [x.pos.x, x.pos.z, x.yaw, x.hp]),
     ...world.extras.flatMap((x) => [x.state, x.pos.x, x.pos.z, x.intent]),
-    ...world.cars.flatMap((c) => [c.pos.x, c.pos.z, c.yaw, c.speed]),
+    ...world.cars.flatMap((c) => [c.pos.x, c.pos.z, c.yaw, c.speed, c.flats ?? 0]),
+    world.strips?.length ?? 0,
   ].map((v) => (typeof v === 'number' ? v.toFixed(4) : v));
   let h = 0x811c9dc5;
   for (const ch of parts.join('|')) {
