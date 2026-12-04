@@ -772,6 +772,8 @@ export function createApp(screen: HTMLCanvasElement) {
   let clipRun: AbortController | null = null;
   /** Tests only: cap the clip's footage to this many seconds. */
   let testClipMax = 0;
+  /** Tests only: the next clips fail to encode. */
+  let testClipFail = false;
   /** The stretch of the call a clip shows: the marked range, or the best moment. */
   function clipRange(rec: Recording, range?: { start: number; end: number }): { start: number; end: number } {
     const moment = range ?? pickBestMoment(rec);
@@ -878,6 +880,7 @@ export function createApp(screen: HTMLCanvasElement) {
     if (!ready) clipPanel.progress(0, cancel);
     try {
       let res: ClipResult;
+      if (testClipFail) throw new Error('forced by a test');
       if (ready) res = ready;
       else if (making) {
         making.onProgress = (p) => clipPanel.progress(p, cancel);
@@ -897,14 +900,41 @@ export function createApp(screen: HTMLCanvasElement) {
           : 'The browser would not start the download. Try again, or allow downloads for this page.',
         ok,
         back,
-        () => void copyText(headlineText(review)),
-        shareSheet(res.blob, name, headlineFor(review).headline),
+        {
+          copy: () => void copyText(headlineText(review)),
+          share: shareSheet(res.blob, name, headlineFor(review).headline),
+        },
       );
       clipRun = null;
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') return back();
       clipRun = null;
-      clipPanel.done(`Could not make the clip: ${e instanceof Error ? e.message : String(e)}`, false, back);
+      // Say so plainly, and offer the moment as a picture instead.
+      const why = e instanceof Error ? e.message : String(e);
+      const still = async () => {
+        try {
+          const png = await video.makeStill((start + end) / 2, format);
+          const pic = `critical-incident-${rec.incidentId}.png`;
+          const ok = downloadBlob(png, pic);
+          clipPanel.done(
+            ok
+              ? `Saved ${pic}: the moment as a picture, headline included.`
+              : 'The browser would not start the download.',
+            ok,
+            back,
+            { copy: () => void copyText(headlineText(review)), title: ok ? 'Picture saved' : 'No picture' },
+          );
+        } catch (e2) {
+          clipPanel.done(
+            `The picture did not work either: ${e2 instanceof Error ? e2.message : String(e2)}`,
+            false,
+            back,
+          );
+        }
+      };
+      clipPanel.done(`The video clip could not be made on this device (${why}).`, false, back, {
+        still: () => void still(),
+      });
     }
   }
   // R on the review or shift report: run it again (Shift+R: the same seed).
@@ -1195,6 +1225,7 @@ export function createApp(screen: HTMLCanvasElement) {
       clips: () => clipStats(),
       /** Test only: cap a share clip's footage to this many seconds (0 = no cap). */
       clipMax: (seconds: number) => (testClipMax = seconds),
+      clipFail: (on: boolean) => (testClipFail = on),
       /** Turns the behind-the-review clip making on (it is off in tests) and starts it now. */
       clipPrep: () => {
         prepOn = true;

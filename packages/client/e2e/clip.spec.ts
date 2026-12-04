@@ -186,3 +186,60 @@ test('pressing Watch while the clip is being made behind the review just plays t
   await expect(page.locator('#review')).toBeHidden();
   expect(errors).toEqual([]);
 });
+
+test('when the video cannot be made it says so and offers the moment as a picture', async ({
+  page,
+  errors,
+}) => {
+  test.slow();
+  await openGame(page, silentSpeech);
+  await armedRun(page);
+  await page.evaluate(() => window.__ci.clipFail(true));
+  await page.getByRole('button', { name: /Share clip/ }).click();
+  const done = page.locator('#clipDone');
+  await expect(done).toHaveAttribute('data-ok', 'false');
+  await expect(done).toContainText('could not be made');
+  const dl = page.waitForEvent('download', { timeout: 60_000 });
+  await page.getByRole('button', { name: 'Save a picture instead' }).click();
+  const file = await dl;
+  expect(file.suggestedFilename()).toMatch(/^critical-incident-.*\.png$/);
+  const bytes = readFileSync((await file.path())!);
+  expect([...bytes.subarray(1, 4)]).toEqual([0x50, 0x4e, 0x47]);
+  expect(bytes.length).toBeGreaterThan(5000);
+  await expect(done).toHaveAttribute('data-ok', 'true');
+  await expect(done).toContainText('Picture saved');
+  if (process.env.CLIP_SHOTS) {
+    const { copyFileSync } = await import('node:fs');
+    copyFileSync((await file.path())!, `${process.env.CLIP_SHOTS}clip-still.png`);
+  }
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.locator('#review')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('five clips in a row keep one clip in memory, not five', async ({ page, errors }) => {
+  test.slow();
+  await openGame(page, silentSpeech);
+  await armedRun(page);
+  await page.evaluate(() => window.__ci.clipMax(0.5));
+  const heap = () =>
+    page.evaluate(
+      () => (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? 0,
+    );
+  let after1 = 0;
+  for (let i = 0; i < 5; i++) {
+    // Switching the shape each time forces a fresh clip (the same one would just be handed over again).
+    await page.locator('#clipFormatBtn').click();
+    const dl = page.waitForEvent('download', { timeout: 120_000 });
+    await page.getByRole('button', { name: /Share clip/ }).click();
+    await dl;
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(page.locator('#review')).toBeVisible();
+    if (i === 0) after1 = await heap();
+  }
+  const after5 = await heap();
+  // Where the browser reports its memory: four more clips cost well under four clips' worth.
+  if (after1) expect(after5 - after1).toBeLessThan(60_000_000);
+  expect(await page.evaluate(() => document.querySelectorAll('a[download]').length)).toBeLessThanOrEqual(5);
+  expect(errors).toEqual([]);
+});

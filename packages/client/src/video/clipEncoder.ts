@@ -18,6 +18,9 @@ function isEmbedded(): boolean {
   }
 }
 
+/** The most a clip may weigh while it is being made (a 30 second clip is about 15 MB). */
+export const CLIP_MAX_BYTES = 48_000_000;
+
 const CODECS = [
   { enc: 'vp09.00.10.08', mkv: 'V_VP9' as const },
   { enc: 'vp8', mkv: 'V_VP8' as const },
@@ -67,16 +70,21 @@ export async function createClipEncoder(canvas: HTMLCanvasElement, fps: number):
       output: (chunk) => {
         const data = new Uint8Array(chunk.byteLength);
         chunk.copyTo(data);
+        bytes += data.byteLength;
         out.push({ data, timeMs: chunk.timestamp / 1000, key: chunk.type === 'key' });
       },
       error: (e) => (error = e),
     });
     encoder.configure(codec.cfg);
     let n = 0;
+    let bytes = 0;
     return {
       kind: 'webcodecs',
       async frame(i) {
         if (error) throw error;
+        // The whole clip sits in memory until it is saved: stop before that gets out of hand.
+        if (bytes > CLIP_MAX_BYTES)
+          throw new Error('The clip got too big for this device. Try a shorter one.');
         const vf = new VideoFrame(canvas, { timestamp: Math.round((i * 1e6) / fps) });
         encoder.encode(vf, { keyFrame: n % 60 === 0 });
         vf.close();

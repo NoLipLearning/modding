@@ -415,6 +415,44 @@ export function createVideoPlayer(d: VideoDeps) {
    * card with the headline and grade. Frames are stamped by their index, so how long it takes to draw
    * never changes the result. Resolves with the file; rejects with an AbortError when cancelled.
    */
+  /**
+   * One frame of the footage as a picture, with the same title and headline bars a vertical clip
+   * has: what the player gets when the video itself could not be made.
+   */
+  async function makeStill(at: number, format: ClipFormat = 'vertical'): Promise<Blob> {
+    if (!rec || !plan || !review) throw new Error('No recording to picture.');
+    const saved = { t, phase, phaseT, paused, wasActive: active };
+    clipMode = true;
+    setSilenced(true);
+    try {
+      seek(Math.max(0, Math.min(at, rec.duration)));
+      render(1 / CLIP_FPS);
+      const vertical = format === 'vertical';
+      const size = vertical ? verticalSize(d.screen.height) : { w: d.screen.width, h: d.screen.height };
+      const out = document.createElement('canvas');
+      out.width = size.w;
+      out.height = size.h;
+      const ctx = out.getContext('2d');
+      if (!ctx) throw new Error('This browser cannot draw the picture.');
+      if (vertical)
+        drawVertical(ctx, d.screen, { title: incident.title, footer: headlineFor(review).headline });
+      else ctx.drawImage(d.screen, 0, 0);
+      const blob = await new Promise<Blob | null>((r) => out.toBlob(r, 'image/png'));
+      if (!blob) throw new Error('This browser could not save the picture.');
+      return blob;
+    } finally {
+      clipMode = false;
+      setSilenced(false);
+      if (saved.wasActive) {
+        if (saved.phase === 'play') seek(saved.t);
+        else {
+          phase = saved.phase;
+          phaseT = saved.phaseT;
+        }
+        paused = saved.paused || saved.phase === 'play';
+      }
+    }
+  }
   /** Counts `start` calls, so a clip in the making can tell a new video began. */
   let runs = 0;
   async function makeClip(range: { start: number; end: number }, o: ClipOptions = {}): Promise<ClipResult> {
@@ -714,6 +752,7 @@ export function createVideoPlayer(d: VideoDeps) {
   return {
     start,
     makeClip,
+    makeStill,
     /** Shows or hides the player's buttons (hidden while a clip renders). */
     chrome: (on: boolean) => (on ? controls.show() : controls.hide()),
     tick,
