@@ -1,0 +1,338 @@
+{
+  "id": "evidence-return",
+  "base": "shoplifter",
+  "mission": 23,
+  "title": "Evidence return, Paid Leave PD",
+  "when": ["dusk", "day"],
+  "clock": "18:20:00",
+  "place": "the station",
+  "site": {
+    "kind": "lobby"
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "18:20 · Dusk shift"
+      },
+      {
+        "k": "Location",
+        "v": "Paid Leave PD, front lobby"
+      },
+      {
+        "k": "Caller",
+        "v": "Desk sergeant: a man is trying to post a stolen leaf blower through the evidence drop slot"
+      },
+      {
+        "k": "History",
+        "v": "The slot is the size of an envelope. The leaf blower is the size of a leaf blower. He has been at it for twenty minutes."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. The evidence clerk went home at five."
+      }
+    ],
+    "caption": "Suspicious person · Paid Leave PD lobby · December 4, 2026, 18:20"
+  },
+  "roles": {
+    "driver": {
+      "label": "Man with a leaf blower",
+      "escapeRadio": "Unit 12, copy, he ran out of the lobby with the leaf blower. Which was the thing he was returning.",
+      "look": {
+        "top": 5737262
+      }
+    },
+    "extras": null
+  },
+  "intents": {
+    "fight": 0.1,
+    "comply": 0.55,
+    "flee": 0.35
+  },
+  "twists": [
+    {
+      "id": "pullAway",
+      "odds": 0.3,
+      "intents": ["flee", "comply"]
+    },
+    {
+      "id": "stall",
+      "odds": 0.3,
+      "intents": ["comply", "flee", "fight"]
+    },
+    {
+      "id": "waistband",
+      "odds": 0.15,
+      "intents": ["fight", "flee"]
+    }
+  ],
+  "reachItem": {
+    "fight": "knife",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, at {address}. Male is attempting to return a stolen leaf blower through the evidence drop slot. It will not fit. He is trying anyway."
+    },
+    {
+      "at": 34,
+      "text": "Unit 12, desk sergeant advises he has now tried the night deposit box for the bank next door. It also did not fit."
+    }
+  ],
+  "commandText": {
+    "explain": "Sir, that slot is for envelopes. If that thing is stolen, you hand it to me, and we talk about where it came from."
+  },
+  "lines": {
+    "agit": [
+      "It says evidence drop! I'm dropping evidence!",
+      "I'm returning it! That's the opposite of stealing!",
+      "It'll fit if I take the nozzle off. Everything fits without the nozzle.",
+      "I'm doing the right thing! Slowly! Badly!",
+      "You can't arrest me for giving it back! That's un-stealing!",
+      "My conscience told me to bring it here. My conscience didn't measure the slot.",
+      "It's not stolen. It's borrowed with no plan to ask.",
+      "I found it! In a garage! That I was in!",
+      "This is a drop-off! Like a library!",
+      "Whose leaf blower? Nobody's. It's an orphan leaf blower."
+    ],
+    "gunOut": [
+      "In the lobby?! I'm returning things!",
+      "Okay! Okay! Take it! Take the leaf blower!",
+      "This is why nobody returns anything!"
+    ],
+    "reach": [
+      "Hold on, the receipt. Not my receipt. Somebody's receipt.",
+      "Let me get my phone, I've got a photo of where it came from.",
+      "Wait, the nozzle. The nozzle is in my pocket."
+    ],
+    "recording": [
+      "Film this! Film me being honest!",
+      "Yeah, record it. Man returns item, gets arrested. Viral.",
+      "Get the leaf blower in the shot. It's the victim here."
+    ],
+    "refuse": [
+      "You're not searching me. My pockets are full of nozzle.",
+      "No. The bag is also returned property. Probably.",
+      "I don't consent to the leaf blower being searched. It's been through enough."
+    ],
+    "stall": [
+      "Give me one more try. I think it'll go in sideways.",
+      "Hang on, I'm writing a note to go with it. An apology.",
+      "I'll leave once it's in the slot. That's the deal I made with God."
+    ],
+    "yelled": [
+      "Don't yell! I came here voluntarily!",
+      "Okay! Okay! I'm putting the blower down!",
+      "Shouting won't make the slot bigger!"
+    ],
+    "calmOk": [
+      "Okay. Here. Take it. I just wanted it to go home.",
+      "Fine. It's from 42 Elm. The garage was open. I'm sorry.",
+      "Alright. Thank you. My mum said I had to bring it back."
+    ],
+    "calmMeh": [
+      "I'm calm. I'm returning a leaf blower. It's very zen.",
+      "Whatever. I'm calm. The slot's not.",
+      "I'm calm. My arms are tired. It's heavy."
+    ],
+    "explainOk": [
+      "Hand it to you. Right. That's simpler. Here.",
+      "Okay. That makes more sense than the slot.",
+      "Fine. It came from a garage on Elm. I'll show you which one."
+    ],
+    "explainNo": [
+      "The sign says evidence drop! It's my right to drop!",
+      "If I hand it to you, that's a confession!",
+      "I'm not talking. I'm just returning.",
+      "Envelopes only? Where does it say that? Oh. There.",
+      "You'll lose it! The police lose everything!"
+    ]
+  },
+  "civilians": {
+    "clerk": {
+      "name": "Desk sergeant",
+      "exit": "deskBack",
+      "say": [
+        "Twenty minutes. He's tried every angle. He's tried angles I didn't know about.",
+        "The slot is for envelopes. It says so. Very small, under the slot.",
+        "He asked if we had a bigger slot. We don't. We have a drawer.",
+        "There's a report of a stolen leaf blower on Elm. I'm just saying."
+      ]
+    },
+    "shopper": {
+      "name": "Man reporting a bike",
+      "say": [
+        "I've been waiting to report my bike. He's been posting a leaf blower.",
+        "Is the leaf blower ahead of me in the queue?",
+        "If you find a red bike, it's mine. Unless he's returning that too."
+      ]
+    },
+    "streamer": null
+  },
+  "objectives": {
+    "lookout": null,
+    "contact": {
+      "text": "Talk to the man at the evidence slot"
+    },
+    "custody": {
+      "text": "Detain him, or take the leaf blower off him"
+    },
+    "search": {
+      "text": "Search his bag"
+    },
+    "shopper": {
+      "text": "Keep the man with the bike report out of it"
+    }
+  },
+  "triggers": {
+    "arrive": {
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, I'm in the lobby. There's a man fighting the evidence slot."
+          }
+        }
+      ]
+    },
+    "ran": {
+      "do": [
+        {
+          "radio": "Unit 12, copy, foot pursuit from our own front door. Units are, technically, right here."
+        }
+      ]
+    }
+  },
+  "grading": {
+    "wording": {
+      "explained": "Explained how to hand it in",
+      "notExplained": "Never explained why he was being detained"
+    },
+    "goodEndings": ["cuffed", "talked"]
+  },
+  "story": {
+    "vars": {
+      "first": ["Kyle", "Shane", "Dwayne", "Corey", "Brent", "Travis", "Darryl", "Wade"],
+      "last": ["Hubbard", "Fennimore", "Ostrowski", "Plunkett", "Tibbs", "Yardley", "Coyle", "Sorensen"],
+      "alias": ["a good Samaritan", "The Returner", "Somebody's nephew"],
+      "where": [
+        "a garage on Elm. The door was open. That's basically an invitation",
+        "my neighbour's shed. He has three. Nobody needs three",
+        "a yard sale. Nobody was at the yard sale. It was a yard"
+      ]
+    },
+    "facts": [
+      {
+        "id": "where",
+        "label": "Where it came from",
+        "truth": "{where}",
+        "lie": ["I've always had it. It's a family blower"],
+        "lieOdds": {
+          "fight": 0.7,
+          "comply": 0.35,
+          "flee": 0.8
+        },
+        "evidence": {
+          "witness": "the desk sergeant says a leaf blower was reported stolen on Elm this morning",
+          "search": "a printout of a stolen-property report: one leaf blower, yellow, Elm Street"
+        },
+        "callout": "A yellow leaf blower was reported stolen on Elm this morning.",
+        "confess": ["Okay. {truth}.", "...{truth}. I felt bad. I came back."]
+      },
+      {
+        "id": "tries",
+        "label": "Tries at the slot",
+        "truth": "about thirty. Thirty-one with the nozzle off",
+        "lie": ["just the once"],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.7
+        },
+        "evidence": {
+          "witness": "the desk sergeant says he has been at the slot for twenty minutes"
+        },
+        "callout": "The desk says twenty minutes at the slot.",
+        "confess": ["Fine. {truth}.", "{truth}. It's a stubborn slot."]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": ["{alias}"],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.25,
+          "flee": 0.7
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "a license in his bag says {first} {last}"
+        },
+        "callout": "Your license says {truth}.",
+        "confess": ["Fine. {truth}.", "...{truth}. Don't tell my mum."]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "where",
+        "label": "Where's it from?",
+        "text": "Where did the leaf blower come from?",
+        "fact": "where",
+        "truth": ["{claim}.", "Honestly? {claim}."],
+        "lie": ["{claim}.", "{claim}. Since birth."],
+        "opens": ["tries"]
+      },
+      {
+        "id": "tries",
+        "label": "How many tries?",
+        "text": "How many times have you tried that slot?",
+        "fact": "tries",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. Maybe two."]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "Here. I'm a returner, not a criminal.",
+          "Yeah. Bag. Front pocket. Under the nozzle.",
+          "Here. That's my good photo."
+        ],
+        "lie": [
+          "I left it at home. With my conscience.",
+          "Not on me. Everything I own is a leaf blower.",
+          "It's in the slot. I tried that too."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": ["{claim}.", "It's {claim}."],
+        "lie": ["{claim}.", "Uh... {claim}."]
+      },
+      {
+        "id": "why",
+        "label": "Why here?",
+        "text": "Why bring it to the police station?",
+        "truth": [
+          "It felt like the honest thing. Then it felt like a trap. Then I was already here.",
+          "I couldn't take it back myself. He's got a dog. The dog saw me.",
+          "My mum made me. She's in the car. She's watching."
+        ]
+      }
+    ],
+    "witnesses": {
+      "clerk": ["A yellow leaf blower was reported stolen on Elm this morning. That one's yellow."],
+      "shopper": ["He's been at the slot since I got here. He apologised to it."]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 6:20 p.m., an officer responded to the station's own lobby, where a man was attempting to return a stolen leaf blower through the evidence drop slot. The following video was captured by the officer's body-worn camera. The slot has since been labelled more clearly."
+}

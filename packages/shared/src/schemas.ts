@@ -309,6 +309,11 @@ export const LevelSchema = z.object({
          * each one, so that room has no solid block, painted door or window; the rest stay solid.
          */
         open: z.array(z.number().int().positive()).optional(),
+        /**
+         * A slice of the building you can walk into, from one world x to another (n/s fronts) or z
+         * (e/w fronts), across its whole depth: a placed interior fills it (the station lobby).
+         */
+        cut: z.tuple([z.number(), z.number()]).optional(),
         /** Where the door is along the front, as a world x (n/s fronts) or z (e/w fronts). Default: the middle. */
         door: z.number().optional(),
         notes: z

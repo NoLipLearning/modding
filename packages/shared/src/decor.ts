@@ -30,14 +30,22 @@ type Building = NonNullable<Level['buildings']>[number];
 type Area = Building['area'];
 
 /**
- * The parts of a shopfront building that are solid: the whole footprint, or, for a motel row with
- * some rooms open (`open`), each run of closed rooms. Rooms run along the front in the same order
+ * The parts of a shopfront building that are solid: the whole footprint; or, for a motel row with
+ * some rooms open (`open`), each run of closed rooms; or the footprint either side of a `cut`. Rooms run along the front in the same order
  * the renderer numbers them, so room 1 is on the front's left as you face the building.
  */
 export function solidParts(b: Building): Area[] {
-  if (!b.open?.length || !b.rooms) return [b.area];
   const a = b.area;
   const alongX = b.facing === 'n' || b.facing === 's';
+  if (b.cut) {
+    const [c0, c1] = [Math.min(...b.cut), Math.max(...b.cut)];
+    const lo = alongX ? a.minX : a.minZ;
+    const hi = alongX ? a.maxX : a.maxZ;
+    const part = (p0: number, p1: number): Area =>
+      alongX ? { ...a, minX: p0, maxX: p1 } : { ...a, minZ: p0, maxZ: p1 };
+    return [...(c0 > lo ? [part(lo, c0)] : []), ...(c1 < hi ? [part(c1, hi)] : [])];
+  }
+  if (!b.open?.length || !b.rooms) return [a];
   const lo = alongX ? a.minX : a.minZ;
   const hi = alongX ? a.maxX : a.maxZ;
   const rw = (hi - lo) / b.rooms;

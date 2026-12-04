@@ -5,6 +5,7 @@ import apartmentJson from '../../../content/levels/apartment.json';
 import houseJson from '../../../content/levels/house.json';
 import donutJson from '../../../content/levels/donut-shop.json';
 import motelJson from '../../../content/levels/motel-room.json';
+import lobbyJson from '../../../content/levels/station-lobby.json';
 import route9Json from '../../../content/levels/route9.json';
 import slumpedJson from '../../../content/incidents/slumped-driver.json';
 import { createWorld, emptyInput, pointAt, step, quickLines, visibleCues, type World } from '../src/index';
@@ -99,7 +100,7 @@ describe('traffic stop: the driver stays seated', () => {
 
 describe('other calls keep the exit timer', () => {
   const cat = buildCatalog(
-    [route9Json, apartmentJson, houseJson, donutJson, motelJson, hoodJson],
+    [route9Json, apartmentJson, houseJson, donutJson, motelJson, lobbyJson, hoodJson],
     [slumpedJson],
   );
   test('a call without staysInCar still has a driver who gets out on his own', () => {

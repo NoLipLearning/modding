@@ -1,0 +1,465 @@
+{
+ "version": 1,
+ "id": "station-lobby",
+ "bounds": {
+  "minX": -9,
+  "maxX": 14,
+  "minZ": -2,
+  "maxZ": 15
+ },
+ "solids": [],
+ "colliders": [],
+ "props": [
+  {
+   "kind": "block",
+   "pos": {
+    "x": 9.9,
+    "y": 1.6,
+    "z": 6.3
+   },
+   "params": {
+    "w": 0.06,
+    "h": 1,
+    "d": 1.7,
+    "color": 12690538,
+    "glow": 15261888,
+    "text": "MOST WANTED\n(by HR)"
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": 5,
+    "y": 2.55,
+    "z": 3.36
+   },
+   "params": {
+    "w": 2.2,
+    "h": 0.3,
+    "d": 0.06,
+    "color": 2375802,
+    "glow": 15790320,
+    "text": "FRONT DESK · TAKE A NUMBER"
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": 8.75,
+    "y": 2.35,
+    "z": 3.33
+   },
+   "params": {
+    "w": 0.7,
+    "h": 0.22,
+    "d": 0.04,
+    "color": 1710882,
+    "glow": 16763904,
+    "text": "STAFF"
+   }
+  }
+ ],
+ "doors": [
+  {
+   "id": "lobbyDoor",
+   "hinge": {
+    "x": 4.5,
+    "y": 0,
+    "z": 8.5
+   },
+   "width": 1.2,
+   "rotY": 0,
+   "openAngle": -1.570796,
+   "kind": "door"
+  },
+  {
+   "id": "staffDoor",
+   "hinge": {
+    "x": 8.3,
+    "y": 0,
+    "z": 3.2
+   },
+   "width": 0.9,
+   "rotY": 0,
+   "openAngle": 1.570796,
+   "kind": "door",
+   "locked": true
+  }
+ ],
+ "points": {
+  "playerStart": {
+   "x": 5,
+   "y": 0,
+   "z": 11.5
+  },
+  "frontStep": {
+   "x": 5.1,
+   "y": 0,
+   "z": 9.6
+  },
+  "suspectStart": {
+   "x": 6.5,
+   "y": 0,
+   "z": 6
+  },
+  "clerkStart": {
+   "x": 4,
+   "y": 0,
+   "z": 1.6
+  },
+  "deskBack": {
+   "x": 8.8,
+   "y": 0,
+   "z": 1
+  },
+  "shopperStart": {
+   "x": 1.5,
+   "y": 0,
+   "z": 4.6
+  },
+  "benchSeat": {
+   "x": 1,
+   "y": 0,
+   "z": 6.6
+  },
+  "storeExit": {
+   "x": 1,
+   "y": 0,
+   "z": 12
+  },
+  "hallExit": {
+   "x": 9,
+   "y": 0,
+   "z": 12
+  },
+  "backYard": {
+   "x": -7,
+   "y": 0,
+   "z": 12
+  },
+  "victimStart": {
+   "x": 2.6,
+   "y": 0,
+   "z": 7.2
+  },
+  "neighborStart": {
+   "x": 4,
+   "y": 0,
+   "z": 1.6
+  },
+  "lookoutStart": {
+   "x": 8.6,
+   "y": 0,
+   "z": 7.4
+  },
+  "menuCam": {
+   "x": 5,
+   "y": 1.65,
+   "z": 10.5
+  },
+  "menuLook": {
+   "x": 5,
+   "y": 1,
+   "z": 4
+  }
+ },
+ "sites": [
+  {
+   "id": "station-lobby",
+   "address": "Paid Leave PD, front lobby",
+   "kinds": [
+    "lobby"
+   ]
+  }
+ ],
+ "env": {
+  "background": "#020307",
+  "fog": {
+   "color": "#05070c",
+   "density": 0.02
+  },
+  "hemi": {
+   "sky": "#1c2230",
+   "ground": "#060606",
+   "intensity": 0.35
+  },
+  "moon": {
+   "color": "#6c7fa8",
+   "intensity": 0.25,
+   "pos": {
+    "x": -30,
+    "y": 40,
+    "z": -20
+   }
+  }
+ },
+ "lights": [
+  {
+   "id": "lobbyLight",
+   "kind": "point",
+   "color": "#e8f0ff",
+   "intensity": 18,
+   "range": 10,
+   "pos": {
+    "x": 5,
+    "y": 5.8,
+    "z": 3
+   }
+  },
+  {
+   "id": "deskLight",
+   "kind": "point",
+   "color": "#fff1d8",
+   "intensity": 10,
+   "range": 6,
+   "pos": {
+    "x": 4,
+    "y": 1.4,
+    "z": 2.8
+   }
+  }
+ ],
+ "ground": "plain",
+ "interior": {
+  "height": 3.2,
+  "ceiling": true,
+  "walls": [
+   {
+    "from": {
+     "x": 0,
+     "z": 8.5
+    },
+    "to": {
+     "x": 10,
+     "z": 8.5
+    },
+    "openings": [
+     {
+      "at": 1,
+      "width": 2.4,
+      "kind": "window",
+      "sill": 0.9,
+      "top": 2.4
+     },
+     {
+      "at": 4.5,
+      "width": 1.2,
+      "kind": "door"
+     },
+     {
+      "at": 7,
+      "width": 2.2,
+      "kind": "window",
+      "sill": 0.9,
+      "top": 2.4
+     }
+    ],
+    "color": 13616816
+   },
+   {
+    "from": {
+     "x": 0,
+     "z": 0
+    },
+    "to": {
+     "x": 0,
+     "z": 8.5
+    },
+    "color": 13616816
+   },
+   {
+    "from": {
+     "x": 10,
+     "z": 0
+    },
+    "to": {
+     "x": 10,
+     "z": 8.5
+    },
+    "color": 13616816
+   },
+   {
+    "from": {
+     "x": 0,
+     "z": 0
+    },
+    "to": {
+     "x": 10,
+     "z": 0
+    },
+    "color": 13616816
+   },
+   {
+    "from": {
+     "x": 0,
+     "z": 3.2
+    },
+    "to": {
+     "x": 10,
+     "z": 3.2
+    },
+    "openings": [
+     {
+      "at": 1,
+      "width": 6.6,
+      "kind": "window",
+      "sill": 1.05,
+      "top": 2.4
+     },
+     {
+      "at": 8.3,
+      "width": 0.9,
+      "kind": "door"
+     }
+    ],
+    "color": 14209224
+   }
+  ],
+  "floors": [
+   {
+    "area": {
+     "minX": 0,
+     "maxX": 10,
+     "minZ": 3.2,
+     "maxZ": 8.5
+    },
+    "kind": "tile",
+    "color": "#c9ccc4"
+   },
+   {
+    "area": {
+     "minX": 0,
+     "maxX": 10,
+     "minZ": 0,
+     "maxZ": 3.2
+    },
+    "kind": "carpet",
+    "color": "#3e4a5a"
+   }
+  ],
+  "rooms": [
+   {
+    "id": "lobby",
+    "name": "Lobby",
+    "areas": [
+     {
+      "minX": 0,
+      "maxX": 10,
+      "minZ": 3.2,
+      "maxZ": 8.5
+     }
+    ]
+   },
+   {
+    "id": "desk",
+    "name": "Front desk",
+    "areas": [
+     {
+      "minX": 0,
+      "maxX": 10,
+      "minZ": 0,
+      "maxZ": 3.2
+     }
+    ]
+   }
+  ],
+  "furniture": [
+   {
+    "kind": "counter",
+    "pos": {
+     "x": 1.6,
+     "y": 0,
+     "z": 2.6
+    }
+   },
+   {
+    "kind": "counter",
+    "pos": {
+     "x": 2.8,
+     "y": 0,
+     "z": 2.6
+    }
+   },
+   {
+    "kind": "counter",
+    "pos": {
+     "x": 4,
+     "y": 0,
+     "z": 2.6
+    }
+   },
+   {
+    "kind": "counter",
+    "pos": {
+     "x": 5.2,
+     "y": 0,
+     "z": 2.6
+    }
+   },
+   {
+    "kind": "counter",
+    "pos": {
+     "x": 6.4,
+     "y": 0,
+     "z": 2.6
+    }
+   },
+   {
+    "kind": "chair",
+    "pos": {
+     "x": 2.8,
+     "y": 0,
+     "z": 1.6
+    },
+    "rotY": 3.141593
+   },
+   {
+    "kind": "shelf",
+    "pos": {
+     "x": 0.4,
+     "y": 0,
+     "z": 1.2
+    },
+    "rotY": 1.570796
+   },
+   {
+    "kind": "sofa",
+    "pos": {
+     "x": 0.55,
+     "y": 0,
+     "z": 5.2
+    },
+    "rotY": 1.570796,
+    "color": "#6a6f7a"
+   },
+   {
+    "kind": "sofa",
+    "pos": {
+     "x": 0.55,
+     "y": 0,
+     "z": 7.2
+    },
+    "rotY": 1.570796,
+    "color": "#6a6f7a"
+   },
+   {
+    "kind": "fridge",
+    "pos": {
+     "x": 9.6,
+     "y": 0,
+     "z": 4.3
+    },
+    "rotY": -1.570796,
+    "color": "#b8322a"
+   },
+   {
+    "kind": "table",
+    "pos": {
+     "x": 1.7,
+     "y": 0,
+     "z": 6.2
+    }
+   }
+  ]
+ }
+}

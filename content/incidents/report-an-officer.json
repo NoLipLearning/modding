@@ -1,0 +1,259 @@
+{
+  "id": "report-an-officer",
+  "base": "domestic-3b",
+  "mission": 22,
+  "title": "I'd like to report an officer, Paid Leave PD",
+  "when": ["day"],
+  "clock": "10:05:00",
+  "level": "neighborhood",
+  "place": "the station",
+  "site": { "kind": "lobby" },
+  "briefing": {
+    "rows": [
+      { "k": "Time", "v": "10:05 · Day shift" },
+      { "k": "Location", "v": "Paid Leave PD, front lobby" },
+      {
+        "k": "Caller",
+        "v": "Desk sergeant: a man in the lobby wants to file a complaint against an officer and will not stop shouting about it"
+      },
+      {
+        "k": "History",
+        "v": "He has the officer's unit number written on his hand. It is your unit number."
+      },
+      { "k": "Units", "v": "You, Unit 12. Backup is in the break room. Backup is always in the break room." }
+    ],
+    "caption": "Disturbance · Paid Leave PD lobby · December 4, 2026, 10:05"
+  },
+  "roles": {
+    "driver": {
+      "label": "Complainant",
+      "fleeTo": "backYard",
+      "escapeRadio": "Unit 12, copy, the complainant left the lobby. He took a complaint form. He took all the complaint forms.",
+      "look": { "top": 11048782 }
+    }
+  },
+  "intents": { "fight": 0.05, "comply": 0.7, "flee": 0.25 },
+  "twists": [
+    { "id": "stall", "odds": 0.35, "intents": ["fight", "comply", "flee"] },
+    { "id": "pullAway", "odds": 0.25, "intents": ["comply", "flee"] }
+  ],
+  "asHappened": { "intent": "comply", "twists": [] },
+  "reachItem": { "fight": "phone", "comply": "phone", "flee": "phone" },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, disturbance in our own lobby. Male wants to report an officer for, quote, attitude. Desk sergeant asks that you deal with it, since you're the officer."
+    },
+    {
+      "at": 35,
+      "text": "Unit 12, desk sergeant advises he has started reading the complaint out loud. It has chapters."
+    }
+  ],
+  "commandText": {
+    "explain": "Sir, I'm the officer you want to report. You can file it with the desk, or you can tell me. Either way, inside voice.",
+    "backup": "Unit 12, requesting backup in the lobby. Of our own station. Yes, really."
+  },
+  "lines": {
+    "agit": [
+      "It's you! You're the one! Unit 12!",
+      "I want your badge number! And your supervisor! And your supervisor's badge number!",
+      "You looked at me in a tone of voice!",
+      "I pay your salary! Some of it! A cent of it!",
+      "I have it on video! It's mostly my thumb, but it's on video!",
+      "You said 'have a nice day' sarcastically!",
+      "I'd like to speak to the person who supervises you being rude!",
+      "This lobby is a public space and I am publicly upset!",
+      "I've been waiting forty minutes! The sign says take a number! There are no numbers!",
+      "You wrote me a warning. A warning! In front of my car!"
+    ],
+    "gunOut": [
+      "In the police station?! In the lobby?!",
+      "Okay! Okay! I'll add this to the complaint! Section four!",
+      "This is exactly what I'm complaining about!"
+    ],
+    "reach": [
+      "Hold on, the complaint. It's in my jacket. All nine pages.",
+      "Let me get my phone. I'm calling the news. The news is my cousin.",
+      "Wait, my pen. I brought my own pen. I don't trust your pens."
+    ],
+    "recording": [
+      "Good, film this! Evidence! For my complaint!",
+      "Yeah, record it. Police brutality of my feelings.",
+      "Make sure you get the badge. Zoom in on the badge."
+    ],
+    "stall": [
+      "I'm not leaving until somebody stamps this.",
+      "Give me a minute, I'm adding a paragraph about this.",
+      "I'll go when I get a reference number. A real one."
+    ],
+    "yelled": [
+      "Don't shout at me! That's going in the complaint!",
+      "Okay! Okay! See? Attitude! That's the attitude!",
+      "Shouting in a police station! At a taxpayer!"
+    ],
+    "calmOk": [
+      "Okay. Okay. Fine. Can I at least leave the form?",
+      "Alright. You're nicer in person. That's going in a different form.",
+      "Fine. I'll go. But I'm giving you two stars. Out of five. Generous."
+    ],
+    "calmMeh": [
+      "I'm calm. I'm documenting calmly.",
+      "Whatever. I'm calm. My complaint isn't.",
+      "I'm calm. I've been calm for nine pages."
+    ],
+    "explainOk": [
+      "Oh. You're the officer. Okay. That's awkward. Hi.",
+      "Fine. I'll leave it with the desk. Can I get a lollipop? The bank does lollipops.",
+      "Alright. I'll file it properly. Do you need help spelling your name?"
+    ],
+    "explainNo": [
+      "I'm not filing it with the desk, the desk is in on it!",
+      "Inside voice? This is my inside voice!",
+      "You can't take a complaint about yourself! That's a conflict of interest!",
+      "I want a different officer! A nicer one! With less face!",
+      "This is a cover-up! It's a lobby-up!"
+    ]
+  },
+  "civilians": {
+    "kara": null,
+    "mom": null,
+    "neighbor": {
+      "name": "Desk sergeant",
+      "start": "clerkStart",
+      "exit": "deskBack",
+      "say": [
+        "He's been here since nine. He's on page six.",
+        "He says you gave him a warning with 'too much eye contact'.",
+        "I gave him a form. He asked for a bigger form.",
+        "I'm behind glass for a reason, officer. This is the reason.",
+        "We don't have a complaints department. We have a drawer."
+      ]
+    }
+  },
+  "objectives": {
+    "victim": null,
+    "clear": null,
+    "contact": { "text": "Talk to the man making the complaint" },
+    "custody": { "text": "Detain him if he won't calm down", "optional": true }
+  },
+  "triggers": {
+    "arrive": {
+      "when": { "after": 2.5 },
+      "do": [
+        { "say": { "who": "officer", "text": "Unit 12, I'm in the lobby. Of the station. Where I work." } }
+      ]
+    }
+  },
+  "grading": {
+    "wording": {
+      "explained": "Explained who you were",
+      "notExplained": "Never told him you were the officer"
+    },
+    "goodEndings": ["talked", "cuffed"]
+  },
+  "story": {
+    "vars": {
+      "first": ["Gordon", "Neil", "Stuart", "Harlan", "Bryce", "Lyle", "Merv", "Ricky"],
+      "last": ["Pettibone", "Ashcroft", "Dunleavy", "Krebs", "Mulvaney", "Thorne", "Vickery", "Ollerton"],
+      "alias": ["a concerned citizen", "Taxpayer Number One", "Anonymous. Write Anonymous."],
+      "what": [
+        "you gave me a warning for parking on the pavement. I was barely on it. My tyres were on it",
+        "you told me to have a nice day. You didn't mean it",
+        "you didn't wave back. I waved. You didn't wave"
+      ]
+    },
+    "facts": [
+      {
+        "id": "what",
+        "label": "The complaint",
+        "truth": "{what}",
+        "lie": ["you were very rude, in general"],
+        "lieOdds": { "fight": 0.6, "comply": 0.3, "flee": 0.7 },
+        "evidence": { "witness": "the desk sergeant says it's about a parking warning" },
+        "callout": "The desk says this is about a parking warning.",
+        "confess": ["Fine. {truth}.", "...Okay. {truth}. It's the principle."]
+      },
+      {
+        "id": "pages",
+        "label": "Pages",
+        "truth": "nine. Ten with the diagram",
+        "lie": ["one page. Short and sweet"],
+        "lieOdds": { "fight": 0.7, "comply": 0.4, "flee": 0.7 },
+        "evidence": {
+          "witness": "the desk sergeant says he is on page six of nine",
+          "search": "a stapled complaint, nine pages and a crayon diagram of a parking space"
+        },
+        "callout": "That's nine pages, sir. And a diagram.",
+        "confess": ["Okay. {truth}.", "{truth}. The diagram is to scale."]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": ["{alias}"],
+        "lieOdds": { "fight": 0.5, "comply": 0.3, "flee": 0.7 },
+        "evidence": { "license": "{first} {last}", "search": "a license in his wallet says {first} {last}" },
+        "callout": "Your license says {truth}.",
+        "confess": ["Fine. {truth}. Put it at the top.", "...{truth}. Spell it right."]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "what",
+        "label": "What happened?",
+        "text": "What is the complaint about, exactly?",
+        "fact": "what",
+        "truth": ["{claim}.", "It's simple. {claim}."],
+        "lie": ["{claim}.", "{claim}. Read the form."],
+        "opens": ["pages"]
+      },
+      {
+        "id": "pages",
+        "label": "How long is it?",
+        "text": "How long is this complaint?",
+        "fact": "pages",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. Front and back."]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Can I see some ID, for the complaint?",
+        "truth": [
+          "Here. Write it down properly.",
+          "Fine. Here. I want a copy.",
+          "Here. Don't look at the photo, it's a bad hair year."
+        ],
+        "lie": [
+          "You don't need my ID. I need YOUR ID.",
+          "It's in the car. Which you warned.",
+          "I'm not showing you anything, you'll complain about it."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name, sir?",
+        "fact": "name",
+        "truth": ["{claim}.", "It's {claim}. With a capital everything."],
+        "lie": ["{claim}.", "Put down... {claim}."]
+      },
+      {
+        "id": "want",
+        "label": "What do you want?",
+        "text": "What would make this right for you?",
+        "truth": [
+          "An apology. In writing. Notarised.",
+          "I want you to wave back. That's all. Just wave back.",
+          "Honestly? I want someone to read the whole thing. Nobody reads the whole thing."
+        ]
+      }
+    ],
+    "witnesses": {
+      "neighbor": ["It's a parking warning, officer. Nine pages about a parking warning."]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 10:05 a.m., an officer was asked to deal with a man in the station lobby who wanted to report an officer. The officer was the officer. The following video was captured by the officer's body-worn camera. The complaint is under review in the drawer."
+}
