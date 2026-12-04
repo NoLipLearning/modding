@@ -84,6 +84,33 @@ describe('town guard rails', () => {
     }
   });
 
+  test('parking lots sit on pavement, clear of roads and buildings', () => {
+    for (const lot of town.lots ?? []) {
+      const a = lot.area;
+      for (const [x, z] of [
+        [a.minX + 0.1, a.minZ + 0.1],
+        [a.maxX - 0.1, a.maxZ - 0.1],
+        [(a.minX + a.maxX) / 2, (a.minZ + a.maxZ) / 2],
+      ] as const)
+        expect(surfaceAt(town, x, z), JSON.stringify(a)).toBe('concrete');
+      const blocked = town.solids.filter((s) => overlap(s, a) && (s.maxX - s.minX) * (s.maxZ - s.minZ) > 1);
+      expect(blocked, JSON.stringify(a)).toEqual([]);
+    }
+  });
+
+  test('the town has a reason to stop on every side, and nothing solid past its bounds', () => {
+    const kinds = new Set((town.edges ?? []).map((e) => e.kind));
+    for (const k of ['water', 'rail', 'ridge', 'boardwalk', 'barricade'] as const)
+      expect(kinds.has(k), k).toBe(true);
+    const b = town.bounds;
+    const out = town.solids.filter(
+      (s) => s.minX >= b.maxX || s.maxX <= b.minX || s.minZ >= b.maxZ || s.maxZ <= b.minZ,
+    );
+    expect(out).toEqual([]);
+    // The boardwalk rail keeps people out of the water, except onto the pier.
+    expect(town.solids.some((s) => s.minX < 97 && s.maxX > 97 && s.minZ < -50 && s.maxZ > -10)).toBe(true);
+  });
+
   test('walkers walk on pavement and traffic drives on roads', () => {
     for (const w of town.walks ?? [])
       for (const p of w.points) expect(surfaceAt(town, p.x, p.z), `${w.id} ${p.x},${p.z}`).not.toBe('grass');
@@ -96,5 +123,46 @@ describe('town guard rails', () => {
     expect(JSON.stringify(again)).toBe(JSON.stringify(town));
     const raw = Object.fromEntries(files('levels').map((f) => [loadLevel(f).id, loadLevel(f)]));
     expect(JSON.stringify(decorateLevel(placeBuildings(raw.neighborhood!, raw)))).toBe(JSON.stringify(town));
+  });
+
+  test('every place the radio names has its name on a sign or a street blade in town', () => {
+    const norm = (t: string) =>
+      t
+        .toUpperCase()
+        .replace(/\bSTREET\b/g, 'ST')
+        .replace(/\bAVENUE\b/g, 'AVE');
+    const shown = [
+      ...town.props.map((p) => String((p.params as { text?: unknown } | undefined)?.text ?? '')),
+      ...town.props.flatMap((p) => ((p.params as { names?: string[] } | undefined)?.names ?? []) as string[]),
+      ...(town.surfaces ?? []).map((s) => s.name ?? ''),
+    ]
+      .map(norm)
+      .join('\n');
+    const spoken = norm(
+      [
+        ...catalog.incidents.filter((i) => i.level === 'neighborhood').map((i) => JSON.stringify(i)),
+        ...(town.sites ?? []).map((s) => s.address ?? ''),
+      ].join('\n'),
+    );
+    const places = [
+      'Main St',
+      'Oak St',
+      'Alder St',
+      'Alder Court',
+      'Park Lane',
+      'Millbrook Park',
+      'Harbor Plaza',
+      'The Anchor',
+      'Quik Fuel',
+      'Birch Ave',
+      'Birch Flats',
+      'Cedar St',
+      '5th St',
+      'Elm St',
+    ];
+    const missing = places.map(norm).filter((p) => spoken.includes(p) && !shown.includes(p));
+    expect(missing).toEqual([]);
+    // No real fuel brand on the radio or on a sign.
+    expect(spoken.includes('SHELL STATION')).toBe(false);
   });
 });

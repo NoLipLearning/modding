@@ -295,6 +295,120 @@
    "maxX": 6.15,
    "minZ": -62.4,
    "maxZ": -57.6
+  },
+  {
+   "minX": -9.74,
+   "maxX": -9.46,
+   "minZ": -8.54,
+   "maxZ": -8.26
+  },
+  {
+   "minX": -30.64,
+   "maxX": -30.36,
+   "minZ": 8.26,
+   "maxZ": 8.54
+  },
+  {
+   "minX": -26.64,
+   "maxX": -26.36,
+   "minZ": 8.26,
+   "maxZ": 8.54
+  },
+  {
+   "minX": -30.64,
+   "maxX": -30.36,
+   "minZ": 52.46,
+   "maxZ": 52.74
+  },
+  {
+   "minX": -26.64,
+   "maxX": -26.36,
+   "minZ": 52.46,
+   "maxZ": 52.74
+  },
+  {
+   "minX": 96.9,
+   "maxX": 97.1,
+   "minZ": -98,
+   "maxZ": -2.1
+  },
+  {
+   "minX": 96.9,
+   "maxX": 97.1,
+   "minZ": 2.1,
+   "maxZ": 108
+  },
+  {
+   "minX": 97,
+   "maxX": 100,
+   "minZ": -1.95,
+   "maxZ": -1.65
+  },
+  {
+   "minX": 97,
+   "maxX": 100,
+   "minZ": 1.65,
+   "maxZ": 1.95
+  },
+  {
+   "minX": -91.1,
+   "maxX": -90.9,
+   "minZ": -98,
+   "maxZ": -87
+  },
+  {
+   "minX": -91.1,
+   "maxX": -90.9,
+   "minZ": -73,
+   "maxZ": -7.5
+  },
+  {
+   "minX": -91.1,
+   "maxX": -90.9,
+   "minZ": 7.5,
+   "maxZ": 53
+  },
+  {
+   "minX": -91.1,
+   "maxX": -90.9,
+   "minZ": 68,
+   "maxZ": 108
+  },
+  {
+   "minX": -97.4,
+   "maxX": -93.6,
+   "minZ": 10,
+   "maxZ": 21.5
+  },
+  {
+   "minX": -97.4,
+   "maxX": -93.6,
+   "minZ": 22.5,
+   "maxZ": 34
+  },
+  {
+   "minX": 93.85,
+   "maxX": 94.15,
+   "minZ": -57.35,
+   "maxZ": -57.05
+  },
+  {
+   "minX": 93.85,
+   "maxX": 94.15,
+   "minZ": -52.95,
+   "maxZ": -52.65
+  },
+  {
+   "minX": 93.85,
+   "maxX": 94.15,
+   "minZ": 57.65,
+   "maxZ": 57.95
+  },
+  {
+   "minX": 93.85,
+   "maxX": 94.15,
+   "minZ": 62.05,
+   "maxZ": 62.35
   }
  ],
  "colliders": [
@@ -341,7 +455,7 @@
    "center": {
     "x": -7.4,
     "y": 3.5,
-    "z": -9.0
+    "z": -9
    },
    "half": {
     "x": 0.12,
@@ -367,7 +481,7 @@
    "center": {
     "x": -7.4,
     "y": 3.5,
-    "z": 69.0
+    "z": 69
    },
    "half": {
     "x": 0.12,
@@ -921,6 +1035,201 @@
     "z": 2.36
    },
    "tag": "car"
+  },
+  {
+   "center": {
+    "x": -9.6,
+    "y": 4.1,
+    "z": -8.4
+   },
+   "half": {
+    "x": 0.14,
+    "y": 4.1,
+    "z": 0.14
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": -30.5,
+    "y": 1.55,
+    "z": 8.4
+   },
+   "half": {
+    "x": 0.14,
+    "y": 1.55,
+    "z": 0.14
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": -26.5,
+    "y": 1.55,
+    "z": 8.4
+   },
+   "half": {
+    "x": 0.14,
+    "y": 1.55,
+    "z": 0.14
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": -30.5,
+    "y": 1.55,
+    "z": 52.6
+   },
+   "half": {
+    "x": 0.14,
+    "y": 1.55,
+    "z": 0.14
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": -26.5,
+    "y": 1.55,
+    "z": 52.6
+   },
+   "half": {
+    "x": 0.14,
+    "y": 1.55,
+    "z": 0.14
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 97,
+    "y": 0.6,
+    "z": -50.05
+   },
+   "half": {
+    "x": 0.1,
+    "y": 0.6,
+    "z": 47.95
+   },
+   "tag": "rail"
+  },
+  {
+   "center": {
+    "x": 97,
+    "y": 0.6,
+    "z": 55.05
+   },
+   "half": {
+    "x": 0.1,
+    "y": 0.6,
+    "z": 52.95
+   },
+   "tag": "rail"
+  },
+  {
+   "center": {
+    "x": 98.5,
+    "y": 0.6,
+    "z": -1.8
+   },
+   "half": {
+    "x": 1.5,
+    "y": 0.6,
+    "z": 0.15
+   },
+   "tag": "rail"
+  },
+  {
+   "center": {
+    "x": 98.5,
+    "y": 0.6,
+    "z": 1.8
+   },
+   "half": {
+    "x": 1.5,
+    "y": 0.6,
+    "z": 0.15
+   },
+   "tag": "rail"
+  },
+  {
+   "center": {
+    "x": -95.5,
+    "y": 1.9,
+    "z": 15.75
+   },
+   "half": {
+    "x": 1.9,
+    "y": 1.9,
+    "z": 5.75
+   },
+   "tag": "wagon"
+  },
+  {
+   "center": {
+    "x": -95.5,
+    "y": 1.9,
+    "z": 28.25
+   },
+   "half": {
+    "x": 1.9,
+    "y": 1.9,
+    "z": 5.75
+   },
+   "tag": "wagon"
+  },
+  {
+   "center": {
+    "x": 94,
+    "y": 2.1,
+    "z": -57.2
+   },
+   "half": {
+    "x": 0.15,
+    "y": 2.1,
+    "z": 0.15
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 94,
+    "y": 2.1,
+    "z": -52.8
+   },
+   "half": {
+    "x": 0.15,
+    "y": 2.1,
+    "z": 0.15
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 94,
+    "y": 2.1,
+    "z": 57.8
+   },
+   "half": {
+    "x": 0.15,
+    "y": 2.1,
+    "z": 0.15
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 94,
+    "y": 2.1,
+    "z": 62.2
+   },
+   "half": {
+    "x": 0.15,
+    "y": 2.1,
+    "z": 0.15
+   },
+   "tag": "pole"
   }
  ],
  "props": [
@@ -962,7 +1271,7 @@
    "pos": {
     "x": -7.4,
     "y": 0,
-    "z": -9.0
+    "z": -9
    },
    "params": {
     "dir": 1
@@ -984,7 +1293,7 @@
    "pos": {
     "x": -7.4,
     "y": 0,
-    "z": 69.0
+    "z": 69
    },
    "params": {
     "dir": 1
@@ -1420,7 +1729,7 @@
     "d": 15.2,
     "color": 2105376,
     "glow": 12591136,
-    "text": "GAS 'N' GUILT"
+    "text": "QUIK FUEL"
    }
   },
   {
@@ -1478,7 +1787,7 @@
     "d": 4,
     "color": 2105376,
     "glow": 4243552,
-    "text": "MINI MART\nOPEN 24/7-ISH"
+    "text": "MINI MART\nGas 'n' Guilt"
    }
   },
   {
@@ -1800,7 +2109,7 @@
    },
    "params": {
     "w": 0.22,
-    "h": 4.4,
+    "h": 8.6,
     "d": 0.22,
     "color": 6974066
    }
@@ -1809,16 +2118,399 @@
    "kind": "block",
    "pos": {
     "x": 10.6,
-    "y": 4.4,
+    "y": 7,
     "z": -10.8
    },
    "params": {
     "w": 0.3,
-    "h": 1.7,
+    "h": 1.5,
     "d": 3.4,
     "color": 1710626,
     "glow": 16724016,
-    "text": "GAS 'N' GUILT\nREG $4.99"
+    "text": "QUIK FUEL"
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": 10.6,
+    "y": 5.95,
+    "z": -10.8
+   },
+   "params": {
+    "w": 0.3,
+    "h": 0.95,
+    "d": 3.4,
+    "color": 1710626,
+    "glow": 16765514,
+    "text": "REG 4.99"
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": 10.6,
+    "y": 4.95,
+    "z": -10.8
+   },
+   "params": {
+    "w": 0.3,
+    "h": 0.95,
+    "d": 3.4,
+    "color": 1710626,
+    "glow": 16765514,
+    "text": "PLUS 5.49"
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": 10.6,
+    "y": 3.95,
+    "z": -10.8
+   },
+   "params": {
+    "w": 0.3,
+    "h": 0.95,
+    "d": 3.4,
+    "color": 1710626,
+    "glow": 16751152,
+    "text": "REGRET 6.99"
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": -9.6,
+    "y": 0,
+    "z": -8.4
+   },
+   "params": {
+    "w": 0.24,
+    "h": 8.2,
+    "d": 0.24,
+    "color": 6974066
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": -9.6,
+    "y": 6.6,
+    "z": -8.4
+   },
+   "params": {
+    "w": 0.3,
+    "h": 1.4,
+    "d": 3.6,
+    "color": 1710626,
+    "glow": 7000319,
+    "text": "HARBOR PLAZA"
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": -9.6,
+    "y": 5.55,
+    "z": -8.4
+   },
+   "params": {
+    "w": 0.3,
+    "h": 0.95,
+    "d": 3.6,
+    "color": 1710626,
+    "glow": 16756848,
+    "text": "THE ANCHOR"
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": -9.6,
+    "y": 4.55,
+    "z": -8.4
+   },
+   "params": {
+    "w": 0.3,
+    "h": 0.95,
+    "d": 3.6,
+    "color": 1710626,
+    "glow": 9089279,
+    "text": "SPIN CYCLE LAUNDRY"
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": -9.6,
+    "y": 3.55,
+    "z": -8.4
+   },
+   "params": {
+    "w": 0.3,
+    "h": 0.95,
+    "d": 3.6,
+    "color": 1710626,
+    "glow": 14729280,
+    "text": "LIQUOR · LOTTO · BAIL BONDS"
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": -30.5,
+    "y": 0,
+    "z": 8.4
+   },
+   "params": {
+    "w": 0.24,
+    "h": 3.1,
+    "d": 0.24,
+    "color": 3104058
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": -26.5,
+    "y": 0,
+    "z": 8.4
+   },
+   "params": {
+    "w": 0.24,
+    "h": 3.1,
+    "d": 0.24,
+    "color": 3104058
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": -28.5,
+    "y": 2.4,
+    "z": 8.4
+   },
+   "params": {
+    "w": 4.4,
+    "h": 0.7,
+    "d": 0.16,
+    "color": 1976864,
+    "glow": 10145914,
+    "text": "MILLBROOK PARK"
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": -30.5,
+    "y": 0,
+    "z": 52.6
+   },
+   "params": {
+    "w": 0.24,
+    "h": 3.1,
+    "d": 0.24,
+    "color": 3104058
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": -26.5,
+    "y": 0,
+    "z": 52.6
+   },
+   "params": {
+    "w": 0.24,
+    "h": 3.1,
+    "d": 0.24,
+    "color": 3104058
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": -28.5,
+    "y": 2.4,
+    "z": 52.6
+   },
+   "params": {
+    "w": 4.4,
+    "h": 0.7,
+    "d": 0.16,
+    "color": 1976864,
+    "glow": 10145914,
+    "text": "MILLBROOK PARK"
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": 22.5,
+    "y": 2.3,
+    "z": 9.65
+   },
+   "params": {
+    "w": 3.4,
+    "h": 0.6,
+    "d": 0.1,
+    "color": 1710626,
+    "glow": 16767136,
+    "text": "ALDER COURT · 12"
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": 22.5,
+    "y": 2.3,
+    "z": 29.65
+   },
+   "params": {
+    "w": 3,
+    "h": 0.6,
+    "d": 0.1,
+    "color": 1710626,
+    "glow": 16767136,
+    "text": "310 MAIN ST"
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": -37.5,
+    "y": 2.3,
+    "z": 9.65
+   },
+   "params": {
+    "w": 3.4,
+    "h": 0.6,
+    "d": 0.1,
+    "color": 1710626,
+    "glow": 16767136,
+    "text": "BIRCH FLATS · 58"
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": -31.42,
+    "y": 2.1,
+    "z": 46.6
+   },
+   "params": {
+    "w": 0.08,
+    "h": 0.4,
+    "d": 1.8,
+    "color": 1710626,
+    "glow": 16769200,
+    "text": "1180 PARK LANE"
+   }
+  },
+  {
+   "kind": "decor",
+   "pos": {
+    "x": -7.7,
+    "y": 0,
+    "z": -6.2
+   },
+   "rotY": 0,
+   "params": {
+    "type": "sign",
+    "sign": "name",
+    "names": [
+     "Main St",
+     "Oak St"
+    ]
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": 94,
+    "y": 0,
+    "z": -57.2
+   },
+   "params": {
+    "w": 0.25,
+    "h": 4.2,
+    "d": 0.25,
+    "color": 2764083
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": 94,
+    "y": 0,
+    "z": -52.8
+   },
+   "params": {
+    "w": 0.25,
+    "h": 4.2,
+    "d": 0.25,
+    "color": 2764083
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": 94,
+    "y": 3.4,
+    "z": -55
+   },
+   "params": {
+    "w": 0.3,
+    "h": 2.4,
+    "d": 6.4,
+    "color": 1710882,
+    "glow": 16769696,
+    "text": "ALIBI INN\nWe don't ask. You don't tell."
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": 94,
+    "y": 0,
+    "z": 57.8
+   },
+   "params": {
+    "w": 0.25,
+    "h": 4.2,
+    "d": 0.25,
+    "color": 2764083
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": 94,
+    "y": 0,
+    "z": 62.2
+   },
+   "params": {
+    "w": 0.25,
+    "h": 4.2,
+    "d": 0.25,
+    "color": 2764083
+   }
+  },
+  {
+   "kind": "block",
+   "pos": {
+    "x": 94,
+    "y": 3.4,
+    "z": 60
+   },
+   "params": {
+    "w": 0.3,
+    "h": 2.4,
+    "d": 6.4,
+    "color": 1710882,
+    "glow": 16769696,
+    "text": "PAID LEAVE PD\nNow hiring. Now firing."
    }
   }
  ],
@@ -1848,7 +2540,7 @@
  "sites": [
   {
    "id": "gas-station",
-   "address": "Shell Station, 4100 Main St",
+   "address": "Quik Fuel, 4100 Main St",
    "kinds": [
     "store",
     "gasStation"
@@ -2794,6 +3486,24 @@
  },
  "surfaces": [
   {
+   "kind": "wood",
+   "area": {
+    "minX": 97,
+    "maxX": 100,
+    "minZ": -2,
+    "maxZ": 2
+   }
+  },
+  {
+   "kind": "wood",
+   "area": {
+    "minX": 90.5,
+    "maxX": 97,
+    "minZ": -98,
+    "maxZ": 108
+   }
+  },
+  {
    "kind": "road",
    "area": {
     "minX": -6,
@@ -2826,8 +3536,18 @@
   {
    "kind": "road",
    "area": {
+    "minX": 0,
+    "maxX": 90.5,
+    "minZ": -4.5,
+    "maxZ": 4.5
+   },
+   "name": "Alder St"
+  },
+  {
+   "kind": "road",
+   "area": {
     "minX": -110,
-    "maxX": 110,
+    "maxX": 0,
     "minZ": -4.5,
     "maxZ": 4.5
    },
@@ -2837,7 +3557,7 @@
    "kind": "road",
    "area": {
     "minX": -110,
-    "maxX": 110,
+    "maxX": 90.5,
     "minZ": 56,
     "maxZ": 65
    },
@@ -2847,7 +3567,7 @@
    "kind": "road",
    "area": {
     "minX": -110,
-    "maxX": 110,
+    "maxX": 90.5,
     "minZ": -84,
     "maxZ": -76
    },
@@ -2911,7 +3631,7 @@
    "kind": "concrete",
    "area": {
     "minX": -110,
-    "maxX": 110,
+    "maxX": 90.5,
     "minZ": -7,
     "maxZ": -4.5
    }
@@ -2920,7 +3640,7 @@
    "kind": "concrete",
    "area": {
     "minX": -110,
-    "maxX": 110,
+    "maxX": 90.5,
     "minZ": 4.5,
     "maxZ": 7
    }
@@ -2929,7 +3649,7 @@
    "kind": "concrete",
    "area": {
     "minX": -110,
-    "maxX": 110,
+    "maxX": 90.5,
     "minZ": 53.5,
     "maxZ": 56
    }
@@ -2938,7 +3658,7 @@
    "kind": "concrete",
    "area": {
     "minX": -110,
-    "maxX": 110,
+    "maxX": 90.5,
     "minZ": 65,
     "maxZ": 67.5
    }
@@ -2947,7 +3667,7 @@
    "kind": "concrete",
    "area": {
     "minX": -110,
-    "maxX": 110,
+    "maxX": 90.5,
     "minZ": -86.5,
     "maxZ": -84
    }
@@ -2956,7 +3676,7 @@
    "kind": "concrete",
    "area": {
     "minX": -110,
-    "maxX": 110,
+    "maxX": 90.5,
     "minZ": -76,
     "maxZ": -73.5
    }
@@ -3688,6 +4408,178 @@
      "z": 52
     }
    ]
+  }
+ ],
+ "lots": [
+  {
+   "area": {
+    "minX": -15,
+    "maxX": -8.5,
+    "minZ": -36,
+    "maxZ": -9
+   },
+   "kind": "parking",
+   "facing": "w"
+  },
+  {
+   "area": {
+    "minX": 9,
+    "maxX": 24.5,
+    "minZ": -36,
+    "maxZ": -32
+   },
+   "kind": "parking",
+   "facing": "n"
+  }
+ ],
+ "edges": [
+  {
+   "kind": "water",
+   "area": {
+    "minX": 97,
+    "maxX": 320,
+    "minZ": -220,
+    "maxZ": 280
+   }
+  },
+  {
+   "kind": "rail",
+   "area": {
+    "minX": -100,
+    "maxX": -91,
+    "minZ": -170,
+    "maxZ": 190
+   }
+  },
+  {
+   "kind": "wagon",
+   "area": {
+    "minX": -97.4,
+    "maxX": -93.6,
+    "minZ": 10,
+    "maxZ": 21.5
+   }
+  },
+  {
+   "kind": "wagon",
+   "area": {
+    "minX": -97.4,
+    "maxX": -93.6,
+    "minZ": 22.5,
+    "maxZ": 34
+   }
+  },
+  {
+   "kind": "ridge",
+   "area": {
+    "minX": -150,
+    "maxX": 96,
+    "minZ": 110,
+    "maxZ": 150
+   }
+  },
+  {
+   "kind": "boardwalk",
+   "area": {
+    "minX": 90.5,
+    "maxX": 97,
+    "minZ": -98,
+    "maxZ": 108
+   }
+  },
+  {
+   "kind": "pier",
+   "area": {
+    "minX": 97,
+    "maxX": 125,
+    "minZ": -2,
+    "maxZ": 2
+   }
+  },
+  {
+   "kind": "boat",
+   "at": {
+    "x": 103,
+    "z": 4.6
+   },
+   "facing": "e",
+   "style": "fishing"
+  },
+  {
+   "kind": "boat",
+   "at": {
+    "x": 100.5,
+    "z": -4.2
+   },
+   "facing": "e",
+   "style": "row"
+  },
+  {
+   "kind": "boat",
+   "at": {
+    "x": 112,
+    "z": -11
+   },
+   "facing": "n",
+   "style": "sunk"
+  },
+  {
+   "kind": "barricade",
+   "at": {
+    "x": 0,
+    "z": 109.4
+   },
+   "facing": "s",
+   "text": "ROAD CLOSED\nREOPENS: when the budget does",
+   "style": "closed"
+  },
+  {
+   "kind": "barricade",
+   "at": {
+    "x": -56,
+    "z": 109.4
+   },
+   "facing": "s",
+   "text": "SCENIC ROUTE CLOSED\nit wasn't",
+   "style": "gravel"
+  },
+  {
+   "kind": "barricade",
+   "at": {
+    "x": 84,
+    "z": 109.4
+   },
+   "facing": "s",
+   "text": "SCENIC ROUTE CLOSED\nit wasn't",
+   "style": "gravel"
+  },
+  {
+   "kind": "barricade",
+   "at": {
+    "x": 0,
+    "z": -99.2
+   },
+   "facing": "n",
+   "text": "BRIDGE OUT\nsince 2009",
+   "style": "closed"
+  },
+  {
+   "kind": "barricade",
+   "at": {
+    "x": -56,
+    "z": -99.2
+   },
+   "facing": "n",
+   "style": "blocks"
+  },
+  {
+   "kind": "barricade",
+   "at": {
+    "x": 84,
+    "z": -99.2
+   },
+   "facing": "n",
+   "style": "blocks"
   }
  ]
 }

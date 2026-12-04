@@ -216,6 +216,39 @@ export const LevelSchema = z.object({
   routes: z.array(z.object({ id: z.string(), points: z.array(XZ).min(2) })).optional(),
   /** Loops that pedestrians walk, along the sidewalks (patrol map). */
   walks: z.array(z.object({ id: z.string(), points: z.array(XZ).min(2) })).optional(),
+  /**
+   * Painted ground, drawn only (no collision): parking bays in rows along the `facing` edge, a
+   * plaza's paving, a yard. Houses get their own lawn, driveway and path without one.
+   */
+  lots: z
+    .array(
+      z.object({
+        area: Aabb2S,
+        kind: z.enum(['parking', 'plaza', 'yard']),
+        /** The edge the bays back onto (parking): north is +z, east is +x. */
+        facing: z.enum(['n', 's', 'e', 'w']).optional(),
+      }),
+    )
+    .optional(),
+  /**
+   * Why the map stops, drawn only: water, a rail bed with crossings, a tree ridge, road-end
+   * barricades, a boardwalk, a pier and boats. Anything that should block someone goes in `solids`
+   * and `colliders` like everything else; past `bounds` nothing needs to.
+   */
+  edges: z
+    .array(
+      z.object({
+        kind: z.enum(['water', 'rail', 'ridge', 'barricade', 'boardwalk', 'pier', 'boat', 'wagon']),
+        area: Aabb2S.optional(),
+        at: XZ.optional(),
+        /** The way it faces (barricade boards, boats): north is +z, east is +x. */
+        facing: z.enum(['n', 's', 'e', 'w']).optional(),
+        text: z.string().optional(),
+        /** barricade: `closed` (boards and blinkers) or `blocks` (concrete); boat: `fishing`, `row`, `sunk`. */
+        style: z.string().optional(),
+      }),
+    )
+    .optional(),
 });
 
 const Range = z.tuple([z.number(), z.number()]);

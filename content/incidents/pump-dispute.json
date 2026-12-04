@@ -2,7 +2,7 @@
   "id": "pump-dispute",
   "base": "gas-station-armed",
   "mission": 13,
-  "title": "Customer won't pay, Shell Station",
+  "title": "Customer won't pay, Quik Fuel",
   "clock": "17:15:40",
   "briefing": {
     "rows": [
@@ -12,7 +12,7 @@
       },
       {
         "k": "Location",
-        "v": "Shell Station, 4100 Main St"
+        "v": "Quik Fuel, 4100 Main St"
       },
       {
         "k": "Caller",
@@ -27,7 +27,7 @@
         "v": "You, Unit 12. Backup Unit 14 is two minutes out."
       }
     ],
-    "caption": "Customer dispute · Shell Station, 4100 Main St · December 3, 2026, 17:15"
+    "caption": "Customer dispute · Quik Fuel, 4100 Main St · December 3, 2026, 17:15"
   },
   "roles": {
     "driver": {
@@ -188,7 +188,7 @@
         {
           "say": {
             "who": "officer",
-            "text": "Unit 12, on scene at the Shell. He has a calculator."
+            "text": "Unit 12, on scene at the Quik Fuel. He has a calculator."
           }
         }
       ]
