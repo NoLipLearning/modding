@@ -77,8 +77,8 @@
   {
    "minX": 78.68,
    "maxX": 78.92,
-   "minZ": 29.88,
-   "maxZ": 30.12
+   "minZ": 36.88,
+   "maxZ": 37.12
   },
   {
    "minX": -44.5,
@@ -409,6 +409,24 @@
    "maxX": 94.15,
    "minZ": 62.05,
    "maxZ": 62.35
+  },
+  {
+   "minX": -30.12,
+   "maxX": -29.88,
+   "minZ": -49.52,
+   "maxZ": -49.28
+  },
+  {
+   "minX": 23.88,
+   "maxX": 24.12,
+   "minZ": -49.52,
+   "maxZ": -49.28
+  },
+  {
+   "minX": 67.88,
+   "maxX": 68.12,
+   "minZ": 34.48,
+   "maxZ": 34.72
   }
  ],
  "colliders": [
@@ -559,7 +577,7 @@
    "center": {
     "x": 78.8,
     "y": 3.5,
-    "z": 30
+    "z": 37
    },
    "half": {
     "x": 0.12,
@@ -1230,6 +1248,45 @@
     "z": 0.15
    },
    "tag": "pole"
+  },
+  {
+   "center": {
+    "x": -30,
+    "y": 3.5,
+    "z": -49.4
+   },
+   "half": {
+    "x": 0.12,
+    "y": 3.5,
+    "z": 0.12
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 24,
+    "y": 3.5,
+    "z": -49.4
+   },
+   "half": {
+    "x": 0.12,
+    "y": 3.5,
+    "z": 0.12
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 68,
+    "y": 3.5,
+    "z": 34.6
+   },
+   "half": {
+    "x": 0.12,
+    "y": 3.5,
+    "z": 0.12
+   },
+   "tag": "pole"
   }
  ],
  "props": [
@@ -1359,7 +1416,7 @@
    "pos": {
     "x": 78.8,
     "y": 0,
-    "z": 30
+    "z": 37
    },
    "params": {
     "dir": 1
@@ -2512,6 +2569,42 @@
     "glow": 16769696,
     "text": "PAID LEAVE PD\nNow hiring. Now firing."
    }
+  },
+  {
+   "kind": "streetlight",
+   "pos": {
+    "x": -30,
+    "y": 0,
+    "z": -49.4
+   },
+   "params": {
+    "dir": 1,
+    "fake": true
+   }
+  },
+  {
+   "kind": "streetlight",
+   "pos": {
+    "x": 24,
+    "y": 0,
+    "z": -49.4
+   },
+   "params": {
+    "dir": -1,
+    "fake": true
+   }
+  },
+  {
+   "kind": "streetlight",
+   "pos": {
+    "x": 68,
+    "y": 0,
+    "z": 34.6
+   },
+   "params": {
+    "dir": -1,
+    "fake": true
+   }
   }
  ],
  "doors": [],
@@ -3574,6 +3667,53 @@
    "name": "5th St"
   },
   {
+   "kind": "road",
+   "area": {
+    "minX": -52,
+    "maxX": 44,
+    "minZ": -56,
+    "maxZ": -50
+   },
+   "name": "Mill Ln"
+  },
+  {
+   "kind": "road",
+   "area": {
+    "minX": 44,
+    "maxX": 54,
+    "minZ": -56,
+    "maxZ": -50
+   }
+  },
+  {
+   "kind": "road",
+   "area": {
+    "minX": 46,
+    "maxX": 54,
+    "minZ": -76,
+    "maxZ": -56
+   }
+  },
+  {
+   "kind": "road",
+   "area": {
+    "minX": 58,
+    "maxX": 80,
+    "minZ": 27,
+    "maxZ": 33
+   },
+   "name": "Pine Ct"
+  },
+  {
+   "kind": "road",
+   "area": {
+    "minX": 46,
+    "maxX": 58,
+    "minZ": 24,
+    "maxZ": 36
+   }
+  },
+  {
    "kind": "concrete",
    "area": {
     "minX": -8.5,
@@ -3715,6 +3855,78 @@
     "maxX": -27,
     "minZ": 9,
     "maxZ": 52
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 58,
+    "maxX": 77.5,
+    "minZ": 24.5,
+    "maxZ": 27
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 58,
+    "maxX": 77.5,
+    "minZ": 33,
+    "maxZ": 35.5
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 41,
+    "maxX": 60,
+    "minZ": -97.5,
+    "maxZ": -86.5
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 54,
+    "maxX": 70,
+    "minZ": -66,
+    "maxZ": -44
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 44,
+    "maxX": 54,
+    "minZ": -50,
+    "maxZ": -44
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": -34,
+    "maxX": -8.5,
+    "minZ": -50,
+    "maxZ": -37
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 26,
+    "maxX": 44,
+    "minZ": 7,
+    "maxZ": 34
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 44,
+    "maxX": 77,
+    "minZ": -34,
+    "maxZ": -7
    }
   }
  ],
@@ -4341,6 +4553,64 @@
      "z": 2.5
     }
    ]
+  },
+  {
+   "id": "loop-mill",
+   "points": [
+    {
+     "x": 3,
+     "z": -78
+    },
+    {
+     "x": 3,
+     "z": -54.5
+    },
+    {
+     "x": 48,
+     "z": -54.5
+    },
+    {
+     "x": 48,
+     "z": -78
+    }
+   ]
+  },
+  {
+   "id": "loop-pine",
+   "points": [
+    {
+     "x": 82,
+     "z": 58.5
+    },
+    {
+     "x": 82,
+     "z": 31.5
+    },
+    {
+     "x": 49,
+     "z": 31.5
+    },
+    {
+     "x": 49,
+     "z": 28.5
+    },
+    {
+     "x": 82,
+     "z": 28.5
+    },
+    {
+     "x": 82,
+     "z": 2.5
+    },
+    {
+     "x": 3,
+     "z": 2.5
+    },
+    {
+     "x": 3,
+     "z": 58.5
+    }
+   ]
   }
  ],
  "walks": [
@@ -4427,6 +4697,66 @@
     "maxX": 24.5,
     "minZ": -36,
     "maxZ": -32
+   },
+   "kind": "parking",
+   "facing": "n"
+  },
+  {
+   "area": {
+    "minX": 41,
+    "maxX": 60,
+    "minZ": -97.5,
+    "maxZ": -92.5
+   },
+   "kind": "parking",
+   "facing": "s"
+  },
+  {
+   "area": {
+    "minX": 56,
+    "maxX": 70,
+    "minZ": -66,
+    "maxZ": -61
+   },
+   "kind": "parking",
+   "facing": "s"
+  },
+  {
+   "area": {
+    "minX": -32,
+    "maxX": -12,
+    "minZ": -50,
+    "maxZ": -45
+   },
+   "kind": "parking",
+   "facing": "s"
+  },
+  {
+   "area": {
+    "minX": 26,
+    "maxX": 31,
+    "minZ": 10,
+    "maxZ": 32
+   },
+   "kind": "parking",
+   "facing": "w"
+  },
+  {
+   "area": {
+    "minX": 46,
+    "maxX": 76,
+    "minZ": -34,
+    "maxZ": -29
+   },
+   "kind": "parking",
+   "facing": "s"
+  },
+  {
+   "area": {
+    "minX": 46,
+    "maxX": 76,
+    "minZ": -12,
+    "maxZ": -7
    },
    "kind": "parking",
    "facing": "n"

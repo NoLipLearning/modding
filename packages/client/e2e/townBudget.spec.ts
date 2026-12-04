@@ -74,7 +74,8 @@ test('town viewpoints stay inside the frame budget', async ({ page }) => {
         await page.waitForTimeout(400);
         if (shots) await page.screenshot({ path: `${shots}/${time}-${quality}-${name}.png` });
         seen[write ? `${quality}:${name}` : `${quality}:${time}:${name}`] = await page.evaluate(
-          ({ x, z, yaw }) => window.__ci.renderInfo(3, { x, y: 1.38, z, yaw }),
+          // Without cars: traffic is wherever the seed puts it, and the budget is for the town itself.
+          ({ x, z, yaw }) => window.__ci.renderInfo(3, { x, y: 1.38, z, yaw }, { cars: false }),
           { x, z, yaw },
         );
       }

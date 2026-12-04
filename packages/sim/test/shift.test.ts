@@ -72,7 +72,8 @@ describe('patrol shift', () => {
     expect(s.radio.at(-1)!.text).toMatch(/do you copy/);
     run(s, OFFER_FOR / 2 + 1);
     expect(c.state).toBe('handedOff');
-    expect(s.radio.at(-1)!.text).toMatch(/Unit 14/);
+    // Another radio line (an on-view event) can land in the same moment, so look at the last few.
+    expect(s.radio.slice(-3).some((r) => /Unit 14/.test(r.text))).toBe(true);
   });
 
   test('answer, go there, and the call runs at its site; when it ends you are back on patrol with a grade', () => {
@@ -140,7 +141,8 @@ describe('patrol shift', () => {
     answer(s);
     run(s, EN_ROUTE_FOR + 1);
     expect(c.state).toBe('handedOff');
-    expect(s.radio.at(-1)!.text).toMatch(/Unit 14/);
+    // Another radio line (an on-view event) can land in the same moment, so look at the last few.
+    expect(s.radio.slice(-3).some((r) => /Unit 14/.test(r.text))).toBe(true);
     expect(s.ended).toBe(false);
     const e = createShift(hood, { seed: 9, incidents: cat.incidents, length: 200 });
     untilOffer(e);
