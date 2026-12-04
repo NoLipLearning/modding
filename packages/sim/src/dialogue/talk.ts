@@ -16,6 +16,7 @@ import {
   type StoryFact,
 } from './story';
 import { officerMayTalk, say, talkDoneAt } from './floor';
+import { answerBack } from './unasked';
 
 /**
  * Talking with a suspect who has a story (docs/dialogue.md): questions and their answers, the
@@ -200,7 +201,7 @@ export function accuse(world: World): void {
 }
 
 /** One question, call-out or accusation at a time, like any order. */
-function ready(world: World): boolean {
+export function ready(world: World): boolean {
   const m = world.mission;
   if (world.t < m.cmdReadyAt || !world.officer.alive || !officerMayTalk(world)) return false;
   m.cmdReadyAt = world.t + 1.1;
@@ -290,10 +291,11 @@ export function askWitness(world: World): void {
   gainEvidence(world, 'witness');
 }
 
-/** A story line from the player's input: a question id, "accuse", "witness", or "callout:<fact>". */
+/** A story line from the player's input: a question id, "accuse", "witness", "callout:<fact>" or "back:<answer>". */
 export function talkInput(world: World, id: string): void {
   if (id === 'witness') askWitness(world);
   else if (id === 'accuse') accuse(world);
   else if (id.startsWith('callout:')) callOut(world, id.slice(8));
+  else if (id.startsWith('back:')) answerBack(world, Number(id.slice(5)));
   else askQuestion(world, id);
 }

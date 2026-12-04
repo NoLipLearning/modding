@@ -157,6 +157,16 @@ export {
   SILENCE_RANGE,
   SILENCE_S,
 } from './dialogue/silence';
+export {
+  answerBack,
+  backAnswers,
+  BACK_OPEN_S,
+  DRAWN_S,
+  openBack,
+  UNASKED_EVERY,
+  UNASKED_FIRST,
+  UNASKED_QUIET,
+} from './dialogue/unasked';
 export { BUTT_EVERY, BUTT_MIN_LINE, INTERRUPT_MOOD, LOST_PLACE_ODDS } from './dialogue/interrupt';
 export {
   FLOOR_GAP,

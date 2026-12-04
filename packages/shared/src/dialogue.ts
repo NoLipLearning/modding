@@ -117,6 +117,8 @@ export const StorySchema = z
   .strict();
 export type StoryDef = z.infer<typeof StorySchema>;
 
+const ByMood = z.object({ calm: Lines, nervous: Lines, drunk: Lines, hostile: Lines }).strict();
+
 export const CommonDialogueSchema = z
   .object({
     questions: z.array(QuestionSchema),
@@ -152,6 +154,11 @@ export const CommonDialogueSchema = z
     silence: z.object({ liar: Lines, calm: Lines, nervous: Lines, drunk: Lines, hostile: Lines }).strict(),
     /** After about twenty seconds with nothing said to them: the person asks what happens now. */
     prompts: z.object({ calm: Lines, nervous: Lines, drunk: Lines, hostile: Lines }).strict(),
+    /**
+     * Remarks on what the officer does (step 6): a weapon out on someone doing as they are told,
+     * backup being called, a search that found nothing. By mood.
+     */
+    comments: z.object({ drawn: ByMood, backup: ByMood, searchClean: ByMood }).strict(),
     /** The officer's generic "are you lying to me" line. */
     accuse: z.object({ label: z.string(), text: z.string() }).strict(),
     /** The officer asking a bystander what they saw. */

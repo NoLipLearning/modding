@@ -38,15 +38,37 @@ export const SILENCE_RANGE = 6;
 const FACING = 0.7;
 /** The cue for an oversharing liar stays up this long. */
 const TELL_S = 2.6;
-const CAN_TALK = ['in_car', 'standing', 'hands_up', 'kneeling', 'prone', 'cuffed', 'holding'];
+export const CAN_TALK = ['in_car', 'standing', 'hands_up', 'kneeling', 'prone', 'cuffed', 'holding'];
 
 const pick = (world: World, lines: readonly string[], salt: number): string | undefined =>
   lines[Math.floor(chance(world, salt) * lines.length)];
 
-function speak(world: World, text: string): void {
+export function speak(world: World, text: string): void {
   const d = world.driver;
   say(world, { type: 'speak', who: 'driver', text: d.temper.kind === 'drunk' ? slur(text) : text });
 }
+
+/** The nearest officer still standing: how far, whether he is looking at them, and what he is holding. */
+export function officerNear(world: World): { near: number; facing: boolean; weapon: number } {
+  const d = world.driver;
+  let near = Infinity;
+  let facing = false;
+  let weapon = 0;
+  for (const o of world.officers) {
+    if (!o.alive) continue;
+    const dd = dist2d(o.pos, d.pos);
+    if (dd >= near) continue;
+    near = dd;
+    weapon = o.weapon;
+    const dx = d.pos.x - o.pos.x;
+    const dz = d.pos.z - o.pos.z;
+    facing = dd < 0.5 || (-Math.sin(o.yaw) * dx - Math.cos(o.yaw) * dz) / dd > FACING;
+  }
+  return { near, facing, weapon };
+}
+
+/** After they have said something to the quiet, they do not start something else straight away. */
+const THEN_WAIT = 10;
 
 /** Once a tick, after the floor. */
 export function updateSilence(world: World): void {
@@ -60,18 +82,7 @@ export function updateSilence(world: World): void {
     if (now.conv) s.asked = now.from;
     return;
   }
-  // The nearest officer still standing, and whether he is looking at them.
-  let near = Infinity;
-  let facing = false;
-  for (const o of world.officers) {
-    if (!o.alive) continue;
-    const dd = dist2d(o.pos, d.pos);
-    if (dd >= near) continue;
-    near = dd;
-    const dx = d.pos.x - o.pos.x;
-    const dz = d.pos.z - o.pos.z;
-    facing = dd < 0.5 || (-Math.sin(o.yaw) * dx - Math.cos(o.yaw) * dz) / dd > FACING;
-  }
+  const { near, facing } = officerNear(world);
   const able = CAN_TALK.includes(d.state) && !d.slump;
   if (!able || near > SILENCE_RANGE) {
     // Not a conversation: nothing counts until they are face to face again.
@@ -112,6 +123,7 @@ export function updateSilence(world: World): void {
       mood,
       ...(overshare ? { overshare } : {}),
     });
+    f.unasked.nextAt = Math.max(f.unasked.nextAt, world.t + THEN_WAIT);
     speak(world, text);
     return;
   }
@@ -127,6 +139,7 @@ export function updateSilence(world: World): void {
     s.prompts++;
     s.from = world.t;
     world.events.push({ t: world.t, type: 'silence', kind: 'prompt', mood });
+    f.unasked.nextAt = Math.max(f.unasked.nextAt, world.t + THEN_WAIT);
     speak(world, text);
   }
 }

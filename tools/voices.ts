@@ -29,6 +29,7 @@ import { loadContent } from '../packages/server/src/content';
 import { LINES } from '../packages/sim/src/driver/lines';
 import { CIV_LINES } from '../packages/sim/src/civilians/lines';
 import { COMMON } from '../packages/sim/src/dialogue/story';
+import { PERSONALITIES } from '../packages/sim/src/driver/personality';
 
 type Line = { voice: VoiceId; key: string; text: string };
 const VOICE_DIR = 'packages/client/public/voice';
@@ -78,6 +79,18 @@ function listLines(): void {
   // Interruptions (step 4) and silence (step 5): lines the bot below is unlikely to trigger.
   for (const group of [COMMON.interruptions, COMMON.buttIn, COMMON.silence, COMMON.prompts])
     Object.values(group).forEach((lines) => lines.forEach((t) => add('driver', t)));
+  // What people bring up themselves, their questions and replies, and the officer's quick answers (step 6).
+  Object.values(COMMON.comments).forEach((byMood) => strings(byMood).forEach((t) => add('driver', t)));
+  for (const p of PERSONALITIES) {
+    p.unasked?.forEach((t) => add('driver', t));
+    for (const q of p.questionsBack ?? []) {
+      add('driver', q.ask);
+      for (const a of q.answers) {
+        add('officer', a.say);
+        if (a.reply) add('driver', a.reply);
+      }
+    }
+  }
   for (const inc of incidents) {
     inc.dispatch.filter((d) => !d.text.includes('{address}')).forEach((d) => add('dispatch', d.text));
     inc.civilians?.forEach((c) => c.say?.forEach((t) => add('civilian', t)));

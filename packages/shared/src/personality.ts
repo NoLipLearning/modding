@@ -60,6 +60,24 @@ const MoodOffsets = z
   })
   .strict();
 
+/** A quick answer to a question the person asked: what the officer says and how it lands. */
+const BackAnswerSchema = z
+  .object({
+    /** The short label on the quick list. */
+    label: z.string().min(1).max(24),
+    say: z.string().min(1),
+    /** What he says back (nothing: he just takes it). */
+    reply: z.string().min(1).optional(),
+    anger: z.number().optional(),
+    panic: z.number().optional(),
+    fear: z.number().optional(),
+  })
+  .strict();
+export const QuestionBackSchema = z
+  .object({ ask: z.string().min(1), answers: z.array(BackAnswerSchema).min(2).max(3) })
+  .strict();
+export type QuestionBack = z.infer<typeof QuestionBackSchema>;
+
 export const PersonalitySchema = z
   .object({
     id: z.string().regex(/^[a-zA-Z0-9_-]+$/),
@@ -89,6 +107,10 @@ export const PersonalitySchema = z
     /** Folds when dispatch's answer comes back. */
     foldsOnRecord: z.boolean().default(false),
     lines: z.partialRecord(z.enum(PERSONALITY_MOMENTS), Lines).default({}),
+    /** Things he brings up on his own when the talk goes quiet (dialogue step 6). */
+    unasked: Lines.optional(),
+    /** Questions he asks the officer, each with the quick answers the player can pick from. */
+    questionsBack: z.array(QuestionBackSchema).optional(),
   })
   .strict();
 export type PersonalityDef = z.infer<typeof PersonalitySchema>;

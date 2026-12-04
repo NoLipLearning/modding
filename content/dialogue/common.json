@@ -327,6 +327,47 @@
       "Either write the ticket or let me go."
     ]
   },
+  "comments": {
+    "drawn": {
+      "calm": [
+        "Officer, you can put that away. I'm not going anywhere.",
+        "Is the gun really necessary? I'm just standing here."
+      ],
+      "nervous": [
+        "Oh my god, please don't point that at me. Please.",
+        "I'm doing everything you say! Why is that out?"
+      ],
+      "drunk": ["Whoa. Whoa. Is that a real one?", "Hey, careful with that, buddy. Those go off."],
+      "hostile": [
+        "Oh, big man with a gun now. Real brave.",
+        "Go on then. Pull a gun on a guy for standing here."
+      ]
+    },
+    "backup": {
+      "calm": ["You need backup? For me?", "More of you are coming? Okay. Sure."],
+      "nervous": [
+        "Backup? Why do you need backup? What did I do?",
+        "Oh no. Oh no, there's more of you coming?"
+      ],
+      "drunk": [
+        "Ooh, you're calling your friends. Is it a party?",
+        "How many cops does it take? That's a joke. I forget the end."
+      ],
+      "hostile": [
+        "Calling your little friends. Can't handle it yourself?",
+        "Yeah, call the whole department. Paid Leave PD, everybody."
+      ]
+    },
+    "searchClean": {
+      "calm": ["Like I said. Nothing in there.", "Find what you were looking for? No? Okay."],
+      "nervous": ["See? See? Nothing. I told you, nothing.", "Is that it? Am I okay? I'm okay, right?"],
+      "drunk": ["Told you. Clean as a... as a clean thing.", "You find my other shoe in there? No?"],
+      "hostile": [
+        "Nothing. Shocking. Put it all back how you found it.",
+        "Enjoy yourself? Find anything? Didn't think so."
+      ]
+    }
+  },
   "accuse": {
     "label": "Are you lying?",
     "text": "Are you lying to me right now?"

@@ -42,6 +42,7 @@ import { asSuspect, nearestSuspect, targetSuspect } from './suspects';
 import { updateReactions } from './dialogue/beats';
 import { updateInterruptions } from './dialogue/interrupt';
 import { updateSilence } from './dialogue/silence';
+import { updateUnasked } from './dialogue/unasked';
 import { newFloor, say, talkKeys, updateFloor } from './dialogue/floor';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
 
@@ -580,6 +581,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateReactions(world);
   updateInterruptions(world);
   updateSilence(world);
+  updateUnasked(world);
   recordFrame(world);
 }
 

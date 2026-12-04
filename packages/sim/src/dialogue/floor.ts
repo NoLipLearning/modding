@@ -77,6 +77,21 @@ export type Floor = {
    * one the person has already answered the quiet after, and how often they have asked what now.
    */
   silence: { from: number; asked: number; moved: number; prompts: number };
+  /**
+   * Things the person starts (see unasked.ts): when the next one may come, which lines and
+   * questions are used up, the question waiting for the officer's answer, the remarks already made
+   * and the one due, how far the event list has been read, and since when a weapon has been out.
+   */
+  unasked: {
+    nextAt: number;
+    said: number[];
+    asked: number[];
+    back: { q: number; until: number } | null;
+    comments: string[];
+    due: string | null;
+    seen: number;
+    drawnAt: number;
+  };
   /** An exchange is going on until here: the officer's question or calm word, then the reply to it. */
   convUntil: number;
 };
@@ -92,6 +107,8 @@ export const newFloor = (): Floor => ({
   convUntil: 0,
   react: { seen: -1, nextAt: 0, ackAt: 0, due: null, askedAt: -99, askedBy: 0 },
   silence: { from: 0, asked: -1, moved: -1, prompts: 0 },
+  // Nothing is brought up in the first seconds of a call (UNASKED_FIRST in unasked.ts).
+  unasked: { nextAt: 8, said: [], asked: [], back: null, comments: [], due: null, seen: 0, drawnAt: -1 },
   cutIn: null,
   lostPlace: false,
   butt: null,

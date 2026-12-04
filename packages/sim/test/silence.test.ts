@@ -30,6 +30,8 @@ function talking(temper: Temper, seed = 1): World {
   run(w, 4);
   w.officer.pos = { x: w.driver.pos.x + 1.6, y: 0, z: w.driver.pos.z + 0.4 };
   w.driver.beatAt = 9999;
+  // Silence on its own: the things they bring up themselves (step 6) are tested in unasked.test.ts.
+  w.floor.unasked.nextAt = 9999;
   heard(w, 0, true);
   return w;
 }

@@ -164,6 +164,13 @@ export type SimEvent =
    * Someone cut in on someone else's conversation line: the officer asking over an answer (`mood`
    * is how the person takes it), or the person cutting into a long line of the officer's.
    */
+  /**
+   * The person started something (dialogue step 6): a line nobody asked for, a question for the
+   * officer (`n` is which one), or a remark on what the officer just did.
+   */
+  | E<'unasked', { kind: 'line' | 'question' | 'comment'; about?: string; n?: number }>
+  /** The officer answered a question the person asked. */
+  | E<'answered', { q: number; a: number }>
   | E<'interrupt', { by: 'officer' | 'driver'; mood: 'calm' | 'nervous' | 'drunk' | 'hostile' }>
   /**
    * The officer said nothing and the person did something about it: `move` after a few seconds of
@@ -261,6 +268,8 @@ export const SIM_EVENT_TYPES = [
   'ask',
   'react',
   'interrupt',
+  'unasked',
+  'answered',
   'silence',
   'tell',
   'mood',

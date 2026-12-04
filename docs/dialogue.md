@@ -125,6 +125,7 @@ the same thing at the same moment.
 
 `npm run conversations` plays ten set calls and writes what was said when, with the pause before
 each answer and the reactions, into `conversations/`.
+
 - **Interruptions** (step 4, `interrupt.ts`). A question over someone's answer cuts in at once
   unless they have under 0.6 s left. They take it by mood (`INTERRUPT_MOOD`, lines in
   `interruptions`); a nervous person may have to find their place (`lostPlace`). Orders cut in with
@@ -134,3 +135,13 @@ each answer and the reactions, into `conversations/`.
   them (10 s for a calm person) gets a response: a liar fills the silence at `OVERSHARE_ODDS`
   (a visible tell), otherwise a line by mood (`silence`). After 20 s with nothing said to them the
   person asks what happens now (`prompts`), up to three times, 30 s apart.
+- **People start things** (step 6, `unasked.ts`). With an officer near and about 4 s of real quiet,
+  someone with a personality brings up one of their own `unasked` lines, and every second time asks
+  one of their `questionsBack` (`content/dialogue/personalities.json`). A question puts its two or
+  three quick answers on the player's list (`ask:back:<n>`) for `BACK_OPEN_S`; each answer has the
+  officer's line, the reply and a mood change. First thing after `UNASKED_FIRST`, then one every
+  `UNASKED_EVERY`; each line and question is used once per call. Anyone also remarks once on a
+  pistol out while they comply, backup being called and a search that found nothing (`comments`
+  in `common.json`, by mood). Nothing is said while anyone has the floor, and no dice are rolled.
+  The silence rules go first after a question, and the 20 s prompt only takes over once they have
+  run out of things to bring up.
