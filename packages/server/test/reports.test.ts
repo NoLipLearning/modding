@@ -1,0 +1,104 @@
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { startServer, type GameServer } from '../src/index';
+import { crashSignature, createReporter, issueFor, parseReport, type GitHub } from '../src/reports';
+
+function fakeGitHub() {
+  const issues: { n: number; title: string; body: string; labels: string[] }[] = [];
+  const comments: { issue: number; body: string }[] = [];
+  const gh: GitHub = {
+    async createIssue(title, body, labels) {
+      issues.push({ n: issues.length + 1, title, body, labels });
+      return issues.length;
+    },
+    async comment(issue, body) {
+      comments.push({ issue, body });
+    },
+    async findOpen(text) {
+      return issues.find((i) => i.title.includes(text))?.n ?? null;
+    },
+  };
+  return { gh, issues, comments };
+}
+
+const crash = (msg: string, line = 10) => ({
+  kind: 'crash' as const,
+  text: msg,
+  stack: `TypeError: ${msg}\n    at stepDriver (https://x.onrender.com/assets/index-abc.js:4122:${line})\n    at step (x.js:1:1)`,
+  context: { build: 'abc', call: 'traffic-stop', seed: 42 },
+});
+
+describe('bug and crash reports', () => {
+  test('only well-formed reports get through', () => {
+    expect(parseReport('nope')).toBeNull();
+    expect(parseReport(JSON.stringify({ kind: 'spam', text: 'x' }))).toBeNull();
+    expect(parseReport(JSON.stringify({ kind: 'bug', text: '   ' }))).toBeNull();
+    expect(parseReport(JSON.stringify({ kind: 'bug', text: 'car flew', context: { call: 'x' } }))).toEqual({
+      kind: 'bug',
+      text: 'car flew',
+      context: { call: 'x' },
+    });
+  });
+
+  test('the same crash anywhere has the same signature; a different one does not', () => {
+    expect(crashSignature(crash('a is undefined', 10))).toBe(crashSignature(crash('a is undefined', 99)));
+    expect(crashSignature(crash('a is undefined'))).not.toBe(crashSignature(crash('b is null')));
+  });
+
+  test("player text can't break out of its quote block", () => {
+    const { body } = issueFor({ kind: 'bug', text: 'hi ``` @everyone [x](y)' });
+    expect(body).toContain("hi ''' @everyone");
+    expect(body.match(/```/g)).toHaveLength(2);
+  });
+
+  test('a crash files one issue, and repeats become comments on it', async () => {
+    const { gh, issues, comments } = fakeGitHub();
+    const rep = createReporter(gh, () => {});
+    expect(await rep.file(crash('a is undefined'))).toEqual({ issue: 1, duplicate: false });
+    expect(await rep.file(crash('a is undefined', 77))).toEqual({ issue: 1, duplicate: true });
+    expect(await rep.file({ kind: 'bug', text: 'suspect stuck in wall' })).toEqual({
+      issue: 2,
+      duplicate: false,
+    });
+    expect(issues.map((i) => i.labels[0])).toEqual(['crash', 'bug-report']);
+    expect(issues[0]!.title).toMatch(/^\[crash [0-9a-f]{8}\] a is undefined$/);
+    expect(comments).toHaveLength(1);
+    expect(comments[0]!.body).toContain('call: traffic-stop');
+  });
+
+  test('without a token nothing is filed', async () => {
+    const logs: string[] = [];
+    const rep = createReporter(null, (s) => logs.push(s));
+    expect(await rep.file({ kind: 'bug', text: 'x' })).toBeNull();
+    expect(logs[0]).toContain('no GITHUB_TOKEN');
+  });
+});
+
+describe('POST /report', () => {
+  let server: GameServer;
+  const fake = fakeGitHub();
+  beforeAll(async () => {
+    server = await startServer({ port: 0, host: '127.0.0.1', github: fake.gh });
+  });
+  afterAll(() => server.close());
+  const post = (body: string) =>
+    fetch(`http://127.0.0.1:${server.port}/report`, {
+      method: 'POST',
+      body,
+      headers: { 'content-type': 'text/plain' },
+    });
+
+  test('files a report and says which issue', async () => {
+    const res = await post(JSON.stringify({ kind: 'bug', text: 'the dog clipped through the fence' }));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('access-control-allow-origin')).toBe('*');
+    expect(await res.json()).toMatchObject({ ok: true, issue: 1 });
+    expect((await post('garbage')).status).toBe(400);
+  });
+
+  test('a flood from one address is turned away', async () => {
+    const statuses: number[] = [];
+    for (let i = 0; i < 8; i++)
+      statuses.push((await post(JSON.stringify({ kind: 'bug', text: `x${i}` }))).status);
+    expect(statuses).toContain(429);
+  });
+});

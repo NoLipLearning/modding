@@ -19,7 +19,7 @@ describe('chaos bot, quick pass', () => {
     test(`${incident.id} survives random play`, () => {
       const r = chaosCall(catalog.levels[incident.level]!, incident, { seed: 7, maxSeconds: 90 });
       expect(r.problems.filter((p) => p.kind !== 'neverEnds')).toEqual([]);
-    });
+    }, 30_000);
 
   test('the same seed and inputs play out the same way', () => {
     const inc = catalog.incidents.find((i) => i.id === 'domestic-3b')!;

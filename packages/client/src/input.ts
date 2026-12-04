@@ -204,6 +204,8 @@ export function createInput(
   });
   window.addEventListener('keydown', (e) => {
     if (!active) return;
+    // Typing in a text box (the pause screen's bug report) is not playing.
+    if ((e.target as HTMLElement | null)?.closest?.('input, textarea')) return;
     if (e.code === 'Tab') {
       e.preventDefault();
       showHelp = !showHelp;

@@ -3,7 +3,7 @@ import { bindLiveSettings } from './menu';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-type View = 'main' | 'settings' | 'controls' | 'confirm';
+type View = 'main' | 'settings' | 'controls' | 'confirm' | 'bug';
 
 export type PauseHooks = {
   resume(): void;
@@ -12,6 +12,8 @@ export type PauseHooks = {
   quit(): void;
   /** Leave the ride-along tutorial for good (it counts as done). */
   skip(): void;
+  /** Sends a bug report; resolves to what to tell the player. */
+  report(text: string): Promise<{ ok: boolean; message: string }>;
 };
 
 /** What the pause screen is pausing: decides the wording and whether Restart is offered. */
@@ -58,7 +60,10 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
     views.forEach((s) => (s.hidden = s.dataset.view !== v));
     root.scrollTop = 0;
     const sec = views.find((s) => s.dataset.view === v)!;
-    const first = sec.querySelector<HTMLElement>(v === 'main' ? '#pauseResume' : '.navBtn.primary, .back');
+    const first = sec.querySelector<HTMLElement>(
+      v === 'main' ? '#pauseResume' : v === 'bug' ? '#bugText' : '.navBtn.primary, .back',
+    );
+    if (v === 'bug') $('bugStatus').textContent = '';
     first?.focus({ preventScroll: true });
   }
   function ask(title: string, note: string, yes: string, action: () => void): void {
@@ -111,6 +116,24 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
     ),
   );
   $('pauseYes').addEventListener('click', () => pending?.());
+  const bugText = $<HTMLTextAreaElement>('bugText');
+  const bugSend = $<HTMLButtonElement>('bugSend');
+  const bugStatus = $('bugStatus');
+  bugSend.addEventListener('click', () => {
+    const text = bugText.value.trim();
+    if (!text) {
+      bugStatus.textContent = 'Write a line or two about what happened first.';
+      bugText.focus();
+      return;
+    }
+    bugSend.disabled = true;
+    bugStatus.textContent = 'Sending…';
+    void hooks.report(text).then((r) => {
+      bugSend.disabled = false;
+      bugStatus.textContent = r.message;
+      if (r.ok) bugText.value = '';
+    });
+  });
 
   // Capture phase, so it runs before the game's own Esc handling.
   window.addEventListener(

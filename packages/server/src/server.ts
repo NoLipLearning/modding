@@ -4,6 +4,7 @@ import { DT } from '@ci/sim';
 import { loadContent, type Content } from './content';
 import { Lobby } from './room';
 import { staticFiles } from './static';
+import { createReporter, githubApi, reportRoute, type GitHub } from './reports';
 
 /** Biggest message a player may send (voice set-up data is the largest, a few KB). */
 const MAX_MESSAGE = 64 * 1024;
@@ -23,8 +24,18 @@ export function startServer(opts: {
   host?: string;
   /** A built game page to serve too (packages/client/dist), so the same address is the game. */
   staticDir?: string;
+  /** Where bug and crash reports go; default: GitHub issues when GITHUB_TOKEN and GITHUB_REPO are set. */
+  github?: GitHub | null;
 }): Promise<GameServer> {
   const lobby = new Lobby(opts.content ?? loadContent());
+  const { GITHUB_TOKEN, GITHUB_REPO } = process.env;
+  const github =
+    opts.github !== undefined
+      ? opts.github
+      : GITHUB_TOKEN && GITHUB_REPO
+        ? githubApi(GITHUB_TOKEN, GITHUB_REPO)
+        : null;
+  const reports = reportRoute(createReporter(github));
   const page = opts.staticDir ? staticFiles(opts.staticDir) : null;
   const http: Server = createServer((req, res) => {
     if (req.url === '/health') {
@@ -32,6 +43,7 @@ export function startServer(opts: {
       res.end(JSON.stringify({ ok: true, rooms: lobby.rooms.size }));
       return;
     }
+    if (reports(req, res)) return;
     if (page?.(req, res)) return;
     res.writeHead(404).end();
   });
