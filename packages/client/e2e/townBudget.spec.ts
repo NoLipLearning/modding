@@ -6,7 +6,8 @@ import { expect, openGame, test } from './fixtures';
  * standing there). Draw calls, triangles and lights that are on must stay inside what the town
  * rebuild allows over the baseline measured before it started (`town-baseline.json`):
  * draw calls at most 1.5x, at most 200k more triangles, at most 6 more lights. Shadow-map draw calls
- * (the sun's by day on Medium and up) are reported apart and held to the view's own draw calls.
+ * (the sun's by day on Medium and up) are reported apart: a view plus its shadows may cost at most
+ * 1.5x the busiest night view of the same preset.
  *
  *   TOWN_BASELINE=write   record a new baseline instead of checking against it
  *   TOWN_SHOTS=<dir>      also save a screenshot from each viewpoint
@@ -84,6 +85,12 @@ test('town viewpoints stay inside the frame budget', async ({ page }) => {
     return;
   }
   const over: string[] = [];
+  // The busiest night view per preset: a view plus its sun shadows may not cost more than 1.5x that.
+  const worst: Record<string, number> = {};
+  for (const [k, v] of Object.entries(base)) {
+    const q = k.split(':')[0]!;
+    worst[q] = Math.max(worst[q] ?? 0, v.calls);
+  }
   for (const [key, now] of Object.entries(seen)) {
     const was = base[key.replace(/:(day|dusk|night):/, ':')];
     if (!was) over.push(`${key}: not in the baseline`);
@@ -92,8 +99,8 @@ test('town viewpoints stay inside the frame budget', async ({ page }) => {
     else if (now.triangles > was.triangles + 200_000)
       over.push(`${key}: ${now.triangles} triangles (was ${was.triangles})`);
     else if (now.lights > was.lights + 6) over.push(`${key}: ${now.lights} lights (was ${was.lights})`);
-    else if ((now.shadowCalls ?? 0) > Math.ceil(was.calls * 1.5))
-      over.push(`${key}: ${now.shadowCalls} shadow draw calls (view was ${was.calls})`);
+    else if (now.calls + (now.shadowCalls ?? 0) > Math.ceil(worst[key.split(':')[0]!]! * 1.5))
+      over.push(`${key}: ${now.calls} + ${now.shadowCalls} shadow draw calls`);
   }
   console.log(
     Object.entries(seen)
