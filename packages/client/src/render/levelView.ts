@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { buildSky, DAY_SKY, DUSK_SKY, skyFor } from './sky';
 import { litLevel, renderTime } from './timeOfDay';
 import { dimLit, flatShadows } from './dayLook';
+import { buildGround } from './groundKit';
 import { signFaces, signTexture, stripeTexture } from './signKit';
 import { STYLE_LIGHT, toonUnique, type NightLook } from './style';
 import { TOWN_ENVS, type Level, type LevelEnv } from '@ci/shared';
@@ -485,6 +486,7 @@ function buildStreets(level: Level, root: THREE.Group, maxAniso: number): void {
     strip.rotation.x = -Math.PI / 2;
     if (!alongZ) strip.rotation.z = Math.PI / 2;
   }
+  buildGround(level, root);
 }
 
 /** How often (ms) an indoor lamp redraws its shadow while the camera is near it. */
