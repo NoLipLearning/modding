@@ -6,6 +6,7 @@ import {
   computeReview,
   createShift,
   createWorld,
+  rookieBot,
   dailyMods,
   dailySeed,
   MODIFIERS,
@@ -383,9 +384,11 @@ export function createApp(screen: HTMLCanvasElement) {
   };
   if (isHostedGame() && !new URLSearchParams(location.search).has('test'))
     installCrashReporter(reportContext);
+  /** Test only: seeds handed out in order to runs started without one (the first-hour run replays). */
+  const pinnedSeeds: number[] = [];
   const withSeed = (o: StartOpts): StartOpts => ({
     ...o,
-    seed: o.seed ?? Math.floor(Math.random() * 2 ** 31),
+    seed: o.seed ?? pinnedSeeds.shift() ?? Math.floor(Math.random() * 2 ** 31),
   });
 
   const pauseUi = bindPause(
@@ -1149,6 +1152,51 @@ export function createApp(screen: HTMLCanvasElement) {
       video: () => video.info(),
       /** The Patrol Shift under way (or just finished), if any. */
       shift: () => play.shift ?? lastShift,
+      /** Test only: a new-player bot plays from now on (null: the keyboard again). */
+      autopilot: (seed: number | null) => {
+        play.autopilot = seed === null ? null : rookieBot(seed);
+      },
+      /** Test only: the seeds the next runs started from the menu get, in order. */
+      pinSeeds: (seeds: number[]) => {
+        pinnedSeeds.splice(0, pinnedSeeds.length, ...seeds);
+      },
+      /** Test only: where the first-hour run is (see tools in packages/client/firsthour). */
+      firstHour: (since = 0, radioSince = 0) => {
+        const w = play.world;
+        const s = play.shift ?? lastShift;
+        const bot = play.autopilot;
+        return {
+          mode,
+          clock: bot?.clock ?? 0,
+          stuck: bot ? [...bot.stuck] : [],
+          call: w ? { id: w.incident.id, seed: w.seed, t: w.t, tut: w.mission.tut?.step ?? null, steps: w.incident.tutorial?.length ?? 0 } : null,
+          events: (w?.events ?? []).slice(since).map((e) => ({
+            t: e.t,
+            type: e.type,
+            ...('text' in e && typeof e.text === 'string' ? { text: e.text } : {}),
+          })),
+          shift: s
+            ? {
+                t: s.t,
+                length: s.length,
+                ended: s.ended,
+                radio: s.radio.slice(radioSince).map((r) => ({ t: r.t, who: r.who, text: r.text })),
+                radioCount: s.radio.length,
+                calls: s.calls.map((c) => ({
+                  n: c.n,
+                  kind: c.kind,
+                  state: c.state,
+                  offeredAt: c.offeredAt,
+                  acceptedAt: c.acceptedAt ?? null,
+                  startedAt: c.startedAt ?? null,
+                  endedAt: c.endedAt ?? null,
+                })),
+              }
+            : null,
+          captions: play.liveCaptions(),
+          at: w ? { x: w.officer.pos.x, z: w.officer.pos.z, seated: !!w.officer.seated } : null,
+        };
+      },
       /** Test only: what carving wounds has cost so far, and how many pristine body parts are cached. */
       sculptStats: () => sculptStats(),
       /** Test only: which tool is on screen and how far up it is, and which models are showing. */

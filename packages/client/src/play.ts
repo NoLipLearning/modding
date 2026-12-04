@@ -10,6 +10,7 @@ import {
   shiftWorld,
   step,
   stepShift,
+  type Rookie,
   type Shift,
   type Frame,
   type PlayerInput,
@@ -156,6 +157,8 @@ export function createPlay(d: PlayDeps) {
   let net: Coop | null = null;
   /** Set on a Patrol Shift: the shift steps whichever world you are in (patrol or a call). */
   let shift: Shift | null = null;
+  /** Test only: a bot plays instead of the keyboard (the first-hour run); time then moves only by `advance`. */
+  let autopilot: Rookie | null = null;
   /** Shift radio lines already voiced. */
   let radioSeen = 0;
   /** Events already handled, per world (the patrol world waits while a call runs). */
@@ -189,6 +192,7 @@ export function createPlay(d: PlayDeps) {
     d.views.setDriverLook(looks.driver);
   }
   function stepOnce(inp: PlayerInput): void {
+    if (autopilot && !net) inp = autopilot.input(shift, shift ? shiftWorld(shift) : world!);
     if (shift) {
       stepShift(shift, [inp]);
       follow();
@@ -204,7 +208,7 @@ export function createPlay(d: PlayDeps) {
       net.sendInput(input.paused ? emptyInput(world, net.me) : { ...input.build(), ...testInput });
       return;
     }
-    if (input.paused) return;
+    if (input.paused || autopilot) return;
     stepOnce({ ...input.build(), ...testInput });
   });
 
@@ -620,6 +624,12 @@ export function createPlay(d: PlayDeps) {
     },
     get coop() {
       return net;
+    },
+    get autopilot() {
+      return autopilot;
+    },
+    set autopilot(r: Rookie | null) {
+      autopilot = r;
     },
     /** Captions on screen right now (tests). */
     liveCaptions(): { who: string; text: string }[] {

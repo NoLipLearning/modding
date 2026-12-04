@@ -26,7 +26,8 @@
     "chaos": "tsx tools/chaos.ts",
     "conversations": "tsx tools/conversations.ts",
     "line-lengths": "tsx tools/line-lengths.ts",
-    "sounds": "node tools/sounds.mjs"
+    "sounds": "node tools/sounds.mjs",
+    "firsthour": "npm run firsthour -w @ci/client"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

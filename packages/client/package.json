@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --port 4173 --strictPort",
-    "test:e2e": "playwright test --trace off"
+    "test:e2e": "playwright test --trace off",
+    "firsthour": "playwright test -c playwright.firsthour.config.ts --trace off"
   },
   "dependencies": {
     "@ci/director": "*",

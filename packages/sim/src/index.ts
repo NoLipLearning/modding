@@ -189,3 +189,4 @@ export {
   type ChaosProblem,
   type ChaosResult,
 } from './chaos';
+export { rookieBot, type Rookie } from './rookie';
