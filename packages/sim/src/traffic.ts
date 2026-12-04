@@ -1,4 +1,4 @@
-import { wrapAngle } from '@ci/shared';
+import { runsAt, wrapAngle, type TimeOfDay } from '@ci/shared';
 import { newCar } from './vehicle';
 import { DT, type Vehicle, type World } from './types';
 
@@ -18,13 +18,9 @@ const REACH = 3;
 const LOOKAHEAD = 6;
 /** How long lights must be on right behind a car before it pulls over (s). */
 const PULLOVER_AFTER = 1.2;
-/**
- * Whether a walk, route or wait point runs now. Shifts are at night until day shifts arrive; a
- * piece with no `when` runs at any time.
- */
-const NOW = 'night';
-function runsNow(when: readonly string[] | undefined): boolean {
-  return !when || when.includes(NOW);
+/** Whether a walk, route or wait point runs in this world's time of day (any time when unmarked). */
+function runsNow(world: World, when: readonly TimeOfDay[] | undefined): boolean {
+  return runsAt(when, world.time ?? 'night');
 }
 
 /**
@@ -38,7 +34,7 @@ const COLORS = CIVILIAN_COLORS;
 
 /** Puts up to `cars` cars on the routes (spread along them) and `people` walkers on the walks. */
 export function spawnAmbient(world: World, cars: number, people: number): void {
-  const routes = (world.level.routes ?? []).filter((r) => runsNow(r.when));
+  const routes = (world.level.routes ?? []).filter((r) => runsNow(world, r.when));
   const slots: { route: string; i: number }[] = [];
   for (const r of routes) r.points.forEach((_p, i) => slots.push({ route: r.id, i }));
   for (let n = 0; n < cars && slots.length; n++) {
@@ -56,7 +52,7 @@ export function spawnAmbient(world: World, cars: number, people: number): void {
     if (world.cars.some((c) => Math.hypot(c.pos.x - pos.x, c.pos.z - pos.z) < 9)) continue;
     world.cars.push(car);
   }
-  const walks = (world.level.walks ?? []).filter((w) => runsNow(w.when));
+  const walks = (world.level.walks ?? []).filter((w) => runsNow(world, w.when));
   for (let n = 0; n < people && walks.length; n++) {
     // Spread over every loop rather than filling the first few.
     const w = walks[Math.floor((n * walks.length) / people) % walks.length]!;
@@ -210,7 +206,7 @@ export function updateWalkers(world: World): void {
     if (w.waitCool) w.waitCool = Math.max(0, w.waitCool - DT);
     else
       for (const k of waits) {
-        if (!runsNow(k.when) || Math.hypot(k.at.x - w.pos.x, k.at.z - w.pos.z) > 0.35) continue;
+        if (!runsNow(world, k.when) || Math.hypot(k.at.x - w.pos.x, k.at.z - w.pos.z) > 0.35) continue;
         // How long is picked from the tick and the walker, not the dice, so it can't shift a run.
         const u = (((world.tick + wi * 977) * 2654435761) >>> 0) / 4294967296;
         w.waitT = k.secs[0] + (k.secs[1] - k.secs[0]) * u;

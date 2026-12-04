@@ -21,7 +21,7 @@ const cat = buildCatalog([route9Json, apartmentJson, houseJson, hoodJson], [traf
 const hood = cat.levels.neighborhood!;
 
 function shift(seed = 4): Shift {
-  return createShift(hood, { seed, incidents: cat.incidents, length: 1200 });
+  return createShift(hood, { seed, incidents: cat.incidents, length: 1200, time: 'night' });
 }
 const idle = (s: Shift): PlayerInput[] => shiftWorld(s).officers.map((_o, i) => emptyInput(shiftWorld(s), i));
 function run(s: Shift, seconds: number, input: (s: Shift) => Partial<PlayerInput> = () => ({})): void {

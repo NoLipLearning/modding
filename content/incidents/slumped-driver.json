@@ -1,6 +1,7 @@
 {
   "id": "slumped-driver",
   "title": "Slumped driver, Main St",
+  "when": ["night"],
   "mission": 5,
   "site": {
     "kind": "slumped"

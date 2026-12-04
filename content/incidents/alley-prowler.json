@@ -3,6 +3,7 @@
   "base": "gas-station-armed",
   "mission": 12,
   "title": "Prowler checking car doors, the alley behind Main St",
+  "when": ["night"],
   "site": {
     "kind": "prowler"
   },

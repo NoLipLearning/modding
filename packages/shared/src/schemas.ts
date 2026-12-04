@@ -594,6 +594,11 @@ export const IncidentSchema = z.object({
   tutorial: z.array(TutorialStepSchema).min(1).optional(),
   /** A story call for the case board: kept off the call list, patrol shifts and the co-op list of ordinary calls. */
   case: CaseSchema.optional(),
+  /**
+   * The shift times this call fits (its narration names a time, its lines say "tonight"). A patrol
+   * shift only sends it then; left out, any time.
+   */
+  when: WHEN.optional(),
   /** The kind of place the call needs; any level site tagged with it can host the call. */
   site: z.object({ kind: z.string() }),
   /** Where the call is, as the officer says it on the radio ("Route 9", "Alder Court 3B"). */

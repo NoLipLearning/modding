@@ -15,6 +15,7 @@ import type {
   CivilianBehavior,
   TwistId,
   Temper,
+  TimeOfDay,
   Vec3,
 } from '@ci/shared';
 import type { Ragdoll } from './ragdoll/body';
@@ -65,6 +66,8 @@ export type DriverMode = 'random' | 'asHappened' | Intent;
 export type TwistMode = 'random' | 'asHappened' | 'none' | TwistId[];
 export type WorldOpts = {
   seed: number;
+  /** The shift's time of day (walks, wait points and night-only lines follow it). Default night. */
+  time?: TimeOfDay;
   driverMode: DriverMode;
   ragdoll?: RagdollStyle;
   twists?: TwistMode;
@@ -457,6 +460,8 @@ export type Walker = {
 export type World = {
   t: number;
   tick: number;
+  /** The time of day this world is set at (from its shift); undefined means night. */
+  time?: TimeOfDay;
   seed: number;
   rng: Rng;
   /** Cosmetic randomness (ragdoll drama, twitches) kept apart so it can never change outcomes. */

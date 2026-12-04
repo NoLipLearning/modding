@@ -185,9 +185,15 @@ export function bindMutators(
 }
 
 /** The card announcing a shift's modifiers as it starts; fades out by itself. */
-export function showShiftCard(kind: string, title: string, sub: string, mods: readonly ModId[]): void {
+export function showShiftCard(
+  kind: string,
+  title: string,
+  sub: string,
+  mods: readonly ModId[],
+  always = false,
+): void {
   document.getElementById('shiftCard')?.remove();
-  if (!mods.length) return;
+  if (!mods.length && !always) return;
   const card = el('div', 'shiftCard');
   card.id = 'shiftCard';
   card.setAttribute('role', 'status');

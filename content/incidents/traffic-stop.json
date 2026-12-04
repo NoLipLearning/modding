@@ -1,6 +1,7 @@
 {
   "id": "traffic-stop",
   "title": "Traffic stop, Route 9",
+  "when": ["night"],
   "mission": 1,
   "site": {
     "kind": "roadside"

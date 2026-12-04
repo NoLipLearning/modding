@@ -1,6 +1,7 @@
 {
   "id": "person-in-crisis",
   "title": "Person in crisis, Millbrook Park",
+  "when": ["day"],
   "mission": 7,
   "site": {
     "kind": "crisis"

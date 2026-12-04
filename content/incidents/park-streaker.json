@@ -3,6 +3,7 @@
   "base": "person-in-crisis",
   "mission": 14,
   "title": "Man in his underwear, Millbrook Park",
+  "when": ["day"],
   "clock": "11:30:00",
   "briefing": {
     "rows": [

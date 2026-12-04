@@ -60,7 +60,7 @@ export function installDebugApi(host: DebugHost): void {
     mode: () => host.mode(),
     world: () => host.world(),
     /** Scripted test runs get no twists unless they ask for them. */
-    start: (o: StartOpts) => host.start({ twists: 'none', firstShift: false, ...o }),
+    start: (o: StartOpts) => host.start({ twists: 'none', firstShift: false, time: 'night', ...o }),
     advance: (s: number) => host.advance(s),
     input: (p: Partial<PlayerInput>) => {
       host.testInput = p;

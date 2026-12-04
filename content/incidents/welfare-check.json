@@ -1,6 +1,7 @@
 {
   "id": "welfare-check",
   "title": "Welfare check, Alder Court",
+  "when": ["dusk", "night"],
   "mission": 4,
   "site": {
     "kind": "welfare"

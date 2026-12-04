@@ -1,6 +1,7 @@
 {
   "id": "shoplifter",
   "title": "Shoplifter, Harbor Plaza corner store",
+  "when": ["day"],
   "mission": 6,
   "site": {
     "kind": "shoplift"

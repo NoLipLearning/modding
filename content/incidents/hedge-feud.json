@@ -3,6 +3,7 @@
   "base": "barricaded-man",
   "mission": 15,
   "title": "Neighbor feud, 1180 Park Lane",
+  "when": ["day"],
   "clock": "09:10:20",
   "briefing": {
     "rows": [

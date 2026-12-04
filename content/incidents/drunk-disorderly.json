@@ -3,6 +3,7 @@
   "base": "bar-fight",
   "mission": 11,
   "title": "Drunk and disorderly, The Anchor",
+  "when": ["dusk", "night"],
   "clock": "22:40:10",
   "briefing": {
     "rows": [

@@ -294,10 +294,15 @@ export function weatherLine(
   seed: number,
   t: number,
   dt: number,
+  night = true,
 ): string | null {
   const due = (at: number) => t >= at && t - dt < at;
-  if (hasMod(mods, 'rain') && due(4.5)) return RAIN_LINES[seed % RAIN_LINES.length]!;
-  if (hasMod(mods, 'viral') && due(7)) return VIRAL_LINES[seed % VIRAL_LINES.length]!;
+  // By day, only the lines that don't say "tonight".
+  const fit = (lines: readonly string[]) =>
+    night ? lines : lines.filter((l) => !/\btonight\b|\blast night\b/i.test(l));
+  const pick = (lines: readonly string[]) => fit(lines)[seed % fit(lines).length]!;
+  if (hasMod(mods, 'rain') && due(4.5)) return pick(RAIN_LINES);
+  if (hasMod(mods, 'viral') && due(7)) return pick(VIRAL_LINES);
   return null;
 }
 
