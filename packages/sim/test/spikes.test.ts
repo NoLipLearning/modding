@@ -78,6 +78,9 @@ describe('spike strips', () => {
     expect(w.officer.strip).toBe(true);
     expect(stripsIn(car)).toBe(1);
     expect(useHint(w)).toMatch(/Put the spike strip back/);
+    // Both hands are full: the pistol stays where it is.
+    tick(w, { weapon: 1 }, 2);
+    expect(w.officer.weapon).toBe(0);
     // Walk off and throw it: it lands in front of you, reaching across the road.
     w.officer.pos = { x: car.pos.x + 8, y: 0, z: car.pos.z + 8 };
     const want = layPreview(w.officer);
