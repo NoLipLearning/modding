@@ -1,6 +1,18 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import type { Browser, Page } from '@playwright/test';
 import { expect, menuTo, openGame, test } from './fixtures';
+import {
+  aimStep,
+  faceDriver,
+  saveSheet,
+  settled,
+  street,
+  tile,
+  TOOLS,
+  type Hand,
+  type Pose,
+  type TW,
+  type W,
+} from './handHelpers';
 
 /**
  * The hand sheets: the "before and after" pictures and numbers for the first-person hands and tools,
@@ -14,75 +26,6 @@ import { expect, menuTo, openGame, test } from './fixtures';
  */
 const OUT = process.env.HAND_SHEET;
 declare const process: { env: Record<string, string | undefined> };
-
-type Pose = { shown: number; up: number; phase: string };
-type Hand = { hand(): Pose };
-type W = {
-  t: number;
-  officer: { pos: { x: number; z: number }; hp: number; fl?: boolean; ammo: number; taser: number };
-  driver: { beatAt: number };
-};
-const TOOLS = ['pistol', 'taser', 'pepper spray'] as const;
-
-/** A quiet stretch of street at night with the flashlight on, nobody about to interrupt. */
-async function street(page: Page): Promise<void> {
-  await page.evaluate(() => {
-    const ci = window.__ci;
-    ci.start({ seed: 3, mission: 'traffic-stop', driverMode: 'comply', levelId: 'neighborhood' });
-    const w = ci.world() as unknown as W;
-    w.officer.hp = 100000;
-    w.driver.beatAt = w.t + 1000;
-    w.officer.pos.x = 0;
-    w.officer.pos.z = -42;
-    ci.input({ yaw: 0, pitch: 0, flashlightToggle: !w.officer.fl });
-    ci.advance(1 / 30);
-    ci.input({ yaw: 0, pitch: 0 });
-    ci.advance(0.2);
-  });
-  // Each new call shows the full controls list again: put it away.
-  await page.keyboard.press('Tab');
-}
-
-/** Waits until the hand has finished moving. */
-async function settled(page: Page, shown: number): Promise<void> {
-  await page.waitForFunction(
-    (shown) => {
-      const p = (window.__ci as unknown as Hand).hand();
-      return p.phase === 'idle' && p.shown === shown;
-    },
-    shown,
-    { timeout: 20_000 },
-  );
-}
-
-/** The lower middle of the view, where the hands are, as a data URL. */
-async function tile(page: Page): Promise<string> {
-  const buf = await page.screenshot({ clip: { x: 340, y: 240, width: 600, height: 480 } });
-  return `data:image/png;base64,${buf.toString('base64')}`;
-}
-
-async function saveSheet(
-  browser: Browser,
-  path: string,
-  title: string,
-  cols: number,
-  tiles: { src: string; label: string }[],
-): Promise<void> {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
-  const p = await ctx.newPage();
-  const cells = tiles
-    .map((t) => `<figure><img src="${t.src}" width="380"><figcaption>${t.label}</figcaption></figure>`)
-    .join('');
-  await p.setContent(
-    `<style>body{margin:0;background:#111;color:#eee;font:14px sans-serif}h1{font-size:18px;margin:10px 12px}
-     main{display:grid;grid-template-columns:repeat(${cols},max-content);gap:6px;padding:0 12px 12px}
-     figure{margin:0}img{display:block}figcaption{padding:3px 0 6px;color:#bbb}</style>
-     <h1>${title}</h1><main>${cells}</main>`,
-  );
-  await p.waitForFunction(() => [...document.images].every((i) => i.complete));
-  await p.locator('body').screenshot({ path });
-  await ctx.close();
-}
 
 test('drawing, switching and holstering a tool is a motion', async ({ page, errors }) => {
   test.setTimeout(300_000);
@@ -295,14 +238,73 @@ test.describe('hand sheets', () => {
         }, real);
         continue;
       }
-      // Empty it, then catch the reload half way.
-      await page.evaluate(() => ((window.__ci.world() as unknown as W).officer.taser = 0));
-      await step({}, 6);
+      // The wires of the miss hang from the front; then the reload in three stages, stretched the
+      // same way as the pistol's.
+      await step({}, 0.6);
+      tiles.push({ src: await tile(page), label: `${name}: after a miss, wires out` });
+      type SlowT = { equipment: { taser: { reloadTime: number; reloadReadyAt: number } } };
+      const realT = await page.evaluate(() => {
+        const p = (window.__ci.world() as unknown as SlowT).equipment.taser;
+        const was = { reloadTime: p.reloadTime, reloadReadyAt: p.reloadReadyAt };
+        p.reloadTime = 30;
+        p.reloadReadyAt = 29;
+        return was;
+      });
       await step({ reload: true }, 1 / 30);
-      await step({}, 0.9);
-      tiles.push({ src: await tile(page), label: `${name}: reloading` });
+      for (const [to, label] of [
+        [0.21, 'spent cartridge falling away'],
+        [0.58, 'fresh cartridge coming up'],
+        [0.8, 'pushed home'],
+      ] as const) {
+        // Run the sim on to this point of the reload, then let a frame or two be drawn.
+        await page.evaluate((to) => {
+          const ci = window.__ci;
+          const w = ci.world() as unknown as { t: number; officer: { reloadUntil: number } };
+          for (let i = 0; i < 400 && 1 - (w.officer.reloadUntil - w.t) / 30 < to; i++) ci.advance(0.1);
+        }, to);
+        await page.waitForTimeout(350);
+        tiles.push({ src: await tile(page), label: `${name}: reload, ${label}` });
+      }
+      await page.evaluate((realT) => {
+        Object.assign((window.__ci.world() as unknown as SlowT).equipment.taser, realT);
+      }, realT);
     }
     await saveSheet(browser, `${OUT}/hands.png`, 'Hands and tools (night, flashlight)', 4, tiles);
+    expect(errors).toEqual([]);
+  });
+
+  test('pictures: the taser in use', async ({ page, browser, errors }) => {
+    test.setTimeout(600_000);
+    await openGame(page);
+    await faceDriver(page);
+    const wide = async () => {
+      const buf = await page.screenshot({ clip: { x: 240, y: 120, width: 800, height: 600 } });
+      return `data:image/png;base64,${buf.toString('base64')}`;
+    };
+    const tiles: { src: string; label: string }[] = [];
+    await page.evaluate(() => {
+      const w = window.__ci.world() as unknown as { officer: { fl?: boolean } };
+      window.__ci.input({ yaw: 0, pitch: 0, weapon: 2, flashlightToggle: !w.officer.fl });
+      window.__ci.advance(1 / 30);
+    });
+    await aimStep(page, { aim: true }, 0.8);
+    await settled(page, 2);
+    tiles.push({ src: await wide(), label: 'aimed, ready' });
+    await aimStep(page, { aim: true, fire: true }, 1 / 30);
+    await aimStep(page, { aim: true }, 0.3);
+    tiles.push({ src: await wide(), label: 'hit: wires in him, the cycle running' });
+    await aimStep(page, {}, 1.5);
+    tiles.push({ src: await wide(), label: 'he is down, wires still in, readout counting' });
+    await aimStep(page, {}, 5);
+    tiles.push({ src: await wide(), label: 'cycle over' });
+    await page.evaluate(() => ((window.__ci.world() as unknown as TW).officer.pos.z += 2.5));
+    await aimStep(page, { reload: true }, 1 / 30);
+    await aimStep(page, {}, 2.4);
+    tiles.push({ src: await wide(), label: 'reloaded: the old wires are left on the ground' });
+    await aimStep(page, { aim: true, fire: true }, 1 / 30, 0.1);
+    await aimStep(page, { aim: true }, 1, 0.1);
+    tiles.push({ src: await wide(), label: 'a miss: wires hang from the taser' });
+    await saveSheet(browser, `${OUT}/taser.png`, 'The taser in use (night, flashlight)', 3, tiles);
     expect(errors).toEqual([]);
   });
 

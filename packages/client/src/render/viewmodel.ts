@@ -1,9 +1,10 @@
 import * as THREE from 'three';
+import { createCasings } from './casings';
 import { createHandMotion, type HandPose } from './handMotion';
-import { toon } from './style';
 import { HAND_SHAPES, handGeometry, handMaterial, paintHand, type HandLook } from './handSculpt';
 import { buildHands } from './handGrips';
-import { buildPepper, buildPistol, buildTaser, GRIP, MAG_TRAVEL, SLIDE_TRAVEL } from './weaponModels';
+import { createTaserRig, type TaserState } from './taserModel';
+import { buildPepper, buildPistol, GRIP, MAG_TRAVEL, SLIDE_TRAVEL } from './weaponModels';
 
 export type ChestRig = {
   /** weapon 0 = holstered, 1 = pistol, 2 = taser, 3 = pepper spray; aim 0..1; recoil 0..1; bob from the camera rig. */
@@ -28,6 +29,12 @@ export type ChestRig = {
   shot(groundY: number): void;
   /** The trigger was pulled on an empty tool: a click and a small dip, nothing else. */
   dryFire(): void;
+  /** What the taser is doing (cartridge, wires, the cycle's seconds left). Call before `set`. */
+  taserState(s: TaserState): void;
+  /** The taser's trigger sent a cycle: the arc snaps at the front. */
+  taserFired(): void;
+  /** Test only: the taser's readout, and whether its arc and cartridge doors show. */
+  taserLook(): { readout: string; arc: boolean; doors: boolean };
   /** Test only: how far back the slide is (0 forward, 1 fully back), and the cases in the air or on the ground. */
   pistolLook(): { slide: number; casings: number };
   /** Test only: where the pistol's front and rear sights are on screen, in pixels from the middle of a view `height` tall. */
@@ -50,7 +57,9 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   const vm = new THREE.Group();
   camera.add(vm);
   const pistolParts = buildPistol();
-  const taserParts = buildTaser();
+  const taserParts = createTaserRig();
+  let taserNow: TaserState = { armed: true, linked: false, left: 0 };
+  let clock = 0;
   const pepperParts = buildPepper();
   const pistol = pistolParts.group;
   const taser = taserParts.group;
@@ -131,80 +140,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
     return t * t * (3 - 2 * t);
   };
 
-  // Spent cases: a small pool, thrown from the ejection port, bouncing once or twice where they land.
-  type Casing = {
-    mesh: THREE.Mesh;
-    vel: THREE.Vector3;
-    spin: THREE.Vector3;
-    ground: number;
-    age: number;
-    hops: number;
-  };
-  const casings: Casing[] = [];
-  const casingGeo = new THREE.CapsuleGeometry(0.0055, 0.016, 2, 6);
-  const casingMat = toon(0xc9a23a, { raw: true, emissive: 0xc9a23a, emissiveIntensity: 0.4 });
-  const CASING_LIFE = 4;
-  const root = (): THREE.Object3D => {
-    let o: THREE.Object3D = camera;
-    while (o.parent) o = o.parent;
-    return o;
-  };
-  const camRight = new THREE.Vector3();
-  const camUp = new THREE.Vector3();
-  const camBack = new THREE.Vector3();
-  const throwCasing = (groundY: number): void => {
-    let c = casings.find((k) => !k.mesh.visible);
-    if (!c) {
-      if (casings.length < 8) {
-        const mesh = new THREE.Mesh(casingGeo, casingMat);
-        mesh.visible = false;
-        c = { mesh, vel: new THREE.Vector3(), spin: new THREE.Vector3(), ground: 0, age: 0, hops: 0 };
-        casings.push(c);
-      } else c = casings.reduce((a, k) => (k.age > a.age ? k : a));
-    }
-    const scene = root();
-    if (c.mesh.parent !== scene) scene.add(c.mesh);
-    camera.updateMatrixWorld();
-    c.mesh.position.copy(pistol.localToWorld(pistolParts.port.clone()));
-    camera.matrixWorld.extractBasis(camRight, camUp, camBack);
-    const r = (n: number) => 1 + (Math.random() - 0.5) * n;
-    c.vel
-      .copy(camRight)
-      .multiplyScalar(1.5 * r(0.5))
-      .addScaledVector(camUp, 1.7 * r(0.4))
-      .addScaledVector(camBack, 0.5 * r(1));
-    c.spin.set(14 * r(1), 9 * r(1), 20 * r(1));
-    c.ground = groundY + 0.006;
-    c.age = 0;
-    c.hops = 0;
-    c.mesh.visible = true;
-  };
-  const stepCasings = (dt: number): void => {
-    for (const c of casings) {
-      if (!c.mesh.visible) continue;
-      c.age += dt;
-      if (c.age > CASING_LIFE) {
-        c.mesh.visible = false;
-        continue;
-      }
-      if (c.hops > 2) continue;
-      c.vel.y -= 9.8 * dt;
-      c.mesh.position.addScaledVector(c.vel, dt);
-      c.mesh.rotation.x += c.spin.x * dt;
-      c.mesh.rotation.y += c.spin.y * dt;
-      c.mesh.rotation.z += c.spin.z * dt;
-      if (c.mesh.position.y < c.ground && c.vel.y < 0) {
-        c.mesh.position.y = c.ground;
-        c.hops++;
-        c.vel.y *= -0.38;
-        c.vel.x *= 0.55;
-        c.vel.z *= 0.55;
-        c.spin.multiplyScalar(0.5);
-        // At rest it lies flat.
-        if (c.hops > 2) c.mesh.rotation.set(Math.PI / 2, 0, c.mesh.rotation.z);
-      }
-    }
-  };
+  const brass = createCasings(camera);
 
   const motion = createHandMotion();
   // Where each tool sits on the belt, as an offset from the drawn pose: [x, y, z, pitch, yaw, roll].
@@ -232,13 +168,18 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       shots++;
       // Mostly up and to the right, now and then to the left, never the same twice running.
       kickSide = 0.35 + ((shots * 7919) % 11) / 11 - (shots % 4 === 3 ? 1.1 : 0);
-      throwCasing(groundY);
+      brass.eject(pistol.localToWorld(pistolParts.port.clone()), groundY);
     },
     dryFire() {
       trig = 1;
       dry = 1;
     },
-    pistolLook: () => ({ slide: slideAt, casings: casings.filter((c) => c.mesh.visible).length }),
+    taserState(s) {
+      taserNow = s;
+    },
+    taserFired: () => taserParts.fired(),
+    taserLook: () => taserParts.look(),
+    pistolLook: () => ({ slide: slideAt, casings: brass.count() }),
     sights(height) {
       camera.updateMatrixWorld();
       const px = (local: THREE.Vector3) => {
@@ -282,7 +223,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       vm.position.z -= dry * 0.005;
       // The muzzle flash lights the hands for a frame or two.
       handMaterial().emissiveIntensity = 0.32 + flashT * 1.3;
-      stepCasings(step);
+      brass.update(step);
       // Reload: the gun cants up toward the eye, the magazine (or taser cartridge) drops out and back in.
       const rl = reload > 0 ? Math.sin(Math.min(1, reload) * Math.PI) : 0;
       if (rl > 0) {
@@ -301,10 +242,6 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
           vm.position.x -= rl * 0.03;
         }
       }
-      const out =
-        reload > 0
-          ? Math.max(0, Math.min(1, reload < 0.5 ? (reload - 0.12) / 0.14 : (0.78 - reload) / 0.14))
-          : 0;
       // The pistol's reload is staged: the old magazine drops away, the left hand brings a fresh one
       // up (top round showing), seats it, and the slide runs forward if it was locked back.
       if (reload <= 0 || !gun) startedEmpty = empty;
@@ -329,8 +266,14 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       slideAt = slideTo >= slideAt || dt === undefined ? slideTo : Math.max(slideTo, slideAt - dt * 14);
       pistolParts.slide.position.z = slideAt * SLIDE_TRAVEL;
       pistolParts.trigger.rotation.x = -0.4 * trig;
-      taserParts.cartridge.position.z = -out * 0.07;
-      taserParts.cartridge.visible = !(reload > 0.26 && reload < 0.64);
+      // The taser: its arc buzzes in the hand, and its reload brings a fresh cartridge up in the left hand.
+      const tz = taserParts.update(taserNow, weapon === 2 ? reload : 0, step);
+      clock += step;
+      if (weapon === 2 && tz.buzz > 0) {
+        vm.position.x += Math.sin(clock * 97) * 0.0012 * tz.buzz;
+        vm.position.y += Math.sin(clock * 131) * 0.0012 * tz.buzz;
+        vm.rotation.z += Math.sin(clock * 113) * 0.006 * tz.buzz;
+      }
       // Drawing and holstering: the tool travels between its place on the belt and the hand.
       const away = 1 - pose.up;
       if (away > 0) {
@@ -343,7 +286,8 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
         vm.rotation.z += b[5] * away;
       }
       // The left hand comes up to support the pistol as it is aimed, and lets go to reload.
-      hands.pose(weapon, a * (1 - rl), carry, carryW);
+      if (weapon === 2) hands.pose(weapon, 0, taserParts.carry, tz.carryW);
+      else hands.pose(weapon, a * (1 - rl), carry, carryW);
       vm.updateMatrix();
       // The flashlight is the pistol's weapon light while the pistol is up (otherwise the chest mount).
       // Mostly camera-forward so it still lights the scene at low ready.

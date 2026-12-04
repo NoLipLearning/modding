@@ -86,6 +86,24 @@ test('two players: host a room, join by link, play the same call and see each ot
   expect((await a.evaluate(() => (window.__ci as unknown as CoopCI).viewTeammates()))[0]).toBeNull();
   expect((await b.evaluate(() => (window.__ci as unknown as CoopCI).viewTeammates()))[1]).toBeNull();
 
+  // Sam fires his taser at nothing: Eric's screen shows the wires hanging from Sam's taser, and
+  // left on the ground once he puts it away.
+  type Wires = { taserLook(): { wires: { oi: number; held: boolean; a: number[] }[]; lying: number } };
+  const wires = () => a.evaluate(() => (window.__ci as unknown as Wires).taserLook());
+  await b.evaluate(() => window.__ci.input({ weapon: 2 }));
+  await b.waitForTimeout(800);
+  await b.evaluate(() => window.__ci.input({ weapon: 2, pitch: 0.4, fire: true }));
+  await poll(async () => (await wires()).wires.length).toBe(1);
+  await b.evaluate(() => window.__ci.input({ weapon: 2, pitch: 0.4 }));
+  const hung = (await wires()).wires[0]!;
+  expect(hung).toMatchObject({ oi: 1, held: true });
+  const at = (await officers(a))[1]!;
+  expect(Math.hypot(hung.a[0]! - at.x, hung.a[2]! - at.z)).toBeLessThan(1.5);
+  await b.evaluate(() => window.__ci.input({ weapon: 0 }));
+  await poll(async () => (await wires()).wires.length).toBe(0);
+  expect((await wires()).lying).toBe(1);
+  await b.evaluate(() => window.__ci.input({}));
+
   // The pause screen shows how the connection is doing, with the server's own numbers.
   await a.bringToFront();
   await a.keyboard.press('Escape');

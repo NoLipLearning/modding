@@ -121,7 +121,7 @@ export function buildHands(): Hands {
       can.visible = tool === 3;
       // Only the pistol is held two-handed.
       const j = tool === 1 ? Math.max(0, Math.min(1, join)) : 0;
-      const w = tool === 1 && carry ? Math.max(0, Math.min(1, carryW)) : 0;
+      const w = tool !== 3 && carry ? Math.max(0, Math.min(1, carryW)) : 0;
       left.visible = j > 0.02 || w > 0.02;
       const e = j * j * (3 - 2 * j);
       left.position.lerpVectors(LEFT_AWAY.pos, LEFT_JOINED.pos, e);

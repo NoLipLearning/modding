@@ -140,7 +140,7 @@ let glowMats: {
   laser: THREE.MeshToonMaterial;
 } | null = null;
 /** Emissive pieces. Built once and kept, so nothing new compiles when a weapon is drawn. */
-function glows() {
+export function glows() {
   return (glowMats ??= {
     sight: toonUnique({ color: 0x1c7a30, emissive: 0x2cff55, emissiveIntensity: 2.4, raw: true }),
     lens: toonUnique({ color: 0xfff2d0, emissive: 0xfff0c8, emissiveIntensity: 2.2, raw: true }),
@@ -289,46 +289,6 @@ export function buildPistol(): PistolParts {
     frontSight: v(0, 0.0555, -0.1192),
     rearSight: v(0, 0.0545, 0.0618),
   };
-}
-
-export type TaserParts = { group: THREE.Group; cartridge: THREE.Group; muzzle: THREE.Vector3 };
-
-export function buildTaser(): TaserParts {
-  const M = mats();
-  const G = glows();
-  const group = new THREE.Group();
-  const b = new Bag();
-  // Bright yellow body and a black grip with the same lean as the pistol's, so the hands fit both.
-  b.box(0.042, 0.05, 0.15, M.yellow, 0, 0.02, -0.03, 0, 0, 0, 0.008);
-  b.box(0.044, 0.012, 0.1, M.black, 0, -0.012, -0.045, 0, 0, 0, 0.004); // underside
-  b.box(0.01, 0.01, 0.05, M.black, 0, 0.047, -0.01, 0, 0, 0, 0.003); // top spine
-  b.box(0.031, 0.105, 0.046, M.black, 0, GRIP.y, GRIP.z, GRIP.tilt, 0, 0, 0.007);
-  for (let i = 0; i < 5; i++)
-    for (const s of [-1, 1]) {
-      const p = gripSpace(s * 0.016, 0.034 - i * 0.015, 0);
-      b.box(0.003, 0.008, 0.036, M.yellow, p.x, p.y, p.z, GRIP.tilt, 0, 0, 0.001);
-    }
-  b.box(0.008, 0.008, 0.052, M.black, 0, -0.04, -0.014, 0, 0, 0, 0.002);
-  b.box(0.008, 0.034, 0.008, M.black, 0, -0.024, -0.04, 0, 0, 0, 0.002);
-  b.box(0.007, 0.022, 0.009, M.black, 0, -0.026, -0.003, 0.35, 0, 0, 0.002);
-  b.box(0.012, 0.01, 0.012, M.black, 0, 0.0535, -0.065, 0, 0, 0, 0.002); // front sight
-  b.build(group);
-  const lights = new Bag();
-  lights.box(0.014, 0.006, 0.014, G.laser, 0, 0.052, 0.035, 0, 0, 0, 0.002); // arc indicator
-  lights.box(0.01, 0.01, 0.004, G.laser, 0, 0.026, -0.1085, 0, 0, 0, 0.002); // laser aperture
-  lights.box(0.006, 0.006, 0.002, G.laser, 0.0215, 0.03, -0.03, 0, 0, 0, 0.001);
-  lights.box(0.006, 0.006, 0.002, G.laser, -0.0215, 0.03, -0.03, 0, 0, 0, 0.001);
-  lights.build(group);
-  // The black front cartridge with its two probe bays; it slides forward on a reload.
-  const cartridge = new THREE.Group();
-  const c = new Bag();
-  c.box(0.046, 0.054, 0.05, M.black, 0, 0.02, -0.126, 0, 0, 0, 0.007);
-  c.box(0.012, 0.016, 0.004, M.steel, -0.011, 0.02, -0.153, 0, 0, 0, 0.002);
-  c.box(0.012, 0.016, 0.004, M.steel, 0.011, 0.02, -0.153, 0, 0, 0, 0.002);
-  c.box(0.018, 0.004, 0.052, M.yellow, 0, 0.049, -0.126, 0, 0, 0, 0.001);
-  c.build(cartridge);
-  group.add(cartridge);
-  return { group, cartridge, muzzle: v(0, 0.02, -0.16) };
 }
 
 /** A canister of pepper spray held in the right grip: orange can, black cap, nozzle pointing forward. */

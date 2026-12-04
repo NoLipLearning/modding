@@ -20,7 +20,7 @@ export { findPath, walkable } from './nav';
 export { pointAt } from './points';
 export { collide, OFFICER_RADIUS } from './player';
 export * from './skeleton';
-export { raycast, lineOfSight, driverSkeleton, walkerIndex, type RayHit } from './raycast';
+export { raycast, lineOfSight, driverSkeleton, suspectSkeleton, walkerIndex, type RayHit } from './raycast';
 export { someoneInView } from './civilians/target';
 export {
   issueCommand,
@@ -58,7 +58,7 @@ export { aimedAtDriver } from './driver/actions';
 export { CAM_OFF_PRESS, CAM_OFF_SECONDS, checkCondition, endMission, hasCamOff } from './mission';
 export { isFinished } from './world';
 export { updateTutorial } from './tutorial';
-export { damageDriver, threatNow, officerEye, officerForward } from './combat';
+export { damageDriver, threatNow, officerEye, officerForward, taserLinkOf } from './combat';
 export { canAid, canClear, canCuff, canSecure, canTakedown, useHint } from './interactions';
 export { doorSegment, nearestDoor, kickableDoor, PEEK_ANGLE } from './doors';
 export { roomSamples, roomSeen, CLEAR_SHARE, type RoomState } from './rooms';

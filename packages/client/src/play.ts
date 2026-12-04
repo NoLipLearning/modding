@@ -28,6 +28,7 @@ import { createCameraRig } from './camera/rig';
 import { createChestRig } from './render/viewmodel';
 import { camOffClock, camOffLook, type CamOffLook } from './render/camOff';
 import { createGore } from './render/gore';
+import { createTaserScene } from './taserScene';
 import { createInput, type InputPrefs } from './input';
 import { resolveKeys } from './keys';
 import { setListener, sfx } from './audio/sfx';
@@ -114,6 +115,7 @@ export function createPlay(d: PlayDeps) {
     return ndc.z > 1 ? null : { x: (ndc.x * 0.5 + 0.5) * W, y: (0.5 - ndc.y * 0.5) * H };
   };
   const chest = createChestRig(d.views.camera);
+  const tasers = createTaserScene(d.views, chest);
   const gore = createGore(
     d.views.scene,
     () => GORE_AMOUNT[d.settings.gore],
@@ -153,6 +155,7 @@ export function createPlay(d: PlayDeps) {
     d.views.setLevel(w.level);
     dress(w);
     gore.reset();
+    tasers.reset();
   }
   /** Everyone on the call dressed as this run rolled them. */
   function dress(w: World): void {
@@ -218,7 +221,7 @@ export function createPlay(d: PlayDeps) {
       }
       case 'taser':
         sfx.taser(at);
-        gore.applyEvent({ ...e, a: at }, bodyOf(e));
+        tasers.fired(w, e);
         break;
       case 'spray':
         sfx.spray(at);
@@ -355,7 +358,7 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'taser':
         sfx.taser();
-        gore.applyEvent({ ...e, a: chest.muzzleWorld() }, bodyOf(e));
+        tasers.fired(w, e);
         break;
       case 'spray':
         sfx.spray();
@@ -448,6 +451,7 @@ export function createPlay(d: PlayDeps) {
     wheel,
     gore,
     chest,
+    tasers,
     get world() {
       return world;
     },
@@ -508,6 +512,7 @@ export function createPlay(d: PlayDeps) {
       stepPhase = 0;
       testInput = {};
       gore.reset();
+      tasers.reset();
       loop.reset();
       stopSpeech();
       rig.reset(w.frames[0]?.officer ?? { ...w.officer, weapon: w.officer.weapon });
@@ -580,6 +585,7 @@ export function createPlay(d: PlayDeps) {
         const rd = w.officer.reloadUntil - w.t;
         const rt = own.weapon === 2 ? w.equipment.taser.reloadTime : w.equipment.pistol.reloadTime;
         chest.pistolState(w.officer.ammo === 0);
+        tasers.before(w);
         chest.set(
           own.alive ? own.weapon : 0,
           own.aimBlend,
@@ -591,6 +597,7 @@ export function createPlay(d: PlayDeps) {
           input.paused ? 0 : dt,
         );
         if (camOff) chest.camOff(camOff.lower, camOff.reach, camOff.press);
+        tasers.after(w, input.paused ? 0 : dt);
         const prevPhase = stepPhase;
         stepPhase += Math.hypot(w.officer.vel.x, w.officer.vel.z) * dt * 2.3;
         if (Math.floor(prevPhase / Math.PI) !== Math.floor(stepPhase / Math.PI))

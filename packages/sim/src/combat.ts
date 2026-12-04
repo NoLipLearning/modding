@@ -6,7 +6,7 @@ import { driverSay, dropGun, setState } from './driver/actions';
 import { asSuspect, suspectAt, targetSuspect } from './suspects';
 import { endMission } from './mission';
 import { shotPush, startRagdoll } from './ragdoll/control';
-import type { World } from './types';
+import type { Officer, World } from './types';
 import { damageCivilian } from './civilians/ai';
 import { aggression } from './driver/mood';
 
@@ -310,16 +310,22 @@ function tase(world: World): void {
 /** States in which the probes stay in him (once he is up and moving, they have pulled out). */
 const LINKED: readonly string[] = ['tased', 'struggling', 'rising'];
 
-/** The suspect the spent cartridge's wires still reach, or -1. */
-export function linkedSuspect(world: World): number {
-  const o = world.officer;
+/**
+ * The suspect an officer's spent cartridge still has its wires in, or -1. Read-only: the screen
+ * draws the wires from this, so they are there exactly as long as the trigger can send another cycle.
+ */
+export function taserLinkOf(world: World, o: Officer): number {
   if (o.taserLink < 0) return -1;
   const s = suspectAt(world, o.taserLink);
   const reach = world.equipment.taser.range + 0.5;
-  if (!s || !LINKED.includes(s.state) || Math.hypot(s.pos.x - o.pos.x, s.pos.z - o.pos.z) > reach) {
-    o.taserLink = -1;
-    return -1;
-  }
+  if (!s || !LINKED.includes(s.state) || Math.hypot(s.pos.x - o.pos.x, s.pos.z - o.pos.z) > reach) return -1;
+  return o.taserLink;
+}
+
+/** The suspect the spent cartridge's wires still reach, or -1. */
+export function linkedSuspect(world: World): number {
+  const o = world.officer;
+  o.taserLink = taserLinkOf(world, o);
   return o.taserLink;
 }
 

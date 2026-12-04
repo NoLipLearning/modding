@@ -1092,6 +1092,13 @@ export function createApp(screen: HTMLCanvasElement) {
       /** Test only: the pistol's slide and spent cases, and where its sights are on screen. */
       pistolLook: () => play.chest.pistolLook(),
       sights: (height: number) => play.chest.sights(height),
+      /** Test only: your taser's readout and arc, the wires still joined to something, and the wires left lying. */
+      taserLook: () => ({
+        ...play.chest.taserLook(),
+        wires: play.tasers.wires.look(),
+        lying: play.tasers.wires.lying(),
+        muzzle: play.chest.muzzleWorld().toArray(),
+      }),
       /** Test only: recolours the first-person hands. */
       handLook: (look: HandLook) => play.chest.setHandLook(look),
       /** Test only: holds up the empty left hand that switches the bodycam off (0 = away, 1 = at the lens). */
