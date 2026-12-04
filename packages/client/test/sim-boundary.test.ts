@@ -12,6 +12,10 @@ const SOURCES = import.meta.glob<string>('../src/**/*.ts', { query: '?raw', impo
  * call; on a co-op call, build the server's world and step it with the server's ticks).
  */
 const ALLOWED = new Set([
+  // Read-only: where the suspect's hit capsules are and where shots leave from (test hooks).
+  'driverSkeleton',
+  'hitVolumes',
+  'officerEye',
   // Pure: the case board (unlocks, endings, the player's own stamp). No world involved.
   'caseUnlocked',
   'caseEnding',
