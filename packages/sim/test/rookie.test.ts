@@ -5,6 +5,7 @@ import route9Json from '../../../content/levels/route9.json';
 import apartmentJson from '../../../content/levels/apartment.json';
 import houseJson from '../../../content/levels/house.json';
 import donutJson from '../../../content/levels/donut-shop.json';
+import motelJson from '../../../content/levels/motel-room.json';
 import hoodJson from '../../../content/levels/neighborhood.json';
 import trafficJson from '../../../content/incidents/traffic-stop.json';
 import domesticJson from '../../../content/incidents/domestic-3b.json';
@@ -12,7 +13,7 @@ import { createShift, rookieBot, shiftWorld, stepShift } from '../src/index';
 import { roadPath } from '../src/rookie';
 
 const cat = buildCatalog(
-  [route9Json, apartmentJson, houseJson, donutJson, hoodJson],
+  [route9Json, apartmentJson, houseJson, donutJson, motelJson, hoodJson],
   [trafficJson, domesticJson],
 );
 const hood = cat.levels.neighborhood!;
