@@ -23,7 +23,7 @@ test('Share clip on the review renders the best moment and downloads a video', a
   await expect(page.locator('#clipCancel')).toBeVisible();
   await page.screenshot({ path: 'test-results/clip-progress.png' });
   const file = await dl;
-  expect(file.suggestedFilename()).toMatch(/^critical-incident-.*-clip\.(webm|mp4)$/);
+  expect(file.suggestedFilename()).toMatch(/^critical-incident-.*-vertical\.(webm|mp4)$/);
   const path = await file.path();
   const bytes = readFileSync(path);
   expect(bytes.length).toBeGreaterThan(2000);
@@ -100,6 +100,9 @@ test('the Vertical 9:16 switch makes a phone-shaped clip, and the pick is rememb
   await openGame(page, silentSpeech);
   await armedRun(page);
   const fmt = page.locator('#clipFormatBtn');
+  // Vertical is the default: it is what gets posted. Landscape is one click away, and back.
+  await expect(fmt).toHaveText('Vertical 9:16');
+  await fmt.click();
   await expect(fmt).toHaveText('Landscape 16:9');
   await fmt.click();
   await expect(fmt).toHaveText('Vertical 9:16');
@@ -140,5 +143,103 @@ test('the Vertical 9:16 switch makes a phone-shaped clip, and the pick is rememb
   await expect(page.locator('#review')).toBeVisible();
   // The pick survives a reload.
   expect(await page.evaluate(() => localStorage.getItem('ci.clipFormat'))).toBe('vertical');
+  expect(errors).toEqual([]);
+});
+
+test('the clip is made behind the review, so Share clip hands it over at once', async ({ page, errors }) => {
+  test.slow();
+  await openGame(page, silentSpeech);
+  await armedRun(page);
+  await page.evaluate(() => window.__ci.clipMax(1));
+  await page.evaluate(() => window.__ci.clipPrep());
+  expect(await page.evaluate(() => window.__ci.clipPrepState())).toBe('making');
+  // The review stays up and usable the whole time.
+  await expect(page.locator('#review')).toBeVisible();
+  await expect(page.locator('#clipUi')).toBeHidden();
+  await expect
+    .poll(() => page.evaluate(() => window.__ci.clipPrepState()), { timeout: 120_000 })
+    .toBe('ready');
+  await expect(page.locator('#review')).toBeVisible();
+  const dl = page.waitForEvent('download', { timeout: 10_000 });
+  await page.getByRole('button', { name: /Share clip/ }).click();
+  const file = await dl;
+  expect(readFileSync((await file.path())!).length).toBeGreaterThan(2000);
+  await expect(page.locator('#clipDone')).toHaveAttribute('data-ok', 'true');
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.locator('#review')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('pressing Watch while the clip is being made behind the review just plays the video', async ({
+  page,
+  errors,
+}) => {
+  test.slow();
+  await openGame(page, silentSpeech);
+  await armedRun(page);
+  await page.evaluate(() => window.__ci.clipMax(3));
+  await page.evaluate(() => window.__ci.clipPrep());
+  await page.getByRole('button', { name: 'Watch incident video' }).click();
+  await expect.poll(() => page.evaluate(() => window.__ci.clipPrepState())).toBe('idle');
+  await page.evaluate(() => window.__ci.videoAdvance(2));
+  await expect(page.getByRole('button', { name: 'Next highlight' })).toBeVisible();
+  await expect(page.locator('#review')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('when the video cannot be made it says so and offers the moment as a picture', async ({
+  page,
+  errors,
+}) => {
+  test.slow();
+  await openGame(page, silentSpeech);
+  await armedRun(page);
+  await page.evaluate(() => window.__ci.clipFail(true));
+  await page.getByRole('button', { name: /Share clip/ }).click();
+  const done = page.locator('#clipDone');
+  await expect(done).toHaveAttribute('data-ok', 'false');
+  await expect(done).toContainText('could not be made');
+  const dl = page.waitForEvent('download', { timeout: 60_000 });
+  await page.getByRole('button', { name: 'Save a picture instead' }).click();
+  const file = await dl;
+  expect(file.suggestedFilename()).toMatch(/^critical-incident-.*\.png$/);
+  const bytes = readFileSync((await file.path())!);
+  expect([...bytes.subarray(1, 4)]).toEqual([0x50, 0x4e, 0x47]);
+  expect(bytes.length).toBeGreaterThan(5000);
+  await expect(done).toHaveAttribute('data-ok', 'true');
+  await expect(done).toContainText('Picture saved');
+  if (process.env.CLIP_SHOTS) {
+    const { copyFileSync } = await import('node:fs');
+    copyFileSync((await file.path())!, `${process.env.CLIP_SHOTS}clip-still.png`);
+  }
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.locator('#review')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('five clips in a row keep one clip in memory, not five', async ({ page, errors }) => {
+  test.slow();
+  await openGame(page, silentSpeech);
+  await armedRun(page);
+  await page.evaluate(() => window.__ci.clipMax(0.5));
+  const heap = () =>
+    page.evaluate(
+      () => (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory?.usedJSHeapSize ?? 0,
+    );
+  let after1 = 0;
+  for (let i = 0; i < 5; i++) {
+    // Switching the shape each time forces a fresh clip (the same one would just be handed over again).
+    await page.locator('#clipFormatBtn').click();
+    const dl = page.waitForEvent('download', { timeout: 120_000 });
+    await page.getByRole('button', { name: /Share clip/ }).click();
+    await dl;
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
+    await expect(page.locator('#review')).toBeVisible();
+    if (i === 0) after1 = await heap();
+  }
+  const after5 = await heap();
+  // Where the browser reports its memory: four more clips cost well under four clips' worth.
+  if (after1) expect(after5 - after1).toBeLessThan(60_000_000);
+  expect(await page.evaluate(() => document.querySelectorAll('a[download]').length)).toBeLessThanOrEqual(5);
   expect(errors).toEqual([]);
 });

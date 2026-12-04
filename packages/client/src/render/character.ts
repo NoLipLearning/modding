@@ -78,6 +78,8 @@ export type CharacterRig = {
   object: THREE.Object3D;
   /** Call after the box rig was posed for time `t`. */
   update(t: number, ragdoll: boolean, pose: readonly number[]): void;
+  /** Shrinks the bone that follows `pivot` (and everything past it) to nothing, or back: a lost limb. */
+  setBoneScale(pivot: THREE.Object3D, scale: number): void;
 };
 
 const _q = new THREE.Quaternion();
@@ -201,6 +203,9 @@ export function createCharacterRig(
 
   return {
     object: holder,
+    setBoneScale(pivot, scale) {
+      for (const [i] of mapped) if (i.pivot === pivot) i.bone.scale.setScalar(scale);
+    },
     update(t, ragdoll, pose) {
       const dt = t - lastT;
       const continuous = dt >= 0 && dt < 0.5;

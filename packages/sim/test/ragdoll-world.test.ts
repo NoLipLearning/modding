@@ -335,7 +335,7 @@ describe('determinism and drama', () => {
     expect(travel(1)).toBeGreaterThan(travel(0) * 1.3);
   });
 
-  test('weapons carry a power level (pistol 1, shotgun 3)', () => {
-    expect(WEAPON_POWER).toEqual({ pistol: 1, shotgun: 3 });
+  test('weapons carry a power level (pistol 1, rifle 1.6, shotgun 3)', () => {
+    expect(WEAPON_POWER).toEqual({ pistol: 1, shotgun: 3, rifle: 1.6 });
   });
 });

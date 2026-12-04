@@ -77,12 +77,19 @@ export type SimEvent =
       {
         by: 'officer' | 'driver';
         weapon: 'pistol';
+        /** Fired from a long gun (missing: the pistol). */
+        gun?: 'shotgun' | 'rifle';
         from: Vec3;
         dir: Vec3;
         justified: boolean;
         reason: string;
         state: string;
         hit: Hit;
+        /**
+         * A shotgun's other pellets (where each went and what it struck; `dir` and `hit` above are the
+         * main one), or what a rifle round struck after going through the first thing.
+         */
+        pellets?: { dir: Vec3; hit: Hit }[];
       }
     >
   | E<'taser', { hit: boolean; a: Vec3; b: Vec3 }>
@@ -144,7 +151,7 @@ export type SimEvent =
   | E<'camOff'>
   /** `left`: seconds that were left on the aid clock when first aid stopped the bleeding. */
   | E<'aid', { left?: number }>
-  | E<'officerHit', { hp: number; by?: 'gun' | 'knife' }>
+  | E<'officerHit', { hp: number; by?: 'gun' | 'knife'; at?: { x: number; z: number } }>
   | E<'stab', { hit: boolean }>
   | E<'officerDown'>
   | E<'dryFire'>
@@ -178,6 +185,10 @@ export type SimEvent =
     >
   /** The player tried something around the chase or the strips (roadblock, standing in the road...): noted once each. */
   | E<'tried', { what: 'roadblock' | 'inRoad' | 'ownStrip' | 'leftStrip' }>
+  /** An officer's health ran out: they are down and can be got back up (`officerDown` now means out for the call). */
+  | E<'officerFell'>
+  /** A downed officer is back on their feet. `by`: the officer who did it; `backup`: it was Unit 14. */
+  | E<'officerUp', { by: number; backup?: boolean }>
   /** The officer asks a story question, calls out a lie ("callout:<fact>") or asks "are you lying?" ("accuse"). */
   | E<'ask', { id: string; text: string } & Spoken>
   /**
@@ -243,7 +254,9 @@ export type SimEvent =
    */
   | E<'beanbag', { a: Vec3; b: Vec3; hit: boolean; down: boolean; zone?: Zone }>
   /** The suspect saw a long gun (plan 08, step L6), on a call that did or didn't warrant one. */
-  | E<'longGunSeen', { gun: 'beanbag' | 'shotgun' | 'rifle'; warranted: boolean }>;
+  | E<'longGunSeen', { gun: 'beanbag' | 'shotgun' | 'rifle'; warranted: boolean }>
+  /** A close shotgun blast took a limb off (plan 08, step L8). */
+  | E<'limbOff', { limb: 'handL' | 'armL' | 'handR' | 'armR' | 'legL' | 'legR'; pos: Vec3 }>;
 
 export type SimEventType = SimEvent['type'];
 
@@ -335,9 +348,12 @@ export const SIM_EVENT_TYPES = [
   'sobriety',
   'secret',
   'trunkOpened',
+  'officerFell',
+  'officerUp',
   'longGun',
   'beanbag',
   'longGunSeen',
+  'limbOff',
 ] as const satisfies readonly SimEventType[];
 /** Fails to compile if an event type is missing from SIM_EVENT_TYPES. */
 export const SIM_EVENT_TYPES_COMPLETE: [Exclude<SimEventType, (typeof SIM_EVENT_TYPES)[number]>] extends [

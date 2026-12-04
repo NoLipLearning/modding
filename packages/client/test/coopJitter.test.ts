@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'vitest';
-import { emptyInput, type ServerMsg } from '@ci/sim';
+import { emptyInput, NET_VERSION as V, type ServerMsg } from '@ci/sim';
 import { BUFFER_TARGET, createCoop } from '../src/net/coop';
 
 /** Playtest round 2: lag and rubberbanding on co-op calls. Ticks that land in a bunch play out evenly. */
@@ -28,13 +28,21 @@ function setup() {
     onclose: (() => void) | null = null;
     session = lobby.connect((m) => this.onmessage?.({ data: JSON.stringify(m) }));
     constructor() {
+      socks.push(this);
       queueMicrotask(() => this.onopen?.());
     }
     send(d: string) {
       this.session.receive(d);
     }
     close() {}
+    /** The line goes dead (a test pulls the plug). */
+    cut() {
+      this.readyState = 3;
+      (this.session as unknown as { close(): void }).close();
+      this.onclose?.();
+    }
   }
+  const socks: FakeSocket[] = [];
   globalThis.WebSocket = FakeSocket as unknown as typeof WebSocket;
   const noop = () => undefined;
   const coop = createCoop(
@@ -48,8 +56,9 @@ function setup() {
       onClose: noop,
     },
     () => 'ws://fake',
+    5,
   );
-  return { lobby, coop };
+  return { lobby, coop, socks };
 }
 
 describe('co-op jitter buffer', () => {
@@ -75,5 +84,33 @@ describe('co-op jitter buffer', () => {
     s.coop.pump();
     expect(s.coop.buffered).toBe(0);
     expect(s.coop.world!.tick).toBe(t0 + 6);
+  });
+});
+
+describe('co-op rejoin (O5)', () => {
+  test('a connection that drops mid-call comes back to the same officer by itself', async () => {
+    const s = setup();
+    const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+    s.coop.host('Eric', { incidentId: 'traffic-stop', seed: 3, driverMode: 'comply' });
+    await wait();
+    // A partner keeps the room open while the host's line is dead.
+    const partner = s.lobby.connect(() => undefined);
+    partner.receive(JSON.stringify({ t: 'join', v: V, code: s.coop.code, name: 'P2' }));
+    s.coop.start();
+    for (let i = 0; i < 10; i++) s.lobby.tickAll();
+    s.coop.pump();
+    expect(s.coop.me).toBe(0);
+    s.socks[0]!.cut();
+    expect(s.coop.status).toBe('closed');
+    expect(s.coop.rejoining).toBe(true);
+    for (let i = 0; i < 10; i++) s.lobby.tickAll();
+    await wait(30);
+    s.lobby.tickAll();
+    expect(s.socks.length).toBe(2);
+    expect(s.coop.status).toBe('playing');
+    expect(s.coop.rejoining).toBe(false);
+    expect(s.coop.me).toBe(0);
+    expect(s.coop.world!.officers).toHaveLength(2);
+    expect(s.coop.world!.officers[0]!.away).toBeUndefined();
   });
 });

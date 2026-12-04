@@ -1,6 +1,8 @@
 import {
   addOfficer,
   addShiftOfficer,
+  setOfficerAway,
+  setShiftOfficerAway,
   cleanMods,
   createShift,
   shiftHash,
@@ -41,7 +43,8 @@ export const CODE_LENGTH = 4;
 /**
  * A co-op room: a short join code, up to five players, and the call they play. The host picks
  * the mission and starts it. Players who join while a call is under way get an officer of their
- * own next tick. A player who leaves mid-call leaves their officer standing where they were.
+ * own next tick. A player who leaves mid-call leaves their officer standing where they were, safe
+ * from harm, and gets the same officer back if they join again under the same name.
  */
 export class Room {
   readonly players: Peer[] = [];
@@ -51,6 +54,12 @@ export class Room {
   shift: Shift | null = null;
   private queues: InputQueue[] = [];
   private joining: Peer[] = [];
+  /** Officers whose player left mid-call, by player name: the seat they get back on rejoining. */
+  private vacant = new Map<string, number>();
+  /** Players on their way back to their old officer, seated next tick. */
+  private returning: { p: Peer; oi: number }[] = [];
+  /** Officers that became empty since the last tick. */
+  private left: number[] = [];
   private playing = false;
 
   constructor(
@@ -73,11 +82,17 @@ export class Room {
   }
 
   add(p: Peer): boolean {
-    if (this.players.length >= MAX_OFFICERS || (this.playing && this.seats >= MAX_OFFICERS)) return false;
+    if (this.players.length >= MAX_OFFICERS) return false;
+    // Someone who dropped out comes back to their own officer, even when every seat is taken.
+    const old = this.playing ? this.vacant.get(p.name) : undefined;
+    if (old === undefined && this.playing && this.seats >= MAX_OFFICERS) return false;
     this.players.push(p);
     p.room = this;
     p.oi = -1;
-    if (this.playing) this.joining.push(p);
+    if (old !== undefined) {
+      this.vacant.delete(p.name);
+      this.returning.push({ p, oi: old });
+    } else if (this.playing) this.joining.push(p);
     this.sendRoom();
     return true;
   }
@@ -87,8 +102,18 @@ export class Room {
     if (i < 0) return;
     this.players.splice(i, 1);
     this.joining = this.joining.filter((x) => x !== p);
-    // Their officer stops where they are and stands still from now on.
-    if (this.world && p.oi >= 0) this.queues[p.oi] = idleQueue(this.world, p.oi);
+    // Their officer stops where they are, stands still and cannot be hurt until they come back.
+    if (this.world && this.playing && p.oi >= 0) {
+      this.queues[p.oi] = idleQueue(this.world, p.oi);
+      this.vacant.set(p.name, p.oi);
+      this.left.push(p.oi);
+    }
+    // Gone again before they were seated: the seat stays theirs.
+    const back = this.returning.find((r) => r.p === p);
+    if (back) {
+      this.vacant.set(p.name, back.oi);
+      this.returning = this.returning.filter((r) => r !== back);
+    }
     p.room = null;
     p.oi = -1;
     if (!this.players.length) this.lobby.close(this);
@@ -133,6 +158,9 @@ export class Room {
     this.world = world;
     this.queues = world.officers.map((_o, i) => idleQueue(world, i));
     this.joining = [];
+    this.vacant.clear();
+    this.returning = [];
+    this.left = [];
     this.playing = true;
     const snap = snapshot(world);
     const names = world.officers.map((o) => o.name!);
@@ -169,6 +197,9 @@ export class Room {
     this.players.forEach((p, i) => (p.oi = i));
     this.queues = world.officers.map((_o, i) => idleQueue(world, i));
     this.joining = [];
+    this.vacant.clear();
+    this.returning = [];
+    this.left = [];
     this.playing = true;
     const snap = shiftSnapshot(shift);
     const names = world.officers.map((o) => o.name!);
@@ -191,6 +222,17 @@ export class Room {
       p.oi = shift ? addShiftOfficer(shift, p.name) : addOfficer(world, p.name);
       this.queues[p.oi] = idleQueue(world, p.oi);
     }
+    const away = this.left.splice(0);
+    const back = this.returning.splice(0);
+    const setAway = (oi: number, on: boolean) =>
+      shift ? setShiftOfficerAway(shift, oi, on) : setOfficerAway(world, oi, on);
+    for (const oi of away) setAway(oi, true);
+    for (const r of back) {
+      r.p.oi = r.oi;
+      this.queues[r.oi] = idleQueue(world, r.oi);
+      setAway(r.oi, false);
+    }
+    const fresh = [...joined, ...back.map((r) => r.p)];
     // The AI backup officer has no player: he gets an idle queue nobody fills (he ignores it).
     const inputs = world.officers.map((_o, i) => (this.queues[i] ??= idleQueue(world, i)).take());
     if (shift) {
@@ -213,14 +255,16 @@ export class Room {
       inputs: inputs.map(({ q: _q, ...w }) => w),
       acks: this.queues.map((q) => q.acked),
       ...(joined.length ? { joins: joined.map((p) => p.name) } : {}),
+      ...(away.length ? { away } : {}),
+      ...(back.length ? { back: back.map((r) => r.oi) } : {}),
       ...(tick % HASH_EVERY === 0 ? { hash: shift ? shiftHash(shift) : stateHash(world) } : {}),
     };
-    for (const p of this.players) if (!joined.includes(p)) p.send(msg);
-    if (joined.length) {
+    for (const p of this.players) if (!fresh.includes(p)) p.send(msg);
+    if (fresh.length) {
       const now = this.world!;
       const names = now.officers.map((o) => o.name!);
       const start = shift ? { shift: shiftSnapshot(shift) } : { snap: snapshot(now) };
-      for (const p of joined) p.send({ t: 'start', ...start, you: p.oi, names });
+      for (const p of fresh) p.send({ t: 'start', ...start, you: p.oi, names });
       this.sendRoom();
     }
     if (shift ? shift.ended : isFinished(world)) {

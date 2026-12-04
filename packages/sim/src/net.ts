@@ -4,8 +4,8 @@ import { COMMAND_TEXT } from './commands';
 import type { Snapshot } from './snapshot';
 import { stepShift, type Shift } from './shift';
 import { MODIFIERS, type ModId } from './modifiers';
-import { addShiftOfficer, shiftHash, type ShiftSnapshot } from './shiftSnapshot';
-import { addOfficer, stateHash, stepAll } from './world';
+import { addShiftOfficer, setShiftOfficerAway, shiftHash, type ShiftSnapshot } from './shiftSnapshot';
+import { addOfficer, setOfficerAway, stateHash, stepAll } from './world';
 import type { DriverMode, LongGunId, PlayerInput, Weapon, World } from './types';
 
 /**
@@ -67,6 +67,9 @@ export type ServerMsg =
       /** Per officer, the last input count (`q`) used so far: the player's inputs after it are still on the way. */
       acks: number[];
       joins?: string[];
+      /** Officers whose player dropped out this tick (they stand idle, unhurt) and who came back: applied before the step. */
+      away?: number[];
+      back?: number[];
       hash?: string;
     }
   /** A fresh copy of the world (or the shift) after tick `tick`, sent after `resync`. */
@@ -334,6 +337,8 @@ function hold(w: WireInput): WireInput {
  */
 export function applyTick(world: World, msg: Extract<ServerMsg, { t: 'tick' }>): boolean {
   for (const name of msg.joins ?? []) addOfficer(world, name);
+  for (const oi of msg.away ?? []) setOfficerAway(world, oi, true);
+  for (const oi of msg.back ?? []) setOfficerAway(world, oi, false);
   stepAll(
     world,
     msg.inputs.map((w) => fromWire(w)),
@@ -344,6 +349,8 @@ export function applyTick(world: World, msg: Extract<ServerMsg, { t: 'tick' }>):
 /** `applyTick` for a co-op Patrol Shift: the same tick, stepped through the shift. */
 export function applyShiftTick(shift: Shift, msg: Extract<ServerMsg, { t: 'tick' }>): boolean {
   for (const name of msg.joins ?? []) addShiftOfficer(shift, name);
+  for (const oi of msg.away ?? []) setShiftOfficerAway(shift, oi, true);
+  for (const oi of msg.back ?? []) setShiftOfficerAway(shift, oi, false);
   stepShift(
     shift,
     msg.inputs.map((w) => fromWire(w)),

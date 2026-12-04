@@ -125,6 +125,11 @@ function collideOfficers(world: World): void {
 export function updateOfficerMovement(world: World, input: PlayerInput): void {
   const o = world.officer;
   if (!o.alive) {
+    // On the ground you can still look around.
+    if (o.down) {
+      o.yaw = input.yaw;
+      o.pitch = input.pitch;
+    }
     o.deathT += DT;
     o.vel.x *= 0.9;
     o.vel.z *= 0.9;

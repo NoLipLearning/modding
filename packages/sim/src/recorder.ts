@@ -72,6 +72,7 @@ function officerFrame(o: Officer): Frame['officer'] {
     hp: o.hp,
     lean: o.lean,
     ...(o.seated ? { seated: true } : {}),
+    ...(o.down ? { lying: true } : {}),
     ...(o.longGun ? { lg: o.longGun.id } : {}),
   };
 }
@@ -86,6 +87,7 @@ function suspectFrame(d: Driver): Frame['driver'] {
     phoneOut: d.phoneOut,
     doorAngle: d.doorAngle,
     ragdoll: d.ragdoll ? Array.from(d.ragdoll.pos) : null,
+    ...(d.lost?.length ? { lost: d.lost.map((l) => ({ ...l, at: { ...l.at } })) } : {}),
     face: faceOf(d),
   };
 }

@@ -10,6 +10,7 @@ export {
   matchingSites,
   MAX_OFFICERS,
   removeOfficer,
+  setOfficerAway,
   step,
   stepAll,
   stateHash,
@@ -130,7 +131,14 @@ export {
 export { rideAlongStep, SKIP_HOLD } from './rideAlong';
 export { DOZER_LINES, FIRST_SHIFT_NEAR } from './firstShift';
 export { FILL_LINES, fillLine, toneOf, type Tone } from './laughs';
-export { addShiftOfficer, restoreShift, shiftHash, shiftSnapshot, type ShiftSnapshot } from './shiftSnapshot';
+export {
+  addShiftOfficer,
+  restoreShift,
+  setShiftOfficerAway,
+  shiftHash,
+  shiftSnapshot,
+  type ShiftSnapshot,
+} from './shiftSnapshot';
 export {
   DOORS as CAR_DOORS,
   newCar,
@@ -253,5 +261,6 @@ export * from './aftermath';
 export { FLAT_MAX, FLAT_BRAKE } from './vehicle';
 export * from './pursuit';
 export * from './pursuitTries';
+export * from './officerDown';
 export * from './balance';
 export * from './faces';

@@ -35,6 +35,7 @@ import { callKind, districtOf, paceOptions } from './pacing';
 import { updateSights, type SightNow } from './sights';
 import { AFTERMATH_KIND, aftermathCall } from './aftermath';
 import { PERSONALITIES } from './driver/personality';
+import { backOnDuty } from './officerDown';
 import { PURSUIT_S, runnerFor, spikePoints, startPursuit } from './pursuit';
 import { DT, type DriverMode, type Officer, type PlayerInput, type TwistMode, type World } from './types';
 
@@ -583,6 +584,8 @@ function carry(from: Officer, to: Officer): void {
   if (from.name !== undefined) to.name = from.name;
   if (from.strip) to.strip = true;
   else delete to.strip;
+  if (from.away) to.away = true;
+  else delete to.away;
 }
 
 function startCall(shift: Shift, c: ShiftCall): void {
@@ -639,6 +642,8 @@ function closeCall(shift: Shift): void {
   c.result = { grade: review.grade, score: review.score, outcome: review.outcome };
   // The backup officer and his car stay at the scene.
   w.officers.forEach((o, i) => !o.ai && shift.patrol.officers[i] && carry(o, shift.patrol.officers[i]));
+  // Anyone who went down is back for the next call (medical leave is short, and fully paid).
+  for (const o of shift.patrol.officers) backOnDuty(o, 100);
   const traffic = shift.patrol.cars.filter((car) => car.ai);
   // Long guns go back in the trunk at the end of every call (plan 08, L2).
   for (const car of w.cars) delete car.guns;

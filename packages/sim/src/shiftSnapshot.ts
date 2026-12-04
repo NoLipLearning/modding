@@ -2,7 +2,7 @@ import type { Incident, Level } from '@ci/shared';
 import { createRng } from './rng';
 import { restore, snapshot, type Snapshot } from './snapshot';
 import { shiftWorld, type Shift } from './shift';
-import { addOfficer, stateHash } from './world';
+import { addOfficer, setOfficerAway, stateHash } from './world';
 
 /**
  * A JSON-safe copy of a whole Patrol Shift, for a player joining a co-op shift under way or one
@@ -71,4 +71,13 @@ export function addShiftOfficer(shift: Shift, name: string): number {
   const oi = addOfficer(shift.patrol, name);
   if (shift.call) addOfficer(shift.call, name);
   return oi;
+}
+
+/**
+ * A co-op player dropped out (`away`) or came back: their officer, on patrol and on the call if one
+ * is on, stands idle and cannot be hurt while they are gone.
+ */
+export function setShiftOfficerAway(shift: Shift, oi: number, away: boolean): void {
+  setOfficerAway(shift.patrol, oi, away);
+  if (shift.call) setOfficerAway(shift.call, oi, away);
 }

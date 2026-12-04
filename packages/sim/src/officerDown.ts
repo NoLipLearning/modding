@@ -1,0 +1,158 @@
+import { endMission } from './mission';
+import { DT, type Officer, type PlayerInput, type World } from './types';
+
+/**
+ * Officer down (officer down and co-op plan, step O3). An officer whose health runs out is not dead:
+ * they are down, on the ground, with a generous clock. A partner holding the use key beside them
+ * gets them back on their feet, wounded. Holding it while walking drags them instead. Alone, Unit 14
+ * (if called) picks you up once a call. If the clock runs out the officer is out for the rest of the
+ * call, and the call ends when no player is left who could still get up.
+ *
+ * No dice anywhere in here.
+ */
+/** Seconds on the ground before an officer is out for the call. */
+export const DOWN_S = 90;
+/** Seconds of holding the use key to get a partner up. */
+export const REVIVE_S = 4;
+/** How close you must be to help (m). */
+export const REVIVE_REACH = 1.8;
+/** Health when you get back up. */
+export const REVIVE_HP = 40;
+/** A dragged officer trails this far behind whoever is pulling (m). */
+const DRAG_GAP = 0.95;
+
+export const BACKUP_REVIVE_LINE = 'Unit 14. Up you get. I am not doing your paperwork as well.';
+
+const isDown = (o: Officer) => !!o.down;
+const oiTag = (world: World, o: Officer) => {
+  const oi = world.officers.indexOf(o);
+  return oi > 0 ? { oi } : {};
+};
+
+/** Health has run out: a player goes down (revivable); the AI backup officer is simply out. */
+export function officerFalls(world: World, o: Officer): void {
+  o.alive = false;
+  if (o.ai) return officerOut(world, o);
+  o.down = { at: world.t, until: world.t + DOWN_S, prog: 0, heldAt: -1 };
+  world.events.push({ t: world.t, type: 'officerFell', ...oiTag(world, o) });
+}
+
+/** Out for the rest of the call. The call is lost when no player could still get up. */
+function officerOut(world: World, o: Officer): void {
+  delete o.down;
+  world.events.push({ t: world.t, type: 'officerDown', ...oiTag(world, o) });
+  // The AI backup officer doesn't keep the call going for players who are all out.
+  // Nor does an officer whose player has dropped out.
+  if (!world.officers.some((x) => !x.ai && !x.away && (x.alive || x.down)))
+    endMission(world, 5, 'officerDown');
+}
+
+function revive(world: World, o: Officer, by: Officer): void {
+  delete o.down;
+  o.alive = true;
+  o.hp = REVIVE_HP;
+  o.deathT = 0;
+  o.revived = (o.revived ?? 0) + 1;
+  const byIdx = world.officers.indexOf(by);
+  world.events.push({
+    t: world.t,
+    type: 'officerUp',
+    by: byIdx,
+    ...(by.ai ? { backup: true } : {}),
+    ...oiTag(world, o),
+  });
+  if (by.ai) {
+    world.backupRevived = true;
+    world.events.push({ t: world.t, type: 'radio', text: BACKUP_REVIVE_LINE, from: 'UNIT 14' });
+  }
+}
+
+/** The downed officer this one could help right now (the nearest in reach), or null. */
+export function reviveTarget(world: World, o: Officer = world.officer): Officer | null {
+  if (!o.alive || o.seated) return null;
+  if (o.ai && world.backupRevived) return null;
+  let best: Officer | null = null;
+  let bestD = REVIVE_REACH;
+  for (const x of world.officers) {
+    if (x === o || !isDown(x)) continue;
+    const d = Math.hypot(x.pos.x - o.pos.x, x.pos.z - o.pos.z);
+    if (d < bestD) {
+      best = x;
+      bestD = d;
+    }
+  }
+  return best;
+}
+
+/** The downed player the backup officer should go to (he gets one of you up once a call), or null. */
+export function backupRescue(world: World): Officer | null {
+  if (world.backupRevived) return null;
+  return world.officers.find((x) => !x.ai && isDown(x)) ?? null;
+}
+
+/** For the hint bar: what the use key does about a downed partner, or null. */
+export function reviveHint(world: World): string | null {
+  const t = reviveTarget(world);
+  if (!t) return null;
+  const name = t.name ?? 'your partner';
+  return t.down!.prog > 0 ? `Getting ${name} up… keep holding F` : `Hold F to get ${name} up (walk to drag)`;
+}
+
+/** For the HUD of an officer who is down: seconds left, and how far a partner has got (0 to 1). */
+export function downInfo(world: World, oi = 0): { left: number; prog: number } | null {
+  const d = world.officers[oi]?.down;
+  return d ? { left: Math.max(0, d.until - world.t), prog: d.prog } : null;
+}
+
+/**
+ * The acting officer's part, each tick: on the ground they can give up (the Code 4 key); on their
+ * feet, holding use beside a downed partner gets them up, or drags them when walking. Returns true
+ * when the use key was spent on a partner, so it does nothing else this tick.
+ */
+export function updateOfficerDown(world: World, input: PlayerInput): boolean {
+  const o = world.officer;
+  if (o.down) {
+    if (input.clear) officerOut(world, o);
+    return false;
+  }
+  if (!input.interact) return false;
+  const t = reviveTarget(world, o);
+  if (!t) return false;
+  const d = t.down!;
+  d.heldAt = world.tick;
+  const walking = Math.hypot(input.move.x, input.move.z) > 0.2;
+  if (walking) {
+    // Dragged: they trail behind the puller, and the count starts again when you stop.
+    d.prog = 0;
+    const dx = t.pos.x - o.pos.x;
+    const dz = t.pos.z - o.pos.z;
+    const far = Math.hypot(dx, dz);
+    if (far > DRAG_GAP) {
+      t.pos.x = o.pos.x + (dx / far) * DRAG_GAP;
+      t.pos.z = o.pos.z + (dz / far) * DRAG_GAP;
+    }
+    return true;
+  }
+  d.prog += DT / REVIVE_S;
+  if (d.prog >= 1) revive(world, t, o);
+  return true;
+}
+
+/** Once a tick, after everyone has acted: clocks run out, and a let-go revive starts over. */
+export function updateDowned(world: World): void {
+  for (const o of world.officers) {
+    const d = o.down;
+    if (!d) continue;
+    if (d.heldAt !== world.tick) d.prog = 0;
+    if (world.t >= d.until && !world.mission.ended) officerOut(world, o);
+  }
+}
+
+/** A new call: everyone who went down is back on their feet (medical leave is short, and fully paid). */
+export function backOnDuty(o: Officer, fullHp: number): void {
+  if (o.alive && !o.down) return;
+  delete o.down;
+  o.alive = true;
+  o.hp = fullHp;
+  o.deathT = 0;
+}

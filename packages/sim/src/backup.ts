@@ -8,6 +8,7 @@ import { eyeOf } from './player';
 import { pointAt } from './points';
 import { lineOfSight } from './raycast';
 import { carBlocked, newCar } from './vehicle';
+import { backupRescue, REVIVE_REACH } from './officerDown';
 import type { Officer, PlayerInput, Vehicle, World } from './types';
 
 /**
@@ -497,6 +498,14 @@ export function backupInput(world: World, o: Officer): PlayerInput {
   }
   if (d.escaped) {
     moveTo(world, o, brain, input, me.pos, 3);
+    return input;
+  }
+  // A player on the ground comes first, unless somebody is still armed: he gets one of you up, once.
+  const fallen = backupRescue(world);
+  if (fallen && !(d.gunOut || (d.knifeOut && d.state === 'armed'))) {
+    input.yaw = yawTo(o.pos, fallen.pos);
+    if (dist2d(o.pos, fallen.pos) < REVIVE_REACH - 0.3) input.interact = true;
+    else moveTo(world, o, brain, input, fallen.pos, REVIVE_REACH - 0.5);
     return input;
   }
   const chest = { x: d.pos.x, y: d.state === 'prone' || d.state === 'down' ? 0.3 : 1.15, z: d.pos.z };

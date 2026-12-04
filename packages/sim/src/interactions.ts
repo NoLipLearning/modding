@@ -15,6 +15,7 @@ import { DT, type DriverState, type PlayerInput, type World } from './types';
 import { requestEms } from './ems';
 import { secretToUse, useSecret } from './secrets';
 import { spikeHint, useSpikes } from './spikes';
+import { reviveHint, updateOfficerDown } from './officerDown';
 
 const TAKEDOWN_CHANCE: Partial<Record<DriverState, number>> = {
   hands_up: 0.85,
@@ -118,6 +119,8 @@ export function useHint(w: World): string | null {
 
 function useHintNow(w: World): string | null {
   if (w.officer.seated) return carHint(w);
+  const up = reviveHint(w);
+  if (up) return up;
   // A long gun in hand takes both hands: say so instead of offering what can't be done.
   if (handsFull(w.officer) && twoHandedJob(w)) return slingFirst(w.officer);
   if (canCuff(w) && w.driver.state === 'struggling')
@@ -149,6 +152,11 @@ export function updateInteractions(world: World, input: PlayerInput): void {
   o.lastInteract = input.interact;
   if (o.seated) {
     if (pressed) useCar(world);
+    return;
+  }
+  // A partner on the ground comes before anything else the key could do.
+  if (updateOfficerDown(world, input)) {
+    o.cuffProg = 0;
     return;
   }
   if (input.trunkGun && o.alive) trunkGun(world, input.trunkGun);

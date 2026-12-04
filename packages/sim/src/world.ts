@@ -41,6 +41,7 @@ import { updateSpikes } from './spikes';
 import { updatePursuit } from './pursuit';
 import { shoveFromChase } from './pursuitTraffic';
 import { updateTries } from './pursuitTries';
+import { updateDowned } from './officerDown';
 import { createCivilians, updateCivilians } from './civilians/ai';
 import { updateDoors } from './doors';
 import { backupInput, updateBackupArrival } from './backup';
@@ -462,13 +463,24 @@ export function removeOfficer(world: World, i: number): void {
   world.officer = world.officers[0]!;
 }
 
+/**
+ * A co-op player dropped out (`away`) or came back. While away their officer stands idle, is ignored
+ * by the suspect and cannot be hurt.
+ */
+export function setOfficerAway(world: World, oi: number, away: boolean): void {
+  const o = world.officers[oi];
+  if (!o || o.ai) return;
+  if (away) o.away = true;
+  else delete o.away;
+}
+
 /** The officer the suspect and bystanders react to: the nearest one still standing. */
 export function focusOfficer(world: World): number {
   const d = world.driver.pos;
   let best = 0;
   let bestD = Infinity;
   world.officers.forEach((o, i) => {
-    if (!o.alive) return;
+    if (!o.alive || o.away) return;
     const dist = Math.hypot(o.pos.x - d.x, o.pos.z - d.z);
     if (dist < bestD) {
       bestD = dist;
@@ -564,6 +576,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       updateSecrets(world);
     });
   });
+  updateDowned(world);
   updateTutorial(world, inputs[0]);
   updateTraffic(world);
   updatePursuit(world);
@@ -706,6 +719,7 @@ export function stateHash(world: World): string {
     world.pursuit?.phase ?? '',
     world.crashes?.length ?? 0,
     world.tries?.length ?? 0,
+    ...world.officers.map((x) => (x.down ? x.down.prog + 1 : 0) + (x.away ? 10 : 0)),
     ...world.officers.map((x) => `${x.weapon}${x.longGun?.id ?? ''}${x.longGun?.mag ?? ''}`),
     ...world.cars.map((c) => c.guns?.length ?? -1),
   ].map((v) => (typeof v === 'number' ? v.toFixed(4) : v));

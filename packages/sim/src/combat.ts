@@ -7,8 +7,8 @@ import { eyeOf } from './player';
 import { driverSkeleton, lineOfSight, raycast, walkerIndex, type RayHit } from './raycast';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { asSuspect, suspectAt, targetSuspect } from './suspects';
-import { endMission } from './mission';
-import { shotPush, startRagdoll } from './ragdoll/control';
+import { officerFalls } from './officerDown';
+import { shotPush, startRagdoll, type WeaponKind } from './ragdoll/control';
 import type { Officer, World } from './types';
 import { damageCivilian } from './civilians/ai';
 import { aggression } from './driver/mood';
@@ -78,13 +78,20 @@ function noteForce(world: World, kind: string): void {
  * turn the driver into a ragdoll thrown along the shot (`hit`); hits on an already ragdolled
  * body jolt it.
  */
-export function damageDriver(world: World, zone: Zone, hit?: { part: number; dir: Vec3 }): void {
+export function damageDriver(
+  world: World,
+  zone: Zone,
+  hit?: { part: number; dir: Vec3; dmg?: number; weapon?: WeaponKind },
+): void {
   const d = world.driver;
-  d.hp -= world.equipment.pistol.damage[zone];
+  // A pistol round unless the caller says otherwise (a shotgun pellet, scaled by distance).
+  const dmg = hit?.dmg ?? world.equipment.pistol.damage[zone];
+  d.hp -= dmg;
   d.wounded = true;
-  noteWound(d, zone, hit?.part, world.equipment.pistol.damage[zone]);
+  noteWound(d, zone, hit?.part, dmg);
   d.flinch = 0.3;
-  const push = (fall: boolean) => (hit ? shotPush(world, zone, hit.part, hit.dir, fall) : undefined);
+  const push = (fall: boolean) =>
+    hit ? shotPush(world, zone, hit.part, hit.dir, fall, hit.weapon ?? 'pistol') : undefined;
   const jolt = () => d.ragdoll && startRagdoll(world, 'shot', push(false));
   if (d.hp <= 0) {
     if (d.deadLogged) {
@@ -168,18 +175,24 @@ export function hitCivilian(
 
 export function officerHit(world: World, by: 'gun' | 'knife' = 'gun'): void {
   const o = world.officer;
+  // An officer whose player has dropped out cannot be hurt until they are back.
+  if (o.away) return;
   const oi = world.officers.indexOf(o);
   const tag = oi > 0 ? { oi } : {};
   const [d0, d1] = by === 'knife' ? KNIFE.damage : world.equipment.suspectPistol.damage;
   o.hp -= world.rng.range(d0, d1);
-  world.events.push({ t: world.t, type: 'officerHit', hp: o.hp, ...(by === 'knife' ? { by } : {}), ...tag });
-  if (o.hp <= 0 && o.alive) {
-    o.alive = false;
-    world.events.push({ t: world.t, type: 'officerDown', ...tag });
-    // On a co-op call the others carry on; the call is lost only when nobody is left standing.
-    // The AI backup officer doesn't keep the call going for a player who is down.
-    if (!world.officers.some((x) => x.alive && !x.ai)) endMission(world, 5, 'officerDown');
-  }
+  // Where it came from, so the screen can show which side (plan W13).
+  const at = { x: Math.round(world.driver.pos.x * 100) / 100, z: Math.round(world.driver.pos.z * 100) / 100 };
+  world.events.push({
+    t: world.t,
+    type: 'officerHit',
+    hp: o.hp,
+    ...(by === 'knife' ? { by } : {}),
+    at,
+    ...tag,
+  });
+  // Down, not dead: a partner (or Unit 14, once) can get them back up (see `officerDown.ts`).
+  if (o.hp <= 0 && o.alive) officerFalls(world, o);
 }
 
 export function officerFire(world: World): void {
@@ -397,7 +410,29 @@ export function updateReload(world: World, reload: boolean): void {
   }
 }
 
+/**
+ * Every armed suspect shows it for at least this long before the first shot or swing (plan W13):
+ * the reach, the weapon coming out. A player always gets a beat to react to what is on screen.
+ */
+export const TELL_S = 0.6;
+/** Further off the middle of the officer's view than this (about 65 degrees) counts as off screen. */
+const OFF_SCREEN_COS = 0.42;
+
+/** False while the suspect whose turn it is has not yet shown their hand for `TELL_S`. */
+function toldEnough(world: World): boolean {
+  const d = world.driver;
+  if (d.toldAt === undefined) {
+    const tell = world.events.find(
+      (e) => (e.type === 'reach' || e.type === 'reveal') && (e.si ?? 0) === world.si,
+    );
+    // No tell on record (a scripted draw): the clock starts now, with the weapon in view.
+    d.toldAt = tell ? tell.t : world.t;
+  }
+  return world.t >= d.toldAt + TELL_S - 1e-9;
+}
+
 export function driverFire(world: World): void {
+  if (!toldEnough(world)) return;
   const s = driverSkeleton(world);
   const m = apply(s.handR.R, { x: 0, y: -0.2, z: 0.03 });
   const muzzle = { x: s.handR.p.x + m.x, y: s.handR.p.y + m.y, z: s.handR.p.z + m.z };
@@ -416,9 +451,19 @@ export function driverFire(world: World): void {
   );
   const block = raycast(world, muzzle, dir, dist, { driver: false });
   let hit: Hit;
+  // Fair play (plan W13): a suspect's first shot never hits an officer who does not have them on
+  // screen. It cracks past instead, and from then on the officer knows.
+  const first = world.driver.firedAt === undefined;
+  world.driver.firedAt ??= world.t;
+  const offScreen = first && -Math.sin(o.yaw) * -dir.x + -Math.cos(o.yaw) * -dir.z < OFF_SCREEN_COS;
   if (block && block.dist < dist - 0.4) hit = toHit(block);
-  else if (world.rng.next() < p) hit = { kind: 'officer' };
-  else {
+  else if (world.rng.next() < p && !offScreen) hit = { kind: 'officer' };
+  else if (offScreen) {
+    const md = normalize({ x: dir.x + 0.07, y: dir.y + 0.02, z: dir.z - 0.07 });
+    const far = raycast(world, muzzle, md, 80, { driver: false });
+    // A warning shot must not drop a bystander either.
+    hit = far?.kind === 'civilian' ? null : toHit(far);
+  } else {
     const md = normalize({
       x: dir.x + world.rng.range(-0.08, 0.08),
       y: dir.y + world.rng.range(-0.06, 0.03),
@@ -447,6 +492,7 @@ export function driverFire(world: World): void {
 
 /** One knife swing at the officer (the caller checks reach). */
 export function driverStab(world: World): void {
+  if (!toldEnough(world)) return;
   const hit = world.rng.next() < KNIFE.hit - (world.officer.crouch ? 0.1 : 0);
   world.events.push({ t: world.t, type: 'stab', hit });
   if (hit) officerHit(world, 'knife');

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createGroundLimbs } from './render/groundLimbs';
 import type { TimeOfDay } from '@ci/shared';
 import { renderTime, setRenderTime } from './render/timeOfDay';
 import {
@@ -114,6 +115,7 @@ function placeSuspect(h: HumanView, d: Frame['driver'], f: Frame): void {
     h.root.rotation.set(0, d.yaw, 0);
     h.applyLivePose(d.pose, { t: f.t, x: d.pos.x, z: d.pos.z, yaw: d.yaw, lookAt: f.officer.pos });
   }
+  h.setLost(d.lost);
   h.update(f.t);
   h.gun.visible = d.gunOut;
   h.knife.visible = !!d.knifeOut;
@@ -142,6 +144,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     driver.setCharacter(createCharacterRig(driver, assets, { skin: driverSkin }, maxAniso));
     officer.setCharacter(createCharacterRig(officer, assets, { skin: 'light' }, maxAniso));
   });
+  const groundLimbs = createGroundLimbs(scene);
   const cars = createCarViews(scene);
   const strips = createSpikeStrips(scene);
   const crashes = createCrashFx(scene);
@@ -372,6 +375,12 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.root.visible = !!x;
         if (x) placeSuspect(h, x, f);
       });
+      groundLimbs.apply([
+        ...(f.driver.lost ?? []).map((l) => ({ ...l, look: driver.look() })),
+        ...(f.extras ?? []).flatMap((x, i) =>
+          (x.lost ?? []).map((l) => ({ ...l, look: extras[i]?.look() ?? driver.look() })),
+        ),
+      ]);
       civilians.forEach((h, i) => {
         const c = f.civilians?.[i];
         h.root.visible = !!c && !c.gone;

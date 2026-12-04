@@ -7,9 +7,10 @@ test('the menu lists missions from the content files and the briefing comes from
   await openGame(page);
   await menuTo(page, 'calls');
   const missions = page.locator('#missionList .mission');
-  await expect(missions).toHaveCount(16);
+  // The list grows with every content pass; the first call and its briefing are what this test is about.
   await expect(missions.first()).toHaveAttribute('aria-checked', 'true');
   await expect(missions.first()).toContainText('01');
+  expect(await missions.count()).toBeGreaterThanOrEqual(16);
   await expect(page.locator('#missionSub')).toHaveText('Mission 01 — Traffic stop, Route 9');
   const rows = page.locator('#briefRows .row');
   await expect(rows).toHaveCount(5);

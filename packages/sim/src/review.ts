@@ -255,7 +255,16 @@ export function computeReview(rec: Recording): Review {
     add(`${plural(missed.length, 'round')} missed and unaccounted for`, -Math.min(15, missed.length * 3));
   const oh = ev.filter((e) => e.type === 'officerHit').length;
   if (oh && !offDown) add(`Officer wounded (${plural(oh, 'hit')})`, -Math.min(20, oh * 10));
-  if (offDown) add('Officer killed in the line of duty', -60);
+  if (offDown) add('Officer down and out. On medical leave, fully paid', -60);
+  // Went down and was got back up: it cost something, and whoever did it gets the credit.
+  const ups = ev.filter((e) => e.type === 'officerUp');
+  if (!offDown && ups.length)
+    add(
+      ups.some((e) => e.type === 'officerUp' && e.backup)
+        ? 'Officer down. Unit 14 got them up (he will mention it)'
+        : 'Officer down. A partner got them back up',
+      -20,
+    );
   if (fled) add('Suspect escaped on foot', -30);
   const g = rec.grading;
   const word = (k: keyof NonNullable<Grading['wording']>, d: string) => g?.wording?.[k] ?? d;

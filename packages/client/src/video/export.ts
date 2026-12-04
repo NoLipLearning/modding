@@ -34,7 +34,11 @@ export function createExporter(canvas: HTMLCanvasElement) {
           a.download = 'critical-incident-video.webm';
           document.body.append(a);
           a.click();
-          setTimeout(() => a.remove(), 1000);
+          chunks = [];
+          setTimeout(() => {
+            a.remove();
+            URL.revokeObjectURL(a.href);
+          }, 4000);
         };
         rec.start();
       } catch {

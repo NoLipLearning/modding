@@ -59,6 +59,8 @@ import {
 import { voiceShiftLine } from './audio/shiftRadio';
 import { carSounds } from './audio/carAudio';
 import { drawPlayHud, type HudState } from './hud/hud';
+import { pelletShots } from './render/pellets';
+import { HIT_MARK_S, type HitMark } from './hud/hitDir';
 import { setTextScale } from './hud/scale';
 import { createHints, type Hint, type HintStore } from './hud/hints';
 import { fillKeys, SERGEANT, tutorialState } from './hud/tutorial';
@@ -154,6 +156,8 @@ export function createPlay(d: PlayDeps) {
   const spokenLog: { t: number; text: string }[] = [];
   const reactLog: { t: number; text: string }[] = [];
   let damage = 0;
+  /** Where recent hits on this officer came from (the red which-side arcs). */
+  let hitMarks: HitMark[] = [];
   let flash = 0;
   let testInput: Partial<PlayerInput> = {};
   let stepPhase = 0;
@@ -255,9 +259,11 @@ export function createPlay(d: PlayDeps) {
           : new THREE.Vector3(at.x, at.y, at.z);
         d.views.flashes.flash(mz, 1);
         sfx.shot(mz);
+        if (e.gun) sfx.boom(mz);
         if (e.hit?.kind === 'driver') sfx.thud(e.hit.p);
         gore.applyEvent(e, bodyOf(e));
         d.views.jolt(e);
+        for (const p of pelletShots(e)) gore.applyEvent(p, bodyOf(p));
         break;
       }
       case 'taser':
@@ -267,6 +273,9 @@ export function createPlay(d: PlayDeps) {
       case 'beanbag':
         sfx.shot(at);
         if (e.hit) sfx.thud(e.b);
+        break;
+      case 'limbOff':
+        sfx.thud(e.pos);
         break;
       case 'spray':
         sfx.spray(at);
@@ -412,6 +421,10 @@ export function createPlay(d: PlayDeps) {
     (e.type === 'shot' && e.hit?.kind === 'civilian' ? d.views.bodyHit(e.hit) : undefined) ??
     (e.si ? (d.views.extras[e.si - 1] ?? d.views.driver) : d.views.driver);
   const camJolt = new THREE.Quaternion();
+  /** How far the camera has gone over onto the ground (0 standing, 1 lying), where it rests and how far it rolls. */
+  let fallK = 0;
+  const DOWN_CAM_Y = 0.3;
+  const DOWN_CAM_ROLL = 1.25;
   const camEuler = new THREE.Euler();
   const fwd = new THREE.Vector3();
   const up = new THREE.Vector3();
@@ -514,7 +527,12 @@ export function createPlay(d: PlayDeps) {
           chest.shot(w.officer.pos.y);
           sfx.shot();
           flash = 1;
-          input.kick(0.032 + Math.random() * 0.018, (Math.random() - 0.5) * 0.024);
+          if (e.gun) {
+            // A bigger bang and a bigger shove than the pistol's; the shotgun's is the biggest.
+            sfx.boom();
+            const k = e.gun === 'shotgun' ? 1 : 0.6;
+            input.kick((0.07 + Math.random() * 0.03) * k, (Math.random() - 0.5) * 0.05 * k);
+          } else input.kick(0.032 + Math.random() * 0.018, (Math.random() - 0.5) * 0.024);
         } else {
           const mz = d.views.driver.gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03));
           d.views.flashes.flash(mz, 1);
@@ -528,6 +546,7 @@ export function createPlay(d: PlayDeps) {
         if (e.hit?.kind === 'driver') sfx.thud(e.hit.p);
         gore.applyEvent(e, bodyOf(e));
         d.views.jolt(e);
+        for (const p of pelletShots(e)) gore.applyEvent(p, bodyOf(p));
         break;
       case 'taser':
         sfx.taser();
@@ -540,6 +559,9 @@ export function createPlay(d: PlayDeps) {
         flash = 0.6;
         input.kick(0.05 + Math.random() * 0.02, (Math.random() - 0.5) * 0.03);
         break;
+      case 'limbOff':
+        sfx.thud(e.pos);
+        break;
       case 'spray':
         sfx.spray();
         chest.sprayPressed();
@@ -547,6 +569,7 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'officerHit':
         damage = 1;
+        if (e.at) hitMarks.push({ x: e.at.x, z: e.at.z, age: 0 });
         chest.rattle(1);
         sfx.thud();
         // The hit shake is a comfort setting; the hit itself still shows.
@@ -720,6 +743,7 @@ export function createPlay(d: PlayDeps) {
       spokenLog.length = 0;
       reactLog.length = 0;
       damage = 0;
+      hitMarks = [];
       flash = 0;
       stepPhase = 0;
       testInput = {};
@@ -790,6 +814,13 @@ export function createPlay(d: PlayDeps) {
         }
         cam.position.set(r.pos.x, r.pos.y, r.pos.z);
         cam.quaternion.set(...r.quat);
+        // Down: the camera drops to the ground and lies on its side. You can still look around.
+        const lying = !!own.lying || (!own.alive && fallK > 0.5);
+        fallK += ((lying ? 1 : 0) - fallK) * Math.min(1, dt * 5);
+        if (fallK > 0.002) {
+          cam.position.y += (DOWN_CAM_Y - cam.position.y) * fallK;
+          cam.quaternion.multiply(camJolt.setFromEuler(camEuler.set(0, 0, DOWN_CAM_ROLL * fallK)));
+        }
         // The officer switches the bodycam off by hand at the end of a cleared / escaped call.
         const cu = camOffClock(w, n >= 2 ? w.frames[n - 2]!.t + k * DT : w.t);
         const camOff: CamOffLook | undefined = cu >= 0 ? camOffLook(cu) : undefined;
@@ -864,7 +895,11 @@ export function createPlay(d: PlayDeps) {
             flash,
             recon: false,
             drops: gore.lens,
-            fade: camOff?.black ? 1 : w.officer.alive ? 0 : Math.min(0.7, w.officer.deathT / 5),
+            fade: camOff?.black
+              ? 1
+              : w.officer.alive
+                ? 0
+                : Math.min(w.officer.down ? 0.25 : 0.7, w.officer.deathT / 5),
           },
           dt,
         );
@@ -903,6 +938,7 @@ export function createPlay(d: PlayDeps) {
           outline,
           waypoint,
           captions,
+          hits: hitMarks,
           showHelp: input.showHelp,
           showNotes: input.showNotes,
           cueHints: d.settings.bodyLanguageHints,
@@ -926,6 +962,9 @@ export function createPlay(d: PlayDeps) {
         });
       }
       damage = Math.max(0, damage - dt * 0.6);
+      for (const m of hitMarks) m.age += dt;
+      if (hitMarks.length && hitMarks[0]!.age > HIT_MARK_S)
+        hitMarks = hitMarks.filter((m) => m.age <= HIT_MARK_S);
       flash = Math.max(0, flash - dt * 10);
       // Hides once per call; after that Tab is in charge.
       if (helpAutoHide && w.t > 12) helpAutoHide = input.showHelp = false;

@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { buildPlan, skipAt, slowExtra, speedAt, type Freeze, type VideoPlan } from '@ci/director';
+import { buildPlan, camAt, skipAt, slowExtra, speedAt, type Freeze, type VideoPlan } from '@ci/director';
 import { callLooks, headlineFor, POSES, type Frame, type Recording, type Review } from '@ci/sim';
 import { siteLevel, type SimEvent } from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
+import { pelletShots } from '../render/pellets';
 import { say, stopSpeech } from '../audio/speech';
 import { setListener, setSilenced, sfx } from '../audio/sfx';
 import { incidentById, levelById } from '../content';
@@ -47,6 +48,8 @@ export type ClipOptions = {
   onProgress?(p: number): void;
   /** Landscape (the bodycam as it is) or vertical 9:16 for TikTok, Shorts and Reels. */
   format?: ClipFormat;
+  /** Made behind the review while the player reads: gives the page a whole frame between clip frames. */
+  background?: boolean;
 };
 export type ClipResult = { blob: Blob; ext: string; seconds: number };
 export const CLIP_FPS = 30;
@@ -107,6 +110,12 @@ export function createVideoPlayer(d: VideoDeps) {
   const marks: { in: number | null; out: number | null } = { in: null, out: null };
   /** Whose bodycam is on show (co-op recordings have one per officer). */
   let camIdx = 0;
+  /**
+   * Co-op: the director's cut follows the viewer's own bodycam (`ownCam`) and cuts to a partner
+   * with a better view around the big moments. Picking one bodycam by hand turns it off.
+   */
+  let autoCam = false;
+  let ownCam = 0;
   const camOf = (f: Frame): Frame['officer'] =>
     camIdx === 0 ? f.officer : (f.others?.[camIdx - 1] ?? f.officer);
   /** The patrol car's windshield cam, when the scene has a patrol car (single player only). */
@@ -164,12 +173,27 @@ export function createVideoPlayer(d: VideoDeps) {
   });
 
   function setView(id: string): void {
-    if (rec?.officers) setCamera(Number(id));
+    if (rec?.officers && id === 'auto') {
+      autoCam = true;
+      followCut();
+    } else if (rec?.officers) setCamera(Number(id));
     else if (dash && (id === 'auto' || id === 'body' || id === 'dash')) angle = id;
   }
 
-  /** Switches to another officer's bodycam (co-op recordings), keeping the place in the video. */
+  /** The viewer picks one officer's bodycam (co-op recordings) and stays on it. */
   function setCamera(i: number): void {
+    if (rec?.officers && i >= 0 && i < rec.officers.length) autoCam = false;
+    switchCam(i);
+  }
+
+  /** The director's cut: whose bodycam the plan wants right now. */
+  function followCut(): void {
+    if (!autoCam || !rec || !plan || phase !== 'play') return;
+    switchCam(camAt(plan.camCuts, rec, t, ownCam));
+  }
+
+  /** Switches to another officer's bodycam, keeping the place in the video. */
+  function switchCam(i: number): void {
     const n = rec?.officers?.length ?? 1;
     if (!rec || i < 0 || i >= n || i === camIdx) return;
     camIdx = i;
@@ -225,6 +249,14 @@ export function createVideoPlayer(d: VideoDeps) {
         e,
         (e.type === 'shot' && e.hit?.kind === 'civilian' ? d.views.bodyHit(e.hit) : undefined) ??
           (e.si ? d.views.extras[e.si - 1] : undefined) ??
+          d.views.driver,
+        live,
+      );
+    for (const p of pelletShots(e))
+      d.gore.applyEvent(
+        p,
+        (p.hit?.kind === 'civilian' ? d.views.bodyHit(p.hit) : undefined) ??
+          (p.si ? d.views.extras[p.si - 1] : undefined) ??
           d.views.driver,
         live,
       );
@@ -349,6 +381,7 @@ export function createVideoPlayer(d: VideoDeps) {
 
   /** Plays a recording; on a co-op call, from bodycam `startCam` (your own). */
   function start(r: Recording, rv: Review, startCam = 0, quiet = false): void {
+    runs++;
     rec = r;
     camIdx = r.officers && startCam < r.officers.length ? startCam : 0;
     d.views.setTeammates(r.officers ?? [], r.officers ? camIdx : -1);
@@ -361,9 +394,14 @@ export function createVideoPlayer(d: VideoDeps) {
     const car = r.officers ? undefined : level.props.find((x) => x.id === 'patrol');
     dash = car ? { x: car.pos.x, y: car.pos.y, z: car.pos.z, yaw: car.rotY ?? 0 } : null;
     angle = 'auto';
+    ownCam = camIdx;
+    autoCam = !!r.officers && r.officers.length > 1;
     viewList = r.officers
       ? r.officers.length > 1
-        ? r.officers.map((n, i) => ({ id: String(i), label: `Bodycam ${i + 1}: ${n}` }))
+        ? [
+            { id: 'auto', label: "Director's cut" },
+            ...r.officers.map((n, i) => ({ id: String(i), label: `Bodycam ${i + 1}: ${n}` })),
+          ]
         : []
       : dash
         ? [
@@ -416,6 +454,46 @@ export function createVideoPlayer(d: VideoDeps) {
    * card with the headline and grade. Frames are stamped by their index, so how long it takes to draw
    * never changes the result. Resolves with the file; rejects with an AbortError when cancelled.
    */
+  /**
+   * One frame of the footage as a picture, with the same title and headline bars a vertical clip
+   * has: what the player gets when the video itself could not be made.
+   */
+  async function makeStill(at: number, format: ClipFormat = 'vertical'): Promise<Blob> {
+    if (!rec || !plan || !review) throw new Error('No recording to picture.');
+    const saved = { t, phase, phaseT, paused, wasActive: active };
+    clipMode = true;
+    setSilenced(true);
+    try {
+      seek(Math.max(0, Math.min(at, rec.duration)));
+      render(1 / CLIP_FPS);
+      const vertical = format === 'vertical';
+      const size = vertical ? verticalSize(d.screen.height) : { w: d.screen.width, h: d.screen.height };
+      const out = document.createElement('canvas');
+      out.width = size.w;
+      out.height = size.h;
+      const ctx = out.getContext('2d');
+      if (!ctx) throw new Error('This browser cannot draw the picture.');
+      if (vertical)
+        drawVertical(ctx, d.screen, { title: incident.title, footer: headlineFor(review).headline });
+      else ctx.drawImage(d.screen, 0, 0);
+      const blob = await new Promise<Blob | null>((r) => out.toBlob(r, 'image/png'));
+      if (!blob) throw new Error('This browser could not save the picture.');
+      return blob;
+    } finally {
+      clipMode = false;
+      setSilenced(false);
+      if (saved.wasActive) {
+        if (saved.phase === 'play') seek(saved.t);
+        else {
+          phase = saved.phase;
+          phaseT = saved.phaseT;
+        }
+        paused = saved.paused || saved.phase === 'play';
+      }
+    }
+  }
+  /** Counts `start` calls, so a clip in the making can tell a new video began. */
+  let runs = 0;
   async function makeClip(range: { start: number; end: number }, o: ClipOptions = {}): Promise<ClipResult> {
     if (!rec || !plan || !review) throw new Error('No recording to clip.');
     const fps = o.fps ?? CLIP_FPS;
@@ -435,6 +513,10 @@ export function createVideoPlayer(d: VideoDeps) {
     const enc = await createClipEncoder(target, fps);
     if (!enc) throw new Error('This browser cannot encode video.');
     const saved = { t, phase, phaseT, paused, wasActive: active };
+    // A video started over this clip (the player pressed Watch while it was made) ends the clip.
+    const mine = runs;
+    const stopped = () => !!o.signal?.aborted || runs !== mine;
+    const nextPaint = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
     const nTitle = Math.round(TITLE_S * fps);
     const nClip = Math.max(1, Math.round((end - start) * fps));
     const nEnd = Math.round(END_S * fps);
@@ -444,11 +526,13 @@ export function createVideoPlayer(d: VideoDeps) {
     let idx = 0;
     const vText = { title: incident.title, footer: headline.headline };
     const push = async () => {
-      if (o.signal?.aborted) throw new DOMException('Clip cancelled', 'AbortError');
+      if (stopped()) throw new DOMException('Clip cancelled', 'AbortError');
       if (vctx) drawVertical(vctx, d.screen, vText);
       await enc.frame(idx++);
       o.onProgress?.(idx / total);
-      if (idx % 2 === 0) await yieldToUi();
+      if (o.background) await nextPaint();
+      else if (idx % 2 === 0) await yieldToUi();
+      if (stopped()) throw new DOMException('Clip cancelled', 'AbortError');
     };
     clipMode = true;
     paused = false;
@@ -491,7 +575,7 @@ export function createVideoPlayer(d: VideoDeps) {
     } finally {
       clipMode = false;
       setSilenced(false);
-      if (saved.wasActive) {
+      if (saved.wasActive && runs === mine) {
         if (saved.phase === 'play') seek(saved.t);
         else {
           phase = saved.phase;
@@ -563,6 +647,7 @@ export function createVideoPlayer(d: VideoDeps) {
 
   function render(dt: number): void {
     if (!plan || !rec || !review) return;
+    followCut();
     const cam = d.views.camera;
     const f = frameAt(rec.frames, t);
     const orbit = phase === 'play' && !!frozen?.f.orbit;
@@ -700,13 +785,14 @@ export function createVideoPlayer(d: VideoDeps) {
       recording: exporter.active,
       canRecord: canExport(d.screen),
       views: viewList,
-      view: rec.officers ? String(camIdx) : angle,
+      view: rec.officers ? (autoCam ? 'auto' : String(camIdx)) : angle,
     });
   }
 
   return {
     start,
     makeClip,
+    makeStill,
     /** Shows or hides the player's buttons (hidden while a clip renders). */
     chrome: (on: boolean) => (on ? controls.show() : controls.hide()),
     tick,
@@ -725,6 +811,8 @@ export function createVideoPlayer(d: VideoDeps) {
       phase,
       paused,
       cam: camIdx,
+      autoCam,
+      camCuts: plan?.camCuts ?? [],
       tools: tools.look(camIdx, t),
       cams: rec?.officers ?? [],
       highlight: plan?.highlights.find((h) => t >= h.t && t <= h.t + h.dur)?.label ?? null,

@@ -1,10 +1,21 @@
 import { el } from './dom';
 
+export type ClipMore = {
+  copy?: () => void;
+  share?: (() => void) | undefined;
+  still?: () => void;
+  title?: string;
+};
+
 export type ClipPanel = {
   /** Rendering: a progress bar and Cancel. */
   progress(p: number, onCancel: () => void): void;
-  /** Finished or failed: a message and a way back. `copy` adds a "Copy headline" button. */
-  done(message: string, ok: boolean, onClose: () => void, copy?: () => void): void;
+  /**
+   * Finished or failed: a message and a way back. `copy` adds a "Copy headline" button, `share` a
+   * "Share..." button that opens the device's share sheet, `still` a "Save a picture instead" button
+   * for when the video could not be made.
+   */
+  done(message: string, ok: boolean, onClose: () => void, more?: ClipMore): void;
   hide(): void;
   readonly visible: boolean;
 };
@@ -82,12 +93,16 @@ export function createClipPanel(): ClipPanel {
       label.textContent = `${pct}% · Esc to cancel`;
       root.hidden = false;
     },
-    done(message, ok, onClose, copy) {
+    done(message, ok, onClose, more = {}) {
+      const { copy, share, still } = more;
       bar = label = null;
       const card = el('div', 'clipCard');
       card.id = 'clipDone';
       card.dataset.ok = String(ok);
-      card.append(el('div', 'eyebrow', 'Share clip'), el('h2', '', ok ? 'Clip saved' : 'No clip'));
+      card.append(
+        el('div', 'eyebrow', 'Share clip'),
+        el('h2', '', more.title ?? (ok ? 'Clip saved' : 'No clip')),
+      );
       card.append(el('p', 'clipMsg', message));
       const row = el('div', 'actions');
       const back = el('button', 'btn', 'Back');
@@ -95,6 +110,20 @@ export function createClipPanel(): ClipPanel {
       back.id = 'clipBack';
       back.addEventListener('click', onClose);
       row.append(back);
+      if (share) {
+        const sh = el('button', 'btn', 'Share...');
+        sh.type = 'button';
+        sh.id = 'clipShare';
+        sh.addEventListener('click', share);
+        row.prepend(sh);
+      }
+      if (still) {
+        const st = el('button', 'btn', 'Save a picture instead');
+        st.type = 'button';
+        st.id = 'clipStill';
+        st.addEventListener('click', still);
+        row.prepend(st);
+      }
       if (copy) {
         const c = el('button', 'btn2', 'Copy headline');
         c.type = 'button';

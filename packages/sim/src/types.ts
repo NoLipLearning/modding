@@ -79,6 +79,10 @@ export type PlayerInput = {
   trunkGun?: LongGunId | 'return';
 };
 
+export type Limb = 'handL' | 'armL' | 'handR' | 'armR' | 'legL' | 'legR';
+/** A limb that came off: which, and where it lies on the ground (`ry` is how it is turned). */
+export type LostLimb = { limb: Limb; at: { x: number; z: number }; ry: number };
+
 export type DriverMode = 'random' | 'asHappened' | Intent;
 /** 'random' rolls twists from the incident's odds; omitted means none (keeps scripted tests exact). */
 export type TwistMode = 'random' | 'asHappened' | 'none' | TwistId[];
@@ -188,6 +192,12 @@ export type Officer = {
   ai?: BackupBrain;
   /** Carrying a spike strip (see `spikes.ts`). */
   strip?: boolean;
+  /** On the ground and able to be got back up (see `officerDown.ts`): since when, until when, how far a partner has got, and the tick they last held on. */
+  down?: { at: number; until: number; prog: number; heldAt: number };
+  /** Times got back up this call. */
+  revived?: number;
+  /** Their player has dropped out of a co-op game: they stand idle and cannot be hurt until the player is back. */
+  away?: boolean;
   /** A long gun from the trunk: in hand while `weapon` is 4, slung on the back otherwise. */
   longGun?: LongGun;
   /** A two-handed job refused while a long gun was in hand, and why (the HUD says so briefly). */
@@ -216,6 +226,10 @@ export type DriverState =
 export type Driver = {
   /** An extra suspect only: their caption and review name, flee point and whether they carry a weapon. */
   extra?: { label: string; unarmed: boolean; fleeTo?: string };
+  /** When this suspect first showed they meant harm (a reach or a weapon coming out); see `TELL_S`. */
+  toldAt?: number;
+  /** When this suspect first fired. Their first shot never hits an officer who is not looking their way. */
+  firedAt?: number;
   state: DriverState;
   t: number;
   pos: Vec3;
@@ -244,6 +258,8 @@ export type Driver = {
   legHits: number;
   /** Damage taken per hit area (the 11 `HIT_PARTS`), and how fast the wounds bleed (0 = not at all). */
   wounds: number[];
+  /** Limbs a shotgun took off (`limbs.ts`), and where each one lies. */
+  lost?: LostLimb[];
   bleed: number;
   /** Where the last drop of the blood trail fell, and how many have fallen. */
   dripAt: { x: number; z: number } | null;
@@ -405,6 +421,8 @@ export type Frame = {
     lean: number;
     /** In a car seat. */
     seated?: boolean;
+    /** On the ground, able to be got back up (the officer's `down`). */
+    lying?: boolean;
     /** The long gun carried (in hand when `weapon` is 4, slung otherwise). */
     lg?: LongGunId;
   };
@@ -440,6 +458,8 @@ export type Frame = {
     doorAngle: number;
     /** 45 particle floats while ragdolled, else null. */
     ragdoll: number[] | null;
+    /** Limbs taken off, and where each lies. */
+    lost?: LostLimb[];
     /** The face they wear (plan C9; missing in older recordings). */
     face?: Face;
   };
@@ -606,6 +626,8 @@ export type World = {
   pursuit?: Pursuit;
   /** Fronts a car has gone into this shift (they stay smashed until the shift ends). */
   crashes?: { target: string; at: { x: number; z: number }; yaw: number; t: number }[];
+  /** Unit 14 has got a downed player up this call (he does it once). */
+  backupRevived?: boolean;
   /** Things the player tried around the chase and the strips, each noted once (see `pursuitTries.ts`). */
   tries?: ('roadblock' | 'inRoad' | 'ownStrip' | 'leftStrip')[];
   equipment: Equipment;

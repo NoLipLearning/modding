@@ -72,6 +72,8 @@ export type HumanView = {
   knockOff(t: number, dx: number, dz: number, what?: 'hat' | 'glasses' | 'all'): boolean;
   /** False while a skinned character is on show (wounds then ride as decals instead). */
   sculptShown(): boolean;
+  /** Limbs a close shotgun blast took off (the sim's `Driver.lost`): the part goes and a stump shows. */
+  setLost(lost: readonly { limb: string }[] | undefined): void;
   /** The colours the body is dressed in now. */
   look(): HumanColors;
   /** Shows a mood on the face (plan C9); undefined or 'calm' leaves the painted face alone. */
@@ -227,6 +229,39 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   let lastPose: readonly number[] = [];
   let character: CharacterRig | null = null;
   let wantCharacter = true;
+  // Lost limbs (plan 08, step L8): the joint a limb hangs from shrinks to nothing, taking what it
+  // holds with it, and a raw stump sits where it was.
+  const LIMB_PIVOT: Record<string, THREE.Object3D> = {
+    handL: L.hand,
+    armL: L.el,
+    handR: R.hand,
+    armR: R.el,
+    legL: LL.knee,
+    legR: RL.knee,
+  };
+  const stumps = new Map<string, THREE.Mesh>();
+  let lostNow: readonly { limb: string }[] = [];
+  let lostKey = '';
+  const applyLost = () => {
+    for (const [limb, pivot] of Object.entries(LIMB_PIVOT)) {
+      const gone = lostNow.some((l) => l.limb === limb);
+      const k = gone ? 0.001 : 1;
+      pivot.scale.setScalar(k);
+      character?.setBoneScale(pivot, k);
+      let stump = stumps.get(limb);
+      if (gone && !stump) {
+        const r = limb.startsWith('leg') ? 0.085 : limb.startsWith('arm') ? 0.068 : 0.05;
+        stump = new THREE.Mesh(
+          new THREE.SphereGeometry(r, 10, 8),
+          new THREE.MeshStandardMaterial({ color: 0x6a0d0d, roughness: 0.35 }),
+        );
+        stump.scale.y = 0.6;
+        pivot.parent!.add(stump);
+        stumps.set(limb, stump);
+      }
+      if (stump) stump.visible = gone;
+    }
+  };
   const showCharacter = () => {
     const on = !!character && wantCharacter;
     for (const m of bodyMeshes) m.visible = !on;
@@ -271,6 +306,13 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     look() {
       return colors;
     },
+    setLost(lost) {
+      const key = lost?.map((l) => l.limb).join() ?? '';
+      if (key === lostKey) return;
+      lostKey = key;
+      lostNow = lost ?? [];
+      applyLost();
+    },
     setFace(f) {
       const before = face.meshes.length;
       face.set(f);
@@ -285,6 +327,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     setCharacter(rig) {
       if (character && character !== rig) character.object.removeFromParent();
       character = rig;
+      if (lostNow.length) applyLost();
       showCharacter();
     },
     setLook(look) {
@@ -350,6 +393,13 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       showCharacter();
     },
     update(t) {
+      // A stump rides the joint it replaced (ragdolls move the joints about).
+      for (const [limb, stump] of stumps)
+        if (stump.visible) {
+          const pv = LIMB_PIVOT[limb]!;
+          stump.position.copy(pv.position);
+          stump.quaternion.copy(pv.quaternion);
+        }
       sculpt.update(t);
       for (const f of flying) {
         const dt = Math.min(Math.max(t - f.last, 0), 0.1);

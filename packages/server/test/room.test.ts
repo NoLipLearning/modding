@@ -15,6 +15,7 @@ import {
   type ServerMsg,
   type World,
 } from '@ci/sim';
+import { officerHit } from '../../sim/src/combat';
 import { Lobby, loadContent, TickMeter, type Session } from '../src/index';
 
 const content = loadContent();
@@ -217,6 +218,82 @@ describe('co-op server: rooms', () => {
     expect(players[0]!.last('room')!.players).toHaveLength(1);
     players[0]!.session.close();
     expect(lobby.rooms.size).toBe(0);
+  });
+
+  test('a player who drops and joins again under the same name gets their own officer back', () => {
+    const { lobby, players } = room(3);
+    players[0]!.send({ t: 'start' });
+    for (let k = 0; k < 20; k++) lobby.tickAll();
+    const r = lobby.rooms.get(players[0]!.code)!;
+    players[1]!.session.close();
+    lobby.tickAll();
+    expect(players[0]!.last('tick')!.away).toEqual([1]);
+    expect(r.world!.officers[1]!.away).toBe(true);
+    // Shots do nothing to an officer with nobody at the controls.
+    const hp = r.world!.officers[1]!.hp;
+    const me = r.world!.officer;
+    r.world!.officer = r.world!.officers[1]!;
+    officerHit(r.world!);
+    r.world!.officer = me;
+    expect(r.world!.officers[1]!.hp).toBe(hp);
+    for (let k = 0; k < 30; k++) lobby.tickAll();
+    const again = new Player(lobby);
+    again.send({ t: 'join', v: NET_VERSION, code: players[0]!.code, name: 'P2' });
+    lobby.tickAll();
+    expect(again.you).toBe(1);
+    expect(players[0]!.last('tick')!.back).toEqual([1]);
+    expect(r.world!.officers).toHaveLength(3);
+    expect(r.world!.officers[1]!.away).toBeUndefined();
+    // They drive their old officer again.
+    const at = { ...r.world!.officers[1]!.pos };
+    for (let k = 0; k < 30; k++) {
+      again.send({ t: 'input', input: toWire({ ...emptyInput(again.world!, 1), move: { x: 0, z: -1 } }) });
+      lobby.tickAll();
+    }
+    const o = r.world!.officers[1]!;
+    expect(Math.hypot(o.pos.x - at.x, o.pos.z - at.z)).toBeGreaterThan(1);
+    for (const p of [players[0]!, players[2]!, again]) {
+      expect(stateHash(p.world!)).toBe(stateHash(r.world!));
+      expect(p.mismatches).toBe(0);
+    }
+  });
+
+  test('a full call still lets a dropped player back in, but not a stranger', () => {
+    const { lobby, players } = room(5);
+    players[0]!.send({ t: 'start' });
+    lobby.tickAll();
+    players[3]!.session.close();
+    lobby.tickAll();
+    const stranger = new Player(lobby);
+    stranger.send({ t: 'join', v: NET_VERSION, code: players[0]!.code, name: 'Six' });
+    expect(stranger.last('error')?.code).toBe('full');
+    const again = new Player(lobby);
+    again.send({ t: 'join', v: NET_VERSION, code: players[0]!.code, name: 'P4' });
+    lobby.tickAll();
+    expect(again.you).toBe(3);
+    expect(lobby.rooms.get(players[0]!.code)!.world!.officers).toHaveLength(5);
+  });
+
+  test('when the host leaves mid-shift the next player becomes host and the shift carries on', () => {
+    const { lobby, players } = room(3);
+    players[0]!.send({ t: 'start', mission: { ...mission, shift: { length: 180 } } });
+    for (let k = 0; k < 30; k++) lobby.tickAll();
+    const r = lobby.rooms.get(players[1]!.code)!;
+    players[0]!.session.close();
+    for (let k = 0; k < 30; k++) lobby.tickAll();
+    expect(r.isPlaying).toBe(true);
+    expect(players[1]!.last('room')!.players[0]).toMatchObject({ name: 'P2', host: true });
+    expect(shiftWorld(r.shift!).officers[0]!.away).toBe(true);
+    // The old host comes back as a guest, on their old officer.
+    const again = new Player(lobby);
+    again.send({ t: 'join', v: NET_VERSION, code: players[1]!.code, name: 'Eric' });
+    for (let k = 0; k < 30; k++) lobby.tickAll();
+    expect(again.you).toBe(0);
+    expect(r.host!.name).toBe('P2');
+    for (const p of [players[1]!, players[2]!, again]) {
+      expect(shiftHash(p.shift!)).toBe(shiftHash(r.shift!));
+      expect(p.mismatches).toBe(0);
+    }
   });
 
   test('when the call ends everyone is told, and the host can run it again', () => {

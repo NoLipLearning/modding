@@ -98,12 +98,16 @@ function shiftFrom(snap: ShiftSnapshot): Shift {
   return restoreShift(level, CATALOG.incidents, snap);
 }
 
+/** After the connection drops mid-call: how often, and how many times, to try getting back in. */
+export const REJOIN_MS = 3000;
+export const REJOIN_TRIES = 10;
+
 /**
  * One co-op connection. The server sends each tick's inputs; this steps the local copy of the
  * world with them, so everything on screen reads a normal world. Your own inputs go up as you
  * play, and until the server has used them your officer is drawn where they will take you.
  */
-export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl()) {
+export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl(), rejoinMs = REJOIN_MS) {
   let ws: WebSocket | null = null;
   let status: CoopStatus = 'idle';
   let code = '';
@@ -128,6 +132,19 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
   const lag = new LagMeter();
   let pingTimer: ReturnType<typeof setInterval> | null = null;
   const outbox: ClientMsg[] = [];
+  /** The name you joined under, and how many tries are left to get back into a call that dropped. */
+  let myName = '';
+  let rejoinLeft = 0;
+  let rejoinTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** The connection dropped mid-call: join the same room again under the same name. */
+  function tryRejoin(): void {
+    rejoinTimer = null;
+    if (status !== 'closed' || rejoinLeft <= 0 || !code) return;
+    rejoinLeft--;
+    open();
+    send({ t: 'join', v: NET_VERSION, code, name: myName });
+  }
 
   const send = (m: ClientMsg) => {
     if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(m));
@@ -157,6 +174,9 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
       ws = null;
       status = 'closed';
       outbox.length = 0;
+      // Mid-call the server keeps your officer for you: try to get back to them.
+      if (was === 'playing' && code && myName) rejoinLeft = REJOIN_TRIES;
+      if (rejoinLeft > 0 && was !== 'idle') rejoinTimer = setTimeout(tryRejoin, rejoinMs);
       if (was !== 'idle') hooks.onClose();
     };
   }
@@ -193,6 +213,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         players = m.players;
         mission = m.mission;
         if (!m.playing && status !== 'ended') status = 'lobby';
+        if (!m.playing) rejoinLeft = 0;
         hooks.onRoom();
         return;
       case 'start':
@@ -200,6 +221,8 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         world = shift ? shiftWorld(shift) : worldFrom(m.snap!);
         me = m.you;
         names = m.names;
+        rejoinLeft = 0;
+        ticks.length = 0;
         pending = [];
         resyncing = false;
         viewAs(world, me);
@@ -244,6 +267,9 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         hooks.onEnd?.();
         return;
       case 'error':
+        // The room is gone or full: no use knocking again.
+        if (rejoinLeft > 0 && (m.code === 'noRoom' || m.code === 'full' || m.code === 'version'))
+          rejoinLeft = 0;
         hooks.onError(m.text);
         return;
       case 'pong':
@@ -312,11 +338,17 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
     sinceTick(): number {
       return performance.now() - lastTickAt;
     },
+    /** True while it is trying to get back into a call after the connection dropped. */
+    get rejoining(): boolean {
+      return status !== 'playing' && rejoinLeft > 0;
+    },
     host(name: string, pick: MissionPick): void {
+      myName = name;
       open();
       send({ t: 'host', v: NET_VERSION, name, mission: pick });
     },
     join(roomCode: string, name: string): void {
+      myName = name;
       open();
       send({ t: 'join', v: NET_VERSION, code: roomCode.trim().toUpperCase(), name });
     },
@@ -360,6 +392,9 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
     },
     leave(): void {
       status = 'idle';
+      rejoinLeft = 0;
+      if (rejoinTimer) clearTimeout(rejoinTimer);
+      rejoinTimer = null;
       ticks.length = 0;
       const sock = ws;
       ws = null;

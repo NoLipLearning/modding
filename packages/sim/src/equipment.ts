@@ -41,7 +41,7 @@ export const DEFAULT_EQUIPMENT: Equipment = {
     fireInterval: 1,
     shellTime: 0.5,
     pellets: 8,
-    cone: 0.035,
+    cone: 0.04,
     range: 60,
     damage: { head: 48, torso: 24, arm: 12, leg: 14 },
     falloff: [8, 20],
