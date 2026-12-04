@@ -1,5 +1,5 @@
 import type { Vec3 } from '@ci/shared';
-import { pendingCall, pursuitInfo, shiftWorld, type Shift, type World } from '@ci/sim';
+import { pendingCall, pursuitInfo, shiftWorld, sightNow, type Shift, type World } from '@ci/sim';
 import { W, H } from '../render/renderer';
 import { DISPLAY, txt } from './draw';
 import { fs } from './scale';
@@ -28,6 +28,9 @@ export function waypointFor(w: World, shift?: Shift | null): Waypoint | null {
         return { pos: chase.at, label: `SPIKES HERE ${Math.ceil(chase.left)}s` };
       return { pos: c.at, label: c.address.toUpperCase() };
     }
+    // An on-view moment between calls: optional, so its marker only says what it is.
+    const sight = !c && shiftWorld(shift) === w ? sightNow(shift) : null;
+    if (sight) return { pos: { ...sight.pos, y: 1.6 }, label: sight.sight.label };
   }
   if (w.opts.patrol || !w.officer.alive) return null;
   let s = sceneOf.get(w);

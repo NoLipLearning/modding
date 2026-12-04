@@ -31,6 +31,8 @@ import { banterLine } from './banter';
 import { rideAlongTick } from './rideAlong';
 import { dozerTick, firstShiftOptions } from './firstShift';
 import { FILL_AFTER, fillLine, toneOf, toneOptions } from './laughs';
+import { callKind, districtOf, paceOptions } from './pacing';
+import { updateSights, type SightNow } from './sights';
 import { PERSONALITIES } from './driver/personality';
 import { PURSUIT_S, runnerFor, spikePoints, startPursuit } from './pursuit';
 import { DT, type DriverMode, type Officer, type PlayerInput, type TwistMode, type World } from './types';
@@ -86,8 +88,10 @@ export type ShiftCall = {
 /** What dispatch and the officers say on the radio during the shift (not during a call). */
 export type ShiftLine = {
   t: number;
-  who: 'dispatch' | 'officer' | 'notice' | 'partner' | 'sergeant';
+  who: 'dispatch' | 'officer' | 'notice' | 'partner' | 'sergeant' | 'local';
   text: string;
+  /** For a passer-by's line (`local`): what the captions call them. */
+  name?: string;
 };
 
 export type ShiftOpts = {
@@ -144,6 +148,11 @@ export type Shift = {
   nextOnViewAt: number;
   /** The speeder out there now, and when it gets away. */
   speeder: { id: string; until: number } | null;
+  /** On-view moments (plan P8, see sights.ts): the one showing now, when the next comes, and those seen. */
+  sight?: SightNow | null;
+  nextSightAt?: number;
+  sightsSeen?: string[];
+  sightsDone?: number;
   radio: ShiftLine[];
   ended: boolean;
   endReason: string;
@@ -286,6 +295,7 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   const stopped = pulledOver(shift.patrol);
   if (stopped && !chaseOn(shift)) return startOnView(shift, stopped.id);
   updateSpeeder(shift);
+  updateSights(shift, (who, text, name) => say(shift, who, text, name));
   const quip = tutorial ? null : partnerQuip(shift.opts.mods, shift.seed, shift.t, DT, 55);
   if (quip) say(shift, 'partner', quip);
   const c = pendingCall(shift);
@@ -378,8 +388,8 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   }
 }
 
-function say(shift: Shift, who: ShiftLine['who'], text: string): void {
-  shift.radio.push({ t: shift.t, who, text });
+function say(shift: Shift, who: ShiftLine['who'], text: string, name?: string): void {
+  shift.radio.push({ t: shift.t, who, text, ...(name ? { name } : {}) });
 }
 
 function endShift(shift: Shift, reason: string): void {
@@ -488,10 +498,20 @@ function offerCall(shift: Shift): void {
     return inc ? toneOf(inc) : 'wry';
   });
   options = toneOptions(tones, options);
-  // Don't send the same place twice in a row.
+  // Pacing (plan P8): no kind or place twice running, and spread over the town's districts. A first
+  // shift keeps its picked, close-by calls and only avoids the same place twice.
   const last = shift.calls.at(-1)?.siteId;
   const fresh = options.filter((o) => o.siteId !== last);
-  const pool = fresh.length ? fresh : options;
+  const earlier = shift.calls.map((c) => ({
+    kind: c.kind,
+    siteId: c.siteId,
+    district: districtOf(shift.level, c.siteId),
+  }));
+  const pool = shift.opts.firstShift
+    ? fresh.length
+      ? fresh
+      : options
+    : paceOptions(shift.level, earlier, options);
   if (!pool.length) {
     shift.nextCallAt = shift.t + 60;
     return;
@@ -503,7 +523,7 @@ function offerCall(shift: Shift): void {
     n: shift.calls.length + 1,
     incidentId: inc.id,
     siteId,
-    kind: inc.title.split(',')[0]!.trim(),
+    kind: callKind(inc),
     place: placeName(siteId),
     address: site.address ?? placeName(siteId),
     seed: Math.floor(shift.rng.next() * 2 ** 31),

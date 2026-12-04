@@ -18,6 +18,9 @@ export function voiceShiftLine(
     sfx.radio(Math.min(6, l.text.length * 0.06));
     return caption(SERGEANT, l.text, say(l.text, 'dispatch', false));
   }
+  if (l.who === 'local') {
+    return caption((l.name ?? 'Passer-by').toUpperCase(), l.text, say(l.text, 'civilian', false));
+  }
   if (l.who === 'notice') return caption('NOTICE', l.text, { seconds: 5.4, ended: null });
   if (l.who === 'dispatch') sfx.radio(Math.min(6, l.text.length * 0.06));
   const spoken = say(l.text, l.who === 'dispatch' ? 'dispatch' : 'officer', false);
