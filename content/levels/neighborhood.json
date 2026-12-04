@@ -427,6 +427,120 @@
    "maxX": 68.12,
    "minZ": 34.48,
    "maxZ": 34.72
+  },
+  {
+   "minX": 58.2,
+   "maxX": 59,
+   "minZ": -96.8,
+   "maxZ": -94.8
+  },
+  {
+   "minX": -49.28,
+   "maxX": -9.12,
+   "minZ": -87.08,
+   "maxZ": -86.92
+  },
+  {
+   "minX": -9.28,
+   "maxX": -9.12,
+   "minZ": -97.48,
+   "maxZ": -86.92
+  },
+  {
+   "minX": -49.28,
+   "maxX": -9.12,
+   "minZ": -97.48,
+   "maxZ": -97.32
+  },
+  {
+   "minX": -49.28,
+   "maxX": -49.12,
+   "minZ": -97.48,
+   "maxZ": -86.92
+  },
+  {
+   "minX": -43.715359,
+   "maxX": -40.284641,
+   "minZ": -95.080247,
+   "maxZ": -89.919753
+  },
+  {
+   "minX": -35.514236,
+   "maxX": -32.485764,
+   "minZ": -96.060424,
+   "maxZ": -90.939576
+  },
+  {
+   "minX": -24.461188,
+   "maxX": -19.538812,
+   "minZ": -93.11739,
+   "maxZ": -90.88261
+  },
+  {
+   "minX": -16,
+   "maxX": -12,
+   "minZ": -95,
+   "maxZ": -91
+  },
+  {
+   "minX": -12.75,
+   "maxX": -10.05,
+   "minZ": -94.15,
+   "maxZ": -91.85
+  },
+  {
+   "minX": 63.92,
+   "maxX": 77.28,
+   "minZ": -87.08,
+   "maxZ": -86.92
+  },
+  {
+   "minX": 77.12,
+   "maxX": 77.28,
+   "minZ": -97.48,
+   "maxZ": -86.92
+  },
+  {
+   "minX": 63.92,
+   "maxX": 77.28,
+   "minZ": -97.48,
+   "maxZ": -97.32
+  },
+  {
+   "minX": 63.92,
+   "maxX": 64.08,
+   "minZ": -97.48,
+   "maxZ": -86.92
+  },
+  {
+   "minX": 12.75,
+   "maxX": 15.25,
+   "minZ": -59,
+   "maxZ": -57.4
+  },
+  {
+   "minX": 32.25,
+   "maxX": 34.75,
+   "minZ": -59,
+   "maxZ": -57.4
+  },
+  {
+   "minX": 18.75,
+   "maxX": 21.25,
+   "minZ": -59.4,
+   "maxZ": -57.8
+  },
+  {
+   "minX": 46.55,
+   "maxX": 48.45,
+   "minZ": -97.4,
+   "maxZ": -92.6
+  },
+  {
+   "minX": 49.15,
+   "maxX": 51.05,
+   "minZ": -97.4,
+   "maxZ": -92.6
   }
  ],
  "colliders": [
@@ -1287,6 +1401,253 @@
     "z": 0.12
    },
    "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 58.6,
+    "y": 0.45,
+    "z": -95.8
+   },
+   "half": {
+    "x": 0.4,
+    "y": 0.45,
+    "z": 1
+   },
+   "tag": "prop"
+  },
+  {
+   "center": {
+    "x": -29.2,
+    "y": 1.2,
+    "z": -87
+   },
+   "half": {
+    "x": 20.08,
+    "y": 1.2,
+    "z": 0.08
+   },
+   "tag": "fence"
+  },
+  {
+   "center": {
+    "x": -9.2,
+    "y": 1.2,
+    "z": -92.2
+   },
+   "half": {
+    "x": 0.08,
+    "y": 1.2,
+    "z": 5.28
+   },
+   "tag": "fence"
+  },
+  {
+   "center": {
+    "x": -29.2,
+    "y": 1.2,
+    "z": -97.4
+   },
+   "half": {
+    "x": 20.08,
+    "y": 1.2,
+    "z": 0.08
+   },
+   "tag": "fence"
+  },
+  {
+   "center": {
+    "x": -49.2,
+    "y": 1.2,
+    "z": -92.2
+   },
+   "half": {
+    "x": 0.08,
+    "y": 1.2,
+    "z": 5.28
+   },
+   "tag": "fence"
+  },
+  {
+   "center": {
+    "x": -42,
+    "y": 0.75,
+    "z": -92.5
+   },
+   "half": {
+    "x": 1.715359,
+    "y": 0.75,
+    "z": 2.580247
+   },
+   "tag": "car"
+  },
+  {
+   "center": {
+    "x": -34,
+    "y": 0.75,
+    "z": -93.5
+   },
+   "half": {
+    "x": 1.514236,
+    "y": 0.75,
+    "z": 2.560424
+   },
+   "tag": "car"
+  },
+  {
+   "center": {
+    "x": -22,
+    "y": 0.75,
+    "z": -92
+   },
+   "half": {
+    "x": 2.461188,
+    "y": 0.75,
+    "z": 1.11739
+   },
+   "tag": "car"
+  },
+  {
+   "center": {
+    "x": -14,
+    "y": 1.5,
+    "z": -93
+   },
+   "half": {
+    "x": 2,
+    "y": 1.5,
+    "z": 2
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": -11.4,
+    "y": 1.15,
+    "z": -93
+   },
+   "half": {
+    "x": 1.35,
+    "y": 1.15,
+    "z": 1.15
+   },
+   "tag": "wall"
+  },
+  {
+   "center": {
+    "x": 70.6,
+    "y": 1.3,
+    "z": -87
+   },
+   "half": {
+    "x": 6.68,
+    "y": 1.3,
+    "z": 0.08
+   },
+   "tag": "fence"
+  },
+  {
+   "center": {
+    "x": 77.2,
+    "y": 1.3,
+    "z": -92.2
+   },
+   "half": {
+    "x": 0.08,
+    "y": 1.3,
+    "z": 5.28
+   },
+   "tag": "fence"
+  },
+  {
+   "center": {
+    "x": 70.6,
+    "y": 1.3,
+    "z": -97.4
+   },
+   "half": {
+    "x": 6.68,
+    "y": 1.3,
+    "z": 0.08
+   },
+   "tag": "fence"
+  },
+  {
+   "center": {
+    "x": 64,
+    "y": 1.3,
+    "z": -92.2
+   },
+   "half": {
+    "x": 0.08,
+    "y": 1.3,
+    "z": 5.28
+   },
+   "tag": "fence"
+  },
+  {
+   "center": {
+    "x": 14,
+    "y": 0.7,
+    "z": -58.2
+   },
+   "half": {
+    "x": 1.25,
+    "y": 0.7,
+    "z": 0.8
+   },
+   "tag": "prop"
+  },
+  {
+   "center": {
+    "x": 33.5,
+    "y": 0.7,
+    "z": -58.2
+   },
+   "half": {
+    "x": 1.25,
+    "y": 0.7,
+    "z": 0.8
+   },
+   "tag": "prop"
+  },
+  {
+   "center": {
+    "x": 20,
+    "y": 0.7,
+    "z": -58.6
+   },
+   "half": {
+    "x": 1.25,
+    "y": 0.7,
+    "z": 0.8
+   },
+   "tag": "prop"
+  },
+  {
+   "center": {
+    "x": 47.5,
+    "y": 0.75,
+    "z": -95
+   },
+   "half": {
+    "x": 0.95,
+    "y": 0.75,
+    "z": 2.4
+   },
+   "tag": "car"
+  },
+  {
+   "center": {
+    "x": 50.1,
+    "y": 0.75,
+    "z": -95
+   },
+   "half": {
+    "x": 0.95,
+    "y": 0.75,
+    "z": 2.4
+   },
+   "tag": "car"
   }
  ],
  "props": [
@@ -3928,6 +4289,42 @@
     "minZ": -34,
     "maxZ": -7
    }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 8.5,
+    "maxX": 41,
+    "minZ": -89,
+    "maxZ": -86.5
+   }
+  },
+  {
+   "kind": "gravel",
+   "area": {
+    "minX": -49.5,
+    "maxX": -8.5,
+    "minZ": -98,
+    "maxZ": -86.5
+   }
+  },
+  {
+   "kind": "gravel",
+   "area": {
+    "minX": 62,
+    "maxX": 77.5,
+    "minZ": -98,
+    "maxZ": -86.5
+   }
+  },
+  {
+   "kind": "gravel",
+   "area": {
+    "minX": 8.5,
+    "maxX": 44,
+    "minZ": -60,
+    "maxZ": -56
+   }
   }
  ],
  "lights": [
@@ -4002,6 +4399,46 @@
     "y": 2.9,
     "z": -13.5
    }
+  },
+  {
+   "id": "mast-beacon",
+   "kind": "point",
+   "color": "#ff2a1a",
+   "intensity": 60,
+   "range": 40,
+   "pos": {
+    "x": -14,
+    "y": 25.6,
+    "z": -93
+   },
+   "nightOnly": true,
+   "blink": true
+  },
+  {
+   "id": "pd-door",
+   "kind": "point",
+   "color": "#4a80ff",
+   "intensity": 14,
+   "range": 8,
+   "pos": {
+    "x": 22,
+    "y": 2.9,
+    "z": -88.2
+   },
+   "nightOnly": true
+  },
+  {
+   "id": "donut-spill",
+   "kind": "point",
+   "color": "#ffc890",
+   "intensity": 22,
+   "range": 11,
+   "pos": {
+    "x": 16.5,
+    "y": 2.2,
+    "z": -75
+   },
+   "nightOnly": true
   }
  ],
  "ground": "plain",
@@ -4760,6 +5197,476 @@
    },
    "kind": "parking",
    "facing": "n"
+  }
+ ],
+ "buildings": [
+  {
+   "area": {
+    "minX": 9,
+    "maxX": 40,
+    "minZ": -97.5,
+    "maxZ": -89
+   },
+   "h": 4.6,
+   "facing": "n",
+   "wall": 13616816,
+   "trim": 2375802,
+   "sign": "PAID LEAVE PD",
+   "signGlow": 9225471,
+   "sub": "To Protect and Serve, Schedule Permitting",
+   "band": [
+    2775720,
+    15251504
+   ],
+   "windows": "blinds",
+   "door": 22,
+   "notes": [
+    {
+     "text": "BE KIND · REWIND VIDEO",
+     "at": 24.5,
+     "y": 4.05,
+     "w": 15.5,
+     "h": 0.95,
+     "paint": 14867659
+    },
+    {
+     "text": "DAYS SINCE LAST\nINCIDENT: 0",
+     "at": 20.2,
+     "y": 1.7,
+     "w": 1.5,
+     "h": 0.75,
+     "glow": 16742976
+    },
+    {
+     "text": "EVIDENCE",
+     "at": 23.5,
+     "y": 1,
+     "w": 0.8,
+     "h": 0.26
+    },
+    {
+     "text": "PLEASE REWIND\nYOUR STATEMENT",
+     "at": 24.6,
+     "y": 1.6,
+     "w": 1.3,
+     "h": 0.5,
+     "paint": 1976904
+    },
+    {
+     "text": "NOW HIRING\nNO EXPERIENCE PREFERRED",
+     "at": -93.2,
+     "y": 2.1,
+     "w": 6.4,
+     "h": 2.2,
+     "glow": 16765024,
+     "side": "w"
+    }
+   ]
+  },
+  {
+   "area": {
+    "minX": 9,
+    "maxX": 24,
+    "minZ": -73.5,
+    "maxZ": -60
+   },
+   "h": 4,
+   "facing": "s",
+   "wall": 15246012,
+   "trim": 5913128,
+   "sign": "PROBABLE CAUSE DONUTS",
+   "signGlow": 16744640,
+   "awning": [
+    15764152,
+    16773364
+   ],
+   "windows": "lit",
+   "door": 17,
+   "notes": [
+    {
+     "text": "COPS EAT FREE\n(please stop)",
+     "at": 12.2,
+     "y": 1.75,
+     "w": 2.2,
+     "h": 0.7,
+     "paint": 11542624
+    },
+    {
+     "text": "NOW WITH\nEXTRA GLAZE",
+     "at": -68,
+     "y": 1.7,
+     "w": 2.4,
+     "h": 0.8,
+     "side": "w",
+     "paint": 16777215
+    }
+   ]
+  },
+  {
+   "area": {
+    "minX": 26,
+    "maxX": 40,
+    "minZ": -73.5,
+    "maxZ": -60
+   },
+   "h": 7,
+   "facing": "s",
+   "wall": 9077880,
+   "trim": 2763312,
+   "floors": 2,
+   "sign": "IN & OUT BAIL BONDS",
+   "signGlow": 16765024,
+   "parapet": "stepped",
+   "windows": "lit",
+   "door": 30,
+   "notes": [
+    {
+     "text": "IN",
+     "at": 34.2,
+     "y": 5.4,
+     "w": 1.4,
+     "h": 0.8,
+     "glow": 4259696
+    },
+    {
+     "text": "OUT",
+     "at": 36.6,
+     "y": 5.4,
+     "w": 2,
+     "h": 0.8,
+     "glow": 16728128,
+     "flicker": true
+    },
+    {
+     "text": "24 HRS · WE KNOW\nWHERE THE STATION IS",
+     "at": 35.3,
+     "y": 1.7,
+     "w": 2.4,
+     "h": 0.7,
+     "paint": 16770976
+    }
+   ]
+  }
+ ],
+ "landmarks": [
+  {
+   "kind": "wreck",
+   "at": {
+    "x": -42,
+    "z": -92.5
+   },
+   "rotY": 0.35,
+   "color": 1974832,
+   "text": "police"
+  },
+  {
+   "kind": "wreck",
+   "at": {
+    "x": -34,
+    "z": -93.5
+   },
+   "rotY": -0.25,
+   "color": 8018490
+  },
+  {
+   "kind": "wreck",
+   "at": {
+    "x": -22,
+    "z": -92
+   },
+   "rotY": 1.5,
+   "color": 3820138
+  },
+  {
+   "kind": "lamp",
+   "at": {
+    "x": 22,
+    "z": -88.75
+   },
+   "h": 2.75,
+   "color": 3832575
+  },
+  {
+   "kind": "sign",
+   "at": {
+    "x": 42.3,
+    "z": -97.1
+   },
+   "rotY": -1.570796,
+   "h": 1.4,
+   "color": 15788240,
+   "text": "RESERVED: CHIEF"
+  },
+  {
+   "kind": "cone",
+   "at": {
+    "x": 42.3,
+    "z": -94.5
+   }
+  },
+  {
+   "kind": "bikerack",
+   "at": {
+    "x": 58.6,
+    "z": -96.4
+   },
+   "rotY": 0
+  },
+  {
+   "kind": "fence",
+   "at": {
+    "x": -49.2,
+    "z": -87
+   },
+   "to": {
+    "x": -9.2,
+    "z": -87
+   },
+   "h": 2.4
+  },
+  {
+   "kind": "fence",
+   "at": {
+    "x": -9.2,
+    "z": -87
+   },
+   "to": {
+    "x": -9.2,
+    "z": -97.4
+   },
+   "h": 2.4
+  },
+  {
+   "kind": "fence",
+   "at": {
+    "x": -9.2,
+    "z": -97.4
+   },
+   "to": {
+    "x": -49.2,
+    "z": -97.4
+   },
+   "h": 2.4
+  },
+  {
+   "kind": "fence",
+   "at": {
+    "x": -49.2,
+    "z": -97.4
+   },
+   "to": {
+    "x": -49.2,
+    "z": -87
+   },
+   "h": 2.4
+  },
+  {
+   "kind": "sign",
+   "at": {
+    "x": -30,
+    "z": -86.9
+   },
+   "rotY": -1.570796,
+   "h": 1.2,
+   "color": 16765024,
+   "text": "IMPOUND\nIf you can read this\nit's already here"
+  },
+  {
+   "kind": "cones",
+   "at": {
+    "x": -31,
+    "z": -96
+   }
+  },
+  {
+   "kind": "crates",
+   "at": {
+    "x": -46,
+    "z": -96.2
+   }
+  },
+  {
+   "kind": "mast",
+   "at": {
+    "x": -14,
+    "z": -93
+   },
+   "h": 25
+  },
+  {
+   "kind": "fence",
+   "at": {
+    "x": 64,
+    "z": -87
+   },
+   "to": {
+    "x": 77.2,
+    "z": -87
+   },
+   "h": 2.6
+  },
+  {
+   "kind": "fence",
+   "at": {
+    "x": 77.2,
+    "z": -87
+   },
+   "to": {
+    "x": 77.2,
+    "z": -97.4
+   },
+   "h": 2.6
+  },
+  {
+   "kind": "fence",
+   "at": {
+    "x": 77.2,
+    "z": -97.4
+   },
+   "to": {
+    "x": 64,
+    "z": -97.4
+   },
+   "h": 2.6
+  },
+  {
+   "kind": "fence",
+   "at": {
+    "x": 64,
+    "z": -97.4
+   },
+   "to": {
+    "x": 64,
+    "z": -87
+   },
+   "h": 2.6
+  },
+  {
+   "kind": "transformer",
+   "at": {
+    "x": 67,
+    "z": -90.5
+   }
+  },
+  {
+   "kind": "transformer",
+   "at": {
+    "x": 67,
+    "z": -94.5
+   }
+  },
+  {
+   "kind": "transformer",
+   "at": {
+    "x": 70.5,
+    "z": -90.5
+   }
+  },
+  {
+   "kind": "transformer",
+   "at": {
+    "x": 70.5,
+    "z": -94.5
+   }
+  },
+  {
+   "kind": "insulator",
+   "at": {
+    "x": 74.5,
+    "z": -90
+   },
+   "rotY": 1.570796,
+   "h": 7
+  },
+  {
+   "kind": "insulator",
+   "at": {
+    "x": 74.5,
+    "z": -95
+   },
+   "rotY": 1.570796,
+   "h": 7
+  },
+  {
+   "kind": "sign",
+   "at": {
+    "x": 70.6,
+    "z": -86.85
+   },
+   "rotY": -1.570796,
+   "h": 1.1,
+   "color": 16764992,
+   "text": "DANGER HIGH VOLTAGE\nYes, even you"
+  },
+  {
+   "kind": "donut",
+   "at": {
+    "x": 11.5,
+    "z": -71.5
+   },
+   "rotY": 1.570796,
+   "h": 6.5
+  },
+  {
+   "kind": "dumpster",
+   "at": {
+    "x": 14,
+    "z": -58.2
+   },
+   "rotY": 1.570796,
+   "color": 3103290
+  },
+  {
+   "kind": "dumpster",
+   "at": {
+    "x": 33.5,
+    "z": -58.2
+   },
+   "rotY": 1.570796,
+   "color": 3099242
+  },
+  {
+   "kind": "dumpster",
+   "at": {
+    "x": 20,
+    "z": -58.6
+   },
+   "rotY": 1.570796,
+   "color": 6969914
+  },
+  {
+   "kind": "crates",
+   "at": {
+    "x": 27,
+    "z": -59
+   }
+  },
+  {
+   "kind": "crates",
+   "at": {
+    "x": 40,
+    "z": -58.8
+   }
+  },
+  {
+   "kind": "cruiser",
+   "at": {
+    "x": 47.5,
+    "z": -95
+   },
+   "rotY": 3.141593,
+   "color": 1974832,
+   "text": "police"
+  },
+  {
+   "kind": "cruiser",
+   "at": {
+    "x": 50.1,
+    "z": -95
+   },
+   "rotY": 3.141593,
+   "color": 1974832,
+   "text": "police"
   }
  ],
  "edges": [

@@ -4,6 +4,7 @@ import { litLevel, renderTime } from './timeOfDay';
 import { dimLit, flatShadows } from './dayLook';
 import { buildGround } from './groundKit';
 import { buildEdges, type EdgeView } from './edgeKit';
+import { buildShops, type ShopView } from './shopKit';
 import { signFaces, signTexture, stripeTexture } from './signKit';
 import { STYLE_LIGHT, toonUnique, type NightLook } from './style';
 import { TOWN_ENVS, type Level, type LevelEnv } from '@ci/shared';
@@ -121,6 +122,7 @@ export function buildLevelView(
   }
 
   let edges: EdgeView | null = null;
+  let shops: ShopView | null = null;
   if ((level.ground ?? 'route') === 'route') {
     const grassMap = noiseTex(28, 36, 22, 26, 256, 0, maxAniso);
     grassMap.repeat.set(60, 60);
@@ -183,6 +185,7 @@ export function buildLevelView(
     ).rotation.x = -Math.PI / 2;
     buildStreets(level, root, maxAniso);
     edges = buildEdges(level, root);
+    shops = buildShops(level, root);
   }
   const interior = buildInterior(level, root, maxAniso);
 
@@ -314,7 +317,10 @@ export function buildLevelView(
   scatter.flush(root);
   const detail = buildWorldDetail(level, root, maxAniso);
   const strobes: { light: THREE.Light; color: 'red' | 'blue'; peak: number }[] = [];
+  const litNow = litLevel();
+  const blinkers: { light: THREE.Light; peak: number }[] = [];
   for (const l of level.lights ?? []) {
+    if (l.nightOnly && litNow === 0) continue;
     const light =
       l.kind === 'spot'
         ? new THREE.SpotLight(l.color, l.intensity, l.range, l.angle ?? 0.5, l.penumbra ?? 0.5, 2)
@@ -332,7 +338,9 @@ export function buildLevelView(
       light.shadow.bias = -0.0004;
       shadowLights.push(light);
     }
+    if (l.nightOnly) light.intensity *= litNow;
     if (l.strobe) strobes.push({ light, color: l.strobe, peak: l.peak ?? 80 });
+    if (l.blink) blinkers.push({ light, peak: light.intensity });
   }
 
   // A point light's shadow re-renders the whole scene six times, and the map-wide merged meshes
@@ -419,6 +427,7 @@ export function buildLevelView(
       const r = ph < 0.5 && on ? 1 : 0;
       const b = ph >= 0.5 && on ? 1 : 0;
       for (const st of strobes) st.light.intensity = (st.color === 'red' ? r : b) * st.peak;
+      for (const bl of blinkers) bl.light.intensity = t % 1.6 < 0.8 ? bl.peak : 0;
       if (lightMats) {
         lightMats.red.emissiveIntensity = r * 9;
         lightMats.blue.emissiveIntensity = b * 11;
@@ -426,6 +435,7 @@ export function buildLevelView(
       detail.update(t);
       interior.update(t);
       edges?.update(t);
+      shops?.update(t);
       flickers.forEach(
         (m, i) => (m.emissiveIntensity = (1.2 + Math.sin(t * 7 + i) * 0.6 + Math.sin(t * 23) * 0.4) * lit),
       );

@@ -93,7 +93,8 @@ describe('town guard rails', () => {
         [(a.minX + a.maxX) / 2, (a.minZ + a.maxZ) / 2],
       ] as const)
         expect(surfaceAt(town, x, z), JSON.stringify(a)).toBe('concrete');
-      const blocked = town.solids.filter((s) => overlap(s, a) && (s.maxX - s.minX) * (s.maxZ - s.minZ) > 1);
+      // A parked car in a bay is fine (about 9 m²); anything bigger is a building on the lot.
+      const blocked = town.solids.filter((s) => overlap(s, a) && (s.maxX - s.minX) * (s.maxZ - s.minZ) > 10);
       expect(blocked, JSON.stringify(a)).toEqual([]);
     }
   });
