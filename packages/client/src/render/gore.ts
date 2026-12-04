@@ -4,8 +4,9 @@ import { toonUnique } from './style';
 import { BODY_SCALE, HIT_PARTS } from '@ci/sim';
 import type { SimEvent } from '@ci/shared';
 import type { HumanView } from './humanView';
-import { createLumps } from './lumps';
+import { createLumps, type LumpBox } from './lumps';
 import { createImpacts } from './impacts';
+import { createLensDrops } from './lensDrops';
 import { hash32 } from './sculpt/sdf';
 import { HEAD_EYE_Y } from './sculpt/anatomy';
 
@@ -16,6 +17,8 @@ export type Gore = {
   update(dt: number): void;
   /** Visible persistent marks: splats, pools, wounds, carved craters, torn lumps and chipped walls, cars and glass. */
   count(): number;
+  /** Blood on the bodycam lens, for the bodycam pass. */
+  lens: Float32Array;
 };
 
 const MAXP = 1200;
@@ -60,7 +63,11 @@ export function createGore(
   amount: () => number,
   /** The level on show, for bullet impacts to find what they hit. */
   levelRoot: () => THREE.Object3D | null = () => null,
+  /** The level's solid boxes (walls, cars), for torn lumps to land on and slide down. */
+  boxes: () => readonly LumpBox[] = () => [],
+  eye: () => THREE.Vector3 | null = () => null,
 ): Gore {
+  const lens = createLensDrops(amount);
   const pos = new Float32Array(MAXP * 3);
   const vel = new Float32Array(MAXP * 3);
   const life = new Float32Array(MAXP);
@@ -118,7 +125,7 @@ export function createGore(
   const wounds: THREE.Mesh[] = [];
   const wires: { l: THREE.Line; life: number }[] = [];
 
-  const lumps = createLumps(scene);
+  const lumps = createLumps(scene, boxes);
   const impacts = createImpacts(scene, levelRoot);
   /** Wounds dug into sculpted bodies and the bodies to mend again on reset. */
   let carves = 0;
@@ -195,6 +202,7 @@ export function createGore(
     });
   };
   return {
+    lens: lens.data,
     reset() {
       for (let i = 0; i < MAXP; i++) {
         life[i] = 0;
@@ -205,6 +213,7 @@ export function createGore(
       pools.forEach((p) => scene.remove(p.m));
       pools.length = 0;
       trail.reset();
+      lens.reset();
       woundSpots.length = 0;
       wounds.forEach((w) => w.removeFromParent());
       wounds.length = 0;
@@ -222,6 +231,8 @@ export function createGore(
       // `part` on a civilian hit: those get the old blood-only treatment).
       const flesh =
         e.type === 'shot' && (e.hit?.kind === 'driver' || e.hit?.kind === 'civilian') ? e.hit : null;
+      if (flesh && particles)
+        lens.hit(eye()?.distanceTo(flesh.p as THREE.Vector3) ?? 99, Math.round(e.t * 30));
       if (e.type === 'shot' && flesh && flesh.part !== undefined && flesh.local !== undefined) {
         const part = flesh.part;
         const spec = HIT_PARTS[part];
@@ -361,6 +372,7 @@ export function createGore(
       }
       geo.attributes.position!.needsUpdate = true;
       lumps.update(dt);
+      lens.update(dt);
       impacts.update(dt);
       for (const p of pools)
         if (p.r < p.max) {

@@ -22,7 +22,7 @@ import type { Coop } from './net/coop';
 import { createVoiceCommands, type Heard } from './voiceCommands';
 import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
-import { surfaceAt, TOWN_SECRETS, wrapAngle, type SimEvent, type Vec3 } from '@ci/shared';
+import { levelGeometry, surfaceAt, TOWN_SECRETS, wrapAngle, type SimEvent, type Vec3 } from '@ci/shared';
 import { createFixedLoop } from './loop';
 import { W, H } from './render/renderer';
 import { createCameraRig } from './camera/rig';
@@ -142,6 +142,8 @@ export function createPlay(d: PlayDeps) {
     d.views.scene,
     () => GORE_AMOUNT[d.settings.gore],
     () => d.views.level.root,
+    () => (world ? levelGeometry(world.level).colliders : []),
+    () => d.views.camera.position,
   );
   let world: World | null = null;
   let seen = 0;
@@ -837,6 +839,7 @@ export function createPlay(d: PlayDeps) {
             fx: d.settings.camFx,
             flash,
             recon: false,
+            drops: gore.lens,
             fade: camOff?.black ? 1 : w.officer.alive ? 0 : Math.min(0.7, w.officer.deathT / 5),
           },
           dt,

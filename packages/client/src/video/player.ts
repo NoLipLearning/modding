@@ -641,7 +641,15 @@ export function createVideoPlayer(d: VideoDeps) {
     d.renderer.render(
       d.views.scene,
       cam,
-      { damage, angVel: av, rollShutter: 0, flash, recon: orbit, fade: camOff?.black ? 1 : 0 },
+      {
+        damage,
+        angVel: av,
+        rollShutter: 0,
+        flash,
+        recon: orbit,
+        fade: camOff?.black ? 1 : 0,
+        drops: d.gore.lens,
+      },
       dt,
     );
     cutaway.restore();
