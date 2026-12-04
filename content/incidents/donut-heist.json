@@ -1,0 +1,317 @@
+{
+  "id": "donut-heist",
+  "base": "gas-station-armed",
+  "mission": 18,
+  "title": "The donut heist, Probable Cause Donuts",
+  "when": ["night"],
+  "clock": "01:47:12",
+  "site": {
+    "kind": "diner"
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "01:47 · Night shift"
+      },
+      {
+        "k": "Location",
+        "v": "Probable Cause Donuts, Main St"
+      },
+      {
+        "k": "Caller",
+        "v": "Clerk: armed robbery in progress. Suspect is armed with 'a baguette, I think. A stale one.'"
+      },
+      {
+        "k": "History",
+        "v": "Suspect has demanded 'the pink ones' and nothing else. Register untouched."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is two minutes out."
+      }
+    ],
+    "caption": "Robbery in progress · Probable Cause Donuts, Main St · December 4, 2026, 01:47"
+  },
+  "roles": {
+    "driver": {
+      "label": "Suspect",
+      "escapeRadio": "Unit 12, copy, suspect fled out the back with a box of the pink ones. Units are following a trail of sprinkles."
+    }
+  },
+  "intents": {
+    "fight": 0.35,
+    "comply": 0.4,
+    "flee": 0.25
+  },
+  "asHappened": {
+    "intent": "comply",
+    "twists": []
+  },
+  "twists": [
+    {
+      "id": "stall",
+      "odds": 0.3,
+      "intents": ["fight", "comply", "flee"]
+    },
+    {
+      "id": "pullAway",
+      "odds": 0.3,
+      "intents": ["comply", "flee"]
+    },
+    {
+      "id": "fakeSurrender",
+      "odds": 0.25,
+      "intents": ["fight"]
+    }
+  ],
+  "maxTwists": 1,
+  "reachItem": {
+    "fight": "knife",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1,
+      "text": "Unit 12, robbery in progress at {address}. Male suspect armed with a baked good, possibly a baguette. He wants the pink ones."
+    },
+    {
+      "at": 40,
+      "text": "Unit 12, clerk advises the baguette is extremely stale. She heard it hit the counter. Treat it as a weapon."
+    }
+  ],
+  "commandText": {
+    "explain": "You're being detained for robbing a donut shop. With bread. Put the bread down and this goes easier."
+  },
+  "lines": {
+    "agit": [
+      "The pink ones! Just the pink ones! Nobody has to get glazed!",
+      "Stay back! This baguette is from Tuesday!",
+      "I'm not here for the money! I'm here for the sprinkles!",
+      "Don't make me use the bread!",
+      "Everybody stay calm and nobody touch the crullers.",
+      "You think this is a game? This is a heist.",
+      "Do you know how hard it is to get the pink ones after midnight?",
+      "I've been planning this since lunch.",
+      "This is a carb-based robbery and I'm not sorry."
+    ],
+    "gunOut": [
+      "Whoa! It's bread! It's BREAD!",
+      "Okay! Okay! Dropping the baguette! Gently! It's crusty!",
+      "You pulled a gun on a baguette. Wow."
+    ],
+    "reach": [
+      "Hold on, my coupon.",
+      "Let me get my wallet. I was going to pay for the coffee.",
+      "Wait, it's a croissant! A backup croissant!"
+    ],
+    "recording": [
+      "Film the pink ones! Show them what I was up against!",
+      "Yeah, film it. Heist of the century.",
+      "Make sure you get my good side. The bread side."
+    ],
+    "stall": [
+      "Not until I get the pink ones.",
+      "I'll put it down when I've had one. Just one.",
+      "Let me finish this donut. It's evidence."
+    ],
+    "refuse": [
+      "You're not searching me. My pockets are full of sprinkles.",
+      "No. That's a personal baguette.",
+      "I don't consent to the frosting being tested."
+    ],
+    "yelled": [
+      "Don't yell! You'll scare the dough!",
+      "Shouting won't make them pink!",
+      "Okay! Okay! Inside voices. Pastry voices."
+    ],
+    "calmOk": [
+      "Fine. Fine. Put the cuffs on. Can I keep the donut?",
+      "Okay. Okay. It wasn't even a good baguette.",
+      "Alright. I'll come out. Bread first."
+    ],
+    "calmMeh": [
+      "I'm calm. I'm just hungry.",
+      "Whatever. I'm calm. The bread is calm.",
+      "Fine. I'm calm. Pink ones would help."
+    ],
+    "explainOk": [
+      "Robbery. Yeah. When you say it out loud. Okay.",
+      "Fine. I'll go. Tell her I'm sorry about the counter.",
+      "Alright. You seem reasonable. Can we stop for donuts?"
+    ],
+    "explainNo": [
+      "It's not robbery if it's bread!",
+      "I was going to leave a tip!",
+      "Arrest the bakery! They make them too pink!"
+    ]
+  },
+  "civilians": {
+    "clerk": {
+      "say": [
+        "He came in waving bread at me. Stale bread.",
+        "I'd have just given him the pink ones. He didn't ask nicely.",
+        "He's not even touching the register. He just wants the strawberry frosted.",
+        "Please get him away from the display case."
+      ]
+    },
+    "pizza": {
+      "name": "Delivery Driver",
+      "say": [
+        "I've got a pizza for a 'Donut Bandit'? Is that him?",
+        "He ordered this from in here. Before he robbed it.",
+        "Do I still get a tip if he's arrested?"
+      ]
+    }
+  },
+  "objectives": {
+    "contact": {
+      "text": "Make contact with the suspect"
+    },
+    "victim-clerk": {
+      "text": "Get the clerk away from the counter"
+    },
+    "custody": {
+      "text": "Take the bread bandit into custody"
+    },
+    "search": {
+      "text": "Pat him down for more bread"
+    }
+  },
+  "triggers": {
+    "radio-90": {
+      "do": [
+        {
+          "radio": "Unit 14 is two minutes out. They ask if the pink ones are safe."
+        }
+      ]
+    }
+  },
+  "grading": {
+    "wording": {
+      "explained": "Explained why he was being detained",
+      "notExplained": "Never explained why he was being detained"
+    }
+  },
+  "story": {
+    "vars": {
+      "first": ["Todd", "Rick", "Brent", "Corey", "Darryl", "Jesse", "Nate", "Owen", "Sid", "Wes"],
+      "last": ["Finch", "Galloway", "Hatch", "Ingram", "Jory", "Kettle", "Loomis", "Moss", "Nunez", "Pike"],
+      "alias": ["The Donut Bandit", "Baguette Bob", "Mister Pink", "Nobody. I'm nobody"],
+      "why": [
+        "it's my birthday. Nobody else remembered",
+        "my ex likes the pink ones and I want her to know I have them",
+        "they ran out last week and I'm still angry"
+      ],
+      "crumbs": ["Crumbs down his front, frosting on one sleeve, holding half a baguette"]
+    },
+    "facts": [
+      {
+        "id": "why",
+        "label": "Why",
+        "truth": "{why}",
+        "lie": ["I don't know what you're talking about"],
+        "lieOdds": {
+          "fight": 0.7,
+          "comply": 0.4,
+          "flee": 0.8
+        },
+        "evidence": {
+          "near": "{crumbs}",
+          "witness": "the clerk says he only wanted the pink ones"
+        },
+        "callout": "The clerk says you only wanted the pink ones. Why?",
+        "confess": ["Fine. {truth}.", "Okay. {truth}. Happy?"]
+      },
+      {
+        "id": "weapon",
+        "label": "Weapon",
+        "truth": "a baguette. From Tuesday",
+        "lie": ["what weapon? This is lunch"],
+        "lieOdds": {
+          "fight": 0.8,
+          "comply": 0.4,
+          "flee": 0.8
+        },
+        "evidence": {
+          "witness": "the clerk heard it hit the counter like a brick",
+          "search": "half a stale baguette, hard as a table leg"
+        },
+        "callout": "The clerk heard that thing hit the counter like a brick.",
+        "confess": [
+          "Yeah. {truth}. It's mostly a weapon now.",
+          "{truth}. I was going to eat it. Then I wasn't."
+        ]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": ["{alias}"],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.2,
+          "flee": 0.7
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "ID in his wallet says {first} {last}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": ["Fine. It's {truth}.", "...Yeah. {truth}.", "It's {truth}. Don't tell my mom."]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "why",
+        "label": "Why?",
+        "text": "Why the pink ones?",
+        "fact": "why",
+        "truth": ["{claim}.", "Honestly? {claim}."],
+        "lie": ["{claim}.", "{claim}. I'm just a guy with bread."],
+        "opens": ["weapon"]
+      },
+      {
+        "id": "weapon",
+        "label": "What's that?",
+        "text": "What are you holding?",
+        "fact": "weapon",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. A snack."]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "Yeah. Here. Sorry about the frosting.",
+          "Here. It's got frosting on it.",
+          "Sure. Wipe it first."
+        ],
+        "lie": [
+          "Left it in my other heist pants.",
+          "Not on me. Bandits don't carry ID.",
+          "It's in the getaway car. I walked here."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": ["{claim}.", "Name's {claim}."],
+        "lie": ["{claim}.", "Uh... {claim}."]
+      }
+    ],
+    "witnesses": {
+      "clerk": [
+        "He came in at one forty-five with half a baguette and asked for the pink ones. Only the pink ones.",
+        "He hit the counter with the bread. It dented the counter."
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 1:47 a.m., an officer responded to a reported armed robbery at Probable Cause Donuts. The following video was captured by the officer's body-worn camera. The baguette has been entered into evidence, where it remains the hardest object in the room."
+}
