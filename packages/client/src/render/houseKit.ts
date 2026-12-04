@@ -21,6 +21,10 @@ export type HouseSpec = {
   w: number;
   d: number;
   windows: [number, number, number, boolean][];
+  /** Where the house really is, for its random looks when it is built at the origin and turned after. */
+  seed?: { x: number; z: number };
+  /** `nice`: the matching HOA look (one beige, white trim). `rough`: faded paint, no shutters. */
+  look?: 'nice' | 'rough';
 };
 
 const hash = (a: number, b: number, c = 0) => {
@@ -34,6 +38,12 @@ const ROOFS = [0x5a5f78, 0x8a4636, 0x3f6a4c, 0x6e4c34, 0x5e5e68, 0x3c4a66];
 const TRIM = [0xf2efe6, 0xf2efe6, 0xe6dcc0, 0x3a3a44];
 const DOORS = [0xb02a2a, 0x1f6a6a, 0xd9a02a, 0x25407a, 0x6a3a22, 0x4f7a3a];
 const SHUTTERS = [0x2c4a3c, 0x25365a, 0x4a2a22, 0x2a2a30];
+
+/** Half way to grey: sun-faded paint. */
+const fade = (hex: number) => {
+  const c = new THREE.Color(hex).lerp(new THREE.Color(0x8a8780), 0.5);
+  return c.getHex();
+};
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
@@ -49,18 +59,24 @@ export function addHouse(ctx: HouseCtx, s: HouseSpec): void {
   const hx = s.w / 2;
   const hz = s.d / 2;
   const H = 3.4;
-  const r = (k: number) => hash(s.x, s.z, k);
-  const trimHex = pick(TRIM, r(3));
-  const sidingHex = pick(SIDING, r(1));
+  const sx = s.seed?.x ?? s.x;
+  const sz = s.seed?.z ?? s.z;
+  const r = (k: number) => hash(sx, sz, k);
+  const nice = s.look === 'nice';
+  const rough = s.look === 'rough';
+  const trimHex = nice ? 0xf2efe6 : pick(TRIM, r(3));
+  const sidingHex = nice ? 0xd6c6a2 : rough ? fade(pick(SIDING, r(1))) : pick(SIDING, r(1));
   const siding = toon(sidingHex, { map: sidingTex() });
-  const roof = toon(pick(ROOFS, r(2)), { map: shingleTex() });
+  const roof = toon(nice ? 0x5e5e68 : rough ? fade(pick(ROOFS, r(2))) : pick(ROOFS, r(2)), {
+    map: shingleTex(),
+  });
   const trim = toon(trimHex);
   const dark = toon(0x2a2622);
   const stone = toon(0x7d7a74);
   const wood = toon(0x6a5a48);
   const brick = toon(0x9a4f3c);
-  const doorHex = pick(DOORS, r(4));
-  const shutterMat = r(5) < 0.65 ? toon(pick(SHUTTERS, r(6))) : null;
+  const doorHex = nice ? 0x6a3a22 : pick(DOORS, r(4));
+  const shutterMat = nice ? toon(SHUTTERS[0]!) : !rough && r(5) < 0.65 ? toon(pick(SHUTTERS, r(6))) : null;
   const mb = (m: THREE.Material, w: number, h: number, d: number, x: number, y: number, z: number, fr = f0) =>
     B.mbox(m, w, h, d, x, y, z, fr);
   const quad = (
@@ -202,15 +218,15 @@ export function addHouse(ctx: HouseCtx, s: HouseSpec): void {
         for (let i = -2; i <= 2; i++) mb(dark, 0.02, 0.025, 0.24, 0.06, wy + i * 0.2, zc, fr);
       }
     // Blind part-way down, or curtains drawn to the sides.
-    const dressing = hash(s.x, s.z, k + 9);
+    const dressing = hash(sx, sz, k + 9);
     if (dressing < 0.35) {
-      const drop = 0.35 + hash(s.z, s.x, k) * 0.5;
+      const drop = 0.35 + hash(sz, sx, k) * 0.5;
       B.add(ctx.blind, new THREE.PlaneGeometry(ww - 0.02, drop), 0.03, wy + wh / 2 - drop / 2, wz, {
         frame: fr,
         ry: Math.PI / 2,
       });
     } else if (dressing < 0.7) {
-      const cm = pick(ctx.curtains, hash(k, s.x));
+      const cm = pick(ctx.curtains, hash(k, sx));
       for (const sz of [-1, 1]) mb(cm, 0.03, wh - 0.1, 0.3, 0.03, wy, wz + sz * (ww / 2 - 0.17), fr);
     }
   };
@@ -225,7 +241,7 @@ export function addHouse(ctx: HouseCtx, s: HouseSpec): void {
   }));
   for (const wz of [-2.9, 3.0])
     if (!wins.some((w) => Math.abs(w.wz - wz) < 1.4))
-      wins.push({ wz, wy: 1.9, own: false, kind: kindOf(hash(s.x, s.z, wins.length + 1)) });
+      wins.push({ wz, wy: 1.9, own: false, kind: kindOf(hash(sx, sz, wins.length + 1)) });
   wins.forEach((w, i) => win(front, w.wz, w.wy + 0.1, w.kind, Math.abs(w.wz - doorZ) > 2.2, i + 1));
   for (const face of ['back', 'left', 'right'] as const) {
     const len = face === 'back' ? s.d : s.w;
@@ -234,7 +250,7 @@ export function addHouse(ctx: HouseCtx, s: HouseSpec): void {
         wallFrame(face),
         (i - 0.5) * (len * 0.5),
         2.0,
-        kindOf(hash(s.x + i, s.z, face.length)),
+        kindOf(hash(sx + i, sz, face.length)),
         false,
         20 + i,
       );
@@ -265,7 +281,7 @@ export function addHouse(ctx: HouseCtx, s: HouseSpec): void {
   mb(toon(0xd2a64a), 0.08, 0.07, 0.07, 0.09, 1.05, doorZ + 0.38, front);
   mb(toon(0xd2a64a), 0.03, 0.1, 0.26, 0.05, 2.5, doorZ, front);
   // Porch light over the door: on, flickering, or dead; its glow spills on the wall and step.
-  const state = hash(s.x, s.z, 77);
+  const state = hash(sx, sz, 77);
   const bulb = state < 0.55 ? ctx.bulb.on : state < 0.75 ? ctx.bulb.flick : ctx.bulb.off;
   mb(dark, 0.16, 0.06, 0.1, 0.08, 2.55, doorZ - 0.0, front);
   B.add(bulb, new THREE.BoxGeometry(0.1, 0.14, 0.1), 0.1, 2.44, doorZ, { frame: front });

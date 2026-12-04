@@ -68,6 +68,16 @@ export class Batch {
   ) {
     this.add(mat, metreBox(w, h, d), x, y, z, { frame, ry });
   }
+  /** Moves everything collected so far into `to`, transformed by `m` (build at the origin, then place). */
+  moveInto(to: Batch, m: THREE.Matrix4): void {
+    for (const [mat, geos] of this.piles) {
+      for (const g of geos) g.applyMatrix4(m);
+      const pile = to.piles.get(mat);
+      if (pile) pile.push(...geos);
+      else to.piles.set(mat, [...geos]);
+    }
+    this.piles.clear();
+  }
   flush(root: THREE.Object3D, cast: boolean): void {
     for (const [mat, geos] of this.piles) {
       const merged = geos.length === 1 ? geos[0]! : mergeGeometries(geos, false);
