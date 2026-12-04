@@ -37,7 +37,7 @@ export function drawTutorial(ctx: CanvasRenderingContext2D, w: World, k: KeyMap)
   const maxW = Math.min(W - 80, fs(560));
   ctx.font = `700 ${fs(24)}px ${DISPLAY}`;
   const lines = wrapLines(ctx, s.caption, maxW - 40, fs(24));
-  const h = fs(54) + lines.length * fs(28);
+  const h = fs(54) + lines.length * fs(28) + fs(26);
   const x = W / 2 - maxW / 2;
   const y = 150;
   ctx.fillStyle = 'rgba(0,0,0,.62)';
@@ -57,5 +57,20 @@ export function drawTutorial(ctx: CanvasRenderingContext2D, w: World, k: KeyMap)
     DISPLAY,
     '700',
   );
-  lines.forEach((l, i) => txt(ctx, l, x + 20, y + fs(54) + i * fs(28), 24, '#ffffff', 'left', DISPLAY, '700'));
+  lines.forEach((l, i) =>
+    txt(ctx, l, x + 20, y + fs(54) + i * fs(28), 24, '#ffffff', 'left', DISPLAY, '700'),
+  );
+  // The ride-along runs as a shift in town: holding Backspace does the step for you (plan W3).
+  if (w.incident.id === 'ride-along')
+    txt(
+      ctx,
+      'Hold Backspace to skip this step',
+      x + 20,
+      y + h - fs(14),
+      16,
+      '#c9d1d9',
+      'left',
+      DISPLAY,
+      '600',
+    );
 }

@@ -84,7 +84,13 @@ export function drawPrompt(
         ctx.strokeStyle = 'rgba(255,211,77,.95)';
         ctx.lineWidth = Math.max(2, size * 0.14);
         ctx.beginPath();
-        ctx.arc(x + p.kw / 2, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.max(0, Math.min(1, o.ring)) * Math.PI * 2);
+        ctx.arc(
+          x + p.kw / 2,
+          cy,
+          r,
+          -Math.PI / 2,
+          -Math.PI / 2 + Math.max(0, Math.min(1, o.ring)) * Math.PI * 2,
+        );
         ctx.stroke();
       }
       x += p.kw + size * 0.45;

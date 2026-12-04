@@ -10,71 +10,23 @@ test('new players see the ride-along first, and it plays through to the review',
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
   expect(await page.evaluate(() => window.__ci.tutorial()?.id)).toBe('intro');
 
-  // One evaluate for the whole script: between calls the page's own frame loop steps the sim too.
+  // It is a guided shift in town: the patrol car is right there.
+  expect(await page.evaluate(() => window.__ci.world().level.id)).toBe('neighborhood');
+  // A new-player bot plays it through, in one evaluate (the page's own frames step the sim too).
   const seen = await page.evaluate(() => {
     const ci = window.__ci;
-    const w = ci.world();
+    ci.autopilot(7);
     const ids: string[] = [];
-    const cur = () => ci.tutorial()?.id ?? 'done';
-    const go = (id: string, input: () => object, maxTicks: number) => {
-      for (let i = 0; i < maxTicks && cur() === id; i++) {
-        ci.input(input());
-        ci.advance(1 / 30);
-        const c = cur();
-        if (c !== id) ids.push(id);
-      }
-      ci.input({});
-    };
-    const toward = (x: number, z: number) => ({
-      yaw: Math.atan2(-(x - w.officer.pos.x), -(z - w.officer.pos.z)),
-    });
-    go('intro', () => ({}), 30 * 12);
-    go('move', () => ({ move: { x: 0, z: 1 }, yaw: w.officer.yaw + 0.05 }), 30 * 30);
-    go('light', () => ({ flashlightToggle: true }), 30 * 5);
-    go('approach', () => ({ ...toward(-2.88, 7.15), move: { x: 0, z: 1 } }), 30 * 30);
-    go('order', () => ({ command: 'engine' }), 30 * 4);
-    go('license', () => ({ ask: 'license' }), 30 * 4);
-    go('notes', () => ({ notes: true }), 30 * 4);
-    go('pistol', () => ({ weapon: 1 }), 30 * 4);
-    go('taser', () => ({ weapon: 2 }), 30 * 4);
-    go('holster', () => ({ weapon: 0 }), 30 * 4);
-    go('out', () => ({ command: 'out' }), 30 * 20);
-    go('knees', () => ({ command: w.driver.state === 'standing' ? 'knees' : undefined }), 30 * 40);
-    go(
-      'cuff',
-      () => {
-        const dx = w.driver.pos.x - w.officer.pos.x;
-        const dz = w.driver.pos.z - w.officer.pos.z;
-        return {
-          ...toward(w.driver.pos.x, w.driver.pos.z),
-          move: { x: 0, z: Math.hypot(dx, dz) > 1.2 ? 1 : 0 },
-          interact: true,
-        };
-      },
-      30 * 40,
-    );
-    go('search', () => ({ command: 'search' }), 30 * 6);
-    go('clear', () => ({ clear: true }), 30 * 10);
-    for (let i = 0; i < 40 && !(w.mission.ended && w.t >= w.mission.endAt); i++) ci.advance(0.25);
+    for (let i = 0; i < 30 * 900 && ci.mode() === 'play'; i++) {
+      ci.advance(1 / 30);
+      const id = ci.tutorial()?.id;
+      if (id && ids.at(-1) !== id) ids.push(id);
+    }
+    ci.autopilot(null);
     return ids;
   });
-  expect(seen).toEqual([
-    'intro',
-    'move',
-    'light',
-    'approach',
-    'order',
-    'license',
-    'notes',
-    'pistol',
-    'taser',
-    'holster',
-    'out',
-    'knees',
-    'cuff',
-    'search',
-    'clear',
-  ]);
+  for (const id of ['walk', 'answer', 'getIn', 'lights', 'drive', 'approach', 'out', 'cuff', 'clear'])
+    expect(seen, id).toContain(id);
   await expect(page.locator('#review')).toBeVisible();
   const save = await page.evaluate(() => window.__ci.save().tutorials);
   expect(save.rideAlong).toBe(true);

@@ -11,7 +11,12 @@ function recordText(): void {
   const log: { text: string; font: string }[] = [];
   (window as unknown as { __text: typeof log }).__text = log;
   const orig = CanvasRenderingContext2D.prototype.fillText;
-  CanvasRenderingContext2D.prototype.fillText = function (this: CanvasRenderingContext2D, t: string, x: number, y: number) {
+  CanvasRenderingContext2D.prototype.fillText = function (
+    this: CanvasRenderingContext2D,
+    t: string,
+    x: number,
+    y: number,
+  ) {
     if (log.length > 3000) log.splice(0, 1000);
     log.push({ text: String(t), font: this.font });
     return orig.call(this, t, x, y);
@@ -40,26 +45,40 @@ test('the opening views are clear: nothing close in the middle, the car in sight
   await page.locator('#playBtn').click();
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
   await frame(page);
-  // The stopped car is part of the scene (the call's suspect car point).
-  const ride = await page.evaluate(
-    () => (window.__ci.world() as unknown as { level: { points: Record<string, P> } }).level.points.suspectCar!,
+  // The ride-along starts in town, by the patrol car.
+  const unit = await page.evaluate(() =>
+    (window.__ci.world() as unknown as { cars: { pos: P }[] }).cars.map((c) => c.pos),
   );
-  const r = await viewBlock(page, [{ ...ride, y: 0.8 }]);
+  const r = await viewBlock(
+    page,
+    unit.map((p) => ({ ...p, y: 0.8 })),
+  );
   expect(r.near[0]?.d ?? 99, `ride-along: ${JSON.stringify(r.near)}`).toBeGreaterThanOrEqual(3);
-  expect(r.seen.some(Boolean), 'ride-along: the stopped car is in view').toBe(true);
+  expect(r.seen.some(Boolean), 'ride-along: the patrol car is in view').toBe(true);
 
   await page.evaluate(() => window.__ci.start({ shift: {}, firstShift: true, seed: 3 }));
   await frame(page);
-  const cars = await page.evaluate(() => (window.__ci.world() as unknown as { cars: { pos: P }[] }).cars.map((c) => c.pos));
-  const s = await viewBlock(page, cars.map((p) => ({ ...p, y: 0.8 })));
+  const cars = await page.evaluate(() =>
+    (window.__ci.world() as unknown as { cars: { pos: P }[] }).cars.map((c) => c.pos),
+  );
+  const s = await viewBlock(
+    page,
+    cars.map((p) => ({ ...p, y: 0.8 })),
+  );
   expect(s.near[0]?.d ?? 99, `first shift: ${JSON.stringify(s.near)}`).toBeGreaterThanOrEqual(3);
   expect(s.seen.some(Boolean), 'first shift: the patrol car is in view').toBe(true);
 });
 
-test('the answer prompt is the loudest thing on screen, and text follows the text size setting', async ({ page }) => {
+test('the answer prompt is the loudest thing on screen, and text follows the text size setting', async ({
+  page,
+}) => {
   await openGame(page, recordText);
   await page.evaluate(() => window.__ci.start({ shift: {}, firstShift: true, seed: 3 }));
-  for (let i = 0; i < 30 && !(await page.evaluate(() => window.__ci.shift()?.calls.some((c) => c.state === 'offered'))); i++)
+  for (
+    let i = 0;
+    i < 30 && !(await page.evaluate(() => window.__ci.shift()?.calls.some((c) => c.state === 'offered')));
+    i++
+  )
     await page.evaluate(() => window.__ci.advance(1));
   await frame(page);
   await frame(page);
@@ -73,7 +92,11 @@ test('the answer prompt is the loudest thing on screen, and text follows the tex
   await page.reload();
   await page.waitForFunction(() => window.__ci !== undefined);
   await page.evaluate(() => window.__ci.start({ shift: {}, firstShift: true, seed: 3 }));
-  for (let i = 0; i < 30 && !(await page.evaluate(() => window.__ci.shift()?.calls.some((c) => c.state === 'offered'))); i++)
+  for (
+    let i = 0;
+    i < 30 && !(await page.evaluate(() => window.__ci.shift()?.calls.some((c) => c.state === 'offered')));
+    i++
+  )
     await page.evaluate(() => window.__ci.advance(1));
   // Past the first seconds, when the full controls list hides itself.
   await page.evaluate(() => window.__ci.advance(5));

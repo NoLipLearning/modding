@@ -118,6 +118,7 @@ export {
   type ShiftLine,
   type ShiftOpts,
 } from './shift';
+export { rideAlongStep, SKIP_HOLD } from './rideAlong';
 export { addShiftOfficer, restoreShift, shiftHash, shiftSnapshot, type ShiftSnapshot } from './shiftSnapshot';
 export {
   DOORS as CAR_DOORS,

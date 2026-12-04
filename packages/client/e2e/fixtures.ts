@@ -61,6 +61,8 @@ export type CI = {
   useTarget(): { kind: string; id: string } | null;
   tutorial(): { id: string; n: number } | null;
   rideAlong(): void;
+  /** Hands the controls to the new-player bot (null hands them back). */
+  autopilot(seed: number | null): void;
   skipRideAlong(): void;
   save(): { tutorials: Record<string, boolean | number> };
   menuScreen(): string | null;
