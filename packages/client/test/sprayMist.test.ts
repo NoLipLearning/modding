@@ -27,7 +27,7 @@ describe('pepper spray mist', () => {
     const nozzle = v(0.2, 1.1, -0.3);
     const eye = v(0, 1.38, 0);
     mist.fired(nozzle, eye, v(0, 0, -1), RANGE, CONE);
-    const pos = (scene.children[0] as THREE.Points).geometry.attributes.position!;
+    const pos = (scene.children.at(-1) as THREE.Points).geometry.attributes.position!;
     for (let i = 0; i < pos.count; i++)
       expect(v(pos.getX(i), pos.getY(i), pos.getZ(i)).distanceTo(nozzle)).toBeLessThan(1e-6);
     // Spread out, before the wind has moved it.
@@ -62,7 +62,7 @@ describe('pepper spray mist', () => {
     const scene = new THREE.Scene();
     const mist = createSprayMist(scene);
     mist.fired(v(0, 1.2, 0), v(0, 1.38, 0), v(0, 0, -1), RANGE, CONE);
-    const pos = (scene.children[0] as THREE.Points).geometry.attributes.position!;
+    const pos = (scene.children.at(-1) as THREE.Points).geometry.attributes.position!;
     mist.update(0.32, far);
     const x0 = pos.getX(0);
     mist.update(1, far);
@@ -75,7 +75,7 @@ describe('pepper spray mist', () => {
     expect(mist.sting()).toBeLessThan(0.5);
     mist.update(MIST_LIFE, far);
     expect(mist.look()).toHaveLength(0);
-    expect(scene.children).toHaveLength(0);
+    expect(scene.children).toHaveLength(1);
   });
 });
 

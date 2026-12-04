@@ -91,8 +91,25 @@ function stingOverlay(): THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial> {
  * as the sim's own cone, slides with a little wind and hangs for a second. Walk into one and the
  * edges of the view sting.
  */
+const mistMaterial = () =>
+  new THREE.PointsMaterial({
+    color: 0x8f5326,
+    map: dotTexture(),
+    size: 0.16,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+
 export function createSprayMist(scene: THREE.Object3D, camera?: THREE.Object3D): SprayMist {
   const bursts: Burst[] = [];
+  // One unseen drop that is always in the scene, so the mist's shader is built with the rest at
+  // load and the first burst of a call does not stall a frame to build it.
+  const warmGeo = new THREE.BufferGeometry();
+  warmGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
+  const warm = new THREE.Points(warmGeo, mistMaterial());
+  warm.frustumCulled = false;
+  scene.add(warm);
   const overlay = stingOverlay();
   camera?.add(overlay);
   let sting = 0;
@@ -160,17 +177,7 @@ export function createSprayMist(scene: THREE.Object3D, camera?: THREE.Object3D):
       }
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DROPS * 3), 3));
-      const points = new THREE.Points(
-        geo,
-        new THREE.PointsMaterial({
-          color: 0x8f5326,
-          map: dotTexture(),
-          size: 0.16,
-          transparent: true,
-          opacity: 0,
-          depthWrite: false,
-        }),
-      );
+      const points = new THREE.Points(geo, mistMaterial());
       points.frustumCulled = false;
       scene.add(points);
       const b: Burst = { age: 0, nozzle: nozzle.clone(), eye: eye.clone(), dir: d, range, cone, to, points };
