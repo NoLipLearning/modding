@@ -1,5 +1,5 @@
 import type { Vec3 } from '@ci/shared';
-import { pendingCall, shiftWorld, type Shift, type World } from '@ci/sim';
+import { pendingCall, pursuitInfo, shiftWorld, type Shift, type World } from '@ci/sim';
 import { W, H } from '../render/renderer';
 import { DISPLAY, txt } from './draw';
 import { fs } from './scale';
@@ -21,8 +21,13 @@ const sceneOf = new WeakMap<World, { pos: Vec3; reached: boolean }>();
 export function waypointFor(w: World, shift?: Shift | null): Waypoint | null {
   if (shift) {
     const c = pendingCall(shift);
-    if (c?.state === 'enRoute' && shiftWorld(shift) === w)
+    if (c?.state === 'enRoute' && shiftWorld(shift) === w) {
+      // A pursuit on its way: the marker counts down to the runner reaching the spot.
+      const chase = pursuitInfo(w);
+      if (chase && (chase.phase === 'coming' || chase.phase === 'chase'))
+        return { pos: chase.at, label: `SPIKES HERE ${Math.ceil(chase.left)}s` };
       return { pos: c.at, label: c.address.toUpperCase() };
+    }
   }
   if (w.opts.patrol || !w.officer.alive) return null;
   let s = sceneOf.get(w);

@@ -98,6 +98,7 @@ export type WireInput = {
   cmd?: CommandId;
   /** A story question (see `PlayerInput.ask`). */
   ak?: string;
+  fm?: 1;
   i?: 1;
   aid?: 1;
   cl?: 1;
@@ -126,6 +127,7 @@ export function toWire(input: PlayerInput): WireInput {
   if (input.flashlightToggle) w.fl = 1;
   if (input.command) w.cmd = input.command;
   if (input.ask) w.ak = input.ask;
+  if (input.firm) w.fm = 1;
   if (input.interact) w.i = 1;
   if (input.aid) w.aid = 1;
   if (input.clear) w.cl = 1;
@@ -155,6 +157,7 @@ export function fromWire(w: WireInput): PlayerInput {
   if (w.w !== undefined) input.weapon = w.w;
   if (w.cmd) input.command = w.cmd;
   if (w.ak) input.ask = w.ak;
+  if (w.fm) input.firm = true;
   if (w.ln) input.lean = w.ln;
   if (w.pk) input.peek = true;
   if (w.k) input.kick = true;

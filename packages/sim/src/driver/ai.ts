@@ -1,3 +1,5 @@
+import { bleedOutSeconds } from '../bleed';
+import { HUNCH_TURN, torsoHurt, woundPose } from './woundPose';
 import { modReachItem } from '../modifiers';
 import { clamp, damp, dist2d, lerp, wrapAngle, type Vec3 } from '@ci/shared';
 import { pointAt } from '../points';
@@ -16,6 +18,7 @@ import { afterTase, rising, struggle } from './struggle';
 import { temperPose } from './temper';
 import { seatLook, seatPose, updateSeated } from './personality';
 import { officerConversing } from '../dialogue/floor';
+import { lookedAt } from '../dialogue/delivery';
 
 export type DriverHooks = { fire(world: World): void; stab(world: World): void };
 
@@ -178,7 +181,9 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   d.t += DT;
   d.flinch = Math.max(0, d.flinch - DT);
   const dist = dist2d(o.pos, d.pos);
-  const faceYaw = Math.atan2(o.pos.x - d.pos.x, o.pos.z - d.pos.z);
+  // They look at whoever spoke to them last.
+  const eyes = lookedAt(world).pos;
+  const faceYaw = Math.atan2(eyes.x - d.pos.x, eyes.z - d.pos.z);
   const waiting = waitingForOfficer(world, dist);
   let target = POSES.idle;
   let yawT = d.yaw;
@@ -416,10 +421,15 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       if (world.incident.roles.driver.startsDown && !d.aided && dist < 6 && world.rng.next() < DT * 0.08)
         driverSay(world, freshLine(world, 'agit'));
       if (d.hp > 0 && !d.aided && !emsCared(world)) {
-        d.hp -= DT * (world.incident.roles.driver.startsDown ? 0.2 : 0.8);
+        // Shot and down: the aid clock runs at the bleed rate. Found down (a fall, an overdose):
+        // the old slow slide.
+        if (d.bleed > 0) {
+          d.bleedClock += DT / bleedOutSeconds(d.bleed);
+          if (d.bleedClock >= 1) d.hp = 0;
+        } else d.hp -= DT * (world.incident.roles.driver.startsDown ? 0.2 : 0.8);
         if (d.hp <= 0 && !d.bledOut) {
           d.bledOut = true;
-          world.events.push({ t: world.t, type: 'bledOut' });
+          world.events.push({ t: world.t, type: 'bledOut', after: Math.round(d.t) });
         }
       }
       break;
@@ -450,6 +460,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     return;
   }
 
+  if (torsoHurt(d)) yawRate *= HUNCH_TURN;
   d.yaw = wrapAngle(d.yaw + wrapAngle(yawT - d.yaw) * (1 - Math.exp(-yawRate * DT)));
   for (let i = 0; i < target.length; i++) d.blend[i] = damp(d.blend[i] ?? 0, target[i] ?? 0, poseRate, DT);
   const out = d.blend.slice();
@@ -466,6 +477,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     out[9]! += s * 0.8;
     out[0]! += Math.abs(s) * 0.04;
   }
+  woundPose(d, out, world.t, d.state === 'flee' || charging ? d.runPhase : null);
   if (d.state === 'tased' && d.t < 1.2) for (let i = 2; i < 12; i++) out[i]! += world.rng.range(-0.08, 0.08);
   if (d.flinch > 0) {
     out[2]! -= d.flinch * 0.8;

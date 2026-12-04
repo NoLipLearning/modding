@@ -333,3 +333,56 @@ test('left in silence after a question, the person says something about it', asy
   expect((await page.evaluate(() => window.__ci.lines())).at(-1)!.text).toBe(out.text);
   expect(errors).toEqual([]);
 });
+
+test('the person asks the officer something, and the quick answers show up to pick from', async ({
+  page,
+  errors,
+}) => {
+  test.slow();
+  await openGame(page);
+  await page.evaluate(() =>
+    window.__ci.start({ seed: 11, driverMode: 'comply', stop: { personality: 'chief' } }),
+  );
+  await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
+  const asked = await page.evaluate(() => {
+    const ci = window.__ci;
+    const w = ci.world() as unknown as FW & { floor: { unasked: { back: unknown } } };
+    w.driver.exitAt = 0;
+    w.driver.beatAt = 9999;
+    for (let i = 0; i < 100 && w.driver.state !== 'standing'; i++) ci.advance(0.1);
+    w.officer.pos = { x: w.driver.pos.x + 2.2, y: 0, z: w.driver.pos.z };
+    const yaw = Math.atan2(-(w.driver.pos.x - w.officer.pos.x), -(w.driver.pos.z - w.officer.pos.z));
+    w.officer.yaw = yaw;
+    ci.input({ yaw, pitch: -0.05 });
+    // Stand there and say nothing until they ask something.
+    for (let i = 0; i < 30 * 90 && !w.floor.unasked.back; i++) ci.advance(1 / 30);
+    return w.events.filter((e) => e.type === 'unasked').length;
+  });
+  // The list under the crosshair is refreshed when a frame is drawn.
+  await expect
+    .poll(() =>
+      page.evaluate(() => window.__ci.wheel().quick.lines.filter((id) => id.startsWith('ask:back:')).length),
+    )
+    .toBeGreaterThanOrEqual(2);
+  const out = await page.evaluate(() => {
+    const ci = window.__ci;
+    const w = ci.world() as unknown as FW & { floor: { freeAt: { talk: number } } };
+    const yaw = w.officer.yaw;
+    const look = { yaw, pitch: -0.05 };
+    // Wait for the question to finish, then give the second answer.
+    for (let i = 0; i < 300 && w.t < w.floor.freeAt.talk; i++) ci.advance(1 / 30);
+    ci.input({ ...look, ask: 'back:1' });
+    ci.advance(1 / 30);
+    ci.input(look);
+    for (let i = 0; i < 30 * 12; i++) ci.advance(1 / 30);
+    return { answered: w.events.some((e) => e.type === 'answered') };
+  });
+  expect(asked).toBeGreaterThan(0);
+  expect(out.answered).toBe(true);
+  await expect
+    .poll(() =>
+      page.evaluate(() => window.__ci.wheel().quick.lines.filter((id) => id.startsWith('ask:back:')).length),
+    )
+    .toBe(0);
+  expect(errors).toEqual([]);
+});

@@ -91,15 +91,15 @@ export function addHumanDetail(c: HumanColors, at: DetailMounts): THREE.Mesh[] {
   at.shoulders.forEach((sh, i) => {
     const out = i === 0 ? 1 : -1;
     for (const [r, h, m, o] of [
-      [0.04, 0.012, gold, 0.058],
-      [0.031, 0.014, patchBlue, 0.061],
+      [0.04, 0.012, gold, 0.078],
+      [0.031, 0.014, patchBlue, 0.081],
     ] as const) {
       const p = add(cyl(r, r, h, 10), m, sh, out * o, -0.09, 0);
       p.rotation.z = Math.PI / 2;
     }
   });
   // Duty belt (hips group; the belt is at y +0.09). Holster with a pistol grip on the right hip.
-  const hx = 0.2 + 0.008 * belly;
+  const hx = 0.216 + 0.008 * belly;
   add(box(0.058, 0.15, 0.09), leather, at.hips, -hx, -0.01, 0.03 + bz * 0.5);
   add(box(0.04, 0.05, 0.05), grip, at.hips, -hx, 0.098, -0.002 + bz * 0.5);
   add(box(0.062, 0.02, 0.094), steel, at.hips, -hx, 0.068, 0.03 + bz * 0.5);

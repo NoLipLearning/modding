@@ -1,7 +1,16 @@
 import type { Aabb2, Box } from '@ci/shared';
 import { BODY_SCALE } from '../skeleton';
 import type { Rng } from '../rng';
-import { CONSTRAINTS, ITERATIONS, P, PARTICLE_COUNT, PARTICLE_RADIUS, SUBSTEPS, type Ragdoll } from './body';
+import {
+  CONSTRAINTS,
+  ITERATIONS,
+  P,
+  PARTICLE_COUNT,
+  PARTICLE_RADIUS,
+  SUBSTEPS,
+  type Ragdoll,
+  TUCK_PULL,
+} from './body';
 
 const GRAVITY = 9.8;
 const GROUND_FRICTION = 0.35;
@@ -36,12 +45,23 @@ function solveDistance(pos: Float64Array, a: number, b: number, target: number, 
 /** Inverse mass for a particle: ones resting on the ground are 5× heavier so bones and floor agree. */
 const GROUNDED_WEIGHT = 0.2;
 
+const particleGap = (pos: Float64Array, a: number, b: number): number =>
+  Math.hypot(pos[b * 3]! - pos[a * 3]!, pos[b * 3 + 1]! - pos[a * 3 + 1]!, pos[b * 3 + 2]! - pos[a * 3 + 2]!);
+
 function solveConstraints(rd: Ragdoll, stiff: boolean, contact: Uint8Array): void {
   const pos = rd.pos;
   const loose = rd.style.limitLoose;
   const w = (i: number) => (contact[i]! & 1 ? GROUNDED_WEIGHT : 1);
   for (let i = 0; i < CONSTRAINTS.length; i++) {
     const c = CONSTRAINTS[i]!;
+    if (c.kind === 'tuck') {
+      // A body locked rigid (tased) keeps whatever shape it had.
+      if (stiff) continue;
+      const far = particleGap(pos, c.a, c.b);
+      const most = c.max * rd.ref[i]!;
+      if (far > most) solveDistance(pos, c.a, c.b, far - (far - most) * TUCK_PULL, w(c.a), w(c.b));
+      continue;
+    }
     if (c.kind !== 'limit' || stiff) {
       solveDistance(pos, c.a, c.b, rd.rest[i]!, w(c.a), w(c.b));
       continue;
@@ -52,7 +72,9 @@ function solveConstraints(rd: Ragdoll, stiff: boolean, contact: Uint8Array): voi
       pos[c.b * 3 + 2]! - pos[c.a * 3 + 2]!,
     );
     const l = c.loosen === false ? 0 : loose;
-    const lo = c.min * (1 - l) * rd.ref[i]!;
+    // A wounded limb folds any way it falls.
+    const hurt = rd.limp[c.a] || rd.limp[c.b];
+    const lo = (hurt ? 0.08 : c.min * (1 - l)) * rd.ref[i]!;
     const hi = c.max * (1 + l * 0.25) * rd.ref[i]!;
     if (d < lo) solveDistance(pos, c.a, c.b, lo, w(c.a), w(c.b));
     else if (d > hi) solveDistance(pos, c.a, c.b, hi, w(c.a), w(c.b));
@@ -199,7 +221,7 @@ export function stepRagdoll(
       let vx = (pos[o]! - prev[o]!) * style.damping;
       let vy = (pos[o + 1]! - prev[o + 1]!) * style.damping - GRAVITY * style.gravity * h * h;
       let vz = (pos[o + 2]! - prev[o + 2]!) * style.damping;
-      if (drive) {
+      if (drive && !rd.limp[o / 3]) {
         // Steer this substep's motion toward the muscles' target (capped, so it reads as effort).
         const tg = drive.target;
         let dx = ((tg[o]! - pos[o]!) * h) / DRIVE_TAU;

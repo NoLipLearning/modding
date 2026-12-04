@@ -133,6 +133,8 @@ describe('running the license', () => {
       expect(e!.t - before).toBeGreaterThan(7);
       const rec = w.driver.story!.facts.find((f) => f.id === 'record')!;
       expect(rec.ev.some((x) => x.src === 'dispatch' && RESULT[record]!.test(x.text))).toBe(true);
+      // Dispatch waits for a gap in the talk at the window before reading it out (step 8).
+      run(w, 7);
       expect(
         w.events.some((x) => x.type === 'radio' && x.text.includes(e && 'result' in e ? e.result : '#')),
       ).toBe(true);

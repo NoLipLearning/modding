@@ -6,6 +6,7 @@ import {
   emptyInput,
   isFinished,
   officerName,
+  stripGhost,
   seatOf,
   shiftWorld,
   step,
@@ -22,7 +23,7 @@ import type { Coop } from './net/coop';
 import { createVoiceCommands, type Heard } from './voiceCommands';
 import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
-import { surfaceAt, TOWN_SECRETS, wrapAngle, type SimEvent, type Vec3 } from '@ci/shared';
+import { levelGeometry, surfaceAt, TOWN_SECRETS, wrapAngle, type SimEvent, type Vec3 } from '@ci/shared';
 import { createFixedLoop } from './loop';
 import { W, H } from './render/renderer';
 import { createCameraRig } from './camera/rig';
@@ -142,6 +143,8 @@ export function createPlay(d: PlayDeps) {
     d.views.scene,
     () => GORE_AMOUNT[d.settings.gore],
     () => d.views.level.root,
+    () => (world ? levelGeometry(world.level).colliders : []),
+    () => d.views.camera.position,
   );
   let world: World | null = null;
   let seen = 0;
@@ -178,7 +181,13 @@ export function createPlay(d: PlayDeps) {
     if (world) seenIn.set(world, seen);
     // Each world keeps its own clock: move captions still on screen onto the new one.
     const shiftBy = w.t - (world?.t ?? 0);
-    captions = captions.map((c) => ({ ...c, until: c.until + shiftBy }));
+    captions = captions.map((c) => ({
+      ...c,
+      until: c.until + shiftBy,
+      ...(c.from !== undefined && c.spoken !== undefined
+        ? { from: c.from + shiftBy, spoken: c.spoken + shiftBy }
+        : {}),
+    }));
     world = w;
     // A new call plays from its first event; a patrol world we haven't drawn yet (a resync) from now.
     seen = seenIn.get(w) ?? (w === shift.patrol ? w.events.length : 0);
@@ -338,7 +347,7 @@ export function createPlay(d: PlayDeps) {
     if (e.dur === undefined) return say(e.text, voice, urgent, volume, from);
     spokenLog.push({ t: Math.round(e.t * 1000) / 1000, text: e.text });
     if (spokenLog.length > 400) spokenLog.shift();
-    return sayOnCue(e.text, voice, e.dur, volume, from);
+    return sayOnCue(e.text, voice, e.dur, volume, from, e.rate ?? 1);
   };
   /** The caption of the line being said on each channel, so a cut-off can end it mid-sentence. */
   const saying: Partial<Record<Channel, { c: Caption; from: number; full: string }>> = {};
@@ -353,6 +362,9 @@ export function createPlay(d: PlayDeps) {
     const kept = words.slice(0, Math.max(1, Math.floor(words.length * part)));
     if (kept.length < words.length) s.c.text = `${kept.join(' ').replace(/[.,!?]+$/, '')}\u2014`;
     s.c.until = w.t + 0.5;
+    // What is left is shown whole, and the voice stopped here.
+    delete s.c.from;
+    delete s.c.spoken;
     delete saying[channel];
   }
 
@@ -369,8 +381,14 @@ export function createPlay(d: PlayDeps) {
     const w = world;
     const c: Caption = { who, text, until: w.t + estimateCaptionSeconds(text) };
     if (channel) saying[channel] = { c, from: w.t, full: text };
-    if (spoken.seconds !== null) c.until = w.t + clipCaptionSeconds(spoken.seconds);
-    else if (spoken.ended) {
+    if (spoken.seconds !== null) {
+      c.until = w.t + clipCaptionSeconds(spoken.seconds);
+      // A line the game timed: the caption follows its voice.
+      if (channel) {
+        c.from = w.t;
+        c.spoken = w.t + spoken.seconds;
+      }
+    } else if (spoken.ended) {
       const start = w.t;
       const cap = start + speechSafetyCap(text);
       c.until = cap;
@@ -567,6 +585,16 @@ export function createPlay(d: PlayDeps) {
       case 'carCrash':
         sfx.kick({ ...w.officer.pos, y: 0.8 });
         break;
+      case 'spiked':
+        sfx.tyre({ ...e.pos, y: 0.3 });
+        break;
+      case 'stripLaid':
+        sfx.strip({ ...e.a, y: 0.1 });
+        break;
+      case 'crash':
+        sfx.crash({ ...e.pos, y: 1 });
+        sfx.alarm({ ...e.pos, y: 2.5 });
+        break;
       case 'down':
       case 'fall':
       case 'settled':
@@ -733,6 +761,7 @@ export function createPlay(d: PlayDeps) {
       const f = n >= 2 ? frameAt(w.frames, w.frames[n - 2]!.t + k * DT) : w.frames[n - 1];
       if (f) {
         d.views.applyFrame(f);
+        d.views.strips.setGhost(stripGhost(w, net ? net.me : 0));
         const own = net ? ownFrame(f) : f.officer;
         // Other players, and the backup officer once he's on the call.
         if (net || w.officers.length > 1) {
@@ -822,6 +851,7 @@ export function createPlay(d: PlayDeps) {
             fx: d.settings.camFx,
             flash,
             recon: false,
+            drops: gore.lens,
             fade: camOff?.black ? 1 : w.officer.alive ? 0 : Math.min(0.7, w.officer.deathT / 5),
           },
           dt,

@@ -350,6 +350,31 @@ export const LevelSchema = z.object({
       }),
     )
     .optional(),
+  /**
+   * Places to lay a spike strip for a pursuit (see sim `pursuit.ts`). `name` is what the radio
+   * calls the spot, `at` is where the strip goes, and `path` is the way the runner comes: down the
+   * middle of the road from where it enters the map, through `at`, and on to where it ends up if
+   * nobody stops it.
+   */
+  spikePoints: z
+    .array(z.object({ id: z.string(), name: z.string(), at: XZ, path: z.array(XZ).min(2) }))
+    .optional(),
+  /**
+   * Fronts a pursued car can end up in: the point on the wall, the direction into it, how far in the
+   * nose goes (m, 1 if missing), and what Unit 14 says about it.
+   */
+  crashTargets: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        at: XZ,
+        into: XZ,
+        depth: z.number().optional(),
+        line: z.string().optional(),
+      }),
+    )
+    .optional(),
 });
 
 const Range = z.tuple([z.number(), z.number()]);

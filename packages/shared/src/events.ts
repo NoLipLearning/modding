@@ -51,11 +51,16 @@ type E<T extends string, D = object> = { t: number; type: T; oi?: number; si?: n
  * On every spoken line: `dur` is how long it takes to say, in seconds (from the length table), and
  * `wait` how long it waited for the floor before it could start (left out when it did not wait).
  */
-type Spoken = { dur?: number; wait?: number };
+/** `rate` is how fast the line is delivered when not as recorded (panic, drink); `dur` already allows for it. */
+type Spoken = { dur?: number; wait?: number; rate?: number };
 
 export type SimEvent =
   | E<'radio', { text: string; from?: string } & Spoken>
   | E<'cmd', { id: CommandId; text: string; group?: CommandGroup } & Spoken>
+  /** A line said firmly (the talk key held a moment longer), and the mood it landed on. */
+  | E<'firm', { mood: 'calm' | 'nervous' | 'drunk' | 'hostile' }>
+  /** The officer asked something already answered, and was told so. */
+  | E<'again', { mood: 'calm' | 'nervous' | 'drunk' | 'hostile' }>
   | E<'twist', { id: TwistId | 'panic' | 'anger' | 'gag'; text: string }>
   | E<'search', { found: 'gun' | null }>
   | E<'aggression', { reason: string }>
@@ -90,9 +95,12 @@ export type SimEvent =
   | E<'drop', { pos: Vec3; ry: number; item?: 'gun' | 'knife' }>
   | E<'kneel'>
   | E<'fall', { pos: Vec3; ragdoll: boolean }>
-  | E<'down', { pos: Vec3; dead: boolean; ragdoll: boolean }>
-  | E<'settled', { pos: Vec3 }>
-  | E<'bledOut'>
+  | E<'down', { pos: Vec3; dead: boolean; ragdoll: boolean; bleed?: number }>
+  | E<'settled', { pos: Vec3; bleed?: number }>
+  /** A drop of blood on the ground behind a wounded person on the move (`n` counts them). */
+  | E<'drip', { pos: Vec3; size: number; n: number }>
+  /** `after`: seconds on the ground before the bleeding killed them (the aid clock ran out). */
+  | E<'bledOut', { after?: number }>
   | E<'flee'>
   | E<'escaped'>
   | E<'takedown', { ok: boolean }>
@@ -134,7 +142,8 @@ export type SimEvent =
   | E<'flag', { name: string }>
   | E<'end', { reason: string }>
   | E<'camOff'>
-  | E<'aid'>
+  /** `left`: seconds that were left on the aid clock when first aid stopped the bleeding. */
+  | E<'aid', { left?: number }>
   | E<'officerHit', { hp: number; by?: 'gun' | 'knife' }>
   | E<'stab', { hit: boolean }>
   | E<'officerDown'>
@@ -147,6 +156,24 @@ export type SimEvent =
   | E<'violation', { id: string }>
   | E<'pullingOver', { id: string }>
   | E<'pulledOver', { id: string }>
+  /** Spike strips: taken from a car or picked up off the road, put back, and thrown out (`a` to `b`). */
+  | E<'stripTaken', { from: 'car' | 'road'; at?: Vec3 }>
+  | E<'stripStowed'>
+  | E<'stripLaid', { a: Vec3; b: Vec3 }>
+  /** A car rolled over a strip. `tyres`: its flat tyres now, one bit each (FL, FR, RL, RR). */
+  | E<'spiked', { id: string; tyres: number; pos: Vec3; speed: number; police?: boolean }>
+  | E<'tyresFixed', { id: string }>
+  /** A pursued car went into a building front. `name`: what it hit. */
+  | E<'crash', { id: string; target: string; name: string; pos: Vec3; yaw: number; speed: number }>
+  /** A pursuit moved on: asked for, on the map, tyres gone or got past, and finished. */
+  | E<
+      'pursuit',
+      {
+        phase: 'coming' | 'chase' | 'spiked' | 'missed' | 'over';
+        point: string;
+        outcome?: 'spiked' | 'missed';
+      }
+    >
   /** The officer asks a story question, calls out a lie ("callout:<fact>") or asks "are you lying?" ("accuse"). */
   | E<'ask', { id: string; text: string } & Spoken>
   /**
@@ -164,6 +191,15 @@ export type SimEvent =
    * Someone cut in on someone else's conversation line: the officer asking over an answer (`mood`
    * is how the person takes it), or the person cutting into a long line of the officer's.
    */
+  /**
+   * The person started something (dialogue step 6): a line nobody asked for, a question for the
+   * officer (`n` is which one), or a remark on what the officer just did.
+   */
+  | E<'unasked', { kind: 'line' | 'question' | 'comment'; about?: string; n?: number }>
+  /** Two officers asked at once (`by` asked second): the person says "One at a time!" and answers that one. */
+  | E<'oneAtATime', { by: number }>
+  /** The officer answered a question the person asked. */
+  | E<'answered', { q: number; a: number }>
   | E<'interrupt', { by: 'officer' | 'driver'; mood: 'calm' | 'nervous' | 'drunk' | 'hostile' }>
   /**
    * The officer said nothing and the person did something about it: `move` after a few seconds of
@@ -222,6 +258,7 @@ export const SIM_EVENT_TYPES = [
   'fall',
   'down',
   'settled',
+  'drip',
   'bledOut',
   'flee',
   'escaped',
@@ -258,9 +295,21 @@ export const SIM_EVENT_TYPES = [
   'violation',
   'pullingOver',
   'pulledOver',
+  'stripTaken',
+  'stripStowed',
+  'stripLaid',
+  'spiked',
+  'tyresFixed',
+  'crash',
+  'pursuit',
   'ask',
   'react',
   'interrupt',
+  'firm',
+  'again',
+  'unasked',
+  'oneAtATime',
+  'answered',
   'silence',
   'tell',
   'mood',

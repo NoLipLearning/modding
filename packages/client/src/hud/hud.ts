@@ -1,4 +1,13 @@
-import { canAid, canClear, useHint, someoneInView, visibleCues, type Shift, type World } from '@ci/sim';
+import {
+  aidSecondsLeft,
+  canAid,
+  canClear,
+  useHint,
+  someoneInView,
+  visibleCues,
+  type Shift,
+  type World,
+} from '@ci/sim';
 import { shownClock } from '../render/timeOfDay';
 import { drawWheel, type Wheel } from './wheel';
 import { drawQuick } from './quick';
@@ -105,7 +114,10 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   const add = (p: string) => (pr = pr ? `${pr}     ${p}` : p);
   const use = useHint(w);
   if (use) add(withKeys(use, k));
-  if (canAid(w)) add(`${keyLabel(k.use)}  Render aid`);
+  if (canAid(w)) {
+    const left = Math.ceil(aidSecondsLeft(w.driver));
+    add(`${keyLabel(k.use)}  Render aid${left > 0 ? ` (bleeding out: ${left} s)` : ''}`);
+  }
   if (canClear(w)) add(`${keyLabel(k.codeFour)}  Code 4, scene clear`);
   const wheelOpen = !!s.wheel?.open || !!s.wheel?.gear.open;
   const cues = s.cueHints && near && o.alive && !wheelOpen ? visibleCues(w) : [];

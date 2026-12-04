@@ -539,6 +539,7 @@ export function createApp(screen: HTMLCanvasElement) {
       seed: lastRun.seed!,
       incidents: PLAY_INCIDENTS,
       ...(o.shift?.length ? { length: o.shift.length } : {}),
+      ...(o.shift?.spike ? { spike: o.shift.spike } : {}),
       ...(firstShift ? { firstShift } : {}),
       // A new player's first three shifts have shorter gaps between calls.
       ...(!o.daily && !o.rideAlong && save.career.shifts < 3 ? { early: true } : {}),
@@ -1107,14 +1108,17 @@ export function createApp(screen: HTMLCanvasElement) {
       renderInfo: (
         frames = 10,
         at?: { x: number; y: number; z: number; yaw: number },
-        opts: { cars?: boolean } = {},
+        opts: { cars?: boolean; people?: boolean } = {},
       ) => {
         const gl = renderer.gl;
         // `cars: false` leaves out every car, so a town budget doesn't move with where traffic is.
         const hidden: THREE.Object3D[] = [];
-        if (opts.cars === false)
+        // `people: false` does the same for everyone on foot, who also wander with the seed.
+        if (opts.cars === false || opts.people === false)
           views.scene.traverse((o) => {
-            if (o.userData.car && o.visible) {
+            const out =
+              (opts.cars === false && o.userData.car) || (opts.people === false && o.userData.person);
+            if (out && o.visible) {
               o.visible = false;
               hidden.push(o);
             }
@@ -1338,6 +1342,10 @@ export function createApp(screen: HTMLCanvasElement) {
       toMenu,
       /** The key hint on screen, and what the use outline is on (ids), for tests. */
       hint: () => play.hint,
+      /** Spike strips drawn on the road, and whether the carry outline is showing. */
+      strips: () => views.strips.shown(),
+      /** Smashed building fronts showing. */
+      crashes: () => views.crashes.shown(),
       useTarget: () => (play.useTarget ? { kind: play.useTarget.kind, id: play.useTarget.id } : null),
       /** Starts the ride-along tutorial, as the title screen's button does. */
       rideAlong: startRideAlong,

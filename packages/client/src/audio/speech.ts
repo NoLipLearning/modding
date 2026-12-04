@@ -1,7 +1,7 @@
 import type { Vec3, VoiceId } from '@ci/shared';
 import { getVolumes, sfx } from './sfx';
 import { occlusionAt } from './acoustics';
-import { duckRadio, hasClip, playClip, stopClips } from './clips';
+import { duckRadio, hasClip, playClip, playMumble, stopClips } from './clips';
 import { SpeechQueue, VOICE_GAP, type Channel, type Spoken } from './speechQueue';
 
 export type Voice = VoiceId;
@@ -137,10 +137,20 @@ let cueId = 0;
 
 /**
  * A line the game has timed (the sim decides who has the floor and for how long, the same for every
- * player): it starts now and lasts `seconds`. Nothing here waits or drops; lines from outside the
+ * player): it starts now and lasts `seconds`. Nothing here waits or drops. A line at the scene with
+ * no clip is a murmur under its caption; only the radio falls back to the browser's voice.
+ * Lines lines from outside the
  * sim that use the queue (the tutorial, the video's narrator) wait behind it.
  */
-export function sayOnCue(text: string, voice: Voice, seconds: number, volume = 1, from?: Vec3): Spoken {
+export function sayOnCue(
+  text: string,
+  voice: Voice,
+  seconds: number,
+  volume = 1,
+  from?: Vec3,
+  /** How fast the sim says the line is delivered (1 = as recorded). */
+  rate = 1,
+): Spoken {
   const channel: Channel = voice === 'dispatch' ? 'radio' : 'voice';
   queue.hold(channel, seconds + VOICE_GAP);
   const id = ++cueId;
@@ -153,9 +163,14 @@ export function sayOnCue(text: string, voice: Voice, seconds: number, volume = 1
   const vol = occ ? volume * occ.gain : volume;
   if (voice === 'officer') duckRadio(DUCK);
   let stop: () => void = () => undefined;
-  const c = playClip(text, voice, vol, occ ? occ.cutoff : undefined);
+  const c = playClip(text, voice, vol, occ ? occ.cutoff : undefined, rate);
   if (c) stop = c.stop;
-  else if (!synth || !browserVoiceOn()) staticFor(text);
+  else if (channel === 'voice') {
+    // No recording yet: the caption carries the words and a murmur stands in for the voice. The
+    // browser's own voice says one thing at a time and would push the lines after it back.
+    const m = playMumble(voice, seconds, vol);
+    if (m) stop = m.stop;
+  } else if (!synth || !browserVoiceOn()) staticFor(text);
   else {
     try {
       const u = new SpeechSynthesisUtterance(text);

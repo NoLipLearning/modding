@@ -34,6 +34,9 @@ import { pointAt } from './points';
 import { initRooms, updateRooms } from './rooms';
 import { updateCars, updateSeated } from './vehicle';
 import { updateTraffic, updateWalkers } from './traffic';
+import { updateSpikes } from './spikes';
+import { updatePursuit } from './pursuit';
+import { shoveFromChase } from './pursuitTraffic';
 import { createCivilians, updateCivilians } from './civilians/ai';
 import { updateDoors } from './doors';
 import { backupInput, updateBackupArrival } from './backup';
@@ -43,6 +46,9 @@ import { asSuspect, nearestSuspect, targetSuspect } from './suspects';
 import { updateReactions } from './dialogue/beats';
 import { updateInterruptions } from './dialogue/interrupt';
 import { updateSilence } from './dialogue/silence';
+import { updateUnasked } from './dialogue/unasked';
+import { updateBleed } from './bleed';
+import { noteTone, twoAtOnce } from './dialogue/delivery';
 import { newFloor, say, talkKeys, updateFloor } from './dialogue/floor';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
 
@@ -113,6 +119,12 @@ function newDriver(seat: Vec3, onFoot: boolean): Driver {
     firstShot: 1,
     wounded: false,
     legHits: 0,
+    wounds: new Array<number>(11).fill(0),
+    bleed: 0,
+    dripAt: null,
+    drips: 0,
+    bleedClock: 0,
+    staggerUntil: 0,
     fledOnce: false,
     escaped: false,
     speakAt: 0,
@@ -522,19 +534,30 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
             {
               ...(input.command ? { command: input.command } : {}),
               ...(input.ask ? { ask: input.ask } : {}),
+              ...(input.firm ? { firm: true } : {}),
             },
             (c) => COMMANDS[c as CommandId].group !== 'talk',
           );
+      // Talking to the person: two officers at once confuse them, and how each talks is noticed.
+      const cmdGroup = keys.command ? COMMANDS[keys.command as CommandId].group : null;
+      if (keys.ask !== undefined || cmdGroup === 'talk') twoAtOnce(world, i);
+      if (keys.ask !== undefined || cmdGroup === 'talk' || cmdGroup === 'order')
+        noteTone(world, i, !!keys.firm);
       if (keys.command)
-        asSuspect(world, targetSuspect(world), () => issueCommand(world, keys.command as CommandId));
-      if (keys.ask) asSuspect(world, targetSuspect(world), () => talkInput(world, keys.ask!));
+        asSuspect(world, targetSuspect(world), () =>
+          issueCommand(world, keys.command as CommandId, !!keys.firm),
+        );
+      if (keys.ask) asSuspect(world, targetSuspect(world), () => talkInput(world, keys.ask!, !!keys.firm));
       asSuspect(world, nearestSuspect(world), () => updateInteractions(world, input));
       updateSecrets(world);
     });
   });
   updateTutorial(world, inputs[0]);
   updateTraffic(world);
+  updatePursuit(world);
   updateCars(world);
+  shoveFromChase(world);
+  updateSpikes(world);
   updateWalkers(world);
   if (world.opts.patrol) {
     // Nothing to record between calls; keep the last few frames so the view can draw them.
@@ -582,6 +605,8 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateReactions(world);
   updateInterruptions(world);
   updateSilence(world);
+  updateUnasked(world);
+  updateBleed(world);
   recordFrame(world);
 }
 
@@ -661,7 +686,10 @@ export function stateHash(world: World): string {
     d.ragdoll ? d.ragdoll.pos[8]! : -1,
     ...world.officers.slice(1).flatMap((x) => [x.pos.x, x.pos.z, x.yaw, x.hp]),
     ...world.extras.flatMap((x) => [x.state, x.pos.x, x.pos.z, x.intent]),
-    ...world.cars.flatMap((c) => [c.pos.x, c.pos.z, c.yaw, c.speed]),
+    ...world.cars.flatMap((c) => [c.pos.x, c.pos.z, c.yaw, c.speed, c.flats ?? 0]),
+    world.strips?.length ?? 0,
+    world.pursuit?.phase ?? '',
+    world.crashes?.length ?? 0,
   ].map((v) => (typeof v === 'number' ? v.toFixed(4) : v));
   let h = 0x811c9dc5;
   for (const ch of parts.join('|')) {

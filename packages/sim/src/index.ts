@@ -41,6 +41,7 @@ export {
   lineLabel,
   lineText,
   isAsk,
+  lineSaid,
   type LineId,
   visibleCues,
   TALK,
@@ -104,6 +105,11 @@ export { snapshot, restore, type Snapshot } from './snapshot';
 export * from './net';
 export {
   createShift,
+  spikeCallIndex,
+  SPIKE_DONE,
+  SPIKE_MISSED,
+  SPIKE_REQUEST,
+  SPIKE_UNANSWERED,
   stepShift,
   shiftWorld,
   pendingCall,
@@ -161,6 +167,26 @@ export {
   SILENCE_RANGE,
   SILENCE_S,
 } from './dialogue/silence';
+export {
+  answerBack,
+  backAnswers,
+  BACK_OPEN_S,
+  DRAWN_S,
+  openBack,
+  UNASKED_EVERY,
+  UNASKED_FIRST,
+  UNASKED_QUIET,
+} from './dialogue/unasked';
+export { AGAIN_MOOD, FIRM, stopNext } from './dialogue/onekey';
+export {
+  deliveryRate,
+  GOOD_COP_LINES,
+  LOOK_S,
+  ONE_AT_A_TIME_S,
+  RADIO_WAIT_MAX,
+  RATE_DRUNK,
+  RATE_PANIC,
+} from './dialogue/delivery';
 export { BUTT_EVERY, BUTT_MIN_LINE, INTERRUPT_MOOD, LOST_PLACE_ODDS } from './dialogue/interrupt';
 export {
   FLOOR_GAP,
@@ -203,4 +229,19 @@ export {
   type ChaosProblem,
   type ChaosResult,
 } from './chaos';
-export { rookieBot, type Rookie } from './rookie';
+export { rookieBot, roadPath, type Rookie } from './rookie';
+export {
+  aidSecondsLeft,
+  bleedOutSeconds,
+  BLEED_OUT_MIN,
+  BLEED_OUT_S,
+  AID_BLEED,
+  BLEED_MAX,
+  BLEED_PER_WOUND,
+  DRIP_EVERY,
+  DRIP_MIN,
+  dripSpacing,
+} from './bleed';
+export * from './spikes';
+export { FLAT_MAX, FLAT_BRAKE } from './vehicle';
+export * from './pursuit';

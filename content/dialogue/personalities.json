@@ -5,10 +5,25 @@
       "name": "Nervous first-timer",
       "vibe": "Very nervous. Apologised to my flashlight.",
       "weight": {
-        "intent": { "comply": 3, "fight": 0.3, "flee": 1.5 },
-        "record": { "clean": 2.5, "expired": 1.5, "suspended": 1, "dui": 0.6, "warrant": 0.3, "stolen": 0.2 }
+        "intent": {
+          "comply": 3,
+          "fight": 0.3,
+          "flee": 1.5
+        },
+        "record": {
+          "clean": 2.5,
+          "expired": 1.5,
+          "suspended": 1,
+          "dui": 0.6,
+          "warrant": 0.3,
+          "stolen": 0.2
+        }
       },
-      "mood": { "fear": 28, "panic": 22, "anger": -8 },
+      "mood": {
+        "fear": 28,
+        "panic": 22,
+        "anger": -8
+      },
       "lieOdds": 0.8,
       "seatTells": ["grip", "glance"],
       "tellEvery": [3, 7],
@@ -58,14 +73,70 @@
           "*whispers* Don't move. Don't move. He's checking the computer.",
           "Okay. Okay. Breathe. In. Out. In. Out."
         ]
-      }
+      },
+      "unasked": [
+        "Is it okay if I breathe? I've been holding it since the lights came on.",
+        "I once got a library fine. I paid it. I just want that on the record.",
+        "My hands are sweating. That's not guilt. That's just me. I sweat at weddings.",
+        "I've never been pulled over before. Is this going well? It feels like it's going badly."
+      ],
+      "questionsBack": [
+        {
+          "ask": "Am I going to jail? Be honest. I can take it. I can't take it.",
+          "answers": [
+            {
+              "label": "Reassure",
+              "say": "You're not going to jail for this. Relax.",
+              "reply": "Okay. Okay. Thank you. I'm going to cry a little, ignore it.",
+              "panic": -12,
+              "fear": -8
+            },
+            {
+              "label": "Honest",
+              "say": "Depends what comes back. Sit tight.",
+              "reply": "That's fair. That's terrifying, but it's fair.",
+              "panic": 6,
+              "fear": 4
+            },
+            {
+              "label": "Joke",
+              "say": "Only if sweating becomes illegal.",
+              "reply": "Ha. Ha ha. Oh god, is it going to?",
+              "panic": -5
+            }
+          ]
+        },
+        {
+          "ask": "Should I keep my hands up? I can keep them up. I do yoga.",
+          "answers": [
+            {
+              "label": "Hands down",
+              "say": "You can put them on the wheel. That's fine.",
+              "reply": "On the wheel. Yes. Ten and two. Like the test.",
+              "panic": -8,
+              "fear": -4
+            },
+            {
+              "label": "Keep them up",
+              "say": "Keep them where I can see them.",
+              "reply": "Up. Yes. They're staying up. Forever if you want.",
+              "panic": 4,
+              "fear": 3
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "chief",
       "name": "\"I know the chief\"",
       "vibe": "Dropped the chief's name three times before I said hello.",
       "weight": {
-        "intent": { "comply": 1.2, "fight": 0.8, "flee": 0.5 },
+        "intent": {
+          "comply": 1.2,
+          "fight": 0.8,
+          "flee": 0.5
+        },
         "record": {
           "clean": 1.2,
           "suspended": 1.5,
@@ -75,7 +146,11 @@
           "stolen": 0.3
         }
       },
-      "mood": { "anger": 22, "fear": -8, "panic": -4 },
+      "mood": {
+        "anger": 22,
+        "fear": -8,
+        "panic": -4
+      },
       "lieOdds": 1.2,
       "seatTells": ["clock"],
       "foldsOnRecord": true,
@@ -133,17 +208,73 @@
           "He's running my plate. He'll see. He'll see who I know.",
           "Seventeen minutes. Seventeen minutes of my life, for a taillight."
         ]
-      }
+      },
+      "unasked": [
+        "You know, the chief and I played nine holes on Sunday. Lovely man. Terrible putter.",
+        "I sponsor the department softball team. The Paid Leave Sluggers. You're welcome.",
+        "What's your badge number? I'm not threatening you. I just collect them.",
+        "I'll be mentioning how long this took. Favourably, I hope. Up to you."
+      ],
+      "questionsBack": [
+        {
+          "ask": "Do you know who I am?",
+          "answers": [
+            {
+              "label": "No",
+              "say": "No, sir. That's what the license is for.",
+              "reply": "Well. You will.",
+              "anger": 8
+            },
+            {
+              "label": "Flatter",
+              "say": "I'm sure somebody important, sir.",
+              "reply": "Finally. Somebody with manners on this force.",
+              "anger": -10
+            },
+            {
+              "label": "Joke",
+              "say": "Dispatch, we've got a man here who doesn't know who he is.",
+              "reply": "That is not funny. That was a little funny.",
+              "anger": 3
+            }
+          ]
+        },
+        {
+          "ask": "Is this going to take long? I have a table at eight.",
+          "answers": [
+            {
+              "label": "Not long",
+              "say": "Few minutes if everything checks out.",
+              "reply": "See that it does.",
+              "anger": -3
+            },
+            {
+              "label": "As long as it takes",
+              "say": "It takes as long as it takes, sir.",
+              "reply": "I'm writing that down. For the chief.",
+              "anger": 7
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "traveler",
       "name": "\"I'm traveling, not driving\"",
       "vibe": "Says he is 'traveling', not 'driving'. Has a binder about it.",
       "weight": {
-        "intent": { "comply": 1.6, "fight": 0.5, "flee": 0.4 },
+        "intent": {
+          "comply": 1.6,
+          "fight": 0.5,
+          "flee": 0.4
+        },
         "record": {}
       },
-      "mood": { "anger": 8, "deception": 8, "fear": -6 },
+      "mood": {
+        "anger": 8,
+        "deception": 8,
+        "fear": -6
+      },
       "lieOdds": 0.7,
       "seatTells": ["glance"],
       "refuseLicense": 1,
@@ -209,17 +340,81 @@
           "*mutters* ...and in the matter of Smith versus the State of A Guy I Read About.",
           "I'll have you know this car is a conveyance. Not a vehicle. Writing that down."
         ]
-      }
+      },
+      "unasked": [
+        "For the record, I do not consent to this conversation. I am, however, enjoying it.",
+        "This automobile is a private conveyance. It says so in the binder. Tab four.",
+        "I am not a person. I am a man. There's a difference. Tab seven.",
+        "Are you operating under your oath right now? I'm asking for the binder."
+      ],
+      "questionsBack": [
+        {
+          "ask": "Am I being detained, or am I free to travel?",
+          "answers": [
+            {
+              "label": "Detained",
+              "say": "You're being detained for a traffic stop.",
+              "reply": "Under what jurisdiction? Don't answer. I'm writing 'refused to answer'.",
+              "anger": 6
+            },
+            {
+              "label": "Free soon",
+              "say": "You'll be free to go in a few minutes.",
+              "reply": "Travel. Free to travel. But I accept your terms.",
+              "anger": -6
+            },
+            {
+              "label": "Joke",
+              "say": "You're free to travel as far as that steering wheel.",
+              "reply": "Mockery. Tab eleven covers mockery.",
+              "anger": 4
+            }
+          ]
+        },
+        {
+          "ask": "Do you have a contract with me, officer?",
+          "answers": [
+            {
+              "label": "No",
+              "say": "No contract. Just a traffic code.",
+              "reply": "A code is not a law. A law is not a contract. I rest my case.",
+              "anger": 3
+            },
+            {
+              "label": "Play along",
+              "say": "Sure. It's called your driver's license.",
+              "reply": "That was signed under duress. At the DMV. Everyone is under duress at the DMV.",
+              "anger": -4
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "stoner",
       "name": "The chill one",
       "vibe": "Super chill. Offered me a snack before I'd said hello.",
       "weight": {
-        "intent": { "comply": 2, "fight": 0.3, "flee": 0.8 },
-        "record": { "clean": 1.5, "dui": 2.5, "expired": 1.2, "suspended": 1, "warrant": 0.3, "stolen": 0.4 }
+        "intent": {
+          "comply": 2,
+          "fight": 0.3,
+          "flee": 0.8
+        },
+        "record": {
+          "clean": 1.5,
+          "dui": 2.5,
+          "expired": 1.2,
+          "suspended": 1,
+          "warrant": 0.3,
+          "stolen": 0.4
+        }
       },
-      "mood": { "fear": -12, "anger": -10, "panic": -6, "deception": 8 },
+      "mood": {
+        "fear": -12,
+        "anger": -10,
+        "panic": -6,
+        "deception": 8
+      },
       "lieOdds": 1.5,
       "seatTells": ["eat"],
       "tellEvery": [6, 12],
@@ -269,17 +464,83 @@
           "*to himself* Do cops get hungry? Is that rude to wonder?",
           "*hums* ...is this the same song or a different song?"
         ]
-      }
+      },
+      "unasked": [
+        "Do you guys ever just... look at the lights? On your car? They're really good.",
+        "I've got chips if you want chips. No pressure. They're the wavy kind.",
+        "Man, your job must be so stressful. Do you get a nap? You should get a nap.",
+        "Is that dog a cop? Oh. That's not a dog. Never mind."
+      ],
+      "questionsBack": [
+        {
+          "ask": "Hey, are you hungry? You look hungry.",
+          "answers": [
+            {
+              "label": "No thanks",
+              "say": "I'm fine. Thanks.",
+              "reply": "Cool, cool. Offer stands, man.",
+              "fear": -3
+            },
+            {
+              "label": "Take a chip",
+              "say": "What kind of chips?",
+              "reply": "The wavy kind, dude. I knew you were cool.",
+              "anger": -8,
+              "fear": -6
+            },
+            {
+              "label": "Stay on task",
+              "say": "Let's stay on the traffic stop.",
+              "reply": "Right. Right. The stop. What were we stopping?",
+              "panic": 2
+            }
+          ]
+        },
+        {
+          "ask": "How fast was I going? Like, emotionally?",
+          "answers": [
+            {
+              "label": "Play along",
+              "say": "Emotionally? About five under.",
+              "reply": "Yeah. Yeah, that feels right.",
+              "anger": -5,
+              "fear": -4
+            },
+            {
+              "label": "Straight",
+              "say": "Fast enough that I pulled you over.",
+              "reply": "Whoa. Okay. Heavy.",
+              "panic": 3,
+              "fear": 2
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "streamer",
       "name": "The live-streamer",
       "vibe": "Narrating the stop to his phone. 'Chat' is mentioned a lot.",
       "weight": {
-        "intent": { "comply": 1.5, "fight": 0.6, "flee": 0.5 },
-        "record": { "clean": 1.5, "expired": 1.2, "suspended": 1, "dui": 0.8, "warrant": 0.5, "stolen": 0.3 }
+        "intent": {
+          "comply": 1.5,
+          "fight": 0.6,
+          "flee": 0.5
+        },
+        "record": {
+          "clean": 1.5,
+          "expired": 1.2,
+          "suspended": 1,
+          "dui": 0.8,
+          "warrant": 0.5,
+          "stolen": 0.3
+        }
       },
-      "mood": { "anger": 8, "fear": -6, "panic": -2 },
+      "mood": {
+        "anger": 8,
+        "fear": -6,
+        "panic": -2
+      },
       "lieOdds": 1,
       "seatTells": ["film"],
       "tellEvery": [4, 8],
@@ -331,17 +592,81 @@
           "Hey chat, while we wait: what's your favorite flavor of... *sigh* ...nobody's answering.",
           "Seven viewers. Eight! Hi, mom!"
         ]
-      }
+      },
+      "unasked": [
+        "Chat, say hi to the officer. Officer, chat says hi. Chat also says other things.",
+        "Can you say 'like and subscribe'? No? He's shy, chat.",
+        "We're at four hundred viewers, officer. That's your biggest audience ever, statistically.",
+        "Chat wants to know if the mustache is department issue."
+      ],
+      "questionsBack": [
+        {
+          "ask": "Officer, quick one for the stream: can I get your name and your star sign?",
+          "answers": [
+            {
+              "label": "Name only",
+              "say": "Name's on the badge. That's all you get.",
+              "reply": "He's a Capricorn, chat. I can tell."
+            },
+            {
+              "label": "Play along",
+              "say": "Officer Friendly. Scorpio.",
+              "reply": "CLIP IT. Chat, clip it. That's the thumbnail.",
+              "anger": -10,
+              "fear": -4
+            },
+            {
+              "label": "Shut it down",
+              "say": "Put the phone down and focus.",
+              "reply": "He's censoring us, chat. This is content.",
+              "anger": 8
+            }
+          ]
+        },
+        {
+          "ask": "Is it cool if I keep filming?",
+          "answers": [
+            {
+              "label": "Yes",
+              "say": "You can film. Keep your hands where I can see them.",
+              "reply": "W officer. Chat, W's in the chat.",
+              "anger": -8,
+              "fear": -3
+            },
+            {
+              "label": "Rather not",
+              "say": "I'd rather you put it down for now.",
+              "reply": "First Amendment, my guy. But I hear you. But no.",
+              "anger": 5
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "hurry",
       "name": "In a hurry",
       "vibe": "In a huge hurry. Asked me to 'just write it fast' before I'd said anything.",
       "weight": {
-        "intent": { "comply": 4, "fight": 0.1, "flee": 0.3 },
-        "record": { "clean": 3, "expired": 1.6, "suspended": 0.9, "dui": 0.3, "warrant": 0.2, "stolen": 0.1 }
+        "intent": {
+          "comply": 4,
+          "fight": 0.1,
+          "flee": 0.3
+        },
+        "record": {
+          "clean": 3,
+          "expired": 1.6,
+          "suspended": 0.9,
+          "dui": 0.3,
+          "warrant": 0.2,
+          "stolen": 0.1
+        }
       },
-      "mood": { "anger": 8, "fear": -6, "panic": 2 },
+      "mood": {
+        "anger": 8,
+        "fear": -6,
+        "panic": 2
+      },
       "lieOdds": 0.4,
       "seatTells": ["clock"],
       "lines": {
@@ -390,7 +715,57 @@
           "*tapping the wheel* Come on. Come on. Come on.",
           "*to phone* Yes, I know. I'm stuck. No, not like that. By a police officer."
         ]
-      }
+      },
+      "unasked": [
+        "I have a meeting in nine minutes. Eight. It's eight now.",
+        "Can you write while you walk? I've seen people do it.",
+        "If it's a ticket, I'll take the ticket. I'll take two. Just hand me something.",
+        "My boss is going to think I'm dead. That would honestly be easier to explain."
+      ],
+      "questionsBack": [
+        {
+          "ask": "How long is this going to take? Ballpark. Minutes or innings?",
+          "answers": [
+            {
+              "label": "Two minutes",
+              "say": "Couple of minutes if you let me work.",
+              "reply": "Two minutes. Starting now. I'm timing it. No pressure.",
+              "anger": -6,
+              "panic": -3
+            },
+            {
+              "label": "Depends on you",
+              "say": "Goes faster when you stop asking.",
+              "reply": "Fine. Silent. Look at me being silent. This is me, silent.",
+              "anger": 3
+            },
+            {
+              "label": "Joke",
+              "say": "I get paid by the hour.",
+              "reply": "That's not funny. I'm laughing because I'm late.",
+              "anger": 4
+            }
+          ]
+        },
+        {
+          "ask": "Can I just pay you now? Legally. In a legal way.",
+          "answers": [
+            {
+              "label": "No",
+              "say": "That's not how this works.",
+              "reply": "It was worth asking. It was not worth asking. Forget I asked.",
+              "panic": 4,
+              "fear": 2
+            },
+            {
+              "label": "Joke",
+              "say": "Paid Leave PD only takes exact change.",
+              "reply": "Do you... no. You're joking. Are you joking?",
+              "anger": -3
+            }
+          ]
+        }
+      ]
     }
   ]
 }

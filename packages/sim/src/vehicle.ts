@@ -34,6 +34,9 @@ export const DRIVER_DOOR = DOORS[0]!;
 export const DOOR_REACH = 1.5;
 /** Too fast to jump out above this (m/s). */
 const EXIT_SPEED = 2;
+/** A car on flats: top speed (walking pace) and how hard the rims slow it (m/s, m/s²). */
+export const FLAT_MAX = 1.6;
+export const FLAT_BRAKE = 7;
 
 /** A point in the car's frame, in world space. */
 export function carPoint(car: Vehicle, local: { x: number; z: number }, y = 0): Vec3 {
@@ -115,7 +118,7 @@ export function reachableSeat(world: World): { car: Vehicle; seat: number } | nu
   let best: { car: Vehicle; seat: number; d: number } | null = null;
   for (const car of world.cars)
     DOORS.forEach((door, seat) => {
-      if (car.seats[seat]! >= 0 || Math.abs(car.speed) > EXIT_SPEED) return;
+      if (car.seats[seat]! >= 0 || Math.abs(car.speed) > EXIT_SPEED || car.rail !== undefined) return;
       const p = carPoint(car, door);
       const d = Math.hypot(p.x - o.pos.x, p.z - o.pos.z);
       if (d < DOOR_REACH && (!best || d < best.d)) best = { car, seat, d };
@@ -193,6 +196,8 @@ export function updateSeated(world: World, input: PlayerInput): boolean {
 /** Moves every car one tick from its driver's last input (a car nobody drives rolls to a stop). */
 export function updateCars(world: World): void {
   for (const car of world.cars) {
+    // The pursuit moves its own cars (see `pursuit.ts`).
+    if (car.rail !== undefined) continue;
     const drv = car.seats[0]!;
     const driving = !!car.ai || !!car.ambulance || (drv >= 0 && world.officers[drv]?.alive);
     const { throttle, steer } = driving && car.input ? car.input : { throttle: 0, steer: 0 };
@@ -201,6 +206,9 @@ export function updateCars(world: World): void {
     else if (throttle < 0) v += (v > 0 ? -BRAKE : -REVERSE) * -throttle * DT;
     else v -= Math.sign(v) * Math.min(Math.abs(v), ROLL * DT);
     v -= v * DRAG * DT * (Math.abs(v) / MAX_SPEED);
+    // On flat tyres the rims drag it down to walking pace (see `spikes.ts`).
+    if (car.flats && Math.abs(v) > FLAT_MAX)
+      v -= Math.sign(v) * Math.min(Math.abs(v) - FLAT_MAX, (FLAT_BRAKE + ACCEL) * DT);
     car.speed = Math.max(-MAX_REVERSE, Math.min(MAX_SPEED, v));
     // Steering: right (+x) turns toward -x when facing +z; less lock at speed.
     const lock = MAX_STEER * (1 - 0.55 * Math.min(1, Math.abs(car.speed) / MAX_SPEED));

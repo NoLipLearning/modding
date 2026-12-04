@@ -30,6 +30,8 @@ function talking(temper: Temper, seed = 1): World {
   run(w, 4);
   w.officer.pos = { x: w.driver.pos.x + 1.6, y: 0, z: w.driver.pos.z + 0.4 };
   w.driver.beatAt = 9999;
+  // Silence on its own: the things they bring up themselves (step 6) are tested in unasked.test.ts.
+  w.floor.unasked.nextAt = 9999;
   heard(w, 0, true);
   return w;
 }
@@ -42,6 +44,8 @@ function stare(w: World, seconds: number, pin?: Temper): void {
   const n = Math.round(seconds * 30);
   for (let i = 0; i < n; i++) {
     if (pin) w.driver.temper.kind = pin;
+    // No idle remark of their own in the meantime: that would fill the quiet first.
+    w.driver.speakAt = 1e9;
     step(w, look(w));
   }
 }

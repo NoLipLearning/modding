@@ -80,7 +80,8 @@ describe('E.M.S.', () => {
     issueCommand(w, 'ems');
     w.driver.gunOut = true;
     expect(runUntil(w, () => has(w, 'emsArrived'), 70)).toBe(true);
-    run(w, 1);
+    // The radio waits for a gap in the shouting at the scene, up to six seconds (step 8).
+    run(w, 7);
     expect(w.ems!.staged).toBe(true);
     expect(w.events.some((e) => e.type === 'radio' && /staging/.test(e.text))).toBe(true);
     run(w, 20);
