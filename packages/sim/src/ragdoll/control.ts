@@ -28,7 +28,7 @@ export const PART_TO_PARTICLE: readonly number[] = [
 /** Base knock-back speed (m/s) per body zone, before style and weapon multipliers. */
 const ZONE_SPEED: Record<Zone, number> = { head: 3.2, torso: 2.6, arm: 1.4, leg: 1.8 };
 /** How hard each weapon throws a body. Shotgun is for later weapons. */
-export const WEAPON_POWER = { pistol: 1, shotgun: 3 } as const;
+export const WEAPON_POWER = { pistol: 1, shotgun: 3, rifle: 1.6 } as const;
 export type WeaponKind = keyof typeof WEAPON_POWER;
 /** Fraction of a hit's knock-back given to the whole body. */
 const BODY_SHARE = 0.25;

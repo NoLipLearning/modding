@@ -85,7 +85,10 @@ export type SimEvent =
         reason: string;
         state: string;
         hit: Hit;
-        /** A shotgun's other pellets: where each went and what it struck. `dir` and `hit` above are the main one. */
+        /**
+         * A shotgun's other pellets (where each went and what it struck; `dir` and `hit` above are the
+         * main one), or what a rifle round struck after going through the first thing.
+         */
         pellets?: { dir: Vec3; hit: Hit }[];
       }
     >

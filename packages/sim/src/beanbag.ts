@@ -4,6 +4,7 @@ import { driverSay, dropGun, setState } from './driver/actions';
 import { DEFAULT_EQUIPMENT } from './equipment';
 import { raycast } from './raycast';
 import { startRagdoll } from './ragdoll/control';
+import { fireRifle, rifleStats } from './rifle';
 import { fireShotgun, shotgunStats } from './shotgun';
 import { asSuspect, suspectAt, targetSuspect } from './suspects';
 import type { World } from './types';
@@ -12,7 +13,7 @@ import type { World } from './types';
  * Long guns fired from the hands (weapon 4). Plan 08, step L3: the beanbag shotgun. One heavy
  * beanbag per shot: inside the knock-down range a body hit puts a person flat without hurting them,
  * past it they only stagger, and a head hit is a serious injury. The review grades it like the taser.
- * The shotgun's own firing is in `shotgun.ts` (L4); the rifle fires in L5.
+ * The shotgun's own firing is in `shotgun.ts` (L4) and the rifle's in `rifle.ts` (L5).
  */
 
 const beanbagStats = (w: World) => w.equipment.beanbag ?? DEFAULT_EQUIPMENT.beanbag!;
@@ -39,13 +40,15 @@ export function fireLongGun(world: World, eye: Vec3, fwd: Vec3): void {
   const o = world.officer;
   const lg = o.longGun;
   if (!lg) return;
-  // The rifle fires in L5; until then its trigger clicks.
-  if (lg.id === 'rifle' || lg.mag <= 0) {
+  // A rifle with the magazine out does nothing at all.
+  if (lg.id === 'rifle' && lg.loadAt) return;
+  if (lg.mag <= 0) {
     o.nextShot = world.t + 0.25;
     world.events.push({ t: world.t, type: 'dryFire' });
     return;
   }
   if (lg.id === 'shotgun') return fireShotgun(world, eye, fwd);
+  if (lg.id === 'rifle') return fireRifle(world, eye, fwd);
   const bb = beanbagStats(world);
   lg.mag -= 1;
   lg.loadAt = 0;
@@ -111,7 +114,20 @@ export function fireLongGun(world: World, eye: Vec3, fwd: Vec3): void {
 export function updateLongGunLoad(world: World, reload: boolean): void {
   const o = world.officer;
   const lg = o.longGun;
-  if (!lg || lg.id === 'rifle') return;
+  if (!lg) return;
+  if (lg.id === 'rifle') {
+    // A magazine change: the rounds come from the spares once the new one is seated.
+    const rf = rifleStats(world);
+    if (lg.loadAt && world.t >= lg.loadAt) {
+      const n = Math.min(rf.magSize - lg.mag, lg.spare);
+      lg.mag += n;
+      lg.spare -= n;
+      lg.loadAt = 0;
+    }
+    if (reload && o.weapon === 4 && !lg.loadAt && lg.mag < rf.magSize && lg.spare > 0)
+      lg.loadAt = world.t + rf.reloadReadyAt;
+    return;
+  }
   // Both shotguns load the same way, one shell at a time.
   const bb = lg.id === 'shotgun' ? shotgunStats(world) : beanbagStats(world);
   if (lg.loadAt && world.t >= lg.loadAt) {

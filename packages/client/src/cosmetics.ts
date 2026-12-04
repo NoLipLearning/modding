@@ -177,7 +177,7 @@ export const GEAR_UNLOCKS: readonly GearUnlock[] = [
   {
     id: 'beanbag',
     name: 'Bean-Bag Shotgun',
-    blurb: 'Less-lethal, more-lethal-than-advertised. In the trunk. Back-ordered.',
+    blurb: 'Less-lethal, more-lethal-than-advertised. In the trunk.',
     rank: 1,
     ready: true,
   },
@@ -191,9 +191,9 @@ export const GEAR_UNLOCKS: readonly GearUnlock[] = [
   {
     id: 'rifle',
     name: 'Patrol Rifle',
-    blurb: 'Goes through doors, and then the paperwork goes through you. In the trunk. Back-ordered.',
+    blurb: 'Goes through doors, and then the paperwork goes through you. In the trunk.',
     rank: 4,
-    ready: false,
+    ready: true,
   },
 ];
 
