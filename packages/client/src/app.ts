@@ -94,7 +94,7 @@ import { pickBestMoment } from '@ci/director';
 import { presetKey, QUALITY, type QualityPreset } from './quality';
 import { sculptStats, setSculptQuality } from './render/sculpt';
 import { stopSpeech } from './audio/speech';
-import { createVideoPlayer } from './video/player';
+import { createVideoPlayer, type ClipResult } from './video/player';
 import { createCoop } from './net/coop';
 import { createVoice } from './net/voice';
 import { coopHudText } from './ui/coopHud';
@@ -254,7 +254,10 @@ export function createApp(screen: HTMLCanvasElement) {
       mode = 'review';
       setScene('quiet');
       if (lastShift) showShiftReport(lastShift, shiftHandlers, lastGain, lastDaily, lastTomorrow);
-      else if (lastReview) showReview(lastReview, reviewHandlers, bestNote, lastGain);
+      else if (lastReview) {
+        showReview(lastReview, reviewHandlers, bestNote, lastGain);
+        schedulePrep();
+      }
     },
   });
   let lastWorld: World | null = null;
@@ -676,6 +679,7 @@ export function createApp(screen: HTMLCanvasElement) {
       mode = 'review';
       setScene('quiet');
       showReview(lastReview, reviewHandlers, bestNote);
+      schedulePrep();
       return;
     }
     const prevBest = save.career.best[world.incident.id];
@@ -718,6 +722,7 @@ export function createApp(screen: HTMLCanvasElement) {
     mode = 'review';
     setScene('quiet');
     showReview(lastReview, reviewHandlers, bestNote, lastGain, caseNote);
+    schedulePrep();
   }
 
   function showVideo(rec: Recording, r: Review, me = 0): void {
@@ -752,11 +757,89 @@ export function createApp(screen: HTMLCanvasElement) {
     return `${h.headline}\n${h.sub}\n— ${h.paper}`;
   };
 
+  /** The second click: the device's share sheet with the clip in it, where the browser has one. */
+  function shareSheet(blob: Blob, name: string, title: string): (() => void) | undefined {
+    try {
+      const file = new File([blob], name, { type: blob.type });
+      if (!navigator.canShare?.({ files: [file] })) return undefined;
+      return () => void navigator.share({ files: [file], title }).catch(() => undefined);
+    } catch {
+      return undefined;
+    }
+  }
   /** Share clip: render the best moment (or a marked range from the video) off-screen and download it. */
   const clipPanel = createClipPanel();
   let clipRun: AbortController | null = null;
   /** Tests only: cap the clip's footage to this many seconds. */
   let testClipMax = 0;
+  /** The stretch of the call a clip shows: the marked range, or the best moment. */
+  function clipRange(rec: Recording, range?: { start: number; end: number }): { start: number; end: number } {
+    const moment = range ?? pickBestMoment(rec);
+    const { start } = moment;
+    let { end } = moment;
+    if (end - start < 2) end = Math.min(rec.duration, start + 8);
+    if (end - start > 30) end = start + 30;
+    if (testClipMax) end = Math.min(end, start + testClipMax);
+    return { start, end };
+  }
+  const clipKey = (rec: Recording, r: { start: number; end: number }, format: string) =>
+    `${rec.incidentId}:${rec.seed}:${rec.duration}:${r.start}:${r.end}:${format}`;
+  /**
+   * The best-moment clip is made behind the review while the player reads it, so Share clip can hand
+   * it over at once. One clip is kept at a time. Off under `?test=1` unless a test turns it on.
+   */
+  let prepOn = !new URLSearchParams(location.search).has('test');
+  let prepTimer: ReturnType<typeof setTimeout> | null = null;
+  let prep: {
+    key: string;
+    ctl: AbortController;
+    done: Promise<ClipResult>;
+    onProgress: ((p: number) => void) | null;
+  } | null = null;
+  let clipReady: { key: string; res: ClipResult } | null = null;
+  function stopPrep(): void {
+    if (prepTimer) clearTimeout(prepTimer);
+    prepTimer = null;
+    prep?.ctl.abort();
+    prep = null;
+  }
+  /** Call when a call's review comes up. */
+  function schedulePrep(): void {
+    stopPrep();
+    if (!prepOn) return;
+    prepTimer = setTimeout(() => {
+      prepTimer = null;
+      prepClip();
+    }, 1200);
+  }
+  function prepClip(): void {
+    if (prep || clipRun || mode !== 'review' || lastShift || !lastWorld || !lastReview) return;
+    if (clipUnsupported(screen)) return;
+    const rec = toRecording(lastWorld);
+    const format = clipFormat();
+    const range = clipRange(rec);
+    const key = clipKey(rec, range, format);
+    if (clipReady?.key === key) return;
+    const ctl = new AbortController();
+    video.start(rec, lastReview, play.coop?.me ?? 0, true);
+    const done = video.makeClip(range, {
+      signal: ctl.signal,
+      format,
+      background: true,
+      onProgress: (p) => me.onProgress?.(p),
+    });
+    const me = (prep = { key, ctl, done, onProgress: null as ((p: number) => void) | null });
+    done
+      .then(
+        (res) => {
+          if (prep === me) clipReady = { key, res };
+        },
+        () => undefined,
+      )
+      .finally(() => {
+        if (prep === me) prep = null;
+      });
+  }
   async function shareClip(range?: { start: number; end: number }): Promise<void> {
     if (clipRun || (mode !== 'review' && mode !== 'video') || !lastWorld || !lastReview) return;
     const from = mode;
@@ -782,22 +865,29 @@ export function createApp(screen: HTMLCanvasElement) {
       clipPanel.done(bad, false, back);
       return;
     }
-    const moment = range ?? pickBestMoment(rec);
-    const { start } = moment;
-    let { end } = moment;
-    if (end - start < 2) end = Math.min(rec.duration, start + 8);
-    if (end - start > 30) end = start + 30;
-    if (testClipMax) end = Math.min(end, start + testClipMax);
-    if (from === 'review') video.start(rec, review, play.coop?.me ?? 0, true);
-    const ctl = (clipRun = new AbortController());
+    const { start, end } = clipRange(rec, range);
+    const format = clipFormat();
+    const key = clipKey(rec, { start, end }, format);
+    // Already made, or being made, behind the review: use that one.
+    const ready = clipReady?.key === key ? clipReady.res : null;
+    const making = !ready && prep?.key === key ? prep : null;
+    if (!making) stopPrep();
+    if (from === 'review' && !ready && !making) video.start(rec, review, play.coop?.me ?? 0, true);
+    const ctl = (clipRun = making?.ctl ?? new AbortController());
     const cancel = () => ctl.abort();
-    clipPanel.progress(0, cancel);
+    if (!ready) clipPanel.progress(0, cancel);
     try {
-      const format = clipFormat();
-      const res = await video.makeClip(
-        { start, end },
-        { signal: ctl.signal, onProgress: (p) => clipPanel.progress(p, cancel), format },
-      );
+      let res: ClipResult;
+      if (ready) res = ready;
+      else if (making) {
+        making.onProgress = (p) => clipPanel.progress(p, cancel);
+        res = await making.done;
+      } else
+        res = await video.makeClip(
+          { start, end },
+          { signal: ctl.signal, onProgress: (p) => clipPanel.progress(p, cancel), format },
+        );
+      clipReady = { key, res };
       const name = `critical-incident-${rec.incidentId}-${format === 'vertical' ? 'vertical' : 'clip'}.${res.ext}`;
       const ok = downloadBlob(res.blob, name);
       const mb = (res.blob.size / 1e6).toFixed(1);
@@ -808,6 +898,7 @@ export function createApp(screen: HTMLCanvasElement) {
         ok,
         back,
         () => void copyText(headlineText(review)),
+        shareSheet(res.blob, name, headlineFor(review).headline),
       );
       clipRun = null;
     } catch (e) {
@@ -983,6 +1074,7 @@ export function createApp(screen: HTMLCanvasElement) {
     }
   }
   function frame(dt: number, now: number): void {
+    if ((prep || prepTimer) && mode !== 'review' && mode !== 'clip') stopPrep();
     const ms = lastNow ? now - lastNow : FRAME_BUDGET_MS;
     lastNow = now;
     if (settings.quality === 'auto' && (mode === 'play' || mode === 'video')) {
@@ -1031,6 +1123,8 @@ export function createApp(screen: HTMLCanvasElement) {
     coopHud.hidden = true;
     if (pauseUi.visible) pauseUi.hide();
     if (mode === 'clip') return;
+    // A clip is being made behind the review: the canvas is its to draw on until it is done.
+    if (prep && mode === 'review') return;
     if (mode === 'video') {
       video.tick(dt);
       video.render(dt);
@@ -1101,6 +1195,12 @@ export function createApp(screen: HTMLCanvasElement) {
       clips: () => clipStats(),
       /** Test only: cap a share clip's footage to this many seconds (0 = no cap). */
       clipMax: (seconds: number) => (testClipMax = seconds),
+      /** Turns the behind-the-review clip making on (it is off in tests) and starts it now. */
+      clipPrep: () => {
+        prepOn = true;
+        prepClip();
+      },
+      clipPrepState: () => (clipReady ? 'ready' : prep ? 'making' : 'idle'),
       sounds: () => sampleStats(),
       perf: () => ({ avgMs: governor.avgMs, quality: shownPreset }),
       /**

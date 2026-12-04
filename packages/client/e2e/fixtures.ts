@@ -96,6 +96,8 @@ export type CI = {
   ): { calls: number; triangles: number; shadowCalls: number; lights: number; ms: number };
   /** Caps a share clip's footage to this many seconds (0 = no cap). */
   clipMax(seconds: number): number;
+  clipPrep(): void;
+  clipPrepState(): 'ready' | 'making' | 'idle';
   sounds(): { listed: number; ready: number; played: string[] };
   stats(): { decals: number; events: number };
   videoAdvance(s: number): void;

@@ -3,8 +3,11 @@ import { el } from './dom';
 export type ClipPanel = {
   /** Rendering: a progress bar and Cancel. */
   progress(p: number, onCancel: () => void): void;
-  /** Finished or failed: a message and a way back. `copy` adds a "Copy headline" button. */
-  done(message: string, ok: boolean, onClose: () => void, copy?: () => void): void;
+  /**
+   * Finished or failed: a message and a way back. `copy` adds a "Copy headline" button, `share` a
+   * "Share..." button that opens the device's share sheet.
+   */
+  done(message: string, ok: boolean, onClose: () => void, copy?: () => void, share?: () => void): void;
   hide(): void;
   readonly visible: boolean;
 };
@@ -82,7 +85,7 @@ export function createClipPanel(): ClipPanel {
       label.textContent = `${pct}% · Esc to cancel`;
       root.hidden = false;
     },
-    done(message, ok, onClose, copy) {
+    done(message, ok, onClose, copy, share) {
       bar = label = null;
       const card = el('div', 'clipCard');
       card.id = 'clipDone';
@@ -95,6 +98,13 @@ export function createClipPanel(): ClipPanel {
       back.id = 'clipBack';
       back.addEventListener('click', onClose);
       row.append(back);
+      if (share) {
+        const sh = el('button', 'btn', 'Share...');
+        sh.type = 'button';
+        sh.id = 'clipShare';
+        sh.addEventListener('click', share);
+        row.prepend(sh);
+      }
       if (copy) {
         const c = el('button', 'btn2', 'Copy headline');
         c.type = 'button';

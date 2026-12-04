@@ -1,7 +1,8 @@
 import type { ClipFormat } from './vertical';
 
 const KEY = 'ci.clipFormat';
-let mem: ClipFormat = 'landscape';
+/** Vertical is what gets posted, so it is the default; landscape is one click away. */
+let mem: ClipFormat = 'vertical';
 
 /** The share clip's shape the player last picked (kept in this browser only). */
 export function clipFormat(): ClipFormat {
