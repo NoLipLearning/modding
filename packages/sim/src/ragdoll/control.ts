@@ -32,6 +32,13 @@ export const WEAPON_POWER = { pistol: 1, shotgun: 3 } as const;
 export type WeaponKind = keyof typeof WEAPON_POWER;
 /** Fraction of a hit's knock-back given to the whole body. */
 const BODY_SHARE = 0.25;
+/** The loose joints of each limb, in wound order: left arm, right arm, left leg, right leg. */
+const LIMB_PARTICLES = [
+  [P.elbowL, P.handL],
+  [P.elbowR, P.handR],
+  [P.kneeL, P.footL],
+  [P.kneeR, P.footR],
+] as const;
 const SPIN_PARTS = [P.handL, P.handR, P.footL, P.footR, P.head] as const;
 
 const styleOf = (w: World) => w.opts.ragdoll ?? DEFAULT_RAGDOLL_STYLE;
@@ -79,8 +86,27 @@ export function startRagdoll(w: World, kind: RagdollKind, push?: Push): boolean 
   } else if (kind === 'takedown') {
     applyImpulse(rd, P.neck, horizontalAwayFromOfficer(w), 2.5 * style.impulse * boost);
   }
+  // The joints of a wounded arm or leg go fully loose: a shot arm flops while the rest still holds.
+  LIMB_PARTICLES.forEach((ps, k) => {
+    const hurt = (d.wounds[3 + k * 2] ?? 0) + (d.wounds[4 + k * 2] ?? 0) > 0;
+    for (const p of ps) rd.limp[p] = hurt ? 1 : 0;
+  });
   if (push) {
     applyImpulse(rd, push.particle, push.dir, push.speed * boost);
+    // Where it landed shapes the fall: a head or shoulder hit spins the body, a hip hit folds it.
+    const side = { x: -push.dir.z, y: 0, z: push.dir.x };
+    if (push.particle === P.head || push.particle === P.elbowL || push.particle === P.elbowR) {
+      const left = push.particle === P.elbowL || (push.particle === P.head && push.dir.x > 0);
+      applyImpulse(
+        rd,
+        left ? P.shoulderR : P.shoulderL,
+        { x: -push.dir.x, y: 0, z: -push.dir.z },
+        push.speed * boost * 0.5,
+      );
+      applyImpulse(rd, left ? P.shoulderL : P.shoulderR, side, push.speed * boost * 0.25);
+    } else if (push.particle === P.pelvis) {
+      applyImpulse(rd, P.head, { x: -push.dir.x, y: -0.2, z: -push.dir.z }, push.speed * boost * 0.6);
+    }
     // A share of every hit moves the whole body, so the fall reads as a fluid knock-back.
     pushBody(rd, push.dir, push.speed * boost * BODY_SHARE);
   }

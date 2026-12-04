@@ -27,7 +27,8 @@ export const TICK = 1 / 30;
 export const SUBSTEPS = 4;
 export const ITERATIONS = 10;
 
-export type ConstraintKind = 'bone' | 'brace' | 'limit';
+/** `tuck` is a soft limit: it eases the body toward a believable rest pose and never snaps. */
+export type ConstraintKind = 'bone' | 'brace' | 'limit' | 'tuck';
 /** Limits keep the distance within [min, max] × the reference length (chain length or rest distance). */
 export type Constraint = {
   a: number;
@@ -35,7 +36,8 @@ export type Constraint = {
   kind: ConstraintKind;
   min: number;
   max: number;
-  chain?: [number, number];
+  /** The joints between `a` and `b`: the reference length is measured along them (-1 is ignored). */
+  chain?: readonly number[];
   /** Style looseness widens this limit (false for the neck: a head can't sink into the chest). */
   loosen?: boolean;
 };
@@ -76,7 +78,21 @@ const LIMITS: readonly Constraint[] = [
   { a: P.head, b: P.pelvis, kind: 'limit', min: 0.85, max: 1.05, loosen: false },
   { a: P.kneeL, b: P.hipR, kind: 'limit', min: 0.6, max: 1.3 },
   { a: P.kneeR, b: P.hipL, kind: 'limit', min: 0.6, max: 1.3 },
+  // Rest poses: arms come to lie within about 55 degrees of the body and the legs do not splay
+  // wide, so a body does not end up flat on its back like a star.
+  { a: P.handL, b: P.pelvis, kind: 'tuck', min: 0, max: 0.62, chain: [P.elbowL, P.shoulderL, P.neck] },
+  { a: P.handR, b: P.pelvis, kind: 'tuck', min: 0, max: 0.62, chain: [P.elbowR, P.shoulderR, P.neck] },
+  {
+    a: P.footL,
+    b: P.footR,
+    kind: 'tuck',
+    min: 0,
+    max: 0.45,
+    chain: [P.kneeL, P.hipL, P.pelvis, P.hipR, P.kneeR],
+  },
 ];
+/** How much of a tuck's error is taken up each solver pass. */
+export const TUCK_PULL = 0.05;
 export const CONSTRAINTS: readonly Constraint[] = [
   ...BONES.map(([a, b]): Constraint => ({ a, b, kind: 'bone', min: 1, max: 1 })),
   ...BRACES.map(([a, b]): Constraint => ({ a, b, kind: 'brace', min: 1, max: 1 })),
@@ -104,6 +120,8 @@ export type Ragdoll = {
    * `strength` 0-1. A tased suspect fighting to get up uses it to push himself onto hands and knees.
    */
   drive: { target: Float64Array; strength: number } | null;
+  /** 1 for the joints of a wounded arm or leg: they hang fully loose and no muscle moves them. */
+  limp: Uint8Array;
   settledOnce: boolean;
   /** Positions at the end of the previous tick (sleep detection). */
   lastTick: Float64Array;
@@ -175,9 +193,13 @@ export function createRagdoll(now: Skeleton, prev: Skeleton, style: RagdollStyle
   const ref = new Float64Array(CONSTRAINTS.length);
   CONSTRAINTS.forEach((c, i) => {
     rest[i] = particleDistance(pos, c.a, c.b);
-    ref[i] = c.chain
-      ? particleDistance(pos, c.a, c.chain[0]) + particleDistance(pos, c.chain[0], c.b)
-      : rest[i]!;
+    if (!c.chain) ref[i] = rest[i]!;
+    else {
+      const path = [c.a, ...c.chain.filter((k) => k >= 0), c.b];
+      let sum = 0;
+      for (let k = 1; k < path.length; k++) sum += particleDistance(pos, path[k - 1]!, path[k]!);
+      ref[i] = sum;
+    }
   });
   return {
     pos,
@@ -190,6 +212,7 @@ export function createRagdoll(now: Skeleton, prev: Skeleton, style: RagdollStyle
     calmTime: 0,
     handsBehind: false,
     drive: null,
+    limp: new Uint8Array(PARTICLE_COUNT),
     settledOnce: false,
     lastTick: pos.slice(),
   };

@@ -1,4 +1,5 @@
 import { noteWound } from './bleed';
+import { STAGGER_S } from './driver/woundPose';
 import { clamp, normalize, type Hit, type Vec3, type Zone } from '@ci/shared';
 import { apply } from './skeleton';
 import { eyeOf } from './player';
@@ -105,7 +106,15 @@ export function damageDriver(world: World, zone: Zone, hit?: { part: number; dir
     return;
   }
   driverSay(world, zone === 'leg' ? 'Aah! My leg!' : 'Aah!', true);
-  if (zone === 'arm' && (d.gunOut || d.knifeOut) && world.rng.next() < 0.6) dropGun(world);
+  if (zone === 'head') d.staggerUntil = world.t + STAGGER_S;
+  // A hit arm drops what it holds six times in ten; a second hit on the arms always does.
+  if (zone === 'arm' && (d.gunOut || d.knifeOut)) {
+    const lucky = world.rng.next() >= 0.6;
+    const twice =
+      (d.wounds[3] ?? 0) + (d.wounds[4] ?? 0) + (d.wounds[5] ?? 0) + (d.wounds[6] ?? 0) >=
+      world.equipment.pistol.damage.arm * 2;
+    if (!lucky || twice) dropGun(world);
+  }
   if (zone === 'leg') d.legHits += 1;
   if (d.state === 'armed' && (d.gunOut || d.knifeOut)) return;
   if (d.state === 'flee' && zone !== 'leg' && d.hp > 45) return;
