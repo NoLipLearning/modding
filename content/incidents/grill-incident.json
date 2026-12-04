@@ -1,0 +1,332 @@
+{
+  "id": "grill-incident",
+  "base": "drunk-disorderly",
+  "mission": 26,
+  "title": "Grill incident, Sunset Trailer Court",
+  "when": ["dusk", "day"],
+  "clock": "18:15:00",
+  "place": "the trailer court",
+  "site": {
+    "kind": "trailerCourt"
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "18:15 · Dusk shift"
+      },
+      {
+        "k": "Location",
+        "v": "Sunset Trailer Court, Mill Rd"
+      },
+      {
+        "k": "Caller",
+        "v": "Court manager: two neighbours fighting over a brisket at the shared grill"
+      },
+      {
+        "k": "History",
+        "v": "Both say they put it on. The brisket has been on for fourteen hours. It is now mostly charcoal and principle."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 asks if there will be leftovers."
+      }
+    ],
+    "caption": "Disturbance · Sunset Trailer Court · December 4, 2026, 18:15"
+  },
+  "roles": {
+    "driver": {
+      "label": "Man at the grill",
+      "temper": null,
+      "escapeRadio": "Unit 12, copy, he ran off between the trailers with the tongs. Units are aware. The brisket remains."
+    }
+  },
+  "intents": {
+    "fight": 0.25,
+    "comply": 0.5,
+    "flee": 0.25
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, disturbance at {address}. Two male neighbours arguing over ownership of a brisket at the shared grill. One is holding tongs in a threatening manner."
+    },
+    {
+      "at": 36,
+      "text": "Unit 12, manager advises a third neighbour has now claimed the brisket. He was not there."
+    }
+  ],
+  "commandText": {
+    "explain": "Gentlemen. Paid Leave Police. Nobody gets the brisket while we're shouting. Put the tongs down and we'll sort out whose it is.",
+    "calm": "Hey. Big breath. It's a brisket. Put the tongs down and talk to me."
+  },
+  "lines": {
+    "agit": [
+      "It's my brisket! I put it on at four this morning!",
+      "He touched my rub! Nobody touches the rub!",
+      "Fourteen hours! Fourteen hours of my life is in that meat!",
+      "He doesn't even own a thermometer!",
+      "I'll fight anybody for this brisket! Anybody!",
+      "Smell that? That's mine. That's the smell of mine.",
+      "You can't own a grill and also own a brisket. Pick one!",
+      "I brought the charcoal! The charcoal makes it mine!",
+      "That's not a brisket, that's a lifestyle!",
+      "Tell him! Tell him whose brisket it is!"
+    ],
+    "gunOut": [
+      "Whoa! Over a brisket?!",
+      "Okay! Okay! Take the brisket! Take it!",
+      "The tongs are down! The tongs are down!"
+    ],
+    "reach": [
+      "Hold on, the tongs. I need the tongs.",
+      "Let me grab my phone. I've got photos of me putting it on.",
+      "Wait, my beer. It's on the grill. Next to the brisket."
+    ],
+    "recording": [
+      "Film the brisket! Film the bark on it! That's my bark!",
+      "Yeah, record it. Brisket theft, in broad daylight.",
+      "Get the grill in the shot. Get the rub."
+    ],
+    "stall": [
+      "Let me just check the temperature first. It's at a delicate stage.",
+      "Five more minutes. It needs to rest. So do I.",
+      "I'm not going anywhere till it's off the heat."
+    ],
+    "refuse": [
+      "You're not searching me. My pockets are full of rub.",
+      "No. That's a meat thermometer, not a weapon.",
+      "Don't touch the apron. The apron is sacred."
+    ],
+    "yelled": [
+      "Don't shout near the brisket! It's resting!",
+      "Okay! Okay! Indoor grill voice!",
+      "Shouting makes it tough! Everybody knows that!"
+    ],
+    "calmOk": [
+      "Okay. Okay. We could share it. I guess.",
+      "Fine. I'll put the tongs down. Nobody touch the rub.",
+      "Alright. Honestly, it's been burnt since noon."
+    ],
+    "calmMeh": [
+      "I'm calm. I'm very calm. I'm guarding.",
+      "Whatever. I'm relaxed. I'm also not moving.",
+      "I'm calm. My brisket isn't."
+    ],
+    "explainOk": [
+      "Nobody gets it while we're shouting. Fair. Okay.",
+      "Alright. We'll sort it out. With paper. And a fork.",
+      "Fine. I'll talk. But I'm keeping one eye on it."
+    ],
+    "explainNo": [
+      "There's nothing to sort out! It's mine!",
+      "Put the tongs down? You put the tongs down!",
+      "Whose is it? Mine! Sorted!",
+      "I'm not talking while it's on the heat!",
+      "This is a meat matter, officer. Not a police matter."
+    ]
+  },
+  "civilians": {
+    "otherMan": {
+      "name": "The other neighbour",
+      "say": [
+        "I put it on at four. He put it on at four too. That's the problem.",
+        "He says he brought the charcoal. I brought the meat. Meat beats charcoal.",
+        "I just want my brisket. I've been dreaming about it since Tuesday.",
+        "He's been sitting by the grill all day like it's a newborn."
+      ]
+    },
+    "bartender": {
+      "name": "Court manager",
+      "say": [
+        "Shared grill. Shared means shared. I put up a sign.",
+        "Fourteen hours this has been going on. The brisket's been on for fourteen hours too.",
+        "Last month it was a hot dog. A single hot dog.",
+        "They're good men. They're both just very hungry."
+      ]
+    },
+    "patron": {
+      "name": "Neighbour in a folding chair",
+      "say": [
+        "I'm just here for the show. And possibly a slice.",
+        "My money's on the tongs.",
+        "Honestly? It's mine. I'm joking. Unless?"
+      ]
+    },
+    "patron2": {
+      "name": "Neighbour with a dog",
+      "say": [
+        "The dog's been watching the brisket all day. The dog has a claim too.",
+        "I'm not involved. My dog is very involved.",
+        "Can you hurry up? It's getting dark and the dog is getting ideas."
+      ]
+    },
+    "lawyer": null
+  },
+  "objectives": {
+    "contact": {
+      "text": "Talk to the man at the grill"
+    },
+    "custody": {
+      "text": "Detain him or calm it down"
+    },
+    "other": {
+      "text": "Get the other neighbour away from him"
+    }
+  },
+  "triggers": {
+    "arrive": {
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, on scene at the trailer court. I can smell it from the car."
+          }
+        }
+      ]
+    },
+    "yelling": {
+      "do": [
+        {
+          "say": {
+            "who": "driver",
+            "text": "Fourteen hours! I've been here fourteen hours!"
+          }
+        }
+      ]
+    }
+  },
+  "grading": {
+    "wording": {
+      "explained": "Explained how it would get sorted",
+      "notExplained": "Never explained what happens next"
+    }
+  },
+  "story": {
+    "vars": {
+      "first": ["Bubba", "Cletus", "Rusty", "Dale", "Jimmy Ray", "Lonnie", "Hank", "Boyd"],
+      "last": ["Purdy", "Skaggs", "Tatum", "Crabtree", "Dunlap", "Gentry", "Hollis", "Mayfield"],
+      "alias": ["the Pitmaster", "the Brisket King", "a man with tongs"],
+      "put": [
+        "at four this morning. I set an alarm. Two alarms",
+        "about four. Five. When I woke up. It was dark",
+        "before him. That's all that matters. Before him"
+      ],
+      "drinks": [
+        "six beers. It's a fourteen-hour cook",
+        "a few. You can't smoke a brisket sober, it's not allowed",
+        "two. Two cases. I mean two beers"
+      ]
+    },
+    "facts": [
+      {
+        "id": "put",
+        "label": "Put it on",
+        "truth": "{put}",
+        "lie": ["at dawn, with the sun as my witness"],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.35,
+          "flee": 0.7
+        },
+        "evidence": {
+          "witness": "the court manager says they both put a brisket on at four, and only one came off"
+        },
+        "callout": "The manager says you both put a brisket on.",
+        "confess": ["Okay. {truth}.", "{truth}. He might have one too. Somewhere."]
+      },
+      {
+        "id": "drinks",
+        "label": "Drinking",
+        "truth": "{drinks}",
+        "lie": ["one. A light one"],
+        "lieOdds": {
+          "fight": 0.7,
+          "comply": 0.4,
+          "flee": 0.8
+        },
+        "evidence": {
+          "near": "Smells of smoke and beer, sauce on his chin",
+          "search": "a cooler with eleven empty cans"
+        },
+        "callout": "There are eleven empty cans in your cooler.",
+        "confess": ["Okay. {truth}.", "...{truth}. It's a long cook."]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": ["{alias}"],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.25,
+          "flee": 0.7
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "a license in his wallet says {first} {last}"
+        },
+        "callout": "Your license says {truth}.",
+        "confess": ["Fine. {truth}.", "...{truth}. Pitmaster."]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "put",
+        "label": "When did it go on?",
+        "text": "When did you put the brisket on?",
+        "fact": "put",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. Write that down."],
+        "opens": ["drinks"]
+      },
+      {
+        "id": "drinks",
+        "label": "Been drinking?",
+        "text": "How much have you had to drink today?",
+        "fact": "drinks",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. Barely."]
+      },
+      {
+        "id": "whose",
+        "label": "Whose is it?",
+        "text": "Honestly, whose brisket is it?",
+        "truth": [
+          "Honestly? There were two. His fell in the fire around noon. I didn't tell him.",
+          "It's mine. His is in the dog.",
+          "I don't know any more. I've been staring at it so long it might be mine spiritually."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "Here. It's a bit greasy.",
+          "Yeah. In the apron. Front pocket.",
+          "Here. Don't mind the sauce."
+        ],
+        "lie": [
+          "It's in the trailer. I'm not leaving the grill.",
+          "Not on me. Brisket days I travel light.",
+          "It's in my other apron."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": ["{claim}.", "It's {claim}."],
+        "lie": ["{claim}.", "Call me... {claim}."]
+      }
+    ],
+    "witnesses": {
+      "bartender": ["There were two briskets at four this morning. There is one now. Nobody's saying why."]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 6:15 p.m., an officer responded to the Sunset Trailer Court, where two neighbours disputed ownership of a brisket that had been on the shared grill for fourteen hours. The following video was captured by the officer's body-worn camera. The brisket was not recovered."
+}
