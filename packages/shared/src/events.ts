@@ -163,6 +163,15 @@ export type SimEvent =
   /** A car rolled over a strip. `tyres`: its flat tyres now, one bit each (FL, FR, RL, RR). */
   | E<'spiked', { id: string; tyres: number; pos: Vec3; speed: number; police?: boolean }>
   | E<'tyresFixed', { id: string }>
+  /** A pursuit moved on: asked for, on the map, tyres gone or got past, and finished. */
+  | E<
+      'pursuit',
+      {
+        phase: 'coming' | 'chase' | 'spiked' | 'missed' | 'over';
+        point: string;
+        outcome?: 'spiked' | 'missed';
+      }
+    >
   /** The officer asks a story question, calls out a lie ("callout:<fact>") or asks "are you lying?" ("accuse"). */
   | E<'ask', { id: string; text: string } & Spoken>
   /**
@@ -289,6 +298,7 @@ export const SIM_EVENT_TYPES = [
   'stripLaid',
   'spiked',
   'tyresFixed',
+  'pursuit',
   'ask',
   'react',
   'interrupt',

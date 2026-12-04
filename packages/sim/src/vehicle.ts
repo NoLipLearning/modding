@@ -118,7 +118,7 @@ export function reachableSeat(world: World): { car: Vehicle; seat: number } | nu
   let best: { car: Vehicle; seat: number; d: number } | null = null;
   for (const car of world.cars)
     DOORS.forEach((door, seat) => {
-      if (car.seats[seat]! >= 0 || Math.abs(car.speed) > EXIT_SPEED) return;
+      if (car.seats[seat]! >= 0 || Math.abs(car.speed) > EXIT_SPEED || car.rail !== undefined) return;
       const p = carPoint(car, door);
       const d = Math.hypot(p.x - o.pos.x, p.z - o.pos.z);
       if (d < DOOR_REACH && (!best || d < best.d)) best = { car, seat, d };
@@ -196,6 +196,8 @@ export function updateSeated(world: World, input: PlayerInput): boolean {
 /** Moves every car one tick from its driver's last input (a car nobody drives rolls to a stop). */
 export function updateCars(world: World): void {
   for (const car of world.cars) {
+    // The pursuit moves its own cars (see `pursuit.ts`).
+    if (car.rail !== undefined) continue;
     const drv = car.seats[0]!;
     const driving = !!car.ai || !!car.ambulance || (drv >= 0 && world.officers[drv]?.alive);
     const { throttle, steer } = driving && car.input ? car.input : { throttle: 0, steer: 0 };

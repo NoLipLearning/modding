@@ -1,5 +1,6 @@
 import { runsAt, wrapAngle, type TimeOfDay } from '@ci/shared';
 import { newCar } from './vehicle';
+import { pursuitYield } from './pursuit';
 import { DT, type Vehicle, type World } from './types';
 
 /**
@@ -134,8 +135,15 @@ export function updateTraffic(world: World): void {
       const lane = followLane(car, pts, ai);
       target = lane.target;
       if (lane.turnIn < 16) cruise = Math.min(cruise, CORNER);
+      // A chase is coming: pull in to the kerb and wait, unless it is in the way and has to get clear first.
+      const chase = pursuitYield(world, car);
+      if (chase && chase !== 'clear') {
+        ai.mode = 'yield';
+        ai.stopAt = chase.stopAt;
+      }
       // Pulls over for a police car right behind it with its lights on.
-      const cop = world.cars.find((c) => c.police && c.lights && c !== car);
+      // (The cars in a pursuit are not stopping anybody.)
+      const cop = world.cars.find((c) => c.police && c.lights && c !== car && c.rail === undefined);
       const rel = cop ? relative(car, cop.pos) : null;
       if (rel && rel.ahead < -3 && rel.ahead > -30 && Math.abs(rel.side) < 4) ai.behindT += DT;
       else ai.behindT = Math.max(0, ai.behindT - DT);
@@ -154,6 +162,22 @@ export function updateTraffic(world: World): void {
         const r = rightOf(car);
         ai.stopAt = { x: car.pos.x + f.x * 14 + r.x * 1.6, z: car.pos.z + f.z * 14 + r.z * 1.6 };
         world.events.push({ t: world.t, type: 'pullingOver', id: car.id });
+      }
+    } else if (ai.mode === 'yield') {
+      if (!pursuitYield(world, car)) {
+        // The chase has gone by: carry on.
+        ai.mode = 'drive';
+        delete ai.stopAt;
+        car.input = { throttle: 0, steer: 0 };
+        continue;
+      }
+      target = ai.stopAt!;
+      const left = Math.hypot(target.x - car.pos.x, target.z - car.pos.z);
+      cruise = left < 1.2 || relative(car, target).ahead < 0 ? 0 : Math.min(6, left * 0.9);
+      if (!cruise && Math.abs(car.speed) < 0.3) {
+        car.speed = 0;
+        car.input = { throttle: 0, steer: 0 };
+        continue;
       }
     } else if (ai.mode === 'pullover') {
       target = ai.stopAt!;

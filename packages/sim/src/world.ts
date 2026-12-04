@@ -35,6 +35,8 @@ import { initRooms, updateRooms } from './rooms';
 import { updateCars, updateSeated } from './vehicle';
 import { updateTraffic, updateWalkers } from './traffic';
 import { updateSpikes } from './spikes';
+import { updatePursuit } from './pursuit';
+import { shoveFromChase } from './pursuitTraffic';
 import { createCivilians, updateCivilians } from './civilians/ai';
 import { updateDoors } from './doors';
 import { backupInput, updateBackupArrival } from './backup';
@@ -552,7 +554,9 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   });
   updateTutorial(world, inputs[0]);
   updateTraffic(world);
+  updatePursuit(world);
   updateCars(world);
+  shoveFromChase(world);
   updateSpikes(world);
   updateWalkers(world);
   if (world.opts.patrol) {
@@ -684,6 +688,7 @@ export function stateHash(world: World): string {
     ...world.extras.flatMap((x) => [x.state, x.pos.x, x.pos.z, x.intent]),
     ...world.cars.flatMap((c) => [c.pos.x, c.pos.z, c.yaw, c.speed, c.flats ?? 0]),
     world.strips?.length ?? 0,
+    world.pursuit?.phase ?? '',
   ].map((v) => (typeof v === 'number' ? v.toFixed(4) : v));
   let h = 0x811c9dc5;
   for (const ch of parts.join('|')) {

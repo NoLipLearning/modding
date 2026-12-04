@@ -459,6 +459,38 @@ export type Vehicle = {
   flatT?: number;
   /** Spike strips still in the car (a patrol car starts with two; missing means untouched). */
   strips?: number;
+  /**
+   * Set on the pursuit's cars (see `pursuit.ts`): metres along the chase path. They are moved along
+   * it by the pursuit, not by the car physics, and nobody can get in.
+   */
+  rail?: number;
+};
+
+/** A pursuit heading for a spike point on the patrol map (see `pursuit.ts`). */
+export type Pursuit = {
+  /** The spike point's id in the level. */
+  point: string;
+  seed: number;
+  startedAt: number;
+  /** When the runner reaches the spike point (the countdown's zero), and when it comes onto the map. */
+  hitAt: number;
+  enterAt: number;
+  /** coming: heard on the radio only. chase: on the map. Then spiked or missed, then over. */
+  phase: 'coming' | 'chase' | 'spiked' | 'missed' | 'over';
+  /** "a stolen ice cream van", and its paint. */
+  what: string;
+  color: number;
+  /** The units chasing, in line order ("Unit 14" first). */
+  units: string[];
+  /** Radio lines said so far, the one-off cues already used (bits), and the street the runner is on. */
+  said: number;
+  cues: number;
+  leg: number;
+  /** After the strip: when the braking started and each car's own curve (runner first). */
+  stop?: { at: number; cars: { s0: number; v0: number; a: number }[] };
+  outcome?: 'spiked' | 'missed';
+  /** Where the runner ended up. */
+  endedAt?: Vec3;
 };
 
 /** A spike strip lying on the road, end to end. `by`: the officer who threw it; `t`: when. */
@@ -469,8 +501,8 @@ export type TrafficAi = {
   route: string;
   /** Index of the route point it is heading for. */
   next: number;
-  /** `flat`: stopped at the kerb on flat tyres (not a traffic stop). */
-  mode: 'drive' | 'pullover' | 'stopped' | 'flat';
+  /** `flat`: stopped at the kerb on flat tyres (not a traffic stop). `yield`: pulled in to let a chase by. */
+  mode: 'drive' | 'pullover' | 'stopped' | 'flat' | 'yield';
   /** Speeding: an on-view violation you can pull over. */
   violator: boolean;
   /** Seconds a police car with its lights on has been right behind it. */
@@ -518,6 +550,8 @@ export type World = {
   walkers: Walker[];
   /** Spike strips lying on the road (missing until one is laid). */
   strips?: Strip[];
+  /** The pursuit this patrol has been asked to help stop, once there is one. */
+  pursuit?: Pursuit;
   equipment: Equipment;
   /** Driver intent as rolled at creation. */
   intent0: Intent;

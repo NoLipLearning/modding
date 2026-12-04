@@ -14,7 +14,7 @@ import { DT, type Officer, type Strip, type Vehicle, type World } from './types'
 
 export const STRIPS_PER_CAR = 2;
 /** How far the strip reaches across the road once thrown (m), and how far in front it starts. */
-export const STRIP_LEN = 5;
+export const STRIP_LEN = 7.5;
 const STRIP_START = 0.7;
 /** Where you stand to reach the strips: behind the car, in its own frame. */
 export const TRUNK = { x: 0, z: -2.95 };
@@ -49,7 +49,7 @@ export function trunkCar(world: World, o: Officer = world.officer): Vehicle | nu
   let best: Vehicle | null = null;
   let bestD = TRUNK_REACH;
   for (const car of world.cars) {
-    if (!car.police || car.ambulance || Math.abs(car.speed) > 0.5) continue;
+    if (!car.police || car.ambulance || car.rail !== undefined || Math.abs(car.speed) > 0.5) continue;
     const p = carPoint(car, TRUNK);
     const d = Math.hypot(p.x - o.pos.x, p.z - o.pos.z);
     if (d < bestD) {
@@ -209,10 +209,11 @@ export function updateSpikes(world: World): void {
           speed: Math.abs(car.speed),
           ...(car.police ? { police: true } : {}),
         });
-        if (first && car.police && !car.ai && !car.ambulance) radio(world, FLAT_RADIO);
+        if (first && car.police && !car.ai && !car.ambulance && car.rail === undefined)
+          radio(world, FLAT_RADIO);
       }
     }
-    if (!car.flats || car.ai || car.ambulance || !car.police) continue;
+    if (!car.flats || car.ai || car.ambulance || !car.police || car.rail !== undefined) continue;
     // The unit's own car: new tyres after a while, so a shift is never stuck at walking pace.
     car.flatT = (car.flatT ?? 0) + DT;
     if (car.flatT >= FLEET_S) {
