@@ -16,6 +16,8 @@ import {
   type StoryFact,
 } from './story';
 import { officerMayTalk, say, talkDoneAt } from './floor';
+import { firmly, saidAlready } from './onekey';
+import { answerBack } from './unasked';
 
 /**
  * Talking with a suspect who has a story (docs/dialogue.md): questions and their answers, the
@@ -24,7 +26,7 @@ import { officerMayTalk, say, talkDoneAt } from './floor';
  */
 
 /** How long a follow-up question stays marked NEW on the quick list. */
-export const FOLLOW_Q_S = 10;
+export const FOLLOW_Q_S = 40;
 /** Close enough to smell their breath or see into the car. */
 const NEAR_M = 1.8;
 /** How long a tell shows in the cue bar. */
@@ -60,7 +62,7 @@ const factOf = (story: Story, id: string | undefined) =>
   id ? story.facts.find((f) => f.id === id) : undefined;
 
 /** The officer asks a question from the call's list. */
-export function askQuestion(world: World, id: string): void {
+export function askQuestion(world: World, id: string, firm = false): void {
   const d = world.driver;
   const story = d.story;
   const q = questionById(world, id);
@@ -73,6 +75,10 @@ export function askQuestion(world: World, id: string): void {
   say(world, { type: 'ask', id, text: storyText(story, q.text) });
   // Out cold at the wheel: no answer (a sleeper wakes at the sound; an overdose doesn't).
   if (d.slump) return;
+  if (firm) firmly(world, 'ask');
+  // Already answered (and nothing has changed since): they say so.
+  if (d.askedQ.includes(id) && d.mood.anger <= 70 && !factOf(story, q.fact)?.caught)
+    return saidAlready(world);
   // A sovereign-citizen type won't hand the license over the first time.
   if (id === 'license' && d.mood.anger <= 70 && refusesLicense(world)) return;
   if (!d.askedQ.includes(id)) d.askedQ.push(id);
@@ -200,7 +206,7 @@ export function accuse(world: World): void {
 }
 
 /** One question, call-out or accusation at a time, like any order. */
-function ready(world: World): boolean {
+export function ready(world: World): boolean {
   const m = world.mission;
   if (world.t < m.cmdReadyAt || !world.officer.alive || !officerMayTalk(world)) return false;
   m.cmdReadyAt = world.t + 1.1;
@@ -290,10 +296,11 @@ export function askWitness(world: World): void {
   gainEvidence(world, 'witness');
 }
 
-/** A story line from the player's input: a question id, "accuse", "witness", or "callout:<fact>". */
-export function talkInput(world: World, id: string): void {
+/** A story line from the player's input: a question id, "accuse", "witness", "callout:<fact>" or "back:<answer>". */
+export function talkInput(world: World, id: string, firm = false): void {
   if (id === 'witness') askWitness(world);
   else if (id === 'accuse') accuse(world);
   else if (id.startsWith('callout:')) callOut(world, id.slice(8));
-  else askQuestion(world, id);
+  else if (id.startsWith('back:')) answerBack(world, Number(id.slice(5)));
+  else askQuestion(world, id, firm);
 }

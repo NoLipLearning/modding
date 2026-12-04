@@ -1,3 +1,4 @@
+import { AID_BLEED, aidSecondsLeft } from './bleed';
 import { dist2d } from '@ci/shared';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { noteForce } from './combat';
@@ -12,6 +13,7 @@ import { carHint, reachableSeat, useCar } from './vehicle';
 import { DT, type DriverState, type PlayerInput, type World } from './types';
 import { requestEms } from './ems';
 import { secretToUse, useSecret } from './secrets';
+import { spikeHint, useSpikes } from './spikes';
 
 const TAKEDOWN_CHANCE: Partial<Record<DriverState, number>> = {
   hands_up: 0.85,
@@ -122,6 +124,8 @@ function useHintNow(w: World): string | null {
   if (canCuff(w)) return w.officer.cuffProg > 0 ? 'Handcuffing…' : 'Hold F to handcuff';
   if (canSecure(w)) return 'F  Secure weapon';
   if (canTakedown(w)) return 'F  Take down';
+  const spikes = spikeHint(w);
+  if (spikes) return spikes;
   const car = carHint(w);
   if (car) return car;
   const i = w.officer.alive ? nearestDoor(w) : -1;
@@ -152,6 +156,8 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     takedown(world);
   } else if (pressed && !canCuff(world) && secretToUse(world)) {
     useSecret(world, secretToUse(world)!);
+  } else if (pressed && !canCuff(world) && useSpikes(world)) {
+    // Took, threw, picked up or put back a spike strip.
   } else if (pressed && reachableSeat(world)) {
     useCar(world);
   } else if (pressed && !canCuff(world) && nearestDoor(world) >= 0) {
@@ -183,8 +189,10 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     o.cuffProg = 0;
   }
   if ((input.aid || (pressed && !canCuff(world))) && canAid(world)) {
+    const left = Math.round(aidSecondsLeft(world.driver));
     world.driver.aided = true;
-    world.events.push({ t: world.t, type: 'aid' });
+    world.driver.bleed *= AID_BLEED;
+    world.events.push({ t: world.t, type: 'aid', ...(left > 0 ? { left } : {}) });
     const care = world.incident.roles.driver.startsDown || world.incident.roles.driver.slumped;
     const od = world.driver.slump === 'overdose';
     // Narcan works in a few minutes in life; a few seconds here.

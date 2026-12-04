@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { renderTime } from './timeOfDay';
 import { OUTLINE_HEX } from './style';
+import { LENS_DROPS, LENS_GLSL } from './lensDrops';
 
 const QUAD_VS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 
@@ -8,6 +9,7 @@ const QUAD_VS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.x
 const POST_FS = /* glsl */ `
 uniform sampler2D tScene,tDepth;uniform vec2 uRes,uTexel;uniform float uNear,uFar,uOutline;uniform vec3 uOutlineCol;uniform float uTime,uExposure,uDistort,uBlock,uRoll,uDamage,uGrain,uFlash,uRecon,uFade,uBloom,uBloomCut;
 varying vec2 vUv;
+${LENS_GLSL}
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 barrel(vec2 uv,float k){vec2 p=uv-.5;float a=uRes.x/uRes.y;p.x*=a;float r2=dot(p,p);p*=(1.+k*r2)/(1.+k*.5);p.x/=a;return p+.5;}
 float lz(vec2 uv){float zn=texture2D(tDepth,uv).x*2.-1.;return 2.*uNear*uFar/(uFar+uNear-zn*(uFar-uNear));}
@@ -51,6 +53,7 @@ void main(){
   if(uG.x<0.||uG.x>1.||uG.y<0.||uG.y>1.)c=vec3(0.);
   float e=smoothstep(.2,.75,length(q));
   c=mix(c,vec3(.32,0.,0.),clamp(uDamage,0.,1.)*e*.85);
+  c=mix(c,vec3(.36,.015,.02)*(.45+.8*l),lensBlood(vUv)*.88*(1.-uRecon));
   c*=1.-uFade;
   gl_FragColor=vec4(clamp(c,0.,1.),1.);
 }`;
@@ -69,6 +72,8 @@ export type PostParams = {
   flash: number;
   recon: boolean;
   fade: number;
+  /** Blood on the lens (lensDrops data); none when left out. */
+  drops?: Float32Array;
 };
 
 export type BodycamPass = {
@@ -115,6 +120,7 @@ export function createBodycamPass(
       uFade: { value: 0 },
       uBloom: { value: 1 },
       uBloomCut: { value: 0 },
+      uDrops: { value: Array.from({ length: LENS_DROPS }, () => new THREE.Vector4(0, 0, 0, -1)) },
     },
     vertexShader: QUAD_VS,
     fragmentShader: POST_FS,
@@ -173,6 +179,9 @@ export function createBodycamPass(
       u.uBloomCut!.value = time === 'day' ? 0.45 : time === 'dusk' ? 0.15 : 0;
       u.uFade!.value = p.fade;
       u.uBloom!.value = bloom ? 1 : 0;
+      (u.uDrops!.value as THREE.Vector4[]).forEach((v, i) =>
+        p.drops ? v.fromArray(p.drops, i * 4) : v.set(0, 0, 0, -1),
+      );
     },
     setDepth(near, far, width, height) {
       const u = material.uniforms;

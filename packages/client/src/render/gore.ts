@@ -1,10 +1,12 @@
+import { createBloodTrail, startPool, type Pool, type WoundSpot } from './bloodTrail';
 import * as THREE from 'three';
 import { toonUnique } from './style';
 import { BODY_SCALE, HIT_PARTS } from '@ci/sim';
 import type { SimEvent } from '@ci/shared';
 import type { HumanView } from './humanView';
-import { createLumps } from './lumps';
+import { createLumps, type LumpBox } from './lumps';
 import { createImpacts } from './impacts';
+import { createLensDrops } from './lensDrops';
 import { hash32 } from './sculpt/sdf';
 import { HEAD_EYE_Y } from './sculpt/anatomy';
 
@@ -15,6 +17,8 @@ export type Gore = {
   update(dt: number): void;
   /** Visible persistent marks: splats, pools, wounds, carved craters, torn lumps and chipped walls, cars and glass. */
   count(): number;
+  /** Blood on the bodycam lens, for the bodycam pass. */
+  lens: Float32Array;
 };
 
 const MAXP = 1200;
@@ -59,7 +63,11 @@ export function createGore(
   amount: () => number,
   /** The level on show, for bullet impacts to find what they hit. */
   levelRoot: () => THREE.Object3D | null = () => null,
+  /** The level's solid boxes (walls, cars), for torn lumps to land on and slide down. */
+  boxes: () => readonly LumpBox[] = () => [],
+  eye: () => THREE.Vector3 | null = () => null,
 ): Gore {
+  const lens = createLensDrops(amount);
   const pos = new Float32Array(MAXP * 3);
   const vel = new Float32Array(MAXP * 3);
   const life = new Float32Array(MAXP);
@@ -110,11 +118,14 @@ export function createGore(
   });
   const splats: THREE.Mesh[] = [];
   let splatHead = 0;
-  const pools: { m: THREE.Mesh; r: number; max: number }[] = [];
+  const pools: Pool[] = [];
+  const trail = createBloodTrail(scene, blobs[0]!, blood, amount);
+  /** Where the bodies were wounded (the exit side), to start a pool under the lowest one. */
+  const woundSpots: WoundSpot[] = [];
   const wounds: THREE.Mesh[] = [];
   const wires: { l: THREE.Line; life: number }[] = [];
 
-  const lumps = createLumps(scene);
+  const lumps = createLumps(scene, boxes);
   const impacts = createImpacts(scene, levelRoot);
   /** Wounds dug into sculpted bodies and the bodies to mend again on reset. */
   let carves = 0;
@@ -152,14 +163,10 @@ export function createGore(
   };
   /** Pool size owed by a wounded ragdoll that hasn't come to rest yet (0 = none; tased bodies never bleed). */
   let pendingPool = 0;
-  const pool = (x: number, z: number, max: number) => {
-    if (amount() === 0) return;
-    const m = new THREE.Mesh(circle, blood);
-    m.rotation.x = -Math.PI / 2;
-    m.position.set(x, 0.011 + pools.length * 0.001, z);
-    m.scale.setScalar(0.05);
-    scene.add(m);
-    pools.push({ m, r: 0.05, max: max * (amount() > 0.5 ? 1 : 0.5) });
+  let pendingBleed = 1;
+  const pool = (x: number, z: number, max: number, bleed = 1) => {
+    if (amount() > 0)
+      pools.push(startPool(scene, circle, blood, woundSpots, pools.length, x, z, max, bleed, amount()));
   };
   /**
    * A bullet hole on a body, stuck to the limb it hit: a dark core in a bruised rim, like a dent in
@@ -195,6 +202,7 @@ export function createGore(
     });
   };
   return {
+    lens: lens.data,
     reset() {
       for (let i = 0; i < MAXP; i++) {
         life[i] = 0;
@@ -204,6 +212,9 @@ export function createGore(
       splats.forEach((s) => (s.visible = false));
       pools.forEach((p) => scene.remove(p.m));
       pools.length = 0;
+      trail.reset();
+      lens.reset();
+      woundSpots.length = 0;
       wounds.forEach((w) => w.removeFromParent());
       wounds.length = 0;
       wires.forEach((w) => scene.remove(w.l));
@@ -220,6 +231,8 @@ export function createGore(
       // `part` on a civilian hit: those get the old blood-only treatment).
       const flesh =
         e.type === 'shot' && (e.hit?.kind === 'driver' || e.hit?.kind === 'civilian') ? e.hit : null;
+      if (flesh && particles)
+        lens.hit(eye()?.distanceTo(flesh.p as THREE.Vector3) ?? 99, Math.round(e.t * 30));
       if (e.type === 'shot' && flesh && flesh.part !== undefined && flesh.local !== undefined) {
         const part = flesh.part;
         const spec = HIT_PARTS[part];
@@ -245,7 +258,10 @@ export function createGore(
             const hit = driver.probe(spec.pivot, entry.clone().addScaledVector(dir, -0.08), dir, 0.8);
             // Chunky (playtest: the neat little holes weren't what Eric wanted): the exit tears out a
             // crater sized to the limb, ringed by a few smaller bites, and the entry is a real hole.
-            const rout = THREE.MathUtils.clamp(spec.r * BODY_SCALE * 0.75, 0.04, 0.085);
+            // Arms and legs keep a bone core that cannot be dug out, so their craters can be as bold as
+            // the torso's: nearly the width of the limb.
+            const limb = spec.zone === 'arm' || spec.zone === 'leg';
+            const rout = THREE.MathUtils.clamp(spec.r * BODY_SCALE * (limb ? 0.95 : 0.75), 0.04, 0.085);
             const rin = rout * 0.6;
             const inP = (hit.enter ?? entry).clone().addScaledVector(dir, (rin * 0.35) / BODY_SCALE);
             driver.carve(spec.pivot, inP, rin, seed);
@@ -273,6 +289,7 @@ export function createGore(
             carved.add(driver);
             carves += 2 + bites;
             exit.copy(hit.exit ?? exit);
+            woundSpots.push({ pivot, local: exit.clone() });
             pivot.updateWorldMatrix(true, false);
             const from = pivot.localToWorld(exit.clone());
             const look = driver.look();
@@ -316,14 +333,17 @@ export function createGore(
         if (particles) impacts.spray(e);
       } else if (e.type === 'down') {
         // A ragdoll is still moving: the pool waits for where the body comes to rest.
+        pendingBleed = e.bleed ?? 1;
         if (e.ragdoll) pendingPool = Math.max(pendingPool, e.dead ? 1.1 : 0.8);
-        else pool(e.pos.x, e.pos.z, e.dead ? 1.1 : 0.8);
+        else pool(e.pos.x, e.pos.z, e.dead ? 1.1 : 0.8, pendingBleed);
       } else if (e.type === 'fall' && amount() > 0) {
         if (e.ragdoll) pendingPool = Math.max(pendingPool, 0.45);
         else pool(e.pos.x, e.pos.z, 0.45);
       } else if (e.type === 'settled') {
-        if (pendingPool > 0) pool(e.pos.x, e.pos.z, pendingPool);
+        if (pendingPool > 0) pool(e.pos.x, e.pos.z, pendingPool, e.bleed ?? pendingBleed);
         pendingPool = 0;
+      } else if (e.type === 'drip') {
+        trail.drop(e.pos.x, e.pos.z, e.size, e.n);
       } else if (e.type === 'taser' && particles) {
         for (const o of [-0.012, 0.012]) {
           const g = new THREE.BufferGeometry().setFromPoints([
@@ -352,10 +372,11 @@ export function createGore(
       }
       geo.attributes.position!.needsUpdate = true;
       lumps.update(dt);
+      lens.update(dt);
       impacts.update(dt);
       for (const p of pools)
         if (p.r < p.max) {
-          p.r += dt * 0.05;
+          p.r += dt * p.rate;
           p.m.scale.setScalar(p.r);
         }
       for (let i = wires.length - 1; i >= 0; i--) {
@@ -370,6 +391,7 @@ export function createGore(
       return (
         splats.filter((s) => s.visible).length +
         pools.length +
+        trail.count() +
         wounds.length +
         carves +
         lumps.count() +

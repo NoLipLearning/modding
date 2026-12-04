@@ -12,6 +12,8 @@ export type InputPrefs = { keys: KeyMap; invertY: boolean; aimToggle: boolean };
 
 /** Holding Q (or the middle mouse button) longer than this opens the wheel; a shorter tap says the chosen quick line. */
 const HOLD_MS = 180;
+/** Held this long and let go without touching the wheel: the line is said firmly. */
+const FIRM_MS = 350;
 /** Hold L this long for the siren. */
 const SIREN_MS = 500;
 
@@ -69,6 +71,8 @@ export function createInput(
   let qAt = 0;
 
   let shown = false;
+  /** The line going out was held a moment longer (said firmly). */
+  let firm = false;
   /** Applies a gear-wheel pick: draw a weapon, holster, or switch the flashlight. */
   const gearPick = (p: GearPick | null) => {
     if (!p) return;
@@ -92,11 +96,12 @@ export function createInput(
   };
   /**
    * Q released. A tap gives the smart default. So does opening the wheel and letting go
-   * without touching it (on a slow machine a frame can open the wheel during a tap).
+   * without touching it (on a slow machine a frame can open the wheel during a tap); held a
+   * moment longer than that, the same line is said firmly.
    * Moving the cursor and releasing in the centre cancels; a slice already picked with a
    * click or number key closed the wheel, and nothing more is issued.
    */
-  const wheelUp = () => {
+  const wheelUp = (at: number) => {
     if (!qHeld) return;
     qHeld = false;
     const w = wh.world();
@@ -105,6 +110,9 @@ export function createInput(
     if (!shown || (wh.wheel.open && !wh.wheel.touched && wh.wheel.hover === null)) {
       wh.wheel.close();
       id = wh.smart();
+      // Timed from the key going down to the key coming up as the browser stamped them, so a slow
+      // frame in between cannot turn a tap into a firm order.
+      firm = shown && at - qAt >= FIRM_MS;
     } else if (wh.wheel.open) id = wh.wheel.release(w);
     if (id) command = id;
   };
@@ -182,7 +190,7 @@ export function createInput(
   });
   window.addEventListener('mouseup', (e) => {
     if (e.button === 2 && !prefs().aimToggle) aimHeld = false;
-    if (e.button === 1) wheelUp();
+    if (e.button === 1) wheelUp(e.timeStamp);
   });
   window.addEventListener(
     'wheel',
@@ -264,7 +272,7 @@ export function createInput(
   });
   window.addEventListener('keyup', (e) => {
     keys.delete(e.code);
-    if (is('talk', e.code) && active) wheelUp();
+    if (is('talk', e.code) && active) wheelUp(e.timeStamp);
     if (is('light', e.code) && active) lightUp();
     if (is('gear', e.code) && active && wh.wheel.gear.open) gearPick(wh.wheel.gear.release());
   });
@@ -375,6 +383,8 @@ export function createInput(
       // A story line goes out as a question; anything else is an order.
       if (command && isAsk(command)) inp.ask = command.slice(4);
       else if (command) inp.command = command;
+      if (command && firm) inp.firm = true;
+      firm = false;
       Object.keys(edge).forEach((k) => (edge[k as keyof typeof edge] = false));
       weapon = undefined;
       command = undefined;

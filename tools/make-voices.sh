@@ -66,3 +66,9 @@ fi
 rm -rf "$WORK"
 echo "Made $made clip(s)."
 node --import tsx tools/voices.ts --index
+# How long each line lasts and where the voice sits in its clip (the game trims the silence when it plays).
+if command -v ffmpeg >/dev/null 2>&1; then
+  node --import tsx tools/line-lengths.ts
+else
+  echo "ffmpeg is not installed, so the new clips were not measured. Install it (brew install ffmpeg) and run: npm run line-lengths"
+fi

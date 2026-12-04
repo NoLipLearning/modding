@@ -1,8 +1,13 @@
 import { clockStr } from '@ci/director';
+import { captionLive, captionShown } from '../audio/captionTime';
 import { W, H } from '../render/renderer';
 import { fs, textScale } from './scale';
 
-export type Caption = { who: string; text: string; until: number };
+/**
+ * `from` and `spoken` are set for a line the game timed: when its voice started and when it stops.
+ * Such a caption comes up phrase by phrase with the voice and dims once the voice is done.
+ */
+export type Caption = { who: string; text: string; until: number; from?: number; spoken?: number };
 const DISPLAY = '"Barlow Condensed",Arial,sans-serif';
 const MONO = '"IBM Plex Mono",monospace';
 
@@ -155,8 +160,11 @@ export function drawCaptions(
   const rows: { name: string; text: string; color: string; alpha: number }[] = [];
   active.forEach((c, i) => {
     const name = `${c.who}: `;
-    const lines = wrapLines(ctx, `${name}${c.text}`, maxW, px);
-    const alpha = i === active.length - 1 ? 1 : 0.72;
+    const timed = c.from !== undefined && c.spoken !== undefined;
+    const text = timed ? captionShown(c.text, now - c.from!, c.spoken! - c.from!) : c.text;
+    const lines = wrapLines(ctx, `${name}${text}`, maxW, px);
+    // Bright while it is being said; what was said before stays a moment, dimmed.
+    const alpha = timed ? (captionLive(c.spoken!, now) ? 1 : 0.6) : i === active.length - 1 ? 1 : 0.72;
     const color = CAPTION_COLOR[c.who] ?? OTHER_COLOR;
     lines.forEach((l, j) =>
       rows.push(

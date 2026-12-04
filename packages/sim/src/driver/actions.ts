@@ -43,6 +43,12 @@ export function driverSay(
     const lost = COMMON.lostPlace[Math.floor(chance(world, 16) * COMMON.lostPlace.length)];
     if (lost && chance(world, 12) < LOST_PLACE_ODDS) text = `${lost} ${text}`;
   }
+  if (force && world.floor.confused) {
+    // Two officers asked at once: they say so, then answer the second.
+    world.floor.confused = false;
+    const lines = COMMON.oneAtATime[d.temper.kind];
+    text = `${lines[Math.floor(chance(world, 51) * lines.length)]!} ${text}`;
+  }
   if (d.temper.kind === 'drunk') text = slur(text);
   // Don't queue talk faster than it can be heard: spoken length plus a pause.
   const words = text.split(/\s+/).filter(Boolean).length;

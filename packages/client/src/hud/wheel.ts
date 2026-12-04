@@ -3,6 +3,7 @@ import {
   commandEnabled,
   isAsk,
   lineLabel,
+  lineSaid,
   lineText,
   radioFor,
   RESTRAIN,
@@ -19,7 +20,7 @@ import { createGear } from './gear';
 
 export type WheelPage = 'top' | 'talk' | 'restrain' | 'radio';
 export type Slice =
-  | { kind: 'cmd'; id: LineId; label: string; enabled: boolean }
+  | { kind: 'cmd'; id: LineId; label: string; enabled: boolean; said: boolean }
   | { kind: 'page'; page: WheelPage; label: string; enabled: boolean };
 
 const PAGE_LABEL: Record<Exclude<WheelPage, 'top'>, string> = {
@@ -30,12 +31,15 @@ const PAGE_LABEL: Record<Exclude<WheelPage, 'top'>, string> = {
 export const WHEEL_RADIUS = 210;
 const INNER = 62;
 const DWELL = 0.35;
+/** How long the wheel remembers its last page (ms). */
+const REMEMBER_MS = 15000;
 
 const cmdSlice = (w: World, id: LineId): Slice => ({
   kind: 'cmd',
   id,
   label: lineLabel(w, id),
   enabled: isAsk(id) || commandEnabled(w, id),
+  said: lineSaid(w, id),
 });
 /** A page holds what the number keys can reach (1-9), Back included. */
 const PAGE_SLICES = 9;
@@ -83,6 +87,8 @@ export function createWheel() {
   let dwell = 0;
   /** Set once the player moves the cursor or changes page; an untouched wheel releases as a tap. */
   let touched = false;
+  /** When the wheel last closed: reopened soon after, it is on the same page. */
+  let closedAt = -Infinity;
   /** The quick lines under the crosshair: what a tap of the talk key says while the wheel stays shut. */
   const quick = createQuick();
   /** Hold B: the gear wheel (pistol, taser, flashlight, hands free). */
@@ -106,6 +112,7 @@ export function createWheel() {
       return null;
     }
     open = false;
+    closedAt = performance.now();
     return s.id;
   };
 
@@ -131,10 +138,12 @@ export function createWheel() {
     show() {
       open = true;
       touched = false;
-      page = 'top';
+      // The wheel remembers the page it was last on, for a little while.
+      if (performance.now() - closedAt > REMEMBER_MS) page = 'top';
       resetCursor();
     },
     close() {
+      if (open) closedAt = performance.now();
       open = false;
     },
     move(dx: number, dy: number) {
@@ -212,7 +221,15 @@ export function drawWheel(ctx: CanvasRenderingContext2D, w: World, wheel: Wheel,
     const r = (WHEEL_RADIUS + INNER) / 2 + 6;
     const tx = cx + Math.cos(mid) * r;
     const ty = cy + Math.sin(mid) * r;
-    const color = !s.enabled ? 'rgba(255,255,255,.35)' : on ? '#0b0d10' : '#f2f2f2';
+    // Greyed when it cannot be said; dimmed when it has been said and answered already.
+    const dim = s.kind === 'cmd' && s.said;
+    const color = !s.enabled
+      ? 'rgba(255,255,255,.35)'
+      : on
+        ? '#0b0d10'
+        : dim
+          ? 'rgba(242,242,242,.6)'
+          : '#f2f2f2';
     ctx.font = `700 ${fs(19)}px ${DISPLAY}`;
     ctx.textAlign = 'center';
     ctx.fillStyle = color;
@@ -225,7 +242,9 @@ export function drawWheel(ctx: CanvasRenderingContext2D, w: World, wheel: Wheel,
   txt(ctx, title, cx, cy + 6, 17, '#ffffff', 'center', DISPLAY, '700');
   const h = wheel.hover === null ? undefined : list[wheel.hover];
   const hint =
-    h?.kind === 'cmd' ? `"${lineText(w, h.id)}"` : `Release ${talkKey} to give the order · 1-8 pick`;
+    h?.kind === 'cmd'
+      ? `"${lineText(w, h.id)}"`
+      : `Let go of ${talkKey} to say it firmly · move to pick · 1-8`;
   // Under the wheel: the dispatch strip owns the top of the screen.
   txt(ctx, hint, cx, cy + WHEEL_RADIUS + 30, 16, '#e8e8e8', 'center');
   ctx.restore();

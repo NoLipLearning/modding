@@ -58,6 +58,8 @@ export type CI = {
   toMenu(): void;
   /** Key hint on screen, what the use outline is on, the ride-along step, and the save. */
   hint(): { id: string; key: string; text: string } | null;
+  strips(): { laid: number; ghost: boolean };
+  crashes(): number;
   useTarget(): { kind: string; id: string } | null;
   tutorial(): { id: string; n: number } | null;
   rideAlong(): void;
@@ -90,7 +92,7 @@ export type CI = {
   renderInfo(
     frames?: number,
     at?: { x: number; y: number; z: number; yaw: number },
-    opts?: { cars?: boolean },
+    opts?: { cars?: boolean; people?: boolean },
   ): { calls: number; triangles: number; shadowCalls: number; lights: number; ms: number };
   /** Caps a share clip's footage to this many seconds (0 = no cap). */
   clipMax(seconds: number): number;

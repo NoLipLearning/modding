@@ -327,6 +327,92 @@
       "Either write the ticket or let me go."
     ]
   },
+  "comments": {
+    "drawn": {
+      "calm": [
+        "Officer, you can put that away. I'm not going anywhere.",
+        "Is the gun really necessary? I'm just standing here."
+      ],
+      "nervous": [
+        "Oh my god, please don't point that at me. Please.",
+        "I'm doing everything you say! Why is that out?"
+      ],
+      "drunk": ["Whoa. Whoa. Is that a real one?", "Hey, careful with that, buddy. Those go off."],
+      "hostile": [
+        "Oh, big man with a gun now. Real brave.",
+        "Go on then. Pull a gun on a guy for standing here."
+      ]
+    },
+    "backup": {
+      "calm": ["You need backup? For me?", "More of you are coming? Okay. Sure."],
+      "nervous": [
+        "Backup? Why do you need backup? What did I do?",
+        "Oh no. Oh no, there's more of you coming?"
+      ],
+      "drunk": [
+        "Ooh, you're calling your friends. Is it a party?",
+        "How many cops does it take? That's a joke. I forget the end."
+      ],
+      "hostile": [
+        "Calling your little friends. Can't handle it yourself?",
+        "Yeah, call the whole department. Paid Leave PD, everybody."
+      ]
+    },
+    "searchClean": {
+      "calm": ["Like I said. Nothing in there.", "Find what you were looking for? No? Okay."],
+      "nervous": ["See? See? Nothing. I told you, nothing.", "Is that it? Am I okay? I'm okay, right?"],
+      "drunk": ["Told you. Clean as a... as a clean thing.", "You find my other shoe in there? No?"],
+      "hostile": [
+        "Nothing. Shocking. Put it all back how you found it.",
+        "Enjoy yourself? Find anything? Didn't think so."
+      ]
+    },
+    "goodCop": {
+      "calm": [
+        "Good cop, bad cop? I've seen the show, officers.",
+        "One nice one, one loud one. I see what this is."
+      ],
+      "nervous": [
+        "Why is that one yelling and you're being nice? Which one do I listen to?",
+        "Is this the good cop, bad cop thing? It's working. It's really working."
+      ],
+      "drunk": [
+        "Ohh. You're the nice one. And he's the... other one. Classic.",
+        "Good cop, bad cop. Which one's got the snacks?"
+      ],
+      "hostile": [
+        "Good cop, bad cop. Did you two rehearse that in the car?",
+        "Cute act. One barks, one begs. Paid Leave PD's finest."
+      ]
+    }
+  },
+  "oneAtATime": {
+    "calm": ["One at a time, please.", "Hang on. One of you at a time."],
+    "nervous": [
+      "One at a time! Please! I can't, I can't do two!",
+      "Wait, wait, who am I answering? One at a time!"
+    ],
+    "drunk": ["Whoa. Stereo. One at a time, fellas.", "There's two of you? One at a time."],
+    "hostile": ["One at a time! You two share a brain?", "Pick one of you to talk. One."]
+  },
+  "alreadyAsked": {
+    "calm": ["You already asked me that, officer.", "Same answer as before.", "Like I said the first time."],
+    "nervous": [
+      "I, I already told you that. Did I say it wrong?",
+      "You asked that already. Is it a test? Is this a test?",
+      "I said. I already said. Should I say it again?"
+    ],
+    "drunk": [
+      "You asked me that. I think. Somebody did.",
+      "Déjà vu, man. We did this one.",
+      "Again? Okay. Same as last time. Whatever I said."
+    ],
+    "hostile": [
+      "You already asked me that. Write it down this time.",
+      "Asked and answered. You deaf?",
+      "Same answer. Ask me a third time, see what happens."
+    ]
+  },
   "accuse": {
     "label": "Are you lying?",
     "text": "Are you lying to me right now?"

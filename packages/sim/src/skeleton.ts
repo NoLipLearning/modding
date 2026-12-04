@@ -333,17 +333,17 @@ export type HitVolume = { zone: Zone; part: number; pivot: JointName; a: Vec3; b
  * 7 thigh L, 8 shin L, 9 thigh R, 10 shin R.
  */
 export const HIT_PARTS: readonly Omit<HitVolume, 'part'>[] = [
-  { zone: 'head', pivot: 'neck', a: { x: 0, y: 0.17, z: 0.01 }, b: { x: 0, y: 0.24, z: 0.01 }, r: 0.12 },
+  { zone: 'head', pivot: 'neck', a: { x: 0, y: 0.14, z: 0.01 }, b: { x: 0, y: 0.225, z: 0.01 }, r: 0.135 },
   { zone: 'torso', pivot: 'spine', a: { x: 0, y: 0.12, z: 0 }, b: { x: 0, y: 0.48, z: 0 }, r: 0.2 },
   { zone: 'torso', pivot: 'hips', a: { x: 0, y: -0.04, z: 0 }, b: { x: 0, y: 0.06, z: 0 }, r: 0.17 },
-  { zone: 'arm', pivot: 'shoulderL', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.3, z: 0 }, r: 0.055 },
-  { zone: 'arm', pivot: 'elbowL', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.33, z: 0 }, r: 0.05 },
-  { zone: 'arm', pivot: 'shoulderR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.3, z: 0 }, r: 0.055 },
-  { zone: 'arm', pivot: 'elbowR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.33, z: 0 }, r: 0.05 },
-  { zone: 'leg', pivot: 'hipL', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.45, z: 0 }, r: 0.075 },
-  { zone: 'leg', pivot: 'kneeL', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.47, z: 0.03 }, r: 0.06 },
-  { zone: 'leg', pivot: 'hipR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.45, z: 0 }, r: 0.075 },
-  { zone: 'leg', pivot: 'kneeR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.47, z: 0.03 }, r: 0.06 },
+  { zone: 'arm', pivot: 'shoulderL', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.3, z: 0 }, r: 0.075 },
+  { zone: 'arm', pivot: 'elbowL', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.33, z: 0 }, r: 0.065 },
+  { zone: 'arm', pivot: 'shoulderR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.3, z: 0 }, r: 0.075 },
+  { zone: 'arm', pivot: 'elbowR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.33, z: 0 }, r: 0.065 },
+  { zone: 'leg', pivot: 'hipL', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.45, z: 0 }, r: 0.095 },
+  { zone: 'leg', pivot: 'kneeL', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.47, z: 0.03 }, r: 0.08 },
+  { zone: 'leg', pivot: 'hipR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.45, z: 0 }, r: 0.095 },
+  { zone: 'leg', pivot: 'kneeR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.47, z: 0.03 }, r: 0.08 },
 ];
 
 /** World-space capsules for a posed skeleton. */

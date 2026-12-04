@@ -44,6 +44,8 @@ export type PlayerInput = {
   command?: CommandId;
   /** A question from the call's story (docs/dialogue.md), "accuse", or "callout:<fact>". */
   ask?: string;
+  /** The talk key was held a moment longer: the line is said firmly. */
+  firm?: boolean;
   interact: boolean;
   aid: boolean;
   clear: boolean;
@@ -170,6 +172,8 @@ export type Officer = {
   seated?: boolean;
   /** Set on the AI backup officer: what he's doing. No player drives him. */
   ai?: BackupBrain;
+  /** Carrying a spike strip (see `spikes.ts`). */
+  strip?: boolean;
 };
 
 export type DriverState =
@@ -220,6 +224,16 @@ export type Driver = {
   firstShot: number;
   wounded: boolean;
   legHits: number;
+  /** Damage taken per hit area (the 11 `HIT_PARTS`), and how fast the wounds bleed (0 = not at all). */
+  wounds: number[];
+  bleed: number;
+  /** Where the last drop of the blood trail fell, and how many have fallen. */
+  dripAt: { x: number; z: number } | null;
+  drips: number;
+  /** The aid clock: 0 when they went down, 1 when the bleeding kills them. */
+  bleedClock: number;
+  /** Reeling from a hit to the head until this time. */
+  staggerUntil: number;
   fledOnce: boolean;
   /** Where a short bolt (`boltFor`) started. */
   boltFrom?: { x: number; z: number };
@@ -384,7 +398,12 @@ export type Frame = {
     police: boolean;
     color?: number;
     ambulance?: boolean;
+    flats?: number;
   }[];
+  /** Spike strips on the road (missing when there are none). */
+  strips?: { a: { x: number; z: number }; b: { x: number; z: number } }[];
+  /** Smashed fronts: where the car went in, which way it was facing, and how long ago (s). */
+  crashes?: { x: number; z: number; yaw: number; age: number }[];
   /** Pedestrians (patrol map only). */
   walkers?: { pos: Vec3; yaw: number; phase: number; down?: boolean }[];
   driver: {
@@ -436,14 +455,72 @@ export type Vehicle = {
   ambulance?: boolean;
   /** Seconds a player has driven it into a wall without getting anywhere (see `unstick`). */
   stuck?: number;
+  /** Flat tyres, one bit each: front left, front right, rear left, rear right (see `spikes.ts`). */
+  flats?: number;
+  /** Seconds a patrol car has been on flats, toward fleet services changing them. */
+  flatT?: number;
+  /** Spike strips still in the car (a patrol car starts with two; missing means untouched). */
+  strips?: number;
+  /**
+   * Set on the pursuit's cars (see `pursuit.ts`): metres along the chase path. They are moved along
+   * it by the pursuit, not by the car physics, and nobody can get in.
+   */
+  rail?: number;
 };
+
+/** A pursuit heading for a spike point on the patrol map (see `pursuit.ts`). */
+export type Pursuit = {
+  /** The spike point's id in the level. */
+  point: string;
+  seed: number;
+  startedAt: number;
+  /** When the runner reaches the spike point (the countdown's zero), and when it comes onto the map. */
+  hitAt: number;
+  enterAt: number;
+  /** coming: heard on the radio only. chase: on the map. Then spiked or missed, then over. */
+  phase: 'coming' | 'chase' | 'spiked' | 'missed' | 'over';
+  /** "a stolen ice cream van", and its paint. */
+  what: string;
+  color: number;
+  /** The units chasing, in line order ("Unit 14" first). */
+  units: string[];
+  /** Radio lines said so far, the one-off cues already used (bits), and the street the runner is on. */
+  said: number;
+  cues: number;
+  leg: number;
+  /** After the strip: when the braking started and each car's own curve (runner first). */
+  stop?: { at: number; cars: { s0: number; v0: number; a: number }[] };
+  outcome?: 'spiked' | 'missed';
+  /** Where the runner ended up. */
+  endedAt?: Vec3;
+  /** The spin-out: which crash target, when it left the road, and the curve from there to the wall. */
+  crash?: {
+    target: string;
+    t0: number;
+    dur: number;
+    x0: number;
+    z0: number;
+    yaw0: number;
+    x3: number;
+    z3: number;
+    yaw3: number;
+    v0: number;
+    wob: number;
+  };
+  /** It is in the wall. */
+  crashed?: boolean;
+};
+
+/** A spike strip lying on the road, end to end. `by`: the officer who threw it; `t`: when. */
+export type Strip = { a: { x: number; z: number }; b: { x: number; z: number }; by: number; t: number };
 
 /** How an ambient car drives (see `traffic.ts`). */
 export type TrafficAi = {
   route: string;
   /** Index of the route point it is heading for. */
   next: number;
-  mode: 'drive' | 'pullover' | 'stopped';
+  /** `flat`: stopped at the kerb on flat tyres (not a traffic stop). `yield`: pulled in to let a chase by. */
+  mode: 'drive' | 'pullover' | 'stopped' | 'flat' | 'yield';
   /** Speeding: an on-view violation you can pull over. */
   violator: boolean;
   /** Seconds a police car with its lights on has been right behind it. */
@@ -489,6 +566,12 @@ export type World = {
   cars: Vehicle[];
   /** Pedestrians on the patrol map (empty on a call). */
   walkers: Walker[];
+  /** Spike strips lying on the road (missing until one is laid). */
+  strips?: Strip[];
+  /** The pursuit this patrol has been asked to help stop, once there is one. */
+  pursuit?: Pursuit;
+  /** Fronts a car has gone into this shift (they stay smashed until the shift ends). */
+  crashes?: { target: string; at: { x: number; z: number }; yaw: number; t: number }[];
   equipment: Equipment;
   /** Driver intent as rolled at creation. */
   intent0: Intent;

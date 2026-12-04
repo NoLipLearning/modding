@@ -32,6 +32,7 @@ import { rideAlongTick } from './rideAlong';
 import { dozerTick, firstShiftOptions } from './firstShift';
 import { FILL_AFTER, fillLine, toneOf, toneOptions } from './laughs';
 import { PERSONALITIES } from './driver/personality';
+import { PURSUIT_S, runnerFor, spikePoints, startPursuit } from './pursuit';
 import { DT, type DriverMode, type Officer, type PlayerInput, type TwistMode, type World } from './types';
 
 /**
@@ -78,6 +79,8 @@ export type ShiftCall = {
   recording?: Recording;
   /** The first-shift call is set up to be easy and funny: a pinned driver, always compliant. */
   pinned?: { personality: string; record: string };
+  /** A pursuit to stop with a spike strip: it plays out on the patrol map (see `pursuit.ts`). */
+  pursuit?: boolean;
 };
 
 /** What dispatch and the officers say on the radio during the shift (not during a call). */
@@ -117,6 +120,8 @@ export type ShiftOpts = {
    * only its one call, nothing else happens on the radio, and the shift ends when that call does.
    */
   tutorial?: Incident;
+  /** The spike-strip pursuit: `always` asks for it as the first call, `never` leaves it out (default: now and then). */
+  spike?: 'always' | 'never';
 };
 
 export type Shift = {
@@ -279,7 +284,7 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   const alive = shift.patrol.officers.filter((o) => o.alive);
   if (!alive.length) return endShift(shift, 'Officer down.');
   const stopped = pulledOver(shift.patrol);
-  if (stopped) return startOnView(shift, stopped.id);
+  if (stopped && !chaseOn(shift)) return startOnView(shift, stopped.id);
   updateSpeeder(shift);
   const quip = tutorial ? null : partnerQuip(shift.opts.mods, shift.seed, shift.t, DT, 55);
   if (quip) say(shift, 'partner', quip);
@@ -306,16 +311,42 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
     if (inputs.some((i) => i?.answer)) {
       c.state = 'enRoute';
       c.acceptedAt = shift.t;
-      say(shift, 'officer', `${shift.patrol.officers[0]!.name}, copy. En route to ${(c.told ?? c).address}.`);
+      if (c.pursuit) {
+        startPursuit(shift.patrol, { point: c.siteId, seed: c.seed, countdown: spikeCountdown(shift, c) });
+        say(shift, 'officer', `${shift.patrol.officers[0]!.name}, copy. Spikes at ${c.address}.`);
+      } else
+        say(
+          shift,
+          'officer',
+          `${shift.patrol.officers[0]!.name}, copy. En route to ${(c.told ?? c).address}.`,
+        );
     } else if (tutorial) {
       // Dozer waits. He's great at waiting.
     } else if (shift.t >= c.offeredAt + OFFER_FOR) {
       c.state = 'handedOff';
-      say(shift, 'dispatch', `Unit 14, take the ${c.kind.toLowerCase()} at ${c.address}.`);
+      say(
+        shift,
+        'dispatch',
+        c.pursuit ? SPIKE_UNANSWERED : `Unit 14, take the ${c.kind.toLowerCase()} at ${c.address}.`,
+      );
       shift.nextCallAt = shift.t + nextGap(shift);
     } else if (!c.repeated && shift.t >= c.offeredAt + OFFER_FOR / 2) {
       c.repeated = true;
       say(shift, 'dispatch', `${shift.patrol.officers[0]!.name}, do you copy?`);
+    }
+  } else if (c?.state === 'enRoute' && c.pursuit) {
+    // The chase plays out on the patrol map; the call is over when the chase is.
+    const p = shift.patrol.pursuit;
+    if (p?.phase === 'missed' && !c.repeated) {
+      c.repeated = true;
+      c.address = 'wherever he ends up';
+    }
+    if (!p || p.phase === 'over') {
+      c.state = 'done';
+      c.endedAt = shift.t;
+      if (p?.endedAt) c.at = { ...p.endedAt };
+      say(shift, 'dispatch', p?.outcome === 'spiked' ? SPIKE_DONE : SPIKE_MISSED);
+      shift.nextCallAt = shift.t + nextGap(shift);
     }
   } else if (c?.state === 'enRoute') {
     if (alive.some((o) => Math.hypot(o.pos.x - c.at.x, o.pos.z - c.at.z) <= ARRIVE_RADIUS))
@@ -360,7 +391,82 @@ function endShift(shift: Shift, reason: string): void {
 }
 
 /** Picks a kind of call and a free site that fits it, and puts it out on the radio. */
+/** Whether a pursuit is on its way through the patrol map. */
+const chaseOn = (shift: Shift) => !!shift.patrol.pursuit && shift.patrol.pursuit.phase !== 'over';
+
+export const SPIKE_UNANSWERED = 'All units, disregard the pursuit. The vehicle has stopped. In a building.';
+export const SPIKE_DONE = 'All units, pursuit is over. Vehicle is stopped. Nice work, somebody.';
+export const SPIKE_MISSED = 'All units, pursuit is over. The vehicle stopped on its own. Fire is on the way.';
+/** How the chasing unit asks for help ({name}, {what}, {where}). */
+export const SPIKE_REQUEST =
+  '{name}, Unit 14. We are behind {what} and we cannot stop him. Can you get spikes across {where}? You have about a minute. Please.';
+
+/** A whole number from the shift's seed, without touching its dice (so other calls stay as they were). */
+function seeded(seed: number, salt: number, n: number): number {
+  let h = (seed ^ Math.imul(salt + 1, 0x9e3779b1)) >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return ((h ^ (h >>> 16)) >>> 0) % n;
+}
+
+/**
+ * Whether the next call out is the pursuit: at most once a shift, in about one shift in three,
+ * never the first call, and not on a first shift or the ride-along (plan K7 features it there).
+ */
+function wantsSpike(shift: Shift): boolean {
+  const mode = shift.opts.spike;
+  if (mode === 'never' || shift.opts.tutorial || !spikePoints(shift.level).length) return false;
+  if (shift.calls.some((c) => c.pursuit)) return false;
+  if (mode === 'always') return true;
+  if (shift.opts.firstShift) return false;
+  return shift.calls.length === spikeCallIndex(shift.seed);
+}
+
+/** Which call of a shift with this seed is the pursuit (0 is the first call), or -1 for none. */
+export const spikeCallIndex = (seed: number): number =>
+  seeded(seed, 77, 3) === 0 ? 1 + seeded(seed, 78, 2) : -1;
+
+/** Seconds the player gets: about a minute, more when the spot is a long way off. */
+function spikeCountdown(shift: Shift, c: ShiftCall): number {
+  const o = shift.patrol.officers[0]!.pos;
+  const far = Math.hypot(c.at.x - o.x, c.at.z - o.z);
+  return Math.min(90, Math.max(PURSUIT_S, far / 6 + 35));
+}
+
+/** The chasing units ask for a spike strip at a point near the player. */
+function offerSpike(shift: Shift): void {
+  const o = shift.patrol.officers[0]!.pos;
+  const byDist = spikePoints(shift.level)
+    .map((p) => ({ p, d: Math.hypot(p.at.x - o.x, p.at.z - o.z) }))
+    .sort((a, b) => a.d - b.d);
+  const close = byDist.filter((x) => x.d <= 200);
+  const pool = close.length ? close : byDist.slice(0, 1);
+  const seed = seeded(shift.seed, 79 + shift.calls.length, 2 ** 31 - 1);
+  const point = pool[seeded(seed, 1, pool.length)]!.p;
+  shift.calls.push({
+    n: shift.calls.length + 1,
+    incidentId: 'spike-intercept',
+    siteId: point.id,
+    kind: 'Pursuit',
+    place: point.name,
+    address: point.name,
+    seed,
+    state: 'offered',
+    offeredAt: shift.t,
+    at: { x: point.at.x, y: 0, z: point.at.z },
+    pursuit: true,
+  });
+  say(
+    shift,
+    'dispatch',
+    SPIKE_REQUEST.replace('{name}', shift.patrol.officers[0]!.name ?? 'Unit 12')
+      .replace('{what}', runnerFor(seed).what)
+      .replace('{where}', point.name),
+  );
+}
+
 function offerCall(shift: Shift): void {
+  if (wantsSpike(shift)) return offerSpike(shift);
   let options: { inc: Incident; siteId: string }[] = [];
   for (const inc of shift.opts.incidents)
     if (runsAt(inc.when, shift.time))
@@ -441,6 +547,8 @@ function carry(from: Officer, to: Officer): void {
   to.pepper = from.pepper;
   to.fl = from.fl;
   if (from.name !== undefined) to.name = from.name;
+  if (from.strip) to.strip = true;
+  else delete to.strip;
 }
 
 function startCall(shift: Shift, c: ShiftCall): void {
@@ -522,7 +630,7 @@ function closeCall(shift: Shift): void {
 
 /** The unit's own cars (not the ambient traffic). */
 function unitCars(shift: Shift) {
-  return shift.patrol.cars.filter((car) => !car.ai);
+  return shift.patrol.cars.filter((car) => !car.ai && car.rail === undefined);
 }
 
 /** Now and then a car speeds past near the unit; it gets away if nobody lights it up in time. */

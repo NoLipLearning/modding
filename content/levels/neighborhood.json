@@ -11476,5 +11476,433 @@
    "facing": "n",
    "style": "blocks"
   }
+ ],
+ "spikePoints": [
+  {
+   "id": "main-mill",
+   "name": "Main St at Mill Ln",
+   "at": {
+    "x": 0,
+    "z": -30
+   },
+   "path": [
+    {
+     "x": -108,
+     "z": 60.5
+    },
+    {
+     "x": 0,
+     "z": 60.5
+    },
+    {
+     "x": 0,
+     "z": -80
+    },
+    {
+     "x": 60,
+     "z": -80
+    }
+   ]
+  },
+  {
+   "id": "fifth-main",
+   "name": "5th St at Main St",
+   "at": {
+    "x": -20,
+    "z": -80
+   },
+   "path": [
+    {
+     "x": -108,
+     "z": -80
+    },
+    {
+     "x": 84,
+     "z": -80
+    },
+    {
+     "x": 84,
+     "z": -40
+    }
+   ]
+  },
+  {
+   "id": "alder-main",
+   "name": "Alder St past Main St",
+   "at": {
+    "x": 30,
+    "z": 0
+   },
+   "path": [
+    {
+     "x": -108,
+     "z": 0
+    },
+    {
+     "x": 84,
+     "z": 0
+    },
+    {
+     "x": 84,
+     "z": 40
+    }
+   ]
+  },
+  {
+   "id": "elm-alder",
+   "name": "Elm St at Alder St",
+   "at": {
+    "x": 84,
+    "z": 15
+   },
+   "path": [
+    {
+     "x": -108,
+     "z": 60.5
+    },
+    {
+     "x": 84,
+     "z": 60.5
+    },
+    {
+     "x": 84,
+     "z": -80
+    },
+    {
+     "x": 40,
+     "z": -80
+    }
+   ]
+  },
+  {
+   "id": "cedar-main",
+   "name": "Cedar St past Main St",
+   "at": {
+    "x": 30,
+    "z": 60.5
+   },
+   "path": [
+    {
+     "x": -108,
+     "z": 0
+    },
+    {
+     "x": -56,
+     "z": 0
+    },
+    {
+     "x": -56,
+     "z": 60.5
+    },
+    {
+     "x": 84,
+     "z": 60.5
+    },
+    {
+     "x": 84,
+     "z": 20
+    }
+   ]
+  },
+  {
+   "id": "main-fuel",
+   "name": "Main St by Quik Fuel",
+   "at": {
+    "x": 0,
+    "z": -25
+   },
+   "path": [
+    {
+     "x": -108,
+     "z": -80
+    },
+    {
+     "x": 0,
+     "z": -80
+    },
+    {
+     "x": 0,
+     "z": 60.5
+    },
+    {
+     "x": -40,
+     "z": 60.5
+    }
+   ]
+  }
+ ],
+ "crashTargets": [
+  {
+   "id": "pawn",
+   "name": "Pawn & Order",
+   "at": {
+    "x": -8.5,
+    "z": -58.2
+   },
+   "into": {
+    "x": -1,
+    "z": 0
+   },
+   "line": "He's in Pawn & Order. Every alarm clock in the place is going off."
+  },
+  {
+   "id": "vape",
+   "name": "Vape Escape",
+   "at": {
+    "x": -8.5,
+    "z": -67
+   },
+   "into": {
+    "x": -1,
+    "z": 0
+   },
+   "line": "He's in Vape Escape. It is very cloudy in there. More than usual."
+  },
+  {
+   "id": "for-lease",
+   "name": "the one that is for lease",
+   "at": {
+    "x": -8.5,
+    "z": -71.3
+   },
+   "into": {
+    "x": -1,
+    "z": 0
+   },
+   "line": "He's hit the empty one. It is still for lease. More so."
+  },
+  {
+   "id": "donuts",
+   "name": "Probable Cause Donuts",
+   "at": {
+    "x": 16,
+    "z": -73.5
+   },
+   "into": {
+    "x": 0,
+    "z": 1
+   },
+   "line": "Not the donuts. Not the donuts!"
+  },
+  {
+   "id": "bail",
+   "name": "In & Out Bail Bonds",
+   "at": {
+    "x": 33,
+    "z": -73.5
+   },
+   "into": {
+    "x": 0,
+    "z": 1
+   },
+   "line": "He's in the bail bonds place. That saves a trip."
+  },
+  {
+   "id": "pd",
+   "name": "the police station",
+   "at": {
+    "x": 24,
+    "z": -89
+   },
+   "into": {
+    "x": 0,
+    "z": -1
+   },
+   "line": "He has hit the station. Our station. He's turned himself in, I guess."
+  },
+  {
+   "id": "substation",
+   "name": "the substation",
+   "at": {
+    "x": 70,
+    "z": -86.9
+   },
+   "into": {
+    "x": 0,
+    "z": -1
+   },
+   "line": "He's in the substation. If the lights go out, that's why."
+  },
+  {
+   "id": "motel-back",
+   "name": "the Alibi Inn",
+   "at": {
+    "x": 62,
+    "z": -73.3
+   },
+   "into": {
+    "x": 0,
+    "z": 1
+   },
+   "line": "He's checked in to the Alibi Inn. Through the back wall."
+  },
+  {
+   "id": "motel",
+   "name": "the Alibi Inn",
+   "at": {
+    "x": 77.3,
+    "z": -52
+   },
+   "into": {
+    "x": -1,
+    "z": 0
+   },
+   "line": "He's checked in to the Alibi Inn. Through the wall."
+  },
+  {
+   "id": "dale-office",
+   "name": "Honest Dale's office",
+   "at": {
+    "x": 75.3,
+    "z": -21
+   },
+   "into": {
+    "x": -1,
+    "z": 0
+   },
+   "depth": 0.4,
+   "line": "He's hit Honest Dale's office. Dale is not in. Dale is never in."
+  },
+  {
+   "id": "dale",
+   "name": "Honest Dale's",
+   "at": {
+    "x": 57.7,
+    "z": -7.1
+   },
+   "into": {
+    "x": 0,
+    "z": -1
+   },
+   "depth": 0.2,
+   "line": "He's parked it at Honest Dale's. On top of another one."
+  },
+  {
+   "id": "house-alder",
+   "name": "a house on Alder St",
+   "at": {
+    "x": 52,
+    "z": 10.5
+   },
+   "into": {
+    "x": 0,
+    "z": 1
+   }
+  },
+  {
+   "id": "house-alder-2",
+   "name": "a house on Alder St",
+   "at": {
+    "x": 63,
+    "z": 13.5
+   },
+   "into": {
+    "x": 0,
+    "z": 1
+   }
+  },
+  {
+   "id": "house-elm-n",
+   "name": "a house in Elm Heights",
+   "at": {
+    "x": 77,
+    "z": 44
+   },
+   "into": {
+    "x": -1,
+    "z": 0
+   },
+   "line": "He's in a house in Elm Heights. The HOA is going to fine somebody."
+  },
+  {
+   "id": "house-cedar-s",
+   "name": "a house on Cedar St",
+   "at": {
+    "x": 60,
+    "z": 48.5
+   },
+   "into": {
+    "x": 0,
+    "z": -1
+   }
+  },
+  {
+   "id": "house-cedar-n",
+   "name": "a house on Cedar St",
+   "at": {
+    "x": 52,
+    "z": 74
+   },
+   "into": {
+    "x": 0,
+    "z": 1
+   }
+  },
+  {
+   "id": "church-sign",
+   "name": "the church sign",
+   "at": {
+    "x": 62,
+    "z": 69.8
+   },
+   "into": {
+    "x": 0,
+    "z": 1
+   },
+   "depth": 0.4,
+   "line": "He's taken out the church sign. It just says HONK now."
+  },
+  {
+   "id": "statue",
+   "name": "the statue in Millbrook Park",
+   "at": {
+    "x": -12.6,
+    "z": 28
+   },
+   "into": {
+    "x": -1,
+    "z": 0
+   },
+   "depth": 0.3,
+   "line": "He's hit the statue of the founder. The founder is down."
+  },
+  {
+   "id": "house-main-e",
+   "name": "a house on Main St",
+   "at": {
+    "x": 19.5,
+    "z": 44
+   },
+   "into": {
+    "x": 1,
+    "z": 0
+   }
+  },
+  {
+   "id": "house-main-w",
+   "name": "a house by the park",
+   "at": {
+    "x": -15.5,
+    "z": 44
+   },
+   "into": {
+    "x": -1,
+    "z": 0
+   }
+  },
+  {
+   "id": "dale-east",
+   "name": "Honest Dale's",
+   "at": {
+    "x": 74.2,
+    "z": -9.5
+   },
+   "into": {
+    "x": -1,
+    "z": 0
+   },
+   "depth": 0.2,
+   "line": "He's parked it at Honest Dale's. On top of another one."
+  }
  ]
 }

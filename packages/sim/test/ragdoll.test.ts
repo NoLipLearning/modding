@@ -239,13 +239,58 @@ describe('ragdoll physics', () => {
     const startHead = at(rd, P.head);
     run(rd, 0.95, {
       each: () =>
-        CONSTRAINTS.forEach((c, i) =>
+        CONSTRAINTS.forEach((c, i) => {
+          // The soft rest-pose limits are not part of the rigid plank.
+          if (c.kind === 'tuck') return;
           expect(Math.abs(dist(rd, c.a, c.b) / rd.rest[i]! - 1), `${c.kind} ${c.a}-${c.b}`).toBeLessThan(
             0.03,
-          ),
-        ),
+          );
+        }),
     });
     expect(Math.abs(at(rd, P.head).z - startHead.z)).toBeGreaterThan(0.2);
+  });
+
+  test('a wounded arm goes fully loose while the other still holds its limit', () => {
+    const fold = (limp: boolean) => {
+      const rd = standing();
+      if (limp) rd.limp[P.elbowL] = rd.limp[P.handL] = 1;
+      // Fold the arm right up: put the hand and elbow almost on the shoulder.
+      for (const [p, off] of [
+        [P.handL, 0.06],
+        [P.elbowL, 0.03],
+      ] as const)
+        for (const arr of [rd.pos, rd.prev]) {
+          arr[p * 3] = arr[P.shoulderL * 3]! + off;
+          arr[p * 3 + 1] = arr[P.shoulderL * 3 + 1]!;
+          arr[p * 3 + 2] = arr[P.shoulderL * 3 + 2]!;
+        }
+      run(rd, 1 / 30);
+      const least = dist(rd, P.handL, P.shoulderL);
+      return least;
+    };
+    const held = fold(false);
+    const loose = fold(true);
+    expect(loose).toBeLessThan(held * 0.8);
+    expect(held).toBeGreaterThan(0.15);
+  });
+
+  test('a body comes to rest with its arms and legs in, not spread like a star', () => {
+    for (const push of [
+      { x: 1, y: 0, z: 0 },
+      { x: 0, y: 0, z: 1 },
+      { x: -0.7, y: 0, z: -0.7 },
+    ]) {
+      const rd = standing();
+      // Arms flung straight out sideways as it goes over.
+      applyImpulse(rd, P.handL, { x: 1, y: 0.3, z: 0 }, 5);
+      applyImpulse(rd, P.handR, { x: -1, y: 0.3, z: 0 }, 5);
+      applyImpulse(rd, P.neck, push, 4);
+      run(rd, 8);
+      const arm = dist(rd, P.handL, P.elbowL) + dist(rd, P.elbowL, P.shoulderL);
+      const reach = arm + dist(rd, P.shoulderL, P.neck) + dist(rd, P.neck, P.pelvis);
+      expect(dist(rd, P.handL, P.pelvis)).toBeLessThan(reach * 0.72);
+      expect(dist(rd, P.handR, P.pelvis)).toBeLessThan(reach * 0.72);
+    }
   });
 
   test('300 ticks take under 50 ms', () => {

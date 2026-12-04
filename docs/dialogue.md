@@ -125,6 +125,7 @@ the same thing at the same moment.
 
 `npm run conversations` plays ten set calls and writes what was said when, with the pause before
 each answer and the reactions, into `conversations/`.
+
 - **Interruptions** (step 4, `interrupt.ts`). A question over someone's answer cuts in at once
   unless they have under 0.6 s left. They take it by mood (`INTERRUPT_MOOD`, lines in
   `interruptions`); a nervous person may have to find their place (`lostPlace`). Orders cut in with
@@ -134,3 +135,39 @@ each answer and the reactions, into `conversations/`.
   them (10 s for a calm person) gets a response: a liar fills the silence at `OVERSHARE_ODDS`
   (a visible tell), otherwise a line by mood (`silence`). After 20 s with nothing said to them the
   person asks what happens now (`prompts`), up to three times, 30 s apart.
+- **People start things** (step 6, `unasked.ts`). With an officer near and about 4 s of real quiet,
+  someone with a personality brings up one of their own `unasked` lines, and every second time asks
+  one of their `questionsBack` (`content/dialogue/personalities.json`). A question puts its two or
+  three quick answers on the player's list (`ask:back:<n>`) for `BACK_OPEN_S`; each answer has the
+  officer's line, the reply and a mood change. First thing after `UNASKED_FIRST`, then one every
+  `UNASKED_EVERY`; each line and question is used once per call. Anyone also remarks once on a
+  pistol out while they comply, backup being called and a search that found nothing (`comments`
+  in `common.json`, by mood). Nothing is said while anyone has the floor, and no dice are rolled.
+  The silence rules go first after a question, and the 20 s prompt only takes over once they have
+  run out of things to bring up.
+- **One key holds a conversation** (step 7, `onekey.ts`). The quick list's first line (what a tap
+  says) follows a traffic stop's own steps while the driver is seated (`stopNext`): why I stopped
+  you, license, run it (the laptop when standing at the patrol car, else the radio), then by what
+  came back: explain and a warning (clean), explain and a ticket (expired, suspended), or step out
+  (wanted, stolen, drunk, or a caught lie about drinking). Urgent orders for his state still come
+  first, then answers to a question he asked, then a caught lie, then the stop's step, then
+  follow-ups. A follow-up stays on offer for `FOLLOW_Q_S` or until asked. Asking what was already
+  answered gets `alreadyAsked` by mood (`AGAIN_MOOD`), unless the lie was caught since. Holding the
+  talk key past 0.35 s and letting go without touching the wheel says the line firmly
+  (`input.firm`, `FIRM`): orders are shouted and land harder, most on nervous people; hostile
+  people get angrier. The wheel reopens on its last page for 15 s and dims lines already said.
+- **Voices, captions, looking** (step 8, `delivery.ts`, client `audio/clips.ts`). `npm run
+  line-lengths` measures every clip with ffmpeg and writes the seconds of voice in it
+  (`lineLengths.json`, the sim's timing) and `voice/trim.json` (start, seconds, gain): the game plays
+  only that window and evens out each speaker's loudness, so the files are not changed and the
+  beats above are the only gaps. `npm run line-lengths -- --check` fails if a clip would be heard
+  with over 0.05 s of silence on it. The main suspect's lines carry a `rate`: up to `RATE_PANIC`
+  as panic rises, `RATE_DRUNK` when drunk; the clip is played at that rate and `dur` allows for
+  it. The officer's own clip drops to `OFFICER_UNDER` while a person's clip is also playing.
+  Routine radio traffic waits for a gap in the talk at the scene, at most `RADIO_WAIT_MAX`;
+  urgent traffic and the answer to the officer's own radio call do not wait. A line at the scene
+  with no clip is a murmur under its caption (the browser's voice is only used for the radio).
+  A timed caption comes up phrase by phrase with its voice (`captionShown`) and dims 0.2 s after
+  the voice stops. The person turns to the officer who spoke to them last (`LOOK_S`). Two
+  officers asking within `ONE_AT_A_TIME_S` get `oneAtATime` and an answer to the second; one
+  officer always firm and one always plain gets the `goodCop` remark once.

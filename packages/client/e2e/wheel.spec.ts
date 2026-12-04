@@ -157,3 +157,39 @@ test('a call starts holstered; holding B opens the gear wheel and 2 draws the ta
   expect(await page.evaluate(() => window.__ci.wheel().gear)).toBe(false);
   expect(errors).toEqual([]);
 });
+
+test('holding T a moment longer says the default firmly', async ({ page, errors }) => {
+  await openGame(page);
+  await standingDriver(page);
+  await page.keyboard.down('KeyT');
+  await expect.poll(() => page.evaluate(() => window.__ci.wheel().open), frames).toBe(true);
+  await page.waitForTimeout(600);
+  await page.keyboard.up('KeyT');
+  await expect
+    .poll(() => page.evaluate(() => window.__ci.world().events.some((e) => e.type === 'firm')), frames)
+    .toBe(true);
+  const cmd = await page.evaluate(
+    () =>
+      window.__ci.world().events.find((e) => e.type === 'cmd' && (e as { id?: string }).id === 'hands') as
+        { text: string } | undefined,
+  );
+  expect(cmd?.text).toBe(cmd?.text.toUpperCase());
+  expect(errors).toEqual([]);
+});
+
+test('a quick tap is never firm', async ({ page, errors }) => {
+  await openGame(page);
+  await standingDriver(page);
+  await page.keyboard.press('KeyT');
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() =>
+          window.__ci.world().events.some((e) => e.type === 'cmd' && (e as { id?: string }).id === 'hands'),
+        ),
+      frames,
+    )
+    .toBe(true);
+  expect(await page.evaluate(() => window.__ci.world().events.some((e) => e.type === 'firm'))).toBe(false);
+  expect(errors).toEqual([]);
+});

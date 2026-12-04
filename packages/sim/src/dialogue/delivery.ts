@@ -1,0 +1,91 @@
+import { clamp } from '@ci/shared';
+import type { Officer, World } from '../types';
+
+/**
+ * How lines are delivered (plans/10-dialogue-flow.md, step 8): a panicking person talks a little
+ * faster and higher and a drunk one slower; the radio waits for a gap in the conversation; the
+ * person looks at the officer who spoke; and two officers asking at once get "One at a time!".
+ * Nothing here rolls dice.
+ */
+
+/** Panic above this starts to speed a person up, to at most `RATE_PANIC` at full panic. */
+export const RATE_PANIC_FROM = 40;
+export const RATE_PANIC = 1.08;
+/** A drunk person's lines are this much slower. */
+export const RATE_DRUNK = 0.92;
+
+/** How fast the main suspect says a line right now (1 = as recorded). The sound side plays it at this rate. */
+export function deliveryRate(world: World): number {
+  const d = world.driver;
+  if (d.temper.kind === 'drunk') return RATE_DRUNK;
+  const over = clamp((d.mood.panic - RATE_PANIC_FROM) / (100 - RATE_PANIC_FROM), 0, 1);
+  return Math.round((1 + over * (RATE_PANIC - 1)) * 100) / 100;
+}
+
+/** The longest a routine radio line waits for the people at the scene to stop talking. */
+export const RADIO_WAIT_MAX = 6;
+
+/**
+ * Whether a routine radio line that has waited since `asked` should keep waiting: someone at the
+ * scene is mid-line or mid-exchange. Urgent traffic ("shots fired") never asks.
+ */
+export function radioHeld(world: World, asked: number): boolean {
+  if (world.t - asked >= RADIO_WAIT_MAX) return false;
+  const f = world.floor;
+  const n = f.now.talk;
+  // An officer's own radio call or shouted order is not a conversation: dispatch answers it.
+  const talking = !!n && n.until > world.t && (!!n.conv || !n.who.startsWith('officer:'));
+  return talking || world.t < f.convUntil;
+}
+
+/** Two officers asking within this many seconds of each other confuse the person. */
+export const ONE_AT_A_TIME_S = 1;
+
+/**
+ * Officer `i` is about to ask or say something to the person. If another officer did the same a
+ * moment ago, the person gets confused out loud and answers this one: the answer the first officer
+ * was about to get is dropped, and the next reply starts with "One at a time!".
+ */
+export function twoAtOnce(world: World, i: number): void {
+  const f = world.floor;
+  const last = f.lastAsk;
+  if (last.by !== i && world.t - last.at < ONE_AT_A_TIME_S) {
+    const before = f.waiting.length;
+    f.waiting = f.waiting.filter((w) => !(w.lane === 'talk' && w.e.type === 'speak' && w.e.who === 'driver'));
+    f.dropped += before - f.waiting.length;
+    f.confused = true;
+    // The usual one-line-at-a-time pause is between an officer's own lines, not between officers.
+    world.mission.cmdReadyAt = world.t;
+    world.events.push({ t: world.t, type: 'oneAtATime', by: i });
+  }
+  f.lastAsk = { by: i, at: world.t };
+}
+
+/** How many firm and plain lines it takes before the person notices the act. */
+export const GOOD_COP_LINES = 2;
+
+/**
+ * Counts how each officer talks. One officer always firm and another always plain is good cop,
+ * bad cop: the person remarks on it once, when there is quiet (see unasked.ts).
+ */
+export function noteTone(world: World, i: number, firm: boolean): void {
+  const f = world.floor;
+  const mine = (f.tone[i] ??= { firm: 0, plain: 0 });
+  if (firm) mine.firm++;
+  else mine.plain++;
+  if (f.unasked.comments.includes('goodCop') || f.unasked.due) return;
+  const all = Object.values(f.tone);
+  const bad = all.some((t) => t.firm >= GOOD_COP_LINES && t.plain === 0);
+  const good = all.some((t) => t.plain >= GOOD_COP_LINES && t.firm === 0);
+  if (bad && good) f.unasked.due = 'goodCop';
+}
+
+/** For this long after an officer speaks to them, the person looks at that officer. */
+export const LOOK_S = 5;
+
+/** The officer the person is looking at: whoever spoke to them last, else the usual one. */
+export function lookedAt(world: World): Officer {
+  const r = world.floor.react;
+  const speaker = world.officers[r.askedBy];
+  return speaker && speaker.alive && world.t - r.askedAt < LOOK_S ? speaker : world.officer;
+}

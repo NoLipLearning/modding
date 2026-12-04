@@ -33,8 +33,10 @@ export const Slot = {
   rimDark: 27,
   brow: 28,
   mouth: 29,
+  bone: 30,
+  boneDark: 31,
 } as const;
-export const SLOT_COUNT = 30;
+export const SLOT_COUNT = 32;
 
 export type SculptColors = {
   skin: number;
@@ -105,6 +107,8 @@ export function buildPalette(
     [Slot.fleshDark]: 0x4a0303,
     [Slot.rim]: 0x5a0606,
     [Slot.rimDark]: 0x3a0202,
+    [Slot.bone]: 0xe6dcc0,
+    [Slot.boneDark]: 0xc0a890,
   };
   const col = new THREE.Color();
   for (let i = 0; i < SLOT_COUNT; i++) {

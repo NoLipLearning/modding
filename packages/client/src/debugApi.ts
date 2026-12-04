@@ -22,7 +22,8 @@ export type StartOpts = {
   /** Test only: bystanders for this run (replaces the call's own). */
   civilians?: CivilianDef[];
   /** A Patrol Shift on the patrol map instead of one call (`length` in seconds, for tests). */
-  shift?: { length?: number };
+  /** `spike`: whether this shift gets the pursuit call (tests; left out, the shift's seed decides). */
+  shift?: { length?: number; spike?: 'always' | 'never' };
   /**
    * A Patrol Shift as a new player's first one (short, quick first call, an easy funny traffic stop).
    * Omitted: on only when the save has never finished a shift (never on a Daily).

@@ -154,7 +154,9 @@ describe('short reactions', () => {
   test('a reaction comes from its own short list, is rare, and sits inside the line it reacts to', () => {
     for (const temper of TEMPERS) {
       const w = longTalk(temper, 7);
-      const all = reacts(w);
+      // The word someone gets in when they are cut off is an interruption (step 4), tested there.
+      const cutWords = TEMPERS.flatMap((k) => COMMON.interruptions[k]);
+      const all = reacts(w).filter((r) => !cutWords.includes(r.text));
       for (const who of ['driver', 'officer'] as const) {
         const mine = all.filter((r) => r.who === who);
         const every = who === 'driver' ? REACT_EVERY : ACK_EVERY;
