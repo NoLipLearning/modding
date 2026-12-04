@@ -21,7 +21,7 @@ const [traffic, domestic] = cat.incidents as [(typeof cat.incidents)[0], (typeof
 const apt = cat.levels.apartment!;
 
 describe('the patrol map', () => {
-  test('has sites for both missions: three apartment buildings and six roadside stops', () => {
+  test('has sites for both missions: three apartment buildings and seven roadside stops', () => {
     expect(matchingSites(hood, domestic).map((s) => s.id)).toEqual([
       'alder-court',
       'main-st-apts',
@@ -33,6 +33,7 @@ describe('the patrol map', () => {
       'birch-ave',
       'elm-harbor',
       'elm-motel',
+      'dales-lot',
       'pine-court',
     ]);
     for (const kind of ['store', 'park', 'alley'])

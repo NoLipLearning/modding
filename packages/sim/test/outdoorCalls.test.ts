@@ -4,13 +4,16 @@ import { CATALOG } from './content';
 import { findPath } from '../src/nav';
 import { createWorld, emptyInput, step } from '../src/index';
 
-// Places-and-calls plan, step P6: four new outdoor places, each with its own call.
+// Places-and-calls plan, step P6: seven outdoor calls, each at the place of its kind.
 const town = CATALOG.levels['neighborhood']!;
 const SITES = [
   ['rail-crossing', 'crossing', 'stuck-at-crossing', ['playerStart', 'driverStand']],
   ['harbor-pier', 'pier', 'end-of-the-pier', ['playerStart', 'callerStart', 'suspectStart']],
   ['trailer-court', 'trailerCourt', 'grill-incident', ['playerStart', 'suspectStart', 'backYard']],
   ['church-lawn', 'church', 'bake-sale', ['playerStart', 'suspectStart', 'storeExit', 'backYard']],
+  ['storage-yard', 'storage', 'unit-13', ['playerStart', 'suspectStart', 'backYard']],
+  ['park-lane', 'barricade', 'flamingo-violation', ['playerStart', 'backYard']],
+  ['dales-lot', 'usedCars', 'test-drive', ['playerStart', 'driverStand']],
 ] as const;
 
 describe('the outdoor call places', () => {

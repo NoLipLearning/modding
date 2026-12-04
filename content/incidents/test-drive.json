@@ -1,0 +1,599 @@
+{
+  "id": "test-drive",
+  "base": "traffic-stop",
+  "mission": 30,
+  "title": "Test drive, Elm St",
+  "when": ["day", "dusk"],
+  "level": "neighborhood",
+  "clock": "14:10:00",
+  "place": "Elm St",
+  "site": {
+    "kind": "usedCars"
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "14:10 · Day shift"
+      },
+      {
+        "k": "Location",
+        "v": "Elm St by Honest Dale's Pre-Loved Autos"
+      },
+      {
+        "k": "Vehicle",
+        "v": "Silver hatchback, dealer plate, balloons on the mirror"
+      },
+      {
+        "k": "Reason",
+        "v": "Dale says the test drive is in its third day. He'd like the car back. And the balloons."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is about four minutes out."
+      }
+    ],
+    "caption": "Traffic stop · Elm St by Honest Dale's · December 4, 2026, 14:10"
+  },
+  "dispatch": [
+    {
+      "at": 1.4,
+      "text": "Unit 12, your plate is a dealer plate. {plateReturn}"
+    },
+    {
+      "at": 16,
+      "text": "Unit 14 is en route to back you. E.T.A. four minutes. Dale says to check the mileage."
+    }
+  ],
+  "commandText": {
+    "explain": "I pulled you over for {reason}.",
+    "backup": "Unit 12, requesting backup, Elm St."
+  },
+  "radioText": {
+    "plate": "Unit 12, dealer plate. {plateReturn}",
+    "plateLie": "Unit 12, dealer plate, Honest Dale's. Dale says nobody by that name has paid for anything."
+  },
+  "story": {
+    "known": ["plate"],
+    "vars": {
+      "first": ["Marcus", "Devon", "Luis", "Greg", "Ahmed", "Walt", "Kevin", "Hector", "Jun", "Sam"],
+      "last": [
+        "Hale",
+        "Okafor",
+        "Brennan",
+        "Alvarez",
+        "Kowalski",
+        "Nguyen",
+        "Whitfield",
+        "Duarte",
+        "Fitzgerald",
+        "Banerjee"
+      ],
+      "alias": ["Mark Cole", "Jay Hollis", "Darnell Price", "Mike Stevens", "Tony Reyes"],
+      "reason": [
+        "dealer plates on a car that's been out three days",
+        "doing 50 in a 25 with the price sticker still on the windshield",
+        "a test drive that went through two counties",
+        "no plates, just a sign in the window that says TEST DRIVE",
+        "driving with the dealer balloons still tied to the mirror"
+      ],
+      "from": [
+        "the dealership. On Tuesday",
+        "my sister's, two towns over. I wanted her opinion on the car",
+        "a long weekend at the lake. Testing the cupholders",
+        "the drive-thru. I was testing the drive-thru"
+      ],
+      "going": [
+        "back to Dale's. Eventually",
+        "to see how it does on the highway",
+        "to my cousin's. He wants a test drive too",
+        "nowhere. I'm testing the idle"
+      ]
+    },
+    "cast": [
+      {
+        "id": "clean",
+        "weight": {
+          "fight": 1,
+          "comply": 10,
+          "flee": 1
+        },
+        "vars": {
+          "record": ["clean"],
+          "name": ["{first} {last}"],
+          "owner": ["Honest Dale's Pre-Loved Autos"],
+          "car": [
+            "a test drive. Day three",
+            "Dale's. I'm test-driving it. Thoroughly",
+            "a test drive. A long one"
+          ],
+          "stash": ["nothing"],
+          "found": [""],
+          "drank": ["nothing"],
+          "smell": [""],
+          "drunk": ["no"],
+          "status": ["Everything's in order"],
+          "runResult": ["Valid. No wants, no warrants."],
+          "plateReturn": [
+            "Dealer plate, registered to Honest Dale's Pre-Loved Autos. Dealer says it left on a test drive Tuesday."
+          ],
+          "plateNote": ["Dealer plate, Honest Dale's. Out on a test drive since Tuesday"],
+          "testResult": ["Passed the sobriety tests"]
+        },
+        "lies": {
+          "name": {
+            "fight": 0,
+            "comply": 0,
+            "flee": 0
+          },
+          "car": {
+            "fight": 0.8,
+            "comply": 0.5,
+            "flee": 0.8
+          },
+          "record": {
+            "fight": 0,
+            "comply": 0,
+            "flee": 0
+          }
+        }
+      },
+      {
+        "id": "suspended",
+        "weight": {
+          "fight": 1.5,
+          "comply": 1.5,
+          "flee": 1.5
+        },
+        "vars": {
+          "record": ["suspended"],
+          "name": ["{first} {last}"],
+          "owner": ["Honest Dale's Pre-Loved Autos"],
+          "car": [
+            "a test drive. Day three",
+            "Dale's. I'm test-driving it. Thoroughly",
+            "a test drive. A long one"
+          ],
+          "stash": ["nothing"],
+          "found": [""],
+          "drank": ["nothing"],
+          "smell": [""],
+          "drunk": ["no"],
+          "status": ["My license got suspended. I meant to deal with that"],
+          "runResult": ["Suspended. Three unpaid tickets and a very rude letter."],
+          "plateReturn": [
+            "Dealer plate, registered to Honest Dale's Pre-Loved Autos. Dealer says it left on a test drive Tuesday."
+          ],
+          "plateNote": ["Dealer plate, Honest Dale's. Out on a test drive since Tuesday"],
+          "testResult": ["Passed the sobriety tests"]
+        },
+        "lies": {
+          "name": {
+            "fight": 0.2,
+            "comply": 0.05,
+            "flee": 0.2
+          },
+          "car": {
+            "fight": 0.8,
+            "comply": 0.5,
+            "flee": 0.8
+          },
+          "record": {
+            "fight": 0.7,
+            "comply": 0.3,
+            "flee": 0.7
+          }
+        }
+      },
+      {
+        "id": "expired",
+        "weight": {
+          "fight": 0.5,
+          "comply": 1.5,
+          "flee": 0.5
+        },
+        "vars": {
+          "record": ["expired"],
+          "name": ["{first} {last}"],
+          "owner": ["Honest Dale's Pre-Loved Autos"],
+          "car": [
+            "a test drive. Day three",
+            "Dale's. I'm test-driving it. Thoroughly",
+            "a test drive. A long one"
+          ],
+          "stash": ["nothing"],
+          "found": [""],
+          "drank": ["nothing"],
+          "smell": [""],
+          "drunk": ["no"],
+          "status": ["The registration ran out. I've been meaning to get to it"],
+          "runResult": ["License is valid. Registration expired in March."],
+          "plateReturn": [
+            "Dealer plate, registered to Honest Dale's Pre-Loved Autos. Dealer says it left on a test drive Tuesday."
+          ],
+          "plateNote": ["Dealer plate, Honest Dale's. Out on a test drive since Tuesday"],
+          "testResult": ["Passed the sobriety tests"]
+        },
+        "lies": {
+          "name": {
+            "fight": 0,
+            "comply": 0,
+            "flee": 0
+          },
+          "car": {
+            "fight": 0.8,
+            "comply": 0.5,
+            "flee": 0.8
+          },
+          "record": {
+            "fight": 0.4,
+            "comply": 0.1,
+            "flee": 0.4
+          }
+        }
+      },
+      {
+        "id": "dui",
+        "weight": {
+          "fight": 1.5,
+          "comply": 1.2,
+          "flee": 1
+        },
+        "vars": {
+          "record": ["dui"],
+          "name": ["{first} {last}"],
+          "owner": ["Honest Dale's Pre-Loved Autos"],
+          "car": [
+            "a test drive. Day three",
+            "Dale's. I'm test-driving it. Thoroughly",
+            "a test drive. A long one"
+          ],
+          "stash": ["nothing"],
+          "found": [""],
+          "drank": ["a couple beers", "three beers. Four. Small ones.", "two margaritas. Large ones."],
+          "smell": ["Smells of alcohol"],
+          "drunk": ["yes"],
+          "status": ["Everything's in order"],
+          "runResult": ["Valid. No wants, no warrants."],
+          "plateReturn": [
+            "Dealer plate, registered to Honest Dale's Pre-Loved Autos. Dealer says it left on a test drive Tuesday."
+          ],
+          "plateNote": ["Dealer plate, Honest Dale's. Out on a test drive since Tuesday"],
+          "testResult": ["Failed the sobriety tests"]
+        },
+        "lies": {
+          "name": {
+            "fight": 0.2,
+            "comply": 0.05,
+            "flee": 0.2
+          },
+          "car": {
+            "fight": 0.8,
+            "comply": 0.5,
+            "flee": 0.8
+          },
+          "record": {
+            "fight": 0,
+            "comply": 0,
+            "flee": 0
+          }
+        }
+      },
+      {
+        "id": "warrant",
+        "asHappened": true,
+        "weight": {
+          "fight": 4,
+          "comply": 0.1,
+          "flee": 3
+        },
+        "vars": {
+          "record": ["warrant"],
+          "first": ["Marcus", "Dwayne", "Terrence", "Ray"],
+          "last": ["Hale", "Crowe", "Vance"],
+          "name": ["{first} {last}"],
+          "owner": ["Honest Dale's Pre-Loved Autos"],
+          "car": [
+            "a test drive. Day three",
+            "Dale's. I'm test-driving it. Thoroughly",
+            "a test drive. A long one"
+          ],
+          "stash": ["a baggie of pills"],
+          "found": ["Baggie of pills in his jacket"],
+          "drank": ["nothing"],
+          "smell": [""],
+          "drunk": ["no"],
+          "status": ["There might be a warrant. Misunderstanding. Total misunderstanding"],
+          "runResult": ["Active felony warrant, aggravated assault. Use caution."],
+          "plateReturn": [
+            "Dealer plate, registered to Honest Dale's Pre-Loved Autos. Dealer says it left on a test drive Tuesday."
+          ],
+          "plateNote": ["Dealer plate, Honest Dale's. Out on a test drive since Tuesday"],
+          "testResult": ["Passed the sobriety tests"]
+        },
+        "lies": {
+          "name": {
+            "fight": 0.85,
+            "comply": 0.35,
+            "flee": 0.8
+          },
+          "car": {
+            "fight": 0.8,
+            "comply": 0.5,
+            "flee": 0.8
+          },
+          "record": {
+            "fight": 0.9,
+            "comply": 0.5,
+            "flee": 0.8
+          }
+        }
+      },
+      {
+        "id": "stolen",
+        "weight": {
+          "fight": 1.5,
+          "comply": 0.1,
+          "flee": 4
+        },
+        "vars": {
+          "record": ["stolen"],
+          "name": ["{first} {last}"],
+          "ofirst": ["Gloria", "Walt", "Ahmed", "Priya"],
+          "olast": ["Brennan", "Okafor", "Duarte", "Whitfield"],
+          "owner": ["Honest Dale's Pre-Loved Autos"],
+          "car": [
+            "a test drive. Day three",
+            "Dale's. I'm test-driving it. Thoroughly",
+            "a test drive. A long one"
+          ],
+          "stash": ["nothing"],
+          "found": [""],
+          "drank": ["nothing"],
+          "smell": [""],
+          "drunk": ["no"],
+          "status": ["This car isn't exactly mine. It's complicated"],
+          "runResult": ["That vehicle's reported stolen."],
+          "plateReturn": [
+            "Dealer plate, Honest Dale's. Dealer has now reported it stolen. He says the test drive is over."
+          ],
+          "plateNote": ["Dealer plate, Honest Dale's. Reported stolen after three days"],
+          "testResult": ["Passed the sobriety tests"]
+        },
+        "lies": {
+          "name": {
+            "fight": 0.3,
+            "comply": 0.1,
+            "flee": 0.5
+          },
+          "car": {
+            "fight": 0.8,
+            "comply": 0.5,
+            "flee": 0.8
+          },
+          "record": {
+            "fight": 0.8,
+            "comply": 0.5,
+            "flee": 0.8
+          }
+        }
+      }
+    ],
+    "facts": [
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{name}",
+        "lie": ["{alias}"],
+        "evidence": {
+          "license": "{name}",
+          "search": "ID in his wallet: {name}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": [
+          "Fine. It's {truth}. Happy?",
+          "...Yeah. Okay. It's {truth}.",
+          "It's {truth}. I panicked, man."
+        ]
+      },
+      {
+        "id": "car",
+        "label": "Whose car",
+        "truth": "{car}",
+        "lie": ["mine", "mine. Basically mine", "mine. I'm buying it. Spiritually"],
+        "evidence": {
+          "plate": "{plateNote}"
+        },
+        "callout": "This car's registered to {owner}. Since Tuesday. So whose is it really?",
+        "confess": [
+          "Okay. It's {truth}. I was going to bring it back.",
+          "Alright. It's {truth}. I just wanted to be sure about it."
+        ]
+      },
+      {
+        "id": "reason",
+        "label": "Why stopped",
+        "truth": "{reason}",
+        "lie": ["no idea", "not a clue", "no clue. Honestly"],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.2,
+          "flee": 0.5
+        },
+        "confess": ["Fine. It's {truth}. Happy?", "...Yeah. {truth}. I knew."]
+      },
+      {
+        "id": "from",
+        "label": "Coming from",
+        "truth": "{from}",
+        "lie": ["work", "home", "church"],
+        "lieOdds": {
+          "fight": 0.4,
+          "comply": 0.15,
+          "flee": 0.4
+        }
+      },
+      {
+        "id": "going",
+        "label": "Headed",
+        "truth": "{going}"
+      },
+      {
+        "id": "drinking",
+        "label": "Drinking",
+        "truth": "{drank}",
+        "lie": ["nothing"],
+        "lieOdds": {
+          "fight": 0.7,
+          "comply": 0.5,
+          "flee": 0.7
+        },
+        "evidence": {
+          "near": "{smell}",
+          "tests": "{testResult}"
+        },
+        "callout": "I can smell it on you. How much have you had?",
+        "confess": ["Okay. {truth}. But I'm fine to drive. Mostly.", "{truth}. It was a long day, man."]
+      },
+      {
+        "id": "stash",
+        "label": "In the car",
+        "truth": "{stash}",
+        "lie": ["nothing"],
+        "lieOdds": {
+          "fight": 0.9,
+          "comply": 0.6,
+          "flee": 0.95
+        },
+        "evidence": {
+          "search": "{found}"
+        },
+        "callout": "Nothing, huh? Then what's this in your jacket?",
+        "confess": [
+          "That's... not mine. Okay, it's mine.",
+          "Those are for my back. Prescription. From a guy."
+        ]
+      },
+      {
+        "id": "record",
+        "label": "Record",
+        "truth": "{status}",
+        "lie": ["Everything's in order", "My license is fine. Totally fine", "Nothing. I'm a model citizen"],
+        "evidence": {
+          "dispatch": "{runResult}"
+        },
+        "callout": "That's not what dispatch says. Care to explain?",
+        "confess": ["Fine. {truth}.", "Okay. {truth}. Happy?"]
+      }
+    ],
+    "questions": [
+      {
+        "id": "why",
+        "label": "Know why I stopped you?",
+        "text": "Do you know why I stopped you?",
+        "fact": "reason",
+        "truth": [
+          "{claim}? Yeah. I was testing the brakes. They work, by the way.",
+          "Let me guess. {claim}. Dale called, didn't he.",
+          "{claim}? Fair. But in fairness, it handles really well.",
+          "It's {claim}, isn't it. I knew Dale would crack eventually.",
+          "Yeah, {claim}. I'm aware. I was going to bring it back after one more errand.",
+          "{claim}. Look, the salesman said take your time. I took my time.",
+          "{claim}? Okay. But Dale said no pressure. This feels like pressure."
+        ],
+        "lie": [
+          "No idea, officer. I'm just a customer, driving, with no idea.",
+          "I was going exactly the speed of a test drive.",
+          "Honestly, I thought you were the salesman, following up.",
+          "Not a clue. Is this part of the warranty?",
+          "I thought the lights meant I'd won the car.",
+          "Is this about the balloons? Because they came with it.",
+          "Officer, I'm a very careful test driver. Three days careful.",
+          "My cousin bought a car from Dale once. He's still test-driving it."
+        ],
+        "opens": ["license"]
+      },
+      {
+        "id": "record",
+        "label": "Any problems?",
+        "text": "Any problems with your license or registration I should know about?",
+        "fact": "record",
+        "needs": ["license"],
+        "truth": ["{claim}.", "Okay. {claim}.", "{claim}. Dale knows. Probably."],
+        "lie": [
+          "{claim}.",
+          "Nope. {claim}. Why, what did Dale say?",
+          "{claim}. Why would you even ask a customer that?"
+        ]
+      }
+    ],
+    "common": ["why", "license", "name", "car", "record", "from", "going", "drinking", "stash"]
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 2:10 p.m., an officer stopped a car on Elm Street that had left Honest Dale's Pre-Loved Autos on a test drive three days earlier. The following video was captured by the officer's body-worn camera. Dale has since limited test drives to the block.",
+  "lines": {
+    "agit": [
+      "It's a test drive! I'm testing it!",
+      "Three days is a normal test drive for a big decision!",
+      "Dale said take your time! I took it!",
+      "I'm not stealing it, I'm getting to know it!",
+      "You don't buy a car after one lap of the block!",
+      "I was going to bring it back. Today. Or tomorrow-ish.",
+      "The balloons came with it! I didn't add the balloons!",
+      "I've put real miles on it. Valuable miles. Data.",
+      "I'm basically a customer. A very thorough one.",
+      "Do you know how hard it is to find a hatchback you love?"
+    ],
+    "gunOut": [
+      "Whoa! It's a used car! It's not worth it!",
+      "Okay! Okay! I'll bring it back! Right now!",
+      "Don't shoot! It's not even paid for!"
+    ],
+    "reach": [
+      "Hold on, the paperwork! Dale gave me paperwork!",
+      "Let me get the brochure. It's in the glovebox.",
+      "Wait, it's the keys! Just the keys! On a Dale's keyring!"
+    ],
+    "recording": [
+      "Film it! Film me being a responsible customer!",
+      "Yeah, record it. Show Dale I kept it clean.",
+      "Get the balloons in the shot. Evidence of a test drive."
+    ],
+    "stall": [
+      "Can I just finish the test? I haven't tried reverse yet.",
+      "One minute. I'm checking the trunk space. For the review.",
+      "Hold on, the radio presets. I need to put them back how Dale had them."
+    ],
+    "refuse": [
+      "You're not searching it. It's not even my car. Wait.",
+      "No. The trunk is Dale's business.",
+      "I don't consent. Dale might, though. Ask Dale."
+    ],
+    "yelled": [
+      "Don't shout! I'm a customer!",
+      "Okay! Okay! I'm testing your patience, I get it!",
+      "Shouting at a test driver. That's going in my review of Dale's."
+    ],
+    "calmOk": [
+      "Okay. Okay. I'll take it back. I'll take it back now.",
+      "Alright. I think I've tested enough. I'll take it.",
+      "Fine. Can you tell Dale I'm interested? Very interested?"
+    ],
+    "calmMeh": [
+      "I'm calm. It drives very smooth. Very calming.",
+      "Whatever. I'm still deciding.",
+      "I'm calm. It's a calm car. Low mileage. Well, it was."
+    ],
+    "explainOk": [
+      "Three days. Yeah. When you put it like that.",
+      "Okay. A test drive is a drive. Not a vacation. Fair.",
+      "Alright. I'll go back. I'll even put gas in it."
+    ],
+    "explainNo": [
+      "Dale never said how long!",
+      "It's not stolen, it's borrowed with intent!",
+      "I'm still testing! The test isn't done!",
+      "There's no time limit on the sign!",
+      "I'm buying it! Eventually! Emotionally I've bought it!"
+    ]
+  }
+}
