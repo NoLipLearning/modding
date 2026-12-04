@@ -111,6 +111,25 @@ export function peekDoor(world: World, i: number): void {
   doorEvent(world, i, 'peek');
 }
 
+/**
+ * Unlocks and opens every door with this id (or `<building>:id`): someone inside was talked into
+ * opening it. Returns how many it opened.
+ */
+export function unlockDoor(world: World, id: string): number {
+  let n = 0;
+  (world.level.doors ?? []).forEach((d, i) => {
+    if (d.id !== id && !d.id.endsWith(`:${id}`)) return;
+    const st = world.doors[i]!;
+    if (!st.locked && st.open) return;
+    st.locked = false;
+    st.peek = false;
+    st.open = true;
+    doorEvent(world, i);
+    n++;
+  });
+  return n;
+}
+
 /** Kicks a door fully open at once, breaking a lock. Returns whether it did anything. */
 export function kickDoor(world: World, i: number): boolean {
   const def = world.level.doors![i]!;

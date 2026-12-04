@@ -497,6 +497,47 @@ const CALL_POOLS: Record<string, readonly Item[]> = {
     ],
     ['Door Situation Resolved; Door Declines Comment', 'The door has asked for time to process, and a lock.'],
   ],
+  'checkout-time': [
+    [
+      'Motel Guest Checks Out Three Days Late; Towels Not Recovered',
+      'The Alibi Inn has introduced a checkout time, printed on a towel.',
+    ],
+    ['Bathroom Standoff Ends; Bathroom Reopens to Public', 'The tub has asked for privacy.'],
+  ],
+  'room-four': [
+    [
+      "Police Find Man in Room 4 Covered in Corn Syrup; Film 'Back on Schedule'",
+      'The tape has been returned to the website it came from.',
+    ],
+    ['Welfare Check Interrupts Horror Film; Reviews Mixed', 'The officer has asked not to be credited.'],
+  ],
+  'motel-noise': [
+    [
+      'One Song, Three Hours, One Officer: Motel Karaoke Ends',
+      'The machine has been returned to the pawn shop, which also declined it.',
+    ],
+    [
+      'Alibi Inn Guests Report Silence; Some Miss the Key Change',
+      'Room 3 is humming it. Room 3 cannot stop.',
+    ],
+  ],
+  'report-an-officer': [
+    [
+      'Man Reports Officer to Officer; Officer Takes Report',
+      'The complaint has been filed in the drawer, which is the department.',
+    ],
+    ['Lobby Dispute Ends With Officer Waving Back', 'Sources confirm the wave was sincere. Mostly.'],
+  ],
+  'evidence-return': [
+    [
+      'Leaf Blower Returned to Police; Slot Remains Undefeated',
+      'The evidence drop has been relabelled ENVELOPES, in larger letters.',
+    ],
+    [
+      'Honest Thief Defeated by Mail Slot',
+      "The department thanks him for his 'effort, if not his measurements.'",
+    ],
+  ],
   'noise-complaint': [
     [
       "Tuesday Rager Ends; DJ Mayhem Retires 'For Now'",

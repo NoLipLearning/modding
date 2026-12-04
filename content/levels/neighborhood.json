@@ -8542,6 +8542,41 @@
     "z": -73.5
    },
    "address": "Probable Cause Donuts, Main St"
+  },
+  {
+   "id": "motel-2",
+   "level": "motel-room",
+   "at": {
+    "x": 70,
+    "z": -48
+   },
+   "address": "Alibi Inn, room 2",
+   "kinds": [
+    "motelRoom",
+    "motel2"
+   ]
+  },
+  {
+   "id": "motel-4",
+   "level": "motel-room",
+   "at": {
+    "x": 70,
+    "z": -56
+   },
+   "address": "Alibi Inn, room 4",
+   "kinds": [
+    "motelRoom",
+    "motel4"
+   ]
+  },
+  {
+   "id": "station-lobby",
+   "level": "station-lobby",
+   "at": {
+    "x": 17,
+    "z": -97.5
+   },
+   "address": "Paid Leave PD, front lobby"
   }
  ],
  "routes": [
@@ -9393,6 +9428,10 @@
     15251504
    ],
    "windows": "blinds",
+   "cut": [
+    17,
+    27
+   ],
    "door": 22,
    "notes": [
     {
@@ -9706,7 +9745,11 @@
    "parapet": "flat",
    "rooms": 8,
    "tv": 6,
-   "taped": 4
+   "taped": 4,
+   "open": [
+    2,
+    4
+   ]
   },
   {
    "area": {
@@ -9849,7 +9892,7 @@
   {
    "kind": "lamp",
    "at": {
-    "x": 22,
+    "x": 25.6,
     "z": -88.75
    },
    "h": 2.75,

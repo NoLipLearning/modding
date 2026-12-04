@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Level } from '@ci/shared';
-import { seededRng } from '@ci/shared';
+import { seededRng, solidParts } from '@ci/shared';
 import { Batch, quadGeo, type Frame } from './batch';
 import { paintTexture, signTexture, stripeTexture } from './signKit';
 import { toon, toonUnique } from './style';
@@ -124,8 +124,16 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
     const trim = toon(bd.trim ?? 0x3a2e2a);
     // Body, footing, a band under the roofline, and the parapet. A hollow shop's body is its
     // interior's walls (painted the same colour), so it has no solid block and no painted door.
-    if (!bd.hollow) b.mbox(wall, D, h, W, -D / 2, h / 2, 0, f);
-    if (!bd.hollow) b.box(footing, D + 0.08, 0.45, W + 0.08, -D / 2, 0.22, 0, f);
+    // A motel row with open rooms is built in runs of closed rooms, so the open ones are empty.
+    if (!bd.hollow)
+      for (const part of solidParts(bd)) {
+        const lo = along(f, alongX ? part.minX : part.minZ, alongX);
+        const hi = along(f, alongX ? part.maxX : part.maxZ, alongX);
+        const pw = Math.abs(hi - lo);
+        const pz = (lo + hi) / 2;
+        b.mbox(wall, D, h, pw, -D / 2, h / 2, pz, f);
+        b.box(footing, D + 0.08, 0.45, pw + 0.08, -D / 2, 0.22, pz, f);
+      }
     b.box(trim, D + 0.16, 0.3, W + 0.16, -D / 2, h - 0.15, 0, f);
     const par = bd.parapet ?? 'flat';
     const ph = 0.8;
@@ -150,6 +158,10 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
             ? boards
             : glassLit;
     const door = bd.door === undefined ? 0 : along(f, bd.door, alongX);
+    // A walk-in slice (`cut`) has its interior's own door and windows, so none are painted there.
+    const cutL = bd.cut ? bd.cut.map((c) => along(f, c, alongX)) : null;
+    const inCut = (z: number) =>
+      !!cutL && z > Math.min(cutL[0]!, cutL[1]!) - 0.2 && z < Math.max(cutL[0]!, cutL[1]!) + 0.2;
     if (bd.rooms) rooms(bd, f, W, h, trim);
     for (let fl = bd.rooms ? 1 : 0; fl < floors; fl++) {
       const ground = fl === 0;
@@ -163,6 +175,7 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
         // A narrow shop with one window: put it beside the door rather than losing it.
         if (ground && n === 1 && door !== 0) z = door > 0 ? door - 2.0 : door + 2.0;
         if (ground && Math.abs(z - door) < (n === 1 ? 1.9 : 2.6)) continue;
+        if (ground && inCut(z)) continue;
         const lit = winMat === glassLit && !ground ? (rand() < 0.3 ? glassLit : glassDark) : winMat;
         b.box(lit, 0.08, wh, ww, 0.04, wy, z, f);
         b.box(trim, 0.12, 0.1, ww + 0.2, 0.06, wy - wh / 2 - 0.05, z, f);
@@ -176,7 +189,7 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
       b.box(toonUnique({ map: tex, color: 0xffffff, raw: true }), 0.06, 0.4, W, 0.03, h - 0.55, 0, f);
     }
     // Door, with an awning over the front if it has one.
-    if (!bd.rooms && !bd.hollow) b.box(glassDark, 0.08, 2.3, 1.2, 0.04, 1.15, door, f);
+    if (!bd.rooms && !bd.hollow && !inCut(door)) b.box(glassDark, 0.08, 2.3, 1.2, 0.04, 1.15, door, f);
     if (!bd.rooms) b.box(trim, 0.14, 0.14, 1.5, 0.07, 2.37, door, f);
     if (bd.awning) {
       const [c1, c2] = bd.awning;
@@ -232,6 +245,14 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
       }
       const dz = zc - rw * 0.2;
       const wz = zc + rw * 0.22;
+      // An open room has a real door and window, from its placed interior; it keeps its number.
+      if (bd.open?.includes(i + 1)) {
+        paint(String(i + 1), 0xf0e0b0, 0.36, 0.3, f, 2.4, dz);
+        if (bd.taped === i + 1)
+          for (const r of [0.5, -0.5])
+            b.add(tape, new THREE.BoxGeometry(0.03, 0.12, 1.3), 0.11, 1.2, dz, { frame: f, rx: r });
+        continue;
+      }
       b.box(toon(0x6a4a3a), 0.08, 2.1, 0.95, 0.04, 1.05, dz, f);
       b.box(trim, 0.12, 0.1, 1.15, 0.06, 2.15, dz, f);
       b.box(

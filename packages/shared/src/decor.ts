@@ -26,19 +26,68 @@ const BIN_COLORS = [0x1f3a2a, 0x24324a, 0x2c2c30, 0x3a2f1c];
  * officer and pedestrians go around them. Returns the level unchanged if it has nothing to dress.
  * Run after `placeBuildings`; the result is what both the sim and the renderer use.
  */
+type Building = NonNullable<Level['buildings']>[number];
+type Area = Building['area'];
+
+/**
+ * The parts of a shopfront building that are solid: the whole footprint; or, for a motel row with
+ * some rooms open (`open`), each run of closed rooms; or the footprint either side of a `cut`. Rooms run along the front in the same order
+ * the renderer numbers them, so room 1 is on the front's left as you face the building.
+ */
+export function solidParts(b: Building): Area[] {
+  const a = b.area;
+  const alongX = b.facing === 'n' || b.facing === 's';
+  if (b.cut) {
+    const [c0, c1] = [Math.min(...b.cut), Math.max(...b.cut)];
+    const lo = alongX ? a.minX : a.minZ;
+    const hi = alongX ? a.maxX : a.maxZ;
+    const part = (p0: number, p1: number): Area =>
+      alongX ? { ...a, minX: p0, maxX: p1 } : { ...a, minZ: p0, maxZ: p1 };
+    return [...(c0 > lo ? [part(lo, c0)] : []), ...(c1 < hi ? [part(c1, hi)] : [])];
+  }
+  if (!b.open?.length || !b.rooms) return [a];
+  const lo = alongX ? a.minX : a.minZ;
+  const hi = alongX ? a.maxX : a.maxZ;
+  const rw = (hi - lo) / b.rooms;
+  // Facing n or w, room 1 sits at the high end of the axis; facing s or e, at the low end.
+  const fromHi = b.facing === 'n' || b.facing === 'w';
+  const span = (i: number): [number, number] =>
+    fromHi ? [hi - (i + 1) * rw, hi - i * rw] : [lo + i * rw, lo + (i + 1) * rw];
+  const out: Area[] = [];
+  let run: [number, number] | null = null;
+  const flush = () => {
+    if (!run) return;
+    out.push(alongX ? { ...a, minX: run[0], maxX: run[1] } : { ...a, minZ: run[0], maxZ: run[1] });
+    run = null;
+  };
+  for (let i = 0; i < b.rooms; i++) {
+    if (b.open.includes(i + 1)) {
+      flush();
+      continue;
+    }
+    const [s0, s1] = span(i);
+    run = run ? [Math.min(run[0], s0), Math.max(run[1], s1)] : [s0, s1];
+  }
+  flush();
+  return out;
+}
+
 /** Shopfront buildings block like any wall: their footprints become solids and bullet colliders. */
 function withBuildings(level: Level): Level {
-  // A hollow one (a shop you can walk into) gets its walls from its placed interior instead.
-  const bs = (level.buildings ?? []).filter((b) => !b.hollow);
-  if (!bs.length) return level;
+  // A hollow one (a shop you can walk into) gets its walls from its placed interior instead, and so
+  // do the open rooms of a motel row.
+  const parts = (level.buildings ?? [])
+    .filter((b) => !b.hollow)
+    .flatMap((b) => solidParts(b).map((area) => ({ area, h: b.h })));
+  if (!parts.length) return level;
   return {
     ...level,
-    solids: [...level.solids, ...bs.map((b) => ({ ...b.area }))],
+    solids: [...level.solids, ...parts.map((p) => ({ ...p.area }))],
     colliders: [
       ...level.colliders,
-      ...bs.map((b) => ({
-        center: { x: (b.area.minX + b.area.maxX) / 2, y: b.h / 2, z: (b.area.minZ + b.area.maxZ) / 2 },
-        half: { x: (b.area.maxX - b.area.minX) / 2, y: b.h / 2, z: (b.area.maxZ - b.area.minZ) / 2 },
+      ...parts.map(({ area: a, h }) => ({
+        center: { x: (a.minX + a.maxX) / 2, y: h / 2, z: (a.minZ + a.maxZ) / 2 },
+        half: { x: (a.maxX - a.minX) / 2, y: h / 2, z: (a.maxZ - a.minZ) / 2 },
         tag: 'wall',
       })),
     ],

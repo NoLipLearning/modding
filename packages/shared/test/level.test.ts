@@ -6,6 +6,8 @@ import apartment from '../../../content/levels/apartment.json';
 import neighborhood from '../../../content/levels/neighborhood.json';
 import house from '../../../content/levels/house.json';
 import donutShop from '../../../content/levels/donut-shop.json';
+import motelRoom from '../../../content/levels/motel-room.json';
+import stationLobby from '../../../content/levels/station-lobby.json';
 
 /** The file's text as written (the JSON import keeps key order and numbers). */
 const text = `${JSON.stringify(route9, null, 1)}\n`;
@@ -16,7 +18,7 @@ describe('level file format', () => {
   });
 
   test('every shipped level file is saved in the tidy format', () => {
-    for (const raw of [apartment, neighborhood, house, donutShop]) {
+    for (const raw of [apartment, neighborhood, house, donutShop, motelRoom, stationLobby]) {
       const t = `${JSON.stringify(raw, null, 1)}\n`;
       expect(saveLevel(loadLevel(JSON.parse(t)))).toBe(t);
     }

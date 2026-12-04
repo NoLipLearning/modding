@@ -1,0 +1,337 @@
+{
+  "id": "free-refill",
+  "base": "bar-fight",
+  "mission": 17,
+  "title": "Free refill dispute, Probable Cause Donuts",
+  "when": ["day", "dusk"],
+  "clock": "15:20:30",
+  "site": {
+    "kind": "diner"
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "15:20 · Day shift"
+      },
+      {
+        "k": "Location",
+        "v": "Probable Cause Donuts, Main St"
+      },
+      {
+        "k": "Caller",
+        "v": "Clerk: a man has been on one small coffee for six hours and wants refill number forty-one"
+      },
+      {
+        "k": "History",
+        "v": "Sign says FREE REFILLS. He says it's a contract. He has read it aloud eleven times."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is finishing a cruller."
+      }
+    ],
+    "caption": "Refill dispute · Probable Cause Donuts, Main St · December 4, 2026, 15:20"
+  },
+  "roles": {
+    "driver": {
+      "label": "Coffee Man",
+      "brawlWith": null,
+      "escapeRadio": "Unit 12, copy, he left out the back with the mug. The mug is store property. Units are aware.",
+      "look": {
+        "top": 7029286
+      }
+    }
+  },
+  "intents": {
+    "fight": 0.2,
+    "comply": 0.55,
+    "flee": 0.25
+  },
+  "asHappened": {
+    "intent": "comply",
+    "twists": []
+  },
+  "twists": [
+    {
+      "id": "stall",
+      "odds": 0.35,
+      "intents": ["comply", "flee", "fight"]
+    },
+    {
+      "id": "pullAway",
+      "odds": 0.3,
+      "intents": ["comply", "flee"]
+    },
+    {
+      "id": "fakeSurrender",
+      "odds": 0.2,
+      "intents": ["fight"]
+    }
+  ],
+  "maxTwists": 1,
+  "reachItem": {
+    "fight": "knife",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, customer refusing to leave at {address}. Male has been on one coffee since nine this morning and is demanding his forty-first refill. Sign says free refills."
+    },
+    {
+      "at": 35,
+      "text": "Unit 12, clerk advises he is now reading the sign out loud to other customers. Slowly."
+    }
+  ],
+  "commandText": {
+    "calm": "Hey, friend. Let's put the mug down and talk about this outside.",
+    "explain": "The shop wants you to leave for today. Free refills means while you're a customer. Six hours, you're a tenant."
+  },
+  "lines": {
+    "agit": [
+      "It says free refills! Free! It doesn't say how many!",
+      "I'm a paying customer. I paid. In 2019, but I paid.",
+      "This is the forty-first. Forty-one is a free number.",
+      "You can't put a limit on free. That's not what free means.",
+      "I have rights! It's on the sign! The sign is a contract!",
+      "Read the sign. Read it with me. Free. Refills.",
+      "I'm not loitering, I'm brewing.",
+      "Six hours is a reasonable amount of breakfast.",
+      "Decaf is a hate crime and so is this."
+    ],
+    "gunOut": [
+      "Over coffee?! Over FREE coffee?!",
+      "Okay! Okay! Keep the refill!",
+      "This is going in my review. One star. Two for the coffee."
+    ],
+    "reach": [
+      "Hold on, my mug. My emotional support mug.",
+      "Let me get my receipt. From 2019.",
+      "Wait, it's my thermos! Thermos!"
+    ],
+    "recording": [
+      "Film the sign! The sign is evidence!",
+      "Yeah, film it. Coffee tyranny, live.",
+      "Make sure you get the word free in the shot."
+    ],
+    "stall": [
+      "One more refill and I'll consider leaving.",
+      "I'm finishing this cup. It's very hot. I'll be a while.",
+      "Not until somebody puts the coffee policy in writing."
+    ],
+    "refuse": [
+      "You're not searching me. My pockets are full of sugar packets. Legally.",
+      "No. Those creamers were free too.",
+      "I don't consent to the napkins being counted."
+    ],
+    "yelled": [
+      "Don't shout at me, I'm extremely caffeinated!",
+      "Shouting won't change the sign!",
+      "Okay! Okay! Library voice. Donut library."
+    ],
+    "calmOk": [
+      "Fine. Fine. I'll go. To-go cup?",
+      "Okay. But I'm coming back tomorrow at nine.",
+      "Alright. I'll leave. Under protest. And with a lid."
+    ],
+    "calmMeh": [
+      "I'm calm. I've had forty coffees, but I'm calm.",
+      "Whatever. My hands are shaking but that's the coffee.",
+      "I'm calm. My heart is doing a drum solo."
+    ],
+    "explainOk": [
+      "A tenant. Huh. Okay. Fair. I'll go.",
+      "Fine. You're the first person who explained it nicely. In six hours.",
+      "Alright. You seem reasonable. Unlike the refill policy."
+    ],
+    "explainNo": ["Free is free!", "The sign doesn't say 'while a customer'!", "Arrest the sign!"]
+  },
+  "civilians": {
+    "otherMan": {
+      "name": "Man in the booth",
+      "say": [
+        "He's been staring at my cruller for an hour.",
+        "I just wanted a quiet breakfast. He's been narrating it.",
+        "He asked if I was going to finish my coffee. I'd just got it."
+      ]
+    },
+    "bartender": {
+      "name": "Clerk",
+      "say": [
+        "Six hours. One small coffee. Forty refills.",
+        "He brought his own mug. It's a soup bowl.",
+        "I made a new sign. He read that one out loud too.",
+        "Please. My shift ends at four. His doesn't."
+      ]
+    },
+    "patron": null,
+    "patron2": null,
+    "lawyer": null
+  },
+  "objectives": {
+    "contact": {
+      "text": "Talk to the man with the coffee"
+    },
+    "custody": {
+      "text": "Detain him or get him out of the shop",
+      "optional": true
+    },
+    "other": {
+      "text": "Get him away from the man in the booth"
+    },
+    "crowd": null,
+    "ems": null
+  },
+  "triggers": {
+    "arrive": {
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, on scene at Probable Cause Donuts. Smells like a refill dispute."
+          }
+        }
+      ]
+    },
+    "yelling": {
+      "do": [
+        {
+          "say": {
+            "who": "driver",
+            "text": "Forty-one! I'm counting out loud for the record!"
+          }
+        }
+      ]
+    }
+  },
+  "grading": {
+    "wording": {
+      "explained": "Explained why he had to leave",
+      "notExplained": "Never explained why he had to leave"
+    },
+    "goodEndings": ["cuffed", "talked"],
+    "extras": []
+  },
+  "story": {
+    "vars": {
+      "first": ["Gary", "Dennis", "Keith", "Randall", "Lyle", "Marty", "Phil", "Curtis", "Doug", "Leon"],
+      "last": ["Pruitt", "Hollis", "Strand", "Bixby", "Mott", "Daugherty", "Kemp", "Ferro", "Osgood", "Tull"],
+      "alias": ["Mister Refill", "The Regular", "Dr. Coffee. Not a medical doctor", "A customer, that's who"],
+      "cups": [
+        "forty. Forty-one if you count the one in my hand",
+        "thirty-nine. I've been pacing myself",
+        "one. One cup. Refilled. Many times"
+      ],
+      "jitter": ["Vibrating slightly, gripping a mug the size of a soup bowl"]
+    },
+    "facts": [
+      {
+        "id": "cups",
+        "label": "Refills",
+        "truth": "{cups}",
+        "lie": ["two or three"],
+        "lieOdds": {
+          "fight": 0.7,
+          "comply": 0.4,
+          "flee": 0.8
+        },
+        "evidence": {
+          "near": "{jitter}",
+          "witness": "the clerk says forty refills since nine this morning"
+        },
+        "callout": "The clerk says forty refills. Since nine.",
+        "confess": [
+          "{truth}. It's a free country. And free coffee.",
+          "Fine. {truth}. I lost count around noon."
+        ]
+      },
+      {
+        "id": "paid",
+        "label": "Paid",
+        "truth": "a dollar ten. Six hours ago",
+        "lie": ["a lot, actually"],
+        "lieOdds": {
+          "fight": 0.8,
+          "comply": 0.5,
+          "flee": 0.8
+        },
+        "evidence": {
+          "witness": "the clerk says he paid a dollar ten at nine this morning",
+          "search": "a receipt from this morning: one small coffee, $1.10"
+        },
+        "callout": "Your receipt says one small coffee. A dollar ten.",
+        "confess": ["Okay, {truth}. But inflation.", "{truth}. That's an investment."]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": ["{alias}"],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.2,
+          "flee": 0.7
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "ID in his wallet says {first} {last}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": ["Fine. It's {truth}.", "...Yeah. {truth}. Happy?", "It's {truth}. I'm over-caffeinated."]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "cups",
+        "label": "How many?",
+        "text": "How many refills have you had today?",
+        "fact": "cups",
+        "truth": ["{claim}.", "{claim}. Who's counting? Besides me."],
+        "lie": ["{claim}.", "{claim}. Give or take thirty-eight."],
+        "opens": ["paid"]
+      },
+      {
+        "id": "paid",
+        "label": "What did you pay?",
+        "text": "How much did you actually pay today?",
+        "fact": "paid",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. Emotionally."]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "Yeah. Here. It's a little sticky.",
+          "Sure. Careful, it's sticky.",
+          "Here. Don't look at the photo, I'd had nine coffees."
+        ],
+        "lie": [
+          "Left it in the car. Which is at home.",
+          "Not on me. I travel light. Just a mug.",
+          "It's in my other mug."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": ["{claim}.", "Name's {claim}."],
+        "lie": ["{claim}.", "Uh... {claim}."]
+      }
+    ],
+    "witnesses": {
+      "bartender": [
+        "He's been here since nine. Forty refills. One dollar ten.",
+        "He calls the coffee pot 'the well'."
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 3:20 p.m., an officer responded to a report of a customer refusing to leave Probable Cause Donuts. The following video was captured by the officer's body-worn camera. The free refill policy has since been revised to 'some refills'."
+}

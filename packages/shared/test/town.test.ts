@@ -6,6 +6,7 @@ import {
   loadLevel,
   missingPoints,
   placeBuildings,
+  solidParts,
   surfaceAt,
 } from '../src/index';
 import type { Level } from '../src/index';
@@ -71,7 +72,9 @@ describe('town guard rails', () => {
   test('street dressing keeps 3.5 m clear of every scene point and off roads and walking lines', () => {
     const raw = Object.fromEntries(files('levels').map((f) => [loadLevel(f).id, loadLevel(f)]));
     const placed = placeBuildings(raw.neighborhood!, raw);
-    const added = town.solids.slice(placed.solids.length);
+    // Shopfront buildings come first (whole blocks, or a motel row's closed rooms), then the dressing.
+    const shells = (placed.buildings ?? []).filter((b) => !b.hollow).flatMap((b) => solidParts(b)).length;
+    const added = town.solids.slice(placed.solids.length + shells);
     expect(added.length).toBeGreaterThan(10);
     const pts = (town.sites ?? []).flatMap((s) => Object.values(s.points ?? {}));
     for (const s of added) {
