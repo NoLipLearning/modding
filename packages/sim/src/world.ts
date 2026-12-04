@@ -29,6 +29,7 @@ import { updateTutorial } from './tutorial';
 import { updateNudge } from './nudge';
 import { driverFire, driverStab, officerFire, updateReload } from './combat';
 import { updateLongGunLoad } from './beanbag';
+import { updateLongGunPeople } from './longGunPeople';
 import { updateInteractions } from './interactions';
 import { updateStop } from './stop';
 import { recordFrame } from './recorder';
@@ -599,6 +600,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
     world,
     focusOfficer(world),
     () => {
+      updateLongGunPeople(world);
       updateMood(world);
       updateTwists(world);
       updateDriver(world, { fire: driverFire, stab: driverStab });

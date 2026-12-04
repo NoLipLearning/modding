@@ -1,5 +1,6 @@
 {
   "id": "noise-complaint",
+  "longGun": "unwarranted",
   "base": "domestic-3b",
   "mission": 10,
   "title": "Noise complaint, Alder Court 3B",

@@ -1,5 +1,6 @@
 import { GOOD_ENDINGS, type Grading, type SimEvent, type Temper } from '@ci/shared';
 import type { Recording } from './recorder';
+import { LONG_GUN_NAME } from './longGuns';
 
 export type Grade = 'S' | 'A' | 'B' | 'C' | 'D' | 'F';
 export type Review = {
@@ -283,6 +284,16 @@ export function computeReview(rec: Recording): Review {
   const good = (g?.goodEndings ?? ['cuffed']).some((k) => endings[k] && (k === 'cuffed' || clean));
   if (good && noForce) add(word('resolved', 'Resolved without deadly force'), 15);
   if (has('tased')) add('Less-lethal force (taser) used', 0);
+  // Plan K5: the pursuit's aftermath has a bill.
+  if (rec.crashedInto) add(`Property damage: one (1) ${rec.crashedInto.replace(/^the /, '')}`, 0);
+  // Plan L6: a long gun on a call that didn't warrant one is written down.
+  const lg =
+    rec.longGun === 'unwarranted' ? ev.find((e) => e.type === 'longGun' && e.how === 'taken') : undefined;
+  if (lg?.type === 'longGun')
+    add(
+      `Excessive presentation: brought a ${LONG_GUN_NAME[lg.gun]} to a ${(rec.callKind ?? 'call').toLowerCase()}`,
+      -15,
+    );
   const bags = ev.filter((e) => e.type === 'beanbag' && e.hit);
   if (bags.length) add('Less-lethal force (beanbag shotgun) used', 0);
   if (bags.some((e) => e.type === 'beanbag' && e.zone === 'head'))

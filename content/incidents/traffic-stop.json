@@ -1,5 +1,6 @@
 {
   "id": "traffic-stop",
+  "longGun": "unwarranted",
   "title": "Traffic stop, Route 9",
   "when": ["night"],
   "mission": 1,

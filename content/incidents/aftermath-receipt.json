@@ -1,0 +1,718 @@
+{
+  "id": "aftermath-receipt",
+  "longGun": "unwarranted",
+  "base": "traffic-stop",
+  "mission": 37,
+  "title": "Pursuit aftermath: the receipt",
+  "when": [
+    "day",
+    "dusk",
+    "night"
+  ],
+  "level": "neighborhood",
+  "place": "the crash",
+  "site": {
+    "kind": "crashSite"
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "Right after the pursuit"
+      },
+      {
+        "k": "Location",
+        "v": "{crash}"
+      },
+      {
+        "k": "Caller",
+        "v": "You. And Unit 14. And everybody on that street"
+      },
+      {
+        "k": "Subject",
+        "v": "The driver. Unhurt. Would like a tow and a receipt."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. The pursuit units are on scene, being no help at all."
+      }
+    ],
+    "caption": "Pursuit aftermath · {crash}"
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [
+        2,
+        4
+      ],
+      "staysInCar": false
+    }
+  },
+  "intents": {
+    "fight": 0.05,
+    "comply": 0.85,
+    "flee": 0.1
+  },
+  "dispatch": [
+    {
+      "at": 1.4,
+      "text": "Unit 12, the vehicle is stopped at {crash}. Driver is getting out. Make contact."
+    },
+    {
+      "at": 18,
+      "text": "Unit 12, the tow company asks if he really wants a receipt. He does. Twice."
+    }
+  ],
+  "commandText": {
+    "explain": "Sir, you led three police cars on a chase and drove into {crash}. A receipt is not the main issue."
+  },
+  "grading": {
+    "goodEndings": [
+      "cuffed"
+    ]
+  },
+  "story": {
+    "known": [
+      "plate"
+    ],
+    "vars": {
+      "first": [
+        "Marcus",
+        "Devon",
+        "Luis",
+        "Greg",
+        "Ahmed",
+        "Walt",
+        "Dale",
+        "Kevin",
+        "Hector",
+        "Jun",
+        "Sam"
+      ],
+      "last": [
+        "Hale",
+        "Okafor",
+        "Brennan",
+        "Alvarez",
+        "Kowalski",
+        "Nguyen",
+        "Whitfield",
+        "Duarte",
+        "Fitzgerald",
+        "Banerjee"
+      ],
+      "alias": [
+        "Mark Cole",
+        "Jay Hollis",
+        "Darnell Price",
+        "Mike Stevens",
+        "Tony Reyes"
+      ],
+      "reason": [
+        "doing 58 in a 35",
+        "a taillight that's out",
+        "rolling the stop sign back there",
+        "drifting over the center line",
+        "expired tags",
+        "no seatbelt",
+        "window tint so dark I thought the car was driving itself",
+        "going 22 in a 45, which is somehow more suspicious",
+        "high beams so bright I saw my whole life flash",
+        "a left turn with no signal",
+        "a muffler that sounds like it owes somebody money",
+        "a missing front plate",
+        "a headlight that's out, and the other one looks tired"
+      ],
+      "from": [
+        "work",
+        "my girlfriend's place",
+        "the casino off Route 9",
+        "my cousin's birthday thing",
+        "the gym. At two in the morning. Don't ask.",
+        "Bible study, the late one",
+        "a gender reveal. It was a boy, and a small brush fire",
+        "my ex's place, getting my stuff, some of my stuff",
+        "the all-night diner, and the pie was a mistake",
+        "a crypto seminar, so I'm basically rich now, on paper",
+        "a meeting I'm not allowed to talk about. It's anonymous"
+      ],
+      "going": [
+        "home",
+        "to my mom's",
+        "to get tacos",
+        "nowhere special",
+        "to check if I left the stove on",
+        "to my ex's, to win her back with this rotisserie chicken",
+        "wherever the road takes me, which was here, apparently",
+        "to the airport. My flight was yesterday"
+      ],
+      "crash": [
+        "a building on Elm St"
+      ]
+    },
+    "cast": [
+      {
+        "id": "suspended",
+        "weight": {
+          "fight": 1.5,
+          "comply": 1.5,
+          "flee": 1.5
+        },
+        "vars": {
+          "record": [
+            "suspended"
+          ],
+          "name": [
+            "{first} {last}"
+          ],
+          "owner": [
+            "{first} {last}"
+          ],
+          "car": [
+            "mine"
+          ],
+          "stash": [
+            "nothing"
+          ],
+          "found": [
+            ""
+          ],
+          "drank": [
+            "nothing"
+          ],
+          "smell": [
+            ""
+          ],
+          "drunk": [
+            "no"
+          ],
+          "status": [
+            "My license got suspended. I meant to deal with that"
+          ],
+          "runResult": [
+            "Suspended. Three unpaid tickets and a very rude letter."
+          ],
+          "plateReturn": [
+            "Registered to {owner}."
+          ],
+          "plateNote": [
+            "Registered to {owner}"
+          ],
+          "testResult": [
+            "Passed the sobriety tests"
+          ]
+        },
+        "lies": {
+          "name": {
+            "fight": 0.2,
+            "comply": 0.05,
+            "flee": 0.2
+          },
+          "car": {
+            "fight": 0,
+            "comply": 0,
+            "flee": 0
+          },
+          "record": {
+            "fight": 0.7,
+            "comply": 0.3,
+            "flee": 0.7
+          }
+        }
+      },
+      {
+        "id": "dui",
+        "weight": {
+          "fight": 1.5,
+          "comply": 1.2,
+          "flee": 1
+        },
+        "vars": {
+          "record": [
+            "dui"
+          ],
+          "name": [
+            "{first} {last}"
+          ],
+          "owner": [
+            "{first} {last}"
+          ],
+          "car": [
+            "mine"
+          ],
+          "stash": [
+            "nothing"
+          ],
+          "found": [
+            ""
+          ],
+          "drank": [
+            "a couple beers",
+            "three beers. Four. Small ones.",
+            "two margaritas. Large ones."
+          ],
+          "smell": [
+            "Smells of alcohol"
+          ],
+          "drunk": [
+            "yes"
+          ],
+          "status": [
+            "Everything's in order"
+          ],
+          "runResult": [
+            "Valid. No wants, no warrants."
+          ],
+          "plateReturn": [
+            "Registered to {owner}."
+          ],
+          "plateNote": [
+            "Registered to {owner}"
+          ],
+          "testResult": [
+            "Failed the sobriety tests"
+          ]
+        },
+        "lies": {
+          "name": {
+            "fight": 0.2,
+            "comply": 0.05,
+            "flee": 0.2
+          },
+          "car": {
+            "fight": 0,
+            "comply": 0,
+            "flee": 0
+          },
+          "record": {
+            "fight": 0,
+            "comply": 0,
+            "flee": 0
+          }
+        }
+      },
+      {
+        "id": "warrant",
+        "asHappened": true,
+        "weight": {
+          "fight": 4,
+          "comply": 0.1,
+          "flee": 3
+        },
+        "vars": {
+          "record": [
+            "warrant"
+          ],
+          "first": [
+            "Marcus",
+            "Dwayne",
+            "Terrence",
+            "Ray"
+          ],
+          "last": [
+            "Hale",
+            "Crowe",
+            "Vance"
+          ],
+          "name": [
+            "{first} {last}"
+          ],
+          "owner": [
+            "{first} {last}"
+          ],
+          "car": [
+            "mine"
+          ],
+          "stash": [
+            "a baggie of pills"
+          ],
+          "found": [
+            "Baggie of pills in his jacket"
+          ],
+          "drank": [
+            "nothing"
+          ],
+          "smell": [
+            ""
+          ],
+          "drunk": [
+            "no"
+          ],
+          "status": [
+            "There might be a warrant. Misunderstanding. Total misunderstanding"
+          ],
+          "runResult": [
+            "Active felony warrant, aggravated assault. Use caution."
+          ],
+          "plateReturn": [
+            "Registered owner, {owner}, active felony warrant for aggravated assault. Use caution."
+          ],
+          "plateNote": [
+            "Registered to {owner}. Active felony warrant"
+          ],
+          "testResult": [
+            "Passed the sobriety tests"
+          ]
+        },
+        "lies": {
+          "name": {
+            "fight": 0.85,
+            "comply": 0.35,
+            "flee": 0.8
+          },
+          "car": {
+            "fight": 0,
+            "comply": 0,
+            "flee": 0
+          },
+          "record": {
+            "fight": 0.9,
+            "comply": 0.5,
+            "flee": 0.8
+          }
+        }
+      },
+      {
+        "id": "stolen",
+        "weight": {
+          "fight": 1.5,
+          "comply": 0.1,
+          "flee": 4
+        },
+        "vars": {
+          "record": [
+            "stolen"
+          ],
+          "name": [
+            "{first} {last}"
+          ],
+          "ofirst": [
+            "Gloria",
+            "Walt",
+            "Ahmed",
+            "Priya"
+          ],
+          "olast": [
+            "Brennan",
+            "Okafor",
+            "Duarte",
+            "Whitfield"
+          ],
+          "owner": [
+            "{ofirst} {olast}"
+          ],
+          "car": [
+            "my cousin's",
+            "a friend's. Basically.",
+            "borrowed. Long-term."
+          ],
+          "stash": [
+            "nothing"
+          ],
+          "found": [
+            ""
+          ],
+          "drank": [
+            "nothing"
+          ],
+          "smell": [
+            ""
+          ],
+          "drunk": [
+            "no"
+          ],
+          "status": [
+            "This car isn't exactly mine. It's complicated"
+          ],
+          "runResult": [
+            "That vehicle's reported stolen."
+          ],
+          "plateReturn": [
+            "That plate is a hit. The vehicle is reported stolen. Use caution."
+          ],
+          "plateNote": [
+            "Reported stolen. Owner: {owner}"
+          ],
+          "testResult": [
+            "Passed the sobriety tests"
+          ]
+        },
+        "lies": {
+          "name": {
+            "fight": 0.3,
+            "comply": 0.1,
+            "flee": 0.5
+          },
+          "car": {
+            "fight": 0.6,
+            "comply": 0.3,
+            "flee": 0.7
+          },
+          "record": {
+            "fight": 0.8,
+            "comply": 0.5,
+            "flee": 0.8
+          }
+        }
+      }
+    ],
+    "facts": [
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{name}",
+        "lie": [
+          "{alias}"
+        ],
+        "evidence": {
+          "license": "{name}",
+          "search": "ID in his wallet: {name}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": [
+          "Fine. It's {truth}. Happy?",
+          "...Yeah. Okay. It's {truth}.",
+          "It's {truth}. I panicked, man."
+        ]
+      },
+      {
+        "id": "car",
+        "label": "Whose car",
+        "truth": "{car}",
+        "lie": [
+          "mine",
+          "my girl's",
+          "a friend's"
+        ],
+        "evidence": {
+          "plate": "{plateNote}"
+        },
+        "callout": "This car's registered to {owner}. So whose is it really?",
+        "confess": [
+          "Okay, it's {truth}. I just didn't want trouble.",
+          "Alright. It's {truth}."
+        ]
+      },
+      {
+        "id": "reason",
+        "label": "Why stopped",
+        "truth": "{reason}",
+        "lie": [
+          "no idea",
+          "not a clue",
+          "no clue. Honestly"
+        ],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.2,
+          "flee": 0.5
+        },
+        "confess": [
+          "Fine. It's {truth}. Happy?",
+          "...Yeah. {truth}. I knew."
+        ]
+      },
+      {
+        "id": "from",
+        "label": "Coming from",
+        "truth": "{from}",
+        "lie": [
+          "work",
+          "home",
+          "church"
+        ],
+        "lieOdds": {
+          "fight": 0.4,
+          "comply": 0.15,
+          "flee": 0.4
+        }
+      },
+      {
+        "id": "going",
+        "label": "Headed",
+        "truth": "{going}"
+      },
+      {
+        "id": "drinking",
+        "label": "Drinking",
+        "truth": "{drank}",
+        "lie": [
+          "nothing"
+        ],
+        "lieOdds": {
+          "fight": 0.7,
+          "comply": 0.5,
+          "flee": 0.7
+        },
+        "evidence": {
+          "near": "{smell}",
+          "tests": "{testResult}"
+        },
+        "callout": "I can smell it on you. How much have you had?",
+        "confess": [
+          "Okay. {truth}. But I'm fine to drive. Mostly.",
+          "{truth}. It was a long day, man."
+        ]
+      },
+      {
+        "id": "stash",
+        "label": "In the car",
+        "truth": "{stash}",
+        "lie": [
+          "nothing"
+        ],
+        "lieOdds": {
+          "fight": 0.9,
+          "comply": 0.6,
+          "flee": 0.95
+        },
+        "evidence": {
+          "search": "{found}"
+        },
+        "callout": "Nothing, huh? Then what's this in your jacket?",
+        "confess": [
+          "That's... not mine. Okay, it's mine.",
+          "Those are for my back. Prescription. From a guy."
+        ]
+      },
+      {
+        "id": "record",
+        "label": "Record",
+        "truth": "{status}",
+        "lie": [
+          "Everything's in order",
+          "My license is fine. Totally fine",
+          "Nothing. I'm a model citizen"
+        ],
+        "evidence": {
+          "dispatch": "{runResult}"
+        },
+        "callout": "That's not what dispatch says. Care to explain?",
+        "confess": [
+          "Fine. {truth}.",
+          "Okay. {truth}. Happy?"
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "why",
+        "label": "Know why I stopped you?",
+        "text": "Do you know why I stopped you?",
+        "fact": "reason",
+        "truth": [
+          "{claim}? Yeah. In my defense, the road was empty.",
+          "Let me guess. {claim}. Or you're behind on the monthly number.",
+          "{claim}? Fair. Tell the chief I said hi. He loves these.",
+          "It's {claim}, isn't it. I knew it as soon as I saw the lights. My heart knew.",
+          "Yeah, {claim}. I'm aware. I've been aware for about four miles.",
+          "{claim}. Look, the GPS lady told me to. Write her up.",
+          "{claim}? Okay. But in fairness, I didn't think anyone was working tonight."
+        ],
+        "lie": [
+          "No idea, officer. I was just a man, driving, with no idea.",
+          "I was going exactly the speed of traffic. The traffic was me.",
+          "Honestly, I thought you were just waving.",
+          "Not a clue. Was I supposed to be somewhere else?",
+          "I thought the lights meant you wanted to race.",
+          "Is this about the thing? Because I can explain the thing. What thing? No thing.",
+          "Officer, I'm a careful driver. I've only hit, like, two things. Ever.",
+          "My cousin's a cop. Well, a mall cop. Well, he applied."
+        ],
+        "opens": [
+          "license"
+        ]
+      },
+      {
+        "id": "record",
+        "label": "Any problems?",
+        "text": "Any problems with your license or registration I should know about?",
+        "fact": "record",
+        "needs": [
+          "license"
+        ],
+        "truth": [
+          "{claim}.",
+          "Look. {claim}.",
+          "{claim}. That's it."
+        ],
+        "lie": [
+          "{claim}.",
+          "Nope. {claim}. Why, what did dispatch say?",
+          "{claim}. Why would you even ask?"
+        ]
+      }
+    ],
+    "common": [
+      "why",
+      "license",
+      "name",
+      "car",
+      "record",
+      "from",
+      "going",
+      "drinking",
+      "stash"
+    ]
+  },
+  "lines": {
+    "agit": [
+      "I'll need a receipt for the building.",
+      "Can you call me a tow? A nice one?",
+      "Who do I talk to about my deductible?",
+      "The car's fine. Look at it. Not a scratch. The building, though.",
+      "I'd like an itemized receipt, please."
+    ],
+    "gunOut": [
+      "Whoa! I'm cooperating! I'm a very cooperative customer!",
+      "Easy! I just want my paperwork!",
+      "Please! I have a receipt for everything!"
+    ],
+    "reach": [
+      "Just my insurance card. I always carry it.",
+      "My pen. For the receipt.",
+      "Getting my folder. I keep a folder."
+    ],
+    "recording": [
+      "Good, film it. For the insurance.",
+      "Make sure you get the car. Not a scratch.",
+      "Can you email me that footage?"
+    ],
+    "stall": [
+      "Let me photograph the damage first.",
+      "One moment, I'm writing down the time.",
+      "I'm calling my insurance. Hold, please."
+    ],
+    "refuse": [
+      "I'd rather you didn't search. The folder is organized.",
+      "My car's private property. Very well kept.",
+      "Do you have a form for the search? I'd like a copy."
+    ],
+    "yelled": [
+      "No need to shout. I'm being very reasonable.",
+      "I'd like that tone noted on the receipt.",
+      "Please. We're all adults with deductibles."
+    ],
+    "calmOk": [
+      "Thank you, officer. Very professional.",
+      "Okay. I'll wait for the tow by the curb.",
+      "Alright. I appreciate the calm approach. Five stars."
+    ],
+    "calmMeh": [
+      "I'm always calm. I have good insurance.",
+      "Calm. Organized. Insured.",
+      "Mm-hm."
+    ],
+    "explainOk": [
+      "I fled the police and hit a building. Yes. That should go on the receipt.",
+      "Okay. I understand. Can I get that in writing?",
+      "Fair. I'll take the citation. Laminated, if possible."
+    ],
+    "explainNo": [
+      "I wasn't fleeing, I was test-driving my brakes.",
+      "The building is on my side of the road, technically.",
+      "I'd like to speak to whoever manages the pursuit."
+    ]
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. Following a vehicle pursuit that ended in a collision, the driver, uninjured, requested a tow and an itemized receipt. The following video was captured by the officer's body-worn camera."
+}

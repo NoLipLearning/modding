@@ -1,5 +1,6 @@
 {
   "id": "bar-fight",
+  "longGun": "unwarranted",
   "title": "Fight at The Anchor bar",
   "when": ["night"],
   "mission": 8,

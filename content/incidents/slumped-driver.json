@@ -1,5 +1,6 @@
 {
   "id": "slumped-driver",
+  "longGun": "unwarranted",
   "title": "Slumped driver, Main St",
   "when": ["night"],
   "mission": 5,

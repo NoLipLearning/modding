@@ -1,5 +1,6 @@
 import type { Equipment } from '@ci/shared';
 import { trunkCar } from './spikes';
+import { longGunRadio } from './longGunPeople';
 import type { LongGun, LongGunId, Officer, Vehicle, World } from './types';
 
 /**
@@ -89,6 +90,7 @@ export function trunkGun(world: World, want: LongGunId | 'return'): boolean {
     o.longGun = guns.splice(i, 1)[0]!;
     o.weapon = 4;
     world.events.push({ t: world.t, type: 'longGun', gun: want, how: 'taken', ...oiOf(world) });
+    longGunRadio(world);
   }
   // Kept in a fixed order so both co-op players see the same trunk.
   car.guns = LONG_GUNS.flatMap((id) => guns.filter((g) => g.id === id));

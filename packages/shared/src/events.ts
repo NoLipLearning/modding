@@ -253,6 +253,8 @@ export type SimEvent =
    * suspect flat, `zone` when it hit a suspect (a head hit is a serious injury).
    */
   | E<'beanbag', { a: Vec3; b: Vec3; hit: boolean; down: boolean; zone?: Zone }>
+  /** The suspect saw a long gun (plan 08, step L6), on a call that did or didn't warrant one. */
+  | E<'longGunSeen', { gun: 'beanbag' | 'shotgun' | 'rifle'; warranted: boolean }>
   /** A close shotgun blast took a limb off (plan 08, step L8). */
   | E<'limbOff', { limb: 'handL' | 'armL' | 'handR' | 'armR' | 'legL' | 'legR'; pos: Vec3 }>;
 
@@ -350,6 +352,7 @@ export const SIM_EVENT_TYPES = [
   'officerUp',
   'longGun',
   'beanbag',
+  'longGunSeen',
   'limbOff',
 ] as const satisfies readonly SimEventType[];
 /** Fails to compile if an event type is missing from SIM_EVENT_TYPES. */
