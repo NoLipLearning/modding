@@ -21,7 +21,8 @@ import { applyPersonalityMood } from './driver/personality';
 import { newTemper, rollTemper } from './driver/temper';
 import { MOOD_START, updateMood } from './driver/mood';
 import { applyTwists, rollTwists, updateTwists } from './driver/twists';
-import { issueCommand } from './commands';
+import { COMMANDS, issueCommand } from './commands';
+import type { CommandId } from '@ci/shared';
 import { updateCamOff, updateDispatch, updateMission } from './mission';
 import { updateTutorial } from './tutorial';
 import { driverFire, driverStab, officerFire, updateReload } from './combat';
@@ -38,6 +39,8 @@ import { backupInput, updateBackupArrival } from './backup';
 import { modIntentOdds, modMood, moonLine, partnerQuip, PARTNER, weatherLine } from './modifiers';
 import { updateEms } from './ems';
 import { asSuspect, nearestSuspect, targetSuspect } from './suspects';
+import { updateReactions } from './dialogue/beats';
+import { newFloor, say, talkKeys, updateFloor } from './dialogue/floor';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
 
 function rollIntent(world: World): Intent {
@@ -232,6 +235,8 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     ),
     extras: [],
     si: 0,
+    oiTag: 0,
+    floor: newFloor(),
     groundGun: { visible: false, pos: { x: 0, y: 0, z: 0 }, ry: 0 },
     events: [],
     mission: {
@@ -458,10 +463,12 @@ export function focusOfficer(world: World): number {
 function asOfficer(world: World, i: number, fn: () => void, tag = true): void {
   const from = world.events.length;
   world.officer = world.officers[i]!;
+  world.oiTag = tag ? i : 0;
   try {
     fn();
   } finally {
     world.officer = world.officers[0]!;
+    world.oiTag = 0;
   }
   if (tag && i > 0) for (let k = from; k < world.events.length; k++) world.events[k]!.oi = i;
 }
@@ -476,11 +483,11 @@ function updateModLines(world: World): void {
   const mods = world.opts.mods;
   if (!mods?.length) return;
   const moon = moonLine(mods, world.seed, world.t, DT);
-  if (moon) world.events.push({ t: world.t, type: 'radio', text: moon });
+  if (moon) say(world, { type: 'radio', text: moon });
   const weather = weatherLine(mods, world.seed, world.t, DT, (world.time ?? 'night') === 'night');
-  if (weather) world.events.push({ t: world.t, type: 'radio', text: weather });
+  if (weather) say(world, { type: 'radio', text: weather });
   const quip = partnerQuip(mods, world.seed, world.t, DT, 41);
-  if (quip) world.events.push({ t: world.t, type: 'radio', text: quip, from: PARTNER.toUpperCase() });
+  if (quip) say(world, { type: 'radio', text: quip, from: PARTNER.toUpperCase() });
 }
 
 /**
@@ -503,10 +510,21 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       if (!seated) updateOfficerMovement(world, input);
       updateReload(world, input.reload);
       if (input.fire && !seated) officerFire(world);
-      if (input.command && !world.opts.patrol)
-        asSuspect(world, targetSuspect(world), () => issueCommand(world, input.command!));
-      if (input.ask && !world.opts.patrol)
-        asSuspect(world, targetSuspect(world), () => talkInput(world, input.ask!));
+      // A talk key pressed while he is still mid-line is kept and said when he finishes.
+      const keys = world.opts.patrol
+        ? {}
+        : talkKeys(
+            world,
+            i,
+            {
+              ...(input.command ? { command: input.command } : {}),
+              ...(input.ask ? { ask: input.ask } : {}),
+            },
+            (c) => COMMANDS[c as CommandId].group !== 'talk',
+          );
+      if (keys.command)
+        asSuspect(world, targetSuspect(world), () => issueCommand(world, keys.command as CommandId));
+      if (keys.ask) asSuspect(world, targetSuspect(world), () => talkInput(world, keys.ask!));
       asSuspect(world, nearestSuspect(world), () => updateInteractions(world, input));
       updateSecrets(world);
     });
@@ -517,6 +535,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateWalkers(world);
   if (world.opts.patrol) {
     // Nothing to record between calls; keep the last few frames so the view can draw them.
+    updateFloor(world);
     recordFrame(world);
     if (world.frames.length > 8) world.frames.splice(0, world.frames.length - 8);
     return;
@@ -555,6 +574,8 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateEms(world);
   world.officers.forEach((o, i) => !o.ai && asOfficer(world, i, () => updateRooms(world)));
   updateMission(world);
+  updateFloor(world);
+  updateReactions(world);
   recordFrame(world);
 }
 
@@ -625,6 +646,10 @@ export function stateHash(world: World): string {
     d.exitAt,
     d.compliance,
     world.events.length,
+    world.floor.waiting.length,
+    world.floor.freeAt.talk,
+    world.floor.freeAt.radio,
+    world.floor.dropped + world.floor.cuts,
     d.ragdoll ? d.ragdoll.pos[6]! : -1,
     d.ragdoll ? d.ragdoll.pos[7]! : -1,
     d.ragdoll ? d.ragdoll.pos[8]! : -1,

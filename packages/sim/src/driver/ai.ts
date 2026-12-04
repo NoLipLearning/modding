@@ -15,6 +15,7 @@ import { emsCared } from '../emsPatient';
 import { afterTase, rising, struggle } from './struggle';
 import { temperPose } from './temper';
 import { seatLook, seatPose, updateSeated } from './personality';
+import { officerConversing } from '../dialogue/floor';
 
 export type DriverHooks = { fire(world: World): void; stab(world: World): void };
 
@@ -40,13 +41,19 @@ const DECAY_EXEMPT: readonly DriverState[] = [
   'kneeling',
 ];
 
+/** The most that talking can put off what he is about to do, in seconds. */
+const TALK_HOLD = 40;
+
 function checkBeat(world: World): void {
   const d = world.driver;
   const rising = d.compliance > d.lastBeatCompliance;
   d.lastBeatCompliance = d.compliance;
   if (d.beatDone || d.beatAt <= 0) return;
   // A real subject doesn't escalate while the officer is actively talking them down.
-  if (world.t - d.lastCmd <= 3 && rising && d.beatExt < 20) {
+  // He also hears a question or a calm word out, and answers it, before he does anything. Lines
+  // take as long as they take to say, so talking can hold him longer than a burst of orders can.
+  const talking = officerConversing(world);
+  if (((world.t - d.lastCmd <= 3 && rising) || talking) && d.beatExt < (talking ? TALK_HOLD : 20)) {
     d.beatAt += DT;
     d.beatExt += DT;
   }

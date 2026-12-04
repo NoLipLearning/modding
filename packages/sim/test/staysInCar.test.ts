@@ -6,11 +6,11 @@ import houseJson from '../../../content/levels/house.json';
 import route9Json from '../../../content/levels/route9.json';
 import slumpedJson from '../../../content/incidents/slumped-driver.json';
 import { createWorld, emptyInput, pointAt, step, quickLines, visibleCues, type World } from '../src/index';
-import { makeWorld, run, runUntil } from './helpers';
+import { makeWorld, heard, run, runUntil } from './helpers';
 
 const say = (w: World, command: CommandId) => {
   step(w, { ...emptyInput(w), command });
-  run(w, 1.2);
+  heard(w, 1.2);
 };
 const atWindow = (w: World) => {
   const door = pointAt(w, 'driverDoor')!;

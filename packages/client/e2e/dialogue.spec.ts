@@ -60,7 +60,11 @@ test('asking questions fills the notebook and a lie can be called out', async ({
       const ci = window.__ci;
       const w = ci.world() as unknown as DW;
       const look = { yaw: w.officer.yaw, pitch: -0.05 };
+      // Lines take their turns: wait until the last question and its answer have been said.
+      const f = (w as unknown as { floor: { freeAt: { talk: number }; waiting: unknown[] } }).floor;
+      const t = () => (w as unknown as { t: number }).t;
       ci.advance(1.3);
+      for (let i = 0; i < 900 && (t() < f.freeAt.talk || f.waiting.length); i++) ci.advance(1 / 30);
       ci.input({ ...look, ask: q });
       ci.advance(1 / 30);
       ci.input(look);

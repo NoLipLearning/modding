@@ -82,7 +82,7 @@ export function updateStop(w: World): void {
     w.events.push({ t: w.t, type: 'licenseRun', how: r.how, result });
     gainEvidence(w, 'dispatch');
     if (r.how === 'radio') radio(w, `Unit 12, that license returns: ${result}`);
-    else officerSay(w, `Laptop's back. ${result}`);
+    else officerSay(w, `Laptop's back. ${result}`, true);
     recordBack(w, recordOf(w) !== 'clean');
   }
   const s = w.proc.sobrietyRun;

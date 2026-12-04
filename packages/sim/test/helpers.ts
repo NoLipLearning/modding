@@ -62,3 +62,22 @@ export function aimAndFire(w: World, weapon: 1 | 2 = 1): void {
   for (let i = 0; i < 18; i++) step(w, { ...emptyInput(w), ...aimAtDriver(w), aim: true, weapon });
   step(w, { ...emptyInput(w), ...aimAtDriver(w), aim: true, weapon, fire: true });
 }
+
+/**
+ * Lets what was just said be heard: runs `atLeast` seconds, then on until nobody at the scene is
+ * mid-line and nothing is waiting its turn (lines take as long as their recording, and an answer
+ * starts when the question ends). `radio` waits for the radio to go quiet as well.
+ */
+export function heard(world: World, atLeast = 0, radio = false, max = 40): void {
+  run(world, atLeast);
+  const f = world.floor;
+  runUntil(
+    world,
+    (w) =>
+      w.t >= f.freeAt.talk &&
+      (!radio || w.t >= f.freeAt.radio) &&
+      !f.waiting.some((x) => radio || x.lane === 'talk') &&
+      Object.keys(f.held).length === 0,
+    max,
+  );
+}

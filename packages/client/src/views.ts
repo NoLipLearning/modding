@@ -326,6 +326,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           });
         else h.applyPose(POSES.down);
         h.gun.visible = o.alive && o.weapon !== 0;
+        h.tools.set(o.weapon, o.recoil, f.t);
         h.update(f.t);
       });
     },

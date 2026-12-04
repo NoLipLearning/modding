@@ -19,6 +19,8 @@ import { fireTwist } from '../driver/twists';
 import { DT, type Civilian, type CivState, type World } from '../types';
 import { CIV_LINES } from './lines';
 import { onGurney } from '../ems';
+import { bystanderBeat } from '../dialogue/beats';
+import { say } from '../dialogue/floor';
 
 const RADIUS = 0.28;
 const WALK = 1.35;
@@ -85,7 +87,11 @@ export const civActive = (c: Civilian) => c.state !== 'gone' && c.state !== 'dow
 export function civSay(world: World, c: Civilian, text: string, force = false): void {
   if (!force && world.t < c.speakAt) return;
   c.speakAt = world.t + 6 + world.rng.range(0, 4);
-  world.events.push({ t: world.t, type: 'speak', who: 'civilian', civ: c.id, text });
+  say(
+    world,
+    { type: 'speak', who: 'civilian', civ: c.id, text },
+    force ? { beat: bystanderBeat(world) } : { how: 'remark' },
+  );
 }
 
 function setState(c: Civilian, s: CivState): void {

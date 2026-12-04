@@ -1,5 +1,12 @@
 import * as THREE from 'three';
-import { buildHands, buildPepper, buildPistol, buildTaser } from './weaponModels';
+import { createCasings } from './casings';
+import { createHandMotion, type HandPose } from './handMotion';
+import { createHandSway, type SwayIn, type SwayOut } from './handSway';
+import { HAND_SHAPES, handGeometry, handMaterial, paintHand, type HandLook } from './handSculpt';
+import { buildHands } from './handGrips';
+import { createTaserRig, type TaserState } from './taserModel';
+import { createSprayRig } from './sprayModel';
+import { buildPistol, GRIP, MAG_TRAVEL, SLIDE_TRAVEL } from './weaponModels';
 
 export type ChestRig = {
   /** weapon 0 = holstered, 1 = pistol, 2 = taser, 3 = pepper spray; aim 0..1; recoil 0..1; bob from the camera rig. */
@@ -12,7 +19,46 @@ export type ChestRig = {
     flashlight: boolean,
     /** Reload progress 0..1 (0 = not reloading). */
     reload?: number,
+    /**
+     * Seconds since the last frame: the tool is drawn, holstered and switched with a motion.
+     * Left out (the video, the menu), it is simply there or not.
+     */
+    dt?: number,
   ): void;
+  /** Whether the pistol's magazine is empty: the slide then stays locked back. Call before `set`. */
+  pistolState(empty: boolean): void;
+  /** A round left the pistol: the trigger breaks and a spent case flips out and lands at `groundY`. */
+  shot(groundY: number): void;
+  /** Drops what is left of the last shot (slide, trigger, flash): the video jumped somewhere else. */
+  settle(): void;
+  /** The trigger was pulled on an empty tool: a click and a small dip, nothing else. */
+  dryFire(): void;
+  /** What the taser is doing (cartridge, wires, the cycle's seconds left). Call before `set`. */
+  taserState(s: TaserState): void;
+  /** The taser's trigger sent a cycle: the arc snaps at the front. */
+  taserFired(): void;
+  /** Bursts left in the pepper spray, for its gauge. Call before `set`. */
+  sprayState(charges: number): void;
+  /** The spray's button went down. */
+  sprayPressed(): void;
+  /** Test only: how far the spray's guard is flipped up (0..1) and how many gauge lights are lit. */
+  sprayLook(): { guard: number; lit: number; press: number };
+  /** Test only: the taser's readout, and whether its arc and cartridge doors show. */
+  taserLook(): { readout: string; arc: boolean; doors: boolean };
+  /** Test only: how far back the slide is (0 forward, 1 fully back), and the cases in the air or on the ground. */
+  pistolLook(): { slide: number; casings: number; landed: number };
+  /** Test only: where the pistol's front and rear sights are on screen, in pixels from the middle of a view `height` tall. */
+  sights(height: number): { front: { x: number; y: number }; rear: { x: number; y: number } };
+  /** Which tool is on screen and how far up it is (0 = at the belt, 1 = in the hand). */
+  hand(): HandPose;
+  /** Where the view points, how fast you move, and how close a wall is: the tool sways, tucks and lowers. Call before `set`. */
+  moving(m: Omit<SwayIn, 'aim' | 'busy'>): void;
+  /** A fright (shot at, hit): the hands shake for a few seconds. 0..1. */
+  rattle(amount: number): void;
+  /** Test only: the sway now (tuck and low ready 0..1, and the offsets). */
+  swayLook(): SwayOut;
+  /** Skin and glove colours of the officer's hands. */
+  setHandLook(look: HandLook): void;
   /** Bodycam-off sequence: gun lowers, the gloved left hand reaches for the camera. Call after `set`. */
   camOff(lower: number, reach: number, press: number): void;
   muzzleWorld(): THREE.Vector3;
@@ -27,40 +73,32 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   const vm = new THREE.Group();
   camera.add(vm);
   const pistolParts = buildPistol();
-  const taserParts = buildTaser();
-  const pepperParts = buildPepper();
+  const taserParts = createTaserRig();
+  let taserNow: TaserState = { armed: true, linked: false, left: 0 };
+  let clock = 0;
+  const pepperParts = createSprayRig();
+  let bursts = 3;
   const pistol = pistolParts.group;
   const taser = taserParts.group;
   const hands = buildHands();
-  vm.add(pistol, taser, pepperParts.group, hands);
+  vm.add(pistol, taser, pepperParts.group, hands.group);
   vm.scale.setScalar(VM_SCALE);
-  const box = (
-    g: THREE.Group,
-    w: number,
-    h: number,
-    d: number,
-    m: THREE.Material,
-    x: number,
-    y: number,
-    z: number,
-  ) => {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
-    b.position.set(x, y, z);
-    g.add(b);
-    return b;
-  };
-  // The left hand that reaches up to the camera's button, shown only while the bodycam is switched off.
+  // The left hand that reaches up to the camera's button, shown only while the bodycam is switched off:
+  // fingers forward, palm down.
   const hand = new THREE.Group();
   hand.visible = false;
-  hand.scale.setScalar(0.65);
   camera.add(hand);
-  // Unlit, so the car's red and blue strobes can't tint the hand.
-  const sleeve = new THREE.MeshBasicMaterial({ color: 0x0c1226 });
-  const handGlove = new THREE.MeshBasicMaterial({ color: 0x050506 });
-  box(hand, 0.06, 0.045, 0.06, sleeve, 0, 0, 0.045); // navy cuff behind the palm
-  box(hand, 0.075, 0.03, 0.09, handGlove, 0, 0.0, -0.02); // palm
-  for (let i = 0; i < 4; i++) box(hand, 0.016, 0.018, 0.075, handGlove, -0.027 + i * 0.018, 0.0, -0.1);
-  box(hand, 0.022, 0.02, 0.06, handGlove, 0.045, 0.0, -0.05).rotation.y = -0.5; // thumb
+  const offHand = new THREE.Mesh(handGeometry(HAND_SHAPES.open, true), handMaterial());
+  offHand.frustumCulled = false;
+  offHand.quaternion.setFromRotationMatrix(
+    new THREE.Matrix4().makeBasis(
+      new THREE.Vector3(-1, 0, 0),
+      new THREE.Vector3(0, 0, -1),
+      new THREE.Vector3(0, -1, 0),
+    ),
+  );
+  offHand.position.set(0, 0, 0.03);
+  hand.add(offHand);
 
   // A softer falloff than physical (decay 1.25, not 2): far things stay lit as before, but a wall or
   // a person a step away no longer turns pure white.
@@ -81,41 +119,228 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   camera.add(spill);
 
   const lensCam = new THREE.Vector3();
+  const tip = new THREE.Vector3();
   const gunDir = new THREE.Vector3();
   const camFwd = new THREE.Vector3(0, 0, -1);
   const mountPos = torch.position.clone();
   const mountTarget = target.position.clone();
 
+  // The pistol's aimed pose: the front sight's dot sits exactly on the crosshair (the middle of the
+  // view) and the rear sight a touch below it, so you look just over the top of the slide.
+  const SIGHT_DIST = 0.53;
+  const REAR_DROP = 0.0036;
+  const front = pistolParts.frontSight.clone().multiplyScalar(VM_SCALE);
+  const rear = pistolParts.rearSight.clone().multiplyScalar(VM_SCALE);
+  const sightLen = front.distanceTo(rear);
+  const AIM_PITCH = Math.asin(REAR_DROP / sightLen) - Math.atan2(front.y - rear.y, rear.z - front.z);
+  const AIM_POS = new THREE.Vector3(0, 0, -SIGHT_DIST).sub(
+    front.clone().applyEuler(new THREE.Euler(AIM_PITCH, 0, 0)),
+  );
+
+  // Moving parts of the pistol.
+  let empty = false;
+  let startedEmpty = false;
+  let slideAt = 0;
+  let trig = 0;
+  /** Set by each shot so the slide is fully back on that very frame, whatever the sim's recoil reads. */
+  let slideKick = 0;
+  let dry = 0;
+  let flashT = 0;
+  let shots = 0;
+  let kickSide = 0.6;
+  const magDown = new THREE.Vector3(0, -1, 0).applyEuler(new THREE.Euler(GRIP.tilt, 0, 0));
+  const magFloor = new THREE.Vector3(0, -0.06, 0.003)
+    .applyEuler(new THREE.Euler(GRIP.tilt, 0, 0))
+    .add(new THREE.Vector3(0, GRIP.y, GRIP.z));
+  const carry = new THREE.Vector3();
+  const smooth = (a: number, b: number, x: number) => {
+    const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+
+  const brass = createCasings(camera);
+
+  const motion = createHandMotion();
+  const sway = createHandSway();
+  let move: Omit<SwayIn, 'aim' | 'busy'> = { yaw: 0, pitch: 0, speed: 0, wall: Infinity, fx: 1 };
+  let swayNow: SwayOut = { x: 0, y: 0, z: 0, pitch: 0, yaw: 0, roll: 0, tuck: 0, low: 0 };
+  // Where each tool sits on the belt, as an offset from the drawn pose: [x, y, z, pitch, yaw, roll].
+  // The pistol is on the right hip, the taser across on the left, the spray front and centre.
+  const BELT: readonly (readonly [number, number, number, number, number, number])[] = [
+    [0, 0, 0, 0, 0, 0],
+    [0.11, -0.3, 0.14, -1.05, 0.1, -0.35],
+    [-0.3, -0.27, 0.12, -0.9, 0.55, 0.5],
+    [-0.1, -0.3, 0.1, -0.7, 0.25, 0.3],
+  ];
+
   return {
-    set(weapon, a, recoil, bx, by, flashlight, reload = 0) {
+    hand: () => motion.pose(),
+    moving(m) {
+      move = m;
+    },
+    rattle: (amount) => sway.rattle(amount),
+    swayLook: () => swayNow,
+    setHandLook(look) {
+      hands.setLook(look);
+      paintHand(offHand.geometry, look);
+    },
+    settle: () => void (trig = slideKick = flashT = 0),
+    pistolState(isEmpty) {
+      empty = isEmpty;
+    },
+    shot(groundY) {
+      trig = 1;
+      slideKick = 1;
+      flashT = 1;
+      shots++;
+      // Mostly up and to the right, now and then to the left, never the same twice running.
+      kickSide = 0.35 + ((shots * 7919) % 11) / 11 - (shots % 4 === 3 ? 1.1 : 0);
+      brass.eject(pistol.localToWorld(pistolParts.port.clone()), groundY);
+    },
+    dryFire() {
+      trig = 1;
+      dry = 1;
+    },
+    taserState(s) {
+      taserNow = s;
+    },
+    taserFired: () => taserParts.fired(),
+    sprayState(charges) {
+      bursts = charges;
+    },
+    sprayPressed: () => pepperParts.pressed(),
+    sprayLook: () => pepperParts.look(),
+    taserLook: () => taserParts.look(),
+    pistolLook: () => ({ slide: slideAt, casings: brass.count(), landed: brass.landed() }),
+    sights(height) {
+      camera.updateMatrixWorld();
+      const px = (local: THREE.Vector3) => {
+        const p = pistol.localToWorld(local.clone()).project(camera);
+        const aspect = (camera as THREE.PerspectiveCamera).aspect ?? 1;
+        return { x: (p.x * aspect * height) / 2, y: (-p.y * height) / 2 };
+      };
+      return { front: px(pistolParts.frontSight), rear: px(pistolParts.rearSight) };
+    },
+    set(want, a, recoil, bx, by, flashlight, reload = 0, dt) {
+      // A shot fired mid-draw finishes the draw: the flash must leave from the muzzle.
+      const pose = dt === undefined || recoil > 0.3 ? motion.snap(want) : motion.update(want, dt);
+      const weapon = pose.shown;
       pistol.visible = weapon === 1;
       taser.visible = weapon === 2;
       pepperParts.group.visible = weapon === 3;
       vm.visible = weapon !== 0;
-      // Drawn: low and to the right; aimed: up in the lower middle of the view, sights on the crosshair.
+      // Drawn: low and to the right. Aimed: the pistol comes to the middle with its sights on the
+      // crosshair; the taser and spray stay lower right, out of the way.
+      const gun = weapon === 1;
+      const ax = gun ? AIM_POS.x : 0.11;
+      const ay = gun ? AIM_POS.y : -0.08;
+      const az = gun ? AIM_POS.z : -0.4;
       vm.position.set(
-        lerp(0.13, 0.11, a) + bx * (1 - a * 0.7),
-        lerp(-0.17, -0.08, a) - by * 0.4 * (1 - a * 0.6) + recoil * 0.012,
-        lerp(-0.37, -0.4, a) + recoil * 0.06,
+        lerp(0.13, ax, a) + bx * (1 - a * 0.7),
+        lerp(-0.17, ay, a) - by * 0.4 * (1 - a * 0.6) + recoil * 0.012,
+        lerp(-0.37, az, a) + recoil * 0.06,
       );
-      vm.rotation.set(lerp(-0.35, 0.03, a) + recoil * 0.22, lerp(0.15, 0.055, a), 0);
+      // The kick goes up and a little to one side, then settles.
+      const side = gun ? kickSide : 0;
+      vm.rotation.set(
+        lerp(-0.35, gun ? AIM_PITCH : 0.03, a) + recoil * 0.22,
+        lerp(0.15, gun ? 0 : 0.055, a) - recoil * 0.05 * side,
+        -recoil * 0.09 * side,
+      );
+      const step = dt ?? 0;
+      trig = Math.max(0, trig - step * 9);
+      dry = Math.max(0, dry - step * 10);
+      flashT = Math.max(0, flashT - step * 16);
+      vm.rotation.x -= dry * 0.03;
+      vm.position.z -= dry * 0.005;
+      // The muzzle flash lights the hands for a frame or two.
+      handMaterial().emissiveIntensity = 0.32 + flashT * 1.3;
+      brass.update(step);
       // Reload: the gun cants up toward the eye, the magazine (or taser cartridge) drops out and back in.
       const rl = reload > 0 ? Math.sin(Math.min(1, reload) * Math.PI) : 0;
       if (rl > 0) {
-        vm.rotation.z += rl * 0.4;
-        vm.rotation.x += rl * 0.25;
-        vm.position.y += rl * 0.025;
-        vm.position.x -= rl * 0.03;
+        if (gun) {
+          // The pistol comes up toward the middle and rolls its magazine well over to the left hand.
+          const big = 1 - a * 0.6;
+          vm.rotation.z -= rl * (0.3 + big * 0.3);
+          vm.rotation.x += rl * (0.12 + big * 0.2);
+          vm.rotation.y += rl * big * 0.25;
+          vm.position.y += rl * (0.02 + big * 0.075);
+          vm.position.x -= rl * (0.02 + big * 0.07);
+        } else {
+          vm.rotation.z += rl * 0.4;
+          vm.rotation.x += rl * 0.25;
+          vm.position.y += rl * 0.025;
+          vm.position.x -= rl * 0.03;
+        }
       }
-      const out =
-        reload > 0
-          ? Math.max(0, Math.min(1, reload < 0.5 ? (reload - 0.12) / 0.14 : (0.78 - reload) / 0.14))
-          : 0;
-      pistolParts.mag.position.set(0, -out * 0.09, out * 0.022);
-      pistolParts.mag.visible = !(reload > 0.26 && reload < 0.64);
-      taserParts.cartridge.position.z = -out * 0.07;
-      taserParts.cartridge.visible = !(reload > 0.26 && reload < 0.64);
+      // The pistol's reload is staged: the old magazine drops away, the left hand brings a fresh one
+      // up (top round showing), seats it, and the slide runs forward if it was locked back.
+      if (reload <= 0 || !gun) startedEmpty = empty;
+      const r = gun ? reload : 0;
+      const magOut =
+        r <= 0
+          ? 0
+          : r < 0.22
+            ? smooth(0.1, 0.22, r) ** 2
+            : r < 0.62
+              ? lerp(1, 0.14, smooth(0.34, 0.62, r))
+              : lerp(0.14, 0, smooth(0.62, 0.7, r));
+      pistolParts.mag.position.copy(magDown).multiplyScalar(magOut * MAG_TRAVEL);
+      pistolParts.mag.visible = !(r > 0.22 && r < 0.34);
+      const carryW = r > 0 ? smooth(0.26, 0.36, r) * (1 - smooth(0.7, 0.8, r)) : 0;
+      carry.copy(magFloor).add(pistolParts.mag.position);
+      // The slide: back on the frame of each shot, locked back while empty, released late in a reload.
+      const pulse = gun ? Math.max(smooth(0.3, 0.85, recoil), slideKick) : 0;
+      slideKick = Math.max(0, slideKick - step * 14);
+      const locked = gun && (r > 0 ? startedEmpty && r < 0.82 : empty);
+      const slideTo = Math.max(pulse, locked ? 0.9 : 0);
+      slideAt = slideTo >= slideAt || dt === undefined ? slideTo : Math.max(slideTo, slideAt - dt * 14);
+      pistolParts.slide.position.z = slideAt * SLIDE_TRAVEL;
+      pistolParts.trigger.rotation.x = -0.4 * trig;
+      // The taser: its arc buzzes in the hand, and its reload brings a fresh cartridge up in the left hand.
+      const tz = taserParts.update(taserNow, weapon === 2 ? reload : 0, step);
+      clock += step;
+      pepperParts.update(bursts, weapon === 3 ? a : 0, dt ?? 0);
+      if (weapon === 2 && tz.buzz > 0) {
+        vm.position.x += Math.sin(clock * 97) * 0.0012 * tz.buzz;
+        vm.position.y += Math.sin(clock * 131) * 0.0012 * tz.buzz;
+        vm.rotation.z += Math.sin(clock * 113) * 0.006 * tz.buzz;
+      }
+      // Drawing and holstering: the tool travels between its place on the belt and the hand.
+      // Sway, tuck against a wall, low ready and nerves (none in the video or the menu, where there is no `dt`).
+      const busy = recoil > 0.02 || reload > 0 || trig > 0 || taserNow.left > 0 || pose.up < 1;
+      swayNow = sway.update({ ...move, aim: a, busy }, dt ?? 0);
+      vm.position.x += swayNow.x;
+      vm.position.y += swayNow.y;
+      vm.position.z += swayNow.z;
+      vm.rotation.x += swayNow.pitch;
+      vm.rotation.y += swayNow.yaw;
+      vm.rotation.z += swayNow.roll;
+      const away = 1 - pose.up;
+      if (away > 0) {
+        const b = BELT[weapon] ?? BELT[0]!;
+        vm.position.x += b[0] * away;
+        vm.position.y += b[1] * away;
+        vm.position.z += b[2] * away;
+        vm.rotation.x += b[3] * away;
+        vm.rotation.y += b[4] * away;
+        vm.rotation.z += b[5] * away;
+      }
+      // The left hand comes up to support the pistol as it is aimed, and lets go to reload.
+      if (weapon === 2) hands.pose(weapon, 0, taserParts.carry, tz.carryW);
+      else hands.pose(weapon, a * (1 - rl), carry, carryW);
       vm.updateMatrix();
+      // Whatever the pose, the tip never reaches the wall: this close, the whole tool comes back.
+      if (weapon && move.wall < 1.5) {
+        const local =
+          weapon === 1 ? pistolParts.muzzle : weapon === 2 ? taserParts.muzzle : pepperParts.muzzle;
+        const over = -tip.copy(local).applyMatrix4(vm.matrix).z - (move.wall * 0.8 - 0.04);
+        if (over > 0) {
+          vm.position.z += over;
+          vm.updateMatrix();
+        }
+      }
       // The flashlight is the pistol's weapon light while the pistol is up (otherwise the chest mount).
       // Mostly camera-forward so it still lights the scene at low ready.
       if (weapon === 1) {

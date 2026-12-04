@@ -3,6 +3,7 @@ import { mainSuspect } from './suspects';
 import { DT, type World } from './types';
 import { pointAt } from './points';
 import { hasMod } from './modifiers';
+import { say } from './dialogue/floor';
 
 /** Seconds the officer takes to switch the bodycam off when a call is cleared or the suspect gets away. */
 export const CAM_OFF_SECONDS = 2.4;
@@ -38,12 +39,16 @@ const fill = (world: World, text: string) =>
     mainSuspect(world).story?.vars ?? {},
   );
 
-/** The current officer says something out loud. */
-export const officerSay = (w: World, text: string) =>
-  w.events.push({ t: w.t, type: 'speak', who: 'officer', text });
+/**
+ * The current officer says what he is doing out loud ("I'm putting you in handcuffs."). It is a
+ * remark: said if there is room for it in the next few seconds, and let go if the scene has moved
+ * on. `must` is for news the player needs (a gun found, a record back): that waits its turn.
+ */
+export const officerSay = (w: World, text: string, must = false) =>
+  say(w, { type: 'speak', who: 'officer', text }, { how: must ? 'wait' : 'remark' });
 
 export function radio(world: World, text: string): void {
-  world.events.push({ t: world.t, type: 'radio', text: fill(world, text) });
+  say(world, { type: 'radio', text: fill(world, text) });
 }
 
 /** On a shift call dispatch has already said where you are going: the briefing starts at once. */
@@ -100,7 +105,7 @@ export function checkCondition(world: World, c: Condition): boolean {
 
 function runAction(world: World, a: Action): void {
   if ('radio' in a) radio(world, a.radio);
-  else if ('say' in a) world.events.push({ t: world.t, type: 'speak', who: a.say.who, text: a.say.text });
+  else if ('say' in a) say(world, { type: 'speak', who: a.say.who, text: a.say.text });
   else if ('flag' in a) {
     if (!world.mission.flags.includes(a.flag)) world.mission.flags.push(a.flag);
     world.events.push({ t: world.t, type: 'flag', name: a.flag });

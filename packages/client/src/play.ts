@@ -28,11 +28,26 @@ import { createCameraRig } from './camera/rig';
 import { createChestRig } from './render/viewmodel';
 import { camOffClock, camOffLook, type CamOffLook } from './render/camOff';
 import { createGore } from './render/gore';
+import { createChestCues } from './chestCues';
+import { toolSounds } from './audio/toolSounds';
+import { createTaserScene } from './taserScene';
+import { toolClearance } from './render/handClearance';
+import { createSprayMist, mistFromEvent } from './render/sprayMist';
 import { createInput, type InputPrefs } from './input';
 import { resolveKeys } from './keys';
 import { setListener, sfx } from './audio/sfx';
 import { tickAcoustics } from './audio/acoustics';
-import { say, skipRadio, stopSpeech, type Spoken } from './audio/speech';
+import {
+  cutSpeech,
+  say,
+  sayAside,
+  sayOnCue,
+  skipRadio,
+  stopSpeech,
+  type Spoken,
+  type Voice,
+} from './audio/speech';
+import type { Channel } from './audio/speechQueue';
 import {
   CAPTION_TAIL,
   clipCaptionSeconds,
@@ -114,6 +129,11 @@ export function createPlay(d: PlayDeps) {
     return ndc.z > 1 ? null : { x: (ndc.x * 0.5 + 0.5) * W, y: (0.5 - ndc.y * 0.5) * H };
   };
   const chest = createChestRig(d.views.camera);
+  const tasers = createTaserScene(d.views, chest);
+  const mist = createSprayMist(d.views.scene, d.views.camera);
+  const cues = createChestCues(chest);
+  /** The tool each partner held last frame, to hear them draw and holster. */
+  let mateTool: number[] = [];
   const gore = createGore(
     d.views.scene,
     () => GORE_AMOUNT[d.settings.gore],
@@ -123,6 +143,9 @@ export function createPlay(d: PlayDeps) {
   let seen = 0;
   let helpAutoHide = true;
   let captions: Caption[] = [];
+  /** When each timed line started, in call seconds: every player on a call logs the same list. */
+  const spokenLog: { t: number; text: string }[] = [];
+  const reactLog: { t: number; text: string }[] = [];
   let damage = 0;
   let flash = 0;
   let testInput: Partial<PlayerInput> = {};
@@ -153,6 +176,10 @@ export function createPlay(d: PlayDeps) {
     d.views.setLevel(w.level);
     dress(w);
     gore.reset();
+    cues.reset();
+    mateTool = [];
+    tasers.reset();
+    mist.clear();
   }
   /** Everyone on the call dressed as this run rolled them. */
   function dress(w: World): void {
@@ -199,10 +226,8 @@ export function createPlay(d: PlayDeps) {
     switch (e.type) {
       case 'cmd':
       case 'ask':
-        caption(mateName(e).toUpperCase(), e.text, say(e.text, 'officer', false, vol, at));
-        break;
       case 'speak':
-        caption(mateName(e).toUpperCase(), e.text, say(e.text, 'officer', false, vol, at));
+        caption(mateName(e).toUpperCase(), e.text, voiced(e, 'officer', vol, at), 'voice');
         break;
       case 'shot': {
         const gun = d.views.teammates[e.oi ?? 0]?.gun;
@@ -218,11 +243,11 @@ export function createPlay(d: PlayDeps) {
       }
       case 'taser':
         sfx.taser(at);
-        gore.applyEvent({ ...e, a: at }, bodyOf(e));
+        tasers.fired(w, e);
         break;
       case 'spray':
         sfx.spray(at);
-        gore.applyEvent(e, bodyOf(e));
+        mistFromEvent(mist, new THREE.Vector3(at.x, at.y, at.z), e, w.equipment.pepper);
         break;
       case 'officerHit':
         sfx.thud(at);
@@ -288,16 +313,52 @@ export function createPlay(d: PlayDeps) {
     for (const c of live) c.until = w.t;
   }
 
+  /**
+   * Says a line from the sim. The sim has already decided when it starts and how long it lasts
+   * (`dur`), so it plays now; an event from an older recording without a length takes its turn in
+   * the queue the old way.
+   */
+  const voiced = (
+    e: Extract<SimEvent, { type: 'cmd' | 'ask' | 'speak' | 'radio' }>,
+    voice: Voice,
+    volume = 1,
+    from?: Vec3,
+    urgent = false,
+  ): Promise<Spoken | null> | Spoken => {
+    if (e.dur === undefined) return say(e.text, voice, urgent, volume, from);
+    spokenLog.push({ t: Math.round(e.t * 1000) / 1000, text: e.text });
+    if (spokenLog.length > 400) spokenLog.shift();
+    return sayOnCue(e.text, voice, e.dur, volume, from);
+  };
+  /** The caption of the line being said on each channel, so a cut-off can end it mid-sentence. */
+  const saying: Partial<Record<Channel, { c: Caption; from: number; full: string }>> = {};
+
+  /** Someone cut in: the voice stops and the caption breaks off where the speaker had got to. */
+  function cutOff(w: World, channel: Channel): void {
+    cutSpeech(channel);
+    const s = saying[channel];
+    if (!s || s.c.until <= w.t) return;
+    const words = s.full.split(' ');
+    const part = Math.min(1, (w.t - s.from) / Math.max(0.5, s.c.until - CAPTION_TAIL - s.from));
+    const kept = words.slice(0, Math.max(1, Math.floor(words.length * part)));
+    if (kept.length < words.length) s.c.text = `${kept.join(' ').replace(/[.,!?]+$/, '')}\u2014`;
+    s.c.until = w.t + 0.5;
+    delete saying[channel];
+  }
+
   /** Shows a caption when its line starts playing, for as long as it is spoken; a dropped line shows none. */
-  const caption = (who: string, text: string, queued: Promise<Spoken | null> | Spoken) => {
-    void Promise.resolve(queued).then((spoken) => {
-      if (spoken) showCaption(who, text, spoken);
+  const caption = (who: string, text: string, queued: Promise<Spoken | null> | Spoken, channel?: Channel) => {
+    // A timed line starts this instant: no waiting a turn of the event loop for its caption.
+    if (!(queued instanceof Promise)) return showCaption(who, text, queued, channel);
+    void queued.then((spoken) => {
+      if (spoken) showCaption(who, text, spoken, channel);
     });
   };
-  const showCaption = (who: string, text: string, spoken: Spoken) => {
+  const showCaption = (who: string, text: string, spoken: Spoken, channel?: Channel) => {
     if (!world) return;
     const w = world;
     const c: Caption = { who, text, until: w.t + estimateCaptionSeconds(text) };
+    if (channel) saying[channel] = { c, from: w.t, full: text };
     if (spoken.seconds !== null) c.until = w.t + clipCaptionSeconds(spoken.seconds);
     else if (spoken.ended) {
       const start = w.t;
@@ -327,9 +388,36 @@ export function createPlay(d: PlayDeps) {
     switch (e.type) {
       case 'radio':
         sfx.radio(Math.min(6, e.text.length * 0.06));
-        if (e.from) caption(e.from, e.text, say(e.text, 'civilian', false));
-        else caption('DISPATCH', e.text, say(e.text, 'dispatch', /shots? fired|officer down/i.test(e.text)));
+        if (e.from) caption(e.from, e.text, voiced(e, 'civilian'), 'voice');
+        else
+          caption(
+            'DISPATCH',
+            e.text,
+            voiced(e, 'dispatch', 1, undefined, /shots? fired|officer down/i.test(e.text)),
+            'radio',
+          );
         break;
+      case 'cutOff':
+        cutOff(w, e.radio ? 'radio' : 'voice');
+        break;
+      case 'react': {
+        // A word under someone else's line: heard quietly, captioned briefly, and it holds nothing up.
+        const cop = e.who === 'officer';
+        const from = !cop ? suspectOf(w, e).pos : mine(e) ? undefined : matePos(w, e);
+        const dd = from ? Math.hypot(from.x - w.officer.pos.x, from.z - w.officer.pos.z) : 0;
+        sayAside(e.text, cop ? 'officer' : 'driver', Math.min(1, 6 / Math.max(6, dd)), from);
+        reactLog.push({ t: Math.round(e.t * 1000) / 1000, text: e.text });
+        if (reactLog.length > 100) reactLog.shift();
+        const label = w.incident.roles.driver.label;
+        const who = !cop
+          ? speakerName('driver', undefined, label)
+          : mine(e)
+            ? 'YOU'
+            : mateName(e).toUpperCase();
+        captions.push({ who, text: e.text, until: w.t + e.dur + 0.4 });
+        if (captions.length > 3) captions.shift();
+        break;
+      }
       case 'tutorial': {
         const text = fillKeys(e.text, keyMap);
         sfx.radio(Math.min(6, text.length * 0.06));
@@ -338,24 +426,32 @@ export function createPlay(d: PlayDeps) {
       }
       case 'cmd':
         // Only the repeated, louder (all-caps) order may cut in on someone else's line.
-        caption('YOU', e.text, say(e.text, 'officer', e.text === e.text.toUpperCase()));
+        caption('YOU', e.text, voiced(e, 'officer', 1, undefined, e.text === e.text.toUpperCase()), 'voice');
         break;
       case 'ask':
-        caption('YOU', e.text, say(e.text, 'officer'));
+        caption('YOU', e.text, voiced(e, 'officer'), 'voice');
         break;
       case 'speak': {
         const civ = e.who === 'civilian' ? w.civilians.find((c) => c.id === e.civ) : undefined;
         const medic = e.who === 'medic' ? w.ems?.medics.find((m) => !m.gone) : undefined;
         const from = e.who === 'driver' ? suspectOf(w, e).pos : (civ?.pos ?? medic?.pos);
-        let spoken: Promise<Spoken | null>;
+        let spoken: Promise<Spoken | null> | Spoken;
+        let voice: Voice;
         if (from) {
           const dd = Math.hypot(from.x - w.officer.pos.x, from.z - w.officer.pos.z);
-          const voice = medic ? 'medic' : civ ? 'civilian' : 'driver';
-          spoken = say(e.text, voice, false, Math.min(1, 6 / Math.max(6, dd)), from);
-        } else
-          spoken = say(e.text, e.who === 'dispatch' ? 'dispatch' : e.who === 'medic' ? 'medic' : 'officer');
+          voice = medic ? 'medic' : civ ? 'civilian' : 'driver';
+          spoken = voiced(e, voice, Math.min(1, 6 / Math.max(6, dd)), from);
+        } else {
+          voice = e.who === 'dispatch' ? 'dispatch' : e.who === 'medic' ? 'medic' : 'officer';
+          spoken = voiced(e, voice);
+        }
         const label = e.si ? suspectOf(w, e).extra?.label : w.incident.roles.driver.label;
-        caption(speakerName(e.who, civ?.name, label), e.text, spoken);
+        caption(
+          speakerName(e.who, civ?.name, label),
+          e.text,
+          spoken,
+          voice === 'dispatch' ? 'radio' : 'voice',
+        );
         break;
       }
       case 'secret':
@@ -383,6 +479,7 @@ export function createPlay(d: PlayDeps) {
       case 'shot':
         if (e.by === 'officer') {
           d.views.flashes.flash(chest.muzzleWorld(), 0);
+          chest.shot(w.officer.pos.y);
           sfx.shot();
           flash = 1;
           input.kick(0.032 + Math.random() * 0.018, (Math.random() - 0.5) * 0.024);
@@ -391,7 +488,10 @@ export function createPlay(d: PlayDeps) {
           d.views.flashes.flash(mz, 1);
           sfx.shot(mz);
           flash = Math.max(flash, 0.4);
-          if (e.hit?.kind !== 'officer') sfx.whiz();
+          if (e.hit?.kind !== 'officer') {
+            sfx.whiz();
+            chest.rattle(0.6);
+          }
         }
         if (e.hit?.kind === 'driver') sfx.thud(e.hit.p);
         gore.applyEvent(e, bodyOf(e));
@@ -399,14 +499,16 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'taser':
         sfx.taser();
-        gore.applyEvent({ ...e, a: chest.muzzleWorld() }, bodyOf(e));
+        tasers.fired(w, e);
         break;
       case 'spray':
         sfx.spray();
-        gore.applyEvent({ ...e, a: chest.muzzleWorld() }, bodyOf(e));
+        chest.sprayPressed();
+        mistFromEvent(mist, chest.muzzleWorld(), e, w.equipment.pepper);
         break;
       case 'officerHit':
         damage = 1;
+        chest.rattle(1);
         sfx.thud();
         // The hit shake is a comfort setting; the hit itself still shows.
         input.kick(
@@ -425,6 +527,8 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'dryFire':
         sfx.click();
+        chest.dryFire();
+        if (w.officer.weapon === 3) chest.sprayPressed();
         break;
       case 'takedown':
         sfx.thud(driverAt(w, e));
@@ -491,6 +595,8 @@ export function createPlay(d: PlayDeps) {
     wheel,
     gore,
     chest,
+    tasers,
+    mist,
     get world() {
       return world;
     },
@@ -520,6 +626,13 @@ export function createPlay(d: PlayDeps) {
       const t = world?.t ?? 0;
       return captions.filter((c) => c.until > t).map((c) => ({ who: c.who, text: c.text }));
     },
+    spokenLines() {
+      return [...spokenLog];
+    },
+    /** The short reactions heard so far (tests). */
+    reactions() {
+      return [...reactLog];
+    },
     /** The key hint on screen and the use target outlined (tests). */
     get hint() {
       return hint;
@@ -546,11 +659,17 @@ export function createPlay(d: PlayDeps) {
       dress(w);
       seen = 0;
       captions = [];
+      spokenLog.length = 0;
+      reactLog.length = 0;
       damage = 0;
       flash = 0;
       stepPhase = 0;
       testInput = {};
       gore.reset();
+      cues.reset();
+      mateTool = [];
+      tasers.reset();
+      mist.clear();
       loop.reset();
       stopSpeech();
       rig.reset(w.frames[0]?.officer ?? { ...w.officer, weapon: w.officer.weapon });
@@ -622,6 +741,16 @@ export function createPlay(d: PlayDeps) {
         setListener(cam.position, fwd, up);
         const rd = w.officer.reloadUntil - w.t;
         const rt = own.weapon === 2 ? w.equipment.taser.reloadTime : w.equipment.pistol.reloadTime;
+        chest.pistolState(w.officer.ammo === 0);
+        const tz = tasers.before(w);
+        chest.moving({
+          yaw: w.officer.yaw,
+          pitch: w.officer.pitch,
+          speed: Math.hypot(w.officer.vel.x, w.officer.vel.z),
+          wall: own.alive && own.weapon ? toolClearance(w, cam.position, cam.quaternion) : Infinity,
+          fx: d.settings.camFx,
+        });
+        chest.sprayState(w.officer.pepper);
         chest.set(
           own.alive ? own.weapon : 0,
           own.aimBlend,
@@ -630,8 +759,28 @@ export function createPlay(d: PlayDeps) {
           r.bobY,
           own.fl,
           rd > 0 ? 1 - rd / rt : 0,
+          input.paused ? 0 : dt,
         );
         if (camOff) chest.camOff(camOff.lower, camOff.reach, camOff.press);
+        tasers.after(w, input.paused ? 0 : dt);
+        cues.update(
+          {
+            weapon: own.alive ? own.weapon : 0,
+            reload: rd > 0 ? 1 - rd / rt : 0,
+            empty: w.officer.ammo === 0,
+            left: tz.left,
+            lying: tasers.wires.lying(),
+            surface: surfaceAt(w.level, w.officer.pos.x, w.officer.pos.z),
+          },
+          input.paused,
+        );
+        w.officers.forEach((o, i) => {
+          const was = mateTool[i];
+          mateTool[i] = o.alive ? o.weapon : 0;
+          if (o === w.officer || was === undefined || was === mateTool[i] || input.paused) return;
+          (mateTool[i] ? toolSounds.draw : toolSounds.holster)({ x: o.pos.x, y: o.pos.y + 1.1, z: o.pos.z });
+        });
+        mist.update(input.paused ? 0 : dt, cam.position);
         const prevPhase = stepPhase;
         stepPhase += Math.hypot(w.officer.vel.x, w.officer.vel.z) * dt * 2.3;
         if (Math.floor(prevPhase / Math.PI) !== Math.floor(stepPhase / Math.PI))

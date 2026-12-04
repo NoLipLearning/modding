@@ -15,7 +15,7 @@ import {
   type World,
   type WorldOpts,
 } from '../src/index';
-import { aimAndFire, run, runUntil } from './helpers';
+import { aimAndFire, run, runUntil, heard } from './helpers';
 
 const apartment = loadLevel(apartmentJson);
 const domestic = IncidentSchema.parse(domesticJson);
@@ -55,6 +55,7 @@ describe('mission 2: domestic disturbance', () => {
     inside(w);
     run(w, 0.2, still(w));
     expect(w.driver.beatAt).toBeGreaterThan(w.t);
+    heard(w);
     expect(w.events.some((e) => e.type === 'speak' && e.who === 'driver')).toBe(true);
   });
 
@@ -119,6 +120,7 @@ describe('mission 2: domestic disturbance', () => {
     expect(runUntil(w, (x) => x.driver.state === 'flee', 6, still)).toBe(true);
     expect(runUntil(w, (x) => x.driver.escaped, 20, still)).toBe(true);
     expect(w.events.some((e) => e.type === 'door' && e.id === 'backDoor' && e.open)).toBe(true);
+    heard(w, 0, true);
     expect(w.events.some((e) => e.type === 'radio' && /back of Alder Court/.test(e.text))).toBe(true);
     expect(w.mission.objectives[2]).toBe('failed');
   });

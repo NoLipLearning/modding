@@ -20,7 +20,7 @@ export { findPath, walkable } from './nav';
 export { pointAt } from './points';
 export { collide, OFFICER_RADIUS } from './player';
 export * from './skeleton';
-export { raycast, lineOfSight, driverSkeleton, walkerIndex, type RayHit } from './raycast';
+export { raycast, lineOfSight, driverSkeleton, suspectSkeleton, walkerIndex, type RayHit } from './raycast';
 export { someoneInView } from './civilians/target';
 export {
   issueCommand,
@@ -58,7 +58,7 @@ export { aimedAtDriver } from './driver/actions';
 export { CAM_OFF_PRESS, CAM_OFF_SECONDS, checkCondition, endMission, hasCamOff } from './mission';
 export { isFinished } from './world';
 export { updateTutorial } from './tutorial';
-export { damageDriver, threatNow, officerEye, officerForward } from './combat';
+export { damageDriver, threatNow, officerEye, officerForward, taserLinkOf } from './combat';
 export { canAid, canClear, canCuff, canSecure, canTakedown, useHint } from './interactions';
 export { doorSegment, nearestDoor, kickableDoor, PEEK_ANGLE } from './doors';
 export { roomSamples, roomSeen, CLEAR_SHARE, type RoomState } from './rooms';
@@ -135,6 +135,19 @@ export { allSuspects, asSuspect, targetSuspect, nearestSuspect, suspectAt } from
 export type { ExtraReview } from './review';
 export { contradicted, notedFacts, type Story, type StoryFact } from './dialogue/story';
 export { TELL_CUE, type TellKind } from './dialogue/talk';
+export {
+  ACK_AFTER,
+  ACK_EVERY,
+  ACK_MIN_ANSWER,
+  BEATS,
+  BYSTANDER_BEAT,
+  LIE_BEAT,
+  PANIC_AT,
+  PANIC_BEAT,
+  REACT_EVERY,
+  REACT_MIN_LINE,
+} from './dialogue/beats';
+export { FLOOR_GAP, REMARK_KEEP, lineSeconds, voiceOf, type Floor, type SpokenEvent } from './dialogue/floor';
 export { callLooks, lightSkin, rollLook, type Look } from './looks';
 export {
   RANKS,

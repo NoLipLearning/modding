@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'vitest';
 import { computeReview, emptyInput, pointAt, quickLines, step, toRecording, type World } from '../src/index';
 import type { CommandId } from '@ci/shared';
-import { makeWorld, run } from './helpers';
+import { makeWorld, heard, run } from './helpers';
 
 type Mode = 'comply' | 'fight' | 'flee';
 const say = (w: World, command: CommandId) => {
   step(w, { ...emptyInput(w), command });
-  run(w, 1.2);
+  heard(w, 1.2);
 };
 const ask = (w: World, id: string) => {
   step(w, { ...emptyInput(w), ask: id });
-  run(w, 1.5);
+  heard(w, 1.5);
 };
 const atWindow = (w: World) => {
   const door = pointAt(w, 'driverDoor')!;
@@ -259,8 +259,8 @@ describe('sobriety tests', () => {
 
   test('a drunk fails (and arrest is offered next); a sober driver passes', () => {
     const bad = standing('dui');
-    say(bad, 'sobriety');
-    run(bad, 10);
+    step(bad, { ...emptyInput(bad), command: 'sobriety' });
+    run(bad, 11.2);
     expect(bad.events.find((e) => e.type === 'sobriety')).toMatchObject({ pass: false });
     expect(quickLines(bad)).toContain('arrest');
     expect(bad.driver.story!.facts.find((f) => f.id === 'drinking')!.ev.some((e) => e.src === 'tests')).toBe(

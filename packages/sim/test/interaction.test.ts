@@ -11,11 +11,11 @@ import {
   visibleCues,
   type World,
 } from '../src/index';
-import { aimAtDriver, incident, level, makeWorld, run, runUntil } from './helpers';
+import { aimAtDriver, incident, level, makeWorld, heard, run, runUntil } from './helpers';
 
 const say = (w: World, command: CommandId) => {
   step(w, { ...emptyInput(w), command });
-  run(w, 1.2);
+  heard(w, 1.2);
 };
 const types = (w: World) => w.events.map((e) => e.type);
 const twistsFired = (w: World) => w.events.flatMap((e) => (e.type === 'twist' ? [e.id] : []));
@@ -146,9 +146,14 @@ describe('twists', () => {
 
   test('waistband: a pat-down finds the gun, and the review credits it', () => {
     const w = standing('fight', ['waistband']);
-    say(w, 'hands');
-    say(w, 'knees');
-    for (let i = 0; i < 4 && w.driver.state !== 'kneeling'; i++) say(w, 'knees');
+    // Orders back to back, the way they are shouted (each one cuts in on the last).
+    const order = (id: CommandId) => {
+      step(w, { ...emptyInput(w), command: id });
+      run(w, 1.2);
+    };
+    order('hands');
+    order('knees');
+    for (let i = 0; i < 4 && w.driver.state !== 'kneeling'; i++) order('knees');
     expect(w.driver.state).toBe('kneeling');
     w.officer.pos = { x: w.driver.pos.x + 1, y: 0, z: w.driver.pos.z };
     say(w, 'search');

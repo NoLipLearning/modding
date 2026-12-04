@@ -6,7 +6,7 @@ import hoodJson from '../../../content/levels/neighborhood.json';
 import route9Json from '../../../content/levels/route9.json';
 import welfareJson from '../../../content/incidents/welfare-check.json';
 import { createWorld, type World, type WorldOpts } from '../src/index';
-import { run, runUntil } from './helpers';
+import { heard, run, runUntil } from './helpers';
 
 const cat = buildCatalog([route9Json, apartmentJson, houseJson, hoodJson], [welfareJson]);
 const hood = cat.levels.neighborhood!;
@@ -31,7 +31,7 @@ describe('welfare check', () => {
     expect(w.driver.wounded).toBe(true);
     const front = w.level.doors!.findIndex((d) => d.id === 'alder-court:frontDoor');
     expect(w.doors[front]!.locked).toBe(true);
-    run(w, 5);
+    heard(w, 5);
     expect(
       w.events.some((e) => e.type === 'speak' && e.who === 'officer' && /welfare check/i.test(e.text)),
     ).toBe(true);
@@ -51,6 +51,7 @@ describe('welfare check', () => {
     run(w, 0.2, { aid: true });
     expect(w.driver.aided).toBe(true);
     expect(objective(w, 'help')).toBe('done');
+    heard(w, 0, true);
     const lines = w.events.flatMap((e) => (e.type === 'radio' ? [e.text] : []));
     expect(lines.some((t) => /12 Alder Court/.test(t))).toBe(true);
     expect(lines.some((t) => /forty-five seconds/.test(t))).toBe(true);

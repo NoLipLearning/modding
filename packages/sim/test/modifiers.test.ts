@@ -39,7 +39,7 @@ import {
   type Shift,
 } from '../src/index';
 import { hasGun } from '../src/driver/personality';
-import { incident, level, makeWorld, run } from './helpers';
+import { heard, incident, level, makeWorld, run } from './helpers';
 
 const cat = buildCatalog([route9Json, apartmentJson, houseJson, hoodJson], [trafficJson, domesticJson]);
 const hood = cat.levels.neighborhood!;
@@ -207,7 +207,7 @@ describe('modifier effects', () => {
   test('Full Moon: dispatch warns about it once, early in a call', () => {
     expect(moonLine([], 1, 2.5, 1 / 30)).toBeNull();
     const w = makeWorld({ mods: ['fullMoon'] });
-    run(w, 10);
+    heard(w, 10, true);
     const warns = w.events.filter((e) => e.type === 'radio' && /moon/i.test(e.text));
     expect(warns).toHaveLength(1);
   });

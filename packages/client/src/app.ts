@@ -12,6 +12,10 @@ import {
   shiftWorld,
   newCar,
   spawnAmbient,
+  driverSkeleton,
+  hitVolumes,
+  officerEye,
+  lineOfSight,
   toRecording,
   type ModId,
   type Recording,
@@ -80,12 +84,13 @@ import { bindCareer } from './ui/career';
 import { bindCases, boardNote, caseOpen } from './ui/cases';
 import type { XpShown } from './ui/xp';
 import { setLivery } from './render/car';
+import type { HandLook } from './render/handSculpt';
 import { setSleeveColor } from './render/weaponModels';
 import { setRankNow, uniformOf, wearable } from './cosmetics';
 import { caseEnding, endingsText, headlineFor, isFinished, rankIndex, stampCase, xpProgress } from '@ci/sim';
 import { pickBestMoment } from '@ci/director';
 import { presetKey, QUALITY, type QualityPreset } from './quality';
-import { setSculptQuality } from './render/sculpt';
+import { sculptStats, setSculptQuality } from './render/sculpt';
 import { stopSpeech } from './audio/speech';
 import { createVideoPlayer } from './video/player';
 import { createCoop } from './net/coop';
@@ -234,6 +239,8 @@ export function createApp(screen: HTMLCanvasElement) {
     renderer,
     chest: play.chest,
     gore: play.gore,
+    mist: play.mist,
+    wires: play.tasers.wires,
     screen,
     faceBlur: () => settings.faceBlur,
     onShare: (r) => void shareClip(r),
@@ -1129,6 +1136,9 @@ export function createApp(screen: HTMLCanvasElement) {
       },
       /** Shader programs built so far: a jump mid-call means a frame stalled to compile. */
       programs: () => renderer.gl.info.programs?.length ?? 0,
+      /** What each of those programs is for, so a test can say which one turned up late. */
+      programNames: () =>
+        (renderer.gl.info.programs ?? []).map((p) => `${p.name}|${String(p.cacheKey).slice(0, 400)}`),
       /** Test only: lays out every item model (phone, knife, bottle, wallet, cuffs...) at (x, y, z). */
       showItems: (x: number, y: number, z: number) => {
         const set = buildItemSet();
@@ -1139,6 +1149,52 @@ export function createApp(screen: HTMLCanvasElement) {
       video: () => video.info(),
       /** The Patrol Shift under way (or just finished), if any. */
       shift: () => play.shift ?? lastShift,
+      /** Test only: what carving wounds has cost so far, and how many pristine body parts are cached. */
+      sculptStats: () => sculptStats(),
+      /** Test only: which tool is on screen and how far up it is, and which models are showing. */
+      hand: () => play.chest.hand(),
+      /** Test only: the pistol's slide and spent cases, and where its sights are on screen. */
+      pistolLook: () => play.chest.pistolLook(),
+      sights: (height: number) => play.chest.sights(height),
+      /** Test only: the tool's sway (tuck against a wall, low ready), and whether anything is between the eye and its tip. */
+      swayLook: () => {
+        const w = play.world;
+        const eye = views.camera.position;
+        const tip = play.chest.muzzleWorld();
+        return {
+          ...play.chest.swayLook(),
+          tip: tip.toArray(),
+          clear: !w || lineOfSight(w, { x: eye.x, y: eye.y, z: eye.z }, { x: tip.x, y: tip.y, z: tip.z }),
+        };
+      },
+      /** Test only: the spray can's guard and gauge, the clouds in the air, and how hard the view stings. */
+      sprayLook: () => ({ ...play.chest.sprayLook(), clouds: play.mist.look(), sting: play.mist.sting() }),
+      /** Test only: your taser's readout and arc, the wires still joined to something, and the wires left lying. */
+      taserLook: () => ({
+        ...play.chest.taserLook(),
+        wires: play.tasers.wires.look(),
+        lying: play.tasers.wires.lying(),
+        muzzle: play.chest.muzzleWorld().toArray(),
+      }),
+      /** Test only: the tool in each partner's hand (0 none, 1 pistol, 2 taser, 3 spray), how far it is drawn and its kick. */
+      mateTools: () => views.teammates.map((h) => (h ? { ...h.tools.look(), shown: h.gun.visible } : null)),
+      /** Test only: recolours the first-person hands. */
+      handLook: (look: HandLook) => play.chest.setHandLook(look),
+      /** Test only: holds up the empty left hand that switches the bodycam off (0 = away, 1 = at the lens). */
+      offHand: (reach: number) => play.chest.camOff(0, reach, 0),
+      /** Test only: where shots leave from (the officer's eye). */
+      officerEye: () => (play.world ? officerEye(play.world) : null),
+      /** Test only: the middle of each of the main suspect's hit capsules, in `HIT_PARTS` order. */
+      driverHitParts: () => {
+        const w = play.world;
+        if (!w) return [];
+        return hitVolumes(driverSkeleton(w)).map((h) => ({
+          zone: h.zone,
+          x: (h.a.x + h.b.x) / 2,
+          y: (h.a.y + h.b.y) / 2,
+          z: (h.a.z + h.b.z) / 2,
+        }));
+      },
       /** Live sim ragdoll pelvis (null when the driver isn't ragdolled). */
       driverPelvis: () => {
         const r = play.world?.driver.ragdoll;
@@ -1184,6 +1240,8 @@ export function createApp(screen: HTMLCanvasElement) {
       },
       /** Captions showing now: who is speaking and what (test hook). */
       captions: () => play.liveCaptions(),
+      lines: () => play.spokenLines(),
+      reactions: () => play.reactions(),
       /** Which menu screen is up (null while the menu is hidden). */
       menuScreen: () => (menu.visible ? menu.screen : null),
       videoAdvance: (seconds: number) => {

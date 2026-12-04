@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import type { SimEvent } from '@ci/shared';
-import { emptyInput, step, type World } from '../src/index';
+import { emptyInput, step, taserLinkOf, type World } from '../src/index';
 import { aimAndFire, aimAtDriver, driverReady, makeWorld, run, runUntil } from './helpers';
 
 const shots = (w: World) =>
@@ -40,6 +40,18 @@ describe('damage', () => {
     expect(w.driver.state).toBe('tased');
     run(w, 5.7);
     expect(w.driver.state).toBe('prone');
+  });
+  test('the taser link can be read without changing anything: there while he is down, gone out of reach', () => {
+    const w = driverReady('comply', 'holding');
+    expect(taserLinkOf(w, w.officer)).toBe(-1);
+    aimAndFire(w, 2);
+    expect(taserLinkOf(w, w.officer)).toBe(0);
+    run(w, 2);
+    expect(taserLinkOf(w, w.officer)).toBe(0);
+    // Too far for the wires: reading says so, and leaves the officer's own record alone.
+    w.officer.pos = { ...w.officer.pos, z: w.officer.pos.z - 40 };
+    expect(taserLinkOf(w, w.officer)).toBe(-1);
+    expect(w.officer.taserLink).toBe(0);
   });
 });
 

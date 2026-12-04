@@ -3,7 +3,7 @@ import { IncidentSchema, loadLevel } from '@ci/shared';
 import hoodJson from '../../../content/levels/neighborhood.json';
 import gasJson from '../../../content/incidents/gas-station-armed.json';
 import { createWorld, type World, type WorldOpts } from '../src/index';
-import { runUntil } from './helpers';
+import { heard, runUntil } from './helpers';
 
 const hood = loadLevel(hoodJson);
 const gas = IncidentSchema.parse(gasJson);
@@ -53,6 +53,7 @@ describe('mission 3: armed man at the gas station (made from its beat sheet)', (
     inside(w, P(28.6, 0, -27.2));
     expect(runUntil(w, (x) => x.driver.state === 'flee', 25, still)).toBe(true);
     expect(runUntil(w, (x) => x.driver.escaped, 40, still)).toBe(true);
+    heard(w, 0, true);
     expect(w.events.some((e) => e.type === 'radio' && /behind the station/.test(e.text))).toBe(true);
   });
 });

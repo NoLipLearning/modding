@@ -97,7 +97,7 @@ describe('a call with a second suspect (the shoplifter and his lookout)', () => 
     face(w, lookout(w).pos);
     expect(smartDefault(w)).toBe('hands');
     step(w, { ...emptyInput(w), ...hold(w), command: 'hands' });
-    run(w, 3);
+    run(w, 5);
     expect(lookout(w).state).toBe('hands_up');
     expect(w.driver.state).not.toBe('hands_up');
     // His reaction is tagged as his.

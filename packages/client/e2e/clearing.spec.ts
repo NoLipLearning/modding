@@ -37,13 +37,17 @@ test('peek cracks the door, a kick slams it open, and clearing the living room i
     }
   });
   await expect.poll(() => page.evaluate(() => window.__ci.audio())).toContain('door:kick');
-  const events = await page.evaluate(() =>
-    window.__ci
-      .world()
-      .events.filter((e) => e.type === 'roomCleared' || e.type === 'speak')
-      .map((e) => (e as unknown as { text?: string; id?: string }).text ?? e.type),
-  );
-  expect(events).toContain('Living room clear!');
+  // He calls it out once the man on the floor has finished shouting (lines take their turns).
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        window.__ci
+          .world()
+          .events.filter((e) => e.type === 'roomCleared' || e.type === 'speak')
+          .map((e) => (e as unknown as { text?: string; id?: string }).text ?? e.type),
+      ),
+    )
+    .toContain('Living room clear!');
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'test-results/clearing-living.png' });
   expect(errors).toEqual([]);

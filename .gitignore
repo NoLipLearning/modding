@@ -9,3 +9,4 @@ packages/client/public/packs/
 
 # Voice program and its downloaded voices (tools/make-voices.sh)
 .voices-cache/
+conversations/

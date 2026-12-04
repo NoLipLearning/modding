@@ -14,15 +14,15 @@ import {
   visibleCues,
   type World,
 } from '../src/index';
-import { incident, level, makeWorld, run } from './helpers';
+import { incident, level, makeWorld, heard, run } from './helpers';
 
 const say = (w: World, command: CommandId) => {
   step(w, { ...emptyInput(w), command });
-  run(w, 1.2);
+  heard(w, 1.2);
 };
 const ask = (w: World, id: string) => {
   step(w, { ...emptyInput(w), ask: id });
-  run(w, 1.5);
+  heard(w, 1.5);
 };
 const atWindow = (w: World) => {
   const door = pointAt(w, 'driverDoor')!;

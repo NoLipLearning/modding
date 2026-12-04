@@ -14,7 +14,7 @@ import {
   type World,
 } from '../src/index';
 import { BACKUP_ETA } from '../src/backup';
-import { driverReady, incident, level, makeWorld, run, runUntil } from './helpers';
+import { driverReady, incident, level, makeWorld, run, runUntil, heard } from './helpers';
 
 const dist = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
 const backupOf = (w: World) => w.officers.find((o) => o.ai);
@@ -58,6 +58,7 @@ describe('backup: Unit 14 really comes', () => {
     callBackup(w);
     run(w, 2);
     callBackup(w);
+    heard(w, 0, true);
     expect(radios(w).at(-1)).toMatch(/still en route/);
     expect(runUntil(w, (x) => backupOf(x)?.ai?.phase === 'onFoot', 30)).toBe(true);
     run(w, 2);
@@ -92,6 +93,7 @@ describe('backup: Unit 14 really comes', () => {
     expect(runUntil(w, (x) => x.driver.state === 'cuffed', 20)).toBe(true);
     const cuffed = w.events.find((e) => e.type === 'cuffed')!;
     expect(cuffed).toBeTruthy();
+    heard(w);
     expect(w.events.some((e) => e.type === 'speak' && e.text === 'Dispatch, Unit 14, one in custody.')).toBe(
       true,
     );

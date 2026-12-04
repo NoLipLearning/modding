@@ -1,4 +1,4 @@
-import { buildWorldPistol } from './weaponModels';
+import { createMateTools, type MateTools } from './worldTools';
 import { buildItem } from './itemModels';
 import * as THREE from 'three';
 import { BODY_SCALE, type Joint, type JointName, type Skeleton } from '@ci/sim';
@@ -21,6 +21,8 @@ export type HumanView = {
   pivots: Partial<Record<JointName, THREE.Object3D>>;
   head: THREE.Mesh;
   gun: THREE.Group;
+  /** Which tool the gun hand shows (pistol, taser or spray), with its draw and kick. */
+  tools: MateTools;
   knife: THREE.Group;
   phone: THREE.Group;
   applyPose(p: readonly number[]): void;
@@ -161,7 +163,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
 
   const bodyMeshes = meshes.slice();
   const gun = group(R.hand, 0, 0, 0);
-  gun.add(buildWorldPistol());
+  const tools = createMateTools(gun);
   gun.visible = false;
   const knife = group(R.hand, 0, 0, 0);
   // The chunky item models, turned to the fist: the knife points down out of the hand, the phone
@@ -210,6 +212,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     root,
     head: sculpt.head,
     gun,
+    tools,
     knife,
     phone,
     pivots,

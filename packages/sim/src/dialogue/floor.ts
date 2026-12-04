@@ -1,0 +1,299 @@
+import { estimateLineSeconds, lineKey, type SimEvent, type VoiceId } from '@ci/shared';
+import lengthsJson from '../../../../content/dialogue/lineLengths.json' with { type: 'json' };
+import type { World } from '../types';
+
+/**
+ * Who has the floor. The sim knows how long every line takes to say (content/dialogue/
+ * lineLengths.json, made from the clips by `npm run line-lengths`), so it decides when each line
+ * starts: one voice at a time at the scene, one at a time on the radio. A line that has to wait is
+ * held here and its event is made when its turn comes, so every player hears the same conversation
+ * at the same moment and the sound side just plays what it is given.
+ */
+const LENGTHS = (lengthsJson as { seconds: Record<string, number> }).seconds;
+
+/** A breath between two speakers. */
+export const FLOOR_GAP = 0.25;
+/** How long a remark nobody asked for waits for a gap before it is not worth saying any more. */
+export const REMARK_KEEP = 6;
+/** How long after the officer's line a reply can start and still be part of the exchange. */
+const REPLY_WINDOW = 1;
+/** "Never": an answer or a radio call waits as long as it takes. A plain number so the world stays JSON. */
+const NEVER = 1e9;
+
+export type SpokenEvent = Extract<SimEvent, { type: 'speak' | 'cmd' | 'ask' | 'radio' }>;
+/** A line to say: its event without the time, which the floor fills in. */
+export type Line = SpokenEvent extends infer E ? (E extends SpokenEvent ? Omit<E, 't'> : never) : never;
+type Lane = 'talk' | 'radio';
+type Now = { who: string; voice: VoiceId; civ?: string; from: number; until: number; conv?: boolean };
+/** A talk or question key pressed mid-line. */
+export type Held = { command?: string; ask?: string; at: number };
+type Waiting = { e: SpokenEvent; asked: number; keepUntil: number; lane: Lane; beat?: number };
+
+export type Floor = {
+  /** The line being said in each lane, until it ends. */
+  now: { talk: Now | null; radio: Now | null };
+  /** When each lane is free for the next speaker (the line's end plus a breath). */
+  freeAt: { talk: number; radio: number };
+  /** When the last line in each lane ended (or was cut off): a reply's pause is counted from here. */
+  endedAt: { talk: number; radio: number };
+  waiting: Waiting[];
+  /**
+   * What each officer pressed while still saying his last line: remembered, and said when he has
+   * finished (the newest press wins). Keyed by the officer's place in `world.officers`.
+   */
+  held: Record<number, Held>;
+  /** Lines that were never said because their moment passed, and lines cut off mid-word. */
+  dropped: number;
+  cuts: number;
+  /** Short reactions (see beats.ts): the one that is due, and what keeps them rare. */
+  react: {
+    /** The line (by its start time) already considered for a reaction. */
+    seen: number;
+    nextAt: number;
+    ackAt: number;
+    due: { at: number; who: 'driver' | 'officer'; text: string; line: number; oi?: number } | null;
+    /** When an officer last asked or said something to the suspect, and which officer. */
+    askedAt: number;
+    askedBy: number;
+  };
+  /** An exchange is going on until here: the officer's question or calm word, then the reply to it. */
+  convUntil: number;
+};
+
+export const newFloor = (): Floor => ({
+  now: { talk: null, radio: null },
+  freeAt: { talk: 0, radio: 0 },
+  endedAt: { talk: -99, radio: -99 },
+  waiting: [],
+  held: {},
+  dropped: 0,
+  cuts: 0,
+  convUntil: 0,
+  react: { seen: -1, nextAt: 0, ackAt: 0, due: null, askedAt: -99, askedBy: 0 },
+});
+
+/** The voice that says an event (the same choice the sound side makes). */
+export function voiceOf(e: SpokenEvent): VoiceId {
+  if (e.type === 'radio') return e.from ? 'civilian' : 'dispatch';
+  if (e.type === 'cmd' || e.type === 'ask') return 'officer';
+  return e.who === 'driver' || e.who === 'civilian' || e.who === 'medic' || e.who === 'dispatch'
+    ? e.who
+    : 'officer';
+}
+
+/** How long a line takes to say: its clip's length, or an estimate from its words. */
+export function lineSeconds(text: string, voice: VoiceId): number {
+  return LENGTHS[`${voice}/${lineKey(text)}`] ?? estimateLineSeconds(text);
+}
+
+const laneOf = (e: SpokenEvent): Lane => (voiceOf(e) === 'dispatch' || e.type === 'radio' ? 'radio' : 'talk');
+const whoOf = (e: SpokenEvent): string =>
+  e.type === 'radio'
+    ? 'radio'
+    : e.type === 'speak' && e.who !== 'officer'
+      ? `${e.who}:${e.civ ?? ''}:${e.si ?? 0}`
+      : `officer:${e.oi ?? 0}`;
+
+function start(world: World, e: SpokenEvent, lane: Lane, asked: number): void {
+  const f = world.floor;
+  e.t = world.t;
+  e.dur = lineSeconds(e.text, voiceOf(e));
+  if (world.t - asked > 0.05) e.wait = Math.round((world.t - asked) * 100) / 100;
+  f.now[lane] = {
+    who: whoOf(e),
+    voice: voiceOf(e),
+    ...(e.type === 'speak' && e.civ ? { civ: e.civ } : {}),
+    ...(e.type === 'ask' || (e.type === 'cmd' && e.group === 'talk') ? { conv: true } : {}),
+    from: world.t,
+    until: world.t + e.dur,
+  };
+  f.endedAt[lane] = world.t + e.dur;
+  f.freeAt[lane] = world.t + e.dur + FLOOR_GAP;
+  // The exchange lasts through the officer's line, a moment for the reply to start, and the reply.
+  if (f.now[lane]!.conv) f.convUntil = world.t + e.dur + REPLY_WINDOW;
+  else if (e.type === 'speak' && e.who === 'driver' && world.t <= f.convUntil) f.convUntil = world.t + e.dur;
+  world.events.push(e);
+}
+
+/** Stops the line being said in a lane mid-word (an event the sound side hears), and frees the lane. */
+function cut(world: World, lane: Lane): void {
+  const f = world.floor;
+  const n = f.now[lane];
+  f.freeAt[lane] = world.t;
+  f.endedAt[lane] = Math.min(f.endedAt[lane], world.t);
+  if (!n || n.until <= world.t) return;
+  f.now[lane] = null;
+  f.cuts++;
+  const who = n.voice === 'dispatch' || n.voice === 'narrator' ? 'dispatch' : n.voice;
+  world.events.push({
+    t: world.t,
+    type: 'cutOff',
+    who,
+    ...(n.civ ? { civ: n.civ } : {}),
+    ...(lane === 'radio' ? { radio: true } : {}),
+  });
+}
+
+export type SayOpts = {
+  /**
+   * `wait` (default): takes its turn, however long. `remark`: said only if a gap comes within a
+   * couple of seconds. `cut`: starts now, stopping whoever is speaking and anything waiting to be
+   * said at the scene (the officer cutting in, a shouted order, "shots fired" on the radio).
+   */
+  how?: 'wait' | 'remark' | 'cut';
+  /**
+   * The pause before this line once the last one has ended, when that is longer than a breath: how
+   * long this person takes to answer (see beats.ts).
+   */
+  beat?: number;
+};
+
+/**
+ * Says a line: makes its event now if the floor is free, otherwise holds it until its turn. Every
+ * spoken line in the sim goes through here. Returns whether it started right away.
+ */
+export function say(world: World, line: Line, opts: SayOpts = {}): boolean {
+  const f = world.floor;
+  const e = { ...line, t: world.t } as SpokenEvent;
+  // The suspect and officer the code is acting as, the way their wrappers tag events made now.
+  if (world.si > 0 && e.type === 'speak' && e.who === 'driver') e.si = world.si;
+  if (world.oiTag > 0) e.oi = world.oiTag;
+  const lane = laneOf(e);
+  const how = opts.how ?? 'wait';
+  if (how === 'cut') {
+    // What was waiting to be said at the scene belongs to the moment that just ended.
+    const before = f.waiting.length;
+    f.waiting = f.waiting.filter((w) => w.lane !== lane);
+    f.dropped += before - f.waiting.length;
+    cut(world, lane);
+    start(world, e, lane, world.t);
+    return true;
+  }
+  // A line with a beat of its own starts that long after the last one ended, even under a breath.
+  const beat = opts.beat;
+  const readyAt = beat === undefined ? f.freeAt[lane] : f.endedAt[lane] + beat;
+  const busy = world.t < readyAt || f.waiting.some((w) => w.lane === lane);
+  if (!busy) {
+    start(world, e, lane, world.t);
+    return true;
+  }
+  // A slow answer is still part of the exchange it answers.
+  if (beat !== undefined && world.t < f.convUntil) f.convUntil = Math.max(f.convUntil, readyAt + 0.1);
+  f.waiting.push({
+    e,
+    asked: world.t,
+    keepUntil: how === 'remark' ? world.t + REMARK_KEEP : NEVER,
+    lane,
+    ...(beat === undefined ? {} : { beat }),
+  });
+  return false;
+}
+
+/** Once a tick: lines whose turn has come are said, and remarks that waited too long are let go. */
+export function updateFloor(world: World): void {
+  const f = world.floor;
+  for (const lane of ['talk', 'radio'] as const) {
+    if (f.now[lane] && f.now[lane].until <= world.t) f.now[lane] = null;
+    for (;;) {
+      const i = f.waiting.findIndex((w) => w.lane === lane);
+      if (i < 0) break;
+      // Whoever is next takes their own time to answer: longer than a breath, or shorter.
+      const next = f.waiting[i]!;
+      const readyAt = next.beat === undefined ? f.freeAt[lane] : f.endedAt[lane] + next.beat;
+      if (world.t < readyAt && (next.beat === undefined || world.t <= next.keepUntil)) break;
+      const [w] = f.waiting.splice(i, 1);
+      if (world.t > w!.keepUntil) f.dropped++;
+      else start(world, w!.e, lane, w!.asked);
+    }
+  }
+}
+
+/**
+ * The officer (the one whose turn it is) wants to say something that is not a shouted order.
+ * True when he may: he is not mid-line and has nothing waiting. If a line of his is already
+ * waiting for the person to finish, asking again is impatience: that line cuts in now, and the
+ * answer is false because nothing new is said.
+ */
+export function officerMayTalk(world: World): boolean {
+  const f = world.floor;
+  const me = `officer:${world.oiTag}`;
+  const i = f.waiting.findIndex((w) => w.lane === 'talk' && w.e.type !== 'speak' && whoOf(w.e) === me);
+  if (i >= 0) {
+    const [w] = f.waiting.splice(i, 1);
+    // He is moving on: whatever was due to be said before his line belongs to what he cut short.
+    let ahead = 0;
+    f.waiting = f.waiting.filter((x, k) => !(k < i && x.lane === 'talk' && ++ahead > 0));
+    f.dropped += ahead;
+    cut(world, 'talk');
+    start(world, w!.e, 'talk', w!.asked);
+    return false;
+  }
+  const n = f.now.talk;
+  return !(n && n.until > world.t && n.who === me);
+}
+
+/** How long a press made mid-line is remembered. Longer than that and the moment has passed. */
+export const HELD_KEEP = 5;
+
+/** Whether officer `i` is in the middle of a line of his own. */
+export function officerMidLine(world: World, i: number): boolean {
+  const n = world.floor.now.talk;
+  return !!n && n.until > world.t && n.who === `officer:${i}`;
+}
+
+/**
+ * Sorts out officer `i`'s talk keys for this tick. An order, a pat-down or a radio call (`actsNow`)
+ * always goes through. Conversation pressed while he is still mid-line is remembered and comes
+ * back from here on the tick he finishes, so a quick second press is never lost and he never
+ * talks over himself.
+ */
+export function talkKeys(
+  world: World,
+  i: number,
+  pressed: { command?: string; ask?: string },
+  actsNow: (command: string) => boolean,
+): { command?: string; ask?: string } {
+  const f = world.floor;
+  if (pressed.command !== undefined && actsNow(pressed.command)) {
+    delete f.held[i];
+    return pressed;
+  }
+  const mid = officerMidLine(world, i);
+  if (pressed.command !== undefined || pressed.ask !== undefined) {
+    if (!mid) {
+      delete f.held[i];
+      return pressed;
+    }
+    f.held[i] = { ...pressed, at: world.t };
+    return {};
+  }
+  const h = f.held[i];
+  if (!h || mid) return {};
+  delete f.held[i];
+  if (world.t - h.at > HELD_KEEP) return {};
+  return {
+    ...(h.command !== undefined ? { command: h.command } : {}),
+    ...(h.ask !== undefined ? { ask: h.ask } : {}),
+  };
+}
+
+/**
+ * Whether the officer and the suspect are mid-exchange: a question or a calm word is being said or
+ * is waiting its turn, or the reply to it is.
+ */
+export function officerConversing(world: World): boolean {
+  const f = world.floor;
+  return (
+    world.t < f.convUntil ||
+    f.waiting.some((w) => w.e.type === 'ask' || (w.e.type === 'cmd' && w.e.group === 'talk'))
+  );
+}
+
+/** When everything said or waiting at the scene so far will have been heard. */
+export function talkDoneAt(world: World): number {
+  const f = world.floor;
+  let t = Math.max(world.t, f.freeAt.talk);
+  for (const w of f.waiting)
+    if (w.lane === 'talk') t += lineSeconds(w.e.text, voiceOf(w.e)) + (w.beat ?? FLOOR_GAP);
+  return t;
+}

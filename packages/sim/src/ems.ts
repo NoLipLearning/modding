@@ -18,6 +18,7 @@ import { civOf, lying, patientPos, pickPatient, sceneSafe, stations } from './em
 import { radio } from './mission';
 import { CAR_HALF, carPoint, newCar } from './vehicle';
 import type { Vehicle, World } from './types';
+import { say } from './dialogue/floor';
 
 /**
  * E.M.S.: calling for it on the radio (or starting first aid, which asks for it) sends an
@@ -437,5 +438,5 @@ function carry(world: World, e: EmsCall): void {
 export const onGurney = (world: World, id: string): boolean => !!world.ems?.held && world.ems.patient === id;
 
 function medicSay(world: World, text: string): void {
-  world.events.push({ t: world.t, type: 'speak', who: 'medic', text });
+  say(world, { type: 'speak', who: 'medic', text });
 }

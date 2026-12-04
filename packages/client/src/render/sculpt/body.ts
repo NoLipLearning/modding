@@ -41,6 +41,20 @@ export type Built = {
 };
 const cache = new Map<string, Built>();
 
+/** Running cost of carving wounds since the page loaded (for the character sheet's measurements). */
+const carveCost = { carves: 0, lastMs: 0, maxMs: 0, totalMs: 0 };
+/** How many pristine segments are cached, and what carving (dig plus re-mesh) has cost so far. */
+export function sculptStats(): {
+  cached: number;
+  carves: number;
+  lastMs: number;
+  maxMs: number;
+  avgMs: number;
+} {
+  const { carves, lastMs, maxMs, totalMs } = carveCost;
+  return { cached: cache.size, carves, lastMs, maxMs, avgMs: carves ? totalMs / carves : 0 };
+}
+
 /** Samples a segment's anatomy on its grid (pivot space; the origin is aligned to the cell size). */
 export function buildGrid(seg: SegmentDef, v: Variant, q: SculptQuality): Grid {
   const cell = seg.head ? CELLS[q].head : CELLS[q].body;
@@ -303,8 +317,14 @@ export function createSculptBody(
         const g = p.built.grid;
         p.grid = { ...g, d: g.d.slice(), slot: g.slot.slice() };
       }
+      const t0 = performance.now();
       carveGrid(p.grid, local.x, local.y, local.z, radius / BODY_SCALE, seed);
       remesh(p);
+      const ms = performance.now() - t0;
+      carveCost.carves += 1;
+      carveCost.lastMs = ms;
+      carveCost.totalMs += ms;
+      if (ms > carveCost.maxMs) carveCost.maxMs = ms;
     },
     probe(pivot, from, dir, maxDist) {
       const p = parts.get(segmentOf(pivot));
