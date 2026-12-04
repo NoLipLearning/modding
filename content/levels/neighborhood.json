@@ -3,7 +3,7 @@
  "id": "neighborhood",
  "bounds": {
   "minX": -100,
-  "maxX": 100,
+  "maxX": 125,
   "minZ": -98,
   "maxZ": 108
  },
@@ -340,13 +340,13 @@
   },
   {
    "minX": 97,
-   "maxX": 100,
+   "maxX": 125,
    "minZ": -1.95,
    "maxZ": -1.65
   },
   {
    "minX": 97,
-   "maxX": 100,
+   "maxX": 125,
    "minZ": 1.65,
    "maxZ": 1.95
   },
@@ -1333,6 +1333,12 @@
    "maxX": 77.68,
    "minZ": 37.22,
    "maxZ": 37.38
+  },
+  {
+   "minX": 124.7,
+   "maxX": 125,
+   "minZ": -1.95,
+   "maxZ": 1.95
   }
  ],
  "colliders": [
@@ -7401,6 +7407,379 @@
      "z": -77
     }
    }
+  },
+  {
+   "id": "rail-crossing",
+   "address": "Mill Rd at the rail crossing",
+   "kinds": [
+    "crossing"
+   ],
+   "points": {
+    "playerStart": {
+     "x": -77.4,
+     "y": 0,
+     "z": -80.6
+    },
+    "driverSeat": {
+     "x": -86.15,
+     "y": 0,
+     "z": -81.58
+    },
+    "driverStand": {
+     "x": -86.45,
+     "y": 0,
+     "z": -80.55
+    },
+    "driverDoor": {
+     "x": -86.15,
+     "y": 0,
+     "z": -80.28
+    },
+    "patrolCar": {
+     "x": -76,
+     "y": 0,
+     "z": -81.8
+    },
+    "suspectCar": {
+     "x": -86,
+     "y": 0,
+     "z": -82
+    }
+   },
+   "yaw": -1.570796,
+   "adds": {
+    "props": [
+     {
+      "kind": "car",
+      "id": "patrol",
+      "pos": {
+       "x": -76,
+       "y": 0,
+       "z": -81.8
+      },
+      "rotY": -1.570796,
+      "params": {
+       "color": 1053206,
+       "police": true,
+       "headOn": true,
+       "plate": "HC-0012"
+      }
+     },
+     {
+      "kind": "car",
+      "id": "sedan",
+      "pos": {
+       "x": -86,
+       "y": 0,
+       "z": -82
+      },
+      "rotY": -1.570796,
+      "params": {
+       "color": 7238520,
+       "door": true,
+       "tailOn": true,
+       "plate": "NOQ-7713"
+      }
+     }
+    ],
+    "solids": [
+     {
+      "minX": -78.4,
+      "maxX": -73.6,
+      "minZ": -82.75,
+      "maxZ": -80.85
+     },
+     {
+      "minX": -88.4,
+      "maxX": -83.6,
+      "minZ": -82.95,
+      "maxZ": -81.05
+     }
+    ],
+    "colliders": [
+     {
+      "center": {
+       "x": -76,
+       "y": 0.62,
+       "z": -81.8
+      },
+      "half": {
+       "x": 2.36,
+       "y": 0.42,
+       "z": 0.92
+      },
+      "tag": "car"
+     },
+     {
+      "center": {
+       "x": -75.75,
+       "y": 1.24,
+       "z": -81.8
+      },
+      "half": {
+       "x": 1.15,
+       "y": 0.29,
+       "z": 0.8
+      },
+      "tag": "car"
+     },
+     {
+      "center": {
+       "x": -86,
+       "y": 0.62,
+       "z": -82
+      },
+      "half": {
+       "x": 2.36,
+       "y": 0.42,
+       "z": 0.92
+      },
+      "tag": "car"
+     },
+     {
+      "center": {
+       "x": -85.75,
+       "y": 1.24,
+       "z": -82
+      },
+      "half": {
+       "x": 1.15,
+       "y": 0.29,
+       "z": 0.8
+      },
+      "tag": "car"
+     }
+    ],
+    "lights": [
+     {
+      "id": "lightbarRed",
+      "kind": "point",
+      "color": "#ff2014",
+      "intensity": 0,
+      "range": 15,
+      "pos": {
+       "x": -75.8,
+       "y": 1.9,
+       "z": -81.5
+      },
+      "strobe": "red",
+      "peak": 80
+     },
+     {
+      "id": "lightbarBlue",
+      "kind": "point",
+      "color": "#2a50ff",
+      "intensity": 0,
+      "range": 15,
+      "pos": {
+       "x": -75.8,
+       "y": 1.9,
+       "z": -82.1
+      },
+      "strobe": "blue",
+      "peak": 95
+     },
+     {
+      "id": "takedown",
+      "kind": "spot",
+      "color": "#fff4e0",
+      "intensity": 230,
+      "range": 45,
+      "pos": {
+       "x": -78.4,
+       "y": 1.1,
+       "z": -81.8
+      },
+      "target": {
+       "x": -85,
+       "y": 0.9,
+       "z": -81.6
+      },
+      "angle": 0.42,
+      "penumbra": 0.6,
+      "shadow": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "harbor-pier",
+   "address": "The end of the harbor pier",
+   "kinds": [
+    "pier"
+   ],
+   "points": {
+    "playerStart": {
+     "x": 93.5,
+     "y": 0,
+     "z": 3.2
+    },
+    "suspectStart": {
+     "x": 121.5,
+     "y": 0,
+     "z": 0
+    },
+    "callerStart": {
+     "x": 109,
+     "y": 0,
+     "z": 0.9
+    },
+    "callerExit": {
+     "x": 93.6,
+     "y": 0,
+     "z": -6
+    },
+    "parkExit": {
+     "x": 93.6,
+     "y": 0,
+     "z": -16
+    }
+   }
+  },
+  {
+   "id": "trailer-court",
+   "address": "Sunset Trailer Court, Mill Rd",
+   "kinds": [
+    "trailerCourt"
+   ],
+   "points": {
+    "playerStart": {
+     "x": -61.3,
+     "y": 0,
+     "z": -63
+    },
+    "suspectStart": {
+     "x": -66.2,
+     "y": 0,
+     "z": -65.2
+    },
+    "otherManStart": {
+     "x": -65,
+     "y": 0,
+     "z": -67.4
+    },
+    "bartenderStart": {
+     "x": -66.8,
+     "y": 0,
+     "z": -61.4
+    },
+    "patronStart": {
+     "x": -64,
+     "y": 0,
+     "z": -60.2
+    },
+    "patron2Start": {
+     "x": -66.8,
+     "y": 0,
+     "z": -56
+    },
+    "barDoor": {
+     "x": -63.5,
+     "y": 0,
+     "z": -63
+    },
+    "barExit": {
+     "x": -61.3,
+     "y": 0,
+     "z": -57
+    },
+    "backYard": {
+     "x": -86,
+     "y": 0,
+     "z": -62
+    }
+   }
+  },
+  {
+   "id": "church-lawn",
+   "address": "First Church of the Deductible, Church St",
+   "kinds": [
+    "church"
+   ],
+   "points": {
+    "playerStart": {
+     "x": 64,
+     "y": 0,
+     "z": 66.2
+    },
+    "suspectStart": {
+     "x": 71.5,
+     "y": 0,
+     "z": 68.9
+    },
+    "clerkStart": {
+     "x": 73.4,
+     "y": 0,
+     "z": 70.4
+    },
+    "storeExit": {
+     "x": 60,
+     "y": 0,
+     "z": 66.3
+    },
+    "backYard": {
+     "x": 78.7,
+     "y": 0,
+     "z": 82
+    }
+   },
+   "adds": {
+    "props": [
+     {
+      "kind": "block",
+      "pos": {
+       "x": 71.5,
+       "y": 0.4,
+       "z": 70.3
+      },
+      "params": {
+       "w": 1.8,
+       "h": 0.8,
+       "d": 0.7,
+       "color": 15790320
+      }
+     },
+     {
+      "kind": "block",
+      "pos": {
+       "x": 71.5,
+       "y": 0.55,
+       "z": 69.93
+      },
+      "params": {
+       "w": 1.6,
+       "h": 0.42,
+       "d": 0.04,
+       "color": 16761024,
+       "glow": 16775408,
+       "text": "BAKE SALE\nALL HOMEMADE*"
+      }
+     }
+    ],
+    "solids": [
+     {
+      "minX": 70.6,
+      "maxX": 72.4,
+      "minZ": 69.95,
+      "maxZ": 70.65
+     }
+    ],
+    "colliders": [
+     {
+      "center": {
+       "x": 71.5,
+       "y": 0.4,
+       "z": 70.3
+      },
+      "half": {
+       "x": 0.9,
+       "y": 0.4,
+       "z": 0.35
+      },
+      "tag": "furniture"
+     }
+    ]
+   }
   }
  ],
  "env": {
@@ -7429,7 +7808,7 @@
    "kind": "wood",
    "area": {
     "minX": 97,
-    "maxX": 100,
+    "maxX": 125,
     "minZ": -2,
     "maxZ": 2
    }

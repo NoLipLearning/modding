@@ -1,0 +1,303 @@
+{
+  "id": "bake-sale",
+  "base": "pump-dispute",
+  "mission": 27,
+  "title": "Bake sale, First Church of the Deductible",
+  "when": ["day"],
+  "clock": "11:15:00",
+  "place": "the church",
+  "site": {
+    "kind": "church"
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "11:15 · Day shift"
+      },
+      {
+        "k": "Location",
+        "v": "First Church of the Deductible, Church St"
+      },
+      {
+        "k": "Caller",
+        "v": "Bake sale organiser: a man is refusing to leave the table after being accused of selling store-bought cookies"
+      },
+      {
+        "k": "History",
+        "v": "The cookies are perfectly round. All of them. The organiser has seen the plastic tray in his car."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is already at the bake sale, buying."
+      }
+    ],
+    "caption": "Disturbance · Church bake sale · December 4, 2026, 11:15"
+  },
+  "roles": {
+    "driver": {
+      "label": "Man with the cookies",
+      "escapeRadio": "Unit 12, copy, he ran off behind the church with the cookies. Units are aware. Several units are hungry."
+    }
+  },
+  "intents": {
+    "fight": 0.15,
+    "comply": 0.55,
+    "flee": 0.3
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, disturbance at {address}. Bake sale. A male is accused of passing off store-bought cookies as homemade. He is refusing to leave the table and is, quote, guarding the evidence."
+    },
+    {
+      "at": 34,
+      "text": "Unit 12, organiser advises he has now offered to bake a fresh batch on site. They do not have an oven."
+    }
+  ],
+  "commandText": {
+    "explain": "Sir, Paid Leave Police. It's a church bake sale. The sign says homemade. If they're from a shop, you take them home and nobody gets arrested over a cookie."
+  },
+  "lines": {
+    "agit": [
+      "They're homemade! I made them! At home! In a shop!",
+      "Perfectly round is a skill! It's called talent!",
+      "I've been baking these for years. Every year. Since the shop opened.",
+      "She's jealous! Her brownies are flat!",
+      "You can't prove a cookie's history!",
+      "I took them out of the box at home! That's homemade!",
+      "What's the difference? Love! I put love in the bag!",
+      "It's a church! Where's the forgiveness?",
+      "Taste one! Go on! That's homemade, that is!",
+      "I'm not leaving! My cookies are outselling her lemon bars!"
+    ],
+    "gunOut": [
+      "At a bake sale?! At a church?!",
+      "Okay! Okay! Take the cookies! They're on the house!",
+      "Over a cookie?! Forgive me!"
+    ],
+    "reach": [
+      "Hold on, a napkin. They're a bit crumbly. Like real ones.",
+      "Let me get my phone, I've got a photo of my oven.",
+      "Wait, the recipe. It's in my pocket. It's the back of a box."
+    ],
+    "recording": [
+      "Film the cookies! Look how round they are! That's skill!",
+      "Yeah, record it. Persecuted at a bake sale.",
+      "Get my good side. And the price tag. Two dollars, homemade."
+    ],
+    "stall": [
+      "Let me sell the last dozen, then I'll go.",
+      "Give me a minute, I'm finishing a sale.",
+      "One more customer. She's very interested."
+    ],
+    "refuse": [
+      "You're not searching my car! There's nothing in there! Especially not a plastic tray!",
+      "No. My bag is personal. And full of receipts. Personal receipts.",
+      "Don't touch the tin. It's a family tin. From the shop."
+    ],
+    "yelled": [
+      "Don't shout! It's a church!",
+      "Okay! Okay! Bake sale voice!",
+      "Shouting at a bake sale. Shame on you. I'll pray for you."
+    ],
+    "calmOk": [
+      "Okay. Fine. They're from a shop. But I chose them with love.",
+      "Alright. I'll go. Can I at least take my two dollars?",
+      "Fine. I'll go. Don't tell my mother."
+    ],
+    "calmMeh": [
+      "I'm calm. I'm at a church. I'm very calm.",
+      "Whatever. I'm relaxed. My cookies speak for themselves.",
+      "I'm calm. I'm just sticking to my recipe."
+    ],
+    "explainOk": [
+      "Take them home and nobody gets arrested. That's... reasonable.",
+      "Okay. Fair. They're from the shop on Main. I'm sorry.",
+      "Alright. Next year I'll actually bake. Probably."
+    ],
+    "explainNo": [
+      "They are homemade! At home! I opened them at home!",
+      "The sign doesn't say whose home!",
+      "Arrest the lemon bars! They're suspicious too!",
+      "I'm not going anywhere until somebody tastes one!",
+      "That's not a bake sale rule, that's a bake sale opinion!"
+    ]
+  },
+  "civilians": {
+    "clerk": {
+      "name": "Bake sale organiser",
+      "say": [
+        "Every one of them is the same size. Every one. That's not baking, that's manufacturing.",
+        "I saw the plastic tray in his car. It said 'Family Value Pack'.",
+        "He's outsold my lemon bars. With store cookies. In a church.",
+        "We have rules. They're on the sign. Homemade. With an asterisk."
+      ]
+    },
+    "pizza": {
+      "name": "Churchgoer with a plate",
+      "say": [
+        "I bought six. They're delicious. Is that a crime?",
+        "Honestly, they're the best thing here. Don't tell Margaret.",
+        "I'm going to need a ruling on the brownies too, while you're here."
+      ]
+    }
+  },
+  "objectives": {
+    "contact": {
+      "text": "Talk to the man with the cookies"
+    },
+    "victim-clerk": {
+      "text": "Get the organiser away from him"
+    },
+    "custody": {
+      "text": "Detain him if he won't leave the table"
+    }
+  },
+  "triggers": {
+    "arrive": {
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, on scene at the church. It's a bake sale. I'm told it's serious."
+          }
+        }
+      ]
+    }
+  },
+  "grading": {
+    "wording": {
+      "explained": "Explained the bake sale rules",
+      "notExplained": "Never explained why he had to leave"
+    }
+  },
+  "story": {
+    "vars": {
+      "first": ["Gerald", "Douglas", "Martin", "Roger", "Ian", "Clive", "Kevin", "Malcolm"],
+      "last": ["Butterworth", "Crumble", "Ashby", "Partridge", "Pembleton", "Royce", "Sugden", "Willoughby"],
+      "alias": ["a humble baker", "Brother Cookie", "a parishioner"],
+      "made": [
+        "the shop on Main. Family Value Pack. Two for five",
+        "the big shop. Aisle nine. I took them out of the tray at home",
+        "a shop. A nice one. With an oven in the back, probably"
+      ],
+      "sold": [
+        "thirty-eight dollars. More than the lemon bars",
+        "about forty. I've been very popular",
+        "twenty-six, plus a pledge"
+      ]
+    },
+    "facts": [
+      {
+        "id": "made",
+        "label": "Where they're from",
+        "truth": "{made}",
+        "lie": ["my own oven, from my nan's recipe"],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.35,
+          "flee": 0.8
+        },
+        "evidence": {
+          "witness": "the organiser saw a plastic shop tray in his car",
+          "search": "a plastic tray with 'Family Value Pack' on it"
+        },
+        "callout": "There's a shop tray in your car. Family Value Pack.",
+        "confess": ["Fine. {truth}.", "...{truth}. They're very good, though."]
+      },
+      {
+        "id": "sold",
+        "label": "Money taken",
+        "truth": "{sold}",
+        "lie": ["nothing yet. I'm doing it for the church"],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.4,
+          "flee": 0.7
+        },
+        "evidence": {
+          "witness": "the organiser says he has been selling them for two dollars each all morning",
+          "search": "a jar with thirty-eight dollars and a button"
+        },
+        "callout": "Your jar's got about forty dollars in it.",
+        "confess": ["Okay. {truth}.", "{truth}. It's all going to the church. Most of it."]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": ["{alias}"],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.25,
+          "flee": 0.7
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "a license in his wallet says {first} {last}"
+        },
+        "callout": "Your license says {truth}.",
+        "confess": ["Fine. {truth}.", "...{truth}. Baker."]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "made",
+        "label": "Where are they from?",
+        "text": "Where did the cookies come from?",
+        "fact": "made",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. With love."],
+        "opens": ["sold"]
+      },
+      {
+        "id": "sold",
+        "label": "How much taken?",
+        "text": "How much have you made selling them?",
+        "fact": "sold",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. For the roof fund."]
+      },
+      {
+        "id": "why",
+        "label": "Why fake it?",
+        "text": "Why not just bake some?",
+        "truth": [
+          "I can't bake. I burnt water once. In a kettle.",
+          "Margaret wins every year. Every year. I just wanted to win once.",
+          "My oven's been broken since 2019. I'm too proud to say."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "Here. Careful, there are crumbs in my wallet.",
+          "Yeah. Here. I'm a man of the church.",
+          "Here. That's from before I started baking."
+        ],
+        "lie": [
+          "It's in the car. Don't look in the car.",
+          "Not on me. I came to bake, not to be identified.",
+          "I left it at home. Where I bake."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": ["{claim}.", "It's {claim}."],
+        "lie": ["{claim}.", "Uh... {claim}. Baker."]
+      }
+    ],
+    "witnesses": {
+      "clerk": ["I saw the tray in his car. 'Family Value Pack'. In a church car park."]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 11:15 a.m., an officer responded to the bake sale at the First Church of the Deductible, after a man was accused of selling store-bought cookies as homemade. The following video was captured by the officer's body-worn camera. The lemon bars were also investigated."
+}

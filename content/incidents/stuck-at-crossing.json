@@ -1,0 +1,259 @@
+{
+  "id": "stuck-at-crossing",
+  "base": "slumped-driver",
+  "mission": 24,
+  "title": "Stuck at the crossing, Mill Rd",
+  "when": ["dusk", "night"],
+  "clock": "19:40:00",
+  "place": "the rail crossing",
+  "site": {
+    "kind": "crossing"
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "19:40 · Dusk shift"
+      },
+      {
+        "k": "Location",
+        "v": "Mill Rd at the rail crossing"
+      },
+      {
+        "k": "Caller",
+        "v": "Motorist: a car has been stopped at the crossing for forty minutes, driver not moving"
+      },
+      {
+        "k": "History",
+        "v": "The line through the crossing closed in 2009. The barrier still comes down sometimes. Nobody knows why."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. E.M.S. is ten minutes out."
+      }
+    ],
+    "caption": "Motorist check · Mill Rd rail crossing · December 4, 2026, 19:40"
+  },
+  "roles": {
+    "driver": {
+      "label": "Driver at the crossing"
+    }
+  },
+  "intents": {
+    "fight": 0.15,
+    "comply": 0.55,
+    "flee": 0.3
+  },
+  "twists": [
+    {
+      "id": "stall",
+      "odds": 0.35,
+      "intents": ["fight", "comply", "flee"]
+    },
+    {
+      "id": "pullAway",
+      "odds": 0.3,
+      "intents": ["comply", "flee"]
+    }
+  ],
+  "maxTwists": 1,
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, check the welfare of a motorist at {address}. Vehicle has been stopped at the crossing for forty minutes. Caller says the driver is slumped over the wheel. There is no train."
+    },
+    {
+      "at": 40,
+      "text": "Unit 12, for your information, the last train through that crossing was in 2009. It was also late."
+    }
+  ],
+  "commandText": {
+    "explain": "Sir, Paid Leave Police. You've been at this crossing forty minutes. The train isn't coming. It stopped coming in 2009."
+  },
+  "lines": {
+    "agit": [
+      "I'm waiting for the train! You wait for the train!",
+      "The barrier came down! When the barrier comes down, you wait!",
+      "It's the law! You don't cross a crossing!",
+      "I've got a feeling it's coming. Any minute.",
+      "I heard a whistle. Twice. Maybe it was me.",
+      "Forty minutes is nothing. My father waited a whole afternoon here.",
+      "You go first then! See what happens!",
+      "The lights are flashing in my heart, officer.",
+      "I'm not stuck, I'm patient.",
+      "Somebody has to be here when it comes back."
+    ],
+    "stall": [
+      "Just a few more minutes. I can feel the tracks humming.",
+      "Let me wait till the next one. It's due. Since 2009.",
+      "Hold on, I'm listening for it."
+    ],
+    "reach": [
+      "Hold on, my timetable. It's from 2008, but it's laminated.",
+      "Let me grab my phone. I'm checking the rail app. It's been down a while.",
+      "Wait, my glasses. I want to see it when it comes."
+    ],
+    "recording": [
+      "Film it! Film the crossing! The train might come!",
+      "Yeah, record it. Proof I followed the rules.",
+      "Get the barrier in the shot. It's been very consistent."
+    ],
+    "gunOut": [
+      "Whoa! For waiting at a crossing?!",
+      "Okay! Okay! I'll cross! I'll cross!",
+      "It's a level crossing! Everybody's level here!"
+    ],
+    "yelled": [
+      "Don't shout! You'll scare the train off!",
+      "Okay! Okay! I was asleep! A bit!",
+      "Shouting at a crossing? That's how accidents happen."
+    ],
+    "calmOk": [
+      "Okay. You're right. It's not coming, is it?",
+      "Alright. I'll go. I'm sorry. I fell asleep waiting.",
+      "Fine. Thank you. Can you watch me cross? Just in case."
+    ],
+    "calmMeh": [
+      "I'm calm. Crossings are very calming.",
+      "Whatever. I'm relaxed. Too relaxed. I nodded off.",
+      "I'm calm. I've had forty minutes to get calm."
+    ],
+    "explainOk": [
+      "2009? Nobody told me. Nobody tells me anything.",
+      "Oh. Huh. That explains the grass on the tracks.",
+      "Okay. I'll go. I feel a bit silly now."
+    ],
+    "explainNo": [
+      "2009 is what they want you to think!",
+      "The barrier doesn't lie!",
+      "If it's closed, why do the lights work?",
+      "I'm not crossing until it's safe!",
+      "You can't prove a negative train!"
+    ]
+  },
+  "story": {
+    "vars": {
+      "first": ["Herb", "Walt", "Merle", "Earl", "Vern", "Clyde", "Otis", "Ray"],
+      "last": ["Pickens", "Grubb", "Dabney", "Featherstone", "Kohl", "Mabry", "Tolliver", "Wick"],
+      "alias": ["a law-abiding driver", "Mister Patience", "the man at the crossing"],
+      "waited": [
+        "forty minutes. Forty-one now",
+        "since the news. The six o'clock news",
+        "about a sandwich and a half"
+      ],
+      "took": [
+        "two of my sleeping pills. They said don't drive. I'm not driving, I'm waiting",
+        "a beer. One. While I waited. Then another while I waited",
+        "nothing. I'm just very tired. I've been waiting"
+      ]
+    },
+    "facts": [
+      {
+        "id": "waited",
+        "label": "How long",
+        "truth": "{waited}",
+        "lie": ["a couple of minutes"],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.7
+        },
+        "evidence": {
+          "witness": "the caller says the car has been there forty minutes"
+        },
+        "callout": "Someone saw you here forty minutes ago.",
+        "confess": ["Okay. {truth}.", "{truth}. Time flies at a crossing."]
+      },
+      {
+        "id": "took",
+        "label": "Took anything",
+        "truth": "{took}",
+        "lie": ["nothing at all"],
+        "lieOdds": {
+          "fight": 0.8,
+          "comply": 0.45,
+          "flee": 0.8
+        },
+        "evidence": {
+          "near": "Groggy, slow to answer, eyes half shut",
+          "search": "a pill bottle in the cup holder and an empty can"
+        },
+        "callout": "There's a pill bottle in your cup holder.",
+        "confess": ["Okay. {truth}.", "...{truth}. I thought I'd be home by now."]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": ["{alias}"],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.25,
+          "flee": 0.7
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "a license in his wallet says {first} {last}"
+        },
+        "callout": "Your license says {truth}.",
+        "confess": ["Fine. {truth}.", "...{truth}. I was just waiting."]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "ok",
+        "label": "You okay?",
+        "text": "Sir, are you okay? You've been here a while.",
+        "truth": [
+          "I'm fine. I'm waiting for the train.",
+          "I'm okay. I just closed my eyes for a second. Or forty minutes.",
+          "Never better. Bit stiff."
+        ]
+      },
+      {
+        "id": "waited",
+        "label": "How long?",
+        "text": "How long have you been sitting here?",
+        "fact": "waited",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. Tops."],
+        "opens": ["took"]
+      },
+      {
+        "id": "took",
+        "label": "Taken anything?",
+        "text": "Have you had anything to drink, or taken anything tonight?",
+        "fact": "took",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. Just crossing water."]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "Here. It's in the sun visor.",
+          "Yeah. Glovebox. Next to the timetable.",
+          "Here. That's an old photo. I was waiting then too."
+        ],
+        "lie": [
+          "It's at home. I wasn't planning to be out this long.",
+          "Not on me. I left in a hurry. Forty minutes ago.",
+          "I don't carry it. I carry a timetable."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": ["{claim}.", "It's {claim}."],
+        "lie": ["{claim}.", "Uh... {claim}."]
+      }
+    ],
+    "witnesses": {}
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 7:40 p.m., an officer responded to the Mill Road rail crossing, where a motorist had been waiting forty minutes for a train. The line closed in 2009. The following video was captured by the officer's body-worn camera."
+}

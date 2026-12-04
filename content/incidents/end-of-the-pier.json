@@ -1,0 +1,299 @@
+{
+  "id": "end-of-the-pier",
+  "base": "person-in-crisis",
+  "mission": 25,
+  "title": "End of the pier, the harbor",
+  "when": ["dusk", "day"],
+  "clock": "17:50:00",
+  "place": "the harbor pier",
+  "site": {
+    "kind": "pier"
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "17:50 · Dusk shift"
+      },
+      {
+        "k": "Location",
+        "v": "The end of the harbor pier"
+      },
+      {
+        "k": "Caller",
+        "v": "Harbor master: a fisherman at the end of the pier is refusing to come in, and the pier is closing"
+      },
+      {
+        "k": "History",
+        "v": "He says he will not leave until he catches something. He has been here since Tuesday. He has caught a shoe."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. The crisis team is on its way, by bus."
+      }
+    ],
+    "caption": "Person in crisis · Harbor pier · December 4, 2026, 17:50"
+  },
+  "roles": {
+    "driver": {
+      "label": "Fisherman",
+      "escapeRadio": "Unit 12, copy, the fisherman ran off down the boardwalk with his rod. Units are aware. He left the shoe."
+    }
+  },
+  "intents": {
+    "fight": 0.15,
+    "comply": 0.6,
+    "flee": 0.25
+  },
+  "twists": [
+    {
+      "id": "fakeSurrender",
+      "odds": 0.25,
+      "intents": ["fight"]
+    },
+    {
+      "id": "stall",
+      "odds": 0.35,
+      "intents": ["fight", "comply", "flee"]
+    }
+  ],
+  "maxTwists": 1,
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, person in crisis at {address}. Male fisherman refusing to leave the end of the pier. Harbor master says he has been there three days. He has a knife for bait. Approach with care."
+    },
+    {
+      "at": 40,
+      "text": "Unit 12, harbor master advises he has now caught a second shoe. It does not match."
+    }
+  ],
+  "commandText": {
+    "explain": "Hey. Paid Leave Police. The pier's closing and you've been out here three days. I'm not here to take your rod. I want to make sure you're okay.",
+    "calm": "Hey. No rush. Nobody's taking the rod. Put the knife down on the boards and talk to me."
+  },
+  "lines": {
+    "agit": [
+      "I'm not leaving till I catch something!",
+      "Three days! Three days and a shoe!",
+      "The sea owes me a fish. I'm collecting.",
+      "Don't step on the line! You'll scare them!",
+      "They're down there. I can hear them laughing.",
+      "Everyone in my family catches something. Everyone!",
+      "My wife said don't come back without a fish. So I haven't.",
+      "It's not a crisis, it's a hobby!",
+      "Stay back! You smell like a land person!",
+      "One fish. One fish, and I'll go home a man."
+    ],
+    "gunOut": [
+      "Whoa! It's a bait knife! It's for worms!",
+      "Okay! Okay! The knife's down! Look, it's down!",
+      "Over a fish?! I haven't even got a fish!"
+    ],
+    "reach": [
+      "Hold on, my bait. It's getting warm.",
+      "Let me reel in. Something's tugging. Probably the shoe's friend.",
+      "Wait, my flask. It's tea. Mostly tea."
+    ],
+    "recording": [
+      "Film it! If I catch something, I want proof!",
+      "Yeah, record it. The one that got away. Which is all of them.",
+      "Get the sunset. Get the shoe."
+    ],
+    "yelled": [
+      "Don't shout! The fish can hear you!",
+      "Okay! Okay! Whisper. Fish whisper.",
+      "Shouting on a pier. You're the worst fisherman I've ever met."
+    ],
+    "calmOk": [
+      "Okay. Okay. I'll come in. Can I bring the shoes?",
+      "Alright. Thank you. It's been a long three days.",
+      "Fine. I'm cold anyway. And I'm out of tea."
+    ],
+    "calmMeh": [
+      "I'm calm. Fishing is the calmest thing there is.",
+      "Whatever. I'm patient. That's the whole sport.",
+      "I'm calm. I'm just also not leaving."
+    ],
+    "explainOk": [
+      "Make sure I'm okay. Huh. Nobody's asked that in a while.",
+      "Okay. I'm not okay. I just wanted one fish.",
+      "Alright. Maybe the fish can wait till tomorrow."
+    ],
+    "explainNo": [
+      "I'm fine! I'll be fine when I catch something!",
+      "The pier doesn't close! The sea doesn't close!",
+      "You don't understand fishing!",
+      "Three more casts! Then we'll talk!",
+      "I don't need a team, I need a bite!"
+    ],
+    "stall": [
+      "One more cast. Just one.",
+      "Let me finish this cast. It's a good one.",
+      "Give me ten minutes. The tide's turning."
+    ]
+  },
+  "civilians": {
+    "jogger": {
+      "name": "Harbor master",
+      "say": [
+        "Three days he's been out there. I've been bringing him tea.",
+        "He caught a shoe Tuesday. He named it.",
+        "The pier closes at six. It has never closed with someone on it. He's very determined.",
+        "His wife called. She says she meant it as a joke. The fish thing.",
+        "I'm not a counsellor. I'm a harbor master. I've counselled him twice."
+      ]
+    }
+  },
+  "objectives": {
+    "talk": {
+      "text": "Talk to the fisherman"
+    },
+    "jogger": {
+      "text": "Send the harbor master back to the boardwalk"
+    },
+    "safe": {
+      "text": "Get him off the pier safely"
+    }
+  },
+  "triggers": {
+    "arrive": {
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, on scene at the harbor. Walking out to the end of the pier."
+          }
+        }
+      ]
+    }
+  },
+  "grading": {
+    "wording": {
+      "explained": "Explained why you were there",
+      "resolved": "Got him off the pier without force"
+    }
+  },
+  "story": {
+    "vars": {
+      "first": ["Arnie", "Gus", "Dale", "Lenny", "Mick", "Stan", "Wilf", "Bert"],
+      "last": ["Haddock", "Pollard", "Breen", "Cobb", "Rudd", "Sharkey", "Tench", "Whitby"],
+      "alias": ["the Old Man", "a fisherman", "Captain"],
+      "days": [
+        "three. Since Tuesday. Same spot",
+        "three days, two shoes, no fish",
+        "since Tuesday. I've slept here. On the bench"
+      ]
+    },
+    "facts": [
+      {
+        "id": "days",
+        "label": "How long",
+        "truth": "{days}",
+        "lie": ["just since lunch"],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.7
+        },
+        "evidence": {
+          "witness": "the harbor master says he has been out here three days"
+        },
+        "callout": "The harbor master says three days.",
+        "confess": ["Okay. {truth}.", "{truth}. The fish are very slow this week."]
+      },
+      {
+        "id": "blade",
+        "label": "The knife",
+        "truth": "a bait knife. In my belt. It's for worms",
+        "lie": ["I don't have a knife"],
+        "lieOdds": {
+          "fight": 0.8,
+          "comply": 0.35,
+          "flee": 0.7
+        },
+        "evidence": {
+          "witness": "the harbor master says he cuts bait with a knife he keeps in his belt",
+          "search": "a short bait knife in his belt"
+        },
+        "callout": "The harbor master says you've got a knife in your belt.",
+        "confess": ["...Okay. {truth}.", "Yeah. {truth}. I'm not going to use it on anyone."]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": ["{alias}"],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.25,
+          "flee": 0.7
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "a license in his wallet says {first} {last}"
+        },
+        "callout": "Your license says {truth}.",
+        "confess": ["Fine. {truth}.", "...{truth}. Write down that I nearly caught one."]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "days",
+        "label": "How long?",
+        "text": "How long have you been out here?",
+        "fact": "days",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. Roughly."],
+        "opens": ["blade"]
+      },
+      {
+        "id": "blade",
+        "label": "Any knife?",
+        "text": "Have you got anything sharp on you?",
+        "fact": "blade",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. Just hooks. Hooks don't count."]
+      },
+      {
+        "id": "why",
+        "label": "Why one fish?",
+        "text": "Why does one fish matter so much?",
+        "truth": [
+          "My dad caught one here every Sunday. I never have. Not once. He's gone now.",
+          "She said I'd never catch anything. About fish. And about my life. I'm proving one of them.",
+          "Because I said I would. And I'm a man who does what he says. Eventually."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "Here. It's in my tackle box. Under the hooks, careful.",
+          "Yeah. Here. It smells of bait. Everything does.",
+          "Here. Laminated. Waterproof. I'm prepared."
+        ],
+        "lie": [
+          "It's at home. With my wife. Who I'm not talking to.",
+          "In the sea, probably. Next to the fish.",
+          "Not on me. I travel light. Rod, knife, shoe."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": ["{claim}.", "It's {claim}."],
+        "lie": ["{claim}.", "They call me... {claim}."]
+      }
+    ],
+    "witnesses": {
+      "jogger": ["Three days and two shoes. He named the first one Gerald."]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 5:50 p.m., an officer responded to the end of the harbor pier, where a fisherman had refused to leave for three days until he caught something. He had caught two shoes. The following video was captured by the officer's body-worn camera."
+}
