@@ -521,6 +521,23 @@ const CALL_POOLS: Record<string, readonly Item[]> = {
       'Room 3 is humming it. Room 3 cannot stop.',
     ],
   ],
+  'report-an-officer': [
+    [
+      'Man Reports Officer to Officer; Officer Takes Report',
+      'The complaint has been filed in the drawer, which is the department.',
+    ],
+    ['Lobby Dispute Ends With Officer Waving Back', 'Sources confirm the wave was sincere. Mostly.'],
+  ],
+  'evidence-return': [
+    [
+      'Leaf Blower Returned to Police; Slot Remains Undefeated',
+      'The evidence drop has been relabelled ENVELOPES, in larger letters.',
+    ],
+    [
+      'Honest Thief Defeated by Mail Slot',
+      "The department thanks him for his 'effort, if not his measurements.'",
+    ],
+  ],
   'noise-complaint': [
     [
       "Tuesday Rager Ends; DJ Mayhem Retires 'For Now'",

@@ -4,6 +4,7 @@ import apartmentJson from '../../../content/levels/apartment.json';
 import houseJson from '../../../content/levels/house.json';
 import donutJson from '../../../content/levels/donut-shop.json';
 import motelJson from '../../../content/levels/motel-room.json';
+import lobbyJson from '../../../content/levels/station-lobby.json';
 import hoodJson from '../../../content/levels/neighborhood.json';
 import route9Json from '../../../content/levels/route9.json';
 import shopJson from '../../../content/incidents/shoplifter.json';
@@ -15,7 +16,7 @@ import { createWorld, type World, type WorldOpts } from '../src/index';
 import { runUntil } from './helpers';
 
 const cat = buildCatalog(
-  [route9Json, apartmentJson, houseJson, donutJson, motelJson, hoodJson],
+  [route9Json, apartmentJson, houseJson, donutJson, motelJson, lobbyJson, hoodJson],
   [shopJson, crisisJson, barJson, houseCallJson],
 );
 const hood = cat.levels.neighborhood!;

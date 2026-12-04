@@ -158,6 +158,10 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
             ? boards
             : glassLit;
     const door = bd.door === undefined ? 0 : along(f, bd.door, alongX);
+    // A walk-in slice (`cut`) has its interior's own door and windows, so none are painted there.
+    const cutL = bd.cut ? bd.cut.map((c) => along(f, c, alongX)) : null;
+    const inCut = (z: number) =>
+      !!cutL && z > Math.min(cutL[0]!, cutL[1]!) - 0.2 && z < Math.max(cutL[0]!, cutL[1]!) + 0.2;
     if (bd.rooms) rooms(bd, f, W, h, trim);
     for (let fl = bd.rooms ? 1 : 0; fl < floors; fl++) {
       const ground = fl === 0;
@@ -171,6 +175,7 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
         // A narrow shop with one window: put it beside the door rather than losing it.
         if (ground && n === 1 && door !== 0) z = door > 0 ? door - 2.0 : door + 2.0;
         if (ground && Math.abs(z - door) < (n === 1 ? 1.9 : 2.6)) continue;
+        if (ground && inCut(z)) continue;
         const lit = winMat === glassLit && !ground ? (rand() < 0.3 ? glassLit : glassDark) : winMat;
         b.box(lit, 0.08, wh, ww, 0.04, wy, z, f);
         b.box(trim, 0.12, 0.1, ww + 0.2, 0.06, wy - wh / 2 - 0.05, z, f);
@@ -184,7 +189,7 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
       b.box(toonUnique({ map: tex, color: 0xffffff, raw: true }), 0.06, 0.4, W, 0.03, h - 0.55, 0, f);
     }
     // Door, with an awning over the front if it has one.
-    if (!bd.rooms && !bd.hollow) b.box(glassDark, 0.08, 2.3, 1.2, 0.04, 1.15, door, f);
+    if (!bd.rooms && !bd.hollow && !inCut(door)) b.box(glassDark, 0.08, 2.3, 1.2, 0.04, 1.15, door, f);
     if (!bd.rooms) b.box(trim, 0.14, 0.14, 1.5, 0.07, 2.37, door, f);
     if (bd.awning) {
       const [c1, c2] = bd.awning;

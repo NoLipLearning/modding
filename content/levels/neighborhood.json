@@ -8568,6 +8568,15 @@
     "motelRoom",
     "motel4"
    ]
+  },
+  {
+   "id": "station-lobby",
+   "level": "station-lobby",
+   "at": {
+    "x": 17,
+    "z": -97.5
+   },
+   "address": "Paid Leave PD, front lobby"
   }
  ],
  "routes": [
@@ -9419,6 +9428,10 @@
     15251504
    ],
    "windows": "blinds",
+   "cut": [
+    17,
+    27
+   ],
    "door": 22,
    "notes": [
     {
@@ -9879,7 +9892,7 @@
   {
    "kind": "lamp",
    "at": {
-    "x": 22,
+    "x": 25.6,
     "z": -88.75
    },
    "h": 2.75,
