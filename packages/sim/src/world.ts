@@ -120,6 +120,7 @@ function newDriver(seat: Vec3, onFoot: boolean): Driver {
     bleed: 0,
     dripAt: null,
     drips: 0,
+    bleedClock: 0,
     staggerUntil: 0,
     fledOnce: false,
     escaped: false,

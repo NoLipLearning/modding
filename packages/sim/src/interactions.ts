@@ -1,4 +1,4 @@
-import { AID_BLEED } from './bleed';
+import { AID_BLEED, aidSecondsLeft } from './bleed';
 import { dist2d } from '@ci/shared';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { noteForce } from './combat';
@@ -184,9 +184,10 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     o.cuffProg = 0;
   }
   if ((input.aid || (pressed && !canCuff(world))) && canAid(world)) {
+    const left = Math.round(aidSecondsLeft(world.driver));
     world.driver.aided = true;
     world.driver.bleed *= AID_BLEED;
-    world.events.push({ t: world.t, type: 'aid' });
+    world.events.push({ t: world.t, type: 'aid', ...(left > 0 ? { left } : {}) });
     const care = world.incident.roles.driver.startsDown || world.incident.roles.driver.slumped;
     const od = world.driver.slump === 'overdose';
     // Narcan works in a few minutes in life; a few seconds here.

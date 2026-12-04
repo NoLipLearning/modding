@@ -273,6 +273,13 @@ export function computeReview(rec: Recording): Review {
     (dShots.length || reveal?.item === 'gun' || reveal?.item === 'knife')
   )
     add('Deadly force used against an armed threat', 0);
+  // The aid clock: say plainly whether the bleeding was stopped or not.
+  const bled = main.find((e): e is Extract<SimEvent, { type: 'bledOut' }> => e.type === 'bledOut');
+  const helped = main.find((e): e is Extract<SimEvent, { type: 'aid' }> => e.type === 'aid');
+  if (bled?.after !== undefined)
+    add(`The suspect bled out after ${bled.after} seconds on the ground with no first aid`, -10);
+  else if (helped?.left !== undefined)
+    add(`First aid stopped the bleeding with ${helped.left} seconds to spare`, 0);
   if (injured && !offDown) {
     if (rec.aided) add('Medical aid rendered and EMS requested', 10);
     else if (said('ems')) add('EMS requested, but no first aid given', -5);

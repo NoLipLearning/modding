@@ -99,7 +99,8 @@ export type SimEvent =
   | E<'settled', { pos: Vec3; bleed?: number }>
   /** A drop of blood on the ground behind a wounded person on the move (`n` counts them). */
   | E<'drip', { pos: Vec3; size: number; n: number }>
-  | E<'bledOut'>
+  /** `after`: seconds on the ground before the bleeding killed them (the aid clock ran out). */
+  | E<'bledOut', { after?: number }>
   | E<'flee'>
   | E<'escaped'>
   | E<'takedown', { ok: boolean }>
@@ -141,7 +142,8 @@ export type SimEvent =
   | E<'flag', { name: string }>
   | E<'end', { reason: string }>
   | E<'camOff'>
-  | E<'aid'>
+  /** `left`: seconds that were left on the aid clock when first aid stopped the bleeding. */
+  | E<'aid', { left?: number }>
   | E<'officerHit', { hp: number; by?: 'gun' | 'knife' }>
   | E<'stab', { hit: boolean }>
   | E<'officerDown'>

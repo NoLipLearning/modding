@@ -228,6 +228,8 @@ export type Driver = {
   /** Where the last drop of the blood trail fell, and how many have fallen. */
   dripAt: { x: number; z: number } | null;
   drips: number;
+  /** The aid clock: 0 when they went down, 1 when the bleeding kills them. */
+  bleedClock: number;
   /** Reeling from a hit to the head until this time. */
   staggerUntil: number;
   fledOnce: boolean;

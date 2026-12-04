@@ -1,6 +1,17 @@
 import { describe, expect, test } from 'vitest';
 import type { SimEvent } from '@ci/shared';
-import { AID_BLEED, BLEED_PER_WOUND, damageDriver, dripSpacing, stateHash } from '../src/index';
+import {
+  AID_BLEED,
+  aidSecondsLeft,
+  bleedOutSeconds,
+  BLEED_OUT_MIN,
+  BLEED_PER_WOUND,
+  computeReview,
+  damageDriver,
+  dripSpacing,
+  stateHash,
+  toRecording,
+} from '../src/index';
 import { updateBleed } from '../src/bleed';
 import { makeWorld, run } from './helpers';
 
@@ -86,5 +97,61 @@ describe('the wound record and the blood trail', () => {
 
   test('first aid slows the bleeding', () => {
     expect(AID_BLEED).toBeLessThan(0.5);
+  });
+});
+
+describe('the aid clock', () => {
+  /** A suspect shot down (alive) with `hits` torso wounds, the officer standing over him. */
+  function downed(hits: number, seed = 6) {
+    const w = makeWorld({ seed });
+    w.driver.exitAt = 0;
+    run(w, 4);
+    w.driver.beatAt = 9999;
+    w.driver.hp = 49 + hits * w.equipment.pistol.damage.torso;
+    for (let i = 0; i < hits; i++) damageDriver(w, 'torso', { part: 1, dir: { x: 0, y: 0, z: 1 } });
+    expect(w.driver.state).toBe('down');
+    expect(w.driver.hp).toBeGreaterThan(0);
+    run(w, 3);
+    w.officer.pos = { x: w.driver.pos.x + 1, y: 0, z: w.driver.pos.z };
+    return w;
+  }
+  const bledAt = (w: ReturnType<typeof downed>) => w.events.find((e) => e.type === 'bledOut')?.t;
+
+  test('with no aid a badly wounded suspect dies in about the tuned time, sooner the more he bleeds', () => {
+    const one = downed(1);
+    const t1 = one.t;
+    run(one, bleedOutSeconds(one.driver.bleed) + 5);
+    expect(bledAt(one)! - t1).toBeGreaterThan(bleedOutSeconds(BLEED_PER_WOUND.torso) - 8);
+    expect(bledAt(one)! - t1).toBeLessThan(bleedOutSeconds(BLEED_PER_WOUND.torso) + 2);
+    const three = downed(3);
+    const t3 = three.t;
+    run(three, 120);
+    expect(bledAt(three)! - t3).toBeLessThan(bledAt(one)! - t1);
+    // Never less than the floor: there is always time to get there.
+    expect(bledAt(three)! - t3).toBeGreaterThan(BLEED_OUT_MIN - 8);
+  });
+
+  test('with first aid he does not, and the review says which happened', () => {
+    const w = downed(2);
+    run(w, 10);
+    expect(aidSecondsLeft(w.driver)).toBeGreaterThan(20);
+    run(w, 1 / 30, { aid: true });
+    expect(w.driver.aided).toBe(true);
+    const aid = w.events.find((e) => e.type === 'aid');
+    expect(aid && 'left' in aid && aid.left).toBeGreaterThan(20);
+    run(w, 200);
+    expect(bledAt(w)).toBeUndefined();
+    expect(w.driver.hp).toBeGreaterThan(0);
+    const saved = computeReview(toRecording(w))
+      .items.map((i) => i[0])
+      .join(' | ');
+    expect(saved).toMatch(/First aid stopped the bleeding with \d+ seconds to spare/);
+
+    const lost = downed(2);
+    run(lost, 200);
+    const text = computeReview(toRecording(lost))
+      .items.map((i) => i[0])
+      .join(' | ');
+    expect(text).toMatch(/bled out after \d+ seconds on the ground with no first aid/);
   });
 });

@@ -1,3 +1,4 @@
+import { bleedOutSeconds } from '../bleed';
 import { HUNCH_TURN, torsoHurt, woundPose } from './woundPose';
 import { modReachItem } from '../modifiers';
 import { clamp, damp, dist2d, lerp, wrapAngle, type Vec3 } from '@ci/shared';
@@ -420,10 +421,15 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       if (world.incident.roles.driver.startsDown && !d.aided && dist < 6 && world.rng.next() < DT * 0.08)
         driverSay(world, freshLine(world, 'agit'));
       if (d.hp > 0 && !d.aided && !emsCared(world)) {
-        d.hp -= DT * (world.incident.roles.driver.startsDown ? 0.2 : 0.8);
+        // Shot and down: the aid clock runs at the bleed rate. Found down (a fall, an overdose):
+        // the old slow slide.
+        if (d.bleed > 0) {
+          d.bleedClock += DT / bleedOutSeconds(d.bleed);
+          if (d.bleedClock >= 1) d.hp = 0;
+        } else d.hp -= DT * (world.incident.roles.driver.startsDown ? 0.2 : 0.8);
         if (d.hp <= 0 && !d.bledOut) {
           d.bledOut = true;
-          world.events.push({ t: world.t, type: 'bledOut' });
+          world.events.push({ t: world.t, type: 'bledOut', after: Math.round(d.t) });
         }
       }
       break;

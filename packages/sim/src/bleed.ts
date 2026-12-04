@@ -14,6 +14,20 @@ export const BLEED_PER_WOUND: Record<Zone, number> = { head: 1.2, torso: 1, leg:
 export const BLEED_MAX = 4;
 /** First aid leaves this much of the bleeding. */
 export const AID_BLEED = 0.2;
+/**
+ * The aid clock: how long a wounded person lasts on the ground with nobody helping, at a bleed rate
+ * of 1, and the shortest it can ever be. Forgiving on purpose: there is time to cuff and then help.
+ */
+export const BLEED_OUT_S = 110;
+export const BLEED_OUT_MIN = 40;
+/** Seconds on the ground before this bleed rate kills, with no aid. */
+export const bleedOutSeconds = (bleed: number): number =>
+  Math.max(BLEED_OUT_MIN, BLEED_OUT_S / Math.max(0.5, bleed));
+/** Seconds left on a downed person's aid clock (0 when it is not running). */
+export const aidSecondsLeft = (d: Driver): number =>
+  d.bleed > 0 && d.state === 'down' && d.hp > 0 && !d.aided
+    ? (1 - d.bleedClock) * bleedOutSeconds(d.bleed)
+    : 0;
 /** Metres between drops at a bleed rate of 1, and the closest they ever fall. */
 export const DRIP_EVERY = 1.1;
 export const DRIP_MIN = 0.35;

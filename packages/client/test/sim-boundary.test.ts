@@ -104,6 +104,7 @@ const ALLOWED = new Set([
   'raycast',
   'availableOrders',
   'canAid',
+  'aidSecondsLeft',
   'canClear',
   'commandEnabled',
   'talkFor',
