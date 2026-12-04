@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildPlan, skipAt, slowExtra, speedAt, type Freeze, type VideoPlan } from '@ci/director';
+import { buildPlan, camAt, skipAt, slowExtra, speedAt, type Freeze, type VideoPlan } from '@ci/director';
 import { callLooks, headlineFor, POSES, type Frame, type Recording, type Review } from '@ci/sim';
 import { siteLevel, type SimEvent } from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
@@ -109,6 +109,12 @@ export function createVideoPlayer(d: VideoDeps) {
   const marks: { in: number | null; out: number | null } = { in: null, out: null };
   /** Whose bodycam is on show (co-op recordings have one per officer). */
   let camIdx = 0;
+  /**
+   * Co-op: the director's cut follows the viewer's own bodycam (`ownCam`) and cuts to a partner
+   * with a better view around the big moments. Picking one bodycam by hand turns it off.
+   */
+  let autoCam = false;
+  let ownCam = 0;
   const camOf = (f: Frame): Frame['officer'] =>
     camIdx === 0 ? f.officer : (f.others?.[camIdx - 1] ?? f.officer);
   /** The patrol car's windshield cam, when the scene has a patrol car (single player only). */
@@ -166,12 +172,27 @@ export function createVideoPlayer(d: VideoDeps) {
   });
 
   function setView(id: string): void {
-    if (rec?.officers) setCamera(Number(id));
+    if (rec?.officers && id === 'auto') {
+      autoCam = true;
+      followCut();
+    } else if (rec?.officers) setCamera(Number(id));
     else if (dash && (id === 'auto' || id === 'body' || id === 'dash')) angle = id;
   }
 
-  /** Switches to another officer's bodycam (co-op recordings), keeping the place in the video. */
+  /** The viewer picks one officer's bodycam (co-op recordings) and stays on it. */
   function setCamera(i: number): void {
+    if (rec?.officers && i >= 0 && i < rec.officers.length) autoCam = false;
+    switchCam(i);
+  }
+
+  /** The director's cut: whose bodycam the plan wants right now. */
+  function followCut(): void {
+    if (!autoCam || !rec || !plan || phase !== 'play') return;
+    switchCam(camAt(plan.camCuts, rec, t, ownCam));
+  }
+
+  /** Switches to another officer's bodycam, keeping the place in the video. */
+  function switchCam(i: number): void {
     const n = rec?.officers?.length ?? 1;
     if (!rec || i < 0 || i >= n || i === camIdx) return;
     camIdx = i;
@@ -360,9 +381,14 @@ export function createVideoPlayer(d: VideoDeps) {
     const car = r.officers ? undefined : level.props.find((x) => x.id === 'patrol');
     dash = car ? { x: car.pos.x, y: car.pos.y, z: car.pos.z, yaw: car.rotY ?? 0 } : null;
     angle = 'auto';
+    ownCam = camIdx;
+    autoCam = !!r.officers && r.officers.length > 1;
     viewList = r.officers
       ? r.officers.length > 1
-        ? r.officers.map((n, i) => ({ id: String(i), label: `Bodycam ${i + 1}: ${n}` }))
+        ? [
+            { id: 'auto', label: "Director's cut" },
+            ...r.officers.map((n, i) => ({ id: String(i), label: `Bodycam ${i + 1}: ${n}` })),
+          ]
         : []
       : dash
         ? [
@@ -608,6 +634,7 @@ export function createVideoPlayer(d: VideoDeps) {
 
   function render(dt: number): void {
     if (!plan || !rec || !review) return;
+    followCut();
     const cam = d.views.camera;
     const f = frameAt(rec.frames, t);
     const orbit = phase === 'play' && !!frozen?.f.orbit;
@@ -745,7 +772,7 @@ export function createVideoPlayer(d: VideoDeps) {
       recording: exporter.active,
       canRecord: canExport(d.screen),
       views: viewList,
-      view: rec.officers ? String(camIdx) : angle,
+      view: rec.officers ? (autoCam ? 'auto' : String(camIdx)) : angle,
     });
   }
 
@@ -771,6 +798,8 @@ export function createVideoPlayer(d: VideoDeps) {
       phase,
       paused,
       cam: camIdx,
+      autoCam,
+      camCuts: plan?.camCuts ?? [],
       tools: tools.look(camIdx, t),
       cams: rec?.officers ?? [],
       highlight: plan?.highlights.find((h) => t >= h.t && t <= h.t + h.dur)?.label ?? null,

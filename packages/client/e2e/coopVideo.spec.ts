@@ -1,7 +1,7 @@
 import { expect, openGame, test } from './fixtures';
 import { armedRun } from './helpers';
 
-type Info = { cam: number; cams: string[]; phase: string };
+type Info = { cam: number; cams: string[]; phase: string; autoCam: boolean };
 const info = (page: import('@playwright/test').Page) =>
   page.evaluate(() => (window.__ci.video as unknown as () => Info)());
 
@@ -22,7 +22,9 @@ test('a co-op call: each officer graded by name, and the video switches between 
 
   await page.getByRole('button', { name: 'Watch incident video' }).click();
   await page.getByRole('button', { name: 'Next highlight' }).click(); // past the title card
-  expect(await info(page)).toMatchObject({ cam: 0, cams: ['Unit 1', 'Sam'] });
+  // It opens on the director's cut, which may show either officer; picking a bodycam stays on it.
+  expect(await info(page)).toMatchObject({ autoCam: true, cams: ['Unit 1', 'Sam'] });
+  await expect(page.locator('#bodycamSel')).toHaveValue('auto');
   await page.selectOption('#bodycamSel', '1');
   await expect.poll(async () => (await info(page)).cam).toBe(1);
   await page.evaluate(() => window.__ci.videoAdvance(1));
@@ -30,5 +32,6 @@ test('a co-op call: each officer graded by name, and the video switches between 
   // The keys switch cameras too.
   await page.keyboard.press('Digit1');
   await expect.poll(async () => (await info(page)).cam).toBe(0);
+  expect((await info(page)).autoCam).toBe(false);
   expect(errors).toEqual([]);
 });

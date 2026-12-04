@@ -1,3 +1,4 @@
+import { partnerCuts, type CamCut } from './partnerCams';
 import type { SimEvent } from '@ci/shared';
 import { headlineFor, type Recording, type Review } from '@ci/sim';
 import { buildTimeline, type Chapter, type Marker } from './timeline';
@@ -37,6 +38,8 @@ export type VideoPlan = {
   slow: [number, number][];
   /** Stretches where the director cuts to the dashcam for a wide shot (used when the scene has a patrol car). */
   dashCuts: [number, number][];
+  /** Co-op only: stretches shown from the partner with the best view (see partnerCams.ts). */
+  camCuts?: CamCut[];
   intro: { text: string; hold: number };
   freezes: Freeze[];
   voiceovers: { t: number; text: string }[];
@@ -485,6 +488,7 @@ export function buildPlan(rec: Recording, review: Review, introText: string): Vi
     highlights: hl.filter((h) => h.t <= rec.duration).sort((a, b) => a.t - b.t),
     slow,
     dashCuts: dashCuts(rec),
+    ...(rec.officers && rec.officers.length > 1 ? { camCuts: partnerCuts(rec) } : {}),
     intro: { text: introText, hold: Math.max(4, speechSecondsLong(introText)) },
     freezes,
     voiceovers: vo.filter((v) => v.t <= rec.duration).sort((a, b) => a.t - b.t),
