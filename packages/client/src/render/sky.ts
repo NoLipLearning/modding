@@ -1,0 +1,146 @@
+import * as THREE from 'three';
+import type { NightLook } from './style';
+
+/**
+ * The night sky: a gradient from a deep blue overhead to a hazy horizon with a warm band of town
+ * glow, stars, the moon with its halo, and a far-off tree line with the odd building, water tower
+ * and lit window on it. All one shader on one inside-out sphere that sits on the far plane and
+ * moves with the camera, so the town never ends in a black void. The fog uses the horizon colour,
+ * so streets fade into the haze instead of into black.
+ */
+export type SkyColors = {
+  zenith: number;
+  horizon: number;
+  /** The warm light-pollution band just above the horizon. */
+  glow: number;
+  /** The distant tree line and skyline. */
+  ridge: number;
+  moon: number;
+  /** 0-1: how many stars show (rain hides them). */
+  stars: number;
+  /** 0-2: moon disc and halo brightness. */
+  moonGain: number;
+};
+
+/** The usual night. */
+export const NIGHT_SKY: SkyColors = {
+  zenith: 0x03050f,
+  horizon: 0x131a33,
+  glow: 0x46302f,
+  ridge: 0x080b18,
+  moon: 0xdfe6ff,
+  stars: 1,
+  moonGain: 1,
+};
+
+/** The sky for a shift modifier's night (heatwave, rain, full moon). */
+export function skyFor(look: NightLook | null | undefined): SkyColors {
+  if (!look) return NIGHT_SKY;
+  const mix = (a: number, b: number, t: number) => new THREE.Color(a).lerp(new THREE.Color(b), t).getHex();
+  const rain = !!look.rain;
+  return {
+    zenith: mix(NIGHT_SKY.zenith, look.background, 0.7),
+    horizon: mix(NIGHT_SKY.horizon, look.fog, 0.75),
+    glow: mix(NIGHT_SKY.glow, look.sky, rain ? 0.2 : 0.45),
+    ridge: mix(NIGHT_SKY.ridge, look.background, 0.5),
+    moon: look.moon,
+    stars: rain ? 0 : look.moonGain > 2.5 ? 0.6 : 1,
+    moonGain: rain ? 0.15 : Math.min(2, look.moonGain / 1.6),
+  };
+}
+
+const VERT = /* glsl */ `
+varying vec3 vDir;
+void main() {
+  vDir = position;
+  vec4 p = projectionMatrix * viewMatrix * vec4(cameraPosition + position * 300.0, 1.0);
+  gl_Position = p.xyww;
+  gl_Position.z = p.w * 0.99999;
+}`;
+
+const FRAG = /* glsl */ `
+uniform vec3 uZenith, uHorizon, uGlow, uRidge, uMoon, uMoonDir;
+uniform float uStars, uMoonGain;
+varying vec3 vDir;
+float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float hash1(float x) { return fract(sin(x * 91.7) * 43758.5453); }
+float noise1(float x) {
+  float i = floor(x); float f = fract(x);
+  return mix(hash1(i), hash1(i + 1.0), f * f * (3.0 - 2.0 * f));
+}
+void main() {
+  vec3 d = normalize(vDir);
+  float h = d.y;
+  float az = atan(d.z, d.x);
+  vec3 col = mix(uHorizon, uZenith, smoothstep(0.0, 0.6, h));
+  col += uGlow * exp(-max(h, 0.0) * 9.0) * 0.9;
+  // Stars: a few cells of a 3D grid on the sphere hold one; fewer near the hazy horizon.
+  vec3 p = d * 220.0;
+  vec3 cell = floor(p);
+  float r = hash(cell);
+  if (r > 0.993 && h > 0.06) {
+    float s = smoothstep(0.32, 0.0, length(fract(p) - 0.5));
+    col += vec3(0.85, 0.9, 1.0) * s * uStars * (0.35 + 1.3 * (r - 0.993) / 0.007) * smoothstep(0.06, 0.3, h);
+  }
+  // The moon: a disc with a soft halo.
+  float md = dot(d, uMoonDir);
+  col += uMoon * uMoonGain * (smoothstep(0.99955, 0.99975, md) * 1.6 + pow(max(md, 0.0), 400.0) * 0.5 + pow(max(md, 0.0), 24.0) * 0.12);
+  // The far tree line, with blocks of buildings, a water tower and lit windows here and there.
+  float seg = floor(az * 38.0);
+  float tree = 0.022 + 0.014 * noise1(az * 9.0) + 0.008 * noise1(az * 31.0) + 0.004 * noise1(az * 97.0);
+  float b = hash1(seg + 17.0);
+  float bldg = b > 0.86 ? 0.026 + 0.034 * hash1(seg + 3.0) : 0.0;
+  float ridge = max(tree, bldg);
+  float tower = 0.0;
+  float ta = fract(az * 1.3 + 0.2);
+  if (abs(ta - 0.5) < 0.004) tower = 0.075;
+  if (abs(ta - 0.5) < 0.012 && h > 0.068 && h < 0.09) tower = 0.09;
+  ridge = max(ridge, tower);
+  if (h < ridge) {
+    vec3 rc = mix(uRidge, uHorizon, 0.25);
+    if (bldg > tree && h < bldg) {
+      vec2 w = vec2(fract(az * 38.0 * 7.0), fract(h * 160.0));
+      float lit = step(0.8, hash(vec3(floor(az * 38.0 * 7.0), floor(h * 160.0), seg)));
+      if (w.x > 0.3 && w.x < 0.7 && w.y > 0.35 && w.y < 0.7) rc += vec3(1.0, 0.75, 0.4) * lit * 0.35;
+    }
+    col = rc;
+  }
+  gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+/** The sky dome, and the colour the fog should use so the town fades into the horizon. */
+export function buildSky(
+  c: SkyColors,
+  moonPos: { x: number; y: number; z: number },
+): { mesh: THREE.Mesh; fog: THREE.Color } {
+  const col = (hex: number) => new THREE.Color(hex);
+  const moonDir = new THREE.Vector3(moonPos.x, Math.max(moonPos.y, 8), moonPos.z).normalize();
+  // Keep the moon low enough to see from the street.
+  moonDir.y = Math.min(moonDir.y, 0.42);
+  moonDir.normalize();
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: VERT,
+    fragmentShader: FRAG,
+    uniforms: {
+      uZenith: { value: col(c.zenith) },
+      uHorizon: { value: col(c.horizon) },
+      uGlow: { value: col(c.glow) },
+      uRidge: { value: col(c.ridge) },
+      uMoon: { value: col(c.moon) },
+      uMoonDir: { value: moonDir },
+      uStars: { value: c.stars },
+      uMoonGain: { value: c.moonGain },
+    },
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+  });
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), mat);
+  mesh.name = 'sky';
+  mesh.frustumCulled = false;
+  mesh.renderOrder = -1000;
+  // The haze matches the sky just above the horizon (with a little of the town glow in it).
+  const fog = col(c.horizon).lerp(col(c.glow), 0.18);
+  return { mesh, fog };
+}
