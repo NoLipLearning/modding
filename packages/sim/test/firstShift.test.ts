@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { CATALOG as cat } from './content';
-import { createShift, DOZER_LINES, rookieBot, shiftWorld, stepShift } from '../src/index';
+import { createShift, DOZER_LINES, FINALE_S, rookieBot, shiftWorld, stepShift } from '../src/index';
 
 const hood = cat.levels.neighborhood!;
 const callable = Object.values(cat.incidents).filter((i) => i.site);
@@ -40,4 +40,17 @@ describe('the guided first shift', () => {
         'traffic-stop',
       ]).toContain(second);
   });
+});
+
+describe('the first shift finale (plan K7)', () => {
+  test('the spike pursuit comes near the end, the rookie lays the strip and the runner crashes', () => {
+    const s = run(true, 11, 900);
+    const chase = s.calls.find((c) => c.pursuit);
+    expect(chase, s.calls.map((c) => c.incidentId).join(', ')).toBeTruthy();
+    expect(chase!.offeredAt).toBeGreaterThanOrEqual(900 - FINALE_S);
+    expect(s.patrol.pursuit?.outcome).toBe('spiked');
+    expect(s.dozer).toEqual(expect.arrayContaining(['spike', 'trunk']));
+    // Once a shift.
+    expect(s.calls.filter((c) => c.pursuit).length).toBe(1);
+  }, 60_000);
 });

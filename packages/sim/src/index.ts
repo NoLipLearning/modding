@@ -107,6 +107,8 @@ export * from './net';
 export {
   createShift,
   spikeCallIndex,
+  FINALE_S,
+  FINALE_AFTER,
   SPIKE_DONE,
   SPIKE_MISSED,
   SPIKE_REQUEST,
@@ -260,3 +262,4 @@ export { FLAT_MAX, FLAT_BRAKE } from './vehicle';
 export * from './pursuit';
 export * from './pursuitTries';
 export * from './officerDown';
+export * from './balance';
