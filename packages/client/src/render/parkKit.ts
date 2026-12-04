@@ -17,8 +17,9 @@ export type ParkView = {
  * list (kinds this file knows; the shop kit draws the rest). Drawn only; their collision is in
  * the level's solids.
  */
-export function buildPark(level: Level, root: THREE.Object3D): ParkView {
-  const b = new Batch();
+export function buildPark(level: Level, root: THREE.Object3D, into?: Batch): ParkView {
+  // Drawn into the caller's batch when given (it flushes), else into our own.
+  const b = into ?? new Batch();
   const extra: THREE.Object3D[] = [];
   const lit = litLevel();
   const dark = toon(0x2a2d33);
@@ -438,7 +439,7 @@ export function buildPark(level: Level, root: THREE.Object3D): ParkView {
       for (const x of [x0 - 0.04, x1 + 0.04]) b.box(glass, 0.08, 2.6, 1.0, x, 2.8, z);
   }
 
-  b.flush(root, true);
+  if (!into) b.flush(root, true);
   for (const m of extra) root.add(m);
   return {
     update(t) {

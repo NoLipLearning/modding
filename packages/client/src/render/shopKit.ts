@@ -22,8 +22,9 @@ const OUT: Record<'n' | 's' | 'e' | 'w', number> = { e: 0, n: -Math.PI / 2, w: M
  * Shopfront buildings (the `buildings` list: a dressed box with a lit sign) and one-off set pieces
  * (`landmarks`). Drawn only; a building's collision comes from the level when it is decorated.
  */
-export function buildShops(level: Level, root: THREE.Object3D): ShopView {
-  const b = new Batch();
+export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): ShopView {
+  // Drawn into the caller's batch when given (it flushes), else into our own.
+  const b = into ?? new Batch();
   const rand = seededRng(`${level.id}:shops`);
   const extra: THREE.Object3D[] = [];
   const flickers: THREE.MeshBasicMaterial[] = [];
@@ -745,7 +746,7 @@ export function buildShops(level: Level, root: THREE.Object3D): ShopView {
     }
   }
 
-  b.flush(root, true);
+  if (!into) b.flush(root, true);
   for (const m of extra) root.add(m);
   const lit = litLevel();
   return {

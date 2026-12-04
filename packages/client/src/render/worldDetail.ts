@@ -84,11 +84,17 @@ const hash = (a: number, b: number, c = 0) => {
   return s - Math.floor(s);
 };
 
-export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: number): WorldDetail {
+export function buildWorldDetail(
+  level: Level,
+  root: THREE.Object3D,
+  maxAniso: number,
+  into?: Batch,
+): WorldDetail {
   const out = new THREE.Group();
   out.name = 'worldDetail';
   root.add(out);
-  const solid = new Batch();
+  // Solid pieces join the caller's batch when given (it flushes), so shared materials draw once.
+  const solid = into ?? new Batch();
   const scatter = new Scatter();
   const decals = new Batch();
   const glows = new Batch();
@@ -602,7 +608,7 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
   }
 
   scatter.flush(out);
-  solid.flush(out, true);
+  if (!into) solid.flush(out, true);
   decals.flush(out, false);
   glows.flush(out, false);
   for (const o of out.children)

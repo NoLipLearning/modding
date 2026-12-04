@@ -23,9 +23,10 @@ const WATER = { day: 0x2f6f7a, dusk: 0x3a4660, night: 0x0e1c2a };
  * Why the town stops (render only): the harbor, the rail line, the ridge and the road-end
  * barricades. Collision for anything inside the bounds lives in the level's `solids`.
  */
-export function buildEdges(level: Level, root: THREE.Object3D): EdgeView {
+export function buildEdges(level: Level, root: THREE.Object3D, into?: Batch): EdgeView {
   const edges = level.edges ?? [];
-  const b = new Batch();
+  // Drawn into the caller's batch when given (it flushes), else into our own.
+  const b = into ?? new Batch();
   const rand = seededRng(`${level.id}:edges`);
   const lit = litLevel();
   const time = renderTime() ?? 'night';
@@ -419,7 +420,7 @@ export function buildEdges(level: Level, root: THREE.Object3D): EdgeView {
     }
   }
 
-  b.flush(root, true);
+  if (!into) b.flush(root, true);
   for (const m of extra) root.add(m);
   return {
     update(t) {
