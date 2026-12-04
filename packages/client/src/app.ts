@@ -1026,6 +1026,40 @@ export function createApp(screen: HTMLCanvasElement) {
       clipMax: (seconds: number) => (testClipMax = seconds),
       sounds: () => sampleStats(),
       perf: () => ({ avgMs: governor.avgMs, quality: shownPreset }),
+      /**
+       * Test only: what the 3D scene costs from where the camera is now (one render of the scene
+       * itself, without the bodycam pass): draw calls, triangles, lights that are on, and the average
+       * time of `frames` full frames (the bodycam pass included).
+       */
+      renderInfo: (frames = 10, at?: { x: number; y: number; z: number; yaw: number }) => {
+        const gl = renderer.gl;
+        // With `at`, a fixed camera there (yaw 0 looks toward -z), so the numbers don't depend on
+        // where the bodycam happens to be pointing.
+        const cam = at
+          ? new THREE.PerspectiveCamera().copy(views.camera as THREE.PerspectiveCamera, false)
+          : views.camera;
+        if (at) {
+          cam.position.set(at.x, at.y, at.z);
+          cam.rotation.set(0, at.yaw, 0, 'YXZ');
+          cam.updateMatrixWorld(true);
+        }
+        gl.info.autoReset = false;
+        gl.info.reset();
+        gl.render(views.scene, cam);
+        const { calls, triangles } = gl.info.render;
+        gl.info.autoReset = true;
+        let lights = 0;
+        views.scene.traverseVisible((o) => {
+          if ((o as THREE.Light).isLight && (o as THREE.Light).intensity > 0) lights++;
+        });
+        const look = { damage: 0, angVel: 0, rollShutter: 0, flash: 0, recon: false, fade: 0 };
+        renderer.render(views.scene, cam, look, 0);
+        gl.getContext().finish();
+        const t0 = performance.now();
+        for (let i = 0; i < frames; i++) renderer.render(views.scene, cam, look, 1 / 60);
+        gl.getContext().finish();
+        return { calls, triangles, lights, ms: (performance.now() - t0) / frames };
+      },
       /** Shader programs built so far: a jump mid-call means a frame stalled to compile. */
       programs: () => renderer.gl.info.programs?.length ?? 0,
       /** Test only: lays out every item model (phone, knife, bottle, wallet, cuffs...) at (x, y, z). */

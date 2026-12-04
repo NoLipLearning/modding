@@ -10,7 +10,11 @@ describe('every call can be walked', () => {
     const sites = level.sites?.length ? matchingSites(level, inc) : [undefined];
     for (const site of sites)
       test(`${inc.id}${site ? ` at ${site.id}` : ''}`, () => {
-        const w = createWorld(level, inc, { seed: 1, driverMode: 'comply', ...(site ? { site: site.id } : {}) });
+        const w = createWorld(level, inc, {
+          seed: 1,
+          driverMode: 'comply',
+          ...(site ? { site: site.id } : {}),
+        });
         expect(findPath(level, w.officer.pos, w.driver.pos), 'officer to suspect').not.toBeNull();
         const to = inc.roles.driver.fleeTo && pointAt(w, inc.roles.driver.fleeTo);
         if (to) expect(findPath(level, w.driver.pos, to), 'suspect to where he runs').not.toBeNull();

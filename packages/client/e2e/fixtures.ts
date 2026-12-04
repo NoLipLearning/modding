@@ -79,6 +79,10 @@ export type CI = {
   /** Captions showing now. */
   captions(): { who: string; text: string }[];
   perf(): { avgMs: number; quality: string | null };
+  renderInfo(
+    frames?: number,
+    at?: { x: number; y: number; z: number; yaw: number },
+  ): { calls: number; triangles: number; lights: number; ms: number };
   /** Caps a share clip's footage to this many seconds (0 = no cap). */
   clipMax(seconds: number): number;
   sounds(): { listed: number; ready: number; played: string[] };
