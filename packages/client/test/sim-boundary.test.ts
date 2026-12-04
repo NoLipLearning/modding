@@ -12,6 +12,9 @@ const SOURCES = import.meta.glob<string>('../src/**/*.ts', { query: '?raw', impo
  * call; on a co-op call, build the server's world and step it with the server's ticks).
  */
 const ALLOWED = new Set([
+  // Test only (?test=1, solo): the first-hour bot turns a world into inputs. When it is stuck it
+  // plays the friend who takes the mouse and moves the officer, so it never runs on a co-op call.
+  'rookieBot',
   // Read-only: where the suspect's hit capsules are and where shots leave from (test hooks).
   'driverSkeleton',
   // Read-only: where a suspect's body is and whose taser wires are in it, to draw the wires.
