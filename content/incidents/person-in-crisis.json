@@ -85,6 +85,14 @@
       "intents": [
         "fight"
       ]
+    },
+    {
+      "id": "boltPatdown",
+      "odds": 0.25,
+      "intents": [
+        "comply",
+        "flee"
+      ]
     }
   ],
   "beats": [

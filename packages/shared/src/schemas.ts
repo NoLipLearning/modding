@@ -184,6 +184,8 @@ export const LevelSchema = z.object({
         /** A believable street address or landmark, as dispatch says it on the radio. */
         address: z.string().optional(),
         kinds: z.array(z.string()).min(1),
+        /** The part of town it is in (a key of the level's `districts`), for flavour lines and pacing. */
+        district: z.string().optional(),
         points: z.record(z.string(), Vec3S).optional(),
         /** Which way the scene faces (a stopped car's heading); people in it start turned this way. */
         yaw: z.number().optional(),
@@ -224,8 +226,17 @@ export const LevelSchema = z.object({
         address: z.string().optional(),
         /** Site kinds for this copy instead of the placed level's own (two motel rooms, two kinds). */
         kinds: z.array(z.string()).optional(),
+        /** The part of town this copy is in. */
+        district: z.string().optional(),
       }),
     )
+    .optional(),
+  /**
+   * Parts of town, by key: a name, and radio lines dispatch may add to a call there (Elm Heights
+   * threatens to call the HOA, Birch Flats has seen worse).
+   */
+  districts: z
+    .record(z.string(), z.object({ name: z.string(), radio: z.array(z.string()).min(1) }))
     .optional(),
   /** Loops that ambient traffic drives, in its lane, point to point (patrol map). */
   routes: z.array(z.object({ id: z.string(), points: z.array(XZ).min(2), when: WHEN.optional() })).optional(),

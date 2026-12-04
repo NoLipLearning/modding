@@ -67,6 +67,14 @@
       "intents": [
         "fight"
       ]
+    },
+    {
+      "id": "pullAway",
+      "odds": 0.35,
+      "intents": [
+        "comply",
+        "flee"
+      ]
     }
   ],
   "beats": [

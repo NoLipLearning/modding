@@ -28,6 +28,8 @@ export type CallDepth = {
 };
 
 export const MOODS = ['calm', 'nervous', 'drunk', 'hostile'] as const;
+/** Calls whose whole premise is the mood (a drunk call), so a pinned mood is the point, not a gap. */
+const MOOD_IS_THE_CALL = new Set(['drunk-disorderly']);
 export const DEPTH_BAR = { endings: 3, twists: 2, moods: MOODS.length } as const;
 
 /** Every line text the call can say. Template lines ({first}) are kept as written. */
@@ -55,7 +57,10 @@ export function callEndings(inc: Incident): string[] {
   if (anyFlee) out.add('Suspect fled');
   if (anyFight && inc.reachItem.fight !== 'phone') out.add('Use of force');
   if (good.has('talked')) out.add('Talked down');
-  if (good.has('aided') || good.has('ems') || d.startsDown || d.slumped) out.add('Medical');
+  // Someone who starts out needing help can end two ways the review names apart: aid given on
+  // scene with E.M.S. on the way, or taken away by E.M.S.
+  if (d.startsDown || d.slumped) out.add('Medical aid on scene').add('Taken to hospital');
+  else if (good.has('aided') || good.has('ems')) out.add('Medical');
   if (good.has('warned')) out.add('Warning issued');
   if (good.has('ticketed')) out.add('Citation issued');
   return [...out];
@@ -75,8 +80,10 @@ export function callDepth(inc: Incident & { base?: string }): CallDepth {
   if (endings.length < DEPTH_BAR.endings)
     under.push(`${endings.length} endings (needs ${DEPTH_BAR.endings})`);
   if (twists.length < DEPTH_BAR.twists) under.push(`${twists.length} twists (needs ${DEPTH_BAR.twists})`);
-  // A story call sets its suspect's mood on purpose, so the mood rule is for ordinary calls.
-  if (!inc.case && moods.length < DEPTH_BAR.moods) under.push(`mood pinned to ${moods.join(', ')}`);
+  // A story call sets its suspect's mood on purpose, so the mood rule is for ordinary calls (and
+  // not for a call that is about the mood).
+  if (!inc.case && !MOOD_IS_THE_CALL.has(inc.id) && moods.length < DEPTH_BAR.moods)
+    under.push(`mood pinned to ${moods.join(', ')}`);
   if (repeats.length) under.push(`${repeats.length} repeated line${repeats.length > 1 ? 's' : ''}`);
   return {
     id: inc.id,

@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { callDepth } from '@ci/shared';
 import { ALL_INCIDENTS } from './content';
 
-// Places-and-calls plan, step P1: report the calls under the depth rules. Report only for now;
-// step P7 brings every call up to the bar and turns this into a failing test.
-describe('content depth (report only)', () => {
+// Places-and-calls plan: P1 reported the calls under the depth rules; P7 brought every call up to
+// the bar, so now a call under it fails the build.
+describe('content depth', () => {
   const rows = ALL_INCIDENTS.filter((i) => !i.tutorial).map((i) => callDepth(i));
 
   it('measures every call', () => {
@@ -15,13 +15,9 @@ describe('content depth (report only)', () => {
     }
   });
 
-  it('lists the calls under the bar', () => {
-    const under = rows.filter((r) => r.under.length);
-    if (under.length)
-      console.log(
-        `${under.length} of ${rows.length} calls under the depth bar:\n${under.map((r) => `  ${r.id}: ${r.under.join('; ')}`).join('\n')}`,
-      );
-    expect(under.length).toBeLessThanOrEqual(rows.length);
+  it('every call meets the depth bar', () => {
+    const under = rows.filter((r) => r.under.length).map((r) => `${r.id}: ${r.under.join('; ')}`);
+    expect(under).toEqual([]);
   });
 
   it('pins the case mood rule: a case may set its suspect mood', () => {
