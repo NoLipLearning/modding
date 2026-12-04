@@ -1098,6 +1098,9 @@ export function createApp(screen: HTMLCanvasElement) {
       },
       /** Shader programs built so far: a jump mid-call means a frame stalled to compile. */
       programs: () => renderer.gl.info.programs?.length ?? 0,
+      /** What each of those programs is for, so a test can say which one turned up late. */
+      programNames: () =>
+        (renderer.gl.info.programs ?? []).map((p) => `${p.name}|${String(p.cacheKey).slice(0, 400)}`),
       /** Test only: lays out every item model (phone, knife, bottle, wallet, cuffs...) at (x, y, z). */
       showItems: (x: number, y: number, z: number) => {
         const set = buildItemSet();

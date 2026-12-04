@@ -76,6 +76,7 @@ export type CI = {
   soundScene(): { scene: string; ambience: number; music: number; musicLoaded: boolean };
   clips(): { listed: number; ready: number };
   programs(): number;
+  programNames(): string[];
   /** Captions showing now. */
   captions(): { who: string; text: string }[];
   /** Every line the game has timed so far on this call, with the call second it started. */

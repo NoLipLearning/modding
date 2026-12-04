@@ -51,6 +51,7 @@ test('bullet impacts build no new shaders', async ({ page, errors }) => {
   });
   await page.waitForTimeout(1500);
   const before = await page.evaluate(() => window.__ci.programs());
+  const namesBefore = await page.evaluate(() => window.__ci.programNames());
   const fire = (from: [number, number], to: [number, number, number], n: number) =>
     page.evaluate(
       ([from, to, n]) => {
@@ -83,7 +84,10 @@ test('bullet impacts build no new shaders', async ({ page, errors }) => {
   await fire([-0.6, 5.6], [-3, 0, 4], 1); // the road
   await page.waitForTimeout(3000);
   const after = await page.evaluate(() => window.__ci.programs());
-  expect(after - before, `programs before ${before}, after ${after}`).toBe(0);
+  const fresh = (await page.evaluate(() => window.__ci.programNames())).filter(
+    (n) => !namesBefore.includes(n),
+  );
+  expect(after - before, `programs before ${before}, after ${after}: ${fresh.join(' ; ')}`).toBe(0);
   expect(await page.evaluate(() => window.__ci.stats().decals)).toBeGreaterThan(5);
   expect(errors).toEqual([]);
 });
