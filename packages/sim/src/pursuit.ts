@@ -2,11 +2,13 @@ import type { Vec3 } from '@ci/shared';
 import { newCar } from './vehicle';
 import { DT, type Pursuit, type Vehicle, type World } from './types';
 import { CHASE_CAST, PURSUIT_LINES, pick, runnerFor, type Cue } from './pursuitLines';
+import { crashPose, crashTargets, planCrash } from './pursuitCrash';
 import { poseAt, railOf, sAtTime, spikePoints, type Rail } from './pursuitRail';
 
 export * from './pursuitLines';
 export { RUN_SPEED, spikePoints, type SpikePoint } from './pursuitRail';
 export { pursuitYield } from './pursuitTraffic';
+export { crashTargets, IMPACT_SPEED, CRASH_CLEAR, type CrashTarget } from './pursuitCrash';
 
 /**
  * The pursuit (trunk and spikes plan, step K3). Other units are chasing a runner through town and
@@ -30,6 +32,10 @@ const RIM_BRAKE = 8;
 export const PURSUIT_S = 60;
 /** Past the spike point by this much with its tyres whole, the runner has got through (m). */
 const MISSED_AFTER = 12;
+/** Having got past, how much further it gets before it crashes on its own (m). */
+const MISSED_RUN = 45;
+/** The slowest a car on its rims rolls while there is still road (m/s). */
+const RIM_COAST = 11;
 
 function say(world: World, p: Pursuit, cue: Cue, who: number, vars: Record<string, string> = {}): void {
   const table = PURSUIT_LINES[cue];
@@ -195,21 +201,7 @@ export function updatePursuit(world: World): void {
     if (runner?.flats) {
       // Tyres gone: everything brakes. The cars behind stop short of the strip, in a line.
       p.phase = 'spiked';
-      const stripS = rs + 1.5;
-      // Each car stops a gap behind the one in front, however fast it was going.
-      let ahead = stripS - 3 + STOP_GAP;
-      p.stop = {
-        at: world.t,
-        cars: line.map((car, n) => {
-          const s0 = car.rail ?? 0;
-          const v0 = Math.max(car.speed, 0.1);
-          if (n === 0) return { s0, v0, a: RIM_BRAKE };
-          const room = Math.max(0.5, ahead - STOP_GAP - s0);
-          const a = Math.max(3, (v0 * v0) / (2 * room));
-          ahead = s0 + (v0 * v0) / (2 * a);
-          return { s0, v0, a };
-        }),
-      };
+      p.stop = brakeLine(world, line, rs + 1.5);
       world.events.push({ t: world.t, type: 'pursuit', phase: 'spiked', point: p.point });
       say(world, p, 'spiked', pick(p.seed, 9, 2));
     } else if (
@@ -221,6 +213,15 @@ export function updatePursuit(world: World): void {
       world.events.push({ t: world.t, type: 'pursuit', phase: 'missed', point: p.point });
       say(world, p, 'missed', 0);
     }
+    if (p.phase === 'missed' && runner && rs > rail.sAt + MISSED_RUN) {
+      // Past the strip and a couple of blocks on: he loses it on his own, into the next thing going.
+      const plan = planCrash(world, p, runner);
+      if (plan) {
+        p.crash = plan;
+        p.stop = brakeLine(world, line, rs + 6);
+        return;
+      }
+    }
     if (rs >= rail.total - 0.01 && line.every((c) => c.speed < 0.05)) finish(world, p, line);
     return;
   }
@@ -231,6 +232,10 @@ export function updatePursuit(world: World): void {
   line.forEach((car, n) => {
     const st = p.stop!.cars[n];
     if (!st) return;
+    if (n === 0 && (p.crashed || p.crash || p.phase === 'spiked')) {
+      if (!p.crashed && runAtWall(world, p, car, rail)) moving = true;
+      return;
+    }
     const tStop = st.v0 / st.a;
     const tt = Math.min(dt, tStop);
     const s = Math.min(rail.total, st.s0 + st.v0 * tt - 0.5 * st.a * tt * tt);
@@ -246,6 +251,64 @@ export function updatePursuit(world: World): void {
     car.pos.z -= Math.sin(car.yaw) * side;
   });
   if (!moving) finish(world, p, line);
+}
+
+/** The cars behind brake to a stop short of `upTo` metres along the road, a gap apart, in a line. */
+function brakeLine(world: World, line: Vehicle[], upTo: number): NonNullable<Pursuit['stop']> {
+  // Each car stops a gap behind the one in front, however fast it was going.
+  let ahead = upTo - 3 + STOP_GAP;
+  return {
+    at: world.t,
+    cars: line.map((car, n) => {
+      const s0 = car.rail ?? 0;
+      const v0 = Math.max(car.speed, 0.1);
+      if (n === 0) return { s0, v0, a: RIM_BRAKE };
+      const room = Math.max(0.5, ahead - STOP_GAP - s0);
+      const a = Math.max(3, (v0 * v0) / (2 * room));
+      ahead = s0 + (v0 * v0) / (2 * a);
+      return { s0, v0, a };
+    }),
+  };
+}
+
+/**
+ * The runner with nothing left to steer with: on its rims along the road until a building is in
+ * reach, then off the road and into it. Returns false once it has stopped for good.
+ */
+function runAtWall(world: World, p: Pursuit, car: Vehicle, rail: Rail): boolean {
+  if (!p.crash) {
+    p.crash = planCrash(world, p, car) ?? undefined;
+    if (!p.crash) {
+      // Nothing to hit yet: it grinds on down the road, slowing.
+      const v = Math.max(RIM_COAST, car.speed - 5 * DT);
+      const s = Math.min(rail.total, (car.rail ?? 0) + v * DT);
+      place(car, rail, s, s >= rail.total ? 0 : v);
+      return s < rail.total;
+    }
+  }
+  const pose = crashPose(p.crash, world.t - p.crash.t0);
+  car.pos.x = pose.x;
+  car.pos.z = pose.z;
+  car.yaw = pose.yaw;
+  car.speed = pose.done ? 0 : pose.speed;
+  if (!pose.done) return true;
+  p.crashed = true;
+  const target = crashTargets(world.level).find((t) => t.id === p.crash!.target)!;
+  (world.crashes ??= []).push({ target: target.id, at: { ...target.at }, yaw: car.yaw, t: world.t });
+  world.events.push({
+    t: world.t,
+    type: 'crash',
+    id: car.id,
+    target: target.id,
+    name: target.name,
+    pos: { x: target.at.x, y: 0, z: target.at.z },
+    yaw: car.yaw,
+    speed: pose.speed,
+  });
+  const lines = PURSUIT_LINES.crashed['Unit 14']!;
+  const text = (target.line ?? lines[pick(p.seed, 12, lines.length)]!).replace('{name}', target.name);
+  world.events.push({ t: world.t, type: 'radio', text, from: 'UNIT 14' });
+  return false;
 }
 
 function finish(world: World, p: Pursuit, line: Vehicle[]): void {

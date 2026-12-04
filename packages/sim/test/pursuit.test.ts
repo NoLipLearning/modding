@@ -94,6 +94,8 @@ function chase(w: World, id: string, seed: number, strip: boolean, countdown?: n
     }
     // In order, apart, never level.
     for (let k = 1; k < line.length; k++) {
+      // (Once the runner has left the road for a building, only the cars behind are still in a line.)
+      if (k === 1 && w.pursuit!.crash) continue;
       expect(line[k]!.rail!).toBeLessThan(line[k - 1]!.rail!);
       const gap = Math.hypot(line[k]!.pos.x - line[k - 1]!.pos.x, line[k]!.pos.z - line[k - 1]!.pos.z);
       // Just onto the map they are still bunched at the edge, out of sight.
@@ -133,8 +135,9 @@ describe('the pursuit', () => {
         expect(c.police).toBe(true);
         expect(c.speed).toBe(0);
       }
-      // The runner stops within 60 metres of the strip.
-      expect(Math.hypot(runner!.pos.x - p.at.x, runner!.pos.z - p.at.z)).toBeLessThan(60);
+      // The runner ends up in a building within sight of the strip.
+      expect(Math.hypot(runner!.pos.x - p.at.x, runner!.pos.z - p.at.z)).toBeLessThan(85);
+      expect(w.pursuit!.crashed).toBe(true);
       const spiked = w.events.filter((e) => e.type === 'spiked');
       expect(spiked.length).toBeGreaterThanOrEqual(1);
       for (const e of spiked) expect('id' in e && e.id).toBe('runner');
@@ -147,8 +150,10 @@ describe('the pursuit', () => {
     const r = chase(w, p.id, 3, false);
     expect(r.p.outcome).toBe('missed');
     expect(radio(w).some((l) => /past you/.test(l.text))).toBe(true);
-    const end = p.path.at(-1)!;
-    expect(Math.hypot(r.p.endedAt!.x - end.x, r.p.endedAt!.z - end.z)).toBeLessThan(3);
+    // Two blocks on he finds a building by himself, and that is where the marker goes.
+    expect(r.p.crashed).toBe(true);
+    expect(Math.hypot(r.p.endedAt!.x - p.at.x, r.p.endedAt!.z - p.at.z)).toBeGreaterThan(45);
+    expect(w.events.some((e) => e.type === 'crash')).toBe(true);
   });
 
   test('300 seeded chases: the cars behind hold their gaps, never overtake and never touch', () => {

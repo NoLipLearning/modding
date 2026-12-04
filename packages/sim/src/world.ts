@@ -689,6 +689,7 @@ export function stateHash(world: World): string {
     ...world.cars.flatMap((c) => [c.pos.x, c.pos.z, c.yaw, c.speed, c.flats ?? 0]),
     world.strips?.length ?? 0,
     world.pursuit?.phase ?? '',
+    world.crashes?.length ?? 0,
   ].map((v) => (typeof v === 'number' ? v.toFixed(4) : v));
   let h = 0x811c9dc5;
   for (const ch of parts.join('|')) {

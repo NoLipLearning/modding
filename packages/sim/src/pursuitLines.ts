@@ -24,7 +24,17 @@ export const runnerFor = (seed: number) => RUNNERS[pick(seed, 1, RUNNERS.length)
 /** The units in the chase. Unit 14 always leads; one or two of the others tag along. */
 export const CHASE_CAST = ['Unit 14', 'Unit 7', 'Unit 9', 'Unit 22'] as const;
 export type Cue =
-  'coming' | 'wait' | 'enter' | 'turn' | 'ten' | 'seven' | 'three' | 'spiked' | 'missed' | 'stopped';
+  | 'coming'
+  | 'wait'
+  | 'enter'
+  | 'turn'
+  | 'ten'
+  | 'seven'
+  | 'three'
+  | 'spiked'
+  | 'missed'
+  | 'stopped'
+  | 'crashed';
 /** What each unit says at each point of the chase ({street}, {way}, {what} are filled in). */
 export const PURSUIT_LINES: Record<Cue, Record<string, string[]>> = {
   coming: {
@@ -63,6 +73,13 @@ export const PURSUIT_LINES: Record<Cue, Record<string, string[]>> = {
     'Unit 7': ['Oh, the tyres are gone! The tyres are gone!'],
   },
   missed: { 'Unit 14': ["He's past you. He's, oh. Oh no."] },
+  crashed: {
+    'Unit 14': [
+      "He's hit {name}. Repeat, he is inside {name}.",
+      'Vehicle has stopped. {name} stopped it.',
+      'And he has parked. In {name}.',
+    ],
+  },
   stopped: {
     'Unit 14': ['Vehicle is stopped. Unit 14 stopped him. Put that in the log.'],
     'Unit 7': ['And it is all over! What a finish from Unit 7.'],

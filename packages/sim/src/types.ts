@@ -402,6 +402,8 @@ export type Frame = {
   }[];
   /** Spike strips on the road (missing when there are none). */
   strips?: { a: { x: number; z: number }; b: { x: number; z: number } }[];
+  /** Smashed fronts: where the car went in, which way it was facing, and how long ago (s). */
+  crashes?: { x: number; z: number; yaw: number; age: number }[];
   /** Pedestrians (patrol map only). */
   walkers?: { pos: Vec3; yaw: number; phase: number; down?: boolean }[];
   driver: {
@@ -491,6 +493,22 @@ export type Pursuit = {
   outcome?: 'spiked' | 'missed';
   /** Where the runner ended up. */
   endedAt?: Vec3;
+  /** The spin-out: which crash target, when it left the road, and the curve from there to the wall. */
+  crash?: {
+    target: string;
+    t0: number;
+    dur: number;
+    x0: number;
+    z0: number;
+    yaw0: number;
+    x3: number;
+    z3: number;
+    yaw3: number;
+    v0: number;
+    wob: number;
+  };
+  /** It is in the wall. */
+  crashed?: boolean;
 };
 
 /** A spike strip lying on the road, end to end. `by`: the officer who threw it; `t`: when. */
@@ -552,6 +570,8 @@ export type World = {
   strips?: Strip[];
   /** The pursuit this patrol has been asked to help stop, once there is one. */
   pursuit?: Pursuit;
+  /** Fronts a car has gone into this shift (they stay smashed until the shift ends). */
+  crashes?: { target: string; at: { x: number; z: number }; yaw: number; t: number }[];
   equipment: Equipment;
   /** Driver intent as rolled at creation. */
   intent0: Intent;

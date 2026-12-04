@@ -106,6 +106,9 @@ export function recordFrame(world: World): void {
         }
       : {}),
     ...(world.strips?.length ? { strips: world.strips.map((s) => ({ a: { ...s.a }, b: { ...s.b } })) } : {}),
+    ...(world.crashes?.length
+      ? { crashes: world.crashes.map((c) => ({ x: c.at.x, z: c.at.z, yaw: c.yaw, age: world.t - c.t })) }
+      : {}),
     ...(world.walkers.length
       ? {
           walkers: world.walkers.map((w) => ({

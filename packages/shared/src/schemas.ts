@@ -354,6 +354,22 @@ export const LevelSchema = z.object({
   spikePoints: z
     .array(z.object({ id: z.string(), name: z.string(), at: XZ, path: z.array(XZ).min(2) }))
     .optional(),
+  /**
+   * Fronts a pursued car can end up in: the point on the wall, the direction into it, how far in the
+   * nose goes (m, 1 if missing), and what Unit 14 says about it.
+   */
+  crashTargets: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        at: XZ,
+        into: XZ,
+        depth: z.number().optional(),
+        line: z.string().optional(),
+      }),
+    )
+    .optional(),
 });
 
 const Range = z.tuple([z.number(), z.number()]);
