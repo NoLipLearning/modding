@@ -1,0 +1,373 @@
+{
+ "version": 1,
+ "id": "motel-room",
+ "bounds": {
+  "minX": -9,
+  "maxX": 8,
+  "minZ": -5,
+  "maxZ": 9
+ },
+ "solids": [],
+ "colliders": [],
+ "props": [],
+ "doors": [
+  {
+   "id": "roomDoor",
+   "hinge": {
+    "x": 0,
+    "y": 0,
+    "z": 2.3
+   },
+   "width": 1,
+   "rotY": -1.570796,
+   "openAngle": 1.570796,
+   "kind": "door"
+  },
+  {
+   "id": "bathDoor",
+   "hinge": {
+    "x": 5,
+    "y": 0,
+    "z": 0.3
+   },
+   "width": 0.9,
+   "rotY": -1.570796,
+   "openAngle": 1.570796,
+   "kind": "door"
+  }
+ ],
+ "points": {
+  "playerStart": {
+   "x": -5,
+   "y": 0,
+   "z": 2.8
+  },
+  "frontStep": {
+   "x": -0.9,
+   "y": 0,
+   "z": 2.8
+  },
+  "suspectStart": {
+   "x": 6,
+   "y": 0,
+   "z": 1.9
+  },
+  "bathDoorFront": {
+   "x": 4.2,
+   "y": 0,
+   "z": 0.8
+  },
+  "victimStart": {
+   "x": 1.4,
+   "y": 0,
+   "z": 1.4
+  },
+  "sisterStart": {
+   "x": -2.2,
+   "y": 0,
+   "z": 0.6
+  },
+  "neighborStart": {
+   "x": -1.6,
+   "y": 0,
+   "z": 5.4
+  },
+  "streetExit": {
+   "x": -5,
+   "y": 0,
+   "z": -1.5
+  },
+  "hallExit": {
+   "x": -4.5,
+   "y": 0,
+   "z": 6.5
+  },
+  "backYard": {
+   "x": -5,
+   "y": 0,
+   "z": -3
+  },
+  "menuCam": {
+   "x": -3,
+   "y": 1.65,
+   "z": 2.8
+  },
+  "menuLook": {
+   "x": 4,
+   "y": 1,
+   "z": 1.5
+  }
+ },
+ "sites": [
+  {
+   "id": "motel-room",
+   "address": "Alibi Inn, Elm St",
+   "kinds": [
+    "motelRoom"
+   ]
+  }
+ ],
+ "env": {
+  "background": "#020307",
+  "fog": {
+   "color": "#05070c",
+   "density": 0.02
+  },
+  "hemi": {
+   "sky": "#1c2230",
+   "ground": "#060606",
+   "intensity": 0.35
+  },
+  "moon": {
+   "color": "#6c7fa8",
+   "intensity": 0.25,
+   "pos": {
+    "x": -30,
+    "y": 40,
+    "z": -20
+   }
+  }
+ },
+ "lights": [
+  {
+   "id": "roomLamp",
+   "kind": "point",
+   "color": "#ffd9a8",
+   "intensity": 9,
+   "range": 7,
+   "pos": {
+    "x": 1.2,
+    "y": 3.6,
+    "z": 2
+   }
+  },
+  {
+   "id": "tvGlow",
+   "kind": "point",
+   "color": "#9fc0ff",
+   "intensity": 5,
+   "range": 4,
+   "pos": {
+    "x": 3.2,
+    "y": 0.9,
+    "z": 1.3
+   }
+  },
+  {
+   "id": "bathLight",
+   "kind": "point",
+   "color": "#e6f0ff",
+   "intensity": 10,
+   "range": 5,
+   "pos": {
+    "x": 6.1,
+    "y": 2,
+    "z": 2.5
+   }
+  }
+ ],
+ "ground": "plain",
+ "interior": {
+  "height": 2.7,
+  "ceiling": true,
+  "walls": [
+   {
+    "from": {
+     "x": 0,
+     "z": 0
+    },
+    "to": {
+     "x": 0,
+     "z": 4
+    },
+    "openings": [
+     {
+      "at": 0.47,
+      "width": 1.3,
+      "kind": "window",
+      "sill": 1,
+      "top": 2.1
+     },
+     {
+      "at": 2.3,
+      "width": 1,
+      "kind": "door"
+     }
+    ],
+    "color": 14731424
+   },
+   {
+    "from": {
+     "x": 0,
+     "z": 0
+    },
+    "to": {
+     "x": 7.3,
+     "z": 0
+    },
+    "color": 14731424
+   },
+   {
+    "from": {
+     "x": 0,
+     "z": 4
+    },
+    "to": {
+     "x": 7.3,
+     "z": 4
+    },
+    "color": 14731424
+   },
+   {
+    "from": {
+     "x": 7.3,
+     "z": 0
+    },
+    "to": {
+     "x": 7.3,
+     "z": 4
+    },
+    "openings": [
+     {
+      "at": 1.6,
+      "width": 0.6,
+      "kind": "window",
+      "sill": 1.6,
+      "top": 2.1
+     }
+    ],
+    "color": 14731424
+   },
+   {
+    "from": {
+     "x": 5,
+     "z": 0
+    },
+    "to": {
+     "x": 5,
+     "z": 4
+    },
+    "openings": [
+     {
+      "at": 0.3,
+      "width": 0.9,
+      "kind": "door"
+     }
+    ],
+    "color": 13161648
+   }
+  ],
+  "floors": [
+   {
+    "area": {
+     "minX": 0,
+     "maxX": 5,
+     "minZ": 0,
+     "maxZ": 4
+    },
+    "kind": "carpet",
+    "color": "#7a3b3b"
+   },
+   {
+    "area": {
+     "minX": 5,
+     "maxX": 7.3,
+     "minZ": 0,
+     "maxZ": 4
+    },
+    "kind": "tile",
+    "color": "#d8d8cc"
+   }
+  ],
+  "rooms": [
+   {
+    "id": "room",
+    "name": "Motel room",
+    "areas": [
+     {
+      "minX": 0,
+      "maxX": 5,
+      "minZ": 0,
+      "maxZ": 4
+     }
+    ]
+   },
+   {
+    "id": "bath",
+    "name": "Bathroom",
+    "areas": [
+     {
+      "minX": 5,
+      "maxX": 7.3,
+      "minZ": 0,
+      "maxZ": 4
+     }
+    ]
+   }
+  ],
+  "furniture": [
+   {
+    "kind": "bed",
+    "pos": {
+     "x": 3.2,
+     "y": 0,
+     "z": 2.95
+    },
+    "color": "#8a3a52"
+   },
+   {
+    "kind": "dresser",
+    "pos": {
+     "x": 3.2,
+     "y": 0,
+     "z": 0.3
+    }
+   },
+   {
+    "kind": "tv",
+    "pos": {
+     "x": 3.2,
+     "y": 0.9,
+     "z": 0.3
+    }
+   },
+   {
+    "kind": "armchair",
+    "pos": {
+     "x": 1.6,
+     "y": 0,
+     "z": 3.45
+    },
+    "rotY": 3.141593,
+    "color": "#4f6a4a"
+   },
+   {
+    "kind": "bathtub",
+    "pos": {
+     "x": 6.85,
+     "y": 0,
+     "z": 3.1
+    },
+    "rotY": 1.570796
+   },
+   {
+    "kind": "toilet",
+    "pos": {
+     "x": 6.95,
+     "y": 0,
+     "z": 1.2
+    },
+    "rotY": -1.570796
+   },
+   {
+    "kind": "sink",
+    "pos": {
+     "x": 5.3,
+     "y": 0,
+     "z": 3
+    },
+    "rotY": 1.570796
+   }
+  ]
+ }
+}

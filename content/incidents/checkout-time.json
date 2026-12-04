@@ -1,0 +1,303 @@
+{
+  "id": "checkout-time",
+  "base": "barricaded-man",
+  "mission": 19,
+  "title": "Checkout time, Alibi Inn",
+  "when": ["day"],
+  "clock": "11:40:00",
+  "place": "the Alibi Inn",
+  "site": { "kind": "motel2" },
+  "lockedDoors": ["bathDoor"],
+  "briefing": {
+    "rows": [
+      { "k": "Time", "v": "11:40 · Day shift" },
+      { "k": "Location", "v": "Alibi Inn, room 2, Elm St" },
+      {
+        "k": "Caller",
+        "v": "Night manager: a guest has locked himself in the bathroom and refuses to check out"
+      },
+      {
+        "k": "History",
+        "v": "Checkout was Tuesday. It is not Tuesday. He has paid for one night, in coins."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is at the Alibi Inn already, for unrelated reasons."
+      }
+    ],
+    "caption": "Refusal to vacate · Alibi Inn, room 2 · December 4, 2026, 11:40"
+  },
+  "roles": {
+    "driver": {
+      "label": "Guest in room 2",
+      "fleeTo": "backYard",
+      "escapeRadio": "Unit 12, copy, he left room 2 in a towel and the ice bucket. Units are checking the vending machines.",
+      "look": { "top": 15132390 }
+    }
+  },
+  "intents": { "fight": 0.15, "comply": 0.6, "flee": 0.25 },
+  "twists": [
+    { "id": "stall", "odds": 0.35, "intents": ["comply", "flee", "fight"] },
+    { "id": "fakeSurrender", "odds": 0.2, "intents": ["fight"] },
+    { "id": "waistband", "odds": 0.2, "intents": ["fight", "flee"] }
+  ],
+  "reachItem": { "fight": "knife", "comply": "phone", "flee": "phone" },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, refusal to vacate at {address}. Male guest has barricaded himself in the bathroom. Checkout was Tuesday. Manager is waiting outside the room."
+    },
+    {
+      "at": 32,
+      "text": "Unit 12, manager advises he has now ordered room service. They do not have room service."
+    }
+  ],
+  "commandText": {
+    "explain": "Sir, it's the police. Checkout was Tuesday. You can leave with your things now, or leave with me. Your call.",
+    "calm": "Hey. Nobody's mad. Well, the manager's mad. Open the door and let's sort this out."
+  },
+  "lines": {
+    "agit": [
+      "I'm not leaving! I have a do not disturb sign!",
+      "This is my room. I've grown as a person in this room.",
+      "Tuesday is a social construct!",
+      "I paid for one night. I just took it slowly.",
+      "The sign says late checkout available. I'm available!",
+      "You can't evict me from a bathroom. It's the most private room there is.",
+      "I have rights! Tenant rights! Guest rights! Bath rights!",
+      "I've used every towel. Where am I supposed to go, with no towels?",
+      "There's a guy in room 3 who's been here since 2014!",
+      "I'm on the toilet. Legally that's sanctuary."
+    ],
+    "gunOut": [
+      "Over a late checkout?! Seriously?!",
+      "Okay! Okay! I'll leave a review! A good one!",
+      "Don't shoot the bathroom! It's the nicest part!"
+    ],
+    "reach": [
+      "Hold on, my key card. It's warm. Don't ask.",
+      "Let me grab my little shampoos. I'm keeping the little shampoos.",
+      "Wait, my phone. I'm filming my rights."
+    ],
+    "recording": [
+      "Film the do not disturb sign! It was on the door!",
+      "Yeah, record it. Alibi Inn, one star, police in the bathroom.",
+      "Get my good side. It's the side by the towel rail."
+    ],
+    "stall": [
+      "Give me five minutes. I'm finishing a bath. A long one.",
+      "I'll come out after the show ends. It's a marathon.",
+      "Not until someone brings me the free breakfast. There's a sign."
+    ],
+    "refuse": [
+      "You're not searching me. I'm wearing a towel.",
+      "No. Everything in my pockets came from the minibar. Which is a chair.",
+      "Search what? It's a robe. It's the hotel's robe. Is that theft? Don't answer."
+    ],
+    "yelled": [
+      "Don't yell! The walls are paper! Room 3 can hear you!",
+      "Okay! Indoor voice! Motel voice!",
+      "Shouting is a breach of quiet hours. I read the card."
+    ],
+    "calmOk": [
+      "Okay. Okay. I'm coming out. Nobody look at the tub.",
+      "Fine. I'll go. Can I keep the soap?",
+      "Alright. Thank you for not kicking the door. Everyone kicks the door."
+    ],
+    "calmMeh": [
+      "I'm calm. I'm in a bath. I'm the calmest man in the building.",
+      "Whatever. I'm relaxed. This is a spa now.",
+      "I'm calm. The water's cold, but I'm calm."
+    ],
+    "explainOk": [
+      "Leave with my things or leave with you. Okay. Things it is.",
+      "Fine. That's fair. Nobody explained it like that. They just slid notes under the door.",
+      "Alright. Can I at least finish the little shampoo?"
+    ],
+    "explainNo": [
+      "It's not Tuesday in my heart!",
+      "I'm a guest! Guests stay!",
+      "Arrest the checkout time!",
+      "Call me when it's Tuesday again!",
+      "The ice machine believes in me!"
+    ]
+  },
+  "civilians": {
+    "sister": {
+      "name": "Night manager",
+      "say": [
+        "Room 2. Checked in Monday. Checked out never.",
+        "I've slid eleven notes under the door. He slid back a breakfast order.",
+        "The door's open, I used my key. The bathroom's another story.",
+        "He's got the shower going so he can't hear me. It's been going since Wednesday.",
+        "I'm the night manager. It's noon. Think about that.",
+        "We don't ask questions here. But I'm asking this one."
+      ],
+      "look": { "skin": 12884072, "top": 4210816, "bottom": 2763828, "hair": 2104368 }
+    }
+  },
+  "objectives": {
+    "sister": { "text": "Talk to the night manager, then send her back to the office" },
+    "contact": { "text": "Talk to the guest through the bathroom door" },
+    "clear": { "text": "Clear the room", "done": { "event": "roomCleared", "count": 2 } },
+    "custody": { "text": "Get him out of the room" }
+  },
+  "triggers": {
+    "arrive": {
+      "do": [
+        {
+          "say": { "who": "officer", "text": "Unit 12, on scene at the Alibi Inn. Room 2. Checkout dispute." }
+        }
+      ]
+    },
+    "door": {
+      "do": [
+        {
+          "say": {
+            "who": "driver",
+            "text": "Housekeeping? I said no housekeeping! The sign is on the handle!"
+          }
+        },
+        { "flag": "heard" }
+      ]
+    },
+    "door2": {
+      "do": [
+        { "say": { "who": "driver", "text": "I'm not coming out! I've paid for this bathroom! Some of it!" } }
+      ]
+    },
+    "talkedOpen": {
+      "when": {
+        "all": [
+          { "near": "bathDoorFront", "radius": 2.6 },
+          {
+            "any": [
+              { "event": "cmd", "where": { "id": "calm" } },
+              { "event": "cmd", "where": { "id": "explain" } }
+            ]
+          },
+          { "not": { "event": "door", "where": { "how": "kick" } } }
+        ]
+      },
+      "do": [
+        { "say": { "who": "driver", "text": "Fine. It's unlocked. Don't look at the towels. Any of them." } },
+        { "unlock": "bathDoor" }
+      ]
+    }
+  },
+  "grading": {
+    "wording": {
+      "explained": "Explained checkout time",
+      "notExplained": "Never explained why he had to leave"
+    },
+    "goodEndings": ["cuffed", "talked"]
+  },
+  "story": {
+    "vars": {
+      "first": ["Duane", "Rodney", "Clint", "Wesley", "Barry", "Norm", "Gil", "Lonnie"],
+      "last": ["Haskett", "Pruneda", "Voss", "Kimble", "Atterbury", "Lusk", "Shoat", "Dade"],
+      "alias": ["Mister Room Two", "a guest", "Do Not Disturb"],
+      "nights": [
+        "four. Monday, Tuesday, the other one, and this one",
+        "three, but one of them was really long",
+        "since Monday. I lost count when the TV ran out of channels"
+      ]
+    },
+    "facts": [
+      {
+        "id": "nights",
+        "label": "Nights stayed",
+        "truth": "{nights}",
+        "lie": ["just the one"],
+        "lieOdds": { "fight": 0.7, "comply": 0.4, "flee": 0.8 },
+        "evidence": { "witness": "the manager says he checked in Monday and paid for one night" },
+        "callout": "The manager says you paid for one night. On Monday.",
+        "confess": ["Okay. {truth}.", "{truth}. Time flies in a motel."]
+      },
+      {
+        "id": "paid",
+        "label": "Paid",
+        "truth": "forty-nine dollars, in quarters",
+        "lie": ["the whole week, up front"],
+        "lieOdds": { "fight": 0.8, "comply": 0.5, "flee": 0.8 },
+        "evidence": {
+          "witness": "the manager says he paid forty-nine dollars in quarters",
+          "search": "a paper sleeve of quarters, two short"
+        },
+        "callout": "She says forty-nine dollars. In quarters.",
+        "confess": ["Fine. {truth}. It was a lot of quarters.", "{truth}. It took her an hour to count it."]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": ["{alias}"],
+        "lieOdds": { "fight": 0.5, "comply": 0.2, "flee": 0.7 },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "a motel key card and a license that says {first} {last}"
+        },
+        "callout": "Your license says {truth}.",
+        "confess": ["Fine. It's {truth}.", "...{truth}. Don't put it on the review."]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "nights",
+        "label": "How long?",
+        "text": "How many nights have you been here?",
+        "fact": "nights",
+        "truth": ["{claim}.", "{claim}. It's been a journey."],
+        "lie": ["{claim}.", "{claim}. Honest."],
+        "opens": ["paid"]
+      },
+      {
+        "id": "paid",
+        "label": "Paid?",
+        "text": "How much did you pay for the room?",
+        "fact": "paid",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. In spirit."]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "It's in my robe pocket. Here.",
+          "Yeah. It's a little damp.",
+          "Here. That photo was before the motel."
+        ],
+        "lie": [
+          "It's in the car. I sold the car.",
+          "Not on me. I'm in a towel.",
+          "It went down the drain. Like my week."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": ["{claim}.", "It's {claim}."],
+        "lie": ["{claim}.", "Uh... {claim}."]
+      },
+      {
+        "id": "why",
+        "label": "Why stay?",
+        "text": "Why won't you leave?",
+        "truth": [
+          "My wife changed the locks. This is the only lock I've got.",
+          "It's quiet. Apart from room 3. And the ice machine. And you.",
+          "The water pressure. You don't understand. Nobody understands."
+        ]
+      }
+    ],
+    "witnesses": {
+      "sister": ["He paid in quarters on Monday. One night.", "He's been using the ice bucket as a hat."]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 11:40 a.m., an officer responded to the Alibi Inn after a guest refused to check out of room 2. Checkout was Tuesday. The following video was captured by the officer's body-worn camera. The Alibi Inn has since introduced a checkout time."
+}

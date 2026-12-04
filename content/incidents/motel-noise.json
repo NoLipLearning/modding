@@ -1,0 +1,296 @@
+{
+  "id": "motel-noise",
+  "base": "noise-complaint",
+  "mission": 21,
+  "title": "Motel noise, Alibi Inn",
+  "when": ["night", "dusk"],
+  "clock": "23:30:00",
+  "place": "the Alibi Inn",
+  "level": "neighborhood",
+  "site": { "kind": "motelRoom" },
+  "lockedDoors": ["bathDoor"],
+  "briefing": {
+    "rows": [
+      { "k": "Time", "v": "23:30 · Night shift" },
+      { "k": "Location", "v": "Alibi Inn, Elm St" },
+      {
+        "k": "Caller",
+        "v": "Next-door guest: one man, one microphone, the same power ballad for three hours"
+      },
+      {
+        "k": "History",
+        "v": "He rented a karaoke machine from a pawn shop. It has one song. He has decided that is enough."
+      },
+      { "k": "Units", "v": "You, Unit 12. Backup Unit 14 has requested earplugs." }
+    ],
+    "caption": "Noise complaint · Alibi Inn · December 4, 2026, 23:30"
+  },
+  "roles": {
+    "driver": {
+      "label": "Karaoke guest",
+      "escapeRadio": "Unit 12, copy, he ran out of the room still holding the microphone. It is still plugged in. Units are following the cable.",
+      "look": { "top": 12597547 }
+    }
+  },
+  "intents": { "fight": 0.1, "comply": 0.65, "flee": 0.25 },
+  "twists": [
+    { "id": "stall", "odds": 0.35, "intents": ["fight", "comply", "flee"] },
+    { "id": "pullAway", "odds": 0.3, "intents": ["comply", "flee"] },
+    { "id": "boltPatdown", "odds": 0.25, "intents": ["flee"] }
+  ],
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, noise complaint at {address}. One male, one karaoke machine, one song. Caller says it is the same song. Caller has started singing along against her will."
+    },
+    {
+      "at": 34,
+      "text": "Unit 12, caller advises he has started the song again. It is the key change. She asks you to hurry."
+    }
+  ],
+  "commandText": {
+    "explain": "Sir, Paid Leave Police. The whole motel can hear you. It's half eleven. The song is over.",
+    "backup": "Unit 12, requesting backup at the Alibi Inn. It's karaoke. Bring earplugs."
+  },
+  "lines": {
+    "agit": [
+      "I'm not done! There's a key change!",
+      "It's a ballad! Ballads are long!",
+      "I'm practising for a wedding. My own. She doesn't know yet.",
+      "The bathroom has the best acoustics in the building. Ask anyone.",
+      "Three hours is a warm-up!",
+      "You can't arrest a power ballad!",
+      "I paid for the room. The room includes the walls. The walls include the sound.",
+      "Room 3 banged on the wall. In rhythm. That's a duet.",
+      "One song. One love. One microphone. It's the theme.",
+      "The pawn shop said it was a party machine. It is a one-song machine."
+    ],
+    "gunOut": [
+      "Whoa! It's karaoke! Karaoke!",
+      "Okay! Okay! I'll stop at the chorus!",
+      "That's a very harsh review of my singing!"
+    ],
+    "reach": [
+      "Hold on, the mic. The mic stays with me.",
+      "Let me get the lyrics. I know them, but the lyrics are comforting.",
+      "Wait, my phone. I'm recording a demo."
+    ],
+    "recording": [
+      "Are you filming? I'll do the high note again.",
+      "Yeah, film it. This is my audition.",
+      "Make sure you get the echo. The tub does the echo."
+    ],
+    "stall": [
+      "Let me finish the verse. It's the good verse.",
+      "One more chorus and I'm done. Two more.",
+      "I'll come out after the key change. That's respect."
+    ],
+    "refuse": [
+      "You're not searching me. It's a sequin jacket. You'll cut your hand.",
+      "No. My pockets are full of lyrics.",
+      "Don't touch the jacket. The jacket is part of the song."
+    ],
+    "yelled": [
+      "Don't shout! You'll ruin your voice!",
+      "Okay! Okay! Unplugged version!",
+      "That's not a singing voice, officer. You've got to breathe from the stomach."
+    ],
+    "calmOk": [
+      "Okay. Okay. I'll stop. It was getting late anyway.",
+      "Fine. You're right. That was the last song. It was the only song.",
+      "Alright. I'll put the mic down. Gently. It's rented."
+    ],
+    "calmMeh": [
+      "I'm calm. Singing is very calming. For me.",
+      "Whatever. I'm on a high. A high note.",
+      "I'm calm. My throat isn't, but I am."
+    ],
+    "explainOk": [
+      "The whole motel? Even the ice machine? Okay. I'll stop.",
+      "Fair. I've been singing it since the news. Okay.",
+      "Alright. Tell room 3 I'm sorry. And that I took requests."
+    ],
+    "explainNo": [
+      "The song is never over!",
+      "Half eleven is when the song gets good!",
+      "Art doesn't have quiet hours!",
+      "Arrest the key change, then!",
+      "The motel card says nothing about ballads!"
+    ]
+  },
+  "civilians": {
+    "kara": null,
+    "neighbor": {
+      "name": "Guest next door",
+      "start": "neighborStart",
+      "say": [
+        "Three hours. One song. I know the harmony now. I didn't want to.",
+        "I banged on the wall. He thanked me for the beat.",
+        "I'm here for a quiet weekend. It's in the brochure. There is no brochure.",
+        "He's in the bathroom. He says it's for the acoustics.",
+        "I've started hearing it when it stops."
+      ]
+    },
+    "mom": {
+      "name": "Night manager",
+      "say": [
+        "We rent rooms, not concert halls. Some of the rooms are concert halls now.",
+        "Nobody touch the karaoke machine. It's not ours and it's still plugged into our mains.",
+        "I'd like it noted the walls are paper. Cheap paper.",
+        "I don't ask what happens in the rooms. I'm asking now."
+      ],
+      "gag": "The night manager shows up, furious about the power bill."
+    }
+  },
+  "objectives": {
+    "victim": null,
+    "contact": { "text": "Knock and make contact with the singer" },
+    "custody": { "text": "Detain him if he won't stop singing" },
+    "clear": { "text": "Check the room", "done": { "event": "roomCleared", "count": 2 } }
+  },
+  "triggers": {
+    "arrive": {
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, on scene at the Alibi Inn. I can hear the key change from the car."
+          }
+        }
+      ]
+    },
+    "talkedOpen": {
+      "when": {
+        "all": [
+          { "near": "bathDoorFront", "radius": 2.6 },
+          {
+            "any": [
+              { "event": "cmd", "where": { "id": "calm" } },
+              { "event": "cmd", "where": { "id": "explain" } }
+            ]
+          },
+          { "not": { "event": "door", "where": { "how": "kick" } } }
+        ]
+      },
+      "do": [
+        { "say": { "who": "driver", "text": "Okay. Intermission. The door's open. Mind the cable." } },
+        { "unlock": "bathDoor" }
+      ]
+    }
+  },
+  "grading": {
+    "wording": {
+      "explained": "Explained the noise complaint",
+      "notExplained": "Never explained why you were there"
+    }
+  },
+  "story": {
+    "vars": {
+      "first": ["Terrance", "Vince", "Lloyd", "Desmond", "Royce", "Kenny", "Felix", "Morris"],
+      "last": ["Bellweather", "Crump", "Ostrander", "Pike", "Galvan", "Yates", "Moody", "Quill"],
+      "alias": ["The Voice of Elm Street", "a recording artist", "Mister Key Change"],
+      "times": [
+        "about forty times. I stopped counting at the key change",
+        "twenty-six. Twenty-seven if you count the encore",
+        "once. It's one very long performance"
+      ]
+    },
+    "facts": [
+      {
+        "id": "times",
+        "label": "Times sung",
+        "truth": "{times}",
+        "lie": ["twice, quietly"],
+        "lieOdds": { "fight": 0.7, "comply": 0.4, "flee": 0.8 },
+        "evidence": { "witness": "the guest next door says it's been the same song for three hours" },
+        "callout": "Next door says three hours. Same song.",
+        "confess": ["Okay. {truth}.", "{truth}. It's a good song."]
+      },
+      {
+        "id": "machine",
+        "label": "The machine",
+        "truth": "a pawn shop. Twelve dollars. It only plays the one song",
+        "lie": ["it came with the room"],
+        "lieOdds": { "fight": 0.8, "comply": 0.5, "flee": 0.8 },
+        "evidence": {
+          "witness": "the night manager says the motel does not have a karaoke machine",
+          "search": "a pawn shop receipt: karaoke machine, $12, sold as seen"
+        },
+        "callout": "The manager says the motel doesn't have a karaoke machine.",
+        "confess": ["Fine. {truth}.", "...{truth}. Sold as seen. Not as heard."]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": ["{alias}"],
+        "lieOdds": { "fight": 0.5, "comply": 0.2, "flee": 0.7 },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "a license in the sequin jacket says {first} {last}"
+        },
+        "callout": "Your license says {truth}.",
+        "confess": ["Fine. {truth}. It's a stage name. Backwards.", "...{truth}. Happy?"]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "times",
+        "label": "How many times?",
+        "text": "How many times have you sung that song tonight?",
+        "fact": "times",
+        "truth": ["{claim}.", "{claim}. Practice makes perfect."],
+        "lie": ["{claim}.", "{claim}. Barely audible."],
+        "opens": ["machine"]
+      },
+      {
+        "id": "machine",
+        "label": "The machine?",
+        "text": "Where did you get the karaoke machine?",
+        "fact": "machine",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. Room service."]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "Inside pocket. Mind the sequins.",
+          "Here. Sorry, it's sweaty. Singing is cardio.",
+          "Yeah. Here. I look younger in it. That was before the song."
+        ],
+        "lie": [
+          "Not on me. I travel light. Just a mic.",
+          "Left it at the pawn shop.",
+          "It's in my other jacket. Also sequins."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": ["{claim}.", "It's {claim}."],
+        "lie": ["{claim}.", "They call me... {claim}."]
+      },
+      {
+        "id": "why",
+        "label": "Why this song?",
+        "text": "Why that song, over and over?",
+        "truth": [
+          "She left me during this song. I'm getting it right this time.",
+          "It's the only one on the machine. I'm a professional. I work with what I've got.",
+          "I'm singing it at my brother's wedding. He didn't ask. That's how much it matters."
+        ]
+      }
+    ],
+    "witnesses": {
+      "neighbor": ["Three hours. The same song. He does a little scream at the key change."],
+      "mom": ["We don't own a karaoke machine. We barely own a kettle."]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 11:30 p.m., an officer responded to the Alibi Inn after guests reported one man singing one song for three hours. The following video was captured by the officer's body-worn camera. The song has not been identified, for legal reasons."
+}

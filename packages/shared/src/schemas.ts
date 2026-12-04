@@ -216,7 +216,16 @@ export const LevelSchema = z.object({
    * Expanded when the content catalog is built (see `placeBuildings`).
    */
   place: z
-    .array(z.object({ id: z.string(), level: z.string(), at: XZ, address: z.string().optional() }))
+    .array(
+      z.object({
+        id: z.string(),
+        level: z.string(),
+        at: XZ,
+        address: z.string().optional(),
+        /** Site kinds for this copy instead of the placed level's own (two motel rooms, two kinds). */
+        kinds: z.array(z.string()).optional(),
+      }),
+    )
     .optional(),
   /** Loops that ambient traffic drives, in its lane, point to point (patrol map). */
   routes: z.array(z.object({ id: z.string(), points: z.array(XZ).min(2), when: WHEN.optional() })).optional(),
@@ -295,6 +304,11 @@ export const LevelSchema = z.object({
          * shell is not a solid block and the walls you see are the interior's own.
          */
         hollow: z.boolean().optional(),
+        /**
+         * Rooms (numbered from 1, like the painted numbers) you can walk into: a placed interior fills
+         * each one, so that room has no solid block, painted door or window; the rest stay solid.
+         */
+        open: z.array(z.number().int().positive()).optional(),
         /** Where the door is along the front, as a world x (n/s fronts) or z (e/w fronts). Default: the middle. */
         door: z.number().optional(),
         notes: z
@@ -492,6 +506,8 @@ export const ActionSchema = z.union([
   z.object({ say: z.object({ who: z.enum(['dispatch', 'officer', 'driver']), text: z.string() }) }).strict(),
   z.object({ flag: z.string() }).strict(),
   z.object({ end: z.number().min(0), reason: z.string() }).strict(),
+  /** Unlocks and opens a door (by id, building prefix not needed): a door talked open. */
+  z.object({ unlock: z.string() }).strict(),
 ]);
 export type Action = z.infer<typeof ActionSchema>;
 export const ObjectiveSchema = z.object({

@@ -1,0 +1,150 @@
+{
+  "id": "room-four",
+  "base": "welfare-check",
+  "mission": 20,
+  "title": "Room 4, Alibi Inn",
+  "when": ["night", "dusk"],
+  "clock": "02:10:00",
+  "place": "the Alibi Inn",
+  "site": { "kind": "motel4" },
+  "lockedDoors": ["roomDoor"],
+  "briefing": {
+    "rows": [
+      { "k": "Time", "v": "02:10 · Night shift" },
+      { "k": "Location", "v": "Alibi Inn, room 4, Elm St" },
+      {
+        "k": "Caller",
+        "v": "Guest in room 3: tape across the door of room 4, a thud, then nothing for an hour"
+      },
+      {
+        "k": "History",
+        "v": "Room 4 was rented for 'a film shoot'. The manager did not ask what kind. That is the Alibi Inn's whole policy."
+      },
+      { "k": "Units", "v": "You, Unit 12. E.M.S. is on standby three blocks away." }
+    ],
+    "caption": "Welfare check · Alibi Inn, room 4 · December 4, 2026, 02:10"
+  },
+  "roles": {
+    "driver": {
+      "label": "Guest in room 4",
+      "seat": "victimStart",
+      "look": { "top": 9055202 }
+    }
+  },
+  "twists": [{ "id": "grandson", "odds": 0.45, "intents": ["comply"] }],
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, welfare check at {address}. Caller reports tape across the door, a loud thud, and no answer for an hour. Caller says it is probably a film shoot. Probably."
+    },
+    {
+      "at": 40,
+      "text": "Unit 12, manager advises the room was booked under the name Steven Spielbird. E.M.S. is standing by."
+    }
+  ],
+  "commandText": {
+    "explain": "Police department. Someone heard a thud and got worried. I just need to see that you're okay.",
+    "ems": "Dispatch, Unit 12, send E.M.S. to my location. Adult male down, conscious, covered in what he says is corn syrup."
+  },
+  "lines": {
+    "agit": [
+      "Cut! Cut! Who let a cop on set?",
+      "Don't touch the blood, it's continuity!",
+      "I'm fine. I'm method. The thud was method.",
+      "It's corn syrup and food colouring. Mostly corn syrup.",
+      "I slipped on my own special effects. Don't put that in the report.",
+      "This is a closed set! The tape says so!",
+      "Is the camera still rolling? Is it? Tell me it's rolling.",
+      "I've been lying here an hour. My agent hasn't called.",
+      "My back went. Not in the script. In real life.",
+      "We have a permit. We have a feeling of a permit."
+    ],
+    "gunOut": [
+      "Whoa! Whoa! It's a horror film, not a cop film!",
+      "Okay! Okay! I'm already lying down!",
+      "That's not a prop, is it? That's not a prop."
+    ],
+    "reach": [
+      "Hold on, my phone. I need to tell the director I'm alive.",
+      "Wait, the clapperboard. It's under me.",
+      "Let me get my inhaler. It's in the fake blood somewhere."
+    ],
+    "recording": [
+      "Are you filming? Get the wide. This is good stuff.",
+      "Yeah, film it. Behind the scenes. Very authentic.",
+      "Make sure you get my face. My left face."
+    ],
+    "stall": [
+      "Give me a second. I'm still in character.",
+      "I can't get up yet. The scene isn't over.",
+      "Wait for the director to yell cut. He went for ice."
+    ],
+    "yelled": [
+      "Don't shout! You'll ruin the sound!",
+      "Okay! Okay! Quiet on set!",
+      "I'm hurt, not deaf! Well. Slightly deaf. There was a thud."
+    ],
+    "calmOk": [
+      "Okay. Okay. It's my back. Can you get me some help?",
+      "Alright. Thank you. Nobody's checked on me since the slasher left.",
+      "Okay. The slasher is my roommate. He's nice. He's getting ice."
+    ],
+    "calmMeh": [
+      "I'm calm. I'm lying in a lake of syrup, but I'm calm.",
+      "Whatever. I've been in worse films.",
+      "I'm calm. I'm also stuck to the carpet."
+    ],
+    "explainOk": [
+      "Someone heard the thud? That's lovely. That's community.",
+      "Okay. I'm not okay. My back's gone. Please call someone.",
+      "That's very kind. Tell room 3 it's a horror film."
+    ],
+    "explainNo": [
+      "I'm fine! Get off my set!",
+      "It's not real! None of this is real! Except my back!",
+      "We're shooting! Come back at the premiere!",
+      "Officer, this is a closed set and a closed motel room.",
+      "Read the tape! Do not cross! It's in yellow!"
+    ]
+  },
+  "civilians": {
+    "grandson": {
+      "name": "Film student",
+      "start": "suspectStart",
+      "say": [
+        "Is he okay? Is the footage okay? In that order.",
+        "We have a permit. Ish.",
+        "The tape is from the shoot. We bought it online. It came with a badge.",
+        "I was in the bathroom doing the sound. The tub has great acoustics.",
+        "He's the lead. He's also the caterer.",
+        "It's a found-footage film. Now it's a found-cop film.",
+        "Please don't take the camera. It's my mum's."
+      ],
+      "look": { "skin": 15125927, "top": 2105376, "bottom": 2763828, "hair": 6045722 }
+    }
+  },
+  "objectives": {
+    "contact": { "text": "Knock on room 4" },
+    "resident": { "text": "Check on the guest", "done": { "near": "victimStart", "radius": 2.2 } },
+    "grandson": { "text": "Get the film student out of the way" }
+  },
+  "triggers": {
+    "knock": {
+      "do": [
+        { "say": { "who": "officer", "text": "Paid Leave Police! Welfare check! Anyone in room 4?" } },
+        { "flag": "knocked" }
+      ]
+    },
+    "noAnswer": {
+      "do": [
+        {
+          "say": { "who": "officer", "text": "No answer. Door's locked. There's tape. I'm going in anyway." }
+        }
+      ]
+    }
+  },
+  "grading": {
+    "wording": { "resolved": "Got him medical help without force" }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 2:10 a.m., an officer responded to room 4 of the Alibi Inn after a guest reported tape across the door and a thud. The tape was from a film shoot. Probably. The following video was captured by the officer's body-worn camera."
+}

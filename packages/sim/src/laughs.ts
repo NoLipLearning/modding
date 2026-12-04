@@ -17,6 +17,7 @@ const TONES: Record<string, Tone> = {
   'hedge-feud': 'loud',
   'noise-complaint': 'loud',
   'pump-dispute': 'loud',
+  'motel-noise': 'loud',
   'domestic-3b': 'dry',
   'person-in-crisis': 'dry',
   'barricaded-man': 'dry',

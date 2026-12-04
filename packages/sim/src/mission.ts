@@ -4,6 +4,7 @@ import { DT, type World } from './types';
 import { pointAt } from './points';
 import { hasMod } from './modifiers';
 import { say } from './dialogue/floor';
+import { unlockDoor } from './doors';
 
 /** Seconds the officer takes to switch the bodycam off when a call is cleared or the suspect gets away. */
 export const CAM_OFF_SECONDS = 2.4;
@@ -109,7 +110,8 @@ function runAction(world: World, a: Action): void {
   else if ('flag' in a) {
     if (!world.mission.flags.includes(a.flag)) world.mission.flags.push(a.flag);
     world.events.push({ t: world.t, type: 'flag', name: a.flag });
-  } else endMission(world, a.end, a.reason);
+  } else if ('unlock' in a) unlockDoor(world, a.unlock);
+  else endMission(world, a.end, a.reason);
 }
 
 function setObjective(world: World, i: number, status: 'done' | 'failed'): void {
