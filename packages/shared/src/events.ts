@@ -178,6 +178,10 @@ export type SimEvent =
     >
   /** The player tried something around the chase or the strips (roadblock, standing in the road...): noted once each. */
   | E<'tried', { what: 'roadblock' | 'inRoad' | 'ownStrip' | 'leftStrip' }>
+  /** An officer's health ran out: they are down and can be got back up (`officerDown` now means out for the call). */
+  | E<'officerFell'>
+  /** A downed officer is back on their feet. `by`: the officer who did it; `backup`: it was Unit 14. */
+  | E<'officerUp', { by: number; backup?: boolean }>
   /** The officer asks a story question, calls out a lie ("callout:<fact>") or asks "are you lying?" ("accuse"). */
   | E<'ask', { id: string; text: string } & Spoken>
   /**
@@ -326,6 +330,8 @@ export const SIM_EVENT_TYPES = [
   'sobriety',
   'secret',
   'trunkOpened',
+  'officerFell',
+  'officerUp',
 ] as const satisfies readonly SimEventType[];
 /** Fails to compile if an event type is missing from SIM_EVENT_TYPES. */
 export const SIM_EVENT_TYPES_COMPLETE: [Exclude<SimEventType, (typeof SIM_EVENT_TYPES)[number]>] extends [

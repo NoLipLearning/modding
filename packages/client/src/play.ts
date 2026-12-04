@@ -408,6 +408,10 @@ export function createPlay(d: PlayDeps) {
     (e.type === 'shot' && e.hit?.kind === 'civilian' ? d.views.bodyHit(e.hit) : undefined) ??
     (e.si ? (d.views.extras[e.si - 1] ?? d.views.driver) : d.views.driver);
   const camJolt = new THREE.Quaternion();
+  /** How far the camera has gone over onto the ground (0 standing, 1 lying), where it rests and how far it rolls. */
+  let fallK = 0;
+  const DOWN_CAM_Y = 0.3;
+  const DOWN_CAM_ROLL = 1.25;
   const camEuler = new THREE.Euler();
   const fwd = new THREE.Vector3();
   const up = new THREE.Vector3();
@@ -779,6 +783,13 @@ export function createPlay(d: PlayDeps) {
         }
         cam.position.set(r.pos.x, r.pos.y, r.pos.z);
         cam.quaternion.set(...r.quat);
+        // Down: the camera drops to the ground and lies on its side. You can still look around.
+        const lying = !!own.lying || (!own.alive && fallK > 0.5);
+        fallK += ((lying ? 1 : 0) - fallK) * Math.min(1, dt * 5);
+        if (fallK > 0.002) {
+          cam.position.y += (DOWN_CAM_Y - cam.position.y) * fallK;
+          cam.quaternion.multiply(camJolt.setFromEuler(camEuler.set(0, 0, DOWN_CAM_ROLL * fallK)));
+        }
         // The officer switches the bodycam off by hand at the end of a cleared / escaped call.
         const cu = camOffClock(w, n >= 2 ? w.frames[n - 2]!.t + k * DT : w.t);
         const camOff: CamOffLook | undefined = cu >= 0 ? camOffLook(cu) : undefined;
@@ -852,7 +863,11 @@ export function createPlay(d: PlayDeps) {
             flash,
             recon: false,
             drops: gore.lens,
-            fade: camOff?.black ? 1 : w.officer.alive ? 0 : Math.min(0.7, w.officer.deathT / 5),
+            fade: camOff?.black
+              ? 1
+              : w.officer.alive
+                ? 0
+                : Math.min(w.officer.down ? 0.25 : 0.7, w.officer.deathT / 5),
           },
           dt,
         );

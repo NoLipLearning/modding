@@ -102,8 +102,9 @@ describe('co-op: several officers on one call', () => {
     for (let k = 0; k < 20 * 30 && near.alive; k++) stepAll(w, idle(w));
     expect(near.alive).toBe(false);
     expect(far.alive).toBe(true);
-    const down = w.events.find((e) => e.type === 'officerDown');
+    const down = w.events.find((e) => e.type === 'officerFell');
     expect(down?.oi).toBe(1);
+    expect(near.down).toBeDefined();
     expect(w.mission.ended).toBe(false);
     // Now he turns on the one left; when they go down too, the call is lost.
     expect(focusOfficer(w)).toBe(0);
@@ -111,6 +112,12 @@ describe('co-op: several officers on one call', () => {
     far.pos = { x: w.driver.pos.x + 1, y: 0, z: w.driver.pos.z + 2 };
     for (let k = 0; k < 20 * 30 && far.alive; k++) stepAll(w, idle(w));
     expect(far.alive).toBe(false);
+    // Both on the ground with nobody to help: the call is lost once they are out (here they give up).
+    expect(w.mission.ended).toBe(false);
+    stepAll(
+      w,
+      idle(w).map((i) => ({ ...i, clear: true })),
+    );
     expect(w.mission.ended).toBe(true);
     expect(w.mission.endReason).toBe('officerDown');
   });

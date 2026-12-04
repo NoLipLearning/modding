@@ -6,7 +6,7 @@ import { eyeOf } from './player';
 import { driverSkeleton, lineOfSight, raycast, walkerIndex, type RayHit } from './raycast';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { asSuspect, suspectAt, targetSuspect } from './suspects';
-import { endMission } from './mission';
+import { officerFalls } from './officerDown';
 import { shotPush, startRagdoll } from './ragdoll/control';
 import type { Officer, World } from './types';
 import { damageCivilian } from './civilians/ai';
@@ -172,13 +172,8 @@ export function officerHit(world: World, by: 'gun' | 'knife' = 'gun'): void {
   const [d0, d1] = by === 'knife' ? KNIFE.damage : world.equipment.suspectPistol.damage;
   o.hp -= world.rng.range(d0, d1);
   world.events.push({ t: world.t, type: 'officerHit', hp: o.hp, ...(by === 'knife' ? { by } : {}), ...tag });
-  if (o.hp <= 0 && o.alive) {
-    o.alive = false;
-    world.events.push({ t: world.t, type: 'officerDown', ...tag });
-    // On a co-op call the others carry on; the call is lost only when nobody is left standing.
-    // The AI backup officer doesn't keep the call going for a player who is down.
-    if (!world.officers.some((x) => x.alive && !x.ai)) endMission(world, 5, 'officerDown');
-  }
+  // Down, not dead: a partner (or Unit 14, once) can get them back up (see `officerDown.ts`).
+  if (o.hp <= 0 && o.alive) officerFalls(world, o);
 }
 
 export function officerFire(world: World): void {

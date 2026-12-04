@@ -66,11 +66,14 @@ describe('interactions', () => {
     expect(w.events.some((e) => e.type === 'cuffed')).toBe(true);
   });
 
-  test('the officer reaching 0 hp ends the mission 5 s later', () => {
+  test('the officer reaching 0 hp goes down; giving up (or the clock) ends the mission 5 s later', () => {
     const w = driverReady('fight', 'armed');
     w.officer.hp = 1;
     w.officer.pos = { x: w.driver.pos.x + 1, y: 0, z: w.driver.pos.z - 2 };
     expect(runUntil(w, (x) => !x.officer.alive, 20)).toBe(true);
+    expect(w.officer.down).toBeDefined();
+    expect(w.mission.ended).toBe(false);
+    step(w, { ...emptyInput(w), clear: true });
     const down = w.events.find((e) => e.type === 'officerDown')!;
     expect(w.mission.ended).toBe(true);
     expect(w.mission.endAt).toBeCloseTo(down.t + 5, 5);

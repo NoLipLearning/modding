@@ -116,7 +116,7 @@ export function personnelEntries(r: Review): PersonnelEntry[] {
   if (has(r, 'Over-aggressive')) bad('Over-aggressive toward a man already giving up');
   if (has(r, 'No verbal commands')) bad('Communicated entirely through vibes');
   if (r.fled) bad('Suspect left. Officer "tried"');
-  if (r.officerDown) bad('Died on shift. Paperwork now a family matter');
+  if (r.officerDown) bad('Went down on shift and stayed down. On paid leave, naturally');
   if (r.grade === 'F' && !r.officerDown) bad('Footage selected for the training video (the "don\'t" half)');
   return out;
 }

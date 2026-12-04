@@ -159,6 +159,8 @@ function targetNameNow(w: World): string | null {
 
 /** Whether a wheel slice would do anything now (greyed out if not). */
 function commandEnabledNow(w: World, id: CommandId): boolean {
+  // On the ground you can still key the radio for help, and nothing else.
+  if (w.officer.down) return id === 'backup';
   if (!w.officer.alive) return false;
   if (id === 'search') return canSearch(w);
   if (id === 'cuff') return canCuff(w);
@@ -181,6 +183,7 @@ function smartDefaultNow(w: World): CommandId | null {
   if (t.kind === 'civilian') return t.civ.state === 'walk' ? null : 'leave';
   const d = w.driver;
   const searched = w.proc.searchedAt >= 0;
+  if (w.officer.down) return 'backup';
   if (!w.officer.alive) return null;
   switch (d.state) {
     case 'in_car':

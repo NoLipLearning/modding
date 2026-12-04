@@ -38,6 +38,7 @@ import { updateSpikes } from './spikes';
 import { updatePursuit } from './pursuit';
 import { shoveFromChase } from './pursuitTraffic';
 import { updateTries } from './pursuitTries';
+import { updateDowned } from './officerDown';
 import { createCivilians, updateCivilians } from './civilians/ai';
 import { updateDoors } from './doors';
 import { backupInput, updateBackupArrival } from './backup';
@@ -553,6 +554,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       updateSecrets(world);
     });
   });
+  updateDowned(world);
   updateTutorial(world, inputs[0]);
   updateTraffic(world);
   updatePursuit(world);
@@ -693,6 +695,7 @@ export function stateHash(world: World): string {
     world.pursuit?.phase ?? '',
     world.crashes?.length ?? 0,
     world.tries?.length ?? 0,
+    ...world.officers.map((x) => (x.down ? x.down.prog + 1 : 0)),
   ].map((v) => (typeof v === 'number' ? v.toFixed(4) : v));
   let h = 0x811c9dc5;
   for (const ch of parts.join('|')) {
