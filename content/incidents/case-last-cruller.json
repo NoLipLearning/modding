@@ -1,0 +1,331 @@
+{
+  "id": "case-last-cruller",
+  "base": "donut-heist",
+  "mission": 211,
+  "title": "The Last Cruller, Probable Cause Donuts",
+  "case": {
+    "rank": 10,
+    "slot": 11,
+    "title": "The Last Cruller",
+    "teaser": "A retired officer, a box of crullers, and thirty-one years of paid leave he says the department still owes him.",
+    "blurb": "Gary Pruitt served the Paid Leave PD for thirty-one years, nineteen of them on leave. Tonight he walked into Probable Cause Donuts, vaulted the counter and claimed the last box of crullers 'under the old pension agreement'. He knows every procedure you are about to use. He wrote half of them.",
+    "endings": [
+      {
+        "id": "pension",
+        "name": "Pension Honored",
+        "text": "You talked Gary out from behind the counter. The shop gave him the crullers. The department gave him a plaque. The plaque is also a cruller.",
+        "when": {
+          "cuffed": false,
+          "fled": false,
+          "shotsMax": 0,
+          "officerDown": false
+        }
+      },
+      {
+        "id": "booked",
+        "name": "Booked a Legend",
+        "text": "You cuffed Gary Pruitt. He corrected your cuffing technique the whole way to the car. He was right every time.",
+        "when": {
+          "cuffed": true,
+          "shotsMax": 0
+        }
+      },
+      {
+        "id": "glazedGetaway",
+        "name": "The Glazed Getaway",
+        "text": "Gary went out the back with the box. He knows every alley in this town. He mapped them, on paid leave, in 1998.",
+        "when": {
+          "fled": true
+        }
+      },
+      {
+        "id": "review",
+        "name": "Review Board",
+        "text": "It went badly, in a donut shop, with a retired cop. The review board met for six minutes and spent five of them on the crullers.",
+        "when": {}
+      }
+    ]
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "02:05 · Night shift"
+      },
+      {
+        "k": "Location",
+        "v": "Probable Cause Donuts, Main St"
+      },
+      {
+        "k": "Caller",
+        "v": "Clerk: a retired officer is behind the counter and will not give back the crullers"
+      },
+      {
+        "k": "Subject",
+        "v": "Gary Pruitt, 67. Thirty-one years of service, nineteen of them on paid leave."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is at his own retirement party."
+      }
+    ],
+    "caption": "Case file 11: The Last Cruller · Probable Cause Donuts · December 9, 2026, 02:05"
+  },
+  "roles": {
+    "driver": {
+      "label": "Gary",
+      "temper": "calm",
+      "escapeRadio": "Unit 12, copy, Gary Pruitt went out the back with the crullers. He is using the alleys. He knows the alleys."
+    }
+  },
+  "intents": {
+    "fight": 0.1,
+    "comply": 0.55,
+    "flee": 0.35
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, disturbance at {address}. A retired officer has taken the last box of crullers and says the department owes him."
+    },
+    {
+      "at": 40,
+      "text": "Unit 12, records confirm Gary Pruitt retired in 2019. His leave has not technically ended."
+    }
+  ],
+  "lines": {
+    "agit": [
+      "Thirty-one years, and they wouldn't give me one cruller.",
+      "I trained the man who trained you. Stand down.",
+      "These are evidence. I'm holding them as evidence.",
+      "I know the procedure, son. I wrote the procedure.",
+      "The pension said 'in perpetuity'. That includes crullers.",
+      "Do you know what they gave me when I retired? A pen. It didn't work."
+    ],
+    "gunOut": [
+      "You're drawing on me? Your grip's wrong.",
+      "Put that away before you hurt your career.",
+      "I've had worse pointed at me. By my wife."
+    ],
+    "reach": [
+      "Easy, I'm getting my old badge.",
+      "It's my reading glasses. I can't see the crullers without them.",
+      "Just my wallet. I'm paying for one. On principle."
+    ],
+    "recording": [
+      "Make sure the camera gets my good side. It's the side with the cruller.",
+      "I was on camera before cameras were cameras.",
+      "Tell the review board I said hello. They know me."
+    ],
+    "stall": [
+      "Let me finish this one. Then we'll talk procedure.",
+      "Give me a minute. I'm savoring.",
+      "I'll come quietly after the box is empty."
+    ],
+    "refuse": [
+      "You don't search a thirty-one-year man. It's tradition.",
+      "My pockets are full of crullers and pride.",
+      "Get a warrant. I'll sign it. I still have the stamp."
+    ],
+    "yelled": [
+      "Don't shout in a donut shop. It's practically a chapel.",
+      "I taught recruits not to yell. Look how that turned out.",
+      "Volume isn't authority, rookie."
+    ],
+    "calmOk": [
+      "Alright. Alright. You've got a good voice for this.",
+      "Okay. I'm coming around the counter. Slowly. Like the old days.",
+      "Fine. You remind me of me. That's not a compliment."
+    ],
+    "calmMeh": [
+      "I'm calm. I've been calm since 1994.",
+      "Calm is my natural state. It's the crullers that are upset.",
+      "Sure, kid."
+    ],
+    "explainOk": [
+      "The clerk called? ...She's right. I'd have called too.",
+      "You're right. A cop doesn't take the last cruller. I forgot that one.",
+      "Alright. Write it up. Spell my name right."
+    ],
+    "explainNo": [
+      "They owe me. Read the agreement. Page forty.",
+      "Nobody explains anything to me. I explain to them.",
+      "I've heard that speech. I gave that speech."
+    ]
+  },
+  "civilians": {
+    "clerk": {
+      "say": [
+        "He showed me a badge from 1988. It's laminated twice.",
+        "He says he's 'holding the crullers in trust'.",
+        "He's been very polite. He said please before vaulting the counter.",
+        "I'd let him have them, but my manager counts."
+      ]
+    },
+    "pizza": {
+      "name": "Night baker",
+      "say": [
+        "I made those crullers. He called them 'adequate'.",
+        "He knew where the back door was before I did.",
+        "He asked if we still give cops a discount. We never did."
+      ]
+    }
+  },
+  "story": {
+    "vars": {
+      "first": [
+        "Gary"
+      ],
+      "last": [
+        "Pruitt"
+      ],
+      "alias": [
+        "Officer Pruitt, retired",
+        "Badge four-oh-one",
+        "The Pension"
+      ],
+      "why": [
+        "the department promised me coffee and pastries for life, and I'm collecting"
+      ],
+      "crumbs": [
+        "Glaze on his cuffs, a box of crullers under one arm, a badge from 1988 pinned to his jacket"
+      ]
+    },
+    "facts": [
+      {
+        "id": "why",
+        "label": "Why",
+        "truth": "{why}",
+        "lie": [
+          "I'm not taking anything. I'm auditing"
+        ],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.7
+        },
+        "evidence": {
+          "near": "{crumbs}",
+          "witness": "the clerk says he claimed the crullers under an old pension agreement"
+        },
+        "callout": "The clerk says you claimed them under a pension agreement.",
+        "confess": [
+          "Fine. {truth}.",
+          "Alright. {truth}. Read page forty."
+        ]
+      },
+      {
+        "id": "weapon",
+        "label": "Badge",
+        "truth": "an old badge from 1988. It doesn't open anything anymore",
+        "lie": [
+          "my badge. It's still valid"
+        ],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.7
+        },
+        "evidence": {
+          "witness": "the clerk saw him flash a laminated badge",
+          "search": "a badge from 1988, laminated twice, and a pension letter"
+        },
+        "callout": "That badge expired when you retired, Gary.",
+        "confess": [
+          "...{truth}.",
+          "Yeah. {truth}. I keep it anyway."
+        ]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": [
+          "{alias}"
+        ],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.2,
+          "flee": 0.6
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "ID in the wallet says {first} {last}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": [
+          "Fine. It's {truth}.",
+          "{truth}. Badge four-oh-one. Retired."
+        ]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "why",
+        "label": "Why?",
+        "text": "Why the crullers, sir?",
+        "fact": "why",
+        "truth": [
+          "{claim}.",
+          "Simple. {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Write that down."
+        ],
+        "opens": [
+          "weapon"
+        ]
+      },
+      {
+        "id": "weapon",
+        "label": "What's that badge?",
+        "text": "What's that you're showing everyone?",
+        "fact": "weapon",
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Look at the lamination."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID, sir?",
+        "truth": [
+          "Here. Retired card. It still gets me into the gym.",
+          "Here you go. Careful, it's sticky."
+        ],
+        "lie": [
+          "My face is my ID in this town.",
+          "I left it in my locker. In 2019."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name, sir?",
+        "fact": "name",
+        "truth": [
+          "{claim}.",
+          "It's {claim}. You've heard of me."
+        ],
+        "lie": [
+          "{claim}.",
+          "Call me {claim}."
+        ]
+      }
+    ],
+    "witnesses": {
+      "clerk": [
+        "He came in at two, showed me a badge from 1988 and climbed over the counter.",
+        "He took the last box of crullers and said the department would cover it."
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 9th, at approximately 2:05 a.m., an officer responded to Probable Cause Donuts on Main Street, where a retired member of this department had taken possession of a box of crullers. The following video was captured by the officer's body-worn camera."
+}

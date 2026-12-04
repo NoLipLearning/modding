@@ -1,0 +1,332 @@
+{
+  "id": "case-bake-sale-cartel",
+  "base": "bake-sale",
+  "mission": 213,
+  "title": "The Bake-Sale Cartel, First Church of the Deductible",
+  "case": {
+    "rank": 11,
+    "slot": 13,
+    "title": "The Bake-Sale Cartel",
+    "teaser": "Every table on the church lawn answers to one woman. Tonight, somebody put raisins in the wrong brownies.",
+    "blurb": "Delphine Moss has run the First Church of the Deductible bake sale for twenty-two years. Every table pays her a cut. Every lemon bar is approved. Today a rival baker's brownies turned up full of raisins, and Delphine is standing over the evidence with a cake knife and an alibi made of crumble.",
+    "endings": [
+      {
+        "id": "truce",
+        "name": "A Lemon-Bar Truce",
+        "text": "You brokered peace on the church lawn. Delphine kept her table. The rival kept her brownies. The raisins were never spoken of again.",
+        "when": {
+          "cuffed": false,
+          "fled": false,
+          "shotsMax": 0,
+          "officerDown": false
+        }
+      },
+      {
+        "id": "racket",
+        "name": "Racket Busted",
+        "text": "You cuffed Delphine Moss. The bake sale has never been cheaper. Or worse.",
+        "when": {
+          "cuffed": true,
+          "shotsMax": 0
+        }
+      },
+      {
+        "id": "crumbTrail",
+        "name": "The Crumb Trail",
+        "text": "Delphine left with the cash box. Two other bake sales in the county have since reported the same prices.",
+        "when": {
+          "fled": true
+        }
+      },
+      {
+        "id": "fallout",
+        "name": "Bake Sale Fallout",
+        "text": "It went wrong on a church lawn. The congregation is praying for the officer. Mostly about the officer.",
+        "when": {}
+      }
+    ]
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "10:40 · After the early service"
+      },
+      {
+        "k": "Location",
+        "v": "First Church of the Deductible, the lawn"
+      },
+      {
+        "k": "Caller",
+        "v": "A rival baker: someone put raisins in her brownies, and she knows who"
+      },
+      {
+        "k": "Subject",
+        "v": "Delphine Moss, 74. Runs every table. Holding a cake knife."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is in line for the lemon bars."
+      }
+    ],
+    "caption": "Case file 13: The Bake-Sale Cartel · First Church of the Deductible · December 13, 2026, 10:40"
+  },
+  "roles": {
+    "driver": {
+      "label": "Delphine",
+      "temper": "calm",
+      "escapeRadio": "Unit 12, copy, Delphine Moss left the lawn with the cash box. She is believed to be heading for the next bake sale."
+    }
+  },
+  "intents": {
+    "fight": 0.15,
+    "comply": 0.5,
+    "flee": 0.35
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, disturbance at {address}. A baker reports raisins in her brownies and is naming the bake-sale organizer."
+    },
+    {
+      "at": 40,
+      "text": "Unit 12, be advised: the subject is seventy-four and has been described by two callers as 'the boss'."
+    }
+  ],
+  "lines": {
+    "agit": [
+      "Nobody sells on this lawn without my say-so.",
+      "Raisins? I would never. I respect the brownie.",
+      "Twenty-two years I've run these tables, officer.",
+      "That woman's brownies were a threat to the whole operation.",
+      "Everybody pays a little to the building fund. Everybody.",
+      "Put the cake knife down? It's for the cake."
+    ],
+    "gunOut": [
+      "At a bake sale? In front of the Lord?",
+      "Oh, sweetheart, no. Not in front of the lemon bars.",
+      "You put that away right now, young man."
+    ],
+    "reach": [
+      "I'm only reaching for the cash box. For safekeeping.",
+      "Just my reading glasses, dear.",
+      "Let me get you a lemon bar. On the house."
+    ],
+    "recording": [
+      "Make sure you get the table display. It took an hour.",
+      "The camera adds ten pounds. So do my brownies.",
+      "Smile for the building fund."
+    ],
+    "stall": [
+      "Let me cover the trays first. The flies are relentless.",
+      "One moment, I have a customer.",
+      "I'll talk once the coffee cake is sold."
+    ],
+    "refuse": [
+      "You don't search a church volunteer, dear.",
+      "My apron is private property.",
+      "The cash box belongs to the Lord. And me."
+    ],
+    "yelled": [
+      "Not so loud. Pastor's napping in the vestry.",
+      "We use our indoor voices on the lawn too, dear.",
+      "Shouting won't sell a single cookie."
+    ],
+    "calmOk": [
+      "Alright, dear. You have a kind face. Too thin, but kind.",
+      "Fine. I'll talk. Have a lemon bar while I do.",
+      "Okay. Maybe things got a little out of hand."
+    ],
+    "calmMeh": [
+      "I'm always calm, dear. That's what scares them.",
+      "Calm. Yes. Very calm.",
+      "Mm-hm."
+    ],
+    "explainOk": [
+      "The raisins... alright. It was a warning. A small one.",
+      "She undercut me by fifty cents. You don't do that here.",
+      "Fine. She can keep her table. Next to the bins."
+    ],
+    "explainNo": [
+      "I have no idea how raisins get anywhere.",
+      "This is how the sale has always worked.",
+      "You're new here. You don't understand the lawn."
+    ]
+  },
+  "civilians": {
+    "clerk": {
+      "name": "Rival baker",
+      "say": [
+        "Raisins! In my brownies! Everyone knows I don't do raisins!",
+        "She takes ten percent of every table. She calls it 'the building fund'.",
+        "She approved my brownies on Tuesday. Then this.",
+        "I've been selling here eight years and I've never been so insulted."
+      ]
+    },
+    "pizza": {
+      "name": "Choir member",
+      "say": [
+        "Nobody crosses Delphine. Not since the scone incident.",
+        "I paid her two dollars for my table. She gave me a receipt and a look.",
+        "Honestly, the raisin brownies are pretty good."
+      ]
+    }
+  },
+  "story": {
+    "vars": {
+      "first": [
+        "Delphine"
+      ],
+      "last": [
+        "Moss"
+      ],
+      "alias": [
+        "Mrs. Moss",
+        "The Treasurer",
+        "Just a volunteer"
+      ],
+      "made": [
+        "I put the raisins in. A little message, dear"
+      ],
+      "sold": [
+        "two hundred and twelve dollars, less the building fund"
+      ]
+    },
+    "facts": [
+      {
+        "id": "made",
+        "label": "The raisins",
+        "truth": "{made}",
+        "lie": [
+          "what raisins? I only bake lemon bars"
+        ],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.7
+        },
+        "evidence": {
+          "witness": "the rival baker saw her alone with the brownie tray at nine",
+          "search": "a box of raisins in her apron, opened"
+        },
+        "callout": "There's an open box of raisins in your apron, Delphine.",
+        "confess": [
+          "...{truth}.",
+          "Oh, fine. {truth}."
+        ]
+      },
+      {
+        "id": "sold",
+        "label": "The cash box",
+        "truth": "{sold}",
+        "lie": [
+          "a few dollars for the roof"
+        ],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.7
+        },
+        "evidence": {
+          "witness": "a choir member says every table pays her a cut",
+          "search": "a cash box with a ledger labelled CUTS"
+        },
+        "callout": "The ledger in that box says CUTS, Delphine.",
+        "confess": [
+          "{truth}.",
+          "Alright. {truth}. It's for the roof. Mostly."
+        ]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": [
+          "{alias}"
+        ],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.2,
+          "flee": 0.6
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "ID in the wallet says {first} {last}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": [
+          "Fine. It's {truth}.",
+          "{truth}. Treasurer. Twenty-two years."
+        ]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "made",
+        "label": "The raisins?",
+        "text": "Did you put raisins in her brownies?",
+        "fact": "made",
+        "truth": [
+          "{claim}.",
+          "Honestly, dear? {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. I'm shocked you'd ask."
+        ],
+        "opens": [
+          "sold"
+        ]
+      },
+      {
+        "id": "sold",
+        "label": "The money?",
+        "text": "What's in the cash box?",
+        "fact": "sold",
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. And some buttons."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID, ma'am?",
+        "truth": [
+          "Here, dear. Mind the frosting.",
+          "In my purse. Next to the mints."
+        ],
+        "lie": [
+          "I don't carry ID to church. God knows who I am.",
+          "Everybody on this lawn knows who I am."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name, ma'am?",
+        "fact": "name",
+        "truth": [
+          "{claim}.",
+          "{claim}. Treasurer."
+        ],
+        "lie": [
+          "{claim}.",
+          "You can call me {claim}."
+        ]
+      }
+    ],
+    "witnesses": {
+      "clerk": [
+        "She was alone with my brownie tray at nine o'clock. At nine fifteen they had raisins.",
+        "Every table pays her a cut. She keeps a ledger. It says CUTS."
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 13th, at approximately 10:40 a.m., an officer responded to a dispute at the First Church of the Deductible bake sale involving allegations of tampering and an unlicensed levy on vendors. The following video was captured by the officer's body-worn camera."
+}

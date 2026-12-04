@@ -53,12 +53,12 @@ const base = (o: Partial<Review> = {}): Review => ({
 });
 
 describe('the case board content', () => {
-  test('there are ten cases, one per slot, opened by rising ranks starting at the first', () => {
-    expect(cases.map((c) => c.case.slot)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  test('there are fourteen cases, one per slot, and every rank opens at least one', () => {
+    expect(cases.map((c) => c.case.slot)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
     expect(cases[0]!.case.rank).toBe(0);
     const ranks = cases.map((c) => c.case.rank);
     expect([...ranks].sort((a, b) => a - b)).toEqual(ranks);
-    expect(new Set(ranks).size).toBe(10);
+    expect(new Set(ranks).size).toBe(RANKS.length);
     for (const r of ranks) expect(r).toBeLessThan(RANKS.length);
   });
 
