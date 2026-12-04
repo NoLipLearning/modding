@@ -358,6 +358,16 @@ for (const call of CALLS) {
     '',
   ];
   writeFileSync(`${outDir}/${call.id}.md`, out.join('\n'));
+  // The heard lines with their times, for tools/conversation-video.ts.
+  if (args.includes('--json'))
+    writeFileSync(
+      `${outDir}/${call.id}.json`,
+      JSON.stringify(
+        r.lines
+          .filter((l) => l.heardAt !== null)
+          .map(({ who, voice, text, heardAt, endedAt }) => ({ who, voice, text, heardAt, endedAt })),
+      ),
+    );
   const { notes: _n, ...nums } = c;
   for (const [k, v] of Object.entries(nums))
     total[k] =
