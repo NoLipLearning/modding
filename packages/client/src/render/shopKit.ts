@@ -22,8 +22,9 @@ const OUT: Record<'n' | 's' | 'e' | 'w', number> = { e: 0, n: -Math.PI / 2, w: M
  * Shopfront buildings (the `buildings` list: a dressed box with a lit sign) and one-off set pieces
  * (`landmarks`). Drawn only; a building's collision comes from the level when it is decorated.
  */
-export function buildShops(level: Level, root: THREE.Object3D): ShopView {
-  const b = new Batch();
+export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): ShopView {
+  // Drawn into the caller's batch when given (it flushes), else into our own.
+  const b = into ?? new Batch();
   const rand = seededRng(`${level.id}:shops`);
   const extra: THREE.Object3D[] = [];
   const flickers: THREE.MeshBasicMaterial[] = [];
@@ -51,6 +52,9 @@ export function buildShops(level: Level, root: THREE.Object3D): ShopView {
   flagGeo.computeVertexNormals();
   const tyreGeo = new THREE.TorusGeometry(0.34, 0.13, 6, 14);
   const wavers: THREE.Object3D[] = [];
+  const rollup = toonUnique({ map: stripeTexture(0xd8742a, 0xb85a1e, 10), color: 0xffffff, raw: true });
+  const tvGlass = toonUnique({ color: 0x101a30, emissive: 0x6a9aff, emissiveIntensity: 1.4, raw: true });
+  const tape = toon(0xf2d020);
 
   /** A lit board (letters on dark), thin along local x, facing out of the frame. */
   const board = (
@@ -145,7 +149,8 @@ export function buildShops(level: Level, root: THREE.Object3D): ShopView {
             ? boards
             : glassLit;
     const door = bd.door === undefined ? 0 : along(f, bd.door, alongX);
-    for (let fl = 0; fl < floors; fl++) {
+    if (bd.rooms) rooms(bd, f, W, h, trim);
+    for (let fl = bd.rooms ? 1 : 0; fl < floors; fl++) {
       const ground = fl === 0;
       const ww = ground ? 2.6 : 1.3;
       const wh = ground ? 1.9 : 1.2;
@@ -170,8 +175,8 @@ export function buildShops(level: Level, root: THREE.Object3D): ShopView {
       b.box(toonUnique({ map: tex, color: 0xffffff, raw: true }), 0.06, 0.4, W, 0.03, h - 0.55, 0, f);
     }
     // Door, with an awning over the front if it has one.
-    b.box(glassDark, 0.08, 2.3, 1.2, 0.04, 1.15, door, f);
-    b.box(trim, 0.14, 0.14, 1.5, 0.07, 2.37, door, f);
+    if (!bd.rooms) b.box(glassDark, 0.08, 2.3, 1.2, 0.04, 1.15, door, f);
+    if (!bd.rooms) b.box(trim, 0.14, 0.14, 1.5, 0.07, 2.37, door, f);
     if (bd.awning) {
       const [c1, c2] = bd.awning;
       const can = toonUnique({ map: stripeTexture(c1, c2, 14), color: 0xffffff, raw: true });
@@ -210,6 +215,44 @@ export function buildShops(level: Level, root: THREE.Object3D): ShopView {
       const z = along(wf, n.at, c === 'n' || c === 's');
       if (n.paint !== undefined) paint(n.text, n.paint, n.w, n.h, wf, n.y, z);
       else board(n.text, n.glow ?? 0xf0e8d0, n.w, n.h, wf, 0.1, n.y, z, n.flicker);
+    }
+  }
+
+  /** A row of rooms along the front: motel doors with a window and a number, or storage roll-ups. */
+  function rooms(bd: Building, f: Frame, W: number, h: number, trim: THREE.Material) {
+    const n = bd.rooms!;
+    const rw = W / n;
+    for (let i = 0; i < n; i++) {
+      const zc = -W / 2 + (i + 0.5) * rw;
+      if (bd.rollups) {
+        b.box(rollup, 0.1, Math.min(2.4, h - 0.4), rw - 0.6, 0.05, Math.min(2.4, h - 0.4) / 2, zc, f);
+        b.box(trim, 0.14, 0.12, rw - 0.4, 0.07, Math.min(2.4, h - 0.4) + 0.06, zc, f);
+        continue;
+      }
+      const dz = zc - rw * 0.2;
+      const wz = zc + rw * 0.22;
+      b.box(toon(0x6a4a3a), 0.08, 2.1, 0.95, 0.04, 1.05, dz, f);
+      b.box(trim, 0.12, 0.1, 1.15, 0.06, 2.15, dz, f);
+      b.box(
+        bd.tv === i + 1 ? tvGlass : rand() < 0.4 ? glassLit : glassDark,
+        0.08,
+        1.0,
+        1.3,
+        0.04,
+        1.55,
+        wz,
+        f,
+      );
+      paint(String(i + 1), 0xf0e0b0, 0.36, 0.3, f, 2.4, dz);
+      if (bd.taped === i + 1)
+        for (const r of [0.5, -0.5])
+          b.add(tape, new THREE.BoxGeometry(0.03, 0.12, 1.3), 0.11, 1.2, dz, { frame: f, rx: r });
+    }
+    if (bd.walkway) {
+      // A covered walkway: a flat roof on posts along the doors.
+      b.box(trim, 2.4, 0.16, W, 1.2, h - 0.35, 0, f);
+      for (let i = 0; i <= n; i++)
+        b.box(steel, 0.12, h - 0.43, 0.12, 2.2, (h - 0.43) / 2, -W / 2 + i * rw, f);
     }
   }
 
@@ -423,17 +466,211 @@ export function buildShops(level: Level, root: THREE.Object3D): ShopView {
       }
       case 'trailer': {
         // A site office: a long white box on blocks with a door, steps and two windows.
-        b.box(toon(0xe8e6de), 2.6, 2.5, 8, 0, 1.65, 0, f);
+        b.box(toon(lm.color ?? 0xe8e6de), 2.6, 2.5, 8, 0, 1.65, 0, f);
         for (const z of [-3, 3]) b.box(footing, 0.5, 0.4, 0.5, 0, 0.2, z, f);
         b.box(glassLit, 0.06, 0.9, 1.4, 1.31, 1.9, -2, f);
         b.box(glassLit, 0.06, 0.9, 1.4, 1.31, 1.9, 2.2, f);
         b.box(toon(0x5a5048), 0.06, 1.9, 0.9, 1.31, 1.4, 0.2, f);
         b.box(toon(0x6a6a6a), 0.9, 0.2, 1.1, 1.75, 0.3, 0.2, f);
+        if (lm.color !== undefined) {
+          // A mobile home: a dark skirt hiding the blocks and a stripe down both long sides.
+          b.box(toon(0x4a4640), 2.5, 0.42, 7.9, 0, 0.21, 0, f);
+          b.box(toon(0x8a4a3a), 2.64, 0.18, 8.02, 0, 1.15, 0, f);
+        }
         break;
       }
       case 'tyres':
         for (let i = 0; i < 5; i++)
           b.add(dark, tyreGeo, (i % 2) * 0.1, 0.13 + i * 0.26, 0, { frame: f, rx: Math.PI / 2 });
+        break;
+      case 'pool': {
+        // An empty pool from `at` to `to`: a tiled rim, pale walls and a darker deep end, no water.
+        const to = lm.to ?? at;
+        const x0 = Math.min(at.x, to.x);
+        const x1 = Math.max(at.x, to.x);
+        const z0 = Math.min(at.z, to.z);
+        const z1 = Math.max(at.z, to.z);
+        const cx = (x0 + x1) / 2;
+        const cz = (z0 + z1) / 2;
+        const tile = toon(0xe8ecea);
+        b.add(
+          toon(0x8cc8d8),
+          new THREE.BoxGeometry(x1 - x0 - 0.6, 0.04, (z1 - z0) / 2),
+          cx,
+          0.03,
+          z0 + (z1 - z0) * 0.75,
+        );
+        b.add(
+          toon(0x4a8aa0),
+          new THREE.BoxGeometry(x1 - x0 - 0.6, 0.04, (z1 - z0) / 2 - 0.6),
+          cx,
+          0.03,
+          z0 + (z1 - z0) * 0.25 + 0.3,
+        );
+        for (const [w, d, x, z] of [
+          [x1 - x0, 0.3, cx, z0 + 0.15],
+          [x1 - x0, 0.3, cx, z1 - 0.15],
+          [0.3, z1 - z0, x0 + 0.15, cz],
+          [0.3, z1 - z0, x1 - 0.15, cz],
+        ] as const)
+          b.add(tile, new THREE.BoxGeometry(w, 0.3, d), x, 0.15, z);
+        // A shopping trolley and a rubber duck in the deep end.
+        b.add(steel, new THREE.BoxGeometry(0.6, 0.55, 0.9), cx + 1.2, 0.42, z0 + 1.6, { rz: 0.5 });
+        b.add(
+          toonUnique({ color: 0xffd020, emissive: 0x403000, emissiveIntensity: 0.3 }),
+          new THREE.SphereGeometry(0.16, 8, 6),
+          cx - 1.4,
+          0.18,
+          z0 + 1.4,
+        );
+        break;
+      }
+      case 'vending': {
+        // A glowing drinks machine (or an ice machine with `text: 'ICE'`).
+        const ice = lm.text === 'ICE';
+        b.box(toon(ice ? 0xd8dde2 : 0xb02424), 0.9, 1.9, 1.0, 0, 0.95, 0, f);
+        b.box(
+          toonUnique({
+            color: 0x202830,
+            emissive: ice ? 0xa8d8ff : 0xffe8c0,
+            emissiveIntensity: 1.6,
+            raw: true,
+          }),
+          0.04,
+          ice ? 0.5 : 1.2,
+          0.7,
+          0.46,
+          ice ? 1.5 : 1.15,
+          0,
+          f,
+        );
+        break;
+      }
+      case 'pylon': {
+        // A tall roadside sign on one pole: the name, and a second line under it.
+        const h = lm.h ?? 10;
+        b.add(steel, new THREE.CylinderGeometry(0.14, 0.18, h, 8), 0, h / 2, 0, { frame: f });
+        const [top, sub] = (lm.text ?? '').split('\n');
+        board(top ?? '', lm.color ?? 0xff4040, 4.2, 1.5, f, 0.2, h - 0.6, 0);
+        if (sub) board(sub, 0xffd060, 4.0, 0.6, f, 0.2, h - 1.8, 0);
+        break;
+      }
+      case 'hut':
+        b.box(toon(lm.color ?? 0xb8bcc2), 2.2, 2.4, 2.2, 0, 1.2, 0, f);
+        b.box(glassLit, 0.06, 0.8, 1.2, 1.11, 1.6, 0, f);
+        break;
+      // --- Yard pieces -------------------------------------------------------------------------
+      case 'sofa': {
+        const c = toon(lm.color ?? 0x6a5a3a);
+        b.box(c, 0.9, 0.45, 2.0, 0, 0.3, 0, f);
+        b.box(c, 0.25, 0.85, 2.0, -0.35, 0.5, 0, f);
+        for (const z of [-0.9, 0.9]) b.box(c, 0.9, 0.6, 0.22, 0, 0.4, z, f);
+        break;
+      }
+      case 'dish':
+        b.add(
+          toon(0xd8d8d4, { side: THREE.DoubleSide }),
+          new THREE.SphereGeometry(0.45, 10, 6, 0, Math.PI * 2, 0, 0.9),
+          0,
+          lm.h ?? 3.2,
+          0,
+          {
+            frame: f,
+            rz: -1.1,
+          },
+        );
+        b.box(steel, 0.06, 0.6, 0.06, -0.15, (lm.h ?? 3.2) - 0.2, 0, f);
+        break;
+      case 'kiddiepool':
+        b.add(toon(0x4ab0e0), new THREE.CylinderGeometry(1.0, 1.0, 0.25, 14), 0, 0.12, 0, { frame: f });
+        b.add(toon(0x9ad8f0), new THREE.CylinderGeometry(0.88, 0.88, 0.02, 14), 0, 0.25, 0, { frame: f });
+        break;
+      case 'grill':
+        b.add(
+          dark,
+          new THREE.SphereGeometry(0.32, 10, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2),
+          0,
+          0.85,
+          0,
+          { frame: f },
+        );
+        for (const z of [-0.2, 0.2]) b.box(steel, 0.04, 0.85, 0.04, 0, 0.42, z, f);
+        break;
+      case 'chair': {
+        const c = toon(lm.color ?? 0x3a7ad0);
+        b.box(c, 0.5, 0.05, 0.5, 0, 0.42, 0, f);
+        b.box(c, 0.05, 0.55, 0.5, -0.25, 0.68, 0, f, 0);
+        for (const [x, z] of [
+          [0.22, 0.22],
+          [0.22, -0.22],
+          [-0.22, 0.22],
+          [-0.22, -0.22],
+        ] as const)
+          b.box(steel, 0.03, 0.42, 0.03, x, 0.21, z, f);
+        break;
+      }
+      case 'washline': {
+        const to = lm.to ?? at;
+        for (const p of [at, to])
+          b.add(steel, new THREE.CylinderGeometry(0.04, 0.05, 1.9, 6), p.x, 0.95, p.z);
+        const n = 5;
+        const ry = Math.atan2(to.x - at.x, to.z - at.z);
+        for (let i = 1; i < n; i++) {
+          const u = i / n;
+          b.add(
+            toon([0xf0f0f0, 0xd04040, 0x4060c0, 0xe0c040][i % 4]!),
+            new THREE.BoxGeometry(0.03, 0.6, 0.5),
+            at.x + (to.x - at.x) * u,
+            1.5,
+            at.z + (to.z - at.z) * u,
+            { ry },
+          );
+        }
+        break;
+      }
+      case 'flamingo': {
+        const pink = toon(0xf06aa0);
+        b.add(pink, new THREE.SphereGeometry(0.2, 8, 6), 0, 0.75, 0, { frame: f });
+        b.add(pink, new THREE.CylinderGeometry(0.03, 0.04, 0.4, 5), 0.15, 1.0, 0, { frame: f, rz: -0.3 });
+        b.add(pink, new THREE.SphereGeometry(0.08, 6, 5), 0.22, 1.22, 0, { frame: f });
+        b.add(steel, new THREE.CylinderGeometry(0.01, 0.01, 0.6, 4), 0, 0.3, 0, { frame: f });
+        break;
+      }
+      case 'postbox':
+        b.box(toon(lm.color ?? 0x2a2a30), 0.45, 0.35, 0.25, 0, 1.05, 0, f);
+        b.box(toon(0x6a5a48), 0.08, 0.9, 0.08, 0, 0.45, 0, f);
+        break;
+      case 'carport': {
+        // A flat roof on posts from `at` to `to` (opposite corners).
+        const to = lm.to ?? at;
+        const x0 = Math.min(at.x, to.x);
+        const x1 = Math.max(at.x, to.x);
+        const z0 = Math.min(at.z, to.z);
+        const z1 = Math.max(at.z, to.z);
+        const h = lm.h ?? 2.6;
+        b.add(
+          toon(lm.color ?? 0x8a9098),
+          new THREE.BoxGeometry(x1 - x0, 0.12, z1 - z0),
+          (x0 + x1) / 2,
+          h,
+          (z0 + z1) / 2,
+        );
+        for (const x of [x0 + 0.15, x1 - 0.15])
+          for (
+            let z = z0 + 0.15;
+            z <= z1 - 0.1;
+            z += Math.max(2, (z1 - z0 - 0.3) / Math.max(1, Math.round((z1 - z0) / 5.2)))
+          )
+            b.add(steel, new THREE.BoxGeometry(0.12, h, 0.12), x, h / 2, z);
+        break;
+      }
+      case 'hoop':
+        b.box(steel, 0.12, 3.05, 0.12, 0, 1.52, 0, f);
+        b.box(toon(0xf0f0f0), 0.06, 1.05, 1.8, 0.25, 3.3, 0, f);
+        b.add(toon(0xe0602a), new THREE.TorusGeometry(0.23, 0.02, 5, 12), 0.55, 3.05, 0, {
+          frame: f,
+          rx: Math.PI / 2,
+        });
         break;
       case 'pallets':
         for (let i = 0; i < 4; i++)
@@ -509,7 +746,7 @@ export function buildShops(level: Level, root: THREE.Object3D): ShopView {
     }
   }
 
-  b.flush(root, true);
+  if (!into) b.flush(root, true);
   for (const m of extra) root.add(m);
   const lit = litLevel();
   return {
@@ -519,6 +756,7 @@ export function buildShops(level: Level, root: THREE.Object3D): ShopView {
         const on = Math.sin(t * 11 + i * 3) + Math.sin(t * 29 + i) > -0.6;
         m.color.setScalar(on ? 1 : 0.12);
       });
+      tvGlass.emissiveIntensity = (0.9 + Math.sin(t * 9) * 0.4 + Math.sin(t * 23) * 0.3) * lit;
       wavers.forEach((seg, i) => {
         seg.rotation.z = Math.sin(t * 2.3 - i * 0.7) * 0.18 * (1 + i * 0.25);
         seg.rotation.x = Math.sin(t * 1.7 - i * 0.9) * 0.12;

@@ -59,8 +59,22 @@ export function buildGround(level: Level, root: THREE.Object3D): void {
     const hw = (prm.w ?? 8) / 2;
     const hd = (prm.d ?? 8) / 2;
     const { x, z } = h.pos;
+    // Work in the house's own space (front is +x), then turn each rectangle into the world. Houses
+    // only turn in quarter turns, so a rectangle stays a rectangle.
+    const c = Math.round(Math.cos(h.rotY ?? 0));
+    const s = Math.round(Math.sin(h.rotY ?? 0));
+    const world = (r: Rect): Rect => {
+      const xs = [r.minX * c + r.minZ * s, r.maxX * c + r.maxZ * s];
+      const zs = [-r.minX * s + r.minZ * c, -r.maxX * s + r.maxZ * c];
+      return {
+        minX: x + Math.min(...xs),
+        maxX: x + Math.max(...xs),
+        minZ: z + Math.min(...zs),
+        maxZ: z + Math.max(...zs),
+      };
+    };
     // The lawn: the yard around the house, trimmed back from roads and pavements.
-    const yard: Rect = { minX: x - hw - 4, maxX: x + hw + 7, minZ: z - hd - 4, maxZ: z + hd + 4 };
+    const yard: Rect = world({ minX: -hw - 4, maxX: hw + 7, minZ: -hd - 4, maxZ: hd + 4 });
     for (const a of [...roads, ...paved]) {
       if (!overlaps(a, yard)) continue;
       // Trim the side the road is on.
@@ -73,18 +87,16 @@ export function buildGround(level: Level, root: THREE.Object3D): void {
     }
     flat(lawns[Math.floor(rand() * lawns.length)]!, yard, 0.0);
     // Driveway and door path run out of the front (+x) toward the nearest pavement that way.
-    const fx = x + hw;
-    let end = fx + 6;
-    for (let t = fx + 1; t < fx + 30; t += 0.5)
-      if (
-        onPaved({ minX: t, maxX: t + 0.5, minZ: z + 1.9, maxZ: z + 4.5 }) ||
-        onRoad({ minX: t, maxX: t + 0.5, minZ: z + 1.9, maxZ: z + 4.5 })
-      ) {
+    let end = hw + 6;
+    for (let t = hw + 1; t < hw + 30; t += 0.5) {
+      const r = world({ minX: t, maxX: t + 0.5, minZ: 1.9, maxZ: 4.5 });
+      if (onPaved(r) || onRoad(r)) {
         end = t;
         break;
       }
-    flat(drive, { minX: fx, maxX: end, minZ: z + 1.9, maxZ: z + 4.5 }, 0.003);
-    flat(drive, { minX: fx, maxX: Math.min(end, fx + 30), minZ: z - 1.6, maxZ: z - 0.4 }, 0.003);
+    }
+    flat(drive, world({ minX: hw, maxX: end, minZ: 1.9, maxZ: 4.5 }), 0.003);
+    flat(drive, world({ minX: hw, maxX: Math.min(end, hw + 30), minZ: -1.6, maxZ: -0.4 }), 0.003);
   }
 
   // --- Junctions: crosswalks and stop lines ----------------------------------------------------

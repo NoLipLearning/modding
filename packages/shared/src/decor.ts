@@ -97,6 +97,12 @@ export function decorateLevel(input: Level): Level {
     for (const k of keep) if (Math.hypot(x - k.x, z - k.z) < k.r + Math.max(hx, hz)) return false;
     return true;
   };
+  /** Is a square footprint (half size `h`) at (x, z) clear of every road? */
+  const offRoad = (x: number, z: number, h: number) =>
+    roads.every((r) => {
+      const a = r.area;
+      return !(x + h > a.minX - 0.1 && x - h < a.maxX + 0.1 && z + h > a.minZ - 0.1 && z - h < a.maxZ + 0.1);
+    });
   const put = (
     type: string,
     x: number,
@@ -176,8 +182,9 @@ export function decorateLevel(input: Level): Level {
         const pair = rand() < 0.5;
         const c = BIN_COLORS[Math.floor(rand() * BIN_COLORS.length)]!;
         put('bin', p.x, p.z, toRoad, { x: 0.36, y: 0.5, z: 0.36 }, { color: c });
-        if (pair) {
-          const off = alongZ ? { x: 0, z: 0.8 } : { x: 0.8, z: 0 };
+        const off = alongZ ? { x: 0, z: 0.8 } : { x: 0.8, z: 0 };
+        // The recycling bin sits beside the first: only where that spot is off the road too.
+        if (pair && offRoad(p.x + off.x, p.z + off.z, 0.36)) {
           put(
             'bin',
             p.x + off.x,
@@ -249,6 +256,8 @@ export function decorateLevel(input: Level): Level {
   // --- Yards: hedges or low fences, driveway cars, planters and a bike ---------------------------
   let cars = 0;
   for (const h of houses) {
+    // A house turned to face its street gets its yard from the level file instead.
+    if (h.rotY) continue;
     const prm = (h.params ?? {}) as { w?: number; d?: number };
     const hw = prm.w ?? 8;
     const hd = prm.d ?? 8;

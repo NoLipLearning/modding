@@ -30,7 +30,14 @@ describe('slumped driver', () => {
     const sites = new Set<string>();
     for (let seed = 1; seed <= 12; seed++)
       sites.add(createWorld(hood, slumped, { seed, driverMode: 'comply', twists: 'none' }).site!.id);
-    expect([...sites].sort()).toEqual(['birch-ave', 'main-st-north', 'main-st-south']);
+    expect([...sites].sort()).toEqual([
+      'birch-ave',
+      'elm-harbor',
+      'elm-motel',
+      'main-st-north',
+      'main-st-south',
+      'pine-court',
+    ]);
   });
 
   test('an overdose does not wake; first aid and an E.M.S. call get him help', () => {

@@ -66,6 +66,8 @@ export const SurfaceS = z.enum(['grass', 'road', 'gravel', 'concrete', 'wood', '
 export type Surface = z.infer<typeof SurfaceS>;
 
 const XZ = z.object({ x: z.number(), z: z.number() });
+/** Times of day a street-life piece runs at (any time when left out). */
+const WHEN = z.array(z.enum(['day', 'dusk', 'night']));
 /**
  * A gap in a wall, `at` metres from the wall's `from` end. Doors and gaps leave the wall open up
  * to `top`; windows keep it closed to walking but let sight and bullets through between `sill` and `top`.
@@ -217,9 +219,33 @@ export const LevelSchema = z.object({
     .array(z.object({ id: z.string(), level: z.string(), at: XZ, address: z.string().optional() }))
     .optional(),
   /** Loops that ambient traffic drives, in its lane, point to point (patrol map). */
-  routes: z.array(z.object({ id: z.string(), points: z.array(XZ).min(2) })).optional(),
+  routes: z.array(z.object({ id: z.string(), points: z.array(XZ).min(2), when: WHEN.optional() })).optional(),
   /** Loops that pedestrians walk, along the sidewalks (patrol map). */
-  walks: z.array(z.object({ id: z.string(), points: z.array(XZ).min(2) })).optional(),
+  walks: z.array(z.object({ id: z.string(), points: z.array(XZ).min(2), when: WHEN.optional() })).optional(),
+  /**
+   * Spots on a walk where a passer-by stops for `secs` [min, max] seconds (a bus stop, a shop
+   * window). `pose` names the look for the client; `when` limits it to times of day.
+   */
+  waits: z
+    .array(
+      z.object({ at: XZ, secs: z.tuple([z.number(), z.number()]), pose: z.string(), when: WHEN.optional() }),
+    )
+    .optional(),
+  /**
+   * Ambient sound zones (client only): within `r` metres of `at` the named loops play, one set by
+   * day and one by night. Loop names are the ones the client synthesises (hum, crickets, water...).
+   */
+  sounds: z
+    .array(
+      z.object({
+        id: z.string(),
+        at: XZ,
+        r: z.number(),
+        day: z.array(z.string()),
+        night: z.array(z.string()),
+      }),
+    )
+    .optional(),
   /**
    * Painted ground, drawn only (no collision): parking bays in rows along the `facing` edge, a
    * plaza's paving, a yard. Houses get their own lawn, driveway and path without one.
@@ -256,6 +282,14 @@ export const LevelSchema = z.object({
         band: z.tuple([z.number(), z.number()]).optional(),
         parapet: z.enum(['flat', 'stepped', 'false']).optional(),
         windows: z.enum(['lit', 'dark', 'blinds', 'boarded']).optional(),
+        /** Split the front into this many rooms, each with its own door (motel) or roll-up door. */
+        rooms: z.number().int().positive().optional(),
+        rollups: z.boolean().optional(),
+        /** Room numbers (from 1): the one with a flickering TV, and the one with tape across the door. */
+        tv: z.number().optional(),
+        taped: z.number().optional(),
+        /** A covered walkway on posts along the front. */
+        walkway: z.boolean().optional(),
         /** Where the door is along the front, as a world x (n/s fronts) or z (e/w fronts). Default: the middle. */
         door: z.number().optional(),
         notes: z

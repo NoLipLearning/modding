@@ -166,7 +166,9 @@ function rolePoint(w: Pick<World, 'level' | 'site'>, name: string | undefined, f
 
 /** Sites in this level that fit the incident's kind, in file order. */
 export function matchingSites(level: Level, incident: Incident): Site[] {
-  return (level.sites ?? []).filter((s) => s.kinds.includes(incident.site.kind));
+  const fits = (level.sites ?? []).filter((s) => s.kinds.includes(incident.site.kind));
+  // A story call is written for one place: it keeps the first site of its kind (the original).
+  return incident.case ? fits.slice(0, 1) : fits;
 }
 
 /**
