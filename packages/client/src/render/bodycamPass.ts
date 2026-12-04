@@ -1,11 +1,12 @@
 import * as THREE from 'three';
+import { renderTime } from './timeOfDay';
 import { OUTLINE_HEX } from './style';
 
 const QUAD_VS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 
 /** Chest-camera look: fisheye, chromatic edges, bloom, laggy exposure, compression smear, grain, vignette. */
 const POST_FS = /* glsl */ `
-uniform sampler2D tScene,tDepth;uniform vec2 uRes,uTexel;uniform float uNear,uFar,uOutline;uniform vec3 uOutlineCol;uniform float uTime,uExposure,uDistort,uBlock,uRoll,uDamage,uGrain,uFlash,uRecon,uFade,uBloom;
+uniform sampler2D tScene,tDepth;uniform vec2 uRes,uTexel;uniform float uNear,uFar,uOutline;uniform vec3 uOutlineCol;uniform float uTime,uExposure,uDistort,uBlock,uRoll,uDamage,uGrain,uFlash,uRecon,uFade,uBloom,uBloomCut;
 varying vec2 vUv;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec2 barrel(vec2 uv,float k){vec2 p=uv-.5;float a=uRes.x/uRes.y;p.x*=a;float r2=dot(p,p);p*=(1.+k*r2)/(1.+k*.5);p.x/=a;return p+.5;}
@@ -31,7 +32,7 @@ void main(){
   float k=uDistort;
   vec2 uG=barrel(uv,k);
   vec3 c=vec3(S(barrel(uv,k*1.035)).r,S(uG).g,S(barrel(uv,k*.965)).b);
-  vec3 b1=texture2D(tScene,uG,3.5).rgb;vec3 b2=texture2D(tScene,uG,5.5).rgb;float l1=dot(b1,vec3(.299,.587,.114)),l2=dot(b2,vec3(.299,.587,.114));vec3 bl=b1*(max(l1-.5,0.)/max(l1,1e-3))*.4+b2*(max(l2-.32,0.)/max(l2,1e-3))*.55;
+  vec3 b1=texture2D(tScene,uG,3.5).rgb;vec3 b2=texture2D(tScene,uG,5.5).rgb;float l1=dot(b1,vec3(.299,.587,.114)),l2=dot(b2,vec3(.299,.587,.114));vec3 bl=b1*(max(l1-.5-uBloomCut,0.)/max(l1,1e-3))*.4+b2*(max(l2-.32-uBloomCut,0.)/max(l2,1e-3))*.55;
   c+=bl*uBloom;
   c*=uExposure*(1.+uFlash*2.5);
   c=aces(c);
@@ -113,6 +114,7 @@ export function createBodycamPass(
       uRecon: { value: 0 },
       uFade: { value: 0 },
       uBloom: { value: 1 },
+      uBloomCut: { value: 0 },
     },
     vertexShader: QUAD_VS,
     fragmentShader: POST_FS,
@@ -165,7 +167,10 @@ export function createBodycamPass(
       u.uFlash!.value = p.flash;
       u.uRecon!.value = p.recon ? 1 : 0;
       u.uDistort!.value = p.recon ? 0 : 0.42 * (p.fx ?? 1);
-      u.uGrain!.value = p.recon ? 0.03 : 0.09;
+      // The grade is tuned for night; by day the sensor is less noisy and only real highlights bloom.
+      const time = renderTime();
+      u.uGrain!.value = p.recon ? 0.03 : time === 'day' ? 0.05 : time === 'dusk' ? 0.07 : 0.09;
+      u.uBloomCut!.value = time === 'day' ? 0.45 : time === 'dusk' ? 0.15 : 0;
       u.uFade!.value = p.fade;
       u.uBloom!.value = bloom ? 1 : 0;
     },

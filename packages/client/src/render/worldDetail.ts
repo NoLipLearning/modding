@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { litLevel } from './timeOfDay';
 import { setFlat, toon, toonUnique } from './style';
 import { Batch, type Frame } from './batch';
 import { addHouse } from './houseKit';
@@ -581,12 +582,13 @@ export function buildWorldDetail(level: Level, root: THREE.Object3D, maxAniso: n
     if (o instanceof THREE.Mesh && o.material instanceof THREE.MeshBasicMaterial) o.renderOrder = 2;
   void maxAniso;
 
+  const lit = litLevel();
   return {
     update(t) {
-      const on = Math.sin(t * 31) * Math.sin(t * 7.3) > -0.25 ? 1 : 0.08;
+      const on = (Math.sin(t * 31) * Math.sin(t * 7.3) > -0.25 ? 1 : 0.08) * lit;
       for (const m of flickerMats)
         m.emissiveIntensity =
-          m.emissive.b > 0.8 ? 1.2 + Math.sin(t * 7) * 0.6 + Math.sin(t * 23) * 0.4 : 5 * on;
+          m.emissive.b > 0.8 ? (1.2 + Math.sin(t * 7) * 0.6 + Math.sin(t * 23) * 0.4) * lit : 5 * on;
       for (const m of flickerGlow) m.opacity = 0.55 * on;
     },
   };

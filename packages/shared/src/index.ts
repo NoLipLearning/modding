@@ -10,3 +10,4 @@ export * from './voice';
 export * from './dialogue';
 export * from './personality';
 export * from './generator';
+export * from './timeOfDay';

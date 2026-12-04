@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import type { TimeOfDay } from '@ci/shared';
+import { renderTime, setRenderTime } from './render/timeOfDay';
 import { driverSkeletonFromFrame, lightSkin, POSES, walkerIndex, type Frame, type Look } from '@ci/sim';
 import { buildLevelView, type LevelView } from './render/levelView';
 import type { NightLook } from './render/style';
@@ -17,7 +19,8 @@ export type WorldViews = {
   /** Shows another level (no-op when it's already the one on show). People, camera and lights stay. */
   setLevel(level: Level): void;
   /** A modifier's night (Heatwave, Rain Night, Full Moon) for the levels shown from now on; null for the usual one. Rebuilds the level on show. */
-  setLook(look: NightLook | null): void;
+  /** A shift modifier's night colours, and the time of day the town is drawn at (null: the level's own). */
+  setLook(look: NightLook | null, time?: TimeOfDay | null): void;
   driver: HumanView;
   officer: HumanView;
   flashes: FlashLights;
@@ -189,9 +192,10 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       level = buildLevelView(next, maxAniso, scene, look);
       level.setShadowMapSize(shadow);
     },
-    setLook(next) {
-      if (next === look) return;
+    setLook(next, nextTime = null) {
+      if (next === look && nextTime === renderTime()) return;
       look = next;
+      setRenderTime(nextTime);
       rain.visible = !!look?.rain;
       const shadow = level.shadowMapSize;
       level.dispose();
