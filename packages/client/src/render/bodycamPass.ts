@@ -31,7 +31,7 @@ void main(){
   float k=uDistort;
   vec2 uG=barrel(uv,k);
   vec3 c=vec3(S(barrel(uv,k*1.035)).r,S(uG).g,S(barrel(uv,k*.965)).b);
-  vec3 bl=max(texture2D(tScene,uG,3.5).rgb-.55,0.)*.35+max(texture2D(tScene,uG,5.5).rgb-.35,0.)*.55;
+  vec3 b1=texture2D(tScene,uG,3.5).rgb;vec3 b2=texture2D(tScene,uG,5.5).rgb;float l1=dot(b1,vec3(.299,.587,.114)),l2=dot(b2,vec3(.299,.587,.114));vec3 bl=b1*(max(l1-.5,0.)/max(l1,1e-3))*.4+b2*(max(l2-.32,0.)/max(l2,1e-3))*.55;
   c+=bl*uBloom;
   c*=uExposure*(1.+uFlash*2.5);
   c=aces(c);

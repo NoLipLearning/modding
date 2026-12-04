@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { buildSky, skyFor } from './sky';
+import { signFaces, signTexture, stripeTexture } from './signKit';
 import { STYLE_LIGHT, toonUnique, type NightLook } from './style';
 import type { Level, LevelEnv } from '@ci/shared';
 import { loadCityModel } from './assets';
@@ -58,6 +60,12 @@ export function buildLevelView(
   scene.background = new THREE.Color(tint ? tint.background : env.background);
   const fogColor = new THREE.Color(env.fog.color);
   if (tint) fogColor.lerp(new THREE.Color(tint.fog), tint.fogMix);
+  // A night level gets the sky dome, and its haze is the sky's horizon colour (not black).
+  const nightSky = env.moon.intensity >= 1.5 ? null : buildSky(skyFor(tint), env.moon.pos);
+  if (nightSky) {
+    fogColor.copy(nightSky.fog);
+    scene.background = nightSky.fog.clone();
+  }
   scene.fog = new THREE.FogExp2(
     fogColor.getHex(),
     env.fog.density * (env.moon.intensity >= 1.5 ? 1 : STYLE_LIGHT.fogDensity) * (tint?.fogGain ?? 1),
@@ -66,6 +74,7 @@ export function buildLevelView(
   const root = new THREE.Group();
   root.name = `level:${level.id}`;
   scene.add(root);
+  if (nightSky) root.add(nightSky.mesh);
   let disposed = false;
   // The chunky style reads a brighter purple-blue night than the levels were authored for.
   const dayLevel = env.moon.intensity >= 1.5;
@@ -189,15 +198,15 @@ export function buildLevelView(
           new THREE.BoxGeometry(0.6, 0.14, 0.3),
           toonUnique({
             color: 0x221a10,
-            emissive: 0xffa448,
-            emissiveIntensity: day ? 0 : 6,
+            emissive: 0xffd6a0,
+            emissiveIntensity: day ? 0 : 3.2,
           }),
           V(x + dir * 2.3, 6.82, z),
           root,
           false,
         );
         if (day) break;
-        const L = new THREE.PointLight(0xff9e45, 190, 26, 2);
+        const L = new THREE.PointLight(0xffa860, 320, 30, 2);
         L.position.set(x + dir * 2.3, 6.5, z);
         root.add(L);
         break;
@@ -243,7 +252,20 @@ export function buildLevelView(
           m.emissive.set(Number(prm.glow));
           m.emissiveIntensity = 1.6;
         }
-        mesh(new THREE.BoxGeometry(w, h, d), m, V(x, y + h / 2, z), root).rotation.y = p.rotY ?? 0;
+        let mats: THREE.Material | THREE.Material[] = m;
+        if (typeof prm.text === 'string') {
+          // A lit sign: the lettering on its two big faces, unlit so it reads at night.
+          const across = Math.max(w, d);
+          const tex = signTexture(prm.text, Number(prm.glow ?? 0xffd060), across / h);
+          mats = signFaces(w, h, d, new THREE.MeshBasicMaterial({ map: tex, fog: true }), std(0x1a1b22, 0.8));
+        } else if (Array.isArray(prm.stripes)) {
+          // Awning canvas: stripes across the width, on every face.
+          const [a, b] = prm.stripes.map(Number) as [number, number];
+          const tex = stripeTexture(a, b, Math.max(4, Math.round(Math.max(w, d) / 0.6)));
+          mats = toonUnique({ map: tex, color: 0xffffff, raw: true });
+        }
+        const blk = mesh(new THREE.BoxGeometry(w, h, d), mats as THREE.Material, V(x, y + h / 2, z), root);
+        blk.rotation.set(Number(prm.tiltX ?? 0), p.rotY ?? 0, Number(prm.tilt ?? 0));
         break;
       }
       case 'car': {
@@ -406,7 +428,7 @@ function buildStreets(level: Level, root: THREE.Group, maxAniso: number): void {
     const cz = (a.minZ + a.maxZ) / 2;
     mesh(
       new THREE.PlaneGeometry(w, d),
-      toonUnique({ map, roughness: 0.95, color: slabs ? 0xb4b2ac : L.color }),
+      toonUnique({ map, roughness: 0.95, color: slabs ? 0x96948e : L.color }),
       V(cx, L.y, cz),
       root,
       false,

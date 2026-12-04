@@ -1,0 +1,93 @@
+import * as THREE from 'three';
+
+/**
+ * Painted and lit signs for shop fronts: neon-style lettering on a dark board, and striped awning
+ * canvas. Drawn once on a canvas each; the text is level data (`block` props' `params.text`).
+ */
+const cache = new Map<string, THREE.CanvasTexture>();
+
+function canvasTex(key: string, w: number, h: number, paint: (x: CanvasRenderingContext2D) => void) {
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  paint(c.getContext('2d')!);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  cache.set(key, t);
+  return t;
+}
+
+const css = (hex: number) => `#${hex.toString(16).padStart(6, '0')}`;
+
+/** A lit sign board `aspect` times wider than tall: glowing letters (with a halo) on a dark board. */
+export function signTexture(text: string, glow: number, aspect: number): THREE.CanvasTexture {
+  const h = 128;
+  const w = Math.min(2048, Math.max(128, Math.round(h * aspect)));
+  return canvasTex(`sign:${text}:${glow}:${w}`, w, h, (x) => {
+    x.fillStyle = '#14151c';
+    x.fillRect(0, 0, w, h);
+    x.strokeStyle = css(glow);
+    x.globalAlpha = 0.55;
+    x.lineWidth = 6;
+    x.strokeRect(6, 6, w - 12, h - 12);
+    x.globalAlpha = 1;
+    const lines = text.split('\n');
+    let size = Math.floor((h * 0.62) / lines.length);
+    x.font = `900 ${size}px "Arial Black", Impact, sans-serif`;
+    const widest = Math.max(...lines.map((l) => x.measureText(l).width));
+    if (widest > w * 0.88) size = Math.floor((size * w * 0.88) / widest);
+    x.font = `900 ${size}px "Arial Black", Impact, sans-serif`;
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    lines.forEach((l, i) => {
+      const y = h / 2 + (i - (lines.length - 1) / 2) * size * 1.08;
+      x.shadowColor = css(glow);
+      x.shadowBlur = 18;
+      x.fillStyle = css(glow);
+      x.fillText(l, w / 2, y);
+      x.shadowBlur = 0;
+      x.fillStyle = '#ffffff';
+      x.globalAlpha = 0.55;
+      x.fillText(l, w / 2, y);
+      x.globalAlpha = 1;
+    });
+  });
+}
+
+/** Awning canvas: stripes of two colours along the width, with a scalloped edge darker. */
+export function stripeTexture(a: number, b: number, stripes: number): THREE.CanvasTexture {
+  return canvasTex(`stripe:${a}:${b}:${stripes}`, 256, 64, (x) => {
+    const sw = 256 / stripes;
+    for (let i = 0; i < stripes; i++) {
+      x.fillStyle = css(i % 2 ? b : a);
+      x.fillRect(i * sw, 0, sw + 1, 64);
+    }
+    x.fillStyle = 'rgba(0,0,0,0.25)';
+    x.fillRect(0, 54, 256, 10);
+  });
+}
+
+/**
+ * Materials for a box (three's face order +x, -x, +y, -y, +z, -z): the sign on the two biggest
+ * side faces, the plain material elsewhere.
+ */
+export function signFaces(
+  w: number,
+  h: number,
+  d: number,
+  sign: THREE.Material,
+  plain: THREE.Material,
+): THREE.Material[] {
+  const xFaces = d * h >= w * h;
+  return [
+    xFaces ? sign : plain,
+    xFaces ? sign : plain,
+    plain,
+    plain,
+    xFaces ? plain : sign,
+    xFaces ? plain : sign,
+  ];
+}

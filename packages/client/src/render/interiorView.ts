@@ -4,6 +4,7 @@ import { Batch, type Frame } from './batch';
 import { rb } from './weaponModels';
 import { FURNITURE, levelGeometry, type Level, type Piece } from '@ci/shared';
 import { clutter, type InteriorView } from './interiorClutter';
+import { dressOutside } from './buildingDress';
 import { mesh, noiseTex, std } from './materials';
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -335,5 +336,6 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
     }
   }
   furnishings.flush(root, true);
+  dressOutside(inside, root);
   return clutter(level, geo.pieces, root);
 }

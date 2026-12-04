@@ -12,7 +12,7 @@ export const OUTLINE_HEX = 0x141a2e;
 
 /** Global night-lighting multipliers (applied to every level's env so levels need no edits). */
 export const STYLE_LIGHT = {
-  hemiIntensity: 2.6,
+  hemiIntensity: 2.0,
   hemiSkyMix: 0.9,
   hemiSky: 0x8fa0e0,
   fogDensity: 0.62,
