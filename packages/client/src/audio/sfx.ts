@@ -535,6 +535,12 @@ export const sfx = {
     if (playSample('locked', d, 0.8)) return;
     for (let i = 0; i < 3; i++) noiseHit(d, 0.04, 2400, 1600, 0.25, 'bandpass', 4, i * 0.07);
   },
+  /** A train horn, very close: a loud two-note chord with no train behind it. */
+  horn(at?: Vec3) {
+    log('horn');
+    const d = out(at);
+    for (const f of [311, 370, 466]) tone(d, f, 1.6, 0.18, 'sawtooth', f * 0.98);
+  },
   click: () => (log('click'), playSample('click', sfxBus, 0.7) || tone(sfxBus, 1500, 0.03, 0.2, 'square')),
   reload() {
     log('reload');

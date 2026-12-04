@@ -461,6 +461,8 @@ export type World = {
   tick: number;
   /** The time of day this world is set at (from its shift); undefined means night. */
   time?: TimeOfDay;
+  /** Town secrets: seconds held at a `stand`/`light` one, and presses on a multi-press one, by id. */
+  secretT?: Record<string, number>;
   seed: number;
   rng: Rng;
   /** Cosmetic randomness (ragdoll drama, twitches) kept apart so it can never change outcomes. */

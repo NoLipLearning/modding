@@ -11,6 +11,7 @@ import { bump } from './driver/mood';
 import { carHint, reachableSeat, useCar } from './vehicle';
 import { DT, type DriverState, type PlayerInput, type World } from './types';
 import { requestEms } from './ems';
+import { secretToUse, useSecret } from './secrets';
 
 const TAKEDOWN_CHANCE: Partial<Record<DriverState, number>> = {
   hands_up: 0.85,
@@ -149,6 +150,8 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     officerSay(world, 'Weapon secured.');
   } else if (pressed && canTakedown(world)) {
     takedown(world);
+  } else if (pressed && !canCuff(world) && secretToUse(world)) {
+    useSecret(world, secretToUse(world)!);
   } else if (pressed && reachableSeat(world)) {
     useCar(world);
   } else if (pressed && !canCuff(world) && nearestDoor(world) >= 0) {

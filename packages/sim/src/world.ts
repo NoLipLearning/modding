@@ -1,3 +1,4 @@
+import { updateSecrets } from './secrets';
 import {
   levelGeometry,
   siteLevel,
@@ -507,6 +508,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       if (input.ask && !world.opts.patrol)
         asSuspect(world, targetSuspect(world), () => talkInput(world, input.ask!));
       asSuspect(world, nearestSuspect(world), () => updateInteractions(world, input));
+      updateSecrets(world);
     });
   });
   updateTutorial(world, inputs[0]);
