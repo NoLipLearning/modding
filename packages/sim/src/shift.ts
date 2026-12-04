@@ -550,6 +550,8 @@ function carry(from: Officer, to: Officer): void {
   if (from.name !== undefined) to.name = from.name;
   if (from.strip) to.strip = true;
   else delete to.strip;
+  if (from.away) to.away = true;
+  else delete to.away;
 }
 
 function startCall(shift: Shift, c: ShiftCall): void {

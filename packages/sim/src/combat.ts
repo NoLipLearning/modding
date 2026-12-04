@@ -167,6 +167,8 @@ function hitCivilian(
 
 export function officerHit(world: World, by: 'gun' | 'knife' = 'gun'): void {
   const o = world.officer;
+  // An officer whose player has dropped out cannot be hurt until they are back.
+  if (o.away) return;
   const oi = world.officers.indexOf(o);
   const tag = oi > 0 ? { oi } : {};
   const [d0, d1] = by === 'knife' ? KNIFE.damage : world.equipment.suspectPistol.damage;

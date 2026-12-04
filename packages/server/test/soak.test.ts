@@ -33,6 +33,7 @@ class Bot {
   mismatches = 0;
   firstMismatch = -1;
   ticks = 0;
+  gone = false;
   private q = 0;
   private readonly session: Session;
   private readonly play: ReturnType<typeof chaosBot>;
@@ -44,6 +45,12 @@ class Bot {
 
   send(msg: object): void {
     this.session.receive(JSON.stringify(msg));
+  }
+
+  /** The connection drops: nothing more comes in or goes out. */
+  drop(): void {
+    this.gone = true;
+    this.session.close();
   }
 
   private onMsg(m: ServerMsg): void {
@@ -64,7 +71,7 @@ class Bot {
 
   /** What this player does this tick, from their own copy of the world. */
   act(tick: number): void {
-    if (!this.shift || this.you < 0) return;
+    if (!this.shift || this.you < 0 || this.gone) return;
     const input = this.play(shiftWorld(this.shift), this.you);
     // Somebody answers the radio when dispatch calls.
     if (tick % 45 === this.you) input.answer = true;
@@ -73,7 +80,7 @@ class Bot {
 }
 
 /** Runs a whole shift with `n` bots; returns what happened. */
-function soak(n: number, seed: number, length: number) {
+function soak(n: number, seed: number, length: number, comings = false) {
   let x = 0.4321 + seed / 1000;
   const lobby = new Lobby(content, () => (x = (x * 9301 + 0.49297) % 1));
   const bots = [new Bot(lobby, seed)];
@@ -89,12 +96,26 @@ function soak(n: number, seed: number, length: number) {
     bots.push(b);
   }
   bots[0]!.send({ t: 'start', mission: { incidentId: 'traffic-stop', seed, shift: { length } } });
-  const server = () => lobby.rooms.get(bots[0]!.code)!.shift!;
-  const copies = () => [server(), ...bots.map((b) => b.shift!)];
+  const code = bots[0]!.code;
+  const room = () => lobby.rooms.get(code)!;
+  const server = () => room().shift!;
+  const copies = () => [server(), ...bots.filter((b) => b.shift && !b.gone).map((b) => b.shift!)];
+  const join = (name: string, botSeed: number) => {
+    const b = new Bot(lobby, botSeed);
+    b.send({ t: 'join', v: NET_VERSION, code, name });
+    bots.push(b);
+  };
   let calls = 0;
   let tick = 0;
   const max = (length + 12 * 60) * 30;
-  for (; tick < max && !bots[0]!.ended; tick++) {
+  for (; tick < max && !server().ended; tick++) {
+    if (comings) {
+      // A drop, a late arrival, the dropped player back on their old officer, then the host leaves.
+      if (tick === 600) bots[1]!.drop();
+      if (tick === 900) join('Late Bot', seed + 7);
+      if (tick === 1500) join('Bot 2', seed + 11);
+      if (tick === 2400) bots[0]!.drop();
+    }
     // A bot does not drive: whoever is nearest is set down at the call, on every copy alike.
     const c = server().calls.at(-1);
     if (c?.state === 'enRoute' && !c.pursuit && !server().call && tick % 30 === 0)
@@ -104,7 +125,7 @@ function soak(n: number, seed: number, length: number) {
     lobby.tickAll();
     if (!before && server().call) calls++;
   }
-  return { bots, server: server(), calls, tick };
+  return { bots, server: server(), calls, tick, host: room().host?.name };
 }
 
 describe('co-op soak: bots through a whole shift on the server', () => {
@@ -127,4 +148,33 @@ describe('co-op soak: bots through a whole shift on the server', () => {
         expect(b.shift!.calls.map((c) => c.state)).toEqual(server.calls.map((c) => c.state));
       }
     }, 1_800_000);
+
+  test('a drop, a late join, a rejoin and the host leaving: those still in stay in step', () => {
+    const { bots, server, calls, host } = soak(3, 77, 3 * 60, true);
+    expect(server.ended).toBe(true);
+    expect(calls).toBeGreaterThan(0);
+    expect(host).toBe('Bot 3');
+    // Bot 2 came back to officer 1; the late arrival got a fourth officer.
+    expect(bots.map((b) => [b.you, b.gone])).toEqual([
+      [0, true],
+      [1, true],
+      [2, false],
+      [3, false],
+      [1, false],
+    ]);
+    expect(
+      shiftWorld(server)
+        .officers.filter((o) => !o.ai)
+        .map((o) => !!o.away),
+    ).toEqual([true, false, false, false]);
+    for (const b of bots.filter((x) => !x.gone)) {
+      expect(b.ended).toBe(true);
+      expect({ bot: b.you, mismatches: b.mismatches, first: b.firstMismatch }).toEqual({
+        bot: b.you,
+        mismatches: 0,
+        first: -1,
+      });
+      expect(shiftHash(b.shift!)).toBe(shiftHash(server));
+    }
+  }, 600_000);
 });

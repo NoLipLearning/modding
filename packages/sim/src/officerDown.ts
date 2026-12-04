@@ -42,7 +42,9 @@ function officerOut(world: World, o: Officer): void {
   delete o.down;
   world.events.push({ t: world.t, type: 'officerDown', ...oiTag(world, o) });
   // The AI backup officer doesn't keep the call going for players who are all out.
-  if (!world.officers.some((x) => !x.ai && (x.alive || x.down))) endMission(world, 5, 'officerDown');
+  // Nor does an officer whose player has dropped out.
+  if (!world.officers.some((x) => !x.ai && !x.away && (x.alive || x.down)))
+    endMission(world, 5, 'officerDown');
 }
 
 function revive(world: World, o: Officer, by: Officer): void {

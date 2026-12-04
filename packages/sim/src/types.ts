@@ -177,6 +177,8 @@ export type Officer = {
   down?: { at: number; until: number; prog: number; heldAt: number };
   /** Times got back up this call. */
   revived?: number;
+  /** Their player has dropped out of a co-op game: they stand idle and cannot be hurt until the player is back. */
+  away?: boolean;
 };
 
 export type DriverState =

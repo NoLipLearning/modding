@@ -7,6 +7,7 @@ import {
   downInfo,
   emptyInput,
   restore,
+  setOfficerAway,
   REVIVE_HP,
   REVIVE_S,
   reviveHint,
@@ -169,5 +170,31 @@ describe('officer down, revive and drag (O3)', () => {
     backOnDuty(w.officer, 100);
     expect(w.officer).toMatchObject({ alive: true, hp: 100 });
     expect(w.officer.down).toBeUndefined();
+  });
+
+  test('an officer whose player dropped out cannot be hurt, and does not keep the call going', () => {
+    const w = makeWorld({ seed: 4 });
+    addOfficer(w, 'Partner');
+    setOfficerAway(w, 1, true);
+    const hash = stateHash(w);
+    const hp = w.officers[1]!.hp;
+    drop(w, 1);
+    expect(w.officers[1]!.hp).toBe(1);
+    expect(w.officers[1]!.down).toBeUndefined();
+    w.officers[1]!.hp = hp;
+    expect(stateHash(w)).toBe(hash);
+    // A copy of the world keeps the flag, and coming back clears it.
+    expect(restore(level, incident, snapshot(w)).officers[1]!.away).toBe(true);
+    // The one player still here goes down and gives up: nobody is left, so the call ends.
+    drop(w, 0);
+    runUntil(
+      w,
+      () => w.mission.ended,
+      20,
+      () => ({ clear: true }),
+    );
+    expect(w.mission.ended).toBe(true);
+    setOfficerAway(w, 1, false);
+    expect(w.officers[1]!.away).toBeUndefined();
   });
 });

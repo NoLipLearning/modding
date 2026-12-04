@@ -912,7 +912,11 @@ export function createApp(screen: HTMLCanvasElement) {
       }, 400),
     onClose: () => {
       voice.stop();
-      panel.status('Disconnected from the co-op server.');
+      panel.status(
+        coop.rejoining
+          ? 'Connection lost. Your officer is safe; trying to get you back in...'
+          : 'Disconnected from the co-op server.',
+      );
       if (mode === 'play' && play.coop) showCoopHud(true);
       panel.refresh();
     },
