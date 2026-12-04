@@ -93,7 +93,8 @@ describe('town guard rails', () => {
         [(a.minX + a.maxX) / 2, (a.minZ + a.maxZ) / 2],
       ] as const)
         expect(surfaceAt(town, x, z), JSON.stringify(a)).toBe('concrete');
-      const blocked = town.solids.filter((s) => overlap(s, a) && (s.maxX - s.minX) * (s.maxZ - s.minZ) > 1);
+      // A parked car in a bay is fine (about 9 m²); anything bigger is a building on the lot.
+      const blocked = town.solids.filter((s) => overlap(s, a) && (s.maxX - s.minX) * (s.maxZ - s.minZ) > 10);
       expect(blocked, JSON.stringify(a)).toEqual([]);
     }
   });
@@ -109,6 +110,28 @@ describe('town guard rails', () => {
     expect(out).toEqual([]);
     // The boardwalk rail keeps people out of the water, except onto the pier.
     expect(town.solids.some((s) => s.minX < 97 && s.maxX > 97 && s.minZ < -50 && s.maxZ > -10)).toBe(true);
+  });
+
+  // Where the officer pulls up (playerStart) is meant to be on the street.
+  test('traffic keeps 3 m from every scene except the roadside ones it drives past', () => {
+    const pts = (town.sites ?? [])
+      .filter((s) => !s.kinds.includes('roadside'))
+      .flatMap((s) =>
+        Object.entries(s.points ?? {})
+          .filter(([k]) => k !== 'playerStart')
+          .map(([k, p]) => [`${s.id}.${k}`, p] as const),
+      );
+    const bad: string[] = [];
+    for (const r of town.routes ?? [])
+      r.points.forEach((a, i) => {
+        const b = r.points[(i + 1) % r.points.length]!;
+        for (let t = 0; t <= 1; t += 0.02) {
+          const x = a.x + (b.x - a.x) * t;
+          const z = a.z + (b.z - a.z) * t;
+          for (const [k, p] of pts) if (Math.hypot(p.x - x, p.z - z) < 3) bad.push(`${r.id} near ${k}`);
+        }
+      });
+    expect([...new Set(bad)]).toEqual([]);
   });
 
   test('walkers walk on pavement and traffic drives on roads', () => {

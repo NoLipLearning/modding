@@ -1039,8 +1039,21 @@ export function createApp(screen: HTMLCanvasElement) {
        * time of `frames` full frames (the bodycam pass included). `shadowCalls`: the shadow maps' draw
        * calls on top (the sun's by day, lamps' at night).
        */
-      renderInfo: (frames = 10, at?: { x: number; y: number; z: number; yaw: number }) => {
+      renderInfo: (
+        frames = 10,
+        at?: { x: number; y: number; z: number; yaw: number },
+        opts: { cars?: boolean } = {},
+      ) => {
         const gl = renderer.gl;
+        // `cars: false` leaves out every car, so a town budget doesn't move with where traffic is.
+        const hidden: THREE.Object3D[] = [];
+        if (opts.cars === false)
+          views.scene.traverse((o) => {
+            if (o.userData.car && o.visible) {
+              o.visible = false;
+              hidden.push(o);
+            }
+          });
         // With `at`, a fixed camera there (yaw 0 looks toward -z), so the numbers don't depend on
         // where the bodycam happens to be pointing.
         const cam = at
@@ -1074,7 +1087,9 @@ export function createApp(screen: HTMLCanvasElement) {
         const t0 = performance.now();
         for (let i = 0; i < frames; i++) renderer.render(views.scene, cam, look, 1 / 60);
         gl.getContext().finish();
-        return { calls, triangles, shadowCalls, lights, ms: (performance.now() - t0) / frames };
+        const ms = (performance.now() - t0) / frames;
+        for (const o of hidden) o.visible = true;
+        return { calls, triangles, shadowCalls, lights, ms };
       },
       /** Shader programs built so far: a jump mid-call means a frame stalled to compile. */
       programs: () => renderer.gl.info.programs?.length ?? 0,

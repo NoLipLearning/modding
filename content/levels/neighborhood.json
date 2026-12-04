@@ -77,8 +77,8 @@
   {
    "minX": 78.68,
    "maxX": 78.92,
-   "minZ": 29.88,
-   "maxZ": 30.12
+   "minZ": 36.88,
+   "maxZ": 37.12
   },
   {
    "minX": -44.5,
@@ -409,6 +409,312 @@
    "maxX": 94.15,
    "minZ": 62.05,
    "maxZ": 62.35
+  },
+  {
+   "minX": -30.12,
+   "maxX": -29.88,
+   "minZ": -49.52,
+   "maxZ": -49.28
+  },
+  {
+   "minX": 23.88,
+   "maxX": 24.12,
+   "minZ": -49.52,
+   "maxZ": -49.28
+  },
+  {
+   "minX": 67.88,
+   "maxX": 68.12,
+   "minZ": 34.48,
+   "maxZ": 34.72
+  },
+  {
+   "minX": 58.2,
+   "maxX": 59,
+   "minZ": -96.8,
+   "maxZ": -94.8
+  },
+  {
+   "minX": -49.28,
+   "maxX": -9.12,
+   "minZ": -87.08,
+   "maxZ": -86.92
+  },
+  {
+   "minX": -9.28,
+   "maxX": -9.12,
+   "minZ": -97.48,
+   "maxZ": -86.92
+  },
+  {
+   "minX": -49.28,
+   "maxX": -9.12,
+   "minZ": -97.48,
+   "maxZ": -97.32
+  },
+  {
+   "minX": -49.28,
+   "maxX": -49.12,
+   "minZ": -97.48,
+   "maxZ": -86.92
+  },
+  {
+   "minX": -43.715359,
+   "maxX": -40.284641,
+   "minZ": -95.080247,
+   "maxZ": -89.919753
+  },
+  {
+   "minX": -35.514236,
+   "maxX": -32.485764,
+   "minZ": -96.060424,
+   "maxZ": -90.939576
+  },
+  {
+   "minX": -24.461188,
+   "maxX": -19.538812,
+   "minZ": -93.11739,
+   "maxZ": -90.88261
+  },
+  {
+   "minX": -16,
+   "maxX": -12,
+   "minZ": -95,
+   "maxZ": -91
+  },
+  {
+   "minX": -12.75,
+   "maxX": -10.05,
+   "minZ": -94.15,
+   "maxZ": -91.85
+  },
+  {
+   "minX": 63.92,
+   "maxX": 77.28,
+   "minZ": -87.08,
+   "maxZ": -86.92
+  },
+  {
+   "minX": 77.12,
+   "maxX": 77.28,
+   "minZ": -97.48,
+   "maxZ": -86.92
+  },
+  {
+   "minX": 63.92,
+   "maxX": 77.28,
+   "minZ": -97.48,
+   "maxZ": -97.32
+  },
+  {
+   "minX": 63.92,
+   "maxX": 64.08,
+   "minZ": -97.48,
+   "maxZ": -86.92
+  },
+  {
+   "minX": 12.75,
+   "maxX": 15.25,
+   "minZ": -59,
+   "maxZ": -57.4
+  },
+  {
+   "minX": 32.25,
+   "maxX": 34.75,
+   "minZ": -59,
+   "maxZ": -57.4
+  },
+  {
+   "minX": 18.75,
+   "maxX": 21.25,
+   "minZ": -59.4,
+   "maxZ": -57.8
+  },
+  {
+   "minX": 46.55,
+   "maxX": 48.45,
+   "minZ": -97.4,
+   "maxZ": -92.6
+  },
+  {
+   "minX": 49.15,
+   "maxX": 51.05,
+   "minZ": -97.4,
+   "maxZ": -92.6
+  },
+  {
+   "minX": 35.12,
+   "maxX": 35.28,
+   "minZ": -45.68,
+   "maxZ": -45.52
+  },
+  {
+   "minX": 35.12,
+   "maxX": 35.28,
+   "minZ": -41.48,
+   "maxZ": -41.32
+  },
+  {
+   "minX": 27.12,
+   "maxX": 27.28,
+   "minZ": -38.48,
+   "maxZ": -38.32
+  },
+  {
+   "minX": 24.72,
+   "maxX": 24.88,
+   "minZ": -38.48,
+   "maxZ": -38.32
+  },
+  {
+   "minX": 46.35,
+   "maxX": 48.25,
+   "minZ": -33.9,
+   "maxZ": -29.1
+  },
+  {
+   "minX": 47.65,
+   "maxX": 49.55,
+   "minZ": -11.9,
+   "maxZ": -7.1
+  },
+  {
+   "minX": 51.55,
+   "maxX": 53.45,
+   "minZ": -33.9,
+   "maxZ": -29.1
+  },
+  {
+   "minX": 51.55,
+   "maxX": 53.45,
+   "minZ": -11.9,
+   "maxZ": -7.1
+  },
+  {
+   "minX": 56.75,
+   "maxX": 58.65,
+   "minZ": -33.9,
+   "maxZ": -29.1
+  },
+  {
+   "minX": 56.75,
+   "maxX": 58.65,
+   "minZ": -11.9,
+   "maxZ": -7.1
+  },
+  {
+   "minX": 61.95,
+   "maxX": 63.85,
+   "minZ": -33.9,
+   "maxZ": -29.1
+  },
+  {
+   "minX": 61.95,
+   "maxX": 63.85,
+   "minZ": -11.9,
+   "maxZ": -7.1
+  },
+  {
+   "minX": 67.15,
+   "maxX": 69.05,
+   "minZ": -33.9,
+   "maxZ": -29.1
+  },
+  {
+   "minX": 67.15,
+   "maxX": 69.05,
+   "minZ": -11.9,
+   "maxZ": -7.1
+  },
+  {
+   "minX": 72.35,
+   "maxX": 74.25,
+   "minZ": -33.9,
+   "maxZ": -29.1
+  },
+  {
+   "minX": 72.35,
+   "maxX": 74.25,
+   "minZ": -11.9,
+   "maxZ": -7.1
+  },
+  {
+   "minX": 72.7,
+   "maxX": 75.3,
+   "minZ": -25,
+   "maxZ": -17
+  },
+  {
+   "minX": 44.9,
+   "maxX": 45.1,
+   "minZ": -14.1,
+   "maxZ": -13.9
+  },
+  {
+   "minX": 70.9,
+   "maxX": 71.1,
+   "minZ": -14.1,
+   "maxZ": -13.9
+  },
+  {
+   "minX": 44.9,
+   "maxX": 45.1,
+   "minZ": -27.1,
+   "maxZ": -26.9
+  },
+  {
+   "minX": 70.9,
+   "maxX": 71.1,
+   "minZ": -27.1,
+   "maxZ": -26.9
+  },
+  {
+   "minX": 44.9,
+   "maxX": 45.1,
+   "minZ": -20.6,
+   "maxZ": -20.4
+  },
+  {
+   "minX": 70.9,
+   "maxX": 71.1,
+   "minZ": -20.6,
+   "maxZ": -20.4
+  },
+  {
+   "minX": 44.8,
+   "maxX": 46,
+   "minZ": -17.1,
+   "maxZ": -15.9
+  },
+  {
+   "minX": 63.22,
+   "maxX": 63.38,
+   "minZ": -7.98,
+   "maxZ": -7.82
+  },
+  {
+   "minX": 56.62,
+   "maxX": 56.78,
+   "minZ": -7.98,
+   "maxZ": -7.82
+  },
+  {
+   "minX": -30.25,
+   "maxX": -27.75,
+   "minZ": -39.4,
+   "maxZ": -37.8
+  },
+  {
+   "minX": -26.75,
+   "maxX": -24.25,
+   "minZ": -39.4,
+   "maxZ": -37.8
+  },
+  {
+   "minX": -18.25,
+   "maxX": -15.75,
+   "minZ": -39.4,
+   "maxZ": -37.8
   }
  ],
  "colliders": [
@@ -559,7 +865,7 @@
    "center": {
     "x": 78.8,
     "y": 3.5,
-    "z": 30
+    "z": 37
    },
    "half": {
     "x": 0.12,
@@ -1230,6 +1536,669 @@
     "z": 0.15
    },
    "tag": "pole"
+  },
+  {
+   "center": {
+    "x": -30,
+    "y": 3.5,
+    "z": -49.4
+   },
+   "half": {
+    "x": 0.12,
+    "y": 3.5,
+    "z": 0.12
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 24,
+    "y": 3.5,
+    "z": -49.4
+   },
+   "half": {
+    "x": 0.12,
+    "y": 3.5,
+    "z": 0.12
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 68,
+    "y": 3.5,
+    "z": 34.6
+   },
+   "half": {
+    "x": 0.12,
+    "y": 3.5,
+    "z": 0.12
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 58.6,
+    "y": 0.45,
+    "z": -95.8
+   },
+   "half": {
+    "x": 0.4,
+    "y": 0.45,
+    "z": 1
+   },
+   "tag": "prop"
+  },
+  {
+   "center": {
+    "x": -29.2,
+    "y": 1.2,
+    "z": -87
+   },
+   "half": {
+    "x": 20.08,
+    "y": 1.2,
+    "z": 0.08
+   },
+   "tag": "fence"
+  },
+  {
+   "center": {
+    "x": -9.2,
+    "y": 1.2,
+    "z": -92.2
+   },
+   "half": {
+    "x": 0.08,
+    "y": 1.2,
+    "z": 5.28
+   },
+   "tag": "fence"
+  },
+  {
+   "center": {
+    "x": -29.2,
+    "y": 1.2,
+    "z": -97.4
+   },
+   "half": {
+    "x": 20.08,
+    "y": 1.2,
+    "z": 0.08
+   },
+   "tag": "fence"
+  },
+  {
+   "center": {
+    "x": -49.2,
+    "y": 1.2,
+    "z": -92.2
+   },
+   "half": {
+    "x": 0.08,
+    "y": 1.2,
+    "z": 5.28
+   },
+   "tag": "fence"
+  },
+  {
+   "center": {
+    "x": -42,
+    "y": 0.75,
+    "z": -92.5
+   },
+   "half": {
+    "x": 1.715359,
+    "y": 0.75,
+    "z": 2.580247
+   },
+   "tag": "car"
+  },
+  {
+   "center": {
+    "x": -34,
+    "y": 0.75,
+    "z": -93.5
+   },
+   "half": {
+    "x": 1.514236,
+    "y": 0.75,
+    "z": 2.560424
+   },
+   "tag": "car"
+  },
+  {
+   "center": {
+    "x": -22,
+    "y": 0.75,
+    "z": -92
+   },
+   "half": {
+    "x": 2.461188,
+    "y": 0.75,
+    "z": 1.11739
+   },
+   "tag": "car"
+  },
+  {
+   "center": {
+    "x": -14,
+    "y": 1.5,
+    "z": -93
+   },
+   "half": {
+    "x": 2,
+    "y": 1.5,
+    "z": 2
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": -11.4,
+    "y": 1.15,
+    "z": -93
+   },
+   "half": {
+    "x": 1.35,
+    "y": 1.15,
+    "z": 1.15
+   },
+   "tag": "wall"
+  },
+  {
+   "center": {
+    "x": 70.6,
+    "y": 1.3,
+    "z": -87
+   },
+   "half": {
+    "x": 6.68,
+    "y": 1.3,
+    "z": 0.08
+   },
+   "tag": "fence"
+  },
+  {
+   "center": {
+    "x": 77.2,
+    "y": 1.3,
+    "z": -92.2
+   },
+   "half": {
+    "x": 0.08,
+    "y": 1.3,
+    "z": 5.28
+   },
+   "tag": "fence"
+  },
+  {
+   "center": {
+    "x": 70.6,
+    "y": 1.3,
+    "z": -97.4
+   },
+   "half": {
+    "x": 6.68,
+    "y": 1.3,
+    "z": 0.08
+   },
+   "tag": "fence"
+  },
+  {
+   "center": {
+    "x": 64,
+    "y": 1.3,
+    "z": -92.2
+   },
+   "half": {
+    "x": 0.08,
+    "y": 1.3,
+    "z": 5.28
+   },
+   "tag": "fence"
+  },
+  {
+   "center": {
+    "x": 14,
+    "y": 0.7,
+    "z": -58.2
+   },
+   "half": {
+    "x": 1.25,
+    "y": 0.7,
+    "z": 0.8
+   },
+   "tag": "prop"
+  },
+  {
+   "center": {
+    "x": 33.5,
+    "y": 0.7,
+    "z": -58.2
+   },
+   "half": {
+    "x": 1.25,
+    "y": 0.7,
+    "z": 0.8
+   },
+   "tag": "prop"
+  },
+  {
+   "center": {
+    "x": 20,
+    "y": 0.7,
+    "z": -58.6
+   },
+   "half": {
+    "x": 1.25,
+    "y": 0.7,
+    "z": 0.8
+   },
+   "tag": "prop"
+  },
+  {
+   "center": {
+    "x": 47.5,
+    "y": 0.75,
+    "z": -95
+   },
+   "half": {
+    "x": 0.95,
+    "y": 0.75,
+    "z": 2.4
+   },
+   "tag": "car"
+  },
+  {
+   "center": {
+    "x": 50.1,
+    "y": 0.75,
+    "z": -95
+   },
+   "half": {
+    "x": 0.95,
+    "y": 0.75,
+    "z": 2.4
+   },
+   "tag": "car"
+  },
+  {
+   "center": {
+    "x": 35.2,
+    "y": 0.7,
+    "z": -45.6
+   },
+   "half": {
+    "x": 0.08,
+    "y": 0.7,
+    "z": 0.08
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 35.2,
+    "y": 0.7,
+    "z": -41.4
+   },
+   "half": {
+    "x": 0.08,
+    "y": 0.7,
+    "z": 0.08
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 27.2,
+    "y": 1.3,
+    "z": -38.4
+   },
+   "half": {
+    "x": 0.08,
+    "y": 1.3,
+    "z": 0.08
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 24.8,
+    "y": 1.3,
+    "z": -38.4
+   },
+   "half": {
+    "x": 0.08,
+    "y": 1.3,
+    "z": 0.08
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 47.3,
+    "y": 0.75,
+    "z": -31.5
+   },
+   "half": {
+    "x": 0.95,
+    "y": 0.75,
+    "z": 2.4
+   },
+   "tag": "car"
+  },
+  {
+   "center": {
+    "x": 48.6,
+    "y": 0.75,
+    "z": -9.5
+   },
+   "half": {
+    "x": 0.95,
+    "y": 0.75,
+    "z": 2.4
+   },
+   "tag": "car"
+  },
+  {
+   "center": {
+    "x": 52.5,
+    "y": 0.75,
+    "z": -31.5
+   },
+   "half": {
+    "x": 0.95,
+    "y": 0.75,
+    "z": 2.4
+   },
+   "tag": "car"
+  },
+  {
+   "center": {
+    "x": 52.5,
+    "y": 0.75,
+    "z": -9.5
+   },
+   "half": {
+    "x": 0.95,
+    "y": 0.75,
+    "z": 2.4
+   },
+   "tag": "car"
+  },
+  {
+   "center": {
+    "x": 57.7,
+    "y": 0.75,
+    "z": -31.5
+   },
+   "half": {
+    "x": 0.95,
+    "y": 0.75,
+    "z": 2.4
+   },
+   "tag": "car"
+  },
+  {
+   "center": {
+    "x": 57.7,
+    "y": 0.75,
+    "z": -9.5
+   },
+   "half": {
+    "x": 0.95,
+    "y": 0.75,
+    "z": 2.4
+   },
+   "tag": "car"
+  },
+  {
+   "center": {
+    "x": 62.9,
+    "y": 0.75,
+    "z": -31.5
+   },
+   "half": {
+    "x": 0.95,
+    "y": 0.75,
+    "z": 2.4
+   },
+   "tag": "car"
+  },
+  {
+   "center": {
+    "x": 62.9,
+    "y": 0.75,
+    "z": -9.5
+   },
+   "half": {
+    "x": 0.95,
+    "y": 0.75,
+    "z": 2.4
+   },
+   "tag": "car"
+  },
+  {
+   "center": {
+    "x": 68.1,
+    "y": 0.75,
+    "z": -31.5
+   },
+   "half": {
+    "x": 0.95,
+    "y": 0.75,
+    "z": 2.4
+   },
+   "tag": "car"
+  },
+  {
+   "center": {
+    "x": 68.1,
+    "y": 0.75,
+    "z": -9.5
+   },
+   "half": {
+    "x": 0.95,
+    "y": 0.75,
+    "z": 2.4
+   },
+   "tag": "car"
+  },
+  {
+   "center": {
+    "x": 73.3,
+    "y": 0.75,
+    "z": -31.5
+   },
+   "half": {
+    "x": 0.95,
+    "y": 0.75,
+    "z": 2.4
+   },
+   "tag": "car"
+  },
+  {
+   "center": {
+    "x": 73.3,
+    "y": 0.75,
+    "z": -9.5
+   },
+   "half": {
+    "x": 0.95,
+    "y": 0.75,
+    "z": 2.4
+   },
+   "tag": "car"
+  },
+  {
+   "center": {
+    "x": 74,
+    "y": 1.5,
+    "z": -21
+   },
+   "half": {
+    "x": 1.3,
+    "y": 1.5,
+    "z": 4
+   },
+   "tag": "wall"
+  },
+  {
+   "center": {
+    "x": 45,
+    "y": 2.1,
+    "z": -14
+   },
+   "half": {
+    "x": 0.1,
+    "y": 2.1,
+    "z": 0.1
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 71,
+    "y": 2.1,
+    "z": -14
+   },
+   "half": {
+    "x": 0.1,
+    "y": 2.1,
+    "z": 0.1
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 45,
+    "y": 2.1,
+    "z": -27
+   },
+   "half": {
+    "x": 0.1,
+    "y": 2.1,
+    "z": 0.1
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 71,
+    "y": 2.1,
+    "z": -27
+   },
+   "half": {
+    "x": 0.1,
+    "y": 2.1,
+    "z": 0.1
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 45,
+    "y": 1.8,
+    "z": -20.5
+   },
+   "half": {
+    "x": 0.1,
+    "y": 1.8,
+    "z": 0.1
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 71,
+    "y": 1.8,
+    "z": -20.5
+   },
+   "half": {
+    "x": 0.1,
+    "y": 1.8,
+    "z": 0.1
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 45.4,
+    "y": 0.6,
+    "z": -16.5
+   },
+   "half": {
+    "x": 0.6,
+    "y": 0.6,
+    "z": 0.6
+   },
+   "tag": "prop"
+  },
+  {
+   "center": {
+    "x": 63.3,
+    "y": 1.2,
+    "z": -7.9
+   },
+   "half": {
+    "x": 0.08,
+    "y": 1.2,
+    "z": 0.08
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 56.7,
+    "y": 1.2,
+    "z": -7.9
+   },
+   "half": {
+    "x": 0.08,
+    "y": 1.2,
+    "z": 0.08
+   },
+   "tag": "pole"
+  },
+  {
+   "center": {
+    "x": -29,
+    "y": 0.7,
+    "z": -38.6
+   },
+   "half": {
+    "x": 1.25,
+    "y": 0.7,
+    "z": 0.8
+   },
+   "tag": "prop"
+  },
+  {
+   "center": {
+    "x": -25.5,
+    "y": 0.7,
+    "z": -38.6
+   },
+   "half": {
+    "x": 1.25,
+    "y": 0.7,
+    "z": 0.8
+   },
+   "tag": "prop"
+  },
+  {
+   "center": {
+    "x": -17,
+    "y": 0.7,
+    "z": -38.6
+   },
+   "half": {
+    "x": 1.25,
+    "y": 0.7,
+    "z": 0.8
+   },
+   "tag": "prop"
   }
  ],
  "props": [
@@ -1359,7 +2328,7 @@
    "pos": {
     "x": 78.8,
     "y": 0,
-    "z": 30
+    "z": 37
    },
    "params": {
     "dir": 1
@@ -2512,6 +3481,42 @@
     "glow": 16769696,
     "text": "PAID LEAVE PD\nNow hiring. Now firing."
    }
+  },
+  {
+   "kind": "streetlight",
+   "pos": {
+    "x": -30,
+    "y": 0,
+    "z": -49.4
+   },
+   "params": {
+    "dir": 1,
+    "fake": true
+   }
+  },
+  {
+   "kind": "streetlight",
+   "pos": {
+    "x": 24,
+    "y": 0,
+    "z": -49.4
+   },
+   "params": {
+    "dir": -1,
+    "fake": true
+   }
+  },
+  {
+   "kind": "streetlight",
+   "pos": {
+    "x": 68,
+    "y": 0,
+    "z": 34.6
+   },
+   "params": {
+    "dir": -1,
+    "fake": true
+   }
   }
  ],
  "doors": [],
@@ -3574,6 +4579,53 @@
    "name": "5th St"
   },
   {
+   "kind": "road",
+   "area": {
+    "minX": -52,
+    "maxX": 44,
+    "minZ": -56,
+    "maxZ": -50
+   },
+   "name": "Mill Ln"
+  },
+  {
+   "kind": "road",
+   "area": {
+    "minX": 44,
+    "maxX": 54,
+    "minZ": -56,
+    "maxZ": -50
+   }
+  },
+  {
+   "kind": "road",
+   "area": {
+    "minX": 46,
+    "maxX": 54,
+    "minZ": -76,
+    "maxZ": -56
+   }
+  },
+  {
+   "kind": "road",
+   "area": {
+    "minX": 58,
+    "maxX": 80,
+    "minZ": 27,
+    "maxZ": 33
+   },
+   "name": "Pine Ct"
+  },
+  {
+   "kind": "road",
+   "area": {
+    "minX": 46,
+    "maxX": 58,
+    "minZ": 24,
+    "maxZ": 36
+   }
+  },
+  {
    "kind": "concrete",
    "area": {
     "minX": -8.5,
@@ -3716,6 +4768,123 @@
     "minZ": 9,
     "maxZ": 52
    }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 58,
+    "maxX": 77.5,
+    "minZ": 24.5,
+    "maxZ": 27
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 58,
+    "maxX": 77.5,
+    "minZ": 33,
+    "maxZ": 35.5
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 41,
+    "maxX": 60,
+    "minZ": -97.5,
+    "maxZ": -86.5
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 54,
+    "maxX": 70,
+    "minZ": -66,
+    "maxZ": -44
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 44,
+    "maxX": 54,
+    "minZ": -50,
+    "maxZ": -44
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": -34,
+    "maxX": -8.5,
+    "minZ": -50,
+    "maxZ": -37
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 26,
+    "maxX": 44,
+    "minZ": 7,
+    "maxZ": 34
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 44,
+    "maxX": 77,
+    "minZ": -34,
+    "maxZ": -7
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 8.5,
+    "maxX": 41,
+    "minZ": -89,
+    "maxZ": -86.5
+   }
+  },
+  {
+   "kind": "gravel",
+   "area": {
+    "minX": -49.5,
+    "maxX": -8.5,
+    "minZ": -98,
+    "maxZ": -86.5
+   }
+  },
+  {
+   "kind": "gravel",
+   "area": {
+    "minX": 62,
+    "maxX": 77.5,
+    "minZ": -98,
+    "maxZ": -86.5
+   }
+  },
+  {
+   "kind": "gravel",
+   "area": {
+    "minX": 8.5,
+    "maxX": 44,
+    "minZ": -60,
+    "maxZ": -56
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 8.5,
+    "maxX": 40,
+    "minZ": -50,
+    "maxZ": -36
+   }
   }
  ],
  "lights": [
@@ -3790,6 +4959,59 @@
     "y": 2.9,
     "z": -13.5
    }
+  },
+  {
+   "id": "mast-beacon",
+   "kind": "point",
+   "color": "#ff2a1a",
+   "intensity": 60,
+   "range": 40,
+   "pos": {
+    "x": -14,
+    "y": 25.6,
+    "z": -93
+   },
+   "nightOnly": true,
+   "blink": true
+  },
+  {
+   "id": "pd-door",
+   "kind": "point",
+   "color": "#4a80ff",
+   "intensity": 14,
+   "range": 8,
+   "pos": {
+    "x": 22,
+    "y": 2.9,
+    "z": -88.2
+   },
+   "nightOnly": true
+  },
+  {
+   "id": "donut-spill",
+   "kind": "point",
+   "color": "#ffc890",
+   "intensity": 22,
+   "range": 11,
+   "pos": {
+    "x": 16.5,
+    "y": 2.2,
+    "z": -75
+   },
+   "nightOnly": true
+  },
+  {
+   "id": "dale-bulbs",
+   "kind": "point",
+   "color": "#ffc070",
+   "intensity": 40,
+   "range": 26,
+   "pos": {
+    "x": 58,
+    "y": 4.5,
+    "z": -20.5
+   },
+   "nightOnly": true
   }
  ],
  "ground": "plain",
@@ -4341,6 +5563,64 @@
      "z": 2.5
     }
    ]
+  },
+  {
+   "id": "loop-mill",
+   "points": [
+    {
+     "x": 3,
+     "z": -78
+    },
+    {
+     "x": 3,
+     "z": -54.5
+    },
+    {
+     "x": 48,
+     "z": -54.5
+    },
+    {
+     "x": 48,
+     "z": -78
+    }
+   ]
+  },
+  {
+   "id": "loop-pine",
+   "points": [
+    {
+     "x": 82,
+     "z": 58.5
+    },
+    {
+     "x": 82,
+     "z": 31.5
+    },
+    {
+     "x": 49,
+     "z": 31.5
+    },
+    {
+     "x": 49,
+     "z": 28.5
+    },
+    {
+     "x": 82,
+     "z": 28.5
+    },
+    {
+     "x": 82,
+     "z": 2.5
+    },
+    {
+     "x": 3,
+     "z": 2.5
+    },
+    {
+     "x": 3,
+     "z": 58.5
+    }
+   ]
   }
  ],
  "walks": [
@@ -4430,6 +5710,968 @@
    },
    "kind": "parking",
    "facing": "n"
+  },
+  {
+   "area": {
+    "minX": 41,
+    "maxX": 60,
+    "minZ": -97.5,
+    "maxZ": -92.5
+   },
+   "kind": "parking",
+   "facing": "s"
+  },
+  {
+   "area": {
+    "minX": 56,
+    "maxX": 70,
+    "minZ": -66,
+    "maxZ": -61
+   },
+   "kind": "parking",
+   "facing": "s"
+  },
+  {
+   "area": {
+    "minX": -32,
+    "maxX": -12,
+    "minZ": -50,
+    "maxZ": -45
+   },
+   "kind": "parking",
+   "facing": "s"
+  },
+  {
+   "area": {
+    "minX": 26,
+    "maxX": 31,
+    "minZ": 10,
+    "maxZ": 32
+   },
+   "kind": "parking",
+   "facing": "w"
+  },
+  {
+   "area": {
+    "minX": 46,
+    "maxX": 76,
+    "minZ": -34,
+    "maxZ": -29
+   },
+   "kind": "parking",
+   "facing": "s"
+  },
+  {
+   "area": {
+    "minX": 46,
+    "maxX": 76,
+    "minZ": -12,
+    "maxZ": -7
+   },
+   "kind": "parking",
+   "facing": "n"
+  }
+ ],
+ "buildings": [
+  {
+   "area": {
+    "minX": 9,
+    "maxX": 40,
+    "minZ": -97.5,
+    "maxZ": -89
+   },
+   "h": 4.6,
+   "facing": "n",
+   "wall": 13616816,
+   "trim": 2375802,
+   "sign": "PAID LEAVE PD",
+   "signGlow": 9225471,
+   "sub": "To Protect and Serve, Schedule Permitting",
+   "band": [
+    2775720,
+    15251504
+   ],
+   "windows": "blinds",
+   "door": 22,
+   "notes": [
+    {
+     "text": "BE KIND · REWIND VIDEO",
+     "at": 24.5,
+     "y": 4.05,
+     "w": 15.5,
+     "h": 0.95,
+     "paint": 14867659
+    },
+    {
+     "text": "DAYS SINCE LAST\nINCIDENT: 0",
+     "at": 20.2,
+     "y": 1.7,
+     "w": 1.5,
+     "h": 0.75,
+     "glow": 16742976
+    },
+    {
+     "text": "EVIDENCE",
+     "at": 23.5,
+     "y": 1,
+     "w": 0.8,
+     "h": 0.26
+    },
+    {
+     "text": "PLEASE REWIND\nYOUR STATEMENT",
+     "at": 24.6,
+     "y": 1.6,
+     "w": 1.3,
+     "h": 0.5,
+     "paint": 1976904
+    },
+    {
+     "text": "NOW HIRING\nNO EXPERIENCE PREFERRED",
+     "at": -93.2,
+     "y": 2.1,
+     "w": 6.4,
+     "h": 2.2,
+     "glow": 16765024,
+     "side": "w"
+    }
+   ]
+  },
+  {
+   "area": {
+    "minX": 9,
+    "maxX": 24,
+    "minZ": -73.5,
+    "maxZ": -60
+   },
+   "h": 4,
+   "facing": "s",
+   "wall": 15246012,
+   "trim": 5913128,
+   "sign": "PROBABLE CAUSE DONUTS",
+   "signGlow": 16744640,
+   "awning": [
+    15764152,
+    16773364
+   ],
+   "windows": "lit",
+   "door": 17,
+   "notes": [
+    {
+     "text": "COPS EAT FREE\n(please stop)",
+     "at": 12.2,
+     "y": 1.75,
+     "w": 2.2,
+     "h": 0.7,
+     "paint": 11542624
+    },
+    {
+     "text": "NOW WITH\nEXTRA GLAZE",
+     "at": -68,
+     "y": 1.7,
+     "w": 2.4,
+     "h": 0.8,
+     "side": "w",
+     "paint": 16777215
+    }
+   ]
+  },
+  {
+   "area": {
+    "minX": 26,
+    "maxX": 40,
+    "minZ": -73.5,
+    "maxZ": -60
+   },
+   "h": 7,
+   "facing": "s",
+   "wall": 9077880,
+   "trim": 2763312,
+   "floors": 2,
+   "sign": "IN & OUT BAIL BONDS",
+   "signGlow": 16765024,
+   "parapet": "stepped",
+   "windows": "lit",
+   "door": 30,
+   "notes": [
+    {
+     "text": "IN",
+     "at": 34.2,
+     "y": 5.4,
+     "w": 1.4,
+     "h": 0.8,
+     "glow": 4259696
+    },
+    {
+     "text": "OUT",
+     "at": 36.6,
+     "y": 5.4,
+     "w": 2,
+     "h": 0.8,
+     "glow": 16728128,
+     "flicker": true
+    },
+    {
+     "text": "24 HRS · WE KNOW\nWHERE THE STATION IS",
+     "at": 35.3,
+     "y": 1.7,
+     "w": 2.4,
+     "h": 0.7,
+     "paint": 16770976
+    }
+   ]
+  },
+  {
+   "area": {
+    "minX": -18.5,
+    "maxX": -8.5,
+    "minZ": -60.4,
+    "maxZ": -56
+   },
+   "h": 6.6,
+   "facing": "e",
+   "wall": 8014394,
+   "trim": 2761762,
+   "floors": 2,
+   "sign": "PAWN & ORDER",
+   "signGlow": 16765024,
+   "sub": "WE BUY ANYTHING · WE ASK NOTHING",
+   "parapet": "false",
+   "windows": "lit",
+   "door": -56.85,
+   "notes": [
+    {
+     "text": "ITEMS OF\nUNCLEAR ORIGIN",
+     "at": -59.1,
+     "y": 1.7,
+     "w": 1.9,
+     "h": 0.6,
+     "paint": 6951956
+    }
+   ]
+  },
+  {
+   "area": {
+    "minX": -18.5,
+    "maxX": -8.5,
+    "minZ": -64.8,
+    "maxZ": -60.4
+   },
+   "h": 7.4,
+   "facing": "e",
+   "wall": 4155992,
+   "trim": 2761762,
+   "floors": 2,
+   "sign": "LOAN WOLF",
+   "signGlow": 8454064,
+   "sub": "PAYDAY ADVANCES",
+   "parapet": "stepped",
+   "windows": "lit",
+   "door": -61.25,
+   "notes": [
+    {
+     "text": "APR: yes",
+     "at": -63.5,
+     "y": 1.7,
+     "w": 1.9,
+     "h": 0.5,
+     "paint": 6951956
+    }
+   ]
+  },
+  {
+   "area": {
+    "minX": -18.5,
+    "maxX": -8.5,
+    "minZ": -69.2,
+    "maxZ": -64.8
+   },
+   "h": 6.2,
+   "facing": "e",
+   "wall": 6045562,
+   "trim": 2761762,
+   "floors": 2,
+   "sign": "VAPE ESCAPE",
+   "signGlow": 12615935,
+   "sub": "Now 40% more cloud",
+   "parapet": "false",
+   "windows": "lit",
+   "door": -65.65
+  },
+  {
+   "area": {
+    "minX": -18.5,
+    "maxX": -8.5,
+    "minZ": -73.5,
+    "maxZ": -69.2
+   },
+   "h": 6.9,
+   "facing": "e",
+   "wall": 9735812,
+   "trim": 2761762,
+   "floors": 2,
+   "sign": "FOR LEASE (STILL)",
+   "signGlow": 14211288,
+   "parapet": "stepped",
+   "windows": "blinds",
+   "door": -70.05,
+   "notes": [
+    {
+     "text": "PLEASE\nLEASE ME",
+     "at": -72.2,
+     "y": 1.7,
+     "w": 1.9,
+     "h": 0.6,
+     "paint": 4210752
+    }
+   ]
+  },
+  {
+   "area": {
+    "minX": 20,
+    "maxX": 32,
+    "minZ": -46,
+    "maxZ": -41
+   },
+   "h": 4,
+   "facing": "w",
+   "wall": 14200944,
+   "trim": 9054746,
+   "sign": "BURGER WARRANT",
+   "signGlow": 16752704,
+   "sub": "You have the right to remain hungry",
+   "awning": [
+    13643808,
+    15786176
+   ],
+   "windows": "lit",
+   "door": -42.2,
+   "notes": [
+    {
+     "text": "DRIVE-THRU\nOPEN LATE (ON PAROLE)",
+     "at": 26,
+     "y": 2,
+     "w": 3,
+     "h": 0.8,
+     "glow": 16752704,
+     "side": "n"
+    }
+   ]
+  },
+  {
+   "area": {
+    "minX": -49.3,
+    "maxX": -43,
+    "minZ": -34,
+    "maxZ": -12
+   },
+   "h": 4.6,
+   "facing": "w",
+   "wall": 5921378,
+   "trim": 13672480,
+   "sign": "TREAD LIGHTLY TYRES",
+   "signGlow": 16764992,
+   "sub": "We tyre-d our best",
+   "windows": "dark",
+   "door": -16,
+   "notes": [
+    {
+     "text": "BAY 1",
+     "at": -29,
+     "y": 3.2,
+     "w": 1.2,
+     "h": 0.4
+    },
+    {
+     "text": "BAY 2",
+     "at": -22.5,
+     "y": 3.2,
+     "w": 1.2,
+     "h": 0.4
+    }
+   ]
+  }
+ ],
+ "landmarks": [
+  {
+   "kind": "wreck",
+   "at": {
+    "x": -42,
+    "z": -92.5
+   },
+   "rotY": 0.35,
+   "color": 1974832,
+   "text": "police"
+  },
+  {
+   "kind": "wreck",
+   "at": {
+    "x": -34,
+    "z": -93.5
+   },
+   "rotY": -0.25,
+   "color": 8018490
+  },
+  {
+   "kind": "wreck",
+   "at": {
+    "x": -22,
+    "z": -92
+   },
+   "rotY": 1.5,
+   "color": 3820138
+  },
+  {
+   "kind": "lamp",
+   "at": {
+    "x": 22,
+    "z": -88.75
+   },
+   "h": 2.75,
+   "color": 3832575
+  },
+  {
+   "kind": "sign",
+   "at": {
+    "x": 42.3,
+    "z": -97.1
+   },
+   "rotY": -1.570796,
+   "h": 1.4,
+   "color": 15788240,
+   "text": "RESERVED: CHIEF"
+  },
+  {
+   "kind": "cone",
+   "at": {
+    "x": 42.3,
+    "z": -94.5
+   }
+  },
+  {
+   "kind": "bikerack",
+   "at": {
+    "x": 58.6,
+    "z": -96.4
+   },
+   "rotY": 0
+  },
+  {
+   "kind": "fence",
+   "at": {
+    "x": -49.2,
+    "z": -87
+   },
+   "to": {
+    "x": -9.2,
+    "z": -87
+   },
+   "h": 2.4
+  },
+  {
+   "kind": "fence",
+   "at": {
+    "x": -9.2,
+    "z": -87
+   },
+   "to": {
+    "x": -9.2,
+    "z": -97.4
+   },
+   "h": 2.4
+  },
+  {
+   "kind": "fence",
+   "at": {
+    "x": -9.2,
+    "z": -97.4
+   },
+   "to": {
+    "x": -49.2,
+    "z": -97.4
+   },
+   "h": 2.4
+  },
+  {
+   "kind": "fence",
+   "at": {
+    "x": -49.2,
+    "z": -97.4
+   },
+   "to": {
+    "x": -49.2,
+    "z": -87
+   },
+   "h": 2.4
+  },
+  {
+   "kind": "sign",
+   "at": {
+    "x": -30,
+    "z": -86.9
+   },
+   "rotY": -1.570796,
+   "h": 1.2,
+   "color": 16765024,
+   "text": "IMPOUND\nIf you can read this\nit's already here"
+  },
+  {
+   "kind": "cones",
+   "at": {
+    "x": -31,
+    "z": -96
+   }
+  },
+  {
+   "kind": "crates",
+   "at": {
+    "x": -46,
+    "z": -96.2
+   }
+  },
+  {
+   "kind": "mast",
+   "at": {
+    "x": -14,
+    "z": -93
+   },
+   "h": 25
+  },
+  {
+   "kind": "fence",
+   "at": {
+    "x": 64,
+    "z": -87
+   },
+   "to": {
+    "x": 77.2,
+    "z": -87
+   },
+   "h": 2.6
+  },
+  {
+   "kind": "fence",
+   "at": {
+    "x": 77.2,
+    "z": -87
+   },
+   "to": {
+    "x": 77.2,
+    "z": -97.4
+   },
+   "h": 2.6
+  },
+  {
+   "kind": "fence",
+   "at": {
+    "x": 77.2,
+    "z": -97.4
+   },
+   "to": {
+    "x": 64,
+    "z": -97.4
+   },
+   "h": 2.6
+  },
+  {
+   "kind": "fence",
+   "at": {
+    "x": 64,
+    "z": -97.4
+   },
+   "to": {
+    "x": 64,
+    "z": -87
+   },
+   "h": 2.6
+  },
+  {
+   "kind": "transformer",
+   "at": {
+    "x": 67,
+    "z": -90.5
+   }
+  },
+  {
+   "kind": "transformer",
+   "at": {
+    "x": 67,
+    "z": -94.5
+   }
+  },
+  {
+   "kind": "transformer",
+   "at": {
+    "x": 70.5,
+    "z": -90.5
+   }
+  },
+  {
+   "kind": "transformer",
+   "at": {
+    "x": 70.5,
+    "z": -94.5
+   }
+  },
+  {
+   "kind": "insulator",
+   "at": {
+    "x": 74.5,
+    "z": -90
+   },
+   "rotY": 1.570796,
+   "h": 7
+  },
+  {
+   "kind": "insulator",
+   "at": {
+    "x": 74.5,
+    "z": -95
+   },
+   "rotY": 1.570796,
+   "h": 7
+  },
+  {
+   "kind": "sign",
+   "at": {
+    "x": 70.6,
+    "z": -86.85
+   },
+   "rotY": -1.570796,
+   "h": 1.1,
+   "color": 16764992,
+   "text": "DANGER HIGH VOLTAGE\nYes, even you"
+  },
+  {
+   "kind": "donut",
+   "at": {
+    "x": 11.5,
+    "z": -71.5
+   },
+   "rotY": 1.570796,
+   "h": 6.5
+  },
+  {
+   "kind": "dumpster",
+   "at": {
+    "x": 14,
+    "z": -58.2
+   },
+   "rotY": 1.570796,
+   "color": 3103290
+  },
+  {
+   "kind": "dumpster",
+   "at": {
+    "x": 33.5,
+    "z": -58.2
+   },
+   "rotY": 1.570796,
+   "color": 3099242
+  },
+  {
+   "kind": "dumpster",
+   "at": {
+    "x": 20,
+    "z": -58.6
+   },
+   "rotY": 1.570796,
+   "color": 6969914
+  },
+  {
+   "kind": "crates",
+   "at": {
+    "x": 27,
+    "z": -59
+   }
+  },
+  {
+   "kind": "crates",
+   "at": {
+    "x": 40,
+    "z": -58.8
+   }
+  },
+  {
+   "kind": "cruiser",
+   "at": {
+    "x": 47.5,
+    "z": -95
+   },
+   "rotY": 3.141593,
+   "color": 1974832,
+   "text": "police"
+  },
+  {
+   "kind": "cruiser",
+   "at": {
+    "x": 50.1,
+    "z": -95
+   },
+   "rotY": 3.141593,
+   "color": 1974832,
+   "text": "police"
+  },
+  {
+   "kind": "sign",
+   "at": {
+    "x": 35.2,
+    "z": -43.5
+   },
+   "rotY": 0,
+   "h": 1.4,
+   "color": 16765056,
+   "text": "THE USUAL SUSPECT\nFRIES (PLEAD THE FIFTH)\nMIRANDA MEAL"
+  },
+  {
+   "kind": "sign",
+   "at": {
+    "x": 26,
+    "z": -38.4
+   },
+   "rotY": -1.570796,
+   "h": 2.6,
+   "color": 15788240,
+   "text": "CLEARANCE 7'2\""
+  },
+  {
+   "kind": "parked",
+   "at": {
+    "x": 47.3,
+    "z": -31.5
+   },
+   "rotY": 3.141593,
+   "color": 9054762,
+   "text": "$4,999"
+  },
+  {
+   "kind": "parked",
+   "at": {
+    "x": 48.6,
+    "z": -9.5
+   },
+   "rotY": 3.141593,
+   "color": 8018474,
+   "text": "ASK DALE"
+  },
+  {
+   "kind": "parked",
+   "at": {
+    "x": 52.5,
+    "z": -31.5
+   },
+   "rotY": 3.141593,
+   "color": 2771578,
+   "text": "$4,998"
+  },
+  {
+   "kind": "parked",
+   "at": {
+    "x": 52.5,
+    "z": -9.5
+   },
+   "rotY": 3.141593,
+   "color": 4864602,
+   "text": "NO"
+  },
+  {
+   "kind": "parked",
+   "at": {
+    "x": 57.7,
+    "z": -31.5
+   },
+   "rotY": 3.141593,
+   "color": 6974042,
+   "text": "RUNS"
+  },
+  {
+   "kind": "parked",
+   "at": {
+    "x": 57.7,
+    "z": -9.5
+   },
+   "rotY": 3.141593,
+   "color": 10504746,
+   "text": "$12 + A HUG"
+  },
+  {
+   "kind": "parked",
+   "at": {
+    "x": 62.9,
+    "z": -31.5
+   },
+   "rotY": 3.141593,
+   "color": 3824186,
+   "text": "RAN"
+  },
+  {
+   "kind": "parked",
+   "at": {
+    "x": 62.9,
+    "z": -9.5
+   },
+   "rotY": 3.141593,
+   "color": 2779754,
+   "text": "SOLD (LIED)"
+  },
+  {
+   "kind": "parked",
+   "at": {
+    "x": 68.1,
+    "z": -31.5
+   },
+   "rotY": 3.141593,
+   "color": 1710618,
+   "text": "$FREE (CURSED)"
+  },
+  {
+   "kind": "parked",
+   "at": {
+    "x": 68.1,
+    "z": -9.5
+   },
+   "rotY": 3.141593,
+   "color": 9079442,
+   "text": "$4,997"
+  },
+  {
+   "kind": "parked",
+   "at": {
+    "x": 73.3,
+    "z": -31.5
+   },
+   "rotY": 3.141593,
+   "color": 12630176,
+   "text": "$5,000 OBO"
+  },
+  {
+   "kind": "parked",
+   "at": {
+    "x": 73.3,
+    "z": -9.5
+   },
+   "rotY": 3.141593,
+   "color": 5909034,
+   "text": "AS IS"
+  },
+  {
+   "kind": "trailer",
+   "at": {
+    "x": 74,
+    "z": -21
+   },
+   "rotY": 3.141593
+  },
+  {
+   "kind": "bulbs",
+   "at": {
+    "x": 45,
+    "z": -14
+   },
+   "to": {
+    "x": 71,
+    "z": -14
+   },
+   "h": 4.2
+  },
+  {
+   "kind": "bulbs",
+   "at": {
+    "x": 45,
+    "z": -27
+   },
+   "to": {
+    "x": 71,
+    "z": -27
+   },
+   "h": 4.2
+  },
+  {
+   "kind": "pennants",
+   "at": {
+    "x": 45,
+    "z": -20.5
+   },
+   "to": {
+    "x": 71,
+    "z": -20.5
+   },
+   "h": 3.6
+  },
+  {
+   "kind": "tubeman",
+   "at": {
+    "x": 45.4,
+    "z": -16.5
+   },
+   "color": 16738848
+  },
+  {
+   "kind": "sign",
+   "at": {
+    "x": 60,
+    "z": -7.9
+   },
+   "rotY": -1.570796,
+   "h": 2.4,
+   "color": 16765024,
+   "text": "HONEST DALE'S PRE-LOVED AUTOS\nNo Refunds · No Questions · No Dale"
+  },
+  {
+   "kind": "dumpster",
+   "at": {
+    "x": -29,
+    "z": -38.6
+   },
+   "rotY": 1.570796,
+   "color": 3103290
+  },
+  {
+   "kind": "dumpster",
+   "at": {
+    "x": -25.5,
+    "z": -38.6
+   },
+   "rotY": 1.570796,
+   "color": 3099242
+  },
+  {
+   "kind": "dumpster",
+   "at": {
+    "x": -17,
+    "z": -38.6
+   },
+   "rotY": 1.570796,
+   "color": 3103290
+  },
+  {
+   "kind": "pallets",
+   "at": {
+    "x": -20.5,
+    "z": -38.8
+   }
+  },
+  {
+   "kind": "lamp",
+   "at": {
+    "x": -22.6,
+    "z": -36.9
+   },
+   "h": 2.6,
+   "color": 16760944
+  },
+  {
+   "kind": "tyres",
+   "at": {
+    "x": -47.5,
+    "z": -11.2
+   }
+  },
+  {
+   "kind": "tyres",
+   "at": {
+    "x": -46.3,
+    "z": -10.2
+   }
   }
  ],
  "edges": [

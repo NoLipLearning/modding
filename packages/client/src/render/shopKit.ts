@@ -1,0 +1,528 @@
+import * as THREE from 'three';
+import type { Level } from '@ci/shared';
+import { seededRng } from '@ci/shared';
+import { Batch, quadGeo, type Frame } from './batch';
+import { paintTexture, signTexture, stripeTexture } from './signKit';
+import { toon, toonUnique } from './style';
+import { litLevel } from './timeOfDay';
+import { chainTex } from './worldTex';
+
+type Building = NonNullable<Level['buildings']>[number];
+type Landmark = NonNullable<Level['landmarks']>[number];
+
+export type ShopView = {
+  /** Blinks the mast light and flickers neon that is meant to flicker. `t` is seconds. */
+  update(t: number): void;
+};
+
+/** Turn for a frame whose local +x points out of the `facing` side. */
+const OUT: Record<'n' | 's' | 'e' | 'w', number> = { e: 0, n: -Math.PI / 2, w: Math.PI, s: Math.PI / 2 };
+
+/**
+ * Shopfront buildings (the `buildings` list: a dressed box with a lit sign) and one-off set pieces
+ * (`landmarks`). Drawn only; a building's collision comes from the level when it is decorated.
+ */
+export function buildShops(level: Level, root: THREE.Object3D): ShopView {
+  const b = new Batch();
+  const rand = seededRng(`${level.id}:shops`);
+  const extra: THREE.Object3D[] = [];
+  const flickers: THREE.MeshBasicMaterial[] = [];
+  const blinks: THREE.MeshToonMaterial[] = [];
+  const dark = toon(0x1a1b22);
+  const footing = toon(0x3a3634);
+  const roofTop = toon(0x4a4846);
+  const steel = toon(0x8f949c);
+  const glassDark = toonUnique({ color: 0x1c2630, raw: true });
+  const glassLit = toonUnique({ color: 0x2a2418, emissive: 0xffd49a, emissiveIntensity: 1.3, raw: true });
+  const blinds = toonUnique({
+    map: stripeTexture(0xd8d4c8, 0xb8b4a8, 16),
+    color: 0xffffff,
+    emissive: 0xffe2b0,
+    emissiveIntensity: 0.35,
+  });
+  const boards = toon(0x8a6c4a);
+  const headOn = toonUnique({ color: 0xfff6d8, emissive: 0xfff2c0, emissiveIntensity: 2, raw: true });
+  const bulb = toonUnique({ color: 0xffe0a0, emissive: 0xffc870, emissiveIntensity: 2.4, raw: true });
+  const flagGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(0, 0.18, -0.2),
+    new THREE.Vector3(0, 0.18, 0.2),
+    new THREE.Vector3(0, -0.22, 0),
+  ]);
+  flagGeo.computeVertexNormals();
+  const tyreGeo = new THREE.TorusGeometry(0.34, 0.13, 6, 14);
+  const wavers: THREE.Object3D[] = [];
+
+  /** A lit board (letters on dark), thin along local x, facing out of the frame. */
+  const board = (
+    text: string,
+    glow: number,
+    w: number,
+    h: number,
+    f: Frame,
+    x: number,
+    y: number,
+    z: number,
+    flicker = false,
+  ) => {
+    // The board itself merges with everything else; only the lettered face is its own mesh.
+    b.box(dark, 0.14, h, w, x, y, z, f);
+    const face = new THREE.MeshBasicMaterial({ map: signTexture(text, glow, w / h), fog: true });
+    if (flicker) flickers.push(face);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), face);
+    const c = Math.cos(f.ry);
+    const s = Math.sin(f.ry);
+    const fx = x + 0.075;
+    m.position.set(f.x + fx * c + z * s, f.y + y, f.z - fx * s + z * c);
+    m.rotation.y = f.ry + Math.PI / 2;
+    extra.push(m);
+  };
+
+  /** Letters painted on a wall or a window: a see-through plane just off the wall, lit like paint. */
+  const paint = (text: string, color: number, w: number, h: number, f: Frame, y: number, z: number) => {
+    const mat = new THREE.MeshLambertMaterial({
+      map: paintTexture(text, color, w / h),
+      transparent: true,
+      depthWrite: false,
+    });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    const c = Math.cos(f.ry);
+    const s = Math.sin(f.ry);
+    const x = 0.11;
+    m.position.set(f.x + x * c + z * s, f.y + y, f.z - x * s + z * c);
+    m.rotation.y = f.ry + Math.PI / 2;
+    extra.push(m);
+  };
+
+  /** Local z on a wall's frame for a world position `p` along that wall (x for n/s walls, z for e/w). */
+  const along = (f: Frame, p: number, onX: boolean) =>
+    onX ? Math.sin(f.ry) * (p - f.x) : Math.cos(f.ry) * (p - f.z);
+
+  for (const bd of level.buildings ?? []) building(bd);
+  for (const lm of level.landmarks ?? []) landmark(lm);
+
+  function building(bd: Building) {
+    const a = bd.area;
+    const f0 = bd.facing;
+    const alongX = f0 === 'n' || f0 === 's';
+    const W = alongX ? a.maxX - a.minX : a.maxZ - a.minZ;
+    const D = alongX ? a.maxZ - a.minZ : a.maxX - a.minX;
+    const cx = (a.minX + a.maxX) / 2;
+    const cz = (a.minZ + a.maxZ) / 2;
+    const front = {
+      n: { x: cx, z: a.maxZ },
+      s: { x: cx, z: a.minZ },
+      e: { x: a.maxX, z: cz },
+      w: { x: a.minX, z: cz },
+    }[f0];
+    const f: Frame = { x: front.x, y: 0, z: front.z, ry: OUT[f0] };
+    const h = bd.h;
+    const wall = toon(bd.wall);
+    const trim = toon(bd.trim ?? 0x3a2e2a);
+    // Body, footing, a band under the roofline, and the parapet.
+    b.mbox(wall, D, h, W, -D / 2, h / 2, 0, f);
+    b.box(footing, D + 0.08, 0.45, W + 0.08, -D / 2, 0.22, 0, f);
+    b.box(trim, D + 0.16, 0.3, W + 0.16, -D / 2, h - 0.15, 0, f);
+    const par = bd.parapet ?? 'flat';
+    const ph = 0.8;
+    b.box(trim, 0.22, ph, W + 0.16, 0.0, h + ph / 2, 0, f);
+    b.box(trim, 0.22, ph, W + 0.16, -D, h + ph / 2, 0, f);
+    for (const z of [-W / 2, W / 2]) b.box(trim, D, ph, 0.22, -D / 2, h + ph / 2, z, f);
+    if (par === 'stepped') b.box(trim, 0.24, 1.2, W * 0.4, 0.0, h + ph + 0.6, 0, f);
+    if (par === 'false') b.box(wall, 0.3, 1.8, W + 0.16, 0.05, h + ph + 0.9, 0, f);
+    b.box(roofTop, D - 0.3, 0.06, W - 0.3, -D / 2, h + 0.03, 0, f);
+    // Rooftop units.
+    for (let i = 0; i < Math.max(1, Math.floor(W / 10)); i++)
+      b.box(toon(0x9a9a96), 1.4, 0.9, 1.8, -D * (0.35 + rand() * 0.3), h + 0.45, (rand() - 0.5) * (W - 3), f);
+    // Windows: big shop windows on the ground floor, smaller ones above.
+    const floors = bd.floors ?? 1;
+    const fh = h / floors;
+    const winMat =
+      bd.windows === 'dark'
+        ? glassDark
+        : bd.windows === 'blinds'
+          ? blinds
+          : bd.windows === 'boarded'
+            ? boards
+            : glassLit;
+    const door = bd.door === undefined ? 0 : along(f, bd.door, alongX);
+    for (let fl = 0; fl < floors; fl++) {
+      const ground = fl === 0;
+      const ww = ground ? 2.6 : 1.3;
+      const wh = ground ? 1.9 : 1.2;
+      const wy = fl * fh + (ground ? 0.7 + wh / 2 : fh * 0.55);
+      const step = ground ? 3.2 : 2.2;
+      const n = Math.max(1, Math.floor((W - 1.2) / step));
+      for (let i = 0; i < n; i++) {
+        let z = -((n - 1) * step) / 2 + i * step;
+        // A narrow shop with one window: put it beside the door rather than losing it.
+        if (ground && n === 1 && door !== 0) z = door > 0 ? door - 2.0 : door + 2.0;
+        if (ground && Math.abs(z - door) < (n === 1 ? 1.9 : 2.6)) continue;
+        const lit = winMat === glassLit && !ground ? (rand() < 0.3 ? glassLit : glassDark) : winMat;
+        b.box(lit, 0.08, wh, ww, 0.04, wy, z, f);
+        b.box(trim, 0.12, 0.1, ww + 0.2, 0.06, wy - wh / 2 - 0.05, z, f);
+      }
+    }
+    if (bd.band) {
+      const tex = stripeTexture(bd.band[0], bd.band[1], Math.max(8, Math.round(W / 0.9))).clone();
+      tex.needsUpdate = true;
+      tex.center.set(0.5, 0.5);
+      tex.rotation = 0.5;
+      b.box(toonUnique({ map: tex, color: 0xffffff, raw: true }), 0.06, 0.4, W, 0.03, h - 0.55, 0, f);
+    }
+    // Door, with an awning over the front if it has one.
+    b.box(glassDark, 0.08, 2.3, 1.2, 0.04, 1.15, door, f);
+    b.box(trim, 0.14, 0.14, 1.5, 0.07, 2.37, door, f);
+    if (bd.awning) {
+      const [c1, c2] = bd.awning;
+      const can = toonUnique({ map: stripeTexture(c1, c2, 14), color: 0xffffff, raw: true });
+      b.add(can, new THREE.BoxGeometry(1.3, 0.08, Math.min(W - 0.6, 12)), 0.6, 2.75, door, {
+        frame: f,
+        rz: -0.32,
+      });
+    }
+    // The sign above, with an optional second line.
+    if (bd.sign) {
+      const sw = Math.min(W * 0.8, 9);
+      board(bd.sign, bd.signGlow ?? 0xffd060, sw, 1, f, 0.12, Math.min(h - 0.55, fh + 0.2 + 0.6), 0);
+      if (bd.sub)
+        board(
+          bd.sub,
+          bd.signGlow ?? 0xffd060,
+          sw * 0.9,
+          0.42,
+          f,
+          0.12,
+          Math.min(h - 0.55, fh + 0.2 + 0.6) - 0.78,
+          0,
+        );
+    }
+    for (const n of bd.notes ?? []) {
+      const side = n.side ?? 'front';
+      const c = side === 'front' ? f0 : side;
+      // The wall's own frame: the middle of that wall, local +x out of it.
+      const wc = {
+        n: { x: cx, z: a.maxZ },
+        s: { x: cx, z: a.minZ },
+        e: { x: a.maxX, z: cz },
+        w: { x: a.minX, z: cz },
+      }[c];
+      const wf: Frame = { x: wc.x, y: 0, z: wc.z, ry: OUT[c] };
+      const z = along(wf, n.at, c === 'n' || c === 's');
+      if (n.paint !== undefined) paint(n.text, n.paint, n.w, n.h, wf, n.y, z);
+      else board(n.text, n.glow ?? 0xf0e8d0, n.w, n.h, wf, 0.1, n.y, z, n.flicker);
+    }
+  }
+
+  function landmark(lm: Landmark) {
+    const at = lm.at ?? { x: 0, z: 0 };
+    const f: Frame = { x: at.x, y: 0, z: at.z, ry: lm.rotY ?? 0 };
+    switch (lm.kind) {
+      case 'mast': {
+        // A lattice tower in red and white bands with a blinking light on top, and its hut.
+        const h = lm.h ?? 25;
+        const red = toon(0xc8352a);
+        const white = toon(0xf0ece4);
+        const seg = 2.5;
+        for (let i = 0; i * seg < h; i++) {
+          const y0 = i * seg;
+          const w0 = 1.6 * (1 - y0 / h) + 0.35;
+          const w1 = 1.6 * (1 - (y0 + seg) / h) + 0.35;
+          const m = Math.floor(i / 2) % 2 ? red : white;
+          for (const [sx, sz] of [
+            [1, 1],
+            [1, -1],
+            [-1, 1],
+            [-1, -1],
+          ] as const)
+            b.add(
+              m,
+              new THREE.CylinderGeometry(0.06, 0.06, seg, 5),
+              (sx * (w0 + w1)) / 2,
+              y0 + seg / 2,
+              (sz * (w0 + w1)) / 2,
+              {
+                frame: f,
+              },
+            );
+          for (const r of [0, Math.PI / 2, Math.PI, -Math.PI / 2])
+            b.add(m, new THREE.BoxGeometry(0.05, 0.05, w0 * 2.6), 0, y0 + seg / 2, 0, {
+              frame: { ...f, x: f.x + Math.cos(r) * w0 * 0.0 + Math.sin(r) * w0, z: f.z + Math.cos(r) * w0 },
+              rx: 0.75,
+              ry: r,
+            });
+        }
+        const beacon = toonUnique({ color: 0x3a0a08, emissive: 0xff2a1a, emissiveIntensity: 3, raw: true });
+        blinks.push(beacon);
+        b.add(beacon, new THREE.SphereGeometry(0.28, 10, 8), 0, h + 0.3, 0, { frame: f });
+        b.box(toon(0xb8bcc2), 2.6, 2.3, 2.2, 2.6, 1.15, 0, f);
+        break;
+      }
+      case 'donut': {
+        // A giant donut on a pole: brown dough, pink icing, sprinkles.
+        const h = lm.h ?? 6;
+        b.add(toon(0x5a5a60), new THREE.CylinderGeometry(0.14, 0.18, h, 8), 0, h / 2, 0, { frame: f });
+        b.add(toon(0xb07a3a), new THREE.TorusGeometry(1.2, 0.55, 10, 22), 0, h + 1.2, 0, {
+          frame: f,
+          ry: Math.PI / 2,
+        });
+        b.add(
+          toonUnique({ color: 0xf08ab8, emissive: 0xf08ab8, emissiveIntensity: 0.6 }),
+          new THREE.TorusGeometry(1.2, 0.5, 8, 22, Math.PI * 2),
+          0.12,
+          h + 1.25,
+          0,
+          { frame: f, ry: Math.PI / 2 },
+        );
+        for (let i = 0; i < 14; i++) {
+          const ang = (i / 14) * Math.PI * 2;
+          b.add(
+            toon([0xffe040, 0x40c0ff, 0xffffff, 0x60e060][i % 4]!),
+            new THREE.BoxGeometry(0.12, 0.08, 0.25),
+            0.62,
+            h + 1.2 + Math.sin(ang) * 1.2,
+            Math.cos(ang) * 1.2,
+            { frame: f, rx: ang },
+          );
+        }
+        break;
+      }
+      case 'transformer': {
+        const m = toon(0x7a8a7a);
+        b.box(m, 1.8, 2.2, 1.4, 0, 1.1, 0, f);
+        for (let i = -3; i <= 3; i++) b.box(toon(0x6a7a6a), 2.0, 1.8, 0.06, 0, 1.0, i * 0.2, f);
+        for (const z of [-0.4, 0, 0.4])
+          b.add(toon(0xc8b080), new THREE.CylinderGeometry(0.1, 0.14, 0.7, 8), 0, 2.55, z, { frame: f });
+        break;
+      }
+      case 'insulator': {
+        const h = lm.h ?? 7;
+        for (const z of [-1.6, 1.6]) b.box(steel, 0.25, h, 0.25, 0, h / 2, z, f);
+        b.box(steel, 0.25, 0.25, 3.6, 0, h, 0, f);
+        for (const z of [-1, 0, 1])
+          b.add(toon(0xc8b080), new THREE.CylinderGeometry(0.12, 0.16, 0.9, 8), 0, h - 0.6, z, { frame: f });
+        break;
+      }
+      case 'dumpster': {
+        const c = toon(lm.color ?? 0x2f5a3a);
+        b.box(c, 1.6, 1.3, 2.4, 0, 0.65, 0, f);
+        b.box(toon(0x1e1f24), 1.7, 0.1, 2.5, 0, 1.35, 0, f);
+        break;
+      }
+      case 'crates':
+        for (let i = 0; i < 5; i++)
+          b.box(
+            toon(0x9a7a4a),
+            0.7,
+            0.6,
+            0.7,
+            (i % 2) * 0.75,
+            0.3 + Math.floor(i / 2) * 0.6,
+            (i % 3) * 0.3,
+            f,
+          );
+        break;
+      case 'cruiser':
+      case 'parked':
+      case 'wreck': {
+        // A parked car as plain merged boxes (a full car model costs about 70 draw calls).
+        const wreck = lm.kind === 'wreck';
+        const paint = toon(lm.color ?? 0x1e2230);
+        const tilt = wreck ? 0.05 : 0;
+        b.add(paint, new THREE.BoxGeometry(1.84, 0.62, 4.6), 0, 0.62, 0, { frame: f, rz: tilt });
+        b.add(paint, new THREE.BoxGeometry(1.6, 0.52, 2.3), 0, 1.18, -0.2, {
+          frame: f,
+          rz: tilt,
+          rx: wreck ? 0.04 : 0,
+        });
+        b.add(glassDark, new THREE.BoxGeometry(1.64, 0.36, 2.0), 0, 1.2, -0.2, { frame: f, rz: tilt });
+        if (lm.text && lm.text !== 'police') {
+          // A price on the windscreen, readable from the side the car is parked toward.
+          board(lm.text, 0xfff0a0, 1.3, 0.42, f, 0.82, 1.2, -0.2);
+          // The cursed free car keeps its headlights on.
+          if (/CURSED/.test(lm.text))
+            for (const x of [-0.6, 0.6])
+              b.add(headOn, new THREE.BoxGeometry(0.4, 0.18, 0.06), x, 0.78, 2.31, { frame: f });
+        }
+        if (lm.text === 'police') {
+          b.add(toon(0xf2f2ee), new THREE.BoxGeometry(1.88, 0.4, 1.9), 0, 0.66, -0.1, { frame: f, rz: tilt });
+          b.add(toon(0xd02a2a), new THREE.BoxGeometry(0.6, 0.12, 0.3), -0.32, 1.5, -0.2, { frame: f });
+          b.add(toon(0x2a52d0), new THREE.BoxGeometry(0.6, 0.12, 0.3), 0.32, 1.5, -0.2, { frame: f });
+        }
+        for (const [sx, sz] of [
+          [1, 1.45],
+          [-1, 1.45],
+          [1, -1.45],
+          [-1, -1.45],
+        ] as const) {
+          if (wreck && sx === 1 && sz > 0) continue;
+          b.add(dark, new THREE.CylinderGeometry(0.34, 0.34, 0.24, 10), sx * 0.84, 0.34, sz, {
+            frame: f,
+            rz: Math.PI / 2,
+          });
+        }
+        if (wreck) b.box(toon(0x6a6a6a), 0.4, 0.3, 0.5, 0.7, 0.15, 1.45, f);
+        break;
+      }
+      case 'tubeman': {
+        // The inflatable waving man: a stack of segments that sway, each a little more than the last.
+        const g = new THREE.Group();
+        g.position.set(at.x, 0, at.z);
+        const m = toonUnique({
+          color: lm.color ?? 0xff6a20,
+          emissive: lm.color ?? 0xff6a20,
+          emissiveIntensity: 0.25,
+        });
+        b.add(toon(0x3a3a40), new THREE.CylinderGeometry(0.5, 0.6, 0.6, 10), 0, 0.3, 0, { frame: f });
+        let parent: THREE.Object3D = g;
+        for (let i = 0; i < 6; i++) {
+          const seg = new THREE.Group();
+          seg.position.y = i === 0 ? 0.6 : 0.85;
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.85, 8), m);
+          body.position.y = 0.42;
+          seg.add(body);
+          if (i === 4)
+            for (const sx of [-1, 1]) {
+              const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.2, 6), m);
+              arm.position.set(sx * 0.6, 0.5, 0);
+              arm.rotation.z = sx * 1.1;
+              seg.add(arm);
+            }
+          parent.add(seg);
+          wavers.push(seg);
+          parent = seg;
+        }
+        extra.push(g);
+        break;
+      }
+      case 'bulbs':
+      case 'pennants': {
+        // A sagging line between two poles: warm bulbs, or little coloured flags.
+        const to = lm.to ?? at;
+        const h = lm.h ?? 4.2;
+        for (const p of [at, to]) b.add(steel, new THREE.CylinderGeometry(0.07, 0.09, h, 6), p.x, h / 2, p.z);
+        const len = Math.hypot(to.x - at.x, to.z - at.z);
+        const n = Math.max(2, Math.round(len / (lm.kind === 'bulbs' ? 1.1 : 0.7)));
+        const ry = Math.atan2(to.x - at.x, to.z - at.z);
+        for (let i = 1; i < n; i++) {
+          const u = i / n;
+          const x = at.x + (to.x - at.x) * u;
+          const z = at.z + (to.z - at.z) * u;
+          const y = h - 0.15 - Math.sin(u * Math.PI) * 0.9;
+          if (lm.kind === 'bulbs') b.add(bulb, new THREE.SphereGeometry(0.09, 6, 5), x, y - 0.1, z);
+          else
+            b.add(
+              toon([0xd03030, 0xf0f0f0, 0x2a5ad0, 0xf0c020][i % 4]!, { side: THREE.DoubleSide }),
+              flagGeo,
+              x,
+              y - 0.18,
+              z,
+              { ry },
+            );
+        }
+        break;
+      }
+      case 'trailer': {
+        // A site office: a long white box on blocks with a door, steps and two windows.
+        b.box(toon(0xe8e6de), 2.6, 2.5, 8, 0, 1.65, 0, f);
+        for (const z of [-3, 3]) b.box(footing, 0.5, 0.4, 0.5, 0, 0.2, z, f);
+        b.box(glassLit, 0.06, 0.9, 1.4, 1.31, 1.9, -2, f);
+        b.box(glassLit, 0.06, 0.9, 1.4, 1.31, 1.9, 2.2, f);
+        b.box(toon(0x5a5048), 0.06, 1.9, 0.9, 1.31, 1.4, 0.2, f);
+        b.box(toon(0x6a6a6a), 0.9, 0.2, 1.1, 1.75, 0.3, 0.2, f);
+        break;
+      }
+      case 'tyres':
+        for (let i = 0; i < 5; i++)
+          b.add(dark, tyreGeo, (i % 2) * 0.1, 0.13 + i * 0.26, 0, { frame: f, rx: Math.PI / 2 });
+        break;
+      case 'pallets':
+        for (let i = 0; i < 4; i++)
+          b.box(toon(0xa88a5a), 1.2, 0.14, 1.0, 0, 0.07 + i * 0.16, (i % 2) * 0.06, f);
+        break;
+      case 'cone':
+        b.add(toon(0xe0602a), new THREE.ConeGeometry(0.2, 0.75, 8), 0, 0.37, 0, { frame: f });
+        break;
+      case 'cones':
+        for (let i = 0; i < 7; i++)
+          b.add(
+            toon(0xe0602a),
+            new THREE.ConeGeometry(0.18, 0.7, 8),
+            (rand() - 0.5) * 1.6,
+            0.35,
+            (rand() - 0.5) * 1.6,
+            { frame: f },
+          );
+        break;
+      case 'bikerack':
+        for (let i = 0; i < 3; i++)
+          b.add(steel, new THREE.TorusGeometry(0.4, 0.03, 6, 12, Math.PI), 0, 0, i * 0.6, { frame: f });
+        b.add(toon(0x1e1f24), new THREE.TorusGeometry(0.33, 0.04, 6, 16), 0.05, 0.36, 0.6, { frame: f });
+        break;
+      case 'fence': {
+        // A tall chain-link run from `at` to `to`.
+        const to = lm.to ?? at;
+        const len = Math.hypot(to.x - at.x, to.z - at.z);
+        const ff: Frame = { x: at.x, y: 0, z: at.z, ry: Math.atan2(to.x - at.x, to.z - at.z) - Math.PI / 2 };
+        const h = lm.h ?? 2.4;
+        const mesh = toon(0xc8ccd2, { map: chainTex(), alphaTest: 0.5, side: THREE.DoubleSide });
+        const n = Math.max(1, Math.round(len / 2.5));
+        for (let i = 0; i <= n; i++) b.box(steel, 0.07, h, 0.07, (len * i) / n, h / 2, 0, ff);
+        b.box(steel, len, 0.05, 0.05, len / 2, h, 0, ff);
+        b.add(
+          mesh,
+          quadGeo(
+            new THREE.Vector3(0, 0.1, 0),
+            new THREE.Vector3(len, 0.1, 0),
+            new THREE.Vector3(len, h, 0),
+            new THREE.Vector3(0, h, 0),
+            new THREE.Vector3(0, 0, 1),
+          ),
+          0,
+          0,
+          0,
+          { frame: ff },
+        );
+        break;
+      }
+      case 'sign': {
+        // A free-standing board on two posts.
+        const h = lm.h ?? 2.2;
+        const lines = (lm.text ?? '').split('\n');
+        const w = Math.max(1.6, Math.max(...lines.map((l) => l.length)) * 0.2);
+        const bh = Math.max(0.8, lines.length * 0.36);
+        for (const z of [-w / 2 + 0.2, w / 2 - 0.2]) b.box(toon(0x2a2d33), 0.1, h, 0.1, 0, h / 2, z, f);
+        board(lm.text ?? '', lm.color ?? 0xf0e8d0, w, bh, f, 0.08, h + bh / 2 - 0.2, 0);
+        break;
+      }
+      case 'lamp': {
+        // A small lamp over a door (glow only).
+        b.add(
+          toonUnique({ color: 0x101830, emissive: lm.color ?? 0x3a7aff, emissiveIntensity: 2.6, raw: true }),
+          new THREE.SphereGeometry(0.2, 10, 8),
+          0,
+          lm.h ?? 2.8,
+          0,
+          { frame: f },
+        );
+        break;
+      }
+    }
+  }
+
+  b.flush(root, true);
+  for (const m of extra) root.add(m);
+  const lit = litLevel();
+  return {
+    update(t) {
+      for (const m of blinks) m.emissiveIntensity = (t % 1.6 < 0.8 ? 3 : 0.05) * (0.4 + lit);
+      flickers.forEach((m, i) => {
+        const on = Math.sin(t * 11 + i * 3) + Math.sin(t * 29 + i) > -0.6;
+        m.color.setScalar(on ? 1 : 0.12);
+      });
+      wavers.forEach((seg, i) => {
+        seg.rotation.z = Math.sin(t * 2.3 - i * 0.7) * 0.18 * (1 + i * 0.25);
+        seg.rotation.x = Math.sin(t * 1.7 - i * 0.9) * 0.12;
+      });
+    },
+  };
+}

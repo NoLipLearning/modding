@@ -26,7 +26,26 @@ const BIN_COLORS = [0x1f3a2a, 0x24324a, 0x2c2c30, 0x3a2f1c];
  * officer and pedestrians go around them. Returns the level unchanged if it has nothing to dress.
  * Run after `placeBuildings`; the result is what both the sim and the renderer use.
  */
-export function decorateLevel(level: Level): Level {
+/** Shopfront buildings block like any wall: their footprints become solids and bullet colliders. */
+function withBuildings(level: Level): Level {
+  const bs = level.buildings ?? [];
+  if (!bs.length) return level;
+  return {
+    ...level,
+    solids: [...level.solids, ...bs.map((b) => ({ ...b.area }))],
+    colliders: [
+      ...level.colliders,
+      ...bs.map((b) => ({
+        center: { x: (b.area.minX + b.area.maxX) / 2, y: b.h / 2, z: (b.area.minZ + b.area.maxZ) / 2 },
+        half: { x: (b.area.maxX - b.area.minX) / 2, y: b.h / 2, z: (b.area.maxZ - b.area.minZ) / 2 },
+        tag: 'wall',
+      })),
+    ],
+  };
+}
+
+export function decorateLevel(input: Level): Level {
+  const level = withBuildings(input);
   const surfaces = level.surfaces ?? [];
   const houses = level.props.filter((p) => p.kind === 'house');
   if (!surfaces.length && !houses.length) return level;
