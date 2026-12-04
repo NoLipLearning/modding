@@ -530,7 +530,7 @@ export function createApp(screen: HTMLCanvasElement) {
       ...(mods.length ? { mods } : {}),
       ...(o.daily ? { daily: o.daily } : {}),
     });
-    views.setLook(lookFor(mods));
+    views.setLook(lookFor(mods), o.time ?? null);
     views.setLevel(shift.patrol.level);
     renderer.resetExposure();
     play.startShift(shift);
@@ -1029,7 +1029,8 @@ export function createApp(screen: HTMLCanvasElement) {
       /**
        * Test only: what the 3D scene costs from where the camera is now (one render of the scene
        * itself, without the bodycam pass): draw calls, triangles, lights that are on, and the average
-       * time of `frames` full frames (the bodycam pass included).
+       * time of `frames` full frames (the bodycam pass included). `shadowCalls`: the shadow maps' draw
+       * calls on top (the sun's by day, lamps' at night).
        */
       renderInfo: (frames = 10, at?: { x: number; y: number; z: number; yaw: number }) => {
         const gl = renderer.gl;
@@ -1043,10 +1044,18 @@ export function createApp(screen: HTMLCanvasElement) {
           cam.rotation.set(0, at.yaw, 0, 'YXZ');
           cam.updateMatrixWorld(true);
         }
+        // The view itself, then again with the shadow maps redrawn: the difference is their cost.
         gl.info.autoReset = false;
+        gl.shadowMap.autoUpdate = false;
+        gl.shadowMap.needsUpdate = false;
         gl.info.reset();
         gl.render(views.scene, cam);
         const { calls, triangles } = gl.info.render;
+        gl.shadowMap.needsUpdate = true;
+        gl.info.reset();
+        gl.render(views.scene, cam);
+        const shadowCalls = gl.info.render.calls - calls;
+        gl.shadowMap.autoUpdate = true;
         gl.info.autoReset = true;
         let lights = 0;
         views.scene.traverseVisible((o) => {
@@ -1058,7 +1067,7 @@ export function createApp(screen: HTMLCanvasElement) {
         const t0 = performance.now();
         for (let i = 0; i < frames; i++) renderer.render(views.scene, cam, look, 1 / 60);
         gl.getContext().finish();
-        return { calls, triangles, lights, ms: (performance.now() - t0) / frames };
+        return { calls, triangles, shadowCalls, lights, ms: (performance.now() - t0) / frames };
       },
       /** Shader programs built so far: a jump mid-call means a frame stalled to compile. */
       programs: () => renderer.gl.info.programs?.length ?? 0,

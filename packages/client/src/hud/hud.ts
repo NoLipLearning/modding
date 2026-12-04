@@ -1,4 +1,5 @@
 import { canAid, canClear, useHint, someoneInView, visibleCues, type Shift, type World } from '@ci/sim';
+import { shownClock } from '../render/timeOfDay';
 import { drawWheel, type Wheel } from './wheel';
 import { drawQuick } from './quick';
 import { drawGear } from './gear';
@@ -78,7 +79,13 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   const o = w.officer;
   if (s.camOff?.black) return;
   if (s.camOff?.glitch) return drawStatic(ctx);
-  drawBodycamOverlay(ctx, w.t, w.incident.clock, w.officer.name?.toUpperCase(), s.camOff?.rec ?? true);
+  drawBodycamOverlay(
+    ctx,
+    w.t,
+    shownClock(w.incident.clock),
+    w.officer.name?.toUpperCase(),
+    s.camOff?.rec ?? true,
+  );
   const k = s.keys ?? DEFAULT_KEYS;
   if (s.outline && o.alive && !s.paused) drawOutline(ctx, s.outline, w.t);
   if (s.waypoint && o.alive && !s.paused)
