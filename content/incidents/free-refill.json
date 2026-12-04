@@ -166,22 +166,8 @@
         "Please. My shift ends at four. His doesn't."
       ]
     },
-    "patron": {
-      "name": "Customer",
-      "say": [
-        "Is this the line? Is he the line?",
-        "Honestly I'm with him. It does say free.",
-        "Can I still get a dozen, or is this a crime scene?"
-      ]
-    },
-    "patron2": {
-      "name": "Night baker",
-      "say": [
-        "I came in at three. He was already here.",
-        "He gave me notes on the glaze.",
-        "I think he lives here now. He has a key? He has a key."
-      ]
-    },
+    "patron": null,
+    "patron2": null,
     "lawyer": null
   },
   "objectives": {
@@ -195,9 +181,7 @@
     "other": {
       "text": "Get him away from the man in the booth"
     },
-    "crowd": {
-      "text": "Keep the customers back"
-    },
+    "crowd": null,
     "ems": null
   },
   "triggers": {
@@ -346,9 +330,7 @@
       "bartender": [
         "He's been here since nine. Forty refills. One dollar ten.",
         "He calls the coffee pot 'the well'."
-      ],
-      "patron": ["He told me the sign is legally binding. He seemed sure."],
-      "patron2": ["He was here when I started baking. He critiqued the sprinkles."]
+      ]
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 3:20 p.m., an officer responded to a report of a customer refusing to leave Probable Cause Donuts. The following video was captured by the officer's body-worn camera. The free refill policy has since been revised to 'some refills'."
