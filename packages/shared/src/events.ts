@@ -160,6 +160,8 @@ export type SimEvent =
   | E<'stripTaken', { from: 'car' | 'road'; at?: Vec3 }>
   | E<'stripStowed'>
   | E<'stripLaid', { a: Vec3; b: Vec3 }>
+  /** The trunk lid came up with nothing to take out (the strips are gone). */
+  | E<'trunkOpened'>
   /** A car rolled over a strip. `tyres`: its flat tyres now, one bit each (FL, FR, RL, RR). */
   | E<'spiked', { id: string; tyres: number; pos: Vec3; speed: number; police?: boolean }>
   | E<'tyresFixed', { id: string }>
@@ -320,6 +322,7 @@ export const SIM_EVENT_TYPES = [
   'licenseRun',
   'sobriety',
   'secret',
+  'trunkOpened',
 ] as const satisfies readonly SimEventType[];
 /** Fails to compile if an event type is missing from SIM_EVENT_TYPES. */
 export const SIM_EVENT_TYPES_COMPLETE: [Exclude<SimEventType, (typeof SIM_EVENT_TYPES)[number]>] extends [

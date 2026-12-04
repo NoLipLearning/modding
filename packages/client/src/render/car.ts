@@ -20,6 +20,8 @@ export type CarParams = {
 export type CarView = {
   group: THREE.Group;
   door: THREE.Group | null;
+  /** Patrol cars: the trunk lid (turns up about its hinge) and what's inside (spike strips first). */
+  trunk?: { lid: THREE.Group; inside: THREE.Group; strips: THREE.Object3D[] };
   lightMats: { red: THREE.MeshToonMaterial; blue: THREE.MeshToonMaterial } | null;
 };
 
@@ -179,6 +181,74 @@ const decalPlane = (
   p.receiveShadow = false;
 };
 
+/**
+ * The patrol car's trunk (plan 08, step K1): a lid hinged at the back window that the car views
+ * lift when an officer opens it, and what is inside: two spike strips, a pair of cones, the
+ * first-aid bag and a box of donuts. The inside is only shown while the lid is up.
+ */
+function buildTrunk(
+  g: THREE.Group,
+  paint: THREE.Material,
+  unit: THREE.Material,
+): { lid: THREE.Group; inside: THREE.Group; strips: THREE.Object3D[] } {
+  const DECK = 0.992;
+  const lid = new THREE.Group();
+  lid.position.set(0, DECK + 0.012, -1.62);
+  g.add(lid);
+  mesh(new THREE.BoxGeometry(1.58, 0.04, 0.72), paint, { x: 0, y: 0.02, z: -0.36 }, lid);
+  const num = mesh(new THREE.PlaneGeometry(0.36, 0.36), unit, { x: 0, y: 0.042, z: -0.38 }, lid, false);
+  num.rotation.set(-Math.PI / 2, Math.PI, 0, 'YXZ');
+  const inside = new THREE.Group();
+  inside.visible = false;
+  g.add(inside);
+  const y = DECK + 0.01;
+  // A dark liner so the tray reads as a hole, not as paint.
+  mesh(new THREE.BoxGeometry(1.5, 0.012, 0.66), std(0x15161a, 0.95), { x: 0, y, z: -1.97 }, inside, false);
+  const strips: THREE.Object3D[] = [];
+  const stripMat = std(0x2a2a2a, 0.8);
+  const spikeMat = std(0xe8c21a, 0.6);
+  for (const z of [-1.8, -1.95]) {
+    const s = new THREE.Group();
+    s.position.set(-0.2, y + 0.035, z);
+    inside.add(s);
+    mesh(new THREE.BoxGeometry(0.95, 0.05, 0.1), stripMat, { x: 0, y: 0, z: 0 }, s, false);
+    for (let i = 0; i < 6; i++)
+      mesh(
+        new THREE.BoxGeometry(0.06, 0.03, 0.11),
+        spikeMat,
+        { x: -0.4 + i * 0.16, y: 0.035, z: 0 },
+        s,
+        false,
+      );
+    strips.push(s);
+  }
+  const cone = std(0xff6a1a, 0.7);
+  for (const x of [0.45, 0.62]) {
+    const c = mesh(new THREE.ConeGeometry(0.08, 0.3, 8), cone, { x, y: y + 0.08, z: -2.12 }, inside, false);
+    c.rotation.z = Math.PI / 2;
+  }
+  // First-aid bag, red with a white cross.
+  mesh(
+    new THREE.BoxGeometry(0.34, 0.18, 0.22),
+    std(0xc4202a, 0.8),
+    { x: 0.48, y: y + 0.09, z: -1.83 },
+    inside,
+  );
+  const cross = std(0xffffff, 0.8);
+  mesh(new THREE.BoxGeometry(0.12, 0.004, 0.035), cross, { x: 0.48, y: y + 0.182, z: -1.83 }, inside, false);
+  mesh(new THREE.BoxGeometry(0.035, 0.004, 0.12), cross, { x: 0.48, y: y + 0.182, z: -1.83 }, inside, false);
+  // The donuts. Evidence, technically.
+  const box = mesh(
+    new THREE.BoxGeometry(0.38, 0.08, 0.3),
+    std(0xf3a6c6, 0.8),
+    { x: -0.45, y: y + 0.04, z: -2.17 },
+    inside,
+    false,
+  );
+  box.rotation.y = 0.15;
+  return { lid, inside, strips };
+}
+
 export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Object3D): CarView {
   const g = new THREE.Group();
   g.position.set(pos.x, pos.y, pos.z);
@@ -270,6 +340,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
       d.receiveShadow = false;
     }
     view.lightMats = { red: red as THREE.MeshToonMaterial, blue: blue as THREE.MeshToonMaterial };
+    view.trunk = buildTrunk(g, paint, um);
   }
   if (p.door) {
     const pivot = new THREE.Group();

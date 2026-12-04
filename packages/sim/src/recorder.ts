@@ -1,5 +1,6 @@
 import { defOf } from './driver/personality';
 import type { Grading, Intent, SimEvent, Site, Temper } from '@ci/shared';
+import { stripsIn } from './spikes';
 import type { Driver, Frame, Officer, World } from './types';
 
 export type Recording = {
@@ -102,6 +103,8 @@ export function recordFrame(world: World): void {
             ...(c.color !== undefined ? { color: c.color } : {}),
             ...(c.ambulance ? { ambulance: true } : {}),
             ...(c.flats ? { flats: c.flats } : {}),
+            ...(c.trunkAt !== undefined ? { trunkAt: c.trunkAt } : {}),
+            ...(c.police && !c.ambulance ? { strips: stripsIn(c) } : {}),
           })),
         }
       : {}),
