@@ -1161,6 +1161,42 @@ export function createApp(screen: HTMLCanvasElement) {
         pinnedSeeds.splice(0, pinnedSeeds.length, ...seeds);
       },
       /** Test only: where the first-hour run is (see tools in packages/client/firsthour). */
+      /**
+       * Test only: what is in the middle third of the view now. `near`: the closest thing hit along
+       * a 5 by 5 grid of rays there (anything within 3 m blocks the opening view). `seen`: whether
+       * each of `points` is on screen with nothing solid in front of it.
+       */
+      viewBlock: (points: { x: number; y: number; z: number }[] = []) => {
+        const cam = views.camera;
+        cam.updateMatrixWorld(true);
+        const ray = new THREE.Raycaster();
+        const solid = (o: THREE.Object3D) => {
+          for (let a: THREE.Object3D | null = o; a; a = a.parent) if (!a.visible || a === cam) return false;
+          const m = o as THREE.Mesh;
+          return !!m.isMesh && !(o as THREE.Sprite).isSprite;
+        };
+        const first = () =>
+          ray.intersectObjects(views.scene.children, true).find((h) => solid(h.object)) ?? null;
+        const near: { d: number; name: string }[] = [];
+        for (let i = 0; i < 5; i++)
+          for (let j = 0; j < 5; j++) {
+            ray.setFromCamera(new THREE.Vector2(-1 / 3 + (i / 4) * (2 / 3), -1 / 3 + (j / 4) * (2 / 3)), cam);
+            const h = first();
+            if (h) near.push({ d: h.distance, name: h.object.name || h.object.parent?.name || h.object.type });
+          }
+        near.sort((a, b) => a.d - b.d);
+        const seen = points.map((p) => {
+          const v = new THREE.Vector3(p.x, p.y, p.z);
+          const ndc = v.clone().project(cam);
+          if (ndc.z > 1 || Math.abs(ndc.x) > 1 || Math.abs(ndc.y) > 1) return false;
+          const from = cam.getWorldPosition(new THREE.Vector3());
+          const dist = from.distanceTo(v);
+          ray.set(from, v.clone().sub(from).normalize());
+          const h = first();
+          return !h || h.distance > dist - 2.5;
+        });
+        return { near: near.slice(0, 5), seen };
+      },
       firstHour: (since = 0, radioSince = 0) => {
         const w = play.world;
         const s = play.shift ?? lastShift;

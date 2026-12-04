@@ -41,6 +41,8 @@ export type Settings = {
   /** Vertical field of view in degrees. */
   fov: number;
   captionSize: CaptionSize;
+  /** On-screen text (the HUD's prompts, captions, objectives): 1, 1.25 or 1.5 times. */
+  textScale: TextScale;
   /** 0-1: world sounds, and the shoulder radio (dispatch). */
   sfxVolume: number;
   radioVolume: number;
@@ -55,6 +57,8 @@ export type Settings = {
   mutators: ModId[];
 };
 export type CaptionSize = 'small' | 'medium' | 'large';
+export type TextScale = 1 | 1.25 | 1.5;
+export const TEXT_SCALES: readonly TextScale[] = [1, 1.25, 1.5];
 export const CAPTION_PX: Record<CaptionSize, number> = { small: 18, medium: 22, large: 30 };
 export const FOV_RANGE = [60, 90] as const;
 
@@ -83,6 +87,7 @@ export const DEFAULT_SETTINGS: Settings = {
   camFx: 1,
   fov: 74,
   captionSize: 'medium',
+  textScale: 1,
   sfxVolume: 1,
   radioVolume: 1,
   musicVolume: 0.7,
@@ -146,6 +151,9 @@ export function loadSettings(): Settings {
       captionSize: (['small', 'medium', 'large'] as const).includes(raw.captionSize as CaptionSize)
         ? (raw.captionSize as CaptionSize)
         : DEFAULT_SETTINGS.captionSize,
+      textScale: TEXT_SCALES.includes(raw.textScale as TextScale)
+        ? (raw.textScale as TextScale)
+        : DEFAULT_SETTINGS.textScale,
       sfxVolume: unit(raw.sfxVolume, DEFAULT_SETTINGS.sfxVolume),
       radioVolume: unit(raw.radioVolume, DEFAULT_SETTINGS.radioVolume),
       musicVolume: unit(raw.musicVolume, DEFAULT_SETTINGS.musicVolume),

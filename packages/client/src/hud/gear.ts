@@ -128,7 +128,7 @@ export function drawGear(ctx: CanvasRenderingContext2D, w: World, g: Gear): void
     const r = (RADIUS + INNER) / 2 + 4;
     const tx = cx + Math.cos(mid) * r;
     const ty = cy + Math.sin(mid) * r;
-    txt(ctx, String(i + 1), tx, ty - 16, 12, hov ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.45)', 'center');
+    txt(ctx, String(i + 1), tx, ty - 16, 14, hov ? 'rgba(0,0,0,.65)' : 'rgba(255,255,255,.7)', 'center');
     txt(ctx, s.label, tx, ty + 4, 18, hov ? '#0b0d10' : '#f2f2f2', 'center', DISPLAY, '700');
     txt(
       ctx,
@@ -143,6 +143,6 @@ export function drawGear(ctx: CanvasRenderingContext2D, w: World, g: Gear): void
     );
   });
   txt(ctx, 'GEAR', cx, cy + 6, 16, '#ffffff', 'center', DISPLAY, '700');
-  txt(ctx, 'Move the mouse and let go of B · 1-5 pick', cx, cy - RADIUS - 20, 15, '#e8e8e8', 'center');
+  txt(ctx, 'Move the mouse and let go of B · 1-5 pick', cx, cy - RADIUS - 20, 16, '#f2f2f2', 'center');
   ctx.restore();
 }

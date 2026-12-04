@@ -2,6 +2,7 @@ import type { Vec3 } from '@ci/shared';
 import { pendingCall, shiftWorld, type Shift, type World } from '@ci/sim';
 import { W, H } from '../render/renderer';
 import { DISPLAY, txt } from './draw';
+import { fs } from './scale';
 
 /**
  * Waypoints (playtest round 2: "add waypoints showing where to go"). One marker at a time:
@@ -84,6 +85,6 @@ export function drawWaypoint(
   const align = spot.edge ? (side < 0 ? 'left' : 'right') : 'center';
   const tx = spot.edge ? (side < 0 ? x - 12 : x + 12) : x;
   const m = dist >= 1000 ? `${(dist / 1000).toFixed(1)} km` : `${Math.round(dist)} m`;
-  txt(ctx, wp.label.slice(0, 24), tx, y + 28, 12, 'rgba(255,211,77,.95)', align, DISPLAY, '700');
-  txt(ctx, m, tx, y + 44, 12, 'rgba(255,255,255,.85)', align, DISPLAY, '600');
+  txt(ctx, wp.label.slice(0, 24), tx, y + fs(30), 16, 'rgba(255,211,77,.95)', align, DISPLAY, '700');
+  txt(ctx, m, tx, y + fs(50), 16, 'rgba(255,255,255,.92)', align, DISPLAY, '600');
 }

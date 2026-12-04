@@ -9,10 +9,15 @@ function fail(msg: string): void {
 }
 
 const screen = document.getElementById('screen') as HTMLCanvasElement;
+/** The loading screen in index.html (a bar and a department notice), gone once the title has drawn. */
+const boot = (window as unknown as { ciBoot?: { at: number; set(p: number): void; done(): void } }).ciBoot;
+const bootAt = (p: number) => boot?.set(Math.max(boot.at, p));
 try {
   performance.mark('ci-boot');
+  bootAt(70);
   const app = createApp(screen);
   performance.mark('ci-app-built');
+  bootAt(85);
   let last = performance.now();
   const tick = (now: number) => {
     requestAnimationFrame(tick);
@@ -23,6 +28,7 @@ try {
     if (!firstFrame) {
       firstFrame = true;
       performance.mark('ci-first-frame');
+      boot?.done();
     }
   };
   let firstFrame = false;
@@ -33,6 +39,7 @@ try {
     requestAnimationFrame(tick);
   });
 } catch (e) {
+  boot?.done();
   console.error(e);
   fail(
     'The 3D view could not start. WebGL may be off in this browser. Try Chrome or Edge with hardware acceleration turned on.',

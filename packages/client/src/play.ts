@@ -58,6 +58,7 @@ import {
 import { voiceShiftLine } from './audio/shiftRadio';
 import { carSounds } from './audio/carAudio';
 import { drawPlayHud, type HudState } from './hud/hud';
+import { setTextScale } from './hud/scale';
 import { createHints, type Hint, type HintStore } from './hud/hints';
 import { fillKeys, SERGEANT, tutorialState } from './hud/tutorial';
 import { screenBox, useTarget, type Box, type UseTarget } from './hud/outline';
@@ -843,6 +844,7 @@ export function createPlay(d: PlayDeps) {
           const at = project({ x: wp.pos.x, y: 1.8, z: wp.pos.z });
           waypoint = { wp, spot: waypointScreen(at, !ahead, side), side, dist: Math.hypot(dx, dz) };
         }
+        setTextScale(d.settings.textScale);
         drawPlayHud(d.renderer.ctx, w, {
           hint,
           outline,
@@ -855,7 +857,7 @@ export function createPlay(d: PlayDeps) {
           ...(camOff ? { camOff } : {}),
           wheel,
           ...(shift ? { shift } : {}),
-          captionPx: CAPTION_PX[d.settings.captionSize],
+          captionPx: Math.round(CAPTION_PX[d.settings.captionSize] * d.settings.textScale),
           keys: keyMap,
           ...(d.settings.voiceCommands
             ? {

@@ -14,6 +14,8 @@ import { drawObjectives } from './objectives';
 import { drawOutline, type Box } from './outline';
 import { drawCrosshair } from './crosshair';
 import { drawWaypoint, type Waypoint } from './waypoint';
+import { drawPrompt, parsePrompt } from './prompt';
+import { fs } from './scale';
 import { DEFAULT_KEYS, keyLabel, type Action, type KeyMap } from '../keys';
 
 /** The in-game help list, with the player's own keys. */
@@ -105,7 +107,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (cues.length) txt(ctx, cues.join('  ·  '), W / 2, barY - 28, 15, '#ffd34d', 'center', DISPLAY, '600');
   if (s.wheel && near && o.alive && !wheelOpen && !s.paused)
     drawQuick(ctx, w, s.wheel.quick, barY - 50, keyLabel(k.talk));
-  if (pr && !wheelOpen) txt(ctx, pr, W / 2, barY, 19, '#ffffff', 'center', DISPLAY, '700');
+  if (pr && !wheelOpen) drawPrompt(ctx, parsePrompt(pr), W / 2, barY - 6, { size: 19 });
   if (s.hint && !wheelOpen && !s.paused) drawHint(ctx, s.hint);
   if (s.voice && !s.paused) drawVoice(ctx, s.voice);
   if (!s.paused) drawTutorial(ctx, w, k);
@@ -126,8 +128,8 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
         : o.weapon === 3
           ? `PEPPER SPRAY  ${o.pepper ? `${o.pepper} BURSTS` : 'EMPTY'}`
           : 'HOLSTERED';
-  txt(ctx, label, 34, H - 34, 14, 'rgba(255,255,255,.8)');
-  if (o.hp < 100 && o.alive) txt(ctx, 'INJURED', 34, H - 56, 14, '#ff8a84');
+  txt(ctx, label, 34, H - 34, 16, 'rgba(255,255,255,.9)');
+  if (o.hp < 100 && o.alive) txt(ctx, 'INJURED', 34, H - 34 - fs(24), 16, '#ff8a84');
   if (s.showHelp && !wheelOpen) {
     const base = helpLines(k);
     const help = s.shift
@@ -139,13 +141,15 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
     // Below the dispatch strip while a radio line is up, so neither covers the other.
     const radioUp = s.captions.some((c) => c.who === 'DISPATCH' && c.until > w.t);
     const top = radioUp ? 150 : 24;
-    ctx.fillStyle = 'rgba(0,0,0,.55)';
-    ctx.fillRect(24, top, 500, help.length * 22 + 18);
-    help.forEach((l, i) =>
-      txt(ctx, l, 36, top + 24 + i * 22, 14, '#e8e8e8', 'left', '"IBM Plex Mono",monospace', '500'),
-    );
+    const font = '"IBM Plex Mono",monospace';
+    ctx.font = `500 ${fs(16)}px ${font}`;
+    const boxW = Math.max(...help.map((l) => ctx.measureText(l).width)) + 24;
+    const lh = fs(24);
+    ctx.fillStyle = 'rgba(0,0,0,.72)';
+    ctx.fillRect(24, top, boxW, help.length * lh + 18);
+    help.forEach((l, i) => txt(ctx, l, 36, top + fs(24) + i * lh, 16, '#f2f2f2', 'left', font, '500'));
   } else if (!wheelOpen && !s.paused) {
-    txt(ctx, 'Tab  controls', 34, 44, 12, 'rgba(255,255,255,.45)', 'left', DISPLAY, '600');
+    drawPrompt(ctx, [{ key: 'Tab', text: 'Controls' }], 24, 44, { size: 16, align: 'left' });
   }
   if (!wheelOpen && !w.opts.patrol) drawObjectives(ctx, w, s.showHelp);
   if (!wheelOpen && !s.showHelp && !w.opts.patrol && o.alive)
@@ -170,7 +174,7 @@ function drawVoice(ctx: CanvasRenderingContext2D, v: NonNullable<HudState['voice
     mark,
     x,
     y,
-    13,
+    16,
     v.blocked ? '#ff6a5a' : v.listening ? '#7ee08a' : '#9aa0a6',
     'left',
     DISPLAY,
@@ -181,9 +185,9 @@ function drawVoice(ctx: CanvasRenderingContext2D, v: NonNullable<HudState['voice
     txt(
       ctx,
       `"${said}"${v.heard.ok ? '' : '  (not an order)'}`,
-      x + 96,
+      x + fs(110),
       y,
-      14,
+      16,
       v.heard.ok ? '#c8f5cf' : '#c9c9c9',
       'left',
       DISPLAY,
