@@ -585,6 +585,7 @@ export function createPlay(d: PlayDeps) {
           r.bobY,
           own.fl,
           rd > 0 ? 1 - rd / rt : 0,
+          input.paused ? 0 : dt,
         );
         if (camOff) chest.camOff(camOff.lower, camOff.reach, camOff.press);
         const prevPhase = stepPhase;

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createHandMotion, type HandPose } from './handMotion';
 import { buildHands, buildPepper, buildPistol, buildTaser } from './weaponModels';
 
 export type ChestRig = {
@@ -12,7 +13,14 @@ export type ChestRig = {
     flashlight: boolean,
     /** Reload progress 0..1 (0 = not reloading). */
     reload?: number,
+    /**
+     * Seconds since the last frame: the tool is drawn, holstered and switched with a motion.
+     * Left out (the video, the menu), it is simply there or not.
+     */
+    dt?: number,
   ): void;
+  /** Which tool is on screen and how far up it is (0 = at the belt, 1 = in the hand). */
+  hand(): HandPose;
   /** Bodycam-off sequence: gun lowers, the gloved left hand reaches for the camera. Call after `set`. */
   camOff(lower: number, reach: number, press: number): void;
   muzzleWorld(): THREE.Vector3;
@@ -86,8 +94,22 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   const mountPos = torch.position.clone();
   const mountTarget = target.position.clone();
 
+  const motion = createHandMotion();
+  // Where each tool sits on the belt, as an offset from the drawn pose: [x, y, z, pitch, yaw, roll].
+  // The pistol is on the right hip, the taser across on the left, the spray front and centre.
+  const BELT: readonly (readonly [number, number, number, number, number, number])[] = [
+    [0, 0, 0, 0, 0, 0],
+    [0.11, -0.3, 0.14, -1.05, 0.1, -0.35],
+    [-0.3, -0.27, 0.12, -0.9, 0.55, 0.5],
+    [-0.1, -0.3, 0.1, -0.7, 0.25, 0.3],
+  ];
+
   return {
-    set(weapon, a, recoil, bx, by, flashlight, reload = 0) {
+    hand: () => motion.pose(),
+    set(want, a, recoil, bx, by, flashlight, reload = 0, dt) {
+      // A shot fired mid-draw finishes the draw: the flash must leave from the muzzle.
+      const pose = dt === undefined || recoil > 0.3 ? motion.snap(want) : motion.update(want, dt);
+      const weapon = pose.shown;
       pistol.visible = weapon === 1;
       taser.visible = weapon === 2;
       pepperParts.group.visible = weapon === 3;
@@ -115,6 +137,17 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       pistolParts.mag.visible = !(reload > 0.26 && reload < 0.64);
       taserParts.cartridge.position.z = -out * 0.07;
       taserParts.cartridge.visible = !(reload > 0.26 && reload < 0.64);
+      // Drawing and holstering: the tool travels between its place on the belt and the hand.
+      const away = 1 - pose.up;
+      if (away > 0) {
+        const b = BELT[weapon] ?? BELT[0]!;
+        vm.position.x += b[0] * away;
+        vm.position.y += b[1] * away;
+        vm.position.z += b[2] * away;
+        vm.rotation.x += b[3] * away;
+        vm.rotation.y += b[4] * away;
+        vm.rotation.z += b[5] * away;
+      }
       vm.updateMatrix();
       // The flashlight is the pistol's weapon light while the pistol is up (otherwise the chest mount).
       // Mostly camera-forward so it still lights the scene at low ready.
