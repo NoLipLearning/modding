@@ -147,6 +147,16 @@ export {
   REACT_EVERY,
   REACT_MIN_LINE,
 } from './dialogue/beats';
+export {
+  OVERSHARE_ODDS,
+  PROMPT_EVERY,
+  PROMPT_MAX,
+  PROMPT_S,
+  SILENCE_CALM_S,
+  SILENCE_MOOD,
+  SILENCE_RANGE,
+  SILENCE_S,
+} from './dialogue/silence';
 export { BUTT_EVERY, BUTT_MIN_LINE, INTERRUPT_MOOD, LOST_PLACE_ODDS } from './dialogue/interrupt';
 export {
   FLOOR_GAP,

@@ -165,6 +165,14 @@ export type SimEvent =
    * is how the person takes it), or the person cutting into a long line of the officer's.
    */
   | E<'interrupt', { by: 'officer' | 'driver'; mood: 'calm' | 'nervous' | 'drunk' | 'hostile' }>
+  /**
+   * The officer said nothing and the person did something about it: `move` after a few seconds of
+   * silence in a conversation (`overshare` when a liar fills it), `prompt` after a long wait.
+   */
+  | E<
+      'silence',
+      { kind: 'move' | 'prompt'; mood: 'calm' | 'nervous' | 'drunk' | 'hostile'; overshare?: boolean }
+    >
   | E<'tell', { kind: 'hesitate' | 'eyes' | 'fidget' | 'overshare' | 'bailed' }>
   /** Evidence about a fact of the suspect's story turned up. */
   | E<
@@ -253,6 +261,7 @@ export const SIM_EVENT_TYPES = [
   'ask',
   'react',
   'interrupt',
+  'silence',
   'tell',
   'mood',
   'note',

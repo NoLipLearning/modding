@@ -152,7 +152,8 @@ describe('asking, lying and getting caught', () => {
       if (!w.driver.tell) continue;
       expect(visibleCues(w).some((c) => /hesitates|looks away|fidgeting|over-explaining/.test(c))).toBe(true);
       // It lasts through the question and the start of the answer, then goes.
-      run(w, 12);
+      // (Not much longer: a liar left in silence starts over-explaining, which is a new tell.)
+      run(w, 7);
       expect(w.driver.tell).toBeNull();
       return;
     }

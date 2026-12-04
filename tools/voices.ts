@@ -75,8 +75,8 @@ function listLines(): void {
   // The short reactions dropped in under someone else's line (dialogue step 3).
   for (const [who, lines] of Object.entries(COMMON.reactions))
     lines.forEach((t) => add(who === 'officer' ? 'officer' : 'driver', t));
-  // Interruptions (step 4): how each mood takes being cut off, and what they cut in with.
-  for (const group of [COMMON.interruptions, COMMON.buttIn])
+  // Interruptions (step 4) and silence (step 5): lines the bot below is unlikely to trigger.
+  for (const group of [COMMON.interruptions, COMMON.buttIn, COMMON.silence, COMMON.prompts])
     Object.values(group).forEach((lines) => lines.forEach((t) => add('driver', t)));
   for (const inc of incidents) {
     inc.dispatch.filter((d) => !d.text.includes('{address}')).forEach((d) => add('dispatch', d.text));
