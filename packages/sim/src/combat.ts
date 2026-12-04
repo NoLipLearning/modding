@@ -173,7 +173,16 @@ export function officerHit(world: World, by: 'gun' | 'knife' = 'gun'): void {
   const tag = oi > 0 ? { oi } : {};
   const [d0, d1] = by === 'knife' ? KNIFE.damage : world.equipment.suspectPistol.damage;
   o.hp -= world.rng.range(d0, d1);
-  world.events.push({ t: world.t, type: 'officerHit', hp: o.hp, ...(by === 'knife' ? { by } : {}), ...tag });
+  // Where it came from, so the screen can show which side (plan W13).
+  const at = { x: Math.round(world.driver.pos.x * 100) / 100, z: Math.round(world.driver.pos.z * 100) / 100 };
+  world.events.push({
+    t: world.t,
+    type: 'officerHit',
+    hp: o.hp,
+    ...(by === 'knife' ? { by } : {}),
+    at,
+    ...tag,
+  });
   // Down, not dead: a partner (or Unit 14, once) can get them back up (see `officerDown.ts`).
   if (o.hp <= 0 && o.alive) officerFalls(world, o);
 }
@@ -392,7 +401,29 @@ export function updateReload(world: World, reload: boolean): void {
   }
 }
 
+/**
+ * Every armed suspect shows it for at least this long before the first shot or swing (plan W13):
+ * the reach, the weapon coming out. A player always gets a beat to react to what is on screen.
+ */
+export const TELL_S = 0.6;
+/** Further off the middle of the officer's view than this (about 65 degrees) counts as off screen. */
+const OFF_SCREEN_COS = 0.42;
+
+/** False while the suspect whose turn it is has not yet shown their hand for `TELL_S`. */
+function toldEnough(world: World): boolean {
+  const d = world.driver;
+  if (d.toldAt === undefined) {
+    const tell = world.events.find(
+      (e) => (e.type === 'reach' || e.type === 'reveal') && (e.si ?? 0) === world.si,
+    );
+    // No tell on record (a scripted draw): the clock starts now, with the weapon in view.
+    d.toldAt = tell ? tell.t : world.t;
+  }
+  return world.t >= d.toldAt + TELL_S - 1e-9;
+}
+
 export function driverFire(world: World): void {
+  if (!toldEnough(world)) return;
   const s = driverSkeleton(world);
   const m = apply(s.handR.R, { x: 0, y: -0.2, z: 0.03 });
   const muzzle = { x: s.handR.p.x + m.x, y: s.handR.p.y + m.y, z: s.handR.p.z + m.z };
@@ -411,9 +442,19 @@ export function driverFire(world: World): void {
   );
   const block = raycast(world, muzzle, dir, dist, { driver: false });
   let hit: Hit;
+  // Fair play (plan W13): a suspect's first shot never hits an officer who does not have them on
+  // screen. It cracks past instead, and from then on the officer knows.
+  const first = world.driver.firedAt === undefined;
+  world.driver.firedAt ??= world.t;
+  const offScreen = first && -Math.sin(o.yaw) * -dir.x + -Math.cos(o.yaw) * -dir.z < OFF_SCREEN_COS;
   if (block && block.dist < dist - 0.4) hit = toHit(block);
-  else if (world.rng.next() < p) hit = { kind: 'officer' };
-  else {
+  else if (world.rng.next() < p && !offScreen) hit = { kind: 'officer' };
+  else if (offScreen) {
+    const md = normalize({ x: dir.x + 0.07, y: dir.y + 0.02, z: dir.z - 0.07 });
+    const far = raycast(world, muzzle, md, 80, { driver: false });
+    // A warning shot must not drop a bystander either.
+    hit = far?.kind === 'civilian' ? null : toHit(far);
+  } else {
     const md = normalize({
       x: dir.x + world.rng.range(-0.08, 0.08),
       y: dir.y + world.rng.range(-0.06, 0.03),
@@ -442,6 +483,7 @@ export function driverFire(world: World): void {
 
 /** One knife swing at the officer (the caller checks reach). */
 export function driverStab(world: World): void {
+  if (!toldEnough(world)) return;
   const hit = world.rng.next() < KNIFE.hit - (world.officer.crouch ? 0.1 : 0);
   world.events.push({ t: world.t, type: 'stab', hit });
   if (hit) officerHit(world, 'knife');

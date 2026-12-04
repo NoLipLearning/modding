@@ -59,6 +59,7 @@ import {
 import { voiceShiftLine } from './audio/shiftRadio';
 import { carSounds } from './audio/carAudio';
 import { drawPlayHud, type HudState } from './hud/hud';
+import { HIT_MARK_S, type HitMark } from './hud/hitDir';
 import { setTextScale } from './hud/scale';
 import { createHints, type Hint, type HintStore } from './hud/hints';
 import { fillKeys, SERGEANT, tutorialState } from './hud/tutorial';
@@ -154,6 +155,8 @@ export function createPlay(d: PlayDeps) {
   const spokenLog: { t: number; text: string }[] = [];
   const reactLog: { t: number; text: string }[] = [];
   let damage = 0;
+  /** Where recent hits on this officer came from (the red which-side arcs). */
+  let hitMarks: HitMark[] = [];
   let flash = 0;
   let testInput: Partial<PlayerInput> = {};
   let stepPhase = 0;
@@ -540,6 +543,7 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'officerHit':
         damage = 1;
+        if (e.at) hitMarks.push({ x: e.at.x, z: e.at.z, age: 0 });
         chest.rattle(1);
         sfx.thud();
         // The hit shake is a comfort setting; the hit itself still shows.
@@ -713,6 +717,7 @@ export function createPlay(d: PlayDeps) {
       spokenLog.length = 0;
       reactLog.length = 0;
       damage = 0;
+      hitMarks = [];
       flash = 0;
       stepPhase = 0;
       testInput = {};
@@ -906,6 +911,7 @@ export function createPlay(d: PlayDeps) {
           outline,
           waypoint,
           captions,
+          hits: hitMarks,
           showHelp: input.showHelp,
           showNotes: input.showNotes,
           cueHints: d.settings.bodyLanguageHints,
@@ -929,6 +935,9 @@ export function createPlay(d: PlayDeps) {
         });
       }
       damage = Math.max(0, damage - dt * 0.6);
+      for (const m of hitMarks) m.age += dt;
+      if (hitMarks.length && hitMarks[0]!.age > HIT_MARK_S)
+        hitMarks = hitMarks.filter((m) => m.age <= HIT_MARK_S);
       flash = Math.max(0, flash - dt * 10);
       // Hides once per call; after that Tab is in charge.
       if (helpAutoHide && w.t > 12) helpAutoHide = input.showHelp = false;

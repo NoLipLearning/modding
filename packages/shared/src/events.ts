@@ -144,7 +144,7 @@ export type SimEvent =
   | E<'camOff'>
   /** `left`: seconds that were left on the aid clock when first aid stopped the bleeding. */
   | E<'aid', { left?: number }>
-  | E<'officerHit', { hp: number; by?: 'gun' | 'knife' }>
+  | E<'officerHit', { hp: number; by?: 'gun' | 'knife'; at?: { x: number; z: number } }>
   | E<'stab', { hit: boolean }>
   | E<'officerDown'>
   | E<'dryFire'>

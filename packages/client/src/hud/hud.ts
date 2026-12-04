@@ -22,6 +22,7 @@ import { drawTutorial } from './tutorial';
 import { drawObjectives } from './objectives';
 import { drawOutline, type Box } from './outline';
 import { drawCrosshair } from './crosshair';
+import { drawHitDir, type HitMark } from './hitDir';
 import { drawWaypoint, type Waypoint } from './waypoint';
 import { drawPrompt, parsePrompt } from './prompt';
 import { fs } from './scale';
@@ -60,6 +61,8 @@ export function withKeys(hint: string, k: KeyMap): string {
 }
 
 export type HudState = {
+  /** Recent hits on this officer, for the which-side arcs. */
+  hits?: readonly HitMark[];
   captions: readonly Caption[];
   showHelp: boolean;
   /** The notebook (J) is open. */
@@ -129,6 +132,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (s.voice && !s.paused) drawVoice(ctx, s.voice);
   if (!s.paused) drawTutorial(ctx, w, k);
   if (o.alive && !o.seated && !s.paused && !wheelOpen && o.cuffProg <= 0) drawCrosshair(ctx, w);
+  if (s.hits?.length && !s.paused) drawHitDir(ctx, o, s.hits);
   if (o.cuffProg > 0) {
     ctx.strokeStyle = 'rgba(255,255,255,.9)';
     ctx.lineWidth = 4;

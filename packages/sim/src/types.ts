@@ -203,6 +203,10 @@ export type DriverState =
 export type Driver = {
   /** An extra suspect only: their caption and review name, flee point and whether they carry a weapon. */
   extra?: { label: string; unarmed: boolean; fleeTo?: string };
+  /** When this suspect first showed they meant harm (a reach or a weapon coming out); see `TELL_S`. */
+  toldAt?: number;
+  /** When this suspect first fired. Their first shot never hits an officer who is not looking their way. */
+  firedAt?: number;
   state: DriverState;
   t: number;
   pos: Vec3;
