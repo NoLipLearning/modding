@@ -26,7 +26,7 @@ test('cars have an inside: seats, dash, wheel and (in the patrol car) the cage a
       car: true,
     });
     const w = ci.world() as unknown as DW;
-    w.officer.pos.x = 6.45;
+    w.officer.pos.x = 4.45;
     w.officer.pos.z = -93.15;
     ci.input({ yaw: Math.PI, pitch: -0.05, interact: true });
     ci.advance(1 / 30);

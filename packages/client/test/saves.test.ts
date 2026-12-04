@@ -9,6 +9,7 @@ import {
   parseSave,
   recordRun,
   recordShift,
+  rookieBonus,
   type RunRecord,
 } from '../src/saves';
 
@@ -84,9 +85,29 @@ describe('saves', () => {
     const s = recordShift(emptySave(), shift, 1000);
     expect(s.career).toMatchObject({ calls: 2, shifts: 1 });
     expect(Object.keys(s.career.best)).toEqual(['a', 'b']);
-    expect(s.shifts).toEqual([{ at: 1000, duration: 600, calls: 2, grades: ['B', 'B'], score: 70 }]);
+    expect(s.shifts).toHaveLength(1);
+    expect(s.shifts[0]).toMatchObject({ at: 1000, duration: 600, calls: 2, grades: ['B', 'B'], score: 70 });
+    // The rookie floor: a first shift always ends on the first rank-up, and it is the first day.
+    expect(s.career.xp).toBeGreaterThanOrEqual(80);
+    expect(s.career.days).toBe(1);
     expect(s.profile.playTime).toBe(600);
     expect(careerText(s, 'a')).toBe('Calls run: 2 · Shifts: 1 · Best on this call: B (80)');
+  });
+
+  test('the rookie floor lifts only the first three shifts, to the next rank', () => {
+    expect(rookieBonus(0, 30, false)).toBe(50);
+    expect(rookieBonus(1, 120, false)).toBe(80);
+    expect(rookieBonus(2, 500, false)).toBe(0);
+    expect(rookieBonus(3, 0, false)).toBe(0);
+    expect(rookieBonus(0, 0, true)).toBe(0);
+  });
+
+  test('days on the job count different days, not plays', () => {
+    let s = recordRun(emptySave(), run(70, new Date(2026, 11, 4, 9).getTime()), review()).save;
+    s = recordRun(s, run(70, new Date(2026, 11, 4, 22).getTime()), review()).save;
+    expect(s.career.days).toBe(1);
+    s = recordRun(s, run(70, new Date(2026, 11, 9, 10).getTime()), review()).save;
+    expect(s.career.days).toBe(2);
   });
 
   test('a save survives a round trip, and junk or unknown versions start fresh', () => {

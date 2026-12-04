@@ -83,7 +83,7 @@ test('style shots', async ({ page, errors }) => {
       car: true,
     });
     const w = ci.world() as unknown as W;
-    w.officer.pos.x = 6.45;
+    w.officer.pos.x = 4.45;
     w.officer.pos.z = -93.15;
     const look = { yaw: Math.PI, pitch: -0.05 };
     ci.input({ ...look, interact: true });

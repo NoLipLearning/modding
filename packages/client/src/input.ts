@@ -101,7 +101,7 @@ export function createInput(
    * Moving the cursor and releasing in the centre cancels; a slice already picked with a
    * click or number key closed the wheel, and nothing more is issued.
    */
-  const wheelUp = () => {
+  const wheelUp = (at: number) => {
     if (!qHeld) return;
     qHeld = false;
     const w = wh.world();
@@ -110,7 +110,9 @@ export function createInput(
     if (!shown || (wh.wheel.open && !wh.wheel.touched && wh.wheel.hover === null)) {
       wh.wheel.close();
       id = wh.smart();
-      firm = shown && performance.now() - qAt >= FIRM_MS;
+      // Timed from the key going down to the key coming up as the browser stamped them, so a slow
+      // frame in between cannot turn a tap into a firm order.
+      firm = shown && at - qAt >= FIRM_MS;
     } else if (wh.wheel.open) id = wh.wheel.release(w);
     if (id) command = id;
   };
@@ -188,7 +190,7 @@ export function createInput(
   });
   window.addEventListener('mouseup', (e) => {
     if (e.button === 2 && !prefs().aimToggle) aimHeld = false;
-    if (e.button === 1) wheelUp();
+    if (e.button === 1) wheelUp(e.timeStamp);
   });
   window.addEventListener(
     'wheel',
@@ -270,7 +272,7 @@ export function createInput(
   });
   window.addEventListener('keyup', (e) => {
     keys.delete(e.code);
-    if (is('talk', e.code) && active) wheelUp();
+    if (is('talk', e.code) && active) wheelUp(e.timeStamp);
     if (is('light', e.code) && active) lightUp();
     if (is('gear', e.code) && active && wh.wheel.gear.open) gearPick(wh.wheel.gear.release());
   });
