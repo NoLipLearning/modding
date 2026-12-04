@@ -6,7 +6,7 @@ import { stepShift, type Shift } from './shift';
 import { MODIFIERS, type ModId } from './modifiers';
 import { addShiftOfficer, shiftHash, type ShiftSnapshot } from './shiftSnapshot';
 import { addOfficer, stateHash, stepAll } from './world';
-import type { DriverMode, PlayerInput, Weapon, World } from './types';
+import type { DriverMode, LongGunId, PlayerInput, Weapon, World } from './types';
 
 /**
  * The co-op wire protocol, shared by the game server and the browser.
@@ -108,6 +108,8 @@ export type WireInput = {
   /** Answer the radio (take the call dispatch is offering on a patrol shift). */
   ans?: 1;
   sr?: 1;
+  /** At a trunk: take this long gun, or put yours back (see `PlayerInput.trunkGun`). */
+  tg?: LongGunId | 'return';
   /** The player's own running count of inputs sent, so they can tell which the server has used. */
   q?: number;
 };
@@ -136,6 +138,7 @@ export function toWire(input: PlayerInput): WireInput {
   if (input.kick) w.k = 1;
   if (input.answer) w.ans = 1;
   if (input.siren) w.sr = 1;
+  if (input.trunkGun) w.tg = input.trunkGun;
   return w;
 }
 
@@ -163,6 +166,7 @@ export function fromWire(w: WireInput): PlayerInput {
   if (w.k) input.kick = true;
   if (w.ans) input.answer = true;
   if (w.sr) input.siren = true;
+  if (w.tg) input.trunkGun = w.tg;
   return input;
 }
 

@@ -1,14 +1,23 @@
-import type { Weapon, World } from '@ci/sim';
+import { LONG_GUN_NAME, type Weapon, type World } from '@ci/sim';
 import { W, H } from '../render/renderer';
 import { DISPLAY, txt } from './draw';
-import { pepperUnlocked, rankLabel, PEPPER_RANK } from '../cosmetics';
+import { GEAR_UNLOCKS, longGunUnlocked, pepperUnlocked, rankLabel, PEPPER_RANK } from '../cosmetics';
 
 /** What a gear-wheel slice does: draw a weapon (0 = holster, hands free) or switch the flashlight. */
 export type GearPick = { weapon: Weapon } | { light: true };
 
 type GearSlice = { label: string; sub: (w: World) => string; pick: GearPick; on: (w: World) => boolean };
 
-/** Clockwise from the top: pistol, taser, flashlight, hands free, pepper spray (unlocked by rank). */
+/** The long-gun slice's small print: what you carry and its rounds, or where it is, or the lock. */
+function longGunSub(w: World): string {
+  const g = w.officer.longGun;
+  if (g) return `${LONG_GUN_NAME[g.id]}  ·  ${g.mag} + ${g.spare}`;
+  if (['beanbag', 'shotgun', 'rifle'].some(longGunUnlocked)) return 'in the trunk (H)';
+  const first = GEAR_UNLOCKS.find((u) => u.id === 'beanbag');
+  return first?.ready ? `locked · ${rankLabel(first.rank)}` : 'back-ordered';
+}
+
+/** Clockwise from the top: pistol, taser, flashlight, hands free, pepper spray (unlocked by rank), long gun (from the trunk). */
 export const GEAR: readonly GearSlice[] = [
   {
     label: 'Pistol',
@@ -39,6 +48,12 @@ export const GEAR: readonly GearSlice[] = [
     sub: (w) => (pepperUnlocked() ? `${w.officer.pepper} bursts` : `locked · ${rankLabel(PEPPER_RANK)}`),
     pick: { weapon: 3 },
     on: (w) => w.officer.weapon === 3,
+  },
+  {
+    label: 'Long gun',
+    sub: longGunSub,
+    pick: { weapon: 4 },
+    on: (w) => w.officer.weapon === 4,
   },
 ];
 

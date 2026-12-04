@@ -702,6 +702,8 @@ export function stateHash(world: World): string {
     world.pursuit?.phase ?? '',
     world.crashes?.length ?? 0,
     world.tries?.length ?? 0,
+    ...world.officers.map((x) => `${x.weapon}${x.longGun?.id ?? ''}${x.longGun?.mag ?? ''}`),
+    ...world.cars.map((c) => c.guns?.length ?? -1),
   ].map((v) => (typeof v === 'number' ? v.toFixed(4) : v));
   let h = 0x811c9dc5;
   for (const ch of parts.join('|')) {

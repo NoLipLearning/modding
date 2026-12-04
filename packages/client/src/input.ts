@@ -1,10 +1,20 @@
 import { clamp } from '@ci/shared';
-import { DT, isAsk, type LineId, type PlayerInput, type Weapon } from '@ci/sim';
+import {
+  DT,
+  gunsIn,
+  isAsk,
+  nextTrunkGun,
+  trunkCar,
+  type LineId,
+  type LongGunId,
+  type PlayerInput,
+  type Weapon,
+} from '@ci/sim';
 
 import type { World } from '@ci/sim';
 import type { Wheel } from './hud/wheel';
 import type { GearPick } from './hud/gear';
-import { pepperUnlocked } from './cosmetics';
+import { longGunUnlocked, pepperUnlocked } from './cosmetics';
 import { isKey, type Action, type KeyMap } from './keys';
 
 /** Player choices that change how input is read (settings: keys, invert look, aim toggle). */
@@ -66,6 +76,7 @@ export function createInput(
     kick: false,
   };
   let weapon: Weapon | undefined;
+  let trunkGun: LongGunId | 'return' | undefined;
   let command: LineId | undefined;
   let qHeld = false;
   let qAt = 0;
@@ -78,6 +89,17 @@ export function createInput(
     if (!p) return;
     if ('light' in p) edge.light = true;
     else if (p.weapon !== 3 || pepperUnlocked()) weapon = p.weapon;
+  };
+  /** H: at a patrol car's trunk, take, swap or put back a long gun; anywhere else, draw or sling it. */
+  const longGunKey = () => {
+    const w = wh.world();
+    if (!w) return;
+    const o = w.officer;
+    const car = trunkCar(w, o);
+    if (car) {
+      const ids = gunsIn(car, w.equipment).map((g) => g.id);
+      trunkGun = nextTrunkGun(o.longGun?.id, ids, longGunUnlocked) ?? undefined;
+    } else if (o.longGun) weapon = o.weapon === 4 ? 0 : 4;
   };
   /** L: a tap switches the flashlight (the light bar in a car); holding it switches the siren. */
   let lHeld = false;
@@ -233,7 +255,7 @@ export function createInput(
     if (is('talk', e.code) && !wh.wheel.gear.open) return wheelDown(e.timeStamp);
     if (is('gear', e.code) && !wh.wheel.open) return wh.wheel.gear.show();
     if (wh.wheel.gear.open) {
-      const m = /^Digit([1-5])$/.exec(e.code);
+      const m = /^Digit([1-6])$/.exec(e.code);
       if (m) gearPick(wh.wheel.gear.select(Number(m[1]) - 1));
       if (e.code === 'Escape') wh.wheel.gear.close();
       return;
@@ -252,6 +274,8 @@ export function createInput(
     if (e.code === 'Digit2') weapon = 2;
     if (e.code === 'Digit3') weapon = 0;
     if (e.code === 'Digit4' && pepperUnlocked()) weapon = 3;
+    if (e.code === 'Digit5') weapon = 4;
+    if (is('longGun', e.code) && !e.repeat) longGunKey();
     if (is('crouch', e.code)) edge.crouch = true;
     if (is('reload', e.code)) edge.reload = true;
     if (is('light', e.code)) {
@@ -310,6 +334,7 @@ export function createInput(
       aimHeld = false;
       Object.keys(edge).forEach((k) => (edge[k as keyof typeof edge] = false));
       weapon = undefined;
+      trunkGun = undefined;
       command = undefined;
       qHeld = false;
       wh.wheel.close();
@@ -380,6 +405,7 @@ export function createInput(
       if (edge.siren) inp.siren = true;
       if (edge.answer) inp.answer = true;
       if (weapon !== undefined) inp.weapon = weapon;
+      if (trunkGun) inp.trunkGun = trunkGun;
       // A story line goes out as a question; anything else is an order.
       if (command && isAsk(command)) inp.ask = command.slice(4);
       else if (command) inp.command = command;
@@ -387,6 +413,7 @@ export function createInput(
       firm = false;
       Object.keys(edge).forEach((k) => (edge[k as keyof typeof edge] = false));
       weapon = undefined;
+      trunkGun = undefined;
       command = undefined;
       return inp;
     },

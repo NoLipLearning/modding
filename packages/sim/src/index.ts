@@ -243,6 +243,7 @@ export {
   dripSpacing,
 } from './bleed';
 export * from './spikes';
+export * from './longGuns';
 export { FLAT_MAX, FLAT_BRAKE } from './vehicle';
 export * from './pursuit';
 export * from './pursuitTries';
