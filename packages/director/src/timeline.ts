@@ -10,6 +10,7 @@ const ESCALATION = new Set<SimEvent['type']>([
   'reveal',
   'shot',
   'taser',
+  'beanbag',
   'flee',
   'stab',
   'aggression',
@@ -41,6 +42,8 @@ function marker(e: SimEvent): Marker | null {
       return { t: e.t, kind: 'shot', label: e.by === 'officer' ? 'Officer fires' : 'Suspect fires' };
     case 'taser':
       return { t: e.t, kind: 'force', label: 'Taser' };
+    case 'beanbag':
+      return { t: e.t, kind: 'force', label: e.down ? 'Beanbag knock-down' : 'Beanbag round' };
     case 'takedown':
       return e.ok ? { t: e.t, kind: 'force', label: 'Takedown' } : null;
     case 'stab':

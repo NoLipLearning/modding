@@ -267,6 +267,10 @@ export function createPlay(d: PlayDeps) {
         sfx.taser(at);
         tasers.fired(w, e);
         break;
+      case 'beanbag':
+        sfx.shot(at);
+        if (e.hit) sfx.thud(e.b);
+        break;
       case 'spray':
         sfx.spray(at);
         mistFromEvent(mist, new THREE.Vector3(at.x, at.y, at.z), e, w.equipment.pepper);
@@ -535,6 +539,13 @@ export function createPlay(d: PlayDeps) {
       case 'taser':
         sfx.taser();
         tasers.fired(w, e);
+        break;
+      case 'beanbag':
+        d.views.flashes.flash(chest.muzzleWorld(), 0);
+        sfx.shot();
+        if (e.hit) sfx.thud(e.b);
+        flash = 0.6;
+        input.kick(0.05 + Math.random() * 0.02, (Math.random() - 0.5) * 0.03);
         break;
       case 'spray':
         sfx.spray();

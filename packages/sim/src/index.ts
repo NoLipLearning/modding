@@ -252,6 +252,7 @@ export {
 } from './bleed';
 export * from './spikes';
 export * from './longGuns';
+export * from './beanbag';
 export { FLAT_MAX, FLAT_BRAKE } from './vehicle';
 export * from './pursuit';
 export * from './pursuitTries';

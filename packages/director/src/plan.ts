@@ -66,6 +66,7 @@ const ACTION: readonly SimEvent['type'][] = [
   'reveal',
   'shot',
   'taser',
+  'beanbag',
   'flee',
   'takedown',
   'cuffed',
@@ -158,7 +159,8 @@ function summaryLines(rec: Recording, r: Review): string[] {
   else if (ev.some((e) => e.type === 'reveal' && e.item === 'phone'))
     sum.push(`No weapon was recovered. The object in the ${who}'s hand was a cell phone.`);
   else sum.push('No weapon was recovered.');
-  const force = r.shots > 0 || ev.some((e) => e.type === 'taser' || e.type === 'takedown');
+  const force =
+    r.shots > 0 || ev.some((e) => e.type === 'taser' || e.type === 'beanbag' || e.type === 'takedown');
   sum.push(
     r.unjustified
       ? 'Preliminary review: the use of force was found to be outside department policy.'

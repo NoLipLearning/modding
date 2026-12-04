@@ -270,6 +270,10 @@ export function createVideoPlayer(d: VideoDeps) {
         sfx.shot(mz);
         flash = Math.max(flash, 0.4);
       }
+    } else if (e.type === 'beanbag') {
+      d.views.flashes.flash(d.chest.muzzleWorld(), 0);
+      sfx.shot();
+      flash = 0.6;
     } else if (e.type === 'taser') sfx.taser();
     else if (e.type === 'spray') sfx.spray();
     else if (e.type === 'brawlHit') sfx.thud();

@@ -74,7 +74,7 @@ function officerReviews(rec: Recording): OfficerReview[] | undefined {
       shots: shots.length,
       hits: shots.filter((s) => s.hit?.kind === 'driver').length,
       unjustified: shots.filter((s) => !s.justified).length,
-      tasers: mine.filter((e) => e.type === 'taser').length,
+      tasers: mine.filter((e) => e.type === 'taser' || (e.type === 'beanbag' && e.hit)).length,
       civilianHits: mine.filter((e) => e.type === 'civilianHit' && e.by === 'officer').length,
       down: mine.some((e) => e.type === 'officerDown'),
     };
@@ -150,7 +150,8 @@ function stopItems(
   else if (letGo && stop.record === 'dui') add('Let a drunk driver back onto the road', -40);
   if (s.ending === 'ticketed') add('Ticket quota: 1 of 40 this month. The chief is thrilled.', 0);
   const fought =
-    s.intent !== 'comply' || ev.some((e) => e.type === 'taser' || e.type === 'takedown' || e.type === 'flee');
+    s.intent !== 'comply' ||
+    ev.some((e) => e.type === 'taser' || e.type === 'beanbag' || e.type === 'takedown' || e.type === 'flee');
   if (s.cuffed && stop.record === 'clean' && !stop.lied && !fought)
     add('Arrested a driver with a clean record', -30);
   // A car that can't stay on the road gets towed: no truck on screen, just the paperwork.
@@ -239,7 +240,11 @@ export function computeReview(rec: Recording): Review {
     );
   }
   const force = ev.find(
-    (e) => (e.type === 'shot' && e.by === 'officer') || e.type === 'taser' || e.type === 'takedown',
+    (e) =>
+      (e.type === 'shot' && e.by === 'officer') ||
+      e.type === 'taser' ||
+      e.type === 'beanbag' ||
+      e.type === 'takedown',
   );
   if (force && !ev.some((e) => e.type === 'cmd' && e.t <= force.t))
     add('Force used before any verbal command', -10);
@@ -270,11 +275,18 @@ export function computeReview(rec: Recording): Review {
     ems: said('ems'),
     warned: ending === 'warned' && clean && !wanted,
     ticketed: ending === 'ticketed' && clean && !wanted,
-    talked: has('end') && clean && !ev.some((e) => e.type === 'taser' || e.type === 'takedown'),
+    talked:
+      has('end') &&
+      clean &&
+      !ev.some((e) => e.type === 'taser' || e.type === 'beanbag' || e.type === 'takedown'),
   };
   const good = (g?.goodEndings ?? ['cuffed']).some((k) => endings[k] && (k === 'cuffed' || clean));
   if (good && noForce) add(word('resolved', 'Resolved without deadly force'), 15);
   if (has('tased')) add('Less-lethal force (taser) used', 0);
+  const bags = ev.filter((e) => e.type === 'beanbag' && e.hit);
+  if (bags.length) add('Less-lethal force (beanbag shotgun) used', 0);
+  if (bags.some((e) => e.type === 'beanbag' && e.zone === 'head'))
+    add('Beanbag round to the head: a serious injury', -25);
   if (ev.some((e) => e.type === 'spray' && e.hit)) add('Less-lethal force (pepper spray) used', 0);
   if (
     oShots.length &&
@@ -374,7 +386,7 @@ export function computeReview(rec: Recording): Review {
     ev.some((x) => x.type === 'objective' && x.id === o.id && x.status === 'failed'),
   );
   if (grade === 'S' && (failedObjective || oh > 0)) grade = 'A';
-  const forceUsed = oShots.length > 0 || has('taser') || has('takedown');
+  const forceUsed = oShots.length > 0 || has('taser') || has('beanbag') || has('takedown');
   const verdict: Review['verdict'] =
     unjust.length || byOfficer.some((e) => e.weapon === 'pistol')
       ? { text: 'Use of force: outside policy', tone: 'bad' }
