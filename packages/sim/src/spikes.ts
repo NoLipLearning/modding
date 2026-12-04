@@ -19,6 +19,8 @@ const STRIP_START = 0.7;
 /** Where you stand to reach the strips: behind the car, in its own frame. */
 export const TRUNK = { x: 0, z: -2.95 };
 export const TRUNK_REACH = 1.25;
+/** Seconds the trunk lid stays up after someone opens it (the model and the other player see it). */
+export const TRUNK_OPEN_S = 3.5;
 /** How close to a laid strip you must be to pick it up (m). */
 export const STRIP_REACH = 1.3;
 /** Seconds before fleet services puts new tyres on a patrol car somebody is driving. */
@@ -65,6 +67,7 @@ export function takeStrip(world: World, car: Vehicle): boolean {
   const o = world.officer;
   if (o.strip || stripsIn(car) <= 0) return false;
   car.strips = stripsIn(car) - 1;
+  car.trunkAt = world.t;
   o.strip = true;
   world.events.push({ t: world.t, type: 'stripTaken', from: 'car', ...oiOf(world) });
   return true;
@@ -75,6 +78,7 @@ export function stowStrip(world: World, car: Vehicle): boolean {
   const o = world.officer;
   if (!o.strip) return false;
   car.strips = stripsIn(car) + 1;
+  car.trunkAt = world.t;
   delete o.strip;
   world.events.push({ t: world.t, type: 'stripStowed', ...oiOf(world) });
   return true;
@@ -168,7 +172,8 @@ export function spikeHint(world: World): string | null {
   if (nearStrip(world) >= 0) return 'F  Pick up the spike strip';
   if (car) {
     const n = stripsIn(car);
-    return n > 0 ? `F  Take a spike strip (${n} left)` : null;
+    if (n > 0) return `F  Take a spike strip (${n} left)`;
+    return trunkOpen(world, car) ? null : 'F  Open the trunk (no strips left)';
   }
   return null;
 }
@@ -181,8 +186,18 @@ export function useSpikes(world: World): boolean {
   if (o.strip) return car ? stowStrip(world, car) : reachableSeat(world) ? false : layStrip(world);
   const near = nearStrip(world);
   if (near >= 0) return pickUpStrip(world, near);
-  return car ? takeStrip(world, car) : false;
+  if (!car) return false;
+  if (takeStrip(world, car)) return true;
+  // Nothing to take: the lid still comes up, so you can see it's down to cones and donuts.
+  if (trunkOpen(world, car)) return false;
+  car.trunkAt = world.t;
+  world.events.push({ t: world.t, type: 'trunkOpened', ...oiOf(world) });
+  return true;
 }
+
+/** Whether a car's trunk lid is up right now. */
+export const trunkOpen = (world: World, car: Vehicle): boolean =>
+  car.trunkAt !== undefined && world.t - car.trunkAt < TRUNK_OPEN_S;
 
 /** Flattens the tyres of anything rolling over a strip, and sees to cars already on their rims. */
 export function updateSpikes(world: World): void {
