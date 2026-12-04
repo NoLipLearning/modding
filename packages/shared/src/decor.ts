@@ -28,7 +28,8 @@ const BIN_COLORS = [0x1f3a2a, 0x24324a, 0x2c2c30, 0x3a2f1c];
  */
 /** Shopfront buildings block like any wall: their footprints become solids and bullet colliders. */
 function withBuildings(level: Level): Level {
-  const bs = level.buildings ?? [];
+  // A hollow one (a shop you can walk into) gets its walls from its placed interior instead.
+  const bs = (level.buildings ?? []).filter((b) => !b.hollow);
   if (!bs.length) return level;
   return {
     ...level,

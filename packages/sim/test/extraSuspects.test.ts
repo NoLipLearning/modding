@@ -3,6 +3,7 @@ import { buildCatalog, type Incident, type Vec3 } from '@ci/shared';
 import route9Json from '../../../content/levels/route9.json';
 import apartmentJson from '../../../content/levels/apartment.json';
 import houseJson from '../../../content/levels/house.json';
+import donutJson from '../../../content/levels/donut-shop.json';
 import hoodJson from '../../../content/levels/neighborhood.json';
 import shopJson from '../../../content/incidents/shoplifter.json';
 import trafficJson from '../../../content/incidents/traffic-stop.json';
@@ -26,7 +27,10 @@ import {
 } from '../src/index';
 import { targetSuspect } from '../src/suspects';
 
-const cat = buildCatalog([route9Json, apartmentJson, houseJson, hoodJson], [shopJson, trafficJson]);
+const cat = buildCatalog(
+  [route9Json, apartmentJson, houseJson, donutJson, hoodJson],
+  [shopJson, trafficJson],
+);
 const hood = cat.levels.neighborhood!;
 const shop: Incident = cat.incidents.find((i) => i.id === 'shoplifter')!;
 

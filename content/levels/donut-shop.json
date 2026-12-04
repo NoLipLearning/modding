@@ -1,0 +1,499 @@
+{
+ "version": 1,
+ "id": "donut-shop",
+ "bounds": {
+  "minX": -3,
+  "maxX": 18,
+  "minZ": -6,
+  "maxZ": 17
+ },
+ "solids": [],
+ "colliders": [],
+ "props": [],
+ "doors": [
+  {
+   "id": "frontDoor",
+   "hinge": {
+    "x": 7.9,
+    "y": 0,
+    "z": 0
+   },
+   "width": 1,
+   "rotY": 0,
+   "openAngle": -1.570796,
+   "kind": "door"
+  },
+  {
+   "id": "kitchenDoor",
+   "hinge": {
+    "x": 11.5,
+    "y": 0,
+    "z": 9.5
+   },
+   "width": 0.9,
+   "rotY": 0,
+   "openAngle": -1.570796,
+   "kind": "door"
+  },
+  {
+   "id": "backDoor",
+   "hinge": {
+    "x": 7.3,
+    "y": 0,
+    "z": 13.5
+   },
+   "width": 0.9,
+   "rotY": 0,
+   "openAngle": -1.570796,
+   "kind": "door"
+  }
+ ],
+ "points": {
+  "playerStart": {
+   "x": 8.4,
+   "y": 0,
+   "z": -3.5
+  },
+  "frontStep": {
+   "x": 8.4,
+   "y": 0,
+   "z": -1.2
+  },
+  "suspectStart": {
+   "x": 4.2,
+   "y": 0,
+   "z": 5.6
+  },
+  "clerkStart": {
+   "x": 6.5,
+   "y": 0,
+   "z": 8.3
+  },
+  "counterEnd": {
+   "x": 12.2,
+   "y": 0,
+   "z": 6.2
+  },
+  "boothSeat": {
+   "x": 1.6,
+   "y": 0,
+   "z": 3.2
+  },
+  "kitchen": {
+   "x": 9,
+   "y": 0,
+   "z": 11.5
+  },
+  "backDoorOut": {
+   "x": 7.75,
+   "y": 0,
+   "z": 14.9
+  },
+  "menuCam": {
+   "x": 13.5,
+   "y": 1.65,
+   "z": 2
+  },
+  "menuLook": {
+   "x": 5,
+   "y": 1,
+   "z": 7
+  }
+ },
+ "sites": [
+  {
+   "id": "donut-shop",
+   "address": "Probable Cause Donuts, Main St",
+   "kinds": [
+    "diner"
+   ]
+  }
+ ],
+ "env": {
+  "background": "#020307",
+  "fog": {
+   "color": "#05070c",
+   "density": 0.02
+  },
+  "hemi": {
+   "sky": "#1c2230",
+   "ground": "#060606",
+   "intensity": 0.35
+  },
+  "moon": {
+   "color": "#6c7fa8",
+   "intensity": 0.25,
+   "pos": {
+    "x": -30,
+    "y": 40,
+    "z": -20
+   }
+  }
+ },
+ "lights": [
+  {
+   "id": "shopLight",
+   "kind": "point",
+   "color": "#fff1e0",
+   "intensity": 22,
+   "range": 10,
+   "pos": {
+    "x": 6,
+    "y": 3,
+    "z": 4.5
+   },
+   "shadow": true
+  },
+  {
+   "id": "caseGlow",
+   "kind": "point",
+   "color": "#ffc6e0",
+   "intensity": 8,
+   "range": 5,
+   "pos": {
+    "x": 7,
+    "y": 1.3,
+    "z": 7.4
+   }
+  },
+  {
+   "id": "kitchenLight",
+   "kind": "point",
+   "color": "#dfe8ff",
+   "intensity": 14,
+   "range": 7,
+   "pos": {
+    "x": 9,
+    "y": 3,
+    "z": 11.5
+   }
+  }
+ ],
+ "ground": "plain",
+ "interior": {
+  "height": 3.2,
+  "ceiling": true,
+  "walls": [
+   {
+    "from": {
+     "x": 0,
+     "z": 0
+    },
+    "to": {
+     "x": 15,
+     "z": 0
+    },
+    "openings": [
+     {
+      "at": 1.4,
+      "width": 2.6,
+      "kind": "window",
+      "sill": 0.7,
+      "top": 2.6
+     },
+     {
+      "at": 7.9,
+      "width": 1,
+      "kind": "door"
+     },
+     {
+      "at": 11,
+      "width": 2.6,
+      "kind": "window",
+      "sill": 0.7,
+      "top": 2.6
+     }
+    ],
+    "color": 15246012
+   },
+   {
+    "from": {
+     "x": 0,
+     "z": 0
+    },
+    "to": {
+     "x": 0,
+     "z": 13.5
+    },
+    "color": 15246012
+   },
+   {
+    "from": {
+     "x": 15,
+     "z": 0
+    },
+    "to": {
+     "x": 15,
+     "z": 13.5
+    },
+    "color": 15246012
+   },
+   {
+    "from": {
+     "x": 0,
+     "z": 13.5
+    },
+    "to": {
+     "x": 15,
+     "z": 13.5
+    },
+    "openings": [
+     {
+      "at": 7.3,
+      "width": 0.9,
+      "kind": "door"
+     }
+    ],
+    "color": 15246012
+   },
+   {
+    "from": {
+     "x": 0,
+     "z": 9.5
+    },
+    "to": {
+     "x": 15,
+     "z": 9.5
+    },
+    "openings": [
+     {
+      "at": 5.5,
+      "width": 2,
+      "kind": "window",
+      "sill": 1,
+      "top": 2
+     },
+     {
+      "at": 11.5,
+      "width": 0.9,
+      "kind": "door"
+     }
+    ]
+   }
+  ],
+  "floors": [
+   {
+    "area": {
+     "minX": 0,
+     "maxX": 15,
+     "minZ": 0,
+     "maxZ": 9.5
+    },
+    "kind": "tile",
+    "color": "#e9d8c8"
+   },
+   {
+    "area": {
+     "minX": 0,
+     "maxX": 15,
+     "minZ": 9.5,
+     "maxZ": 13.5
+    },
+    "kind": "tile"
+   }
+  ],
+  "rooms": [
+   {
+    "id": "shop",
+    "name": "Shop floor",
+    "areas": [
+     {
+      "minX": 0,
+      "maxX": 15,
+      "minZ": 0,
+      "maxZ": 9.5
+     }
+    ]
+   },
+   {
+    "id": "kitchen",
+    "name": "Back kitchen",
+    "areas": [
+     {
+      "minX": 0,
+      "maxX": 15,
+      "minZ": 9.5,
+      "maxZ": 13.5
+     }
+    ]
+   }
+  ],
+  "furniture": [
+   {
+    "kind": "counter",
+    "pos": {
+     "x": 3.2,
+     "y": 0,
+     "z": 7.2
+    }
+   },
+   {
+    "kind": "counter",
+    "pos": {
+     "x": 4.4,
+     "y": 0,
+     "z": 7.2
+    }
+   },
+   {
+    "kind": "counter",
+    "pos": {
+     "x": 5.6,
+     "y": 0,
+     "z": 7.2
+    },
+    "color": "#f3a6c6"
+   },
+   {
+    "kind": "counter",
+    "pos": {
+     "x": 6.8,
+     "y": 0,
+     "z": 7.2
+    },
+    "color": "#f3a6c6"
+   },
+   {
+    "kind": "counter",
+    "pos": {
+     "x": 8,
+     "y": 0,
+     "z": 7.2
+    }
+   },
+   {
+    "kind": "counter",
+    "pos": {
+     "x": 9.2,
+     "y": 0,
+     "z": 7.2
+    }
+   },
+   {
+    "kind": "chair",
+    "pos": {
+     "x": 3.4,
+     "y": 0,
+     "z": 6.1
+    },
+    "color": "#c84a6a"
+   },
+   {
+    "kind": "chair",
+    "pos": {
+     "x": 4.8,
+     "y": 0,
+     "z": 6.1
+    },
+    "color": "#c84a6a"
+   },
+   {
+    "kind": "chair",
+    "pos": {
+     "x": 8.2,
+     "y": 0,
+     "z": 6.1
+    },
+    "color": "#c84a6a"
+   },
+   {
+    "kind": "chair",
+    "pos": {
+     "x": 9.4,
+     "y": 0,
+     "z": 6.1
+    },
+    "color": "#c84a6a"
+   },
+   {
+    "kind": "sofa",
+    "pos": {
+     "x": 0.55,
+     "y": 0,
+     "z": 2.2
+    },
+    "rotY": 1.570796,
+    "color": "#b8324e"
+   },
+   {
+    "kind": "table",
+    "pos": {
+     "x": 1.7,
+     "y": 0,
+     "z": 2.2
+    }
+   },
+   {
+    "kind": "sofa",
+    "pos": {
+     "x": 0.55,
+     "y": 0,
+     "z": 5
+    },
+    "rotY": 1.570796,
+    "color": "#b8324e"
+   },
+   {
+    "kind": "table",
+    "pos": {
+     "x": 1.7,
+     "y": 0,
+     "z": 5
+    }
+   },
+   {
+    "kind": "shelf",
+    "pos": {
+     "x": 14.5,
+     "y": 0,
+     "z": 4
+    },
+    "rotY": -1.570796
+   },
+   {
+    "kind": "fridge",
+    "pos": {
+     "x": 1,
+     "y": 0,
+     "z": 13
+    },
+    "rotY": 3.141593
+   },
+   {
+    "kind": "stove",
+    "pos": {
+     "x": 2.3,
+     "y": 0,
+     "z": 13.05
+    },
+    "rotY": 3.141593
+   },
+   {
+    "kind": "counter",
+    "pos": {
+     "x": 9,
+     "y": 0,
+     "z": 12.9
+    },
+    "rotY": 3.141593
+   },
+   {
+    "kind": "sink",
+    "pos": {
+     "x": 10.3,
+     "y": 0,
+     "z": 13.05
+    },
+    "rotY": 3.141593
+   },
+   {
+    "kind": "table",
+    "pos": {
+     "x": 13.2,
+     "y": 0,
+     "z": 11.5
+    }
+   }
+  ]
+ }
+}

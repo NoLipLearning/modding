@@ -290,6 +290,11 @@ export const LevelSchema = z.object({
         taped: z.number().optional(),
         /** A covered walkway on posts along the front. */
         walkway: z.boolean().optional(),
+        /**
+         * A building you can walk into: a placed interior (\`place\`) fills its footprint, so the
+         * shell is not a solid block and the walls you see are the interior's own.
+         */
+        hollow: z.boolean().optional(),
         /** Where the door is along the front, as a world x (n/s fronts) or z (e/w fronts). Default: the middle. */
         door: z.number().optional(),
         notes: z

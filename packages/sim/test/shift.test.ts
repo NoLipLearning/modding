@@ -3,6 +3,7 @@ import { buildCatalog } from '@ci/shared';
 import route9Json from '../../../content/levels/route9.json';
 import apartmentJson from '../../../content/levels/apartment.json';
 import houseJson from '../../../content/levels/house.json';
+import donutJson from '../../../content/levels/donut-shop.json';
 import hoodJson from '../../../content/levels/neighborhood.json';
 import trafficJson from '../../../content/incidents/traffic-stop.json';
 import domesticJson from '../../../content/incidents/domestic-3b.json';
@@ -30,7 +31,10 @@ import {
   type Shift,
 } from '../src/index';
 
-const cat = buildCatalog([route9Json, apartmentJson, houseJson, hoodJson], [trafficJson, domesticJson]);
+const cat = buildCatalog(
+  [route9Json, apartmentJson, houseJson, donutJson, hoodJson],
+  [trafficJson, domesticJson],
+);
 const hood = cat.levels.neighborhood!;
 
 function shift(seed = 5, names?: string[]): Shift {
@@ -234,7 +238,7 @@ describe('arriving on a shift call', () => {
 describe('day shifts (town step 14)', () => {
   // Calls for every time: night (traffic stop), dusk and night (domestic, welfare), day (shoplifter, crisis).
   const all = buildCatalog(
-    [route9Json, apartmentJson, houseJson, hoodJson],
+    [route9Json, apartmentJson, houseJson, donutJson, hoodJson],
     [trafficJson, domesticJson, shopJson, crisisJson, welfareJson],
   );
   const idle = (s: Shift): PlayerInput[] =>
