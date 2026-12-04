@@ -35,6 +35,8 @@ export type Recording = {
   needsAid?: boolean;
   /** Whether a long gun fit the call (plan L6), and what dispatch called it, for the review. */
   longGun?: 'warranted' | 'unwarranted';
+  /** A pursuit's aftermath: the building the car ended up in (plan K5), for the review. */
+  crashedInto?: string;
   callKind?: string;
   /** The call's own grading rules (missing: the traffic-stop rubric). */
   grading?: Grading;
@@ -171,6 +173,7 @@ export function toRecording(world: World): Recording {
     ...(world.slump0 ? { slump: world.slump0 } : {}),
     ...(world.incident.roles.driver.startsDown || world.slump0 === 'overdose' ? { needsAid: true } : {}),
     ...(world.incident.grading ? { grading: world.incident.grading } : {}),
+    ...(world.opts.storyVars?.crash ? { crashedInto: world.opts.storyVars.crash } : {}),
     ...(world.incident.longGun
       ? { longGun: world.incident.longGun, callKind: callKind(world.incident) }
       : {}),

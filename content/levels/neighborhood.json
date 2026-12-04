@@ -6966,7 +6966,8 @@
    "address": "Elm St by the Alibi Inn",
    "kinds": [
     "roadside",
-    "slumped"
+    "slumped",
+    "crashSite"
    ],
    "district": "harbor",
    "points": {
