@@ -57,6 +57,24 @@ export function signTexture(text: string, glow: number, aspect: number): THREE.C
   });
 }
 
+/** Letters `aspect` times wider than tall in one flat colour on a clear background (painted on). */
+export function paintTexture(text: string, color: number, aspect: number): THREE.CanvasTexture {
+  const h = 128;
+  const w = Math.min(2048, Math.max(128, Math.round(h * aspect)));
+  return canvasTex(`paint:${text}:${color}:${w}`, w, h, (x) => {
+    const lines = text.split('\n');
+    let size = Math.floor((h * 0.8) / lines.length);
+    x.font = `900 ${size}px "Arial Black", Impact, sans-serif`;
+    const widest = Math.max(...lines.map((l) => x.measureText(l).width));
+    if (widest > w * 0.96) size = Math.floor((size * w * 0.96) / widest);
+    x.font = `900 ${size}px "Arial Black", Impact, sans-serif`;
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.fillStyle = css(color);
+    lines.forEach((l, i) => x.fillText(l, w / 2, h / 2 + (i - (lines.length - 1) / 2) * size * 1.08));
+  });
+}
+
 /** Awning canvas: stripes of two colours along the width, with a scalloped edge darker. */
 export function stripeTexture(a: number, b: number, stripes: number): THREE.CanvasTexture {
   return canvasTex(`stripe:${a}:${b}:${stripes}`, 256, 64, (x) => {

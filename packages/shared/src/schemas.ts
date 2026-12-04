@@ -55,6 +55,10 @@ const LightS = z.object({
   shadow: z.boolean().optional(),
   strobe: z.enum(['red', 'blue']).optional(),
   peak: z.number().min(0).optional(),
+  /** Street and shop lights: off by day, dimmer at dusk. */
+  nightOnly: z.boolean().optional(),
+  /** Blinks once every 1.6 s (a mast light). */
+  blink: z.boolean().optional(),
 });
 export type LevelLight = z.infer<typeof LightS>;
 
@@ -227,6 +231,64 @@ export const LevelSchema = z.object({
         kind: z.enum(['parking', 'plaza', 'yard']),
         /** The edge the bays back onto (parking): north is +z, east is +x. */
         facing: z.enum(['n', 's', 'e', 'w']).optional(),
+      }),
+    )
+    .optional(),
+  /**
+   * Shopfront buildings that are not walked into: a solid box (its collision is added when the
+   * level is decorated) dressed with a wall colour, trim, windows, a door, an awning, a parapet and
+   * a lit sign on the `facing` side. `notes` are small boards along the front (offset from centre).
+   */
+  buildings: z
+    .array(
+      z.object({
+        area: Aabb2S,
+        h: z.number(),
+        facing: z.enum(['n', 's', 'e', 'w']),
+        wall: z.number(),
+        trim: z.number().optional(),
+        floors: z.number().optional(),
+        sign: z.string().optional(),
+        signGlow: z.number().optional(),
+        sub: z.string().optional(),
+        awning: z.tuple([z.number(), z.number()]).optional(),
+        /** A painted band of diagonal stripes in two colours along the top of the front. */
+        band: z.tuple([z.number(), z.number()]).optional(),
+        parapet: z.enum(['flat', 'stepped', 'false']).optional(),
+        windows: z.enum(['lit', 'dark', 'blinds', 'boarded']).optional(),
+        /** Where the door is along the front, as a world x (n/s fronts) or z (e/w fronts). Default: the middle. */
+        door: z.number().optional(),
+        notes: z
+          .array(
+            z.object({
+              text: z.string(),
+              at: z.number(),
+              y: z.number(),
+              w: z.number(),
+              h: z.number(),
+              glow: z.number().optional(),
+              /** Which wall: the front (default) or a compass side. */
+              side: z.enum(['front', 'n', 's', 'e', 'w']).optional(),
+              flicker: z.boolean().optional(),
+              /** Painted straight on the wall in this colour (no board, no glow): window lettering, ghost signs. */
+              paint: z.number().optional(),
+            }),
+          )
+          .optional(),
+      }),
+    )
+    .optional(),
+  /** One-off set pieces, drawn only (a radio mast, a giant donut, transformers, fences, clutter). */
+  landmarks: z
+    .array(
+      z.object({
+        kind: z.string(),
+        at: XZ.optional(),
+        to: XZ.optional(),
+        rotY: z.number().optional(),
+        h: z.number().optional(),
+        color: z.number().optional(),
+        text: z.string().optional(),
       }),
     )
     .optional(),
