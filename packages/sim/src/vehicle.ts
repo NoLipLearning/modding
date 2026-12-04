@@ -216,7 +216,10 @@ export function updateCars(world: World): void {
       car.pos = was.pos;
       car.yaw = was.yaw;
       car.speed = -car.speed * 0.15;
-    }
+      // A player pressing on against a wall for a few seconds is wedged: back on the road (plan W5).
+      if (!car.ai && !car.ambulance && Math.abs(throttle) > 0.3) car.stuck = (car.stuck ?? 0) + DT;
+      if ((car.stuck ?? 0) >= UNSTICK_AFTER) unstick(world, car);
+    } else if (car.stuck && Math.abs(car.speed) > 1) car.stuck = 0;
   }
   // Whoever is inside rides along.
   for (const car of world.cars)
@@ -224,6 +227,42 @@ export function updateCars(world: World): void {
       const o = oi >= 0 ? world.officers[oi] : undefined;
       if (o) o.pos = carPoint(car, SEATS[seat]!);
     });
+}
+
+/** Seconds of driving into a wall before the car is put back on the road. */
+export const UNSTICK_AFTER = 4;
+
+/** Puts a wedged car on the nearest clear stretch of road, pointing along it, stopped. */
+export function unstick(world: World, car: Vehicle): boolean {
+  car.stuck = 0;
+  const spots: { pos: Vec3; yaw: number; d: number }[] = [];
+  for (const s of world.level.surfaces ?? []) {
+    if (s.kind !== 'road') continue;
+    const a = s.area;
+    const alongX = a.maxX - a.minX > a.maxZ - a.minZ;
+    const cx = (a.minX + a.maxX) / 2;
+    const cz = (a.minZ + a.maxZ) / 2;
+    const x = alongX ? Math.max(a.minX + 3, Math.min(a.maxX - 3, car.pos.x)) : cx;
+    const z = alongX ? cz : Math.max(a.minZ + 3, Math.min(a.maxZ - 3, car.pos.z));
+    // Keep roughly the way it was pointing.
+    const base = alongX ? Math.PI / 2 : 0;
+    const yaw = Math.cos(car.yaw - base) >= 0 ? base : base + Math.PI;
+    spots.push({ pos: { x, y: car.pos.y, z }, yaw, d: Math.hypot(x - car.pos.x, z - car.pos.z) });
+  }
+  spots.sort((p, q) => p.d - q.d);
+  const was = { pos: { ...car.pos }, yaw: car.yaw };
+  for (const sp of spots) {
+    car.pos = { ...sp.pos };
+    car.yaw = sp.yaw;
+    if (!hits(world, car)) {
+      car.speed = 0;
+      car.steer = 0;
+      return true;
+    }
+  }
+  car.pos = was.pos;
+  car.yaw = was.yaw;
+  return false;
 }
 
 /** Pushes a walker out of every car (cars are solid to people on foot). */

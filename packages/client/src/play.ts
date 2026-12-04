@@ -62,7 +62,7 @@ import { setTextScale } from './hud/scale';
 import { createHints, type Hint, type HintStore } from './hud/hints';
 import { fillKeys, SERGEANT, tutorialState } from './hud/tutorial';
 import { screenBox, useTarget, type Box, type UseTarget } from './hud/outline';
-import { waypointFor, waypointScreen } from './hud/waypoint';
+import { helpWaypoint, isLost, waypointFor, waypointScreen } from './hud/waypoint';
 import { speakerName } from './hud/draw';
 import type { Caption } from './hud/draw';
 import type { GameRenderer } from './render/renderer';
@@ -121,6 +121,8 @@ export function createPlay(d: PlayDeps) {
     heard = { ...h, ok };
   });
   const hints = createHints(d.hints);
+  /** Seconds on foot far from the call (the never-stuck marker). */
+  let lostFor = 0;
   let hint: Hint | null = null;
   let target: UseTarget | null = null;
   const rig = createCameraRig();
@@ -839,7 +841,10 @@ export function createPlay(d: PlayDeps) {
           outline = screenBox(target, project);
         }
         let waypoint: HudState['waypoint'] = null;
-        const wp = d.settings.waypoints && !idle ? waypointFor(w, shift) : null;
+        lostFor = isLost(w, shift) ? lostFor + dt : 0;
+        const wp = idle
+          ? null
+          : ((d.settings.waypoints ? waypointFor(w, shift) : null) ?? helpWaypoint(w, shift, lostFor));
         if (wp) {
           const o = w.officer;
           const dx = wp.pos.x - o.pos.x;

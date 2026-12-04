@@ -467,6 +467,8 @@ export type Action = z.infer<typeof ActionSchema>;
 export const ObjectiveSchema = z.object({
   id: z.string(),
   text: z.string(),
+  /** What dispatch says when the player is stuck on it, in plain words (defaults to `text`). */
+  nudge: z.string().optional(),
   done: ConditionSchema,
   failed: ConditionSchema.optional(),
   /** Optional objectives are shown but never count as failed when the call ends. */

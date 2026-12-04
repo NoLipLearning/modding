@@ -201,4 +201,17 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     if (!world.ems) requestEms(world);
   }
   if (input.clear && canClear(world)) endMission(world, 2.4, 'cleared');
+  else if (input.clear && !world.mission.ended && world.officer.alive)
+    world.mission.refused = { t: world.t, why: clearRefusal(world) };
+}
+
+/** Why Code 4 can't be called yet, in plain words (plan W5: a call can always be ended). */
+export function clearRefusal(w: World): string {
+  const d = mainSuspect(w);
+  if (unresolved(d)) {
+    if (d.state === 'flee') return 'Not yet: the suspect is still running';
+    if (d.gunOut || d.knifeOut || d.state === 'armed') return 'Not yet: the suspect is still armed';
+    return "Not yet: the suspect isn't cuffed, helped or gone";
+  }
+  return 'Not yet: someone else here is still a danger';
 }
