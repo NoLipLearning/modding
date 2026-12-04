@@ -87,6 +87,7 @@ import { createVideoPlayer } from './video/player';
 import { createCoop } from './net/coop';
 import { createVoice } from './net/voice';
 import { coopHudText } from './ui/coopHud';
+import { BUILD_ID, installCrashReporter, isHostedGame, sendReport, type ReportContext } from './report';
 import { bindCoopPanel } from './ui/coopPanel';
 
 /** Where a rendered body stands and whether it is on show (test hook). */
@@ -348,6 +349,27 @@ export function createApp(screen: HTMLCanvasElement) {
     const { seed: _old, ...rest } = o;
     return rest;
   };
+  /** What a bug or crash report carries, so the developers can replay it. */
+  const reportContext = (): ReportContext => {
+    const w = play.world;
+    return {
+      build: BUILD_ID,
+      mode,
+      call: w?.incident.id,
+      seed: w?.seed ?? lastRun.seed,
+      shift: play.shift ? `seed ${play.shift.seed}, ${Math.round(play.shift.t)} s in` : undefined,
+      at: w ? `${Math.round(w.t)} s into the call` : undefined,
+      coop: play.coop
+        ? `room ${coop.code}, ${coop.names.length} players, ping ${Math.round(coop.pingMs)} ms`
+        : undefined,
+      fps: governor.avgMs > 0 ? Math.round(1000 / governor.avgMs) : undefined,
+      graphics: settings.quality,
+      browser: navigator.userAgent,
+      screen: `${innerWidth}x${innerHeight}`,
+    };
+  };
+  if (isHostedGame() && !new URLSearchParams(location.search).has('test'))
+    installCrashReporter(reportContext);
   const withSeed = (o: StartOpts): StartOpts => ({
     ...o,
     seed: o.seed ?? Math.floor(Math.random() * 2 ** 31),
@@ -360,6 +382,25 @@ export function createApp(screen: HTMLCanvasElement) {
       applyQuality();
     },
     {
+      report: async (text) => {
+        const r = await sendReport({ kind: 'bug', text, context: reportContext() });
+        if (r.ok)
+          return {
+            ok: true,
+            message: r.issue ? `Sent as report #${r.issue}. Thank you!` : 'Sent. Thank you!',
+          };
+        // No server to take it: copy it, so it can be pasted to the developers instead.
+        const copied = await navigator.clipboard
+          ?.writeText(`${text}\n\n${JSON.stringify(reportContext(), null, 1)}`)
+          .then(
+            () => true,
+            () => false,
+          );
+        return {
+          ok: false,
+          message: `${r.reason}${copied ? ' Your report is copied: paste it to us instead.' : ''}`,
+        };
+      },
       resume: () => play.input.resume(),
       restart: (sameSeed) => start(sameSeed ? lastRun : freshSeed(lastRun)),
       skip: () => {

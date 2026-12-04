@@ -145,3 +145,23 @@ test('an objective that completes pops its tick and shows a toast', async ({ pag
   await page.screenshot({ path: 'test-results/qol-objective-tick.png' });
   expect(errors).toEqual([]);
 });
+
+test('the pause menu sends a bug report, and says so when the server cannot take it', async ({ page }) => {
+  await openGame(page);
+  await page.evaluate(() => window.__ci.start({ seed: 7 }));
+  await page.evaluate(() => window.__ci.advance(2));
+  await page.keyboard.press('Escape');
+  await page.locator('#pause [data-view="bug"].navBtn').click();
+  await expect(page.locator('#bugText')).toBeFocused();
+  await page.locator('#bugSend').click();
+  await expect(page.locator('#bugStatus')).toContainText('Write a line or two');
+  // Typing in the box is not playing: spaces and WASD stay in the text.
+  await page.keyboard.type('the suspect walked through a wall');
+  await expect(page.locator('#bugText')).toHaveValue('the suspect walked through a wall');
+  await page.screenshot({ path: 'test-results/qol-bug-report.png' });
+  await page.locator('#bugSend').click();
+  // The local test server has no GitHub token, so it explains instead of filing.
+  await expect(page.locator('#bugStatus')).toContainText(/not set up|Couldn't reach/);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pauseResume')).toBeVisible();
+});

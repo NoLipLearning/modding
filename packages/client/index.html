@@ -622,6 +622,9 @@
                 <span class="nt">Skip tutorial</span
                 ><span class="nd">Sgt. Dozer will pretend to be hurt</span>
               </button>
+              <button class="navBtn" type="button" data-view="bug">
+                <span class="nt">Report a bug</span><span class="nd">Tell us what went wrong</span>
+              </button>
               <button class="navBtn danger" type="button" id="pauseQuit">
                 <span class="nt">Quit to menu</span><span class="nd">Leave this call</span>
               </button>
@@ -668,6 +671,31 @@
               </div>
             </div>
             <div class="keys" id="pauseKeys"></div>
+          </section>
+          <section data-view="bug" hidden>
+            <div class="screenHead">
+              <button class="back" type="button" data-view="main">Back</button>
+              <div>
+                <div class="eyebrow">Goes straight to the developers</div>
+                <h2 class="screenTitle">Report a bug</h2>
+              </div>
+            </div>
+            <div class="field">
+              <label for="bugText">What happened, and what did you expect?</label>
+              <textarea
+                id="bugText"
+                rows="5"
+                maxlength="3000"
+                placeholder="The suspect walked through the wall when I opened the door."
+              ></textarea>
+            </div>
+            <p class="note">
+              The call, seed and your browser are sent with it, so we can replay what you saw.
+            </p>
+            <div class="bugActions">
+              <button class="btn" type="button" id="bugSend">Send report</button>
+              <span id="bugStatus" class="note" aria-live="polite"></span>
+            </div>
           </section>
           <section data-view="confirm" hidden>
             <div class="eyebrow">Are you sure?</div>
