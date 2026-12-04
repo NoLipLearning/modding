@@ -141,8 +141,7 @@
     "x": 6,
     "y": 3,
     "z": 4.5
-   },
-   "shadow": true
+   }
   },
   {
    "id": "caseGlow",
