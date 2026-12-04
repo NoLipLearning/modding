@@ -1,0 +1,324 @@
+{
+  "id": "park-streaker",
+  "base": "person-in-crisis",
+  "mission": 14,
+  "title": "Man in his underwear, Millbrook Park",
+  "clock": "11:30:00",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "11:30 · Day shift"
+      },
+      {
+        "k": "Location",
+        "v": "Millbrook Park, the path off Oak St"
+      },
+      {
+        "k": "Caller",
+        "v": "Jogger: a man in his underwear is 'blessing the ducks'"
+      },
+      {
+        "k": "History",
+        "v": "Same man was found last month 'returning a goose to the wild'. It was his goose."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Animal control is 'on its lunch'."
+      }
+    ],
+    "caption": "Disorderly person · Millbrook Park · December 3, 2026, 11:30"
+  },
+  "roles": {
+    "driver": {
+      "label": "Man in underwear",
+      "temper": null,
+      "escapeRadio": "Unit 12, copy, he ran north out of the park. Mostly naked. Units will find him. Easily.",
+      "look": {
+        "top": 15790320
+      }
+    }
+  },
+  "intents": {
+    "fight": 0.15,
+    "comply": 0.5,
+    "flee": 0.35
+  },
+  "asHappened": {
+    "intent": "comply",
+    "twists": []
+  },
+  "twists": [
+    {
+      "id": "fakeSurrender",
+      "odds": 0.2,
+      "intents": ["fight"]
+    },
+    {
+      "id": "pullAway",
+      "odds": 0.3,
+      "intents": ["comply", "flee"]
+    },
+    {
+      "id": "boltPatdown",
+      "odds": 0.3,
+      "intents": ["flee"]
+    }
+  ],
+  "maxTwists": 1,
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, disorderly person at {address}. Male in his underwear by the duck pond. Caller says he's 'blessing the ducks'."
+    },
+    {
+      "at": 35,
+      "text": "Unit 12, the jogger says the ducks seem fine with it."
+    }
+  ],
+  "commandText": {
+    "calm": "Hey, buddy. Nobody's in trouble yet. Let's get you some pants and talk about the ducks.",
+    "explain": "Somebody called because you're in the park in your underwear. Let's get you dressed and home.",
+    "ems": "Dispatch, Unit 12, start E.M.S. to the park. Male, sunburnt, very confident."
+  },
+  "lines": {
+    "agit": [
+      "I'm one with the ducks!",
+      "Clothes are a construct!",
+      "The ducks don't wear pants. Arrest the ducks!",
+      "I'm communing! You're interrupting a commune!",
+      "This is my park. I pay taxes. Some taxes.",
+      "The sun is my shirt.",
+      "I'm not naked. I'm wearing confidence. And these.",
+      "The ducks elected me. It was close.",
+      "You can't arrest a vibe!"
+    ],
+    "gunOut": [
+      "Whoa! I'm unarmed! Look! Completely unarmed!",
+      "I have nowhere to hide anything! Look at me!",
+      "Don't shoot! The ducks are watching!"
+    ],
+    "reach": [
+      "Hold on, my phone's in my sock.",
+      "Let me get my... I don't have pockets.",
+      "Wait, I've got bread. For the ducks."
+    ],
+    "recording": [
+      "Get my good side. It's all sides.",
+      "The ducks have consented to this video.",
+      "This is going on the duck channel."
+    ],
+    "stall": [
+      "I'll come out when the ducks say so.",
+      "Five more minutes. It's sunny.",
+      "I'm waiting for my clothes to dry. They're in the pond."
+    ],
+    "refuse": [
+      "You can't search me. There's nothing to search.",
+      "Search what? Look at me.",
+      "The ducks advised me not to consent."
+    ],
+    "yelled": [
+      "You're scaring the ducks!",
+      "Shh! The ducks are sensitive.",
+      "Inside voice! We're outside, but still."
+    ],
+    "calmOk": [
+      "Okay. Okay. The ducks say you're cool.",
+      "Alright. I'll find my pants.",
+      "Fine. Commune's over."
+    ],
+    "calmMeh": [
+      "Whatever. The ducks know.",
+      "Fine. But I'm keeping the bread.",
+      "I'm calm. I'm always calm. Look at me."
+    ],
+    "explainOk": [
+      "Oh. People can see me? ...Fair.",
+      "Okay. Yeah. Pants. Pants are good.",
+      "Alright. I'll go home. Can I say bye to the ducks?"
+    ],
+    "explainNo": [
+      "The ducks don't have a problem with it!",
+      "It's a public park! I'm the public!",
+      "I've got a permit. From the ducks."
+    ]
+  },
+  "civilians": {
+    "jogger": {
+      "say": [
+        "He's been blessing the ducks for twenty minutes.",
+        "I've run past him six times. I can't stop looking.",
+        "The ducks seem into it, honestly.",
+        "I'm on mile four. This is the most interesting mile.",
+        "He blessed me too. I didn't ask."
+      ]
+    }
+  },
+  "objectives": {
+    "talk": {
+      "text": "Talk to him"
+    },
+    "jogger": {
+      "text": "Send the jogger on her way"
+    },
+    "safe": {
+      "text": "Detain him or get him dressed and on his way",
+      "optional": true
+    },
+    "ems": null
+  },
+  "triggers": {
+    "arrive": {
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, on scene at the park. I see him. I see a lot of him."
+          }
+        }
+      ]
+    },
+    "counselor": {
+      "do": [
+        {
+          "radio": "Unit 12, animal control says they'll be there after lunch. They did not say whose lunch."
+        }
+      ]
+    }
+  },
+  "grading": {
+    "procedure": {
+      "search": false
+    },
+    "wording": {
+      "explained": "Explained why you were there",
+      "resolved": "Resolved without force"
+    },
+    "goodEndings": ["cuffed", "talked"],
+    "extras": [
+      {
+        "event": "tased",
+        "text": "Tased a man in his underwear in front of the ducks",
+        "pts": -5
+      }
+    ]
+  },
+  "story": {
+    "vars": {
+      "first": ["Ricky", "Dale", "Brandon", "Travis", "Cody", "Wade", "Darnell", "Kyle", "Shane", "Marco"],
+      "last": [
+        "Mercer",
+        "Doyle",
+        "Pratt",
+        "Kowalski",
+        "Reyes",
+        "Haskins",
+        "Booker",
+        "Lund",
+        "Okafor",
+        "Varga"
+      ],
+      "alias": ["Duck King", "Lord of the Pond", "Just Kevin", "The Duck Whisperer"],
+      "clothes": [
+        "in the pond. They're soaking. On purpose",
+        "on the duck. The big one",
+        "at home. Where clothes belong"
+      ]
+    },
+    "facts": [
+      {
+        "id": "clothes",
+        "label": "His clothes",
+        "truth": "{clothes}",
+        "lie": ["I'm wearing them"],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.7
+        },
+        "evidence": {
+          "near": "Wet jeans floating in the duck pond"
+        },
+        "callout": "There are jeans in the pond. Whose are those?",
+        "confess": ["They're {truth}.", "Fine. {truth}. It made sense at the time."]
+      },
+      {
+        "id": "drinking",
+        "label": "Drinking",
+        "truth": "a little. A bottle. Of wine. Duck wine",
+        "lie": ["nothing. I'm naturally like this"],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.4,
+          "flee": 0.6
+        },
+        "evidence": {
+          "witness": "the jogger saw an empty bottle on the bench"
+        },
+        "callout": "There's an empty bottle on the bench. Yours?",
+        "confess": ["Okay. {truth}.", "{truth}. The ducks had some too."]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": ["{alias}"],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.2,
+          "flee": 0.7
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "ID in his wallet says {first} {last}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": ["Fine. It's {truth}.", "...Yeah. {truth}. Happy?", "It's {truth}. I panicked."]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "clothes",
+        "label": "Where are your clothes?",
+        "text": "Where are your clothes, buddy?",
+        "fact": "clothes",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. Invisible ones. Very expensive."],
+        "opens": ["drinking"]
+      },
+      {
+        "id": "drinking",
+        "label": "Been drinking?",
+        "text": "Have you been drinking this morning?",
+        "fact": "drinking",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. Pond water. Mostly."]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": ["Yeah. Here.", "Here.", "Sure. Don't look at the photo."],
+        "lie": ["Left it at home.", "Don't have it on me.", "My ID is in my other pants. In my other life."],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": ["{claim}.", "It's {claim}."],
+        "lie": ["{claim}.", "It's... {claim}."]
+      }
+    ],
+    "witnesses": {
+      "jogger": [
+        "He's been in his underwear by the pond for twenty minutes. There's an empty bottle on the bench.",
+        "His jeans are in the pond. He put them there. On purpose. He said it was 'for the ducks'."
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 3rd, at approximately 11:30 a.m., an officer responded to Millbrook Park after a caller reported a man in his underwear near the duck pond. The following video was captured by the officer's body-worn camera. Several ducks were present. None were harmed."
+}

@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import level from '../../../content/levels/route9.json';
 import incident from '../../../content/incidents/traffic-stop.json';
 import ragdoll from '../../../content/physics/ragdoll.json';
-import { IncidentSchema, LevelSchema, RagdollStylesSchema } from '../src/index';
+import { buildCatalog, IncidentSchema, LevelSchema, RagdollStylesSchema } from '../src/index';
 
 describe('content files', () => {
   test('route9 level parses and has the required points', () => {
@@ -34,11 +34,15 @@ describe('content files', () => {
   });
 
   test("every incident has a finished intro narration in the department's name", () => {
-    const dir = new URL('../../../content/incidents/', import.meta.url);
-    for (const f of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
-      const { intro } = IncidentSchema.parse(JSON.parse(readFileSync(new URL(f, dir), 'utf8')));
-      expect(intro, f).toMatch(/^Paid Leave Police Department\. Critical incident briefing\. \w/);
-      expect(intro, f).not.toMatch(/\.\.\.|"/);
+    const dir = (name: string) => new URL(`../../../content/${name}/`, import.meta.url);
+    const files = (name: string) =>
+      readdirSync(dir(name))
+        .filter((n) => n.endsWith('.json'))
+        .map((f) => JSON.parse(readFileSync(new URL(f, dir(name)), 'utf8')) as unknown);
+    // The catalog: every call, the ones the call generator builds from other calls included.
+    for (const { id, intro } of buildCatalog(files('levels'), files('incidents')).incidents) {
+      expect(intro, id).toMatch(/^Paid Leave Police Department\. Critical incident briefing\. \w/);
+      expect(intro, id).not.toMatch(/\.\.\.|"/);
     }
   });
 

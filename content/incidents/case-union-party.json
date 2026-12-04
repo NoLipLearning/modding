@@ -1,0 +1,294 @@
+{
+  "id": "case-union-party",
+  "base": "noise-complaint",
+  "mission": 210,
+  "title": "The Union Party, Alder Court 3B",
+  "case": {
+    "rank": 9,
+    "slot": 10,
+    "title": "The Union Party",
+    "teaser": "The loudest party in town is a celebration of paid leave. Guess whose union is throwing it.",
+    "blurb": "Unit 3B is hosting the Paid Leave PD Officers' Union's annual 'Leave Appreciation Day'. Every officer there is on paid leave. The neighbor has called eleven times. Nobody else will take the call. You are, technically, a member.",
+    "endings": [
+      {
+        "id": "solidarity",
+        "name": "Solidarity",
+        "text": "You got the music down without a single grievance filed. The union elected you treasurer on the spot. You do not want to be treasurer.",
+        "when": {
+          "cuffed": false,
+          "fled": false,
+          "shotsMax": 0,
+          "officerDown": false
+        }
+      },
+      {
+        "id": "scab",
+        "name": "Scab",
+        "text": "You arrested the union rep. You are now the subject of eleven grievances, one strike vote and a strongly worded cake.",
+        "when": {
+          "cuffed": true,
+          "shotsMax": 0
+        }
+      },
+      {
+        "id": "walkout",
+        "name": "Walkout",
+        "text": "The union rep walked out. So did the union. The department is now staffed by you and the dispatcher.",
+        "when": {
+          "fled": true
+        }
+      },
+      {
+        "id": "contractDispute",
+        "name": "Contract Dispute",
+        "text": "It ended badly, at a party for people on paid leave. Everyone involved is now on paid leave. Including you.",
+        "when": {}
+      }
+    ]
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "14:05 · Tuesday afternoon"
+      },
+      {
+        "k": "Location",
+        "v": "Alder Court apartments, unit 3B"
+      },
+      {
+        "k": "Caller",
+        "v": "Neighbor in 3C, for the eleventh time: 'it's the police, and they're LOUD'"
+      },
+      {
+        "k": "Subject",
+        "v": "Deputy Union Rep Darnell Booker, on paid leave since March"
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Every other unit is at the party."
+      }
+    ],
+    "caption": "Case file 10: The Union Party · Alder Court 3B · December 9, 2026, 14:05"
+  },
+  "roles": {
+    "driver": {
+      "label": "Union Rep",
+      "temper": "hostile",
+      "escapeRadio": "Unit 12, copy, the union rep left out the back with the speaker. He says this is a walkout."
+    }
+  },
+  "dispatch": [
+    {
+      "at": 1.4,
+      "text": "Unit 12, noise complaint at {address}, unit 3B. Caller says, quote, it's the police and they're loud. Every other unit is... at that address."
+    },
+    {
+      "at": 30,
+      "text": "Unit 12, dispatch is required to remind you that the union contract covers parties. Article nine."
+    }
+  ],
+  "commandText": {
+    "explain": "Hey. It's Unit 12. The neighbor's called eleven times. Turn it down before somebody has to write a report about us.",
+    "backup": "Unit 12, requesting backup at Alder Court. ...Never mind. They're all here."
+  },
+  "lines": {
+    "agit": [
+      "This is a protected union event!",
+      "Article nine, brother! Article nine!",
+      "We're on leave! This is what leave looks like!",
+      "You're on the clock? On a Tuesday? Who raised you?",
+      "I'll grieve this. I'll grieve this so hard.",
+      "The contract says 'reasonable volume'. This is reasonable for a union.",
+      "Do you even pay dues?",
+      "We've been on leave since March. We have a lot to celebrate."
+    ],
+    "gunOut": [
+      "Whoa! That's a grievance! That's a big grievance!",
+      "Put that away, we're coworkers!",
+      "You're pointing that at a dues-paying member!"
+    ],
+    "reach": [
+      "Hold on, I've got the contract right here.",
+      "Let me get my union card.",
+      "Wait, I'm calling the rep. I'm the rep. Hold on."
+    ],
+    "recording": [
+      "Everybody's filming! For the grievance!",
+      "Get my good side. For the newsletter.",
+      "Bodycam? On a coworker? Bold."
+    ],
+    "stall": [
+      "Not till the cake's cut.",
+      "We vote on everything. We're voting on whether to open the door.",
+      "I need to consult the bylaws."
+    ],
+    "refuse": [
+      "You can't search me, it's in the contract.",
+      "Get a warrant. Signed by the union.",
+      "Nobody touches the cake."
+    ],
+    "yelled": [
+      "Don't you raise your voice at a brother officer!",
+      "Tone, officer. Tone. It's in the handbook.",
+      "Okay! Okay! No need to escalate. That's our job."
+    ],
+    "calmOk": [
+      "Alright. Alright. We'll turn it down. Solidarity.",
+      "Fine. Volume three. As negotiated.",
+      "Okay. You're one of us. Kind of."
+    ],
+    "calmMeh": [
+      "Fine. But I'm writing it up.",
+      "Whatever. Grievance noted.",
+      "Calm. Like a contract negotiation."
+    ],
+    "explainOk": [
+      "Eleven times? ...Okay, that's a lot. Even for us.",
+      "Fine. We'll wrap it up. There's another party at four.",
+      "Alright. Don't put it in a report. Put it in a memo."
+    ],
+    "explainNo": [
+      "The neighbor isn't in the union!",
+      "Noise complaints aren't in the contract!",
+      "We are the police. Who's going to come? You? You came. Ugh."
+    ]
+  },
+  "civilians": {
+    "kara": {
+      "name": "Off-Duty Officer",
+      "say": [
+        "I'm on leave. This is my leave.",
+        "Are you here officially? Ew.",
+        "I've been on paid leave so long I forgot where the station is.",
+        "Can you get me a plate? I'm on leave."
+      ]
+    },
+    "neighbor": {
+      "say": [
+        "Eleven calls. Eleven. They sent you. You're the only one not here.",
+        "They're playing the same song. It's the union anthem. There's a union anthem.",
+        "I'd call the police but... you are the police."
+      ]
+    },
+    "mom": {
+      "name": "Union President",
+      "say": [
+        "Is this an official visit? Because that needs forty-eight hours' notice.",
+        "I'll be filing a grievance about your grievance.",
+        "Have some cake. Cake is mandatory. Article twelve."
+      ],
+      "gag": "The Union President arrives to read the officer the contract."
+    }
+  },
+  "objectives": {
+    "victim": {
+      "text": "Send the off-duty officer home"
+    },
+    "custody": {
+      "text": "Detain the union rep if you dare"
+    }
+  },
+  "story": {
+    "vars": {
+      "first": ["Darnell"],
+      "last": ["Booker"],
+      "alias": ["Deputy Union Rep", "Brother Booker", "Article Nine"],
+      "guests": ["the whole department. Except you. And the dispatcher"],
+      "since": ["March. That's when the leave started"]
+    },
+    "facts": [
+      {
+        "id": "since",
+        "label": "Party started",
+        "truth": "{since}",
+        "lie": ["just started"],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.7
+        },
+        "evidence": {
+          "witness": "the neighbor says it's been going since lunch on Thursday"
+        },
+        "callout": "The neighbor's called eleven times since Thursday.",
+        "confess": ["Since {truth}.", "{truth}. It's a long leave."]
+      },
+      {
+        "id": "guests",
+        "label": "Who's here",
+        "truth": "{guests}",
+        "lie": ["just a few friends"],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.7
+        },
+        "evidence": {
+          "near": "Every patrol car in the precinct parked outside"
+        },
+        "callout": "Every patrol car in the precinct is parked outside, Darnell.",
+        "confess": ["{truth}.", "Okay. {truth}. You weren't invited. Sorry."]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": ["{alias}"],
+        "lieOdds": {
+          "fight": 0.4,
+          "comply": 0.2,
+          "flee": 0.6
+        },
+        "evidence": {
+          "license": "{first} {last}"
+        },
+        "callout": "I know who you are, Darnell. We work together.",
+        "confess": ["{truth}. Deputy union rep."]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "since",
+        "label": "How long?",
+        "text": "How long has this been going, Darnell?",
+        "fact": "since",
+        "truth": ["{claim}."],
+        "lie": ["{claim}."],
+        "opens": ["guests"]
+      },
+      {
+        "id": "guests",
+        "label": "Who's in there?",
+        "text": "Who's in there with you?",
+        "fact": "guests",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. Totally unrelated people."]
+      },
+      {
+        "id": "license",
+        "label": "Badge?",
+        "text": "Let me see your badge.",
+        "truth": ["Here. It's a little sticky. Cake."],
+        "lie": ["It's in my locker. Haven't been since March."],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "For the report. Name?",
+        "fact": "name",
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
+      }
+    ],
+    "witnesses": {
+      "neighbor": [
+        "They've been going since Thursday. It's the entire police department. I called you eleven times. You're the only one who isn't here."
+      ],
+      "kara": ["Everybody's here. The whole department. Except you."]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 9th, at approximately 2:05 p.m., an officer responded to a noise complaint at the Alder Court apartments. The event in progress was organized by the Paid Leave PD Officers' Union. The following video was captured by the officer's body-worn camera and has been the subject of a grievance."
+}

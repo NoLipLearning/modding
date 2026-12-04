@@ -61,5 +61,5 @@ export function levelById(id: string | undefined): Level {
   return l;
 }
 
-/** The six story calls of the case board, in board order. */
+/** The story calls of the case board, in board order. */
 export const CASE_INCIDENTS = casesOf(CATALOG.incidents);

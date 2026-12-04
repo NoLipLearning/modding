@@ -80,17 +80,17 @@ test('the case board shows one open case and five locked with teasers and the ra
 }) => {
   await seed(page, 0);
   await openGame(page);
-  await expect(page.locator('#casesNote')).toContainText('1 of 6 cases open');
+  await expect(page.locator('#casesNote')).toContainText('1 of 10 cases open');
   await menuTo(page, 'cases');
-  await expect(page.locator('.caseCard')).toHaveCount(6);
+  await expect(page.locator('.caseCard')).toHaveCount(10);
   await expect(page.locator('.caseCard.open')).toHaveCount(1);
-  await expect(page.locator('.caseCard.locked')).toHaveCount(5);
+  await expect(page.locator('.caseCard.locked')).toHaveCount(9);
   await expect(page.locator('.caseCard').first()).toContainText('The Mailbox Bandit');
   const second = page.locator('.caseCard.locked').first();
   await expect(second).toContainText('needs rank: Junior Paperwork Associate');
   await expect(second).toContainText('Chief');
   await expect(page.locator('.caseCard.locked button')).toHaveCount(0);
-  await expect(page.locator('.corkboard .string path')).toHaveCount(5);
+  await expect(page.locator('.corkboard .string path')).toHaveCount(9);
   await page.setViewportSize({ width: 1280, height: 1000 });
   await shot(page, 'case-board');
   expect(errors).toEqual([]);
@@ -106,7 +106,7 @@ test('a rank opens the next case, and the developer switch opens all of them', a
   await page.locator('#devAllCases').check();
   await page.locator('#menu section[data-screen=dev] .back').click();
   await menuTo(page, 'cases');
-  await expect(page.locator('.caseCard.open')).toHaveCount(6);
+  await expect(page.locator('.caseCard.open')).toHaveCount(10);
   expect(errors).toEqual([]);
 });
 

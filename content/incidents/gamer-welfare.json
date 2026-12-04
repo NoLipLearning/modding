@@ -1,0 +1,177 @@
+{
+  "id": "gamer-welfare",
+  "base": "welfare-check",
+  "mission": 16,
+  "title": "Welfare check, the gamer in 3B",
+  "clock": "16:20:00",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "16:20 · Day shift"
+      },
+      {
+        "k": "Location",
+        "v": "Alder Court apartments, unit 3B"
+      },
+      {
+        "k": "Caller",
+        "v": "His mom, from Ohio: he hasn't answered in three days, but he's 'online'"
+      },
+      {
+        "k": "History",
+        "v": "Neighbors report shouting at 3 a.m. Mostly 'that was lag'."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. E.M.S. on request."
+      }
+    ],
+    "caption": "Welfare check · Alder Court 3B · December 4, 2026, 16:20"
+  },
+  "roles": {
+    "driver": {
+      "label": "Gamer"
+    }
+  },
+  "twists": [],
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, welfare check at {address}. Caller is his mother in Ohio. He hasn't answered his phone in three days, but she can see he's online."
+    },
+    {
+      "at": 40,
+      "text": "Unit 12, his mother asks you to tell him to eat a vegetable."
+    }
+  ],
+  "commandText": {
+    "explain": "Police. Your mom called. She's worried about you. I just need to make sure you're okay.",
+    "ems": "Dispatch, Unit 12, send E.M.S. to my location. Male down, dehydrated, still holding a controller."
+  },
+  "lines": {
+    "agit": [
+      "Don't pause it! You can't pause online!",
+      "I'm fine. I'm just... horizontal.",
+      "What day is it? Is it still the tournament?",
+      "I've been up for... what's a day?",
+      "My legs went to sleep. Two days ago.",
+      "Tell my squad I died with honor."
+    ],
+    "gunOut": [
+      "Whoa! I'm unarmed! I'm barely armed!",
+      "Don't! My K/D ratio!",
+      "Is this a raid? Like a real one?"
+    ],
+    "reach": [
+      "Hold on, my headset.",
+      "Wait, I have to tell my team I'm AFK.",
+      "Let me grab my energy drink. It's the last one."
+    ],
+    "recording": [
+      "Am I streaming right now? Am I live?",
+      "Chat's gonna love this.",
+      "Don't show my setup. It's messy. It's a lifestyle."
+    ],
+    "stall": [
+      "One more match. Then I'll get up.",
+      "I can't get up. I'm in a ranked game.",
+      "Give me a second. My legs need to load."
+    ],
+    "yelled": [
+      "Ow. My ears. I've been in a headset for three days.",
+      "Too loud. Way too loud. Turn yourself down.",
+      "Okay! Okay! Lowering my volume."
+    ],
+    "calmOk": [
+      "Okay. Okay. I'll stop playing.",
+      "Alright. I could eat something. Anything.",
+      "Okay. Tell my mom I'm fine. Mostly."
+    ],
+    "calmMeh": [
+      "I'm fine. I'm just very good at this game.",
+      "Whatever. I'm only a little dead.",
+      "Fine. But I'm not logging off."
+    ],
+    "explainOk": [
+      "My mom called? From Ohio? ...Okay. I'll call her.",
+      "Three days? Huh. That explains the beard.",
+      "Okay. Yeah. I need water. And light."
+    ],
+    "explainNo": [
+      "I'm not missing. I'm online. Clearly.",
+      "She can see I'm online! That's proof of life!",
+      "I texted her. In game chat."
+    ]
+  },
+  "civilians": {
+    "grandson": null,
+    "roommate": {
+      "name": "Roommate",
+      "start": "victimStart",
+      "exit": "hallExit",
+      "odds": {
+        "refuse": 0.4,
+        "calm": 0.4,
+        "film": 0.2
+      },
+      "asHappened": "calm",
+      "chance": 0.5,
+      "gag": "His roommate comes out to say he 'thought the smell was the fridge'.",
+      "say": [
+        "I thought the smell was the fridge.",
+        "He said he was 'in the zone'. That was Tuesday.",
+        "I slide pizza under his door. Sometimes it comes back.",
+        "Is he going to be okay? He's got my charger."
+      ],
+      "look": {
+        "skin": 13404770,
+        "top": 6697830,
+        "bottom": 2368548,
+        "hair": 9127187
+      }
+    }
+  },
+  "objectives": {
+    "resident": {
+      "text": "Check on the gamer"
+    },
+    "help": {
+      "text": "Get him medical help"
+    },
+    "grandson": null
+  },
+  "triggers": {
+    "knock": {
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Paid Leave Police! Welfare check! Your mom called!"
+          }
+        },
+        {
+          "flag": "knocked"
+        }
+      ]
+    },
+    "noAnswer": {
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "No answer. Just clicking. I'm going in."
+          }
+        }
+      ]
+    },
+    "emsEta": {
+      "do": [
+        {
+          "radio": "Unit 12, E.M.S. is responding to {address}. They're bringing a vegetable."
+        }
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 4:20 p.m., an officer responded to a welfare check at the Alder Court apartments requested by the resident's mother, in Ohio. The following video was captured by the officer's body-worn camera."
+}

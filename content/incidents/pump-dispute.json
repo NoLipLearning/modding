@@ -1,0 +1,320 @@
+{
+  "id": "pump-dispute",
+  "base": "gas-station-armed",
+  "mission": 13,
+  "title": "Customer won't pay, Shell Station",
+  "clock": "17:15:40",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "17:15 · Rush hour"
+      },
+      {
+        "k": "Location",
+        "v": "Shell Station, 4100 Main St"
+      },
+      {
+        "k": "Caller",
+        "v": "Clerk: a customer won't pay for $4.12 of gas and is 'holding the receipt printer hostage'"
+      },
+      {
+        "k": "History",
+        "v": "He says pump 3 cheated him by a penny. He has brought a calculator."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is two minutes out."
+      }
+    ],
+    "caption": "Customer dispute · Shell Station, 4100 Main St · December 3, 2026, 17:15"
+  },
+  "roles": {
+    "driver": {
+      "label": "Customer",
+      "escapeRadio": "Unit 12, copy, he ran off behind the station without paying. Four dollars and twelve cents. Units are aware.",
+      "look": {
+        "top": 3381759
+      }
+    }
+  },
+  "intents": {
+    "fight": 0.2,
+    "comply": 0.5,
+    "flee": 0.3
+  },
+  "asHappened": {
+    "intent": "comply",
+    "twists": []
+  },
+  "twists": [
+    {
+      "id": "stall",
+      "odds": 0.3,
+      "intents": ["fight", "comply", "flee"]
+    },
+    {
+      "id": "pullAway",
+      "odds": 0.3,
+      "intents": ["comply", "flee"]
+    },
+    {
+      "id": "fakeSurrender",
+      "odds": 0.25,
+      "intents": ["fight"]
+    }
+  ],
+  "maxTwists": 1,
+  "reachItem": {
+    "fight": "knife",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1,
+      "text": "Unit 12, customer dispute at {address}. Male refusing to pay for four dollars and twelve cents of gas. Clerk says he is 'doing math at her'."
+    },
+    {
+      "at": 40,
+      "text": "Unit 12, clerk says he has now asked for the manager, the regional manager and the Pope."
+    }
+  ],
+  "commandText": {
+    "explain": "Sir, the clerk called because you haven't paid. Let's sort out the four dollars and everybody goes home."
+  },
+  "lines": {
+    "agit": [
+      "Pump three is a liar!",
+      "I'm not paying for gas I didn't receive! One penny!",
+      "I want to speak to the manager. Of gas.",
+      "Do you know what a penny is worth? Exactly! A penny!",
+      "I have the math right here. On a napkin.",
+      "This is how it starts. A penny. Then two pennies.",
+      "I've been coming here for nine years. Nine years of pennies.",
+      "I pay your salary! Approximately four dollars of it!",
+      "I'm a sovereign customer."
+    ],
+    "gunOut": [
+      "Over four dollars?!",
+      "Whoa! I'll pay! I'll pay! Not the penny!",
+      "This is an overreaction and I want it noted."
+    ],
+    "reach": [
+      "Hold on, my calculator.",
+      "Let me get my receipt, I keep receipts.",
+      "Wait, my wallet. Wallet! It's a wallet!"
+    ],
+    "recording": [
+      "Film the pump! The pump is the criminal!",
+      "Yeah, film it. Corporate greed, live.",
+      "I'm going viral. Penny Man."
+    ],
+    "stall": [
+      "Not until somebody admits pump three is crooked.",
+      "I'll wait. I've got all day. I've got a full tank.",
+      "I want it in writing."
+    ],
+    "refuse": [
+      "I'm not emptying my pockets. That's where my evidence is.",
+      "No. My calculator stays with me.",
+      "I don't consent to the receipt being searched."
+    ],
+    "yelled": [
+      "Don't you raise your voice at a paying customer! Almost paying.",
+      "Shouting won't change the math!",
+      "Okay! Okay! Indoor voices. We're at a gas station."
+    ],
+    "calmOk": [
+      "Fine. Fine. I'll pay the four dollars.",
+      "Okay. But I'm leaving a review.",
+      "Alright. I'll pay. Under protest. Write 'under protest'."
+    ],
+    "calmMeh": [
+      "Fine. I'm calm. The pump is not.",
+      "Whatever. Four dollars and eleven cents.",
+      "I'm calm. I'm just right."
+    ],
+    "explainOk": [
+      "Okay, okay. Here's the four dollars. And twelve cents. Out of spite.",
+      "Fine. I'll pay. But I want my receipt.",
+      "Alright. You seem reasonable. Unlike pump three."
+    ],
+    "explainNo": ["The penny is the principle!", "You're defending a pump!", "Arrest the pump!"]
+  },
+  "civilians": {
+    "clerk": {
+      "say": [
+        "He's been doing math at me for forty minutes.",
+        "It's four dollars. I'll pay it myself. Please.",
+        "He asked for the regional manager. I don't know who that is.",
+        "He took a photo of the pump. For his lawyer.",
+        "I'm nineteen. I just work here."
+      ]
+    },
+    "pizza": {
+      "name": "Guy at Pump Four",
+      "odds": {
+        "film": 0.6,
+        "calm": 0.4
+      },
+      "say": [
+        "Honestly? Pump four short-changed me too.",
+        "Is this gonna take long? My car's running.",
+        "I'm on his side. Don't tell anyone."
+      ],
+      "gag": "The customer at pump four takes the penny man's side."
+    }
+  },
+  "objectives": {
+    "contact": {
+      "text": "Talk to the customer"
+    },
+    "victim-clerk": {
+      "text": "Get the clerk away from him"
+    },
+    "custody": {
+      "text": "Detain him if he won't pay",
+      "optional": true
+    },
+    "search": null
+  },
+  "triggers": {
+    "arrive": {
+      "when": {
+        "after": 2.5
+      },
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, on scene at the Shell. He has a calculator."
+          }
+        }
+      ]
+    }
+  },
+  "grading": {
+    "procedure": {
+      "search": false
+    },
+    "wording": {
+      "explained": "Explained why you were there",
+      "notExplained": "Never explained why you were there"
+    },
+    "goodEndings": ["cuffed", "talked"]
+  },
+  "story": {
+    "vars": {
+      "first": ["Ricky", "Dale", "Brandon", "Travis", "Cody", "Wade", "Darnell", "Kyle", "Shane", "Marco"],
+      "last": [
+        "Mercer",
+        "Doyle",
+        "Pratt",
+        "Kowalski",
+        "Reyes",
+        "Haskins",
+        "Booker",
+        "Lund",
+        "Okafor",
+        "Varga"
+      ],
+      "alias": ["Penny Man", "A Concerned Customer", "Mister Receipt", "Ron. From pump three"],
+      "owed": ["four dollars and twelve cents", "four twelve. Which is wrong. It's four eleven"]
+    },
+    "facts": [
+      {
+        "id": "paid",
+        "label": "Did he pay",
+        "truth": "no. Not for gas I didn't get",
+        "lie": ["yeah, I paid. In my heart"],
+        "lieOdds": {
+          "fight": 0.7,
+          "comply": 0.3,
+          "flee": 0.8
+        },
+        "evidence": {
+          "witness": "the clerk says he never paid"
+        },
+        "callout": "The clerk says you never paid. In your heart doesn't count.",
+        "confess": ["Okay. {truth}.", "Fine. No. It's the principle."]
+      },
+      {
+        "id": "owed",
+        "label": "How much",
+        "truth": "{owed}",
+        "lie": ["nothing. The pump owes me"],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.6
+        },
+        "evidence": {
+          "witness": "the clerk says it's four dollars and twelve cents"
+        },
+        "callout": "It's four dollars and twelve cents, sir.",
+        "confess": ["{truth}. The math is wrong.", "Fine. {truth}."]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": ["{alias}"],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.2,
+          "flee": 0.7
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "ID in his wallet says {first} {last}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": ["Fine. It's {truth}.", "...Yeah. {truth}. Happy?", "It's {truth}. I panicked."]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "paid",
+        "label": "Did you pay?",
+        "text": "Did you pay for your gas?",
+        "fact": "paid",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. Spiritually."],
+        "opens": ["owed"]
+      },
+      {
+        "id": "owed",
+        "label": "How much?",
+        "text": "How much do you owe?",
+        "fact": "owed",
+        "truth": ["{claim}.", "{claim}. I did the math."],
+        "lie": ["{claim}.", "{claim}. Check the napkin."]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": ["Yeah. Here.", "Here.", "Sure. Don't look at the photo."],
+        "lie": ["Left it at home.", "Don't have it on me.", "My ID is in my other pants. In my other life."],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": ["{claim}.", "It's {claim}."],
+        "lie": ["{claim}.", "It's... {claim}."]
+      }
+    ],
+    "witnesses": {
+      "clerk": [
+        "He pumped four dollars and twelve cents and won't pay. He says pump three cheated him by a penny.",
+        "Four twelve. He's been arguing for forty minutes. He has a calculator."
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 3rd, at approximately 5:15 p.m., an officer responded to a dispute over an unpaid fuel purchase of four dollars and twelve cents. The following video was captured by the officer's body-worn camera."
+}

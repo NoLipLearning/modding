@@ -5,6 +5,8 @@ import type { Driver, Frame, Officer, World } from './types';
 export type Recording = {
   seed: number;
   incidentId: string;
+  /** The call this one was built from by the call generator (missing for ordinary calls). */
+  from?: string;
   /** Level and site the call ran in (missing in older recordings, which are all route9). */
   levelId?: string;
   siteId?: string;
@@ -139,6 +141,7 @@ export function toRecording(world: World): Recording {
   return {
     seed: world.seed,
     incidentId: world.incident.id,
+    ...(world.incident.from ? { from: world.incident.from } : {}),
     levelId: world.level.id,
     ...(world.site ? { siteId: world.site.id } : {}),
     ...(world.opts.siteDef ? { site: world.opts.siteDef } : {}),

@@ -1,0 +1,209 @@
+{
+  "id": "case-duck-pond-accords",
+  "base": "park-streaker",
+  "mission": 207,
+  "title": "The Duck Pond Accords, Millbrook Park",
+  "case": {
+    "rank": 6,
+    "slot": 7,
+    "title": "The Duck Pond Accords",
+    "teaser": "A man, a pond and a list of demands written on a bread bag. The ducks have representation now.",
+    "blurb": "Kevin Lund, the Mayor's brother-in-law, has taken off his clothes and occupied the duck pond 'on behalf of the ducks'. He has demands. The Mayor's office has called twice to ask that this be handled 'gently, and off camera'.",
+    "endings": [
+      {
+        "id": "accords",
+        "name": "The Accords",
+        "text": "Terms were agreed on a napkin: one new bench, no more bread with raisins, and pants. Kevin went home a hero to exactly forty ducks.",
+        "when": {
+          "cuffed": false,
+          "fled": false,
+          "shotsMax": 0,
+          "officerDown": false
+        }
+      },
+      {
+        "id": "towel",
+        "name": "Wrapped in a Towel",
+        "text": "Kevin went into custody in a park-issued towel. The Mayor's office has asked for the footage. All of it. Immediately.",
+        "when": {
+          "cuffed": true,
+          "shotsMax": 0
+        }
+      },
+      {
+        "id": "migration",
+        "name": "Migration Season",
+        "text": "Kevin escaped north in nothing but a duck float. Sightings have been reported in three counties. The ducks have not been told.",
+        "when": {
+          "fled": true
+        }
+      },
+      {
+        "id": "fowlPlay",
+        "name": "Fowl Play",
+        "text": "It did not go gently, and it did not go off camera. The Mayor has called a press conference about the pond.",
+        "when": {}
+      }
+    ]
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "11:30 · Day shift"
+      },
+      {
+        "k": "Location",
+        "v": "Millbrook Park, the duck pond"
+      },
+      {
+        "k": "Caller",
+        "v": "The Mayor's office: 'a family matter' at the duck pond"
+      },
+      {
+        "k": "Subject",
+        "v": "Kevin Lund, the Mayor's brother-in-law. Has demands. On a bread bag."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. The Mayor's office asks for 'discretion'."
+      }
+    ],
+    "caption": "Case file 07: The Duck Pond Accords · Millbrook Park · December 6, 2026, 11:30"
+  },
+  "roles": {
+    "driver": {
+      "label": "Kevin",
+      "temper": "drunk"
+    }
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, the Mayor's office asks you to respond to {address}. The Mayor's brother-in-law is in his underwear in the duck pond. They ask that it be handled gently. And off camera."
+    },
+    {
+      "at": 40,
+      "text": "Unit 12, the Mayor's office calls back to say 'more gently'."
+    }
+  ],
+  "civilians": {
+    "jogger": {
+      "name": "Mayor's Aide",
+      "odds": {
+        "refuse": 0.5,
+        "film": 0.3,
+        "calm": 0.2
+      },
+      "asHappened": "refuse",
+      "say": [
+        "The Mayor would like this to not be a thing.",
+        "Is your camera on? Can it be... less on?",
+        "He's family. Technically. By marriage. The Mayor regrets the marriage.",
+        "I'm here to observe. And to delete things.",
+        "Please don't let him read the demands out loud."
+      ]
+    }
+  },
+  "objectives": {
+    "jogger": {
+      "text": "Get the Mayor's aide out of the way"
+    }
+  },
+  "story": {
+    "vars": {
+      "first": ["Kevin"],
+      "last": ["Lund"],
+      "alias": ["Ambassador of the Ducks", "Duck Rep. Kevin. Duck Rep."],
+      "clothes": [
+        "in the pond. The ducks are using them as a raft",
+        "folded on the bench. Neatly. I'm not an animal"
+      ]
+    },
+    "facts": [
+      {
+        "id": "clothes",
+        "label": "His clothes",
+        "truth": "{clothes}",
+        "lie": ["I'm dressed. In principle"],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.7
+        },
+        "evidence": {
+          "near": "Jeans floating in the pond, a duck on them"
+        },
+        "callout": "There's a duck sitting on your jeans, Kevin.",
+        "confess": ["They're {truth}.", "Fine. {truth}."]
+      },
+      {
+        "id": "demands",
+        "label": "His demands",
+        "truth": "a bench, no raisin bread and an apology from the Mayor",
+        "lie": ["no demands. I'm just swimming"],
+        "lieOdds": {
+          "fight": 0.7,
+          "comply": 0.3,
+          "flee": 0.6
+        },
+        "evidence": {
+          "witness": "the aide says he wrote demands on a bread bag"
+        },
+        "callout": "The aide says you've got demands on a bread bag. Let's hear them.",
+        "confess": ["{truth}. Non-negotiable. Mostly.", "Okay. {truth}. The ducks drafted it."]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": ["{alias}"],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.2,
+          "flee": 0.7
+        },
+        "evidence": {
+          "witness": "the aide says it's Kevin Lund, the Mayor's brother-in-law"
+        },
+        "callout": "The Mayor's aide knows exactly who you are, Kevin.",
+        "confess": ["Fine. {truth}. Don't tell my sister."]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "name",
+        "label": "Kevin?",
+        "text": "Are you Kevin?",
+        "fact": "name",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "I'm {claim}. Kevin is a land name."],
+        "opens": ["demands"]
+      },
+      {
+        "id": "demands",
+        "label": "Your demands?",
+        "text": "What are your demands, Kevin?",
+        "fact": "demands",
+        "truth": ["{claim}.", "{claim}. It's all on the bread bag."],
+        "lie": ["{claim}.", "{claim}. Backstroke."],
+        "opens": ["clothes"]
+      },
+      {
+        "id": "clothes",
+        "label": "Where are your clothes?",
+        "text": "Where are your clothes, Kevin?",
+        "fact": "clothes",
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
+      }
+    ],
+    "witnesses": {
+      "jogger": [
+        "That's Kevin Lund. The Mayor's brother-in-law. He wrote demands on a bread bag. Please make this go away."
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 6th, at approximately 11:30 a.m., an officer responded to Millbrook Park at the request of the Mayor's office regarding a family member in the duck pond. The following video was captured by the officer's body-worn camera, against the Mayor's wishes."
+}

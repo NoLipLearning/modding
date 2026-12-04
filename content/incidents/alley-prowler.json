@@ -1,0 +1,412 @@
+{
+  "id": "alley-prowler",
+  "base": "gas-station-armed",
+  "mission": 12,
+  "title": "Prowler checking car doors, the alley behind Main St",
+  "site": {
+    "kind": "prowler"
+  },
+  "place": "the alley behind Main St",
+  "clock": "03:20:15",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "03:20 · Night shift"
+      },
+      {
+        "k": "Location",
+        "v": "The alley behind Main St"
+      },
+      {
+        "k": "Caller",
+        "v": "Car owner: a man in a headlamp is trying every car door in the alley"
+      },
+      {
+        "k": "History",
+        "v": "Six car break-ins on this block this month. Mostly loose change and one guitar."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is three minutes out."
+      }
+    ],
+    "caption": "Prowler · The alley behind Main St · December 3, 2026, 03:20"
+  },
+  "roles": {
+    "driver": {
+      "label": "Prowler",
+      "escapeRadio": "Unit 12, copy, he ran south out of the alley. Units will keep an eye out for a guy in a headlamp.",
+      "look": {
+        "top": 2105376
+      }
+    }
+  },
+  "intents": {
+    "fight": 0.2,
+    "comply": 0.35,
+    "flee": 0.45
+  },
+  "asHappened": {
+    "intent": "flee",
+    "twists": []
+  },
+  "twists": [
+    {
+      "id": "waistband",
+      "odds": 0.15,
+      "intents": [
+        "fight",
+        "flee"
+      ]
+    },
+    {
+      "id": "pullAway",
+      "odds": 0.3,
+      "intents": [
+        "comply",
+        "flee"
+      ]
+    },
+    {
+      "id": "boltPatdown",
+      "odds": 0.3,
+      "intents": [
+        "flee"
+      ]
+    }
+  ],
+  "maxTwists": 1,
+  "reachItem": {
+    "fight": "knife",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, suspicious person at {address}. Caller says a man in a headlamp is trying every car door. He's still there."
+    },
+    {
+      "at": 35,
+      "text": "Unit 12, caller says he just got into a car and got out again. Seemed disappointed."
+    }
+  ],
+  "commandText": {
+    "explain": "Police. Somebody called about a man trying car doors. Let's see your hands and talk about whose cars these are."
+  },
+  "lines": {
+    "agit": [
+      "I'm looking for my car. It's one of these.",
+      "It's a free country! Free doors!",
+      "I'm a valet. Freelance. Unsolicited.",
+      "I lost my keys. In all of these cars.",
+      "This alley's a public place, man.",
+      "I'm doing a survey. Of locks.",
+      "The headlamp is for safety. I'm a safety guy.",
+      "Do you know how many people leave their doors open? It's a public service.",
+      "I'm checking they're locked. Neighborhood watch. Self-appointed."
+    ],
+    "gunOut": [
+      "Whoa! For checking doors?!",
+      "I didn't even get in one! Okay, one!",
+      "Easy! I'm just a guy in a headlamp!"
+    ],
+    "reach": [
+      "Hold on, my keys are in here. Some keys.",
+      "Let me show you, it's my phone.",
+      "Wait, I got a receipt for the headlamp."
+    ],
+    "recording": [
+      "Somebody's filming. Great. Get the headlamp in.",
+      "This is gonna be on the neighborhood app, isn't it.",
+      "Don't put my face on the internet. Just the lamp."
+    ],
+    "stall": [
+      "I'm not going anywhere till you tell me what I did.",
+      "Can't a man stand in an alley?",
+      "I'm waiting for my ride. It's one of these."
+    ],
+    "refuse": [
+      "You can't search my bag. It's got feelings.",
+      "No. That's a personal tote.",
+      "The bag stays closed. It's shy."
+    ],
+    "yelled": [
+      "Okay! Okay! You'll wake up the cats.",
+      "Don't yell, the whole alley echoes.",
+      "Shh! People are sleeping. In their houses. Not in cars."
+    ],
+    "calmOk": [
+      "Okay. Okay. I'll stand right here.",
+      "Alright. I'm not running. Probably.",
+      "Fine. You got me. Kind of."
+    ],
+    "calmMeh": [
+      "Whatever, man.",
+      "Fine. I'm calm. The headlamp's calm.",
+      "Can I turn the lamp off? It's in your eyes."
+    ],
+    "explainOk": [
+      "Okay. Yeah. Those aren't my cars.",
+      "Alright. I'll show you what's in the bag.",
+      "Fine. It's not a survey."
+    ],
+    "explainNo": [
+      "You can't prove I touched anything.",
+      "I was checking they were locked! For the community!",
+      "The handles were already warm when I got here."
+    ]
+  },
+  "civilians": {
+    "clerk": {
+      "name": "Car Owner",
+      "odds": {
+        "refuse": 0.4,
+        "calm": 0.4,
+        "film": 0.2
+      },
+      "asHappened": "refuse",
+      "say": [
+        "That's him! The headlamp guy!",
+        "He tried my car twice. Like it'd change its mind.",
+        "There's nothing in my car but napkins and regret.",
+        "I've been watching him for twenty minutes from my window.",
+        "Do I get my napkins back?"
+      ],
+      "look": {
+        "skin": 14727318,
+        "top": 6710886,
+        "bottom": 2236962,
+        "hair": 3355443
+      }
+    },
+    "pizza": {
+      "name": "Raccoon Guy",
+      "odds": {
+        "calm": 0.6,
+        "film": 0.4
+      },
+      "say": [
+        "I live back here. Not in a house. Just back here.",
+        "He took my spot behind the dumpster.",
+        "You want a sandwich? It's mostly wrapper."
+      ],
+      "gag": "A man who 'lives back here' wanders over to supervise."
+    }
+  },
+  "objectives": {
+    "contact": {
+      "text": "Find the man in the headlamp"
+    },
+    "victim-clerk": {
+      "text": "Send the car owner back inside"
+    },
+    "custody": {
+      "text": "Detain him"
+    },
+    "search": {
+      "text": "Search his bag"
+    }
+  },
+  "triggers": {
+    "arrive": {
+      "when": {
+        "after": 2.5
+      },
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, on scene in the alley. I see a headlamp."
+          }
+        }
+      ]
+    }
+  },
+  "grading": {
+    "wording": {
+      "explained": "Explained why you stopped him",
+      "notExplained": "Never explained why he was being detained"
+    }
+  },
+  "story": {
+    "vars": {
+      "first": [
+        "Ricky",
+        "Dale",
+        "Brandon",
+        "Travis",
+        "Cody",
+        "Wade",
+        "Darnell",
+        "Kyle",
+        "Shane",
+        "Marco"
+      ],
+      "last": [
+        "Mercer",
+        "Doyle",
+        "Pratt",
+        "Kowalski",
+        "Reyes",
+        "Haskins",
+        "Booker",
+        "Lund",
+        "Okafor",
+        "Varga"
+      ],
+      "alias": [
+        "Mike Jones",
+        "John Carr. Like car",
+        "Steve. Just Steve.",
+        "Officer... Smith. Off duty."
+      ],
+      "found": [
+        "a car stereo, three phone chargers and somebody's guitar",
+        "loose change, a slim jim and a garage door opener",
+        "two GPS units, a dashboard hula girl and a lot of napkins"
+      ]
+    },
+    "facts": [
+      {
+        "id": "bag",
+        "label": "In the bag",
+        "truth": "stuff from the cars",
+        "lie": [
+          "my stuff",
+          "my laundry"
+        ],
+        "lieOdds": {
+          "fight": 0.8,
+          "comply": 0.5,
+          "flee": 0.9
+        },
+        "evidence": {
+          "search": "Bag: {found}",
+          "witness": "the car owner saw him put something in the bag"
+        },
+        "callout": "Your laundry has a car stereo in it. Try again.",
+        "confess": [
+          "Okay. {truth}. People leave them open!",
+          "Fine. {truth}. It was mostly napkins."
+        ]
+      },
+      {
+        "id": "car",
+        "label": "Which car is his",
+        "truth": "none of them. I walked here",
+        "lie": [
+          "the blue one",
+          "the red one. Or blue"
+        ],
+        "lieOdds": {
+          "fight": 0.8,
+          "comply": 0.4,
+          "flee": 0.8
+        },
+        "evidence": {
+          "witness": "the car owner says he tried all of them"
+        },
+        "callout": "You tried every car in the alley. Which one's yours?",
+        "confess": [
+          "{truth}.",
+          "Fine. {truth}. I don't even have a license."
+        ]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": [
+          "{alias}"
+        ],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.2,
+          "flee": 0.7
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "ID in his wallet says {first} {last}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": [
+          "Fine. It's {truth}.",
+          "...Yeah. {truth}. Happy?",
+          "It's {truth}. I panicked."
+        ]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "car",
+        "label": "Which car is yours?",
+        "text": "Which one of these cars is yours?",
+        "fact": "car",
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Definitely."
+        ],
+        "opens": [
+          "bag"
+        ]
+      },
+      {
+        "id": "bag",
+        "label": "What's in the bag?",
+        "text": "What's in the bag?",
+        "fact": "bag",
+        "truth": [
+          "{claim}.",
+          "{claim}. I know how it looks."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Clean laundry. Mostly stereos."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "Yeah. Here.",
+          "Here.",
+          "Sure. Don't look at the photo."
+        ],
+        "lie": [
+          "Left it at home.",
+          "Don't have it on me.",
+          "My ID is in my other pants. In my other life."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": [
+          "{claim}.",
+          "It's {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "It's... {claim}."
+        ]
+      }
+    ],
+    "witnesses": {
+      "clerk": [
+        "He tried every car door. Mine twice. He put something in his bag from the red one.",
+        "Twenty minutes, every door. He got into the red one and came out with something."
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 3rd, at approximately 3:20 a.m., an officer responded to a report of a man checking car doors in the alley behind Main Street. The following video was captured by the officer's body-worn camera."
+}

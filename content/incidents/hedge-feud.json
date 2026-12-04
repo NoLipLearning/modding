@@ -1,0 +1,331 @@
+{
+  "id": "hedge-feud",
+  "base": "barricaded-man",
+  "mission": 15,
+  "title": "Neighbor feud, 1180 Park Lane",
+  "clock": "09:10:20",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "09:10 · Saturday morning"
+      },
+      {
+        "k": "Location",
+        "v": "1180 Park Lane"
+      },
+      {
+        "k": "Caller",
+        "v": "Neighbor: Gary cut her hedge in half and locked himself in his house"
+      },
+      {
+        "k": "History",
+        "v": "Eleven complaints between these two neighbors. Topics: hedge, hedge, leaf blower, hedge."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is three minutes out."
+      }
+    ],
+    "caption": "Neighbor dispute · 1180 Park Lane · December 5, 2026, 09:10"
+  },
+  "roles": {
+    "driver": {
+      "label": "Gary",
+      "escapeRadio": "Unit 12, copy, Gary went out the side door with the hedge trimmer. Units are setting up around the cul-de-sac."
+    }
+  },
+  "intents": {
+    "fight": 0.15,
+    "comply": 0.55,
+    "flee": 0.3
+  },
+  "asHappened": {
+    "intent": "comply",
+    "twists": []
+  },
+  "twists": [
+    {
+      "id": "waistband",
+      "odds": 0.12,
+      "intents": ["fight"]
+    },
+    {
+      "id": "fakeSurrender",
+      "odds": 0.25,
+      "intents": ["fight"]
+    },
+    {
+      "id": "pullAway",
+      "odds": 0.3,
+      "intents": ["comply", "flee"]
+    }
+  ],
+  "maxTwists": 1,
+  "reachItem": {
+    "fight": "knife",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, neighbor dispute at {address}. Caller says the resident, Gary, cut her hedge in half with a trimmer and locked himself in. Caller is waiting out front."
+    },
+    {
+      "at": 30,
+      "text": "Unit 12, caller says Gary has put a sign in his window. It says 'MY SIDE'."
+    }
+  ],
+  "commandText": {
+    "explain": "Gary, it's the police. Linda called about the hedge. Come out with your hands empty and we'll sort the property line out.",
+    "calm": "Gary, nobody's getting arrested over a hedge today. Put the trimmer down and talk to me."
+  },
+  "lines": {
+    "agit": [
+      "It was on my side!",
+      "That hedge has been on my property since 1998!",
+      "She started it! With the leaf blower!",
+      "I have a survey! A professional survey! I did it myself!",
+      "Get off my lawn! Not you! Her! Okay, you too!",
+      "Linda knows what she did!",
+      "It's called a property line, Linda!",
+      "I measured it with a laser. A cat laser, but still.",
+      "Half a hedge is a fair hedge!"
+    ],
+    "gunOut": [
+      "Over a hedge?!",
+      "Whoa! It's landscaping! It's just landscaping!",
+      "Okay! Okay! She can have the hedge!"
+    ],
+    "reach": [
+      "Hold on, I've got the survey right here.",
+      "Wait, let me get the property map!",
+      "It's my phone, I have photos of the hedge!"
+    ],
+    "recording": [
+      "Film the hedge! That's the evidence!",
+      "Linda's filming. Linda always films.",
+      "Good. Get the property line in the shot."
+    ],
+    "stall": [
+      "I'm not coming out till she admits it's my side.",
+      "I'll come out when the hedge is returned. Spiritually.",
+      "I'm on my property. I'm staying on it."
+    ],
+    "refuse": [
+      "You need a warrant to touch my trimmer.",
+      "That trimmer is a family heirloom.",
+      "Not without my survey present."
+    ],
+    "yelled": [
+      "Don't yell at me on my own porch!",
+      "You sound like Linda.",
+      "Okay! Okay! Neighbors can hear!"
+    ],
+    "calmOk": [
+      "Okay. Okay. I'm putting it down.",
+      "Fine. I'll come out. I'm bringing the survey.",
+      "Alright. I'm calm. The hedge isn't."
+    ],
+    "calmMeh": ["Fine. But it's my side.", "Whatever. Ask the survey.", "I'm calm. I'm just correct."],
+    "explainOk": [
+      "Okay. Maybe I overreacted. A little. Half a hedge.",
+      "Fine. I'll pay for the hedge.",
+      "Alright. I'll talk to her. Through you."
+    ],
+    "explainNo": [
+      "She cut my roses in 2019!",
+      "She's been moving the property line one inch a year!",
+      "This isn't about the hedge. It's about the hedge."
+    ]
+  },
+  "civilians": {
+    "sister": {
+      "name": "Linda",
+      "odds": {
+        "refuse": 0.5,
+        "film": 0.3,
+        "calm": 0.2
+      },
+      "asHappened": "refuse",
+      "say": [
+        "He cut it right down the middle! Like a sandwich!",
+        "That hedge was in a magazine. A local one. Still.",
+        "I'm not leaving till he pays for the hedge.",
+        "Eleven complaints. I've got them laminated.",
+        "He's got a hedge trimmer and a grudge.",
+        "I've been filming since 2017."
+      ],
+      "look": {
+        "skin": 15453831,
+        "top": 13434828,
+        "bottom": 3355443,
+        "hair": 13421772
+      }
+    }
+  },
+  "objectives": {
+    "sister": {
+      "text": "Talk to Linda, then send her back home"
+    },
+    "contact": {
+      "text": "Get Gary to talk to you"
+    },
+    "custody": {
+      "text": "Detain Gary if he won't calm down",
+      "optional": true
+    }
+  },
+  "triggers": {
+    "arrive": {
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, on scene at Park Lane. Half a hedge, one angry neighbor."
+          }
+        }
+      ]
+    },
+    "door": {
+      "do": [
+        {
+          "say": {
+            "who": "driver",
+            "text": "I can see you on my porch! The porch is my side too!"
+          }
+        },
+        {
+          "flag": "heard"
+        }
+      ]
+    },
+    "door2": {
+      "do": [
+        {
+          "say": {
+            "who": "driver",
+            "text": "I'm not coming out until somebody looks at my survey!"
+          }
+        }
+      ]
+    },
+    "backup": {
+      "do": [
+        {
+          "radio": "Unit 14 is two minutes out. They're bringing a tape measure."
+        }
+      ]
+    }
+  },
+  "grading": {
+    "wording": {
+      "explained": "Explained why you were there",
+      "notExplained": "Never explained why you were there"
+    },
+    "goodEndings": ["cuffed", "talked"]
+  },
+  "story": {
+    "vars": {
+      "drank": ["one coffee. Seven coffees", "an Irish coffee. Light on the coffee"],
+      "smell": ["Smells of coffee and two-stroke engine oil"]
+    },
+    "facts": [
+      {
+        "id": "hedge",
+        "label": "The hedge",
+        "truth": "I cut it. Half. My half",
+        "lie": ["it fell over by itself"],
+        "lieOdds": {
+          "fight": 0.8,
+          "comply": 0.4,
+          "flee": 0.7
+        },
+        "evidence": {
+          "witness": "Linda saw him cut it",
+          "near": "A hedge trimmer on the porch, covered in leaves"
+        },
+        "callout": "There's a trimmer on your porch covered in hedge, Gary.",
+        "confess": ["Fine. {truth}.", "{truth}. Down the line. It was very neat."]
+      },
+      {
+        "id": "weapon",
+        "label": "Anything sharp",
+        "truth": "the trimmer. And some shears. For detail work",
+        "lie": ["nothing"],
+        "lieOdds": {
+          "fight": 0.8,
+          "comply": 0.3,
+          "flee": 0.6
+        },
+        "evidence": {
+          "witness": "Linda says he took the trimmer inside"
+        },
+        "callout": "Linda says you took the trimmer inside. Where is it?",
+        "confess": ["{truth}.", "Okay. {truth}. I'll put them down."]
+      },
+      {
+        "id": "drinking",
+        "label": "Drinking",
+        "truth": "{drank}",
+        "lie": ["just coffee"],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.2,
+          "flee": 0.5
+        },
+        "evidence": {
+          "near": "{smell}"
+        },
+        "callout": "How much coffee, Gary?",
+        "confess": ["{truth}.", "{truth}. I've been up since four. Measuring."]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "hedge",
+        "label": "What happened?",
+        "text": "What happened to the hedge, Gary?",
+        "fact": "hedge",
+        "truth": ["{claim}.", "{claim}. And I'd do it again."],
+        "lie": ["{claim}.", "{claim}. Hedges do that."],
+        "opens": ["weapon", "drinking"]
+      },
+      {
+        "id": "weapon",
+        "label": "Anything sharp?",
+        "text": "Have you got anything sharp in there with you?",
+        "fact": "weapon",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. Just my wit."]
+      },
+      {
+        "id": "drinking",
+        "label": "Been drinking?",
+        "text": "Have you been drinking this morning?",
+        "fact": "drinking",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. Decaf. Mostly."]
+      },
+      {
+        "id": "survey",
+        "label": "The survey?",
+        "text": "Tell me about this survey.",
+        "truth": [
+          "I did it myself. With a cat laser. It's very accurate.",
+          "It's laminated. That makes it legal.",
+          "The survey says my side. Ask the survey."
+        ]
+      }
+    ],
+    "witnesses": {
+      "sister": [
+        "He cut it right down the middle with a trimmer, then took the trimmer inside and locked the door.",
+        "Down the middle. Like a sandwich. He's got the trimmer in there with him."
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 5th, at approximately 9:10 a.m., an officer responded to a dispute between neighbors on Park Lane involving a hedge. The following video was captured by the officer's body-worn camera."
+}

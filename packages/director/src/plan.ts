@@ -190,7 +190,7 @@ export function buildPlan(rec: Recording, review: Review, introText: string): Vi
   const who = noun(rec);
   const WHO = who.toUpperCase();
   const Who = who.charAt(0).toUpperCase() + who.slice(1);
-  const scene = sceneOf(rec.incidentId);
+  const scene = sceneOf(rec.from ?? rec.incidentId);
   const hl: Highlight[] = [];
   const clock = (t: number) => spokenClock(t, rec.clock);
 

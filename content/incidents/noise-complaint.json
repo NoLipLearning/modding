@@ -1,0 +1,430 @@
+{
+  "id": "noise-complaint",
+  "base": "domestic-3b",
+  "mission": 10,
+  "title": "Noise complaint, Alder Court 3B",
+  "clock": "14:05:30",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "14:05 · Tuesday afternoon"
+      },
+      {
+        "k": "Location",
+        "v": "Alder Court apartments, unit 3B"
+      },
+      {
+        "k": "Caller",
+        "v": "Neighbor in 3C: the bass is \"rearranging her furniture\""
+      },
+      {
+        "k": "History",
+        "v": "Resident calls himself DJ Mayhem. Real name on the lease: unclear."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is about five minutes out."
+      }
+    ],
+    "caption": "Noise complaint · Alder Court 3B · December 2, 2026, 14:05"
+  },
+  "roles": {
+    "driver": {
+      "label": "Party host",
+      "escapeRadio": "Unit 12, copy, the host ran out the back still holding the aux cord. Units are checking the alley.",
+      "look": {
+        "top": 16724889
+      }
+    }
+  },
+  "intents": {
+    "fight": 0.12,
+    "comply": 0.6,
+    "flee": 0.28
+  },
+  "asHappened": {
+    "intent": "comply",
+    "twists": []
+  },
+  "twists": [
+    {
+      "id": "stall",
+      "odds": 0.3,
+      "intents": [
+        "fight",
+        "comply",
+        "flee"
+      ]
+    },
+    {
+      "id": "pullAway",
+      "odds": 0.3,
+      "intents": [
+        "comply",
+        "flee"
+      ]
+    },
+    {
+      "id": "boltPatdown",
+      "odds": 0.25,
+      "intents": [
+        "flee"
+      ]
+    }
+  ],
+  "maxTwists": 1,
+  "dispatch": [
+    {
+      "at": 1.4,
+      "text": "Unit 12, noise complaint at {address}, unit 3B. Caller says the bass is moving her furniture. It is two in the afternoon on a Tuesday."
+    },
+    {
+      "at": 25,
+      "text": "Unit 12, caller adds it has been the same song for two hours."
+    }
+  ],
+  "commandText": {
+    "explain": "Hey. Police. Your neighbors can hear this in their teeth. Turn it down and nobody has to go anywhere.",
+    "backup": "Unit 12, requesting backup, Alder Court 3B. It's a party."
+  },
+  "lines": {
+    "agit": [
+      "It's a celebration, man!",
+      "Do you know what day it is? Neither do I. That's the vibe.",
+      "The neighbors don't understand art.",
+      "This is a private event. You're not on the list.",
+      "I'm DJ Mayhem. I don't do 'down'.",
+      "Bro, the drop hasn't even dropped yet.",
+      "We're celebrating my divorce. And my new couch. Mostly the couch.",
+      "My lease says 'quiet enjoyment'. I'm enjoying it. Loudly.",
+      "The speaker is rented. If it goes quiet, they charge me.",
+      "Everyone here is a professional. Professional what? Partying."
+    ],
+    "gunOut": [
+      "Whoa! Over a playlist?!",
+      "It's a noise complaint, man! Put that away!",
+      "Okay! Okay! The music's off! In my heart!"
+    ],
+    "reach": [
+      "Hold on, let me grab the remote.",
+      "Wait, my phone's controlling the speaker!",
+      "Let me just pause it. Let me pause it."
+    ],
+    "recording": [
+      "Bro, the whole party's filming you.",
+      "You're on my story right now.",
+      "Say hi to my followers. All forty."
+    ],
+    "stall": [
+      "Let me finish this song first.",
+      "One more song. Then I'll come out.",
+      "I'm not leaving my own party.",
+      "Can we talk after the drop?"
+    ],
+    "refuse": [
+      "You can't take my speaker.",
+      "That speaker is a family member.",
+      "Nobody touches the aux cord. House rules."
+    ],
+    "yelled": [
+      "You don't need to shout, I can hear you over the bass. Barely.",
+      "Dude, you're louder than the music.",
+      "Okay, okay, inside voice. Both of us."
+    ],
+    "calmOk": [
+      "Alright. Alright. I'll turn it down.",
+      "Fine. The party's over. Everyone's sad now.",
+      "Okay. Volume four. Final offer."
+    ],
+    "calmMeh": [
+      "Whatever. Volume twenty-nine.",
+      "Fine. I'm calm. The bass isn't.",
+      "Can I at least finish the song?"
+    ],
+    "explainOk": [
+      "Oh. She can hear it in her teeth? That's actually impressive.",
+      "Okay. My bad. I'll tell everyone to go home.",
+      "Fine. I'll wrap it up. Party's moving to the parking lot."
+    ],
+    "explainNo": [
+      "She called last week too. She calls about birds.",
+      "It's daytime! Noise is legal in the daytime!",
+      "I have a permit. In my head.",
+      "She's just mad she wasn't invited."
+    ]
+  },
+  "civilians": {
+    "kara": {
+      "name": "Party Guest",
+      "odds": {
+        "film": 0.5,
+        "calm": 0.3,
+        "refuse": 0.2
+      },
+      "asHappened": "calm",
+      "say": [
+        "Is this a theme? Is the cop part of the theme?",
+        "I don't even know whose apartment this is.",
+        "I came for one drink on Thursday.",
+        "Can I take the snacks with me?",
+        "He said it was a 'networking event'.",
+        "I've lost my shoes and my sense of time."
+      ],
+      "look": {
+        "skin": 13011554,
+        "top": 16753920,
+        "bottom": 2303275,
+        "hair": 16766720
+      }
+    },
+    "neighbor": {
+      "name": "Neighbor",
+      "say": [
+        "I'm the one who called. I work nights. I sleep days. Supposedly.",
+        "My fish has started swimming in time with the bass.",
+        "Two hours. The same song. I know every word now. Against my will.",
+        "I knocked. He offered me a wristband.",
+        "I'm not against fun. I'm against this specifically."
+      ]
+    },
+    "mom": {
+      "name": "Landlord",
+      "odds": {
+        "refuse": 0.6,
+        "calm": 0.4
+      },
+      "say": [
+        "Is that a fog machine? Is that in the lease? It is not in the lease.",
+        "Officer, I'd like it noted the walls are load-bearing. Not bass-bearing.",
+        "I came for the rent. I'm leaving with a headache.",
+        "Nobody touch the thermostat. Nobody."
+      ],
+      "gag": "The landlord shows up, furious about the fog machine."
+    }
+  },
+  "objectives": {
+    "contact": {
+      "text": "Knock and make contact with the host"
+    },
+    "victim": {
+      "text": "Send the party guest home"
+    },
+    "custody": {
+      "text": "Detain the host if he won't shut it down",
+      "optional": true
+    },
+    "clear": {
+      "text": "Check the apartment for more guests"
+    }
+  },
+  "triggers": {
+    "arrive": {
+      "when": {
+        "after": 2.5
+      },
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, on scene at Alder Court. I can feel the bass in my fillings."
+          }
+        }
+      ]
+    }
+  },
+  "grading": {
+    "wording": {
+      "explained": "Explained the noise complaint",
+      "notExplained": "Never explained why you were there"
+    },
+    "goodEndings": [
+      "cuffed",
+      "talked"
+    ]
+  },
+  "story": {
+    "vars": {
+      "first": [
+        "Ricky",
+        "Dale",
+        "Brandon",
+        "Travis",
+        "Cody",
+        "Wade",
+        "Darnell",
+        "Kyle",
+        "Shane",
+        "Marco"
+      ],
+      "last": [
+        "Mercer",
+        "Doyle",
+        "Pratt",
+        "Kowalski",
+        "Reyes",
+        "Haskins",
+        "Booker",
+        "Lund",
+        "Okafor",
+        "Varga"
+      ],
+      "alias": [
+        "DJ Mayhem",
+        "DJ Mayhem. Legally.",
+        "Mister Mayhem",
+        "The Bass Man"
+      ],
+      "guests": [
+        "about thirty. Maybe forty. Some of them are coats",
+        "twelve. And a guy named Steve",
+        "honestly? I stopped counting at the fog machine"
+      ],
+      "since": [
+        "Thursday",
+        "Sunday. It's a long weekend. My weekend",
+        "my birthday. In March"
+      ]
+    },
+    "facts": [
+      {
+        "id": "since",
+        "label": "Party started",
+        "truth": "{since}",
+        "lie": [
+          "like twenty minutes ago"
+        ],
+        "lieOdds": {
+          "fight": 0.7,
+          "comply": 0.4,
+          "flee": 0.8
+        },
+        "evidence": {
+          "witness": "the neighbor says the same song has played for two hours"
+        },
+        "callout": "Your neighbor timed it. Two hours, same song. When did this start?",
+        "confess": [
+          "Okay. {truth}. Time flies.",
+          "{truth}. I'm on a roll."
+        ]
+      },
+      {
+        "id": "guests",
+        "label": "How many people",
+        "truth": "{guests}",
+        "lie": [
+          "just me and a couple friends"
+        ],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.7
+        },
+        "evidence": {
+          "near": "Coats piled to the ceiling, a fog machine, and a sign that says 'VIP'"
+        },
+        "callout": "There's a VIP sign on your bathroom. How many people are in here?",
+        "confess": [
+          "Fine. {truth}.",
+          "{truth}. It got out of hand. In a good way."
+        ]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": [
+          "{alias}"
+        ],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.2,
+          "flee": 0.7
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "ID in his wallet says {first} {last}"
+        },
+        "callout": "Your ID says {truth}. Want to try that again?",
+        "confess": [
+          "Fine. It's {truth}.",
+          "...Yeah. {truth}. Happy?",
+          "It's {truth}. I panicked."
+        ]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "since",
+        "label": "How long?",
+        "text": "How long has this party been going?",
+        "fact": "since",
+        "truth": [
+          "{claim}.",
+          "Since {claim}. Don't do the math."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Tops."
+        ],
+        "opens": [
+          "guests"
+        ]
+      },
+      {
+        "id": "guests",
+        "label": "How many here?",
+        "text": "How many people are in here?",
+        "fact": "guests",
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. Super chill."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "Yeah. Here.",
+          "Here.",
+          "Sure. Don't look at the photo."
+        ],
+        "lie": [
+          "Left it at home.",
+          "Don't have it on me.",
+          "My ID is in my other pants. In my other life."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": [
+          "{claim}.",
+          "It's {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "It's... {claim}."
+        ]
+      }
+    ],
+    "witnesses": {
+      "neighbor": [
+        "Two hours, same song. I have a log. It has tabs.",
+        "He offered me a wristband when I knocked. A wristband."
+      ],
+      "kara": [
+        "I got here Thursday. Or Friday. Is it still the weekend?"
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 2nd, at approximately 2:05 p.m., an officer responded to a noise complaint at the Alder Court apartments. The following video was captured by the officer's body-worn camera. Viewer discretion is advised. Also, the bass."
+}

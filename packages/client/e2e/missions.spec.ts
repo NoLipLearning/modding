@@ -7,7 +7,7 @@ test('the menu lists missions from the content files and the briefing comes from
   await openGame(page);
   await menuTo(page, 'calls');
   const missions = page.locator('#missionList .mission');
-  await expect(missions).toHaveCount(9);
+  await expect(missions).toHaveCount(16);
   await expect(missions.first()).toHaveAttribute('aria-checked', 'true');
   await expect(missions.first()).toContainText('01');
   await expect(page.locator('#missionSub')).toHaveText('Mission 01 — Traffic stop, Route 9');
@@ -34,5 +34,28 @@ test('the menu lists missions from the content files and the briefing comes from
   await expect(page.locator('#missionSub')).toHaveText(/Mission 01/);
   await page.evaluate(() => window.__ci.start({ seed: 1, driverMode: 'comply' }));
   expect(await page.evaluate(() => window.__ci.mode())).toBe('play');
+  expect(errors).toEqual([]);
+});
+
+test('every call the call generator builds starts and plays, the alley one in the alley', async ({
+  page,
+  errors,
+}) => {
+  await openGame(page);
+  const ids = [
+    'noise-complaint',
+    'drunk-disorderly',
+    'alley-prowler',
+    'pump-dispute',
+    'park-streaker',
+    'hedge-feud',
+    'gamer-welfare',
+  ];
+  for (const id of ids) {
+    await page.evaluate((m) => window.__ci.start({ seed: 3, mission: m, driverMode: 'comply' }), id);
+    expect(await page.evaluate(() => window.__ci.mode()), id).toBe('play');
+    await page.waitForTimeout(1500);
+    if (id === 'alley-prowler') await page.screenshot({ path: 'test-results/alley-prowler.png' });
+  }
   expect(errors).toEqual([]);
 });
