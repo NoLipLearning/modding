@@ -58,6 +58,8 @@ test('town viewpoints stay inside the frame budget', async ({ page }) => {
         s.nextCallAt = 1e9;
         ci.advance(5);
       }, time);
+      // Space puts the shift card away, so it is not in the pictures.
+      await page.keyboard.press('Space');
       await page.keyboard.press('Tab');
       for (const [name, x, z, yaw] of TOWN_VIEWS) {
         await page.evaluate(
