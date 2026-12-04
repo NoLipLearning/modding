@@ -251,7 +251,9 @@ export function bindCareer(get: () => SaveData, pick: Pick): { refresh(): void }
     const t = $('rankTitle');
     if (t) t.textContent = p.title;
     const x = $('rankXp');
-    if (x) x.textContent = `${save.career.xp} XP`;
+    // Days on the job (plan W7): just a count, no penalty for days away.
+    const days = save.career.days;
+    if (x) x.textContent = days ? `Day ${days} on the job · ${save.career.xp} XP` : `${save.career.xp} XP`;
     const b = $('rankBar');
     if (b) b.style.width = `${Math.round(p.frac * 100)}%`;
     $('persBody')?.replaceChildren(personnelBody(save));

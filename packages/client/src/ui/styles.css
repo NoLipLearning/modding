@@ -2405,3 +2405,31 @@ input[type='text'] {
 .persSecrets .secretList li.found {
   opacity: 1;
 }
+
+/* Shift report: the one big button, and the Tomorrow strip (plan W7). */
+.btn.big {
+  font-size: 1.15rem;
+  padding: 0.85rem 1.6rem;
+}
+.tomorrow {
+  margin: 1rem 0;
+  padding: 0.7rem 1rem;
+  border-left: 3px solid #ffd34d;
+  background: rgba(255, 211, 77, 0.07);
+}
+.tomorrow h2 {
+  margin: 0 0 0.3rem;
+}
+.tomorrow p {
+  margin: 0.2rem 0;
+  font-size: 1rem;
+}
+.stamp {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+}

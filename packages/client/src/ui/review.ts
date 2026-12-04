@@ -28,6 +28,16 @@ export type CaseNote = {
   found: string;
 };
 
+/** The department's line for each grade, stamped under it. */
+export const GRADE_STAMP: Record<string, string> = {
+  S: 'Commendation pending. Pending forever.',
+  A: 'Textbook. Somebody check the textbook.',
+  B: 'Adequate. Framed in the break room.',
+  C: "Average. The department's favorite word.",
+  D: 'Under review. Everything is under review.',
+  F: 'Placed on paid leave. Congratulations.',
+};
+
 /** Renders the review card into #review. All text goes through textContent. */
 export function showReview(
   r: Review,
@@ -57,6 +67,10 @@ export function showReview(
         ? '#7fd69a'
         : 'var(--fg)';
   grade.append(el('small', '', `${r.score} / 100`));
+  // Every grade is a prize (plan W7): its own stamp and department line. F is the best one.
+  const stamp = el('small', 'stamp', GRADE_STAMP[r.grade] ?? '');
+  stamp.id = 'gradeStamp';
+  grade.append(stamp);
   if (best?.prev || best?.newBest) {
     const text = best.newBest
       ? best.prev
