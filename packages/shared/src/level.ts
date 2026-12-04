@@ -141,6 +141,7 @@ export function placeBuildings(level: Level, levels: Record<string, Level>, dept
         id: siteIds[i]!,
         ...((pl.address ?? s.address) ? { address: (pl.address ?? s.address)! } : {}),
         kinds: pl.kinds ?? s.kinds,
+        ...((pl.district ?? s.district) ? { district: (pl.district ?? s.district)! } : {}),
         points: {
           ...points,
           ...Object.fromEntries(Object.entries(s.points ?? {}).map(([k, p]) => [k, moveV(p, d)])),

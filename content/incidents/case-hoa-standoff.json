@@ -64,6 +64,14 @@
       "intents": [
         "fight"
       ]
+    },
+    {
+      "id": "pullAway",
+      "odds": 0.3,
+      "intents": [
+        "comply",
+        "flee"
+      ]
     }
   ],
   "lockedDoors": [

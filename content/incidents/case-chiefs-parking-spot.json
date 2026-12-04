@@ -52,8 +52,23 @@
     "intent": "comply",
     "twists": []
   },
-  "maxTwists": 0,
-  "twists": [],
+  "maxTwists": 1,
+  "twists": [
+    {
+      "id": "stall",
+      "odds": 0.5,
+      "intents": [
+        "comply"
+      ]
+    },
+    {
+      "id": "pullAway",
+      "odds": 0.3,
+      "intents": [
+        "comply"
+      ]
+    }
+  ],
   "beats": [
     {
       "id": "reach",

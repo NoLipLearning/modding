@@ -24,6 +24,7 @@ import { applyTwists, rollTwists, updateTwists } from './driver/twists';
 import { COMMANDS, issueCommand } from './commands';
 import type { CommandId } from '@ci/shared';
 import { updateCamOff, updateDispatch, updateMission } from './mission';
+import { districtLine } from './districts';
 import { updateTutorial } from './tutorial';
 import { updateNudge } from './nudge';
 import { driverFire, driverStab, officerFire, updateReload } from './combat';
@@ -506,6 +507,13 @@ function updateModLines(world: World): void {
   if (quip) say(world, { type: 'radio', text: quip, from: PARTNER.toUpperCase() });
 }
 
+/** Dispatch's word about the part of town the call landed in (district flavour), once. */
+function updateDistrictLine(world: World): void {
+  if (world.incident.tutorial || world.mission.ended) return;
+  const line = districtLine(world.level, world.site, world.seed, world.t, DT);
+  if (line) say(world, { type: 'radio', text: line });
+}
+
 /**
  * One tick with every officer's input (same order as `world.officers`; a missing input stands
  * still). Each officer moves and acts in turn, then the suspect and bystanders react to whoever
@@ -571,6 +579,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateDispatch(world);
   updateCamOff(world);
   updateModLines(world);
+  updateDistrictLine(world);
   asOfficer(
     world,
     focusOfficer(world),
