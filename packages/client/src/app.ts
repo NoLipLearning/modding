@@ -1332,6 +1332,8 @@ export function createApp(screen: HTMLCanvasElement) {
       hint: () => play.hint,
       /** Spike strips drawn on the road, and whether the carry outline is showing. */
       strips: () => views.strips.shown(),
+      /** Smashed building fronts showing. */
+      crashes: () => views.crashes.shown(),
       useTarget: () => (play.useTarget ? { kind: play.useTarget.kind, id: play.useTarget.id } : null),
       /** Starts the ride-along tutorial, as the title screen's button does. */
       rideAlong: startRideAlong,

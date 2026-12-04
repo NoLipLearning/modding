@@ -546,6 +546,33 @@ export const sfx = {
     noiseHit(d, 0.06, 3200, 900, 0.8, 'bandpass', 1.5);
     noiseHit(d, 1.1, 5200, 2600, 0.22, 'highpass', 0.7, 0.05);
   },
+  /** A car going into a building: the thump, the wall giving way, then glass coming down for a while. */
+  crash(at?: Vec3) {
+    log('crash');
+    const d = out(at);
+    tone(d, 70, 0.35, 1, 'sine', 32);
+    noiseHit(d, 0.5, 900, 120, 1, 'lowpass', 0.8);
+    noiseHit(d, 0.9, 2600, 500, 0.5, 'bandpass', 0.9, 0.04);
+    for (let i = 0; i < 9; i++)
+      noiseHit(
+        d,
+        0.09,
+        6200 - i * 250,
+        3600,
+        0.34 - i * 0.03,
+        'highpass',
+        2,
+        0.15 + i * 0.11 + Math.random() * 0.05,
+      );
+    // The hubcap ringing off down the road.
+    tone(d, 1320, 1.4, 0.07, 'triangle', 1180, 0.5);
+  },
+  /** The building's alarm afterwards: two notes, over and over, for a quarter of a minute. */
+  alarm(at?: Vec3) {
+    log('alarm');
+    const d = out(at);
+    for (let i = 0; i < 30; i++) tone(d, i % 2 ? 760 : 960, 0.42, 0.11, 'square', undefined, 0.9 + i * 0.5);
+  },
   /** A spike strip thrown out across the road: steel clattering on tarmac. */
   strip(at?: Vec3) {
     log('strip');

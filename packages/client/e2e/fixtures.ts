@@ -59,6 +59,7 @@ export type CI = {
   /** Key hint on screen, what the use outline is on, the ride-along step, and the save. */
   hint(): { id: string; key: string; text: string } | null;
   strips(): { laid: number; ghost: boolean };
+  crashes(): number;
   useTarget(): { kind: string; id: string } | null;
   tutorial(): { id: string; n: number } | null;
   rideAlong(): void;

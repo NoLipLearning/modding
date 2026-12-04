@@ -251,6 +251,7 @@ export function createVideoPlayer(d: VideoDeps) {
     else if (e.type === 'spray') sfx.spray();
     else if (e.type === 'brawlHit') sfx.thud();
     else if (e.type === 'radio') sfx.radio(Math.min(6, e.text.length * 0.06));
+    else if (e.type === 'crash') sfx.crash();
     else if (e.type === 'door') {
       const dr = level.doors?.find((x) => x.id === e.id);
       const at = dr ? { ...dr.hinge, y: 1 } : undefined;

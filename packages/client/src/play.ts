@@ -591,6 +591,10 @@ export function createPlay(d: PlayDeps) {
       case 'stripLaid':
         sfx.strip({ ...e.a, y: 0.1 });
         break;
+      case 'crash':
+        sfx.crash({ ...e.pos, y: 1 });
+        sfx.alarm({ ...e.pos, y: 2.5 });
+        break;
       case 'down':
       case 'fall':
       case 'settled':
