@@ -48,21 +48,23 @@ async function stand(page: Page, seed: number, mode: 'comply' | 'fight'): Promis
   await page.evaluate(
     ([seed, mode]) => {
       const ci = window.__ci;
-      (ci as unknown as { skipRideAlong(): void }).skipRideAlong();
-      ci.start({ seed, mission: 'traffic-stop', driverMode: mode });
+      // On foot on the patrol map, in the middle of an empty stretch of Main St: nothing in the way.
+      ci.start({ seed, mission: 'traffic-stop', driverMode: mode, levelId: 'neighborhood' });
       const w = ci.world() as unknown as W;
       w.officer.hp = 100000;
-      const open = { ...w.officer.pos };
       w.driver.exitAt = 0;
       for (let i = 0; i < 100 && w.driver.state !== 'standing'; i++) ci.advance(0.1);
       w.driver.beatAt = w.t + 1000;
-      // Out from behind his car door, onto the open road where the officer started.
-      w.driver.pos.x = open.x;
-      w.driver.pos.z = open.z;
+      w.driver.pos.x = 0;
+      w.driver.pos.z = -45;
+      w.officer.pos.x = 0;
+      w.officer.pos.z = -42;
       ci.advance(0.1);
     },
     [seed, mode] as const,
   );
+  // Each new call shows the full controls list again: put it away.
+  await page.keyboard.press('Tab');
 }
 
 /** Puts the officer `dist` metres from a point, at `angle` round the driver (0 = in front of him), looking at `y`. */
@@ -131,10 +133,10 @@ test.describe('character sheets', () => {
     const tiles: { src: string; label: string }[] = [];
     for (let seed = 1; seed <= 12; seed++) {
       await stand(page, seed, 'comply');
-      await lookAt(page, null, 2.6, 0, true);
-      tiles.push({ src: await tile(page, 250, 520), label: `seed ${seed} front` });
-      await lookAt(page, null, 2.6, Math.PI / 2, true);
-      tiles.push({ src: await tile(page, 250, 520), label: `seed ${seed} side` });
+      await lookAt(page, null, 3, 0, true);
+      tiles.push({ src: await tile(page, 230, 470), label: `seed ${seed} front` });
+      await lookAt(page, null, 3, Math.PI / 2, true);
+      tiles.push({ src: await tile(page, 230, 470), label: `seed ${seed} side` });
     }
     await saveSheet(browser, `${OUT}/people.png`, 'People: 12 seeds, front and side (night, flashlight)', 6, [
       ...tiles.filter((_t, i) => i % 2 === 0).slice(0, 6),
@@ -158,11 +160,16 @@ test.describe('character sheets', () => {
         ([at, eye]) => {
           const ci = window.__ci;
           const w = ci.world() as unknown as W;
-          const dx = at.x - w.officer.pos.x;
-          const dz = at.z - w.officer.pos.z;
+          const from = (ci as unknown as { officerEye(): V | null }).officerEye() ?? {
+            x: w.officer.pos.x,
+            y: eye,
+            z: w.officer.pos.z,
+          };
+          const dx = at.x - from.x;
+          const dz = at.z - from.z;
           const aim = {
             yaw: Math.atan2(-dx, -dz),
-            pitch: Math.atan2(at.y - eye, Math.hypot(dx, dz)),
+            pitch: Math.atan2(at.y - from.y, Math.hypot(dx, dz)),
             aim: true,
           };
           ci.input({ ...aim, weapon: 1 });
