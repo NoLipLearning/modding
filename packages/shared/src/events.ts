@@ -51,7 +51,8 @@ type E<T extends string, D = object> = { t: number; type: T; oi?: number; si?: n
  * On every spoken line: `dur` is how long it takes to say, in seconds (from the length table), and
  * `wait` how long it waited for the floor before it could start (left out when it did not wait).
  */
-type Spoken = { dur?: number; wait?: number };
+/** `rate` is how fast the line is delivered when not as recorded (panic, drink); `dur` already allows for it. */
+type Spoken = { dur?: number; wait?: number; rate?: number };
 
 export type SimEvent =
   | E<'radio', { text: string; from?: string } & Spoken>
@@ -173,6 +174,8 @@ export type SimEvent =
    * officer (`n` is which one), or a remark on what the officer just did.
    */
   | E<'unasked', { kind: 'line' | 'question' | 'comment'; about?: string; n?: number }>
+  /** Two officers asked at once (`by` asked second): the person says "One at a time!" and answers that one. */
+  | E<'oneAtATime', { by: number }>
   /** The officer answered a question the person asked. */
   | E<'answered', { q: number; a: number }>
   | E<'interrupt', { by: 'officer' | 'driver'; mood: 'calm' | 'nervous' | 'drunk' | 'hostile' }>
@@ -275,6 +278,7 @@ export const SIM_EVENT_TYPES = [
   'firm',
   'again',
   'unasked',
+  'oneAtATime',
   'answered',
   'silence',
   'tell',

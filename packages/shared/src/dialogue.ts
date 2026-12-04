@@ -158,7 +158,9 @@ export const CommonDialogueSchema = z
      * Remarks on what the officer does (step 6): a weapon out on someone doing as they are told,
      * backup being called, a search that found nothing. By mood.
      */
-    comments: z.object({ drawn: ByMood, backup: ByMood, searchClean: ByMood }).strict(),
+    comments: z.object({ drawn: ByMood, backup: ByMood, searchClean: ByMood, goodCop: ByMood }).strict(),
+    /** Two officers asked at once (step 8): said before answering the second. */
+    oneAtATime: ByMood,
     /** Asked something they have already answered (step 7): what each mood says to that. */
     alreadyAsked: ByMood,
     /** The officer's generic "are you lying to me" line. */

@@ -16,6 +16,7 @@ import { afterTase, rising, struggle } from './struggle';
 import { temperPose } from './temper';
 import { seatLook, seatPose, updateSeated } from './personality';
 import { officerConversing } from '../dialogue/floor';
+import { lookedAt } from '../dialogue/delivery';
 
 export type DriverHooks = { fire(world: World): void; stab(world: World): void };
 
@@ -178,7 +179,9 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   d.t += DT;
   d.flinch = Math.max(0, d.flinch - DT);
   const dist = dist2d(o.pos, d.pos);
-  const faceYaw = Math.atan2(o.pos.x - d.pos.x, o.pos.z - d.pos.z);
+  // They look at whoever spoke to them last.
+  const eyes = lookedAt(world).pos;
+  const faceYaw = Math.atan2(eyes.x - d.pos.x, eyes.z - d.pos.z);
   const waiting = waitingForOfficer(world, dist);
   let target = POSES.idle;
   let yawT = d.yaw;

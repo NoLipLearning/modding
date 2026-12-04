@@ -43,6 +43,7 @@ import { updateReactions } from './dialogue/beats';
 import { updateInterruptions } from './dialogue/interrupt';
 import { updateSilence } from './dialogue/silence';
 import { updateUnasked } from './dialogue/unasked';
+import { noteTone, twoAtOnce } from './dialogue/delivery';
 import { newFloor, say, talkKeys, updateFloor } from './dialogue/floor';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
 
@@ -526,6 +527,11 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
             },
             (c) => COMMANDS[c as CommandId].group !== 'talk',
           );
+      // Talking to the person: two officers at once confuse them, and how each talks is noticed.
+      const cmdGroup = keys.command ? COMMANDS[keys.command as CommandId].group : null;
+      if (keys.ask !== undefined || cmdGroup === 'talk') twoAtOnce(world, i);
+      if (keys.ask !== undefined || cmdGroup === 'talk' || cmdGroup === 'order')
+        noteTone(world, i, !!keys.firm);
       if (keys.command)
         asSuspect(world, targetSuspect(world), () =>
           issueCommand(world, keys.command as CommandId, !!keys.firm),

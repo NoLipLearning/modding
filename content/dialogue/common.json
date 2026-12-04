@@ -366,7 +366,34 @@
         "Nothing. Shocking. Put it all back how you found it.",
         "Enjoy yourself? Find anything? Didn't think so."
       ]
+    },
+    "goodCop": {
+      "calm": [
+        "Good cop, bad cop? I've seen the show, officers.",
+        "One nice one, one loud one. I see what this is."
+      ],
+      "nervous": [
+        "Why is that one yelling and you're being nice? Which one do I listen to?",
+        "Is this the good cop, bad cop thing? It's working. It's really working."
+      ],
+      "drunk": [
+        "Ohh. You're the nice one. And he's the... other one. Classic.",
+        "Good cop, bad cop. Which one's got the snacks?"
+      ],
+      "hostile": [
+        "Good cop, bad cop. Did you two rehearse that in the car?",
+        "Cute act. One barks, one begs. Paid Leave PD's finest."
+      ]
     }
+  },
+  "oneAtATime": {
+    "calm": ["One at a time, please.", "Hang on. One of you at a time."],
+    "nervous": [
+      "One at a time! Please! I can't, I can't do two!",
+      "Wait, wait, who am I answering? One at a time!"
+    ],
+    "drunk": ["Whoa. Stereo. One at a time, fellas.", "There's two of you? One at a time."],
+    "hostile": ["One at a time! You two share a brain?", "Pick one of you to talk. One."]
   },
   "alreadyAsked": {
     "calm": ["You already asked me that, officer.", "Same answer as before.", "Like I said the first time."],

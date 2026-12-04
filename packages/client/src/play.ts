@@ -169,7 +169,13 @@ export function createPlay(d: PlayDeps) {
     if (world) seenIn.set(world, seen);
     // Each world keeps its own clock: move captions still on screen onto the new one.
     const shiftBy = w.t - (world?.t ?? 0);
-    captions = captions.map((c) => ({ ...c, until: c.until + shiftBy }));
+    captions = captions.map((c) => ({
+      ...c,
+      until: c.until + shiftBy,
+      ...(c.from !== undefined && c.spoken !== undefined
+        ? { from: c.from + shiftBy, spoken: c.spoken + shiftBy }
+        : {}),
+    }));
     world = w;
     // A new call plays from its first event; a patrol world we haven't drawn yet (a resync) from now.
     seen = seenIn.get(w) ?? (w === shift.patrol ? w.events.length : 0);
@@ -328,7 +334,7 @@ export function createPlay(d: PlayDeps) {
     if (e.dur === undefined) return say(e.text, voice, urgent, volume, from);
     spokenLog.push({ t: Math.round(e.t * 1000) / 1000, text: e.text });
     if (spokenLog.length > 400) spokenLog.shift();
-    return sayOnCue(e.text, voice, e.dur, volume, from);
+    return sayOnCue(e.text, voice, e.dur, volume, from, e.rate ?? 1);
   };
   /** The caption of the line being said on each channel, so a cut-off can end it mid-sentence. */
   const saying: Partial<Record<Channel, { c: Caption; from: number; full: string }>> = {};
@@ -343,6 +349,9 @@ export function createPlay(d: PlayDeps) {
     const kept = words.slice(0, Math.max(1, Math.floor(words.length * part)));
     if (kept.length < words.length) s.c.text = `${kept.join(' ').replace(/[.,!?]+$/, '')}\u2014`;
     s.c.until = w.t + 0.5;
+    // What is left is shown whole, and the voice stopped here.
+    delete s.c.from;
+    delete s.c.spoken;
     delete saying[channel];
   }
 
@@ -359,8 +368,14 @@ export function createPlay(d: PlayDeps) {
     const w = world;
     const c: Caption = { who, text, until: w.t + estimateCaptionSeconds(text) };
     if (channel) saying[channel] = { c, from: w.t, full: text };
-    if (spoken.seconds !== null) c.until = w.t + clipCaptionSeconds(spoken.seconds);
-    else if (spoken.ended) {
+    if (spoken.seconds !== null) {
+      c.until = w.t + clipCaptionSeconds(spoken.seconds);
+      // A line the game timed: the caption follows its voice.
+      if (channel) {
+        c.from = w.t;
+        c.spoken = w.t + spoken.seconds;
+      }
+    } else if (spoken.ended) {
       const start = w.t;
       const cap = start + speechSafetyCap(text);
       c.until = cap;

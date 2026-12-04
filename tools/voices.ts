@@ -81,6 +81,7 @@ function listLines(): void {
     Object.values(group).forEach((lines) => lines.forEach((t) => add('driver', t)));
   // What people bring up themselves, their questions and replies, and the officer's quick answers (step 6).
   strings(COMMON.alreadyAsked).forEach((t) => add('driver', t));
+  strings(COMMON.oneAtATime).forEach((t) => add('driver', t));
   Object.values(COMMON.comments).forEach((byMood) => strings(byMood).forEach((t) => add('driver', t)));
   for (const p of PERSONALITIES) {
     p.unasked?.forEach((t) => add('driver', t));

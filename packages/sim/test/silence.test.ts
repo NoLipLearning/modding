@@ -44,6 +44,8 @@ function stare(w: World, seconds: number, pin?: Temper): void {
   const n = Math.round(seconds * 30);
   for (let i = 0; i < n; i++) {
     if (pin) w.driver.temper.kind = pin;
+    // No idle remark of their own in the meantime: that would fill the quiet first.
+    w.driver.speakAt = 1e9;
     step(w, look(w));
   }
 }

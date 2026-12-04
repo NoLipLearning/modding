@@ -83,11 +83,13 @@ describe('people start things', () => {
     expect(lineText(w, ids[1]!)).toBe(answers[1]!.say);
     heard(w);
     const anger = w.driver.mood.anger;
-    step(w, { ...look(w), ask: 'back:1' });
+    // The answer that goes down well, whichever question he asked.
+    const pick = answers.findIndex((x) => (x.anger ?? 0) < 0);
+    step(w, { ...look(w), ask: `back:${pick}` });
     heard(w);
     expect(of(w, 'answered').length).toBe(1);
-    expect(spoken(w).some((e) => e.type === 'ask' && e.text === answers[1]!.say)).toBe(true);
-    expect(spoken(w).some((e) => e.type === 'speak' && e.text === answers[1]!.reply)).toBe(true);
+    expect(spoken(w).some((e) => e.type === 'ask' && e.text === answers[pick]!.say)).toBe(true);
+    expect(spoken(w).some((e) => e.type === 'speak' && e.text === answers[pick]!.reply)).toBe(true);
     expect(w.driver.mood.anger).toBeLessThan(anger);
     expect(backAnswers(w)).toEqual([]);
   });

@@ -1,6 +1,7 @@
 import { estimateLineSeconds, lineKey, type SimEvent, type VoiceId } from '@ci/shared';
 import lengthsJson from '../../../../content/dialogue/lineLengths.json' with { type: 'json' };
 import type { World } from '../types';
+import { deliveryRate, radioHeld } from './delivery';
 
 /**
  * Who has the floor. The sim knows how long every line takes to say (content/dialogue/
@@ -92,6 +93,12 @@ export type Floor = {
     seen: number;
     drawnAt: number;
   };
+  /** The last officer to ask or say something to the person, and when (see delivery.ts). */
+  lastAsk: { by: number; at: number };
+  /** Two officers asked at once: the person's next reply starts with "One at a time!". */
+  confused: boolean;
+  /** How each officer has been talking, firm and plain, for good cop, bad cop. */
+  tone: Record<number, { firm: number; plain: number }>;
   /** An exchange is going on until here: the officer's question or calm word, then the reply to it. */
   convUntil: number;
 };
@@ -110,6 +117,9 @@ export const newFloor = (): Floor => ({
   // Nothing is brought up in the first seconds of a call (UNASKED_FIRST in unasked.ts).
   unasked: { nextAt: 8, said: [], asked: [], back: null, comments: [], due: null, seen: 0, drawnAt: -1 },
   cutIn: null,
+  lastAsk: { by: 0, at: -99 },
+  confused: false,
+  tone: {},
   lostPlace: false,
   butt: null,
   buttAt: 0,
@@ -141,6 +151,14 @@ function start(world: World, e: SpokenEvent, lane: Lane, asked: number): void {
   const f = world.floor;
   e.t = world.t;
   e.dur = lineSeconds(e.text, voiceOf(e));
+  // The main suspect's delivery follows their state: quicker when panicking, slower when drunk.
+  if (e.type === 'speak' && e.who === 'driver' && !e.si) {
+    const rate = deliveryRate(world);
+    if (rate !== 1) {
+      e.rate = rate;
+      e.dur = Math.round((e.dur / rate) * 100) / 100;
+    }
+  }
   if (world.t - asked > 0.05) e.wait = Math.round((world.t - asked) * 100) / 100;
   f.now[lane] = {
     who: whoOf(e),
@@ -237,7 +255,11 @@ export function say(world: World, line: Line, opts: SayOpts = {}): boolean {
   // A line with a beat of its own starts that long after the last one ended, even under a breath.
   const beat = opts.beat;
   const readyAt = beat === undefined ? f.freeAt[lane] : f.endedAt[lane] + beat;
-  const busy = world.t < readyAt || f.waiting.some((w) => w.lane === lane);
+  // Routine radio traffic waits for a gap in the talk at the scene.
+  const busy =
+    world.t < readyAt ||
+    f.waiting.some((w) => w.lane === lane) ||
+    (lane === 'radio' && radioHeld(world, world.t));
   if (!busy) {
     start(world, e, lane, world.t);
     return true;
@@ -266,6 +288,7 @@ export function updateFloor(world: World): void {
       const next = f.waiting[i]!;
       const readyAt = next.beat === undefined ? f.freeAt[lane] : f.endedAt[lane] + next.beat;
       if (world.t < readyAt && (next.beat === undefined || world.t <= next.keepUntil)) break;
+      if (lane === 'radio' && radioHeld(world, next.asked)) break;
       const [w] = f.waiting.splice(i, 1);
       if (world.t > w!.keepUntil) f.dropped++;
       else start(world, w!.e, lane, w!.asked);

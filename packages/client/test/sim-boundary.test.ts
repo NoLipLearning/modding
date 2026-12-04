@@ -33,6 +33,7 @@ const ALLOWED = new Set([
   // Read-only: the suspect's story lines (questions, call-outs) and the notebook.
   'isAsk',
   'lineLabel',
+  'lineSaid',
   'lineText',
   'storyLines',
   'notedFacts',

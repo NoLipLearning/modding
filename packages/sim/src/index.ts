@@ -169,6 +169,15 @@ export {
   UNASKED_QUIET,
 } from './dialogue/unasked';
 export { AGAIN_MOOD, FIRM, stopNext } from './dialogue/onekey';
+export {
+  deliveryRate,
+  GOOD_COP_LINES,
+  LOOK_S,
+  ONE_AT_A_TIME_S,
+  RADIO_WAIT_MAX,
+  RATE_DRUNK,
+  RATE_PANIC,
+} from './dialogue/delivery';
 export { BUTT_EVERY, BUTT_MIN_LINE, INTERRUPT_MOOD, LOST_PLACE_ODDS } from './dialogue/interrupt';
 export {
   FLOOR_GAP,

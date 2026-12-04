@@ -7,8 +7,15 @@ import { audioGraph, audioLog, getVolumes, whenAudioReady } from './sfx';
  * first click; a line whose clip isn't ready yet is spoken by the browser's voice instead.
  */
 type Index = { clips: Record<string, string> };
+/**
+ * `voice/trim.json` (written by `npm run line-lengths`): for each clip, where the voice starts in
+ * the file, how long it lasts, and the gain that evens its loudness out with the speaker's other
+ * lines. Playing only that window means the pauses the game times are the only gaps you hear.
+ */
+type Trims = { clips: Record<string, [start: number, seconds: number, gain: number]> };
 
 let index: Record<string, string> | null = null;
+let trims: Trims['clips'] = {};
 const buffers = new Map<string, AudioBuffer>();
 const loading = new Set<string>();
 const playing = new Set<AudioBufferSourceNode>();
@@ -20,6 +27,12 @@ const base = () => new URL('voice/', document.baseURI).href;
 export function preloadClips(): void {
   if (started || typeof fetch === 'undefined') return;
   started = true;
+  fetch(`${base()}trim.json`)
+    .then((r) => (r.ok ? (r.json() as Promise<Trims>) : null))
+    .then((data) => {
+      trims = data?.clips ?? {};
+    })
+    .catch(() => undefined);
   fetch(`${base()}index.json`)
     .then((r) => (r.ok ? (r.json() as Promise<Index>) : null))
     .then((data) => {
@@ -64,6 +77,17 @@ export function hasClip(text: string, voice: VoiceId): boolean {
 const radioGains = new Map<GainNode, number>();
 let radioDuck = 1;
 
+/** How far the officer's own voice drops while someone at the scene is also heard. */
+export const OFFICER_UNDER = 0.8;
+const officerGains = new Map<GainNode, number>();
+/** Clips of people at the scene (not the officer, not the radio) playing right now. */
+let sceneVoices = 0;
+/** The officer's line sits slightly under the person's when both are heard, never the other way round. */
+function balanceOfficer(at: number): void {
+  for (const [g, base] of officerGains)
+    g.gain.setTargetAtTime(base * (sceneVoices > 0 ? OFFICER_UNDER : 1), at, 0.03);
+}
+
 /** Turns the dispatch clips down (1 = normal) while someone at the scene speaks; they keep playing. */
 export function duckRadio(factor: number): void {
   radioDuck = factor;
@@ -84,6 +108,8 @@ export function playClip(
    * Left out, the officer's own voice stays dry.
    */
   muffle?: number,
+  /** How fast it is said (1 = as recorded): panic is a little quicker and higher, drink slower. */
+  rate = 1,
 ): { seconds: number; stop: () => void } | null {
   const g = audioGraph();
   if (!g) return null;
@@ -96,9 +122,17 @@ export function playClip(
   const src = g.ctx.createBufferSource();
   src.buffer = buf;
   const gain = g.ctx.createGain();
-  const base = Math.max(0, Math.min(1.5, volume * getVolumes().voice));
+  // Only the part of the file with the voice in it, at the loudness that matches the speaker's other lines.
+  const [from, length, level] = trims[id] ?? [0, buf.duration, 1];
+  const base = Math.max(0, Math.min(1.5, volume * level * getVolumes().voice));
   const radio = voice === 'dispatch';
-  gain.gain.value = radio ? base * radioDuck : base;
+  const person = !radio && voice !== 'officer' && voice !== 'narrator';
+  gain.gain.value = radio
+    ? base * radioDuck
+    : voice === 'officer' && sceneVoices > 0
+      ? base * OFFICER_UNDER
+      : base;
+  src.playbackRate.value = rate;
   // The officer's own voice stays dry (no room reverb); everyone else sits in the room's space.
   const dest = radio ? g.radio : voice === 'officer' && muffle === undefined ? g.dry : g.sfx;
   if (muffle) {
@@ -108,21 +142,86 @@ export function playClip(
     src.connect(lp).connect(gain).connect(dest);
   } else src.connect(gain).connect(dest);
   if (radio) radioGains.set(gain, base);
+  if (voice === 'officer') officerGains.set(gain, base);
+  if (person) {
+    sceneVoices++;
+    balanceOfficer(g.ctx.currentTime);
+  }
   src.onended = () => {
     playing.delete(src);
     radioGains.delete(gain);
+    officerGains.delete(gain);
+    if (person) {
+      sceneVoices = Math.max(0, sceneVoices - 1);
+      balanceOfficer(g.ctx.currentTime);
+    }
   };
   playing.add(src);
-  src.start();
+  src.start(0, Math.min(from, buf.duration), Math.max(0.05, length));
   audioLog.push(`clip:${id}`);
   if (audioLog.length > 60) audioLog.shift();
   return {
-    seconds: buf.duration,
+    seconds: Math.min(length, buf.duration) / rate,
     // A quick fade, so a voice that is cut off stops like a person does, not like a switch.
     stop: () => {
       try {
         gain.gain.setTargetAtTime(0, g.ctx.currentTime, 0.025);
         src.stop(g.ctx.currentTime + 0.12);
+      } catch {
+        /* already stopped */
+      }
+    },
+  };
+}
+
+/**
+ * A line with no recording yet: a low murmur for as long as the line lasts, so the caption has a
+ * voice under it without the browser's robot reading it out (and holding up the lines after it).
+ */
+export function playMumble(voice: VoiceId, seconds: number, volume: number): { stop: () => void } | null {
+  const g = audioGraph();
+  if (!g || seconds <= 0) return null;
+  const ctx = g.ctx;
+  const len = Math.max(1, Math.floor(ctx.sampleRate * Math.min(seconds, 12)));
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  // Syllables: bursts of soft noise about five a second, a little uneven. Not random per play, so
+  // the same line murmurs the same way.
+  let seed = (len * 2654435761) >>> 0;
+  const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  let phase = 0;
+  let speed = 5;
+  for (let i = 0; i < len; i++) {
+    phase += speed / ctx.sampleRate;
+    if (phase >= 1) {
+      phase -= 1;
+      speed = 3.6 + rnd() * 3;
+    }
+    const env = Math.sin(Math.PI * phase) ** 2 * (phase < 0.85 ? 1 : 0.2);
+    d[i] = (rnd() * 2 - 1) * env;
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const band = ctx.createBiquadFilter();
+  band.type = 'bandpass';
+  band.frequency.value = voice === 'civilian' ? 420 : voice === 'officer' ? 260 : 310;
+  band.Q.value = 2.2;
+  const gain = ctx.createGain();
+  gain.gain.value = Math.max(0, Math.min(1, volume * getVolumes().voice)) * 0.5;
+  src
+    .connect(band)
+    .connect(gain)
+    .connect(voice === 'officer' ? g.dry : g.sfx);
+  playing.add(src);
+  src.onended = () => playing.delete(src);
+  src.start();
+  audioLog.push(`mumble:${voice}`);
+  if (audioLog.length > 60) audioLog.shift();
+  return {
+    stop: () => {
+      try {
+        gain.gain.setTargetAtTime(0, ctx.currentTime, 0.025);
+        src.stop(ctx.currentTime + 0.12);
       } catch {
         /* already stopped */
       }
@@ -139,6 +238,8 @@ export function stopClips(): void {
     }
   }
   playing.clear();
+  officerGains.clear();
+  sceneVoices = 0;
 }
 
 whenAudioReady(preloadClips);
