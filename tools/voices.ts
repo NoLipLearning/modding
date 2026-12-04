@@ -2,6 +2,7 @@
  * Every line the game can say, for the voice clips. Usage:
  *   npm run voices            list the lines in content/voices/lines.json and content/voices/LINES.md
  *   npm run voices -- --index write packages/client/public/voice/index.json from the clips on disk
+ *   npm run voices -- --check the release check: list lines with no clip, fail if there are any
  *
  * Clips live in packages/client/public/voice/:
  *   ai/<voice>/<key>.mp3     made by the AI voice program (tools/make-voices.sh)
@@ -210,5 +211,29 @@ function writeIndex(): void {
   );
 }
 
+/**
+ * The release check (plan W8): every line the game can say has a clip. Prints the missing ones and
+ * fails when there are any. Run after `npm run voices` (which refreshes lines.json).
+ */
+function checkClips(): void {
+  const lines = JSON.parse(readFileSync('content/voices/lines.json', 'utf8')) as {
+    voice: string;
+    key: string;
+    text: string;
+  }[];
+  const idx = join(VOICE_DIR, 'index.json');
+  const clips = existsSync(idx)
+    ? (JSON.parse(readFileSync(idx, 'utf8')) as { clips: Record<string, string> }).clips
+    : {};
+  const missing = lines.filter((l) => !clips[`${l.voice}/${l.key}`]);
+  console.log(
+    `${lines.length - missing.length} of ${lines.length} lines have a clip; ${missing.length} missing.`,
+  );
+  for (const m of missing.slice(0, 40)) console.log(`  ${m.voice}/${m.key}: ${m.text}`);
+  if (missing.length > 40) console.log(`  ...and ${missing.length - 40} more`);
+  if (missing.length) process.exitCode = 1;
+}
+
 if (process.argv.includes('--index')) writeIndex();
+else if (process.argv.includes('--check')) checkClips();
 else listLines();
