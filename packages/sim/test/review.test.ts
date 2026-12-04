@@ -47,6 +47,23 @@ describe('review', () => {
     expect(r.verdict.tone).toBe('bad');
   });
 
+  test('a failed objective caps an otherwise perfect run at A', () => {
+    const base = rec([cmd(5), cmd(7), { t: 9, type: 'kneel' }, { t: 14, type: 'cuffed' }]);
+    const objectives = [{ id: 'calm', text: 'Keep it calm' }];
+    const failed = computeReview({
+      ...base,
+      objectives,
+      events: [...base.events, { t: 15, type: 'objective', id: 'calm', status: 'failed' }],
+    } as Recording);
+    expect(failed.grade).toBe('A');
+    const done = computeReview({
+      ...base,
+      objectives,
+      events: [...base.events, { t: 15, type: 'objective', id: 'calm', status: 'done' }],
+    } as Recording);
+    expect(done.grade).toBe('S');
+  });
+
   test('an officer killed in the line of duty is graded F', () => {
     const r = computeReview(rec([cmd(5), { t: 9, type: 'officerDown' }], 'fight'));
     expect(r.grade).toBe('F');

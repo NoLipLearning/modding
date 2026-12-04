@@ -280,6 +280,31 @@ export function buildLevelView(
     if (l.strobe) strobes.push({ light, color: l.strobe, peak: l.peak ?? 80 });
   }
 
+  // A point light's shadow re-renders the whole scene six times, and the map-wide merged meshes
+  // reach into every face: two indoor lamps cost more than the rest of the frame. Their shadows are
+  // mostly walls and furniture, so they redraw a few times a second near the lamp (people's shadows
+  // still move) and not at all once the camera is well away. The last map is kept either way, so no
+  // shader changes and no hitch.
+  const prevBefore = scene.onBeforeRender;
+  const camPos = new THREE.Vector3();
+  const lightPos = new THREE.Vector3();
+  const lastDrawn = new Map<THREE.Light, number>();
+  scene.onBeforeRender = function (renderer, sc, camera, ...rest) {
+    prevBefore.call(this, renderer, sc, camera, ...rest);
+    camera.getWorldPosition(camPos);
+    const now = performance.now();
+    for (const l of shadowLights) {
+      if (!(l instanceof THREE.PointLight)) continue;
+      l.shadow.autoUpdate = false;
+      const dist = camPos.distanceTo(l.getWorldPosition(lightPos));
+      const last = lastDrawn.get(l);
+      if (shadowDue(dist, l.distance, last === undefined ? null : now - last)) {
+        l.shadow.needsUpdate = true;
+        lastDrawn.set(l, now);
+      }
+    }
+  };
+
   const dropped = (kind: 'pistol' | 'knife') => {
     const g = new THREE.Group();
     const m = buildItem(kind);
@@ -333,6 +358,7 @@ export function buildLevelView(
     },
     dispose() {
       disposed = true;
+      scene.onBeforeRender = prevBefore;
       scene.remove(root);
       root.traverse((o) => {
         const m = o as THREE.Mesh;
@@ -408,4 +434,17 @@ function buildStreets(level: Level, root: THREE.Group, maxAniso: number): void {
     strip.rotation.x = -Math.PI / 2;
     if (!alongZ) strip.rotation.z = Math.PI / 2;
   }
+}
+
+/** How often (ms) an indoor lamp redraws its shadow while the camera is near it. */
+export const LAMP_SHADOW_MS = 125;
+
+/**
+ * Whether an indoor lamp's shadow map should redraw this frame: always the first time, every
+ * `LAMP_SHADOW_MS` while the camera is within the lamp's range (plus a margin), never when farther.
+ */
+export function shadowDue(dist: number, range: number, sinceMs: number | null): boolean {
+  if (sinceMs === null) return true;
+  const reach = (range > 0 ? range : 20) + 6;
+  return dist < reach && sinceMs >= LAMP_SHADOW_MS;
 }
