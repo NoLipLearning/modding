@@ -11,3 +11,4 @@ export * from './dialogue';
 export * from './personality';
 export * from './generator';
 export * from './timeOfDay';
+export * from './secrets';

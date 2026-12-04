@@ -1,5 +1,6 @@
 import { RANKS, xpProgress } from '@ci/sim';
-import type { SaveData } from '../saves';
+import { foundSecrets, type SaveData } from '../saves';
+import { secretsBlock } from './secrets';
 import { drawLiveryPreview } from '../render/carLivery';
 import { GEAR_UNLOCKS, LIVERIES, UNIFORMS, rankLabel, wearable, type Uniform } from '../cosmetics';
 import { el } from './dom';
@@ -237,6 +238,7 @@ function personnelBody(save: SaveData): HTMLElement {
     el('p', 'note', standing(save.personnel.commendations, save.personnel.complaints)),
     stats,
     log,
+    secretsBlock(foundSecrets(save)),
   );
   return root;
 }
