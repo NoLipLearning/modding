@@ -216,6 +216,20 @@ export const LevelSchema = z.object({
   routes: z.array(z.object({ id: z.string(), points: z.array(XZ).min(2) })).optional(),
   /** Loops that pedestrians walk, along the sidewalks (patrol map). */
   walks: z.array(z.object({ id: z.string(), points: z.array(XZ).min(2) })).optional(),
+  /**
+   * Painted ground, drawn only (no collision): parking bays in rows along the `facing` edge, a
+   * plaza's paving, a yard. Houses get their own lawn, driveway and path without one.
+   */
+  lots: z
+    .array(
+      z.object({
+        area: Aabb2S,
+        kind: z.enum(['parking', 'plaza', 'yard']),
+        /** The edge the bays back onto (parking): north is +z, east is +x. */
+        facing: z.enum(['n', 's', 'e', 'w']).optional(),
+      }),
+    )
+    .optional(),
 });
 
 const Range = z.tuple([z.number(), z.number()]);

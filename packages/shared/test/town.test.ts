@@ -84,6 +84,20 @@ describe('town guard rails', () => {
     }
   });
 
+  test('parking lots sit on pavement, clear of roads and buildings', () => {
+    for (const lot of town.lots ?? []) {
+      const a = lot.area;
+      for (const [x, z] of [
+        [a.minX + 0.1, a.minZ + 0.1],
+        [a.maxX - 0.1, a.maxZ - 0.1],
+        [(a.minX + a.maxX) / 2, (a.minZ + a.maxZ) / 2],
+      ] as const)
+        expect(surfaceAt(town, x, z), JSON.stringify(a)).toBe('concrete');
+      const blocked = town.solids.filter((s) => overlap(s, a) && (s.maxX - s.minX) * (s.maxZ - s.minZ) > 1);
+      expect(blocked, JSON.stringify(a)).toEqual([]);
+    }
+  });
+
   test('walkers walk on pavement and traffic drives on roads', () => {
     for (const w of town.walks ?? [])
       for (const p of w.points) expect(surfaceAt(town, p.x, p.z), `${w.id} ${p.x},${p.z}`).not.toBe('grass');
