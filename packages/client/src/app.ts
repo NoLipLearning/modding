@@ -40,6 +40,7 @@ import { clipFormat } from './video/clipFormat';
 import { downloadBlob } from './video/export';
 import { showShiftReport } from './ui/shiftReport';
 import { bindDevTools } from './ui/devTools';
+import { createSecretWatch, showSecretToast } from './ui/secrets';
 import { bindDailyPanel, bindMutators, hideShiftCard, showShiftCard } from './ui/daily';
 import { todayUtc } from './daily';
 import { lookFor } from './render/style';
@@ -68,6 +69,8 @@ import {
   isFirstShift,
   shiftBonuses,
   type DailyRun,
+  foundSecrets,
+  withSecret,
   withTutorial,
   writeSave,
 } from './saves';
@@ -921,6 +924,16 @@ export function createApp(screen: HTMLCanvasElement) {
   });
 
   let lastNow = 0;
+  const secretDir = new THREE.Vector3();
+  const secretWatch = createSecretWatch(
+    () => foundSecrets(save),
+    (found) => {
+      save = withSecret(save, found.id);
+      writeSave(save);
+      showSecretToast(found, foundSecrets(save));
+      showCareer();
+    },
+  );
   function frame(dt: number, now: number): void {
     const ms = lastNow ? now - lastNow : FRAME_BUDGET_MS;
     lastNow = now;
@@ -932,6 +945,12 @@ export function createApp(screen: HTMLCanvasElement) {
       if (play.frame(dt)) {
         if (play.shift) finishShift(play.shift);
         else if (play.world) finish(play.world);
+      }
+      // Town secrets: what the bodycam looks at on the patrol map (this player's own list only).
+      if (play.world?.level.id === 'neighborhood' && !play.input.paused) {
+        const cam = views.camera;
+        cam.getWorldDirection(secretDir);
+        secretWatch.update(dt, cam.position.x, cam.position.z, secretDir.x, secretDir.z);
       }
       if (play.input.paused !== pauseUi.visible) {
         if (play.input.paused) {
@@ -1021,6 +1040,10 @@ export function createApp(screen: HTMLCanvasElement) {
     stats: () => ({ decals: play.gore.count(), events: play.world?.events.length ?? 0 }),
     extra: {
       paused: () => play.input.paused,
+      /** Holds the bodycam at (x, z) facing (dx, dz) for `seconds`, as the secret watch sees it. */
+      secretLook: (x: number, z: number, dx: number, dz: number, seconds: number) => {
+        for (let t = 0; t < seconds; t += 0.1) secretWatch.update(0.1, x, z, dx, dz);
+      },
       wheel: () => play.wheel.snapshot(),
       assets: () => ({ ...assetStatus }),
       audio: () => [...audioLog],

@@ -65,6 +65,7 @@ export type CI = {
   save(): { tutorials: Record<string, boolean | number> };
   menuScreen(): string | null;
   paused(): boolean;
+  secretLook(x: number, z: number, dx: number, dz: number, seconds: number): void;
   wheel(): {
     open: boolean;
     page: string;

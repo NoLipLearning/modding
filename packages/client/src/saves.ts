@@ -573,3 +573,19 @@ export function dailyVsBest(s: SaveData, date: string): { prev: DailyRecord | nu
   const prev = dailyBest(s, date);
   return { prev, newBest: !!rec?.done && rec.score > 0 && (!prev || rec.score > prev.score) };
 }
+
+/** The town secrets this player has found, by id (kept in `campaign.progress`, like the case stamps). */
+const SECRETS_KEY = 'townSecrets';
+export function foundSecrets(s: SaveData): string[] {
+  const o = s.campaign.progress[SECRETS_KEY];
+  return (Array.isArray(o) ? o : []).filter((e): e is string => typeof e === 'string');
+}
+/** The save with one more town secret found (unchanged if it was already). */
+export function withSecret(s: SaveData, id: string): SaveData {
+  const have = foundSecrets(s);
+  if (have.includes(id)) return s;
+  return {
+    ...s,
+    campaign: { ...s.campaign, progress: { ...s.campaign.progress, [SECRETS_KEY]: [...have, id] } },
+  };
+}
