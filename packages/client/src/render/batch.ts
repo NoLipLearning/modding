@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { toonGradient, toonUnique } from './style';
 
 /** A spot in the world plus a turn about Y: parts are authored in its local space (x forward, z across). */
 export type Frame = { x: number; y: number; z: number; ry: number };
@@ -79,6 +80,25 @@ export class Batch {
     this.piles.clear();
   }
   flush(root: THREE.Object3D, cast: boolean): void {
+    // Plain one-colour toon piles share one material and carry their colour per vertex, so the
+    // whole town's solid colours cost one draw call (two with smooth parts) instead of one each.
+    const plain = new Map<boolean, THREE.BufferGeometry[]>();
+    for (const [mat, geos] of this.piles) {
+      const flat = plainFlat(mat);
+      if (flat === null) continue;
+      const c = (mat as THREE.MeshToonMaterial).color;
+      for (const g of geos) {
+        const n = g.attributes.position!.count;
+        const col = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
+        g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      }
+      const list = plain.get(flat);
+      if (list) list.push(...geos);
+      else plain.set(flat, [...geos]);
+      this.piles.delete(mat);
+    }
+    for (const [flat, geos] of plain) this.piles.set(paletteMaterial(flat), geos);
     for (const [mat, geos] of this.piles) {
       const merged = geos.length === 1 ? geos[0]! : mergeGeometries(geos, false);
       for (const g of geos) if (g !== merged) g.dispose();
@@ -90,6 +110,35 @@ export class Batch {
     }
     this.piles.clear();
   }
+}
+
+const palettes = new Map<boolean, THREE.MeshToonMaterial>();
+/** The shared white toon material that takes its colour from the vertices. */
+function paletteMaterial(flat: boolean): THREE.MeshToonMaterial {
+  let m = palettes.get(flat);
+  if (!m) {
+    m = toonUnique({ color: 0xffffff, raw: true, smooth: !flat });
+    m.vertexColors = true;
+    palettes.set(flat, m);
+  }
+  return m;
+}
+
+/**
+ * Whether a material is nothing but a colour on the toon ramp (so it can become vertex colour),
+ * and if so whether it is faceted. null when it has a texture, glows, blends or draws specially.
+ */
+function plainFlat(mat: THREE.Material): boolean | null {
+  const t = mat as THREE.MeshToonMaterial;
+  if (!t.isMeshToonMaterial || mat.constructor !== THREE.MeshToonMaterial) return null;
+  if (t.map || t.alphaMap || t.normalMap || t.bumpMap || t.lightMap || t.aoMap || t.emissiveMap) return null;
+  if (t.displacementMap || t.vertexColors || t.wireframe) return null;
+  if (t.transparent || t.opacity !== 1 || t.alphaTest !== 0 || t.side !== THREE.FrontSide) return null;
+  if (!t.depthWrite || !t.depthTest || !t.colorWrite || t.polygonOffset) return null;
+  if (t.emissive.r + t.emissive.g + t.emissive.b > 0) return null;
+  if (t.gradientMap !== toonGradient() || !t.fog || !t.toneMapped) return null;
+  if (t.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile) return null;
+  return (t as THREE.MeshToonMaterial & { flatShading: boolean }).flatShading;
 }
 
 /** BoxGeometry with uv in metres: side faces run u along the wall and v up it. */

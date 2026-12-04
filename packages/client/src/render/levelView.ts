@@ -5,6 +5,7 @@ import { dimLit, flatShadows } from './dayLook';
 import { buildGround } from './groundKit';
 import { buildEdges, type EdgeView } from './edgeKit';
 import { buildShops, type ShopView } from './shopKit';
+import { buildPark, type ParkView } from './parkKit';
 import { signFaces, signTexture, stripeTexture } from './signKit';
 import { STYLE_LIGHT, toonUnique, type NightLook } from './style';
 import { TOWN_ENVS, type Level, type LevelEnv } from '@ci/shared';
@@ -123,6 +124,9 @@ export function buildLevelView(
 
   let edges: EdgeView | null = null;
   let shops: ShopView | null = null;
+  let park: ParkView | null = null;
+  // One batch for every set-piece kit, so pieces that share a material draw in one call.
+  const props = new Batch();
   if ((level.ground ?? 'route') === 'route') {
     const grassMap = noiseTex(28, 36, 22, 26, 256, 0, maxAniso);
     grassMap.repeat.set(60, 60);
@@ -184,8 +188,9 @@ export function buildLevelView(
       false,
     ).rotation.x = -Math.PI / 2;
     buildStreets(level, root, maxAniso);
-    edges = buildEdges(level, root);
-    shops = buildShops(level, root);
+    edges = buildEdges(level, root, props);
+    shops = buildShops(level, root, props);
+    park = buildPark(level, root, props);
   }
   const interior = buildInterior(level, root, maxAniso);
 
@@ -193,7 +198,6 @@ export function buildLevelView(
   const shadowLights: (THREE.SpotLight | THREE.PointLight)[] = [];
   let patrol: CarView | null = null;
   let sedan: CarView | null = null;
-  const props = new Batch();
   const scatter = new Scatter();
   const hash2 = (a: number, b: number) => {
     const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
@@ -313,9 +317,9 @@ export function buildLevelView(
       }
     }
   }
-  props.flush(root, true);
   scatter.flush(root);
-  const detail = buildWorldDetail(level, root, maxAniso);
+  const detail = buildWorldDetail(level, root, maxAniso, props);
+  props.flush(root, true);
   const strobes: { light: THREE.Light; color: 'red' | 'blue'; peak: number }[] = [];
   const litNow = litLevel();
   const blinkers: { light: THREE.Light; peak: number }[] = [];
@@ -436,6 +440,7 @@ export function buildLevelView(
       interior.update(t);
       edges?.update(t);
       shops?.update(t);
+      park?.update(t);
       flickers.forEach(
         (m, i) => (m.emissiveIntensity = (1.2 + Math.sin(t * 7 + i) * 0.6 + Math.sin(t * 23) * 0.4) * lit),
       );
