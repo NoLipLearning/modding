@@ -399,6 +399,9 @@ export type Frame = {
     color?: number;
     ambulance?: boolean;
     flats?: number;
+    /** Patrol cars: when the trunk was last opened, and the strips left inside (for the model). */
+    trunkAt?: number;
+    strips?: number;
   }[];
   /** Spike strips on the road (missing when there are none). */
   strips?: { a: { x: number; z: number }; b: { x: number; z: number } }[];
@@ -461,6 +464,8 @@ export type Vehicle = {
   flatT?: number;
   /** Spike strips still in the car (a patrol car starts with two; missing means untouched). */
   strips?: number;
+  /** World time an officer last opened the trunk (the lid stays up for TRUNK_OPEN_S). */
+  trunkAt?: number;
   /**
    * Set on the pursuit's cars (see `pursuit.ts`): metres along the chase path. They are moved along
    * it by the pursuit, not by the car physics, and nobody can get in.
