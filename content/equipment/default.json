@@ -9,7 +9,12 @@
     "spreadAim": 0.004,
     "spreadMove": 0.012,
     "range": 250,
-    "damage": { "head": 160, "torso": 42, "arm": 20, "leg": 26 }
+    "damage": {
+      "head": 160,
+      "torso": 42,
+      "arm": 20,
+      "leg": 26
+    }
   },
   "taser": {
     "spareCartridges": 2,
@@ -24,6 +29,57 @@
     "range": 3.4,
     "cone": 0.32,
     "fireInterval": 1.2
+  },
+  "beanbag": {
+    "shells": 5,
+    "spareShells": 5,
+    "fireInterval": 0.9,
+    "shellTime": 0.5,
+    "spread": 0.01,
+    "range": 40,
+    "knockDownRange": 15,
+    "downFor": 4,
+    "headDamage": 70
+  },
+  "shotgun": {
+    "shells": 6,
+    "spareShells": 12,
+    "fireInterval": 1.0,
+    "shellTime": 0.5,
+    "pellets": 8,
+    "cone": 0.035,
+    "range": 60,
+    "damage": {
+      "head": 48,
+      "torso": 24,
+      "arm": 12,
+      "leg": 14
+    },
+    "falloff": [8, 20],
+    "farScale": 0.25,
+    "limbRange": 4
+  },
+  "rifle": {
+    "magSize": 20,
+    "mags": 2,
+    "fireInterval": 0.25,
+    "reloadTime": 2.2,
+    "reloadReadyAt": 1.8,
+    "spreadHip": 0.03,
+    "spreadAim": 0.001,
+    "spreadMove": 0.02,
+    "range": 400,
+    "damage": {
+      "head": 480,
+      "torso": 126,
+      "arm": 60,
+      "leg": 78
+    },
+    "pierce": {
+      "tags": ["door", "furniture", "car", "fence", "wall:inner", "person"],
+      "max": 2,
+      "keep": 0.6
+    }
   },
   "suspectPistol": {
     "damage": [24, 36],
