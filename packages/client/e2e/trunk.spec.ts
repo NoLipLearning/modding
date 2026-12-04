@@ -6,7 +6,12 @@ test('the trunk lid comes up and the spike strips are inside', async ({ page }, 
   const strips = await page.evaluate(() => {
     const ci = window.__ci;
     ci.start({ shift: { length: 600 }, seed: 11, driverMode: 'comply', time: 'day' });
-    const w = ci.world()!;
+    // The trunk test needs a few fields the shared TestWorld type leaves out.
+    const w = ci.world() as unknown as {
+      walkers: unknown[];
+      cars: { pos: { x: number; z: number }; yaw: number; strips?: number }[];
+      officer: { pos: { x: number; z: number } };
+    };
     w.walkers = [];
     const car = w.cars[0]!;
     // Two metres behind the trunk, looking at it (the sim's carPoint, then face the car).
@@ -29,6 +34,10 @@ test('the trunk lid comes up and the spike strips are inside', async ({ page }, 
     return car.strips;
   });
   expect(strips).toBe(1);
-  expect(await page.evaluate(() => window.__ci.world()!.officer.strip)).toBe(true);
+  expect(
+    await page.evaluate(
+      () => (window.__ci.world() as unknown as { officer: { strip?: boolean } }).officer.strip,
+    ),
+  ).toBe(true);
   await page.screenshot({ path: info.outputPath('trunk-open.png') });
 });
