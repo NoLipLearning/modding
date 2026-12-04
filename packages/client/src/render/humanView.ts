@@ -104,6 +104,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   let colors = c;
   const root = new THREE.Group();
   root.scale.setScalar(BODY_SCALE); // box rig is authored at 1.96 m; sim skeleton applies the same scale
+  root.userData.person = true;
   parent.add(root);
   const hips = new THREE.Group();
   hips.position.y = 0.97;

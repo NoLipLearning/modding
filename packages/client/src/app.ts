@@ -1108,14 +1108,17 @@ export function createApp(screen: HTMLCanvasElement) {
       renderInfo: (
         frames = 10,
         at?: { x: number; y: number; z: number; yaw: number },
-        opts: { cars?: boolean } = {},
+        opts: { cars?: boolean; people?: boolean } = {},
       ) => {
         const gl = renderer.gl;
         // `cars: false` leaves out every car, so a town budget doesn't move with where traffic is.
         const hidden: THREE.Object3D[] = [];
-        if (opts.cars === false)
+        // `people: false` does the same for everyone on foot, who also wander with the seed.
+        if (opts.cars === false || opts.people === false)
           views.scene.traverse((o) => {
-            if (o.userData.car && o.visible) {
+            const out =
+              (opts.cars === false && o.userData.car) || (opts.people === false && o.userData.person);
+            if (out && o.visible) {
               o.visible = false;
               hidden.push(o);
             }

@@ -92,7 +92,7 @@ export type CI = {
   renderInfo(
     frames?: number,
     at?: { x: number; y: number; z: number; yaw: number },
-    opts?: { cars?: boolean },
+    opts?: { cars?: boolean; people?: boolean },
   ): { calls: number; triangles: number; shadowCalls: number; lights: number; ms: number };
   /** Caps a share clip's footage to this many seconds (0 = no cap). */
   clipMax(seconds: number): number;
