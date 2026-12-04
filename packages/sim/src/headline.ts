@@ -521,6 +521,64 @@ const CALL_POOLS: Record<string, readonly Item[]> = {
       'Room 3 is humming it. Room 3 cannot stop.',
     ],
   ],
+  'stuck-at-crossing': [
+    [
+      'Driver Naps on Railroad Crossing; Train Takes the Long Way',
+      'The 4:10 freight has filed a complaint, which is just a very long horn.',
+    ],
+    ['Sedan Removed From Tracks; Driver Asks if He Missed His Exit', 'He had. By about six hours.'],
+  ],
+  'end-of-the-pier': [
+    [
+      'Man at End of Pier Talked Back to Land',
+      'The seagulls who gathered for the outcome have been asked to disperse.',
+    ],
+    ['Harbor Standoff Ends Quietly; Pier Remains Exactly as Long', 'The city has no plans to shorten it.'],
+  ],
+  'grill-incident': [
+    [
+      'Trailer Court Grill Dispute Ends; Burgers Declared a Total Loss',
+      'Neighbours describe the patties as "evidence" and "still on fire".',
+    ],
+    [
+      'Officer Confiscates Spatula at Sunset Trailer Court',
+      'It has been booked into property, still greasy.',
+    ],
+  ],
+  'bake-sale': [
+    [
+      'Church Bake Sale Brawl: Lemon Bars Remain Unaccounted For',
+      'The congregation has forgiven everyone, except whoever took the lemon bars.',
+    ],
+    [
+      'First Church of the Deductible Reopens Table; Prices Now Final',
+      'Haggling over brownies is now a sin.',
+    ],
+  ],
+  'unit-13': [
+    [
+      'Man Buys Storage Unit for $40; Unit Comes With Man',
+      'U-Hide-It has added the words "no people" to its auction listings.',
+    ],
+    ['Storage Yard Dispute Ends; Lamp Released to Owner', 'Unit twelve has asked about its electric bill.'],
+  ],
+  'flamingo-violation': [
+    [
+      'HOA Demands Arrest Over 42 Flamingos; Officer Counts Them Twice',
+      'The bylaws have been amended to define a flock.',
+    ],
+    ['Park Lane Flamingo Standoff Ends; Roof Flamingo Remains', 'Nobody has a ladder long enough.'],
+  ],
+  'test-drive': [
+    [
+      'Test Drive Ends After Three Days, One Traffic Stop',
+      'Honest Dale has limited test drives to the block, and to one afternoon.',
+    ],
+    [
+      'Driver Stopped With Dealer Balloons Still on Mirror',
+      'The balloons have been returned to Dale. Deflated.',
+    ],
+  ],
   'report-an-officer': [
     [
       'Man Reports Officer to Officer; Officer Takes Report',

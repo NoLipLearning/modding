@@ -1,0 +1,287 @@
+{
+  "id": "flamingo-violation",
+  "base": "hedge-feud",
+  "mission": 29,
+  "title": "Flamingo violation, Park Lane",
+  "when": ["day"],
+  "clock": "10:30:00",
+  "place": "Park Lane",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "10:30 · Day shift"
+      },
+      {
+        "k": "Location",
+        "v": "1180 Park Lane"
+      },
+      {
+        "k": "Caller",
+        "v": "HOA president: the resident has put up a pink plastic flamingo and refuses to take it down"
+      },
+      {
+        "k": "History",
+        "v": "The HOA allows one lawn ornament per house, beige. He has forty-two flamingos. He says they're one flock."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is three minutes out."
+      }
+    ],
+    "caption": "HOA complaint · 1180 Park Lane · December 4, 2026, 10:30"
+  },
+  "roles": {
+    "driver": {
+      "label": "Flamingo Man",
+      "escapeRadio": "Unit 12, copy, he went out the side door with an armful of flamingos. Units are aware. They're very visible."
+    }
+  },
+  "civilians": {
+    "sister": {
+      "name": "HOA President",
+      "odds": {
+        "refuse": 0.5,
+        "film": 0.3,
+        "calm": 0.2
+      },
+      "asHappened": "refuse",
+      "say": [
+        "Forty-two flamingos. The bylaws say one ornament. Beige.",
+        "I want him arrested. Under the bylaws. Section nine.",
+        "I've measured them. They're all over regulation height.",
+        "This is a beige neighborhood. It says so in the welcome packet.",
+        "I have the bylaws right here. Laminated. All ninety pages.",
+        "Do you know what pink does to property values?"
+      ],
+      "look": {
+        "skin": 15453831,
+        "top": 15132390,
+        "bottom": 12632256,
+        "hair": 15658734
+      }
+    }
+  },
+  "objectives": {
+    "sister": {
+      "text": "Talk to the HOA president, then send her back home"
+    },
+    "contact": {
+      "text": "Get the flamingo man to talk to you"
+    },
+    "custody": {
+      "text": "Detain him if he won't calm down",
+      "optional": true
+    }
+  },
+  "triggers": {
+    "arrive": {
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, on scene at Park Lane. I count about forty flamingos and one angry clipboard."
+          }
+        }
+      ]
+    },
+    "door": {
+      "do": [
+        {
+          "say": {
+            "who": "driver",
+            "text": "They're a flock! A flock is one ornament! Look it up!"
+          }
+        },
+        {
+          "flag": "heard"
+        }
+      ]
+    },
+    "door2": {
+      "do": [
+        {
+          "say": {
+            "who": "driver",
+            "text": "I'm not coming out until she reads the bylaws on flocks!"
+          }
+        }
+      ]
+    },
+    "backup": {
+      "do": [
+        {
+          "radio": "Unit 14 is two minutes out. They're asking if they should bring a bigger trunk."
+        }
+      ]
+    }
+  },
+  "grading": {
+    "wording": {
+      "explained": "Explained why you were there",
+      "notExplained": "Never explained why you were there"
+    },
+    "goodEndings": ["cuffed", "talked"]
+  },
+  "commandText": {
+    "explain": "Sir, it's the police. The HOA called about the flamingos. Come out with your hands empty and we'll sort out the lawn.",
+    "calm": "Nobody's going to jail over a flamingo today. Come out and talk to me."
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, HOA complaint at {address}. Caller is the HOA president and is demanding an arrest over lawn flamingos. Resident has locked himself in. There are, quote, dozens."
+    },
+    {
+      "at": 30,
+      "text": "Unit 12, caller advises the resident has added a flamingo to the roof. She would like that noted."
+    }
+  ],
+  "lines": {
+    "agit": [
+      "They're a flock! A flock counts as one!",
+      "Beige is not a color, it's a surrender!",
+      "She fined me for my doormat! It said WELCOME! Too welcoming!",
+      "I'm not taking them down! They're endangered! In this neighborhood!",
+      "Section nine doesn't say anything about flocks!",
+      "You want beige? I'll give you beige! No I won't!",
+      "They were on sale! Forty-two for the price of forty!",
+      "I have a right to pink!",
+      "She's been measuring my grass with a ruler!",
+      "Each one has a name. I'm not telling you the names."
+    ],
+    "stall": [
+      "Let me finish naming the last one. It's important.",
+      "Hold on, I'm moving them into formation.",
+      "One minute. I'm reading section nine again. Slowly."
+    ],
+    "reach": [
+      "Hold on, my receipt. They were a bulk buy.",
+      "Let me get my phone. I'm calling my flamingo lawyer.",
+      "Wait, it's a flamingo! It's just a flamingo!"
+    ],
+    "recording": [
+      "Film it! Film the beige tyranny!",
+      "Yeah, record it. Get the flock in the shot.",
+      "Make sure you get her clipboard. That's the real weapon."
+    ],
+    "gunOut": [
+      "Over flamingos?! Over PLASTIC flamingos?!",
+      "Okay! Okay! I'll take one down! One!",
+      "Don't shoot! They're hollow!"
+    ],
+    "refuse": [
+      "You're not searching my house. It's not in the bylaws.",
+      "No. That's my garage. It's full of flamingos. Spare flamingos.",
+      "I don't consent. Neither does the flock."
+    ],
+    "yelled": [
+      "Don't shout, you'll scare the flock!",
+      "Okay! Okay! Lawn voice!",
+      "Shouting is a bylaw violation too, you know."
+    ],
+    "calmOk": [
+      "Fine. I'll take some down. I'll keep the one on the roof.",
+      "Okay. Okay. Maybe forty-two was a statement.",
+      "Alright. I'll come out. Mind the flamingos."
+    ],
+    "calmMeh": [
+      "I'm calm. My lawn is calm. My lawn is pink and calm.",
+      "Whatever. They're staying. Calmly.",
+      "I'm calm. She's the one with a ruler."
+    ],
+    "explainOk": [
+      "Okay. I hear you. Maybe I'll do one big flamingo instead.",
+      "Fair. It's her neighborhood too. Sadly.",
+      "Alright. I'll come out and we'll count them together."
+    ],
+    "explainNo": [
+      "A flock is ONE ornament!",
+      "The bylaws are beige and so is she!",
+      "I'm not taking orders from a clipboard!",
+      "Pink is a neutral! In nature!",
+      "They're not ornaments, they're residents!"
+    ]
+  },
+  "story": {
+    "vars": {
+      "count": [
+        "forty-two. Forty-three with the roof one",
+        "forty. Two are inside, recovering",
+        "one flock. Legally"
+      ]
+    },
+    "facts": [
+      {
+        "id": "count",
+        "label": "How many",
+        "truth": "{count}",
+        "lie": ["just the one"],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.7
+        },
+        "evidence": {
+          "witness": "the HOA president counted forty-two",
+          "near": "Pink flamingos cover the whole front lawn, and one on the roof"
+        },
+        "callout": "I can see the lawn from here. That's not one flamingo.",
+        "confess": ["Fine. {truth}.", "{truth}. I lost count around thirty."]
+      },
+      {
+        "id": "fine",
+        "label": "The fine",
+        "truth": "I tore it up. And mailed it back. In a flamingo",
+        "lie": ["what fine?"],
+        "lieOdds": {
+          "fight": 0.7,
+          "comply": 0.4,
+          "flee": 0.7
+        },
+        "evidence": {
+          "witness": "the HOA president says she fined him three times and he mailed it back inside a flamingo"
+        },
+        "callout": "She says you mailed the fine back. Inside a flamingo.",
+        "confess": ["{truth}.", "Okay. {truth}. It fit perfectly."]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "count",
+        "label": "How many?",
+        "text": "How many flamingos are out there?",
+        "fact": "count",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. Big flock, one unit."],
+        "opens": ["fine"]
+      },
+      {
+        "id": "fine",
+        "label": "The fine?",
+        "text": "Did you get a fine from the HOA?",
+        "fact": "fine",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. I don't read beige mail."]
+      },
+      {
+        "id": "why",
+        "label": "Why flamingos?",
+        "text": "Why flamingos?",
+        "truth": [
+          "Because she said beige. Every day. Beige.",
+          "My wife loved them. She left. The flamingos stayed.",
+          "They were on sale. Then it became personal."
+        ]
+      }
+    ],
+    "witnesses": {
+      "sister": [
+        "Forty-two flamingos, I counted them twice. And one on the roof since I called.",
+        "I fined him three times. He mailed the fines back inside a flamingo."
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 10:30 a.m., an officer responded to Park Lane, where a homeowners' association president demanded the arrest of a resident over lawn flamingos. The following video was captured by the officer's body-worn camera. The bylaws have since been amended to define a flock."
+}

@@ -1,0 +1,325 @@
+{
+  "id": "unit-13",
+  "base": "alley-prowler",
+  "mission": 28,
+  "title": "Unit 13, U-Hide-It Self Storage",
+  "when": ["night"],
+  "clock": "23:50:00",
+  "place": "the storage yard on Mill Ln",
+  "site": {
+    "kind": "storage"
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "23:50 · Night shift"
+      },
+      {
+        "k": "Location",
+        "v": "U-Hide-It Self Storage, Mill Ln"
+      },
+      {
+        "k": "Caller",
+        "v": "Auction winner: he bought unit 13 at auction today and there is a man living in it"
+      },
+      {
+        "k": "History",
+        "v": "Unit 13 was sold for $40 as 'contents unknown'. The contents are known now. The contents have a name."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup Unit 14 is three minutes out."
+      }
+    ],
+    "caption": "Dispute · U-Hide-It Self Storage, Mill Ln · December 4, 2026, 23:50"
+  },
+  "roles": {
+    "driver": {
+      "label": "Man in Unit 13",
+      "escapeRadio": "Unit 12, copy, he went over the back fence with a lamp and a rug. Units are aware.",
+      "look": {
+        "top": 5592405
+      }
+    }
+  },
+  "civilians": {
+    "clerk": {
+      "name": "Auction Winner",
+      "odds": {
+        "refuse": 0.45,
+        "calm": 0.35,
+        "film": 0.2
+      },
+      "asHappened": "refuse",
+      "say": [
+        "I paid forty dollars for that unit. Forty! He came with it!",
+        "The listing said 'contents unknown'. Nobody said contents alive.",
+        "He's got a lamp in there. And a rug. It's nicer than my place.",
+        "I opened the door and he said 'can I help you'. In my unit.",
+        "I want my forty dollars of stuff. He IS the stuff."
+      ],
+      "look": {
+        "skin": 14727318,
+        "top": 10027008,
+        "bottom": 2236962,
+        "hair": 5592405
+      }
+    },
+    "pizza": {
+      "name": "Night Manager",
+      "odds": {
+        "calm": 0.6,
+        "film": 0.4
+      },
+      "say": [
+        "He's been in thirteen since March. He paid in cash. Then he stopped paying, also in cash.",
+        "I just work the gate. I don't ask what people store.",
+        "Technically he's not allowed to live there. Technically I'm not allowed to sleep at the desk."
+      ],
+      "gag": "The night manager wanders over in slippers to watch."
+    }
+  },
+  "objectives": {
+    "contact": {
+      "text": "Talk to the man in unit 13"
+    },
+    "victim-clerk": {
+      "text": "Send the auction winner back to his car"
+    },
+    "custody": {
+      "text": "Detain him or get him out of the yard",
+      "optional": true
+    },
+    "search": {
+      "text": "Search his bag"
+    }
+  },
+  "triggers": {
+    "arrive": {
+      "when": {
+        "after": 2.5
+      },
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12, on scene at the storage yard. There's a lamp on in thirteen."
+          }
+        }
+      ]
+    }
+  },
+  "grading": {
+    "wording": {
+      "explained": "Explained why he had to leave the unit",
+      "notExplained": "Never explained why he had to leave the unit"
+    },
+    "goodEndings": ["cuffed", "talked"]
+  },
+  "commandText": {
+    "explain": "Police. This unit was sold at auction today. You can't live in a storage unit. Let's talk about getting you somewhere with a window.",
+    "calm": "Easy. Nobody's throwing your lamp out tonight. Step out and talk to me."
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, dispute at {address}. Caller bought unit 13 at auction today and says a man is living inside it. Caller describes him as 'part of the lot'."
+    },
+    {
+      "at": 35,
+      "text": "Unit 12, caller advises the man has offered to rent him the unit back. Weekly."
+    }
+  ],
+  "lines": {
+    "agit": [
+      "This is my home! It has a lamp!",
+      "Forty dollars? I've got a rug worth forty dollars in here!",
+      "You can't auction a man! I checked!",
+      "I've been here since March. That's squatter's rights. Or storage rights.",
+      "I'm not contents. I'm a resident.",
+      "He wants my unit? Let him find his own unit!",
+      "The door locks from the inside. Well, I made it lock from the inside.",
+      "Thirteen is a lucky number. For me. Not for him.",
+      "I paid in cash for six months. That's a lease, basically.",
+      "You're standing in my hallway, officer. Wipe your feet."
+    ],
+    "stall": [
+      "Let me pack. I've got a lot of boxes. I live in a box of boxes.",
+      "One minute. I need to unplug the lamp. It's on an extension cord from twelve.",
+      "Hold on, I'm finding my shoes. They're in storage."
+    ],
+    "reach": [
+      "Hold on, my rent book. I write down what I would have paid.",
+      "Let me get my phone. It's charging off unit twelve.",
+      "Wait, my lamp! I'm taking the lamp!"
+    ],
+    "recording": [
+      "Film it! Film the man stealing my home for forty dollars!",
+      "Yeah, record it. Get the rug. It ties the room together.",
+      "Make sure you get the number on the door. Thirteen. My address."
+    ],
+    "gunOut": [
+      "Whoa! It's a storage unit, not a bank!",
+      "Okay! Okay! You can have the lamp!",
+      "I'm coming out! Don't shoot the rug!"
+    ],
+    "refuse": [
+      "You're not searching my house. Get a warrant. Or a key.",
+      "No. That bag is my closet.",
+      "I don't consent. This is a private unit. Mostly private."
+    ],
+    "yelled": [
+      "Don't shout! The walls are corrugated!",
+      "Okay! Okay! Indoor voice! It echoes in here!",
+      "Shouting at a man in his own unit. Classy."
+    ],
+    "calmOk": [
+      "Okay. Okay. I knew this day would come. It's a storage unit.",
+      "Alright. I'll come out. Can I keep the lamp?",
+      "Fine. You're right. I need a window. I miss windows."
+    ],
+    "calmMeh": [
+      "I'm calm. I live in a metal box. I'm always calm.",
+      "Whatever. I've been evicted from nicer places. Not many.",
+      "I'm calm. It's very peaceful here. Usually."
+    ],
+    "explainOk": [
+      "A window. Huh. I haven't seen one since March.",
+      "Okay. Fair. It is technically for storing things. Not people.",
+      "Alright. Somewhere with a window. I could do a window."
+    ],
+    "explainNo": [
+      "I am the thing being stored!",
+      "There's no rule against living in a unit! There's a sign, but no rule!",
+      "He bought the contents! I'm the contents! You can't sell contents!",
+      "I'm not leaving my rug!",
+      "Where's my forty dollars then?"
+    ]
+  },
+  "story": {
+    "vars": {
+      "first": ["Lonnie", "Gus", "Wendell", "Burt", "Mickey", "Rudy", "Floyd", "Norm"],
+      "last": ["Shanks", "Purdy", "Klump", "Weems", "Gorski", "Pettit", "Higbee", "Lasko"],
+      "alias": ["the tenant", "Mister Thirteen", "the contents"],
+      "since": [
+        "March. Every night since March",
+        "about six months. It flew by",
+        "since my divorce. She got the house. I got the key to this"
+      ]
+    },
+    "facts": [
+      {
+        "id": "since",
+        "label": "Living here",
+        "truth": "{since}",
+        "lie": ["just tonight. I fell asleep"],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.3,
+          "flee": 0.7
+        },
+        "evidence": {
+          "witness": "the night manager says he's been in unit 13 since March",
+          "search": "a rent book with entries going back to March"
+        },
+        "callout": "The manager says you've been here since March.",
+        "confess": ["Okay. {truth}.", "{truth}. It's very convenient for the bus."]
+      },
+      {
+        "id": "power",
+        "label": "The power",
+        "truth": "an extension cord from unit twelve. Twelve doesn't know",
+        "lie": ["a battery. A big battery"],
+        "lieOdds": {
+          "fight": 0.7,
+          "comply": 0.4,
+          "flee": 0.8
+        },
+        "evidence": {
+          "near": "An orange extension cord runs under the wall into unit twelve"
+        },
+        "callout": "There's a cord running under the wall into twelve.",
+        "confess": ["Fine. {truth}.", "{truth}. I'll pay twelve back. In lamp light."]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": ["{alias}"],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.25,
+          "flee": 0.7
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "a license in his wallet says {first} {last}"
+        },
+        "callout": "Your license says {truth}.",
+        "confess": ["Fine. {truth}.", "...{truth}. Unit 13."]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "since",
+        "label": "How long?",
+        "text": "How long have you been living in here?",
+        "fact": "since",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. Tops."],
+        "opens": ["power"]
+      },
+      {
+        "id": "power",
+        "label": "The lamp?",
+        "text": "Where's the power for that lamp coming from?",
+        "fact": "power",
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. Very big."]
+      },
+      {
+        "id": "why",
+        "label": "Why here?",
+        "text": "Why are you living in a storage unit?",
+        "truth": [
+          "Rent in this town is insane. Storage isn't.",
+          "It's dry, it locks, and nobody visits. Until today.",
+          "My stuff was in here. I missed it. So I moved in with it."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "Here. It's in my rent book.",
+          "Yeah. It's in the box marked ID.",
+          "Here. The address on it is a different unit. I moved up."
+        ],
+        "lie": [
+          "It's in a box. Somewhere. In here.",
+          "Not on me. It's in storage.",
+          "I don't need ID. I'm a resident."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": ["{claim}.", "It's {claim}."],
+        "lie": ["{claim}.", "Uh... {claim}."]
+      }
+    ],
+    "witnesses": {
+      "clerk": [
+        "Forty dollars, contents unknown. The contents told me to knock next time.",
+        "He's been there since March, the manager says. With a lamp."
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 11:50 p.m., an officer responded to U-Hide-It Self Storage, where a man who had bought unit 13 at auction found it already occupied. The following video was captured by the officer's body-worn camera. U-Hide-It has since added the words 'no people' to its auction listings."
+}
