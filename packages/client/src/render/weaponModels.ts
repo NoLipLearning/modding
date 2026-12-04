@@ -1,6 +1,14 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import {
+  HAND_SHAPES,
+  handGeometry,
+  handMaterial,
+  paintHand,
+  type HandLook,
+  type HandShape,
+} from './handSculpt';
 import { toon, toonUnique } from './style';
 
 /**
@@ -123,7 +131,7 @@ function mats() {
     steel: t(0x7b8291),
     glove: t(0x9a7448),
     knuckle: t(0xc29a62),
-    cuff: t(0x5a6cb0),
+    cuff: t(0x27325e),
     sleeve: sleeveMat(),
     orange: t(0xd8481c),
     yellow: t(0xe0b810),
@@ -269,57 +277,117 @@ export function buildPepper(): { group: THREE.Group; muzzle: THREE.Vector3 } {
   return { group, muzzle: v(0, gs(0, 0.07, 0).y, gs(0, 0.07, 0).z - 0.06) };
 }
 
-/** Both gloved hands in the two-handed grip, built to fit the pistol and taser grips. */
-export function buildHands(): THREE.Group {
+export type Hands = {
+  group: THREE.Group;
+  /**
+   * Fits the hands to a tool (1 pistol, 2 taser, 3 pepper spray). `join` 0..1 is how far the left
+   * hand has come up to support the pistol.
+   */
+  pose(tool: number, join: number): void;
+  /** Skin and glove colours. */
+  setLook(look: HandLook): void;
+  triangles: number;
+};
+
+/** A rotation that takes hand space (x thumb side, y fingers, z palm) to these three directions. */
+const frame = (x: THREE.Vector3, y: THREE.Vector3, z: THREE.Vector3): THREE.Quaternion =>
+  new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
+const TILT = new THREE.Quaternion().setFromEuler(new THREE.Euler(GRIP.tilt, 0, 0));
+const euler = (x: number, y: number, z: number) =>
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
+
+type Place = { pos: THREE.Vector3; quat: THREE.Quaternion };
+/** Right hand on a grip: thumb side up, fingers forward, palm against the right of the grip. */
+const RIGHT_GRIP: Place = {
+  pos: gripSpace(0.0285, 0.003, 0.06),
+  quat: TILT.clone()
+    .multiply(frame(v(0, 1, 0), v(0, 0, -1), v(-1, 0, 0)))
+    .multiply(euler(0, 0, 0)),
+};
+/** Right hand round the spray can. */
+const RIGHT_CAN: Place = {
+  pos: gripSpace(0.041, -0.012, 0.075),
+  quat: TILT.clone().multiply(frame(v(0, 1, 0), v(0, 0, -1), v(-1, 0, 0))),
+};
+/** Left hand wrapped over the right hand's fingers, a little lower and canted forward. */
+const LEFT_JOINED: Place = {
+  pos: gripSpace(-0.05, -0.012, 0.05),
+  quat: TILT.clone()
+    .multiply(frame(v(0, -1, 0), v(0, 0, -1), v(1, 0, 0)))
+    .multiply(euler(-0.28, 0, 0)),
+};
+/** Where the left hand waits, below and left of the view, before it comes up. */
+const LEFT_AWAY: Place = {
+  pos: v(-0.2, -0.26, 0.16),
+  quat: LEFT_JOINED.quat.clone().multiply(euler(0.5, 0.5, 0.3)),
+};
+
+/** Where each hand sits on each tool, in the tool's own space (for tests). */
+export const HAND_PLACES = { rightGrip: RIGHT_GRIP, rightCan: RIGHT_CAN, leftJoined: LEFT_JOINED };
+
+/** The officer's hands, sculpted, in the grips the three tools need. */
+export function buildHands(): Hands {
   const M = mats();
   const group = new THREE.Group();
-  const b = new Bag();
-  const gs = gripSpace;
-  const tilt = GRIP.tilt;
-  const gl = M.glove;
-  for (const side of [1, -1]) {
-    // Back of the hand along the side of the grip, heel behind it.
-    const palm = gs(side * 0.026, -0.004, 0.012);
-    b.box(0.02, 0.086, 0.066, gl, palm.x, palm.y, palm.z, tilt, 0, 0, 0.008);
-    const heel = gs(side * 0.016, -0.03, 0.043);
-    b.box(0.034, 0.05, 0.026, gl, heel.x, heel.y, heel.z, tilt, 0, 0, 0.008);
-    // Knuckles along the top edge of the back of the hand.
-    for (let i = 0; i < 3; i++) {
-      const k = gs(side * (0.028 + (side > 0 ? 0 : 0)), 0.034 - i * 0.022, -0.02);
-      b.add(new THREE.IcosahedronGeometry(0.0115, 0), M.knuckle, k.x, k.y, k.z);
-    }
-    // Tactical-glove back panel and a velcro strap at the wrist, in a lighter grey so the hand has structure.
-    const panel = gs(side * 0.0375, 0.0, 0.01);
-    b.box(0.005, 0.05, 0.036, M.knuckle, panel.x, panel.y, panel.z, tilt, 0, 0, 0.002);
-    const strap = gs(side * 0.016, -0.052, 0.046);
-    b.box(0.037, 0.012, 0.03, M.knuckle, strap.x, strap.y, strap.z, tilt, 0, 0, 0.002);
-    // Wrist cuff and a navy sleeve running back out of frame toward the shoulder.
-    const w = gs(side * 0.03, -0.062, 0.062);
-    const cuffEnd = w.clone().add(v(side * 0.012, -0.012, 0.028));
-    b.limb(M.cuff, w, cuffEnd, 0.034);
-    const elbow = cuffEnd.clone().add(v(side * 0.1, -0.1, 0.3));
-    b.limb(M.sleeve, cuffEnd, elbow, 0.039);
-  }
-  // Right hand: three fingers wrap the front strap (L-shaped: forward past the grip, then across).
-  for (let i = 0; i < 3; i++) {
-    const y = 0.02 - i * 0.019;
-    const a = gs(0.026, y, -0.015);
-    const m = gs(0.026, y, -0.036);
-    const t = gs(-0.01, y, -0.04);
-    b.limb(M.glove, a, m, 0.0085);
-    b.limb(M.glove, m, t, 0.0085);
-  }
-  // Right index rests along the frame, outside the trigger guard.
-  b.limb(M.glove, gs(0.026, 0.044, -0.012), v(0.023, 0.0, -0.075), 0.0085);
-  // Support hand: fingers lie over the front of the right hand's, the thumbs point down the frame.
-  for (let i = 0; i < 4; i++) {
-    const y = 0.036 - i * 0.017;
-    b.limb(M.glove, gs(-0.026, y, -0.012), gs(-0.026, y, -0.044), 0.0082);
-    b.limb(M.glove, gs(-0.026, y, -0.044), gs(0.012, y, -0.05), 0.0082);
-  }
-  b.limb(M.glove, gs(0.02, 0.04, 0.045), v(0.0165, 0.012, -0.045), 0.0105); // right thumb along the frame
-  b.limb(M.glove, gs(-0.02, 0.025, 0.04), v(-0.0185, 0.0, -0.035), 0.0108); // left thumb
-  return b.build(group);
+  const mat = handMaterial();
+  let triangles = 0;
+  const hand = (shape: HandShape, left: boolean): THREE.Mesh => {
+    const mesh = new THREE.Mesh(handGeometry(shape, left), mat);
+    mesh.frustumCulled = false;
+    triangles += mesh.geometry.index!.count / 3;
+    return mesh;
+  };
+  /** A cuff and a sleeve running back from the wrist toward the elbow. */
+  const arm = (): THREE.Group => {
+    const g = new THREE.Group();
+    new Bag()
+      .limb(M.cuff, v(0, -0.024, 0), v(0, -0.058, 0), 0.033)
+      .limb(M.sleeve, v(0, -0.058, 0), v(0, -0.4, 0), 0.038)
+      .build(g);
+    return g;
+  };
+  // The forearms run back, down and out of the bottom corners of the view, whatever the wrist does.
+  const DOWN = v(0, -1, 0);
+  const inv = new THREE.Quaternion();
+  const aimArm = (a: THREE.Group, handQuat: THREE.Quaternion, toElbow: THREE.Vector3): void => {
+    a.quaternion.setFromUnitVectors(DOWN, toElbow).premultiply(inv.copy(handQuat).invert());
+  };
+  const R_ELBOW = v(0.2, -0.24, 0.34).normalize();
+  const L_ELBOW = v(-0.24, -0.22, 0.34).normalize();
+  const right = new THREE.Group();
+  const grip = hand(HAND_SHAPES.gripRight, false);
+  const can = hand(HAND_SHAPES.can, false);
+  const rArm = arm();
+  right.add(grip, can, rArm);
+  const left = new THREE.Group();
+  const lArm = arm();
+  left.add(hand(HAND_SHAPES.supportLeft, true), lArm);
+  group.add(right, left);
+  const meshes = [grip, can, left.children[0] as THREE.Mesh];
+  return {
+    group,
+    pose(tool, join) {
+      const place = tool === 3 ? RIGHT_CAN : RIGHT_GRIP;
+      right.position.copy(place.pos);
+      right.quaternion.copy(place.quat);
+      grip.visible = tool !== 3;
+      can.visible = tool === 3;
+      // Only the pistol is held two-handed.
+      const j = tool === 1 ? Math.max(0, Math.min(1, join)) : 0;
+      left.visible = j > 0.02;
+      const e = j * j * (3 - 2 * j);
+      left.position.lerpVectors(LEFT_AWAY.pos, LEFT_JOINED.pos, e);
+      left.quaternion.slerpQuaternions(LEFT_AWAY.quat, LEFT_JOINED.quat, e);
+      aimArm(rArm, right.quaternion, R_ELBOW);
+      aimArm(lArm, left.quaternion, L_ELBOW);
+    },
+    setLook(look) {
+      for (const m of meshes) paintHand(m.geometry, look);
+    },
+    get triangles() {
+      return triangles;
+    },
+  };
 }
 
 /** The small pistol the sim's people carry (their right hand: grip hangs down, barrel forward). */

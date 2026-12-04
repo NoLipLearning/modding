@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createHandMotion, type HandPose } from './handMotion';
+import { HAND_SHAPES, handGeometry, handMaterial, paintHand, type HandLook } from './handSculpt';
 import { buildHands, buildPepper, buildPistol, buildTaser } from './weaponModels';
 
 export type ChestRig = {
@@ -21,6 +22,8 @@ export type ChestRig = {
   ): void;
   /** Which tool is on screen and how far up it is (0 = at the belt, 1 = in the hand). */
   hand(): HandPose;
+  /** Skin and glove colours of the officer's hands. */
+  setHandLook(look: HandLook): void;
   /** Bodycam-off sequence: gun lowers, the gloved left hand reaches for the camera. Call after `set`. */
   camOff(lower: number, reach: number, press: number): void;
   muzzleWorld(): THREE.Vector3;
@@ -40,35 +43,24 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   const pistol = pistolParts.group;
   const taser = taserParts.group;
   const hands = buildHands();
-  vm.add(pistol, taser, pepperParts.group, hands);
+  vm.add(pistol, taser, pepperParts.group, hands.group);
   vm.scale.setScalar(VM_SCALE);
-  const box = (
-    g: THREE.Group,
-    w: number,
-    h: number,
-    d: number,
-    m: THREE.Material,
-    x: number,
-    y: number,
-    z: number,
-  ) => {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
-    b.position.set(x, y, z);
-    g.add(b);
-    return b;
-  };
-  // The left hand that reaches up to the camera's button, shown only while the bodycam is switched off.
+  // The left hand that reaches up to the camera's button, shown only while the bodycam is switched off:
+  // fingers forward, palm down.
   const hand = new THREE.Group();
   hand.visible = false;
-  hand.scale.setScalar(0.65);
   camera.add(hand);
-  // Unlit, so the car's red and blue strobes can't tint the hand.
-  const sleeve = new THREE.MeshBasicMaterial({ color: 0x0c1226 });
-  const handGlove = new THREE.MeshBasicMaterial({ color: 0x050506 });
-  box(hand, 0.06, 0.045, 0.06, sleeve, 0, 0, 0.045); // navy cuff behind the palm
-  box(hand, 0.075, 0.03, 0.09, handGlove, 0, 0.0, -0.02); // palm
-  for (let i = 0; i < 4; i++) box(hand, 0.016, 0.018, 0.075, handGlove, -0.027 + i * 0.018, 0.0, -0.1);
-  box(hand, 0.022, 0.02, 0.06, handGlove, 0.045, 0.0, -0.05).rotation.y = -0.5; // thumb
+  const offHand = new THREE.Mesh(handGeometry(HAND_SHAPES.open, true), handMaterial());
+  offHand.frustumCulled = false;
+  offHand.quaternion.setFromRotationMatrix(
+    new THREE.Matrix4().makeBasis(
+      new THREE.Vector3(-1, 0, 0),
+      new THREE.Vector3(0, 0, -1),
+      new THREE.Vector3(0, -1, 0),
+    ),
+  );
+  offHand.position.set(0, 0, 0.03);
+  hand.add(offHand);
 
   // A softer falloff than physical (decay 1.25, not 2): far things stay lit as before, but a wall or
   // a person a step away no longer turns pure white.
@@ -106,6 +98,10 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
 
   return {
     hand: () => motion.pose(),
+    setHandLook(look) {
+      hands.setLook(look);
+      paintHand(offHand.geometry, look);
+    },
     set(want, a, recoil, bx, by, flashlight, reload = 0, dt) {
       // A shot fired mid-draw finishes the draw: the flash must leave from the muzzle.
       const pose = dt === undefined || recoil > 0.3 ? motion.snap(want) : motion.update(want, dt);
@@ -148,6 +144,8 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
         vm.rotation.y += b[4] * away;
         vm.rotation.z += b[5] * away;
       }
+      // The left hand comes up to support the pistol as it is aimed, and lets go to reload.
+      hands.pose(weapon, a * (1 - rl));
       vm.updateMatrix();
       // The flashlight is the pistol's weapon light while the pistol is up (otherwise the chest mount).
       // Mostly camera-forward so it still lights the scene at low ready.

@@ -79,6 +79,7 @@ import { bindCareer } from './ui/career';
 import { bindCases, boardNote, caseOpen } from './ui/cases';
 import type { XpShown } from './ui/xp';
 import { setLivery } from './render/car';
+import type { HandLook } from './render/handSculpt';
 import { setSleeveColor } from './render/weaponModels';
 import { setRankNow, uniformOf, wearable } from './cosmetics';
 import { caseEnding, endingsText, headlineFor, isFinished, rankIndex, stampCase, xpProgress } from '@ci/sim';
@@ -1088,6 +1089,10 @@ export function createApp(screen: HTMLCanvasElement) {
       sculptStats: () => sculptStats(),
       /** Test only: which tool is on screen and how far up it is, and which models are showing. */
       hand: () => play.chest.hand(),
+      /** Test only: recolours the first-person hands. */
+      handLook: (look: HandLook) => play.chest.setHandLook(look),
+      /** Test only: holds up the empty left hand that switches the bodycam off (0 = away, 1 = at the lens). */
+      offHand: (reach: number) => play.chest.camOff(0, reach, 0),
       /** Test only: where shots leave from (the officer's eye). */
       officerEye: () => (play.world ? officerEye(play.world) : null),
       /** Test only: the middle of each of the main suspect's hit capsules, in `HIT_PARTS` order. */

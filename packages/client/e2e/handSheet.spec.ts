@@ -198,6 +198,57 @@ test.describe('hand sheets', () => {
     expect(errors).toEqual([]);
   });
 
+  test('pictures: the five grips, and three looks', async ({ page, browser, errors }) => {
+    test.setTimeout(600_000);
+    await openGame(page);
+    await street(page);
+    type Extra = {
+      handLook(l: { skin: number; glove: number; guard: number }): void;
+      offHand(r: number): void;
+    };
+    const hold = (tool: number, aim: boolean) =>
+      page.evaluate(
+        ([tool, aim]) => {
+          window.__ci.input({ yaw: 0, pitch: 0, weapon: tool as 0 | 1 | 2 | 3, aim });
+          window.__ci.advance(1 / 30);
+          window.__ci.input({ yaw: 0, pitch: 0, aim });
+          window.__ci.advance(0.6);
+        },
+        [tool, aim] as const,
+      );
+    const tiles: { src: string; label: string }[] = [];
+    for (const [tool, aim, label] of [
+      [1, true, 'pistol, two hands (aimed)'],
+      [1, false, 'pistol, one hand (drawn)'],
+      [2, true, 'taser'],
+      [3, true, 'pepper spray'],
+    ] as const) {
+      await hold(tool, aim);
+      await settled(page, tool);
+      await page.waitForTimeout(400);
+      tiles.push({ src: await tile(page), label });
+    }
+    await hold(0, false);
+    await settled(page, 0);
+    await page.evaluate(() => (window.__ci as unknown as Extra).offHand(1));
+    await page.waitForTimeout(300);
+    tiles.push({ src: await tile(page), label: 'empty hand (reaching for the bodycam)' });
+    await page.evaluate(() => (window.__ci as unknown as Extra).offHand(0));
+    await hold(1, true);
+    await settled(page, 1);
+    for (const [label, look] of [
+      ['look 1: light skin, black gloves', { skin: 0xe0b896, glove: 0x1d2027, guard: 0x474d5c }],
+      ['look 2: dark skin, black gloves', { skin: 0x6e4630, glove: 0x1d2027, guard: 0x474d5c }],
+      ['look 3: mid skin, tan gloves', { skin: 0x9a6a4a, glove: 0x8a6a42, guard: 0xb89460 }],
+    ] as const) {
+      await page.evaluate((look) => (window.__ci as unknown as Extra).handLook(look), look);
+      await page.waitForTimeout(300);
+      tiles.push({ src: await tile(page), label });
+    }
+    await saveSheet(browser, `${OUT}/grips.png`, 'Grips and looks (night, flashlight)', 4, tiles);
+    expect(errors).toEqual([]);
+  });
+
   test('numbers: what the tool in hand costs on Low', async ({ page, errors }) => {
     test.setTimeout(600_000);
     await openGame(page);
