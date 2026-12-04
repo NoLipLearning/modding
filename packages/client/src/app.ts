@@ -13,6 +13,7 @@ import {
   spawnAmbient,
   driverSkeleton,
   hitVolumes,
+  officerEye,
   toRecording,
   type ModId,
   type Recording,
@@ -1076,6 +1077,8 @@ export function createApp(screen: HTMLCanvasElement) {
       shift: () => play.shift ?? lastShift,
       /** Test only: what carving wounds has cost so far, and how many pristine body parts are cached. */
       sculptStats: () => sculptStats(),
+      /** Test only: where shots leave from (the officer's eye). */
+      officerEye: () => (play.world ? officerEye(play.world) : null),
       /** Test only: the middle of each of the main suspect's hit capsules, in `HIT_PARTS` order. */
       driverHitParts: () => {
         const w = play.world;
