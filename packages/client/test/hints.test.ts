@@ -52,6 +52,27 @@ describe('key hints', () => {
     expect(hintsNow(w, false)).not.toContain('reload');
   });
 
+  test('the new hints show only when they apply', () => {
+    const w = world();
+    run(w, 300);
+    expect(hintsNow(w, false)).not.toContain('crouch');
+    w.events.push({ t: w.t, type: 'shot', by: 'driver' } as never);
+    expect(hintsNow(w, false)).toContain('crouch');
+    w.officer.crouch = true;
+    expect(hintsNow(w, false)).not.toContain('crouch');
+    w.driver.state = 'flee';
+    w.driver.pos = { x: w.officer.pos.x + 10, y: 0, z: w.officer.pos.z };
+    expect(hintsNow(w, false)).toContain('sprint');
+    // Cuffed and close: pat down first, then Code 4.
+    w.driver.state = 'cuffed';
+    w.driver.pos = { x: w.officer.pos.x + 1, y: 0, z: w.officer.pos.z };
+    expect(hintsNow(w, false)).toContain('search');
+    expect(hintsNow(w, false)).not.toContain('codeFour');
+    w.events.push({ t: w.t, type: 'search', found: null } as never);
+    expect(hintsNow(w, false)).not.toContain('search');
+    expect(hintsNow(w, false)).toContain('codeFour');
+  });
+
   test('shows after it has held a moment, with the real key, and not when switched off or busy', () => {
     const w = world();
     run(w, 120);

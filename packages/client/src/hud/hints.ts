@@ -1,10 +1,11 @@
-import { someoneInView, type World } from '@ci/sim';
+import { canClear, seatOf, someoneInView, type World } from '@ci/sim';
 import { shownClock } from '../render/timeOfDay';
-import { keyLabel, type KeyMap } from '../keys';
+import { keyLabel, type Action, type KeyMap } from '../keys';
 import { W, H } from '../render/renderer';
 import { drawPrompt } from './prompt';
 
-export type HintId = 'talk' | 'light' | 'reload' | 'notes';
+export type HintId =
+  'talk' | 'light' | 'reload' | 'notes' | 'lights' | 'crouch' | 'sprint' | 'search' | 'codeFour';
 export type Hint = { id: HintId; key: string; text: string };
 
 /** A hint retires once its action has been used this many times (saved with the player). */
@@ -39,14 +40,28 @@ export function isDark(w: World): boolean {
 /** Which hints would apply right now, most useful first. Pure: no timing, no memory. */
 export function hintsNow(w: World, notesOpen: boolean): HintId[] {
   const o = w.officer;
-  if (!o.alive || w.mission.ended || w.opts.patrol) return [];
+  if (!o.alive || w.mission.ended) return [];
+  // On patrol: lights while driving with them off. (Get in and get out are on the use bar.)
+  if (w.opts.patrol) {
+    const seat = seatOf(w, 0);
+    return seat?.seat === 0 && seat.car.speed > 4 && !seat.car.lights ? ['lights'] : [];
+  }
   const out: HintId[] = [];
+  const d = w.driver;
+  const near = Math.hypot(d.pos.x - o.pos.x, d.pos.z - o.pos.z);
+  // Being shot at: get low.
+  const shotAt = w.events.some((e) => e.type === 'shot' && e.by === 'driver' && w.t - e.t < 3);
+  if (shotAt && !o.crouch) out.push('crouch');
+  if (d.state === 'flee' && near > 4) out.push('sprint');
   const emptyGun = o.weapon === 1 && o.ammo === 0 && o.mags > 0;
   const emptyTaser = o.weapon === 2 && o.taser === 0 && o.taserSpares > 0;
   if ((emptyGun || emptyTaser) && w.t >= o.reloadUntil) out.push('reload');
+  // Cuffed is not checked: pat him down, then call Code 4.
+  const searched = w.events.some((e) => e.type === 'search');
+  if (d.state === 'cuffed' && !searched && near < 3) out.push('search');
+  if (canClear(w) && (d.state === 'cuffed' ? searched : w.t > 20) && w.t > 8) out.push('codeFour');
   if (!o.fl && isDark(w) && w.t > 3) out.push('light');
-  if (someoneInView(w) && Math.hypot(w.driver.pos.x - o.pos.x, w.driver.pos.z - o.pos.z) < 12)
-    out.push('talk');
+  if (someoneInView(w) && near < 12) out.push('talk');
   if (!notesOpen && w.events.some((e) => e.type === 'note')) out.push('notes');
   return out;
 }
@@ -56,12 +71,22 @@ const TEXT: Record<HintId, string> = {
   light: 'Flashlight',
   reload: 'Reload',
   notes: 'Notebook',
+  lights: 'Lights (hold: siren)',
+  crouch: 'Get down',
+  sprint: 'Sprint after him',
+  search: 'Hold: Pat down',
+  codeFour: 'Code 4, call done',
 };
-const KEY_OF: Record<HintId, 'talk' | 'light' | 'reload' | 'notes'> = {
+const KEY_OF: Record<HintId, Action> = {
   talk: 'talk',
   light: 'light',
   reload: 'reload',
   notes: 'notes',
+  lights: 'light',
+  crouch: 'crouch',
+  sprint: 'sprint',
+  search: 'talk',
+  codeFour: 'codeFour',
 };
 
 /**
@@ -73,6 +98,8 @@ export function createHints(store: HintStore) {
   let seen = 0;
   let wasLight = true;
   let wasNotes = false;
+  let wasCrouch = false;
+  let wasLights = false;
   const holding = new Map<HintId, number>();
   const shown = new Map<HintId, number>();
 
@@ -93,12 +120,20 @@ export function createHints(store: HintStore) {
       for (; seen < w.events.length; seen++) {
         const e = w.events[seen]!;
         if ((e.oi ?? 0) !== 0) continue;
+        if (e.type === 'search') store.use('search');
         if (e.type === 'cmd' || e.type === 'ask') store.use('talk');
         else if (e.type === 'reload') store.use('reload');
+        else if (e.type === 'end' && e.reason === 'cleared') store.use('codeFour');
       }
       if (w.officer.fl && !wasLight) store.use('light');
       wasLight = w.officer.fl;
       if (ctx.notesOpen && !wasNotes) store.use('notes');
+      if (w.officer.crouch && !wasCrouch) store.use('crouch');
+      wasCrouch = w.officer.crouch;
+      const lights = !!seatOf(w, 0)?.car.lights;
+      if (lights && !wasLights) store.use('lights');
+      wasLights = lights;
+      if (Math.hypot(w.officer.vel.x, w.officer.vel.z) > 5) store.use('sprint');
       wasNotes = ctx.notesOpen;
 
       if (!store.enabled() || ctx.busy) {
