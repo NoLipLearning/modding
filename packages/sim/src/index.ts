@@ -109,6 +109,7 @@ export {
   pendingCall,
   OFFER_FOR,
   FIRST_SHIFT_LENGTH,
+  FIRST_SHIFT_LINE,
   SHIFT_LENGTH,
   EN_ROUTE_FOR,
   ARRIVE_RADIUS,
@@ -119,6 +120,7 @@ export {
   type ShiftOpts,
 } from './shift';
 export { rideAlongStep, SKIP_HOLD } from './rideAlong';
+export { DOZER_LINES, FIRST_SHIFT_NEAR } from './firstShift';
 export { addShiftOfficer, restoreShift, shiftHash, shiftSnapshot, type ShiftSnapshot } from './shiftSnapshot';
 export {
   DOORS as CAR_DOORS,

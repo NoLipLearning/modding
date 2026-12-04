@@ -18,22 +18,27 @@ import { drawPrompt, parsePrompt } from './prompt';
 import { fs } from './scale';
 import { DEFAULT_KEYS, keyLabel, type Action, type KeyMap } from '../keys';
 
-/** The in-game help list, with the player's own keys. */
-function helpLines(k: KeyMap): string[] {
+/**
+ * The in-game help list, with the player's own keys, in two groups: the eight things a new player
+ * needs, then everything else (plan W4).
+ */
+export function helpLines(k: KeyMap): string[] {
   const L = (a: Action) => keyLabel(k[a]);
   return [
-    `MOVE  ${L('forward')} ${L('left')} ${L('back')} ${L('right')} · ${L('sprint')} sprint · ${L('crouch')} crouch · ${L('leanLeft')} / ${L('leanRight')} lean`,
-    `       ${L('peek')} peek door · ${L('kick')} kick door · Arrow keys look`,
-    'WEAPON  Left mouse fire · Right mouse draw and raise',
-    `       ${L('reload')} reload · 1 pistol · 2 taser · 3 holster · 4 pepper`,
-    `       Hold ${L('gear')} gear wheel · ${L('light')} flashlight`,
-    `TALK  Tap ${L('talk')} say the line under your sights`,
-    `       Scroll pick another · Hold ${L('talk')} full wheel (1-8)`,
-    `       ${L('notes')} notebook: what they said vs what you found`,
-    `RADIO  ${L('answer')} answer dispatch · ${L('codeFour')} "Code 4" when the scene is clear`,
-    '       Space skip a dispatch radio line',
-    `USE  ${L('use')} doors, car door, take down, render aid`,
-    `       Hold ${L('use')} to cuff · Tab show or hide this list · Esc pause`,
+    'YOU NEED THESE',
+    `  ${L('forward')} ${L('left')} ${L('back')} ${L('right')}  move · mouse to look`,
+    `  ${L('use')}  doors, get in and out of the car · hold ${L('use')} to cuff`,
+    `  ${L('talk')}  talk · hold ${L('talk')} for the full list`,
+    `  ${L('answer')}  answer the radio`,
+    `  ${L('light')}  flashlight · in the car: lights, hold for siren`,
+    `  Left mouse  fire · Right mouse  draw and raise`,
+    `  ${L('codeFour')}  Code 4, the call is done`,
+    `  Esc  pause · Tab  show or hide this list`,
+    'LATER',
+    `  ${L('sprint')} sprint · ${L('crouch')} crouch · ${L('leanLeft')} / ${L('leanRight')} lean · ${L('peek')} peek door · ${L('kick')} kick door`,
+    `  ${L('reload')} reload · 1 pistol · 2 taser · 3 holster · 4 pepper · hold ${L('gear')} gear wheel`,
+    `  ${L('notes')} notebook: what they said vs what you found · scroll to pick another line`,
+    '  Space skip a radio line',
   ];
 }
 
@@ -132,12 +137,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (o.hp < 100 && o.alive) txt(ctx, 'INJURED', 34, H - 34 - fs(24), 16, '#ff8a84');
   if (s.showHelp && !wheelOpen) {
     const base = helpLines(k);
-    const help = s.shift
-      ? [
-          ...base,
-          `${keyLabel(k.answer)} answer the radio · ${keyLabel(k.use)} car door · ${keyLabel(k.light)} light bar, hold for siren`,
-        ]
-      : base;
+    const help = base;
     // Below the dispatch strip while a radio line is up, so neither covers the other.
     const radioUp = s.captions.some((c) => c.who === 'DISPATCH' && c.until > w.t);
     const top = radioUp ? 150 : 24;
@@ -147,7 +147,20 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
     const lh = fs(24);
     ctx.fillStyle = 'rgba(0,0,0,.72)';
     ctx.fillRect(24, top, boxW, help.length * lh + 18);
-    help.forEach((l, i) => txt(ctx, l, 36, top + fs(24) + i * lh, 16, '#f2f2f2', 'left', font, '500'));
+    help.forEach((l, i) => {
+      const head = !l.startsWith(' ');
+      txt(
+        ctx,
+        l,
+        36,
+        top + fs(24) + i * lh,
+        16,
+        head ? '#ffd34d' : '#f2f2f2',
+        'left',
+        font,
+        head ? '700' : '500',
+      );
+    });
   } else if (!wheelOpen && !s.paused) {
     drawPrompt(ctx, [{ key: 'Tab', text: 'Controls' }], 24, 44, { size: 16, align: 'left' });
   }

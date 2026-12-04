@@ -29,6 +29,7 @@ import {
 } from './modifiers';
 import { banterLine } from './banter';
 import { rideAlongTick } from './rideAlong';
+import { dozerTick, firstShiftOptions } from './firstShift';
 import { PERSONALITIES } from './driver/personality';
 import { DT, type DriverMode, type Officer, type PlayerInput, type TwistMode, type World } from './types';
 
@@ -140,6 +141,8 @@ export type Shift = {
   endReason: string;
   /** Ride-along: seconds the skip key has been held. */
   skipHeld?: number;
+  /** First shift: the moments Sgt. Dozer has already spoken to. */
+  dozer?: string[];
 };
 
 /** Seconds dispatch waits for an answer before giving the call to another unit. */
@@ -255,6 +258,7 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   shift.tick += 1;
   const tutorial = !!shift.opts.tutorial;
   if (tutorial) inputs = rideAlongTick(shift, inputs);
+  dozerTick(shift, (text) => say(shift, 'sergeant', text));
   if (shift.call) {
     stepAll(shift.call, inputs);
     if (isFinished(shift.call)) closeCall(shift);
@@ -342,10 +346,17 @@ function offerCall(shift: Shift): void {
   for (const inc of shift.opts.incidents)
     if (runsAt(inc.when, shift.time))
       for (const s of matchingSites(shift.level, inc)) options.push({ inc, siteId: s.id });
-  // A first shift opens with the easy traffic stop (when the shift has one).
+  // A first shift's calls are picked: the easy traffic stop, then one new thing each, close by.
   const opening = !!shift.opts.firstShift && !shift.calls.length;
-  if (opening && options.some((o) => o.inc.id === FIRST_SHIFT_INCIDENT))
-    options = options.filter((o) => o.inc.id === FIRST_SHIFT_INCIDENT);
+  if (shift.opts.firstShift) {
+    const o = shift.patrol.officers[0]!.pos;
+    const dist = options.map((x) => {
+      const site = shift.level.sites!.find((s) => s.id === x.siteId)!;
+      const p = site.points?.playerStart ?? shift.level.points.playerStart;
+      return { ...x, d: Math.hypot(p.x - o.x, p.z - o.z) };
+    });
+    options = firstShiftOptions(shift, dist).map(({ inc, siteId }) => ({ inc, siteId }));
+  }
   // Don't send the same place twice in a row.
   const last = shift.calls.at(-1)?.siteId;
   const fresh = options.filter((o) => o.siteId !== last);
