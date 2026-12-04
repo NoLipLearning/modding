@@ -35,7 +35,18 @@
       "label": "Gamer"
     }
   },
-  "twists": [],
+  "twists": [
+    {
+      "id": "boltPatdown",
+      "odds": 0.3,
+      "intents": ["comply"]
+    },
+    {
+      "id": "pullAway",
+      "odds": 0.25,
+      "intents": ["comply"]
+    }
+  ],
   "dispatch": [
     {
       "at": 1.2,

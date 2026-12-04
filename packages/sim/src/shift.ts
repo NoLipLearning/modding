@@ -540,7 +540,8 @@ function carry(from: Officer, to: Officer): void {
   to.crouch = from.crouch;
   to.hp = from.hp;
   to.alive = from.alive;
-  to.weapon = from.weapon;
+  // A long gun goes back in the trunk at the end of every call (plan 08, L2).
+  to.weapon = from.weapon === 4 ? 0 : from.weapon;
   to.ammo = from.ammo;
   to.mags = from.mags;
   to.taser = from.taser;
@@ -581,7 +582,7 @@ function startCall(shift: Shift, c: ShiftCall): void {
     if (staged) to.pos = at;
   });
   if (!staged)
-    w.cars = unitCars(shift).map((car) => ({
+    w.cars = unitCars(shift).map(({ guns: _back, ...car }) => ({
       ...car,
       pos: { ...car.pos },
       seats: [...car.seats],
@@ -610,6 +611,8 @@ function closeCall(shift: Shift): void {
   // Anyone who went down is back for the next call (medical leave is short, and fully paid).
   for (const o of shift.patrol.officers) backOnDuty(o, 100);
   const traffic = shift.patrol.cars.filter((car) => car.ai);
+  // Long guns go back in the trunk at the end of every call (plan 08, L2).
+  for (const car of w.cars) delete car.guns;
   const ours = w.cars.filter((car) => car.id !== BACKUP_CAR && !car.ambulance);
   if (ours.length) shift.patrol.cars = [...ours, ...traffic];
   else {

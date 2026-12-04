@@ -28,7 +28,12 @@ import type { ModId } from './modifiers';
 export const TICK_HZ = 30;
 export const DT = 1 / TICK_HZ;
 
-export type Weapon = 0 | 1 | 2 | 3; // holstered, pistol, taser, pepper spray
+export type Weapon = 0 | 1 | 2 | 3 | 4; // holstered, pistol, taser, pepper spray, long gun (from the trunk)
+
+/** The long guns a patrol car carries in its trunk (see `longGuns.ts`). */
+export type LongGunId = 'beanbag' | 'shotgun' | 'rifle';
+/** One long gun and the rounds left in it and spare. */
+export type LongGun = { id: LongGunId; mag: number; spare: number };
 
 export type PlayerInput = {
   move: { x: number; z: number };
@@ -63,6 +68,8 @@ export type PlayerInput = {
   notes?: boolean;
   /** Held: skip the ride-along's current step (it does the step for you). Solo ride-along only. */
   skipStep?: boolean;
+  /** At a patrol car's trunk: take this long gun (yours goes back first), or put yours back. */
+  trunkGun?: LongGunId | 'return';
 };
 
 export type DriverMode = 'random' | 'asHappened' | Intent;
@@ -173,12 +180,17 @@ export type Officer = {
   /** Set on the AI backup officer: what he's doing. No player drives him. */
   ai?: BackupBrain;
   /** Carrying a spike strip (see `spikes.ts`). */
-  strip?: boolean; /** On the ground and able to be got back up (see `officerDown.ts`): since when, until when, how far a partner has got, and the tick they last held on. */
+  strip?: boolean;
+  /** On the ground and able to be got back up (see `officerDown.ts`): since when, until when, how far a partner has got, and the tick they last held on. */
   down?: { at: number; until: number; prog: number; heldAt: number };
   /** Times got back up this call. */
   revived?: number;
   /** Their player has dropped out of a co-op game: they stand idle and cannot be hurt until the player is back. */
   away?: boolean;
+  /** A long gun from the trunk: in hand while `weapon` is 4, slung on the back otherwise. */
+  longGun?: LongGun;
+  /** A two-handed job refused while a long gun was in hand, and why (the HUD says so briefly). */
+  refused?: { t: number; why: string };
 };
 
 export type DriverState =
@@ -398,6 +410,8 @@ export type Frame = {
     seated?: boolean;
     /** On the ground, able to be got back up (the officer's `down`). */
     lying?: boolean;
+    /** The long gun carried (in hand when `weapon` is 4, slung otherwise). */
+    lg?: LongGunId;
   };
   /** Drivable cars, same order as `world.cars` (missing when there are none). */
   cars?: {
@@ -477,6 +491,8 @@ export type Vehicle = {
   strips?: number;
   /** World time an officer last opened the trunk (the lid stays up for TRUNK_OPEN_S). */
   trunkAt?: number;
+  /** Long guns still in a patrol car's trunk (missing means untouched: one of each). */
+  guns?: LongGun[];
   /**
    * Set on the pursuit's cars (see `pursuit.ts`): metres along the chase path. They are moved along
    * it by the pursuit, not by the car physics, and nobody can get in.

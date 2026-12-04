@@ -2,6 +2,11 @@ import {
   aidSecondsLeft,
   canAid,
   canClear,
+  gunsIn,
+  handsFull,
+  LONG_GUN_NAME,
+  nextTrunkGun,
+  trunkCar,
   useHint,
   someoneInView,
   visibleCues,
@@ -27,6 +32,22 @@ import { drawWaypoint, type Waypoint } from './waypoint';
 import { drawPrompt, parsePrompt } from './prompt';
 import { fs } from './scale';
 import { DEFAULT_KEYS, keyLabel, type Action, type KeyMap } from '../keys';
+import { longGunUnlocked } from '../cosmetics';
+
+/** At a patrol car's trunk: what the long-gun key would do now (take, swap or put back), if anything. */
+function longGunHint(w: World): string | null {
+  const o = w.officer;
+  const car = trunkCar(w, o);
+  if (!car) return null;
+  const next = nextTrunkGun(
+    o.longGun?.id,
+    gunsIn(car, w.equipment).map((g) => g.id),
+    longGunUnlocked,
+  );
+  if (!next) return null;
+  if (next === 'return') return `Put the ${LONG_GUN_NAME[o.longGun!.id]} back`;
+  return `${o.longGun ? 'Swap for' : 'Take'} the ${LONG_GUN_NAME[next]}`;
+}
 
 /**
  * The in-game help list, with the player's own keys, in two groups: the eight things a new player
@@ -117,7 +138,9 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   const add = (p: string) => (pr = pr ? `${pr}     ${p}` : p);
   const use = useHint(w);
   if (use) add(withKeys(use, k));
-  if (canAid(w)) {
+  const lg = longGunHint(w);
+  if (lg) add(`${keyLabel(k.longGun)}  ${lg}`);
+  if (canAid(w) && !handsFull(o)) {
     const left = Math.ceil(aidSecondsLeft(w.driver));
     add(`${keyLabel(k.use)}  Render aid${left > 0 ? ` (bleeding out: ${left} s)` : ''}`);
   }
@@ -185,6 +208,12 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   const ref = w.mission.refused;
   if (ref && w.t - ref.t < 3 && !w.mission.ended && o.alive)
     drawPrompt(ctx, [{ key: keyLabel(k.codeFour), text: ref.why }], W / 2, H / 2 + 120, { size: 18 });
+  // A two-handed job refused with a long gun in hand: say why, and which keys sling it.
+  const nope = o.refused;
+  if (nope && w.t - nope.t < 3 && o.alive)
+    drawPrompt(ctx, [{ key: '1 2 3', text: nope.why.replace(/ \(1, 2 or 3\)$/, '') }], W / 2, H / 2 + 150, {
+      size: 18,
+    });
   if (!wheelOpen && !s.showHelp && !w.opts.patrol && o.alive)
     drawNotebook(ctx, w, !!s.showNotes, keyLabel(k.notes));
   if (s.shift && !s.paused) drawShiftHud(ctx, s.shift, keyLabel(k.answer));

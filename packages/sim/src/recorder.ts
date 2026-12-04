@@ -66,6 +66,7 @@ function officerFrame(o: Officer): Frame['officer'] {
     lean: o.lean,
     ...(o.seated ? { seated: true } : {}),
     ...(o.down ? { lying: true } : {}),
+    ...(o.longGun ? { lg: o.longGun.id } : {}),
   };
 }
 

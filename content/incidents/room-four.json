@@ -31,7 +31,10 @@
       "look": { "top": 9055202 }
     }
   },
-  "twists": [{ "id": "grandson", "odds": 0.45, "intents": ["comply"] }],
+  "twists": [
+    { "id": "grandson", "odds": 0.45, "intents": ["comply"] },
+    { "id": "pullAway", "odds": 0.25, "intents": ["comply"] }
+  ],
   "dispatch": [
     {
       "at": 1.2,

@@ -10,6 +10,7 @@ import { startRagdoll } from './ragdoll/control';
 import { fireTwist, hasTwist } from './driver/twists';
 import { bump } from './driver/mood';
 import { carHint, reachableSeat, useCar } from './vehicle';
+import { handsFull, refuseTwoHands, slingFirst, trunkGun } from './longGuns';
 import { DT, type DriverState, type PlayerInput, type World } from './types';
 import { requestEms } from './ems';
 import { secretToUse, useSecret } from './secrets';
@@ -120,6 +121,8 @@ function useHintNow(w: World): string | null {
   if (w.officer.seated) return carHint(w);
   const up = reviveHint(w);
   if (up) return up;
+  // A long gun in hand takes both hands: say so instead of offering what can't be done.
+  if (handsFull(w.officer) && twoHandedJob(w)) return slingFirst(w.officer);
   if (canCuff(w) && w.driver.state === 'struggling')
     return w.officer.cuffProg > 0
       ? 'Pinning him… keep holding F'
@@ -156,7 +159,14 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     o.cuffProg = 0;
     return;
   }
-  if (pressed && canSecure(world)) {
+  if (input.trunkGun && o.alive) trunkGun(world, input.trunkGun);
+  // With a long gun in hand, the use key can't cuff, search, help or take anyone down.
+  const busy = handsFull(o) && twoHandedJob(world);
+  if (busy && (pressed || input.aid)) refuseTwoHands(world);
+  if (busy) {
+    o.cuffProg = 0;
+    o.autoCuff = false;
+  } else if (pressed && canSecure(world)) {
     world.groundGun.visible = false;
     world.events.push({ t: world.t, type: 'secured' });
     officerSay(world, 'Weapon secured.');
@@ -177,7 +187,7 @@ export function updateInteractions(world: World, input: PlayerInput): void {
     if (k >= 0 && kickDoor(world, k)) startleFromKick(world, k);
   }
   if (!canCuff(world)) o.autoCuff = false;
-  if ((input.interact || o.autoCuff) && canCuff(world)) {
+  if ((input.interact || o.autoCuff) && canCuff(world) && !busy) {
     // A suspect fighting on the ground takes longer to get the cuffs on.
     const cuffS = world.driver.state === 'struggling' ? 2.6 : world.driver.handsBehind ? 1.1 : 1.6;
     o.cuffProg += DT / cuffS;
@@ -196,7 +206,7 @@ export function updateInteractions(world: World, input: PlayerInput): void {
   } else {
     o.cuffProg = 0;
   }
-  if ((input.aid || (pressed && !canCuff(world))) && canAid(world)) {
+  if ((input.aid || (pressed && !canCuff(world))) && canAid(world) && !busy) {
     const left = Math.round(aidSecondsLeft(world.driver));
     world.driver.aided = true;
     world.driver.bleed *= AID_BLEED;
@@ -219,6 +229,11 @@ export function updateInteractions(world: World, input: PlayerInput): void {
   if (input.clear && canClear(world)) endMission(world, 2.4, 'cleared');
   else if (input.clear && !world.mission.ended && world.officer.alive)
     world.mission.refused = { t: world.t, why: clearRefusal(world) };
+}
+
+/** Something the use key would do right now that needs both hands. */
+function twoHandedJob(w: World): boolean {
+  return canCuff(w) || canSecure(w) || canTakedown(w) || canAid(w);
 }
 
 /** Why Code 4 can't be called yet, in plain words (plan W5: a call can always be ended). */

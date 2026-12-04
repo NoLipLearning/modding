@@ -151,6 +151,7 @@ describe('the incident video rebuilds the tools from the events', () => {
     pistolState: (e: boolean) => (empty = e),
     taserState: (s: typeof taser) => (taser = s),
     sprayState: (c: number) => (charges = c),
+    longGunLook: () => {},
     moving: () => undefined,
     settle: () => undefined,
     set: (...a: unknown[]) => set.push(a),

@@ -5843,6 +5843,7 @@
     "store",
     "gasStation"
    ],
+   "district": "downtown",
    "points": {
     "playerStart": {
      "x": 22,
@@ -5878,6 +5879,7 @@
     "store",
     "shoplift"
    ],
+   "district": "downtown",
    "points": {
     "playerStart": {
      "x": -9.5,
@@ -5923,6 +5925,7 @@
     "bar",
     "barfight"
    ],
+   "district": "downtown",
    "points": {
     "playerStart": {
      "x": -10.5,
@@ -5978,6 +5981,7 @@
     "alley",
     "prowler"
    ],
+   "district": "downtown",
    "points": {
     "playerStart": {
      "x": -38,
@@ -6156,6 +6160,7 @@
     "park",
     "crisis"
    ],
+   "district": "birchFlats",
    "points": {
     "playerStart": {
      "x": -28.5,
@@ -6191,6 +6196,7 @@
     "roadside",
     "slumped"
    ],
+   "district": "downtown",
    "points": {
     "playerStart": {
      "x": -3.2,
@@ -6383,6 +6389,7 @@
     "roadside",
     "slumped"
    ],
+   "district": "downtown",
    "points": {
     "playerStart": {
      "x": -3.2,
@@ -6575,6 +6582,7 @@
     "roadside",
     "slumped"
    ],
+   "district": "birchFlats",
    "points": {
     "playerStart": {
      "x": -59.2,
@@ -6767,6 +6775,7 @@
     "roadside",
     "slumped"
    ],
+   "district": "harbor",
    "points": {
     "playerStart": {
      "x": 82.8,
@@ -6959,6 +6968,7 @@
     "roadside",
     "slumped"
    ],
+   "district": "harbor",
    "points": {
     "playerStart": {
      "x": 82.8,
@@ -7151,6 +7161,7 @@
     "roadside",
     "usedCars"
    ],
+   "district": "harbor",
    "points": {
     "playerStart": {
      "x": 82.8,
@@ -7343,6 +7354,7 @@
     "roadside",
     "slumped"
    ],
+   "district": "elmHeights",
    "points": {
     "playerStart": {
      "x": 74.6,
@@ -7538,6 +7550,7 @@
     "prowler",
     "storage"
    ],
+   "district": "millRd",
    "points": {
     "playerStart": {
      "x": -36,
@@ -7573,6 +7586,7 @@
     "alley",
     "prowler"
    ],
+   "district": "harbor",
    "points": {
     "playerStart": {
      "x": 66.5,
@@ -7607,6 +7621,7 @@
    "kinds": [
     "crossing"
    ],
+   "district": "millRd",
    "points": {
     "playerStart": {
      "x": -77.4,
@@ -7801,6 +7816,7 @@
    "kinds": [
     "pier"
    ],
+   "district": "harbor",
    "points": {
     "playerStart": {
      "x": 93.5,
@@ -7835,6 +7851,7 @@
    "kinds": [
     "trailerCourt"
    ],
+   "district": "millRd",
    "points": {
     "playerStart": {
      "x": -61.3,
@@ -7889,6 +7906,7 @@
    "kinds": [
     "church"
    ],
+   "district": "elmHeights",
    "points": {
     "playerStart": {
      "x": 64,
@@ -9077,7 +9095,8 @@
     "x": 13,
     "z": 12
    },
-   "address": "12 Alder Court"
+   "address": "12 Alder Court",
+   "district": "downtown"
   },
   {
    "id": "main-st-apts",
@@ -9086,7 +9105,8 @@
     "x": 13,
     "z": 32
    },
-   "address": "310 Main St"
+   "address": "310 Main St",
+   "district": "downtown"
   },
   {
    "id": "birch-flats",
@@ -9095,7 +9115,8 @@
     "x": -46.5,
     "z": 12
    },
-   "address": "58 Birch Ave"
+   "address": "58 Birch Ave",
+   "district": "birchFlats"
   },
   {
    "id": "park-lane",
@@ -9104,7 +9125,8 @@
     "x": -40.5,
     "z": 40
    },
-   "address": "1180 Park Lane"
+   "address": "1180 Park Lane",
+   "district": "birchFlats"
   },
   {
    "id": "donut-shop",
@@ -9113,7 +9135,8 @@
     "x": 9,
     "z": -73.5
    },
-   "address": "Probable Cause Donuts, Main St"
+   "address": "Probable Cause Donuts, Main St",
+   "district": "downtown"
   },
   {
    "id": "motel-2",
@@ -9126,7 +9149,8 @@
    "kinds": [
     "motelRoom",
     "motel2"
-   ]
+   ],
+   "district": "harbor"
   },
   {
    "id": "motel-4",
@@ -9139,7 +9163,8 @@
    "kinds": [
     "motelRoom",
     "motel4"
-   ]
+   ],
+   "district": "harbor"
   },
   {
    "id": "station-lobby",
@@ -9148,9 +9173,57 @@
     "x": 17,
     "z": -97.5
    },
-   "address": "Paid Leave PD, front lobby"
+   "address": "Paid Leave PD, front lobby",
+   "district": "downtown"
   }
  ],
+ "districts": {
+  "downtown": {
+   "name": "Downtown",
+   "radio": [
+    "Unit 12, be advised, the Main Street business association asks that any arrests be made after the lunch rush.",
+    "Unit 12, Main Street merchants report you are blocking a sidewalk sale. They'd like you to buy something.",
+    "Unit 12, downtown advisory: the mayor's nephew may be in the area. Do not arrest the mayor's nephew. Again.",
+    "Unit 12, for your information, the downtown parking meters do not recognize police vehicles. Feed the meter."
+   ]
+  },
+  "birchFlats": {
+   "name": "Birch Flats",
+   "radio": [
+    "Unit 12, Birch Flats residents advise they have seen worse. They'd like that on the record.",
+    "Unit 12, three neighbors in Birch Flats called to say this isn't even the loudest thing this week.",
+    "Unit 12, the Birch Flats tenants' group asks if you can look at the boiler while you're there.",
+    "Unit 12, a Birch Flats resident describes your response as 'a lot of cop for a Tuesday'."
+   ]
+  },
+  "millRd": {
+   "name": "Mill Road",
+   "radio": [
+    "Unit 12, be advised, out on Mill Road the nearest backup is a man with a tractor. He's willing.",
+    "Unit 12, Mill Road residents ask that you keep your lights low. They spook the goats.",
+    "Unit 12, for your information, the radio signal on Mill Road comes and goes. Mostly goes.",
+    "Unit 12, a caller on Mill Road reports a suspicious stranger in a uniform. It's you. Please wave."
+   ]
+  },
+  "harbor": {
+   "name": "The Harbor",
+   "radio": [
+    "Unit 12, harbor master advises a seagull has been stealing evidence along the waterfront. Guard your notebook.",
+    "Unit 12, be advised, the harbor smells like that on purpose. Do not report it.",
+    "Unit 12, harbor patrol is unavailable. The boat is still sunk.",
+    "Unit 12, a fisherman on the waterfront asks you to keep it down. The fish can hear you."
+   ]
+  },
+  "elmHeights": {
+   "name": "Elm Heights",
+   "radio": [
+    "Unit 12, be advised, three Elm Heights residents have already called the HOA about your patrol car.",
+    "Unit 12, the Elm Heights HOA reminds you that flashing lights are a holiday decoration and need a permit.",
+    "Unit 12, an Elm Heights resident asks that you park somewhere less visible. Like another neighborhood.",
+    "Unit 12, Elm Heights advisory: if anyone is arrested, residents ask that it be done quietly, and in beige."
+   ]
+  }
+ },
  "routes": [
   {
    "id": "loop-north",

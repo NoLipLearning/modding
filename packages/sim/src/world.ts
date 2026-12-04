@@ -24,6 +24,7 @@ import { applyTwists, rollTwists, updateTwists } from './driver/twists';
 import { COMMANDS, issueCommand } from './commands';
 import type { CommandId } from '@ci/shared';
 import { updateCamOff, updateDispatch, updateMission } from './mission';
+import { districtLine } from './districts';
 import { updateTutorial } from './tutorial';
 import { updateNudge } from './nudge';
 import { driverFire, driverStab, officerFire, updateReload } from './combat';
@@ -518,6 +519,13 @@ function updateModLines(world: World): void {
   if (quip) say(world, { type: 'radio', text: quip, from: PARTNER.toUpperCase() });
 }
 
+/** Dispatch's word about the part of town the call landed in (district flavour), once. */
+function updateDistrictLine(world: World): void {
+  if (world.incident.tutorial || world.mission.ended) return;
+  const line = districtLine(world.level, world.site, world.seed, world.t, DT);
+  if (line) say(world, { type: 'radio', text: line });
+}
+
 /**
  * One tick with every officer's input (same order as `world.officers`; a missing input stands
  * still). Each officer moves and acts in turn, then the suspect and bystanders react to whoever
@@ -584,6 +592,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateDispatch(world);
   updateCamOff(world);
   updateModLines(world);
+  updateDistrictLine(world);
   asOfficer(
     world,
     focusOfficer(world),
@@ -707,6 +716,8 @@ export function stateHash(world: World): string {
     world.crashes?.length ?? 0,
     world.tries?.length ?? 0,
     ...world.officers.map((x) => (x.down ? x.down.prog + 1 : 0) + (x.away ? 10 : 0)),
+    ...world.officers.map((x) => `${x.weapon}${x.longGun?.id ?? ''}${x.longGun?.mag ?? ''}`),
+    ...world.cars.map((c) => c.guns?.length ?? -1),
   ].map((v) => (typeof v === 'number' ? v.toFixed(4) : v));
   let h = 0x811c9dc5;
   for (const ch of parts.join('|')) {

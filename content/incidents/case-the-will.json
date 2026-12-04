@@ -54,11 +54,18 @@
     "intent": "comply",
     "twists": []
   },
-  "maxTwists": 1,
+  "maxTwists": 2,
   "twists": [
     {
       "id": "grandson",
       "odds": 1,
+      "intents": [
+        "comply"
+      ]
+    },
+    {
+      "id": "pullAway",
+      "odds": 0.25,
       "intents": [
         "comply"
       ]

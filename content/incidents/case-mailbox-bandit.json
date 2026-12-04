@@ -114,6 +114,13 @@
         "flee",
         "comply"
       ]
+    },
+    {
+      "id": "boltPatdown",
+      "odds": 0.35,
+      "intents": [
+        "flee"
+      ]
     }
   ],
   "beats": [

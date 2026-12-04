@@ -172,11 +172,27 @@ export const GEAR_UNLOCKS: readonly GearUnlock[] = [
     rank: PEPPER_RANK,
     ready: true,
   },
+  // Long guns live in the patrol car's trunk (H at the back of the car). Each is ready once it can
+  // fire (plan 08, L3 to L5); until then the rank is reserved and the trunk keeps it.
   {
     id: 'beanbag',
     name: 'Bean-Bag Shotgun',
-    blurb: 'Less-lethal, more-lethal-than-advertised. Back-ordered.',
-    rank: 5,
+    blurb: 'Less-lethal, more-lethal-than-advertised. In the trunk. Back-ordered.',
+    rank: 1,
+    ready: false,
+  },
+  {
+    id: 'shotgun',
+    name: 'Shotgun',
+    blurb: 'Close range, one pump, a lot of paperwork. In the trunk. Back-ordered.',
+    rank: 2,
+    ready: false,
+  },
+  {
+    id: 'rifle',
+    name: 'Patrol Rifle',
+    blurb: 'Goes through doors, and then the paperwork goes through you. In the trunk. Back-ordered.',
+    rank: 4,
     ready: false,
   },
 ];
@@ -188,6 +204,11 @@ export const liveryOf = (id: string): Livery => LIVERIES.find((l) => l.id === id
 let rankNow = 0;
 export const setRankNow = (rank: number) => (rankNow = rank);
 export const pepperUnlocked = (): boolean => rankNow >= PEPPER_RANK;
+/** Whether the locker lets this officer take a long gun from the trunk: built, and rank enough. */
+export const longGunUnlocked = (id: string): boolean => {
+  const u = GEAR_UNLOCKS.find((g) => g.id === id);
+  return !!u && u.ready && rankNow >= u.rank;
+};
 
 /** The cosmetics the player may actually wear: anything not yet unlocked falls back to the standard. */
 export function wearable(c: Cosmetics, rank: number): Cosmetics {

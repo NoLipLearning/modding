@@ -6,6 +6,8 @@ import { HAND_SHAPES, handGeometry, handMaterial, paintHand, type HandLook } fro
 import { buildHands } from './handGrips';
 import { createTaserRig, type TaserState } from './taserModel';
 import { createSprayRig } from './sprayModel';
+import { buildLongGuns } from './longGunModel';
+import type { LongGunId } from '@ci/sim';
 import { buildPistol, GRIP, MAG_TRAVEL, SLIDE_TRAVEL } from './weaponModels';
 
 export type ChestRig = {
@@ -39,6 +41,8 @@ export type ChestRig = {
   taserFired(): void;
   /** Bursts left in the pepper spray, for its gauge. Call before `set`. */
   sprayState(charges: number): void;
+  /** Which long gun is slung in the hands (weapon 4); a placeholder model until L3 to L5. */
+  longGunLook(id: LongGunId | undefined): void;
   /** The spray's button went down. */
   sprayPressed(): void;
   /** Test only: how far the spray's guard is flipped up (0..1) and how many gauge lights are lit. */
@@ -81,7 +85,8 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   const pistol = pistolParts.group;
   const taser = taserParts.group;
   const hands = buildHands();
-  vm.add(pistol, taser, pepperParts.group, hands.group);
+  const longParts = buildLongGuns();
+  vm.add(pistol, taser, pepperParts.group, longParts.group, hands.group);
   vm.scale.setScalar(VM_SCALE);
   // The left hand that reaches up to the camera's button, shown only while the bodycam is switched off:
   // fingers forward, palm down.
@@ -171,6 +176,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
     [0.11, -0.3, 0.14, -1.05, 0.1, -0.35],
     [-0.3, -0.27, 0.12, -0.9, 0.55, 0.5],
     [-0.1, -0.3, 0.1, -0.7, 0.25, 0.3],
+    [0.2, -0.4, 0.2, -1.2, 0.3, -0.5],
   ];
 
   return {
@@ -208,6 +214,9 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
     sprayState(charges) {
       bursts = charges;
     },
+    longGunLook(id) {
+      longParts.look(id);
+    },
     sprayPressed: () => pepperParts.pressed(),
     sprayLook: () => pepperParts.look(),
     taserLook: () => taserParts.look(),
@@ -228,6 +237,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       pistol.visible = weapon === 1;
       taser.visible = weapon === 2;
       pepperParts.group.visible = weapon === 3;
+      longParts.group.visible = weapon === 4;
       vm.visible = weapon !== 0;
       // Drawn: low and to the right. Aimed: the pistol comes to the middle with its sights on the
       // crosshair; the taser and spray stay lower right, out of the way.
@@ -334,7 +344,13 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       // Whatever the pose, the tip never reaches the wall: this close, the whole tool comes back.
       if (weapon && move.wall < 1.5) {
         const local =
-          weapon === 1 ? pistolParts.muzzle : weapon === 2 ? taserParts.muzzle : pepperParts.muzzle;
+          weapon === 1
+            ? pistolParts.muzzle
+            : weapon === 2
+              ? taserParts.muzzle
+              : weapon === 4
+                ? longParts.muzzle
+                : pepperParts.muzzle;
         const over = -tip.copy(local).applyMatrix4(vm.matrix).z - (move.wall * 0.8 - 0.04);
         if (over > 0) {
           vm.position.z += over;
@@ -378,7 +394,9 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
         ? pistol.localToWorld(pistolParts.muzzle.clone())
         : pepperParts.group.visible
           ? pepperParts.group.localToWorld(pepperParts.muzzle.clone())
-          : taser.localToWorld(taserParts.muzzle.clone());
+          : longParts.group.visible
+            ? longParts.group.localToWorld(longParts.muzzle.clone())
+            : taser.localToWorld(taserParts.muzzle.clone());
     },
     setShadowMapSize(size) {
       torch.shadow.mapSize.set(size, size);

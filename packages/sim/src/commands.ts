@@ -1,3 +1,4 @@
+import { handsFull, refuseTwoHands } from './longGuns';
 import { dist2d, fillText, type CommandGroup, type CommandId, type OrderId } from '@ci/shared';
 import {
   aimedAtDriver,
@@ -387,6 +388,8 @@ function talk(world: World, id: CommandId): void {
 
 function restrain(world: World, id: CommandId): void {
   const d = world.driver;
+  // Cuffs and a pat-down need both hands: not with a long gun in them (plan 08, L2).
+  if (handsFull(world.officer)) return refuseTwoHands(world);
   if (id === 'cuff') {
     world.officer.autoCuff = true;
     return;
