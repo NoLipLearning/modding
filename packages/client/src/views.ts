@@ -118,6 +118,7 @@ function placeSuspect(h: HumanView, d: Frame['driver'], f: Frame): void {
   h.gun.visible = d.gunOut;
   h.knife.visible = !!d.knifeOut;
   h.phone.visible = d.phoneOut;
+  h.setFace(d.face);
 }
 
 export function createWorldViews(firstLevel: Level, maxAniso: number): WorldViews {

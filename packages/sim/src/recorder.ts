@@ -1,3 +1,4 @@
+import { faceOf } from './faces';
 import { defOf } from './driver/personality';
 import type { Grading, Intent, SimEvent, Site, Temper } from '@ci/shared';
 import { stripsIn } from './spikes';
@@ -85,6 +86,7 @@ function suspectFrame(d: Driver): Frame['driver'] {
     phoneOut: d.phoneOut,
     doorAngle: d.doorAngle,
     ragdoll: d.ragdoll ? Array.from(d.ragdoll.pos) : null,
+    face: faceOf(d),
   };
 }
 

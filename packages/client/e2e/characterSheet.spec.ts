@@ -156,6 +156,44 @@ test.describe('character sheets', () => {
     expect(errors).toEqual([]);
   });
 
+  test('faces: each mood, face close up and how they stand (plan C9)', async ({ page, browser, errors }) => {
+    test.setTimeout(600_000);
+    await openGame(page);
+    const tiles: { src: string; label: string }[] = [];
+    const moods = ['calm', 'nervous', 'drunk', 'hostile', 'pain'] as const;
+    const setMood = (m: string) =>
+      page.evaluate((m) => {
+        const w = window.__ci.world() as unknown as W & {
+          driver: { temper: { kind: string; flipAt: number }; wounds: number[] };
+        };
+        // Held for a while: the numbers would otherwise flip the temper back.
+        w.driver.temper.flipAt = w.t + 1000;
+        if (m === 'pain') {
+          w.driver.temper.kind = 'calm';
+          w.driver.wounds[2] = 1;
+        } else w.driver.temper.kind = m;
+        window.__ci.advance(1.5);
+      }, m);
+    for (const m of moods) {
+      await stand(page, 2, 'comply');
+      await setMood(m);
+      await lookAt(page, null, 3, 0, true);
+      tiles.push({ src: await tile(page, 230, 470), label: `${m}: stance` });
+      await setMood(m);
+      const head = await page.evaluate(() => {
+        const w = window.__ci.world() as unknown as W;
+        return { x: w.driver.pos.x, y: 1.72, z: w.driver.pos.z };
+      });
+      await lookAt(page, head, 0.8, 0, true);
+      tiles.push({ src: await tile(page, 300, 340), label: `${m}: face` });
+    }
+    await saveSheet(browser, `${OUT}/faces.png`, 'Faces and body language by mood', 5, [
+      ...tiles.filter((_t, i) => i % 2 === 0),
+      ...tiles.filter((_t, i) => i % 2 === 1),
+    ]);
+    expect(errors).toEqual([]);
+  });
+
   test('wounds: one round, then three, into each hit capsule', async ({ page, browser, errors }) => {
     test.setTimeout(900_000);
     await openGame(page);
