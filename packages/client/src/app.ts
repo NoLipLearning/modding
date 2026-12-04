@@ -272,7 +272,7 @@ export function createApp(screen: HTMLCanvasElement) {
   let lastGain: XpShown | undefined;
 
   /** The ride-along tutorial: the sergeant's scripted call, with a compliant driver and no twists. */
-  const startRideAlong = () => start({ mission: RIDE_ALONG_ID, driverMode: 'comply', twists: 'none' });
+  const startRideAlong = () => start({ rideAlong: true });
   /** Done or skipped: the title screen stops pushing it. */
   const markRideAlong = () => {
     save = withTutorial(save, 'rideAlong', true);
@@ -463,7 +463,7 @@ export function createApp(screen: HTMLCanvasElement) {
     hideReview();
     o = withSeed(o);
     lastRun = o;
-    if (o.shift || o.daily) return startShift(o);
+    if (o.shift || o.daily || o.rideAlong) return startShift(o);
     const driverMode = o.driverMode ?? settings.driver;
     let { incident, level } = mission();
     if (o.mission) {
@@ -516,7 +516,7 @@ export function createApp(screen: HTMLCanvasElement) {
     // start of the UTC day is the official attempt (marked in the save now, so quitting does not
     // buy a second go); any later one is practice.
     let seed = o.seed;
-    let mods: ModId[] = o.mods ?? settings.mutators;
+    let mods: ModId[] = o.rideAlong ? [] : (o.mods ?? settings.mutators);
     dailyRun = null;
     if (o.daily) {
       seed = dailySeed(o.daily);
@@ -531,8 +531,10 @@ export function createApp(screen: HTMLCanvasElement) {
     }
     lastRun = { ...withSeed({ ...o, ...(seed !== undefined ? { seed } : {}) }), shift: o.shift ?? {}, mods };
     // A new player's first shift is short and starts with an easy call; never on the Daily.
-    const firstShift = !o.daily && (o.firstShift ?? isFirstShift(save));
+    const firstShift = !o.daily && !o.rideAlong && (o.firstShift ?? isFirstShift(save));
+    const ride = o.rideAlong ? incidentById(RIDE_ALONG_ID) : undefined;
     const shift = createShift(level, {
+      ...(ride ? { tutorial: ride, time: o.time ?? 'dusk' } : {}),
       seed: lastRun.seed!,
       incidents: PLAY_INCIDENTS,
       ...(o.shift?.length ? { length: o.shift.length } : {}),
@@ -570,13 +572,20 @@ export function createApp(screen: HTMLCanvasElement) {
         mods,
       );
     // The night is what everyone expects; a day or swing shift gets named so it isn't a surprise.
-    else if (shift.time !== 'night') showShiftCard(when, SHIFT_TAGLINES[shift.time], '', [], true);
+    else if (shift.time !== 'night' && !o.rideAlong)
+      showShiftCard(when, SHIFT_TAGLINES[shift.time], '', [], true);
   }
   /** The Daily Shift being played (solo), if any. */
   let dailyRun: DailyRun | null = null;
 
   /** The shift is over: save each call it ran, and show the report. */
   function finishShift(shift: Shift): void {
+    // The ride-along ends on its one call's review, like a single call (it doesn't count).
+    if (shift.opts.tutorial) {
+      if (play.lastCall) return finish(play.lastCall);
+      markRideAlong();
+      return toMenu();
+    }
     play.stop();
     stopSpeech();
     hideShiftCard();
@@ -1182,7 +1191,8 @@ export function createApp(screen: HTMLCanvasElement) {
           for (let j = 0; j < 5; j++) {
             ray.setFromCamera(new THREE.Vector2(-1 / 3 + (i / 4) * (2 / 3), -1 / 3 + (j / 4) * (2 / 3)), cam);
             const h = first();
-            if (h) near.push({ d: h.distance, name: h.object.name || h.object.parent?.name || h.object.type });
+            if (h)
+              near.push({ d: h.distance, name: h.object.name || h.object.parent?.name || h.object.type });
           }
         near.sort((a, b) => a.d - b.d);
         const seen = points.map((p) => {
@@ -1205,7 +1215,15 @@ export function createApp(screen: HTMLCanvasElement) {
           mode,
           clock: bot?.clock ?? 0,
           stuck: bot ? [...bot.stuck] : [],
-          call: w ? { id: w.incident.id, seed: w.seed, t: w.t, tut: w.mission.tut?.step ?? null, steps: w.incident.tutorial?.length ?? 0 } : null,
+          call: w
+            ? {
+                id: w.incident.id,
+                seed: w.seed,
+                t: w.t,
+                tut: w.mission.tut?.step ?? null,
+                steps: w.incident.tutorial?.length ?? 0,
+              }
+            : null,
           events: (w?.events ?? []).slice(since).map((e) => ({
             t: e.t,
             type: e.type,

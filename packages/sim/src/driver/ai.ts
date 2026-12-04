@@ -347,6 +347,18 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     case 'flee': {
       target = POSES.run;
       poseRate = 10;
+      // The ride-along's runner gives up after a few metres, out of breath.
+      const bolt = world.incident.roles.driver.boltFor;
+      if (bolt && !d.extra) {
+        d.boltFrom ??= { x: d.pos.x, z: d.pos.z };
+        if (Math.hypot(d.pos.x - d.boltFrom.x, d.pos.z - d.boltFrom.z) >= bolt) {
+          d.intent = 'comply';
+          d.compliance = 100;
+          setState(world, 'hands_up');
+          driverSay(world, "Okay! Okay! I'm out of shape. I'm done.", true);
+          break;
+        }
+      }
       const fleeTo = d.extra?.fleeTo ?? world.incident.roles.driver.fleeTo;
       const goal = fleeTo ? pointAt(world, fleeTo) : null;
       if (goal) {

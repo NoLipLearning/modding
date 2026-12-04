@@ -203,6 +203,7 @@ export function rookieBot(seed: number): Rookie {
   }
 
   /** One step of the ride-along: do whatever the current step's condition asks. */
+  let curShift: Shift | null = null;
   function tutorialStep(w: World, input: PlayerInput): void {
     const tut = w.mission.tut!;
     const step = w.incident.tutorial![tut.step];
@@ -220,9 +221,16 @@ export function rookieBot(seed: number): Rookie {
     }
     if ('any' in c) return doCondition(w, input, c.any[0]!);
     const o = w.officer;
-    const d = mainSuspect(w);
     if ('flag' in c) {
-      if (c.flag === 'did:moved') input.move.z = 1;
+      // The ride-along's patrol steps (plan W3): walk to the car, get in, lights, answer, drive.
+      const car = w.cars.find((x) => !x.ai && x.police);
+      if ((c.flag === 'did:nearCar' || c.flag === 'did:seated') && car && !seatOf(w, 0)) {
+        if (walkTo(w, input, carPoint(car, DOORS[0]!), 0.7) && c.flag === 'did:seated') press(w, input);
+      } else if (c.flag === 'did:lights')
+        input.flashlightToggle = !done.has('lights') && (done.add('lights'), true);
+      else if (c.flag === 'shift:answered') input.answer = true;
+      else if (c.flag === 'shift:onScene' && curShift) patrol(curShift, w, input);
+      else if (c.flag === 'did:moved') input.move.z = 1;
       else if (c.flag === 'did:looked') input.yaw = o.yaw + 0.05;
       else if (c.flag === 'did:light')
         input.flashlightToggle = !done.has('light') && (done.add('light'), true);
@@ -232,6 +240,7 @@ export function rookieBot(seed: number): Rookie {
       else if (c.flag === 'did:holster') input.weapon = 0;
       return;
     }
+    const d = mainSuspect(w);
     if ('near' in c) {
       const p = pointAt(w, c.near);
       if (p) walkTo(w, input, p, c.radius * 0.6);
@@ -433,7 +442,9 @@ export function rookieBot(seed: number): Rookie {
       const input = emptyInput(w);
       track(shift, w);
       if (!w.officer.alive) return input;
-      if (w.mission.tut && w.incident.tutorial && !w.opts.patrol) tutorialStep(w, input);
+      curShift = shift;
+      const tutOn = w.mission.tut && w.incident.tutorial && (!w.opts.patrol || w.opts.rideAlong);
+      if (tutOn && w.incident.tutorial![w.mission.tut!.step]) tutorialStep(w, input);
       else if (shift && !shift.call) patrol(shift, w, input);
       else onCall(w, input);
       return input;

@@ -158,6 +158,8 @@ export function createPlay(d: PlayDeps) {
   let net: Coop | null = null;
   /** Set on a Patrol Shift: the shift steps whichever world you are in (patrol or a call). */
   let shift: Shift | null = null;
+  /** The last call world of the shift (the ride-along's review is that call's). */
+  let lastCall: World | null = null;
   /** Test only: a bot plays instead of the keyboard (the first-hour run); time then moves only by `advance`. */
   let autopilot: Rookie | null = null;
   /** Shift radio lines already voiced. */
@@ -170,6 +172,7 @@ export function createPlay(d: PlayDeps) {
     if (!shift) return;
     const w = shiftWorld(shift);
     if (w === world) return;
+    if (shift.call === w) lastCall = w;
     if (world) seenIn.set(world, seen);
     // Each world keeps its own clock: move captions still on screen onto the new one.
     const shiftBy = w.t - (world?.t ?? 0);
@@ -625,6 +628,9 @@ export function createPlay(d: PlayDeps) {
     },
     get coop() {
       return net;
+    },
+    get lastCall() {
+      return lastCall;
     },
     get autopilot() {
       return autopilot;

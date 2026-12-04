@@ -635,6 +635,8 @@ export const IncidentSchema = z.object({
       label: z.string().optional(),
       /** Level point a fleeing suspect runs for, around walls; reaching it is an escape. */
       fleeTo: z.string().optional(),
+      /** A short bolt: after running this many metres he stops, out of breath, hands up (the ride-along). */
+      boltFor: z.number().positive().optional(),
       /** On-foot suspects only: the call's beats start when he first sees the officer, not at the start. */
       onSight: z.boolean().optional(),
       /** Dispatch line when the suspect gets away. */

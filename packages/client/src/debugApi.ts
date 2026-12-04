@@ -38,6 +38,8 @@ export type StartOpts = {
   daily?: string;
   /** The time of day a Patrol Shift is drawn at (developer menu and tests; omitted: night). */
   time?: TimeOfDay;
+  /** The ride-along: Sgt. Dozer's guided shift (one call, from the station lot). */
+  rideAlong?: boolean;
   /** Test only: more officers on the call (standing by), named in order; makes a co-op recording. */
   officers?: string[];
 };

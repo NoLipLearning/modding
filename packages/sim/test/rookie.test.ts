@@ -7,23 +7,21 @@ import houseJson from '../../../content/levels/house.json';
 import hoodJson from '../../../content/levels/neighborhood.json';
 import trafficJson from '../../../content/incidents/traffic-stop.json';
 import domesticJson from '../../../content/incidents/domestic-3b.json';
-import { createShift, createWorld, rookieBot, shiftWorld, step, stepShift } from '../src/index';
+import { createShift, rookieBot, shiftWorld, stepShift } from '../src/index';
 import { roadPath } from '../src/rookie';
-import { level } from './helpers';
 
 const cat = buildCatalog([route9Json, apartmentJson, houseJson, hoodJson], [trafficJson, domesticJson]);
 const hood = cat.levels.neighborhood!;
 
 describe('the rookie bot (first-hour run)', () => {
-  test('plays the ride-along to the end at a reading pace', () => {
+  test('plays the ride-along (a guided shift in town) to the end at a reading pace', () => {
     const incident = IncidentSchema.parse(rideAlong);
-    const w = createWorld(level, incident, { seed: 7, driverMode: 'comply', twists: 'none' });
+    const s = createShift(hood, { seed: 7, incidents: cat.incidents, tutorial: incident });
     const bot = rookieBot(3);
-    for (let i = 0; i < 30 * 600 && !w.mission.ended; i++) step(w, bot.input(null, w));
-    expect(w.mission.ended).toBe(true);
-    expect(w.mission.tut!.step).toBeGreaterThanOrEqual(incident.tutorial!.length - 1);
+    for (let i = 0; i < 30 * 900 && !s.ended; i++) stepShift(s, [bot.input(s, shiftWorld(s))]);
+    expect(s.ended).toBe(true);
     // It reads: no player finishes the sergeant's script in under two minutes.
-    expect(w.t).toBeGreaterThan(120);
+    expect(bot.clock).toBeGreaterThan(120);
   });
 
   test('answers, drives to and finishes calls on a first shift', () => {
@@ -40,7 +38,11 @@ describe('the rookie bot (first-hour run)', () => {
       const bot = rookieBot(5);
       for (let i = 0; i < 30 * 200; i++) stepShift(s, [bot.input(s, shiftWorld(s))]);
       const w = shiftWorld(s);
-      return [s.calls.map((c) => c.state).join(), w.officer.pos.x.toFixed(3), w.officer.pos.z.toFixed(3)].join('|');
+      return [
+        s.calls.map((c) => c.state).join(),
+        w.officer.pos.x.toFixed(3),
+        w.officer.pos.z.toFixed(3),
+      ].join('|');
     };
     expect(run()).toBe(run());
   });

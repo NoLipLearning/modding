@@ -8,7 +8,7 @@ const TURN_RAD = 0.6;
 /** Seconds a step stays up before it can finish, unless the step says otherwise. */
 const HOLD_S = 1.5;
 
-function setFlag(w: World, name: string): void {
+export function setFlag(w: World, name: string): void {
   if (w.mission.flags.includes(name)) return;
   w.mission.flags.push(name);
   w.events.push({ t: w.t, type: 'flag', name });
@@ -25,8 +25,8 @@ export function updateTutorial(world: World, input: PlayerInput | undefined): vo
   const tut = world.mission.tut;
   const steps = world.incident.tutorial;
   const o = world.officers[0];
-  if (!tut || !steps || !o || world.opts.patrol) return;
-  if (world.tick === 1) {
+  if (!tut || !steps || !o || (world.opts.patrol && !world.opts.rideAlong)) return;
+  if (world.tick === 1 && tut.step === 0) {
     tut.x = o.pos.x;
     tut.z = o.pos.z;
     tut.yaw = o.yaw;

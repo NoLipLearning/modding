@@ -23,14 +23,19 @@ export function drawNotebook(ctx: CanvasRenderingContext2D, w: World, open: bool
   const y0 = Math.round(H * 0.36);
   if (!open) {
     const text = bad ? `Notebook  ·  ${bad} doesn't add up` : 'Notebook';
-    drawPrompt(ctx, [{ key, text }], LEFT, y0, { size: 16, align: 'left', ...(bad ? { color: '#ffb3a6' } : {}) });
+    drawPrompt(ctx, [{ key, text }], LEFT, y0, {
+      size: 16,
+      align: 'left',
+      ...(bad ? { color: '#ffb3a6' } : {}),
+    });
     return;
   }
   const rows: { text: string; color: string; size: number }[] = [];
   if (seems) rows.push({ text: seems, color: '#ffd98a', size: 16 });
   // What the officer jotted down about the driver once they met.
   const vibe = vibeNote(w);
-  if (vibe) for (const l of wrapLines(ctx, `Vibe: ${vibe}`, fs(PANEL_W) - 28, fs(16))) rows.push(row(l, '#ffd98a'));
+  if (vibe)
+    for (const l of wrapLines(ctx, `Vibe: ${vibe}`, fs(PANEL_W) - 28, fs(16))) rows.push(row(l, '#ffd98a'));
   for (const f of facts) {
     const mark = f.caught ? '  ✓ caught' : contradicted(f) ? "  ✗ doesn't match" : '';
     rows.push({
