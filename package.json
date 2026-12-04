@@ -24,6 +24,7 @@
     "beats": "tsx tools/beats.ts",
     "voices": "tsx tools/voices.ts",
     "chaos": "tsx tools/chaos.ts",
+    "conversations": "tsx tools/conversations.ts",
     "sounds": "node tools/sounds.mjs"
   },
   "devDependencies": {
