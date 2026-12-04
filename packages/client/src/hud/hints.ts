@@ -2,7 +2,7 @@ import { someoneInView, type World } from '@ci/sim';
 import { shownClock } from '../render/timeOfDay';
 import { keyLabel, type KeyMap } from '../keys';
 import { W, H } from '../render/renderer';
-import { DISPLAY, txt } from './draw';
+import { drawPrompt } from './prompt';
 
 export type HintId = 'talk' | 'light' | 'reload' | 'notes';
 export type Hint = { id: HintId; key: string; text: string };
@@ -122,24 +122,7 @@ export function createHints(store: HintStore) {
 }
 export type Hints = ReturnType<typeof createHints>;
 
-/** A small key cap and a word, under the crosshair, low-key so it never covers the view. */
+/** A key cap and a word, under the crosshair, on the prompt plate every key prompt uses. */
 export function drawHint(ctx: CanvasRenderingContext2D, h: Hint): void {
-  ctx.font = `700 16px ${DISPLAY}`;
-  const kw = Math.max(26, ctx.measureText(h.key).width + 16);
-  ctx.font = `600 17px ${DISPLAY}`;
-  const tw = ctx.measureText(h.text).width;
-  const total = kw + 10 + tw;
-  const x = W / 2 - total / 2;
-  const y = H / 2 + 74;
-  ctx.fillStyle = 'rgba(0,0,0,.42)';
-  ctx.beginPath();
-  ctx.roundRect(x - 10, y - 18, total + 20, 30, 8);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,.7)';
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.roundRect(x, y - 14, kw, 22, 5);
-  ctx.stroke();
-  txt(ctx, h.key, x + kw / 2, y + 2, 16, '#ffffff', 'center', DISPLAY, '700');
-  txt(ctx, h.text, x + kw + 10, y + 2, 17, 'rgba(255,255,255,.85)', 'left', DISPLAY, '600');
+  drawPrompt(ctx, [{ key: h.key, text: h.text }], W / 2, H / 2 + 74, { size: 17 });
 }

@@ -1,6 +1,8 @@
-import { modById, pendingCall, shiftWorld, type Shift } from '@ci/sim';
+import { modById, OFFER_FOR, pendingCall, shiftWorld, type Shift } from '@ci/sim';
 import { H, W } from '../render/renderer';
 import { txt } from './draw';
+import { drawPrompt } from './prompt';
+import { fs } from './scale';
 
 const MONO = '"IBM Plex Mono",monospace';
 
@@ -21,15 +23,22 @@ function bearing(from: { x: number; z: number }, to: { x: number; z: number }): 
 }
 
 /**
- * The Patrol Shift's part of the HUD. Nothing gamey on screen: a quiet "Y to answer" line while
- * dispatch waits, and, only while the officer sits in the patrol car, a small in-car terminal
+ * The Patrol Shift's part of the HUD: while dispatch waits, the loudest thing on screen is the
+ * answer prompt (a slow pulse, and a ring that runs down the time left to answer); and, only while
+ * the officer sits in the patrol car, a small in-car terminal
  * (MDT) with the call, its address, which way and how far, and what is left of the shift.
  */
 export function drawShiftHud(ctx: CanvasRenderingContext2D, shift: Shift, answerKey = 'Y'): void {
   const w = shiftWorld(shift);
   const c = pendingCall(shift);
-  if (c?.state === 'offered')
-    txt(ctx, `${answerKey} to answer`, W / 2, 86, 15, 'rgba(255,255,255,.6)', 'center', MONO, '500');
+  if (c?.state === 'offered') {
+    const left = 1 - (shift.t - c.offeredAt) / OFFER_FOR;
+    drawPrompt(ctx, [{ key: answerKey, text: 'Answer the call' }], W / 2, 150, {
+      size: 24,
+      ring: left,
+      pulse: 0.5 + 0.5 * Math.sin(shift.t * 3.2),
+    });
+  }
   if (!w.officer.seated) return;
   const onScene = shift.call ? shift.calls.find((x) => x.state === 'onScene') : undefined;
   const call = onScene ?? (c?.state === 'enRoute' ? c : undefined);
@@ -42,8 +51,8 @@ export function drawShiftHud(ctx: CanvasRenderingContext2D, shift: Shift, answer
   } else lines.push(['NO ACTIVE CALL', 'rgba(216,255,226,.6)']);
   lines.push([`SHIFT ${hm(shift.length - shift.t)} LEFT`, 'rgba(216,255,226,.6)']);
   for (const id of shift.opts.mods ?? []) lines.push([`+ ${modById(id).name.toUpperCase()}`, '#e8c26a']);
-  const bw = 250;
-  const lh = 19;
+  const bw = fs(300);
+  const lh = fs(22);
   const bh = lines.length * lh + 16;
   const x = W - 34 - bw;
   const y = H - 34 - bh;
@@ -53,6 +62,6 @@ export function drawShiftHud(ctx: CanvasRenderingContext2D, shift: Shift, answer
   ctx.lineWidth = 3;
   ctx.strokeRect(x, y, bw, bh);
   lines.forEach(([l, col], i) =>
-    txt(ctx, l.slice(0, 28), x + 12, y + 24 + i * lh, 13, col, 'left', MONO, '500'),
+    txt(ctx, l.slice(0, 28), x + 12, y + fs(26) + i * lh, 16, col, 'left', MONO, '500'),
   );
 }

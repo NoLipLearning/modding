@@ -1,6 +1,7 @@
 import type { World } from '@ci/sim';
 import { W } from '../render/renderer';
 import { DISPLAY, txt, wrapLines } from './draw';
+import { fs } from './scale';
 import { keyLabel, type KeyMap } from '../keys';
 
 /** The Sergeant's name on captions. */
@@ -33,10 +34,10 @@ export function tutorialState(w: World, k: KeyMap): TutorialState | null {
 export function drawTutorial(ctx: CanvasRenderingContext2D, w: World, k: KeyMap): void {
   const s = tutorialState(w, k);
   if (!s) return;
-  const maxW = 560;
-  ctx.font = `700 24px ${DISPLAY}`;
-  const lines = wrapLines(ctx, s.caption, maxW - 40, 24);
-  const h = 54 + lines.length * 28;
+  const maxW = Math.min(W - 80, fs(560));
+  ctx.font = `700 ${fs(24)}px ${DISPLAY}`;
+  const lines = wrapLines(ctx, s.caption, maxW - 40, fs(24));
+  const h = fs(54) + lines.length * fs(28);
   const x = W / 2 - maxW / 2;
   const y = 150;
   ctx.fillStyle = 'rgba(0,0,0,.62)';
@@ -49,12 +50,12 @@ export function drawTutorial(ctx: CanvasRenderingContext2D, w: World, k: KeyMap)
     ctx,
     `${SERGEANT} · RIDE-ALONG ${s.n + 1}/${s.total}`,
     x + 20,
-    y + 24,
-    14,
+    y + fs(24),
+    16,
     '#ffd34d',
     'left',
     DISPLAY,
     '700',
   );
-  lines.forEach((l, i) => txt(ctx, l, x + 20, y + 54 + i * 28, 24, '#ffffff', 'left', DISPLAY, '700'));
+  lines.forEach((l, i) => txt(ctx, l, x + 20, y + fs(54) + i * fs(28), 24, '#ffffff', 'left', DISPLAY, '700'));
 }

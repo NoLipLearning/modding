@@ -13,6 +13,7 @@ import {
 } from '@ci/sim';
 import { W, H } from '../render/renderer';
 import { DISPLAY, txt } from './draw';
+import { fs } from './scale';
 import { createQuick } from './quick';
 import { createGear } from './gear';
 
@@ -212,12 +213,12 @@ export function drawWheel(ctx: CanvasRenderingContext2D, w: World, wheel: Wheel,
     const tx = cx + Math.cos(mid) * r;
     const ty = cy + Math.sin(mid) * r;
     const color = !s.enabled ? 'rgba(255,255,255,.35)' : on ? '#0b0d10' : '#f2f2f2';
-    ctx.font = `700 19px ${DISPLAY}`;
+    ctx.font = `700 ${fs(19)}px ${DISPLAY}`;
     ctx.textAlign = 'center';
     ctx.fillStyle = color;
     ctx.fillText(s.label, tx, ty + 6);
-    ctx.font = `600 12px "IBM Plex Mono",monospace`;
-    ctx.fillStyle = on ? 'rgba(0,0,0,.55)' : 'rgba(255,255,255,.45)';
+    ctx.font = `600 ${fs(14)}px "IBM Plex Mono",monospace`;
+    ctx.fillStyle = on ? 'rgba(0,0,0,.65)' : 'rgba(255,255,255,.7)';
     ctx.fillText(String(i + 1), tx, ty - 14);
   });
   const title = wheel.page === 'top' ? 'ORDERS' : wheel.page.toUpperCase();

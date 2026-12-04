@@ -12,6 +12,63 @@
     />
   </head>
   <body>
+    <!-- Shown from the first moment until the title screen has drawn: a real bar and a notice. -->
+    <div id="boot" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+      style="position:fixed;inset:0;z-index:50;background:#0b0d10;color:#f2f2ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;font:600 18px/1.4 Barlow,Arial,sans-serif;transition:opacity .4s">
+      <div style="font:700 15px 'IBM Plex Mono',monospace;letter-spacing:.2em;color:#ffd34d">PAID LEAVE PD</div>
+      <div style="font:700 44px 'Barlow Condensed',Arial,sans-serif;letter-spacing:.02em">Critical Incident</div>
+      <div style="width:min(420px,80vw);height:10px;border-radius:5px;background:#23272e;overflow:hidden">
+        <i id="bootBar" style="display:block;height:100%;width:3%;background:#ffd34d;transition:width .3s"></i>
+      </div>
+      <div id="bootNote" style="min-height:2.8em;max-width:min(520px,86vw);text-align:center;color:#d8d8d2"></div>
+    </div>
+    <script>
+      (function () {
+        var notes = [
+          'Reminder: the coffee machine is evidence.',
+          'Bodycams must be switched on. Mostly.',
+          'Lost and found is now just Found.',
+          'The break room microwave is under internal review.',
+          'Overtime is a state of mind.',
+          'Please stop asking the siren for a volume knob.',
+          'Paperwork builds character. Yours, specifically.',
+          'Your union rep is on paid leave.',
+        ];
+        var i = Math.floor(Math.random() * notes.length);
+        var note = document.getElementById('bootNote');
+        var bar = document.getElementById('bootBar');
+        var box = document.getElementById('boot');
+        var t0 = Date.now();
+        function show() {
+          note.textContent = 'Department notice: ' + notes[i++ % notes.length];
+        }
+        show();
+        var rot = setInterval(show, 3000);
+        // Until the game says how far it is, the bar creeps toward 60% as the code downloads.
+        var ramp = setInterval(function () {
+          var s = (Date.now() - t0) / 1000;
+          var p = 60 * (1 - Math.exp(-s / 4));
+          window.ciBoot.set(Math.max(window.ciBoot.at, p));
+        }, 200);
+        window.ciBoot = {
+          at: 0,
+          set: function (p) {
+            this.at = p;
+            bar.style.width = Math.max(3, Math.min(100, p)) + '%';
+            box.setAttribute('aria-valuenow', String(Math.round(p)));
+          },
+          done: function () {
+            clearInterval(rot);
+            clearInterval(ramp);
+            this.set(100);
+            box.style.opacity = '0';
+            setTimeout(function () {
+              box.remove();
+            }, 450);
+          },
+        };
+      })();
+    </script>
     <canvas id="screen" aria-label="Bodycam view"></canvas>
 
     <div id="menu" class="overlay menu" data-screen="home">
@@ -338,6 +395,14 @@
                   <option value="small">Small</option>
                   <option value="medium" selected>Medium</option>
                   <option value="large">Large</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="textScaleSel">Text size</label>
+                <select id="textScaleSel">
+                  <option value="1" selected>100%</option>
+                  <option value="1.25">125%</option>
+                  <option value="1.5">150%</option>
                 </select>
               </div>
               <div class="field">

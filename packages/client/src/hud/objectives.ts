@@ -1,6 +1,7 @@
 import type { World } from '@ci/sim';
 import { W } from '../render/renderer';
 import { DISPLAY, txt } from './draw';
+import { fs } from './scale';
 
 /** Seconds the whole list stays up after an objective is done or failed. */
 export const OBJECTIVE_FLASH_S = 4;
@@ -82,7 +83,7 @@ export function drawObjectives(ctx: CanvasRenderingContext2D, w: World, helpUp: 
   rows.forEach((i, n) => {
     const ob = obs[i]!;
     const st = states[i]!;
-    const y = TOP + n * ROW;
+    const y = TOP + n * fs(ROW);
     const isCur = i === cur;
     const age = st === 'active' ? 99 : w.t - (watch!.changedAt[i] ?? -99);
     const pop = age >= 0 && age < TICK_S ? 1 - age / TICK_S : 0;
@@ -90,24 +91,24 @@ export function drawObjectives(ctx: CanvasRenderingContext2D, w: World, helpUp: 
     const base = st === 'done' ? '#7fd69a' : st === 'failed' ? '#ff8a84' : '#ffffff';
     const alpha = st === 'active' ? (isCur ? 1 : 0.55) : 0.8;
     const label = `${ob.text}${ob.optional && st === 'active' ? ' (optional)' : ''}`;
-    const size = isCur ? 16 : 14;
+    const size = isCur ? 18 : 16;
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.font = `${isCur ? 700 : 600} ${size}px ${DISPLAY}`;
+    ctx.font = `${isCur ? 700 : 600} ${fs(size)}px ${DISPLAY}`;
     const tw = ctx.measureText(`${label}  ${mark}`).width;
     if (isCur) {
       // The one to do now: a dark plate with an amber edge.
       ctx.fillStyle = 'rgba(0,0,0,.5)';
       ctx.beginPath();
-      ctx.roundRect(right - tw - 14, y - 17, tw + 22, 24, 4);
+      ctx.roundRect(right - tw - 14, y - fs(19), tw + 22, fs(27), 4);
       ctx.fill();
       ctx.fillStyle = `rgb(${AMBER})`;
-      ctx.fillRect(right - tw - 14, y - 17, 3, 24);
+      ctx.fillRect(right - tw - 14, y - fs(19), 3, fs(27));
     }
     if (pop > 0) {
       ctx.fillStyle = `rgba(${st === 'done' ? GREEN : '255,138,132'},${0.28 * pop})`;
       ctx.beginPath();
-      ctx.roundRect(right - tw - 14, y - 17, tw + 22, 24, 4);
+      ctx.roundRect(right - tw - 14, y - fs(19), tw + 22, fs(27), 4);
       ctx.fill();
     }
     txt(ctx, label, right - 24, y, size, base, 'right', DISPLAY, isCur ? '700' : '600');
@@ -120,11 +121,11 @@ export function drawObjectives(ctx: CanvasRenderingContext2D, w: World, helpUp: 
     const age = w.t - t.at;
     const a = Math.min(1, age / 0.25, (TOAST_S - age) / 0.5);
     const text = `${t.kind === 'done' ? 'Objective complete' : 'Objective failed'}: ${t.text}`;
-    const y = TOP + Math.max(1, rows.length) * ROW + 14;
+    const y = TOP + Math.max(1, rows.length) * fs(ROW) + 14;
     const col = t.kind === 'done' ? GREEN : '255,138,132';
     ctx.save();
     ctx.globalAlpha = Math.max(0, a);
-    ctx.font = `700 15px ${DISPLAY}`;
+    ctx.font = `700 ${fs(16)}px ${DISPLAY}`;
     const tw = ctx.measureText(text).width;
     ctx.fillStyle = 'rgba(0,0,0,.6)';
     ctx.beginPath();
@@ -132,7 +133,7 @@ export function drawObjectives(ctx: CanvasRenderingContext2D, w: World, helpUp: 
     ctx.fill();
     ctx.fillStyle = `rgb(${col})`;
     ctx.fillRect(right - tw - 24, y - 17, 3, 26);
-    txt(ctx, text, right - 6, y, 15, `rgb(${col})`, 'right', DISPLAY, '700');
+    txt(ctx, text, right - 6, y, 16, `rgb(${col})`, 'right', DISPLAY, '700');
     ctx.restore();
   }
 }
