@@ -15,7 +15,7 @@ import {
   type ServerMsg,
   type World,
 } from '@ci/sim';
-import { Lobby, loadContent, type Session } from '../src/index';
+import { Lobby, loadContent, TickMeter, type Session } from '../src/index';
 
 const content = loadContent();
 
@@ -308,5 +308,30 @@ describe('co-op server: inputs between ticks', () => {
       expect(shiftHash(p.shift!)).toBe(shiftHash(server()));
       expect(p.shift!.calls[0]!.state).toBe('done');
     }
+  });
+});
+
+describe('co-op server: lag readout', () => {
+  test('a ping is answered with how hard the server is working', () => {
+    const { lobby, players } = room(2);
+    players[0]!.send({ t: 'start' });
+    for (let i = 0; i < 30; i++) lobby.tickAll();
+    players[1]!.send({ t: 'ping', at: 123 });
+    const pong = players[1]!.last('pong')!;
+    expect(pong.at).toBe(123);
+    expect(pong.load).toBeDefined();
+    expect(pong.load!.rooms).toBe(1);
+    expect(pong.load!.tickMs).toBeGreaterThan(0);
+    expect(pong.load!.tickMaxMs).toBeGreaterThanOrEqual(pong.load!.tickMs);
+    expect(pong.load!.skipped).toBe(0);
+  });
+
+  test('the meter keeps only the last few seconds', () => {
+    const m = new TickMeter();
+    m.tick(10, 0);
+    m.skip(2, 0);
+    expect(m.read(1000)).toEqual({ tickMs: 10, tickMaxMs: 10, busy: 0.3, skipped: 2 });
+    m.tick(2, 6000);
+    expect(m.read(6000)).toMatchObject({ tickMs: 2, tickMaxMs: 2, skipped: 0 });
   });
 });

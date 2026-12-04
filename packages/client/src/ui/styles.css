@@ -691,6 +691,44 @@ input[type='number'] {
   color: #fff;
   font-size: 16px;
 }
+/* A coloured edge says how the connection is doing (see net/lag.ts). */
+#coopHud[data-lag='ok'] {
+  box-shadow: inset 3px 0 0 var(--amber);
+}
+#coopHud[data-lag='bad'] {
+  box-shadow: inset 3px 0 0 var(--red);
+}
+#pauseLag {
+  margin: 4px 0 14px;
+}
+.lagBox {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--good);
+  border-radius: 3px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+.lagBox[data-grade='ok'] {
+  border-left-color: var(--amber);
+}
+.lagBox[data-grade='bad'] {
+  border-left-color: var(--red);
+}
+.lagBox .lagVerdict {
+  margin: 2px 0 6px;
+}
+.lagRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+}
+.lagRow b {
+  color: var(--fg);
+  font-weight: 600;
+  text-align: right;
+}
 #lobbyPlayers .mute {
   margin-left: 8px;
   padding: 2px 8px;

@@ -74,7 +74,8 @@ export type ServerMsg =
   | { t: 'end' }
   | { t: 'error'; code: 'noRoom' | 'full' | 'bad' | 'notHost' | 'version'; text: string }
   | { t: 'signal'; from: string; data: unknown }
-  | { t: 'pong'; at: number }
+  /** The answer to `ping`, with how hard the server is working (see ServerLoad). */
+  | { t: 'pong'; at: number; load?: ServerLoad }
   /** The host's video moved on (see WatchState). */
   | { t: 'watch'; state: WatchState };
 
@@ -342,3 +343,16 @@ export function applyShiftTick(shift: Shift, msg: Extract<ServerMsg, { t: 'tick'
   );
   return msg.hash === undefined || msg.hash === shiftHash(shift);
 }
+
+/** How hard the co-op server is working, for the lag readout. */
+export type ServerLoad = {
+  /** Average and worst time one server tick took over the last few seconds (ms). */
+  tickMs: number;
+  tickMaxMs: number;
+  /** Share of the tick budget (33 ms at 30 Hz) the average tick uses, 0..1+. */
+  busy: number;
+  /** Ticks the server had to skip in the last few seconds because it fell behind. */
+  skipped: number;
+  /** Rooms with a call under way. */
+  rooms: number;
+};
