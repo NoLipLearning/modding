@@ -555,6 +555,30 @@ const CALL_POOLS: Record<string, readonly Item[]> = {
       'Haggling over brownies is now a sin.',
     ],
   ],
+  'unit-13': [
+    [
+      'Man Buys Storage Unit for $40; Unit Comes With Man',
+      'U-Hide-It has added the words "no people" to its auction listings.',
+    ],
+    ['Storage Yard Dispute Ends; Lamp Released to Owner', 'Unit twelve has asked about its electric bill.'],
+  ],
+  'flamingo-violation': [
+    [
+      'HOA Demands Arrest Over 42 Flamingos; Officer Counts Them Twice',
+      'The bylaws have been amended to define a flock.',
+    ],
+    ['Park Lane Flamingo Standoff Ends; Roof Flamingo Remains', 'Nobody has a ladder long enough.'],
+  ],
+  'test-drive': [
+    [
+      'Test Drive Ends After Three Days, One Traffic Stop',
+      'Honest Dale has limited test drives to the block, and to one afternoon.',
+    ],
+    [
+      'Driver Stopped With Dealer Balloons Still on Mirror',
+      'The balloons have been returned to Dale. Deflated.',
+    ],
+  ],
   'report-an-officer': [
     [
       'Man Reports Officer to Officer; Officer Takes Report',

@@ -7145,6 +7145,198 @@
    }
   },
   {
+   "id": "dales-lot",
+   "address": "Elm St by Honest Dale's",
+   "kinds": [
+    "roadside",
+    "usedCars"
+   ],
+   "points": {
+    "playerStart": {
+     "x": 82.8,
+     "y": 0,
+     "z": -28.6
+    },
+    "driverSeat": {
+     "x": 81.82,
+     "y": 0,
+     "z": -19.85
+    },
+    "driverStand": {
+     "x": 82.85,
+     "y": 0,
+     "z": -19.55
+    },
+    "driverDoor": {
+     "x": 83.12,
+     "y": 0,
+     "z": -19.85
+    },
+    "patrolCar": {
+     "x": 81.6,
+     "y": 0,
+     "z": -30
+    },
+    "suspectCar": {
+     "x": 81.4,
+     "y": 0,
+     "z": -20
+    }
+   },
+   "adds": {
+    "props": [
+     {
+      "kind": "car",
+      "id": "patrol",
+      "pos": {
+       "x": 81.6,
+       "y": 0,
+       "z": -30
+      },
+      "params": {
+       "color": 1053206,
+       "police": true,
+       "headOn": true,
+       "plate": "HC-0012"
+      }
+     },
+     {
+      "kind": "car",
+      "id": "sedan",
+      "pos": {
+       "x": 81.4,
+       "y": 0,
+       "z": -20
+      },
+      "params": {
+       "color": 12632256,
+       "door": true,
+       "tailOn": true,
+       "plate": "DLR-0003"
+      }
+     }
+    ],
+    "solids": [
+     {
+      "minX": 80.65,
+      "maxX": 82.55,
+      "minZ": -32.4,
+      "maxZ": -27.6
+     },
+     {
+      "minX": 80.45,
+      "maxX": 82.35,
+      "minZ": -22.4,
+      "maxZ": -17.6
+     }
+    ],
+    "colliders": [
+     {
+      "center": {
+       "x": 81.6,
+       "y": 0.62,
+       "z": -30
+      },
+      "half": {
+       "x": 0.92,
+       "y": 0.42,
+       "z": 34.36
+      },
+      "tag": "car"
+     },
+     {
+      "center": {
+       "x": 81.6,
+       "y": 1.24,
+       "z": -30.25
+      },
+      "half": {
+       "x": 0.8,
+       "y": 0.29,
+       "z": 33.15
+      },
+      "tag": "car"
+     },
+     {
+      "center": {
+       "x": 81.4,
+       "y": 0.62,
+       "z": -20
+      },
+      "half": {
+       "x": 0.92,
+       "y": 0.42,
+       "z": 34.36
+      },
+      "tag": "car"
+     },
+     {
+      "center": {
+       "x": 81.4,
+       "y": 1.24,
+       "z": -20.25
+      },
+      "half": {
+       "x": 0.8,
+       "y": 0.29,
+       "z": 33.15
+      },
+      "tag": "car"
+     }
+    ],
+    "lights": [
+     {
+      "id": "lightbarRed",
+      "kind": "point",
+      "color": "#ff2014",
+      "intensity": 0,
+      "range": 15,
+      "pos": {
+       "x": 81.9,
+       "y": 1.9,
+       "z": -30.2
+      },
+      "strobe": "red",
+      "peak": 80
+     },
+     {
+      "id": "lightbarBlue",
+      "kind": "point",
+      "color": "#2a50ff",
+      "intensity": 0,
+      "range": 15,
+      "pos": {
+       "x": 81.3,
+       "y": 1.9,
+       "z": -30.2
+      },
+      "strobe": "blue",
+      "peak": 95
+     },
+     {
+      "id": "takedown",
+      "kind": "spot",
+      "color": "#fff4e0",
+      "intensity": 230,
+      "range": 45,
+      "pos": {
+       "x": 81.6,
+       "y": 1.1,
+       "z": -27.6
+      },
+      "target": {
+       "x": 81.8,
+       "y": 0.9,
+       "z": -21
+      },
+      "angle": 0.42,
+      "penumbra": 0.6,
+      "shadow": true
+     }
+    ]
+   }
+  },
+  {
    "id": "pine-court",
    "address": "Pine Court, Elm Heights",
    "kinds": [
@@ -7343,7 +7535,8 @@
    "address": "U-Hide-It Self Storage, Mill Ln",
    "kinds": [
     "alley",
-    "prowler"
+    "prowler",
+    "storage"
    ],
    "points": {
     "playerStart": {
