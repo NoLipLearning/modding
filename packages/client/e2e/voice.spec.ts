@@ -95,3 +95,44 @@ test('co-op voice: teammates link up, fade with distance, and the radio reaches 
   await b.keyboard.up('KeyN');
   await expect.poll(async () => (await voice(a)).peers[0]!.mix.radio, frames).toBe(0);
 });
+
+test('voice polish: mic test in the lobby, per-player volume, and the pause screen controls', async ({
+  browser,
+}) => {
+  test.slow();
+  const a = await player(browser);
+  await a.locator('#menu .home [data-go=coop]').click();
+  await a.fill('#coopName', 'Eric');
+  await a.click('#hostBtn');
+  await expect
+    .poll(() => a.evaluate(() => (window.__ci as unknown as VoiceCI).coop().code))
+    .toMatch(/^[A-Z]{4}$/);
+  // The mic test hears the fake microphone's tone, then stops when pressed again.
+  await a.click('#micTestBtn');
+  await expect(a.locator('#micNote')).toContainText(/Say something|Loud and clear/);
+  await expect(a.locator('#micBar')).toBeVisible();
+  await a.click('#micTestBtn');
+  await expect(a.locator('#micBar')).toBeHidden();
+
+  const code = await a.evaluate(() => (window.__ci as unknown as VoiceCI).coop().code);
+  const b = await player(browser, `&room=${code}`);
+  await b.fill('#coopName', 'Sam');
+  await b.click('#joinBtn');
+  await expect(a.locator('#lobbyPlayers li')).toHaveCount(2, frames);
+  // Eric turns Sam down to half before the call: it holds once voice links up.
+  await a.locator('#lobbyPlayers .mateVol').fill('50');
+  await a.click('#coopStart');
+  await expect.poll(() => b.evaluate(() => window.__ci.mode()), frames).toBe('play');
+  await expect
+    .poll(async () => (await voice(a)).peers.map((x) => [x.state, x.audio]), { timeout: 60_000 })
+    .toEqual([['connected', true]]);
+  await expect.poll(async () => (await voice(a)).peers[0]!.mix.prox, frames).toBeCloseTo(0.5);
+
+  // The pause screen lists Sam with his volume and a mute button.
+  await a.keyboard.press('Escape');
+  await expect(a.locator('#pauseVoice')).toBeVisible(frames);
+  await expect(a.locator('#pauseMates li')).toHaveCount(1);
+  await expect(a.locator('#pauseMates .mateVol')).toHaveValue('50');
+  await a.locator('#pauseMates .mute').click();
+  await expect.poll(async () => (await voice(a)).peers[0]!.mix.prox, frames).toBe(0);
+});

@@ -2,6 +2,7 @@ import type { Coop } from '../net/coop';
 import { joinLink } from '../net/coop';
 import type { Settings } from '../settings';
 import { bindCoopOnline } from './coopOnline';
+import { bindMicTest, teammateRows, type VoiceControls } from './voiceUi';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -26,10 +27,7 @@ export function bindCoopPanel(
     startShift(): void;
     leave(): void;
     save(): void;
-    /** Mutes one teammate's voice for you. */
-    mute(id: string, on: boolean): void;
-    muted(id: string): boolean;
-  },
+  } & VoiceControls,
 ): CoopPanel {
   const nameIn = $<HTMLInputElement>('coopName');
   const codeIn = $<HTMLInputElement>('joinCode');
@@ -80,6 +78,8 @@ export function bindCoopPanel(
   if (screen) new MutationObserver(onShow).observe(screen, { attributes: true, attributeFilter: ['hidden'] });
   onShow();
 
+  const micTest = bindMicTest($<HTMLButtonElement>('micTestBtn'), $('micBar'), $('micNote'));
+
   const room = new URLSearchParams(location.search).get('room');
   if (room) codeIn.value = room.toUpperCase().slice(0, 4);
 
@@ -88,27 +88,9 @@ export function bindCoopPanel(
     $('coopForm').hidden = inRoom;
     $('lobby').hidden = !inRoom;
     $('coopNavNote').textContent = inRoom ? `In room ${coop.code}` : 'Play with up to 5 officers';
-    if (!inRoom) return;
+    if (!inRoom) return micTest.stop();
     $('lobbyCode').textContent = coop.code;
-    $('lobbyPlayers').replaceChildren(
-      ...coop.players.map((p, i) => {
-        const li = document.createElement('li');
-        li.textContent = `${p.name}${i === 0 ? ' (host)' : ''}${p.id === coop.id ? ' (you)' : ''} `;
-        if (p.id !== coop.id) {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'mute';
-          const label = () => (b.textContent = on.muted(p.id) ? 'Unmute' : 'Mute');
-          label();
-          b.addEventListener('click', () => {
-            on.mute(p.id, !on.muted(p.id));
-            label();
-          });
-          li.append(b);
-        }
-        return li;
-      }),
-    );
+    $('lobbyPlayers').replaceChildren(...teammateRows(coop.players, coop.id, coop.players[0]?.id, on));
     const start = $<HTMLButtonElement>('coopStart');
     start.hidden = !coop.isHost || coop.status === 'playing';
     start.textContent = coop.status === 'lobby' ? 'Start the call together' : 'Run the call again';
