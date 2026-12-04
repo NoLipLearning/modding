@@ -199,6 +199,16 @@ export function buildLevelView(
   const pole = std(0x3a3d42, 0.6, 0.5);
   const fence = std(0x3a3128, 0.95);
 
+  const fakePool = new THREE.MeshBasicMaterial({
+    color: 0xffa860,
+    transparent: true,
+    opacity: 0.22,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    polygonOffset: true,
+    polygonOffsetFactor: -4,
+    polygonOffsetUnits: -4,
+  });
   for (const p of level.props) {
     const { x, y, z } = p.pos;
     const prm = (p.params ?? {}) as Record<string, unknown>;
@@ -220,6 +230,15 @@ export function buildLevelView(
           false,
         );
         if (day) break;
+        if (prm.fake) {
+          // A back-street lamp: no real light (they cost), just a warm pool on the ground.
+          const pool = new THREE.Mesh(new THREE.CircleGeometry(5, 20), fakePool);
+          pool.rotation.x = -Math.PI / 2;
+          pool.position.set(x + dir * 2.3, 0.04, z);
+          pool.renderOrder = 2;
+          root.add(pool);
+          break;
+        }
         const L = new THREE.PointLight(0xffa860, 320, 30, 2);
         L.position.set(x + dir * 2.3, 6.5, z);
         root.add(L);
@@ -468,6 +487,8 @@ function buildStreets(level: Level, root: THREE.Group, maxAniso: number): void {
       false,
     ).rotation.x = -Math.PI / 2;
     if (s.kind !== 'road') continue;
+    // Back lanes (under 7 m) and unnamed joining pieces get no centre line.
+    if (!s.name || Math.min(w, d) < 7) continue;
     const alongZ = d >= w;
     const len = alongZ ? d : w;
     // One strip with a dash texture (mip-mapped, so it fades with distance rather than flickering).
