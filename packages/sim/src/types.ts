@@ -33,7 +33,13 @@ export type Weapon = 0 | 1 | 2 | 3 | 4; // holstered, pistol, taser, pepper spra
 /** The long guns a patrol car carries in its trunk (see `longGuns.ts`). */
 export type LongGunId = 'beanbag' | 'shotgun' | 'rifle';
 /** One long gun and the rounds left in it and spare. */
-export type LongGun = { id: LongGunId; mag: number; spare: number };
+export type LongGun = {
+  id: LongGunId;
+  mag: number;
+  spare: number;
+  /** While loading shell by shell: when the next shell is in (0 or missing = not loading). */
+  loadAt?: number;
+};
 
 export type PlayerInput = {
   move: { x: number; z: number };

@@ -26,6 +26,8 @@ function weight(e: SimEvent): number {
       return e.dead ? 9 : 7;
     case 'taser':
       return e.hit ? 6 : 4;
+    case 'beanbag':
+      return e.down ? 7 : e.hit ? 5 : 3;
     case 'spray':
       return e.hit ? 5 : 3;
     case 'takedown':
@@ -80,6 +82,8 @@ function label(e: SimEvent): string {
       return e.dead ? 'Suspect down' : 'Suspect down';
     case 'taser':
       return 'Taser';
+    case 'beanbag':
+      return 'Beanbag';
     case 'takedown':
       return 'Takedown';
     case 'cuffed':

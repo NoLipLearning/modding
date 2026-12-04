@@ -312,7 +312,7 @@ export function damageCivilian(
   zone: Zone,
   dmg: number,
   by: 'officer' | 'driver',
-  weapon: 'pistol' | 'taser' | 'spray',
+  weapon: 'pistol' | 'taser' | 'spray' | 'beanbag',
 ): void {
   c.hp -= dmg;
   const dead = c.hp <= 0;
