@@ -33,6 +33,7 @@ import { dozerTick, firstShiftOptions } from './firstShift';
 import { FILL_AFTER, fillLine, toneOf, toneOptions } from './laughs';
 import { callKind, districtOf, paceOptions } from './pacing';
 import { updateSights, type SightNow } from './sights';
+import { AFTERMATH_KIND, aftermathCall } from './aftermath';
 import { PERSONALITIES } from './driver/personality';
 import { PURSUIT_S, runnerFor, spikePoints, startPursuit } from './pursuit';
 import { DT, type DriverMode, type Officer, type PlayerInput, type TwistMode, type World } from './types';
@@ -83,6 +84,8 @@ export type ShiftCall = {
   pinned?: { personality: string; record: string };
   /** A pursuit to stop with a spike strip: it plays out on the patrol map (see `pursuit.ts`). */
   pursuit?: boolean;
+  /** A car on the patrol map this call is staged around: it leaves the map when the call starts. */
+  carId?: string;
 };
 
 /** What dispatch and the officers say on the radio during the shift (not during a call). */
@@ -356,7 +359,12 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
       c.endedAt = shift.t;
       if (p?.endedAt) c.at = { ...p.endedAt };
       say(shift, 'dispatch', p?.outcome === 'spiked' ? SPIKE_DONE : SPIKE_MISSED);
-      shift.nextCallAt = shift.t + nextGap(shift);
+      // The driver is still there: the aftermath is the next call (plan K5).
+      const after = aftermathCall(shift);
+      if (after) {
+        shift.calls.push(after.call);
+        say(shift, 'dispatch', after.radio);
+      } else shift.nextCallAt = shift.t + nextGap(shift);
     }
   } else if (c?.state === 'enRoute') {
     if (alive.some((o) => Math.hypot(o.pos.x - c.at.x, o.pos.z - c.at.z) <= ARRIVE_RADIUS))
@@ -479,7 +487,7 @@ function offerCall(shift: Shift): void {
   if (wantsSpike(shift)) return offerSpike(shift);
   let options: { inc: Incident; siteId: string }[] = [];
   for (const inc of shift.opts.incidents)
-    if (runsAt(inc.when, shift.time))
+    if (runsAt(inc.when, shift.time) && inc.site.kind !== AFTERMATH_KIND)
       for (const s of matchingSites(shift.level, inc)) options.push({ inc, siteId: s.id });
   // A first shift's calls are picked: the easy traffic stop, then one new thing each, close by.
   const opening = !!shift.opts.firstShift && !shift.calls.length;
@@ -606,6 +614,7 @@ function startCall(shift: Shift, c: ShiftCall): void {
       speed: 0,
     }));
   w.officers.forEach((o, i) => (o.seated = w.cars.some((car) => car.seats.includes(i))));
+  if (c.carId) shift.patrol.cars = shift.patrol.cars.filter((car) => car.id !== c.carId);
   c.state = 'onScene';
   c.startedAt = shift.t;
   if (c.told) say(shift, 'dispatch', FOG_CORRECTION(c.kind, c.address));

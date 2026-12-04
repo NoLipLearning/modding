@@ -275,6 +275,8 @@ export function computeReview(rec: Recording): Review {
   const good = (g?.goodEndings ?? ['cuffed']).some((k) => endings[k] && (k === 'cuffed' || clean));
   if (good && noForce) add(word('resolved', 'Resolved without deadly force'), 15);
   if (has('tased')) add('Less-lethal force (taser) used', 0);
+  // Plan K5: the pursuit's aftermath has a bill.
+  if (rec.crashedInto) add(`Property damage: one (1) ${rec.crashedInto.replace(/^the /, '')}`, 0);
   // Plan L6: a long gun on a call that didn't warrant one is written down.
   const lg =
     rec.longGun === 'unwarranted' ? ev.find((e) => e.type === 'longGun' && e.how === 'taken') : undefined;

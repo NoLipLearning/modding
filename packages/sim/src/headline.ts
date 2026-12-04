@@ -579,6 +579,30 @@ const CALL_POOLS: Record<string, readonly Item[]> = {
       'The balloons have been returned to Dale. Deflated.',
     ],
   ],
+  'aftermath-drive-through': [
+    [
+      'Driver Who Hit Building Asks for Large Fries',
+      'The building does not have a drive-through. It does now.',
+    ],
+  ],
+  'aftermath-flip-flops': [
+    [
+      'Suspect Flees Crash on Foot, in Flip-Flops, at Walking Pace',
+      'Officers report the pursuit was "leisurely."',
+    ],
+  ],
+  'aftermath-receipt': [
+    [
+      'Man Who Drove Into Building Requests Itemized Receipt',
+      'The receipt has been laminated at his request.',
+    ],
+  ],
+  'aftermath-gnomes': [
+    [
+      'Crashed Car Full of Garden Gnomes; Elm Heights Rejoices',
+      'Forty gnomes are home. Several are not speaking to their owners.',
+    ],
+  ],
   'report-an-officer': [
     [
       'Man Reports Officer to Officer; Officer Takes Report',
