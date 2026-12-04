@@ -1,6 +1,7 @@
 import { defOf } from './driver/personality';
 import type { Grading, Intent, SimEvent, Site, Temper } from '@ci/shared';
 import { stripsIn } from './spikes';
+import { callKind } from './pacing';
 import type { Driver, Frame, Officer, World } from './types';
 
 export type Recording = {
@@ -32,6 +33,9 @@ export type Recording = {
   slump?: 'overdose' | 'drunk' | 'startled';
   /** The driver needed first aid when found (a welfare call or an overdose). */
   needsAid?: boolean;
+  /** Whether a long gun fit the call (plan L6), and what dispatch called it, for the review. */
+  longGun?: 'warranted' | 'unwarranted';
+  callKind?: string;
   /** The call's own grading rules (missing: the traffic-stop rubric). */
   grading?: Grading;
   /** Shift modifiers in force (missing: none). */
@@ -167,6 +171,9 @@ export function toRecording(world: World): Recording {
     ...(world.slump0 ? { slump: world.slump0 } : {}),
     ...(world.incident.roles.driver.startsDown || world.slump0 === 'overdose' ? { needsAid: true } : {}),
     ...(world.incident.grading ? { grading: world.incident.grading } : {}),
+    ...(world.incident.longGun
+      ? { longGun: world.incident.longGun, callKind: callKind(world.incident) }
+      : {}),
     temper: world.driver.temper.start,
     ...(stopInfo(world) ? { stop: stopInfo(world)! } : {}),
     ...(world.incident.clock ? { clock: world.incident.clock } : {}),

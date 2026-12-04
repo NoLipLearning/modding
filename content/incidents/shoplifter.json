@@ -1,5 +1,6 @@
 {
   "id": "shoplifter",
+  "longGun": "unwarranted",
   "title": "Shoplifter, Harbor Plaza corner store",
   "when": ["day"],
   "mission": 6,

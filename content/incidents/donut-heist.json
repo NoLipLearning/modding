@@ -1,5 +1,6 @@
 {
   "id": "donut-heist",
+  "longGun": "unwarranted",
   "base": "gas-station-armed",
   "mission": 18,
   "title": "The donut heist, Probable Cause Donuts",

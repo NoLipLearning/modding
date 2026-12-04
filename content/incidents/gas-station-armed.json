@@ -1,5 +1,6 @@
 {
   "id": "gas-station-armed",
+  "longGun": "warranted",
   "title": "Armed man at the gas station",
   "when": ["dusk", "night"],
   "mission": 3,

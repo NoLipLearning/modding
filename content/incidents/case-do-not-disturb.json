@@ -1,5 +1,6 @@
 {
   "id": "case-do-not-disturb",
+  "longGun": "unwarranted",
   "base": "checkout-time",
   "mission": 212,
   "title": "Do Not Disturb, Alibi Inn",

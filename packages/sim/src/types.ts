@@ -581,6 +581,9 @@ export type World = {
   time?: TimeOfDay;
   /** Town secrets: seconds held at a `stand`/`light` one, and presses on a multi-press one, by id. */
   secretT?: Record<string, number>;
+  /** A long gun has been seen by the suspect, and dispatch has had its say about one (plan L6, once per call). */
+  longGunSeen?: boolean;
+  longGunRadioed?: boolean;
   seed: number;
   rng: Rng;
   /** Cosmetic randomness (ragdoll drama, twitches) kept apart so it can never change outcomes. */

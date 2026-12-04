@@ -1,5 +1,6 @@
 {
   "id": "ride-along",
+  "longGun": "unwarranted",
   "title": "Ride-Along: your first call",
   "when": ["day", "dusk", "night"],
   "mission": 100,

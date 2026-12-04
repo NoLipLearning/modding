@@ -1,5 +1,6 @@
 {
   "id": "barricaded-man",
+  "longGun": "warranted",
   "title": "Barricaded man, 1180 Park Lane",
   "when": ["dusk", "night"],
   "mission": 9,

@@ -663,6 +663,11 @@ export const IncidentSchema = z.object({
    * shift only sends it then; left out, any time.
    */
   when: WHEN.optional(),
+  /**
+   * Whether a long gun from the trunk fits this call (plan 08, step L6): `warranted` for a reported
+   * gun, shots fired or a barricade. On an `unwarranted` call, bringing one costs points and spooks people.
+   */
+  longGun: z.enum(['warranted', 'unwarranted']).optional(),
   /** The kind of place the call needs; any level site tagged with it can host the call. */
   site: z.object({ kind: z.string() }),
   /** Where the call is, as the officer says it on the radio ("Route 9", "Alder Court 3B"). */
