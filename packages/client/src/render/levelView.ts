@@ -3,6 +3,7 @@ import { buildSky, DAY_SKY, DUSK_SKY, skyFor } from './sky';
 import { litLevel, renderTime } from './timeOfDay';
 import { dimLit, flatShadows } from './dayLook';
 import { buildGround } from './groundKit';
+import { buildEdges, type EdgeView } from './edgeKit';
 import { signFaces, signTexture, stripeTexture } from './signKit';
 import { STYLE_LIGHT, toonUnique, type NightLook } from './style';
 import { TOWN_ENVS, type Level, type LevelEnv } from '@ci/shared';
@@ -119,6 +120,7 @@ export function buildLevelView(
     root.add(moon.target);
   }
 
+  let edges: EdgeView | null = null;
   if ((level.ground ?? 'route') === 'route') {
     const grassMap = noiseTex(28, 36, 22, 26, 256, 0, maxAniso);
     grassMap.repeat.set(60, 60);
@@ -180,6 +182,7 @@ export function buildLevelView(
       false,
     ).rotation.x = -Math.PI / 2;
     buildStreets(level, root, maxAniso);
+    edges = buildEdges(level, root);
   }
   const interior = buildInterior(level, root, maxAniso);
 
@@ -403,6 +406,7 @@ export function buildLevelView(
       }
       detail.update(t);
       interior.update(t);
+      edges?.update(t);
       flickers.forEach(
         (m, i) => (m.emissiveIntensity = (1.2 + Math.sin(t * 7 + i) * 0.6 + Math.sin(t * 23) * 0.4) * lit),
       );

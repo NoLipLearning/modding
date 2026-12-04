@@ -98,6 +98,19 @@ describe('town guard rails', () => {
     }
   });
 
+  test('the town has a reason to stop on every side, and nothing solid past its bounds', () => {
+    const kinds = new Set((town.edges ?? []).map((e) => e.kind));
+    for (const k of ['water', 'rail', 'ridge', 'boardwalk', 'barricade'] as const)
+      expect(kinds.has(k), k).toBe(true);
+    const b = town.bounds;
+    const out = town.solids.filter(
+      (s) => s.minX >= b.maxX || s.maxX <= b.minX || s.minZ >= b.maxZ || s.maxZ <= b.minZ,
+    );
+    expect(out).toEqual([]);
+    // The boardwalk rail keeps people out of the water, except onto the pier.
+    expect(town.solids.some((s) => s.minX < 97 && s.maxX > 97 && s.minZ < -50 && s.maxZ > -10)).toBe(true);
+  });
+
   test('walkers walk on pavement and traffic drives on roads', () => {
     for (const w of town.walks ?? [])
       for (const p of w.points) expect(surfaceAt(town, p.x, p.z), `${w.id} ${p.x},${p.z}`).not.toBe('grass');
