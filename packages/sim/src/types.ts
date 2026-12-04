@@ -1,6 +1,7 @@
 import type { Story } from './dialogue/story';
 import type { PersonalityState } from './driver/personality';
 import type { TemperState } from './driver/temper';
+import type { Face } from './faces';
 import type { TellKind } from './dialogue/talk';
 import type { Floor } from './dialogue/floor';
 import type {
@@ -439,6 +440,8 @@ export type Frame = {
     doorAngle: number;
     /** 45 particle floats while ragdolled, else null. */
     ragdoll: number[] | null;
+    /** The face they wear (plan C9; missing in older recordings). */
+    face?: Face;
   };
   groundGun: GroundGun;
   /** Door angles, same order as `level.doors`. */

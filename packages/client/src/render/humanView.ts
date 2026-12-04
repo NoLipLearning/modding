@@ -2,12 +2,13 @@ import { createMateTools, type MateTools } from './worldTools';
 import { buildItem } from './itemModels';
 import * as THREE from 'three';
 import type { Build, Hat, Outfit } from '@ci/shared';
-import { BODY_SCALE, type Joint, type JointName, type Skeleton } from '@ci/sim';
+import { BODY_SCALE, type Joint, type JointName, type Skeleton, type Face } from '@ci/sim';
 import type { CharacterRig } from './character';
 import { addHumanDetail } from './humanDetail';
 import { createSculptBody } from './sculpt';
 import { variantFor } from './sculpt/body';
 import { addWear, type Wear } from './outfitKit';
+import { createFaceKit } from './faceKit';
 import { createLife, type LifeInput } from './life';
 
 export type HumanColors = {
@@ -73,6 +74,8 @@ export type HumanView = {
   sculptShown(): boolean;
   /** The colours the body is dressed in now. */
   look(): HumanColors;
+  /** Shows a mood on the face (plan C9); undefined or 'calm' leaves the painted face alone. */
+  setFace(face: Face | undefined): void;
   /** Call once per rendered frame after posing, with the sim (or replay) time. */
   update(t: number): void;
 };
@@ -184,6 +187,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const flying: { obj: THREE.Object3D; v: THREE.Vector3; spin: THREE.Vector3; last: number }[] = [];
 
   const bodyMeshes = meshes.slice();
+  const face = createFaceKit(neck, c.skin);
   const gun = group(R.hand, 0, 0, 0);
   const tools = createMateTools(gun);
   gun.visible = false;
@@ -267,6 +271,17 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     look() {
       return colors;
     },
+    setFace(f) {
+      const before = face.meshes.length;
+      face.set(f);
+      if (face.meshes.length === before) return;
+      // A mood shown for the first time: its new shapes hide and show with the rest of the body.
+      const on = !(character && wantCharacter);
+      for (const m of face.meshes.slice(before)) {
+        m.visible = on;
+        bodyMeshes.push(m);
+      }
+    },
     setCharacter(rig) {
       if (character && character !== rig) character.object.removeFromParent();
       character = rig;
@@ -296,6 +311,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         bodyMeshes.push(...sculpt.meshes);
         shape = nextShape;
       } else sculpt.setLook(colors);
+      face.setSkin(colors.skin);
       if (nextWear !== wearing || flying.length) {
         for (const m of wear.meshes) {
           m.removeFromParent();
