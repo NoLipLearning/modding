@@ -186,7 +186,28 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (s.shift && !s.paused) drawShiftHud(ctx, s.shift, keyLabel(k.answer));
   if (s.wheel && o.alive) drawWheel(ctx, w, s.wheel, keyLabel(k.talk));
   if (s.wheel && o.alive) drawGear(ctx, w, s.wheel.gear);
-  if (!o.alive) {
+  if (o.down) {
+    // On the ground, still in it: the clock, what you can do, and a partner's progress.
+    const left = Math.max(0, Math.ceil(o.down.until - w.t));
+    txt(ctx, "YOU'RE DOWN", W / 2, H / 2 - 30, 42, '#ff6a60', 'center', DISPLAY, '700');
+    if (o.down.prog > 0) {
+      txt(ctx, 'Someone is getting you up…', W / 2, H / 2 + 14, 20, '#e8f1ea', 'center');
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.fillRect(W / 2 - 120, H / 2 + 30, 240, 8);
+      ctx.fillStyle = '#7fd08a';
+      ctx.fillRect(W / 2 - 120, H / 2 + 30, 240 * Math.min(1, o.down.prog), 8);
+    } else txt(ctx, `Help has ${left} seconds to reach you`, W / 2, H / 2 + 14, 20, '#e8f1ea', 'center');
+    drawPrompt(
+      ctx,
+      [
+        { key: keyLabel(k.talk), text: 'Call for backup' },
+        { key: keyLabel(k.codeFour), text: 'Give up' },
+      ],
+      W / 2,
+      H / 2 + 78,
+      { size: 16 },
+    );
+  } else if (!o.alive) {
     ctx.fillStyle = `rgba(0,0,0,${Math.min(0.8, o.deathT / 4)})`;
     ctx.fillRect(0, 0, W, H);
     if (o.deathT > 1.5) txt(ctx, 'OFFICER DOWN', W / 2, H / 2, 46, '#ff6a60', 'center', DISPLAY, '700');

@@ -173,7 +173,10 @@ export type Officer = {
   /** Set on the AI backup officer: what he's doing. No player drives him. */
   ai?: BackupBrain;
   /** Carrying a spike strip (see `spikes.ts`). */
-  strip?: boolean;
+  strip?: boolean; /** On the ground and able to be got back up (see `officerDown.ts`): since when, until when, how far a partner has got, and the tick they last held on. */
+  down?: { at: number; until: number; prog: number; heldAt: number };
+  /** Times got back up this call. */
+  revived?: number;
 };
 
 export type DriverState =
@@ -387,6 +390,8 @@ export type Frame = {
     lean: number;
     /** In a car seat. */
     seated?: boolean;
+    /** On the ground, able to be got back up (the officer's `down`). */
+    lying?: boolean;
   };
   /** Drivable cars, same order as `world.cars` (missing when there are none). */
   cars?: {
@@ -579,6 +584,8 @@ export type World = {
   pursuit?: Pursuit;
   /** Fronts a car has gone into this shift (they stay smashed until the shift ends). */
   crashes?: { target: string; at: { x: number; z: number }; yaw: number; t: number }[];
+  /** Unit 14 has got a downed player up this call (he does it once). */
+  backupRevived?: boolean;
   /** Things the player tried around the chase and the strips, each noted once (see `pursuitTries.ts`). */
   tries?: ('roadblock' | 'inRoad' | 'ownStrip' | 'leftStrip')[];
   equipment: Equipment;

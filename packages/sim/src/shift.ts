@@ -32,6 +32,7 @@ import { rideAlongTick } from './rideAlong';
 import { dozerTick, firstShiftOptions } from './firstShift';
 import { FILL_AFTER, fillLine, toneOf, toneOptions } from './laughs';
 import { PERSONALITIES } from './driver/personality';
+import { backOnDuty } from './officerDown';
 import { PURSUIT_S, runnerFor, spikePoints, startPursuit } from './pursuit';
 import { DT, type DriverMode, type Officer, type PlayerInput, type TwistMode, type World } from './types';
 
@@ -604,6 +605,8 @@ function closeCall(shift: Shift): void {
   c.result = { grade: review.grade, score: review.score, outcome: review.outcome };
   // The backup officer and his car stay at the scene.
   w.officers.forEach((o, i) => !o.ai && shift.patrol.officers[i] && carry(o, shift.patrol.officers[i]));
+  // Anyone who went down is back for the next call (medical leave is short, and fully paid).
+  for (const o of shift.patrol.officers) backOnDuty(o, 100);
   const traffic = shift.patrol.cars.filter((car) => car.ai);
   const ours = w.cars.filter((car) => car.id !== BACKUP_CAR && !car.ambulance);
   if (ours.length) shift.patrol.cars = [...ours, ...traffic];

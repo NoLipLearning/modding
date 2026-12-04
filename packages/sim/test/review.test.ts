@@ -64,7 +64,7 @@ describe('review', () => {
     expect(done.grade).toBe('S');
   });
 
-  test('an officer killed in the line of duty is graded F', () => {
+  test('an officer down and out for the call is graded F', () => {
     const r = computeReview(rec([cmd(5), { t: 9, type: 'officerDown' }], 'fight'));
     expect(r.grade).toBe('F');
     expect(r.outcome).toBe('Officer down');

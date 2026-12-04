@@ -246,3 +246,4 @@ export * from './spikes';
 export { FLAT_MAX, FLAT_BRAKE } from './vehicle';
 export * from './pursuit';
 export * from './pursuitTries';
+export * from './officerDown';
