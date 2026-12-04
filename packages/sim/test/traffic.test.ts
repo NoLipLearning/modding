@@ -193,3 +193,69 @@ describe('passers-by can be shot (playtest round 2)', () => {
     expect(walker.pos).toEqual(at);
   });
 });
+
+describe('street life (town step 13)', () => {
+  test('day-only walks stay empty on a night shift', () => {
+    const level = {
+      ...hood,
+      walks: [
+        {
+          id: 'sun',
+          points: [
+            { x: 0, z: 0 },
+            { x: 10, z: 0 },
+          ],
+          when: ['day' as const],
+        },
+        {
+          id: 'moon',
+          points: [
+            { x: 0, z: 2 },
+            { x: 10, z: 2 },
+          ],
+          when: ['night' as const],
+        },
+      ],
+      waits: [],
+    };
+    const s = createShift(level, { seed: 3, incidents: cat.incidents, length: 600 });
+    expect(s.patrol.walkers.length).toBeGreaterThan(0);
+    expect(s.patrol.walkers.every((w) => w.walk === 'moon')).toBe(true);
+  });
+
+  test('a passer-by stops at a wait point for its time, then walks on', () => {
+    const level = {
+      ...hood,
+      walks: [
+        {
+          id: 'line',
+          points: [
+            { x: -20, z: 0.2 },
+            { x: 20, z: 0.2 },
+          ],
+        },
+      ],
+      waits: [{ at: { x: 0, z: 0.2 }, secs: [3, 4] as [number, number], pose: 'phone' }],
+    };
+    const s = createShift(level, { seed: 3, incidents: cat.incidents, length: 600 });
+    s.nextCallAt = 1e9;
+    s.nextOnViewAt = 1e9;
+    const w = s.patrol.walkers[0]!;
+    s.patrol.walkers.length = 1;
+    w.pos = { x: -3, y: 0, z: 0.2 };
+    w.next = 1;
+    let waited = 0;
+    let pose: string | undefined;
+    for (let i = 0; i < 30 * 12; i++) {
+      run(s, 1 / 30);
+      if (w.waitT) {
+        waited += 1 / 30;
+        pose = w.pose;
+      }
+    }
+    expect(pose).toBe('phone');
+    expect(waited).toBeGreaterThanOrEqual(2.9);
+    expect(waited).toBeLessThanOrEqual(4.1);
+    expect(w.pos.x).toBeGreaterThan(2);
+  });
+});
