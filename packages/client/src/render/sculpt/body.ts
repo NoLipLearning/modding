@@ -44,7 +44,13 @@ const cache = new Map<string, Built>();
 /** Running cost of carving wounds since the page loaded (for the character sheet's measurements). */
 const carveCost = { carves: 0, lastMs: 0, maxMs: 0, totalMs: 0 };
 /** How many pristine segments are cached, and what carving (dig plus re-mesh) has cost so far. */
-export function sculptStats(): { cached: number; carves: number; lastMs: number; maxMs: number; avgMs: number } {
+export function sculptStats(): {
+  cached: number;
+  carves: number;
+  lastMs: number;
+  maxMs: number;
+  avgMs: number;
+} {
   const { carves, lastMs, maxMs, totalMs } = carveCost;
   return { cached: cache.size, carves, lastMs, maxMs, avgMs: carves ? totalMs / carves : 0 };
 }

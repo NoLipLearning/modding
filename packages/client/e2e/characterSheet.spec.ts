@@ -136,14 +136,23 @@ test.describe('character sheets', () => {
       await lookAt(page, null, 3, 0, true);
       tiles.push({ src: await tile(page, 230, 470), label: `seed ${seed} front` });
       await lookAt(page, null, 3, Math.PI / 2, true);
-      tiles.push({ src: await tile(page, 230, 470), label: `seed ${seed} side` });
+      tiles.push({
+        src: await tile(page, 230, 470),
+        label: `seed ${seed} from their left (they turn to face you)`,
+      });
     }
-    await saveSheet(browser, `${OUT}/people.png`, 'People: 12 seeds, front and side (night, flashlight)', 6, [
-      ...tiles.filter((_t, i) => i % 2 === 0).slice(0, 6),
-      ...tiles.filter((_t, i) => i % 2 === 1).slice(0, 6),
-      ...tiles.filter((_t, i) => i % 2 === 0).slice(6),
-      ...tiles.filter((_t, i) => i % 2 === 1).slice(6),
-    ]);
+    await saveSheet(
+      browser,
+      `${OUT}/people.png`,
+      'People: 12 seeds, front and from their left (night, flashlight)',
+      6,
+      [
+        ...tiles.filter((_t, i) => i % 2 === 0).slice(0, 6),
+        ...tiles.filter((_t, i) => i % 2 === 1).slice(0, 6),
+        ...tiles.filter((_t, i) => i % 2 === 0).slice(6),
+        ...tiles.filter((_t, i) => i % 2 === 1).slice(6),
+      ],
+    );
     expect(errors).toEqual([]);
   });
 
@@ -199,7 +208,7 @@ test.describe('character sheets', () => {
       await lookAt(page, await partAt(part), 0.9, 0.5, true);
       tiles.push({ src: await tile(page, 300, 300), label: `${PART_NAMES[part]}: 3 rounds` });
     }
-    await saveSheet(browser, `${OUT}/wounds.png`, 'Wounds: each hit capsule, 1 round and 3 rounds', 6, tiles);
+    await saveSheet(browser, `${OUT}/wounds.png`, 'Wounds: each hit capsule, 1 round and 3 rounds', 4, tiles);
     const cost = await ci();
     writeFileSync(
       `${OUT}/numbers-wounds.json`,
