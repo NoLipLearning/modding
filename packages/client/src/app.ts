@@ -52,8 +52,11 @@ import { todayUtc } from './daily';
 import { lookFor } from './render/style';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { desktop, firstAppRun } from './desktop';
+import { isCommunity } from '@ci/shared';
 import { createBeta, NOTICE_KEY, quitWhere, SEND_EVERY } from './beta';
 import { addQuestions } from './ui/questions';
+import { fillCredits } from './ui/credits';
+import { bindCommunity } from './ui/community';
 import { mountEditor } from './editor/mount';
 import { installDebugApi, type DebugHost, type StartOpts } from './debugApi';
 import { assetStatus } from './render/assets';
@@ -312,6 +315,12 @@ export function createApp(screen: HTMLCanvasElement) {
       },
     },
   );
+  fillCredits(document.getElementById('creditsBody'));
+  // Call files from the desktop app's calls folder (plan D6).
+  bindCommunity(document.getElementById('communityCalls'), (id) => {
+    menu.hide();
+    start({ mission: id, driverMode: 'random', twists: 'random' });
+  });
   caseBoard = bindCases(document.getElementById('caseBoard')!, {
     cases: CASE_INCIDENTS,
     save: () => save,
@@ -730,9 +739,9 @@ export function createApp(screen: HTMLCanvasElement) {
     lastReview = computeReview(toRecording(world));
     // Co-op: whose personnel file this review lands in (friendly fire goes to the shooter's).
     if (world.officers.length > 1) lastReview.you = world.officers.indexOf(world.officer);
-    if (world.incident.tutorial) {
-      // The ride-along is practice: it doesn't count toward the career or best grades.
-      markRideAlong();
+    if (world.incident.tutorial || isCommunity(world.incident.id)) {
+      // The ride-along is practice, and community calls don't count either: no career, rank or bests.
+      if (world.incident.tutorial) markRideAlong();
       bestNote = undefined;
       lastGain = undefined;
       mode = 'review';

@@ -14,4 +14,7 @@ contextBridge.exposeInMainWorld('ciDesktop', {
   writeSave: (text) => ipcRenderer.send('ci:saveWrite', String(text)),
   log: (line) => ipcRenderer.send('ci:log', String(line)),
   logTail: () => ipcRenderer.sendSync('ci:logTail'),
+  // Community call files (plan D6).
+  listCalls: () => ipcRenderer.invoke('ci:listCalls'),
+  openCallsFolder: () => ipcRenderer.send('ci:openCallsFolder'),
 });
