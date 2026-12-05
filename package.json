@@ -33,6 +33,8 @@
     "desktop:install": "npm --prefix packages/desktop install",
     "desktop:server": "tsx tools/desktop-server.ts",
     "desktop": "npm run build && npm run desktop:server && npm --prefix packages/desktop start",
+    "desktop:dist": "npm run build && npm run desktop:server && npm --prefix packages/desktop run dist",
+    "desktop:release": "npm run build && npm run desktop:server && npm --prefix packages/desktop run release",
     "desktop:smoke": "npm run build && npm run desktop:server && npm --prefix packages/desktop run smoke"
   },
   "devDependencies": {
