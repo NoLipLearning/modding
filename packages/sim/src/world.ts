@@ -1,3 +1,4 @@
+import { bandaging, updateWounds } from './officerWounds';
 import { updateSecrets } from './secrets';
 import {
   levelGeometry,
@@ -546,9 +547,11 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       const input = o.ai ? backupInput(world, o) : (inputs[i] ?? idleInput(o));
       const seated = updateSeated(world, input);
       if (!seated) updateOfficerMovement(world, input);
+      updateWounds(world, input);
       updateReload(world, input.reload);
       updateLongGunLoad(world, input.reload);
-      if (input.fire && !seated) officerFire(world);
+      // Both hands are on the bandage.
+      if (input.fire && !seated && !bandaging(o)) officerFire(world);
       // A talk key pressed while he is still mid-line is kept and said when he finishes.
       const keys = world.opts.patrol
         ? {}
@@ -722,6 +725,7 @@ export function stateHash(world: World): string {
     ...world.officers.map((x) => (x.down ? x.down.prog + 1 : 0) + (x.away ? 10 : 0)),
     ...world.officers.map((x) => `${x.weapon}${x.longGun?.id ?? ''}${x.longGun?.mag ?? ''}`),
     ...world.cars.map((c) => c.guns?.length ?? -1),
+    ...world.officers.map((x) => (x.wound ? `${x.wound.bleed}:${x.wound.bandage}` : '')),
   ].map((v) => (typeof v === 'number' ? v.toFixed(4) : v));
   let h = 0x811c9dc5;
   for (const ch of parts.join('|')) {

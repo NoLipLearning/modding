@@ -53,6 +53,11 @@ function revive(world: World, o: Officer, by: Officer): void {
   o.hp = REVIVE_HP;
   o.deathT = 0;
   o.revived = (o.revived ?? 0) + 1;
+  // Whoever got them up also stopped the bleeding; the limp or the shaky arm stays (plan O2).
+  if (o.wound) {
+    o.wound.bleed = 0;
+    o.wound.bandage = 0;
+  }
   const byIdx = world.officers.indexOf(by);
   world.events.push({
     t: world.t,

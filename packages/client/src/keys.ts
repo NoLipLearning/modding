@@ -21,6 +21,7 @@ export const ACTIONS = [
   ['codeFour', 'Code 4, scene clear', 'KeyZ'],
   ['answer', 'Answer dispatch', 'KeyY'],
   ['notes', 'Notebook', 'KeyJ'],
+  ['bandage', 'Bandage yourself (hold, when bleeding)', 'KeyX'],
   ['longGun', 'Long gun (at the trunk: take, swap, put back)', 'KeyH'],
 ] as const;
 

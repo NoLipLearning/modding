@@ -121,6 +121,9 @@ const ALLOWED = new Set([
   'raycast',
   'availableOrders',
   'canAid',
+  // Read-only: the wounded officer's bandage prompt and ring (plan O2).
+  'BANDAGE_S',
+  'canBandage',
   'aidSecondsLeft',
   'canClear',
   'commandEnabled',

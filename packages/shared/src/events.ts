@@ -151,7 +151,10 @@ export type SimEvent =
   | E<'camOff'>
   /** `left`: seconds that were left on the aid clock when first aid stopped the bleeding. */
   | E<'aid', { left?: number }>
-  | E<'officerHit', { hp: number; by?: 'gun' | 'knife'; at?: { x: number; z: number } }>
+  | E<
+      'officerHit',
+      { hp: number; by?: 'gun' | 'knife'; at?: { x: number; z: number }; zone?: 'arm' | 'leg' | 'torso' }
+    >
   | E<'stab', { hit: boolean }>
   | E<'officerDown'>
   | E<'dryFire'>
@@ -256,7 +259,9 @@ export type SimEvent =
   /** The suspect saw a long gun (plan 08, step L6), on a call that did or didn't warrant one. */
   | E<'longGunSeen', { gun: 'beanbag' | 'shotgun' | 'rifle'; warranted: boolean }>
   /** A close shotgun blast took a limb off (plan 08, step L8). */
-  | E<'limbOff', { limb: 'handL' | 'armL' | 'handR' | 'armR' | 'legL' | 'legR'; pos: Vec3 }>;
+  | E<'limbOff', { limb: 'handL' | 'armL' | 'handR' | 'armR' | 'legL' | 'legR'; pos: Vec3 }>
+  /** An officer stopped their own bleeding (plan O2). */
+  | E<'bandaged'>;
 
 export type SimEventType = SimEvent['type'];
 
@@ -354,6 +359,7 @@ export const SIM_EVENT_TYPES = [
   'beanbag',
   'longGunSeen',
   'limbOff',
+  'bandaged',
 ] as const satisfies readonly SimEventType[];
 /** Fails to compile if an event type is missing from SIM_EVENT_TYPES. */
 export const SIM_EVENT_TYPES_COMPLETE: [Exclude<SimEventType, (typeof SIM_EVENT_TYPES)[number]>] extends [

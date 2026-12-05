@@ -264,3 +264,4 @@ export * from './pursuitTries';
 export * from './officerDown';
 export * from './balance';
 export * from './faces';
+export { BANDAGE_S, bleeding, canBandage, type OfficerWound, type OfficerZone } from './officerWounds';

@@ -1,4 +1,6 @@
 import {
+  BANDAGE_S,
+  canBandage,
   aidSecondsLeft,
   canAid,
   canClear,
@@ -144,6 +146,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
     const left = Math.ceil(aidSecondsLeft(w.driver));
     add(`${keyLabel(k.use)}  Render aid${left > 0 ? ` (bleeding out: ${left} s)` : ''}`);
   }
+  if (canBandage(o) && !o.wound?.bandage) add(`${keyLabel(k.bandage)}  Hold: bandage yourself (bleeding)`);
   if (canClear(w)) add(`${keyLabel(k.codeFour)}  Code 4, scene clear`);
   const wheelOpen = !!s.wheel?.open || !!s.wheel?.gear.open;
   const cues = s.cueHints && near && o.alive && !wheelOpen ? visibleCues(w) : [];
@@ -156,6 +159,15 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (!s.paused) drawTutorial(ctx, w, k);
   if (o.alive && !o.seated && !s.paused && !wheelOpen && o.cuffProg <= 0) drawCrosshair(ctx, w);
   if (s.hits?.length && !s.paused) drawHitDir(ctx, o, s.hits);
+  if (o.wound?.bleed && o.alive && !s.paused) drawBleedEdge(ctx, o.wound.bleed, w.t);
+  if (o.wound?.bandage) {
+    ctx.strokeStyle = 'rgba(255,90,90,.9)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(W / 2, H / 2, 26, -Math.PI / 2, -Math.PI / 2 + (o.wound.bandage / BANDAGE_S) * Math.PI * 2);
+    ctx.stroke();
+    txt(ctx, 'BANDAGING', W / 2, H / 2 + 48, 14, '#ffb0b0', 'center', DISPLAY, '600');
+  }
   if (o.cuffProg > 0) {
     ctx.strokeStyle = 'rgba(255,255,255,.9)';
     ctx.lineWidth = 4;
@@ -279,4 +291,14 @@ function drawVoice(ctx: CanvasRenderingContext2D, v: NonNullable<HudState['voice
       '600',
     );
   }
+}
+
+/** A red pulse at the screen's edges while the officer bleeds: stronger the faster the bleed. */
+function drawBleedEdge(ctx: CanvasRenderingContext2D, bleed: number, t: number): void {
+  const a = Math.min(0.55, 0.18 + bleed * 0.3) * (0.75 + 0.25 * Math.sin(t * 4));
+  const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.7);
+  g.addColorStop(0, 'rgba(160,0,0,0)');
+  g.addColorStop(1, `rgba(160,0,0,${a.toFixed(3)})`);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
 }
