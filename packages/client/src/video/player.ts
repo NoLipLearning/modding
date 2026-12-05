@@ -273,7 +273,7 @@ export function createVideoPlayer(d: VideoDeps) {
             : e.who === 'civilian' || e.who === 'medic'
               ? speakerName(e.who, rec?.civilians?.find((c) => c.id === e.civ)?.name)
               : officerName(e),
-        text: e.text,
+        text: e.tag ? `(${e.tag}) ${e.text}` : e.text,
         until: e.t + heldFor(e, 2.6),
       });
     else if (e.type === 'radio')

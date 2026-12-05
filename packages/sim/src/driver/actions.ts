@@ -1,5 +1,5 @@
 import { apply } from '../skeleton';
-import { slur } from './temper';
+import { slur, temperTag } from './temper';
 import { driverSkeleton } from '../raycast';
 import { eyeOf } from '../player';
 import type { Vec3 } from '@ci/shared';
@@ -53,13 +53,10 @@ export function driverSay(
   // Don't queue talk faster than it can be heard: spoken length plus a pause.
   const words = text.split(/\s+/).filter(Boolean).length;
   d.speakAt = world.t + words / 2.6 + world.rng.range(6, 10);
-  if (!force) say(world, { type: 'speak', who: 'driver', text }, { how: 'remark' });
-  else
-    say(
-      world,
-      { type: 'speak', who: 'driver', text },
-      { beat: replyBeat(world, reply.lying) + (reply.pause ?? 0) },
-    );
+  const tag = temperTag(world, d);
+  const line = { type: 'speak' as const, who: 'driver' as const, text, ...(tag ? { tag } : {}) };
+  if (!force) say(world, line, { how: 'remark' });
+  else say(world, line, { beat: replyBeat(world, reply.lying) + (reply.pause ?? 0) });
 }
 
 export function startExit(world: World): void {
