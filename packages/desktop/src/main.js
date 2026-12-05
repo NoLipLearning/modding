@@ -32,6 +32,11 @@ const args = process.argv.slice(1);
 const smoke = args.includes('--smoke');
 const windowed = smoke || args.includes('--windowed');
 
+// The smoke check reaches the game hosted on this computer's own network address. A proxy set on
+// the machine (as on build servers) would be asked for that address and fail, so it is skipped
+// for the check, however the check was started.
+if (smoke) app.commandLine.appendSwitch('no-proxy-server');
+
 protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
 ]);
