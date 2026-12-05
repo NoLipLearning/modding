@@ -148,7 +148,11 @@ export function castRate(world: World, e: SpokenEvent): number {
   const key = whoOf(e);
   const had = cast[key];
   if (had) return had.rate;
-  const taken = new Set(Object.values(cast).filter((c) => c.voice === voice).map((c) => c.rate));
+  const taken = new Set(
+    Object.values(cast)
+      .filter((c) => c.voice === voice)
+      .map((c) => c.rate),
+  );
   const rate = CAST_RATES.find((r) => !taken.has(r)) ?? 1;
   cast[key] = { voice, rate };
   return rate;

@@ -12,7 +12,12 @@ const MAX_MESSAGE = 64 * 1024;
 /** Messages a second before a connection counts as flooding and is dropped. */
 const MAX_RATE = 240;
 
-export type GameServer = { port: number; lobby: Lobby; stats: ReturnType<typeof createStats>; close(): Promise<void> };
+export type GameServer = {
+  port: number;
+  lobby: Lobby;
+  stats: ReturnType<typeof createStats>;
+  close(): Promise<void>;
+};
 
 /**
  * The co-op game server: WebSockets on `/ws`, a health check on `/health`, and every room ticking
@@ -38,9 +43,7 @@ export function startServer(opts: {
         : null;
   const reports = reportRoute(createReporter(github));
   const stats = createStats(
-    github?.readBody && github.editBody
-      ? issueStore(github as Required<GitHub>)
-      : null,
+    github?.readBody && github.editBody ? issueStore(github as Required<GitHub>) : null,
   );
   const countIn = statsRoute(stats);
   const flushTimer = setInterval(() => void stats.flush(), FLUSH_MS);

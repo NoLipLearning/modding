@@ -169,6 +169,11 @@
             </button>
           </nav>
           <p class="note" id="careerLine" hidden></p>
+          <p class="betaNotice" id="betaNotice" hidden>
+            This beta counts a few anonymous numbers (shifts played, where people stop) to make the game
+            better. Nothing personal. <button type="button" id="betaNoticeOk">OK</button>
+            <button type="button" id="betaNoticeOff">Turn it off</button>
+          </p>
           <div class="warn">
             <b>WARNING</b><span>Graphic violence and blood. You can turn the gore down in Settings.</span>
           </div>
@@ -389,6 +394,23 @@
                 <p class="note">
                   Say orders out loud: "show me your hands", "get on the ground", "run the plate". Uses your
                   microphone; Chrome and Edge only, and the browser sends what you say to its speech service.
+                </p>
+              </div>
+              <div class="field">
+                <span class="lbl" id="shareNumbersLbl">Share anonymous numbers</span>
+                <div class="seg" role="radiogroup" aria-labelledby="shareNumbersLbl">
+                  <input type="radio" name="shareNumbers" id="shareNumbersOff" value="off" /><label
+                    for="shareNumbersOff"
+                    >Off</label
+                  >
+                  <input type="radio" name="shareNumbers" id="shareNumbersOn" value="on" checked /><label
+                    for="shareNumbersOn"
+                    >On</label
+                  >
+                </div>
+                <p class="note">
+                  Counts like "a shift finished" or "the game was closed on the menu", to find where the game
+                  loses people. No name, no email, nothing you type or say.
                 </p>
               </div>
             </div>
