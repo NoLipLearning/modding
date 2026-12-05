@@ -101,6 +101,12 @@ export type Floor = {
   tone: Record<number, { firm: number; plain: number }>;
   /** An exchange is going on until here: the officer's question or calm word, then the reply to it. */
   convUntil: number;
+  /**
+   * The cast (plan S4): each person's voice in this call, as the recorded voice they use and how
+   * fast it is played (a slightly higher or lower take on it). Given out in the order people first
+   * speak, so two people sharing a recorded voice never sound the same.
+   */
+  cast?: Record<string, { voice: VoiceId; rate: number }>;
 };
 
 export const newFloor = (): Floor => ({
@@ -124,6 +130,29 @@ export const newFloor = (): Floor => ({
   butt: null,
   buttAt: 0,
 });
+
+/**
+ * The takes on one recorded voice, as playback rates: 1 is as recorded, the others a little higher or
+ * lower. Small enough that nobody sounds sped up, far enough apart to tell two people apart.
+ */
+export const CAST_RATES = [1, 0.93, 1.07, 0.88, 1.12, 0.96, 1.04] as const;
+
+/**
+ * How fast this person's lines play, so they keep one voice all call and nobody else at the scene
+ * shares it. Dispatch and radio calls keep their recorded voice.
+ */
+export function castRate(world: World, e: SpokenEvent): number {
+  const voice = voiceOf(e);
+  if (e.type === 'radio' || voice === 'dispatch') return 1;
+  const cast = (world.floor.cast ??= {});
+  const key = whoOf(e);
+  const had = cast[key];
+  if (had) return had.rate;
+  const taken = new Set(Object.values(cast).filter((c) => c.voice === voice).map((c) => c.rate));
+  const rate = CAST_RATES.find((r) => !taken.has(r)) ?? 1;
+  cast[key] = { voice, rate };
+  return rate;
+}
 
 /** The voice that says an event (the same choice the sound side makes). */
 export function voiceOf(e: SpokenEvent): VoiceId {
@@ -151,13 +180,14 @@ function start(world: World, e: SpokenEvent, lane: Lane, asked: number): void {
   const f = world.floor;
   e.t = world.t;
   e.dur = lineSeconds(e.text, voiceOf(e));
-  // The main suspect's delivery follows their state: quicker when panicking, slower when drunk.
-  if (e.type === 'speak' && e.who === 'driver' && !e.si) {
-    const rate = deliveryRate(world);
-    if (rate !== 1) {
-      e.rate = rate;
-      e.dur = Math.round((e.dur / rate) * 100) / 100;
-    }
+  // Each person keeps their own take on their voice (the cast), and the main suspect's delivery
+  // follows their state: quicker when panicking, slower when drunk.
+  let rate = castRate(world, e);
+  if (e.type === 'speak' && e.who === 'driver' && !e.si) rate *= deliveryRate(world);
+  rate = Math.round(rate * 100) / 100;
+  if (rate !== 1) {
+    e.rate = rate;
+    e.dur = Math.round((e.dur / rate) * 100) / 100;
   }
   if (world.t - asked > 0.05) e.wait = Math.round((world.t - asked) * 100) / 100;
   f.now[lane] = {
