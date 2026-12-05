@@ -163,6 +163,11 @@
             </button>
           </nav>
           <p class="note" id="careerLine" hidden></p>
+          <p class="betaNotice" id="betaNotice" hidden>
+            This beta counts a few anonymous numbers (shifts played, where people stop) to make the game
+            better. Nothing personal. <button type="button" id="betaNoticeOk">OK</button>
+            <button type="button" id="betaNoticeOff">Turn it off</button>
+          </p>
           <div class="warn">
             <b>WARNING</b><span>Graphic violence and blood. You can turn the gore down in Settings.</span>
           </div>
@@ -226,9 +231,14 @@
               <input type="text" id="coopName" maxlength="16" autocomplete="nickname" />
             </div>
             <button class="btn" id="hostBtn" type="button">Host a room</button>
+            <!-- Desktop app only (plan D5): the app runs the co-op server for friends on the same network. -->
+            <button class="btn2 wide" id="lanHostBtn" type="button" hidden>Host on this network</button>
+            <p class="note" id="lanHostNote" hidden>
+              On this network: this computer runs the game, no internet needed. Friends on the same Wi-Fi join with your code.
+            </p>
             <div class="orLine"><span>or join a friend</span></div>
             <div class="coopRow">
-              <input type="text" id="joinCode" maxlength="4" placeholder="CODE" aria-label="Room code" />
+              <input type="text" id="joinCode" maxlength="14" placeholder="CODE" aria-label="Room code" />
               <button class="btn2" id="joinBtn" type="button">Join</button>
             </div>
           </div>
@@ -383,6 +393,23 @@
                 <p class="note">
                   Say orders out loud: "show me your hands", "get on the ground", "run the plate". Uses your
                   microphone; Chrome and Edge only, and the browser sends what you say to its speech service.
+                </p>
+              </div>
+              <div class="field">
+                <span class="lbl" id="shareNumbersLbl">Share anonymous numbers</span>
+                <div class="seg" role="radiogroup" aria-labelledby="shareNumbersLbl">
+                  <input type="radio" name="shareNumbers" id="shareNumbersOff" value="off" /><label
+                    for="shareNumbersOff"
+                    >Off</label
+                  >
+                  <input type="radio" name="shareNumbers" id="shareNumbersOn" value="on" checked /><label
+                    for="shareNumbersOn"
+                    >On</label
+                  >
+                </div>
+                <p class="note">
+                  Counts like "a shift finished" or "the game was closed on the menu", to find where the game
+                  loses people. No name, no email, nothing you type or say.
                 </p>
               </div>
             </div>

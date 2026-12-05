@@ -5,13 +5,19 @@ import { loadContent, type Content } from './content';
 import { Lobby } from './room';
 import { staticFiles } from './static';
 import { createReporter, githubApi, reportRoute, type GitHub } from './reports';
+import { createStats, FLUSH_MS, issueStore, statsRoute } from './stats';
 
 /** Biggest message a player may send (voice set-up data is the largest, a few KB). */
 const MAX_MESSAGE = 64 * 1024;
 /** Messages a second before a connection counts as flooding and is dropped. */
 const MAX_RATE = 240;
 
-export type GameServer = { port: number; lobby: Lobby; close(): Promise<void> };
+export type GameServer = {
+  port: number;
+  lobby: Lobby;
+  stats: ReturnType<typeof createStats>;
+  close(): Promise<void>;
+};
 
 /**
  * The co-op game server: WebSockets on `/ws`, a health check on `/health`, and every room ticking
@@ -36,6 +42,12 @@ export function startServer(opts: {
         ? githubApi(GITHUB_TOKEN, GITHUB_REPO)
         : null;
   const reports = reportRoute(createReporter(github));
+  const stats = createStats(
+    github?.readBody && github.editBody ? issueStore(github as Required<GitHub>) : null,
+  );
+  const countIn = statsRoute(stats);
+  const flushTimer = setInterval(() => void stats.flush(), FLUSH_MS);
+  flushTimer.unref();
   const page = opts.staticDir ? staticFiles(opts.staticDir) : null;
   const http: Server = createServer((req, res) => {
     if (req.url === '/health') {
@@ -44,6 +56,7 @@ export function startServer(opts: {
       return;
     }
     if (reports(req, res)) return;
+    if (countIn(req, res)) return;
     if (page?.(req, res)) return;
     res.writeHead(404).end();
   });
@@ -88,16 +101,27 @@ export function startServer(opts: {
   };
   loop();
 
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
+    // The port is taken (or may not be used): stop the clock and say so instead of crashing.
+    // (The WebSocket server repeats the same error; one report is enough.)
+    wss.on('error', () => {});
+    http.once('error', (e) => {
+      if (timer) clearTimeout(timer);
+      wss.close();
+      reject(e);
+    });
     http.listen(opts.port, opts.host, () => {
       const addr = http.address();
       const port = typeof addr === 'object' && addr ? addr.port : opts.port;
       resolve({
         port,
         lobby,
+        stats,
         close: () =>
           new Promise<void>((done) => {
             if (timer) clearTimeout(timer);
+            clearInterval(flushTimer);
+            void stats.flush();
             for (const c of wss.clients) c.terminate();
             wss.close();
             http.close(() => done());

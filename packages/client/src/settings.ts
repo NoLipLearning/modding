@@ -55,6 +55,8 @@ export type Settings = {
   keys: Partial<Record<string, string>>;
   /** Modifiers switched on for a normal Patrol Shift ("mutators"). */
   mutators: ModId[];
+  /** Anonymous beta numbers (plan B2): on unless the player turns it off. */
+  shareNumbers: boolean;
 };
 export type CaptionSize = 'small' | 'medium' | 'large';
 export type TextScale = 1 | 1.25 | 1.5;
@@ -81,6 +83,7 @@ export const DEFAULT_SETTINGS: Settings = {
   useOutlines: true,
   waypoints: true,
   voiceCommands: false,
+  shareNumbers: true,
   bodies: 'models',
   name: '',
   devButton: false,
@@ -140,6 +143,7 @@ export function loadSettings(): Settings {
       useOutlines: raw.useOutlines !== false,
       waypoints: raw.waypoints !== false,
       voiceCommands: raw.voiceCommands === true,
+      shareNumbers: raw.shareNumbers !== false,
       bodies: raw.bodies === 'boxes' ? 'boxes' : 'models',
       name: typeof raw.name === 'string' ? raw.name.slice(0, 16) : '',
       devButton: raw.devButton === true,

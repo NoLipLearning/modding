@@ -22,7 +22,11 @@ describe('the cast', () => {
     let crowded = 0;
     for (let i = 0; i < 200; i++) {
       const inc = catalog.incidents[i % catalog.incidents.length]!;
-      const w = createWorld(catalog.levels[inc.level]!, inc, { seed: 500 + i, driverMode: 'random', twists: 'random' });
+      const w = createWorld(catalog.levels[inc.level]!, inc, {
+        seed: 500 + i,
+        driverMode: 'random',
+        twists: 'random',
+      });
       const bot = chaosBot(500 + i);
       for (let k = 0; k < 30 * 60 && !w.mission.ended; k++) step(w, bot(w, 0));
       const cast = w.floor.cast ?? {};
@@ -30,7 +34,10 @@ describe('the cast', () => {
       for (const [who, c] of Object.entries(cast)) {
         expect(CAST_RATES).toContain(c.rate);
         const id = `${c.voice}@${c.rate}`;
-        expect(seen.get(id), `${inc.id} seed ${500 + i}: ${who} and ${seen.get(id)} share ${id}`).toBeUndefined();
+        expect(
+          seen.get(id),
+          `${inc.id} seed ${500 + i}: ${who} and ${seen.get(id)} share ${id}`,
+        ).toBeUndefined();
         seen.set(id, who);
       }
       if (Object.keys(cast).length > 2) crowded++;
@@ -40,7 +47,11 @@ describe('the cast', () => {
 
   test('a person keeps the same take all call, and the main suspect keeps the recorded voice', () => {
     const inc = catalog.incidents.find((x) => x.id === 'bar-fight')!;
-    const w = createWorld(catalog.levels[inc.level]!, inc, { seed: 3, driverMode: 'random', twists: 'random' });
+    const w = createWorld(catalog.levels[inc.level]!, inc, {
+      seed: 3,
+      driverMode: 'random',
+      twists: 'random',
+    });
     const bot = chaosBot(3);
     for (let k = 0; k < 30 * 60 && !w.mission.ended; k++) step(w, bot(w, 0));
     const rates = new Map<string, Set<number>>();

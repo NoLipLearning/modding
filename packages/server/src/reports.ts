@@ -28,6 +28,9 @@ export type GitHub = {
   comment(issue: number, body: string): Promise<void>;
   /** An open issue whose title contains `text`, if any. */
   findOpen(text: string): Promise<number | null>;
+  /** An issue's body, and replacing it (the beta numbers live in one issue). */
+  readBody?(issue: number): Promise<string>;
+  editBody?(issue: number, body: string): Promise<void>;
 };
 
 /** Parses and cleans a report; null when it isn't one. */
@@ -148,6 +151,13 @@ export function githubApi(token: string, repo: string, fetcher: typeof fetch = f
       const j = await call(`https://api.github.com/search/issues?q=${q}&per_page=1`);
       const items = j.items as { number: number }[] | undefined;
       return items?.[0]?.number ?? null;
+    },
+    async readBody(issue) {
+      const j = await call(`/issues/${issue}`);
+      return String(j.body ?? '');
+    },
+    async editBody(issue, body) {
+      await call(`/issues/${issue}`, { method: 'PATCH', body: JSON.stringify({ body }) });
     },
   };
 }
