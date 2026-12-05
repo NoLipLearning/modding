@@ -2569,3 +2569,25 @@ section[data-screen='settings'][data-tab='quick'] .cols > div > :not([data-quick
   border-radius: 4px;
   cursor: pointer;
 }
+
+/* The beta questions under a review (plan B3). */
+.betaQs {
+  margin: 16px 0 4px;
+  display: grid;
+  gap: 8px;
+}
+.betaQ {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.betaQ .q {
+  margin-right: 6px;
+  font-size: 15px;
+  color: #c9d1dc;
+}
+.betaQ .btn2 {
+  min-width: 40px;
+  padding: 4px 10px;
+}

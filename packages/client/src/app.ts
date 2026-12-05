@@ -52,6 +52,7 @@ import { todayUtc } from './daily';
 import { lookFor } from './render/style';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { createBeta, NOTICE_KEY, quitWhere, SEND_EVERY } from './beta';
+import { addQuestions } from './ui/questions';
 import { mountEditor } from './editor/mount';
 import { installDebugApi, type DebugHost, type StartOpts } from './debugApi';
 import { assetStatus } from './render/assets';
@@ -670,6 +671,7 @@ export function createApp(screen: HTMLCanvasElement) {
     endSting(lastGain, rec.grades.includes('F'));
     lastTomorrow = coop.shift ? undefined : tomorrowLines(save.career.xp, CASE_INCIDENTS);
     showShiftReport(shift, shiftHandlers, lastGain, lastDaily, lastTomorrow);
+    if (betaAllowed && settings.shareNumbers) addQuestions('shift', save.career.shifts, beta.track);
   }
   let lastTomorrow: string[] | undefined;
   /** The sting under a review: a promotion beats everything, then a disaster, else a clean finish. */
@@ -778,6 +780,7 @@ export function createApp(screen: HTMLCanvasElement) {
     mode = 'review';
     setScene('quiet');
     showReview(lastReview, reviewHandlers, bestNote, lastGain, caseNote);
+    if (betaAllowed && settings.shareNumbers) addQuestions('call', save.career.shifts, beta.track);
     schedulePrep();
   }
 
