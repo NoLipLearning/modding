@@ -11,7 +11,7 @@ import {
 } from '@ci/shared';
 import { createRng, type Rng } from './rng';
 import { addOfficer, createWorld, isFinished, matchingSites, stepAll } from './world';
-import { newCar } from './vehicle';
+import { carBlocked, newCar } from './vehicle';
 import { BACKUP_CAR } from './backup';
 import { pickViolator, pulledOver, spawnAmbient } from './traffic';
 import { moveSite, type Site } from '@ci/shared';
@@ -242,6 +242,7 @@ export function createShift(level: Level, opts: ShiftOpts): Shift {
   const p0 = level.points.playerStart;
   const carAt = level.points.patrolCarStart ?? { ...p0, x: p0.x - 1.6 };
   patrol.cars.push(newCar('unit', carAt, 0));
+  secondCar(patrol);
   // Everyone starts the shift looking at the car they are about to get into.
   for (const o of patrol.officers) o.yaw = wrapAngle(Math.atan2(-(carAt.x - o.pos.x), -(carAt.z - o.pos.z)));
   spawnAmbient(patrol, TRAFFIC_CARS[time], PEDESTRIANS[time]);
@@ -672,6 +673,44 @@ function closeCall(shift: Shift): void {
   if (!shift.patrol.officers.some((o) => o.alive)) return endShift(shift, 'Officer down.');
   if (shift.opts.tutorial) return endShift(shift, 'Ride-along done.');
   say(shift, 'officer', `${shift.patrol.officers[0]!.name}, clear from ${c.place}.`);
+}
+
+/** A cruiser seats two: from this many officers the unit gets a second one (plan O6). */
+export const SECOND_CAR_AT = 3;
+export const SECOND_CAR = 'unit2';
+/** Where the second cruiser parks, in the first one's frame: behind, ahead, then either side. */
+const SECOND_SPOTS = [
+  { x: 0, z: -6.2 },
+  { x: 0, z: 6.2 },
+  { x: 3.2, z: 0 },
+  { x: -3.2, z: 0 },
+  { x: 0, z: -9 },
+  { x: 6.4, z: 0 },
+  { x: -6.4, z: 0 },
+];
+
+/**
+ * With three or more officers, parks a second cruiser beside the unit's car so nobody is left on
+ * foot. Does nothing when there is one already, the unit has no car here, or no spot fits.
+ */
+export function secondCar(w: World): boolean {
+  if (w.officers.length < SECOND_CAR_AT || w.cars.some((c) => c.id === SECOND_CAR)) return false;
+  const first = w.cars.find(
+    (c) => c.police && !c.ai && c.rail === undefined && c.id !== BACKUP_CAR && !c.ambulance,
+  );
+  if (!first) return false;
+  const s = Math.sin(first.yaw);
+  const c = Math.cos(first.yaw);
+  const probe = newCar(SECOND_CAR, first.pos, first.yaw);
+  for (const o of SECOND_SPOTS) {
+    probe.pos = { x: first.pos.x + o.x * c + o.z * s, y: first.pos.y, z: first.pos.z - o.x * s + o.z * c };
+    const clear = w.cars.every((k) => Math.hypot(k.pos.x - probe.pos.x, k.pos.z - probe.pos.z) > 5.2);
+    if (clear && !carBlocked(w, probe)) {
+      w.cars.push(probe);
+      return true;
+    }
+  }
+  return false;
 }
 
 /** The unit's own cars (not the ambient traffic). */

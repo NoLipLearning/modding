@@ -1,7 +1,7 @@
 import type { Incident, Level } from '@ci/shared';
 import { createRng } from './rng';
 import { restore, snapshot, type Snapshot } from './snapshot';
-import { shiftWorld, type Shift } from './shift';
+import { secondCar, shiftWorld, type Shift } from './shift';
 import { addOfficer, setOfficerAway, stateHash } from './world';
 
 /**
@@ -70,6 +70,8 @@ export function shiftHash(shift: Shift): string {
 export function addShiftOfficer(shift: Shift, name: string): number {
   const oi = addOfficer(shift.patrol, name);
   if (shift.call) addOfficer(shift.call, name);
+  // The third officer brings a second cruiser. On a call it parks there and comes back with the unit.
+  secondCar(shift.call ?? shift.patrol);
   return oi;
 }
 
