@@ -136,7 +136,7 @@ export function raycast(
   origin: Vec3,
   dir: Vec3,
   maxDist: number,
-  opts: { driver?: boolean; civilians?: boolean } = {},
+  opts: { driver?: boolean; civilians?: boolean; shooter?: number } = {},
 ): RayHit | null {
   const rd = normalize(dir);
   let best: RayHit | null = null;
@@ -183,6 +183,24 @@ export function raycast(
         const local = applyT(j.R, sub(p, j.p));
         best = { kind: 'civilian', id: walkerId(i), zone: v.zone, part: v.part, local, p, n, dist: t };
       }
+    });
+  // Partners on a co-op call: a stray round can find one (plan O9). Only checked when the caller
+  // says which officer fired; the hit is tagged `officer:<index>`.
+  if (opts.shooter !== undefined)
+    world.officers.forEach((o, oi) => {
+      if (oi === opts.shooter || !o.alive || o.away || o.seated) return;
+      const a = { x: o.pos.x, y: o.down ? 0.2 : 0.3, z: o.pos.z };
+      const b = { x: o.pos.x, y: o.down ? 0.3 : o.crouch ? 1.1 : 1.6, z: o.pos.z };
+      const t = rayCapsule(origin, rd, a, b, o.down ? 0.45 : 0.27);
+      if (t < 0 || t > maxDist || (best && t >= best.dist)) return;
+      const p = at(origin, rd, t);
+      best = {
+        kind: 'world',
+        p,
+        n: normalize(sub(p, closestOnSegment(p, a, b))),
+        dist: t,
+        tag: `officer:${oi}`,
+      };
     });
   for (const c of levelGeometry(world.level).colliders) {
     const r = rayBox(origin, rd, c.center, c.half);

@@ -28,6 +28,8 @@ const ALLOWED = new Set([
   'stripGhost',
   // Read-only: the footage notes for things tried around the chase (the shift report lists them).
   'tryNotes',
+  // Read-only: the end-of-shift awards on a crew shift (plan O9).
+  'shiftAwards',
   // A number: how long the trunk lid stays up, so the car model lowers it in step with the sim.
   'TRUNK_OPEN_S',
   'pursuitInfo',

@@ -153,7 +153,14 @@ export type SimEvent =
   | E<'aid', { left?: number }>
   | E<
       'officerHit',
-      { hp: number; by?: 'gun' | 'knife'; at?: { x: number; z: number }; zone?: 'arm' | 'leg' | 'torso' }
+      {
+        hp: number;
+        by?: 'gun' | 'knife';
+        at?: { x: number; z: number };
+        zone?: 'arm' | 'leg' | 'torso';
+        /** Friendly fire: the partner (officer index) who fired the round (plan O9). */
+        ff?: number;
+      }
     >
   | E<'stab', { hit: boolean }>
   | E<'officerDown'>

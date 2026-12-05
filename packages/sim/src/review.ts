@@ -42,6 +42,8 @@ export type Review = {
   civiliansHitByOfficer: number;
   /** A co-op call: what each officer did, host first (missing on a solo call). */
   officers?: OfficerReview[];
+  /** This player's officer index on a co-op call, set by the game after the review (missing: 0). */
+  you?: number;
   /** Extra suspects and how each ended up (missing on a one-suspect call). */
   extras?: ExtraReview[];
 };
@@ -61,6 +63,8 @@ export type OfficerReview = {
   tasers: number;
   civilianHits: number;
   down: boolean;
+  /** Rounds of theirs that hit a partner (plan O9). */
+  friendly: number;
 };
 
 /** Each officer's own numbers, from the events they made. */
@@ -78,6 +82,7 @@ function officerReviews(rec: Recording): OfficerReview[] | undefined {
       tasers: mine.filter((e) => e.type === 'taser' || (e.type === 'beanbag' && e.hit)).length,
       civilianHits: mine.filter((e) => e.type === 'civilianHit' && e.by === 'officer').length,
       down: mine.some((e) => e.type === 'officerDown'),
+      friendly: rec.events.filter((e) => e.type === 'officerHit' && e.ff === i).length,
     };
   });
 }
@@ -253,6 +258,8 @@ export function computeReview(rec: Recording): Review {
   else if (cmds === 0) add('No verbal commands given', -10);
   if (missed.length)
     add(`${plural(missed.length, 'round')} missed and unaccounted for`, -Math.min(15, missed.length * 3));
+  const ff = ev.filter((e) => e.type === 'officerHit' && e.ff !== undefined).length;
+  if (ff) add(`Shot a partner (${plural(ff, 'time')}). Friendly fire is still fire`, -Math.min(30, ff * 15));
   const oh = ev.filter((e) => e.type === 'officerHit').length;
   if (oh && !offDown) add(`Officer wounded (${plural(oh, 'hit')})`, -Math.min(20, oh * 10));
   if (offDown) add('Officer down and out. On medical leave, fully paid', -60);
