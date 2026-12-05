@@ -940,7 +940,10 @@ export function createPlay(d: PlayDeps) {
         lostFor = isLost(w, shift) ? lostFor + dt : 0;
         const wp = idle
           ? null
-          : ((d.settings.waypoints ? waypointFor(w, shift) : null) ?? helpWaypoint(w, shift, lostFor));
+          : // A new player's first three shifts always show the marker, whatever the setting (plan W12).
+            ((d.settings.waypoints || !!shift?.opts.early || !!shift?.opts.firstShift
+              ? waypointFor(w, shift)
+              : null) ?? helpWaypoint(w, shift, lostFor));
         if (wp) {
           const o = w.officer;
           const dx = wp.pos.x - o.pos.x;
