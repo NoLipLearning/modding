@@ -198,12 +198,15 @@ export function createPlay(d: PlayDeps) {
     seen = seenIn.get(w) ?? (w === shift.patrol ? w.events.length : 0);
     d.views.setLevel(w.level);
     dress(w);
+    warmNext = true;
     gore.reset();
     cues.reset();
     mateTool = [];
     tasers.reset();
     mist.clear();
   }
+  /** Set when the world on show changes: the next frame builds its shaders before it draws. */
+  let warmNext = false;
   /** Everyone on the call dressed as this run rolled them. */
   function dress(w: World): void {
     const looks = callLooks(w.incident, w.seed);
@@ -903,6 +906,12 @@ export function createPlay(d: PlayDeps) {
         d.views.level.strobe(w.t);
         gore.update(input.paused ? 0 : dt);
         d.views.flashes.update(dt);
+        if (warmNext) {
+          // A new place (plan W15): build every shader it needs now, while the screen is still
+          // changing over, so none is built the first time the player turns to look at something.
+          warmNext = false;
+          d.renderer.gl.compile(d.views.scene, cam);
+        }
         d.renderer.render(
           d.views.scene,
           cam,

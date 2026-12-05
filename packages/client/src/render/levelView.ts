@@ -465,6 +465,12 @@ export function buildLevelView(
       root.traverse((o) => {
         const m = o as THREE.Mesh;
         m.geometry?.dispose();
+        // Pictures too (signs, painted walls), or every place visited stays on the graphics card
+        // (plan W15). A picture another place shares is simply sent again when it is next drawn.
+        // The materials themselves stay: freeing one throws away its built shader.
+        for (const mat of m.material ? (Array.isArray(m.material) ? m.material : [m.material]) : [])
+          for (const v of Object.values(mat))
+            if ((v as THREE.Texture | null)?.isTexture) (v as THREE.Texture).dispose();
         if (o instanceof THREE.SpotLight || o instanceof THREE.PointLight) o.shadow.map?.dispose();
       });
     },

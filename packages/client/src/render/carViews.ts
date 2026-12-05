@@ -50,6 +50,8 @@ export function createCarViews(scene: THREE.Scene) {
   for (let i = 0; i < POLICE_CARS; i++) park(lightRig());
   const drop = (l: Live) => {
     root.remove(l.view.group);
+    // Free what the car held on the graphics card (plan W15): cars are rebuilt for every call.
+    l.view.group.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
     if (l.red && l.blue && l.head) park({ red: l.red, blue: l.blue, head: l.head });
   };
 
