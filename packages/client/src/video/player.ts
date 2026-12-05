@@ -29,6 +29,7 @@ import { frameAt, frameIndex } from './frames';
 import { drawVideoOverlay, FACE_OBSCURED } from './overlay';
 import { canExport, createExporter } from './export';
 import { createCutaway } from './cutaway';
+import { fallShot, placeSecurityCam, securityTag, type FixedShot } from './fixedCams';
 import { createClipEncoder } from './clipEncoder';
 import { createChestReplay } from './chestReplay';
 import type { SprayMist } from '../render/sprayMist';
@@ -146,6 +147,29 @@ export function createVideoPlayer(d: VideoDeps) {
     !clipMode &&
     !!dash &&
     (angle === 'dash' || (angle === 'auto' && !!plan?.dashCuts.some(([a, b]) => t >= a && t < b)));
+  /** The camera the last frame was drawn from (test hook): bodycam, dashcam, security or the fall cam. */
+  let shotNow: 'body' | 'dash' | 'sec' = 'body';
+  /** The shop's security camera tag for this call (plan V6), null where the scene has none. */
+  let secTag: string | null = null;
+  /** The security shot worked out for each cut (null: no clear view there, stay on the bodycam). */
+  let secShots = new Map<number, FixedShot | null>();
+  /** Where the bodycam lies while its officer is down (the fall cam), worked out when they fall. */
+  let fallen: ReturnType<typeof fallShot> | null = null;
+  const secTargets = Array.from({ length: 4 }, () => new THREE.Vector3());
+  /** The security shot for footage time `t`, when the director cut to one and the camera sees it all. */
+  function secAt(f: Frame, fo: Frame['officer']): FixedShot | null {
+    if (!secTag || clipMode || !plan?.secCuts) return null;
+    const i = plan.secCuts.findIndex(([a, b]) => t >= a && t < b);
+    if (i < 0) return null;
+    if (!secShots.has(i)) {
+      secTargets[0]!.set(fo.pos.x, 1.2, fo.pos.z);
+      secTargets[1]!.set(fo.pos.x, 1.7, fo.pos.z);
+      secTargets[2]!.set(f.driver.pos.x, 1.2, f.driver.pos.z);
+      secTargets[3]!.set(f.driver.pos.x, 1.7, f.driver.pos.z);
+      secShots.set(i, placeSecurityCam(d.views.level.root, secTargets));
+    }
+    return secShots.get(i) ?? null;
+  }
   const officerName = (e: SimEvent) => rec?.officers?.[e.oi ?? 0]?.toUpperCase() ?? 'OFFICER';
   /** The level and call the recording came from. */
   let level = levelById(undefined);
@@ -410,6 +434,9 @@ export function createVideoPlayer(d: VideoDeps) {
     level = siteLevel(base, r.site ?? ((r.siteId && base.sites?.find((s) => s.id === r.siteId)) || null));
     d.views.setLevel(level);
     tools.setLevel(level);
+    secTag = securityTag(r.site ?? base.sites?.find((s) => s.id === r.siteId), r.levelId ?? '');
+    secShots = new Map();
+    fallen = null;
     const car = r.officers ? undefined : level.props.find((x) => x.id === 'patrol');
     dash = car ? { x: car.pos.x, y: car.pos.y, z: car.pos.z, yaw: car.rotY ?? 0 } : null;
     angle = 'auto';
@@ -767,6 +794,7 @@ export function createVideoPlayer(d: VideoDeps) {
     const cam = d.views.camera;
     const f = frameAt(rec.frames, t);
     const orbit = phase === 'play' && !!frozen?.f.orbit;
+    let secOn = false;
     const dashOn = !orbit && phase === 'play' && dashActive();
     const fo = f ? camOf(f) : null;
     const speed = clipMode ? 1 : speedAt(plan, t);
@@ -788,8 +816,24 @@ export function createVideoPlayer(d: VideoDeps) {
       );
       tools.pose(fo, camIdx, t, r.bobX * 0.6, r.bobY, live ? dt * speed : 0);
       if (camOff) d.chest.camOff(camOff.lower, camOff.reach, camOff.press);
+      const sec = !orbit && !dashOn && phase === 'play' ? secAt(f, fo) : null;
+      if (sec) {
+        cam.position.copy(sec.pos);
+        cam.lookAt(sec.look);
+        d.chest.set(0, 0, 0, 0, 0, fo.fl);
+      }
+      secOn = !!sec;
+      // The fall cam: the officer is down, so the bodycam lies on its side where they fell.
+      const down = !fo.alive || !!fo.lying;
+      if (!down) fallen = null;
+      else fallen ??= fallShot(fo.pos, fo.yaw);
+      if (fallen && !orbit && !dashOn && !sec) {
+        cam.position.copy(fallen.pos);
+        cam.quaternion.setFromEuler(fallen.rot);
+      }
+      const wide = orbit || dashOn || !!sec;
       const off = d.views.officer;
-      off.root.visible = orbit || dashOn;
+      off.root.visible = wide;
       if (dashOn && dash) {
         // Fixed at the windshield, looking down the hood, wider than the bodycam.
         const sin = Math.sin(dash.yaw);
@@ -810,7 +854,7 @@ export function createVideoPlayer(d: VideoDeps) {
         cam.lookAt(cx, 0.9, cz);
         d.chest.set(0, 0, 0, 0, 0, fo.fl);
       }
-      if (orbit || dashOn) {
+      if (wide) {
         off.root.position.set(fo.pos.x, 0, fo.pos.z);
         off.root.rotation.y = fo.yaw + Math.PI;
         const pose = POSES.offLow.map((v, i) => v + ((POSES.offAim[i] ?? v) - v) * fo.aimBlend);
@@ -822,12 +866,12 @@ export function createVideoPlayer(d: VideoDeps) {
     }
     d.views.level.strobe(t);
     d.gore.update(live ? dt * speed : 0);
-    if (f) tools.update(f, camIdx, t, live ? dt * speed : 0, !orbit && !dashOn);
+    if (f) tools.update(f, camIdx, t, live ? dt * speed : 0, !orbit && !dashOn && !secOn && !fallen);
     d.views.flashes.update(dt);
     const damage = damageAt();
     const i = frameIndex(rec.frames, t);
     const av = i > 0 ? Math.abs(camOf(rec.frames[i]!).yaw - camOf(rec.frames[i - 1]!).yaw) * 30 : 0;
-    const fov = dashOn ? 100 : 74;
+    const fov = dashOn ? 100 : secOn ? 88 : 74;
     if (cam.fov !== fov) {
       cam.fov = fov;
       cam.updateProjectionMatrix();
@@ -875,7 +919,8 @@ export function createVideoPlayer(d: VideoDeps) {
       frozen: frozen?.f ?? null,
       frozenEl: frozen?.el ?? 0,
       orbit,
-      angle: dashOn ? 'dash' : 'body',
+      angle: (shotNow = dashOn ? 'dash' : secOn ? 'sec' : 'body'),
+      ...(secOn && secTag ? { secTag } : {}),
       captions,
       plan,
       suspect: (rec?.suspect ?? 'Driver').toUpperCase(),
@@ -908,6 +953,8 @@ export function createVideoPlayer(d: VideoDeps) {
   return {
     start,
     makeClip,
+    /** Which camera the last frame came from (test hook). */
+    shot: () => (shotNow === 'body' && fallen ? 'fall' : shotNow),
     makeReel,
     makeStill,
     /** Shows or hides the player's buttons (hidden while a clip renders). */

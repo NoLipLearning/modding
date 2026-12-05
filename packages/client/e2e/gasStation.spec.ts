@@ -40,3 +40,51 @@ test('mission 3: the armed man in the gas station store pulls a gun on the offic
   await page.screenshot({ path: 'test-results/gas-gun.png' });
   expect(errors).toEqual([]);
 });
+
+test('the Quik Fuel video cuts to the store security camera for the shooting', async ({ page, errors }) => {
+  test.slow();
+  await openGame(page, () => {
+    if (window.speechSynthesis) window.speechSynthesis.speak = () => undefined;
+  });
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    ci.start({ mission: 'gas-station-armed', seed: 4 });
+    const w = ci.world();
+    w.officer.hp = 100000;
+    w.officer.pos.x = 27;
+    w.officer.pos.z = -25.5;
+    const face = () => {
+      const dx = w.driver.pos.x - w.officer.pos.x;
+      const dz = w.driver.pos.z - w.officer.pos.z;
+      return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(1.25 - 1.38, Math.hypot(dx, dz)), aim: true };
+    };
+    ci.input(face());
+    for (let i = 0; i < 90 && w.driver.state !== 'armed'; i++) ci.advance(0.5);
+    for (let i = 0; i < 10 && w.driver.state !== 'down'; i++) {
+      ci.input(face());
+      ci.advance(0.6);
+      ci.input({ ...face(), fire: true });
+      ci.advance(1 / 30);
+    }
+    ci.input({});
+    ci.advance(2);
+    w.mission.ended = true;
+    w.mission.endAt = w.t;
+    ci.advance(0.5);
+  });
+  await page.waitForFunction(() => window.__ci.mode() === 'review', null, { timeout: 60_000 });
+  await page.getByRole('button', { name: 'Watch incident video' }).click();
+  await page.waitForFunction(() => window.__ci.mode() === 'video');
+  const seen = await page.evaluate(() => {
+    const ci = window.__ci;
+    for (let i = 0; i < 600; i++) {
+      ci.videoAdvance(0.25);
+      if (ci.videoShot() === 'sec') return true;
+    }
+    return false;
+  });
+  expect(seen).toBe(true);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'test-results/video-security-cam.png' });
+  expect(errors).toEqual([]);
+});
