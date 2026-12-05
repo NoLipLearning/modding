@@ -11,6 +11,7 @@ import { app, BrowserWindow, ipcMain, Menu, net, protocol, shell } from 'electro
 import { existsSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { createSaveStore } from './saves.js';
+import { checkForUpdate } from './update.js';
 import { dirname, join, normalize, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -243,6 +244,7 @@ app.whenReady().then(() => {
   const backup = store().backup();
   store().log(`started ${app.getVersion()}${backup ? `, backed up the save as ${backup}` : ''}`);
   open();
+  if (!smoke) void checkForUpdate((line) => store().log(line));
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) open();
   });
