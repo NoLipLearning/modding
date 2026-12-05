@@ -4,12 +4,29 @@ The "confirm first" list from stage 4 of the plan, answered.
 
 ## Voice lines
 
-- Lines the game can say: **LINES_TOTAL** (from `npm run voices`, which plays every call with a bot).
-- Lines with a clip: **LINES_VOICED**. Lines with no clip: **LINES_MISSING** (they fall back to the browser voice).
+- Lines the game can say: **3,202** (from `npm run voices`, which plays every call with a bot, Dec 5).
+- Lines with a clip: **894**. Lines with no clip: **2,308** (they fall back to the browser voice).
+  Every missing line is new since the last listing (Dec 3); 123 lines from then are no longer said.
 - Before this listing, `content/voices/lines.json` was from Dec 3 (1,017 lines, all voiced), so the
   release check `npm run voices -- --check` passed while new lines from Dec 4 and 5 were unvoiced.
   The check is only as fresh as the last `npm run voices`. The Mac run must start with that listing.
-- Missing by speaker: MISSING_BY_VOICE
+- Missing by speaker:
+
+| Speaker                                 | Lines | No clip |
+| --------------------------------------- | ----- | ------- |
+| driver (suspects)                       | 2,138 | 1,590   |
+| civilian (bystanders, chase commentary) | 427   | 289     |
+| dispatch                                | 333   | 242     |
+| officer                                 | 231   | 135     |
+| narrator                                | 59    | 50      |
+| medic                                   | 14    | 2       |
+
+Most of the new suspect lines come from the call generator (Dec 4), which mixes parts into new calls,
+and the mood lines (W10). **Before the beta, run `bash tools/make-voices.sh`**: it makes only the
+2,308 missing clips (Kokoro, free, offline once installed) and then `npm run voices -- --check` passes.
+
+The listing now takes about 1.5 hours on one core. `npm run voices -- --part 0/4` to `--part 3/4`
+(four terminals or `&`), then `npm run voices -- --merge 4`, does the same in about a quarter of it.
 
 ### Does the voice script redo everything?
 
@@ -22,21 +39,21 @@ from W8; nothing more to build there.
 
 These play a made-up tone or noise because no recording exists. S5 replaces them.
 
-| Sound | Where | Notes |
-|---|---|---|
-| taser | `sfx.taser`, `toolSounds.taserArc/taserTick` | `taser` sample listed but no file |
-| bullet whiz | `sfx.whiz` | `whiz` sample listed but no file |
-| radio on / off | `sfx.radio`, `sfx.squelch` | `radioOn`/`radioOff` listed but no files |
-| tile footsteps | `sfx.step('tile')` | no `step_tile_*` files |
-| siren | `setSiren` | no recorded loop |
-| explosion | `sfx.boom` | |
-| bodycam off beep | `sfx.camOff` | fine as a beep |
-| pepper spray | `sfx.spray` | |
-| tyre screech, crash, car horn | `sfx.tyre`, `sfx.crash`, `sfx.horn` | |
-| alarm | `sfx.alarm` | |
-| spike strip | `sfx.strip` | |
-| gun handling | `toolSounds` draw, holster, slide, mag out/in, casing, guard | |
-| town sound zones | `soundZones.ts`: 18 kinds (hum, buzz, frog, water, buoy, bass, cheer, wind, dog, tv, radio, phone, birds, gulls, crossing bell, engine, kids, crickets) | all synthesized |
+| Sound                         | Where                                                                                                                                                   | Notes                                    |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| taser                         | `sfx.taser`, `toolSounds.taserArc/taserTick`                                                                                                            | `taser` sample listed but no file        |
+| bullet whiz                   | `sfx.whiz`                                                                                                                                              | `whiz` sample listed but no file         |
+| radio on / off                | `sfx.radio`, `sfx.squelch`                                                                                                                              | `radioOn`/`radioOff` listed but no files |
+| tile footsteps                | `sfx.step('tile')`                                                                                                                                      | no `step_tile_*` files                   |
+| siren                         | `setSiren`                                                                                                                                              | no recorded loop                         |
+| explosion                     | `sfx.boom`                                                                                                                                              |                                          |
+| bodycam off beep              | `sfx.camOff`                                                                                                                                            | fine as a beep                           |
+| pepper spray                  | `sfx.spray`                                                                                                                                             |                                          |
+| tyre screech, crash, car horn | `sfx.tyre`, `sfx.crash`, `sfx.horn`                                                                                                                     |                                          |
+| alarm                         | `sfx.alarm`                                                                                                                                             |                                          |
+| spike strip                   | `sfx.strip`                                                                                                                                             |                                          |
+| gun handling                  | `toolSounds` draw, holster, slide, mag out/in, casing, guard                                                                                            |                                          |
+| town sound zones              | `soundZones.ts`: 18 kinds (hum, buzz, frog, water, buoy, bass, cheer, wind, dog, tv, radio, phone, birds, gulls, crossing bell, engine, kids, crickets) | all synthesized                          |
 
 Already recorded: gunshots and tails, thuds, cuffs, click, reload, kicks, locked door, doors and
 creaks, gate, footsteps (concrete, grass, wood, carpet, road, gravel), crickets, engine, radio static.
