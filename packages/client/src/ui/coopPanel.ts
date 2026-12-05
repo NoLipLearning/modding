@@ -1,5 +1,7 @@
 import type { Coop } from '../net/coop';
-import { joinLink } from '../net/coop';
+import { joinLink, useServer } from '../net/coop';
+import { lanCode, lanPage, lanWs, readJoinCode, type LanHost } from '../net/lan';
+import { desktop } from '../desktop';
 import type { Settings } from '../settings';
 import { bindCoopOnline } from './coopOnline';
 import { bindMicTest, teammateRows, updatePings, type VoiceControls } from './voiceUi';
@@ -41,30 +43,79 @@ export function bindCoopPanel(
   const status = (t: string) => {
     statusEl.textContent = t;
   };
+  /** On this network (plan D5): the computer whose app runs the room, and whether it is this one. */
+  let lan: LanHost | null = null;
+  let hostingLan = false;
+  const app = desktop();
+  const useOnline = () => {
+    lan = null;
+    useServer(null);
+  };
+  const endLan = () => {
+    if (hostingLan) app?.stopLan?.();
+    hostingLan = false;
+    useOnline();
+  };
   $('hostBtn').addEventListener('click', () => {
+    endLan();
     status('Opening a room…');
     on.host(name());
   });
+  const lanBtn = $<HTMLButtonElement>('lanHostBtn');
+  if (app?.hostLan) {
+    lanBtn.hidden = false;
+    $('lanHostNote').hidden = false;
+    codeIn.placeholder = 'CODE or network code';
+  }
+  lanBtn.addEventListener('click', () => {
+    if (!app?.hostLan) return;
+    status('Starting the game server on this computer…');
+    void app.hostLan().then((r) => {
+      if (!r.ok) return status(`Could not host on this network: ${r.why}`);
+      lan = { ip: r.ip, port: r.port };
+      hostingLan = true;
+      // This computer talks to its own server directly; friends use the address in the code.
+      useServer(lanWs({ ip: '127.0.0.1', port: r.port }));
+      status('Opening a room…');
+      on.host(name());
+    });
+  });
   const join = () => {
-    const code = codeIn.value.trim().toUpperCase();
-    if (code.length !== 4) return status('Type the 4-letter room code.');
-    status(`Joining ${code}…`);
-    on.join(code, name());
+    const read = readJoinCode(codeIn.value);
+    if (!read) return status('Type the 4-letter room code, or the longer network code from the host.');
+    // A secure web page may not talk to a computer on your network; the app and the host's own page can.
+    if (read.host && location.protocol === 'https:')
+      return status('Network codes work in the desktop app. In a browser, open the link the host copies.');
+    endLan();
+    if (read.host) {
+      lan = read.host;
+      useServer(lanWs(read.host));
+    }
+    status(`Joining ${read.room}…`);
+    on.join(read.room, name());
   };
   $('joinBtn').addEventListener('click', join);
   codeIn.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') join();
   });
   $('copyLink').addEventListener('click', () => {
-    const link = joinLink(coop.code);
+    const link = lan ? lanPage(lan, coop.code) : joinLink(coop.code);
     void navigator.clipboard?.writeText(link).then(
-      () => status('Invite link copied. Send it to your partner.'),
+      () =>
+        status(
+          lan
+            ? 'Link copied. Friends on your network can open it in a browser, no app needed.'
+            : 'Invite link copied. Send it to your partner.',
+        ),
       () => status(link),
     );
   });
   $('coopStart').addEventListener('click', () => on.start());
   $('coopShift').addEventListener('click', () => on.startShift());
-  $('leaveBtn').addEventListener('click', () => on.leave());
+  $('leaveBtn').addEventListener('click', () => {
+    on.leave();
+    endLan();
+  });
 
   // Whether the co-op server is up, checked each time the Co-op screen opens (a free hosted
   // server may need waking). Single-player pages never ask.
@@ -89,7 +140,7 @@ export function bindCoopPanel(
     $('lobby').hidden = !inRoom;
     $('coopNavNote').textContent = inRoom ? `In room ${coop.code}` : 'Play with up to 5 officers';
     if (!inRoom) return micTest.stop();
-    $('lobbyCode').textContent = coop.code;
+    $('lobbyCode').textContent = (lan && lanCode(lan, coop.code)) || coop.code;
     $('lobbyPlayers').replaceChildren(...teammateRows(coop.players, coop.id, coop.players[0]?.id, on));
     updatePings($('lobbyPlayers'), (id) => coop.pingOf(id));
     const start = $<HTMLButtonElement>('coopStart');
@@ -98,7 +149,9 @@ export function bindCoopPanel(
     $('coopShift').hidden = start.hidden;
     $('coopCallField').hidden = start.hidden;
     $('lobbyNote').textContent = coop.isHost
-      ? `Up to 5 officers. Send your friends the invite link or the room code.`
+      ? hostingLan
+        ? 'This computer is running the game for your network. Friends on the same Wi-Fi type the code above into Join in their app, or open the copied link in a browser.'
+        : `Up to 5 officers. Send your friends the invite link or the room code.`
       : coop.status === 'playing'
         ? 'A call is under way.'
         : 'Waiting for the host to start the call.';

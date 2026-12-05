@@ -9,12 +9,20 @@
  */
 import { app, BrowserWindow, ipcMain, Menu, net, protocol, shell } from 'electron';
 import { existsSync } from 'node:fs';
+import { networkInterfaces } from 'node:os';
 import { dirname, join, normalize, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 /** The built web game: packages/client/dist in a checkout, `resources/game` once packaged. */
 const GAME = app.isPackaged ? join(process.resourcesPath, 'game') : join(here, '..', '..', 'client', 'dist');
+/** The game's levels and calls, which the co-op server reads (plan D5). */
+const CONTENT = app.isPackaged ? join(process.resourcesPath, 'content') : join(here, '..', '..', '..', 'content');
+/** The co-op server packed into one file by `npm run desktop:server`. */
+const SERVER = join(here, '..', 'server', 'server.mjs');
+/** The first port tried for a game hosted on this network, and how many after it. */
+const LAN_PORT = 8787;
+const LAN_PORT_TRIES = 4;
 const ICON = join(here, '..', 'build', 'icon.png');
 const args = process.argv.slice(1);
 const smoke = args.includes('--smoke');
@@ -111,6 +119,29 @@ function runSmoke(win) {
           clearTimeout(timer);
           if (played.mode !== 'play' || played.t < 4.9)
             return fail(`call did not play: ${JSON.stringify(played)}`);
+          // Hosting on this network (plan D5): the server starts inside the app, and the game page
+          // reaches it at this computer's network address, the way a friend's app would.
+          const net = await win.webContents.executeJavaScript(`(async () => {
+            const r = await window.ciDesktop.hostLan();
+            if (!r.ok) return r;
+            const open = await new Promise((done) => {
+              const ws = new WebSocket('ws://' + r.ip + ':' + r.port + '/ws');
+              ws.onopen = () => { ws.close(); done(true); };
+              ws.onerror = () => done(false);
+              setTimeout(() => done(false), 8000);
+            });
+            const page = await fetch('http://127.0.0.1:' + r.port + '/health').then((x) => x.ok, () => false);
+            window.ciDesktop.stopLan();
+            return { ...r, open, page };
+          })()`);
+          clearTimeout(timer);
+          if (!net.ok && /not on a network/.test(net.why)) {
+            console.log('desktop smoke: this computer is on no network, so hosting was not checked');
+          } else if (!net.ok || !net.open) {
+            return fail(`hosting on the network did not work: ${JSON.stringify(net)}`);
+          } else {
+            console.log(`desktop smoke: hosting works, the page reached ws://${net.ip}:${net.port}/ws`);
+          }
           console.log(`desktop smoke: OK, the menu is up and a call played ${played.t.toFixed(1)} s`);
           return app.exit(0);
         }
@@ -123,6 +154,53 @@ function runSmoke(win) {
   });
 }
 
+/**
+ * This computer's address on the home network: a private IPv4 address (192.168.x.x first, as
+ * home routers hand out), or null when it is on no network.
+ */
+function lanAddress() {
+  const all = Object.values(networkInterfaces())
+    .flat()
+    .filter((a) => a && a.family === 'IPv4' && !a.internal)
+    .map((a) => a.address);
+  const rank = (ip) =>
+    ip.startsWith('192.168.') ? 0 : ip.startsWith('10.') ? 1 : /^172\.(1[6-9]|2\d|3[01])\./.test(ip) ? 2 : 3;
+  return all.sort((a, b) => rank(a) - rank(b))[0] ?? null;
+}
+
+/** The co-op server running inside the app, while this player hosts on their network (plan D5). */
+let lan = null;
+async function hostLan() {
+  const ip = lanAddress();
+  if (!ip) return { ok: false, why: 'this computer is not on a network.' };
+  if (lan) return { ok: true, ip, port: lan.port };
+  if (!existsSync(SERVER)) return { ok: false, why: 'the game server is missing from this build.' };
+  try {
+    const { startServer, loadContent } = await import(pathToFileURL(SERVER).toString());
+    const content = loadContent(CONTENT);
+    for (let i = 0; i < LAN_PORT_TRIES; i++) {
+      try {
+        // Friends on the network reach it at this computer's address; it also serves the game
+        // page, so a friend without the app can open that address in a browser.
+        lan = await startServer({ port: LAN_PORT + i, host: '0.0.0.0', content, staticDir: GAME, github: null });
+        return { ok: true, ip, port: lan.port };
+      } catch (e) {
+        if (e?.code !== 'EADDRINUSE') throw e;
+      }
+    }
+    return { ok: false, why: 'the ports the game uses (8787 to 8790) are taken by another program.' };
+  } catch (e) {
+    return { ok: false, why: String(e?.message ?? e) };
+  }
+}
+function stopLan() {
+  const s = lan;
+  lan = null;
+  void s?.close();
+}
+
+ipcMain.handle('ci:hostLan', () => hostLan());
+ipcMain.on('ci:stopLan', () => stopLan());
 ipcMain.on('ci:quit', () => app.quit());
 ipcMain.on('ci:fullscreen', (e, on) => BrowserWindow.fromWebContents(e.sender)?.setFullScreen(!!on));
 
@@ -141,3 +219,4 @@ app.whenReady().then(() => {
   });
 });
 app.on('window-all-closed', () => app.quit());
+app.on('will-quit', () => stopLan());

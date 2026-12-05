@@ -31,8 +31,9 @@
     "sounds": "node tools/sounds.mjs",
     "firsthour": "npm run firsthour -w @ci/client",
     "desktop:install": "npm --prefix packages/desktop install",
-    "desktop": "npm run build && npm --prefix packages/desktop start",
-    "desktop:smoke": "npm run build && npm --prefix packages/desktop run smoke"
+    "desktop:server": "tsx tools/desktop-server.ts",
+    "desktop": "npm run build && npm run desktop:server && npm --prefix packages/desktop start",
+    "desktop:smoke": "npm run build && npm run desktop:server && npm --prefix packages/desktop run smoke"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

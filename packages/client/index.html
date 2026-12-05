@@ -232,9 +232,14 @@
               <input type="text" id="coopName" maxlength="16" autocomplete="nickname" />
             </div>
             <button class="btn" id="hostBtn" type="button">Host a room</button>
+            <!-- Desktop app only (plan D5): the app runs the co-op server for friends on the same network. -->
+            <button class="btn2 wide" id="lanHostBtn" type="button" hidden>Host on this network</button>
+            <p class="note" id="lanHostNote" hidden>
+              On this network: this computer runs the game, no internet needed. Friends on the same Wi-Fi join with your code.
+            </p>
             <div class="orLine"><span>or join a friend</span></div>
             <div class="coopRow">
-              <input type="text" id="joinCode" maxlength="4" placeholder="CODE" aria-label="Room code" />
+              <input type="text" id="joinCode" maxlength="14" placeholder="CODE" aria-label="Room code" />
               <button class="btn2" id="joinBtn" type="button">Join</button>
             </div>
           </div>
