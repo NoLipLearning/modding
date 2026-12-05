@@ -1,5 +1,6 @@
 import './ui/styles.css';
 import { createApp } from './app';
+import { bindQuit } from './desktop';
 
 function fail(msg: string): void {
   const box = document.getElementById('err');
@@ -16,6 +17,7 @@ try {
   performance.mark('ci-boot');
   bootAt(70);
   const app = createApp(screen);
+  bindQuit(document.getElementById('quitBtn'));
   performance.mark('ci-app-built');
   bootAt(85);
   let last = performance.now();
