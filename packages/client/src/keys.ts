@@ -23,6 +23,7 @@ export const ACTIONS = [
   ['notes', 'Notebook', 'KeyJ'],
   ['bandage', 'Bandage yourself (hold, when bleeding)', 'KeyX'],
   ['longGun', 'Long gun (at the trunk: take, swap, put back)', 'KeyH'],
+  ['carRadio', 'Car radio (in a patrol car)', 'KeyK'],
 ] as const;
 
 export type Action = (typeof ACTIONS)[number][0];

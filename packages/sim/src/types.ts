@@ -72,6 +72,8 @@ export type PlayerInput = {
   answer?: boolean;
   /** In a patrol car: switch the siren (a held light key). */
   siren?: boolean;
+  /** In a patrol car, either seat: switch the car radio on or off (plan S6). */
+  carRadio?: boolean;
   /** The notebook is open (only the ride-along tutorial reads it; it is not sent over the wire). */
   notes?: boolean;
   /** Held: skip the ride-along's current step (it does the step for you). Solo ride-along only. */
@@ -492,6 +494,8 @@ export type Vehicle = {
   steer: number;
   lights: boolean;
   siren: boolean;
+  /** The car radio is on (plan S6): what it plays follows the shift clock, so everyone hears the same. */
+  radio?: boolean;
   /** Officer index in each seat (driver, passenger), -1 when empty. */
   seats: number[];
   police: boolean;

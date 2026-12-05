@@ -88,6 +88,9 @@ function balanceOfficer(at: number): void {
     g.gain.setTargetAtTime(base * (sceneVoices > 0 ? OFFICER_UNDER : 1), at, 0.03);
 }
 
+/** How many recorded lines are playing right now (the car radio dips under any of them). */
+export const clipsPlaying = (): number => playing.size;
+
 /** Turns the dispatch clips down (1 = normal) while someone at the scene speaks; they keep playing. */
 export function duckRadio(factor: number): void {
   radioDuck = factor;

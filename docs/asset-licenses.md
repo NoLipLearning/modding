@@ -75,6 +75,12 @@ Not third-party: the five short stings (shift start, call accepted, clean call, 
 synthesized from scratch by `tools/make-stings.py`, like the menu music, so they are ours to use in any
 release, paid ones included.
 
+## Car radio songs (`packages/client/public/sfx/radio_*.m4a`)
+
+Not third-party: the two KPLD songs are synthesized from scratch by `tools/make-radio-music.py`, so
+they are ours to use in any release, paid ones included. The ads are original lines, voiced like every
+other line.
+
 ## AI voice clips (`packages/client/public/voice/ai/`)
 
 Made locally with Kokoro-82M (https://huggingface.co/hexgrad/Kokoro-82M, code at https://github.com/hexgrad/kokoro)
