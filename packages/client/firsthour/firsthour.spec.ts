@@ -7,6 +7,9 @@
  * FIRSTHOUR_OUT sets where the report goes (default: the project's plans/firsthour/<date>/ folder,
  * or test-results/firsthour when that folder isn't there). FIRSTHOUR_SEED picks the run (the bot's
  * choices and every call's seed follow from it), FIRSTHOUR_SHIFTS how many shifts (default 3).
+ * FIRSTHOUR_PERSONA plays as one of the AI playtesters (friends-beta plan, B6): `green` (never
+ * played a shooter), `impatient` (skims everything) or `reader` (reads every word). Their reports go
+ * to plans/playtest/<date>/<persona>/ and end with a "Hard stops" list.
  */
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -20,14 +23,21 @@ const SHIFTS = Number(process.env.FIRSTHOUR_SHIFTS ?? 3);
 const CHUNK = 1;
 /** A screenshot every this many seconds of play. */
 const SHOT_EVERY = 20;
+const PERSONA = process.env.FIRSTHOUR_PERSONA ?? 'rookie';
+/** Words a second each persona reads a menu card at (matches the sim's PERSONAS). */
+const PERSONA_WPS: Record<string, number> = { rookie: 4, green: 3, impatient: 10, reader: 2.2 };
 /** A new player reads about four words a second. */
-const WPS = 4;
+const WPS = PERSONA_WPS[PERSONA] ?? 4;
 const QUIET = 45;
 
 const day = new Date().toISOString().slice(0, 10);
 const OUT =
   process.env.FIRSTHOUR_OUT ??
-  (existsSync('/mnt/project-files/plans') ? `/mnt/project-files/plans/firsthour/${day}` : 'test-results/firsthour');
+  (existsSync('/mnt/project-files/plans')
+    ? PERSONA === 'rookie'
+      ? `/mnt/project-files/plans/firsthour/${day}`
+      : `/mnt/project-files/plans/playtest/${day}/${PERSONA}`
+    : `test-results/firsthour${PERSONA === 'rookie' ? '' : `-${PERSONA}`}`);
 
 type Hour = {
   mode: string;
@@ -57,7 +67,7 @@ type Hour = {
 type Ci = {
   mode(): string;
   advance(s: number): void;
-  autopilot(seed: number | null): void;
+  autopilot(seed: number | null, persona?: string): void;
   pinSeeds(s: number[]): void;
   firstHour(since?: number, radioSince?: number): Hour;
   save(): { career: { xp: number } };
@@ -83,7 +93,7 @@ const ci = (page: Page) => page.evaluateHandle(() => (window as unknown as { __c
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-test('a new player plays their first hour', async ({ page }) => {
+test(`a new player (${PERSONA}) plays their first hour`, async ({ page }) => {
   mkdirSync(join(OUT, 'shots'), { recursive: true });
   await page.addInitScript(recordCanvasText);
   await page.addInitScript(() => {
@@ -119,11 +129,11 @@ test('a new player plays their first hour', async ({ page }) => {
   const api = await ci(page);
   // Every call and shift seed follows from the run's seed, so two runs play the same hour.
   await page.evaluate(
-    ([c, s]) => {
+    ([c, s, p]) => {
       c.pinSeeds(Array.from({ length: 12 }, (_, i) => s * 1000 + i + 1));
-      c.autopilot(s);
+      c.autopilot(s, p);
     },
-    [api, SEED] as const,
+    [api, SEED, PERSONA] as const,
   );
 
   /** Screenshot plus the text check, numbered on the contact sheet. */
@@ -184,7 +194,7 @@ test('a new player plays their first hour', async ({ page }) => {
   async function readAndClick(sel: string, card: string, label: string): Promise<void> {
     await expect(page.locator(sel)).toBeVisible({ timeout: 60_000 });
     const text = (await page.locator(card).innerText().catch(() => '')) ?? '';
-    const secs = Math.min(40, Math.max(3, words(text) / WPS));
+    const secs = Math.min(40, Math.max(PERSONA === 'impatient' ? 1 : 3, words(text) / WPS));
     lastWhere = label;
     await shot(label);
     clock += secs;
@@ -330,10 +340,19 @@ test('a new player plays their first hour', async ({ page }) => {
     row('Jokes heard or read per shift', '6 or more, 1 in the first 3 min', `${timeline.filter((l) => l.kind !== 'menu' && l.kind !== 'call' && l.kind !== 'tutorial' && l.kind !== 'event').length} lines heard in all`, null),
   ];
 
+  const hardStops: string[] = [];
+  if (measures.playToMoving === 'never') hardStops.push('Never moved the officer in the ride-along.');
+  if ((measures.tutorial as number) > 600) hardStops.push(`The ride-along took ${mmss(measures.tutorial as number)}.`);
+  for (const s of stuck) hardStops.push(`Stuck at ${mmss(s.at)}: ${s.what} at ${s.where} (a friend had to help).`);
+  for (const q of quiet)
+    if (q.to - q.from >= 60) hardStops.push(`Nothing happened for ${Math.round(q.to - q.from)} s from ${mmss(q.from)} (${q.where}).`);
+  for (const s of shiftsOut)
+    if (!s.calls.some((c) => c.state === 'done')) hardStops.push(`Shift ${s.n} ended with no call finished.`);
+
   const md: string[] = [
-    `# First-hour run, ${day}`,
+    PERSONA === 'rookie' ? `# First-hour run, ${day}` : `# AI playtester: ${PERSONA}, ${day}`,
     '',
-    `Seed ${SEED}, ${SHIFTS} shifts. Played by the rookie bot at about ${WPS} words a second of reading. Times are the run's own clock: what a person would have spent, menus and reading included (not the machine's time).`,
+    `Seed ${SEED}, ${SHIFTS} shifts. Played by the ${PERSONA} bot at about ${WPS} words a second of reading. Times are the run's own clock: what a person would have spent, menus and reading included (not the machine's time).`,
     '',
     '## Targets',
     '',
@@ -363,6 +382,12 @@ test('a new player plays their first hour', async ({ page }) => {
       .sort((a, b) => a.px - b.px)
       .map((t) => `| ${t.text.replace(/\|/g, '/')} | ${t.where} | ${t.px.toFixed(1)} px | ${t.contrast === null ? '-' : `${t.contrast.toFixed(1)}:1`} | ${t.shot} |`),
     '',
+    '## Hard stops',
+    '',
+    'Things that would make a friend put the game down: never moving, a tutorial over 10 minutes, a stuck point, a minute or more with nothing happening, or a shift with no call finished.',
+    '',
+    ...(hardStops.length ? hardStops.map((h) => `- ${h}`) : ['None.']),
+    '',
     '## Timeline',
     '',
     ...timeline.map((l) => `- ${mmss(l.at)} ${l.kind}: ${l.text.replace(/\n/g, ' ')}`),
@@ -370,7 +395,7 @@ test('a new player plays their first hour', async ({ page }) => {
   writeFileSync(join(OUT, 'report.md'), md.join('\n'));
   writeFileSync(
     join(OUT, 'run.json'),
-    JSON.stringify({ seed: SEED, measures, shifts: shiftsOut, quiet, stuck, texts: [...texts.values()], timeline }, null, 1),
+    JSON.stringify({ seed: SEED, persona: PERSONA, hardStops, measures, shifts: shiftsOut, quiet, stuck, texts: [...texts.values()], timeline }, null, 1),
   );
 
   // The contact sheet: numbered thumbnails, 5 across, 30 to a page.

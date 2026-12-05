@@ -8,6 +8,8 @@ import {
   createShift,
   createWorld,
   rookieBot,
+  PERSONAS,
+  type PersonaId,
   dailyMods,
   dailySeed,
   MODIFIERS,
@@ -1432,9 +1434,9 @@ export function createApp(screen: HTMLCanvasElement) {
       video: () => video.info(),
       /** The Patrol Shift under way (or just finished), if any. */
       shift: () => play.shift ?? lastShift,
-      /** Test only: a new-player bot plays from now on (null: the keyboard again). */
-      autopilot: (seed: number | null) => {
-        play.autopilot = seed === null ? null : rookieBot(seed);
+      /** Test only: a new-player bot plays from now on (null: the keyboard again), as a persona. */
+      autopilot: (seed: number | null, persona: PersonaId = 'rookie') => {
+        play.autopilot = seed === null ? null : rookieBot(seed, PERSONAS[persona] ?? PERSONAS.rookie);
       },
       /** Test only: the seeds the next runs started from the menu get, in order. */
       pinSeeds: (seeds: number[]) => {
