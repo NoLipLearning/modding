@@ -32,7 +32,10 @@ export function initSamples(c: AudioContext): void {
     .then((r) => (r.ok ? (r.json() as Promise<Index>) : null))
     .then((data) => {
       files = data?.sounds ?? {};
-      const jobs = Object.entries(files).flatMap(([name, list]) => list.map((f) => [name, f] as const));
+      // The stings are tiny and play the moment a shift starts, so they load first.
+      const jobs = Object.entries(files)
+        .flatMap(([name, list]) => list.map((f) => [name, f] as const))
+        .sort((a, b) => Number(b[0].startsWith('sting_')) - Number(a[0].startsWith('sting_')));
       let next = 0;
       const worker = async () => {
         while (next < jobs.length) {
