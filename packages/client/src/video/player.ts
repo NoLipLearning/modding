@@ -5,6 +5,7 @@ import { siteLevel, type SimEvent } from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
 import { pelletShots } from '../render/pellets';
 import { say, stopSpeech } from '../audio/speech';
+import { heardFor, rememberHeard } from './heardLines';
 import { setListener, setSilenced, sfx } from '../audio/sfx';
 import { incidentById, levelById } from '../content';
 import { speakerName, type Caption } from '../hud/draw';
@@ -414,7 +415,12 @@ export function createVideoPlayer(d: VideoDeps) {
     d.views.setCivilians(incident.civilians, looks.civilians);
     d.views.setExtras(r.extras?.map((x, i) => x.look ?? looks.extras[i]) ?? []);
     d.views.setDriverLook(looks.driver);
-    plan = buildPlan(r, rv, d.faceBlur() ? `${incident.intro} ${FACE_OBSCURED}` : incident.intro);
+    // Lines heard in recent videos of this call are skipped where another fits (plan V4).
+    const heard = heardFor(r.incidentId);
+    plan = buildPlan(r, rv, d.faceBlur() ? `${incident.intro} ${FACE_OBSCURED}` : incident.intro, {
+      avoid: heard,
+    });
+    if (!quiet) rememberHeard(r.incidentId, plan);
     controls.setTimeline(plan.duration, plan.markers, plan.chapters);
     phase = 'intro';
     phaseT = 0;
