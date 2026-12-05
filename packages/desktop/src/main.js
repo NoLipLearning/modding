@@ -8,7 +8,7 @@
  *   npm run desktop:smoke      opens, checks the menu showed, and quits (used by the tests)
  */
 import { app, BrowserWindow, ipcMain, Menu, net, protocol, shell } from 'electron';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { createSaveStore } from './saves.js';
 import { checkForUpdate } from './update.js';
@@ -226,6 +226,23 @@ ipcMain.on('ci:saveWrite', (_e, text) => {
     store().log(`save failed: ${String(err)}`);
   }
 });
+// Call files (plan D6): data only, read as text; the game checks them like built-in calls.
+const callsDir = () => {
+  const dir = join(app.getPath('userData'), 'calls');
+  mkdirSync(dir, { recursive: true });
+  return dir;
+};
+ipcMain.handle('ci:listCalls', () =>
+  readdirSync(callsDir())
+    .filter((f) => f.toLowerCase().endsWith('.json'))
+    .slice(0, 50)
+    .map((file) => {
+      const p = join(callsDir(), file);
+      const size = statSync(p).size;
+      return { file, text: size > 256 * 1024 ? 'x'.repeat(256 * 1024 + 1) : readFileSync(p, 'utf8') };
+    }),
+);
+ipcMain.on('ci:openCallsFolder', () => void shell.openPath(callsDir()));
 ipcMain.on('ci:log', (_e, line) => store().log(String(line).slice(0, 500)));
 ipcMain.on('ci:logTail', (e) => {
   e.returnValue = store().tail(40);

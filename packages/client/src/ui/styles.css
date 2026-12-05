@@ -2610,3 +2610,19 @@ section[data-screen='settings'][data-tab='quick'] .cols > div > :not([data-quick
 .creditList a {
   color: #9cc0ff;
 }
+
+/* Community calls (plan D6). */
+.community {
+  margin-top: 18px;
+}
+.communityList {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+}
+.communityList li {
+  margin: 4px 0;
+}
+.communityList .bad {
+  color: #e8a0a0;
+}
