@@ -136,7 +136,8 @@ test('the locker locks what the rank has not reached and remembers the pick', as
   await expect(card('livery', 'retro')).toHaveAttribute('data-state', 'on');
   await expect(card('uniform', 'tactical')).toHaveAttribute('data-state', 'on');
   await expect(page.locator('.gearList li[data-id=pepper]')).toHaveAttribute('data-state', 'open');
-  await expect(page.locator('.gearList li[data-id=beanbag]')).toHaveAttribute('data-state', 'soon');
+  // The bean-bag shotgun is built (plan 08, L3): its rank is open at this XP.
+  await expect(page.locator('.gearList li[data-id=beanbag]')).toHaveAttribute('data-state', 'open');
   await shot(page, 'locker');
   await page.reload();
   await menuTo(page, 'locker');

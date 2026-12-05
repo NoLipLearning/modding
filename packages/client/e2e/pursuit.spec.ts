@@ -51,9 +51,16 @@ test('the spike call: a unit asks for spikes, the marker counts down, and the ch
     const w = s.patrol as unknown as PW;
     for (let i = 0; i < 120 && w.pursuit!.phase !== 'over'; i++) ci.advance(1);
     ci.advance(1);
-    return { phase: w.pursuit!.phase, outcome: w.pursuit!.outcome, call: s.calls.at(-1)!.state };
+    const spike = s.calls.find((c) => (c as { pursuit?: unknown }).pursuit)!;
+    return {
+      phase: w.pursuit!.phase,
+      outcome: w.pursuit!.outcome,
+      call: spike.state,
+      // K5: dispatch then sends the unit to the crash, where the driver is still on scene.
+      next: s.calls.at(-1)!.incidentId.startsWith('aftermath-'),
+    };
   });
-  expect(end).toEqual({ phase: 'over', outcome: 'missed', call: 'done' });
+  expect(end).toEqual({ phase: 'over', outcome: 'missed', call: 'done', next: true });
   // He always ends up in a building: two blocks on, by himself.
   await expect.poll(() => page.evaluate(() => window.__ci.crashes())).toBe(1);
   expect(errors).toEqual([]);
@@ -116,7 +123,8 @@ test('the crash: tyres gone, the runner goes into a building, and the front stay
     const w = s.patrol as unknown as PW;
     for (let i = 0; i < 60 && w.pursuit!.phase !== 'over'; i++) ci.advance(1);
     ci.advance(20);
-    return { outcome: w.pursuit!.outcome, call: s.calls.at(-1)!.state };
+    const spike = s.calls.find((c) => (c as { pursuit?: unknown }).pursuit)!;
+    return { outcome: w.pursuit!.outcome, call: spike.state };
   });
   expect(after).toEqual({ outcome: 'spiked', call: 'done' });
   // It stays smashed for the rest of the shift.
