@@ -183,4 +183,6 @@ export async function menuTo(
     await page.locator(`#menu section[data-screen=${parent}] [data-go=${screen}]`).click();
   } else await page.locator(`#menu .home [data-go=${screen}]`).click();
   await expect(page.locator(`#menu section[data-screen=${screen}]`)).toBeVisible();
+  // Settings opens on its Quick tab; the tests work with every setting.
+  if (screen === 'settings') await page.locator('#setTabAll').click();
 }
