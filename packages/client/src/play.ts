@@ -379,10 +379,12 @@ export function createPlay(d: PlayDeps) {
     cutSpeech(channel);
     const s = saying[channel];
     if (!s || s.c.until <= w.t) return;
-    const words = s.full.split(' ');
+    // A mood tag in front ("(won't look at you) ") is not spoken: it stays whole, the words are cut.
+    const tag = /^\([^)]*\)\s*/.exec(s.full)?.[0] ?? '';
+    const words = s.full.slice(tag.length).split(' ');
     const part = Math.min(1, (w.t - s.from) / Math.max(0.5, s.c.until - CAPTION_TAIL - s.from));
     const kept = words.slice(0, Math.max(1, Math.floor(words.length * part)));
-    if (kept.length < words.length) s.c.text = `${kept.join(' ').replace(/[.,!?]+$/, '')}\u2014`;
+    if (kept.length < words.length) s.c.text = `${tag}${kept.join(' ').replace(/[.,!?]+$/, '')}\u2014`;
     s.c.until = w.t + 0.5;
     // What is left is shown whole, and the voice stopped here.
     delete s.c.from;
