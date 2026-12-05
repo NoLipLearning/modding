@@ -1,3 +1,4 @@
+import { hitZone, shaky, SHAKY_AIM, woundOfficer } from './officerWounds';
 import { noteWound } from './bleed';
 import { fireLongGun } from './beanbag';
 import { STAGGER_S } from './driver/woundPose';
@@ -181,6 +182,9 @@ export function officerHit(world: World, by: 'gun' | 'knife' = 'gun'): void {
   const tag = oi > 0 ? { oi } : {};
   const [d0, d1] = by === 'knife' ? KNIFE.damage : world.equipment.suspectPistol.damage;
   o.hp -= world.rng.range(d0, d1);
+  // Where it landed: a limp, a shaky aim or a bad bleed (plan O2).
+  const zone = hitZone(world, oi, by);
+  woundOfficer(o, zone);
   // Where it came from, so the screen can show which side (plan W13).
   const at = { x: Math.round(world.driver.pos.x * 100) / 100, z: Math.round(world.driver.pos.z * 100) / 100 };
   world.events.push({
@@ -189,6 +193,7 @@ export function officerHit(world: World, by: 'gun' | 'knife' = 'gun'): void {
     hp: o.hp,
     ...(by === 'knife' ? { by } : {}),
     at,
+    zone,
     ...tag,
   });
   // Down, not dead: a partner (or Unit 14, once) can get them back up (see `officerDown.ts`).
@@ -211,7 +216,9 @@ export function officerFire(world: World): void {
     o.nextShot = world.t + gun.fireInterval;
     o.recoil = 1;
     const moving = Math.hypot(o.vel.x, o.vel.z) / 2.4;
-    const spread = (o.aimBlend > 0.8 ? gun.spreadAim : gun.spreadHip) + moving * gun.spreadMove;
+    const spread =
+      ((o.aimBlend > 0.8 ? gun.spreadAim : gun.spreadHip) + moving * gun.spreadMove) *
+      (shaky(o) ? SHAKY_AIM : 1);
     const r = () => world.rng.range(-1, 1) * spread;
     const dir = normalize({ x: fwd.x + r(), y: fwd.y + r(), z: fwd.z + r() });
     const hit = raycast(world, eye, dir, gun.range);
