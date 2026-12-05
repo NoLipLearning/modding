@@ -12,3 +12,9 @@ const server = await startServer({ port, staticDir });
 console.log(
   `co-op server on ws://localhost:${server.port}/ws${staticDir ? ' (serving the game page too)' : ''}`,
 );
+// Render stops the free server when idle or redeploying: save the beta numbers first.
+for (const sig of ['SIGTERM', 'SIGINT'] as const)
+  process.once(sig, () => {
+    void server.stats.flush().finally(() => process.exit(0));
+    setTimeout(() => process.exit(0), 5000).unref();
+  });
