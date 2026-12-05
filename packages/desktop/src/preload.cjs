@@ -9,4 +9,12 @@ contextBridge.exposeInMainWorld('ciDesktop', {
   // Co-op on your own network (plan D5): the app runs the game server itself.
   hostLan: () => ipcRenderer.invoke('ci:hostLan'),
   stopLan: () => ipcRenderer.send('ci:stopLan'),
+  // Saves in a file on disk with a backup each launch, and the app's log for bug reports (plan D3).
+  readSave: () => ipcRenderer.sendSync('ci:saveRead'),
+  writeSave: (text) => ipcRenderer.send('ci:saveWrite', String(text)),
+  log: (line) => ipcRenderer.send('ci:log', String(line)),
+  logTail: () => ipcRenderer.sendSync('ci:logTail'),
+  // Community call files (plan D6).
+  listCalls: () => ipcRenderer.invoke('ci:listCalls'),
+  openCallsFolder: () => ipcRenderer.send('ci:openCallsFolder'),
 });

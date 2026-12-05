@@ -24,7 +24,8 @@ describe('desktop bridge (plan D2)', () => {
 
   test('inside the app Quit shows and closes the app', () => {
     const quit = vi.fn();
-    vi.stubGlobal('window', { ciDesktop: { platform: 'win32', quit, setFullScreen() {} } });
+    // The game looks the bridge up on the global object (the same thing as `window` in the app).
+    vi.stubGlobal('ciDesktop', { platform: 'win32', quit, setFullScreen() {} });
     const b = fakeButton();
     bindQuit(b as unknown as HTMLElement);
     expect(b.hidden).toBe(false);

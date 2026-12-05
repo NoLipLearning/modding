@@ -2569,3 +2569,89 @@ section[data-screen='settings'][data-tab='quick'] .cols > div > :not([data-quick
   border-radius: 4px;
   cursor: pointer;
 }
+
+/* The beta questions under a review (plan B3). */
+.betaQs {
+  margin: 16px 0 4px;
+  display: grid;
+  gap: 8px;
+}
+.betaQ {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.betaQ .q {
+  margin-right: 6px;
+  font-size: 15px;
+  color: #c9d1dc;
+}
+.betaQ .btn2 {
+  min-width: 40px;
+  padding: 4px 10px;
+}
+
+/* The demo's closing card (plan D10). */
+.demoEnd {
+  margin: 16px 0 4px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 210, 90, 0.6);
+  border-radius: 6px;
+  background: rgba(40, 30, 6, 0.7);
+}
+.demoEnd h3 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+.demoEnd p {
+  margin: 4px 0;
+}
+
+/* Getting in (plan B4): what's new and browser warnings on the title screen. */
+.home .betaNotice ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.home #browserWarn {
+  border-color: rgba(255, 170, 60, 0.6);
+  color: #ffd9a8;
+}
+#micWhy {
+  margin: 4px 0 10px;
+}
+
+/* Credits & legal (plan D9). */
+.homeFoot .footLink {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.creditList {
+  margin: 8px 0 12px;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+.creditList a {
+  color: #9cc0ff;
+}
+
+/* Community calls (plan D6). */
+.community {
+  margin-top: 18px;
+}
+.communityList {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+}
+.communityList li {
+  margin: 4px 0;
+}
+.communityList .bad {
+  color: #e8a0a0;
+}
