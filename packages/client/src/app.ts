@@ -1594,6 +1594,8 @@ export function createApp(screen: HTMLCanvasElement) {
       reactions: () => play.reactions(),
       /** Which menu screen is up (null while the menu is hidden). */
       menuScreen: () => (menu.visible ? menu.screen : null),
+      /** Which camera the incident video is showing: body, dash, sec (a shop's security camera) or fall. */
+      videoShot: () => video.shot(),
       videoAdvance: (seconds: number) => {
         for (let s = 0; s < seconds - 1e-9; s += 1 / 30) video.tick(1 / 30);
         video.render(0);

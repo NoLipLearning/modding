@@ -101,6 +101,7 @@ export type CI = {
   clipPrepState(): 'ready' | 'making' | 'idle';
   sounds(): { listed: number; ready: number; played: string[] };
   stats(): { decals: number; events: number };
+  videoShot(): 'body' | 'dash' | 'sec' | 'fall';
   videoAdvance(s: number): void;
   driverPelvis(): P3 | null;
   viewDriverHips(): P3;

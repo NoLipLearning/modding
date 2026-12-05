@@ -39,6 +39,11 @@ export type VideoPlan = {
   slow: [number, number][];
   /** Stretches where the director cuts to the dashcam for a wide shot (used when the scene has a patrol car). */
   dashCuts: [number, number][];
+  /**
+   * Stretches worth a wide shot from a shop's security camera (plan V6): the shots, darts, stabs
+   * and runs. The player uses them only where the scene has a security camera with a clear view.
+   */
+  secCuts?: [number, number][];
   /** Co-op only: stretches shown from the partner with the best view (see partnerCams.ts). */
   camCuts?: CamCut[];
   intro: { text: string; hold: number };
@@ -573,6 +578,7 @@ export function buildPlan(
     highlights: hl.filter((h) => h.t <= rec.duration).sort((a, b) => a.t - b.t),
     slow,
     dashCuts: dashCuts(rec),
+    secCuts: secCuts(rec),
     ...(rec.officers && rec.officers.length > 1 ? { camCuts: partnerCuts(rec) } : {}),
     intro: { text: introText, hold: Math.max(4, speechSecondsLong(introText)) },
     freezes,
@@ -667,6 +673,25 @@ function dashCuts(rec: Recording): [number, number][] {
   const flee = rec.events.find((e) => e.type === 'flee');
   if (flee && distanceAt(rec, flee.t + 2) > 6) out.push([flee.t + 0.8, flee.t + 5]);
   return out.filter(([a]) => a < rec.duration);
+}
+
+/** Events a security camera is worth cutting to, and how many cuts a call gets at most. */
+const SEC_EVENTS: readonly SimEvent['type'][] = ['shot', 'taser', 'stab', 'flee', 'officerFell'];
+const SEC_MAX = 3;
+
+/** Security-camera cutaways: a few seconds around the call's first few big moments, away from the dash cuts. */
+export function secCuts(rec: Recording): [number, number][] {
+  const dash = dashCuts(rec);
+  const out: [number, number][] = [];
+  for (const e of rec.events) {
+    if (out.length >= SEC_MAX) break;
+    if (!SEC_EVENTS.includes(e.type) || e.t >= rec.duration) continue;
+    const cut: [number, number] = [Math.max(0, e.t - 0.6), Math.min(rec.duration, e.t + 2.6)];
+    const clash = (w: [number, number]) => cut[0] < w[1] + 4 && w[0] < cut[1] + 4;
+    if (dash.some(clash) || out.some(clash)) continue;
+    out.push(cut);
+  }
+  return out;
 }
 
 /** The skip `t` falls in, if any: the player jumps to its end. */
