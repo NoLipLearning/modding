@@ -104,3 +104,28 @@ test('the hints toggle in Settings turns hints off', async ({ page, errors }) =>
   );
   expect(errors).toEqual([]);
 });
+
+// Plan B5: the ride-along works whatever time of day it rolls (it is pinned to dusk, but a player can
+// replay it from Settings and a change could unpin it), with the town's lighting at each.
+for (const time of ['day', 'dusk', 'night'] as const)
+  test(`a new player's bot finishes the ride-along at ${time}`, async ({ page, errors }) => {
+    test.slow();
+    await openGame(page);
+    const seen = await page.evaluate((time) => {
+      const ci = window.__ci;
+      ci.start({ rideAlong: true, time } as never);
+      ci.autopilot(11);
+      const ids: string[] = [];
+      for (let i = 0; i < 30 * 900 && ci.mode() === 'play'; i++) {
+        ci.advance(1 / 30);
+        const id = ci.tutorial()?.id;
+        if (id && ids.at(-1) !== id) ids.push(id);
+      }
+      ci.autopilot(null);
+      return ids;
+    }, time);
+    for (const id of ['walk', 'answer', 'getIn', 'drive', 'approach', 'cuff', 'clear'])
+      expect(seen, id).toContain(id);
+    await expect(page.locator('#review')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
