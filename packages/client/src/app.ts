@@ -1310,6 +1310,21 @@ export function createApp(screen: HTMLCanvasElement) {
         for (const o of hidden) o.visible = true;
         return { calls, triangles, shadowCalls, lights, ms };
       },
+      /**
+       * Test only: what the page is holding on to (GPU geometries and textures, objects in the scene,
+       * and the script heap where the browser reports it), to catch a leak across many calls.
+       */
+      memory: () => {
+        let objects = 0;
+        views.scene.traverse(() => objects++);
+        const heap = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
+        return {
+          geometries: renderer.gl.info.memory.geometries,
+          textures: renderer.gl.info.memory.textures,
+          objects,
+          heap: heap?.usedJSHeapSize ?? 0,
+        };
+      },
       /** Shader programs built so far: a jump mid-call means a frame stalled to compile. */
       programs: () => renderer.gl.info.programs?.length ?? 0,
       /** What each of those programs is for, so a test can say which one turned up late. */

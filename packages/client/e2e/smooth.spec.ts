@@ -1,0 +1,136 @@
+import type { Page } from '@playwright/test';
+import { expect, openGame, test } from './fixtures';
+
+/**
+ * Smooth (whole-game plan, step W15), measured where a headless test can measure it honestly:
+ *  - a call inside a shift builds no new shader programs once it is running (a new program is the
+ *    long frame: the GPU stalls while it compiles), at day, dusk and night on Medium;
+ *  - the step that loads a call does not hold the page for long;
+ *  - after ten calls in a row the page holds no more than 20 percent over what it held after one.
+ * Frame times themselves are not asserted: the test machine draws in software.
+ */
+
+type Mem = { geometries: number; textures: number; objects: number; heap: number };
+
+/** Plays the next call of the running shift: offered, taken, arrived, a few seconds on scene, cleared. */
+async function playCall(page: Page, n: number) {
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    const s = ci.shift()!;
+    s.nextOnViewAt = 1e9;
+    s.nextCallAt = s.t + 0.1;
+    ci.advance(0.3);
+  });
+  await page.keyboard.press('KeyY');
+  await page.waitForFunction((n) => window.__ci.shift()!.calls[n]?.state === 'enRoute', n, {
+    timeout: 60_000,
+  });
+  const loadMs = await page.evaluate((n) => {
+    const ci = window.__ci;
+    const s = ci.shift()!;
+    const c = s.calls[n]!;
+    s.patrol.officer.pos.x = c.at.x;
+    s.patrol.officer.pos.z = c.at.z;
+    const t0 = performance.now();
+    ci.advance(0.2);
+    return performance.now() - t0;
+  }, n);
+  expect(await page.evaluate(() => !!window.__ci.shift()!.call)).toBe(true);
+  // Let the scene draw so every program it starts with is built.
+  await page.waitForTimeout(1500);
+  const before = await page.evaluate(() => ({
+    n: window.__ci.programs(),
+    names: window.__ci.programNames(),
+  }));
+  for (let i = 0; i < 4; i++) {
+    await page.evaluate((i) => {
+      window.__ci.input({ yaw: i * 1.6, pitch: 0 });
+      window.__ci.advance(1.5);
+    }, i);
+    await page.waitForTimeout(300);
+  }
+  const after = await page.evaluate(() => ({
+    n: window.__ci.programs(),
+    names: window.__ci.programNames(),
+  }));
+  const fresh = after.names.filter((x) => !before.names.includes(x)).map((x) => x.slice(0, 120));
+  const id = await page.evaluate(() => window.__ci.world().incident.id);
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    const s = ci.shift()!;
+    const w = s.call!;
+    w.mission.ended = true;
+    w.mission.endAt = w.t;
+    ci.input({});
+    ci.advance(0.3);
+  });
+  expect(await page.evaluate(() => !!window.__ci.shift()!.call)).toBe(false);
+  await page.waitForTimeout(500);
+  return { id, loadMs, newPrograms: after.n - before.n, fresh };
+}
+
+async function startShift(page: Page, time: string, seed: number) {
+  await page.evaluate(
+    ([time, seed]) => {
+      const ci = window.__ci;
+      ci.start({ shift: { length: 3600, spike: 'never' }, seed, driverMode: 'comply', time } as never);
+      const s = ci.shift()!;
+      s.nextOnViewAt = 1e9;
+      s.nextCallAt = 1e9;
+      ci.advance(2);
+    },
+    [time, seed] as const,
+  );
+  await page.keyboard.press('Space');
+  await page.waitForTimeout(1500);
+}
+
+for (const time of ['day', 'dusk', 'night'])
+  test(`calls in a shift at ${time}: no shader is built mid-call and a call loads quickly`, async ({
+    page,
+    errors,
+  }) => {
+    test.slow();
+    await page.addInitScript(() => {
+      localStorage.setItem('ci-settings-v1', JSON.stringify({ quality: 'medium' }));
+    });
+    await openGame(page);
+    await page.locator('#playBtn').waitFor();
+    await startShift(page, time, 21);
+    const rows = [];
+    for (let n = 0; n < 3; n++) rows.push(await playCall(page, n));
+    console.log(
+      `smooth ${time}: ${JSON.stringify(rows.map((r) => ({ ...r, loadMs: Math.round(r.loadMs) })))}`,
+    );
+    for (const r of rows) {
+      expect(r.newPrograms, `${r.id}: ${r.fresh.join(' ; ')}`).toBe(0);
+      expect(r.loadMs, `${r.id} took ${Math.round(r.loadMs)} ms to load`).toBeLessThan(LOAD_MS);
+    }
+    expect(errors).toEqual([]);
+  });
+
+/** The longest a call may hold the page while it loads, in the test profile (software drawing). */
+const LOAD_MS = 1500;
+
+test('ten calls in a row: the page holds no more than 20 percent over what it held after one', async ({
+  page,
+  errors,
+}) => {
+  test.slow();
+  await openGame(page);
+  await page.locator('#playBtn').waitFor();
+  await startShift(page, 'day', 33);
+  const mem = () => page.evaluate(() => window.__ci.memory()) as Promise<Mem>;
+  await playCall(page, 0);
+  const one = await mem();
+  const ids = [];
+  for (let n = 1; n < 10; n++) ids.push((await playCall(page, n)).id);
+  const ten = await mem();
+  console.log(
+    `smooth memory: after one ${JSON.stringify(one)}, after ten ${JSON.stringify(ten)}, calls ${ids.join(',')}`,
+  );
+  for (const k of ['geometries', 'textures', 'objects'] as const)
+    expect(ten[k], `${k}: ${one[k]} after one call, ${ten[k]} after ten`).toBeLessThanOrEqual(one[k] * 1.2);
+  if (one.heap) expect(ten.heap, 'script heap').toBeLessThanOrEqual(one.heap * 1.2 + 20_000_000);
+  expect(errors).toEqual([]);
+});

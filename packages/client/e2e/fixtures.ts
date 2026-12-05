@@ -82,6 +82,7 @@ export type CI = {
   clips(): { listed: number; ready: number };
   programs(): number;
   programNames(): string[];
+  memory(): { geometries: number; textures: number; objects: number; heap: number };
   /** Captions showing now. */
   captions(): { who: string; text: string }[];
   /** Every line the game has timed so far on this call, with the call second it started. */
