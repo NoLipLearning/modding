@@ -19,7 +19,8 @@ function weight(e: SimEvent): number {
     case 'officerDown':
       return 9;
     case 'officerHit':
-      return 7;
+      // A partner shot by mistake is the clip everyone wants (plan V2).
+      return e.ff !== undefined ? 9 : 7;
     case 'civilianHit':
       return e.dead ? 9 : 7;
     case 'down':
@@ -76,8 +77,9 @@ function label(e: SimEvent): string {
     case 'shot':
       return e.by === 'officer' ? 'Shots fired' : 'Suspect fires';
     case 'officerDown':
-    case 'officerHit':
       return 'Officer down';
+    case 'officerHit':
+      return e.ff !== undefined ? 'Friendly fire' : 'Officer hit';
     case 'down':
       return e.dead ? 'Suspect down' : 'Suspect down';
     case 'taser':
@@ -110,6 +112,19 @@ function label(e: SimEvent): string {
  * talk or, failing that, its middle.
  */
 export function pickBestMoment(rec: Pick<Recording, 'events' | 'duration'>): Moment {
+  return pickMoments(rec, 1)[0]!;
+}
+
+/** A runner-up card needs at least this share of the best one's score: no forced, empty cards. */
+const RUNNER_UP = 0.25;
+/** Two cards' peaks at least this far apart, so they show different things. */
+const APART_S = 8;
+
+/**
+ * The best few moments for the review's "Best moments" cards (plan V2), best first, each a
+ * different stretch of the call. A quiet call gets one card, never filler.
+ */
+export function pickMoments(rec: Pick<Recording, 'events' | 'duration'>, max = 3): Moment[] {
   const dur = Math.max(0, rec.duration);
   const ev = rec.events;
   const frame = (peak: number, score: number, lab: string): Moment => {
@@ -131,7 +146,7 @@ export function pickBestMoment(rec: Pick<Recording, 'events' | 'duration'>): Mom
     if (end - start > CLIP_MAX_S) end = start + CLIP_MAX_S;
     return { start, end, peak: Math.min(Math.max(peak, start), end), score, label: lab };
   };
-  let best: Moment | null = null;
+  const all: Moment[] = [];
   for (const e of ev) {
     const w = weight(e);
     if (w <= 0 || e.t > dur) continue;
@@ -149,9 +164,24 @@ export function pickBestMoment(rec: Pick<Recording, 'events' | 'duration'>): Mom
       if (o.t > e.t && o.t <= e.t + 4 && (isTalk(o) || o.type === 'cmd')) reaction += 1;
     }
     score += Math.min(reaction, 3) * 1.2 + Math.min(kinds.size, 4) * 0.8;
-    if (!best || score > best.score + 1e-9) best = frame(e.t, score, label(e));
+    all.push(frame(e.t, score, label(e)));
   }
-  if (best) return best;
+  // Best first; on a tie the earlier one (the sort is stable and events are in time order).
+  all.sort((a, b) => b.score - a.score);
+  const out: Moment[] = [];
+  for (const m of all) {
+    if (out.length >= max) break;
+    if (out.length && m.score < out[0]!.score * RUNNER_UP) break;
+    if (out.some((o) => Math.abs(o.peak - m.peak) < APART_S || overlap(o, m) > 0.5)) continue;
+    out.push(m);
+  }
+  if (out.length) return out;
   const talk = ev.find(isTalk);
-  return frame(talk?.t ?? dur / 2, 0, 'Highlight');
+  return [frame(talk?.t ?? dur / 2, 0, 'Highlight')];
+}
+
+/** How much of the shorter of two moments the other covers (0..1). */
+function overlap(a: Moment, b: Moment): number {
+  const o = Math.min(a.end, b.end) - Math.max(a.start, b.start);
+  return o <= 0 ? 0 : o / Math.max(1e-9, Math.min(a.end - a.start, b.end - b.start));
 }
