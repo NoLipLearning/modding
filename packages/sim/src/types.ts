@@ -1,3 +1,4 @@
+import type { OfficerWound } from './officerWounds';
 import type { Story } from './dialogue/story';
 import type { PersonalityState } from './driver/personality';
 import type { TemperState } from './driver/temper';
@@ -77,6 +78,8 @@ export type PlayerInput = {
   skipStep?: boolean;
   /** At a patrol car's trunk: take this long gun (yours goes back first), or put yours back. */
   trunkGun?: LongGunId | 'return';
+  /** Held: bandage your own wound (see `officerWounds.ts`). */
+  bandage?: boolean;
 };
 
 export type Limb = 'handL' | 'armL' | 'handR' | 'armR' | 'legL' | 'legR';
@@ -202,6 +205,8 @@ export type Officer = {
   longGun?: LongGun;
   /** A two-handed job refused while a long gun was in hand, and why (the HUD says so briefly). */
   refused?: { t: number; why: string };
+  /** Hits taken this call, where, and the bleed (see `officerWounds.ts`). Never carried to the next call. */
+  wound?: OfficerWound;
 };
 
 export type DriverState =

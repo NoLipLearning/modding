@@ -113,6 +113,8 @@ export type WireInput = {
   sr?: 1;
   /** At a trunk: take this long gun, or put yours back (see `PlayerInput.trunkGun`). */
   tg?: LongGunId | 'return';
+  /** Bandaging (held). */
+  bd?: 1;
   /** The player's own running count of inputs sent, so they can tell which the server has used. */
   q?: number;
 };
@@ -142,6 +144,7 @@ export function toWire(input: PlayerInput): WireInput {
   if (input.answer) w.ans = 1;
   if (input.siren) w.sr = 1;
   if (input.trunkGun) w.tg = input.trunkGun;
+  if (input.bandage) w.bd = 1;
   return w;
 }
 
@@ -170,6 +173,7 @@ export function fromWire(w: WireInput): PlayerInput {
   if (w.ans) input.answer = true;
   if (w.sr) input.siren = true;
   if (w.tg) input.trunkGun = w.tg;
+  if (w.bd) input.bandage = true;
   return input;
 }
 
@@ -187,7 +191,7 @@ export const WireInputSchema = z
     c: one,
     a: one,
     f: one,
-    w: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]).optional(),
+    w: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).optional(),
     r: one,
     fl: one,
     cmd: z
@@ -206,6 +210,8 @@ export const WireInputSchema = z
     ans: one,
     sr: one,
     k: one,
+    tg: z.enum(['beanbag', 'shotgun', 'rifle', 'return']).optional(),
+    bd: one,
     q: z.number().int().min(0).optional(),
   })
   .strict() as unknown as z.ZodType<WireInput>;

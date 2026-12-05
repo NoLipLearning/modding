@@ -1,3 +1,4 @@
+import { bandaging, limping, woundSpeed } from './officerWounds';
 import { clamp, damp, levelGeometry, type Aabb2, type Vec3 } from '@ci/shared';
 import { collideDoors } from './doors';
 import { collideCars } from './vehicle';
@@ -154,9 +155,11 @@ export function updateOfficerMovement(world: World, input: PlayerInput): void {
     fz /= l;
   }
   const aiming = input.aim && o.weapon !== 0;
-  const sprint = input.sprint && fz > 0 && !aiming;
+  // A leg hit means no sprinting, and wounds slow the walk (plan O2).
+  const sprint = input.sprint && fz > 0 && !aiming && !limping(o) && !bandaging(o);
   if (sprint && o.crouch) o.crouch = false;
-  const speed = o.crouch ? SPEED.crouch : sprint ? SPEED.sprint : aiming ? SPEED.aim : SPEED.walk;
+  const speed =
+    (o.crouch ? SPEED.crouch : sprint ? SPEED.sprint : aiming ? SPEED.aim : SPEED.walk) * woundSpeed(o);
   const sy = Math.sin(o.yaw);
   const cy = Math.cos(o.yaw);
   // forward = (-sin yaw, -cos yaw); right = (cos yaw, -sin yaw)

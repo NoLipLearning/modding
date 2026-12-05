@@ -399,6 +399,7 @@ export function createInput(
         peek: edge.peek,
         kick: edge.kick,
       };
+      if (held('bandage')) inp.bandage = true;
       if (showNotes) inp.notes = true;
       // Held Backspace: the ride-along does its current step for you.
       if (keys.has('Backspace')) inp.skipStep = true;
