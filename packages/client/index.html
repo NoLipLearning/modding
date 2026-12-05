@@ -175,12 +175,16 @@
           <p class="betaNotice" id="whatsNew" hidden></p>
           <p class="betaNotice" id="browserWarn" hidden></p>
           <div class="warn">
-            <b>WARNING</b><span>Graphic violence and blood. You can turn the gore down in Settings.</span>
+            <b>WARNING</b
+            ><span>Graphic violence and unblurred cartoon gore. Gore amount and blur are in Settings.</span>
           </div>
         </div>
         <aside class="dailyPanel" id="dailyPanel" aria-label="Daily Shift"></aside>
         <div class="foot homeFoot">
-          <span id="betaStamp">Beta · Fictional agency</span><span>Turn your sound on</span>
+          <span id="betaStamp">Beta · Fictional agency</span
+          ><button class="footLink" type="button" data-go="credits" id="creditsBtn">
+            Credits &amp; legal</button
+          ><span>Turn your sound on</span>
         </div>
       </section>
 
@@ -199,6 +203,7 @@
             <div>
               <h3>Calls</h3>
               <div class="missions" id="missionList" role="radiogroup" aria-label="Mission"></div>
+              <div class="community" id="communityCalls" hidden></div>
               <div class="field" style="margin-top: 16px">
                 <label for="driverSel">How the suspect acts</label>
                 <select id="driverSel">
@@ -609,6 +614,20 @@
             <button class="btn2 headBtn" type="button" data-go="locker" id="lockerBtn">Locker</button>
           </div>
           <div id="persBody"></div>
+        </div>
+      </section>
+
+      <!-- Credits and legal (plan D9): every outside source, the satire notice and the privacy note. -->
+      <section class="screen card" data-screen="credits" aria-labelledby="creditsTitle" hidden>
+        <div class="card-inner">
+          <div class="screenHead">
+            <button class="back" type="button" data-go="home">Back</button>
+            <div>
+              <div class="eyebrow">Paid Leave PD · Records</div>
+              <h2 class="screenTitle" id="creditsTitle">Credits &amp; legal</h2>
+            </div>
+          </div>
+          <div id="creditsBody"></div>
         </div>
       </section>
 
