@@ -243,3 +243,52 @@ test('five clips in a row keep one clip in memory, not five', async ({ page, err
   expect(await page.evaluate(() => document.querySelectorAll('a[download]').length)).toBeLessThanOrEqual(5);
   expect(errors).toEqual([]);
 });
+
+test('the shift report saves a shift reel: each call, then the end-of-shift card', async ({
+  page,
+  errors,
+}) => {
+  test.slow();
+  await openGame(page, silentSpeech);
+  await page.locator('#playBtn').waitFor();
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    ci.start({ shift: { length: 600 }, seed: 11, driverMode: 'comply' });
+    const s = ci.shift()!;
+    s.nextOnViewAt = 1e9;
+    s.nextCallAt = s.t + 0.1;
+    ci.advance(0.3);
+  });
+  await page.keyboard.press('KeyY');
+  await page.waitForFunction(() => window.__ci.shift()!.calls[0]!.state === 'enRoute', null, {
+    timeout: 60_000,
+  });
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    const s = ci.shift()!;
+    const c = s.calls[0]!;
+    s.patrol.officer.pos.x = c.at.x;
+    s.patrol.officer.pos.z = c.at.z;
+    ci.advance(0.2);
+    ci.advance(3);
+    const w = s.call!;
+    w.mission.ended = true;
+    w.mission.endAt = w.t;
+    ci.advance(0.2);
+    s.nextCallAt = 1e9;
+    s.length = s.t + 0.1;
+    ci.advance(0.3);
+  });
+  await page.waitForFunction(() => window.__ci.mode() === 'review', null, { timeout: 60_000 });
+  await page.evaluate(() => window.__ci.clipMax(1));
+  const dl = page.waitForEvent('download', { timeout: 120_000 });
+  await page.locator('#reelBtn').click();
+  const file = await dl;
+  expect(file.suggestedFilename()).toMatch(/^critical-incident-shift-(vertical|reel)\.(webm|mp4)$/);
+  expect(readFileSync((await file.path())!).length).toBeGreaterThan(2000);
+  await expect(page.locator('#clipDone')).toHaveAttribute('data-ok', 'true');
+  await expect(page.locator('#clipDone')).toContainText('1 moment');
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.locator('#reelBtn')).toBeVisible();
+  expect(errors).toEqual([]);
+});

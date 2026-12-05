@@ -185,3 +185,45 @@ function overlap(a: Moment, b: Moment): number {
   const o = Math.min(a.end, b.end) - Math.max(a.start, b.start);
   return o <= 0 ? 0 : o / Math.max(1e-9, Math.min(a.end - a.start, b.end - b.start));
 }
+
+/** The shift recap reel (plan V7): one best moment per call, cut to fit about 45 seconds. */
+export const REEL_S = 45;
+/** Seconds of the short "Call 2" card before each moment, and of the awards card at the end. */
+export const REEL_CARD_S = 1.2;
+export const REEL_AWARDS_S = 4;
+/** No moment shorter than this, however many calls: below it a moment is just noise. */
+const REEL_MIN_S = 4;
+
+export type ReelPart = { index: number; start: number; end: number; label: string };
+
+/**
+ * Which stretch of each call goes in the reel: its best moment, trimmed around the peak so that
+ * the cards and every moment together fit in `total` seconds. Calls with no recording are left out
+ * by the caller; `index` is the position in `recs`. A shift of many calls keeps the best ones.
+ */
+export function planReel(
+  recs: readonly Pick<Recording, 'events' | 'duration'>[],
+  total = REEL_S,
+): ReelPart[] {
+  const best = recs
+    .map((r, index) => ({ index, m: pickBestMoment(r), dur: r.duration }))
+    .filter((x) => x.dur > 0.5);
+  const room = (n: number) => (total - REEL_AWARDS_S) / n - REEL_CARD_S;
+  // Too many calls for a watchable reel: keep the best moments, in shift order.
+  let keep = best;
+  while (keep.length > 1 && room(keep.length) < REEL_MIN_S)
+    keep = [...keep].sort((a, b) => b.m.score - a.m.score).slice(0, keep.length - 1);
+  keep = [...keep].sort((a, b) => a.index - b.index);
+  const each = room(Math.max(1, keep.length));
+  return keep.map(({ index, m, dur }) => {
+    const len = Math.min(m.end - m.start, each);
+    // Centre the cut a little before the peak: the lead-up matters, the long aftermath less.
+    let start = Math.max(m.start, m.peak - len * 0.4);
+    let end = start + len;
+    if (end > Math.min(m.end, dur)) {
+      end = Math.min(m.end, dur);
+      start = Math.max(0, end - len);
+    }
+    return { index, start, end, label: m.label };
+  });
+}
