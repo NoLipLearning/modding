@@ -266,9 +266,9 @@ test('a question over an answer cuts it off, and the person reacts', async ({ pa
   expect(cut.q! - cut.at).toBeLessThanOrEqual(0.2);
   expect(cut.interrupts).toBe(1);
   const after = await frame(() => window.__ci.captions().map((c) => `${c.who}: ${c.text}`));
-  expect(after.some((c) => c.endsWith('—') && answer.text.startsWith(c.slice(c.indexOf(': ') + 2, -1)))).toBe(
-    true,
-  );
+  expect(
+    after.some((c) => c.endsWith('—') && answer.text.startsWith(bare(c.slice(c.indexOf(': ') + 2, -1)))),
+  ).toBe(true);
   expect(after.at(-1)).toMatch(/^YOU: /);
   // The person's word about it arrives under the question.
   await page.evaluate(() => window.__ci.advance(1.2));
