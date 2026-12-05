@@ -98,7 +98,15 @@ export function startServer(opts: {
   };
   loop();
 
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
+    // The port is taken (or may not be used): stop the clock and say so instead of crashing.
+    // (The WebSocket server repeats the same error; one report is enough.)
+    wss.on('error', () => {});
+    http.once('error', (e) => {
+      if (timer) clearTimeout(timer);
+      wss.close();
+      reject(e);
+    });
     http.listen(opts.port, opts.host, () => {
       const addr = http.address();
       const port = typeof addr === 'object' && addr ? addr.port : opts.port;
