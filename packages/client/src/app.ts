@@ -51,6 +51,7 @@ import { bindDailyPanel, bindMutators, hideShiftCard, showShiftCard } from './ui
 import { todayUtc } from './daily';
 import { lookFor } from './render/style';
 import { loadSettings, saveSettings, type Settings } from './settings';
+import { desktop, firstAppRun } from './desktop';
 import { createBeta, NOTICE_KEY, quitWhere, SEND_EVERY } from './beta';
 import { addQuestions } from './ui/questions';
 import { mountEditor } from './editor/mount';
@@ -388,6 +389,8 @@ export function createApp(screen: HTMLCanvasElement) {
       graphics: settings.quality,
       browser: navigator.userAgent,
       screen: `${innerWidth}x${innerHeight}`,
+      // Inside the desktop app: its version and the latest lines of its own log (plan D3).
+      ...(desktop()?.logTail ? { appLog: desktop()!.logTail!().slice(-3000) } : {}),
     };
   };
   if (isHostedGame() && !new URLSearchParams(location.search).has('test'))
@@ -418,6 +421,10 @@ export function createApp(screen: HTMLCanvasElement) {
     /* no storage */
   }
   document.getElementById('betaNoticeOk')?.addEventListener('click', noticeDone);
+  // The desktop app's first launch offers to bring a browser career over (plan D3).
+  const bring = document.getElementById('bringSave');
+  if (bring && firstAppRun) bring.hidden = false;
+  document.getElementById('bringSaveOk')?.addEventListener('click', () => bring && (bring.hidden = true));
   document.getElementById('betaNoticeOff')?.addEventListener('click', () => {
     settings.shareNumbers = false;
     saveSettings(settings);
