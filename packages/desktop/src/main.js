@@ -10,6 +10,7 @@
 import { app, BrowserWindow, ipcMain, Menu, net, protocol, shell } from 'electron';
 import { existsSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
+import { createSaveStore } from './saves.js';
 import { dirname, join, normalize, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -210,6 +211,24 @@ function stopLan() {
 ipcMain.handle('ci:hostLan', () => hostLan());
 ipcMain.on('ci:stopLan', () => stopLan());
 ipcMain.on('ci:quit', () => app.quit());
+// Saves on disk (plan D3): read once at start (sync, like the browser's storage), written after
+// every call and shift.
+let saves = null;
+const store = () => (saves ??= createSaveStore(join(app.getPath('userData'), 'saves')));
+ipcMain.on('ci:saveRead', (e) => {
+  e.returnValue = store().read();
+});
+ipcMain.on('ci:saveWrite', (_e, text) => {
+  try {
+    store().write(text);
+  } catch (err) {
+    store().log(`save failed: ${String(err)}`);
+  }
+});
+ipcMain.on('ci:log', (_e, line) => store().log(String(line).slice(0, 500)));
+ipcMain.on('ci:logTail', (e) => {
+  e.returnValue = store().tail(40);
+});
 ipcMain.on('ci:fullscreen', (e, on) => BrowserWindow.fromWebContents(e.sender)?.setFullScreen(!!on));
 
 app.setName('Critical Incident');
@@ -221,6 +240,8 @@ app.whenReady().then(() => {
     return;
   }
   serveGame();
+  const backup = store().backup();
+  store().log(`started ${app.getVersion()}${backup ? `, backed up the save as ${backup}` : ''}`);
   open();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) open();

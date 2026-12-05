@@ -1,3 +1,4 @@
+import { desktop } from './desktop';
 import {
   baseXp,
   cleanMods,
@@ -514,6 +515,17 @@ export function importSave(text: string): SaveData | null {
 
 /** Storage can be missing or throw (private windows, blocked storage), so every access is guarded. */
 export function loadSave(): SaveData {
+  // In the desktop app the save is a file on disk (plan D3); the first time, whatever the app's
+  // browser storage held moves into it.
+  const app = desktop();
+  if (app?.readSave) {
+    try {
+      const text = app.readSave();
+      if (text) return parseSave(JSON.parse(text));
+    } catch {
+      app.log?.('the save file could not be read; starting from browser storage');
+    }
+  }
   try {
     const now = localStorage.getItem(KEY);
     return parseSave(
@@ -525,6 +537,7 @@ export function loadSave(): SaveData {
 }
 
 export function writeSave(s: SaveData): void {
+  desktop()?.writeSave?.(JSON.stringify(s));
   try {
     localStorage.setItem(KEY, JSON.stringify(s));
   } catch {
