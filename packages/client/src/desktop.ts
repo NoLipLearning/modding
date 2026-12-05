@@ -6,6 +6,9 @@ export type DesktopBridge = {
   platform: string;
   quit(): void;
   setFullScreen(on: boolean): void;
+  /** Starts the co-op server inside the app (plan D5): where friends on this network find it. */
+  hostLan?(): Promise<{ ok: true; ip: string; port: number } | { ok: false; why: string }>;
+  stopLan?(): void;
 };
 
 export function desktop(): DesktopBridge | null {

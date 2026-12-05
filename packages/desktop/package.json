@@ -7,7 +7,7 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "smoke": "electron . --smoke --use-angle=swiftshader --enable-unsafe-swiftshader"
+    "smoke": "electron . --smoke --use-angle=swiftshader --enable-unsafe-swiftshader --no-proxy-server"
   },
   "devDependencies": {
     "electron": "45.3.4"

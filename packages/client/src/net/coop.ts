@@ -55,20 +55,33 @@ export type CoopHooks = {
   onSignal?(from: string, data: unknown): void;
 };
 
+/** A server picked while playing: a host on this network (plan D5). Null: the usual one. */
+let chosen: string | null = null;
+export function useServer(url: string | null): void {
+  chosen = url;
+}
+
 /**
- * Where the game server is: `?server=` in the page URL; else, when the game server itself served
- * this page (the hosted game, marked by a `coop-server` meta tag), this same address; else this
+ * Where the game server is: one picked with `useServer`; else `?server=` in the page URL; else,
+ * when the game server itself served this page (the hosted game, marked by a `coop-server` meta tag), this same address; else this
  * host on port 8787 (running the game locally with `npm run server`).
  */
+/** The online game (docs/hosting.md): where the desktop app plays co-op unless it hosts itself. */
+const online: string =
+  (import.meta.env?.VITE_GAME_URL as string | undefined) || 'https://critical-incident.onrender.com';
+
 export function serverUrl(
   loc: Location = location,
   doc: Document | null = globalThis.document ?? null,
 ): string {
+  if (chosen) return chosen;
   const fromUrl = new URLSearchParams(loc.search).get('server');
   if (fromUrl) return fromUrl;
   const proto = loc.protocol === 'https:' ? 'wss' : 'ws';
   const meta = doc?.querySelector('meta[name="coop-server"]')?.getAttribute('content');
   if (meta === 'same-origin') return `${proto}://${loc.host}/ws`;
+  // Inside the desktop app the page has no web address of its own: use the online game's server.
+  if (loc.protocol === 'app:') return online.replace(/^http/, 'ws').replace(/\/$/, '') + '/ws';
   return `${proto}://${loc.hostname || 'localhost'}:8787/ws`;
 }
 
