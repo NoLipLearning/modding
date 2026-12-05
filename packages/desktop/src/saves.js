@@ -4,7 +4,18 @@
  * so killing the app mid-write can never leave half a save. Each launch keeps a dated backup copy
  * (the last BACKUPS of them). A small log file keeps the app's own messages for bug reports.
  */
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  appendFileSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 
 export const BACKUPS = 5;

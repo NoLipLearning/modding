@@ -10,6 +10,7 @@
 import { app, BrowserWindow, ipcMain, Menu, net, protocol, shell } from 'electron';
 import { existsSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
+import { routeDownloads } from './downloads.js';
 import { createSaveStore } from './saves.js';
 import { checkForUpdate } from './update.js';
 import { dirname, join, normalize, sep } from 'node:path';
@@ -85,6 +86,13 @@ function open() {
       if (/^https?:/.test(url)) void shell.openExternal(url);
     }
   });
+  // Clips and videos go straight to Videos/Critical Incident, other files to Downloads (plan D4).
+  routeDownloads(
+    win.webContents.session,
+    () => ({ videos: app.getPath('videos'), downloads: app.getPath('downloads') }),
+    (line) => store().log(line),
+    shell,
+  );
   // The smoke check uses the game's test hook to start and play a call.
   void win.loadURL(smoke ? 'app://game/index.html?test=1' : 'app://game/index.html');
   if (smoke) runSmoke(win);
