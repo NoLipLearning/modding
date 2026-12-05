@@ -71,6 +71,7 @@ import type { Caption } from './hud/draw';
 import type { GameRenderer } from './render/renderer';
 import type { WorldViews } from './views';
 import { CAPTION_PX, GORE_AMOUNT, type Settings } from './settings';
+import { frameOf, isOut, partnerEye, watchTarget } from './watch';
 
 export type PlayDeps = {
   views: WorldViews;
@@ -423,6 +424,12 @@ export function createPlay(d: PlayDeps) {
   const camJolt = new THREE.Quaternion();
   /** How far the camera has gone over onto the ground (0 standing, 1 lying), where it rests and how far it rolls. */
   let fallK = 0;
+  /** Out for the call: whose bodycam you watch (-1: your own), and a click asking for the next one. */
+  let watching = -1;
+  let watchStep = 0;
+  window.addEventListener('mousedown', (e) => {
+    if (watching >= 0 && e.button === 0) watchStep = 1;
+  });
   const DOWN_CAM_Y = 0.3;
   const DOWN_CAM_ROLL = 1.25;
   const camEuler = new THREE.Euler();
@@ -802,7 +809,7 @@ export function createPlay(d: PlayDeps) {
         if (net || w.officers.length > 1) {
           d.views.setTeammates(
             w.officers.map((o, i) => officerName(o, i)),
-            net ? net.me : 0,
+            watching >= 0 ? watching : net ? net.me : 0,
           );
           d.views.applyTeammates(f);
         }
@@ -820,6 +827,18 @@ export function createPlay(d: PlayDeps) {
         if (fallK > 0.002) {
           cam.position.y += (DOWN_CAM_Y - cam.position.y) * fallK;
           cam.quaternion.multiply(camJolt.setFromEuler(camEuler.set(0, 0, DOWN_CAM_ROLL * fallK)));
+        }
+        // Out for the call: the bodycam feed switches to a partner's (plan O4). A click moves on.
+        const meIdx = net ? net.me : w.officers.indexOf(w.officer);
+        watching = isOut(own) && !w.mission.ended ? watchTarget(f, meIdx, watching, watchStep) : -1;
+        watchStep = 0;
+        const seen = watching >= 0 ? frameOf(f, watching) : undefined;
+        if (seen) {
+          const e = partnerEye(seen);
+          cam.position.set(e.x, e.y, e.z);
+          cam.quaternion.setFromEuler(camEuler.set(seen.pitch, seen.yaw, 0, 'YXZ'));
+          camEuler.order = 'XYZ';
+          fallK = 0;
         }
         // The officer switches the bodycam off by hand at the end of a cleared / escaped call.
         const cu = camOffClock(w, n >= 2 ? w.frames[n - 2]!.t + k * DT : w.t);
@@ -897,7 +916,7 @@ export function createPlay(d: PlayDeps) {
             drops: gore.lens,
             fade: camOff?.black
               ? 1
-              : w.officer.alive
+              : w.officer.alive || seen
                 ? 0
                 : Math.min(w.officer.down ? 0.25 : 0.7, w.officer.deathT / 5),
           },
@@ -944,6 +963,7 @@ export function createPlay(d: PlayDeps) {
           cueHints: d.settings.bodyLanguageHints,
           paused: input.paused,
           ...(camOff ? { camOff } : {}),
+          ...(seen ? { watching: officerName(w.officers[watching]!, watching) } : {}),
           wheel,
           ...(shift ? { shift } : {}),
           captionPx: Math.round(CAPTION_PX[d.settings.captionSize] * d.settings.textScale),

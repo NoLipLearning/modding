@@ -98,6 +98,8 @@ export type HudState = {
   shift?: Shift;
   /** While the officer switches the bodycam off at the end of a call. */
   camOff?: CamOffLook;
+  /** Out for the call and watching this partner's bodycam (plan O4). */
+  watching?: string;
   /** Caption text size in pixels (settings). */
   captionPx?: number;
   /** The player's keys, for the prompts and the help list. */
@@ -159,6 +161,20 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (!s.paused) drawTutorial(ctx, w, k);
   if (o.alive && !o.seated && !s.paused && !wheelOpen && o.cuffProg <= 0) drawCrosshair(ctx, w);
   if (s.hits?.length && !s.paused) drawHitDir(ctx, o, s.hits);
+  if (s.watching && !s.paused) {
+    txt(ctx, `WATCHING ${s.watching.toUpperCase()}`, W / 2, 86, 20, '#ffffff', 'center', DISPLAY, '700');
+    txt(
+      ctx,
+      'You are out for this call  ·  Click: next partner',
+      W / 2,
+      112,
+      15,
+      '#d0d0d0',
+      'center',
+      DISPLAY,
+      '500',
+    );
+  }
   if (o.wound?.bleed && o.alive && !s.paused) drawBleedEdge(ctx, o.wound.bleed, w.t);
   if (o.wound?.bandage) {
     ctx.strokeStyle = 'rgba(255,90,90,.9)';
