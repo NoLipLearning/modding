@@ -54,7 +54,9 @@ async function playCall(page: Page, n: number) {
     names: window.__ci.programNames(),
   }));
   const fresh = after.names.filter((x) => !before.names.includes(x)).map((x) => x.slice(0, 120));
-  const id = await page.evaluate(() => window.__ci.world().incident.id);
+  const id = await page.evaluate(
+    () => (window.__ci.world() as unknown as { incident: { id: string } }).incident.id,
+  );
   await page.evaluate(() => {
     const ci = window.__ci;
     const s = ci.shift()!;
