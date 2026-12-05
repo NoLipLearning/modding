@@ -13,3 +13,4 @@ conversations/
 
 # The co-op server packed for the desktop app (npm run desktop:server)
 packages/desktop/server/
+dist-demo/

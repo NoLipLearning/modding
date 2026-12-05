@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:demo": "VITE_DEMO=1 vite build --outDir dist-demo",
     "preview": "vite preview --port 4173 --strictPort",
     "test:e2e": "playwright test --trace off",
     "firsthour": "playwright test -c playwright.firsthour.config.ts --trace off"
