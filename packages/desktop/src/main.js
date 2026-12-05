@@ -8,8 +8,9 @@
  *   npm run desktop:smoke      opens, checks the menu showed, and quits (used by the tests)
  */
 import { app, BrowserWindow, ipcMain, Menu, net, protocol, shell } from 'electron';
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
+import { routeDownloads } from './downloads.js';
 import { createSaveStore } from './saves.js';
 import { checkForUpdate } from './update.js';
 import { dirname, join, normalize, sep } from 'node:path';
@@ -90,6 +91,13 @@ function open() {
       if (/^https?:/.test(url)) void shell.openExternal(url);
     }
   });
+  // Clips and videos go straight to Videos/Critical Incident, other files to Downloads (plan D4).
+  routeDownloads(
+    win.webContents.session,
+    () => ({ videos: app.getPath('videos'), downloads: app.getPath('downloads') }),
+    (line) => store().log(line),
+    smoke ? { showItemInFolder: () => {} } : shell,
+  );
   // The smoke check uses the game's test hook to start and play a call.
   void win.loadURL(smoke ? 'app://game/index.html?test=1' : 'app://game/index.html');
   if (smoke) runSmoke(win);
@@ -151,6 +159,27 @@ function runSmoke(win) {
           } else {
             console.log(`desktop smoke: hosting works, the page reached ws://${net.ip}:${net.port}/ws`);
           }
+          // A clip saved from the game lands in Videos/Critical Incident without a dialog (plan D4).
+          const clipDir = join(app.getPath('videos'), 'Critical Incident');
+          const before = existsSync(clipDir) ? readdirSync(clipDir) : [];
+          await win.webContents.executeJavaScript(`(() => {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob(['smoke'], { type: 'video/webm' }));
+            a.download = 'smoke-clip.webm';
+            document.body.append(a);
+            a.click();
+            a.remove();
+          })()`);
+          let saved = null;
+          for (let i = 0; i < 40 && !saved; i++) {
+            await new Promise((r) => setTimeout(r, 250));
+            saved = (existsSync(clipDir) ? readdirSync(clipDir) : []).find(
+              (f) => f.startsWith('smoke-clip') && !before.includes(f),
+            );
+          }
+          if (!saved) return fail(`a clip did not land in ${clipDir}`);
+          rmSync(join(clipDir, saved), { force: true });
+          console.log(`desktop smoke: a clip saved to ${clipDir}`);
           console.log(`desktop smoke: OK, the menu is up and a call played ${played.t.toFixed(1)} s`);
           return app.exit(0);
         }
