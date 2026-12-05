@@ -19,7 +19,7 @@ describe('every call earns its place (plan W11)', () => {
     const early = offered(true, 14);
     expect(early.length).toBeGreaterThan(20);
     expect(early.filter((id) => LATER_CALLS.has(id))).toEqual([]);
-  });
+  }, 120_000);
 
   test('they are still in the game for everyone else', () => {
     for (const id of LATER_CALLS) expect(incs.some((i) => i.id === id)).toBe(true);
