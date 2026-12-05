@@ -74,6 +74,7 @@ export function createInput(
     clear: false,
     peek: false,
     kick: false,
+    carRadio: false,
   };
   let weapon: Weapon | undefined;
   let trunkGun: LongGunId | 'return' | undefined;
@@ -288,6 +289,7 @@ export function createInput(
     if (is('peek', e.code)) edge.peek = true;
     if (is('kick', e.code)) edge.kick = true;
     if (is('answer', e.code)) edge.answer = true;
+    if (is('carRadio', e.code) && !e.repeat) edge.carRadio = true;
     if (is('notes', e.code) && !e.repeat) {
       showNotes = !showNotes;
       // The notebook sits where the help list does: opening it puts the list away.
@@ -405,6 +407,7 @@ export function createInput(
       if (keys.has('Backspace')) inp.skipStep = true;
       if (edge.siren) inp.siren = true;
       if (edge.answer) inp.answer = true;
+      if (edge.carRadio) inp.carRadio = true;
       if (weapon !== undefined) inp.weapon = weapon;
       if (trunkGun) inp.trunkGun = trunkGun;
       // A story line goes out as a question; anything else is an order.

@@ -11,6 +11,8 @@
     "kick": ["kick_1.m4a", "kick_2.m4a", "kick_3.m4a"],
     "locked": ["locked.m4a"],
     "menuMusic": ["menuMusic.m4a"],
+    "radio_lounge": ["radio_lounge.m4a"],
+    "radio_oldies": ["radio_oldies.m4a"],
     "reload": ["reload.m4a"],
     "shot": ["shot_1.m4a", "shot_2.m4a", "shot_3.m4a", "shot_4.m4a"],
     "shotTail": ["shotTail_1.m4a", "shotTail_2.m4a"],
