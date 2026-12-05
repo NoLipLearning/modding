@@ -27,6 +27,7 @@ import {
 } from '@ci/sim';
 import {
   CASE_INCIDENTS,
+  FULL_COUNTS,
   EQUIPMENT,
   incidentById,
   levelById,
@@ -52,8 +53,13 @@ import { todayUtc } from './daily';
 import { lookFor } from './render/style';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { desktop, firstAppRun } from './desktop';
+import { isCommunity } from '@ci/shared';
 import { createBeta, NOTICE_KEY, quitWhere, SEND_EVERY } from './beta';
+import { DEMO, DEMO_SHIFTS, showDemoEnd } from './demo';
+import { bindWelcome } from './ui/welcome';
 import { addQuestions } from './ui/questions';
+import { fillCredits } from './ui/credits';
+import { bindCommunity } from './ui/community';
 import { mountEditor } from './editor/mount';
 import { installDebugApi, type DebugHost, type StartOpts } from './debugApi';
 import { assetStatus } from './render/assets';
@@ -312,6 +318,12 @@ export function createApp(screen: HTMLCanvasElement) {
       },
     },
   );
+  fillCredits(document.getElementById('creditsBody'));
+  // Call files from the desktop app's calls folder (plan D6).
+  bindCommunity(document.getElementById('communityCalls'), (id) => {
+    menu.hide();
+    start({ mission: id, driverMode: 'random', twists: 'random' });
+  });
   caseBoard = bindCases(document.getElementById('caseBoard')!, {
     cases: CASE_INCIDENTS,
     save: () => save,
@@ -421,6 +433,8 @@ export function createApp(screen: HTMLCanvasElement) {
     /* no storage */
   }
   document.getElementById('betaNoticeOk')?.addEventListener('click', noticeDone);
+  // Getting in (plan B4): beta stamp, what's new for returning players, browser warnings.
+  bindWelcome({ build: BUILD_ID, returning: save.career.calls + save.career.shifts > 0 });
   // The desktop app's first launch offers to bring a browser career over (plan D3).
   const bring = document.getElementById('bringSave');
   if (bring && firstAppRun) bring.hidden = false;
@@ -598,6 +612,8 @@ export function createApp(screen: HTMLCanvasElement) {
       equipment: EQUIPMENT,
       ...(mods.length ? { mods } : {}),
       ...(o.daily ? { daily: o.daily } : {}),
+      // The demo keeps the town at dusk (plan D10).
+      ...(DEMO && !ride ? { time: 'dusk' as const } : {}),
       ...(o.time ? { time: o.time } : {}),
     });
     views.setLook(lookFor(mods), shift.time);
@@ -678,6 +694,8 @@ export function createApp(screen: HTMLCanvasElement) {
     endSting(lastGain, rec.grades.includes('F'));
     lastTomorrow = coop.shift ? undefined : tomorrowLines(save.career.xp, CASE_INCIDENTS);
     showShiftReport(shift, shiftHandlers, lastGain, lastDaily, lastTomorrow);
+    if (DEMO && !shift.opts.tutorial && save.career.shifts >= DEMO_SHIFTS)
+      showDemoEnd(FULL_COUNTS.calls, FULL_COUNTS.cases);
     if (betaAllowed && settings.shareNumbers) addQuestions('shift', save.career.shifts, beta.track);
   }
   let lastTomorrow: string[] | undefined;
@@ -730,9 +748,9 @@ export function createApp(screen: HTMLCanvasElement) {
     lastReview = computeReview(toRecording(world));
     // Co-op: whose personnel file this review lands in (friendly fire goes to the shooter's).
     if (world.officers.length > 1) lastReview.you = world.officers.indexOf(world.officer);
-    if (world.incident.tutorial) {
-      // The ride-along is practice: it doesn't count toward the career or best grades.
-      markRideAlong();
+    if (world.incident.tutorial || isCommunity(world.incident.id)) {
+      // The ride-along is practice, and community calls don't count either: no career, rank or bests.
+      if (world.incident.tutorial) markRideAlong();
       bestNote = undefined;
       lastGain = undefined;
       mode = 'review';

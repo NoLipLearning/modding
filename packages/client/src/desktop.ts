@@ -15,6 +15,9 @@ export type DesktopBridge = {
   /** The app's log: add a line, and the latest lines (attached to bug reports). */
   log?(line: string): void;
   logTail?(): string;
+  /** Call files in the app's calls folder (plan D6), and opening that folder. */
+  listCalls?(): Promise<{ file: string; text: string }[]>;
+  openCallsFolder?(): void;
 };
 
 export function desktop(): DesktopBridge | null {
