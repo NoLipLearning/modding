@@ -125,7 +125,11 @@ test('the car radio: K in the patrol car plays the station, K again turns it off
   await expect
     .poll(
       () =>
-        page.evaluate(() => window.__ci.shift()!.patrol.cars.some((c) => (c as { radio?: boolean }).radio)),
+        page.evaluate(() =>
+          (window.__ci.shift()!.patrol as unknown as { cars: { radio?: boolean }[] }).cars.some(
+            (c) => c.radio,
+          ),
+        ),
       {
         timeout: 20_000,
       },
@@ -138,7 +142,11 @@ test('the car radio: K in the patrol car plays the station, K again turns it off
   await expect
     .poll(
       () =>
-        page.evaluate(() => window.__ci.shift()!.patrol.cars.some((c) => (c as { radio?: boolean }).radio)),
+        page.evaluate(() =>
+          (window.__ci.shift()!.patrol as unknown as { cars: { radio?: boolean }[] }).cars.some(
+            (c) => c.radio,
+          ),
+        ),
       {
         timeout: 20_000,
       },
