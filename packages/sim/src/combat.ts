@@ -200,6 +200,30 @@ export function officerHit(world: World, by: 'gun' | 'knife' = 'gun'): void {
   if (o.hp <= 0 && o.alive) officerFalls(world, o);
 }
 
+/**
+ * Friendly fire (plan O9, it stays on): officer `oi` takes a round from partner `by`. Same damage
+ * and wounds as a suspect's round; the event names who fired it, for the review and the awards.
+ */
+export function partnerHit(world: World, oi: number, by: number): void {
+  const o = world.officers[oi];
+  if (!o || o.away || !o.alive) return;
+  const [d0, d1] = world.equipment.suspectPistol.damage;
+  o.hp -= world.rng.range(d0, d1);
+  const zone = hitZone(world, oi, 'gun');
+  woundOfficer(o, zone);
+  const from = world.officers[by]!.pos;
+  world.events.push({
+    t: world.t,
+    type: 'officerHit',
+    hp: o.hp,
+    at: { x: Math.round(from.x * 100) / 100, z: Math.round(from.z * 100) / 100 },
+    zone,
+    ff: by,
+    ...(oi > 0 ? { oi } : {}),
+  });
+  if (o.hp <= 0 && o.alive) officerFalls(world, o);
+}
+
 export function officerFire(world: World): void {
   const o = world.officer;
   if (!o.alive || world.t < o.nextShot || world.t < o.reloadUntil) return;
@@ -221,7 +245,8 @@ export function officerFire(world: World): void {
       (shaky(o) ? SHAKY_AIM : 1);
     const r = () => world.rng.range(-1, 1) * spread;
     const dir = normalize({ x: fwd.x + r(), y: fwd.y + r(), z: fwd.z + r() });
-    const hit = raycast(world, eye, dir, gun.range);
+    const shooter = world.officers.indexOf(o);
+    const hit = raycast(world, eye, dir, gun.range, world.officers.length > 1 ? { shooter } : {});
     // The shot is judged on the suspect it hit, or the one it was aimed at.
     const si = hit?.kind === 'driver' ? (hit.si ?? 0) : targetSuspect(world);
     asSuspect(world, si, () => {
@@ -243,6 +268,8 @@ export function officerFire(world: World): void {
       if (hit?.kind === 'driver') damageDriver(world, hit.zone, { part: hit.part, dir });
     });
     if (hit?.kind === 'civilian') hitCivilian(world, hit.id, hit.zone, gun.damage[hit.zone], 'officer');
+    if (hit?.kind === 'world' && hit.tag.startsWith('officer:'))
+      partnerHit(world, Number(hit.tag.slice(8)), shooter);
   } else if (o.weapon === 2) {
     if (o.taser <= 0) {
       // The probes are still in him: the trigger sends another cycle down the wires.

@@ -73,6 +73,20 @@ const LINES: readonly string[] = [
   'Unit 5, your plant is dying. Please advise.',
 ];
 
+/** Lines that only fit a crew: two or more officers on the shift (plan O9). */
+const CREW_LINES: readonly string[] = [
+  'All units, reminder: riding two to a car is a partnership, not a hostage situation. Please stop telling dispatch otherwise.',
+  'Be advised, carpooling to calls saves the department eleven dollars a year. Thank you for your sacrifice.',
+  'Dispatch reminds partnered units that the passenger does not control the radio. The passenger knows what they did.',
+  'All units, the buddy system is back. Please pick a buddy. Please do not pick dispatch.',
+  'Units on this shift, HR asks that you settle seating disputes with a coin toss, not a foot pursuit.',
+  'Be advised, one of you has been eating in the cruiser. Dispatch can hear it over the radio. Dispatch is hungry.',
+  'All units, friendly fire is still on. It was never off. Please stop asking if it is off.',
+  'Reminder to partnered units: "I thought you had it" is not a tactic. It is a training video.',
+  'Dispatch to the whole crew: whoever keeps keying up just to breathe, we know it is you. All of you.',
+  'All units, the department reminds you that blaming your partner is not in the report template. Yet.',
+];
+
 /** The seconds between banter lines: a window each, with the line landing somewhere inside it. */
 export const BANTER_EVERY = 95;
 
@@ -80,10 +94,19 @@ export const BANTER_EVERY = 95;
  * Banter for a clock reading, or null. A line is due once per window, at a seeded moment inside
  * it (never in the first 25 seconds); `t` and `dt` are the shift clock and the tick length.
  */
-export function banterLine(seed: number, t: number, dt: number, time: TimeOfDay = 'night'): string | null {
+export function banterLine(
+  seed: number,
+  t: number,
+  dt: number,
+  time: TimeOfDay = 'night',
+  crew = 1,
+): string | null {
   const n = Math.floor(t / BANTER_EVERY);
   const at = n * BANTER_EVERY + 25 + (hashSeed(`banter-at:${seed}:${n}`) % (BANTER_EVERY - 40));
   if (t < at || t - dt >= at) return null;
+  // With a crew, about one window in three goes to a line about working together.
+  if (crew >= 2 && hashSeed(`banter-crew:${seed}:${n}`) % 3 === 0)
+    return CREW_LINES[hashSeed(`banter:${seed}:${n}`) % CREW_LINES.length]!;
   const lines = time === 'night' ? LINES : DAYTIME_LINES;
   return lines[hashSeed(`banter:${seed}:${n}`) % lines.length]!;
 }

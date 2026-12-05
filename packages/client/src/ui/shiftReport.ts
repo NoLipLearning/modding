@@ -1,4 +1,4 @@
-import { computeReview, headlineFor, modNames, tryNotes, type Shift } from '@ci/sim';
+import { computeReview, headlineFor, modNames, shiftAwards, tryNotes, type Shift } from '@ci/sim';
 import type { DailyRecord } from '../saves';
 import { el, mmss } from './dom';
 import { newsLine } from './news';
@@ -106,6 +106,22 @@ export function showShiftReport(
     ul.append(li);
   }
   list.append(ul);
+  // A crew shift ends with one silly award each (plan O9).
+  const awards = shiftAwards(
+    shift.calls.flatMap((c) => (c.recording ? [c.recording] : [])),
+    shift.patrol.officers.map((o, i) => o.name ?? `Unit ${i + 1}`),
+  );
+  if (awards.length) {
+    list.append(el('h2', '', 'Awards'));
+    const al = el('ul', 'items shift-awards');
+    al.id = 'shiftAwards';
+    for (const a of awards) {
+      const li = el('li');
+      li.append(el('span', '', `${a.name}: ${a.award}`), el('span', 'pts', a.why));
+      al.append(li);
+    }
+    list.append(al);
+  }
   // What the patrol footage caught between calls (a roadblock tried, a strip left behind...).
   const notes = tryNotes(shift.patrol);
   if (notes.length) {
