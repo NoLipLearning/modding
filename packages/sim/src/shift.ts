@@ -178,6 +178,16 @@ export const ARRIVE_RADIUS = 15;
 const FIRST_CALL: [number, number] = [20, 40];
 /** The gap after a call in a new player's first three shifts (plan W6). */
 const EARLY_GAP: [number, number] = [15, 30];
+/**
+ * The bottom of the call table (plan W11): one or two endings in the bot's runs, so a new player
+ * would likely see them end the same flat way. Not offered in a player's first three shifts.
+ */
+export const LATER_CALLS: ReadonlySet<string> = new Set([
+  'room-four',
+  'checkout-time',
+  'motel-noise',
+  'report-an-officer',
+]);
 const nextGap = (shift: Shift) => {
   const g = shift.opts.early || shift.opts.firstShift ? EARLY_GAP : GAP;
   return shift.rng.range(g[0], g[1]);
@@ -506,6 +516,11 @@ function offerCall(shift: Shift): void {
       return { ...x, d: Math.hypot(p.x - o.x, p.z - o.z) };
     });
     options = firstShiftOptions(shift, dist).map(({ inc, siteId }) => ({ inc, siteId }));
+  }
+  // The calls that measure weakest (docs/call-table.md, plan W11) wait until a player's fourth shift.
+  if (shift.opts.early || shift.opts.firstShift) {
+    const ready = options.filter((o) => !LATER_CALLS.has(o.inc.id));
+    if (ready.length) options = ready;
   }
   // A laugh in every shift: a loud call early, never two dry ones in a row (plan W6).
   const tones = shift.calls.map((c) => {

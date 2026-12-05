@@ -34,6 +34,12 @@ export type ChaosResult = {
   endReason: string | null;
   seconds: number;
   grade: string | null;
+  /** The review's outcome line ("Suspect fled"), for counting a call's different endings (plan W11). */
+  outcome?: string | null;
+  /** Seconds into the call when someone other than the officer first spoke: the first thing to react to. */
+  firstTalk?: number | null;
+  /** The longest stretch of the call (seconds) with nobody speaking and no radio. */
+  quietest?: number;
   problems: ChaosProblem[];
 };
 
@@ -238,6 +244,18 @@ function runChaos<T extends World | Shift>(
     try {
       const r = computeReview(toRecording(w));
       result.grade = r.grade;
+      result.outcome = r.outcome;
+      const talk = w.events.filter(
+        (e) => e.type === 'speak' || e.type === 'cmd' || e.type === 'radio' || e.type === 'ask',
+      );
+      result.firstTalk = talk.find((e) => e.type === 'speak')?.t ?? null;
+      let last = 0;
+      let quiet = 0;
+      for (const e of [...talk, { t: w.t }]) {
+        quiet = Math.max(quiet, e.t - last);
+        last = e.t;
+      }
+      result.quietest = Math.round(quiet);
       const bad = badReview(r);
       if (bad) problem('badReview', seconds, bad);
     } catch (e) {

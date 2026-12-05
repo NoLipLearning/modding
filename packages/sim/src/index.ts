@@ -106,6 +106,7 @@ export { snapshot, restore, type Snapshot } from './snapshot';
 export * from './net';
 export {
   createShift,
+  LATER_CALLS,
   spikeCallIndex,
   FINALE_S,
   FINALE_AFTER,
