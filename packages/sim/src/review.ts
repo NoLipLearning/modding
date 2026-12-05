@@ -193,6 +193,53 @@ function moodItem(add: (text: string, pts: number) => void, path: Temper[], main
   else add(`Mood: ${words}`, 0);
 }
 
+/** What the suspect did that ended it the hard way, in plain words, and when. */
+function badTurn(main: SimEvent[]): { t: number; did: string } | null {
+  for (const e of main) {
+    if (e.type === 'flee') return { t: e.t, did: 'He ran.' };
+    if (e.type === 'reach' || e.type === 'stab' || (e.type === 'shot' && e.by === 'driver'))
+      return { t: e.t, did: 'He went for a weapon.' };
+    if ((e.type === 'brawlHit' && e.by === 'driver') || e.type === 'aggression')
+      return { t: e.t, did: 'He swung.' };
+  }
+  return null;
+}
+
+/** The mood a person was in at call time `t`, from where it started and each flip. */
+function moodAt(start: Temper, main: SimEvent[], t: number): Temper {
+  let m = start;
+  for (const e of main) if (e.type === 'mood' && e.t <= t) m = e.to;
+  return m;
+}
+
+/** How long before the bad turn counts as what set it off. */
+const CAUSE_S = 12;
+
+/**
+ * Names the cause when a mood decided how the call went (plan W10): "He was drunk. You shouted.
+ * He swung." Only when he was not calm at the moment it went bad; null otherwise.
+ */
+export function moodCause(rec: Pick<Recording, 'temper'>, main: SimEvent[], path: Temper[]): string | null {
+  const start = rec.temper ?? path[0];
+  if (!start) return null;
+  const bad = badTurn(main);
+  if (!bad) return null;
+  const mood = moodAt(start, main, bad.t);
+  if (mood === 'calm') return null;
+  const before = main.filter((e) => e.t <= bad.t && e.t >= bad.t - CAUSE_S);
+  const flip = [...before].reverse().find((e) => e.type === 'mood' && (e.why === 'gun' || e.why === 'rough'));
+  const orders = before.filter((e) => e.type === 'cmd' && e.group !== 'radio' && e.group !== 'talk').length;
+  let you: string;
+  if (flip?.type === 'mood' && flip.why === 'gun') you = 'You pointed a gun at him.';
+  else if (flip?.type === 'mood' && flip.why === 'rough') you = 'You got rough with him.';
+  else if (before.some((e) => e.type === 'firm')) you = 'You shouted.';
+  else if (orders >= 3) you = 'You kept barking orders.';
+  else if (mood === 'nervous') you = 'Nobody told him what was going on.';
+  else if (mood === 'drunk') you = 'Nobody kept it simple.';
+  else you = 'Nobody talked him down.';
+  return `He was ${mood}. ${you} ${bad.did}`;
+}
+
 /** Scores the call on procedure, not kills. Pure function of the recording. */
 export function computeReview(rec: Recording): Review {
   const ev = rec.events;
@@ -358,6 +405,8 @@ export function computeReview(rec: Recording): Review {
   if (said('calm')) add('Used de-escalation', 4);
   const moodPath = moodPathOf(rec, main);
   if (moodPath.length) moodItem(add, moodPath, main);
+  const cause = moodCause(rec, main, moodPath);
+  if (cause) add(cause, 0);
   // Conversations: lies found out, and honest people called liars.
   const caught = main.filter((e): e is Extract<SimEvent, { type: 'caught' }> => e.type === 'caught');
   if (caught.length)

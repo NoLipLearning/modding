@@ -500,7 +500,7 @@ export function createPlay(d: PlayDeps) {
         const label = e.si ? suspectOf(w, e).extra?.label : w.incident.roles.driver.label;
         caption(
           speakerName(e.who, civ?.name, label),
-          e.text,
+          e.tag ? `(${e.tag}) ${e.text}` : e.text,
           spoken,
           voice === 'dispatch' ? 'radio' : 'voice',
         );
