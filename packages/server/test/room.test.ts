@@ -403,6 +403,15 @@ describe('co-op server: lag readout', () => {
     expect(pong.load!.skipped).toBe(0);
   });
 
+  test("each pong carries the room's own pings, for the lobby (plan O8)", () => {
+    const { players } = room(2);
+    players[0]!.send({ t: 'ping', at: 1, ms: 48.6 });
+    players[1]!.send({ t: 'ping', at: 2, ms: 210 });
+    const pong = players[1]!.last('pong')!;
+    expect(pong.mates?.map((m) => m.ms).sort((a, b) => a - b)).toEqual([49, 210]);
+    expect(() => players[0]!.send({ t: 'ping', at: 3, ms: -5 } as never)).not.toThrow();
+  });
+
   test('the meter keeps only the last few seconds', () => {
     const m = new TickMeter();
     m.tick(10, 0);

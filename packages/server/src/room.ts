@@ -34,7 +34,8 @@ import type { Content } from './content';
 export type Send = (msg: ServerMsg) => void;
 
 /** One connected player. `oi` is their officer on the current call (-1 before it starts). */
-type Peer = { id: string; name: string; send: Send; room: Room | null; oi: number };
+/** `ms`: the player's own last reported ping average (for the lobby's connection column). */
+type Peer = { id: string; name: string; send: Send; room: Room | null; oi: number; ms?: number };
 
 /** Letters that can't be misread for each other (no I, O, 0 or 1). */
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -414,8 +415,13 @@ export class Lobby {
         return room?.resync(peer);
       case 'signal':
         return room?.signal(peer, msg.to, msg.data);
-      case 'ping':
-        return peer.send({ t: 'pong', at: msg.at, load: this.load() });
+      case 'ping': {
+        if (msg.ms !== undefined) peer.ms = Math.round(msg.ms);
+        const mates = (room?.players ?? [])
+          .filter((p) => p.ms !== undefined)
+          .map((p) => ({ id: p.id, ms: p.ms! }));
+        return peer.send({ t: 'pong', at: msg.at, load: this.load(), ...(mates.length ? { mates } : {}) });
+      }
     }
   }
 }

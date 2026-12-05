@@ -753,6 +753,22 @@ input[type='number'] {
 li.mate {
   margin: 2px 0;
 }
+.matePing {
+  font-size: 12px;
+  opacity: 0.75;
+  min-width: 52px;
+  font-variant-numeric: tabular-nums;
+}
+.matePing[data-grade='good'] {
+  color: #7fd67f;
+}
+.matePing[data-grade='ok'] {
+  color: #ffd34d;
+}
+.matePing[data-grade='bad'] {
+  color: #ff7b6b;
+  opacity: 1;
+}
 .mateVol {
   width: 110px;
   margin-left: 10px;
