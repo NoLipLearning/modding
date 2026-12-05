@@ -17,7 +17,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 /** The built web game: packages/client/dist in a checkout, `resources/game` once packaged. */
 const GAME = app.isPackaged ? join(process.resourcesPath, 'game') : join(here, '..', '..', 'client', 'dist');
 /** The game's levels and calls, which the co-op server reads (plan D5). */
-const CONTENT = app.isPackaged ? join(process.resourcesPath, 'content') : join(here, '..', '..', '..', 'content');
+const CONTENT = app.isPackaged
+  ? join(process.resourcesPath, 'content')
+  : join(here, '..', '..', '..', 'content');
 /** The co-op server packed into one file by `npm run desktop:server`. */
 const SERVER = join(here, '..', 'server', 'server.mjs');
 /** The first port tried for a game hosted on this network, and how many after it. */
@@ -182,7 +184,13 @@ async function hostLan() {
       try {
         // Friends on the network reach it at this computer's address; it also serves the game
         // page, so a friend without the app can open that address in a browser.
-        lan = await startServer({ port: LAN_PORT + i, host: '0.0.0.0', content, staticDir: GAME, github: null });
+        lan = await startServer({
+          port: LAN_PORT + i,
+          host: '0.0.0.0',
+          content,
+          staticDir: GAME,
+          github: null,
+        });
         return { ok: true, ip, port: lan.port };
       } catch (e) {
         if (e?.code !== 'EADDRINUSE') throw e;

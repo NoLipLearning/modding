@@ -3,7 +3,14 @@ import { decodeLan, encodeLan, lanCode, lanPage, lanWs, readJoinCode, LAN_PORT }
 
 describe('network codes (plan D5)', () => {
   it('a host address and port survive the trip through a code', () => {
-    for (const ip of ['192.168.1.23', '10.0.0.5', '172.16.254.1', '192.168.255.255', '0.0.0.0', '255.255.255.255'])
+    for (const ip of [
+      '192.168.1.23',
+      '10.0.0.5',
+      '172.16.254.1',
+      '192.168.255.255',
+      '0.0.0.0',
+      '255.255.255.255',
+    ])
       for (const port of [LAN_PORT, LAN_PORT + 3]) {
         const net = encodeLan({ ip, port });
         expect(net).toMatch(/^[A-HJ-NP-Z2-9]{7}$/);

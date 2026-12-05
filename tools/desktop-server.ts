@@ -21,7 +21,9 @@ await build({
   // Optional speed-ups of the WebSocket library; it works without them.
   external: ['bufferutil', 'utf-8-validate'],
   // The WebSocket library is written the older way and asks for `require`.
-  banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" },
+  banner: {
+    js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);",
+  },
   logLevel: 'warning',
 });
 console.log(`desktop server packed: ${out}`);
