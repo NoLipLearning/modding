@@ -267,3 +267,13 @@ export * from './balance';
 export * from './faces';
 export { BANDAGE_S, bleeding, canBandage, type OfficerWound, type OfficerZone } from './officerWounds';
 export * from './awards';
+export {
+  RADIO_ADS,
+  RADIO_AD_LINES,
+  RADIO_BLOCK_S,
+  RADIO_SONGS,
+  RADIO_SONG_S,
+  radioAt,
+  type RadioNow,
+  type RadioSong,
+} from './carRadio';

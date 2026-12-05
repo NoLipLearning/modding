@@ -37,7 +37,8 @@ import { toolClearance } from './render/handClearance';
 import { createSprayMist, mistFromEvent } from './render/sprayMist';
 import { createInput, type InputPrefs } from './input';
 import { resolveKeys } from './keys';
-import { setListener, sfx } from './audio/sfx';
+import { setListener, sfx, sting } from './audio/sfx';
+import { createCarRadio } from './audio/carRadio';
 import { tickAcoustics } from './audio/acoustics';
 import {
   cutSpeech,
@@ -174,6 +175,10 @@ export function createPlay(d: PlayDeps) {
   let autopilot: Rookie | null = null;
   /** Shift radio lines already voiced. */
   let radioSeen = 0;
+  /** The patrol car's radio station (plan S6): ads are read by the narrator, captioned as the station. */
+  const carRadio = createCarRadio((text) => caption('KPLD 88.1', text, say(text, 'narrator', false)));
+  /** How many of the shift's calls had been accepted at the last frame (for the sting). */
+  let acceptedSeen = 0;
   /** Events already handled, per world (the patrol world waits while a call runs). */
   const seenIn = new WeakMap<World, number>();
 
@@ -739,6 +744,8 @@ export function createPlay(d: PlayDeps) {
       this.start(shiftWorld(s), coop);
       shift = s;
       radioSeen = 0;
+      acceptedSeen = 0;
+      sting('shiftStart');
       // Someone who has done the ride-along knows the keys: just the small "Tab controls" hint.
       if (d.rideAlongDone?.()) input.showHelp = false;
     },
@@ -773,6 +780,7 @@ export function createPlay(d: PlayDeps) {
       target = null;
     },
     stop(): void {
+      carRadio.stop();
       input.end();
       voice.want(false);
     },
@@ -791,8 +799,15 @@ export function createPlay(d: PlayDeps) {
       voice.want(d.settings.voiceCommands && !input.paused && world.officer.alive);
       const alpha = loop.advance(dt);
       const w = world;
-      if (shift)
+      if (shift) {
         for (; radioSeen < shift.radio.length; radioSeen++) voiceShiftLine(shift.radio[radioSeen]!, caption);
+        // A call just accepted: the "on your way" sting.
+        const taken = shift.calls.filter((c) => c.acceptedAt !== undefined).length;
+        if (taken > acceptedSeen) sting('callAccepted');
+        acceptedSeen = taken;
+        const me = net ? net.me : 0;
+        carRadio.update(shift, !!shiftWorld(shift).cars.find((c) => c.seats.includes(me))?.radio);
+      } else carRadio.stop();
       for (; seen < w.events.length; seen++) {
         const e = w.events[seen]!;
         const officers =
