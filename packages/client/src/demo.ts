@@ -5,7 +5,6 @@
  * third shift a "more in the full game" card.
  */
 import type { Incident } from '@ci/shared';
-import { AFTERMATHS } from '@ci/sim';
 
 export const DEMO: boolean =
   import.meta.env?.VITE_DEMO === '1' ||
@@ -18,9 +17,9 @@ export const DEMO_CASES = 1;
 /** After this many shifts the demo shows its closing card. */
 export const DEMO_SHIFTS = 3;
 
-/** The calls dispatch may send in the demo (plus the crash after a chase, which needs no menu). */
+/** The calls dispatch may send in the demo (a chase that ends in a crash just ends: no crash call). */
 export function demoCalls(all: Incident[]): Incident[] {
-  return all.filter((i) => DEMO_CALLS.includes(i.id) || (AFTERMATHS as readonly string[]).includes(i.id));
+  return all.filter((i) => DEMO_CALLS.includes(i.id));
 }
 
 /** The card's words, with the full game's real counts. */
