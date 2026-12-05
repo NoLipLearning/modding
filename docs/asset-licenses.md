@@ -69,6 +69,12 @@ The Free Firearm Sound Library (OpenGameArt, CC0) is the source of the gunshots.
 
 Not third-party: the menu music is synthesized from scratch by `tools/make-menu-music.py` (no samples or outside recordings), so it is ours to use in any release, paid ones included.
 
+## Stings (`packages/client/public/sfx/sting_*.m4a`)
+
+Not third-party: the five short stings (shift start, call accepted, clean call, disaster, rank up) are
+synthesized from scratch by `tools/make-stings.py`, like the menu music, so they are ours to use in any
+release, paid ones included.
+
 ## AI voice clips (`packages/client/public/voice/ai/`)
 
 Made locally with Kokoro-82M (https://huggingface.co/hexgrad/Kokoro-82M, code at https://github.com/hexgrad/kokoro)

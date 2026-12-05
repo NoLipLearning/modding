@@ -55,7 +55,7 @@ import { mountEditor } from './editor/mount';
 import { installDebugApi, type DebugHost, type StartOpts } from './debugApi';
 import { assetStatus } from './render/assets';
 import { createPlay } from './play';
-import { audioLog, initAudio, sceneLevels, setScene, setVolumes } from './audio/sfx';
+import { audioLog, initAudio, sceneLevels, setScene, setVolumes, sting } from './audio/sfx';
 import { clipStats } from './audio/clips';
 import { sampleStats } from './audio/samples';
 import { createPerfGovernor, createProbe, FRAME_BUDGET_MS, presetFromProbe } from './perf';
@@ -629,10 +629,17 @@ export function createApp(screen: HTMLCanvasElement) {
       : undefined;
     mode = 'review';
     setScene('quiet');
+    endSting(lastGain, rec.grades.includes('F'));
     lastTomorrow = coop.shift ? undefined : tomorrowLines(save.career.xp, CASE_INCIDENTS);
     showShiftReport(shift, shiftHandlers, lastGain, lastDaily, lastTomorrow);
   }
   let lastTomorrow: string[] | undefined;
+  /** The sting under a review: a promotion beats everything, then a disaster, else a clean finish. */
+  function endSting(gain: { from: number; to: number } | undefined, bad: boolean, good = !bad): void {
+    if (gain && gain.to > gain.from) sting('rankUp');
+    else if (bad) sting('disaster');
+    else if (good) sting('clean');
+  }
   /** The share line's facts for the shift just finished, when it was a Daily Shift. */
   let lastDaily: Parameters<typeof showShiftReport>[3];
   const shiftHandlers = {
@@ -707,6 +714,11 @@ export function createApp(screen: HTMLCanvasElement) {
       newBest: rec.newBest,
     };
     lastGain = rec.gain ?? undefined;
+    endSting(
+      lastGain,
+      lastReview.grade === 'F' || lastReview.officerDown,
+      lastReview.grade === 'S' || lastReview.grade === 'A' || lastReview.grade === 'B',
+    );
     // A story call from the case board: find the ending, stamp the case, show it on the review.
     const def = world.incident.case;
     let caseNote: CaseNote | undefined;

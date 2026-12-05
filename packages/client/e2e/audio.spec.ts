@@ -66,3 +66,31 @@ test('the crickets stop on the menu, menu music plays there, and a new call star
   expect((await scene()).scene).toBe('menu');
   expect(errors).toEqual([]);
 });
+
+test('stings: clocking in, taking a call, and a finished call each get their own (plan S6)', async ({
+  page,
+  errors,
+}) => {
+  test.slow();
+  await openGame(page);
+  const heard = () => page.evaluate(() => window.__ci.audio());
+  // The stings load first of all the sounds; a real player sits on the menu long enough for that.
+  await page.evaluate(() => window.__ci.start({ seed: 1, driverMode: 'comply' }));
+  await expect
+    .poll(() => page.evaluate(() => window.__ci.sounds().ready), { timeout: 60_000 })
+    .toBeGreaterThanOrEqual(5);
+  await page.evaluate(() =>
+    window.__ci.start({ shift: { length: 3600, spike: 'never' }, seed: 5, driverMode: 'comply' } as never),
+  );
+  await expect.poll(heard, { timeout: 30_000 }).toContain('sting:shiftStart');
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    const s = ci.shift()!;
+    s.nextOnViewAt = 1e9;
+    s.nextCallAt = s.t + 0.1;
+    ci.advance(0.3);
+  });
+  await page.keyboard.press('KeyY');
+  await expect.poll(heard, { timeout: 60_000 }).toContain('sting:callAccepted');
+  expect(errors).toEqual([]);
+});

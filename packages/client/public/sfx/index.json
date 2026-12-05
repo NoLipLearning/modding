@@ -12,8 +12,8 @@
     "locked": ["locked.m4a"],
     "menuMusic": ["menuMusic.m4a"],
     "reload": ["reload.m4a"],
-    "shotTail": ["shotTail_1.m4a", "shotTail_2.m4a"],
     "shot": ["shot_1.m4a", "shot_2.m4a", "shot_3.m4a", "shot_4.m4a"],
+    "shotTail": ["shotTail_1.m4a", "shotTail_2.m4a"],
     "static": ["static.m4a"],
     "step_carpet": ["step_carpet_1.m4a", "step_carpet_2.m4a", "step_carpet_3.m4a", "step_carpet_4.m4a"],
     "step_concrete": [
@@ -26,6 +26,11 @@
     "step_gravel": ["step_gravel_1.m4a", "step_gravel_2.m4a", "step_gravel_3.m4a", "step_gravel_4.m4a"],
     "step_road": ["step_road_1.m4a", "step_road_2.m4a", "step_road_3.m4a", "step_road_4.m4a"],
     "step_wood": ["step_wood_1.m4a", "step_wood_2.m4a", "step_wood_3.m4a", "step_wood_4.m4a"],
+    "sting_callAccepted": ["sting_callAccepted.m4a"],
+    "sting_clean": ["sting_clean.m4a"],
+    "sting_disaster": ["sting_disaster.m4a"],
+    "sting_rankUp": ["sting_rankUp.m4a"],
+    "sting_shiftStart": ["sting_shiftStart.m4a"],
     "thud": ["thud_1.m4a", "thud_2.m4a", "thud_3.m4a"]
   }
 }
