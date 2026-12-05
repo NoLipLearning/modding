@@ -11,12 +11,7 @@ import { el } from './dom';
 export async function bindCommunity(root: HTMLElement | null, play: (id: string) => void): Promise<void> {
   const app = desktop();
   if (!root || !app?.listCalls) return;
-  let files: { file: string; text: string }[] = [];
-  try {
-    files = await app.listCalls();
-  } catch {
-    files = [];
-  }
+  const files: { file: string; text: string }[] = await app.listCalls().catch(() => []);
   const calls = checkCallFiles(files, CATALOG);
   for (const c of calls)
     if (c.ok && !CATALOG.incidents.some((i) => i.id === c.incident.id)) CATALOG.incidents.push(c.incident);
