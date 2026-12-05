@@ -2490,3 +2490,32 @@ input[type='text'] {
   text-transform: uppercase;
   transform: rotate(-2deg);
 }
+
+/* Best moments on the review (plan V2). */
+.moments {
+  margin: 6px 0 14px;
+}
+.moments h2 {
+  margin: 0 0 6px;
+}
+.momentRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.momentCard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.momentLabel {
+  font-weight: 600;
+}
+.momentTime {
+  opacity: 0.65;
+  font-variant-numeric: tabular-nums;
+}

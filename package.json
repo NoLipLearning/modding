@@ -29,7 +29,10 @@
     "conversations": "tsx tools/conversations.ts",
     "line-lengths": "tsx tools/line-lengths.ts",
     "sounds": "node tools/sounds.mjs",
-    "firsthour": "npm run firsthour -w @ci/client"
+    "firsthour": "npm run firsthour -w @ci/client",
+    "desktop:install": "npm --prefix packages/desktop install",
+    "desktop": "npm run build && npm --prefix packages/desktop start",
+    "desktop:smoke": "npm run build && npm --prefix packages/desktop run smoke"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -80,6 +80,19 @@ export function drawDashcamOverlay(
   if (Math.floor(t * 1.4) % 2 === 0) txt(ctx, '● REC', W - 34, 146, 16, '#ff4a40', 'right', MONO, '700');
 }
 
+/** A shop's security camera: its stamp top right, the camera number and the shop's name (plan V6). */
+export function drawSecurityOverlay(
+  ctx: CanvasRenderingContext2D,
+  t: number,
+  clock: string | undefined,
+  tag: string,
+): void {
+  const [, y, mo, d, time] = /(\d+)-(\d+)-(\d+) T([\d:]+)Z/.exec(clockStr(t, true, clock)) ?? [];
+  txt(ctx, `CAM 02  ${tag}`, W - 34, 46, 18, '#ffffff', 'right', MONO, '700');
+  txt(ctx, `${mo}/${d}/${y}  ${time}`, W - 34, 70, 16, '#e0e0e0', 'right', MONO);
+  txt(ctx, 'SECURITY · NO AUDIO', W - 34, 92, 13, '#d0d0d0', 'right', MONO);
+}
+
 /** One or two frames of digital garbage as the camera cuts out. */
 export function drawStatic(ctx: CanvasRenderingContext2D): void {
   ctx.fillStyle = '#050505';

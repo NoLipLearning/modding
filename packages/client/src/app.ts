@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {
   addOfficer,
   computeReview,
+  shiftAwards,
   createShift,
   createWorld,
   rookieBot,
@@ -90,7 +91,7 @@ import type { HandLook } from './render/handSculpt';
 import { setSleeveColor } from './render/weaponModels';
 import { setRankNow, uniformOf, wearable } from './cosmetics';
 import { caseEnding, endingsText, headlineFor, isFinished, rankIndex, stampCase, xpProgress } from '@ci/sim';
-import { pickBestMoment } from '@ci/director';
+import { pickBestMoment, pickMoments, planReel, type Moment } from '@ci/director';
 import { presetKey, QUALITY, type QualityPreset } from './quality';
 import { sculptStats, setSculptQuality } from './render/sculpt';
 import { stopSpeech } from './audio/speech';
@@ -647,6 +648,7 @@ export function createApp(screen: HTMLCanvasElement) {
       return coop.shift || lastRun.daily ? null : () => startShift(lastRun);
     },
     menu: toMenu,
+    reel: () => void shareReel(),
   };
   document.getElementById('shiftBtn')?.addEventListener('click', () => startShift());
   const editing = mountEditor(start, menu);
@@ -751,6 +753,8 @@ export function createApp(screen: HTMLCanvasElement) {
     },
     menu: toMenu,
     share: () => void shareClip(),
+    moments: () => (lastWorld && !lastShift ? pickMoments(toRecording(lastWorld)) : []),
+    clipMoment: (m: Moment) => void shareClip({ start: m.start, end: m.end }),
     copyHeadline: () => {
       if (lastReview) void copyText(headlineText(lastReview));
     },
@@ -938,6 +942,80 @@ export function createApp(screen: HTMLCanvasElement) {
       clipPanel.done(`The video clip could not be made on this device (${why}).`, false, back, {
         still: () => void still(),
       });
+    }
+  }
+  /** The shift recap reel (plan V7): every call's best moment, then the awards card, as one file. */
+  async function shareReel(): Promise<void> {
+    const shift = lastShift;
+    if (clipRun || mode !== 'review' || !shift) return;
+    const calls = shift.calls.flatMap((c) => (c.recording ? [{ c, rec: c.recording }] : []));
+    if (!calls.length) return;
+    const back = () => {
+      clipPanel.hide();
+      clipRun = null;
+      mode = 'review';
+      setScene('quiet');
+      revealReview();
+    };
+    stopPrep();
+    mode = 'clip';
+    hideReview();
+    const bad = clipUnsupported(screen);
+    if (bad) return clipPanel.done(bad, false, back);
+    const plan = planReel(calls.map((x) => x.rec));
+    const parts = plan.map((p) => {
+      const rec = calls[p.index]!.rec;
+      return { rec, review: computeReview(rec), range: { start: p.start, end: p.end }, label: p.label };
+    });
+    const names = shift.patrol.officers.map((o, i) => o.name ?? `Unit ${i + 1}`);
+    const awards = shiftAwards(
+      calls.map((x) => x.rec),
+      names,
+    );
+    const title = `${calls.length} call${calls.length === 1 ? '' : 's'} · Paid Leave PD`;
+    const lines = awards.length
+      ? []
+      : parts.map((p) => `${incidentById(p.rec.incidentId).title.split(':')[0]}: ${p.review.grade}`);
+    const format = clipFormat();
+    const ctl = (clipRun = new AbortController());
+    const cancel = () => ctl.abort();
+    clipPanel.progress(0, cancel);
+    try {
+      if (testClipFail) throw new Error('forced by a test');
+      const res = await video.makeReel(
+        parts.map((p) =>
+          testClipMax
+            ? {
+                ...p,
+                range: { start: p.range.start, end: Math.min(p.range.end, p.range.start + testClipMax) },
+              }
+            : p,
+        ),
+        { title, awards, lines, faceBlur: settings.faceBlur },
+        {
+          signal: ctl.signal,
+          onProgress: (p) => clipPanel.progress(p, cancel),
+          format,
+          startCam: play.coop?.me ?? 0,
+        },
+      );
+      const name = `critical-incident-shift-${format === 'vertical' ? 'vertical' : 'reel'}.${res.ext}`;
+      const ok = downloadBlob(res.blob, name);
+      const mb = (res.blob.size / 1e6).toFixed(1);
+      clipPanel.done(
+        ok
+          ? `Saved ${name} (${res.seconds.toFixed(0)} s, ${mb} MB): the shift in ${parts.length} moment${parts.length === 1 ? '' : 's'}.`
+          : 'The browser would not start the download. Try again, or allow downloads for this page.',
+        ok,
+        back,
+        { share: shareSheet(res.blob, name, 'My shift at the Paid Leave PD') },
+      );
+      clipRun = null;
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return back();
+      clipRun = null;
+      const why = e instanceof Error ? e.message : String(e);
+      clipPanel.done(`The shift reel could not be made on this device (${why}).`, false, back);
     }
   }
   // R on the review or shift report: run it again (Shift+R: the same seed).
@@ -1531,6 +1609,8 @@ export function createApp(screen: HTMLCanvasElement) {
       reactions: () => play.reactions(),
       /** Which menu screen is up (null while the menu is hidden). */
       menuScreen: () => (menu.visible ? menu.screen : null),
+      /** Which camera the incident video is showing: body, dash, sec (a shop's security camera) or fall. */
+      videoShot: () => video.shot(),
       videoAdvance: (seconds: number) => {
         for (let s = 0; s < seconds - 1e-9; s += 1 / 30) video.tick(1 / 30);
         video.render(0);

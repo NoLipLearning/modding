@@ -13,6 +13,8 @@ export type ShiftReportHandlers = {
   /** The same shift again, same seed (Shift+R); null for the Daily (its seed is the day's) and co-op. */
   sameSeed?: (() => void) | null;
   menu(): void;
+  /** Save the shift recap reel: each call's best moment and the awards (plan V7). */
+  reel?(): void;
 };
 
 const STATE = {
@@ -144,7 +146,12 @@ export function showShiftReport(
   again.addEventListener('click', h.again);
   if (h.sameSeed) same.addEventListener('click', h.sameSeed);
   menu.addEventListener('click', h.menu);
-  actions.append(again, ...(h.sameSeed ? [same] : []), menu);
+  const reel = el('button', 'btn2', 'Shift reel');
+  reel.id = 'reelBtn';
+  reel.title = 'Save a 45 second video: the best moment of each call, then the awards';
+  if (h.reel) reel.addEventListener('click', h.reel);
+  const hasFootage = h.reel && shift.calls.some((c) => c.recording);
+  actions.append(again, ...(h.sameSeed ? [same] : []), ...(hasFootage ? [reel] : []), menu);
   inner.append(
     outcome,
     stats,

@@ -6,6 +6,7 @@ import {
   DISPLAY,
   drawBodycamOverlay,
   drawDashcamOverlay,
+  drawSecurityOverlay,
   lowRes,
   drawCaptions,
   drawStatic,
@@ -30,7 +31,9 @@ export type OverlayState = {
   frozenEl: number;
   orbit: boolean;
   /** Which camera the picture is from. */
-  angle: 'body' | 'dash';
+  angle: 'body' | 'dash' | 'sec';
+  /** The security camera's tag, on a security shot ("QUIK FUEL"). */
+  secTag?: string;
   captions: Caption[];
   plan: VideoPlan;
   /** Orbit label for the suspect ("DRIVER", "SUSPECT"). */
@@ -279,8 +282,11 @@ function summaryCard(ctx: CanvasRenderingContext2D, s: OverlayState): void {
   txt(ctx, 'INCIDENT SUMMARY', 190, 112, 34, '#f2f2f2', 'left', DISPLAY, '700');
   txt(ctx, s.review.outcome.toUpperCase(), 190, 142, 18, SEAL_GOLD, 'left', DISPLAY);
   let y = 220;
+  // With a press statement the summary takes the left column and the statement the right (plan V4).
+  const press = s.plan.press ?? [];
+  if (press.length) pressPanel(ctx, press);
   for (const line of s.plan.summary) {
-    for (const l of wrapLines(ctx, line, 980, 22)) {
+    for (const l of wrapLines(ctx, line, press.length ? 560 : 980, 22)) {
       ctx.font = '500 22px "Barlow",sans-serif';
       ctx.fillStyle = '#e6e8ec';
       ctx.textAlign = 'left';
@@ -293,6 +299,32 @@ function summaryCard(ctx: CanvasRenderingContext2D, s: OverlayState): void {
   const d = s.plan.shots.filter((x) => x.by === 'driver').length;
   txt(ctx, `ROUNDS FIRED — OFFICER: ${o}   DRIVER: ${d}`, 150, y + 20, 16, '#aab2c0');
   newsClip(ctx, s);
+}
+
+/** The department's press statement, typed up on the right of the end card. */
+function pressPanel(ctx: CanvasRenderingContext2D, lines: readonly string[]): void {
+  const x = 760;
+  const w = 380;
+  ctx.font = '500 17px "Barlow",sans-serif';
+  const wrapped = lines.map((l) => wrapLines(ctx, l, w - 40, 17));
+  const h = 86 + wrapped.reduce((n, ls) => n + ls.length * 23 + 10, 0);
+  const y = 70;
+  ctx.fillStyle = '#f4f1ea';
+  ctx.fillRect(x, y, w, h);
+  txt(ctx, 'FOR IMMEDIATE RELEASE', x + 20, y + 32, 15, '#8a1c1c', 'left', DISPLAY, '700');
+  txt(ctx, 'Paid Leave PD · Office of Public Affairs', x + 20, y + 54, 13, '#4a4a4a', 'left', DISPLAY, '500');
+  let ty = y + 84;
+  ctx.fillStyle = '#1c1c1c';
+  ctx.textAlign = 'left';
+  for (const ls of wrapped) {
+    for (const l of ls) {
+      ctx.font = '500 17px "Barlow",sans-serif';
+      ctx.fillStyle = '#1c1c1c';
+      ctx.fillText(l, x + 20, ty);
+      ty += 23;
+    }
+    ty += 10;
+  }
 }
 
 /** The fake local-news clipping along the bottom of the end card. */
@@ -347,6 +379,10 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
       lowRes(ctx);
       if (s.faceBlur) blurred = pixelateHead(ctx, s);
       drawDashcamOverlay(ctx, s.t, s.plan.clock);
+    } else if (!s.orbit && s.angle === 'sec') {
+      lowRes(ctx);
+      if (s.faceBlur) blurred = pixelateHead(ctx, s);
+      drawSecurityOverlay(ctx, s.t, s.plan.clock, s.secTag ?? 'CAM 2');
     } else if (!s.orbit) {
       if (s.faceBlur) blurred = pixelateHead(ctx, s);
       if (s.camOff?.glitch) drawStatic(ctx);

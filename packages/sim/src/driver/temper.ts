@@ -180,6 +180,25 @@ export const seemsNote = (world: World): string | null => {
   return d.temper.seen && d.state !== 'down' ? `Seems: ${TEMPER_WORD[d.temper.kind]}` : null;
 };
 
+/** The caption tag for each mood that has one (plan W10): a new player can tell without a tutorial. */
+const TEMPER_TAG: Partial<Record<Temper, string>> = {
+  drunk: 'slurring',
+  nervous: "won't look at you",
+  hostile: 'snapping',
+};
+/** How many of the suspect's lines carry the tag before it stops being news. */
+const TAGGED_LINES = 3;
+
+/** The tag for the main suspect's next line, while it is still among the first few in this mood. */
+export function temperTag(world: World, d: Driver): string | undefined {
+  const tag = TEMPER_TAG[d.temper.kind];
+  if (!tag || d !== world.driver) return undefined;
+  let n = 0;
+  for (const e of world.events)
+    if (e.type === 'speak' && e.tag === tag && ++n >= TAGGED_LINES) return undefined;
+  return tag;
+}
+
 /** Words and slurs for a drunk, with no dice so it never moves the call. */
 export function slur(text: string): string {
   let h = 0;

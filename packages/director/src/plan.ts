@@ -2,6 +2,7 @@ import { partnerCuts, type CamCut } from './partnerCams';
 import type { SimEvent } from '@ci/shared';
 import { headlineFor, type Recording, type Review } from '@ci/sim';
 import { buildTimeline, type Chapter, type Marker } from './timeline';
+import { pressStatement } from './spin';
 import { feet, pick, sceneOf, speechSeconds, speechSecondsLong, spokenClock, type Scene } from './narration';
 
 export type Freeze = {
@@ -38,6 +39,11 @@ export type VideoPlan = {
   slow: [number, number][];
   /** Stretches where the director cuts to the dashcam for a wide shot (used when the scene has a patrol car). */
   dashCuts: [number, number][];
+  /**
+   * Stretches worth a wide shot from a shop's security camera (plan V6): the shots, darts, stabs
+   * and runs. The player uses them only where the scene has a security camera with a clear view.
+   */
+  secCuts?: [number, number][];
   /** Co-op only: stretches shown from the partner with the best view (see partnerCams.ts). */
   camCuts?: CamCut[];
   intro: { text: string; hold: number };
@@ -45,6 +51,8 @@ export type VideoPlan = {
   voiceovers: { t: number; text: string }[];
   windows: [number, number][];
   summary: string[];
+  /** The department's closing press statement, a line per paragraph (plan V4). */
+  press?: string[];
   /** The fake local-news clipping about the call, for the end card. */
   news: { paper: string; headline: string; sub: string };
   outro: { text: string; hold: number };
@@ -105,26 +113,48 @@ const hold = (f: Draft): Freeze => ({
 });
 
 /** The opening words of the closing card, by kind of call and how it ended. */
-function summaryLead(scene: Scene, r: Review, seed: number): string {
+function summaryLead(scene: Scene, r: Review, P: Picker): string {
   const call =
     scene === 'welfare' ? 'The welfare check' : scene === 'slumped' ? 'The medical check' : 'The call';
   if (r.officerDown)
-    return pick(seed, 'lead', [
+    return P('lead', [
       'Incident summary. An officer was killed.',
       'Incident summary. This incident ended in the death of an officer.',
+      'Incident summary. The department lost an officer today.',
+      'Incident summary. An officer did not survive this call.',
+      'Incident summary. This call cost the life of an officer.',
     ]);
   if (r.dead)
-    return pick(seed, 'lead', [
+    return P('lead', [
       'Incident summary. This incident was fatal.',
       `Incident summary. ${call} ended in a death.`,
+      'Incident summary. Someone did not go home from this call.',
+      `Incident summary. ${call} ended in a fatality.`,
+      'Incident summary. This incident resulted in a loss of life.',
     ]);
   if (r.injured)
-    return pick(seed, 'lead', [
+    return P('lead', [
       'Incident summary. Someone was hurt.',
       `Incident summary. ${call} ended with an injury.`,
+      'Incident summary. There were injuries.',
+      `Incident summary. ${call} did not end cleanly.`,
+      'Incident summary. Medical attention was required.',
     ]);
-  if (r.fled) return 'Incident summary. The subject got away.';
-  return pick(seed, 'lead', ['Incident summary.', `Incident summary. ${call} ended without injury.`]);
+  if (r.fled)
+    return P('lead', [
+      'Incident summary. The subject got away.',
+      'Incident summary. The subject left before the paperwork did.',
+      'Incident summary. The subject is no longer at the scene.',
+      'Incident summary. The subject declined to stay.',
+      'Incident summary. Custody was attempted.',
+    ]);
+  return P('lead', [
+    'Incident summary.',
+    `Incident summary. ${call} ended without injury.`,
+    'Incident summary. Everyone went home.',
+    `Incident summary. ${call} ended quietly.`,
+    'Incident summary. Nobody was hurt, which the department is still looking into.',
+  ]);
 }
 
 function summaryLines(rec: Recording, r: Review): string[] {
@@ -184,7 +214,25 @@ function distanceAt(rec: Recording, t: number): number {
   return f ? Math.hypot(f.officer.pos.x - f.driver.pos.x, f.officer.pos.z - f.driver.pos.z) : 0;
 }
 
-export function buildPlan(rec: Recording, review: Review, introText: string): VideoPlan {
+/** Picks a line for a kind of moment (see `pick`), never one in the avoid list or already used. */
+export type Picker = (key: string, options: readonly string[]) => string;
+
+/**
+ * `opts.avoid`: narration lines this player heard in recent videos of the same call; the plan picks
+ * others where it can, so watching the call again sounds new (plan V4).
+ */
+export function buildPlan(
+  rec: Recording,
+  review: Review,
+  introText: string,
+  opts: { avoid?: Iterable<string> } = {},
+): VideoPlan {
+  const said = new Set(opts.avoid ?? []);
+  const P: Picker = (key, options) => {
+    const line = pick(rec.seed, key, options, said);
+    said.add(line);
+    return line;
+  };
   const ev = rec.events;
   const first = <T extends SimEvent['type']>(
     type: T,
@@ -206,10 +254,13 @@ export function buildPlan(rec: Recording, review: Review, introText: string): Vi
       target: 'chest',
       color: WHITE,
       label: 'DRIVER EXITS VEHICLE',
-      text: pick(rec.seed, 'exit', [
+      text: P('exit', [
         `At ${clock(exit.t)}, the driver steps out of the vehicle.`,
         `At ${clock(exit.t)}, the driver gets out of the car.`,
         `The driver opens the door and steps out at ${clock(exit.t)}.`,
+        `At ${clock(exit.t)}, the driver exits the vehicle, uninvited.`,
+        `The driver leaves the vehicle at ${clock(exit.t)}, against the officer's wishes.`,
+        `At ${clock(exit.t)}, the driver decides to get out.`,
       ]),
     });
   for (const tw of ev) {
@@ -230,19 +281,28 @@ export function buildPlan(rec: Recording, review: Review, introText: string): Vi
       t: cmd.t,
       text:
         scene === 'welfare'
-          ? pick(rec.seed, 'cmd', [
+          ? P('cmd', [
               'The officer announces himself and checks on the resident.',
               'The officer calls out to the resident and listens for a reply.',
+              'The officer identifies himself, loudly, as required.',
+              'The officer calls out and waits, as trained.',
+              'The officer knocks and announces. Department policy calls this a welfare check.',
             ])
           : scene === 'slumped'
-            ? pick(rec.seed, 'cmd', [
+            ? P('cmd', [
                 'The officer taps on the window and checks on the driver.',
                 'The officer calls to the driver and tries to wake him.',
+                'The officer knocks on the glass and asks if the driver is all right.',
+                'The officer attempts to rouse the driver, per procedure.',
+                'The officer checks on the driver, who is not answering.',
               ])
-            : pick(rec.seed, 'cmd', [
+            : P('cmd', [
                 'The officer gives verbal commands.',
                 'The officer gives the driver commands.',
                 'The officer begins giving commands.',
+                'The officer issues clear, lawful commands.',
+                'The officer gives commands, in a calm and professional tone, according to the officer.',
+                'The officer begins to communicate.',
               ]),
     });
   const reach = first('reach');
@@ -254,24 +314,33 @@ export function buildPlan(rec: Recording, review: Review, introText: string): Vi
       ...(exit
         ? {
             label: 'DRIVER REACHES INTO VEHICLE',
-            text: pick(rec.seed, 'reach', [
+            text: P('reach', [
               'The driver turns away and reaches back into the vehicle.',
               'The driver turns and reaches back inside the car.',
+              "The driver leans back into the vehicle, out of the officer's view.",
+              'The driver reaches into the car. The officer cannot see his hands.',
+              'The driver ducks back inside the vehicle and reaches for something.',
             ]),
           }
         : rec.weapon === 'knife'
           ? {
               label: `${WHO} REACHES`,
-              text: pick(rec.seed, 'reach', [
+              text: P('reach', [
                 `The ${who} turns toward the kitchen counter and reaches for something.`,
                 `The ${who} moves to the counter and reaches for an object.`,
+                `The ${who} steps toward the counter. His hands leave the officer's view.`,
+                `The ${who} turns his back and reaches toward the counter.`,
+                `The ${who} goes for the counter, against instructions.`,
               ]),
             }
           : {
               label: `${WHO} REACHES`,
-              text: pick(rec.seed, 'reach', [
+              text: P('reach', [
                 `The ${who} turns away and reaches for something.`,
                 `The ${who} moves a hand toward a pocket.`,
+                `The ${who} reaches toward his waistband.`,
+                `The ${who}'s hand disappears from view.`,
+                `The ${who} reaches for an object the officer cannot see.`,
               ]),
             }),
     });
@@ -307,9 +376,12 @@ export function buildPlan(rec: Recording, review: Review, introText: string): Vi
               target: 'hand',
               color: YELLOW,
               label: 'UNKNOWN OBJECT',
-              text: pick(rec.seed, 'phone', [
+              text: P('phone', [
                 'He comes out holding a dark object, highlighted here. It was later identified as a cell phone.',
                 'He brings out a dark object, highlighted here. It was later identified as a cell phone.',
+                'He turns back with a dark object, highlighted here. It was later identified as a cell phone.',
+                'He produces an object, highlighted here. The object was later identified as a cell phone.',
+                'He is holding something dark, highlighted here. Investigators later determined it was a cell phone.',
               ]),
             },
     );
@@ -390,10 +462,13 @@ export function buildPlan(rec: Recording, review: Review, introText: string): Vi
   if (fl)
     vo.push({
       t: fl.t,
-      text: pick(rec.seed, 'flee', [
+      text: P('flee', [
         `The ${who} runs.`,
         `The ${who} bolts and runs.`,
         `The ${who} takes off on foot.`,
+        `The ${who} flees on foot, ending the conversation.`,
+        `The ${who} leaves at speed.`,
+        `The ${who} chooses to run.`,
       ]),
     });
   const td = first('takedown', (e) => e.ok);
@@ -428,22 +503,31 @@ export function buildPlan(rec: Recording, review: Review, introText: string): Vi
       t: ai.t,
       text:
         scene === 'welfare' || scene === 'slumped' || rec.needsAid
-          ? pick(rec.seed, 'aid', [
+          ? P('aid', [
               `The officer finds the ${who} in need of help, requests emergency medical services and begins first aid.`,
               'The officer calls for an ambulance and starts first aid.',
+              'The officer radios for medics and begins first aid.',
+              `The officer requests an ambulance and starts working on the ${who}.`,
+              'The officer calls it in and begins first aid, as trained.',
             ])
-          : pick(rec.seed, 'aid', [
+          : P('aid', [
               'The officer requests emergency medical services and begins first aid.',
               'The officer calls for medical help and begins first aid.',
+              'The officer renders aid. The department would like that noted.',
+              'The officer requests an ambulance and begins first aid.',
+              'The officer begins first aid, promptly, according to the officer.',
             ]),
     });
   const ea = first('emsArrived');
   if (ea)
     vo.push({
       t: ea.t,
-      text: pick(rec.seed, 'ems', [
+      text: P('ems', [
         `An ambulance arrives at ${clock(ea.t)}.`,
         `Paramedics arrive at ${clock(ea.t)}.`,
+        `Medics reach the scene at ${clock(ea.t)}.`,
+        `At ${clock(ea.t)}, emergency medical services arrive.`,
+        `The ambulance pulls up at ${clock(ea.t)}.`,
       ]),
     });
   const et = first('emsTransport');
@@ -459,9 +543,12 @@ export function buildPlan(rec: Recording, review: Review, introText: string): Vi
   if (cf) {
     vo.push({
       t: cf.t,
-      text: pick(rec.seed, 'cuffed', [
+      text: P('cuffed', [
         `The ${who} is taken into custody at ${clock(cf.t)}.`,
         `At ${clock(cf.t)}, the ${who} is handcuffed.`,
+        `At ${clock(cf.t)}, the ${who} is placed in handcuffs.`,
+        `The ${who} is detained at ${clock(cf.t)}.`,
+        `Custody is established at ${clock(cf.t)}.`,
       ]),
     });
     hl.push({ t: cf.t, dur: 2, target: 'hand', color: WHITE, label: `${Who} handcuffed` });
@@ -473,7 +560,8 @@ export function buildPlan(rec: Recording, review: Review, introText: string): Vi
     .map(hold);
   const summary = summaryLines(rec, review);
   const news = headlineFor(review);
-  const outroText = `${summaryLead(scene, review, rec.seed)} ${summary.join(' ')} Local coverage: ${news.headline}. This video was generated from the incident log of a game session.`;
+  const press = pressStatement(rec, review, P);
+  const outroText = `${summaryLead(scene, review, P)} ${summary.join(' ')} ${press.spoken} Local coverage: ${news.headline}. This video was generated from the incident log of a game session.`;
   const slow = freezes
     .filter((f) => !f.orbit)
     .map((f): [number, number] => [Math.max(0, f.t - SLOW_LEAD), f.t])
@@ -490,12 +578,14 @@ export function buildPlan(rec: Recording, review: Review, introText: string): Vi
     highlights: hl.filter((h) => h.t <= rec.duration).sort((a, b) => a.t - b.t),
     slow,
     dashCuts: dashCuts(rec),
+    secCuts: secCuts(rec),
     ...(rec.officers && rec.officers.length > 1 ? { camCuts: partnerCuts(rec) } : {}),
     intro: { text: introText, hold: Math.max(4, speechSecondsLong(introText)) },
     freezes,
     voiceovers: vo.filter((v) => v.t <= rec.duration).sort((a, b) => a.t - b.t),
     ...highlightCut(rec, freezes),
     summary,
+    press: press.lines,
     news: { paper: news.paper, headline: news.headline, sub: news.sub },
     outro: { text: outroText, hold: speechSecondsLong(outroText) },
     clock: rec.clock,
@@ -583,6 +673,25 @@ function dashCuts(rec: Recording): [number, number][] {
   const flee = rec.events.find((e) => e.type === 'flee');
   if (flee && distanceAt(rec, flee.t + 2) > 6) out.push([flee.t + 0.8, flee.t + 5]);
   return out.filter(([a]) => a < rec.duration);
+}
+
+/** Events a security camera is worth cutting to, and how many cuts a call gets at most. */
+const SEC_EVENTS: readonly SimEvent['type'][] = ['shot', 'taser', 'stab', 'flee', 'officerFell'];
+const SEC_MAX = 3;
+
+/** Security-camera cutaways: a few seconds around the call's first few big moments, away from the dash cuts. */
+export function secCuts(rec: Recording): [number, number][] {
+  const dash = dashCuts(rec);
+  const out: [number, number][] = [];
+  for (const e of rec.events) {
+    if (out.length >= SEC_MAX) break;
+    if (!SEC_EVENTS.includes(e.type) || e.t >= rec.duration) continue;
+    const cut: [number, number] = [Math.max(0, e.t - 0.6), Math.min(rec.duration, e.t + 2.6)];
+    const clash = (w: [number, number]) => cut[0] < w[1] + 4 && w[0] < cut[1] + 4;
+    if (dash.some(clash) || out.some(clash)) continue;
+    out.push(cut);
+  }
+  return out;
 }
 
 /** The skip `t` falls in, if any: the player jumps to its end. */

@@ -65,7 +65,8 @@ export type SimEvent =
   | E<'search', { found: 'gun' | null }>
   | E<'aggression', { reason: string }>
   /** `civ`: which civilian is talking when `who` is 'civilian'. */
-  | E<'speak', { who: Who; text: string; civ?: string } & Spoken>
+  /** `tag`: how they sound, on a suspect's first few lines in a mood ("slurring"): plan W10. */
+  | E<'speak', { who: Who; text: string; civ?: string; tag?: string } & Spoken>
   /** The line `who` was saying stopped mid-word: somebody cut in. `radio` when it was a radio line. */
   | E<'cutOff', { who: Who; civ?: string; radio?: boolean }>
   | E<'exit'>

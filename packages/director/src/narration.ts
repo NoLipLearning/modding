@@ -46,8 +46,14 @@ export function sceneOf(incidentId: string): Scene {
 }
 
 /** A deterministic pick: the same recording always gets the same wording, other runs differ. */
-export function pick<T>(seed: number, key: string, options: readonly T[]): T {
+export function pick<T>(seed: number, key: string, options: readonly T[], avoid?: ReadonlySet<T>): T {
   let h = Math.imul(Math.floor(seed) | 0, 2654435761) >>> 0;
   for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619) >>> 0;
+  // No repeats (plan V4): from the seeded choice, the first option not said lately. All said: the seeded one.
+  if (avoid?.size)
+    for (let k = 0; k < options.length; k++) {
+      const o = options[(h + k) % options.length]!;
+      if (!avoid.has(o)) return o;
+    }
   return options[h % options.length]!;
 }
