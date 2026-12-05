@@ -1,0 +1,15 @@
+{
+  "name": "@ci/desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Critical Incident as a desktop app: the built web game in its own window (plan D2).",
+  "type": "module",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "smoke": "electron . --smoke --use-angle=swiftshader --enable-unsafe-swiftshader"
+  },
+  "devDependencies": {
+    "electron": "45.3.4"
+  }
+}
