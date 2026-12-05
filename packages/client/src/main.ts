@@ -1,3 +1,14 @@
+// The game's fonts ship with it (SIL Open Font License), so the desktop app has them offline and
+// the web game asks no outside server for them.
+import '@fontsource/barlow-condensed/500.css';
+import '@fontsource/barlow-condensed/600.css';
+import '@fontsource/barlow-condensed/700.css';
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/500.css';
+import '@fontsource/barlow/600.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
 import './ui/styles.css';
 import { createApp } from './app';
 import { bindQuit } from './desktop';

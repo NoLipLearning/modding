@@ -97,3 +97,26 @@ by `tools/make-voices.sh` and `tools/make-voices-kokoro.py`. The model weights a
 | narrator | am_onyx | 1.0 |
 
 These replace the earlier Piper clips (one of which, the officer voice, was non-commercial only).
+
+## Fonts (bundled from npm `@fontsource/*`)
+
+Barlow, Barlow Condensed (Jeremy Tribby) and IBM Plex Mono (IBM) are under the **SIL Open Font License 1.1**
+(https://openfontlicense.org). They ship inside the game (web and desktop) instead of loading from Google
+Fonts, so the desktop app has them offline. The OFL allows bundling them in a game that is sold; it only
+forbids selling the font files on their own. The licence text comes with each package (`LICENSE`).
+
+## 3D packs (`packages/client/public/packs/`, imported by `npm run assets:import`, not in git)
+
+| Pack | Author | Source | License |
+|---|---|---|---|
+| Downtown City MegaKit | Quaternius | https://quaternius.com | CC0 |
+| Universal Base Characters | Quaternius | https://quaternius.com | CC0 |
+| Universal Animation Library | Quaternius | https://quaternius.com | CC0 |
+
+## Code the game is built on
+
+| Library | Source | License |
+|---|---|---|
+| three.js | https://threejs.org | MIT |
+| Zod | https://zod.dev | MIT |
+| Electron (desktop app) | https://www.electronjs.org | MIT (Chromium's notices ship in the app as LICENSES.chromium.html) |

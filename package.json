@@ -12,6 +12,7 @@
   "scripts": {
     "dev": "npm run dev -w @ci/client",
     "build": "npm run build -w @ci/client",
+    "build:demo": "npm run build:demo -w @ci/client",
     "preview": "npm run preview -w @ci/client",
     "test": "vitest run",
     "test:e2e": "npm run test:e2e -w @ci/client",
@@ -31,8 +32,11 @@
     "sounds": "node tools/sounds.mjs",
     "firsthour": "npm run firsthour -w @ci/client",
     "desktop:install": "npm --prefix packages/desktop install",
-    "desktop": "npm run build && npm --prefix packages/desktop start",
-    "desktop:smoke": "npm run build && npm --prefix packages/desktop run smoke"
+    "desktop:server": "tsx tools/desktop-server.ts",
+    "desktop": "npm run build && npm run desktop:server && npm --prefix packages/desktop start",
+    "desktop:dist": "npm run build && npm run desktop:server && npm --prefix packages/desktop run dist",
+    "desktop:release": "npm run build && npm run desktop:server && npm --prefix packages/desktop run release",
+    "desktop:smoke": "npm run build && npm run desktop:server && npm --prefix packages/desktop run smoke"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

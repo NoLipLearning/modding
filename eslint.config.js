@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['**/node_modules/**', '**/dist/**', 'artifact/**', 'prototype/**', '**/test-results/**', '**/playwright-report/**', '.superpowers/**', '.voices-cache/**'] },
+  { ignores: ['**/node_modules/**', '**/dist/**', 'artifact/**', 'packages/desktop/server/**', 'prototype/**', '**/test-results/**', '**/playwright-report/**', '.superpowers/**', '.voices-cache/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

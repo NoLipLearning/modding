@@ -9,6 +9,9 @@ type FW = {
   floor: { freeAt: { talk: number }; waiting: unknown[]; held: Record<string, unknown> };
 };
 
+/** A caption's words without the mood tag in front (plan W10). */
+const bare = (s: string) => s.replace(/^\([^)]*\)\s*/, '');
+
 /**
  * Who has the floor (plans/10-dialogue-flow.md, step 2): the sim times every line, the sound side
  * plays it on that cue, and captions follow. A question is on screen, then its answer; nothing
@@ -98,7 +101,8 @@ test('lines take their turns, captions follow them, and cutting in breaks a capt
     };
   });
   const said = { duringQuestion, ...mid, before, after, ...end };
-  const text = (c: string) => c.slice(c.indexOf(': ') + 2);
+  // The words, without the speaker or the mood tag a caption can start with ("(won't look at you) ").
+  const text = (c: string) => bare(c.slice(c.indexOf(': ') + 2));
   // The question is on screen as it is asked, then the answer starts once it is done.
   expect(said.duringQuestion.at(-1)).toMatch(/^YOU: /);
   expect(said.pair.map((e) => e.type)).toEqual(['ask', 'speak']);
@@ -236,7 +240,7 @@ test('a question over an answer cuts it off, and the person reacts', async ({ pa
     return { text: a.text!, dur: a.dur!, t: a.t };
   });
   expect(answer.dur).toBeGreaterThan(1.5);
-  expect(await frame(() => window.__ci.captions().map((c) => c.text))).toContain(answer.text);
+  expect((await frame(() => window.__ci.captions().map((c) => c.text))).map(bare)).toContain(answer.text);
   // Ask over it.
   const cut = await page.evaluate(() => {
     const ci = window.__ci;
@@ -262,9 +266,9 @@ test('a question over an answer cuts it off, and the person reacts', async ({ pa
   expect(cut.q! - cut.at).toBeLessThanOrEqual(0.2);
   expect(cut.interrupts).toBe(1);
   const after = await frame(() => window.__ci.captions().map((c) => `${c.who}: ${c.text}`));
-  expect(after.some((c) => c.endsWith('—') && answer.text.startsWith(c.slice(c.indexOf(': ') + 2, -1)))).toBe(
-    true,
-  );
+  expect(
+    after.some((c) => c.endsWith('—') && answer.text.startsWith(bare(c.slice(c.indexOf(': ') + 2, -1)))),
+  ).toBe(true);
   expect(after.at(-1)).toMatch(/^YOU: /);
   // The person's word about it arrives under the question.
   await page.evaluate(() => window.__ci.advance(1.2));
