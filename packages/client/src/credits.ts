@@ -1,0 +1,104 @@
+/**
+ * The credits screen (plan D9): every outside source the game uses, matching
+ * docs/asset-licenses.md (a test checks that every source there is listed here).
+ */
+export type Credit = { what: string; who: string; licence: string; url: string };
+
+export const CREDITS: readonly Credit[] = [
+  {
+    what: 'Impact, footstep and door sounds',
+    who: 'Kenney',
+    licence: 'CC0',
+    url: 'https://kenney.nl/assets/impact-sounds',
+  },
+  {
+    what: 'Latch, click and door sounds',
+    who: 'Kenney',
+    licence: 'CC0',
+    url: 'https://kenney.nl/assets/rpg-audio',
+  },
+  {
+    what: 'Gunshots',
+    who: 'The Free Firearm Sound Library',
+    licence: 'CC0',
+    url: 'https://opengameart.org/content/the-free-firearm-sound-library',
+  },
+  {
+    what: 'Handgun reload',
+    who: 'OpenGameArt',
+    licence: 'CC0',
+    url: 'https://opengameart.org/content/handgun-reload-sound-effect',
+  },
+  {
+    what: 'Locked door',
+    who: 'OpenGameArt',
+    licence: 'CC0',
+    url: 'https://opengameart.org/content/door-lock-sounds',
+  },
+  { what: 'Iron gate', who: 'OpenGameArt', licence: 'CC0', url: 'https://opengameart.org/content/iron-door' },
+  {
+    what: 'Gravel footsteps',
+    who: 'Corsica_S, extracted by Iwan Gabovitch',
+    licence: 'CC0',
+    url: 'https://opengameart.org/content/42-snow-and-gravel-footsteps',
+  },
+  {
+    what: 'Crickets',
+    who: 'OpenGameArt',
+    licence: 'CC0',
+    url: 'https://opengameart.org/content/crickets-ambient-noise-loopable',
+  },
+  {
+    what: 'Car engine',
+    who: 'OpenGameArt',
+    licence: 'CC0',
+    url: 'https://opengameart.org/content/car-sound-effects-pack-low-quality',
+  },
+  {
+    what: 'Radio static',
+    who: 'OpenGameArt',
+    licence: 'CC0',
+    url: 'https://opengameart.org/content/radio-noise-1',
+  },
+  {
+    what: 'Voices (Kokoro-82M)',
+    who: 'hexgrad',
+    licence: 'Apache-2.0',
+    url: 'https://huggingface.co/hexgrad/Kokoro-82M',
+  },
+  {
+    what: 'Voice program (Kokoro)',
+    who: 'hexgrad',
+    licence: 'Apache-2.0',
+    url: 'https://github.com/hexgrad/kokoro',
+  },
+  {
+    what: 'Fonts: Barlow, Barlow Condensed, IBM Plex Mono',
+    who: 'Jeremy Tribby; IBM',
+    licence: 'SIL Open Font License 1.1',
+    url: 'https://openfontlicense.org',
+  },
+  {
+    what: 'City, characters and animations',
+    who: 'Quaternius',
+    licence: 'CC0',
+    url: 'https://quaternius.com',
+  },
+  { what: '3D engine', who: 'three.js authors', licence: 'MIT', url: 'https://threejs.org' },
+  { what: 'Data checks', who: 'Zod authors', licence: 'MIT', url: 'https://zod.dev' },
+  {
+    what: 'Desktop app',
+    who: 'Electron and Chromium authors',
+    licence: 'MIT and others',
+    url: 'https://www.electronjs.org',
+  },
+];
+
+/** Made here, by us: no outside source. */
+export const OURS =
+  "Menu music, stings and the KPLD radio songs are synthesised by the game's own scripts. Calls, jokes and dialogue are original.";
+
+export const LEGAL = [
+  'Critical Incident is satire. Paid Leave PD, its town and everyone in it are made up. It is not affiliated with, or endorsed by, any real police department or agency.',
+  "Privacy: the beta counts a few anonymous numbers (games opened, shifts played, where people stop, your answers to the quick questions). No name, email, voice or anything you type is sent. Turn it off in Settings > Share anonymous numbers. Bug reports send only what you write plus the game's state.",
+];

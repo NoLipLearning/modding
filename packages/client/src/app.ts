@@ -54,6 +54,7 @@ import { loadSettings, saveSettings, type Settings } from './settings';
 import { desktop, firstAppRun } from './desktop';
 import { createBeta, NOTICE_KEY, quitWhere, SEND_EVERY } from './beta';
 import { addQuestions } from './ui/questions';
+import { fillCredits } from './ui/credits';
 import { mountEditor } from './editor/mount';
 import { installDebugApi, type DebugHost, type StartOpts } from './debugApi';
 import { assetStatus } from './render/assets';
@@ -312,6 +313,7 @@ export function createApp(screen: HTMLCanvasElement) {
       },
     },
   );
+  fillCredits(document.getElementById('creditsBody'));
   caseBoard = bindCases(document.getElementById('caseBoard')!, {
     cases: CASE_INCIDENTS,
     save: () => save,
