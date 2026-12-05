@@ -31,6 +31,8 @@ export type GitHub = {
   /** An issue's body, and replacing it (the beta numbers live in one issue). */
   readBody?(issue: number): Promise<string>;
   editBody?(issue: number, body: string): Promise<void>;
+  /** Open bug and crash reports, newest first (Eric's numbers page). */
+  openReports?(): Promise<{ number: number; title: string; url: string }[]>;
 };
 
 /** Parses and cleans a report; null when it isn't one. */
@@ -158,6 +160,22 @@ export function githubApi(token: string, repo: string, fetcher: typeof fetch = f
     },
     async editBody(issue, body) {
       await call(`/issues/${issue}`, { method: 'PATCH', body: JSON.stringify({ body }) });
+    },
+    async openReports() {
+      const out: { number: number; title: string; url: string }[] = [];
+      for (const label of ['bug-report', 'crash']) {
+        const res = await fetcher(`${base}/issues?state=open&labels=${label}&per_page=30`, {
+          headers: {
+            accept: 'application/vnd.github+json',
+            authorization: `Bearer ${token}`,
+            'user-agent': 'critical-incident-server',
+          },
+        });
+        if (!res.ok) throw new Error(`GitHub answered ${res.status}`);
+        for (const i of (await res.json()) as { number: number; title: string; html_url: string }[])
+          out.push({ number: i.number, title: i.title, url: i.html_url });
+      }
+      return out.sort((a, b) => b.number - a.number);
     },
   };
 }

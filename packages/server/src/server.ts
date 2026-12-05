@@ -6,6 +6,7 @@ import { Lobby } from './room';
 import { staticFiles } from './static';
 import { createReporter, githubApi, reportRoute, type GitHub } from './reports';
 import { createStats, FLUSH_MS, issueStore, statsRoute } from './stats';
+import { numbersRoute } from './numbers';
 
 /** Biggest message a player may send (voice set-up data is the largest, a few KB). */
 const MAX_MESSAGE = 64 * 1024;
@@ -46,6 +47,7 @@ export function startServer(opts: {
     github?.readBody && github.editBody ? issueStore(github as Required<GitHub>) : null,
   );
   const countIn = statsRoute(stats);
+  const numbers = numbersRoute(() => stats.totals, github?.openReports ? () => github.openReports!() : null);
   const flushTimer = setInterval(() => void stats.flush(), FLUSH_MS);
   flushTimer.unref();
   const page = opts.staticDir ? staticFiles(opts.staticDir) : null;
@@ -57,6 +59,7 @@ export function startServer(opts: {
     }
     if (reports(req, res)) return;
     if (countIn(req, res)) return;
+    if (numbers(req, res)) return;
     if (page?.(req, res)) return;
     res.writeHead(404).end();
   });
