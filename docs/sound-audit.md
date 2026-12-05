@@ -25,8 +25,8 @@ Most of the new suspect lines come from the call generator (Dec 4), which mixes 
 and the mood lines (W10). **Before the beta, run `bash tools/make-voices.sh`**: it makes only the
 2,308 missing clips (Kokoro, free, offline once installed) and then `npm run voices -- --check` passes.
 
-The listing now takes about 1.5 hours on one core. `npm run voices -- --part 0/4` to `--part 3/4`
-(four terminals or `&`), then `npm run voices -- --merge 4`, does the same in about a quarter of it.
+The listing now takes several hours on one core (it did not finish in 2). `npm run voices -- --part 0/4` to `--part 3/4`
+(four terminals or `&`), then `npm run voices -- --merge 4`, does the same in about 1.5 hours.
 
 ### Does the voice script redo everything?
 
