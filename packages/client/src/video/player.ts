@@ -1,5 +1,15 @@
 import * as THREE from 'three';
-import { buildPlan, camAt, skipAt, slowExtra, speedAt, type Freeze, type VideoPlan } from '@ci/director';
+import {
+  buildPlan,
+  camAt,
+  skipAt,
+  slowExtra,
+  speedAt,
+  REEL_AWARDS_S,
+  REEL_CARD_S,
+  type Freeze,
+  type VideoPlan,
+} from '@ci/director';
 import { callLooks, headlineFor, POSES, type Frame, type Recording, type Review } from '@ci/sim';
 import { siteLevel, type SimEvent } from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
@@ -24,7 +34,15 @@ import { createChestReplay } from './chestReplay';
 import type { SprayMist } from '../render/sprayMist';
 import type { TaserWires } from '../render/taserWires';
 import { drawVertical, verticalSize, type ClipFormat } from './vertical';
-import { drawClipEnd, drawClipTitle, END_S, TITLE_S } from './clipCards';
+import {
+  drawAwardsCard,
+  drawClipEnd,
+  drawClipTitle,
+  drawReelCard,
+  END_S,
+  TITLE_S,
+  type AwardsCardInfo,
+} from './clipCards';
 
 export type VideoDeps = {
   views: WorldViews;
@@ -592,6 +610,98 @@ export function createVideoPlayer(d: VideoDeps) {
     }
   }
 
+  /**
+   * The shift recap reel (plan V7): each call's best moment after a short "Call N" card, then the
+   * awards card, in one file. Like a clip, it is drawn off the clock and frame by frame, so it is the
+   * same however slow the device. The video is left on the last call (only the shift report is up).
+   */
+  async function makeReel(
+    parts: readonly {
+      rec: Recording;
+      review: Review;
+      range: { start: number; end: number };
+      label: string;
+    }[],
+    awards: AwardsCardInfo,
+    o: ClipOptions & { startCam?: number } = {},
+  ): Promise<ClipResult> {
+    if (!parts.length) throw new Error('No calls to put in the reel.');
+    const fps = o.fps ?? CLIP_FPS;
+    const vertical = o.format === 'vertical';
+    let target: HTMLCanvasElement = d.screen;
+    let vctx: CanvasRenderingContext2D | null = null;
+    if (vertical) {
+      const size = verticalSize(d.screen.height);
+      target = document.createElement('canvas');
+      target.width = size.w;
+      target.height = size.h;
+      vctx = target.getContext('2d');
+      if (!vctx) throw new Error('This browser cannot draw a vertical clip.');
+    }
+    const enc = await createClipEncoder(target, fps);
+    if (!enc) throw new Error('This browser cannot encode video.');
+    const nCard = Math.round(REEL_CARD_S * fps);
+    const nAwards = Math.round(REEL_AWARDS_S * fps);
+    const lens = parts.map((p) => Math.max(1, Math.round((p.range.end - p.range.start) * fps)));
+    const total = lens.reduce((s, n) => s + n + nCard, nAwards);
+    let idx = 0;
+    let vText = { title: awards.title, footer: 'Critical Incident' };
+    let mine = runs;
+    const stopped = () => !!o.signal?.aborted || runs !== mine;
+    const nextPaint = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+    const push = async () => {
+      if (stopped()) throw new DOMException('Clip cancelled', 'AbortError');
+      if (vctx) drawVertical(vctx, d.screen, vText);
+      await enc.frame(idx++);
+      o.onProgress?.(idx / total);
+      if (o.background) await nextPaint();
+      else if (idx % 2 === 0) await yieldToUi();
+      if (stopped()) throw new DOMException('Clip cancelled', 'AbortError');
+    };
+    clipMode = true;
+    setSilenced(true);
+    stopSpeech();
+    try {
+      for (const [k, part] of parts.entries()) {
+        start(part.rec, part.review, o.startCam ?? 0, true);
+        mine = runs;
+        paused = false;
+        const card = {
+          n: k + 1,
+          of: parts.length,
+          title: incident.title,
+          grade: part.review.grade,
+          label: part.label,
+        };
+        vText = { title: incident.title, footer: headlineFor(part.review).headline };
+        for (let i = 0; i < nCard; i++) {
+          drawReelCard(d.renderer.ctx, card, i / fps, REEL_CARD_S);
+          await push();
+        }
+        seek(part.range.start);
+        for (let i = 0; i < lens[k]!; i++) {
+          if (i > 0) clipStep(1 / fps);
+          render(1 / fps);
+          await push();
+        }
+      }
+      vText = { title: awards.title, footer: 'Critical Incident' };
+      for (let i = 0; i < nAwards; i++) {
+        drawAwardsCard(d.renderer.ctx, awards, i / fps, REEL_AWARDS_S);
+        await push();
+      }
+      const { blob, ext } = await enc.finish();
+      return { blob, ext, seconds: total / fps };
+    } catch (e) {
+      enc.cancel();
+      throw e;
+    } finally {
+      clipMode = false;
+      setSilenced(false);
+      active = false;
+    }
+  }
+
   /** Advances by real time `dt`. */
   function tick(dt: number): void {
     if (!plan || !rec || paused) return;
@@ -798,6 +908,7 @@ export function createVideoPlayer(d: VideoDeps) {
   return {
     start,
     makeClip,
+    makeReel,
     makeStill,
     /** Shows or hides the player's buttons (hidden while a clip renders). */
     chrome: (on: boolean) => (on ? controls.show() : controls.hide()),

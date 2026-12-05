@@ -123,3 +123,72 @@ export function drawClipEnd(ctx: CanvasRenderingContext2D, c: ClipEndInfo, p: nu
     txt(ctx, FACE_OBSCURED, W - 60, H - 36, 14, '#d8d8d8', 'right', '"Barlow",sans-serif', '500');
   ctx.restore();
 }
+
+/** A call's quick card inside the shift reel: "CALL 2", its name and its grade. */
+export type ReelCardInfo = { n: number; of: number; title: string; grade: string; label: string };
+
+export function drawReelCard(ctx: CanvasRenderingContext2D, c: ReelCardInfo, p: number, total: number): void {
+  ctx.fillStyle = '#04060b';
+  ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.globalAlpha = fade(p, 0.15, 0.15, total);
+  txt(ctx, `CALL ${c.n} OF ${c.of}`, W / 2, 250, 26, '#ff7a70', 'center', DISPLAY, '700');
+  const lines = wrapLines(ctx, c.title, W - 300, 40);
+  lines
+    .slice(0, 2)
+    .forEach((l, i) => txt(ctx, l, W / 2, 330 + i * 46, 40, '#ffffff', 'center', DISPLAY, '700'));
+  const y = 330 + Math.min(2, lines.length) * 46 + 20;
+  txt(ctx, `${c.label.toUpperCase()} · GRADE ${c.grade}`, W / 2, y, 20, SEAL_GOLD, 'center', DISPLAY);
+  ctx.restore();
+}
+
+/** The reel's last card: the shift's awards (a crew) or its totals (solo). */
+export type AwardsCardInfo = {
+  /** "Night shift: 4 calls". */
+  title: string;
+  awards: { name: string; award: string; why: string }[];
+  /** Shown instead of awards on a solo shift. */
+  lines: string[];
+  faceBlur: boolean;
+};
+
+export function drawAwardsCard(
+  ctx: CanvasRenderingContext2D,
+  c: AwardsCardInfo,
+  p: number,
+  total: number,
+): void {
+  ctx.fillStyle = '#04060b';
+  ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.globalAlpha = fade(p, 0.3, 0.01, total);
+  drawSeal(ctx, W / 2, 110, 44);
+  txt(
+    ctx,
+    c.awards.length ? 'END OF SHIFT AWARDS' : 'END OF SHIFT',
+    W / 2,
+    200,
+    34,
+    '#f2f2f2',
+    'center',
+    DISPLAY,
+    '700',
+  );
+  txt(ctx, c.title, W / 2, 236, 18, 'rgba(255,255,255,.6)', 'center', '"Barlow",sans-serif', '500');
+  let y = 300;
+  for (const a of c.awards.slice(0, 4)) {
+    txt(ctx, a.award.toUpperCase(), W / 2, y, 28, SEAL_GOLD, 'center', DISPLAY, '700');
+    txt(ctx, `${a.name}: ${a.why}`, W / 2, y + 30, 18, '#e6e6e6', 'center', '"Barlow",sans-serif', '500');
+    y += 82;
+  }
+  for (const l of c.lines.slice(0, 5)) {
+    txt(ctx, l, W / 2, y, 24, '#e6e6e6', 'center', DISPLAY);
+    y += 44;
+  }
+  drawSeal(ctx, 120, H - 70, 28);
+  txt(ctx, 'CRITICAL INCIDENT', 170, H - 58, 34, '#f2f2f2', 'left', DISPLAY, '700');
+  txt(ctx, 'A Paid Leave PD bodycam game', W - 60, H - 58, 16, 'rgba(255,255,255,.6)', 'right');
+  if (c.faceBlur)
+    txt(ctx, FACE_OBSCURED, W - 60, H - 36, 14, '#d8d8d8', 'right', '"Barlow",sans-serif', '500');
+  ctx.restore();
+}
