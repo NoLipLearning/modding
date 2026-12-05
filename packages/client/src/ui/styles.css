@@ -2607,3 +2607,51 @@ section[data-screen='settings'][data-tab='quick'] .cols > div > :not([data-quick
 .demoEnd p {
   margin: 4px 0;
 }
+
+/* Getting in (plan B4): what's new and browser warnings on the title screen. */
+.home .betaNotice ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.home #browserWarn {
+  border-color: rgba(255, 170, 60, 0.6);
+  color: #ffd9a8;
+}
+#micWhy {
+  margin: 4px 0 10px;
+}
+
+/* Credits & legal (plan D9). */
+.homeFoot .footLink {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.creditList {
+  margin: 8px 0 12px;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+.creditList a {
+  color: #9cc0ff;
+}
+
+/* Community calls (plan D6). */
+.community {
+  margin-top: 18px;
+}
+.communityList {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+}
+.communityList li {
+  margin: 4px 0;
+}
+.communityList .bad {
+  color: #e8a0a0;
+}
