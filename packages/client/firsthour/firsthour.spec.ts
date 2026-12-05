@@ -7,6 +7,9 @@
  * FIRSTHOUR_OUT sets where the report goes (default: the project's plans/firsthour/<date>/ folder,
  * or test-results/firsthour when that folder isn't there). FIRSTHOUR_SEED picks the run (the bot's
  * choices and every call's seed follow from it), FIRSTHOUR_SHIFTS how many shifts (default 3).
+ * FIRSTHOUR_PERSONA plays as one of the AI playtesters (friends-beta plan, B6): `green` (never
+ * played a shooter), `impatient` (skims everything) or `reader` (reads every word). Their reports go
+ * to plans/playtest/<date>/<persona>/ and end with a "Hard stops" list.
  */
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -20,14 +23,21 @@ const SHIFTS = Number(process.env.FIRSTHOUR_SHIFTS ?? 3);
 const CHUNK = 1;
 /** A screenshot every this many seconds of play. */
 const SHOT_EVERY = 20;
+const PERSONA = process.env.FIRSTHOUR_PERSONA ?? 'rookie';
+/** Words a second each persona reads a menu card at (matches the sim's PERSONAS). */
+const PERSONA_WPS: Record<string, number> = { rookie: 4, green: 3, impatient: 10, reader: 2.2 };
 /** A new player reads about four words a second. */
-const WPS = 4;
+const WPS = PERSONA_WPS[PERSONA] ?? 4;
 const QUIET = 45;
 
 const day = new Date().toISOString().slice(0, 10);
 const OUT =
   process.env.FIRSTHOUR_OUT ??
-  (existsSync('/mnt/project-files/plans') ? `/mnt/project-files/plans/firsthour/${day}` : 'test-results/firsthour');
+  (existsSync('/mnt/project-files/plans')
+    ? PERSONA === 'rookie'
+      ? `/mnt/project-files/plans/firsthour/${day}`
+      : `/mnt/project-files/plans/playtest/${day}/${PERSONA}`
+    : `test-results/firsthour${PERSONA === 'rookie' ? '' : `-${PERSONA}`}`);
 
 type Hour = {
   mode: string;
@@ -57,7 +67,7 @@ type Hour = {
 type Ci = {
   mode(): string;
   advance(s: number): void;
-  autopilot(seed: number | null): void;
+  autopilot(seed: number | null, persona?: string): void;
   pinSeeds(s: number[]): void;
   firstHour(since?: number, radioSince?: number): Hour;
   save(): { career: { xp: number } };
@@ -83,7 +93,7 @@ const ci = (page: Page) => page.evaluateHandle(() => (window as unknown as { __c
 const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-test('a new player plays their first hour', async ({ page }) => {
+test(`a new player (${PERSONA}) plays their first hour`, async ({ page }) => {
   mkdirSync(join(OUT, 'shots'), { recursive: true });
   await page.addInitScript(recordCanvasText);
   await page.addInitScript(() => {
@@ -105,8 +115,7 @@ test('a new player plays their first hour', async ({ page }) => {
   let nextShot = 0;
   const say = (kind: string, text: string) => {
     timeline.push({ at: clock, kind, text });
-    if (clock - lastSaid > QUIET)
-      quiet.push({ from: lastSaid, to: clock, where: lastWhere });
+    if (clock - lastSaid > QUIET) quiet.push({ from: lastSaid, to: clock, where: lastWhere });
     lastSaid = clock;
   };
   let lastWhere = 'menu';
@@ -119,11 +128,11 @@ test('a new player plays their first hour', async ({ page }) => {
   const api = await ci(page);
   // Every call and shift seed follows from the run's seed, so two runs play the same hour.
   await page.evaluate(
-    ([c, s]) => {
+    ([c, s, p]) => {
       c.pinSeeds(Array.from({ length: 12 }, (_, i) => s * 1000 + i + 1));
-      c.autopilot(s);
+      c.autopilot(s, p);
     },
-    [api, SEED] as const,
+    [api, SEED, PERSONA] as const,
   );
 
   /** Screenshot plus the text check, numbered on the contact sheet. */
@@ -156,7 +165,8 @@ test('a new player plays their first hour', async ({ page }) => {
         if (!text || !el) continue;
         const r = el.getBoundingClientRect();
         const cs = getComputedStyle(el);
-        if (!r.width || !r.height || cs.visibility === 'hidden' || r.bottom < 0 || r.top > innerHeight) continue;
+        if (!r.width || !r.height || cs.visibility === 'hidden' || r.bottom < 0 || r.top > innerHeight)
+          continue;
         if (el.closest('[hidden]') || Number(cs.opacity) === 0) continue;
         // The first opaque background up the tree; none means the text sits on the bodycam view.
         let bg: number[] | null = null;
@@ -183,8 +193,12 @@ test('a new player plays their first hour', async ({ page }) => {
   /** Waits like a reader on whatever menu card is up, then presses its button. */
   async function readAndClick(sel: string, card: string, label: string): Promise<void> {
     await expect(page.locator(sel)).toBeVisible({ timeout: 60_000 });
-    const text = (await page.locator(card).innerText().catch(() => '')) ?? '';
-    const secs = Math.min(40, Math.max(3, words(text) / WPS));
+    const text =
+      (await page
+        .locator(card)
+        .innerText()
+        .catch(() => '')) ?? '';
+    const secs = Math.min(40, Math.max(PERSONA === 'impatient' ? 1 : 3, words(text) / WPS));
     lastWhere = label;
     await shot(label);
     clock += secs;
@@ -229,7 +243,8 @@ test('a new player plays their first hour', async ({ page }) => {
       }
       for (const e of h.events)
         if (e.text) say(e.type, e.text);
-        else if (/cuffed|takedown|shot|tased|flee|secret|clear|ended|hit|down/.test(e.type)) say('event', e.type);
+        else if (/cuffed|takedown|shot|tased|flee|secret|clear|ended|hit|down/.test(e.type))
+          say('event', e.type);
       if (h.shift) {
         radioSince = h.shift.radioCount;
         for (const r of h.shift.radio) say(`radio:${r.who}`, r.text);
@@ -294,7 +309,8 @@ test('a new player plays their first hour', async ({ page }) => {
     const xp0 = await page.evaluate((c) => c.save().career.xp, api);
     const h = await play(`shift ${n}`, 45 * 60);
     const xp = (await page.evaluate((c) => c.save().career.xp, api)) - xp0;
-    const s = (await page.evaluate(([c, r]) => c.firstHour(0, r), [api, radioSince] as const)).shift ?? h.shift;
+    const s =
+      (await page.evaluate(([c, r]) => c.firstHour(0, r), [api, radioSince] as const)).shift ?? h.shift;
     shiftsOut.push({ n, length: s?.length ?? 0, calls: s?.calls ?? [], xp });
     say('shift', `shift ${n} over: +${xp} XP`);
     await readAndClick(n < SHIFTS ? '#againBtn' : '#menuBtn', '#review', `shift ${n} report`);
@@ -305,9 +321,13 @@ test('a new player plays their first hour', async ({ page }) => {
   const s1 = shiftsOut[0];
   const firstOffer = s1?.calls[0]?.offeredAt ?? null;
   const drives = shiftsOut.flatMap((s) =>
-    s.calls.filter((c) => c.acceptedAt !== null && c.startedAt !== null).map((c) => c.startedAt! - c.acceptedAt!),
+    s.calls
+      .filter((c) => c.acceptedAt !== null && c.startedAt !== null)
+      .map((c) => c.startedAt! - c.acceptedAt!),
   );
-  const s1Drives = (s1?.calls ?? []).filter((c) => c.acceptedAt !== null && c.startedAt !== null).map((c) => c.startedAt! - c.acceptedAt!);
+  const s1Drives = (s1?.calls ?? [])
+    .filter((c) => c.acceptedAt !== null && c.startedAt !== null)
+    .map((c) => c.startedAt! - c.acceptedAt!);
   const s1Done = (s1?.calls ?? []).filter((c) => c.state === 'done').length;
   const longestQuiet = quiet.reduce((m, q) => Math.max(m, q.to - q.from), 0);
   const smallest = [...texts.values()].reduce((m, t) => Math.min(m, t.px), 99);
@@ -317,23 +337,91 @@ test('a new player plays their first hour', async ({ page }) => {
   const targets = [
     '| Moment | Target | This run | Result |',
     '|---|---|---|---|',
-    row('Menu showing after opening the link', '10 s or less', `${(measures.menu as number).toFixed(1)} s (local preview, not the hosted server)`, (measures.menu as number) <= 10),
-    row('Pressing Play to moving the officer', '20 s or less', typeof measures.playToMoving === 'number' ? `${measures.playToMoving.toFixed(1)} s` : 'never moved', typeof measures.playToMoving === 'number' && measures.playToMoving <= 20),
-    row('Tutorial, start to finish', '6 min or less', mmss(measures.tutorial as number), (measures.tutorial as number) <= 360),
-    row('First shift: first call offered', '12 s or less', firstOffer === null ? 'none' : `${firstOffer.toFixed(0)} s`, firstOffer !== null && firstOffer <= 12),
-    row('First shift: accepting a call to arriving', '90 s or less', s1Drives.length ? `average ${avg(s1Drives).toFixed(0)} s, longest ${Math.max(...s1Drives).toFixed(0)} s (all shifts: average ${avg(drives).toFixed(0)} s)` : 'no drives', s1Drives.length > 0 && avg(s1Drives) <= 90),
+    row(
+      'Menu showing after opening the link',
+      '10 s or less',
+      `${(measures.menu as number).toFixed(1)} s (local preview, not the hosted server)`,
+      (measures.menu as number) <= 10,
+    ),
+    row(
+      'Pressing Play to moving the officer',
+      '20 s or less',
+      typeof measures.playToMoving === 'number' ? `${measures.playToMoving.toFixed(1)} s` : 'never moved',
+      typeof measures.playToMoving === 'number' && measures.playToMoving <= 20,
+    ),
+    row(
+      'Tutorial, start to finish',
+      '6 min or less',
+      mmss(measures.tutorial as number),
+      (measures.tutorial as number) <= 360,
+    ),
+    row(
+      'First shift: first call offered',
+      '12 s or less',
+      firstOffer === null ? 'none' : `${firstOffer.toFixed(0)} s`,
+      firstOffer !== null && firstOffer <= 12,
+    ),
+    row(
+      'First shift: accepting a call to arriving',
+      '90 s or less',
+      s1Drives.length
+        ? `average ${avg(s1Drives).toFixed(0)} s, longest ${Math.max(...s1Drives).toFixed(0)} s (all shifts: average ${avg(drives).toFixed(0)} s)`
+        : 'no drives',
+      s1Drives.length > 0 && avg(s1Drives) <= 90,
+    ),
     row('First shift: calls finished', '4 or more', `${s1Done}`, s1Done >= 4),
-    row('Longest stretch with nothing said or happening', '45 s', `${longestQuiet.toFixed(0)} s (${quiet.length} stretches over 45 s)`, longestQuiet <= 45),
-    row('End of a call to back in control', '15 s or less, 2 clicks or fewer', 'see the timeline (calls end straight back to patrol in a shift)', null),
-    row('Smallest text a player must read', '16 px', smallest === 99 ? 'none under 16 px' : `${smallest.toFixed(1)} px (${texts.size} strings under 16 px or under 4.5:1)`, smallest >= 16),
-    row('First shift ends with a rank-up, an unlock and a thing for tomorrow', 'all three', `+${s1?.xp ?? 0} XP`, null),
-    row('Jokes heard or read per shift', '6 or more, 1 in the first 3 min', `${timeline.filter((l) => l.kind !== 'menu' && l.kind !== 'call' && l.kind !== 'tutorial' && l.kind !== 'event').length} lines heard in all`, null),
+    row(
+      'Longest stretch with nothing said or happening',
+      '45 s',
+      `${longestQuiet.toFixed(0)} s (${quiet.length} stretches over 45 s)`,
+      longestQuiet <= 45,
+    ),
+    row(
+      'End of a call to back in control',
+      '15 s or less, 2 clicks or fewer',
+      'see the timeline (calls end straight back to patrol in a shift)',
+      null,
+    ),
+    row(
+      'Smallest text a player must read',
+      '16 px',
+      smallest === 99
+        ? 'none under 16 px'
+        : `${smallest.toFixed(1)} px (${texts.size} strings under 16 px or under 4.5:1)`,
+      smallest >= 16,
+    ),
+    row(
+      'First shift ends with a rank-up, an unlock and a thing for tomorrow',
+      'all three',
+      `+${s1?.xp ?? 0} XP`,
+      null,
+    ),
+    row(
+      'Jokes heard or read per shift',
+      '6 or more, 1 in the first 3 min',
+      `${timeline.filter((l) => l.kind !== 'menu' && l.kind !== 'call' && l.kind !== 'tutorial' && l.kind !== 'event').length} lines heard in all`,
+      null,
+    ),
   ];
 
+  const hardStops: string[] = [];
+  if (measures.playToMoving === 'never') hardStops.push('Never moved the officer in the ride-along.');
+  if ((measures.tutorial as number) > 600)
+    hardStops.push(`The ride-along took ${mmss(measures.tutorial as number)}.`);
+  for (const s of stuck)
+    hardStops.push(`Stuck at ${mmss(s.at)}: ${s.what} at ${s.where} (a friend had to help).`);
+  for (const q of quiet)
+    if (q.to - q.from >= 60)
+      hardStops.push(
+        `Nothing happened for ${Math.round(q.to - q.from)} s from ${mmss(q.from)} (${q.where}).`,
+      );
+  for (const s of shiftsOut)
+    if (!s.calls.some((c) => c.state === 'done')) hardStops.push(`Shift ${s.n} ended with no call finished.`);
+
   const md: string[] = [
-    `# First-hour run, ${day}`,
+    PERSONA === 'rookie' ? `# First-hour run, ${day}` : `# AI playtester: ${PERSONA}, ${day}`,
     '',
-    `Seed ${SEED}, ${SHIFTS} shifts. Played by the rookie bot at about ${WPS} words a second of reading. Times are the run's own clock: what a person would have spent, menus and reading included (not the machine's time).`,
+    `Seed ${SEED}, ${SHIFTS} shifts. Played by the ${PERSONA} bot at about ${WPS} words a second of reading. Times are the run's own clock: what a person would have spent, menus and reading included (not the machine's time).`,
     '',
     '## Targets',
     '',
@@ -343,11 +431,16 @@ test('a new player plays their first hour', async ({ page }) => {
     '',
     '| Shift | Length | Calls finished | Calls in all | XP |',
     '|---|---|---|---|---|',
-    ...shiftsOut.map((s) => `| ${s.n} | ${mmss(s.length)} | ${s.calls.filter((c) => c.state === 'done').length} | ${s.calls.length} | +${s.xp} |`),
+    ...shiftsOut.map(
+      (s) =>
+        `| ${s.n} | ${mmss(s.length)} | ${s.calls.filter((c) => c.state === 'done').length} | ${s.calls.length} | +${s.xp} |`,
+    ),
     '',
     '## Quiet stretches (over 45 s)',
     '',
-    ...(quiet.length ? quiet.map((q) => `- ${mmss(q.from)} to ${mmss(q.to)} (${Math.round(q.to - q.from)} s), ${q.where}`) : ['None.']),
+    ...(quiet.length
+      ? quiet.map((q) => `- ${mmss(q.from)} to ${mmss(q.to)} (${Math.round(q.to - q.from)} s), ${q.where}`)
+      : ['None.']),
     '',
     '## Stuck points (the bot needed more than 60 s, and a friend took the mouse)',
     '',
@@ -361,7 +454,16 @@ test('a new player plays their first hour', async ({ page }) => {
     '|---|---|---|---|---|',
     ...[...texts.values()]
       .sort((a, b) => a.px - b.px)
-      .map((t) => `| ${t.text.replace(/\|/g, '/')} | ${t.where} | ${t.px.toFixed(1)} px | ${t.contrast === null ? '-' : `${t.contrast.toFixed(1)}:1`} | ${t.shot} |`),
+      .map(
+        (t) =>
+          `| ${t.text.replace(/\|/g, '/')} | ${t.where} | ${t.px.toFixed(1)} px | ${t.contrast === null ? '-' : `${t.contrast.toFixed(1)}:1`} | ${t.shot} |`,
+      ),
+    '',
+    '## Hard stops',
+    '',
+    'Things that would make a friend put the game down: never moving, a tutorial over 10 minutes, a stuck point, a minute or more with nothing happening, or a shift with no call finished.',
+    '',
+    ...(hardStops.length ? hardStops.map((h) => `- ${h}`) : ['None.']),
     '',
     '## Timeline',
     '',
@@ -370,7 +472,21 @@ test('a new player plays their first hour', async ({ page }) => {
   writeFileSync(join(OUT, 'report.md'), md.join('\n'));
   writeFileSync(
     join(OUT, 'run.json'),
-    JSON.stringify({ seed: SEED, measures, shifts: shiftsOut, quiet, stuck, texts: [...texts.values()], timeline }, null, 1),
+    JSON.stringify(
+      {
+        seed: SEED,
+        persona: PERSONA,
+        hardStops,
+        measures,
+        shifts: shiftsOut,
+        quiet,
+        stuck,
+        texts: [...texts.values()],
+        timeline,
+      },
+      null,
+      1,
+    ),
   );
 
   // The contact sheet: numbered thumbnails, 5 across, 30 to a page.
@@ -380,7 +496,10 @@ test('a new player plays their first hour', async ({ page }) => {
       body{margin:0;background:#111;color:#eee;font:13px system-ui;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px}
       figure{margin:0} img{width:100%;display:block} figcaption{padding:2px 4px}
     </style>${page30
-      .map((s) => `<figure><img src="${s.file}"><figcaption><b>${s.n}</b> ${mmss(s.at)} ${s.label}</figcaption></figure>`)
+      .map(
+        (s) =>
+          `<figure><img src="${s.file}"><figcaption><b>${s.n}</b> ${mmss(s.at)} ${s.label}</figcaption></figure>`,
+      )
       .join('')}`;
     const file = join(OUT, `sheet-${p + 1}.html`);
     writeFileSync(file, html);

@@ -10,7 +10,7 @@ import lobbyJson from '../../../content/levels/station-lobby.json';
 import hoodJson from '../../../content/levels/neighborhood.json';
 import trafficJson from '../../../content/incidents/traffic-stop.json';
 import domesticJson from '../../../content/incidents/domestic-3b.json';
-import { createShift, rookieBot, shiftWorld, stepShift } from '../src/index';
+import { createShift, PERSONAS, rookieBot, shiftWorld, stepShift } from '../src/index';
 import { roadPath } from '../src/rookie';
 
 const cat = buildCatalog(
@@ -52,6 +52,20 @@ describe('the rookie bot (first-hour run)', () => {
     };
     expect(run()).toBe(run());
   });
+
+  test('the AI playtesters (B6) all finish the ride-along, each at its own pace', () => {
+    const incident = IncidentSchema.parse(rideAlong);
+    const took: Record<string, number> = {};
+    for (const p of ['impatient', 'green', 'reader'] as const) {
+      const s = createShift(hood, { seed: 7, incidents: cat.incidents, tutorial: incident });
+      const bot = rookieBot(3, PERSONAS[p]);
+      for (let i = 0; i < 30 * 1200 && !s.ended; i++) stepShift(s, [bot.input(s, shiftWorld(s))]);
+      expect(s.ended, p).toBe(true);
+      took[p] = bot.clock;
+    }
+    // Skimming is quicker than reading every word.
+    expect(took.impatient!).toBeLessThan(took.reader!);
+  }, 120_000);
 
   test('finds a road route across town', () => {
     const path = roadPath(hood, { x: 0, y: 0, z: -80 }, { x: 60, y: 0, z: 60 });

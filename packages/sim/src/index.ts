@@ -240,7 +240,7 @@ export {
   type ChaosProblem,
   type ChaosResult,
 } from './chaos';
-export { rookieBot, roadPath, type Rookie } from './rookie';
+export { rookieBot, roadPath, PERSONAS, type Rookie, type Persona, type PersonaId } from './rookie';
 export {
   aidSecondsLeft,
   bleedOutSeconds,

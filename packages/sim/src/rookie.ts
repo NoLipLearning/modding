@@ -29,11 +29,25 @@ export type Rookie = {
   readonly clock: number;
 };
 
-/** Words a second a new player reads a prompt at, and the pause before they act on it. */
-const WPS = 4;
-const REACT = 0.8;
-/** Words a second of a spoken line (the player waits for the sergeant to finish). */
-const LISTEN_WPS = 2.7;
+/**
+ * How a kind of new player behaves (friends-beta plan, B6). `wps` is words a second a prompt is read
+ * at, `react` the pause before acting on it, `listenWps` how fast a spoken line is waited out (a high
+ * number means it does not wait for the sergeant to finish). `wander` is the chance a second of
+ * stopping to look around for a few seconds, the way someone who has never played a shooter does.
+ */
+export type Persona = { name: string; wps: number; react: number; listenWps: number; wander: number };
+
+/** The plain rookie (the first-hour run) and the three AI playtesters. */
+export const PERSONAS = {
+  rookie: { name: 'rookie', wps: 4, react: 0.8, listenWps: 2.7, wander: 0 },
+  /** Has never played a shooter: reads slowly, hesitates, stops to look around. */
+  green: { name: 'green', wps: 3, react: 2, listenWps: 2.4, wander: 0.05 },
+  /** Skims everything and acts at once; does not wait for anyone to finish talking. */
+  impatient: { name: 'impatient', wps: 10, react: 0.25, listenWps: 12, wander: 0 },
+  /** Reads every word and waits for every line. */
+  reader: { name: 'reader', wps: 2.2, react: 1.4, listenWps: 2.2, wander: 0 },
+} satisfies Record<string, Persona>;
+export type PersonaId = keyof typeof PERSONAS;
 /** No progress for this long counts as a stuck point. */
 const STUCK_S = 60;
 /** On a call this long with nothing left to try, it calls Code 4 anyway. */
@@ -44,8 +58,13 @@ const dist2d = (a: { x: number; z: number }, b: { x: number; z: number }) => Mat
 const yawTo = (from: { x: number; z: number }, to: { x: number; z: number }) =>
   Math.atan2(-(to.x - from.x), -(to.z - from.z));
 
-export function rookieBot(seed: number): Rookie {
+export function rookieBot(seed: number, persona: Persona = PERSONAS.rookie): Rookie {
   const rng = createRng((seed ^ 0x2009_1e5f) >>> 0);
+  const { wps: WPS, react: REACT, listenWps: LISTEN_WPS } = persona;
+  // Looking around: until when (its own clock), and which way it turns meanwhile.
+  let wanderUntil = -1;
+  let wanderTurn = 0;
+  const wanderRng = createRng((seed ^ 0x5a17_3c1d) >>> 0);
   let clock = 0;
   const stuck: Rookie['stuck'] = [];
   // Reading: the prompt being read, and when the rookie is done with it.
@@ -498,6 +517,18 @@ export function rookieBot(seed: number): Rookie {
       track(shift, w);
       if (!w.officer.alive) return input;
       curShift = shift;
+      // The green player stops now and then to look around (its own stream, so the plain rookie's
+      // choices stay exactly as they were).
+      if (persona.wander > 0 && !seatOf(w, 0)) {
+        if (clock < wanderUntil) {
+          input.yaw = w.officer.yaw + wanderTurn * DT;
+          return input;
+        }
+        if (wanderRng.next() < persona.wander * DT) {
+          wanderUntil = clock + 2 + wanderRng.next() * 4;
+          wanderTurn = (wanderRng.next() - 0.5) * 2;
+        }
+      }
       const tutOn = w.mission.tut && w.incident.tutorial && (!w.opts.patrol || w.opts.rideAlong);
       if (tutOn && w.incident.tutorial![w.mission.tut!.step]) tutorialStep(w, input);
       else if (shift && !shift.call) patrol(shift, w, input);
