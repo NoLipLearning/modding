@@ -2,7 +2,7 @@ import type { Coop } from '../net/coop';
 import { joinLink } from '../net/coop';
 import type { Settings } from '../settings';
 import { bindCoopOnline } from './coopOnline';
-import { bindMicTest, teammateRows, type VoiceControls } from './voiceUi';
+import { bindMicTest, teammateRows, updatePings, type VoiceControls } from './voiceUi';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -91,6 +91,7 @@ export function bindCoopPanel(
     if (!inRoom) return micTest.stop();
     $('lobbyCode').textContent = coop.code;
     $('lobbyPlayers').replaceChildren(...teammateRows(coop.players, coop.id, coop.players[0]?.id, on));
+    updatePings($('lobbyPlayers'), (id) => coop.pingOf(id));
     const start = $<HTMLButtonElement>('coopStart');
     start.hidden = !coop.isHost || coop.status === 'playing';
     start.textContent = coop.status === 'lobby' ? 'Start the call together' : 'Run the call again';
@@ -103,5 +104,9 @@ export function bindCoopPanel(
         : 'Waiting for the host to start the call.';
   }
   refresh();
+  // Everyone's connection in the lobby, kept fresh while it shows (the server passes pings on every 2 s).
+  setInterval(() => {
+    if (!$('lobby').hidden) updatePings($('lobbyPlayers'), (id) => coop.pingOf(id));
+  }, 2000);
   return { refresh, status };
 }

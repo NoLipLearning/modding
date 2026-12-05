@@ -47,3 +47,13 @@ describe('voice polish (plan O7)', () => {
     expect(t).not.toMatch(/Sam/);
   });
 });
+
+describe('lobby pings (plan O8)', () => {
+  test('a ping reads as a number and a feel', async () => {
+    const { pingWord } = await import('../src/ui/voiceUi');
+    expect(pingWord(undefined)).toEqual({ text: '', grade: '' });
+    expect(pingWord(42.4)).toEqual({ text: '42 ms', grade: 'good' });
+    expect(pingWord(150)).toEqual({ text: '150 ms', grade: 'ok' });
+    expect(pingWord(260)).toEqual({ text: '260 ms (laggy)', grade: 'bad' });
+  });
+});

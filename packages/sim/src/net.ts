@@ -47,7 +47,8 @@ export type ClientMsg =
   | { t: 'resync' }
   /** Voice set-up data for another player (WebRTC offer, answer or candidate). */
   | { t: 'signal'; to: string; data: unknown }
-  | { t: 'ping'; at: number };
+  /** `ms`: your own recent average round trip, so the room can show everyone's connection. */
+  | { t: 'ping'; at: number; ms?: number };
 
 /** The host's incident video, shared with the room: open or not, the place in it, paused or not. */
 export type WatchState = { on: boolean; t: number; paused: boolean };
@@ -78,7 +79,7 @@ export type ServerMsg =
   | { t: 'error'; code: 'noRoom' | 'full' | 'bad' | 'notHost' | 'version'; text: string }
   | { t: 'signal'; from: string; data: unknown }
   /** The answer to `ping`, with how hard the server is working (see ServerLoad). */
-  | { t: 'pong'; at: number; load?: ServerLoad }
+  | { t: 'pong'; at: number; load?: ServerLoad; mates?: { id: string; ms: number }[] }
   /** The host's video moved on (see WatchState). */
   | { t: 'watch'; state: WatchState };
 
@@ -262,7 +263,7 @@ export const ClientMsgSchema = z.discriminatedUnion('t', [
     state: z.object({ on: z.boolean(), t: z.number().min(0).max(36000), paused: z.boolean() }).strict(),
   }),
   z.object({ t: z.literal('signal'), to: z.string().max(32), data: z.unknown() }),
-  z.object({ t: z.literal('ping'), at: z.number() }),
+  z.object({ t: z.literal('ping'), at: z.number(), ms: z.number().min(0).max(60000).optional() }),
 ]) as unknown as z.ZodType<ClientMsg>;
 
 /** The fields of an input that are a press, not a hold: they must count once, never twice or never. */
