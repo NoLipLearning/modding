@@ -55,3 +55,39 @@ test('with "Turn it off" nothing is sent', async ({ page }) => {
     await page.evaluate(() => JSON.parse(localStorage.getItem('ci-settings-v1') ?? '{}').shareNumbers),
   ).toBe(false);
 });
+
+test('after a call: "Did that make you laugh?" is asked, one tap answers it, and the answer is sent', async ({
+  page,
+}) => {
+  const closeGame = await capture(page);
+  await page.goto('/?test=1&beta=1');
+  await expect(page.locator('#playBtn')).toBeVisible({ timeout: 60_000 });
+  await page.waitForFunction(() => (window as unknown as { __ci?: unknown }).__ci !== undefined);
+  await page.evaluate(() => {
+    const ci = (
+      window as unknown as {
+        __ci: {
+          start(o: object): void;
+          world(): { mission: { ended: boolean; endAt: number }; t: number };
+          advance(s: number): void;
+        };
+      }
+    ).__ci;
+    ci.start({ mission: 'traffic-stop', seed: 3 });
+    ci.advance(1);
+    // Not asked mid-call.
+    if (document.getElementById('laughQ')) throw new Error('asked mid-call');
+    const w = ci.world();
+    w.mission.ended = true;
+    w.mission.endAt = w.t;
+    ci.advance(0.3);
+  });
+  await expect(page.locator('#laughQ')).toBeVisible({ timeout: 60_000 });
+  // The play-again question waits for a third shift.
+  await expect(page.locator('#againQ')).toHaveCount(0);
+  await page.locator('#laughQ button', { hasText: 'Yes' }).click();
+  await expect(page.locator('#laughQ')).toContainText('Thanks');
+  const sent = (await closeGame()).flatMap((b) => (JSON.parse(b) as { events: object[] }).events);
+  expect(sent).toContainEqual({ type: 'laugh', answer: 'yes' });
+  expect(sent).toContainEqual({ type: 'start', what: 'quick' });
+});
