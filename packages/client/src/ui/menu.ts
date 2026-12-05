@@ -221,6 +221,36 @@ function bindComfort(settings: Settings, onChange: () => void): () => void {
   return sync;
 }
 
+/** The settings on the Quick tab (plan W14): text size, volume, mouse speed, graphics, gore and face blur. */
+const QUICK_SETTINGS = ['textScaleSel', 'volumeRange', 'sensRange', 'qualitySel', 'goreLbl', 'blurLbl'];
+
+/** Settings opens on Quick; All settings shows the rest. Arrow keys move between the two tabs. */
+function bindSettingsTabs(section: HTMLElement): void {
+  for (const id of QUICK_SETTINGS) {
+    const field = document.getElementById(id)?.closest<HTMLElement>('.field');
+    if (field) field.dataset.quick = '';
+  }
+  const tabs = [...section.querySelectorAll<HTMLButtonElement>('.setTab')];
+  const pick = (tab: string) => {
+    section.dataset.tab = tab;
+    for (const t of tabs) {
+      const on = t.dataset.tab === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+    }
+  };
+  for (const [i, t] of tabs.entries()) {
+    t.addEventListener('click', () => pick(t.dataset.tab!));
+    t.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]!;
+      pick(next.dataset.tab!);
+      next.focus();
+    });
+  }
+  pick('quick');
+}
+
 /** The screens of the menu overlay (one `<section data-screen>` each in index.html). */
 export type Screen =
   'home' | 'calls' | 'coop' | 'settings' | 'controls' | 'dev' | 'personnel' | 'locker' | 'shift' | 'cases';
@@ -321,6 +351,7 @@ export function bindMenu(
   const menu = $('menu');
   const pickMission = bindMissions(incidents, settings, onChange);
   const sections = SCREENS.map((name) => menu.querySelector<HTMLElement>(`section[data-screen=${name}]`)!);
+  bindSettingsTabs(menu.querySelector<HTMLElement>('section[data-screen=settings]')!);
   const devFromUrl = new URLSearchParams(location.search).has('dev');
   const devNav = $('devNavBtn');
   const showDevNav = () => (devNav.hidden = !(settings.devButton || devFromUrl));

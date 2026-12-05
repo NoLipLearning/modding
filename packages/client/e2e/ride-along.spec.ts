@@ -97,6 +97,7 @@ test('a key hint appears when it matters and the use outline finds the driver', 
 test('the hints toggle in Settings turns hints off', async ({ page, errors }) => {
   await openGame(page);
   await page.locator('#menu .home [data-go=settings]').click();
+  await page.locator('#setTabAll').click();
   await page.locator('label[for=keyHintsOff]').click();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('ci-settings-v1') ?? '{}').hints)).toBe(
     false,

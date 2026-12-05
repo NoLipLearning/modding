@@ -373,7 +373,7 @@ kbd {
   font-family: var(--mono);
 }
 .grade small.best {
-  margin-top: 4px;
+  margin-top: 10px;
   font-size: 12px;
   letter-spacing: 0.06em;
 }
@@ -1468,10 +1468,10 @@ input[type='text'] {
   display: flex;
   gap: 8px;
 }
+/* In the flow under the bar (not over it), so it never hides the next-rank line. */
 .rankStamp {
-  position: absolute;
-  right: 18px;
-  top: -10px;
+  display: table;
+  margin: 24px 10px 8px auto;
   transform: rotate(-7deg);
   border: 4px solid var(--red);
   color: var(--red);
@@ -2208,6 +2208,33 @@ input[type='text'] {
 }
 .playMore .nd {
   opacity: 0.7;
+}
+/* Settings: the Quick tab shows only the six that matter (plan W14); All shows everything. */
+.setTabs {
+  display: flex;
+  gap: 6px;
+  margin: 4px 0 14px;
+}
+.setTab {
+  font: inherit;
+  font-weight: 600;
+  padding: 7px 16px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.setTab[aria-selected='true'] {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.45);
+}
+.setTab:focus-visible {
+  outline: 2px solid #ffd34d;
+  outline-offset: 2px;
+}
+section[data-screen='settings'][data-tab='quick'] .cols > div > :not([data-quick]) {
+  display: none;
 }
 /* A screen's one side door (Settings > Controls, Career > Locker), at the right of its header. */
 .screenHead .headBtn {
