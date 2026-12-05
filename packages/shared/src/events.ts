@@ -170,6 +170,7 @@ export type SimEvent =
   | E<'carEnter'>
   | E<'carExit'>
   | E<'carLights', { lights: boolean; siren: boolean }>
+  | E<'carRadio', { on: boolean }>
   | E<'carCrash', { speed: number }>
   | E<'violation', { id: string }>
   | E<'pullingOver', { id: string }>
@@ -330,6 +331,7 @@ export const SIM_EVENT_TYPES = [
   'carEnter',
   'carExit',
   'carLights',
+  'carRadio',
   'carCrash',
   'violation',
   'pullingOver',

@@ -37,7 +37,8 @@ import { toolClearance } from './render/handClearance';
 import { createSprayMist, mistFromEvent } from './render/sprayMist';
 import { createInput, type InputPrefs } from './input';
 import { resolveKeys } from './keys';
-import { setListener, sfx } from './audio/sfx';
+import { setListener, sfx, sting } from './audio/sfx';
+import { createCarRadio } from './audio/carRadio';
 import { tickAcoustics } from './audio/acoustics';
 import {
   cutSpeech,
@@ -174,6 +175,10 @@ export function createPlay(d: PlayDeps) {
   let autopilot: Rookie | null = null;
   /** Shift radio lines already voiced. */
   let radioSeen = 0;
+  /** The patrol car's radio station (plan S6): ads are read by the narrator, captioned as the station. */
+  const carRadio = createCarRadio((text) => caption('KPLD 88.1', text, say(text, 'narrator', false)));
+  /** How many of the shift's calls had been accepted at the last frame (for the sting). */
+  let acceptedSeen = 0;
   /** Events already handled, per world (the patrol world waits while a call runs). */
   const seenIn = new WeakMap<World, number>();
 
@@ -198,12 +203,15 @@ export function createPlay(d: PlayDeps) {
     seen = seenIn.get(w) ?? (w === shift.patrol ? w.events.length : 0);
     d.views.setLevel(w.level);
     dress(w);
+    warmNext = true;
     gore.reset();
     cues.reset();
     mateTool = [];
     tasers.reset();
     mist.clear();
   }
+  /** Set when the world on show changes: the next frame builds its shaders before it draws. */
+  let warmNext = false;
   /** Everyone on the call dressed as this run rolled them. */
   function dress(w: World): void {
     const looks = callLooks(w.incident, w.seed);
@@ -371,10 +379,12 @@ export function createPlay(d: PlayDeps) {
     cutSpeech(channel);
     const s = saying[channel];
     if (!s || s.c.until <= w.t) return;
-    const words = s.full.split(' ');
+    // A mood tag in front ("(won't look at you) ") is not spoken: it stays whole, the words are cut.
+    const tag = /^\([^)]*\)\s*/.exec(s.full)?.[0] ?? '';
+    const words = s.full.slice(tag.length).split(' ');
     const part = Math.min(1, (w.t - s.from) / Math.max(0.5, s.c.until - CAPTION_TAIL - s.from));
     const kept = words.slice(0, Math.max(1, Math.floor(words.length * part)));
-    if (kept.length < words.length) s.c.text = `${kept.join(' ').replace(/[.,!?]+$/, '')}\u2014`;
+    if (kept.length < words.length) s.c.text = `${tag}${kept.join(' ').replace(/[.,!?]+$/, '')}\u2014`;
     s.c.until = w.t + 0.5;
     // What is left is shown whole, and the voice stopped here.
     delete s.c.from;
@@ -736,6 +746,8 @@ export function createPlay(d: PlayDeps) {
       this.start(shiftWorld(s), coop);
       shift = s;
       radioSeen = 0;
+      acceptedSeen = 0;
+      sting('shiftStart');
       // Someone who has done the ride-along knows the keys: just the small "Tab controls" hint.
       if (d.rideAlongDone?.()) input.showHelp = false;
     },
@@ -770,6 +782,7 @@ export function createPlay(d: PlayDeps) {
       target = null;
     },
     stop(): void {
+      carRadio.stop();
       input.end();
       voice.want(false);
     },
@@ -788,8 +801,15 @@ export function createPlay(d: PlayDeps) {
       voice.want(d.settings.voiceCommands && !input.paused && world.officer.alive);
       const alpha = loop.advance(dt);
       const w = world;
-      if (shift)
+      if (shift) {
         for (; radioSeen < shift.radio.length; radioSeen++) voiceShiftLine(shift.radio[radioSeen]!, caption);
+        // A call just accepted: the "on your way" sting.
+        const taken = shift.calls.filter((c) => c.acceptedAt !== undefined).length;
+        if (taken > acceptedSeen) sting('callAccepted');
+        acceptedSeen = taken;
+        const me = net ? net.me : 0;
+        carRadio.update(shift, !!shiftWorld(shift).cars.find((c) => c.seats.includes(me))?.radio);
+      } else carRadio.stop();
       for (; seen < w.events.length; seen++) {
         const e = w.events[seen]!;
         const officers =
@@ -903,6 +923,12 @@ export function createPlay(d: PlayDeps) {
         d.views.level.strobe(w.t);
         gore.update(input.paused ? 0 : dt);
         d.views.flashes.update(dt);
+        if (warmNext) {
+          // A new place (plan W15): build every shader it needs now, while the screen is still
+          // changing over, so none is built the first time the player turns to look at something.
+          warmNext = false;
+          d.renderer.gl.compile(d.views.scene, cam);
+        }
         d.renderer.render(
           d.views.scene,
           cam,

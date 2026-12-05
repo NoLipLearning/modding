@@ -1,0 +1,45 @@
+# Installers for the desktop app (plan D7). Read the electron-builder docs before changing this.
+# npm run desktop:dist (root) builds the game and the installer for this computer's system;
+# npm run desktop:release publishes it to GitHub Releases (needs GH_TOKEN), where the update check looks.
+appId: com.paidleavepd.criticalincident
+productName: Critical Incident
+copyright: Paid Leave PD. A work of fiction and satire, not affiliated with any real agency.
+directories:
+  output: dist
+  buildResources: build
+files:
+  - src/**
+  - server/**
+  - package.json
+extraResources:
+  # The built web game (with the voice clips, sounds, fonts and, when imported, the 3D packs).
+  - from: ../client/dist
+    to: game
+  # Levels and calls for the co-op server inside the app.
+  - from: ../../content
+    to: content
+win:
+  target: nsis
+  icon: build/icon.png
+  # Signing is off until Eric decides (see docs/desktop-audit.md). Without it Windows shows
+  # "Windows protected your PC" with More info > Run anyway.
+  signAndEditExecutable: false
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  shortcutName: Critical Incident
+mac:
+  target: dmg
+  category: public.app-category.games
+  icon: build/icon.png
+  # No Apple Developer ID yet: unsigned. macOS asks players to right-click > Open the first time.
+  identity: null
+linux:
+  executableName: critical-incident
+  target: AppImage
+  category: Game
+publish:
+  provider: github
+  owner: NoLipLearning
+  repo: modding
+  releaseType: release

@@ -69,6 +69,18 @@ The Free Firearm Sound Library (OpenGameArt, CC0) is the source of the gunshots.
 
 Not third-party: the menu music is synthesized from scratch by `tools/make-menu-music.py` (no samples or outside recordings), so it is ours to use in any release, paid ones included.
 
+## Stings (`packages/client/public/sfx/sting_*.m4a`)
+
+Not third-party: the five short stings (shift start, call accepted, clean call, disaster, rank up) are
+synthesized from scratch by `tools/make-stings.py`, like the menu music, so they are ours to use in any
+release, paid ones included.
+
+## Car radio songs (`packages/client/public/sfx/radio_*.m4a`)
+
+Not third-party: the two KPLD songs are synthesized from scratch by `tools/make-radio-music.py`, so
+they are ours to use in any release, paid ones included. The ads are original lines, voiced like every
+other line.
+
 ## AI voice clips (`packages/client/public/voice/ai/`)
 
 Made locally with Kokoro-82M (https://huggingface.co/hexgrad/Kokoro-82M, code at https://github.com/hexgrad/kokoro)
@@ -85,3 +97,26 @@ by `tools/make-voices.sh` and `tools/make-voices-kokoro.py`. The model weights a
 | narrator | am_onyx | 1.0 |
 
 These replace the earlier Piper clips (one of which, the officer voice, was non-commercial only).
+
+## Fonts (bundled from npm `@fontsource/*`)
+
+Barlow, Barlow Condensed (Jeremy Tribby) and IBM Plex Mono (IBM) are under the **SIL Open Font License 1.1**
+(https://openfontlicense.org). They ship inside the game (web and desktop) instead of loading from Google
+Fonts, so the desktop app has them offline. The OFL allows bundling them in a game that is sold; it only
+forbids selling the font files on their own. The licence text comes with each package (`LICENSE`).
+
+## 3D packs (`packages/client/public/packs/`, imported by `npm run assets:import`, not in git)
+
+| Pack | Author | Source | License |
+|---|---|---|---|
+| Downtown City MegaKit | Quaternius | https://quaternius.com | CC0 |
+| Universal Base Characters | Quaternius | https://quaternius.com | CC0 |
+| Universal Animation Library | Quaternius | https://quaternius.com | CC0 |
+
+## Code the game is built on
+
+| Library | Source | License |
+|---|---|---|
+| three.js | https://threejs.org | MIT |
+| Zod | https://zod.dev | MIT |
+| Electron (desktop app) | https://www.electronjs.org | MIT (Chromium's notices ship in the app as LICENSES.chromium.html) |

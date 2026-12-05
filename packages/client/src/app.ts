@@ -8,6 +8,8 @@ import {
   createShift,
   createWorld,
   rookieBot,
+  PERSONAS,
+  type PersonaId,
   dailyMods,
   dailySeed,
   MODIFIERS,
@@ -27,6 +29,7 @@ import {
 } from '@ci/sim';
 import {
   CASE_INCIDENTS,
+  FULL_COUNTS,
   EQUIPMENT,
   incidentById,
   levelById,
@@ -51,11 +54,19 @@ import { bindDailyPanel, bindMutators, hideShiftCard, showShiftCard } from './ui
 import { todayUtc } from './daily';
 import { lookFor } from './render/style';
 import { loadSettings, saveSettings, type Settings } from './settings';
+import { desktop, firstAppRun } from './desktop';
+import { isCommunity } from '@ci/shared';
+import { createBeta, NOTICE_KEY, quitWhere, SEND_EVERY } from './beta';
+import { DEMO, DEMO_SHIFTS, showDemoEnd } from './demo';
+import { bindWelcome } from './ui/welcome';
+import { addQuestions } from './ui/questions';
+import { fillCredits } from './ui/credits';
+import { bindCommunity } from './ui/community';
 import { mountEditor } from './editor/mount';
 import { installDebugApi, type DebugHost, type StartOpts } from './debugApi';
 import { assetStatus } from './render/assets';
 import { createPlay } from './play';
-import { audioLog, initAudio, sceneLevels, setScene, setVolumes } from './audio/sfx';
+import { audioLog, initAudio, sceneLevels, setScene, setVolumes, sting } from './audio/sfx';
 import { clipStats } from './audio/clips';
 import { sampleStats } from './audio/samples';
 import { createPerfGovernor, createProbe, FRAME_BUDGET_MS, presetFromProbe } from './perf';
@@ -309,6 +320,12 @@ export function createApp(screen: HTMLCanvasElement) {
       },
     },
   );
+  fillCredits(document.getElementById('creditsBody'));
+  // Call files from the desktop app's calls folder (plan D6).
+  bindCommunity(document.getElementById('communityCalls'), (id) => {
+    menu.hide();
+    start({ mission: id, driverMode: 'random', twists: 'random' });
+  });
   caseBoard = bindCases(document.getElementById('caseBoard')!, {
     cases: CASE_INCIDENTS,
     save: () => save,
@@ -386,10 +403,51 @@ export function createApp(screen: HTMLCanvasElement) {
       graphics: settings.quality,
       browser: navigator.userAgent,
       screen: `${innerWidth}x${innerHeight}`,
+      // Inside the desktop app: its version and the latest lines of its own log (plan D3).
+      ...(desktop()?.logTail ? { appLog: desktop()!.logTail!().slice(-3000) } : {}),
     };
   };
   if (isHostedGame() && !new URLSearchParams(location.search).has('test'))
     installCrashReporter(reportContext);
+  // Anonymous beta numbers (plan B2): off in test runs unless a test asks (?beta=1), and whenever the
+  // player turns "Share anonymous numbers" off.
+  const params = new URLSearchParams(location.search);
+  const betaAllowed = !params.has('test') || params.has('beta');
+  const beta = createBeta({ enabled: () => betaAllowed && settings.shareNumbers });
+  beta.track({ type: 'session' });
+  setInterval(() => beta.flush(), SEND_EVERY * 1000);
+  addEventListener('pagehide', () =>
+    beta.close(quitWhere(mode, !!play.shift, !!play.shift?.opts.tutorial, !!play.shift?.call)),
+  );
+  const notice = document.getElementById('betaNotice');
+  const noticeDone = () => {
+    try {
+      localStorage.setItem(NOTICE_KEY, '1');
+    } catch {
+      /* private window: shown again next time */
+    }
+    if (notice) notice.hidden = true;
+  };
+  try {
+    if (notice && betaAllowed && settings.shareNumbers && !localStorage.getItem(NOTICE_KEY))
+      notice.hidden = false;
+  } catch {
+    /* no storage */
+  }
+  document.getElementById('betaNoticeOk')?.addEventListener('click', noticeDone);
+  // Getting in (plan B4): beta stamp, what's new for returning players, browser warnings.
+  bindWelcome({ build: BUILD_ID, returning: save.career.calls + save.career.shifts > 0 });
+  // The desktop app's first launch offers to bring a browser career over (plan D3).
+  const bring = document.getElementById('bringSave');
+  if (bring && firstAppRun) bring.hidden = false;
+  document.getElementById('bringSaveOk')?.addEventListener('click', () => bring && (bring.hidden = true));
+  document.getElementById('betaNoticeOff')?.addEventListener('click', () => {
+    settings.shareNumbers = false;
+    saveSettings(settings);
+    const off = document.getElementById('shareNumbersOff') as HTMLInputElement | null;
+    if (off) off.checked = true;
+    noticeDone();
+  });
   /** Test only: seeds handed out in order to runs started without one (the first-hour run replays). */
   const pinnedSeeds: number[] = [];
   const withSeed = (o: StartOpts): StartOpts => ({
@@ -470,6 +528,7 @@ export function createApp(screen: HTMLCanvasElement) {
     o = withSeed(o);
     lastRun = o;
     if (o.shift || o.daily || o.rideAlong) return startShift(o);
+    beta.track({ type: 'start', what: o.mission && incidentById(o.mission).case ? 'case' : 'quick' });
     const driverMode = o.driverMode ?? settings.driver;
     let { incident, level } = mission();
     if (o.mission) {
@@ -537,6 +596,7 @@ export function createApp(screen: HTMLCanvasElement) {
     }
     lastRun = { ...withSeed({ ...o, ...(seed !== undefined ? { seed } : {}) }), shift: o.shift ?? {}, mods };
     // A new player's first shift is short and starts with an easy call; never on the Daily.
+    beta.track({ type: 'start', what: o.rideAlong ? 'ride' : o.daily ? 'daily' : 'shift' });
     const firstShift = !o.daily && !o.rideAlong && (o.firstShift ?? isFirstShift(save));
     const ride = o.rideAlong ? incidentById(RIDE_ALONG_ID) : undefined;
     const shift = createShift(level, {
@@ -554,6 +614,8 @@ export function createApp(screen: HTMLCanvasElement) {
       equipment: EQUIPMENT,
       ...(mods.length ? { mods } : {}),
       ...(o.daily ? { daily: o.daily } : {}),
+      // The demo keeps the town at dusk (plan D10).
+      ...(DEMO && !ride ? { time: 'dusk' as const } : {}),
       ...(o.time ? { time: o.time } : {}),
     });
     views.setLook(lookFor(mods), shift.time);
@@ -620,6 +682,8 @@ export function createApp(screen: HTMLCanvasElement) {
       total: save.career.xp,
     };
     const rec = save.shifts[0]!;
+    for (const grade of rec.grades) beta.track({ type: 'callDone', grade });
+    beta.track({ type: 'shiftDone', n: Math.min(99, save.career.shifts) });
     lastDaily = run
       ? {
           rec: { date: run.date, mods: shift.opts.mods ?? [], grades: rec.grades, score: rec.score },
@@ -629,10 +693,20 @@ export function createApp(screen: HTMLCanvasElement) {
       : undefined;
     mode = 'review';
     setScene('quiet');
+    endSting(lastGain, rec.grades.includes('F'));
     lastTomorrow = coop.shift ? undefined : tomorrowLines(save.career.xp, CASE_INCIDENTS);
     showShiftReport(shift, shiftHandlers, lastGain, lastDaily, lastTomorrow);
+    if (DEMO && !shift.opts.tutorial && save.career.shifts >= DEMO_SHIFTS)
+      showDemoEnd(FULL_COUNTS.calls, FULL_COUNTS.cases);
+    if (betaAllowed && settings.shareNumbers) addQuestions('shift', save.career.shifts, beta.track);
   }
   let lastTomorrow: string[] | undefined;
+  /** The sting under a review: a promotion beats everything, then a disaster, else a clean finish. */
+  function endSting(gain: { from: number; to: number } | undefined, bad: boolean, good = !bad): void {
+    if (gain && gain.to > gain.from) sting('rankUp');
+    else if (bad) sting('disaster');
+    else if (good) sting('clean');
+  }
   /** The share line's facts for the shift just finished, when it was a Daily Shift. */
   let lastDaily: Parameters<typeof showShiftReport>[3];
   const shiftHandlers = {
@@ -676,9 +750,9 @@ export function createApp(screen: HTMLCanvasElement) {
     lastReview = computeReview(toRecording(world));
     // Co-op: whose personnel file this review lands in (friendly fire goes to the shooter's).
     if (world.officers.length > 1) lastReview.you = world.officers.indexOf(world.officer);
-    if (world.incident.tutorial) {
-      // The ride-along is practice: it doesn't count toward the career or best grades.
-      markRideAlong();
+    if (world.incident.tutorial || isCommunity(world.incident.id)) {
+      // The ride-along is practice, and community calls don't count either: no career, rank or bests.
+      if (world.incident.tutorial) markRideAlong();
       bestNote = undefined;
       lastGain = undefined;
       mode = 'review';
@@ -707,6 +781,12 @@ export function createApp(screen: HTMLCanvasElement) {
       newBest: rec.newBest,
     };
     lastGain = rec.gain ?? undefined;
+    beta.track({ type: 'callDone', grade: lastReview.grade });
+    endSting(
+      lastGain,
+      lastReview.grade === 'F' || lastReview.officerDown,
+      lastReview.grade === 'S' || lastReview.grade === 'A' || lastReview.grade === 'B',
+    );
     // A story call from the case board: find the ending, stamp the case, show it on the review.
     const def = world.incident.case;
     let caseNote: CaseNote | undefined;
@@ -727,6 +807,7 @@ export function createApp(screen: HTMLCanvasElement) {
     mode = 'review';
     setScene('quiet');
     showReview(lastReview, reviewHandlers, bestNote, lastGain, caseNote);
+    if (betaAllowed && settings.shareNumbers) addQuestions('call', save.career.shifts, beta.track);
     schedulePrep();
   }
 
@@ -1390,6 +1471,21 @@ export function createApp(screen: HTMLCanvasElement) {
         for (const o of hidden) o.visible = true;
         return { calls, triangles, shadowCalls, lights, ms };
       },
+      /**
+       * Test only: what the page is holding on to (GPU geometries and textures, objects in the scene,
+       * and the script heap where the browser reports it), to catch a leak across many calls.
+       */
+      memory: () => {
+        let objects = 0;
+        views.scene.traverse(() => objects++);
+        const heap = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
+        return {
+          geometries: renderer.gl.info.memory.geometries,
+          textures: renderer.gl.info.memory.textures,
+          objects,
+          heap: heap?.usedJSHeapSize ?? 0,
+        };
+      },
       /** Shader programs built so far: a jump mid-call means a frame stalled to compile. */
       programs: () => renderer.gl.info.programs?.length ?? 0,
       /** What each of those programs is for, so a test can say which one turned up late. */
@@ -1405,9 +1501,9 @@ export function createApp(screen: HTMLCanvasElement) {
       video: () => video.info(),
       /** The Patrol Shift under way (or just finished), if any. */
       shift: () => play.shift ?? lastShift,
-      /** Test only: a new-player bot plays from now on (null: the keyboard again). */
-      autopilot: (seed: number | null) => {
-        play.autopilot = seed === null ? null : rookieBot(seed);
+      /** Test only: a new-player bot plays from now on (null: the keyboard again), as a persona. */
+      autopilot: (seed: number | null, persona: PersonaId = 'rookie') => {
+        play.autopilot = seed === null ? null : rookieBot(seed, PERSONAS[persona] ?? PERSONAS.rookie);
       },
       /** Test only: the seeds the next runs started from the menu get, in order. */
       pinSeeds: (seeds: number[]) => {

@@ -7,9 +7,18 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "smoke": "electron . --smoke --use-angle=swiftshader --enable-unsafe-swiftshader"
+    "smoke": "electron . --smoke --use-angle=swiftshader --enable-unsafe-swiftshader --no-proxy-server",
+    "dist": "electron-builder --publish never",
+    "dist:dir": "electron-builder --dir --publish never",
+    "release": "electron-builder --publish always"
   },
   "devDependencies": {
-    "electron": "45.3.4"
-  }
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "author": "Paid Leave PD",
+  "homepage": "https://critical-incident.onrender.com"
 }

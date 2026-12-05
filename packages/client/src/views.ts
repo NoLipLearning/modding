@@ -107,6 +107,24 @@ const OFFICER_LOOK = {
   gloves: true,
 };
 
+/**
+ * Takes a body out of the scene for good and frees what it held on the graphics card. Bodies are
+ * rebuilt for every call (bystanders, extra suspects, walkers), so one left undisposed is a leak.
+ * Materials are shared between bodies and stay; only meshes' own geometry and sprite pictures go.
+ */
+function dropBody(h: HumanView): void {
+  h.root.removeFromParent();
+  h.root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (m.isMesh || (o as THREE.SkinnedMesh).isSkinnedMesh) m.geometry?.dispose();
+    const sp = o as THREE.Sprite;
+    if (sp.isSprite) {
+      sp.material.map?.dispose();
+      sp.material.dispose();
+    }
+  });
+}
+
 /** Poses a suspect's body (main or extra) from a frame: ragdoll, or animated and facing the officer. */
 function placeSuspect(h: HumanView, d: Frame['driver'], f: Frame): void {
   if (d.ragdoll) h.applySkeleton(driverSkeletonFromFrame(d));
@@ -269,7 +287,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     },
     setCivilians(defs = [], looks = []) {
       if (defs === civDefs && JSON.stringify(looks) === JSON.stringify(civLooks)) return;
-      for (const h of civilians) scene.remove(h.root);
+      for (const h of civilians) dropBody(h);
       civDefs = defs;
       civLooks = looks;
       civilians = defs.map((def, i) => {
@@ -287,7 +305,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       const key = JSON.stringify(looks);
       if (key === extraKey) return;
       extraKey = key;
-      for (const h of extras) scene.remove(h.root);
+      for (const h of extras) dropBody(h);
       extras = looks.map((look, i) => {
         const h = createHumanView(look ?? EXTRA_LOOK, scene);
         h.gun.visible = h.knife.visible = h.phone.visible = false;
@@ -305,7 +323,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       const key = `${me}|${names.join('|')}`;
       if (key === mateKey) return;
       mateKey = key;
-      for (const h of mates) if (h) scene.remove(h.root);
+      for (const h of mates) if (h) dropBody(h);
       mates = names.map((name, i) => {
         if (i === me) return null;
         const h = createHumanView(OFFICER_LOOK, scene);
@@ -423,7 +441,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         gurney.rotation.set(0, gy.yaw, 0);
       }
       const ws = f.walkers ?? [];
-      while (walkers.length > ws.length) scene.remove(walkers.pop()!.root);
+      while (walkers.length > ws.length) dropBody(walkers.pop()!);
       while (walkers.length < ws.length) {
         // Passers-by roll an outfit and a build too (plan C8), the same for everyone who sees them.
         const h = createHumanView(rollLook(walkers.length * 7919 + 13, 'walker'), scene);
@@ -441,7 +459,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       });
       // Traffic drivers sit in the driver's seat (same spot as the suspect's in the stopped sedan).
       const civCars = (f.cars ?? []).filter((c) => !c.police && !c.ambulance);
-      while (motorists.length > civCars.length) scene.remove(motorists.pop()!.root);
+      while (motorists.length > civCars.length) dropBody(motorists.pop()!);
       while (motorists.length < civCars.length) {
         const n = motorists.length;
         const h = createHumanView({ ...WALKER_LOOKS[(n + 2) % WALKER_LOOKS.length]!, ...wearOf(n) }, scene);

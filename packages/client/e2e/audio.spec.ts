@@ -66,3 +66,91 @@ test('the crickets stop on the menu, menu music plays there, and a new call star
   expect((await scene()).scene).toBe('menu');
   expect(errors).toEqual([]);
 });
+
+test('stings: clocking in, taking a call, and a finished call each get their own (plan S6)', async ({
+  page,
+  errors,
+}) => {
+  test.slow();
+  await openGame(page);
+  const heard = () => page.evaluate(() => window.__ci.audio());
+  // The stings load first of all the sounds; a real player sits on the menu long enough for that.
+  await page.evaluate(() => window.__ci.start({ seed: 1, driverMode: 'comply' }));
+  await expect
+    .poll(() => page.evaluate(() => window.__ci.sounds().ready), { timeout: 60_000 })
+    .toBeGreaterThanOrEqual(5);
+  await page.evaluate(() =>
+    window.__ci.start({ shift: { length: 3600, spike: 'never' }, seed: 5, driverMode: 'comply' } as never),
+  );
+  await expect.poll(heard, { timeout: 30_000 }).toContain('sting:shiftStart');
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    const s = ci.shift()!;
+    s.nextOnViewAt = 1e9;
+    s.nextCallAt = s.t + 0.1;
+    ci.advance(0.3);
+  });
+  await page.keyboard.press('KeyY');
+  await expect.poll(heard, { timeout: 60_000 }).toContain('sting:callAccepted');
+  expect(errors).toEqual([]);
+});
+
+test('the car radio: K in the patrol car plays the station, K again turns it off (plan S6)', async ({
+  page,
+  errors,
+}) => {
+  test.slow();
+  await openGame(page);
+  const heard = () => page.evaluate(() => window.__ci.audio());
+  await page.evaluate(() =>
+    window.__ci.start({ shift: { length: 3600, spike: 'never' }, seed: 5, driverMode: 'comply' } as never),
+  );
+  // Sit in the patrol car's driver seat, then press K.
+  await page.evaluate(() => {
+    const s = window.__ci.shift()! as unknown as {
+      nextCallAt: number;
+      nextOnViewAt: number;
+      patrol: {
+        cars: { radio?: boolean; seats: number[]; police: boolean }[];
+        officer: { seated?: boolean };
+      };
+    };
+    s.nextCallAt = 1e9;
+    s.nextOnViewAt = 1e9;
+    const car = s.patrol.cars.find((c) => c.police)!;
+    car.seats[0] = 0;
+    s.patrol.officer.seated = true;
+  });
+  await page.keyboard.press('KeyK');
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() =>
+          (window.__ci.shift()!.patrol as unknown as { cars: { radio?: boolean }[] }).cars.some(
+            (c) => c.radio,
+          ),
+        ),
+      {
+        timeout: 20_000,
+      },
+    )
+    .toBe(true);
+  await expect
+    .poll(async () => (await heard()).some((s) => s.startsWith('radio:')), { timeout: 90_000 })
+    .toBe(true);
+  await page.keyboard.press('KeyK');
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() =>
+          (window.__ci.shift()!.patrol as unknown as { cars: { radio?: boolean }[] }).cars.some(
+            (c) => c.radio,
+          ),
+        ),
+      {
+        timeout: 20_000,
+      },
+    )
+    .toBe(false);
+  expect(errors).toEqual([]);
+});

@@ -124,6 +124,23 @@ function restartAmbience(): void {
   if (ambRec) ambRec.gain.gain.value = AMBIENCE_LEVEL;
 }
 
+/** The short musical stings (plan S6, made by tools/make-stings.py). */
+export type Sting = 'shiftStart' | 'callAccepted' | 'clean' | 'disaster' | 'rankUp';
+/** Plays a sting on the music volume, clean (not through the bodycam mic), at most one at a time. */
+let lastSting = -99;
+export function sting(name: Sting): void {
+  if (!ctx || !musicBus) return;
+  const now = ctx.currentTime;
+  if (now - lastSting < 0.8) return;
+  lastSting = now;
+  const id = `sting_${name}`;
+  if (playSample(id, musicBus, 0.9)) return log(`sting:${name}`);
+  // Not loaded yet (the first sting of a session): play it if it arrives while still fitting.
+  whenSample(id, () => {
+    if (ctx && ctx.currentTime - now < 1.5 && playSample(id, musicBus, 0.9)) log(`sting:${name}`);
+  });
+}
+
 /** Starts the menu loop once its file has loaded (it then keeps running, faded in and out). */
 function startMusic(): void {
   if (musicStarted || !ctx || !musicFade) return;

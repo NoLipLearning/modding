@@ -10,3 +10,7 @@ packages/client/public/packs/
 # Voice program and its downloaded voices (tools/make-voices.sh)
 .voices-cache/
 conversations/
+
+# The co-op server packed for the desktop app (npm run desktop:server)
+packages/desktop/server/
+dist-demo/

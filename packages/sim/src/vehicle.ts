@@ -185,6 +185,11 @@ export function updateSeated(world: World, input: PlayerInput): boolean {
       world.events.push({ t: world.t, type: 'carLights', lights: car.lights, siren: car.siren });
     }
   }
+  // Either seat can work the radio.
+  if (input.carRadio) {
+    mine.car.radio = !mine.car.radio;
+    world.events.push({ t: world.t, type: 'carRadio', on: mine.car.radio });
+  }
   o.yaw = input.yaw;
   o.pitch = Math.max(-1.35, Math.min(1.35, input.pitch));
   if (input.weapon !== undefined) o.weapon = input.weapon;

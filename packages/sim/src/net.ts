@@ -112,6 +112,7 @@ export type WireInput = {
   /** Answer the radio (take the call dispatch is offering on a patrol shift). */
   ans?: 1;
   sr?: 1;
+  crd?: 1;
   /** At a trunk: take this long gun, or put yours back (see `PlayerInput.trunkGun`). */
   tg?: LongGunId | 'return';
   /** Bandaging (held). */
@@ -144,6 +145,7 @@ export function toWire(input: PlayerInput): WireInput {
   if (input.kick) w.k = 1;
   if (input.answer) w.ans = 1;
   if (input.siren) w.sr = 1;
+  if (input.carRadio) w.crd = 1;
   if (input.trunkGun) w.tg = input.trunkGun;
   if (input.bandage) w.bd = 1;
   return w;
@@ -173,6 +175,7 @@ export function fromWire(w: WireInput): PlayerInput {
   if (w.k) input.kick = true;
   if (w.ans) input.answer = true;
   if (w.sr) input.siren = true;
+  if (w.crd) input.carRadio = true;
   if (w.tg) input.trunkGun = w.tg;
   if (w.bd) input.bandage = true;
   return input;
