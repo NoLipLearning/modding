@@ -2591,3 +2591,19 @@ section[data-screen='settings'][data-tab='quick'] .cols > div > :not([data-quick
   min-width: 40px;
   padding: 4px 10px;
 }
+
+/* The demo's closing card (plan D10). */
+.demoEnd {
+  margin: 16px 0 4px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 210, 90, 0.6);
+  border-radius: 6px;
+  background: rgba(40, 30, 6, 0.7);
+}
+.demoEnd h3 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+.demoEnd p {
+  margin: 4px 0;
+}

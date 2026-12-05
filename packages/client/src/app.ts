@@ -27,6 +27,7 @@ import {
 } from '@ci/sim';
 import {
   CASE_INCIDENTS,
+  FULL_COUNTS,
   EQUIPMENT,
   incidentById,
   levelById,
@@ -53,6 +54,7 @@ import { lookFor } from './render/style';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { desktop, firstAppRun } from './desktop';
 import { createBeta, NOTICE_KEY, quitWhere, SEND_EVERY } from './beta';
+import { DEMO, DEMO_SHIFTS, showDemoEnd } from './demo';
 import { addQuestions } from './ui/questions';
 import { mountEditor } from './editor/mount';
 import { installDebugApi, type DebugHost, type StartOpts } from './debugApi';
@@ -598,6 +600,8 @@ export function createApp(screen: HTMLCanvasElement) {
       equipment: EQUIPMENT,
       ...(mods.length ? { mods } : {}),
       ...(o.daily ? { daily: o.daily } : {}),
+      // The demo keeps the town at dusk (plan D10).
+      ...(DEMO && !ride ? { time: 'dusk' as const } : {}),
       ...(o.time ? { time: o.time } : {}),
     });
     views.setLook(lookFor(mods), shift.time);
@@ -678,6 +682,8 @@ export function createApp(screen: HTMLCanvasElement) {
     endSting(lastGain, rec.grades.includes('F'));
     lastTomorrow = coop.shift ? undefined : tomorrowLines(save.career.xp, CASE_INCIDENTS);
     showShiftReport(shift, shiftHandlers, lastGain, lastDaily, lastTomorrow);
+    if (DEMO && !shift.opts.tutorial && save.career.shifts >= DEMO_SHIFTS)
+      showDemoEnd(FULL_COUNTS.calls, FULL_COUNTS.cases);
     if (betaAllowed && settings.shareNumbers) addQuestions('shift', save.career.shifts, beta.track);
   }
   let lastTomorrow: string[] | undefined;

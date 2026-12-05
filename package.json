@@ -12,6 +12,7 @@
   "scripts": {
     "dev": "npm run dev -w @ci/client",
     "build": "npm run build -w @ci/client",
+    "build:demo": "npm run build:demo -w @ci/client",
     "preview": "npm run preview -w @ci/client",
     "test": "vitest run",
     "test:e2e": "npm run test:e2e -w @ci/client",
