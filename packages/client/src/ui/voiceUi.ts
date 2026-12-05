@@ -24,7 +24,10 @@ export function teammateRows(
     const name = document.createElement('span');
     name.className = 'mateName';
     name.textContent = `${p.name}${p.id === hostId ? ' (host)' : ''}${p.id === me ? ' (you)' : ''}`;
-    li.append(name);
+    const ping = document.createElement('span');
+    ping.className = 'matePing';
+    ping.dataset.ping = p.id;
+    li.append(name, ping);
     if (p.id === me) return li;
     const vol = document.createElement('input');
     vol.type = 'range';
@@ -55,6 +58,23 @@ export function teammateRows(
     li.append(vol, b);
     return li;
   });
+}
+
+/** A ping in words for the lobby: the number and how it will feel. */
+export function pingWord(ms: number | undefined): { text: string; grade: 'good' | 'ok' | 'bad' | '' } {
+  if (ms === undefined) return { text: '', grade: '' };
+  const grade = ms < 110 ? 'good' : ms < 200 ? 'ok' : 'bad';
+  return { text: `${Math.round(ms)} ms${grade === 'bad' ? ' (laggy)' : ''}`, grade };
+}
+
+/** Fills each row's ping (rows from `teammateRows`) without rebuilding them, so sliders keep working. */
+export function updatePings(root: ParentNode, pingOf: (id: string) => number | undefined): void {
+  for (const el of root.querySelectorAll<HTMLElement>('.matePing')) {
+    const w = pingWord(pingOf(el.dataset.ping ?? ''));
+    el.textContent = w.text;
+    el.dataset.grade = w.grade;
+    el.title = w.text ? 'Round trip to the co-op server' : '';
+  }
 }
 
 /**

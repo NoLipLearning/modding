@@ -38,6 +38,9 @@ export function bindCoopOnline(
   let state: ServerState = 'checking';
   let timer: ReturnType<typeof setTimeout> | null = null;
   let run = 0;
+  /** When this wake-up started, for the seconds counter; and the timer that ticks it. */
+  let wakeAt = 0;
+  let tick: ReturnType<typeof setInterval> | null = null;
 
   const draw = () => {
     el.hidden = false;
@@ -48,7 +51,7 @@ export function bindCoopOnline(
     text.className = 'txt';
     const lines: Record<ServerState, string> = {
       checking: 'Looking for the co-op server…',
-      waking: 'Waking the co-op server up. This can take about a minute.',
+      waking: `Waking the co-op server up (${Math.round((Date.now() - wakeAt) / 1000)} s). It naps when nobody plays and usually needs under a minute.`,
       ready: 'Co-op server online. Host a room and send your friends the invite link.',
       missing: ONLINE_GAME
         ? 'Co-op isn’t available on this page. Play co-op on the online game:'
@@ -91,6 +94,7 @@ export function bindCoopOnline(
     if (timer) clearTimeout(timer);
     const mine = ++run;
     let n = 0;
+    wakeAt = Date.now();
     state = 'checking';
     draw();
     const step = async () => {
@@ -100,6 +104,11 @@ export function bindCoopOnline(
       if (ok) state = 'ready';
       else if (n >= tries) state = 'missing';
       else state = 'waking';
+      if (state === 'waking' && !tick) tick = setInterval(() => state === 'waking' && draw(), 1000);
+      if (state !== 'waking' && tick) {
+        clearInterval(tick);
+        tick = null;
+      }
       draw();
       if (state === 'waking') timer = setTimeout(() => void step(), every);
     };

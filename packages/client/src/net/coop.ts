@@ -113,6 +113,8 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
   let code = '';
   let you = '';
   let players: RoomPlayer[] = [];
+  /** Each player's own ping average, as the server last passed it on (by id). */
+  const mates = new Map<string, number>();
   let mission: MissionPick | null = null;
   let world: World | null = null;
   /** On a co-op Patrol Shift: the shift (and `world` is whichever world it is in). */
@@ -158,7 +160,10 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
     ws = sock;
     sock.onopen = () => {
       for (const m of outbox.splice(0)) sock.send(JSON.stringify(m));
-      pingTimer = setInterval(() => send({ t: 'ping', at: performance.now() }), 2000);
+      pingTimer = setInterval(() => {
+        const s = lag.summary().ping;
+        send({ t: 'ping', at: performance.now(), ...(s.samples ? { ms: s.avg } : {}) });
+      }, 2000);
     };
     sock.onmessage = (ev) => {
       try {
@@ -274,6 +279,7 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
         return;
       case 'pong':
         lag.pong(performance.now() - m.at, m.load);
+        if (m.mates) for (const x of m.mates) mates.set(x.id, x.ms);
         return;
       case 'watch':
         hooks.onWatch?.(m.state);
@@ -316,6 +322,11 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
     },
     get pingMs() {
       return lag.last;
+    },
+    /** A player's ping to the server in ms (yours is measured here), or undefined before one arrives. */
+    pingOf(id: string): number | undefined {
+      if (id === you && lag.last) return Math.round(lag.summary().ping.avg);
+      return mates.get(id);
     },
     /** Ping, server load and resyncs for the lag readout. */
     get lag() {

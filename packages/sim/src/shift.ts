@@ -305,7 +305,7 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   if (quip) say(shift, 'partner', quip);
   const c = pendingCall(shift);
   // Idle chatter: only in a quiet stretch, never close to a call coming out or on top of a line.
-  const chat = banterLine(shift.seed, shift.t, DT, shift.time);
+  const chat = banterLine(shift.seed, shift.t, DT, shift.time, shift.patrol.officers.length);
   if (
     chat &&
     !tutorial &&

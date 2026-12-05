@@ -672,6 +672,8 @@ export function createApp(screen: HTMLCanvasElement) {
     lastWorld = world;
     lastShift = null;
     lastReview = computeReview(toRecording(world));
+    // Co-op: whose personnel file this review lands in (friendly fire goes to the shooter's).
+    if (world.officers.length > 1) lastReview.you = world.officers.indexOf(world.officer);
     if (world.incident.tutorial) {
       // The ride-along is practice: it doesn't count toward the career or best grades.
       markRideAlong();
