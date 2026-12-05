@@ -54,6 +54,7 @@ import { loadSettings, saveSettings, type Settings } from './settings';
 import { desktop, firstAppRun } from './desktop';
 import { isCommunity } from '@ci/shared';
 import { createBeta, NOTICE_KEY, quitWhere, SEND_EVERY } from './beta';
+import { bindWelcome } from './ui/welcome';
 import { addQuestions } from './ui/questions';
 import { fillCredits } from './ui/credits';
 import { bindCommunity } from './ui/community';
@@ -430,6 +431,8 @@ export function createApp(screen: HTMLCanvasElement) {
     /* no storage */
   }
   document.getElementById('betaNoticeOk')?.addEventListener('click', noticeDone);
+  // Getting in (plan B4): beta stamp, what's new for returning players, browser warnings.
+  bindWelcome({ build: BUILD_ID, returning: save.career.calls + save.career.shifts > 0 });
   // The desktop app's first launch offers to bring a browser career over (plan D3).
   const bring = document.getElementById('bringSave');
   if (bring && firstAppRun) bring.hidden = false;
