@@ -11,7 +11,13 @@ import numpy as np
 import soundfile as sf
 from kokoro import KPipeline
 
-# One Kokoro voice per speaker, chosen for the role.
+# One Kokoro voice per speaker, chosen for the role. A voice can also be a blend of several, written
+# "am_michael:0.6,am_onyx:0.4" (the weights mix the voices' styles; they should add up to 1).
+# The officer candidates for plan S3 (samples in /mnt/project-files/plans/voices/):
+#   A tired and dry:        "am_michael:0.6,am_onyx:0.4"  speed 0.9
+#   B eager rookie:         "am_puck:0.6,am_liam:0.4"     speed 1.08
+#   C local-radio smooth:   "am_eric:0.5,am_adam:0.5"     speed 0.97
+# Once Eric picks one, put it on "officer" below and run `bash tools/make-voices.sh --again`.
 VOICES = {
     "officer": "am_michael",  # calm, firm
     "dispatch": "af_sarah",  # flat, professional
@@ -26,8 +32,21 @@ FALLBACK_VOICE = "am_adam"
 RATE = 24000
 
 
+def style(pipe: KPipeline, spec: str):
+    """A plain voice name, or a weighted blend of voices ("a:0.6,b:0.4") as one style."""
+    if ":" not in spec:
+        return spec
+    mix = None
+    for part in spec.split(","):
+        name, weight = part.split(":")
+        v = pipe.load_single_voice(name.strip()) * float(weight)
+        mix = v if mix is None else mix + v
+    return mix
+
+
 def main() -> None:
     pipe = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")
+    styles: dict = {}
     made = 0
     for raw in sys.stdin:
         raw = raw.rstrip("\n")
@@ -38,9 +57,13 @@ def main() -> None:
         if voice is None:
             voice = FALLBACK_VOICE
             print(f"note: no voice set for speaker '{who}', using {voice}", file=sys.stderr)
+        if voice not in styles:
+            styles[voice] = style(pipe, voice)
         parts = [
             np.asarray(audio)
-            for _, _, audio in pipe(text, voice=voice, speed=SPEEDS.get(who, 1.0))
+            for _, _, audio in pipe(
+                text, voice=styles[voice], speed=SPEEDS.get(who, 1.0)
+            )
             if audio is not None
         ]
         if not parts:
