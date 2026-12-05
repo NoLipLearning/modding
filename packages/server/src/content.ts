@@ -14,11 +14,11 @@ import {
 export const CONTENT_DIR = join(dirname(fileURLToPath(import.meta.url)), '../../../content');
 
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, 'utf8'));
-const folder = (name: string) =>
-  readdirSync(join(CONTENT_DIR, name))
+const folder = (dir: string, name: string) =>
+  readdirSync(join(dir, name))
     .filter((f) => f.endsWith('.json'))
     .sort()
-    .map((f) => readJson(join(CONTENT_DIR, name, f)));
+    .map((f) => readJson(join(dir, name, f)));
 
 export type Content = {
   catalog: Catalog;
@@ -26,11 +26,14 @@ export type Content = {
   ragdolls: Record<'realistic' | 'floppy' | 'ridiculous', RagdollStyle>;
 };
 
-/** Every level and incident, checked the same way the browser checks them. */
-export function loadContent(): Content {
+/**
+ * Every level and incident, checked the same way the browser checks them. `dir` is the content
+ * folder; the desktop app passes its own copy (plan D5).
+ */
+export function loadContent(dir: string = CONTENT_DIR): Content {
   return {
-    catalog: buildCatalog(folder('levels'), folder('incidents')),
-    equipment: EquipmentSchema.parse(readJson(join(CONTENT_DIR, 'equipment/default.json'))),
-    ragdolls: RagdollStylesSchema.parse(readJson(join(CONTENT_DIR, 'physics/ragdoll.json'))),
+    catalog: buildCatalog(folder(dir, 'levels'), folder(dir, 'incidents')),
+    equipment: EquipmentSchema.parse(readJson(join(dir, 'equipment/default.json'))),
+    ragdolls: RagdollStylesSchema.parse(readJson(join(dir, 'physics/ragdoll.json'))),
   };
 }
