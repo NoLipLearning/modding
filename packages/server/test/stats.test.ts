@@ -50,7 +50,11 @@ describe('beta numbers (B1, B2)', () => {
     const now = () => Date.UTC(2026, 11, 6, 12);
     const a = createStats(issueStore(gh), now, () => undefined);
     await a.ready();
-    a.add(parseStats('{"id":"player0001","events":[{"type":"session"},{"type":"laugh","answer":"yes"},{"type":"fun","score":7}]}')!);
+    a.add(
+      parseStats(
+        '{"id":"player0001","events":[{"type":"session"},{"type":"laugh","answer":"yes"},{"type":"fun","score":7}]}',
+      )!,
+    );
     a.add(parseStats('{"id":"player0002","events":[{"type":"session"}]}')!);
     await a.flush();
     expect([...gh.issues.values()][0]!.title).toBe(STATS_TITLE);

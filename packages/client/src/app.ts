@@ -51,6 +51,7 @@ import { bindDailyPanel, bindMutators, hideShiftCard, showShiftCard } from './ui
 import { todayUtc } from './daily';
 import { lookFor } from './render/style';
 import { loadSettings, saveSettings, type Settings } from './settings';
+import { createBeta, NOTICE_KEY, quitWhere, SEND_EVERY } from './beta';
 import { mountEditor } from './editor/mount';
 import { installDebugApi, type DebugHost, type StartOpts } from './debugApi';
 import { assetStatus } from './render/assets';
@@ -390,6 +391,39 @@ export function createApp(screen: HTMLCanvasElement) {
   };
   if (isHostedGame() && !new URLSearchParams(location.search).has('test'))
     installCrashReporter(reportContext);
+  // Anonymous beta numbers (plan B2): off in test runs unless a test asks (?beta=1), and whenever the
+  // player turns "Share anonymous numbers" off.
+  const params = new URLSearchParams(location.search);
+  const betaAllowed = !params.has('test') || params.has('beta');
+  const beta = createBeta({ enabled: () => betaAllowed && settings.shareNumbers });
+  beta.track({ type: 'session' });
+  setInterval(() => beta.flush(), SEND_EVERY * 1000);
+  addEventListener('pagehide', () =>
+    beta.close(quitWhere(mode, !!play.shift, !!play.shift?.opts.tutorial, !!play.shift?.call)),
+  );
+  const notice = document.getElementById('betaNotice');
+  const noticeDone = () => {
+    try {
+      localStorage.setItem(NOTICE_KEY, '1');
+    } catch {
+      /* private window: shown again next time */
+    }
+    if (notice) notice.hidden = true;
+  };
+  try {
+    if (notice && betaAllowed && settings.shareNumbers && !localStorage.getItem(NOTICE_KEY))
+      notice.hidden = false;
+  } catch {
+    /* no storage */
+  }
+  document.getElementById('betaNoticeOk')?.addEventListener('click', noticeDone);
+  document.getElementById('betaNoticeOff')?.addEventListener('click', () => {
+    settings.shareNumbers = false;
+    saveSettings(settings);
+    const off = document.getElementById('shareNumbersOff') as HTMLInputElement | null;
+    if (off) off.checked = true;
+    noticeDone();
+  });
   /** Test only: seeds handed out in order to runs started without one (the first-hour run replays). */
   const pinnedSeeds: number[] = [];
   const withSeed = (o: StartOpts): StartOpts => ({
@@ -470,6 +504,7 @@ export function createApp(screen: HTMLCanvasElement) {
     o = withSeed(o);
     lastRun = o;
     if (o.shift || o.daily || o.rideAlong) return startShift(o);
+    beta.track({ type: 'start', what: o.mission && incidentById(o.mission).case ? 'case' : 'quick' });
     const driverMode = o.driverMode ?? settings.driver;
     let { incident, level } = mission();
     if (o.mission) {
@@ -537,6 +572,7 @@ export function createApp(screen: HTMLCanvasElement) {
     }
     lastRun = { ...withSeed({ ...o, ...(seed !== undefined ? { seed } : {}) }), shift: o.shift ?? {}, mods };
     // A new player's first shift is short and starts with an easy call; never on the Daily.
+    beta.track({ type: 'start', what: o.rideAlong ? 'ride' : o.daily ? 'daily' : 'shift' });
     const firstShift = !o.daily && !o.rideAlong && (o.firstShift ?? isFirstShift(save));
     const ride = o.rideAlong ? incidentById(RIDE_ALONG_ID) : undefined;
     const shift = createShift(level, {
@@ -620,6 +656,8 @@ export function createApp(screen: HTMLCanvasElement) {
       total: save.career.xp,
     };
     const rec = save.shifts[0]!;
+    for (const grade of rec.grades) beta.track({ type: 'callDone', grade });
+    beta.track({ type: 'shiftDone', n: Math.min(99, save.career.shifts) });
     lastDaily = run
       ? {
           rec: { date: run.date, mods: shift.opts.mods ?? [], grades: rec.grades, score: rec.score },
@@ -714,6 +752,7 @@ export function createApp(screen: HTMLCanvasElement) {
       newBest: rec.newBest,
     };
     lastGain = rec.gain ?? undefined;
+    beta.track({ type: 'callDone', grade: lastReview.grade });
     endSting(
       lastGain,
       lastReview.grade === 'F' || lastReview.officerDown,

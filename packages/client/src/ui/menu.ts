@@ -463,7 +463,10 @@ export function bindMenu(
   const bodies = $<HTMLSelectElement>('bodiesSel');
   const faceBlur = document.querySelectorAll<HTMLInputElement>('input[name=faceBlur]');
   const bodyHints = document.querySelectorAll<HTMLInputElement>('input[name=bodyHints]');
-  const bindOnOff = (name: string, key: 'hints' | 'useOutlines' | 'waypoints' | 'voiceCommands') =>
+  const bindOnOff = (
+    name: string,
+    key: 'hints' | 'useOutlines' | 'waypoints' | 'voiceCommands' | 'shareNumbers',
+  ) =>
     document.querySelectorAll<HTMLInputElement>(`input[name=${name}]`).forEach((r) => {
       r.checked = (r.value === 'on') === settings[key];
       r.addEventListener('change', () => {
@@ -475,6 +478,7 @@ export function bindMenu(
   bindOnOff('useOutlines', 'useOutlines');
   bindOnOff('waypoints', 'waypoints');
   bindOnOff('voiceCommands', 'voiceCommands');
+  bindOnOff('shareNumbers', 'shareNumbers');
   gore.forEach((r) => {
     r.checked = r.value === settings.gore;
     r.addEventListener('change', () => {

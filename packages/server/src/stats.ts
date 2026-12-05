@@ -57,7 +57,9 @@ export type StatsStore = {
 };
 
 /** Cleans one batch: `{ id, events: [{ type, ...one field }] }`. Null when it isn't one. */
-export function parseStats(raw: string): { id: string; events: { type: StatEvent; v?: string | number }[] } | null {
+export function parseStats(
+  raw: string,
+): { id: string; events: { type: StatEvent; v?: string | number }[] } | null {
   let o: unknown;
   try {
     o = JSON.parse(raw);
@@ -82,7 +84,8 @@ export function parseStats(raw: string): { id: string; events: { type: StatEvent
       const n = Number(v);
       if (Number.isInteger(n) && n >= 1 && n <= (field === 'score' ? 10 : 99))
         events.push({ type: type as StatEvent, v: n });
-    } else if (typeof v === 'string' && WORDS[field]!.includes(v)) events.push({ type: type as StatEvent, v });
+    } else if (typeof v === 'string' && WORDS[field]!.includes(v))
+      events.push({ type: type as StatEvent, v });
   }
   return { id: b.id, events };
 }
@@ -159,14 +162,12 @@ function merge(a: Totals, b: Totals): Totals {
 }
 
 /** The totals kept as a JSON block in one GitHub issue's body (made on the first save). */
-export function issueStore(
-  gh: {
-    findOpen(text: string): Promise<number | null>;
-    createIssue(title: string, body: string, labels: string[]): Promise<number>;
-    readBody(issue: number): Promise<string>;
-    editBody(issue: number, body: string): Promise<void>;
-  },
-): StatsStore {
+export function issueStore(gh: {
+  findOpen(text: string): Promise<number | null>;
+  createIssue(title: string, body: string, labels: string[]): Promise<number>;
+  readBody(issue: number): Promise<string>;
+  editBody(issue: number, body: string): Promise<void>;
+}): StatsStore {
   let issue: number | null = null;
   const body = (t: Totals) =>
     `The game server keeps the anonymous beta numbers here so they survive a restart. Eric's page shows them at \`/numbers\`.\n\n\`\`\`json\n${JSON.stringify(t)}\n\`\`\`\n`;
@@ -190,7 +191,9 @@ export function statsRoute(stats: ReturnType<typeof createStats>) {
     if (!req.url?.startsWith('/stats')) return false;
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type' };
     if (req.method !== 'POST') {
-      res.writeHead(req.method === 'OPTIONS' ? 204 : 405, { ...cors, 'access-control-allow-methods': 'POST' }).end();
+      res
+        .writeHead(req.method === 'OPTIONS' ? 204 : 405, { ...cors, 'access-control-allow-methods': 'POST' })
+        .end();
       return true;
     }
     let size = 0;
