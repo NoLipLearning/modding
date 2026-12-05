@@ -3,6 +3,7 @@
  *   npm run voices            list the lines in content/voices/lines.json and content/voices/LINES.md
  *   npm run voices -- --index write packages/client/public/voice/index.json from the clips on disk
  *   npm run voices -- --check the release check: list lines with no clip, fail if there are any
+ *   npm run voices -- --part 0/4 ... --part 3/4, then --merge 4: the same listing split over four runs
  *
  * Clips live in packages/client/public/voice/:
  *   ai/<voice>/<key>.mp3     made by the AI voice program (tools/make-voices.sh)
@@ -13,7 +14,7 @@
  * script), and by playing every call many times with a bot that gives random orders and listening
  * to what gets said (that catches replies written inside the game's code).
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildCatalog, lineKey, VOICE_IDS, type Incident, type VoiceId } from '../packages/shared/src/index';
 import {
@@ -69,6 +70,13 @@ const strings = (v: unknown): string[] =>
       : v && typeof v === 'object'
         ? Object.values(v).flatMap(strings)
         : [];
+
+/** `--part i/n`: this run plays only every n-th call and shift (so n runs can share the machine). */
+const partArg = /^(\d+)\/(\d+)$/.exec(process.argv[process.argv.indexOf('--part') + 1] ?? '');
+const PART = partArg ? { i: Number(partArg[1]), n: Number(partArg[2]) } : { i: 0, n: 1 };
+let job = 0;
+/** True for the jobs this part plays (every job when the run is not split). */
+const mine = () => job++ % PART.n === PART.i;
 
 function listLines(): void {
   // The game's own loader: it fills in the calls that are built on top of another call.
@@ -142,7 +150,8 @@ function listLines(): void {
   };
   for (const inc of incidents) {
     const level = levels.get(inc.level);
-    if (!level) continue;
+    if (!level || !mine()) continue;
+    if (PART.n > 1) console.error(`part ${PART.i}: ${inc.id}`);
     for (const driverMode of ['comply', 'fight', 'flee', 'asHappened'] as const)
       for (let seed = 1; seed <= 6; seed++) {
         const w = createWorld(level, inc, { seed, driverMode, twists: seed % 2 ? 'random' : 'none' });
@@ -174,25 +183,27 @@ function listLines(): void {
   for (const t of [FLAT_RADIO, FIXED_RADIO]) add('dispatch', t);
   const map = levels.get('neighborhood');
   if (map) {
+    const callable = incidents.filter((i) => i.site);
     // The pursuit: the request for spikes, the units calling the chase, and how it ended.
     for (const t of [SPIKE_DONE, SPIKE_MISSED, SPIKE_UNANSWERED]) add('dispatch', t);
     for (const point of spikePoints(map))
       for (let seed = 1; seed <= 8; seed++) {
+        if (!mine()) continue;
         add(
           'dispatch',
           SPIKE_REQUEST.replace('{name}', 'Unit 12')
             .replace('{what}', runnerFor(seed).what)
             .replace('{where}', point.name),
         );
-        const w = createShift(map, { seed, incidents: [] }).patrol;
+        const w = createShift(map, { seed, incidents: callable }).patrol;
         w.cars = w.cars.filter((c) => !c.ai);
         startPursuit(w, { point: point.id, seed });
         for (let tick = 0; tick < 30 * 120 && w.pursuit?.phase !== 'over'; tick++)
           stepAll(w, [emptyInput(w)]);
         for (const e of w.events) if (e.type === 'radio' && e.from) add('civilian', e.text);
       }
-    const callable = incidents.filter((i) => i.site);
     for (let seed = 1; seed <= 4; seed++) {
+      if (!mine()) continue;
       const shift = createShift(map, { seed, incidents: callable, length: 900 });
       for (let tick = 0; tick < 30 * 900 && !shift.ended; tick++) {
         const inp = emptyInput(shift.patrol);
@@ -204,10 +215,29 @@ function listLines(): void {
     }
   }
 
-  const list = [...lines.values()].sort(
-    (a, b) => a.voice.localeCompare(b.voice) || a.key.localeCompare(b.key),
-  );
   mkdirSync('content/voices', { recursive: true });
+  if (PART.n > 1) {
+    // A split run writes its share; `--merge n` puts the shares together into lines.json.
+    writeFileSync(`content/voices/lines.part-${PART.i}.json`, JSON.stringify([...lines.values()]));
+    console.log(`part ${PART.i}/${PART.n}: ${lines.size} lines → content/voices/lines.part-${PART.i}.json`);
+    return;
+  }
+  writeLines([...lines.values()]);
+}
+
+/** Puts the shares of a split run together (`--merge n`). */
+function mergeParts(n: number): void {
+  const all = new Map<string, Line>();
+  for (let i = 0; i < n; i++) {
+    const f = `content/voices/lines.part-${i}.json`;
+    for (const l of JSON.parse(readFileSync(f, 'utf8')) as Line[]) all.set(`${l.voice}/${l.key}`, l);
+    unlinkSync(f);
+  }
+  writeLines([...all.values()]);
+}
+
+function writeLines(lines: Line[]): void {
+  const list = [...lines].sort((a, b) => a.voice.localeCompare(b.voice) || a.key.localeCompare(b.key));
   writeFileSync('content/voices/lines.json', `${JSON.stringify(list, null, 1)}\n`);
   const md = [
     '# Voice lines',
@@ -282,5 +312,7 @@ function checkClips(): void {
 }
 
 if (process.argv.includes('--index')) writeIndex();
+else if (process.argv.includes('--merge'))
+  mergeParts(Number(process.argv[process.argv.indexOf('--merge') + 1]));
 else if (process.argv.includes('--check')) checkClips();
 else listLines();
