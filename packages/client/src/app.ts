@@ -90,7 +90,7 @@ import type { HandLook } from './render/handSculpt';
 import { setSleeveColor } from './render/weaponModels';
 import { setRankNow, uniformOf, wearable } from './cosmetics';
 import { caseEnding, endingsText, headlineFor, isFinished, rankIndex, stampCase, xpProgress } from '@ci/sim';
-import { pickBestMoment } from '@ci/director';
+import { pickBestMoment, pickMoments, type Moment } from '@ci/director';
 import { presetKey, QUALITY, type QualityPreset } from './quality';
 import { sculptStats, setSculptQuality } from './render/sculpt';
 import { stopSpeech } from './audio/speech';
@@ -751,6 +751,8 @@ export function createApp(screen: HTMLCanvasElement) {
     },
     menu: toMenu,
     share: () => void shareClip(),
+    moments: () => (lastWorld && !lastShift ? pickMoments(toRecording(lastWorld)) : []),
+    clipMoment: (m: Moment) => void shareClip({ start: m.start, end: m.end }),
     copyHeadline: () => {
       if (lastReview) void copyText(headlineText(lastReview));
     },

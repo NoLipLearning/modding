@@ -1,5 +1,5 @@
 import { headlineFor, personnelEntries, type Review } from '@ci/sim';
-import { clockStr } from '@ci/director';
+import { clockStr, type Moment } from '@ci/director';
 import { el } from './dom';
 import { newsCard } from './news';
 import { xpBlock, type XpShown } from './xp';
@@ -16,6 +16,10 @@ export type ReviewHandlers = {
   share(): void;
   /** Copies the news headline as text. */
   copyHeadline(): void;
+  /** The call's best moments for the cards (plan V2), best first; missing or empty: no cards. */
+  moments?: () => readonly Moment[];
+  /** Clips one moment card's stretch of the call. */
+  clipMoment?: (m: Moment) => void;
 };
 /** How this run compares with the saved best for the call. */
 export type BestNote = { prev: { grade: string; score: number } | null; newBest: boolean };
@@ -270,6 +274,7 @@ export function showReview(
     fmt.dataset.format = next;
   });
   shareRow.append(share, fmt, copy);
+  const momentEls = momentCards(h);
   const note = el(
     'p',
     'note',
@@ -278,6 +283,7 @@ export function showReview(
   inner.append(
     newsCard(headlineFor(r)),
     shareRow,
+    ...momentEls,
     outcome,
     stats,
     ...caseEl,
@@ -293,6 +299,31 @@ export function showReview(
   root.hidden = false;
   watch.focus({ preventScroll: true });
 }
+
+/** "Best moments": a card per moment with its own Clip it button (plan V2). */
+function momentCards(h: ReviewHandlers): HTMLElement[] {
+  const ms = h.moments?.() ?? [];
+  if (!ms.length || !h.clipMoment) return [];
+  const box = el('div', 'moments');
+  box.id = 'bestMoments';
+  box.append(el('h2', '', ms.length > 1 ? 'Best moments' : 'Best moment'));
+  const row = el('div', 'momentRow');
+  ms.forEach((m, i) => {
+    const card = el('div', 'momentCard');
+    card.dataset.start = String(m.start);
+    card.append(el('span', 'momentLabel', m.label), el('span', 'momentTime', mmss(m.peak)));
+    const b = el('button', 'btn2 small', 'Clip it');
+    b.id = `clipMoment${i}`;
+    b.title = `Make a short clip of this moment (${mmss(m.start)} to ${mmss(m.end)})`;
+    b.addEventListener('click', () => h.clipMoment!(m));
+    card.append(b);
+    row.append(card);
+  });
+  box.append(row);
+  return [box];
+}
+
+const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
 export function hideReview(): void {
   document.getElementById('review')!.hidden = true;
