@@ -135,13 +135,13 @@ test('ten calls in a row: the scene does not grow and little is left on the grap
   expect(ten.objects, `objects: ${one.objects} after one call, ${ten.objects} after ten`).toBeLessThanOrEqual(
     one.objects * 1.2,
   );
-  // What sits on the graphics card. Geometry now stays level (within a few percent; it grew by
-  // about 600 a call before this step). Pictures still creep up by about a dozen a call (it was
-  // 44), so the plan's "within 20 percent" is met for geometry and not yet for pictures. Until the
-  // rest is found, this holds the line at what was measured, with some room.
-  const perCall = (k: 'geometries' | 'textures') => (ten[k] - one[k]) / 9;
-  expect(perCall('geometries'), 'geometries kept per call').toBeLessThanOrEqual(100);
-  expect(perCall('textures'), 'pictures kept per call').toBeLessThanOrEqual(20);
+  // What sits on the graphics card. The town is sent to the card as it is first looked at, so the
+  // count after one call depends on how much of it that call happened to show (568 to 2,078 in
+  // three runs). After ten calls it settles at about 2,100 shapes and 260 pictures in every run.
+  // Before this step each call left about 600 shapes and 44 pictures behind, which made about
+  // 6,000 and 450 by the tenth call; these limits sit between the two.
+  expect(ten.geometries, 'shapes on the graphics card after ten calls').toBeLessThanOrEqual(3000);
+  expect(ten.textures, 'pictures on the graphics card after ten calls').toBeLessThanOrEqual(350);
   if (one.heap) expect(ten.heap, 'script heap').toBeLessThanOrEqual(one.heap * 1.2 + 20_000_000);
   expect(errors).toEqual([]);
 });
