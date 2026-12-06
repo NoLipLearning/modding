@@ -1,5 +1,6 @@
 import { wrapAngle, type Condition, type Vec3 } from '@ci/shared';
 import { createRng } from './rng';
+import { nearestDoor } from './doors';
 import { findPath, walkable } from './nav';
 import { mainSuspect } from './suspects';
 import { carPoint, DOORS, reachableSeat, seatOf } from './vehicle';
@@ -155,7 +156,10 @@ export function rookieBot(seed: number, persona: Persona = PERSONAS.rookie): Roo
     lastPos = { x: o.pos.x, z: o.pos.z };
     stall = moved < 0.01 ? stall + DT : Math.max(0, stall - DT * 0.5);
     // (Not beside the car: there the handle is the car door, and it would just get back in.)
-    if (stall > 1.2 && !reachableSeat(w)) press(w, input);
+    // Only a shut door: pressing beside one already open (snagged on its frame) would shut it again,
+    // and the rookie then stood at the 3B back door for a minute opening and shutting it.
+    const di = nearestDoor(w);
+    if (stall > 1.2 && !reachableSeat(w) && di >= 0 && !w.doors[di]!.open) press(w, input);
     // Something not on the map (a car) in the way: step back and sideways round it.
     if (stall > 2.5) {
       const side = Math.floor(stall / 3) % 2 ? 1 : -1;
