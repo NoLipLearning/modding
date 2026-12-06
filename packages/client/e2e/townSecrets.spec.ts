@@ -30,12 +30,28 @@ test('pressing use on the porta-potty finds the "Occupied" secret', async ({ pag
   await page.evaluate(() => {
     const ci = window.__ci;
     ci.start({ shift: { length: 600 }, seed: 11, driverMode: 'comply' });
-    // Just north of the Millbrook Park porta-potty (-24.4, 37.1), facing it (yaw 0 looks toward -z).
-    const o = ci.world().officer;
-    o.pos.x = -24.4;
-    o.pos.z = 37.5;
-    ci.input({ yaw: 0, interact: true });
   });
+  // Just north of the Millbrook Park porta-potty (-24.4, 37.1), facing it (yaw 0 looks toward -z).
+  // Placed again on every try: on a slow machine the first frames after start could still move
+  // the officer, and a press that lands then finds nothing (this was flaky about half the time).
+  await expect
+    .poll(
+      async () => {
+        await page.evaluate(() => {
+          const ci = window.__ci;
+          const o = ci.world().officer;
+          o.pos.x = -24.4;
+          o.pos.z = 37.5;
+          ci.input({ yaw: 0, interact: false });
+        });
+        await page.waitForTimeout(150);
+        await page.evaluate(() => window.__ci.input({ yaw: 0, interact: true }));
+        await page.waitForTimeout(400);
+        return page.locator('#secretToast').count();
+      },
+      { timeout: 60_000 },
+    )
+    .toBeGreaterThan(0);
   await expect(page.locator('#secretToast')).toContainText('Occupied');
   await page.evaluate(() => window.__ci.input({}));
   expect(await page.evaluate(() => localStorage.getItem('ci-save-v3') ?? '')).toContain('occupied');
