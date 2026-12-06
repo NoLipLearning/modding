@@ -69,7 +69,12 @@ test('the Talk sub-wheel opens from the top wheel and asks a question', async ({
 test('tapping T gives the smart default, and the hint bar shows cues', async ({ page, errors }) => {
   await openGame(page);
   await standingDriver(page);
-  await page.keyboard.press('KeyT');
+  // Down and up in one task: a real tap. A separate keyboard.press on a ~3 fps test machine can
+  // reach the page with the key-up stamped 350 ms+ after the key-down, which is a real firm hold.
+  await page.evaluate(() => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyT', key: 't' }));
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyT', key: 't' }));
+  });
   await expect
     .poll(
       () =>
@@ -180,7 +185,12 @@ test('holding T a moment longer says the default firmly', async ({ page, errors 
 test('a quick tap is never firm', async ({ page, errors }) => {
   await openGame(page);
   await standingDriver(page);
-  await page.keyboard.press('KeyT');
+  // Down and up in one task: a real tap. A separate keyboard.press on a ~3 fps test machine can
+  // reach the page with the key-up stamped 350 ms+ after the key-down, which is a real firm hold.
+  await page.evaluate(() => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyT', key: 't' }));
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyT', key: 't' }));
+  });
   await expect
     .poll(
       () =>
