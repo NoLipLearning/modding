@@ -314,13 +314,15 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   const quip = tutorial ? null : partnerQuip(shift.opts.mods, shift.seed, shift.t, DT, 55);
   if (quip) say(shift, 'partner', quip);
   const c = pendingCall(shift);
+  // In the last stretch no call comes out, so an overdue nextCallAt must not hold the radio silent.
+  const noMoreCalls = shift.t >= shift.length - LAST_CALL_BEFORE_END;
   // Idle chatter: only in a quiet stretch, never close to a call coming out or on top of a line.
   const chat = banterLine(shift.seed, shift.t, DT, shift.time, shift.patrol.officers.length);
   if (
     chat &&
     !tutorial &&
     !c &&
-    shift.nextCallAt - shift.t > 8 &&
+    (noMoreCalls || shift.nextCallAt - shift.t > 8) &&
     shift.t - (shift.radio.at(-1)?.t ?? -99) > 8
   )
     say(shift, 'dispatch', chat);
@@ -328,7 +330,7 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   else if (
     !tutorial &&
     c?.state !== 'offered' &&
-    (c?.state === 'enRoute' || shift.nextCallAt - shift.t > 6) &&
+    (c?.state === 'enRoute' || noMoreCalls || shift.nextCallAt - shift.t > 6) &&
     shift.t - (shift.radio.at(-1)?.t ?? 0) > FILL_AFTER
   )
     say(shift, 'dispatch', fillLine(shift.seed, (shift.fills = (shift.fills ?? 0) + 1) - 1));

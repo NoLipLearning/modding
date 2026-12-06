@@ -32,4 +32,14 @@ describe('a laugh in every shift', () => {
     expect(longest).toBeLessThan(45);
     expect(s.fills ?? 0).toBeGreaterThan(2);
   });
+
+  test('the last minute and a half of a shift, when no call comes out, is not silent', () => {
+    const hood = CATALOG.levels.neighborhood!;
+    const s = createShift(hood, { seed: 4, incidents: incs.filter((i) => i.site), length: 300 });
+    for (let i = 0; i < 30 * 298 && s.t < 298; i++) stepShift(s, [emptyInput(shiftWorld(s))]);
+    const ts = [200, ...s.radio.map((l) => l.t).filter((t) => t >= 200), s.t];
+    let longest = 0;
+    for (let i = 1; i < ts.length; i++) longest = Math.max(longest, ts[i]! - ts[i - 1]!);
+    expect(longest).toBeLessThan(45);
+  });
 });
