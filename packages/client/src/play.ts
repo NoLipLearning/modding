@@ -33,7 +33,7 @@ import { createGore } from './render/gore';
 import { createChestCues } from './chestCues';
 import { toolSounds } from './audio/toolSounds';
 import { createTaserScene } from './taserScene';
-import { toolClearance } from './render/handClearance';
+import { beamClearance, toolClearance } from './render/handClearance';
 import { createSprayMist, mistFromEvent } from './render/sprayMist';
 import { createInput, type InputPrefs } from './input';
 import { resolveKeys } from './keys';
@@ -877,6 +877,7 @@ export function createPlay(d: PlayDeps) {
           pitch: w.officer.pitch,
           speed: Math.hypot(w.officer.vel.x, w.officer.vel.z),
           wall: own.alive && own.weapon ? toolClearance(w, cam.position, cam.quaternion) : Infinity,
+          beam: own.alive && own.fl ? beamClearance(w, cam.position, cam.quaternion) : Infinity,
           fx: d.settings.camFx,
         });
         chest.sprayState(w.officer.pepper);
