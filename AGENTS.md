@@ -21,7 +21,10 @@ friend plays 3 shifts without help, laughs every shift, and wants to play again 
 4. Content: both breadth and depth, including a call generator that assembles truly different scenarios.
 5. Friends beta (bug button, quit stats), then ship as a desktop app with our own officer voice.
 
-Each stage ends with Eric scoring it 1 to 10; below 7 gets fixed first. Ask Eric which stage is current.
+Each stage ends with Eric scoring it 1 to 10; below 7 gets fixed first.
+
+**Feature freeze (Eric, Dec 7 2026):** no new features. Only finish, fix and polish what exists, until
+the friends finish line above is met. If an idea is new, write it down as a note; don't build it.
 
 ## Eric's standing rules (do not undo these)
 
@@ -31,8 +34,7 @@ Each stage ends with Eric scoring it 1 to 10; below 7 gets fixed first. Ask Eric
 - **Live AI suspects** (speech-to-text plus an AI model in character) are shelved. Don't build them.
 - **Controller/gamepad support** is not needed. Don't build it.
 - It stays a **web app** for now. An Electron desktop wrapper comes later, with no rewrites.
-- The current officer voice is licensed for non-commercial use only. It must be replaced with our own
-  voice before the game is sold.
+- The officer voice is Kokoro (Apache-2.0, fine to sell). Don't bring back the old non-commercial voice.
 - Art direction: smooth bodies (no visible cubes) where bullets tear chunks out; a mix of smooth detail,
   low-poly facets and comic/cel outlines. Fun and stylized, but never copy another game's art.
 - Don't recreate any existing game's characters, levels, art or music.
@@ -73,6 +75,9 @@ npm test             # unit tests (vitest)
 npm run test:e2e     # browser tests (Playwright, builds the game first)
 ```
 
+Keep testing quick: lint, typecheck and unit tests on every change. Long browser runs (e2e, chaos,
+first hour) are slow in the cloud; run them on Eric's Mac with `bash tools/mac-playtest.sh`.
+
 Add `?test=1` to the page address to expose the `window.__ci` test hook. Add tests for what you change.
 GitHub Actions minutes have run out, so these checks are run locally; say in the PR which ones you ran
 and the result. If you cannot run e2e, say so plainly.
@@ -89,3 +94,19 @@ and the result. If you cannot run e2e, say so plainly.
 - Don't add large binary files or new paid services without asking.
 - Don't change these rules or delete other people's work to make your change fit.
 - In the PR description: what you changed, why, how you tested it, and anything unfinished.
+
+## Plan check (every PR)
+
+If the task came with a plan, copy every plan item into the PR as a checklist and tick each one only
+when it is really in the code. Say plainly which items were left out and why. AI coders sometimes
+drop part of a feature silently; this step catches it.
+
+## Hard-won lessons
+
+- Browser tests can reuse a leftover preview or co-op server and test old code. Kill leftovers first
+  (`pkill -f vite; pkill -f "@ci/server"`).
+- The cloud browser runs about 8x slower and can run out of memory on long sessions. Use the Mac.
+- Voices are made on Eric's Mac (`npm run voices`); don't try to generate them in the cloud.
+- Give the coder a working example to copy (an existing call, car or NPC) when asking for a new one.
+- Keep plans short (5 steps or fewer per PR). Big plans sprawl and burn usage.
+- Use few AI agents and run them one at a time; each one spends the same usage pool.
