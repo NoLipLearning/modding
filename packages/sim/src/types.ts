@@ -685,4 +685,12 @@ export type World = {
 };
 
 /** `peek`: cracked open a hand's width. `locked` until kicked. `fast`: swinging from a kick. */
-export type DoorState = { open: boolean; angle: number; peek: boolean; locked: boolean; fast: boolean };
+export type DoorState = {
+  open: boolean;
+  angle: number;
+  peek: boolean;
+  locked: boolean;
+  fast: boolean;
+  /** -1 when an officer opened it and it swings the other way from the level's `openAngle` (away from them). */
+  dir?: -1;
+};

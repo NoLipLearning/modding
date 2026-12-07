@@ -1,5 +1,5 @@
 import type { Level, Vec3 } from '@ci/shared';
-import { DT, type World } from './types';
+import { DT, type DoorState, type World } from './types';
 
 type DoorDef = NonNullable<Level['doors']>[number];
 
@@ -85,6 +85,25 @@ const doorEvent = (world: World, i: number, how?: 'peek' | 'kick') => {
   });
 };
 
+/**
+ * Doors swing away from whoever opens them (plan W12), so walking through never means backing up
+ * round the panel. Only a closed door picks its way; a gate keeps the way it was built.
+ */
+function swingAway(world: World, i: number): void {
+  const def = world.level.doors![i]!;
+  const st = world.doors[i]!;
+  if (def.kind === 'gate' || st.angle !== 0) return;
+  const o = world.officer;
+  // A positive angle moves the panel toward -(sin rotY, cos rotY) from its closed line.
+  const side = -(o.pos.x - def.hinge.x) * Math.sin(def.rotY) - (o.pos.z - def.hinge.z) * Math.cos(def.rotY);
+  const toward = Math.sign(side) === Math.sign(def.openAngle);
+  if (toward) st.dir = -1;
+  else delete st.dir;
+}
+
+/** The angle a door swings to when open, the way it was opened. */
+const openTo = (def: DoorDef, st: DoorState): number => (st.dir ? -def.openAngle : def.openAngle);
+
 /** X on a door: open or close it. A locked door stays shut and says so. */
 export function toggleDoor(world: World, i: number): void {
   const st = world.doors[i]!;
@@ -93,6 +112,7 @@ export function toggleDoor(world: World, i: number): void {
     return;
   }
   // A cracked door opens the rest of the way; otherwise X flips it.
+  if (!st.open && !st.peek) swingAway(world, i);
   st.open = st.peek ? true : !st.open;
   st.peek = false;
   doorEvent(world, i);
@@ -107,6 +127,7 @@ export function peekDoor(world: World, i: number): void {
     world.events.push({ t: world.t, type: 'doorLocked', id: def.id });
     return;
   }
+  if (!st.peek) swingAway(world, i);
   st.peek = !st.peek;
   doorEvent(world, i, 'peek');
 }
@@ -137,6 +158,7 @@ export function kickDoor(world: World, i: number): boolean {
   const o = world.officer;
   if (def.kind === 'gate' || st.open || world.t < o.kickReadyAt) return false;
   o.kickReadyAt = world.t + KICK_COOLDOWN;
+  swingAway(world, i);
   st.locked = false;
   st.peek = false;
   st.open = true;
@@ -158,7 +180,8 @@ export function kickableDoor(world: World): number {
 export function updateDoors(world: World): void {
   (world.level.doors ?? []).forEach((def, i) => {
     const st = world.doors[i]!;
-    const target = st.open ? def.openAngle : st.peek ? Math.sign(def.openAngle) * PEEK_ANGLE : 0;
+    const to = openTo(def, st);
+    const target = st.open ? to : st.peek ? Math.sign(to) * PEEK_ANGLE : 0;
     const d = target - st.angle;
     const rate = SWING * (st.fast ? KICK_SWING : 1);
     st.angle += Math.sign(d) * Math.min(Math.abs(d), rate * DT);
