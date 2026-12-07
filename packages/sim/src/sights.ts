@@ -92,6 +92,122 @@ export const SIGHTS: readonly Sight[] = [
       ['officer', 'I am writing it down.'],
     ],
   },
+  {
+    id: 'jaywalker',
+    notice:
+      'A pedestrian is crossing against the light, very slowly, while making eye contact with your unit.',
+    label: 'JAYWALKING',
+    name: 'Jaywalker',
+    pose: 'staring',
+    lines: [
+      ['officer', "Sir, that's a red light."],
+      ['local', "I know. I wanted to see if you'd do anything. You're doing something. Good for you."],
+    ],
+  },
+  {
+    id: 'street-preacher',
+    notice: 'A man on a crate is preaching to an empty bus stop. It is going well, by his standards.',
+    label: 'PREACHING',
+    name: 'Street preacher',
+    pose: 'staring',
+    lines: [
+      ['officer', 'Who are we saving today?'],
+      ['local', "The bus stop, officer. And you, if there's time. There isn't, really."],
+      ['dispatch', 'Logged. Unit, do not get saved on the clock.'],
+    ],
+  },
+  {
+    id: 'selfie-crime',
+    notice: 'Someone is taking selfies with your parked patrol car. Lots of them.',
+    label: 'SELFIES',
+    name: 'Influencer',
+    pose: 'looking',
+    lines: [
+      ['officer', 'Can I help you?'],
+      ['local', "Can you look like you're arresting me? Just for the grid. Tense, but warm."],
+    ],
+  },
+  {
+    id: 'ticket-fan',
+    notice: 'A man is applauding every car that gets a parking ticket.',
+    label: 'CLAPPING',
+    name: 'Parking fan',
+    pose: 'waiting',
+    lines: [
+      ['officer', 'Sir, why are you clapping?'],
+      ['local', "Justice, officer. Small justice. It's the only kind I get."],
+    ],
+  },
+  {
+    id: 'costume-mascot',
+    notice: 'A person in a giant hot-dog costume is standing completely still on the corner.',
+    label: 'HOT DOG',
+    name: 'Hot dog',
+    pose: 'staring',
+    lines: [
+      ['officer', 'Everything okay in there?'],
+      ['local', "I'm on break. I can't take the head off on break. It's in the contract."],
+      ['dispatch', 'Unit, the hot dog is licensed. Move along.'],
+    ],
+  },
+  {
+    id: 'lost-wallet',
+    notice: 'A pedestrian is searching the gutter with a phone torch, muttering.',
+    label: 'SEARCHING',
+    name: 'Pedestrian',
+    pose: 'looking',
+    lines: [
+      ['officer', 'Lose something?'],
+      ['local', 'My wallet. Also my keys. Also, honestly, the thread of my life. Mostly the wallet.'],
+      ['officer', "I'll keep an eye out."],
+    ],
+  },
+  {
+    id: 'drone-guy',
+    notice: 'A man is flying a drone very low over the street, at about head height.',
+    label: 'DRONE',
+    name: 'Drone pilot',
+    pose: 'looking',
+    lines: [
+      ['officer', 'Bring it down, please.'],
+      ['local', 'It is down. This is as high as it goes. It was very cheap.'],
+    ],
+  },
+  {
+    id: 'mime',
+    notice: 'A mime is pretending to be trapped in a box on the pavement. He looks genuinely stuck.',
+    label: 'MIME',
+    name: 'Mime',
+    pose: 'waiting',
+    lines: [
+      ['officer', 'Do you need help getting out?'],
+      ['local', '...'],
+      ['officer', "He's fine. He's nodding. I think he's fine."],
+      ['dispatch', 'Unit, a mime cannot give consent verbally. Use your judgement.'],
+    ],
+  },
+  {
+    id: 'doorbell',
+    notice: 'Someone is ringing every doorbell on the block and running away. He is fifty.',
+    label: 'DOORBELLS',
+    name: 'Prankster',
+    pose: 'staring',
+    lines: [
+      ['officer', 'Sir. Ding-dong ditch? Really?'],
+      ['local', 'My therapist said find something that brings me joy. This brings me joy.'],
+    ],
+  },
+  {
+    id: 'sign-spinner',
+    notice: 'A sign spinner is advertising Gary Pruitt, Attorney at Law, directly at your car.',
+    label: 'SIGN',
+    name: 'Sign spinner',
+    pose: 'waiting',
+    lines: [
+      ['officer', "You know I'm the police, right?"],
+      ['local', "That's why I'm spinning at you. You're the target market's favourite thing."],
+    ],
+  },
 ];
 
 /** Seconds a sight lasts before the person walks on. */
