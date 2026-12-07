@@ -42,8 +42,8 @@ export const NIGHT_SKY: SkyColors = {
 
 /** About 2 p.m.: a clear blue sky, white clouds, a pale haze at the horizon and the sun. */
 export const DAY_SKY: SkyColors = {
-  zenith: 0x3d7cc9,
-  horizon: 0xc4dbea,
+  zenith: 0x2d72d2,
+  horizon: 0xb4d6f0,
   glow: 0x000000,
   ridge: 0x5e7a72,
   moon: 0xfff6e0,

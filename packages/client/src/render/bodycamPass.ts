@@ -10,7 +10,7 @@ const QUAD_VS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.x
 
 /** Chest-camera look: fisheye, chromatic edges, bloom, laggy exposure, compression smear, grain, vignette. */
 const POST_FS = /* glsl */ `
-uniform sampler2D tScene,tDepth;uniform vec2 uRes,uTexel;uniform float uNear,uFar,uOutline;uniform vec3 uOutlineCol;uniform float uTime,uExposure,uDistort,uBlock,uRoll,uDamage,uGrain,uFlash,uRecon,uFade,uBloom,uBloomCut;
+uniform sampler2D tScene,tDepth;uniform vec2 uRes,uTexel;uniform float uNear,uFar,uOutline;uniform vec3 uOutlineCol;uniform float uTime,uExposure,uDistort,uBlock,uRoll,uDamage,uGrain,uFlash,uRecon,uFade,uBloom,uBloomCut,uMip,uSat;
 varying vec2 vUv;
 ${LENS_GLSL}
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -37,12 +37,13 @@ void main(){
   float k=uDistort;
   vec2 uG=barrel(uv,k);
   vec3 c=vec3(S(barrel(uv,k*1.035)).r,S(uG).g,S(barrel(uv,k*.965)).b);
-  vec3 b1=texture2D(tScene,uG,3.5).rgb;vec3 b2=texture2D(tScene,uG,5.5).rgb;float l1=dot(b1,vec3(.299,.587,.114)),l2=dot(b2,vec3(.299,.587,.114));vec3 bl=b1*(max(l1-.5-uBloomCut,0.)/max(l1,1e-3))*.4+b2*(max(l2-.32-uBloomCut,0.)/max(l2,1e-3))*.55;
+  /* Glow around bright things: two blurred copies of the scene (uMip keeps their size the same at any scene resolution). */
+  vec3 b1=texture2D(tScene,uG,3.2+uMip).rgb;vec3 b2=texture2D(tScene,uG,4.8+uMip).rgb;float l1=dot(b1,vec3(.299,.587,.114)),l2=dot(b2,vec3(.299,.587,.114));vec3 bl=b1*(max(l1-.5-uBloomCut,0.)/max(l1,1e-3))*.3+b2*(max(l2-.4-uBloomCut,0.)/max(l2,1e-3))*.32;
   c+=bl*uBloom;
   c*=uExposure*(1.+uFlash*2.5);
   c=aces(c);
   float l=dot(c,vec3(.2126,.7152,.0722));
-  c=mix(vec3(l),c,mix(.8,.3,uRecon));
+  c=mix(vec3(l),c,mix(uSat,.3,uRecon));
   c*=mix(vec3(.97,1.02,.99),vec3(.78,.9,1.12),uRecon);
   c=pow(c,vec3(1./2.2));
   c=(c-.5)*1.08+.5;
@@ -123,6 +124,8 @@ export function createBodycamPass(
       uFade: { value: 0 },
       uBloom: { value: 1 },
       uBloomCut: { value: 0 },
+      uMip: { value: 0 },
+      uSat: { value: 0.86 },
       uDrops: { value: Array.from({ length: LENS_DROPS }, () => new THREE.Vector4(0, 0, 0, -1)) },
     },
     vertexShader: QUAD_VS,
@@ -180,6 +183,8 @@ export function createBodycamPass(
       const time = renderTime();
       u.uGrain!.value = p.recon ? 0.03 : time === 'day' ? 0.03 : time === 'dusk' ? 0.045 : 0.055;
       u.uBloomCut!.value = time === 'day' ? 0.45 : time === 'dusk' ? 0.15 : 0;
+      // Colour: a cheap sensor washes out in the dark and holds its colour in sunlight.
+      u.uSat!.value = time === 'day' ? 0.97 : time === 'dusk' ? 0.92 : 0.86;
       u.uFade!.value = p.fade;
       u.uBloom!.value = bloom ? 1 : 0;
       (u.uDrops!.value as THREE.Vector4[]).forEach((v, i) =>
@@ -191,6 +196,7 @@ export function createBodycamPass(
       u.uNear!.value = near;
       u.uFar!.value = far;
       (u.uTexel!.value as THREE.Vector2).set(1 / width, 1 / height);
+      u.uMip!.value = Math.log2(height / h);
     },
     resetExposure() {
       generation++;
