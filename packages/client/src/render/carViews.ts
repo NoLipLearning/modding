@@ -12,6 +12,7 @@ type Live = {
   red?: THREE.PointLight;
   blue?: THREE.PointLight;
   head?: THREE.SpotLight;
+  cabin?: THREE.PointLight;
 };
 
 /**
@@ -25,7 +26,12 @@ export function createCarViews(scene: THREE.Scene) {
   scene.add(root);
   let live: Live[] = [];
 
-  type Rig = { red: THREE.PointLight; blue: THREE.PointLight; head: THREE.SpotLight };
+  type Rig = {
+    red: THREE.PointLight;
+    blue: THREE.PointLight;
+    head: THREE.SpotLight;
+    cabin: THREE.PointLight;
+  };
   const lightRig = (): Rig => {
     const red = new THREE.PointLight(0xff2014, 0, 15, 2);
     red.position.set(0.3, 1.9, -0.2);
@@ -34,7 +40,11 @@ export function createCarViews(scene: THREE.Scene) {
     const head = new THREE.SpotLight(0xfff4e0, 0, 40, 0.5, 0.6, 2);
     head.position.set(0, 0.8, 2.2);
     head.target.position.set(0, 0, 14);
-    return { red, blue, head };
+    // A dim warm dome light, on only while you sit inside: without it the cabin is lit by the night
+    // sky alone and the white door frames turn purple.
+    const cabin = new THREE.PointLight(0xffdfb4, 0, 2.6, 2);
+    cabin.position.set(0, 1.32, 0.15);
+    return { red, blue, head, cabin };
   };
   /**
    * Light bars for every police car a call can have (yours and Unit 14's), in the scene from the
@@ -43,8 +53,8 @@ export function createCarViews(scene: THREE.Scene) {
    */
   const spare: Rig[] = [];
   const park = (r: Rig) => {
-    r.red.intensity = r.blue.intensity = r.head.intensity = 0;
-    root.add(r.red, r.blue, r.head, r.head.target);
+    r.red.intensity = r.blue.intensity = r.head.intensity = r.cabin.intensity = 0;
+    root.add(r.red, r.blue, r.head, r.head.target, r.cabin);
     spare.push(r);
   };
   for (let i = 0; i < POLICE_CARS; i++) park(lightRig());
@@ -52,7 +62,8 @@ export function createCarViews(scene: THREE.Scene) {
     root.remove(l.view.group);
     // Free what the car held on the graphics card (plan W15): cars are rebuilt for every call.
     l.view.group.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
-    if (l.red && l.blue && l.head) park({ red: l.red, blue: l.blue, head: l.head });
+    if (l.red && l.blue && l.head && l.cabin)
+      park({ red: l.red, blue: l.blue, head: l.head, cabin: l.cabin });
   };
 
   const keyOf = (c: Car) =>
@@ -84,14 +95,14 @@ export function createCarViews(scene: THREE.Scene) {
     const rig = spare.pop();
     if (!rig) return { key, view };
     rig.head.intensity = 120;
-    view.group.add(rig.red, rig.blue, rig.head, rig.head.target);
-    const { red, blue, head } = rig;
-    return { key, view, red, blue, head };
+    view.group.add(rig.red, rig.blue, rig.head, rig.head.target, rig.cabin);
+    const { red, blue, head, cabin } = rig;
+    return { key, view, red, blue, head, cabin };
   }
 
   return {
     /** Places the cars from a frame and runs their light bars at time `t`. */
-    apply(cars: readonly Car[] | undefined, t: number): void {
+    apply(cars: readonly Car[] | undefined, t: number, eye?: { x: number; z: number }): void {
       const list = cars ?? [];
       while (live.length > list.length) drop(live.pop()!);
       list.forEach((c, i) => {
@@ -125,8 +136,13 @@ export function createCarViews(scene: THREE.Scene) {
         }
         const r = c.lights && ph < 0.5 && on ? 1 : 0;
         const b = c.lights && ph >= 0.5 && on ? 1 : 0;
-        if (l.red) l.red.intensity = r * 80;
-        if (l.blue) l.blue.intensity = b * 95;
+        // Seen from the driver's seat the bar is on the roof above you: it tints the cabin, it
+        // doesn't flood it.
+        const inside = !!eye && Math.hypot(eye.x - c.pos.x, eye.z - c.pos.z) < 1.3;
+        const k = inside ? 0.2 : 1;
+        if (l.red) l.red.intensity = r * 80 * k;
+        if (l.blue) l.blue.intensity = b * 95 * k;
+        if (l.cabin) l.cabin.intensity = inside ? 1.3 : 0;
         if (l.view.lightMats && c.ambulance) {
           // Red and white, out of step with the police bars.
           const fast = Math.sin(t * 31) > 0;
