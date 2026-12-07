@@ -3,7 +3,10 @@
     {
       "id": "delivery",
       "name": "Delivery Driver",
-      "odds": { "calm": 0.6, "film": 0.4 },
+      "odds": {
+        "calm": 0.6,
+        "film": 0.4
+      },
       "asHappened": "calm",
       "chance": 0.06,
       "gag": "A food delivery driver walks into the scene looking for an address.",
@@ -18,7 +21,10 @@
     {
       "id": "podcaster",
       "name": "Podcaster",
-      "odds": { "film": 0.8, "refuse": 0.2 },
+      "odds": {
+        "film": 0.8,
+        "refuse": 0.2
+      },
       "asHappened": "film",
       "chance": 0.06,
       "gag": "A true crime podcaster starts narrating the call into a microphone.",
@@ -33,7 +39,10 @@
     {
       "id": "appMom",
       "name": "Neighborhood App Mom",
-      "odds": { "film": 0.6, "refuse": 0.4 },
+      "odds": {
+        "film": 0.6,
+        "refuse": 0.4
+      },
       "asHappened": "film",
       "chance": 0.06,
       "gag": "A neighbor shows up to post the call on the neighborhood app.",
@@ -48,7 +57,10 @@
     {
       "id": "sovereign",
       "name": "Sovereign Bystander",
-      "odds": { "refuse": 0.8, "film": 0.2 },
+      "odds": {
+        "refuse": 0.8,
+        "film": 0.2
+      },
       "asHappened": "refuse",
       "chance": 0.05,
       "gag": "A bystander announces he does not consent to the sidewalk.",
@@ -63,7 +75,10 @@
     {
       "id": "detector",
       "name": "Metal Detector Guy",
-      "odds": { "calm": 0.7, "freeze": 0.3 },
+      "odds": {
+        "calm": 0.7,
+        "freeze": 0.3
+      },
       "asHappened": "calm",
       "chance": 0.05,
       "gag": "A man with a metal detector sweeps right through the scene.",
@@ -78,7 +93,10 @@
     {
       "id": "candidate",
       "name": "Council Candidate",
-      "odds": { "refuse": 0.5, "calm": 0.5 },
+      "odds": {
+        "refuse": 0.5,
+        "calm": 0.5
+      },
       "asHappened": "calm",
       "chance": 0.05,
       "gag": "A city council candidate turns up to shake hands at the scene.",
@@ -93,7 +111,10 @@
     {
       "id": "tourist",
       "name": "Tourist",
-      "odds": { "freeze": 0.4, "film": 0.6 },
+      "odds": {
+        "freeze": 0.4,
+        "film": 0.6
+      },
       "asHappened": "film",
       "chance": 0.05,
       "gag": "A lost tourist asks for directions in the middle of the call.",
@@ -103,6 +124,168 @@
         "Which way to the waterfront? There is a waterfront? No?",
         "In my country, the police also do this. Similar, but with hats.",
         "Is this a tour? Do I pay at the end?"
+      ]
+    },
+    {
+      "id": "hoaPresident",
+      "name": "HOA President",
+      "odds": {
+        "refuse": 0.6,
+        "film": 0.4
+      },
+      "asHappened": "refuse",
+      "chance": 0.05,
+      "gag": "The HOA president arrives to cite the crime scene for its colors.",
+      "say": [
+        "This tape is yellow. Our approved palette is 'Eggshell' and 'Quiet Eggshell'.",
+        "Your cruiser has been parked here four minutes. That's a violation of bylaw nine.",
+        "I'm not a cop. I'm something worse. I'm volunteer leadership.",
+        "I'll need that shooting in writing, thirty days before it happens.",
+        "Is that a lawn flamingo? Never mind. Carry on. No, wait. Citation."
+      ]
+    },
+    {
+      "id": "cryptoBro",
+      "name": "Crypto Bro",
+      "odds": {
+        "film": 0.7,
+        "calm": 0.3
+      },
+      "asHappened": "film",
+      "chance": 0.05,
+      "gag": "A man in a puffer vest tries to pitch everyone on his coin.",
+      "say": [
+        "Officer, quick question. Do you accept payment in Bonk?",
+        "I'm not broke, I'm early. There's a difference, legally.",
+        "This arrest would make an amazing NFT. Can I mint your face?",
+        "I lost my house keys and my seed phrase. Same night. Big night.",
+        "Diamond hands, officer. Don't cuff the diamond hands."
+      ]
+    },
+    {
+      "id": "conspiracyUncle",
+      "name": "Conspiracy Uncle",
+      "odds": {
+        "calm": 0.5,
+        "refuse": 0.5
+      },
+      "asHappened": "calm",
+      "chance": 0.05,
+      "gag": "An uncle in a lawn chair explains what is really going on.",
+      "say": [
+        "You know who else had a bodycam? Birds. Think about it.",
+        "The donut shop and the police station share a parking lot. Coincidence?",
+        "I'm not saying it's aliens. I'm saying Paid Leave PD has a lot of paid leave.",
+        "Do your own research. I did. It took nine minutes.",
+        "That's not a fire hydrant. That's a listening device for dogs."
+      ]
+    },
+    {
+      "id": "influencer",
+      "name": "Influencer",
+      "odds": {
+        "film": 0.9,
+        "refuse": 0.1
+      },
+      "asHappened": "film",
+      "chance": 0.06,
+      "gag": "An influencer turns the call into a live stream with a ring light.",
+      "say": [
+        "Hey besties, we're live at a crime! Drop a siren in the chat!",
+        "Officer, can you say 'like and subscribe' but, like, sternly?",
+        "This lighting is giving bodycam. I love that for us.",
+        "Chat says you should tase the guy. Chat is not a lawyer.",
+        "Use code COPCORE for ten percent off nothing. I'm still waiting on the sponsor."
+      ]
+    },
+    {
+      "id": "manager",
+      "name": "Wants The Manager",
+      "odds": {
+        "refuse": 0.7,
+        "film": 0.3
+      },
+      "asHappened": "refuse",
+      "chance": 0.06,
+      "gag": "A customer demands to speak to the police officer's manager.",
+      "say": [
+        "I'd like to speak to whoever is in charge of the police.",
+        "I was here first. Whatever this is, I'm next.",
+        "I've written a review of this crime. Two stars. The second one is for you.",
+        "My son-in-law is a deputy. In a different state. He'll hear about this.",
+        "I don't want a supervisor. I want a manager. There's a difference."
+      ]
+    },
+    {
+      "id": "stoner",
+      "name": "Very Calm Guy",
+      "odds": {
+        "calm": 0.9,
+        "freeze": 0.1
+      },
+      "asHappened": "calm",
+      "chance": 0.05,
+      "gag": "An extremely relaxed man wanders over to vibe with the situation.",
+      "say": [
+        "Whoa. Is this a crime? Or are we all just... doing crime, together, man?",
+        "Officer, your lights are so pretty. Can you leave them on?",
+        "I didn't see anything. I also don't see a lot, generally.",
+        "Is anyone gonna eat that donut? I'm asking for a witness.",
+        "Take your time, dude. I've got nowhere to be. Ever."
+      ]
+    },
+    {
+      "id": "gymGuy",
+      "name": "Gym Guy",
+      "odds": {
+        "calm": 0.5,
+        "film": 0.5
+      },
+      "asHappened": "calm",
+      "chance": 0.05,
+      "gag": "A man mid-workout offers to help restrain anyone, for the reps.",
+      "say": [
+        "Need a hand? I can hold him. I need the grip work anyway.",
+        "Bro, is it leg day for the suspect? Because he ran.",
+        "Is the jail far? I'm trying to hit my steps.",
+        "I don't fight. I just stand near fights. Looking big.",
+        "You should try creatine, officer. For the paperwork."
+      ]
+    },
+    {
+      "id": "nosyNeighbor",
+      "name": "Nosy Neighbor",
+      "odds": {
+        "film": 0.4,
+        "calm": 0.6
+      },
+      "asHappened": "calm",
+      "chance": 0.06,
+      "gag": "A neighbor in curlers leans in to collect gossip.",
+      "say": [
+        "What did he do? You can tell me. I'm basically a detective.",
+        "I knew it. I knew it the day they bought that boat.",
+        "I've been watching this house through a gap in my blinds since 2019.",
+        "Write down that I'm not surprised. Underline it.",
+        "Is it drugs? Please say it's drugs. I've told everyone it's drugs."
+      ]
+    },
+    {
+      "id": "unionRep",
+      "name": "Police Union Rep",
+      "odds": {
+        "calm": 0.6,
+        "refuse": 0.4
+      },
+      "asHappened": "calm",
+      "chance": 0.05,
+      "gag": "A Paid Leave PD union rep shows up to check on the officer's feelings.",
+      "say": [
+        "Officer, before you say anything, you're on paid leave. Preemptively.",
+        "Whatever happens next, the department found nothing wrong. We checked in advance.",
+        "Remember, you didn't shoot anyone. Your gun discharged. Emotionally.",
+        "I brought a cake. It's for your three weeks off.",
+        "Don't worry about the bodycam. It fell off. It always falls off."
       ]
     }
   ]
