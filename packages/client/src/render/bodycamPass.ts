@@ -3,6 +3,9 @@ import { renderTime } from './timeOfDay';
 import { OUTLINE_HEX } from './style';
 import { LENS_DROPS, LENS_GLSL } from './lensDrops';
 
+/** How strongly the chest camera's lens bends the picture (the video overlay bends its marks the same). */
+export const LENS_K = 0.34;
+
 const QUAD_VS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 
 /** Chest-camera look: fisheye, chromatic edges, bloom, laggy exposure, compression smear, grain, vignette. */
@@ -44,11 +47,11 @@ void main(){
   c=pow(c,vec3(1./2.2));
   c=(c-.5)*1.08+.5;
   c=mix(c,uOutlineCol,outline(uG)*uOutline);
-  float g=hash(vUv*uRes+fract(uTime*7.)*91.)-.5;
+  float g=hash(gl_FragCoord.xy+fract(uTime*7.)*91.)-.5;
   c+=g*uGrain*(1.15-l);
   c=floor(c*60.)/60.;
   vec2 q=vUv-.5;
-  float vig=smoothstep(.86,.22,length(q*vec2(1.1,1.)));
+  float vig=smoothstep(.95,.28,length(q*vec2(1.1,1.)));
   c*=mix(1.,vig,mix(.85,.25,uRecon));
   if(uG.x<0.||uG.x>1.||uG.y<0.||uG.y>1.)c=vec3(0.);
   float e=smoothstep(.2,.75,length(q));
@@ -110,7 +113,7 @@ export function createBodycamPass(
       uRes: { value: new THREE.Vector2(w, h) },
       uTime: { value: 0 },
       uExposure: { value: 1.6 },
-      uDistort: { value: 0.42 },
+      uDistort: { value: LENS_K },
       uBlock: { value: 0 },
       uRoll: { value: 0 },
       uDamage: { value: 0 },
@@ -172,10 +175,10 @@ export function createBodycamPass(
       u.uRoll!.value = p.recon ? 0 : p.rollShutter;
       u.uFlash!.value = p.flash;
       u.uRecon!.value = p.recon ? 1 : 0;
-      u.uDistort!.value = p.recon ? 0 : 0.42 * (p.fx ?? 1);
+      u.uDistort!.value = p.recon ? 0 : LENS_K * (p.fx ?? 1);
       // The grade is tuned for night; by day the sensor is less noisy and only real highlights bloom.
       const time = renderTime();
-      u.uGrain!.value = p.recon ? 0.03 : time === 'day' ? 0.05 : time === 'dusk' ? 0.07 : 0.09;
+      u.uGrain!.value = p.recon ? 0.03 : time === 'day' ? 0.03 : time === 'dusk' ? 0.045 : 0.055;
       u.uBloomCut!.value = time === 'day' ? 0.45 : time === 'dusk' ? 0.15 : 0;
       u.uFade!.value = p.fade;
       u.uBloom!.value = bloom ? 1 : 0;

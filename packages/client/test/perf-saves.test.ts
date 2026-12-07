@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { createPerfGovernor, createProbe, FRAME_BUDGET_MS, presetFromProbe } from '../src/perf';
-import { cleanCustom, presetKey, QUALITY } from '../src/quality';
+import { cleanCustom, drawScales, outputScale, presetKey, QUALITY } from '../src/quality';
 import { confirmWindowMs, CONFIRM_MS } from '../src/ui/saveTools';
 
 const feed = (g: ReturnType<typeof createPerfGovernor>, ms: number, seconds: number) => {
@@ -87,5 +87,25 @@ describe('confirm window', () => {
     expect(confirmWindowMs('')).toBe(CONFIRM_MS);
     expect(confirmWindowMs('?dev')).toBe(CONFIRM_MS);
     expect(confirmWindowMs('?test=1')).toBeGreaterThan(60_000);
+  });
+
+  test('the picture is sized to the screen, and browser tests stay at 720p', () => {
+    expect(outputScale(720, '')).toBe(1);
+    expect(outputScale(1080, '')).toBe(1.5);
+    expect(outputScale(1440, '')).toBe(2);
+    expect(outputScale(2160, '?test=1')).toBe(1);
+    expect(outputScale(720, '?test=1&out=1.5')).toBe(1.5);
+    expect(outputScale(720, '?out=7')).toBe(1);
+  });
+
+  test('low presets draw as before; high ones fill the canvas and smooth the edges', () => {
+    // Low and Medium: the scene below 720p, the bodycam picture at 720p, whatever the screen.
+    expect(drawScales(QUALITY.low.renderScale, 1.5)).toEqual({ post: 1, scene: 0.6 });
+    expect(drawScales(QUALITY.medium.renderScale, 2)).toEqual({ post: 1, scene: 0.85 });
+    // High on a 1080p screen: a 1080p picture from a scene drawn a little bigger.
+    expect(drawScales(QUALITY.high.renderScale, 1.5)).toEqual({ post: 1.5, scene: 1.8 });
+    // On a 720p screen the extra goes into smoothing, capped so it cannot run away.
+    expect(drawScales(QUALITY.ultra.renderScale, 1)).toEqual({ post: 1, scene: 1.5 });
+    expect(drawScales(QUALITY.ultra.renderScale, 1.5)).toEqual({ post: 1.5, scene: 2.25 });
   });
 });
