@@ -371,6 +371,11 @@ kbd {
   font-weight: 600;
   margin-top: 10px;
   font-family: var(--mono);
+  /* The big letter's tight line height would stack these lines on top of each other. */
+  line-height: 1.3;
+}
+.grade small.stamp {
+  margin-top: 14px;
 }
 .grade small.best {
   margin-top: 10px;
