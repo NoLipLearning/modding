@@ -116,6 +116,8 @@ export function buildPalette(
     [Slot.bone]: 0xe6dcc0,
     [Slot.boneDark]: 0xc0a890,
   };
+  // The face is a drawn picture now (`render/faceKit.ts`); the features sculpted in stay skin.
+  hex[Slot.pupil] = hex[Slot.brow] = hex[Slot.mouth] = c.skin;
   const col = new THREE.Color();
   for (let i = 0; i < SLOT_COUNT; i++) {
     capAlbedo(saturate(col.setHex(hex[i] ?? 0x777777)));

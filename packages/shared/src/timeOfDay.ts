@@ -51,9 +51,10 @@ export const CLOCK_HOURS: Record<TimeOfDay, number> = { day: 14, dusk: 19, night
 export const TOWN_ENVS: Record<Exclude<TimeOfDay, 'night'>, LevelEnv> = {
   day: {
     background: '#9fc2e0',
-    fog: { color: '#bcd2e2', density: 0.0055 },
-    hemi: { sky: '#cfe0f0', ground: '#5a5246', intensity: 2.1 },
-    moon: { color: '#fff1dc', intensity: 3.1, pos: { x: -40, y: 70, z: -25 } },
+    // A strong warm sun over a cooler, weaker sky light: shadows read clearly and lean blue.
+    fog: { color: '#b4d6f0', density: 0.004 },
+    hemi: { sky: '#b9d4f6', ground: '#62574a', intensity: 1.65 },
+    moon: { color: '#fff0d6', intensity: 3.7, pos: { x: -40, y: 70, z: -25 } },
   },
   dusk: {
     background: '#c27a62',

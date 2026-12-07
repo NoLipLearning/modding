@@ -56,7 +56,7 @@ export function lowRes(ctx: CanvasRenderingContext2D): void {
   lowCanvas ??= Object.assign(document.createElement('canvas'), { width: lw, height: lh });
   const lc = lowCanvas.getContext('2d');
   if (!lc) return;
-  lc.drawImage(ctx.canvas, 0, 0, W, H, 0, 0, lw, lh);
+  lc.drawImage(ctx.canvas, 0, 0, ctx.canvas.width, ctx.canvas.height, 0, 0, lw, lh);
   ctx.save();
   ctx.imageSmoothingEnabled = false;
   ctx.filter = 'grayscale(0.55) contrast(0.9)';

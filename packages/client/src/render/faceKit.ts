@@ -1,136 +1,318 @@
 import * as THREE from 'three';
+import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
 import type { Face } from '@ci/sim';
-import { std } from './materials';
+import { Slot } from './sculpt/palette';
+import { toonGradient } from './style';
 
 /**
- * Faces by mood (character plan C9). The sculpted head keeps its calm painted face; the other five
- * moods lay a few small shapes over it (brows, lids, a mouth, a sweat drop, a red nose), so nothing
- * on the head is rebuilt. Positions are in the neck pivot's space, rig units (see `sculpt/anatomy.ts`:
- * head centre y 0.183, eyes at x ±0.056 y 0.185 on a surface at z 0.125, brows at y 0.244 z 0.135, mouth at
- * y 0.071 z 0.146, nose tip y 0.123 z 0.2; measured by casting rays at the sculpted head).
+ * Faces by mood (character plan C9), drawn: each mood is one small flat picture (dot eyes, brows, a
+ * mouth, a few extras) wrapped onto the skin of the sculpted head, so it stays crisp at any distance
+ * where the head's own grid would smear it. Where a wound has torn the skin away the face goes with it.
+ * Picture positions are in the neck pivot's space, rig units (see `sculpt/anatomy.ts`: eyes at
+ * x ±0.057 y 0.186, brows near y 0.226, mouth at y 0.072, nose tip y 0.123).
  */
 export type FaceKit = {
   set(face: Face | undefined): void;
   setSkin(hex: number): void;
+  /** Re-wraps the face when the head was rebuilt or carved. Cheap when nothing changed. */
+  sync(): void;
   /** Every mesh, for hiding with the body. */
   meshes: THREE.Mesh[];
 };
 
-const EYE_X = 0.056;
-const EYE_Y = 0.185;
-const EYE_Z = 0.128;
-const BROW_Y = 0.246;
-const BROW_Z = 0.14;
-const MOUTH_Y = 0.071;
-const MOUTH_Z = 0.15;
+/** The head the face sits on, and the material slots of its vertices as they stand. */
+export type FaceHead = { mesh: THREE.Mesh; slots: Float32Array };
 
-const geos = new Map<string, THREE.BufferGeometry>();
-const box = (w: number, h: number, d: number) => {
-  const k = `${w}|${h}|${d}`;
-  let g = geos.get(k);
-  if (!g) geos.set(k, (g = new THREE.BoxGeometry(w, h, d)));
-  return g;
+const W = 320;
+const H = 384;
+/** The picture's size and centre on the head. */
+const SX = 0.2;
+const SY = 0.24;
+const CY = 0.16;
+const INK = '#17100d';
+const U = W / SX; // pixels per rig unit
+const px = (x: number) => (0.5 + x / SX) * W;
+const py = (y: number) => (0.5 - (y - CY) / SY) * H;
+const EYE_X = 0.057;
+const EYE_Y = 0.186;
+const BROW_Y = 0.226;
+const MOUTH_Y = 0.072;
+
+type Ctx = CanvasRenderingContext2D;
+const line = (g: Ctx, w: number, color = INK) => {
+  g.strokeStyle = color;
+  g.lineWidth = w * U;
 };
-const ball = (r: number) => {
-  const k = `s${r}`;
-  let g = geos.get(k);
-  if (!g) geos.set(k, (g = new THREE.SphereGeometry(r, 8, 6)));
-  return g;
-};
-const mats = new Map<number, THREE.Material>();
-const mat = (hex: number) => {
-  let m = mats.get(hex);
-  if (!m) mats.set(hex, (m = std(hex, 0.7, 0)));
+/** A dot eye with a glint. `open` below 1 squashes it. */
+function eye(g: Ctx, s: number, open = 1): void {
+  const ex = px(s * EYE_X);
+  const ey = py(EYE_Y);
+  g.fillStyle = INK;
+  g.beginPath();
+  g.ellipse(ex, ey, 0.0135 * U, 0.019 * U * open, 0, 0, 7);
+  g.fill();
+  g.fillStyle = '#fff';
+  g.beginPath();
+  g.arc(ex - 0.004 * U, ey - 0.007 * U * open, 0.0042 * U, 0, 7);
+  g.fill();
+}
+/** A brow: `tilt` > 0 lifts the inner end (worried), < 0 drops it (angry). */
+function brow(g: Ctx, s: number, tilt = 0, lift = 0, thick = 0.0085): void {
+  const by = py(BROW_Y + lift);
+  line(g, thick);
+  g.beginPath();
+  g.moveTo(px(s * 0.034), by + (0.002 - tilt) * U);
+  g.quadraticCurveTo(px(s * 0.058), by - 0.007 * U, px(s * 0.08), by + (0.002 + tilt) * U);
+  g.stroke();
+}
+/** A mouth line: `curve` > 0 smiles, < 0 frowns. */
+function mouth(g: Ctx, curve: number, half = 0.032, slant = 0): void {
+  const my = py(MOUTH_Y);
+  line(g, 0.0055);
+  g.beginPath();
+  g.moveTo(px(-half), my - (curve * 0.4 + slant) * U);
+  g.quadraticCurveTo(px(0), my + curve * U, px(half), my - (curve * 0.4 - slant) * U);
+  g.stroke();
+}
+
+function draw(g: Ctx, face: Face, skin: string, dark: boolean): void {
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  if (dark) {
+    // Ink alone sinks into dark skin: a pale edge under every stroke keeps the face readable.
+    g.shadowColor = 'rgba(255,214,180,0.5)';
+    g.shadowOffsetY = 0.0022 * U;
+  }
+  switch (face) {
+    case 'calm':
+      for (const s of [1, -1]) {
+        eye(g, s);
+        brow(g, s);
+      }
+      mouth(g, 0.011);
+      break;
+    case 'nervous':
+      for (const s of [1, -1]) {
+        eye(g, s, 0.85);
+        brow(g, s, 0.009, 0.006);
+      }
+      // a wobbly line of a mouth
+      line(g, 0.0055);
+      g.beginPath();
+      g.moveTo(px(-0.026), py(MOUTH_Y));
+      g.bezierCurveTo(
+        px(-0.012),
+        py(MOUTH_Y + 0.008),
+        px(0.012),
+        py(MOUTH_Y - 0.008),
+        px(0.026),
+        py(MOUTH_Y),
+      );
+      g.stroke();
+      // sweat on the brow
+      g.fillStyle = '#9ad8ff';
+      for (const [x, y, r] of [
+        [0.084, 0.236, 0.008],
+        [-0.088, 0.21, 0.006],
+      ] as const) {
+        g.beginPath();
+        g.moveTo(px(x), py(y + r * 2.2));
+        g.quadraticCurveTo(px(x + r * 1.5), py(y - r * 0.4), px(x), py(y - r));
+        g.quadraticCurveTo(px(x - r * 1.5), py(y - r * 0.4), px(x), py(y + r * 2.2));
+        g.fill();
+      }
+      break;
+    case 'drunk': {
+      // a red nose and warm cheeks, under everything else
+      for (const [x, y, r, a] of [
+        [0, 0.124, 0.036, 0.75],
+        [0.07, 0.125, 0.03, 0.4],
+        [-0.07, 0.125, 0.03, 0.4],
+      ] as const) {
+        const gr = g.createRadialGradient(px(x), py(y), 0, px(x), py(y), r * U);
+        gr.addColorStop(0, `rgba(214,58,58,${a})`);
+        gr.addColorStop(1, 'rgba(214,58,58,0)');
+        g.fillStyle = gr;
+        g.fillRect(0, 0, W, H);
+      }
+      for (const s of [1, -1]) {
+        eye(g, s);
+        // heavy lids: skin over the top half, with a lid line
+        g.fillStyle = skin;
+        g.fillRect(px(s * EYE_X) - 0.02 * U, py(EYE_Y) - 0.024 * U, 0.04 * U, 0.024 * U);
+        line(g, 0.005);
+        g.beginPath();
+        g.moveTo(px(s * EYE_X) - 0.017 * U, py(EYE_Y));
+        g.lineTo(px(s * EYE_X) + 0.017 * U, py(EYE_Y));
+        g.stroke();
+        brow(g, s, s * 0.004, s > 0 ? 0.006 : -0.002);
+      }
+      mouth(g, 0.012, 0.034, 0.006); // a crooked grin
+      break;
+    }
+    case 'hostile':
+      for (const s of [1, -1]) {
+        eye(g, s, 0.8);
+        brow(g, s, -0.012, -0.012, 0.012);
+      }
+      mouth(g, -0.01, 0.03);
+      break;
+    case 'pain':
+      for (const s of [1, -1]) {
+        // eyes screwed shut
+        line(g, 0.0065);
+        g.beginPath();
+        g.moveTo(px(s * (EYE_X + 0.015)), py(EYE_Y + 0.012));
+        g.lineTo(px(s * (EYE_X - 0.013)), py(EYE_Y));
+        g.lineTo(px(s * (EYE_X + 0.015)), py(EYE_Y - 0.012));
+        g.stroke();
+        brow(g, s, 0.012, 0.004, 0.011);
+      }
+      // gritted teeth
+      g.fillStyle = '#f1ece2';
+      line(g, 0.005);
+      g.beginPath();
+      g.roundRect(px(-0.03), py(MOUTH_Y + 0.012), 0.06 * U, 0.024 * U, 0.008 * U);
+      g.fill();
+      g.stroke();
+      line(g, 0.003);
+      g.beginPath();
+      g.moveTo(px(-0.03), py(MOUTH_Y));
+      g.lineTo(px(0.03), py(MOUTH_Y));
+      for (const x of [-0.015, 0, 0.015]) {
+        g.moveTo(px(x), py(MOUTH_Y + 0.012));
+        g.lineTo(px(x), py(MOUTH_Y - 0.012));
+      }
+      g.stroke();
+      break;
+    case 'out':
+      for (const s of [1, -1]) {
+        line(g, 0.0065);
+        g.beginPath();
+        for (const d of [1, -1]) {
+          g.moveTo(px(s * EYE_X - 0.013), py(EYE_Y + d * 0.013));
+          g.lineTo(px(s * EYE_X + 0.013), py(EYE_Y - d * 0.013));
+        }
+        g.stroke();
+        brow(g, s, 0.004, -0.004);
+      }
+      g.fillStyle = INK;
+      g.beginPath();
+      g.ellipse(px(0.003), py(MOUTH_Y), 0.012 * U, 0.01 * U, 0, 0, 7);
+      g.fill();
+      break;
+  }
+}
+
+const css = (hex: number) => `#${hex.toString(16).padStart(6, '0')}`;
+const mats = new Map<string, THREE.MeshToonMaterial>();
+/** One material per picture, shared by everyone wearing that face (the drunk face is per skin colour). */
+function faceMaterial(face: Face, skin: number): THREE.MeshToonMaterial {
+  const dark = new THREE.Color(skin).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3;
+  const key = face === 'drunk' ? `${face}|${skin}` : `${face}|${dark}`;
+  let m = mats.get(key);
+  if (m) return m;
+  let map: THREE.Texture | null = null;
+  const canvas = typeof document === 'undefined' ? null : document.createElement('canvas');
+  const g = canvas?.getContext('2d');
+  if (canvas && g) {
+    canvas.width = W;
+    canvas.height = H;
+    draw(g, face, css(skin), dark);
+    map = new THREE.CanvasTexture(canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 8;
+  }
+  m = new THREE.MeshToonMaterial({
+    map,
+    gradientMap: toonGradient(),
+    transparent: true,
+    opacity: map ? 1 : 0, // no canvas (unit tests): nothing to show
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -4,
+    polygonOffsetUnits: -4,
+  });
+  mats.set(key, m);
   return m;
-};
-const INK = 0x1a1210;
+}
 
-export function createFaceKit(neck: THREE.Object3D, skin: number): FaceKit {
-  const meshes: THREE.Mesh[] = [];
-  const lids: THREE.Mesh[] = [];
-  const groups = new Map<Exclude<Face, 'calm'>, THREE.Group>();
-  let shown: Exclude<Face, 'calm'> | undefined;
+/** Slots the face may be drawn on: bare skin and the features sculpted into it. */
+const FACE_SLOTS = new Set<number>([
+  Slot.skin,
+  Slot.eyeWhite,
+  Slot.iris,
+  Slot.pupil,
+  Slot.lid,
+  Slot.lip,
+  Slot.lipLine,
+  Slot.brow,
+  Slot.mouth,
+]);
+const wraps = new WeakMap<THREE.BufferAttribute | THREE.InterleavedBufferAttribute, THREE.BufferGeometry>();
+const IDENTITY = new THREE.Matrix4();
+const CENTRE = new THREE.Vector3(0, CY, 0.13);
+const SIZE = new THREE.Vector3(SX, SY, 0.17);
+const NO_TURN = new THREE.Euler();
+
+/** The patch of the head's skin the picture lands on (hair, hats and open wounds are left out). */
+function wrap(head: FaceHead): THREE.BufferGeometry {
+  const src = head.mesh.geometry;
+  const position = src.getAttribute('position');
+  const cached = wraps.get(position);
+  if (cached) return cached;
+  const index = src.getIndex()!;
+  const kept: number[] = [];
+  const skinAt = (v: number) => FACE_SLOTS.has(head.slots[v * 3]!);
+  for (let i = 0; i < index.count; i += 3) {
+    const a = index.getX(i);
+    const b = index.getX(i + 1);
+    const c = index.getX(i + 2);
+    // Front of the head only, and only skin.
+    if (position.getZ(a) < 0.04 || !skinAt(a) || !skinAt(b) || !skinAt(c)) continue;
+    kept.push(a, b, c);
+  }
+  const skin = new THREE.BufferGeometry();
+  skin.setAttribute('position', position);
+  skin.setAttribute('normal', src.getAttribute('normal'));
+  skin.setIndex(kept);
+  const probe = new THREE.Mesh(skin);
+  probe.matrixWorld.copy(IDENTITY); // the head sits unturned in the neck pivot: its space is the picture's
+  const geo = new DecalGeometry(probe, CENTRE, NO_TURN, SIZE);
+  wraps.set(position, geo);
+  return geo;
+}
+
+export function createFaceKit(head: () => FaceHead, skin: number): FaceKit {
+  let shown: Face = 'calm';
   let skinHex = skin;
-
-  const add = (
-    g: THREE.Group,
-    geo: THREE.BufferGeometry,
-    hex: number,
-    x: number,
-    y: number,
-    z: number,
-    rz = 0,
-  ) => {
-    const m = new THREE.Mesh(geo, mat(hex));
-    m.position.set(x, y, z);
-    m.rotation.z = rz;
-    m.castShadow = false;
-    g.add(m);
-    meshes.push(m);
-    return m;
+  let on: THREE.Mesh | null = null;
+  let geoOf: THREE.BufferGeometry | null = null;
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), faceMaterial(shown, skinHex));
+  mesh.castShadow = false;
+  mesh.receiveShadow = true;
+  const sync = () => {
+    const h = head();
+    if (h.mesh === on && h.mesh.geometry === geoOf) return;
+    if (h.mesh !== on) h.mesh.add(mesh);
+    on = h.mesh;
+    geoOf = h.mesh.geometry;
+    mesh.geometry = wrap(h);
   };
-  /** Brows: `tilt` > 0 lifts the inner ends (worried), < 0 drops them (angry). */
-  const brows = (g: THREE.Group, tilt: number, lift = 0, thick = 0.013) => {
-    for (const s of [1, -1])
-      add(g, box(0.05, thick, 0.012), INK, s * 0.047, BROW_Y + lift, BROW_Z, -s * tilt);
-  };
-  /** Lids over the eyes in skin colour: `k` 0.5 half shut, 1 shut. */
-  const lid = (g: THREE.Group, k: number) => {
-    for (const s of [1, -1]) {
-      const h = 0.05 * k;
-      lids.push(add(g, box(0.042, h, 0.01), skinHex, s * EYE_X, EYE_Y + 0.025 - h / 2, EYE_Z + 0.004));
-    }
-  };
-  const build = (face: Exclude<Face, 'calm'>): THREE.Group => {
-    const g = new THREE.Group();
-    neck.add(g);
-    switch (face) {
-      case 'nervous':
-        brows(g, 0.4, 0.012);
-        add(g, box(0.036, 0.008, 0.01), INK, 0, MOUTH_Y, MOUTH_Z);
-        add(g, ball(0.011), 0x9ad8ff, 0.112, 0.235, 0.07).scale.set(1, 1.5, 1); // a sweat drop
-        add(g, ball(0.008), 0x9ad8ff, -0.115, 0.205, 0.06).scale.set(1, 1.5, 1);
-        break;
-      case 'drunk':
-        lid(g, 0.5);
-        add(g, ball(0.026), 0xd23a3a, 0, 0.124, 0.19); // a red nose, over the tip (z 0.2)
-        add(g, box(0.05, 0.009, 0.01), INK, 0.006, MOUTH_Y - 0.004, MOUTH_Z, 0.28); // a crooked grin
-        break;
-      case 'hostile':
-        brows(g, -0.45, -0.008, 0.017);
-        add(g, box(0.05, 0.011, 0.01), INK, 0, MOUTH_Y, MOUTH_Z);
-        for (const s of [1, -1])
-          add(g, box(0.014, 0.01, 0.01), INK, s * 0.028, MOUTH_Y - 0.006, MOUTH_Z, s * 0.7);
-        break;
-      case 'pain':
-        brows(g, 0.5, 0.008, 0.016);
-        lid(g, 0.8);
-        add(g, ball(0.024), INK, 0, MOUTH_Y - 0.004, MOUTH_Z - 0.012).scale.set(1.2, 0.8, 0.5); // open, gritted
-        break;
-      case 'out':
-        lid(g, 1);
-        for (const s of [1, -1])
-          for (const r of [0.8, -0.8]) add(g, box(0.04, 0.008, 0.01), INK, s * EYE_X, EYE_Y, EYE_Z + 0.01, r); // X eyes
-        add(g, ball(0.016), INK, 0.004, MOUTH_Y - 0.004, MOUTH_Z - 0.01).scale.set(1, 0.7, 0.5);
-        break;
-    }
-    groups.set(face, g);
-    return g;
-  };
-
+  sync();
   return {
-    meshes,
+    meshes: [mesh],
+    sync,
     set(wanted) {
-      const face = wanted === 'calm' ? undefined : wanted; // calm is the painted face itself
+      const face = wanted ?? 'calm';
       if (face === shown) return;
-      if (shown) groups.get(shown)!.visible = false;
       shown = face;
-      if (face) (groups.get(face) ?? build(face)).visible = true;
+      mesh.material = faceMaterial(face, skinHex);
     },
     setSkin(hex) {
       if (hex === skinHex) return;
       skinHex = hex;
-      for (const l of lids) l.material = mat(hex);
+      mesh.material = faceMaterial(shown, hex);
     },
   };
 }

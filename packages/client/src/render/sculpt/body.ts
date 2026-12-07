@@ -24,7 +24,7 @@ let material: THREE.MeshToonMaterial | null = null;
 function sharedMaterial(): THREE.MeshToonMaterial {
   if (!material) {
     material = new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: toonGradient() });
-    setFlat(material, true);
+    setFlat(material, false); // smooth skin and cloth: facets read as lumps on bodies this small
   }
   return material;
 }
@@ -124,6 +124,8 @@ export type SculptBody = {
   meshes: THREE.Mesh[];
   /** The neck-and-head mesh. */
   head: THREE.Mesh;
+  /** The head and the material slots of its vertices as they stand, for the drawn face. */
+  faceHead(): { mesh: THREE.Mesh; slots: Float32Array };
   setLook(c: SculptColors): void;
   /**
    * Tears a ragged crater out of the segment on `pivot`: `local` is in that pivot's space (rig
@@ -294,6 +296,10 @@ export function createSculptBody(
   return {
     meshes,
     head: headPart.mesh,
+    faceHead: () => ({
+      mesh: headPart.mesh,
+      slots: (headPart.wound?.slots.array ?? headPart.built.mesh.slots) as Float32Array,
+    }),
     setLook(look) {
       buildPalette(look, palette);
       for (const p of parts.values()) {

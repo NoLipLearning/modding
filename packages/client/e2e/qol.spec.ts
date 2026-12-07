@@ -111,18 +111,18 @@ test('graphics presets set the individual options, and changing one makes it Cus
   await expect(page.locator('#gfxScale')).toHaveValue('0.6');
   await expect(page.locator('#gfxShadows')).toHaveValue('0');
   await page.selectOption('#qualitySel', 'ultra');
-  await expect(page.locator('#gfxScale')).toHaveValue('1.25');
+  await expect(page.locator('#gfxScale')).toHaveValue('2.25');
   await expect(page.locator('#gfxShadows')).toHaveValue('4096');
   await page.selectOption('#qualitySel', 'high');
   await page.locator('#advGfx summary').click();
   await page.selectOption('#gfxShadows', '0');
   await expect(page.locator('#qualitySel')).toHaveValue('custom');
   // The rest of High stays put.
-  await expect(page.locator('#gfxScale')).toHaveValue('1');
+  await expect(page.locator('#gfxScale')).toHaveValue('1.8');
   await expect(page.locator('#gfxBloom')).toHaveValue('on');
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('ci-settings-v1')!));
   expect(stored.quality).toBe('custom');
-  expect(stored.custom).toMatchObject({ renderScale: 1, shadows: false, bloom: true });
+  expect(stored.custom).toMatchObject({ renderScale: 1.8, shadows: false, bloom: true });
   await page.screenshot({ path: 'test-results/qol-graphics.png' });
   await page.reload();
   await menuTo(page, 'settings');
