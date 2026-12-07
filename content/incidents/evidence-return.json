@@ -335,5 +335,42 @@
       "shopper": ["He's been at the slot since I got here. He apologised to it."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 6:20 p.m., an officer responded to the station's own lobby, where a man was attempting to return a stolen leaf blower through the evidence drop slot. The following video was captured by the officer's body-worn camera. The slot has since been labelled more clearly."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 6:20 p.m., an officer responded to the station's own lobby, where a man was attempting to return a stolen leaf blower through the evidence drop slot. The following video was captured by the officer's body-worn camera. The slot has since been labelled more clearly.",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Returned to Sender",
+      "text": "You talked him into handing the leaf blower in at the front desk. He asked for a receipt. You gave him one.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Self Delivery",
+      "text": "You arrested a man for returning stolen goods. Technically a crime. Morally a mess.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Blown Away",
+      "text": "He ran with the leaf blower. It was never going to fit anyway.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "evidence",
+      "name": "Exhibit A",
+      "text": "It went wrong outside your own station. The camera on the drop slot caught everything.",
+      "when": {}
+    }
+  ]
 }

@@ -256,5 +256,42 @@
       "neighbor": ["It's a parking warning, officer. Nine pages about a parking warning."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 10:05 a.m., an officer was asked to deal with a man in the station lobby who wanted to report an officer. The officer was the officer. The following video was captured by the officer's body-worn camera. The complaint is under review in the drawer."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 10:05 a.m., an officer was asked to deal with a man in the station lobby who wanted to report an officer. The officer was the officer. The following video was captured by the officer's body-worn camera. The complaint is under review in the drawer.",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Complaint Withdrawn",
+      "text": "You talked him out of the complaint. He filed one about the talk instead.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Complaint Escalated",
+      "text": "You arrested the man complaining about you. He now has a much better complaint.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Complainant at Large",
+      "text": "He ran out of the station lobby. You have to admit, that is a strong complaint.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "internalAffairs",
+      "name": "Internal Affairs",
+      "text": "It went wrong in the police lobby. Internal Affairs is on paid leave, so you're investigating yourself.",
+      "when": {}
+    }
+  ]
 }

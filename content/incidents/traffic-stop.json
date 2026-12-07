@@ -695,5 +695,60 @@
   "radio": ["backup", "plate", "runLicense", "ems", "shotsFired"],
   "grading": {
     "goodEndings": ["cuffed", "warned", "ticketed"]
-  }
+  },
+  "endings": [
+    {
+      "id": "warned",
+      "name": "Let Off with a Warning",
+      "text": "A warning and a speech about seatbelts. He nodded the whole time. He wasn't listening.",
+      "when": {
+        "outcome": [
+          "Warning issued"
+        ]
+      }
+    },
+    {
+      "id": "ticketed",
+      "name": "Ticket Written",
+      "text": "One ticket, signed angrily. He says he'll fight it in court. He won't.",
+      "when": {
+        "outcome": [
+          "Citation issued"
+        ]
+      }
+    },
+    {
+      "id": "arrested",
+      "name": "Booked",
+      "text": "What started as a taillight ended in handcuffs. It's always the taillight.",
+      "when": {
+        "outcome": [
+          "Arrested"
+        ],
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Pursuit Terminated",
+      "text": "He floored it down Route 9. Pursuit was called off. The department's lawyers sleep well.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "custody",
+      "name": "In Custody",
+      "text": "He's in the back of your car. You still don't know exactly what for. Neither does he.",
+      "when": {
+        "cuffed": true
+      }
+    },
+    {
+      "id": "worst",
+      "name": "Roadside Incident",
+      "text": "It went wrong on the side of Route 9. Every stop now starts with the officer sighing.",
+      "when": {}
+    }
+  ]
 }

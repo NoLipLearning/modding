@@ -54,7 +54,7 @@ const WHOLE = new Set(['story', 'lines', 'commandText', 'radioText']);
 /** Keys replaced whole wherever they are: odds that must add up to 1, and looks. */
 const WHOLE_ANYWHERE = new Set(['odds', 'intents', 'look']);
 /** What a situation never takes from its base: the tutorial, the case file and its own id. */
-const NOT_INHERITED = ['tutorial', 'case', 'id', 'mission', 'from'];
+const NOT_INHERITED = ['tutorial', 'case', 'endings', 'id', 'mission', 'from'];
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);

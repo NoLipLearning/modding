@@ -334,5 +334,42 @@
       ]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 3:20 p.m., an officer responded to a report of a customer refusing to leave Probable Cause Donuts. The following video was captured by the officer's body-worn camera. The free refill policy has since been revised to 'some refills'."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 3:20 p.m., an officer responded to a report of a customer refusing to leave Probable Cause Donuts. The following video was captured by the officer's body-worn camera. The free refill policy has since been revised to 'some refills'.",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Last Refill",
+      "text": "You talked him into one final cup to go. He's still sipping it. It's been six hours.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Refill Denied",
+      "text": "You arrested a man for drinking free coffee. The sign is now evidence.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Took the Mug",
+      "text": "He ran off with the mug. It was the shop's favorite mug.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "burnt",
+      "name": "Burnt",
+      "text": "It went wrong at Probable Cause Donuts over a free refill. The sign now says 'Limit One.'",
+      "when": {}
+    }
+  ]
 }

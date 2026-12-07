@@ -296,5 +296,55 @@
       "jogger": ["Three days and two shoes. He named the first one Gerald."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 5:50 p.m., an officer responded to the end of the harbor pier, where a fisherman had refused to leave for three days until he caught something. He had caught two shoes. The following video was captured by the officer's body-worn camera."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 5:50 p.m., an officer responded to the end of the harbor pier, where a fisherman had refused to leave for three days until he caught something. He had caught two shoes. The following video was captured by the officer's body-worn camera.",
+  "endings": [
+    {
+      "id": "aid",
+      "name": "Back on Dry Land",
+      "text": "E.M.S. took him off the pier. He left his rod. The fish are calling it a ceasefire.",
+      "when": {
+        "outcome": [
+          "Medical aid",
+          "Taken to hospital"
+        ],
+        "shotsMax": 0,
+        "dead": false
+      }
+    },
+    {
+      "id": "talked",
+      "name": "Catch and Release",
+      "text": "You talked him off the end of the pier. He thanked you with a fish. You had to take the fish.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Hooked",
+      "text": "You cuffed a man who'd been on a pier for three days. He said it was the closest he'd come to a bite.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "The One That Got Away",
+      "text": "He ran down the boardwalk with a bait knife. The harbor master is filing a report about his chair.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "overboard",
+      "name": "Man Overboard",
+      "text": "It went wrong at the end of the pier. The harbor has put up a sign. The sign says 'Well.'",
+      "when": {}
+    }
+  ]
 }

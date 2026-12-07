@@ -27,6 +27,8 @@ export type BestNote = { prev: { grade: string; score: number } | null; newBest:
 /** A story call from the case board: the ending this run found and how many of the case's endings are found. */
 export type CaseNote = {
   title: string;
+  /** "Case closed" for a story call (the default), "Call closed" for an everyday one. */
+  eyebrow?: string;
   ending: { name: string; text: string };
   isNew: boolean;
   found: string;
@@ -136,7 +138,7 @@ export function showReview(
     const box = el('div', 'caseClosed');
     box.id = 'caseClosed';
     box.append(
-      el('div', 'eyebrow', `Case closed · ${caseNote.title}`),
+      el('div', 'eyebrow', `${caseNote.eyebrow ?? 'Case closed'} · ${caseNote.title}`),
       el('h2', '', caseNote.ending.name),
       el('p', '', caseNote.ending.text),
       el(

@@ -572,5 +572,55 @@
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 27th, at approximately 6:48 a.m., an officer responded to Millbrook Park after a caller reported a man in distress holding a sharp object. The following video was captured by the officer's body-worn camera. It may contain disturbing content.",
-  "place": "Millbrook Park"
+  "place": "Millbrook Park",
+  "endings": [
+    {
+      "id": "aid",
+      "name": "Someone Listened",
+      "text": "E.M.S. took Daniel in. He said you were the first person all week who asked how he was.",
+      "when": {
+        "outcome": [
+          "Medical aid",
+          "Taken to hospital"
+        ],
+        "shotsMax": 0,
+        "dead": false
+      }
+    },
+    {
+      "id": "talked",
+      "name": "Talked Down",
+      "text": "You put your gun away and just listened. He handed you the knife handle first.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Safety Hold",
+      "text": "He's in cuffs and in care. Not ideal. Not the worst either.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Lost in the Park",
+      "text": "He ran into the trees. Search and rescue has been called. Search and rescue is on paid leave.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "tragedy",
+      "name": "The Worst Call",
+      "text": "It ended the way nobody wanted. The department will issue a statement. It's already written.",
+      "when": {}
+    }
+  ]
 }

@@ -186,5 +186,55 @@
       ]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 4:20 p.m., an officer responded to a welfare check at the Alder Court apartments requested by the resident's mother, in Ohio. The following video was captured by the officer's body-worn camera."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 4:20 p.m., an officer responded to a welfare check at the Alder Court apartments requested by the resident's mother, in Ohio. The following video was captured by the officer's body-worn camera.",
+  "endings": [
+    {
+      "id": "aid",
+      "name": "Touch Grass",
+      "text": "E.M.S. took him out squinting at the sun. He rated the experience one star. Low frame rate.",
+      "when": {
+        "outcome": [
+          "Medical aid",
+          "Taken to hospital"
+        ],
+        "shotsMax": 0,
+        "dead": false
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Banned",
+      "text": "You cuffed him mid-match. His team lost. They blame you by name in the chat.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "ragequit",
+      "name": "Rage Quit",
+      "text": "He went out the window in a headset. The headset is still connected. His mother can hear him running.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "afk",
+      "name": "Just AFK",
+      "text": "He was fine. He was online. His mother has been told he will call her after this round. He won't.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "gameOver",
+      "name": "Game Over",
+      "text": "It went badly. The stream was still live. The clip has more views than the department's website.",
+      "when": {}
+    }
+  ]
 }

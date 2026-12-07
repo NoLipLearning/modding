@@ -330,5 +330,42 @@
       "bartender": ["There were two briskets at four this morning. There is one now. Nobody's saying why."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 6:15 p.m., an officer responded to the Sunset Trailer Court, where two neighbours disputed ownership of a brisket that had been on the shared grill for fourteen hours. The following video was captured by the officer's body-worn camera. The brisket was not recovered."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 6:15 p.m., an officer responded to the Sunset Trailer Court, where two neighbours disputed ownership of a brisket that had been on the shared grill for fourteen hours. The following video was captured by the officer's body-worn camera. The brisket was not recovered.",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Brisket Accord",
+      "text": "You split the brisket down the middle. Both men say the other half was better.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Well Done",
+      "text": "You cuffed the man with the tongs. The other man ate the brisket on the spot. Out of spite.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Took the Brisket",
+      "text": "He ran off with the brisket. He was later found eating it alone. He seemed at peace.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "charred",
+      "name": "Charred",
+      "text": "It went wrong at Sunset Trailer Court. The grill is still lit. Nobody wants to go near it.",
+      "when": {}
+    }
+  ]
 }

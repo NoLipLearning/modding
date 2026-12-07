@@ -300,5 +300,42 @@
       "clerk": ["I saw the tray in his car. 'Family Value Pack'. In a church car park."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 11:15 a.m., an officer responded to the bake sale at the First Church of the Deductible, after a man was accused of selling store-bought cookies as homemade. The following video was captured by the officer's body-worn camera. The lemon bars were also investigated."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 11:15 a.m., an officer responded to the bake sale at the First Church of the Deductible, after a man was accused of selling store-bought cookies as homemade. The following video was captured by the officer's body-worn camera. The lemon bars were also investigated.",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Homemade-ish",
+      "text": "You talked him into relabeling the cookies 'home-adjacent'. They sold out.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Store-Bought Arrest",
+      "text": "You cuffed a man over store-bought cookies. The church prayed for him. And for you, louder.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Fled with the Evidence",
+      "text": "He ran off with the cookies. The church has since forgiven him. The bake sale committee has not.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "sinful",
+      "name": "Unholy",
+      "text": "It went wrong on the church lawn. The bake sale raised a record amount from people who came to look.",
+      "when": {}
+    }
+  ]
 }

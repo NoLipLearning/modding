@@ -714,5 +714,60 @@
       "The building moved. Write that down."
     ]
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. Following a vehicle pursuit that ended in a collision with a building, an officer made contact with the driver, who appeared to believe he had arrived at a drive-through restaurant. The following video was captured by the officer's body-worn camera."
+  "intro": "Paid Leave Police Department. Critical incident briefing. Following a vehicle pursuit that ended in a collision with a building, an officer made contact with the driver, who appeared to believe he had arrived at a drive-through restaurant. The following video was captured by the officer's body-worn camera.",
+  "endings": [
+    {
+      "id": "warned",
+      "name": "Let Off with a Warning",
+      "text": "After all that chasing, a warning. He ordered a burger on the way to the cell.",
+      "when": {
+        "outcome": [
+          "Warning issued"
+        ]
+      }
+    },
+    {
+      "id": "ticketed",
+      "name": "Ticket Written",
+      "text": "A ticket after a chase. That's like getting a bill after a fire. He ordered a burger on the way to the cell.",
+      "when": {
+        "outcome": [
+          "Citation issued"
+        ]
+      }
+    },
+    {
+      "id": "arrested",
+      "name": "Booked",
+      "text": "Chase over, charges plenty. He ordered a burger on the way to the cell.",
+      "when": {
+        "outcome": [
+          "Arrested"
+        ],
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Pursuit Terminated",
+      "text": "He got away again. He is now two for two. He ordered a burger on the way to the cell.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "custody",
+      "name": "In Custody",
+      "text": "Cuffed at last. He ordered a burger on the way to the cell.",
+      "when": {
+        "cuffed": true
+      }
+    },
+    {
+      "id": "worst",
+      "name": "Roadside Incident",
+      "text": "The chase ended badly. He ordered a burger on the way to the cell.",
+      "when": {}
+    }
+  ]
 }

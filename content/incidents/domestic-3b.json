@@ -625,5 +625,42 @@
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 25th, at approximately 11:40 p.m., an officer responded to a report of a domestic disturbance at the Alder Court apartments, unit 3B. A neighbor reported shouting and the sound of something breaking. The following video was captured by the officer's body-worn camera. It contains graphic content.",
-  "place": "Alder Court 3B"
+  "place": "Alder Court 3B",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Cooling Off",
+      "text": "You split them up and talked it down. They'll be fighting again by Thursday. Fourth call is free.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Night in a Cell",
+      "text": "Troy is spending the night downtown. Kara is spending it with the locks changed.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Down the Stairs",
+      "text": "Troy ran out of 3B and into the night. There's a fourth call coming. You can feel it.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "worst",
+      "name": "The Fourth Call",
+      "text": "It went the way these calls sometimes go. Nobody in Alder Court is answering their door now.",
+      "when": {}
+    }
+  ]
 }

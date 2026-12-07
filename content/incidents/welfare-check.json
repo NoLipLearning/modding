@@ -384,5 +384,55 @@
     ]
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 25th, at approximately 9:36 p.m., an officer responded to a welfare check at the Alder Court apartments. A neighbor had not seen the elderly resident of apartment 3B in two days. The following video was captured by the officer's body-worn camera.",
-  "place": "12 Alder Court"
+  "place": "12 Alder Court",
+  "endings": [
+    {
+      "id": "aid",
+      "name": "Still Kicking",
+      "text": "You found him on the floor and got E.M.S. in. He asked if you were the grandson. You said yes.",
+      "when": {
+        "outcome": [
+          "Medical aid",
+          "Taken to hospital"
+        ],
+        "shotsMax": 0,
+        "dead": false
+      }
+    },
+    {
+      "id": "grandsonCuffed",
+      "name": "Inheritance Delayed",
+      "text": "You cuffed someone in an old man's apartment. The paperwork says you were thorough.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Somebody Ran",
+      "text": "Someone left that apartment faster than anyone in it has moved in years.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "fine",
+      "name": "Just Napping",
+      "text": "He was asleep with the TV on. He'd like you to know the TV was also asleep.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "tragedy",
+      "name": "Welfare Unchecked",
+      "text": "It went badly in a quiet apartment. The neighbor who called now wishes she hadn't.",
+      "when": {}
+    }
+  ]
 }

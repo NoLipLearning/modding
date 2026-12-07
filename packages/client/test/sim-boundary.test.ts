@@ -44,8 +44,10 @@ const ALLOWED = new Set([
   'officerEye',
   // Pure: the case board (unlocks, endings, the player's own stamp). No world involved.
   'caseUnlocked',
+  'callEnding',
   'caseEnding',
   'stampCase',
+  'endingsFound',
   'endingsText',
   'casesOf',
   // Read-only: the quick lines under the crosshair (look and speak).

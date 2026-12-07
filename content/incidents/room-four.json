@@ -150,5 +150,55 @@
   "grading": {
     "wording": { "resolved": "Got him medical help without force" }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 2:10 a.m., an officer responded to room 4 of the Alibi Inn after a guest reported tape across the door and a thud. The tape was from a film shoot. Probably. The following video was captured by the officer's body-worn camera."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 2:10 a.m., an officer responded to room 4 of the Alibi Inn after a guest reported tape across the door and a thud. The tape was from a film shoot. Probably. The following video was captured by the officer's body-worn camera.",
+  "endings": [
+    {
+      "id": "wrap",
+      "name": "That's a Wrap",
+      "text": "E.M.S. wheeled him out on a gurney. He asked them to do it again, slower, for coverage.",
+      "when": {
+        "outcome": [
+          "Medical aid",
+          "Taken to hospital"
+        ],
+        "shotsMax": 0,
+        "dead": false
+      }
+    },
+    {
+      "id": "arrested",
+      "name": "Found Footage",
+      "text": "You cuffed a man lying in corn syrup. The footage is now evidence and, legally, a film.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "walkedOff",
+      "name": "Walked Off Set",
+      "text": "He limped out the back in full gore. Two people have since reported a zombie on Elm St.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "cleared",
+      "name": "Closed Set",
+      "text": "Nobody needed anything. You left a man on the floor of a motel because he said it was art.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "bloodbath",
+      "name": "Box Office Bomb",
+      "text": "The fake blood is now mixed with real blood. The Alibi Inn has added a cleaning fee.",
+      "when": {}
+    }
+  ]
 }

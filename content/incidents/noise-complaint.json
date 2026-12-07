@@ -428,5 +428,42 @@
       ]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 2nd, at approximately 2:05 p.m., an officer responded to a noise complaint at the Alder Court apartments. The following video was captured by the officer's body-worn camera. Viewer discretion is advised. Also, the bass."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 2nd, at approximately 2:05 p.m., an officer responded to a noise complaint at the Alder Court apartments. The following video was captured by the officer's body-worn camera. Viewer discretion is advised. Also, the bass.",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Volume Down",
+      "text": "You talked him into turning it down. He turned it down by one notch. The furniture still moves, but slower.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Bass Drop",
+      "text": "You cuffed him mid-song. The song kept playing. The song is still playing.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Off the Record",
+      "text": "He ran with the speaker. You can still hear where he is. Everyone can.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "silence",
+      "name": "Dead Air",
+      "text": "It's quiet now. Nobody in 3B wanted it this quiet.",
+      "when": {}
+    }
+  ]
 }

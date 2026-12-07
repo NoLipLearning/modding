@@ -614,5 +614,55 @@
     ]
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 1:48 a.m., an officer responded to a report of a driver slumped over the wheel of a parked car with the engine running. The following video was captured by the officer's body-worn camera.",
-  "place": "Main Street near Oak Street"
+  "place": "Main Street near Oak Street",
+  "endings": [
+    {
+      "id": "aid",
+      "name": "Woke Up Alive",
+      "text": "E.M.S. got him breathing right. He asked if he could still make his shift. He works nights. At a pharmacy.",
+      "when": {
+        "outcome": [
+          "Medical aid",
+          "Taken to hospital"
+        ],
+        "shotsMax": 0,
+        "dead": false
+      }
+    },
+    {
+      "id": "dui",
+      "name": "Asleep at the Wheel",
+      "text": "He woke up in cuffs and thanked you for the ride.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "drove",
+      "name": "Woke Up and Left",
+      "text": "He woke up, saw you and floored it. Main St has a new pothole shaped like his exhaust.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "nap",
+      "name": "Power Nap",
+      "text": "He was just napping in a running car. That's legal. Lazy, but legal.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "gone",
+      "name": "Worst Wake-up Call",
+      "text": "Nobody got a good ending on Main St tonight. The car is still running.",
+      "when": {}
+    }
+  ]
 }

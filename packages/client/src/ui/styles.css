@@ -2705,3 +2705,14 @@ section[data-screen='settings'][data-tab='quick'] .cols > div > :not([data-quick
 .screen.card:not(.devCard) .screenHead .screenTitle {
   color: #1d1810;
 }
+
+/* The named ending a shift call found (call endings). */
+.shiftEnding {
+  grid-column: 1 / -1;
+  font-size: 0.8em;
+  opacity: 0.85;
+}
+.shiftEnding.pos {
+  color: var(--good, #7fd18b);
+  opacity: 1;
+}

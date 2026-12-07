@@ -329,5 +329,42 @@
       ]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 5th, at approximately 9:10 a.m., an officer responded to a dispute between neighbors on Park Lane involving a hedge. The following video was captured by the officer's body-worn camera."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 5th, at approximately 9:10 a.m., an officer responded to a dispute between neighbors on Park Lane involving a hedge. The following video was captured by the officer's body-worn camera.",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Hedge Fund",
+      "text": "You got Gary out and the neighbors to split the cost of a new hedge. Nobody is happy. That's a fair deal.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Trimmed",
+      "text": "You cuffed Gary. The neighbor took a photo of it for the HOA newsletter.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Over the Fence",
+      "text": "Gary escaped over the half hedge. That's what the half was for, it turns out.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "feud",
+      "name": "Property Values",
+      "text": "It went wrong on Park Lane. Both houses are now for sale.",
+      "when": {}
+    }
+  ]
 }

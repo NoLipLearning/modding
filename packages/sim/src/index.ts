@@ -223,6 +223,8 @@ export {
 } from './career';
 export {
   caseEnding,
+  callEnding,
+  endingsFound,
   caseUnlocked,
   casesOf,
   endingsText,

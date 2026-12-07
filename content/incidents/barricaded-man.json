@@ -584,5 +584,42 @@
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 11:05 p.m., an officer responded to a house on Park Lane after a woman reported that her brother had threatened her and barricaded himself inside with a handgun. The following video was captured by the officer's body-worn camera.",
-  "place": "1180 Park Lane"
+  "place": "1180 Park Lane",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Door Opened",
+      "text": "You talked him out with his hands up and his sister crying. Nobody fired. That never makes the news.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "In Custody",
+      "text": "He came out and you cuffed him at the door. Textbook. The textbook is from 1987.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Out the Back",
+      "text": "He went out the back door you didn't cover. There's always a back door.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "standoff",
+      "name": "Standoff",
+      "text": "It ended with gunfire at 1180 Park Lane. The sister will be at the inquest.",
+      "when": {}
+    }
+  ]
 }

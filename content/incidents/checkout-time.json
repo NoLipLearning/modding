@@ -300,5 +300,42 @@
       "sister": ["He paid in quarters on Monday. One night.", "He's been using the ice bucket as a hat."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 11:40 a.m., an officer responded to the Alibi Inn after a guest refused to check out of room 2. Checkout was Tuesday. The following video was captured by the officer's body-worn camera. The Alibi Inn has since introduced a checkout time."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 11:40 a.m., an officer responded to the Alibi Inn after a guest refused to check out of room 2. Checkout was Tuesday. The following video was captured by the officer's body-worn camera. The Alibi Inn has since introduced a checkout time.",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Late Checkout",
+      "text": "You talked him out of the bathroom. He asked for a late checkout. The manager laughed for a full minute.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Checked Out",
+      "text": "You cuffed him in the motel bathroom. The manager added the cuffs to his bill.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Skipped the Bill",
+      "text": "He went out the bathroom window and didn't pay. The Alibi Inn considers this a normal stay.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "noVacancy",
+      "name": "Permanently Vacated",
+      "text": "It went wrong in room 2. The room is listed again. It's cheaper now.",
+      "when": {}
+    }
+  ]
 }
