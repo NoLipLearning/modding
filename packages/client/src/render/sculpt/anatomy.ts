@@ -96,9 +96,11 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
   const line = 1.758 - ax * ax * 7;
   const cut = -(my - line) - (mz < 0.045 ? 0.06 : 0) - (mz < -0.02 ? 0.06 : 0);
   if (v.hair === 'short' || v.hair === 'long' || v.hair === 'bun')
-    hair = Math.max(ell(mx, my, mz, 0, 1.724, -0.016, 0.108, 0.112, 0.12), cut);
+    hair = Math.max(ell(mx, my, mz, 0, 1.732, -0.016, 0.111, 0.116, 0.123), cut);
   else if (v.hair === 'buzz') hair = Math.max(ell(mx, my, mz, 0, 1.708, -0.006, 0.103, 0.118, 0.113), cut);
   else if (v.hair === 'curly') hair = Math.max(ell(mx, my, mz, 0, 1.742, -0.02, 0.124, 0.124, 0.128), cut);
+  // Short hair is swept up and to one side at the front, so it reads as hair and not as paint.
+  if (v.hair === 'short') hair = smin(hair, ell(mx, my, mz, 0.022, 1.806, 0.058, 0.062, 0.03, 0.05), 0.02);
   if (v.hair === 'long') hair = Math.min(hair, ell(mx, my, mz, 0, 1.655, -0.072, 0.1, 0.092, 0.05));
   if (v.hair === 'bun') hair = Math.min(hair, sph(mx, my, mz, 0, 1.838, -0.07, 0.046));
   let hat = 1e9;
@@ -203,7 +205,7 @@ function shoulderSdf(x: number, y: number, z: number, v: Variant): number {
   const skin = cone(x, y, z, 0, -0.055, 0, 0, -0.3, 0, 0.072, 0.064);
   const sleeve = v.longSleeves
     ? cone(x, y, z, 0, -0.025, 0, 0, -0.3, 0, 0.08, 0.071)
-    : cone(x, y, z, 0, -0.03, 0, 0, -0.17, 0, 0.08, 0.078);
+    : cone(x, y, z, 0, -0.03, 0, 0, -0.17, 0, 0.076, 0.071);
   if (sleeve <= skin) {
     out.slot = !v.longSleeves && y < -0.15 ? Slot.topDark : Slot.top;
     return sleeve;
@@ -226,7 +228,7 @@ function elbowSdf(x: number, y: number, z: number, v: Variant): number {
 }
 
 /** How much bigger the mitten is than the mockup hand. */
-const HAND_K = 1.3;
+const HAND_K = 1.18;
 function handSdf(xs: number, y: number, z: number): number {
   // Mockup hand frame: the arm axis sits at x 0.268, the wrist at y 0.93. Scaled about the wrist.
   const qx = 0.268 + xs / HAND_K;

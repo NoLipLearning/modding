@@ -25,8 +25,19 @@ const at = (o: Partial<Record<PoseKey, number>>): number[] => {
 
 /** Standing poses by mood (the old arms-out "agitated" stance is gone from standing idle). */
 export const MOOD_POSES = {
-  /** Calm: hands loosely together in front. */
-  calm: at({ shLx: -0.22, shLz: -0.12, elL: -0.95, shRx: -0.22, shRz: 0.12, elR: -0.95 }),
+  /** Calm: arms hanging easy at the sides, weight on one leg, not quite the same on both sides. */
+  calm: at({
+    shLx: -0.03,
+    shLz: 0.01,
+    elL: -0.2,
+    shRx: -0.1,
+    shRz: -0.02,
+    elR: -0.34,
+    spineY: 0.05,
+    headY: 0.03,
+    hipLx: -0.09,
+    kneeL: 0.18,
+  }),
   /** Hostile: squared up, fists low and a little out, chest out, chin down in a glare. */
   hostile: at({
     shLx: 0.12,
