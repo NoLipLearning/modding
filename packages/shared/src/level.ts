@@ -162,6 +162,15 @@ export function placeBuildings(level: Level, levels: Record<string, Level>, dept
 }
 
 const siteCache = new WeakMap<object, Level>();
+const unfiltered = new WeakMap<object, NonNullable<Level['interior']>['rooms']>();
+/**
+ * Every room in the level's buildings, including those `siteLevel` left out because they belong
+ * to another site. For looks only (dressing rooms the officer can walk into on any call).
+ */
+export function everyRoom(level: Level): NonNullable<Level['interior']>['rooms'] {
+  if (!level.interior) return [];
+  return unfiltered.get(level.interior) ?? level.interior.rooms;
+}
 /**
  * The level as a call at `site` sees it: the site's own props, collision and lamps added, and
  * only the rooms that belong to no site or to this one. With no site, the shared level alone.
@@ -189,6 +198,7 @@ export function siteLevel(level: Level, site: Site | null): Level {
         }
       : {}),
   };
+  if (out.interior && level.interior) unfiltered.set(out.interior, level.interior.rooms);
   siteCache.set(key, out);
   return out;
 }
