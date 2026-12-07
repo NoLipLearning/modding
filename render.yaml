@@ -1,10 +1,11 @@
-# Render blueprint: the hosted game. One free web service serves the game page and runs co-op on
+# Render blueprint: the hosted game. One small paid web service (Starter: the free plan's tenth of a
+# processor made co-op lag, see docs/hosting.md) serves the game page and runs co-op on
 # the same address, so friends only need the link. Setup steps: docs/hosting.md.
 services:
   - type: web
     name: critical-incident
     runtime: node
-    plan: free
+    plan: starter
     branch: claude/practical-edison-bwcrqu
     autoDeploy: true
     buildCommand: npm ci && npm run build

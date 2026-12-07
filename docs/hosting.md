@@ -6,10 +6,10 @@ page and runs the co-op server on the same address, so a friend only needs a lin
 
 ## What it costs
 
-Nothing. Render's free plan needs no credit card. The catch: after about 15 minutes with nobody
-playing, the server goes to sleep. The next person to open the link waits about a minute while it
-wakes up (Render shows a loading page), then it plays normally. A co-op game in progress keeps it
-awake.
+About $7 a month (Render's Starter plan, set in `render.yaml`). The free plan gives the server a
+tenth of a processor, which made co-op lag badly (pings of 500 ms and skipped updates; measured Dec 7,
+2026). Starter gives half a processor and never goes to sleep. It needs a card on file in Render's
+Billing page. To go back to free, set `plan: free` in `render.yaml`.
 
 ## One-time setup (about 10 minutes)
 
