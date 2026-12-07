@@ -318,5 +318,42 @@
       ]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 3rd, at approximately 5:15 p.m., an officer responded to a dispute over an unpaid fuel purchase of four dollars and twelve cents. The following video was captured by the officer's body-worn camera."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 3rd, at approximately 5:15 p.m., an officer responded to a dispute over an unpaid fuel purchase of four dollars and twelve cents. The following video was captured by the officer's body-worn camera.",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Small Change",
+      "text": "You talked him into paying four dollars and twelve cents. He paid it in pennies. He counted them out loud.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Four Twelve",
+      "text": "You arrested a man over four dollars and twelve cents. The department spent nine hundred on the paperwork.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Drive-Off",
+      "text": "He drove off without paying. For four dollars. It was always about the principle.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "costly",
+      "name": "Expensive Gas",
+      "text": "It went wrong over four dollars and twelve cents. The city will settle for a lot more than that.",
+      "when": {}
+    }
+  ]
 }

@@ -322,5 +322,42 @@
       ]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 3rd, at approximately 11:30 a.m., an officer responded to Millbrook Park after a caller reported a man in his underwear near the duck pond. The following video was captured by the officer's body-worn camera. Several ducks were present. None were harmed."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 3rd, at approximately 11:30 a.m., an officer responded to Millbrook Park after a caller reported a man in his underwear near the duck pond. The following video was captured by the officer's body-worn camera. Several ducks were present. None were harmed.",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Trousers Restored",
+      "text": "You talked him back into his trousers. The ducks have returned to the pond. They seem disappointed.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Indecent Arrest",
+      "text": "You cuffed a man in his underwear. There was nowhere to put the cuffs that didn't feel personal.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Streak Continues",
+      "text": "He ran off through the playground. Several parents have now also called 911. And their lawyers.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "ducks",
+      "name": "Blessing Revoked",
+      "text": "It went wrong at the duck pond. The ducks have issued no comment.",
+      "when": {}
+    }
+  ]
 }

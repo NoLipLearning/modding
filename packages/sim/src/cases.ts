@@ -1,4 +1,4 @@
-import type { CaseDef, CaseWhen, Incident } from '@ci/shared';
+import type { CaseDef, CaseWhen, Ending, Incident } from '@ci/shared';
 import { rankIndex } from './career';
 import type { Grade, Review } from './review';
 
@@ -47,6 +47,16 @@ export function caseEnding(c: CaseDef | undefined, r: Review): CaseDef['endings'
   if (!c) return null;
   return c.endings.find((e) => matchesWhen(e.when, r)) ?? null;
 }
+
+/** The named ending any call earned: its case's, or the everyday call's own (null when it has none). */
+export function callEnding(inc: Pick<Incident, 'case' | 'endings'>, r: Review): Ending | null {
+  const list = inc.case?.endings ?? inc.endings;
+  return list?.find((e) => matchesWhen(e.when, r)) ?? null;
+}
+
+/** "2 of 4 endings found" for any call with named endings. */
+export const endingsFound = (list: readonly Ending[], stamp: CaseStamp | undefined): string =>
+  `${stamp ? list.filter((e) => stamp.endings.includes(e.id)).length : 0} of ${list.length} endings found`;
 
 /** What the player has kept for one case. */
 export type CaseStamp = { grade: Grade; score: number; endings: string[]; plays: number };

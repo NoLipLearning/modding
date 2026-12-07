@@ -2655,3 +2655,14 @@ section[data-screen='settings'][data-tab='quick'] .cols > div > :not([data-quick
 .communityList .bad {
   color: #e8a0a0;
 }
+
+/* The named ending a shift call found (call endings). */
+.shiftEnding {
+  grid-column: 1 / -1;
+  font-size: 0.8em;
+  opacity: 0.85;
+}
+.shiftEnding.pos {
+  color: var(--good, #7fd18b);
+  opacity: 1;
+}

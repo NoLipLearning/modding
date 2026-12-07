@@ -26,6 +26,9 @@ const STATE = {
 };
 
 /** The end-of-shift report in #review: each call with its grade, and its incident video. */
+/** The named ending one call of the shift found. */
+export type ShiftEndingNote = { name: string; isNew: boolean; found: string };
+
 export function showShiftReport(
   shift: Shift,
   h: ShiftReportHandlers,
@@ -36,6 +39,7 @@ export function showShiftReport(
     best?: { prev: Pick<DailyRecord, 'date' | 'score'> | null; newBest: boolean };
   },
   tomorrow?: readonly string[],
+  endings?: ReadonlyMap<number, ShiftEndingNote>,
 ): void {
   const root = document.getElementById('review')!;
   root.replaceChildren();
@@ -104,6 +108,16 @@ export function showShiftReport(
       }
     } else right.textContent = STATE[c.state];
     li.append(what, right);
+    const end = endings?.get(c.n);
+    if (end) {
+      const e = el(
+        'div',
+        `shiftEnding${end.isNew ? ' pos' : ''}`,
+        `Ending: ${end.name} · ${end.isNew ? 'New! ' : ''}${end.found}`,
+      );
+      e.dataset.call = String(c.n);
+      li.append(e);
+    }
     if (c.recording) li.append(newsLine(headlineFor(computeReview(c.recording))));
     ul.append(li);
   }

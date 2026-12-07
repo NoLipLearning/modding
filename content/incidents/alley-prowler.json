@@ -410,5 +410,42 @@
       ]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 3rd, at approximately 3:20 a.m., an officer responded to a report of a man checking car doors in the alley behind Main Street. The following video was captured by the officer's body-worn camera."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 3rd, at approximately 3:20 a.m., an officer responded to a report of a man checking car doors in the alley behind Main Street. The following video was captured by the officer's body-worn camera.",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Lights Out",
+      "text": "You talked him into turning off his headlamp and going home. He says he was looking for his own car. He doesn't have one.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Car Door to Cell Door",
+      "text": "You cuffed him behind Main St. He asked to try one more door. Just to see.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Lamp Into the Dark",
+      "text": "He ran down the alley. You could follow the headlamp for blocks. You didn't.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "dark",
+      "name": "Dark Alley",
+      "text": "It went wrong in the alley. Several car alarms are still going off.",
+      "when": {}
+    }
+  ]
 }

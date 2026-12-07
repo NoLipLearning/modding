@@ -314,5 +314,42 @@
       ]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 1:47 a.m., an officer responded to a reported armed robbery at Probable Cause Donuts. The following video was captured by the officer's body-worn camera. The baguette has been entered into evidence, where it remains the hardest object in the room."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 1:47 a.m., an officer responded to a reported armed robbery at Probable Cause Donuts. The following video was captured by the officer's body-worn camera. The baguette has been entered into evidence, where it remains the hardest object in the room.",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Pink Ones for Everyone",
+      "text": "You talked him into putting the baguette down. The owner gave him a pink one anyway. You also got one.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Glazed and Confused",
+      "text": "You cuffed him with sprinkles on his face. The baguette is in evidence. It's going stale.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Dough Got Away",
+      "text": "He ran with a box of pink ones. Dispatch says he was last seen sharing them.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "crumbs",
+      "name": "Crumbs",
+      "text": "It went wrong at Probable Cause Donuts. They've renamed a donut after it. It sells well.",
+      "when": {}
+    }
+  ]
 }

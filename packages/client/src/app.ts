@@ -47,7 +47,7 @@ import { copyText, createClipPanel } from './ui/clipUi';
 import { clipUnsupported } from './video/clipEncoder';
 import { clipFormat } from './video/clipFormat';
 import { downloadBlob } from './video/export';
-import { showShiftReport } from './ui/shiftReport';
+import { showShiftReport, type ShiftEndingNote } from './ui/shiftReport';
 import { bindDevTools } from './ui/devTools';
 import { createSecretWatch, showSecretToast } from './ui/secrets';
 import { bindDailyPanel, bindMutators, hideShiftCard, showShiftCard } from './ui/daily';
@@ -101,7 +101,7 @@ import { setLivery } from './render/car';
 import type { HandLook } from './render/handSculpt';
 import { setSleeveColor } from './render/weaponModels';
 import { setRankNow, uniformOf, wearable } from './cosmetics';
-import { caseEnding, endingsText, headlineFor, isFinished, rankIndex, stampCase, xpProgress } from '@ci/sim';
+import { callEnding, endingsFound, headlineFor, isFinished, rankIndex, stampCase, xpProgress } from '@ci/sim';
 import { pickBestMoment, pickMoments, planReel, type Moment } from '@ci/director';
 import { presetKey, QUALITY, type QualityPreset } from './quality';
 import { sculptStats, setSculptQuality } from './render/sculpt';
@@ -650,6 +650,28 @@ export function createApp(screen: HTMLCanvasElement) {
   let dailyRun: DailyRun | null = null;
 
   /** The shift is over: save each call it ran, and show the report. */
+  /** Finds and stamps the named ending of every call run in a shift: call number to its note. */
+  function stampShiftEndings(shift: Shift): Map<number, ShiftEndingNote> {
+    const out = new Map<number, ShiftEndingNote>();
+    for (const c of shift.calls) {
+      const inc = PLAY_INCIDENTS.find((i) => i.id === c.incidentId);
+      if (!c.recording || !inc?.endings) continue;
+      const r = computeReview(c.recording);
+      const ending = callEnding(inc, r);
+      if (!ending) continue;
+      const prev = caseStamp(save, inc.id);
+      const stamp = stampCase(prev, r, ending.id);
+      save = withCaseStamp(save, inc.id, stamp);
+      out.set(c.n, {
+        name: ending.name,
+        isNew: !prev?.endings.includes(ending.id),
+        found: endingsFound(inc.endings, stamp),
+      });
+    }
+    if (out.size) writeSave(save);
+    return out;
+  }
+
   function finishShift(shift: Shift): void {
     // The ride-along ends on its one call's review, like a single call (it doesn't count).
     if (shift.opts.tutorial) {
@@ -681,6 +703,7 @@ export function createApp(screen: HTMLCanvasElement) {
       to: rankIndex(save.career.xp),
       total: save.career.xp,
     };
+    const endingNotes = stampShiftEndings(shift);
     const rec = save.shifts[0]!;
     for (const grade of rec.grades) beta.track({ type: 'callDone', grade });
     beta.track({ type: 'shiftDone', n: Math.min(99, save.career.shifts) });
@@ -695,7 +718,7 @@ export function createApp(screen: HTMLCanvasElement) {
     setScene('quiet');
     endSting(lastGain, rec.grades.includes('F'));
     lastTomorrow = coop.shift ? undefined : tomorrowLines(save.career.xp, CASE_INCIDENTS);
-    showShiftReport(shift, shiftHandlers, lastGain, lastDaily, lastTomorrow);
+    showShiftReport(shift, shiftHandlers, lastGain, lastDaily, lastTomorrow, endingNotes);
     if (DEMO && !shift.opts.tutorial && save.career.shifts >= DEMO_SHIFTS)
       showDemoEnd(FULL_COUNTS.calls, FULL_COUNTS.cases);
     if (betaAllowed && settings.shareNumbers) addQuestions('shift', save.career.shifts, beta.track);
@@ -788,20 +811,23 @@ export function createApp(screen: HTMLCanvasElement) {
       lastReview.grade === 'S' || lastReview.grade === 'A' || lastReview.grade === 'B',
     );
     // A story call from the case board: find the ending, stamp the case, show it on the review.
+    // Everyday calls have named endings too: same note, "Call closed".
     const def = world.incident.case;
     let caseNote: CaseNote | undefined;
-    const ending = caseEnding(def, lastReview);
-    if (def && ending) {
+    const ending = callEnding(world.incident, lastReview);
+    const list = def?.endings ?? world.incident.endings;
+    if (list && ending) {
       const prevStamp = caseStamp(save, world.incident.id);
       const stamp = stampCase(prevStamp, lastReview, ending.id);
       save = withCaseStamp(save, world.incident.id, stamp);
       writeSave(save);
       showCareer();
       caseNote = {
-        title: def.title,
+        title: def?.title ?? world.incident.title,
+        ...(def ? {} : { eyebrow: 'Call closed' }),
         ending,
         isNew: !prevStamp?.endings.includes(ending.id),
-        found: endingsText(def, stamp),
+        found: endingsFound(list, stamp),
       };
     }
     mode = 'review';

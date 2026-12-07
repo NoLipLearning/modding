@@ -459,6 +459,15 @@ export type CaseWhen = z.infer<typeof CaseWhenSchema>;
  * people and lines) plus this: the rank that opens it, the teaser shown while it is locked, and its
  * endings. The first ending whose `when` fits the finished call is the one found.
  */
+/** A named ending of a call: the first one whose `when` fits the finished call is the one found. */
+export const EndingSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  text: z.string(),
+  when: CaseWhenSchema,
+});
+export type Ending = z.infer<typeof EndingSchema>;
+
 export const CaseSchema = z.object({
   /** Index into the rank ladder (0 = open from the start). */
   rank: z.number().int().min(0),
@@ -469,9 +478,7 @@ export const CaseSchema = z.object({
   teaser: z.string(),
   /** The case file once open. */
   blurb: z.string(),
-  endings: z
-    .array(z.object({ id: z.string(), name: z.string(), text: z.string(), when: CaseWhenSchema }))
-    .min(3),
+  endings: z.array(EndingSchema).min(3),
 });
 export type CaseDef = z.infer<typeof CaseSchema>;
 const TwistIdS = z.enum([
@@ -666,6 +673,12 @@ export const IncidentSchema = z.object({
   tutorial: z.array(TutorialStepSchema).min(1).optional(),
   /** A story call for the case board: kept off the call list, patrol shifts and the co-op list of ordinary calls. */
   case: CaseSchema.optional(),
+  /**
+   * Named endings of an everyday call, found the same way as a case's: the first that fits. The
+   * review shows the one found and how many of them the player has found, so a call played again
+   * has something new to chase. Not inherited by calls built on this one.
+   */
+  endings: z.array(EndingSchema).min(3).optional(),
   /**
    * The shift times this call fits (its narration names a time, its lines say "tonight"). A patrol
    * shift only sends it then; left out, any time.

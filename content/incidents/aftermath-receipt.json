@@ -714,5 +714,60 @@
       "I'd like to speak to whoever manages the pursuit."
     ]
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. Following a vehicle pursuit that ended in a collision, the driver, uninjured, requested a tow and an itemized receipt. The following video was captured by the officer's body-worn camera."
+  "intro": "Paid Leave Police Department. Critical incident briefing. Following a vehicle pursuit that ended in a collision, the driver, uninjured, requested a tow and an itemized receipt. The following video was captured by the officer's body-worn camera.",
+  "endings": [
+    {
+      "id": "warned",
+      "name": "Let Off with a Warning",
+      "text": "After all that chasing, a warning. He kept the receipt. He is very sure he can return all of this.",
+      "when": {
+        "outcome": [
+          "Warning issued"
+        ]
+      }
+    },
+    {
+      "id": "ticketed",
+      "name": "Ticket Written",
+      "text": "A ticket after a chase. That's like getting a bill after a fire. He kept the receipt. He is very sure he can return all of this.",
+      "when": {
+        "outcome": [
+          "Citation issued"
+        ]
+      }
+    },
+    {
+      "id": "arrested",
+      "name": "Booked",
+      "text": "Chase over, charges plenty. He kept the receipt. He is very sure he can return all of this.",
+      "when": {
+        "outcome": [
+          "Arrested"
+        ],
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Pursuit Terminated",
+      "text": "He got away again. He is now two for two. He kept the receipt. He is very sure he can return all of this.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "custody",
+      "name": "In Custody",
+      "text": "Cuffed at last. He kept the receipt. He is very sure he can return all of this.",
+      "when": {
+        "cuffed": true
+      }
+    },
+    {
+      "id": "worst",
+      "name": "Roadside Incident",
+      "text": "The chase ended badly. He kept the receipt. He is very sure he can return all of this.",
+      "when": {}
+    }
+  ]
 }

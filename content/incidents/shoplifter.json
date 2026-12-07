@@ -720,5 +720,42 @@
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 26th, at approximately 2:22 p.m., an officer responded to a report of shoplifting in progress at the Harbor Plaza corner store. The following video was captured by the officer's body-worn camera.",
-  "place": "Harbor Plaza, 220 Main St"
+  "place": "Harbor Plaza, 220 Main St",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Put It Back",
+      "text": "You talked him into putting it all back. He paid for a gum. Small wins.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Five-Finger Cuffing",
+      "text": "You cuffed him in the snack aisle. The clerk asked if you wanted anything while you were there.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Clean Getaway",
+      "text": "He ran out with the backpack. The streamer filming it got more views than the store makes in a year.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "cleanup",
+      "name": "Cleanup on Aisle Three",
+      "text": "It went wrong in the corner store. Prices went up the next day. They say for security.",
+      "when": {}
+    }
+  ]
 }

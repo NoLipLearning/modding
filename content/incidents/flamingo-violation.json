@@ -284,5 +284,42 @@
       ]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 10:30 a.m., an officer responded to Park Lane, where a homeowners' association president demanded the arrest of a resident over lawn flamingos. The following video was captured by the officer's body-worn camera. The bylaws have since been amended to define a flock."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 10:30 a.m., an officer responded to Park Lane, where a homeowners' association president demanded the arrest of a resident over lawn flamingos. The following video was captured by the officer's body-worn camera. The bylaws have since been amended to define a flock.",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Flamingo Amnesty",
+      "text": "You talked him out. The flamingos stay. The HOA president has requested to speak to your manager.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Lawn Order",
+      "text": "You arrested a man over lawn flamingos. The HOA president clapped. You feel weird about it.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Flight of the Flamingo",
+      "text": "He ran with one flamingo under his arm. He left the others. He said they knew the risks.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "pink",
+      "name": "Pink Mist",
+      "text": "It went wrong on Park Lane. The flamingos saw everything. They're not talking.",
+      "when": {}
+    }
+  ]
 }

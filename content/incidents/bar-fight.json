@@ -818,5 +818,42 @@
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 28th, at approximately 1:12 a.m., an officer responded to a report of a fight in progress at The Anchor bar on Main Street. The following video was captured by the officer's body-worn camera. It contains graphic content.",
-  "place": "The Anchor, 216 Main St"
+  "place": "The Anchor, 216 Main St",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Last Round",
+      "text": "You split them up without a punch. The bartender bought you a soda. It was flat.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Closing Time",
+      "text": "You cuffed the one with the bottle. He was asleep before the car started.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Bar Tab",
+      "text": "He ran out of The Anchor without paying. Nobody chased him. The tab was huge.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "brawl",
+      "name": "Last Call",
+      "text": "It went wrong at The Anchor. They've put the bottle on the wall behind the bar.",
+      "when": {}
+    }
+  ]
 }

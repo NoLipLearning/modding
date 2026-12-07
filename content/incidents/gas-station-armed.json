@@ -603,5 +603,42 @@
   "place": "Quik Fuel on Alder Street",
   "commandText": {
     "explain": "Sir, the clerk called us. Put the gun down and let's talk about this."
-  }
+  },
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Weapon Down",
+      "text": "You talked the gun out of his hand. The clerk gave you a free coffee. It's terrible coffee.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Pump and Cuff",
+      "text": "You took him down without firing. The clerk is putting your photo up next to the lottery tickets.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Drove Off",
+      "text": "He ran off past the pumps. He didn't pay for gas either.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "shootout",
+      "name": "Shootout at the Quik Fuel",
+      "text": "It ended in gunfire. The Quik Fuel is closed. Pump 3 still works somehow.",
+      "when": {}
+    }
+  ]
 }

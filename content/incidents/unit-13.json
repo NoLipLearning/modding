@@ -322,5 +322,42 @@
       ]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 11:50 p.m., an officer responded to U-Hide-It Self Storage, where a man who had bought unit 13 at auction found it already occupied. The following video was captured by the officer's body-worn camera. U-Hide-It has since added the words 'no people' to its auction listings."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 11:50 p.m., an officer responded to U-Hide-It Self Storage, where a man who had bought unit 13 at auction found it already occupied. The following video was captured by the officer's body-worn camera. U-Hide-It has since added the words 'no people' to its auction listings.",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Lease Negotiated",
+      "text": "You talked them into a deal. He keeps the unit for a month. The buyer gets 'everything else'.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Sold As Is",
+      "text": "You cuffed the man living in unit 13. The buyer asked if that counts as delivery.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Moved Out",
+      "text": "He ran off and left everything behind. Legally, the buyer now owns his life.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "lot",
+      "name": "Part of the Lot",
+      "text": "It went wrong at U-Hide-It. Unit 13 is up for auction again. Nobody's bidding.",
+      "when": {}
+    }
+  ]
 }

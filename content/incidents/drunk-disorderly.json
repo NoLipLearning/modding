@@ -430,5 +430,42 @@
       ]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 2nd, at approximately 10:40 p.m., an officer responded to a report of a disorderly patron at The Anchor bar. The following video was captured by the officer's body-worn camera. Several marriages performed during this incident are not legally binding."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 2nd, at approximately 10:40 p.m., an officer responded to a report of a disorderly patron at The Anchor bar. The following video was captured by the officer's body-worn camera. Several marriages performed during this incident are not legally binding.",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Annulled",
+      "text": "You talked him into a cab. He tried to marry the driver. The driver said maybe.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Till Death",
+      "text": "You cuffed him. He said 'I do'. That's not how cuffs work, but he's not wrong.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Runaway Groom",
+      "text": "He ran from The Anchor shouting 'speak now'. Nobody spoke.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "divorce",
+      "name": "Messy Divorce",
+      "text": "It went wrong at The Anchor. Everyone he married is very upset.",
+      "when": {}
+    }
+  ]
 }

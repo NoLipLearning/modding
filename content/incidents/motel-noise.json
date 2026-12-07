@@ -293,5 +293,42 @@
       "mom": ["We don't own a karaoke machine. We barely own a kettle."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 11:30 p.m., an officer responded to the Alibi Inn after guests reported one man singing one song for three hours. The following video was captured by the officer's body-worn camera. The song has not been identified, for legal reasons."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 11:30 p.m., an officer responded to the Alibi Inn after guests reported one man singing one song for three hours. The following video was captured by the officer's body-worn camera. The song has not been identified, for legal reasons.",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Encore Denied",
+      "text": "You talked him off the karaoke machine. The caller asked you to leave it plugged in, for her.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Final Verse",
+      "text": "You cuffed him mid-chorus. He finished the song in the back of the car. Twice.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Exit Stage Left",
+      "text": "He ran with the microphone. The machine is still showing the lyrics to nobody.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "feedback",
+      "name": "Feedback",
+      "text": "It went wrong at the Alibi Inn. The manager added a line to the reviews: 'Noise was handled.'",
+      "when": {}
+    }
+  ]
 }

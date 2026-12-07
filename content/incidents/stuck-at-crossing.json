@@ -256,5 +256,55 @@
     ],
     "witnesses": {}
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 7:40 p.m., an officer responded to the Mill Road rail crossing, where a motorist had been waiting forty minutes for a train. The line closed in 2009. The following video was captured by the officer's body-worn camera."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 7:40 p.m., an officer responded to the Mill Road rail crossing, where a motorist had been waiting forty minutes for a train. The line closed in 2009. The following video was captured by the officer's body-worn camera.",
+  "endings": [
+    {
+      "id": "aid",
+      "name": "All Aboard",
+      "text": "E.M.S. took him away before a train ever came. A train still hasn't come. One might never come.",
+      "when": {
+        "outcome": [
+          "Medical aid",
+          "Taken to hospital"
+        ],
+        "shotsMax": 0,
+        "dead": false
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Last Stop",
+      "text": "You cuffed him at a railway crossing with no train. Somehow it still feels like you were late.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Full Steam",
+      "text": "He woke up and ran down the tracks. Faster than any train this town has had.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "waiting",
+      "name": "Waiting for the Train",
+      "text": "He was fine. He was waiting for the train. You explained there is no train. He's still waiting.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "derailed",
+      "name": "Derailed",
+      "text": "It went wrong at a crossing where nothing ever passes. Something passed.",
+      "when": {}
+    }
+  ]
 }
