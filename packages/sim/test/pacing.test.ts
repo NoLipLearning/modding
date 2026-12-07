@@ -51,7 +51,8 @@ function untilSight(seed: number, max = 400): Shift {
 
 describe('on-view moments', () => {
   test('there are six, each with a notice and an exchange', () => {
-    expect(SIGHTS).toHaveLength(6);
+    expect(SIGHTS).toHaveLength(16);
+    expect(new Set(SIGHTS.map((s) => s.id)).size).toBe(SIGHTS.length);
     for (const s of SIGHTS) expect(s.lines.some(([who]) => who === 'local')).toBe(true);
   });
 

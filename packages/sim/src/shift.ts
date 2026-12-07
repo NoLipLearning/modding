@@ -30,6 +30,7 @@ import {
 import { banterLine } from './banter';
 import { rideAlongTick } from './rideAlong';
 import { dozerTick, firstShiftOptions } from './firstShift';
+import { EN_ROUTE_UPDATES, enRouteLine } from './drives';
 import { FILL_AFTER, fillLine, toneOf, toneOptions } from './laughs';
 import { callKind, districtOf, paceOptions } from './pacing';
 import { updateSights, type SightNow } from './sights';
@@ -72,6 +73,8 @@ export type ShiftCall = {
   state: ShiftCallState;
   offeredAt: number;
   acceptedAt?: number;
+  /** En-route updates dispatch has passed on during the drive. */
+  updates?: number;
   startedAt?: number;
   endedAt?: number;
   /** Where to go: the site's start point. */
@@ -384,7 +387,11 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
     if (alive.some((o) => Math.hypot(o.pos.x - c.at.x, o.pos.z - c.at.z) <= ARRIVE_RADIUS))
       startCall(shift, c);
     else if (tutorial) {
-      // No hurry on the ride-along.
+      // No hurry on the ride-along, and no chatter over the Sergeant.
+    } else if (enRouteDue(shift, c)) {
+      // A long drive: the caller has more to say (plan W12, livelier drives).
+      const k = (c.updates = (c.updates ?? 0) + 1) - 1;
+      say(shift, 'dispatch', enRouteLine(shift.seed, c.n, k, c.address));
     } else if (shift.t >= shift.length) {
       // Time's up and they never got there: dispatch cancels and the shift ends.
       c.state = 'handedOff';
@@ -408,6 +415,13 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   } else if (shift.t >= shift.nextCallAt && shift.t < shift.length - LAST_CALL_BEFORE_END) {
     offerCall(shift);
   }
+}
+
+/** True when an en-route update is due: its time has come and the radio has been quiet a moment. */
+function enRouteDue(shift: Shift, c: ShiftCall): boolean {
+  const at = EN_ROUTE_UPDATES[c.updates ?? 0];
+  if (at === undefined || c.pursuit || c.acceptedAt === undefined) return false;
+  return shift.t >= c.acceptedAt + at && shift.t - (shift.radio.at(-1)?.t ?? -99) > 5;
 }
 
 function say(shift: Shift, who: ShiftLine['who'], text: string, name?: string): void {
