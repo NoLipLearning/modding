@@ -5,6 +5,12 @@ declare const process: { env: Record<string, string | undefined> };
 // PW_PORT picks another preview port when 4173 is busy; PW_CHANNEL=chrome uses an installed Chrome.
 const port = Number(process.env.PW_PORT ?? 4173);
 const channel = process.env.PW_CHANNEL;
+// PW_GPU=1 (set by tools/mac-playtest.sh) draws with the computer's real graphics chip. Without it
+// the picture is drawn by software, which is what cloud machines need and is many times slower.
+const realGpu = process.env.PW_GPU === '1';
+// PW_REUSE=1 keeps using a game server that is already running. Off by default: a leftover server
+// serves old code, and the tests then pass or fail against the wrong build.
+const reuse = process.env.PW_REUSE === '1';
 
 export default defineConfig({
   testDir: './e2e',
@@ -24,9 +30,7 @@ export default defineConfig({
     viewport: { width: 1280, height: 720 },
     launchOptions: {
       args: [
-        '--use-gl=angle',
-        '--use-angle=swiftshader',
-        '--enable-unsafe-swiftshader',
+        ...(realGpu ? [] : ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']),
         // Co-op voice: a fake microphone that is always allowed, and plain local addresses for WebRTC.
         '--use-fake-ui-for-media-stream',
         '--use-fake-device-for-media-stream',
@@ -39,7 +43,7 @@ export default defineConfig({
     {
       command: `npx vite build && npx vite preview --port ${port} --strictPort`,
       url: `http://localhost:${port}`,
-      reuseExistingServer: true,
+      reuseExistingServer: reuse,
       timeout: 180_000,
     },
     {
@@ -47,7 +51,7 @@ export default defineConfig({
       command: 'npm run server',
       cwd: '../..',
       url: 'http://localhost:8787/health',
-      reuseExistingServer: true,
+      reuseExistingServer: reuse,
       timeout: 60_000,
     },
   ],

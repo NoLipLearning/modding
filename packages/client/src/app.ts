@@ -134,6 +134,12 @@ export function createApp(screen: HTMLCanvasElement) {
   // Sculpted bodies are meshed once at a grid size; low detail uses a coarser one (for bodies made from now on).
   setSculptQuality(preset().sculpt);
   const renderer = createRenderer(screen, preset());
+  /** What the graphics card is holding: the developer menu's memory check reads this. */
+  const graphicsMemory = () => ({
+    geometries: renderer.gl.info.memory.geometries,
+    textures: renderer.gl.info.memory.textures,
+    programs: renderer.gl.info.programs?.length ?? 0,
+  });
   /** The selected call and its level. */
   const mission = () => {
     const incident = incidentById(settings.mission);
@@ -358,6 +364,7 @@ export function createApp(screen: HTMLCanvasElement) {
       writeSave(save);
       menu.setRideAlongDone(false);
     },
+    memory: () => graphicsMemory(),
     modifiers: MODIFIERS,
     bindModList: (root, get, set) => bindMutators(root, get, set, MODIFIERS),
   });
@@ -1412,7 +1419,11 @@ export function createApp(screen: HTMLCanvasElement) {
     set testInput(p) {
       play.testInput = p;
     },
-    stats: () => ({ decals: play.gore.count(), events: play.world?.events.length ?? 0 }),
+    stats: () => ({
+      decals: play.gore.count(),
+      events: play.world?.events.length ?? 0,
+      memory: graphicsMemory(),
+    }),
     extra: {
       paused: () => play.input.paused,
       /** Holds the bodycam at (x, z) facing (dx, dz) for `seconds`, as the secret watch sees it. */

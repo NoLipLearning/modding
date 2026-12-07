@@ -13,18 +13,15 @@ call plays out, then you get a narrated "critical incident video" rebuilt from w
 Vision: kinda realistic but funny, easy to learn, and above all **replayable**. The finish line: a new
 friend plays 3 shifts without help, laughs every shift, and wants to play again tomorrow.
 
-## The official plan (work in this order)
+## Where the game is now
 
-1. The first 15 minutes, polished. (Done.)
-2. NPC moods (calm, nervous, drunk, hostile) and consequences **inside** a call.
-3. Reasons to come back: rank, Daily score, a Paid Leave PD case board of story calls that unlock by rank.
-4. Content: both breadth and depth, including a call generator that assembles truly different scenarios.
-5. Friends beta (bug button, quit stats), then ship as a desktop app with our own officer voice.
+The roadmap is built: first 15 minutes, NPC moods, rank and the case board, the call generator, and the
+friends-beta tools (bug button, numbers page). What is left is the friends beta itself, then shipping
+as a desktop app. The current steps are in `docs/lessons.md` under "Now".
 
-Each stage ends with Eric scoring it 1 to 10; below 7 gets fixed first.
-
-**Feature freeze (Eric, Dec 7 2026):** no new features. Only finish, fix and polish what exists, until
-the friends finish line above is met. If an idea is new, write it down as a note; don't build it.
+**New features:** when Eric asks for a feature, build it. Don't add features he didn't ask for. Ideas
+that came from research or from your own review (tuning sliders, a color page, and the like) wait
+until later: write them down as a note, don't build them.
 
 ## Eric's standing rules (do not undo these)
 
@@ -66,17 +63,25 @@ npm run dev          # play at the address it prints (usually http://localhost:5
 npm run server       # co-op server, only needed for co-op
 ```
 
-Before you open a pull request, all of these must pass:
+Keep testing quick. While you work, run only what your change touches:
+
+```bash
+npm run typecheck                          # about 15 seconds
+npx vitest run packages/sim/test/taser     # only the test files whose path matches
+npm run test:changed                       # only tests touched by your branch
+```
+
+Once, before you open a pull request:
 
 ```bash
 npm run lint
 npm run typecheck
-npm test             # unit tests (vitest)
-npm run test:e2e     # browser tests (Playwright, builds the game first)
+npm test             # every unit test: about 8 minutes in the cloud, so run it once, not per edit
 ```
 
-Keep testing quick: lint, typecheck and unit tests on every change. Long browser runs (e2e, chaos,
-first hour) are slow in the cloud; run them on Eric's Mac with `bash tools/mac-playtest.sh`.
+Browser tests: there are 77 files and they crawl in the cloud. Run the short set (`npm run test:smoke`,
+5 files) only when your change touches what the player sees. The full set (`npm run test:e2e`), the
+chaos bot and the first-hour run are for Eric's Mac before a friends wave: `bash tools/mac-playtest.sh`.
 
 Add `?test=1` to the page address to expose the `window.__ci` test hook. Add tests for what you change.
 GitHub Actions minutes have run out, so these checks are run locally; say in the PR which ones you ran
@@ -88,8 +93,9 @@ and the result. If you cannot run e2e, say so plainly.
 - Start a **new branch from the game branch** for each task, named after your tool and task,
   for example `codex/fix-taser-sound` or `jules/add-bar-call`.
 - **One task per branch and per pull request.** Keep it small and focused.
-- Open a pull request **into `claude/practical-edison-bwcrqu`**. Never push to it directly, never
-  force-push, never merge your own PR. A Claude thread reviews and tests it, and Eric decides.
+- Open a pull request **into `claude/practical-edison-bwcrqu`**. Never push to it directly and never
+  force-push. Outside tools (Codex, Jules, Copilot, Grok) never merge their own PR: a Claude thread
+  reviews it. A Claude thread in Eric's project may merge its own PR once the checks above pass.
 - **Never commit secrets** (API keys, tokens, .env files, passwords).
 - Don't add large binary files or new paid services without asking.
 - Don't change these rules or delete other people's work to make your change fit.
@@ -101,12 +107,9 @@ If the task came with a plan, copy every plan item into the PR as a checklist an
 when it is really in the code. Say plainly which items were left out and why. AI coders sometimes
 drop part of a feature silently; this step catches it.
 
+Then have someone else check it: a fresh session that did not write the code reads only the plan
+and the diff and answers pass or fail for each item. Builders grade their own work too kindly.
+
 ## Hard-won lessons
 
-- Browser tests can reuse a leftover preview or co-op server and test old code. Kill leftovers first
-  (`pkill -f vite; pkill -f "@ci/server"`).
-- The cloud browser runs about 8x slower and can run out of memory on long sessions. Use the Mac.
-- Voices are made on Eric's Mac (`npm run voices`); don't try to generate them in the cloud.
-- Give the coder a working example to copy (an existing call, car or NPC) when asking for a new one.
-- Keep plans short (5 steps or fewer per PR). Big plans sprawl and burn usage.
-- Use few AI agents and run them one at a time; each one spends the same usage pool.
+Read `docs/lessons.md` before you start. Add a line there whenever a mistake costs you time.
