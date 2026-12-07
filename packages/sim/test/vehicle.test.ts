@@ -180,4 +180,20 @@ describe('patrol car', () => {
   test('a story call has no drivable cars', () => {
     expect(newCar('x', { x: 0, y: 0, z: 0 }).seats).toEqual([-1, -1]);
   });
+
+  test('a car you drive stops against a person on foot, and can still back away', () => {
+    const w = patrol();
+    press(w);
+    const car = w.cars[0]!;
+    // Someone stands in the road five metres ahead.
+    const ahead = carPoint(car, { x: 0, z: 8 });
+    w.walkers = [{ pos: ahead, yaw: 0, walk: 'x', next: 0, speed: 0, phase: 0 }];
+    tick(w, { move: { x: 0, z: 1 } }, 150);
+    const front = carPoint(car, { x: 0, z: 2.4 });
+    expect(Math.hypot(front.x - ahead.x, front.z - ahead.z)).toBeGreaterThan(0.3);
+    expect(Math.hypot(car.pos.x - ahead.x, car.pos.z - ahead.z)).toBeLessThan(4.5);
+    const at = { ...car.pos };
+    tick(w, { move: { x: 0, z: -1 } }, 60);
+    expect(Math.hypot(car.pos.x - at.x, car.pos.z - at.z)).toBeGreaterThan(1);
+  });
 });

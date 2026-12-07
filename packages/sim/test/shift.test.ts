@@ -300,4 +300,36 @@ describe('day shifts (town step 14)', () => {
       }
     expect(heard).toBeGreaterThan(500);
   });
+
+  describe('leaving an open call', () => {
+    test('dispatch says the call is still open and how to close it', () => {
+      const s = shift(9);
+      untilOffer(s);
+      const c = pendingCall(s)!;
+      answer(s);
+      s.patrol.officers[0]!.pos = { x: c.at.x + 3, y: 0, z: c.at.z };
+      stepShift(s, idle(s));
+      expect(c.state).toBe('onScene');
+      const w = shiftWorld(s);
+      const open = () => s.radio.filter((r) => /is still open/.test(r.text)).length;
+      run(s, 40);
+      expect(open()).toBe(0);
+      // Wander off to the far corner of the map and stay there.
+      const b = w.level.bounds;
+      const far = [b.minX + 5, b.maxX - 5]
+        .flatMap((x) => [b.minZ + 5, b.maxZ - 5].map((z) => ({ x, y: 0, z })))
+        .sort((p, q) => Math.hypot(q.x - c.at.x, q.z - c.at.z) - Math.hypot(p.x - c.at.x, p.z - c.at.z))[0]!;
+      const hold = (sec: number) => {
+        for (let k = 0; k < sec * 30 && c.state === 'onScene'; k++) {
+          w.officer.pos = { ...far };
+          stepShift(s, idle(s));
+        }
+      };
+      hold(35);
+      expect(open()).toBe(1);
+      expect(s.radio.find((r) => /is still open/.test(r.text))!.text).toContain(c.address);
+      hold(65);
+      expect(open()).toBe(2);
+    });
+  });
 });

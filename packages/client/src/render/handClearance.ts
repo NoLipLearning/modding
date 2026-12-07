@@ -22,3 +22,11 @@ export function toolClearance(world: World, from: THREE.Vector3, facing: THREE.Q
   }
   return best;
 }
+
+const AHEAD = new THREE.Vector3(0, 0, -1);
+
+/** Metres to whatever the flashlight beam lands on, out to 4.5 m (Infinity beyond): the beam dims up close. */
+export function beamClearance(world: World, from: THREE.Vector3, facing: THREE.Quaternion): number {
+  dir.copy(AHEAD).applyQuaternion(facing);
+  return raycast(world, from, dir, 4.5)?.dist ?? Infinity;
+}

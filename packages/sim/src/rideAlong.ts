@@ -1,3 +1,4 @@
+import { pointAt } from './points';
 import { DT, type PlayerInput, type World } from './types';
 import { setFlag } from './tutorial';
 import { carPoint, DOORS, seatOf, useCar } from './vehicle';
@@ -85,7 +86,8 @@ function skip(shift: Shift, w: World, id: string, inp: PlayerInput): PlayerInput
       }
       break;
     case 'approach': {
-      const door = w.level.points.driverDoor;
+      // The stop's own door spot (the town map has none of its own).
+      const door = pointAt(w, 'driverDoor');
       if (door) o.pos = { x: door.x + 1.4, y: 0, z: door.z };
       break;
     }

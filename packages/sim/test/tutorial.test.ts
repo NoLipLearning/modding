@@ -73,6 +73,21 @@ describe('ride-along (a guided shift in town)', () => {
     expect(rideAlongStep(s)).not.toBe('walk');
   });
 
+  test('holding skip again and again gets through every step, the walk to the driver included', () => {
+    const s = mk();
+    const seen: string[] = [];
+    for (let k = 0; k < 80 && rideAlongStep(s) && !s.ended; k++) {
+      const id = rideAlongStep(s)!;
+      if (seen.at(-1) !== id) seen.push(id);
+      tick(s, { skipStep: true }, sec(1.2));
+      tick(s, {}, sec(4));
+    }
+    expect(seen).toContain('approach');
+    // It got past the walk-up: the steps after it were reached.
+    expect(seen.indexOf('approach')).toBeLessThan(seen.length - 1);
+    expect(seen).toContain('clear');
+  });
+
   test('teaches the shift loop: answer, car, drive, arrive, then the stop to Code 4', () => {
     const s = mk();
     const seen = play(s);

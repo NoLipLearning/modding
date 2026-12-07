@@ -56,7 +56,7 @@ export type ChestRig = {
   /** Which tool is on screen and how far up it is (0 = at the belt, 1 = in the hand). */
   hand(): HandPose;
   /** Where the view points, how fast you move, and how close a wall is: the tool sways, tucks and lowers. Call before `set`. */
-  moving(m: Omit<SwayIn, 'aim' | 'busy'>): void;
+  moving(m: Omit<SwayIn, 'aim' | 'busy'> & { beam?: number }): void;
   /** A fright (shot at, hit): the hands shake for a few seconds. 0..1. */
   rattle(amount: number): void;
   /** Test only: the sway now (tuck and low ready 0..1, and the offsets). */
@@ -168,7 +168,15 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   const motion = createHandMotion();
   const sway = createHandSway();
   let nearDim = 1;
-  let move: Omit<SwayIn, 'aim' | 'busy'> = { yaw: 0, pitch: 0, speed: 0, wall: Infinity, fx: 1 };
+  /** Nearer than this (m) the beam is held to the brightness it has at this distance. */
+  const BEAM_REF = 4.5;
+  let move: Omit<SwayIn, 'aim' | 'busy'> & { beam?: number } = {
+    yaw: 0,
+    pitch: 0,
+    speed: 0,
+    wall: Infinity,
+    fx: 1,
+  };
   let swayNow: SwayOut = { x: 0, y: 0, z: 0, pitch: 0, yaw: 0, roll: 0, tuck: 0, low: 0 };
   // Where each tool sits on the belt, as an offset from the drawn pose: [x, y, z, pitch, yaw, roll].
   // The pistol is on the right hip, the taser across on the left, the spray front and centre.
@@ -373,7 +381,12 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       // Dimmed, never hidden: a light leaving the scene changes the light count, and every
       // material in view would rebuild its shader (a second-long freeze on a laptop).
       // Up against a wall or a car door the beam would burn it to plain white, so it dims as you close in.
-      const near = Math.min(1, Math.max(0.3, 0.3 + (0.7 * (move.wall - 0.4)) / 2.2));
+      // The beam's own falloff is distance^1.25, so the dimming follows the same curve: a wall at arm's
+      // length is lit about as hard as one BEAM_REF metres away, never a white blob in the middle of the view.
+      const near = Math.min(
+        1,
+        Math.max(0.05, Math.pow(Math.max(0, Math.min(move.wall, move.beam ?? Infinity)) / BEAM_REF, 1.25)),
+      );
       nearDim += (near - nearDim) * (dt ? Math.min(1, dt * 8) : 1);
       torch.intensity = flashlight ? 9 * nearDim : 0;
       spill.intensity = flashlight ? 2.2 * nearDim : 0;
