@@ -126,7 +126,7 @@ export function buildWorldDetail(
   const glowOn = new THREE.MeshBasicMaterial({
     map: glowTex,
     transparent: true,
-    opacity: 0.55,
+    opacity: 0.38,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
@@ -135,7 +135,7 @@ export function buildWorldDetail(
   const bulbOn = toonUnique({
     color: 0x222018,
     emissive: 0xffc27a,
-    emissiveIntensity: 5,
+    emissiveIntensity: 3.2,
   });
   const bulbFlick = bulbOn.clone();
   setFlat(bulbFlick, true);
@@ -621,8 +621,8 @@ export function buildWorldDetail(
       const on = (Math.sin(t * 31) * Math.sin(t * 7.3) > -0.25 ? 1 : 0.08) * lit;
       for (const m of flickerMats)
         m.emissiveIntensity =
-          m.emissive.b > 0.8 ? (1.2 + Math.sin(t * 7) * 0.6 + Math.sin(t * 23) * 0.4) * lit : 5 * on;
-      for (const m of flickerGlow) m.opacity = 0.55 * on;
+          m.emissive.b > 0.8 ? (1.2 + Math.sin(t * 7) * 0.6 + Math.sin(t * 23) * 0.4) * lit : 3.2 * on;
+      for (const m of flickerGlow) m.opacity = 0.38 * on;
     },
   };
 }

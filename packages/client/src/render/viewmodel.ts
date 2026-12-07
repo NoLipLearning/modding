@@ -167,6 +167,7 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
 
   const motion = createHandMotion();
   const sway = createHandSway();
+  let nearDim = 1;
   let move: Omit<SwayIn, 'aim' | 'busy'> = { yaw: 0, pitch: 0, speed: 0, wall: Infinity, fx: 1 };
   let swayNow: SwayOut = { x: 0, y: 0, z: 0, pitch: 0, yaw: 0, roll: 0, tuck: 0, low: 0 };
   // Where each tool sits on the belt, as an offset from the drawn pose: [x, y, z, pitch, yaw, roll].
@@ -371,8 +372,11 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       spill.position.copy(torch.position);
       // Dimmed, never hidden: a light leaving the scene changes the light count, and every
       // material in view would rebuild its shader (a second-long freeze on a laptop).
-      torch.intensity = flashlight ? 9 : 0;
-      spill.intensity = flashlight ? 2.2 : 0;
+      // Up against a wall or a car door the beam would burn it to plain white, so it dims as you close in.
+      const near = Math.min(1, Math.max(0.3, 0.3 + (0.7 * (move.wall - 0.4)) / 2.2));
+      nearDim += (near - nearDim) * (dt ? Math.min(1, dt * 8) : 1);
+      torch.intensity = flashlight ? 9 * nearDim : 0;
+      spill.intensity = flashlight ? 2.2 * nearDim : 0;
       torch.shadow.autoUpdate = flashlight;
     },
     camOff(lower, reach, press) {

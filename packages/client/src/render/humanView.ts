@@ -189,7 +189,8 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const flying: { obj: THREE.Object3D; v: THREE.Vector3; spin: THREE.Vector3; last: number }[] = [];
 
   const bodyMeshes = meshes.slice();
-  const face = createFaceKit(neck, c.skin);
+  const face = createFaceKit(() => sculpt.faceHead(), c.skin);
+  bodyMeshes.push(...face.meshes);
   const gun = group(R.hand, 0, 0, 0);
   const tools = createMateTools(gun);
   gun.visible = false;
@@ -314,15 +315,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       applyLost();
     },
     setFace(f) {
-      const before = face.meshes.length;
       face.set(f);
-      if (face.meshes.length === before) return;
-      // A mood shown for the first time: its new shapes hide and show with the rest of the body.
-      const on = !(character && wantCharacter);
-      for (const m of face.meshes.slice(before)) {
-        m.visible = on;
-        bodyMeshes.push(m);
-      }
     },
     setCharacter(rig) {
       if (character && character !== rig) character.object.removeFromParent();
@@ -355,6 +348,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         shape = nextShape;
       } else sculpt.setLook(colors);
       face.setSkin(colors.skin);
+      face.sync();
       if (nextWear !== wearing || flying.length) {
         for (const m of wear.meshes) {
           m.removeFromParent();
@@ -401,6 +395,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
           stump.quaternion.copy(pv.quaternion);
         }
       sculpt.update(t);
+      face.sync(); // a wound on the head takes the face with it
       for (const f of flying) {
         const dt = Math.min(Math.max(t - f.last, 0), 0.1);
         f.last = t;

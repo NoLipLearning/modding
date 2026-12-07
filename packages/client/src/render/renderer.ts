@@ -1,10 +1,17 @@
 import * as THREE from 'three';
-import type { QualityPreset } from '../quality';
+import { drawScales, outputScale, type QualityPreset } from '../quality';
 import { createBodycamPass, type PostParams } from './bodycamPass';
 
-/** Internal output resolution. The page canvas is this size and the browser scales it to the window. */
+/**
+ * The picture's size in layout units: everything that draws on the page canvas (the HUD, the video
+ * overlay) places things on a 1280x720 grid. The canvas itself holds `OUT` times as many pixels each
+ * way, so text and the 3D picture are sharp on screens bigger than 720p.
+ */
 export const W = 1280;
 export const H = 720;
+
+/** Canvas pixels per layout unit on this page (fixed when the page loads). */
+export const OUT = outputScale();
 
 export type GameRenderer = {
   gl: THREE.WebGLRenderer;
@@ -21,10 +28,12 @@ export type GameRenderer = {
 };
 
 export function createRenderer(screen: HTMLCanvasElement, initial: QualityPreset): GameRenderer {
-  screen.width = W;
-  screen.height = H;
+  screen.width = Math.round(W * OUT);
+  screen.height = Math.round(H * OUT);
   const ctx = screen.getContext('2d');
   if (!ctx) throw new Error('2D canvas unavailable');
+  // Everything drawn on the canvas from here on is placed in 1280x720 units.
+  ctx.scale(OUT, OUT);
   const gl = new THREE.WebGLRenderer({
     antialias: false,
     preserveDrawingBuffer: true,
@@ -53,10 +62,9 @@ export function createRenderer(screen: HTMLCanvasElement, initial: QualityPreset
     exposure: 1.6,
     setQuality(next) {
       preset = next;
-      const w = Math.round(W * preset.renderScale);
-      const h = Math.round(H * preset.renderScale);
-      gl.setSize(w, h, false);
-      rt.setSize(w, h);
+      const s = drawScales(preset.renderScale, OUT);
+      gl.setSize(Math.round(W * s.post), Math.round(H * s.post), false);
+      rt.setSize(Math.round(W * s.scene), Math.round(H * s.scene));
       gl.shadowMap.enabled = preset.shadows;
       gl.shadowMap.needsUpdate = true;
     },

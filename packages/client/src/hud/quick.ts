@@ -66,7 +66,7 @@ export function drawQuick(
   if (!lines.length) return;
   const fresh = followUps(w);
   const sel = q.sel;
-  const x = W / 2 + 58;
+  const x = W / 2 + 104; // clear of someone standing at talking distance
   const rowH = fs(24);
   const y0 = Math.min(H / 2 + 6, bottom - (lines.length + 1) * rowH);
   // The key label's width (a rebound key can be longer than one letter): the other lines line up after it.

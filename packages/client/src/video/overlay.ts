@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { clockStr, feet, speechSeconds, type Freeze, type VideoPlan } from '@ci/director';
 import type { Review } from '@ci/sim';
-import { W, H } from '../render/renderer';
+import { W, H, OUT } from '../render/renderer';
+import { LENS_K } from '../render/bodycamPass';
 import {
   DISPLAY,
   drawBodycamOverlay,
@@ -117,7 +118,7 @@ const drawWatermark = (ctx: CanvasRenderingContext2D) =>
 function pixelateHead(ctx: CanvasRenderingContext2D, s: OverlayState): boolean {
   const pp = project(s.camera, s.headWorld);
   if (!pp) return false;
-  const p = throughLens(pp, 0.42);
+  const p = throughLens(pp, LENS_K);
   const dist = s.camera.position.distanceTo(s.headWorld);
   if (dist < 0.3) return false;
   const size = Math.min(
@@ -133,11 +134,21 @@ function pixelateHead(ctx: CanvasRenderingContext2D, s: OverlayState): boolean {
   const cw = Math.min(sz, W - cx);
   const ch = Math.min(sz, H - cy);
   if (cw < 1 || ch < 1) return false;
-  const img = ctx.getImageData(cx, cy, cw, ch);
+  // The canvas holds OUT pixels per layout unit, and getImageData counts in canvas pixels.
+  const img = ctx.getImageData(
+    Math.round(cx * OUT),
+    Math.round(cy * OUT),
+    Math.max(1, Math.round(cw * OUT)),
+    Math.max(1, Math.round(ch * OUT)),
+  );
+  const iw = img.width;
+  const ih = img.height;
   const b = Math.max(4, Math.round(sz / 6));
   for (let by = 0; by < ch; by += b)
     for (let bx = 0; bx < cw; bx += b) {
-      const i = ((by + Math.min(b >> 1, ch - by - 1)) * cw + (bx + Math.min(b >> 1, cw - bx - 1))) * 4;
+      const sx = Math.min(iw - 1, Math.round((bx + Math.min(b >> 1, cw - bx - 1)) * OUT));
+      const sy = Math.min(ih - 1, Math.round((by + Math.min(b >> 1, ch - by - 1)) * OUT));
+      const i = (sy * iw + sx) * 4;
       ctx.fillStyle = `rgb(${img.data[i]},${img.data[i + 1]},${img.data[i + 2]})`;
       ctx.fillRect(cx + bx, cy + by, b, b);
     }
@@ -237,7 +248,7 @@ function drawHighlights(ctx: CanvasRenderingContext2D, s: OverlayState): void {
     const target = h.target === 'hand' ? s.handWorld : s.chestWorld;
     const pp = project(s.camera, target);
     if (!pp) continue;
-    const p = throughLens(pp, 0.42);
+    const p = throughLens(pp, LENS_K);
     if (p.x < 0 || p.y < 0 || p.x > W || p.y > H) continue;
     const grow = 1 + 0.7 * Math.max(0, 1 - el / 0.25);
     const fade = Math.min(1, (h.dur - el) / 0.3);
@@ -396,7 +407,7 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
       const target = f.target === 'hand' ? s.handWorld : f.target === 'chest' ? s.chestWorld : null;
       const pp = target ? project(s.camera, target) : null;
       if (target && pp) {
-        const p = throughLens(pp, 0.42);
+        const p = throughLens(pp, LENS_K);
         const r =
           Math.min(140, Math.max(26, 120 / s.camera.position.distanceTo(target))) *
           (1 + 0.06 * Math.sin(s.frozenEl * 6));
