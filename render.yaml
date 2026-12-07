@@ -6,6 +6,7 @@ services:
     name: critical-incident
     runtime: node
     plan: starter
+    region: virginia
     branch: claude/practical-edison-bwcrqu
     autoDeploy: true
     buildCommand: npm ci && npm run build

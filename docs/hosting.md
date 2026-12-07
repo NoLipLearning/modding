@@ -9,7 +9,9 @@ page and runs the co-op server on the same address, so a friend only needs a lin
 About $7 a month (Render's Starter plan, set in `render.yaml`). The free plan gives the server a
 tenth of a processor, which made co-op lag badly (pings of 500 ms and skipped updates; measured Dec 7,
 2026). Starter gives half a processor and never goes to sleep. It needs a card on file in Render's
-Billing page. To go back to free, set `plan: free` in `render.yaml`.
+Billing page. It runs in Virginia (`region: virginia`), close to the East Coast; Render cannot move a
+live service between regions, so changing it means deleting the service and syncing the blueprint again.
+To go back to free, set `plan: free` in `render.yaml`.
 
 ## One-time setup (about 10 minutes)
 
