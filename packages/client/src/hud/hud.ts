@@ -153,7 +153,8 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   const wheelOpen = !!s.wheel?.open || !!s.wheel?.gear.open;
   const cues = s.cueHints && near && o.alive && !wheelOpen ? visibleCues(w) : [];
   if (cues.length) txt(ctx, cues.join('  ·  '), W / 2, barY - 28, 15, '#ffd34d', 'center', DISPLAY, '600');
-  if (s.wheel && near && o.alive && !wheelOpen && !s.paused)
+  // Not under the controls list: the two used to print over each other.
+  if (s.wheel && near && o.alive && !wheelOpen && !s.paused && !s.showHelp)
     drawQuick(ctx, w, s.wheel.quick, barY - 50, keyLabel(k.talk));
   if (pr && !wheelOpen) drawPrompt(ctx, parsePrompt(pr), W / 2, barY - 6, { size: 19 });
   if (s.hint && !wheelOpen && !s.paused) drawHint(ctx, s.hint);
@@ -202,33 +203,33 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
           : o.weapon === 4 && o.longGun
             ? `${LONG_GUN_NAME[o.longGun.id].toUpperCase()}  ${o.longGun.loadAt ? 'LOADING' : `${o.longGun.mag} IN`}  ·  ${o.longGun.spare} SPARE`
             : 'HOLSTERED';
-  txt(ctx, label, 34, H - 34, 16, 'rgba(255,255,255,.9)');
-  if (o.hp < 100 && o.alive) txt(ctx, 'INJURED', 34, H - 34 - fs(24), 16, '#ff8a84');
+  txt(ctx, label, 34, H - 34, 17, 'rgba(255,255,255,.9)', 'left', DISPLAY, '600');
+  if (o.hp < 100 && o.alive) txt(ctx, 'INJURED', 34, H - 34 - fs(24), 17, '#ff8a84', 'left', DISPLAY, '700');
   if (s.showHelp && !wheelOpen) {
     const base = helpLines(k);
     const help = base;
     // Below the dispatch strip while a radio line is up, so neither covers the other.
     const radioUp = s.captions.some((c) => c.who === 'DISPATCH' && c.until > w.t);
     const top = radioUp ? 150 : 24;
-    const font = '"IBM Plex Mono",monospace';
-    ctx.font = `500 ${fs(16)}px ${font}`;
-    const boxW = Math.max(...help.map((l) => ctx.measureText(l).width)) + 24;
+    // Same type as the rest of the HUD. A line that is "key  what it does" is set in two columns.
+    const rows = help.map((l) => {
+      const m = /^ {2}(.+?) {2}(.+)$/.exec(l);
+      return m ? { key: m[1]!, text: m[2]! } : { key: '', text: l.trim(), head: !l.startsWith(' ') };
+    });
+    ctx.font = `700 ${fs(17)}px ${DISPLAY}`;
+    const keyW = Math.max(...rows.map((r) => ctx.measureText(r.key).width)) + 16;
+    ctx.font = `500 ${fs(17)}px ${DISPLAY}`;
+    const boxW = Math.max(...rows.map((r) => (r.key ? keyW : 0) + ctx.measureText(r.text).width)) + 44;
     const lh = fs(24);
     ctx.fillStyle = 'rgba(0,0,0,.72)';
-    ctx.fillRect(24, top, boxW, help.length * lh + 18);
-    help.forEach((l, i) => {
-      const head = !l.startsWith(' ');
-      txt(
-        ctx,
-        l,
-        36,
-        top + fs(24) + i * lh,
-        16,
-        head ? '#ffd34d' : '#f2f2f2',
-        'left',
-        font,
-        head ? '700' : '500',
-      );
+    ctx.beginPath();
+    ctx.roundRect(24, top, boxW, help.length * lh + 18, 6);
+    ctx.fill();
+    rows.forEach((r, i) => {
+      const y = top + fs(24) + i * lh;
+      if (r.head) return txt(ctx, r.text, 36, y, 15, '#ffd34d', 'left', DISPLAY, '700');
+      if (r.key) txt(ctx, r.key, 48, y, 17, '#ffffff', 'left', DISPLAY, '700');
+      txt(ctx, r.text, 48 + (r.key ? keyW : 0), y, 17, '#e6e6e6', 'left', DISPLAY, '500');
     });
   } else if (!wheelOpen && !s.paused) {
     drawPrompt(ctx, [{ key: 'Tab', text: 'Controls' }], 24, 44, { size: 16, align: 'left' });
