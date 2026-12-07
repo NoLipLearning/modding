@@ -35,7 +35,7 @@ const WATCH = 3;
 const FACE = 4;
 
 export type HandLook = { skin: number; glove: number; guard: number };
-export const DEFAULT_HAND_LOOK: HandLook = { skin: 0xc59374, glove: 0x1d2027, guard: 0x474d5c };
+export const DEFAULT_HAND_LOOK: HandLook = { skin: 0xc59374, glove: 0x353b4a, guard: 0x69728a };
 const WATCH_HEX = 0x15161a;
 const FACE_HEX = 0x9fe8c0;
 

@@ -414,7 +414,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         const g = level.doors[i];
         if (g) g.rotation.y = (levelData.doors?.[i]?.rotY ?? 0) + a;
       });
-      cars.apply(f.cars, f.t);
+      cars.apply(f.cars, f.t, camera.position);
       strips.apply(f.strips);
       crashes.apply(f.crashes);
       const crew = f.ems?.medics ?? [];
