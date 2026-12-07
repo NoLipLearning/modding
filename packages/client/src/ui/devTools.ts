@@ -23,6 +23,8 @@ export type DevDeps = {
   /** Whether every case on the board is open whatever the rank, and a way to switch that. */
   allCases(): boolean;
   setAllCases(on: boolean): void;
+  /** How many shapes, pictures and shader programs the graphics card is holding right now. */
+  memory(): { geometries: number; textures: number; programs: number };
   modifiers: readonly { id: ModId; name: string; blurb: string }[];
   /** Fills a checklist of the modifiers (the same one the Play screen uses). */
   bindModList(root: HTMLElement, get: () => ModId[], set: (m: ModId[]) => void): () => void;
@@ -70,7 +72,15 @@ export function bindDevTools(d: DevDeps): { stop(): StopOverrides; refresh(): vo
   rank.replaceChildren(...RANKS.map((r, i) => option(String(i), `${i + 1}. ${r.title} (${r.xp} XP)`)));
   const xp = $<HTMLInputElement>('devXp');
   const now = $('devCareerNow');
+  // A count that keeps climbing call after call means something is never freed (a memory leak).
+  const mem = $('devMemory');
+  const mem0 = d.memory();
   const refresh = () => {
+    const m = d.memory();
+    mem.textContent =
+      `Now: ${m.geometries} shapes, ${m.textures} pictures, ${m.programs} shaders. ` +
+      `When the game opened: ${mem0.geometries}, ${mem0.textures}, ${mem0.programs}. ` +
+      `If these keep growing after every call, tell Claude.`;
     const p = xpProgress(d.xp());
     now.textContent = `Now: ${p.title}, ${Math.floor(d.xp())} XP.`;
     rank.value = String(p.rank);

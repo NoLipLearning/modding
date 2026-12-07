@@ -52,7 +52,11 @@ export type DebugHost = {
   /** Steps the sim synchronously, `seconds` of game time, using the sticky test input. */
   advance(seconds: number): void;
   testInput: Partial<PlayerInput>;
-  stats(): { decals: number; events: number };
+  stats(): {
+    decals: number;
+    events: number;
+    memory: { geometries: number; textures: number; programs: number };
+  };
   extra: Record<string, unknown>;
 };
 

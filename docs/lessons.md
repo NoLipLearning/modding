@@ -1,0 +1,40 @@
+# Hard-won lessons
+
+Short rules that each came from a real mistake. Read before you start. Add a line when something
+costs you time, in the form "do this, because that happened".
+
+## Now
+
+- The game's features are built. The next steps are Eric's voice run, his own 3-shift playthrough,
+  then two waves of friends. Plan: the "Next steps" page Eric approved on Dec 7, 2026.
+- Fix what stops a friend finishing 3 shifts first. Build new features when Eric asks for them.
+
+## Testing
+
+- Browser tests used to reuse a game server that was already running and so tested old code. They
+  now start their own. Only set `PW_REUSE=1` when you started the server yourself a moment ago.
+- The cloud browser draws by software, runs about 8 times slower than a real computer and can run
+  out of memory on long sessions. Long runs belong on Eric's Mac (`bash tools/mac-playtest.sh`).
+- The full unit test set takes about 8 minutes in the cloud. Run matching files while you work and
+  the full set once.
+- Browser tests can be flaky in the cloud: retry a failed one once before you believe a failure.
+- The chaos bot (`npm run chaos`) lists calls that never end as warnings. Random input cannot
+  always finish a call, so a warning is not a bug by itself. The same call twice is worth a look.
+
+## Building
+
+- Game rules live in `packages/sim` only. If you fix a rule, check whether solo play and co-op each
+  have their own copy of that code, and fix both. AI coders often patch one twin and miss the other.
+- Give the coder a working example to copy (an existing call, car or NPC) when asking for a new one.
+- Keep plans short (5 steps or fewer per PR). Big plans sprawl and burn usage.
+- Use few AI agents and run them one at a time; each one spends the same usage pool. For a small
+  fix, one session doing the work itself is cheaper than a planner plus a builder.
+- Claude cannot hear. For anything about sound, list what should be heard and ask Eric to listen.
+- three.js never frees shapes and pictures by itself. When you remove something from the scene for
+  good, release its geometry, material and textures. The developer menu's "Memory check" line shows
+  the counts; they should stop growing after the first couple of calls.
+
+## Voices and hosting
+
+- Voices are made on Eric's Mac (`npm run voices`); don't try to generate them in the cloud.
+- The online game deploys from the game branch by itself. A merge is a release to friends.
