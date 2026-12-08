@@ -264,9 +264,9 @@ export function createGore(
             const rout = THREE.MathUtils.clamp(spec.r * BODY_SCALE * (limb ? 0.95 : 0.75), 0.04, 0.085);
             const rin = rout * 0.6;
             const inP = (hit.enter ?? entry).clone().addScaledVector(dir, (rin * 0.35) / BODY_SCALE);
-            driver.carve(spec.pivot, inP, rin, seed);
+            driver.carve(spec.pivot, inP, rin, seed, true);
             const outP = (hit.exit ?? exit).clone().addScaledVector(dir, (-rout * 0.2) / BODY_SCALE);
-            driver.carve(spec.pivot, outP, rout, hash32(seed, 3));
+            driver.carve(spec.pivot, outP, rout, hash32(seed, 3), true);
             const side = new THREE.Vector3(0, 1, 0).cross(dir);
             if (side.lengthSq() < 1e-4) side.set(1, 0, 0);
             side.normalize();
@@ -284,6 +284,7 @@ export function createGore(
                 at,
                 rout * (0.45 + ((hash32(seed, 20 + b) % 100) / 100) * 0.2),
                 hash32(seed, 30 + b),
+                b < bites - 1, // the last bite rebuilds the mesh once for the whole shot
               );
             }
             carved.add(driver);
