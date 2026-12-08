@@ -103,6 +103,62 @@ test.describe('hole looks', () => {
   }
 });
 
+test.describe('render aid', () => {
+  test.skip(!process.env.AID_SHEET, 'set AID_SHEET=<dir> to make the render aid pictures');
+  test('the med bag, the pad and the dressing', async ({ page, errors }) => {
+    test.setTimeout(600_000);
+    const dir = process.env.AID_SHEET!;
+    mkdirSync(dir, { recursive: true });
+    await page.goto('/?test=1');
+    await page.waitForFunction(() => (window as unknown as { __ci?: unknown }).__ci !== undefined);
+    await page.evaluate(() => {
+      const ci = window.__ci;
+      ci.start({ seed: 3, mission: 'traffic-stop', driverMode: 'fight', levelId: 'neighborhood' });
+      const w = ci.world() as unknown as W;
+      w.officer.hp = 100000;
+      w.driver.exitAt = 0;
+      for (let i = 0; i < 100 && w.driver.state !== 'standing'; i++) ci.advance(0.1);
+      w.driver.beatAt = w.t + 1000;
+      w.driver.pos.x = 0;
+      w.driver.pos.z = -45;
+      w.officer.pos.x = 0;
+      w.officer.pos.z = -43.4;
+      ci.advance(0.3);
+    });
+    await page.keyboard.press('Tab');
+    const chest = () => page.evaluate(() => (window.__ci as unknown as Hook).driverHitParts()[1]!);
+    await view(page, await chest(), { x: 0, y: 0, z: -43.4 }, false, true, 0.15);
+    await page.evaluate(() => window.__ci.advance(4));
+    const p = await chest();
+    const from = { x: p.x + 0.5, y: 0, z: p.z + 0.9 };
+    await view(page, p, from, true, false, 0.4);
+    await page.screenshot({ path: `${dir}/0-before.png` });
+    const aided = await page.evaluate(() => {
+      const ci = window.__ci;
+      const w = ci.world() as unknown as W & { driver: { aided: boolean }; events: { type: string }[] };
+      ci.input({ aid: true });
+      ci.advance(1 / 30);
+      ci.input({ aid: false });
+      return w.driver.aided && w.events.some((e) => e.type === 'aid');
+    });
+    expect(aided).toBe(true);
+    let n = 1;
+    for (const secs of [0.5, 0.9, 1.6, 2.2, 2.5]) {
+      await view(page, p, from, true, false, secs);
+      await page.waitForTimeout(secs * 1000);
+      await page.screenshot({ path: `${dir}/${n++}-aid.png` });
+    }
+    // The dressing stays on once the hands have gone.
+    await page.waitForFunction(() => !(window.__ci as unknown as { aiding?(): boolean }).aiding?.(), null, {
+      timeout: 60_000,
+    });
+    await page.waitForTimeout(8000);
+    await view(page, p, from, true, false, 0.3);
+    await page.screenshot({ path: `${dir}/9-done.png` });
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('blood looks', () => {
   test.skip(!OUT, 'set GORE_SHEET=<dir> to make the blood look pictures');
   for (const look of (process.env.GORE_LOOKS ?? 'now,wet,comic,max').split(',')) {

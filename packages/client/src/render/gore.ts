@@ -7,6 +7,7 @@ import type { HumanView } from './humanView';
 import { createLumps, type LumpBox } from './lumps';
 import { createImpacts } from './impacts';
 import { createLensDrops } from './lensDrops';
+import { createAidScene, type AidSpot } from './aidScene';
 import { hash32 } from './sculpt/sdf';
 import { HEAD_EYE_Y } from './sculpt/anatomy';
 import { goreStyle, holeStyle } from './goreStyle';
@@ -18,6 +19,8 @@ export type Gore = {
   update(dt: number): void;
   /** Visible persistent marks: splats, pools, wounds, carved craters, torn lumps and chipped walls, cars and glass. */
   count(): number;
+  /** True while the render aid animation plays (the officer's hands are busy: the weapon is put away). */
+  aiding(): boolean;
   /** Blood on the bodycam lens, for the bodycam pass. */
   lens: Float32Array;
 };
@@ -192,6 +195,9 @@ export function createGore(
   const wounds: THREE.Mesh[] = [];
   const wires: { l: THREE.Line; life: number }[] = [];
 
+  const aid = createAidScene(scene);
+  /** The last place each body was hit (the way in), for the dressing to go on. */
+  const aidSpots = new Map<HumanView, AidSpot>();
   const lumps = createLumps(scene, boxes);
   const impacts = createImpacts(scene, levelRoot);
   /** Wounds dug into sculpted bodies and the bodies to mend again on reset. */
@@ -405,6 +411,7 @@ export function createGore(
   };
   return {
     lens: lens.data,
+    aiding: () => aid.time() > 0,
     reset() {
       for (let i = 0; i < MAXP; i++) {
         life[i] = 0;
@@ -420,6 +427,8 @@ export function createGore(
       trail.reset();
       lens.reset();
       woundSpots.length = 0;
+      aid.reset();
+      aidSpots.clear();
       wounds.forEach((w) => w.removeFromParent());
       wounds.length = 0;
       wires.forEach((w) => scene.remove(w.l));
@@ -541,6 +550,7 @@ export function createGore(
             // Through and through: a bigger, ragged hole where the round leaves the body.
             wounds.push(...bodyHole(pivot, exit, dir, r * 1.8, true));
           }
+          aidSpots.set(driver, { pivot, local: entry.clone(), normal: n.clone() });
           exitWorld = pivot.localToWorld(exit.clone());
         }
         if (particles) {
@@ -605,6 +615,8 @@ export function createGore(
       } else if (e.type === 'settled') {
         if (pendingPool > 0) pool(e.pos.x, e.pos.z, pendingPool, e.bleed ?? pendingBleed);
         pendingPool = 0;
+      } else if (e.type === 'aid') {
+        aid.start(aidSpots.get(driver) ?? null, driver.pivots.spine ?? driver.root, eye(), particles);
       } else if (e.type === 'drip') {
         trail.drop(e.pos.x, e.pos.z, e.size, e.n);
       } else if (e.type === 'taser' && particles) {
@@ -658,6 +670,7 @@ export function createGore(
         }
         if (s.left <= 0) spurts.splice(i, 1);
       }
+      aid.update(dt, eye());
       lumps.update(dt);
       lens.update(dt);
       impacts.update(dt);
@@ -683,6 +696,7 @@ export function createGore(
         wounds.length +
         carves +
         lumps.count() +
+        aid.count() +
         impacts.count()
       );
     },
