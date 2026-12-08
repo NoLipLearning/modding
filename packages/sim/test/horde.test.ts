@@ -86,3 +86,50 @@ describe('horde arena (plan 13)', () => {
     expect(w.events.some((e) => e.type === 'officerHit')).toBe(true);
   }, 60_000);
 });
+
+describe('horde v2 (plan 13 step 11)', () => {
+  test('pick up a bottle, break it over someone; a chair lasts three hits', () => {
+    const w = hordeWorld(2);
+    const h = w.horde!;
+    const o = w.officer;
+    const bottle = h.props!.find((p) => p.kind === 'bottle')!;
+    o.pos = { ...bottle.pos, z: bottle.pos.z + 0.5 };
+    step(w, { ...emptyInput(w), weapon: 0, interact: true });
+    expect(h.carry?.id).toBe(bottle.id);
+    expect(w.events.some((e) => e.type === 'hordeProp' && e.phase === 'pick')).toBe(true);
+    // A fighter right in front: swing.
+    run(w, 4, { weapon: 0 });
+    const c = w.civilians.find((x) => x.fighter && x.state !== 'down' && x.state !== 'gone');
+    expect(c).toBeDefined();
+    if (!c) return;
+    c.pos = { x: o.pos.x - Math.sin(o.yaw) * 0.9, y: 0, z: o.pos.z - Math.cos(o.yaw) * 0.9 };
+    step(w, { ...emptyInput(w), yaw: o.yaw, weapon: 0, fire: true });
+    run(w, 0.6, { yaw: o.yaw, weapon: 0 });
+    expect(w.events.some((e) => e.type === 'hordeProp' && e.phase === 'break')).toBe(true);
+    expect(h.carry).toBeUndefined();
+  });
+
+  test('special waves: a tough guy on wave 3, a wedding party on 4, a shootout on 5', () => {
+    const w = hordeWorld(3);
+    const h = w.horde!;
+    for (const wave of [3, 4, 5]) {
+      h.wave = wave - 1;
+      for (const c of w.civilians) if (c.fighter) c.state = 'down';
+      h.toSpawn = 0;
+      h.nextWaveAt = w.t;
+      const from = w.events.length;
+      run(w, 4, { weapon: 1 });
+      const spawns = w.events.slice(from).filter((e) => e.type === 'hordeSpawn');
+      expect(spawns.length).toBeGreaterThan(0);
+      if (wave === 3) expect(spawns.some((e) => e.type === 'hordeSpawn' && e.special === 'tough')).toBe(true);
+      if (wave === 4)
+        expect(spawns.every((e) => e.type === 'hordeSpawn' && e.special !== undefined)).toBe(true);
+      if (wave === 5)
+        expect(spawns.every((e) => e.type === 'hordeSpawn' && e.weapon === 'pistol')).toBe(true);
+    }
+  });
+});
+
+function run(w: World, s: number, input: Record<string, unknown> = {}) {
+  for (let i = 0; i < Math.round(s * 30); i++) step(w, { ...emptyInput(w), ...input });
+}

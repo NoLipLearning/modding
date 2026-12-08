@@ -37,7 +37,7 @@ import { updateLongGunLoad } from './beanbag';
 import { updateLongGunPeople } from './longGunPeople';
 import { updateInteractions } from './interactions';
 import { updateOfficerFists } from './fists';
-import { startHorde, updateHorde } from './horde';
+import { hordePickUp, startHorde, updateHorde } from './horde';
 import { updateStop } from './stop';
 import { recordFrame } from './recorder';
 import { pointAt } from './points';
@@ -587,7 +587,10 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
           issueCommand(world, keys.command as CommandId, !!keys.firm),
         );
       if (keys.ask) asSuspect(world, targetSuspect(world), () => talkInput(world, keys.ask!, !!keys.firm));
-      asSuspect(world, nearestSuspect(world), () => updateInteractions(world, input));
+      // Plan 13 step 11: in the horde arena the use key picks up things to swing.
+      if (world.horde && hordePickUp(world, input.interact && !o.lastInteract))
+        o.lastInteract = input.interact;
+      else asSuspect(world, nearestSuspect(world), () => updateInteractions(world, input));
       updateSecrets(world);
     });
   });

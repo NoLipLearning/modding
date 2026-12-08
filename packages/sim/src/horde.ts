@@ -51,6 +51,8 @@ export const HORDE = {
 export type FighterWeapon = 'fist' | 'knife' | 'pistol';
 export type Fighter = {
   weapon: FighterWeapon;
+  /** Plan 13 step 11: a horde special (a tough guy, a wedding guest). */
+  special?: 'tough' | 'wedding';
   /** Holds an attack slot this tick. */
   slot: boolean;
   windAt: number;
@@ -76,7 +78,22 @@ export type HordeState = {
   center: { x: number; z: number };
   /** Fist hits that landed on the officer this run (the first two cannot put him down). */
   landed: number;
+  /** Plan 13 step 11: things lying about to pick up and swing, and the one in hand. */
+  props?: HordeProp[];
+  carry?: { id: string; hits: number };
 };
+
+/** Something to swing: a bottle breaks on the first hit, a chair after three, a pool cue after four. */
+export type HordePropKind = 'bottle' | 'chair' | 'cue';
+export type HordeProp = { id: string; kind: HordePropKind; pos: Vec3; gone: boolean };
+export const PROP_KINDS: Record<HordePropKind, { mult: number; hits: number; reach: number; down: number }> =
+  {
+    bottle: { mult: 2.5, hits: 1, reach: 1.2, down: 0.6 },
+    chair: { mult: 2.0, hits: 3, reach: 1.3, down: 0.5 },
+    cue: { mult: 1.6, hits: 4, reach: 1.7, down: 0.35 },
+  };
+/** Special waves: a tough guy every third wave, a wedding party every fourth, a shootout every fifth. */
+export const SPECIALS = { toughEvery: 3, weddingEvery: 4, shootoutEvery: 5, toughHp: 260 };
 
 export const HORDE_TAUNTS = [
   'Overtime this, pig!',
@@ -114,7 +131,69 @@ export function startHorde(world: World): void {
     downed: 0,
     center: { x: o.pos.x, z: o.pos.z },
     landed: 0,
+    props: [],
   };
+  layProps(world);
+}
+
+/** Six things to pick up, scattered round the arena. */
+function layProps(world: World): void {
+  const h = world.horde!;
+  const kinds: HordePropKind[] = ['bottle', 'bottle', 'chair', 'chair', 'cue', 'bottle'];
+  h.props = kinds.map((kind, i) => {
+    const a = (i / kinds.length) * Math.PI * 2 + world.rng.range(-0.3, 0.3);
+    const r = world.rng.range(3, 8);
+    return {
+      id: `p${i}`,
+      kind,
+      pos: { x: h.center.x + Math.sin(a) * r, y: 0, z: h.center.z + Math.cos(a) * r },
+      gone: false,
+    };
+  });
+}
+
+/** The use key near a prop with nothing drawn picks it up (or swaps). */
+export function hordePickUp(world: World, interact: boolean): boolean {
+  const h = world.horde;
+  const o = world.officer;
+  if (!h?.props || !interact || o.weapon !== 0) return false;
+  const near = h.props.find((p) => !p.gone && dist2d(p.pos, o.pos) < 1.3);
+  if (!near) return false;
+  if (h.carry) {
+    const held = h.props.find((p) => p.id === h.carry!.id);
+    if (held) {
+      held.gone = false;
+      held.pos = { ...o.pos };
+    }
+  }
+  near.gone = true;
+  h.carry = { id: near.id, hits: 0 };
+  world.events.push({ t: world.t, type: 'hordeProp', id: near.id, kind: near.kind, phase: 'pick' });
+  return true;
+}
+
+/** The held thing, if any. */
+export function carried(world: World): HordeProp | null {
+  const h = world.horde;
+  if (!h?.carry || !h.props) return null;
+  return h.props.find((p) => p.id === h.carry!.id) ?? null;
+}
+
+/** A swing with the held thing landed: wear it, maybe break it. */
+export function carryHit(world: World): void {
+  const h = world.horde!;
+  const p = carried(world);
+  if (!p || !h.carry) return;
+  h.carry.hits++;
+  if (h.carry.hits >= PROP_KINDS[p.kind].hits) {
+    world.events.push({ t: world.t, type: 'hordeProp', id: p.id, kind: p.kind, phase: 'break' });
+    h.carry = undefined;
+    // A new one turns up somewhere else in the arena a little later.
+    const a = world.rng.range(0, Math.PI * 2);
+    const r = world.rng.range(4, 9);
+    p.pos = { x: h.center.x + Math.sin(a) * r, y: 0, z: h.center.z + Math.cos(a) * r };
+    p.gone = false;
+  }
 }
 
 const waveSize = (wave: number) => 4 + 3 * wave;
@@ -157,8 +236,13 @@ function spawn(world: World, c: Civilian): void {
   c.stagger = 0;
   c.pose = POSES.agitated.slice();
   c.blend = POSES.agitated.slice();
+  const shootout = h.wave >= SPECIALS.shootoutEvery && h.wave % SPECIALS.shootoutEvery === 0;
+  const tough = h.wave % SPECIALS.toughEvery === 0 && h.toSpawn === waveSize(h.wave);
+  const wedding = h.wave % SPECIALS.weddingEvery === 0;
+  if (tough) c.hp = SPECIALS.toughHp;
   c.fighter = {
-    weapon: rollWeapon(world, h.wave),
+    special: tough ? 'tough' : wedding ? 'wedding' : undefined,
+    weapon: shootout ? 'pistol' : tough ? 'fist' : rollWeapon(world, h.wave),
     slot: false,
     windAt: -1,
     hand: 'R',
@@ -172,7 +256,16 @@ function spawn(world: World, c: Civilian): void {
     pathAt: 0,
   };
   h.toSpawn--;
-  world.events.push({ t: world.t, type: 'hordeSpawn', id: c.id, weapon: c.fighter.weapon });
+  world.events.push({
+    t: world.t,
+    type: 'hordeSpawn',
+    id: c.id,
+    weapon: c.fighter.weapon,
+    ...(c.fighter.special ? { special: c.fighter.special } : {}),
+  });
+  if (tough) civSay(world, c, world.rng.pick(["I don't feel pain!", 'Hit me! I dare you!']), true);
+  else if (wedding && world.rng.next() < 0.3)
+    civSay(world, c, world.rng.pick(['I object!', 'Speak now, pig!', 'Open bar, boys!']), true);
 }
 
 /** One tick of the arena (runs instead of the bystanders' own brains). */
@@ -205,6 +298,18 @@ export function updateHorde(world: World): void {
     h.nextWaveAt = -1;
     refill(world);
     world.events.push({ t: world.t, type: 'hordeWave', wave: h.wave, cleared: false });
+    if (h.wave % SPECIALS.weddingEvery === 0)
+      world.events.push({
+        t: world.t,
+        type: 'radio',
+        text: 'Dispatch: be advised, a wedding reception just let out. All of it.',
+      });
+    else if (h.wave >= SPECIALS.shootoutEvery && h.wave % SPECIALS.shootoutEvery === 0)
+      world.events.push({
+        t: world.t,
+        type: 'radio',
+        text: 'Dispatch: shots fired, multiple armed subjects. Find cover.',
+      });
   }
   for (const c of world.civilians)
     if (c.fighter && c.state === 'down' && c.fighter.downAt < 0) {

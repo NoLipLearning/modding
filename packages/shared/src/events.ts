@@ -312,7 +312,9 @@ export type SimEvent =
   | E<'mantle'>
   | E<'land', { hard: boolean }>
   /** Plan 13, horde arena: a fighter came on (`weapon` fist, knife or pistol). */
-  | E<'hordeSpawn', { id: string; weapon: 'fist' | 'knife' | 'pistol' }>
+  | E<'hordeSpawn', { id: string; weapon: 'fist' | 'knife' | 'pistol'; special?: 'tough' | 'wedding' }>
+  /** Plan 13 step 11: a thing to swing in the arena picked up, or broken over someone. */
+  | E<'hordeProp', { id: string; kind: 'bottle' | 'chair' | 'cue'; phase: 'pick' | 'break' }>
   /** A wave began (`cleared` false) or was beaten (`cleared` true). */
   | E<'hordeWave', { wave: number; cleared: boolean }>
   /** A body on the floor was cleared away (the body cap); its slot can come back as someone new. */
@@ -424,6 +426,7 @@ export const SIM_EVENT_TYPES = [
   'punch',
   'officerStagger',
   'jump',
+  'hordeProp',
   'grab',
   'heat',
   'intervene',

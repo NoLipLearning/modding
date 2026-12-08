@@ -1,6 +1,9 @@
 import * as THREE from 'three';
+import { fistLook } from './render/handPunch';
 import {
   commandGesture,
+  bandageLook,
+  eventGesture,
   cuffLook,
   gestureDur,
   gestureLook,
@@ -26,6 +29,7 @@ import {
   type Shift,
   type Frame,
   type PlayerInput,
+  BANDAGE_S,
   driverSkeleton,
   type Officer,
   type World,
@@ -285,6 +289,59 @@ export function createPlay(d: PlayDeps) {
   );
   bulge.visible = false;
   d.views.scene.add(bulge);
+  // Plan 13 step 11: things to swing in the horde arena, on the floor and in hand.
+  const propMat = {
+    bottle: new THREE.MeshStandardMaterial({ color: 0x2f7a3a, roughness: 0.3, metalness: 0.1 }),
+    chair: new THREE.MeshStandardMaterial({ color: 0x7a4e2a, roughness: 0.8 }),
+    cue: new THREE.MeshStandardMaterial({ color: 0xc8a060, roughness: 0.5 }),
+  };
+  const propGeo = {
+    bottle: new THREE.CylinderGeometry(0.035, 0.045, 0.3, 8),
+    chair: new THREE.BoxGeometry(0.42, 0.85, 0.42),
+    cue: new THREE.CylinderGeometry(0.012, 0.02, 1.4, 6),
+  };
+  const propMeshes = new Map<string, THREE.Mesh>();
+  const heldProp = new THREE.Group();
+  heldProp.visible = false;
+  d.views.camera.add(heldProp);
+  let heldKind = '';
+  function showProps(w: World): void {
+    const props = w.horde?.props ?? [];
+    for (const p of props) {
+      let m = propMeshes.get(p.id);
+      if (!m || m.userData.kind !== p.kind) {
+        if (m) d.views.scene.remove(m);
+        m = new THREE.Mesh(propGeo[p.kind], propMat[p.kind]);
+        m.userData.kind = p.kind;
+        propMeshes.set(p.id, m);
+        d.views.scene.add(m);
+      }
+      m.visible = !p.gone;
+      const lift = p.kind === 'chair' ? 0.42 : p.kind === 'cue' ? 0.02 : 0.15;
+      m.position.set(p.pos.x, lift, p.pos.z);
+      m.rotation.set(p.kind === 'cue' ? Math.PI / 2 : 0, Number(p.id.slice(1)) * 1.3, 0);
+    }
+    const h = w.horde;
+    const held = h?.carry ? props.find((p) => p.id === h.carry!.id) : undefined;
+    heldProp.visible = !!held && w.officer.weapon === 0;
+    if (!held) return;
+    if (heldKind !== held.kind) {
+      heldProp.clear();
+      const m = new THREE.Mesh(propGeo[held.kind], propMat[held.kind]);
+      if (held.kind === 'chair') m.scale.setScalar(0.6);
+      heldProp.add(m);
+      heldKind = held.kind;
+    }
+    // Swung like the hook: follows the punch path, held out to the right otherwise.
+    const f = fistAt ? fistLook(w.t - fistAt.t, fistAt.hand) : null;
+    if (f?.visible) {
+      heldProp.position.set(f.x, f.y + 0.12, f.z);
+      heldProp.rotation.set(-0.6, f.ry, f.rz);
+    } else {
+      heldProp.position.set(0.3, -0.28, -0.5);
+      heldProp.rotation.set(-0.5, 0, -0.3);
+    }
+  }
   function showBulge(w: World): void {
     const wc = w.wildcard;
     bulge.visible = !!wc && wc.id === 'secondGun' && wc.tellAt >= 0 && wc.firedAt < 0 && !w.driver.ragdoll;
@@ -444,6 +501,8 @@ export function createPlay(d: PlayDeps) {
         gestureHold.k,
       );
     if (w.officer.cuffProg > 0) return cuffLook(w.officer.cuffProg, w.t);
+    const bandage = w.officer.wound?.bandage ?? 0;
+    if (bandage > 0) return bandageLook(bandage / BANDAGE_S, w.t);
     if (!gest) return [];
     const u = w.t - gest.t;
     if (u > gestureDur(gest.id) || u < 0 || !own.alive || own.seated) {
@@ -559,6 +618,12 @@ export function createPlay(d: PlayDeps) {
   const up = new THREE.Vector3();
 
   function onEvent(w: World, e: SimEvent): void {
+    // Plan 13: our own hands doing the job the event says (trunk, strip, pat-down...).
+    if (mine(e)) {
+      const g = eventGesture(e);
+      if (g) startGesture(g, e.t);
+    }
+    if (e.type === 'officerUp' && e.by === (net ? net.me : 0) && !e.backup) startGesture('revive', e.t);
     switch (e.type) {
       case 'radio':
         // Dispatch said this on the drive over.
@@ -1075,6 +1140,7 @@ export function createPlay(d: PlayDeps) {
         gunSeen = gg.visible;
         chest.gesture(handsNow(w, own));
         showBulge(w);
+        showProps(w);
         // Both hands are on the patient: the weapon is out of sight until the dressing is on.
         if (gore.aiding()) chest.camOff(1, 0, 0);
         tasers.after(w, input.paused ? 0 : dt);

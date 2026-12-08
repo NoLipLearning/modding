@@ -1,3 +1,4 @@
+import { carried, carryHit, PROP_KINDS } from './horde';
 import { castFor } from './cast';
 import { dist2d } from '@ci/shared';
 import { civActive, civSay } from './civilians/ai';
@@ -232,7 +233,9 @@ function landOfficerPunch(world: World, o: Officer, f: OfficerFists): void {
     if (!best || dist < best.dist) best = { kind: 'driver', i, dist } as Target;
   });
   for (const c of world.civilians) {
-    if (!civActive(c) || !inFront(o, c.pos, PUNCH.reach, PUNCH.cone)) continue;
+    const held = carried(world);
+    const reach = held ? PROP_KINDS[held.kind].reach : PUNCH.reach;
+    if (!civActive(c) || !inFront(o, c.pos, reach, PUNCH.cone)) continue;
     const dist = dist2d(o.pos, c.pos);
     if (!best || dist < best.dist) best = { kind: 'civ', id: c.id, dist };
   }
@@ -259,8 +262,16 @@ function landOfficerPunch(world: World, o: Officer, f: OfficerFists): void {
       // A horde fighter: fists wear him down, and a staggered man can go over.
       const [d0, d1] = PUNCH.damage;
       const wasStaggered = c.fighter.follow > 0 || c.fighter.missed;
-      c.hp -= world.rng.range(d0, d1) * 1.6;
-      if (c.hp <= 0 || (wasStaggered && world.rng.next() < PUNCH.knockDown * 2)) {
+      // Plan 13 step 11: something in hand (a bottle, a chair, a pool cue) hits harder.
+      const prop = carried(world);
+      const kind = prop ? PROP_KINDS[prop.kind] : null;
+      c.hp -= world.rng.range(d0, d1) * 1.6 * (kind?.mult ?? 1);
+      if (prop) carryHit(world);
+      if (
+        c.hp <= 0 ||
+        world.rng.next() < (kind?.down ?? 0) ||
+        (wasStaggered && world.rng.next() < PUNCH.knockDown * 2)
+      ) {
         c.state = 'down';
         c.t = 0;
         world.events.push({
