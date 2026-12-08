@@ -51,6 +51,7 @@ const particleGap = (pos: Float64Array, a: number, b: number): number =>
 function solveConstraints(rd: Ragdoll, stiff: boolean, contact: Uint8Array): void {
   const pos = rd.pos;
   const loose = rd.style.limitLoose;
+  const driven = !!rd.drive && rd.drive.strength > 0;
   const w = (i: number) => (contact[i]! & 1 ? GROUNDED_WEIGHT : 1);
   for (let i = 0; i < CONSTRAINTS.length; i++) {
     const c = CONSTRAINTS[i]!;
@@ -72,10 +73,11 @@ function solveConstraints(rd: Ragdoll, stiff: boolean, contact: Uint8Array): voi
       pos[c.b * 3 + 2]! - pos[c.a * 3 + 2]!,
     );
     const l = c.loosen === false ? 0 : loose;
-    // A wounded limb folds any way it falls.
-    const hurt = rd.limp[c.a] || rd.limp[c.b];
-    const lo = (hurt ? 0.08 : c.min * (1 - l)) * rd.ref[i]!;
-    const hi = c.max * (1 + l * 0.25) * rd.ref[i]!;
+    // A wounded limb hangs loose, but a leg still never folds past what a leg can do.
+    const hurt = c.loosen !== false && (rd.limp[c.a] || rd.limp[c.b]);
+    const min = driven && c.driveMin !== undefined ? c.driveMin : c.min;
+    const lo = (hurt ? 0.08 : min * (1 - l)) * rd.ref[i]!;
+    const hi = c.max * (driven && c.driveMin !== undefined ? 1.2 : 1 + l * 0.25) * rd.ref[i]!;
     if (d < lo) solveDistance(pos, c.a, c.b, lo, w(c.a), w(c.b));
     else if (d > hi) solveDistance(pos, c.a, c.b, hi, w(c.a), w(c.b));
   }
