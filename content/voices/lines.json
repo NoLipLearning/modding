@@ -2366,11 +2366,6 @@
  },
  {
   "voice": "dispatch",
-  "key": "all-units-be-advised-mandatory-team-76635e",
-  "text": "All units be advised, mandatory team building tonight. Bring a friend. Do not bring a friend."
- },
- {
-  "voice": "dispatch",
   "key": "all-units-disregard-the-pursuit-the-b585c5",
   "text": "All units, disregard the pursuit. The vehicle has stopped. In a building."
  },
@@ -2378,6 +2373,11 @@
   "voice": "dispatch",
   "key": "all-units-if-you-took-the-c2d15a",
   "text": "All units, if you took the patrol car with the cup holder, bring it back. It has the cup holder."
+ },
+ {
+  "voice": "dispatch",
+  "key": "all-units-paid-leave-pd-reminds-978adb",
+  "text": "All units, Paid Leave PD reminds you that paid leave is a benefit, not a goal. It is a very nice benefit."
  },
  {
   "voice": "dispatch",
@@ -2461,11 +2461,6 @@
  },
  {
   "voice": "dispatch",
-  "key": "all-units-the-de-escalation-workshop-8c36a6",
-  "text": "All units, the de-escalation workshop is cancelled due to a fight about the de-escalation workshop."
- },
- {
-  "voice": "dispatch",
   "key": "all-units-the-department-softball-team-b044e6",
   "text": "All units, the department softball team lost again. Morale has been reassigned."
  },
@@ -2488,6 +2483,11 @@
   "voice": "dispatch",
   "key": "all-units-unit-14-is-requesting-2489b2",
   "text": "All units, Unit 14 is requesting a snack run. Unit 14 is denied. Unit 14 is going anyway."
+ },
+ {
+  "voice": "dispatch",
+  "key": "all-units-whoever-took-the-good-796737",
+  "text": "All units, whoever took the good stapler, the good stapler has been reported missing. Again."
  },
  {
   "voice": "dispatch",
@@ -2536,11 +2536,6 @@
  },
  {
   "voice": "dispatch",
-  "key": "dispatch-is-out-of-the-good-f85eda",
-  "text": "Dispatch is out of the good pens. Dispatch is now using the other pens."
- },
- {
-  "voice": "dispatch",
   "key": "follow-the-arrow-l-for-the-f9ae90",
   "text": "Follow the arrow. L for the lights if you want to feel important. Hold it for the siren."
  },
@@ -2558,6 +2553,11 @@
   "voice": "dispatch",
   "key": "quiet-i-love-quiet-quiet-means-638439",
   "text": "Quiet. I love quiet. Quiet means nobody is filming us."
+ },
+ {
+  "voice": "dispatch",
+  "key": "reminder-from-hr-you-are-allowed-c13d94",
+  "text": "Reminder from HR: you are allowed to feel your feelings between the hours of two and two-fifteen."
  },
  {
   "voice": "dispatch",
@@ -2581,11 +2581,6 @@
  },
  {
   "voice": "dispatch",
-  "key": "the-department-psychologist-is-in-today-e6fa7d",
-  "text": "The department psychologist is in today. She has asked to be left alone."
- },
- {
-  "voice": "dispatch",
   "key": "unit-10-the-library-reports-a-ca1b50",
   "text": "Unit 10, the library reports a book returned forty years late. The fine is now a house."
  },
@@ -2606,21 +2601,6 @@
  },
  {
   "voice": "dispatch",
-  "key": "unit-12-a-birch-flats-resident-e392fe",
-  "text": "Unit 12, a Birch Flats resident describes your response as 'a lot of cop for a Tuesday'."
- },
- {
-  "voice": "dispatch",
-  "key": "unit-12-a-caller-on-mill-7603d6",
-  "text": "Unit 12, a caller on Mill Road reports a suspicious stranger in a uniform. It's you. Please wave."
- },
- {
-  "voice": "dispatch",
-  "key": "unit-12-a-fisherman-on-the-55c52f",
-  "text": "Unit 12, a fisherman on the waterfront asks you to keep it down. The fish can hear you."
- },
- {
-  "voice": "dispatch",
   "key": "unit-12-a-man-claiming-to-a68146",
   "text": "Unit 12, a man claiming to be his lawyer just called dispatch. He asked if we validate parking."
  },
@@ -2628,11 +2608,6 @@
   "voice": "dispatch",
   "key": "unit-12-a-vehicle-is-occupying-f79584",
   "text": "Unit 12, a vehicle is occupying the Chief's reserved space at Main St near Oak St. The Chief has been very calm about it. The Chief is not calm about it."
- },
- {
-  "voice": "dispatch",
-  "key": "unit-12-an-elm-heights-resident-4d829e",
-  "text": "Unit 12, an Elm Heights resident asks that you park somewhere less visible. Like another neighborhood."
  },
  {
   "voice": "dispatch",
@@ -2671,21 +2646,6 @@
  },
  {
   "voice": "dispatch",
-  "key": "unit-12-be-advised-out-on-3fe7fe",
-  "text": "Unit 12, be advised, out on Mill Road the nearest backup is a man with a tractor. He's willing."
- },
- {
-  "voice": "dispatch",
-  "key": "unit-12-be-advised-the-harbor-9233c7",
-  "text": "Unit 12, be advised, the harbor smells like that on purpose. Do not report it."
- },
- {
-  "voice": "dispatch",
-  "key": "unit-12-be-advised-the-main-aefef8",
-  "text": "Unit 12, be advised, the Main Street business association asks that any arrests be made after the lunch rush."
- },
- {
-  "voice": "dispatch",
   "key": "unit-12-be-advised-the-subject-c9e647",
   "text": "Unit 12, be advised: the subject is seventy-four and has been described by two callers as 'the boss'."
  },
@@ -2693,16 +2653,6 @@
   "voice": "dispatch",
   "key": "unit-12-be-advised-the-vehicle-36153b",
   "text": "Unit 12, be advised the vehicle is registered to the Chief's brother-in-law. Dispatch has no comment. Dispatch has been asked to have no comment."
- },
- {
-  "voice": "dispatch",
-  "key": "unit-12-be-advised-three-elm-91e630",
-  "text": "Unit 12, be advised, three Elm Heights residents have already called the HOA about your patrol car."
- },
- {
-  "voice": "dispatch",
-  "key": "unit-12-birch-flats-residents-advise-70ea9f",
-  "text": "Unit 12, Birch Flats residents advise they have seen worse. They'd like that on the record."
  },
  {
   "voice": "dispatch",
@@ -2926,11 +2876,6 @@
  },
  {
   "voice": "dispatch",
-  "key": "unit-12-downtown-advisory-the-mayors-342138",
-  "text": "Unit 12, downtown advisory: the mayor's nephew may be in the area. Do not arrest the mayor's nephew. Again."
- },
- {
-  "voice": "dispatch",
   "key": "unit-12-drunk-and-disorderly-at-fd918a",
   "text": "Unit 12, drunk and disorderly at The Anchor, 216 Main St. Bartender says a regular is refusing to leave and has started marrying people. Nobody asked him to."
  },
@@ -2996,11 +2941,6 @@
  },
  {
   "voice": "dispatch",
-  "key": "unit-12-elm-heights-advisory-if-2a971b",
-  "text": "Unit 12, Elm Heights advisory: if anyone is arrested, residents ask that it be done quietly, and in beige."
- },
- {
-  "voice": "dispatch",
   "key": "unit-12-fight-in-progress-at-3e7b67",
   "text": "Unit 12, fight in progress at The Anchor, 216 Main St. Two males, one bleeding from the face. The bartender says one of them picked up a bottle."
  },
@@ -3021,16 +2961,6 @@
  },
  {
   "voice": "dispatch",
-  "key": "unit-12-for-your-information-the-1737b0",
-  "text": "Unit 12, for your information, the radio signal on Mill Road comes and goes. Mostly goes."
- },
- {
-  "voice": "dispatch",
-  "key": "unit-12-for-your-information-the-98306c",
-  "text": "Unit 12, for your information, the downtown parking meters do not recognize police vehicles. Feed the meter."
- },
- {
-  "voice": "dispatch",
   "key": "unit-12-for-your-information-the-ccd332",
   "text": "Unit 12, for your information, the last train through that crossing was in 2009. It was also late."
  },
@@ -3041,18 +2971,8 @@
  },
  {
   "voice": "dispatch",
-  "key": "unit-12-harbor-master-advises-a-07d1c6",
-  "text": "Unit 12, harbor master advises a seagull has been stealing evidence along the waterfront. Guard your notebook."
- },
- {
-  "voice": "dispatch",
   "key": "unit-12-harbor-master-advises-he-35f666",
   "text": "Unit 12, harbor master advises he has now caught a second shoe. It does not match."
- },
- {
-  "voice": "dispatch",
-  "key": "unit-12-harbor-patrol-is-unavailable-9f33d8",
-  "text": "Unit 12, harbor patrol is unavailable. The boat is still sunk."
  },
  {
   "voice": "dispatch",
@@ -3103,11 +3023,6 @@
   "voice": "dispatch",
   "key": "unit-12-medic-7-is-staging-18c44b",
   "text": "Unit 12, Medic 7 is staging nearby. Advise when the scene is secure."
- },
- {
-  "voice": "dispatch",
-  "key": "unit-12-mill-road-residents-ask-e38beb",
-  "text": "Unit 12, Mill Road residents ask that you keep your lights low. They spook the goats."
  },
  {
   "voice": "dispatch",
@@ -3286,11 +3201,6 @@
  },
  {
   "voice": "dispatch",
-  "key": "unit-12-the-birch-flats-tenants-29539a",
-  "text": "Unit 12, the Birch Flats tenants' group asks if you can look at the boiler while you're there."
- },
- {
-  "voice": "dispatch",
   "key": "unit-12-the-buildings-owner-is-8d8bd0",
   "text": "Unit 12, the building's owner is on the phone. She would like to know who is paying for the window."
  },
@@ -3318,11 +3228,6 @@
   "voice": "dispatch",
   "key": "unit-12-the-donut-heist-at-019beb",
   "text": "Unit 12, the donut heist at Probable Cause Donuts, Main St. Can you take it?"
- },
- {
-  "voice": "dispatch",
-  "key": "unit-12-the-elm-heights-hoa-0aa57e",
-  "text": "Unit 12, the Elm Heights HOA reminds you that flashing lights are a holiday decoration and need a permit."
  },
  {
   "voice": "dispatch",
@@ -3383,11 +3288,6 @@
   "voice": "dispatch",
   "key": "unit-12-the-vehicle-is-stopped-8093b4",
   "text": "Unit 12, the vehicle is stopped at {crash}. Driver is getting out. Make contact."
- },
- {
-  "voice": "dispatch",
-  "key": "unit-12-three-neighbors-in-birch-b17350",
-  "text": "Unit 12, three neighbors in Birch Flats called to say this isn't even the loudest thing this week."
  },
  {
   "voice": "dispatch",
@@ -4006,6 +3906,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "unit-8-the-community-outreach-barbecue-6b88e5",
+  "text": "Unit 8, the community outreach barbecue is at noon. Bring the good tongs. Not the evidence tongs."
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-9-a-raccoon-has-stolen-85eccf",
   "text": "Unit 9, a raccoon has stolen a phone and is, quote, \"posting.\" Retrieve the phone. Ignore the posts."
  },
@@ -4016,113 +3921,68 @@
  },
  {
   "voice": "dispatch",
-  "key": "update-on-12-alder-court-caller-2bf3e6",
-  "text": "Update on 12 Alder Court: caller has hung up. Caller has called back. Caller has hung up again. Proceed."
+  "key": "units-be-advised-the-vending-machine-e9053a",
+  "text": "Units be advised, the vending machine at headquarters is accepting coins again. Repeat, coins."
  },
  {
   "voice": "dispatch",
-  "key": "update-on-12-alder-court-caller-3bb349",
-  "text": "Update on 12 Alder Court: caller says the situation is \"escalating vibes-wise\". We do not know what that means either."
+  "key": "update-on-12-alder-court-caller-1c601a",
+  "text": "Update on 12 Alder Court: caller says take your time, it has calmed down. Caller then screamed. Do not take your time."
  },
  {
   "voice": "dispatch",
-  "key": "update-on-12-alder-court-caller-b56856",
-  "text": "Update on 12 Alder Court: caller would like to rate this call. We told her it is still going."
+  "key": "update-on-12-alder-court-caller-8d8024",
+  "text": "Update on 12 Alder Court: caller is now filming the scene and asks that you come in from the left. Better light."
  },
  {
   "voice": "dispatch",
-  "key": "update-on-12-alder-court-caller-cc86db",
-  "text": "Update on 12 Alder Court: caller asks if this will be on the news. Please do not promise anything."
+  "key": "update-on-elm-st-by-the-3a2254",
+  "text": "Update on Elm St by the Alibi Inn: caller has made coffee for the responding officer. Do not drink the coffee."
  },
  {
   "voice": "dispatch",
-  "key": "update-on-elm-st-by-the-3762d1",
-  "text": "Update on Elm St by the Alibi Inn: a second caller now reports the first caller. Proceed with an open mind."
+  "key": "update-on-elm-st-by-the-836cf6",
+  "text": "Update on Elm St by the Alibi Inn: caller has asked for \"the nice officer from last time\". There was no last time."
  },
  {
   "voice": "dispatch",
-  "key": "update-on-elm-st-by-the-6f2a17",
-  "text": "Update on Elm St by the Alibi Inn: caller would like to rate this call. We told her it is still going."
+  "key": "update-on-main-st-near-oak-b5d98f",
+  "text": "Update on Main St near Oak St: caller is now filming the scene and asks that you come in from the left. Better light."
  },
  {
   "voice": "dispatch",
-  "key": "update-on-elm-st-by-the-98a62c",
-  "text": "Update on Elm St by the Alibi Inn: caller says the subject is \"being weird about it\". That is all we have."
+  "key": "update-on-main-st-near-oak-bf4e87",
+  "text": "Update on Main St near Oak St: caller says take your time, it has calmed down. Caller then screamed. Do not take your time."
  },
  {
   "voice": "dispatch",
-  "key": "update-on-elm-st-by-the-ce0861",
-  "text": "Update on Elm St by the Alibi Inn: caller asks if this will be on the news. Please do not promise anything."
+  "key": "update-on-pine-court-elm-heights-02fc1b",
+  "text": "Update on Pine Court, Elm Heights: caller says the situation is \"escalating vibes-wise\". We do not know what that means either."
  },
  {
   "voice": "dispatch",
-  "key": "update-on-main-st-near-oak-093025",
-  "text": "Update on Main St near Oak St: caller says the situation is \"escalating vibes-wise\". We do not know what that means either."
+  "key": "update-on-pine-court-elm-heights-498881",
+  "text": "Update on Pine Court, Elm Heights: caller has made coffee for the responding officer. Do not drink the coffee."
  },
  {
   "voice": "dispatch",
-  "key": "update-on-main-st-near-oak-2eab76",
-  "text": "Update on Main St near Oak St: caller has made coffee for the responding officer. Do not drink the coffee."
+  "key": "update-on-pine-court-elm-heights-a510aa",
+  "text": "Update on Pine Court, Elm Heights: caller has asked for \"the nice officer from last time\". There was no last time."
  },
  {
   "voice": "dispatch",
-  "key": "update-on-main-st-near-oak-59ca95",
-  "text": "Update on Main St near Oak St: caller has asked for \"the nice officer from last time\". There was no last time."
+  "key": "update-on-pine-court-elm-heights-d78399",
+  "text": "Update on Pine Court, Elm Heights: caller has hung up. Caller has called back. Caller has hung up again. Proceed."
  },
  {
   "voice": "dispatch",
-  "key": "update-on-main-st-near-oak-ae28ed",
-  "text": "Update on Main St near Oak St: caller has hung up. Caller has called back. Caller has hung up again. Proceed."
+  "key": "update-on-sunset-trailer-court-mill-4ce85d",
+  "text": "Update on Sunset Trailer Court, Mill Rd: caller wants to know if you can turn the siren off when you arrive. The neighbours are sleeping."
  },
  {
   "voice": "dispatch",
-  "key": "update-on-pine-court-elm-heights-00ee13",
-  "text": "Update on Pine Court, Elm Heights: caller has offered to describe the subject. The description is \"a guy\"."
- },
- {
-  "voice": "dispatch",
-  "key": "update-on-pine-court-elm-heights-24ad0a",
-  "text": "Update on Pine Court, Elm Heights: caller now says it might be nothing. Caller has said this four times. It is never nothing."
- },
- {
-  "voice": "dispatch",
-  "key": "update-on-pine-court-elm-heights-2c0d5c",
-  "text": "Update on Pine Court, Elm Heights: caller says the subject is \"being weird about it\". That is all we have."
- },
- {
-  "voice": "dispatch",
-  "key": "update-on-pine-court-elm-heights-7e355e",
-  "text": "Update on Pine Court, Elm Heights: caller has gone inside to put on real pants. Expect a short delay in cooperation."
- },
- {
-  "voice": "dispatch",
-  "key": "update-on-pine-court-elm-heights-b110ff",
-  "text": "Update on Pine Court, Elm Heights: a second caller now reports the first caller. Proceed with an open mind."
- },
- {
-  "voice": "dispatch",
-  "key": "update-on-pine-court-elm-heights-ee982e",
-  "text": "Update on Pine Court, Elm Heights: caller is asking for your badge number in advance. For the complaint. Just in case."
- },
- {
-  "voice": "dispatch",
-  "key": "update-on-sunset-trailer-court-mill-170600",
-  "text": "Update on Sunset Trailer Court, Mill Rd: caller is now filming the scene and asks that you come in from the left. Better light."
- },
- {
-  "voice": "dispatch",
-  "key": "update-on-sunset-trailer-court-mill-1e79d1",
-  "text": "Update on Sunset Trailer Court, Mill Rd: caller has asked for \"the nice officer from last time\". There was no last time."
- },
- {
-  "voice": "dispatch",
-  "key": "update-on-sunset-trailer-court-mill-1f529d",
-  "text": "Update on Sunset Trailer Court, Mill Rd: caller has made coffee for the responding officer. Do not drink the coffee."
- },
- {
-  "voice": "dispatch",
-  "key": "update-on-sunset-trailer-court-mill-d95477",
-  "text": "Update on Sunset Trailer Court, Mill Rd: caller says take your time, it has calmed down. Caller then screamed. Do not take your time."
+  "key": "update-on-sunset-trailer-court-mill-6254ea",
+  "text": "Update on Sunset Trailer Court, Mill Rd: caller called back to ask if you are coming. We said yes. We said it confidently."
  },
  {
   "voice": "dispatch",
@@ -4196,6 +4056,16 @@
  },
  {
   "voice": "driver",
+  "key": "aaaaagh-turn-it-off-turn-it-b00318",
+  "text": "AAAAAGH! TURN IT OFF! TURN IT OFF!"
+ },
+ {
+  "voice": "driver",
+  "key": "aaagh-i-see-grandma-she-looks-3e2b81",
+  "text": "AAAGH! I SEE GRANDMA! SHE LOOKS MAD!"
+ },
+ {
+  "voice": "driver",
   "key": "aah-3d45e1",
   "text": "Aah!"
  },
@@ -4263,16 +4133,6 @@
   "voice": "driver",
   "key": "alright-dont-put-it-in-a-9f5d09",
   "text": "Alright. Don't put it in a report. Put it in a memo."
- },
- {
-  "voice": "driver",
-  "key": "alright-hic-honestly-itsh-been-burnt-77e5dd",
-  "text": "Alright… *hic*. Honestly, it'sh been burnt shince noon."
- },
- {
-  "voice": "driver",
-  "key": "alright-hic-ill-go-tell-em-132d76",
-  "text": "Alright… *hic*. I'll go. Tell 'em I shaid goodbye."
  },
  {
   "voice": "driver",
@@ -4363,11 +4223,6 @@
   "voice": "driver",
   "key": "alright-ill-go-home-can-i-33d91d",
   "text": "Alright. I'll go home. Can I say bye to the ducks?"
- },
- {
-  "voice": "driver",
-  "key": "alright-ill-go-im-shorry-i-f74a8b",
-  "text": "Alright. I'll go. I'm shorry. I fell asleep waiting."
  },
  {
   "voice": "driver",
@@ -5001,6 +4856,11 @@
  },
  {
   "voice": "driver",
+  "key": "come-on-get-up-im-not-ebf884",
+  "text": "Come on! Get up! I'm not done with you!"
+ },
+ {
+  "voice": "driver",
   "key": "complaint-four-hundred-and-one-officer-f2857a",
   "text": "Complaint four hundred and one, officer. It's about you."
  },
@@ -5123,6 +4983,11 @@
   "voice": "driver",
   "key": "do-you-know-what-day-it-36daf0",
   "text": "Do you know what day it is? Neither do I. That's the vibe."
+ },
+ {
+  "voice": "driver",
+  "key": "do-you-know-what-day-it-b9fbeb",
+  "text": "Do you know what day it ish… *hic*? Neither do I. That'sh the vibe."
  },
  {
   "voice": "driver",
@@ -5901,11 +5766,6 @@
  },
  {
   "voice": "driver",
-  "key": "fine-im-shitting-down-0011c2",
-  "text": "Fine. I'm shitting down."
- },
- {
-  "voice": "driver",
   "key": "fine-im-sitting-down-d93c53",
   "text": "Fine. I'm sitting down."
  },
@@ -6111,6 +5971,11 @@
  },
  {
   "voice": "driver",
+  "key": "gaaaah-im-a-good-boy-im-fcb83d",
+  "text": "GAAAAH! I'M A GOOD BOY! I'M A GOOD BOY!"
+ },
+ {
+  "voice": "driver",
   "key": "gasps-what-what-the-hell-what-423c3f",
   "text": "*gasps* What... what the hell?! What did you do to me?"
  },
@@ -6133,6 +5998,11 @@
   "voice": "driver",
   "key": "get-my-good-shide-itsh-all-d5980b",
   "text": "Get my good shide. It'sh all shidesh."
+ },
+ {
+  "voice": "driver",
+  "key": "get-my-good-shide-the-left-4f4275",
+  "text": "Get my good shide. The left one that isn't bleeding."
  },
  {
   "voice": "driver",
@@ -6451,11 +6321,6 @@
  },
  {
   "voice": "driver",
-  "key": "hang-on-hic-03d466",
-  "text": "Hang on… *hic*!"
- },
- {
-  "voice": "driver",
   "key": "hang-on-im-planning-my-next-8a130c",
   "text": "Hang on, I'm planning my next escape."
  },
@@ -6498,11 +6363,6 @@
   "voice": "driver",
   "key": "he-said-i-sound-like-a-197c75",
   "text": "He said I sound like a tow truck!"
- },
- {
-  "voice": "driver",
-  "key": "he-shaid-cash-only-im-just-c805b7",
-  "text": "He shaid 'cash only'. I'm just reading the shign!"
  },
  {
   "voice": "driver",
@@ -6593,6 +6453,11 @@
   "voice": "driver",
   "key": "hmph-fine-c322d8",
   "text": "Hmph. Fine."
+ },
+ {
+  "voice": "driver",
+  "key": "hnnnngggg-i-can-taste-batteries-1d1a44",
+  "text": "HNNNNGGGG! I CAN TASTE BATTERIES!"
  },
  {
   "voice": "driver",
@@ -6746,11 +6611,6 @@
  },
  {
   "voice": "driver",
-  "key": "hold-on-my-receiptsh-in-here-cbb425",
-  "text": "Hold on, my receipt'sh in here."
- },
- {
-  "voice": "driver",
   "key": "hold-on-my-rent-book-i-af97ad",
   "text": "Hold on, my rent book. I write down what I would have paid."
  },
@@ -6858,6 +6718,11 @@
   "voice": "driver",
   "key": "huh-wha-whats-going-on-090d92",
   "text": "Huh? Wha... what's going on?"
+ },
+ {
+  "voice": "driver",
+  "key": "i-aint-done-i-aint-done-05c745",
+  "text": "I ain't done! I ain't done!"
  },
  {
   "voice": "driver",
@@ -7018,6 +6883,11 @@
   "voice": "driver",
   "key": "i-didnt-come-here-for-this-2fe795",
   "text": "I didn't come here for this!"
+ },
+ {
+  "voice": "driver",
+  "key": "i-didnt-come-here-for-thish-878fbe",
+  "text": "I didn't come here for thish!"
  },
  {
   "voice": "driver",
@@ -7276,11 +7146,6 @@
  },
  {
   "voice": "driver",
-  "key": "i-have-the-math-right-here-3b3f9d",
-  "text": "I have the math right here… *hic*. On a napkin."
- },
- {
-  "voice": "driver",
   "key": "i-have-the-math-right-here-e935f2",
   "text": "I have the math right here. On a napkin."
  },
@@ -7471,11 +7336,6 @@
  },
  {
   "voice": "driver",
-  "key": "i-paid-in-cash-for-shix-7d90b2",
-  "text": "I paid in cash for shix monthsh. That'sh a lease, basically."
- },
- {
-  "voice": "driver",
   "key": "i-paid-in-cash-for-six-c43acc",
   "text": "I paid in cash for six months. That's a lease, basically."
  },
@@ -7483,6 +7343,11 @@
   "voice": "driver",
   "key": "i-parked-it-right-here-in-16731c",
   "text": "I parked it right here in 1987!"
+ },
+ {
+  "voice": "driver",
+  "key": "i-pay-for-this-departments-lunch-f414d5",
+  "text": "I pay for this department's lunch, and this is what I get?"
  },
  {
   "voice": "driver",
@@ -7558,6 +7423,11 @@
   "voice": "driver",
   "key": "i-thought-the-store-was-closing-018333",
   "text": "I thought the store was closing. That's on them."
+ },
+ {
+  "voice": "driver",
+  "key": "i-thought-the-store-wash-closing-a6da37",
+  "text": "I thought the store wash closing. That'sh on them."
  },
  {
   "voice": "driver",
@@ -9261,6 +9131,11 @@
  },
  {
   "voice": "driver",
+  "key": "ive-been-coming-here-for-nine-ae8ac5",
+  "text": "I've been coming here for nine yearsh… *hic*. Nine yearsh of penniesh."
+ },
+ {
+  "voice": "driver",
   "key": "ive-been-coming-here-since-before-7a84c5",
   "text": "I've been coming here since before it was a bar. It was a different bar."
  },
@@ -9566,11 +9441,6 @@
  },
  {
   "voice": "driver",
-  "key": "let-me-get-my-i-dont-b82bab",
-  "text": "Let me get my... I don't have pocketsh."
- },
- {
-  "voice": "driver",
   "key": "let-me-get-my-inhaler-its-877f2d",
   "text": "Let me get my inhaler. It's in the fake blood somewhere."
  },
@@ -9871,6 +9741,11 @@
  },
  {
   "voice": "driver",
+  "key": "mommaaaa-d3ae42",
+  "text": "MOMMAAAA!"
+ },
+ {
+  "voice": "driver",
   "key": "more-of-you-are-coming-okay-5f8c7d",
   "text": "More of you are coming? Okay. Sure."
  },
@@ -10131,11 +10006,6 @@
  },
  {
   "voice": "driver",
-  "key": "my-walletsh-in-here-shomewhere-in-c96e98",
-  "text": "My wallet'sh in here. Shomewhere. In a pocket."
- },
- {
-  "voice": "driver",
   "key": "my-wife-said-dont-come-back-b442bc",
   "text": "My wife said don't come back without a fish. So I haven't."
  },
@@ -10161,8 +10031,18 @@
  },
  {
   "voice": "driver",
+  "key": "no-62366f",
+  "text": "No."
+ },
+ {
+  "voice": "driver",
   "key": "no-everything-in-my-pockets-came-b6a696",
   "text": "No. Everything in my pockets came from the minibar. Which is a chair."
+ },
+ {
+  "voice": "driver",
+  "key": "no-man-hic-nothing-i-swear-7ecb76",
+  "text": "No, man… *hic*. Nothing. I swear."
  },
  {
   "voice": "driver",
@@ -10346,6 +10226,11 @@
  },
  {
   "voice": "driver",
+  "key": "not-the-nipples-not-the-nipples-12ab57",
+  "text": "NOT THE NIPPLES! NOT THE NIPPLES!"
+ },
+ {
+  "voice": "driver",
   "key": "not-till-the-cakes-cut-87744d",
   "text": "Not till the cake's cut."
  },
@@ -10393,6 +10278,11 @@
   "voice": "driver",
   "key": "not-without-my-survey-present-fd0620",
   "text": "Not without my survey present."
+ },
+ {
+  "voice": "driver",
+  "key": "noted-im-noting-it-im-noting-2210e8",
+  "text": "Noted. I'm noting it. I'm noting it very loudly."
  },
  {
   "voice": "driver",
@@ -10483,6 +10373,11 @@
   "voice": "driver",
   "key": "oh-huh-that-explains-the-grass-f851ed",
   "text": "Oh. Huh. That explains the grass on the tracks."
+ },
+ {
+  "voice": "driver",
+  "key": "oh-huh-that-explainsh-the-grassh-d1dcb2",
+  "text": "Oh. Huh. That explainsh the grassh on the tracksh."
  },
  {
   "voice": "driver",
@@ -10841,6 +10736,11 @@
  },
  {
   "voice": "driver",
+  "key": "okay-okay-dont-shoot-352872",
+  "text": "Okay! Okay! Don't shoot!"
+ },
+ {
+  "voice": "driver",
   "key": "okay-okay-dropping-the-baguette-gently-9e600e",
   "text": "Okay! Okay! Dropping the baguette! Gently! It's crusty!"
  },
@@ -11153,6 +11053,11 @@
   "voice": "driver",
   "key": "okay-okay-unplugged-version-d5d1ff",
   "text": "Okay! Okay! Unplugged version!"
+ },
+ {
+  "voice": "driver",
+  "key": "okay-okay-we-could-share-it-7cc05d",
+  "text": "Okay. Okay. We could share it. I guessh."
  },
  {
   "voice": "driver",
@@ -12391,6 +12296,11 @@
  },
  {
   "voice": "driver",
+  "key": "thats-mine-thats-mine-47623e",
+  "text": "That's mine! That's mine!"
+ },
+ {
+  "voice": "driver",
   "key": "thats-not-a-bake-sale-rule-521319",
   "text": "That's not a bake sale rule, that's a bake sale opinion!"
  },
@@ -12441,8 +12351,8 @@
  },
  {
   "voice": "driver",
-  "key": "thatsh-not-what-happened-425bd4",
-  "text": "That'sh not what happened!"
+  "key": "thatsh-not-true-c48621",
+  "text": "That'sh not true!"
  },
  {
   "voice": "driver",
@@ -12593,6 +12503,11 @@
   "voice": "driver",
   "key": "the-ducksh-elected-me-it-wash-8a74f1",
   "text": "The ducksh elected me. It wash close."
+ },
+ {
+  "voice": "driver",
+  "key": "the-ducksh-have-consented-to-thish-08dfad",
+  "text": "The ducksh have consented to thish video."
  },
  {
   "voice": "driver",
@@ -13093,11 +13008,6 @@
   "voice": "driver",
   "key": "thish-ish-a-private-performance-08a590",
   "text": "thish ish a private performance!"
- },
- {
-  "voice": "driver",
-  "key": "thish-ish-a-very-comfortable-spot-eff0c1",
-  "text": "thish ish a very comfortable spot… *hic*."
  },
  {
   "voice": "driver",
@@ -13721,6 +13631,11 @@
  },
  {
   "voice": "driver",
+  "key": "where-is-it-whered-it-go-216eb9",
+  "text": "Where is it?! Where'd it go?!"
+ },
+ {
+  "voice": "driver",
   "key": "wheres-my-buick-it-was-right-bee077",
   "text": "Where's my Buick? It was right here."
  },
@@ -14076,11 +13991,6 @@
  },
  {
   "voice": "driver",
-  "key": "yeah-hic-im-with-you-08f201",
-  "text": "Yeah… *hic*. I'm with you."
- },
- {
-  "voice": "driver",
   "key": "yeah-i-ran-because-of-the-c77dc0",
   "text": "Yeah. I ran because of the gnomes. Obviously."
  },
@@ -14098,6 +14008,11 @@
   "voice": "driver",
   "key": "yeah-im-with-you-f01831",
   "text": "Yeah. I'm with you."
+ },
+ {
+  "voice": "driver",
+  "key": "yeah-okay-hic-im-done-fighting-7a7fa2",
+  "text": "Yeah, okay… *hic*. I'm done fighting."
  },
  {
   "voice": "driver",
@@ -14203,6 +14118,11 @@
   "voice": "driver",
   "key": "yeeeah-0954f9",
   "text": "Yeeeah."
+ },
+ {
+  "voice": "driver",
+  "key": "yeeeooow-ill-pay-the-ticket-ill-a44d59",
+  "text": "YEEEOOOW! I'LL PAY THE TICKET! I'LL PAY IT!"
  },
  {
   "voice": "driver",
@@ -14416,6 +14336,11 @@
  },
  {
   "voice": "driver",
+  "key": "you-dont-know-what-happened-in-2d18c6",
+  "text": "You don't know what happened in there… *hic*!"
+ },
+ {
+  "voice": "driver",
   "key": "you-dont-know-what-happened-in-f6d0c5",
   "text": "You don't know what happened in there!"
  },
@@ -14428,6 +14353,11 @@
   "voice": "driver",
   "key": "you-dont-know-what-this-weeks-a08df5",
   "text": "You don't know what this week's been like."
+ },
+ {
+  "voice": "driver",
+  "key": "you-dont-need-that-d58176",
+  "text": "You don't need that."
  },
  {
   "voice": "driver",
@@ -14633,6 +14563,11 @@
   "voice": "driver",
   "key": "your-coffee-is-overpriced-you-know-e9243f",
   "text": "Your coffee is overpriced, you know that?"
+ },
+ {
+  "voice": "driver",
+  "key": "your-coffee-ish-overpriced-you-know-55c3ec",
+  "text": "Your coffee ish overpriced, you know that?"
  },
  {
   "voice": "driver",
@@ -16013,6 +15948,11 @@
   "voice": "officer",
   "key": "unit-12-on-scene-at-the-a7da87",
   "text": "Unit 12, on scene at the trailer court. I can smell it from the car."
+ },
+ {
+  "voice": "officer",
+  "key": "unit-12-on-scene-at-the-a8af7a",
+  "text": "Unit 12, on scene at The Anchor. I can hear them from the street."
  },
  {
   "voice": "officer",
