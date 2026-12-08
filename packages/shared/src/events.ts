@@ -298,6 +298,8 @@ export type SimEvent =
   | E<'officerStagger'>
   /** Plan 13 step 4: a hop, a climb onto a ledge, a landing from a height. */
   | E<'jump'>
+  /** Plan 13 step 7: a shooter in a shootout changes what he is doing. */
+  | E<'shooter', { phase: 'inCover' | 'peek' | 'duck' | 'reloading' | 'surrender' | 'flee' | 'charge' }>
   /** Plan 13 step 6: a wildcard's tell, its firing, or the officer countering it. */
   | E<'wildcard', { id: 'fakeQuit' | 'secondGun' | 'tough'; phase: 'tell' | 'fire' | 'countered' }>
   | E<'mantle'>
@@ -415,6 +417,7 @@ export const SIM_EVENT_TYPES = [
   'punch',
   'officerStagger',
   'jump',
+  'shooter',
   'wildcard',
   'mantle',
   'land',

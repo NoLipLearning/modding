@@ -23,6 +23,7 @@ import { newTemper, rollTemper } from './driver/temper';
 import { MOOD_START, updateMood } from './driver/mood';
 import { applyTwists, rollTwists, updateTwists } from './driver/twists';
 import { rollWildcard, updateWildcard } from './driver/wildcards';
+import { startShootout } from './driver/shootout';
 import { COMMANDS, issueCommand } from './commands';
 import type { CommandId } from '@ci/shared';
 import { updateCamOff, updateDispatch, updateMission } from './mission';
@@ -365,6 +366,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     d.beatAt = 0;
   }
   world.extras = createExtras(world, at);
+  startShootout(world);
   d.story = rollStory(world, d, 0);
   applyPersonalityMood(d);
   rollTemper(world, d, 0);

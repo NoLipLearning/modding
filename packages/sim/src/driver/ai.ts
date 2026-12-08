@@ -1,3 +1,4 @@
+import { shooterTick } from './shootout';
 import { suspectFists, tickDriverFists } from '../fists';
 import { bleedOutSeconds } from '../bleed';
 import { HUNCH_TURN, torsoHurt, woundPose } from './woundPose';
@@ -333,6 +334,17 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         if (dist <= STAB_REACH && d.fireCd <= 0 && o.alive && d.flinch <= 0) {
           hooks.stab(world);
           d.fireCd = world.rng.range(0.9, 1.4);
+        }
+        break;
+      }
+      // Plan 13 step 7: on a shootout call he fights from cover.
+      if (world.incident.shootout && d.gunOut) {
+        const s = shooterTick(world, faceYaw, hooks.fire);
+        if (s) {
+          target = s.pose;
+          yawT = s.yaw;
+          if (s.moved) yawRate = 12;
+          break;
         }
         break;
       }

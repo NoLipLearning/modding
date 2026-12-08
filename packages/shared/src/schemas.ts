@@ -689,6 +689,8 @@ export const IncidentSchema = z.object({
    * gun, shots fired or a barricade. On an `unwarranted` call, bringing one costs points and spooks people.
    */
   longGun: z.enum(['warranted', 'unwarranted']).optional(),
+  /** Plan 13 step 7: armed suspects with guns fight from cover (see `driver/shootout.ts`). */
+  shootout: z.boolean().optional(),
   /** The kind of place the call needs; any level site tagged with it can host the call. */
   site: z.object({ kind: z.string() }),
   /** Where the call is, as the officer says it on the radio ("Route 9", "Alder Court 3B"). */

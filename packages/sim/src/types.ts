@@ -1,5 +1,6 @@
 import type { OfficerJump } from './jump';
 import type { Wildcard } from './driver/wildcards';
+import type { Shooter } from './driver/shootout';
 import type { Fighter, HordeState } from './horde';
 import type { OfficerWound } from './officerWounds';
 import type { Story } from './dialogue/story';
@@ -281,6 +282,8 @@ export type DriverState =
 
 export type Driver = {
   /** Plan 13: his fists, once he squares up to the officer. */
+  /** Plan 13 step 7: how he fights from cover on a shootout call. */
+  shooter?: Shooter;
   /** Plan 13 wildcard: his next reach comes up with a gun. */
   reachGun?: boolean;
   fist?: DriverFists;
