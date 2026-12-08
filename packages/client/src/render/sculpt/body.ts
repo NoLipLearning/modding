@@ -223,6 +223,9 @@ export function variantFor(c: SculptColors): Variant {
   };
 }
 
+const _down = new THREE.Vector3();
+const _q = new THREE.Quaternion();
+
 export function createSculptBody(
   c: SculptColors,
   pivots: Partial<Record<PivotName, THREE.Object3D>>,
@@ -294,6 +297,7 @@ export function createSculptBody(
       p.soaks,
       palette,
       clock,
+      _down.set(0, -1, 0).applyQuaternion(p.mesh.getWorldQuaternion(_q).invert()),
     );
     p.wound.color.needsUpdate = true;
     p.soakedAt = clock;

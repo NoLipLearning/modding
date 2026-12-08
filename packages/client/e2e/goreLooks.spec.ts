@@ -15,7 +15,13 @@ declare const process: { env: Record<string, string | undefined> };
 type V = { x: number; y: number; z: number };
 type W = {
   t: number;
-  officer: { pos: V; hp: number; yaw: number; fl?: boolean };
+  officer: {
+    pos: V;
+    hp: number;
+    yaw: number;
+    fl?: boolean;
+    longGun?: { id: string; mag: number; spare: number };
+  };
   driver: { pos: V; yaw: number; state: string; exitAt: number; beatAt: number };
 };
 type Hook = { driverHitParts(): V[]; officerEye(): V | null };
@@ -35,7 +41,7 @@ const view = (page: Page, at: V, from: V, light: boolean, fire = false, wait = 0
         yaw: Math.atan2(-dx, -dz),
         pitch: Math.atan2(at.y - eye.y, Math.hypot(dx, dz)),
         aim: false,
-        weapon: 1,
+        weapon: w.officer.longGun ? 4 : 1,
       };
       if (!!w.officer.fl !== light) {
         ci.input({ ...aim, flashlightToggle: true });
@@ -63,7 +69,7 @@ test.describe('hole looks', () => {
       await page.goto(`/?test=1&hole=${look}`);
       await page.waitForFunction(() => (window as unknown as { __ci?: unknown }).__ci !== undefined);
       const stand = () =>
-        page.evaluate(() => {
+        page.evaluate((gun) => {
           const ci = window.__ci;
           ci.start({ seed: 3, mission: 'traffic-stop', driverMode: 'fight', levelId: 'neighborhood' });
           const w = ci.world() as unknown as W;
@@ -75,13 +81,14 @@ test.describe('hole looks', () => {
           w.driver.pos.z = -45;
           w.officer.pos.x = 0;
           w.officer.pos.z = -43.4;
+          if (gun) w.officer.longGun = { id: gun, mag: 8, spare: 8 };
           ci.advance(0.3);
-        });
+        }, process.env.HOLE_GUN ?? '');
       const part = (i: number) =>
         page.evaluate((i) => (window.__ci as unknown as Hook).driverHitParts()[i]!, i);
       const snap = (name: string) =>
         page.screenshot({
-          path: `${dir}/${look}-${name}.png`,
+          path: `${dir}/${look}${process.env.HOLE_GUN ?? ''}-${name}.png`,
           clip: { x: 340, y: 110, width: 600, height: 500 },
         });
       const from = { x: 0, y: 0, z: -43.4 };

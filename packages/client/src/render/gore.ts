@@ -496,7 +496,7 @@ export function createGore(
                 (h) => h.pivot === spec.pivot && h.at.distanceTo(at) < 0.11 / BODY_SCALE,
               );
               // No cap: every round in the same place digs it deeper ("deeper if they keep blasting").
-              stage = near.length + 1 + (e.gun === 'rifle' ? 3 : 0);
+              stage = near.length + 1 + (e.gun === 'rifle' ? 2 : 0);
               big = !proTune().flat && (stage > 1 || list.filter((h) => h.big).length < 2);
               list.push({ pivot: spec.pivot, at: at.clone(), big: big && stage === 1 });
             }
@@ -535,7 +535,13 @@ export function createGore(
               const way = inP.distanceTo(outP);
               for (let k = 1; k < stage && k <= 12; k++) {
                 const t = Math.min(1, (k * rin * 0.75) / BODY_SCALE / Math.max(1e-4, way));
-                driver.carve(spec.pivot, inP.clone().lerp(outP, t), rin * 0.8, hash32(seed, 80 + k), true);
+                driver.carve(
+                  spec.pivot,
+                  inP.clone().lerp(outP, t),
+                  rin * (e.gun === 'rifle' ? 0.5 : 0.8),
+                  hash32(seed, 80 + k),
+                  true,
+                );
               }
             }
             if (
