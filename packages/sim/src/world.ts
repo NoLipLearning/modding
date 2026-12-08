@@ -22,7 +22,7 @@ import { applyPersonalityMood } from './driver/personality';
 import { newTemper, rollTemper } from './driver/temper';
 import { MOOD_START, updateMood } from './driver/mood';
 import { applyTwists, rollTwists, updateTwists } from './driver/twists';
-import { rollWildcard, updateWildcard } from './driver/wildcards';
+import { dashArrive, rollWildcard, updateWildcard } from './driver/wildcards';
 import { startShootout } from './driver/shootout';
 import { updateHeat } from './heat';
 import { updateGrab } from './grab';
@@ -623,6 +623,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       updateTwists(world);
       updateDriver(world, { fire: driverFire, stab: driverStab });
       updateWildcard(world, DT);
+      dashArrive(world);
       updateDialogue(world);
       updateStop(world);
       updateCivilians(world);

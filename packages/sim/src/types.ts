@@ -290,6 +290,8 @@ export type Driver = {
   shooter?: Shooter;
   /** Plan 13 wildcard: his next reach comes up with a gun. */
   reachGun?: boolean;
+  /** Plan 13 step 12 wildcard: running for a weapon on the ground, here. */
+  dashTo?: Vec3;
   fist?: DriverFists;
   /** An extra suspect only: their caption and review name, flee point and whether they carry a weapon. */
   extra?: { label: string; unarmed: boolean; fleeTo?: string };

@@ -308,7 +308,13 @@ export type SimEvent =
   /** Plan 13 step 7: a shooter in a shootout changes what he is doing. */
   | E<'shooter', { phase: 'inCover' | 'peek' | 'duck' | 'reloading' | 'surrender' | 'flee' | 'charge' }>
   /** Plan 13 step 6: a wildcard's tell, its firing, or the officer countering it. */
-  | E<'wildcard', { id: 'fakeQuit' | 'secondGun' | 'tough'; phase: 'tell' | 'fire' | 'countered' }>
+  | E<
+      'wildcard',
+      {
+        id: 'fakeQuit' | 'secondGun' | 'tough' | 'playsDead' | 'friend' | 'runsForWeapon';
+        phase: 'tell' | 'fire' | 'countered';
+      }
+    >
   | E<'mantle'>
   | E<'land', { hard: boolean }>
   /** Plan 13, horde arena: a fighter came on (`weapon` fist, knife or pistol). */

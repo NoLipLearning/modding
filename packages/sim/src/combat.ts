@@ -1,4 +1,4 @@
-import { shrugsTaser, wildDamage } from './driver/wildcards';
+import { fakeDown, shrugsTaser, wildDamage } from './driver/wildcards';
 import { hitZone, shaky, SHAKY_AIM, woundOfficer } from './officerWounds';
 import { noteWound } from './bleed';
 import { fireLongGun } from './beanbag';
@@ -133,6 +133,10 @@ export function damageDriver(
     if (!lucky || twice) dropGun(world);
   }
   if (zone === 'leg') d.legHits += 1;
+  if (d.state !== 'down' && fakeDown(world, chestPos(world))) {
+    if (d.gunOut || d.knifeOut) dropGun(world);
+    return;
+  }
   if (d.state === 'armed' && (d.gunOut || d.knifeOut)) return;
   if (d.state === 'flee' && zone !== 'leg' && d.hp > 45) return;
   if (d.state === 'down') {

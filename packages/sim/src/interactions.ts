@@ -17,6 +17,7 @@ import { requestEms } from './ems';
 import { secretToUse, useSecret } from './secrets';
 import { spikeHint, useSpikes } from './spikes';
 import { reviveHint, updateOfficerDown } from './officerDown';
+import { playingDead } from './driver/wildcards';
 
 const TAKEDOWN_CHANCE: Partial<Record<DriverState, number>> = {
   hands_up: 0.85,
@@ -35,7 +36,11 @@ export const canCuff = (w: World): boolean => {
   return (
     w.officer.alive &&
     distDriver(w) < 1.9 &&
-    (s === 'prone' || s === 'kneeling' || s === 'struggling' || (s === 'tased' && w.driver.t > 1))
+    (s === 'prone' ||
+      s === 'kneeling' ||
+      s === 'struggling' ||
+      (s === 'tased' && w.driver.t > 1) ||
+      (s === 'down' && playingDead(w)))
   );
 };
 export const canTakedown = (w: World): boolean =>

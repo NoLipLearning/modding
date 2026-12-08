@@ -400,7 +400,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         }
       }
       const fleeTo = d.extra?.fleeTo ?? world.incident.roles.driver.fleeTo;
-      const goal = fleeTo ? pointAt(world, fleeTo) : null;
+      const goal = d.dashTo ?? (fleeTo ? pointAt(world, fleeTo) : null);
       if (goal) {
         yawT = chase(world, goal, d.legHits > 0 ? 2.4 : 4.4);
         d.runPhase += DT * 11;
@@ -408,7 +408,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
           const ragdoll = startRagdoll(world, 'fall');
           setState(world, 'prone');
           world.events.push({ t: world.t, type: 'fall', pos: { ...d.pos }, ragdoll });
-        } else if (dist2d(d.pos, goal) < 0.6 && !d.escaped) escape(world);
+        } else if (dist2d(d.pos, goal) < 0.6 && !d.escaped && !d.dashTo) escape(world);
         break;
       }
       const ax = d.pos.x - o.pos.x;

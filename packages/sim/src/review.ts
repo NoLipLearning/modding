@@ -367,6 +367,18 @@ export function computeReview(rec: Recording): Review {
     add('Search found a second gun (ankle holster)', 10);
   if (ev.some((e) => e.type === 'wildcard' && e.id === 'fakeQuit' && e.phase === 'fire'))
     add('Fake surrender: one hand never came all the way up', 0);
+  for (const [id, good, bad] of [
+    ['playsDead', 'Cuffed a man playing dead before he got up', 'He played dead and got back up behind you'],
+    ['friend', 'Sent his buddy back before he got behind you', 'His friend crept up behind you'],
+    [
+      'runsForWeapon',
+      'Got between him and the weapon he kept eyeing',
+      'He ran for a weapon he looked at twice',
+    ],
+  ] as const) {
+    if (ev.some((e) => e.type === 'wildcard' && e.id === id && e.phase === 'countered')) add(good, 5);
+    else if (ev.some((e) => e.type === 'wildcard' && e.id === id && e.phase === 'fire')) add(bad, 0);
+  }
   // Plan K5: the pursuit's aftermath has a bill.
   if (rec.crashedInto) add(`Property damage: one (1) ${rec.crashedInto.replace(/^the /, '')}`, 0);
   // Plan L6: a long gun on a call that didn't warrant one is written down.

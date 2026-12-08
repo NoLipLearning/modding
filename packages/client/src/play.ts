@@ -289,6 +289,14 @@ export function createPlay(d: PlayDeps) {
   );
   bulge.visible = false;
   d.views.scene.add(bulge);
+  // Plan 13 step 12: the bat he keeps looking at (runsForWeapon).
+  const bat = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.025, 0.04, 0.85, 8),
+    new THREE.MeshStandardMaterial({ color: 0x9a6a3a, roughness: 0.7 }),
+  );
+  bat.rotation.z = Math.PI / 2;
+  bat.visible = false;
+  d.views.scene.add(bat);
   // Plan 13 step 11: things to swing in the horde arena, on the floor and in hand.
   const propMat = {
     bottle: new THREE.MeshStandardMaterial({ color: 0x2f7a3a, roughness: 0.3, metalness: 0.1 }),
@@ -344,6 +352,8 @@ export function createPlay(d: PlayDeps) {
   }
   function showBulge(w: World): void {
     const wc = w.wildcard;
+    bat.visible = !!wc && wc.id === 'runsForWeapon' && !!wc.at && !wc.taken;
+    if (bat.visible) bat.position.set(wc!.at!.x, 0.04, wc!.at!.z);
     bulge.visible = !!wc && wc.id === 'secondGun' && wc.tellAt >= 0 && wc.firedAt < 0 && !w.driver.ragdoll;
     if (!bulge.visible) return;
     const k = driverSkeleton(w);

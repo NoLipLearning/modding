@@ -119,7 +119,7 @@ function rollInterveners(world: World, h: HeatState): void {
   }
 }
 
-function makeFighter(world: World, c: Civilian, weapon: FighterWeapon): void {
+export function makeFighter(world: World, c: Civilian, weapon: FighterWeapon): void {
   c.fighter = {
     weapon,
     slot: true,
