@@ -53,6 +53,56 @@ const view = (page: Page, at: V, from: V, light: boolean, fire = false, wait = 0
     [at, from, light, fire, wait] as const,
   );
 
+test.describe('hole looks', () => {
+  test.skip(!process.env.HOLE_SHEET, 'set HOLE_SHEET=<dir> to make the bullet hole pictures');
+  const dir = process.env.HOLE_SHEET;
+  for (const look of (process.env.HOLE_LOOKS ?? 'now,tunnel,crater,chunk').split(',')) {
+    test(`hole: ${look}`, async ({ page, errors }) => {
+      test.setTimeout(600_000);
+      mkdirSync(dir!, { recursive: true });
+      await page.goto(`/?test=1&hole=${look}`);
+      await page.waitForFunction(() => (window as unknown as { __ci?: unknown }).__ci !== undefined);
+      const stand = () =>
+        page.evaluate(() => {
+          const ci = window.__ci;
+          ci.start({ seed: 3, mission: 'traffic-stop', driverMode: 'fight', levelId: 'neighborhood' });
+          const w = ci.world() as unknown as W;
+          w.officer.hp = 100000;
+          w.driver.exitAt = 0;
+          for (let i = 0; i < 100 && w.driver.state !== 'standing'; i++) ci.advance(0.1);
+          w.driver.beatAt = w.t + 1000;
+          w.driver.pos.x = 0;
+          w.driver.pos.z = -45;
+          w.officer.pos.x = 0;
+          w.officer.pos.z = -43.4;
+          ci.advance(0.3);
+        });
+      const part = (i: number) =>
+        page.evaluate((i) => (window.__ci as unknown as Hook).driverHitParts()[i]!, i);
+      const snap = (name: string) =>
+        page.screenshot({
+          path: `${dir}/${look}-${name}.png`,
+          clip: { x: 340, y: 110, width: 600, height: 500 },
+        });
+      const from = { x: 0, y: 0, z: -43.4 };
+      for (const [name, i, rounds] of [
+        ['chest1', 1, 1],
+        ['chest3', 1, 3],
+        ['head', 0, 1],
+      ] as const) {
+        await stand();
+        await page.keyboard.press('Tab');
+        for (let n = 0; n < rounds; n++) await view(page, await part(i), from, false, true, 0.15);
+        await page.evaluate(() => window.__ci.advance(4));
+        const p = await part(i);
+        await view(page, p, { x: p.x + 0.42, y: 0, z: p.z + 0.75 }, true, false, 0.4);
+        await snap(name);
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+});
+
 test.describe('blood looks', () => {
   test.skip(!OUT, 'set GORE_SHEET=<dir> to make the blood look pictures');
   for (const look of (process.env.GORE_LOOKS ?? 'now,wet,comic,max').split(',')) {

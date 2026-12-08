@@ -9,7 +9,7 @@ import { createImpacts } from './impacts';
 import { createLensDrops } from './lensDrops';
 import { hash32 } from './sculpt/sdf';
 import { HEAD_EYE_Y } from './sculpt/anatomy';
-import { goreStyle } from './goreStyle';
+import { goreStyle, holeStyle } from './goreStyle';
 
 export type Gore = {
   reset(): void;
@@ -466,12 +466,35 @@ export function createGore(
             // Arms and legs keep a bone core that cannot be dug out, so their craters can be as bold as
             // the torso's: nearly the width of the limb.
             const limb = spec.zone === 'arm' || spec.zone === 'leg';
-            const rout = THREE.MathUtils.clamp(spec.r * BODY_SCALE * (limb ? 0.95 : 0.75), 0.04, 0.085);
-            const rin = rout * 0.6;
+            const hs = holeStyle();
+            const base = THREE.MathUtils.clamp(spec.r * BODY_SCALE * (limb ? 0.95 : 0.75), 0.04, 0.085);
+            // chunk: one round takes a scoop out, like a bite from a cookie.
+            const rout = hs === 'chunk' ? Math.min(0.16, base * 1.9) : hs === 'crater' ? base * 1.25 : base;
+            const rin = hs === 'crater' ? rout * 0.95 : hs === 'chunk' ? rout * 0.7 : rout * 0.6;
             const inP = (hit.enter ?? entry).clone().addScaledVector(dir, (rin * 0.35) / BODY_SCALE);
             driver.carve(spec.pivot, inP, rin, seed, true);
             const outP = (hit.exit ?? exit).clone().addScaledVector(dir, (-rout * 0.2) / BODY_SCALE);
             driver.carve(spec.pivot, outP, rout, hash32(seed, 3), true);
+            if (hs === 'tunnel' || hs === 'chunk') {
+              // Clean through: a tunnel from the way in to the way out that you can see light through.
+              const rt = hs === 'chunk' ? rout * 0.6 : Math.max(0.032, rout * 0.62);
+              const len = inP.distanceTo(outP) * BODY_SCALE;
+              const steps = Math.min(10, Math.ceil(len / (rt * 0.7)));
+              for (let k = 0; k <= steps; k++)
+                driver.carve(spec.pivot, inP.clone().lerp(outP, k / steps), rt, hash32(seed, 50 + k), true);
+              driver.carve(spec.pivot, hit.enter ?? entry, rt * 1.15, hash32(seed, 49), true);
+            }
+            if (hs === 'crater') {
+              // The way in is torn open too: a ring of bites round it.
+              for (let b = 0; b < 4; b++) {
+                const a = ((hash32(seed, 60 + b) % 1000) / 1000) * Math.PI * 2;
+                const o = new THREE.Vector3(Math.cos(a), Math.sin(a), 0).multiplyScalar(
+                  (rin * 0.85) / BODY_SCALE,
+                );
+                o.addScaledVector(dir, -o.dot(dir));
+                driver.carve(spec.pivot, inP.clone().add(o), rin * 0.55, hash32(seed, 70 + b), true);
+              }
+            }
             const side = new THREE.Vector3(0, 1, 0).cross(dir);
             if (side.lengthSq() < 1e-4) side.set(1, 0, 0);
             side.normalize();
@@ -527,7 +550,12 @@ export function createGore(
           emit(flesh.p, flesh.n, 8 * much, 1.2);
           puff(out, style === 'max' ? 0.75 : 0.5);
           puff(flesh.p, 0.3);
-          if (style === 'max' && pivot && exitWorld && spurts.length < 6)
+          if (
+            (style === 'max' || holeStyle() === 'tunnel' || holeStyle() === 'chunk') &&
+            pivot &&
+            exitWorld &&
+            spurts.length < 6
+          )
             spurts.push({
               pivot,
               local: pivot.worldToLocal(exitWorld.clone()),

@@ -16,3 +16,17 @@ const read = (): GoreStyle => {
 };
 const style = read();
 export const goreStyle = (): GoreStyle => style;
+
+/** How a round marks the body: the Dec 8 hole ideas (`?hole=tunnel`, `?hole=crater`, `?hole=chunk`). */
+export type HoleStyle = 'now' | 'tunnel' | 'crater' | 'chunk';
+const readHole = (): HoleStyle => {
+  try {
+    if (typeof location === 'undefined') return 'now';
+    const v = new URLSearchParams(location.search).get('hole');
+    return v === 'tunnel' || v === 'crater' || v === 'chunk' ? v : 'now';
+  } catch {
+    return 'now';
+  }
+};
+const hole = readHole();
+export const holeStyle = (): HoleStyle => hole;
