@@ -306,6 +306,7 @@ export function createVideoPlayer(d: VideoDeps) {
         live,
       );
     if (e.type === 'shot' || e.type === 'brawlHit') d.views.jolt(e);
+    d.views.officerAct(e);
     tools.event(e, live, camIdx);
     if (!live) return;
     if (e.type === 'shot') {

@@ -628,6 +628,8 @@ export function createPlay(d: PlayDeps) {
   const up = new THREE.Vector3();
 
   function onEvent(w: World, e: SimEvent): void {
+    // Plan 13 step 13: partners' bodies punch, shove and reach from the same events.
+    d.views.officerAct(e);
     // Plan 13: our own hands doing the job the event says (trunk, strip, pat-down...).
     if (mine(e)) {
       const g = eventGesture(e);
