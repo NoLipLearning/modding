@@ -96,3 +96,15 @@ is a `setup` and a list of `shots`; copy an existing scene.
 In the cloud each scene takes 1 to 3 minutes. Voice clips load slowly there (about 500 of 3,400 in
 two minutes), so murmurs in the cloud's notes usually mean "not loaded yet", not "missing": the
 unit test `voiceClips.test.ts` is the check for missing recordings.
+
+## Do it many times
+
+`packages/client/e2e/repeat.spec.ts` starts a fresh traffic stop call after call and, in each,
+shoots the suspect in the head three times, or tases him, or does nothing. After every call it
+reads the graphics memory counts. From the third call on they must stay level (within 10%); a count
+that keeps climbing means something is never freed. `REPEAT=50` for a long run (default 8 calls,
+about 7 minutes for the three tests in the cloud).
+
+Known leak found by it on Dec 8, 2026: each new call leaves about 16 shapes behind, even with
+nothing done (373 after call 1, 488 after call 8). Shots and tases add nothing on top. The tests
+are marked as expected to fail (`KNOWN_LEAK`) until that is fixed; take the flag out with the fix.
