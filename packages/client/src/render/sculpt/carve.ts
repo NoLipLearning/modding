@@ -97,6 +97,11 @@ export function carveGrid(
                       : Slot.flesh;
             else g.slot[n] = red;
           }
+        } else if (holeStyle() === 'pro') {
+          // A bright wet ring round the hole, then a darker soaked band: without blood on the cloth
+          // round its edge a hole looks stuck on (the Left 4 Dead 2 wounds talk makes the same point).
+          if (carve < 0.04 && d < 0)
+            g.slot[n] = carve < 0.016 ? Slot.flesh : carve < 0.028 ? Slot.rim : Slot.rimDark;
         } else if (carve < 0.025 && d < 0) g.slot[n] = carve < 0.012 ? Slot.rimDark : Slot.rim;
         if (-carve > d) g.d[n] = layers ? Math.min(-carve, layers.bone(x, y, z)) : -carve;
       }
@@ -132,7 +137,10 @@ export function soakColors(
       const age = Math.max(0, Math.min(1, (now - s.t0) / SOAK_SECONDS));
       const wide = holeStyle() !== 'now' ? 1.6 : 1;
       const reach = (SOAK_FROM + (SOAK_TO - SOAK_FROM) * age) * wide;
-      const e = Math.hypot(position[i * 3]! - s.x, position[i * 3 + 1]! - s.y, position[i * 3 + 2]! - s.z);
+      // pro: the stain runs down the body as it spreads (below the wound counts as nearer).
+      let dy = position[i * 3 + 1]! - s.y;
+      if (holeStyle() === 'pro' && dy < 0) dy /= 1 + 1.8 * age;
+      const e = Math.hypot(position[i * 3]! - s.x, dy, position[i * 3 + 2]! - s.z);
       w = Math.max(w, 1 - e / reach);
     }
     if (w <= 0) continue;

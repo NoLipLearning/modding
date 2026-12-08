@@ -18,12 +18,13 @@ const style = read();
 export const goreStyle = (): GoreStyle => style;
 
 /** How a round marks the body: the Dec 8 hole ideas (`?hole=tunnel`, `?hole=crater`, `?hole=chunk`). */
-export type HoleStyle = 'now' | 'tunnel' | 'crater' | 'chunk';
+/** 'pro' is the Dec 8 pick: small way in, blown-out way out, wounds that grow when hit again. */
+export type HoleStyle = 'now' | 'tunnel' | 'crater' | 'chunk' | 'pro';
 const readHole = (): HoleStyle => {
   try {
     if (typeof location === 'undefined') return 'now';
     const v = new URLSearchParams(location.search).get('hole');
-    return v === 'tunnel' || v === 'crater' || v === 'chunk' ? v : 'now';
+    return v === 'tunnel' || v === 'crater' || v === 'chunk' || v === 'pro' ? v : 'now';
   } catch {
     return 'now';
   }
