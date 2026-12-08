@@ -88,6 +88,7 @@ test.describe('hole looks', () => {
       for (const [name, i, rounds] of [
         ['chest1', 1, 1],
         ['chest3', 1, 3],
+        ...(process.env.HOLE_MORE ? ([['chest7', 1, 7]] as const) : []),
       ] as const) {
         await stand();
         await page.keyboard.press('Tab');

@@ -493,7 +493,8 @@ export function createGore(
               const near = list.filter(
                 (h) => h.pivot === spec.pivot && h.at.distanceTo(at) < 0.11 / BODY_SCALE,
               );
-              stage = Math.min(3, near.length + 1);
+              // No cap: every round in the same place digs it deeper ("deeper if they keep blasting").
+              stage = near.length + 1;
               big = !proTune().flat && (stage > 1 || list.filter((h) => h.big).length < 2);
               list.push({ pivot: spec.pivot, at: at.clone(), big: big && stage === 1 });
             }
@@ -501,11 +502,14 @@ export function createGore(
               hs === 'chunk'
                 ? Math.min(0.16, base * 1.9)
                 : hs === 'pro'
-                  ? Math.min(0.13, base * (big ? 1.15 + 0.25 * (stage - 1) : 0.6))
+                  ? Math.min(0.13, base * (big ? 1.15 + 0.12 * Math.min(6, stage - 1) : 0.6))
                   : base;
             const rin =
               hs === 'pro'
-                ? Math.max(proTune().flat ? 0.02 : 0.03, base * (0.45 + 0.28 * (stage - 1)) * proTune().entry)
+                ? Math.max(
+                    proTune().flat ? 0.02 : 0.03,
+                    base * (0.45 + 0.1 * Math.min(7, stage - 1)) * proTune().entry,
+                  )
                 : hs === 'crater'
                   ? rout * 0.8
                   : hs === 'chunk'
@@ -523,6 +527,14 @@ export function createGore(
               for (let k = 0; k <= steps; k++)
                 driver.carve(spec.pivot, inP.clone().lerp(outP, k / steps), rt, hash32(seed, 50 + k), true);
               driver.carve(spec.pivot, hit.enter ?? entry, rt * 1.15, hash32(seed, 49), true);
+            }
+            if (hs === 'pro' && !proTune().flat && stage > 1) {
+              // Each further round bores on from where the last one stopped, until it is clean through.
+              const way = inP.distanceTo(outP);
+              for (let k = 1; k < stage && k <= 12; k++) {
+                const t = Math.min(1, (k * rin * 0.75) / BODY_SCALE / Math.max(1e-4, way));
+                driver.carve(spec.pivot, inP.clone().lerp(outP, t), rin * 0.8, hash32(seed, 80 + k), true);
+              }
             }
             if (
               hs === 'crater' ||
