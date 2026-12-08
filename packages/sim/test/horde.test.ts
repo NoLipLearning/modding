@@ -95,7 +95,7 @@ describe('horde v2 (plan 13 step 11)', () => {
     const bottle = h.props!.find((p) => p.kind === 'bottle')!;
     o.pos = { ...bottle.pos, z: bottle.pos.z + 0.5 };
     step(w, { ...emptyInput(w), weapon: 0, interact: true });
-    expect(h.carry?.id).toBe(bottle.id);
+    expect(o.carry?.id).toBe(bottle.id);
     expect(w.events.some((e) => e.type === 'hordeProp' && e.phase === 'pick')).toBe(true);
     // A fighter right in front: swing.
     run(w, 4, { weapon: 0 });
@@ -106,7 +106,7 @@ describe('horde v2 (plan 13 step 11)', () => {
     step(w, { ...emptyInput(w), yaw: o.yaw, weapon: 0, fire: true });
     run(w, 0.6, { yaw: o.yaw, weapon: 0 });
     expect(w.events.some((e) => e.type === 'hordeProp' && e.phase === 'break')).toBe(true);
-    expect(h.carry).toBeUndefined();
+    expect(o.carry).toBeUndefined();
   });
 
   test('special waves: a tough guy on wave 3, a wedding party on 4, a shootout on 5', () => {

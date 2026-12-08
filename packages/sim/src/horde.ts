@@ -7,7 +7,7 @@ import { officerFalls } from './officerDown';
 import { lineOfSight } from './raycast';
 import { POSES } from './skeleton';
 import { walkStep } from './walk';
-import { DT, type Civilian, type World } from './types';
+import { DT, type Civilian, type Officer, type World } from './types';
 import { HOOK, officerFistsOf } from './fists';
 
 /**
@@ -66,6 +66,8 @@ export type Fighter = {
   strafeAt: number;
   downAt: number;
   pathAt: number;
+  /** Co-op: which officer he is after (the nearest one standing; re-picked when that one drops). */
+  target?: number;
 };
 
 export type HordeState = {
@@ -78,10 +80,36 @@ export type HordeState = {
   center: { x: number; z: number };
   /** Fist hits that landed on the officer this run (the first two cannot put him down). */
   landed: number;
-  /** Plan 13 step 11: things lying about to pick up and swing, and the one in hand. */
+  /** Plan 13 step 11: things lying about to pick up and swing (each officer's held one is `Officer.carry`). */
   props?: HordeProp[];
-  carry?: { id: string; hits: number };
 };
+
+/** Officers still in the fight. */
+const standing = (world: World) => world.officers.filter((o) => o.alive && !o.away);
+
+/** The nearest standing officer to a spot (the first officer when nobody is standing). */
+function nearestOfficer(world: World, at: Vec3): Officer {
+  let best = world.officers[0]!;
+  let bd = Infinity;
+  for (const o of standing(world)) {
+    const d = dist2d(o.pos, at);
+    if (d < bd) {
+      bd = d;
+      best = o;
+    }
+  }
+  return best;
+}
+
+/** The officer this fighter is after: his pick while that one stands, else the nearest. */
+function targetOf(world: World, c: Civilian): Officer {
+  const f = c.fighter;
+  const cur = f?.target !== undefined ? world.officers[f.target] : undefined;
+  if (cur && cur.alive && !cur.away) return cur;
+  const o = nearestOfficer(world, c.pos);
+  if (f) f.target = world.officers.indexOf(o);
+  return o;
+}
 
 /** Something to swing: a bottle breaks on the first hit, a chair after three, a pool cue after four. */
 export type HordePropKind = 'bottle' | 'chair' | 'cue';
@@ -109,6 +137,13 @@ const BEHIND = ['HEY!', 'Over here!', 'Behind you, officer!'];
 /** The horde's pool of bystander slots, made from one of the call's own (give these to the incident). */
 export function hordeCivilians<T extends { id: string; name: string }>(template: T): T[] {
   return Array.from({ length: HORDE.pool }, (_, i) => ({ ...template, id: `h${i}`, name: 'Rioter' }));
+}
+
+/** The call the horde runs on (the bar fight's corner of town). */
+export const HORDE_INCIDENT = 'bar-fight';
+/** That call with its bystanders swapped for the rioter pool (solo start, co-op server and restore). */
+export function hordeIncident<I extends { civilians?: { id: string; name: string }[] }>(incident: I): I {
+  return { ...incident, civilians: hordeCivilians(incident.civilians![0]!) };
 }
 
 /** Turns a freshly made world into the arena: suspect out of the way, everyone off stage. */
@@ -159,15 +194,15 @@ export function hordePickUp(world: World, interact: boolean): boolean {
   if (!h?.props || !interact || o.weapon !== 0) return false;
   const near = h.props.find((p) => !p.gone && dist2d(p.pos, o.pos) < 1.3);
   if (!near) return false;
-  if (h.carry) {
-    const held = h.props.find((p) => p.id === h.carry!.id);
+  if (o.carry) {
+    const held = h.props.find((p) => p.id === o.carry!.id);
     if (held) {
       held.gone = false;
       held.pos = { ...o.pos };
     }
   }
   near.gone = true;
-  h.carry = { id: near.id, hits: 0 };
+  o.carry = { id: near.id, hits: 0 };
   world.events.push({ t: world.t, type: 'hordeProp', id: near.id, kind: near.kind, phase: 'pick' });
   return true;
 }
@@ -175,19 +210,21 @@ export function hordePickUp(world: World, interact: boolean): boolean {
 /** The held thing, if any. */
 export function carried(world: World): HordeProp | null {
   const h = world.horde;
-  if (!h?.carry || !h.props) return null;
-  return h.props.find((p) => p.id === h.carry!.id) ?? null;
+  const c = world.officer.carry;
+  if (!c || !h?.props) return null;
+  return h.props.find((p) => p.id === c.id) ?? null;
 }
 
 /** A swing with the held thing landed: wear it, maybe break it. */
 export function carryHit(world: World): void {
   const h = world.horde!;
   const p = carried(world);
-  if (!p || !h.carry) return;
-  h.carry.hits++;
-  if (h.carry.hits >= PROP_KINDS[p.kind].hits) {
+  const o = world.officer;
+  if (!p || !o.carry) return;
+  o.carry.hits++;
+  if (o.carry.hits >= PROP_KINDS[p.kind].hits) {
     world.events.push({ t: world.t, type: 'hordeProp', id: p.id, kind: p.kind, phase: 'break' });
-    h.carry = undefined;
+    o.carry = undefined;
     // A new one turns up somewhere else in the arena a little later.
     const a = world.rng.range(0, Math.PI * 2);
     const r = world.rng.range(4, 9);
@@ -208,10 +245,9 @@ function rollWeapon(world: World, wave: number): FighterWeapon {
 /** Somewhere to come from: a named point of the level, not too near and not too far. */
 function spawnPoint(world: World): Vec3 {
   const h = world.horde!;
-  const o = world.officer;
   const pts = Object.values(world.level.points).filter((p) => {
     const dc = Math.hypot(p.x - h.center.x, p.z - h.center.z);
-    const doff = dist2d(p, o.pos);
+    const doff = Math.min(...standing(world).map((o) => dist2d(p, o.pos)), Infinity);
     return dc < HORDE.fence - 2 && doff > HORDE.spawnNear && doff < HORDE.spawnFar && Math.abs(p.y) < 0.5;
   });
   if (pts.length) {
@@ -228,7 +264,8 @@ function spawn(world: World, c: Civilian): void {
   c.t = 0;
   c.hp = 100;
   c.pos = spawnPoint(world);
-  c.yaw = Math.atan2(world.officer.pos.x - c.pos.x, world.officer.pos.z - c.pos.z);
+  const near = nearestOfficer(world, c.pos);
+  c.yaw = Math.atan2(near.pos.x - c.pos.x, near.pos.z - c.pos.z);
   c.path = [];
   c.goal = null;
   c.scared = false;
@@ -272,18 +309,20 @@ function spawn(world: World, c: Civilian): void {
 export function updateHorde(world: World): void {
   const h = world.horde;
   if (!h) return;
-  const o = world.officer;
-  if (!o.alive) {
+  // Over once nobody is left standing (in co-op a partner can still get you up).
+  if (!world.officers.some((o) => o.alive)) {
     endMission(world, 3, 'hordeOver');
     return;
   }
-  // The police line: the officer stays in the arena.
-  const ox = o.pos.x - h.center.x;
-  const oz = o.pos.z - h.center.z;
-  const ol = Math.hypot(ox, oz);
-  if (ol > HORDE.fence) {
-    o.pos.x = h.center.x + (ox / ol) * HORDE.fence;
-    o.pos.z = h.center.z + (oz / ol) * HORDE.fence;
+  // The police line: the officers stay in the arena.
+  for (const o of world.officers) {
+    const ox = o.pos.x - h.center.x;
+    const oz = o.pos.z - h.center.z;
+    const ol = Math.hypot(ox, oz);
+    if (ol > HORDE.fence) {
+      o.pos.x = h.center.x + (ox / ol) * HORDE.fence;
+      o.pos.z = h.center.z + (oz / ol) * HORDE.fence;
+    }
   }
   const fighters = world.civilians.filter((c) => c.fighter || c.state === 'gone');
   const up = fighters.filter((c) => c.fighter && c.state !== 'down' && c.state !== 'gone');
@@ -354,14 +393,15 @@ function refill(world: World): void {
 
 /** The battle circle: slots go to the nearest fighters, preferring those the officer can see. */
 function assignSlots(world: World, up: Civilian[]): void {
-  const o = world.officer;
+  const n = Math.max(1, standing(world).length);
   const score = (c: Civilian) => {
-    const d = dist2d(o.pos, c.pos);
+    const d = dist2d(targetOf(world, c).pos, c.pos);
     return d + (inView(world, c) ? 0 : 6);
   };
   const busy = (c: Civilian) => c.fighter!.windAt >= 0 || c.fighter!.follow > 0;
   for (const kind of ['melee', 'gun'] as const) {
-    const cap = kind === 'melee' ? HORDE.meleeSlots : HORDE.shooterSlots;
+    // Each officer standing gets their own share of attackers.
+    const cap = (kind === 'melee' ? HORDE.meleeSlots : HORDE.shooterSlots) * n;
     const want = up.filter((c) => (c.fighter!.weapon === 'pistol') === (kind === 'gun'));
     // Whoever is mid-swing keeps the slot until it's done.
     const keep = want.filter(busy);
@@ -373,7 +413,7 @@ function assignSlots(world: World, up: Civilian[]): void {
 
 /** Within about 100 degrees of where the officer looks. */
 function inView(world: World, c: Civilian): boolean {
-  const o = world.officer;
+  const o = targetOf(world, c);
   const to = Math.atan2(-(c.pos.x - o.pos.x), -(c.pos.z - o.pos.z));
   return Math.abs(wrapAngle(to - o.yaw)) < (50 * Math.PI) / 180;
 }
@@ -391,7 +431,7 @@ function moveTo(world: World, c: Civilian, to: Vec3, speed: number): number {
 
 export function tickFighter(world: World, c: Civilian): void {
   const f = c.fighter!;
-  const o = world.officer;
+  const o = world.horde ? targetOf(world, c) : world.officer;
   const dist = dist2d(c.pos, o.pos);
   const face = Math.atan2(o.pos.x - c.pos.x, o.pos.z - c.pos.z);
   f.cd = Math.max(0, f.cd - DT);
@@ -471,7 +511,7 @@ export function tickFighter(world: World, c: Civilian): void {
 
 function windUp(world: World, c: Civilian): void {
   const f = c.fighter!;
-  const o = world.officer;
+  const o = world.horde ? targetOf(world, c) : world.officer;
   f.windAt = world.t;
   f.hand = world.rng.next() < 0.5 ? 'L' : 'R';
   f.from = { x: o.pos.x, z: o.pos.z };
@@ -490,7 +530,7 @@ function windUp(world: World, c: Civilian): void {
 
 function release(world: World, c: Civilian, dist: number): void {
   const f = c.fighter!;
-  const o = world.officer;
+  const o = world.horde ? targetOf(world, c) : world.officer;
   f.windAt = -1;
   const [c0, c1] = HOOK.cd;
   if (f.weapon === 'pistol') {
@@ -499,7 +539,7 @@ function release(world: World, c: Civilian, dist: number): void {
       seen && dist < HORDE.gunRange && world.rng.next() < HORDE.gunHit * (1 - dist / (HORDE.gunRange * 1.5));
     f.cd = world.rng.range(1.2, 2.4);
     world.events.push({ t: world.t, type: 'hordeShot', id: c.id, hit });
-    if (hit) hurtOfficer(world, c, 'gun', HORDE.gunDamage);
+    if (hit) hurtOfficer(world, c, 'gun', HORDE.gunDamage, o);
     return;
   }
   const moved = Math.hypot(o.pos.x - f.from.x, o.pos.z - f.from.z);
@@ -524,6 +564,7 @@ function release(world: World, c: Civilian, dist: number): void {
       c,
       f.weapon === 'knife' ? 'knife' : 'fist',
       f.weapon === 'knife' ? HORDE.knifeDamage : HOOK.damage,
+      o,
     );
 }
 
@@ -532,8 +573,8 @@ function hurtOfficer(
   c: Civilian,
   by: 'gun' | 'knife' | 'fist',
   range: readonly [number, number],
+  o: Officer = world.officer,
 ): void {
-  const o = world.officer;
   const h = world.horde ?? (world.heat ??= { n: 0, interveners: 0, landed: 0, rolled: 0 });
   const dmg = world.rng.range(range[0], range[1]);
   if (by === 'fist') h.landed++;

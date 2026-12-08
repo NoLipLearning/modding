@@ -29,6 +29,8 @@ export type MissionPick = {
   ragdoll?: 'realistic' | 'floppy' | 'ridiculous';
   /** A Patrol Shift on `levelId` (the patrol map by default) instead of one call. */
   shift?: { length?: number; mods?: ModId[] };
+  /** Plan 13: Mandatory Overtime, the horde arena, for everyone in the room. */
+  horde?: boolean;
 };
 /** `oi`: their officer on the call under way (-1 in the lobby or before their first tick). */
 export type RoomPlayer = { id: string; name: string; host: boolean; oi: number };
@@ -251,6 +253,7 @@ const mission = z
     seed: z.number().int().min(0).max(0xffffffff).optional(),
     driverMode: z.enum(['random', 'asHappened', 'comply', 'flee', 'fight']).optional(),
     ragdoll: z.enum(['realistic', 'floppy', 'ridiculous']).optional(),
+    horde: z.boolean().optional(),
     shift: z
       .object({
         length: z

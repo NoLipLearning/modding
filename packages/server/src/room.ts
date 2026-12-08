@@ -12,6 +12,8 @@ import {
   type Shift,
   ClientMsgSchema,
   createWorld,
+  HORDE_INCIDENT,
+  hordeIncident,
   DT,
   fromWire,
   HASH_EVERY,
@@ -132,8 +134,9 @@ export class Room {
   /** Builds the call and puts every player in it. Also restarts a call that has ended. */
   start(pick: MissionPick = this.mission): string | null {
     const { catalog, equipment, ragdolls } = this.lobby.content;
-    const incident = catalog.incidents.find((x) => x.id === pick.incidentId);
-    const level = incident && catalog.levels[pick.levelId ?? incident.level];
+    const found = catalog.incidents.find((x) => x.id === (pick.horde ? HORDE_INCIDENT : pick.incidentId));
+    const incident = found && pick.horde ? hordeIncident(found) : found;
+    const level = incident && catalog.levels[pick.horde ? incident.level : (pick.levelId ?? incident.level)];
     if (!incident || !level) return `no mission "${pick.incidentId}"`;
     const driverMode = pick.driverMode ?? 'random';
     if (pick.shift) return this.startShift(pick);
@@ -145,6 +148,7 @@ export class Room {
         twists: driverMode === 'asHappened' ? 'asHappened' : 'random',
         ragdoll: ragdolls[pick.ragdoll ?? 'floppy'],
         equipment,
+        ...(pick.horde ? { horde: true } : {}),
       });
     } catch (e) {
       return (e as Error).message;
