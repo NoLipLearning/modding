@@ -150,7 +150,7 @@ const idleLines = (world: World, c: Civilian): readonly string[] =>
 export function updateCivilians(world: World): void {
   for (const c of world.civilians) {
     c.t += DT;
-    if (c.state === 'gone' || onGurney(world, c.id)) continue;
+    if (c.state === 'gone' || c.fighter || onGurney(world, c.id)) continue;
     if (c.state !== 'down' && !c.scared && frightened(world, c)) onScared(world, c);
     const o = world.officer;
     const toOfficer = Math.atan2(o.pos.x - c.pos.x, o.pos.z - c.pos.z);
@@ -320,6 +320,11 @@ export function damageCivilian(
   c.goal = null;
   c.phoneOut = false;
   setState(c, 'down');
-  world.events.push({ t: world.t, type: 'civilianHit', id: c.id, zone, dead, by, weapon });
+  // Plan 13: a bystander who joined the fight is no longer a bystander (armed: fair game).
+  const iv =
+    c.fighter && !world.horde
+      ? { intervener: c.fighter.weapon === 'fist' ? ('unarmed' as const) : ('armed' as const) }
+      : {};
+  world.events.push({ t: world.t, type: 'civilianHit', id: c.id, zone, dead, by, weapon, ...iv });
   if (!dead) civSay(world, c, world.rng.pick(CIV_LINES.hurt), true);
 }

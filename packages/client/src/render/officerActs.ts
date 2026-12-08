@@ -1,0 +1,70 @@
+import { POSES } from '@ci/sim';
+import type { SimEvent } from '@ci/shared';
+
+/**
+ * Plan 13 step 13: what a co-op partner (and your own officer in the incident video) is seen doing
+ * with their arms, read from the same events the bodycam hands play from: the pitcher's wind-up and
+ * hook, the two-handed shove, a hop, and a reach for anything hands-on (cuffs, a search, first aid,
+ * a licence, a trunk, a spike strip, a climb, getting a partner up).
+ */
+export type OfficerAct = { kind: 'windup' | 'hook' | 'shove' | 'reach' | 'jump'; hand: 'L' | 'R'; t: number };
+
+const HANDS_ON = new Set<SimEvent['type']>([
+  'search',
+  'cuffed',
+  'aid',
+  'bandaged',
+  'licenseRun',
+  'trunkOpened',
+  'stripLaid',
+  'stripTaken',
+  'mantle',
+  'officerUp',
+]);
+
+/** The act an event starts for the officer it names (`oi`, the host when missing), or null. */
+export function actOf(e: SimEvent): { oi: number; act: OfficerAct } | null {
+  const oi = e.type === 'officerUp' ? e.by : (e.oi ?? 0);
+  if (e.type === 'punch') {
+    if (e.by !== 'officer') return null;
+    return { oi, act: { kind: e.phase === 'windup' ? 'windup' : 'hook', hand: e.hand, t: e.t } };
+  }
+  if (e.type === 'shove') return { oi, act: { kind: 'shove', hand: 'R', t: e.t } };
+  if (e.type === 'jump') return { oi, act: { kind: 'jump', hand: 'R', t: e.t } };
+  if (HANDS_ON.has(e.type)) return { oi, act: { kind: 'reach', hand: 'R', t: e.t } };
+  return null;
+}
+
+const SHOVE = POSES.offAim.map((v, k) => (k === 8 || k === 11 ? -0.15 : k === 6 || k === 9 ? -1.6 : v));
+const JUMP = POSES.offLow.map((v, k) => (k === 6 || k === 9 ? -1.9 : k === 7 ? 0.6 : k === 10 ? -0.6 : v));
+
+const LONG: Record<OfficerAct['kind'], number> = {
+  windup: 0.6,
+  hook: 0.45,
+  shove: 0.5,
+  reach: 1.1,
+  jump: 0.45,
+};
+
+function targetOf(a: OfficerAct): readonly number[] {
+  if (a.kind === 'windup') return a.hand === 'R' ? POSES.hookWindR : POSES.hookWindL;
+  if (a.kind === 'hook') return a.hand === 'R' ? POSES.hookR : POSES.hookL;
+  if (a.kind === 'shove') return SHOVE;
+  if (a.kind === 'jump') return JUMP;
+  return POSES.reach;
+}
+
+/** The base pose with the act blended in: in fast, held, out over the last fifth. */
+export function actPose(
+  base: readonly number[],
+  act: OfficerAct | undefined,
+  now: number,
+): readonly number[] {
+  if (!act) return base;
+  const k = now - act.t;
+  const len = LONG[act.kind];
+  if (k < 0 || k > len) return base;
+  const w = Math.min(1, k / 0.08, (len - k) / (len * 0.2));
+  const to = targetOf(act);
+  return base.map((v, i) => v + ((to[i] ?? v) - v) * w);
+}

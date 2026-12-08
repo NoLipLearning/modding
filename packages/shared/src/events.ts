@@ -125,7 +125,9 @@ export type SimEvent =
         zone: Zone;
         dead: boolean;
         by: 'officer' | 'driver';
-        weapon: 'pistol' | 'taser' | 'spray' | 'beanbag';
+        weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' | 'fist';
+        /** Plan 13: a bystander who had joined the fight (armed or not). */
+        intervener?: 'armed' | 'unarmed';
       }
     >
   | E<'civilianLeft', { id: string }>
@@ -159,7 +161,7 @@ export type SimEvent =
       'officerHit',
       {
         hp: number;
-        by?: 'gun' | 'knife';
+        by?: 'gun' | 'knife' | 'fist';
         at?: { x: number; z: number };
         zone?: 'arm' | 'leg' | 'torso';
         /** Friendly fire: the partner (officer index) who fired the round (plan O9). */
@@ -273,7 +275,59 @@ export type SimEvent =
   /** A close shotgun blast took a limb off (plan 08, step L8). */
   | E<'limbOff', { limb: 'handL' | 'armL' | 'handR' | 'armR' | 'legL' | 'legR'; pos: Vec3 }>
   /** An officer stopped their own bleeding (plan O2). */
-  | E<'bandaged'>;
+  | E<'bandaged'>
+  /** Plan 13: the officer shoved; `hit` is how many people were in the way. */
+  | E<'shove', { hit: number; compliant?: number }>
+  /**
+   * Plan 13: a pitcher's-hook punch. `windup` when the arm goes back (the tell), `land` when it
+   * whips round: `hit` whether it connected, `target` who took it ('driver', a civilian id, 'officer').
+   * `compliant`: the officer hit someone who was already giving up.
+   */
+  | E<
+      'punch',
+      {
+        by: 'officer' | 'driver';
+        hand: 'L' | 'R';
+        phase: 'windup' | 'land';
+        hit: boolean;
+        target?: string;
+        compliant?: boolean;
+        down?: boolean;
+        from?: string;
+      }
+    >
+  /** Plan 13: a fist landed on the officer; the view reels. */
+  | E<'officerStagger'>
+  /** Plan 13 step 4: a hop, a climb onto a ledge, a landing from a height. */
+  | E<'jump'>
+  /** Plan 13 step 9: a grab for the officer's gun: the lunge (tell), the tug, and how it ended. */
+  | E<'grab', { phase: 'tell' | 'struggle' | 'cancel' | 'win' | 'lose' }>
+  /** Plan 13 step 8: heat rose (bad shooting in front of people), or a bystander stepped in. */
+  | E<'heat', { n: number }>
+  | E<'intervene', { id: string; weapon: 'fist' | 'knife' | 'pistol'; phase: 'rush' | 'fetch' | 'back' }>
+  /** Plan 13 step 7: a shooter in a shootout changes what he is doing. */
+  | E<'shooter', { phase: 'inCover' | 'peek' | 'duck' | 'reloading' | 'surrender' | 'flee' | 'charge' }>
+  /** Plan 13 step 6: a wildcard's tell, its firing, or the officer countering it. */
+  | E<
+      'wildcard',
+      {
+        id: 'fakeQuit' | 'secondGun' | 'tough' | 'playsDead' | 'friend' | 'runsForWeapon';
+        phase: 'tell' | 'fire' | 'countered';
+      }
+    >
+  | E<'mantle'>
+  | E<'land', { hard: boolean }>
+  /** Plan 13, horde arena: a fighter came on (`weapon` fist, knife or pistol). */
+  | E<'hordeSpawn', { id: string; weapon: 'fist' | 'knife' | 'pistol'; special?: 'tough' | 'wedding' }>
+  /** Plan 13 step 11: a thing to swing in the arena picked up, or broken over someone. */
+  | E<'hordeProp', { id: string; kind: 'bottle' | 'chair' | 'cue'; phase: 'pick' | 'break' }>
+  /** A wave began (`cleared` false) or was beaten (`cleared` true). */
+  | E<'hordeWave', { wave: number; cleared: boolean }>
+  /** A body on the floor was cleared away (the body cap); its slot can come back as someone new. */
+  | E<'hordeCleared', { id: string }>
+  /** A fighter started his swing or his aim (the tell). */
+  | E<'hordeWindup', { id: string; weapon: 'fist' | 'knife' | 'pistol' }>
+  | E<'hordeShot', { id: string; hit: boolean }>;
 
 export type SimEventType = SimEvent['type'];
 
@@ -374,6 +428,23 @@ export const SIM_EVENT_TYPES = [
   'longGunSeen',
   'limbOff',
   'bandaged',
+  'shove',
+  'punch',
+  'officerStagger',
+  'jump',
+  'hordeProp',
+  'grab',
+  'heat',
+  'intervene',
+  'shooter',
+  'wildcard',
+  'mantle',
+  'land',
+  'hordeSpawn',
+  'hordeWave',
+  'hordeCleared',
+  'hordeWindup',
+  'hordeShot',
 ] as const satisfies readonly SimEventType[];
 /** Fails to compile if an event type is missing from SIM_EVENT_TYPES. */
 export const SIM_EVENT_TYPES_COMPLETE: [Exclude<SimEventType, (typeof SIM_EVENT_TYPES)[number]>] extends [

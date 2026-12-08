@@ -1,3 +1,5 @@
+import type { GestureId } from './render/gestures';
+import { createHordeHud } from './hordeHud';
 import { buildItemSet } from './render/itemModels';
 import { SHIFT_NAMES, SHIFT_TAGLINES, TOWN_SECRETS, type SimEvent, type TownSecret } from '@ci/shared';
 import * as THREE from 'three';
@@ -109,7 +111,16 @@ import { setLivery } from './render/car';
 import type { HandLook } from './render/handSculpt';
 import { setSleeveColor } from './render/weaponModels';
 import { setRankNow, uniformOf, wearable } from './cosmetics';
-import { callEnding, endingsFound, headlineFor, isFinished, rankIndex, stampCase, xpProgress } from '@ci/sim';
+import {
+  hordeCivilians,
+  callEnding,
+  endingsFound,
+  headlineFor,
+  isFinished,
+  rankIndex,
+  stampCase,
+  xpProgress,
+} from '@ci/sim';
 import { pickBestMoment, pickMoments, planReel, type Moment } from '@ci/director';
 import { presetKey, QUALITY, type QualityPreset } from './quality';
 import { sculptStats, setSculptQuality } from './render/sculpt';
@@ -335,6 +346,36 @@ export function createApp(screen: HTMLCanvasElement) {
     },
   );
   fillCredits(document.getElementById('creditsBody'));
+  // Plan 13: "Mandatory Overtime". Five clicks on the title's badge within 3 s, or the dev menu.
+  const hordeHud = createHordeHud(() => graphicsMemory());
+  const startHordeRun = () => start({ horde: true, driverMode: 'comply' });
+  {
+    const badge = document.querySelector<HTMLElement>('section.home .eyebrow');
+    let clicks: number[] = [];
+    badge?.addEventListener('click', () => {
+      const now = performance.now();
+      clicks = [...clicks.filter((t) => now - t < 3000), now];
+      if (clicks.length >= 5) {
+        clicks = [];
+        startHordeRun();
+      }
+    });
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'devCall';
+    b.textContent = 'Mandatory Overtime (horde)';
+    b.addEventListener('click', startHordeRun);
+    document.getElementById('devCalls')?.prepend(b);
+  }
+  const hordeToast = (text: string) => {
+    const t = document.createElement('div');
+    t.textContent = text;
+    t.style.cssText =
+      'position:fixed;bottom:40px;left:50%;transform:translateX(-50%);z-index:50;background:#111d;color:#ffd23f;' +
+      'padding:10px 18px;border-radius:8px;font:600 16px sans-serif';
+    document.body.append(t);
+    setTimeout(() => t.remove(), 6000);
+  };
   // Call files from the desktop app's calls folder (plan D6).
   bindCommunity(document.getElementById('communityCalls'), (id) => {
     menu.hide();
@@ -561,6 +602,12 @@ export function createApp(screen: HTMLCanvasElement) {
       incident = { ...incident, site: { kind }, roles: { ...incident.roles, driver } };
     }
     if (o.civilians) incident = { ...incident, civilians: o.civilians };
+    if (o.horde) {
+      // Plan 13: the horde runs on the bar fight's corner of town, its bystanders swapped for rioters.
+      incident = incidentById('bar-fight');
+      level = levelById(incident.level);
+      incident = { ...incident, civilians: hordeCivilians(incident.civilians![0]!) };
+    }
     views.setLook(null);
     const world = createWorld(level, incident, {
       seed: o.seed!,
@@ -568,6 +615,7 @@ export function createApp(screen: HTMLCanvasElement) {
       twists: o.twists ?? (driverMode === 'asHappened' ? 'asHappened' : 'random'),
       ragdoll: RAGDOLL_STYLES[settings.ragdoll],
       equipment: EQUIPMENT,
+      ...(o.horde ? { horde: true, bigJump: new URLSearchParams(location.search).has('bigjump') } : {}),
       ...(o.site ? { site: o.site } : {}),
       ...(o.temper ? { temper: o.temper } : {}),
       ...(o.stop?.personality ? { personality: o.stop.personality } : {}),
@@ -785,6 +833,15 @@ export function createApp(screen: HTMLCanvasElement) {
   }
 
   function finish(world: World): void {
+    if (world.horde) {
+      // No review, career or XP: a results line, then back to the title screen.
+      play.stop();
+      stopSpeech();
+      const text = hordeHud.finish(world);
+      toMenu();
+      hordeToast(text);
+      return;
+    }
     play.stop();
     stopSpeech();
     lastWorld = world;
@@ -1345,6 +1402,7 @@ export function createApp(screen: HTMLCanvasElement) {
       if (q) applyPreset(QUALITY[q]);
     }
     if (mode === 'play') {
+      hordeHud.update(play.world ?? null, play.world?.t ?? 0);
       if (play.frame(dt)) {
         if (play.shift) finishShift(play.shift);
         else if (play.world) finish(play.world);
@@ -1459,6 +1517,14 @@ export function createApp(screen: HTMLCanvasElement) {
     }),
     extra: {
       paused: () => play.input.paused,
+      /** Proof pictures: stop the sim running on its own between pictures. */
+      freeze: (on: boolean) => {
+        play.frozen = on;
+      },
+      /** Proof pictures: hold an arm gesture (plan 13 step 5) at fraction `k`, or null to let go. */
+      gesture: (id: GestureId | null, k = 0.5) => {
+        play.gestureHold = id ? { id, k } : null;
+      },
       /** Holds the bodycam at (x, z) facing (dx, dz) for `seconds`, as the secret watch sees it. */
       secretLook: (x: number, z: number, dx: number, dz: number, seconds: number) => {
         for (let t = 0; t < seconds; t += 0.1) secretWatch.update(0.1, x, z, dx, dz);

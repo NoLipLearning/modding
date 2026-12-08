@@ -1,4 +1,16 @@
 import * as THREE from 'three';
+import { fistLook } from './render/handPunch';
+import {
+  commandGesture,
+  bandageLook,
+  eventGesture,
+  cuffLook,
+  gestureDur,
+  gestureLook,
+  RIGHT_HANDED,
+  type GestureId,
+  type HandPose,
+} from './render/gestures';
 import {
   callLooks,
   navGrid,
@@ -17,6 +29,9 @@ import {
   type Shift,
   type Frame,
   type PlayerInput,
+  BANDAGE_S,
+  driverSkeleton,
+  type Officer,
   type World,
   type Look,
   suspectAt,
@@ -176,6 +191,8 @@ export function createPlay(d: PlayDeps) {
   let hitMarks: HitMark[] = [];
   let flash = 0;
   let testInput: Partial<PlayerInput> = {};
+  /** Test only (proof pictures): the sim stops moving on its own; `advance` still steps it. */
+  let frozen = false;
   let stepPhase = 0;
   /** The car's heading last frame, to turn the view with it while you drive. */
   let lastCarYaw = 0;
@@ -259,7 +276,91 @@ export function createPlay(d: PlayDeps) {
     const looks = callLooks(w.incident, w.seed);
     d.views.setCivilians(w.incident.civilians, looks.civilians);
     d.views.setExtras(looks.extras);
-    d.views.setDriverLook(looks.driver);
+    // Plan 13 wildcard: the tough guy fights shirtless (the top in his own skin colour).
+    const tough = w.wildcard?.id === 'tough' && !w.incident.roles.driver.look;
+    d.views.setDriverLook(
+      tough ? { ...looks.driver, outfit: 'tee', top: looks.driver.skin, hat: undefined } : looks.driver,
+    );
+  }
+  /** Plan 13 wildcard: the backup gun shows as a bulge at his right ankle once the tell starts. */
+  const bulge = new THREE.Mesh(
+    new THREE.BoxGeometry(0.09, 0.13, 0.07),
+    new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: 0.8 }),
+  );
+  bulge.visible = false;
+  d.views.scene.add(bulge);
+  // Plan 13 step 12: the bat he keeps looking at (runsForWeapon).
+  const bat = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.025, 0.04, 0.85, 8),
+    new THREE.MeshStandardMaterial({ color: 0x9a6a3a, roughness: 0.7 }),
+  );
+  bat.rotation.z = Math.PI / 2;
+  bat.visible = false;
+  d.views.scene.add(bat);
+  // Plan 13 step 11: things to swing in the horde arena, on the floor and in hand.
+  const propMat = {
+    bottle: new THREE.MeshStandardMaterial({ color: 0x2f7a3a, roughness: 0.3, metalness: 0.1 }),
+    chair: new THREE.MeshStandardMaterial({ color: 0x7a4e2a, roughness: 0.8 }),
+    cue: new THREE.MeshStandardMaterial({ color: 0xc8a060, roughness: 0.5 }),
+  };
+  const propGeo = {
+    bottle: new THREE.CylinderGeometry(0.035, 0.045, 0.3, 8),
+    chair: new THREE.BoxGeometry(0.42, 0.85, 0.42),
+    cue: new THREE.CylinderGeometry(0.012, 0.02, 1.4, 6),
+  };
+  const propMeshes = new Map<string, THREE.Mesh>();
+  const heldProp = new THREE.Group();
+  heldProp.visible = false;
+  d.views.camera.add(heldProp);
+  let heldKind = '';
+  function showProps(w: World): void {
+    const props = w.horde?.props ?? [];
+    for (const p of props) {
+      let m = propMeshes.get(p.id);
+      if (!m || m.userData.kind !== p.kind) {
+        if (m) d.views.scene.remove(m);
+        m = new THREE.Mesh(propGeo[p.kind], propMat[p.kind]);
+        m.userData.kind = p.kind;
+        propMeshes.set(p.id, m);
+        d.views.scene.add(m);
+      }
+      m.visible = !p.gone;
+      const lift = p.kind === 'chair' ? 0.42 : p.kind === 'cue' ? 0.02 : 0.15;
+      m.position.set(p.pos.x, lift, p.pos.z);
+      m.rotation.set(p.kind === 'cue' ? Math.PI / 2 : 0, Number(p.id.slice(1)) * 1.3, 0);
+    }
+    const h = w.horde;
+    const held = h?.carry ? props.find((p) => p.id === h.carry!.id) : undefined;
+    heldProp.visible = !!held && w.officer.weapon === 0;
+    if (!held) return;
+    if (heldKind !== held.kind) {
+      heldProp.clear();
+      const m = new THREE.Mesh(propGeo[held.kind], propMat[held.kind]);
+      if (held.kind === 'chair') m.scale.setScalar(0.6);
+      heldProp.add(m);
+      heldKind = held.kind;
+    }
+    // Swung like the hook: follows the punch path, held out to the right otherwise.
+    const f = fistAt ? fistLook(w.t - fistAt.t, fistAt.hand) : null;
+    if (f?.visible) {
+      heldProp.position.set(f.x, f.y + 0.12, f.z);
+      heldProp.rotation.set(-0.6, f.ry, f.rz);
+    } else {
+      heldProp.position.set(0.3, -0.28, -0.5);
+      heldProp.rotation.set(-0.5, 0, -0.3);
+    }
+  }
+  function showBulge(w: World): void {
+    const wc = w.wildcard;
+    bat.visible = !!wc && wc.id === 'runsForWeapon' && !!wc.at && !wc.taken;
+    if (bat.visible) bat.position.set(wc!.at!.x, 0.04, wc!.at!.z);
+    bulge.visible = !!wc && wc.id === 'secondGun' && wc.tellAt >= 0 && wc.firedAt < 0 && !w.driver.ragdoll;
+    if (!bulge.visible) return;
+    const k = driverSkeleton(w);
+    const a = k.kneeR.p;
+    const f = k.footR.p;
+    bulge.position.set(a.x + (f.x - a.x) * 0.7, a.y + (f.y - a.y) * 0.7, a.z + (f.z - a.z) * 0.7);
+    bulge.rotation.y = w.driver.yaw;
   }
   function stepOnce(inp: PlayerInput): void {
     if (autopilot && !net) inp = autopilot.input(shift, shift ? shiftWorld(shift) : world!);
@@ -283,6 +384,19 @@ export function createPlay(d: PlayDeps) {
   });
 
   /** Whose event this is: true for yours (another player's, or the AI backup officer's, is false). */
+  /** Plan 13: our own last punch (wind-up time and hand) and shove, for the chest camera. */
+  let fistAt: { t: number; hand: 'L' | 'R' } | null = null;
+  let shoveAt = -1;
+  /** Plan 13 step 5: the arm gesture playing now (`t` sim time it started). */
+  let gest: { id: GestureId; t: number } | null = null;
+  let gunSeen = false;
+  /** Proof pictures: hold one gesture at fraction `k`. */
+  let gestureHold: { id: GestureId; k: number } | null = null;
+  const startGesture = (id: GestureId, t: number) => {
+    // A punch or shove already has the hands.
+    if (gest && t - gest.t < gestureDur(gest.id) * 0.5) return;
+    gest = { id, t };
+  };
   const mine = (e: SimEvent) => (e.oi ?? 0) === (net ? net.me : 0);
   const mateName = (e: SimEvent) => {
     const o = world?.officers[e.oi ?? 0];
@@ -387,13 +501,36 @@ export function createPlay(d: PlayDeps) {
   }
 
   /** Space: the radio line being read out (and any waiting behind it) is cut off and its strip goes away. */
-  function skipDispatch(): void {
+  /** The gesture hands this frame: cuffing follows the sim's progress, the rest their own clocks. */
+  function handsNow(w: World, own: Pick<Officer, 'alive' | 'seated' | 'weapon'>): HandPose[] {
+    if (gestureHold)
+      return gestureLook(
+        gestureHold.id,
+        0,
+        own.weapon !== 0 && RIGHT_HANDED.has(gestureHold.id),
+        gestureHold.k,
+      );
+    if (w.officer.cuffProg > 0) return cuffLook(w.officer.cuffProg, w.t);
+    const bandage = w.officer.wound?.bandage ?? 0;
+    if (bandage > 0) return bandageLook(bandage / BANDAGE_S, w.t);
+    if (!gest) return [];
+    const u = w.t - gest.t;
+    if (u > gestureDur(gest.id) || u < 0 || !own.alive || own.seated) {
+      gest = null;
+      return [];
+    }
+    // With a tool in the right hand, a right-hand gesture is done with the left.
+    return gestureLook(gest.id, u, own.weapon !== 0 && RIGHT_HANDED.has(gest.id));
+  }
+
+  function skipDispatch(): boolean {
     const w = world;
-    if (!w) return;
+    if (!w) return false;
     const live = captions.filter((c) => c.who === 'DISPATCH' && c.until > w.t);
-    if (!live.length) return;
+    if (!live.length) return false;
     skipRadio();
     for (const c of live) c.until = w.t;
+    return true;
   }
 
   /**
@@ -491,6 +628,14 @@ export function createPlay(d: PlayDeps) {
   const up = new THREE.Vector3();
 
   function onEvent(w: World, e: SimEvent): void {
+    // Plan 13 step 13: partners' bodies punch, shove and reach from the same events.
+    d.views.officerAct(e);
+    // Plan 13: our own hands doing the job the event says (trunk, strip, pat-down...).
+    if (mine(e)) {
+      const g = eventGesture(e);
+      if (g) startGesture(g, e.t);
+    }
+    if (e.type === 'officerUp' && e.by === (net ? net.me : 0) && !e.backup) startGesture('revive', e.t);
     switch (e.type) {
       case 'radio':
         // Dispatch said this on the drive over.
@@ -532,10 +677,13 @@ export function createPlay(d: PlayDeps) {
         caption(SERGEANT, text, say(text, 'dispatch'));
         break;
       }
-      case 'cmd':
+      case 'cmd': {
+        const g = mine(e) ? (e.group === 'radio' ? 'radio' : commandGesture(e.id)) : null;
+        if (g) startGesture(g, e.t);
         // Only the repeated, louder (all-caps) order may cut in on someone else's line.
         caption('YOU', e.text, voiced(e, 'officer', 1, undefined, e.text === e.text.toUpperCase()), 'voice');
         break;
+      }
       case 'ask':
         caption('YOU', e.text, voiced(e, 'officer'), 'voice');
         break;
@@ -644,6 +792,36 @@ export function createPlay(d: PlayDeps) {
       case 'camOff':
         sfx.camOff();
         break;
+      case 'punch':
+        // Plan 13: our own hook is drawn from the chest camera; a fist that lands thuds.
+        if (e.by === 'officer' && mine(e) && e.phase === 'windup') fistAt = { t: e.t, hand: e.hand };
+        if (e.phase === 'land' && e.hit) sfx.thud(e.by === 'officer' ? driverAt(w, e) : undefined);
+        break;
+      case 'hordeSpawn': {
+        // Plan 13: a cleared body comes back as a new rioter, wounds and all mended.
+        const h = d.views.bodyHit({
+          kind: 'civilian',
+          id: e.id,
+          zone: 'torso',
+          part: 0,
+          local: { x: 0, y: 0, z: 0 },
+          p: { x: 0, y: 0, z: 0 },
+          n: { x: 0, y: 1, z: 0 },
+        });
+        if (h) gore.mend(h);
+        break;
+      }
+      case 'hordeShot': {
+        const c = w.civilians.find((x) => x.id === e.id);
+        const at = c ? { x: c.pos.x, y: 1.4, z: c.pos.z } : undefined;
+        sfx.shot(at);
+        if (!e.hit) sfx.whiz();
+        break;
+      }
+      case 'shove':
+        if (mine(e)) shoveAt = e.t;
+        if (e.hit) sfx.thud(driverAt(w, e));
+        break;
       case 'cuffed':
         sfx.cuff(driverAt(w, e));
         break;
@@ -667,6 +845,9 @@ export function createPlay(d: PlayDeps) {
           const at = { ...dr.hinge, y: 1 };
           if (e.how === 'kick') sfx.kick(at);
           else sfx.door(at, dr.kind ?? 'door', e.open, e.how === 'peek');
+          const o = w.officer;
+          if (mine(e) && Math.hypot(at.x - o.pos.x, at.z - o.pos.z) < 3 && e.how !== 'peek')
+            startGesture(e.how === 'kick' ? 'kick' : e.open ? 'doorPush' : 'doorPull', e.t);
         }
         break;
       }
@@ -747,6 +928,15 @@ export function createPlay(d: PlayDeps) {
     mist,
     get world() {
       return world;
+    },
+    set gestureHold(h: { id: GestureId; k: number } | null) {
+      gestureHold = h;
+    },
+    set frozen(on: boolean) {
+      frozen = on;
+    },
+    get frozen() {
+      return frozen;
     },
     set testInput(p: Partial<PlayerInput>) {
       testInput = p;
@@ -858,7 +1048,7 @@ export function createPlay(d: PlayDeps) {
       if (!world) return false;
       if (!input.paused) input.tick(dt);
       voice.want(d.settings.voiceCommands && !input.paused && world.officer.alive);
-      const alpha = loop.advance(dt);
+      const alpha = frozen ? 1 : loop.advance(dt);
       const w = world;
       if (shift) {
         for (; radioSeen < shift.radio.length; radioSeen++) voiceShiftLine(shift.radio[radioSeen]!, caption);
@@ -953,6 +1143,16 @@ export function createPlay(d: PlayDeps) {
           input.paused ? 0 : dt,
         );
         if (camOff) chest.camOff(camOff.lower, camOff.reach, camOff.press);
+        chest.punch(fistAt ? w.t - fistAt.t : -1, fistAt?.hand ?? 'R');
+        chest.shove(shoveAt >= 0 ? w.t - shoveAt : -1);
+        // Picking the dropped gun up off the ground: it vanishes while we stand over it.
+        const gg = w.groundGun;
+        if (gunSeen && !gg.visible && Math.hypot(gg.pos.x - own.pos.x, gg.pos.z - own.pos.z) < 2.2)
+          startGesture('pickUp', w.t);
+        gunSeen = gg.visible;
+        chest.gesture(handsNow(w, own));
+        showBulge(w);
+        showProps(w);
         // Both hands are on the patient: the weapon is out of sight until the dressing is on.
         if (gore.aiding()) chest.camOff(1, 0, 0);
         tasers.after(w, input.paused ? 0 : dt);

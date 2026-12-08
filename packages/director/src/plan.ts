@@ -558,6 +558,113 @@ export function buildPlan(
     hl.push({ t: cf.t, dur: 2, target: 'hand', color: WHITE, label: `${Who} handcuffed` });
   }
 
+  // Plan 13 step 13: fists, grabs, wildcards, bystanders, shootouts and the climb get their lines.
+  const punch = first('punch', (e) => e.by === 'officer' && e.phase === 'land' && e.hit);
+  if (punch)
+    vo.push({
+      t: punch.t,
+      text: punch.compliant
+        ? P('punchBad', [
+            `The officer delivers a closed-fist strike to a ${who} who had already stopped resisting.`,
+            `The officer punches the ${who}, who was, at that moment, complying.`,
+            `The officer throws a punch. The ${who} had his hands up. The department is reviewing the wind-up.`,
+          ])
+        : P('punch', [
+            'The officer delivers a single closed-fist strike, with a full wind-up.',
+            'The officer throws a looping punch. It lands.',
+            'The officer uses a hand strike, as described in no training manual.',
+            'The officer winds up like a pitcher and connects.',
+          ]),
+    });
+  const sv = first('shove', (e) => e.hit > 0);
+  if (sv) vo.push({ t: sv.t, text: 'The officer creates distance with a two-handed push.' });
+  const gr = first('grab', (e) => e.phase === 'win' || e.phase === 'lose');
+  if (gr)
+    fz.push(
+      gr.phase === 'lose'
+        ? {
+            t: gr.t + 0.3,
+            target: 'hand',
+            color: RED,
+            label: 'WEAPON TAKEN',
+            text: `The ${who} grabs the officer's weapon and wins the struggle for it.`,
+          }
+        : {
+            t: gr.t + 0.3,
+            target: 'hand',
+            color: YELLOW,
+            label: 'WEAPON RETAINED',
+            text: `The ${who} grabs for the officer's weapon. The officer keeps it.`,
+          },
+    );
+  const WILD_LINES: Record<string, [string, string, string]> = {
+    fakeQuit: ['FAKE SURRENDER', `The ${who} appears to give up. One hand never comes all the way up.`, ''],
+    secondGun: [
+      'SECOND WEAPON',
+      `The ${who} goes for a second handgun, kept in an ankle holster.`,
+      'The search turns up a second handgun in an ankle holster.',
+    ],
+    tough: [
+      'UNUSUALLY TOUGH',
+      `The ${who} shrugs off hits that would stop most people. He is not wearing a shirt.`,
+      '',
+    ],
+    playsDead: [
+      'NOT DEAD',
+      `The ${who}, believed down, gets back up.`,
+      `The ${who} was pretending. The officer cuffs him anyway.`,
+    ],
+    friend: [
+      'SECOND PERSON',
+      'A friend of the suspect moves in behind the officer.',
+      'The officer orders a bystander back. He goes.',
+    ],
+    runsForWeapon: [
+      'RUNS FOR WEAPON',
+      `The ${who} runs for a baseball bat on the ground.`,
+      'The officer gets to the bat first.',
+    ],
+  };
+  const wf = first('wildcard', (e) => e.phase === 'fire');
+  const wl = wf && WILD_LINES[wf.id];
+  if (wf && wl)
+    fz.push({
+      t: wf.t + 0.4,
+      target: 'chest',
+      color: wf.id === 'tough' ? YELLOW : RED,
+      label: wl[0],
+      text: wl[1],
+    });
+  const wcn = first('wildcard', (e) => e.phase === 'countered');
+  const wcl = wcn && WILD_LINES[wcn.id];
+  if (wcn && wcl?.[2]) vo.push({ t: wcn.t, text: wcl[2] });
+  const iv = first('intervene', (e) => e.phase !== 'back');
+  if (iv)
+    vo.push({
+      t: iv.t,
+      text:
+        iv.phase === 'fetch'
+          ? 'A bystander leaves the scene, announcing he is going to get a gun.'
+          : P('intervene', [
+              'A bystander, upset by what he has seen, intervenes.',
+              'A member of the public steps in. He has opinions about the use of force.',
+              'A bystander decides to get involved.',
+            ]),
+    });
+  const sh = first('shooter', (e) => e.phase === 'surrender' || e.phase === 'flee' || e.phase === 'charge');
+  if (sh)
+    vo.push({
+      t: sh.t,
+      text:
+        sh.phase === 'surrender'
+          ? 'Out of ammunition, the gunman gives up.'
+          : sh.phase === 'flee'
+            ? 'Out of ammunition, the gunman runs.'
+            : 'Out of ammunition, the gunman charges the officer.',
+    });
+  const mt = first('mantle');
+  if (mt) vo.push({ t: mt.t, text: 'The officer climbs. The footage is unflattering.' });
+
   // Stopping the video is for the moments that matter. Someone getting out of a car is said over
   // the moving footage whenever there is anything better to stop for, and so is whatever is left
   // over once the video has stopped MAX_FREEZES times (a reach goes before a weapon or a shot does).

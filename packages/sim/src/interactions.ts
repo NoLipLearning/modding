@@ -1,3 +1,4 @@
+import { takedownBonus } from './fists';
 import { AID_BLEED, aidSecondsLeft } from './bleed';
 import { dist2d } from '@ci/shared';
 import { driverSay, dropGun, setState } from './driver/actions';
@@ -16,6 +17,7 @@ import { requestEms } from './ems';
 import { secretToUse, useSecret } from './secrets';
 import { spikeHint, useSpikes } from './spikes';
 import { reviveHint, updateOfficerDown } from './officerDown';
+import { playingDead } from './driver/wildcards';
 
 const TAKEDOWN_CHANCE: Partial<Record<DriverState, number>> = {
   hands_up: 0.85,
@@ -34,7 +36,11 @@ export const canCuff = (w: World): boolean => {
   return (
     w.officer.alive &&
     distDriver(w) < 1.9 &&
-    (s === 'prone' || s === 'kneeling' || s === 'struggling' || (s === 'tased' && w.driver.t > 1))
+    (s === 'prone' ||
+      s === 'kneeling' ||
+      s === 'struggling' ||
+      (s === 'tased' && w.driver.t > 1) ||
+      (s === 'down' && playingDead(w)))
   );
 };
 export const canTakedown = (w: World): boolean =>
@@ -64,7 +70,7 @@ export const canClear = (w: World): boolean =>
 
 function takedown(world: World): void {
   const d = world.driver;
-  const chance = TAKEDOWN_CHANCE[d.state] ?? 0;
+  const chance = takedownBonus(d, TAKEDOWN_CHANCE[d.state] ?? 0);
   const wasRising = d.state === 'rising';
   noteForce(world, 'takedown');
   if (world.rng.next() < chance) {
@@ -118,6 +124,13 @@ export function useHint(w: World): string | null {
 }
 
 function useHintNow(w: World): string | null {
+  // Plan 13: a grab for your gun beats every other prompt.
+  const g = w.grab;
+  if (g && g.oi === w.officers.indexOf(w.officer)) {
+    if (g.phase === 'tell') return 'He is going for your gun! Shove him (U)';
+    const n = Math.round(Math.max(0, Math.min(1, g.bar)) * 10);
+    return `Tap F! Hold on to it ${'■'.repeat(n)}${'□'.repeat(10 - n)}`;
+  }
   if (w.officer.seated) return carHint(w);
   const up = reviveHint(w);
   if (up) return up;

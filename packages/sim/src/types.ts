@@ -1,3 +1,9 @@
+import type { OfficerJump } from './jump';
+import type { Wildcard } from './driver/wildcards';
+import type { Shooter } from './driver/shootout';
+import type { HeatState } from './heat';
+import type { GrabState } from './grab';
+import type { Fighter, HordeState } from './horde';
 import type { OfficerWound } from './officerWounds';
 import type { Story } from './dialogue/story';
 import type { PersonalityState } from './driver/personality';
@@ -82,6 +88,42 @@ export type PlayerInput = {
   trunkGun?: LongGunId | 'return';
   /** Held: bandage your own wound (see `officerWounds.ts`). */
   bandage?: boolean;
+  /** Plan 13: shove whoever is right in front of you (a held key; acts on the press). */
+  shove?: boolean;
+  /** Plan 13 step 4: jump (held; acts on the press). Climbs a low ledge right in front. */
+  jump?: boolean;
+};
+
+/** Plan 13: the officer's fists (see `fists.ts`). Missing until he first punches or shoves. */
+export type OfficerFists = {
+  /** When the current punch's wind-up started; -1 = not punching. */
+  windAt: number;
+  hand: 'L' | 'R';
+  /** No new punch before this time (recovery, longer after a miss). */
+  nextAt: number;
+  nextShoveAt: number;
+  lastFire: boolean;
+  lastShove: boolean;
+  /** Seconds of reeling left after a fist landed on him (aim wobbles). */
+  reel: number;
+};
+
+/** Plan 13: a suspect's fists: a rush and a big hook (see `fists.ts`). */
+export type DriverFists = {
+  /** When his wind-up started (the tell); -1 = not swinging. */
+  windAt: number;
+  hand: 'L' | 'R';
+  /** Where the officer stood when the wind-up started (stepping away dodges it). */
+  from: { x: number; z: number };
+  /** Time until he may swing again. */
+  cd: number;
+  /** Seconds of the follow-through pose left (a miss spins him half round). */
+  follow: number;
+  missed: boolean;
+  /** Fist hits that landed on an officer this call. */
+  landed: number;
+  /** Seconds he is off balance after a shove or a punch (takedowns work better). */
+  stagger: number;
 };
 
 export type Limb = 'handL' | 'armL' | 'handR' | 'armR' | 'legL' | 'legR';
@@ -109,6 +151,10 @@ export type WorldOpts = {
    * bystanders, dispatch, objectives or recording; the incident is only a placeholder.
    */
   patrol?: boolean;
+  /** Plan 13: the hidden horde arena, "Mandatory Overtime" (see `horde.ts`). */
+  horde?: boolean;
+  /** Horde only: the big-jump dev switch. */
+  bigJump?: boolean;
   /** A call on a Patrol Shift: it keeps the shift's sky instead of the incident's own `env`. */
   inShift?: boolean;
   /** Dispatch gave the call's details on the drive over: the scene does not start with them again. */
@@ -157,6 +203,12 @@ export type Procedure = {
 };
 
 export type Officer = {
+  /** Plan 13: fists and shove. */
+  fist?: OfficerFists;
+  /** Plan 13 step 4: hop and climb (feet height is `pos.y`). */
+  jump?: OfficerJump;
+  /** Plan 13 step 9: lost the pistol in a grab (can't draw it again this call). */
+  disarmed?: boolean;
   /** Shown to the other players and in the co-op review ("Unit 2"). Missing for a solo officer. */
   name?: string;
   pos: Vec3;
@@ -233,6 +285,14 @@ export type DriverState =
   | 'cuffed';
 
 export type Driver = {
+  /** Plan 13: his fists, once he squares up to the officer. */
+  /** Plan 13 step 7: how he fights from cover on a shootout call. */
+  shooter?: Shooter;
+  /** Plan 13 wildcard: his next reach comes up with a gun. */
+  reachGun?: boolean;
+  /** Plan 13 step 12 wildcard: running for a weapon on the ground, here. */
+  dashTo?: Vec3;
+  fist?: DriverFists;
   /** An extra suspect only: their caption and review name, flee point and whether they carry a weapon. */
   extra?: { label: string; unarmed: boolean; fleeTo?: string };
   /** When this suspect first showed they meant harm (a reach or a weapon coming out); see `TELL_S`. */
@@ -383,6 +443,8 @@ export type Civilian = {
   runPhase: number;
   /** Seconds left of reeling from a punch. */
   stagger: number;
+  /** Plan 13: a horde fighter's brain (see `horde.ts`). */
+  fighter?: Fighter;
 };
 
 export type GroundGun = { visible: boolean; pos: Vec3; ry: number; item?: 'gun' | 'knife' };
@@ -611,6 +673,8 @@ export type Walker = {
 };
 
 export type World = {
+  /** Plan 13: the horde arena's waves and counts, on a horde run only. */
+  horde?: HordeState;
   t: number;
   tick: number;
   /** The time of day this world is set at (from its shift); undefined means night. */
@@ -677,6 +741,13 @@ export type World = {
   twists: TwistId[];
   /** Twists that have already fired. */
   twistsFired: TwistId[];
+  /** Plan 13 step 6: this call's wildcard, if one rolled (see `driver/wildcards.ts`). */
+  wildcard?: Wildcard;
+  /** Plan 13 step 8: how hot the call has run (bad shooting in front of people). */
+  heat?: HeatState;
+  /** Plan 13 step 9: a grab for the officer's gun in progress, and whether one already happened. */
+  grab?: GrabState;
+  grabDone?: boolean;
   proc: Procedure;
   doors: DoorState[];
   civilians: Civilian[];

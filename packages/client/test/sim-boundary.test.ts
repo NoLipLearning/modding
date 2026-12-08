@@ -15,6 +15,11 @@ const ALLOWED = new Set([
   // Test only (?test=1, solo): the first-hour bot turns a world into inputs. When it is stuck it
   // plays the friend who takes the mouse and moves the officer, so it never runs on a co-op call.
   'rookieBot',
+  // Plan 13: punch and shove timing constants, read by the chest camera to draw the fists.
+  'PUNCH',
+  'SHOVE',
+  // Plan 13: builds the horde arena's list of rioter slots for the call (pure, no world).
+  'hordeCivilians',
   // Pure and cached: the walking grid of a level, worked out during the drive so arriving is smooth.
   'navGrid',
   // Pure: how a line's own words ask to be said (a shout, a stumble).

@@ -76,7 +76,7 @@ export function helpLines(k: KeyMap): string[] {
     `  ${L('sprint')} sprint · ${L('crouch')} crouch · ${L('leanLeft')} / ${L('leanRight')} lean · ${L('peek')} peek door · ${L('kick')} kick door`,
     `  ${L('reload')} reload · 1 pistol · 2 taser · 3 holster · 4 pepper · hold ${L('gear')} gear wheel`,
     `  ${L('notes')} notebook: what they said vs what you found · scroll to pick another line`,
-    '  Space skip a radio line',
+    '  Space jump / climb (standing still: skip a radio line)',
   ];
 }
 

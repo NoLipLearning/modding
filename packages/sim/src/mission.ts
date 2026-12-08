@@ -19,6 +19,8 @@ export function hasCamOff(reason: string): boolean {
 /** Ends the call after `delay` seconds and logs why. Only the first call counts. */
 export function endMission(world: World, delay: number, reason = 'ended'): void {
   if (world.mission.ended) return;
+  // The horde arena ends only when the officer goes down.
+  if (world.opts.horde && reason !== 'hordeOver') return;
   world.mission.ended = true;
   world.mission.endAt = world.t + (hasCamOff(reason) ? Math.max(delay, CAM_OFF_SECONDS) : delay);
   world.mission.endReason = reason;

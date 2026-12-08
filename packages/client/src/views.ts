@@ -14,6 +14,7 @@ import {
 import { buildLevelView, type LevelView } from './render/levelView';
 import type { NightLook } from './render/style';
 import { createHumanView, type HumanView } from './render/humanView';
+import { actOf, actPose, type OfficerAct } from './render/officerActs';
 import { createFlashLights, type FlashLights } from './render/lights';
 import { createCarViews } from './render/carViews';
 import { createSpikeStrips, type SpikeStrips } from './render/spikeStrip';
@@ -75,6 +76,8 @@ export type WorldViews = {
   teammates: (HumanView | null)[];
   /** Puts the other officers where a frame says. */
   applyTeammates(f: Frame): void;
+  /** Plan 13: an officer's punch, shove, hop or hands-on act, for their body (partners and the video). */
+  officerAct(e: SimEvent): void;
 };
 
 /** The driver's seat in a car's own frame (matches the suspect's seat in the stopped sedan). */
@@ -244,6 +247,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     h.setCharacter(createCharacterRig(h, assetsLoaded, { skin: i % 2 ? 'dark' : 'light' }, maxAniso));
     h.useCharacter(models);
   };
+  const acts: (OfficerAct | undefined)[] = [];
   return {
     get level() {
       return level;
@@ -394,6 +398,10 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         return h;
       });
     },
+    officerAct(e) {
+      const a = actOf(e);
+      if (a) acts[a.oi] = a.act;
+    },
     applyTeammates(f) {
       mates.forEach((h, i) => {
         if (!h) return;
@@ -418,9 +426,13 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           h.update(f.t);
           return;
         }
-        h.root.position.set(o.pos.x, o.crouch ? -0.35 : 0, o.pos.z);
+        h.root.position.set(o.pos.x, o.pos.y + (o.crouch ? -0.35 : 0), o.pos.z);
         h.root.rotation.set(0, o.yaw + Math.PI, 0);
-        const pose = POSES.offLow.map((v, k) => v + ((POSES.offAim[k] ?? v) - v) * o.aimBlend);
+        const pose = actPose(
+          POSES.offLow.map((v, k) => v + ((POSES.offAim[k] ?? v) - v) * o.aimBlend),
+          acts[i],
+          f.t,
+        ) as number[];
         // Live pose: legs walk and run when they move (backup and co-op partners used to glide).
         if (o.alive)
           h.applyLivePose(pose, {

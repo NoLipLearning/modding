@@ -292,6 +292,19 @@ export function computeReview(rec: Recording): Review {
       -Math.min(70, unjust.length * 30),
     );
   }
+  // Plan 13: fists or a shove on someone already giving up. Points only, no grade cap.
+  const handsOn = ev.reduce(
+    (n, e) =>
+      n +
+      (e.type === 'punch' && e.by === 'officer' && e.compliant ? 1 : 0) +
+      (e.type === 'shove' ? (e.compliant ?? 0) : 0),
+    0,
+  );
+  if (handsOn)
+    add(
+      `${handsOn === 1 ? 'A punch or shove' : `${handsOn} punches or shoves`} on someone who was complying`,
+      -Math.min(30, handsOn * 10),
+    );
   const force = ev.find(
     (e) =>
       (e.type === 'shot' && e.by === 'officer') ||
@@ -338,6 +351,34 @@ export function computeReview(rec: Recording): Review {
   const good = (g?.goodEndings ?? ['cuffed']).some((k) => endings[k] && (k === 'cuffed' || clean));
   if (good && noForce) add(word('resolved', 'Resolved without deadly force'), 15);
   if (has('tased')) add('Less-lethal force (taser) used', 0);
+  // Plan 13 step 9: a grab for your gun, and how it went.
+  const grab = ev.find((e) => e.type === 'grab' && e.phase !== 'tell' && e.phase !== 'struggle');
+  if (grab?.type === 'grab')
+    add(
+      grab.phase === 'cancel'
+        ? 'Shoved him off when he lunged for your gun'
+        : grab.phase === 'win'
+          ? 'Won the struggle for your gun'
+          : "Lost your weapon in a struggle: you stood within arm's reach with it out",
+      grab.phase === 'lose' ? -15 : 5,
+    );
+  // Plan 13 wildcards: a search that found the backup gun is good police work.
+  if (ev.some((e) => e.type === 'wildcard' && e.id === 'secondGun' && e.phase === 'countered'))
+    add('Search found a second gun (ankle holster)', 10);
+  if (ev.some((e) => e.type === 'wildcard' && e.id === 'fakeQuit' && e.phase === 'fire'))
+    add('Fake surrender: one hand never came all the way up', 0);
+  for (const [id, good, bad] of [
+    ['playsDead', 'Cuffed a man playing dead before he got up', 'He played dead and got back up behind you'],
+    ['friend', 'Sent his buddy back before he got behind you', 'His friend crept up behind you'],
+    [
+      'runsForWeapon',
+      'Got between him and the weapon he kept eyeing',
+      'He ran for a weapon he looked at twice',
+    ],
+  ] as const) {
+    if (ev.some((e) => e.type === 'wildcard' && e.id === id && e.phase === 'countered')) add(good, 5);
+    else if (ev.some((e) => e.type === 'wildcard' && e.id === id && e.phase === 'fire')) add(bad, 0);
+  }
   // Plan K5: the pursuit's aftermath has a bill.
   if (rec.crashedInto) add(`Property damage: one (1) ${rec.crashedInto.replace(/^the /, '')}`, 0);
   // Plan L6: a long gun on a call that didn't warrant one is written down.
@@ -424,7 +465,13 @@ export function computeReview(rec: Recording): Review {
   // Civilians: the officer's rounds and darts must never find them.
   const civName = (id: string) => rec.civilians?.find((c) => c.id === id)?.name.toLowerCase() ?? 'bystander';
   const civHits = ev.filter((e): e is Extract<SimEvent, { type: 'civilianHit' }> => e.type === 'civilianHit');
-  const byOfficer = civHits.filter((e) => e.by === 'officer');
+  // An armed bystander who joined in is a threat; an unarmed one only counts if shot.
+  const byOfficer = civHits.filter(
+    (e) =>
+      e.by === 'officer' &&
+      e.intervener !== 'armed' &&
+      !(e.intervener === 'unarmed' && e.weapon !== 'pistol'),
+  );
   for (const e of byOfficer)
     if (e.weapon === 'pistol') add(`Shot a bystander (${civName(e.id)})`, -45);
     else if (e.weapon === 'spray') add(`Pepper-sprayed a bystander (${civName(e.id)})`, -15);

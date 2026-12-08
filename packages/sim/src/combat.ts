@@ -1,3 +1,4 @@
+import { fakeDown, shrugsTaser, wildDamage } from './driver/wildcards';
 import { hitZone, shaky, SHAKY_AIM, woundOfficer } from './officerWounds';
 import { noteWound } from './bleed';
 import { fireLongGun } from './beanbag';
@@ -13,6 +14,7 @@ import { shotPush, startRagdoll, type WeaponKind } from './ragdoll/control';
 import type { Officer, World } from './types';
 import { damageCivilian } from './civilians/ai';
 import { aggression } from './driver/mood';
+import { reeling } from './fists';
 
 export const officerEye = (w: World): Vec3 => eyeOf(w.officer);
 export const officerForward = (w: World): Vec3 => {
@@ -92,7 +94,7 @@ export function damageDriver(
 ): void {
   const d = world.driver;
   // A pistol round unless the caller says otherwise (a shotgun pellet, scaled by distance).
-  const dmg = hit?.dmg ?? world.equipment.pistol.damage[zone];
+  const dmg = wildDamage(world, zone, hit?.dmg ?? world.equipment.pistol.damage[zone]);
   d.hp -= dmg;
   d.wounded = true;
   noteWound(d, zone, hit?.part, dmg);
@@ -131,6 +133,10 @@ export function damageDriver(
     if (!lucky || twice) dropGun(world);
   }
   if (zone === 'leg') d.legHits += 1;
+  if (d.state !== 'down' && fakeDown(world, chestPos(world))) {
+    if (d.gunOut || d.knifeOut) dropGun(world);
+    return;
+  }
   if (d.state === 'armed' && (d.gunOut || d.knifeOut)) return;
   if (d.state === 'flee' && zone !== 'leg' && d.hp > 45) return;
   if (d.state === 'down') {
@@ -248,7 +254,7 @@ export function officerFire(world: World): void {
     const moving = Math.hypot(o.vel.x, o.vel.z) / 2.4;
     const spread =
       ((o.aimBlend > 0.8 ? gun.spreadAim : gun.spreadHip) + moving * gun.spreadMove) *
-      (shaky(o) ? SHAKY_AIM : 1);
+      (shaky(o) || reeling(o) ? SHAKY_AIM : 1);
     const r = () => world.rng.range(-1, 1) * spread;
     const dir = normalize({ x: fwd.x + r(), y: fwd.y + r(), z: fwd.z + r() });
     const shooter = world.officers.indexOf(o);
@@ -378,6 +384,8 @@ function spray(world: World, eye: Vec3, fwd: Vec3): void {
 
 /** The current suspect takes a taser cycle: rigid, down, and dropping whatever he held. */
 function tase(world: World): void {
+  // Plan 13 wildcard: the tough guy can shrug off his first cycle.
+  if (shrugsTaser(world)) return;
   dropGun(world);
   world.driver.phoneOut = false;
   world.driver.tasedCount += 1;

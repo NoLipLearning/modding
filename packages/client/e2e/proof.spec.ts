@@ -50,8 +50,10 @@ type Ci = {
 /** A picture to take: where the camera stands relative to a target, and at which moments. */
 type Shot = {
   label: string;
+  /** Run before this picture (after the scene's own setup). */
+  before?: (page: Page) => Promise<void>;
   /** What to look at: the suspect's chest, his feet, or a fixed point. */
-  at: 'chest' | 'body' | V;
+  at: 'chest' | 'body' | 'officer' | V;
   /** Metres from the target, and the angle round it (0 = in front of the suspect, or from +z for a point). */
   dist: number;
   angle: number;
@@ -182,6 +184,130 @@ const SCENES: Scene[] = [
       { label: 'from the side', at: { x: -40, y: 1.8, z: 82 }, dist: 12, angle: 2.4, times: [0, 0.2] },
     ],
   },
+  {
+    name: 'punch',
+    title: "Plan 13: the officer's pitcher hook from the bodycam (nothing drawn, click)",
+    setup: async (page) => {
+      await standingDriver(page, 'comply');
+      await page.evaluate(() => {
+        (window.__ci as unknown as { freeze(on: boolean): void }).freeze(true);
+        const w = (window.__ci as unknown as Ci).world();
+        w.officer.pos.z = -44;
+      });
+      await aimAtChest(page, { weapon: 0 }, 0.2);
+      await aimAtChest(page, { weapon: 0, fire: true }, 1 / 30);
+    },
+    shots: [
+      {
+        label: 'bodycam',
+        at: 'chest',
+        dist: 1.0,
+        angle: 0,
+        light: true,
+        times: [0.05, 0.2, 0.3, 0.34, 0.38, 0.5],
+      },
+    ],
+  },
+  {
+    name: 'gestures',
+    title: "Plan 13 step 5: the officer's arms at the moment of contact (bodycam, nothing drawn)",
+    setup: async (page) => {
+      await standingDriver(page, 'comply');
+      await page.evaluate(() => {
+        (window.__ci as unknown as { freeze(on: boolean): void }).freeze(true);
+        (window.__ci as unknown as Ci).world().officer.pos.z = -43;
+      });
+      await aimAtChest(page, { weapon: 0 }, 0.1);
+    },
+    shots: (
+      [
+        ['doorPush', 0.45],
+        ['doorPull', 0.4],
+        ['kick', 0.45],
+        ['radio', 0.5],
+        ['cuff', 0.8],
+        ['pickUp', 0.45],
+        ['point', 0.5],
+        ['stop', 0.5],
+        ['beckon', 0.4],
+        ['patdown', 0.45],
+        ['license', 0.8],
+        ['notebook', 0.5],
+        ['ticket', 0.75],
+        ['trunk', 0.6],
+        ['bandage', 0.5],
+        ['revive', 0.45],
+        ['spikeLay', 0.6],
+        ['mantle', 0.35],
+      ] as const
+    ).map(([id, k]) => ({
+      label: id,
+      before: (page: Page) =>
+        page.evaluate(
+          ([id, k]) => (window.__ci as unknown as { gesture(id: string, k: number): void }).gesture(id, k),
+          [id, k] as const,
+        ),
+      at: 'chest' as const,
+      dist: 2.0,
+      angle: 0,
+      light: true,
+    })),
+  },
+  {
+    name: 'hook',
+    title: "Plan 13: a fighty suspect's pitcher hook (wind-up is the tell), seen from the side",
+    setup: async (page) => {
+      await standingDriver(page, 'fight', 4);
+      await page.evaluate(() => {
+        const ci = window.__ci as unknown as Ci;
+        (ci as unknown as { freeze(on: boolean): void }).freeze(true);
+        const w = ci.world() as unknown as {
+          officer: { pos: V };
+          driver: { mood: { anger: number } };
+          events: { type: string; by?: string }[];
+        };
+        w.officer.pos.z = -44;
+        w.driver.mood.anger = 95;
+        const n = w.events.length;
+        for (let i = 0; i < 120; i++) {
+          ci.advance(1 / 30);
+          if (w.events.slice(n).some((e) => e.type === 'punch' && e.by === 'driver')) break;
+        }
+      });
+    },
+    shots: [
+      {
+        label: 'side',
+        at: 'body',
+        dist: 3.2,
+        angle: Math.PI / 2,
+        light: true,
+        times: [0.1, 0.3, 0.45, 0.55, 0.7, 1.0],
+      },
+      { label: 'bodycam', at: 'chest', dist: 1.0, angle: 0, light: true, times: [0] },
+    ],
+  },
+  {
+    name: 'horde',
+    title: 'Plan 13: Mandatory Overtime, the hidden horde arena (wave 2, crowd ring and attackers)',
+    setup: async (page) => {
+      await page.evaluate(() => {
+        const ci = window.__ci as unknown as Ci & { freeze(on: boolean): void };
+        ci.start({ seed: 5, horde: true, driverMode: 'comply' });
+        ci.freeze(true);
+        const w = ci.world() as unknown as { officer: { hp: number }; horde: { wave: number } };
+        w.officer.hp = 1e9;
+        for (let i = 0; i < 400 && w.horde.wave < 2; i++) ci.advance(0.1);
+        ci.advance(6);
+      });
+    },
+    shots: [
+      { label: 'ahead', at: 'officer', dist: 0, angle: 0, times: [0] },
+      { label: 'left', at: 'officer', dist: 0, angle: Math.PI / 2, times: [0.5] },
+      { label: 'behind', at: 'officer', dist: 0, angle: Math.PI / 2, times: [1] },
+      { label: 'right', at: 'officer', dist: 0, angle: Math.PI / 2, times: [1.5] },
+    ],
+  },
 ];
 
 /** Puts the officer's eye `dist` metres from the target at `angle`, looking at it, and runs `t` seconds on. */
@@ -190,6 +316,14 @@ async function place(page: Page, s: Shot, t: number): Promise<void> {
     ([s, t, eye]) => {
       const ci = window.__ci as unknown as Ci;
       const w = ci.world();
+      if (s.at === 'officer') {
+        // Look out from where the officer stands now, `angle` round from his current heading.
+        const o = w.officer as unknown as { pos: V; yaw: number };
+        const yaw = o.yaw + s.angle;
+        ci.input({ yaw, pitch: -0.12 });
+        ci.advance(Math.max(1 / 30, t));
+        return;
+      }
       const target =
         s.at === 'chest'
           ? ci.driverHitParts()[1]!
@@ -257,7 +391,7 @@ test.describe('proof pictures', () => {
         page.evaluate(() =>
           (window.__ci as unknown as { clips(): { listed: number; ready: number } }).clips(),
         );
-      for (let i = 0; i < 120; i++) {
+      for (let i = 0; i < (process.env.PROOF_FAST ? 0 : 120); i++) {
         const c = await clips();
         if (c.listed > 0 && c.ready >= c.listed * 0.98) break;
         await page.waitForTimeout(1000);
@@ -267,8 +401,10 @@ test.describe('proof pictures', () => {
       for (const s of scene.shots) {
         const times = s.times ?? [0];
         let last = 0;
+        if (s.before) await s.before(page);
         for (const t of times) {
-          await place(page, s, t - last);
+          const { before: _b, ...flat } = s;
+          await place(page, flat, t - last);
           last = t;
           const buf = await page.screenshot({ clip: { x: 160, y: 90, width: 960, height: 540 } });
           tiles.push({
@@ -285,6 +421,7 @@ test.describe('proof pictures', () => {
           voices: ci.sound.summary(),
           clipsReady: (ci as unknown as { clips(): unknown }).clips(),
           memory: ci.stats().memory,
+          punches: ci.world().events.filter((e) => e.type === 'punch' || e.type === 'shove'),
         };
       });
       writeFileSync(

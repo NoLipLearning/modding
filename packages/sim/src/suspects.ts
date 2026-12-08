@@ -4,6 +4,7 @@ import type { Driver, World } from './types';
 /** Events that are about the suspect themself; only these get the suspect's `si` tag. */
 const ABOUT_SUSPECT = new Set<SimEvent['type']>([
   'exit',
+  'shooter',
   'reach',
   'reveal',
   'beatSkipped',

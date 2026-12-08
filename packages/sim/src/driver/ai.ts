@@ -1,3 +1,5 @@
+import { shooterTick } from './shootout';
+import { suspectFists, tickDriverFists } from '../fists';
 import { bleedOutSeconds } from '../bleed';
 import { HUNCH_TURN, torsoHurt, woundPose } from './woundPose';
 import { modReachItem } from '../modifiers';
@@ -181,6 +183,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   if (world.si === 0 && onGurney(world, 'driver')) return;
   d.t += DT;
   d.flinch = Math.max(0, d.flinch - DT);
+  tickDriverFists(d);
   const dist = dist2d(o.pos, d.pos);
   // They look at whoever spoke to them last.
   const eyes = lookedAt(world).pos;
@@ -252,6 +255,22 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         poseRate = 14;
         break;
       }
+      // Plan 13 step 9: both hands out for the officer's gun, leaning in.
+      if (world.grab && !world.si) {
+        target = POSES.aim;
+        yawT = faceYaw;
+        poseRate = 14;
+        break;
+      }
+      // Plan 13: a fighty, unarmed man who is wound up enough rushes in with the big hook.
+      const fists = suspectFists(world, dist, (speed) => chase(world, o.pos, speed));
+      if (fists) {
+        target = fists.pose;
+        yawT = fists.yaw;
+        yawRate = 10;
+        poseRate = 14;
+        break;
+      }
       // Plan C9: how he stands says how he feels (folded arms, fidgeting, swaying), not arms out.
       target = moodPose(d, world.t, aimedAtDriver(world));
       yawT = faceYaw;
@@ -269,9 +288,11 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       target = POSES.reach;
       yawT = -Math.PI / 2;
       if (d.t > 1.0 && !d.gunOut && !d.knifeOut && !d.phoneOut) {
-        const item = d.extra?.unarmed
-          ? 'phone'
-          : modReachItem(world.opts.mods, world.seed, world.incident.reachItem[d.intent]);
+        const item = d.reachGun
+          ? 'gun'
+          : d.extra?.unarmed || (world.wildcard?.id === 'tough' && !world.si)
+            ? 'phone'
+            : modReachItem(world.opts.mods, world.seed, world.incident.reachItem[d.intent]);
         if (item === 'gun') d.gunOut = true;
         else if (item === 'knife') d.knifeOut = true;
         else d.phoneOut = true;
@@ -323,6 +344,17 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         }
         break;
       }
+      // Plan 13 step 7: on a shootout call he fights from cover.
+      if (world.incident.shootout && d.gunOut) {
+        const s = shooterTick(world, faceYaw, hooks.fire);
+        if (s) {
+          target = s.pose;
+          yawT = s.yaw;
+          if (s.moved) yawRate = 12;
+          break;
+        }
+        break;
+      }
       if (prevT < 0.2 && d.t >= 0.2) driverSay(world, 'Back up! Back up!', true);
       d.fireCd -= DT;
       if (d.fireCd <= 0 && o.alive && d.flinch <= 0) {
@@ -368,7 +400,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         }
       }
       const fleeTo = d.extra?.fleeTo ?? world.incident.roles.driver.fleeTo;
-      const goal = fleeTo ? pointAt(world, fleeTo) : null;
+      const goal = d.dashTo ?? (fleeTo ? pointAt(world, fleeTo) : null);
       if (goal) {
         yawT = chase(world, goal, d.legHits > 0 ? 2.4 : 4.4);
         d.runPhase += DT * 11;
@@ -376,7 +408,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
           const ragdoll = startRagdoll(world, 'fall');
           setState(world, 'prone');
           world.events.push({ t: world.t, type: 'fall', pos: { ...d.pos }, ragdoll });
-        } else if (dist2d(d.pos, goal) < 0.6 && !d.escaped) escape(world);
+        } else if (dist2d(d.pos, goal) < 0.6 && !d.escaped && !d.dashTo) escape(world);
         break;
       }
       const ax = d.pos.x - o.pos.x;

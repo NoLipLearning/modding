@@ -22,6 +22,10 @@ import { applyPersonalityMood } from './driver/personality';
 import { newTemper, rollTemper } from './driver/temper';
 import { MOOD_START, updateMood } from './driver/mood';
 import { applyTwists, rollTwists, updateTwists } from './driver/twists';
+import { dashArrive, rollWildcard, updateWildcard } from './driver/wildcards';
+import { startShootout } from './driver/shootout';
+import { updateHeat } from './heat';
+import { updateGrab } from './grab';
 import { COMMANDS, issueCommand } from './commands';
 import type { CommandId } from '@ci/shared';
 import { updateCamOff, updateDispatch, updateMission } from './mission';
@@ -32,6 +36,8 @@ import { driverFire, driverStab, officerFire, updateReload } from './combat';
 import { updateLongGunLoad } from './beanbag';
 import { updateLongGunPeople } from './longGunPeople';
 import { updateInteractions } from './interactions';
+import { updateOfficerFists } from './fists';
+import { hordePickUp, startHorde, updateHorde } from './horde';
 import { updateStop } from './stop';
 import { recordFrame } from './recorder';
 import { pointAt } from './points';
@@ -353,6 +359,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   }
   world.twists = rollTwists(world);
   applyTwists(world);
+  rollWildcard(world);
   world.civilians = createCivilians(world);
   const foe = incident.roles.driver.brawlWith;
   if (foe && world.civilians.some((c) => c.id === foe)) {
@@ -361,10 +368,12 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     d.beatAt = 0;
   }
   world.extras = createExtras(world, at);
+  startShootout(world);
   d.story = rollStory(world, d, 0);
   applyPersonalityMood(d);
   rollTemper(world, d, 0);
   // The story is the main suspect's: a lookout or second suspect has none of their own yet.
+  if (opts.horde) startHorde(world);
   return world;
 }
 
@@ -544,7 +553,8 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   world.officers.forEach((o, i) => {
     asOfficer(world, i, () => {
       // The backup officer thinks for himself; everyone else is a player.
-      const input = o.ai ? backupInput(world, o) : (inputs[i] ?? idleInput(o));
+      // Plan 13: a grab for the gun takes over the officer's hands (and the use key) while it lasts.
+      const input = updateGrab(world, i, o.ai ? backupInput(world, o) : (inputs[i] ?? idleInput(o)));
       const seated = updateSeated(world, input);
       if (!seated) updateOfficerMovement(world, input);
       updateWounds(world, input);
@@ -552,6 +562,8 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       updateLongGunLoad(world, input.reload);
       // Both hands are on the bandage.
       if (input.fire && !seated && !bandaging(o)) officerFire(world);
+      // Plan 13: fists (fire with nothing drawn) and the shove.
+      if (!bandaging(o)) updateOfficerFists(world, seated ? { ...input, fire: false, shove: false } : input);
       // A talk key pressed while he is still mid-line is kept and said when he finishes.
       const keys = world.opts.patrol
         ? {}
@@ -575,7 +587,10 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
           issueCommand(world, keys.command as CommandId, !!keys.firm),
         );
       if (keys.ask) asSuspect(world, targetSuspect(world), () => talkInput(world, keys.ask!, !!keys.firm));
-      asSuspect(world, nearestSuspect(world), () => updateInteractions(world, input));
+      // Plan 13 step 11: in the horde arena the use key picks up things to swing.
+      if (world.horde && hordePickUp(world, input.interact && !o.lastInteract))
+        o.lastInteract = input.interact;
+      else asSuspect(world, nearestSuspect(world), () => updateInteractions(world, input));
       updateSecrets(world);
     });
   });
@@ -607,9 +622,13 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       updateMood(world);
       updateTwists(world);
       updateDriver(world, { fire: driverFire, stab: driverStab });
+      updateWildcard(world, DT);
+      dashArrive(world);
       updateDialogue(world);
       updateStop(world);
       updateCivilians(world);
+      updateHorde(world);
+      updateHeat(world);
     },
     false,
   );

@@ -1,0 +1,106 @@
+{
+  "id": "robbery-in-progress",
+  "longGun": "warranted",
+  "base": "gas-station-armed",
+  "mission": 215,
+  "title": "Robbery in progress at the Quik Fuel",
+  "shootout": true,
+  "clock": "01:14:10",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "01:14 · Night shift"
+      },
+      {
+        "k": "Location",
+        "v": "Quik Fuel on Alder St"
+      },
+      {
+        "k": "Caller",
+        "v": "Silent alarm, then a 911 hang-up. Three men, masks, guns."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup is four minutes out."
+      }
+    ],
+    "caption": "Three armed men robbing the station. They will shoot from cover. Use yours."
+  },
+  "dispatch": [
+    {
+      "at": 1,
+      "text": "Unit 12, robbery in progress at the Quik Fuel on Alder. Three subjects, all armed. Use caution."
+    }
+  ],
+  "intro": "Paid Leave Police Department. Critical incident briefing. On November 27th, at approximately 11:52 p.m., an officer responded to the Quik Fuel on Alder Street to a robbery in progress by three armed men. The following video was captured by the officer's body-worn camera. It may contain graphic content.",
+  "intents": {
+    "fight": 0.75,
+    "comply": 0.1,
+    "flee": 0.15
+  },
+  "asHappened": {
+    "intent": "fight",
+    "twists": []
+  },
+  "endings": [
+    {
+      "id": "cuffed",
+      "name": "Three for Three",
+      "text": "Somebody is in cuffs. The clerk asks if you want the security footage. You say no. You have your own.",
+      "when": { "cuffed": true }
+    },
+    {
+      "id": "fled",
+      "name": "Out the Back",
+      "text": "He ran out behind the station with a bag of scratch-offs. None of them were winners.",
+      "when": { "fled": true }
+    },
+    {
+      "id": "dead",
+      "name": "Shots Fired, Paperwork Filed",
+      "text": "It ended the way shootouts end. The paperwork will take longer than the shootout did.",
+      "when": { "dead": true }
+    },
+    {
+      "id": "standoff",
+      "name": "Mandatory Leave",
+      "text": "You walked out of the Quik Fuel. The department sends a fruit basket either way.",
+      "when": {}
+    }
+  ],
+  "roles": {
+    "driver": {
+      "exitAfter": [0, 0],
+      "seat": "suspectStart",
+      "label": "Suspect",
+      "onFoot": true,
+      "fleeTo": "backYard",
+      "onSight": true,
+      "escapeRadio": "Unit 12, copy, suspect ran out behind the station. Units are checking the lot."
+    },
+    "extras": [
+      {
+        "start": "shooterA",
+        "label": "Second robber",
+        "intents": {
+          "fight": 0.7,
+          "comply": 0.1,
+          "flee": 0.2
+        },
+        "asHappened": "fight"
+      },
+      {
+        "start": "shooterB",
+        "label": "Third robber",
+        "intents": {
+          "fight": 0.6,
+          "comply": 0.15,
+          "flee": 0.25
+        },
+        "asHappened": "fight"
+      }
+    ]
+  },
+  "when": ["night"]
+}
