@@ -68,6 +68,14 @@ import { assetStatus } from './render/assets';
 import { createPlay } from './play';
 import { audioLog, initAudio, sceneLevels, setScene, setVolumes, sting } from './audio/sfx';
 import { clipStats } from './audio/clips';
+import {
+  clearLedger,
+  ledger,
+  ledgerClock,
+  markCall,
+  summary as soundSummary,
+  voicesLine,
+} from './audio/ledger';
 import { sampleStats } from './audio/samples';
 import { createPerfGovernor, createProbe, FRAME_BUDGET_MS, presetFromProbe } from './perf';
 import {
@@ -365,6 +373,7 @@ export function createApp(screen: HTMLCanvasElement) {
       menu.setRideAlongDone(false);
     },
     memory: () => graphicsMemory(),
+    voices: () => voicesLine(),
     modifiers: MODIFIERS,
     bindModList: (root, get, set) => bindMutators(root, get, set, MODIFIERS),
   });
@@ -534,6 +543,7 @@ export function createApp(screen: HTMLCanvasElement) {
     hideReview();
     o = withSeed(o);
     lastRun = o;
+    markCall();
     if (o.shift || o.daily || o.rideAlong) return startShift(o);
     beta.track({ type: 'start', what: o.mission && incidentById(o.mission).case ? 'case' : 'quick' });
     const driverMode = o.driverMode ?? settings.driver;
@@ -1285,6 +1295,7 @@ export function createApp(screen: HTMLCanvasElement) {
         shift.opts.mods,
       );
   }
+  ledgerClock(() => (play.world ? play.world.t : null));
   const voice = createVoice(coop, () => play.world);
   const panel = bindCoopPanel(coop, settings, {
     mute: (id, on) => voice.mute(id, on),
@@ -1455,6 +1466,8 @@ export function createApp(screen: HTMLCanvasElement) {
       wheel: () => play.wheel.snapshot(),
       assets: () => ({ ...assetStatus }),
       audio: () => [...audioLog],
+      /** The sound ledger: every sound with who, what, how loud and from where. */
+      sound: { ledger, clear: clearLedger, summary: soundSummary },
       /** Which sound scene is on, and the ambience and menu music levels. */
       soundScene: () => sceneLevels(),
       clips: () => clipStats(),

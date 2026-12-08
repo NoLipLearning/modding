@@ -285,6 +285,8 @@ export function createVideoPlayer(d: VideoDeps) {
       e.type === 'down' ||
       e.type === 'fall' ||
       e.type === 'settled' ||
+      e.type === 'aid' ||
+      e.type === 'drip' ||
       (e.type === 'taser' && !d.wires) ||
       (e.type === 'spray' && !d.mist)
     )

@@ -352,6 +352,7 @@ export function createSculptBody(
         d0: p.built.grid.d,
         slot0: p.built.grid.slot,
         bone: p.seg.bone,
+        ribs: p.seg.name === 'spine',
       });
       if (later) p.stale = true;
       else remesh(p);

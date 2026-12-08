@@ -1,8 +1,27 @@
+import { goreStyle, holeStyle, type GoreStyle } from '../goreStyle';
 import type { Build, Hat, Outfit } from '@ci/shared';
 import * as THREE from 'three';
 import { capAlbedo, saturate } from '../style';
 
 /** Material slots of a sculpted body. The geometry stores slots; colours come from a palette. */
+/** Brighter meat with a near-black torn edge, for the new hole ideas. */
+const HOLE_WOUND: Record<number, number> = {
+  23: 0x8e0808,
+  24: 0xc41a1a,
+  25: 0x220000,
+  26: 0x3a0303,
+  27: 0x180000,
+  30: 0xe4ccb4,
+  31: 0xa85a50,
+};
+/** The inside of a wound, per blood look (see goreStyle.ts). */
+const WOUND: Record<GoreStyle, Record<number, number>> = {
+  now: { 23: 0x7a0808, 24: 0x9a1414, 25: 0x4a0303, 26: 0x5a0606, 27: 0x3a0202 },
+  wet: { 23: 0x6e0202, 24: 0x8c0606, 25: 0x2c0000, 26: 0x4a0202, 27: 0x1e0000 },
+  max: { 23: 0x6e0202, 24: 0x8c0606, 25: 0x2c0000, 26: 0x4a0202, 27: 0x1e0000 },
+  comic: { 23: 0xc01010, 24: 0xe02a2a, 25: 0x5a0000, 26: 0x2a0000, 27: 0x140000 },
+};
+
 export const Slot = {
   skin: 0,
   top: 1,
@@ -108,11 +127,7 @@ export function buildPalette(
     [Slot.vest]: 0x121418,
     [Slot.hand]: c.gloves ? 0x121212 : c.skin,
     [Slot.hat]: c.vest ? shade(c.top, 0.7) : pick(h, 3, [0xb02a2a, 0x2a4a9a, 0x2a7a4a, 0xd8b030, 0x4a4a52]),
-    [Slot.flesh]: 0x7a0808,
-    [Slot.fleshB]: 0x9a1414,
-    [Slot.fleshDark]: 0x4a0303,
-    [Slot.rim]: 0x5a0606,
-    [Slot.rimDark]: 0x3a0202,
+    ...(holeStyle() !== 'now' ? HOLE_WOUND : WOUND[goreStyle()]),
     [Slot.bone]: 0xe6dcc0,
     [Slot.boneDark]: 0xc0a890,
   };

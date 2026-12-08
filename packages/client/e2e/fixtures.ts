@@ -78,6 +78,16 @@ export type CI = {
     quick: { lines: string[]; sel: number };
   };
   audio(): string[];
+  sound: {
+    ledger(): { kind: string; speaker: string; text?: string; key?: string; side?: string }[];
+    clear(): void;
+    summary(since?: number): {
+      real: number;
+      fallback: number;
+      speakers: Record<string, { real: number; fallback: number }>;
+      fallbacks: { speaker: string; text: string; kind: string }[];
+    };
+  };
   soundScene(): { scene: string; ambience: number; music: number; musicLoaded: boolean };
   clips(): { listed: number; ready: number };
   programs(): number;

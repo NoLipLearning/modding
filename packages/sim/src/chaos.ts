@@ -2,9 +2,9 @@
  * The chaos bot: plays a call (or a whole patrol shift) with random but plausible inputs, with no
  * screen, and reports anything that should never happen: a crash, a position or health that is
  * not a number, a review that makes no sense, two runs of the same seed and inputs that disagree,
- * or a call that never ends. `tools/chaos.ts` runs it over every call type many times.
+ * someone outside the map, a car driving through a person, or a call that never ends. `tools/chaos.ts` runs it over every call type many times.
  */
-import type { Incident, Level, TimeOfDay } from '@ci/shared';
+import type { Incident, Level, TimeOfDay, Vec3 } from '@ci/shared';
 import { COMMANDS } from './commands';
 import { toRecording } from './recorder';
 import { computeReview, type Review } from './review';
@@ -12,10 +12,24 @@ import { createRng, type Rng } from './rng';
 import { createShift, shiftWorld, stepShift, type Shift } from './shift';
 import { findPath } from './nav';
 import { mainSuspect } from './suspects';
+import { CAR_HALF } from './vehicle';
 import { DT, type DriverMode, type PlayerInput, type World } from './types';
 import { createWorld, emptyInput, isFinished, stateHash, step } from './world';
 
-export type ChaosProblemKind = 'crash' | 'notANumber' | 'badReview' | 'desync' | 'neverEnds';
+export type ChaosProblemKind =
+  | 'crash'
+  | 'notANumber'
+  | 'badReview'
+  | 'desync'
+  | 'neverEnds'
+  /** Someone or a car is well outside the map's edge (through a wall of the world). */
+  | 'outOfMap'
+  /** A moving car is driving through someone who is standing up. */
+  | 'carThroughPerson';
+
+/** Problems that are listed but don't fail a run: random play can't finish every call, and cars
+ * don't stop for people yet (a known gap; the count shows whether it gets better or worse). */
+export const CHAOS_WARNINGS: readonly ChaosProblemKind[] = ['neverEnds', 'carThroughPerson'];
 
 export type ChaosProblem = {
   kind: ChaosProblemKind;
@@ -201,6 +215,7 @@ function runChaos<T extends World | Shift>(
       return { x: null, ticks: 0, hashes };
     }
     const bot = chaosBot(opts.seed);
+    const seen = new Set<ChaosProblemKind>();
     let ticks = 0;
     while (ticks < maxTicks && !done(x)) {
       try {
@@ -218,6 +233,15 @@ function runChaos<T extends World | Shift>(
           return { x: null, ticks, hashes };
         }
         hashes.push(stateHash(w));
+      }
+      // The sanity rules: each kind is reported once per run, at the first moment it happens.
+      if (ticks % 6 === 0) {
+        const w = worldOf(x);
+        for (const [kind, detail] of sanity(w))
+          if (!seen.has(kind)) {
+            seen.add(kind);
+            problem(kind, ticks * DT, detail);
+          }
       }
     }
     return { x, ticks, hashes };
@@ -287,6 +311,79 @@ export function notANumber(w: World): string | null {
   return null;
 }
 
+/** How far past the map's edge counts as out of the map, metres. */
+const OUT_MARGIN = 3;
+/** A car slower than this is parked or creeping; people may stand against it. */
+const MOVING = 2;
+/** Parked below the world while off stage (the ambulance crew's patient, see ems.ts). */
+const isHidden = (p: Vec3) => p.y < -5;
+
+/**
+ * What in the world should never be: someone or a car outside the map, or a moving car driving
+ * through a person on their feet. Each entry is the problem and a description of where.
+ */
+export function sanity(w: World): [ChaosProblemKind, string][] {
+  const out: [ChaosProblemKind, string][] = [];
+  const b = w.level.bounds;
+  const outside = (p: Vec3) =>
+    !isHidden(p) &&
+    (p.x < b.minX - OUT_MARGIN ||
+      p.x > b.maxX + OUT_MARGIN ||
+      p.z < b.minZ - OUT_MARGIN ||
+      p.z > b.maxZ + OUT_MARGIN);
+  const people: { what: string; pos: Vec3; up: boolean }[] = [
+    ...w.officers.map((o, k) => ({ what: `officer ${k}`, pos: o.pos, up: !o.seated && o.hp > 0 })),
+    ...[w.driver, ...w.extras].map((d, k) => ({
+      what: k ? `suspect ${k}` : 'suspect',
+      pos: d.pos,
+      up: UPRIGHT.has(d.state),
+    })),
+    ...w.civilians.map((c) => ({
+      what: `bystander ${c.id}`,
+      pos: c.pos,
+      up: c.state !== 'gone' && c.state !== 'down',
+    })),
+    ...w.walkers.map((x, k) => ({ what: `walker ${k}`, pos: x.pos, up: !x.down })),
+  ];
+  const lost = people.find((p) => outside(p.pos)) ?? null;
+  if (lost) out.push(['outOfMap', `${lost.what} at ${fmt(lost.pos)}`]);
+  else {
+    const car = w.cars.find((c) => outside(c.pos));
+    if (car) out.push(['outOfMap', `car ${car.id} at ${fmt(car.pos)}`]);
+  }
+  for (const car of w.cars) {
+    if (Math.abs(car.speed) < MOVING) continue;
+    const s = Math.sin(car.yaw);
+    const c = Math.cos(car.yaw);
+    for (const p of people) {
+      if (!p.up || isHidden(p.pos)) continue;
+      const dx = p.pos.x - car.pos.x;
+      const dz = p.pos.z - car.pos.z;
+      // The person in the car's own frame; well inside the body, not brushing the bumper.
+      const lx = dx * c - dz * s;
+      const lz = dx * s + dz * c;
+      if (Math.abs(lx) < CAR_HALF.x - 0.25 && Math.abs(lz) < CAR_HALF.z - 0.25) {
+        out.push([
+          'carThroughPerson',
+          `car ${car.id} at ${Math.round(Math.abs(car.speed))} m/s through ${p.what} at ${fmt(p.pos)}`,
+        ]);
+        return out;
+      }
+    }
+  }
+  return out;
+}
+
+/** The suspect states that are on their feet out in the open. */
+const UPRIGHT: ReadonlySet<string> = new Set([
+  'standing',
+  'reaching',
+  'holding',
+  'armed',
+  'hands_up',
+  'flee',
+]);
+
 /** What is impossible about a review, or null when it adds up. */
 export function badReview(r: Review): string | null {
   if (!Number.isFinite(r.score) || r.score < 0 || r.score > 100) return `score ${r.score}`;
@@ -300,7 +397,7 @@ export function badReview(r: Review): string | null {
   return null;
 }
 
-const fmt = (p: { x: number; z: number }) => `(${p.x}, ${p.z})`;
+const fmt = (p: { x: number; z: number }) => `(${Math.round(p.x * 10) / 10}, ${Math.round(p.z * 10) / 10})`;
 const errText = (e: unknown) =>
   e instanceof Error ? (e.stack ?? e.message).split('\n').slice(0, 4).join(' | ') : String(e);
 

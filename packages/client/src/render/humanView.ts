@@ -9,6 +9,10 @@ import { createSculptBody } from './sculpt';
 import { variantFor } from './sculpt/body';
 import { addWear, type Wear } from './outfitKit';
 import { createFaceKit } from './faceKit';
+import { holeStyle } from './goreStyle';
+
+const _torn = new THREE.Vector3();
+const _tornB = new THREE.Vector3();
 import { createLife, type LifeInput } from './life';
 
 export type HumanColors = {
@@ -286,12 +290,33 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     },
     carve(pivot, local, radius, seed, later) {
       sculpt.carve(pivot, local, radius, seed, later);
+      // Anything worn over the hole (an apron, a name tag, a tie) is shot off with it, or it would
+      // float over the wound and hide it.
+      const home = pivots[pivot as PivotName];
+      if (home && holeStyle() !== 'now') {
+        home.updateWorldMatrix(true, false);
+        const world = home.localToWorld(_torn.set(local.x, local.y, local.z));
+        for (const m of wear.meshes) {
+          if (m.userData.torn || wear.loose.some((l) => l.obj === m)) continue;
+          m.geometry.computeBoundingBox();
+          m.updateWorldMatrix(true, false);
+          const p = m.worldToLocal(_tornB.copy(world));
+          if (m.geometry.boundingBox!.distanceToPoint(p) * BODY_SCALE > radius * 0.9) continue;
+          m.userData.torn = m.scale.clone();
+          m.scale.setScalar(1e-4);
+        }
+      }
     },
     probe(pivot, from, dir, maxDist) {
       return sculpt.probe(pivot, from, dir, maxDist);
     },
     heal() {
       sculpt.heal();
+      for (const m of wear.meshes)
+        if (m.userData.torn) {
+          m.scale.copy(m.userData.torn as THREE.Vector3);
+          m.userData.torn = undefined;
+        }
       for (const item of wear.loose)
         if (item.obj.parent !== item.home) {
           item.home.add(item.obj);
