@@ -132,8 +132,16 @@ export function createGore(
           polygonOffset: true,
           polygonOffsetFactor: -2,
         });
-  const inkMat = new THREE.MeshBasicMaterial({ color: 0x1c0000, polygonOffset: true, polygonOffsetFactor: -1 });
-  const shineMat = new THREE.MeshBasicMaterial({ color: 0xff9a9a, polygonOffset: true, polygonOffsetFactor: -3 });
+  const inkMat = new THREE.MeshBasicMaterial({
+    color: 0x1c0000,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+  });
+  const shineMat = new THREE.MeshBasicMaterial({
+    color: 0xff9a9a,
+    polygonOffset: true,
+    polygonOffsetFactor: -3,
+  });
   const holeMat = new THREE.MeshBasicMaterial({
     color: 0x050505,
     polygonOffset: true,
@@ -156,6 +164,13 @@ export function createGore(
     a.setXY(a.count - 1, a.getX(1), a.getY(1));
     return g;
   });
+  /** A streak of flung blood: a drop with a long thin tail behind it (the tail points back along +x). */
+  const streak = new THREE.CircleGeometry(1, 18);
+  const sp = streak.attributes.position!;
+  for (let i = 1; i < sp.count; i++) {
+    const x = sp.getX(i);
+    if (x > 0) sp.setXY(i, x * 4.5, sp.getY(i) * (1 - x) * (1 - x));
+  }
   const disc = new THREE.CircleGeometry(1, 12);
   /** An exit wound's torn edge: a circle with every other rim point pulled in. */
   const jagged = new THREE.CircleGeometry(1, 14);
@@ -205,7 +220,7 @@ export function createGore(
       splats.push(m);
     }
     m.visible = true;
-    m.geometry = blobs[Math.floor(Math.random() * blobs.length)]!;
+    m.geometry = turn === undefined ? blobs[Math.floor(Math.random() * blobs.length)]! : streak;
     if (comic) (m.children[0] as THREE.Mesh).geometry = m.geometry;
     m.position.set(x, 0.008 + Math.random() * 0.003, z);
     m.rotation.z = turn ?? Math.random() * Math.PI * 2;
@@ -271,31 +286,31 @@ export function createGore(
     m.visible = true;
     return m;
   };
+  const wallRay = new THREE.Raycaster();
   const wallSplash = (from: THREE.Vector3Like, d: THREE.Vector3Like) => {
     if (!fancy || amount() === 0) return;
-    let best = 5;
-    let nx = 0;
-    let nz = 0;
-    for (const b of boxes()) {
-      for (const ax of ['x', 'z'] as const) {
-        const dv = d[ax];
-        if (Math.abs(dv) < 0.25) continue;
-        const face = b.center[ax] - Math.sign(dv) * b.half[ax];
-        const t = (face - from[ax]) / dv;
-        if (t < 0.05 || t >= best) continue;
-        const o = ax === 'x' ? 'z' : 'x';
-        const y = from.y + d.y * t;
-        if (Math.abs(from[o] + d[o] * t - b.center[o]) > b.half[o]) continue;
-        if (y < b.center.y - b.half.y || y > b.center.y + b.half.y) continue;
-        best = t;
-        nx = ax === 'x' ? -Math.sign(dv) : 0;
-        nz = ax === 'z' ? -Math.sign(dv) : 0;
-      }
-    }
-    if (best >= 5) return;
-    const hit = new THREE.Vector3(from.x + d.x * best, Math.max(0.25, from.y + d.y * best), from.z + d.z * best);
-    const face = new THREE.Quaternion().setFromUnitVectors(FORWARD, new THREE.Vector3(nx, 0, nz));
-    const along = new THREE.Vector3(-nz, 0, nx);
+    const root = levelRoot();
+    if (!root) return;
+    const dir = new THREE.Vector3(d.x, d.y, d.z).normalize();
+    wallRay.set(new THREE.Vector3(from.x, from.y, from.z), dir);
+    wallRay.near = 0.05;
+    wallRay.far = 5;
+    const found = wallRay.intersectObject(root, true).find((h) => {
+      const m = h.object as THREE.Mesh;
+      const mat = m.material as THREE.Material;
+      return m.isMesh && m.visible && h.face && !Array.isArray(mat) && !mat.transparent;
+    });
+    if (!found?.face) return;
+    const wn = found.face.normal.clone().transformDirection(found.object.matrixWorld);
+    if (wn.dot(dir) > 0) wn.negate();
+    // Walls and the sides of things only: the ground gets its own streaks.
+    if (Math.abs(wn.y) > 0.5) return;
+    const nx = wn.x;
+    const nz = wn.z;
+    const hit = found.point.clone();
+    hit.y = Math.max(0.25, hit.y);
+    const face = new THREE.Quaternion().setFromUnitVectors(FORWARD, new THREE.Vector3(nx, 0, nz).normalize());
+    const along = new THREE.Vector3(-nz, 0, nx).normalize();
     const n = Math.round((style === 'max' ? 16 : 8) * amount());
     for (let i = 0; i < n; i++) {
       const big = i === 0;
@@ -327,7 +342,13 @@ export function createGore(
     }
   };
   /** Wounds that keep squirting for a couple of seconds (the over-the-top option). */
-  const spurts: { pivot: THREE.Object3D; local: THREE.Vector3; dir: THREE.Vector3; left: number; next: number }[] = [];
+  const spurts: {
+    pivot: THREE.Object3D;
+    local: THREE.Vector3;
+    dir: THREE.Vector3;
+    left: number;
+    next: number;
+  }[] = [];
   const emit = (p: THREE.Vector3Like, d: THREE.Vector3Like, n: number, speed: number) => {
     const count = Math.round(n * amount());
     for (let i = 0; i < count; i++) {
@@ -526,9 +547,10 @@ export function createGore(
             splat(
               out.x + Math.cos(a) * far,
               out.z + Math.sin(a) * far,
-              (0.025 + Math.random() * 0.045) * (style === 'max' ? 1.3 : 1),
-              -a,
-              2.2 + Math.random() * 2.6,
+              (0.03 + Math.random() * 0.05) * (style === 'max' ? 1.35 : 1),
+              // The drop leads, the tail trails back toward whoever was hit.
+              Math.PI - a,
+              1 + Math.random() * 0.8,
             );
           }
           wallSplash(out, e.dir);

@@ -6,7 +6,9 @@ import { rng } from './sculpt/sdf';
 /** Torn lumps kept on the ground (the oldest are reused). */
 const MAXLUMPS = 400;
 const LUMP_FLESH =
-  goreStyle() === 'comic' ? [0xc81414, 0xe02a2a, 0xa00808, 0xd01c1c] : [0x7a0a0a, 0x5a0404, 0x9a1414, 0x6a0808];
+  goreStyle() === 'comic'
+    ? [0xc81414, 0xe02a2a, 0xa00808, 0xd01c1c]
+    : [0x7a0a0a, 0x5a0404, 0x9a1414, 0x6a0808];
 const LUMP_Y = 0.006;
 /** The physics runs in fixed steps, so a lump lands in the same place however the frames fall. */
 const STEP = 1 / 120;
