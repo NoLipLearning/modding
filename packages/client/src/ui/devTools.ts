@@ -25,6 +25,8 @@ export type DevDeps = {
   setAllCases(on: boolean): void;
   /** How many shapes, pictures and shader programs the graphics card is holding right now. */
   memory(): { geometries: number; textures: number; programs: number };
+  /** "Voices this call: 41 real, 3 murmur", with the murmured lines (the sound ledger). */
+  voices(): string;
   modifiers: readonly { id: ModId; name: string; blurb: string }[];
   /** Fills a checklist of the modifiers (the same one the Play screen uses). */
   bindModList(root: HTMLElement, get: () => ModId[], set: (m: ModId[]) => void): () => void;
@@ -81,6 +83,7 @@ export function bindDevTools(d: DevDeps): { stop(): StopOverrides; refresh(): vo
       `Now: ${m.geometries} shapes, ${m.textures} pictures, ${m.programs} shaders. ` +
       `When the game opened: ${mem0.geometries}, ${mem0.textures}, ${mem0.programs}. ` +
       `If these keep growing after every call, tell Claude.`;
+    $('devVoices').textContent = d.voices();
     const p = xpProgress(d.xp());
     now.textContent = `Now: ${p.title}, ${Math.floor(d.xp())} XP.`;
     rank.value = String(p.rank);

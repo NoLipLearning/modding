@@ -1,0 +1,51 @@
+# Testing tools
+
+Small checks that let Claude (and any AI coder) catch what a player would see or hear, built on the
+parts the game already has. Plan: "Plan 12: Better testing without a Lab" (Dec 8, 2026). Everything
+here is only reachable with `?test=1` in the page address or from the developer menu.
+
+## The sound ledger
+
+Claude can't hear, so every sound the game starts is written down as one line in the **sound
+ledger**. Each line says:
+
+| Field | Meaning |
+|---|---|
+| `game`, `wall` | game time (seconds into the call) and real time when it started |
+| `kind` | `clip` (a recorded voice line), `mumble` (no clip: the murmur, or radio static), `browserVoice` (the browser read it out), `sting` (music sting), `event` (any other sound effect, by name) |
+| `speaker` | who said it (`officer`, `driver`, `dispatch`...) or the sound's name (`shot`, `door:open`) |
+| `text`, `key` | the words and the clip key, for speech |
+| `bus` | where it went: `dry` (your own voice), `sfx` (the scene), `radio`, `music` |
+| `gain` | how loud it was started (before the master volume) |
+| `at`, `bearing`, `side`, `distance` | where it was placed, and where that is for your ears: `bearing` in degrees clockwise from straight ahead, `side` is ahead, left, right or behind |
+| `muffled` | heard through a wall or door |
+| `seconds` | how long it lasts, when known |
+
+The last 2,000 lines are kept. From the test hook:
+
+```js
+__ci.sound.ledger()    // every line
+__ci.sound.summary()   // this call: per speaker, real clips against fallbacks, and the fallback lines
+__ci.sound.clear()
+__ci.audio()           // the old short strings (clip:officer/key, mumble:driver, shot), still kept
+```
+
+A **fallback** (`mumble` or `browserVoice`) means a caption had no recorded voice. There are two
+reasons: the clip is missing on disk (a real gap: voice it on the Mac), or it had not loaded yet (the
+slow cloud browser, the first seconds of a session). To tell them apart, look the line's
+`speaker/key` up in `packages/client/public/voice/index.json`.
+
+The developer menu shows a **Voice check** line: "Voices this call: 41 real, 3 murmur", with the
+murmured lines listed.
+
+## The missing-voice checks
+
+- `packages/client/test/voiceClips.test.ts` (unit, no browser, under a second): every line in
+  `content/voices/lines.json` must have a clip in `voice/index.json`. Lines with a `{placeholder}`
+  filled in while playing are the only ones skipped. It fails with the list of lines to voice.
+- `packages/client/e2e/soundLedger.spec.ts` (browser, about 2 minutes in the cloud): a traffic stop
+  on seed 2 with a few orders says no officer line that has no clip on disk. This catches lines
+  written in the game's code that never made it into `lines.json`.
+
+Known limit: the ledger does not yet tell a recorded sound effect from a synthesized one (both are
+`event`), and it records what the game started, not what reached the speakers.
