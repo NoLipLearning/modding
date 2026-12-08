@@ -255,6 +255,13 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         poseRate = 14;
         break;
       }
+      // Plan 13 step 9: both hands out for the officer's gun, leaning in.
+      if (world.grab && !world.si) {
+        target = POSES.aim;
+        yawT = faceYaw;
+        poseRate = 14;
+        break;
+      }
       // Plan 13: a fighty, unarmed man who is wound up enough rushes in with the big hook.
       const fists = suspectFists(world, dist, (speed) => chase(world, o.pos, speed));
       if (fists) {

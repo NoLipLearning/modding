@@ -25,6 +25,7 @@ import { applyTwists, rollTwists, updateTwists } from './driver/twists';
 import { rollWildcard, updateWildcard } from './driver/wildcards';
 import { startShootout } from './driver/shootout';
 import { updateHeat } from './heat';
+import { updateGrab } from './grab';
 import { COMMANDS, issueCommand } from './commands';
 import type { CommandId } from '@ci/shared';
 import { updateCamOff, updateDispatch, updateMission } from './mission';
@@ -552,7 +553,8 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   world.officers.forEach((o, i) => {
     asOfficer(world, i, () => {
       // The backup officer thinks for himself; everyone else is a player.
-      const input = o.ai ? backupInput(world, o) : (inputs[i] ?? idleInput(o));
+      // Plan 13: a grab for the gun takes over the officer's hands (and the use key) while it lasts.
+      const input = updateGrab(world, i, o.ai ? backupInput(world, o) : (inputs[i] ?? idleInput(o)));
       const seated = updateSeated(world, input);
       if (!seated) updateOfficerMovement(world, input);
       updateWounds(world, input);

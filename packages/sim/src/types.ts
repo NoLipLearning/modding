@@ -2,6 +2,7 @@ import type { OfficerJump } from './jump';
 import type { Wildcard } from './driver/wildcards';
 import type { Shooter } from './driver/shootout';
 import type { HeatState } from './heat';
+import type { GrabState } from './grab';
 import type { Fighter, HordeState } from './horde';
 import type { OfficerWound } from './officerWounds';
 import type { Story } from './dialogue/story';
@@ -206,6 +207,8 @@ export type Officer = {
   fist?: OfficerFists;
   /** Plan 13 step 4: hop and climb (feet height is `pos.y`). */
   jump?: OfficerJump;
+  /** Plan 13 step 9: lost the pistol in a grab (can't draw it again this call). */
+  disarmed?: boolean;
   /** Shown to the other players and in the co-op review ("Unit 2"). Missing for a solo officer. */
   name?: string;
   pos: Vec3;
@@ -740,6 +743,9 @@ export type World = {
   wildcard?: Wildcard;
   /** Plan 13 step 8: how hot the call has run (bad shooting in front of people). */
   heat?: HeatState;
+  /** Plan 13 step 9: a grab for the officer's gun in progress, and whether one already happened. */
+  grab?: GrabState;
+  grabDone?: boolean;
   proc: Procedure;
   doors: DoorState[];
   civilians: Civilian[];

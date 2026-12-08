@@ -351,6 +351,17 @@ export function computeReview(rec: Recording): Review {
   const good = (g?.goodEndings ?? ['cuffed']).some((k) => endings[k] && (k === 'cuffed' || clean));
   if (good && noForce) add(word('resolved', 'Resolved without deadly force'), 15);
   if (has('tased')) add('Less-lethal force (taser) used', 0);
+  // Plan 13 step 9: a grab for your gun, and how it went.
+  const grab = ev.find((e) => e.type === 'grab' && e.phase !== 'tell' && e.phase !== 'struggle');
+  if (grab?.type === 'grab')
+    add(
+      grab.phase === 'cancel'
+        ? 'Shoved him off when he lunged for your gun'
+        : grab.phase === 'win'
+          ? 'Won the struggle for your gun'
+          : "Lost your weapon in a struggle: you stood within arm's reach with it out",
+      grab.phase === 'lose' ? -15 : 5,
+    );
   // Plan 13 wildcards: a search that found the backup gun is good police work.
   if (ev.some((e) => e.type === 'wildcard' && e.id === 'secondGun' && e.phase === 'countered'))
     add('Search found a second gun (ankle holster)', 10);

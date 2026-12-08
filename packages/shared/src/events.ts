@@ -300,6 +300,8 @@ export type SimEvent =
   | E<'officerStagger'>
   /** Plan 13 step 4: a hop, a climb onto a ledge, a landing from a height. */
   | E<'jump'>
+  /** Plan 13 step 9: a grab for the officer's gun: the lunge (tell), the tug, and how it ended. */
+  | E<'grab', { phase: 'tell' | 'struggle' | 'cancel' | 'win' | 'lose' }>
   /** Plan 13 step 8: heat rose (bad shooting in front of people), or a bystander stepped in. */
   | E<'heat', { n: number }>
   | E<'intervene', { id: string; weapon: 'fist' | 'knife' | 'pistol'; phase: 'rush' | 'fetch' | 'back' }>
@@ -422,6 +424,7 @@ export const SIM_EVENT_TYPES = [
   'punch',
   'officerStagger',
   'jump',
+  'grab',
   'heat',
   'intervene',
   'shooter',

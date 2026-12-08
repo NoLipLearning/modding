@@ -207,7 +207,7 @@ function shove(world: World, o: Officer, f: OfficerFists): void {
 }
 
 /** Moves `p` away from the officer by up to `m`, stopping short of walls. */
-function pushBack(world: World, p: { x: number; y: number; z: number }, o: Officer, m: number): void {
+export function pushBack(world: World, p: { x: number; y: number; z: number }, o: Officer, m: number): void {
   const dx = p.x - o.pos.x;
   const dz = p.z - o.pos.z;
   const l = Math.hypot(dx, dz) || 1;
