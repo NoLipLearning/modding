@@ -47,27 +47,26 @@
     {
       "id": "cuffed",
       "name": "Three for Three",
-      "text": "All three in cuffs. The clerk asks if you want the security footage. You say no. You have your own.",
-      "when": {
-        "cuffed": true,
-        "officerDown": false
-      }
+      "text": "Somebody is in cuffs. The clerk asks if you want the security footage. You say no. You have your own.",
+      "when": { "cuffed": true }
     },
     {
-      "id": "survived",
+      "id": "fled",
+      "name": "Out the Back",
+      "text": "He ran out behind the station with a bag of scratch-offs. None of them were winners.",
+      "when": { "fled": true }
+    },
+    {
+      "id": "dead",
       "name": "Shots Fired, Paperwork Filed",
-      "text": "You walked out of it. The paperwork will take longer than the shootout.",
-      "when": {
-        "officerDown": false
-      }
+      "text": "It ended the way shootouts end. The paperwork will take longer than the shootout did.",
+      "when": { "dead": true }
     },
     {
-      "id": "down",
+      "id": "standoff",
       "name": "Mandatory Leave",
-      "text": "You'll be on paid leave for a while. The department sends a fruit basket.",
-      "when": {
-        "officerDown": true
-      }
+      "text": "You walked out of the Quik Fuel. The department sends a fruit basket either way.",
+      "when": {}
     }
   ],
   "roles": {
