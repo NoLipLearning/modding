@@ -20,14 +20,28 @@ export const goreStyle = (): GoreStyle => style;
 /** How a round marks the body: the Dec 8 hole ideas (`?hole=tunnel`, `?hole=crater`, `?hole=chunk`). */
 /** 'pro' is the Dec 8 pick: small way in, blown-out way out, wounds that grow when hit again. */
 export type HoleStyle = 'now' | 'tunnel' | 'crater' | 'chunk' | 'pro';
+/** Versions of the pro look shown to Eric on Dec 8: `?hole=pro`, `promeaty`, `probleed`, `procomic`. */
+export type ProTune = { entry: number; ring: number; stain: number; comic: boolean };
+const TUNES: Record<string, ProTune> = {
+  pro: { entry: 1, ring: 1, stain: 1, comic: false },
+  promeaty: { entry: 1.7, ring: 1.3, stain: 1, comic: false },
+  probleed: { entry: 0.8, ring: 1, stain: 1.9, comic: false },
+  procomic: { entry: 1.2, ring: 1.7, stain: 0.6, comic: true },
+};
+let tune: ProTune = TUNES.pro!;
 const readHole = (): HoleStyle => {
   try {
     if (typeof location === 'undefined') return 'now';
-    const v = new URLSearchParams(location.search).get('hole');
-    return v === 'tunnel' || v === 'crater' || v === 'chunk' || v === 'pro' ? v : 'now';
+    const v = new URLSearchParams(location.search).get('hole') ?? '';
+    if (TUNES[v]) {
+      tune = TUNES[v];
+      return 'pro';
+    }
+    return v === 'tunnel' || v === 'crater' || v === 'chunk' ? v : 'now';
   } catch {
     return 'now';
   }
 };
 const hole = readHole();
 export const holeStyle = (): HoleStyle => hole;
+export const proTune = (): ProTune => tune;

@@ -10,7 +10,7 @@ import { createLensDrops } from './lensDrops';
 import { createAidScene, type AidSpot } from './aidScene';
 import { hash32 } from './sculpt/sdf';
 import { HEAD_EYE_Y } from './sculpt/anatomy';
-import { goreStyle, holeStyle } from './goreStyle';
+import { goreStyle, holeStyle, proTune } from './goreStyle';
 
 export type Gore = {
   reset(): void;
@@ -505,7 +505,7 @@ export function createGore(
                   : base;
             const rin =
               hs === 'pro'
-                ? Math.max(0.03, base * (0.45 + 0.28 * (stage - 1)))
+                ? Math.max(0.03, base * (0.45 + 0.28 * (stage - 1)) * proTune().entry)
                 : hs === 'crater'
                   ? rout * 0.8
                   : hs === 'chunk'
@@ -524,7 +524,7 @@ export function createGore(
                 driver.carve(spec.pivot, inP.clone().lerp(outP, k / steps), rt, hash32(seed, 50 + k), true);
               driver.carve(spec.pivot, hit.enter ?? entry, rt * 1.15, hash32(seed, 49), true);
             }
-            if (hs === 'crater' || (hs === 'pro' && stage > 1)) {
+            if (hs === 'crater' || (hs === 'pro' && (stage > 1 || proTune().entry > 1.5))) {
               // A deep dark core down the middle of it.
               driver.carve(
                 spec.pivot,

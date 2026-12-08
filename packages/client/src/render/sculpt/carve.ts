@@ -21,7 +21,7 @@ const CLOTH_SLOTS = new Set<number>([
   Slot.hat,
 ]);
 /** The untouched body under a carve: its distances and slots, and the bone that cannot be dug out. */
-import { holeStyle } from '../goreStyle';
+import { holeStyle, proTune } from '../goreStyle';
 export type Layers = {
   d0: Float32Array;
   slot0: Uint8Array;
@@ -100,8 +100,17 @@ export function carveGrid(
         } else if (holeStyle() === 'pro') {
           // A bright wet ring round the hole, then a darker soaked band: without blood on the cloth
           // round its edge a hole looks stuck on (the Left 4 Dead 2 wounds talk makes the same point).
-          if (carve < 0.04 && d < 0)
-            g.slot[n] = carve < 0.016 ? Slot.flesh : carve < 0.028 ? Slot.rim : Slot.rimDark;
+          const k = proTune().ring;
+          if (carve < 0.04 * k && d < 0)
+            g.slot[n] = proTune().comic
+              ? carve < 0.03 * k
+                ? Slot.flesh
+                : Slot.fleshDark
+              : carve < 0.016 * k
+                ? Slot.flesh
+                : carve < 0.028 * k
+                  ? Slot.rim
+                  : Slot.rimDark;
         } else if (carve < 0.025 && d < 0) g.slot[n] = carve < 0.012 ? Slot.rimDark : Slot.rim;
         if (-carve > d) g.d[n] = layers ? Math.min(-carve, layers.bone(x, y, z)) : -carve;
       }
@@ -135,7 +144,7 @@ export function soakColors(
     let w = 0;
     for (const s of soaks) {
       const age = Math.max(0, Math.min(1, (now - s.t0) / SOAK_SECONDS));
-      const wide = holeStyle() !== 'now' ? 1.6 : 1;
+      const wide = holeStyle() === 'pro' ? 1.6 * proTune().stain : holeStyle() !== 'now' ? 1.6 : 1;
       const reach = (SOAK_FROM + (SOAK_TO - SOAK_FROM) * age) * wide;
       // pro: the stain runs down the body as it spreads (below the wound counts as nearer).
       let dy = position[i * 3 + 1]! - s.y;
