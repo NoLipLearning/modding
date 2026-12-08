@@ -1,5 +1,5 @@
 import { runsAt, wrapAngle, type TimeOfDay } from '@ci/shared';
-import { newCar } from './vehicle';
+import { CAR_HALF, newCar } from './vehicle';
 import { pursuitYield } from './pursuit';
 import { DT, type Vehicle, type World } from './types';
 
@@ -206,7 +206,7 @@ export function updateTraffic(world: World): void {
     }
     for (const o of [...world.officers.filter((x) => x.alive && !x.seated), ...world.walkers]) {
       const rel = relative(car, o.pos);
-      if (rel.ahead > 0 && rel.ahead < 10 && Math.abs(rel.side) < 1.8)
+      if (rel.ahead > 0 && rel.ahead < 12 && Math.abs(rel.side) < CLEAR_SIDE + 0.6)
         cruise = Math.min(cruise, Math.max(0, (rel.ahead - 4) * 1.2));
     }
     const v = car.speed;
@@ -220,12 +220,79 @@ export function updateTraffic(world: World): void {
   }
 }
 
+/** Where `from` would be after `d` metres toward `to`. */
+function stepToward(from: XZ, to: XZ, d: number): XZ {
+  const dx = to.x - from.x;
+  const dz = to.z - from.z;
+  const l = Math.hypot(dx, dz) || 1;
+  return { x: from.x + (dx / l) * d, z: from.z + (dz / l) * d };
+}
+
+type XZ = { x: number; z: number };
+/** Half the car's width, plus room for a person's shoulders. */
+const CLEAR_SIDE = CAR_HALF.x + 0.6;
+
+/**
+ * Whether a moving car is about to reach someone at `pos`. In its path and close: 'dodge' (they are
+ * moved sideways out of the lane here, quick as a jump). Just beside its path: 'wait' (don't step
+ * in). Otherwise 'clear'. Cars on a pursuit rail can't brake for anyone, so walkers watch for them.
+ */
+function carComing(world: World, pos: XZ, move = true): 'dodge' | 'wait' | 'clear' {
+  let out: 'dodge' | 'wait' | 'clear' = 'clear';
+  for (const car of world.cars) {
+    const v = car.speed;
+    if (Math.abs(v) < 0.5) continue;
+    const rel = relative(car, pos);
+    const ahead = v > 0 ? rel.ahead : -rel.ahead;
+    // From the back bumper to where the car will be in about a second and a half.
+    const reach = CAR_HALF.z + 1.5 + Math.abs(v) * 1.5;
+    if (ahead < -CAR_HALF.z || ahead > reach) continue;
+    const side = Math.abs(rel.side);
+    if (side < CLEAR_SIDE) {
+      if (move) {
+        // Out of the lane, to whichever side is nearer.
+        const r = rightOf(car);
+        const push = Math.min(CLEAR_SIDE + 0.1 - side, 8 * DT);
+        // The nearer side first; if another car is there, the far side; if both, stand still.
+        const near = rel.side >= 0 ? 1 : -1;
+        for (const dir of [near, -near]) {
+          const to = { x: pos.x + r.x * push * dir, z: pos.z + r.z * push * dir };
+          if (insideCar(world, to, car)) continue;
+          pos.x = to.x;
+          pos.z = to.z;
+          break;
+        }
+      }
+      return 'dodge';
+    }
+    if (side < CLEAR_SIDE + 1.2) out = 'wait';
+  }
+  return out;
+}
+
+/** Whether `p` is inside (or within a shoulder's width of) any car but `skip`. */
+function insideCar(world: World, p: XZ, skip: Vehicle): boolean {
+  for (const c of world.cars) {
+    if (c === skip) continue;
+    const rel = relative(c, p);
+    if (Math.abs(rel.ahead) < CAR_HALF.z + 0.4 && Math.abs(rel.side) < CLEAR_SIDE) return true;
+  }
+  return false;
+}
+
 /** Walks every pedestrian along their loop. */
 export function updateWalkers(world: World): void {
   const walks = world.level.walks ?? [];
   const waits = world.level.waits ?? [];
   for (const [wi, w] of world.walkers.entries()) {
     if (w.down) continue;
+    // A car coming at them: jump out of its way, or wait at the kerb until it has passed.
+    const threat = carComing(world, w.pos);
+    if (threat === 'dodge') continue;
+    if (threat === 'wait' && !w.waitT) {
+      const p = walks.find((x) => x.id === w.walk)?.points[w.next];
+      if (p && carComing(world, stepToward(w.pos, p, 0.6), false) !== 'clear') continue;
+    }
     if (w.waitT) {
       // Waiting: stand still (the walk cycle stops) until the time is up.
       w.waitT = Math.max(0, w.waitT - DT);
