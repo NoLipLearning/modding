@@ -249,6 +249,30 @@ describe('carving', () => {
     }
     console.log('carve timings:', times.join(', '));
   });
+
+  it('thirty rounds into the same spot stay quick (the wound bores deeper each time)', () => {
+    const pivots: Record<string, THREE.Object3D> = {};
+    for (const n of SEGMENTS.map((s) => s.name)) pivots[n] = new THREE.Group();
+    const body = createSculptBody(look, pivots);
+    const at = new THREE.Vector3(0.07, 0.3, 0.14);
+    const dir = new THREE.Vector3(0, 0, -1);
+    let worst = 0;
+    let total = 0;
+    for (let shot = 0; shot < 30; shot++) {
+      const t0 = performance.now();
+      // What gore.ts does for one repeat hit at its busiest: way in, way out, up to 12 bores, a
+      // dark core, three rim bites and four exit bites, with one rebuild at the end.
+      const n = 2 + Math.min(12, shot) + 1 + 3 + 4;
+      for (let k = 0; k < n; k++)
+        body.carve('spine', at.clone().addScaledVector(dir, k * 0.012), 0.035, shot * 31 + k, k < n - 1);
+      const ms = performance.now() - t0;
+      if (shot > 0) worst = Math.max(worst, ms);
+      total += ms;
+    }
+    console.log(`30 rounds, same spot: worst ${worst.toFixed(1)} ms, mean ${(total / 30).toFixed(1)} ms`);
+    // One frame at 30 a second is 33 ms; this machine is far slower than a player's.
+    expect(worst).toBeLessThan(120);
+  });
 });
 
 describe('faces', () => {

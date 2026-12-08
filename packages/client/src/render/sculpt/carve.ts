@@ -136,6 +136,7 @@ export function soakColors(
   soaks: readonly Soak[],
   palette: Float32Array,
   now: number,
+  down: THREE.Vector3Like = { x: 0, y: -1, z: 0 },
 ): number {
   const dr = palette[Slot.rimDark * 3]!;
   const dg = palette[Slot.rimDark * 3 + 1]!;
@@ -148,10 +149,21 @@ export function soakColors(
       const age = Math.max(0, Math.min(1, (now - s.t0) / SOAK_SECONDS));
       const wide = holeStyle() === 'pro' ? 1.6 * proTune().stain : holeStyle() !== 'now' ? 1.6 : 1;
       const reach = (SOAK_FROM + (SOAK_TO - SOAK_FROM) * age) * wide;
-      // pro: the stain runs down the body as it spreads (below the wound counts as nearer).
-      let dy = position[i * 3 + 1]! - s.y;
-      if (holeStyle() === 'pro' && dy < 0) dy /= 1 + 1.8 * age;
-      const e = Math.hypot(position[i * 3]! - s.x, dy, position[i * 3 + 2]! - s.z);
+      // pro: the stain runs toward the ground as it spreads, whichever way the body is lying
+      // (`down` is the world's down in this part's own space; below the wound counts as nearer).
+      let vx = position[i * 3]! - s.x;
+      let vy = position[i * 3 + 1]! - s.y;
+      let vz = position[i * 3 + 2]! - s.z;
+      if (holeStyle() === 'pro') {
+        const along = vx * down.x + vy * down.y + vz * down.z;
+        if (along > 0) {
+          const cut = along * (1 - 1 / (1 + 1.8 * age));
+          vx -= down.x * cut;
+          vy -= down.y * cut;
+          vz -= down.z * cut;
+        }
+      }
+      const e = Math.hypot(vx, vy, vz);
       w = Math.max(w, 1 - e / reach);
       // A thin trickle that creeps down from the wound.
       if (holeStyle() === 'pro' && proTune().flat) {
