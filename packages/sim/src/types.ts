@@ -1,4 +1,5 @@
 import type { OfficerJump } from './jump';
+import type { Wildcard } from './driver/wildcards';
 import type { Fighter, HordeState } from './horde';
 import type { OfficerWound } from './officerWounds';
 import type { Story } from './dialogue/story';
@@ -280,6 +281,8 @@ export type DriverState =
 
 export type Driver = {
   /** Plan 13: his fists, once he squares up to the officer. */
+  /** Plan 13 wildcard: his next reach comes up with a gun. */
+  reachGun?: boolean;
   fist?: DriverFists;
   /** An extra suspect only: their caption and review name, flee point and whether they carry a weapon. */
   extra?: { label: string; unarmed: boolean; fleeTo?: string };
@@ -729,6 +732,8 @@ export type World = {
   twists: TwistId[];
   /** Twists that have already fired. */
   twistsFired: TwistId[];
+  /** Plan 13 step 6: this call's wildcard, if one rolled (see `driver/wildcards.ts`). */
+  wildcard?: Wildcard;
   proc: Procedure;
   doors: DoorState[];
   civilians: Civilian[];

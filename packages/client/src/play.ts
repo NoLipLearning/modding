@@ -26,6 +26,7 @@ import {
   type Shift,
   type Frame,
   type PlayerInput,
+  driverSkeleton,
   type Officer,
   type World,
   type Look,
@@ -271,7 +272,28 @@ export function createPlay(d: PlayDeps) {
     const looks = callLooks(w.incident, w.seed);
     d.views.setCivilians(w.incident.civilians, looks.civilians);
     d.views.setExtras(looks.extras);
-    d.views.setDriverLook(looks.driver);
+    // Plan 13 wildcard: the tough guy fights shirtless (the top in his own skin colour).
+    const tough = w.wildcard?.id === 'tough' && !w.incident.roles.driver.look;
+    d.views.setDriverLook(
+      tough ? { ...looks.driver, outfit: 'tee', top: looks.driver.skin, hat: undefined } : looks.driver,
+    );
+  }
+  /** Plan 13 wildcard: the backup gun shows as a bulge at his right ankle once the tell starts. */
+  const bulge = new THREE.Mesh(
+    new THREE.BoxGeometry(0.09, 0.13, 0.07),
+    new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: 0.8 }),
+  );
+  bulge.visible = false;
+  d.views.scene.add(bulge);
+  function showBulge(w: World): void {
+    const wc = w.wildcard;
+    bulge.visible = !!wc && wc.id === 'secondGun' && wc.tellAt >= 0 && wc.firedAt < 0 && !w.driver.ragdoll;
+    if (!bulge.visible) return;
+    const k = driverSkeleton(w);
+    const a = k.kneeR.p;
+    const f = k.footR.p;
+    bulge.position.set(a.x + (f.x - a.x) * 0.7, a.y + (f.y - a.y) * 0.7, a.z + (f.z - a.z) * 0.7);
+    bulge.rotation.y = w.driver.yaw;
   }
   function stepOnce(inp: PlayerInput): void {
     if (autopilot && !net) inp = autopilot.input(shift, shift ? shiftWorld(shift) : world!);
@@ -1052,6 +1074,7 @@ export function createPlay(d: PlayDeps) {
           startGesture('pickUp', w.t);
         gunSeen = gg.visible;
         chest.gesture(handsNow(w, own));
+        showBulge(w);
         // Both hands are on the patient: the weapon is out of sight until the dressing is on.
         if (gore.aiding()) chest.camOff(1, 0, 0);
         tasers.after(w, input.paused ? 0 : dt);

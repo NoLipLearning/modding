@@ -298,6 +298,8 @@ export type SimEvent =
   | E<'officerStagger'>
   /** Plan 13 step 4: a hop, a climb onto a ledge, a landing from a height. */
   | E<'jump'>
+  /** Plan 13 step 6: a wildcard's tell, its firing, or the officer countering it. */
+  | E<'wildcard', { id: 'fakeQuit' | 'secondGun' | 'tough'; phase: 'tell' | 'fire' | 'countered' }>
   | E<'mantle'>
   | E<'land', { hard: boolean }>
   /** Plan 13, horde arena: a fighter came on (`weapon` fist, knife or pistol). */
@@ -413,6 +415,7 @@ export const SIM_EVENT_TYPES = [
   'punch',
   'officerStagger',
   'jump',
+  'wildcard',
   'mantle',
   'land',
   'hordeSpawn',

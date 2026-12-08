@@ -22,6 +22,7 @@ import { applyPersonalityMood } from './driver/personality';
 import { newTemper, rollTemper } from './driver/temper';
 import { MOOD_START, updateMood } from './driver/mood';
 import { applyTwists, rollTwists, updateTwists } from './driver/twists';
+import { rollWildcard, updateWildcard } from './driver/wildcards';
 import { COMMANDS, issueCommand } from './commands';
 import type { CommandId } from '@ci/shared';
 import { updateCamOff, updateDispatch, updateMission } from './mission';
@@ -355,6 +356,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   }
   world.twists = rollTwists(world);
   applyTwists(world);
+  rollWildcard(world);
   world.civilians = createCivilians(world);
   const foe = incident.roles.driver.brawlWith;
   if (foe && world.civilians.some((c) => c.id === foe)) {
@@ -612,6 +614,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       updateMood(world);
       updateTwists(world);
       updateDriver(world, { fire: driverFire, stab: driverStab });
+      updateWildcard(world, DT);
       updateDialogue(world);
       updateStop(world);
       updateCivilians(world);

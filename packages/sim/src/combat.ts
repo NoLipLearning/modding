@@ -1,3 +1,4 @@
+import { shrugsTaser, wildDamage } from './driver/wildcards';
 import { hitZone, shaky, SHAKY_AIM, woundOfficer } from './officerWounds';
 import { noteWound } from './bleed';
 import { fireLongGun } from './beanbag';
@@ -93,7 +94,7 @@ export function damageDriver(
 ): void {
   const d = world.driver;
   // A pistol round unless the caller says otherwise (a shotgun pellet, scaled by distance).
-  const dmg = hit?.dmg ?? world.equipment.pistol.damage[zone];
+  const dmg = wildDamage(world, zone, hit?.dmg ?? world.equipment.pistol.damage[zone]);
   d.hp -= dmg;
   d.wounded = true;
   noteWound(d, zone, hit?.part, dmg);
@@ -379,6 +380,8 @@ function spray(world: World, eye: Vec3, fwd: Vec3): void {
 
 /** The current suspect takes a taser cycle: rigid, down, and dropping whatever he held. */
 function tase(world: World): void {
+  // Plan 13 wildcard: the tough guy can shrug off his first cycle.
+  if (shrugsTaser(world)) return;
   dropGun(world);
   world.driver.phoneOut = false;
   world.driver.tasedCount += 1;
