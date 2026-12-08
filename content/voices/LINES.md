@@ -4,7 +4,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 `packages/client/public/voice/mine/<who>/<file>.mp3` (or .wav), using the file name below. Then run
 `npm run voices -- --index`. Your recording replaces the AI voice for that line only.
 
-## dispatch (333)
+## dispatch (356)
 
 | File | Line |
 |---|---|
@@ -99,6 +99,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | unit-12-copy-he-ran-north-78fcbb | Unit 12, copy, he ran north out of the park. Mostly naked. Units will find him. Easily. |
 | unit-12-copy-he-ran-north-d4327e | Unit 12, copy, he ran north out of the park. We'll get units looking. His family has been told. |
 | unit-12-copy-he-ran-off-321bd5 | Unit 12, copy, he ran off behind the church with the cookies. Units are aware. Several units are hungry. |
+| unit-12-copy-he-ran-out-a82108 | Unit 12, copy, he ran out the back of the bar into the alley. Unit 14 will check the lot. |
 | unit-12-copy-he-ran-south-384a30 | Unit 12, copy, he ran south out of the alley. Units will keep an eye out for a guy in a headlamp. |
 | unit-12-copy-he-went-over-83c797 | Unit 12, copy, he went over the back fence with a lamp and a rug. Units are aware. |
 | unit-12-copy-suspect-fled-on-fb943c | Unit 12, copy, suspect fled on foot northbound. Units are setting up a perimeter. |
@@ -338,6 +339,28 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | unit-8-a-lawn-gnome-has-474d89 | Unit 8, a lawn gnome has been placed on the chief's lawn. A threat assessment is under way. |
 | unit-9-a-raccoon-has-stolen-85eccf | Unit 9, a raccoon has stolen a phone and is, quote, "posting." Retrieve the phone. Ignore the posts. |
 | unit-9-caller-says-someone-stole-2a34e1 | Unit 9, caller says someone stole his identity. He would like it returned, but only the good parts. |
+| update-on-12-alder-court-caller-2bf3e6 | Update on 12 Alder Court: caller has hung up. Caller has called back. Caller has hung up again. Proceed. |
+| update-on-12-alder-court-caller-3bb349 | Update on 12 Alder Court: caller says the situation is "escalating vibes-wise". We do not know what that means either. |
+| update-on-12-alder-court-caller-b56856 | Update on 12 Alder Court: caller would like to rate this call. We told her it is still going. |
+| update-on-12-alder-court-caller-cc86db | Update on 12 Alder Court: caller asks if this will be on the news. Please do not promise anything. |
+| update-on-elm-st-by-the-3762d1 | Update on Elm St by the Alibi Inn: a second caller now reports the first caller. Proceed with an open mind. |
+| update-on-elm-st-by-the-6f2a17 | Update on Elm St by the Alibi Inn: caller would like to rate this call. We told her it is still going. |
+| update-on-elm-st-by-the-98a62c | Update on Elm St by the Alibi Inn: caller says the subject is "being weird about it". That is all we have. |
+| update-on-elm-st-by-the-ce0861 | Update on Elm St by the Alibi Inn: caller asks if this will be on the news. Please do not promise anything. |
+| update-on-main-st-near-oak-093025 | Update on Main St near Oak St: caller says the situation is "escalating vibes-wise". We do not know what that means either. |
+| update-on-main-st-near-oak-2eab76 | Update on Main St near Oak St: caller has made coffee for the responding officer. Do not drink the coffee. |
+| update-on-main-st-near-oak-59ca95 | Update on Main St near Oak St: caller has asked for "the nice officer from last time". There was no last time. |
+| update-on-main-st-near-oak-ae28ed | Update on Main St near Oak St: caller has hung up. Caller has called back. Caller has hung up again. Proceed. |
+| update-on-pine-court-elm-heights-00ee13 | Update on Pine Court, Elm Heights: caller has offered to describe the subject. The description is "a guy". |
+| update-on-pine-court-elm-heights-24ad0a | Update on Pine Court, Elm Heights: caller now says it might be nothing. Caller has said this four times. It is never nothing. |
+| update-on-pine-court-elm-heights-2c0d5c | Update on Pine Court, Elm Heights: caller says the subject is "being weird about it". That is all we have. |
+| update-on-pine-court-elm-heights-7e355e | Update on Pine Court, Elm Heights: caller has gone inside to put on real pants. Expect a short delay in cooperation. |
+| update-on-pine-court-elm-heights-b110ff | Update on Pine Court, Elm Heights: a second caller now reports the first caller. Proceed with an open mind. |
+| update-on-pine-court-elm-heights-ee982e | Update on Pine Court, Elm Heights: caller is asking for your badge number in advance. For the complaint. Just in case. |
+| update-on-sunset-trailer-court-mill-170600 | Update on Sunset Trailer Court, Mill Rd: caller is now filming the scene and asks that you come in from the left. Better light. |
+| update-on-sunset-trailer-court-mill-1e79d1 | Update on Sunset Trailer Court, Mill Rd: caller has asked for "the nice officer from last time". There was no last time. |
+| update-on-sunset-trailer-court-mill-1f529d | Update on Sunset Trailer Court, Mill Rd: caller has made coffee for the responding officer. Do not drink the coffee. |
+| update-on-sunset-trailer-court-mill-d95477 | Update on Sunset Trailer Court, Mill Rd: caller says take your time, it has calmed down. Caller then screamed. Do not take your time. |
 | were-here-get-out-and-go-41a472 | We're here. Get out and go talk to them. T to talk, hold T for the list. I'll guard the car. |
 | when-it-is-handled-z-for-2fa3c1 | When it is handled, Z for Code 4. Then we watch the tape and see how bad it was. |
 | you-can-just-talk-to-people-bde24c | You can just talk to people, you know. T. Words. You have them. |
@@ -934,6 +957,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | fine-im-calm-the-pump-is-13cd4e | Fine. I'm calm. The pump is not. |
 | fine-im-cold-anyway-and-im-9a9bff | Fine. I'm cold anyway. And I'm out of tea. |
 | fine-im-done-driving-forever-maybe-3d1aff | Fine. I'm done driving. Forever, maybe. |
+| fine-im-shitting-down-0011c2 | Fine. I'm shitting down. |
 | fine-im-sitting-down-d93c53 | Fine. I'm sitting down. |
 | fine-im-tired-anyway-13bacd | Fine. I'm tired anyway. |
 | fine-it-came-from-a-garage-edeb17 | Fine. It came from a garage on Elm. I'll show you which one. |
@@ -1095,7 +1119,6 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | hold-on-my-other-flip-flop-117a3e | Hold on, my other flip-flop! |
 | hold-on-my-phone-1923b7 | Hold on, my phone! |
 | hold-on-my-phone-fell-713832 | Hold on, my phone fell! |
-| hold-on-my-phone-fell-hic-14d6f1 | Hold on, my phone fell… *hic*! |
 | hold-on-my-phone-i-gotta-f7d142 | Hold on, my phone. I gotta call a cab. A horse cab. |
 | hold-on-my-phone-i-need-a61dac | Hold on, my phone. I need to tell the director I'm alive. |
 | hold-on-my-phones-in-my-5f8fff | Hold on, my phone's in my sock. |
@@ -1290,7 +1313,6 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | i-was-never-here-youre-thinking-6242d6 | I was never here. You're thinking of a different me. |
 | i-was-on-camera-before-cameras-78fec1 | I was on camera before cameras were cameras. |
 | i-was-parked-here-legally-in-64080e | I was parked here legally. In spirit. |
-| i-wash-in-the-middle-of-755b49 | I wash in the middle of the bridge! |
 | i-wasnt-asleep-i-was-in-bc5845 | I wasn't asleep. I was in a deep meditation. Parked. |
 | i-wasnt-asleep-i-was-thinking-fcbc99 | I wasn't asleep. I was thinking. |
 | i-wasnt-done-bud-293131 | I wasn't done, bud. |
@@ -1781,6 +1803,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | my-therapist-said-to-express-myself-e09eb7 | My therapist said to express myself. I expressed. |
 | my-wallet-man-my-wallet-947c7a | My wallet, man, my wallet! |
 | my-wallets-in-here-somewhere-in-3c02ed | My wallet's in here. Somewhere. In a pocket. |
+| my-walletsh-in-here-shomewhere-in-c96e98 | My wallet'sh in here. Shomewhere. In a pocket. |
 | my-wife-said-dont-come-back-b442bc | My wife said don't come back without a fish. So I haven't. |
 | nah-im-good-right-here-e6c77e | Nah. I'm good right here. |
 | nah-man-i-aint-doing-this-0ee599 | Nah, man! I ain't doing this! |
@@ -2372,6 +2395,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | this-isnt-about-the-hedge-its-3ca2dd | This isn't about the hedge. It's about the hedge. |
 | this-lobby-is-a-public-space-4094a1 | This lobby is a public space and I am publicly upset! |
 | thish-ish-a-closed-shet-the-f7898c | thish ish a closed shet! The tape shaysh sho! |
+| thish-ish-a-private-performance-08a590 | thish ish a private performance! |
 | thish-ish-a-very-comfortable-spot-eff0c1 | thish ish a very comfortable spot… *hic*. |
 | those-arent-my-gnomes-theyre-rescue-4ddbd2 | Those aren't my gnomes! They're... rescue gnomes! |
 | those-cars-were-following-me-i-d4d7d6 | Those cars were following me! I panicked! |
@@ -2573,7 +2597,6 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | yeah-im-calm-f844ab | Yeah, I'm calm. |
 | yeah-im-filming-this-say-hi-69b1b0 | Yeah, I'm filming this. Say hi. |
 | yeah-im-with-you-f01831 | Yeah. I'm with you. |
-| yeah-okay-hic-im-done-fighting-7a7fa2 | Yeah, okay… *hic*. I'm done fighting. |
 | yeah-okay-im-done-fighting-b5c2b1 | Yeah, okay. I'm done fighting. |
 | yeah-okay-its-in-my-wallet-4bb094 | Yeah, okay. It's in my wallet. |
 | yeah-record-it-alibi-inn-one-eb4ab2 | Yeah, record it. Alibi Inn, one star, police in the bathroom. |
@@ -2721,7 +2744,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | youve-got-it-wrong-25fc6c | You've got it wrong! |
 | youve-got-it-wrong-hic-f573af | You've got it wrong… *hic*! |
 
-## civilian (427)
+## civilian (472)
 
 | File | Line |
 |---|---|
@@ -2751,6 +2774,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | beep-beep-okay-that-was-me-3d780b | Beep. Beep. Okay, that was me. Sorry. |
 | best-night-at-the-anchor-ever-deaa29 | Best night at the Anchor ever. |
 | best-night-ive-had-in-years-22247e | Best night I've had in years, honestly. |
+| bro-is-it-leg-day-for-2b9e08 | Bro, is it leg day for the suspect? Because he ran. |
 | can-i-count-on-your-vote-ac6e93 | Can I count on your vote? Your bodycam's vote? |
 | can-i-get-a-photo-with-64ede2 | Can I get a photo with you? Arrest pose? No? |
 | can-i-still-use-my-coupon-6025cb | Can I still use my coupon? |
@@ -2765,8 +2789,10 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | can-you-just-make-him-leave-c02f87 | Can you just make him leave for tonight? |
 | cash-or-card-asking-for-the-529399 | Cash or card? Asking for the pizza. |
 | chat-he-is-walking-toward-him-c6b4dd | Chat, he is walking toward him. Slowly. Very slowly. Subscribe. |
+| chat-says-you-should-tase-the-98ccaa | Chat says you should tase the guy. Chat is not a lawyer. |
 | corporate-says-the-pump-is-within-96001f | Corporate says the pump is 'within tolerance'. I don't know what that means. |
 | could-you-repeat-that-but-slower-3bc33c | Could you repeat that, but slower, and with more mystery? |
+| diamond-hands-officer-dont-cuff-the-79012c | Diamond hands, officer. Don't cuff the diamond hands. |
 | did-you-see-that-726c33 | Did you see that?! |
 | do-i-get-my-napkins-back-28d362 | Do I get my napkins back? |
 | do-i-still-get-a-tip-cc41d9 | Do I still get a tip if he's arrested? |
@@ -2774,9 +2800,11 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | do-you-know-a-big-daddy-cc14ca | Do you know a 'Big Daddy'? Not you. Okay, maybe you. |
 | do-you-know-any-good-lawyers-27b39d | Do you know any good lawyers? Asking for a friend. The friend is me. |
 | do-you-know-what-pink-does-9f4888 | Do you know what pink does to property values? |
+| do-your-own-research-i-did-6ad449 | Do your own research. I did. It took nine minutes. |
 | dont-mind-me-its-beeping-near-85f60f | Don't mind me. It's beeping near you. Probably your badge. |
 | dont-say-anything-unless-its-flattering-ed0f6f | Don't say anything. Unless it's flattering. |
 | dont-shoot-dont-shoot-f1c391 | Don't shoot! Don't shoot! |
+| dont-worry-about-the-bodycam-it-7b4520 | Don't worry about the bodycam. It fell off. It always falls off. |
 | dont-you-take-that-tone-with-50e106 | Don't you take that tone with me. Either of you. |
 | doug-pemberton-city-council-doug-support-868dc7 | Doug Pemberton, city council. Doug supports police. Doug supports whatever you support. |
 | eastbound-on-5th-st-313462 | Eastbound on 5th St. |
@@ -2885,6 +2913,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | hes-the-lead-hes-also-the-4c3b08 | He's the lead. He's also the caterer. |
 | hes-usually-great-at-apologies-terrible-27f1e2 | He's usually great at apologies. Terrible at timing. |
 | hes-very-polite-he-apologizes-to-dcacde | He's very polite. He apologizes to each car. |
+| hey-besties-were-live-at-a-a9235f | Hey besties, we're live at a crime! Drop a siren in the chat! |
 | his-wife-called-she-says-she-f68141 | His wife called. She says she meant it as a joke. The fish thing. |
 | hold-on-hold-on-45d0fb | Hold on, hold on! |
 | honestly-its-mine-im-joking-unless-4a6fb2 | Honestly? It's mine. I'm joking. Unless? |
@@ -2895,16 +2924,20 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | i-am-three-weeks-from-retirement-6be0a8 | I am three weeks from retirement. Please, just go home. |
 | i-banged-on-the-wall-he-1e9868 | I banged on the wall. He thanked me for the beat. |
 | i-bought-six-theyre-delicious-is-949527 | I bought six. They're delicious. Is that a crime? |
+| i-brought-a-cake-its-for-2679da | I brought a cake. It's for your three weeks off. |
 | i-called-hes-been-officiating-for-489131 | I called. He's been 'officiating' for an hour. |
 | i-came-for-one-drink-on-1fb6e9 | I came for one drink on Thursday. |
 | i-came-for-the-rent-im-b908b8 | I came for the rent. I'm leaving with a headache. |
 | i-cant-be-here-972a20 | I can't be here. |
 | i-did-not-raise-you-to-ae5974 | I did not raise you to yell at plates. Stand up straight. |
 | i-didnt-do-anything-f14c02 | I didn't do anything. |
+| i-didnt-see-anything-i-also-92779b | I didn't see anything. I also don't see a lot, generally. |
 | i-didnt-touch-him-first-ce633e | I didn't touch him first! |
 | i-do-not-consent-to-this-4e31c0 | I do not consent to this sidewalk. |
 | i-dont-ask-what-happens-in-43049a | I don't ask what happens in the rooms. I'm asking now. |
 | i-dont-even-know-whose-apartment-18357e | I don't even know whose apartment this is. |
+| i-dont-fight-i-just-stand-35bfee | I don't fight. I just stand near fights. Looking big. |
+| i-dont-want-a-supervisor-i-389622 | I don't want a supervisor. I want a manager. There's a difference. |
 | i-drove-forty-minutes-for-this-536e61 | I drove forty minutes for this. In slippers. |
 | i-gave-him-a-form-he-fab8b8 | I gave him a form. He asked for a bigger form. |
 | i-had-money-on-the-little-b45c5d | I had money on the little guy. |
@@ -2917,10 +2950,12 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | i-just-want-to-go-home-ce0717 | I just want to go home! |
 | i-just-wanted-a-quiet-breakfast-081725 | I just wanted a quiet breakfast. He's been narrating it. |
 | i-just-work-the-gate-i-1546bc | I just work the gate. I don't ask what people store. |
+| i-knew-it-i-knew-it-34fa96 | I knew it. I knew it the day they bought that boat. |
 | i-knocked-he-offered-me-a-4a5dce | I knocked. He offered me a wristband. |
 | i-live-back-here-not-in-cb56e0 | I live back here. Not in a house. Just back here. |
 | i-live-here-im-not-leaving-ea66c2 | I live here! I'm not leaving! |
 | i-locked-the-bottles-he-found-fb0438 | I locked the bottles. He found the bottles. |
+| i-lost-my-house-keys-and-7bb0ab | I lost my house keys and my seed phrase. Same night. Big night. |
 | i-made-a-new-sign-he-b18d7b | I made a new sign. He read that one out loud too. |
 | i-made-those-crullers-he-called-e05b44 | I made those crullers. He called them 'adequate'. |
 | i-make-eleven-dollars-an-hour-a2f07d | I make eleven dollars an hour for this. |
@@ -2942,6 +2977,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | i-want-him-arrested-under-the-340b37 | I want him arrested. Under the bylaws. Section nine. |
 | i-want-my-forty-dollars-of-7ff59b | I want my forty dollars of stuff. He IS the stuff. |
 | i-want-that-on-the-record-371d4e | I want that on the record: the song has a key. |
+| i-was-here-first-whatever-this-0d747b | I was here first. Whatever this is, I'm next. |
 | i-was-in-the-bathroom-doing-1a7b85 | I was in the bathroom doing the sound. The tub has great acoustics. |
 | i-was-next-in-line-now-ce9bf8 | I was next in line. Now I'm a witness. Great. |
 | id-call-the-police-but-you-34acc0 | I'd call the police but... you are the police. |
@@ -2949,11 +2985,13 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | id-let-him-have-them-but-11cc62 | I'd let him have them, but my manager counts. |
 | id-like-it-noted-the-walls-d2aee4 | I'd like it noted the walls are paper. Cheap paper. |
 | id-like-it-on-the-record-5a03eb | I'd like it on the record that I object. To most of this. |
+| id-like-to-speak-to-whoever-6b948b | I'd like to speak to whoever is in charge of the police. |
 | if-elected-ill-make-sure-this-093db1 | If elected, I'll make sure this never happens. Whatever this is. |
 | if-im-late-i-get-a-2dd623 | If I'm late, I get a sad face. A real one, from my manager. |
 | if-you-find-a-red-bike-c44d5f | If you find a red bike, it's mine. Unless he's returning that too. |
 | ill-be-filing-a-grievance-about-741c10 | I'll be filing a grievance about your grievance. |
 | ill-give-him-the-dollar-eighty-e4b1d2 | I'll give him the dollar eighty-three. Out of my own pocket. Please. |
+| ill-need-that-shooting-in-writing-e4455d | I'll need that shooting in writing, thirty days before it happens. |
 | im-allowed-to-film-this-is-03d8f3 | I'm allowed to film. This is my right. |
 | im-behind-glass-for-a-reason-a929cd | I'm behind glass for a reason, officer. This is the reason. |
 | im-coming-dont-shoot-a4ca80 | I'm coming, don't shoot. |
@@ -2969,10 +3007,12 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | im-licensed-somewhere-in-an-adjacent-0893b5 | I'm licensed. Somewhere. In an adjacent field. |
 | im-looking-for-my-wedding-ring-3280b2 | I'm looking for my wedding ring. Different marriage. |
 | im-nineteen-i-just-work-here-c805f8 | I'm nineteen. I just work here. |
+| im-not-a-cop-im-something-562602 | I'm not a cop. I'm something worse. I'm volunteer leadership. |
 | im-not-a-counsellor-im-a-a30880 | I'm not a counsellor. I'm a harbor master. I've counselled him twice. |
 | im-not-a-hostage-im-a-9d2153 | I'm not a hostage. I'm a co-star. I am being paid in nachos. |
 | im-not-a-reporter-im-a-e39003 | I'm not a reporter. I'm a storyteller. With ads. |
 | im-not-against-fun-im-against-9a982d | I'm not against fun. I'm against this specifically. |
+| im-not-broke-im-early-theres-f1d9d7 | I'm not broke, I'm early. There's a difference, legally. |
 | im-not-even-in-this-fight-875f46 | I'm not even in this fight and I'm winning it. |
 | im-not-going-anywhere-3d099d | I'm not going anywhere. |
 | im-not-hurt-im-mostly-hurt-e86571 | I'm not hurt. I'm mostly hurt in the ears. |
@@ -2981,6 +3021,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | im-not-nosy-i-have-excellent-32e333 | I'm not nosy. I have excellent hearing and no hobbies. |
 | im-not-paid-enough-to-chase-e72b7c | I'm not paid enough to chase a man holding a lime. |
 | im-not-saying-anything-im-just-7d7408 | I'm not saying anything. I'm just standing here with a baguette. |
+| im-not-saying-its-aliens-im-aac0a5 | I'm not saying it's aliens. I'm saying Paid Leave PD has a lot of paid leave. |
 | im-not-standing-here-im-traveling-928c2c | I'm not standing here, I'm traveling. Very slowly. |
 | im-okay-im-okay-c6bcd6 | I'm okay. I'm okay. |
 | im-on-his-side-dont-tell-0105a5 | I'm on his side. Don't tell anyone. |
@@ -2998,16 +3039,20 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | im-the-one-who-called-third-c5f5f4 | I'm the one who called. Third time this year. |
 | im-tough-on-crime-im-also-9ae03e | I'm tough on crime. I'm also soft on crime. Depends on the room. |
 | in-my-country-the-police-also-db5566 | In my country, the police also do this. Similar, but with hats. |
+| is-anyone-gonna-eat-that-donut-ca8992 | Is anyone gonna eat that donut? I'm asking for a witness. |
 | is-he-going-to-be-okay-dec4f4 | Is he going to be okay? |
 | is-he-going-to-be-okay-df33ed | Is he going to be okay? He's got my charger. |
 | is-he-gone-is-he-gone-ec78c0 | Is he gone? Is he gone? |
 | is-he-gonna-do-it-again-8b9ffb | Is he gonna do it again? |
 | is-he-gonna-hurt-somebody-8b3e17 | Is he gonna hurt somebody? |
 | is-he-okay-is-the-footage-f8a8c7 | Is he okay? Is the footage okay? In that order. |
+| is-it-drugs-please-say-its-71554d | Is it drugs? Please say it's drugs. I've told everyone it's drugs. |
 | is-it-legally-binding-asking-for-7bc287 | Is it legally binding? Asking for my wife. New wife. |
 | is-it-okay-if-i-tag-e9f415 | Is it okay if I tag you? I'll tag you. |
 | is-that-a-fog-machine-is-cce6e4 | Is that a fog machine? Is that in the lease? It is not in the lease. |
+| is-that-a-lawn-flamingo-never-413482 | Is that a lawn flamingo? Never mind. Carry on. No, wait. Citation. |
 | is-the-buy-one-get-one-e50dc3 | Is the buy-one-get-one still on? Asking for me. |
+| is-the-jail-far-im-trying-56b953 | Is the jail far? I'm trying to hit my steps. |
 | is-the-leaf-blower-ahead-of-eaa661 | Is the leaf blower ahead of me in the queue? |
 | is-this-220-main-ive-got-10ebed | Is this 220 Main? I've got a pad thai for 'Big Daddy'. |
 | is-this-a-bad-time-do-37481e | Is this a bad time? Do I still get a tip? |
@@ -3029,6 +3074,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | ive-been-selling-here-eight-years-1ee582 | I've been selling here eight years and I've never been so insulted. |
 | ive-been-waiting-to-report-my-02141b | I've been waiting to report my bike. He's been posting a leaf blower. |
 | ive-been-watching-him-for-twenty-c56326 | I've been watching him for twenty minutes from my window. |
+| ive-been-watching-this-house-through-7fa365 | I've been watching this house through a gap in my blinds since 2019. |
 | ive-got-a-pizza-for-a-cb1d28 | I've got a pizza for a 'Donut Bandit'? Is that him? |
 | ive-got-it-all-on-the-541851 | I've got it all on the camera behind the bar. |
 | ive-got-it-all-on-video-69d499 | I've got it all on video! |
@@ -3040,6 +3086,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | ive-seen-him-in-here-before-b7eb6b | I've seen him in here before. |
 | ive-slid-eleven-notes-under-the-06b4e6 | I've slid eleven notes under the door. He slid back a breakfast order. |
 | ive-started-hearing-it-when-it-a97feb | I've started hearing it when it stops. |
+| ive-written-a-review-of-this-c864b6 | I've written a review of this crime. Two stars. The second one is for you. |
 | just-get-my-stuff-back-please-1a7ed3 | Just get my stuff back, please. |
 | large-pepperoni-extra-cheese-somebody-or-db581e | Large pepperoni, extra cheese? Somebody ordered a large pepperoni? |
 | last-month-it-was-a-hot-520970 | Last month it was a hot dog. A single hot dog. |
@@ -3050,14 +3097,20 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | my-fish-has-started-swimming-in-8acfa2 | My fish has started swimming in time with the bass. |
 | my-moneys-on-the-tongs-12609f | My money's on the tongs. |
 | my-name-is-spelled-in-all-37982b | My name is spelled in all capitals. Legally that's a different me. |
+| my-son-in-law-is-a-0ba9d5 | My son-in-law is a deputy. In a different state. He'll hear about this. |
+| need-a-hand-i-can-hold-b659e6 | Need a hand? I can hold him. I need the grip work anyway. |
 | nine-years-hes-been-in-every-9f34f5 | Nine years. He's been in every week for nine years. Same pump. |
 | no-i-want-to-see-what-a89135 | No. I want to see what happens. |
 | no-no-no-no-5fca7c | No no no no! |
 | nobody-crosses-delphine-not-since-the-474493 | Nobody crosses Delphine. Not since the scone incident. |
 | nobody-touch-the-karaoke-machine-its-2c5076 | Nobody touch the karaoke machine. It's not ours and it's still plugged into our mains. |
 | nobody-touch-the-thermostat-nobody-7a8fd5 | Nobody touch the thermostat. Nobody. |
+| officer-before-you-say-anything-youre-86ddc6 | Officer, before you say anything, you're on paid leave. Preemptively. |
+| officer-can-you-say-like-and-83c438 | Officer, can you say 'like and subscribe' but, like, sternly? |
 | officer-hes-a-good-boy-he-30017d | Officer, he's a good boy. He just makes bad choices. Constantly. |
 | officer-id-like-it-noted-the-433824 | Officer, I'd like it noted the walls are load-bearing. Not bass-bearing. |
+| officer-quick-question-do-you-accept-338e30 | Officer, quick question. Do you accept payment in Bonk? |
+| officer-your-lights-are-so-pretty-57c057 | Officer, your lights are so pretty. Can you leave them on? |
 | oh-god-oh-god-502e72 | Oh God, oh God. |
 | oh-my-god-08795a | Oh my God! |
 | oh-my-god-his-face-6a495f | Oh my God, his face! |
@@ -3079,6 +3132,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | please-my-shift-ends-at-four-3bcceb | Please. My shift ends at four. His doesn't. |
 | please-take-him-somewhere-that-isnt-bf5af4 | Please take him somewhere that isn't here. |
 | raisins-in-my-brownies-everyone-knows-b99922 | Raisins! In my brownies! Everyone knows I don't do raisins! |
+| remember-you-didnt-shoot-anyone-your-b72ffe | Remember, you didn't shoot anyone. Your gun discharged. Emotionally. |
 | room-2-checked-in-monday-checked-644335 | Room 2. Checked in Monday. Checked out never. |
 | round-two-somebody-say-round-two-db4005 | Round two? Somebody say round two. |
 | seven-stop-braking-you-are-in-6914f2 | Seven, stop braking, you are in my way. |
@@ -3091,6 +3145,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | smash-that-like-button-not-near-147ba6 | Smash that like button. Not near the officer. |
 | somebody-get-that-guy-an-ambulance-2f05ac | Somebody get that guy an ambulance! |
 | sponsored-by-a-mattress-the-officer-3615d3 | Sponsored by a mattress. The officer is not sponsored. Yet. |
+| take-your-time-dude-ive-got-e05d61 | Take your time, dude. I've got nowhere to be. Ever. |
 | technically-hes-not-allowed-to-live-1f3bb5 | Technically he's not allowed to live there. Technically I'm not allowed to sleep at the desk. |
 | ten-seconds-he-is-not-slowing-438686 | Ten seconds. He is not slowing down. |
 | that-hedge-was-in-a-magazine-3bbb01 | That hedge was in a magazine. A local one. Still. |
@@ -3098,10 +3153,12 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | thats-him-again-every-night-this-899904 | That's him again. Every night this week. |
 | thats-him-in-the-grey-hoodie-5cfca5 | That's him, in the grey hoodie! |
 | thats-him-the-headlamp-guy-839606 | That's him! The headlamp guy! |
+| thats-not-a-fire-hydrant-thats-8d9804 | That's not a fire hydrant. That's a listening device for dogs. |
 | the-app-said-this-was-the-ef282b | The app said this was the address. The app lies a lot. |
 | the-app-says-im-already-here-bd4ef2 | The app says I'm already here. The app is wrong a lot. |
 | the-chicken-is-separate-the-chicken-e906ce | The chicken is separate. The chicken is just theft. |
 | the-dogs-been-watching-the-brisket-5e56fa | The dog's been watching the brisket all day. The dog has a claim too. |
+| the-donut-shop-and-the-police-7c1ade | The donut shop and the police station share a parking lot. Coincidence? |
 | the-doors-open-i-used-my-8931b8 | The door's open, I used my key. The bathroom's another story. |
 | the-ducks-seem-into-it-honestly-317f21 | The ducks seem into it, honestly. |
 | the-front-doors-locked-the-side-018eb0 | The front door's locked, the side door might be open. |
@@ -3122,18 +3179,22 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | theyre-good-men-theyre-both-just-b3242e | They're good men. They're both just very hungry. |
 | theyre-playing-the-same-song-its-585a51 | They're playing the same song. It's the union anthem. There's a union anthem. |
 | third-fight-this-month-im-ordering-6ee16d | Third fight this month. I'm ordering a bigger mop. |
+| this-arrest-would-make-an-amazing-343a14 | This arrest would make an amazing NFT. Can I mint your face? |
 | this-is-a-beige-neighborhood-it-7310ba | This is a beige neighborhood. It says so in the welcome packet. |
 | this-is-going-on-my-story-0cd1cd | This is going on my story. |
 | this-is-going-to-be-a-a8c73c | This is going to be a six-part series. You're in part four. |
 | this-is-my-home-too-5fd391 | This is my home too! |
 | this-is-the-best-spot-in-0081c2 | This is the best spot in town. Lot of dropped keys around police. |
 | this-is-the-fourth-complaint-im-5aca63 | This is the fourth complaint. I'm on first-name terms with dispatch. |
+| this-lighting-is-giving-bodycam-i-9a8f10 | This lighting is giving bodycam. I love that for us. |
 | this-ones-about-you-im-staying-dc657f | This one's about you. I'm staying behind the glass. |
+| this-tape-is-yellow-our-approved-914ecd | This tape is yellow. Our approved palette is 'Eggshell' and 'Quiet Eggshell'. |
 | three-888603 | Three! |
 | three-days-hes-been-out-there-8086ae | Three days he's been out there. I've been bringing him tea. |
 | three-hours-one-song-i-know-5ab5ae | Three hours. One song. I know the harmony now. I didn't want to. |
 | twenty-minutes-hes-tried-every-angle-70a63b | Twenty minutes. He's tried every angle. He's tried angles I didn't know about. |
 | two-hours-the-same-song-i-d93bc4 | Two hours. The same song. I know every word now. Against my will. |
+| use-code-copcore-for-ten-percent-876a71 | Use code COPCORE for ten percent off nothing. I'm still waiting on the sponsor. |
 | vehicle-has-stopped-a-house-by-971b67 | Vehicle has stopped. a house by the park stopped it. |
 | vehicle-has-stopped-a-house-on-c82346 | Vehicle has stopped. a house on Main St stopped it. |
 | we-dont-ask-questions-here-but-ff89ac | We don't ask questions here. But I'm asking this one. |
@@ -3144,14 +3205,21 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | were-live-say-hi-to-the-3a011f | We're LIVE. Say hi to the officer. He is not saying hi. |
 | were-the-alibi-inn-weve-seen-4aa873 | We're the Alibi Inn. We've seen everything. We haven't seen this. |
 | what-are-you-doing-a87067 | What are you doing?! |
+| what-did-he-do-you-can-6b8e07 | What did he do? You can tell me. I'm basically a detective. |
 | what-im-not-the-one-you-cabfe3 | What? I'm not the one you want! |
+| whatever-happens-next-the-department-fou-b7c658 | Whatever happens next, the department found nothing wrong. We checked in advance. |
 | whats-going-on-who-called-you-beb9da | What's going on? Who called you? |
 | which-way-to-the-waterfront-there-1dc162 | Which way to the waterfront? There is a waterfront? No? |
 | who-left-this-plate-on-the-759599 | Who left this plate on the floor? Whoever it is, you're grounded. |
+| whoa-is-this-a-crime-or-5dc8cb | Whoa. Is this a crime? Or are we all just... doing crime, together, man? |
 | why-what-did-i-do-6ee319 | Why? What did I do? |
+| write-down-that-im-not-surprised-e078bf | Write down that I'm not surprised. Underline it. |
 | you-cant-just-come-in-here-202d84 | You can't just come in here! |
 | you-cant-make-me-leave-2e95d0 | You can't make me leave. |
+| you-know-who-else-had-a-48fea7 | You know who else had a bodycam? Birds. Think about it. |
+| you-should-try-creatine-officer-for-b59a77 | You should try creatine, officer. For the paperwork. |
 | you-want-a-sandwich-its-mostly-dd5545 | You want a sandwich? It's mostly wrapper. |
+| your-cruiser-has-been-parked-here-8d061d | Your cruiser has been parked here four minutes. That's a violation of bylaw nine. |
 
 ## narrator (59)
 
@@ -3217,7 +3285,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | this-is-kpld-the-station-that-8cd69c | This is KPLD, the station that is legally required to be on in this vehicle. |
 | two-for-one-wings-until-close-6b02d7 | Two-for-one wings until close, and our bartender saw nothing. The Alibi Inn. |
 
-## medic (14)
+## medic (15)
 
 | File | Line |
 |---|---|
@@ -3229,6 +3297,7 @@ Every line the game can say, by who says it. To use your own voice for a line, r
 | medic-7-coming-through-who-are-824aaa | Medic 7, coming through. Who are we here for? |
 | medic-7-where-is-our-patient-9ebcac | Medic 7. Where is our patient? |
 | no-pulse-hes-gone-well-leave-848c2f | No pulse. He's gone. We'll leave him for the coroner. |
+| nose-is-broken-but-youll-live-07fc0b | Nose is broken, but you'll live. Ice and a lawyer, my friend. |
 | officer-theres-nothing-wrong-with-this-f1a657 | Officer, there's nothing wrong with this guy. Next time call him a cab. |
 | okay-hes-breathing-pulse-is-weak-264cac | Okay, he's breathing. Pulse is weak. Let's get him on the cot. |
 | okay-we-are-coming-in-8c8d31 | Okay, we are coming in. |

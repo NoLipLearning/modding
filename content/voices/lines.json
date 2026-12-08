@@ -131,6 +131,11 @@
  },
  {
   "voice": "civilian",
+  "key": "bro-is-it-leg-day-for-2b9e08",
+  "text": "Bro, is it leg day for the suspect? Because he ran."
+ },
+ {
+  "voice": "civilian",
   "key": "can-i-count-on-your-vote-ac6e93",
   "text": "Can I count on your vote? Your bodycam's vote?"
  },
@@ -201,6 +206,11 @@
  },
  {
   "voice": "civilian",
+  "key": "chat-says-you-should-tase-the-98ccaa",
+  "text": "Chat says you should tase the guy. Chat is not a lawyer."
+ },
+ {
+  "voice": "civilian",
   "key": "corporate-says-the-pump-is-within-96001f",
   "text": "Corporate says the pump is 'within tolerance'. I don't know what that means."
  },
@@ -208,6 +218,11 @@
   "voice": "civilian",
   "key": "could-you-repeat-that-but-slower-3bc33c",
   "text": "Could you repeat that, but slower, and with more mystery?"
+ },
+ {
+  "voice": "civilian",
+  "key": "diamond-hands-officer-dont-cuff-the-79012c",
+  "text": "Diamond hands, officer. Don't cuff the diamond hands."
  },
  {
   "voice": "civilian",
@@ -246,6 +261,11 @@
  },
  {
   "voice": "civilian",
+  "key": "do-your-own-research-i-did-6ad449",
+  "text": "Do your own research. I did. It took nine minutes."
+ },
+ {
+  "voice": "civilian",
   "key": "dont-mind-me-its-beeping-near-85f60f",
   "text": "Don't mind me. It's beeping near you. Probably your badge."
  },
@@ -258,6 +278,11 @@
   "voice": "civilian",
   "key": "dont-shoot-dont-shoot-f1c391",
   "text": "Don't shoot! Don't shoot!"
+ },
+ {
+  "voice": "civilian",
+  "key": "dont-worry-about-the-bodycam-it-7b4520",
+  "text": "Don't worry about the bodycam. It fell off. It always falls off."
  },
  {
   "voice": "civilian",
@@ -801,6 +826,11 @@
  },
  {
   "voice": "civilian",
+  "key": "hey-besties-were-live-at-a-a9235f",
+  "text": "Hey besties, we're live at a crime! Drop a siren in the chat!"
+ },
+ {
+  "voice": "civilian",
   "key": "his-wife-called-she-says-she-f68141",
   "text": "His wife called. She says she meant it as a joke. The fish thing."
  },
@@ -851,6 +881,11 @@
  },
  {
   "voice": "civilian",
+  "key": "i-brought-a-cake-its-for-2679da",
+  "text": "I brought a cake. It's for your three weeks off."
+ },
+ {
+  "voice": "civilian",
   "key": "i-called-hes-been-officiating-for-489131",
   "text": "I called. He's been 'officiating' for an hour."
  },
@@ -881,6 +916,11 @@
  },
  {
   "voice": "civilian",
+  "key": "i-didnt-see-anything-i-also-92779b",
+  "text": "I didn't see anything. I also don't see a lot, generally."
+ },
+ {
+  "voice": "civilian",
   "key": "i-didnt-touch-him-first-ce633e",
   "text": "I didn't touch him first!"
  },
@@ -898,6 +938,16 @@
   "voice": "civilian",
   "key": "i-dont-even-know-whose-apartment-18357e",
   "text": "I don't even know whose apartment this is."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-dont-fight-i-just-stand-35bfee",
+  "text": "I don't fight. I just stand near fights. Looking big."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-dont-want-a-supervisor-i-389622",
+  "text": "I don't want a supervisor. I want a manager. There's a difference."
  },
  {
   "voice": "civilian",
@@ -961,6 +1011,11 @@
  },
  {
   "voice": "civilian",
+  "key": "i-knew-it-i-knew-it-34fa96",
+  "text": "I knew it. I knew it the day they bought that boat."
+ },
+ {
+  "voice": "civilian",
   "key": "i-knocked-he-offered-me-a-4a5dce",
   "text": "I knocked. He offered me a wristband."
  },
@@ -978,6 +1033,11 @@
   "voice": "civilian",
   "key": "i-locked-the-bottles-he-found-fb0438",
   "text": "I locked the bottles. He found the bottles."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-lost-my-house-keys-and-7bb0ab",
+  "text": "I lost my house keys and my seed phrase. Same night. Big night."
  },
  {
   "voice": "civilian",
@@ -1086,6 +1146,11 @@
  },
  {
   "voice": "civilian",
+  "key": "i-was-here-first-whatever-this-0d747b",
+  "text": "I was here first. Whatever this is, I'm next."
+ },
+ {
+  "voice": "civilian",
   "key": "i-was-in-the-bathroom-doing-1a7b85",
   "text": "I was in the bathroom doing the sound. The tub has great acoustics."
  },
@@ -1121,6 +1186,11 @@
  },
  {
   "voice": "civilian",
+  "key": "id-like-to-speak-to-whoever-6b948b",
+  "text": "I'd like to speak to whoever is in charge of the police."
+ },
+ {
+  "voice": "civilian",
   "key": "if-elected-ill-make-sure-this-093db1",
   "text": "If elected, I'll make sure this never happens. Whatever this is."
  },
@@ -1143,6 +1213,11 @@
   "voice": "civilian",
   "key": "ill-give-him-the-dollar-eighty-e4b1d2",
   "text": "I'll give him the dollar eighty-three. Out of my own pocket. Please."
+ },
+ {
+  "voice": "civilian",
+  "key": "ill-need-that-shooting-in-writing-e4455d",
+  "text": "I'll need that shooting in writing, thirty days before it happens."
  },
  {
   "voice": "civilian",
@@ -1221,6 +1296,11 @@
  },
  {
   "voice": "civilian",
+  "key": "im-not-a-cop-im-something-562602",
+  "text": "I'm not a cop. I'm something worse. I'm volunteer leadership."
+ },
+ {
+  "voice": "civilian",
   "key": "im-not-a-counsellor-im-a-a30880",
   "text": "I'm not a counsellor. I'm a harbor master. I've counselled him twice."
  },
@@ -1238,6 +1318,11 @@
   "voice": "civilian",
   "key": "im-not-against-fun-im-against-9a982d",
   "text": "I'm not against fun. I'm against this specifically."
+ },
+ {
+  "voice": "civilian",
+  "key": "im-not-broke-im-early-theres-f1d9d7",
+  "text": "I'm not broke, I'm early. There's a difference, legally."
  },
  {
   "voice": "civilian",
@@ -1278,6 +1363,11 @@
   "voice": "civilian",
   "key": "im-not-saying-anything-im-just-7d7408",
   "text": "I'm not saying anything. I'm just standing here with a baguette."
+ },
+ {
+  "voice": "civilian",
+  "key": "im-not-saying-its-aliens-im-aac0a5",
+  "text": "I'm not saying it's aliens. I'm saying Paid Leave PD has a lot of paid leave."
  },
  {
   "voice": "civilian",
@@ -1366,6 +1456,11 @@
  },
  {
   "voice": "civilian",
+  "key": "is-anyone-gonna-eat-that-donut-ca8992",
+  "text": "Is anyone gonna eat that donut? I'm asking for a witness."
+ },
+ {
+  "voice": "civilian",
   "key": "is-he-going-to-be-okay-dec4f4",
   "text": "Is he going to be okay?"
  },
@@ -1396,6 +1491,11 @@
  },
  {
   "voice": "civilian",
+  "key": "is-it-drugs-please-say-its-71554d",
+  "text": "Is it drugs? Please say it's drugs. I've told everyone it's drugs."
+ },
+ {
+  "voice": "civilian",
   "key": "is-it-legally-binding-asking-for-7bc287",
   "text": "Is it legally binding? Asking for my wife. New wife."
  },
@@ -1411,8 +1511,18 @@
  },
  {
   "voice": "civilian",
+  "key": "is-that-a-lawn-flamingo-never-413482",
+  "text": "Is that a lawn flamingo? Never mind. Carry on. No, wait. Citation."
+ },
+ {
+  "voice": "civilian",
   "key": "is-the-buy-one-get-one-e50dc3",
   "text": "Is the buy-one-get-one still on? Asking for me."
+ },
+ {
+  "voice": "civilian",
+  "key": "is-the-jail-far-im-trying-56b953",
+  "text": "Is the jail far? I'm trying to hit my steps."
  },
  {
   "voice": "civilian",
@@ -1521,6 +1631,11 @@
  },
  {
   "voice": "civilian",
+  "key": "ive-been-watching-this-house-through-7fa365",
+  "text": "I've been watching this house through a gap in my blinds since 2019."
+ },
+ {
+  "voice": "civilian",
   "key": "ive-got-a-pizza-for-a-cb1d28",
   "text": "I've got a pizza for a 'Donut Bandit'? Is that him?"
  },
@@ -1576,6 +1691,11 @@
  },
  {
   "voice": "civilian",
+  "key": "ive-written-a-review-of-this-c864b6",
+  "text": "I've written a review of this crime. Two stars. The second one is for you."
+ },
+ {
+  "voice": "civilian",
   "key": "just-get-my-stuff-back-please-1a7ed3",
   "text": "Just get my stuff back, please."
  },
@@ -1626,6 +1746,16 @@
  },
  {
   "voice": "civilian",
+  "key": "my-son-in-law-is-a-0ba9d5",
+  "text": "My son-in-law is a deputy. In a different state. He'll hear about this."
+ },
+ {
+  "voice": "civilian",
+  "key": "need-a-hand-i-can-hold-b659e6",
+  "text": "Need a hand? I can hold him. I need the grip work anyway."
+ },
+ {
+  "voice": "civilian",
   "key": "nine-years-hes-been-in-every-9f34f5",
   "text": "Nine years. He's been in every week for nine years. Same pump."
  },
@@ -1656,6 +1786,16 @@
  },
  {
   "voice": "civilian",
+  "key": "officer-before-you-say-anything-youre-86ddc6",
+  "text": "Officer, before you say anything, you're on paid leave. Preemptively."
+ },
+ {
+  "voice": "civilian",
+  "key": "officer-can-you-say-like-and-83c438",
+  "text": "Officer, can you say 'like and subscribe' but, like, sternly?"
+ },
+ {
+  "voice": "civilian",
   "key": "officer-hes-a-good-boy-he-30017d",
   "text": "Officer, he's a good boy. He just makes bad choices. Constantly."
  },
@@ -1663,6 +1803,16 @@
   "voice": "civilian",
   "key": "officer-id-like-it-noted-the-433824",
   "text": "Officer, I'd like it noted the walls are load-bearing. Not bass-bearing."
+ },
+ {
+  "voice": "civilian",
+  "key": "officer-quick-question-do-you-accept-338e30",
+  "text": "Officer, quick question. Do you accept payment in Bonk?"
+ },
+ {
+  "voice": "civilian",
+  "key": "officer-your-lights-are-so-pretty-57c057",
+  "text": "Officer, your lights are so pretty. Can you leave them on?"
  },
  {
   "voice": "civilian",
@@ -1771,6 +1921,11 @@
  },
  {
   "voice": "civilian",
+  "key": "remember-you-didnt-shoot-anyone-your-b72ffe",
+  "text": "Remember, you didn't shoot anyone. Your gun discharged. Emotionally."
+ },
+ {
+  "voice": "civilian",
   "key": "room-2-checked-in-monday-checked-644335",
   "text": "Room 2. Checked in Monday. Checked out never."
  },
@@ -1831,6 +1986,11 @@
  },
  {
   "voice": "civilian",
+  "key": "take-your-time-dude-ive-got-e05d61",
+  "text": "Take your time, dude. I've got nowhere to be. Ever."
+ },
+ {
+  "voice": "civilian",
   "key": "technically-hes-not-allowed-to-live-1f3bb5",
   "text": "Technically he's not allowed to live there. Technically I'm not allowed to sleep at the desk."
  },
@@ -1866,6 +2026,11 @@
  },
  {
   "voice": "civilian",
+  "key": "thats-not-a-fire-hydrant-thats-8d9804",
+  "text": "That's not a fire hydrant. That's a listening device for dogs."
+ },
+ {
+  "voice": "civilian",
   "key": "the-app-said-this-was-the-ef282b",
   "text": "The app said this was the address. The app lies a lot."
  },
@@ -1883,6 +2048,11 @@
   "voice": "civilian",
   "key": "the-dogs-been-watching-the-brisket-5e56fa",
   "text": "The dog's been watching the brisket all day. The dog has a claim too."
+ },
+ {
+  "voice": "civilian",
+  "key": "the-donut-shop-and-the-police-7c1ade",
+  "text": "The donut shop and the police station share a parking lot. Coincidence?"
  },
  {
   "voice": "civilian",
@@ -1986,6 +2156,11 @@
  },
  {
   "voice": "civilian",
+  "key": "this-arrest-would-make-an-amazing-343a14",
+  "text": "This arrest would make an amazing NFT. Can I mint your face?"
+ },
+ {
+  "voice": "civilian",
   "key": "this-is-a-beige-neighborhood-it-7310ba",
   "text": "This is a beige neighborhood. It says so in the welcome packet."
  },
@@ -2016,8 +2191,18 @@
  },
  {
   "voice": "civilian",
+  "key": "this-lighting-is-giving-bodycam-i-9a8f10",
+  "text": "This lighting is giving bodycam. I love that for us."
+ },
+ {
+  "voice": "civilian",
   "key": "this-ones-about-you-im-staying-dc657f",
   "text": "This one's about you. I'm staying behind the glass."
+ },
+ {
+  "voice": "civilian",
+  "key": "this-tape-is-yellow-our-approved-914ecd",
+  "text": "This tape is yellow. Our approved palette is 'Eggshell' and 'Quiet Eggshell'."
  },
  {
   "voice": "civilian",
@@ -2043,6 +2228,11 @@
   "voice": "civilian",
   "key": "two-hours-the-same-song-i-d93bc4",
   "text": "Two hours. The same song. I know every word now. Against my will."
+ },
+ {
+  "voice": "civilian",
+  "key": "use-code-copcore-for-ten-percent-876a71",
+  "text": "Use code COPCORE for ten percent off nothing. I'm still waiting on the sponsor."
  },
  {
   "voice": "civilian",
@@ -2096,8 +2286,18 @@
  },
  {
   "voice": "civilian",
+  "key": "what-did-he-do-you-can-6b8e07",
+  "text": "What did he do? You can tell me. I'm basically a detective."
+ },
+ {
+  "voice": "civilian",
   "key": "what-im-not-the-one-you-cabfe3",
   "text": "What? I'm not the one you want!"
+ },
+ {
+  "voice": "civilian",
+  "key": "whatever-happens-next-the-department-fou-b7c658",
+  "text": "Whatever happens next, the department found nothing wrong. We checked in advance."
  },
  {
   "voice": "civilian",
@@ -2116,8 +2316,18 @@
  },
  {
   "voice": "civilian",
+  "key": "whoa-is-this-a-crime-or-5dc8cb",
+  "text": "Whoa. Is this a crime? Or are we all just... doing crime, together, man?"
+ },
+ {
+  "voice": "civilian",
   "key": "why-what-did-i-do-6ee319",
   "text": "Why? What did I do?"
+ },
+ {
+  "voice": "civilian",
+  "key": "write-down-that-im-not-surprised-e078bf",
+  "text": "Write down that I'm not surprised. Underline it."
  },
  {
   "voice": "civilian",
@@ -2131,8 +2341,23 @@
  },
  {
   "voice": "civilian",
+  "key": "you-know-who-else-had-a-48fea7",
+  "text": "You know who else had a bodycam? Birds. Think about it."
+ },
+ {
+  "voice": "civilian",
+  "key": "you-should-try-creatine-officer-for-b59a77",
+  "text": "You should try creatine, officer. For the paperwork."
+ },
+ {
+  "voice": "civilian",
   "key": "you-want-a-sandwich-its-mostly-dd5545",
   "text": "You want a sandwich? It's mostly wrapper."
+ },
+ {
+  "voice": "civilian",
+  "key": "your-cruiser-has-been-parked-here-8d061d",
+  "text": "Your cruiser has been parked here four minutes. That's a violation of bylaw nine."
  },
  {
   "voice": "dispatch",
@@ -2588,6 +2813,11 @@
   "voice": "dispatch",
   "key": "unit-12-copy-he-ran-off-321bd5",
   "text": "Unit 12, copy, he ran off behind the church with the cookies. Units are aware. Several units are hungry."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-copy-he-ran-out-a82108",
+  "text": "Unit 12, copy, he ran out the back of the bar into the alley. Unit 14 will check the lot."
  },
  {
   "voice": "dispatch",
@@ -3783,6 +4013,116 @@
   "voice": "dispatch",
   "key": "unit-9-caller-says-someone-stole-2a34e1",
   "text": "Unit 9, caller says someone stole his identity. He would like it returned, but only the good parts."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-12-alder-court-caller-2bf3e6",
+  "text": "Update on 12 Alder Court: caller has hung up. Caller has called back. Caller has hung up again. Proceed."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-12-alder-court-caller-3bb349",
+  "text": "Update on 12 Alder Court: caller says the situation is \"escalating vibes-wise\". We do not know what that means either."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-12-alder-court-caller-b56856",
+  "text": "Update on 12 Alder Court: caller would like to rate this call. We told her it is still going."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-12-alder-court-caller-cc86db",
+  "text": "Update on 12 Alder Court: caller asks if this will be on the news. Please do not promise anything."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-elm-st-by-the-3762d1",
+  "text": "Update on Elm St by the Alibi Inn: a second caller now reports the first caller. Proceed with an open mind."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-elm-st-by-the-6f2a17",
+  "text": "Update on Elm St by the Alibi Inn: caller would like to rate this call. We told her it is still going."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-elm-st-by-the-98a62c",
+  "text": "Update on Elm St by the Alibi Inn: caller says the subject is \"being weird about it\". That is all we have."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-elm-st-by-the-ce0861",
+  "text": "Update on Elm St by the Alibi Inn: caller asks if this will be on the news. Please do not promise anything."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-main-st-near-oak-093025",
+  "text": "Update on Main St near Oak St: caller says the situation is \"escalating vibes-wise\". We do not know what that means either."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-main-st-near-oak-2eab76",
+  "text": "Update on Main St near Oak St: caller has made coffee for the responding officer. Do not drink the coffee."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-main-st-near-oak-59ca95",
+  "text": "Update on Main St near Oak St: caller has asked for \"the nice officer from last time\". There was no last time."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-main-st-near-oak-ae28ed",
+  "text": "Update on Main St near Oak St: caller has hung up. Caller has called back. Caller has hung up again. Proceed."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-pine-court-elm-heights-00ee13",
+  "text": "Update on Pine Court, Elm Heights: caller has offered to describe the subject. The description is \"a guy\"."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-pine-court-elm-heights-24ad0a",
+  "text": "Update on Pine Court, Elm Heights: caller now says it might be nothing. Caller has said this four times. It is never nothing."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-pine-court-elm-heights-2c0d5c",
+  "text": "Update on Pine Court, Elm Heights: caller says the subject is \"being weird about it\". That is all we have."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-pine-court-elm-heights-7e355e",
+  "text": "Update on Pine Court, Elm Heights: caller has gone inside to put on real pants. Expect a short delay in cooperation."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-pine-court-elm-heights-b110ff",
+  "text": "Update on Pine Court, Elm Heights: a second caller now reports the first caller. Proceed with an open mind."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-pine-court-elm-heights-ee982e",
+  "text": "Update on Pine Court, Elm Heights: caller is asking for your badge number in advance. For the complaint. Just in case."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-sunset-trailer-court-mill-170600",
+  "text": "Update on Sunset Trailer Court, Mill Rd: caller is now filming the scene and asks that you come in from the left. Better light."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-sunset-trailer-court-mill-1e79d1",
+  "text": "Update on Sunset Trailer Court, Mill Rd: caller has asked for \"the nice officer from last time\". There was no last time."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-sunset-trailer-court-mill-1f529d",
+  "text": "Update on Sunset Trailer Court, Mill Rd: caller has made coffee for the responding officer. Do not drink the coffee."
+ },
+ {
+  "voice": "dispatch",
+  "key": "update-on-sunset-trailer-court-mill-d95477",
+  "text": "Update on Sunset Trailer Court, Mill Rd: caller says take your time, it has calmed down. Caller then screamed. Do not take your time."
  },
  {
   "voice": "dispatch",
@@ -5561,6 +5901,11 @@
  },
  {
   "voice": "driver",
+  "key": "fine-im-shitting-down-0011c2",
+  "text": "Fine. I'm shitting down."
+ },
+ {
+  "voice": "driver",
   "key": "fine-im-sitting-down-d93c53",
   "text": "Fine. I'm sitting down."
  },
@@ -6363,11 +6708,6 @@
   "voice": "driver",
   "key": "hold-on-my-phone-fell-713832",
   "text": "Hold on, my phone fell!"
- },
- {
-  "voice": "driver",
-  "key": "hold-on-my-phone-fell-hic-14d6f1",
-  "text": "Hold on, my phone fell… *hic*!"
  },
  {
   "voice": "driver",
@@ -7338,11 +7678,6 @@
   "voice": "driver",
   "key": "i-was-parked-here-legally-in-64080e",
   "text": "I was parked here legally. In spirit."
- },
- {
-  "voice": "driver",
-  "key": "i-wash-in-the-middle-of-755b49",
-  "text": "I wash in the middle of the bridge!"
  },
  {
   "voice": "driver",
@@ -9793,6 +10128,11 @@
   "voice": "driver",
   "key": "my-wallets-in-here-somewhere-in-3c02ed",
   "text": "My wallet's in here. Somewhere. In a pocket."
+ },
+ {
+  "voice": "driver",
+  "key": "my-walletsh-in-here-shomewhere-in-c96e98",
+  "text": "My wallet'sh in here. Shomewhere. In a pocket."
  },
  {
   "voice": "driver",
@@ -12751,6 +13091,11 @@
  },
  {
   "voice": "driver",
+  "key": "thish-ish-a-private-performance-08a590",
+  "text": "thish ish a private performance!"
+ },
+ {
+  "voice": "driver",
   "key": "thish-ish-a-very-comfortable-spot-eff0c1",
   "text": "thish ish a very comfortable spot… *hic*."
  },
@@ -13756,11 +14101,6 @@
  },
  {
   "voice": "driver",
-  "key": "yeah-okay-hic-im-done-fighting-7a7fa2",
-  "text": "Yeah, okay… *hic*. I'm done fighting."
- },
- {
-  "voice": "driver",
   "key": "yeah-okay-im-done-fighting-b5c2b1",
   "text": "Yeah, okay. I'm done fighting."
  },
@@ -14528,6 +14868,11 @@
   "voice": "medic",
   "key": "no-pulse-hes-gone-well-leave-848c2f",
   "text": "No pulse. He's gone. We'll leave him for the coroner."
+ },
+ {
+  "voice": "medic",
+  "key": "nose-is-broken-but-youll-live-07fc0b",
+  "text": "Nose is broken, but you'll live. Ice and a lawyer, my friend."
  },
  {
   "voice": "medic",
