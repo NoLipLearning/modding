@@ -111,6 +111,8 @@ export type WorldOpts = {
   patrol?: boolean;
   /** A call on a Patrol Shift: it keeps the shift's sky instead of the incident's own `env`. */
   inShift?: boolean;
+  /** Dispatch gave the call's details on the drive over: the scene does not start with them again. */
+  briefed?: boolean;
   /** Shift modifiers in force (see `modifiers.ts`); a call inside a shift carries the shift's. */
   mods?: readonly ModId[];
   /** Story vars pinned for this run (an on-view stop is always for speeding), over the rolled ones. */

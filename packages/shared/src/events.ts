@@ -55,7 +55,8 @@ type E<T extends string, D = object> = { t: number; type: T; oi?: number; si?: n
 type Spoken = { dur?: number; wait?: number; rate?: number };
 
 export type SimEvent =
-  | E<'radio', { text: string; from?: string } & Spoken>
+  /** `heard`: dispatch said it on the drive over; it is on the record but not played again at the scene. */
+  | E<'radio', { text: string; from?: string; heard?: boolean } & Spoken>
   | E<'cmd', { id: CommandId; text: string; group?: CommandGroup } & Spoken>
   /** A line said firmly (the talk key held a moment longer), and the mood it landed on. */
   | E<'firm', { mood: 'calm' | 'nervous' | 'drunk' | 'hostile' }>

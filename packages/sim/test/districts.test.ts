@@ -24,7 +24,8 @@ describe('districts', () => {
     const inc = CATALOG.incidents.find((i) => i.id === 'flamingo-violation')!;
     const lines = (seed: number) => {
       const w = createWorld(town, inc, { seed, driverMode: 'comply', site: 'park-lane' });
-      for (let i = 0; i < 30 * (DISTRICT_LINE_AT + 3); i++) step(w, emptyInput(w));
+      // It is colour, so it waits for a quiet moment at the scene (up to RADIO_ASIDE_KEEP seconds).
+      for (let i = 0; i < 30 * (DISTRICT_LINE_AT + 30); i++) step(w, emptyInput(w));
       const pool = town.districts![w.site!.district!]!.radio;
       return w.events
         .filter((e) => e.type === 'speak' || e.type === 'radio')

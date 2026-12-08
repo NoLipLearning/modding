@@ -487,6 +487,8 @@ export function createPlay(d: PlayDeps) {
   function onEvent(w: World, e: SimEvent): void {
     switch (e.type) {
       case 'radio':
+        // Dispatch said this on the drive over.
+        if (e.heard) break;
         sfx.radio(Math.min(6, e.text.length * 0.06));
         if (e.from) caption(e.from, e.text, voiced(e, 'civilian'), 'voice');
         else

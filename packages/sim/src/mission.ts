@@ -48,9 +48,12 @@ const fill = (world: World, text: string) =>
 export const officerSay = (w: World, text: string, must = false) =>
   say(w, { type: 'speak', who: 'officer', text }, { how: must ? 'wait' : 'remark' });
 
-export function radio(world: World, text: string): void {
-  say(world, { type: 'radio', text: fill(world, text) });
+export function radio(world: World, text: string, aside = false): void {
+  say(world, { type: 'radio', text: fill(world, text) }, aside ? { aside } : {});
 }
+
+/** A scripted dispatch line that is news the officer needs, not colour: it is never let go. */
+const NEWS = /Unit 14|E\.T\.A\.|caution|weapon|armed|gun|knife|violent/i;
 
 /** On a shift call dispatch has already said where you are going: the briefing starts at once. */
 const SHIFT_BRIEFING_AT = 0.5;
@@ -64,9 +67,16 @@ export function updateDispatch(world: World): void {
       : next?.at;
   if (next && world.t >= at!) {
     world.mission.dispatchIdx += 1;
+    // Heard on the drive: it goes on the record (the incident video opens with it), not on the air.
+    if (world.opts.briefed && world.mission.dispatchIdx === 1) {
+      world.events.push({ t: world.t, type: 'radio', text: fill(world, next.text), heard: true });
+      return;
+    }
     // Once you've called backup yourself, the script's own "Unit 14 is on the way" line is old news.
     if ((world.backup || hasMod(world.opts.mods, 'budget')) && /Unit 14/.test(next.text)) return;
-    radio(world, next.text);
+    // The briefing is news. The later lines are mostly the caller's running jokes: they wait for a
+    // quiet moment and are let go if there is none.
+    radio(world, next.text, world.mission.dispatchIdx > 1 && !NEWS.test(next.text));
   }
 }
 

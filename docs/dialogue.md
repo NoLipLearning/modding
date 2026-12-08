@@ -157,7 +157,7 @@ each answer and the reactions, into `conversations/`.
   (`input.firm`, `FIRM`): orders are shouted and land harder, most on nervous people; hostile
   people get angrier. The wheel reopens on its last page for 15 s and dims lines already said.
 - **Voices, captions, looking** (step 8, `delivery.ts`, client `audio/clips.ts`). `npm run
-  line-lengths` measures every clip with ffmpeg and writes the seconds of voice in it
+line-lengths` measures every clip with ffmpeg and writes the seconds of voice in it
   (`lineLengths.json`, the sim's timing) and `voice/trim.json` (start, seconds, gain): the game plays
   only that window and evens out each speaker's loudness, so the files are not changed and the
   beats above are the only gaps. `npm run line-lengths -- --check` fails if a clip would be heard
@@ -171,3 +171,24 @@ each answer and the reactions, into `conversations/`.
   the voice stops. The person turns to the officer who spoke to them last (`LOOK_S`). Two
   officers asking within `ONE_AT_A_TIME_S` get `oneAtATime` and an answer to the second; one
   officer always firm and one always plain gets the `goodCop` remark once.
+
+## Dispatch knows when to be quiet (Dec 8 playtest)
+
+- **Colour waits for a gap.** A scripted dispatch line after the briefing, the district line, the
+  weather, moon and partner lines are `aside`s (`say(..., { aside: true })`): they wait for
+  `RADIO_ASIDE_QUIET` seconds of nobody talking at the scene, never play while things are tense
+  (weapon out, running, tased, fighting), and are let go after `RADIO_ASIDE_KEEP` seconds. A
+  scripted line that is news (backup, a caution; `NEWS` in `mission.ts`) is never let go. An aside
+  that is waiting never holds up news behind it.
+- **The briefing comes on the drive.** On a Patrol Shift dispatch gives the call's details a few
+  seconds after "copy, en route" (`ShiftCall.brief`), and the scene's first dispatch event is
+  marked `heard`: it stays on the record, because the incident video opens with it, but is not
+  played or captioned again. Calls whose first line needs something the scene rolls (a plate, a
+  name) keep it at the scene.
+- **Less chatter on patrol.** Filler after `FILL_AFTER` 45 s of quiet (was 25), banter every
+  `BANTER_EVERY` 150 s (was 95), two caller updates on a drive (was four), and the quiet is counted
+  from the end of the last line, so dispatch no longer starts a line on top of its own.
+- **Lines fit the moment** (`FITS` in `menu.ts`). "Do you know why I stopped you?" needs him in
+  the car or standing; the license, explaining the stop and the easy way out need him on his feet;
+  weapons questions stop after the pat-down. Face down or kneeling and not cuffed, the quick list
+  leads with orders and cuffs, not small talk.

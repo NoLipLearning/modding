@@ -7,7 +7,7 @@ import { hashSeed } from './modifiers';
  */
 
 /** Seconds after accepting a call that each en-route update may come (if the unit is still driving). */
-export const EN_ROUTE_UPDATES = [14, 38, 66, 100] as const;
+export const EN_ROUTE_UPDATES = [32, 80] as const;
 
 /** What the caller says next. `{address}` becomes the call's address. */
 export const EN_ROUTE_LINES: readonly string[] = [
