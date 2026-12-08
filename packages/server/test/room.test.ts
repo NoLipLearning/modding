@@ -135,7 +135,7 @@ describe('co-op server: rooms', () => {
 
   test("the host's video place goes to the others (watching together); a guest's goes nowhere", () => {
     const { players } = room(3);
-    const state = { on: true, t: 12.5, paused: false };
+    const state = { on: true, t: 12.5, paused: false, n: 2, phase: 'play' as const };
     players[1]!.send({ t: 'watch', state: { ...state, t: 99 } });
     expect(players[0]!.last('watch')).toBeUndefined();
     expect(players[2]!.last('watch')).toBeUndefined();

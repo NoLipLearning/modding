@@ -51,7 +51,15 @@ export type ClientMsg =
   | { t: 'ping'; at: number; ms?: number };
 
 /** The host's incident video, shared with the room: open or not, the place in it, paused or not. */
-export type WatchState = { on: boolean; t: number; paused: boolean };
+export type WatchState = {
+  on: boolean;
+  t: number;
+  paused: boolean;
+  /** After a shift: which call's video the host opened (its number on the shift report). */
+  n?: number;
+  /** Where the host's video is: the title card, the footage or the summary card. */
+  phase?: 'intro' | 'play' | 'outro';
+};
 
 export type ServerMsg =
   | { t: 'room'; code: string; you: string; players: RoomPlayer[]; playing: boolean; mission: MissionPick }
@@ -263,7 +271,15 @@ export const ClientMsgSchema = z.discriminatedUnion('t', [
   z.object({ t: z.literal('stop') }),
   z.object({
     t: z.literal('watch'),
-    state: z.object({ on: z.boolean(), t: z.number().min(0).max(36000), paused: z.boolean() }).strict(),
+    state: z
+      .object({
+        on: z.boolean(),
+        t: z.number().min(0).max(36000),
+        paused: z.boolean(),
+        n: z.number().int().min(0).max(999).optional(),
+        phase: z.enum(['intro', 'play', 'outro']).optional(),
+      })
+      .strict(),
   }),
   z.object({ t: z.literal('signal'), to: z.string().max(32), data: z.unknown() }),
   z.object({ t: z.literal('ping'), at: z.number(), ms: z.number().min(0).max(60000).optional() }),

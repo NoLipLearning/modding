@@ -100,7 +100,11 @@ const ACTION: readonly SimEvent['type'][] = [
 /** Talk: in the cut when it leads up to the action, opens the call, or fits the budget. */
 const TALK: readonly SimEvent['type'][] = ['cmd', 'speak', 'radio', 'ask'];
 /** Seconds of footage the cut aims for (freeze frames, title and summary come on top). */
-export const CUT_TARGET_S = 70;
+export const CUT_TARGET_S = 40;
+/** The title card is up this long at most; the narrator finishes the briefing over the first footage. */
+export const INTRO_CARD_S = 5;
+/** The most freeze frames a video stops for. The rest are said over the moving footage. */
+export const MAX_FREEZES = 4;
 /** Talk this long before an action is the lead-up, and always stays. */
 const LEAD_UP_S = 8;
 /** A gap shorter than this plays fast instead of jumping. */
@@ -109,7 +113,7 @@ const MIN_SKIP_S = 3;
 type Draft = Omit<Freeze, 'hold'>;
 const hold = (f: Draft): Freeze => ({
   ...f,
-  hold: Math.max(f.orbit ? 6 : 2.4, speechSeconds(f.text) + 0.4),
+  hold: Math.max(f.orbit ? 4.5 : 2, speechSeconds(f.text) + 0.4),
 });
 
 /** The opening words of the closing card, by kind of call and how it ended. */
@@ -418,7 +422,7 @@ export function buildPlan(
       color: WHITE,
       label: 'ANGLE 2 · 3D RECONSTRUCTION FROM INCIDENT LOG',
       orbit: { dist },
-      text: `This reconstruction shows where the officer and the ${who} were when the first round was fired. They were about ${feet(dist)} feet apart.`,
+      text: `Reconstruction: when the first round was fired, the officer and the ${who} were about ${feet(dist)} feet apart.`,
     });
   }
   let lastShot = -9;
@@ -554,10 +558,18 @@ export function buildPlan(
     hl.push({ t: cf.t, dur: 2, target: 'hand', color: WHITE, label: `${Who} handcuffed` });
   }
 
-  const freezes = fz
-    .filter((f) => f.t <= rec.duration)
-    .sort((a, b) => a.t - b.t)
-    .map(hold);
+  // Stopping the video is for the moments that matter. Someone getting out of a car is said over
+  // the moving footage whenever there is anything better to stop for, and so is whatever is left
+  // over once the video has stopped MAX_FREEZES times (a reach goes before a weapon or a shot does).
+  const inTime = fz.filter((f) => f.t <= rec.duration);
+  const weight = (f: Draft) => (f.label === 'DRIVER EXITS VEHICLE' ? 0 : / REACHES/.test(f.label) ? 1 : 2);
+  const big = inTime.some((f) => weight(f) > 0);
+  const ranked = [...inTime]
+    .filter((f) => !big || weight(f) > 0)
+    .sort((a, b) => weight(b) - weight(a) || a.t - b.t)
+    .slice(0, MAX_FREEZES);
+  for (const f of inTime) if (!ranked.includes(f)) vo.push({ t: f.t, text: f.text });
+  const freezes = ranked.sort((a, b) => a.t - b.t || fz.indexOf(a) - fz.indexOf(b)).map(hold);
   const summary = summaryLines(rec, review);
   const news = headlineFor(review);
   const press = pressStatement(rec, review, P);
@@ -573,14 +585,13 @@ export function buildPlan(
     }, []);
   return {
     duration: rec.duration,
-    ...dispatchSegment(rec),
     ...buildTimeline(rec),
     highlights: hl.filter((h) => h.t <= rec.duration).sort((a, b) => a.t - b.t),
     slow,
     dashCuts: dashCuts(rec),
     secCuts: secCuts(rec),
     ...(rec.officers && rec.officers.length > 1 ? { camCuts: partnerCuts(rec) } : {}),
-    intro: { text: introText, hold: Math.max(4, speechSecondsLong(introText)) },
+    intro: { text: introText, hold: Math.min(INTRO_CARD_S, Math.max(4, speechSecondsLong(introText))) },
     freezes,
     voiceovers: vo.filter((v) => v.t <= rec.duration).sort((a, b) => a.t - b.t),
     ...highlightCut(rec, freezes),
@@ -650,20 +661,6 @@ function highlightCut(
 
 /** Seconds of footage left after the skips (before speed changes). */
 export const cutFootage = (plan: VideoPlan): number => plan.duration - span(plan.skips);
-
-/** The opening radio call: the dispatcher's first lines, one after another. */
-function dispatchSegment(rec: Recording): { dispatch?: NonNullable<VideoPlan['dispatch']> } {
-  const calls = rec.events.filter((e): e is Extract<SimEvent, { type: 'radio' }> => e.type === 'radio');
-  const first = calls[0];
-  if (!first) return {};
-  const lines: { at: number; text: string }[] = [];
-  let at = 0.8;
-  for (const c of calls.filter((x) => x.t - first.t < 8).slice(0, 2)) {
-    lines.push({ at, text: c.text });
-    at += speechSeconds(c.text) + 0.6;
-  }
-  return { dispatch: { lines, hold: at + 0.8 } };
-}
 
 /** Wide dashcam shots: the car-door arrival (or the start of the call), and a foot chase leaving the bodycam's view. */
 function dashCuts(rec: Recording): [number, number][] {
