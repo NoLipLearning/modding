@@ -484,6 +484,8 @@ export function createGore(
             // pro: what the shipped gore systems do. The way in is small, the way out is blown open,
             // a second round in the same place opens the wound up and a third bares the bone. Only
             // the first two wounds on a body get the full blow-out: more than that turns to mush.
+            // The gun matters: a shotgun takes a bite out, a rifle goes clean through, a pistol is neat.
+            const gunOut = e.gun === 'shotgun' ? 1.5 : e.gun === 'rifle' ? 0.85 : 1;
             let stage = 1;
             let big = true;
             if (hs === 'pro') {
@@ -494,7 +496,7 @@ export function createGore(
                 (h) => h.pivot === spec.pivot && h.at.distanceTo(at) < 0.11 / BODY_SCALE,
               );
               // No cap: every round in the same place digs it deeper ("deeper if they keep blasting").
-              stage = near.length + 1;
+              stage = near.length + 1 + (e.gun === 'rifle' ? 3 : 0);
               big = !proTune().flat && (stage > 1 || list.filter((h) => h.big).length < 2);
               list.push({ pivot: spec.pivot, at: at.clone(), big: big && stage === 1 });
             }
@@ -502,7 +504,7 @@ export function createGore(
               hs === 'chunk'
                 ? Math.min(0.16, base * 1.9)
                 : hs === 'pro'
-                  ? Math.min(0.13, base * (big ? 1.15 + 0.12 * Math.min(6, stage - 1) : 0.6))
+                  ? Math.min(0.13, base * (big ? 1.15 + 0.12 * Math.min(6, stage - 1) : 0.6) * gunOut)
                   : base;
             const rin =
               hs === 'pro'

@@ -33,15 +33,16 @@ const TUNES: Record<string, ProTune> = {
 let tune: ProTune = TUNES.pro!;
 const readHole = (): HoleStyle => {
   try {
-    if (typeof location === 'undefined') return 'now';
-    const v = new URLSearchParams(location.search).get('hole') ?? '';
+    // Dec 8: Eric picked the pro look ("Look good now"), so it is the default. `?hole=now` is the old one.
+    if (typeof location === 'undefined') return 'pro';
+    const v = new URLSearchParams(location.search).get('hole') ?? 'pro';
     if (TUNES[v]) {
       tune = TUNES[v];
       return 'pro';
     }
-    return v === 'tunnel' || v === 'crater' || v === 'chunk' ? v : 'now';
+    return v === 'tunnel' || v === 'crater' || v === 'chunk' || v === 'now' ? v : 'pro';
   } catch {
-    return 'now';
+    return 'pro';
   }
 };
 const hole = readHole();
