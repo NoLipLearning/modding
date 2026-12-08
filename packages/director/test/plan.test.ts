@@ -5,6 +5,8 @@ import {
   buildPlan,
   CUT_TARGET_S,
   cutFootage,
+  INTRO_CARD_S,
+  MAX_FREEZES,
   pick,
   sceneOf,
   skipAt,
@@ -196,5 +198,32 @@ describe('highlight cut', () => {
     const plan = planFor(scripted('fight', true));
     for (const f of plan.freezes) expect(skipAt(plan, f.t), f.label).toBeUndefined();
     for (const s of plan.shots) expect(skipAt(plan, s.t)).toBeUndefined();
+  });
+});
+
+describe('a short video (Dec 8 playtest: it was boring and too long)', () => {
+  test('the title card is brief, nothing plays on black, and the footage is cut to the target', () => {
+    for (const w of [scripted('fight', true), scripted('comply', false)]) {
+      const plan = planFor(w);
+      expect(plan.intro.hold).toBeLessThanOrEqual(INTRO_CARD_S);
+      expect(plan.dispatch).toBeUndefined();
+      expect(plan.freezes.length).toBeLessThanOrEqual(MAX_FREEZES);
+      const stops = plan.freezes.reduce((s, f) => s + f.hold, 0);
+      // Title card, footage and freeze frames: about a minute at most before the summary card.
+      expect(plan.intro.hold + cutFootage(plan) + stops).toBeLessThan(75);
+    }
+  });
+
+  test('getting out of the car only stops the video when nothing bigger happens', () => {
+    const quiet = planFor(scripted('comply', false));
+    const loud = planFor(scripted('fight', true));
+    expect(loud.freezes.map((f) => f.label)).not.toContain('DRIVER EXITS VEHICLE');
+    // It is still said, over the moving footage.
+    expect(
+      loud.voiceovers.some((v) =>
+        /gets? out|steps? out|exits|leaves the vehicle|decides to get out/.test(v.text),
+      ),
+    ).toBe(true);
+    expect(quiet.freezes.length).toBeGreaterThan(0);
   });
 });

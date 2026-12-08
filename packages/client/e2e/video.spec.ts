@@ -32,7 +32,7 @@ test('with a silent speech engine the video still plays through to the end card'
   expect(errors).toEqual([]);
 });
 
-test('the title card leads to the dispatch call, then the footage; the scrub bar shows event ticks and chapters', async ({
+test('the title card leads straight to the footage; the scrub bar shows event ticks and chapters', async ({
   page,
   errors,
 }) => {
@@ -40,10 +40,6 @@ test('the title card leads to the dispatch call, then the footage; the scrub bar
   await armedRun(page);
   await page.getByRole('button', { name: 'Watch incident video' }).click();
   expect((await page.evaluate(() => window.__ci.video())).phase).toBe('intro');
-  await page.getByRole('button', { name: 'Next highlight' }).click();
-  expect((await page.evaluate(() => window.__ci.video())).phase).toBe('dispatch');
-  await page.evaluate(() => window.__ci.videoAdvance(1.5));
-  await page.screenshot({ path: 'test-results/video-dispatch.png' });
   await page.getByRole('button', { name: 'Next highlight' }).click();
   expect((await page.evaluate(() => window.__ci.video())).phase).toBe('play');
   expect(await page.locator('#videoUi .tick').count()).toBeGreaterThan(0);

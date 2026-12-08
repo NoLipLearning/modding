@@ -276,7 +276,7 @@ export function createVideoPlayer(d: VideoDeps) {
         text: e.tag ? `(${e.tag}) ${e.text}` : e.text,
         until: e.t + heldFor(e, 2.6),
       });
-    else if (e.type === 'radio' && !e.heard)
+    else if (e.type === 'radio')
       captions.push({ who: 'DISPATCH', text: e.text, until: e.t + heldFor(e, 4.5) });
     if (captions.length > 2) captions.shift();
     if (e.type === 'officerHit' && (e.oi ?? 0) === camIdx) lastHit = e.t;
@@ -329,7 +329,7 @@ export function createVideoPlayer(d: VideoDeps) {
     } else if (e.type === 'taser') sfx.taser();
     else if (e.type === 'spray') sfx.spray();
     else if (e.type === 'brawlHit') sfx.thud();
-    else if (e.type === 'radio' && !e.heard) sfx.radio(Math.min(6, e.text.length * 0.06));
+    else if (e.type === 'radio') sfx.radio(Math.min(6, e.text.length * 0.06));
     else if (e.type === 'crash') sfx.crash();
     else if (e.type === 'door') {
       const dr = level.doors?.find((x) => x.id === e.id);
@@ -386,16 +386,17 @@ export function createVideoPlayer(d: VideoDeps) {
   }
 
   /** Leaves the title card for the dispatch call (or straight to the footage when there was none). */
-  function leaveIntro(): void {
+  /** `skipped`: the viewer pressed past the title card, so the narrator stops; otherwise he carries on over the footage. */
+  function leaveIntro(skipped = false): void {
     phase = plan?.dispatch ? 'dispatch' : 'play';
     phaseT = 0;
     di = 0;
-    stopSpeech();
+    if (skipped || plan?.dispatch) stopSpeech();
   }
 
   function next(): void {
     if (!plan) return;
-    if (phase === 'intro') return leaveIntro();
+    if (phase === 'intro') return leaveIntro(true);
     if (phase === 'dispatch') {
       phase = 'play';
       phaseT = 0;

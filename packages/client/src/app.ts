@@ -286,7 +286,7 @@ export function createApp(screen: HTMLCanvasElement) {
   let declined = false;
   /** The host of a co-op room watching their call's video: the room watches along. */
   const hostingWatch = () =>
-    coop.isHost && !!coop.world && (coop.status === 'ended' || coop.status === 'lobby');
+    coop.isHost && (!!coop.world || !!coop.shift) && (coop.status === 'ended' || coop.status === 'lobby');
   /** The shift just finished (its report is up), else null. */
   let lastShift: Shift | null = null;
   let lastReview: Review | null = null;
@@ -742,7 +742,9 @@ export function createApp(screen: HTMLCanvasElement) {
   const shiftHandlers = {
     watch: (n: number) => {
       const rec = lastShift?.calls.find((x) => x.n === n)?.recording;
-      if (rec) showVideo(rec, computeReview(rec));
+      if (!rec) return;
+      showVideo(rec, computeReview(rec), play.coop?.me ?? 0);
+      watchN = n;
     },
     // After a co-op shift the host starts another for everyone; the others wait for that.
     again: () =>
@@ -844,7 +846,10 @@ export function createApp(screen: HTMLCanvasElement) {
     schedulePrep();
   }
 
+  /** After a shift: the number of the call whose video is open (the room opens the same one). */
+  let watchN: number | undefined;
   function showVideo(rec: Recording, r: Review, me = 0): void {
+    watchN = undefined;
     initAudio();
     hideReview();
     mode = 'video';
@@ -1216,13 +1221,22 @@ export function createApp(screen: HTMLCanvasElement) {
         return;
       }
       if (declined) return;
-      if (mode === 'review' && lastWorld && lastReview) {
-        watch();
-        following = true;
+      // Open the same video the host opened: after a shift that is the call they picked.
+      const sameCall = s.n === undefined || s.n === watchN;
+      if (mode === 'review' || (mode === 'video' && following && !sameCall)) {
+        if (s.n !== undefined && lastShift) shiftHandlers.watch(s.n);
+        else if (lastWorld && lastReview) watch();
+        following = mode === 'video';
       }
       if (mode !== 'video' || !following) return;
       const v = video.info();
-      if (v.phase !== 'play' || Math.abs(v.t - s.t) > 0.75) video.seek(s.t);
+      // The title card runs on its own clock (the same length for everyone). Past it, keep to the
+      // host's place: in the footage, or on the summary card at the end.
+      if (s.phase === 'outro') {
+        if (v.phase !== 'outro') video.seek(v.duration);
+      } else if (s.phase !== 'intro') {
+        if (v.phase !== 'play' || Math.abs(v.t - s.t) > 0.75) video.seek(s.t);
+      }
       video.setPaused(s.paused);
     },
     // The host ended the call early: whoever is still on it goes back to the lobby. A call that
@@ -1372,7 +1386,15 @@ export function createApp(screen: HTMLCanvasElement) {
       if (hostingWatch() && watchClock >= 0.5) {
         watchClock = 0;
         const v = video.info();
-        if (v.phase === 'play') coop.watch({ on: true, t: v.t, paused: v.paused });
+        // From the title card on, so the room opens the video with the host and not half a minute in.
+        if (v.phase !== 'dispatch')
+          coop.watch({
+            on: true,
+            t: v.t,
+            paused: v.paused,
+            phase: v.phase,
+            ...(watchN === undefined ? {} : { n: watchN }),
+          });
       }
       return;
     }
