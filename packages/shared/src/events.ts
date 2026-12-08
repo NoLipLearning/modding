@@ -125,7 +125,7 @@ export type SimEvent =
         zone: Zone;
         dead: boolean;
         by: 'officer' | 'driver';
-        weapon: 'pistol' | 'taser' | 'spray' | 'beanbag';
+        weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' | 'fist';
       }
     >
   | E<'civilianLeft', { id: string }>
@@ -291,10 +291,20 @@ export type SimEvent =
         target?: string;
         compliant?: boolean;
         down?: boolean;
+        from?: string;
       }
     >
   /** Plan 13: a fist landed on the officer; the view reels. */
-  | E<'officerStagger'>;
+  | E<'officerStagger'>
+  /** Plan 13, horde arena: a fighter came on (`weapon` fist, knife or pistol). */
+  | E<'hordeSpawn', { id: string; weapon: 'fist' | 'knife' | 'pistol' }>
+  /** A wave began (`cleared` false) or was beaten (`cleared` true). */
+  | E<'hordeWave', { wave: number; cleared: boolean }>
+  /** A body on the floor was cleared away (the body cap); its slot can come back as someone new. */
+  | E<'hordeCleared', { id: string }>
+  /** A fighter started his swing or his aim (the tell). */
+  | E<'hordeWindup', { id: string; weapon: 'fist' | 'knife' | 'pistol' }>
+  | E<'hordeShot', { id: string; hit: boolean }>;
 
 export type SimEventType = SimEvent['type'];
 
@@ -398,6 +408,11 @@ export const SIM_EVENT_TYPES = [
   'shove',
   'punch',
   'officerStagger',
+  'hordeSpawn',
+  'hordeWave',
+  'hordeCleared',
+  'hordeWindup',
+  'hordeShot',
 ] as const satisfies readonly SimEventType[];
 /** Fails to compile if an event type is missing from SIM_EVENT_TYPES. */
 export const SIM_EVENT_TYPES_COMPLETE: [Exclude<SimEventType, (typeof SIM_EVENT_TYPES)[number]>] extends [

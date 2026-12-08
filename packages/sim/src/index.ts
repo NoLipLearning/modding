@@ -285,3 +285,4 @@ export {
 } from './carRadio';
 export * from './drives';
 export { PUNCH, SHOVE, HOOK } from './fists';
+export { HORDE, hordeCivilians } from './horde';

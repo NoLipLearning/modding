@@ -1,3 +1,4 @@
+import type { Fighter, HordeState } from './horde';
 import type { OfficerWound } from './officerWounds';
 import type { Story } from './dialogue/story';
 import type { PersonalityState } from './driver/personality';
@@ -143,6 +144,8 @@ export type WorldOpts = {
    * bystanders, dispatch, objectives or recording; the incident is only a placeholder.
    */
   patrol?: boolean;
+  /** Plan 13: the hidden horde arena, "Mandatory Overtime" (see `horde.ts`). */
+  horde?: boolean;
   /** A call on a Patrol Shift: it keeps the shift's sky instead of the incident's own `env`. */
   inShift?: boolean;
   /** Dispatch gave the call's details on the drive over: the scene does not start with them again. */
@@ -421,6 +424,8 @@ export type Civilian = {
   runPhase: number;
   /** Seconds left of reeling from a punch. */
   stagger: number;
+  /** Plan 13: a horde fighter's brain (see `horde.ts`). */
+  fighter?: Fighter;
 };
 
 export type GroundGun = { visible: boolean; pos: Vec3; ry: number; item?: 'gun' | 'knife' };
@@ -649,6 +654,8 @@ export type Walker = {
 };
 
 export type World = {
+  /** Plan 13: the horde arena's waves and counts, on a horde run only. */
+  horde?: HordeState;
   t: number;
   tick: number;
   /** The time of day this world is set at (from its shift); undefined means night. */

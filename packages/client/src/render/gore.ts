@@ -14,6 +14,8 @@ import { goreStyle, holeStyle } from './goreStyle';
 
 export type Gore = {
   reset(): void;
+  /** Plan 13 (horde): this body comes back as someone new, so its wounds go. */
+  mend(h: HumanView): void;
   /** Visuals for one sim event. `particles` false when seeking (decals only). */
   applyEvent(e: SimEvent, driver: HumanView, particles?: boolean): void;
   update(dt: number): void;
@@ -439,6 +441,16 @@ export function createGore(
       carves = 0;
       lumps.reset();
       impacts.reset();
+    },
+    mend(h) {
+      for (let i = wounds.length - 1; i >= 0; i--) {
+        let p: THREE.Object3D | null = wounds[i]!.parent;
+        while (p && p !== h.root) p = p.parent;
+        if (!p) continue;
+        wounds[i]!.removeFromParent();
+        wounds.splice(i, 1);
+      }
+      if (carved.delete(h)) h.heal();
     },
     applyEvent(e, driver, particles = true) {
       // The suspects, and since the playtest bystanders and passers-by too (older recordings have no

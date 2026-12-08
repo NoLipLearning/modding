@@ -33,6 +33,7 @@ import { updateLongGunLoad } from './beanbag';
 import { updateLongGunPeople } from './longGunPeople';
 import { updateInteractions } from './interactions';
 import { updateOfficerFists } from './fists';
+import { startHorde, updateHorde } from './horde';
 import { updateStop } from './stop';
 import { recordFrame } from './recorder';
 import { pointAt } from './points';
@@ -366,6 +367,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   applyPersonalityMood(d);
   rollTemper(world, d, 0);
   // The story is the main suspect's: a lookout or second suspect has none of their own yet.
+  if (opts.horde) startHorde(world);
   return world;
 }
 
@@ -613,6 +615,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       updateDialogue(world);
       updateStop(world);
       updateCivilians(world);
+      updateHorde(world);
     },
     false,
   );

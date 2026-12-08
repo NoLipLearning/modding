@@ -78,7 +78,7 @@ const SWING_LINES = [
 ];
 const HIT_LINES = ['Ow! My face!', 'Okay! Okay!', "You hit me! That's on camera!", 'Ugh...'];
 
-function officerFists(o: Officer): OfficerFists {
+export function officerFistsOf(o: Officer): OfficerFists {
   return (o.fist ??= {
     windAt: -1,
     hand: 'R',
@@ -125,7 +125,7 @@ const charging = (d: Driver) =>
 /** One tick of the officer's hands: shove on its key, a punch on fire with nothing drawn. */
 export function updateOfficerFists(world: World, input: PlayerInput): void {
   const o = world.officer;
-  const f = officerFists(o);
+  const f = officerFistsOf(o);
   f.reel = Math.max(0, f.reel - DT);
   const firePress = input.fire && !f.lastFire;
   const shovePress = !!input.shove && !f.lastShove;
@@ -254,6 +254,25 @@ function landOfficerPunch(world: World, o: Officer, f: OfficerFists): void {
     const c = world.civilians.find((x) => x.id === t.id)!;
     c.stagger = PUNCH.stagger;
     pushBack(world, c.pos, o, 0.4);
+    if (c.fighter) {
+      // A horde fighter: fists wear him down, and a staggered man can go over.
+      const [d0, d1] = PUNCH.damage;
+      const wasStaggered = c.fighter.follow > 0 || c.fighter.missed;
+      c.hp -= world.rng.range(d0, d1) * 1.6;
+      if (c.hp <= 0 || (wasStaggered && world.rng.next() < PUNCH.knockDown * 2)) {
+        c.state = 'down';
+        c.t = 0;
+        world.events.push({
+          t: world.t,
+          type: 'civilianHit',
+          id: c.id,
+          zone: 'head',
+          dead: false,
+          by: 'officer',
+          weapon: 'fist',
+        });
+      }
+    }
     world.events.push({
       t: world.t,
       type: 'punch',
@@ -425,7 +444,7 @@ function fistOnOfficer(world: World, f: DriverFists): void {
   f.landed += 1;
   const dmg = world.rng.range(d0, d1);
   o.hp = f.landed <= 2 ? Math.max(1, o.hp - dmg) : o.hp - dmg;
-  officerFists(o).reel = HOOK.reel;
+  officerFistsOf(o).reel = HOOK.reel;
   const oi = world.officers.indexOf(o);
   const tagged = oi > 0 ? { oi } : {};
   const at = { x: Math.round(world.driver.pos.x * 100) / 100, z: Math.round(world.driver.pos.z * 100) / 100 };

@@ -1,0 +1,427 @@
+import { damp, dist2d, wrapAngle, type Vec3 } from '@ci/shared';
+import { civSay } from './civilians/ai';
+import { endMission } from './mission';
+import { findPath } from './nav';
+import { officerFalls } from './officerDown';
+import { lineOfSight } from './raycast';
+import { POSES } from './skeleton';
+import { walkStep } from './walk';
+import { DT, type Civilian, type World } from './types';
+import { HOOK, officerFistsOf } from './fists';
+
+/**
+ * Plan 13, step 2: "Mandatory Overtime", the hidden horde arena. Paid Leave PD needs you to work a
+ * riot, unpaid. Waves of townspeople come at you; wave 1 is fists, then knives, then pistols.
+ *
+ * Fighters are bystanders (`Civilian`) with a `fighter` brain: light, already drawn by the client,
+ * already hit by bullets. A fixed pool of bodies is reused: a fighter on the floor too long (past
+ * the body cap) is cleared away and comes back later as someone new, so nothing grows without end.
+ *
+ * The crowd rule (the "battle circle"): only a few attack at once. The rest hold a ring round the
+ * officer, strafe and taunt until a slot frees up. Anyone winding up behind him shouts first.
+ */
+
+export const HORDE = {
+  /** Bodies in the pool (the client draws one person per slot). */
+  pool: 22,
+  /** Most fighters up at once. */
+  aliveCap: 12,
+  /** Most fighters lying on the floor; past this the oldest is cleared away. */
+  bodyCap: 10,
+  /** People with a fist or a knife allowed to swing at once, and with a gun allowed to shoot. */
+  meleeSlots: 2,
+  shooterSlots: 1,
+  ring: [3, 4.5],
+  breather: 6,
+  /** The fight stays inside this far of where it started (an invisible police line). */
+  fence: 24,
+  spawnNear: 10,
+  spawnFar: 30,
+  run: 3.4,
+  walk: 1.6,
+  knifeWindup: 0.6,
+  knifeDamage: [18, 28],
+  gunAim: 0.8,
+  gunHit: 0.3,
+  gunRange: 14,
+  gunDamage: [10, 18],
+} as const;
+
+export type FighterWeapon = 'fist' | 'knife' | 'pistol';
+export type Fighter = {
+  weapon: FighterWeapon;
+  /** Holds an attack slot this tick. */
+  slot: boolean;
+  windAt: number;
+  hand: 'L' | 'R';
+  from: { x: number; z: number };
+  cd: number;
+  follow: number;
+  missed: boolean;
+  /** Ring side he strafes toward (+1 or -1) and when he next changes his mind. */
+  strafe: number;
+  strafeAt: number;
+  downAt: number;
+  pathAt: number;
+};
+
+export type HordeState = {
+  wave: number;
+  /** Fighters still to come this wave. */
+  toSpawn: number;
+  /** Next wave starts at this time (the breather); -1 while a wave is on. */
+  nextWaveAt: number;
+  downed: number;
+  center: { x: number; z: number };
+  /** Fist hits that landed on the officer this run (the first two cannot put him down). */
+  landed: number;
+};
+
+export const HORDE_TAUNTS = [
+  'Overtime this, pig!',
+  "My HOA won't save you!",
+  'I pay your salary!',
+  'This is a peaceful riot!',
+  'Get him!',
+  "You can't arrest all of us!",
+  'Is this paid leave?!',
+];
+const BEHIND = ['HEY!', 'Over here!', 'Behind you, officer!'];
+
+/** The horde's pool of bystander slots, made from one of the call's own (give these to the incident). */
+export function hordeCivilians<T extends { id: string; name: string }>(template: T): T[] {
+  return Array.from({ length: HORDE.pool }, (_, i) => ({ ...template, id: `h${i}`, name: 'Rioter' }));
+}
+
+/** Turns a freshly made world into the arena: suspect out of the way, everyone off stage. */
+export function startHorde(world: World): void {
+  const o = world.officer;
+  const d = world.driver;
+  d.state = 'cuffed';
+  d.brawl = null;
+  d.pos = { x: o.pos.x, y: -200, z: o.pos.z };
+  d.beatAt = 1e9;
+  world.extras.length = 0;
+  for (const c of world.civilians) {
+    c.state = 'gone';
+    c.pos = { x: o.pos.x, y: -200, z: o.pos.z };
+  }
+  world.horde = {
+    wave: 0,
+    toSpawn: 0,
+    nextWaveAt: world.t + 3,
+    downed: 0,
+    center: { x: o.pos.x, z: o.pos.z },
+    landed: 0,
+  };
+}
+
+const waveSize = (wave: number) => 4 + 3 * wave;
+
+function rollWeapon(world: World, wave: number): FighterWeapon {
+  const r = world.rng.next();
+  if (wave >= 5 && r < 0.2) return 'pistol';
+  if (wave >= 3 && r < 0.45) return 'knife';
+  return 'fist';
+}
+
+/** Somewhere to come from: a named point of the level, not too near and not too far. */
+function spawnPoint(world: World): Vec3 {
+  const h = world.horde!;
+  const o = world.officer;
+  const pts = Object.values(world.level.points).filter((p) => {
+    const dc = Math.hypot(p.x - h.center.x, p.z - h.center.z);
+    const doff = dist2d(p, o.pos);
+    return dc < HORDE.fence - 2 && doff > HORDE.spawnNear && doff < HORDE.spawnFar && Math.abs(p.y) < 0.5;
+  });
+  if (pts.length) {
+    const p = world.rng.pick(pts);
+    return { x: p.x + world.rng.range(-0.8, 0.8), y: 0, z: p.z + world.rng.range(-0.8, 0.8) };
+  }
+  const a = world.rng.range(0, Math.PI * 2);
+  return { x: h.center.x + Math.sin(a) * 14, y: 0, z: h.center.z + Math.cos(a) * 14 };
+}
+
+function spawn(world: World, c: Civilian): void {
+  const h = world.horde!;
+  c.state = 'idle';
+  c.t = 0;
+  c.hp = 100;
+  c.pos = spawnPoint(world);
+  c.yaw = Math.atan2(world.officer.pos.x - c.pos.x, world.officer.pos.z - c.pos.z);
+  c.path = [];
+  c.goal = null;
+  c.scared = false;
+  c.phoneOut = false;
+  c.stagger = 0;
+  c.pose = POSES.agitated.slice();
+  c.blend = POSES.agitated.slice();
+  c.fighter = {
+    weapon: rollWeapon(world, h.wave),
+    slot: false,
+    windAt: -1,
+    hand: 'R',
+    from: { x: 0, z: 0 },
+    cd: world.rng.range(0.5, 1.5),
+    follow: 0,
+    missed: false,
+    strafe: world.rng.next() < 0.5 ? 1 : -1,
+    strafeAt: 0,
+    downAt: -1,
+    pathAt: 0,
+  };
+  h.toSpawn--;
+  world.events.push({ t: world.t, type: 'hordeSpawn', id: c.id, weapon: c.fighter.weapon });
+}
+
+/** One tick of the arena (runs instead of the bystanders' own brains). */
+export function updateHorde(world: World): void {
+  const h = world.horde;
+  if (!h) return;
+  const o = world.officer;
+  if (!o.alive) {
+    endMission(world, 3, 'hordeOver');
+    return;
+  }
+  // The police line: the officer stays in the arena.
+  const ox = o.pos.x - h.center.x;
+  const oz = o.pos.z - h.center.z;
+  const ol = Math.hypot(ox, oz);
+  if (ol > HORDE.fence) {
+    o.pos.x = h.center.x + (ox / ol) * HORDE.fence;
+    o.pos.z = h.center.z + (oz / ol) * HORDE.fence;
+  }
+  const fighters = world.civilians.filter((c) => c.fighter || c.state === 'gone');
+  const up = fighters.filter((c) => c.fighter && c.state !== 'down' && c.state !== 'gone');
+  // Waves.
+  if (h.toSpawn <= 0 && !up.length && h.nextWaveAt < 0) {
+    h.nextWaveAt = world.t + HORDE.breather;
+    world.events.push({ t: world.t, type: 'hordeWave', wave: h.wave, cleared: true });
+  }
+  if (h.nextWaveAt >= 0 && world.t >= h.nextWaveAt) {
+    h.wave++;
+    h.toSpawn = waveSize(h.wave);
+    h.nextWaveAt = -1;
+    refill(world);
+    world.events.push({ t: world.t, type: 'hordeWave', wave: h.wave, cleared: false });
+  }
+  for (const c of world.civilians)
+    if (c.fighter && c.state === 'down' && c.fighter.downAt < 0) {
+      c.fighter.downAt = world.t;
+      h.downed++;
+    }
+  // Bodies: past the cap, the oldest is cleared away (and its slot can come back as someone new).
+  const down = world.civilians
+    .filter((c) => c.fighter && c.state === 'down')
+    .sort((a, b) => a.fighter!.downAt - b.fighter!.downAt);
+  for (let i = 0; i < down.length - HORDE.bodyCap; i++) clearBody(world, down[i]!);
+  if (h.toSpawn > 0 && up.length < HORDE.aliveCap && world.tick % 10 === 0) {
+    const free = world.civilians.find((c) => c.state === 'gone');
+    if (free) spawn(world, free);
+  }
+  assignSlots(world, up);
+  for (const c of world.civilians) {
+    if (!c.fighter) continue;
+    c.t += DT;
+    if (c.state === 'down' || c.state === 'gone') continue;
+    tickFighter(world, c);
+  }
+}
+
+function clearBody(world: World, c: Civilian): void {
+  c.state = 'gone';
+  c.pos = { x: c.pos.x, y: -200, z: c.pos.z };
+  delete c.fighter;
+  world.events.push({ t: world.t, type: 'hordeCleared', id: c.id });
+}
+
+/** New wave: a full magazine and the belt topped up (the trunk is the department's, not yours). */
+function refill(world: World): void {
+  for (const o of world.officers) {
+    o.ammo = world.equipment.pistol.magSize;
+    o.mags = world.equipment.pistol.mags;
+    o.taser = 1;
+    o.taserSpares = Math.max(o.taserSpares, 2);
+    o.pepper = Math.max(o.pepper, 3);
+  }
+}
+
+/** The battle circle: slots go to the nearest fighters, preferring those the officer can see. */
+function assignSlots(world: World, up: Civilian[]): void {
+  const o = world.officer;
+  const score = (c: Civilian) => {
+    const d = dist2d(o.pos, c.pos);
+    return d + (inView(world, c) ? 0 : 6);
+  };
+  const busy = (c: Civilian) => c.fighter!.windAt >= 0 || c.fighter!.follow > 0;
+  for (const kind of ['melee', 'gun'] as const) {
+    const cap = kind === 'melee' ? HORDE.meleeSlots : HORDE.shooterSlots;
+    const want = up.filter((c) => (c.fighter!.weapon === 'pistol') === (kind === 'gun'));
+    // Whoever is mid-swing keeps the slot until it's done.
+    const keep = want.filter(busy);
+    const rest = want.filter((c) => !busy(c)).sort((a, b) => score(a) - score(b));
+    want.forEach((c) => (c.fighter!.slot = false));
+    [...keep, ...rest].slice(0, Math.max(cap, keep.length)).forEach((c) => (c.fighter!.slot = true));
+  }
+}
+
+/** Within about 100 degrees of where the officer looks. */
+function inView(world: World, c: Civilian): boolean {
+  const o = world.officer;
+  const to = Math.atan2(-(c.pos.x - o.pos.x), -(c.pos.z - o.pos.z));
+  return Math.abs(wrapAngle(to - o.yaw)) < (50 * Math.PI) / 180;
+}
+
+function moveTo(world: World, c: Civilian, to: Vec3, speed: number): number {
+  const f = c.fighter!;
+  if (world.t >= f.pathAt || !c.path.length) {
+    c.path = findPath(world.level, c.pos, to) ?? [{ ...to }];
+    f.pathAt = world.t + 0.5;
+  }
+  const { yaw } = walkStep(world, c.pos, c.path, speed, 0.3);
+  c.runPhase += DT * (speed > 2 ? 11 : 7);
+  return yaw;
+}
+
+function tickFighter(world: World, c: Civilian): void {
+  const f = c.fighter!;
+  const o = world.officer;
+  const dist = dist2d(c.pos, o.pos);
+  const face = Math.atan2(o.pos.x - c.pos.x, o.pos.z - c.pos.z);
+  f.cd = Math.max(0, f.cd - DT);
+  f.follow = Math.max(0, f.follow - DT);
+  c.stagger = Math.max(0, c.stagger - DT);
+  let pose = POSES.agitated;
+  let yaw = face;
+  let moving = 0;
+  const melee = f.weapon !== 'pistol';
+  if (f.follow > 0) {
+    const s = f.hand === 'R' ? 1 : -1;
+    const spin = f.missed ? s * 1.6 * (1 - f.follow / HOOK.missFollow) : 0;
+    pose = f.weapon === 'knife' ? POSES.punch : f.hand === 'R' ? POSES.hookR : POSES.hookL;
+    yaw = face + s * 0.5 + spin;
+  } else if (c.stagger > 0) {
+    f.windAt = -1;
+    pose = POSES.shoved;
+  } else if (f.windAt >= 0) {
+    const windup =
+      f.weapon === 'fist' ? HOOK.windup : f.weapon === 'knife' ? HORDE.knifeWindup : HORDE.gunAim;
+    if (world.t - f.windAt >= windup - 1e-6) release(world, c, dist);
+    pose = f.weapon === 'pistol' ? POSES.aim : f.hand === 'R' ? POSES.hookWindR : POSES.hookWindL;
+    if (f.weapon !== 'pistol') yaw = face - (f.hand === 'R' ? 0.6 : -0.6);
+  } else if (melee && f.slot) {
+    if (dist > HOOK.reach * 0.9) {
+      yaw = moveTo(world, c, o.pos, HORDE.run);
+      moving = HORDE.run;
+      pose = POSES.run;
+    } else if (f.cd <= 0) windUp(world, c);
+  } else if (
+    !melee &&
+    f.slot &&
+    dist < HORDE.gunRange &&
+    f.cd <= 0 &&
+    lineOfSight(world, { ...c.pos, y: 1.5 }, { ...o.pos, y: 1.4 })
+  ) {
+    windUp(world, c);
+  } else {
+    // Waiting for a turn: hold the ring, strafe round it, shout.
+    const [r0, r1] = HORDE.ring;
+    const ring = f.weapon === 'pistol' ? 9 : (r0 + r1) / 2;
+    if (world.t >= f.strafeAt) {
+      f.strafe = world.rng.next() < 0.5 ? 1 : -1;
+      f.strafeAt = world.t + world.rng.range(1.5, 3.5);
+    }
+    const a = Math.atan2(c.pos.x - o.pos.x, c.pos.z - o.pos.z) + f.strafe * 0.35;
+    const want = { x: o.pos.x + Math.sin(a) * ring, y: 0, z: o.pos.z + Math.cos(a) * ring };
+    if (dist2d(c.pos, want) > 0.6) {
+      const fast = dist > ring + 3;
+      moveTo(world, c, want, fast ? HORDE.run : HORDE.walk);
+      moving = fast ? HORDE.run : HORDE.walk;
+      pose = fast ? POSES.run : POSES.agitated;
+    }
+    if (world.rng.next() < DT * 0.06) civSay(world, c, world.rng.pick(HORDE_TAUNTS));
+  }
+  // Turn and pose, with a walking leg swing when moving.
+  c.yaw = wrapAngle(c.yaw + wrapAngle(yaw - c.yaw) * (1 - Math.exp(-10 * DT)));
+  for (let i = 0; i < pose.length; i++) c.blend[i] = damp(c.blend[i] ?? 0, pose[i] ?? 0, 14, DT);
+  const out = c.blend.slice();
+  if (moving) {
+    const amp = moving > 2 ? 0.9 : 0.45;
+    const s = Math.sin(c.runPhase);
+    out[12] = (out[12] ?? 0) + s * amp;
+    out[14] = (out[14] ?? 0) - s * amp;
+    out[13] = Math.max(0, -s) * amp;
+    out[15] = Math.max(0, s) * amp;
+  }
+  c.pose = out;
+}
+
+function windUp(world: World, c: Civilian): void {
+  const f = c.fighter!;
+  const o = world.officer;
+  f.windAt = world.t;
+  f.hand = world.rng.next() < 0.5 ? 'L' : 'R';
+  f.from = { x: o.pos.x, z: o.pos.z };
+  world.events.push({ t: world.t, type: 'hordeWindup', id: c.id, weapon: f.weapon });
+  // Nobody hits you from behind without a sound first.
+  if (!inView(world, c)) civSay(world, c, world.rng.pick(BEHIND), true);
+  else if (world.rng.next() < 0.3) civSay(world, c, world.rng.pick(HORDE_TAUNTS));
+}
+
+function release(world: World, c: Civilian, dist: number): void {
+  const f = c.fighter!;
+  const o = world.officer;
+  f.windAt = -1;
+  const [c0, c1] = HOOK.cd;
+  if (f.weapon === 'pistol') {
+    const seen = lineOfSight(world, { ...c.pos, y: 1.5 }, { ...o.pos, y: 1.4 });
+    const hit =
+      seen && dist < HORDE.gunRange && world.rng.next() < HORDE.gunHit * (1 - dist / (HORDE.gunRange * 1.5));
+    f.cd = world.rng.range(1.2, 2.4);
+    world.events.push({ t: world.t, type: 'hordeShot', id: c.id, hit });
+    if (hit) hurtOfficer(world, c, 'gun', HORDE.gunDamage);
+    return;
+  }
+  const moved = Math.hypot(o.pos.x - f.from.x, o.pos.z - f.from.z);
+  const reach = f.weapon === 'knife' ? 1.25 : HOOK.reach;
+  const hit = o.alive && !o.away && dist <= reach && moved <= HOOK.dodge && world.rng.next() < HOOK.hit;
+  f.missed = !hit;
+  f.follow = hit ? HOOK.follow : HOOK.missFollow;
+  f.cd = world.rng.range(c0, c1) + f.follow;
+  world.events.push({
+    t: world.t,
+    type: 'punch',
+    by: 'driver',
+    hand: f.hand,
+    phase: 'land',
+    hit,
+    ...(hit ? { target: 'officer' } : {}),
+    from: c.id,
+  });
+  if (hit)
+    hurtOfficer(
+      world,
+      c,
+      f.weapon === 'knife' ? 'knife' : 'fist',
+      f.weapon === 'knife' ? HORDE.knifeDamage : HOOK.damage,
+    );
+}
+
+function hurtOfficer(
+  world: World,
+  c: Civilian,
+  by: 'gun' | 'knife' | 'fist',
+  range: readonly [number, number],
+): void {
+  const o = world.officer;
+  const h = world.horde!;
+  const dmg = world.rng.range(range[0], range[1]);
+  if (by === 'fist') h.landed++;
+  o.hp = by === 'fist' && h.landed <= 2 ? Math.max(1, o.hp - dmg) : o.hp - dmg;
+  if (by === 'fist') officerFistsOf(o).reel = HOOK.reel;
+  const oi = world.officers.indexOf(o);
+  const at = { x: Math.round(c.pos.x * 100) / 100, z: Math.round(c.pos.z * 100) / 100 };
+  world.events.push({ t: world.t, type: 'officerHit', hp: o.hp, by, at, ...(oi > 0 ? { oi } : {}) });
+  if (by === 'fist') world.events.push({ t: world.t, type: 'officerStagger', ...(oi > 0 ? { oi } : {}) });
+  if (o.hp <= 0 && o.alive) officerFalls(world, o);
+}

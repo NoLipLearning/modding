@@ -654,6 +654,27 @@ export function createPlay(d: PlayDeps) {
         if (e.by === 'officer' && mine(e) && e.phase === 'windup') fistAt = { t: e.t, hand: e.hand };
         if (e.phase === 'land' && e.hit) sfx.thud(e.by === 'officer' ? driverAt(w, e) : undefined);
         break;
+      case 'hordeSpawn': {
+        // Plan 13: a cleared body comes back as a new rioter, wounds and all mended.
+        const h = d.views.bodyHit({
+          kind: 'civilian',
+          id: e.id,
+          zone: 'torso',
+          part: 0,
+          local: { x: 0, y: 0, z: 0 },
+          p: { x: 0, y: 0, z: 0 },
+          n: { x: 0, y: 1, z: 0 },
+        });
+        if (h) gore.mend(h);
+        break;
+      }
+      case 'hordeShot': {
+        const c = w.civilians.find((x) => x.id === e.id);
+        const at = c ? { x: c.pos.x, y: 1.4, z: c.pos.z } : undefined;
+        sfx.shot(at);
+        if (!e.hit) sfx.whiz();
+        break;
+      }
       case 'shove':
         if (mine(e)) shoveAt = e.t;
         if (e.hit) sfx.thud(driverAt(w, e));

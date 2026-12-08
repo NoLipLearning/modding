@@ -51,7 +51,7 @@ type Ci = {
 type Shot = {
   label: string;
   /** What to look at: the suspect's chest, his feet, or a fixed point. */
-  at: 'chest' | 'body' | V;
+  at: 'chest' | 'body' | 'officer' | V;
   /** Metres from the target, and the angle round it (0 = in front of the suspect, or from +z for a point). */
   dist: number;
   angle: number;
@@ -240,6 +240,27 @@ const SCENES: Scene[] = [
       { label: 'bodycam', at: 'chest', dist: 1.0, angle: 0, light: true, times: [0] },
     ],
   },
+  {
+    name: 'horde',
+    title: 'Plan 13: Mandatory Overtime, the hidden horde arena (wave 2, crowd ring and attackers)',
+    setup: async (page) => {
+      await page.evaluate(() => {
+        const ci = window.__ci as unknown as Ci & { freeze(on: boolean): void };
+        ci.start({ seed: 5, horde: true, driverMode: 'comply' });
+        ci.freeze(true);
+        const w = ci.world() as unknown as { officer: { hp: number }; horde: { wave: number } };
+        w.officer.hp = 1e9;
+        for (let i = 0; i < 400 && w.horde.wave < 2; i++) ci.advance(0.1);
+        ci.advance(6);
+      });
+    },
+    shots: [
+      { label: 'ahead', at: 'officer', dist: 0, angle: 0, times: [0] },
+      { label: 'left', at: 'officer', dist: 0, angle: Math.PI / 2, times: [0.5] },
+      { label: 'behind', at: 'officer', dist: 0, angle: Math.PI / 2, times: [1] },
+      { label: 'right', at: 'officer', dist: 0, angle: Math.PI / 2, times: [1.5] },
+    ],
+  },
 ];
 
 /** Puts the officer's eye `dist` metres from the target at `angle`, looking at it, and runs `t` seconds on. */
@@ -248,6 +269,14 @@ async function place(page: Page, s: Shot, t: number): Promise<void> {
     ([s, t, eye]) => {
       const ci = window.__ci as unknown as Ci;
       const w = ci.world();
+      if (s.at === 'officer') {
+        // Look out from where the officer stands now, `angle` round from his current heading.
+        const o = w.officer as unknown as { pos: V; yaw: number };
+        const yaw = o.yaw + s.angle;
+        ci.input({ yaw, pitch: -0.12 });
+        ci.advance(Math.max(1 / 30, t));
+        return;
+      }
       const target =
         s.at === 'chest'
           ? ci.driverHitParts()[1]!
