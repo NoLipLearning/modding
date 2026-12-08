@@ -494,7 +494,7 @@ export function createGore(
                 (h) => h.pivot === spec.pivot && h.at.distanceTo(at) < 0.11 / BODY_SCALE,
               );
               stage = Math.min(3, near.length + 1);
-              big = stage > 1 || list.filter((h) => h.big).length < 2;
+              big = !proTune().flat && (stage > 1 || list.filter((h) => h.big).length < 2);
               list.push({ pivot: spec.pivot, at: at.clone(), big: big && stage === 1 });
             }
             const rout =
@@ -505,7 +505,7 @@ export function createGore(
                   : base;
             const rin =
               hs === 'pro'
-                ? Math.max(0.03, base * (0.45 + 0.28 * (stage - 1)) * proTune().entry)
+                ? Math.max(proTune().flat ? 0.02 : 0.03, base * (0.45 + 0.28 * (stage - 1)) * proTune().entry)
                 : hs === 'crater'
                   ? rout * 0.8
                   : hs === 'chunk'
@@ -524,7 +524,10 @@ export function createGore(
                 driver.carve(spec.pivot, inP.clone().lerp(outP, k / steps), rt, hash32(seed, 50 + k), true);
               driver.carve(spec.pivot, hit.enter ?? entry, rt * 1.15, hash32(seed, 49), true);
             }
-            if (hs === 'crater' || (hs === 'pro' && (stage > 1 || proTune().entry > 1.5))) {
+            if (
+              hs === 'crater' ||
+              (hs === 'pro' && !proTune().flat && (stage > 1 || proTune().entry > 1.5))
+            ) {
               // A deep dark core down the middle of it.
               driver.carve(
                 spec.pivot,

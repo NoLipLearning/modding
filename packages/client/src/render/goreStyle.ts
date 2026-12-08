@@ -21,11 +21,13 @@ export const goreStyle = (): GoreStyle => style;
 /** 'pro' is the Dec 8 pick: small way in, blown-out way out, wounds that grow when hit again. */
 export type HoleStyle = 'now' | 'tunnel' | 'crater' | 'chunk' | 'pro';
 /** Versions of the pro look shown to Eric on Dec 8: `?hole=pro`, `promeaty`, `probleed`, `procomic`. */
-export type ProTune = { entry: number; ring: number; stain: number; comic: boolean };
+export type ProTune = { entry: number; ring: number; stain: number; comic: boolean; flat?: boolean };
 const TUNES: Record<string, ProTune> = {
   pro: { entry: 1, ring: 1, stain: 1, comic: false },
   promeaty: { entry: 1.7, ring: 1.3, stain: 1, comic: false },
   probleed: { entry: 0.8, ring: 1, stain: 1.9, comic: false },
+  // Like most shooters: the body keeps its shape, the wound is a dark dot, a red ring and a stain.
+  propaint: { entry: 0.5, ring: 1.5, stain: 1.7, comic: false, flat: true },
   procomic: { entry: 1.2, ring: 1.7, stain: 0.6, comic: true },
 };
 let tune: ProTune = TUNES.pro!;
