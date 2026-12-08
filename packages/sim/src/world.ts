@@ -24,6 +24,7 @@ import { MOOD_START, updateMood } from './driver/mood';
 import { applyTwists, rollTwists, updateTwists } from './driver/twists';
 import { rollWildcard, updateWildcard } from './driver/wildcards';
 import { startShootout } from './driver/shootout';
+import { updateHeat } from './heat';
 import { COMMANDS, issueCommand } from './commands';
 import type { CommandId } from '@ci/shared';
 import { updateCamOff, updateDispatch, updateMission } from './mission';
@@ -621,6 +622,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       updateStop(world);
       updateCivilians(world);
       updateHorde(world);
+      updateHeat(world);
     },
     false,
   );

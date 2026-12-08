@@ -320,6 +320,11 @@ export function damageCivilian(
   c.goal = null;
   c.phoneOut = false;
   setState(c, 'down');
-  world.events.push({ t: world.t, type: 'civilianHit', id: c.id, zone, dead, by, weapon });
+  // Plan 13: a bystander who joined the fight is no longer a bystander (armed: fair game).
+  const iv =
+    c.fighter && !world.horde
+      ? { intervener: c.fighter.weapon === 'fist' ? ('unarmed' as const) : ('armed' as const) }
+      : {};
+  world.events.push({ t: world.t, type: 'civilianHit', id: c.id, zone, dead, by, weapon, ...iv });
   if (!dead) civSay(world, c, world.rng.pick(CIV_LINES.hurt), true);
 }

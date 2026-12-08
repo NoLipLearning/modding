@@ -1,6 +1,7 @@
 import type { OfficerJump } from './jump';
 import type { Wildcard } from './driver/wildcards';
 import type { Shooter } from './driver/shootout';
+import type { HeatState } from './heat';
 import type { Fighter, HordeState } from './horde';
 import type { OfficerWound } from './officerWounds';
 import type { Story } from './dialogue/story';
@@ -737,6 +738,8 @@ export type World = {
   twistsFired: TwistId[];
   /** Plan 13 step 6: this call's wildcard, if one rolled (see `driver/wildcards.ts`). */
   wildcard?: Wildcard;
+  /** Plan 13 step 8: how hot the call has run (bad shooting in front of people). */
+  heat?: HeatState;
   proc: Procedure;
   doors: DoorState[];
   civilians: Civilian[];

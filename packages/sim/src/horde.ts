@@ -284,7 +284,7 @@ function moveTo(world: World, c: Civilian, to: Vec3, speed: number): number {
   return yaw;
 }
 
-function tickFighter(world: World, c: Civilian): void {
+export function tickFighter(world: World, c: Civilian): void {
   const f = c.fighter!;
   const o = world.officer;
   const dist = dist2d(c.pos, o.pos);
@@ -429,7 +429,7 @@ function hurtOfficer(
   range: readonly [number, number],
 ): void {
   const o = world.officer;
-  const h = world.horde!;
+  const h = world.horde ?? (world.heat ??= { n: 0, interveners: 0, landed: 0, rolled: 0 });
   const dmg = world.rng.range(range[0], range[1]);
   if (by === 'fist') h.landed++;
   o.hp = by === 'fist' && h.landed <= 2 ? Math.max(1, o.hp - dmg) : o.hp - dmg;

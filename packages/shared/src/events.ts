@@ -126,6 +126,8 @@ export type SimEvent =
         dead: boolean;
         by: 'officer' | 'driver';
         weapon: 'pistol' | 'taser' | 'spray' | 'beanbag' | 'fist';
+        /** Plan 13: a bystander who had joined the fight (armed or not). */
+        intervener?: 'armed' | 'unarmed';
       }
     >
   | E<'civilianLeft', { id: string }>
@@ -298,6 +300,9 @@ export type SimEvent =
   | E<'officerStagger'>
   /** Plan 13 step 4: a hop, a climb onto a ledge, a landing from a height. */
   | E<'jump'>
+  /** Plan 13 step 8: heat rose (bad shooting in front of people), or a bystander stepped in. */
+  | E<'heat', { n: number }>
+  | E<'intervene', { id: string; weapon: 'fist' | 'knife' | 'pistol'; phase: 'rush' | 'fetch' | 'back' }>
   /** Plan 13 step 7: a shooter in a shootout changes what he is doing. */
   | E<'shooter', { phase: 'inCover' | 'peek' | 'duck' | 'reloading' | 'surrender' | 'flee' | 'charge' }>
   /** Plan 13 step 6: a wildcard's tell, its firing, or the officer countering it. */
@@ -417,6 +422,8 @@ export const SIM_EVENT_TYPES = [
   'punch',
   'officerStagger',
   'jump',
+  'heat',
+  'intervene',
   'shooter',
   'wildcard',
   'mantle',
