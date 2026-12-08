@@ -1,4 +1,5 @@
-import type { Vec3, VoiceId } from '@ci/shared';
+import { lineKey, type Vec3, type VoiceId } from '@ci/shared';
+import { record } from './ledger';
 import { getVolumes, sfx } from './sfx';
 import { occlusionAt } from './acoustics';
 import { duckRadio, hasClip, playClip, playMumble, stopClips } from './clips';
@@ -100,7 +101,17 @@ export function say(
         stopNow = c.stop;
         return { seconds: c.seconds, ended: null };
       }
-      if (!synth || !browserVoiceOn()) return { seconds: staticFor(text), ended: null };
+      if (!synth || !browserVoiceOn()) {
+        // Radio static stands in for the missing clip: a fallback, as far as the ledger is concerned.
+        record({
+          kind: 'mumble',
+          speaker: voice,
+          text,
+          key: lineKey(text),
+          bus: channel === 'radio' ? 'radio' : 'sfx',
+        });
+        return { seconds: staticFor(text), ended: null };
+      }
       try {
         const u = new SpeechSynthesisUtterance(text);
         const v = VOICE[voice];
@@ -114,6 +125,7 @@ export function say(
           u.onerror = () => resolve();
         });
         stopNow = () => synth.cancel();
+        record({ kind: 'browserVoice', speaker: voice, text, key: lineKey(text), at: from, gain: u.volume });
         synth.speak(u);
         return { seconds: null, ended };
       } catch {
@@ -168,10 +180,12 @@ export function sayOnCue(
   else if (channel === 'voice') {
     // No recording yet: the caption carries the words and a murmur stands in for the voice. The
     // browser's own voice says one thing at a time and would push the lines after it back.
-    const m = playMumble(voice, seconds, vol, from);
+    const m = playMumble(voice, seconds, vol, from, text, !!occ?.cutoff);
     if (m) stop = m.stop;
-  } else if (!synth || !browserVoiceOn()) staticFor(text);
-  else {
+  } else if (!synth || !browserVoiceOn()) {
+    record({ kind: 'mumble', speaker: voice, text, key: lineKey(text), bus: 'radio', seconds });
+    staticFor(text);
+  } else {
     try {
       const u = new SpeechSynthesisUtterance(text);
       const v = VOICE[voice];
@@ -182,6 +196,15 @@ export function sayOnCue(
       u.volume = Math.max(0, Math.min(1, vol * getVolumes().voice));
       stop = () => synth.cancel();
       // The browser says one thing at a time, so a line that runs long just pushes the next one back.
+      record({
+        kind: 'browserVoice',
+        speaker: voice,
+        text,
+        key: lineKey(text),
+        at: from,
+        gain: u.volume,
+        seconds,
+      });
       synth.speak(u);
     } catch {
       /* speech unavailable: captions still show */

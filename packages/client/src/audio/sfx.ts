@@ -1,4 +1,5 @@
 import type { Surface, Vec3 } from '@ci/shared';
+import { ledgerListener, record } from './ledger';
 import { listenerPos, ringStrength, listenerSpace, occlusionAt, type Space } from './acoustics';
 import { SPACES, WET, makeImpulse } from './reverb';
 import { initSamples, loopSample, playSample, whenSample } from './samples';
@@ -62,6 +63,8 @@ const volumes: Volumes = { master: 0.8, sfx: 1, radio: 1, voice: 1, music: 0.7 }
 /** The last sounds played (newest last), for tests and debugging. */
 export const audioLog: string[] = [];
 const log = (name: string) => {
+  if (name.startsWith('sting:')) record({ kind: 'sting', speaker: name.slice(6), bus: 'music' });
+  else record({ kind: 'event', speaker: name });
   audioLog.push(name);
   if (audioLog.length > 60) audioLog.shift();
 };
@@ -313,6 +316,7 @@ export function initAudio(): void {
 
 /** Moves the ears to the camera. `fwd` and `up` are unit vectors. */
 export function setListener(pos: Vec3, fwd: Vec3, up: Vec3): void {
+  ledgerListener(pos, fwd);
   if (!ctx) return;
   setReverbSpace(listenerSpace());
   const l = ctx.listener;

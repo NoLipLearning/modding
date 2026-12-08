@@ -14,7 +14,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { TIMES_OF_DAY } from '@ci/shared';
-import { chaosCall, chaosShift, seedsFrom, type ChaosResult } from '@ci/sim';
+import { CHAOS_WARNINGS, chaosCall, chaosShift, seedsFrom, type ChaosResult } from '@ci/sim';
 import { loadContent } from '../packages/server/src/content';
 
 const args = process.argv.slice(2);
@@ -50,7 +50,7 @@ for (const incident of incidents) {
   );
   results.push(...mine);
   const ended = mine.filter((r) => r.ended).length;
-  const bad = mine.reduce((n, r) => n + r.problems.filter((p) => p.kind !== 'neverEnds').length, 0);
+  const bad = mine.reduce((n, r) => n + r.problems.filter((p) => !CHAOS_WARNINGS.includes(p.kind)).length, 0);
   const grades = tally(mine.map((r) => r.grade ?? '-'));
   console.log(
     `${bad ? '✗' : '✓'} ${incident.id.padEnd(28)} ${ended}/${runs} ended · grades ${grades}${bad ? ` · ${bad} problems` : ''}`,
@@ -62,7 +62,7 @@ if (!only) {
     for (const seed of seedsFrom(seed0 ^ 0x5417, shifts)) {
       const r = chaosShift(patrol, catalog.incidents, { seed, checkDeterminism: true });
       results.push(r);
-      const bad = r.problems.filter((p) => p.kind !== 'neverEnds').length;
+      const bad = r.problems.filter((p) => !CHAOS_WARNINGS.includes(p.kind)).length;
       console.log(
         `${bad ? '✗' : '✓'} ${r.call.padEnd(28)} seed ${seed} · ${r.ended ? 'ended' : 'did not end'} after ${Math.round(r.seconds / 60)} min${bad ? ` · ${bad} problems` : ''}`,
       );
@@ -70,7 +70,7 @@ if (!only) {
 }
 
 const problems = results.flatMap((r) => r.problems);
-const failing = problems.filter((p) => strict || p.kind !== 'neverEnds');
+const failing = problems.filter((p) => strict || !CHAOS_WARNINGS.includes(p.kind));
 console.log(`\n${results.length} runs in ${Math.round((Date.now() - t0) / 1000)} s, first seed ${seed0}.`);
 const groups = new Map<string, typeof problems>();
 for (const p of problems) {

@@ -3,6 +3,7 @@ dist/
 artifact/
 test-results/
 playwright-report/
+proof-out/
 *.tsbuildinfo
 .superpowers/
 packages/client/public/packs/

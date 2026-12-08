@@ -235,11 +235,13 @@ export {
   type CaseStamp,
 } from './cases';
 export {
+  CHAOS_WARNINGS,
   chaosBot,
   chaosCall,
   chaosShift,
   badReview,
   notANumber,
+  sanity,
   seedsFrom,
   type ChaosProblem,
   type ChaosResult,

@@ -1,4 +1,5 @@
 import { lineKey, type Vec3, type VoiceId } from '@ci/shared';
+import { record } from './ledger';
 import { audioGraph, audioLog, getVolumes, whenAudioReady } from './sfx';
 
 /**
@@ -181,6 +182,17 @@ export function playClip(
   };
   playing.add(src);
   src.start(0, Math.min(from, buf.duration), Math.max(0.05, length));
+  record({
+    kind: 'clip',
+    speaker: voice,
+    text,
+    key: lineKey(text),
+    bus: radio ? 'radio' : bus === g.dry ? 'dry' : 'sfx',
+    gain: gain.gain.value,
+    at,
+    muffled: !!muffle,
+    seconds: Math.min(length, buf.duration) / rate,
+  });
   audioLog.push(`clip:${id}`);
   if (audioLog.length > 60) audioLog.shift();
   return {
@@ -206,6 +218,9 @@ export function playMumble(
   seconds: number,
   volume: number,
   at?: Vec3,
+  /** The line the murmur stands in for, for the sound ledger. */
+  text = '',
+  muffled = false,
 ): { stop: () => void } | null {
   const g = audioGraph();
   if (!g || seconds <= 0) return null;
@@ -243,6 +258,17 @@ export function playMumble(
   playing.add(src);
   src.onended = () => playing.delete(src);
   src.start();
+  record({
+    kind: 'mumble',
+    speaker: voice,
+    text,
+    key: text ? lineKey(text) : undefined,
+    bus: voice === 'officer' && !at ? 'dry' : 'sfx',
+    gain: gain.gain.value,
+    at,
+    muffled,
+    seconds: Math.min(seconds, 12),
+  });
   audioLog.push(`mumble:${voice}`);
   if (audioLog.length > 60) audioLog.shift();
   return {

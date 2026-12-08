@@ -1,0 +1,309 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import type { Browser, Page } from '@playwright/test';
+import { expect, openGame, test } from './fixtures';
+
+/**
+ * Proof pictures (`npm run proof -- <scene>`, see docs/testing.md): sets a named moment up in the
+ * real game on a fixed seed, takes pictures from fixed spots, and writes what was heard and how much
+ * memory the graphics card holds. Run it before and after a change to get a before/after picture.
+ * Only runs when asked for:
+ *
+ *   PROOF=<scene>[,<scene>]  which scenes ("all" for every one)
+ *   PROOF_OUT=<dir>          where to write <scene>.png and <scene>.json
+ *   PROOF_BEFORE=<dir>       an earlier run's folder: also writes <scene>-before-after.png
+ *
+ * Adding a scene: a `setup` that puts the moment together through `window.__ci`, and the `shots`
+ * to take of it. Copy one of the scenes below.
+ */
+declare const process: { env: Record<string, string | undefined> };
+const WANT = process.env.PROOF;
+const OUT = process.env.PROOF_OUT ?? 'proof-out';
+const BEFORE = process.env.PROOF_BEFORE;
+
+type V = { x: number; y: number; z: number };
+type W = {
+  t: number;
+  officer: { pos: V; hp: number; fl?: boolean };
+  driver: { pos: V; yaw: number; state: string; exitAt: number; beatAt: number; tasedCount?: number };
+  cars: {
+    id: string;
+    pos: V;
+    yaw: number;
+    speed: number;
+    lights: boolean;
+    siren: boolean;
+    police: boolean;
+  }[];
+  events: { type: string }[];
+};
+type Ci = {
+  world(): W;
+  advance(s: number): void;
+  input(p: Record<string, unknown>): void;
+  start(o: Record<string, unknown>): void;
+  officerEye(): V | null;
+  driverHitParts(): V[];
+  stats(): { memory: { geometries: number; textures: number; programs: number } };
+  sound: { summary(): unknown; clear(): void };
+};
+
+/** A picture to take: where the camera stands relative to a target, and at which moments. */
+type Shot = {
+  label: string;
+  /** What to look at: the suspect's chest, his feet, or a fixed point. */
+  at: 'chest' | 'body' | V;
+  /** Metres from the target, and the angle round it (0 = in front of the suspect, or from +z for a point). */
+  dist: number;
+  angle: number;
+  height?: number;
+  light?: boolean;
+  /** Seconds of game time to run on before each picture (several = a strip of the same view over time). */
+  times?: number[];
+};
+type Scene = { name: string; title: string; setup: (page: Page) => Promise<void>; shots: Shot[] };
+
+const EYE = 1.38;
+
+/** The traffic stop driver out of his car and standing still on an empty stretch of Main St. */
+async function standingDriver(page: Page, mode: 'comply' | 'fight', seed = 3, car = false): Promise<void> {
+  await page.evaluate(
+    ([mode, seed, car]) => {
+      const ci = window.__ci as unknown as Ci;
+      ci.start({ seed, mission: 'traffic-stop', driverMode: mode, levelId: 'neighborhood', car });
+      const w = ci.world();
+      w.officer.hp = 100000;
+      w.driver.exitAt = 0;
+      for (let i = 0; i < 100 && w.driver.state !== 'standing'; i++) ci.advance(0.1);
+      w.driver.beatAt = w.t + 1000;
+      w.driver.pos.x = 0;
+      w.driver.pos.z = -45;
+      w.officer.pos.x = 0;
+      w.officer.pos.z = -42;
+      ci.advance(0.1);
+    },
+    [mode, seed, car] as const,
+  );
+  await page.keyboard.press('Tab');
+}
+
+/** Aims at the suspect's chest from where the officer stands, with any extra input, and runs on. */
+const aimAtChest = (page: Page, input: Record<string, unknown>, seconds: number) =>
+  page.evaluate(
+    ([input, seconds, eye]) => {
+      const ci = window.__ci as unknown as Ci;
+      const w = ci.world();
+      const c = ci.driverHitParts()[1]!;
+      const from = ci.officerEye() ?? { x: w.officer.pos.x, y: eye, z: w.officer.pos.z };
+      const dx = c.x - from.x;
+      const dz = c.z - from.z;
+      ci.input({ yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(c.y - from.y, Math.hypot(dx, dz)), ...input });
+      ci.advance(seconds);
+    },
+    [input, seconds, EYE] as const,
+  );
+
+const SCENES: Scene[] = [
+  {
+    name: 'person',
+    title: 'A standing suspect, front, side and back (night, flashlight)',
+    setup: (page) => standingDriver(page, 'comply'),
+    shots: [
+      { label: 'front', at: 'body', dist: 3, angle: 0, light: true },
+      { label: 'his left', at: 'body', dist: 3, angle: Math.PI / 2, light: true },
+      { label: 'back', at: 'body', dist: 3, angle: Math.PI, light: true },
+      { label: 'face', at: { x: 0, y: 1.72, z: -45 }, dist: 0.8, angle: Math.PI, light: true },
+    ],
+  },
+  {
+    name: 'taser',
+    title: 'Tased: the wires, the fall, and on the ground',
+    setup: async (page) => {
+      await standingDriver(page, 'comply');
+      await page.evaluate(() => {
+        // A calm body that stays down for the pictures (see the taser struggle notes).
+        (window.__ci as unknown as Ci).world().driver.tasedCount = 30;
+      });
+      await aimAtChest(page, { weapon: 2, aim: true }, 0.8);
+      await aimAtChest(page, { weapon: 2, aim: true, fire: true }, 1 / 30);
+      await aimAtChest(page, { weapon: 2, aim: true }, 0.2);
+    },
+    shots: [
+      { label: 'from the gun', at: 'chest', dist: 3, angle: 0, times: [0, 0.4, 1.2] },
+      { label: 'from the side', at: 'body', dist: 3.5, angle: Math.PI / 2, light: true, times: [0.5] },
+      { label: 'on the ground', at: 'body', dist: 2.2, angle: 0.6, height: 2.2, light: true, times: [1] },
+    ],
+  },
+  {
+    name: 'shot',
+    title: 'One round in the chest, then three: the wound close up',
+    setup: async (page) => {
+      await standingDriver(page, 'fight');
+      for (let i = 0; i < 3; i++) {
+        await aimAtChest(page, { weapon: 1, aim: true }, i ? 0.3 : 0.6);
+        await aimAtChest(page, { weapon: 1, aim: true, fire: true }, 1 / 30);
+        await aimAtChest(page, { weapon: 1, aim: false }, 0.1);
+      }
+    },
+    shots: [
+      { label: 'impact', at: 'chest', dist: 2.5, angle: 0, light: true },
+      { label: 'wound close up', at: 'chest', dist: 0.9, angle: 0.4, light: true, times: [1.5] },
+      { label: 'on the ground', at: 'body', dist: 2.4, angle: 0.8, height: 2.2, light: true, times: [2] },
+    ],
+  },
+  {
+    name: 'lightbar-window',
+    title: 'Patrol car lights on beside a house window, across the flash cycle',
+    setup: async (page) => {
+      await standingDriver(page, 'comply', 3, true);
+      await page.evaluate(() => {
+        const ci = window.__ci as unknown as Ci;
+        const w = ci.world();
+        // The house at (-40, 78) on Main St's north side: the car parks beside it, lights on.
+        const car = w.cars.find((c) => c.id === 'unit') ?? w.cars.find((c) => c.police);
+        if (!car) throw new Error('no patrol car on this call');
+        car.pos.x = -40;
+        car.pos.z = 87;
+        car.yaw = Math.PI / 2;
+        car.speed = 0;
+        car.lights = true;
+        w.driver.pos.x = -30;
+        w.driver.pos.z = 95;
+        ci.advance(0.2);
+      });
+    },
+    shots: [
+      {
+        label: 'the house front',
+        at: { x: -40, y: 1.8, z: 82 },
+        dist: 14,
+        angle: Math.PI,
+        times: [0, 0.15, 0.3, 0.45],
+      },
+      { label: 'from the side', at: { x: -40, y: 1.8, z: 82 }, dist: 12, angle: 2.4, times: [0, 0.2] },
+    ],
+  },
+];
+
+/** Puts the officer's eye `dist` metres from the target at `angle`, looking at it, and runs `t` seconds on. */
+async function place(page: Page, s: Shot, t: number): Promise<void> {
+  await page.evaluate(
+    ([s, t, eye]) => {
+      const ci = window.__ci as unknown as Ci;
+      const w = ci.world();
+      const target =
+        s.at === 'chest'
+          ? ci.driverHitParts()[1]!
+          : s.at === 'body'
+            ? { x: w.driver.pos.x, y: 1.0, z: w.driver.pos.z }
+            : s.at;
+      const base = typeof s.at === 'string' ? w.driver.yaw : 0;
+      const a = base + s.angle;
+      w.officer.pos.x = target.x - Math.sin(a) * s.dist;
+      w.officer.pos.z = target.z - Math.cos(a) * s.dist;
+      const from = s.height ?? eye;
+      const dx = target.x - w.officer.pos.x;
+      const dz = target.z - w.officer.pos.z;
+      const aim = { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(target.y - from, Math.hypot(dx, dz)) };
+      if (!!w.officer.fl !== !!s.light) {
+        ci.input({ ...aim, flashlightToggle: true });
+        ci.advance(1 / 30);
+      }
+      ci.input(aim);
+      ci.advance(Math.max(1 / 30, t));
+    },
+    [s, t, EYE] as const,
+  );
+  // Let a couple of frames draw what the sim now says.
+  await page.waitForTimeout(400);
+}
+
+async function sheet(browser: Browser, path: string, title: string, tiles: { src: string; label: string }[]) {
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+  const p = await ctx.newPage();
+  const cells = tiles.map((t) => `<figure><img src="${t.src}"><figcaption>${t.label}</figcaption></figure>`);
+  await p.setContent(
+    `<style>body{margin:0;background:#111;color:#eee;font:14px sans-serif}h1{font-size:18px;margin:10px 12px}
+     main{display:grid;grid-template-columns:repeat(4,max-content);gap:6px;padding:0 12px 12px}
+     figure{margin:0}img{display:block;width:380px}figcaption{padding:3px 0 6px;color:#bbb}</style>
+     <h1>${title}</h1><main>${cells.join('')}</main>`,
+  );
+  await p.waitForFunction(() => [...document.images].every((i) => i.complete));
+  await p.locator('body').screenshot({ path });
+  await ctx.close();
+}
+
+const dataUrl = (file: string) => `data:image/png;base64,${readFileSync(file).toString('base64')}`;
+
+const chosen = !WANT ? [] : WANT === 'all' ? SCENES : SCENES.filter((s) => WANT.split(',').includes(s.name));
+
+test.describe('proof pictures', () => {
+  test.skip(!WANT, 'set PROOF=<scene> (or run `npm run proof -- <scene>`)');
+  test.beforeAll(() => mkdirSync(OUT, { recursive: true }));
+
+  test('the scenes asked for exist', () => {
+    const unknown = WANT!.split(',').filter((n) => n !== 'all' && !SCENES.some((s) => s.name === n));
+    expect(unknown, `known scenes: ${SCENES.map((s) => s.name).join(', ')}`).toEqual([]);
+  });
+
+  for (const scene of chosen)
+    test(scene.name, async ({ page, browser, errors }) => {
+      test.setTimeout(600_000);
+      await openGame(page);
+      await page.mouse.click(5, 5); // lets the browser start sound, so voices count
+      // Voice clips load in the background; a line said before its clip is ready murmurs instead,
+      // which would read as a missing recording. Wait (up to two minutes) until nearly all are in;
+      // the notes say how many were ready, so a murmur can be told apart from a missing clip.
+      const clips = () =>
+        page.evaluate(() =>
+          (window.__ci as unknown as { clips(): { listed: number; ready: number } }).clips(),
+        );
+      for (let i = 0; i < 120; i++) {
+        const c = await clips();
+        if (c.listed > 0 && c.ready >= c.listed * 0.98) break;
+        await page.waitForTimeout(1000);
+      }
+      await scene.setup(page);
+      const tiles: { src: string; label: string }[] = [];
+      for (const s of scene.shots) {
+        const times = s.times ?? [0];
+        let last = 0;
+        for (const t of times) {
+          await place(page, s, t - last);
+          last = t;
+          const buf = await page.screenshot({ clip: { x: 160, y: 90, width: 960, height: 540 } });
+          tiles.push({
+            src: `data:image/png;base64,${buf.toString('base64')}`,
+            label: times.length > 1 ? `${s.label}, +${t} s` : s.label,
+          });
+        }
+      }
+      const png = `${OUT}/${scene.name}.png`;
+      await sheet(browser, png, scene.title, tiles);
+      const facts = await page.evaluate(() => {
+        const ci = window.__ci as unknown as Ci;
+        return {
+          voices: ci.sound.summary(),
+          clipsReady: (ci as unknown as { clips(): unknown }).clips(),
+          memory: ci.stats().memory,
+        };
+      });
+      writeFileSync(
+        `${OUT}/${scene.name}.json`,
+        JSON.stringify({ scene: scene.name, ...facts, errors }, null, 1),
+      );
+      const before = BEFORE ? `${BEFORE}/${scene.name}.png` : null;
+      if (before && existsSync(before)) {
+        const ctx = await browser.newContext({ viewport: { width: 1700, height: 900 } });
+        const p = await ctx.newPage();
+        await p.setContent(
+          `<style>body{margin:0;background:#111;color:#eee;font:16px sans-serif}h2{margin:8px 12px}
+           img{display:block;max-width:1680px;margin:0 12px 12px}</style>
+           <h2>Before</h2><img src="${dataUrl(before)}"><h2>After</h2><img src="${dataUrl(png)}">`,
+        );
+        await p.waitForFunction(() => [...document.images].every((i) => i.complete));
+        await p.locator('body').screenshot({ path: `${OUT}/${scene.name}-before-after.png` });
+        await ctx.close();
+      }
+      expect(errors).toEqual([]);
+    });
+});
