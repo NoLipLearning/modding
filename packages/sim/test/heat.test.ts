@@ -27,7 +27,7 @@ function rampage(w: World) {
 }
 
 describe('heat (plan 13)', () => {
-  test('shooting a complying man in front of the clerk runs hot; she sometimes steps in', () => {
+  test('shooting a complying man in front of the clerk runs hot, but nobody steps in (turned off)', () => {
     let hot = 0;
     let stepped = 0;
     for (let seed = 1; seed <= 12; seed++) {
@@ -40,8 +40,7 @@ describe('heat (plan 13)', () => {
       expect(w.heat?.interveners ?? 0).toBeLessThanOrEqual(2);
     }
     expect(hot).toBeGreaterThan(8);
-    expect(stepped).toBeGreaterThan(0);
-    expect(stepped).toBeLessThan(12);
+    expect(stepped).toBe(0);
   }, 60_000);
 
   test('justified shooting adds no heat', () => {

@@ -15,7 +15,8 @@ export const HEAT = {
   earshot: 30,
   perHeat: 0.08,
   maxChance: 0.5,
-  maxInterveners: 2,
+  /** Off (Eric, Dec 8: rampage backlash was too much). Raise to bring bystanders stepping in back. */
+  maxInterveners: 0,
   fetch: [8, 15] as const,
   /** Chance an intervener goes for a weapon instead of rushing in (higher where there's one about). */
   fetchChance: 0.2,
