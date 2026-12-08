@@ -21,7 +21,7 @@ const CLOTH_SLOTS = new Set<number>([
   Slot.hat,
 ]);
 /** The untouched body under a carve: its distances and slots, and the bone that cannot be dug out. */
-import { holeStyle } from '../goreStyle';
+import { holeStyle, proTune } from '../goreStyle';
 export type Layers = {
   d0: Float32Array;
   slot0: Uint8Array;
@@ -68,6 +68,8 @@ export function carveGrid(
           const q = rnd(n * 0.37 + sd * 1e-5);
           const red = q < 0.55 ? Slot.flesh : q < 0.85 ? Slot.fleshB : Slot.fleshDark;
           if (!layers) g.slot[n] = red;
+          // Painted wounds: a near-black middle, so it reads as a hole from across the street.
+          else if (proTune().flat && holeStyle() === 'pro' && e < radius * 0.55) g.slot[n] = Slot.fleshDark;
           else {
             const deep = -layers.d0[n]!;
             const was = layers.slot0[n]!;
@@ -97,6 +99,20 @@ export function carveGrid(
                       : Slot.flesh;
             else g.slot[n] = red;
           }
+        } else if (holeStyle() === 'pro') {
+          // A bright wet ring round the hole, then a darker soaked band: without blood on the cloth
+          // round its edge a hole looks stuck on (the Left 4 Dead 2 wounds talk makes the same point).
+          const k = proTune().ring;
+          if (carve < 0.04 * k && d < 0)
+            g.slot[n] = proTune().comic
+              ? carve < 0.03 * k
+                ? Slot.flesh
+                : Slot.fleshDark
+              : carve < 0.016 * k
+                ? Slot.flesh
+                : carve < 0.028 * k
+                  ? Slot.rim
+                  : Slot.rimDark;
         } else if (carve < 0.025 && d < 0) g.slot[n] = carve < 0.012 ? Slot.rimDark : Slot.rim;
         if (-carve > d) g.d[n] = layers ? Math.min(-carve, layers.bone(x, y, z)) : -carve;
       }
@@ -130,10 +146,20 @@ export function soakColors(
     let w = 0;
     for (const s of soaks) {
       const age = Math.max(0, Math.min(1, (now - s.t0) / SOAK_SECONDS));
-      const wide = holeStyle() !== 'now' ? 1.6 : 1;
+      const wide = holeStyle() === 'pro' ? 1.6 * proTune().stain : holeStyle() !== 'now' ? 1.6 : 1;
       const reach = (SOAK_FROM + (SOAK_TO - SOAK_FROM) * age) * wide;
-      const e = Math.hypot(position[i * 3]! - s.x, position[i * 3 + 1]! - s.y, position[i * 3 + 2]! - s.z);
+      // pro: the stain runs down the body as it spreads (below the wound counts as nearer).
+      let dy = position[i * 3 + 1]! - s.y;
+      if (holeStyle() === 'pro' && dy < 0) dy /= 1 + 1.8 * age;
+      const e = Math.hypot(position[i * 3]! - s.x, dy, position[i * 3 + 2]! - s.z);
       w = Math.max(w, 1 - e / reach);
+      // A thin trickle that creeps down from the wound.
+      if (holeStyle() === 'pro' && proTune().flat) {
+        const down = s.y - position[i * 3 + 1]!;
+        const off = Math.abs(position[i * 3]! - s.x + Math.sin(down * 60) * 0.004);
+        if (down > 0 && down < 0.3 * age && off < 0.011 && Math.abs(position[i * 3 + 2]! - s.z) < 0.09)
+          w = Math.max(w, 0.9);
+      }
     }
     if (w <= 0) continue;
     const k = Math.min(0.85, w * 1.5);

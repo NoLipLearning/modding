@@ -10,7 +10,7 @@ import { createLensDrops } from './lensDrops';
 import { createAidScene, type AidSpot } from './aidScene';
 import { hash32 } from './sculpt/sdf';
 import { HEAD_EYE_Y } from './sculpt/anatomy';
-import { goreStyle, holeStyle } from './goreStyle';
+import { goreStyle, holeStyle, proTune } from './goreStyle';
 
 export type Gore = {
   reset(): void;
@@ -198,6 +198,8 @@ export function createGore(
   const aid = createAidScene(scene);
   /** The last place each body was hit (the way in), for the dressing to go on. */
   const aidSpots = new Map<HumanView, AidSpot>();
+  /** pro hole look: where each body has been hit, so a second round in the same place opens the wound. */
+  const proHits = new Map<HumanView, { pivot: string; at: THREE.Vector3; big: boolean }[]>();
   const lumps = createLumps(scene, boxes);
   const impacts = createImpacts(scene, levelRoot);
   /** Wounds dug into sculpted bodies and the bodies to mend again on reset. */
@@ -429,6 +431,7 @@ export function createGore(
       woundSpots.length = 0;
       aid.reset();
       aidSpots.clear();
+      proHits.clear();
       wounds.forEach((w) => w.removeFromParent());
       wounds.length = 0;
       wires.forEach((w) => scene.remove(w.l));
@@ -478,8 +481,42 @@ export function createGore(
             const hs = holeStyle();
             const base = THREE.MathUtils.clamp(spec.r * BODY_SCALE * (limb ? 0.95 : 0.75), 0.04, 0.085);
             // chunk: one round takes a scoop out, like a bite from a cookie.
-            const rout = hs === 'chunk' ? Math.min(0.16, base * 1.9) : base;
-            const rin = hs === 'crater' ? rout * 0.8 : hs === 'chunk' ? rout * 0.7 : rout * 0.6;
+            // pro: what the shipped gore systems do. The way in is small, the way out is blown open,
+            // a second round in the same place opens the wound up and a third bares the bone. Only
+            // the first two wounds on a body get the full blow-out: more than that turns to mush.
+            // The gun matters: a shotgun takes a bite out, a rifle goes clean through, a pistol is neat.
+            const gunOut = e.gun === 'shotgun' ? 1.5 : e.gun === 'rifle' ? 0.85 : 1;
+            let stage = 1;
+            let big = true;
+            if (hs === 'pro') {
+              const at = hit.enter ?? entry;
+              const list = proHits.get(driver) ?? [];
+              proHits.set(driver, list);
+              const near = list.filter(
+                (h) => h.pivot === spec.pivot && h.at.distanceTo(at) < 0.11 / BODY_SCALE,
+              );
+              // No cap: every round in the same place digs it deeper ("deeper if they keep blasting").
+              stage = near.length + 1 + (e.gun === 'rifle' ? 3 : 0);
+              big = !proTune().flat && (stage > 1 || list.filter((h) => h.big).length < 2);
+              list.push({ pivot: spec.pivot, at: at.clone(), big: big && stage === 1 });
+            }
+            const rout =
+              hs === 'chunk'
+                ? Math.min(0.16, base * 1.9)
+                : hs === 'pro'
+                  ? Math.min(0.13, base * (big ? 1.15 + 0.12 * Math.min(6, stage - 1) : 0.6) * gunOut)
+                  : base;
+            const rin =
+              hs === 'pro'
+                ? Math.max(
+                    proTune().flat ? 0.02 : 0.03,
+                    base * (0.45 + 0.1 * Math.min(7, stage - 1)) * proTune().entry,
+                  )
+                : hs === 'crater'
+                  ? rout * 0.8
+                  : hs === 'chunk'
+                    ? rout * 0.7
+                    : rout * 0.6;
             const inP = (hit.enter ?? entry).clone().addScaledVector(dir, (rin * 0.35) / BODY_SCALE);
             driver.carve(spec.pivot, inP, rin, seed, true);
             const outP = (hit.exit ?? exit).clone().addScaledVector(dir, (-rout * 0.2) / BODY_SCALE);
@@ -493,7 +530,18 @@ export function createGore(
                 driver.carve(spec.pivot, inP.clone().lerp(outP, k / steps), rt, hash32(seed, 50 + k), true);
               driver.carve(spec.pivot, hit.enter ?? entry, rt * 1.15, hash32(seed, 49), true);
             }
-            if (hs === 'crater') {
+            if (hs === 'pro' && !proTune().flat && stage > 1) {
+              // Each further round bores on from where the last one stopped, until it is clean through.
+              const way = inP.distanceTo(outP);
+              for (let k = 1; k < stage && k <= 12; k++) {
+                const t = Math.min(1, (k * rin * 0.75) / BODY_SCALE / Math.max(1e-4, way));
+                driver.carve(spec.pivot, inP.clone().lerp(outP, t), rin * 0.8, hash32(seed, 80 + k), true);
+              }
+            }
+            if (
+              hs === 'crater' ||
+              (hs === 'pro' && !proTune().flat && (stage > 1 || proTune().entry > 1.5))
+            ) {
               // A deep dark core down the middle of it.
               driver.carve(
                 spec.pivot,
@@ -516,7 +564,7 @@ export function createGore(
             if (side.lengthSq() < 1e-4) side.set(1, 0, 0);
             side.normalize();
             const up = dir.clone().cross(side).normalize();
-            const bites = rout > 0.06 ? 3 : 2;
+            const bites = hs === 'pro' ? (big ? 4 : 1) : rout > 0.06 ? 3 : 2;
             for (let b = 0; b < bites; b++) {
               const a = ((hash32(seed, 10 + b) % 1000) / 1000) * Math.PI * 2;
               const off = (rout * 0.8) / BODY_SCALE;
@@ -564,12 +612,22 @@ export function createGore(
         if (particles) {
           // A burst out the back and a spit from the way in.
           const out = exitWorld ?? flesh.p;
-          emit(out, e.dir, (flesh.zone === 'head' ? 45 : 24) * much, fancy ? 4.2 : 3.2);
+          // The burst out of the back is most of what makes a hit feel like a hit.
+          const back = holeStyle() === 'pro' ? 1.7 : 1;
+          emit(
+            out,
+            e.dir,
+            (flesh.zone === 'head' ? 45 : 24) * much * back,
+            (fancy ? 4.2 : 3.2) * (back > 1 ? 1.2 : 1),
+          );
           emit(flesh.p, flesh.n, 8 * much, 1.2);
           puff(out, style === 'max' ? 0.75 : 0.5);
           puff(flesh.p, 0.3);
           if (
-            (style === 'max' || holeStyle() === 'tunnel' || holeStyle() === 'chunk') &&
+            (style === 'max' ||
+              holeStyle() === 'tunnel' ||
+              holeStyle() === 'chunk' ||
+              holeStyle() === 'pro') &&
             pivot &&
             exitWorld &&
             spurts.length < 6

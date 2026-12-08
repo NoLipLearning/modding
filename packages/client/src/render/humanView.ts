@@ -301,7 +301,11 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
           m.geometry.computeBoundingBox();
           m.updateWorldMatrix(true, false);
           const p = m.worldToLocal(_tornB.copy(world));
-          if (m.geometry.boundingBox!.distanceToPoint(p) * BODY_SCALE > radius * 0.9) continue;
+          if (
+            m.geometry.boundingBox!.distanceToPoint(p) * BODY_SCALE >
+            Math.max(radius * 0.9, holeStyle() === 'pro' ? 0.05 : 0)
+          )
+            continue;
           m.userData.torn = m.scale.clone();
           m.scale.setScalar(1e-4);
         }
