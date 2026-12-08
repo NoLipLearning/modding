@@ -1,3 +1,4 @@
+import { castFor } from './cast';
 import { damp, dist2d, wrapAngle, type Vec3 } from '@ci/shared';
 import { civSay } from './civilians/ai';
 import { endMission } from './mission';
@@ -339,7 +340,14 @@ function tickFighter(world: World, c: Civilian): void {
       moving = fast ? HORDE.run : HORDE.walk;
       pose = fast ? POSES.run : POSES.agitated;
     }
-    if (world.rng.next() < DT * 0.06) civSay(world, c, world.rng.pick(HORDE_TAUNTS));
+    if (world.rng.next() < DT * 0.06)
+      civSay(
+        world,
+        c,
+        world.rng.pick(
+          world.rng.next() < 0.6 ? (castFor(world.seed, c.id)?.taunt ?? HORDE_TAUNTS) : HORDE_TAUNTS,
+        ),
+      );
   }
   // Turn and pose, with a walking leg swing when moving.
   c.yaw = wrapAngle(c.yaw + wrapAngle(yaw - c.yaw) * (1 - Math.exp(-10 * DT)));
@@ -365,7 +373,14 @@ function windUp(world: World, c: Civilian): void {
   world.events.push({ t: world.t, type: 'hordeWindup', id: c.id, weapon: f.weapon });
   // Nobody hits you from behind without a sound first.
   if (!inView(world, c)) civSay(world, c, world.rng.pick(BEHIND), true);
-  else if (world.rng.next() < 0.3) civSay(world, c, world.rng.pick(HORDE_TAUNTS));
+  else if (world.rng.next() < 0.3)
+    civSay(
+      world,
+      c,
+      world.rng.pick(
+        world.rng.next() < 0.6 ? (castFor(world.seed, c.id)?.taunt ?? HORDE_TAUNTS) : HORDE_TAUNTS,
+      ),
+    );
 }
 
 function release(world: World, c: Civilian, dist: number): void {

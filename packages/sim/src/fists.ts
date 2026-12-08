@@ -1,3 +1,4 @@
+import { castFor } from './cast';
 import { dist2d } from '@ci/shared';
 import { civActive, civSay } from './civilians/ai';
 import { noteForce } from './combat';
@@ -283,7 +284,17 @@ function landOfficerPunch(world: World, o: Officer, f: OfficerFists): void {
       target: c.id,
       ...tag(world),
     });
-    civSay(world, c, world.rng.pick(['Ow! What did I do?!', "I'm calling my lawyer!", 'Police brutality!']));
+    civSay(
+      world,
+      c,
+      world.rng.pick(
+        castFor(world.seed, c.id)?.hurt ?? [
+          'Ow! What did I do?!',
+          "I'm calling my lawyer!",
+          'Police brutality!',
+        ],
+      ),
+    );
     return;
   }
   const si = t.i;
@@ -319,7 +330,8 @@ function landOfficerPunch(world: World, o: Officer, f: OfficerFists): void {
     if (down) knockDown(world);
     else {
       bump(world, 'anger', 10);
-      if (world.rng.next() < 0.5) driverSay(world, world.rng.pick(HIT_LINES), true);
+      if (world.rng.next() < 0.5)
+        driverSay(world, world.rng.pick(castLines(world, 'hurt') ?? HIT_LINES), true);
     }
   });
 }
@@ -405,7 +417,8 @@ export function suspectFists(
   f.hand = world.rng.next() < 0.5 ? 'L' : 'R';
   f.from = { x: o.pos.x, z: o.pos.z };
   world.events.push({ t: world.t, type: 'punch', by: 'driver', hand: f.hand, phase: 'windup', hit: false });
-  if (world.rng.next() < 0.6) driverSay(world, world.rng.pick(SWING_LINES), true);
+  if (world.rng.next() < 0.6)
+    driverSay(world, world.rng.pick(castLines(world, 'swing') ?? SWING_LINES), true);
   return { pose: f.hand === 'R' ? POSES.hookWindR : POSES.hookWindL, yaw: face };
 }
 
@@ -455,3 +468,9 @@ function fistOnOfficer(world: World, f: DriverFists): void {
 
 /** Aim wobbles while he reels from a punch (see `officerFire`). */
 export const reeling = (o: Officer): boolean => (o.fist?.reel ?? 0) > 0;
+
+/** The main suspect's own lines when he was cast as a comic type (extra suspects keep the plain ones). */
+function castLines(world: World, kind: 'swing' | 'hurt'): string[] | null {
+  if (world.si) return null;
+  return castFor(world.seed, 'driver')?.[kind] ?? null;
+}

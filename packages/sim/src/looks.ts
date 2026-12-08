@@ -1,3 +1,4 @@
+import { castFor, dressAs } from './cast';
 import { HAT_WORDS, OUTFIT_WORDS, type Build, type Hat, type Incident, type Outfit } from '@ci/shared';
 
 /**
@@ -157,9 +158,17 @@ export function callLooks(
   const rolled = rollLook(seed, 'driver');
   if (pinned && (pinned.top !== undefined || pinned.bottom !== undefined) && !pinned.outfit)
     rolled.outfit = 'tee';
+  // The comic cast (plan 13): dress the suspect as one unless the call pins his clothes.
+  const cast = castFor(seed, 'driver');
+  const driver = cast && !pinned ? dressAs(rolled, cast, seed, 'driver') : { ...rolled, ...pinned };
   return {
-    driver: { ...rolled, ...pinned },
-    civilians: (incident.civilians ?? []).map((c) => c.look ?? rollLook(seed, `civ:${c.id}`)),
+    driver,
+    civilians: (incident.civilians ?? []).map((c) => {
+      // Horde slots copy one bystander's look; the cast dresses each one fresh.
+      const t = castFor(seed, c.id);
+      if (t) return dressAs(rollLook(seed, `civ:${c.id}`), t, seed, c.id);
+      return c.look ?? rollLook(seed, `civ:${c.id}`);
+    }),
     extras: (incident.roles.extras ?? []).map((x, i) => x.look ?? rollLook(seed, `extra:${i}`)),
   };
 }
