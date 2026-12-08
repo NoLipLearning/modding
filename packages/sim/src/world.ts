@@ -515,18 +515,18 @@ function updateModLines(world: World): void {
   const mods = world.opts.mods;
   if (!mods?.length) return;
   const moon = moonLine(mods, world.seed, world.t, DT);
-  if (moon) say(world, { type: 'radio', text: moon });
+  if (moon) say(world, { type: 'radio', text: moon }, { aside: true });
   const weather = weatherLine(mods, world.seed, world.t, DT, (world.time ?? 'night') === 'night');
-  if (weather) say(world, { type: 'radio', text: weather });
+  if (weather) say(world, { type: 'radio', text: weather }, { aside: true });
   const quip = partnerQuip(mods, world.seed, world.t, DT, 41);
-  if (quip) say(world, { type: 'radio', text: quip, from: PARTNER.toUpperCase() });
+  if (quip) say(world, { type: 'radio', text: quip, from: PARTNER.toUpperCase() }, { aside: true });
 }
 
 /** Dispatch's word about the part of town the call landed in (district flavour), once. */
 function updateDistrictLine(world: World): void {
   if (world.incident.tutorial || world.mission.ended) return;
   const line = districtLine(world.level, world.site, world.seed, world.t, DT);
-  if (line) say(world, { type: 'radio', text: line });
+  if (line) say(world, { type: 'radio', text: line }, { aside: true });
 }
 
 /**

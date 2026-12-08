@@ -1,7 +1,7 @@
 import { estimateLineSeconds, lineKey, type SimEvent, type VoiceId } from '@ci/shared';
 import lengthsJson from '../../../../content/dialogue/lineLengths.json' with { type: 'json' };
 import type { World } from '../types';
-import { deliveryRate, radioHeld } from './delivery';
+import { deliveryRate, radioHeld, sceneBusy, RADIO_ASIDE_KEEP } from './delivery';
 
 /**
  * Who has the floor. The sim knows how long every line takes to say (content/dialogue/
@@ -30,7 +30,14 @@ type Lane = 'talk' | 'radio';
 type Now = { who: string; voice: VoiceId; civ?: string; from: number; until: number; conv?: boolean };
 /** A talk or question key pressed mid-line. */
 export type Held = { command?: string; ask?: string; firm?: boolean; at: number };
-type Waiting = { e: SpokenEvent; asked: number; keepUntil: number; lane: Lane; beat?: number };
+type Waiting = {
+  e: SpokenEvent;
+  asked: number;
+  keepUntil: number;
+  lane: Lane;
+  beat?: number;
+  aside?: boolean;
+};
 
 export type Floor = {
   /** The line being said in each lane, until it ends. */
@@ -237,6 +244,11 @@ export type SayOpts = {
    */
   how?: 'wait' | 'remark' | 'cut' | 'butt';
   /**
+   * Radio only: colour, not news (a joke from dispatch, a word about the neighbourhood). It waits
+   * for a real gap at the scene and is let go if none comes, so it never talks over anyone.
+   */
+  aside?: boolean;
+  /**
    * The pause before this line once the last one has ended, when that is longer than a breath: how
    * long this person takes to answer (see beats.ts).
    */
@@ -290,10 +302,11 @@ export function say(world: World, line: Line, opts: SayOpts = {}): boolean {
   const beat = opts.beat;
   const readyAt = beat === undefined ? f.freeAt[lane] : f.endedAt[lane] + beat;
   // Routine radio traffic waits for a gap in the talk at the scene.
+  const aside = lane === 'radio' && !!opts.aside;
   const busy =
     world.t < readyAt ||
-    f.waiting.some((w) => w.lane === lane) ||
-    (lane === 'radio' && radioHeld(world, world.t));
+    f.waiting.some((w) => w.lane === lane && (aside || !w.aside)) ||
+    (lane === 'radio' && (aside ? sceneBusy(world) : radioHeld(world, world.t)));
   if (!busy) {
     start(world, e, lane, world.t);
     return true;
@@ -303,8 +316,9 @@ export function say(world: World, line: Line, opts: SayOpts = {}): boolean {
   f.waiting.push({
     e,
     asked: world.t,
-    keepUntil: how === 'remark' ? world.t + REMARK_KEEP : NEVER,
+    keepUntil: aside ? world.t + RADIO_ASIDE_KEEP : how === 'remark' ? world.t + REMARK_KEEP : NEVER,
     lane,
+    ...(aside ? { aside } : {}),
     ...(beat === undefined ? {} : { beat }),
   });
   return false;
@@ -316,13 +330,16 @@ export function updateFloor(world: World): void {
   for (const lane of ['talk', 'radio'] as const) {
     if (f.now[lane] && f.now[lane].until <= world.t) f.now[lane] = null;
     for (;;) {
-      const i = f.waiting.findIndex((w) => w.lane === lane);
+      let i = f.waiting.findIndex((w) => w.lane === lane);
+      // Colour that is still waiting for a quiet moment never holds up news behind it.
+      if (i >= 0 && f.waiting[i]!.aside && world.t <= f.waiting[i]!.keepUntil && sceneBusy(world))
+        i = f.waiting.findIndex((w) => w.lane === lane && !w.aside);
       if (i < 0) break;
       // Whoever is next takes their own time to answer: longer than a breath, or shorter.
       const next = f.waiting[i]!;
       const readyAt = next.beat === undefined ? f.freeAt[lane] : f.endedAt[lane] + next.beat;
       if (world.t < readyAt && (next.beat === undefined || world.t <= next.keepUntil)) break;
-      if (lane === 'radio' && radioHeld(world, next.asked)) break;
+      if (lane === 'radio' && !next.aside && radioHeld(world, next.asked)) break;
       const [w] = f.waiting.splice(i, 1);
       if (world.t > w!.keepUntil) f.dropped++;
       else start(world, w!.e, lane, w!.asked);

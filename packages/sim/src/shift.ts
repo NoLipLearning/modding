@@ -28,6 +28,7 @@ import {
   type Told,
 } from './modifiers';
 import { banterLine } from './banter';
+import { lineSeconds } from './dialogue/floor';
 import { rideAlongTick } from './rideAlong';
 import { dozerTick, firstShiftOptions } from './firstShift';
 import { EN_ROUTE_UPDATES, enRouteLine } from './drives';
@@ -75,6 +76,9 @@ export type ShiftCall = {
   acceptedAt?: number;
   /** En-route updates dispatch has passed on during the drive. */
   updates?: number;
+  /** The call's details, for dispatch to give on the drive (then `briefed`: the scene skips them). */
+  brief?: string;
+  briefed?: boolean;
   startedAt?: number;
   endedAt?: number;
   /** When everyone was first (or last told they were) far from the open call, and whether dispatch has said so. */
@@ -325,20 +329,14 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   const noMoreCalls = shift.t >= shift.length - LAST_CALL_BEFORE_END;
   // Idle chatter: only in a quiet stretch, never close to a call coming out or on top of a line.
   const chat = banterLine(shift.seed, shift.t, DT, shift.time, shift.patrol.officers.length);
-  if (
-    chat &&
-    !tutorial &&
-    !c &&
-    (noMoreCalls || shift.nextCallAt - shift.t > 8) &&
-    shift.t - (shift.radio.at(-1)?.t ?? -99) > 8
-  )
+  if (chat && !tutorial && !c && (noMoreCalls || shift.nextCallAt - shift.t > 8) && radioQuiet(shift) > 6)
     say(shift, 'dispatch', chat);
   // A long quiet stretch on patrol: other units' calls fill the radio (plan W6).
   else if (
     !tutorial &&
     c?.state !== 'offered' &&
     (c?.state === 'enRoute' || noMoreCalls || shift.nextCallAt - shift.t > 6) &&
-    shift.t - (shift.radio.at(-1)?.t ?? 0) > FILL_AFTER
+    radioQuiet(shift) > FILL_AFTER
   )
     say(shift, 'dispatch', fillLine(shift.seed, (shift.fills = (shift.fills ?? 0) + 1) - 1));
   if (c?.state === 'offered') {
@@ -392,6 +390,10 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
       startCall(shift, c);
     else if (tutorial) {
       // No hurry on the ride-along, and no chatter over the Sergeant.
+    } else if (c.brief && !c.briefed && shift.t >= (c.acceptedAt ?? 0) + BRIEF_AFTER) {
+      // The details come on the drive, so the scene starts with the people in it and not the radio.
+      c.briefed = true;
+      say(shift, 'dispatch', c.brief);
     } else if (enRouteDue(shift, c)) {
       // A long drive: the caller has more to say (plan W12, livelier drives).
       const k = (c.updates = (c.updates ?? 0) + 1) - 1;
@@ -425,7 +427,7 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
 function enRouteDue(shift: Shift, c: ShiftCall): boolean {
   const at = EN_ROUTE_UPDATES[c.updates ?? 0];
   if (at === undefined || c.pursuit || c.acceptedAt === undefined) return false;
-  return shift.t >= c.acceptedAt + at && shift.t - (shift.radio.at(-1)?.t ?? -99) > 5;
+  return shift.t >= c.acceptedAt + at && radioQuiet(shift) > 3;
 }
 
 /** How far from the scene (and the suspect) counts as having left it, and how long before dispatch asks. */
@@ -458,6 +460,15 @@ function leftTheScene(shift: Shift): void {
     `Unit 12, your ${c.kind.toLowerCase()} at ${c.address} is still open. Head back, or call Code 4 to close it out.`,
   );
 }
+
+/** Seconds the patrol radio has been quiet, counted from the end of the last line (not its start). */
+function radioQuiet(shift: Shift): number {
+  const last = shift.radio.at(-1);
+  return last ? shift.t - (last.t + lineSeconds(last.text, 'dispatch')) : 99;
+}
+
+/** How long after "copy, en route" dispatch gives the call's details. */
+const BRIEF_AFTER = 3.5;
 
 function say(shift: Shift, who: ShiftLine['who'], text: string, name?: string): void {
   shift.radio.push({ t: shift.t, who, text, ...(name ? { name } : {}) });
@@ -623,6 +634,13 @@ function offerCall(shift: Shift): void {
     const told = fogTold(call.kind, call.address, shift.rng.next(), shift.rng.next());
     if (told) call.told = told;
   }
+  // The briefing can be given on the drive when it needs nothing the scene has yet to roll (a name,
+  // a plate) and the fog has not changed what dispatch says.
+  const first = inc.dispatch[0]?.text;
+  if (first?.includes('{address}') && !call.told && !shift.opts.tutorial) {
+    const text = first.replace('{address}', site.address ?? 'your location');
+    if (!text.includes('{')) call.brief = text;
+  }
   shift.calls.push(call);
   const heard = call.told ?? call;
   say(
@@ -662,6 +680,7 @@ function startCall(shift: Shift, c: ShiftCall): void {
     seed: c.seed,
     time: shift.time,
     inShift: true,
+    ...(c.briefed ? { briefed: true } : {}),
     ...(c.storyVars ? { storyVars: c.storyVars } : {}),
     driverMode: tut ? 'asHappened' : c.pinned ? 'comply' : (shift.opts.driverMode ?? 'random'),
     twists: tut || c.pinned ? 'none' : (shift.opts.twists ?? 'random'),

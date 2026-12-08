@@ -30,12 +30,40 @@ export const RADIO_WAIT_MAX = 6;
  * scene is mid-line or mid-exchange. Urgent traffic ("shots fired") never asks.
  */
 export function radioHeld(world: World, asked: number): boolean {
-  if (world.t - asked >= RADIO_WAIT_MAX) return false;
   const f = world.floor;
   const n = f.now.talk;
+  const waited = world.t - asked;
+  // Past the wait it still lets the person who is mid-sentence finish, for a few seconds more.
+  if (waited >= RADIO_WAIT_MAX)
+    return (
+      waited < RADIO_WAIT_MAX + RADIO_WAIT_LINE && !!n && n.until > world.t && !n.who.startsWith('officer:')
+    );
   // An officer's own radio call or shouted order is not a conversation: dispatch answers it.
   const talking = !!n && n.until > world.t && (!!n.conv || !n.who.startsWith('officer:'));
   return talking || world.t < f.convUntil;
+}
+
+/** After the wait, how much longer a radio line holds for the sentence being said at the scene. */
+export const RADIO_WAIT_LINE = 4;
+/** How long dispatch's colour (a joke, a word about the neighbourhood) waits for a quiet moment. */
+export const RADIO_ASIDE_KEEP = 25;
+/** The quiet a colour line needs after the last word at the scene. */
+export const RADIO_ASIDE_QUIET = 1.5;
+/** States where nobody wants a joke in their ear. */
+const TENSE: readonly string[] = ['armed', 'reaching', 'flee', 'tased', 'struggling', 'rising'];
+
+/**
+ * Whether the scene has no room for dispatch's colour right now: someone is talking or just was,
+ * an exchange is going on, or things are tense.
+ */
+export function sceneBusy(world: World): boolean {
+  const f = world.floor;
+  const n = f.now.talk;
+  if (n && n.until > world.t) return true;
+  if (world.t < f.convUntil || world.t < f.endedAt.talk + RADIO_ASIDE_QUIET) return true;
+  if (f.waiting.some((w) => w.lane === 'talk')) return true;
+  const d = world.driver;
+  return TENSE.includes(d.state) || d.gunOut || d.knifeOut;
 }
 
 /** Two officers asking within this many seconds of each other confuse the person. */

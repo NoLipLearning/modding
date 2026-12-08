@@ -51,7 +51,7 @@ export function toneOptions<T extends { inc: Incident }>(earlier: readonly Tone[
 }
 
 /** Seconds of radio silence on patrol before a filler line plays. */
-export const FILL_AFTER = 25;
+export const FILL_AFTER = 45;
 
 /** Other units' calls and department notices, for the quiet drives. Each heard once per shift. */
 export const FILL_LINES: readonly string[] = [

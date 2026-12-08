@@ -276,7 +276,7 @@ export function createVideoPlayer(d: VideoDeps) {
         text: e.tag ? `(${e.tag}) ${e.text}` : e.text,
         until: e.t + heldFor(e, 2.6),
       });
-    else if (e.type === 'radio')
+    else if (e.type === 'radio' && !e.heard)
       captions.push({ who: 'DISPATCH', text: e.text, until: e.t + heldFor(e, 4.5) });
     if (captions.length > 2) captions.shift();
     if (e.type === 'officerHit' && (e.oi ?? 0) === camIdx) lastHit = e.t;
@@ -329,7 +329,7 @@ export function createVideoPlayer(d: VideoDeps) {
     } else if (e.type === 'taser') sfx.taser();
     else if (e.type === 'spray') sfx.spray();
     else if (e.type === 'brawlHit') sfx.thud();
-    else if (e.type === 'radio') sfx.radio(Math.min(6, e.text.length * 0.06));
+    else if (e.type === 'radio' && !e.heard) sfx.radio(Math.min(6, e.text.length * 0.06));
     else if (e.type === 'crash') sfx.crash();
     else if (e.type === 'door') {
       const dr = level.doors?.find((x) => x.id === e.id);

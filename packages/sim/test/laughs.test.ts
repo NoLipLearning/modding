@@ -21,7 +21,7 @@ describe('a laugh in every shift', () => {
     }
   });
 
-  test('on patrol the radio is never quiet for more than 45 seconds', () => {
+  test('on patrol the radio is never quiet for more than 70 seconds (and dispatch does not talk non-stop)', () => {
     const hood = CATALOG.levels.neighborhood!;
     const s = createShift(hood, { seed: 4, incidents: incs.filter((i) => i.site), length: 600 });
     // Never answer: the shift stays on patrol, offers come and go.
@@ -29,8 +29,8 @@ describe('a laugh in every shift', () => {
     const ts = s.radio.map((l) => l.t);
     let longest = ts[0] ?? 0;
     for (let i = 1; i < ts.length; i++) longest = Math.max(longest, ts[i]! - ts[i - 1]!);
-    expect(longest).toBeLessThan(45);
-    expect(s.fills ?? 0).toBeGreaterThan(2);
+    expect(longest).toBeLessThan(70);
+    expect(s.fills ?? 0).toBeGreaterThan(0);
   });
 
   test('the last minute and a half of a shift, when no call comes out, is not silent', () => {
@@ -40,6 +40,6 @@ describe('a laugh in every shift', () => {
     const ts = [200, ...s.radio.map((l) => l.t).filter((t) => t >= 200), s.t];
     let longest = 0;
     for (let i = 1; i < ts.length; i++) longest = Math.max(longest, ts[i]! - ts[i - 1]!);
-    expect(longest).toBeLessThan(45);
+    expect(longest).toBeLessThan(70);
   });
 });

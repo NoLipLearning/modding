@@ -116,12 +116,32 @@ function lineTextNow(w: World, id: LineId): string {
   return story && q ? storyText(story, q.text) : '';
 }
 
+/** Where a person has to be for a line to make sense: you do not ask a man in cuffs for his license. */
+const ON_FEET: readonly DriverState[] = ['in_car', 'standing', 'hands_up', 'holding'];
+const FITS: Record<string, (w: World) => boolean> = {
+  // "Do you know why I stopped you?" opens a stop. Once he is on the ground it is a strange thing to ask.
+  why: (w) => w.driver.state === 'in_car' || w.driver.state === 'standing',
+  // He has to be able to hand it over.
+  license: (w) => ON_FEET.includes(w.driver.state),
+  // Explaining the stop or offering the easy way out is for someone still free to take it.
+  explain: (w) => ON_FEET.includes(w.driver.state),
+  // After the pat-down the officer knows.
+  weapons: (w) => w.proc.searchedAt < 0,
+  stash: (w) => w.proc.searchedAt < 0,
+};
+
+/** Whether a talk line or question fits what is going on right now. */
+export const lineFits = (w: World, id: string): boolean => FITS[id]?.(w) ?? true;
+
 /** Story questions not asked yet that can be asked now, in the call's order. */
 function openQuestions(w: World): string[] {
   const d = w.driver;
   if (!d.story) return [];
   return questionsFor(w)
-    .filter((q) => !d.askedQ.includes(q.id) && (q.needs ?? []).every((n) => d.askedQ.includes(n)))
+    .filter(
+      (q) =>
+        !d.askedQ.includes(q.id) && (q.needs ?? []).every((n) => d.askedQ.includes(n)) && lineFits(w, q.id),
+    )
     .map((q) => q.id);
 }
 
@@ -168,6 +188,7 @@ function commandEnabledNow(w: World, id: CommandId): boolean {
   if (id === 'sobriety') return canSobriety(w);
   if (id === 'runLicense') return canRunByRadio(w);
   if (id === 'laptop') return canRunByLaptop(w);
+  if (COMMANDS[id].group === 'talk') return lineFits(w, id);
   return true;
 }
 
@@ -290,6 +311,8 @@ function fixedFollowUps(w: World): CommandId[] {
 function nextQuestion(w: World): LineId | null {
   const d = w.driver;
   if (!TALKABLE.includes(d.state)) return null;
+  // Face down or on his knees and not yet cuffed: finish that first. Small talk can wait.
+  if (d.state === 'prone' || d.state === 'kneeling') return null;
   if (d.story) {
     const worked = d.mood.anger > 55 || d.mood.panic > 60;
     if (worked && talkFor(w).includes('calm') && !w.proc.asked.includes('calm')) return 'calm';
@@ -299,7 +322,10 @@ function nextQuestion(w: World): LineId | null {
   const talk = talkFor(w);
   const worked = d.mood.anger > 55 || d.mood.panic > 60;
   if (worked && talk.includes('calm')) return 'calm';
-  return talk.find((id) => id !== 'calm' && id !== 'arrest' && !w.proc.asked.includes(id)) ?? null;
+  return (
+    talk.find((id) => id !== 'calm' && id !== 'arrest' && !w.proc.asked.includes(id) && lineFits(w, id)) ??
+    null
+  );
 }
 
 /**

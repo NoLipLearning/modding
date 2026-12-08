@@ -88,7 +88,7 @@ const CREW_LINES: readonly string[] = [
 ];
 
 /** The seconds between banter lines: a window each, with the line landing somewhere inside it. */
-export const BANTER_EVERY = 95;
+export const BANTER_EVERY = 150;
 
 /**
  * Banter for a clock reading, or null. A line is due once per window, at a seeded moment inside
