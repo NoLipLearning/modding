@@ -169,8 +169,11 @@
           </p>
           <p class="betaNotice" id="betaNotice" hidden>
             This beta counts a few anonymous numbers (shifts played, where people stop) to make the game
-            better. Nothing personal. <button type="button" id="betaNoticeOk">OK</button>
-            <button type="button" id="betaNoticeOff">Turn it off</button>
+            better. Nothing personal.
+            <span class="betaBtns"
+              ><button type="button" id="betaNoticeOk">OK</button>
+              <button type="button" id="betaNoticeOff">Turn it off</button></span
+            >
           </p>
           <p class="betaNotice" id="whatsNew" hidden></p>
           <p class="betaNotice" id="browserWarn" hidden></p>
@@ -773,6 +776,8 @@
                 ><input type="checkbox" id="devBrowserVoice" /> Browser voice for lines with no clip (default:
                 radio static)</label
               >
+              <h3 class="devHead">Memory check</h3>
+              <p class="note" id="devMemory"></p>
               <h3 class="devHead">Test settings</h3>
               <div class="field">
                 <label for="ragdollSel">Body physics</label>

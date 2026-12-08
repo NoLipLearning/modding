@@ -77,6 +77,9 @@ export type ShiftCall = {
   updates?: number;
   startedAt?: number;
   endedAt?: number;
+  /** When everyone was first (or last told they were) far from the open call, and whether dispatch has said so. */
+  awaySince?: number;
+  awayTold?: boolean;
   /** Where to go: the site's start point. */
   at: Vec3;
   /** Fog of Paperwork: what dispatch said, when it was not quite the truth (`kind` and `address` are real). */
@@ -305,6 +308,7 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   if (shift.call) {
     stepAll(shift.call, inputs);
     if (isFinished(shift.call)) closeCall(shift);
+    else leftTheScene(shift);
     return;
   }
   stepAll(shift.patrol, inputs);
@@ -422,6 +426,37 @@ function enRouteDue(shift: Shift, c: ShiftCall): boolean {
   const at = EN_ROUTE_UPDATES[c.updates ?? 0];
   if (at === undefined || c.pursuit || c.acceptedAt === undefined) return false;
   return shift.t >= c.acceptedAt + at && shift.t - (shift.radio.at(-1)?.t ?? -99) > 5;
+}
+
+/** How far from the scene (and the suspect) counts as having left it, and how long before dispatch asks. */
+const LEFT_SCENE_M = 70;
+const LEFT_SCENE_S = 30;
+const LEFT_SCENE_AGAIN_S = 60;
+
+/**
+ * Everyone wandered or drove off with the call still open: dispatch says so, and says how to close
+ * it, so a new player is never left in limbo. Chasing the suspect is not leaving.
+ */
+function leftTheScene(shift: Shift): void {
+  const w = shift.call!;
+  const c = shift.calls.find((x) => x.state === 'onScene');
+  if (!c || c.pursuit || w.mission.tut || w.mission.ended) return;
+  const far = (o: Officer, p: { x: number; z: number }) =>
+    Math.hypot(o.pos.x - p.x, o.pos.z - p.z) > LEFT_SCENE_M;
+  const crew = w.officers.filter((o) => !o.ai && o.alive);
+  if (!crew.length || !crew.every((o) => far(o, c.at) && far(o, w.driver.pos))) {
+    delete c.awaySince;
+    return;
+  }
+  c.awaySince ??= shift.t;
+  if (shift.t - c.awaySince < (c.awayTold ? LEFT_SCENE_AGAIN_S : LEFT_SCENE_S)) return;
+  c.awaySince = shift.t;
+  c.awayTold = true;
+  say(
+    shift,
+    'dispatch',
+    `Unit 12, your ${c.kind.toLowerCase()} at ${c.address} is still open. Head back, or call Code 4 to close it out.`,
+  );
 }
 
 function say(shift: Shift, who: ShiftLine['who'], text: string, name?: string): void {
@@ -785,7 +820,7 @@ function updateSpeeder(shift: Shift): void {
   say(
     shift,
     'notice',
-    'A car just sped past, well over the limit. Light it up (F in the car) to pull it over.',
+    'A car just sped past, well over the limit. Turn on your lights (L in the car) to pull it over.',
   );
 }
 

@@ -14,7 +14,7 @@ import { fs } from './scale';
 export type Waypoint = { pos: Vec3; label: string };
 
 /** How close counts as there: the scene marker then goes for good. */
-export const ARRIVED_M = 8;
+export const ARRIVED_M = 12;
 
 const sceneOf = new WeakMap<World, { pos: Vec3; reached: boolean }>();
 

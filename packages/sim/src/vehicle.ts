@@ -98,6 +98,36 @@ function hits(world: World, car: Vehicle): boolean {
   return false;
 }
 
+/** A standing person's radius against a car. */
+const PERSON_R = 0.35;
+
+/** Everyone on their feet outside a car: suspects, bystanders, pedestrians and officers. */
+function peopleOnFoot(world: World): Vec3[] {
+  const out: Vec3[] = [];
+  for (const d of [world.driver, ...world.extras])
+    if (d.state !== 'in_car' && d.state !== 'prone' && d.state !== 'down' && !d.ragdoll) out.push(d.pos);
+  for (const c of world.civilians) if (c.state !== 'gone' && c.state !== 'down') out.push(c.pos);
+  for (const k of world.walkers) if (!k.down) out.push(k.pos);
+  for (const o of world.officers) if (o.alive && !o.seated) out.push(o.pos);
+  return out;
+}
+
+/**
+ * True when this move drives the car into someone standing. Only a move that brings the car closer
+ * counts, so a person who walks up against a parked car never pins it.
+ */
+function intoPerson(world: World, car: Vehicle, wasPos: Vec3, wasYaw: number): boolean {
+  const now = circles(car);
+  const before = circles({ ...car, pos: wasPos, yaw: wasYaw });
+  const reach = R + PERSON_R;
+  for (const p of peopleOnFoot(world)) {
+    const near = (cs: Vec3[]) => Math.min(...cs.map((q) => Math.hypot(p.x - q.x, p.z - q.z)));
+    const d = near(now);
+    if (d < reach && d < near(before) - 1e-9) return true;
+  }
+  return false;
+}
+
 /** The car officer `oi` sits in, and which seat (or null). */
 export function seatOf(world: World, oi: number): { car: Vehicle; seat: number } | null {
   for (const car of world.cars) {
@@ -232,6 +262,11 @@ export function updateCars(world: World): void {
       // A player pressing on against a wall for a few seconds is wedged: back on the road (plan W5).
       if (!car.ai && !car.ambulance && Math.abs(throttle) > 0.3) car.stuck = (car.stuck ?? 0) + DT;
       if ((car.stuck ?? 0) >= UNSTICK_AFTER) unstick(world, car);
+    } else if (drv >= 0 && intoPerson(world, car, was.pos, was.yaw)) {
+      // People are solid to a car you drive: it stops dead against them rather than passing through.
+      car.pos = was.pos;
+      car.yaw = was.yaw;
+      car.speed = 0;
     } else if (car.stuck && Math.abs(car.speed) > 1) car.stuck = 0;
   }
   // Whoever is inside rides along.

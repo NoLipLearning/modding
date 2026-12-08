@@ -13,15 +13,15 @@ call plays out, then you get a narrated "critical incident video" rebuilt from w
 Vision: kinda realistic but funny, easy to learn, and above all **replayable**. The finish line: a new
 friend plays 3 shifts without help, laughs every shift, and wants to play again tomorrow.
 
-## The official plan (work in this order)
+## Where the game is now
 
-1. The first 15 minutes, polished. (Done.)
-2. NPC moods (calm, nervous, drunk, hostile) and consequences **inside** a call.
-3. Reasons to come back: rank, Daily score, a Paid Leave PD case board of story calls that unlock by rank.
-4. Content: both breadth and depth, including a call generator that assembles truly different scenarios.
-5. Friends beta (bug button, quit stats), then ship as a desktop app with our own officer voice.
+The roadmap is built: first 15 minutes, NPC moods, rank and the case board, the call generator, and the
+friends-beta tools (bug button, numbers page). What is left is the friends beta itself, then shipping
+as a desktop app. The current steps are in `docs/lessons.md` under "Now".
 
-Each stage ends with Eric scoring it 1 to 10; below 7 gets fixed first. Ask Eric which stage is current.
+**New features:** when Eric asks for a feature, build it. Don't add features he didn't ask for. Ideas
+that came from research or from your own review (tuning sliders, a color page, and the like) wait
+until later: write them down as a note, don't build them.
 
 ## Eric's standing rules (do not undo these)
 
@@ -31,8 +31,7 @@ Each stage ends with Eric scoring it 1 to 10; below 7 gets fixed first. Ask Eric
 - **Live AI suspects** (speech-to-text plus an AI model in character) are shelved. Don't build them.
 - **Controller/gamepad support** is not needed. Don't build it.
 - It stays a **web app** for now. An Electron desktop wrapper comes later, with no rewrites.
-- The current officer voice is licensed for non-commercial use only. It must be replaced with our own
-  voice before the game is sold.
+- The officer voice is Kokoro (Apache-2.0, fine to sell). Don't bring back the old non-commercial voice.
 - Art direction: smooth bodies (no visible cubes) where bullets tear chunks out; a mix of smooth detail,
   low-poly facets and comic/cel outlines. Fun and stylized, but never copy another game's art.
 - Don't recreate any existing game's characters, levels, art or music.
@@ -64,14 +63,25 @@ npm run dev          # play at the address it prints (usually http://localhost:5
 npm run server       # co-op server, only needed for co-op
 ```
 
-Before you open a pull request, all of these must pass:
+Keep testing quick. While you work, run only what your change touches:
+
+```bash
+npm run typecheck                          # about 15 seconds
+npx vitest run packages/sim/test/taser     # only the test files whose path matches
+npm run test:changed                       # only tests touched by your branch
+```
+
+Once, before you open a pull request:
 
 ```bash
 npm run lint
 npm run typecheck
-npm test             # unit tests (vitest)
-npm run test:e2e     # browser tests (Playwright, builds the game first)
+npm test             # every unit test: about 8 minutes in the cloud, so run it once, not per edit
 ```
+
+Browser tests: there are 77 files and they crawl in the cloud. Run the short set (`npm run test:smoke`,
+5 files) only when your change touches what the player sees. The full set (`npm run test:e2e`), the
+chaos bot and the first-hour run are for Eric's Mac before a friends wave: `bash tools/mac-playtest.sh`.
 
 Add `?test=1` to the page address to expose the `window.__ci` test hook. Add tests for what you change.
 GitHub Actions minutes have run out, so these checks are run locally; say in the PR which ones you ran
@@ -83,9 +93,23 @@ and the result. If you cannot run e2e, say so plainly.
 - Start a **new branch from the game branch** for each task, named after your tool and task,
   for example `codex/fix-taser-sound` or `jules/add-bar-call`.
 - **One task per branch and per pull request.** Keep it small and focused.
-- Open a pull request **into `claude/practical-edison-bwcrqu`**. Never push to it directly, never
-  force-push, never merge your own PR. A Claude thread reviews and tests it, and Eric decides.
+- Open a pull request **into `claude/practical-edison-bwcrqu`**. Never push to it directly and never
+  force-push. Outside tools (Codex, Jules, Copilot, Grok) never merge their own PR: a Claude thread
+  reviews it. A Claude thread in Eric's project may merge its own PR once the checks above pass.
 - **Never commit secrets** (API keys, tokens, .env files, passwords).
 - Don't add large binary files or new paid services without asking.
 - Don't change these rules or delete other people's work to make your change fit.
 - In the PR description: what you changed, why, how you tested it, and anything unfinished.
+
+## Plan check (every PR)
+
+If the task came with a plan, copy every plan item into the PR as a checklist and tick each one only
+when it is really in the code. Say plainly which items were left out and why. AI coders sometimes
+drop part of a feature silently; this step catches it.
+
+Then have someone else check it: a fresh session that did not write the code reads only the plan
+and the diff and answers pass or fail for each item. Builders grade their own work too kindly.
+
+## Hard-won lessons
+
+Read `docs/lessons.md` before you start. Add a line there whenever a mistake costs you time.
