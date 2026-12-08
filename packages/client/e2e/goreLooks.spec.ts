@@ -158,6 +158,50 @@ test.describe('render aid', () => {
   });
 });
 
+test.describe('how bodies come to rest', () => {
+  test.skip(!process.env.LEGS_SHEET, 'set LEGS_SHEET=<dir> to make the fallen body pictures');
+  test('three people shot down, seen whole', async ({ page, errors }) => {
+    test.setTimeout(600_000);
+    const dir = process.env.LEGS_SHEET!;
+    mkdirSync(dir, { recursive: true });
+    await page.goto('/?test=1');
+    await page.waitForFunction(() => (window as unknown as { __ci?: unknown }).__ci !== undefined);
+    for (const seed of (process.env.LEGS_SEEDS ?? '3,5,8').split(',').map(Number)) {
+      await page.evaluate((seed) => {
+        const ci = window.__ci;
+        ci.start({ seed, mission: 'traffic-stop', driverMode: 'fight', levelId: 'neighborhood' });
+        const w = ci.world() as unknown as W;
+        w.officer.hp = 100000;
+        w.driver.exitAt = 0;
+        for (let i = 0; i < 100 && w.driver.state !== 'standing'; i++) ci.advance(0.1);
+        w.driver.beatAt = w.t + 1000;
+        w.driver.pos.x = 0;
+        w.driver.pos.z = -45;
+        w.officer.pos.x = 0;
+        w.officer.pos.z = -43.4;
+        ci.advance(0.3);
+      }, seed);
+      await page.keyboard.press('Tab');
+      const chest = () => page.evaluate(() => (window.__ci as unknown as Hook).driverHitParts()[1]!);
+      for (let n = 0; n < 3; n++)
+        await view(page, await chest(), { x: 0, y: 0, z: -43.4 }, false, true, 0.15);
+      await page.evaluate(() => window.__ci.advance(5));
+      const p = await page.evaluate(() => (window.__ci as unknown as Hook).driverHitParts()[2]!);
+      await view(page, { ...p, y: 0.1 }, { x: p.x + 1.0, y: 0, z: p.z + 1.5 }, true, false, 0.4);
+      await page.screenshot({
+        path: `${dir}/seed-${seed}.png`,
+        clip: { x: 240, y: 60, width: 800, height: 600 },
+      });
+      await view(page, { ...p, y: 0.1 }, { x: p.x - 1.9, y: 0, z: p.z + 0.2 }, true, false, 0.4);
+      await page.screenshot({
+        path: `${dir}/seed-${seed}-side.png`,
+        clip: { x: 240, y: 60, width: 800, height: 600 },
+      });
+    }
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('blood looks', () => {
   test.skip(!OUT, 'set GORE_SHEET=<dir> to make the blood look pictures');
   for (const look of (process.env.GORE_LOOKS ?? 'now,wet,comic,max').split(',')) {

@@ -86,7 +86,15 @@ export function carveGrid(
             else if (meaty)
               // Darker the deeper it goes, so the hole reads as a hole: bright wet meat at the lip.
               g.slot[n] =
-                deep > 0.045 ? Slot.fleshDark : deep > 0.03 ? (q < 0.55 ? Slot.flesh : Slot.fleshDark) : q < 0.6 ? Slot.fleshB : Slot.flesh;
+                deep > 0.045
+                  ? Slot.fleshDark
+                  : deep > 0.03
+                    ? q < 0.55
+                      ? Slot.flesh
+                      : Slot.fleshDark
+                    : q < 0.6
+                      ? Slot.fleshB
+                      : Slot.flesh;
             else g.slot[n] = red;
           }
         } else if (carve < 0.025 && d < 0) g.slot[n] = carve < 0.012 ? Slot.rimDark : Slot.rim;

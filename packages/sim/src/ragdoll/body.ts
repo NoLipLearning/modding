@@ -73,15 +73,17 @@ const BRACES: readonly [number, number][] = [
 const LIMITS: readonly Constraint[] = [
   { a: P.handL, b: P.shoulderL, kind: 'limit', min: 0.35, max: 1, chain: [P.elbowL, -1] },
   { a: P.handR, b: P.shoulderR, kind: 'limit', min: 0.35, max: 1, chain: [P.elbowR, -1] },
-  { a: P.footL, b: P.hipL, kind: 'limit', min: 0.45, max: 1, chain: [P.kneeL, -1] },
-  { a: P.footR, b: P.hipR, kind: 'limit', min: 0.45, max: 1, chain: [P.kneeR, -1] },
+  // A knee bends to about a right angle and no further: legs used to fold flat under the body
+  // ("the legs fold so weirdly", Eric, Dec 8).
+  { a: P.footL, b: P.hipL, kind: 'limit', min: 0.72, max: 1, chain: [P.kneeL, -1], loosen: false },
+  { a: P.footR, b: P.hipR, kind: 'limit', min: 0.72, max: 1, chain: [P.kneeR, -1], loosen: false },
   { a: P.head, b: P.pelvis, kind: 'limit', min: 0.94, max: 1.05, loosen: false },
   // The head stays above the shoulder line: a neck can loll about 40 degrees any way but never
   // fold flat, which used to push the head through the chest ("inside out", playtest Dec 7).
   { a: P.head, b: P.shoulderL, kind: 'limit', min: 0.8, max: 1.22, loosen: false },
   { a: P.head, b: P.shoulderR, kind: 'limit', min: 0.8, max: 1.22, loosen: false },
-  { a: P.kneeL, b: P.hipR, kind: 'limit', min: 0.6, max: 1.3 },
-  { a: P.kneeR, b: P.hipL, kind: 'limit', min: 0.6, max: 1.3 },
+  { a: P.kneeL, b: P.hipR, kind: 'limit', min: 0.7, max: 1.18, loosen: false },
+  { a: P.kneeR, b: P.hipL, kind: 'limit', min: 0.7, max: 1.18, loosen: false },
   // Rest poses: arms come to lie within about 55 degrees of the body and the legs do not splay
   // wide, so a body does not end up flat on its back like a star.
   { a: P.handL, b: P.pelvis, kind: 'tuck', min: 0, max: 0.62, chain: [P.elbowL, P.shoulderL, P.neck] },

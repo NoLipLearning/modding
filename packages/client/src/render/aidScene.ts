@@ -138,7 +138,10 @@ export function createAidScene(scene: THREE.Scene): AidScene {
       home = body;
       locate();
       // The bag sits on the ground beside the patient, on the officer's side.
-      tmp.copy(eye ?? wound).sub(wound).setY(0);
+      tmp
+        .copy(eye ?? wound)
+        .sub(wound)
+        .setY(0);
       if (tmp.lengthSq() < 0.01) tmp.set(0, 0, 1);
       tmp.normalize();
       bagAt.set(wound.x + tmp.x * 0.35 - tmp.z * 0.45, 0, wound.z + tmp.z * 0.35 + tmp.x * 0.45);
@@ -160,7 +163,11 @@ export function createAidScene(scene: THREE.Scene): AidScene {
       if (t >= T_DONE || (eye && eye.distanceTo(wound) > 3.2)) return finish();
       // 1. The bag drops in, bounces once, and the lid flips open.
       const k = Math.min(1, t / T_BAG);
-      bag.position.set(bagAt.x, (1 - k) * (1 - k) * 0.7 + Math.abs(Math.sin(k * 6.3)) * 0.05 * (1 - k), bagAt.z);
+      bag.position.set(
+        bagAt.x,
+        (1 - k) * (1 - k) * 0.7 + Math.abs(Math.sin(k * 6.3)) * 0.05 * (1 - k),
+        bagAt.z,
+      );
       lid.rotation.x = -1.9 * THREE.MathUtils.smoothstep(t, T_BAG, T_BAG + 0.3);
       // 2. The pad comes out of the bag and onto the wound.
       const p = THREE.MathUtils.smoothstep(t, T_BAG + 0.2, T_PAD);
@@ -176,7 +183,10 @@ export function createAidScene(scene: THREE.Scene): AidScene {
       arms.forEach((a, i) => {
         a.g.visible = !!eye && t > T_BAG + 0.1;
         if (!eye) return;
-        const sideways = tmp.copy(out).cross(new THREE.Vector3(0, 1, 0.01)).normalize();
+        const sideways = tmp
+          .copy(out)
+          .cross(new THREE.Vector3(0, 1, 0.01))
+          .normalize();
         const from = new THREE.Vector3(eye.x, eye.y - 0.5, eye.z).addScaledVector(sideways, i ? 0.3 : -0.3);
         const to = pad.position
           .clone()
