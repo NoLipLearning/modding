@@ -1,3 +1,4 @@
+import { fistLook, shoveLook } from './handPunch';
 import * as THREE from 'three';
 import { createCasings } from './casings';
 import { createHandMotion, type HandPose } from './handMotion';
@@ -65,6 +66,10 @@ export type ChestRig = {
   setHandLook(look: HandLook): void;
   /** Bodycam-off sequence: gun lowers, the gloved left hand reaches for the camera. Call after `set`. */
   camOff(lower: number, reach: number, press: number): void;
+  /** Plan 13: the big hook, `u` seconds after its wind-up started (negative = none). Call after `set`. Returns a camera roll. */
+  punch(u: number, hand: 'L' | 'R'): number;
+  /** Plan 13: both hands shove forward, `u` seconds after the shove (negative = none). Call after `set`. */
+  shove(u: number): void;
   muzzleWorld(): THREE.Vector3;
   setShadowMapSize(size: number): void;
 };
@@ -114,6 +119,35 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   const offHand = new THREE.Mesh(handGeometry(HAND_SHAPES.point, true), handMaterial());
   offHand.frustumCulled = false;
   hand.add(offHand);
+  // Plan 13: a fist for each side (the big hook) and two open hands for the shove.
+  const fists = { L: new THREE.Group(), R: new THREE.Group() };
+  const fistMesh = {
+    L: new THREE.Mesh(handGeometry(HAND_SHAPES.fist, true), handMaterial()),
+    R: new THREE.Mesh(handGeometry(HAND_SHAPES.fist, false), handMaterial()),
+  };
+  const palms = [
+    new THREE.Mesh(handGeometry(HAND_SHAPES.open, true), handMaterial()),
+    new THREE.Mesh(handGeometry(HAND_SHAPES.open, false), handMaterial()),
+  ];
+  for (const k of ['L', 'R'] as const) {
+    fistMesh[k].frustumCulled = false;
+    // Knuckles forward: the fist's fingers point away from the camera.
+    fistMesh[k].rotation.set(-Math.PI / 2, 0, 0);
+    fists[k].add(fistMesh[k]);
+    fists[k].visible = false;
+    fists[k].scale.setScalar(1.25);
+    camera.add(fists[k]);
+  }
+  const shoveGroup = new THREE.Group();
+  shoveGroup.visible = false;
+  palms.forEach((m, i) => {
+    m.frustumCulled = false;
+    // Palms out, fingers up, at shoulder width.
+    m.rotation.set(0, i ? -0.25 : 0.25, 0);
+    m.position.set(i ? 0.2 : -0.2, -0.05, 0);
+    shoveGroup.add(m);
+  });
+  camera.add(shoveGroup);
 
   // A softer falloff than physical (decay 1.25, not 2): far things stay lit as before, but a wall or
   // a person a step away no longer turns pure white.
@@ -208,6 +242,9 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
     setHandLook(look) {
       hands.setLook(look);
       paintHand(offHand.geometry, look);
+      paintHand(fistMesh.L.geometry, look);
+      paintHand(fistMesh.R.geometry, look);
+      for (const m of palms) paintHand(m.geometry, look);
     },
     settle: () => void (trig = slideKick = flashT = 0),
     pistolState(isEmpty) {
@@ -412,6 +449,22 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       const k = Math.min(1, reach + press * 0.12);
       hand.position.lerpVectors(OFF_HAND.from, OFF_HAND.to, k).addScaledVector(OFF_HAND.dir, press * 0.016);
       hand.quaternion.slerpQuaternions(OFF_HAND.qFrom, OFF_HAND.qTo, reach);
+    },
+    punch(u, side) {
+      const other = side === 'R' ? 'L' : 'R';
+      fists[other].visible = false;
+      const f = fistLook(u, side);
+      const g = fists[side];
+      g.visible = f.visible;
+      if (!f.visible) return 0;
+      g.position.set(f.x, f.y, f.z);
+      g.rotation.set(f.rx, f.ry, f.rz);
+      return f.roll;
+    },
+    shove(u) {
+      const s = shoveLook(u);
+      shoveGroup.visible = s.visible;
+      if (s.visible) shoveGroup.position.set(0, lerp(-0.55, -0.15, s.reach), lerp(-0.3, -0.5, s.reach));
     },
     muzzleWorld() {
       camera.updateMatrixWorld();

@@ -410,6 +410,7 @@ export function createInput(
         kick: edge.kick,
       };
       if (held('bandage')) inp.bandage = true;
+      if (held('shove')) inp.shove = true;
       if (showNotes) inp.notes = true;
       // Held Backspace: the ride-along does its current step for you.
       if (keys.has('Backspace')) inp.skipStep = true;

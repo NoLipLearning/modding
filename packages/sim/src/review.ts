@@ -292,6 +292,19 @@ export function computeReview(rec: Recording): Review {
       -Math.min(70, unjust.length * 30),
     );
   }
+  // Plan 13: fists or a shove on someone already giving up. Points only, no grade cap.
+  const handsOn = ev.reduce(
+    (n, e) =>
+      n +
+      (e.type === 'punch' && e.by === 'officer' && e.compliant ? 1 : 0) +
+      (e.type === 'shove' ? (e.compliant ?? 0) : 0),
+    0,
+  );
+  if (handsOn)
+    add(
+      `${handsOn === 1 ? 'A punch or shove' : `${handsOn} punches or shoves`} on someone who was complying`,
+      -Math.min(30, handsOn * 10),
+    );
   const force = ev.find(
     (e) =>
       (e.type === 'shot' && e.by === 'officer') ||

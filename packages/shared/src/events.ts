@@ -159,7 +159,7 @@ export type SimEvent =
       'officerHit',
       {
         hp: number;
-        by?: 'gun' | 'knife';
+        by?: 'gun' | 'knife' | 'fist';
         at?: { x: number; z: number };
         zone?: 'arm' | 'leg' | 'torso';
         /** Friendly fire: the partner (officer index) who fired the round (plan O9). */
@@ -273,7 +273,28 @@ export type SimEvent =
   /** A close shotgun blast took a limb off (plan 08, step L8). */
   | E<'limbOff', { limb: 'handL' | 'armL' | 'handR' | 'armR' | 'legL' | 'legR'; pos: Vec3 }>
   /** An officer stopped their own bleeding (plan O2). */
-  | E<'bandaged'>;
+  | E<'bandaged'>
+  /** Plan 13: the officer shoved; `hit` is how many people were in the way. */
+  | E<'shove', { hit: number; compliant?: number }>
+  /**
+   * Plan 13: a pitcher's-hook punch. `windup` when the arm goes back (the tell), `land` when it
+   * whips round: `hit` whether it connected, `target` who took it ('driver', a civilian id, 'officer').
+   * `compliant`: the officer hit someone who was already giving up.
+   */
+  | E<
+      'punch',
+      {
+        by: 'officer' | 'driver';
+        hand: 'L' | 'R';
+        phase: 'windup' | 'land';
+        hit: boolean;
+        target?: string;
+        compliant?: boolean;
+        down?: boolean;
+      }
+    >
+  /** Plan 13: a fist landed on the officer; the view reels. */
+  | E<'officerStagger'>;
 
 export type SimEventType = SimEvent['type'];
 
@@ -374,6 +395,9 @@ export const SIM_EVENT_TYPES = [
   'longGunSeen',
   'limbOff',
   'bandaged',
+  'shove',
+  'punch',
+  'officerStagger',
 ] as const satisfies readonly SimEventType[];
 /** Fails to compile if an event type is missing from SIM_EVENT_TYPES. */
 export const SIM_EVENT_TYPES_COMPLETE: [Exclude<SimEventType, (typeof SIM_EVENT_TYPES)[number]>] extends [

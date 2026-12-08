@@ -32,6 +32,7 @@ import { driverFire, driverStab, officerFire, updateReload } from './combat';
 import { updateLongGunLoad } from './beanbag';
 import { updateLongGunPeople } from './longGunPeople';
 import { updateInteractions } from './interactions';
+import { updateOfficerFists } from './fists';
 import { updateStop } from './stop';
 import { recordFrame } from './recorder';
 import { pointAt } from './points';
@@ -552,6 +553,8 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       updateLongGunLoad(world, input.reload);
       // Both hands are on the bandage.
       if (input.fire && !seated && !bandaging(o)) officerFire(world);
+      // Plan 13: fists (fire with nothing drawn) and the shove.
+      if (!bandaging(o)) updateOfficerFists(world, seated ? { ...input, fire: false, shove: false } : input);
       // A talk key pressed while he is still mid-line is kept and said when he finishes.
       const keys = world.opts.patrol
         ? {}

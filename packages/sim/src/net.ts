@@ -125,6 +125,8 @@ export type WireInput = {
   tg?: LongGunId | 'return';
   /** Bandaging (held). */
   bd?: 1;
+  /** Shove (held, plan 13). */
+  sv?: 1;
   /** The player's own running count of inputs sent, so they can tell which the server has used. */
   q?: number;
 };
@@ -156,6 +158,7 @@ export function toWire(input: PlayerInput): WireInput {
   if (input.carRadio) w.crd = 1;
   if (input.trunkGun) w.tg = input.trunkGun;
   if (input.bandage) w.bd = 1;
+  if (input.shove) w.sv = 1;
   return w;
 }
 
@@ -186,6 +189,7 @@ export function fromWire(w: WireInput): PlayerInput {
   if (w.crd) input.carRadio = true;
   if (w.tg) input.trunkGun = w.tg;
   if (w.bd) input.bandage = true;
+  if (w.sv) input.shove = true;
   return input;
 }
 

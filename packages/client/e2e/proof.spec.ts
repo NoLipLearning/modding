@@ -182,6 +182,64 @@ const SCENES: Scene[] = [
       { label: 'from the side', at: { x: -40, y: 1.8, z: 82 }, dist: 12, angle: 2.4, times: [0, 0.2] },
     ],
   },
+  {
+    name: 'punch',
+    title: "Plan 13: the officer's pitcher hook from the bodycam (nothing drawn, click)",
+    setup: async (page) => {
+      await standingDriver(page, 'comply');
+      await page.evaluate(() => {
+        (window.__ci as unknown as { freeze(on: boolean): void }).freeze(true);
+        const w = (window.__ci as unknown as Ci).world();
+        w.officer.pos.z = -44;
+      });
+      await aimAtChest(page, { weapon: 0 }, 0.2);
+      await aimAtChest(page, { weapon: 0, fire: true }, 1 / 30);
+    },
+    shots: [
+      {
+        label: 'bodycam',
+        at: 'chest',
+        dist: 1.0,
+        angle: 0,
+        light: true,
+        times: [0.05, 0.2, 0.3, 0.34, 0.38, 0.5],
+      },
+    ],
+  },
+  {
+    name: 'hook',
+    title: "Plan 13: a fighty suspect's pitcher hook (wind-up is the tell), seen from the side",
+    setup: async (page) => {
+      await standingDriver(page, 'fight', 4);
+      await page.evaluate(() => {
+        const ci = window.__ci as unknown as Ci;
+        (ci as unknown as { freeze(on: boolean): void }).freeze(true);
+        const w = ci.world() as unknown as {
+          officer: { pos: V };
+          driver: { mood: { anger: number } };
+          events: { type: string; by?: string }[];
+        };
+        w.officer.pos.z = -44;
+        w.driver.mood.anger = 95;
+        const n = w.events.length;
+        for (let i = 0; i < 120; i++) {
+          ci.advance(1 / 30);
+          if (w.events.slice(n).some((e) => e.type === 'punch' && e.by === 'driver')) break;
+        }
+      });
+    },
+    shots: [
+      {
+        label: 'side',
+        at: 'body',
+        dist: 3.2,
+        angle: Math.PI / 2,
+        light: true,
+        times: [0.1, 0.3, 0.45, 0.55, 0.7, 1.0],
+      },
+      { label: 'bodycam', at: 'chest', dist: 1.0, angle: 0, light: true, times: [0] },
+    ],
+  },
 ];
 
 /** Puts the officer's eye `dist` metres from the target at `angle`, looking at it, and runs `t` seconds on. */
@@ -257,7 +315,7 @@ test.describe('proof pictures', () => {
         page.evaluate(() =>
           (window.__ci as unknown as { clips(): { listed: number; ready: number } }).clips(),
         );
-      for (let i = 0; i < 120; i++) {
+      for (let i = 0; i < (process.env.PROOF_FAST ? 0 : 120); i++) {
         const c = await clips();
         if (c.listed > 0 && c.ready >= c.listed * 0.98) break;
         await page.waitForTimeout(1000);
@@ -285,6 +343,7 @@ test.describe('proof pictures', () => {
           voices: ci.sound.summary(),
           clipsReady: (ci as unknown as { clips(): unknown }).clips(),
           memory: ci.stats().memory,
+          punches: ci.world().events.filter((e) => e.type === 'punch' || e.type === 'shove'),
         };
       });
       writeFileSync(

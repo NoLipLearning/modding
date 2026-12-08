@@ -176,6 +176,8 @@ export function createPlay(d: PlayDeps) {
   let hitMarks: HitMark[] = [];
   let flash = 0;
   let testInput: Partial<PlayerInput> = {};
+  /** Test only (proof pictures): the sim stops moving on its own; `advance` still steps it. */
+  let frozen = false;
   let stepPhase = 0;
   /** The car's heading last frame, to turn the view with it while you drive. */
   let lastCarYaw = 0;
@@ -283,6 +285,9 @@ export function createPlay(d: PlayDeps) {
   });
 
   /** Whose event this is: true for yours (another player's, or the AI backup officer's, is false). */
+  /** Plan 13: our own last punch (wind-up time and hand) and shove, for the chest camera. */
+  let fistAt: { t: number; hand: 'L' | 'R' } | null = null;
+  let shoveAt = -1;
   const mine = (e: SimEvent) => (e.oi ?? 0) === (net ? net.me : 0);
   const mateName = (e: SimEvent) => {
     const o = world?.officers[e.oi ?? 0];
@@ -644,6 +649,15 @@ export function createPlay(d: PlayDeps) {
       case 'camOff':
         sfx.camOff();
         break;
+      case 'punch':
+        // Plan 13: our own hook is drawn from the chest camera; a fist that lands thuds.
+        if (e.by === 'officer' && mine(e) && e.phase === 'windup') fistAt = { t: e.t, hand: e.hand };
+        if (e.phase === 'land' && e.hit) sfx.thud(e.by === 'officer' ? driverAt(w, e) : undefined);
+        break;
+      case 'shove':
+        if (mine(e)) shoveAt = e.t;
+        if (e.hit) sfx.thud(driverAt(w, e));
+        break;
       case 'cuffed':
         sfx.cuff(driverAt(w, e));
         break;
@@ -747,6 +761,12 @@ export function createPlay(d: PlayDeps) {
     mist,
     get world() {
       return world;
+    },
+    set frozen(on: boolean) {
+      frozen = on;
+    },
+    get frozen() {
+      return frozen;
     },
     set testInput(p: Partial<PlayerInput>) {
       testInput = p;
@@ -858,7 +878,7 @@ export function createPlay(d: PlayDeps) {
       if (!world) return false;
       if (!input.paused) input.tick(dt);
       voice.want(d.settings.voiceCommands && !input.paused && world.officer.alive);
-      const alpha = loop.advance(dt);
+      const alpha = frozen ? 1 : loop.advance(dt);
       const w = world;
       if (shift) {
         for (; radioSeen < shift.radio.length; radioSeen++) voiceShiftLine(shift.radio[radioSeen]!, caption);
@@ -953,6 +973,8 @@ export function createPlay(d: PlayDeps) {
           input.paused ? 0 : dt,
         );
         if (camOff) chest.camOff(camOff.lower, camOff.reach, camOff.press);
+        chest.punch(fistAt ? w.t - fistAt.t : -1, fistAt?.hand ?? 'R');
+        chest.shove(shoveAt >= 0 ? w.t - shoveAt : -1);
         // Both hands are on the patient: the weapon is out of sight until the dressing is on.
         if (gore.aiding()) chest.camOff(1, 0, 0);
         tasers.after(w, input.paused ? 0 : dt);

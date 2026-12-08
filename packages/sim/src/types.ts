@@ -82,6 +82,40 @@ export type PlayerInput = {
   trunkGun?: LongGunId | 'return';
   /** Held: bandage your own wound (see `officerWounds.ts`). */
   bandage?: boolean;
+  /** Plan 13: shove whoever is right in front of you (a held key; acts on the press). */
+  shove?: boolean;
+};
+
+/** Plan 13: the officer's fists (see `fists.ts`). Missing until he first punches or shoves. */
+export type OfficerFists = {
+  /** When the current punch's wind-up started; -1 = not punching. */
+  windAt: number;
+  hand: 'L' | 'R';
+  /** No new punch before this time (recovery, longer after a miss). */
+  nextAt: number;
+  nextShoveAt: number;
+  lastFire: boolean;
+  lastShove: boolean;
+  /** Seconds of reeling left after a fist landed on him (aim wobbles). */
+  reel: number;
+};
+
+/** Plan 13: a suspect's fists: a rush and a big hook (see `fists.ts`). */
+export type DriverFists = {
+  /** When his wind-up started (the tell); -1 = not swinging. */
+  windAt: number;
+  hand: 'L' | 'R';
+  /** Where the officer stood when the wind-up started (stepping away dodges it). */
+  from: { x: number; z: number };
+  /** Time until he may swing again. */
+  cd: number;
+  /** Seconds of the follow-through pose left (a miss spins him half round). */
+  follow: number;
+  missed: boolean;
+  /** Fist hits that landed on an officer this call. */
+  landed: number;
+  /** Seconds he is off balance after a shove or a punch (takedowns work better). */
+  stagger: number;
 };
 
 export type Limb = 'handL' | 'armL' | 'handR' | 'armR' | 'legL' | 'legR';
@@ -157,6 +191,8 @@ export type Procedure = {
 };
 
 export type Officer = {
+  /** Plan 13: fists and shove. */
+  fist?: OfficerFists;
   /** Shown to the other players and in the co-op review ("Unit 2"). Missing for a solo officer. */
   name?: string;
   pos: Vec3;
@@ -233,6 +269,8 @@ export type DriverState =
   | 'cuffed';
 
 export type Driver = {
+  /** Plan 13: his fists, once he squares up to the officer. */
+  fist?: DriverFists;
   /** An extra suspect only: their caption and review name, flee point and whether they carry a weapon. */
   extra?: { label: string; unarmed: boolean; fleeTo?: string };
   /** When this suspect first showed they meant harm (a reach or a weapon coming out); see `TELL_S`. */

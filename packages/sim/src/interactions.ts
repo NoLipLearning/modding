@@ -1,3 +1,4 @@
+import { takedownBonus } from './fists';
 import { AID_BLEED, aidSecondsLeft } from './bleed';
 import { dist2d } from '@ci/shared';
 import { driverSay, dropGun, setState } from './driver/actions';
@@ -64,7 +65,7 @@ export const canClear = (w: World): boolean =>
 
 function takedown(world: World): void {
   const d = world.driver;
-  const chance = TAKEDOWN_CHANCE[d.state] ?? 0;
+  const chance = takedownBonus(d, TAKEDOWN_CHANCE[d.state] ?? 0);
   const wasRising = d.state === 'rising';
   noteForce(world, 'takedown');
   if (world.rng.next() < chance) {

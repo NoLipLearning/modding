@@ -13,6 +13,7 @@ import { shotPush, startRagdoll, type WeaponKind } from './ragdoll/control';
 import type { Officer, World } from './types';
 import { damageCivilian } from './civilians/ai';
 import { aggression } from './driver/mood';
+import { reeling } from './fists';
 
 export const officerEye = (w: World): Vec3 => eyeOf(w.officer);
 export const officerForward = (w: World): Vec3 => {
@@ -248,7 +249,7 @@ export function officerFire(world: World): void {
     const moving = Math.hypot(o.vel.x, o.vel.z) / 2.4;
     const spread =
       ((o.aimBlend > 0.8 ? gun.spreadAim : gun.spreadHip) + moving * gun.spreadMove) *
-      (shaky(o) ? SHAKY_AIM : 1);
+      (shaky(o) || reeling(o) ? SHAKY_AIM : 1);
     const r = () => world.rng.range(-1, 1) * spread;
     const dir = normalize({ x: fwd.x + r(), y: fwd.y + r(), z: fwd.z + r() });
     const shooter = world.officers.indexOf(o);

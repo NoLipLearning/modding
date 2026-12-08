@@ -1,3 +1,4 @@
+import { suspectFists, tickDriverFists } from '../fists';
 import { bleedOutSeconds } from '../bleed';
 import { HUNCH_TURN, torsoHurt, woundPose } from './woundPose';
 import { modReachItem } from '../modifiers';
@@ -181,6 +182,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   if (world.si === 0 && onGurney(world, 'driver')) return;
   d.t += DT;
   d.flinch = Math.max(0, d.flinch - DT);
+  tickDriverFists(d);
   const dist = dist2d(o.pos, d.pos);
   // They look at whoever spoke to them last.
   const eyes = lookedAt(world).pos;
@@ -248,6 +250,15 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       if (fight) {
         target = fight.pose;
         yawT = fight.yaw;
+        yawRate = 10;
+        poseRate = 14;
+        break;
+      }
+      // Plan 13: a fighty, unarmed man who is wound up enough rushes in with the big hook.
+      const fists = suspectFists(world, dist, (speed) => chase(world, o.pos, speed));
+      if (fists) {
+        target = fists.pose;
+        yawT = fists.yaw;
         yawRate = 10;
         poseRate = 14;
         break;

@@ -284,3 +284,4 @@ export {
   type RadioSong,
 } from './carRadio';
 export * from './drives';
+export { PUNCH, SHOVE, HOOK } from './fists';

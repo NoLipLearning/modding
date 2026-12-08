@@ -283,6 +283,16 @@ export const HAND_SHAPES = {
     ],
     watch: true,
   },
+  /** A clenched fist for the big hook (plan 13): fingers rolled tight, thumb wrapped over them. */
+  fist: {
+    fingers: [curl(95, 100, 60), curl(97, 102, 60), curl(98, 102, 58), curl(96, 100, 55)],
+    thumb: [
+      [0.45, 0.45, 0.75],
+      [-0.35, 0.45, 0.85],
+      [-0.85, 0.25, 0.45],
+    ],
+    watch: true,
+  },
   /** An empty hand, relaxed and a little open. */
   open: {
     fingers: [curl(10, 16, 10), curl(14, 20, 12), curl(18, 24, 14), curl(22, 28, 16)],

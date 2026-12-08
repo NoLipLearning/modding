@@ -1459,6 +1459,10 @@ export function createApp(screen: HTMLCanvasElement) {
     }),
     extra: {
       paused: () => play.input.paused,
+      /** Proof pictures: stop the sim running on its own between pictures. */
+      freeze: (on: boolean) => {
+        play.frozen = on;
+      },
       /** Holds the bodycam at (x, z) facing (dx, dz) for `seconds`, as the secret watch sees it. */
       secretLook: (x: number, z: number, dx: number, dz: number, seconds: number) => {
         for (let t = 0; t < seconds; t += 0.1) secretWatch.update(0.1, x, z, dx, dz);
