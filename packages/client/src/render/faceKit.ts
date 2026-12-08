@@ -291,15 +291,21 @@ export function createFaceKit(head: () => FaceHead, skin: number): FaceKit {
   const mesh = new THREE.Mesh(new THREE.BufferGeometry(), faceMaterial(shown, skinHex));
   mesh.castShadow = false;
   mesh.receiveShadow = true;
+  let pristine: THREE.BufferGeometry | null = null;
   const sync = () => {
     const h = head();
     if (h.mesh === on && h.mesh.geometry === geoOf) return;
     if (h.mesh !== on) h.mesh.add(mesh);
     on = h.mesh;
     geoOf = h.mesh.geometry;
+    const old = mesh.geometry;
     mesh.geometry = wrap(h);
+    // A wounded head's face belongs to this body alone: free it once the head has moved on, or every
+    // head shot leaves a face's worth of graphics memory behind (the shared unhurt one is kept).
+    if (old !== mesh.geometry && old !== pristine) old.dispose();
   };
   sync();
+  pristine = mesh.geometry;
   return {
     meshes: [mesh],
     sync,

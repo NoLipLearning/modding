@@ -196,6 +196,36 @@ describe('carving', () => {
     expect(a.triangles()).toBe(trisBefore);
   });
 
+  it("a shot's craters rebuild the mesh once, on the last carve or the next update", () => {
+    const pivots: Record<string, THREE.Object3D> = {};
+    for (const s of SEGMENTS) pivots[s.name] = new THREE.Group();
+    const body = createSculptBody(look, pivots);
+    const spine = body.meshes[1]!;
+    const shared = spine.geometry;
+    body.carve('spine', new THREE.Vector3(0.07, 0.3, 0.14), 0.04, 1, true);
+    expect(spine.geometry).toBe(shared); // waiting
+    body.carve('spine', new THREE.Vector3(0.05, 0.25, 0.14), 0.04, 2);
+    const once = spine.geometry;
+    expect(once).not.toBe(shared);
+    body.carve('spine', new THREE.Vector3(0.0, 0.2, 0.14), 0.04, 3, true);
+    body.update(1);
+    expect(spine.geometry).not.toBe(once);
+    // A suspect shot to pieces (many shots on every part) never throws.
+    for (let i = 0; i < 200; i++) {
+      const s = SEGMENTS[i % SEGMENTS.length]!;
+      const a = i * 1.3;
+      body.carve(
+        s.name as 'spine',
+        new THREE.Vector3(Math.cos(a) * 0.06, 0.05 + (i % 8) * 0.03, Math.sin(a) * 0.06),
+        0.085,
+        i,
+        i % 5 !== 4,
+      );
+    }
+    body.update(2);
+    expect(body.triangles()).toBeGreaterThan(1000);
+  });
+
   it('a carve is cheap', () => {
     const names = SEGMENTS.map((s) => s.name);
     const pivots: Record<string, THREE.Object3D> = {};

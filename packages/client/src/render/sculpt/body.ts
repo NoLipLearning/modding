@@ -130,8 +130,10 @@ export type SculptBody = {
   /**
    * Tears a ragged crater out of the segment on `pivot`: `local` is in that pivot's space (rig
    * units, as `pivots[...]` use), `radius` in metres. The same seed always digs the same hole.
+   * With `later` the mesh is rebuilt on the next carve without it (or the next `update`), so a shot's
+   * several craters cost one rebuild instead of five.
    */
-  carve(pivot: JointName, local: THREE.Vector3Like, radius: number, seed: number): void;
+  carve(pivot: JointName, local: THREE.Vector3Like, radius: number, seed: number, later?: boolean): void;
   /**
    * Walks a ray (pivot space, rig units) through the segment on `pivot` as it stands now and returns
    * where it first enters the surface and where it leaves again (either may be null).
@@ -162,6 +164,8 @@ type Part = {
   /** Where this part was wounded and when: the stain spreads from each. */
   soaks: Soak[];
   soakedAt: number;
+  /** Carved but not rebuilt yet (see `carve`'s `later`). */
+  stale: boolean;
 };
 
 const segmentOf = (pivot: JointName) =>
@@ -257,11 +261,13 @@ export function createSculptBody(
       wound: null,
       soaks: [],
       soakedAt: 0,
+      stale: false,
     });
   }
   const headPart = parts.get('neck')!;
 
   const remesh = (p: Part) => {
+    p.stale = false;
     const data = meshGrid(p.grid!);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(data.position, 3));
@@ -318,6 +324,7 @@ export function createSculptBody(
     },
     update(t) {
       clock = t;
+      for (const p of parts.values()) if (p.stale) remesh(p);
       for (const p of parts.values()) {
         if (!p.wound || !p.soaks.length) continue;
         const newest = p.soaks[p.soaks.length - 1]!.t0;
@@ -328,7 +335,7 @@ export function createSculptBody(
         stain(p);
       }
     },
-    carve(pivot, at, radius, seed) {
+    carve(pivot, at, radius, seed, later) {
       const p = parts.get(segmentOf(pivot));
       if (!p) return;
       // A widened segment's mesh is scaled: dig where the hit is in the mesh's own space.
@@ -346,7 +353,8 @@ export function createSculptBody(
         slot0: p.built.grid.slot,
         bone: p.seg.bone,
       });
-      remesh(p);
+      if (later) p.stale = true;
+      else remesh(p);
       const ms = performance.now() - t0;
       carveCost.carves += 1;
       carveCost.lastMs = ms;
@@ -374,6 +382,7 @@ export function createSculptBody(
         p.wound.geo.dispose();
         p.wound = null;
         p.grid = null;
+        p.stale = false;
         p.soaks.length = 0;
       }
     },
