@@ -69,3 +69,30 @@ for 247 runs. For a quick look at one call, `npm run chaos -- --only traffic-sto
 seconds. The big run (`--runs 200`) is for Eric's Mac.
 
 To add a rule, add a case to `sanity()` in `packages/sim/src/chaos.ts` and a line to its unit test.
+
+## Proof pictures
+
+`npm run proof -- <scene> [<scene>...]` sets a named moment up in the real game on a fixed seed,
+takes pictures from fixed spots and writes, into `proof-out/` (not committed):
+
+- `<scene>.png`: the pictures on one sheet, labelled.
+- `<scene>.json`: the voice summary (real recordings against murmurs), how many voice clips had
+  loaded (`clipsReady`), and the graphics memory counts.
+
+Before and after a change, on the same machine:
+
+```bash
+npm run proof -- taser --out proof-out/before          # on the code before the change
+npm run proof -- taser --out proof-out/after --before proof-out/before
+```
+
+The second run also writes `taser-before-after.png`.
+
+Scenes (in `packages/client/e2e/proof.spec.ts`): `person` (front, side, back, face), `taser`
+(the wires, the fall, on the ground), `shot` (impact, wound close up, on the ground),
+`lightbar-window` (patrol car lights beside a house, across the flash cycle), or `all`. Adding one
+is a `setup` and a list of `shots`; copy an existing scene.
+
+In the cloud each scene takes 1 to 3 minutes. Voice clips load slowly there (about 500 of 3,400 in
+two minutes), so murmurs in the cloud's notes usually mean "not loaded yet", not "missing": the
+unit test `voiceClips.test.ts` is the check for missing recordings.
