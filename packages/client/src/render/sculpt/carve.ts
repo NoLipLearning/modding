@@ -21,10 +21,13 @@ const CLOTH_SLOTS = new Set<number>([
   Slot.hat,
 ]);
 /** The untouched body under a carve: its distances and slots, and the bone that cannot be dug out. */
+import { holeStyle } from '../goreStyle';
 export type Layers = {
   d0: Float32Array;
   slot0: Uint8Array;
   bone(x: number, y: number, z: number): number;
+  /** The chest: its bone core shows as rib bars with dark gaps, not one pale lump. */
+  ribs?: boolean;
 };
 
 /**
@@ -69,10 +72,21 @@ export function carveGrid(
             const deep = -layers.d0[n]!;
             const was = layers.slot0[n]!;
             const cloth = CLOTH_SLOTS.has(was);
-            if (layers.bone(x, y, z) < cell * 0.8) g.slot[n] = q < 0.8 ? Slot.bone : Slot.boneDark;
+            const meaty = holeStyle() !== 'now';
+            if (layers.bone(x, y, z) < cell * 0.8)
+              g.slot[n] =
+                meaty && layers.ribs && Math.floor((y + 10) / 0.03) % 2 === 1
+                  ? Slot.fleshDark
+                  : q < 0.8
+                    ? Slot.bone
+                    : Slot.boneDark;
             else if (cloth && deep < CLOTH_DEEP)
               g.slot[n] = q < 0.3 ? Slot.rimDark : was; // frayed cloth, soaked in places
             else if (deep < (cloth ? CLOTH_DEEP + SKIN_DEEP : SKIN_DEEP)) g.slot[n] = cloth ? Slot.skin : was;
+            else if (meaty)
+              // Darker the deeper it goes, so the hole reads as a hole: bright wet meat at the lip.
+              g.slot[n] =
+                deep > 0.045 ? Slot.fleshDark : deep > 0.03 ? (q < 0.55 ? Slot.flesh : Slot.fleshDark) : q < 0.6 ? Slot.fleshB : Slot.flesh;
             else g.slot[n] = red;
           }
         } else if (carve < 0.025 && d < 0) g.slot[n] = carve < 0.012 ? Slot.rimDark : Slot.rim;
@@ -108,7 +122,8 @@ export function soakColors(
     let w = 0;
     for (const s of soaks) {
       const age = Math.max(0, Math.min(1, (now - s.t0) / SOAK_SECONDS));
-      const reach = SOAK_FROM + (SOAK_TO - SOAK_FROM) * age;
+      const wide = holeStyle() !== 'now' ? 1.6 : 1;
+      const reach = (SOAK_FROM + (SOAK_TO - SOAK_FROM) * age) * wide;
       const e = Math.hypot(position[i * 3]! - s.x, position[i * 3 + 1]! - s.y, position[i * 3 + 2]! - s.z);
       w = Math.max(w, 1 - e / reach);
     }

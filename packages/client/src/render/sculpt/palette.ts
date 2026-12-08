@@ -5,7 +5,15 @@ import { capAlbedo, saturate } from '../style';
 
 /** Material slots of a sculpted body. The geometry stores slots; colours come from a palette. */
 /** Brighter meat with a near-black torn edge, for the new hole ideas. */
-const HOLE_WOUND: Record<number, number> = { 23: 0xa80a0a, 24: 0xcc1c1c, 25: 0x3c0000, 26: 0x300202, 27: 0x160000 };
+const HOLE_WOUND: Record<number, number> = {
+  23: 0x8e0808,
+  24: 0xc41a1a,
+  25: 0x220000,
+  26: 0x3a0303,
+  27: 0x180000,
+  30: 0xe4ccb4,
+  31: 0xa85a50,
+};
 /** The inside of a wound, per blood look (see goreStyle.ts). */
 const WOUND: Record<GoreStyle, Record<number, number>> = {
   now: { 23: 0x7a0808, 24: 0x9a1414, 25: 0x4a0303, 26: 0x5a0606, 27: 0x3a0202 },

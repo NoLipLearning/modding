@@ -478,8 +478,8 @@ export function createGore(
             const hs = holeStyle();
             const base = THREE.MathUtils.clamp(spec.r * BODY_SCALE * (limb ? 0.95 : 0.75), 0.04, 0.085);
             // chunk: one round takes a scoop out, like a bite from a cookie.
-            const rout = hs === 'chunk' ? Math.min(0.16, base * 1.9) : hs === 'crater' ? base * 1.25 : base;
-            const rin = hs === 'crater' ? rout * 0.95 : hs === 'chunk' ? rout * 0.7 : rout * 0.6;
+            const rout = hs === 'chunk' ? Math.min(0.16, base * 1.9) : base;
+            const rin = hs === 'crater' ? rout * 0.8 : hs === 'chunk' ? rout * 0.7 : rout * 0.6;
             const inP = (hit.enter ?? entry).clone().addScaledVector(dir, (rin * 0.35) / BODY_SCALE);
             driver.carve(spec.pivot, inP, rin, seed, true);
             const outP = (hit.exit ?? exit).clone().addScaledVector(dir, (-rout * 0.2) / BODY_SCALE);
@@ -494,8 +494,16 @@ export function createGore(
               driver.carve(spec.pivot, hit.enter ?? entry, rt * 1.15, hash32(seed, 49), true);
             }
             if (hs === 'crater') {
+              // A deep dark core down the middle of it.
+              driver.carve(
+                spec.pivot,
+                inP.clone().addScaledVector(dir, (rin * 0.9) / BODY_SCALE),
+                rin * 0.6,
+                hash32(seed, 59),
+                true,
+              );
               // The way in is torn open too: a ring of bites round it.
-              for (let b = 0; b < 4; b++) {
+              for (let b = 0; b < 3; b++) {
                 const a = ((hash32(seed, 60 + b) % 1000) / 1000) * Math.PI * 2;
                 const o = new THREE.Vector3(Math.cos(a), Math.sin(a), 0).multiplyScalar(
                   (rin * 0.85) / BODY_SCALE,

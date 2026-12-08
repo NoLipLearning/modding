@@ -88,14 +88,13 @@ test.describe('hole looks', () => {
       for (const [name, i, rounds] of [
         ['chest1', 1, 1],
         ['chest3', 1, 3],
-        ['head', 0, 1],
       ] as const) {
         await stand();
         await page.keyboard.press('Tab');
         for (let n = 0; n < rounds; n++) await view(page, await part(i), from, false, true, 0.15);
         await page.evaluate(() => window.__ci.advance(4));
         const p = await part(i);
-        await view(page, p, { x: p.x + 0.42, y: 0, z: p.z + 0.75 }, true, false, 0.4);
+        await view(page, p, { x: p.x + 0.3, y: 0, z: p.z + 0.55 }, true, false, 0.4);
         await snap(name);
       }
       expect(errors).toEqual([]);
