@@ -365,6 +365,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         // A new build or hair: the sculpted body is rebuilt (its shapes are cached per variant).
         for (const m of sculpt.meshes) {
           m.removeFromParent();
+          // Each body has its own shapes (only the cached vertex data is shared), so the old ones
+          // must be freed here: a new call restyles the suspect and leaked ~16 shapes every time.
+          m.geometry.dispose();
           bodyMeshes.splice(bodyMeshes.indexOf(m), 1);
         }
         sculpt = createSculptBody(colors, pivots);

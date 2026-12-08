@@ -12,13 +12,6 @@ declare const process: { env: Record<string, string | undefined> };
 const N = Math.max(4, Number(process.env.REPEAT ?? 8));
 /** How much the counts may still grow between the early calls and the last one. */
 const ALLOWED_GROWTH = 0.1;
-/**
- * KNOWN LEAK (found by this test, Dec 8, 2026): every new call leaves about 16 shapes (geometries)
- * on the graphics card, whether or not anything is shot or tased (373 after call 1, 488 after
- * call 8). These tests are marked as expected to fail until that is fixed; when the fix lands they
- * start passing, Playwright reports that, and this flag must be taken out.
- */
-const KNOWN_LEAK = true;
 
 type V = { x: number; y: number; z: number };
 type Mem = { geometries: number; textures: number; programs: number };
@@ -110,7 +103,6 @@ async function repeatAndWatch(page: Page, what: string, act: () => Promise<void>
 
 test(`head shots, call after call (${N} calls), leave no memory behind`, async ({ page, errors }) => {
   test.setTimeout(60_000 + N * 45_000);
-  test.fail(KNOWN_LEAK, 'every new call leaves about 16 shapes behind (Dec 8, 2026)');
   await openGame(page);
   await page.keyboard.press('Tab');
   await repeatAndWatch(page, 'head shots', () => fireAt(page, 0, 1, 3));
@@ -119,7 +111,6 @@ test(`head shots, call after call (${N} calls), leave no memory behind`, async (
 
 test(`tases, call after call (${N} calls), leave no memory behind`, async ({ page, errors }) => {
   test.setTimeout(60_000 + N * 45_000);
-  test.fail(KNOWN_LEAK, 'every new call leaves about 16 shapes behind (Dec 8, 2026)');
   await openGame(page);
   await page.keyboard.press('Tab');
   await repeatAndWatch(page, 'tases', () => fireAt(page, 1, 2, 1));
@@ -128,7 +119,6 @@ test(`tases, call after call (${N} calls), leave no memory behind`, async ({ pag
 
 test(`starting a call and doing nothing (${N} calls) leaves no memory behind`, async ({ page, errors }) => {
   test.setTimeout(60_000 + N * 45_000);
-  test.fail(KNOWN_LEAK, 'every new call leaves about 16 shapes behind (Dec 8, 2026)');
   await openGame(page);
   await page.keyboard.press('Tab');
   await repeatAndWatch(page, 'calls with nothing done', () => page.evaluate(() => window.__ci.advance(2.5)));

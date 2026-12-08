@@ -27,9 +27,9 @@ export type ChaosProblemKind =
   /** A moving car is driving through someone who is standing up. */
   | 'carThroughPerson';
 
-/** Problems that are listed but don't fail a run: random play can't finish every call, and cars
- * don't stop for people yet (a known gap; the count shows whether it gets better or worse). */
-export const CHAOS_WARNINGS: readonly ChaosProblemKind[] = ['neverEnds', 'carThroughPerson'];
+/** Problems that are listed but don't fail a run: random play can't finish every call.
+ * A car through a person fails the run: walkers now dodge and wait for cars (Dec 8). */
+export const CHAOS_WARNINGS: readonly ChaosProblemKind[] = ['neverEnds'];
 
 export type ChaosProblem = {
   kind: ChaosProblemKind;
@@ -348,7 +348,8 @@ export function sanity(w: World): [ChaosProblemKind, string][] {
   const lost = people.find((p) => outside(p.pos)) ?? null;
   if (lost) out.push(['outOfMap', `${lost.what} at ${fmt(lost.pos)}`]);
   else {
-    const car = w.cars.find((c) => outside(c.pos));
+    // Pursuit cars come in from past the map's edge on purpose (their path starts off stage).
+    const car = w.cars.find((c) => c.rail === undefined && outside(c.pos));
     if (car) out.push(['outOfMap', `car ${car.id} at ${fmt(car.pos)}`]);
   }
   for (const car of w.cars) {
