@@ -698,7 +698,17 @@ export function createPlay(d: PlayDeps) {
       case 'down':
       case 'fall':
       case 'settled':
+      case 'aid':
+      case 'drip':
         gore.applyEvent(e, bodyOf(e));
+        if (e.type === 'aid') {
+          captions.push({
+            who: mine(e) ? 'YOU' : mateName(e).toUpperCase(),
+            text: 'Med bag! I need a med bag over here!',
+            until: w.t + 2.5,
+          });
+          if (captions.length > 3) captions.shift();
+        }
         break;
       default:
         break;
@@ -943,6 +953,8 @@ export function createPlay(d: PlayDeps) {
           input.paused ? 0 : dt,
         );
         if (camOff) chest.camOff(camOff.lower, camOff.reach, camOff.press);
+        // Both hands are on the patient: the weapon is out of sight until the dressing is on.
+        if (gore.aiding()) chest.camOff(1, 0, 0);
         tasers.after(w, input.paused ? 0 : dt);
         cues.update(
           {
