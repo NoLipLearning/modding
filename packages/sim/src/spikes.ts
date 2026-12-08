@@ -18,7 +18,8 @@ export const STRIP_LEN = 7.5;
 const STRIP_START = 0.7;
 /** Where you stand to reach the strips: behind the car, in its own frame. */
 export const TRUNK = { x: 0, z: -2.95 };
-export const TRUNK_REACH = 1.25;
+// Generous: the whole back of the car counts, not one spot behind the bumper (playtest, Dec 7).
+export const TRUNK_REACH = 1.9;
 /** Seconds the trunk lid stays up after someone opens it (the model and the other player see it). */
 export const TRUNK_OPEN_S = 3.5;
 /** How close to a laid strip you must be to pick it up (m). */

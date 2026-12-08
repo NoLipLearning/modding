@@ -17,7 +17,7 @@ export {
   predictOfficer,
   viewAs,
 } from './world';
-export { findPath, walkable } from './nav';
+export { findPath, navGrid, walkable } from './nav';
 export { pointAt } from './points';
 export { collide, OFFICER_RADIUS } from './player';
 export * from './skeleton';

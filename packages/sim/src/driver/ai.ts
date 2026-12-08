@@ -15,7 +15,7 @@ import { fireTwist, updateJumpOut } from './twists';
 import { lineOfSight } from '../raycast';
 import { onGurney } from '../ems';
 import { emsCared } from '../emsPatient';
-import { afterTase, rising, struggle } from './struggle';
+import { afterTase, goForWeapon, rising, struggle, taseScreams, wantsWeapon } from './struggle';
 import { temperPose } from './temper';
 import { seatLook, seatPose, updateSeated } from './personality';
 import { officerConversing } from '../dialogue/floor';
@@ -303,7 +303,9 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       yawT = faceYaw;
       yawRate = 9;
       if (!d.gunOut && !d.knifeOut) {
-        setState(world, 'hands_up');
+        // Disarmed but still up for it: he goes back for it unless the officer gets there first.
+        if (wantsWeapon(world)) goForWeapon(world);
+        else setState(world, 'hands_up');
         break;
       }
       if (d.knifeOut) {
@@ -401,6 +403,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     case 'tased':
       target = d.t < 0.6 ? POSES.tased : POSES.prone;
       poseRate = d.t < 0.6 ? 20 : 9;
+      taseScreams(world);
       if (d.t > world.equipment.taser.tasedFor) afterTase(world);
       break;
     case 'struggling':
@@ -412,8 +415,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       const r = rising(world);
       target = r.pose;
       poseRate = r.rate;
-      yawT = faceYaw;
-      yawRate = 3;
+      yawT = r.yaw ?? faceYaw;
+      yawRate = r.yaw === undefined ? 3 : 9;
       break;
     }
     case 'down':

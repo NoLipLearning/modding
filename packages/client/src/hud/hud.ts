@@ -34,7 +34,7 @@ import { drawWaypoint, type Waypoint } from './waypoint';
 import { drawPrompt, parsePrompt } from './prompt';
 import { fs } from './scale';
 import { DEFAULT_KEYS, keyLabel, type Action, type KeyMap } from '../keys';
-import { longGunUnlocked } from '../cosmetics';
+import { GEAR_UNLOCKS, longGunUnlocked, rankLabel } from '../cosmetics';
 
 /** At a patrol car's trunk: what the long-gun key would do now (take, swap or put back), if anything. */
 function longGunHint(w: World): string | null {
@@ -46,7 +46,12 @@ function longGunHint(w: World): string | null {
     gunsIn(car, w.equipment).map((g) => g.id),
     longGunUnlocked,
   );
-  if (!next) return null;
+  if (!next) {
+    // Nothing to take: say why instead of staying silent (playtest, Dec 7).
+    const locked = GEAR_UNLOCKS.filter((u) => u.id !== 'pepper' && u.ready && !longGunUnlocked(u.id));
+    const first = locked.sort((a, b) => a.rank - b.rank)[0];
+    return !o.longGun && first ? `Long guns locked until ${rankLabel(first.rank)}` : null;
+  }
   if (next === 'return') return `Put the ${LONG_GUN_NAME[o.longGun!.id]} back`;
   return `${o.longGun ? 'Swap for' : 'Take'} the ${LONG_GUN_NAME[next]}`;
 }

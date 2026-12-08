@@ -778,7 +778,7 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
         const on = Math.sin(t * 11 + i * 3) + Math.sin(t * 29 + i) > -0.6;
         m.color.setScalar(on ? 1 : 0.12);
       });
-      tvGlass.emissiveIntensity = (0.9 + Math.sin(t * 9) * 0.4 + Math.sin(t * 23) * 0.3) * lit;
+      tvGlass.emissiveIntensity = (1.0 + Math.sin(t * 1.9) * 0.2 + Math.sin(t * 4.7) * 0.12) * lit;
       wavers.forEach((seg, i) => {
         seg.rotation.z = Math.sin(t * 2.3 - i * 0.7) * 0.18 * (1 + i * 0.25);
         seg.rotation.x = Math.sin(t * 1.7 - i * 0.9) * 0.12;

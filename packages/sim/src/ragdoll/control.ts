@@ -4,7 +4,7 @@ import { forwardKinematics } from '../skeleton';
 import { driverSkeleton } from '../raycast';
 import { P, createRagdoll } from './body';
 import { stepRagdoll } from './solver';
-import { applyImpulse, pushBody, twitch } from './forces';
+import { applyImpulse, convulse, pushBody } from './forces';
 import { DEFAULT_RAGDOLL_STYLE } from './styles';
 import { struggleDrive } from '../driver/struggle';
 
@@ -134,8 +134,11 @@ export function updateRagdollFollow(w: World): void {
   const rd = d.ragdoll;
   if (!rd) return;
   const style = styleOf(w);
-  if (d.state === 'tased' && w.t < rd.stiffUntil + 0.4 && w.rngFx.next() < 0.6)
-    twitch(rd, w.rngFx, style.twitch);
+  // The whole cycle shakes him, hardest at the start and easing off as the charge runs down.
+  if (d.state === 'tased') {
+    const left = 1 - d.t / w.equipment.taser.tasedFor;
+    if (left > 0.08) convulse(rd, w.rngFx, d.t, style.twitch * (1.6 + 2.2 * left));
+  }
   struggleDrive(w);
   rd.handsBehind = d.state === 'cuffed';
   if (rd.handsBehind) rd.sleeping = false;

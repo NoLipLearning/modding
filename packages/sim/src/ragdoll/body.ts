@@ -75,7 +75,11 @@ const LIMITS: readonly Constraint[] = [
   { a: P.handR, b: P.shoulderR, kind: 'limit', min: 0.35, max: 1, chain: [P.elbowR, -1] },
   { a: P.footL, b: P.hipL, kind: 'limit', min: 0.45, max: 1, chain: [P.kneeL, -1] },
   { a: P.footR, b: P.hipR, kind: 'limit', min: 0.45, max: 1, chain: [P.kneeR, -1] },
-  { a: P.head, b: P.pelvis, kind: 'limit', min: 0.85, max: 1.05, loosen: false },
+  { a: P.head, b: P.pelvis, kind: 'limit', min: 0.94, max: 1.05, loosen: false },
+  // The head stays above the shoulder line: a neck can loll about 40 degrees any way but never
+  // fold flat, which used to push the head through the chest ("inside out", playtest Dec 7).
+  { a: P.head, b: P.shoulderL, kind: 'limit', min: 0.8, max: 1.22, loosen: false },
+  { a: P.head, b: P.shoulderR, kind: 'limit', min: 0.8, max: 1.22, loosen: false },
   { a: P.kneeL, b: P.hipR, kind: 'limit', min: 0.6, max: 1.3 },
   { a: P.kneeR, b: P.hipL, kind: 'limit', min: 0.6, max: 1.3 },
   // Rest poses: arms come to lie within about 55 degrees of the body and the legs do not splay

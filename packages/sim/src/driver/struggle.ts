@@ -3,7 +3,8 @@ import { forwardKinematics, POSES } from '../skeleton';
 import { P, particlesFromSkeleton } from '../ragdoll/body';
 import { twitch } from '../ragdoll/forces';
 import { DT, type World } from '../types';
-import { driverSay, setState } from './actions';
+import { say } from '../dialogue/floor';
+import { chase, driverSay, setState } from './actions';
 
 /**
  * After a taser cycle ends, a suspect who doesn't want to go to jail fights to get back up: he
@@ -44,6 +45,31 @@ export const PINNED_LINES = [
   'Ow! My arm!',
 ];
 export const GIVE_UP_LINES = ["Okay! Okay! I'm done!", 'Alright! Alright! I give up!'];
+
+/** Seconds between screams while the cycle runs. */
+const SCREAM_S = 1.5;
+/** What comes out of a man with 50,000 volts going through him. In order, so no dice are spent. */
+export const TASE_SCREAMS = [
+  'AAAAAGH! TURN IT OFF! TURN IT OFF!',
+  'HNNNNGGGG! I CAN TASTE BATTERIES!',
+  'MOMMAAAA!',
+  "GAAAAH! I'M A GOOD BOY! I'M A GOOD BOY!",
+  'NOT THE NIPPLES! NOT THE NIPPLES!',
+  'AAAGH! I SEE GRANDMA! SHE LOOKS MAD!',
+  "YEEEOOOW! I'LL PAY THE TICKET! I'LL PAY IT!",
+];
+
+/** While the cycle runs he screams, a new one every second and a half. */
+export function taseScreams(world: World): void {
+  const d = world.driver;
+  const n = Math.floor(d.t / SCREAM_S);
+  if (n < 1 || n === Math.floor((d.t - DT) / SCREAM_S) || d.t > world.equipment.taser.tasedFor - 0.8) return;
+  // He doesn't wait his turn, but an officer mid-order is not shouted down.
+  const now = world.floor.now.talk;
+  if (now && now.until > world.t && now.who.startsWith('officer:')) return;
+  const text = TASE_SCREAMS[(d.tasedCount * 3 + n) % TASE_SCREAMS.length]!;
+  say(world, { type: 'speak', who: 'driver', text }, { how: 'cut' });
+}
 
 /** The cycle is over: he gives up and stays down, or starts fighting to get back up. */
 export function afterTase(world: World): void {
@@ -127,11 +153,75 @@ export function standUp(world: World): void {
   world.events.push({ t: world.t, type: 'getUp', pos: { ...d.pos } });
 }
 
-/** Getting to his feet; then he runs if he wanted to, or squares up to the officer. */
-export function rising(world: World): { pose: number[]; rate: number } {
+/** How close (m) he must get to the dropped weapon to snatch it up, and how fast he scrambles. */
+const GRAB_M = 0.55;
+const GRAB_SPEED = 2.3;
+/** Seconds bent over it before it is back in his hand: the officer's last window. */
+const GRAB_S = 0.7;
+export const GRAB_LINES = [
+  "That's mine! That's mine!",
+  "Where is it?! Where'd it go?!",
+  "I ain't done! I ain't done!",
+];
+
+/**
+ * True when he should go back for the weapon he dropped: he meant to fight, it is still lying
+ * there (nobody secured it), and he is in shape to try. No dice, so the same seed plays the same.
+ */
+export function wantsWeapon(world: World): boolean {
   const d = world.driver;
+  return world.groundGun.visible && d.intent === 'fight' && !d.wounded && d.hp > 40 && !d.extra?.unarmed;
+}
+
+/** He drops everything else and goes for the weapon on the ground. */
+export function goForWeapon(world: World): void {
+  const d = world.driver;
+  setState(world, 'rising');
+  d.grab = true;
+  d.rise = 0;
+  world.events.push({ t: world.t, type: 'grabTry', pos: { ...world.groundGun.pos } });
+  driverSay(world, world.rng.pick(GRAB_LINES), true);
+}
+
+/** One tick of the scramble for the dropped weapon. */
+function grabbing(world: World): { pose: number[]; rate: number; yaw?: number } {
+  const d = world.driver;
+  const g = world.groundGun;
+  // Someone picked it up first: the fight goes out of him.
+  if (!g.visible) {
+    delete d.grab;
+    setState(world, 'hands_up');
+    d.compliance = Math.max(d.compliance, 60);
+    driverSay(world, "Okay! Okay! Don't shoot!", true);
+    return { pose: POSES.handsUp, rate: 8 };
+  }
+  if (dist2d(d.pos, g.pos) > GRAB_M) {
+    d.rise = 0;
+    d.runPhase += DT * 9;
+    return { pose: POSES.agitated, rate: 8, yaw: chase(world, g.pos, d.legHits > 0 ? 1.3 : GRAB_SPEED) };
+  }
+  d.rise += DT / GRAB_S;
+  if (d.rise >= 1) {
+    delete d.grab;
+    g.visible = false;
+    const item = g.item ?? 'gun';
+    if (item === 'knife') d.knifeOut = true;
+    else d.gunOut = true;
+    world.events.push({ t: world.t, type: 'reveal', item });
+    setState(world, 'armed');
+    d.fireCd = item === 'gun' ? d.firstShot : 0.5;
+  }
+  return { pose: POSES.crawl, rate: 7 };
+}
+
+/** Getting to his feet; then he goes for his dropped weapon, runs if he wanted to, or squares up. */
+export function rising(world: World): { pose: number[]; rate: number; yaw?: number } {
+  const d = world.driver;
+  if (d.grab) return grabbing(world);
   if (d.t >= RISE_POSE_S) {
-    if (d.intent === 'flee' && !d.escaped) {
+    if (wantsWeapon(world)) {
+      goForWeapon(world);
+    } else if (d.intent === 'flee' && !d.escaped) {
       d.fledOnce = true;
       setState(world, 'flee');
       world.events.push({ t: world.t, type: 'flee' });

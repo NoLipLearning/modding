@@ -73,6 +73,24 @@ const VM_SCALE = 1.05;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** Pistol/taser held up into the chest camera's view, plus the chest-mounted flashlight. */
+/** The bodycam-off hand: where the wrist starts and ends (camera space), and how the finger points. */
+const OFF_HAND = (() => {
+  const scale = 0.85;
+  // The way the finger points at the end: at the camera, up and in from the lower left.
+  const dir = new THREE.Vector3(0.45, 0.5, 0.74).normalize();
+  // The back of the hand faces up and away, as when you prod your own chest.
+  const back = new THREE.Vector3(-0.2, 0.9, -0.4);
+  const x = new THREE.Vector3().crossVectors(dir, back).normalize();
+  const z = new THREE.Vector3().crossVectors(x, dir).normalize();
+  const qTo = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, dir, z));
+  const qFrom = qTo.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.7, 0.3, 0.5)));
+  // Where the index fingertip sits in the pointing hand's own shape (see HAND_SHAPES.point).
+  const tip = new THREE.Vector3(-0.029, 0.184, 0.01).multiplyScalar(scale).applyQuaternion(qTo);
+  // The fingertip ends on the button: dead centre, just under the lens, a finger's width away.
+  const to = new THREE.Vector3(-0.006, -0.018, -0.07).sub(tip);
+  return { dir, qTo, qFrom, scale, from: new THREE.Vector3(-0.42, -0.5, -0.42), to };
+})();
+
 export function createChestRig(camera: THREE.Camera): ChestRig {
   const vm = new THREE.Group();
   camera.add(vm);
@@ -88,21 +106,13 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
   const longParts = buildLongGuns();
   vm.add(pistol, taser, pepperParts.group, longParts.group, hands.group);
   vm.scale.setScalar(VM_SCALE);
-  // The left hand that reaches up to the camera's button, shown only while the bodycam is switched off:
-  // fingers forward, palm down.
+  // The left hand that switches the bodycam off: it comes up from the bottom-left with the index
+  // finger out and puts the fingertip on the button under the lens, the way a real one is pressed.
   const hand = new THREE.Group();
   hand.visible = false;
   camera.add(hand);
-  const offHand = new THREE.Mesh(handGeometry(HAND_SHAPES.open, true), handMaterial());
+  const offHand = new THREE.Mesh(handGeometry(HAND_SHAPES.point, true), handMaterial());
   offHand.frustumCulled = false;
-  offHand.quaternion.setFromRotationMatrix(
-    new THREE.Matrix4().makeBasis(
-      new THREE.Vector3(-1, 0, 0),
-      new THREE.Vector3(0, 0, -1),
-      new THREE.Vector3(0, -1, 0),
-    ),
-  );
-  offHand.position.set(0, 0, 0.03);
   hand.add(offHand);
 
   // A softer falloff than physical (decay 1.25, not 2): far things stay lit as before, but a wall or
@@ -396,14 +406,12 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       vm.position.y -= lower * 0.4;
       vm.visible = vm.visible && lower < 1;
       hand.visible = reach > 0.001;
-      hand.scale.setScalar(lerp(0.6, 0.85, reach));
-      // From low in the bottom-left, up to just in front of the lens; the push moves it forward.
-      hand.position.set(
-        lerp(-0.5, -0.14, reach),
-        lerp(-0.5, -0.09, reach),
-        lerp(-0.5, -0.27, reach) - press * 0.03,
-      );
-      hand.rotation.set(lerp(0.45, 0.3, reach), lerp(0.4, -0.2, reach), lerp(0.2, 0.1, reach));
+      hand.scale.setScalar(OFF_HAND.scale);
+      // The wrist comes up from low on the left; the finger swings round to point at the lens, and
+      // the push carries the fingertip the last couple of centimetres onto the button.
+      const k = Math.min(1, reach + press * 0.12);
+      hand.position.lerpVectors(OFF_HAND.from, OFF_HAND.to, k).addScaledVector(OFF_HAND.dir, press * 0.016);
+      hand.quaternion.slerpQuaternions(OFF_HAND.qFrom, OFF_HAND.qTo, reach);
     },
     muzzleWorld() {
       camera.updateMatrixWorld();

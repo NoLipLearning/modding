@@ -272,6 +272,17 @@ export const HAND_SHAPES = {
       [-0.2, 0.5, 0.85],
     ],
   },
+  /** Pointing: the index finger out straight, the rest curled into the palm (it presses the bodycam's button). */
+  point: {
+    fingers: [curl(2, 5, 3), curl(84, 88, 40), curl(86, 88, 40), curl(86, 86, 38)],
+    // The thumb folded across the curled fingers, out of the way.
+    thumb: [
+      [0.3, 0.4, 0.85],
+      [-0.5, 0.3, 0.8],
+      [-0.9, 0.2, 0.4],
+    ],
+    watch: true,
+  },
   /** An empty hand, relaxed and a little open. */
   open: {
     fingers: [curl(10, 16, 10), curl(14, 20, 12), curl(18, 24, 14), curl(22, 28, 16)],

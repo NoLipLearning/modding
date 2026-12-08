@@ -178,7 +178,8 @@ export const GEAR_UNLOCKS: readonly GearUnlock[] = [
     id: 'beanbag',
     name: 'Bean-Bag Shotgun',
     blurb: 'Less-lethal, more-lethal-than-advertised. In the trunk.',
-    rank: 1,
+    // Rank 0: a brand-new player at the trunk always has something to take (playtest, Dec 7).
+    rank: 0,
     ready: true,
   },
   {

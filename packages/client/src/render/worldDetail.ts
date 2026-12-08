@@ -296,8 +296,9 @@ export function buildWorldDetail(
   const darkGlass = toonUnique({
     color: 0x080b10,
     raw: true,
-    roughness: 0.12,
-    metalness: 0.5,
+    // Not mirror-like: the light bar's red and blue used to flash off every dark pane on the street.
+    roughness: 0.6,
+    metalness: 0.1,
     emissive: 0x05080c,
     emissiveIntensity: 0.6,
   });
@@ -619,9 +620,13 @@ export function buildWorldDetail(
   return {
     update(t) {
       const on = (Math.sin(t * 31) * Math.sin(t * 7.3) > -0.25 ? 1 : 0.08) * lit;
-      for (const m of flickerMats)
-        m.emissiveIntensity =
-          m.emissive.b > 0.8 ? (1.2 + Math.sin(t * 7) * 0.6 + Math.sin(t * 23) * 0.4) * lit : 3.2 * on;
+      // A TV behind a window: a soft glow that drifts and now and then steps as the picture cuts.
+      // It used to swing from nearly black to full several times a second, every TV window in town
+      // at once, which read as the patrol car's lights glitching the houses (playtest, Dec 7).
+      const cut = Math.sin(Math.floor(t * 0.9) * 12.9898) * 43758.5453;
+      const tv =
+        1.55 + Math.sin(t * 1.7) * 0.2 + Math.sin(t * 4.3) * 0.1 + (cut - Math.floor(cut) - 0.5) * 0.35;
+      for (const m of flickerMats) m.emissiveIntensity = m.emissive.b > 0.8 ? tv * lit : 3.2 * on;
       for (const m of flickerGlow) m.opacity = 0.38 * on;
     },
   };

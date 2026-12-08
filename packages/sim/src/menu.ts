@@ -246,7 +246,7 @@ function visibleCuesNow(w: World): string[] {
   if (d.state === 'kneeling') out.push('kneeling');
   if (d.state === 'prone' || d.state === 'tased') out.push('on the ground');
   if (d.state === 'struggling') out.push('fighting to get up');
-  if (d.state === 'rising') out.push('getting up');
+  if (d.state === 'rising') out.push(d.grab ? 'going for the weapon' : 'getting up');
   if (d.state === 'flee') out.push('running');
   if (d.state === 'cuffed') out.push('cuffed');
   if (d.state === 'down') out.push(d.hp > 0 ? 'injured' : 'not moving');

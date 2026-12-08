@@ -89,6 +89,7 @@ export function createInput(
   const gearPick = (p: GearPick | null) => {
     if (!p) return;
     if ('light' in p) edge.light = true;
+    else if (p.weapon === 4) gearLongGun();
     else if (p.weapon !== 3 || pepperUnlocked()) weapon = p.weapon;
   };
   /** H: at a patrol car's trunk, take, swap or put back a long gun; anywhere else, draw or sling it. */
@@ -101,6 +102,13 @@ export function createInput(
       const ids = gunsIn(car, w.equipment).map((g) => g.id);
       trunkGun = nextTrunkGun(o.longGun?.id, ids, longGunUnlocked) ?? undefined;
     } else if (o.longGun) weapon = o.weapon === 4 ? 0 : 4;
+  };
+  /** The gear wheel's long-gun slice: at the trunk with none carried it takes one; otherwise it draws yours. */
+  const gearLongGun = () => {
+    const w = wh.world();
+    if (!w) return;
+    if (!w.officer.longGun) longGunKey();
+    else weapon = 4;
   };
   /** L: a tap switches the flashlight (the light bar in a car); holding it switches the siren. */
   let lHeld = false;

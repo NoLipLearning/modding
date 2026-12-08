@@ -295,6 +295,8 @@ export type Driver = {
   ragdolled: boolean;
   /** 0-1: how close he is to getting back up while struggling after a tase. */
   rise: number;
+  /** Back on his feet and going for the weapon he dropped (only someone who meant to fight). */
+  grab?: boolean;
   /** How many taser cycles have hit him this call (each one makes fighting on less likely). */
   tasedCount: number;
   settledLogged: boolean;
