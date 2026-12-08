@@ -1,7 +1,7 @@
 import { estimateLineSeconds, lineKey, type SimEvent, type VoiceId } from '@ci/shared';
 import lengthsJson from '../../../../content/dialogue/lineLengths.json' with { type: 'json' };
 import type { World } from '../types';
-import { deliveryRate, radioHeld, sceneBusy, RADIO_ASIDE_KEEP } from './delivery';
+import { deliveryRate, inflection, radioHeld, sceneBusy, RADIO_ASIDE_KEEP } from './delivery';
 
 /**
  * Who has the floor. The sim knows how long every line takes to say (content/dialogue/
@@ -195,6 +195,8 @@ function start(world: World, e: SpokenEvent, lane: Lane, asked: number): void {
   // follows their state: quicker when panicking, slower when drunk.
   let rate = castRate(world, e);
   if (e.type === 'speak' && e.who === 'driver' && !e.si) rate *= deliveryRate(world);
+  // Everyone at the scene says a shout like a shout and a stumble like a stumble.
+  if (lane === 'talk') rate *= inflection(e.text);
   rate = Math.round(rate * 100) / 100;
   if (rate !== 1) {
     e.rate = rate;

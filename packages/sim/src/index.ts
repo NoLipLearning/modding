@@ -57,6 +57,7 @@ export { PERSONALITIES, vibeNote, type PersonalityState } from './driver/persona
 export { seemsNote, TEMPER_WORD, type TemperState } from './driver/temper';
 export { TWIST_TEXT } from './driver/twists';
 export { aimedAtDriver } from './driver/actions';
+export { GRAB_LINES, GRAB_GIVE_UP, TASE_SCREAMS } from './driver/struggle';
 export { CAM_OFF_PRESS, CAM_OFF_SECONDS, checkCondition, endMission, hasCamOff } from './mission';
 export { isFinished } from './world';
 export { updateTutorial } from './tutorial';
@@ -195,6 +196,7 @@ export {
   LOOK_S,
   ONE_AT_A_TIME_S,
   RADIO_WAIT_MAX,
+  inflection,
   RATE_DRUNK,
   RATE_PANIC,
 } from './dialogue/delivery';

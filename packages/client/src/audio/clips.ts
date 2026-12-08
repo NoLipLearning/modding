@@ -1,4 +1,4 @@
-import { lineKey, type VoiceId } from '@ci/shared';
+import { lineKey, type Vec3, type VoiceId } from '@ci/shared';
 import { audioGraph, audioLog, getVolumes, whenAudioReady } from './sfx';
 
 /**
@@ -98,6 +98,23 @@ export function duckRadio(factor: number): void {
 }
 
 /**
+ * Puts a voice where its speaker stands, so you can tell who is talking and from which side. Only
+ * the direction: how loud it is at that distance is already worked out by the caller.
+ */
+function placed(ctx: AudioContext, at: Vec3 | undefined, dest: AudioNode): AudioNode {
+  if (!at || typeof ctx.createPanner !== 'function') return dest;
+  const p = ctx.createPanner();
+  p.panningModel = 'HRTF';
+  p.distanceModel = 'linear';
+  p.rolloffFactor = 0;
+  p.positionX.value = at.x;
+  p.positionY.value = at.y || 1.5;
+  p.positionZ.value = at.z;
+  p.connect(dest);
+  return p;
+}
+
+/**
  * Plays the recorded clip of a line if there is one ready: its length in seconds and a way to cut
  * it off, or null when there is no clip so the caller falls back to the browser voice. Dispatch
  * goes through the shoulder-radio sound; everyone else through the bodycam mic.
@@ -113,6 +130,8 @@ export function playClip(
   muffle?: number,
   /** How fast it is said (1 = as recorded): panic is a little quicker and higher, drink slower. */
   rate = 1,
+  /** Where the speaker stands, for a voice placed in the world (left, right, behind you). */
+  at?: Vec3,
 ): { seconds: number; stop: () => void } | null {
   const g = audioGraph();
   if (!g) return null;
@@ -137,7 +156,8 @@ export function playClip(
       : base;
   src.playbackRate.value = rate;
   // The officer's own voice stays dry (no room reverb); everyone else sits in the room's space.
-  const dest = radio ? g.radio : voice === 'officer' && muffle === undefined ? g.dry : g.sfx;
+  const bus = radio ? g.radio : voice === 'officer' && muffle === undefined ? g.dry : g.sfx;
+  const dest = radio ? bus : placed(g.ctx, at, bus);
   if (muffle) {
     const lp = g.ctx.createBiquadFilter();
     lp.type = 'lowpass';
@@ -181,7 +201,12 @@ export function playClip(
  * A line with no recording yet: a low murmur for as long as the line lasts, so the caption has a
  * voice under it without the browser's robot reading it out (and holding up the lines after it).
  */
-export function playMumble(voice: VoiceId, seconds: number, volume: number): { stop: () => void } | null {
+export function playMumble(
+  voice: VoiceId,
+  seconds: number,
+  volume: number,
+  at?: Vec3,
+): { stop: () => void } | null {
   const g = audioGraph();
   if (!g || seconds <= 0) return null;
   const ctx = g.ctx;
@@ -214,7 +239,7 @@ export function playMumble(voice: VoiceId, seconds: number, volume: number): { s
   src
     .connect(band)
     .connect(gain)
-    .connect(voice === 'officer' ? g.dry : g.sfx);
+    .connect(placed(ctx, at, voice === 'officer' && !at ? g.dry : g.sfx));
   playing.add(src);
   src.onended = () => playing.delete(src);
   src.start();

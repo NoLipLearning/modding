@@ -22,6 +22,9 @@ import {
   createShift,
   DOZER_LINES,
   FILL_LINES,
+  GRAB_GIVE_UP,
+  GRAB_LINES,
+  TASE_SCREAMS,
   RADIO_AD_LINES,
   FIRST_SHIFT_LINE,
   FIXED_RADIO,
@@ -177,6 +180,8 @@ function listLines(): void {
   // 3. A few patrol shifts: offers, acknowledgements and handoffs on the radio.
   // Sgt. Dozer's first-shift lines play in the dispatch voice over the radio.
   for (const t of [FIRST_SHIFT_LINE, ...DOZER_LINES, ...FILL_LINES]) add('dispatch', t);
+  // Said while tased, and going back for a dropped gun: rare enough that the bot can miss them.
+  for (const t of [...TASE_SCREAMS, ...GRAB_LINES, GRAB_GIVE_UP]) add('driver', t);
   // The car radio's ads (plan S6), read by the narrator.
   for (const t of RADIO_AD_LINES) add('narrator', t);
   // Fleet services on flat tyres (spike strips).

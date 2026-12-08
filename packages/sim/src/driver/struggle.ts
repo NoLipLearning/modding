@@ -158,6 +158,8 @@ const GRAB_M = 0.55;
 const GRAB_SPEED = 2.3;
 /** Seconds bent over it before it is back in his hand: the officer's last window. */
 const GRAB_S = 0.7;
+/** What he says when the gun he went back for is gone. */
+export const GRAB_GIVE_UP = "Okay! Okay! Don't shoot!";
 export const GRAB_LINES = [
   "That's mine! That's mine!",
   "Where is it?! Where'd it go?!",
@@ -192,7 +194,7 @@ function grabbing(world: World): { pose: number[]; rate: number; yaw?: number } 
     delete d.grab;
     setState(world, 'hands_up');
     d.compliance = Math.max(d.compliance, 60);
-    driverSay(world, "Okay! Okay! Don't shoot!", true);
+    driverSay(world, GRAB_GIVE_UP, true);
     return { pose: POSES.handsUp, rate: 8 };
   }
   if (dist2d(d.pos, g.pos) > GRAB_M) {

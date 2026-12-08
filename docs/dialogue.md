@@ -192,3 +192,16 @@ line-lengths` measures every clip with ffmpeg and writes the seconds of voice in
   the car or standing; the license, explaining the stop and the easy way out need him on his feet;
   weapons questions stop after the pat-down. Face down or kneeling and not cuffed, the quick list
   leads with orders and cuffs, not small talk.
+
+## Who is talking, and how (Dec 8 playtest)
+
+- **Voices come from where the speaker stands.** A clip (or the murmur that stands in for one) said
+  by someone at the scene goes through a panner at their position (`placed` in
+  `client/audio/clips.ts`), so a voice on your left is on your left and one behind you is behind
+  you. Only the direction: loudness by distance and the muffling through walls are unchanged. The
+  radio and your own officer are not placed.
+- **Delivery follows the words** (`inflection` in `delivery.ts`). A shouted line plays a little
+  quicker and brighter (`RATE_SHOUT`, `RATE_YELL` for capitals) and louder; a line with "uh" or
+  "..." in it drags (`RATE_HESITANT`). The sim times the line at that speed, so co-op stays in
+  step, and it needs no new recordings.
+- New lines get voiced on the Mac with one command: `git pull && bash tools/mac-voices.sh`.
