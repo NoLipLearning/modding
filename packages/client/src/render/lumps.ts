@@ -1,10 +1,12 @@
+import { goreStyle } from './goreStyle';
 import * as THREE from 'three';
 import { toonUnique } from './style';
 import { rng } from './sculpt/sdf';
 
 /** Torn lumps kept on the ground (the oldest are reused). */
 const MAXLUMPS = 400;
-const LUMP_FLESH = [0x7a0a0a, 0x5a0404, 0x9a1414, 0x6a0808];
+const LUMP_FLESH =
+  goreStyle() === 'comic' ? [0xc81414, 0xe02a2a, 0xa00808, 0xd01c1c] : [0x7a0a0a, 0x5a0404, 0x9a1414, 0x6a0808];
 const LUMP_Y = 0.006;
 /** The physics runs in fixed steps, so a lump lands in the same place however the frames fall. */
 const STEP = 1 / 120;
@@ -131,7 +133,7 @@ export function createLumps(scene: THREE.Scene, boxes: () => readonly LumpBox[] 
       const y0 = Math.max(LUMP_Y, from.y + (r() - 0.5) * 0.04);
       const z0 = from.z + (r() - 0.5) * 0.04;
       // Mostly chunks, with the odd big one (playtest: "needs to be more chunky").
-      const sc = (0.5 + r() * 0.9) * (r() < 0.2 ? 1.8 : 1);
+      const sc = (0.5 + r() * 0.9) * (r() < 0.2 ? 1.8 : 1) * (goreStyle() === 'max' ? 1.35 : 1);
       ls[i * 3] = sc;
       ls[i * 3 + 1] = sc * (0.55 + r() * 0.35);
       ls[i * 3 + 2] = sc * (0.9 + r() * 0.5);

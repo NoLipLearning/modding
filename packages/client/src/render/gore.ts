@@ -9,6 +9,7 @@ import { createImpacts } from './impacts';
 import { createLensDrops } from './lensDrops';
 import { hash32 } from './sculpt/sdf';
 import { HEAD_EYE_Y } from './sculpt/anatomy';
+import { goreStyle } from './goreStyle';
 
 export type Gore = {
   reset(): void;
@@ -74,18 +75,65 @@ export function createGore(
   for (let i = 0; i < MAXP; i++) pos[i * 3 + 1] = -200;
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const points = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x6a0202, size: 0.05 }));
+  const style = goreStyle();
+  const fancy = style !== 'now';
+  const comic = style === 'comic';
+  /** How much more of everything the option throws about. */
+  const much = style === 'max' ? 2.2 : style === 'wet' ? 1.3 : style === 'comic' ? 1.5 : 1;
+  const paint = (draw: (c: CanvasRenderingContext2D) => void): THREE.CanvasTexture => {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 64;
+    draw(cv.getContext('2d')!);
+    return new THREE.CanvasTexture(cv);
+  };
+  const dropTex = fancy
+    ? paint((c) => {
+        c.fillStyle = '#fff';
+        c.beginPath();
+        c.arc(32, 32, comic ? 22 : 26, 0, 7);
+        c.fill();
+        if (comic) {
+          c.lineWidth = 9;
+          c.strokeStyle = '#2a0000';
+          c.stroke();
+        }
+      })
+    : null;
+  const points = new THREE.Points(
+    geo,
+    dropTex
+      ? new THREE.PointsMaterial({
+          color: comic ? 0xff2a2a : 0x9a0404,
+          size: comic ? 0.085 : 0.06,
+          map: dropTex,
+          alphaTest: 0.5,
+          transparent: false,
+        })
+      : new THREE.PointsMaterial({ color: 0x6a0202, size: 0.05 }),
+  );
   points.frustumCulled = false;
   scene.add(points);
   let head = 0;
-  const blood = toonUnique({
-    color: 0x3a0000,
-    raw: true,
-    roughness: 0.18,
-    metalness: 0.05,
-    polygonOffset: true,
-    polygonOffsetFactor: -2,
-  });
+  // Wet options: a real shiny surface, so the flashlight glints off fresh blood.
+  const blood: THREE.Material =
+    style === 'wet' || style === 'max'
+      ? new THREE.MeshStandardMaterial({
+          color: 0x8a0303,
+          roughness: 0.12,
+          metalness: 0.1,
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
+        })
+      : toonUnique({
+          color: comic ? 0xd01212 : 0x3a0000,
+          raw: true,
+          roughness: 0.18,
+          metalness: 0.05,
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
+        });
+  const inkMat = new THREE.MeshBasicMaterial({ color: 0x1c0000, polygonOffset: true, polygonOffsetFactor: -1 });
+  const shineMat = new THREE.MeshBasicMaterial({ color: 0xff9a9a, polygonOffset: true, polygonOffsetFactor: -3 });
   const holeMat = new THREE.MeshBasicMaterial({
     color: 0x050505,
     polygonOffset: true,
@@ -97,7 +145,11 @@ export function createGore(
     const g = new THREE.CircleGeometry(1, 22);
     const a = g.attributes.position!;
     for (let i = 1; i < a.count; i++) {
-      const k = 0.62 + ((hash32(v, i) % 1000) / 1000) * 0.55;
+      const k = comic
+        ? i % 2
+          ? 1.15 + ((hash32(v, i) % 1000) / 1000) * 0.5
+          : 0.5
+        : 0.62 + ((hash32(v, i) % 1000) / 1000) * 0.55;
       a.setXY(i, a.getX(i) * k, a.getY(i) * k);
     }
     // Close the rim on itself.
@@ -131,22 +183,151 @@ export function createGore(
   let carves = 0;
   const carved = new Set<HumanView>();
 
-  const splat = (x: number, z: number, s: number) => {
+  const MAXSPLATS = fancy ? 420 : 240;
+  /** `turn` and `stretch` make a streak that points the way the blood was flying. */
+  const splat = (x: number, z: number, s: number, turn?: number, stretch = 1) => {
     if (amount() === 0) return;
-    let m = splats.length < 240 ? undefined : splats[splatHead++ % splats.length];
+    let m = splats.length < MAXSPLATS ? undefined : splats[splatHead++ % splats.length];
     if (!m) {
       m = new THREE.Mesh(circle, blood);
       m.rotation.x = -Math.PI / 2;
       m.receiveShadow = true;
+      if (comic) {
+        const ink = new THREE.Mesh(circle, inkMat);
+        ink.scale.setScalar(1.22);
+        ink.position.z = -0.002;
+        const shine = new THREE.Mesh(disc, shineMat);
+        shine.scale.set(0.16, 0.1, 1);
+        shine.position.set(-0.2, 0.25, 0.002);
+        m.add(ink, shine);
+      }
       scene.add(m);
       splats.push(m);
     }
     m.visible = true;
     m.geometry = blobs[Math.floor(Math.random() * blobs.length)]!;
+    if (comic) (m.children[0] as THREE.Mesh).geometry = m.geometry;
     m.position.set(x, 0.008 + Math.random() * 0.003, z);
-    m.rotation.z = Math.random() * Math.PI * 2;
-    m.scale.set(s * (1 + Math.random() * 0.6), s, 1);
+    m.rotation.z = turn ?? Math.random() * Math.PI * 2;
+    m.scale.set(s * (turn === undefined ? 1 + Math.random() * 0.6 : stretch), s, 1);
   };
+  /** A short puff where the round lands: red mist (wet) or a spiky burst (comic). */
+  const puffTex = fancy
+    ? paint((c) => {
+        if (comic) {
+          c.beginPath();
+          for (let i = 0; i < 20; i++) {
+            const r = i % 2 ? 30 : 14;
+            c.lineTo(32 + Math.cos((i / 20) * 6.283) * r, 32 + Math.sin((i / 20) * 6.283) * r);
+          }
+          c.closePath();
+          c.fillStyle = '#e01818';
+          c.fill();
+          c.lineWidth = 4;
+          c.strokeStyle = '#2a0000';
+          c.stroke();
+        } else {
+          const g = c.createRadialGradient(32, 32, 2, 32, 32, 31);
+          g.addColorStop(0, 'rgba(150,8,8,0.85)');
+          g.addColorStop(0.5, 'rgba(120,4,4,0.4)');
+          g.addColorStop(1, 'rgba(90,0,0,0)');
+          c.fillStyle = g;
+          c.fillRect(0, 0, 64, 64);
+        }
+      })
+    : null;
+  const puffs: { s: THREE.Sprite; t: number; grow: number }[] = [];
+  let puffHead = 0;
+  const puff = (p: THREE.Vector3Like, size: number) => {
+    if (!puffTex || amount() === 0) return;
+    let f = puffs.length < 10 ? undefined : puffs[puffHead++ % puffs.length];
+    if (!f) {
+      const s = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: puffTex, transparent: true, depthWrite: false }),
+      );
+      scene.add(s);
+      f = { s, t: 0, grow: 1 };
+      puffs.push(f);
+    }
+    f.s.visible = true;
+    f.s.position.set(p.x, p.y, p.z);
+    f.s.material.rotation = Math.random() * 6.28;
+    f.t = 0;
+    f.grow = size;
+  };
+  /** Blood thrown onto the wall or car behind whoever was hit, with runs dripping down from it. */
+  const wallMarks: THREE.Mesh[] = [];
+  let wallHead = 0;
+  const strip = new THREE.PlaneGeometry(1, 1).translate(0, -0.5, 0);
+  const wallMark = (geo: THREE.BufferGeometry, mat: THREE.Material): THREE.Mesh => {
+    let m = wallMarks.length < 160 ? undefined : wallMarks[wallHead++ % wallMarks.length];
+    if (!m) {
+      m = new THREE.Mesh(geo, mat);
+      scene.add(m);
+      wallMarks.push(m);
+    }
+    m.geometry = geo;
+    m.material = mat;
+    m.visible = true;
+    return m;
+  };
+  const wallSplash = (from: THREE.Vector3Like, d: THREE.Vector3Like) => {
+    if (!fancy || amount() === 0) return;
+    let best = 5;
+    let nx = 0;
+    let nz = 0;
+    for (const b of boxes()) {
+      for (const ax of ['x', 'z'] as const) {
+        const dv = d[ax];
+        if (Math.abs(dv) < 0.25) continue;
+        const face = b.center[ax] - Math.sign(dv) * b.half[ax];
+        const t = (face - from[ax]) / dv;
+        if (t < 0.05 || t >= best) continue;
+        const o = ax === 'x' ? 'z' : 'x';
+        const y = from.y + d.y * t;
+        if (Math.abs(from[o] + d[o] * t - b.center[o]) > b.half[o]) continue;
+        if (y < b.center.y - b.half.y || y > b.center.y + b.half.y) continue;
+        best = t;
+        nx = ax === 'x' ? -Math.sign(dv) : 0;
+        nz = ax === 'z' ? -Math.sign(dv) : 0;
+      }
+    }
+    if (best >= 5) return;
+    const hit = new THREE.Vector3(from.x + d.x * best, Math.max(0.25, from.y + d.y * best), from.z + d.z * best);
+    const face = new THREE.Quaternion().setFromUnitVectors(FORWARD, new THREE.Vector3(nx, 0, nz));
+    const along = new THREE.Vector3(-nz, 0, nx);
+    const n = Math.round((style === 'max' ? 16 : 8) * amount());
+    for (let i = 0; i < n; i++) {
+      const big = i === 0;
+      const r = big ? 0.13 * (style === 'max' ? 1.5 : 1) : 0.02 + Math.random() * 0.06;
+      const spread = big ? 0 : 0.12 + Math.random() * 0.55;
+      const a = Math.random() * 6.28;
+      const at = hit
+        .clone()
+        .addScaledVector(along, Math.cos(a) * spread)
+        .setY(Math.max(0.05, hit.y + Math.sin(a) * spread * 0.8));
+      const lift = 0.012 + i * 0.0004;
+      if (comic) {
+        const ink = wallMark(blobs[i % 4]!, inkMat);
+        ink.quaternion.copy(face);
+        ink.position.copy(at).addScaledVector(new THREE.Vector3(nx, 0, nz), lift - 0.002);
+        ink.scale.setScalar(r * 1.22);
+      }
+      const m = wallMark(blobs[i % 4]!, blood);
+      m.quaternion.copy(face);
+      m.rotateZ(a);
+      m.position.copy(at).addScaledVector(new THREE.Vector3(nx, 0, nz), lift);
+      m.scale.setScalar(r);
+      if (big || i % 3 === 0) {
+        const run = wallMark(strip, blood);
+        run.quaternion.copy(face);
+        run.position.copy(at).addScaledVector(new THREE.Vector3(nx, 0, nz), lift + 0.001);
+        run.scale.set(r * 0.28, Math.min(at.y - 0.02, (big ? 0.7 : 0.15) + Math.random() * 0.5), 1);
+      }
+    }
+  };
+  /** Wounds that keep squirting for a couple of seconds (the over-the-top option). */
+  const spurts: { pivot: THREE.Object3D; local: THREE.Vector3; dir: THREE.Vector3; left: number; next: number }[] = [];
   const emit = (p: THREE.Vector3Like, d: THREE.Vector3Like, n: number, speed: number) => {
     const count = Math.round(n * amount());
     for (let i = 0; i < count; i++) {
@@ -210,6 +391,9 @@ export function createGore(
       }
       geo.attributes.position!.needsUpdate = true;
       splats.forEach((s) => (s.visible = false));
+      wallMarks.forEach((s) => (s.visible = false));
+      puffs.forEach((f) => (f.s.visible = false));
+      spurts.length = 0;
       pools.forEach((p) => scene.remove(p.m));
       pools.length = 0;
       trail.reset();
@@ -303,7 +487,7 @@ export function createGore(
             lumps.throw(
               from,
               e.dir,
-              Math.round((head ? 28 : 20) * Math.min(1, amount() + 0.25)),
+              Math.round((head ? 28 : 20) * Math.min(1, amount() + 0.25) * (style === 'max' ? 1.6 : 1)),
               hash32(seed, 5),
               area,
               particles,
@@ -318,8 +502,36 @@ export function createGore(
         if (particles) {
           // A burst out the back and a spit from the way in.
           const out = exitWorld ?? flesh.p;
-          emit(out, e.dir, flesh.zone === 'head' ? 45 : 24, 3.2);
-          emit(flesh.p, flesh.n, 8, 1.2);
+          emit(out, e.dir, (flesh.zone === 'head' ? 45 : 24) * much, fancy ? 4.2 : 3.2);
+          emit(flesh.p, flesh.n, 8 * much, 1.2);
+          puff(out, style === 'max' ? 0.75 : 0.5);
+          puff(flesh.p, 0.3);
+          if (style === 'max' && pivot && exitWorld && spurts.length < 6)
+            spurts.push({
+              pivot,
+              local: pivot.worldToLocal(exitWorld.clone()),
+              dir: new THREE.Vector3(e.dir.x, e.dir.y, e.dir.z),
+              left: 2.6,
+              next: 0.15,
+            });
+        }
+        if (fancy) {
+          // A fan of streaks on the ground behind them, pointing the way the round went.
+          const out = exitWorld ?? flesh.p;
+          const base = Math.atan2(e.dir.z, e.dir.x);
+          const n = Math.round((style === 'max' ? 14 : 7) * amount());
+          for (let i = 0; i < n; i++) {
+            const a = base + (Math.random() - 0.5) * 0.75;
+            const far = 0.5 + Math.random() * Math.random() * (style === 'max' ? 3.4 : 2.4);
+            splat(
+              out.x + Math.cos(a) * far,
+              out.z + Math.sin(a) * far,
+              (0.025 + Math.random() * 0.045) * (style === 'max' ? 1.3 : 1),
+              -a,
+              2.2 + Math.random() * 2.6,
+            );
+          }
+          wallSplash(out, e.dir);
         }
         const k = 0.6 + Math.random() * 1.0;
         splat(flesh.p.x + e.dir.x * k, flesh.p.z + e.dir.z * k, (0.05 + Math.random() * 0.07) * amount());
@@ -372,6 +584,30 @@ export function createGore(
         } else if (life[i]! <= 0) pos[i * 3 + 1] = -200;
       }
       geo.attributes.position!.needsUpdate = true;
+      for (const f of puffs) {
+        if (!f.s.visible) continue;
+        f.t += dt;
+        const life = comic ? 0.14 : 0.45;
+        const k = f.t / life;
+        if (k >= 1) f.s.visible = false;
+        else {
+          f.s.scale.setScalar(f.grow * (0.35 + 0.65 * Math.sqrt(k)));
+          f.s.material.opacity = comic ? 1 : 1 - k * k;
+        }
+      }
+      for (let i = spurts.length - 1; i >= 0; i--) {
+        const s = spurts[i]!;
+        s.left -= dt;
+        s.next -= dt;
+        if (s.next <= 0) {
+          s.next = 0.32;
+          s.pivot.updateWorldMatrix(true, false);
+          const at = s.pivot.localToWorld(s.local.clone());
+          // Each pulse is weaker than the last.
+          emit(at, { x: s.dir.x * 0.6, y: 0.75, z: s.dir.z * 0.6 }, 10 * (s.left / 2.6), 1.2 + s.left);
+        }
+        if (s.left <= 0) spurts.splice(i, 1);
+      }
       lumps.update(dt);
       lens.update(dt);
       impacts.update(dt);
@@ -391,6 +627,7 @@ export function createGore(
     count() {
       return (
         splats.filter((s) => s.visible).length +
+        wallMarks.filter((s) => s.visible).length +
         pools.length +
         trail.count() +
         wounds.length +

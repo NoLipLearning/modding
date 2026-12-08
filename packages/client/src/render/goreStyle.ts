@@ -1,0 +1,18 @@
+/**
+ * Which blood look is on show. 'now' is the game as shipped; the others are the design options
+ * shown to Eric on Dec 8 (add `?gore=wet`, `?gore=comic` or `?gore=max` to the page address).
+ * Picture only: nothing here touches the rules.
+ */
+export type GoreStyle = 'now' | 'wet' | 'comic' | 'max';
+
+const read = (): GoreStyle => {
+  try {
+    if (typeof location === 'undefined') return 'now';
+    const v = new URLSearchParams(location.search).get('gore');
+    return v === 'wet' || v === 'comic' || v === 'max' ? v : 'now';
+  } catch {
+    return 'now';
+  }
+};
+const style = read();
+export const goreStyle = (): GoreStyle => style;
