@@ -296,6 +296,10 @@ export type SimEvent =
     >
   /** Plan 13: a fist landed on the officer; the view reels. */
   | E<'officerStagger'>
+  /** Plan 13 step 4: a hop, a climb onto a ledge, a landing from a height. */
+  | E<'jump'>
+  | E<'mantle'>
+  | E<'land', { hard: boolean }>
   /** Plan 13, horde arena: a fighter came on (`weapon` fist, knife or pistol). */
   | E<'hordeSpawn', { id: string; weapon: 'fist' | 'knife' | 'pistol' }>
   /** A wave began (`cleared` false) or was beaten (`cleared` true). */
@@ -408,6 +412,9 @@ export const SIM_EVENT_TYPES = [
   'shove',
   'punch',
   'officerStagger',
+  'jump',
+  'mantle',
+  'land',
   'hordeSpawn',
   'hordeWave',
   'hordeCleared',

@@ -614,7 +614,7 @@ export function createApp(screen: HTMLCanvasElement) {
       twists: o.twists ?? (driverMode === 'asHappened' ? 'asHappened' : 'random'),
       ragdoll: RAGDOLL_STYLES[settings.ragdoll],
       equipment: EQUIPMENT,
-      ...(o.horde ? { horde: true } : {}),
+      ...(o.horde ? { horde: true, bigJump: new URLSearchParams(location.search).has('bigjump') } : {}),
       ...(o.site ? { site: o.site } : {}),
       ...(o.temper ? { temper: o.temper } : {}),
       ...(o.stop?.personality ? { personality: o.stop.personality } : {}),

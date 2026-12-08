@@ -392,13 +392,14 @@ export function createPlay(d: PlayDeps) {
   }
 
   /** Space: the radio line being read out (and any waiting behind it) is cut off and its strip goes away. */
-  function skipDispatch(): void {
+  function skipDispatch(): boolean {
     const w = world;
-    if (!w) return;
+    if (!w) return false;
     const live = captions.filter((c) => c.who === 'DISPATCH' && c.until > w.t);
-    if (!live.length) return;
+    if (!live.length) return false;
     skipRadio();
     for (const c of live) c.until = w.t;
+    return true;
   }
 
   /**

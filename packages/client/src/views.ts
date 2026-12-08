@@ -418,7 +418,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           h.update(f.t);
           return;
         }
-        h.root.position.set(o.pos.x, o.crouch ? -0.35 : 0, o.pos.z);
+        h.root.position.set(o.pos.x, o.pos.y + (o.crouch ? -0.35 : 0), o.pos.z);
         h.root.rotation.set(0, o.yaw + Math.PI, 0);
         const pose = POSES.offLow.map((v, k) => v + ((POSES.offAim[k] ?? v) - v) * o.aimBlend);
         // Live pose: legs walk and run when they move (backup and co-op partners used to glide).

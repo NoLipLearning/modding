@@ -32,8 +32,8 @@ export type WheelHooks = {
   world: () => World | null;
   /** What a tap of Q says: the line chosen under the crosshair. */
   smart: () => LineId | null;
-  /** Space: skip the dispatch radio line being spoken. */
-  skip: () => void;
+  /** Space: skip the dispatch radio line being spoken (true when one was skipped). */
+  skip: () => boolean;
 };
 
 /**
@@ -53,6 +53,8 @@ export function createInput(
     return false;
   };
   const keys = new Set<string>();
+  /** Space is down and was not used to skip a radio line. */
+  let jumpHeld = false;
   let aimHeld = false;
   let yaw = Math.PI;
   let pitch = 0;
@@ -260,7 +262,12 @@ export function createInput(
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
     keys.add(e.code);
     if (e.repeat || paused) return;
-    if (e.code === 'Space') return wh.skip();
+    // Space jumps; standing still while dispatch talks, it skips the radio line instead.
+    if (e.code === 'Space') {
+      const still = !['forward', 'back', 'left', 'right'].some((a) => held(a as Action));
+      jumpHeld = !(still && wh.skip());
+      return;
+    }
     if (is('talk', e.code) && !wh.wheel.gear.open) return wheelDown(e.timeStamp);
     if (is('gear', e.code) && !wh.wheel.open) return wh.wheel.gear.show();
     if (wh.wheel.gear.open) {
@@ -306,6 +313,7 @@ export function createInput(
   });
   window.addEventListener('keyup', (e) => {
     keys.delete(e.code);
+    if (e.code === 'Space') jumpHeld = false;
     if (is('talk', e.code) && active) wheelUp(e.timeStamp);
     if (is('light', e.code) && active) lightUp();
     if (is('gear', e.code) && active && wh.wheel.gear.open) gearPick(wh.wheel.gear.release());
@@ -411,6 +419,7 @@ export function createInput(
       };
       if (held('bandage')) inp.bandage = true;
       if (held('shove')) inp.shove = true;
+      if (jumpHeld) inp.jump = true;
       if (showNotes) inp.notes = true;
       // Held Backspace: the ride-along does its current step for you.
       if (keys.has('Backspace')) inp.skipStep = true;

@@ -1,3 +1,4 @@
+import type { OfficerJump } from './jump';
 import type { Fighter, HordeState } from './horde';
 import type { OfficerWound } from './officerWounds';
 import type { Story } from './dialogue/story';
@@ -85,6 +86,8 @@ export type PlayerInput = {
   bandage?: boolean;
   /** Plan 13: shove whoever is right in front of you (a held key; acts on the press). */
   shove?: boolean;
+  /** Plan 13 step 4: jump (held; acts on the press). Climbs a low ledge right in front. */
+  jump?: boolean;
 };
 
 /** Plan 13: the officer's fists (see `fists.ts`). Missing until he first punches or shoves. */
@@ -146,6 +149,8 @@ export type WorldOpts = {
   patrol?: boolean;
   /** Plan 13: the hidden horde arena, "Mandatory Overtime" (see `horde.ts`). */
   horde?: boolean;
+  /** Horde only: the big-jump dev switch. */
+  bigJump?: boolean;
   /** A call on a Patrol Shift: it keeps the shift's sky instead of the incident's own `env`. */
   inShift?: boolean;
   /** Dispatch gave the call's details on the drive over: the scene does not start with them again. */
@@ -196,6 +201,8 @@ export type Procedure = {
 export type Officer = {
   /** Plan 13: fists and shove. */
   fist?: OfficerFists;
+  /** Plan 13 step 4: hop and climb (feet height is `pos.y`). */
+  jump?: OfficerJump;
   /** Shown to the other players and in the co-op review ("Unit 2"). Missing for a solo officer. */
   name?: string;
   pos: Vec3;

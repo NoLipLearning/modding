@@ -127,6 +127,7 @@ export type WireInput = {
   bd?: 1;
   /** Shove (held, plan 13). */
   sv?: 1;
+  jp?: 1;
   /** The player's own running count of inputs sent, so they can tell which the server has used. */
   q?: number;
 };
@@ -159,6 +160,7 @@ export function toWire(input: PlayerInput): WireInput {
   if (input.trunkGun) w.tg = input.trunkGun;
   if (input.bandage) w.bd = 1;
   if (input.shove) w.sv = 1;
+  if (input.jump) w.jp = 1;
   return w;
 }
 
@@ -190,6 +192,7 @@ export function fromWire(w: WireInput): PlayerInput {
   if (w.tg) input.trunkGun = w.tg;
   if (w.bd) input.bandage = true;
   if (w.sv) input.shove = true;
+  if (w.jp) input.jump = true;
   return input;
 }
 

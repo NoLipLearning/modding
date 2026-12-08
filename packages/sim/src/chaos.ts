@@ -143,6 +143,8 @@ export function chaosBot(seed: number): (world: World, i: number) => PlayerInput
       kick: rng.next() < 0.002 || (stuck > 2 && rng.next() < 0.1),
       lean: rng.next() < 0.02 ? rng.pick([-1, 1]) : 0,
       answer: rng.next() < 0.02,
+      // Plan 13: hop now and then, and when stuck (no extra dice, so old chaos seeds replay the same).
+      jump: Math.floor(world.t * 30) % 53 < 2 || (stuck > 1 && Math.floor(world.t * 30) % 4 < 2),
     };
     if (rng.next() < DT / 2) input.command = rng.pick(COMMAND_IDS);
     if (rng.next() < DT / 20) input.ask = 'accuse';

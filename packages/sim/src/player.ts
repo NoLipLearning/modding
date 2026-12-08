@@ -1,3 +1,4 @@
+import { blockingSolids, updateJump } from './jump';
 import { bandaging, limping, woundSpeed } from './officerWounds';
 import { clamp, damp, levelGeometry, type Aabb2, type Vec3 } from '@ci/shared';
 import { collideDoors } from './doors';
@@ -15,7 +16,7 @@ export function eyeOf(o: Officer): Vec3 {
   const rz = -Math.sin(o.yaw);
   return {
     x: o.pos.x + rx * o.lean * LEAN_OFFSET,
-    y: o.seated ? 1.12 : (o.crouch ? 0.92 : 1.35) - Math.abs(o.lean) * LEAN_DROP,
+    y: (o.seated ? 0 : o.pos.y) + (o.seated ? 1.12 : (o.crouch ? 0.92 : 1.35) - Math.abs(o.lean) * LEAN_DROP),
     z: o.pos.z + rz * o.lean * LEAN_OFFSET,
   };
 }
@@ -167,6 +168,7 @@ export function updateOfficerMovement(world: World, input: PlayerInput): void {
   const wz = (-cy * fz - sy * fx) * speed;
   o.vel.x = damp(o.vel.x, wx, 9, DT);
   o.vel.z = damp(o.vel.z, wz, 9, DT);
+  if (updateJump(world, input, !!world.opts.horde && !!world.opts.bigJump)) return;
   o.pos.x += o.vel.x * DT;
   o.pos.z += o.vel.z * DT;
   collideDriver(world);
@@ -174,7 +176,7 @@ export function updateOfficerMovement(world: World, input: PlayerInput): void {
   collideOfficers(world);
   collideCars(world, o.pos, OFFICER_RADIUS);
   collideDoors(world, o.pos, OFFICER_RADIUS);
-  collide(o.pos, OFFICER_RADIUS, levelGeometry(world.level).solids, world.level.bounds);
+  collide(o.pos, OFFICER_RADIUS, blockingSolids(world, o.pos.y), world.level.bounds);
   updateLean(world, sprint ? 0 : (input.lean ?? 0));
   o.aimBlend = damp(o.aimBlend, aiming ? 1 : 0, 11, DT);
   o.recoil = damp(o.recoil, 0, 10, DT);
