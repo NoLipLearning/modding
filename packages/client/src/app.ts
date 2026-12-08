@@ -1,3 +1,4 @@
+import type { GestureId } from './render/gestures';
 import { createHordeHud } from './hordeHud';
 import { buildItemSet } from './render/itemModels';
 import { SHIFT_NAMES, SHIFT_TAGLINES, TOWN_SECRETS, type SimEvent, type TownSecret } from '@ci/shared';
@@ -1519,6 +1520,10 @@ export function createApp(screen: HTMLCanvasElement) {
       /** Proof pictures: stop the sim running on its own between pictures. */
       freeze: (on: boolean) => {
         play.frozen = on;
+      },
+      /** Proof pictures: hold an arm gesture (plan 13 step 5) at fraction `k`, or null to let go. */
+      gesture: (id: GestureId | null, k = 0.5) => {
+        play.gestureHold = id ? { id, k } : null;
       },
       /** Holds the bodycam at (x, z) facing (dx, dz) for `seconds`, as the secret watch sees it. */
       secretLook: (x: number, z: number, dx: number, dz: number, seconds: number) => {

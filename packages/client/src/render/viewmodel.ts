@@ -1,4 +1,5 @@
 import { fistLook, shoveLook } from './handPunch';
+import type { HandPose as GestureHand } from './gestures';
 import * as THREE from 'three';
 import { createCasings } from './casings';
 import { createHandMotion, type HandPose } from './handMotion';
@@ -70,6 +71,8 @@ export type ChestRig = {
   punch(u: number, hand: 'L' | 'R'): number;
   /** Plan 13: both hands shove forward, `u` seconds after the shove (negative = none). Call after `set`. */
   shove(u: number): void;
+  /** Plan 13 step 5: the arm gestures (door, radio, cuffs, point...). Call after `set`; [] hides them. */
+  gesture(hands: readonly GestureHand[]): void;
   muzzleWorld(): THREE.Vector3;
   setShadowMapSize(size: number): void;
 };
@@ -148,6 +151,22 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
     shoveGroup.add(m);
   });
   camera.add(shoveGroup);
+  // Gesture hands, one mesh per shape and side, made the first time they are needed.
+  const gestureHands = new Map<string, THREE.Mesh>();
+  let handLook: HandLook | null = null;
+  const gestureHand = (shape: GestureHand['shape'], side: 'L' | 'R') => {
+    const key = `${shape}:${side}`;
+    let m = gestureHands.get(key);
+    if (!m) {
+      m = new THREE.Mesh(handGeometry(HAND_SHAPES[shape], side === 'L'), handMaterial());
+      m.frustumCulled = false;
+      m.visible = false;
+      if (handLook) paintHand(m.geometry, handLook);
+      gestureHands.set(key, m);
+      camera.add(m);
+    }
+    return m;
+  };
 
   // A softer falloff than physical (decay 1.25, not 2): far things stay lit as before, but a wall or
   // a person a step away no longer turns pure white.
@@ -245,6 +264,8 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       paintHand(fistMesh.L.geometry, look);
       paintHand(fistMesh.R.geometry, look);
       for (const m of palms) paintHand(m.geometry, look);
+      handLook = look;
+      for (const m of gestureHands.values()) paintHand(m.geometry, look);
     },
     settle: () => void (trig = slideKick = flashT = 0),
     pistolState(isEmpty) {
@@ -465,6 +486,16 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       const s = shoveLook(u);
       shoveGroup.visible = s.visible;
       if (s.visible) shoveGroup.position.set(0, lerp(-0.55, -0.15, s.reach), lerp(-0.3, -0.5, s.reach));
+    },
+    gesture(hands) {
+      for (const m of gestureHands.values()) m.visible = false;
+      for (const h of hands) {
+        const m = gestureHand(h.shape, h.side);
+        m.visible = true;
+        m.position.set(h.x, h.y, h.z);
+        m.rotation.set(h.rx, h.ry, h.rz);
+        m.scale.setScalar(1.15);
+      }
     },
     muzzleWorld() {
       camera.updateMatrixWorld();

@@ -1,5 +1,14 @@
 import * as THREE from 'three';
 import {
+  commandGesture,
+  cuffLook,
+  gestureDur,
+  gestureLook,
+  RIGHT_HANDED,
+  type GestureId,
+  type HandPose,
+} from './render/gestures';
+import {
   callLooks,
   navGrid,
   inflection,
@@ -17,6 +26,7 @@ import {
   type Shift,
   type Frame,
   type PlayerInput,
+  type Officer,
   type World,
   type Look,
   suspectAt,
@@ -288,6 +298,16 @@ export function createPlay(d: PlayDeps) {
   /** Plan 13: our own last punch (wind-up time and hand) and shove, for the chest camera. */
   let fistAt: { t: number; hand: 'L' | 'R' } | null = null;
   let shoveAt = -1;
+  /** Plan 13 step 5: the arm gesture playing now (`t` sim time it started). */
+  let gest: { id: GestureId; t: number } | null = null;
+  let gunSeen = false;
+  /** Proof pictures: hold one gesture at fraction `k`. */
+  let gestureHold: { id: GestureId; k: number } | null = null;
+  const startGesture = (id: GestureId, t: number) => {
+    // A punch or shove already has the hands.
+    if (gest && t - gest.t < gestureDur(gest.id) * 0.5) return;
+    gest = { id, t };
+  };
   const mine = (e: SimEvent) => (e.oi ?? 0) === (net ? net.me : 0);
   const mateName = (e: SimEvent) => {
     const o = world?.officers[e.oi ?? 0];
@@ -392,6 +412,26 @@ export function createPlay(d: PlayDeps) {
   }
 
   /** Space: the radio line being read out (and any waiting behind it) is cut off and its strip goes away. */
+  /** The gesture hands this frame: cuffing follows the sim's progress, the rest their own clocks. */
+  function handsNow(w: World, own: Pick<Officer, 'alive' | 'seated' | 'weapon'>): HandPose[] {
+    if (gestureHold)
+      return gestureLook(
+        gestureHold.id,
+        0,
+        own.weapon !== 0 && RIGHT_HANDED.has(gestureHold.id),
+        gestureHold.k,
+      );
+    if (w.officer.cuffProg > 0) return cuffLook(w.officer.cuffProg, w.t);
+    if (!gest) return [];
+    const u = w.t - gest.t;
+    if (u > gestureDur(gest.id) || u < 0 || !own.alive || own.seated) {
+      gest = null;
+      return [];
+    }
+    // With a tool in the right hand, a right-hand gesture is done with the left.
+    return gestureLook(gest.id, u, own.weapon !== 0 && RIGHT_HANDED.has(gest.id));
+  }
+
   function skipDispatch(): boolean {
     const w = world;
     if (!w) return false;
@@ -538,10 +578,13 @@ export function createPlay(d: PlayDeps) {
         caption(SERGEANT, text, say(text, 'dispatch'));
         break;
       }
-      case 'cmd':
+      case 'cmd': {
+        const g = mine(e) ? (e.group === 'radio' ? 'radio' : commandGesture(e.id)) : null;
+        if (g) startGesture(g, e.t);
         // Only the repeated, louder (all-caps) order may cut in on someone else's line.
         caption('YOU', e.text, voiced(e, 'officer', 1, undefined, e.text === e.text.toUpperCase()), 'voice');
         break;
+      }
       case 'ask':
         caption('YOU', e.text, voiced(e, 'officer'), 'voice');
         break;
@@ -703,6 +746,9 @@ export function createPlay(d: PlayDeps) {
           const at = { ...dr.hinge, y: 1 };
           if (e.how === 'kick') sfx.kick(at);
           else sfx.door(at, dr.kind ?? 'door', e.open, e.how === 'peek');
+          const o = w.officer;
+          if (mine(e) && Math.hypot(at.x - o.pos.x, at.z - o.pos.z) < 3 && e.how !== 'peek')
+            startGesture(e.how === 'kick' ? 'kick' : e.open ? 'doorPush' : 'doorPull', e.t);
         }
         break;
       }
@@ -783,6 +829,9 @@ export function createPlay(d: PlayDeps) {
     mist,
     get world() {
       return world;
+    },
+    set gestureHold(h: { id: GestureId; k: number } | null) {
+      gestureHold = h;
     },
     set frozen(on: boolean) {
       frozen = on;
@@ -997,6 +1046,12 @@ export function createPlay(d: PlayDeps) {
         if (camOff) chest.camOff(camOff.lower, camOff.reach, camOff.press);
         chest.punch(fistAt ? w.t - fistAt.t : -1, fistAt?.hand ?? 'R');
         chest.shove(shoveAt >= 0 ? w.t - shoveAt : -1);
+        // Picking the dropped gun up off the ground: it vanishes while we stand over it.
+        const gg = w.groundGun;
+        if (gunSeen && !gg.visible && Math.hypot(gg.pos.x - own.pos.x, gg.pos.z - own.pos.z) < 2.2)
+          startGesture('pickUp', w.t);
+        gunSeen = gg.visible;
+        chest.gesture(handsNow(w, own));
         // Both hands are on the patient: the weapon is out of sight until the dressing is on.
         if (gore.aiding()) chest.camOff(1, 0, 0);
         tasers.after(w, input.paused ? 0 : dt);
