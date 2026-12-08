@@ -22,6 +22,7 @@ export function setState(world: World, s: DriverState): void {
   if (d.state === s) return;
   d.state = s;
   d.t = 0;
+  delete d.grab;
 }
 
 /**

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {
   callLooks,
+  navGrid,
   commandEnabled,
   DT,
   emptyInput,
@@ -16,6 +17,7 @@ import {
   type Frame,
   type PlayerInput,
   type World,
+  type Look,
   suspectAt,
   walkerIndex,
 } from '@ci/sim';
@@ -23,7 +25,15 @@ import type { Coop } from './net/coop';
 import { createVoiceCommands, type Heard } from './voiceCommands';
 import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
-import { levelGeometry, surfaceAt, TOWN_SECRETS, wrapAngle, type SimEvent, type Vec3 } from '@ci/shared';
+import {
+  levelGeometry,
+  siteLevel,
+  surfaceAt,
+  TOWN_SECRETS,
+  wrapAngle,
+  type SimEvent,
+  type Vec3,
+} from '@ci/shared';
 import { createFixedLoop } from './loop';
 import { W, H } from './render/renderer';
 import { createCameraRig } from './camera/rig';
@@ -203,12 +213,40 @@ export function createPlay(d: PlayDeps) {
     seen = seenIn.get(w) ?? (w === shift.patrol ? w.events.length : 0);
     d.views.setLevel(w.level);
     dress(w);
+    // Anything built ahead that this call did not use goes.
+    d.views.dropPrewarmed();
+    warmQueue = [];
     warmNext = true;
     gore.reset();
     cues.reset();
     mateTool = [];
     tasers.reset();
     mist.clear();
+  }
+  /** Calls whose people have been built ahead, and the looks still to build (one a frame). */
+  const warmed = new WeakSet<object>();
+  let warmQueue: Look[] = [];
+  /**
+   * While the unit drives to a call, builds that call's people one per frame and its walking map,
+   * so arriving has almost nothing left to do (arriving used to freeze the game for a moment).
+   */
+  function prewarmCall(): void {
+    if (!shift || shift.call) return;
+    const c = shift.calls.find((x) => x.state === 'enRoute');
+    if (c && !warmed.has(c)) {
+      warmed.add(c);
+      const inc = shift.opts.incidents.find((i) => i.id === c.incidentId);
+      if (inc) {
+        const looks = callLooks(inc, c.seed);
+        warmQueue = [
+          ...(inc.civilians ?? []).flatMap((def, i) => looks.civilians[i] ?? def.look ?? []),
+          ...looks.extras.flatMap((l) => l ?? []),
+        ];
+        const site = c.site ?? shift.level.sites?.find((x) => x.id === c.siteId);
+        if (site) navGrid(siteLevel(shift.level, site));
+      }
+    }
+    if (warmQueue.length && !d.views.prewarmBody(warmQueue)) warmQueue = [];
   }
   /** Set when the world on show changes: the next frame builds its shaders before it draws. */
   let warmNext = false;
@@ -612,6 +650,9 @@ export function createPlay(d: PlayDeps) {
       case 'takedown':
         sfx.thud(driverAt(w, e));
         break;
+      case 'tased':
+        sfx.tasedScream(driverAt(w, e));
+        break;
       case 'door': {
         const dr = w.level.doors?.find((x) => x.id === e.id);
         if (dr) {
@@ -804,6 +845,7 @@ export function createPlay(d: PlayDeps) {
       if (shift) {
         for (; radioSeen < shift.radio.length; radioSeen++) voiceShiftLine(shift.radio[radioSeen]!, caption);
         // A call just accepted: the "on your way" sting.
+        prewarmCall();
         const taken = shift.calls.filter((c) => c.acceptedAt !== undefined).length;
         if (taken > acceptedSeen) sting('callAccepted');
         acceptedSeen = taken;

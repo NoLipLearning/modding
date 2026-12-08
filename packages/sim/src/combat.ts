@@ -53,6 +53,12 @@ export function threatNow(world: World): { threat: boolean; reason: string } {
       ? { threat: true, reason: 'suspect closing in with a knife' }
       : { threat: false, reason: 'suspect holding a knife, out of reach' };
   }
+  // Lunging for the gun he dropped is as good as holding it once he is nearly on it.
+  if (d.grab && world.groundGun.visible && world.groundGun.item !== 'knife') {
+    const g = world.groundGun.pos;
+    if (Math.hypot(d.pos.x - g.x, d.pos.z - g.z) < 2.5)
+      return { threat: true, reason: 'suspect grabbing for the dropped gun' };
+  }
   return { threat: false, reason: STATE_REASON[world.driver.state] ?? 'no threat' };
 }
 

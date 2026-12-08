@@ -1660,7 +1660,7 @@ export function createApp(screen: HTMLCanvasElement) {
       /** Test only: recolours the first-person hands. */
       handLook: (look: HandLook) => play.chest.setHandLook(look),
       /** Test only: holds up the empty left hand that switches the bodycam off (0 = away, 1 = at the lens). */
-      offHand: (reach: number) => play.chest.camOff(0, reach, 0),
+      offHand: (reach: number, press = 0) => play.chest.camOff(0, reach, press),
       /** Test only: where shots leave from (the officer's eye). */
       officerEye: () => (play.world ? officerEye(play.world) : null),
       /** Test only: the middle of each of the main suspect's hit capsules, in `HIT_PARTS` order. */

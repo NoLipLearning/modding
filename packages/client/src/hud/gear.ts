@@ -12,7 +12,7 @@ type GearSlice = { label: string; sub: (w: World) => string; pick: GearPick; on:
 function longGunSub(w: World): string {
   const g = w.officer.longGun;
   if (g) return `${LONG_GUN_NAME[g.id]}  ·  ${g.mag} + ${g.spare}`;
-  if (['beanbag', 'shotgun', 'rifle'].some(longGunUnlocked)) return 'in the trunk (H)';
+  if (['beanbag', 'shotgun', 'rifle'].some(longGunUnlocked)) return 'back of your patrol car (H)';
   const first = GEAR_UNLOCKS.find((u) => u.id === 'beanbag');
   return first?.ready ? `locked · ${rankLabel(first.rank)}` : 'back-ordered';
 }

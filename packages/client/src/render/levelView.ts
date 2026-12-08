@@ -59,6 +59,11 @@ export function buildLevelView(
   maxAniso: number,
   scene: THREE.Scene,
   look?: NightLook | null,
+  /**
+   * Build only these additions (a call site's cars and lamps) as a child of an already-built
+   * level's `parent`, leaving the sky, ground, buildings and rooms alone.
+   */
+  only?: { props: Level['props']; lights: NonNullable<Level['lights']>; parent: THREE.Group },
 ): LevelView {
   setWorldAniso(maxAniso);
   // A shift set at day or dusk swaps in the town's daytime sky and light; otherwise the level's own
@@ -70,46 +75,48 @@ export function buildLevelView(
   const day = time ? time === 'day' : env.moon.intensity >= 1.5;
   // A shift modifier can change the night's colours (never a daytime sky's).
   const tint = sunUp ? null : (look ?? null);
-  scene.background = new THREE.Color(tint ? tint.background : env.background);
+  if (!only) scene.background = new THREE.Color(tint ? tint.background : env.background);
   const fogColor = new THREE.Color(env.fog.color);
   if (tint) fogColor.lerp(new THREE.Color(tint.fog), tint.fogMix);
   // A night level (or a shift's day or dusk) gets the sky dome, and its haze is the sky's horizon colour.
   const skyColors = time === 'day' ? DAY_SKY : time === 'dusk' ? DUSK_SKY : sunUp ? null : skyFor(tint);
-  const nightSky = skyColors ? buildSky(skyColors, env.moon.pos) : null;
+  const nightSky = skyColors && !only ? buildSky(skyColors, env.moon.pos) : null;
   if (nightSky) {
     fogColor.copy(nightSky.fog);
     scene.background = nightSky.fog.clone();
   }
-  scene.fog = new THREE.FogExp2(
-    fogColor.getHex(),
-    env.fog.density * (sunUp ? 1 : STYLE_LIGHT.fogDensity) * (tint?.fogGain ?? 1),
-  );
+  if (!only)
+    scene.fog = new THREE.FogExp2(
+      fogColor.getHex(),
+      env.fog.density * (sunUp ? 1 : STYLE_LIGHT.fogDensity) * (tint?.fogGain ?? 1),
+    );
   // Everything the level adds lives under one group, so switching levels removes it in one go.
   const root = new THREE.Group();
   root.name = `level:${level.id}`;
-  scene.add(root);
+  (only?.parent ?? scene).add(root);
   if (nightSky) root.add(nightSky.mesh);
   let disposed = false;
   // The chunky style reads a brighter purple-blue night than the levels were authored for.
   const sky = new THREE.Color(env.hemi.sky);
   if (!sunUp) sky.lerp(new THREE.Color(STYLE_LIGHT.hemiSky), STYLE_LIGHT.hemiSkyMix);
   if (tint) sky.lerp(new THREE.Color(tint.sky), tint.skyMix);
-  root.add(
-    new THREE.HemisphereLight(
-      sky,
-      env.hemi.ground,
-      env.hemi.intensity * (sunUp ? 1 : STYLE_LIGHT.hemiIntensity) * (tint?.hemiGain ?? 1),
-    ),
-  );
+  if (!only)
+    root.add(
+      new THREE.HemisphereLight(
+        sky,
+        env.hemi.ground,
+        env.hemi.intensity * (sunUp ? 1 : STYLE_LIGHT.hemiIntensity) * (tint?.hemiGain ?? 1),
+      ),
+    );
   const moon = new THREE.DirectionalLight(
     tint ? new THREE.Color(tint.moon) : env.moon.color,
     env.moon.intensity * (tint?.moonGain ?? 1),
   );
   moon.position.set(env.moon.pos.x, env.moon.pos.y, env.moon.pos.z);
-  root.add(moon);
+  if (!only) root.add(moon);
   // The sun casts shadows (long ones at dusk).
   const sunDir = new THREE.Vector3(env.moon.pos.x, env.moon.pos.y, env.moon.pos.z).normalize();
-  if (sunUp) {
+  if (sunUp && !only) {
     moon.castShadow = true;
     const cam = moon.shadow.camera;
     // A shift's sun follows the camera with a tighter box; a story call's covers its whole scene.
@@ -129,9 +136,11 @@ export function buildLevelView(
   // One batch for every set-piece kit, so pieces that share a material draw in one call.
   const props = new Batch();
   // Ambient sound zones (patrol map only): the nearest few play, by day or by night.
-  const sounds = level.sounds?.length ? startSoundZones(level, () => litLevel() < 0.5) : null;
+  const sounds = level.sounds?.length && !only ? startSoundZones(level, () => litLevel() < 0.5) : null;
   let lastT = 0;
-  if ((level.ground ?? 'route') === 'route') {
+  if (only) {
+    // Additions only: the ground, streets and buildings are the parent level's.
+  } else if ((level.ground ?? 'route') === 'route') {
     const grassMap = noiseTex(28, 36, 22, 26, 256, 0, maxAniso);
     grassMap.repeat.set(60, 60);
     mesh(
@@ -196,7 +205,7 @@ export function buildLevelView(
     shops = buildShops(level, root, props);
     park = buildPark(level, root, props);
   }
-  const interior = buildInterior(level, root, maxAniso);
+  const interior = only ? null : buildInterior(level, root, maxAniso);
 
   const flickers: THREE.MeshToonMaterial[] = [];
   /** Streetlamps on their way out: they stutter and drop out now and then. */
@@ -222,7 +231,7 @@ export function buildLevelView(
     polygonOffsetFactor: -4,
     polygonOffsetUnits: -4,
   });
-  for (const p of level.props) {
+  for (const p of only?.props ?? level.props) {
     const { x, y, z } = p.pos;
     const prm = (p.params ?? {}) as Record<string, unknown>;
     switch (p.kind) {
@@ -322,12 +331,12 @@ export function buildLevelView(
     }
   }
   scatter.flush(root);
-  const detail = buildWorldDetail(level, root, maxAniso, props);
+  const detail = only ? null : buildWorldDetail(level, root, maxAniso, props);
   props.flush(root, true);
   const strobes: { light: THREE.Light; color: 'red' | 'blue'; peak: number }[] = [];
   const litNow = litLevel();
   const blinkers: { light: THREE.Light; peak: number }[] = [];
-  for (const l of level.lights ?? []) {
+  for (const l of only?.lights ?? level.lights ?? []) {
     if (l.nightOnly && litNow === 0) continue;
     const light =
       l.kind === 'spot'
@@ -365,7 +374,7 @@ export function buildLevelView(
     camera.getWorldPosition(camPos);
     // The sun's shadow covers the 50 m around the camera, moving in whole shadow-map texels so the
     // edges don't crawl as you walk.
-    if (sunUp && time) {
+    if (sunUp && time && !only) {
       const step = 100 / moon.shadow.mapSize.x;
       const cx = Math.round(camPos.x / step) * step;
       const cz = Math.round(camPos.z / step) * step;
@@ -401,12 +410,12 @@ export function buildLevelView(
   const lit = litLevel();
   dimLit(root, lit, new Set<THREE.Material>(lightMats ? [lightMats.red, lightMats.blue] : []));
   // No shadow map (Low): flat shapes on the ground away from the sun instead.
-  const flat = sunUp ? flatShadows(level, env.moon.pos) : null;
+  const flat = sunUp && !only ? flatShadows(level, env.moon.pos) : null;
   if (flat) {
     flat.visible = false;
     root.add(flat);
   }
-  const doors = (level.doors ?? []).map((d) => {
+  const doors = (only ? [] : (level.doors ?? [])).map((d) => {
     const g = new THREE.Group();
     g.position.set(d.hinge.x, 0, d.hinge.z);
     g.rotation.y = d.rotY + (d.open ? d.openAngle : 0);
@@ -440,8 +449,8 @@ export function buildLevelView(
         lightMats.red.emissiveIntensity = r * 9;
         lightMats.blue.emissiveIntensity = b * 11;
       }
-      detail.update(t);
-      interior.update(t);
+      detail?.update(t);
+      interior?.update(t);
       edges?.update(t);
       shops?.update(t);
       park?.update(t);
@@ -461,7 +470,7 @@ export function buildLevelView(
       disposed = true;
       sounds?.dispose();
       scene.onBeforeRender = prevBefore;
-      scene.remove(root);
+      root.removeFromParent();
       root.traverse((o) => {
         const m = o as THREE.Mesh;
         m.geometry?.dispose();

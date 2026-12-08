@@ -15,6 +15,8 @@ const ALLOWED = new Set([
   // Test only (?test=1, solo): the first-hour bot turns a world into inputs. When it is stuck it
   // plays the friend who takes the mouse and moves the officer, so it never runs on a co-op call.
   'rookieBot',
+  // Pure and cached: the walking grid of a level, worked out during the drive so arriving is smooth.
+  'navGrid',
   'PERSONAS',
   // Read-only: the long-gun names, what a trunk holds, which gun H takes, and whether both hands are full.
   'LONG_GUN_NAME',

@@ -21,7 +21,7 @@ import { createCrashFx, type CrashFx } from './render/crashFx';
 import { buildGurney } from './render/ambulance';
 import { createRain } from './render/rain';
 import { createCharacterRig, loadCharacterAssets } from './render/character';
-import type { CivilianDef, Level, SimEvent } from '@ci/shared';
+import { siteExtrasOf, type CivilianDef, type Level, type SimEvent } from '@ci/shared';
 
 export type WorldViews = {
   /** The level on show; replaced by `setLevel`. */
@@ -46,6 +46,13 @@ export type WorldViews = {
   civilians: HumanView[];
   /** Sets up a body for each civilian of a call (or none), dressed as `looks` says (same order). */
   setCivilians(defs: readonly CivilianDef[] | undefined, looks?: readonly Look[]): void;
+  /**
+   * Builds one body ahead of time for a call the unit is driving to (hidden until the call uses
+   * it), so arriving does not have to build everyone in the same frame. True when it built one.
+   */
+  prewarmBody(looks: readonly Look[]): boolean;
+  /** Throws away bodies built ahead that no call used. */
+  dropPrewarmed(): void;
   /** Dresses the main suspect for this run (box colours, and the light or dark skinned character). */
   setDriverLook(look: Look): void;
   /** Extra suspects' bodies, same order as `incident.roles.extras`. */
@@ -146,7 +153,10 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   scene.add(shadowWarmer());
   let levelData = firstLevel;
   let look: NightLook | null = null;
-  let level = buildLevelView(levelData, maxAniso, scene);
+  /** The whole level as built, and the call site's few additions on top of it (if any). */
+  let base = buildLevelView(levelData, maxAniso, scene);
+  let extra: LevelView | null = null;
+  let level = base;
   const camera = new THREE.PerspectiveCamera(74, 16 / 9, 0.03, 400);
   camera.rotation.order = 'YXZ';
   scene.add(camera);
@@ -205,6 +215,17 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     { skin: 0xe0b896, top: 0x8a7a52, bottom: 0x4a3d2c, hair: 0x8a6a3a },
   ];
   let civLooks: readonly Look[] = [];
+  /** Bodies built ahead of a call (see `prewarmBody`), by look. */
+  const spare = new Map<string, HumanView[]>();
+  const SPARE_MAX = 10;
+  const spareCount = () => [...spare.values()].reduce((n, l) => n + l.length, 0);
+  /** A body with this look: one built ahead if there is one, else built now. */
+  const takeBody = (look: Look): HumanView => {
+    const h = spare.get(JSON.stringify(look))?.pop();
+    if (!h) return createHumanView(look, scene);
+    h.root.visible = true;
+    return h;
+  };
   const dressCiv = (h: HumanView, i: number) => {
     if (!assetsLoaded) return;
     const look = civLooks[i];
@@ -233,9 +254,26 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     setLevel(next) {
       if (next === levelData) return;
       const shadow = level.shadowMapSize;
-      level.dispose();
+      // A call site that only parks cars and hangs lamps on the map already on show: keep the
+      // town and add just those. Rebuilding everything froze the game for a moment on arrival.
+      const extras = siteExtrasOf(next);
+      const onBase = siteExtrasOf(levelData)?.base ?? levelData;
+      if (next === onBase || extras?.base === onBase) {
+        extra?.dispose();
+        extra = null;
+        levelData = next;
+        if (extras && next !== onBase) {
+          extra = buildLevelView(next, maxAniso, scene, look, { ...extras, parent: base.root });
+          extra.setShadowMapSize(shadow);
+        }
+        level = withExtras(base, extra);
+        return;
+      }
+      extra?.dispose();
+      extra = null;
+      base.dispose();
       levelData = next;
-      level = buildLevelView(next, maxAniso, scene, look);
+      level = base = buildLevelView(next, maxAniso, scene, look);
       level.setShadowMapSize(shadow);
     },
     setLook(next, nextTime = null) {
@@ -244,8 +282,10 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       setRenderTime(nextTime);
       rain.visible = !!look?.rain;
       const shadow = level.shadowMapSize;
-      level.dispose();
-      level = buildLevelView(levelData, maxAniso, scene, look);
+      extra?.dispose();
+      extra = null;
+      base.dispose();
+      level = base = buildLevelView(levelData, maxAniso, scene, look);
       level.setShadowMapSize(shadow);
     },
     driver,
@@ -291,12 +331,31 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       civDefs = defs;
       civLooks = looks;
       civilians = defs.map((def, i) => {
-        const h = createHumanView(looks[i] ?? def.look ?? CIV_LOOKS[i % CIV_LOOKS.length]!, scene);
+        const h = takeBody(looks[i] ?? def.look ?? CIV_LOOKS[i % CIV_LOOKS.length]!);
         h.gun.visible = false;
         h.phone.visible = false;
         dressCiv(h, i);
         return h;
       });
+    },
+    prewarmBody(looks) {
+      // One body per look asked for, counting those already waiting.
+      const want = new Map<string, number>();
+      for (const l of looks) want.set(JSON.stringify(l), (want.get(JSON.stringify(l)) ?? 0) + 1);
+      for (const l of looks) {
+        const k = JSON.stringify(l);
+        const have = spare.get(k) ?? [];
+        if (have.length >= want.get(k)! || spareCount() >= SPARE_MAX) continue;
+        const h = createHumanView(l, scene);
+        h.root.visible = false;
+        spare.set(k, [...have, h]);
+        return true;
+      }
+      return false;
+    },
+    dropPrewarmed() {
+      for (const list of spare.values()) for (const h of list) dropBody(h);
+      spare.clear();
     },
     get extras() {
       return extras;
@@ -307,7 +366,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       extraKey = key;
       for (const h of extras) dropBody(h);
       extras = looks.map((look, i) => {
-        const h = createHumanView(look ?? EXTRA_LOOK, scene);
+        const h = takeBody(look ?? EXTRA_LOOK);
         h.gun.visible = h.knife.visible = h.phone.visible = false;
         dressCiv(h, i + 1);
         return h;
@@ -506,4 +565,32 @@ function shadowWarmer(): THREE.Mesh {
   m.frustumCulled = false;
   m.name = 'shadowWarmer';
   return m;
+}
+
+/** One level view out of a built level and a call site's additions standing on it. */
+function withExtras(base: LevelView, extra: LevelView | null): LevelView {
+  if (!extra) return base;
+  return {
+    scene: base.scene,
+    root: base.root,
+    sedanDoor: extra.sedanDoor ?? base.sedanDoor,
+    groundGun: base.groundGun,
+    groundKnife: base.groundKnife,
+    doors: base.doors,
+    strobe(t) {
+      base.strobe(t);
+      extra.strobe(t);
+    },
+    get shadowMapSize() {
+      return base.shadowMapSize;
+    },
+    setShadowMapSize(size) {
+      base.setShadowMapSize(size);
+      extra.setShadowMapSize(size);
+    },
+    dispose() {
+      extra.dispose();
+      base.dispose();
+    },
+  };
 }

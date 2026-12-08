@@ -477,6 +477,60 @@ export const sfx = {
     for (let i = 0; i < 14; i++) noiseHit(d, 0.05, 3500, 2500, 0.35, 'bandpass', 4, i * 0.055);
     tone(d, 70, 0.8, 0.15, 'square');
   },
+  /**
+   * A man riding the lightning: one long yell that climbs, with the taser's own rattle shaking it
+   * ("a-a-a-a-a-agh"), and the crackle of the cycle under it. Synthesized, so it needs no clip.
+   */
+  tasedScream(at?: Vec3, seconds = 2.4) {
+    log('tasedScream');
+    const d = out(at);
+    if (!ctx || !d) return;
+    const t = ctx.currentTime;
+    const voice = ctx.createOscillator();
+    voice.type = 'sawtooth';
+    voice.frequency.setValueAtTime(210, t);
+    voice.frequency.exponentialRampToValueAtTime(430, t + 0.25);
+    voice.frequency.exponentialRampToValueAtTime(520, t + seconds * 0.6);
+    voice.frequency.exponentialRampToValueAtTime(260, t + seconds);
+    // The shake: his whole chest is being drummed about fourteen times a second.
+    const shake = ctx.createOscillator();
+    shake.type = 'square';
+    shake.frequency.value = 14;
+    const shakeDepth = ctx.createGain();
+    shakeDepth.gain.value = 0.45;
+    const trem = ctx.createGain();
+    trem.gain.value = 0.55;
+    shake.connect(shakeDepth).connect(trem.gain);
+    const wobble = ctx.createGain();
+    wobble.gain.value = 28;
+    shake.connect(wobble).connect(voice.frequency);
+    // An open "aah": two mouth resonances.
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0005, t);
+    env.gain.exponentialRampToValueAtTime(0.5, t + 0.06);
+    env.gain.setValueAtTime(0.5, t + seconds * 0.8);
+    env.gain.exponentialRampToValueAtTime(0.0005, t + seconds);
+    for (const [f, q, g] of [
+      [820, 5, 1],
+      [1250, 7, 0.6],
+      [2700, 6, 0.25],
+    ] as const) {
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = f;
+      bp.Q.value = q;
+      const fg = ctx.createGain();
+      fg.gain.value = g;
+      voice.connect(trem).connect(bp).connect(fg).connect(env);
+    }
+    env.connect(d);
+    voice.start(t);
+    shake.start(t);
+    voice.stop(t + seconds + 0.05);
+    shake.stop(t + seconds + 0.05);
+    for (let i = 0; i < Math.floor(seconds / 0.07); i++)
+      noiseHit(d, 0.04, 4200, 2600, 0.12, 'bandpass', 5, i * 0.07);
+  },
   /** Pepper spray: a long hiss from the can. */
   spray(at?: Vec3) {
     log('spray');

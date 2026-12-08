@@ -8,7 +8,7 @@ import { createChips } from './chips';
 /**
  * Bullet damage to the world. A round that lands on a wall, a car, a window or a bin chips it: a
  * dark crater (or a dented hole with a bare-metal ring), a burst of chunky debris in the colour of
- * what was hit, and a puff of dust. Car windows take a spiderweb of cracks, and a few hits in one
+ * what was hit, and a puff of dust. Car windows take a bullet hole with cracks, and a few hits in one
  * pane blow it out. Everything is pooled up front (decals and debris are instanced, all materials and
  * textures are built once) and every random choice is seeded from the event, so replays, seeks and
  * the incident video rebuild the same damage.
@@ -343,7 +343,8 @@ export function createImpacts(scene: THREE.Scene, root: () => THREE.Object3D | n
             mid.multiplyScalar(1 / 6).applyMatrix4(rec.mesh.matrixWorld);
             chips.throw(mid, n, 22, hash32(seed, 3), shard, fly, { speed: 1.8, size: 0.9, flat: true });
           } else {
-            webs.add(lift(at, n, 0.008), n, 0.75 + r() * 0.15, spin, key || undefined);
+            // Sized to sit inside a side window; a few hits in one pane still bring it down.
+            webs.add(lift(at, n, 0.008), n, 0.5 + r() * 0.14, spin, key || undefined);
             chips.throw(at, n, 4, hash32(seed, 1), shard, fly, { speed: 1.5, size: 0.6, flat: true });
           }
           break;

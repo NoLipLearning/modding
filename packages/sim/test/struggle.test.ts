@@ -7,11 +7,13 @@ import { aimAndFire, aimAtDriver, driverReady, run, runUntil } from './helpers';
 const pelvisY = (w: World) => w.driver.ragdoll?.pos[P.pelvis * 3 + 1] ?? -1;
 
 /** An armed fighter, tased where he stands (4 m away), and left on the ground until he starts fighting. */
-function struggling(seed = 1): World {
+function struggling(seed = 1, gunLeftOut = false): World {
   const w = driverReady('fight', 'armed', { seed });
   w.officer.hp = 1e6;
   aimAndFire(w, 2);
   expect(w.driver.state).toBe('tased');
+  // Most tests are about the struggle itself: the dropped gun is already secured.
+  if (!gunLeftOut) w.groundGun.visible = false;
   expect(runUntil(w, (x) => x.driver.state === 'struggling', 7)).toBe(true);
   return w;
 }
@@ -139,5 +141,26 @@ describe('fighting back up after a tase', () => {
       if (w.driver.state === 'prone') stayed++;
     }
     expect(stayed).toBeGreaterThanOrEqual(6);
+  });
+});
+
+describe('going back for the dropped weapon', () => {
+  test('a fighter who gets up goes for the gun still on the ground and ends up armed again', () => {
+    const w = struggling(1, true);
+    expect(w.groundGun.visible).toBe(true);
+    expect(runUntil(w, (x) => !!x.driver.grab, 10)).toBe(true);
+    expect(w.events.some((e) => e.type === 'grabTry')).toBe(true);
+    expect(runUntil(w, (x) => x.driver.state === 'armed', 10)).toBe(true);
+    expect(w.driver.gunOut).toBe(true);
+    expect(w.groundGun.visible).toBe(false);
+  });
+
+  test('securing the gun first takes the fight out of him', () => {
+    const w = struggling(1, true);
+    expect(runUntil(w, (x) => !!x.driver.grab, 10)).toBe(true);
+    w.groundGun.visible = false;
+    run(w, 0.2);
+    expect(w.driver.state).toBe('hands_up');
+    expect(w.driver.gunOut).toBe(false);
   });
 });

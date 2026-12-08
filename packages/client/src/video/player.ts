@@ -338,6 +338,7 @@ export function createVideoPlayer(d: VideoDeps) {
       else sfx.door(at, dr?.kind ?? 'door', e.open, e.how === 'peek');
     } else if (e.type === 'cuffed') sfx.cuff();
     else if (e.type === 'camOff') sfx.camOff();
+    else if (e.type === 'tased') sfx.tasedScream(undefined, 1.6);
     else if (e.type === 'takedown')
       sfx.thud({ ...(frameAt(rec!.frames, e.t)?.driver.pos ?? { x: 0, y: 0, z: 0 }), y: 0.9 });
   }
