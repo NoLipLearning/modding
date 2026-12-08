@@ -95,7 +95,7 @@ export function say(
       if (voice === 'officer') duckRadio(DUCK);
       const occ = from ? occlusionAt(`say:${voice}`, from.x, 1.5, from.z) : null;
       const vol = occ ? volume * occ.gain : volume;
-      const c = playClip(text, voice, vol, occ ? occ.cutoff : undefined);
+      const c = playClip(text, voice, vol, occ ? occ.cutoff : undefined, 1, from);
       if (c) {
         stopNow = c.stop;
         return { seconds: c.seconds, ended: null };
@@ -163,12 +163,12 @@ export function sayOnCue(
   const vol = occ ? volume * occ.gain : volume;
   if (voice === 'officer') duckRadio(DUCK);
   let stop: () => void = () => undefined;
-  const c = playClip(text, voice, vol, occ ? occ.cutoff : undefined, rate);
+  const c = playClip(text, voice, vol, occ ? occ.cutoff : undefined, rate, from);
   if (c) stop = c.stop;
   else if (channel === 'voice') {
     // No recording yet: the caption carries the words and a murmur stands in for the voice. The
     // browser's own voice says one thing at a time and would push the lines after it back.
-    const m = playMumble(voice, seconds, vol);
+    const m = playMumble(voice, seconds, vol, from);
     if (m) stop = m.stop;
   } else if (!synth || !browserVoiceOn()) staticFor(text);
   else {
@@ -222,6 +222,8 @@ export function sayAside(text: string, voice: Voice, volume = 1, from?: Vec3): b
     voice,
     (occ ? volume * occ.gain : volume) * ASIDE_VOLUME,
     occ ? occ.cutoff : undefined,
+    1,
+    from,
   );
   if (!c) return false;
   asides[voice] = c.stop;

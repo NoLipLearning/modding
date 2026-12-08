@@ -22,6 +22,26 @@ export function deliveryRate(world: World): number {
   return Math.round((1 + over * (RATE_PANIC - 1)) * 100) / 100;
 }
 
+/** How much quicker (and so a touch higher) a shouted line is played, and a yelled one in capitals. */
+export const RATE_SHOUT = 1.05;
+export const RATE_YELL = 1.1;
+/** How much slower a line with a stumble in it is played. */
+export const RATE_HESITANT = 0.95;
+
+/**
+ * How the words themselves ask to be said, whoever says them: a shout is quicker and brighter, a
+ * line with "uh" or a trailing-off in it drags. Worked out from the text alone, so every player
+ * hears the same delivery and it costs no new recordings.
+ */
+export function inflection(text: string): number {
+  const letters = text.replace(/[^A-Za-z]/g, '');
+  if (letters.length >= 6 && letters === letters.toUpperCase()) return RATE_YELL;
+  if (/\b(uh+|um+|er+m?)\b|\.\.\.|…/i.test(text)) return RATE_HESITANT;
+  const shouts = (text.match(/!/g) ?? []).length;
+  if (shouts >= 2 || (shouts === 1 && text.length <= 40)) return RATE_SHOUT;
+  return 1;
+}
+
 /** The longest a routine radio line waits for the people at the scene to stop talking. */
 export const RADIO_WAIT_MAX = 6;
 

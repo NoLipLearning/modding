@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { buildCatalog, type SimEvent } from '@ci/shared';
-import { chaosBot, createWorld, step } from '../src/index';
+import { chaosBot, createWorld, inflection, step } from '../src/index';
 import { CAST_RATES } from '../src/dialogue/floor';
 
 const folder = (name: string) => {
@@ -62,7 +62,9 @@ describe('the cast', () => {
       if (!cast) continue;
       expect(cast.rate).toBeGreaterThan(0);
       if (!rates.has(who)) rates.set(who, new Set());
-      if (e.who !== 'driver') rates.get(who)!.add(e.rate ?? 1);
+      // Their take on the voice, with the line's own delivery (a shout, a stumble) taken out.
+      if (e.who !== 'driver')
+        rates.get(who)!.add(Math.round(((e.rate ?? 1) / inflection(e.text)) * 100) / 100);
     }
     for (const [who, set] of rates) expect(set.size, who).toBeLessThanOrEqual(1);
     expect(w.floor.cast?.['driver::0']?.rate ?? 1).toBe(1);

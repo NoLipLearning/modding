@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {
   callLooks,
   navGrid,
+  inflection,
   commandEnabled,
   DT,
   emptyInput,
@@ -22,6 +23,9 @@ import {
   walkerIndex,
 } from '@ci/sim';
 import type { Coop } from './net/coop';
+
+/** How much louder a shouted line is played. */
+const SHOUT_GAIN = 1.2;
 import { createVoiceCommands, type Heard } from './voiceCommands';
 import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
@@ -407,7 +411,9 @@ export function createPlay(d: PlayDeps) {
     if (e.dur === undefined) return say(e.text, voice, urgent, volume, from);
     spokenLog.push({ t: Math.round(e.t * 1000) / 1000, text: e.text });
     if (spokenLog.length > 400) spokenLog.shift();
-    return sayOnCue(e.text, voice, e.dur, volume, from, e.rate ?? 1);
+    // A shout is louder as well as quicker (the sim has already set how fast it is said).
+    const loud = voice !== 'dispatch' && inflection(e.text) > 1 ? SHOUT_GAIN : 1;
+    return sayOnCue(e.text, voice, e.dur, volume * loud, from, e.rate ?? 1);
   };
   /** The caption of the line being said on each channel, so a cut-off can end it mid-sentence. */
   const saying: Partial<Record<Channel, { c: Caption; from: number; full: string }>> = {};

@@ -17,6 +17,8 @@ const ALLOWED = new Set([
   'rookieBot',
   // Pure and cached: the walking grid of a level, worked out during the drive so arriving is smooth.
   'navGrid',
+  // Pure: how a line's own words ask to be said (a shout, a stumble).
+  'inflection',
   'PERSONAS',
   // Read-only: the long-gun names, what a trunk holds, which gun H takes, and whether both hands are full.
   'LONG_GUN_NAME',
