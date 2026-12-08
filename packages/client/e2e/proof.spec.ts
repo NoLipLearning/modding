@@ -230,6 +230,15 @@ const SCENES: Scene[] = [
         ['point', 0.5],
         ['stop', 0.5],
         ['beckon', 0.4],
+        ['patdown', 0.45],
+        ['license', 0.8],
+        ['notebook', 0.5],
+        ['ticket', 0.75],
+        ['trunk', 0.6],
+        ['bandage', 0.5],
+        ['revive', 0.45],
+        ['spikeLay', 0.6],
+        ['mantle', 0.35],
       ] as const
     ).map(([id, k]) => ({
       label: id,

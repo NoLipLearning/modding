@@ -11,7 +11,24 @@ import type { HAND_SHAPES } from './handSculpt';
 
 export type Shape = keyof typeof HAND_SHAPES;
 export type GestureId =
-  'doorPush' | 'doorPull' | 'kick' | 'radio' | 'cuff' | 'pickUp' | 'point' | 'stop' | 'beckon';
+  | 'doorPush'
+  | 'doorPull'
+  | 'kick'
+  | 'radio'
+  | 'cuff'
+  | 'pickUp'
+  | 'point'
+  | 'stop'
+  | 'beckon'
+  | 'patdown'
+  | 'license'
+  | 'notebook'
+  | 'ticket'
+  | 'trunk'
+  | 'bandage'
+  | 'revive'
+  | 'spikeLay'
+  | 'mantle';
 
 /** [time 0..1, x, y, z, rx, ry, rz] */
 type Key = readonly [number, number, number, number, number, number, number];
@@ -213,6 +230,210 @@ const G: Record<GestureId, Gesture> = {
       },
     ],
   },
+  // Pat-down: both hands, flat, working down his sides in three pats.
+  patdown: {
+    dur: 2.2,
+    contact: 0.2,
+    tracks: (['L', 'R'] as const).map((side) => {
+      const x = side === 'L' ? -0.17 : 0.17;
+      return {
+        side,
+        shape: 'open' as const,
+        keys: [
+          [0, x * 2, LOW, -0.4, 0, 0, 0],
+          [0.15, x, -0.05, -0.55, 0.4, 0, 0],
+          [0.35, x, -0.18, -0.55, 0.5, 0, 0],
+          [0.55, x, -0.32, -0.55, 0.6, 0, 0],
+          [0.8, x, -0.48, -0.52, 0.7, 0, 0],
+          [1, x * 2, LOW, -0.4, 0, 0, 0],
+        ] as Key[],
+      };
+    }),
+  },
+  // Hand out, close on the card, bring it back up to read.
+  license: {
+    dur: 1.4,
+    contact: 0.35,
+    tracks: [
+      {
+        side: 'L',
+        shape: 'open',
+        keys: [
+          [0, -0.3, LOW, -0.4, -H, 0, 0],
+          [0.35, -0.12, -0.18, -0.62, -H + 0.3, 0, 0],
+          [0.45, -0.12, -0.18, -0.62, -H + 0.3, 0, 0],
+        ],
+      },
+      {
+        side: 'L',
+        shape: 'can',
+        keys: [
+          [0.45, -0.12, -0.18, -0.62, -0.3, 0, 0],
+          [0.75, -0.1, -0.2, -0.4, -0.5, 0, 0],
+          [1, -0.12, -0.22, -0.4, -0.5, 0, 0],
+        ],
+      },
+    ],
+  },
+  // Notebook flat in the left hand, the right hand's pen scribbling.
+  notebook: {
+    dur: 2.4,
+    contact: 0.2,
+    tracks: [
+      {
+        side: 'L',
+        shape: 'open',
+        keys: [
+          [0, -0.2, LOW, -0.4, -H, 0, 0],
+          [0.2, -0.06, -0.11, -0.5, -H - 0.3, 0, 0.2],
+          [0.85, -0.06, -0.11, -0.5, -H - 0.3, 0, 0.2],
+          [1, -0.2, LOW, -0.4, -H, 0, 0],
+        ],
+      },
+      {
+        side: 'R',
+        shape: 'point',
+        keys: [
+          [0, 0.25, LOW, -0.4, -H, 0, 0],
+          [0.2, 0.05, -0.09, -0.5, -H - 0.4, 0, 0.4],
+          [0.35, 0.02, -0.1, -0.52, -H - 0.4, 0, 0.4],
+          [0.5, 0.07, -0.09, -0.49, -H - 0.4, 0, 0.4],
+          [0.65, 0.01, -0.1, -0.51, -H - 0.4, 0, 0.4],
+          [0.85, 0.06, -0.09, -0.5, -H - 0.4, 0, 0.4],
+          [1, 0.25, LOW, -0.4, -H, 0, 0],
+        ],
+      },
+    ],
+  },
+  // Tear the ticket off the book and hold it out.
+  ticket: {
+    dur: 1.2,
+    contact: 0.4,
+    tracks: [
+      {
+        side: 'L',
+        shape: 'fist',
+        keys: [
+          [0, -0.2, LOW, -0.4, -H, 0, 0],
+          [0.3, -0.06, -0.18, -0.5, -H, 0, 0.3],
+          [0.7, -0.06, -0.18, -0.5, -H, 0, 0.3],
+          [1, -0.2, LOW, -0.4, -H, 0, 0],
+        ],
+      },
+      {
+        side: 'R',
+        shape: 'fist',
+        keys: [
+          [0, 0.25, LOW, -0.4, -H, 0, 0],
+          [0.3, 0.06, -0.17, -0.5, -H, 0, -0.3],
+          [0.42, 0.2, -0.14, -0.55, -H, 0, -0.6],
+          [0.75, 0.12, -0.14, -0.6, -H + 0.4, 0, -0.6],
+          [1, 0.3, LOW, -0.4, -H, 0, 0],
+        ],
+      },
+    ],
+  },
+  // Both hands under the trunk lid, up it goes.
+  trunk: {
+    dur: 1.0,
+    contact: 0.35,
+    tracks: (['L', 'R'] as const).map((side) => {
+      const x = side === 'L' ? -0.22 : 0.22;
+      return {
+        side,
+        shape: 'open' as const,
+        keys: [
+          [0, x, LOW, -0.45, -H, 0, 0],
+          [0.35, x, -0.3, -0.6, -H - 0.4, 0, 0],
+          [0.7, x, 0.05, -0.62, -H - 0.9, 0, 0],
+          [1, x, LOW, -0.45, -H, 0, 0],
+        ] as Key[],
+      };
+    }),
+  },
+  // Winding the dressing round: hands circle each other low in front (`bandageLook` runs it).
+  bandage: {
+    dur: 1,
+    contact: 0.1,
+    tracks: [
+      {
+        side: 'L',
+        shape: 'fist',
+        keys: [
+          [0, -0.1, -0.13, -0.5, -H, 0, 0.4],
+          [1, -0.1, -0.13, -0.5, -H, 0, 0.4],
+        ],
+      },
+      {
+        side: 'R',
+        shape: 'open',
+        keys: [
+          [0, 0.1, -0.11, -0.5, -H, 0, -0.4],
+          [1, 0.1, -0.11, -0.5, -H, 0, -0.4],
+        ],
+      },
+    ],
+  },
+  // Hand down to a partner, grab, haul up.
+  revive: {
+    dur: 1.2,
+    contact: 0.4,
+    tracks: [
+      {
+        side: 'R',
+        shape: 'open',
+        keys: [
+          [0, 0.25, LOW, -0.4, -H, 0, 0],
+          [0.4, 0.1, -0.2, -0.6, -H - 0.5, 0, 0],
+        ],
+      },
+      {
+        side: 'R',
+        shape: 'fist',
+        keys: [
+          [0.4, 0.1, -0.2, -0.6, -H - 0.5, 0, 0],
+          [0.75, 0.15, -0.08, -0.45, -H, 0, 0],
+          [1, 0.3, LOW, -0.35, -H, 0, 0],
+        ],
+      },
+    ],
+  },
+  // Spike strip: both hands low, set it down and give it a shove out.
+  spikeLay: {
+    dur: 1.0,
+    contact: 0.5,
+    tracks: (['L', 'R'] as const).map((side) => {
+      const x = side === 'L' ? -0.2 : 0.2;
+      return {
+        side,
+        shape: 'fist' as const,
+        keys: [
+          [0, x, -0.25, -0.45, -H, 0, 0],
+          [0.5, x, -0.22, -0.62, -H - 0.6, 0, 0],
+          [0.7, x * 0.8, -0.2, -0.72, -H - 0.6, 0, 0],
+          [1, x, LOW, -0.45, -H, 0, 0],
+        ] as Key[],
+      };
+    }),
+  },
+  // Climbing: both palms slap down on the ledge and push.
+  mantle: {
+    dur: 0.5,
+    contact: 0.3,
+    tracks: (['L', 'R'] as const).map((side) => {
+      const x = side === 'L' ? -0.22 : 0.22;
+      return {
+        side,
+        shape: 'open' as const,
+        keys: [
+          [0, x, -0.05, -0.5, -H, 0, 0],
+          [0.3, x, -0.1, -0.58, -H - 1.2, 0, 0],
+          [0.8, x, -0.22, -0.45, -H - 1.2, 0, 0],
+          [1, x, LOW, -0.35, -H, 0, 0],
+        ] as Key[],
+      };
+    }),
+  },
 };
 
 const ease = (x: number) => x * x * (3 - 2 * x);
@@ -221,7 +442,7 @@ const ease = (x: number) => x * x * (3 - 2 * x);
 export const gestureDur = (g: GestureId) => G[g].dur;
 export const gestureContact = (g: GestureId) => G[g].contact;
 /** Gestures that need the right hand (a drawn tool makes them use the left, mirrored). */
-export const RIGHT_HANDED: ReadonlySet<GestureId> = new Set(['doorPush', 'doorPull', 'pickUp']);
+export const RIGHT_HANDED: ReadonlySet<GestureId> = new Set(['doorPush', 'doorPull', 'pickUp', 'revive']);
 
 function sample(keys: readonly Key[], k: number): Key | null {
   if (k < keys[0]![0] || k > keys[keys.length - 1]![0]) return null;
@@ -270,8 +491,46 @@ export function cuffLook(progress: number, t: number): HandPose[] {
   return hands.map((h) => ({ ...h, y: h.y + (h.side === 'L' ? j : -j), rz: h.rz + j * 6 }));
 }
 
+/** Winding a dressing, from the sim's own bandage progress (0..1). */
+export function bandageLook(progress: number, t: number): HandPose[] {
+  if (progress <= 0) return [];
+  const a = t * 7;
+  return gestureLook('bandage', 0, false, 0.5).map((h, i) => ({
+    ...h,
+    x: h.x + Math.cos(a + i * Math.PI) * 0.05,
+    y: h.y + Math.sin(a + i * Math.PI) * 0.04,
+  }));
+}
+
+/** The gesture one of our own events shows, if any (orders and doors are handled where they happen). */
+export function eventGesture(e: { type: string; how?: string; id?: string }): GestureId | null {
+  switch (e.type) {
+    case 'ask':
+      return e.id === 'license' ? 'license' : null;
+    case 'search':
+      return 'patdown';
+    case 'licenseRun':
+      return e.how === 'radio' ? 'radio' : 'notebook';
+    case 'trunkOpened':
+      return 'trunk';
+    case 'stripLaid':
+      return 'spikeLay';
+    case 'stripTaken':
+      return 'pickUp';
+    case 'carEnter':
+    case 'carExit':
+      return 'doorPull';
+    case 'mantle':
+      return 'mantle';
+    default:
+      return null;
+  }
+}
+
 /** Which gesture an officer command shows (left hand; the gun stays up). */
 export function commandGesture(id: string): GestureId | null {
+  if (id === 'license') return 'license';
+  if (id === 'ticket') return 'ticket';
   if (['stop', 'hands', 'getBack', 'leave', 'drop', 'engine'].includes(id)) return 'stop';
   if (['comeHere', 'walkback'].includes(id)) return 'beckon';
   if (['out', 'turn', 'knees', 'ground', 'behind', 'wheel'].includes(id)) return 'point';
