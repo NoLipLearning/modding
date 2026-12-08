@@ -49,3 +49,23 @@ murmured lines listed.
 
 Known limit: the ledger does not yet tell a recorded sound effect from a synthesized one (both are
 `event`), and it records what the game started, not what reached the speakers.
+
+## Sanity rules in the chaos bot
+
+`npm run chaos` plays every call with random inputs and no screen. Besides crashes and broken
+numbers it now checks, five times a second of game time:
+
+| Problem | Meaning | Fails the run? |
+|---|---|---|
+| `outOfMap` | a person or a car is more than 3 m past the map's edge | yes |
+| `carThroughPerson` | a car moving faster than 2 m/s has someone on their feet well inside its body | no, listed as a warning |
+
+`carThroughPerson` is a warning because cars don't stop for people yet (ambient traffic drives
+through walkers). The count tells you whether a change made it better or worse. When that is fixed,
+take it out of `CHAOS_WARNINGS` in `packages/sim/src/chaos.ts` so it fails.
+
+How long it takes in the cloud (measured Dec 8, 2026): `--runs 5 --shifts 2` is about 10 minutes
+for 247 runs. For a quick look at one call, `npm run chaos -- --only traffic-stop --runs 5` takes
+seconds. The big run (`--runs 200`) is for Eric's Mac.
+
+To add a rule, add a case to `sanity()` in `packages/sim/src/chaos.ts` and a line to its unit test.

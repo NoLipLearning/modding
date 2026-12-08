@@ -101,6 +101,20 @@ and the result. If you cannot run e2e, say so plainly.
 - Don't change these rules or delete other people's work to make your change fit.
 - In the PR description: what you changed, why, how you tested it, and anything unfinished.
 
+## Proof (every PR)
+
+Saying "fixed" is not proof. Put the evidence in the PR, where a reviewer who did not write the code
+can read it. Tools and how to read them: `docs/testing.md`.
+
+- **A bug fix starts with a check that fails on the bug.** Write the test (or the chaos bot rule)
+  first, show it failing, then fix it and show it passing. Paste both results.
+- **A change to sound** attaches the voice summary for one call (`__ci.sound.summary()`): how many
+  lines had a real recording and which fell back to the murmur.
+- **A change to how something looks** attaches before and after pictures taken the same way on the
+  same machine.
+- **Something that happens many times in a shift** (shots, tases, arrivals) is tested many times,
+  not once. Most leaks and slowdowns only show on the thirtieth repeat.
+
 ## Plan check (every PR)
 
 If the task came with a plan, copy every plan item into the PR as a checklist and tick each one only
