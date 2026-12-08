@@ -68,6 +68,8 @@ export function carveGrid(
           const q = rnd(n * 0.37 + sd * 1e-5);
           const red = q < 0.55 ? Slot.flesh : q < 0.85 ? Slot.fleshB : Slot.fleshDark;
           if (!layers) g.slot[n] = red;
+          // Painted wounds: a near-black middle, so it reads as a hole from across the street.
+          else if (proTune().flat && holeStyle() === 'pro' && e < radius * 0.55) g.slot[n] = Slot.fleshDark;
           else {
             const deep = -layers.d0[n]!;
             const was = layers.slot0[n]!;
@@ -151,6 +153,13 @@ export function soakColors(
       if (holeStyle() === 'pro' && dy < 0) dy /= 1 + 1.8 * age;
       const e = Math.hypot(position[i * 3]! - s.x, dy, position[i * 3 + 2]! - s.z);
       w = Math.max(w, 1 - e / reach);
+      // A thin trickle that creeps down from the wound.
+      if (holeStyle() === 'pro' && proTune().flat) {
+        const down = s.y - position[i * 3 + 1]!;
+        const off = Math.abs(position[i * 3]! - s.x + Math.sin(down * 60) * 0.004);
+        if (down > 0 && down < 0.3 * age && off < 0.011 && Math.abs(position[i * 3 + 2]! - s.z) < 0.09)
+          w = Math.max(w, 0.9);
+      }
     }
     if (w <= 0) continue;
     const k = Math.min(0.85, w * 1.5);
