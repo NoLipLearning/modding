@@ -54,6 +54,15 @@ const press = (w: World, who = 0) => {
   tick(w, {}, 1, who);
 };
 
+/** A point in the car's own frame: x to its right, z ahead. */
+function carLocal(car: { pos: { x: number; z: number }; yaw: number }, p: { x: number; z: number }) {
+  const dx = p.x - car.pos.x;
+  const dz = p.z - car.pos.z;
+  const s = Math.sin(car.yaw);
+  const c = Math.cos(car.yaw);
+  return { x: dx * c - dz * s, z: dx * s + dz * c };
+}
+
 describe('patrol car', () => {
   test('a shift starts with the unit car parked by the start point', () => {
     const w = createShift(hood, { seed: 1, incidents: cat.incidents }).patrol;
@@ -181,17 +190,21 @@ describe('patrol car', () => {
     expect(newCar('x', { x: 0, y: 0, z: 0 }).seats).toEqual([-1, -1]);
   });
 
-  test('a car you drive stops against a person on foot, and can still back away', () => {
+  test('a car you drive never goes through a person on foot, and can still back away', () => {
     const w = patrol();
     press(w);
     const car = w.cars[0]!;
     // Someone stands in the road five metres ahead.
     const ahead = carPoint(car, { x: 0, z: 8 });
     w.walkers = [{ pos: ahead, yaw: 0, walk: 'x', next: 0, speed: 0, phase: 0 }];
-    tick(w, { move: { x: 0, z: 1 } }, 150);
-    const front = carPoint(car, { x: 0, z: 2.4 });
-    expect(Math.hypot(front.x - ahead.x, front.z - ahead.z)).toBeGreaterThan(0.3);
-    expect(Math.hypot(car.pos.x - ahead.x, car.pos.z - ahead.z)).toBeLessThan(4.5);
+    // Since PR 224 a walker jumps clear of a car coming at them. Either way the car never drives
+    // through them: every tick they are outside its body (or it has stopped short of them).
+    const k = w.walkers[0]!;
+    for (let i = 0; i < 150; i++) {
+      tick(w, { move: { x: 0, z: 1 } }, 1);
+      const rel = carLocal(car, k.pos);
+      expect(Math.abs(rel.x) < 0.9 && Math.abs(rel.z) < 2.3, `tick ${i}: car through the walker`).toBe(false);
+    }
     const at = { ...car.pos };
     tick(w, { move: { x: 0, z: -1 } }, 60);
     expect(Math.hypot(car.pos.x - at.x, car.pos.z - at.z)).toBeGreaterThan(1);

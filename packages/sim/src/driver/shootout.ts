@@ -311,12 +311,15 @@ function mayAdvance(world: World, d: Driver): boolean {
 /** A shootout call opens hot: every suspect who means to fight already has his gun out. */
 export function startShootout(world: World): void {
   if (!world.incident.shootout || world.opts.rideAlong) return;
-  for (const d of [world.driver, ...world.extras]) {
-    if (d.intent !== 'fight') continue;
+  [world.driver, ...world.extras].forEach((d, i) => {
+    if (d.intent !== 'fight') return;
+    // The gun in his hand is the tell: no shot before TELL_S from here.
+    d.toldAt = world.t;
+    world.events.push({ t: world.t, type: 'reveal', item: 'gun', ...(i > 0 ? { si: i } : {}) });
     d.gunOut = true;
     d.state = 'armed';
     d.t = 0;
     d.exitAt = 0;
     d.beatDone = true;
-  }
+  });
 }
