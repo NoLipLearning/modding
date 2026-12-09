@@ -26,14 +26,18 @@ scene.add(ground);
 
 const officer: HumanColors = { skin: 0xd9a47c, top: 0x1d2b4f, bottom: 0x1a2440, hair: 0x3a2a1c, vest: true };
 const seeds = close ? [3, 9] : [1, 2, 3, 4, 9, 12];
-const looks: HumanColors[] = [...(close ? [] : [officer]), ...seeds.map((s) => rollLook(s, 'driver') as HumanColors)];
+const looks: HumanColors[] = [
+  ...(close ? [] : [officer]),
+  ...seeds.map((s) => rollLook(s, 'driver') as HumanColors),
+];
 const gap = close ? 0.9 : 1.0;
 const views = looks.map((c, i) => {
   const v = createHumanView(c, scene);
   v.root.position.x = (i - (looks.length - 1) / 2) * gap;
   v.root.rotation.y = (i - (looks.length - 1) / 2) * -0.12;
   v.applyPose(i % 3 === 1 ? POSES.agitated : POSES.idle);
-  if (q.get('mood')) v.setFace((['calm', 'nervous', 'drunk', 'hostile', 'calm', 'pain', 'out'] as const)[i % 7] as never);
+  if (q.get('mood'))
+    v.setFace((['calm', 'nervous', 'drunk', 'hostile', 'calm', 'pain', 'out'] as const)[i % 7] as never);
   return v;
 });
 if (wound)
