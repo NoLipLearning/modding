@@ -3,6 +3,7 @@ import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
 import type { Face } from '@ci/sim';
 import { Slot } from './sculpt/palette';
 import { toonGradient } from './style';
+import { bodyStyle } from './sculpt/body';
 
 /**
  * Faces by mood (character plan C9), drawn: each mood is one small flat picture (dot eyes, brows, a
@@ -45,11 +46,13 @@ const line = (g: Ctx, w: number, color = INK) => {
 };
 /** A dot eye with a glint. `open` below 1 squashes it. */
 function eye(g: Ctx, s: number, open = 1): void {
-  const ex = px(s * EYE_X);
-  const ey = py(EYE_Y);
+  // PREVIEW (chunky look): bigger eyes set wider and a touch uneven, the cheap kind of funny.
+  const k = bodyStyle.chunky ? 1.3 : 1;
+  const ex = px(s * (EYE_X + (bodyStyle.chunky ? 0.006 : 0)));
+  const ey = py(EYE_Y + (bodyStyle.chunky && s > 0 ? 0.004 : 0));
   g.fillStyle = INK;
   g.beginPath();
-  g.ellipse(ex, ey, 0.0135 * U, 0.019 * U * open, 0, 0, 7);
+  g.ellipse(ex, ey, 0.0135 * U * k, 0.019 * U * open * k, 0, 0, 7);
   g.fill();
   g.fillStyle = '#fff';
   g.beginPath();
@@ -89,7 +92,8 @@ function draw(g: Ctx, face: Face, skin: string, dark: boolean): void {
         eye(g, s);
         brow(g, s);
       }
-      mouth(g, 0.011);
+      if (bodyStyle.chunky) mouth(g, 0.02, 0.046, 0.006);
+      else mouth(g, 0.011);
       break;
     case 'nervous':
       for (const s of [1, -1]) {

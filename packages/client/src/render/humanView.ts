@@ -6,7 +6,7 @@ import { BODY_SCALE, type Joint, type JointName, type Skeleton, type Face } from
 import type { CharacterRig } from './character';
 import { addHumanDetail } from './humanDetail';
 import { createSculptBody } from './sculpt';
-import { variantFor } from './sculpt/body';
+import { bodyStyle, CHUNK, chunkyDrop, variantFor } from './sculpt/body';
 import { addWear, type Wear } from './outfitKit';
 import { createFaceKit } from './faceKit';
 import { holeStyle } from './goreStyle';
@@ -194,6 +194,38 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
 
   const bodyMeshes = meshes.slice();
   const face = createFaceKit(() => sculpt.faceHead(), c.skin);
+  if (bodyStyle.chunky) {
+    // PREVIEW: a big head and big mitts on a slightly shorter body. The head pivot carries the face,
+    // hair, hat and glasses, so they all grow together and a head wound still lands where it hit.
+    neck.scale.setScalar(1.7);
+    neck.position.y = 0.6 * CHUNK.spine![1] - 0.05; // the chin settles into the collar: no neck to speak of
+    for (const h of [L.hand, R.hand]) h.scale.setScalar(1.8);
+    // Short arms and legs: each joint moves up with the part above it.
+    for (const a of [L, R]) {
+      a.sh.position.y *= CHUNK.spine![1];
+      a.sh.position.x *= 1.16;
+      a.el.position.y *= CHUNK.shoulderL![1];
+      a.hand.position.y *= CHUNK.elbowL![1];
+    }
+    for (const l of [LL, RL]) {
+      l.hip.position.x *= 1.25;
+      l.knee.position.y *= CHUNK.hipL![1];
+    }
+    // Badges, pockets and belts ride the trunk: push them out with it.
+    const pivotSet = new Set<THREE.Object3D>(Object.values(pivots));
+    const sculpted = new Set<THREE.Object3D>(sculpt.meshes);
+    for (const [p, k] of [
+      [spine, CHUNK.spine![0]],
+      [hips, CHUNK.hips![0]],
+    ] as const)
+      for (const ch of p.children) {
+        if (pivotSet.has(ch) || sculpted.has(ch)) continue;
+        ch.position.x *= k;
+        ch.position.z *= k;
+        ch.scale.x *= k;
+        ch.scale.z *= k;
+      }
+  }
   bodyMeshes.push(...face.meshes);
   const gun = group(R.hand, 0, 0, 0);
   const tools = createMateTools(gun);
@@ -477,7 +509,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         }
       }
       const v = (i: number) => a[i] ?? 0;
-      hips.position.y = v(0);
+      hips.position.y = v(0) - chunkyDrop();
       hips.rotation.x = v(1);
       spine.rotation.set(v(2), v(3), 0);
       neck.rotation.set(v(4), v(5), 0);
