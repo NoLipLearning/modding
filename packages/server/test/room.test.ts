@@ -7,7 +7,6 @@ import {
   shiftWorld,
   type Shift,
   emptyInput,
-  hordeIncident,
   InputQueue,
   NET_VERSION,
   restore,
@@ -45,7 +44,6 @@ class Player {
     if (m.t === 'start' && m.snap) {
       const incident = content.catalog.incidents.find((i) => i.id === m.snap!.incidentId)!;
       this.world = restore(content.catalog.levels[m.snap.levelId]!, incident, m.snap);
-      if (this.world.opts.horde) this.world.incident = hordeIncident(incident);
       this.shift = null;
       this.you = m.you;
     }
