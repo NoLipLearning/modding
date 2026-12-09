@@ -1,3 +1,4 @@
+import { CHEST_Y } from './skeleton';
 import { dist2d, type CommandId, type Vec3 } from '@ci/shared';
 import { doorSegment } from './doors';
 import { canTakedown } from './interactions';
@@ -456,7 +457,7 @@ function driverShotRecently(world: World, s: number): boolean {
 function clearShot(world: World, o: Officer): boolean {
   const eye = eyeOf(o);
   const d = world.driver.pos;
-  if (!lineOfSight(world, eye, { x: d.x, y: 1.2, z: d.z })) return false;
+  if (!lineOfSight(world, eye, { x: d.x, y: CHEST_Y, z: d.z })) return false;
   const people = [
     ...world.officers.filter((x) => x !== o && x.alive).map((x) => x.pos),
     ...world.civilians.filter((c) => c.state !== 'gone' && c.state !== 'down').map((c) => c.pos),
@@ -508,7 +509,7 @@ export function backupInput(world: World, o: Officer): PlayerInput {
     else moveTo(world, o, brain, input, fallen.pos, REVIVE_REACH - 0.5);
     return input;
   }
-  const chest = { x: d.pos.x, y: d.state === 'prone' || d.state === 'down' ? 0.3 : 1.15, z: d.pos.z };
+  const chest = { x: d.pos.x, y: d.state === 'prone' || d.state === 'down' ? 0.3 : CHEST_Y, z: d.pos.z };
   const eye = eyeOf(o);
   input.yaw = yawTo(o.pos, d.pos);
   input.pitch = Math.atan2(chest.y - eye.y, Math.max(0.5, dist));

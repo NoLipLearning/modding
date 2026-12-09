@@ -1,3 +1,4 @@
+import { CHEST_Y } from './skeleton';
 import type { Incident, Level } from '@ci/shared';
 import { freshGun } from './longGuns';
 import { toRecording } from './recorder';
@@ -108,7 +109,7 @@ function rampage(w: World, input: ReturnType<typeof emptyInput>): ReturnType<typ
   return {
     ...input,
     yaw: Math.atan2(-dx, -dz),
-    pitch: Math.atan2(1.2 - eye.y, dist),
+    pitch: Math.atan2(CHEST_Y - eye.y, dist),
     weapon: 1,
     aim: true,
     command: undefined,

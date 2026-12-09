@@ -40,7 +40,8 @@ describe('fighting back up after a tase', () => {
         8,
       );
       expect([...seen]).toEqual(['struggling', 'rising', 'standing']);
-      expect(highest).toBeGreaterThan(0.35);
+      // On hands and knees the short-legged body's hips are about 0.34 m up.
+      expect(highest).toBeGreaterThan(0.25);
       expect(w.driver.ragdoll).toBeNull();
       expect(w.events.some((e) => e.type === 'getUp')).toBe(true);
       // The animated body takes over where the ragdoll left off (no visible jump).

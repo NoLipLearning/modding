@@ -28,6 +28,43 @@ export type PoseKey = (typeof POSE_KEYS)[number];
  */
 export const BODY_SCALE = 1.78 / 1.96;
 
+/**
+ * The chunky body (Dec 9): a big head on a barrel trunk with short thick arms and legs. Joint offsets
+ * in authored units; the client's rig reads the same table, so what is drawn is what gets hit.
+ */
+export const RIG = {
+  spineY: 0.08,
+  neckY: 0.47,
+  shoulderX: 0.3,
+  shoulderY: 0.486,
+  upperArm: 0.216,
+  foreArm: 0.209,
+  hipX: 0.125,
+  hipY: -0.05,
+  thigh: 0.234,
+  shin: 0.261,
+  footZ: 0.05,
+  /** Head centre above the neck joint. */
+  headY: 0.34,
+} as const;
+/** Height in metres of the middle of a standing person's chest, and of the head: where to aim and look. */
+export const CHEST_Y = 0.82;
+export const HEAD_Y = 1.3;
+/** Hip height standing, in the units poses are written in (the long-legged rig the poses were posed on). */
+const POSED_STAND = 0.97;
+const POSED_LYING = 0.2;
+const STAND = 0.544;
+const LYING = 0.26;
+/**
+ * Poses were written for long legs. This maps a pose's hip height onto the short-legged body:
+ * lying poses rest a little higher (the trunk is thicker), everything above scales to the new legs.
+ */
+export function hipHeight(posed: number): number {
+  return posed <= POSED_LYING
+    ? (posed * LYING) / POSED_LYING
+    : LYING + ((posed - POSED_LYING) * (STAND - LYING)) / (POSED_STAND - POSED_LYING);
+}
+
 const BASE: Record<PoseKey, number> = {
   hipsY: 0.97,
   hipsRX: 0,
@@ -51,18 +88,19 @@ const pose = (o: Partial<Record<PoseKey, number>>): number[] => POSE_KEYS.map((k
 export const POSES = {
   idle: pose({}),
   agitated: pose({ shLx: -0.35, shLz: 0.35, elL: -1.1, shRx: -0.4, shRz: -0.35, elR: -1.0, spineX: 0.05 }),
+  // Short legs stick out in front of the seat and the arms tuck in, so nothing pokes through a car door.
   sit: pose({
-    hipsY: 0.6,
+    hipsY: 0.68,
     shLx: -0.95,
-    shLz: 0.05,
+    shLz: -0.8,
     elL: -0.55,
     shRx: -0.95,
-    shRz: -0.05,
+    shRz: 0.8,
     elR: -0.55,
     hipLx: -1.45,
-    kneeL: 1.35,
+    kneeL: 0.1,
     hipRx: -1.45,
-    kneeR: 1.35,
+    kneeR: 0.1,
   }),
   slump: pose({
     hipsY: 0.6,
@@ -364,21 +402,21 @@ function child(parent: Joint, offset: Vec3, local: Mat3): Joint {
 export function forwardKinematics(pose: readonly number[], rootPos: Vec3, rootYaw: number): Skeleton {
   const a = (i: number): number => pose[i] ?? 0;
   const root: Joint = { p: { ...rootPos }, R: ry(rootYaw) };
-  const hips = child(root, { x: 0, y: a(0), z: 0 }, rx(a(1)));
-  const spine = child(hips, { x: 0, y: 0.08, z: 0 }, mul(rx(a(2)), ry(a(3))));
-  const neck = child(spine, { x: 0, y: 0.6, z: 0 }, mul(rx(a(4)), ry(a(5))));
-  const shoulderL = child(spine, { x: 0.26, y: 0.54, z: 0 }, mul(rx(a(6)), rz(a(7))));
-  const elbowL = child(shoulderL, { x: 0, y: -0.3, z: 0 }, rx(a(8)));
-  const handL = child(elbowL, { x: 0, y: -0.29, z: 0 }, I);
-  const shoulderR = child(spine, { x: -0.26, y: 0.54, z: 0 }, mul(rx(a(9)), rz(a(10))));
-  const elbowR = child(shoulderR, { x: 0, y: -0.3, z: 0 }, rx(a(11)));
-  const handR = child(elbowR, { x: 0, y: -0.29, z: 0 }, I);
-  const hipL = child(hips, { x: 0.1, y: -0.05, z: 0 }, rx(a(12)));
-  const kneeL = child(hipL, { x: 0, y: -0.45, z: 0 }, rx(a(13)));
-  const footL = child(kneeL, { x: 0, y: -0.45, z: 0.05 }, I);
-  const hipR = child(hips, { x: -0.1, y: -0.05, z: 0 }, rx(a(14)));
-  const kneeR = child(hipR, { x: 0, y: -0.45, z: 0 }, rx(a(15)));
-  const footR = child(kneeR, { x: 0, y: -0.45, z: 0.05 }, I);
+  const hips = child(root, { x: 0, y: hipHeight(a(0)), z: 0 }, rx(a(1)));
+  const spine = child(hips, { x: 0, y: RIG.spineY, z: 0 }, mul(rx(a(2)), ry(a(3))));
+  const neck = child(spine, { x: 0, y: RIG.neckY, z: 0 }, mul(rx(a(4)), ry(a(5))));
+  const shoulderL = child(spine, { x: RIG.shoulderX, y: RIG.shoulderY, z: 0 }, mul(rx(a(6)), rz(a(7))));
+  const elbowL = child(shoulderL, { x: 0, y: -RIG.upperArm, z: 0 }, rx(a(8)));
+  const handL = child(elbowL, { x: 0, y: -RIG.foreArm, z: 0 }, I);
+  const shoulderR = child(spine, { x: -RIG.shoulderX, y: RIG.shoulderY, z: 0 }, mul(rx(a(9)), rz(a(10))));
+  const elbowR = child(shoulderR, { x: 0, y: -RIG.upperArm, z: 0 }, rx(a(11)));
+  const handR = child(elbowR, { x: 0, y: -RIG.foreArm, z: 0 }, I);
+  const hipL = child(hips, { x: RIG.hipX, y: RIG.hipY, z: 0 }, rx(a(12)));
+  const kneeL = child(hipL, { x: 0, y: -RIG.thigh, z: 0 }, rx(a(13)));
+  const footL = child(kneeL, { x: 0, y: -RIG.shin, z: RIG.footZ }, I);
+  const hipR = child(hips, { x: -RIG.hipX, y: RIG.hipY, z: 0 }, rx(a(14)));
+  const kneeR = child(hipR, { x: 0, y: -RIG.thigh, z: 0 }, rx(a(15)));
+  const footR = child(kneeR, { x: 0, y: -RIG.shin, z: RIG.footZ }, I);
   return {
     root,
     hips,
@@ -408,17 +446,18 @@ export type HitVolume = { zone: Zone; part: number; pivot: JointName; a: Vec3; b
  * 7 thigh L, 8 shin L, 9 thigh R, 10 shin R.
  */
 export const HIT_PARTS: readonly Omit<HitVolume, 'part'>[] = [
-  { zone: 'head', pivot: 'neck', a: { x: 0, y: 0.14, z: 0.01 }, b: { x: 0, y: 0.225, z: 0.01 }, r: 0.135 },
-  { zone: 'torso', pivot: 'spine', a: { x: 0, y: 0.12, z: 0 }, b: { x: 0, y: 0.48, z: 0 }, r: 0.2 },
-  { zone: 'torso', pivot: 'hips', a: { x: 0, y: -0.04, z: 0 }, b: { x: 0, y: 0.06, z: 0 }, r: 0.17 },
-  { zone: 'arm', pivot: 'shoulderL', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.3, z: 0 }, r: 0.075 },
-  { zone: 'arm', pivot: 'elbowL', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.33, z: 0 }, r: 0.065 },
-  { zone: 'arm', pivot: 'shoulderR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.3, z: 0 }, r: 0.075 },
-  { zone: 'arm', pivot: 'elbowR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.33, z: 0 }, r: 0.065 },
-  { zone: 'leg', pivot: 'hipL', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.45, z: 0 }, r: 0.095 },
-  { zone: 'leg', pivot: 'kneeL', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.47, z: 0.03 }, r: 0.08 },
-  { zone: 'leg', pivot: 'hipR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.45, z: 0 }, r: 0.095 },
-  { zone: 'leg', pivot: 'kneeR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.47, z: 0.03 }, r: 0.08 },
+  // The head is drawn twice the size; its zone is a little smaller than it looks, so a head shot is earned.
+  { zone: 'head', pivot: 'neck', a: { x: 0, y: 0.27, z: 0.02 }, b: { x: 0, y: 0.42, z: 0.02 }, r: 0.22 },
+  { zone: 'torso', pivot: 'spine', a: { x: 0, y: 0.12, z: 0 }, b: { x: 0, y: 0.4, z: 0 }, r: 0.26 },
+  { zone: 'torso', pivot: 'hips', a: { x: 0, y: -0.04, z: 0 }, b: { x: 0, y: 0.06, z: 0 }, r: 0.25 },
+  { zone: 'arm', pivot: 'shoulderL', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.216, z: 0 }, r: 0.11 },
+  { zone: 'arm', pivot: 'elbowL', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.25, z: 0 }, r: 0.1 },
+  { zone: 'arm', pivot: 'shoulderR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.216, z: 0 }, r: 0.11 },
+  { zone: 'arm', pivot: 'elbowR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.25, z: 0 }, r: 0.1 },
+  { zone: 'leg', pivot: 'hipL', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.234, z: 0 }, r: 0.14 },
+  { zone: 'leg', pivot: 'kneeL', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.2, z: 0.03 }, r: 0.14 },
+  { zone: 'leg', pivot: 'hipR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.234, z: 0 }, r: 0.14 },
+  { zone: 'leg', pivot: 'kneeR', a: { x: 0, y: 0, z: 0 }, b: { x: 0, y: -0.2, z: 0.03 }, r: 0.14 },
 ];
 
 /** World-space capsules for a posed skeleton. */

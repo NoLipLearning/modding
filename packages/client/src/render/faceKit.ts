@@ -3,7 +3,6 @@ import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
 import type { Face } from '@ci/sim';
 import { Slot } from './sculpt/palette';
 import { toonGradient } from './style';
-import { bodyStyle } from './sculpt/body';
 
 /**
  * Faces by mood (character plan C9), drawn: each mood is one small flat picture (dot eyes, brows, a
@@ -46,10 +45,10 @@ const line = (g: Ctx, w: number, color = INK) => {
 };
 /** A dot eye with a glint. `open` below 1 squashes it. */
 function eye(g: Ctx, s: number, open = 1, size = 1): void {
-  // PREVIEW (chunky look): bigger eyes set wider and a touch uneven, the cheap kind of funny.
-  const k = (bodyStyle.chunky ? 1.3 : 1) * size;
-  const ex = px(s * (EYE_X + (bodyStyle.chunky ? 0.006 : 0)));
-  const ey = py(EYE_Y + (bodyStyle.chunky && s > 0 ? 0.004 : 0));
+  // Bigger eyes set wider and a touch uneven, the cheap kind of funny.
+  const k = 1.3 * size;
+  const ex = px(s * (EYE_X + 0.006));
+  const ey = py(EYE_Y + (s > 0 ? 0.004 : 0));
   g.fillStyle = INK;
   g.beginPath();
   g.ellipse(ex, ey, 0.0135 * U * k, 0.019 * U * open * k, 0, 0, 7);
@@ -78,7 +77,7 @@ function mouth(g: Ctx, curve: number, half = 0.032, slant = 0): void {
   g.stroke();
 }
 
-/** PREVIEW (chunky look): four dumb resting faces, one per person. */
+/** Four dumb resting faces, one per person. */
 function goofy(g: Ctx, quirk: number): void {
   const my = py(MOUTH_Y);
   if (quirk === 0) {
@@ -150,15 +149,7 @@ function draw(g: Ctx, face: Face, skin: string, dark: boolean, quirk = 0): void 
   }
   switch (face) {
     case 'calm':
-      if (bodyStyle.chunky) {
-        goofy(g, quirk);
-        break;
-      }
-      for (const s of [1, -1]) {
-        eye(g, s);
-        brow(g, s);
-      }
-      mouth(g, 0.011);
+      goofy(g, quirk);
       break;
     case 'nervous':
       for (const s of [1, -1]) {
@@ -278,7 +269,7 @@ const mats = new Map<string, THREE.MeshToonMaterial>();
 /** One material per picture, shared by everyone wearing that face (the drunk face is per skin colour). */
 function faceMaterial(face: Face, skin: number, quirk = 0): THREE.MeshToonMaterial {
   const dark = new THREE.Color(skin).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3;
-  const q = bodyStyle.chunky && face === 'calm' ? quirk : 0;
+  const q = face === 'calm' ? quirk : 0;
   const key = (face === 'drunk' ? `${face}|${skin}` : `${face}|${dark}`) + `|${q}`;
   let m = mats.get(key);
   if (m) return m;

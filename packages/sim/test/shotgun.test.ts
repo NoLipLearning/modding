@@ -60,7 +60,7 @@ describe('shotgun', () => {
     }
   });
 
-  test('at 25 metres no more than 2 pellets land, and they only wound', () => {
+  test('at 25 metres no more than 3 pellets land, and they only wound', () => {
     let total = 0;
     for (let seed = 1; seed <= 8; seed++) {
       const w = withShotgun(seed, 25);
@@ -69,8 +69,9 @@ describe('shotgun', () => {
       aimAndFire(w);
       const n = landed(pulls(w)[0]!);
       total += n;
-      expect(n, `seed ${seed}`).toBeLessThanOrEqual(2);
-      expect(w.driver.hp).toBeGreaterThan(hp - 2 * 48 * 0.25 - 1e-6);
+      // The barrel-bodied people are a wider target than the slim ones were: one more pellet can land.
+      expect(n, `seed ${seed}`).toBeLessThanOrEqual(3);
+      expect(w.driver.hp).toBeGreaterThan(hp - 3 * 48 * 0.25 - 1e-6);
     }
     // Not a guaranteed miss either: it peppers.
     expect(total).toBeGreaterThan(0);

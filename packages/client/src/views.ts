@@ -140,8 +140,13 @@ function placeSuspect(h: HumanView, d: Frame['driver'], f: Frame): void {
   if (d.ragdoll) h.applySkeleton(driverSkeletonFromFrame(d));
   else {
     h.root.position.set(d.pos.x, d.pos.y, d.pos.z);
-    h.root.rotation.set(0, d.yaw, 0);
+    // Seated with the legs out in front: only the head turns to the window, or the turn
+    // would swing the legs and arms out through the car door.
+    const seated = (d.pose[12] ?? 0) < -1.2 && (d.pose[14] ?? 0) < -1.2;
+    const rootYaw = seated ? d.yaw * 0.2 : d.yaw;
+    h.root.rotation.set(0, rootYaw, 0);
     h.applyLivePose(d.pose, { t: f.t, x: d.pos.x, z: d.pos.z, yaw: d.yaw, lookAt: f.officer.pos });
+    if (seated && h.pivots.neck) h.pivots.neck.rotation.y += d.yaw - rootYaw;
   }
   h.setLost(d.lost);
   h.update(f.t);

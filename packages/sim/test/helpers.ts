@@ -2,7 +2,15 @@ import { IncidentSchema, loadLevel } from '@ci/shared';
 import levelJson from '../../../content/levels/route9.json';
 import incidentJson from '../../../content/incidents/traffic-stop.json';
 import { expect } from 'vitest';
-import { createWorld, emptyInput, step, type PlayerInput, type World, type WorldOpts } from '../src/index';
+import {
+  CHEST_Y,
+  createWorld,
+  emptyInput,
+  step,
+  type PlayerInput,
+  type World,
+  type WorldOpts,
+} from '../src/index';
 
 export const level = loadLevel(levelJson);
 export const incident = IncidentSchema.parse(incidentJson);
@@ -24,7 +32,7 @@ export function aimAtDriver(world: World): { yaw: number; pitch: number } {
   const dx = d.pos.x - o.pos.x;
   const dz = d.pos.z - o.pos.z;
   const h = Math.hypot(dx, dz);
-  return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(1.25 - 1.38, h) };
+  return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(CHEST_Y - 1.38, h) };
 }
 
 /** Runs ticks until `pred` holds or `maxSeconds` pass. Returns whether it held. */

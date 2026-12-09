@@ -2,11 +2,11 @@ import { createMateTools, type MateTools } from './worldTools';
 import { buildItem } from './itemModels';
 import * as THREE from 'three';
 import type { Build, Hat, Outfit } from '@ci/shared';
-import { BODY_SCALE, type Joint, type JointName, type Skeleton, type Face } from '@ci/sim';
+import { BODY_SCALE, hipHeight, RIG, type Joint, type JointName, type Skeleton, type Face } from '@ci/sim';
 import type { CharacterRig } from './character';
 import { addHumanDetail } from './humanDetail';
 import { createSculptBody } from './sculpt';
-import { bodyStyle, CHUNK, chunkyDrop, variantFor } from './sculpt/body';
+import { CHUNK, variantFor } from './sculpt/body';
 import { addWear, type Wear } from './outfitKit';
 import { createFaceKit } from './faceKit';
 import { holeStyle } from './goreStyle';
@@ -129,7 +129,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   root.userData.person = true;
   parent.add(root);
   const hips = new THREE.Group();
-  hips.position.y = 0.97;
+  hips.position.y = hipHeight(0.97);
   root.add(hips);
   const meshes: THREE.Mesh[] = [];
   const group = (p: THREE.Object3D, x: number, y: number, z: number) => {
@@ -138,19 +138,22 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     p.add(g);
     return g;
   };
-  const spine = group(hips, 0, 0.08, 0);
-  const neck = group(spine, 0, 0.6, 0);
+  const spine = group(hips, 0, RIG.spineY, 0);
+  const neck = group(spine, 0, RIG.neckY, 0);
+  // Hats, glasses and hair details were made for the small head: they ride a group the head's size.
+  const headMount = group(neck, 0, 0, 0);
+  headMount.scale.setScalar(CHUNK.neck![0]);
   const arm = (side: number) => {
-    const sh = group(spine, side * 0.26, 0.54, 0);
-    const el = group(sh, 0, -0.3, 0);
-    const hand = group(el, 0, -0.29, 0);
+    const sh = group(spine, side * RIG.shoulderX, RIG.shoulderY, 0);
+    const el = group(sh, 0, -RIG.upperArm, 0);
+    const hand = group(el, 0, -RIG.foreArm, 0);
     return { sh, el, hand };
   };
   const L = arm(1);
   const R = arm(-1);
   const leg = (side: number) => {
-    const hip = group(hips, side * 0.1, -0.05, 0);
-    const knee = group(hip, 0, -0.45, 0);
+    const hip = group(hips, side * RIG.hipX, RIG.hipY, 0);
+    const knee = group(hip, 0, -RIG.thigh, 0);
     return { hip, knee };
   };
   const LL = leg(1);
@@ -176,7 +179,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const mounts = {
     hips,
     spine,
-    neck,
+    neck: headMount,
     hands: [L.hand, R.hand],
     shoulders: [L.sh, R.sh],
     knees: [LL.knee, RL.knee],
@@ -194,43 +197,29 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
 
   const bodyMeshes = meshes.slice();
   const face = createFaceKit(() => sculpt.faceHead(), c.skin, (c.top ^ c.hair ^ (c.bottom >> 3)) & 3);
-  if (bodyStyle.chunky) {
-    // PREVIEW: a big head and big mitts on a slightly shorter body. The head pivot carries the face,
-    // hair, hat and glasses, so they all grow together and a head wound still lands where it hit.
-    neck.scale.setScalar(2);
-    neck.position.y = 0.6 * CHUNK.spine![1] - 0.07; // the chin settles into the collar: no neck to speak of
-    for (const h of [L.hand, R.hand]) h.scale.setScalar(2.2);
-    // Short arms and legs: each joint moves up with the part above it.
-    for (const a of [L, R]) {
-      a.sh.position.y *= CHUNK.spine![1];
-      a.sh.position.x *= 1.16;
-      a.el.position.y *= CHUNK.shoulderL![1];
-      a.hand.position.y *= CHUNK.elbowL![1];
-    }
-    for (const l of [LL, RL]) {
-      l.hip.position.x *= 1.25;
-      l.knee.position.y *= CHUNK.hipL![1];
-    }
-    // Badges, pockets and belts ride the trunk: push them out with it.
-    const pivotSet = new Set<THREE.Object3D>(Object.values(pivots));
-    const sculpted = new Set<THREE.Object3D>(sculpt.meshes);
+  /** Badges, pockets and belts were placed on the slim trunk: push them out with the wide one. */
+  const fitTrunk = () => {
+    const skip = new Set<THREE.Object3D>([...Object.values(pivots), ...sculpt.meshes]);
     for (const [p, k] of [
-      [spine, CHUNK.spine![0]],
-      [hips, CHUNK.hips![0]],
+      [spine, CHUNK.spine!],
+      [hips, CHUNK.hips!],
     ] as const)
       for (const ch of p.children) {
-        if (pivotSet.has(ch) || sculpted.has(ch)) continue;
-        ch.position.x *= k;
-        ch.position.z *= k;
-        ch.scale.x *= k;
-        ch.scale.z *= k;
+        if (skip.has(ch) || ch.userData.fitted) continue;
+        ch.userData.fitted = true;
+        ch.position.set(ch.position.x * k[0], ch.position.y * k[1], ch.position.z * k[0]);
+        ch.scale.set(ch.scale.x * k[0], ch.scale.y * k[1], ch.scale.z * k[0]);
       }
-  }
+  };
+  fitTrunk();
   bodyMeshes.push(...face.meshes);
-  const gun = group(R.hand, 0, 0, 0);
+  // Held things sit in the middle of the big mitt, a size up so they are not lost in it.
+  const held = group(R.hand, 0, -0.1, 0.02);
+  held.scale.setScalar(1.4);
+  const gun = group(held, 0, 0, 0);
   const tools = createMateTools(gun);
   gun.visible = false;
-  const knife = group(R.hand, 0, 0, 0);
+  const knife = group(held, 0, 0, 0);
   // The chunky item models, turned to the fist: the knife points down out of the hand, the phone
   // stands upright with its screen toward the viewer.
   const knifeModel = buildItem('knife', false);
@@ -244,7 +233,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   knifeModel.position.set(0, -0.015, 0.03);
   knife.add(knifeModel);
   knife.visible = false;
-  const phone = group(R.hand, 0, 0, 0);
+  const phone = group(held, 0, 0, 0);
   const phoneModel = buildItem('phone', false);
   phoneModel.quaternion.setFromRotationMatrix(
     new THREE.Matrix4().makeBasis(
@@ -422,6 +411,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         for (const l of wear.loose) l.obj.removeFromParent();
         flying.length = 0;
         wear = addWear(colors, mounts);
+        fitTrunk();
         for (const m of wear.meshes) m.visible = shown;
         bodyMeshes.push(...wear.meshes);
         wearing = nextWear;
@@ -509,7 +499,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         }
       }
       const v = (i: number) => a[i] ?? 0;
-      hips.position.y = v(0) - chunkyDrop();
+      hips.position.y = hipHeight(v(0));
       hips.rotation.x = v(1);
       spine.rotation.set(v(2), v(3), 0);
       neck.rotation.set(v(4), v(5), 0);

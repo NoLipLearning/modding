@@ -1,5 +1,5 @@
 import type { Vec3 } from '@ci/shared';
-import { apply, BODY_SCALE, type Joint, type Mat3, type Skeleton } from '../skeleton';
+import { apply, BODY_SCALE, RIG, type Joint, type Mat3, type Skeleton } from '../skeleton';
 import { P, type Ragdoll } from './body';
 
 type V = Vec3;
@@ -63,7 +63,7 @@ export function ragdollSkeleton(src: Ragdoll | Float64Array | readonly number[])
       : orth(sub(neck, pelvis), hx, anyPerp(hx));
   const hips: Joint = { p: pelvis, R: frame(hx, hy) };
 
-  const spineP = add(pelvis, mul(hy, 0.08 * BODY_SCALE));
+  const spineP = add(pelvis, mul(hy, RIG.spineY * BODY_SCALE));
   const sx = norm(sub(shLp, shRp), hx);
   const sy = orth(sub(neck, spineP), sx, hy);
   const spine: Joint = { p: spineP, R: frame(sx, sy) };
@@ -78,7 +78,7 @@ export function ragdollSkeleton(src: Ragdoll | Float64Array | readonly number[])
   const hipR = child(hipRp, sub(hipRp, q(P.kneeR)), hx);
   const kneeR = child(q(P.kneeR), sub(q(P.kneeR), q(P.footR)), colX(hipR.R));
   const foot = (knee: Joint, i: number): Joint => ({
-    p: add(q(i), apply(knee.R, { x: 0, y: 0, z: 0.05 * BODY_SCALE })),
+    p: add(q(i), apply(knee.R, { x: 0, y: 0, z: RIG.footZ * BODY_SCALE })),
     R: knee.R,
   });
 

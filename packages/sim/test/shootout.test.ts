@@ -22,13 +22,13 @@ function officerInput(w: World) {
   const all = [w.driver, ...w.extras];
   const eye = eyeOf(o);
   const seen = all.find(
-    (d) => d.state === 'armed' && lineOfSight(w, eye, { x: d.pos.x, y: 1.2, z: d.pos.z }),
+    (d) => d.state === 'armed' && lineOfSight(w, eye, { x: d.pos.x, y: 0.82, z: d.pos.z }),
   );
   if (!seen) return { ...emptyInput(w), weapon: 1 as const, aim: true };
   const dx = seen.pos.x - eye.x;
   const dz = seen.pos.z - eye.z;
   const yaw = Math.atan2(-dx, -dz);
-  const pitch = Math.atan2(1.2 - eye.y, Math.hypot(dx, dz));
+  const pitch = Math.atan2(0.82 - eye.y, Math.hypot(dx, dz));
   const fire = Math.floor(w.t * 30) % 12 === 0;
   return { ...emptyInput(w), yaw, pitch, weapon: 1 as const, aim: true, fire, reload: o.ammo === 0 };
 }

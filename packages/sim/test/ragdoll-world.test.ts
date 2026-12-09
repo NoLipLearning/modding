@@ -296,7 +296,7 @@ describe('style changes feel, not outcomes', () => {
       aimAndFire(w);
     } else tase(w);
     runUntil(w, (x) => x.driver.state === 'prone' || x.driver.state === 'down', 8);
-    run(w, 1);
+    run(w, 2); // the wildest style throws the short body high: let it land before walking up
     w.officer.pos = { x: w.driver.pos.x + 1.2, y: 0, z: w.driver.pos.z };
     if (w.driver.state === 'prone') run(w, 1.8, { interact: true });
     step(w, { ...emptyInput(w), aid: true });
@@ -308,7 +308,7 @@ describe('style changes feel, not outcomes', () => {
   for (const kind of ['armed', 'phone', 'taser'] as const)
     test(kind, () => {
       const results = [STYLES.realistic, STYLES.floppy, STYLES.ridiculous].map((s) => scenario(kind, s));
-      expect(new Set(results).size).toBe(1);
+      expect(new Set(results).size, results.join(' ; ')).toBe(1);
     });
 });
 

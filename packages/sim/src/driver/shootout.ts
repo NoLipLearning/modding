@@ -2,7 +2,7 @@ import { dist2d, levelGeometry, type Level, type Vec3 } from '@ci/shared';
 import { solidTops } from '../jump';
 import { eyeOf } from '../player';
 import { lineOfSight } from '../raycast';
-import { POSES } from '../skeleton';
+import { CHEST_Y, POSES } from '../skeleton';
 type Pose = number[];
 import { DT, type Driver, type World } from '../types';
 import { chase, driverSay, dropGun, setState } from './actions';
@@ -81,7 +81,7 @@ export function coverPoints(level: Level): Vec3[] {
   return out;
 }
 
-const chest = (p: Vec3): Vec3 => ({ x: p.x, y: 1.25, z: p.z });
+const chest = (p: Vec3): Vec3 => ({ x: p.x, y: CHEST_Y, z: p.z });
 
 /** True when a spot is hidden from the officer. */
 function hidden(world: World, p: Vec3): boolean {

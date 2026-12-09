@@ -10,6 +10,7 @@ import { createLensDrops } from './lensDrops';
 import { createAidScene, type AidSpot } from './aidScene';
 import { hash32 } from './sculpt/sdf';
 import { HEAD_EYE_Y } from './sculpt/anatomy';
+import { CHUNK } from './sculpt/body';
 import { goreStyle, holeStyle, proTune } from './goreStyle';
 
 export type Gore = {
@@ -56,12 +57,15 @@ function exitPoint(
  * `p` is in the neck pivot's space, `dir` the shot's heading there.
  */
 function spareEyes(p: THREE.Vector3, dir: THREE.Vector3, seed: number): void {
-  const ey = p.y - HEAD_EYE_Y;
-  const front = p.z > 0.04 && dir.z < 0.3;
-  if (!front || Math.abs(ey) > 0.052 || Math.abs(p.x) < 0.012 || Math.abs(p.x) > 0.09) return;
+  // The numbers below are for the head as sculpted; it is drawn `k` times that size.
+  const k = CHUNK.neck![0];
+  const ey = p.y / k - HEAD_EYE_Y;
+  const x = p.x / k;
+  const front = p.z / k > 0.04 && dir.z < 0.3;
+  if (!front || Math.abs(ey) > 0.052 || Math.abs(x) < 0.012 || Math.abs(x) > 0.09) return;
   // Mostly toward the temple and cheekbone so the eyes stay whole.
-  p.y = HEAD_EYE_Y + (ey >= 0 ? 0.075 : -0.075);
-  p.x += Math.sign(p.x || 1) * 0.015 * ((seed & 3) / 3);
+  p.y = (HEAD_EYE_Y + (ey >= 0 ? 0.075 : -0.075)) * k;
+  p.x += Math.sign(p.x || 1) * 0.015 * k * ((seed & 3) / 3);
 }
 
 export function createGore(

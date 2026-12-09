@@ -187,24 +187,20 @@ const LONG_SLEEVES = new Set(['hoodie', 'suit', 'cardigan', 'robe', 'jogger']);
 const BELLY: Record<Build, 0 | 1 | 2> = { slim: 0, average: 1, heavy: 2, stocky: 1 };
 export const BUILD_WIDTH: Record<Build, number> = { slim: 0.9, average: 1, heavy: 1.06, stocky: 1.12 };
 /**
- * PREVIEW (not in the game yet): the chunky body. Thicker trunk and limbs on the same skeleton; the
- * big head and hands are scaled on their pivots in `humanView.ts`. Each factor widens x and z alike,
- * which is what `carve` and `probe` already undo for a widened part, so wounds land where they hit.
+ * The chunky body: how much wider (x and z) and how much shorter or taller (y) each sculpted part is
+ * drawn on the short-limbed skeleton (`RIG` in @ci/sim). The head and hands grow whole. `carve` and
+ * `probe` undo these, so a wound lands where the round hit.
  */
-export const bodyStyle = {
-  chunky: typeof location !== 'undefined' && new URLSearchParams(location.search).get('chunky') === '1',
-};
-/** How far the hips sit lower on the chunky body's short legs (rig units). */
-export const chunkyDrop = (): number =>
-  bodyStyle.chunky ? 0.45 * (1 - CHUNK.hipL![1]) + 0.501 * (1 - CHUNK.kneeL![1]) : 0;
-/** How much wider (x and z) and how much shorter (y) each part is drawn. */
 export const CHUNK: Partial<Record<SegmentName, readonly [number, number]>> = {
+  neck: [2, 2],
   spine: [1.36, 0.9],
   hips: [1.5, 1],
   shoulderL: [1.5, 0.72],
   shoulderR: [1.5, 0.72],
   elbowL: [1.6, 0.72],
   elbowR: [1.6, 0.72],
+  handL: [2.2, 2.2],
+  handR: [2.2, 2.2],
   hipL: [1.5, 0.52],
   hipR: [1.5, 0.52],
   kneeL: [1.85, 0.58],
@@ -273,7 +269,7 @@ export function createSculptBody(
     base.setAttribute('color', baseColor);
     base.boundingSphere = built.sphere.clone();
     const mesh = new THREE.Mesh(base, sharedMaterial());
-    const chunk = bodyStyle.chunky ? CHUNK[seg.name] : undefined;
+    const chunk = CHUNK[seg.name];
     const wide = (WIDENED.has(seg.name) ? width : 1) * (chunk?.[0] ?? 1);
     mesh.scale.set(wide, chunk?.[1] ?? 1, wide);
     mesh.castShadow = true;
@@ -379,7 +375,7 @@ export function createSculptBody(
       if (!p.soaks.some((k) => Math.hypot(k.x - local.x, k.y - local.y, k.z - local.z) < 0.05))
         p.soaks.push({ x: local.x, y: local.y, z: local.z, t0: clock });
       const t0 = performance.now();
-      carveGrid(p.grid, local.x, local.y, local.z, radius / BODY_SCALE, seed, {
+      carveGrid(p.grid, local.x, local.y, local.z, radius / BODY_SCALE / sx, seed, {
         d0: p.built.grid.d,
         slot0: p.built.grid.slot,
         bone: p.seg.bone,
