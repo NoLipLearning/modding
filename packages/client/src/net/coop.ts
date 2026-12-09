@@ -1,4 +1,5 @@
 import {
+  hordeIncident,
   applyShiftTick,
   applyTick,
   restoreShift,
@@ -102,7 +103,10 @@ function worldFrom(snap: Snapshot): World {
   const incident = CATALOG.incidents.find((i) => i.id === snap.incidentId);
   const level = CATALOG.levels[snap.levelId];
   if (!incident || !level) throw new Error(`this build has no ${snap.incidentId} on ${snap.levelId}`);
-  return restore(level, incident, snap);
+  const w = restore(level, incident, snap);
+  // Plan 13: the horde's bystanders are the rioter pool, not the bar's regulars.
+  if (w.opts.horde) w.incident = hordeIncident(incident);
+  return w;
 }
 
 function shiftFrom(snap: ShiftSnapshot): Shift {

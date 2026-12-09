@@ -348,7 +348,11 @@ export function createApp(screen: HTMLCanvasElement) {
   fillCredits(document.getElementById('creditsBody'));
   // Plan 13: "Mandatory Overtime". Five clicks on the title's badge within 3 s, or the dev menu.
   const hordeHud = createHordeHud(() => graphicsMemory());
-  const startHordeRun = () => start({ horde: true, driverMode: 'comply' });
+  // Hosting a co-op room still in the lobby: the whole room goes into the arena together.
+  const startHordeRun = () =>
+    coop.isHost && coop.status === 'lobby'
+      ? coop.start({ ...coopPick(), horde: true, driverMode: 'comply' })
+      : start({ horde: true, driverMode: 'comply' });
   {
     const badge = document.querySelector<HTMLElement>('section.home .eyebrow');
     let clicks: number[] = [];

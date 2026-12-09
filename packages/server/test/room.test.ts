@@ -7,6 +7,7 @@ import {
   shiftWorld,
   type Shift,
   emptyInput,
+  hordeIncident,
   InputQueue,
   NET_VERSION,
   restore,
@@ -44,6 +45,7 @@ class Player {
     if (m.t === 'start' && m.snap) {
       const incident = content.catalog.incidents.find((i) => i.id === m.snap!.incidentId)!;
       this.world = restore(content.catalog.levels[m.snap.levelId]!, incident, m.snap);
+      if (this.world.opts.horde) this.world.incident = hordeIncident(incident);
       this.shift = null;
       this.you = m.you;
     }
@@ -166,6 +168,26 @@ describe('co-op server: rooms', () => {
     }
     expect(server.events.find((e) => e.type === 'cmd')?.oi).toBe(1);
     expect(players[0]!.inbox.filter((m) => m.t === 'tick' && m.hash).length).toBe(8);
+  });
+
+  test('co-op horde: the host starts Mandatory Overtime and both players stay in sync', () => {
+    const { lobby, players } = room(2);
+    players[0]!.send({ t: 'start', mission: { ...mission, horde: true, driverMode: 'comply' } });
+    const server = lobby.rooms.get(players[0]!.code)!.world!;
+    expect(server.horde).toBeTruthy();
+    expect(server.officers.length).toBe(2);
+    for (let k = 0; k < 30 * 12; k++) {
+      players.forEach((p) => {
+        const w = p.world!;
+        p.send({ t: 'input', input: toWire({ ...emptyInput(w, p.you), yaw: k * 0.01 }) });
+      });
+      lobby.tickAll();
+    }
+    expect(server.horde!.wave).toBeGreaterThan(0);
+    for (const p of players) {
+      expect(stateHash(p.world!)).toBe(stateHash(server));
+      expect(p.mismatches).toBe(0);
+    }
   });
 
   test('a player who joins mid-call gets the world as it is and their own officer', () => {

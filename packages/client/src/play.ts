@@ -329,9 +329,9 @@ export function createPlay(d: PlayDeps) {
       m.position.set(p.pos.x, lift, p.pos.z);
       m.rotation.set(p.kind === 'cue' ? Math.PI / 2 : 0, Number(p.id.slice(1)) * 1.3, 0);
     }
-    const h = w.horde;
-    const held = h?.carry ? props.find((p) => p.id === h.carry!.id) : undefined;
-    heldProp.visible = !!held && w.officer.weapon === 0;
+    const own = w.officers[net ? net.me : 0] ?? w.officer;
+    const held = own.carry ? props.find((p) => p.id === own.carry!.id) : undefined;
+    heldProp.visible = !!held && own.weapon === 0;
     if (!held) return;
     if (heldKind !== held.kind) {
       heldProp.clear();

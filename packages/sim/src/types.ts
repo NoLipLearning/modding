@@ -207,6 +207,8 @@ export type Officer = {
   fist?: OfficerFists;
   /** Plan 13 step 4: hop and climb (feet height is `pos.y`). */
   jump?: OfficerJump;
+  /** Plan 13 step 11: the horde prop in hand (co-op: each officer their own). */
+  carry?: { id: string; hits: number };
   /** Plan 13 step 9: lost the pistol in a grab (can't draw it again this call). */
   disarmed?: boolean;
   /** Shown to the other players and in the co-op review ("Unit 2"). Missing for a solo officer. */
