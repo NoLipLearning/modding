@@ -36,7 +36,7 @@ export function bindSaveTools(get: () => SaveData, set: (s: SaveData) => void): 
     const url = URL.createObjectURL(new Blob([exportSave(get())], { type: 'application/json' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = `critical-incident-save-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `paid-leave-pd-save-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     say('Save exported.');

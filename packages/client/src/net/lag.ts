@@ -89,7 +89,7 @@ export function lagReport(
   ctx: { room: string; players: number; when: Date; fps?: number },
 ): string {
   const lines = [
-    `Critical Incident co-op lag report, ${ctx.when.toISOString()}`,
+    `Paid Leave PD co-op lag report, ${ctx.when.toISOString()}`,
     `Room ${ctx.room}, ${ctx.players} ${ctx.players === 1 ? 'player' : 'players'}`,
     `Verdict: ${s.grade.toUpperCase()}. ${s.verdict}`,
     `Ping: ${s.ping.avg} ms average (last ${s.ping.last}, best ${s.ping.min}, worst ${s.ping.max}), jitter ${s.ping.jitter} ms, ${s.ping.samples} samples`,

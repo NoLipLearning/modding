@@ -56,7 +56,7 @@ Low preset should hold a steady picture there.
 
 ## 5. Clips and files
 
-- [ ] Saving a clip puts a .webm in Videos/Critical Incident and opens the folder.
+- [ ] Saving a clip puts a .webm in Videos/Paid Leave PD and opens the folder.
 - [ ] The save file is in the app's data folder with up to 5 backups (Settings, Save tools).
 - [ ] The bug button sends a report that shows up as a GitHub issue with the app's log.
 - [ ] A call file dropped in the calls folder appears under community calls and plays.

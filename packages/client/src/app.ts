@@ -1088,7 +1088,7 @@ export function createApp(screen: HTMLCanvasElement) {
           { signal: ctl.signal, onProgress: (p) => clipPanel.progress(p, cancel), format },
         );
       clipReady = { key, res };
-      const name = `critical-incident-${rec.incidentId}-${format === 'vertical' ? 'vertical' : 'clip'}.${res.ext}`;
+      const name = `paid-leave-pd-${rec.incidentId}-${format === 'vertical' ? 'vertical' : 'clip'}.${res.ext}`;
       const ok = downloadBlob(res.blob, name);
       const mb = (res.blob.size / 1e6).toFixed(1);
       clipPanel.done(
@@ -1111,7 +1111,7 @@ export function createApp(screen: HTMLCanvasElement) {
       const still = async () => {
         try {
           const png = await video.makeStill((start + end) / 2, format);
-          const pic = `critical-incident-${rec.incidentId}.png`;
+          const pic = `paid-leave-pd-${rec.incidentId}.png`;
           const ok = downloadBlob(png, pic);
           clipPanel.done(
             ok
@@ -1189,7 +1189,7 @@ export function createApp(screen: HTMLCanvasElement) {
           startCam: play.coop?.me ?? 0,
         },
       );
-      const name = `critical-incident-shift-${format === 'vertical' ? 'vertical' : 'reel'}.${res.ext}`;
+      const name = `paid-leave-pd-shift-${format === 'vertical' ? 'vertical' : 'reel'}.${res.ext}`;
       const ok = downloadBlob(res.blob, name);
       const mb = (res.blob.size / 1e6).toFixed(1);
       clipPanel.done(

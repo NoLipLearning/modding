@@ -1,4 +1,4 @@
-# Critical Incident
+# Paid Leave PD
 
 A co-op police game seen entirely through a bodycam. Each call is based on a real, publicly
 released bodycam incident with everyone anonymized. After each call you get a narrated

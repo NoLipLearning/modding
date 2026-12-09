@@ -117,7 +117,7 @@ export function drawClipEnd(ctx: CanvasRenderingContext2D, c: ClipEndInfo, p: nu
   txt(ctx, c.outcome.toUpperCase(), W / 2 - 40, gy - 62, 28, '#f2f2f2', 'left', DISPLAY, '700');
   txt(ctx, `${c.score} / 100`, W / 2 - 40, gy - 24, 22, SEAL_GOLD, 'left', DISPLAY);
   drawSeal(ctx, 120, H - 70, 28);
-  txt(ctx, 'CRITICAL INCIDENT', 170, H - 58, 34, '#f2f2f2', 'left', DISPLAY, '700');
+  txt(ctx, 'PAID LEAVE PD', 170, H - 58, 34, '#f2f2f2', 'left', DISPLAY, '700');
   txt(ctx, 'A Paid Leave PD bodycam game', W - 60, H - 58, 16, 'rgba(255,255,255,.6)', 'right');
   if (c.faceBlur)
     txt(ctx, FACE_OBSCURED, W - 60, H - 36, 14, '#d8d8d8', 'right', '"Barlow",sans-serif', '500');
@@ -186,7 +186,7 @@ export function drawAwardsCard(
     y += 44;
   }
   drawSeal(ctx, 120, H - 70, 28);
-  txt(ctx, 'CRITICAL INCIDENT', 170, H - 58, 34, '#f2f2f2', 'left', DISPLAY, '700');
+  txt(ctx, 'PAID LEAVE PD', 170, H - 58, 34, '#f2f2f2', 'left', DISPLAY, '700');
   txt(ctx, 'A Paid Leave PD bodycam game', W - 60, H - 58, 16, 'rgba(255,255,255,.6)', 'right');
   if (c.faceBlur)
     txt(ctx, FACE_OBSCURED, W - 60, H - 36, 14, '#d8d8d8', 'right', '"Barlow",sans-serif', '500');

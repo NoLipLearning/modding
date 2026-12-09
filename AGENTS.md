@@ -6,8 +6,8 @@ explain your work in plain words in the pull request.
 
 ## The game
 
-**Critical Incident** is a co-op police game seen through a bodycam, played in the browser. You work
-shifts for the **Paid Leave PD** (a satirical department; it replaced the old "Harlow County PD"). Each
+**Paid Leave PD** (formerly "Critical Incident") is a co-op police game seen through a bodycam, played in the browser. You work
+shifts for the department of the same name (a satirical department; it replaced the old "Harlow County PD"). Each
 call plays out, then you get a narrated "critical incident video" rebuilt from what you actually did.
 
 Vision: kinda realistic but funny, easy to learn, and above all **replayable**. The finish line: a new

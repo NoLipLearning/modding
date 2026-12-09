@@ -2,7 +2,7 @@
   "name": "@ci/desktop",
   "private": true,
   "version": "0.1.0",
-  "description": "Critical Incident as a desktop app: the built web game in its own window (plan D2).",
+  "description": "Paid Leave PD as a desktop app: the built web game in its own window (plan D2).",
   "type": "module",
   "main": "src/main.js",
   "scripts": {

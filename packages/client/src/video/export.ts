@@ -31,7 +31,7 @@ export function createExporter(canvas: HTMLCanvasElement) {
         rec.onstop = () => {
           const a = document.createElement('a');
           a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
-          a.download = 'critical-incident-video.webm';
+          a.download = 'paid-leave-pd-video.webm';
           document.body.append(a);
           a.click();
           chunks = [];

@@ -1,5 +1,5 @@
 /**
- * Critical Incident as a desktop app (plan D2): the built web game in its own full-screen window,
+ * Paid Leave PD as a desktop app (plan D2): the built web game in its own full-screen window,
  * with no browser menus, a proper quit, and solo play offline. The web build is used unchanged;
  * it is served from a private `app://` address so its modules and workers load as on the web.
  *
@@ -62,7 +62,7 @@ function open() {
     fullscreen: !windowed,
     show: !smoke,
     backgroundColor: '#000000',
-    title: 'Critical Incident',
+    title: 'Paid Leave PD',
     ...(existsSync(ICON) ? { icon: ICON } : {}),
     autoHideMenuBar: true,
     webPreferences: {
@@ -91,7 +91,7 @@ function open() {
       if (/^https?:/.test(url)) void shell.openExternal(url);
     }
   });
-  // Clips and videos go straight to Videos/Critical Incident, other files to Downloads (plan D4).
+  // Clips and videos go straight to Videos/Paid Leave PD, other files to Downloads (plan D4).
   routeDownloads(
     win.webContents.session,
     () => ({ videos: app.getPath('videos'), downloads: app.getPath('downloads') }),
@@ -159,8 +159,8 @@ function runSmoke(win) {
           } else {
             console.log(`desktop smoke: hosting works, the page reached ws://${net.ip}:${net.port}/ws`);
           }
-          // A clip saved from the game lands in Videos/Critical Incident without a dialog (plan D4).
-          const clipDir = join(app.getPath('videos'), 'Critical Incident');
+          // A clip saved from the game lands in Videos/Paid Leave PD without a dialog (plan D4).
+          const clipDir = join(app.getPath('videos'), 'Paid Leave PD');
           const before = existsSync(clipDir) ? readdirSync(clipDir) : [];
           await win.webContents.executeJavaScript(`(() => {
             const a = document.createElement('a');
@@ -283,7 +283,7 @@ ipcMain.on('ci:logTail', (e) => {
 });
 ipcMain.on('ci:fullscreen', (e, on) => BrowserWindow.fromWebContents(e.sender)?.setFullScreen(!!on));
 
-app.setName('Critical Incident');
+app.setName('Paid Leave PD');
 Menu.setApplicationMenu(null);
 app.whenReady().then(() => {
   if (!existsSync(join(GAME, 'index.html'))) {
