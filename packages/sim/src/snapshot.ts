@@ -1,4 +1,5 @@
 import { siteLevel, type Incident, type Level } from '@ci/shared';
+import { hordeIncident } from './horde';
 import { createRng } from './rng';
 import type { World } from './types';
 
@@ -66,7 +67,8 @@ export function restore(level: Level, incident: Incident, snap: Snapshot): World
     officers,
     level: siteLevel(level, site),
     site,
-    incident,
+    // Plan 13: a horde run's bystanders are the rioter pool, not the call's own.
+    incident: rest.opts.horde ? hordeIncident(incident) : incident,
     rng,
     rngFx,
   };
