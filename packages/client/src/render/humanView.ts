@@ -193,13 +193,13 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   const flying: { obj: THREE.Object3D; v: THREE.Vector3; spin: THREE.Vector3; last: number }[] = [];
 
   const bodyMeshes = meshes.slice();
-  const face = createFaceKit(() => sculpt.faceHead(), c.skin);
+  const face = createFaceKit(() => sculpt.faceHead(), c.skin, (c.top ^ c.hair ^ (c.bottom >> 3)) & 3);
   if (bodyStyle.chunky) {
     // PREVIEW: a big head and big mitts on a slightly shorter body. The head pivot carries the face,
     // hair, hat and glasses, so they all grow together and a head wound still lands where it hit.
-    neck.scale.setScalar(1.7);
-    neck.position.y = 0.6 * CHUNK.spine![1] - 0.05; // the chin settles into the collar: no neck to speak of
-    for (const h of [L.hand, R.hand]) h.scale.setScalar(1.8);
+    neck.scale.setScalar(2);
+    neck.position.y = 0.6 * CHUNK.spine![1] - 0.07; // the chin settles into the collar: no neck to speak of
+    for (const h of [L.hand, R.hand]) h.scale.setScalar(2.2);
     // Short arms and legs: each joint moves up with the part above it.
     for (const a of [L, R]) {
       a.sh.position.y *= CHUNK.spine![1];

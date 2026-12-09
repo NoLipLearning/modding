@@ -195,19 +195,20 @@ export const bodyStyle = {
   chunky: typeof location !== 'undefined' && new URLSearchParams(location.search).get('chunky') === '1',
 };
 /** How far the hips sit lower on the chunky body's short legs (rig units). */
-export const chunkyDrop = (): number => (bodyStyle.chunky ? (0.45 + 0.501) * (1 - CHUNK.hipL![1]) : 0);
+export const chunkyDrop = (): number =>
+  bodyStyle.chunky ? 0.45 * (1 - CHUNK.hipL![1]) + 0.501 * (1 - CHUNK.kneeL![1]) : 0;
 /** How much wider (x and z) and how much shorter (y) each part is drawn. */
 export const CHUNK: Partial<Record<SegmentName, readonly [number, number]>> = {
-  spine: [1.3, 0.94],
-  hips: [1.36, 1],
-  shoulderL: [1.45, 0.8],
-  shoulderR: [1.45, 0.8],
-  elbowL: [1.5, 0.8],
-  elbowR: [1.5, 0.8],
-  hipL: [1.42, 0.66],
-  hipR: [1.42, 0.66],
-  kneeL: [1.5, 0.66],
-  kneeR: [1.5, 0.66],
+  spine: [1.36, 0.9],
+  hips: [1.5, 1],
+  shoulderL: [1.5, 0.72],
+  shoulderR: [1.5, 0.72],
+  elbowL: [1.6, 0.72],
+  elbowR: [1.6, 0.72],
+  hipL: [1.5, 0.52],
+  hipR: [1.5, 0.52],
+  kneeL: [1.85, 0.58],
+  kneeR: [1.85, 0.58],
 };
 /** The segments a build widens. */
 const WIDENED = new Set<SegmentName>(['spine', 'hips']);

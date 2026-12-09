@@ -25,7 +25,7 @@ ground.rotation.x = -Math.PI / 2;
 scene.add(ground);
 
 const officer: HumanColors = { skin: 0xd9a47c, top: 0x1d2b4f, bottom: 0x1a2440, hair: 0x3a2a1c, vest: true };
-const seeds = close ? [3, 9] : [1, 2, 3, 4, 9, 12];
+const seeds = close ? [3, 9, 12] : [1, 2, 3, 4, 9, 12];
 const looks: HumanColors[] = [
   ...(close ? [] : [officer]),
   ...seeds.map((s) => rollLook(s, 'driver') as HumanColors),
@@ -47,7 +47,7 @@ if (wound)
     if (i % 2 === 1) v.carve('hipL', { x: 0, y: -0.2, z: 0.08 }, 0.07, 51 + i);
     v.carve('shoulderR', { x: 0, y: -0.15, z: 0.05 }, 0.055, 71 + i);
   });
-const cam = new THREE.PerspectiveCamera(close ? 22 : 30, innerWidth / innerHeight, 0.1, 100);
+const cam = new THREE.PerspectiveCamera(close ? 26 : 30, innerWidth / innerHeight, 0.1, 100);
 cam.position.set(0, close ? 1.35 : 1.15, close ? 5 : 6.4);
 cam.lookAt(0, close ? 1.2 : 0.92, 0);
 let n = 0;
