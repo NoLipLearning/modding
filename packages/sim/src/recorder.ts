@@ -145,7 +145,7 @@ export function recordFrame(world: World): void {
           ems: {
             medics: world.ems.medics
               .filter((m) => !m.gone)
-              .map((m) => ({ pos: { ...m.pos }, yaw: m.yaw, pose: m.pose.slice() })),
+              .map((m) => ({ pos: { ...m.pos }, yaw: m.yaw, pose: m.pose.slice(), ...(m.down ? { down: true } : {}) })),
             gurney: world.ems.gurney.visible
               ? { pos: { ...world.ems.gurney.pos }, yaw: world.ems.gurney.yaw }
               : null,

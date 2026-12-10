@@ -548,7 +548,7 @@ export type Frame = {
   /** Extra suspects, same order as `world.extras` (missing when the call has none). */
   extras?: Frame['driver'][];
   /** The ambulance crew on scene and their gurney (missing until they arrive). */
-  ems?: { medics: { pos: Vec3; yaw: number; pose: number[] }[]; gurney: { pos: Vec3; yaw: number } | null };
+  ems?: { medics: { pos: Vec3; yaw: number; pose: number[]; down?: boolean }[]; gurney: { pos: Vec3; yaw: number } | null };
 };
 
 /** A drivable car (see `vehicle.ts`). Faces (sin yaw, cos yaw). */

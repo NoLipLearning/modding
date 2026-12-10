@@ -506,7 +506,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.root.position.set(m.pos.x, 0, m.pos.z);
         h.root.rotation.set(0, m.yaw, 0);
         // Arms forward (pushing the gurney, treating): keep them there while the legs walk.
-        const busy = Math.abs((m.pose[6] ?? 0) - (POSES.idle[6] ?? 0)) > 0.3;
+        const busy = !m.down && Math.abs((m.pose[6] ?? 0) - (POSES.idle[6] ?? 0)) > 0.3;
         h.applyLivePose(m.pose, { t: f.t, x: m.pos.x, z: m.pos.z, yaw: m.yaw, lookAt: null, armsHeld: busy });
         h.update(f.t);
       });
