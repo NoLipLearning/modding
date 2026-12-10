@@ -16,7 +16,7 @@ const KNIVES = ['a folding knife', 'a butterfly knife he "uses for fruit"', 'a b
 const DRUGS = [
   'a baggie of white powder ("it\'s baby formula")',
   'six pre-rolled joints in a sunglasses case',
-  'a pill bottle with someone else\'s name on it',
+  "a pill bottle with someone else's name on it",
   'a sandwich bag of mushrooms (not the pizza kind)',
 ];
 const CASH = ['$2,300 in small bills', 'a roll of twenties held with a hair tie', '$41 and a casino chip'];
@@ -38,7 +38,9 @@ export function rollFinds(world: World, gun: boolean): Find[] {
   const rng = createRng((world.seed ^ 0x5ea7c4) >>> 0);
   const wanted = WANTED.includes(recordOf(world));
   const mood = world.driver.temper?.start ?? 'calm';
-  const shady = (wanted ? 0.35 : 0) + (mood === 'hostile' ? 0.25 : mood === 'nervous' ? 0.2 : mood === 'drunk' ? 0.15 : 0);
+  const shady =
+    (wanted ? 0.35 : 0) +
+    (mood === 'hostile' ? 0.25 : mood === 'nervous' ? 0.2 : mood === 'drunk' ? 0.15 : 0);
   const out: Find[] = [];
   if (gun) out.push({ kind: 'gun', text: 'a loaded pistol in the waistband' });
   if (rng.next() < 0.08 + shady * 0.6) out.push({ kind: 'knife', text: rng.pick(KNIVES) });

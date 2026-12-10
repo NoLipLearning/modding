@@ -445,7 +445,7 @@ function medicSay(world: World, text: string): void {
 const MEDIC_SHOT = [
   "You shot my partner! I'm a paramedic! It says it on my back!",
   "Are you kidding me? We're the AMBULANCE!",
-  "Officer, I am filing a complaint, right after I stop the bleeding. Which is mine.",
+  'Officer, I am filing a complaint, right after I stop the bleeding. Which is mine.',
 ];
 
 /**
@@ -478,5 +478,6 @@ export function shootMedic(
     other.act = 'stand';
     medicSay(world, world.rng.pick(MEDIC_SHOT));
   }
-  if (by === 'officer') radio(world, `All units, ${MEDIC_NAME} reports a crew member shot. By police. Again.`);
+  if (by === 'officer')
+    radio(world, `All units, ${MEDIC_NAME} reports a crew member shot. By police. Again.`);
 }

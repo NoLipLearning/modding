@@ -4,7 +4,6 @@ import { IncidentSchema, loadLevel, type Intent } from '@ci/shared';
 import { createWorld, emptyInput, issueCommand, step, type World } from '../src/index';
 import { computeReview } from '../src/review';
 import { toRecording } from '../src/recorder';
-import { heard } from './helpers';
 import { raycast } from '../src/raycast';
 import { hitCivilian } from '../src/combat';
 

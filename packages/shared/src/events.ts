@@ -64,7 +64,10 @@ export type SimEvent =
   | E<'again', { mood: 'calm' | 'nervous' | 'drunk' | 'hostile' }>
   | E<'twist', { id: TwistId | 'panic' | 'anger' | 'gag'; text: string }>
   /** `finds`: everything the pat-down turned up, for the on-screen list (missing in older recordings). */
-  | E<'search', { found: 'gun' | null; finds?: { kind: 'gun' | 'knife' | 'drugs' | 'cash' | 'junk'; text: string }[] }>
+  | E<
+      'search',
+      { found: 'gun' | null; finds?: { kind: 'gun' | 'knife' | 'drugs' | 'cash' | 'junk'; text: string }[] }
+    >
   | E<'aggression', { reason: string }>
   /** `civ`: which civilian is talking when `who` is 'civilian'. */
   /** `tag`: how they sound, on a suspect's first few lines in a mood ("slurring"): plan W10. */

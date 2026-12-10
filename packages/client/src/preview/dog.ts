@@ -16,7 +16,10 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x6a7078, 1.5));
 const sun = new THREE.DirectionalLight(0xfff2dd, 2.4);
 sun.position.set(2.5, 5, 6);
 scene.add(sun);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshLambertMaterial({ color: 0x77808a }));
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(40, 40),
+  new THREE.MeshLambertMaterial({ color: 0x77808a }),
+);
 ground.rotation.x = -Math.PI / 2;
 scene.add(ground);
 
@@ -29,7 +32,13 @@ modes.forEach((m, i) => {
   d.update(m === 'walk' ? 0.12 : 1.0, m);
 });
 if (!close) {
-  const handler: HumanColors = { skin: 0x8d5a3b, top: 0x1d2b4f, bottom: 0x1a2440, hair: 0x1a1410, vest: true };
+  const handler: HumanColors = {
+    skin: 0x8d5a3b,
+    top: 0x1d2b4f,
+    bottom: 0x1a2440,
+    hair: 0x1a1410,
+    vest: true,
+  };
   const h = createHumanView(handler, scene);
   h.root.position.set(-2.9, 0, -0.3);
   h.root.rotation.y = 0.5;
