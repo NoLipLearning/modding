@@ -331,13 +331,16 @@ export type SimEvent =
   | E<'hordeCleared', { id: string }>
   /** A fighter started his swing or his aim (the tell). */
   | E<'hordeWindup', { id: string; weapon: 'fist' | 'knife' | 'pistol' }>
-  | E<'hordeShot', { id: string; hit: boolean }>;
+  | E<'hordeShot', { id: string; hit: boolean }>
+  /** The K9 unit on a traffic stop (sim/k9.ts): arrived, then its sniff alerted on the car or came up clear. */
+  | E<'k9', { result: 'arrived' | 'alert' | 'clear' }>;
 
 export type SimEventType = SimEvent['type'];
 
 /** Every event type, for checking scenario data (a type error here means the list is out of date). */
 export const SIM_EVENT_TYPES = [
   'radio',
+  'k9',
   'cmd',
   'twist',
   'search',

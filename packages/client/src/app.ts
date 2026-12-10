@@ -622,6 +622,7 @@ export function createApp(screen: HTMLCanvasElement) {
       equipment: EQUIPMENT,
       ...(o.horde ? { horde: true, bigJump: new URLSearchParams(location.search).has('bigjump') } : {}),
       ...(o.site ? { site: o.site } : {}),
+      ...(new URLSearchParams(location.search).has('k9') ? { k9: true } : {}),
       ...(o.temper ? { temper: o.temper } : {}),
       ...(o.stop?.personality ? { personality: o.stop.personality } : {}),
       ...(o.stop?.record ? { record: o.stop.record } : {}),

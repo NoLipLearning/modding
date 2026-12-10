@@ -140,6 +140,14 @@ export function recordFrame(world: World): void {
       phone: c.phoneOut,
       gone: c.state === 'gone',
     })),
+    ...(world.k9 && world.k9.phase !== 'waiting' && world.k9.phase !== 'gone'
+      ? {
+          k9: {
+            dog: { pos: { ...world.k9.dog.pos }, yaw: world.k9.dog.yaw, mode: world.k9.dog.mode },
+            handler: { pos: { ...world.k9.handler.pos }, yaw: world.k9.handler.yaw },
+          },
+        }
+      : {}),
     ...(world.ems && world.ems.medics.length
       ? {
           ems: {

@@ -1,4 +1,5 @@
 import type { OfficerJump } from './jump';
+import type { K9Mode, K9Unit } from './k9';
 import type { Wildcard } from './driver/wildcards';
 import type { Shooter } from './driver/shootout';
 import type { HeatState } from './heat';
@@ -140,6 +141,8 @@ export type WorldOpts = {
   driverMode: DriverMode;
   ragdoll?: RagdollStyle;
   twists?: TwistMode;
+  /** Force a K9 unit onto a traffic stop, arriving at once (tests and previews). */
+  k9?: boolean;
   /** Weapon numbers; defaults to content/equipment/default.json. */
   equipment?: Equipment;
   /** Which level site hosts the call; defaults to the first that fits the incident's kind. */
@@ -548,6 +551,7 @@ export type Frame = {
   /** Extra suspects, same order as `world.extras` (missing when the call has none). */
   extras?: Frame['driver'][];
   /** The ambulance crew on scene and their gurney (missing until they arrive). */
+  k9?: { dog: { pos: Vec3; yaw: number; mode: K9Mode }; handler: { pos: Vec3; yaw: number } };
   ems?: { medics: { pos: Vec3; yaw: number; pose: number[]; down?: boolean }[]; gurney: { pos: Vec3; yaw: number } | null };
 };
 
@@ -759,6 +763,8 @@ export type World = {
   backup?: BackupCall;
   /** The ambulance called on the radio (see `ems.ts`), once it has been. */
   ems?: EmsCall;
+  /** The K9 unit on a traffic stop (see `k9.ts`): undefined until decided, null when there is none. */
+  k9?: K9Unit | null;
 };
 
 /** `peek`: cracked open a hand's width. `locked` until kicked. `fast`: swinging from a kick. */

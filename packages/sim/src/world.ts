@@ -1,4 +1,5 @@
 import { bandaging, updateWounds } from './officerWounds';
+import { planK9, updateK9 } from './k9';
 import { updateSecrets } from './secrets';
 import {
   levelGeometry,
@@ -648,6 +649,8 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
     ),
   );
   updateEms(world);
+  planK9(world, !!world.opts.k9);
+  updateK9(world);
   world.officers.forEach((o, i) => !o.ai && asOfficer(world, i, () => updateRooms(world)));
   updateMission(world);
   updateNudge(world, inputs);

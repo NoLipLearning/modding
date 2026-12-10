@@ -6,6 +6,7 @@ import { computeReview } from '../src/review';
 import { toRecording } from '../src/recorder';
 import { raycast } from '../src/raycast';
 import { hitCivilian } from '../src/combat';
+import { rollFinds } from '../src/search';
 
 /** Friendly fire on the ambulance crew (playtest Dec 10: everyone can be shot). */
 
@@ -72,5 +73,29 @@ describe('Internal Affairs card', () => {
     const ia = computeReview(toRecording(w)).ia!;
     expect(['Promoted', 'Commended', 'Cleared', 'Demoted']).toContain(ia.consequence);
     expect(ia.fates[0]!.fate.length).toBeGreaterThan(5);
+  });
+});
+
+describe('K9 unit', () => {
+  test('on a forced stop the dog sniffs round the car and its alert matches what the pat-down finds', () => {
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const w = createWorld(
+        loadLevel(json('levels', 'route9')),
+        IncidentSchema.parse(json('incidents', 'traffic-stop')),
+        {
+          seed,
+          driverMode: 'comply',
+          twists: 'none',
+          k9: true,
+        },
+      );
+      expect(runUntil(w, () => w.events.some((e) => e.type === 'k9' && e.result !== 'arrived'), 60)).toBe(
+        true,
+      );
+      const res = w.events.find((e) => e.type === 'k9' && e.result !== 'arrived');
+      const drugs = rollFinds(w, false).some((f) => f.kind === 'drugs');
+      expect(res?.type === 'k9' && res.result).toBe(drugs ? 'alert' : 'clear');
+      expect(w.frames.at(-1)!.k9?.dog.mode).toBe(drugs ? 'sit' : 'stand');
+    }
   });
 });

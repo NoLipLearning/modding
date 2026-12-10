@@ -88,6 +88,7 @@ export function iaCard(rec: Recording, r: Omit<Review, 'ia'>): IaCard {
   const evidence =
     found.some((f) => f.kind !== 'junk') ||
     ev.some((e) => e.type === 'search' && e.found === 'gun') ||
+    ev.some((e) => e.type === 'k9' && e.result === 'alert') ||
     /warrant|stolen|DUI|arrest/i.test(r.outcome);
   const tainted = r.unjustified > 0;
   const toHospital = ev.some((e) => e.type === 'emsTransport');

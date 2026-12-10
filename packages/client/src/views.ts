@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createDogView, type DogView } from './render/dogView';
 import { createGroundLimbs } from './render/groundLimbs';
 import type { TimeOfDay } from '@ci/shared';
 import { renderTime, setRenderTime } from './render/timeOfDay';
@@ -206,6 +207,9 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     { skin: 0xc59374, top: 0x26375a, bottom: 0x1b1f27, hair: 0x2a2018, gloves: true },
     { skin: 0x7a5038, top: 0x26375a, bottom: 0x1b1f27, hair: 0x0f0c0a, gloves: true },
   ];
+  /** The K9 unit on a traffic stop: the dog and its handler, made on first sight. */
+  let k9Dog: DogView | null = null;
+  let k9Handler: HumanView | null = null;
   const gurney = buildGurney(scene);
   gurney.visible = false;
   let mates: (HumanView | null)[] = [];
@@ -510,6 +514,33 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.applyLivePose(m.pose, { t: f.t, x: m.pos.x, z: m.pos.z, yaw: m.yaw, lookAt: null, armsHeld: busy });
         h.update(f.t);
       });
+      if (f.k9 && !k9Dog) {
+        k9Dog = createDogView(scene);
+        k9Handler = createHumanView(
+          { skin: 0x8d5a3b, top: 0x1d2b4f, bottom: 0x1a2440, hair: 0x1a1410, vest: true },
+          scene,
+        );
+        k9Handler.gun.visible = k9Handler.phone.visible = k9Handler.knife.visible = false;
+      }
+      if (k9Dog && k9Handler) {
+        k9Dog.root.visible = k9Handler.root.visible = !!f.k9;
+        if (f.k9) {
+          const { dog, handler } = f.k9;
+          k9Dog.root.position.set(dog.pos.x, 0, dog.pos.z);
+          k9Dog.root.rotation.set(0, dog.yaw, 0);
+          k9Dog.update(f.t, dog.mode);
+          k9Handler.root.position.set(handler.pos.x, 0, handler.pos.z);
+          k9Handler.root.rotation.set(0, handler.yaw, 0);
+          k9Handler.applyLivePose(POSES.idle, {
+            t: f.t,
+            x: handler.pos.x,
+            z: handler.pos.z,
+            yaw: handler.yaw,
+            lookAt: null,
+          });
+          k9Handler.update(f.t);
+        }
+      }
       const gy = f.ems?.gurney;
       gurney.visible = !!gy;
       if (gy) {
