@@ -99,6 +99,6 @@ export const OURS =
   "Menu music, stings and the KPLD radio songs are synthesised by the game's own scripts. Calls, jokes and dialogue are original.";
 
 export const LEGAL = [
-  'Critical Incident is satire. Paid Leave PD, its town and everyone in it are made up. It is not affiliated with, or endorsed by, any real police department or agency.',
+  'Paid Leave PD is satire. The department, its town and everyone in it are made up. It is not affiliated with, or endorsed by, any real police department or agency.',
   "Privacy: the beta counts a few anonymous numbers (games opened, shifts played, where people stop, your answers to the quick questions). No name, email, voice or anything you type is sent. Turn it off in Settings > Share anonymous numbers. Bug reports send only what you write plus the game's state.",
 ];

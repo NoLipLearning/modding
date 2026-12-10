@@ -22,7 +22,7 @@ export async function checkForUpdate(log) {
     log(`update available: ${info.version}`);
     const { response } = await dialog.showMessageBox({
       type: 'info',
-      title: 'Critical Incident',
+      title: 'Paid Leave PD',
       message: `Version ${info.version} is out.`,
       detail: `You have ${app.getVersion()}. Download it now? The game restarts when it is ready; your career is kept.`,
       buttons: ['Download and restart', 'Later'],
