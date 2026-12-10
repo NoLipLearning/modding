@@ -15,6 +15,9 @@ const ALLOWED = new Set([
   // Test only (?test=1, solo): the first-hour bot turns a world into inputs. When it is stuck it
   // plays the friend who takes the mouse and moves the officer, so it never runs on a co-op call.
   'rookieBot',
+  // Body proportions (constants and a pure function), so the drawn body matches the hit zones.
+  'RIG',
+  'hipHeight',
   // Plan 13: punch and shove timing constants, read by the chest camera to draw the fists.
   'PUNCH',
   'SHOVE',

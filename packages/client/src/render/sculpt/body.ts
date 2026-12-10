@@ -186,6 +186,26 @@ function paint(color: Float32Array, slots: Float32Array, palette: Float32Array):
 const LONG_SLEEVES = new Set(['hoodie', 'suit', 'cardigan', 'robe', 'jogger']);
 const BELLY: Record<Build, 0 | 1 | 2> = { slim: 0, average: 1, heavy: 2, stocky: 1 };
 export const BUILD_WIDTH: Record<Build, number> = { slim: 0.9, average: 1, heavy: 1.06, stocky: 1.12 };
+/**
+ * The chunky body: how much wider (x and z) and how much shorter or taller (y) each sculpted part is
+ * drawn on the short-limbed skeleton (`RIG` in @ci/sim). The head and hands grow whole. `carve` and
+ * `probe` undo these, so a wound lands where the round hit.
+ */
+export const CHUNK: Partial<Record<SegmentName, readonly [number, number]>> = {
+  neck: [2, 2],
+  spine: [1.36, 0.9],
+  hips: [1.5, 1],
+  shoulderL: [1.5, 0.72],
+  shoulderR: [1.5, 0.72],
+  elbowL: [1.6, 0.72],
+  elbowR: [1.6, 0.72],
+  handL: [2.2, 2.2],
+  handR: [2.2, 2.2],
+  hipL: [1.5, 0.52],
+  hipR: [1.5, 0.52],
+  kneeL: [1.85, 0.58],
+  kneeR: [1.85, 0.58],
+};
 /** The segments a build widens. */
 const WIDENED = new Set<SegmentName>(['spine', 'hips']);
 
@@ -249,7 +269,9 @@ export function createSculptBody(
     base.setAttribute('color', baseColor);
     base.boundingSphere = built.sphere.clone();
     const mesh = new THREE.Mesh(base, sharedMaterial());
-    if (WIDENED.has(seg.name)) mesh.scale.set(width, 1, width);
+    const chunk = CHUNK[seg.name];
+    const wide = (WIDENED.has(seg.name) ? width : 1) * (chunk?.[0] ?? 1);
+    mesh.scale.set(wide, chunk?.[1] ?? 1, wide);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     pivot.add(mesh);
@@ -344,7 +366,8 @@ export function createSculptBody(
       if (!p) return;
       // A widened segment's mesh is scaled: dig where the hit is in the mesh's own space.
       const sx = p.mesh.scale.x;
-      const local = sx === 1 ? at : { x: at.x / sx, y: at.y, z: at.z / sx };
+      const sy = p.mesh.scale.y;
+      const local = sx === 1 && sy === 1 ? at : { x: at.x / sx, y: at.y / sy, z: at.z / sx };
       if (!p.grid) {
         const g = p.built.grid;
         p.grid = { ...g, d: g.d.slice(), slot: g.slot.slice() };
@@ -352,7 +375,7 @@ export function createSculptBody(
       if (!p.soaks.some((k) => Math.hypot(k.x - local.x, k.y - local.y, k.z - local.z) < 0.05))
         p.soaks.push({ x: local.x, y: local.y, z: local.z, t0: clock });
       const t0 = performance.now();
-      carveGrid(p.grid, local.x, local.y, local.z, radius / BODY_SCALE, seed, {
+      carveGrid(p.grid, local.x, local.y, local.z, radius / BODY_SCALE / sx, seed, {
         d0: p.built.grid.d,
         slot0: p.built.grid.slot,
         bone: p.seg.bone,
@@ -370,14 +393,15 @@ export function createSculptBody(
       const p = parts.get(segmentOf(pivot));
       if (!p) return { enter: null, exit: null };
       const sx = p.mesh.scale.x;
-      if (sx === 1) return probeGrid(p.grid ?? p.built.grid, from, dir, maxDist);
+      const sy = p.mesh.scale.y;
+      if (sx === 1 && sy === 1) return probeGrid(p.grid ?? p.built.grid, from, dir, maxDist);
       const r = probeGrid(
         p.grid ?? p.built.grid,
-        { x: from.x / sx, y: from.y, z: from.z / sx },
-        { x: dir.x / sx, y: dir.y, z: dir.z / sx },
+        { x: from.x / sx, y: from.y / sy, z: from.z / sx },
+        { x: dir.x / sx, y: dir.y / sy, z: dir.z / sx },
         maxDist,
       );
-      for (const v of [r.enter, r.exit]) v?.set(v.x * sx, v.y, v.z * sx);
+      for (const v of [r.enter, r.exit]) v?.set(v.x * sx, v.y * sy, v.z * sx);
       return r;
     },
     heal() {

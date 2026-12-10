@@ -18,7 +18,7 @@ function rampage(w: World) {
   return {
     ...emptyInput(w),
     yaw: Math.atan2(-dx, -dz),
-    pitch: Math.atan2(1.2 - eye.y, Math.hypot(dx, dz)),
+    pitch: Math.atan2(0.82 - eye.y, Math.hypot(dx, dz)),
     weapon: 1 as const,
     aim: true,
     fire: Math.floor(w.t * 30) % 10 === 0,

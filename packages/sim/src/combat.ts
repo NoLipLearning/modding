@@ -4,7 +4,7 @@ import { noteWound } from './bleed';
 import { fireLongGun } from './beanbag';
 import { STAGGER_S } from './driver/woundPose';
 import { clamp, normalize, type Hit, type Vec3, type Zone } from '@ci/shared';
-import { apply } from './skeleton';
+import { apply, CHEST_Y, HEAD_Y } from './skeleton';
 import { eyeOf } from './player';
 import { driverSkeleton, lineOfSight, raycast, walkerIndex, type RayHit } from './raycast';
 import { driverSay, dropGun, setState } from './driver/actions';
@@ -354,11 +354,12 @@ function spray(world: World, eye: Vec3, fwd: Vec3): void {
   for (let si = 0; si <= world.extras.length; si++) {
     const s = suspectAt(world, si)!;
     if (s.escaped || s.state === 'in_car') continue;
-    consider(inCone({ x: s.pos.x, y: 1.2, z: s.pos.z }), si);
+    // Spray goes for the face, so a level aim at arm's length still lands on the short new bodies.
+    consider(inCone({ x: s.pos.x, y: HEAD_Y, z: s.pos.z }), si);
   }
   for (const c of world.civilians)
     if (c.state !== 'down' && c.state !== 'gone')
-      consider(inCone({ x: c.pos.x, y: 1.2, z: c.pos.z }), -1, c.id);
+      consider(inCone({ x: c.pos.x, y: HEAD_Y, z: c.pos.z }), -1, c.id);
   const hit = best as { d: number; si: number; civ?: string } | null;
   const b = hit
     ? { x: eye.x + fwd.x * hit.d, y: eye.y + fwd.y * hit.d, z: eye.z + fwd.z * hit.d }
@@ -425,7 +426,7 @@ function recycleTaser(world: World, eye: Vec3): void {
   noteForce(world, 'taser');
   asSuspect(world, si, () => {
     const p = world.driver.pos;
-    const b = { x: p.x, y: world.driver.ragdoll ? 0.3 : 1.1, z: p.z };
+    const b = { x: p.x, y: world.driver.ragdoll ? 0.3 : CHEST_Y, z: p.z };
     world.events.push({ t: world.t, type: 'taser', hit: true, a: eye, b, ...(si ? { si } : {}) });
     tase(world);
   });

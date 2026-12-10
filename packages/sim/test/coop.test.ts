@@ -240,7 +240,7 @@ describe('co-op: the review', () => {
     const aim = () => {
       const dx = w.driver.pos.x - sam.pos.x;
       const dz = w.driver.pos.z - sam.pos.z;
-      return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(1.25 - 1.38, Math.hypot(dx, dz)), aim: true };
+      return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(0.82 - 1.38, Math.hypot(dx, dz)), aim: true };
     };
     runAll(w, 0.6, () => [{}, aim()]);
     runAll(w, 1 / 30, () => [{}, { ...aim(), fire: true }]);

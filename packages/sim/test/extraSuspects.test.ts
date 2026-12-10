@@ -117,7 +117,7 @@ describe('a call with a second suspect (the shoplifter and his lookout)', () => 
     const aim = (x: World) => {
       const o = x.officer;
       const p = lookout(x).pos;
-      return { yaw: o.yaw, pitch: Math.atan2(1.25 - 1.38, Math.hypot(p.x - o.pos.x, p.z - o.pos.z)) };
+      return { yaw: o.yaw, pitch: Math.atan2(0.82 - 1.38, Math.hypot(p.x - o.pos.x, p.z - o.pos.z)) };
     };
     run(w, 0.6, (x) => ({ ...aim(x), aim: true, weapon: 1 }));
     const hp0 = w.driver.hp;

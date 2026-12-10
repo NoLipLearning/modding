@@ -32,7 +32,7 @@ function botInput(w: World) {
   return {
     ...input,
     yaw: Math.atan2(-dx, -dz),
-    pitch: Math.atan2(1.2 - 1.38, Math.hypot(dx, dz)),
+    pitch: Math.atan2(0.82 - 1.38, Math.hypot(dx, dz)),
     fire: w.tick % 6 === 0,
     reload: o.ammo === 0,
   };

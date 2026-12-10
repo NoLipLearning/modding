@@ -1,5 +1,5 @@
 import type { RagdollStyle } from '@ci/shared';
-import { apply, BODY_SCALE, type Skeleton } from '../skeleton';
+import { apply, BODY_SCALE, RIG, type Skeleton } from '../skeleton';
 
 /** Particle indices. */
 export const P = {
@@ -21,7 +21,7 @@ export const P = {
 } as const;
 export const PARTICLE_COUNT = 15;
 export const PARTICLE_RADIUS: readonly number[] = [
-  0.11, 0.07, 0.07, 0.07, 0.07, 0.05, 0.07, 0.07, 0.05, 0.07, 0.07, 0.05, 0.07, 0.07, 0.05,
+  0.2, 0.09, 0.12, 0.09, 0.08, 0.08, 0.09, 0.08, 0.08, 0.1, 0.09, 0.05, 0.1, 0.09, 0.05,
 ].map((r) => r * BODY_SCALE);
 export const TICK = 1 / 30;
 export const SUBSTEPS = 4;
@@ -187,7 +187,7 @@ export function particlesFromSkeleton(s: Skeleton): Float64Array {
     const o = apply(j.R, { x: 0, y: y * BODY_SCALE, z: 0 });
     return { x: j.p.x + o.x, y: j.p.y + o.y, z: j.p.z + o.z };
   };
-  set(P.head, off(s.neck, 0.17));
+  set(P.head, off(s.neck, RIG.headY));
   set(P.neck, s.neck.p);
   set(P.pelvis, s.hips.p);
   set(P.shoulderL, s.shoulderL.p);
@@ -198,10 +198,10 @@ export function particlesFromSkeleton(s: Skeleton): Float64Array {
   set(P.handR, s.handR.p);
   set(P.hipL, s.hipL.p);
   set(P.kneeL, s.kneeL.p);
-  set(P.footL, off(s.kneeL, -0.45));
+  set(P.footL, off(s.kneeL, -RIG.shin));
   set(P.hipR, s.hipR.p);
   set(P.kneeR, s.kneeR.p);
-  set(P.footR, off(s.kneeR, -0.45));
+  set(P.footR, off(s.kneeR, -RIG.shin));
   return out;
 }
 

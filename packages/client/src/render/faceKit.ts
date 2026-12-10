@@ -44,12 +44,14 @@ const line = (g: Ctx, w: number, color = INK) => {
   g.lineWidth = w * U;
 };
 /** A dot eye with a glint. `open` below 1 squashes it. */
-function eye(g: Ctx, s: number, open = 1): void {
-  const ex = px(s * EYE_X);
-  const ey = py(EYE_Y);
+function eye(g: Ctx, s: number, open = 1, size = 1): void {
+  // Bigger eyes set wider and a touch uneven, the cheap kind of funny.
+  const k = 1.3 * size;
+  const ex = px(s * (EYE_X + 0.006));
+  const ey = py(EYE_Y + (s > 0 ? 0.004 : 0));
   g.fillStyle = INK;
   g.beginPath();
-  g.ellipse(ex, ey, 0.0135 * U, 0.019 * U * open, 0, 0, 7);
+  g.ellipse(ex, ey, 0.0135 * U * k, 0.019 * U * open * k, 0, 0, 7);
   g.fill();
   g.fillStyle = '#fff';
   g.beginPath();
@@ -75,7 +77,69 @@ function mouth(g: Ctx, curve: number, half = 0.032, slant = 0): void {
   g.stroke();
 }
 
-function draw(g: Ctx, face: Face, skin: string, dark: boolean): void {
+/** Four dumb resting faces, one per person. */
+function goofy(g: Ctx, quirk: number): void {
+  const my = py(MOUTH_Y);
+  if (quirk === 0) {
+    // a lopsided grin with one buck tooth
+    for (const s of [1, -1]) {
+      eye(g, s);
+      brow(g, s, 0, 0.004);
+    }
+    mouth(g, 0.024, 0.052, 0.008);
+    g.fillStyle = '#fffbe8';
+    g.strokeStyle = INK;
+    g.lineWidth = 0.003 * U;
+    g.beginPath();
+    g.rect(px(-0.012), my + 0.017 * U, 0.02 * U, 0.024 * U);
+    g.fill();
+    g.stroke();
+  } else if (quirk === 1) {
+    // one big eye, one small, tongue out
+    eye(g, 1, 1, 1.35);
+    eye(g, -1, 1, 0.7);
+    brow(g, 1, 0, 0.016);
+    brow(g, -1, -0.004, -0.004);
+    mouth(g, 0.012, 0.04, -0.006);
+    g.fillStyle = '#e8748a';
+    g.strokeStyle = INK;
+    g.lineWidth = 0.003 * U;
+    g.beginPath();
+    g.ellipse(px(0.014), my + 0.022 * U, 0.015 * U, 0.02 * U, 0, 0, 7);
+    g.fill();
+    g.stroke();
+  } else if (quirk === 2) {
+    // half asleep: heavy lids, flat brows, a mouth that gave up
+    for (const s of [1, -1]) {
+      eye(g, s, 0.5, 1.1);
+      line(g, 0.008);
+      g.beginPath();
+      g.moveTo(px(s * 0.036), py(EYE_Y + 0.022));
+      g.lineTo(px(s * 0.094), py(EYE_Y + 0.022));
+      g.stroke();
+    }
+    mouth(g, -0.002, 0.03, 0.007);
+  } else {
+    // a huge open laugh full of teeth
+    for (const s of [1, -1]) {
+      eye(g, s, 1, 1.1);
+      brow(g, s, 0.004, 0.012);
+    }
+    g.fillStyle = '#3a1418';
+    g.strokeStyle = INK;
+    g.lineWidth = 0.004 * U;
+    g.beginPath();
+    g.moveTo(px(-0.058), my - 0.012 * U);
+    g.quadraticCurveTo(px(0), my + 0.07 * U, px(0.058), my - 0.012 * U);
+    g.closePath();
+    g.fill();
+    g.stroke();
+    g.fillStyle = '#fffbe8';
+    g.fillRect(px(-0.044), my - 0.009 * U, 0.088 * U, 0.013 * U);
+  }
+}
+
+function draw(g: Ctx, face: Face, skin: string, dark: boolean, quirk = 0): void {
   g.lineCap = 'round';
   g.lineJoin = 'round';
   if (dark) {
@@ -85,11 +149,7 @@ function draw(g: Ctx, face: Face, skin: string, dark: boolean): void {
   }
   switch (face) {
     case 'calm':
-      for (const s of [1, -1]) {
-        eye(g, s);
-        brow(g, s);
-      }
-      mouth(g, 0.011);
+      goofy(g, quirk);
       break;
     case 'nervous':
       for (const s of [1, -1]) {
@@ -207,9 +267,10 @@ function draw(g: Ctx, face: Face, skin: string, dark: boolean): void {
 const css = (hex: number) => `#${hex.toString(16).padStart(6, '0')}`;
 const mats = new Map<string, THREE.MeshToonMaterial>();
 /** One material per picture, shared by everyone wearing that face (the drunk face is per skin colour). */
-function faceMaterial(face: Face, skin: number): THREE.MeshToonMaterial {
+function faceMaterial(face: Face, skin: number, quirk = 0): THREE.MeshToonMaterial {
   const dark = new THREE.Color(skin).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3;
-  const key = face === 'drunk' ? `${face}|${skin}` : `${face}|${dark}`;
+  const q = face === 'calm' ? quirk : 0;
+  const key = (face === 'drunk' ? `${face}|${skin}` : `${face}|${dark}`) + `|${q}`;
   let m = mats.get(key);
   if (m) return m;
   let map: THREE.Texture | null = null;
@@ -218,7 +279,7 @@ function faceMaterial(face: Face, skin: number): THREE.MeshToonMaterial {
   if (canvas && g) {
     canvas.width = W;
     canvas.height = H;
-    draw(g, face, css(skin), dark);
+    draw(g, face, css(skin), dark, q);
     map = new THREE.CanvasTexture(canvas);
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = 8;
@@ -283,12 +344,12 @@ function wrap(head: FaceHead): THREE.BufferGeometry {
   return geo;
 }
 
-export function createFaceKit(head: () => FaceHead, skin: number): FaceKit {
+export function createFaceKit(head: () => FaceHead, skin: number, quirk = 0): FaceKit {
   let shown: Face = 'calm';
   let skinHex = skin;
   let on: THREE.Mesh | null = null;
   let geoOf: THREE.BufferGeometry | null = null;
-  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), faceMaterial(shown, skinHex));
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), faceMaterial(shown, skinHex, quirk));
   mesh.castShadow = false;
   mesh.receiveShadow = true;
   let pristine: THREE.BufferGeometry | null = null;
@@ -313,12 +374,12 @@ export function createFaceKit(head: () => FaceHead, skin: number): FaceKit {
       const face = wanted ?? 'calm';
       if (face === shown) return;
       shown = face;
-      mesh.material = faceMaterial(face, skinHex);
+      mesh.material = faceMaterial(face, skinHex, quirk);
     },
     setSkin(hex) {
       if (hex === skinHex) return;
       skinHex = hex;
-      mesh.material = faceMaterial(shown, hex);
+      mesh.material = faceMaterial(shown, hex, quirk);
     },
   };
 }
