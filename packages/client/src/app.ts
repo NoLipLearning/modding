@@ -1,4 +1,5 @@
 import type { GestureId } from './render/gestures';
+import { showSearchToast } from './ui/searchToast';
 import { createHordeHud } from './hordeHud';
 import { buildItemSet } from './render/itemModels';
 import { SHIFT_NAMES, SHIFT_TAGLINES, TOWN_SECRETS, type SimEvent, type TownSecret } from '@ci/shared';
@@ -1385,6 +1386,19 @@ export function createApp(screen: HTMLCanvasElement) {
   // The do-something secrets come from the sim as events; only this player's own count.
   let secretWorld: unknown = null;
   let secretSeen = 0;
+  // Pat-down results: a card listing what the search found (playtest Dec 10).
+  let searchWorld: unknown = null;
+  let searchSeen = 0;
+  function readSearchEvents(w: { events: readonly SimEvent[] }): void {
+    if (w !== searchWorld) {
+      searchWorld = w;
+      searchSeen = w.events.length;
+    }
+    for (; searchSeen < w.events.length; searchSeen++) {
+      const e = w.events[searchSeen]!;
+      if (e.type === 'search') showSearchToast(e.finds ?? []);
+    }
+  }
   function readSecretEvents(w: { events: readonly SimEvent[] }): void {
     if (w !== secretWorld) {
       secretWorld = w;
@@ -1407,6 +1421,7 @@ export function createApp(screen: HTMLCanvasElement) {
     }
     if (mode === 'play') {
       hordeHud.update(play.world ?? null, play.world?.t ?? 0);
+      if (play.world) readSearchEvents(play.world);
       if (play.frame(dt)) {
         if (play.shift) finishShift(play.shift);
         else if (play.world) finish(play.world);

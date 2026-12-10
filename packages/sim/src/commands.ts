@@ -1,4 +1,5 @@
 import { handsFull, refuseTwoHands } from './longGuns';
+import { findsLine, rollFinds } from './search';
 import { dist2d, fillText, type CommandGroup, type CommandId, type OrderId } from '@ci/shared';
 import {
   aimedAtDriver,
@@ -406,15 +407,12 @@ function restrain(world: World, id: CommandId): void {
   }
   world.proc.searchedAt = world.t;
   const found = d.waistGun ? 'gun' : null;
+  const finds = rollFinds(world, !!found);
   d.waistGun = false;
   d.drawAt = 0;
-  world.events.push({ t: world.t, type: 'search', found });
+  world.events.push({ t: world.t, type: 'search', found, finds });
   gainEvidence(world, 'search');
-  officerSay(
-    world,
-    found ? "Gun! He's got a gun in his waistband. I've got it." : "He's clear. No weapons.",
-    !!found,
-  );
+  officerSay(world, findsLine(finds), !!found);
 }
 
 /** The backup call, naming the place this call is at. */
