@@ -552,7 +552,10 @@ export type Frame = {
   extras?: Frame['driver'][];
   /** The ambulance crew on scene and their gurney (missing until they arrive). */
   k9?: { dog: { pos: Vec3; yaw: number; mode: K9Mode }; handler: { pos: Vec3; yaw: number } };
-  ems?: { medics: { pos: Vec3; yaw: number; pose: number[]; down?: boolean }[]; gurney: { pos: Vec3; yaw: number } | null };
+  ems?: {
+    medics: { pos: Vec3; yaw: number; pose: number[]; down?: boolean }[];
+    gurney: { pos: Vec3; yaw: number } | null;
+  };
 };
 
 /** A drivable car (see `vehicle.ts`). Faces (sin yaw, cos yaw). */

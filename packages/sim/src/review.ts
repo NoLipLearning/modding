@@ -467,7 +467,9 @@ export function computeReview(rec: Recording): Review {
   }
   // Civilians: the officer's rounds and darts must never find them.
   const civName = (id: string) =>
-    id.startsWith('medic:') ? 'a paramedic' : rec.civilians?.find((c) => c.id === id)?.name.toLowerCase() ?? 'bystander';
+    id.startsWith('medic:')
+      ? 'a paramedic'
+      : (rec.civilians?.find((c) => c.id === id)?.name.toLowerCase() ?? 'bystander');
   const civHits = ev.filter((e): e is Extract<SimEvent, { type: 'civilianHit' }> => e.type === 'civilianHit');
   // An armed bystander who joined in is a threat; an unarmed one only counts if shot.
   const byOfficer = civHits.filter(
