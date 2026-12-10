@@ -112,7 +112,7 @@ export function drawSeal(ctx: CanvasRenderingContext2D, x: number, y: number, r:
 }
 
 const drawWatermark = (ctx: CanvasRenderingContext2D) =>
-  txt(ctx, 'GAME FOOTAGE — CRITICAL INCIDENT', 28, 40, 15, 'rgba(255,255,255,.85)');
+  txt(ctx, 'GAME FOOTAGE — PAID LEAVE PD', 28, 40, 15, 'rgba(255,255,255,.85)');
 
 /** Pixelates the driver's head; true when it actually drew a block over it. */
 function pixelateHead(ctx: CanvasRenderingContext2D, s: OverlayState): boolean {

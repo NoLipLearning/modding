@@ -2,7 +2,7 @@ import { centreLuminance, expect, menuTo, openGame, test } from './fixtures';
 
 test('menu loads with no page errors', async ({ page, errors }) => {
   await openGame(page);
-  await expect(page.getByRole('heading', { name: /critical incident/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /paid leave pd/i })).toBeVisible();
   await menuTo(page, 'settings');
   await expect(page.locator('#menu').getByLabel('Graphics')).toBeVisible();
   expect(errors).toEqual([]);

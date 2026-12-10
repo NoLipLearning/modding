@@ -23,7 +23,7 @@ test('Share clip on the review renders the best moment and downloads a video', a
   await expect(page.locator('#clipCancel')).toBeVisible();
   await page.screenshot({ path: 'test-results/clip-progress.png' });
   const file = await dl;
-  expect(file.suggestedFilename()).toMatch(/^critical-incident-.*-vertical\.(webm|mp4)$/);
+  expect(file.suggestedFilename()).toMatch(/^paid-leave-pd-.*-vertical\.(webm|mp4)$/);
   const path = await file.path();
   const bytes = readFileSync(path);
   expect(bytes.length).toBeGreaterThan(2000);
@@ -111,7 +111,7 @@ test('the Vertical 9:16 switch makes a phone-shaped clip, and the pick is rememb
   const dl = page.waitForEvent('download', { timeout: 120_000 });
   await page.getByRole('button', { name: /Share clip/ }).click();
   const file = await dl;
-  expect(file.suggestedFilename()).toMatch(/^critical-incident-.*-vertical\.(webm|mp4)$/);
+  expect(file.suggestedFilename()).toMatch(/^paid-leave-pd-.*-vertical\.(webm|mp4)$/);
   const bytes = readFileSync((await file.path())!);
   expect(bytes.length).toBeGreaterThan(2000);
   if (file.suggestedFilename().endsWith('.webm')) {
@@ -202,7 +202,7 @@ test('when the video cannot be made it says so and offers the moment as a pictur
   const dl = page.waitForEvent('download', { timeout: 60_000 });
   await page.getByRole('button', { name: 'Save a picture instead' }).click();
   const file = await dl;
-  expect(file.suggestedFilename()).toMatch(/^critical-incident-.*\.png$/);
+  expect(file.suggestedFilename()).toMatch(/^paid-leave-pd-.*\.png$/);
   const bytes = readFileSync((await file.path())!);
   expect([...bytes.subarray(1, 4)]).toEqual([0x50, 0x4e, 0x47]);
   expect(bytes.length).toBeGreaterThan(5000);
@@ -284,7 +284,7 @@ test('the shift report saves a shift reel: each call, then the end-of-shift card
   const dl = page.waitForEvent('download', { timeout: 120_000 });
   await page.locator('#reelBtn').click();
   const file = await dl;
-  expect(file.suggestedFilename()).toMatch(/^critical-incident-shift-(vertical|reel)\.(webm|mp4)$/);
+  expect(file.suggestedFilename()).toMatch(/^paid-leave-pd-shift-(vertical|reel)\.(webm|mp4)$/);
   expect(readFileSync((await file.path())!).length).toBeGreaterThan(2000);
   await expect(page.locator('#clipDone')).toHaveAttribute('data-ok', 'true');
   await expect(page.locator('#clipDone')).toContainText('1 moment');

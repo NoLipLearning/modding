@@ -112,7 +112,7 @@ async function makeOne(call) {
   await page.getByRole('button', { name: /Share clip/ }).click();
   const file = await dl;
   const made = (Date.now() - t0) / 1000;
-  const name = `${call}-${file.suggestedFilename().replace(/^critical-incident-[^.]*?-?(vertical|clip)/, '$1')}`;
+  const name = `${call}-${file.suggestedFilename().replace(/^paid-leave-pd-[^.]*?-?(vertical|clip)/, '$1')}`;
   const path = join(outDir, name);
   await file.saveAs(path);
   const text = await page.locator('#clipDone').innerText();

@@ -6,10 +6,8 @@ import { downloadPath, freePath } from '../src/downloads.js';
 const dirs = { videos: '/v', downloads: '/d' };
 
 describe('desktop downloads (D4)', () => {
-  it('puts clips in Videos/Critical Incident and the rest in Downloads', () => {
-    expect(downloadPath('clip.webm', dirs, () => false).path).toBe(
-      join('/v', 'Critical Incident', 'clip.webm'),
-    );
+  it('puts clips in Videos/Paid Leave PD and the rest in Downloads', () => {
+    expect(downloadPath('clip.webm', dirs, () => false).path).toBe(join('/v', 'Paid Leave PD', 'clip.webm'));
     expect(downloadPath('save.json', dirs, () => false).path).toBe(join('/d', 'save.json'));
   });
   it('never overwrites an older file', () => {
@@ -18,7 +16,7 @@ describe('desktop downloads (D4)', () => {
   });
   it('keeps names inside the folder', () => {
     expect(downloadPath('../../evil.webm', dirs, () => false).path).toBe(
-      join('/v', 'Critical Incident', 'evil.webm'),
+      join('/v', 'Paid Leave PD', 'evil.webm'),
     );
   });
 });

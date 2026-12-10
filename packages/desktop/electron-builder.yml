@@ -2,7 +2,7 @@
 # npm run desktop:dist (root) builds the game and the installer for this computer's system;
 # npm run desktop:release publishes it to GitHub Releases (needs GH_TOKEN), where the update check looks.
 appId: com.paidleavepd.criticalincident
-productName: Critical Incident
+productName: Paid Leave PD
 copyright: Paid Leave PD. A work of fiction and satire, not affiliated with any real agency.
 directories:
   output: dist
@@ -27,7 +27,7 @@ win:
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
-  shortcutName: Critical Incident
+  shortcutName: Paid Leave PD
 mac:
   target: dmg
   category: public.app-category.games
@@ -35,7 +35,7 @@ mac:
   # No Apple Developer ID yet: unsigned. macOS asks players to right-click > Open the first time.
   identity: null
 linux:
-  executableName: critical-incident
+  executableName: paid-leave-pd
   target: AppImage
   category: Game
 publish:

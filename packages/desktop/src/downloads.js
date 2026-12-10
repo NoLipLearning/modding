@@ -1,6 +1,6 @@
 /**
  * Where the game's downloads land in the desktop app (plan D4). A browser asks where to save;
- * the app puts clips and incident videos straight into Videos/Critical Incident and saves the rest
+ * the app puts clips and incident videos straight into Videos/Paid Leave PD and saves the rest
  * (a save file, a level) in Downloads, never over an older file.
  */
 import { existsSync, mkdirSync } from 'node:fs';
@@ -21,7 +21,7 @@ export function freePath(dir, name, exists = existsSync) {
 export function downloadPath(name, dirs, exists = existsSync) {
   const safe = basename(String(name || 'download')).replace(/[<>:"/\\|?*]/g, '_') || 'download';
   const video = VIDEO.has(extname(safe).toLowerCase());
-  const dir = video ? join(dirs.videos, 'Critical Incident') : dirs.downloads;
+  const dir = video ? join(dirs.videos, 'Paid Leave PD') : dirs.downloads;
   return { dir, path: freePath(dir, safe, exists), video };
 }
 

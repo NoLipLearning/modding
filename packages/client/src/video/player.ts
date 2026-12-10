@@ -677,7 +677,7 @@ export function createVideoPlayer(d: VideoDeps) {
     const lens = parts.map((p) => Math.max(1, Math.round((p.range.end - p.range.start) * fps)));
     const total = lens.reduce((s, n) => s + n + nCard, nAwards);
     let idx = 0;
-    let vText = { title: awards.title, footer: 'Critical Incident' };
+    let vText = { title: awards.title, footer: 'Paid Leave PD' };
     let mine = runs;
     const stopped = () => !!o.signal?.aborted || runs !== mine;
     const nextPaint = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
@@ -717,7 +717,7 @@ export function createVideoPlayer(d: VideoDeps) {
           await push();
         }
       }
-      vText = { title: awards.title, footer: 'Critical Incident' };
+      vText = { title: awards.title, footer: 'Paid Leave PD' };
       for (let i = 0; i < nAwards; i++) {
         drawAwardsCard(d.renderer.ctx, awards, i / fps, REEL_AWARDS_S);
         await push();
