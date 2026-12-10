@@ -57,6 +57,21 @@ describe('friendly fire on medics', () => {
     expect(w.ems!.phase).toBe(phase);
     expect(w.frames.at(-1)!.ems!.medics[0]!.down).toBe(true);
     expect(w.events.some((e) => e.type === 'radio' && /By police/.test(e.text))).toBe(true);
-    expect(computeReview(toRecording(w)).items.map(([t]) => t)).toContain('Shot the ambulance crew (a paramedic)');
+    const review = computeReview(toRecording(w));
+    expect(review.items.map(([t]) => t)).toContain('Shot the ambulance crew (a paramedic)');
+    // Internal Affairs: the one thing even Paid Leave PD can't spin.
+    expect(review.ia?.consequence).toBe('Fired');
+    expect(review.ia?.violations.some((v) => /ambulance crew/.test(v.text))).toBe(true);
+    expect(review.ia?.fates.map((x) => x.who)).toContain('Medic 7');
+  });
+});
+
+describe('Internal Affairs card', () => {
+  test('a clean call with nobody hurt is never fired or put on leave', () => {
+    const w = call('traffic-stop', 'route9', 'comply');
+    run(w, 5);
+    const ia = computeReview(toRecording(w)).ia!;
+    expect(['Promoted', 'Commended', 'Cleared', 'Demoted']).toContain(ia.consequence);
+    expect(ia.fates[0]!.fate.length).toBeGreaterThan(5);
   });
 });

@@ -2771,3 +2771,46 @@ section[data-screen='settings'][data-tab='quick'] .cols > div > :not([data-quick
 .searchToast li.junk {
   opacity: 0.75;
 }
+
+/* Internal Affairs card on the review (ui/review.ts). */
+.iaCard {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--amber);
+  background: rgba(255, 255, 255, 0.03);
+}
+.iaCard h2 {
+  margin: 2px 0 4px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.iaCard.ia-promoted,
+.iaCard.ia-commended {
+  border-left-color: #5fd48a;
+}
+.iaCard.ia-paid-leave {
+  border-left-color: #6fb3ff;
+}
+.iaCard.ia-demoted,
+.iaCard.ia-fired {
+  border-left-color: #ff6a5a;
+}
+.iaCard .memo {
+  font-style: italic;
+  opacity: 0.85;
+}
+.iaCard ul {
+  margin: 4px 0 10px;
+  padding-left: 18px;
+}
+.iaCard li {
+  margin: 2px 0;
+}
+.iaCard .iaViolations b {
+  color: #ff8a7a;
+  margin-right: 4px;
+}
+.iaCard .iaFates b {
+  margin-right: 4px;
+}

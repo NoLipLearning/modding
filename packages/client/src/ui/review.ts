@@ -153,6 +153,34 @@ export function showReview(
   const truth = el('div', 'truth');
   truth.append(el('b', '', r.truth.label), document.createTextNode(` ${r.truth.text}`));
 
+  // The Internal Affairs card (playtest Dec 10): policies broken, the consequence, and every fate.
+  const iaEl: HTMLElement[] = [];
+  if (r.ia) {
+    const ia = r.ia;
+    const box = el('div', `iaCard ia-${ia.consequence.toLowerCase().replace(/\s+/g, '-')}`);
+    box.id = 'iaCard';
+    box.append(
+      el('div', 'eyebrow', 'Internal Affairs · Paid Leave PD'),
+      el('h2', '', ia.consequence),
+      el('p', 'memo', ia.memo),
+    );
+    const v = el('ul', 'iaViolations');
+    if (!ia.violations.length) v.append(el('li', 'clean', 'No policy violations found.'));
+    for (const x of ia.violations) {
+      const li = el('li', '');
+      li.append(el('b', '', `Policy ${x.code}`), document.createTextNode(` ${x.text}`));
+      v.append(li);
+    }
+    const f = el('ul', 'iaFates');
+    for (const x of ia.fates) {
+      const li = el('li', '');
+      li.append(el('b', '', x.who), document.createTextNode(` ${x.fate}`));
+      f.append(li);
+    }
+    box.append(el('div', 'eyebrow', 'Violations'), v, el('div', 'eyebrow', 'What happened next'), f);
+    iaEl.push(box);
+  }
+
   const people: HTMLElement[] = [];
   if (r.extras?.length) {
     const WORD = {
@@ -287,6 +315,7 @@ export function showReview(
     shareRow,
     ...momentEls,
     outcome,
+    ...iaEl,
     stats,
     ...caseEl,
     ...xpEl,

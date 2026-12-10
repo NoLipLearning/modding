@@ -1,4 +1,5 @@
 import { GOOD_ENDINGS, type Grading, type SimEvent, type Temper } from '@ci/shared';
+import { iaCard, type IaCard } from './ia';
 import type { Recording } from './recorder';
 import { LONG_GUN_NAME } from './longGuns';
 
@@ -46,6 +47,8 @@ export type Review = {
   you?: number;
   /** Extra suspects and how each ended up (missing on a one-suspect call). */
   extras?: ExtraReview[];
+  /** The Internal Affairs card: policies broken, the consequence, and what happened to everyone. */
+  ia?: IaCard;
 };
 
 /** One extra suspect's outcome: in custody, got away, killed, down (hurt or tased) or still loose. */
@@ -517,7 +520,7 @@ export function computeReview(rec: Recording): Review {
       : byOfficer.length
         ? ('tased' as const)
         : undefined;
-  return {
+  const base: Omit<Review, 'ia'> = {
     callId: rec.incidentId,
     seed: rec.seed,
     ...(rec.mods?.length ? { mods: rec.mods } : {}),
@@ -565,6 +568,7 @@ export function computeReview(rec: Recording): Review {
     ...(rec.officers ? { officers: officerReviews(rec) } : {}),
     ...(extras.length ? { extras } : {}),
   };
+  return { ...base, ia: iaCard(rec, base) };
 }
 
 /** How each extra suspect ended up, from their own events (`si`). */
