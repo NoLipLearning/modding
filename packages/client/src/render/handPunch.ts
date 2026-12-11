@@ -38,9 +38,9 @@ export function fistLook(u: number, hand: 'L' | 'R'): FistLook {
   const w = ease(clamp01(u / PUNCH.windup));
   if (u < PUNCH.windup) {
     return {
-      x: s * lerp(0.35, 0.42, w),
-      y: lerp(-0.6, -0.12, w),
-      z: lerp(-0.45, -0.38, w),
+      x: s * lerp(0.3, 0.34, w),
+      y: lerp(-0.6, -0.04, w),
+      z: lerp(-0.45, -0.42, w),
       rz: s * lerp(0.2, 0.9, w),
       ry: s * lerp(0, 0.5, w),
       rx: 0.2,
@@ -53,9 +53,9 @@ export function fistLook(u: number, hand: 'L' | 'R'): FistLook {
   if (k < 1) {
     const e = k * k;
     return {
-      x: s * lerp(0.42, -0.4, e),
-      y: lerp(-0.12, 0.0, Math.sin(k * Math.PI)),
-      z: lerp(-0.38, -0.55, Math.sin(k * Math.PI * 0.5)),
+      x: s * lerp(0.34, -0.4, e),
+      y: lerp(-0.04, 0.02, Math.sin(k * Math.PI)),
+      z: lerp(-0.42, -0.55, Math.sin(k * Math.PI * 0.5)),
       rz: s * lerp(0.9, -0.3, e),
       ry: s * lerp(0.5, -0.9, e),
       rx: 0.1,

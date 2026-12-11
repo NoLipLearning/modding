@@ -2,7 +2,7 @@ import { lineKey, type Vec3, type VoiceId } from '@ci/shared';
 import { record } from './ledger';
 import { getVolumes, sfx } from './sfx';
 import { occlusionAt } from './acoustics';
-import { duckRadio, hasClip, playClip, playMumble, stopClips } from './clips';
+import { clipSoon, duckRadio, hasClip, playClip, playMumble, stopClips } from './clips';
 import { SpeechQueue, VOICE_GAP, type Channel, type Spoken } from './speechQueue';
 
 export type Voice = VoiceId;
@@ -140,6 +140,9 @@ export function say(
   });
 }
 
+/** A clip that arrives later than this share of its line is left out: the murmur carries on. */
+export const LATE_JOIN = 0.5;
+
 /** The line the game timed that is being said on each channel, so it can be cut off. */
 const onCue: Record<Channel, { stop: () => void; done: () => void; id: number } | null> = {
   radio: null,
@@ -166,8 +169,10 @@ export function sayOnCue(
   const channel: Channel = voice === 'dispatch' ? 'radio' : 'voice';
   queue.hold(channel, seconds + VOICE_GAP);
   const id = ++cueId;
-  // Whoever had the channel has finished as far as the game is concerned.
-  onCue[channel]?.done();
+  // One voice at a time: the game has given this line the floor, so whatever is still sounding
+  // on the channel (a clip that ran longer than the game allowed for it) fades out instead of
+  // playing on underneath and turning both lines into mush.
+  onCue[channel]?.stop();
   // Nobody talks over their own aside.
   asides[voice]?.();
   delete asides[voice];
@@ -182,6 +187,18 @@ export function sayOnCue(
     // browser's own voice says one thing at a time and would push the lines after it back.
     const m = playMumble(voice, seconds, vol, from, text, !!occ?.cutoff);
     if (m) stop = m.stop;
+    // The clip may be on disk and just not downloaded yet (thousands load in the background):
+    // fetch it now and, if it lands while the line still has a while to run, swap the murmur for
+    // the real voice, joining the line where it has got to.
+    const began = performance.now() / 1000;
+    void clipSoon(text, voice)?.then((ok) => {
+      const gone = performance.now() / 1000 - began;
+      if (!ok || onCue[channel]?.id !== id || gone > seconds * LATE_JOIN) return;
+      const late = playClip(text, voice, vol, occ ? occ.cutoff : undefined, rate, from, gone);
+      if (!late) return;
+      m?.stop();
+      stop = late.stop;
+    });
   } else if (!synth || !browserVoiceOn()) {
     record({ kind: 'mumble', speaker: voice, text, key: lineKey(text), bus: 'radio', seconds });
     staticFor(text);

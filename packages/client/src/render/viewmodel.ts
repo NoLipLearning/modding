@@ -10,7 +10,7 @@ import { createTaserRig, type TaserState } from './taserModel';
 import { createSprayRig } from './sprayModel';
 import { buildLongGuns } from './longGunModel';
 import type { LongGunId } from '@ci/sim';
-import { buildPistol, GRIP, MAG_TRAVEL, SLIDE_TRAVEL } from './weaponModels';
+import { buildPistol, GRIP, MAG_TRAVEL, SLIDE_TRAVEL, mats } from './weaponModels';
 
 export type ChestRig = {
   /** weapon 0 = holstered, 1 = pistol, 2 = taser, 3 = pepper spray; aim 0..1; recoil 0..1; bob from the camera rig. */
@@ -99,6 +99,9 @@ const OFF_HAND = (() => {
   return { dir, qTo, qFrom, scale, from: new THREE.Vector3(-0.42, -0.5, -0.42), to };
 })();
 
+/** How far (camera metres) a tool slides back from something close before it tips down instead. */
+const CLEAR_BACK = 0.08;
+
 export function createChestRig(camera: THREE.Camera): ChestRig {
   const vm = new THREE.Group();
   camera.add(vm);
@@ -141,6 +144,16 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
     fists[k].scale.setScalar(1.25);
     camera.add(fists[k]);
   }
+  // The punching arm: a sleeve from the wrist back to the shoulder, so the hook reads as a whole
+  // arm swinging round and not a fist floating on its own (friends' playtest, Dec 10).
+  const punchArm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.075, 1, 10, 1, true), mats().sleeve);
+  punchArm.frustumCulled = false;
+  punchArm.visible = false;
+  camera.add(punchArm);
+  const armFrom = new THREE.Vector3();
+  const armTo = new THREE.Vector3();
+  const armDir = new THREE.Vector3();
+  const UP = new THREE.Vector3(0, 1, 0);
   const shoveGroup = new THREE.Group();
   shoveGroup.visible = false;
   palms.forEach((m, i) => {
@@ -430,7 +443,14 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
                 : pepperParts.muzzle;
         const over = -tip.copy(local).applyMatrix4(vm.matrix).z - (move.wall * 0.8 - 0.04);
         if (over > 0) {
-          vm.position.z += over;
+          // A little way back, then the tool tips down to low ready the way a real officer does
+          // up close. Sliding it all the way back pulled the hands in behind the camera, so with a
+          // suspect at arm's length the gun floated with no hands on it (friends' playtest, Dec 10).
+          const back = Math.min(over, CLEAR_BACK);
+          const rest = over - back;
+          vm.position.z += back;
+          vm.position.y -= Math.min(0.12, rest * 0.5);
+          vm.rotation.x -= Math.min(0.75, rest * 2.2);
           vm.updateMatrix();
         }
       }
@@ -477,9 +497,18 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
       const f = fistLook(u, side);
       const g = fists[side];
       g.visible = f.visible;
+      punchArm.visible = f.visible;
       if (!f.visible) return 0;
       g.position.set(f.x, f.y, f.z);
       g.rotation.set(f.rx, f.ry, f.rz);
+      // Wrist to the shoulder, just below and beside the camera.
+      armFrom.set(f.x, f.y, f.z).addScaledVector(armDir.set(f.x, f.y, f.z).normalize(), -0.06);
+      armTo.set((side === 'R' ? 1 : -1) * 0.24, -0.42, 0.12);
+      armDir.subVectors(armTo, armFrom);
+      const len = armDir.length();
+      punchArm.position.copy(armFrom).addScaledVector(armDir, 0.5);
+      punchArm.scale.set(1, len, 1);
+      punchArm.quaternion.setFromUnitVectors(UP, armDir.divideScalar(len));
       return f.roll;
     },
     shove(u) {

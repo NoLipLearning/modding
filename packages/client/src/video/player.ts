@@ -28,7 +28,7 @@ import { createVideoControls } from '../ui/videoControls';
 import { frameAt, frameIndex } from './frames';
 import { drawVideoOverlay, FACE_OBSCURED } from './overlay';
 import { canExport, createExporter } from './export';
-import { createCutaway } from './cutaway';
+import { CUTAWAY_EVERY, createCutaway } from './cutaway';
 import { fallShot, placeSecurityCam, securityTag, type FixedShot } from './fixedCams';
 import { createClipEncoder } from './clipEncoder';
 import { createChestReplay } from './chestReplay';
@@ -83,6 +83,16 @@ const yieldToUi = () =>
 type Phase = 'intro' | 'dispatch' | 'play' | 'outro';
 const STEP = 1 / 30;
 /** Points on a body (offset x, height, offset z) the 3D reconstruction keeps in clear view. */
+/**
+ * How far round the reconstruction camera has swung after `t` seconds: it eases in, then turns at
+ * `ORBIT_SPEED` (about a full turn in a 4.5 s hold, where it used to creep a fifth of the way round).
+ */
+export const ORBIT_SPEED = 1.25;
+export function orbitAngle(t: number): number {
+  const ease = 0.4;
+  return t < ease ? (ORBIT_SPEED * t * t) / (2 * ease) : ORBIT_SPEED * (t - ease / 2);
+}
+
 const BODY_SAMPLES = [
   [0, 0.4, 0],
   [0, 1.0, 0],
@@ -120,6 +130,8 @@ export function createVideoPlayer(d: VideoDeps) {
   /** The last jump cut: how much was skipped, and the footage time it landed on. */
   let jumped: { by: number; at: number } | null = null;
   let orbitT = 0;
+  /** When (in orbit time) the cutaway last cast its rays. */
+  let cutAt = -1;
   let captions: Caption[] = [];
   let lastHit = -99;
   let flash = 0;
@@ -854,7 +866,7 @@ export function createVideoPlayer(d: VideoDeps) {
         const cz = (o.z + dr.z) / 2;
         const dist = Math.hypot(o.x - dr.x, o.z - dr.z);
         const rad = Math.max(5.5, dist * 0.9 + 3);
-        const ang = Math.atan2(o.x - dr.x, o.z - dr.z) + Math.PI / 2 + orbitT * 0.28;
+        const ang = Math.atan2(o.x - dr.x, o.z - dr.z) + Math.PI / 2 + orbitAngle(orbitT);
         cam.position.set(cx + Math.sin(ang) * rad, 3.4, cz + Math.cos(ang) * rad);
         cam.lookAt(cx, 0.9, cz);
         d.chest.set(0, 0, 0, 0, 0, fo.fl);
@@ -891,7 +903,10 @@ export function createVideoPlayer(d: VideoDeps) {
       for (const p of [fo.pos, f.driver.pos])
         for (const [dx, y, dz] of BODY_SAMPLES) focus[n++]!.set(p.x + dx, y, p.z + dz);
       focus[n]!.set((fo.pos.x + f.driver.pos.x) / 2, 1.0, (fo.pos.z + f.driver.pos.z) / 2);
-      cutaway.clear(cam.position, focus);
+      if (orbitT < cutAt || orbitT - cutAt >= CUTAWAY_EVERY) {
+        cutAt = orbitT;
+        cutaway.clear(cam.position, focus);
+      } else cutaway.again();
     }
     d.renderer.render(
       d.views.scene,
