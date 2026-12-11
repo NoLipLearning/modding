@@ -14,6 +14,7 @@ import { shotPush, startRagdoll, type WeaponKind } from './ragdoll/control';
 import type { Officer, World } from './types';
 import { damageCivilian } from './civilians/ai';
 import { aggression } from './driver/mood';
+import { shootMedic } from './ems';
 import { reeling } from './fists';
 
 export const officerEye = (w: World): Vec3 => eyeOf(w.officer);
@@ -182,6 +183,7 @@ export function hitCivilian(
     world.events.push({ t: world.t, type: 'civilianHit', id, zone, dead: dmg >= 60, by, weapon });
     return;
   }
+  if (id.startsWith('medic:')) return shootMedic(world, Number(id.slice(6)), zone, dmg, by, weapon);
   const c = world.civilians.find((x) => x.id === id);
   if (c && c.state !== 'down') damageCivilian(world, c, zone, dmg, by, weapon);
 }
@@ -258,7 +260,7 @@ export function officerFire(world: World): void {
     const r = () => world.rng.range(-1, 1) * spread;
     const dir = normalize({ x: fwd.x + r(), y: fwd.y + r(), z: fwd.z + r() });
     const shooter = world.officers.indexOf(o);
-    const hit = raycast(world, eye, dir, gun.range, world.officers.length > 1 ? { shooter } : {});
+    const hit = raycast(world, eye, dir, gun.range, { shooter });
     // The shot is judged on the suspect it hit, or the one it was aimed at.
     const si = hit?.kind === 'driver' ? (hit.si ?? 0) : targetSuspect(world);
     asSuspect(world, si, () => {

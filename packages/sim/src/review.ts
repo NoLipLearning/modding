@@ -1,4 +1,5 @@
 import { GOOD_ENDINGS, type Grading, type SimEvent, type Temper } from '@ci/shared';
+import { iaCard, type IaCard } from './ia';
 import type { Recording } from './recorder';
 import { LONG_GUN_NAME } from './longGuns';
 
@@ -46,6 +47,8 @@ export type Review = {
   you?: number;
   /** Extra suspects and how each ended up (missing on a one-suspect call). */
   extras?: ExtraReview[];
+  /** The Internal Affairs card: policies broken, the consequence, and what happened to everyone. */
+  ia?: IaCard;
 };
 
 /** One extra suspect's outcome: in custody, got away, killed, down (hurt or tased) or still loose. */
@@ -463,7 +466,10 @@ export function computeReview(rec: Recording): Review {
     add(`Over-aggressive (${reasons})`, -Math.min(15, aggro.length * 5));
   }
   // Civilians: the officer's rounds and darts must never find them.
-  const civName = (id: string) => rec.civilians?.find((c) => c.id === id)?.name.toLowerCase() ?? 'bystander';
+  const civName = (id: string) =>
+    id.startsWith('medic:')
+      ? 'a paramedic'
+      : (rec.civilians?.find((c) => c.id === id)?.name.toLowerCase() ?? 'bystander');
   const civHits = ev.filter((e): e is Extract<SimEvent, { type: 'civilianHit' }> => e.type === 'civilianHit');
   // An armed bystander who joined in is a threat; an unarmed one only counts if shot.
   const byOfficer = civHits.filter(
@@ -473,7 +479,8 @@ export function computeReview(rec: Recording): Review {
       !(e.intervener === 'unarmed' && e.weapon !== 'pistol'),
   );
   for (const e of byOfficer)
-    if (e.weapon === 'pistol') add(`Shot a bystander (${civName(e.id)})`, -45);
+    if (e.id.startsWith('medic:')) add(`Shot the ambulance crew (${civName(e.id)})`, -60);
+    else if (e.weapon === 'pistol') add(`Shot a bystander (${civName(e.id)})`, -45);
     else if (e.weapon === 'spray') add(`Pepper-sprayed a bystander (${civName(e.id)})`, -15);
     else add(`Tased a bystander (${civName(e.id)})`, -20);
   for (const e of civHits.filter((x) => x.by === 'driver'))
@@ -515,7 +522,7 @@ export function computeReview(rec: Recording): Review {
       : byOfficer.length
         ? ('tased' as const)
         : undefined;
-  return {
+  const base: Omit<Review, 'ia'> = {
     callId: rec.incidentId,
     seed: rec.seed,
     ...(rec.mods?.length ? { mods: rec.mods } : {}),
@@ -563,6 +570,7 @@ export function computeReview(rec: Recording): Review {
     ...(rec.officers ? { officers: officerReviews(rec) } : {}),
     ...(extras.length ? { extras } : {}),
   };
+  return { ...base, ia: iaCard(rec, base) };
 }
 
 /** How each extra suspect ended up, from their own events (`si`). */

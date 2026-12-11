@@ -1,5 +1,5 @@
 import { normalize, type Hit, type Level, type Vec3 } from '@ci/shared';
-import { damageDriver, hitCivilian, noteForce, threatNow } from './combat';
+import { damageDriver, hitCivilian, noteForce, partnerHit, threatNow } from './combat';
 import { DEFAULT_EQUIPMENT } from './equipment';
 import { raycast, type RayHit } from './raycast';
 import { asSuspect, targetSuspect } from './suspects';
@@ -67,7 +67,7 @@ export function rifleTrace(world: World, eye: Vec3, dir: Vec3): { hit: RayHit; s
   let pierced = 0;
   // A body is several shapes: stepping out of one can land on the next of the same person.
   for (let guard = 0; guard < 24 && left > 0; guard++) {
-    const hit = raycast(world, origin, dir, left);
+    const hit = raycast(world, origin, dir, left, { shooter: world.officers.indexOf(world.officer) });
     if (!hit) break;
     const step = hit.dist + 0.02;
     const next = { x: origin.x + dir.x * step, y: origin.y + dir.y * step, z: origin.z + dir.z * step };
@@ -137,5 +137,7 @@ export function fireRifle(world: World, eye: Vec3, fwd: Vec3): void {
       );
     else if (hit.kind === 'civilian')
       hitCivilian(world, hit.id, hit.zone, rf.damage[hit.zone] * scale, 'officer');
+    else if (hit.tag.startsWith('officer:'))
+      partnerHit(world, Number(hit.tag.slice(8)), world.officers.indexOf(world.officer));
   }
 }

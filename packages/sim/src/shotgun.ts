@@ -1,5 +1,5 @@
 import { normalize, type Hit, type Vec3, type Zone } from '@ci/shared';
-import { damageDriver, hitCivilian, noteForce, threatNow } from './combat';
+import { damageDriver, hitCivilian, noteForce, partnerHit, threatNow } from './combat';
 import { noteWound } from './bleed';
 import { DEFAULT_EQUIPMENT } from './equipment';
 import { limbFrom, takeLimb } from './limbs';
@@ -76,7 +76,7 @@ export function fireShotgun(world: World, eye: Vec3, fwd: Vec3): void {
       y: fwd.y + (side.y * Math.cos(a) + up.y * Math.sin(a)) * rad,
       z: fwd.z + (side.z * Math.cos(a) + up.z * Math.sin(a)) * rad,
     });
-    const hit = raycast(world, eye, dir, sg.range);
+    const hit = raycast(world, eye, dir, sg.range, { shooter: world.officers.indexOf(o) });
     const zone: Zone | null = hit && hit.kind !== 'world' ? hit.zone : null;
     const dmg = zone && hit ? sg.damage[zone] * pelletScale(hit.dist, sg.falloff, sg.farScale) : 0;
     pellets.push({ dir, hit, dmg });
@@ -155,4 +155,9 @@ export function fireShotgun(world: World, eye: Vec3, fwd: Vec3): void {
     civs.set(p.hit.id, c);
   }
   for (const [id, c] of civs) hitCivilian(world, id, c.zone, c.dmg, 'officer');
+  // Crossfire: a partner or backup officer in the pattern takes one hit, however many pellets.
+  const cops = new Set(
+    pellets.flatMap((p) => (p.hit?.kind === 'world' && p.hit.tag.startsWith('officer:') ? [p.hit.tag] : [])),
+  );
+  for (const tag of cops) partnerHit(world, Number(tag.slice(8)), world.officers.indexOf(o));
 }

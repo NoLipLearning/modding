@@ -1,4 +1,5 @@
-import { dist2d, wrapAngle, type Vec3 } from '@ci/shared';
+import { dist2d, wrapAngle, type Vec3, type Zone } from '@ci/shared';
+import { POSES } from './skeleton';
 import { planLane, walkInPoint, type Lane } from './backup';
 import { doorDistance } from './doors';
 import {
@@ -115,7 +116,7 @@ export function requestEms(world: World): void {
 /** One tick of the ambulance and its crew. */
 export function updateEms(world: World): void {
   const e = world.ems;
-  if (!e || e.phase === 'gone') return;
+  if (!e || e.phase === 'gone' || e.medics.some((m) => m.down)) return;
   const car = world.cars.find((c) => c.id === AMBULANCE);
   switch (e.phase) {
     case 'enRoute':
@@ -143,7 +144,7 @@ export function updateEms(world: World): void {
       leave(world, e, car);
       break;
   }
-  for (const m of e.medics) if (!m.gone) animate(world, m);
+  for (const m of e.medics) if (!m.gone && !m.down) animate(world, m);
   carry(world, e);
 }
 
@@ -439,4 +440,44 @@ export const onGurney = (world: World, id: string): boolean => !!world.ems?.held
 
 function medicSay(world: World, text: string): void {
   say(world, { type: 'speak', who: 'medic', text });
+}
+
+const MEDIC_SHOT = [
+  "You shot my partner! I'm a paramedic! It says it on my back!",
+  "Are you kidding me? We're the AMBULANCE!",
+  'Officer, I am filing a complaint, right after I stop the bleeding. Which is mine.',
+];
+
+/**
+ * Friendly fire on the ambulance crew (playtest, Dec 10: "you should be able to shoot everyone").
+ * The medic drops where he stands and the crew stops work for the rest of the call: shooting the
+ * people who were saving someone is a real cost, not a free gag. The review counts it as a
+ * bystander hit through the `civilianHit` event.
+ */
+export function shootMedic(
+  world: World,
+  i: number,
+  zone: Zone,
+  dmg: number,
+  by: 'officer' | 'driver',
+  weapon: 'pistol' | 'taser' | 'spray' | 'beanbag',
+): void {
+  const e = world.ems;
+  const m = e?.medics[i];
+  if (!e || !m || m.gone || m.down) return;
+  const first = !e.medics.some((x) => x.down);
+  m.down = true;
+  m.path = [];
+  m.pose = POSES.down.slice();
+  m.blend = POSES.down.slice();
+  world.events.push({ t: world.t, type: 'civilianHit', id: `medic:${i}`, zone, dead: dmg >= 60, by, weapon });
+  if (!first) return;
+  const other = e.medics.find((x) => !x.down && !x.gone);
+  if (other) {
+    other.path = [];
+    other.act = 'stand';
+    medicSay(world, world.rng.pick(MEDIC_SHOT));
+  }
+  if (by === 'officer')
+    radio(world, `All units, ${MEDIC_NAME} reports a crew member shot. By police. Again.`);
 }

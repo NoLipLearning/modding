@@ -96,6 +96,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
         }
       : {}),
     ...(a.ems ? { ems: lerpEms(a.ems, b.ems, k) } : {}),
+    ...(a.k9 ? { k9: a.k9 } : {}),
   };
 }
 

@@ -29,6 +29,8 @@ export type Medic = {
   runPhase: number;
   /** In the ambulance (or out the way he came). */
   gone: boolean;
+  /** Shot (friendly fire): lies where he fell, and the crew stops work. */
+  down?: boolean;
 };
 
 export function newMedic(pos: Vec3, yaw: number): Medic {

@@ -184,6 +184,21 @@ export function raycast(
         best = { kind: 'civilian', id: walkerId(i), zone: v.zone, part: v.part, local, p, n, dist: t };
       }
     });
+  // The ambulance crew: friendly fire is fire (playtest, Dec 10). Reported as civilians, id `medic:<i>`.
+  if (opts.civilians !== false)
+    (world.ems?.medics ?? []).forEach((m, i) => {
+      if (m.gone || m.down) return;
+      const skel = forwardKinematics(m.pose, m.pos, m.yaw);
+      for (const v of hitVolumes(skel)) {
+        const t = rayCapsule(origin, rd, v.a, v.b, v.r);
+        if (t < 0 || t > maxDist || (best && t >= best.dist)) continue;
+        const p = at(origin, rd, t);
+        const n = normalize(sub(p, closestOnSegment(p, v.a, v.b)));
+        const j = skel[v.pivot];
+        const local = applyT(j.R, sub(p, j.p));
+        best = { kind: 'civilian', id: `medic:${i}`, zone: v.zone, part: v.part, local, p, n, dist: t };
+      }
+    });
   // Partners on a co-op call: a stray round can find one (plan O9). Only checked when the caller
   // says which officer fired; the hit is tagged `officer:<index>`.
   if (opts.shooter !== undefined)

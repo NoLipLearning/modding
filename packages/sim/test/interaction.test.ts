@@ -158,6 +158,9 @@ describe('twists', () => {
     w.officer.pos = { x: w.driver.pos.x + 1, y: 0, z: w.driver.pos.z };
     say(w, 'search');
     expect(w.events.find((e) => e.type === 'search')).toMatchObject({ found: 'gun' });
+    // The pat-down lists what it found, gun first (playtest Dec 10).
+    const ev = w.events.find((e) => e.type === 'search');
+    expect(ev?.type === 'search' && ev.finds?.[0]?.kind).toBe('gun');
     expect(w.driver.waistGun).toBe(false);
     run(w, 20);
     expect(w.driver.gunOut).toBe(false);
