@@ -38,19 +38,65 @@ export function preloadClips(): void {
     .then((r) => (r.ok ? (r.json() as Promise<Index>) : null))
     .then((data) => {
       index = data?.clips ?? {};
-      const ids = Object.keys(index);
+      const ids = loadOrder(Object.keys(index));
       let next = 0;
       const worker = async () => {
         while (next < ids.length) await load(ids[next++]!);
       };
-      for (let i = 0; i < 4; i++) void worker();
+      for (let i = 0; i < 6; i++) void worker();
     })
     .catch(() => {
       index = {};
     });
 }
 
+/**
+ * The order clips load in the background. There are thousands, and a friend on the hosted link
+ * starts talking long before they have all arrived, so the officer's own lines come first and then
+ * the speakers take turns (one driver line, one civilian line, ...) instead of every driver line
+ * before anyone else's. A line asked for before its turn still jumps the queue (`clipSoon`).
+ */
+export function loadOrder(ids: string[]): string[] {
+  const by = new Map<string, string[]>();
+  for (const id of ids) {
+    const who = id.split('/')[0] ?? '';
+    let l = by.get(who);
+    if (!l) by.set(who, (l = []));
+    l.push(id);
+  }
+  const out = [...(by.get('officer') ?? [])];
+  by.delete('officer');
+  const lists = [...by.values()];
+  for (let i = 0; out.length < ids.length; i++) for (const l of lists) if (i < l.length) out.push(l[i]!);
+  return out;
+}
+
+/**
+ * For a line whose clip is on disk but not loaded yet: starts loading it now and resolves true
+ * once it can play (false if it can't). Null when there is no clip for the line at all.
+ */
+export function clipSoon(text: string, voice: VoiceId): Promise<boolean> | null {
+  const id = `${voice}/${lineKey(text)}`;
+  if (!audioGraph() || !index?.[id]) return null;
+  if (buffers.has(id)) return Promise.resolve(true);
+  return load(id).then(() => buffers.has(id));
+}
+
+const waiting = new Map<string, Promise<void>>();
+
 async function load(id: string): Promise<void> {
+  const busy = waiting.get(id);
+  if (busy) return busy;
+  const p = fetchClip(id);
+  waiting.set(id, p);
+  try {
+    await p;
+  } finally {
+    waiting.delete(id);
+  }
+}
+
+async function fetchClip(id: string): Promise<void> {
   const g = audioGraph();
   const file = index?.[id];
   if (!g || !file || buffers.has(id) || loading.has(id)) return;
@@ -133,6 +179,8 @@ export function playClip(
   rate = 1,
   /** Where the speaker stands, for a voice placed in the world (left, right, behind you). */
   at?: Vec3,
+  /** Seconds of the line already gone (a clip that arrived late joins the line where it has got to). */
+  skip = 0,
 ): { seconds: number; stop: () => void } | null {
   const g = audioGraph();
   if (!g) return null;
@@ -181,7 +229,8 @@ export function playClip(
     }
   };
   playing.add(src);
-  src.start(0, Math.min(from, buf.duration), Math.max(0.05, length));
+  const late = Math.max(0, Math.min(skip * rate, length - 0.05));
+  src.start(0, Math.min(from + late, buf.duration), Math.max(0.05, length - late));
   record({
     kind: 'clip',
     speaker: voice,
@@ -191,12 +240,12 @@ export function playClip(
     gain: gain.gain.value,
     at,
     muffled: !!muffle,
-    seconds: Math.min(length, buf.duration) / rate,
+    seconds: (Math.min(length, buf.duration) - late) / rate,
   });
   audioLog.push(`clip:${id}`);
   if (audioLog.length > 60) audioLog.shift();
   return {
-    seconds: Math.min(length, buf.duration) / rate,
+    seconds: (Math.min(length, buf.duration) - late) / rate,
     // A quick fade, so a voice that is cut off stops like a person does, not like a switch.
     stop: () => {
       try {

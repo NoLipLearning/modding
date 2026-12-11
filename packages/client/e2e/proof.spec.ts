@@ -209,6 +209,55 @@ const SCENES: Scene[] = [
     ],
   },
   {
+    name: 'hands',
+    title: 'First-person hands up close (1 m from the suspect) and from 3 m (day)',
+    setup: async (page) => {
+      await standingDriver(page, 'comply');
+      await page.evaluate(() => {
+        (window.__ci as unknown as { freeze(on: boolean): void }).freeze(true);
+        (window.__ci as unknown as Ci).world().officer.pos.z = -43;
+      });
+    },
+    shots: [
+      {
+        label: 'pistol aimed, 1 m',
+        before: (p) => aimAtChest(p, { weapon: 1, aim: true }, 0.8),
+        at: 'chest',
+        dist: 1,
+        angle: 0,
+        light: true,
+        times: [0],
+      },
+      {
+        label: 'pistol low, 1 m',
+        before: (p) => aimAtChest(p, { weapon: 1, aim: false }, 0.8),
+        at: 'chest',
+        dist: 1,
+        angle: 0,
+        light: true,
+        times: [0],
+      },
+      {
+        label: 'taser aimed, 1 m',
+        before: (p) => aimAtChest(p, { weapon: 2, aim: true }, 0.8),
+        at: 'chest',
+        dist: 1,
+        angle: 0,
+        light: true,
+        times: [0],
+      },
+      {
+        label: 'pistol aimed, 3 m',
+        before: (p) => aimAtChest(p, { weapon: 1, aim: true }, 0.8),
+        at: 'chest',
+        dist: 3,
+        angle: 0,
+        light: true,
+        times: [0],
+      },
+    ],
+  },
+  {
     name: 'gestures',
     title: "Plan 13 step 5: the officer's arms at the moment of contact (bodycam, nothing drawn)",
     setup: async (page) => {

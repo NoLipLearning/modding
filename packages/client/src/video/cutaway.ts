@@ -6,9 +6,13 @@ import * as THREE from 'three';
  * blocked. Rays run both ways, camera to person and person to camera, so a wall the camera has
  * swung inside is caught too (its faces only show from outside).
  */
+/** Seconds between recasting the cutaway's rays while the camera orbits. */
+export const CUTAWAY_EVERY = 0.12;
+
 export function createCutaway(level: THREE.Object3D) {
   const ray = new THREE.Raycaster();
   const hidden: THREE.Object3D[] = [];
+  const last: THREE.Object3D[] = [];
   const dir = new THREE.Vector3();
   const hits: THREE.Intersection[] = [];
   const box = new THREE.Box3();
@@ -48,9 +52,23 @@ export function createCutaway(level: THREE.Object3D) {
         cast(t, cam);
       }
     },
-    /** Shows everything `clear` hid. */
+    /**
+     * Hides again what the last `clear` hid, without casting a single ray. Casting against the
+     * whole town for every body point was what made the spin stutter, and the camera moves only a
+     * little between frames, so the rays are recast a few times a second (`CUTAWAY_EVERY`).
+     */
+    again(): void {
+      for (const o of last) {
+        if (!o.visible) continue;
+        o.visible = false;
+        hidden.push(o);
+      }
+    },
+    /** Shows everything `clear` or `again` hid (and remembers it for `again`). */
     restore(): void {
       for (const o of hidden) o.visible = true;
+      last.length = 0;
+      last.push(...hidden);
       hidden.length = 0;
     },
   };
