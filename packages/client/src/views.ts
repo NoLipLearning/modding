@@ -123,7 +123,9 @@ const OFFICER_LOOK = {
  * rebuilt for every call (bystanders, extra suspects, walkers), so one left undisposed is a leak.
  * Materials are shared between bodies and stay; only meshes' own geometry and sprite pictures go.
  */
-function dropBody(h: HumanView): void {
+export function dropBody(h: HumanView): void {
+  // Release replacement meshes and restore the originals so traversal can free both.
+  h.heal();
   h.root.removeFromParent();
   h.root.traverse((o) => {
     const m = o as THREE.Mesh;

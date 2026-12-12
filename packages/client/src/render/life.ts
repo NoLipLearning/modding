@@ -8,6 +8,7 @@
  *  - a hit (a bullet that doesn't drop him, a punch) knocks the body back and it wobbles as it
  *    recovers. Worked out from the hit's time, not stepped, so seeking a replay gives the same pose.
  */
+import { BODY_SCALE, RIG } from '@ci/sim';
 import { wrapAngle } from '@ci/shared';
 
 /** Spring stiffness per pose key (higher = quicker); order matches POSE_KEYS in @ci/sim. */
@@ -29,6 +30,7 @@ const OMEGA = [
   9, // hipRx
   9, // kneeR
 ];
+const LEG = BODY_SCALE * (RIG.thigh + RIG.shin);
 const N = OMEGA.length;
 
 export type LifeInput = {
@@ -93,6 +95,7 @@ export function createLife(seed: number) {
         lastT = f.t;
         lastX = f.x;
         lastZ = f.z;
+        stride = 0;
         speed = 0;
         look = 0;
         return pose;
@@ -127,15 +130,18 @@ export function createLife(seed: number) {
         const k = Math.min(1, (speed - 0.35) / 1.2);
         // 0 walking, 1 running: longer, higher strides, bent arms pumping, a lean and a lower body.
         const run = Math.min(1, Math.max(0, (speed - 2.2) / 1.8));
-        // Step rate from the stride length, so the feet keep up with the ground instead of sliding.
-        const strideLen = 1.5 + run * 1.9;
-        stride += dt * ((Math.PI * 2 * Math.max(speed, 0.9)) / strideLen);
+        // Each stance covers twice the ankle reach. Round the turns at toe-off and
+        // heel strike, keeping the support foot moving nearly linearly under the hip.
+        const reach = LEG * (0.52 + 0.2 * run);
+        const strideLen = 4 * reach * Math.max(0.45, k) * (1 + 0.55 * run);
+        stride += dt * ((Math.PI * 2 * speed) / strideLen);
         const s = Math.sin(stride);
         const c = Math.cos(stride);
-        const swingAmp = (0.42 + run * 0.4) * k;
-        const reach = run * 0.18 * k; // a runner's legs work more in front of the body
-        out[12]! += s * swingAmp - reach;
-        out[14]! -= s * swingAmp + reach;
+        const travel = (2 / Math.PI) * Math.asin(s * 0.985);
+        const angle = Math.asin((travel * reach) / LEG) * k;
+        const lean = run * 0.18 * k;
+        out[12]! += angle - lean;
+        out[14]! -= angle + lean;
         // A knee folds while its leg swings forward (the hip angle falling) and stays nearly straight
         // while it carries the weight. The old cycle had this backwards: legs swung through stiff
         // and buckled while pushing off, which is what made the walk look so wrong.

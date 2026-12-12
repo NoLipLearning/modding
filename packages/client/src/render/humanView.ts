@@ -400,6 +400,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       const nextWear = wearKey(colors);
       const shown = bodyMeshes.length ? bodyMeshes[0]!.visible : true;
       if (nextShape !== shape) {
+        sculpt.heal(); // Restore hidden base geometry before disposing the old body.
         // A new build or hair: the sculpted body is rebuilt (its shapes are cached per variant).
         for (const m of sculpt.meshes) {
           m.removeFromParent();

@@ -1,3 +1,4 @@
+import { BODY_SCALE, POSES, RIG } from '@ci/sim';
 import { describe, expect, test } from 'vitest';
 import { createLife } from '../src/render/life';
 
@@ -80,4 +81,30 @@ describe('walking with busy hands', () => {
     expect(held.maxArm).toBeLessThan(0.05);
     expect(held.maxLeg).toBeGreaterThan(0.2);
   });
+});
+
+test.each([30, 60, 120])('planted foot stays within 2 cm at %i fps', (fps) => {
+  for (const speed of [1, 1.55, 2]) {
+    const life = createLife(1);
+    let start: number | undefined;
+    let worst = 0;
+    let contacts = 0;
+    for (let i = 0; i <= 4 * fps; i++) {
+      const t = i / fps;
+      const z = t * speed;
+      const p = life.apply(POSES.idle, { ...at(t), z });
+      const hip = p[12]!;
+      const knee = p[13]!;
+      if (t < 1 || knee > 0.09 || Math.abs(hip) > 0.35 * Math.min(1, (speed - 0.35) / 1.2)) {
+        start = undefined;
+        continue;
+      }
+      const foot = z - BODY_SCALE * (RIG.thigh * Math.sin(hip) + RIG.shin * Math.sin(hip + knee));
+      if (start === undefined) contacts++;
+      start ??= foot;
+      worst = Math.max(worst, Math.abs(foot - start));
+    }
+    expect(contacts).toBeGreaterThanOrEqual(3);
+    expect(worst).toBeLessThan(0.02);
+  }
 });
