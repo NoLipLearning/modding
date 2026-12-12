@@ -82,3 +82,51 @@ export async function loadCityModel(name: string, maxAniso: number): Promise<THR
   }
   return src.clone();
 }
+
+/** Paid Leave PD's own Blender street props (tools/blender/street-props.py), committed in public/models/street. */
+export const STREET_PROPS = [
+  'bench',
+  'bus_stop',
+  'news_box',
+  'vending',
+  'stop_sign',
+  'traffic_light',
+  'parking_meter',
+  'picnic_table',
+  'barrel',
+  'porta_potty',
+  'shopping_cart',
+  'payphone',
+  'atm',
+  'pallets',
+] as const;
+export type StreetProp = (typeof STREET_PROPS)[number];
+
+const propReady = new WeakSet<THREE.Object3D>();
+
+/** A copy of one street prop; lamp and screen materials glow so they read at night. */
+export async function loadStreetProp(name: string, maxAniso: number): Promise<THREE.Group | null> {
+  const gltf = await loadGltf(`${import.meta.env.BASE_URL}models/street/${name}.glb`);
+  if (!gltf) return null;
+  const src = gltf.scene;
+  if (!propReady.has(src)) {
+    propReady.add(src);
+    src.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh) m.castShadow = m.receiveShadow = true;
+    });
+    forEachMaterial(src, (m) => {
+      if (/^(lamp_|screen)/.test(m.name)) {
+        m.emissive.copy(m.color);
+        m.emissiveIntensity = 1.2;
+      }
+      if (m.name === 'glass') {
+        m.transparent = true;
+        m.opacity = 0.35;
+        m.depthWrite = false;
+      }
+    });
+    setAnisotropy(src, maxAniso);
+  }
+  return src.clone();
+}
