@@ -209,6 +209,31 @@ const SCENES: Scene[] = [
     ],
   },
   {
+    name: 'armed',
+    title: 'A suspect who grabbed the officer pistol: the gun must show in his hand',
+    setup: async (page) => {
+      await standingDriver(page, 'fight');
+      await page.evaluate(() => {
+        const ci = window.__ci as unknown as Ci & { freeze(on: boolean): void };
+        const w = ci.world() as unknown as {
+          driver: { gunOut: boolean; fireCd: number; state: string };
+          officer: { weapon: number; disarmed?: boolean };
+        };
+        w.officer.weapon = 0;
+        w.officer.disarmed = true;
+        w.driver.gunOut = true;
+        w.driver.fireCd = 1000;
+        w.driver.state = 'armed';
+        ci.advance(0.5);
+        ci.freeze(true);
+      });
+    },
+    shots: [
+      { label: 'front', at: 'body', dist: 2.5, angle: 0, light: true },
+      { label: 'his right', at: 'body', dist: 2, angle: -Math.PI / 2, light: true },
+    ],
+  },
+  {
     name: 'hands',
     title: 'First-person hands up close (1 m from the suspect) and from 3 m (day)',
     setup: async (page) => {
