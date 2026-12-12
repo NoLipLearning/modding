@@ -2,7 +2,7 @@
 # Makes the AI voice clips for every line in content/voices/lines.json with Kokoro-82M
 # (https://huggingface.co/hexgrad/Kokoro-82M, Apache-2.0, so clips can ship in a paid release).
 # Runs offline once the model is downloaded. Run from the repository root:
-#   bash tools/make-voices.sh            make clips that don't exist yet
+#   bash tools/make-voices.sh            make clips that don't exist yet (safe to stop and rerun)
 #   bash tools/make-voices.sh --again    remake every clip (after changing a voice)
 # Voices per speaker are set in tools/make-voices-kokoro.py.
 # Clips go to packages/client/public/voice/ai/<who>/<file>.m4a (or .mp3 / .wav), then the clip
@@ -53,15 +53,31 @@ done < <(node -e '
 
 made=0
 if [[ $n -gt 0 ]]; then
-  echo "Speaking $n line(s) with Kokoro..."
-  "$PY" tools/make-voices-kokoro.py < "$JOBS" >/dev/null
-  while IFS=$'\t' read -r who key _text wav; do
+  echo "Speaking $n line(s) with Kokoro. Each clip is saved as soon as it is made, so you can stop"
+  echo "(Ctrl+C) and run this again: it carries on from where it stopped."
+  start=$(date +%s)
+  # Kokoro prints who/key as it finishes each line; turn it into a finished clip right away.
+  while IFS= read -r done_line; do
+    [[ "$done_line" == */* ]] || continue
+    who="${done_line%%/*}"
+    key="${done_line#*/}"
+    wav="$WORK/$who--$key.wav"
+    [[ -f "$wav" ]] || continue
     dir="$OUT/$who"
     mkdir -p "$dir"
     rm -f "$dir/$key".*
     encode "$wav" "$dir/$key" >/dev/null
+    rm -f "$wav"
     made=$((made + 1))
-  done < "$JOBS"
+    if (( made % 10 == 0 || made == n )); then
+      el=$(( $(date +%s) - start ))
+      left=$(( el * (n - made) / made ))
+      echo "clip $made of $n, about $(( (left + 59) / 60 )) min left"
+    fi
+  done < <("$PY" tools/make-voices-kokoro.py < "$JOBS")
+  if (( made < n )); then
+    echo "The voice program stopped after $made of $n clips. Run this again to make the rest."
+  fi
 fi
 rm -rf "$WORK"
 echo "Made $made clip(s)."
