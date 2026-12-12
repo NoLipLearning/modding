@@ -699,7 +699,16 @@ export function createPlay(d: PlayDeps) {
           voice = medic ? 'medic' : civ ? 'civilian' : 'driver';
           spoken = voiced(e, voice, Math.min(1, 6 / Math.max(6, dd)), from);
         } else {
-          voice = e.who === 'dispatch' ? 'dispatch' : e.who === 'medic' ? 'medic' : 'officer';
+          voice =
+            e.who === 'dispatch'
+              ? 'dispatch'
+              : e.who === 'medic'
+                ? 'medic'
+                : e.who === 'civilian'
+                  ? 'civilian'
+                  : e.who === 'driver'
+                    ? 'driver'
+                    : 'officer';
           spoken = voiced(e, voice);
         }
         const label = e.si ? suspectOf(w, e).extra?.label : w.incident.roles.driver.label;
