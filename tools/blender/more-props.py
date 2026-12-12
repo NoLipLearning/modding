@@ -28,8 +28,9 @@ def legs4(w, d, h, m, t=0.06, z0=0):
 
 
 def wheel(x, y, r=0.35, w=0.25, z=None):
-    cyl(r, w, (x, y, r if z is None else z), BLACK, 12, rot=(0, R90, 0))
-    cyl(r * 0.5, w + 0.02, (x, y, r if z is None else z), STEEL, 8, rot=(0, R90, 0))
+    # Axle along Y: vehicles run along X. Tyre plus a chunky hub on each side.
+    cyl(r, w, (x, y, r if z is None else z), BLACK, 14, rot=(R90, 0, 0))
+    cyl(r * 0.55, w + 0.04, (x, y, r if z is None else z), STEEL, 10, rot=(R90, 0, 0))
 
 
 def sign_post(face, h=2.2, shape=4, size=0.35):
@@ -683,6 +684,92 @@ def roof_coffee():
     cyl(0.046, 0.04, (0, 0, 0.06), BROWN, 10)
 
 
+# ---- Batch 9: park and harbor ----
+def swing_set():
+    for x in (-1.3, 1.3):
+        for s in (-1, 1):
+            box((0.08, 0.08, 2.3), (x, s * 0.45, 1.1), RED, 0, rot=(math.radians(s * 12), 0, 0))
+    box((2.7, 0.1, 0.1), (0, 0, 2.2), RED, 0)
+    for x in (-0.6, 0.6):
+        for k in (-0.2, 0.2):
+            cyl(0.01, 1.6, (x + k, 0, 1.4), STEEL, 4)
+        box((0.5, 0.2, 0.04), (x, 0, 0.6), BLACK, 0.01)
+
+
+def slide():
+    box((0.6, 0.6, 0.06), (-1.0, 0, 1.5), YELLOW, 0.01)
+    legs4(0.6, 0.6, 1.5, BLUE, 0.06)
+    box((0.5, 2.4, 0.05), (0.1, 0, 0.8), YELLOW, 0.01, rot=(math.radians(38), 0, R90))
+    for i in range(5):
+        box((0.5, 0.05, 0.05), (-1.25, 0, 0.3 * i + 0.2), BLUE, 0)
+
+
+def spring_rider():
+    cyl(0.04, 0.4, (0, 0, 0.2), STEEL, 6)
+    box((0.6, 0.25, 0.3), (0, 0, 0.55), C("rider_green", 0x60c040, 0.5), 0.08)  # an anxious frog
+    sphere(0.17, (0.3, 0, 0.8), C("rider_green", 0x60c040, 0.5), 8)
+    for y in (-0.08, 0.08):
+        sphere(0.06, (0.36, y, 0.95), WHITE, 6)
+
+
+def water_fountain():
+    cyl(0.15, 0.85, (0, 0, 0.43), GREY, 10)
+    cyl(0.25, 0.12, (0, 0, 0.9), STEEL, 12, r2=0.2)
+    cyl(0.02, 0.08, (0.08, 0, 0.98), STEEL, 6)
+
+
+def statue():
+    box((1.0, 1.0, 1.0), (0, 0, 0.5), STONE, 0.04)
+    box((0.5, 0.3, 0.7), (0, 0, 1.45), C("bronze", 0x8a6a3a, 0.4, 0.6), 0.05)  # the Founder, holding a donut
+    sphere(0.22, (0, 0, 2.0), C("bronze", 0x8a6a3a, 0.4, 0.6), 8)
+    box((0.1, 0.1, 0.5), (0.3, 0, 1.75), C("bronze", 0x8a6a3a, 0.4, 0.6), 0, rot=(0, math.radians(-30), 0))
+    cyl(0.1, 0.04, (0.42, -0.05, 2.0), DONUT, 10, rot=(R90, 0, 0))
+    sphere(0.1, (0.1, -0.1, 2.25), WHITE, 6)  # pigeon, permanent resident
+
+
+def duck_sign():
+    cyl(0.04, 1.2, (0, 0, 0.6), WOOD, 6)
+    box((0.7, 0.04, 0.45), (0, 0, 1.35), WHITE, 0.01)
+    sphere(0.1, (-0.1, -0.03, 1.35), YELLOW, 6)
+    box((0.5, 0.05, 0.05), (0, -0.04, 1.35), RED, 0, rot=(0, math.radians(45), 0))  # NO duck arrests
+
+
+def park_bin():
+    cyl(0.28, 0.9, (0, 0, 0.45), GREEN, 12)
+    cyl(0.3, 0.06, (0, 0, 0.92), BLACK, 12)
+
+
+def bollard():
+    cyl(0.18, 0.6, (0, 0, 0.3), IRON, 10)
+    sphere(0.2, (0, 0, 0.62), IRON, 8)
+    cyl(0.08, 0.04, (0.18, 0, 0.45), C("rope", 0xc8a870, 0.9), 8, rot=(0, R90, 0))
+
+
+def life_ring():
+    box((0.1, 0.1, 1.4), (0, 0.05, 0.7), WOOD, 0)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.3, minor_radius=0.08, major_segments=12, minor_segments=6,
+                                     location=(0, -0.05, 1.2), rotation=(R90, 0, 0))
+    _finish(bpy.context.object, ORANGE, 0)
+
+
+def dinghy():
+    box((2.2, 1.0, 0.4), (0, 0, 0.2), C("dinghy_grey", 0x8a9aa8, 0.6), 0.15)
+    box((0.3, 0.95, 0.06), (0, 0, 0.4), WOOD, 0)
+    box((0.2, 0.2, 0.4), (-1.15, 0, 0.5), BLACK, 0.03)  # outboard
+
+
+def bait_cooler():
+    box((0.7, 0.45, 0.45), (0, 0, 0.23), WHITE, 0.04)
+    box((0.72, 0.47, 0.1), (0, 0, 0.5), BLUE, 0.03)
+    box((0.3, 0.02, 0.15), (0, -0.24, 0.3), YELLOW, 0)
+
+
+def bbq_park():
+    cyl(0.05, 0.9, (0, 0, 0.45), IRON, 6)
+    box((0.7, 0.5, 0.25), (0, 0, 0.95), BLACK, 0.02)
+    box((0.68, 0.48, 0.02), (0, 0, 1.08), IRON, 0)
+
+
 BATCHES = {
     "2-streets": [hydrant, crosswalk_sign, kids_sign, speed_bump, manhole, storm_drain, bike_rack, utility_box,
                   mailbox_cluster, recycling, sandwich_board, planter, power_pole, sawhorse],
@@ -697,6 +784,8 @@ BATCHES = {
                      kiddie_pool, grill, satellite_dish, lawn_chairs, transformer_box, warning_sign, fence_gate],
     "8-police-gear": [evidence_bag, evidence_markers, traffic_cone2, road_flare, spike_strip2, breathalyzer,
                       clipboard, tape_stand, body_bag, roof_coffee],
+    "9-park-and-harbor": [swing_set, slide, spring_rider, water_fountain, statue, duck_sign, park_bin, bollard,
+                          life_ring, dinghy, bait_cooler, bbq_park],
 }
 for fns in BATCHES.values():
     for f in fns:
