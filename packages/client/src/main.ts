@@ -12,6 +12,9 @@ import '@fontsource/ibm-plex-mono/600.css';
 import './ui/styles.css';
 import { createApp } from './app';
 import { bindQuit } from './desktop';
+import { startSentry } from './sentry';
+
+void startSentry().catch(() => {});
 
 function fail(msg: string): void {
   const box = document.getElementById('err');
