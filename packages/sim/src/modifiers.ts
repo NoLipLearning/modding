@@ -226,7 +226,7 @@ export function modStamina(t: number, mods: readonly ModId[] | undefined): numbe
 // ---- the rookie, the moon and the paperwork -----------------------------------------------
 
 export const PARTNER = 'Dale';
-const QUIPS: readonly string[] = [
+export const QUIPS: readonly string[] = [
   'Is it weird that I can hear my own pulse? Asking for me.',
   'I am 90 percent sure I locked the car. The other 10 percent is doing a lot of work.',
   'Should I be writing this down? What if I write it down wrong?',
