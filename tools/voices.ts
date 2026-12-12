@@ -195,11 +195,19 @@ function showStatus(): void {
       const dir = join(VOICE_DIR, k, l.voice);
       return ['mp3', 'wav', 'ogg', 'm4a'].some((ext) => existsSync(join(dir, `${l.key}.${ext}`)));
     });
+  // While a run is still finding lines, lines.json is the old list: new lines aren't counted yet.
+  const running = existsSync(PROGRESS) && (Date.now() - statSync(PROGRESS).mtimeMs) / 60_000 < 10;
+  const runMsg = running ? readFileSync(PROGRESS, 'utf8').trim() : '';
+  if (running && runMsg.startsWith('Listing lines:') && !runMsg.includes('done')) {
+    console.log(`Still finding lines (${runMsg.replace('Listing lines: ', '')}).`);
+    console.log('The counts below are from the OLD line list, so new lines are not counted yet.');
+    console.log('The real missing count shows once finding lines is done.\n');
+  }
   const missing = list.filter((l) => !has(l));
   const n = (x: number) => x.toLocaleString('en-US');
   const pct = list.length ? Math.floor(((list.length - missing.length) / list.length) * 100) : 100;
   console.log(
-    `${n(list.length - missing.length)} of ${n(list.length)} lines voiced (${pct}%), ${n(missing.length)} missing.`,
+    `${n(list.length - missing.length)} of ${n(list.length)} lines voiced (${pct}%), ${n(missing.length)} missing${running && runMsg.startsWith('Listing lines:') && !runMsg.includes('done') ? ' so far' : ''}.`,
   );
   for (const v of VOICE_IDS) {
     const of = list.filter((l) => l.voice === v);
