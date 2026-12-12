@@ -1,4 +1,12 @@
-import { computeReview, headlineFor, modNames, shiftAwards, tryNotes, type Shift } from '@ci/sim';
+import {
+  CHASE_ENDINGS,
+  computeReview,
+  headlineFor,
+  modNames,
+  shiftAwards,
+  tryNotes,
+  type Shift,
+} from '@ci/sim';
 import type { DailyRecord } from '../saves';
 import { el, mmss } from './dom';
 import { newsLine } from './news';
@@ -55,7 +63,7 @@ export function showShiftReport(
     el(
       'div',
       'eyebrow',
-      `${shift.opts.daily ? `Daily shift ${shift.opts.daily}` : 'Patrol shift'} · ${mmss(shift.t)} · Paid Leave PD`,
+      `${shift.opts.daily ? `Daily shift ${shift.opts.daily}` : shift.opts.pursuitRun ? 'Spike Strip' : 'Patrol shift'} · ${mmss(shift.t)} · Paid Leave PD`,
     ),
     el('h1', '', shift.endReason === 'End of shift.' ? 'Shift over' : shift.endReason.replace(/\.$/, '')),
   );
@@ -122,6 +130,17 @@ export function showShiftReport(
     ul.append(li);
   }
   list.append(ul);
+  // The Spike Strip mission: the named ending the chase earned.
+  if (shift.chaseEnding) {
+    const box = el('div', 'chaseEnding');
+    box.id = 'chaseEnding';
+    box.append(
+      el('h2', '', `Ending: ${shift.chaseEnding.name}`),
+      el('p', '', shift.chaseEnding.text),
+      el('p', 'nd', `One of ${CHASE_ENDINGS.length} ways this can end. Run it again for another.`),
+    );
+    list.prepend(box);
+  }
   // A crew shift ends with one silly award each (plan O9).
   const awards = shiftAwards(
     shift.calls.flatMap((c) => (c.recording ? [c.recording] : [])),

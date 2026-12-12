@@ -316,6 +316,10 @@ export function createApp(screen: HTMLCanvasElement) {
 
   /** The ride-along tutorial: the sergeant's scripted call, with a compliant driver and no twists. */
   const startRideAlong = () => start({ rideAlong: true });
+  // The Spike Strip mission: just the pursuit, the crash, and the driver (Eric, Dec 12).
+  document
+    .getElementById('spikeBtn')
+    ?.addEventListener('click', () => start({ shift: { pursuitRun: true } }));
   /** Done or skipped: the title screen stops pushing it. */
   const markRideAlong = () => {
     save = withTutorial(save, 'rideAlong', true);
@@ -668,7 +672,8 @@ export function createApp(screen: HTMLCanvasElement) {
     lastRun = { ...withSeed({ ...o, ...(seed !== undefined ? { seed } : {}) }), shift: o.shift ?? {}, mods };
     // A new player's first shift is short and starts with an easy call; never on the Daily.
     beta.track({ type: 'start', what: o.rideAlong ? 'ride' : o.daily ? 'daily' : 'shift' });
-    const firstShift = !o.daily && !o.rideAlong && (o.firstShift ?? isFirstShift(save));
+    const firstShift =
+      !o.daily && !o.rideAlong && !o.shift?.pursuitRun && (o.firstShift ?? isFirstShift(save));
     const ride = o.rideAlong ? incidentById(RIDE_ALONG_ID) : undefined;
     const shift = createShift(level, {
       ...(ride ? { tutorial: ride, time: o.time ?? 'dusk' } : {}),
@@ -676,6 +681,7 @@ export function createApp(screen: HTMLCanvasElement) {
       incidents: PLAY_INCIDENTS,
       ...(o.shift?.length ? { length: o.shift.length } : {}),
       ...(o.shift?.spike ? { spike: o.shift.spike } : {}),
+      ...(o.shift?.pursuitRun ? { pursuitRun: true } : {}),
       ...(firstShift ? { firstShift } : {}),
       // A new player's first three shifts have shorter gaps between calls.
       ...(!o.daily && !o.rideAlong && save.career.shifts < 3 ? { early: true } : {}),
