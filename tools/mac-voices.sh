@@ -4,8 +4,7 @@
 #
 # What it does, start to finish:
 #   1. gets the latest game from GitHub (the game branch, whatever branch you were on)
-#   2. lists every line the game can say (a bot plays every call; progress is printed and saved,
-#      so you can stop with Ctrl+C and run this again to carry on)
+#   2. uses the line list that comes with the game (--relist remakes it by playing every call: slow)
 #   3. makes a clip for each line that has none (also saved as it goes)
 #   4. commits ONLY the voice files to a new branch, pushes it and opens the pull request page
 #   5. puts you back on the branch you started on
@@ -38,8 +37,14 @@ git fetch --quiet origin "$GAME"
 git checkout --quiet -B "$branch" "origin/$GAME"
 npm install --silent
 
-echo "2/4 Listing every line the game can say (the slow part; Ctrl+C is safe, rerun to resume)..."
-npm run --silent voices
+# The line list (content/voices/lines.json) comes with the game, so this skips straight to the clips.
+# Add --relist to make the list again by playing every call (slow; only after big dialogue changes).
+if [[ " $* " == *" --relist "* ]]; then
+  echo "2/4 Listing every line the game can say (the slow part; Ctrl+C is safe, rerun to resume)..."
+  npm run --silent voices
+else
+  echo "2/4 Using the line list that came with the game (add --relist to remake it)."
+fi
 
 echo "3/4 Making clips for lines that have none..."
 bash tools/make-voices.sh
