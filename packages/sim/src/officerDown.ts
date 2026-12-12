@@ -48,9 +48,11 @@ function officerOut(world: World, o: Officer): void {
 }
 
 function revive(world: World, o: Officer, by: Officer): void {
+  const tased = o.down?.tased;
   delete o.down;
   o.alive = true;
-  o.hp = REVIVE_HP;
+  // Tased, not hurt: they keep their own health.
+  if (!tased) o.hp = REVIVE_HP;
   o.deathT = 0;
   o.revived = (o.revived ?? 0) + 1;
   // Whoever got them up also stopped the bleeding; the limp or the shaky arm stays (plan O2).
@@ -149,7 +151,12 @@ export function updateDowned(world: World): void {
     const d = o.down;
     if (!d) continue;
     if (d.heldAt !== world.tick) d.prog = 0;
-    if (world.t >= d.until && !world.mission.ended) officerOut(world, o);
+    if (d.tased && world.t >= d.until) {
+      // The cycle is over: up on their own feet, health as it was.
+      delete o.down;
+      o.alive = true;
+      world.events.push({ t: world.t, type: 'officerUp', by: world.officers.indexOf(o), self: true });
+    } else if (world.t >= d.until && !world.mission.ended) officerOut(world, o);
   }
 }
 
