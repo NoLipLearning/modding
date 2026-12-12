@@ -30,7 +30,7 @@ SPOTS = [
     ('hydrant', 7.0, 26, E), ('hydrant', -7.0, -34, W), ('hydrant', -7.0, 80, W), ('crosswalk_sign', -7.2, -7.5, W),
     ('kids_sign', 7.2, 46, E), ('manhole', 2.5, 30, 0), ('manhole', -2.5, -60, 0), ('storm_drain', 6.2, 10, E), ('storm_drain', -6.2, -26, W),
     ('bike_rack', 8.4, 30, E), ('utility_box', -8.6, 30, W), ('mailbox_cluster', -8.6, 52, W), ('recycling', 8.6, 52, E),
-    ('sandwich_board', 8.2, -30, E), ('planter', -8.6, -48, W), ('planter', 8.6, -52, E), ('lottery_sign', 8.6, -42, E), ('pallets', 9.0, 84, E), ('shopping_cart', -7.4, -30.5, 0.6), ('picnic_table', -10.5, 46, 0),
+    ('sandwich_board', 8.2, -30, E), ('planter', -8.6, -48, W), ('planter', 8.6, -60, E), ('lottery_sign', 8.6, -42, E), ('pallets', 9.0, 84, E), ('shopping_cart', -7.4, -30.5, 0.6), ('picnic_table', -10.5, 46, 0),
 ]
 def clash(x, z, r):
     for c in L['colliders']:
