@@ -14,8 +14,22 @@ function buildId(): string {
   return `${sha} ${new Date().toISOString().slice(0, 10)}`;
 }
 
+/** Full commit id for Sentry releases: Render gives it at build time, otherwise ask git. */
+function releaseId(): string | undefined {
+  if (process.env.RENDER_GIT_COMMIT) return process.env.RENDER_GIT_COMMIT;
+  try {
+    return execSync('git rev-parse HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim();
+  } catch {
+    return undefined;
+  }
+}
+
 export default defineConfig({
   base: './',
-  build: { target: 'es2022', chunkSizeWarningLimit: 1500 },
-  define: { __BUILD__: JSON.stringify(buildId()) },
+  // Source maps only for the hosted build (it has a Sentry DSN) so crash stack traces show real
+  // file names and lines. Sentry reads them from the game's own address; no upload token needed.
+  build: { target: 'es2022', chunkSizeWarningLimit: 1500, sourcemap: !!process.env.VITE_SENTRY_DSN },
+  define: { __BUILD__: JSON.stringify(buildId()), __RELEASE__: JSON.stringify(releaseId()) },
 });
