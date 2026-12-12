@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # One command to voice every new line on Eric's Mac (the cloud can't run the voice program).
 # Usage, from the modding folder:   git pull && bash tools/mac-voices.sh
-# It lists every line the game can say (a bot plays every call, so give it a while), makes the
+# It lists every line the game can say (a bot plays every call, so give it a while; it prints progress
+# and saves as it goes, so stopping and rerunning picks up where it left off), makes the
 # clips that are missing with Kokoro, and pushes them to their own branch for a Claude thread to
 # merge. Your own recordings in voice/mine/ are never touched.
 set -euo pipefail

@@ -4,6 +4,11 @@
  *   npm run voices -- --index write packages/client/public/voice/index.json from the clips on disk
  *   npm run voices -- --check the release check: list lines with no clip, fail if there are any
  *   npm run voices -- --part 0/4 ... --part 3/4, then --merge 4: the same listing split over four runs
+ *   npm run voices -- --jobs 1  play the calls in one process (by default it uses several at once)
+ *
+ * Playing the calls is slow, so each finished call is saved in .voices-cache/lines/ as it goes. Stop
+ * the run any time (Ctrl+C) and start it again: it skips what is done. The saved work is thrown away
+ * by itself when the game's code or content changes. A progress line is printed after every call.
  *
  * Clips live in packages/client/public/voice/:
  *   ai/<voice>/<key>.mp3     made by the AI voice program (tools/make-voices.sh)
@@ -14,8 +19,12 @@
  * script), and by playing every call many times with a bot that gives random orders and listening
  * to what gets said (that catches replies written inside the game's code).
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { spawn, execSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { cpus } from 'node:os';
 import { join } from 'node:path';
+import { createInterface } from 'node:readline';
 import { buildCatalog, lineKey, VOICE_IDS, type Incident, type VoiceId } from '../packages/shared/src/index';
 import {
   COMMAND_TEXT,
@@ -54,6 +63,8 @@ type Line = { voice: VoiceId; key: string; text: string };
 const VOICE_DIR = 'packages/client/public/voice';
 
 const lines = new Map<string, Line>();
+/** The lines found by the job being played right now (saved to the cache when it finishes). */
+let sink: Map<string, Line> | null = null;
 const add = (voice: VoiceId, text: string) => {
   const t = text.trim();
   // Lines with no words, or mostly upper case shouts of a line we already have, share a clip.
@@ -64,6 +75,11 @@ const add = (voice: VoiceId, text: string) => {
   // Keep the mixed-case spelling: it reads better to the voice program than ALL CAPS.
   if (!old || (old.text === old.text.toUpperCase() && t !== t.toUpperCase()))
     lines.set(id, { voice, key, text: t });
+  if (sink) {
+    const o = sink.get(id);
+    if (!o || (o.text === o.text.toUpperCase() && t !== t.toUpperCase()))
+      sink.set(id, { voice, key, text: t });
+  }
 };
 const strings = (v: unknown): string[] =>
   typeof v === 'string'
@@ -80,6 +96,116 @@ const PART = partArg ? { i: Number(partArg[1]), n: Number(partArg[2]) } : { i: 0
 let job = 0;
 /** True for the jobs this part plays (every job when the run is not split). */
 const mine = () => job++ % PART.n === PART.i;
+
+/**
+ * A fingerprint of the game's code and content: saved calls are only reused while it stays the same,
+ * so a code change never leaves old lines in the list.
+ */
+function fingerprint(): string {
+  try {
+    const sh = (c: string) =>
+      execSync(c, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 });
+    return createHash('sha1')
+      .update(sh('git rev-parse HEAD'))
+      .update(sh('git diff HEAD -- packages content/incidents content/levels tools/voices.ts'))
+      .update(sh('git ls-files --others --exclude-standard -- packages content/incidents content/levels'))
+      .digest('hex')
+      .slice(0, 12);
+  } catch {
+    return 'no-git';
+  }
+}
+
+const QUEUE: { id: string; run: () => void }[] = [];
+/** Queues one slow job (one call, one chase or one shift) if this part plays it. */
+const queue = (id: string, run: () => void) => {
+  if (mine()) QUEUE.push({ id: id.replace(/[^\w.-]+/g, '_'), run });
+};
+const fmtMin = (ms: number) =>
+  ms < 90_000 ? `~${Math.max(1, Math.round(ms / 1000))} s` : `~${Math.round(ms / 60_000)} min`;
+
+/** Plays the queued jobs, reusing saved ones and saving each new one as soon as it finishes. */
+function runQueue(): void {
+  const dir = join('.voices-cache', 'lines', fingerprint());
+  mkdirSync(dir, { recursive: true });
+  const report = process.argv.includes('--progress-pipe');
+  let ran = 0;
+  let ranMs = 0;
+  QUEUE.forEach((j, i) => {
+    const file = join(dir, `${j.id}.json`);
+    let cached = false;
+    if (existsSync(file)) {
+      try {
+        for (const l of JSON.parse(readFileSync(file, 'utf8')) as Line[]) add(l.voice, l.text);
+        cached = true;
+      } catch {
+        /* a half-written file from a stopped run: play it again */
+      }
+    }
+    if (!cached) {
+      const t0 = Date.now();
+      sink = new Map();
+      j.run();
+      writeFileSync(`${file}.tmp`, JSON.stringify([...sink.values()]));
+      // Written whole then renamed, so a stop mid-write never leaves a broken save.
+      renameSync(`${file}.tmp`, file);
+      sink = null;
+      ran++;
+      ranMs += Date.now() - t0;
+    }
+    const left = QUEUE.length - i - 1;
+    if (report)
+      console.log(`@@progress ${i + 1} ${QUEUE.length} ${cached ? 0 : 1} ${ranMs / Math.max(ran, 1)}`);
+    else
+      console.error(
+        `${i + 1}/${QUEUE.length} calls${cached ? ' (saved earlier)' : ''}, ${lines.size.toLocaleString('en-US')} lines${ran ? `, ${fmtMin((ranMs / ran) * left)} left` : ''}`,
+      );
+  });
+}
+
+/** `npm run voices` with no --part: plays the calls in several processes at once, then merges. */
+async function runParallel(n: number): Promise<void> {
+  console.error(
+    `Playing every call in ${n} processes at once. Progress is saved; Ctrl+C and rerun to resume.`,
+  );
+  const state = Array.from({ length: n }, () => ({ done: 0, total: 0, avg: 0 }));
+  const t0 = Date.now();
+  let lastPrint = 0;
+  const codes = await Promise.all(
+    state.map(
+      (st, i) =>
+        new Promise<number>((res) => {
+          const child = spawn(
+            process.execPath,
+            ['--import', 'tsx', 'tools/voices.ts', '--part', `${i}/${n}`, '--progress-pipe'],
+            { stdio: ['ignore', 'pipe', 'inherit'] },
+          );
+          createInterface({ input: child.stdout }).on('line', (l) => {
+            const m = /^@@progress (\d+) (\d+) (\d) ([\d.]+)/.exec(l);
+            if (!m) return void (/^part \d+\//.test(l) || console.log(l));
+            st.done = Number(m[1]);
+            st.total = Number(m[2]);
+            if (m[3] === '1') st.avg = Number(m[4]);
+            const done = state.reduce((a, s) => a + s.done, 0);
+            const total = state.reduce((a, s) => a + s.total, 0);
+            const leftMs = Math.max(...state.map((s) => (s.total - s.done) * s.avg));
+            const now = Date.now();
+            if (now - lastPrint < 2000 && done < total) return;
+            lastPrint = now;
+            console.error(
+              `${done}/${total || '?'} calls played, ${fmtMin(now - t0)} so far${leftMs ? `, ${fmtMin(leftMs)} left` : ''}`,
+            );
+          });
+          child.on('exit', (code) => res(code ?? 1));
+        }),
+    ),
+  );
+  if (codes.some((c) => c !== 0)) {
+    console.error('A part stopped early. Run it again: finished calls are saved and will be skipped.');
+    process.exit(1);
+  }
+  mergeParts(n);
+}
 
 function listLines(): void {
   // The game's own loader: it fills in the calls that are built on top of another call.
@@ -153,28 +279,30 @@ function listLines(): void {
   };
   for (const inc of incidents) {
     const level = levels.get(inc.level);
-    if (!level || !mine()) continue;
-    if (PART.n > 1) console.error(`part ${PART.i}: ${inc.id}`);
-    for (const driverMode of ['comply', 'fight', 'flee', 'asHappened'] as const)
-      for (let seed = 1; seed <= 6; seed++) {
-        const w = createWorld(level, inc, { seed, driverMode, twists: seed % 2 ? 'random' : 'none' });
-        let seen = 0;
-        let r = seed * 7919;
-        const rnd = () => (r = (Math.imul(r, 1103515245) + 12345) >>> 0) / 4294967296;
-        for (let tick = 0; tick < 30 * 150 && !w.ended; tick++) {
-          const o = w.officer;
-          const d = w.driver;
-          // Stay a few steps from the suspect, facing them.
-          const dx = d.pos.x - o.pos.x;
-          const dz = d.pos.z - o.pos.z;
-          const input: PlayerInput = { ...emptyInput(w), yaw: Math.atan2(-dx, -dz), pitch: -0.05 };
-          if (tick % 45 === 0) input.command = ids[Math.floor(rnd() * ids.length)] as PlayerInput['command'];
-          if (Math.hypot(dx, dz) > 3.5) input.move = { x: 0, z: 1 };
-          if (tick % 300 === 150) input.interact = true;
-          step(w, input);
-          seen = listen(w, seen);
+    if (!level) continue;
+    queue(`call-${inc.id}`, () => {
+      for (const driverMode of ['comply', 'fight', 'flee', 'asHappened'] as const)
+        for (let seed = 1; seed <= 6; seed++) {
+          const w = createWorld(level, inc, { seed, driverMode, twists: seed % 2 ? 'random' : 'none' });
+          let seen = 0;
+          let r = seed * 7919;
+          const rnd = () => (r = (Math.imul(r, 1103515245) + 12345) >>> 0) / 4294967296;
+          for (let tick = 0; tick < 30 * 150 && !w.ended; tick++) {
+            const o = w.officer;
+            const d = w.driver;
+            // Stay a few steps from the suspect, facing them.
+            const dx = d.pos.x - o.pos.x;
+            const dz = d.pos.z - o.pos.z;
+            const input: PlayerInput = { ...emptyInput(w), yaw: Math.atan2(-dx, -dz), pitch: -0.05 };
+            if (tick % 45 === 0)
+              input.command = ids[Math.floor(rnd() * ids.length)] as PlayerInput['command'];
+            if (Math.hypot(dx, dz) > 3.5) input.move = { x: 0, z: 1 };
+            if (tick % 300 === 150) input.interact = true;
+            step(w, input);
+            seen = listen(w, seen);
+          }
         }
-      }
+    });
   }
 
   // 3. A few patrol shifts: offers, acknowledgements and handoffs on the radio.
@@ -192,33 +320,34 @@ function listLines(): void {
     // The pursuit: the request for spikes, the units calling the chase, and how it ended.
     for (const t of [SPIKE_DONE, SPIKE_MISSED, SPIKE_UNANSWERED]) add('dispatch', t);
     for (const point of spikePoints(map))
-      for (let seed = 1; seed <= 8; seed++) {
-        if (!mine()) continue;
-        add(
-          'dispatch',
-          SPIKE_REQUEST.replace('{name}', 'Unit 12')
-            .replace('{what}', runnerFor(seed).what)
-            .replace('{where}', point.name),
-        );
-        const w = createShift(map, { seed, incidents: callable }).patrol;
-        w.cars = w.cars.filter((c) => !c.ai);
-        startPursuit(w, { point: point.id, seed });
-        for (let tick = 0; tick < 30 * 120 && w.pursuit?.phase !== 'over'; tick++)
-          stepAll(w, [emptyInput(w)]);
-        for (const e of w.events) if (e.type === 'radio' && e.from) add('civilian', e.text);
-      }
-    for (let seed = 1; seed <= 4; seed++) {
-      if (!mine()) continue;
-      const shift = createShift(map, { seed, incidents: callable, length: 900 });
-      for (let tick = 0; tick < 30 * 900 && !shift.ended; tick++) {
-        const inp = emptyInput(shift.patrol);
-        if (seed % 2 && tick % 600 === 300) inp.answer = true;
-        stepShift(shift, [inp]);
-      }
-      for (const l of shift.radio)
-        if (l.who !== 'notice') add(l.who === 'dispatch' ? 'dispatch' : 'officer', l.text);
-    }
+      for (let seed = 1; seed <= 8; seed++)
+        queue(`chase-${point.id}-${seed}`, () => {
+          add(
+            'dispatch',
+            SPIKE_REQUEST.replace('{name}', 'Unit 12')
+              .replace('{what}', runnerFor(seed).what)
+              .replace('{where}', point.name),
+          );
+          const w = createShift(map, { seed, incidents: callable }).patrol;
+          w.cars = w.cars.filter((c) => !c.ai);
+          startPursuit(w, { point: point.id, seed });
+          for (let tick = 0; tick < 30 * 120 && w.pursuit?.phase !== 'over'; tick++)
+            stepAll(w, [emptyInput(w)]);
+          for (const e of w.events) if (e.type === 'radio' && e.from) add('civilian', e.text);
+        });
+    for (let seed = 1; seed <= 4; seed++)
+      queue(`shift-${seed}`, () => {
+        const shift = createShift(map, { seed, incidents: callable, length: 900 });
+        for (let tick = 0; tick < 30 * 900 && !shift.ended; tick++) {
+          const inp = emptyInput(shift.patrol);
+          if (seed % 2 && tick % 600 === 300) inp.answer = true;
+          stepShift(shift, [inp]);
+        }
+        for (const l of shift.radio)
+          if (l.who !== 'notice') add(l.who === 'dispatch' ? 'dispatch' : 'officer', l.text);
+      });
   }
+  runQueue();
 
   mkdirSync('content/voices', { recursive: true });
   if (PART.n > 1) {
@@ -320,4 +449,10 @@ if (process.argv.includes('--index')) writeIndex();
 else if (process.argv.includes('--merge'))
   mergeParts(Number(process.argv[process.argv.indexOf('--merge') + 1]));
 else if (process.argv.includes('--check')) checkClips();
-else listLines();
+else {
+  const jobsArg = Number(process.argv[process.argv.indexOf('--jobs') + 1]);
+  const n =
+    process.argv.includes('--jobs') && jobsArg > 0 ? jobsArg : Math.min(6, Math.max(1, cpus().length - 1));
+  if (partArg || n <= 1) listLines();
+  else void runParallel(n);
+}
