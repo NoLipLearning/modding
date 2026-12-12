@@ -12,7 +12,10 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x6a7078, 1.6));
 const sun = new THREE.DirectionalLight(0xfff2dd, 2.4);
 sun.position.set(-3, 8, 6);
 scene.add(sun);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshLambertMaterial({ color: 0x8a9098 }));
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(60, 60),
+  new THREE.MeshLambertMaterial({ color: 0x8a9098 }),
+);
 ground.rotation.x = -Math.PI / 2;
 scene.add(ground);
 const cam = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.1, 100);

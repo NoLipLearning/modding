@@ -85,8 +85,20 @@ export async function loadCityModel(name: string, maxAniso: number): Promise<THR
 
 /** Paid Leave PD's own Blender street props (tools/blender/street-props.py), committed in public/models/street. */
 export const STREET_PROPS = [
-  'bench', 'bus_stop', 'news_box', 'vending', 'stop_sign', 'traffic_light', 'parking_meter',
-  'picnic_table', 'barrel', 'porta_potty', 'shopping_cart', 'payphone', 'atm', 'pallets',
+  'bench',
+  'bus_stop',
+  'news_box',
+  'vending',
+  'stop_sign',
+  'traffic_light',
+  'parking_meter',
+  'picnic_table',
+  'barrel',
+  'porta_potty',
+  'shopping_cart',
+  'payphone',
+  'atm',
+  'pallets',
 ] as const;
 export type StreetProp = (typeof STREET_PROPS)[number];
 
