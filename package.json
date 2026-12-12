@@ -26,6 +26,7 @@
     "server": "npm run start -w @ci/server",
     "beats": "tsx tools/beats.ts",
     "voices": "tsx tools/voices.ts",
+    "voices:status": "tsx tools/voices.ts --status",
     "chaos": "tsx tools/chaos.ts",
     "proof": "node tools/proof.mjs",
     "balance": "tsx tools/balance.ts",

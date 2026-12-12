@@ -72,7 +72,9 @@ if [[ $n -gt 0 ]]; then
     if (( made % 10 == 0 || made == n )); then
       el=$(( $(date +%s) - start ))
       left=$(( el * (n - made) / made ))
-      echo "clip $made of $n, about $(( (left + 59) / 60 )) min left"
+      msg="clip $made of $n, about $(( (left + 59) / 60 )) min left"
+      echo "$msg"
+      echo "Making clips: $msg" > "$CACHE/progress.txt"
     fi
   done < <("$PY" tools/make-voices-kokoro.py < "$JOBS")
   if (( made < n )); then
@@ -81,6 +83,7 @@ if [[ $n -gt 0 ]]; then
 fi
 rm -rf "$WORK"
 echo "Made $made clip(s)."
+echo "Making clips: done, made $made clip(s)." > "$CACHE/progress.txt"
 node --import tsx tools/voices.ts --index
 # How long each line lasts and where the voice sits in its clip (the game trims the silence when it plays).
 if command -v ffmpeg >/dev/null 2>&1; then

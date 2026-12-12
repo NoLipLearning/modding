@@ -4,6 +4,7 @@
  *   npm run voices -- --index write packages/client/public/voice/index.json from the clips on disk
  *   npm run voices -- --check the release check: list lines with no clip, fail if there are any
  *   npm run voices -- --part 0/4 ... --part 3/4, then --merge 4: the same listing split over four runs
+ *   npm run voices -- --status  how many lines have a clip, by speaker (safe to run while a voice run goes)
  *   npm run voices -- --jobs 1  play the calls in one process (by default it uses several at once)
  *
  * Playing the calls is slow, so each finished call is saved in .voices-cache/lines/ as it goes. Stop
@@ -21,7 +22,16 @@
  */
 import { spawn, execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { cpus } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -156,11 +166,58 @@ function runQueue(): void {
     const left = QUEUE.length - i - 1;
     if (report)
       console.log(`@@progress ${i + 1} ${QUEUE.length} ${cached ? 0 : 1} ${ranMs / Math.max(ran, 1)}`);
-    else
-      console.error(
-        `${i + 1}/${QUEUE.length} calls${cached ? ' (saved earlier)' : ''}, ${lines.size.toLocaleString('en-US')} lines${ran ? `, ${fmtMin((ranMs / ran) * left)} left` : ''}`,
-      );
+    else {
+      const msg = `${i + 1}/${QUEUE.length} calls${cached ? ' (saved earlier)' : ''}, ${lines.size.toLocaleString('en-US')} lines${ran ? `, ${fmtMin((ranMs / ran) * left)} left` : ''}`;
+      console.error(msg);
+      noteProgress(`Listing lines: ${msg}`);
+    }
   });
+}
+
+const PROGRESS = join('.voices-cache', 'progress.txt');
+/** Leaves the latest progress line where `--status` can read it from another window. */
+function noteProgress(msg: string): void {
+  try {
+    mkdirSync('.voices-cache', { recursive: true });
+    writeFileSync(PROGRESS, `${msg}\n`);
+  } catch {
+    /* progress is only a nicety */
+  }
+}
+
+/** `--status`: how many of the game's lines have a clip, from the files on disk right now. */
+function showStatus(): void {
+  if (!existsSync('content/voices/lines.json'))
+    return void console.log('No line list yet: run `npm run voices`.');
+  const list = JSON.parse(readFileSync('content/voices/lines.json', 'utf8')) as Line[];
+  const has = (l: Line) =>
+    (['mine', 'ai'] as const).some((k) => {
+      const dir = join(VOICE_DIR, k, l.voice);
+      return ['mp3', 'wav', 'ogg', 'm4a'].some((ext) => existsSync(join(dir, `${l.key}.${ext}`)));
+    });
+  const missing = list.filter((l) => !has(l));
+  const n = (x: number) => x.toLocaleString('en-US');
+  const pct = list.length ? Math.floor(((list.length - missing.length) / list.length) * 100) : 100;
+  console.log(
+    `${n(list.length - missing.length)} of ${n(list.length)} lines voiced (${pct}%), ${n(missing.length)} missing.`,
+  );
+  for (const v of VOICE_IDS) {
+    const of = list.filter((l) => l.voice === v);
+    if (!of.length) continue;
+    const miss = missing.filter((l) => l.voice === v).length;
+    console.log(
+      `  ${v.padEnd(9)} ${n(of.length - miss).padStart(6)} of ${n(of.length).padEnd(6)}${miss ? `  ${n(miss)} missing` : ''}`,
+    );
+  }
+  if (existsSync(PROGRESS)) {
+    const age = (Date.now() - statSync(PROGRESS).mtimeMs) / 60_000;
+    const last = readFileSync(PROGRESS, 'utf8').trim();
+    if (age < 10) console.log(`Running now: ${last}`);
+    else console.log(`Last run said (${Math.round(age)} min ago): ${last}`);
+  }
+  console.log(
+    `The line list was made ${new Date(statSync('content/voices/lines.json').mtimeMs).toLocaleString()}.`,
+  );
 }
 
 /** `npm run voices` with no --part: plays the calls in several processes at once, then merges. */
@@ -192,9 +249,9 @@ async function runParallel(n: number): Promise<void> {
             const now = Date.now();
             if (now - lastPrint < 2000 && done < total) return;
             lastPrint = now;
-            console.error(
-              `${done}/${total || '?'} calls played, ${fmtMin(now - t0)} so far${leftMs ? `, ${fmtMin(leftMs)} left` : ''}`,
-            );
+            const msg = `${done}/${total || '?'} calls played, ${fmtMin(now - t0)} so far${leftMs ? `, ${fmtMin(leftMs)} left` : ''}`;
+            console.error(msg);
+            noteProgress(`Listing lines: ${msg}`);
           });
           child.on('exit', (code) => res(code ?? 1));
         }),
@@ -397,6 +454,7 @@ function writeLines(lines: Line[]): void {
   writeFileSync('content/voices/LINES.md', md.join('\n'));
   const by = VOICE_IDS.map((v) => `${v} ${list.filter((l) => l.voice === v).length}`).join(', ');
   console.log(`${list.length} lines (${by}) → content/voices/lines.json and LINES.md`);
+  noteProgress(`Listing lines: done, ${list.length} lines found. Making clips is next.`);
 }
 
 /** Lists the clips on disk so the game knows which lines have a recording. */
@@ -449,6 +507,7 @@ if (process.argv.includes('--index')) writeIndex();
 else if (process.argv.includes('--merge'))
   mergeParts(Number(process.argv[process.argv.indexOf('--merge') + 1]));
 else if (process.argv.includes('--check')) checkClips();
+else if (process.argv.includes('--status')) showStatus();
 else {
   const jobsArg = Number(process.argv[process.argv.indexOf('--jobs') + 1]);
   const n =
