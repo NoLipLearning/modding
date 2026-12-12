@@ -6,7 +6,7 @@ import { hashSeed } from './modifiers';
  * function of the shift's seed and its clock alone, so it needs no saved state and every peer
  * hears the same thing. It never touches the shift's random stream.
  */
-const LINES: readonly string[] = [
+export const BANTER_LINES: readonly string[] = [
   'All units, Paid Leave PD reminds you that paid leave is a benefit, not a goal. It is a very nice benefit.',
   'Be advised, the paid leave waitlist is now three weeks. Please schedule your incidents accordingly.',
   'Attention all units: the chief will hold a press conference this afternoon to announce a press conference.',
@@ -74,7 +74,7 @@ const LINES: readonly string[] = [
 ];
 
 /** Lines that only fit a crew: two or more officers on the shift (plan O9). */
-const CREW_LINES: readonly string[] = [
+export const CREW_LINES: readonly string[] = [
   'All units, reminder: riding two to a car is a partnership, not a hostage situation. Please stop telling dispatch otherwise.',
   'Be advised, carpooling to calls saves the department eleven dollars a year. Thank you for your sacrifice.',
   'Dispatch reminds partnered units that the passenger does not control the radio. The passenger knows what they did.',
@@ -107,10 +107,10 @@ export function banterLine(
   // With a crew, about one window in three goes to a line about working together.
   if (crew >= 2 && hashSeed(`banter-crew:${seed}:${n}`) % 3 === 0)
     return CREW_LINES[hashSeed(`banter:${seed}:${n}`) % CREW_LINES.length]!;
-  const lines = time === 'night' ? LINES : DAYTIME_LINES;
+  const lines = time === 'night' ? BANTER_LINES : DAYTIME_LINES;
   return lines[hashSeed(`banter:${seed}:${n}`) % lines.length]!;
 }
 
 /** A line that names the night ("tonight", "last night") only fits a night shift. */
 export const saysNight = (line: string): boolean => /\btonight\b|\blast night\b|\bgood night\b/i.test(line);
-const DAYTIME_LINES = LINES.filter((l) => !saysNight(l));
+const DAYTIME_LINES = BANTER_LINES.filter((l) => !saysNight(l));

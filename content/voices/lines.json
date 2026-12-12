@@ -2141,6 +2141,11 @@
  },
  {
   "voice": "civilian",
+  "key": "no-train-c9ff59",
+  "text": "no train."
+ },
+ {
+  "voice": "civilian",
   "key": "nobody-crosses-delphine-not-since-the-474493",
   "text": "Nobody crosses Delphine. Not since the scone incident."
  },
@@ -2153,6 +2158,11 @@
   "voice": "civilian",
   "key": "nobody-touch-the-thermostat-nobody-7a8fd5",
   "text": "Nobody touch the thermostat. Nobody."
+ },
+ {
+  "voice": "civilian",
+  "key": "occupied-234cde",
+  "text": "Occupied!"
  },
  {
   "voice": "civilian",
@@ -2353,6 +2363,11 @@
   "voice": "civilian",
   "key": "should-i-be-writing-this-down-05e016",
   "text": "Should I be writing this down? What if I write it down wrong?"
+ },
+ {
+  "voice": "civilian",
+  "key": "sir-this-is-a-crime-scene-524f8f",
+  "text": "Sir, this is a crime scene."
  },
  {
   "voice": "civilian",
@@ -2731,6 +2746,11 @@
  },
  {
   "voice": "civilian",
+  "key": "we-do-not-serve-police-we-e59a85",
+  "text": "We do not serve police. We do serve police. Which one are you?"
+ },
+ {
+  "voice": "civilian",
   "key": "we-dont-ask-questions-here-but-ff89ac",
   "text": "We don't ask questions here. But I'm asking this one."
  },
@@ -2763,6 +2783,11 @@
   "voice": "civilian",
   "key": "we-were-yelling-he-didnt-touch-d7473b",
   "text": "We were yelling. He didn't touch me. I dropped the plate."
+ },
+ {
+  "voice": "civilian",
+  "key": "welcome-to-burger-warrant-can-i-8f3949",
+  "text": "Welcome to Burger Warrant, can I take your"
  },
  {
   "voice": "civilian",
@@ -2871,13 +2896,48 @@
  },
  {
   "voice": "dispatch",
+  "key": "all-units-a-citizen-called-in-92be4c",
+  "text": "All units, a citizen called in to compliment an officer. We are tracing the call."
+ },
+ {
+  "voice": "dispatch",
+  "key": "all-units-a-man-at-the-bc6282",
+  "text": "All units, a man at the front desk would like to report a crime. Please, somebody, take this one."
+ },
+ {
+  "voice": "dispatch",
+  "key": "all-units-be-advised-mandatory-team-76635e",
+  "text": "All units be advised, mandatory team building tonight. Bring a friend. Do not bring a friend."
+ },
+ {
+  "voice": "dispatch",
   "key": "all-units-disregard-the-pursuit-the-b585c5",
   "text": "All units, disregard the pursuit. The vehicle has stopped. In a building."
  },
  {
   "voice": "dispatch",
+  "key": "all-units-friendly-fire-is-still-3ba2b1",
+  "text": "All units, friendly fire is still on. It was never off. Please stop asking if it is off."
+ },
+ {
+  "voice": "dispatch",
   "key": "all-units-if-you-took-the-c2d15a",
   "text": "All units, if you took the patrol car with the cup holder, bring it back. It has the cup holder."
+ },
+ {
+  "voice": "dispatch",
+  "key": "all-units-internal-affairs-is-holding-0f86e5",
+  "text": "All units, internal affairs is holding a bake sale. Everything is free. Nobody is going."
+ },
+ {
+  "voice": "dispatch",
+  "key": "all-units-lost-and-found-has-d32400",
+  "text": "All units, lost and found has a single glove. If you are missing one glove, come get your glove."
+ },
+ {
+  "voice": "dispatch",
+  "key": "all-units-new-policy-the-new-39e36f",
+  "text": "All units, new policy: the new policy memo will be summarized in a follow-up memo."
  },
  {
   "voice": "dispatch",
@@ -2893,6 +2953,16 @@
   "voice": "dispatch",
   "key": "all-units-pursuit-is-over-vehicle-f61aa1",
   "text": "All units, pursuit is over. Vehicle is stopped. Nice work, somebody."
+ },
+ {
+  "voice": "dispatch",
+  "key": "all-units-reminder-riding-two-to-a14a35",
+  "text": "All units, reminder: riding two to a car is a partnership, not a hostage situation. Please stop telling dispatch otherwise."
+ },
+ {
+  "voice": "dispatch",
+  "key": "all-units-reminder-shift-change-is-fe7c69",
+  "text": "All units, reminder: shift change is when the shift changes. We are not offering clarification."
  },
  {
   "voice": "dispatch",
@@ -2981,13 +3051,38 @@
  },
  {
   "voice": "dispatch",
+  "key": "all-units-someone-is-asking-for-161c98",
+  "text": "All units, someone is asking for the officer who handled \"the thing last week.\" Please advise which thing."
+ },
+ {
+  "voice": "dispatch",
   "key": "all-units-someone-set-the-station-59ef3e",
   "text": "All units, someone set the station microwave to \"lieutenant.\" Nobody knows what it does."
  },
  {
   "voice": "dispatch",
+  "key": "all-units-the-buddy-system-is-d437f0",
+  "text": "All units, the buddy system is back. Please pick a buddy. Please do not pick dispatch."
+ },
+ {
+  "voice": "dispatch",
   "key": "all-units-the-chief-has-gone-dbdc14",
   "text": "All units, the chief has gone viral again. Do not watch it. Everyone has watched it."
+ },
+ {
+  "voice": "dispatch",
+  "key": "all-units-the-de-escalation-workshop-8c36a6",
+  "text": "All units, the de-escalation workshop is cancelled due to a fight about the de-escalation workshop."
+ },
+ {
+  "voice": "dispatch",
+  "key": "all-units-the-department-has-purchased-6124dc",
+  "text": "All units, the department has purchased a tank. Nobody knows why. Please do not ask the tank."
+ },
+ {
+  "voice": "dispatch",
+  "key": "all-units-the-department-reminds-you-091494",
+  "text": "All units, the department reminds you that blaming your partner is not in the report template. Yet."
  },
  {
   "voice": "dispatch",
@@ -3006,8 +3101,33 @@
  },
  {
   "voice": "dispatch",
+  "key": "all-units-the-lieutenant-would-like-f5d890",
+  "text": "All units, the lieutenant would like to remind you he is available for questions. He is not."
+ },
+ {
+  "voice": "dispatch",
   "key": "all-units-the-new-radios-arrive-1fffb5",
   "text": "All units, the new radios arrive tomorrow. This radio would like you to know it heard that."
+ },
+ {
+  "voice": "dispatch",
+  "key": "all-units-the-press-office-asks-e45684",
+  "text": "All units, the press office asks that you stop calling it \"an oopsie\" on camera."
+ },
+ {
+  "voice": "dispatch",
+  "key": "all-units-the-sergeant-would-like-bec4ca",
+  "text": "All units, the sergeant would like his chair back. He knows it was you. He does not know which you."
+ },
+ {
+  "voice": "dispatch",
+  "key": "all-units-the-supply-closet-is-f7ae7b",
+  "text": "All units, the supply closet is out of everything except the supply closet."
+ },
+ {
+  "voice": "dispatch",
+  "key": "all-units-the-vending-machine-is-802e49",
+  "text": "All units, the vending machine is not accepting coins. Repeat, not accepting coins. Previous message withdrawn."
  },
  {
   "voice": "dispatch",
@@ -3018,6 +3138,76 @@
   "voice": "dispatch",
   "key": "all-units-whoever-took-the-good-796737",
   "text": "All units, whoever took the good stapler, the good stapler has been reported missing. Again."
+ },
+ {
+  "voice": "dispatch",
+  "key": "attention-all-units-someone-left-a-1b349a",
+  "text": "Attention all units. Someone left a casserole in the briefing room. It is no longer a casserole."
+ },
+ {
+  "voice": "dispatch",
+  "key": "attention-all-units-the-chief-will-53adea",
+  "text": "Attention all units: the chief will hold a press conference this afternoon to announce a press conference."
+ },
+ {
+  "voice": "dispatch",
+  "key": "attention-the-break-room-fridge-purge-a3b62e",
+  "text": "Attention: the break room fridge purge is at noon. Your yogurt is in the purge. It was always in the purge."
+ },
+ {
+  "voice": "dispatch",
+  "key": "be-advised-carpooling-to-calls-saves-31ed9b",
+  "text": "Be advised, carpooling to calls saves the department eleven dollars a year. Thank you for your sacrifice."
+ },
+ {
+  "voice": "dispatch",
+  "key": "be-advised-city-council-approved-our-cf3b57",
+  "text": "Be advised, city council approved our budget increase. All of it is earmarked for a second tank."
+ },
+ {
+  "voice": "dispatch",
+  "key": "be-advised-last-weeks-body-camera-961090",
+  "text": "Be advised, last week's body camera footage has been lost. Not lost lost. Department lost."
+ },
+ {
+  "voice": "dispatch",
+  "key": "be-advised-one-of-you-has-38f8c0",
+  "text": "Be advised, one of you has been eating in the cruiser. Dispatch can hear it over the radio. Dispatch is hungry."
+ },
+ {
+  "voice": "dispatch",
+  "key": "be-advised-the-drone-program-is-e3cb97",
+  "text": "Be advised, the drone program is suspended after the drone was arrested for trespassing."
+ },
+ {
+  "voice": "dispatch",
+  "key": "be-advised-the-new-guidelines-document-177bbb",
+  "text": "Be advised, the new guidelines document is the old guidelines document, with a nicer cover."
+ },
+ {
+  "voice": "dispatch",
+  "key": "be-advised-the-new-slogan-well-e90e93",
+  "text": "Be advised, the new slogan \"Well, We Showed Up\" tested very well with a focus group of us."
+ },
+ {
+  "voice": "dispatch",
+  "key": "be-advised-the-paid-leave-waitlist-19c8e7",
+  "text": "Be advised, the paid leave waitlist is now three weeks. Please schedule your incidents accordingly."
+ },
+ {
+  "voice": "dispatch",
+  "key": "be-advised-the-parking-lot-is-8df2cd",
+  "text": "Be advised, the parking lot is full of parking. Plan accordingly."
+ },
+ {
+  "voice": "dispatch",
+  "key": "be-advised-the-station-cat-has-d719c2",
+  "text": "Be advised, the station cat has been promoted to Sergeant. Salary unchanged."
+ },
+ {
+  "voice": "dispatch",
+  "key": "be-advised-there-is-a-pigeon-18d7be",
+  "text": "Be advised, there is a pigeon on the dispatch window. The pigeon is not a unit."
  },
  {
   "voice": "dispatch",
@@ -3061,8 +3251,83 @@
  },
  {
   "voice": "dispatch",
+  "key": "dispatch-has-a-lovely-new-chair-6d4f2a",
+  "text": "Dispatch has a lovely new chair. The chair squeaks. Please enjoy this broadcast."
+ },
+ {
+  "voice": "dispatch",
+  "key": "dispatch-is-out-of-the-good-f85eda",
+  "text": "Dispatch is out of the good pens. Dispatch is now using the other pens."
+ },
+ {
+  "voice": "dispatch",
+  "key": "dispatch-notes-it-is-very-quiet-0ecc86",
+  "text": "Dispatch notes it is very quiet. Dispatch is not saying that out loud. Dispatch just said it out loud."
+ },
+ {
+  "voice": "dispatch",
+  "key": "dispatch-notes-the-coffee-machine-has-5d3ed9",
+  "text": "Dispatch notes the coffee machine has been upgraded to \"acceptable.\" Morale is up four percent."
+ },
+ {
+  "voice": "dispatch",
+  "key": "dispatch-reminds-all-units-i-smelled-7efe0c",
+  "text": "Dispatch reminds all units: \"I smelled something\" is not probable cause for the food truck."
+ },
+ {
+  "voice": "dispatch",
+  "key": "dispatch-reminds-partnered-units-that-th-bfdb85",
+  "text": "Dispatch reminds partnered units that the passenger does not control the radio. The passenger knows what they did."
+ },
+ {
+  "voice": "dispatch",
+  "key": "dispatch-to-all-units-the-break-19a067",
+  "text": "Dispatch to all units. The break room microwave has been declared a crime scene. Please stop heating fish."
+ },
+ {
+  "voice": "dispatch",
+  "key": "dispatch-to-all-units-the-k-360b52",
+  "text": "Dispatch to all units: the K-9 has bitten his handler again. Both are now on paid leave."
+ },
+ {
+  "voice": "dispatch",
+  "key": "dispatch-to-all-units-todays-password-af2c51",
+  "text": "Dispatch to all units: today's password is \"password.\" Please change it. Please do not change it."
+ },
+ {
+  "voice": "dispatch",
+  "key": "dispatch-to-the-whole-crew-whoever-a8d1a1",
+  "text": "Dispatch to the whole crew: whoever keeps keying up just to breathe, we know it is you. All of you."
+ },
+ {
+  "voice": "dispatch",
   "key": "follow-the-arrow-l-for-the-f9ae90",
   "text": "Follow the arrow. L for the lights if you want to feel important. Hold it for the siren."
+ },
+ {
+  "voice": "dispatch",
+  "key": "headquarters-confirms-the-building-is-no-6070fb",
+  "text": "Headquarters confirms the building is not haunted. The building is, however, very old."
+ },
+ {
+  "voice": "dispatch",
+  "key": "headquarters-reminds-all-units-that-the-139929",
+  "text": "Headquarters reminds all units that the suggestion box is a box, not a policy."
+ },
+ {
+  "voice": "dispatch",
+  "key": "headquarters-reminds-all-units-that-the-6a81e1",
+  "text": "Headquarters reminds all units that the evidence room is not a snack room. The donuts in bag 114 are evidence."
+ },
+ {
+  "voice": "dispatch",
+  "key": "headquarters-reminds-all-units-to-hydrat-f3cdf1",
+  "text": "Headquarters reminds all units to hydrate. Headquarters is currently drinking coffee."
+ },
+ {
+  "voice": "dispatch",
+  "key": "headquarters-reminds-all-units-to-switch-ef2d2c",
+  "text": "Headquarters reminds all units to switch on your body camera, or at least look like you meant to."
  },
  {
   "voice": "dispatch",
@@ -3096,6 +3361,16 @@
  },
  {
   "voice": "dispatch",
+  "key": "please-be-advised-the-department-wellnes-9b88fc",
+  "text": "Please be advised, the department wellness hour has been moved to the same hour as everything else."
+ },
+ {
+  "voice": "dispatch",
+  "key": "please-stop-using-the-word-quiet-afced7",
+  "text": "Please stop using the word \"quiet.\" We have talked about this."
+ },
+ {
+  "voice": "dispatch",
   "key": "public-works-says-the-meter-has-e725f6",
   "text": "Public Works says the meter has a clean record."
  },
@@ -3108,6 +3383,31 @@
   "voice": "dispatch",
   "key": "reminder-from-hr-you-are-allowed-c13d94",
   "text": "Reminder from HR: you are allowed to feel your feelings between the hours of two and two-fifteen."
+ },
+ {
+  "voice": "dispatch",
+  "key": "reminder-the-department-values-you-the-740391",
+  "text": "Reminder: the department values you. The department also values the printer. The printer is down."
+ },
+ {
+  "voice": "dispatch",
+  "key": "reminder-the-mandatory-fun-seminar-is-b11eb1",
+  "text": "Reminder: the mandatory fun seminar is mandatory. The fun is optional."
+ },
+ {
+  "voice": "dispatch",
+  "key": "reminder-the-new-cruisers-have-arrived-447bb7",
+  "text": "Reminder: the new cruisers have arrived. They are the old cruisers. We washed them."
+ },
+ {
+  "voice": "dispatch",
+  "key": "reminder-there-is-no-quota-please-d5a53a",
+  "text": "Reminder: there is no quota. Please meet the quota that does not exist by Friday."
+ },
+ {
+  "voice": "dispatch",
+  "key": "reminder-to-partnered-units-i-thought-b0dfc8",
+  "text": "Reminder to partnered units: \"I thought you had it\" is not a tactic. It is a training video."
  },
  {
   "voice": "dispatch",
@@ -3131,6 +3431,21 @@
  },
  {
   "voice": "dispatch",
+  "key": "the-captain-wishes-to-remind-everyone-48292b",
+  "text": "The captain wishes to remind everyone that \"It is what it is\" is not an incident category."
+ },
+ {
+  "voice": "dispatch",
+  "key": "the-department-psychologist-is-in-today-e6fa7d",
+  "text": "The department psychologist is in today. She has asked to be left alone."
+ },
+ {
+  "voice": "dispatch",
+  "key": "the-department-wishes-to-remind-you-6ac06d",
+  "text": "The department wishes to remind you that the slogan is \"To Protect and Pause.\" Please pause responsibly."
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-10-the-library-reports-a-ca1b50",
   "text": "Unit 10, the library reports a book returned forty years late. The fine is now a house."
  },
@@ -3143,6 +3458,11 @@
   "voice": "dispatch",
   "key": "unit-11-a-caller-asks-if-a68ab5",
   "text": "Unit 11, a caller asks if it is illegal to be this tired. It is not. Advise him to hydrate."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-11-a-mom-called-not-51cfbc",
+  "text": "Unit 11, a mom called. Not your mom. A mom. She says you were rude."
  },
  {
   "voice": "dispatch",
@@ -3703,6 +4023,11 @@
   "voice": "dispatch",
   "key": "unit-12-neighbor-dispute-at-1180-ce6a8c",
   "text": "Unit 12, neighbor dispute at 1180 Park Lane. Caller says the resident, Gary, cut her hedge in half with a trimmer and locked himself in. Caller is waiting out front."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-12-no-the-siren-does-d031c3",
+  "text": "Unit 12, no, the siren does not have a volume knob. Please stop asking."
  },
  {
   "voice": "dispatch",
@@ -4436,6 +4761,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "unit-14-reports-a-squirrel-in-ad87f7",
+  "text": "Unit 14 reports a squirrel in the evidence room. Evidence is, quote, \"mostly fine.\""
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-14-take-the-case-the-23b6a6",
   "text": "Unit 14, take the case: the will to live at 12 Alder Court."
  },
@@ -4531,6 +4861,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "unit-2-your-cruiser-was-towed-0a3302",
+  "text": "Unit 2, your cruiser was towed from the no-parking zone in front of the station. By us."
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-3-a-goose-is-directing-c9976d",
   "text": "Unit 3, a goose is directing traffic at Fifth and Main. Do not engage the goose."
  },
@@ -4541,6 +4876,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "unit-3-please-stop-asking-dispatch-2289b1",
+  "text": "Unit 3, please stop asking dispatch for a raise over the radio. Raise requests go through the form."
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-3-update-on-the-goose-bcfcbb",
   "text": "Unit 3, update on the goose. The goose has a partner now."
  },
@@ -4548,6 +4888,11 @@
   "voice": "dispatch",
   "key": "unit-4-a-man-is-dressed-167b38",
   "text": "Unit 4, a man is dressed as a police officer at the mall. Determine if he is better at it than you."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-4-reports-the-radar-gun-82f414",
+  "text": "Unit 4 reports the radar gun is reading \"lol.\" Please return it to the evidence locker, where it was found."
  },
  {
   "voice": "dispatch",
@@ -4571,6 +4916,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "unit-5-your-plant-is-dying-d845f3",
+  "text": "Unit 5, your plant is dying. Please advise."
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-6-a-jogger-reports-being-d4e628",
   "text": "Unit 6, a jogger reports being followed by a slower jogger. Stand by."
  },
@@ -4578,6 +4928,11 @@
   "voice": "dispatch",
   "key": "unit-6-caller-wants-to-report-0b993e",
   "text": "Unit 6, caller wants to report that he is fine. He wanted someone to know."
+ },
+ {
+  "voice": "dispatch",
+  "key": "unit-6-reports-a-very-loud-d1ac28",
+  "text": "Unit 6 reports a very loud noise at the donut shop. It is the donut shop. It is always the donut shop."
  },
  {
   "voice": "dispatch",
@@ -4621,6 +4976,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "unit-9-your-report-is-due-accd96",
+  "text": "Unit 9, your report is due. Your report was also due yesterday. Your report is not a thing you can outrun."
+ },
+ {
+  "voice": "dispatch",
   "key": "unit-a-mime-cannot-give-consent-459c10",
   "text": "Unit, a mime cannot give consent verbally. Use your judgement."
  },
@@ -4638,6 +4998,16 @@
   "voice": "dispatch",
   "key": "units-be-advised-the-vending-machine-e9053a",
   "text": "Units be advised, the vending machine at headquarters is accepting coins again. Repeat, coins."
+ },
+ {
+  "voice": "dispatch",
+  "key": "units-on-this-shift-hr-asks-b4c8ae",
+  "text": "Units on this shift, HR asks that you settle seating disputes with a coin toss, not a foot pursuit."
+ },
+ {
+  "voice": "dispatch",
+  "key": "units-there-is-a-charity-bake-6e58b7",
+  "text": "Units, there is a charity bake sale. There is also a charity bake sale scandal. Details at noon."
  },
  {
   "voice": "dispatch",
@@ -35128,6 +35498,11 @@
   "voice": "officer",
   "key": "this-cars-registered-to-walt-whitfield-b35df3",
   "text": "This car's registered to Walt Whitfield. So whose is it really?"
+ },
+ {
+  "voice": "officer",
+  "key": "took-a-moment-276984",
+  "text": "Took a moment."
  },
  {
   "voice": "officer",

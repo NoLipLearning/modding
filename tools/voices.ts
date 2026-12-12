@@ -78,6 +78,8 @@ import { CIV_LINES } from '../packages/sim/src/civilians/lines';
 import { COMMON, questionsFor, storyText, type StoryFact } from '../packages/sim/src/dialogue/story';
 import { PERSONALITIES } from '../packages/sim/src/driver/personality';
 import { findsLine } from '../packages/sim/src/search';
+import { BANTER_LINES, CREW_LINES } from '../packages/sim/src/banter';
+import { TOWN_SECRETS } from '../packages/shared/src/secrets';
 
 type Line = { voice: VoiceId; key: string; text: string };
 const VOICE_DIR = 'packages/client/public/voice';
@@ -414,6 +416,19 @@ function listLines(): void {
           who === 'dispatch' || who === 'sergeant' ? 'dispatch' : who === 'officer' ? 'officer' : 'civilian',
           t,
         );
+
+  // Quiet-stretch dispatch chatter, and the town secrets (said as play.ts voiceSecret cleans them up).
+  for (const t of [...BANTER_LINES, ...CREW_LINES]) add('dispatch', t);
+  for (const s of TOWN_SECRETS)
+    for (const t of s.lines ?? [])
+      add(
+        s.who === 'YOU' ? 'officer' : 'civilian',
+        t
+          .replace(/\*[^*]*\*/g, ' ')
+          .replace(/\.{3}/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim(),
+      );
 
   // 2. Play every call with a bot and keep what gets said.
   const ids = Object.keys(COMMAND_TEXT);
