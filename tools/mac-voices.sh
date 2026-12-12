@@ -27,6 +27,8 @@ if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
   echo "Put your unsaved edits aside; they come back at the end."
 fi
 back() {
+  # npm can rewrite package-lock.json; drop that so switching back and pulling later never trips on it.
+  git checkout --quiet -- package-lock.json 2>/dev/null || true
   git checkout --quiet "$start_branch" 2>/dev/null || true
   if [[ $stashed == 1 ]]; then git stash pop --quiet || echo "Your put-aside edits are in: git stash list"; fi
 }
@@ -35,7 +37,7 @@ trap back EXIT
 echo "1/4 Getting the latest game..."
 git fetch --quiet origin "$GAME"
 git checkout --quiet -B "$branch" "origin/$GAME"
-npm install --silent
+npm ci --silent || npm install --silent
 
 # The line list (content/voices/lines.json) comes with the game, so this skips straight to the clips.
 # Add --relist to make the list again by playing every call (slow; only after big dialogue changes).
