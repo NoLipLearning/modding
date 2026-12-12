@@ -881,7 +881,9 @@ export function createPlay(d: PlayDeps) {
       case 'settled':
       case 'aid':
       case 'drip':
-        gore.applyEvent(e, bodyOf(e));
+        // The med-bag hands are a first-person scene: only for the player who pressed it. A
+        // partner's aid used to play it on everyone's screen and put their gun away for seconds.
+        if (e.type !== 'aid' || mine(e)) gore.applyEvent(e, bodyOf(e));
         if (e.type === 'aid') {
           captions.push({
             who: mine(e) ? 'YOU' : mateName(e).toUpperCase(),

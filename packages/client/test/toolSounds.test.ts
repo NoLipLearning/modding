@@ -104,13 +104,15 @@ describe("a partner's tool", () => {
     const hand = new THREE.Group();
     const tools = createMateTools(hand);
     tools.set(1, 0, 0);
-    expect(shown(hand)).toEqual([true, false, false]);
+    expect(shown(hand)).toEqual([true, false, false, false]);
     tools.set(2, 0, 1);
-    expect(shown(hand)).toEqual([false, true, false]);
+    expect(shown(hand)).toEqual([false, true, false, false]);
     tools.set(3, 0, 2);
-    expect(shown(hand)).toEqual([false, false, true]);
+    expect(shown(hand)).toEqual([false, false, true, false]);
+    tools.set(4, 0, 2.5);
+    expect(shown(hand)).toEqual([false, false, false, true]);
     tools.set(0, 0, 3);
-    expect(shown(hand)).toEqual([false, false, false]);
+    expect(shown(hand)).toEqual([false, false, false, false]);
     expect(tools.look().tool).toBe(0);
   });
 

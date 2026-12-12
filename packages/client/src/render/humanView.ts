@@ -216,7 +216,20 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   // Held things sit in the middle of the big mitt, a size up so they are not lost in it.
   const held = group(R.hand, 0, -0.1, 0.02);
   held.scale.setScalar(1.4);
-  const gun = group(held, 0, 0, 0);
+  const gun = group(held, 0, -0.19, 0.09);
+  // A size up again: a normal pistol vanishes against the goofy mitts.
+  gun.scale.setScalar(1.5);
+  // The hand's -y runs out along the arm, past the knuckles. The tool models point their barrel
+  // along -z with the grip down -y: turn them so the barrel leaves the front of the fist (along the
+  // arm) and the grip sits in the mitt. They used to point straight down out of the bottom of the
+  // chunky mitt, so an aimed gun was hidden inside the fist and forearm.
+  gun.quaternion.setFromRotationMatrix(
+    new THREE.Matrix4().makeBasis(
+      new THREE.Vector3(-1, 0, 0),
+      new THREE.Vector3(0, 0, 1),
+      new THREE.Vector3(0, 1, 0),
+    ),
+  );
   const tools = createMateTools(gun);
   gun.visible = false;
   const knife = group(held, 0, 0, 0);
