@@ -21,18 +21,26 @@ scene.add(ground);
 const cam = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.1, 100);
 cam.position.set(0, 6, 22);
 cam.lookAt(0, 0.9, 0);
-const rows = [STREET_PROPS.slice(0, 7), STREET_PROPS.slice(7)];
+const batch = new URLSearchParams(location.search).get('batch');
+const batches = (await (await fetch('models/street/batches.json')).json()) as Record<string, string[]>;
+const names = batch ? (batches[batch] ?? []) : [...STREET_PROPS];
+const per = Math.ceil(Math.sqrt(names.length * 1.6));
+const gap = batch === '6-vehicles' ? 7 : 3;
+cam.position.set(0, gap * 2.2, gap * (per + 1.5));
+cam.lookAt(0, 0.6, 0);
 void Promise.all(
-  rows.flatMap((row, r) =>
-    row.map(async (name, i) => {
-      const m = await loadStreetProp(name, 4);
-      if (!m) return;
-      m.position.set((i - 3) * 3.0, 0, r * 4 - 2);
-      m.rotation.y = name === 'traffic_light' ? Math.PI / 2 : -0.35;
-      if (name === 'traffic_light') m.position.x += 2;
-      scene.add(m);
-    }),
-  ),
+  names.map(async (name, i) => {
+    const m = await loadStreetProp(name, 4);
+    if (!m) return;
+    const r = Math.floor(i / per);
+    m.position.set(
+      ((i % per) - (per - 1) / 2) * gap,
+      0,
+      (r - Math.floor((names.length - 1) / per) / 2) * gap,
+    );
+    m.rotation.y = -0.4;
+    scene.add(m);
+  }),
 ).then(() => {
   renderer.render(scene, cam);
   (window as unknown as { done: boolean }).done = true;

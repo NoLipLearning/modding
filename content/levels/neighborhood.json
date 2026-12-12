@@ -1425,6 +1425,42 @@
    "maxZ": 80.58
   },
   {
+   "minX": 6.6,
+   "maxX": 7.0,
+   "minZ": 77.7,
+   "maxZ": 79.3
+  },
+  {
+   "minX": -8.85,
+   "maxX": -8.35,
+   "minZ": 29.55,
+   "maxZ": 30.45
+  },
+  {
+   "minX": -8.83,
+   "maxX": -8.37,
+   "minZ": 51.5,
+   "maxZ": 52.5
+  },
+  {
+   "minX": 8.25,
+   "maxX": 8.95,
+   "minZ": 51.35,
+   "maxZ": 52.65
+  },
+  {
+   "minX": -8.9,
+   "maxX": -8.3,
+   "minZ": -48.6,
+   "maxZ": -47.4
+  },
+  {
+   "minX": 8.3,
+   "maxX": 8.9,
+   "minZ": -52.6,
+   "maxZ": -51.4
+  },
+  {
    "minX": 8.45,
    "maxX": 9.55,
    "minZ": 83.35,
@@ -4443,6 +4479,84 @@
   },
   {
    "center": {
+    "x": 6.8,
+    "y": 0.5,
+    "z": 78.5
+   },
+   "half": {
+    "x": 0.2,
+    "y": 0.5,
+    "z": 0.8
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": -8.6,
+    "y": 0.6,
+    "z": 30
+   },
+   "half": {
+    "x": 0.25,
+    "y": 0.6,
+    "z": 0.45
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": -8.6,
+    "y": 0.8,
+    "z": 52
+   },
+   "half": {
+    "x": 0.23,
+    "y": 0.8,
+    "z": 0.5
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": 8.6,
+    "y": 0.5,
+    "z": 52
+   },
+   "half": {
+    "x": 0.35,
+    "y": 0.5,
+    "z": 0.65
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": -8.6,
+    "y": 0.25,
+    "z": -48
+   },
+   "half": {
+    "x": 0.3,
+    "y": 0.25,
+    "z": 0.6
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": 8.6,
+    "y": 0.25,
+    "z": -52
+   },
+   "half": {
+    "x": 0.3,
+    "y": 0.25,
+    "z": 0.6
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
     "x": 9.0,
     "y": 0.25,
     "z": 84
@@ -6389,6 +6503,246 @@
    "rotY": -1.5708,
    "params": {
     "model": "porta_potty"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 6.8,
+    "y": 0,
+    "z": 78.5
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "sawhorse"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 6.6,
+    "y": 0,
+    "z": 70
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "traffic_cone2"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 6.6,
+    "y": 0,
+    "z": 69
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "traffic_cone2"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 7.0,
+    "y": 0,
+    "z": 26
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "hydrant"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -7.0,
+    "y": 0,
+    "z": -34
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "hydrant"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -7.0,
+    "y": 0,
+    "z": 80
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "hydrant"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -7.2,
+    "y": 0,
+    "z": -7.5
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "crosswalk_sign"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 7.2,
+    "y": 0,
+    "z": 46
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "kids_sign"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 2.5,
+    "y": 0,
+    "z": 30
+   },
+   "rotY": 0,
+   "params": {
+    "model": "manhole"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -2.5,
+    "y": 0,
+    "z": -60
+   },
+   "rotY": 0,
+   "params": {
+    "model": "manhole"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 6.2,
+    "y": 0,
+    "z": 10
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "storm_drain"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -6.2,
+    "y": 0,
+    "z": -26
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "storm_drain"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 8.4,
+    "y": 0,
+    "z": 30
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "bike_rack"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -8.6,
+    "y": 0,
+    "z": 30
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "utility_box"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -8.6,
+    "y": 0,
+    "z": 52
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "mailbox_cluster"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 8.6,
+    "y": 0,
+    "z": 52
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "recycling"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 8.2,
+    "y": 0,
+    "z": -30
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "sandwich_board"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -8.6,
+    "y": 0,
+    "z": -48
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "planter"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 8.6,
+    "y": 0,
+    "z": -52
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "planter"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 8.6,
+    "y": 0,
+    "z": -42
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "lottery_sign"
    }
   },
   {

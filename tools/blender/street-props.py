@@ -269,6 +269,8 @@ MODELS = dict(bench=bench, bus_stop=bus_stop, news_box=news_box, vending=vending
               barrel=barrel, porta_potty=porta_potty, shopping_cart=shopping_cart, payphone=payphone,
               atm=atm, pallets=pallets)
 
+exec(open(__file__.replace('street-props.py', 'more-props.py')).read())
+
 for name, build in MODELS.items():
     clear()
     build()

@@ -12,7 +12,11 @@ L['colliders'] = [c for c in L['colliders'] if c.get('tag') != 'streetprop']
 SOLID = {'bench': (0.9, 0.3, 0.5), 'bus_stop': (1.5, 0.65, 1.2), 'vending': (0.5, 0.42, 1.0), 'news_box': (0.27, 0.25, 0.5),
          'porta_potty': (0.58, 0.58, 1.1), 'payphone': (0.45, 0.45, 1.2), 'atm': (0.42, 0.37, 0.8), 'picnic_table': (0.9, 0.9, 0.4),
          'pallets': (0.65, 0.55, 0.25), 'traffic_light': (0.15, 0.15, 2.5), 'stop_sign': None, 'parking_meter': None,
-         'barrel': (0.3, 0.3, 0.5), 'shopping_cart': None}
+         'barrel': (0.3, 0.3, 0.5), 'shopping_cart': None,
+         'hydrant': None, 'crosswalk_sign': None, 'kids_sign': None, 'manhole': None, 'storm_drain': None, 'bike_rack': None,
+         'utility_box': (0.45, 0.25, 0.6), 'mailbox_cluster': (0.5, 0.23, 0.8), 'recycling': (0.65, 0.35, 0.5),
+         'sandwich_board': None, 'planter': (0.6, 0.3, 0.25), 'sawhorse': (0.8, 0.2, 0.5), 'lottery_sign': None,
+         'traffic_cone2': None, 'roof_coffee': None, 'evidence_markers': None}
 # (model, x, z, rotY)  east side faces west (-pi/2), west side faces east (+pi/2)
 E, W = -math.pi / 2, math.pi / 2
 SPOTS = [
@@ -22,7 +26,11 @@ SPOTS = [
     ('parking_meter', 6.6, -20, E), ('parking_meter', 6.6, -24, E), ('parking_meter', 6.6, -40, E), ('parking_meter', -6.6, 40, W), ('parking_meter', -6.6, 44, W),
     ('payphone', -8.6, -22, W), ('vending', 8.6, -46, E), ('atm', 8.6, -36, E), ('bench', -8.4, -42, W),
     ('barrel', 6.8, 72, E), ('barrel', 6.8, 74, E), ('barrel', 6.8, 76, E),
-    ('porta_potty', 9.2, 80, E), ('pallets', 9.0, 84, E), ('shopping_cart', -7.4, -30.5, 0.6), ('picnic_table', -10.5, 46, 0),
+    ('porta_potty', 9.2, 80, E), ('sawhorse', 6.8, 78.5, E), ('traffic_cone2', 6.6, 70, E), ('traffic_cone2', 6.6, 69, E),
+    ('hydrant', 7.0, 26, E), ('hydrant', -7.0, -34, W), ('hydrant', -7.0, 80, W), ('crosswalk_sign', -7.2, -7.5, W),
+    ('kids_sign', 7.2, 46, E), ('manhole', 2.5, 30, 0), ('manhole', -2.5, -60, 0), ('storm_drain', 6.2, 10, E), ('storm_drain', -6.2, -26, W),
+    ('bike_rack', 8.4, 30, E), ('utility_box', -8.6, 30, W), ('mailbox_cluster', -8.6, 52, W), ('recycling', 8.6, 52, E),
+    ('sandwich_board', 8.2, -30, E), ('planter', -8.6, -48, W), ('planter', 8.6, -52, E), ('lottery_sign', 8.6, -42, E), ('pallets', 9.0, 84, E), ('shopping_cart', -7.4, -30.5, 0.6), ('picnic_table', -10.5, 46, 0),
 ]
 def clash(x, z, r):
     for c in L['colliders']:
