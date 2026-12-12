@@ -35,7 +35,14 @@ import {
 import { cpus } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
-import { buildCatalog, lineKey, VOICE_IDS, type Incident, type VoiceId } from '../packages/shared/src/index';
+import {
+  buildCatalog,
+  fillText,
+  lineKey,
+  VOICE_IDS,
+  type Incident,
+  type VoiceId,
+} from '../packages/shared/src/index';
 import {
   COMMAND_TEXT,
   createShift,
@@ -45,6 +52,8 @@ import {
   GRAB_LINES,
   TASE_SCREAMS,
   RADIO_AD_LINES,
+  QUIPS,
+  SIGHTS,
   FIRST_SHIFT_LINE,
   FIXED_RADIO,
   FLAT_RADIO,
@@ -66,8 +75,9 @@ import {
 import { loadContent } from '../packages/server/src/content';
 import { LINES } from '../packages/sim/src/driver/lines';
 import { CIV_LINES } from '../packages/sim/src/civilians/lines';
-import { COMMON } from '../packages/sim/src/dialogue/story';
+import { COMMON, questionsFor, storyText, type StoryFact } from '../packages/sim/src/dialogue/story';
 import { PERSONALITIES } from '../packages/sim/src/driver/personality';
+import { findsLine } from '../packages/sim/src/search';
 
 type Line = { voice: VoiceId; key: string; text: string };
 const VOICE_DIR = 'packages/client/public/voice';
@@ -129,6 +139,7 @@ function fingerprint(): string {
 const QUEUE: { id: string; run: () => void }[] = [];
 /** Queues one slow job (one call, one chase or one shift) if this part plays it. */
 const queue = (id: string, run: () => void) => {
+  if (process.env.VOICES_NO_BOT) return;
   if (mine()) QUEUE.push({ id: id.replace(/[^\w.-]+/g, '_'), run });
 };
 const fmtMin = (ms: number) =>
@@ -299,6 +310,7 @@ function listLines(): void {
   // What people bring up themselves, their questions and replies, and the officer's quick answers (step 6).
   strings(COMMON.alreadyAsked).forEach((t) => add('driver', t));
   strings(COMMON.oneAtATime).forEach((t) => add('driver', t));
+  strings(COMMON.lines).forEach((t) => add('driver', t));
   Object.values(COMMON.comments).forEach((byMood) => strings(byMood).forEach((t) => add('driver', t)));
   for (const p of PERSONALITIES) {
     p.unasked?.forEach((t) => add('driver', t));
@@ -319,6 +331,89 @@ function listLines(): void {
   // Calling out each room as you clear it.
   for (const lv of levels.values())
     for (const r of lv.interior?.rooms ?? []) if (r.clearable !== false) add('officer', `${r.name} clear!`);
+
+  // 1b. Every suspect story, worked out directly instead of hoping the bot asks the right thing.
+  // Each call's story rolls a cast (who the suspect really is) and fills in its blanks, so the same
+  // question has many answers. The bot below only hears the few it happens to ask; this asks them all,
+  // for every cast and many rolls, with every truth and every lie, plus the officer's call-outs, the
+  // confessions and what each witness says.
+  for (const inc of incidents) {
+    const def = inc.story;
+    const level = levels.get(inc.level);
+    if (!def || !level) continue;
+    const casts = def.cast?.length ? def.cast.map((c) => c.id) : [undefined];
+    for (const record of casts)
+      for (const driverMode of ['comply', 'fight', 'flee'] as const)
+        for (let seed = 1; seed <= 24; seed++) {
+          const w = createWorld(level, inc, { seed, driverMode, ...(record ? { record } : {}) });
+          const story = w.driver.story;
+          if (!story) continue;
+          const variants = (f: StoryFact): StoryFact[] => {
+            const fd = def.facts.find((x) => x.id === f.id);
+            const lies = (fd?.lie ?? []).map((l) => fillText(l, story.vars));
+            return [f.truth, ...lies].map((claim) => ({ ...f, claim }));
+          };
+          for (const q of questionsFor(w)) {
+            add('officer', storyText(story, q.text));
+            const f = q.fact ? story.facts.find((x) => x.id === q.fact) : undefined;
+            for (const fv of f ? variants(f) : [undefined])
+              for (const l of [...q.truth, ...(q.lie ?? [])]) add('driver', storyText(story, l, fv));
+          }
+          for (const f of story.facts) {
+            const fd = def.facts.find((x) => x.id === f.id);
+            for (const fv of variants(f)) {
+              add(
+                'officer',
+                storyText(story, fd?.callout ?? "That's not what this says. It says {truth}.", fv),
+              );
+              for (const l of fd?.confess ?? ["Fine. It's {truth}. Happy?"])
+                add('driver', storyText(story, l, fv));
+            }
+          }
+          for (const lines of Object.values(def.witnesses ?? {}))
+            for (const l of lines) add('civilian', storyText(story, l));
+        }
+  }
+
+  // 1c. Lines written straight into the calls' files: officer order wording and scripted `say` steps.
+  const walkSay = (v: unknown): void => {
+    if (Array.isArray(v)) return v.forEach(walkSay);
+    if (!v || typeof v !== 'object') return;
+    const o = v as Record<string, unknown>;
+    const s = o.say as { who?: string; text?: string } | undefined;
+    if (s && typeof s === 'object' && typeof s.text === 'string' && !s.text.includes('{'))
+      add(s.who === 'dispatch' ? 'dispatch' : s.who === 'driver' ? 'driver' : 'officer', s.text);
+    Object.values(o).forEach(walkSay);
+  };
+  for (const inc of incidents) {
+    walkSay(inc);
+    const x = inc as {
+      roles?: Record<string, { escapeRadio?: string }>;
+      radioText?: Record<string, string>;
+      triggers?: { do?: unknown }[];
+    };
+    const radio = [
+      ...Object.values(x.roles ?? {}).map((r) => r.escapeRadio ?? ''),
+      ...Object.values(x.radioText ?? {}),
+      ...(x.triggers ?? []).flatMap((t) =>
+        (Array.isArray(t.do) ? t.do : [t.do]).map((d) => (d as { radio?: string } | undefined)?.radio ?? ''),
+      ),
+    ];
+    for (const t of radio) if (t && !t.includes('{')) add('dispatch', t);
+    for (const t of strings((inc as { commandText?: unknown }).commandText))
+      if (!t.includes('{')) add('officer', t);
+  }
+  // 1d. Fixed lines in the game's code that only come up now and then.
+  for (const kinds of [[], ['gun'], ['knife'], ['drugs'], ['knife', 'drugs']] as const)
+    add('officer', findsLine(kinds.map((kind) => ({ kind, text: '' }))));
+  for (const t of QUIPS) add('civilian', t); // partner Dale talks in the civilian voice on the radio
+  for (const s of SIGHTS)
+    for (const [who, t] of s.lines)
+      if (who !== 'notice')
+        add(
+          who === 'dispatch' || who === 'sergeant' ? 'dispatch' : who === 'officer' ? 'officer' : 'civilian',
+          t,
+        );
 
   // 2. Play every call with a bot and keep what gets said.
   const ids = Object.keys(COMMAND_TEXT);
@@ -409,7 +504,16 @@ function listLines(): void {
           stepShift(shift, [inp]);
         }
         for (const l of shift.radio)
-          if (l.who !== 'notice') add(l.who === 'dispatch' ? 'dispatch' : 'officer', l.text);
+          if (l.who !== 'notice')
+            // The same voices the client's shift radio uses (audio/shiftRadio.ts).
+            add(
+              l.who === 'dispatch' || l.who === 'sergeant'
+                ? 'dispatch'
+                : l.who === 'partner' || l.who === 'local'
+                  ? 'civilian'
+                  : 'officer',
+              l.text,
+            );
       });
   }
   runQueue();
