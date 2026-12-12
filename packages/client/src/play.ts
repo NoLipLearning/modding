@@ -635,7 +635,8 @@ export function createPlay(d: PlayDeps) {
       const g = eventGesture(e);
       if (g) startGesture(g, e.t);
     }
-    if (e.type === 'officerUp' && e.by === (net ? net.me : 0) && !e.backup) startGesture('revive', e.t);
+    if (e.type === 'officerUp' && e.by === (net ? net.me : 0) && !e.backup && !e.self)
+      startGesture('revive', e.t);
     switch (e.type) {
       case 'radio':
         // Dispatch said this on the drive over.

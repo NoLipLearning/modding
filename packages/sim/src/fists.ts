@@ -225,7 +225,10 @@ export function pushBack(world: World, p: { x: number; y: number; z: number }, o
 function landOfficerPunch(world: World, o: Officer, f: OfficerFists): void {
   noteForce(world, 'punch');
   // Nearest person in front of him, suspect or bystander.
-  type Target = { kind: 'driver'; i: number; dist: number } | { kind: 'civ'; id: string; dist: number };
+  type Target =
+    | { kind: 'driver'; i: number; dist: number }
+    | { kind: 'civ'; id: string; dist: number }
+    | { kind: 'cop'; oi: number; dist: number };
   let best = null as Target | null;
   allSuspects(world).forEach((x, i) => {
     if (!canBeHit(x) || !inFront(o, x.pos, PUNCH.reach, PUNCH.cone)) return;
@@ -239,7 +242,29 @@ function landOfficerPunch(world: World, o: Officer, f: OfficerFists): void {
     const dist = dist2d(o.pos, c.pos);
     if (!best || dist < best.dist) best = { kind: 'civ', id: c.id, dist };
   }
+  // Eric (Dec 12): partners are fair game too (player vs player).
+  world.officers.forEach((x, oi) => {
+    if (x === o || !x.alive || x.away || x.seated || x.down || !inFront(o, x.pos, PUNCH.reach, PUNCH.cone))
+      return;
+    const dist = dist2d(o.pos, x.pos);
+    if (!best || dist < best.dist) best = { kind: 'cop', oi, dist } as Target;
+  });
   const t = best as Target | null;
+  if (t?.kind === 'cop') {
+    f.nextAt = world.t + PUNCH.recover;
+    punchPartner(world, o, t.oi);
+    world.events.push({
+      t: world.t,
+      type: 'punch',
+      by: 'officer',
+      hand: f.hand,
+      phase: 'land',
+      hit: true,
+      target: 'officer',
+      ...tag(world),
+    });
+    return;
+  }
   if (!t) {
     f.nextAt = world.t + PUNCH.missRecover;
     world.events.push({
@@ -473,6 +498,21 @@ function fistOnOfficer(world: World, f: DriverFists): void {
   const tagged = oi > 0 ? { oi } : {};
   const at = { x: Math.round(world.driver.pos.x * 100) / 100, z: Math.round(world.driver.pos.z * 100) / 100 };
   world.events.push({ t: world.t, type: 'officerHit', hp: o.hp, by: 'fist', at, ...tagged });
+  world.events.push({ t: world.t, type: 'officerStagger', ...tagged });
+  if (o.hp <= 0 && o.alive) officerFalls(world, o);
+}
+
+/** One officer's punch lands on a partner: the same hook a suspect throws, reel and all. */
+function punchPartner(world: World, by: Officer, oi: number): void {
+  const o = world.officers[oi]!;
+  const [d0, d1] = HOOK.damage;
+  o.hp -= world.rng.range(d0, d1);
+  officerFistsOf(o).reel = HOOK.reel;
+  pushBack(world, o.pos, by, 0.4);
+  const tagged = oi > 0 ? { oi } : {};
+  const at = { x: Math.round(by.pos.x * 100) / 100, z: Math.round(by.pos.z * 100) / 100 };
+  const ff = world.officers.indexOf(by);
+  world.events.push({ t: world.t, type: 'officerHit', hp: o.hp, by: 'fist', at, ff, ...tagged });
   world.events.push({ t: world.t, type: 'officerStagger', ...tagged });
   if (o.hp <= 0 && o.alive) officerFalls(world, o);
 }
