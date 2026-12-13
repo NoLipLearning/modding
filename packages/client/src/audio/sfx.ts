@@ -2,7 +2,7 @@ import type { Surface, Vec3 } from '@ci/shared';
 import { ledgerListener, record } from './ledger';
 import { listenerPos, ringStrength, listenerSpace, occlusionAt, type Space } from './acoustics';
 import { SPACES, WET, makeImpulse } from './reverb';
-import { initSamples, loopSample, playSample, whenSample } from './samples';
+import { hasSample, initSamples, loopSample, playSample, whenSample } from './samples';
 
 /**
  * Synthesized sound through a clipping "bodycam mic" chain. Silent until `initAudio()` runs from a click.
@@ -485,9 +485,28 @@ export const sfx = {
    * A man riding the lightning: one long yell that climbs, with the taser's own rattle shaking it
    * ("a-a-a-a-a-agh"), and the crackle of the cycle under it. Synthesized, so it needs no clip.
    */
+  /**
+   * A person's voice from the recording session (sfx/<name>_<n>): plays one random recording from the first of
+   * `names` that has any. Returns false (and stays silent) when none of them has a recording yet.
+   */
+  voice(names: string[], at?: Vec3, vol = 0.6, delay = 0): boolean {
+    const have = names.filter(hasSample);
+    if (!have.length) return false;
+    const name = have[Math.floor(Math.random() * have.length)]!;
+    log(name);
+    return playSample(name, out(at), vol, delay);
+  },
   tasedScream(at?: Vec3, seconds = 2.4) {
     log('tasedScream');
     const d = out(at);
+    // The recorded session first: a short yelp for a flash of the taser, the long screams for a full cycle.
+    const heard = (
+      seconds > 2 ? ['taser_scream_long', 'taser_mama', 'taser_scream_short'] : ['taser_scream_short']
+    ).filter(hasSample);
+    if (heard.length && playSample(heard[Math.floor(Math.random() * heard.length)]!, d, 0.7)) {
+      if (seconds > 2) playSample('taser_stutter', d, 0.5, 1.4);
+      return;
+    }
     if (!ctx || !d) return;
     const t = ctx.currentTime;
     const voice = ctx.createOscillator();
