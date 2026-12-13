@@ -46,6 +46,13 @@ def style(pipe: KPipeline, spec: str):
 
 def main() -> None:
     pipe = KPipeline(lang_code="a", repo_id="hexgrad/Kokoro-82M")
+    try:  # say which chip is doing the work (an NVIDIA card is much faster than the CPU)
+        import torch
+
+        where = f"GPU ({torch.cuda.get_device_name(0)})" if torch.cuda.is_available() else "CPU"
+        print(f"voice program is using the {where}", file=sys.stderr, flush=True)
+    except Exception:
+        pass
     styles: dict = {}
     made = 0
     for raw in sys.stdin:

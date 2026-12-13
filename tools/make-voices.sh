@@ -17,13 +17,24 @@ WORK="$CACHE/kokoro-wav"
 mkdir -p "$CACHE" "$OUT"
 rm -rf "$WORK" && mkdir -p "$WORK"
 
-PY="$CACHE/kvenv/bin/python"
-if [[ ! -x "$PY" ]]; then
+# The voice program's own Python lives in .voices-cache/kvenv (bin/ on Mac and Linux, Scripts/ on Windows).
+vpy() { if [[ -x "$CACHE/kvenv/Scripts/python.exe" ]]; then echo "$CACHE/kvenv/Scripts/python.exe"; else echo "$CACHE/kvenv/bin/python"; fi; }
+PY="$(vpy)"
+if [[ ! -x "$PY" ]] || ! "$PY" -c "import kokoro, soundfile" >/dev/null 2>&1; then
   echo "Installing the Kokoro voice program (one time, needs Python 3.10-3.12)..."
-  PYBIN="$(command -v python3.12 || command -v python3.11 || command -v python3.10 || command -v python3)"
-  "$PYBIN" -m venv "$CACHE/kvenv"
-  "$CACHE/kvenv/bin/pip" install --quiet --upgrade pip
-  "$CACHE/kvenv/bin/pip" install --quiet "kokoro>=0.9" soundfile
+  if [[ ! -x "$PY" ]]; then
+    # tools/windows-voices.ps1 hands over the Python it found in VOICES_PYTHON.
+    PYBIN="${VOICES_PYTHON:-$(command -v python3.12 || command -v python3.11 || command -v python3.10 || command -v python3)}"
+    "$PYBIN" -m venv "$CACHE/kvenv"
+    PY="$(vpy)"
+  fi
+  "$PY" -m pip install --quiet --upgrade pip
+  # Windows with an NVIDIA card: windows-voices.ps1 sets this so torch comes in its GPU build.
+  if [[ -n "${VOICES_TORCH_INDEX:-}" ]]; then
+    echo "Downloading the GPU voice engine (a few GB, one time)..."
+    "$PY" -m pip install --quiet torch --index-url "$VOICES_TORCH_INDEX"
+  fi
+  "$PY" -m pip install --quiet "kokoro>=0.9" soundfile
 fi
 
 encode() { # wav in, finished clip out (prints the path)
@@ -32,6 +43,7 @@ encode() { # wav in, finished clip out (prints the path)
     afconvert -f m4af -d aac -b 48000 -c 1 "$wav" "$base.m4a" && echo "$base.m4a" && return
   fi
   if command -v ffmpeg >/dev/null; then
+    ffmpeg -loglevel error -y -i "$wav" -ac 1 -c:a aac -b:a 48k "$base.m4a" && echo "$base.m4a" && return
     ffmpeg -loglevel error -y -i "$wav" -ac 1 -b:a 48k "$base.mp3" && echo "$base.mp3" && return
   fi
   cp "$wav" "$base.wav" && echo "$base.wav"
