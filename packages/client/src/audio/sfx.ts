@@ -499,11 +499,14 @@ export const sfx = {
   tasedScream(at?: Vec3, seconds = 2.4) {
     log('tasedScream');
     const d = out(at);
-    if (
-      seconds > 2 &&
-      playSample(hasSample('taser_scream_long') ? 'taser_scream_long' : 'taser_mama', d, 0.7)
-    )
+    // The recorded session first: a short yelp for a flash of the taser, the long screams for a full cycle.
+    const heard = (
+      seconds > 2 ? ['taser_scream_long', 'taser_mama', 'taser_scream_short'] : ['taser_scream_short']
+    ).filter(hasSample);
+    if (heard.length && playSample(heard[Math.floor(Math.random() * heard.length)]!, d, 0.7)) {
+      if (seconds > 2) playSample('taser_stutter', d, 0.5, 1.4);
       return;
+    }
     if (!ctx || !d) return;
     const t = ctx.currentTime;
     const voice = ctx.createOscillator();
