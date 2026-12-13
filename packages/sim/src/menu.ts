@@ -14,7 +14,17 @@ import {
 import { pointAt } from './points';
 import { canSearch, COMMANDS } from './commands';
 import { canCuff } from './interactions';
-import { canEndStop, licenseRan, recordOf, WANTED, canRunByLaptop, canRunByRadio, canSobriety, hasLicense, isStop } from './stop';
+import {
+  canEndStop,
+  licenseRan,
+  recordOf,
+  WANTED,
+  canRunByLaptop,
+  canRunByRadio,
+  canSobriety,
+  hasLicense,
+  isStop,
+} from './stop';
 import type { Civilian, Driver, DriverState, World } from './types';
 import { commandTarget } from './civilians/target';
 import { asSuspect, targetSuspect } from './suspects';
