@@ -160,7 +160,7 @@ export function createPlay(d: PlayDeps) {
   });
   /** Mic mode: hold the mic key and say the order; your own voice plays as the officer's line. */
   const mic = createMic({
-    enabled: () => d.settings.micMode && !!world && world.officer.alive,
+    enabled: () => d.settings.micMode && !net && !!world && world.officer.alive,
     key: () => keyMap.mic,
     blocked: () => input.paused || !world || !world.officer.alive,
     allowed: (a) => (a === 'answer' ? true : !!world && commandEnabled(world, a)),

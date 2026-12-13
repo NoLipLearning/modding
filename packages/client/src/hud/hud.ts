@@ -167,7 +167,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (pr && !wheelOpen) drawPrompt(ctx, parsePrompt(pr), W / 2, barY - 6, { size: 19 });
   if (s.hint && !wheelOpen && !s.paused) drawHint(ctx, s.hint);
   if (s.voice && !s.paused) drawVoice(ctx, s.voice);
-  if (s.mic && !s.paused) drawMic(ctx, s.mic, s.keys?.mic ?? 'KeyP');
+  if (s.mic && !s.paused) drawMic(ctx, s.mic, s.keys?.mic ?? 'KeyN');
   if (!s.paused) drawTutorial(ctx, w, k);
   if (o.alive && !o.seated && !s.paused && !wheelOpen && o.cuffProg <= 0) drawCrosshair(ctx, w);
   if (s.hits?.length && !s.paused) drawHitDir(ctx, o, s.hits);
