@@ -78,6 +78,10 @@ if (cmd === 'script') {
   console.log(`${sel.cues.length} cues, ${sel.takes.length} takes -> ${dir}`);
   process.exit(0);
 }
+if (cmd === 'list' && flag('json', false)) {
+  console.log(JSON.stringify(sel.takes.map((t) => ({ cue: t.cue, name: t.name, take: t.take }))));
+  process.exit(0);
+}
 if (cmd === 'list') {
   for (const c of sel.cues) console.log(`${String(c.cue).padStart(3)} ${c.part} P${c.priority} x${c.takes}  ${c.name}`);
   console.log(`${sel.cues.length} cues, ${sel.takes.length} takes`);

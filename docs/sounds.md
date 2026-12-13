@@ -50,7 +50,12 @@ Cut a recording: `npm run noise:split -- part-a.wav --part A` (needs ffmpeg). Ea
 mono, high-passed at 80 Hz, peaked at -3 dB, and lands in `public/sfx/` with `index.json` rebuilt. Originals go to `sound-session-out/raw/` (not committed).
 The files are Eric's and his friends' own voices, so they need no outside licence.
 
-These names have a synthesized or voice-line fallback today and need a small hook in `play.ts` / `video/player.ts` to play (the clips load but stay
-unused until wired): `taser_*` (the `tased` event, replacing the synth `tasedScream`), `shot_*`/`dying_*` (shot `hit` events on a suspect),
-`surrender_*`/`cuffed_*` (cuffed event, tantrum), `punch_*`/`resist_*` (fists, pat-down), `dog_*` (K9), `horde_*` (horde mode),
-`crowd_*` and `scream_*` (panic near gunfire or crashes), `melon_punch`/`celery_snap`/`wet_*` (gore layers under `thud`), `taser_crackle`/`keys_jingle`/`radio_chirp_*`/`siren_mouth` (the missing taser, cuff, radio and siren recordings).
+Recordings made so far (Dec 13): Part A cues 1-5, 7-10, 14, 16 and Part B cues 19, 23, 25, 26, 29, 30, 32, 34, 36 (take 2), 37 (take 2), 44 (take 2), 45 (take 1), 2 takes each
+where they came out clean. Not yet filed (the slates could not be matched with certainty): cues 18, 20, 36 take 1, 37 take 1, 38, 40, 41, 44 take 1, 45 take 2, 46.
+`tools/sound-session/slates.py` finds the spoken slates (local Whisper, `pip install faster-whisper`, nothing is uploaded) and
+`tools/sound-session/cut.py` cuts, denoises (high-pass + afftdn tuned to the recording's own noise floor), scores (signal-to-noise, clipping, length), keeps the best 2 takes per sound
+and normalizes to -3 dB peak. Part A all matched by order; for Part B the plan was written by hand from the slate listing.
+
+Wired in the game (`sfx.voice(names)` in `audio/sfx.ts`, silent when no recording exists): a suspect hit by a bullet plays `shot_gasp`/`shot_cry`/`pain_*`;
+a punch or shove that lands plays `hit_grunt_*`/`hit_yelp_sharp`; cuffs add `cuffed_sigh`; a tase plays `taser_scream_long`/`taser_mama` instead of the synthesized scream.
+Still unwired (the clips are in `public/sfx/` and load, nothing plays them yet): `dying_groan`, `officer_hurt`, `partner_shot_me`, `winded_gasp`, `surrender_*`, `fear_*`, `cuffed_tantrum`, `cuffed_spin_wheee`, `dog_*`, `punch_*`.

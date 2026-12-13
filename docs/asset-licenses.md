@@ -120,3 +120,6 @@ forbids selling the font files on their own. The licence text comes with each pa
 | three.js | https://threejs.org | MIT |
 | Zod | https://zod.dev | MIT |
 | Electron (desktop app) | https://www.electronjs.org | MIT (Chromium's notices ship in the app as LICENSES.chromium.html) |
+
+## Eric's own voice recordings (Dec 13, 2026)
+`packages/client/public/sfx/` clips for hits, pain, shot, tased, surrender, fear, cuffs and K9 (hit_*, pain_*, shot_*, dying_*, taser_*, surrender_*, fear_*, cuffed_*, dog_*, winded_gasp, officer_hurt, partner_shot_me): recorded by Eric (owner of the game) and cut with `tools/sound-session/`. No third-party licence.
