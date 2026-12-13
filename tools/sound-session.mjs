@@ -23,7 +23,9 @@ const partsArg = flag('part', null);
 const parts = typeof partsArg === 'string' ? partsArg.toUpperCase().split(',') : null;
 const prioArg = flag('priority', null);
 const maxPriority = prioArg ? Number(prioArg) : undefined;
-const sel = plan({ parts, maxPriority });
+const maxTakes = Number(flag('takes', 0)) || undefined;
+const single = !!flag('single', false);
+const sel = plan({ parts, maxPriority, maxTakes });
 const PRI = { 1: 'MUST', 2: 'nice', 3: 'bonus' };
 const word = (n) => String(n);
 
@@ -34,8 +36,8 @@ function scriptMd() {
     const cues = sel.cues.filter((c) => c.part === p.id);
     if (!cues.length) continue;
     const mins = Math.ceil(cues.reduce((s, c) => s + c.takes * 8, 0) / 60);
-    out.push(`---`, '', `# PART ${p.id}: ${p.title}`, '', `_${p.blurb} About ${mins} minutes. Start a NEW recording for each part._`, '');
-    out.push(`> **Start of part ${p.id}.** Say "Part ${p.id}, go", then 3 seconds of silence (the room tone).`, '');
+    out.push(`---`, '', `# PART ${p.id}: ${p.title}`, '', `_${p.blurb} About ${mins} minutes. ${single ? 'Keep recording, no new file.' : 'Start a NEW recording for each part.'}_`, '');
+    out.push(`> **Start of part ${p.id}.** ${single && p.id !== sel.cues[0].part ? 'Keep going.' : `Say "Part ${p.id}, go", then 3 seconds of silence (the room tone).`}`, '');
     for (const c of cues) {
       out.push(`## Cue ${c.cue}: ${c.name}   [${PRI[c.priority]}]`, '', `- **Used for:** ${c.use}`, `- **Voice:** ${c.voice}`, `- **Do this:** ${c.how}`, `- **Takes:** ${c.takes}. Make every take different (pitch, length, how silly).`, '');
       for (let t = 1; t <= c.takes; t++) out.push(`### **“Cue ${word(c.cue)}, take ${t}.”**  ... 1 second ... **[SOUND]** ... silence 2 seconds`, '');
@@ -54,11 +56,11 @@ h1,h2{color:#ffcc33}h2{margin-top:2em;border-top:3px solid #444;padding-top:.6em
 .say{font-size:28px;font-weight:700;margin:10px 0;display:flex;gap:12px;align-items:center}
 .say input{width:28px;height:28px}.small{font-size:15px;color:#999}
 input:checked+span{opacity:.35;text-decoration:line-through}</style>
-<h1>Paid Leave PD: the big noise session</h1><p>Say the <b>yellow line</b> out loud, wait 1 second, make the sound, stay silent 2 seconds. Tap the box when done. <b>Start a new recording for each part.</b></p>`;
+<h1>Paid Leave PD: the big noise session</h1><p>Say the <b>yellow line</b> out loud, wait 1 second, make the sound, stay silent 2 seconds. Tap the box when done. <b>${single ? 'One single recording for everything.' : 'Start a new recording for each part.'}</b></p>`;
   for (const p of PARTS) {
     const cues = sel.cues.filter((c) => c.part === p.id);
     if (!cues.length) continue;
-    h += `<h2>PART ${p.id}: ${esc(p.title)}</h2><p class=meta>${esc(p.blurb)}</p><p>Start recording. Say <b>“Part ${p.id}, go”</b>, then stay silent for 3 seconds.</p>`;
+    h += `<h2>PART ${p.id}: ${esc(p.title)}</h2><p class=meta>${esc(p.blurb)}</p><p>${single ? (p.id === sel.cues[0].part ? 'Start recording. Say <b>“Go”</b>, then stay silent for 3 seconds.' : 'Keep recording.') : `Start recording. Say <b>“Part ${p.id}, go”</b>, then stay silent for 3 seconds.`}</p>`;
     for (const c of cues) {
       h += `<div class="cue p${c.priority}"><div><b>Cue ${c.cue}: ${esc(c.name)}</b> <span class=meta>[${PRI[c.priority]}] voice: ${esc(c.voice)}</span></div><div class=meta>For: ${esc(c.use)}</div><div>${esc(c.how)}</div>`;
       for (let t = 1; t <= c.takes; t++) h += `<label class=say><input type=checkbox><span>“Cue ${c.cue}, take ${t}.”</span></label>`;

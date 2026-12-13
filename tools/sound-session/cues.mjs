@@ -119,8 +119,8 @@ for (const part of PARTS) {
 }
 
 /** Cues in the order they are spoken, optionally filtered (parts is an array of ids, maxPriority a number). */
-export function plan({ parts, maxPriority } = {}) {
-  const cues = CUES.filter((c) => (!parts || parts.includes(c.part)) && (!maxPriority || c.priority <= maxPriority));
+export function plan({ parts, maxPriority, maxTakes } = {}) {
+  const cues = CUES.filter((c) => (!parts || parts.includes(c.part)) && (!maxPriority || c.priority <= maxPriority)).map((c) => (maxTakes ? { ...c, takes: Math.min(c.takes, maxTakes) } : c));
   const takes = [];
   for (const c of cues) for (let t = 1; t <= c.takes; t++) takes.push({ ...c, take: t });
   return { cues, takes };
