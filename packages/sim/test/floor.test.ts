@@ -84,6 +84,21 @@ describe('who has the floor', () => {
     expect(a!.wait).toBeGreaterThan(1);
   });
 
+  test('the dead say nothing: a line waiting or coming from a dead suspect is dropped', () => {
+    const w = talking();
+    heard(w);
+    driverSay(w, 'Can I go now?');
+    driverSay(w, 'Seriously, officer?');
+    w.driver.hp = 0;
+    const from = w.events.length;
+    run(w, 10);
+    driverSay(w, 'Hello?');
+    run(w, 10);
+    expect(
+      lines(w).filter((e) => w.events.indexOf(e) >= from && e.type === 'speak' && e.who === 'driver'),
+    ).toEqual([]);
+  });
+
   test('two people at the scene never talk at once, whatever is thrown at them', () => {
     const w = talking();
     const ids = ['name', 'license', 'from', 'why', 'whose', 'drink'];
