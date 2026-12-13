@@ -24,6 +24,7 @@ const HANDS_ON = new Set<SimEvent['type']>([
 
 /** The act an event starts for the officer it names (`oi`, the host when missing), or null. */
 export function actOf(e: SimEvent): { oi: number; act: OfficerAct } | null {
+  if (e.type === 'officerUp' && e.self) return null;
   const oi = e.type === 'officerUp' ? e.by : (e.oi ?? 0);
   if (e.type === 'punch') {
     if (e.by !== 'officer') return null;

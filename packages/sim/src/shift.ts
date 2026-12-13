@@ -38,6 +38,7 @@ import { updateSights, type SightNow } from './sights';
 import { AFTERMATH_KIND, aftermathCall } from './aftermath';
 import { PERSONALITIES } from './driver/personality';
 import { backOnDuty } from './officerDown';
+import { chaseEnding, chaseFacts, type ChaseEnding, type ChaseFacts } from './chase';
 import { PURSUIT_S, runnerFor, spikePoints, startPursuit } from './pursuit';
 import { DT, type DriverMode, type Officer, type PlayerInput, type TwistMode, type World } from './types';
 
@@ -140,6 +141,11 @@ export type ShiftOpts = {
   tutorial?: Incident;
   /** The spike-strip pursuit: `always` asks for it as the first call, `never` leaves it out (default: now and then). */
   spike?: 'always' | 'never';
+  /**
+   * The Spike Strip mission: the pursuit comes out within seconds, nothing else is sent, and the
+   * shift ends once the chase (and the driver after it) is dealt with, with a named ending.
+   */
+  pursuitRun?: boolean;
 };
 
 export type Shift = {
@@ -170,6 +176,10 @@ export type Shift = {
   radio: ShiftLine[];
   ended: boolean;
   endReason: string;
+  /** Spike Strip mission: what the chase left, the ending it earned, and when to wrap up. */
+  chase?: ChaseFacts;
+  chaseEnding?: ChaseEnding;
+  wrapAt?: number;
   /** Ride-along: seconds the skip key has been held. */
   skipHeld?: number;
   /** First shift: the moments Sgt. Dozer has already spoken to. */
@@ -275,12 +285,24 @@ export function createShift(level: Level, opts: ShiftOpts): Shift {
     level,
     opts,
     time,
-    length: opts.length ?? (tut ? RIDE_ALONG_LENGTH : first ? FIRST_SHIFT_LENGTH : SHIFT_LENGTH),
+    length:
+      opts.length ??
+      (opts.pursuitRun
+        ? PURSUIT_RUN_LENGTH
+        : tut
+          ? RIDE_ALONG_LENGTH
+          : first
+            ? FIRST_SHIFT_LENGTH
+            : SHIFT_LENGTH),
     patrol,
     call: null,
     calls: [],
-    nextCallAt: tut ? Infinity : rng.range(...(first ? FIRST_SHIFT_CALL : FIRST_CALL)),
-    nextOnViewAt: tut ? Infinity : rng.range(ON_VIEW_GAP[0], ON_VIEW_GAP[1]),
+    nextCallAt: tut
+      ? Infinity
+      : opts.pursuitRun
+        ? PURSUIT_RUN_CALL
+        : rng.range(...(first ? FIRST_SHIFT_CALL : FIRST_CALL)),
+    nextOnViewAt: tut || opts.pursuitRun ? Infinity : rng.range(ON_VIEW_GAP[0], ON_VIEW_GAP[1]),
     speeder: null,
     radio: [],
     ended: false,
@@ -319,8 +341,10 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   const alive = shift.patrol.officers.filter((o) => o.alive);
   if (!alive.length) return endShift(shift, 'Officer down.');
   const stopped = pulledOver(shift.patrol);
-  if (stopped && !chaseOn(shift)) return startOnView(shift, stopped.id);
-  updateSpeeder(shift);
+  const run = !!shift.opts.pursuitRun;
+  if (stopped && !chaseOn(shift) && !run) return startOnView(shift, stopped.id);
+  if (!run) updateSpeeder(shift);
+  if (run && shift.wrapAt !== undefined && shift.t >= shift.wrapAt) return endShift(shift, 'Chase over.');
   updateSights(shift, (who, text, name) => say(shift, who, text, name));
   const quip = tutorial ? null : partnerQuip(shift.opts.mods, shift.seed, shift.t, DT, 55);
   if (quip) say(shift, 'partner', quip);
@@ -362,6 +386,10 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
         c.pursuit ? SPIKE_UNANSWERED : `Unit 14, take the ${c.kind.toLowerCase()} at ${c.address}.`,
       );
       shift.nextCallAt = shift.t + nextGap(shift);
+      if (run) {
+        shift.chase = { ...chaseFacts(shift.patrol), outcome: 'unanswered' };
+        shift.wrapAt = shift.t + 6;
+      }
     } else if (!c.repeated && shift.t >= c.offeredAt + OFFER_FOR / 2) {
       c.repeated = true;
       say(shift, 'dispatch', `${shift.patrol.officers[0]!.name}, do you copy?`);
@@ -377,13 +405,15 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
       c.state = 'done';
       c.endedAt = shift.t;
       if (p?.endedAt) c.at = { ...p.endedAt };
+      if (run) shift.chase = chaseFacts(shift.patrol, p?.startedAt ?? 0);
       say(shift, 'dispatch', p?.outcome === 'spiked' ? SPIKE_DONE : SPIKE_MISSED);
       // The driver is still there: the aftermath is the next call (plan K5).
       const after = aftermathCall(shift);
       if (after) {
         shift.calls.push(after.call);
         say(shift, 'dispatch', after.radio);
-      } else shift.nextCallAt = shift.t + nextGap(shift);
+      } else if (run) shift.wrapAt = shift.t + 8;
+      else shift.nextCallAt = shift.t + nextGap(shift);
     }
   } else if (c?.state === 'enRoute') {
     if (alive.some((o) => Math.hypot(o.pos.x - c.at.x, o.pos.z - c.at.z) <= ARRIVE_RADIUS))
@@ -476,6 +506,7 @@ function say(shift: Shift, who: ShiftLine['who'], text: string, name?: string): 
 
 function endShift(shift: Shift, reason: string): void {
   shift.ended = true;
+  if (shift.opts.pursuitRun) shift.chaseEnding = chaseEnding(shift.chase ?? chaseFacts(shift.patrol));
   shift.endReason = reason;
   for (const c of shift.calls) if (c.state === 'offered' || c.state === 'enRoute') c.state = 'handedOff';
   const bye = shift.time === 'night' ? 'Good night.' : 'Go home.';
@@ -508,6 +539,7 @@ function seeded(seed: number, salt: number, n: number): number {
  */
 function wantsSpike(shift: Shift): boolean {
   const mode = shift.opts.spike;
+  if (shift.opts.pursuitRun) return !shift.calls.some((c) => c.pursuit);
   if (mode === 'never' || shift.opts.tutorial || !spikePoints(shift.level).length) return false;
   if (shift.calls.some((c) => c.pursuit)) return false;
   if (mode === 'always') return true;
@@ -517,6 +549,9 @@ function wantsSpike(shift: Shift): boolean {
 
 /** A first shift's finale: the pursuit comes in the last this-many seconds, after at least this many calls. */
 export const FINALE_S = 300;
+/** Spike Strip mission: how long it may run at most, and when the pursuit comes out (s). */
+export const PURSUIT_RUN_LENGTH = 15 * 60;
+export const PURSUIT_RUN_CALL = 4;
 export const FINALE_AFTER = 2;
 
 /** Which call of a shift with this seed is the pursuit (0 is the first call), or -1 for none. */
@@ -564,6 +599,7 @@ function offerSpike(shift: Shift): void {
 
 function offerCall(shift: Shift): void {
   if (wantsSpike(shift)) return offerSpike(shift);
+  if (shift.opts.pursuitRun) return;
   let options: { inc: Incident; siteId: string }[] = [];
   for (const inc of shift.opts.incidents)
     if (runsAt(inc.when, shift.time) && inc.site.kind !== AFTERMATH_KIND)
@@ -757,6 +793,7 @@ function closeCall(shift: Shift): void {
   shift.nextCallAt = shift.t + nextGap(shift);
   if (!shift.patrol.officers.some((o) => o.alive)) return endShift(shift, 'Officer down.');
   if (shift.opts.tutorial) return endShift(shift, 'Ride-along done.');
+  if (shift.opts.pursuitRun) return endShift(shift, 'Chase over.');
   say(shift, 'officer', `${shift.patrol.officers[0]!.name}, clear from ${c.place}.`);
 }
 

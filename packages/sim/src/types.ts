@@ -257,7 +257,7 @@ export type Officer = {
   /** Carrying a spike strip (see `spikes.ts`). */
   strip?: boolean;
   /** On the ground and able to be got back up (see `officerDown.ts`): since when, until when, how far a partner has got, and the tick they last held on. */
-  down?: { at: number; until: number; prog: number; heldAt: number };
+  down?: { at: number; until: number; prog: number; heldAt: number; tased?: boolean };
   /** Times got back up this call. */
   revived?: number;
   /** Their player has dropped out of a co-op game: they stand idle and cannot be hurt until the player is back. */

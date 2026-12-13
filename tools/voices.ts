@@ -4,6 +4,12 @@
  *   npm run voices -- --index write packages/client/public/voice/index.json from the clips on disk
  *   npm run voices -- --check the release check: list lines with no clip, fail if there are any
  *   npm run voices -- --part 0/4 ... --part 3/4, then --merge 4: the same listing split over four runs
+ *   npm run voices -- --status  how many lines have a clip, by speaker (safe to run while a voice run goes)
+ *   npm run voices -- --jobs 1  play the calls in one process (by default it uses several at once)
+ *
+ * Playing the calls is slow, so each finished call is saved in .voices-cache/lines/ as it goes. Stop
+ * the run any time (Ctrl+C) and start it again: it skips what is done. The saved work is thrown away
+ * by itself when the game's code or content changes. A progress line is printed after every call.
  *
  * Clips live in packages/client/public/voice/:
  *   ai/<voice>/<key>.mp3     made by the AI voice program (tools/make-voices.sh)
@@ -14,9 +20,29 @@
  * script), and by playing every call many times with a bot that gives random orders and listening
  * to what gets said (that catches replies written inside the game's code).
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+import { spawn, execSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+} from 'node:fs';
+import { cpus } from 'node:os';
 import { join } from 'node:path';
-import { buildCatalog, lineKey, VOICE_IDS, type Incident, type VoiceId } from '../packages/shared/src/index';
+import { createInterface } from 'node:readline';
+import {
+  buildCatalog,
+  fillText,
+  lineKey,
+  VOICE_IDS,
+  type Incident,
+  type VoiceId,
+} from '../packages/shared/src/index';
 import {
   COMMAND_TEXT,
   createShift,
@@ -26,6 +52,8 @@ import {
   GRAB_LINES,
   TASE_SCREAMS,
   RADIO_AD_LINES,
+  QUIPS,
+  SIGHTS,
   FIRST_SHIFT_LINE,
   FIXED_RADIO,
   FLAT_RADIO,
@@ -47,13 +75,18 @@ import {
 import { loadContent } from '../packages/server/src/content';
 import { LINES } from '../packages/sim/src/driver/lines';
 import { CIV_LINES } from '../packages/sim/src/civilians/lines';
-import { COMMON } from '../packages/sim/src/dialogue/story';
+import { COMMON, questionsFor, storyText, type StoryFact } from '../packages/sim/src/dialogue/story';
 import { PERSONALITIES } from '../packages/sim/src/driver/personality';
+import { findsLine } from '../packages/sim/src/search';
+import { BANTER_LINES, CREW_LINES } from '../packages/sim/src/banter';
+import { TOWN_SECRETS } from '../packages/shared/src/secrets';
 
 type Line = { voice: VoiceId; key: string; text: string };
 const VOICE_DIR = 'packages/client/public/voice';
 
 const lines = new Map<string, Line>();
+/** The lines found by the job being played right now (saved to the cache when it finishes). */
+let sink: Map<string, Line> | null = null;
 const add = (voice: VoiceId, text: string) => {
   const t = text.trim();
   // Lines with no words, or mostly upper case shouts of a line we already have, share a clip.
@@ -64,6 +97,11 @@ const add = (voice: VoiceId, text: string) => {
   // Keep the mixed-case spelling: it reads better to the voice program than ALL CAPS.
   if (!old || (old.text === old.text.toUpperCase() && t !== t.toUpperCase()))
     lines.set(id, { voice, key, text: t });
+  if (sink) {
+    const o = sink.get(id);
+    if (!o || (o.text === o.text.toUpperCase() && t !== t.toUpperCase()))
+      sink.set(id, { voice, key, text: t });
+  }
 };
 const strings = (v: unknown): string[] =>
   typeof v === 'string'
@@ -80,6 +118,172 @@ const PART = partArg ? { i: Number(partArg[1]), n: Number(partArg[2]) } : { i: 0
 let job = 0;
 /** True for the jobs this part plays (every job when the run is not split). */
 const mine = () => job++ % PART.n === PART.i;
+
+/**
+ * A fingerprint of the game's code and content: saved calls are only reused while it stays the same,
+ * so a code change never leaves old lines in the list.
+ */
+function fingerprint(): string {
+  try {
+    const sh = (c: string) =>
+      execSync(c, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 });
+    return createHash('sha1')
+      .update(sh('git rev-parse HEAD'))
+      .update(sh('git diff HEAD -- packages content/incidents content/levels tools/voices.ts'))
+      .update(sh('git ls-files --others --exclude-standard -- packages content/incidents content/levels'))
+      .digest('hex')
+      .slice(0, 12);
+  } catch {
+    return 'no-git';
+  }
+}
+
+const QUEUE: { id: string; run: () => void }[] = [];
+/** Queues one slow job (one call, one chase or one shift) if this part plays it. */
+const queue = (id: string, run: () => void) => {
+  if (process.env.VOICES_NO_BOT) return;
+  if (mine()) QUEUE.push({ id: id.replace(/[^\w.-]+/g, '_'), run });
+};
+const fmtMin = (ms: number) =>
+  ms < 90_000 ? `~${Math.max(1, Math.round(ms / 1000))} s` : `~${Math.round(ms / 60_000)} min`;
+
+/** Plays the queued jobs, reusing saved ones and saving each new one as soon as it finishes. */
+function runQueue(): void {
+  const dir = join('.voices-cache', 'lines', fingerprint());
+  mkdirSync(dir, { recursive: true });
+  const report = process.argv.includes('--progress-pipe');
+  let ran = 0;
+  let ranMs = 0;
+  QUEUE.forEach((j, i) => {
+    const file = join(dir, `${j.id}.json`);
+    let cached = false;
+    if (existsSync(file)) {
+      try {
+        for (const l of JSON.parse(readFileSync(file, 'utf8')) as Line[]) add(l.voice, l.text);
+        cached = true;
+      } catch {
+        /* a half-written file from a stopped run: play it again */
+      }
+    }
+    if (!cached) {
+      const t0 = Date.now();
+      sink = new Map();
+      j.run();
+      writeFileSync(`${file}.tmp`, JSON.stringify([...sink.values()]));
+      // Written whole then renamed, so a stop mid-write never leaves a broken save.
+      renameSync(`${file}.tmp`, file);
+      sink = null;
+      ran++;
+      ranMs += Date.now() - t0;
+    }
+    const left = QUEUE.length - i - 1;
+    if (report)
+      console.log(`@@progress ${i + 1} ${QUEUE.length} ${cached ? 0 : 1} ${ranMs / Math.max(ran, 1)}`);
+    else {
+      const msg = `${i + 1}/${QUEUE.length} calls${cached ? ' (saved earlier)' : ''}, ${lines.size.toLocaleString('en-US')} lines${ran ? `, ${fmtMin((ranMs / ran) * left)} left` : ''}`;
+      console.error(msg);
+      noteProgress(`Listing lines: ${msg}`);
+    }
+  });
+}
+
+const PROGRESS = join('.voices-cache', 'progress.txt');
+/** Leaves the latest progress line where `--status` can read it from another window. */
+function noteProgress(msg: string): void {
+  try {
+    mkdirSync('.voices-cache', { recursive: true });
+    writeFileSync(PROGRESS, `${msg}\n`);
+  } catch {
+    /* progress is only a nicety */
+  }
+}
+
+/** `--status`: how many of the game's lines have a clip, from the files on disk right now. */
+function showStatus(): void {
+  if (!existsSync('content/voices/lines.json'))
+    return void console.log('No line list yet: run `npm run voices`.');
+  const list = JSON.parse(readFileSync('content/voices/lines.json', 'utf8')) as Line[];
+  const has = (l: Line) =>
+    (['mine', 'ai'] as const).some((k) => {
+      const dir = join(VOICE_DIR, k, l.voice);
+      return ['mp3', 'wav', 'ogg', 'm4a'].some((ext) => existsSync(join(dir, `${l.key}.${ext}`)));
+    });
+  // While a run is still finding lines, lines.json is the old list: new lines aren't counted yet.
+  const running = existsSync(PROGRESS) && (Date.now() - statSync(PROGRESS).mtimeMs) / 60_000 < 10;
+  const runMsg = running ? readFileSync(PROGRESS, 'utf8').trim() : '';
+  if (running && runMsg.startsWith('Listing lines:') && !runMsg.includes('done')) {
+    console.log(`Still finding lines (${runMsg.replace('Listing lines: ', '')}).`);
+    console.log('The counts below are from the OLD line list, so new lines are not counted yet.');
+    console.log('The real missing count shows once finding lines is done.\n');
+  }
+  const missing = list.filter((l) => !has(l));
+  const n = (x: number) => x.toLocaleString('en-US');
+  const pct = list.length ? Math.floor(((list.length - missing.length) / list.length) * 100) : 100;
+  console.log(
+    `${n(list.length - missing.length)} of ${n(list.length)} lines voiced (${pct}%), ${n(missing.length)} missing${running && runMsg.startsWith('Listing lines:') && !runMsg.includes('done') ? ' so far' : ''}.`,
+  );
+  for (const v of VOICE_IDS) {
+    const of = list.filter((l) => l.voice === v);
+    if (!of.length) continue;
+    const miss = missing.filter((l) => l.voice === v).length;
+    console.log(
+      `  ${v.padEnd(9)} ${n(of.length - miss).padStart(6)} of ${n(of.length).padEnd(6)}${miss ? `  ${n(miss)} missing` : ''}`,
+    );
+  }
+  if (existsSync(PROGRESS)) {
+    const age = (Date.now() - statSync(PROGRESS).mtimeMs) / 60_000;
+    const last = readFileSync(PROGRESS, 'utf8').trim();
+    if (age < 10) console.log(`Running now: ${last}`);
+    else console.log(`Last run said (${Math.round(age)} min ago): ${last}`);
+  }
+  console.log(
+    `The line list was made ${new Date(statSync('content/voices/lines.json').mtimeMs).toLocaleString()}.`,
+  );
+}
+
+/** `npm run voices` with no --part: plays the calls in several processes at once, then merges. */
+async function runParallel(n: number): Promise<void> {
+  console.error(
+    `Playing every call in ${n} processes at once. Progress is saved; Ctrl+C and rerun to resume.`,
+  );
+  const state = Array.from({ length: n }, () => ({ done: 0, total: 0, avg: 0 }));
+  const t0 = Date.now();
+  let lastPrint = 0;
+  const codes = await Promise.all(
+    state.map(
+      (st, i) =>
+        new Promise<number>((res) => {
+          const child = spawn(
+            process.execPath,
+            ['--import', 'tsx', 'tools/voices.ts', '--part', `${i}/${n}`, '--progress-pipe'],
+            { stdio: ['ignore', 'pipe', 'inherit'] },
+          );
+          createInterface({ input: child.stdout }).on('line', (l) => {
+            const m = /^@@progress (\d+) (\d+) (\d) ([\d.]+)/.exec(l);
+            if (!m) return void (/^part \d+\//.test(l) || console.log(l));
+            st.done = Number(m[1]);
+            st.total = Number(m[2]);
+            if (m[3] === '1') st.avg = Number(m[4]);
+            const done = state.reduce((a, s) => a + s.done, 0);
+            const total = state.reduce((a, s) => a + s.total, 0);
+            const leftMs = Math.max(...state.map((s) => (s.total - s.done) * s.avg));
+            const now = Date.now();
+            if (now - lastPrint < 2000 && done < total) return;
+            lastPrint = now;
+            const msg = `${done}/${total || '?'} calls played, ${fmtMin(now - t0)} so far${leftMs ? `, ${fmtMin(leftMs)} left` : ''}`;
+            console.error(msg);
+            noteProgress(`Listing lines: ${msg}`);
+          });
+          child.on('exit', (code) => res(code ?? 1));
+        }),
+    ),
+  );
+  if (codes.some((c) => c !== 0)) {
+    console.error('A part stopped early. Run it again: finished calls are saved and will be skipped.');
+    process.exit(1);
+  }
+  mergeParts(n);
+}
 
 function listLines(): void {
   // The game's own loader: it fills in the calls that are built on top of another call.
@@ -108,6 +312,7 @@ function listLines(): void {
   // What people bring up themselves, their questions and replies, and the officer's quick answers (step 6).
   strings(COMMON.alreadyAsked).forEach((t) => add('driver', t));
   strings(COMMON.oneAtATime).forEach((t) => add('driver', t));
+  strings(COMMON.lines).forEach((t) => add('driver', t));
   Object.values(COMMON.comments).forEach((byMood) => strings(byMood).forEach((t) => add('driver', t)));
   for (const p of PERSONALITIES) {
     p.unasked?.forEach((t) => add('driver', t));
@@ -128,6 +333,102 @@ function listLines(): void {
   // Calling out each room as you clear it.
   for (const lv of levels.values())
     for (const r of lv.interior?.rooms ?? []) if (r.clearable !== false) add('officer', `${r.name} clear!`);
+
+  // 1b. Every suspect story, worked out directly instead of hoping the bot asks the right thing.
+  // Each call's story rolls a cast (who the suspect really is) and fills in its blanks, so the same
+  // question has many answers. The bot below only hears the few it happens to ask; this asks them all,
+  // for every cast and many rolls, with every truth and every lie, plus the officer's call-outs, the
+  // confessions and what each witness says.
+  for (const inc of incidents) {
+    const def = inc.story;
+    const level = levels.get(inc.level);
+    if (!def || !level) continue;
+    const casts = def.cast?.length ? def.cast.map((c) => c.id) : [undefined];
+    for (const record of casts)
+      for (const driverMode of ['comply', 'fight', 'flee'] as const)
+        for (let seed = 1; seed <= 24; seed++) {
+          const w = createWorld(level, inc, { seed, driverMode, ...(record ? { record } : {}) });
+          const story = w.driver.story;
+          if (!story) continue;
+          const variants = (f: StoryFact): StoryFact[] => {
+            const fd = def.facts.find((x) => x.id === f.id);
+            const lies = (fd?.lie ?? []).map((l) => fillText(l, story.vars));
+            return [f.truth, ...lies].map((claim) => ({ ...f, claim }));
+          };
+          for (const q of questionsFor(w)) {
+            add('officer', storyText(story, q.text));
+            const f = q.fact ? story.facts.find((x) => x.id === q.fact) : undefined;
+            for (const fv of f ? variants(f) : [undefined])
+              for (const l of [...q.truth, ...(q.lie ?? [])]) add('driver', storyText(story, l, fv));
+          }
+          for (const f of story.facts) {
+            const fd = def.facts.find((x) => x.id === f.id);
+            for (const fv of variants(f)) {
+              add(
+                'officer',
+                storyText(story, fd?.callout ?? "That's not what this says. It says {truth}.", fv),
+              );
+              for (const l of fd?.confess ?? ["Fine. It's {truth}. Happy?"])
+                add('driver', storyText(story, l, fv));
+            }
+          }
+          for (const lines of Object.values(def.witnesses ?? {}))
+            for (const l of lines) add('civilian', storyText(story, l));
+        }
+  }
+
+  // 1c. Lines written straight into the calls' files: officer order wording and scripted `say` steps.
+  const walkSay = (v: unknown): void => {
+    if (Array.isArray(v)) return v.forEach(walkSay);
+    if (!v || typeof v !== 'object') return;
+    const o = v as Record<string, unknown>;
+    const s = o.say as { who?: string; text?: string } | undefined;
+    if (s && typeof s === 'object' && typeof s.text === 'string' && !s.text.includes('{'))
+      add(s.who === 'dispatch' ? 'dispatch' : s.who === 'driver' ? 'driver' : 'officer', s.text);
+    Object.values(o).forEach(walkSay);
+  };
+  for (const inc of incidents) {
+    walkSay(inc);
+    const x = inc as {
+      roles?: Record<string, { escapeRadio?: string }>;
+      radioText?: Record<string, string>;
+      triggers?: { do?: unknown }[];
+    };
+    const radio = [
+      ...Object.values(x.roles ?? {}).map((r) => r.escapeRadio ?? ''),
+      ...Object.values(x.radioText ?? {}),
+      ...(x.triggers ?? []).flatMap((t) =>
+        (Array.isArray(t.do) ? t.do : [t.do]).map((d) => (d as { radio?: string } | undefined)?.radio ?? ''),
+      ),
+    ];
+    for (const t of radio) if (t && !t.includes('{')) add('dispatch', t);
+    for (const t of strings((inc as { commandText?: unknown }).commandText))
+      if (!t.includes('{')) add('officer', t);
+  }
+  // 1d. Fixed lines in the game's code that only come up now and then.
+  for (const kinds of [[], ['gun'], ['knife'], ['drugs'], ['knife', 'drugs']] as const)
+    add('officer', findsLine(kinds.map((kind) => ({ kind, text: '' }))));
+  for (const t of QUIPS) add('civilian', t); // partner Dale talks in the civilian voice on the radio
+  for (const s of SIGHTS)
+    for (const [who, t] of s.lines)
+      if (who !== 'notice')
+        add(
+          who === 'dispatch' || who === 'sergeant' ? 'dispatch' : who === 'officer' ? 'officer' : 'civilian',
+          t,
+        );
+
+  // Quiet-stretch dispatch chatter, and the town secrets (said as play.ts voiceSecret cleans them up).
+  for (const t of [...BANTER_LINES, ...CREW_LINES]) add('dispatch', t);
+  for (const s of TOWN_SECRETS)
+    for (const t of s.lines ?? [])
+      add(
+        s.who === 'YOU' ? 'officer' : 'civilian',
+        t
+          .replace(/\*[^*]*\*/g, ' ')
+          .replace(/\.{3}/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim(),
+      );
 
   // 2. Play every call with a bot and keep what gets said.
   const ids = Object.keys(COMMAND_TEXT);
@@ -153,28 +454,30 @@ function listLines(): void {
   };
   for (const inc of incidents) {
     const level = levels.get(inc.level);
-    if (!level || !mine()) continue;
-    if (PART.n > 1) console.error(`part ${PART.i}: ${inc.id}`);
-    for (const driverMode of ['comply', 'fight', 'flee', 'asHappened'] as const)
-      for (let seed = 1; seed <= 6; seed++) {
-        const w = createWorld(level, inc, { seed, driverMode, twists: seed % 2 ? 'random' : 'none' });
-        let seen = 0;
-        let r = seed * 7919;
-        const rnd = () => (r = (Math.imul(r, 1103515245) + 12345) >>> 0) / 4294967296;
-        for (let tick = 0; tick < 30 * 150 && !w.ended; tick++) {
-          const o = w.officer;
-          const d = w.driver;
-          // Stay a few steps from the suspect, facing them.
-          const dx = d.pos.x - o.pos.x;
-          const dz = d.pos.z - o.pos.z;
-          const input: PlayerInput = { ...emptyInput(w), yaw: Math.atan2(-dx, -dz), pitch: -0.05 };
-          if (tick % 45 === 0) input.command = ids[Math.floor(rnd() * ids.length)] as PlayerInput['command'];
-          if (Math.hypot(dx, dz) > 3.5) input.move = { x: 0, z: 1 };
-          if (tick % 300 === 150) input.interact = true;
-          step(w, input);
-          seen = listen(w, seen);
+    if (!level) continue;
+    queue(`call-${inc.id}`, () => {
+      for (const driverMode of ['comply', 'fight', 'flee', 'asHappened'] as const)
+        for (let seed = 1; seed <= 6; seed++) {
+          const w = createWorld(level, inc, { seed, driverMode, twists: seed % 2 ? 'random' : 'none' });
+          let seen = 0;
+          let r = seed * 7919;
+          const rnd = () => (r = (Math.imul(r, 1103515245) + 12345) >>> 0) / 4294967296;
+          for (let tick = 0; tick < 30 * 150 && !w.ended; tick++) {
+            const o = w.officer;
+            const d = w.driver;
+            // Stay a few steps from the suspect, facing them.
+            const dx = d.pos.x - o.pos.x;
+            const dz = d.pos.z - o.pos.z;
+            const input: PlayerInput = { ...emptyInput(w), yaw: Math.atan2(-dx, -dz), pitch: -0.05 };
+            if (tick % 45 === 0)
+              input.command = ids[Math.floor(rnd() * ids.length)] as PlayerInput['command'];
+            if (Math.hypot(dx, dz) > 3.5) input.move = { x: 0, z: 1 };
+            if (tick % 300 === 150) input.interact = true;
+            step(w, input);
+            seen = listen(w, seen);
+          }
         }
-      }
+    });
   }
 
   // 3. A few patrol shifts: offers, acknowledgements and handoffs on the radio.
@@ -192,33 +495,43 @@ function listLines(): void {
     // The pursuit: the request for spikes, the units calling the chase, and how it ended.
     for (const t of [SPIKE_DONE, SPIKE_MISSED, SPIKE_UNANSWERED]) add('dispatch', t);
     for (const point of spikePoints(map))
-      for (let seed = 1; seed <= 8; seed++) {
-        if (!mine()) continue;
-        add(
-          'dispatch',
-          SPIKE_REQUEST.replace('{name}', 'Unit 12')
-            .replace('{what}', runnerFor(seed).what)
-            .replace('{where}', point.name),
-        );
-        const w = createShift(map, { seed, incidents: callable }).patrol;
-        w.cars = w.cars.filter((c) => !c.ai);
-        startPursuit(w, { point: point.id, seed });
-        for (let tick = 0; tick < 30 * 120 && w.pursuit?.phase !== 'over'; tick++)
-          stepAll(w, [emptyInput(w)]);
-        for (const e of w.events) if (e.type === 'radio' && e.from) add('civilian', e.text);
-      }
-    for (let seed = 1; seed <= 4; seed++) {
-      if (!mine()) continue;
-      const shift = createShift(map, { seed, incidents: callable, length: 900 });
-      for (let tick = 0; tick < 30 * 900 && !shift.ended; tick++) {
-        const inp = emptyInput(shift.patrol);
-        if (seed % 2 && tick % 600 === 300) inp.answer = true;
-        stepShift(shift, [inp]);
-      }
-      for (const l of shift.radio)
-        if (l.who !== 'notice') add(l.who === 'dispatch' ? 'dispatch' : 'officer', l.text);
-    }
+      for (let seed = 1; seed <= 8; seed++)
+        queue(`chase-${point.id}-${seed}`, () => {
+          add(
+            'dispatch',
+            SPIKE_REQUEST.replace('{name}', 'Unit 12')
+              .replace('{what}', runnerFor(seed).what)
+              .replace('{where}', point.name),
+          );
+          const w = createShift(map, { seed, incidents: callable }).patrol;
+          w.cars = w.cars.filter((c) => !c.ai);
+          startPursuit(w, { point: point.id, seed });
+          for (let tick = 0; tick < 30 * 120 && w.pursuit?.phase !== 'over'; tick++)
+            stepAll(w, [emptyInput(w)]);
+          for (const e of w.events) if (e.type === 'radio' && e.from) add('civilian', e.text);
+        });
+    for (let seed = 1; seed <= 4; seed++)
+      queue(`shift-${seed}`, () => {
+        const shift = createShift(map, { seed, incidents: callable, length: 900 });
+        for (let tick = 0; tick < 30 * 900 && !shift.ended; tick++) {
+          const inp = emptyInput(shift.patrol);
+          if (seed % 2 && tick % 600 === 300) inp.answer = true;
+          stepShift(shift, [inp]);
+        }
+        for (const l of shift.radio)
+          if (l.who !== 'notice')
+            // The same voices the client's shift radio uses (audio/shiftRadio.ts).
+            add(
+              l.who === 'dispatch' || l.who === 'sergeant'
+                ? 'dispatch'
+                : l.who === 'partner' || l.who === 'local'
+                  ? 'civilian'
+                  : 'officer',
+              l.text,
+            );
+      });
   }
+  runQueue();
 
   mkdirSync('content/voices', { recursive: true });
   if (PART.n > 1) {
@@ -268,6 +581,7 @@ function writeLines(lines: Line[]): void {
   writeFileSync('content/voices/LINES.md', md.join('\n'));
   const by = VOICE_IDS.map((v) => `${v} ${list.filter((l) => l.voice === v).length}`).join(', ');
   console.log(`${list.length} lines (${by}) → content/voices/lines.json and LINES.md`);
+  noteProgress(`Listing lines: done, ${list.length} lines found. Making clips is next.`);
 }
 
 /** Lists the clips on disk so the game knows which lines have a recording. */
@@ -320,4 +634,11 @@ if (process.argv.includes('--index')) writeIndex();
 else if (process.argv.includes('--merge'))
   mergeParts(Number(process.argv[process.argv.indexOf('--merge') + 1]));
 else if (process.argv.includes('--check')) checkClips();
-else listLines();
+else if (process.argv.includes('--status')) showStatus();
+else {
+  const jobsArg = Number(process.argv[process.argv.indexOf('--jobs') + 1]);
+  const n =
+    process.argv.includes('--jobs') && jobsArg > 0 ? jobsArg : Math.min(6, Math.max(1, cpus().length - 1));
+  if (partArg || n <= 1) listLines();
+  else void runParallel(n);
+}

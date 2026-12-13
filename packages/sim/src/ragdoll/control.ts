@@ -7,6 +7,7 @@ import { stepRagdoll } from './solver';
 import { applyImpulse, convulse, pushBody } from './forces';
 import { DEFAULT_RAGDOLL_STYLE } from './styles';
 import { struggleDrive } from '../driver/struggle';
+import { driverSay } from '../driver/actions';
 
 export type RagdollKind = 'tase' | 'shot' | 'fall' | 'takedown';
 export type Push = { particle: number; dir: Vec3; speed: number };
@@ -128,6 +129,17 @@ export function shotPush(
   return { particle: PART_TO_PARTICLE[part] ?? P.neck, dir: { x: dir.x / l, y: 0.25, z: dir.z / l }, speed };
 }
 
+/** Seconds a cuffed body stays awake while the cuffs go on; a tantrum lasts longer. */
+export const CUFF_SETTLE_S = 1.5;
+export const CUFF_TANTRUM_S = 4;
+
+/** Same answer on every machine for this call and suspect: about 1 in 20 spin when cuffed. */
+export function cuffTantrum(w: World): boolean {
+  let h = (w.seed >>> 0) ^ 0x9e3779b9 ^ Math.imul(w.si + 1, 2654435761);
+  h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+  return h % 20 === 0;
+}
+
 /** Per tick while ragdolled: step physics, taser twitches, cuffs, follow the body, report settling. */
 export function updateRagdollFollow(w: World): void {
   const d = w.driver;
@@ -141,7 +153,12 @@ export function updateRagdollFollow(w: World): void {
   }
   struggleDrive(w);
   rd.handsBehind = d.state === 'cuffed';
-  if (rd.handsBehind) rd.sleeping = false;
+  // Eric (Dec 12): the cuffs used to keep the body awake forever, and the hands-behind pull on a body
+  // lying down set it spinning without end. Now it only stays awake while the cuffs go on, then rests.
+  // Kept on purpose as a rare gag: about 1 in 20 cuffed suspects throws a short spinning tantrum.
+  if (rd.handsBehind && d.t < (cuffTantrum(w) ? CUFF_TANTRUM_S : CUFF_SETTLE_S)) rd.sleeping = false;
+  if (rd.handsBehind && cuffTantrum(w) && d.t < DT * 1.5)
+    driverSay(w, "I'm not resisting! I'm SPINNING!", true);
   stepRagdoll(rd, DT, w.t, levelGeometry(w.level).colliders, w.level.bounds, w.rngFx);
   const px = rd.pos[P.pelvis * 3]!;
   const pz = rd.pos[P.pelvis * 3 + 2]!;

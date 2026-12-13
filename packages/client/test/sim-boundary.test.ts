@@ -12,6 +12,8 @@ const SOURCES = import.meta.glob<string>('../src/**/*.ts', { query: '?raw', impo
  * call; on a co-op call, build the server's world and step it with the server's ticks).
  */
 const ALLOWED = new Set([
+  // The Spike Strip mission's list of endings (read-only text, for the end report).
+  'CHASE_ENDINGS',
   // Test only (?test=1, solo): the first-hour bot turns a world into inputs. When it is stuck it
   // plays the friend who takes the mouse and moves the officer, so it never runs on a co-op call.
   'rookieBot',

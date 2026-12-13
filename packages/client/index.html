@@ -415,6 +415,35 @@
                 </p>
               </div>
               <div class="field">
+                <span class="lbl" id="micModeLbl">Mic mode (talk to suspects)</span>
+                <div class="seg" role="radiogroup" aria-labelledby="micModeLbl">
+                  <input type="radio" name="micMode" id="micModeOff" value="off" checked /><label for="micModeOff"
+                    >Off</label
+                  >
+                  <input type="radio" name="micMode" id="micModeOn" value="on" /><label for="micModeOn">On</label>
+                </div>
+                <p class="note">
+                  Hold the mic key (N unless you change it; on co-op calls N stays the team radio), say the order, let go. Your own voice becomes the
+                  officer's line, and plays again in the bodycam replay. T, Q and the wheel always work too.
+                  Chrome and Edge only for now: the browser sends what you say to its speech service. Your
+                  voice is never saved to your disk or uploaded by this game.
+                </p>
+                <p class="note">
+                  <button type="button" id="micTestBtn">Test microphone</button>
+                  <span id="micTestMeter" style="display:inline-block;width:140px;height:8px;background:#222;vertical-align:middle;margin:0 8px"
+                    ><span id="micTestBar" style="display:block;height:8px;width:0;background:#7ee08a"></span></span
+                  ><span id="micTestMsg"></span>
+                  <button type="button" id="micDeleteBtn">Delete my voice</button>
+                </p>
+                <p class="note">
+                  In the replay play: <select id="replayVoiceSel">
+                    <option value="real">my voice</option>
+                    <option value="game">the game voice</option>
+                    <option value="muted">no officer voice</option>
+                  </select>
+                </p>
+              </div>
+              <div class="field">
                 <span class="lbl" id="shareNumbersLbl">Share anonymous numbers</span>
                 <div class="seg" role="radiogroup" aria-labelledby="shareNumbersLbl">
                   <input type="radio" name="shareNumbers" id="shareNumbersOff" value="off" /><label
@@ -588,6 +617,9 @@
             <button class="btn2" type="button" data-go="calls" id="callsBtn">Pick a single call</button>
             <button class="btn2" type="button" id="rideBtn">
               Ride-Along <span class="nd">(tutorial)</span>
+            </button>
+            <button class="btn2" type="button" id="spikeBtn">
+              Spike Strip <span class="nd">(pursuit)</span>
             </button>
           </div>
         </div>

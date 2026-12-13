@@ -30,6 +30,16 @@ export function createHordeHud(stats: () => { geometries: number; textures: numb
   let bannerUntil = 0;
   let seen = 0;
   let last: World | null = null;
+  let bestWave = 0;
+  let previous = '';
+  const reset = () => {
+    last = null;
+    seen = 0;
+    banner = '';
+    bannerUntil = 0;
+    previous = '';
+    el.style.display = 'none';
+  };
   const onEvent = (e: SimEvent, now: number) => {
     if (e.type !== 'hordeWave') return;
     banner = e.cleared
@@ -40,30 +50,38 @@ export function createHordeHud(stats: () => { geometries: number; textures: numb
   return {
     update(w: World | null, now: number) {
       const h = w?.horde;
-      el.style.display = h ? 'block' : 'none';
-      if (!h || !w) return;
+      if (!h || !w) {
+        if (last) reset();
+        return;
+      }
       if (w !== last) {
+        reset();
         last = w;
-        seen = 0;
+        bestWave = hordeBest().wave;
+        el.style.display = 'block';
       }
       for (; seen < w.events.length; seen++) onEvent(w.events[seen]!, now);
-      const best = hordeBest();
-      const up = w.civilians.filter((c) => c.fighter && c.state !== 'down' && c.state !== 'gone').length;
       const lines = [
-        `MANDATORY OVERTIME · Wave ${h.wave} · Down ${h.downed} · Best: wave ${best.wave}`,
+        `MANDATORY OVERTIME · Wave ${h.wave} · Down ${h.downed} · Best: wave ${bestWave}`,
         now < bannerUntil ? `<span style="font-size:28px">${banner}</span>` : '',
       ];
       if (showStats) {
+        const up = w.civilians.filter((c) => c.fighter && c.state !== 'down' && c.state !== 'gone').length;
         const bodies = w.civilians.filter((c) => c.state === 'down').length;
         const m = stats();
         lines.push(
           `<span style="font:12px monospace;color:#9f9">up ${up} · bodies ${bodies} · geometries ${m?.geometries ?? '?'} · textures ${m?.textures ?? '?'}</span>`,
         );
       }
-      el.innerHTML = lines.filter(Boolean).join('<br>');
+      const html = lines.filter(Boolean).join('<br>');
+      if (html !== previous) {
+        el.innerHTML = html;
+        previous = html;
+      }
     },
     /** The run is over: keep the best and say how it went. */
     finish(w: World): string {
+      reset();
       const h = w.horde!;
       const best = hordeBest();
       const better = h.wave > best.wave || (h.wave === best.wave && h.downed > best.downed);

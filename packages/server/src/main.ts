@@ -1,3 +1,4 @@
+import { flushSentry } from './instrument';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { startServer } from './server';
@@ -15,6 +16,6 @@ console.log(
 // Render stops the free server when idle or redeploying: save the beta numbers first.
 for (const sig of ['SIGTERM', 'SIGINT'] as const)
   process.once(sig, () => {
-    void server.stats.flush().finally(() => process.exit(0));
+    void Promise.allSettled([server.stats.flush(), flushSentry()]).finally(() => process.exit(0));
     setTimeout(() => process.exit(0), 5000).unref();
   });

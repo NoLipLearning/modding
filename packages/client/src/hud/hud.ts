@@ -34,6 +34,7 @@ import { drawWaypoint, type Waypoint } from './waypoint';
 import { drawPrompt, parsePrompt } from './prompt';
 import { fs } from './scale';
 import { DEFAULT_KEYS, keyLabel, type Action, type KeyMap } from '../keys';
+import type { MicHud } from '../mic/mic';
 import { GEAR_UNLOCKS, longGunUnlocked, rankLabel } from '../cosmetics';
 
 /** At a patrol car's trunk: what the long-gun key would do now (take, swap or put back), if anything. */
@@ -115,6 +116,8 @@ export type HudState = {
   outline?: Box | null;
   /** Voice control is on: whether it is listening, and the last phrase it heard (for a moment). */
   voice?: { listening: boolean; blocked: boolean; heard?: { text: string; ok: boolean } };
+  /** Mic mode (hold the mic key to talk). */
+  mic?: MicHud;
   /** Where to go: the call's address or the scene, placed on screen (see waypoint.ts). */
   waypoint?: {
     wp: Waypoint;
@@ -164,6 +167,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (pr && !wheelOpen) drawPrompt(ctx, parsePrompt(pr), W / 2, barY - 6, { size: 19 });
   if (s.hint && !wheelOpen && !s.paused) drawHint(ctx, s.hint);
   if (s.voice && !s.paused) drawVoice(ctx, s.voice);
+  if (s.mic && !s.paused) drawMic(ctx, s.mic, s.keys?.mic ?? 'KeyN');
   if (!s.paused) drawTutorial(ctx, w, k);
   if (o.alive && !o.seated && !s.paused && !wheelOpen && o.cuffProg <= 0) drawCrosshair(ctx, w);
   if (s.hits?.length && !s.paused) drawHitDir(ctx, o, s.hits);
@@ -281,6 +285,69 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
     ctx.fillRect(0, 0, W, H);
     if (o.deathT > 1.5) txt(ctx, 'OFFICER DOWN', W / 2, H / 2, 46, '#ff6a60', 'center', DISPLAY, '700');
   }
+}
+
+/** Mic mode: a level meter while you hold the key, what it heard, "...what?", and the pick-a-line menu. */
+function drawMic(ctx: CanvasRenderingContext2D, m: MicHud, keyCode: string): void {
+  const x = 34;
+  const y = H - 72;
+  const key = keyLabel(keyCode);
+  if (m.problem) {
+    const why =
+      m.problem === 'denied'
+        ? 'MIC BLOCKED: allow the microphone in the browser, or use T / the wheel'
+        : m.problem === 'none'
+          ? 'NO MIC FOUND: use T / the wheel'
+          : "THIS BROWSER CAN'T HEAR YOU: use T / the wheel (Chrome or Edge can)";
+    txt(ctx, why, x, y, 16, '#ff6a5a', 'left', DISPLAY, '700');
+    return;
+  }
+  txt(ctx, `${key}  hold to talk`, x, y, 16, m.holding ? '#7ee08a' : '#9aa0a6', 'left', DISPLAY, '700');
+  if (m.holding) {
+    ctx.fillStyle = 'rgba(0,0,0,.5)';
+    ctx.fillRect(x, y + 8, fs(140), fs(8));
+    ctx.fillStyle = '#7ee08a';
+    ctx.fillRect(x, y + 8, fs(140) * Math.min(1, m.level), fs(8));
+  }
+  const line = m.quiet
+    ? "Too quiet, I can't hear you"
+    : m.what
+      ? '...what?'
+      : m.chip
+        ? `→ ${m.chip}`
+        : m.text
+          ? `"${m.text.length > 48 ? `${m.text.slice(0, 47)}…` : m.text}"`
+          : '';
+  if (line)
+    txt(ctx, line, x + fs(190), y, 18, m.what || m.quiet ? '#ffd34d' : '#c8f5cf', 'left', DISPLAY, '700');
+  if (m.menu) {
+    const y0 = H / 2 + fs(30);
+    txt(
+      ctx,
+      'Did you mean...  (scroll, then tap ' + key + ')',
+      W / 2 + 104,
+      y0 - fs(26),
+      16,
+      '#ffd34d',
+      'left',
+      DISPLAY,
+      '700',
+    );
+    m.menu.labels.forEach((l, i) =>
+      txt(
+        ctx,
+        l,
+        W / 2 + 104,
+        y0 + i * fs(24),
+        i === m.menu!.sel ? 18 : 16,
+        i === m.menu!.sel ? '#fff' : 'rgba(255,255,255,.7)',
+        'left',
+        DISPLAY,
+        '700',
+      ),
+    );
+  } else if (m.reported)
+    txt(ctx, 'Thanks, noted', x + fs(190), y - fs(24), 14, '#c9c9c9', 'left', DISPLAY, '600');
 }
 
 /** Voice control's corner line: a mic mark, then what it heard (green if it became an order). */

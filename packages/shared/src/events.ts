@@ -165,7 +165,7 @@ export type SimEvent =
       'officerHit',
       {
         hp: number;
-        by?: 'gun' | 'knife' | 'fist';
+        by?: 'gun' | 'knife' | 'fist' | 'taser';
         at?: { x: number; z: number };
         zone?: 'arm' | 'leg' | 'torso';
         /** Friendly fire: the partner (officer index) who fired the round (plan O9). */
@@ -209,7 +209,14 @@ export type SimEvent =
   /** An officer's health ran out: they are down and can be got back up (`officerDown` now means out for the call). */
   | E<'officerFell'>
   /** A downed officer is back on their feet. `by`: the officer who did it; `backup`: it was Unit 14. */
-  | E<'officerUp', { by: number; backup?: boolean }>
+  | E<
+      'officerUp',
+      {
+        by: number;
+        backup?: boolean;
+        /** Got up alone after a taser cycle (`by` is themself). */ self?: boolean;
+      }
+    >
   /** The officer asks a story question, calls out a lie ("callout:<fact>") or asks "are you lying?" ("accuse"). */
   | E<'ask', { id: string; text: string } & Spoken>
   /**

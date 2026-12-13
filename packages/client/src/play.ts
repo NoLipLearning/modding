@@ -16,6 +16,7 @@ import {
   navGrid,
   inflection,
   commandEnabled,
+  lineLabel,
   DT,
   emptyInput,
   isFinished,
@@ -42,6 +43,9 @@ import type { Coop } from './net/coop';
 /** How much louder a shouted line is played. */
 const SHOUT_GAIN = 1.2;
 import { createVoiceCommands, type Heard } from './voiceCommands';
+import { createMic } from './mic/mic';
+import * as micStore from './mic/store';
+import { playPcm } from './audio/clips';
 import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
 import {
@@ -154,6 +158,21 @@ export function createPlay(d: PlayDeps) {
     }
     heard = { ...h, ok };
   });
+  /** Mic mode: hold the mic key and say the order; your own voice plays as the officer's line. */
+  const mic = createMic({
+    enabled: () => d.settings.micMode && !net && !!world && world.officer.alive,
+    key: () => keyMap.mic,
+    blocked: () => input.paused || !world || !world.officer.alive,
+    allowed: (a) => (a === 'answer' ? true : !!world && commandEnabled(world, a)),
+    label: (a) => (a === 'answer' ? 'Copy that' : world ? lineLabel(world, a) : a),
+    act: (a, clip, text) => {
+      heard = { text, action: a, at: performance.now(), ok: true };
+      if (a === 'answer') return input.answerRadio();
+      if (clip) micStore.stage(a, clip, text, performance.now());
+      input.say(a);
+    },
+  });
+  wheel.quick.onScrollHook = (dir) => mic.scroll(dir);
   const hints = createHints(d.hints);
   /** Seconds on foot far from the call (the never-stuck marker). */
   let lostFor = 0;
@@ -230,6 +249,7 @@ export function createPlay(d: PlayDeps) {
         : {}),
     }));
     world = w;
+    micStore.newCall();
     // A new call plays from its first event; a patrol world we haven't drawn yet (a resync) from now.
     seen = seenIn.get(w) ?? (w === shift.patrol ? w.events.length : 0);
     d.views.setLevel(w.level);
@@ -635,7 +655,8 @@ export function createPlay(d: PlayDeps) {
       const g = eventGesture(e);
       if (g) startGesture(g, e.t);
     }
-    if (e.type === 'officerUp' && e.by === (net ? net.me : 0) && !e.backup) startGesture('revive', e.t);
+    if (e.type === 'officerUp' && e.by === (net ? net.me : 0) && !e.backup && !e.self)
+      startGesture('revive', e.t);
     switch (e.type) {
       case 'radio':
         // Dispatch said this on the drive over.
@@ -681,6 +702,12 @@ export function createPlay(d: PlayDeps) {
         const g = mine(e) ? (e.group === 'radio' ? 'radio' : commandGesture(e.id)) : null;
         if (g) startGesture(g, e.t);
         // Only the repeated, louder (all-caps) order may cut in on someone else's line.
+        const own = mine(e) ? micStore.claim(e.id, e.t, performance.now()) : null;
+        const clip = own ? playPcm(own.clip.samples, own.clip.rate, 1) : null;
+        if (clip) {
+          caption('YOU', e.text, { seconds: clip.seconds, ended: null }, 'voice');
+          break;
+        }
         caption('YOU', e.text, voiced(e, 'officer', 1, undefined, e.text === e.text.toUpperCase()), 'voice');
         break;
       }
@@ -698,7 +725,16 @@ export function createPlay(d: PlayDeps) {
           voice = medic ? 'medic' : civ ? 'civilian' : 'driver';
           spoken = voiced(e, voice, Math.min(1, 6 / Math.max(6, dd)), from);
         } else {
-          voice = e.who === 'dispatch' ? 'dispatch' : e.who === 'medic' ? 'medic' : 'officer';
+          voice =
+            e.who === 'dispatch'
+              ? 'dispatch'
+              : e.who === 'medic'
+                ? 'medic'
+                : e.who === 'civilian'
+                  ? 'civilian'
+                  : e.who === 'driver'
+                    ? 'driver'
+                    : 'officer';
           spoken = voiced(e, voice);
         }
         const label = e.si ? suspectOf(w, e).extra?.label : w.incident.roles.driver.label;
@@ -881,7 +917,9 @@ export function createPlay(d: PlayDeps) {
       case 'settled':
       case 'aid':
       case 'drip':
-        gore.applyEvent(e, bodyOf(e));
+        // The med-bag hands are a first-person scene: only for the player who pressed it. A
+        // partner's aid used to play it on everyone's screen and put their gun away for seconds.
+        if (e.type !== 'aid' || mine(e)) gore.applyEvent(e, bodyOf(e));
         if (e.type === 'aid') {
           captions.push({
             who: mine(e) ? 'YOU' : mateName(e).toUpperCase(),
@@ -1009,6 +1047,7 @@ export function createPlay(d: PlayDeps) {
       seen = 0;
       captions = [];
       spokenLog.length = 0;
+      micStore.newCall();
       reactLog.length = 0;
       damage = 0;
       hitMarks = [];
@@ -1034,6 +1073,7 @@ export function createPlay(d: PlayDeps) {
       carRadio.stop();
       input.end();
       voice.want(false);
+      mic.close();
     },
     /** Steps the sim synchronously (tests). */
     advance(seconds: number): void {
@@ -1047,7 +1087,8 @@ export function createPlay(d: PlayDeps) {
       if (shift && net) follow();
       if (!world) return false;
       if (!input.paused) input.tick(dt);
-      voice.want(d.settings.voiceCommands && !input.paused && world.officer.alive);
+      voice.want(d.settings.voiceCommands && !d.settings.micMode && !input.paused && world.officer.alive);
+      mic.update(dt);
       const alpha = frozen ? 1 : loop.advance(dt);
       const w = world;
       if (shift) {
@@ -1260,7 +1301,8 @@ export function createPlay(d: PlayDeps) {
           ...(shift ? { shift } : {}),
           captionPx: Math.round(CAPTION_PX[d.settings.captionSize] * d.settings.textScale),
           keys: keyMap,
-          ...(d.settings.voiceCommands
+          ...(d.settings.micMode ? { mic: mic.hud() } : {}),
+          ...(d.settings.voiceCommands && !d.settings.micMode
             ? {
                 voice: {
                   listening: voice.listening,

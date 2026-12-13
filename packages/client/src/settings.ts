@@ -31,6 +31,8 @@ export type Settings = {
   waypoints: boolean;
   /** Say orders out loud into the microphone (off by default: the browser's speech service hears it). */
   voiceCommands: boolean;
+  /** Mic mode: hold the mic key and say the order (off by default; Q and the wheel always work). */
+  micMode: boolean;
   bodies: Bodies;
   /** Your name on co-op calls (empty until you type one). */
   name: string;
@@ -83,6 +85,7 @@ export const DEFAULT_SETTINGS: Settings = {
   useOutlines: true,
   waypoints: true,
   voiceCommands: false,
+  micMode: false,
   shareNumbers: true,
   bodies: 'models',
   name: '',
@@ -143,6 +146,7 @@ export function loadSettings(): Settings {
       useOutlines: raw.useOutlines !== false,
       waypoints: raw.waypoints !== false,
       voiceCommands: raw.voiceCommands === true,
+      micMode: raw.micMode === true,
       shareNumbers: raw.shareNumbers !== false,
       bodies: raw.bodies === 'boxes' ? 'boxes' : 'models',
       name: typeof raw.name === 'string' ? raw.name.slice(0, 16) : '',

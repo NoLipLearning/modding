@@ -1,4 +1,4 @@
-import { fakeDown, shrugsTaser, wildDamage } from './driver/wildcards';
+import { fakeDown, wildDamage } from './driver/wildcards';
 import { hitZone, shaky, SHAKY_AIM, woundOfficer } from './officerWounds';
 import { noteWound } from './bleed';
 import { fireLongGun } from './beanbag';
@@ -238,6 +238,31 @@ export function partnerHit(world: World, oi: number, by: number): void {
   if (o.hp <= 0 && o.alive) officerFalls(world, o);
 }
 
+/** Seconds a tased officer lies rigid on the ground, the same cycle a suspect gets. */
+export const OFFICER_TASED_S = 5.5;
+
+/**
+ * Eric (Dec 12): a partner (player or Unit 14) caught by the probes goes down like anyone else: rigid
+ * on the ground for one cycle, no harm done, then back up on their own (or a partner can help them up).
+ */
+export function tasePartner(world: World, oi: number, by: number): void {
+  const o = world.officers[oi];
+  if (!o || o.away || !o.alive || o.down) return;
+  const from = world.officers[by]?.pos ?? o.pos;
+  world.events.push({
+    t: world.t,
+    type: 'officerHit',
+    hp: o.hp,
+    by: 'taser',
+    at: { x: Math.round(from.x * 100) / 100, z: Math.round(from.z * 100) / 100 },
+    ff: by,
+    ...(oi > 0 ? { oi } : {}),
+  });
+  o.alive = false;
+  o.down = { at: world.t, until: world.t + OFFICER_TASED_S, prog: 0, heldAt: -1, tased: true };
+  world.events.push({ t: world.t, type: 'officerFell', ...(oi > 0 ? { oi } : {}) });
+}
+
 export function officerFire(world: World): void {
   const o = world.officer;
   if (!o.alive || world.t < o.nextShot || world.t < o.reloadUntil) return;
@@ -296,14 +321,24 @@ export function officerFire(world: World): void {
     o.taser = 0;
     o.nextShot = world.t + tz.fireInterval;
     noteForce(world, 'taser');
-    const hit = raycast(world, eye, fwd, tz.range);
+    // Eric (Dec 12): the taser works on everybody, partners included.
+    const hit = raycast(world, eye, fwd, tz.range, { shooter: world.officers.indexOf(o) });
     const si = hit?.kind === 'driver' ? (hit.si ?? 0) : 0;
     const st = suspectAt(world, si)!.state;
     const hitDriver = hit?.kind === 'driver' && st !== 'in_car' && st !== 'cuffed' && st !== 'down';
     if (hit?.kind === 'civilian') hitCivilian(world, hit.id, 'torso', 0, 'officer', 'taser');
+    const hitCop = hit?.kind === 'world' && hit.tag.startsWith('officer:');
+    if (hitCop) tasePartner(world, Number(hit.tag.slice(8)), world.officers.indexOf(o));
     const r = tz.range;
     const b = hit ? hit.p : { x: eye.x + fwd.x * r, y: eye.y + fwd.y * r, z: eye.z + fwd.z * r };
-    world.events.push({ t: world.t, type: 'taser', hit: hitDriver, a: eye, b, ...(si ? { si } : {}) });
+    world.events.push({
+      t: world.t,
+      type: 'taser',
+      hit: hitDriver || hitCop,
+      a: eye,
+      b,
+      ...(si ? { si } : {}),
+    });
     o.taserLink = hitDriver ? si : -1;
     if (hitDriver) asSuspect(world, si, () => tase(world));
   } else if (o.weapon === 3) spray(world, eye, fwd);
@@ -387,8 +422,6 @@ function spray(world: World, eye: Vec3, fwd: Vec3): void {
 
 /** The current suspect takes a taser cycle: rigid, down, and dropping whatever he held. */
 function tase(world: World): void {
-  // Plan 13 wildcard: the tough guy can shrug off his first cycle.
-  if (shrugsTaser(world)) return;
   dropGun(world);
   world.driver.phoneOut = false;
   world.driver.tasedCount += 1;

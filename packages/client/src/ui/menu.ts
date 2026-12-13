@@ -1,3 +1,4 @@
+import { bindMicTest } from './micUi';
 import type { Incident, RagdollStyleName } from '@ci/shared';
 import type { DriverMode } from '@ci/sim';
 import { QUALITY, type GraphicsChoice, type QualityPreset } from '../quality';
@@ -465,7 +466,7 @@ export function bindMenu(
   const bodyHints = document.querySelectorAll<HTMLInputElement>('input[name=bodyHints]');
   const bindOnOff = (
     name: string,
-    key: 'hints' | 'useOutlines' | 'waypoints' | 'voiceCommands' | 'shareNumbers',
+    key: 'hints' | 'useOutlines' | 'waypoints' | 'voiceCommands' | 'micMode' | 'shareNumbers',
   ) =>
     document.querySelectorAll<HTMLInputElement>(`input[name=${name}]`).forEach((r) => {
       r.checked = (r.value === 'on') === settings[key];
@@ -478,6 +479,8 @@ export function bindMenu(
   bindOnOff('useOutlines', 'useOutlines');
   bindOnOff('waypoints', 'waypoints');
   bindOnOff('voiceCommands', 'voiceCommands');
+  bindOnOff('micMode', 'micMode');
+  bindMicTest();
   bindOnOff('shareNumbers', 'shareNumbers');
   gore.forEach((r) => {
     r.checked = r.value === settings.gore;

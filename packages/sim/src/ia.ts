@@ -63,6 +63,18 @@ const MEMOS: Record<Consequence, readonly string[]> = {
   ],
 };
 
+/** Co-op: one partner roughed up the other. The department calls it team building. */
+const PARTNER_MEMOS = [
+  'Ruled a "team-building exercise." Both officers placed on paid leave. Together. In Cabo.',
+  'IA reviewed the bodycam, laughed for six minutes, and filed it under "morale".',
+  'Your partner has filed a complaint. It was lost. Paid leave while we look for it.',
+];
+/** Co-op: one partner shot the other. Even here, that's too far. */
+const PARTNER_SHOT_MEMOS = [
+  'You shot your partner. The union said "we can\'t spin that" for the first time in its history. Fired.',
+  'Fired. Your partner will be fine. Your partner is also the one writing your evaluation.',
+];
+
 export function iaCard(rec: Recording, r: Omit<Review, 'ia'>): IaCard {
   const ev = rec.events;
   const seed = rec.seed ?? 0;
@@ -70,8 +82,12 @@ export function iaCard(rec: Recording, r: Omit<Review, 'ia'>): IaCard {
   const shotMedic = ev.some(
     (e) => e.type === 'civilianHit' && e.by === 'officer' && e.id.startsWith('medic:'),
   );
-  const shotCop = ev.some((e) => e.type === 'officerHit' && e.ff !== undefined);
-  const serious = r.unjustified > 0 || r.civiliansHitByOfficer > 0 || shotCop;
+  // Friendly fire: a round in a partner is a firing offence; a taser or a fist is "a training exercise".
+  const shotCop = ev.some((e) => e.type === 'officerHit' && e.ff !== undefined && (e.by ?? 'gun') === 'gun');
+  const roughedCop = ev.find(
+    (e) => e.type === 'officerHit' && e.ff !== undefined && (e.by === 'taser' || e.by === 'fist'),
+  );
+  const serious = r.unjustified > 0 || r.civiliansHitByOfficer > 0 || shotCop || !!roughedCop;
   const killedBystander = r.civilians.some((c) => c.outcome === 'killed');
 
   let consequence: Consequence;
@@ -158,5 +174,17 @@ export function iaCard(rec: Recording, r: Omit<Review, 'ia'>): IaCard {
   if (shotMedic)
     fates.push({ who: 'Medic 7', fate: 'Survived. Now wears a vest that says "NOT A SUSPECT".' });
 
-  return { violations, consequence, memo: pick(seed, consequence, MEMOS[consequence]), fates };
+  if (shotCop) violations.push({ code: code('partner shot'), text: 'Shot your own partner' });
+  else if (roughedCop?.type === 'officerHit')
+    violations.push({
+      code: code('partner roughed'),
+      text: roughedCop.by === 'taser' ? 'Tased your own partner' : 'Punched your own partner',
+    });
+  const memo =
+    consequence === 'Paid leave' && roughedCop?.type === 'officerHit'
+      ? pick(seed, 'partner', PARTNER_MEMOS)
+      : consequence === 'Fired' && shotCop
+        ? pick(seed, 'partnerShot', PARTNER_SHOT_MEMOS)
+        : pick(seed, consequence, MEMOS[consequence]);
+  return { violations, consequence, memo, fates };
 }

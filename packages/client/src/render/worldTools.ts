@@ -36,8 +36,26 @@ export function buildWorldSpray(): THREE.Group {
   return group;
 }
 
+/**
+ * A shotgun or rifle as seen in somebody else's hands: one shape for both, barrel along -z, the
+ * stock back past the wrist. Partners with a long gun out used to show nothing at all.
+ */
+export function buildWorldLongGun(): THREE.Group {
+  const group = new THREE.Group();
+  const metal = toon(0x2a2d33, { raw: true });
+  const furniture = toon(0x1a1b1f, { raw: true });
+  const b = new Bag();
+  b.box(0.04, 0.05, 0.3, metal, 0, -0.03, -0.12, 0, 0, 0, 0.006); // receiver
+  b.add(new THREE.CylinderGeometry(0.011, 0.011, 0.36, 8).rotateX(Math.PI / 2), metal, 0, -0.01, -0.44);
+  b.box(0.036, 0.04, 0.22, furniture, 0, -0.06, -0.36, 0, 0, 0, 0.008); // fore-end
+  b.box(0.032, 0.11, 0.045, furniture, 0, -0.1, 0.03, -0.25, 0, 0, 0.006); // pistol grip
+  b.box(0.04, 0.07, 0.24, furniture, 0, -0.05, 0.16, 0.08, 0, 0, 0.01); // stock
+  b.build(group);
+  return group;
+}
+
 export interface MateToolLook {
-  /** Which tool shows: 0 none, 1 pistol, 2 taser, 3 spray. */
+  /** Which tool shows: 0 none, 1 pistol, 2 taser, 3 spray, 4 long gun. */
   tool: number;
   /** 0 just leaving the holster, 1 fully up. */
   rise: number;
@@ -56,7 +74,7 @@ export interface MateTools {
  * Only one shows. A newly drawn tool swings up from the hip, and a shot tips it back.
  */
 export function createMateTools(hand: THREE.Group): MateTools {
-  const models = [buildWorldPistol(), buildWorldTaser(), buildWorldSpray()];
+  const models = [buildWorldPistol(), buildWorldTaser(), buildWorldSpray(), buildWorldLongGun()];
   const swing = new THREE.Group();
   for (const m of models) swing.add(m);
   hand.add(swing);
@@ -68,7 +86,7 @@ export function createMateTools(hand: THREE.Group): MateTools {
   show();
   return {
     set(weapon, recoil, t) {
-      const next = weapon >= 1 && weapon <= 3 ? weapon : 0;
+      const next = weapon >= 1 && weapon <= 4 ? weapon : 0;
       if (next !== tool) {
         // A rewind (video seek) can hand us an older clock: treat the tool as already up then.
         drawnAt = next === 0 ? -Infinity : t;
