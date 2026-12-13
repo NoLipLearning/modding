@@ -32,9 +32,9 @@ function Run {   # run a program quietly; true if it worked
 
 # ---- 1. Check the programs we need -------------------------------------------------------------
 $missing = @()
-if (-not (Have 'git')) { $missing += 'winget install --id Git.Git -e   (Git: also gives the voice step its shell)' }
-if (-not (Have 'node') -or -not (Have 'npm')) { $missing += 'winget install --id OpenJS.NodeJS.LTS -e   (Node.js: runs the game tools)' }
-if (-not (Have 'ffmpeg')) { $missing += 'winget install --id Gyan.FFmpeg -e   (ffmpeg: makes the small audio files)' }
+if (-not (Have 'git')) { $missing += ,@('winget install --id Git.Git -e', 'Git: also gives the voice step its shell') }
+if (-not (Have 'node') -or -not (Have 'npm')) { $missing += ,@('winget install --id OpenJS.NodeJS.LTS -e', 'Node.js: runs the game tools') }
+if (-not (Have 'ffmpeg')) { $missing += ,@('winget install --id Gyan.FFmpeg -e', 'ffmpeg: makes the small audio files') }
 
 # Python 3.10 to 3.12 (the voice program does not work on 3.13 yet). Try the Windows launcher first.
 $python = $null
@@ -45,12 +45,16 @@ foreach ($t in $tries) {
   $out = & $t[0] @extra -c "import sys; print(sys.executable if (3,10) <= sys.version_info[:2] <= (3,12) else '')" 2>$null
   if ($LASTEXITCODE -eq 0 -and $out -and (Test-Path "$out")) { $python = "$out".Trim(); break }
 }
-if (-not $python) { $missing += 'winget install --id Python.Python.3.12 -e   (Python 3.12: runs the voice program; 3.13 is too new)' }
+if (-not $python) { $missing += ,@('winget install --id Python.Python.3.12 -e', 'Python 3.12: runs the voice program; 3.13 is too new') }
 
 if ($missing.Count -gt 0) {
   Write-Host ''
-  Write-Host 'Almost ready. These programs are missing. Copy each line below into this window, one at a time:' -ForegroundColor Yellow
-  foreach ($m in $missing) { Write-Host "  $m" }
+  Write-Host 'Almost ready. These programs are missing. Copy ONLY the blue line under each program, one at a time:' -ForegroundColor Yellow
+  foreach ($m in $missing) {
+    Write-Host ''
+    Write-Host "  $($m[1])"
+    Write-Host "      $($m[0])" -ForegroundColor Cyan
+  }
   Write-Host ''
   Write-Host 'Then CLOSE this PowerShell window, open a new one, go back to the modding folder and run the same command again.'
   Write-Host '(If a line says winget is not found, install "App Installer" from the Microsoft Store, or download the program from its website.)'
