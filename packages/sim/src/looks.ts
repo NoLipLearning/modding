@@ -14,6 +14,8 @@ export type Look = {
   build?: Build;
   hat?: Hat;
   glasses?: boolean;
+  /** A big moustache and beard (TL80). */
+  facial?: boolean;
 };
 
 /**

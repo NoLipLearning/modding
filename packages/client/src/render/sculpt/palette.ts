@@ -70,6 +70,7 @@ export type SculptColors = {
   build?: Build;
   hat?: Hat;
   glasses?: boolean;
+  facial?: boolean;
 };
 
 /** Multiplies each colour channel by `f` (below 1 darkens). */

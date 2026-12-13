@@ -27,6 +27,7 @@ export type HumanColors = {
   build?: Build;
   hat?: Hat;
   glasses?: boolean;
+  facial?: boolean;
 };
 export type HumanView = {
   root: THREE.Group;
@@ -189,7 +190,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   meshes.push(...wear.meshes);
   /** What decides the sculpted shape and the add-ons: when it changes, they are rebuilt. */
   const shapeKey = (x: HumanColors) => JSON.stringify(variantFor(x)) + (x.build ?? '');
-  const wearKey = (x: HumanColors) => `${x.outfit}|${x.build}|${x.hat}|${x.glasses}|${x.top}`;
+  const wearKey = (x: HumanColors) => `${x.outfit}|${x.build}|${x.hat}|${x.glasses}|${x.facial}|${x.top}`;
   let shape = shapeKey(c);
   let wearing = wearKey(c);
   /** Hats and glasses in the air or on the ground, with their motion. */
@@ -394,6 +395,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         build: undefined,
         hat: undefined,
         glasses: undefined,
+        facial: undefined,
         ...look,
       };
       const nextShape = shapeKey(colors);

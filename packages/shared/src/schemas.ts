@@ -563,6 +563,7 @@ const WearS = {
   build: z.enum(BUILDS).optional(),
   hat: z.enum(HATS).optional(),
   glasses: z.boolean().optional(),
+  facial: z.boolean().optional(),
 };
 /**
  * A bystander, victim or witness. How they act is rolled from `odds` (or pinned to `asHappened`):

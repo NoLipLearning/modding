@@ -25,10 +25,14 @@ ground.rotation.x = -Math.PI / 2;
 scene.add(ground);
 
 const officer: HumanColors = { skin: 0xd9a47c, top: 0x1d2b4f, bottom: 0x1a2440, hair: 0x3a2a1c, vest: true };
+const tl80: HumanColors = {
+  skin: 0xd9a384, top: 0x8a8f94, bottom: 0x5d6368, hair: 0x6b4a2f,
+  outfit: 'uniform', hat: 'peaked', facial: true, build: 'stocky',
+};
 const seeds = close ? [3, 9, 12] : [1, 2, 3, 4, 9, 12];
 const looks: HumanColors[] = [
-  ...(close ? [] : [officer]),
-  ...seeds.map((s) => rollLook(s, 'driver') as HumanColors),
+  ...(q.get('tl80') ? [tl80, { ...tl80, hat: undefined }, officer] : close ? [] : [officer]),
+  ...(q.get('tl80') ? [] : seeds.map((s) => rollLook(s, 'driver') as HumanColors)),
 ];
 const gap = close ? 0.9 : 1.0;
 const views = looks.map((c, i) => {

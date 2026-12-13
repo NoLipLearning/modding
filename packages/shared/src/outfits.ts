@@ -22,11 +22,12 @@ export const OUTFITS = [
   'hivis',
   'biker',
   'cardigan',
+  'uniform',
 ] as const;
 export type Outfit = (typeof OUTFITS)[number];
 
 /** Hats that come off on a head hit. */
-export const HATS = ['cap', 'visor', 'beanie', 'hardhat', 'headlamp'] as const;
+export const HATS = ['cap', 'visor', 'beanie', 'hardhat', 'headlamp', 'peaked'] as const;
 export type Hat = (typeof HATS)[number];
 
 /** How dispatch says it ("red cap", "a bathrobe"), for descriptions. */
@@ -43,6 +44,7 @@ export const OUTFIT_WORDS: Record<Outfit, string> = {
   hivis: 'hi-vis vest',
   biker: 'leather biker vest',
   cardigan: 'cardigan',
+  uniform: 'plain grey uniform',
 };
 export const HAT_WORDS: Record<Hat, string> = {
   cap: 'cap',
@@ -50,4 +52,5 @@ export const HAT_WORDS: Record<Hat, string> = {
   beanie: 'beanie',
   hardhat: 'hard hat',
   headlamp: 'headlamp',
+  peaked: 'peaked cap',
 };

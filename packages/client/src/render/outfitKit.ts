@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Hat, Outfit } from '@ci/shared';
 import { std } from './materials';
+import { shade } from './sculpt/palette';
 import type { DetailMounts } from './humanDetail';
 import { lookSeed, variantFor, BUILD_WIDTH } from './sculpt/body';
 import type { SculptColors } from './sculpt/palette';
@@ -152,6 +153,24 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
         add(cyl(0.01, 0.01, 0.008, 6), 0xe8e4da, at.spine, 0.03, 0.4 - i * 0.1, front + 0.014).rotation.x =
           Math.PI / 2;
       break;
+    case 'uniform': {
+      // Plain grey tunic (no insignia, no flags): stand collar, shoulder boards, two rows of brass buttons,
+      // a wide leather belt with a plain buckle, and tall boots. TL80's gear.
+      const brass = 0xc9a23a;
+      const leather = 0x2a1f18;
+      add(box(fx(0.15), 0.05, 0.1), shade(c.top, 0.85), at.spine, 0, 0.6, front - 0.045); // stand collar
+      for (const s of [1, -1]) {
+        add(box(0.075, 0.016, 0.1), shade(c.top, 0.7), at.spine, s * fx(0.2), 0.595, 0).rotation.z = s * -0.12; // shoulder boards
+        add(box(0.014, 0.4, 0.016), shade(c.top, 0.8), at.spine, s * fx(0.065), 0.32, front + 0.008); // lapel line
+        for (let i = 0; i < 4; i++)
+          add(cyl(0.012, 0.012, 0.008, 6), brass, at.spine, s * fx(0.06), 0.5 - i * 0.1, front + 0.016).rotation.x =
+            Math.PI / 2;
+      }
+      add(box(fx(0.38), 0.045, 0.3), leather, at.hips, 0, 0.085, 0); // belt
+      add(box(0.05, 0.04, 0.012), brass, at.hips, 0, 0.085, front + 0.018); // plain buckle
+      for (const k of at.knees) add(box(0.11, 0.2, 0.2), leather, k, 0, -0.38, 0.03); // boots
+      break;
+    }
     case 'tee':
       break;
   }
@@ -162,7 +181,8 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
     out.loose.push({ what, obj: g, home: at.neck });
     return g;
   };
-  if (c.hat) hat(c.hat, loose('hat'), tint(CAP_COLORS, 11), add);
+  if (c.hat) hat(c.hat, loose('hat'), c.hat === 'peaked' ? c.top : tint(CAP_COLORS, 11), add);
+  if (c.facial) facialHair(c, at.neck, add);
   if (c.glasses) {
     const g = loose('glasses');
     for (const s of [1, -1]) add(box(0.046, 0.032, 0.01), 0x111114, g, s * 0.052, GLASSES_Y, GLASSES_Z);
@@ -179,6 +199,36 @@ type Add = (
   y: number,
   z: number,
 ) => THREE.Mesh;
+
+/** TL80's big moustache with curled tips, a full beard, bushy brows, and a cigarette with a live ember. */
+const emberMat = std(0xff7a1a, 0.5, 0);
+emberMat.emissive.set(0xff5a10);
+emberMat.emissiveIntensity = 1.6;
+export const TL80_EMBER = emberMat;
+function facialHair(c: SculptColors, neck: THREE.Object3D, add: Add): void {
+  const hair = c.hair;
+  const dark = shade(hair, 0.75);
+  // beard: chin wedge, jaw wings, sideburns
+  add(box(0.15, 0.1, 0.075), hair, neck, 0, 0.095, 0.105);
+  add(box(0.11, 0.07, 0.065), dark, neck, 0, 0.045, 0.12);
+  for (const s of [1, -1]) {
+    add(box(0.025, 0.1, 0.1), hair, neck, s * 0.092, 0.135, 0.06);
+    add(box(0.04, 0.06, 0.07), hair, neck, s * 0.075, 0.085, 0.09);
+  }
+  // moustache: fat middle plus two long wings and up-curled tips
+  add(box(0.1, 0.034, 0.04), dark, neck, 0, 0.142, 0.15);
+  for (const s of [1, -1]) {
+    add(box(0.09, 0.028, 0.036), dark, neck, s * 0.08, 0.133, 0.142).rotation.z = s * 0.3;
+    add(box(0.026, 0.07, 0.03), dark, neck, s * 0.132, 0.15, 0.13).rotation.z = s * -0.3;
+  }
+  // brows
+  for (const s of [1, -1]) add(box(0.05, 0.014, 0.02), dark, neck, s * 0.05, 0.215, 0.14);
+  // cigarette off the corner of the mouth, ember on the end
+  add(box(0.014, 0.014, 0.08), 0xf0f0ec, neck, 0.045, 0.118, 0.19);
+  const tip = new THREE.Mesh(box(0.017, 0.017, 0.014), emberMat);
+  tip.position.set(0.045, 0.118, 0.235);
+  neck.add(tip);
+}
 
 function hat(kind: Hat, g: THREE.Object3D, color: number, add: Add): void {
   const top = HEAD_TOP - 0.05;
@@ -198,6 +248,13 @@ function hat(kind: Hat, g: THREE.Object3D, color: number, add: Add): void {
     case 'hardhat':
       add(dome(0.13), 0xf2c500, g, 0, top, 0).scale.set(1, 0.85, 1.1);
       add(cyl(0.16, 0.16, 0.012, 14), 0xf2c500, g, 0, top + 0.004, 0.01);
+      break;
+    case 'peaked':
+      // Plain grey peaked cap: tall crown, flared top, dark band, leather visor, no badge.
+      add(cyl(0.15, 0.158, 0.09, 16), color, g, 0, top + 0.025, 0).scale.set(1, 1, 1.05);
+      add(cyl(0.18, 0.15, 0.028, 16), color, g, 0, top + 0.085, 0.01).scale.set(1, 1, 1.05);
+      add(cyl(0.16, 0.16, 0.03, 16), 0x2a2e33, g, 0, top - 0.015, 0).scale.set(1, 1, 1.05);
+      add(box(0.2, 0.014, 0.1), 0x2a1f18, g, 0, top - 0.018, 0.19);
       break;
     case 'headlamp':
       add(cyl(0.118, 0.118, 0.025, 12), 0x1c1c20, g, 0, HEAD_Y + 0.07, 0).scale.set(1, 1, 1.05);
