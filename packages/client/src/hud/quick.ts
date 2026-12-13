@@ -14,6 +14,8 @@ export function createQuick() {
   let lines: LineId[] = [];
   let chosen: LineId | null = null;
   let idle = 0;
+  /** Mic mode's pick-a-line menu takes the wheel while it is open. */
+  let hook: ((dir: number) => boolean) | null = null;
   const reset = () => {
     chosen = lines[0] ?? null;
   };
@@ -32,7 +34,11 @@ export function createQuick() {
       if (!chosen || !lines.includes(chosen) || idle > IDLE_S) reset();
     },
     /** Mouse wheel: down moves to the next line, up to the one before, wrapping around. */
+    set onScrollHook(f: ((dir: number) => boolean) | null) {
+      hook = f;
+    },
     scroll(dir: number) {
+      if (hook?.(dir)) return;
       if (lines.length < 2 || dir === 0) return;
       const i = (this.sel + (dir > 0 ? 1 : -1) + lines.length) % lines.length;
       chosen = lines[i] ?? null;
