@@ -26,6 +26,8 @@ export type HandShape = {
   thumb: readonly [Vec, Vec, Vec];
   /** A wristwatch on the back of the wrist. */
   watch?: boolean;
+  /** Fingers stay apart (a pointing hand) instead of melting into one mitten. */
+  apart?: boolean;
 };
 
 const GLOVE = 0;
@@ -166,7 +168,7 @@ export function sculptHand(shape: HandShape, left: boolean, cell = 0.0042): Hand
           const v = cone(x, y, z, b.a[0], b.a[1], b.a[2], b.b[0], b.b[1], b.b[2], b.ra, b.rb);
           if (v < fd) fs = b.slot;
           // A soft union, so the fingers melt into one mitten like the people's hands.
-          fd = fd >= 1 ? v : smin(fd, v, 0.012);
+          fd = fd >= 1 ? v : shape.apart ? Math.min(fd, v) : smin(fd, v, 0.012);
         }
         if (fd < d) slot = fs;
         g.d[n] = smin(d, fd, 0.005);
@@ -286,6 +288,7 @@ export const HAND_SHAPES = {
       [-0.9, 0.2, 0.4],
     ],
     watch: true,
+    apart: true,
   },
   /** A clenched fist for the big hook (plan 13): fingers rolled tight, thumb wrapped over them. */
   fist: {

@@ -84,10 +84,11 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** The bodycam-off hand: where the wrist starts and ends (camera space), and how the finger points. */
 const OFF_HAND = (() => {
   const scale = 0.85;
-  // The way the finger points at the end: at the camera, up and in from the lower left.
-  const dir = new THREE.Vector3(0.45, 0.5, 0.74).normalize();
-  // The back of the hand faces up and away, as when you prod your own chest.
-  const back = new THREE.Vector3(-0.2, 0.9, -0.4);
+  // The way the finger points at the end: across and up from the lower left, seen from the side so the
+  // straight index finger reads clearly (pointing straight at the lens just made a blob).
+  const dir = new THREE.Vector3(0.8, 0.5, 0.25).normalize();
+  // Palm down, over the button, as when you prod your own chest.
+  const back = new THREE.Vector3(0, -1, 0);
   const x = new THREE.Vector3().crossVectors(dir, back).normalize();
   const z = new THREE.Vector3().crossVectors(x, dir).normalize();
   const qTo = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, dir, z));
