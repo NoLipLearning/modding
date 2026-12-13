@@ -155,6 +155,29 @@ def truck():
         box((0.12, 2.2, 0.18), (-3.85, 0, 1.0 + i * 0.0), YELLOW if i % 2 == 0 else BLACK, 0.01, rot=(0, 0, 0)) if i == 0 else None
     for s in (-1, 1):
         box((0.1, 0.2, 0.25), (-3.8, s * 1.0, 1.0), LIT_RED(), 0.02)
+    GL = {"T": ["111", "010", "010", "010", "010", "010", "010"], "L": ["100"] * 6 + ["111"],
+          "8": ["111", "101", "101", "111", "101", "101", "111"], "0": ["111", "101", "101", "101", "101", "101", "111"]}
+
+    def word(txt, cell, place):
+        total = len(txt) * 3 + (len(txt) - 1)
+        for li, ch in enumerate(txt):
+            for r, row in enumerate(GL[ch]):
+                for c, v in enumerate(row):
+                    if v == "1":
+                        u = (li * 4 + c - (total - 1) / 2) * cell
+                        place(u, (3 - r) * cell, cell)
+
+    # "TL80" in big white blocks: across the tail (read from behind) and on both sides of the hopper
+    word("TL80", 0.11, lambda u, v, c: box((0.06, c * 0.95, c * 0.95), (-3.84, -u, 2.5 + v), WHITE, 0.005))
+    word("TL80", 0.16, lambda u, v, c: box((c * 0.95, 0.06, c * 0.95), (-0.7 + u, -1.22, 2.5 + v), WHITE, 0.005))
+    word("TL80", 0.16, lambda u, v, c: box((c * 0.95, 0.06, c * 0.95), (-0.7 - u, 1.22, 2.5 + v), WHITE, 0.005))
+    # exhaust stack and a hazard stripe band on the tail
+    cyl(0.12, 2.2, (1.3, 1.1, 3.0), STEEL, 8)
+    cyl(0.16, 0.12, (1.3, 1.1, 4.1), IRON, 8)
+    for i in range(6):
+        box((0.07, 0.4, 0.2), (-3.84, -1.0 + i * 0.4, 1.75), YELLOW if i % 2 == 0 else BLACK, 0.005)
+    box((0.1, 1.5, 0.12), (-3.9, 0, 0.9), IRON, 0.03)  # rear bumper
+    box((0.7, 2.4, 0.12), (1.3, 0, 3.64), YELLOW, 0.02)  # roof-top beacon strip over the hopper lip
     # arm mount plates (where the arms hinge)
     for s in (-1, 1):
         box((0.7, 0.3, 0.7), (HINGE[0], s * 1.35, HINGE[2]), IRON, 0.05)
@@ -193,17 +216,31 @@ def arms():
 
 # ---------------------------------------------------------------- bin
 def dumpster():
-    box((1.9, 1.3, 1.1), (0, 0, 0.7), BINGREEN, 0.04)
-    box((1.9, 1.3, 0.12), (0, 0, 0.18), IRON, 0.02)  # base
-    for i in range(3):  # ribs
-        box((0.06, 1.34, 0.9), (-0.6 + i * 0.6, 0, 0.7), IRON, 0.01)
-    box((1.95, 1.4, 0.1), (0, -0.0, 1.3), IRON, 0.02)  # rim
-    box((1.8, 0.7, 0.08), (0, -0.37, 1.38), mat("tl_lid", 0x1c3a30, 0.7), 0.02, rot=(math.radians(-10), 0, 0))  # lid half open
-    box((0.14, 0.14, 0.14), (0.9, 0.75, 0.35), IRON, 0.01)  # fork pockets
+    """Front-load dumpster. Pocket (fork) side faces -X: the truck drives at it from -X heading +X.
+    Width across Y 1.9, depth X 1.3, tall 1.3. Lids on top, casters underneath."""
+    lid = mat("tl_lid", 0x1b3a2e, 0.7)
+    box((1.3, 1.9, 0.14), (0, 0, 0.2), IRON, 0.02)  # base frame
+    box((1.2, 1.8, 0.9), (0.02, 0, 0.72), BINGREEN, 0.05)  # body
+    box((1.28, 1.88, 0.1), (0.02, 0, 1.24), IRON, 0.02)  # rim
+    for i in (-1, 0, 1):  # vertical ribs on the sides
+        box((0.1, 1.86, 0.78), (0.02 + i * 0.38, 0, 0.72), IRON, 0.01)
+    # two lid flaps, sloped, one propped half open
+    box((0.7, 1.78, 0.07), (-0.28, 0, 1.36), lid, 0.02, rot=(0, math.radians(8), 0))
+    box((0.7, 1.78, 0.07), (0.34, 0, 1.43), lid, 0.02, rot=(0, math.radians(-26), 0))
+    # fork pockets on the -X face: two square tubes the forks slide into
     for s in (-1, 1):
-        box((1.8, 0.08, 0.16), (0, s * 0.68, 0.7), IRON, 0.01)  # pocket rails
-    cyl(0.1, 0.1, (0.9, 0.7, 0.14), BLACK, 10, rot=(R90, 0, 0))
-    cyl(0.1, 0.1, (-0.9, 0.7, 0.14), BLACK, 10, rot=(R90, 0, 0))
+        box((0.5, 0.26, 0.28), (-0.78, s * 0.55, 0.8), IRON, 0.02)
+        box((0.5, 0.18, 0.18), (-0.78, s * 0.55, 0.8), BLACK, 0.0)
+        box((0.14, 0.3, 0.7), (-0.52, s * 0.55, 0.78), IRON, 0.02)  # pocket brace
+    # a big white number so it reads like a route bin
+    for s in (-1, 1):
+        cyl(0.09, 0.1, (0.55, s * 0.8, 0.09), BLACK, 8, rot=(R90, 0, 0))  # casters
+        cyl(0.09, 0.1, (-0.5, s * 0.8, 0.09), BLACK, 8, rot=(R90, 0, 0))
+    box((0.06, 0.7, 0.28), (-0.6, 0, 1.02), WHITE, 0.01)  # a tag plate, no text
+    box((0.1, 0.3, 0.5), (0.7, 0.5, 0.75), IRON, 0.01)  # hasp
+    # bin lining spill: a few chunky "trash" cubes poking over the rim
+    for x, y, z, c in ((0.1, -0.5, 1.32, ORANGE), (-0.1, 0.4, 1.34, WHITE), (0.3, 0.1, 1.3, YELLOW)):
+        box((0.22, 0.28, 0.16), (x, y, z), c, 0.03, rot=(0, 0.3, 0.4))
 
 
 # ---------------------------------------------------------------- TL80
@@ -235,12 +272,15 @@ def man(seated=True):
         box((0.16, 0.34, 0.1), (0.25, s * 0.17, z0 + 1.0), HAIR, 0.03, rot=(0, 0, s * math.radians(-12)))
         sph(0.08, (0.22, s * 0.38, z0 + 1.05), HAIR, 6)  # up-curl tips
     # beard: chunky wedge down the chin
-    box((0.26, 0.42, 0.34), (0.12, 0, z0 + 0.82), HAIR, 0.07)
+    box((0.3, 0.5, 0.46), (0.1, 0, z0 + 0.78), HAIR, 0.08)
     box((0.1, 0.3, 0.14), (0.02, 0, z0 + 0.7), HAIR, 0.04)
     # sideburns + hair under the cap
     for s in (-1, 1):
         box((0.15, 0.08, 0.3), (-0.02, s * 0.26, z0 + 1.0), HAIR, 0.02)
     box((0.1, 0.46, 0.2), (-0.2, 0, z0 + 1.1), HAIR, 0.03)
+    # cigarette: white stick with a glowing tip, hanging off the side of his mouth
+    box((0.3, 0.05, 0.05), (0.42, 0.08, z0 + 0.93), WHITE, 0.005, rot=(0, math.radians(-12), 0))
+    box((0.05, 0.06, 0.06), (0.57, 0.08, z0 + 0.9), ORANGE, 0.005)
     # eyes, brow, nose
     for s in (-1, 1):
         sph(0.04, (0.26, s * 0.1, z0 + 1.1), BLACK, 6)
@@ -323,9 +363,10 @@ if __name__ == "__main__" or True:
         dump_start = len(OBJS)
         dumpster()
         for o in OBJS[dump_start:]:
-            o.location.x += 6.6
+            o.location.x += 7.2
         # shot 1: arms down, bin in front
         shot("truck-rest", (11, -9, 4.2), (1, 0, 1.6), 38)
+        shot("bin-closeup", (6.0, -5.0, 2.4), (7.4, 0, 0.8), 45)
         shot("tl80-closeup", (6.0, -3.6, 2.7), (3.2, 0, 2.3), 50)
         for o in OBJS[dump_start:]:
             o.location.x += 30
@@ -342,3 +383,5 @@ if __name__ == "__main__" or True:
             o.location.z += 1.4
         bpy.context.view_layer.update()
         shot("truck-lifting", (11, -9, 4.2), (1, 0, 2.0), 38)
+        # extra: rear view with the number, and the bin facing the forks
+        shot("truck-rear", (-12, -6, 3.6), (-2, 0, 2.2), 38)
