@@ -41,3 +41,16 @@ around -3 dB, m4a/mp3, under about 300 KB each and about 8 MB in total.
 | siren | Police siren wail (loop) |
 | static | Radio static hiss (loop, short) |
 | menuMusic | Title screen music (loop). Made by `python3 tools/make-menu-music.py`; it plays only on the menu screens, outside the bodycam mic sound |
+
+## The big noise session (screams, grunts, crowds, props)
+
+Eric and friends record one long session and the splitter files every take. Cue list and notes: `tools/sound-session/cues.mjs`
+(89 cues, 261 takes). Read-aloud script: `npm run noise:script -- --out <dir>` (add `--priority 1` for the must-have half).
+Cut a recording: `npm run noise:split -- part-a.wav --part A` (needs ffmpeg). Each take is named by cue, e.g. `taser_scream_short_2.m4a`,
+mono, high-passed at 80 Hz, peaked at -3 dB, and lands in `public/sfx/` with `index.json` rebuilt. Originals go to `sound-session-out/raw/` (not committed).
+The files are Eric's and his friends' own voices, so they need no outside licence.
+
+These names have a synthesized or voice-line fallback today and need a small hook in `play.ts` / `video/player.ts` to play (the clips load but stay
+unused until wired): `taser_*` (the `tased` event, replacing the synth `tasedScream`), `shot_*`/`dying_*` (shot `hit` events on a suspect),
+`surrender_*`/`cuffed_*` (cuffed event, tantrum), `punch_*`/`resist_*` (fists, pat-down), `dog_*` (K9), `horde_*` (horde mode),
+`crowd_*` and `scream_*` (panic near gunfire or crashes), `melon_punch`/`celery_snap`/`wet_*` (gore layers under `thud`), `taser_crackle`/`keys_jingle`/`radio_chirp_*`/`siren_mouth` (the missing taser, cuff, radio and siren recordings).
