@@ -6,10 +6,10 @@
 // stay silent for 2+ seconds. The splitter finds the sound blocks by silence, takes the first burst of each block
 // as the spoken cue (thrown away) and the rest as the take, then names them <name>_<take>.m4a in public/sfx.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, existsSync, statSync, copyFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CUES, PARTS, plan } from './sound-session/cues.mjs';
+import { PARTS, plan } from './sound-session/cues.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
