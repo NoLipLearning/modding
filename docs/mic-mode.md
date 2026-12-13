@@ -1,6 +1,6 @@
 # Mic mode (talk to suspects)
 
-Hold the mic key (P, rebindable), say an order, let go. Off by default (Settings > Mic mode).
+Hold the mic key (N, rebindable; on co-op calls N is the team radio, so mic mode waits for step 8), say an order, let go. Off by default (Settings > Mic mode).
 Q, T and the wheel stay a full, equal way to play and are never changed by this.
 
 Built so far (plan: steps 1-4 of the Dec 12 build plan):
