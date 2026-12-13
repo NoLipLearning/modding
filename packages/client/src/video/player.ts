@@ -15,6 +15,8 @@ import { siteLevel, type SimEvent } from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
 import { pelletShots } from '../render/pellets';
 import { say, stopSpeech } from '../audio/speech';
+import { playPcm } from '../audio/clips';
+import { replayVoice, voiceFor } from '../mic/store';
 import { heardFor, rememberHeard } from './heardLines';
 import { setListener, setSilenced, sfx } from '../audio/sfx';
 import { incidentById, levelById } from '../content';
@@ -345,7 +347,13 @@ export function createVideoPlayer(d: VideoDeps) {
     else if (e.type === 'spray') sfx.spray();
     else if (e.type === 'brawlHit') sfx.thud();
     else if (e.type === 'radio') sfx.radio(Math.min(6, e.text.length * 0.06));
-    else if (e.type === 'crash') sfx.crash();
+    else if (e.type === 'cmd') {
+      // Mic mode: your own voice, as you said it on the call (or the game voice, or silence: the player's pick).
+      const mode = replayVoice();
+      const own = voiceFor(e.id, e.t);
+      if (own && mode === 'real') playPcm(own.clip.samples, own.clip.rate, 1);
+      else if (own && mode === 'game') void say(e.text, 'officer');
+    } else if (e.type === 'crash') sfx.crash();
     else if (e.type === 'door') {
       const dr = level.doors?.find((x) => x.id === e.id);
       const at = dr ? { ...dr.hinge, y: 1 } : undefined;

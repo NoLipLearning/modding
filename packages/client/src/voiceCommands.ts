@@ -68,7 +68,7 @@ export function matchVoice(text: string): VoiceAction | null {
   return null;
 }
 
-type Recognition = {
+export type Recognition = {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
@@ -83,8 +83,13 @@ type Recognition = {
   onerror: ((e: { error: string }) => void) | null;
   start(): void;
   stop(): void;
+  abort?(): void;
 };
-type RecognitionCtor = new () => Recognition;
+export type RecognitionCtor = new () => Recognition;
+
+export function speechCtor(): RecognitionCtor | null {
+  return recognitionCtor();
+}
 
 function recognitionCtor(): RecognitionCtor | null {
   const g = globalThis as unknown as {

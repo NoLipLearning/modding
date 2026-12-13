@@ -346,3 +346,43 @@ export function stopClips(): void {
 }
 
 whenAudioReady(preloadClips);
+
+/**
+ * Plays the player's own recorded voice (mic mode) as the officer's line: through the bodycam
+ * mic's thin, slightly squashed sound (no studio voice), dry like the officer's other lines.
+ */
+export function playPcm(
+  samples: Float32Array,
+  rate: number,
+  volume: number,
+): { seconds: number; stop: () => void } | null {
+  const g = audioGraph();
+  if (!g || !samples.length) return null;
+  const buf = g.ctx.createBuffer(1, samples.length, rate);
+  buf.copyToChannel(samples as Float32Array<ArrayBuffer>, 0);
+  const src = g.ctx.createBufferSource();
+  src.buffer = buf;
+  const hp = g.ctx.createBiquadFilter();
+  hp.type = 'highpass';
+  hp.frequency.value = 280;
+  const lp = g.ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = 3600;
+  const gain = g.ctx.createGain();
+  gain.gain.value = Math.min(1.5, volume * getVolumes().voice * 1.6);
+  src.connect(hp).connect(lp).connect(gain).connect(g.dry);
+  playing.add(src);
+  src.onended = () => playing.delete(src);
+  src.start();
+  return {
+    seconds: buf.duration,
+    stop: () => {
+      try {
+        gain.gain.setTargetAtTime(0, g.ctx.currentTime, 0.025);
+        src.stop(g.ctx.currentTime + 0.12);
+      } catch {
+        /* already stopped */
+      }
+    },
+  };
+}
