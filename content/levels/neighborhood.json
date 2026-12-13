@@ -1339,6 +1339,138 @@
    "maxX": 125,
    "minZ": -1.95,
    "maxZ": 1.95
+  },
+  {
+   "minX": 7.05,
+   "maxX": 7.35,
+   "minZ": -6.55,
+   "maxZ": -6.25
+  },
+  {
+   "minX": -7.35,
+   "maxX": -7.05,
+   "minZ": 6.25,
+   "maxZ": 6.55
+  },
+  {
+   "minX": 7.45,
+   "maxX": 8.75,
+   "minZ": 16.5,
+   "maxZ": 19.5
+  },
+  {
+   "minX": -8.7,
+   "maxX": -8.1,
+   "minZ": 21.1,
+   "maxZ": 22.9
+  },
+  {
+   "minX": 8.15,
+   "maxX": 8.65,
+   "minZ": 12.23,
+   "maxZ": 12.77
+  },
+  {
+   "minX": -8.65,
+   "maxX": -8.15,
+   "minZ": -15.27,
+   "maxZ": -14.73
+  },
+  {
+   "minX": -9.05,
+   "maxX": -8.15,
+   "minZ": -22.45,
+   "maxZ": -21.55
+  },
+  {
+   "minX": 8.18,
+   "maxX": 9.02,
+   "minZ": -46.5,
+   "maxZ": -45.5
+  },
+  {
+   "minX": 8.23,
+   "maxX": 8.97,
+   "minZ": -36.42,
+   "maxZ": -35.58
+  },
+  {
+   "minX": -8.7,
+   "maxX": -8.1,
+   "minZ": -42.9,
+   "maxZ": -41.1
+  },
+  {
+   "minX": 6.5,
+   "maxX": 7.1,
+   "minZ": 71.7,
+   "maxZ": 72.3
+  },
+  {
+   "minX": 6.5,
+   "maxX": 7.1,
+   "minZ": 73.7,
+   "maxZ": 74.3
+  },
+  {
+   "minX": 6.5,
+   "maxX": 7.1,
+   "minZ": 75.7,
+   "maxZ": 76.3
+  },
+  {
+   "minX": 8.62,
+   "maxX": 9.78,
+   "minZ": 79.42,
+   "maxZ": 80.58
+  },
+  {
+   "minX": 6.6,
+   "maxX": 7.0,
+   "minZ": 77.7,
+   "maxZ": 79.3
+  },
+  {
+   "minX": -8.85,
+   "maxX": -8.35,
+   "minZ": 29.55,
+   "maxZ": 30.45
+  },
+  {
+   "minX": -8.83,
+   "maxX": -8.37,
+   "minZ": 51.5,
+   "maxZ": 52.5
+  },
+  {
+   "minX": 8.25,
+   "maxX": 8.95,
+   "minZ": 51.35,
+   "maxZ": 52.65
+  },
+  {
+   "minX": -8.9,
+   "maxX": -8.3,
+   "minZ": -48.6,
+   "maxZ": -47.4
+  },
+  {
+   "minX": 8.3,
+   "maxX": 8.9,
+   "minZ": -60.6,
+   "maxZ": -59.4
+  },
+  {
+   "minX": 8.45,
+   "maxX": 9.55,
+   "minZ": 83.35,
+   "maxZ": 84.65
+  },
+  {
+   "minX": -11.4,
+   "maxX": -9.6,
+   "minZ": 45.1,
+   "maxZ": 46.9
   }
  ],
  "colliders": [
@@ -4162,6 +4294,292 @@
     "z": 0.08
    },
    "tag": "pole"
+  },
+  {
+   "center": {
+    "x": 7.2,
+    "y": 2.5,
+    "z": -6.4
+   },
+   "half": {
+    "x": 0.15,
+    "y": 2.5,
+    "z": 0.15
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": -7.2,
+    "y": 2.5,
+    "z": 6.4
+   },
+   "half": {
+    "x": 0.15,
+    "y": 2.5,
+    "z": 0.15
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": 8.1,
+    "y": 1.2,
+    "z": 18
+   },
+   "half": {
+    "x": 0.65,
+    "y": 1.2,
+    "z": 1.5
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": -8.4,
+    "y": 0.5,
+    "z": 22
+   },
+   "half": {
+    "x": 0.3,
+    "y": 0.5,
+    "z": 0.9
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": 8.4,
+    "y": 0.5,
+    "z": 12.5
+   },
+   "half": {
+    "x": 0.25,
+    "y": 0.5,
+    "z": 0.27
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": -8.4,
+    "y": 0.5,
+    "z": -15
+   },
+   "half": {
+    "x": 0.25,
+    "y": 0.5,
+    "z": 0.27
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": -8.6,
+    "y": 1.2,
+    "z": -22
+   },
+   "half": {
+    "x": 0.45,
+    "y": 1.2,
+    "z": 0.45
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": 8.6,
+    "y": 1.0,
+    "z": -46
+   },
+   "half": {
+    "x": 0.42,
+    "y": 1.0,
+    "z": 0.5
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": 8.6,
+    "y": 0.8,
+    "z": -36
+   },
+   "half": {
+    "x": 0.37,
+    "y": 0.8,
+    "z": 0.42
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": -8.4,
+    "y": 0.5,
+    "z": -42
+   },
+   "half": {
+    "x": 0.3,
+    "y": 0.5,
+    "z": 0.9
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": 6.8,
+    "y": 0.5,
+    "z": 72
+   },
+   "half": {
+    "x": 0.3,
+    "y": 0.5,
+    "z": 0.3
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": 6.8,
+    "y": 0.5,
+    "z": 74
+   },
+   "half": {
+    "x": 0.3,
+    "y": 0.5,
+    "z": 0.3
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": 6.8,
+    "y": 0.5,
+    "z": 76
+   },
+   "half": {
+    "x": 0.3,
+    "y": 0.5,
+    "z": 0.3
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": 9.2,
+    "y": 1.1,
+    "z": 80
+   },
+   "half": {
+    "x": 0.58,
+    "y": 1.1,
+    "z": 0.58
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": 6.8,
+    "y": 0.5,
+    "z": 78.5
+   },
+   "half": {
+    "x": 0.2,
+    "y": 0.5,
+    "z": 0.8
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": -8.6,
+    "y": 0.6,
+    "z": 30
+   },
+   "half": {
+    "x": 0.25,
+    "y": 0.6,
+    "z": 0.45
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": -8.6,
+    "y": 0.8,
+    "z": 52
+   },
+   "half": {
+    "x": 0.23,
+    "y": 0.8,
+    "z": 0.5
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": 8.6,
+    "y": 0.5,
+    "z": 52
+   },
+   "half": {
+    "x": 0.35,
+    "y": 0.5,
+    "z": 0.65
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": -8.6,
+    "y": 0.25,
+    "z": -48
+   },
+   "half": {
+    "x": 0.3,
+    "y": 0.25,
+    "z": 0.6
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": 8.6,
+    "y": 0.25,
+    "z": -60
+   },
+   "half": {
+    "x": 0.3,
+    "y": 0.25,
+    "z": 0.6
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": 9.0,
+    "y": 0.25,
+    "z": 84
+   },
+   "half": {
+    "x": 0.55,
+    "y": 0.25,
+    "z": 0.65
+   },
+   "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": -10.5,
+    "y": 0.4,
+    "z": 46
+   },
+   "half": {
+    "x": 0.9,
+    "y": 0.4,
+    "z": 0.9
+   },
+   "tag": "streetprop"
   }
  ],
  "props": [
@@ -4777,7 +5195,7 @@
     "d": 5,
     "color": 2105376,
     "glow": 14729280,
-    "text": "LIQUOR · LOTTO\nBAIL BONDS"
+    "text": "LIQUOR \u00b7 LOTTO\nBAIL BONDS"
    }
   },
   {
@@ -5195,7 +5613,7 @@
     "d": 3.6,
     "color": 1710626,
     "glow": 14729280,
-    "text": "LIQUOR · LOTTO · BAIL BONDS"
+    "text": "LIQUOR \u00b7 LOTTO \u00b7 BAIL BONDS"
    }
   },
   {
@@ -5299,7 +5717,7 @@
     "d": 0.1,
     "color": 1710626,
     "glow": 16767136,
-    "text": "ALDER COURT · 12"
+    "text": "ALDER COURT \u00b7 12"
    }
   },
   {
@@ -5331,7 +5749,7 @@
     "d": 0.1,
     "color": 1710626,
     "glow": 16767136,
-    "text": "BIRCH FLATS · 58"
+    "text": "BIRCH FLATS \u00b7 58"
    }
   },
   {
@@ -5809,6 +6227,558 @@
     "dir": 1,
     "dead": true,
     "color": 16751168
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 7.2,
+    "y": 0,
+    "z": -6.4
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "traffic_light"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -7.2,
+    "y": 0,
+    "z": 6.4
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "traffic_light"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 7.2,
+    "y": 0,
+    "z": 53.5
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "stop_sign"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -7.2,
+    "y": 0,
+    "z": 67.5
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "stop_sign"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 7.2,
+    "y": 0,
+    "z": -86.5
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "stop_sign"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -7.2,
+    "y": 0,
+    "z": -73.5
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "stop_sign"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 8.1,
+    "y": 0,
+    "z": 18
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "bus_stop"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -8.4,
+    "y": 0,
+    "z": 22
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "bench"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 8.4,
+    "y": 0,
+    "z": 12.5
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "news_box"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -8.4,
+    "y": 0,
+    "z": -15
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "news_box"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 6.6,
+    "y": 0,
+    "z": -20
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "parking_meter"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 6.6,
+    "y": 0,
+    "z": -24
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "parking_meter"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 6.6,
+    "y": 0,
+    "z": -40
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "parking_meter"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -6.6,
+    "y": 0,
+    "z": 40
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "parking_meter"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -6.6,
+    "y": 0,
+    "z": 44
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "parking_meter"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -8.6,
+    "y": 0,
+    "z": -22
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "payphone"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 8.6,
+    "y": 0,
+    "z": -46
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "vending"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 8.6,
+    "y": 0,
+    "z": -36
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "atm"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -8.4,
+    "y": 0,
+    "z": -42
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "bench"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 6.8,
+    "y": 0,
+    "z": 72
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "barrel"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 6.8,
+    "y": 0,
+    "z": 74
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "barrel"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 6.8,
+    "y": 0,
+    "z": 76
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "barrel"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 9.2,
+    "y": 0,
+    "z": 80
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "porta_potty"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 6.8,
+    "y": 0,
+    "z": 78.5
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "sawhorse"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 6.6,
+    "y": 0,
+    "z": 70
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "traffic_cone2"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 6.6,
+    "y": 0,
+    "z": 69
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "traffic_cone2"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 7.0,
+    "y": 0,
+    "z": 26
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "hydrant"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -7.0,
+    "y": 0,
+    "z": -34
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "hydrant"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -7.0,
+    "y": 0,
+    "z": 80
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "hydrant"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -7.2,
+    "y": 0,
+    "z": -7.5
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "crosswalk_sign"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 7.2,
+    "y": 0,
+    "z": 46
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "kids_sign"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 2.5,
+    "y": 0,
+    "z": 30
+   },
+   "rotY": 0,
+   "params": {
+    "model": "manhole"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -2.5,
+    "y": 0,
+    "z": -60
+   },
+   "rotY": 0,
+   "params": {
+    "model": "manhole"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 6.2,
+    "y": 0,
+    "z": 10
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "storm_drain"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -6.2,
+    "y": 0,
+    "z": -26
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "storm_drain"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 8.4,
+    "y": 0,
+    "z": 30
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "bike_rack"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -8.6,
+    "y": 0,
+    "z": 30
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "utility_box"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -8.6,
+    "y": 0,
+    "z": 52
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "mailbox_cluster"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 8.6,
+    "y": 0,
+    "z": 52
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "recycling"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 8.2,
+    "y": 0,
+    "z": -30
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "sandwich_board"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -8.6,
+    "y": 0,
+    "z": -48
+   },
+   "rotY": 1.5708,
+   "params": {
+    "model": "planter"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 8.6,
+    "y": 0,
+    "z": -60
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "planter"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 8.6,
+    "y": 0,
+    "z": -42
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "lottery_sign"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": 9.0,
+    "y": 0,
+    "z": 84
+   },
+   "rotY": -1.5708,
+   "params": {
+    "model": "pallets"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -7.4,
+    "y": 0,
+    "z": -30.5
+   },
+   "rotY": 0.6,
+   "params": {
+    "model": "shopping_cart"
+   }
+  },
+  {
+   "kind": "prop",
+   "pos": {
+    "x": -10.5,
+    "y": 0,
+    "z": 46
+   },
+   "rotY": 0,
+   "params": {
+    "model": "picnic_table"
    }
   }
  ],
@@ -10091,7 +11061,7 @@
    "door": 22,
    "notes": [
     {
-     "text": "BE KIND · REWIND VIDEO",
+     "text": "BE KIND \u00b7 REWIND VIDEO",
      "at": 24.5,
      "y": 4.05,
      "w": 15.5,
@@ -10208,7 +11178,7 @@
      "flicker": true
     },
     {
-     "text": "24 HRS · WE KNOW\nWHERE THE STATION IS",
+     "text": "24 HRS \u00b7 WE KNOW\nWHERE THE STATION IS",
      "at": 35.3,
      "y": 1.7,
      "w": 2.4,
@@ -10231,7 +11201,7 @@
    "floors": 2,
    "sign": "PAWN & ORDER",
    "signGlow": 16765024,
-   "sub": "WE BUY ANYTHING · WE ASK NOTHING",
+   "sub": "WE BUY ANYTHING \u00b7 WE ASK NOTHING",
    "parapet": "false",
    "windows": "lit",
    "door": -56.85,
@@ -11039,7 +12009,7 @@
    "rotY": -1.570796,
    "h": 2.4,
    "color": 16765024,
-   "text": "HONEST DALE'S PRE-LOVED AUTOS\nNo Refunds · No Questions · No Dale"
+   "text": "HONEST DALE'S PRE-LOVED AUTOS\nNo Refunds \u00b7 No Questions \u00b7 No Dale"
   },
   {
    "kind": "dumpster",
@@ -11166,7 +12136,7 @@
    "rotY": -1.570796,
    "h": 1.3,
    "color": 15788240,
-   "text": "NO LIFEGUARD · NO WATER\nNO REFUNDS"
+   "text": "NO LIFEGUARD \u00b7 NO WATER\nNO REFUNDS"
   },
   {
    "kind": "vending",
@@ -11194,7 +12164,7 @@
    "rotY": 1.570796,
    "h": 10,
    "color": 16724032,
-   "text": "ALIBI INN\nHOURLY · WEEKLY · NO QUESTIONS"
+   "text": "ALIBI INN\nHOURLY \u00b7 WEEKLY \u00b7 NO QUESTIONS"
   },
   {
    "kind": "parked",
