@@ -55,7 +55,7 @@ describe('line lengths', () => {
     expect(lineSeconds('Police! Show me your hands!', 'officer')).toBeLessThan(4);
     const made = 'a line nobody has ever recorded for this game at all';
     expect(lineSeconds(made, 'driver')).toBeCloseTo(11 / 2.7 + 0.35, 1);
-    expect(lineSeconds('Hm.', 'driver')).toBe(0.9);
+    expect(lineSeconds('Zzq.', 'driver')).toBe(0.9); // a short line nobody recorded gets the 0.9 s floor
   });
 
   test('every spoken event says how long it lasts', () => {
