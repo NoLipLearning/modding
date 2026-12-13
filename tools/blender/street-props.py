@@ -1,6 +1,6 @@
 """Builds Paid Leave PD's street-furniture models and exports one small .glb each.
 
-Run: python tools/blender/street-props.py <out_dir>   (needs `pip install bpy`)
+Run: python tools/blender/street-props.py <out_dir>   (needs `pip install bpy`; Python 3.11)
 Style: chunky, slightly goofy, bevelled low-poly blocks in flat colours. The game toonifies
 materials on load, so only base colour and roughness matter. Origin = centre of the footprint
 on the ground; +Z in Blender (up) becomes +Y in glTF; the "front" faces -Y in Blender (+Z in game).
@@ -271,7 +271,11 @@ MODELS = dict(bench=bench, bus_stop=bus_stop, news_box=news_box, vending=vending
 
 exec(open(__file__.replace('street-props.py', 'more-props.py')).read())
 
+# ONLY_BATCH=town-infill rebuilds just that batch (other .glb files stay byte-for-byte as committed).
+_only = __import__("os").environ.get("ONLY_BATCH")
 for name, build in MODELS.items():
+    if _only and build not in BATCHES.get(_only, []):
+        continue
     clear()
     build()
     export(name)

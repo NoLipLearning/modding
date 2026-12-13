@@ -787,6 +787,7 @@ BATCHES = {
     "9-park-and-harbor": [swing_set, slide, spring_rider, water_fountain, statue, duck_sign, park_bin, bollard,
                           life_ring, dinghy, bait_cooler, bbq_park],
 }
+exec(open(__file__.replace('street-props.py', 'town-infill.py')).read())
 for fns in BATCHES.values():
     for f in fns:
         MODELS[f.__name__] = f

@@ -23,9 +23,13 @@ cam.position.set(0, 6, 22);
 cam.lookAt(0, 0.9, 0);
 const batch = new URLSearchParams(location.search).get('batch');
 const batches = (await (await fetch('models/street/batches.json')).json()) as Record<string, string[]>;
-const names = batch ? (batches[batch] ?? []) : [...STREET_PROPS];
+// ?names=a,b,c shows just those props (close-ups); ?batch=x shows a whole batch.
+const pick = new URLSearchParams(location.search).get('names');
+const names = pick ? pick.split(',') : batch ? (batches[batch] ?? []) : [...STREET_PROPS];
 const per = Math.ceil(Math.sqrt(names.length * 1.6));
-const gap = batch === '6-vehicles' ? 7 : 3;
+const gap =
+  Number(new URLSearchParams(location.search).get('gap')) ||
+  (batch === '6-vehicles' ? 7 : batch === 'town-infill' ? 6.5 : 3);
 cam.position.set(0, gap * 2.2, gap * (per + 1.5));
 cam.lookAt(0, 0.6, 0);
 void Promise.all(

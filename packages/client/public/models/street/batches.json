@@ -128,5 +128,25 @@
   "dinghy",
   "bait_cooler",
   "bbq_park"
+ ],
+ "town-infill": [
+  "er_sign",
+  "gurney",
+  "waiting_chairs",
+  "stuck_clock",
+  "er_vending",
+  "ambulance",
+  "wheelchair",
+  "fire_engine",
+  "hose_reel",
+  "bay_door",
+  "chili_stove",
+  "cat_tree_sign",
+  "washer_dryer",
+  "escape_door",
+  "cat_tree",
+  "dollar_sign",
+  "crypto_cart",
+  "dumbbell_rack"
  ]
 }
