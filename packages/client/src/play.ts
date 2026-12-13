@@ -42,6 +42,10 @@ import {
 import type { Coop } from './net/coop';
 
 /** How much louder a shouted line is played. */
+/** Grunts, gasps and whimpers wait their turn: they never play on top of a spoken line. */
+const quietVoice = (...a: Parameters<typeof sfx.voice>): void => {
+  if (!sceneIsTalking()) sfx.voice(...a);
+};
 const SHOUT_GAIN = 1.35;
 import { createVoiceCommands, type Heard } from './voiceCommands';
 import { createMic } from './mic/mic';
@@ -83,6 +87,7 @@ import {
   stopSpeech,
   type Spoken,
   type Voice,
+  sceneIsTalking,
 } from './audio/speech';
 import type { Channel } from './audio/speechQueue';
 import {
@@ -762,7 +767,7 @@ export function createPlay(d: PlayDeps) {
       case 'mood':
         // The officer's read of the person: a caption only, so a line being spoken never drops it.
         if (!e.si) caption('YOU', e.text, { seconds: 3.2, ended: null });
-        if (e.why === 'gun') sfx.voice(['fear_gasp', 'fear_nervous_laugh'], undefined, 0.8, 0.3);
+        if (e.why === 'gun') quietVoice(['fear_gasp', 'fear_nervous_laugh'], undefined, 0.8, 0.3);
         break;
       case 'stab':
         if (e.hit) sfx.thud();
@@ -841,12 +846,12 @@ export function createPlay(d: PlayDeps) {
         );
         break;
       case 'k9':
-        if (e.result === 'alert') sfx.voice(['dog_growl'], undefined, 0.9, 0.2);
-        else if (e.result === 'arrived') sfx.voice(['dog_bark'], undefined, 0.9, 0.3);
+        if (e.result === 'alert') quietVoice(['dog_growl'], undefined, 0.9, 0.2);
+        else if (e.result === 'arrived') quietVoice(['dog_bark'], undefined, 0.9, 0.3);
         break;
       case 'shooter':
-        if (e.phase === 'surrender') sfx.voice(['surrender_wail', 'surrender_sob'], undefined, 0.9, 0.1);
-        else if (e.phase === 'flee') sfx.voice(['fear_squeal', 'fear_gasp'], undefined, 0.9, 0.1);
+        if (e.phase === 'surrender') quietVoice(['surrender_wail', 'surrender_sob'], undefined, 0.9, 0.1);
+        else if (e.phase === 'flee') quietVoice(['fear_squeal', 'fear_gasp'], undefined, 0.9, 0.1);
         break;
       case 'camOff':
         sfx.camOff();
@@ -854,10 +859,10 @@ export function createPlay(d: PlayDeps) {
       case 'punch':
         // Plan 13: our own hook is drawn from the chest camera; a fist that lands thuds.
         if (e.by === 'officer' && mine(e) && e.phase === 'windup') fistAt = { t: e.t, hand: e.hand };
-        if (e.by !== 'officer' && e.phase === 'windup') sfx.voice(['punch_effort'], undefined, 0.9);
+        if (e.by !== 'officer' && e.phase === 'windup') quietVoice(['punch_effort'], undefined, 0.9);
         if (e.phase === 'land' && e.hit) {
           sfx.thud(e.by === 'officer' ? driverAt(w, e) : undefined);
-          if (e.by === 'officer' && suspectOf(w, e).hp > 0) sfx.voice(HIT_VOICES, driverAt(w, e), 0.9, 0.05);
+          if (e.by === 'officer' && suspectOf(w, e).hp > 0) quietVoice(HIT_VOICES, driverAt(w, e), 0.9, 0.05);
         }
         break;
       case 'hordeSpawn': {
@@ -885,13 +890,13 @@ export function createPlay(d: PlayDeps) {
         if (mine(e)) shoveAt = e.t;
         if (e.hit) {
           sfx.thud(driverAt(w, e));
-          if (suspectOf(w, e).hp > 0) sfx.voice(HIT_VOICES, driverAt(w, e), 0.9, 0.05);
+          if (suspectOf(w, e).hp > 0) quietVoice(HIT_VOICES, driverAt(w, e), 0.9, 0.05);
         }
         break;
       case 'cuffed':
         sfx.cuff(driverAt(w, e));
         if (suspectOf(w, e).hp > 0)
-          sfx.voice(
+          quietVoice(
             cuffTantrum(w) ? ['cuffed_spin_wheee', 'cuffed_tantrum'] : ['cuffed_sigh'],
             driverAt(w, e),
             0.9,
@@ -909,7 +914,7 @@ export function createPlay(d: PlayDeps) {
       case 'takedown':
         sfx.thud(driverAt(w, e));
         if (suspectOf(w, e).hp > 0)
-          sfx.voice(e.ok ? ['winded_gasp'] : ['resist_grunt'], driverAt(w, e), 0.9, 0.1);
+          quietVoice(e.ok ? ['winded_gasp'] : ['resist_grunt'], driverAt(w, e), 0.9, 0.1);
         break;
       case 'tased':
         sfx.tasedScream(driverAt(w, e));
