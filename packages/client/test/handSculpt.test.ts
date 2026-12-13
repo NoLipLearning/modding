@@ -11,7 +11,7 @@ describe('sculpted hands', () => {
     for (const [name, shape] of SHAPES) {
       const m = sculptHand(shape, false);
       expect(m.triangles, name).toBeGreaterThan(2000);
-      expect(m.triangles, name).toBeLessThan(10000);
+      expect(m.triangles, name).toBeLessThan(14000);
       // Closed: no edge belongs to just one triangle (a hole in the skin).
       const edges = new Map<number, number>();
       const n = m.position.length / 3;

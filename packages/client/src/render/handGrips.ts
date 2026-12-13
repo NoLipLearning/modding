@@ -87,8 +87,8 @@ export function buildHands(): Hands {
   const arm = (): THREE.Group => {
     const g = new THREE.Group();
     new Bag()
-      .limb(M.cuff, v(0, -0.024, 0), v(0, -0.058, 0), 0.033)
-      .limb(M.sleeve, v(0, -0.058, 0), v(0, -0.4, 0), 0.038)
+      .limb(M.cuff, v(0, -0.024, 0), v(0, -0.062, 0), 0.045)
+      .limb(M.sleeve, v(0, -0.062, 0), v(0, -0.4, 0), 0.054)
       .build(g);
     return g;
   };
