@@ -34,9 +34,13 @@ export type Tl80Truck = {
   update(t: number, night: boolean): void;
 };
 
-export async function buildTl80Truck(parent: THREE.Object3D): Promise<Tl80Truck | null> {
+/** `variant` is the detail level: 1 plain and chunky, 2 the v4 look (default), 3 the richest. */
+export async function buildTl80Truck(
+  parent: THREE.Object3D,
+  variant: 1 | 2 | 3 = 2,
+): Promise<Tl80Truck | null> {
   const [truck, arms, bin] = await Promise.all(
-    ['tl80_truck', 'tl80_arms', 'tl80_bin'].map((n) => loadGltf(`${BASE}${n}.glb`)),
+    ['tl80_truck', 'tl80_arms', 'tl80_bin'].map((n) => loadGltf(`${BASE}${n}_d${variant}.glb`)),
   );
   if (!truck || !arms || !bin) return null;
   const root = new THREE.Group();

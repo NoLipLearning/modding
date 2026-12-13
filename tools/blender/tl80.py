@@ -17,6 +17,8 @@ import bpy
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
 OUT = ARGS[0]
 RENDER = ARGS[ARGS.index("--render") + 1] if "--render" in ARGS else None
+DETAIL = int(ARGS[ARGS.index("--detail") + 1]) if "--detail" in ARGS else 2
+TIER = 1
 R90 = math.radians(90)
 MATS = {}
 HINGE = (1.9, 0.0, 2.25)
@@ -67,9 +69,17 @@ PAINT_LIGHT = mat("tl_paint_light", 0x3da259, 0.5)
 OBJS = []
 
 
+def T(n):
+    """Everything made after this call belongs to detail tier n (1 plain, 2 the v4 look, 3 richest)."""
+    global TIER
+    TIER = n
+
+
+
 def _fin(o, m, bevel, seg=1):
     o.data.materials.append(m)
-    if bevel:
+    o["tier"] = TIER
+    if bevel and DETAIL > 1:
         md = o.modifiers.new("b", "BEVEL")
         md.width = bevel
         md.segments = seg
@@ -87,6 +97,8 @@ def box(size, loc, m, bevel=0.03, rot=(0, 0, 0), seg=1):
 
 
 def cyl(r, h, loc, m, verts=12, rot=(0, 0, 0), bevel=0.0):
+    if DETAIL == 1:
+        verts = min(verts, 10)
     bpy.ops.mesh.primitive_cylinder_add(vertices=verts, radius=r, depth=h, location=loc, rotation=rot)
     return _fin(bpy.context.object, m, bevel)
 
@@ -104,9 +116,12 @@ def sph(r, loc, m, seg=10, scale=(1, 1, 1)):
 def wheel(x, y, r=0.55, w=0.42):
     side = 1 if y > 0 else -1
     cyl(r, w, (x, y, r), BLACK, 20, rot=(R90, 0, 0), bevel=0.04)  # tyre
+    T(2)
     cyl(r * 0.98, w * 0.5, (x, y + side * 0.14, r), mat("tl_tyre2", 0x23252a, 0.9), 20, rot=(R90, 0, 0))
+    T(1)
     cyl(r * 0.6, w + 0.05, (x, y, r), STEEL, 14, rot=(R90, 0, 0))  # rim
     cyl(r * 0.28, w + 0.1, (x, y, r), CHROME, 10, rot=(R90, 0, 0))  # hub cap
+    T(2)
     for i in range(8):  # lug nuts
         t = i / 8 * math.tau
         cyl(0.035, 0.07, (x + math.cos(t) * r * 0.42, y + side * (w / 2 + 0.05), r + math.sin(t) * r * 0.42), IRON, 6, rot=(R90, 0, 0))
@@ -116,6 +131,7 @@ def wheel(x, y, r=0.55, w=0.42):
 
 
 def reset():
+    T(1)
     OBJS.clear()
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o, do_unlink=True)
@@ -124,6 +140,11 @@ def reset():
 
 
 def export(name):
+    for o in [o for o in OBJS if o.get("tier", 1) > DETAIL]:
+        bpy.data.objects.remove(o, do_unlink=True)
+        OBJS.remove(o)
+    if "--detail" in ARGS:
+        name = f"{name}_d{DETAIL}"
     for o in OBJS:
         bpy.context.view_layer.objects.active = o
         for md in list(o.modifiers):
@@ -147,13 +168,17 @@ SEAT = (2.75, 0.55, 1.42)  # driver's hips (x forward, y left, z up)
 def truck():
     # ---- chassis
     box((8.6, 1.6, 0.3), (-0.6, 0, 0.95), IRON, 0.03)
+    T(2)
     for s in (-1, 1):
         box((8.0, 0.1, 0.18), (-0.4, s * 0.75, 0.75), STEEL, 0.02)
+    T(1)
     box((0.5, 2.3, 0.4), (4.0, 0, 0.7), IRON, 0.06, seg=2)  # front bumper
+    T(2)
     box((0.54, 1.5, 0.1), (4.02, 0, 0.92), CHROME, 0.02)
     for s in (-1, 1):
         cyl(0.07, 0.3, (4.2, s * 0.8, 0.6), YELLOW, 8, rot=(0, R90, 0))  # tow hooks
         box((0.7, 0.3, 0.03), (2.7, s * 1.3, 1.0), BLACK, 0.01)  # step boards
+    T(1)
     # ---- cab: open sides so the driver shows, rounded, glass
     box((1.9, 2.3, 0.75), (3.0, 0, 1.58), GREEN, 0.12, seg=3)
     box((1.9, 2.32, 0.18), (3.0, 0, 1.2), DGREEN, 0.05, seg=2)
@@ -165,15 +190,22 @@ def truck():
     box((0.04, 2.0, 0.85), (4.0, 0, 2.5), GLASS, 0)  # windscreen
     for s in (-1, 1):
         box((1.6, 0.03, 0.8), (3.0, s * 1.1, 2.5), GLASS, 0)
+        T(2)
         box((0.5, 0.14, 0.14), (3.55, s * 1.12, 1.76), CHROME, 0.04)  # door handles
+        T(1)
         box((0.1, 0.95, 0.06), (3.9, s * 1.55, 2.7), CHROME, 0.02)  # mirror arm
         box((0.12, 0.2, 0.45), (3.95, s * 2.05, 2.55), IRON, 0.04, seg=2)  # mirror
+        T(2)
         cyl(0.2, 0.1, (4.2, s * 0.85, 1.42), CHROME, 12, rot=(0, R90, 0))  # headlamp ring
+        T(1)
         cyl(0.15, 0.12, (4.23, s * 0.85, 1.42), LAMP_HEAD, 12, rot=(0, R90, 0))  # lens
+        T(2)
         cyl(0.09, 0.08, (4.3, s * 0.45, 0.78), YELLOW, 8, rot=(0, R90, 0))  # fog lamp
+        T(1)
         box((0.34, 0.2, 0.1), (3.5, s * 0.8, 3.14), LAMP_BEACON, 0.03)
         box((0.5, 0.18, 0.1), (3.0, s * 1.22, 3.14), LAMP_BEACON, 0.02)
     box((0.08, 1.5, 0.62), (4.12, 0, 1.52), CHROME, 0.03)  # grille
+    T(2)
     for i in range(6):
         box((0.1, 1.38, 0.05), (4.14, 0, 1.3 + i * 0.1), BLACK, 0)
     box((0.1, 0.3, 0.16), (4.17, 0, 1.78), YELLOW, 0.02)
@@ -184,8 +216,10 @@ def truck():
         box((0.05, 0.7, 0.03), (4.05, s * 0.5, 2.15), BLACK, 0, rot=(0.25 * s, 0, 0))  # wipers
     # interior: seats, cooler, dash, wheel, dice, air freshener
     box((0.9, 2.0, 0.1), (2.7, 0, 2.0), DGREEN, 0.03)
+    T(1)
     box((0.9, 0.55, 0.18), (2.55, 0.55, 1.42), LEATHER, 0.05, seg=2)
     box((0.14, 0.55, 0.7), (2.15, 0.55, 1.85), LEATHER, 0.05, seg=2)
+    T(2)
     box((0.9, 0.55, 0.18), (2.55, -0.45, 1.42), LEATHER, 0.05, seg=2)
     box((0.14, 0.55, 0.7), (2.15, -0.45, 1.85), LEATHER, 0.05, seg=2)
     box((0.5, 0.45, 0.4), (2.65, -0.45, 1.75), mat("tl_cooler", 0x2f6fb0, 0.6), 0.04)
@@ -196,11 +230,13 @@ def truck():
     for s in (-1, 1):
         box((0.09, 0.09, 0.09), (3.95, 0.1 + s * 0.12, 2.5), WHITE, 0.02, rot=(0.4, 0.4, 0))
     box((0.02, 0.11, 0.16), (3.95, -0.1, 2.55), mat("tl_pine", 0x2faa4a, 0.6), 0.01)
+    T(1)
     # ---- hopper: ribs, seams, rivets, dents, grime, rust
     box((5.6, 2.4, 2.2), (-0.7, 0, 2.3), GREEN, 0.18, seg=3)
     box((5.62, 2.42, 0.22), (-0.7, 0, 1.3), DGREEN, 0.06, seg=2)
     box((2.0, 2.0, 0.35), (1.3, 0, 3.5), DGREEN, 0.07, seg=2)
     box((0.3, 2.2, 1.5), (-3.65, 0, 2.3), DGREEN, 0.1, seg=2)
+    T(2)
     for s in (-1, 1):
         for i in range(5):
             box((0.03, 0.03, 1.9), (-3.1 + i * 1.1, s * 1.205, 2.35), GRIME, 0)
@@ -213,6 +249,7 @@ def truck():
         box((0.5, 0.02, 0.25), (0.3, s * 1.21, 1.52), RUST, 0)
         box((1.4, 0.02, 0.9), (-1.0, s * 1.21, 2.6), PAINT_LIGHT, 0)
         box((0.5, 0.04, 0.4), (-1.9, s * 1.2, 2.2), DGREEN, 0.06, rot=(0, 0, 0.15))
+    T(1)
     # ---- tail: hazard stripes, lamps, bumper, ladder, stickers
     box((1.4, 0.06, 0.5), (-3.82, 0, 1.5), WHITE, 0.02)
     for i in range(6):
@@ -220,24 +257,29 @@ def truck():
     box((0.1, 1.5, 0.12), (-3.9, 0, 0.9), IRON, 0.03)
     for s in (-1, 1):
         box((0.1, 0.22, 0.28), (-3.82, s * 1.0, 1.0), LAMP_TAIL, 0.03)
+        T(2)
         box((0.1, 0.1, 1.2), (-3.88, s * 1.05, 2.0), STEEL, 0.02)
+        T(1)
+    T(2)
     for i in range(3):
         for s in (-1, 1):
             box((0.1, 0.14, 0.05), (-3.88, s * 0.97, 1.6 + i * 0.4), STEEL, 0.01)
+    T(1)
     cyl(0.12, 2.2, (1.3, 1.1, 3.0), STEEL, 10)  # exhaust stack
     cyl(0.17, 0.12, (1.3, 1.1, 4.1), IRON, 10)
     cyl(0.1, 0.5, (1.3, 1.1, 4.3), CHROME, 10)
     box((0.7, 2.4, 0.12), (1.3, 0, 3.64), YELLOW, 0.02)
+    T(2)
     for s in (-1, 1):
         for x in (-3.0, -3.6):
             box((0.05, 0.5, 0.5), (x, s * 1.0, 0.45), BLACK, 0.01)
     for i, c in enumerate((ORANGE, mat("tl_stk2", 0xd04040, 0.6), mat("tl_stk3", 0x40a0d0, 0.6))):
         box((0.04, 0.3, 0.12), (-3.84, 0.5 - i * 0.35, 1.2), c, 0.01)
+    T(1)
     # ---- TL80 lettering: across the tail, and on both hopper sides
     GL = {"T": ["1111"] + ["0110"] * 6, "L": ["1000"] * 6 + ["1111"],
           "8": ["0110", "1001", "1001", "0110", "1001", "1001", "0110"],
           "0": ["0110", "1001", "1001", "1001", "1001", "1001", "0110"]}
-
     def word(txt, cell, place):
         total = len(txt) * 5 - 1
         for li, ch in enumerate(txt):
@@ -245,7 +287,7 @@ def truck():
                 for c, v in enumerate(row):
                     if v == "1":
                         u = (li * 5 + c - (total - 1) / 2) * cell
-                        place(u, (3 - r) * cell, cell)
+                        place(u, (3 - r * (7 // len(GL[ch]))) * cell if len(GL[ch]) == 7 else (3 - r * 3) * cell, cell * (1 if len(GL[ch]) == 7 else 2.2))
 
     word("TL80", 0.095, lambda u, v, c: box((0.06, c * 0.95, c * 0.95), (-3.84, -u, 2.5 + v), WHITE, 0.005))
     word("TL80", 0.14, lambda u, v, c: box((c * 0.95, 0.06, c * 0.95), (-2.0 + u, -1.22, 2.5 + v), WHITE, 0.005))
@@ -260,6 +302,56 @@ def truck():
             wheel(x, s * 1.05)
             box((1.5, 0.12, 0.2), (x, s * 1.28, 1.2), DGREEN, 0.03)
             box((1.3, 0.2, 0.12), (x, s * 1.14, 1.12), DGREEN, 0.04)
+    # ---- tier 3: the richest version
+    T(3)
+    for s in (-1, 1):
+        cyl(0.26, 1.4, (0.6, s * 0.95, 0.62), IRON, 14, rot=(0, R90, 0))  # fuel / air tanks
+        for k in (-0.1, 1.3):
+            box((0.06, 0.4, 0.06), (k, s * 0.95, 0.6), STEEL, 0.01)  # tank straps
+        box((1.0, 0.34, 0.46), (-0.9, s * 1.3, 0.85), IRON, 0.04, seg=2)  # side toolbox
+        box((0.4, 0.04, 0.06), (-0.9, s * 1.49, 0.95), CHROME, 0.01)
+        cyl(0.3, 0.2, (-3.0, s * 1.3, 3.0), ORANGE, 12, rot=(R90, 0, 0))  # hose reel
+        cyl(0.12, 0.24, (-3.0, s * 1.3, 3.0), IRON, 8, rot=(R90, 0, 0))
+        for i in range(6):  # reflective strips low on the hopper
+            box((0.35, 0.02, 0.1), (-3.2 + i * 1.0, s * 1.215, 1.45), WHITE if i % 2 else ORANGE, 0)
+        for x0 in (3.1, 3.9):  # cab door seams
+            box((0.02, 0.02, 0.75), (x0, s * 1.16, 1.58), GRIME, 0)
+        box((0.5, 0.2, 0.12), (4.05, s * 1.0, 1.0), ORANGE, 0.03)  # corner indicators
+        box((1.2, 0.12, 0.14), (-1.0, s * 1.0, 3.45), STEEL, 0.02)  # hopper roof grab rails
+        box((0.04, 0.5, 0.8), (3.95, s * 0.75, 2.2), GLASS, 0)  # windscreen split bars
+    for k, c in enumerate((YELLOW, BLACK, YELLOW, BLACK, YELLOW, BLACK, YELLOW)):
+        box((0.06, 0.3, 0.3), (4.27, -0.9 + k * 0.3, 0.45), c, 0.01, rot=(0, 0, 0.5))  # bumper chevrons
+    box((0.9, 1.0, 0.08), (-1.5, 0, 3.45), IRON, 0.02)  # hopper hatch
+    for i in range(4):
+        cyl(0.04, 0.05, (-1.8 + (i % 2) * 0.6, -0.35 + (i // 2) * 0.7, 3.5), STEEL, 6)
+    for i in range(5):  # roof vents
+        box((0.5, 0.03, 0.03), (-2.6, -0.4 + i * 0.2, 3.42), BLACK, 0)
+    cyl(0.03, 1.0, (0.2, 1.0, 3.9), STEEL, 6)  # antenna
+    box((0.02, 0.3, 0.2), (0.2, 1.15, 4.3), ORANGE, 0)  # plain safety pennant
+    cyl(0.09, 5.4, (-0.5, 0, 0.62), IRON, 8, rot=(0, R90, 0))  # drive shaft
+    for x in (-1.9, -3.2):
+        box((0.3, 0.5, 0.3), (x, 0, 0.6), IRON, 0.04)  # axle housings
+    for s in (-1, 1):  # steering column, pedals, gauges, cup holders, visor
+        pass
+    cyl(0.025, 0.5, (3.5, 0.55, 1.75), IRON, 6, rot=(math.radians(-60), 0, 0))
+    for k in range(3):
+        box((0.04, 0.12, 0.12), (3.9, 0.7 - k * 0.14, 1.95), LAMP_BEACON if k == 1 else BLACK, 0.01)  # gauges
+    box((0.1, 0.1, 0.02), (3.3, 0.5, 1.28), BLACK, 0)  # pedals
+    box((0.1, 0.1, 0.02), (3.3, 0.7, 1.28), BLACK, 0)
+    box((0.5, 0.9, 0.04), (3.85, 0.5, 2.85), DGREEN, 0.01)  # sun visor
+    for k, c in enumerate((WHITE, ORANGE)):
+        cyl(0.06, 0.14, (3.6, -0.5 + k * 0.3, 1.97), c, 8)  # cups on the dash
+    for ox in (-0.18, 0.18):
+        cyl(0.02, 0.02, (4.31, ox, 0.8), STEEL, 6, rot=(0, R90, 0))  # plate bolts
+    for u in range(2):  # "80" on the cab doors
+        pass
+    for s, sgn in ((-1, 1), (1, -1)):
+        for li, ch in enumerate("80"):
+            for r, row in enumerate(GL[ch]):
+                for c2, v in enumerate(row):
+                    if v == "1":
+                        uu = (li * 5 + c2 - 4.5) * 0.065
+                        box((0.06, 0.03, 0.06), (3.0 + sgn * uu, s * 1.185, 1.58 + (3 - r) * 0.065 - 0.05), WHITE, 0.003)
 
 
 def arms():
@@ -271,18 +363,33 @@ def arms():
         y = s * 1.45
         cx, cz = ln / 2 * c, ln / 2 * sn
         box((ln, 0.3, 0.46), (cx, y, cz), YELLOW, 0.06, rot=(0, -ang, 0), seg=2)  # arm tube
+        T(2)
         for i in range(4):  # black hazard chevrons along the arm
             t = 0.4 + i * 0.55
             box((0.18, 0.32, 0.48), (t * c, y, t * sn), BLACK, 0.01, rot=(0, -ang, 0))
+        T(1)
         cyl(0.24, 0.34, (0, y, 0), CHROME, 14, rot=(R90, 0, 0))  # hinge pin cap
+        T(2)
         cyl(0.07, 1.6, (1.2 * c, y, 1.2 * sn + 0.36), CHROME, 10, rot=(0, math.radians(90) - ang, 0))  # hydraulic ram along the arm
+    T(1)
     ex, ez = ln * c, ln * sn
     box((0.34, 3.2, 0.34), (ex, 0, ez), YELLOW, 0.06, seg=2)  # cross bar
     for s in (-1, 1):  # gussets and fork tines
         box((0.2, 0.34, 0.9), (ex + 0.05, s * 1.0, ez + 0.05), YELLOW, 0.04, rot=(0, math.radians(-12), 0))
         box((1.2, 0.24, 0.16), (ex + 0.6, s * 0.8, ez - 0.17), IRON, 0.03, seg=2)
+        T(2)
         box((0.4, 0.24, 0.12), (ex + 1.3, s * 0.8, ez - 0.17), STEEL, 0.02)  # polished tip
+        T(1)
         box((0.2, 0.34, 0.7), (ex + 0.12, s * 0.8, ez + 0.02), YELLOW, 0.04)
+    T(3)
+    for s in (-1, 1):
+        y = s * 1.45
+        cyl(0.05, 2.0, (1.1 * c, y - s * 0.19, 1.1 * sn - 0.2), BLACK, 8, rot=(0, math.radians(90) - ang, 0))  # hoses
+        for t in (0.3, 0.9, 1.5, 2.1):
+            cyl(0.035, 0.08, (t * c, y + s * 0.17, t * sn + 0.1), YELLOW, 6, rot=(R90, 0, 0))  # grease nipples
+        for dz in (0.12, -0.12):
+            cyl(0.03, 0.34, (ex + 0.12, s * 0.8, ez + dz), STEEL, 6, rot=(R90, 0, 0))  # fork pivot bolts
+        box((0.5, 0.26, 0.04), (ex + 0.7, s * 0.8, ez - 0.07), YELLOW, 0.005)  # tine warning plates
 
 
 # ---------------------------------------------------------------- bin
@@ -293,8 +400,10 @@ def dumpster():
     box((1.3, 1.9, 0.14), (0, 0, 0.2), IRON, 0.02)  # base frame
     box((1.2, 1.8, 0.9), (0.02, 0, 0.72), BINGREEN, 0.05)  # body
     box((1.28, 1.88, 0.1), (0.02, 0, 1.24), IRON, 0.02)  # rim
+    T(2)
     for i in (-1, 0, 1):  # vertical ribs on the sides
         box((0.1, 1.86, 0.78), (0.02 + i * 0.38, 0, 0.72), IRON, 0.01)
+    T(1)
     # two lid flaps, sloped, one propped half open
     box((0.62, 1.78, 0.07), (-0.3, 0, 1.325), lid, 0.02)
     box((0.62, 1.78, 0.07), (0.47, 0, 1.6), lid, 0.02, rot=(0, math.radians(60), 0))
@@ -304,6 +413,7 @@ def dumpster():
         box((0.5, 0.18, 0.18), (-0.78, s * 0.55, 0.8), BLACK, 0.0)
         box((0.14, 0.3, 0.7), (-0.52, s * 0.55, 0.78), IRON, 0.02)  # pocket brace
     # a big white number so it reads like a route bin
+    T(2)
     for s in (-1, 1):
         cyl(0.09, 0.1, (0.55, s * 0.8, 0.09), BLACK, 8, rot=(R90, 0, 0))  # casters
         cyl(0.09, 0.1, (-0.5, s * 0.8, 0.09), BLACK, 8, rot=(R90, 0, 0))
@@ -312,6 +422,18 @@ def dumpster():
     # bin lining spill: a few chunky "trash" cubes poking over the rim
     for x, y, z, c in ((0.1, -0.5, 1.32, ORANGE), (-0.1, 0.4, 1.34, WHITE), (0.3, 0.1, 1.3, YELLOW)):
         box((0.22, 0.28, 0.16), (x, y, z), c, 0.03, rot=(0, 0.3, 0.4))
+    T(3)
+    for sx in (-0.58, 0.62):
+        for sy in (-0.9, 0.9):
+            box((0.06, 0.06, 0.95), (sx, sy, 0.72), IRON, 0.01)  # corner angle irons
+    for k in range(3):
+        box((0.02, 0.5, 0.08), (0.62, -0.5 + k * 0.5, 0.55), BLACK, 0)
+    box((0.4, 0.02, 0.35), (0.0, -0.91, 0.75), WHITE, 0)  # route plate on the side
+    for k in range(4):
+        box((0.06, 0.02, 0.06), (-0.12 + k * 0.08, -0.93, 0.75), mat("tl_route", 0xd04040, 0.6), 0)
+    box((0.5, 0.04, 0.4), (0.1, 0.91, 0.6), BINGREEN, 0.04, rot=(0, 0, 0.2))  # dent
+    for dy in (-0.55, 0.55):
+        box((0.04, 0.1, 0.1), (0.64, dy, 1.0), YELLOW, 0.01)  # lift hooks
 
 
 # ---------------------------------------------------------------- TL80

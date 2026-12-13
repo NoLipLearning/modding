@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { POSES, rollLook } from '@ci/sim';
 import { createHumanView, type HumanColors } from '../render/humanView';
+import { tl80Opt } from '../render/outfitKit';
 
 const q = new URLSearchParams(location.search);
 const wound = q.get('wound') === '1';
@@ -26,16 +27,29 @@ scene.add(ground);
 
 const officer: HumanColors = { skin: 0xd9a47c, top: 0x1d2b4f, bottom: 0x1a2440, hair: 0x3a2a1c, vest: true };
 const tl80: HumanColors = {
-  skin: 0xd9a384, top: 0x6f7780, bottom: 0x4a5058, hair: 0x7a5a3c,
-  outfit: 'uniform', hat: 'peaked', facial: true, build: 'stocky',
+  skin: 0xd9a384,
+  top: 0x6f7780,
+  bottom: 0x4a5058,
+  hair: 0x7a5a3c,
+  outfit: 'uniform',
+  hat: 'peaked',
+  facial: true,
+  build: 'stocky',
 };
 const seeds = close ? [3, 9, 12] : [1, 2, 3, 4, 9, 12];
 const looks: HumanColors[] = [
-  ...(q.get('tl80') ? [tl80, { ...tl80, hat: undefined }, officer] : close ? [] : [officer]),
+  ...(q.get('tl80') === 'detail'
+    ? [tl80, tl80, tl80]
+    : q.get('tl80')
+      ? [tl80, { ...tl80, hat: undefined }, officer]
+      : close
+        ? []
+        : [officer]),
   ...(q.get('tl80') ? [] : seeds.map((s) => rollLook(s, 'driver') as HumanColors)),
 ];
 const gap = close ? 0.9 : 1.0;
 const views = looks.map((c, i) => {
+  if (q.get('tl80') === 'detail') tl80Opt.detail = ((i % 3) + 1) as 1 | 2 | 3;
   const v = createHumanView(c, scene);
   v.root.position.x = (i - (looks.length - 1) / 2) * gap;
   v.root.rotation.y = (i - (looks.length - 1) / 2) * -0.12;
