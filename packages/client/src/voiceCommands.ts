@@ -8,7 +8,7 @@ import type { CommandId } from '@ci/shared';
  */
 
 /** What a heard phrase means: an order or line, or answering the radio. */
-export type VoiceAction = CommandId | 'answer';
+export type VoiceAction = CommandId | 'answer' | `ask:${string}`;
 
 /**
  * Phrases for each action, most specific first: the first match wins ("run his license" before
@@ -49,6 +49,46 @@ const PHRASES: readonly [VoiceAction, RegExp][] = [
   ['calm', /\bcalm down\b|\brelax\b|\btake it easy\b|\bit'?s (ok|okay|alright|all right)\b/],
   ['explain', /\bjust (want|need) to talk\b|\bmake sure (every ?one|everybody) is (ok|okay|alright)\b/],
   ['answer', /^(copy|copy that|10-?4|ten-? ?four|en route|on my way|show me en route|responding)\b/],
+  // Questions for the person (the call's story questions) and small talk. Last, so an order wins a tie.
+  ['ask:license', /\blicen[cs]e\b|\bregistration\b|\bpapers\b|\bid\b/],
+  [
+    'ask:name',
+    /\b(what'?s|what is|state|tell me|give me) (your|ur) (full |first |last )?name\b|\bwho are you\b|\byour name\b/,
+  ],
+  [
+    'ask:car',
+    /\bwhose (car|vehicle|truck|ride)\b|\bis this your (car|vehicle|truck)\b|\bthis (car|truck) yours\b/,
+  ],
+  [
+    'ask:from',
+    /\bwhere (are|were|have) you (coming|come|been|going) from\b|\bcoming from\b|\bwhere have you been\b|\bwhere (were|did) you (you )?(come|go) from\b/,
+  ],
+  [
+    'ask:going',
+    /\bwhere (are you|you) (going|headed|off to)\b|\bwhere to\b|\bheaded (home|to)\b|\bwhere'?s this (trip|drive) going\b/,
+  ],
+  [
+    'ask:drinking',
+    /\b(been|you) drinking\b|\banything to drink\b|\bhave you had a?n?y? ?(drinks?|beers?|alcohol)\b/,
+  ],
+  [
+    'ask:stash',
+    /\banything (illegal|in the (car|vehicle|trunk)|on you|i should know)\b|\bgot anything (on you|in there)\b|\bdrugs\b/,
+  ],
+  ['ask:accuse', /\b(are you|you'?re|you are) lying\b|\bstop lying\b|\bi think you'?re lying\b/],
+  [
+    'ask:chat:thanks',
+    /\bthank(s| you)\b|\bappreciate (it|that|your)\b|\bthat'?s (very )?kind\b|\bgood (job|man|boy)\b/,
+  ],
+  ['ask:chat:sorry', /\b(i'?m|i am|so) sorry\b|\bmy (bad|apologies)\b|\bapologi[sz]e\b|\bforgive me\b/],
+  [
+    'ask:chat:insult',
+    /\b(idiot|moron|stupid|dumb( ?ass)?|jerk|loser|clown|scumbag|bozo|creep|pig|a-?hole|ass ?hole|dick( ?head)?|shut up|shut your (mouth|face)|piece of (shit|crap|garbage|trash)|fuck(ing)?( you| off)?|shit ?head|bitch)\b/,
+  ],
+  [
+    'ask:chat:small',
+    /\bhow'?s (it going|your (night|day|evening|morning))\b|\bhow are (you|ya)\b|\bnice (car|ride|night|evening|weather|truck|jacket|dog)\b|\bcool (car|ride|truck)\b|\bgood (evening|morning|afternoon|night)\b|\b(hello|hi there|howdy|hey there)\b|\bnice to meet you\b/,
+  ],
 ];
 
 /** Lower case, no punctuation but apostrophes, single spaces. */
@@ -58,6 +98,13 @@ export function normalize(text: string): string {
     .replace(/[^a-z0-9' -]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+/** Every action a heard phrase could mean, most specific first ("license" is an order and a question). */
+export function matchVoiceAll(text: string): VoiceAction[] {
+  const t = normalize(text);
+  if (!t) return [];
+  return PHRASES.filter(([, re]) => re.test(t)).map(([id]) => id);
 }
 
 /** The action a heard phrase asks for, or null when it isn't one the game knows. */

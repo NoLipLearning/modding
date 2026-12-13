@@ -141,6 +141,16 @@ export const CommonDialogueSchema = z
     reactions: z
       .object({ calm: Lines, nervous: Lines, drunk: Lines, hostile: Lines, officer: Lines })
       .strict(),
+    /**
+     * Mic mode talk that is not an order or a question: what the officer says (a few ways) and how
+     * each mood answers. A personality can answer in its own words first (chat moments).
+     */
+    chat: z
+      .object({
+        officer: z.object({ insult: Lines, thanks: Lines, sorry: Lines, small: Lines }).strict(),
+        reply: z.object({ insult: ByMood, thanks: ByMood, sorry: ByMood, small: ByMood }).strict(),
+      })
+      .strict(),
     /** Cut off by the officer's question mid-answer: how each mood takes it (a word under his line). */
     interruptions: z.object({ calm: Lines, nervous: Lines, drunk: Lines, hostile: Lines }).strict(),
     /** A flustered person picking their answer back up after being cut off. */

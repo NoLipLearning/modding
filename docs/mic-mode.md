@@ -19,3 +19,17 @@ Built so far (plan: steps 1-4 of the Dec 12 build plan):
 Not built yet (later steps): offline listener (today it uses the browser's speech service, Chrome/Edge
 only, audio goes to Google), MP4 export with the voice and the Safari check, co-op sharing, 18 intents
 and the per-archetype reply packs, the half-day spike numbers (needs real mics and people).
+
+## Dialogue round (Dec 13)
+- More things to say (all through the same hold-N key): name, whose car, where from, where going,
+  been drinking, anything in the car, license, "are you lying", plus chat: insult, thanks, sorry, small
+  talk (`packages/client/src/voiceCommands.ts`, chat in `packages/sim/src/dialogue/talk.ts`).
+- Every type answers chat in its own words (`chatInsult/Thanks/Sorry/Small` in
+  `content/dialogue/personalities.json`); common fallbacks by mood are in `common.json` under `chat`.
+- 3 new types (`over`, `bored`, `theater`) and 10 hooks (`content/dialogue/hooks.json`): a hook is one
+  personal obsession (cat, crypto, mom...) drawn for about 7 in 10 people on top of any type; it feeds
+  small talk and the things they bring up on their own.
+- Anti-repeat: a person never repeats a line from their own last 5 (`pickFresh`).
+- Line bible check: `packages/sim/test/lineBible.test.ts` (no duplicates, vocabulary, all chat moments).
+- Tests keep using the older six types (`vitest.setup.ts`) so seeds tuned earlier keep their person.
+- NOT voiced yet. Do the humor check, then `npm run voices` and Eric's Mac command.

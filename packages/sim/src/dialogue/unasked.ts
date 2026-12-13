@@ -2,7 +2,7 @@ import type { QuestionBack } from '@ci/shared';
 import type { World } from '../types';
 import { driverSay } from '../driver/actions';
 import { bump } from '../driver/mood';
-import { defOf } from '../driver/personality';
+import { defOf, hookOf } from '../driver/personality';
 import { chance } from './beats';
 import { say } from './floor';
 import { CAN_TALK, officerNear, SILENCE_RANGE, speak } from './silence';
@@ -129,7 +129,7 @@ export function updateUnasked(world: World): void {
   const s = f.silence;
   const justAsked = s.asked >= 0 && s.moved !== s.asked;
   if (quiet < (justAsked ? AFTER_QUESTION : UNASKED_QUIET)) return;
-  const lines = def.unasked ?? [];
+  const lines = [...(def.unasked ?? []), ...(hookOf(d)?.unasked ?? [])];
   const questions = def.questionsBack ?? [];
   const li = pickLeft(world, lines.length, u.said, 31);
   const qi = pickLeft(world, questions.length, u.asked, 32);
