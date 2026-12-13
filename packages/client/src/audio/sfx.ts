@@ -489,7 +489,7 @@ export const sfx = {
    * A person's voice from the recording session (sfx/<name>_<n>): plays one random recording from the first of
    * `names` that has any. Returns false (and stays silent) when none of them has a recording yet.
    */
-  voice(names: string[], at?: Vec3, vol = 0.6, delay = 0): boolean {
+  voice(names: string[], at?: Vec3, vol = 0.9, delay = 0): boolean {
     const have = names.filter(hasSample);
     if (!have.length) return false;
     const name = have[Math.floor(Math.random() * have.length)]!;
@@ -503,7 +503,7 @@ export const sfx = {
     const heard = (
       seconds > 2 ? ['taser_scream_long', 'taser_mama', 'taser_scream_short'] : ['taser_scream_short']
     ).filter(hasSample);
-    if (heard.length && playSample(heard[Math.floor(Math.random() * heard.length)]!, d, 0.7)) {
+    if (heard.length && playSample(heard[Math.floor(Math.random() * heard.length)]!, d, 1)) {
       if (seconds > 2) playSample('taser_stutter', d, 0.5, 1.4);
       return;
     }

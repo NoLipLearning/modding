@@ -42,7 +42,7 @@ import {
 import type { Coop } from './net/coop';
 
 /** How much louder a shouted line is played. */
-const SHOUT_GAIN = 1.2;
+const SHOUT_GAIN = 1.35;
 import { createVoiceCommands, type Heard } from './voiceCommands';
 import { createMic } from './mic/mic';
 import * as micStore from './mic/store';
@@ -452,7 +452,7 @@ export function createPlay(d: PlayDeps) {
         if (e.gun) sfx.boom(mz);
         if (e.hit?.kind === 'driver') {
           sfx.thud(e.hit.p);
-          sfx.voice(SHOT_VOICES, e.hit.p, 0.6, 0.1);
+          sfx.voice(SHOT_VOICES, e.hit.p, 0.95, 0.1);
         }
         gore.applyEvent(e, bodyOf(e));
         d.views.jolt(e);
@@ -725,6 +725,8 @@ export function createPlay(d: PlayDeps) {
       case 'speak': {
         const civ = e.who === 'civilian' ? w.civilians.find((c) => c.id === e.civ) : undefined;
         const medic = e.who === 'medic' ? w.ems?.medics.find((m) => !m.gone) : undefined;
+        // The dead don't talk: a line that was already on its way when they went down is dropped.
+        if ((e.who === 'driver' && suspectOf(w, e).hp <= 0) || (civ && civ.hp <= 0)) break;
         const from = e.who === 'driver' ? suspectOf(w, e).pos : (civ?.pos ?? medic?.pos);
         let spoken: Promise<Spoken | null> | Spoken;
         let voice: Voice;
@@ -760,7 +762,7 @@ export function createPlay(d: PlayDeps) {
       case 'mood':
         // The officer's read of the person: a caption only, so a line being spoken never drops it.
         if (!e.si) caption('YOU', e.text, { seconds: 3.2, ended: null });
-        if (e.why === 'gun') sfx.voice(['fear_gasp', 'fear_nervous_laugh'], undefined, 0.5, 0.3);
+        if (e.why === 'gun') sfx.voice(['fear_gasp', 'fear_nervous_laugh'], undefined, 0.8, 0.3);
         break;
       case 'stab':
         if (e.hit) sfx.thud();
@@ -801,7 +803,7 @@ export function createPlay(d: PlayDeps) {
         }
         if (e.hit?.kind === 'driver') {
           sfx.thud(e.hit.p);
-          sfx.voice(SHOT_VOICES, e.hit.p, 0.6, 0.1);
+          sfx.voice(SHOT_VOICES, e.hit.p, 0.95, 0.1);
         }
         gore.applyEvent(e, bodyOf(e));
         d.views.jolt(e);
@@ -831,7 +833,7 @@ export function createPlay(d: PlayDeps) {
         if (e.at) hitMarks.push({ x: e.at.x, z: e.at.z, age: 0 });
         chest.rattle(1);
         sfx.thud();
-        sfx.voice(['officer_hurt'], undefined, 0.6, 0.1);
+        sfx.voice(['officer_hurt'], undefined, 0.9, 0.1);
         // The hit shake is a comfort setting; the hit itself still shows.
         input.kick(
           (0.05 + Math.random() * 0.07) * d.settings.camFx,
@@ -839,12 +841,12 @@ export function createPlay(d: PlayDeps) {
         );
         break;
       case 'k9':
-        if (e.result === 'alert') sfx.voice(['dog_growl'], undefined, 0.6, 0.2);
-        else if (e.result === 'arrived') sfx.voice(['dog_bark'], undefined, 0.6, 0.3);
+        if (e.result === 'alert') sfx.voice(['dog_growl'], undefined, 0.9, 0.2);
+        else if (e.result === 'arrived') sfx.voice(['dog_bark'], undefined, 0.9, 0.3);
         break;
       case 'shooter':
-        if (e.phase === 'surrender') sfx.voice(['surrender_wail', 'surrender_sob'], undefined, 0.6, 0.1);
-        else if (e.phase === 'flee') sfx.voice(['fear_squeal', 'fear_gasp'], undefined, 0.6, 0.1);
+        if (e.phase === 'surrender') sfx.voice(['surrender_wail', 'surrender_sob'], undefined, 0.9, 0.1);
+        else if (e.phase === 'flee') sfx.voice(['fear_squeal', 'fear_gasp'], undefined, 0.9, 0.1);
         break;
       case 'camOff':
         sfx.camOff();
@@ -852,10 +854,10 @@ export function createPlay(d: PlayDeps) {
       case 'punch':
         // Plan 13: our own hook is drawn from the chest camera; a fist that lands thuds.
         if (e.by === 'officer' && mine(e) && e.phase === 'windup') fistAt = { t: e.t, hand: e.hand };
-        if (e.by !== 'officer' && e.phase === 'windup') sfx.voice(['punch_effort'], undefined, 0.6);
+        if (e.by !== 'officer' && e.phase === 'windup') sfx.voice(['punch_effort'], undefined, 0.9);
         if (e.phase === 'land' && e.hit) {
           sfx.thud(e.by === 'officer' ? driverAt(w, e) : undefined);
-          if (e.by === 'officer') sfx.voice(HIT_VOICES, driverAt(w, e), 0.6, 0.05);
+          if (e.by === 'officer' && suspectOf(w, e).hp > 0) sfx.voice(HIT_VOICES, driverAt(w, e), 0.9, 0.05);
         }
         break;
       case 'hordeSpawn': {
@@ -883,17 +885,18 @@ export function createPlay(d: PlayDeps) {
         if (mine(e)) shoveAt = e.t;
         if (e.hit) {
           sfx.thud(driverAt(w, e));
-          sfx.voice(HIT_VOICES, driverAt(w, e), 0.6, 0.05);
+          if (suspectOf(w, e).hp > 0) sfx.voice(HIT_VOICES, driverAt(w, e), 0.9, 0.05);
         }
         break;
       case 'cuffed':
         sfx.cuff(driverAt(w, e));
-        sfx.voice(
-          cuffTantrum(w) ? ['cuffed_spin_wheee', 'cuffed_tantrum'] : ['cuffed_sigh'],
-          driverAt(w, e),
-          0.6,
-          0.4,
-        );
+        if (suspectOf(w, e).hp > 0)
+          sfx.voice(
+            cuffTantrum(w) ? ['cuffed_spin_wheee', 'cuffed_tantrum'] : ['cuffed_sigh'],
+            driverAt(w, e),
+            0.9,
+            0.4,
+          );
         break;
       case 'reload':
         sfx.reload();
@@ -905,7 +908,8 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'takedown':
         sfx.thud(driverAt(w, e));
-        sfx.voice(e.ok ? ['winded_gasp'] : ['resist_grunt'], driverAt(w, e), 0.6, 0.1);
+        if (suspectOf(w, e).hp > 0)
+          sfx.voice(e.ok ? ['winded_gasp'] : ['resist_grunt'], driverAt(w, e), 0.9, 0.1);
         break;
       case 'tased':
         sfx.tasedScream(driverAt(w, e));
@@ -949,7 +953,9 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'down':
         // A suspect or officer going down: the dying groan, or the wind knocked out of them.
-        sfx.voice(e.dead ? ['dying_groan'] : ['winded_gasp'], e.pos, 0.6, 0.2);
+        // Someone dead is cut off mid-word (their groan below is the last sound they make).
+        if (e.dead && world) cutOff(world, 'voice');
+        sfx.voice(e.dead ? ['dying_groan'] : ['winded_gasp'], e.pos, 0.9, 0.2);
       // falls through to the shared handling below
       case 'fall':
       case 'settled':
