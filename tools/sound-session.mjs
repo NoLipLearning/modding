@@ -82,7 +82,7 @@ if (cmd === 'list') {
   process.exit(0);
 }
 if (cmd !== 'split' || !files.length) {
-  console.log('usage: script | list | split <recording> --part A [--priority 1] [--dry] [--replace] [--block-gap 1.6] [--cue-gap 0.6]');
+  console.log('usage: script | list | split <recording> --part A [--priority 1] [--dry] [--replace] [--skip 17,18] [--block-gap 1.6] [--cue-gap 0.6]');
   process.exit(1);
 }
 
@@ -130,6 +130,10 @@ const isMarker = (b) => b.length && b.at(-1).e - b[0].s < 2.5;
 const dropped = [];
 while (blocks.length > sel.takes.length && blocks.length && isMarker(blocks[0])) dropped.push(blocks.shift());
 while (blocks.length > sel.takes.length && blocks.length && isMarker(blocks.at(-1))) dropped.push(blocks.pop());
+const skip = new Set(String(flag('skip', '')).split(',').filter(Boolean).map(Number));
+const kept = blocks.filter((_, i) => !skip.has(i + 1));
+blocks.length = 0;
+blocks.push(...kept);
 const takes = blocks.map((b) => {
   let k = 1;
   while (k < b.length && b[k].s - b[k - 1].e < cueGap) k++;
