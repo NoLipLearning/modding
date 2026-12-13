@@ -23,6 +23,7 @@ const PropS = z.object({
     'model',
     'block',
     'decor',
+    'prop',
   ]),
   id: z.string().optional(),
   pos: Vec3S,
