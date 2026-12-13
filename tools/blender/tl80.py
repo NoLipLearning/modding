@@ -41,7 +41,7 @@ def mat(name, h, rough=0.7, metal=0.0):
 
 GREEN = mat("tl_green", 0x2f8a45, 0.55)
 DGREEN = mat("tl_dgreen", 0x1d5a2e, 0.6)
-BINGREEN = mat("tl_bin", 0x2d5d4a, 0.7)
+BINGREEN = mat("tl_bin", 0x2a7a3c, 0.7)
 STEEL = mat("tl_steel", 0x9aa3ab, 0.35, 0.7)
 IRON = mat("tl_iron", 0x2b2e33, 0.5, 0.4)
 BLACK = mat("tl_black", 0x16171a, 0.6)
@@ -110,9 +110,9 @@ def wheel(x, y, r=0.55, w=0.42):
     for i in range(8):  # lug nuts
         t = i / 8 * math.tau
         cyl(0.035, 0.07, (x + math.cos(t) * r * 0.42, y + side * (w / 2 + 0.05), r + math.sin(t) * r * 0.42), IRON, 6, rot=(R90, 0, 0))
-    for i in range(14):  # tread lugs
-        t = i / 14 * math.tau
-        box((0.1, w + 0.02, 0.07), (x + math.cos(t) * (r + 0.01), y, r + math.sin(t) * (r + 0.01)), BLACK, 0.01, rot=(0, -t + R90, 0))
+    for i in range(24):  # fine tread ridges
+        t = i / 24 * math.tau
+        box((0.05, w + 0.01, 0.035), (x + math.cos(t) * (r + 0.005), y, r + math.sin(t) * (r + 0.005)), BLACK, 0.0, rot=(0, -t + R90, 0))
 
 
 def reset():
@@ -153,7 +153,7 @@ def truck():
     box((0.54, 1.5, 0.1), (4.02, 0, 0.92), CHROME, 0.02)
     for s in (-1, 1):
         cyl(0.07, 0.3, (4.2, s * 0.8, 0.6), YELLOW, 8, rot=(0, R90, 0))  # tow hooks
-        box((0.9, 0.34, 0.03), (3.0, s * 1.18, 0.62), BLACK, 0.01)  # step boards
+        box((0.7, 0.3, 0.03), (2.7, s * 1.3, 1.0), BLACK, 0.01)  # step boards
     # ---- cab: open sides so the driver shows, rounded, glass
     box((1.9, 2.3, 0.75), (3.0, 0, 1.58), GREEN, 0.12, seg=3)
     box((1.9, 2.32, 0.18), (3.0, 0, 1.2), DGREEN, 0.05, seg=2)
@@ -166,8 +166,8 @@ def truck():
     for s in (-1, 1):
         box((1.6, 0.03, 0.8), (3.0, s * 1.1, 2.5), GLASS, 0)
         box((0.5, 0.14, 0.14), (3.55, s * 1.12, 1.76), CHROME, 0.04)  # door handles
-        box((0.1, 0.55, 0.06), (3.9, s * 1.4, 2.7), CHROME, 0.02)  # mirror arm
-        box((0.12, 0.2, 0.45), (3.95, s * 1.7, 2.55), IRON, 0.04, seg=2)  # mirror
+        box((0.1, 0.95, 0.06), (3.9, s * 1.55, 2.7), CHROME, 0.02)  # mirror arm
+        box((0.12, 0.2, 0.45), (3.95, s * 2.05, 2.55), IRON, 0.04, seg=2)  # mirror
         cyl(0.2, 0.1, (4.2, s * 0.85, 1.42), CHROME, 12, rot=(0, R90, 0))  # headlamp ring
         cyl(0.15, 0.12, (4.23, s * 0.85, 1.42), LAMP_HEAD, 12, rot=(0, R90, 0))  # lens
         cyl(0.09, 0.08, (4.3, s * 0.45, 0.78), YELLOW, 8, rot=(0, R90, 0))  # fog lamp
@@ -234,26 +234,26 @@ def truck():
     for i, c in enumerate((ORANGE, mat("tl_stk2", 0xd04040, 0.6), mat("tl_stk3", 0x40a0d0, 0.6))):
         box((0.04, 0.3, 0.12), (-3.84, 0.5 - i * 0.35, 1.2), c, 0.01)
     # ---- TL80 lettering: across the tail, and on both hopper sides
-    GL = {"T": ["111", "010", "010", "010", "010", "010", "010"], "L": ["100"] * 6 + ["111"],
-          "8": ["111", "101", "101", "111", "101", "101", "111"], "0": ["111", "101", "101", "101", "101", "101", "111"]}
+    GL = {"T": ["1111"] + ["0110"] * 6, "L": ["1000"] * 6 + ["1111"],
+          "8": ["0110", "1001", "1001", "0110", "1001", "1001", "0110"],
+          "0": ["0110", "1001", "1001", "1001", "1001", "1001", "0110"]}
 
     def word(txt, cell, place):
-        total = len(txt) * 3 + (len(txt) - 1)
+        total = len(txt) * 5 - 1
         for li, ch in enumerate(txt):
             for r, row in enumerate(GL[ch]):
                 for c, v in enumerate(row):
                     if v == "1":
-                        u = (li * 4 + c - (total - 1) / 2) * cell
+                        u = (li * 5 + c - (total - 1) / 2) * cell
                         place(u, (3 - r) * cell, cell)
 
-    word("TL80", 0.11, lambda u, v, c: box((0.06, c * 0.95, c * 0.95), (-3.84, -u, 2.5 + v), WHITE, 0.005))
-    word("TL80", 0.16, lambda u, v, c: box((c * 0.95, 0.06, c * 0.95), (-2.0 + u, -1.22, 2.5 + v), WHITE, 0.005))
-    word("TL80", 0.16, lambda u, v, c: box((c * 0.95, 0.06, c * 0.95), (-2.0 - u, 1.22, 2.5 + v), WHITE, 0.005))
+    word("TL80", 0.095, lambda u, v, c: box((0.06, c * 0.95, c * 0.95), (-3.84, -u, 2.5 + v), WHITE, 0.005))
+    word("TL80", 0.14, lambda u, v, c: box((c * 0.95, 0.06, c * 0.95), (-2.0 + u, -1.22, 2.5 + v), WHITE, 0.005))
+    word("TL80", 0.14, lambda u, v, c: box((c * 0.95, 0.06, c * 0.95), (-2.0 - u, 1.22, 2.5 + v), WHITE, 0.005))
     # ---- arm hinges and ram barrels
     for s in (-1, 1):
         box((0.7, 0.3, 0.7), (HINGE[0], s * 1.35, HINGE[2]), IRON, 0.06, seg=2)
         cyl(0.18, 0.4, (HINGE[0], s * 1.4, HINGE[2]), CHROME, 12, rot=(R90, 0, 0))
-        cyl(0.12, 1.2, (0.3, s * 1.4, 2.1), STEEL, 10, rot=(0, math.radians(55), 0))
     # ---- wheels and fender flares
     for x in (3.0, -1.9, -3.2):
         for s in (-1, 1):
@@ -264,24 +264,24 @@ def truck():
 
 def arms():
     """Origin = hinge. Rest pose: arms slope forward-down, forks level and low."""
-    ang = math.radians(-35)
-    ln = 4.1
+    ang = math.radians(-29.5)
+    ln = 2.6
     c, sn = math.cos(ang), math.sin(ang)
     for s in (-1, 1):
         y = s * 1.45
         cx, cz = ln / 2 * c, ln / 2 * sn
         box((ln, 0.3, 0.46), (cx, y, cz), YELLOW, 0.06, rot=(0, -ang, 0), seg=2)  # arm tube
-        for i in range(7):  # black hazard chevrons along the arm
-            t = 0.4 + i * 0.5
+        for i in range(4):  # black hazard chevrons along the arm
+            t = 0.4 + i * 0.55
             box((0.18, 0.32, 0.48), (t * c, y, t * sn), BLACK, 0.01, rot=(0, -ang, 0))
         cyl(0.24, 0.34, (0, y, 0), CHROME, 14, rot=(R90, 0, 0))  # hinge pin cap
-        cyl(0.1, 2.0, (1.5 * c, y + s * 0.2, 1.5 * sn + 0.28), CHROME, 10, rot=(0, math.radians(35), 0))  # ram rod
+        cyl(0.07, 1.6, (1.2 * c, y, 1.2 * sn + 0.36), CHROME, 10, rot=(0, math.radians(90) - ang, 0))  # hydraulic ram along the arm
     ex, ez = ln * c, ln * sn
     box((0.34, 3.2, 0.34), (ex, 0, ez), YELLOW, 0.06, seg=2)  # cross bar
     for s in (-1, 1):  # gussets and fork tines
         box((0.2, 0.34, 0.9), (ex + 0.05, s * 1.0, ez + 0.05), YELLOW, 0.04, rot=(0, math.radians(-12), 0))
-        box((1.9, 0.24, 0.16), (ex + 0.95, s * 0.8, ez - 0.17), IRON, 0.03, seg=2)
-        box((0.5, 0.24, 0.12), (ex + 1.95, s * 0.8, ez - 0.17), STEEL, 0.02)  # polished tip
+        box((1.2, 0.24, 0.16), (ex + 0.6, s * 0.8, ez - 0.17), IRON, 0.03, seg=2)
+        box((0.4, 0.24, 0.12), (ex + 1.3, s * 0.8, ez - 0.17), STEEL, 0.02)  # polished tip
         box((0.2, 0.34, 0.7), (ex + 0.12, s * 0.8, ez + 0.02), YELLOW, 0.04)
 
 
@@ -296,8 +296,8 @@ def dumpster():
     for i in (-1, 0, 1):  # vertical ribs on the sides
         box((0.1, 1.86, 0.78), (0.02 + i * 0.38, 0, 0.72), IRON, 0.01)
     # two lid flaps, sloped, one propped half open
-    box((0.7, 1.78, 0.07), (-0.28, 0, 1.36), lid, 0.02, rot=(0, math.radians(8), 0))
-    box((0.7, 1.78, 0.07), (0.34, 0, 1.43), lid, 0.02, rot=(0, math.radians(-26), 0))
+    box((0.62, 1.78, 0.07), (-0.3, 0, 1.325), lid, 0.02)
+    box((0.62, 1.78, 0.07), (0.47, 0, 1.6), lid, 0.02, rot=(0, math.radians(60), 0))
     # fork pockets on the -X face: two square tubes the forks slide into
     for s in (-1, 1):
         box((0.5, 0.26, 0.28), (-0.78, s * 0.55, 0.8), IRON, 0.02)

@@ -26,7 +26,7 @@ scene.add(ground);
 
 const officer: HumanColors = { skin: 0xd9a47c, top: 0x1d2b4f, bottom: 0x1a2440, hair: 0x3a2a1c, vest: true };
 const tl80: HumanColors = {
-  skin: 0xd9a384, top: 0x8a8f94, bottom: 0x5d6368, hair: 0x6b4a2f,
+  skin: 0xd9a384, top: 0x6f7780, bottom: 0x4a5058, hair: 0x7a5a3c,
   outfit: 'uniform', hat: 'peaked', facial: true, build: 'stocky',
 };
 const seeds = close ? [3, 9, 12] : [1, 2, 3, 4, 9, 12];

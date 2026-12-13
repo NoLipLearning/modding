@@ -32,6 +32,7 @@ const cyl = (rt: number, rb: number, h: number, seg = 10) =>
   shared(`c${rt}|${rb}|${h}|${seg}`, () => new THREE.CylinderGeometry(rt, rb, h, seg));
 const dome = (r: number) =>
   shared(`d${r}`, () => new THREE.SphereGeometry(r, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2));
+const sph = (r: number) => shared(`s${r}`, () => new THREE.SphereGeometry(r, 10, 8));
 const mats = new Map<number, THREE.Material>();
 const mat = (hex: number) => {
   let m = mats.get(hex);
@@ -160,14 +161,20 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
       const leather = 0x2a1f18;
       add(box(fx(0.15), 0.05, 0.1), shade(c.top, 0.85), at.spine, 0, 0.6, front - 0.045); // stand collar
       for (const s of [1, -1]) {
-        add(box(0.075, 0.016, 0.1), shade(c.top, 0.7), at.spine, s * fx(0.2), 0.595, 0).rotation.z = s * -0.12; // shoulder boards
+        add(box(0.075, 0.016, 0.1), shade(c.top, 0.7), at.spine, s * fx(0.2), 0.595, 0).rotation.z = s * -0.25; // shoulder boards
         add(box(0.014, 0.4, 0.016), shade(c.top, 0.8), at.spine, s * fx(0.065), 0.32, front + 0.008); // lapel line
         for (let i = 0; i < 4; i++)
           add(cyl(0.012, 0.012, 0.008, 6), brass, at.spine, s * fx(0.06), 0.5 - i * 0.1, front + 0.016).rotation.x =
             Math.PI / 2;
       }
-      add(box(fx(0.38), 0.045, 0.3), leather, at.hips, 0, 0.085, 0); // belt
-      add(box(0.05, 0.04, 0.012), brass, at.hips, 0, 0.085, front + 0.018); // plain buckle
+      add(sph(0.12), c.top, at.spine, 0, 0.04, front - 0.06).scale.set(1.25, 0.7, 0.75); // gut hanging over the belt
+      add(box(fx(0.4), 0.05, 0.32), leather, at.hips, 0, 0.09, 0); // belt
+      add(box(0.09, 0.06, 0.014), brass, at.hips, 0, 0.09, front + 0.05); // big plain buckle
+      add(box(0.05, 0.035, 0.016), leather, at.hips, 0, 0.09, front + 0.058);
+      add(cyl(0.02, 0.02, 0.012, 8), 0xd8d8d0, at.hips, fx(0.17), 0.075, front + 0.01).rotation.x = Math.PI / 2; // key ring
+      for (const s of [1, -1]) add(box(0.016, 0.42, 0.012), leather, at.spine, s * fx(0.11), 0.34, front + 0.012); // suspenders
+      add(box(0.05, 0.07, 0.016), 0xf2f0e8, at.spine, fx(-0.1), 0.43, front + 0.012); // cigarette pack in the pocket
+      add(box(0.05, 0.02, 0.016), 0xc02a2a, at.spine, fx(-0.1), 0.4, front + 0.02);
       for (const k of at.knees) add(box(0.11, 0.2, 0.2), leather, k, 0, -0.38, 0.03); // boots
       break;
     }
@@ -207,26 +214,31 @@ emberMat.emissiveIntensity = 1.6;
 export const TL80_EMBER = emberMat;
 function facialHair(c: SculptColors, neck: THREE.Object3D, add: Add): void {
   const hair = c.hair;
-  const dark = shade(hair, 0.75);
-  // beard: chin wedge, jaw wings, sideburns
-  add(box(0.15, 0.1, 0.075), hair, neck, 0, 0.095, 0.105);
-  add(box(0.11, 0.07, 0.065), dark, neck, 0, 0.045, 0.12);
+  const dark = shade(hair, 0.55); // moustache and brows: darker, so they separate from the beard
+  const grey = 0xb8b2a6; // grey streaks in the beard
+  // beard: a round bush wrapped from ear to ear under the mouth, with a grey streak and a pointed tip
+  add(sph(0.12), hair, neck, 0, 0.085, 0.075).scale.set(1.0, 0.85, 0.95);
+  add(sph(0.05), grey, neck, 0, 0.06, 0.15).scale.set(0.8, 1.3, 0.6);
+  add(sph(0.045), shade(hair, 0.8), neck, 0, 0.025, 0.12).scale.set(1, 1.2, 0.9);
+  for (const s of [1, -1]) add(sph(0.03), grey, neck, s * 0.075, 0.1, 0.12);
+  // moustache: sits on the lip, thick middle, wings sweeping down-out, tips curling back up
+  add(box(0.09, 0.03, 0.035), dark, neck, 0, 0.118, 0.152);
   for (const s of [1, -1]) {
-    add(box(0.025, 0.1, 0.1), hair, neck, s * 0.092, 0.135, 0.06);
-    add(box(0.04, 0.06, 0.07), hair, neck, s * 0.075, 0.085, 0.09);
+    add(box(0.07, 0.024, 0.032), dark, neck, s * 0.07, 0.108, 0.145).rotation.z = s * -0.35;
+    add(sph(0.024), dark, neck, s * 0.112, 0.092, 0.138).scale.set(0.9, 1.1, 0.9);
+    add(box(0.016, 0.04, 0.022), dark, neck, s * 0.127, 0.12, 0.134).rotation.z = s * 0.35;
   }
-  // moustache: fat middle plus two long wings and up-curled tips
-  add(box(0.1, 0.034, 0.04), dark, neck, 0, 0.142, 0.15);
+  // brows: angled, heavy in the middle, over open eye whites
   for (const s of [1, -1]) {
-    add(box(0.09, 0.028, 0.036), dark, neck, s * 0.08, 0.133, 0.142).rotation.z = s * 0.3;
-    add(box(0.026, 0.07, 0.03), dark, neck, s * 0.132, 0.15, 0.13).rotation.z = s * -0.3;
+    add(box(0.055, 0.02, 0.022), dark, neck, s * 0.05, 0.218, 0.14).rotation.z = s * 0.28;
+    add(box(0.03, 0.026, 0.022), dark, neck, s * 0.03, 0.214, 0.141).rotation.z = s * 0.28;
   }
-  // brows
-  for (const s of [1, -1]) add(box(0.05, 0.014, 0.02), dark, neck, s * 0.05, 0.215, 0.14);
-  // cigarette off the corner of the mouth, ember on the end
-  add(box(0.014, 0.014, 0.08), 0xf0f0ec, neck, 0.045, 0.118, 0.19);
-  const tip = new THREE.Mesh(box(0.017, 0.017, 0.014), emberMat);
-  tip.position.set(0.045, 0.118, 0.235);
+  // cigarette from the corner of the mouth, angled out, with a live ember
+  const stick = add(box(0.014, 0.014, 0.095), 0xf0f0ec, neck, 0.062, 0.1, 0.19);
+  stick.rotation.y = -0.45;
+  const tip = new THREE.Mesh(sph(0.011), emberMat);
+  tip.position.set(0.062 + Math.sin(0.45) * 0.0475, 0.1, 0.19 + Math.cos(0.45) * 0.0475);
+  tip.userData.ember = true;
   neck.add(tip);
 }
 
@@ -250,11 +262,10 @@ function hat(kind: Hat, g: THREE.Object3D, color: number, add: Add): void {
       add(cyl(0.16, 0.16, 0.012, 14), 0xf2c500, g, 0, top + 0.004, 0.01);
       break;
     case 'peaked':
-      // Plain grey peaked cap: tall crown, flared top, dark band, leather visor, no badge.
-      add(cyl(0.15, 0.158, 0.09, 16), color, g, 0, top + 0.025, 0).scale.set(1, 1, 1.05);
-      add(cyl(0.18, 0.15, 0.028, 16), color, g, 0, top + 0.085, 0.01).scale.set(1, 1, 1.05);
-      add(cyl(0.16, 0.16, 0.03, 16), 0x2a2e33, g, 0, top - 0.015, 0).scale.set(1, 1, 1.05);
-      add(box(0.2, 0.014, 0.1), 0x2a1f18, g, 0, top - 0.018, 0.19);
+      // Plain grey peaked cap: tapered crown sitting on the head, dark band on the brow line, a tilted leather visor.
+      add(cyl(0.135, 0.158, 0.1, 16), shade(color, 1.1), g, 0, top + 0.03, 0).scale.set(1, 1, 1.05);
+      add(cyl(0.16, 0.16, 0.03, 16), 0x2a2e33, g, 0, top - 0.012, 0).scale.set(1, 1, 1.05);
+      add(box(0.19, 0.014, 0.1), 0x2a1f18, g, 0, top - 0.025, 0.185).rotation.x = 0.3;
       break;
     case 'headlamp':
       add(cyl(0.118, 0.118, 0.025, 12), 0x1c1c20, g, 0, HEAD_Y + 0.07, 0).scale.set(1, 1, 1.05);
