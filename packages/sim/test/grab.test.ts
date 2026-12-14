@@ -62,4 +62,23 @@ describe('gun grab (plan 13)', () => {
     expect(w.grab).toBeUndefined();
     expect(GRAB.tell).toBeGreaterThanOrEqual(0.6);
   });
+
+  test("a dropped player's idle officer is never grabbed, and the dwell clock lives on the world", () => {
+    const w = closeUp(1);
+    // Back before the grab, as if freshly set up near a fighty suspect.
+    const clean = makeWorld({ driverMode: 'fight', seed: 1 });
+    clean.driver.exitAt = 0;
+    runUntil(clean, (x) => x.driver.state === 'standing', 5);
+    clean.driver.beatAt = 1e9;
+    clean.officer.away = true;
+    clean.officer.hp = 10_000;
+    const o = clean.officer;
+    for (let i = 0; i < 30 * 6; i++) {
+      clean.driver.pos = { x: o.pos.x - Math.sin(o.yaw) * 0.9, y: 0, z: o.pos.z - Math.cos(o.yaw) * 0.9 };
+      step(clean, { ...emptyInput(clean), weapon: 1 });
+    }
+    expect(clean.grab).toBeUndefined();
+    expect(w.grabClose).toBeDefined();
+    expect(JSON.parse(JSON.stringify(w)).grabClose).toEqual(w.grabClose);
+  });
 });

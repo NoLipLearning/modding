@@ -278,6 +278,27 @@ describe('co-op server: rooms', () => {
     }
   });
 
+  test('two players with the same name get their own seats, and two drops keep their own officers', () => {
+    const lobby = new Lobby(content, seq());
+    const host = new Player(lobby);
+    host.send({ t: 'host', v: NET_VERSION, name: 'Officer', mission });
+    const b = new Player(lobby);
+    b.send({ t: 'join', v: NET_VERSION, code: host.code, name: 'Officer' });
+    const c = new Player(lobby);
+    c.send({ t: 'join', v: NET_VERSION, code: host.code, name: 'Officer' });
+    const names = host.last('room')!.players.map((p) => p.name);
+    expect(new Set(names).size).toBe(3);
+    host.send({ t: 'start' });
+    for (let k = 0; k < 20; k++) lobby.tickAll();
+    const r = lobby.rooms.get(host.code)!;
+    b.session.close();
+    c.session.close();
+    lobby.tickAll();
+    // Both stay on the call, both idle and safe until someone takes their seat.
+    expect(r.world!.officers[1]!.away).toBe(true);
+    expect(r.world!.officers[2]!.away).toBe(true);
+  });
+
   test('a full call still lets a dropped player back in, but not a stranger', () => {
     const { lobby, players } = room(5);
     players[0]!.send({ t: 'start' });

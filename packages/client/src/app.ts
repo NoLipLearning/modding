@@ -1320,16 +1320,21 @@ export function createApp(screen: HTMLCanvasElement) {
     },
     // The host ended the call early: whoever is still on it goes back to the lobby. A call that
     // finished normally shows its review instead (the play loop gets there first).
-    onEnd: () =>
+    onEnd: () => {
+      const callShift = play.shift;
+      const callWorld = play.world;
       setTimeout(() => {
         if (mode !== 'play' || !play.coop) return;
+        // A new call started in the meantime: this end belongs to the old one.
+        if (play.shift !== callShift || (!callShift && play.world !== callWorld)) return;
         const done = play.shift ? play.shift.ended : !!play.world && isFinished(play.world);
         if (done) return;
         play.stop();
         stopSpeech();
         toMenu();
         panel.status('The host ended the call. Back in the lobby.');
-      }, 400),
+      }, 400);
+    },
     onClose: () => {
       voice.stop();
       panel.status(
@@ -1403,7 +1408,8 @@ export function createApp(screen: HTMLCanvasElement) {
     }
     for (; searchSeen < w.events.length; searchSeen++) {
       const e = w.events[searchSeen]!;
-      if (e.type === 'search') showSearchToast(e.finds ?? []);
+      // Only your own pat-down gets a card (a partner's is theirs).
+      if (e.type === 'search' && (e.oi ?? 0) === (play.coop?.me ?? 0)) showSearchToast(e.finds ?? []);
     }
   }
   function readSecretEvents(w: { events: readonly SimEvent[] }): void {
