@@ -147,6 +147,54 @@ describe('on-view traffic stops', () => {
   });
 });
 
+describe('a call you have not answered is not a traffic stop (playtest Dec 13)', () => {
+  test('lights on behind a car while dispatch is ringing do not drop you into a stop', () => {
+    const s = shift(7);
+    s.nextOnViewAt = 1e9;
+    s.nextCallAt = 0;
+    stepShift(s, idle(s));
+    const offered = s.calls.at(-1)!;
+    expect(offered.state).toBe('offered');
+    const w = s.patrol;
+    const target = w.cars.find((c) => c.ai)!;
+    w.cars = w.cars.filter((c) => !c.ai || c === target);
+    const unit = w.cars.find((c) => !c.ai)!;
+    unit.lights = true;
+    target.speed = 0;
+    // Nobody answers: 20 s, shorter than the 30 s the call stays on offer.
+    for (let i = 0; i < 30 * 20; i++) {
+      unit.pos = carPoint(target, { x: 0, z: -10 });
+      unit.yaw = target.yaw;
+      stepShift(s, idle(s));
+    }
+    expect(s.call).toBeNull();
+    expect(offered.state).toBe('offered');
+    expect(target.ai?.mode).not.toBe('stopped');
+  });
+
+  test('on the way to a call you accepted, cars do not pull over and pull you out of it', () => {
+    const s = shift(7);
+    s.nextOnViewAt = 1e9;
+    s.nextCallAt = 0;
+    stepShift(s, idle(s));
+    stepShift(s, idle(s).map((x) => ({ ...x, answer: true })));
+    expect(s.calls.at(-1)!.state).toBe('enRoute');
+    const w = s.patrol;
+    const target = w.cars.find((c) => c.ai)!;
+    w.cars = w.cars.filter((c) => !c.ai || c === target);
+    const unit = w.cars.find((c) => !c.ai)!;
+    unit.lights = true;
+    target.speed = 0;
+    for (let i = 0; i < 30 * 15; i++) {
+      unit.pos = carPoint(target, { x: 0, z: -10 });
+      unit.yaw = target.yaw;
+      stepShift(s, idle(s));
+    }
+    expect(s.calls.filter((c) => c.kind === 'Traffic stop')).toHaveLength(0);
+    expect(s.calls.at(-1)!.state).toBe('enRoute');
+  });
+});
+
 describe('moving a site', () => {
   test('turning a roadside scene a quarter turn keeps its layout', () => {
     const tpl = hood.sites!.find((x) => x.id === 'main-st-south')!;

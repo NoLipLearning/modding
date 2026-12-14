@@ -368,9 +368,20 @@ export function updateHorde(world: World): void {
   for (const c of world.civilians) {
     if (!c.fighter) continue;
     c.t += DT;
-    if (c.state === 'down' || c.state === 'gone') continue;
-    tickFighter(world, c);
+    if (c.state === 'gone') continue;
+    if (c.state === 'down') lieDown(c);
+    else tickFighter(world, c);
   }
+}
+
+/**
+ * A fighter who was hit goes to the ground and stays there. Nothing else poses a downed fighter
+ * (the bystander code skips fighters and `tickFighter` skips the downed), so without this he froze
+ * on his feet, as if nothing had happened (playtest Dec 13).
+ */
+function lieDown(c: Civilian): void {
+  for (let i = 0; i < POSES.down.length; i++) c.blend[i] = damp(c.blend[i] ?? 0, POSES.down[i] ?? 0, 9, DT);
+  c.pose = c.blend.slice();
 }
 
 function clearBody(world: World, c: Civilian): void {
