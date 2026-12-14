@@ -240,12 +240,14 @@ const G: Record<GestureId, Gesture> = {
         side,
         shape: 'open' as const,
         keys: [
-          [0, x * 2, LOW, -0.4, 0, 0, 0],
-          [0.15, x, -0.05, -0.55, 0.4, 0, 0],
-          [0.35, x, -0.18, -0.55, 0.5, 0, 0],
-          [0.55, x, -0.32, -0.55, 0.6, 0, 0],
-          [0.8, x, -0.48, -0.52, 0.7, 0, 0],
-          [1, x * 2, LOW, -0.4, 0, 0, 0],
+          // Palms flat on him (turned right round, so they face away from us), fingers up and a
+          // little forward, working down the chest, ribs and waist.
+          [0, x * 2, LOW, -0.5, -0.2, Math.PI, 0],
+          [0.15, x * 1.1, -0.38, -0.76, -0.3, Math.PI, 0],
+          [0.35, x, -0.44, -0.8, -0.3, Math.PI, 0],
+          [0.55, x, -0.5, -0.8, -0.3, Math.PI, 0],
+          [0.8, x * 1.1, -0.57, -0.78, -0.35, Math.PI, 0],
+          [1, x * 2, LOW, -0.5, -0.2, Math.PI, 0],
         ] as Key[],
       };
     }),

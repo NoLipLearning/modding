@@ -25,10 +25,26 @@ describe('look and speak: quick lines', () => {
   test('the best line comes first, with up to 3 more that fit the moment', () => {
     const w = standing('comply');
     const lines = quickLines(w);
-    expect(lines[0]).toBe(smartDefault(w));
+    // A calm driver standing by his car: no order is needed, so the next question leads.
+    expect(smartDefault(w)).toBeNull();
+    expect(lines[0]).toBe('ask:why');
     expect(lines.length).toBeGreaterThan(1);
     expect(lines.length).toBeLessThanOrEqual(4);
     expect(new Set(lines).size).toBe(lines.length);
+  });
+
+  test('a calm driver who stepped out when asked is talked to, not told to show his hands', () => {
+    const w = standing('comply');
+    w.proc.lastOrder = 'out';
+    w.driver.temper.kind = 'calm';
+    w.driver.mood.anger = 10;
+    w.driver.mood.panic = 10;
+    w.driver.tell = null;
+    w.driver.phoneOut = false;
+    expect(quickLines(w)[0]).not.toBe('hands');
+    // Something in his hand changes that: hands first.
+    w.driver.phoneOut = true;
+    expect(quickLines(w)[0]).toBe('hands');
   });
 
   test('offers a question not asked yet, and stops offering it once asked', () => {

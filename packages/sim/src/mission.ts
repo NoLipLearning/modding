@@ -106,7 +106,7 @@ export function checkCondition(world: World, c: Condition): boolean {
     if (!p) return false;
     // Any officer on the call counts (a solo call has just the one).
     // Any player on the call counts (a solo call has just the one); the AI backup doesn't.
-    return (world.officers.length ? world.officers.filter((o) => !o.ai) : [world.officer]).some(
+    return (world.officers.length ? world.officers.filter((o) => !o.ai && !o.away) : [world.officer]).some(
       (o) => Math.hypot(o.pos.x - p.x, o.pos.z - p.z) <= c.radius,
     );
   }

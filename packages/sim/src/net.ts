@@ -233,6 +233,10 @@ export const WireInputSchema = z
     k: one,
     tg: z.enum(['beanbag', 'shotgun', 'rifle', 'return']).optional(),
     bd: one,
+    fm: one,
+    crd: one,
+    sv: one,
+    jp: one,
     q: z.number().int().min(0).optional(),
   })
   .strict() as unknown as z.ZodType<WireInput>;
@@ -296,7 +300,7 @@ export const ClientMsgSchema = z.discriminatedUnion('t', [
 ]) as unknown as z.ZodType<ClientMsg>;
 
 /** The fields of an input that are a press, not a hold: they must count once, never twice or never. */
-const PRESSES = ['c', 'f', 'r', 'fl', 'i', 'aid', 'cl', 'pk', 'k', 'ans', 'sr'] as const;
+const PRESSES = ['c', 'f', 'r', 'fl', 'i', 'aid', 'cl', 'pk', 'k', 'ans', 'sr', 'crd', 'jp'] as const;
 
 /**
  * One player's inputs between server ticks. Network jitter makes inputs arrive in bursts and
@@ -351,11 +355,13 @@ function mergePresses(a: WireInput, b: WireInput): WireInput {
   for (const k of PRESSES) if (a[k] && !m[k]) m[k] = 1;
   if (a.cmd && !m.cmd) m.cmd = a.cmd;
   if (a.ak && !m.ak) m.ak = a.ak;
+  if (a.fm && !m.fm) m.fm = 1;
+  if (a.tg && !m.tg) m.tg = a.tg;
   if (a.w !== undefined && m.w === undefined) m.w = a.w;
   return m;
 }
 
-/** The held part of an input: movement, view, aim, sprint and lean. */
+/** The held part of an input: movement, view, aim, sprint, lean, and the bandage and shove keys. */
 function hold(w: WireInput): WireInput {
   const h: WireInput = { y: w.y, p: w.p };
   if (w.mx) h.mx = w.mx;
@@ -363,6 +369,8 @@ function hold(w: WireInput): WireInput {
   if (w.s) h.s = 1;
   if (w.a) h.a = 1;
   if (w.ln) h.ln = w.ln;
+  if (w.bd) h.bd = 1;
+  if (w.sv) h.sv = 1;
   return h;
 }
 

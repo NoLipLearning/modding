@@ -102,6 +102,7 @@ export {
   WEAPON_POWER,
   type RagdollKind,
   type WeaponKind,
+  cuffTantrum,
 } from './ragdoll/control';
 export { driverSkeletonFromFrame } from './raycast';
 export { snapshot, restore, type Snapshot } from './snapshot';

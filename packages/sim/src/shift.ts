@@ -340,9 +340,17 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   stepAll(shift.patrol, inputs);
   const alive = shift.patrol.officers.filter((o) => o.alive);
   if (!alive.length) return endShift(shift, 'Officer down.');
+  // A call that is ringing or being answered is the job: a car that pulls over for the lights is not
+  // a second one (playtest Dec 13: a stop took over a call that was never accepted).
+  const busy = !!pendingCall(shift);
+  shift.patrol.noPullover = busy;
   const stopped = pulledOver(shift.patrol);
   const run = !!shift.opts.pursuitRun;
-  if (stopped && !chaseOn(shift) && !run) return startOnView(shift, stopped.id);
+  if (stopped && busy) {
+    // It had already pulled over as the call came in: let it carry on.
+    stopped.ai!.mode = 'drive';
+    stopped.ai!.behindT = 0;
+  } else if (stopped && !chaseOn(shift) && !run) return startOnView(shift, stopped.id);
   if (!run) updateSpeeder(shift);
   if (run && shift.wrapAt !== undefined && shift.t >= shift.wrapAt) return endShift(shift, 'Chase over.');
   updateSights(shift, (who, text, name) => say(shift, who, text, name));

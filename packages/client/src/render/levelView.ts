@@ -10,7 +10,7 @@ import { startSoundZones } from '../audio/soundZones';
 import { signFaces, signTexture, stripeTexture } from './signKit';
 import { STYLE_LIGHT, toonUnique, type NightLook } from './style';
 import { TOWN_ENVS, type Level, type LevelEnv } from '@ci/shared';
-import { loadCityModel } from './assets';
+import { loadCityModel, loadStreetProp } from './assets';
 import { buildCar, type CarParams, type CarView } from './car';
 import { buildInterior } from './interiorView';
 import { buildWorldDetail } from './worldDetail';
@@ -289,6 +289,18 @@ export function buildLevelView(
         // City-kit glTF; loads in the background and is simply absent if the packs aren't imported.
         const name = String(prm.model);
         void loadCityModel(name, maxAniso).then((m) => {
+          if (!m || disposed) return;
+          m.position.set(x, y, z);
+          m.rotation.y = p.rotY ?? 0;
+          if (p.scale) m.scale.multiplyScalar(p.scale);
+          root.add(m);
+        });
+        break;
+      }
+      case 'prop': {
+        // One of our Blender street props (bench, bus stop, traffic light...): `params.model` names it.
+        const name = String(prm.model);
+        void loadStreetProp(name, maxAniso).then((m) => {
           if (!m || disposed) return;
           m.position.set(x, y, z);
           m.rotation.y = p.rotY ?? 0;

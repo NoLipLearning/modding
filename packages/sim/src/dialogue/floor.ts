@@ -187,6 +187,16 @@ const whoOf = (e: SpokenEvent): string =>
       ? `${e.who}:${e.civ ?? ''}:${e.si ?? 0}`
       : `officer:${e.oi ?? 0}`;
 
+/** The dead don't talk: a line from someone with no health left is never said (tased or down but alive is fine). */
+function speakerDead(world: World, e: SpokenEvent): boolean {
+  if (e.type !== 'speak') return false;
+  if (e.who === 'driver') return ((e.si ? world.extras[e.si - 1] : world.driver)?.hp ?? 1) <= 0;
+  if (e.who === 'civilian') return (world.civilians.find((c) => c.id === e.civ)?.hp ?? 1) <= 0;
+  // A medic line needs a medic still on their feet.
+  if (e.who === 'medic' && world.ems) return !world.ems.medics.some((m) => !m.gone && !m.down);
+  return false;
+}
+
 function start(world: World, e: SpokenEvent, lane: Lane, asked: number): void {
   const f = world.floor;
   e.t = world.t;
@@ -267,6 +277,10 @@ export function say(world: World, line: Line, opts: SayOpts = {}): boolean {
   // The suspect and officer the code is acting as, the way their wrappers tag events made now.
   if (world.si > 0 && e.type === 'speak' && e.who === 'driver') e.si = world.si;
   if (world.oiTag > 0) e.oi = world.oiTag;
+  if (speakerDead(world, e)) {
+    f.dropped++;
+    return false;
+  }
   const lane = laneOf(e);
   const how = opts.how ?? 'wait';
   if (how === 'cut') {
@@ -329,6 +343,21 @@ export function say(world: World, line: Line, opts: SayOpts = {}): boolean {
 /** Once a tick: lines whose turn has come are said, and remarks that waited too long are let go. */
 export function updateFloor(world: World): void {
   const f = world.floor;
+  // Someone who has just died is cut off mid-word, and what they had lined up is let go.
+  const n = f.now.talk;
+  if (n && n.until > world.t) {
+    const [kind, civ, si] = n.who.split(':');
+    const dead =
+      kind === 'driver'
+        ? ((Number(si) ? world.extras[Number(si) - 1] : world.driver)?.hp ?? 1) <= 0
+        : kind === 'civilian'
+          ? (world.civilians.find((c) => c.id === civ)?.hp ?? 1) <= 0
+          : false;
+    if (dead) cut(world, 'talk');
+  }
+  const before = f.waiting.length;
+  f.waiting = f.waiting.filter((w) => !speakerDead(world, w.e));
+  f.dropped += before - f.waiting.length;
   for (const lane of ['talk', 'radio'] as const) {
     if (f.now[lane] && f.now[lane].until <= world.t) f.now[lane] = null;
     for (;;) {

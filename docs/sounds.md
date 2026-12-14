@@ -41,3 +41,22 @@ around -3 dB, m4a/mp3, under about 300 KB each and about 8 MB in total.
 | siren | Police siren wail (loop) |
 | static | Radio static hiss (loop, short) |
 | menuMusic | Title screen music (loop). Made by `python3 tools/make-menu-music.py`; it plays only on the menu screens, outside the bodycam mic sound |
+
+## The big noise session (screams, grunts, crowds, props)
+
+Eric and friends record one long session and the splitter files every take. Cue list and notes: `tools/sound-session/cues.mjs`
+(89 cues, 261 takes). Read-aloud script: `npm run noise:script -- --out <dir>` (add `--priority 1` for the must-have half).
+Cut a recording: `npm run noise:split -- part-a.wav --part A` (needs ffmpeg). Each take is named by cue, e.g. `taser_scream_short_2.m4a`,
+mono, high-passed at 80 Hz, peaked at -3 dB, and lands in `public/sfx/` with `index.json` rebuilt. Originals go to `sound-session-out/raw/` (not committed).
+The files are Eric's and his friends' own voices, so they need no outside licence.
+
+Recordings made so far (Dec 13): Part A (11 sounds) and Part B's 18 sounds from the short list (cues 18-46), 2 takes each, 80 clips. The later ones in Part B were found by word timestamps plus loudness and the cadence of the spoken slate, so a take can be off by a breath; replace any that sounds wrong by re-running `cut.py` with a corrected plan.
+`tools/sound-session/slates.py` finds the spoken slates (local Whisper, `pip install faster-whisper`, nothing is uploaded) and
+`tools/sound-session/cut.py` cuts, denoises (high-pass + afftdn tuned to the recording's own noise floor), scores (signal-to-noise, clipping, length), keeps the best 2 takes per sound
+and normalizes to -3 dB peak. Part A all matched by order; for Part B the plan was written by hand from the slate listing.
+
+Wired in the game (`sfx.voice(names)` in `audio/sfx.ts`, silent when no recording exists; hooks in `play.ts`): suspect shot = `shot_gasp`/`shot_cry`/`pain_*`;
+punch or shove lands = `hit_grunt_*`/`hit_yelp_sharp`/`punch_taken`; a suspect's punch swing = `punch_effort`; takedown = `winded_gasp` (or `resist_grunt` when it fails);
+someone goes down = `dying_groan`/`winded_gasp`; you get hit = `officer_hurt`; cuffs = `cuffed_sigh` (the 1-in-20 spin = `cuffed_spin_wheee`/`cuffed_tantrum`); tased = `taser_scream_*`/`taser_mama` plus `taser_stutter`
+(instead of the synthesized scream); shooter surrenders = `surrender_*`, flees = `fear_squeal`/`fear_gasp`; a suspect sees the gun (mood 'gun') = `fear_gasp`/`fear_nervous_laugh`; K9 arrives = `dog_bark`, alerts = `dog_growl`.
+Still unwired (no game event to hang them on yet): `partner_shot_me` (friendly fire), `dog_bitten_scream` (K9 bite).

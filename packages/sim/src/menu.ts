@@ -14,7 +14,17 @@ import {
 import { pointAt } from './points';
 import { canSearch, COMMANDS } from './commands';
 import { canCuff } from './interactions';
-import { canEndStop, canRunByLaptop, canRunByRadio, canSobriety, hasLicense, isStop } from './stop';
+import {
+  canEndStop,
+  licenseRan,
+  recordOf,
+  WANTED,
+  canRunByLaptop,
+  canRunByRadio,
+  canSobriety,
+  hasLicense,
+  isStop,
+} from './stop';
 import type { Civilian, Driver, DriverState, World } from './types';
 import { commandTarget } from './civilians/target';
 import { asSuspect, targetSuspect } from './suspects';
@@ -224,6 +234,21 @@ function atSeatedWindow(w: World): boolean {
   return !!w.incident.roles.driver.staysInCar && !!door && dist2d(w.officer.pos, door) < 2.6;
 }
 
+/**
+ * Whether the person in front of the officer shows a reason to want their hands seen: something in
+ * a hand, a tell, getting out uninvited, looking worked up or hostile, or a record that says wanted.
+ * Only what the officer can see or knows, never the hidden intent.
+ */
+export function threatShown(w: World): boolean {
+  const d = w.driver;
+  if (d.gunOut || d.knifeOut || d.phoneOut || d.tell) return true;
+  if (d.state === 'exiting' && w.proc.lastOrder !== 'out') return true;
+  if (d.temper.kind === 'hostile' || d.mood.anger > 55 || d.mood.panic > 60) return true;
+  // Off a traffic stop (a robbery, a shoplifter) the person is a suspect from the start.
+  if (!isStop(w)) return true;
+  return licenseRan(w) && WANTED.includes(recordOf(w));
+}
+
 /** The best single order for the moment: what a tap of Q gives. */
 function smartDefaultNow(w: World): CommandId | null {
   const t = commandTarget(w);
@@ -239,11 +264,14 @@ function smartDefaultNow(w: World): CommandId | null {
       return 'out';
     case 'armed':
       return 'drop';
-    case 'exiting':
-    case 'standing':
     case 'reaching':
     case 'holding':
       return 'hands';
+    case 'exiting':
+    case 'standing':
+      // "Show me your hands" is for when something looks wrong. A calm driver who stepped out
+      // because you asked gets talked to; the talk line (why, license...) comes first instead.
+      return threatShown(w) ? 'hands' : null;
     case 'hands_up':
       return 'ground';
     case 'kneeling':

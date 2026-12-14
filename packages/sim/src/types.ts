@@ -682,6 +682,8 @@ export type Walker = {
 };
 
 export type World = {
+  /** The shift is answering (or being offered) a call: ambient cars ignore lights and don't pull over. */
+  noPullover?: boolean;
   /** Plan 13: the horde arena's waves and counts, on a horde run only. */
   horde?: HordeState;
   t: number;
@@ -757,6 +759,8 @@ export type World = {
   /** Plan 13 step 9: a grab for the officer's gun in progress, and whether one already happened. */
   grab?: GrabState;
   grabDone?: boolean;
+  /** Seconds each officer has stood too close to a fighty suspect (grab.ts). Kept on the world so a join or resync restores it. */
+  grabClose?: number[];
   proc: Procedure;
   doors: DoorState[];
   civilians: Civilian[];

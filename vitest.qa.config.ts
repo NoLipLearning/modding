@@ -1,0 +1,42 @@
+import { defineConfig } from 'vitest/config';
+
+/**
+ * `npm run qa`: the quick check every pull request runs before it merges. Sim only, no browser,
+ * about two minutes on four cores. Our own checks live in packages/sim/qa; the rest are the
+ * fastest existing tests for the things a friend notices first (stops, tasers, cuffs, K9, silence
+ * of the dead, voice lines overlapping, state between calls, co-op sync).
+ */
+export default defineConfig({
+  test: {
+    environment: 'node',
+    setupFiles: ['./vitest.setup.ts'],
+    testTimeout: 60000,
+    include: [
+      'packages/sim/qa/**/*.qa.test.ts',
+      // Traffic and patrol.
+      'packages/sim/test/laneSide.test.ts',
+      'packages/sim/test/traffic.test.ts',
+      'packages/sim/test/shift.test.ts',
+      // Traffic stops, end to end.
+      'packages/sim/test/stop.test.ts',
+      'packages/sim/test/staysInCar.test.ts',
+      // Horde.
+      'packages/sim/test/horde.test.ts',
+      'packages/sim/test/hordeFall.test.ts',
+      'packages/sim/test/hordeCoop.test.ts',
+      // Shooting, death, ragdoll, taser, cuffing, K9.
+      'packages/sim/test/combat.test.ts',
+      'packages/sim/test/ragdoll-world.test.ts',
+      'packages/sim/test/struggle.test.ts',
+      'packages/sim/test/friendlyFire.test.ts',
+      // The dead stay silent, and voice lines do not talk over each other.
+      'packages/sim/test/floor.test.ts',
+      'packages/sim/test/interrupt.test.ts',
+      'packages/client/test/speechQueue.test.ts',
+      // Co-op stays in sync.
+      'packages/sim/test/netcode.test.ts',
+      'packages/sim/test/shiftNet.test.ts',
+      'packages/sim/test/coop.test.ts',
+    ],
+  },
+});

@@ -86,6 +86,12 @@ export class Room {
 
   add(p: Peer): boolean {
     if (this.players.length >= MAX_OFFICERS) return false;
+    // Seats are kept by name, so two players here never share one ("Officer" is the default name).
+    if (this.players.some((x) => x.name === p.name)) {
+      let n = 2;
+      while (this.players.some((x) => x.name === `${p.name} ${n}`)) n++;
+      p.name = `${p.name} ${n}`;
+    }
     // Someone who dropped out comes back to their own officer, even when every seat is taken.
     const old = this.playing ? this.vacant.get(p.name) : undefined;
     if (old === undefined && this.playing && this.seats >= MAX_OFFICERS) return false;
@@ -100,6 +106,11 @@ export class Room {
     return true;
   }
 
+  /** Holds a dropped player's officer under their name (a second drop with the same name keeps its own seat). */
+  private park(name: string, oi: number): void {
+    this.vacant.set(this.vacant.has(name) && this.vacant.get(name) !== oi ? `${name}#${oi}` : name, oi);
+  }
+
   remove(p: Peer): void {
     const i = this.players.indexOf(p);
     if (i < 0) return;
@@ -108,13 +119,13 @@ export class Room {
     // Their officer stops where they are, stands still and cannot be hurt until they come back.
     if (this.world && this.playing && p.oi >= 0) {
       this.queues[p.oi] = idleQueue(this.world, p.oi);
-      this.vacant.set(p.name, p.oi);
+      this.park(p.name, p.oi);
       this.left.push(p.oi);
     }
     // Gone again before they were seated: the seat stays theirs.
     const back = this.returning.find((r) => r.p === p);
     if (back) {
-      this.vacant.set(p.name, back.oi);
+      this.park(p.name, back.oi);
       this.returning = this.returning.filter((r) => r !== back);
     }
     p.room = null;

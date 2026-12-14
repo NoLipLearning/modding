@@ -55,7 +55,7 @@ describe('line lengths', () => {
     expect(lineSeconds('Police! Show me your hands!', 'officer')).toBeLessThan(4);
     const made = 'a line nobody has ever recorded for this game at all';
     expect(lineSeconds(made, 'driver')).toBeCloseTo(11 / 2.7 + 0.35, 1);
-    expect(lineSeconds('Hm.', 'driver')).toBe(0.9);
+    expect(lineSeconds('Zzq.', 'driver')).toBe(0.9); // a short line nobody recorded gets the 0.9 s floor
   });
 
   test('every spoken event says how long it lasts', () => {
@@ -82,6 +82,21 @@ describe('who has the floor', () => {
     expect(a!.t).toBeLessThan(q!.t + q!.dur! + hi + LIE_BEAT[1] + 0.1);
     // The answer was ready the moment he was asked; it waited for its turn.
     expect(a!.wait).toBeGreaterThan(1);
+  });
+
+  test('the dead say nothing: a line waiting or coming from a dead suspect is dropped', () => {
+    const w = talking();
+    heard(w);
+    driverSay(w, 'Can I go now?');
+    driverSay(w, 'Seriously, officer?');
+    w.driver.hp = 0;
+    const from = w.events.length;
+    run(w, 10);
+    driverSay(w, 'Hello?');
+    run(w, 10);
+    expect(
+      lines(w).filter((e) => w.events.indexOf(e) >= from && e.type === 'speak' && e.who === 'driver'),
+    ).toEqual([]);
   });
 
   test('two people at the scene never talk at once, whatever is thrown at them', () => {

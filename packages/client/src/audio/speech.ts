@@ -295,3 +295,8 @@ export function stopSpeech(): void {
     /* ignore */
   }
 }
+
+/** True while someone at the scene is in the middle of a spoken line (the game-timed ones). */
+export function sceneIsTalking(): boolean {
+  return onCue.voice !== null;
+}

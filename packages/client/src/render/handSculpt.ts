@@ -26,6 +26,8 @@ export type HandShape = {
   thumb: readonly [Vec, Vec, Vec];
   /** A wristwatch on the back of the wrist. */
   watch?: boolean;
+  /** Fingers stay apart (a pointing hand) instead of melting into one mitten. */
+  apart?: boolean;
 };
 
 const GLOVE = 0;
@@ -52,7 +54,12 @@ const BONES: readonly Vec[] = [
   [0.04, 0.026, 0.021],
   [0.031, 0.02, 0.019],
 ];
-const THICK: readonly number[] = [0.0096, 0.0098, 0.0093, 0.0084];
+/**
+ * Chunky like the people in the world (big goofy mitts): fingers and thumb this much thicker than
+ * a real hand's, the palm fatter. They merge a little, reading as a cartoon fist on a grip.
+ */
+const CHUNK = 1.75;
+const THICK: readonly number[] = [0.0096, 0.0098, 0.0093, 0.0084].map((t) => t * CHUNK);
 const THUMB_ROOT: Vec = [0.031, 0.02, 0.008];
 const THUMB_BONES: Vec = [0.04, 0.031, 0.027];
 
@@ -86,7 +93,7 @@ export function bonesOf(shape: HandShape): Bone[] {
     }
   }
   let p: Vec = THUMB_ROOT;
-  const tr = [0.0135, 0.0112, 0.0098, 0.0086];
+  const tr = [0.0135, 0.0112, 0.0098, 0.0086].map((t) => t * CHUNK);
   for (let j = 0; j < 3; j++) {
     const d = shape.thumb[j]!;
     const l = Math.hypot(d[0], d[1], d[2]) || 1;
@@ -114,8 +121,8 @@ export function sculptHand(shape: HandShape, left: boolean, cell = 0.0042): Hand
   let x1 = 0.045;
   let y0 = -0.066;
   let y1 = 0.1;
-  let z0 = -0.034;
-  let z1 = 0.03;
+  let z0 = -0.042;
+  let z1 = 0.038;
   for (const b of bones)
     for (const [p, r] of [
       [b.a, b.ra],
@@ -141,9 +148,9 @@ export function sculptHand(shape: HandShape, left: boolean, cell = 0.0042): Hand
         const y = g.oy + j * cell;
         const z = g.oz + k * cell;
         // Palm, the pad at the base of the thumb, and the wrist (a little flattened).
-        let d = rbox(x, y, z, 0, 0.049, 0, 0.039, 0.048, 0.0125, 0.012);
+        let d = rbox(x, y, z, 0, 0.049, 0, 0.042, 0.048, 0.019, 0.016);
         d = smin(d, ell(x, y, z, 0.022, 0.03, 0.009, 0.02, 0.03, 0.013), 0.012);
-        d = smin(d, cone(x, y, z * 1.2, 0, -0.036, 0, 0, 0.012, 0, 0.027, 0.03) / 1.2, 0.012);
+        d = smin(d, cone(x, y, z * 1.1, 0, -0.036, 0, 0, 0.012, 0, 0.034, 0.036) / 1.1, 0.012);
         let slot = GLOVE;
         if (z < -0.005 && y > 0.064 && y < 0.1 && Math.abs(x) < 0.037) slot = GUARD;
         else if (y > -0.024 && y < -0.01) slot = GUARD;
@@ -159,10 +166,9 @@ export function sculptHand(shape: HandShape, left: boolean, cell = 0.0042): Hand
         let fs = SKIN;
         for (const b of bones) {
           const v = cone(x, y, z, b.a[0], b.a[1], b.a[2], b.b[0], b.b[1], b.b[2], b.ra, b.rb);
-          if (v < fd) {
-            fd = v;
-            fs = b.slot;
-          }
+          if (v < fd) fs = b.slot;
+          // A soft union, so the fingers melt into one mitten like the people's hands.
+          fd = fd >= 1 ? v : shape.apart ? Math.min(fd, v) : smin(fd, v, 0.012);
         }
         if (fd < d) slot = fs;
         g.d[n] = smin(d, fd, 0.005);
@@ -282,6 +288,7 @@ export const HAND_SHAPES = {
       [-0.9, 0.2, 0.4],
     ],
     watch: true,
+    apart: true,
   },
   /** A clenched fist for the big hook (plan 13): fingers rolled tight, thumb wrapped over them. */
   fist: {
