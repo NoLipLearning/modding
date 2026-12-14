@@ -177,7 +177,10 @@ describe('a call you have not answered is not a traffic stop (playtest Dec 13)',
     s.nextOnViewAt = 1e9;
     s.nextCallAt = 0;
     stepShift(s, idle(s));
-    stepShift(s, idle(s).map((x) => ({ ...x, answer: true })));
+    stepShift(
+      s,
+      idle(s).map((x) => ({ ...x, answer: true })),
+    );
     expect(s.calls.at(-1)!.state).toBe('enRoute');
     const w = s.patrol;
     const target = w.cars.find((c) => c.ai)!;

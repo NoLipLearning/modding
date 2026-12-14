@@ -76,8 +76,17 @@ Once, before you open a pull request:
 ```bash
 npm run lint
 npm run typecheck
+npm run qa           # the quick QA check: about 1 minute, EVERY pull request must pass it before merging
 npm test             # every unit test: about 8 minutes in the cloud, so run it once, not per edit
 ```
+
+**`npm run qa` is mandatory (Eric, Dec 14).** It plays the first minutes of every call type with the chaos
+bot, a patrol shift (calls only start when answered, traffic keeps right), a horde round (people who are
+shot fall), traffic stops, tasers, cuffs, K9, the dead staying silent, voice lines not overlapping, state
+between calls and a co-op sync check. It is sim-only (no browser) and takes about a minute on four cores.
+Paste its result in the PR. When you fix a bug or add a feature that a friend would notice, add a check
+to `packages/sim/qa/` (or to `vitest.qa.config.ts` if a test already exists) so it can never come back.
+Known faults it skips are listed, with a reason, in `packages/sim/qa/sweep.ts`; fix and delete them.
 
 Browser tests: there are 77 files and they crawl in the cloud. Run the short set (`npm run test:smoke`,
 5 files) only when your change touches what the player sees. The full set (`npm run test:e2e`), the
