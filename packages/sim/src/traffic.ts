@@ -15,6 +15,10 @@ const SPEEDING = 16;
 const CORNER = 5;
 /** A route corner counts as reached this close (m). */
 const REACH = 3;
+/** A route leg shorter than this (m) is a tight bend: slow down and look less far ahead. */
+const TIGHT_LEG = 8;
+/** Speed round a tight bend (m/s). */
+const BEND = 2.5;
 /** How far down the lane the driver looks (m), plus a bit more at speed. */
 const LOOKAHEAD = 6;
 /** How long lights must be on right behind a car before it pulls over (s). */
@@ -93,7 +97,7 @@ function followLane(
   car: Vehicle,
   pts: readonly { x: number; z: number }[],
   ai: NonNullable<Vehicle['ai']>,
-): { target: { x: number; z: number }; turnIn: number } {
+): { target: { x: number; z: number }; turnIn: number; tight: boolean } {
   const n = pts.length;
   for (let guard = 0; guard < n; guard++) {
     const a = pts[(ai.next - 1 + n) % n]!;
@@ -101,11 +105,16 @@ function followLane(
     const len = Math.hypot(b.x - a.x, b.z - a.z) || 1;
     const t = ((car.pos.x - a.x) * (b.x - a.x) + (car.pos.z - a.z) * (b.z - a.z)) / (len * len);
     if (t < 1 && Math.hypot(b.x - car.pos.x, b.z - car.pos.z) > REACH) {
-      const along = Math.max(0, t) * len + LOOKAHEAD + Math.abs(car.speed) * 0.4;
+      // A short leg is a tight bend (the cul-de-sac turnaround): look less far ahead so the car
+      // follows the bend instead of cutting across it and ending up in a yard.
+      const tight = len < TIGHT_LEG;
+      const look = tight ? Math.min(LOOKAHEAD, len * 0.7) : LOOKAHEAD + Math.abs(car.speed) * 0.4;
+      const along = Math.max(0, t) * len + look;
       if (along <= len)
         return {
           target: { x: a.x + ((b.x - a.x) * along) / len, z: a.z + ((b.z - a.z) * along) / len },
           turnIn: len - t * len,
+          tight,
         };
       // Past the corner: aim down the next leg.
       const c = pts[(ai.next + 1) % n]!;
@@ -114,11 +123,12 @@ function followLane(
       return {
         target: { x: b.x + ((c.x - b.x) * extra) / len2, z: b.z + ((c.z - b.z) * extra) / len2 },
         turnIn: len - t * len,
+        tight,
       };
     }
     ai.next = (ai.next + 1) % n;
   }
-  return { target: pts[ai.next]!, turnIn: Infinity };
+  return { target: pts[ai.next]!, turnIn: Infinity, tight: false };
 }
 
 /** Sets this tick's pedals and wheel for every ambient car (the car physics then moves them). */
@@ -135,6 +145,7 @@ export function updateTraffic(world: World): void {
       const lane = followLane(car, pts, ai);
       target = lane.target;
       if (lane.turnIn < 16) cruise = Math.min(cruise, CORNER);
+      if (lane.tight) cruise = Math.min(cruise, BEND);
       // A chase is coming: pull in to the kerb and wait, unless it is in the way and has to get clear first.
       const chase = pursuitYield(world, car);
       if (chase && chase !== 'clear') {
@@ -145,7 +156,8 @@ export function updateTraffic(world: World): void {
       // (The cars in a pursuit are not stopping anybody.)
       const cop = world.cars.find((c) => c.police && c.lights && c !== car && c.rail === undefined);
       const rel = cop ? relative(car, cop.pos) : null;
-      if (rel && rel.ahead < -3 && rel.ahead > -30 && Math.abs(rel.side) < 4) ai.behindT += DT;
+      if (rel && !world.noPullover && rel.ahead < -3 && rel.ahead > -30 && Math.abs(rel.side) < 4)
+        ai.behindT += DT;
       else ai.behindT = Math.max(0, ai.behindT - DT);
       // On flat tyres it limps to the kerb (see `spikes.ts`); that is not a traffic stop.
       if (car.flats) {
