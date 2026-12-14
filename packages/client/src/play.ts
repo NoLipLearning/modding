@@ -259,6 +259,9 @@ export function createPlay(d: PlayDeps) {
         : {}),
     }));
     world = w;
+    fistAt = null;
+    shoveAt = -1;
+    watching = -1;
     micStore.newCall();
     // A new call plays from its first event; a patrol world we haven't drawn yet (a resync) from now.
     seen = seenIn.get(w) ?? (w === shift.patrol ? w.events.length : 0);
@@ -730,7 +733,10 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'speak': {
         const civ = e.who === 'civilian' ? w.civilians.find((c) => c.id === e.civ) : undefined;
-        const medic = e.who === 'medic' ? w.ems?.medics.find((m) => !m.gone) : undefined;
+        const medic =
+          e.who === 'medic'
+            ? (w.ems?.medics.find((m) => !m.gone && !m.down) ?? w.ems?.medics.find((m) => !m.gone))
+            : undefined;
         // The dead don't talk: a line that was already on its way when they went down is dropped.
         if ((e.who === 'driver' && suspectOf(w, e).hp <= 0) || (civ && civ.hp <= 0)) break;
         const from = e.who === 'driver' ? suspectOf(w, e).pos : (civ?.pos ?? medic?.pos);
@@ -1095,7 +1101,11 @@ export function createPlay(d: PlayDeps) {
       shift = null;
       d.views.setTeammates(coop ? coop.names : [], coop ? coop.me : -1);
       dress(w);
-      seen = 0;
+      // Joining or coming back to a call already under way: its past is not replayed (every old shot and line at once).
+      seen = coop && w.t > 2 ? w.events.length : 0;
+      fistAt = null;
+      shoveAt = -1;
+      watching = -1;
       captions = [];
       spokenLog.length = 0;
       micStore.newCall();

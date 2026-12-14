@@ -192,6 +192,8 @@ function speakerDead(world: World, e: SpokenEvent): boolean {
   if (e.type !== 'speak') return false;
   if (e.who === 'driver') return ((e.si ? world.extras[e.si - 1] : world.driver)?.hp ?? 1) <= 0;
   if (e.who === 'civilian') return (world.civilians.find((c) => c.id === e.civ)?.hp ?? 1) <= 0;
+  // A medic line needs a medic still on their feet.
+  if (e.who === 'medic' && world.ems) return !world.ems.medics.some((m) => !m.gone && !m.down);
   return false;
 }
 

@@ -33,9 +33,6 @@ export type GrabState = {
 
 const FIGHTY = ['standing', 'holding'];
 
-/** Seconds the officer has stood too close, per officer. */
-const closeFor = new WeakMap<World, number[]>();
-
 /**
  * Before the officer acts: may start a grab, runs the tell and the tug. Returns the input the
  * officer still gets (during a tug: no moving, no shooting, no use key for anything else).
@@ -45,7 +42,7 @@ export function updateGrab(world: World, oi: number, input: PlayerInput): Player
   const d = world.driver;
   const g = world.grab;
   if (g && g.oi === oi) return tick(world, g, input);
-  if (g || world.grabDone || world.horde || !o.alive) return input;
+  if (g || world.grabDone || world.horde || !o.alive || o.away || o.down) return input;
   const tool = o.weapon === 1 || o.weapon === 2 ? o.weapon : 0;
   const fighty =
     FIGHTY.includes(d.state) &&
@@ -55,8 +52,7 @@ export function updateGrab(world: World, oi: number, input: PlayerInput): Player
     (d.intent === 'fight' || d.mood.anger >= 60) &&
     d.flinch <= 0 &&
     (d.fist?.stagger ?? 0) <= 0;
-  const close = closeFor.get(world) ?? [];
-  closeFor.set(world, close);
+  const close = (world.grabClose ??= []);
   close[oi] = tool && fighty && dist2d(o.pos, d.pos) <= GRAB.near ? (close[oi] ?? 0) + DT : 0;
   if ((close[oi] ?? 0) < GRAB.dwell) return input;
   close[oi] = 0;
