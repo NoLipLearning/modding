@@ -108,3 +108,20 @@ about 7 minutes for the three tests in the cloud).
 Known leak found by it on Dec 8, 2026: each new call leaves about 16 shapes behind, even with
 nothing done (373 after call 1, 488 after call 8). Shots and tases add nothing on top. The tests
 are marked as expected to fail (`KNOWN_LEAK`) until that is fixed; take the flag out with the fix.
+
+
+## The quick QA check (`npm run qa`)
+
+Every pull request runs this before it merges. It is simulation only (no browser), runs on all cores
+and takes about a minute. It has three parts:
+
+1. **Call sweep** (`packages/sim/qa/sweep*.qa.test.ts`): the chaos bot plays the first 90 game-seconds of
+   every call type once (four files, one per core) and fails on a crash, a NaN, a desync, a bad review
+   or anything out of bounds. Faults found but not fixed yet are listed in `sweep.ts` (`KNOWN`).
+2. **Scenarios** (`patrol.qa.test.ts`, `horde.qa.test.ts`, `calls.qa.test.ts`): calls only start when
+   answered, traffic drives on the right, lights while a call rings do not start a stop, shot rioters
+   fall and stay down, a taser leaves the officer able to give orders, a whole patrol shift stays sane.
+3. **Existing fast tests** picked in `vitest.qa.config.ts`: traffic stops, cuffing, K9, shooting and
+   ragdoll, the dead staying silent, voice lines not overlapping, and co-op sync.
+
+To add a check, write the test, add it under `packages/sim/qa/` and keep the whole run under about 2 minutes.

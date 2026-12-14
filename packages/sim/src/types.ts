@@ -682,6 +682,8 @@ export type Walker = {
 };
 
 export type World = {
+  /** The shift is answering (or being offered) a call: ambient cars ignore lights and don't pull over. */
+  noPullover?: boolean;
   /** Plan 13: the horde arena's waves and counts, on a horde run only. */
   horde?: HordeState;
   t: number;
