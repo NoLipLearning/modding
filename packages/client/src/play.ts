@@ -457,7 +457,8 @@ export function createPlay(d: PlayDeps) {
         if (e.gun) sfx.boom(mz);
         if (e.hit?.kind === 'driver') {
           sfx.thud(e.hit.p);
-          sfx.voice(SHOT_VOICES, e.hit.p, 0.95, 0.1);
+          // A body already dead (or killed by this very shot, whose groan is the 'down' event) stays quiet.
+          if (suspectOf(w, e).hp > 0) sfx.voice(SHOT_VOICES, e.hit.p, 0.95, 0.1);
         }
         gore.applyEvent(e, bodyOf(e));
         d.views.jolt(e);
@@ -808,7 +809,8 @@ export function createPlay(d: PlayDeps) {
         }
         if (e.hit?.kind === 'driver') {
           sfx.thud(e.hit.p);
-          sfx.voice(SHOT_VOICES, e.hit.p, 0.95, 0.1);
+          // A body already dead (or killed by this very shot, whose groan is the 'down' event) stays quiet.
+          if (suspectOf(w, e).hp > 0) sfx.voice(SHOT_VOICES, e.hit.p, 0.95, 0.1);
         }
         gore.applyEvent(e, bodyOf(e));
         d.views.jolt(e);

@@ -429,7 +429,10 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         setState(world, 'prone');
         world.events.push({ t: world.t, type: 'fall', pos: { ...d.pos }, ragdoll });
       }
-      if (dist > 60 && !d.escaped) escape(world);
+      // Out of road: he is gone at the edge of the map, never past it (even with the officer on his heels).
+      const edge = world.level.bounds.maxZ - 3;
+      if (d.pos.z > edge) d.pos = { ...d.pos, z: edge };
+      if ((dist > 60 || d.pos.z >= edge) && !d.escaped) escape(world);
       break;
     }
     case 'tased':
