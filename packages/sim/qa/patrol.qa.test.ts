@@ -93,6 +93,27 @@ describe('patrol', () => {
       if (car.ai) expect(['road', 'concrete']).toContain(surfaceAt(hood, car.pos.x, car.pos.z));
   });
 
+  test('no ambient car sits wedged for a minute and a half', () => {
+    // (Playtest Dec 13 found the Mill Ln corner jamming for good: a parked car sat in the lane.)
+    for (const seed of [1, 2, 4]) {
+      const s = patrol(seed);
+      s.nextCallAt = 1e9;
+      s.nextOnViewAt = 1e9;
+      const still = new Map<string, number>();
+      let worst = 0;
+      for (let i = 0; i < 30 * 150; i++) {
+        stepShift(s, idle(s));
+        for (const c of s.patrol.cars) {
+          if (!c.ai || c.ai.mode !== 'drive') continue;
+          const t = Math.abs(c.speed) < 0.3 ? (still.get(c.id) ?? 0) + 1 / 30 : 0;
+          still.set(c.id, t);
+          worst = Math.max(worst, t);
+        }
+      }
+      expect(worst, `seed ${seed}`).toBeLessThan(90);
+    }
+  });
+
   test('lights behind a car while a call rings do not start a traffic stop', () => {
     const s = patrol(7);
     s.nextOnViewAt = 1e9;

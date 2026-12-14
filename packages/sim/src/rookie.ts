@@ -179,7 +179,7 @@ export function rookieBot(seed: number, persona: Persona = PERSONAS.rookie): Roo
     if (!pathGoal || dist2d(pathGoal, goal) > 1 || clock - pathAt > 4 || !path.length) {
       pathGoal = { ...goal };
       pathAt = clock;
-      path = roadPath(w.level, car.pos, goal);
+      path = keepRight(roadPath(w.level, car.pos, goal));
     }
     while (path.length > 1 && dist2d(car.pos, path[0]!) < 6) path.shift();
     const end = path.at(-1) ?? goal;
@@ -540,6 +540,34 @@ export function rookieBot(seed: number, persona: Persona = PERSONAS.rookie): Roo
       return input;
     },
   };
+}
+
+/**
+ * Moves a driving path over to the right-hand side of the road (the way traffic runs), so the rookie
+ * does not meet the town's cars head on. The last point, the place it is going, stays where it is.
+ */
+function keepRight(path: Vec3[], by = 1.6): Vec3[] {
+  const unit = (a: Vec3, b: Vec3) => {
+    const dx = b.x - a.x;
+    const dz = b.z - a.z;
+    const l = Math.hypot(dx, dz) || 1;
+    // The right-hand side of a car heading (dx, dz) is (-dz, dx).
+    return { x: -dz / l, z: dx / l };
+  };
+  return path.map((p, i) => {
+    const next = path[i + 1];
+    if (!next) return p;
+    const n2 = unit(p, next);
+    const prev = path[i - 1];
+    const n1 = prev ? unit(prev, p) : n2;
+    const sx = n1.x + n2.x;
+    const sz = n1.z + n2.z;
+    const sl = Math.hypot(sx, sz) || 1;
+    const n = { x: sx / sl, z: sz / sl };
+    // At a corner the bisector needs to be longer to keep the same distance from both legs.
+    const k = by / Math.max(0.6, n.x * n2.x + n.z * n2.z);
+    return { ...p, x: p.x + n.x * k, z: p.z + n.z * k };
+  });
 }
 
 /** Road cells (2 m) a car can use, per level: inside a road strip (cells by the kerb cost more). */
