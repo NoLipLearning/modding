@@ -21,6 +21,14 @@ costs you time, in the form "do this, because that happened".
 - The chaos bot (`npm run chaos`) lists calls that never end as warnings. Random input cannot
   always finish a call, so a warning is not a bug by itself. The same call twice is worth a look.
 
+- `npm run qa` (about a minute, no browser) plays patrol, a horde round, stops and the rest. It is
+  required before every merge. Most of the small bugs friends find (a stop that takes over an
+  unanswered call, traffic on the wrong side, shot rioters that never fall) are plain sim mistakes that
+  a minute of simulated play catches. Add a check to `packages/sim/qa/` with every fix.
+- The unit tests for one system can all pass while the whole game is wrong, because each test builds
+  the world it wants. The horde test used to force "shot" fighters down by hand, so it never noticed
+  that real bullets left them standing. Test through the real path (real shots, real answers).
+
 ## Building
 
 - Game rules live in `packages/sim` only. If you fix a rule, check whether solo play and co-op each
