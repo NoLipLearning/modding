@@ -6,10 +6,7 @@ import { CATALOG } from '../test/content';
  * Known faults the sweep has found and nobody has fixed yet. Listed here so the quick check stays
  * green for everything else; each one is a bug, not a feature. Delete the line when you fix it.
  */
-const KNOWN: { call: string; kind: string; why: string }[] = [
-  { call: 'traffic-stop', kind: 'outOfMap', why: 'a fleeing driver runs off the end of the map (Dec 14)' },
-  { call: 'slumped-driver', kind: 'outOfMap', why: 'a fleeing driver runs off the end of the map (Dec 14)' },
-];
+const KNOWN: { call: string; kind: string; why: string }[] = [];
 
 /** The first 90 game-seconds of every call, played by the chaos bot: crashes, NaNs, desyncs, bad reviews. */
 export function sweep(shard: number, shards: number): ChaosProblem[] {
