@@ -1,0 +1,164 @@
+{
+  "hooks": [
+    {
+      "id": "cat",
+      "name": "Obsessed with their cat",
+      "small": [
+        "Thanks for asking! My cat, Biscuit, says hi. Well. Biscuit says nothing. But with feeling.",
+        "Good, good. Biscuit threw up on the couch, so it's a banner day for him.",
+        "I'd be better if Biscuit would learn to knock on doors. Not on the cabinet. On DOORS.",
+        "Funny you ask. I'm told that Biscuit is 'a lot' and I say: he's an experience."
+      ],
+      "unasked": [
+        "I left Biscuit alone with a rotisserie chicken. I'm not saying that's why I'm speeding. I'm saying it's a factor.",
+        "Biscuit has his own insurance. It's better than mine.",
+        "*phone buzzes* That's the cat camera. Biscuit is on the counter. Of course he is.",
+        "My cat knows how to open the fridge. I don't want to talk about the fridge."
+      ]
+    },
+    {
+      "id": "crypto",
+      "name": "Crypto evangelist",
+      "small": [
+        "Great, great! Up eleven percent. Down forty. Net: feelings.",
+        "Bullish, officer. On everything. Including you.",
+        "Fine! My wallet is a mess but my vibes are immaculate.",
+        "I'm doing amazing. Ask me about my coin. Don't ask me about my coin. Okay, ask."
+      ],
+      "unasked": [
+        "I'm one good tweet away from never having to drive again. Hypothetically. In a Lambo.",
+        "My seed phrase is written on the back of this very receipt. Please ignore that I said that.",
+        "It's not a scam if it has a roadmap. It has a roadmap. It's a PDF.",
+        "If you ever want in, I know a guy. The guy is also me. And he's very early."
+      ]
+    },
+    {
+      "id": "mom",
+      "name": "Calls their mom for everything",
+      "small": [
+        "Good, thanks! My mom says hi. She doesn't know you but she says hi to everybody.",
+        "I'm good. I'm texting my mom that I'm good. Mom says good.",
+        "Great. I told my mom you were nice. She said, 'Don't count on it.'",
+        "Doing okay! My mom is on the other line. She says drink water."
+      ],
+      "unasked": [
+        "My mom's going to ask what I got pulled over for, and she has a way of asking that is worse than the ticket.",
+        "I'll tell you what, my mom would kill me. Not literally. She'd text me a very long paragraph.",
+        "Is this going to be on the news? Because my mom watches the news.",
+        "She's got my location on. She already knows. She's probably calling the station."
+      ]
+    },
+    {
+      "id": "sourdough",
+      "name": "Sourdough person",
+      "small": [
+        "Good! My starter's doing great. Her name is Doris. She's alive. Mostly.",
+        "Fine. I'm feeding Doris in an hour so I'm a little tense.",
+        "Better than Doris. She's got a bad hydration problem. Anyway.",
+        "Wonderful. I'm proofing something at home. I have to be home by proof."
+      ],
+      "unasked": [
+        "I need to get back. Doris is mid-rise and she hates a draft.",
+        "Do you bake? You look like you bake. You have bread hands.",
+        "My loaf has an ear on it like you wouldn't believe. Sorry. A bread ear. It's a thing.",
+        "I named my banneton after you. Not you. A cop. In general."
+      ]
+    },
+    {
+      "id": "fantasy",
+      "name": "Fantasy football brain",
+      "small": [
+        "Great, officer! I just went 0 and 5 and my kicker is in jail. Other than that, perfect.",
+        "Good. My tight end got hurt and I'm taking it personally.",
+        "Doing fine. My waiver wire is a nightmare. You ever started a backup running back? Don't.",
+        "Great. Not great. My league ruined my week. It's always Gary."
+      ],
+      "unasked": [
+        "If I'm home by kickoff, I will name my firstborn after you. Please be fast.",
+        "Gary has a trade out for my best receiver and I haven't answered. It's a power move.",
+        "I'm going to need you to pick a side: draft or auction. It tells me who you are.",
+        "I'd be so much calmer if my defense would just score."
+      ]
+    },
+    {
+      "id": "bees",
+      "name": "Keeps bees",
+      "small": [
+        "Good! The hive's doing great. The queen's a little moody. We all are.",
+        "Better than yesterday. I got stung. Twice. In a weird place.",
+        "Doing fine. I smell like smoke and honey. It's a lifestyle.",
+        "Pretty good. I don't want to brag, but my bees have a union."
+      ],
+      "unasked": [
+        "I've got two thousand bees at home that need me. Technically, forty thousand. I round.",
+        "If you see a swarm on the highway, that's not mine. That's a different guy's.",
+        "Honey's ten dollars a jar. I'm just saying. Cops get a discount.",
+        "I talk to them. They don't talk back. It's the healthiest relationship I've had."
+      ]
+    },
+    {
+      "id": "ex",
+      "name": "Still talking about an ex",
+      "small": [
+        "Fine. Better than I've been. Unrelated: have you ever been ghosted by a dentist?",
+        "Good! Great. I'm thriving. My ex, Kelsey, is also thriving, apparently, per Instagram.",
+        "I'm over it. Over what? Nothing. Nothing at all. How are you?",
+        "I'm doing so well. Kelsey would hate it."
+      ],
+      "unasked": [
+        "I drove past her house exactly zero times tonight. I'd say it's relevant to your stop.",
+        "She kept the dog. I kept the car. The car's winning.",
+        "This is the street we used to walk. I'm not saying that's why I'm here. I'm saying the street's lovely.",
+        "I have a playlist for this. It's called 'Drive.' Don't open it."
+      ]
+    },
+    {
+      "id": "steps",
+      "name": "Step-counter obsessed",
+      "small": [
+        "Excellent! Nine thousand, six hundred and two steps. Four hundred to go. I'm so close.",
+        "Good! My watch says my heart's doing great. My watch is the only one who asks.",
+        "I'm doing great. I did a lap of the parking lot before I got in. For the steps.",
+        "Doing well, officer. I've closed my rings. All of them. Even the weird one."
+      ],
+      "unasked": [
+        "Can I stand while we do this? The watch counts standing. It's a whole system.",
+        "If you're going to make me walk to your car, I'll take it. Steps are steps.",
+        "My watch just said 'time to stand up.' That's cute. It thinks I'm going to.",
+        "I'm at nine-nine-nine-eight. Don't take any of my steps away."
+      ]
+    },
+    {
+      "id": "podcast",
+      "name": "Wants to start a podcast",
+      "small": [
+        "Good! I'm thinking of starting a podcast. About this. This right now. Is that okay?",
+        "Great. I have notes for a pilot episode. This is going to be in it.",
+        "Doing good. I'm workshopping a bit about being pulled over. Can I try it on you?",
+        "Fine! My co-host won't answer. I don't have a co-host. Yet."
+      ],
+      "unasked": [
+        "Can you say your name into the dashboard? For the intro. Just 'Officer.' Moody. Like a trailer.",
+        "The pilot's called 'Pulled Over with Me.' I'm still deciding if the 'me' is ironic.",
+        "I have forty-two listeners in my head. They're so supportive.",
+        "What's your take on true crime? I have a lot of feelings and no evidence."
+      ]
+    },
+    {
+      "id": "wedding",
+      "name": "Mid-wedding-planning meltdown",
+      "small": [
+        "Good! Terrible. Wonderful. My cousin is doing a speech and I'm already crying.",
+        "I'm great. I have eleven days to pick between 'blush' and 'dusty rose.' They're the same.",
+        "Doing fine, thanks. Do you know how much a chair costs? Per chair?",
+        "Great! The caterer cancelled. Everyone's calm. I'm calm. I'm FINE."
+      ],
+      "unasked": [
+        "I'm supposed to be at the venue. In an hour. With a ficus. Don't ask about the ficus.",
+        "If you need a plus-one for anything, I'm swimming in them. Seating chart's a nightmare.",
+        "I have a binder. The binder has a binder.",
+        "My fiancé thinks I'm at the florist. Please. The florist is closed. It's a whole thing."
+      ]
+    }
+  ]
+}

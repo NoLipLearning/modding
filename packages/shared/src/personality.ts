@@ -47,6 +47,11 @@ export const PERSONALITY_MOMENTS = [
   'arrest',
   /** Talking to nobody while the officer is away at the patrol car. */
   'idle',
+  /** Said to by the officer (mic mode): an insult, thanks, an apology, small talk. */
+  'chatInsult',
+  'chatThanks',
+  'chatSorry',
+  'chatSmall',
 ] as const;
 export type PersonalityMoment = (typeof PERSONALITY_MOMENTS)[number];
 
@@ -114,6 +119,23 @@ export const PersonalitySchema = z
   })
   .strict();
 export type PersonalityDef = z.infer<typeof PersonalitySchema>;
+
+/**
+ * A hook: one thing a person is a bit obsessed with (their cat, crypto, their mom). It rides on top
+ * of any personality, so two people of the same type still talk about different things.
+ */
+export const HookSchema = z
+  .object({
+    id: z.string().regex(/^[a-zA-Z0-9_-]+$/),
+    name: z.string(),
+    /** What they say when the officer makes small talk. */
+    small: Lines,
+    /** Things they bring up on their own when the talk goes quiet. */
+    unasked: Lines,
+  })
+  .strict();
+export type HookDef = z.infer<typeof HookSchema>;
+export const HooksFileSchema = z.object({ hooks: z.array(HookSchema).min(1) }).strict();
 
 export const PersonalitiesFileSchema = z
   .object({ personalities: z.array(PersonalitySchema).min(1) })

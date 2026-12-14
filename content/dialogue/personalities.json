@@ -72,6 +72,30 @@
           "I'm just going to sit here. Very still. Being a good citizen.",
           "*whispers* Don't move. Don't move. He's checking the computer.",
           "Okay. Okay. Breathe. In. Out. In. Out."
+        ],
+        "chatInsult": [
+          "Oh. Okay. That's... fair. I'll write it down. Sorry.",
+          "I'm going to think about that in the shower for a year. Sorry.",
+          "Is that a thing I should apologize for? I'll apologize anyway. Sorry.",
+          "That's the nicest thing anyone's said to me this week. I mean, sort of."
+        ],
+        "chatThanks": [
+          "You're THANKING me? Oh. Oh, no. I'm going to cry. Sorry.",
+          "Thank YOU! For being so nice! About a thing I'm probably going to jail for!",
+          "Nobody's ever thanked me. Is it a trick? Sorry. It's not a trick.",
+          "You're welcome! I think! I'm writing that down!"
+        ],
+        "chatSorry": [
+          "No no no, I'm sorry! You said sorry and I said sorry. We're both sorry now.",
+          "You don't have to be sorry! I'll be sorry for both of us. I'm good at it.",
+          "It's okay! It's fine! I forgive you! For whatever! Sorry!",
+          "Please don't apologize, I don't have a response ready."
+        ],
+        "chatSmall": [
+          "Oh! Good! My night's good! A little scary! Mostly good!",
+          "Nice night! Yes! The sky is... up there! Nice!",
+          "It's going great! I mean, I'm being pulled over, but, like, in a good way!",
+          "Thank you for asking! I rehearsed 'good.' Good!"
         ]
       },
       "unasked": [
@@ -207,6 +231,30 @@
           "*dials* Hello, Chief? It's... his voicemail. Chief, it's me. Call me.",
           "He's running my plate. He'll see. He'll see who I know.",
           "Seventeen minutes. Seventeen minutes of my life, for a taillight."
+        ],
+        "chatInsult": [
+          "I'll have that framed. For the lawsuit.",
+          "Careful, officer. I've got a lawyer on retainer and a cousin who owns a notary.",
+          "You just insulted a man who has the chief's cell number. Write that down.",
+          "That's going in the email. The long email."
+        ],
+        "chatThanks": [
+          "As you should. Say hello to the chief when you see him.",
+          "You're welcome. Tell the chief how gracious I was.",
+          "Noted. I'll mention your name. Favorably. Probably.",
+          "Don't mention it. I already have, to several people."
+        ],
+        "chatSorry": [
+          "Apology accepted. The chief will hear that you were gracious.",
+          "I don't usually accept those without a letter. But I'll make an exception.",
+          "Fine. Put it in writing, on department letterhead, and we're square.",
+          "You should be. I'm very well-connected. Mostly by marriage."
+        ],
+        "chatSmall": [
+          "Evening. Say, do you golf? The chief and I are doing 18 on Saturday.",
+          "It's going well. I was just on the phone with someone you'd like. Not you. Someone.",
+          "Nice night. Nicer at the club. You'd like the club. You can't afford the club.",
+          "Can't complain. I could, but I'm told it goes on a record."
         ]
       },
       "unasked": [
@@ -339,6 +387,30 @@
           "*flips through binder* Article 7... Article 7... where did I put Article 7.",
           "*mutters* ...and in the matter of Smith versus the State of A Guy I Read About.",
           "I'll have you know this car is a conveyance. Not a vehicle. Writing that down."
+        ],
+        "chatInsult": [
+          "Name-calling is a tactic of those who've lost the argument. I'll take it as a concession.",
+          "I decline to be insulted. I accept it as a gift, however, and will return it.",
+          "Under Article 14, I'm legally 'unoffendable.' It's in the binder. Page nine.",
+          "Noted. I'll file a counter-complaint. Written in the third person."
+        ],
+        "chatThanks": [
+          "Your thanks is accepted under protest and with a full reservation of rights.",
+          "You're welcome. That's a courtesy, not a contract.",
+          "Duly noted. I'll enter your gratitude into the record. In pencil.",
+          "Gratitude is not consent. But it's nice."
+        ],
+        "chatSorry": [
+          "Your apology is accepted. Please sign the enclosed form. Mentally.",
+          "Apologies are not binding. But I'll allow it.",
+          "That's the first sensible thing anyone's said all night. Sorry accepted.",
+          "I accept. Under Article 3. Subsection 'Fine.'"
+        ],
+        "chatSmall": [
+          "I'm traveling, officer. The weather is incidental. But yes, it's a fine night for traveling.",
+          "Fine. In my capacity as a traveler, I'm well. In my capacity as a man, I need a snack.",
+          "I'd say it's a night. As in: a period of darkness. Which I'm not contesting.",
+          "I'm fine. I'm also not required to say so. But I'm fine."
         ]
       },
       "unasked": [
@@ -463,6 +535,30 @@
           "*munching* ...Oh no. I'm out of the good ones.",
           "*to himself* Do cops get hungry? Is that rude to wonder?",
           "*hums* ...is this the same song or a different song?"
+        ],
+        "chatInsult": [
+          "Whoa. Harsh. Not very vibes, man.",
+          "Aw. That's, like, a lot of energy. I'm just here for the chips.",
+          "Dude. Dude. You okay? That was spicy.",
+          "Hm. I'm going to pretend I didn't hear that. I'm very good at pretending."
+        ],
+        "chatThanks": [
+          "Aw, no, thank YOU, man. You're the best. Want a chip?",
+          "Anytime, man. Seriously. I love when people say thank you. It's so... round.",
+          "You're welcome. For what? Doesn't matter. You're welcome.",
+          "Aww. You said thank you. That's, like, a lot of nice."
+        ],
+        "chatSorry": [
+          "No sweat, man. It's all cool. We're cool. The universe is cool.",
+          "It's okay, man. It's, like, a whole big world. We're good.",
+          "Aw. Sorry accepted. Do you want half a sandwich? I have half a sandwich.",
+          "It's all good. I forgot what we were even doing."
+        ],
+        "chatSmall": [
+          "Oh man, it's a beautiful night. Have you looked at the moon? It's, like, right there.",
+          "Super good, man. I just had a burrito and a revelation. Mostly burrito.",
+          "Real chill. Real. Chill. You?",
+          "Great, officer! Good night for it. For... whatever this is."
         ]
       },
       "unasked": [
@@ -591,6 +687,30 @@
           "Okay, chat, he's in the car doing something. Typing, probably. Cops love typing.",
           "Hey chat, while we wait: what's your favorite flavor of... *sigh* ...nobody's answering.",
           "Seven viewers. Eight! Hi, mom!"
+        ],
+        "chatInsult": [
+          "Chat, did you SEE that? Clip it! Clip it! Officer's being rude on stream!",
+          "Oh, we're doing this? Okay. Chat, he's being a bully. Smash the like button!",
+          "That's going in the title. 'COP INSULTS ME AT 11PM.' Thank you.",
+          "Wow. Chat is NOT happy. Chat is typing very fast right now."
+        ],
+        "chatThanks": [
+          "Chat, he said thank you! The officer is a good boy! Drop a heart!",
+          "Aw, thank YOU. That's going on the highlight reel. The nice reel.",
+          "You're welcome! Can you say it again? The audio was off. Say it for the clip.",
+          "You're so welcome! Leave a review! Five stars!"
+        ],
+        "chatSorry": [
+          "Apology accepted, chat. We're so back. We are SO back.",
+          "Aw, he's sorry! Chat, say 'it's okay.' Say 'it's okay.' Say it!",
+          "Okay, that's content. 'Cop apologizes.' Rare footage. Rare.",
+          "Thank you, officer. Can you do that once more, but look at the camera?"
+        ],
+        "chatSmall": [
+          "Chat, he's making SMALL TALK. Pay attention, chat, this is the good stuff.",
+          "Night's going great! We're up to nine viewers. Nine! One of them's my mom!",
+          "Good, good! Super good! I'm live. Sorry, I'm always live. Good evening!",
+          "Hey, say hi to chat! Chat, say hi to the officer! Chat says hi!"
         ]
       },
       "unasked": [
@@ -714,6 +834,30 @@
           "*sighs* *checks phone* *sighs again*",
           "*tapping the wheel* Come on. Come on. Come on.",
           "*to phone* Yes, I know. I'm stuck. No, not like that. By a police officer."
+        ],
+        "chatInsult": [
+          "Yes, fine, I'm an idiot, can we please speed this up?",
+          "Sure. Great. Add it to the list. Can I go now?",
+          "I don't have time to be insulted. I have to be somewhere in four minutes.",
+          "Noted. Can you write that on the ticket? Faster."
+        ],
+        "chatThanks": [
+          "You're welcome! Please hurry! I mean, you're welcome!",
+          "Sure, sure! No problem! Are we done?",
+          "Thanks for what? Doesn't matter! Are we done?",
+          "Anytime! Seriously! But, like, can it be now?"
+        ],
+        "chatSorry": [
+          "It's fine! It's fine! Please just write it!",
+          "Sorry accepted! Sorry for all of it! Can I go?",
+          "No time for sorry! I mean, thank you! Go!",
+          "Okay, you're sorry, I'm sorry, we're all sorry. Moving on? Please?"
+        ],
+        "chatSmall": [
+          "Great, thanks, super rushed, how are you, can we do the ticket now?",
+          "Fine! Busy! I'm so late! Nice to meet you! Hi!",
+          "It's going great, I'm just, you know, in a hurry. Which is a lifestyle.",
+          "Good! No. Late. Good. Late. It's both."
         ]
       },
       "unasked": [
@@ -762,6 +906,474 @@
               "say": "Paid Leave PD only takes exact change.",
               "reply": "Do you... no. You're joking. Are you joking?",
               "anger": -3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "over",
+      "name": "The over-explainer",
+      "vibe": "Answered \"know why I stopped you?\" with a nine-minute story. I never got to the question.",
+      "weight": {
+        "intent": {
+          "comply": 2,
+          "fight": 0.2,
+          "flee": 0.3
+        },
+        "record": {
+          "clean": 2,
+          "expired": 1.5,
+          "dui": 0.5,
+          "warrant": 0.2,
+          "stolen": 0.1
+        }
+      },
+      "mood": {
+        "fear": 6,
+        "anger": -4,
+        "deception": 6
+      },
+      "lieOdds": 1.1,
+      "seatTells": ["glance", "clock"],
+      "tellEvery": [6, 12],
+      "lines": {
+        "greet": [
+          "Hello, officer! Before you say anything, I want to give context. It starts in 2019.",
+          "Oh good, you're here. I was going to flag you down, actually. I have a sort of timeline.",
+          "Evening! Short version: it's a long story. Long version: I have a diagram.",
+          "Hi! Hello! I'm going to tell you everything, and I'd like you to hold your questions until the end."
+        ],
+        "whyPrefix": [
+          "Okay, so, the thing is, and I want to be completely transparent,",
+          "Great question, and I'll answer it, but first,",
+          "So, to be fair to everyone involved, including the other drivers, who I can name,",
+          "I'm glad you asked, because the answer involves my brother-in-law,"
+        ],
+        "whySuffix": [
+          "...and that's the abridged version. There's a version with slides.",
+          "Which, if you think about it, is really a story about trust.",
+          "I'd be happy to repeat any part of that. Or all of it. Starting from the top.",
+          "Sorry, I lost my train of thought. It was a good train. It had a bar car."
+        ],
+        "licenseOk": [
+          "License, yes! This was renewed in the spring, which, funny story, involved a clerk named Dolores...",
+          "Here it is! Fun fact, the photo was taken during a very stressful sneeze.",
+          "Here you go! And the registration! And the insurance! And a spare tire receipt, in case!"
+        ],
+        "licenseRefuse": ["I do have it, I just want to explain why it's in a different wallet first."],
+        "licenseRelent": ["Fine. Here. I'll explain the wallet situation later. Or now. Now's good."],
+        "explain": [
+          "Right. Right. Okay. That makes sense. Let me tell you why it makes sense.",
+          "Got it. I actually have a similar story about a sign in Delaware.",
+          "Sure, sure. I mean, in my defense, and I'll be quick, it started raining at exactly the wrong time."
+        ],
+        "explainAgain": ["Okay. You know what? You're right. I'll stop. Don't make me stop. It's a lot."],
+        "recordBad": [
+          "Okay, the record. So that's a whole thing, and I've got paperwork. In the car. Somewhere.",
+          "Oh. That. So there's an explanation, and it involves a lawn chair."
+        ],
+        "recordClean": ["Clean! Of course it is! I'd like to say a few words about how clean it's been."],
+        "warn": [
+          "A warning! Thank you, officer! Can I just say, as a footnote, that you're a very fair person?",
+          "Thank you! Seriously. I'm going to tell this story at dinner. In detail."
+        ],
+        "warnBad": ["Okay. Great. Thanks. Please don't ask about the lawn chair."],
+        "ticket": [
+          "A ticket. Okay. Let me just say that in 2014 I got one very much like this and I recall it fondly.",
+          "Fair! Fair! In my defense, and this is a separate matter, there was a squirrel."
+        ],
+        "out": [
+          "Stepping out! Do you want me to go left or right? I'll go left. It's a safety thing.",
+          "Out, yes! Hold on, my seatbelt's doing the thing, and I'll explain the thing."
+        ],
+        "arrest": [
+          "Arrested?! I haven't even gotten to the part where I'm sympathetic!",
+          "But I have a six-point defense! I wrote it down!"
+        ],
+        "idle": [
+          "*mutters* ...and then, obviously, I'd have taken the next exit. But the exit was closed. Which, again, is on the city.",
+          "*to himself* Should I have mentioned the other thing? I'll mention the other thing.",
+          "*rehearsing* 'Officer, to be fair.' No. 'Officer, in the interest of full disclosure.' Yes."
+        ],
+        "chatInsult": [
+          "Okay, that's fair. Let me respond, and I'll try to be brief. That's a joke. I've never been brief.",
+          "I'd like to unpack why you feel that way, and I have a one-page handout.",
+          "Wow. Okay. I'll take that. And while I take it, here are four points.",
+          "Hm. That's a lot. I'm going to journal about it."
+        ],
+        "chatThanks": [
+          "You're welcome! Though I should clarify what I did, because it's probably more than you realize.",
+          "Oh, it was nothing, officer! Well, it was a small thing! Actually, a medium thing. Let me explain.",
+          "Thank YOU. And I'd like to thank the other parties involved. In order.",
+          "Anytime. And I mean that. Which I can demonstrate with an anecdote."
+        ],
+        "chatSorry": [
+          "Oh, please, don't apologize. Though, if you do, I have a few follow-ups.",
+          "It's totally okay! It's like when my aunt Marge forgot my birthday. Which, funny story.",
+          "Apology accepted! And I'd like to offer one back, for the thing in 2017.",
+          "Aw, no, it's fine. Thanks. Really. Can I tell you about the time I apologized?"
+        ],
+        "chatSmall": [
+          "Good! Well, it started badly, then improved, then dipped. I'll walk you through the arc.",
+          "Pretty good! I was just at a thing. Do you know the thing? It's the thing with the cheese.",
+          "Great! Weather's nice. Funny, I was just reading about weather. Not nice weather. Weather in general.",
+          "I'm good! Thanks for asking! I have a lot to say about that, if you've got an hour."
+        ]
+      },
+      "unasked": [
+        "Anyway, that's the third time I've taken this exit this week, and each time it gets a little more complicated.",
+        "I just want it noted that I considered every alternative. Eleven of them.",
+        "I always say, if you're going to do something, explain it twice.",
+        "Not to go on about it, but the whole thing started with a coupon."
+      ],
+      "questionsBack": [
+        {
+          "ask": "Do you need the whole story, or the headline?",
+          "answers": [
+            {
+              "label": "The headline",
+              "say": "Headline. Just the headline.",
+              "reply": "The headline! Great! Okay. So. It's complicated. That's the headline.",
+              "anger": -2
+            },
+            {
+              "label": "Whole story",
+              "say": "Go ahead. Whole story.",
+              "reply": "Oh. Wow. Okay. You asked. Chapter one.",
+              "anger": 4
+            },
+            {
+              "label": "Neither",
+              "say": "I need you to stop talking.",
+              "reply": "...Right. Stopping. Stopping now. One more thing, actually.",
+              "anger": 6
+            }
+          ]
+        },
+        {
+          "ask": "Is this the kind of thing where I should have a lawyer? Or just a snack?",
+          "answers": [
+            {
+              "label": "Snack",
+              "say": "Get a snack.",
+              "reply": "Good call. I have crackers. Hold on.",
+              "fear": -2
+            },
+            {
+              "label": "Lawyer",
+              "say": "You might want a lawyer.",
+              "reply": "Oh. Okay. Do you have a card? For the lawyer? Mine's out of date.",
+              "panic": 6
+            },
+            {
+              "label": "Neither",
+              "say": "Neither, sir.",
+              "reply": "Neither! Great. A third option. I love those."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bored",
+      "name": "The bored teenager",
+      "vibe": "Gave me one-word answers. One of them was \"k.\"",
+      "weight": {
+        "intent": {
+          "comply": 1.5,
+          "fight": 0.6,
+          "flee": 1
+        },
+        "record": {
+          "clean": 2,
+          "expired": 1.2,
+          "suspended": 1.3,
+          "dui": 0.1,
+          "warrant": 0.3,
+          "stolen": 0.5
+        }
+      },
+      "mood": {
+        "fear": -12,
+        "anger": 2,
+        "panic": -8
+      },
+      "lieOdds": 0.9,
+      "seatTells": ["film", "eat"],
+      "tellEvery": [6, 12],
+      "lines": {
+        "greet": ["Hey.", "...Sup.", "Yeah?", "*lowers music by one notch* What."],
+        "whyPrefix": ["Uh.", "I mean.", "Yeah, no.", "Okay, so."],
+        "whySuffix": ["Anyway.", "Whatever.", "So can I go.", "Cool story."],
+        "licenseOk": [
+          "Here.",
+          "*hands over, doesn't look up*",
+          "It's right there. Obviously.",
+          "Yeah, one sec. It's behind my phone."
+        ],
+        "licenseRefuse": ["It's at home. Probably."],
+        "licenseRelent": ["Fine."],
+        "explain": ["Kay.", "Cool. Cool cool cool.", "Mhm. Totally.", "Sure, whatever you say, officer."],
+        "explainAgain": ["...Yeah, okay, I get it. God."],
+        "recordBad": ["Oh. That's, like, old.", "That's not even mine. Technically.", "...Huh. Okay."],
+        "recordClean": ["Told you.", "Yup.", "Cool. Great. Nice."],
+        "warn": ["Sweet.", "Thanks, I guess.", "Cool. Bye.", "Finally."],
+        "warnBad": ["Wait, that's it? Cool. Bye."],
+        "ticket": ["Ugh. Really?", "Whatever. My dad'll pay.", "Cool. Great. Love it."],
+        "out": ["Ugh. Fine.", "*sighs, takes one earbud out* Out. Okay.", "Do I have to? K."],
+        "arrest": [
+          "Wait, what? Wait. Seriously? Like, seriously?",
+          "Oh my God. Oh my GOD. Mom's going to kill me.",
+          "Dude. Wait."
+        ],
+        "idle": [
+          "*scrolling* ...",
+          "*sighs loudly*",
+          "*to phone* Yeah. I'm. At a thing. Cop. Yeah. No. Lol.",
+          "*music turns up* *music turns down* *sighs*"
+        ],
+        "chatInsult": [
+          "Okay. Sure. Whatever.",
+          "Lol. Burn. Wow.",
+          "...Got it, I guess.",
+          "Cool story, officer."
+        ],
+        "chatThanks": [
+          "Yeah. No problem. Or whatever.",
+          "Sure. Np.",
+          "Uh-huh. Sure. It's fine.",
+          "Cool, thanks, I guess, for thanking me."
+        ],
+        "chatSorry": [
+          "It's whatever. Seriously.",
+          "Okay. Don't make it weird.",
+          "Ugh. Fine. Stop being sorry at me.",
+          "Cool. Whatever. Moving on."
+        ],
+        "chatSmall": [
+          "Good. I guess.",
+          "Ugh. It's a night. Like, it's night.",
+          "Fine, officer. Just. Fine.",
+          "It's going. Like, it's a thing that's going."
+        ]
+      },
+      "unasked": [
+        "*sighs* How long is this going to take, like, in minutes.",
+        "I have, like, a thing.",
+        "Can I have my phone back? It's in my hand. I mean can I use it.",
+        "So, like, am I free to go or whatever?"
+      ],
+      "questionsBack": [
+        {
+          "ask": "Is this gonna go on my record? Like, for college?",
+          "answers": [
+            {
+              "label": "Maybe",
+              "say": "It could, yeah.",
+              "reply": "Ugh. Great. That's, like, a huge bummer.",
+              "fear": 6
+            },
+            {
+              "label": "Doubt it",
+              "say": "Probably not.",
+              "reply": "Okay. Cool. That's, like, fine, then.",
+              "fear": -4
+            },
+            {
+              "label": "Behave",
+              "say": "Depends how this goes.",
+              "reply": "K. I'll, like, be good. For once.",
+              "fear": 2
+            }
+          ]
+        },
+        {
+          "ask": "Do you, like, have to tell my parents?",
+          "answers": [
+            {
+              "label": "Not yet",
+              "say": "Not if it stays small.",
+              "reply": "Oh. Cool. That's, like, huge.",
+              "fear": -4
+            },
+            {
+              "label": "Maybe",
+              "say": "That depends.",
+              "reply": "...Oh. Okay. That's. Wow. Okay.",
+              "panic": 6
+            },
+            {
+              "label": "Yes",
+              "say": "Probably, yeah.",
+              "reply": "Ugh. WHY would you say that.",
+              "anger": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "theater",
+      "name": "The theater kid",
+      "vibe": "Narrated the stop in the third person. Bowed after the license check.",
+      "weight": {
+        "intent": {
+          "comply": 1.2,
+          "fight": 0.8,
+          "flee": 0.9
+        },
+        "record": {
+          "clean": 1.3,
+          "expired": 1,
+          "dui": 1,
+          "warrant": 0.4,
+          "stolen": 0.3
+        }
+      },
+      "mood": {
+        "anger": 4,
+        "fear": 6,
+        "panic": 4,
+        "deception": 4
+      },
+      "lieOdds": 1.2,
+      "seatTells": ["grip", "glance"],
+      "tellEvery": [6, 12],
+      "lines": {
+        "greet": [
+          "Good evening, officer. Do you know what they call a man pulled over in the dark? A tragedy.",
+          "Ah. The law. At last. We meet at the window. As foretold.",
+          "Welcome, officer! May I say: your lighting is exquisite. Very noir. Very 'Act Two.'",
+          "*clears throat, rolls window down in slow motion* Yes?"
+        ],
+        "whyPrefix": [
+          "Ah. The question. The eternal question.",
+          "To answer that, we must go back. Not far. A few blocks.",
+          "He asks me why. He ASKS me why.",
+          "*dramatic sigh*"
+        ],
+        "whySuffix": [
+          "Let the record show: I was magnificent.",
+          "And thus did our hero's journey meet its first obstacle. You.",
+          "Cue the strings.",
+          "Write that down. Actually, write it BIG."
+        ],
+        "licenseOk": [
+          "Behold! The license! One moment in the spotlight. The photograph is a lie.",
+          "*produces it with a flourish* Madam, sir, officer. Please admire the lamination.",
+          "Here. It's all there. Every word. A man's whole life, in a rectangle."
+        ],
+        "licenseRefuse": ["I demand a moment to prepare. It's a big moment."],
+        "licenseRelent": ["...Very well. But know that this is a scene I will remember forever."],
+        "explain": [
+          "A reasonable explanation. I'll accept it. Dramatically. Over time.",
+          "I see. I... see. It's a lot to take in. Give me a beat.",
+          "Oh. OH. I understand. This changes the second act."
+        ],
+        "explainAgain": ["Okay, okay! I get it! I'll stop acting like I'm in a play. For now."],
+        "recordBad": [
+          "The records. Of course. A villain always has a past. I'd say a misunderstood one.",
+          "Ah, the record. My tragic backstory, at last, rendered in a font."
+        ],
+        "recordClean": ["Spotless! As the poets say. As I say. As the poets will say."],
+        "warn": [
+          "A warning! A mercy! You're the best character in this play. I mean that.",
+          "Oh, thank you, thank you! I will remember this. In my memoirs. Chapter four."
+        ],
+        "warnBad": ["Oh, he spares me! The good guy wins! I'll take it!"],
+        "ticket": [
+          "A ticket! The final blow. Fine. I'll frame it. In the lobby. Of my soul.",
+          "*clutches paper* Thus ends the evening. A comedy. A TRAGIC comedy."
+        ],
+        "out": [
+          "I will step out. As the hero does. Slowly. With dignity. Alright, fine, with a little struggle.",
+          "*exits car like a pivotal scene* Behold. A man. Standing."
+        ],
+        "arrest": [
+          "NO. No, no, NO. Not in the second act! This was supposed to be the montage!",
+          "I'll do my own stunts. Please. Let me do my own stunts."
+        ],
+        "idle": [
+          "*to the dashboard* To be, or not to be. Pulled over. That is the question.",
+          "*practicing lines in the mirror* 'I did NOT swerve.' No. 'I did not... SWERVE.' Better.",
+          "*hums a show tune* ...no, that's the wrong show. The cop show. Never mind."
+        ],
+        "chatInsult": [
+          "Oh, ho! A critic! In the wild!",
+          "A sharp tongue. A sharp, sharp tongue. I'll use it in my monologue.",
+          "Ouch! That's going in the third-act confrontation.",
+          "Wow. You're really committing to the antagonist role. I respect that."
+        ],
+        "chatThanks": [
+          "Oh, thank YOU. A standing ovation. From one performer to another.",
+          "You're so welcome. Take a bow. No, I'll take the bow. Okay, both.",
+          "Gratitude! My favorite emotion! Right after betrayal!",
+          "*presses hand to chest* You're too kind. It was a small part."
+        ],
+        "chatSorry": [
+          "Oh, I forgive you! Immediately! In a single tearful beat!",
+          "*dabs eye* And that is why we do theater. For moments like this.",
+          "Apology accepted. Cue the reconciliation montage.",
+          "It's all right. It's all part of the script. You were fantastic."
+        ],
+        "chatSmall": [
+          "Ah, the pleasantries. The overture. How wonderful. The night? Dramatic. Moody. 'Act One, Scene Two.'",
+          "I'm doing marvelously, thank you for asking! It's like an audition, but with sirens!",
+          "A great night for it! A dark and stormy night! Not literally. Figuratively. Emotionally.",
+          "Splendid! Thank you for asking! No one ever asks the supporting cast."
+        ]
+      },
+      "unasked": [
+        "I want it on the record that I was in a school production of this exact scene. Okay, similar.",
+        "Do you ever feel like you're being watched? By an audience? Because I do. It's you.",
+        "I'm going to need a minute to process. In the car. With a monologue.",
+        "When this is a movie, I'd like to be played by someone with cheekbones."
+      ],
+      "questionsBack": [
+        {
+          "ask": "Do you want me to do the scene again, but sadder?",
+          "answers": [
+            {
+              "label": "No",
+              "say": "No, sir. No scene.",
+              "reply": "A shame. It had range.",
+              "anger": 2
+            },
+            {
+              "label": "Go on",
+              "say": "Sure. Go ahead.",
+              "reply": "Oh, thank you. Give me a second. I need to get into it.",
+              "anger": -2
+            },
+            {
+              "label": "Quiet",
+              "say": "Sir. Please. Quiet.",
+              "reply": "...Quiet. Yes. Understood. Silently emoting.",
+              "anger": 4
+            }
+          ]
+        },
+        {
+          "ask": "Is this the part where you read me my rights, or is that later? I'm blocking.",
+          "answers": [
+            {
+              "label": "Later",
+              "say": "Not yet.",
+              "reply": "Great! I'll hold my place! Marked it!",
+              "fear": -2
+            },
+            {
+              "label": "Maybe",
+              "say": "Depends on you.",
+              "reply": "Ooh, a twist. I love a twist.",
+              "panic": 4
+            },
+            {
+              "label": "Sir...",
+              "say": "Please just answer my questions.",
+              "reply": "Oh, we're going with the cold open. Understood.",
+              "anger": 3
             }
           ]
         }

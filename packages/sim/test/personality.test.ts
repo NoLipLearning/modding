@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { setClassicTypesOnly } from '../src/driver/personality';
 import type { CommandId } from '@ci/shared';
 import {
   emptyInput,
@@ -44,12 +45,15 @@ describe('personalities: the roll', () => {
   });
 
   test('same seed, same personality; different seeds spread over every type', () => {
+    // The shared test setup keeps seeds on the older six types; this one wants all of them.
+    setClassicTypesOnly(false);
     const seen = new Map<string, number>();
     for (let seed = 1; seed <= 400; seed++) {
       const a = makeWorld({ seed });
       expect(idOf(makeWorld({ seed }))).toBe(idOf(a));
       seen.set(idOf(a)!, (seen.get(idOf(a)!) ?? 0) + 1);
     }
+    setClassicTypesOnly(true);
     for (const p of PERSONALITIES) expect(seen.get(p.id) ?? 0).toBeGreaterThan(5);
   });
 

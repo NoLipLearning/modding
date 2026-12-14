@@ -29,7 +29,7 @@ import type { Civilian, Driver, DriverState, World } from './types';
 import { commandTarget } from './civilians/target';
 import { asSuspect, targetSuspect } from './suspects';
 import { COMMON, questionById, questionsFor, storyText } from './dialogue/story';
-import { callOuts, canAskWitness, TALKABLE, TELL_CUE } from './dialogue/talk';
+import { callOuts, canAskWitness, canChat, TALKABLE, TELL_CUE, type ChatKind } from './dialogue/talk';
 import { seatTellKind } from './driver/personality';
 import { backAnswers } from './dialogue/unasked';
 import { stopNext } from './dialogue/onekey';
@@ -89,12 +89,37 @@ export const talkFor = (w: World): readonly TalkId[] => {
 export type LineId = CommandId | `ask:${string}`;
 export const isAsk = (id: LineId): id is `ask:${string}` => id.startsWith('ask:');
 
+/** Mic mode's talk that is not an order or a question. */
+const CHAT_LABEL: Record<string, string> = {
+  insult: 'Insult them',
+  thanks: 'Thank them',
+  sorry: 'Apologise',
+  small: 'Small talk',
+};
+
+/**
+ * Whether a mic-mode line can be said right now: an order that is enabled, a question still open
+ * (or asked again), or a bit of chat with someone close enough to hear it.
+ */
+export function micLineEnabled(w: World, id: LineId): boolean {
+  return asSuspect(w, targetSuspect(w), () => micLineEnabledNow(w, id));
+}
+function micLineEnabledNow(w: World, id: LineId): boolean {
+  if (!isAsk(id)) return commandEnabled(w, id);
+  const a = id.slice(4);
+  if (a.startsWith('chat:')) return canChat(w);
+  if (a === 'accuse') return !!w.driver.story && canChat(w);
+  if (!w.driver.story || !canChat(w)) return false;
+  return !!questionById(w, a) && lineFits(w, a);
+}
+
 /** The short label for any quick-list line. */
 function lineLabelNow(w: World, id: LineId): string {
   if (!isAsk(id)) return COMMANDS[id].label;
   const a = id.slice(4);
   if (a === 'accuse') return COMMON.accuse.label;
   if (a === 'witness') return COMMON.witness.label;
+  if (a.startsWith('chat:')) return CHAT_LABEL[a.slice(5)] ?? 'Say something';
   if (a.startsWith('back:')) return backAnswers(w)[Number(a.slice(5))]?.label ?? '';
   if (a.startsWith('callout:')) {
     const f = w.driver.story?.facts.find((x) => x.id === a.slice(8));
@@ -116,6 +141,7 @@ function lineTextNow(w: World, id: LineId): string {
   const story = w.driver.story;
   if (a === 'accuse') return COMMON.accuse.text;
   if (a === 'witness') return COMMON.witness.text;
+  if (a.startsWith('chat:')) return COMMON.chat.officer[a.slice(5) as ChatKind]?.[0] ?? '';
   if (a.startsWith('back:')) return backAnswers(w)[Number(a.slice(5))]?.say ?? '';
   if (a.startsWith('callout:')) {
     const f = story?.facts.find((x) => x.id === a.slice(8));

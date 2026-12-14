@@ -40,6 +40,7 @@ export {
   followUps,
   storyLines,
   lineLabel,
+  micLineEnabled,
   lineText,
   isAsk,
   lineSaid,
@@ -157,7 +158,7 @@ export { spawnAmbient, pulledOver, pickViolator } from './traffic';
 export { allSuspects, asSuspect, targetSuspect, nearestSuspect, suspectAt } from './suspects';
 export type { ExtraReview } from './review';
 export { contradicted, notedFacts, type Story, type StoryFact } from './dialogue/story';
-export { TELL_CUE, type TellKind } from './dialogue/talk';
+export { TELL_CUE, CHAT_KINDS, type TellKind, type ChatKind } from './dialogue/talk';
 export {
   ACK_AFTER,
   ACK_EVERY,

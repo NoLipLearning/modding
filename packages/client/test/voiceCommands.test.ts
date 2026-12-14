@@ -31,7 +31,11 @@ describe('voice commands', () => {
       ['I am writing you a ticket', 'ticket'],
       ['Copy, en route', 'answer'],
       ['Come here', 'comeHere'],
-      ['nice weather tonight', null],
+      ['the sky is purple', null],
+      ['nice weather tonight', 'ask:chat:small'],
+      ['where are you headed tonight', 'ask:going'],
+      ['thank you for your cooperation', 'ask:chat:thanks'],
+      ['you idiot', 'ask:chat:insult'],
       ['', null],
     ];
     for (const [said, want] of cases) expect(matchVoice(said), said).toBe(want);

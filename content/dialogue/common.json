@@ -420,5 +420,108 @@
   "witness": {
     "label": "What did you see?",
     "text": "Did you see what happened here?"
+  },
+  "chat": {
+    "officer": {
+      "insult": [
+        "You're a real piece of work, you know that?",
+        "Wow. Just wow. What is wrong with you?",
+        "Pal, you are not the sharpest tool in the shed.",
+        "That's a spectacular decision-making record you've got."
+      ],
+      "thanks": [
+        "Thank you. I appreciate your cooperation.",
+        "Thanks. That helps a lot.",
+        "Appreciate it. Really.",
+        "Good, thank you. That's all I needed."
+      ],
+      "sorry": [
+        "I'm sorry about the hassle.",
+        "Sorry for the trouble tonight.",
+        "My apologies. Long shift.",
+        "Sorry about that. Didn't mean it that way."
+      ],
+      "small": [
+        "How's your night going?",
+        "Nice evening for it, huh?",
+        "Good evening. How are you doing tonight?",
+        "Quiet night out here, isn't it?"
+      ]
+    },
+    "reply": {
+      "insult": {
+        "calm": ["Wow. Okay. That's uncalled for.", "Hey. I'm being polite here.", "Was that necessary?"],
+        "nervous": [
+          "Oh. Okay. Sorry. I'm sorry. Was that a test?",
+          "I, I didn't do anything. Did I?",
+          "That's... that's hurtful, officer."
+        ],
+        "drunk": [
+          "Hey. Hey. That's my... that's hurtful. I'm a person.",
+          "Ooh. Rude. I like you less now. Slightly.",
+          "Okay but, like, ouch. Okay."
+        ],
+        "hostile": [
+          "Say that again. I dare you.",
+          "Yeah? Write that in your report.",
+          "Real professional, officer. Real professional."
+        ]
+      },
+      "thanks": {
+        "calm": ["You're welcome. Glad to help.", "No problem. Happy to cooperate.", "Sure. Anytime."],
+        "nervous": [
+          "Oh! You're welcome! I think! Is that the right thing to say?",
+          "Sorry! I mean, you're welcome!",
+          "It's no trouble! None at all!"
+        ],
+        "drunk": [
+          "Anytime, buddy. Anytime. I love a thank you.",
+          "You're welcome. Who are you?",
+          "Aw. You're nice. I'm gonna cry."
+        ],
+        "hostile": ["Don't thank me. Just don't push your luck.", "Yeah. Sure. Okay.", "Save it."]
+      },
+      "sorry": {
+        "calm": ["It's alright. Thank you for saying so.", "Apology accepted.", "Thanks. I appreciate that."],
+        "nervous": [
+          "No, no, it's fine! It's totally fine! Sorry!",
+          "Oh! You're sorry? I'm sorry! We're both sorry!",
+          "It's okay! I'm not mad! Are you mad?"
+        ],
+        "drunk": [
+          "Aww. It's okay, man. We're good. We're good.",
+          "Water under the bridge. What bridge?",
+          "S'okay. Hug? No? Fine."
+        ],
+        "hostile": [
+          "Yeah. Okay. Don't make it a habit.",
+          "Sure. Whatever.",
+          "Next time, think before you open your mouth."
+        ]
+      },
+      "small": {
+        "calm": [
+          "Good, thanks. Yourself?",
+          "Can't complain. Nice night for a drive.",
+          "It's fine. Quiet. Yeah.",
+          "Going alright, officer. Yours?"
+        ],
+        "nervous": [
+          "Oh! Good! Yes! It's going good! Is it going good for you?",
+          "Fine! Great! Thank you for asking! Nobody asks!",
+          "It's, it's good. It's a night. Yeah."
+        ],
+        "drunk": [
+          "Oh, it's, uh. It's night. Real night out there.",
+          "Doin' great, man. Great night. Moon's out. I think.",
+          "Good! You? Where's your hat? Oh, it's there."
+        ],
+        "hostile": [
+          "Don't ask me how my night is while I'm getting pulled over.",
+          "Great, until you showed up.",
+          "Fine. Is this a social call?"
+        ]
+      }
+    }
   }
 }

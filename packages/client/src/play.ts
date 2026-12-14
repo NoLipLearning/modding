@@ -15,8 +15,8 @@ import {
   callLooks,
   navGrid,
   inflection,
-  commandEnabled,
   lineLabel,
+  micLineEnabled,
   DT,
   emptyInput,
   isFinished,
@@ -162,7 +162,7 @@ export function createPlay(d: PlayDeps) {
     if (a === 'answer') {
       input.answerRadio();
       ok = !!w;
-    } else if (a && w && commandEnabled(w, a)) {
+    } else if (a && w && micLineEnabled(w, a)) {
       input.say(a);
       ok = true;
     }
@@ -173,7 +173,7 @@ export function createPlay(d: PlayDeps) {
     enabled: () => d.settings.micMode && !net && !!world && world.officer.alive,
     key: () => keyMap.mic,
     blocked: () => input.paused || !world || !world.officer.alive,
-    allowed: (a) => (a === 'answer' ? true : !!world && commandEnabled(world, a)),
+    allowed: (a) => (a === 'answer' ? true : !!world && micLineEnabled(world, a)),
     label: (a) => (a === 'answer' ? 'Copy that' : world ? lineLabel(world, a) : a),
     act: (a, clip, text) => {
       heard = { text, action: a, at: performance.now(), ok: true };

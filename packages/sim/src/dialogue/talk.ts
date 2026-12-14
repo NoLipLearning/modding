@@ -1,8 +1,8 @@
 import { dist2d, fillText, type EvidenceSource } from '@ci/shared';
 import { driverSay, dropPhone, setState } from '../driver/actions';
 import { freshLine } from '../driver/lines';
-import { bump } from '../driver/mood';
-import { flavourWhy, licenseLines, refusesLicense } from '../driver/personality';
+import { aggression, bump } from '../driver/mood';
+import { defOf, flavourWhy, hookOf, licenseLines, pickFresh, refusesLicense } from '../driver/personality';
 import { civActive, civSay } from '../civilians/ai';
 import { commandTarget } from '../civilians/target';
 import type { Civilian, DriverState, World } from '../types';
@@ -298,9 +298,57 @@ export function askWitness(world: World): void {
 
 /** A story line from the player's input: a question id, "accuse", "witness", "callout:<fact>" or "back:<answer>". */
 export function talkInput(world: World, id: string, firm = false): void {
-  if (id === 'witness') askWitness(world);
+  if (id.startsWith('chat:')) chatInput(world, id.slice(5));
+  else if (id === 'witness') askWitness(world);
   else if (id === 'accuse') accuse(world);
   else if (id.startsWith('callout:')) callOut(world, id.slice(8));
   else if (id.startsWith('back:')) answerBack(world, Number(id.slice(5)));
   else askQuestion(world, id, firm);
+}
+
+export const CHAT_KINDS = ['insult', 'thanks', 'sorry', 'small'] as const;
+export type ChatKind = (typeof CHAT_KINDS)[number];
+const CHAT_MOMENT = {
+  insult: 'chatInsult',
+  thanks: 'chatThanks',
+  sorry: 'chatSorry',
+  small: 'chatSmall',
+} as const;
+
+/** Whether the officer can say a chat line to the person in front of them right now. */
+export function canChat(world: World): boolean {
+  return world.officer.alive && !world.officer.down && TALKABLE.includes(world.driver.state);
+}
+
+/**
+ * Mic mode talk that is not an order or a question: an insult, thanks, an apology, small talk. The
+ * officer says it, and the person answers in their own words (their type's pool, plus their hook for
+ * small talk), moved a little by how it was said.
+ */
+function chatInput(world: World, kind: string): void {
+  if (!(CHAT_KINDS as readonly string[]).includes(kind) || !canChat(world)) return;
+  const k = kind as ChatKind;
+  const d = world.driver;
+  const m = world.mission;
+  if (world.t < m.cmdReadyAt || !officerMayTalk(world)) return;
+  m.cmdReadyAt = world.t + 1.1;
+  d.lastCmd = world.t;
+  const mine = COMMON.chat.officer[k];
+  say(world, { type: 'ask', id: `chat:${k}`, text: mine[Math.floor(world.rng.next() * mine.length)]! });
+  if (d.slump) return;
+  if (k === 'insult') {
+    aggression(world, 'insulted the person');
+    bump(world, 'anger', 10);
+  } else if (k === 'thanks') {
+    bump(world, 'anger', -6);
+    bump(world, 'fear', -4);
+  } else if (k === 'sorry') {
+    bump(world, 'anger', -8);
+  }
+  const own = defOf(d)?.lines[CHAT_MOMENT[k]] ?? [];
+  const hook = k === 'small' ? (hookOf(d)?.small ?? []) : [];
+  const pool = [...own, ...hook];
+  const text = pool.length ? pickFresh(d, pool) : null;
+  const fallback = COMMON.chat.reply[k][d.temper.kind];
+  driverSay(world, text ?? fallback[Math.floor(world.rng.next() * fallback.length)]!, true);
 }

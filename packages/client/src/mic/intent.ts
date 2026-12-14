@@ -1,4 +1,4 @@
-import { matchVoice, normalize, type VoiceAction } from '../voiceCommands';
+import { matchVoiceAll, normalize, type VoiceAction } from '../voiceCommands';
 
 /**
  * Mic mode: what a heard phrase means, and what to do when it is not clear (the "miss ladder").
@@ -17,6 +17,7 @@ export const SCARY: ReadonlySet<VoiceAction> = new Set<VoiceAction>([
   'ground',
   'knees',
   'shotsFired',
+  'ask:chat:insult',
 ]);
 
 /** Example phrases for the near-miss guesser (a few per order the traffic stop uses). */
@@ -129,8 +130,8 @@ export type Verdict =
  * (the ladder: "...what?", then the menu). `allowed` says which orders make sense now.
  */
 export function interpret(text: string, allowed: (a: VoiceAction) => boolean, misses: number): Verdict {
-  const exact = matchVoice(text);
-  if (exact && allowed(exact)) return { kind: 'match', action: exact, guess: false };
+  const exact = matchVoiceAll(text).find(allowed);
+  if (exact) return { kind: 'match', action: exact, guess: false };
   const g = guesses(text, allowed);
   const top = g[0];
   const second = g[1];

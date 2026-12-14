@@ -1,13 +1,16 @@
 import { modReachItem } from '../modifiers';
 import {
   clamp,
+  HooksFileSchema,
   PersonalitiesFileSchema,
+  type HookDef,
   type Intent,
   type PersonalityDef,
   type PersonalityMoment,
   type SeatTell,
 } from '@ci/shared';
 import personalitiesJson from '../../../../content/dialogue/personalities.json' with { type: 'json' };
+import hooksJson from '../../../../content/dialogue/hooks.json' with { type: 'json' };
 import { createRng } from '../rng';
 import { POSE_KEYS, POSES, type PoseKey } from '../skeleton';
 import type { Driver, World } from '../types';
@@ -22,6 +25,18 @@ import { bump } from './mood';
  */
 
 export const PERSONALITIES = PersonalitiesFileSchema.parse(personalitiesJson).personalities;
+export const HOOKS = HooksFileSchema.parse(hooksJson).hooks;
+/** The types added with mic mode. Tests with fixed seeds keep drawing only from the older six. */
+export const EXTRA_TYPES: ReadonlySet<string> = new Set(['over', 'bored', 'theater']);
+let classicOnly = false;
+/** Tests: draw only the older six types, so seeds tuned before the newer ones keep their person. */
+export function setClassicTypesOnly(on: boolean): void {
+  classicOnly = on;
+}
+/** How many of his last lines a new pick avoids. */
+export const RECENT_KEEP = 5;
+/** Chance a person has a hook at all. */
+const HOOK_ODDS = 0.7;
 
 /** What a personality is doing right now. */
 export type PersonalityState = {
@@ -41,6 +56,10 @@ export type PersonalityState = {
   nextIdle: number;
   /** Told to keep his hands on the wheel: no drifting hand until then. */
   calmUntil: number;
+  /** The one thing he is a bit obsessed with (content/dialogue/hooks.json), if any. */
+  hook?: string;
+  /** The last few lines he said from his own pools, so none comes round again too soon. */
+  recent?: string[];
 };
 
 export const personalityById = (id: string): PersonalityDef | undefined =>
@@ -64,14 +83,15 @@ export function rollPersonality(world: World, intent: Intent, record: string): P
   if (!world.incident.personalities) return null;
   const rng = createRng((world.seed ^ 0x7e4501a1) >>> 0);
   const pinned = world.opts?.personality ? personalityById(world.opts.personality) : undefined;
-  const weights = PERSONALITIES.map((p) => weightOf(p, intent, record));
+  const pool = classicOnly ? PERSONALITIES.filter((p) => !EXTRA_TYPES.has(p.id)) : PERSONALITIES;
+  const weights = pool.map((p) => weightOf(p, intent, record));
   const total = weights.reduce((a, b) => a + b, 0);
   let x = rng.next() * total;
-  let pick = PERSONALITIES[PERSONALITIES.length - 1]!;
-  for (let i = 0; i < PERSONALITIES.length; i++) {
+  let pick = pool[pool.length - 1]!;
+  for (let i = 0; i < pool.length; i++) {
     x -= weights[i]!;
     if (x < 0) {
-      pick = PERSONALITIES[i]!;
+      pick = pool[i]!;
       break;
     }
   }
@@ -86,8 +106,13 @@ export function rollPersonality(world: World, intent: Intent, record: string): P
     nextTell: -1,
     nextIdle: -1,
     calmUntil: 0,
+    ...(rng.next() < HOOK_ODDS ? { hook: HOOKS[Math.floor(rng.next() * HOOKS.length)]!.id } : {}),
   };
 }
+
+/** The driver's hook, if he has one. */
+export const hookOf = (d: Driver): HookDef | undefined =>
+  d.personality?.hook ? HOOKS.find((h) => h.id === d.personality!.hook) : undefined;
 
 /** Adds the personality's mood offsets to the mood the intent started with. */
 export function applyPersonalityMood(d: Driver): void {
@@ -114,11 +139,22 @@ function withDice<T>(d: Driver, fn: (rng: Dice) => T): T {
 
 const poolOf = (d: Driver, moment: PersonalityMoment) => defOf(d)?.lines[moment];
 
+/** Picks from `lines`, skipping what he said lately (when there is anything else to say). */
+export function pickFresh(d: Driver, lines: readonly string[]): string {
+  const p = d.personality;
+  const recent = p?.recent ?? [];
+  const fresh = lines.filter((l) => !recent.includes(l));
+  const pool = fresh.length ? fresh : lines;
+  const text = withDice(d, (rng) => rng.pick(pool));
+  if (p) p.recent = [...recent, text].slice(-RECENT_KEEP);
+  return text;
+}
+
 /** One of the personality's lines for a moment (null: it has none, use the shared ones). */
 export function personalLine(world: World, moment: PersonalityMoment): string | null {
   const d = world.driver;
   const lines = poolOf(d, moment);
-  return lines?.length ? withDice(d, (rng) => rng.pick(lines)) : null;
+  return lines?.length ? pickFresh(d, lines) : null;
 }
 
 /** Says the personality's line for a moment; false when it has none. */
