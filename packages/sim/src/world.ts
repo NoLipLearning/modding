@@ -21,6 +21,7 @@ import { POSES } from './skeleton';
 import { updateDriver } from './driver/ai';
 import { applyPersonalityMood } from './driver/personality';
 import { newTemper, rollTemper } from './driver/temper';
+import { driverBrain, feedBrains } from './brain/attach';
 import { MOOD_START, updateMood } from './driver/mood';
 import { applyTwists, rollTwists, updateTwists } from './driver/twists';
 import { dashArrive, rollWildcard, updateWildcard } from './driver/wildcards';
@@ -373,6 +374,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   d.story = rollStory(world, d, 0);
   applyPersonalityMood(d);
   rollTemper(world, d, 0);
+  d.brain = driverBrain(world, d, 'driver');
   // The story is the main suspect's: a lookout or second suspect has none of their own yet.
   if (opts.horde) startHorde(world);
   return world;
@@ -406,6 +408,7 @@ function createExtras(world: World, at: Parameters<typeof rolePoint>[0]): Driver
     d.firstShot = rng.range(0.7, 1.2);
     d.mood = modMood({ ...MOOD_START[d.intent] }, world.opts.mods);
     rollTemper(world, d, i + 1);
+    d.brain = driverBrain(world, d, `extra${i}`);
     d.yaw = world.driver.yaw;
     if (beat && !world.incident.roles.driver.onSight) d.beatAt = rng.range(beat.after[0], beat.after[1]);
     return d;
@@ -660,6 +663,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateSilence(world);
   updateUnasked(world);
   updateBleed(world);
+  feedBrains(world);
   recordFrame(world);
 }
 

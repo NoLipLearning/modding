@@ -1,4 +1,5 @@
 import { runsAt, wrapAngle, type TimeOfDay } from '@ci/shared';
+import { makeBrain } from './brain';
 import { CAR_HALF, newCar } from './vehicle';
 import { pursuitYield } from './pursuit';
 import { DT, type Vehicle, type World } from './types';
@@ -72,6 +73,7 @@ export function spawnAmbient(world: World, cars: number, people: number): void {
       next: (i + 1) % w.points.length,
       speed: world.rng.range(1.1, 1.5),
       phase: world.rng.range(0, 6.28),
+      brain: makeBrain(world.seed, `walker${n}`),
     });
   }
 }

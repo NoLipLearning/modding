@@ -1,4 +1,5 @@
 import { dist2d, type Vec3 } from '@ci/shared';
+import { K9_HINT, makeBrain, type Brain } from './brain';
 import { radio } from './mission';
 import { pointAt } from './points';
 import { createRng } from './rng';
@@ -30,6 +31,8 @@ export type K9Unit = {
   home: Vec3;
   /** Drugs on the driver: the dog will alert. */
   hit: boolean;
+  /** Plan 16 N1: traits and a short memory. */
+  brain?: Brain;
 };
 
 /** Share of traffic stops that get a dog. */
@@ -71,6 +74,7 @@ export function planK9(world: World, force = false): void {
     path: [],
     home,
     hit: rollFinds(world, false).some((f) => f.kind === 'drugs'),
+    brain: makeBrain(world.seed, 'k9', K9_HINT),
   };
 }
 

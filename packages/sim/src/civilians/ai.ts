@@ -9,6 +9,7 @@ import {
   type Vec3,
   type Zone,
 } from '@ci/shared';
+import { civilianHint, makeBrain } from '../brain';
 import { hashSeed } from '../modifiers';
 import { POSES } from '../skeleton';
 import { lineOfSight } from '../raycast';
@@ -78,6 +79,7 @@ export function createCivilians(world: World): Civilian[] {
         speakAt: 0,
         runPhase: 0,
         stagger: 0,
+        brain: makeBrain(world.seed, `civ:${def.id}`, civilianHint(behavior)),
       };
     });
 }
