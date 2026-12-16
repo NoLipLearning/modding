@@ -186,6 +186,9 @@ export type SimEvent =
   | E<'carCrash', { speed: number }>
   | E<'violation', { id: string }>
   | E<'pullingOver', { id: string }>
+  /** Plan 16 N7: an ambient driver leans on the horn (blocked), and a rare, minor road-rage outburst. */
+  | E<'carHonk', { id: string }>
+  | E<'roadRage', { id: string }>
   | E<'pulledOver', { id: string }>
   /** Spike strips: taken from a car or picked up off the road, put back, and thrown out (`a` to `b`). */
   | E<'stripTaken', { from: 'car' | 'road'; at?: Vec3 }>
@@ -416,6 +419,8 @@ export const SIM_EVENT_TYPES = [
   'carCrash',
   'violation',
   'pullingOver',
+  'carHonk',
+  'roadRage',
   'pulledOver',
   'stripTaken',
   'stripStowed',

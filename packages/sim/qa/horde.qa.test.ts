@@ -122,7 +122,7 @@ describe('horde', () => {
             c,
             d0: Math.hypot(c.pos.x - o.pos.x, c.pos.z - o.pos.z),
             at: w.t,
-            until: f.fleeUntil,
+            until: f.fleeUntil ?? 0,
             done: false,
           });
       }

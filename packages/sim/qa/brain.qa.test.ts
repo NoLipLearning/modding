@@ -135,6 +135,7 @@ describe('NPC brain (plan 16, N1)', () => {
   test('brains never draw from world.rng: calls, traffic and the shared dice match the base branch', () => {
     // Recorded on the branch before brains existed (same script, `git stash` of packages/sim/src):
     // the calls dispatch offered, a hash of every car's position each second, and the rng state.
+    // (The car hashes were re-recorded for plan 16 N7: cars now swerve and yield. Calls and rng are unchanged.)
     const GOLD: { calls: string[]; carsHash: number; rng: number }[] = [
       {
         calls: [
@@ -142,7 +143,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'motel-noise|312604012|handedOff',
           'welfare-check|1589330206|handedOff',
         ],
-        carsHash: 2995492794,
+        carsHash: 2540457687,
         rng: 3151602051,
       },
       {
@@ -151,7 +152,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'stuck-at-crossing|1645681693|handedOff',
           'ride-along|1448819478|handedOff',
         ],
-        carsHash: 880426352,
+        carsHash: 2566942680,
         rng: 688200569,
       },
       {
@@ -160,7 +161,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'domestic-3b|464025670|handedOff',
           'slumped-driver|493406326|handedOff',
         ],
-        carsHash: 50080324,
+        carsHash: 2693414584,
         rng: 688200570,
       },
       {
@@ -169,7 +170,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'traffic-stop|84389518|handedOff',
           'barricaded-man|761358385|handedOff',
         ],
-        carsHash: 2501057670,
+        carsHash: 3894243270,
         rng: 3151602054,
       },
       {
@@ -178,7 +179,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'case-chiefs-parking-spot|1620049277|handedOff',
           'ride-along|135235241|handedOff',
         ],
-        carsHash: 3377262927,
+        carsHash: 40406469,
         rng: 688200572,
       },
     ];
