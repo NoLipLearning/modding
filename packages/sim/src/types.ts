@@ -10,6 +10,7 @@ import type { Story } from './dialogue/story';
 import type { PersonalityState } from './driver/personality';
 import type { TemperState } from './driver/temper';
 import type { Face } from './faces';
+import type { Brain } from './brain/traits';
 import type { TellKind } from './dialogue/talk';
 import type { Floor } from './dialogue/floor';
 import type {
@@ -254,6 +255,8 @@ export type Officer = {
   seated?: boolean;
   /** Set on the AI backup officer: what he's doing. No player drives him. */
   ai?: BackupBrain;
+  /** Plan 16 N1: the backup officer's traits and a short memory (players have none). */
+  brain?: Brain;
   /** Carrying a spike strip (see `spikes.ts`). */
   strip?: boolean;
   /** On the ground and able to be got back up (see `officerDown.ts`): since when, until when, how far a partner has got, and the tick they last held on. */
@@ -418,6 +421,8 @@ export type Driver = {
   punchT: number;
   /** How he reads at a glance: rolled at the start, flipped by how he is treated (see `driver/temper.ts`). */
   temper: TemperState;
+  /** Plan 16 N1: traits and a short memory, rolled from their own stream (plain JSON). */
+  brain?: Brain;
 };
 
 /** What a civilian is doing right now. */
@@ -450,6 +455,8 @@ export type Civilian = {
   stagger: number;
   /** Plan 13: a horde fighter's brain (see `horde.ts`). */
   fighter?: Fighter;
+  /** Plan 16 N1: traits and a short memory. */
+  brain?: Brain;
 };
 
 export type GroundGun = { visible: boolean; pos: Vec3; ry: number; item?: 'gun' | 'knife' };
@@ -679,6 +686,8 @@ export type Walker = {
   pose?: string;
   /** Seconds before this walker will stop at a wait point again. */
   waitCool?: number;
+  /** Plan 16 N1: traits and a short memory. */
+  brain?: Brain;
 };
 
 export type World = {
@@ -708,6 +717,8 @@ export type World = {
   cars: Vehicle[];
   /** Pedestrians on the patrol map (empty on a call). */
   walkers: Walker[];
+  /** Plan 16 N1: how many of `events` the people's memories have already heard. */
+  brainAt?: number;
   /** Spike strips lying on the road (missing until one is laid). */
   strips?: Strip[];
   /** The pursuit this patrol has been asked to help stop, once there is one. */

@@ -1,3 +1,4 @@
+import { BACKUP_HINT, makeBrain } from './brain';
 import { CHEST_Y } from './skeleton';
 import { dist2d, type CommandId, type Vec3 } from '@ci/shared';
 import { doorSegment } from './doors';
@@ -295,6 +296,7 @@ export function updateBackupArrival(world: World, makeOfficer: (at: Vec3) => Off
     const o = makeOfficer(car.pos);
     o.name = BACKUP_NAME;
     o.ai = { ...newBrain(world, 'driving'), stop: lane.stop };
+    o.brain = makeBrain(world.seed, 'backup', BACKUP_HINT);
     o.seated = true;
     world.officers.push(o);
     car.seats[0] = world.officers.length - 1;
@@ -303,6 +305,7 @@ export function updateBackupArrival(world: World, makeOfficer: (at: Vec3) => Off
     const o = makeOfficer(walkInPoint(world, anchorOf(world)));
     o.name = BACKUP_NAME;
     o.ai = newBrain(world, 'onFoot');
+    o.brain = makeBrain(world.seed, 'backup', BACKUP_HINT);
     o.fl = true;
     world.officers.push(o);
   }
