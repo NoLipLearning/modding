@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paid Leave PD: Polish Samples</title>
+<style>
+:root{--bg:#0e1116;--card:#171c24;--ink:#e8ecf2;--dim:#8b95a5;--red:#e0392d;--blue:#3b82f6;--gold:#f5c542}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:28px 20px 8px;max-width:960px;margin:auto}h1{margin:0 0 4px;font-size:26px}
+header p{color:var(--dim);margin:4px 0}
+.badge{display:inline-block;background:var(--gold);color:#111;font-weight:700;border-radius:4px;padding:1px 8px;font-size:12px;margin-left:6px}
+section{max-width:960px;margin:18px auto;background:var(--card);border-radius:12px;padding:18px 20px}
+h2{margin:0 0 2px;font-size:19px}.note{color:var(--dim);margin:0 0 12px}
+.pick{color:var(--gold);font-size:13px;margin-top:10px}
+button{background:#263040;color:var(--ink);border:1px solid #394658;border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;margin:3px 4px 3px 0}
+button:hover{background:#31405a}button:active{transform:scale(.97)}
+.stage{position:relative;background:#05070a;border-radius:8px;overflow:hidden;height:260px}
+canvas{display:block;width:100%;height:260px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+/* IA card */
+.ia{position:relative;height:300px;background:#05070a;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.card{width:420px;background:#f1ead6;color:#222;padding:16px 18px;border-radius:4px;transform:translateY(-420px) rotate(-4deg);box-shadow:0 10px 30px #000a;font-family:Georgia,serif}
+.card.in{animation:slam .45s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes slam{0%{transform:translateY(-420px) rotate(-8deg) scale(1.3)}70%{transform:translateY(8px) rotate(-1deg) scale(.98)}100%{transform:translateY(0) rotate(-1.5deg) scale(1)}}
+.card small{letter-spacing:2px;text-transform:uppercase;color:#777}
+.card h3{margin:4px 0 6px;font-size:21px;line-height:1.15}.card p{margin:0;color:#444}
+.stamp{position:absolute;right:14px;bottom:12px;border:4px solid var(--red);color:var(--red);font:900 22px Impact,sans-serif;padding:2px 10px;transform:rotate(-14deg) scale(3);opacity:0;letter-spacing:2px}
+.stamp.in{animation:st .22s .5s ease-in forwards}
+@keyframes st{to{transform:rotate(-14deg) scale(1);opacity:.9}}
+.shake{animation:shk .25s}
+@keyframes shk{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-3px,2px)}}
+.replay{position:absolute;left:10px;top:10px;background:#000a;padding:4px 10px;border-radius:4px;font-size:12px;color:#fff;display:none}
+.replay.on{display:block}.replay:before{content:"● ";color:var(--red);animation:bl 1s infinite}@keyframes bl{50%{opacity:0}}
+/* mockups */
+.hud{position:relative;height:240px;background:linear-gradient(#2a3a4f,#141b24);border-radius:8px;overflow:hidden}
+.prompt{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);background:#000b;border:1px solid #fff5;border-radius:6px;padding:8px 16px;opacity:0;transition:opacity .5s}
+.prompt.show{opacity:1}.key{display:inline-block;border:1px solid #fff;border-radius:4px;padding:0 7px;margin:0 3px;font-weight:700}
+.sus{position:absolute;left:46%;top:60px;width:50px;height:120px;background:#8a6a4f;border-radius:24px 24px 6px 6px;transition:transform .25s}
+.sus:before{content:"";position:absolute;left:12px;top:-36px;width:26px;height:30px;border-radius:50%;background:#a7825f}
+.sus.tell{animation:tell .12s infinite alternate;box-shadow:0 0 0 3px var(--red),0 0 30px 6px #e0392d88}
+@keyframes tell{to{transform:translateX(4px) scale(1.04)}}
+.bang{position:absolute;left:calc(46% + 12px);top:6px;font:900 38px Impact;color:var(--red);opacity:0}.bang.on{opacity:1;animation:pop .3s}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.5)}}
+.sus.lunge{transform:translateX(-90px) scale(1.5)}
+.menu button{opacity:0;transform:translateY(8px);animation:mi .4s forwards;min-width:200px;display:block}
+@keyframes mi{to{opacity:1;transform:none}}
+.menu button:nth-child(2){animation-delay:.1s}.menu button:nth-child(3){animation-delay:.2s}
+.menu button:hover{transform:translateX(6px);border-color:var(--gold)}
+.toast{position:absolute;right:12px;bottom:12px;background:#111d;border:1px solid var(--blue);border-radius:8px;padding:8px 12px;transform:translateY(80px);transition:transform .3s}
+.toast.show{transform:none}
+label{color:var(--dim)}input[type=range]{vertical-align:middle}
+.ba{display:inline-flex;border:1px solid #394658;border-radius:8px;overflow:hidden}
+.ba button{margin:0;border:0;border-radius:0}.ba button.on{background:var(--blue)}
+</style></head><body>
+<header>
+<h1>Paid Leave PD: polish samples <span class="badge">NOT IN THE GAME</span></h1>
+<p>Working demos of each polish idea. Nothing here touches the game branch. Turn your sound on, then press the buttons. Each box ends with my pick.</p>
+</header>
+
+<section id="s1"><h2>1. End-of-shift payoff: card slam + stamp + auto-replay</h2>
+<p class="note">The Internal Affairs card drops in, thuds, gets stamped, the screen jolts, and the best moment replays behind it.</p>
+<div class="row"><button onclick="slam()">▶ Play the slam</button><label><input type="checkbox" id="slamSound" checked> sound</label></div>
+<div class="ia" id="ia"><div class="replay" id="rep">REPLAY · 0:14 · BEST MOMENT</div>
+<div class="card" id="card"><small>Internal Affairs · Case 0417</small><h3 id="hl">Officer Praised For Calm De-escalation, Also Shot A Mailbox</h3><p>The Daily Disclaimer: "All the news that fits the press release"</p><div class="stamp" id="stamp">UNDER REVIEW</div></div></div>
+<div class="pick">PICK: build this first. Cheap, every shift has it, and it is the moment friends laugh at.</div></section>
+
+<section id="s2"><h2>2. Hit feel: freeze, kick, flash, thump</h2>
+<p class="note">Click the target. Flip between plain and polished. Polished adds a 60 ms freeze, a camera kick, a white flash, and a sharp crack with a low thump.</p>
+<div class="row"><div class="ba"><button id="hfA">Plain</button><button id="hfB" class="on">Polished</button></div><button onclick="tasered()">⚡ Taser hit</button></div>
+<div class="stage" id="hitStage"><canvas id="hit" width="900" height="260"></canvas></div>
+<div class="pick">PICK: build second. Half a day of work, and it makes every shot feel like it matters.</div></section>
+
+<section id="s3"><h2>3. Sound gaps: horn, siren by distance, footsteps by floor, town hum</h2>
+<p class="note">Synthesized stand-ins so you can judge the idea. The real game would use proper recordings.</p>
+<div class="row"><button onclick="horn()">📯 Car horn</button><button onclick="siren(true)">🚨 Siren on</button><button onclick="siren(false)">Siren off</button>
+<label>Distance <input type="range" id="dist" min="0" max="100" value="10" oninput="sirenDist()"></label></div>
+<div class="row"><b>Footsteps:</b><button onclick="steps('concrete')">Concrete</button><button onclick="steps('grass')">Grass</button><button onclick="steps('gravel')">Gravel</button><button onclick="steps('wood')">Wood floor</button></div>
+<div class="row"><button id="hum" onclick="town()">🌆 Town background hum: off</button></div>
+<div class="pick">PICK: build the town hum and footsteps first. They fix "dead silent" for almost nothing.</div></section>
+
+<section id="s4"><h2>4. Car feel: body lean, slide, crash shake and crunch</h2>
+<p class="note">Left and right arrows steer, up goes faster. Press the crash button for the shake and crunch.</p>
+<div class="row"><button onclick="carCrash()">💥 Crash</button><label><input type="checkbox" id="lean" checked> lean + skid</label></div>
+<div class="stage" id="carStage"><canvas id="car" width="900" height="260"></canvas></div>
+<div class="pick">PICK: crash shake + crunch now, lean and skid marks later with the vehicles plan.</div></section>
+
+<section id="s5"><h2>5. Camera: bodycam sway, hit jolt, taser flinch</h2>
+<p class="note">A mock bodycam view. Try each button.</p>
+<div class="row"><label><input type="checkbox" id="sway" checked> sway</label><button onclick="jolt()">👊 Get hit</button><button onclick="flinch()">⚡ Get tased</button></div>
+<div class="hud" id="cam"><div class="sus" style="left:60%;top:70px;background:#6b4f3a"></div>
+<div style="position:absolute;left:10px;top:8px;font:12px monospace;color:#fff9">REC ● 00:12:44</div></div>
+<div class="pick">PICK: sway and the hit jolt. Keep the taser blur short so it never feels like a bug.</div></section>
+
+<section id="s6"><h2>6. First-shift prompts (mockup)</h2>
+<p class="note">A short hint the first time you do each thing, then it never shows again.</p>
+<div class="hud"><div class="prompt" id="pr"></div><div class="sus" style="left:30%"></div></div>
+<button onclick="prompts()">▶ Replay the three hints</button>
+<div class="pick">PICK: yes. This is what lets a friend play unaided, which is your finish line.</div></section>
+
+<section id="s7"><h2>7. Readable suspects: tell before they attack (mockup)</h2>
+<p class="note">Wind-up shake, red outline, exclamation mark and a warning tick, then the lunge. Fair warning, funnier fails.</p>
+<div class="hud" id="susHud"><div class="bang" id="bang">!</div><div class="sus" id="sus"></div></div>
+<button onclick="tell()">▶ Play the tell</button>
+<div class="pick">PICK: extend the wind-ups you just merged with the outline and warning tick.</div></section>
+
+<section id="s8"><h2>8. Menu and HUD polish</h2>
+<p class="note">Buttons fade in one by one, slide on hover, and click with a tick. Hover and press.</p>
+<div class="menu" id="menu"><button>Start shift</button><button>Co-op</button><button>Settings</button></div>
+<button onclick="remenu()">↻ Replay fade-in</button>
+<div class="pick">PICK: cheap and last. Nice, but nobody laughs at a menu.</div></section>
+
+<section id="s9"><h2>9. Share button (mockup)</h2>
+<p class="note">One press saves a 10-second clip of the funniest moment.</p>
+<div class="hud" style="height:160px"><div class="toast" id="toast">🎬 Saved: funniest-moment.webm (10 s)</div>
+<button style="position:absolute;left:12px;bottom:12px" onclick="share()">🎬 Share clip</button></div>
+<div class="pick">PICK: later. It needs real recording work, and the end card replay gets you most of the value.</div></section>
+
+<script>
+const AC=new (window.AudioContext||window.webkitAudioContext)();let A=()=>{if(AC.state!=='running')AC.resume();return AC};
+function noise(d){const b=A().createBuffer(1,A().sampleRate*d,A().sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;return b}
+function tone(f,t,d,type='sine',v=.3,f2){const c=A(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,c.currentTime+t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,c.currentTime+t+d);g.gain.setValueAtTime(v,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+d);o.connect(g).connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+d+.05)}
+function burst(t,d,v,hp=0,lp=20000){const c=A(),s=c.createBufferSource();s.buffer=noise(d);const h=c.createBiquadFilter();h.type='highpass';h.frequency.value=hp;const l=c.createBiquadFilter();l.type='lowpass';l.frequency.value=lp;const g=c.createGain();g.gain.setValueAtTime(v,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+d);s.connect(h).connect(l).connect(g).connect(c.destination);s.start(c.currentTime+t)}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// 1
+const HLS=["Officer Praised For Calm De-escalation, Also Shot A Mailbox","Department Reviews Own Review Of Review","Suspect Cuffed, Paperwork Wins By Knockout","City Thanks Officer For Brave Parking Enforcement"];let hi=0;
+async function slam(){const c=document.getElementById('card'),s=document.getElementById('stamp'),ia=document.getElementById('ia'),r=document.getElementById('rep');
+c.classList.remove('in');s.classList.remove('in');r.classList.remove('on');ia.classList.remove('shake');void c.offsetWidth;
+document.getElementById('hl').textContent=HLS[hi++%HLS.length];r.classList.add('on');ia.style.background='linear-gradient(#2a3a4f,#05070a)';
+const snd=document.getElementById('slamSound').checked;c.classList.add('in');
+if(snd){tone(120,.28,.25,'sine',.7,40);burst(.28,.15,.4,0,900)}
+await sleep(280);ia.classList.add('shake');s.classList.add('in');
+if(snd){await sleep(250);burst(0,.08,.8,300,6000);tone(90,0,.3,'square',.4,45)}}
+// 2
+let hf='B';hfA.onclick=()=>{hf='A';hfA.classList.add('on');hfB.classList.remove('on')};hfB.onclick=()=>{hf='B';hfB.classList.add('on');hfA.classList.remove('on')};
+const hc=document.getElementById('hit'),hx=hc.getContext('2d');let kick=0,flash=0,freeze=0,tgt={x:450,y:140,hit:0,tase:0},T0=0;
+function hitDraw(t){requestAnimationFrame(hitDraw);if(freeze>t)return;const k=kick>0?kick:0;kick*=.85;flash*=.8;
+hx.save();hx.clearRect(0,0,900,260);hx.translate((Math.random()-.5)*k,(Math.random()-.5)*k+k*.4);
+hx.fillStyle='#16202b';hx.fillRect(0,0,900,260);hx.fillStyle='#202a35';hx.fillRect(0,170,900,90);
+const wob=Math.sin(t/200)*(tgt.tase>0?9:2);tgt.tase=Math.max(0,tgt.tase-.02);
+hx.fillStyle=tgt.tase>0?'#6bb8ff':tgt.hit>0?'#c44':'#8a6a4f';tgt.hit=Math.max(0,tgt.hit-.05);
+hx.beginPath();hx.arc(tgt.x+wob,tgt.y-50,24,0,7);hx.fill();hx.fillRect(tgt.x-24+wob,tgt.y-26,48,100);
+hx.fillStyle='#fff';hx.fillRect(448,128,4,4);
+if(flash>.02){hx.fillStyle='rgba(255,255,255,'+flash*.5+')';hx.fillRect(0,0,900,260)}hx.restore()}
+requestAnimationFrame(hitDraw);
+hc.onclick=e=>{tgt.hit=1;if(hf==='A'){burst(0,.1,.3,500,5000);return}
+kick=18;flash=1;freeze=performance.now()+60;burst(0,.07,.9,1500,9000);tone(110,0,.22,'sine',.8,45);burst(.02,.12,.3,0,500)};
+window.tasered=()=>{tgt.tase=1;if(hf==='A'){burst(0,.4,.2,2000);return}burst(0,.6,.35,3000);tone(1800,0,.5,'sawtooth',.12,500);kick=10;flash=.6};
+// 3
+let sirenNodes=null;
+window.horn=()=>{const c=A();[392,494].forEach(f=>{const o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.12,c.currentTime);g.gain.setValueAtTime(.12,c.currentTime+.5);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.65);const l=c.createBiquadFilter();l.type='lowpass';l.frequency.value=1500;o.connect(l).connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.7)})};
+window.siren=on=>{if(sirenNodes){sirenNodes.o.stop();sirenNodes=null}if(!on)return;const c=A(),o=c.createOscillator(),l=c.createOscillator(),lg=c.createGain(),g=c.createGain(),f=c.createBiquadFilter();o.type='sawtooth';o.frequency.value=800;l.frequency.value=.7;lg.gain.value=300;l.connect(lg).connect(o.frequency);f.type='lowpass';o.connect(f).connect(g).connect(c.destination);o.start();l.start();sirenNodes={o,g,f};sirenDist()};
+window.sirenDist=()=>{if(!sirenNodes)return;const d=dist.value/100;sirenNodes.g.gain.value=.22*Math.pow(1-d,2)+.005;sirenNodes.f.frequency.value=6000*Math.pow(1-d,2)+300};
+window.steps=s=>{const P={concrete:[2500,6000,.5],grass:[300,1200,.25],gravel:[1200,9000,.7],wood:[200,2200,.55]}[s];for(let i=0;i<4;i++){burst(i*.38,.08,P[2]*.7,P[0],P[1]);if(s==='wood')tone(140,i*.38,.1,'sine',.3,90)}};
+let humN=null;window.town=()=>{if(humN){humN.stop();humN=null;hum.textContent='🌆 Town background hum: off';return}const c=A(),s=c.createBufferSource();s.buffer=noise(4);s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=380;const g=c.createGain();g.gain.value=.12;s.connect(f).connect(g).connect(c.destination);s.start();humN=s;hum.textContent='🌆 Town background hum: ON (click to stop)'};
+// 4
+const cc=document.getElementById('car'),cx=cc.getContext('2d');const K={};addEventListener('keydown',e=>{K[e.key]=1;if(e.key.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>K[e.key]=0);
+let car={x:300,v:3,a:0,vy:0,shake:0};let skids=[];
+function carLoop(){requestAnimationFrame(carLoop);const st=(K.ArrowRight?1:0)-(K.ArrowLeft?1:0);car.v+=(K.ArrowUp?.05:-.01);car.v=Math.max(2,Math.min(9,car.v));car.a+=((st*.25)-car.a)*.12;
+const on=lean.checked;car.x+=st*2.5;car.x=Math.max(60,Math.min(840,car.x));car.shake*=.88;
+cx.save();cx.clearRect(0,0,900,260);cx.translate((Math.random()-.5)*car.shake,(Math.random()-.5)*car.shake);cx.fillStyle='#222a33';cx.fillRect(0,0,900,260);
+cx.strokeStyle='#fff4';cx.setLineDash([30,30]);cx.lineDashOffset=-(performance.now()*car.v/20)%60;cx.beginPath();cx.moveTo(0,130);cx.lineTo(900,130);cx.stroke();
+if(on&&Math.abs(st)&&car.v>5)skids.push({x:car.x,t:1});skids=skids.filter(s=>(s.t-=.01)>0);skids.forEach(s=>{cx.fillStyle='rgba(0,0,0,'+s.t*.6+')';cx.fillRect(s.x-30,185,4,4)});
+cx.translate(car.x,170);cx.rotate(on?car.a*.25:0);cx.fillStyle='#2b6cb0';cx.fillRect(-45,-18,90,34);cx.fillStyle='#9fd0ff';cx.fillRect(-18,-30,40,14);cx.fillStyle='#111';cx.fillRect(-35,12,16,10);cx.fillRect(20,12,16,10);cx.restore()}
+carLoop();
+window.carCrash=()=>{car.shake=26;burst(0,.2,.9,0,3000);burst(.05,.35,.5,800,7000);tone(70,0,.4,'square',.5,30);[.1,.17,.26].forEach(t=>tone(2200+Math.random()*1500,t,.05,'triangle',.15))};
+// 5
+const cam=document.getElementById('cam');let jt=0,fl=0;
+(function cl(t){requestAnimationFrame(cl);const s=sway.checked?1:0;const x=Math.sin(t/700)*2*s+(Math.random()-.5)*jt,y=Math.sin(t/420)*2.5*s+(Math.random()-.5)*jt;jt*=.9;fl*=.97;cam.style.transform='translate('+x+'px,'+y+'px)';cam.style.filter='blur('+fl*5+'px) saturate('+(1+fl)+')'})(0);
+window.jolt=()=>{jt=26;tone(100,0,.2,'sine',.6,50);burst(0,.08,.5,0,1200)};window.flinch=()=>{fl=1;jt=14;burst(0,.5,.25,3000);tone(1800,0,.4,'sawtooth',.1,500)};
+// 6
+window.prompts=async()=>{const p=document.getElementById('pr');const L=['Hold <span class="key">F</span> to look and speak','Press <span class="key">N</span> to talk to the suspect','Press <span class="key">R</span> to call it in'];for(const l of L){p.innerHTML=l;p.classList.add('show');await sleep(2200);p.classList.remove('show');await sleep(700)}};
+// 7
+window.tell=async()=>{const s=document.getElementById('sus'),b=document.getElementById('bang');s.className='sus';b.classList.remove('on');await sleep(300);s.classList.add('tell');b.classList.add('on');tone(1400,0,.07,'square',.2);tone(1400,.12,.07,'square',.2);await sleep(900);s.classList.remove('tell');s.classList.add('lunge');burst(0,.15,.3,500);await sleep(600);s.classList.remove('lunge');b.classList.remove('on')};
+// 8
+const clk=()=>{burst(0,.02,.4,3000,9000)};document.querySelectorAll('#menu button').forEach(b=>{b.onmouseenter=()=>tone(900,0,.04,'sine',.08);b.onclick=clk});
+window.remenu=()=>{const m=document.getElementById('menu'),h=m.innerHTML;m.innerHTML='';void m.offsetWidth;m.innerHTML=h;m.querySelectorAll('button').forEach(b=>{b.onmouseenter=()=>tone(900,0,.04,'sine',.08);b.onclick=clk})};
+// 9
+window.share=async()=>{const t=document.getElementById('toast');tone(660,0,.1,'sine',.2);tone(990,.1,.15,'sine',.2);t.classList.add('show');await sleep(2500);t.classList.remove('show')};
+</script></body></html>
