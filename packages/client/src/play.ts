@@ -894,6 +894,13 @@ export function createPlay(d: PlayDeps) {
         if (!e.hit) sfx.whiz();
         break;
       }
+      case 'tell': {
+        // Plan 16 N3: the warning before a danger. (The suspect's fist already has its own grunt.)
+        if (!('who' in e) || (e.who === 'driver' && e.kind === 'swing')) break;
+        const c = e.who === 'civilian' ? w.civilians.find((x) => x.id === e.civ) : undefined;
+        sfx.tell(c ? { x: c.pos.x, y: 1.2, z: c.pos.z } : e.who === 'driver' ? driverAt(w, e) : undefined);
+        break;
+      }
       case 'shove':
         if (mine(e)) shoveAt = e.t;
         if (e.hit) {

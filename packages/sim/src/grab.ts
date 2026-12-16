@@ -1,6 +1,7 @@
 import { dist2d } from '@ci/shared';
 import { driverSay, setState } from './driver/actions';
 import { bump } from './driver/mood';
+import { tellNow, windupSeconds } from './tells';
 import { driverFists, pushBack } from './fists';
 import { DT, type PlayerInput, type World } from './types';
 
@@ -24,6 +25,8 @@ export const GRAB = {
 export type GrabState = {
   phase: 'tell' | 'struggle';
   at: number;
+  /** How long the tell lasts (from his temper; plan 16 N3). Missing in older snapshots: `GRAB.tell`. */
+  len?: number;
   bar: number;
   tool: 1 | 2;
   oi: number;
@@ -68,8 +71,10 @@ export function updateGrab(world: World, oi: number, input: PlayerInput): Player
     tool: tool as 1 | 2,
     oi,
     held: !!input.interact,
+    len: windupSeconds(d),
   };
   world.events.push({ t: world.t, type: 'grab', phase: 'tell', ...(oi ? { oi } : {}) });
+  tellNow(world, 'grab', world.grab.len!);
   driverSay(world, world.rng.pick(['Gimme that!', "That's mine now!", 'Give it here!']), true);
   return input;
 }
@@ -84,7 +89,7 @@ function tick(world: World, g: GrabState, input: PlayerInput): PlayerInput {
       end(world, 'cancel');
       return input;
     }
-    if (world.t - g.at >= GRAB.tell - 1e-6) {
+    if (world.t - g.at >= (g.len ?? GRAB.tell) - 1e-6) {
       g.phase = 'struggle';
       g.at = world.t;
       world.events.push({ t: world.t, type: 'grab', phase: 'struggle', ...tag });

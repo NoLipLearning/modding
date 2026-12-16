@@ -4,6 +4,7 @@ import { lineOfSight } from '../raycast';
 import { POSES } from '../skeleton';
 import { DT, type World } from '../types';
 import { chase, driverSay } from './actions';
+import { windingUp, windupReady, windupSeconds } from '../tells';
 import { freshLine } from './lines';
 
 /**
@@ -54,7 +55,8 @@ export function brawl(world: World, dist: number): { pose: number[]; yaw: number
   }
   d.punchT = Math.max(0, d.punchT - DT);
   d.fireCd -= DT;
-  if (d.fireCd <= 0) {
+  // Plan 16 N3: the fist goes back (a visible wind-up) before every punch.
+  if (windupReady(world, d, 'swing', windupSeconds(d), d.fireCd)) {
     d.fireCd = world.rng.range(0.7, 1.4);
     d.punchT = PUNCH_S;
     c.stagger = 0.45;
@@ -62,7 +64,7 @@ export function brawl(world: World, dist: number): { pose: number[]; yaw: number
     if (world.rng.next() < 0.35) driverSay(world, world.rng.pick(TAUNTS));
     else if (world.rng.next() < 0.3) civSay(world, c, world.rng.pick(HURT));
   }
-  return { pose: d.punchT > 0 ? POSES.punch : POSES.agitated, yaw: face };
+  return { pose: d.punchT > 0 ? POSES.punch : windingUp(d, 'swing') ? POSES.hookWindR : POSES.agitated, yaw: face };
 }
 
 /** Broken up: he turns on the officer, and the call's reach beat starts counting. */

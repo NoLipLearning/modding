@@ -22,6 +22,7 @@ import { temperPose } from './temper';
 import { seatLook, seatPose, updateSeated } from './personality';
 import { officerConversing } from '../dialogue/floor';
 import { lookedAt } from '../dialogue/delivery';
+import { tellNow, windingUp, windupOnce, windupReady, windupSeconds } from '../tells';
 
 export type DriverHooks = { fire(world: World): void; stab(world: World): void };
 
@@ -82,6 +83,8 @@ function checkFlee(world: World, dist: number): void {
   const d = world.driver;
   if (d.intent !== 'flee' || d.fledOnce || d.t < 1) return;
   if (dist < 3.1) {
+    // Plan 16 N3: he shows he is about to bolt (weight shifts, eyes dart) before he goes.
+    if (!windupReady(world, d, 'bolt')) return;
     d.fledOnce = true;
     dropPhone(world);
     setState(world, 'flee');
@@ -282,10 +285,13 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       else if (world.rng.next() < DT * (d.temper.kind === 'hostile' ? 0.25 : 0.15))
         driverSay(world, freshLine(world, 'agit'));
       checkFlee(world, dist);
+      if (windingUp(d, 'bolt')) target = POSES.agitated;
       break;
     }
     case 'reaching':
       target = POSES.reach;
+      // The hand going for the waistband is the wind-up; the item shows a second later.
+      if (prevT === 0) tellNow(world, 'draw', 1.0);
       yawT = -Math.PI / 2;
       if (d.t > 1.0 && !d.gunOut && !d.knifeOut && !d.phoneOut) {
         const item = d.reachGun
@@ -334,13 +340,18 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         target = POSES.agitated;
         if (prevT < 0.2 && d.t >= 0.2) driverSay(world, 'Get out! Get out of my house!', true);
         if (dist > STAB_REACH * 0.85 && o.alive && d.flinch <= 0) {
+          // Plan 16 N3: shoulders drop and he fixes on the officer before he comes at him.
+          if (!windupOnce(world, d, 'charge')) break;
           yawT = chase(world, o.pos, d.legHits > 0 ? 1.4 : 2.7);
           d.runPhase += DT * 9;
         }
         d.fireCd -= DT;
-        if (dist <= STAB_REACH && d.fireCd <= 0 && o.alive && d.flinch <= 0) {
-          hooks.stab(world);
-          d.fireCd = world.rng.range(0.9, 1.4);
+        if (dist <= STAB_REACH && o.alive && d.flinch <= 0) {
+          // The knife goes back before it comes forward.
+          if (windupReady(world, d, 'swing', windupSeconds(d), d.fireCd)) {
+            hooks.stab(world);
+            d.fireCd = world.rng.range(0.9, 1.4);
+          } else if (windingUp(d, 'swing')) target = POSES.hookWindR;
         }
         break;
       }
@@ -357,7 +368,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       }
       if (prevT < 0.2 && d.t >= 0.2) driverSay(world, 'Back up! Back up!', true);
       d.fireCd -= DT;
-      if (d.fireCd <= 0 && o.alive && d.flinch <= 0) {
+      // Plan 16 N3: the gun comes up and settles on the officer for 0.5 to 1.0 s before it fires.
+      if (o.alive && d.flinch <= 0 && windupReady(world, d, 'fire', windupSeconds(d), d.fireCd)) {
         hooks.fire(world);
         const [f0, f1] = world.equipment.suspectPistol.fireInterval;
         d.fireCd = world.rng.range(f0, f1);
@@ -476,6 +488,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       target = POSES.cuffed;
       break;
   }
+  // A hand sliding to the waistband (the draw wind-up) shows whatever he was doing.
+  if (windingUp(d, 'draw')) target = POSES.reach;
   if (d.state === 'hands_up' || d.state === 'standing') {
     if (d.facingAway && !waiting) {
       // Back to the officer. Walking back, he backs up to them (slowly, hands where they can be seen).
@@ -504,7 +518,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   for (let i = 0; i < target.length; i++) d.blend[i] = damp(d.blend[i] ?? 0, target[i] ?? 0, poseRate, DT);
   const out = d.blend.slice();
   temperPose(world, d, out);
-  const charging = d.state === 'armed' && d.knifeOut && dist > STAB_REACH * 0.85;
+  const charging = d.state === 'armed' && d.knifeOut && dist > STAB_REACH * 0.85 && !windingUp(d);
   if (d.state === 'flee' || charging) {
     const s = Math.sin(d.runPhase);
     const c = Math.cos(d.runPhase);
