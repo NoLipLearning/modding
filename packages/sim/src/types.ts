@@ -12,6 +12,7 @@ import type { Windup } from './tells';
 import type { TemperState } from './driver/temper';
 import type { Face } from './faces';
 import type { Brain } from './brain/traits';
+import type { CrowdState, Reaction } from './crowd';
 import type { TellKind } from './dialogue/talk';
 import type { Floor } from './dialogue/floor';
 import type {
@@ -465,6 +466,8 @@ export type Civilian = {
   fighter?: Fighter;
   /** Plan 16 N1: traits and a short memory. */
   brain?: Brain;
+  /** Plan 16 N5: reacting to a gunshot or a taser (see `crowd.ts`). */
+  react?: Reaction;
 };
 
 export type GroundGun = { visible: boolean; pos: Vec3; ry: number; item?: 'gun' | 'knife' };
@@ -539,7 +542,7 @@ export type Frame = {
   /** Smashed fronts: where the car went in, which way it was facing, and how long ago (s). */
   crashes?: { x: number; z: number; yaw: number; age: number }[];
   /** Pedestrians (patrol map only). */
-  walkers?: { pos: Vec3; yaw: number; phase: number; down?: boolean }[];
+  walkers?: { pos: Vec3; yaw: number; phase: number; down?: boolean; pose?: string }[];
   driver: {
     pos: Vec3;
     yaw: number;
@@ -685,6 +688,8 @@ export type TrafficAi = {
   honkCool?: number;
   /** Seconds of road rage left (stopped, leaning on the horn). */
   rageT?: number;
+  /** Plan 16 N5: seconds left of driving off fast after a shot nearby. */
+  scareT?: number;
 };
 
 /** Plan 16 N7: traffic's own dice and road-rage log, apart from `world.rng`. */
@@ -712,6 +717,8 @@ export type Walker = {
   waitCool?: number;
   /** Plan 16 N1: traits and a short memory. */
   brain?: Brain;
+  /** Plan 16 N5: reacting to a gunshot or a taser (see `crowd.ts`). */
+  react?: Reaction;
 };
 
 export type World = {
@@ -719,6 +726,8 @@ export type World = {
   noPullover?: boolean;
   /** Plan 16 N7: honks and road rage dice (see `traffic.ts`). */
   traffic?: TrafficState;
+  /** Plan 16 N5: the crowd's own dice and how many events it has heard (see `crowd.ts`). */
+  crowd?: CrowdState;
   /** Plan 13: the horde arena's waves and counts, on a horde run only. */
   horde?: HordeState;
   t: number;

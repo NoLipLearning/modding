@@ -3,6 +3,7 @@ import { makeBrain } from './brain';
 import { createRng, type Rng } from './rng';
 import { CAR_HALF, newCar } from './vehicle';
 import { pursuitYield } from './pursuit';
+import { CAR_SCARE_SPEED, noteNoise, reactStep } from './crowd';
 import { DT, type Vehicle, type World } from './types';
 
 /**
@@ -259,6 +260,11 @@ export function updateTraffic(world: World): void {
     const ai = car.ai;
     if (!ai) continue;
     let cruise = ai.violator ? SPEEDING : CRUISE;
+    // Plan 16 N5: a shot nearby: foot down for a few seconds (corners and traffic still slow it).
+    if (ai.scareT) {
+      ai.scareT = Math.max(0, ai.scareT - DT) || undefined;
+      if (ai.mode === 'drive') cruise *= CAR_SCARE_SPEED;
+    }
     let target: { x: number; z: number };
     let avoid: Avoid = {};
     if (ai.mode === 'drive' && ai.rageT) {
@@ -464,10 +470,16 @@ function insideCar(world: World, p: XZ, skip: Vehicle): boolean {
 
 /** Walks every pedestrian along their loop. */
 export function updateWalkers(world: World): void {
+  noteNoise(world);
   const walks = world.level.walks ?? [];
   const waits = world.level.waits ?? [];
   for (const [wi, w] of world.walkers.entries()) {
-    if (w.down) continue;
+    if (w.down) {
+      delete w.react;
+      continue;
+    }
+    // Plan 16 N5: ducking, running, frozen or filming after a shot: not on the walk for now.
+    if (w.react && reactStep(world, w)) continue;
     // A car coming at them: jump out of its way, or wait at the kerb until it has passed.
     const threat = carComing(world, w.pos);
     if (threat === 'dodge') continue;
