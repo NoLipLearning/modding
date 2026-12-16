@@ -677,6 +677,22 @@ export type TrafficAi = {
   behindT: number;
   /** Where it means to stop at the curb once pulling over. */
   stopAt?: { x: number; z: number };
+  /** Plan 16 N7: sideways shift of its lane, metres, right positive (siren yield, swerve round something). */
+  off?: number;
+  /** Seconds it has been stuck behind something. */
+  blockedT?: number;
+  /** Seconds before it may honk again. */
+  honkCool?: number;
+  /** Seconds of road rage left (stopped, leaning on the horn). */
+  rageT?: number;
+};
+
+/** Plan 16 N7: traffic's own dice and road-rage log, apart from `world.rng`. */
+export type TrafficState = {
+  /** State of the traffic stream (`createRng`), a plain number so snapshots carry it. */
+  rng: number;
+  /** World time of the last road-rage outburst (one per 5 minutes at most). */
+  lastRage?: number;
 };
 
 /** A pedestrian on the patrol map: walks a sidewalk loop, nothing more. */
@@ -701,6 +717,8 @@ export type Walker = {
 export type World = {
   /** The shift is answering (or being offered) a call: ambient cars ignore lights and don't pull over. */
   noPullover?: boolean;
+  /** Plan 16 N7: honks and road rage dice (see `traffic.ts`). */
+  traffic?: TrafficState;
   /** Plan 13: the horde arena's waves and counts, on a horde run only. */
   horde?: HordeState;
   t: number;

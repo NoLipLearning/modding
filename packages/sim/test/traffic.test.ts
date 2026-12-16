@@ -70,7 +70,7 @@ describe('ambient traffic and pedestrians', () => {
     expect(Math.hypot(w.walkers[0]!.pos.x - walker0.x, w.walkers[0]!.pos.z - walker0.z)).toBeGreaterThan(20);
   });
 
-  test('a car stops for an officer standing in its lane', () => {
+  test('a car never runs over an officer standing in its lane: it swings round (plan 16 N7)', () => {
     const s = shift();
     s.nextCallAt = 1e9;
     s.nextOnViewAt = 1e9;
@@ -79,9 +79,18 @@ describe('ambient traffic and pedestrians', () => {
     w.cars = w.cars.filter((c) => !c.ai || c === car);
     // Stand 15 m ahead of it, in its lane.
     w.officer.pos = carPoint(car, { x: 0, z: 15 });
-    run(s, 6);
-    expect(Math.abs(car.speed)).toBeLessThan(0.5);
-    expect(Math.hypot(car.pos.x - w.officer.pos.x, car.pos.z - w.officer.pos.z)).toBeGreaterThan(3);
+    let closest = Infinity;
+    for (let i = 0; i < 30 * 8; i++) {
+      run(s, 1 / 30);
+      const dx = w.officer.pos.x - car.pos.x;
+      const dz = w.officer.pos.z - car.pos.z;
+      const ahead = dx * Math.sin(car.yaw) + dz * Math.cos(car.yaw);
+      const side = dx * -Math.cos(car.yaw) + dz * Math.sin(car.yaw);
+      if (Math.abs(ahead) < 2.4) closest = Math.min(closest, Math.abs(side));
+    }
+    // Either it went round (clear of the body) or it stopped short of him.
+    const gap = Math.hypot(car.pos.x - w.officer.pos.x, car.pos.z - w.officer.pos.z);
+    expect(closest > 1.1 || (Math.abs(car.speed) < 0.5 && gap > 3)).toBe(true);
   });
 });
 

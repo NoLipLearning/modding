@@ -1,5 +1,6 @@
-import { runsAt, wrapAngle, type TimeOfDay } from '@ci/shared';
+import { runsAt, surfaceAt, wrapAngle, type TimeOfDay } from '@ci/shared';
 import { makeBrain } from './brain';
+import { createRng, type Rng } from './rng';
 import { CAR_HALF, newCar } from './vehicle';
 import { pursuitYield } from './pursuit';
 import { DT, type Vehicle, type World } from './types';
@@ -24,6 +25,24 @@ const BEND = 2.5;
 const LOOKAHEAD = 6;
 /** How long lights must be on right behind a car before it pulls over (s). */
 const PULLOVER_AFTER = 1.2;
+/** Plan 16 N7: a police car with lights on this close behind (m), and this near its lane, makes a car yield. */
+const YIELD_BEHIND = 30;
+const YIELD_SIDE = 6;
+/** A yielding car moves this far toward the kerb (m) and drives at this share of its speed. */
+const YIELD_SHIFT = 1.5;
+const YIELD_SPEED = 0.4;
+/** Most a car will swerve sideways round something (m), and how fast it moves sideways (m/s). */
+const SWERVE_MAX = 3.4;
+const SWERVE_RATE = 2.5;
+/** Speed while edging round a person or a stopped car (m/s). */
+const SWERVE_SPEED = 4;
+/** Seconds stuck behind something before the horn (plus up to PATIENCE_SPREAD, per driver). */
+const HONK_AFTER = 2;
+const PATIENCE_SPREAD = 1.5;
+/** Road rage: odds per honk, the least time between two outbursts (s), and how long one lasts (s). */
+export const RAGE_ODDS = 1 / 40;
+export const RAGE_GAP = 300;
+const RAGE_FOR = 4;
 /** Whether a walk, route or wait point runs in this world's time of day (any time when unmarked). */
 function runsNow(world: World, when: readonly TimeOfDay[] | undefined): boolean {
   return runsAt(when, world.time ?? 'night');
@@ -133,6 +152,106 @@ function followLane(
   return { target: pts[ai.next]!, turnIn: Infinity, tight: false };
 }
 
+/** Plan 16 N7: traffic's own dice (never `world.rng`), resumed from `world.traffic.rng`. */
+function trafficRng(world: World): Rng {
+  return createRng(world.traffic?.rng ?? (world.seed ^ 0x7a771c) >>> 0);
+}
+const keepRng = (world: World, rng: Rng): void => {
+  world.traffic = { ...world.traffic, rng: rng.state() };
+};
+
+/** How patient this driver is, 0 to 1, from the car's name (no dice, so it never shifts a run). */
+function patience(world: World, car: Vehicle): number {
+  let h = (world.seed ^ 0x9e3779b9) >>> 0;
+  for (let i = 0; i < car.id.length; i++) h = Math.imul(h ^ car.id.charCodeAt(i), 2654435761) >>> 0;
+  return h / 4294967296;
+}
+
+/**
+ * Whether an outburst of road rage starts now: one in 40 honks, and never within 5 minutes of the
+ * last one. Always draws once, so the stream moves the same either way.
+ */
+export function rollRage(world: World, rng: Rng): boolean {
+  const roll = rng.next() < RAGE_ODDS;
+  const last = world.traffic?.lastRage;
+  if (!roll || (last !== undefined && world.t - last < RAGE_GAP)) return false;
+  world.traffic = { ...world.traffic, rng: rng.state(), lastRage: world.t };
+  return true;
+}
+
+/** Whether there is tarmac `d` metres ahead of the car, `off` metres to its right. */
+function roadAhead(world: World, car: Vehicle, off: number, d: number): boolean {
+  const f = fwdOf(car);
+  const r = rightOf(car);
+  const k = surfaceAt(world.level, car.pos.x + f.x * d + r.x * off, car.pos.z + f.z * d + r.z * off);
+  return k === 'road' || k === 'concrete';
+}
+
+type Avoid = {
+  /** The lane shift that clears what is in the way (undefined: nothing, or nowhere to go). */
+  off?: number;
+  /** What it is edging round (not slowed for). */
+  around?: unknown;
+};
+
+/**
+ * Plan 16 N7: something stands in the car's lane (a person, or a stopped car): swing out round it
+ * toward the kerb if there is tarmac and nobody there, else the far side, else give up (it stops).
+ */
+function planAvoid(world: World, car: Vehicle, ai: NonNullable<Vehicle['ai']>): Avoid {
+  const cur = ai.off ?? 0;
+  const things: { o: { pos: XZ }; clear: number }[] = [];
+  for (const o of world.officers) if (o.alive && !o.seated) things.push({ o, clear: CLEAR_SIDE + 0.1 });
+  for (const w of world.walkers) things.push({ o: w, clear: CLEAR_SIDE + 0.1 });
+  for (const c of world.cars)
+    if (c !== car && c.rail === undefined && Math.abs(c.speed) < 1.5)
+      things.push({ o: c, clear: CAR_HALF.x * 2 + 0.25 });
+  let best: { o: { pos: XZ }; clear: number; ahead: number; lat: number } | null = null;
+  for (const t of things) {
+    const rel = relative(car, t.o.pos);
+    const lat = rel.side + cur;
+    if (rel.ahead < -CAR_HALF.z || rel.ahead > 16 || Math.abs(lat) >= t.clear) continue;
+    if (!best || rel.ahead < best.ahead) best = { ...t, ahead: rel.ahead, lat };
+  }
+  if (!best) return {};
+  // Right (toward the kerb) first, then left; the nearer one if the right is no good.
+  const right = best.lat + best.clear + 0.4;
+  const left = best.lat - best.clear - 0.4;
+  const order = Math.abs(left) + 0.6 < Math.abs(right) ? [left, right] : [right, left];
+  for (const off of order) {
+    if (Math.abs(off) > SWERVE_MAX) continue;
+    if (!roadAhead(world, car, off, 6) || !roadAhead(world, car, off, 12)) continue;
+    let free = true;
+    for (const t of things) {
+      if (t.o === best.o) continue;
+      const rel = relative(car, t.o.pos);
+      if (rel.ahead > -3 && rel.ahead < 16 && Math.abs(rel.side + cur - off) < t.clear) free = false;
+    }
+    // Moving cars in that lane too.
+    for (const c of world.cars) {
+      if (c === car || Math.abs(c.speed) < 1.5) continue;
+      const rel = relative(car, c.pos);
+      if (rel.ahead > -3 && rel.ahead < 16 && Math.abs(rel.side + cur - off) < CAR_HALF.x * 2 + 0.25)
+        free = false;
+    }
+    if (free) return { off, around: best.o };
+  }
+  return {};
+}
+
+/** One honk, and maybe the rare outburst after it. */
+function honk(world: World, car: Vehicle, ai: NonNullable<Vehicle['ai']>): void {
+  const rng = trafficRng(world);
+  world.events.push({ t: world.t, type: 'carHonk', id: car.id });
+  ai.honkCool = 3.5 + rng.next() * 2.5;
+  keepRng(world, rng);
+  if (rollRage(world, rng)) {
+    ai.rageT = RAGE_FOR;
+    ai.honkCool = 0.7;
+    world.events.push({ t: world.t, type: 'roadRage', id: car.id });
+  }
+}
+
 /** Sets this tick's pedals and wheel for every ambient car (the car physics then moves them). */
 export function updateTraffic(world: World): void {
   const routes = world.level.routes ?? [];
@@ -141,6 +260,18 @@ export function updateTraffic(world: World): void {
     if (!ai) continue;
     let cruise = ai.violator ? SPEEDING : CRUISE;
     let target: { x: number; z: number };
+    let avoid: Avoid = {};
+    if (ai.mode === 'drive' && ai.rageT) {
+      // A driver having a moment: stopped, leaning on the horn.
+      ai.rageT = Math.max(0, ai.rageT - DT);
+      ai.honkCool = Math.max(0, (ai.honkCool ?? 0) - DT);
+      if (!ai.honkCool) {
+        world.events.push({ t: world.t, type: 'carHonk', id: car.id });
+        ai.honkCool = 0.7;
+      }
+      car.input = { throttle: car.speed > 0.3 ? -1 : 0, steer: 0 };
+      continue;
+    }
     if (ai.mode === 'drive') {
       const pts = routes.find((r) => r.id === ai.route)?.points;
       if (!pts) continue;
@@ -161,6 +292,24 @@ export function updateTraffic(world: World): void {
       if (rel && !world.noPullover && rel.ahead < -3 && rel.ahead > -30 && Math.abs(rel.side) < 4)
         ai.behindT += DT;
       else ai.behindT = Math.max(0, ai.behindT - DT);
+      // Plan 16 N7: lights and siren coming up behind (a call or not): ease over toward the kerb and
+      // slow down, so the police car can get by. A stop is the lights staying right behind.
+      const yielding =
+        rel && !car.flats && rel.ahead < -3 && rel.ahead > -YIELD_BEHIND && Math.abs(rel.side) < YIELD_SIDE;
+      avoid = planAvoid(world, car, ai);
+      let want = avoid.off ?? 0;
+      if (yielding) {
+        cruise *= YIELD_SPEED;
+        if (avoid.off === undefined && roadAhead(world, car, YIELD_SHIFT, 6)) want = YIELD_SHIFT;
+      }
+      if (avoid.off !== undefined) cruise = Math.min(cruise, SWERVE_SPEED);
+      const cur = ai.off ?? 0;
+      ai.off = cur + Math.max(-SWERVE_RATE * DT, Math.min(SWERVE_RATE * DT, want - cur));
+      if (Math.abs(ai.off) < 1e-3) delete ai.off;
+      if (ai.off) {
+        const r = rightOf(car);
+        target = { x: target.x + r.x * ai.off, z: target.z + r.z * ai.off };
+      }
       // On flat tyres it limps to the kerb (see `spikes.ts`); that is not a traffic stop.
       if (car.flats) {
         ai.mode = 'pullover';
@@ -211,17 +360,36 @@ export function updateTraffic(world: World): void {
     }
     const want = Math.atan2(target.x - car.pos.x, target.z - car.pos.z);
     const err = wrapAngle(want - car.yaw);
-    // Slow for cars and people in the lane ahead.
+    // Slow for cars and people in the lane ahead (unless it is swinging out round them).
+    let held = false;
     for (const other of world.cars) {
-      if (other === car) continue;
+      if (other === car || other === avoid.around) continue;
       const rel = relative(car, other.pos);
-      if (rel.ahead > 0 && rel.ahead < 14 && Math.abs(rel.side) < 2.2)
+      if (rel.ahead > 0 && rel.ahead < 14 && Math.abs(rel.side) < 2.2) {
         cruise = Math.min(cruise, Math.max(0, (rel.ahead - 6.5) * 1.2));
+        if (rel.ahead < 9) held = true;
+      }
     }
     for (const o of [...world.officers.filter((x) => x.alive && !x.seated), ...world.walkers]) {
+      if (o === avoid.around) continue;
       const rel = relative(car, o.pos);
-      if (rel.ahead > 0 && rel.ahead < 12 && Math.abs(rel.side) < CLEAR_SIDE + 0.6)
+      if (rel.ahead > 0 && rel.ahead < 12 && Math.abs(rel.side) < CLEAR_SIDE + 0.6) {
         cruise = Math.min(cruise, Math.max(0, (rel.ahead - 4) * 1.2));
+        if (rel.ahead < 9) held = true;
+      }
+    }
+    if (avoid.around) {
+      // Edging round: very close and still in the way means stopping after all.
+      const rel = relative(car, (avoid.around as { pos: XZ }).pos);
+      if (rel.ahead > 0 && rel.ahead < CAR_HALF.z + 1 && Math.abs(rel.side) < CAR_HALF.x + 0.3) cruise = 0;
+    }
+    if (ai.mode === 'drive') {
+      // Plan 16 N7: stuck behind something: the horn (and, rarely, road rage).
+      ai.honkCool = Math.max(0, (ai.honkCool ?? 0) - DT);
+      if (held && Math.abs(car.speed) < 0.5) ai.blockedT = (ai.blockedT ?? 0) + DT;
+      else if (ai.blockedT) ai.blockedT = Math.max(0, ai.blockedT - 2 * DT) || undefined;
+      if ((ai.blockedT ?? 0) >= HONK_AFTER + patience(world, car) * PATIENCE_SPREAD && !ai.honkCool)
+        honk(world, car, ai);
     }
     const v = car.speed;
     const throttle =
