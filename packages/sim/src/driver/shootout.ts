@@ -5,18 +5,19 @@ import { lineOfSight } from '../raycast';
 import { CHEST_Y, POSES } from '../skeleton';
 type Pose = number[];
 import { DT, type Driver, type World } from '../types';
+import { windupReady, windupSeconds } from '../tells';
 import { chase, driverSay, dropGun, setState } from './actions';
 
 /**
  * Plan 13 step 7: shootouts. On a call marked `shootout`, an armed suspect with a gun fights from
- * cover instead of standing in the open: hide, peek (a visible lean that lasts 0.6 s before the first
- * round: the tell), fire a few rounds, duck. Magazines run out; nerve breaks; one shooter at a time
+ * cover instead of standing in the open: hide, peek (a visible lean, then a 0.5 to 1.0 s wind-up
+ * before every round: the tell), fire a few rounds, duck. Magazines run out; nerve breaks; one shooter at a time
  * pushes up. That is what makes each one end differently.
  */
 export const SHOOT = {
   hide: [1.5, 3] as const,
-  /** The peek is the tell: no round comes out before this much of it. */
-  peekTell: 0.6,
+  /** The shortest peek before a round: the wind-up in `tells.ts` (0.5 to 1.0 s, by temper) sets the real one. */
+  peekTell: 0.5,
   burst: [2, 4] as const,
   gap: [0.25, 0.45] as const,
   mags: [2, 3] as const,
@@ -236,13 +237,16 @@ export function shooterTick(world: World, faceYaw: number, fire: (w: World) => v
     case 'peek': {
       if (dist2d(d.pos, s.peekAt!) > 0.2) {
         chase(world, s.peekAt!, 2.2);
-        // The step out counts toward the tell; a long walk round restarts most of it.
-        if (t - s.peekT > 1.5) s.peekT = t - 0.3;
         return { pose: POSES.aim, yaw: faceYaw, moved: true };
       }
       d.fireCd -= DT;
-      // The tell: aimed and visible for at least 0.6 s before any round.
-      if (t - s.peekT >= SHOOT.peekTell + 1e-6 && d.fireCd <= 0 && o.alive && d.flinch <= 0 && s.rounds > 0) {
+      // The tell (plan 16 N3): aimed and visible for 0.5 to 1.0 s before every round, bursts included.
+      if (
+        o.alive &&
+        d.flinch <= 0 &&
+        s.rounds > 0 &&
+        windupReady(world, d, 'fire', windupSeconds(d), d.fireCd)
+      ) {
         const n = world.events.length;
         fire(world);
         // Tag his rounds with which suspect fired them (a shootout has several).

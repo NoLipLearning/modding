@@ -467,6 +467,14 @@ export const sfx = {
     noiseHit(d, 0.5, 2400, 300, 1.2, 'lowpass', 0.8);
     noiseHit(sfxBus, 1.6, 600, 140, 0.14, 'lowpass', 0.7, 0.07);
   },
+  /** Plan 16 N3: a danger tell. Leather creak and a short rising scrape: someone is about to do something. */
+  tell(at?: Vec3) {
+    log('tell');
+    const d = out(at);
+    if (playSample('tell', d, 0.8)) return;
+    noiseHit(d, 0.22, 700, 2200, 0.35, 'bandpass', 2.5);
+    tone(d, 140, 0.3, 0.22, 'triangle', 220);
+  },
   /** The bodycam's two-tone power-off beep (high, then low), with the button's click. */
   camOff() {
     log('camOff');

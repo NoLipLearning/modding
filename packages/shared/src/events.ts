@@ -35,6 +35,9 @@ export type RadioId = (typeof RADIO_IDS)[number];
 export type CommandId = OrderId | TalkId | RestrainId | RadioId;
 export type CommandGroup = 'order' | 'talk' | 'restrain' | 'radio';
 
+/** What a wind-up (see the `tell` event) is the warning for. */
+export type DangerKind = 'draw' | 'fire' | 'swing' | 'charge' | 'grab' | 'bolt';
+
 /** How a person reads at a glance: calm, nervous, drunk or hostile (see `driver/temper.ts`). */
 export type Temper = 'calm' | 'nervous' | 'drunk' | 'hostile';
 
@@ -338,6 +341,12 @@ export type SimEvent =
   | E<'hordeCleared', { id: string }>
   /** A fighter started his swing or his aim (the tell). */
   | E<'hordeWindup', { id: string; weapon: 'fist' | 'knife' | 'pistol' }>
+  /**
+   * Plan 16 N3: a wind-up started. Every dangerous act (a shot, a swing, a charge, a grab for the
+   * officer's gun, a bolt from the car) is announced by one of these 0.5 to 1.0 s before it happens.
+   * `dur` is how long the wind-up lasts; `civ` names the person when `who` is 'civilian' (a rioter).
+   */
+  | E<'tell', { who: 'driver' | 'civilian'; kind: DangerKind; dur: number; civ?: string }>
   | E<'hordeShot', { id: string; hit: boolean }>
   /** The K9 unit on a traffic stop (sim/k9.ts): arrived, then its sniff alerted on the car or came up clear. */
   | E<'k9', { result: 'arrived' | 'alert' | 'clear' }>;
@@ -459,6 +468,7 @@ export const SIM_EVENT_TYPES = [
   'hordeCleared',
   'hordeWindup',
   'hordeShot',
+  'tell',
 ] as const satisfies readonly SimEventType[];
 /** Fails to compile if an event type is missing from SIM_EVENT_TYPES. */
 export const SIM_EVENT_TYPES_COMPLETE: [Exclude<SimEventType, (typeof SIM_EVENT_TYPES)[number]>] extends [

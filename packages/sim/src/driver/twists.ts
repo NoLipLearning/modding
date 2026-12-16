@@ -4,6 +4,7 @@ import type { DriverState, World } from '../types';
 import { freshLine } from './lines';
 import { driverSay, setState, startExit } from './actions';
 import { bump } from './mood';
+import { windupReady } from '../tells';
 
 /** Narration for each twist, used by the event log, the incident video and the review. */
 export const TWIST_TEXT: Record<TwistId, string> = {
@@ -93,8 +94,13 @@ export function updateTwists(world: World): void {
   if (d.state === 'standing' && d.waistGun && !d.drawAt && d.t > 0.5)
     d.drawAt = world.t + world.rng.range(9, 16);
   if (d.waistGun && d.drawAt && world.t >= d.drawAt) {
+    if (!DRAW_STATES.includes(d.state)) {
+      d.drawAt = 0;
+      return;
+    }
+    // Plan 16 N3: his hand drifts to his waistband for a beat before the gun is out.
+    if (!windupReady(world, d, 'draw')) return;
     d.drawAt = 0;
-    if (!DRAW_STATES.includes(d.state)) return;
     d.waistGun = false;
     d.gunOut = true;
     d.phoneOut = false;
