@@ -10,6 +10,7 @@ import { walkStep } from './walk';
 import { DT, type Civilian, type Officer, type World } from './types';
 import { HOOK, officerFistsOf } from './fists';
 import { civilianTell } from './tells';
+import { createRng } from './rng';
 
 /**
  * Plan 13, step 2: "Mandatory Overtime", the hidden horde arena. Paid Leave PD needs you to work a
@@ -50,7 +51,78 @@ export const HORDE = {
 } as const;
 
 export type FighterWeapon = 'fist' | 'knife' | 'pistol';
+
+/**
+ * Plan 16 N6: what a rioter is up to. One small steering rule each (see `tickFighter`):
+ * - attacker: rushes the officer (the old default).
+ * - circler: runs round to the officer's side or back first, then closes in.
+ * - leader: exactly one a wave. Tougher, bolder, comes first; the others tighten up behind him.
+ * - runner: panics and flees for a few seconds when a rioter near him goes down.
+ * (A thrower would need a throw mechanic; there is none yet, so it is left out.)
+ */
+export type HordeRole = 'attacker' | 'circler' | 'leader' | 'runner';
+
+/**
+ * Role weights per wave, the one table (index = wave - 1, the last row is used from then on).
+ * The leader is not rolled: each wave has exactly one, and at least one circler is guaranteed.
+ */
+export const ROLE_WEIGHTS: readonly Record<Exclude<HordeRole, 'leader'>, number>[] = [
+  { attacker: 5, circler: 3, runner: 0 },
+  { attacker: 4, circler: 3, runner: 1 },
+  { attacker: 4, circler: 3, runner: 2 },
+];
+
+export const ROLES = {
+  /** Leader: a bit more hp, and a short first wait before his first swing. */
+  leaderHp: 130,
+  leaderCd: 0.2,
+  /** Circler: aims for this many degrees off the officer's facing, at this distance. */
+  flankAngle: 110,
+  flankRadius: 3.6,
+  /** He counts as round the side once he is more than this many degrees off the officer's facing. */
+  flankedAngle: 75,
+  /** ...and gives up circling after this long (he must not hang about forever). */
+  flankGiveUp: 8,
+  /** Followers tighten the ring by this much while a leader is up and fighting. */
+  followTighten: 1.2,
+  /** Runner: panics when a rioter this close goes down, and flees this long. */
+  scareRadius: 7,
+  fleeFor: 4,
+  fleeRun: 14,
+} as const;
+
+/** Rolls one wave's roles: the leader first, a guaranteed circler somewhere, the rest by weight. */
+export function planRoles(stream: ReturnType<typeof createRng>, wave: number, size: number): HordeRole[] {
+  const row = ROLE_WEIGHTS[Math.min(wave, ROLE_WEIGHTS.length) - 1]!;
+  const kinds = Object.keys(row) as Exclude<HordeRole, 'leader'>[];
+  const total = kinds.reduce((a, k) => a + row[k], 0);
+  const rest: HordeRole[] = [];
+  for (let i = 0; i < Math.max(0, size - 2); i++) {
+    let r = stream.next() * total;
+    let pick: HordeRole = 'attacker';
+    for (const k of kinds) {
+      if (r < row[k]) {
+        pick = k;
+        break;
+      }
+      r -= row[k];
+    }
+    rest.push(pick);
+  }
+  rest.splice(Math.floor(stream.next() * (rest.length + 1)), 0, 'circler');
+  return (['leader', ...rest] as HordeRole[]).slice(0, Math.max(1, size));
+}
+
 export type Fighter = {
+  /** Plan 16 N6: his role (absent = attacker, e.g. a heat-call fighter). */
+  role?: HordeRole;
+  /** Circler: which side he goes round (+1 or -1), and whether he has got round yet. */
+  flankSide?: number;
+  flanked?: boolean;
+  /** When he was made (circlers give up circling after a while). */
+  bornAt?: number;
+  /** Runner: flees until this time (-1 or absent: not scared). */
+  fleeUntil?: number;
   weapon: FighterWeapon;
   /** Plan 13 step 11: a horde special (a tough guy, a wedding guest). */
   special?: 'tough' | 'wedding';
@@ -83,6 +155,9 @@ export type HordeState = {
   landed: number;
   /** Plan 13 step 11: things lying about to pick up and swing (each officer's held one is `Officer.carry`). */
   props?: HordeProp[];
+  /** Plan 16 N6: the horde's own role stream (state of a seeded rng; never `world.rng`), and this wave's roles still to hand out. */
+  roleRng?: number;
+  rolePlan?: HordeRole[];
 };
 
 /** Officers still in the fight. */
@@ -168,6 +243,8 @@ export function startHorde(world: World): void {
     center: { x: o.pos.x, z: o.pos.z },
     landed: 0,
     props: [],
+    roleRng: createRng((world.seed ^ 0x40de5) >>> 0).state(),
+    rolePlan: [],
   };
   layProps(world);
 }
@@ -277,8 +354,15 @@ function spawn(world: World, c: Civilian): void {
   const shootout = h.wave >= SPECIALS.shootoutEvery && h.wave % SPECIALS.shootoutEvery === 0;
   const tough = h.wave % SPECIALS.toughEvery === 0 && h.toSpawn === waveSize(h.wave);
   const wedding = h.wave % SPECIALS.weddingEvery === 0;
+  const role: HordeRole = h.rolePlan?.shift() ?? 'attacker';
   if (tough) c.hp = SPECIALS.toughHp;
+  else if (role === 'leader') c.hp = ROLES.leaderHp;
   c.fighter = {
+    role,
+    ...(role === 'circler'
+      ? { flankSide: (h.toSpawn + h.wave) % 2 === 0 ? 1 : -1, flanked: false, bornAt: world.t }
+      : {}),
+    ...(role === 'runner' ? { fleeUntil: -1 } : {}),
     special: tough ? 'tough' : wedding ? 'wedding' : undefined,
     weapon: shootout ? 'pistol' : tough ? 'fist' : rollWeapon(world, h.wave),
     slot: false,
@@ -293,6 +377,7 @@ function spawn(world: World, c: Civilian): void {
     downAt: -1,
     pathAt: 0,
   };
+  if (role === 'leader') c.fighter.cd = Math.min(c.fighter.cd, ROLES.leaderCd);
   h.toSpawn--;
   world.events.push({
     t: world.t,
@@ -336,6 +421,9 @@ export function updateHorde(world: World): void {
     h.wave++;
     h.toSpawn = waveSize(h.wave);
     h.nextWaveAt = -1;
+    const stream = createRng(h.roleRng ?? 0);
+    h.rolePlan = planRoles(stream, h.wave, h.toSpawn);
+    h.roleRng = stream.state();
     refill(world);
     world.events.push({ t: world.t, type: 'hordeWave', wave: h.wave, cleared: false });
     if (h.wave % SPECIALS.weddingEvery === 0)
@@ -355,6 +443,7 @@ export function updateHorde(world: World): void {
     if (c.fighter && c.state === 'down' && c.fighter.downAt < 0) {
       c.fighter.downAt = world.t;
       h.downed++;
+      scareRunners(world, c);
     }
   // Bodies: past the cap, the oldest is cleared away (and its slot can come back as someone new).
   const down = world.civilians
@@ -385,6 +474,28 @@ function lieDown(c: Civilian): void {
   c.pose = c.blend.slice();
 }
 
+/** A rioter went down: every runner close by panics and flees for a few seconds. */
+function scareRunners(world: World, downed: Civilian): void {
+  for (const r of world.civilians) {
+    const f = r.fighter;
+    if (!f || f.role !== 'runner' || r === downed || r.state === 'down' || r.state === 'gone') continue;
+    if (dist2d(r.pos, downed.pos) > ROLES.scareRadius) continue;
+    f.fleeUntil = world.t + ROLES.fleeFor;
+    f.windAt = -1;
+    f.slot = false;
+  }
+}
+
+const fleeing = (world: World, f: Fighter) => (f.fleeUntil ?? -1) > world.t;
+/** A circler who has not yet got round to the officer's side or back may not attack. */
+const circling = (f: Fighter) => f.role === 'circler' && !f.flanked;
+
+/** Angle (radians, 0..pi) between where the officer looks and where this rioter stands. */
+export function offFacing(o: Officer, at: Vec3): number {
+  const to = Math.atan2(-(at.x - o.pos.x), -(at.z - o.pos.z));
+  return Math.abs(wrapAngle(to - o.yaw));
+}
+
 function clearBody(world: World, c: Civilian): void {
   c.state = 'gone';
   c.pos = { x: c.pos.x, y: -200, z: c.pos.z };
@@ -408,13 +519,16 @@ function assignSlots(world: World, up: Civilian[]): void {
   const n = Math.max(1, standing(world).length);
   const score = (c: Civilian) => {
     const d = dist2d(targetOf(world, c).pos, c.pos);
-    return d + (inView(world, c) ? 0 : 6);
+    // The leader comes first.
+    return d + (inView(world, c) ? 0 : 6) - (c.fighter!.role === 'leader' ? 5 : 0);
   };
   const busy = (c: Civilian) => c.fighter!.windAt >= 0 || c.fighter!.follow > 0;
   for (const kind of ['melee', 'gun'] as const) {
     // Each officer standing gets their own share of attackers.
     const cap = (kind === 'melee' ? HORDE.meleeSlots : HORDE.shooterSlots) * n;
-    const want = up.filter((c) => (c.fighter!.weapon === 'pistol') === (kind === 'gun'));
+    const can = (c: Civilian) => !fleeing(world, c.fighter!) && !circling(c.fighter!);
+    up.filter((c) => !can(c)).forEach((c) => (c.fighter!.slot = false));
+    const want = up.filter((c) => can(c) && (c.fighter!.weapon === 'pistol') === (kind === 'gun'));
     // Whoever is mid-swing keeps the slot until it's done.
     const keep = want.filter(busy);
     const rest = want.filter((c) => !busy(c)).sort((a, b) => score(a) - score(b));
@@ -467,6 +581,44 @@ export function tickFighter(world: World, c: Civilian): void {
     if (world.t - f.windAt >= windup - 1e-6) release(world, c, dist);
     pose = f.weapon === 'pistol' ? POSES.aim : f.hand === 'R' ? POSES.hookWindR : POSES.hookWindL;
     if (f.weapon !== 'pistol') yaw = face - (f.hand === 'R' ? 0.6 : -0.6);
+  } else if (fleeing(world, f)) {
+    // Runner: panic. Away from the officer, inside the police line.
+    const a = Math.atan2(c.pos.x - o.pos.x, c.pos.z - o.pos.z);
+    const h = world.horde;
+    let tx = c.pos.x + Math.sin(a) * ROLES.fleeRun;
+    let tz = c.pos.z + Math.cos(a) * ROLES.fleeRun;
+    if (h) {
+      const dx = tx - h.center.x;
+      const dz = tz - h.center.z;
+      const l = Math.hypot(dx, dz);
+      if (l > HORDE.fence - 2) {
+        tx = h.center.x + (dx / l) * (HORDE.fence - 2);
+        tz = h.center.z + (dz / l) * (HORDE.fence - 2);
+      }
+    }
+    f.slot = false;
+    yaw = moveTo(world, c, { x: tx, y: 0, z: tz }, HORDE.run);
+    moving = HORDE.run;
+    pose = POSES.run;
+  } else if (circling(f)) {
+    // Circler: get round to the officer's side or back, then become a plain attacker.
+    const off = offFacing(o, c.pos);
+    if (
+      (off > (ROLES.flankedAngle * Math.PI) / 180 && dist < 8) ||
+      world.t - (f.bornAt ?? world.t) > ROLES.flankGiveUp
+    )
+      f.flanked = true;
+    else {
+      const b = o.yaw + (f.flankSide ?? 1) * ((ROLES.flankAngle * Math.PI) / 180);
+      const want = {
+        x: o.pos.x - Math.sin(b) * ROLES.flankRadius,
+        y: 0,
+        z: o.pos.z - Math.cos(b) * ROLES.flankRadius,
+      };
+      yaw = moveTo(world, c, want, HORDE.run);
+      moving = HORDE.run;
+      pose = POSES.run;
+    }
   } else if (melee && f.slot) {
     if (dist > HOOK.reach * 0.9) {
       yaw = moveTo(world, c, o.pos, HORDE.run);
@@ -484,7 +636,11 @@ export function tickFighter(world: World, c: Civilian): void {
   } else {
     // Waiting for a turn: hold the ring, strafe round it, shout.
     const [r0, r1] = HORDE.ring;
-    const ring = f.weapon === 'pistol' ? 9 : (r0 + r1) / 2;
+    const lead = world.civilians.some(
+      (x) => x.fighter?.role === 'leader' && x.state !== 'down' && x.state !== 'gone' && x.fighter.slot,
+    );
+    const ring =
+      f.weapon === 'pistol' ? 9 : (r0 + r1) / 2 - (lead && f.role !== 'leader' ? ROLES.followTighten : 0);
     if (world.t >= f.strafeAt) {
       f.strafe = world.rng.next() < 0.5 ? 1 : -1;
       f.strafeAt = world.t + world.rng.range(1.5, 3.5);
