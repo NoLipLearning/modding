@@ -36,7 +36,8 @@ function attacks(events: readonly SimEvent[]): Attack[] {
 
 /** The attacks with no tell 0.5 to 1.0 s before them. */
 function untold(events: readonly SimEvent[], seed: number, label: string): string[] {
-  const tells = events.filter((e): e is Extract<SimEvent, { type: 'tell' }> => e.type === 'tell');
+  type Danger = Extract<SimEvent, { type: 'tell'; who: unknown }>;
+  const tells = events.filter((e): e is Danger => e.type === 'tell' && 'who' in e);
   const bad: string[] = [];
   for (const a of attacks(events)) {
     const ok = tells.some(
@@ -46,7 +47,10 @@ function untold(events: readonly SimEvent[], seed: number, label: string): strin
         a.t - t.t >= MIN &&
         a.t - t.t <= MAX,
     );
-    if (!ok) bad.push(`${label} seed ${seed}: ${a.what} at ${a.t.toFixed(2)} s had no tell ${MIN} to ${MAX} s before`);
+    if (!ok)
+      bad.push(
+        `${label} seed ${seed}: ${a.what} at ${a.t.toFixed(2)} s had no tell ${MIN} to ${MAX} s before`,
+      );
   }
   return bad;
 }
@@ -58,7 +62,6 @@ describe('danger tells', () => {
   test('about 30 hostile calls and stops: every shot, stab and landed fist has a tell 0.5 to 1.0 s before', () => {
     const bad: string[] = [];
     let attacked = 0;
-    let told = 0;
     // Twelve traffic stops that turn ugly (armed, knife or fists, by the seed), then calls known to turn violent.
     const fast = [
       'slumped-driver',
@@ -111,7 +114,7 @@ describe('danger tells', () => {
       }
       const a = attacks(w.events);
       attacked += a.length;
-      told += w.events.filter((e) => e.type === 'tell').length;
+
       bad.push(...untold(w.events, seed, incident.id));
     }
     // The run must have actually seen fighting, or it proves nothing.

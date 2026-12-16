@@ -64,7 +64,10 @@ export function brawl(world: World, dist: number): { pose: number[]; yaw: number
     if (world.rng.next() < 0.35) driverSay(world, world.rng.pick(TAUNTS));
     else if (world.rng.next() < 0.3) civSay(world, c, world.rng.pick(HURT));
   }
-  return { pose: d.punchT > 0 ? POSES.punch : windingUp(d, 'swing') ? POSES.hookWindR : POSES.agitated, yaw: face };
+  return {
+    pose: d.punchT > 0 ? POSES.punch : windingUp(d, 'swing') ? POSES.hookWindR : POSES.agitated,
+    yaw: face,
+  };
 }
 
 /** Broken up: he turns on the officer, and the call's reach beat starts counting. */

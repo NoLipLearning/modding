@@ -390,6 +390,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       poseRate = 5;
       // A ragdolled (tased / tackled / shot) driver never gets back up.
       if (d.intent === 'flee' && !d.fledOnce && !d.wounded && !d.ragdolled && dist > 5 && d.t > 6) {
+        // Plan 16 N3: a glance at the exits before he bolts.
+        if (!windupReady(world, d, 'bolt')) break;
         d.fledOnce = true;
         setState(world, 'flee');
         world.events.push({ t: world.t, type: 'flee' });
