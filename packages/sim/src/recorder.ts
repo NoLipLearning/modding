@@ -4,6 +4,7 @@ import type { Grading, Intent, SimEvent, Site, Temper } from '@ci/shared';
 import { stripsIn } from './spikes';
 import { callKind } from './pacing';
 import type { Driver, Frame, Officer, World } from './types';
+import { crowdPose } from './crowd';
 
 export type Recording = {
   seed: number;
@@ -130,6 +131,7 @@ export function recordFrame(world: World): void {
             yaw: w.yaw,
             phase: w.phase,
             ...(w.down ? { down: true } : {}),
+            ...(crowdPose(w) ? { pose: crowdPose(w) } : {}),
           })),
         }
       : {}),

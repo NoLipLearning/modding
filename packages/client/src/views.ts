@@ -563,7 +563,12 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.root.rotation.set(0, w.yaw, 0);
         // A passer-by who was hit lies where they fell; the rest walk with the live cycle (knees, arms).
         if (w.down) h.applyLivePose(POSES.down, { t: f.t, x: w.pos.x, z: w.pos.z, yaw: w.yaw, lookAt: null });
-        else h.applyLivePose(POSES.idle, { t: f.t, x: w.pos.x, z: w.pos.z, yaw: w.yaw, lookAt: null });
+        else {
+          // Plan 16 N5: ducking, frozen or filming after a shot (the sim names the pose).
+          const act = w.pose ? POSES[w.pose as keyof typeof POSES] : undefined;
+          h.applyLivePose(act ?? POSES.idle, { t: f.t, x: w.pos.x, z: w.pos.z, yaw: w.yaw, lookAt: null });
+        }
+        h.phone.visible = !w.down && w.pose === 'holdPhone';
         h.update(f.t);
       });
       // Traffic drivers sit in the driver's seat (same spot as the suspect's in the stopped sedan).
