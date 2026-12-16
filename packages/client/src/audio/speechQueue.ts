@@ -79,6 +79,13 @@ export class SpeechQueue {
     lane.freeAt = Math.max(lane.freeAt, this.clock.now() + seconds);
   }
 
+  /** True while a line on this channel is playing in any lane. */
+  busy(channel: Channel): boolean {
+    for (const lane of this.lanes.values())
+      if (lane.cur && lane.cur.item.job.channel === channel) return true;
+    return false;
+  }
+
   private lane(job: Pick<Job, 'channel' | 'lane'>): Lane {
     const key = job.lane ?? job.channel;
     let l = this.lanes.get(key);

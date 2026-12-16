@@ -127,7 +127,7 @@ export function canSearch(w: World): boolean {
     w.officer.alive &&
     w.proc.searchedAt < 0 &&
     near(w, 1.9) &&
-    (SUBMITTING.includes(d.state) || (d.state === 'tased' && d.t > 1) || d.state === 'down')
+    (SUBMITTING.includes(d.state) || (d.state === 'tased' && d.t > 1) || (d.state === 'down' && d.hp > 0))
   );
 }
 

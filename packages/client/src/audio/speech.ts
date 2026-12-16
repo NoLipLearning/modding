@@ -296,7 +296,7 @@ export function stopSpeech(): void {
   }
 }
 
-/** True while someone at the scene is in the middle of a spoken line (the game-timed ones). */
+/** True while someone at the scene is in the middle of a spoken line: a game-timed one or one from the speech queue. */
 export function sceneIsTalking(): boolean {
-  return onCue.voice !== null;
+  return onCue.voice !== null || queue.busy('voice');
 }

@@ -91,3 +91,16 @@ describe('speech queue', () => {
     expect(log).toEqual(['start:r1', 'start:v', 'stop:r1']);
   });
 });
+
+describe('busy (bug cleanup: grunts wait for queued lines too)', () => {
+  test('reports a voice line playing from the queue, and goes quiet after it ends', () => {
+    const { q, advance, job } = setup();
+    expect(q.busy('voice')).toBe(false);
+    void q.enqueue(job('driver', 'license?', {}, 2));
+    advance(0.1);
+    expect(q.busy('voice')).toBe(true);
+    expect(q.busy('radio')).toBe(false);
+    advance(5);
+    expect(q.busy('voice')).toBe(false);
+  });
+});
