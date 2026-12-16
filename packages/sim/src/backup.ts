@@ -76,6 +76,17 @@ const isAi = (o: Officer) => !!o.ai;
 /** Officers played by people (the backup officer doesn't count). */
 export const humanOfficers = (w: World) => w.officers.filter((o) => !isAi(o));
 
+/** The player backup covers: the first one still on the call and on their feet (not always seat 1). */
+export function leadOfficer(w: World): Officer {
+  const humans = humanOfficers(w);
+  return (
+    humans.find((o) => !o.away && o.alive && !o.down) ??
+    humans.find((o) => !o.away && o.alive) ??
+    humans.find((o) => !o.away) ??
+    w.officers[0]!
+  );
+}
+
 /** The radio call: send backup (or say it's already coming). */
 export function requestBackup(world: World, maxOfficers: number): void {
   if (hasMod(world.opts.mods, 'budget')) {
@@ -368,7 +379,7 @@ function coverSpot(world: World, brain: BackupBrain): Vec3 {
 
 function pickCover(world: World, brain: BackupBrain): Vec3 {
   const d = world.driver.pos;
-  const me = world.officers[0]!;
+  const me = leadOfficer(world);
   const toMe = Math.atan2(me.pos.x - d.x, me.pos.z - d.z);
   const r = Math.max(4, Math.min(7, dist2d(me.pos, d)));
   const eye = { x: d.x, y: world.driver.state === 'in_car' ? 1.0 : 1.3, z: d.z };
@@ -491,7 +502,7 @@ export function backupInput(world: World, o: Officer): PlayerInput {
   const input = idle(o);
   const d = world.driver;
   const dist = dist2d(o.pos, d.pos);
-  const me = world.officers[0]!;
+  const me = leadOfficer(world);
   if (brain.onSceneAt < 0 && (dist < 14 || world.t - brain.spawnedAt > 6)) {
     brain.onSceneAt = world.t;
     const busy = d.state !== 'cuffed' && d.state !== 'down' && !d.escaped;
