@@ -16,8 +16,8 @@ import { chase, driverSay, dropGun, setState } from './actions';
  */
 export const SHOOT = {
   hide: [1.5, 3] as const,
-  /** Old fixed peek tell; the wind-up in `tells.ts` (0.5 to 1.0 s, by temper) replaced it. */
-  peekTell: 0.6,
+  /** The shortest peek before a round: the wind-up in `tells.ts` (0.5 to 1.0 s, by temper) sets the real one. */
+  peekTell: 0.5,
   burst: [2, 4] as const,
   gap: [0.25, 0.45] as const,
   mags: [2, 3] as const,

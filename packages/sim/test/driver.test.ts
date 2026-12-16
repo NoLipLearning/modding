@@ -167,7 +167,10 @@ describe('flee', () => {
     toStanding(w);
     w.driver.beatAt = 999;
     w.officer.pos = { x: w.driver.pos.x + 1.5, y: 0, z: w.driver.pos.z - 1.5 };
+    // Plan 16 N3: he shows he is about to bolt (a 0.5 to 1.0 s wind-up) before he goes.
     run(w, 1.5);
+    expect(w.events.some((e) => e.type === 'tell' && 'who' in e && e.kind === 'bolt')).toBe(true);
+    run(w, 1.2);
     expect(w.driver.state).toBe('flee');
     expect(runUntil(w, (x) => x.driver.escaped, 30)).toBe(true);
     expect(types(w)).toContain('escaped');
