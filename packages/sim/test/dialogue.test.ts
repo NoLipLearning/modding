@@ -129,7 +129,7 @@ describe('asking, lying and getting caught', () => {
       w.driver.mood.panic = 20;
       const n = w.events.length;
       ask(w, 'name');
-      const tell = w.events.slice(n).some((e) => e.type === 'tell');
+      const tell = w.events.slice(n).some((e) => e.type === 'tell' && !('who' in e));
       if (fact(w, 'name').lying) {
         lies++;
         if (tell) lieTells++;

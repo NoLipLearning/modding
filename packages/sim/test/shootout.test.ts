@@ -42,7 +42,7 @@ describe('shootouts (plan 13)', () => {
     expect(w.events.some((e) => e.type === 'shooter' && e.phase === 'inCover')).toBe(true);
   });
 
-  test('a shooter never fires without a peek of at least 0.6 s', () => {
+  test('a shooter never fires without a peek of at least 0.5 s (the shortest wind-up)', () => {
     for (const seed of [1, 2, 3]) {
       const w = world(seed);
       for (let i = 0; i < 30 * 40; i++) step(w, officerInput(w));
@@ -57,9 +57,10 @@ describe('shootouts (plan 13)', () => {
     }
   }, 60_000);
 
-  test('ten runs end at least three different ways', () => {
+  test('a few runs end at least three different ways', () => {
     const ends = new Set<string>();
-    for (let seed = 1; seed <= 10; seed++) {
+    // Plan 16 N3: the wind-up before every round slows the shooters, so it takes a few more seeds.
+    for (let seed = 1; seed <= 24 && ends.size < 3; seed++) {
       const w = world(seed);
       for (let i = 0; i < 30 * 60; i++) step(w, officerInput(w));
       const all = [w.driver, ...w.extras];
@@ -80,5 +81,5 @@ describe('shootouts (plan 13)', () => {
       ends.add(w.officer.alive ? how : `officerDown:${how}`);
     }
     expect(ends.size).toBeGreaterThanOrEqual(3);
-  }, 120_000);
+  }, 300_000);
 });

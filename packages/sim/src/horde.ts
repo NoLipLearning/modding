@@ -9,6 +9,7 @@ import { POSES } from './skeleton';
 import { walkStep } from './walk';
 import { DT, type Civilian, type Officer, type World } from './types';
 import { HOOK, officerFistsOf } from './fists';
+import { civilianTell } from './tells';
 
 /**
  * Plan 13, step 2: "Mandatory Overtime", the hidden horde arena. Paid Leave PD needs you to work a
@@ -527,6 +528,13 @@ function windUp(world: World, c: Civilian): void {
   f.hand = world.rng.next() < 0.5 ? 'L' : 'R';
   f.from = { x: o.pos.x, z: o.pos.z };
   world.events.push({ t: world.t, type: 'hordeWindup', id: c.id, weapon: f.weapon });
+  // Plan 16 N3: the same warning every danger gets, so the video and the QA can see it.
+  civilianTell(
+    world,
+    c.id,
+    f.weapon === 'pistol' ? 'fire' : 'swing',
+    f.weapon === 'fist' ? HOOK.windup : f.weapon === 'knife' ? HORDE.knifeWindup : HORDE.gunAim,
+  );
   // Nobody hits you from behind without a sound first.
   if (!inView(world, c)) civSay(world, c, world.rng.pick(BEHIND), true);
   else if (world.rng.next() < 0.3)

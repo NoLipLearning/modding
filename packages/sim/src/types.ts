@@ -8,12 +8,14 @@ import type { Fighter, HordeState } from './horde';
 import type { OfficerWound } from './officerWounds';
 import type { Story } from './dialogue/story';
 import type { PersonalityState } from './driver/personality';
+import type { Windup } from './tells';
 import type { TemperState } from './driver/temper';
 import type { Face } from './faces';
 import type { TellKind } from './dialogue/talk';
 import type { Floor } from './dialogue/floor';
 import type {
   CommandId,
+  DangerKind,
   Equipment,
   Incident,
   Intent,
@@ -120,6 +122,8 @@ export type DriverFists = {
   cd: number;
   /** Seconds of the follow-through pose left (a miss spins him half round). */
   follow: number;
+  /** How long this swing's wind-up lasts (from who he is, fixed when it starts). */
+  windLen?: number;
   missed: boolean;
   /** Fist hits that landed on an officer this call. */
   landed: number;
@@ -300,6 +304,10 @@ export type Driver = {
   fist?: DriverFists;
   /** An extra suspect only: their caption and review name, flee point and whether they carry a weapon. */
   extra?: { label: string; unarmed: boolean; fleeTo?: string };
+  /** A danger tell running (plan 16 N3): the act waits for it to end. See `tells.ts`. */
+  windup?: Windup;
+  /** The once-per-state wind-up (a charge) that has already run since his last change of state. */
+  windupDone?: DangerKind;
   /** When this suspect first showed they meant harm (a reach or a weapon coming out); see `TELL_S`. */
   toldAt?: number;
   /** When this suspect first fired. Their first shot never hits an officer who is not looking their way. */

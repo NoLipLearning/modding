@@ -23,6 +23,9 @@ export function setState(world: World, s: DriverState): void {
   d.state = s;
   d.t = 0;
   delete d.grab;
+  // A wind-up belongs to the state he was in.
+  delete d.windup;
+  delete d.windupDone;
 }
 
 /**

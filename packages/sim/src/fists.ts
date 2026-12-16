@@ -7,6 +7,7 @@ import { driverSay, setState } from './driver/actions';
 import { bump } from './driver/mood';
 import { officerFalls } from './officerDown';
 import { startRagdoll } from './ragdoll/control';
+import { tellNow, windupOnce, windupSeconds } from './tells';
 import { lineOfSight } from './raycast';
 import { POSES } from './skeleton';
 import { allSuspects, asSuspect } from './suspects';
@@ -433,8 +434,11 @@ export function suspectFists(
     const spin = f.missed ? s * 1.6 * (1 - f.follow / HOOK.missFollow) : 0;
     return { pose: f.hand === 'R' ? POSES.hookR : POSES.hookL, yaw: face + s * 0.5 + spin };
   }
+  const windLen = f.windLen ?? HOOK.windup;
+  // A wind-up he was pulled out of (tased, tackled, dropped) is over; it never carries into a later swing.
+  if (f.windAt >= 0 && world.t - f.windAt > windLen + DT * 2) f.windAt = -1;
   if (f.windAt >= 0) {
-    if (world.t - f.windAt >= HOOK.windup - 1e-6) return throwHook(world, f, face);
+    if (world.t - f.windAt >= windLen - 1e-6) return throwHook(world, f, face);
     // Wound right back: shoulders turned away from the officer.
     return {
       pose: f.hand === 'R' ? POSES.hookWindR : POSES.hookWindL,
@@ -444,15 +448,19 @@ export function suspectFists(
   if (f.stagger > 0) return { pose: POSES.shoved, yaw: face };
   if (!wantsFistFight(world, dist)) return null;
   if (dist > HOOK.reach * 0.9) {
+    // Plan 16 N3: he squares up and fixes on the officer for a beat before he charges.
+    if (!windupOnce(world, d, 'charge')) return { pose: POSES.agitated, yaw: face };
     d.runPhase += DT * 9;
     return { pose: POSES.run, yaw: chase(3.2) };
   }
   if (f.cd > 0 || d.flinch > 0) return { pose: POSES.agitated, yaw: face };
   // The tell: arm cocked back, a shout.
   f.windAt = world.t;
+  f.windLen = windupSeconds(d);
   f.hand = world.rng.next() < 0.5 ? 'L' : 'R';
   f.from = { x: o.pos.x, z: o.pos.z };
   world.events.push({ t: world.t, type: 'punch', by: 'driver', hand: f.hand, phase: 'windup', hit: false });
+  tellNow(world, 'swing', f.windLen);
   if (world.rng.next() < 0.6)
     driverSay(world, world.rng.pick(castLines(world, 'swing') ?? SWING_LINES), true);
   return { pose: f.hand === 'R' ? POSES.hookWindR : POSES.hookWindL, yaw: face };

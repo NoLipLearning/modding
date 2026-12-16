@@ -5,6 +5,7 @@ import { twitch } from '../ragdoll/forces';
 import { DT, type World } from '../types';
 import { say } from '../dialogue/floor';
 import { chase, driverSay, setState } from './actions';
+import { windupReady } from '../tells';
 
 /**
  * After a taser cycle ends, a suspect who doesn't want to go to jail fights to get back up: he
@@ -224,6 +225,8 @@ export function rising(world: World): { pose: number[]; rate: number; yaw?: numb
     if (wantsWeapon(world)) {
       goForWeapon(world);
     } else if (d.intent === 'flee' && !d.escaped) {
+      // Plan 16 N3: he looks for the way out before he bolts.
+      if (!windupReady(world, d, 'bolt')) return { pose: POSES.agitated, rate: 6 };
       d.fledOnce = true;
       setState(world, 'flee');
       world.events.push({ t: world.t, type: 'flee' });
