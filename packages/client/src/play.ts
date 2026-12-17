@@ -979,7 +979,7 @@ export function createPlay(d: PlayDeps) {
         const car = w.cars.find((x) => x.id === e.id);
         if (e.type === 'roadRage') rageUntil.set(e.id, w.t + 4);
         if (car)
-          sfx.carHorn(
+          sfx.trafficHorn(
             { x: car.pos.x, y: 1.2, z: car.pos.z },
             e.type === 'roadRage' || (rageUntil.get(e.id) ?? 0) > w.t,
           );

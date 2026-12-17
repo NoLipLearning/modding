@@ -459,7 +459,7 @@ export const sfx = {
    * the long blare of a driver having a moment (a wobble in the pitch, held longer). Quieter with distance
    * (and nothing past `HORN_RANGE`), and never more than three at once or two within a fifth of a second.
    */
-  carHorn(at: Vec3, rage = false) {
+  trafficHorn(at: Vec3, rage = false) {
     if (!ctx || !sfxBus) return;
     const l = listenerPos();
     const d = Math.hypot(at.x - l.x, at.y - l.y, at.z - l.z);
