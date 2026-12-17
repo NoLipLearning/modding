@@ -74,7 +74,17 @@ export type SimEvent =
   | E<'aggression', { reason: string }>
   /** `civ`: which civilian is talking when `who` is 'civilian'. */
   /** `tag`: how they sound, on a suspect's first few lines in a mood ("slurring"): plan W10. */
-  | E<'speak', { who: Who; text: string; civ?: string; tag?: string } & Spoken>
+  | E<
+      'speak',
+      {
+        who: Who;
+        text: string;
+        civ?: string;
+        tag?: string;
+        checkin?: boolean;
+        continuation?: number;
+      } & Spoken
+    >
   /** The line `who` was saying stopped mid-word: somebody cut in. `radio` when it was a radio line. */
   | E<'cutOff', { who: Who; civ?: string; radio?: boolean }>
   | E<'exit'>
@@ -224,7 +234,7 @@ export type SimEvent =
       }
     >
   /** The officer asks a story question, calls out a lie ("callout:<fact>") or asks "are you lying?" ("accuse"). */
-  | E<'ask', { id: string; text: string } & Spoken>
+  | E<'ask', { id: string; text: string; spoken?: boolean } & Spoken>
   /**
    * A person's temperament flipped (calm to nervous, hostile to calm...). `why` is what moved it:
    * a gun in the face, rough handling, talking, or just time.

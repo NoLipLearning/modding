@@ -1,0 +1,1030 @@
+{
+  "The envelope": {
+    "worry": [
+      "My hands are doing that flutter thing.",
+      "I'm gonna grab the wrong paper.",
+      "Dad made this look so easy."
+    ],
+    "need": [
+      "Point to the paper you want.",
+      "Give me a second to unfold it.",
+      "Could you keep the envelope in view?"
+    ],
+    "truth": [
+      "Dad still checks the glove box every Sunday.",
+      "I practiced passing it through the kitchen window.",
+      "He drew arrows on the corners."
+    ],
+    "reset": [
+      "Hi. I'm usually better at this.",
+      "I'll start with the envelope again.",
+      "Can I try my driveway voice?"
+    ]
+  },
+  "The recording": {
+    "worry": [
+      "Mom's gonna ask about that goodbye.",
+      "That light makes me forget English.",
+      "I'm worried I sound way too familiar."
+    ],
+    "need": [
+      "Just give me a normal hello.",
+      "Could you let me finish one sentence?",
+      "A little laugh would help, actually."
+    ],
+    "truth": [
+      "I nearly blew you a kiss, too.",
+      "Mom's gonna ask how you took it.",
+      "I said it to the pharmacist yesterday."
+    ],
+    "reset": [
+      "I'll try a plain good evening.",
+      "Let me do the greeting again.",
+      "Give me a second to switch gears."
+    ]
+  },
+  "The photograph": {
+    "worry": [
+      "You'll think I was just holding string.",
+      "Nobody ever remembers the other end.",
+      "That ribbon got cropped in every copy."
+    ],
+    "need": [
+      "Ask him who held the ribbon.",
+      "Get the whole picture in frame.",
+      "Let me point myself out properly."
+    ],
+    "truth": [
+      "They made me bring my own scissors.",
+      "That dog stole my sandwich afterward.",
+      "I have the clipping laminated."
+    ],
+    "reset": [
+      "Start with the ribbon photo again.",
+      "Let me introduce my side of it.",
+      "I'll point out the whole ribbon."
+    ]
+  },
+  "The number": {
+    "worry": [
+      "You'll call him over a fence.",
+      "March sounds longer ago when spoken.",
+      "He's gonna hear we met like this."
+    ],
+    "need": [
+      "Leave the chief's phone out of it.",
+      "Let me find the message myself.",
+      "Keep this between the fence neighbors."
+    ],
+    "truth": [
+      "I saved the message on two phones.",
+      "I memorized his voicemail greeting.",
+      "I play it for company sometimes."
+    ],
+    "reset": [
+      "Let me start with the fence.",
+      "I'll put the phone away first.",
+      "We can leave his number alone."
+    ]
+  },
+  "The tabs": {
+    "worry": [
+      "I'm gonna open the wrong tab.",
+      "Her page makes my system look silly.",
+      "I've rehearsed everything except listening."
+    ],
+    "need": [
+      "Give me time with her page.",
+      "Could you hold the binder steady?",
+      "Let me read the underlined part."
+    ],
+    "truth": [
+      "My wife hid the receipt for the laminator.",
+      "There's an index to the index.",
+      "She put a breathing exercise on the back."
+    ],
+    "reset": [
+      "I'll close the binder for a minute.",
+      "Let me start with her advice.",
+      "We can skip straight to listening."
+    ]
+  },
+  "The receipt": {
+    "worry": [
+      "My brother's gonna ask for proof.",
+      "My brother won't believe me again.",
+      "I'll write down the wrong minute."
+    ],
+    "need": [
+      "Say the time for my notes.",
+      "Could you repeat today's date slowly?",
+      "Let me check the camera timestamp."
+    ],
+    "truth": [
+      "My brother offered me ten bucks for proof.",
+      "I brought carbon paper this time.",
+      "I keep a little book of dates."
+    ],
+    "reset": [
+      "I'll start with the date this time.",
+      "Let me get my notes straight.",
+      "We can forget the paper receipt."
+    ]
+  },
+  "The passenger": {
+    "worry": [
+      "That hat keeps getting me.",
+      "My coat's got excellent posture somehow.",
+      "I'm gonna glance over there again."
+    ],
+    "need": ["Could you light up the hat?", "Let me move the coat aside.", "Tell me if it looks human."],
+    "truth": [
+      "I already apologized to it twice.",
+      "That hat belonged to my grandpa.",
+      "I took the long way for the company."
+    ],
+    "reset": [
+      "I'll talk facing straight ahead.",
+      "Let me move my imaginary passenger.",
+      "We can start with the coat."
+    ]
+  },
+  "The cricket": {
+    "worry": [
+      "He's gonna clam up again.",
+      "The dash sounds haunted when it's quiet.",
+      "Nobody ever hears him at the shop."
+    ],
+    "need": [
+      "Hold still for the next chirp.",
+      "Could you listen near the dash?",
+      "Give my little passenger five seconds."
+    ],
+    "truth": [
+      "I named him Dennis on Wednesday.",
+      "I turned the radio down for him.",
+      "I downloaded cricket noises to compare."
+    ],
+    "reset": [
+      "Let's give the cricket a moment.",
+      "I'll stop talking and listen.",
+      "We can wait for another chirp."
+    ]
+  },
+  "The viewers": {
+    "worry": [
+      "Mom's gonna use my whole name.",
+      "Both her accounts are watching me.",
+      "The comments can see me sweating."
+    ],
+    "need": [
+      "Tell Mom I'm doing okay.",
+      "Could you move off the comments?",
+      "Give me a second to mute chat."
+    ],
+    "truth": [
+      "I made Mom a moderator.",
+      "I bought the ring light on credit.",
+      "One of them just asked about dinner."
+    ],
+    "reset": [
+      "I'll mute chat and look up.",
+      "Let me give you my attention.",
+      "We can leave the viewers hanging."
+    ]
+  },
+  "The apology": {
+    "worry": [
+      "That arrow looks pretty bad now.",
+      "I'm terrible at naming serious videos.",
+      "The helicopter was a bit much."
+    ],
+    "need": [
+      "Could you give me a second?",
+      "Let me take the thumbnail down.",
+      "A straight face would help here."
+    ],
+    "truth": [
+      "I made three thumbnails. You got the tasteful one.",
+      "I borrowed that hat from my uncle.",
+      "I was hoping you'd ask about my channel."
+    ],
+    "reset": [
+      "I'll lose the arrow and start again.",
+      "Let me give you the apology straight.",
+      "We can call this a conversation."
+    ]
+  },
+  "The clock": {
+    "worry": [
+      "I'll be late by my own math.",
+      "My boss can do clock math too.",
+      "That microwave's somehow the accurate one."
+    ],
+    "need": [
+      "Give me the time without adjustments.",
+      "Point me toward a trustworthy clock.",
+      "Let me set this thing straight."
+    ],
+    "truth": [
+      "My boss set my watch back yesterday.",
+      "I've been early exactly once.",
+      "I set the microwave by the oven."
+    ],
+    "reset": [
+      "Start with the actual time, please.",
+      "Let me take five off that.",
+      "I can explain the clock better."
+    ]
+  },
+  "The missed call": {
+    "worry": [
+      "They'll cut the cake without me.",
+      "He'll think I forgot his birthday.",
+      "My sister's gonna put me on speaker."
+    ],
+    "need": [
+      "Let me send him a birthday message.",
+      "Could you tell my sister I'm busy?",
+      "Give me a minute to call home."
+    ],
+    "truth": [
+      "I promised to sing the high part.",
+      "He picked out my shirt for the video.",
+      "I bought the candles. They're the trick kind."
+    ],
+    "reset": [
+      "Let me explain who's calling.",
+      "Start with the birthday part, please.",
+      "I'll put the phone down this time."
+    ]
+  },
+  "The short version": {
+    "worry": [
+      "I'll use up the whole sentence.",
+      "My wife would be laughing right now.",
+      "You'll ask for the long version."
+    ],
+    "need": ["Give me a word limit.", "Wave when I get to the point.", "Ask me one thing at a time."],
+    "truth": [
+      "I timed myself telling it once. Eighteen minutes.",
+      "I had a shorter version in the car.",
+      "My wife gets a five-minute warning."
+    ],
+    "reset": [
+      "Give me another sentence to work with.",
+      "Let me try the breakfast version.",
+      "I'll cut straight to the verb."
+    ]
+  },
+  "The notes": {
+    "worry": [
+      "That roundabout looks like a cupboard.",
+      "The arrows make it look like a parade.",
+      "The times won't make sense without positions."
+    ],
+    "need": [
+      "Hold the fold flat for me.",
+      "Could you hold the map flat?",
+      "Give me room to spread this out."
+    ],
+    "truth": [
+      "The arrows were supposed to be different colors.",
+      "I used a coffee lid for the roundabout.",
+      "I forgot to leave room for the street."
+    ],
+    "reset": [
+      "Let's start at the top of the page.",
+      "Let me turn the map around.",
+      "I'll show you the times first."
+    ]
+  },
+  "The group chat": {
+    "worry": [
+      "Dad's typing might take all afternoon.",
+      "Grandma'll send another mysterious thumbs up.",
+      "Auntie'll ask us to pose again."
+    ],
+    "need": [
+      "Tell me how long we've been here.",
+      "Let me mute this whole conversation.",
+      "Give me a time I can text back."
+    ],
+    "truth": [
+      "My aunt's already cropped you out.",
+      "I muted them last Thanksgiving.",
+      "The chat used to be just recipes."
+    ],
+    "reset": [
+      "Let me silence the family first.",
+      "Start with how long I've been here.",
+      "I'll explain the picture without the chat."
+    ]
+  },
+  "The difference": {
+    "worry": [
+      "Mom's gonna switch the radio off.",
+      "I'll sound rude when I get upset.",
+      "You'll think I really don't care."
+    ],
+    "need": [
+      "Give me a second to breathe.",
+      "Tell me what happens after this.",
+      "Let me get the words out slowly."
+    ],
+    "truth": [
+      "I rehearsed the phone call at the light.",
+      "Mom gets quiet when she's scared, too.",
+      "I promised I'd call her myself."
+    ],
+    "reset": [
+      "Let me try without the attitude.",
+      "Give me the next step again.",
+      "I'll try that in my normal voice."
+    ]
+  },
+  "The voice": {
+    "worry": [
+      "You'll think this is my actual voice.",
+      "My understudy's gonna love this impression.",
+      "I can't remember where my voice went."
+    ],
+    "need": [
+      "Let me find my usual register.",
+      "Give me a moment out of character.",
+      "Hear me say the first bit again."
+    ],
+    "truth": [
+      "He does my laugh better than I do.",
+      "I was practicing for a kids' matinee.",
+      "I did that voice at the bank."
+    ],
+    "reset": [
+      "Let me drop the grandfather voice.",
+      "Give me my first line again.",
+      "I'll take it from my normal voice."
+    ]
+  },
+  "The light": {
+    "worry": [
+      "I'll forget my name under that light.",
+      "You'll get the opening night version.",
+      "My relatives might start applauding again."
+    ],
+    "need": [
+      "Give me the first few words.",
+      "Could you move out of the spotlight?",
+      "Let me get my bearings first."
+    ],
+    "truth": [
+      "The applause started before I remembered.",
+      "I bowed. It seemed polite.",
+      "I kept the ticket from that night."
+    ],
+    "reset": [
+      "Give me the opening words again.",
+      "Let me look away from the light.",
+      "I'll try it like opening night, gently."
+    ]
+  },
+  "The empty chair": {
+    "worry": [
+      "Nobody wants to count the nickels.",
+      "They'll move her chair before closing.",
+      "I'll have to explain the chair again."
+    ],
+    "need": [
+      "Ask them to leave her chair.",
+      "Let that seat stay empty today.",
+      "Give me a minute before the brownies."
+    ],
+    "truth": [
+      "I put her name on the signup sheet.",
+      "I still save her a brownie.",
+      "I kept her little tin of nickels."
+    ],
+    "reset": [
+      "Let me tell you whose chair it was.",
+      "Start with my sister, if you can.",
+      "I'll get back to the brownies afterward."
+    ]
+  },
+  "The blue sedan": {
+    "worry": [
+      "I'll mix up the cars again.",
+      "My son's gonna hear that mailbox story.",
+      "His mother would spot that dent anywhere."
+    ],
+    "need": ["Could you call my son for me?", "Tell him I'm by the alley.", "Help me get my bearings here."],
+    "truth": [
+      "My son still calls it his parking spot.",
+      "I kept a picture of that dent.",
+      "We fixed the mailbox together."
+    ],
+    "reset": [
+      "Let me start with the dent.",
+      "I'll explain which blue car I meant.",
+      "Give me a second to get oriented."
+    ]
+  },
+  "The painted sign": {
+    "worry": [
+      "He'll ask for bigger letters again.",
+      "I'll end up painting another sign.",
+      "Those mugs are my whole pension."
+    ],
+    "need": [
+      "Point me toward visitor parking.",
+      "Let me find a place to park.",
+      "Give me a second to read the sign."
+    ],
+    "truth": [
+      "I painted his name freehand.",
+      "I misspelled reserved on the practice board.",
+      "I still have the stencil at home."
+    ],
+    "reset": [
+      "Let me explain the lettering again.",
+      "Start with what the chief wanted.",
+      "I'll leave the mug collection out."
+    ]
+  },
+  "The coffee": {
+    "worry": [
+      "That cup's getting more attention than the chair.",
+      "I'll be number nobody again.",
+      "The form doesn't have a box for ignored."
+    ],
+    "need": [
+      "A little eye contact would go a long way.",
+      "Could you write down my number?",
+      "Set the cup down. I've got the floor."
+    ],
+    "truth": [
+      "I rehearsed that complaint in the car.",
+      "I took a number twice that morning.",
+      "I couldn't read my own handwriting afterward."
+    ],
+    "reset": [
+      "I'll give you the chair version first.",
+      "Let's pretend the cup's already empty.",
+      "My name's on the form. Start there."
+    ]
+  },
+  "Room two": {
+    "worry": [
+      "She'll get off the bus and see curtains.",
+      "She'll think I forgot which Friday it is.",
+      "The bill's getting more attention than my daughter."
+    ],
+    "need": [
+      "Let me call her before we move.",
+      "Could we keep the bus stop in sight?",
+      "I'd like to explain it to her myself."
+    ],
+    "truth": [
+      "She waves before the bus even stops.",
+      "She counts the windows to find mine.",
+      "I bought curtains she could recognize."
+    ],
+    "reset": [
+      "Let's start with the window in room two.",
+      "I'll explain the Friday part first.",
+      "Give me a second to find the words."
+    ]
+  },
+  "The little ramp": {
+    "worry": [
+      "He'll try that lip and slide back.",
+      "They'll measure the board instead of watching him.",
+      "The duck's got less say than the board."
+    ],
+    "need": [
+      "Could we leave the ramp where it is?",
+      "Watch his left foot when he climbs.",
+      "Ask Parks for a ramp he can use."
+    ],
+    "truth": [
+      "He waits there every morning at seven.",
+      "He'll only use it if I look away.",
+      "I sanded it twice. Bare feet, you know?"
+    ],
+    "reset": [
+      "Look at the duck before the board.",
+      "Let's start with why he needs a ramp.",
+      "I'll keep the city code out of it."
+    ]
+  },
+  "The faded bird": {
+    "worry": [
+      "Gerald'll end up in somebody's trash.",
+      "They'll see faded paint and nothing else.",
+      "I'll have to explain my sister to strangers."
+    ],
+    "need": [
+      "Could we leave Gerald out of the removal?",
+      "Let me call Denise about the bird.",
+      "I'd like to tell them which one matters."
+    ],
+    "truth": [
+      "My sister signed the bottom in marker.",
+      "I repaint the feet every spring.",
+      "There's a picture of us under the base."
+    ],
+    "reset": [
+      "His name's Gerald. Let's start there.",
+      "I'll show you which bird I mean.",
+      "Let me tell you about moving day."
+    ]
+  },
+  "The comment": {
+    "worry": [
+      "My brother's using my name in public.",
+      "Everybody's watching me read this thing.",
+      "I can't tell how worried he is."
+    ],
+    "need": [
+      "Tell me where to put the phone.",
+      "Could you give me a second without comments?",
+      "I'd like to call my brother without an audience."
+    ],
+    "truth": [
+      "He used to edit all my videos.",
+      "He's the only one who knows my password.",
+      "I missed his call this morning."
+    ],
+    "reset": [
+      "Call me Chad for a minute.",
+      "Let's put the phone down and talk.",
+      "I'll listen better if you say one thing."
+    ]
+  },
+  "The empty booth": {
+    "worry": [
+      "Kyle might've gone home without me.",
+      "That booth looks worse from up here.",
+      "I'll finish the song with nobody left."
+    ],
+    "need": [
+      "Could you check whether Kyle's still around?",
+      "I'd like to hand somebody this mic.",
+      "Help me find out who's driving home."
+    ],
+    "truth": [
+      "I kept everybody's scores in my wallet.",
+      "We used to split a plate of fries.",
+      "I thought they'd come back for the chorus."
+    ],
+    "reset": [
+      "Let's start with getting me a ride.",
+      "I'll put the mic down this time.",
+      "Ask me about bowling. I'm better at that."
+    ]
+  },
+  "The paper bag": {
+    "worry": [
+      "Nobody remembers which way the old route ran.",
+      "That bag'll sound ridiculous when I explain it.",
+      "I'm forgetting the corners along with everything else."
+    ],
+    "need": [
+      "Could you ask about the old bags?",
+      "Give me some paper. I'll draw the route.",
+      "I'd like somebody to remember that first route."
+    ],
+    "truth": [
+      "I drew our old diner in the corner.",
+      "My partner could never tell left from right.",
+      "I still know the route by heart."
+    ],
+    "reset": [
+      "Start with a bag and a cruller.",
+      "I'll draw it without the long story.",
+      "Let's go back to my first shift."
+    ]
+  },
+  "The birthday card": {
+    "worry": [
+      "The kid won't get credit for those shoes.",
+      "That card won't make it to the right house.",
+      "I'll start checking my own box again."
+    ],
+    "need": [
+      "Could you see that it gets delivered?",
+      "Let me point out the right envelope.",
+      "I'd like to leave the seal alone."
+    ],
+    "truth": [
+      "I drew dinosaurs like that in third grade.",
+      "I used to put shoes on mine too.",
+      "That kid used every shade of green."
+    ],
+    "reset": [
+      "The yellow envelope's the one I mean.",
+      "Let's start with where that card belongs.",
+      "I'll stick to the envelope and its drawing."
+    ]
+  },
+  "The first receipt": {
+    "worry": [
+      "I'll lose the page with her circle.",
+      "I'll get the penny wrong without her.",
+      "The manager'll see a binder and run."
+    ],
+    "need": [
+      "Could we look at the circled penny?",
+      "I'd like someone to check my arithmetic.",
+      "One page at a time would help."
+    ],
+    "truth": [
+      "She'd check my totals in the parking lot.",
+      "I still hear her counting under her breath.",
+      "We used to split a coffee after this."
+    ],
+    "reset": [
+      "Let's open to the first receipt.",
+      "I'll read you the total slowly.",
+      "Start with the penny. That's the easy part."
+    ]
+  },
+  "The folder": {
+    "worry": [
+      "Those yellow arrows are moving too fast.",
+      "I'll sign before I finish reading.",
+      "Tyler's pen will run out before my questions do."
+    ],
+    "need": [
+      "Could I read this without Tyler hovering?",
+      "I'd like a minute with the small print.",
+      "Ask me which page I'm on before turning it."
+    ],
+    "truth": [
+      "I need my reading glasses for that print.",
+      "I used to help Tyler with his homework.",
+      "He never asks about the game anymore."
+    ],
+    "reset": [
+      "Let's start at the top of page one.",
+      "I'll tell you what I understand so far.",
+      "Could we leave the pen capped for now?"
+    ]
+  },
+  "The quiet minute": {
+    "worry": [
+      "Somebody'll explain the silence at full volume.",
+      "The neighbor'll think we're starting another chant.",
+      "They'll vote on whether to keep quiet."
+    ],
+    "need": [
+      "Give the neighbor a proper apology from us.",
+      "Could we leave the music off a minute?",
+      "Let's all keep our hands down this time."
+    ],
+    "truth": [
+      "I volunteered to keep track of the time.",
+      "I was the one who suggested the vote.",
+      "We took minutes. Nobody can read them."
+    ],
+    "reset": [
+      "Let's try a minute without the speeches.",
+      "I'll keep the microphone off this time.",
+      "Start the quiet minute when my mouth stops."
+    ]
+  },
+  "Nine holes": {
+    "worry": [
+      "That scorecard's gonna come up someday.",
+      "I'd hate to spoil a good Sunday.",
+      "He'll make me play the back nine."
+    ],
+    "need": [
+      "Keep the golf talk off the radio.",
+      "Let me put the scorecard away.",
+      "Give me a minute to find my bearings."
+    ],
+    "truth": [
+      "He borrowed my lucky pencil.",
+      "He waved through three groups to tell one joke.",
+      "I let him keep the ball."
+    ],
+    "reset": [
+      "Let me start with the scorecard.",
+      "I'll leave the golf jokes there.",
+      "We can get back to business now."
+    ]
+  },
+  "Team sponsor": {
+    "worry": [
+      "Those pants might be the wrong size.",
+      "My kid'll want the whole story.",
+      "The garage isn't getting any bigger."
+    ],
+    "need": [
+      "Tell them to collect their uniforms.",
+      "Let me get through the team roster.",
+      "Give me a minute for proud dad stuff."
+    ],
+    "truth": [
+      "She still calls me after every game.",
+      "They put my name on the cooler.",
+      "I haven't missed a home game."
+    ],
+    "reset": [
+      "Let me introduce the team properly.",
+      "I'll save the banquet speech for later.",
+      "We can leave the pants out."
+    ]
+  },
+  "On the record": {
+    "worry": [
+      "My wife'll want the exact wording.",
+      "I'll talk right past my stopping point.",
+      "That wager's gonna hinge on one word."
+    ],
+    "need": [
+      "Could you note my cooperation?",
+      "Give me a moment to finish.",
+      "Let me state that more precisely."
+    ],
+    "truth": [
+      "I've been practicing that speech all week.",
+      "I actually like a good argument.",
+      "I wrote down your exact opening words."
+    ],
+    "reset": [
+      "Let me give a shorter statement.",
+      "I'll begin with the relevant part.",
+      "We can take it sentence by sentence."
+    ]
+  },
+  "Tab four": {
+    "worry": [
+      "The loose pages make me nervous.",
+      "I'll get the tab numbers backward.",
+      "My wife'll ask where the index went."
+    ],
+    "need": [
+      "Could you steady the binder please?",
+      "Let me find the right page.",
+      "Give me a moment with the index."
+    ],
+    "truth": [
+      "The tabs cost more than the binder.",
+      "She numbered the pages while I slept.",
+      "I left the index on the kitchen table."
+    ],
+    "reset": ["I'll start from the index.", "Let me get these pages aligned.", "We can begin with tab one."]
+  },
+  "Wavy chips": {
+    "worry": [
+      "The folded ones are the best.",
+      "I'm gonna crush the whole bottom layer.",
+      "My kid'll want those good folds."
+    ],
+    "need": [
+      "Find me something to close this.",
+      "Could you hold the bag upright?",
+      "Give me a second to fold this."
+    ],
+    "truth": [
+      "My daughter's saving the biggest fold.",
+      "I bought a second bag for emergencies.",
+      "I call the folded ones little sandwiches."
+    ],
+    "reset": [
+      "Let me put the chips away.",
+      "I'll stop offering snacks for now.",
+      "We can talk without the bag crinkling."
+    ]
+  },
+  "The nap": {
+    "worry": [
+      "You're gonna fall asleep standing up.",
+      "I'm sounding like my dad now.",
+      "Those night shifts still make me yawn."
+    ],
+    "need": [
+      "Tell me when you need quiet.",
+      "Give me a second to slow down.",
+      "Could we take this a little slower?"
+    ],
+    "truth": [
+      "I can sleep through a whole movie.",
+      "Dad snores in two different keys.",
+      "I sleep better with the TV on."
+    ],
+    "reset": [
+      "Let me start with how you're doing.",
+      "I'll give the nap talk a rest.",
+      "We can take a quiet minute."
+    ]
+  },
+  "The comments": {
+    "worry": [
+      "Chat's gonna notice every awkward pause.",
+      "Somebody might clip the wrong bit.",
+      "I'm hoping my regulars behave themselves."
+    ],
+    "need": ["Give chat a little wave.", "Could you say you're doing okay?", "Let me catch up on comments."],
+    "truth": [
+      "I recognized one of the usernames.",
+      "I forgot they could hear the whole thing.",
+      "I kept looking for one particular name."
+    ],
+    "reset": [
+      "I'll give chat a minute alone.",
+      "Let me stop reading the comments.",
+      "We can talk off stream for now."
+    ]
+  },
+  "The plug": {
+    "worry": [
+      "My dentist's gonna hear this part.",
+      "That look might make a thumbnail.",
+      "I'm sounding like an ad again."
+    ],
+    "need": [
+      "Could you give me that look?",
+      "Let me finish without the pitch.",
+      "Give me a clean ending here."
+    ],
+    "truth": [
+      "I've been practicing my sign-off for months.",
+      "My mom asked for a producer credit.",
+      "I promised myself I'd quit at ten subscribers."
+    ],
+    "reset": ["I'll drop the subscribe bit.", "Let me try an honest outro.", "We can leave the promo out."]
+  },
+  "The meeting": {
+    "worry": [
+      "That first slide's gonna haunt me.",
+      "They'll make me introduce her late.",
+      "The clock's eating my buffer again."
+    ],
+    "need": [
+      "Let me message the meeting host.",
+      "Give me the actual time, please.",
+      "Could they skip my introduction?"
+    ],
+    "truth": [
+      "I put a countdown clock on the slides.",
+      "They gave me the clicker to bring.",
+      "I booked the room myself."
+    ],
+    "reset": [
+      "Let me give you the short version.",
+      "Start with the meeting, right.",
+      "I'll stop counting down out loud."
+    ]
+  },
+  "Your boss": {
+    "worry": [
+      "Mom's gonna call the whole family.",
+      "My uncle might start looking again.",
+      "I'll hear about this at Sunday dinner."
+    ],
+    "need": ["Let me send Mom a text.", "Give me a minute to reassure her.", "Could I tell work I'm fine?"],
+    "truth": [
+      "Mom put my cousin on standby.",
+      "I still get a packed lunch from her.",
+      "I told her I'd be early."
+    ],
+    "reset": [
+      "Let me explain the family connection.",
+      "I'll start with who signs my checks.",
+      "Give me a second to untangle that."
+    ]
+  },
+  "Eleven options": {
+    "worry": [
+      "I'm losing the thread again.",
+      "You'll want all eleven in order.",
+      "My wife'll have to cut me off."
+    ],
+    "need": [
+      "Remind me which option we're on.",
+      "Let me stick to the first one.",
+      "Say my name twice if I ramble."
+    ],
+    "truth": [
+      "Number eight involved taking the bus.",
+      "I put a star by three of them.",
+      "I ranked them again at breakfast."
+    ],
+    "reset": [
+      "Let me start with number one.",
+      "I'll leave the grocery list out.",
+      "Give me a second to collect my thoughts."
+    ]
+  },
+  "The coupon": {
+    "worry": [
+      "Mom'll ask whether I used it.",
+      "That expiration date's looking awfully small.",
+      "I'll spend more explaining the savings."
+    ],
+    "need": [
+      "Could you read that tiny date?",
+      "Let me check the purchase requirement.",
+      "Help me work out the actual savings."
+    ],
+    "truth": [
+      "Mom circles the savings in red.",
+      "I keep all the little notes she sends.",
+      "I washed the car yesterday, too."
+    ],
+    "reset": [
+      "Let me start with the price.",
+      "I'll explain the coupon in plain English.",
+      "Give me another crack at the math."
+    ]
+  },
+  "The thing": {
+    "worry": [
+      "My brother'll look for me again.",
+      "Dad's gonna miss the first play.",
+      "I'll be the empty seat again."
+    ],
+    "need": [
+      "Let me find someone to film.",
+      "Could I text the family group?",
+      "Give me a minute to arrange coverage."
+    ],
+    "truth": [
+      "He asked me to wear his old jersey.",
+      "I keep checking the score.",
+      "I taught him how to tie those shoes."
+    ],
+    "reset": [
+      "Let me explain whose game it is.",
+      "I'll start with the filming part.",
+      "Give me a second to sound interested."
+    ]
+  },
+  "The phone": {
+    "worry": [
+      "Grandma'll call if the dots stop.",
+      "She'll think I didn't get home.",
+      "Her voicemail might last ten minutes."
+    ],
+    "need": [
+      "Let me send our usual thumbs up.",
+      "Could I finish that message to Grandma?",
+      "Give me a second to reassure her."
+    ],
+    "truth": [
+      "I keep her first voice message saved.",
+      "She signs every text with her full address.",
+      "She thinks the little dots are my heartbeat."
+    ],
+    "reset": [
+      "Let me explain the thumbs up.",
+      "I'll start with who I'm texting.",
+      "Give me a second without the phone."
+    ]
+  },
+  "School play": {
+    "worry": [
+      "I'll start doing the whole scene.",
+      "You'll get the sound effects next.",
+      "I might bow before we're finished."
+    ],
+    "need": [
+      "Give me a beat to breathe.",
+      "Let me finish this one thought.",
+      "Could you slow the pace a little?"
+    ],
+    "truth": [
+      "They gave the box its own curtain call.",
+      "Mom still has the cardboard steering wheel.",
+      "I got a splinter during the matinee."
+    ],
+    "reset": [
+      "Let me take it from the top.",
+      "I'll leave the car noises out.",
+      "Give me a breath before my line."
+    ]
+  },
+  "Casting": {
+    "worry": [
+      "I'll keep joking until I panic.",
+      "You'll hear how nervous I am.",
+      "My imaginary performance was much better."
+    ],
+    "need": [
+      "Tell me what happens next.",
+      "Give me a moment without the jokes.",
+      "Could you walk me through the scene?"
+    ],
+    "truth": [
+      "I had a better line in my head.",
+      "I was hoping you'd laugh by now.",
+      "I hate it when the room goes quiet."
+    ],
+    "reset": [
+      "Let me try that without performing.",
+      "I'll start with what scares me.",
+      "Give me the first cue again."
+    ]
+  }
+}

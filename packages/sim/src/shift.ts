@@ -195,7 +195,7 @@ export const EN_ROUTE_FOR = 240;
 /** How close (metres) an officer must get to the call's site for it to start. */
 export const ARRIVE_RADIUS = 15;
 /** When the first call comes, and the gap after each call ends or is handed off (seconds). */
-const FIRST_CALL: [number, number] = [20, 40];
+const FIRST_CALL: [number, number] = [12, 20];
 /** The gap after a call in a new player's first three shifts (plan W6). */
 const EARLY_GAP: [number, number] = [15, 30];
 /**
@@ -209,7 +209,7 @@ export const LATER_CALLS: ReadonlySet<string> = new Set([
   'report-an-officer',
 ]);
 const nextGap = (shift: Shift) => {
-  const g = shift.opts.early || shift.opts.firstShift ? EARLY_GAP : GAP;
+  const g = shift.opts.early || shift.opts.firstShift ? EARLY_GAP : patrolGap(shift.calls);
   return shift.rng.range(g[0], g[1]);
 };
 /** The same on a first shift: a new player should not stand around. */
@@ -226,7 +226,16 @@ const FIRST_SHIFT_RECORDS = ['clean', 'expired', 'suspended'];
 const FIRST_SHIFT_INCIDENT = 'traffic-stop';
 /** Sgt. Dozer's welcome on a first shift. */
 export const FIRST_SHIFT_LINE = "Car's right there, rookie. F to get in. I'll wait. I'm great at waiting.";
-const GAP: [number, number] = [40, 90];
+// A breather after a long scene. A handoff or a run of quick calls brings dispatch back sooner.
+export function patrolGap(
+  calls: readonly Pick<ShiftCall, 'state' | 'startedAt' | 'endedAt' | 'kind'>[],
+): [number, number] {
+  const last = calls.at(-1);
+  if (!last || last.state === 'handedOff') return [15, 20];
+  const duration = (last.endedAt ?? 0) - (last.startedAt ?? 0);
+  if (duration > 120 || last.kind === 'Pursuit') return [24, 30];
+  return duration < 45 ? [15, 20] : [18, 26];
+}
 /** No new calls this close to the end of the shift. */
 const LAST_CALL_BEFORE_END = 90;
 /** Gap between speeders, and how long one stays catchable (seconds). */

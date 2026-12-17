@@ -17,6 +17,8 @@ import {
 } from './story';
 import { officerMayTalk, say, talkDoneAt } from './floor';
 import { firmly, saidAlready } from './onekey';
+import { callback, chatVariant } from './personal';
+import { checkin, type Turn } from './checkin';
 import { answerBack } from './unasked';
 
 /**
@@ -298,7 +300,8 @@ export function askWitness(world: World): void {
 
 /** A story line from the player's input: a question id, "accuse", "witness", "callout:<fact>" or "back:<answer>". */
 export function talkInput(world: World, id: string, firm = false): void {
-  if (id.startsWith('chat:')) chatInput(world, id.slice(5));
+  if (id.startsWith('check:')) checkin(world, id.slice(6) as Turn);
+  else if (id.startsWith('chat:')) chatInput(world, id.slice(5));
   else if (id === 'witness') askWitness(world);
   else if (id === 'accuse') accuse(world);
   else if (id.startsWith('callout:')) callOut(world, id.slice(8));
@@ -333,6 +336,7 @@ function chatInput(world: World, kind: string): void {
   if (world.t < m.cmdReadyAt || !officerMayTalk(world)) return;
   m.cmdReadyAt = world.t + 1.1;
   d.lastCmd = world.t;
+  const recall = callback(world, k);
   const mine = COMMON.chat.officer[k];
   say(world, { type: 'ask', id: `chat:${k}`, text: mine[Math.floor(world.rng.next() * mine.length)]! });
   if (d.slump) return;
@@ -350,5 +354,6 @@ function chatInput(world: World, kind: string): void {
   const pool = [...own, ...hook];
   const text = pool.length ? pickFresh(d, pool) : null;
   const fallback = COMMON.chat.reply[k][d.temper.kind];
-  driverSay(world, text ?? fallback[Math.floor(world.rng.next() * fallback.length)]!, true);
+  const regular = text ?? fallback[Math.floor(world.rng.next() * fallback.length)]!;
+  driverSay(world, recall ?? chatVariant(world, k) ?? regular, true);
 }

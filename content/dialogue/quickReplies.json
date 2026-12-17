@@ -1,0 +1,194 @@
+{
+  "The envelope": {
+    "open": "Sorry. I can't find the envelope.",
+    "detail": "Dad labeled it \"for the police.\"",
+    "help": "Which paper first? One at a time.",
+    "heard": "Dad'll ask if I said good evening."
+  },
+  "The recording": {
+    "open": "Is that red light blinking?",
+    "detail": "Did I just tell your camera \"love you\"?",
+    "help": "Can I start over? Good evening.",
+    "heard": "You can laugh. It'd help."
+  },
+  "The photograph": {
+    "open": "I was photographed with your chief.",
+    "detail": "Dog park opening. I held the ribbon.",
+    "help": "Ask him about the dog park.",
+    "heard": "Maybe he'll remember the giant check."
+  },
+  "The number": {
+    "open": "I've got the chief's number.",
+    "detail": "He left a voicemail in March.",
+    "help": "Tell him the fence is fixed.",
+    "heard": "Guess you've got his number too."
+  },
+  "The tabs": {
+    "open": "Hang on. There's a tab for this.",
+    "detail": "\"Remain calm.\" My wife's handwriting.",
+    "help": "Let me read her page first.",
+    "heard": "She underlined \"listen\" twice."
+  },
+  "The receipt": {
+    "open": "I'd like a receipt for this conversation.",
+    "detail": "Something dated. Proof we were here.",
+    "help": "Could you say the time out loud?",
+    "heard": "Your camera's got a clock. That'll do."
+  },
+  "The passenger": {
+    "open": "I keep seeing somebody riding shotgun.",
+    "detail": "My coat. I put a hat on it.",
+    "help": "Could you check the passenger seat?",
+    "heard": "He hasn't said much."
+  },
+  "The cricket": {
+    "open": "Hear that chirp?",
+    "detail": "Cricket behind the dash. Since Tuesday.",
+    "help": "Stay there. He's scared of you.",
+    "heard": "Finally. Somebody believes me."
+  },
+  "The viewers": {
+    "open": "Move left? You're covering the comments.",
+    "detail": "Four. Two of them are Mom.",
+    "help": "Tell Mom I'm okay? Right there.",
+    "heard": "Oh, no. She typed my full name."
+  },
+  "The apology": {
+    "open": "Sorry about the thumbnail.",
+    "detail": "A helicopter. Big red arrow pointing at you.",
+    "help": "Look a little disappointed? Perfect.",
+    "heard": "I'm taking the arrow off."
+  },
+  "The clock": {
+    "open": "My clock's five minutes fast.",
+    "detail": "To leave early. Now I subtract five.",
+    "help": "What time is it, really?",
+    "heard": "My wife calls it a \"system.\""
+  },
+  "The missed call": {
+    "open": "Third missed call already.",
+    "detail": "My sister. It's my nephew's birthday.",
+    "help": "Can I call back when we're done?",
+    "heard": "He's six. He's waiting on me."
+  },
+  "The short version": {
+    "open": "How short is the short version?",
+    "detail": "Yes. Wait, was that my sentence?",
+    "help": "Stop me if I wander.",
+    "heard": "Was that my cue to stop?"
+  },
+  "The notes": {
+    "open": "I wrote it down. Several pages.",
+    "detail": "A map. That square's a roundabout.",
+    "help": "Hold that corner? It folds up.",
+    "heard": "My kid drew the little cars."
+  },
+  "The group chat": {
+    "open": "We're in the family group chat.",
+    "detail": "My aunt. She circled for better lighting.",
+    "help": "How long have we been here?",
+    "heard": "Dad's typing. We've got time."
+  },
+  "The difference": {
+    "open": "I know I sound like I don't care.",
+    "detail": "Telling Mom. She'll go real quiet.",
+    "help": "What happens next?",
+    "heard": "I'm okay now. Mostly."
+  },
+  "The voice": {
+    "open": "Sorry. I'm still doing the voice.",
+    "detail": "My understudy's impression of me.",
+    "help": "Can I try that again?",
+    "heard": "Nice pause there. Very effective."
+  },
+  "The light": {
+    "open": "That light takes me back.",
+    "detail": "Opening night. I forgot my own name.",
+    "help": "Give me a second to think?",
+    "heard": "Standing ovation. Mostly relatives."
+  },
+  "The empty chair": {
+    "open": "Nobody mentions that empty chair.",
+    "detail": "My sister's. We lost her in May.",
+    "help": "Could you leave the chair there?",
+    "heard": "She'd have liked you."
+  },
+  "The blue sedan": {
+    "open": "Same dent as mine. Blue sedan.",
+    "detail": "My boy hit our mailbox learning to park.",
+    "help": "Could you help me find mine?",
+    "heard": "He parks miles from that mailbox now."
+  },
+  "The painted sign": {
+    "open": "I painted that parking sign.",
+    "detail": "Twice. He wanted his name bigger.",
+    "help": "Could somebody move that sign?",
+    "heard": "Should've put my name on it."
+  },
+  "The coffee": {
+    "open": "I couldn't explain the coffee on that form.",
+    "detail": "You finished your coffee while I stood there.",
+    "help": "Could you note that I came in?",
+    "heard": "I'll put that in the binder too."
+  },
+  "Room two": {
+    "open": "Nobody asks why I picked room two.",
+    "detail": "I see my daughter's Friday bus from here.",
+    "help": "Could I call her first?",
+    "heard": "She knows where to find me."
+  },
+  "The little ramp": {
+    "open": "See that board in the pond?",
+    "detail": "For one duck. Bad left foot.",
+    "help": "Please let him keep the ramp.",
+    "heard": "There he goes. No running start."
+  },
+  "The faded bird": {
+    "open": "They can have all but the faded one.",
+    "detail": "My sister bought it when I moved in.",
+    "help": "Ask Denise what she named it?",
+    "heard": "Gerald. We called him Gerald."
+  },
+  "The comment": {
+    "open": "Somebody just posted my real name.",
+    "detail": "\"Chad, come home.\" Probably my brother.",
+    "help": "One thing at a time, please.",
+    "heard": "I thought they'd laugh."
+  },
+  "The empty booth": {
+    "open": "That booth was full earlier.",
+    "detail": "My old bowling team. Every Thursday.",
+    "help": "Can you ask Kyle about my ride?",
+    "heard": "I used to drive everybody home."
+  },
+  "The paper bag": {
+    "open": "I asked for the old paper bag.",
+    "detail": "We drew patrol routes on those bags.",
+    "help": "Any old bags in the back?",
+    "heard": "You ever miss somewhere you're standing?"
+  },
+  "The birthday card": {
+    "open": "I know which envelope you mean.",
+    "detail": "Yellow. Kid's drawing on the back.",
+    "help": "Will you make sure it gets there?",
+    "heard": "Yesterday was my birthday. Nothing came."
+  },
+  "The first receipt": {
+    "open": "I keep the first receipt separate.",
+    "detail": "My wife circled that penny.",
+    "help": "Could the manager check one page?",
+    "heard": "I know what my time costs too."
+  },
+  "The folder": {
+    "open": "Tyler brought that folder again?",
+    "detail": "Yellow arrows everywhere I'm supposed to sign.",
+    "help": "Can we talk before he comes in?",
+    "heard": "I can still read. Just takes longer."
+  },
+  "The quiet minute": {
+    "open": "You caught our quiet minute.",
+    "detail": "We turned the music off. Started explaining.",
+    "help": "Tell the neighbor I'm sorry?",
+    "heard": "Hang on. That's actually quiet."
+  }
+}

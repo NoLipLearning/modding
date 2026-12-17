@@ -8,6 +8,7 @@
  *  - a hit (a bullet that doesn't drop him, a punch) knocks the body back and it wobbles as it
  *    recovers. Worked out from the hit's time, not stepped, so seeking a replay gives the same pose.
  */
+import { listenNod } from './attention';
 import { BODY_SCALE, RIG } from '@ci/sim';
 import { wrapAngle } from '@ci/shared';
 
@@ -44,6 +45,7 @@ export type LifeInput = {
   lookAt: { x: number; z: number } | null;
   /** The hands are busy (a raised gun, a gurney): walk with the legs only, no arm swing. */
   armsHeld?: boolean;
+  listener?: { since: number; personality?: string };
 };
 
 /** How long a hit's wobble lasts (seconds). */
@@ -174,6 +176,12 @@ export function createLife(seed: number) {
         out[4]! += Math.sin(f.t * 0.53 + ph * 2) * 0.03;
         out[8]! += Math.sin(f.t * 0.8 + ph) * 0.04;
         out[11]! += Math.sin(f.t * 0.9 + ph * 3) * 0.04;
+      }
+
+      if (f.listener && speed < 0.35 && (pose[0] ?? 0) > 0.45 && !f.armsHeld) {
+        const nod = listenNod(f.t - f.listener.since, f.listener.personality);
+        out[4]! += nod;
+        out[2]! += nod * 0.18;
       }
 
       // Head (and a little of the chest) turns to watch the target.

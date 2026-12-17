@@ -69,6 +69,7 @@ export function updateInterruptions(world: World): void {
     const o = world.officers[Number(now.who.slice(8)) || 0] ?? world.officer;
     if (
       odds !== undefined &&
+      (!f.exchange || f.exchange.until !== undefined) &&
       !c &&
       dur >= BUTT_MIN_LINE &&
       world.t >= f.buttAt &&

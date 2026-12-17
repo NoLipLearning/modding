@@ -81,7 +81,13 @@ export type HumanView = {
   /** The colours the body is dressed in now. */
   look(): HumanColors;
   /** Shows a mood on the face (plan C9); undefined or 'calm' leaves the painted face alone. */
-  setFace(face: Face | undefined): void;
+  setFace(
+    face: Face | undefined,
+    opening?: number,
+    eyes?: import('./attention').Eyes,
+    performance?: import('./expression').Performance,
+  ): void;
+  disposePerformance(): void;
   /** Call once per rendered frame after posing, with the sim (or replay) time. */
   update(t: number): void;
 };
@@ -377,8 +383,9 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
       lostNow = lost ?? [];
       applyLost();
     },
-    setFace(f) {
-      face.set(f);
+    disposePerformance: face.disposePerformance,
+    setFace(f, opening, eyes, performance) {
+      face.set(f, opening, eyes, performance);
     },
     setCharacter(rig) {
       if (character && character !== rig) character.object.removeFromParent();
