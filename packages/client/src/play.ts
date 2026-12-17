@@ -852,6 +852,11 @@ export function createPlay(d: PlayDeps) {
         damage = 1;
         if (e.at) hitMarks.push({ x: e.at.x, z: e.at.z, age: 0 });
         chest.rattle(1);
+        // Polish: being tased flinches harder and blows the picture out for a moment (a blur-ish flash).
+        if (e.by === 'taser') {
+          flash = 1.6;
+          chest.rattle(1);
+        }
         sfx.thud();
         sfx.voice(['officer_hurt'], undefined, 0.9, 0.1);
         // The hit shake is a comfort setting; the hit itself still shows.
@@ -1184,6 +1189,8 @@ export function createPlay(d: PlayDeps) {
         acceptedSeen = taken;
         const me = net ? net.me : 0;
         carRadio.update(shift, !!shiftWorld(shift).cars.find((c) => c.seats.includes(me))?.radio);
+        // Polish: the horn, only while sitting in a car.
+        if (input.takeHorn() && shiftWorld(shift).cars.some((c) => c.seats.includes(me))) sfx.carHorn();
       } else carRadio.stop();
       for (; seen < w.events.length; seen++) {
         const e = w.events[seen]!;
