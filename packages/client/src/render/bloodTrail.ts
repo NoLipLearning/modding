@@ -79,22 +79,45 @@ export function startPool(
   max: number,
   bleed: number,
   amount: number,
+  reuse?: THREE.Mesh,
 ): Pool {
+  const originX = x,
+    originZ = z;
   let low = 0.6;
   for (const w of wounds) {
     w.pivot.updateWorldMatrix(true, false);
     w.pivot.localToWorld(spot.copy(w.local));
-    if (spot.y < low && Math.hypot(spot.x - x, spot.z - z) < 1.3) {
+    if (spot.y < low && Math.hypot(spot.x - originX, spot.z - originZ) < 1.3) {
       low = spot.y;
       x = spot.x;
       z = spot.z;
     }
   }
-  const m = new THREE.Mesh(circle, material);
+  const m = reuse ?? new THREE.Mesh(circle, material);
   m.rotation.x = -Math.PI / 2;
-  m.position.set(x, 0.011 + layer * 0.001, z);
+  // Vary the silhouette without a new geometry or an ever higher stack of decals.
+  m.rotation.z = (x * 7.17 + z * 3.1) % (Math.PI * 2);
+  m.position.set(x, 0.011 + (layer % 8) * 0.0005, z);
   m.scale.setScalar(0.05);
-  scene.add(m);
+  if (!reuse) scene.add(m);
   const k = Math.min(3, Math.max(0.4, bleed));
   return { m, r: 0.05, max: max * (0.8 + 0.12 * k) * (amount > 0.5 ? 1 : 0.5), rate: 0.025 + 0.025 * k };
+}
+
+// One shared silhouette. Periodic offsets close the rim at the seam and are stable on replay.
+export function poolOutline() {
+  const g = new THREE.CircleGeometry(1, 64);
+  const p = g.getAttribute('position');
+  for (let i = 1; i < p.count; i++) {
+    const t = ((i - 1) * Math.PI * 2) / 64;
+    const r =
+      0.95 +
+      0.08 * Math.sin(3 * t) +
+      0.052 * Math.cos(5 * t) +
+      0.035 * Math.sin(9 * t) +
+      0.022 * Math.cos(14 * t);
+    p.setXY(i, Math.cos(t) * r * 1.09, Math.sin(t) * r * 0.91);
+  }
+  g.computeBoundingSphere();
+  return g;
 }

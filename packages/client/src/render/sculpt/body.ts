@@ -1,3 +1,4 @@
+import { createDetail, fabricMask, supportsDetail } from './clothDetail';
 import * as THREE from 'three';
 import { setFlat, toonGradient } from '../style';
 import { BODY_SCALE, type JointName } from '@ci/sim';
@@ -164,6 +165,7 @@ type Part = {
   /** Where this part was wounded and when: the stain spreads from each. */
   soaks: Soak[];
   soakedAt: number;
+  detail?: ReturnType<typeof createDetail>;
   /** Carved but not rebuilt yet (see `carve`'s `later`). */
   stale: boolean;
 };
@@ -304,6 +306,15 @@ export function createSculptBody(
     geo.boundingSphere = p.built.sphere.clone();
     p.wound?.geo.dispose();
     p.wound = { geo, slots: new THREE.BufferAttribute(data.slots, 3), color };
+    if (supportsDetail(p.soaks.length) && p.seg.name === 'spine') {
+      p.detail ??= createDetail(sharedMaterial());
+      geo.setAttribute('pdMask', new THREE.BufferAttribute(fabricMask(data.slots), 1));
+      p.mesh.material = p.detail.material;
+    } else if (p.detail) {
+      p.mesh.material = sharedMaterial();
+      p.detail.material.dispose();
+      delete p.detail;
+    }
     p.mesh.geometry = geo;
     stain(p);
   };
@@ -311,6 +322,15 @@ export function createSculptBody(
   /** Paints the spreading stains onto a wounded part's colours as they stand at `clock`. */
   const stain = (p: Part) => {
     if (!p.wound || !p.soaks.length) return;
+    if (p.detail) {
+      p.detail.update(
+        p.soaks,
+        clock,
+        _down.set(0, -1, 0).applyQuaternion(p.mesh.getWorldQuaternion(_q).invert()),
+      );
+      p.soakedAt = clock;
+      return;
+    }
     const pos = p.wound.geo.getAttribute('position').array as Float32Array;
     soakColors(
       p.wound.color.array as Float32Array,
@@ -353,10 +373,19 @@ export function createSculptBody(
       for (const p of parts.values()) if (p.stale) remesh(p);
       for (const p of parts.values()) {
         if (!p.wound || !p.soaks.length) continue;
+        if (p.detail) {
+          stain(p);
+          continue;
+        }
         const newest = p.soaks[p.soaks.length - 1]!.t0;
-        // Repaint twice a second while a stain is still spreading, and once more when it is done.
+        // Resolve the first second more often and catch a seek past the final frame.
         const spreading = t - newest < SOAK_SECONDS + 0.6;
-        if (!(spreading && Math.abs(t - p.soakedAt) >= 0.5)) continue;
+        const interval = t - newest < 1.2 ? 0.125 : 0.32;
+        if (
+          !(spreading && Math.abs(t - p.soakedAt) >= interval) &&
+          !(t >= newest + SOAK_SECONDS && p.soakedAt < newest + SOAK_SECONDS)
+        )
+          continue;
         paint(p.wound.color.array as Float32Array, p.wound.slots.array as Float32Array<ArrayBuffer>, palette);
         stain(p);
       }
@@ -408,6 +437,11 @@ export function createSculptBody(
       for (const p of parts.values()) {
         if (!p.wound) continue;
         p.mesh.geometry = p.base;
+        if (p.detail) {
+          p.detail.material.dispose();
+          delete p.detail;
+          p.mesh.material = sharedMaterial();
+        }
         p.wound.geo.dispose();
         p.wound = null;
         p.grid = null;
