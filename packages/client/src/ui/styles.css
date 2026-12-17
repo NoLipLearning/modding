@@ -2840,3 +2840,22 @@ section[data-screen='settings'][data-tab='quick'] .cols > div > :not([data-quick
 .iaCard .iaFates b {
   margin-right: 4px;
 }
+
+/* Polish: menu screens fade in, and the big buttons lean toward the mouse. */
+#menu section.enter {
+  animation: menuEnter 0.28s ease-out both;
+}
+@keyframes menuEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+#menu .navBtn {
+  transition: transform 0.12s ease;
+}
+#menu .navBtn:hover {
+  transform: translateX(6px);
+}
+@media (prefers-reduced-motion: reduce) {
+  #menu section.enter { animation: none; }
+  #menu .navBtn:hover { transform: none; }
+}

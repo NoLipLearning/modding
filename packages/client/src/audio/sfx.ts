@@ -708,6 +708,8 @@ export const sfx = {
     const d = out(at);
     for (const f of [311, 370, 466]) tone(d, f, 1.6, 0.18, 'sawtooth', f * 0.98);
   },
+  /** A very quiet tick under the mouse as it crosses a menu button. */
+  hoverTick: () => (log('hoverTick'), tone(sfxBus, 900, 0.04, 0.05, 'sine')),
   click: () => (log('click'), playSample('click', sfxBus, 0.7) || tone(sfxBus, 1500, 0.03, 0.2, 'square')),
   reload() {
     log('reload');
