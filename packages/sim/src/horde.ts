@@ -119,6 +119,8 @@ export type Fighter = {
   /** Circler: which side he goes round (+1 or -1), and whether he has got round yet. */
   flankSide?: number;
   flanked?: boolean;
+  /** Circler: the compass angle round the officer he is heading for, fixed when he sets off (so a turning officer does not make him double back). */
+  flankA?: number;
   /** When he was made (circlers give up circling after a while). */
   bornAt?: number;
   /** Runner: flees until this time (-1 or absent: not scared). */
@@ -150,6 +152,8 @@ export type HordeState = {
   /** Next wave starts at this time (the breather); -1 while a wave is on. */
   nextWaveAt: number;
   downed: number;
+  /** Co-op: how many each officer put on the floor (by officer index; missing in older saves). */
+  downedBy?: number[];
   center: { x: number; z: number };
   /** Fist hits that landed on the officer this run (the first two cannot put him down). */
   landed: number;
@@ -240,6 +244,7 @@ export function startHorde(world: World): void {
     toSpawn: 0,
     nextWaveAt: world.t + 3,
     downed: 0,
+    downedBy: world.officers.map(() => 0),
     center: { x: o.pos.x, z: o.pos.z },
     landed: 0,
     props: [],
@@ -391,6 +396,21 @@ function spawn(world: World, c: Civilian): void {
     civSay(world, c, world.rng.pick(['I object!', 'Speak now, pig!', 'Open bar, boys!']), true);
 }
 
+/**
+ * Which officer put this fighter down: the last officer hit on him in the past few seconds
+ * (events an officer makes carry their index, `oi`, the host's left out). -1 when nobody did
+ * (he went down some other way).
+ */
+function downedByWhom(world: World, id: string): number {
+  const ev = world.events;
+  for (let i = ev.length - 1; i >= 0; i--) {
+    const e = ev[i]!;
+    if (e.t < world.t - 3) break;
+    if (e.type === 'civilianHit' && e.id === id && e.by === 'officer') return e.oi ?? 0;
+  }
+  return -1;
+}
+
 /** One tick of the arena (runs instead of the bystanders' own brains). */
 export function updateHorde(world: World): void {
   const h = world.horde;
@@ -443,6 +463,11 @@ export function updateHorde(world: World): void {
     if (c.fighter && c.state === 'down' && c.fighter.downAt < 0) {
       c.fighter.downAt = world.t;
       h.downed++;
+      const by = downedByWhom(world, c.id);
+      if (by >= 0) {
+        h.downedBy ??= world.officers.map(() => 0);
+        h.downedBy[by] = (h.downedBy[by] ?? 0) + 1;
+      }
       scareRunners(world, c);
     }
   // Bodies: past the cap, the oldest is cleared away (and its slot can come back as someone new).
@@ -603,18 +628,22 @@ export function tickFighter(world: World, c: Civilian): void {
   } else if (circling(f)) {
     // Circler: get round to the officer's side or back, then become a plain attacker.
     const off = offFacing(o, c.pos);
+    // Picked once, from where the officer faces as he sets off; the officer turning to look at him
+    // later must not swing the target across the ring (he used to double back and jitter).
+    f.flankA ??= o.yaw + (f.flankSide ?? 1) * ((ROLES.flankAngle * Math.PI) / 180);
+    const b = f.flankA;
+    const want = {
+      x: o.pos.x - Math.sin(b) * ROLES.flankRadius,
+      y: 0,
+      z: o.pos.z - Math.cos(b) * ROLES.flankRadius,
+    };
     if (
       (off > (ROLES.flankedAngle * Math.PI) / 180 && dist < 8) ||
+      dist2d(c.pos, want) < 1 ||
       world.t - (f.bornAt ?? world.t) > ROLES.flankGiveUp
     )
       f.flanked = true;
     else {
-      const b = o.yaw + (f.flankSide ?? 1) * ((ROLES.flankAngle * Math.PI) / 180);
-      const want = {
-        x: o.pos.x - Math.sin(b) * ROLES.flankRadius,
-        y: 0,
-        z: o.pos.z - Math.cos(b) * ROLES.flankRadius,
-      };
       yaw = moveTo(world, c, want, HORDE.run);
       moving = HORDE.run;
       pose = POSES.run;
@@ -636,8 +665,15 @@ export function tickFighter(world: World, c: Civilian): void {
   } else {
     // Waiting for a turn: hold the ring, strafe round it, shout.
     const [r0, r1] = HORDE.ring;
+    // The ring tightens while a leader is on his feet near the fight: a steady test (not "holds a
+    // slot this tick", which flips as slots are handed round and made the followers shuffle in and out).
     const lead = world.civilians.some(
-      (x) => x.fighter?.role === 'leader' && x.state !== 'down' && x.state !== 'gone' && x.fighter.slot,
+      (x) =>
+        x.fighter?.role === 'leader' &&
+        x.state !== 'down' &&
+        x.state !== 'gone' &&
+        !fleeing(world, x.fighter) &&
+        dist2d(x.pos, o.pos) < 12,
     );
     const ring =
       f.weapon === 'pistol' ? 9 : (r0 + r1) / 2 - (lead && f.role !== 'leader' ? ROLES.followTighten : 0);

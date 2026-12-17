@@ -43,7 +43,8 @@ function openSpot(level: typeof hood, from: { x: number; z: number }, d: number)
   for (let k = 0; k < 16; k++) {
     const a = (k * Math.PI) / 8;
     let ok = true;
-    for (let m = 1; m <= Math.min(d + 16, 34) && ok; m++) ok = free(from.x + Math.cos(a) * m, from.z + Math.sin(a) * m);
+    for (let m = 1; m <= Math.min(d + 16, 34) && ok; m++)
+      ok = free(from.x + Math.cos(a) * m, from.z + Math.sin(a) * m);
     if (ok) return { x: from.x + Math.cos(a) * d, z: from.z + Math.sin(a) * d };
   }
   throw new Error('no open ground near the staging spot');
@@ -114,7 +115,7 @@ describe('crowd reactions', () => {
     }
   });
 
-  test('a person 5 m from the shot is further away 3 s later, and calm again after 20 s', () => {
+  test('a person 5 m from the shot is further away 3 s later, and calm again after 25 s', () => {
     for (const seed of [4, 5, 6]) {
       const { s, people } = stage(seed, [5, 70]);
       const w = shiftWorld(s);
@@ -141,7 +142,8 @@ describe('crowd reactions', () => {
       expect(saw === undefined || ['duck', 'flee', 'freeze'].includes(saw)).toBe(true);
       expect(reacted, `seed ${seed} reacted`).toBe(true);
       expect(calm, `seed ${seed} calmed down`).toBeGreaterThan(0);
-      expect(calm).toBeLessThan(20);
+      // (Up to 7 s running, then a hurried walk back to where they were on their loop.)
+      expect(calm).toBeLessThan(25);
       // The far one only ever walked their loop (about 1.5 m/s at most).
       expect(farReacted).toBe(false);
       expect(Math.hypot(people[1]!.pos.x - far0.x, people[1]!.pos.z - far0.z)).toBeLessThan(50);
@@ -189,6 +191,67 @@ describe('crowd reactions', () => {
       return top;
     };
     expect(run(true)).toBeGreaterThan(run(false) + 1);
+  });
+
+  test('a fistfight scares people nearby, not far off, and is no worse than a shot to the dice', () => {
+    for (const seed of [11, 12, 13]) {
+      const { s, people } = stage(seed, [5, 11, 70]);
+      const w = shiftWorld(s);
+      const before = w.events.length;
+      // Real path: the officer has nothing drawn and swings.
+      stepShift(
+        s,
+        w.officers.map((_o, i) => ({ ...emptyInput(w, i), weapon: 0 as const, fire: true })),
+      );
+      for (let i = 0; i < 30 * 2; i++) idle(s);
+      expect(
+        w.events.slice(before).some((e) => e.type === 'punch' && e.phase === 'land'),
+        `seed ${seed} the punch landed`,
+      ).toBe(true);
+      expect(people[0]!.react, `seed ${seed} the nearest`).toBeDefined();
+      expect(people[1]!.react, `seed ${seed} in sight`).toBeDefined();
+      expect(people[2]!.react, `seed ${seed} far off`).toBeUndefined();
+      // A fight is no gunshot: cars do not floor it.
+      expect(w.cars.every((c) => !c.ai?.scareT)).toBe(true);
+    }
+  });
+
+  test('a person who ran off comes back round the buildings, never through them', () => {
+    const { solids } = levelGeometry(hood);
+    for (const seed of [14, 15, 16, 17]) {
+      const { s, people } = stage(seed, [4]);
+      const p = people[0]!;
+      const home = { x: p.pos.x, z: p.pos.z };
+      const w = shiftWorld(s);
+      p.speed = 0.01; // stands on their spot: "home" is where the shot found them
+      fireOnce(s);
+      let away = 0;
+      let backAt = -1;
+      let inside = 0;
+      for (let i = 0; i < 30 * 40; i++) {
+        idle(s);
+        const d = Math.hypot(p.pos.x - home.x, p.pos.z - home.z);
+        away = Math.max(away, d);
+        if (away > 4 && d < 1.2 && backAt < 0) backAt = i / 30;
+        if (
+          solids.some(
+            (b) =>
+              p.pos.x > b.minX + 0.15 &&
+              p.pos.x < b.maxX - 0.15 &&
+              p.pos.z > b.minZ + 0.15 &&
+              p.pos.z < b.maxZ - 0.15,
+          )
+        )
+          inside++;
+        if (!p.react && backAt >= 0) break;
+      }
+      expect(w.t).toBeGreaterThan(0);
+      if (away > 4) {
+        expect(backAt, `seed ${seed} got back to the walk`).toBeGreaterThan(0);
+        expect(p.react, `seed ${seed} calm again`).toBeUndefined();
+      }
+      expect(inside, `seed ${seed} never inside a building`).toBe(0);
+    }
   });
 
   test('twin runs with shots stay identical', () => {

@@ -93,7 +93,83 @@ function suspectFrame(d: Driver): Frame['driver'] {
   };
 }
 
+/**
+ * The recording's memory budget. Every tick used to be kept for the whole call: about 3 MB a minute
+ * on a call and 9 MB a minute in the horde, without end. Now the last minute stays at full rate (the
+ * live view and the newest moments), older stretches thin out (10 a second, then 1 a second after
+ * ten minutes), and the seconds around a shot, a hit or a crash keep 10 a second however old they
+ * are. The video blends between kept frames, so thinned stretches still play smoothly.
+ */
+export const FRAME_BUDGET = {
+  /** Thin the recording this often (ticks). */
+  every: 300,
+  /** Younger than this (s): every frame kept. */
+  fullFor: 60,
+  /** Then one frame per this many seconds, until `coarseAfter`. */
+  midGap: 0.1,
+  coarseAfter: 600,
+  coarseGap: 1,
+  /** Seconds either side of a key moment kept at `midGap`. */
+  keyPad: 2,
+} as const;
+
+/** Moments the incident video and the best-moment replay cut to. */
+const KEY_EVENTS = new Set([
+  'shot',
+  'hordeShot',
+  'officerHit',
+  'civilianHit',
+  'brawlHit',
+  'punch',
+  'stab',
+  'swing',
+  'tased',
+  'takedown',
+  'limbOff',
+  'dead',
+  'officerDown',
+  'officerFell',
+  'carCrash',
+  'crash',
+  'cuffed',
+  'grab',
+]);
+
+/** Drops frames the budget no longer needs (see `FRAME_BUDGET`). Same input, same result, so co-op stays in step. */
+export function thinFrames(world: World): void {
+  const fr = world.frames;
+  const B = FRAME_BUDGET;
+  const fullFrom = world.t - B.fullFor;
+  if (fr.length < 3 || fr[1]!.t >= fullFrom) return;
+  const keys: number[] = [];
+  for (const e of world.events) if (KEY_EVENTS.has(e.type)) keys.push(e.t);
+  keys.sort((a, b) => a - b);
+  let k = 0;
+  const out: Frame[] = [fr[0]!];
+  let last = fr[0]!.t;
+  for (let i = 1; i < fr.length; i++) {
+    const f = fr[i]!;
+    if (f.t >= fullFrom) {
+      out.push(f);
+      continue;
+    }
+    while (k < keys.length && keys[k]! < f.t - B.keyPad) k++;
+    const nearKey = k < keys.length && keys[k]! <= f.t + B.keyPad;
+    const gap = nearKey || world.t - f.t < B.coarseAfter ? B.midGap : B.coarseGap;
+    // A hair under the gap, so a frame every 3 ticks counts as 0.1 s apart despite rounding.
+    if (f.t - last >= gap - 1e-6) {
+      out.push(f);
+      last = f.t;
+    }
+  }
+  if (out.length < fr.length) {
+    fr.length = 0;
+    for (const f of out) fr.push(f);
+  }
+}
+
 export function recordFrame(world: World): void {
+  if (world.tick > 0 && world.tick % FRAME_BUDGET.every === 0) thinFrames(world);
   const o = world.officers[0] ?? world.officer;
   world.frames.push({
     t: world.t,

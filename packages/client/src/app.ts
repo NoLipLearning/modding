@@ -1,6 +1,6 @@
 import type { GestureId } from './render/gestures';
 import { showSearchToast } from './ui/searchToast';
-import { createHordeHud } from './hordeHud';
+import { createHordeHud, hordeFound } from './hordeHud';
 import { buildItemSet } from './render/itemModels';
 import { SHIFT_NAMES, SHIFT_TAGLINES, TOWN_SECRETS, type SimEvent, type TownSecret } from '@ci/shared';
 import * as THREE from 'three';
@@ -362,7 +362,7 @@ export function createApp(screen: HTMLCanvasElement) {
   const hordeHud = createHordeHud(() => graphicsMemory());
   // Hosting a co-op room still in the lobby: the whole room goes into the arena together.
   const startHordeRun = () =>
-    coop.isHost && coop.status === 'lobby'
+    coop.isHost && (coop.status === 'lobby' || coop.status === 'ended')
       ? coop.start({ ...coopPick(), horde: true, driverMode: 'comply' })
       : start({ horde: true, driverMode: 'comply' });
   {
@@ -854,9 +854,10 @@ export function createApp(screen: HTMLCanvasElement) {
   function finish(world: World): void {
     if (world.horde) {
       // No review, career or XP: a results line, then back to the title screen.
+      const me = play.coop?.me ?? 0;
       play.stop();
       stopSpeech();
-      const text = hordeHud.finish(world);
+      const text = hordeHud.finish(world, me);
       toMenu();
       hordeToast(text);
       return;
@@ -1392,6 +1393,8 @@ export function createApp(screen: HTMLCanvasElement) {
     start: () => coop.start(coopPick()),
     startShift: () =>
       coop.start({ ...coopPick(), shift: settings.mutators.length ? { mods: settings.mutators } : {} }),
+    startHorde: () => coop.start({ ...coopPick(), horde: true, driverMode: 'comply' }),
+    hordeFound,
     leave: leaveRoom,
     save: () => saveSettings(settings),
   });
@@ -1444,7 +1447,7 @@ export function createApp(screen: HTMLCanvasElement) {
       if (q) applyPreset(QUALITY[q]);
     }
     if (mode === 'play') {
-      hordeHud.update(play.world ?? null, play.world?.t ?? 0);
+      hordeHud.update(play.world ?? null, play.world?.t ?? 0, play.coop?.me ?? 0);
       if (play.world) readSearchEvents(play.world);
       if (play.frame(dt)) {
         if (play.shift) finishShift(play.shift);

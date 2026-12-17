@@ -137,6 +137,70 @@ describe('patrol car', () => {
     expect(w.events.some((e) => e.type === 'carCrash')).toBe(true);
   });
 
+  test('getting in turns you to face the windshield, not the passenger door', () => {
+    const w = patrol();
+    const car = w.cars[0]!;
+    // You walk up to the driver door facing the car (sideways to it).
+    w.officer.yaw = car.yaw + Math.PI / 2;
+    press(w);
+    // The officer looks along (-sin yaw, -cos yaw); the car drives along (sin yaw, cos yaw).
+    const dot = -Math.sin(w.officer.yaw) * Math.sin(car.yaw) - Math.cos(w.officer.yaw) * Math.cos(car.yaw);
+    expect(dot).toBeGreaterThan(0.99);
+  });
+
+  test('a glancing hit slides along the wall instead of stopping dead', () => {
+    const w = patrol();
+    const car = w.cars[0]!;
+    // Up the road west of Main St, nose turned 25 degrees toward the shop wall at x = -8.5.
+    car.pos = { x: -5.5, y: 0, z: -76 };
+    car.yaw = -0.45;
+    w.officer.pos = carPoint(car, { x: 1.45, z: -0.15 });
+    press(w);
+    car.speed = 12;
+    const z0 = car.pos.z;
+    tick(w, { move: { x: 0, z: 1 } }, 28); // (a lamp post stands a little further up)
+    // It touched the wall and kept going along it, still quick, and lined up with it.
+    expect(car.pos.x).toBeLessThan(-6.4);
+    expect(car.speed).toBeGreaterThan(7);
+    expect(car.pos.z - z0).toBeGreaterThan(10);
+    expect(Math.abs(car.yaw)).toBeLessThan(0.2);
+    expect(w.events.some((e) => e.type === 'carCrash')).toBe(false);
+  });
+
+  test('a head-on hit on one corner glances the car away from that corner', () => {
+    const w = patrol();
+    const car = w.cars[0]!;
+    // Square at the shop wall (x = -8.5), skewed 9 degrees so the front-left corner leads.
+    car.pos = { x: -2.5, y: 0, z: -66 };
+    const start = -Math.PI / 2 - 0.15;
+    car.yaw = start;
+    w.officer.pos = carPoint(car, { x: 1.45, z: -0.15 });
+    press(w);
+    car.yaw = start;
+    car.speed = 12;
+    let crashed = false;
+    for (let i = 0; i < 20; i++) {
+      tick(w);
+      crashed ||= w.events.some((e) => e.type === 'carCrash');
+    }
+    expect(crashed).toBe(true);
+    // Turned away from the hit corner (nose to the right: yaw down), not frozen square on.
+    expect(start - car.yaw).toBeGreaterThan(0.05);
+    expect(start - car.yaw).toBeLessThan(0.3);
+  });
+
+  test('the car pulls away punchily from a stop, with the same top speed', () => {
+    const w = patrol();
+    const car = w.cars[0]!;
+    car.pos = { x: 1, y: 0, z: -50 };
+    w.officer.pos = carPoint(car, { x: 1.45, z: -0.15 });
+    press(w);
+    tick(w, { move: { x: 0, z: 1 } }, 60); // two seconds of gas
+    expect(car.speed).toBeGreaterThan(14); // about 31 mph
+    tick(w, { move: { x: 0, z: 1 } }, 60);
+    expect(car.speed).toBeLessThanOrEqual(24);
+  });
+
   test('L toggles the light bar; holding L toggles the siren', () => {
     const w = patrol();
     press(w);

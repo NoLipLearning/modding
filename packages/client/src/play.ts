@@ -23,6 +23,7 @@ import {
   officerName,
   stripGhost,
   seatOf,
+  seatYaw,
   shiftWorld,
   step,
   stepShift,
@@ -173,6 +174,7 @@ export function createPlay(d: PlayDeps) {
     enabled: () => d.settings.micMode && !net && !!world && world.officer.alive,
     key: () => keyMap.mic,
     blocked: () => input.paused || !world || !world.officer.alive,
+    listener: () => d.settings.micListener,
     allowed: (a) => (a === 'answer' ? true : !!world && micLineEnabled(world, a)),
     label: (a) => (a === 'answer' ? 'Copy that' : world ? lineLabel(world, a) : a),
     act: (a, clip, text) => {
@@ -222,6 +224,8 @@ export function createPlay(d: PlayDeps) {
   let testInput: Partial<PlayerInput> = {};
   /** Test only (proof pictures): the sim stops moving on its own; `advance` still steps it. */
   let frozen = false;
+  // Road-rage horns: when each angry car is done (world seconds), so its honks play as one long lean.
+  const rageUntil = new Map<string, number>();
   let stepPhase = 0;
   /** The car's heading last frame, to turn the view with it while you drive. */
   let lastCarYaw = 0;
@@ -259,6 +263,7 @@ export function createPlay(d: PlayDeps) {
         : {}),
     }));
     world = w;
+    rageUntil.clear();
     fistAt = null;
     shoveAt = -1;
     watching = -1;
@@ -970,6 +975,18 @@ export function createPlay(d: PlayDeps) {
       case 'carLights':
         sfx.click();
         break;
+      case 'carHonk':
+      case 'roadRage': {
+        // Plan 16 N7: a horn from where that car is. A driver in a rage leans on it for its few seconds.
+        const car = w.cars.find((x) => x.id === e.id);
+        if (e.type === 'roadRage') rageUntil.set(e.id, w.t + 4);
+        if (car)
+          sfx.trafficHorn(
+            { x: car.pos.x, y: 1.2, z: car.pos.z },
+            e.type === 'roadRage' || (rageUntil.get(e.id) ?? 0) > w.t,
+          );
+        break;
+      }
       case 'carCrash':
         sfx.kick({ ...w.officer.pos, y: 0.8 });
         // Polish: a car crash shoves the camera (a comfort setting scales it) and flashes the lens.
@@ -1316,6 +1333,8 @@ export function createPlay(d: PlayDeps) {
         // Driving turns the bodycam with the car.
         const mine = seatOf(w, w.officers.indexOf(w.officer));
         if (mine && !Number.isNaN(lastCarYaw)) input.kick(0, wrapAngle(mine.car.yaw - lastCarYaw));
+        // Just sat down: look out of the windshield, as the sim has the officer do.
+        else if (mine) input.face(seatYaw(mine.car));
         lastCarYaw = mine ? mine.car.yaw : NaN;
         d.views.level.strobe(w.t);
         gore.update(input.paused ? 0 : dt);

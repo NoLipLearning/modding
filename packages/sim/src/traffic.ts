@@ -44,6 +44,10 @@ const PATIENCE_SPREAD = 1.5;
 export const RAGE_ODDS = 1 / 40;
 export const RAGE_GAP = 300;
 const RAGE_FOR = 4;
+/** Least time between two honks anywhere on the map (s), so a queue of cars is a honk or two, not a chorus. */
+export const HONK_GAP = 1.2;
+/** A police car must be at least this fast (m/s) to count as "coming up behind" (a parked one is not). */
+const YIELD_COP_SPEED = 2;
 /** Whether a walk, route or wait point runs in this world's time of day (any time when unmarked). */
 function runsNow(world: World, when: readonly TimeOfDay[] | undefined): boolean {
   return runsAt(when, world.time ?? 'night');
@@ -157,6 +161,14 @@ function followLane(
 function trafficRng(world: World): Rng {
   return createRng(world.traffic?.rng ?? (world.seed ^ 0x7a771c) >>> 0);
 }
+/** Remembers when the last honk was (the dice state stays as it was). */
+const noteHonk = (world: World): void => {
+  world.traffic = {
+    ...world.traffic,
+    rng: world.traffic?.rng ?? trafficRng(world).state(),
+    lastHonk: world.t,
+  };
+};
 const keepRng = (world: World, rng: Rng): void => {
   world.traffic = { ...world.traffic, rng: rng.state() };
 };
@@ -242,7 +254,11 @@ function planAvoid(world: World, car: Vehicle, ai: NonNullable<Vehicle['ai']>): 
 
 /** One honk, and maybe the rare outburst after it. */
 function honk(world: World, car: Vehicle, ai: NonNullable<Vehicle['ai']>): void {
+  // Someone else just leaned on the horn: wait a moment and ask again (nothing is rolled, no dice move).
+  const last = world.traffic?.lastHonk;
+  if (last !== undefined && world.t - last < HONK_GAP) return;
   const rng = trafficRng(world);
+  noteHonk(world);
   world.events.push({ t: world.t, type: 'carHonk', id: car.id });
   ai.honkCool = 3.5 + rng.next() * 2.5;
   keepRng(world, rng);
@@ -253,9 +269,26 @@ function honk(world: World, car: Vehicle, ai: NonNullable<Vehicle['ai']>): void 
   }
 }
 
+/** The lit police car nearest this car, other than itself. */
+function nearestCop(world: World, car: Vehicle, lit: Vehicle[]): Vehicle | undefined {
+  let best: Vehicle | undefined;
+  let bestD = Infinity;
+  for (const c of lit) {
+    if (c === car) continue;
+    const d = Math.hypot(c.pos.x - car.pos.x, c.pos.z - car.pos.z);
+    if (d < bestD) {
+      best = c;
+      bestD = d;
+    }
+  }
+  return best;
+}
+
 /** Sets this tick's pedals and wheel for every ambient car (the car physics then moves them). */
 export function updateTraffic(world: World): void {
   const routes = world.level.routes ?? [];
+  // Police cars with lights on, found once a tick (not once per car).
+  const lit = world.cars.filter((c) => c.police && c.lights && c.rail === undefined);
   for (const car of world.cars) {
     const ai = car.ai;
     if (!ai) continue;
@@ -267,6 +300,8 @@ export function updateTraffic(world: World): void {
     }
     let target: { x: number; z: number };
     let avoid: Avoid = {};
+    // A pursuit or a stop took over mid-outburst: it is over.
+    if (ai.rageT && ai.mode !== 'drive') delete ai.rageT;
     if (ai.mode === 'drive' && ai.rageT) {
       // A driver having a moment: stopped, leaning on the horn.
       ai.rageT = Math.max(0, ai.rageT - DT);
@@ -274,6 +309,7 @@ export function updateTraffic(world: World): void {
       if (!ai.honkCool) {
         world.events.push({ t: world.t, type: 'carHonk', id: car.id });
         ai.honkCool = 0.7;
+        noteHonk(world);
       }
       car.input = { throttle: car.speed > 0.3 ? -1 : 0, steer: 0 };
       continue;
@@ -293,7 +329,7 @@ export function updateTraffic(world: World): void {
       }
       // Pulls over for a police car right behind it with its lights on.
       // (The cars in a pursuit are not stopping anybody.)
-      const cop = world.cars.find((c) => c.police && c.lights && c !== car && c.rail === undefined);
+      const cop = nearestCop(world, car, lit);
       const rel = cop ? relative(car, cop.pos) : null;
       if (rel && !world.noPullover && rel.ahead < -3 && rel.ahead > -30 && Math.abs(rel.side) < 4)
         ai.behindT += DT;
@@ -301,7 +337,13 @@ export function updateTraffic(world: World): void {
       // Plan 16 N7: lights and siren coming up behind (a call or not): ease over toward the kerb and
       // slow down, so the police car can get by. A stop is the lights staying right behind.
       const yielding =
-        rel && !car.flats && rel.ahead < -3 && rel.ahead > -YIELD_BEHIND && Math.abs(rel.side) < YIELD_SIDE;
+        rel &&
+        cop &&
+        Math.abs(cop.speed) > YIELD_COP_SPEED &&
+        !car.flats &&
+        rel.ahead < -3 &&
+        rel.ahead > -YIELD_BEHIND &&
+        Math.abs(rel.side) < YIELD_SIDE;
       avoid = planAvoid(world, car, ai);
       let want = avoid.off ?? 0;
       if (yielding) {

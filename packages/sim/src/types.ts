@@ -698,6 +698,8 @@ export type TrafficState = {
   rng: number;
   /** World time of the last road-rage outburst (one per 5 minutes at most). */
   lastRage?: number;
+  /** World time of the last honk anywhere (honks are spaced out map-wide). */
+  lastHonk?: number;
 };
 
 /** A pedestrian on the patrol map: walks a sidewalk loop, nothing more. */
