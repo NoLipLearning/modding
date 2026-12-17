@@ -317,6 +317,7 @@ describe('a player can make it', () => {
     let route: { x: number; z: number }[] | null = null;
     let laidAt: number | null = null;
     let pressed = false;
+    let rounded = false;
     for (let i = 0; i < 30 * 140 && w.pursuit?.phase !== 'over'; i++) {
       const o = w.officer;
       const input = emptyInput(w);
@@ -342,7 +343,15 @@ describe('a player can make it', () => {
         const kerb = roadAlongX(w.pursuit!.point)
           ? { x: info.at.x, z: info.at.z + 4.2 }
           : { x: info.at.x + 4.2, z: info.at.z };
-        if (walk(kerb, 0.5)) {
+        // Round the car on the kerb's side first, like a player would, rather than into its corner.
+        const s = Math.sin(car.yaw);
+        const c = Math.cos(car.yaw);
+        const side = (kerb.x - car.pos.x) * c - (kerb.z - car.pos.z) * s >= 0 ? 1 : -1;
+        const beside = carPoint(car, { x: side * 2.2, z: 0 });
+        const along = (p: { x: number; z: number }) => (p.x - car.pos.x) * s + (p.z - car.pos.z) * c;
+        if (!rounded && Math.abs(along(o.pos)) > 2 && Math.sign(along(o.pos)) !== Math.sign(along(kerb)))
+          rounded = walk(beside, 0.6);
+        else if (walk(kerb, 0.5)) {
           input.yaw = yawTo(o.pos, info.at);
           if (Math.abs(wrap(o.yaw - input.yaw)) < 0.05) press();
           if (w.strips?.length) laidAt = w.t;

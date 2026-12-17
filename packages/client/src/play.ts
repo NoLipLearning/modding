@@ -23,6 +23,7 @@ import {
   officerName,
   stripGhost,
   seatOf,
+  seatYaw,
   shiftWorld,
   step,
   stepShift,
@@ -1330,6 +1331,8 @@ export function createPlay(d: PlayDeps) {
         // Driving turns the bodycam with the car.
         const mine = seatOf(w, w.officers.indexOf(w.officer));
         if (mine && !Number.isNaN(lastCarYaw)) input.kick(0, wrapAngle(mine.car.yaw - lastCarYaw));
+        // Just sat down: look out of the windshield, as the sim has the officer do.
+        else if (mine) input.face(seatYaw(mine.car));
         lastCarYaw = mine ? mine.car.yaw : NaN;
         d.views.level.strobe(w.t);
         gore.update(input.paused ? 0 : dt);

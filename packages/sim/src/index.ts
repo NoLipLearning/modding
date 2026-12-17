@@ -150,6 +150,7 @@ export {
   carBounds,
   carHint,
   seatOf,
+  seatYaw,
   reachableSeat,
   CAR_HALF,
   DOOR_REACH,
