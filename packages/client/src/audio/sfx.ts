@@ -448,6 +448,13 @@ function earRing(strength: number): void {
 }
 
 export const sfx = {
+  /** Hit confirm: a sharp crack and a low thump on top of the shot, so a landed hit feels different from a miss. */
+  hitConfirm() {
+    log('hitConfirm');
+    if (!sfxBus) return;
+    noiseHit(sfxBus, 0.07, 6500, 1500, 0.35);
+    tone(sfxBus, 110, 0.2, 0.55, 'sine', 45);
+  },
   /** Officer's own shot when `at` is missing; otherwise a shot placed in the world. */
   shot(at?: Vec3) {
     log('shot');
