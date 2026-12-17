@@ -455,6 +455,19 @@ export const sfx = {
     noiseHit(sfxBus, 0.07, 6500, 1500, 0.35);
     tone(sfxBus, 110, 0.2, 0.55, 'sine', 45);
   },
+  /** The end-of-shift card landing: a low thud, then a paper-stamp crack. UI sound, not placed in the world. */
+  cardSlam() {
+    log('cardSlam');
+    if (!sfxBus) return;
+    tone(sfxBus, 120, 0.28, 0.7, 'sine', 40);
+    noiseHit(sfxBus, 0.15, 900, 200, 0.4, 'lowpass', 0.7, 0.02);
+  },
+  cardStamp() {
+    log('cardStamp');
+    if (!sfxBus) return;
+    noiseHit(sfxBus, 0.08, 6000, 300, 0.8, 'highpass', 0.7);
+    tone(sfxBus, 90, 0.3, 0.4, 'square', 45);
+  },
   /** Officer's own shot when `at` is missing; otherwise a shot placed in the world. */
   shot(at?: Vec3) {
     log('shot');
