@@ -967,6 +967,9 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'carCrash':
         sfx.kick({ ...w.officer.pos, y: 0.8 });
+        // Polish: a car crash shoves the camera (a comfort setting scales it) and flashes the lens.
+        input.kick(0.06 * d.settings.camFx, (Math.random() - 0.5) * 0.12 * d.settings.camFx);
+        chest.rattle(1);
         break;
       case 'spiked':
         sfx.tyre({ ...e.pos, y: 0.3 });
@@ -977,6 +980,12 @@ export function createPlay(d: PlayDeps) {
       case 'crash':
         sfx.crash({ ...e.pos, y: 1 });
         sfx.alarm({ ...e.pos, y: 2.5 });
+        {
+          // Polish: the nearer the crash, the harder the camera shakes.
+          const near = 1 / (1 + Math.hypot(e.pos.x - w.officer.pos.x, e.pos.z - w.officer.pos.z) * 0.15);
+          input.kick(0.05 * near * d.settings.camFx, (Math.random() - 0.5) * 0.1 * near * d.settings.camFx);
+          chest.rattle(near);
+        }
         break;
       case 'down':
         // A suspect or officer going down: the dying groan, or the wind knocked out of them.
