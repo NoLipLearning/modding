@@ -1,4 +1,4 @@
-import { levelGeometry, wrapAngle } from '@ci/shared';
+import { levelGeometry, wrapAngle, type SimEvent } from '@ci/shared';
 import { createRng, type Rng } from './rng';
 import { collide } from './player';
 import { DT, type Walker, type World } from './types';
@@ -16,6 +16,12 @@ import { DT, type Walker, type World } from './types';
 /** How far a gunshot and a taser are noticed (m). */
 export const SHOT_RANGE = 30;
 export const TASE_RANGE = 14;
+/** How far a fistfight or a scuffle is noticed (m): close enough to see it, not the whole street. */
+export const FIGHT_RANGE = 14;
+/** Most a returning walker will spend finding the way back to the walk (s) before giving up. */
+const RETURN_FOR = 14;
+/** How fast they hurry back (m/s). */
+const RETURN_SPEED = 3;
 /** Most walkers reacting at once (frame rate, and a crowd you can read). */
 export const REACT_CAP = 12;
 /** Word travels this fast (m/s) plus a short personal pause, so a crowd reacts in a ripple. */
@@ -28,7 +34,7 @@ export const CAR_SCARE_SPEED = 1.7;
 
 export type Reaction = {
   /** What they are doing once `delay` has run out. */
-  mode: 'duck' | 'flee' | 'freeze' | 'film';
+  mode: 'duck' | 'flee' | 'freeze' | 'film' | 'return';
   /** Seconds before they notice (they carry on walking meanwhile). */
   delay: number;
   /** Seconds left in this mode. */
@@ -42,6 +48,8 @@ export type Reaction = {
   stuck?: number;
   /** Where the noise came from. */
   from: { x: number; z: number };
+  /** Where they were on their walk when it started: after calming down they go back there, round walls. */
+  home?: { x: number; z: number };
 };
 
 export type CrowdState = {
@@ -74,13 +82,35 @@ export function noteNoise(world: World): void {
   const rng = createRng(world.crowd?.rng ?? (world.seed ^ SEED_MIX) >>> 0);
   for (let i = from; i < events.length; i++) {
     const e = events[i]!;
-    if (e.type === 'shot') hear(world, rng, e.from, SHOT_RANGE, true);
-    else if (e.type === 'taser') hear(world, rng, e.a, TASE_RANGE, false);
+    if (e.type === 'shot') hear(world, rng, e.from, SHOT_RANGE, 'shot');
+    else if (e.type === 'taser') hear(world, rng, e.a, TASE_RANGE, 'taser');
+    else if (e.type === 'punch' && e.phase === 'land') {
+      // The punch has no position of its own: it is where whoever threw it stands.
+      const at = fighterAt(world, e);
+      if (at) hear(world, rng, at, FIGHT_RANGE, 'fight');
+    }
   }
   world.crowd = { rng: rng.state(), at: events.length };
 }
 
-function hear(world: World, rng: Rng, at: { x: number; z: number }, range: number, loud: boolean): void {
+type Punch = Extract<SimEvent, { type: 'punch' }>;
+
+/** Where a punch was thrown from: the officer's spot, the rioter's, or the suspect's. */
+function fighterAt(world: World, e: Punch): { x: number; z: number } | null {
+  if (e.by === 'officer') return world.officers[e.oi ?? 0]?.pos ?? null;
+  const civ = e.from ? world.civilians.find((c) => c.id === e.from) : undefined;
+  if (civ) return civ.pos;
+  return e.from ? null : world.driver.pos;
+}
+
+function hear(
+  world: World,
+  rng: Rng,
+  at: { x: number; z: number },
+  range: number,
+  kind: 'shot' | 'taser' | 'fight',
+): void {
+  const loud = kind === 'shot';
   const near: { w: Walker; d: number }[] = [];
   for (const w of world.walkers) {
     if (w.down) continue;
@@ -88,10 +118,11 @@ function hear(world: World, rng: Rng, at: { x: number; z: number }, range: numbe
     if (d <= range) near.push({ w, d });
   }
   near.sort((a, b) => a.d - b.d);
-  let busy = world.walkers.filter((w) => w.react && !w.down).length;
+  let busy = world.walkers.filter((w) => w.react && w.react.mode !== 'return' && !w.down).length;
   for (const { w, d } of near) {
     const r = w.react;
-    if (r) {
+    // Someone walking back to the walk is startled all over again (and still remembers the way home).
+    if (r && r.mode !== 'return') {
       // Already reacting: a second bang spooks a filmer or a frozen person into running.
       r.from = { x: at.x, z: at.z };
       if (loud && (r.mode === 'film' || r.mode === 'freeze')) {
@@ -109,7 +140,10 @@ function hear(world: World, rng: Rng, at: { x: number; z: number }, range: numbe
     const flee = 4 + rng.next() * 3;
     const speed = 3.4 + rng.next() * 1.0;
     let mode: Reaction['mode'];
-    if (d < 6) mode = roll < 0.4 ? 'duck' : 'flee';
+    if (kind === 'fight')
+      // A scuffle is for watching: most hang back and film, the nearest back away.
+      mode = d < 4 ? 'flee' : roll < 0.25 ? 'flee' : roll < 0.45 ? 'freeze' : d > FILM_MIN ? 'film' : 'flee';
+    else if (d < 6) mode = roll < 0.4 ? 'duck' : 'flee';
     else if (!loud) mode = roll < 0.5 ? 'freeze' : roll < 0.75 || d <= FILM_MIN ? 'flee' : 'film';
     else
       mode =
@@ -122,7 +156,15 @@ function hear(world: World, rng: Rng, at: { x: number; z: number }, range: numbe
           : mode === 'film'
             ? 6 + dur * 4
             : flee;
-    w.react = { mode, delay: d / WORD_SPEED + pause, t, then: flee, speed, from: { x: at.x, z: at.z } };
+    w.react = {
+      mode,
+      delay: d / WORD_SPEED + pause,
+      t,
+      then: flee,
+      speed,
+      from: { x: at.x, z: at.z },
+      ...(r?.home ? { home: r.home } : {}),
+    };
     delete w.waitT;
     delete w.pose;
   }
@@ -150,28 +192,58 @@ export function reactStep(world: World, w: Walker): boolean {
     r.delay -= DT;
     return false;
   }
+  r.home ??= { x: w.pos.x, z: w.pos.z };
   r.t -= DT;
   if (r.t <= 0) {
     if (r.mode === 'duck') {
       r.mode = 'flee';
       r.t = r.then;
+    } else if (r.mode !== 'return') {
+      // Calmed down. If they ran off, they go back to where they were on the walk (round the
+      // buildings), not in a straight line through them.
+      if (Math.hypot(r.home.x - w.pos.x, r.home.z - w.pos.z) > 1) {
+        r.mode = 'return';
+        r.t = RETURN_FOR;
+        delete r.bend;
+        delete r.stuck;
+      } else {
+        delete w.react;
+        return false;
+      }
     } else {
-      // Calmed down: back to the walk.
+      // Could not find the way back in time: carry on from here.
       delete w.react;
       return false;
     }
   }
-  if (r.mode === 'flee') {
-    let dx = w.pos.x - r.from.x;
-    let dz = w.pos.z - r.from.z;
-    const d = Math.hypot(dx, dz);
-    // Standing on the spot of the noise: pick the way the walker already faces.
-    if (d < 0.01) {
-      dx = Math.sin(w.yaw);
-      dz = Math.cos(w.yaw);
-    } else {
+  if (r.mode === 'flee' || r.mode === 'return') {
+    let dx: number;
+    let dz: number;
+    let speed = r.speed;
+    if (r.mode === 'return') {
+      dx = r.home.x - w.pos.x;
+      dz = r.home.z - w.pos.z;
+      const d = Math.hypot(dx, dz);
+      if (d < 0.6) {
+        delete w.react;
+        return false;
+      }
       dx /= d;
       dz /= d;
+      // A brisk walk back (a hurry, not a sprint), easing off for the last couple of metres.
+      speed = Math.min(RETURN_SPEED, Math.max(0.8, d * 1.5));
+    } else {
+      dx = w.pos.x - r.from.x;
+      dz = w.pos.z - r.from.z;
+      const d = Math.hypot(dx, dz);
+      // Standing on the spot of the noise: pick the way the walker already faces.
+      if (d < 0.01) {
+        dx = Math.sin(w.yaw);
+        dz = Math.cos(w.yaw);
+      } else {
+        dx /= d;
+        dz /= d;
+      }
     }
     if (r.bend) {
       const c = Math.cos(r.bend);
@@ -180,12 +252,12 @@ export function reactStep(world: World, w: Walker): boolean {
     }
     const x0 = w.pos.x;
     const z0 = w.pos.z;
-    w.pos.x += dx * r.speed * DT;
-    w.pos.z += dz * r.speed * DT;
+    w.pos.x += dx * speed * DT;
+    w.pos.z += dz * speed * DT;
     const { solids } = levelGeometry(world.level);
     collide(w.pos, 0.35, solids, world.level.bounds);
     // A wall in the way: after a moment, turn off to one side (the same way every run) and keep going.
-    if (Math.hypot(w.pos.x - x0, w.pos.z - z0) < r.speed * DT * 0.5) {
+    if (Math.hypot(w.pos.x - x0, w.pos.z - z0) < speed * DT * 0.5) {
       r.stuck = (r.stuck ?? 0) + 1;
       if (r.stuck >= 6) {
         r.stuck = 0;
@@ -193,7 +265,7 @@ export function reactStep(world: World, w: Walker): boolean {
       }
     } else r.stuck = 0;
     w.yaw = wrapAngle(w.yaw + wrapAngle(Math.atan2(dx, dz) - w.yaw) * Math.min(1, 10 * DT));
-    w.phase += DT * 11;
+    w.phase += DT * (r.mode === 'flee' ? 11 : 7);
   } else if (r.mode === 'film') {
     // Face the trouble and hold the phone up.
     const to = Math.atan2(r.from.x - w.pos.x, r.from.z - w.pos.z);

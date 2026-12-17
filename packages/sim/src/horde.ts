@@ -119,6 +119,8 @@ export type Fighter = {
   /** Circler: which side he goes round (+1 or -1), and whether he has got round yet. */
   flankSide?: number;
   flanked?: boolean;
+  /** Circler: the compass angle round the officer he is heading for, fixed when he sets off (so a turning officer does not make him double back). */
+  flankA?: number;
   /** When he was made (circlers give up circling after a while). */
   bornAt?: number;
   /** Runner: flees until this time (-1 or absent: not scared). */
@@ -603,18 +605,22 @@ export function tickFighter(world: World, c: Civilian): void {
   } else if (circling(f)) {
     // Circler: get round to the officer's side or back, then become a plain attacker.
     const off = offFacing(o, c.pos);
+    // Picked once, from where the officer faces as he sets off; the officer turning to look at him
+    // later must not swing the target across the ring (he used to double back and jitter).
+    f.flankA ??= o.yaw + (f.flankSide ?? 1) * ((ROLES.flankAngle * Math.PI) / 180);
+    const b = f.flankA;
+    const want = {
+      x: o.pos.x - Math.sin(b) * ROLES.flankRadius,
+      y: 0,
+      z: o.pos.z - Math.cos(b) * ROLES.flankRadius,
+    };
     if (
       (off > (ROLES.flankedAngle * Math.PI) / 180 && dist < 8) ||
+      dist2d(c.pos, want) < 1 ||
       world.t - (f.bornAt ?? world.t) > ROLES.flankGiveUp
     )
       f.flanked = true;
     else {
-      const b = o.yaw + (f.flankSide ?? 1) * ((ROLES.flankAngle * Math.PI) / 180);
-      const want = {
-        x: o.pos.x - Math.sin(b) * ROLES.flankRadius,
-        y: 0,
-        z: o.pos.z - Math.cos(b) * ROLES.flankRadius,
-      };
       yaw = moveTo(world, c, want, HORDE.run);
       moving = HORDE.run;
       pose = POSES.run;
@@ -636,8 +642,15 @@ export function tickFighter(world: World, c: Civilian): void {
   } else {
     // Waiting for a turn: hold the ring, strafe round it, shout.
     const [r0, r1] = HORDE.ring;
+    // The ring tightens while a leader is on his feet near the fight: a steady test (not "holds a
+    // slot this tick", which flips as slots are handed round and made the followers shuffle in and out).
     const lead = world.civilians.some(
-      (x) => x.fighter?.role === 'leader' && x.state !== 'down' && x.state !== 'gone' && x.fighter.slot,
+      (x) =>
+        x.fighter?.role === 'leader' &&
+        x.state !== 'down' &&
+        x.state !== 'gone' &&
+        !fleeing(world, x.fighter) &&
+        dist2d(x.pos, o.pos) < 12,
     );
     const ring =
       f.weapon === 'pistol' ? 9 : (r0 + r1) / 2 - (lead && f.role !== 'leader' ? ROLES.followTighten : 0);
