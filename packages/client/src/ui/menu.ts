@@ -1,4 +1,5 @@
 import { bindMicTest } from './micUi';
+import { sfx } from '../audio/sfx';
 import type { Incident, RagdollStyleName } from '@ci/shared';
 import type { DriverMode } from '@ci/sim';
 import { QUALITY, type GraphicsChoice, type QualityPreset } from '../quality';
@@ -363,6 +364,11 @@ export function bindMenu(
     screen = next;
     menu.dataset.screen = next;
     sections.forEach((sec, i) => (sec.hidden = SCREENS[i] !== next));
+    // Polish: the newly shown screen fades in (re-trigger the CSS animation).
+    const shown = sections[SCREENS.indexOf(next)]!;
+    shown.classList.remove('enter');
+    void shown.offsetWidth;
+    shown.classList.add('enter');
     menu.scrollTop = 0;
     // Keyboard and controller users land on something they can press.
     const sec = sections[SCREENS.indexOf(next)]!;
@@ -372,6 +378,15 @@ export function bindMenu(
         : sec.querySelector<HTMLElement>('.back');
     if (!menu.hidden) target?.focus({ preventScroll: true });
   }
+  // Polish: a quiet tick on hover and a click on press, for every menu button.
+  const BTN = 'button, .btn, .btn2, .navBtn';
+  menu.addEventListener('mouseover', (e) => {
+    const b = (e.target as HTMLElement).closest(BTN);
+    if (b && !b.contains(e.relatedTarget as Node | null)) sfx.hoverTick();
+  });
+  menu.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest(BTN)) sfx.click();
+  });
   menu.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-go]');
     if (b) go(b.dataset.go as Screen);

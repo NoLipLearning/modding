@@ -772,6 +772,15 @@ export const sfx = {
     const d = out(at);
     for (const f of [311, 370, 466]) tone(d, f, 1.6, 0.18, 'sawtooth', f * 0.98);
   },
+  /** A two-note car horn, half a second. */
+  carHorn() {
+    log('carHorn');
+    if (!sfxBus) return;
+    tone(sfxBus, 392, 0.55, 0.14, 'sawtooth');
+    tone(sfxBus, 494, 0.55, 0.14, 'sawtooth');
+  },
+  /** A very quiet tick under the mouse as it crosses a menu button. */
+  hoverTick: () => (log('hoverTick'), tone(sfxBus, 900, 0.04, 0.05, 'sine')),
   click: () => (log('click'), playSample('click', sfxBus, 0.7) || tone(sfxBus, 1500, 0.03, 0.2, 'square')),
   reload() {
     log('reload');

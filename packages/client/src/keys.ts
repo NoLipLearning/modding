@@ -24,6 +24,7 @@ export const ACTIONS = [
   ['bandage', 'Bandage yourself (hold, when bleeding)', 'KeyX'],
   ['longGun', 'Long gun (at the trunk: take, swap, put back)', 'KeyH'],
   ['carRadio', 'Car radio (in a patrol car)', 'KeyK'],
+  ['horn', 'Car horn (in a car; heard by you)', 'KeyO'],
   ['shove', 'Shove (click with nothing drawn: punch)', 'KeyU'],
   ['mic', 'Mic mode: hold to talk (solo; on co-op calls N is the radio)', 'KeyN'],
 ] as const;

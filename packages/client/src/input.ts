@@ -78,6 +78,8 @@ export function createInput(
     kick: false,
     carRadio: false,
   };
+  /** O: the car horn. Client-only (not in the sim input), so it never touches co-op sync. */
+  let hornPressed = false;
   let weapon: Weapon | undefined;
   let trunkGun: LongGunId | 'return' | undefined;
   let command: LineId | undefined;
@@ -305,6 +307,7 @@ export function createInput(
     if (is('kick', e.code)) edge.kick = true;
     if (is('answer', e.code)) edge.answer = true;
     if (is('carRadio', e.code) && !e.repeat) edge.carRadio = true;
+    if (is('horn', e.code) && !e.repeat) hornPressed = true;
     if (is('notes', e.code) && !e.repeat) {
       showNotes = !showNotes;
       // The notebook sits where the help list does: opening it puts the list away.
@@ -376,6 +379,12 @@ export function createInput(
         edge.siren = true;
       }
       if (w) wh.wheel.update(w, dt);
+    },
+    /** True once per press of the horn key. */
+    takeHorn(): boolean {
+      const h = hornPressed;
+      hornPressed = false;
+      return h;
     },
     /** Recoil kick when the officer fires (the sim owns spread; the client owns where you look). */
     kick(dPitch: number, dYaw: number) {
