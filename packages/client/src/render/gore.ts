@@ -388,7 +388,9 @@ export function createGore(
     // A long horde round leaves hundreds of bodies: keep the newest pools only (one draw call each),
     // and cycle the stacking layers so a late pool doesn't float above the ground.
     if (pools.length >= MAXPOOLS) scene.remove(pools.shift()!.m);
-    pools.push(startPool(scene, circle, blood, woundSpots, poolLayer++ % MAXPOOLS, x, z, max, bleed, amount()));
+    pools.push(
+      startPool(scene, circle, blood, woundSpots, poolLayer++ % MAXPOOLS, x, z, max, bleed, amount()),
+    );
   };
   /**
    * A bullet hole on a body, stuck to the limb it hit: a dark core in a bruised rim, like a dent in
