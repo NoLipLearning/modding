@@ -818,6 +818,13 @@ export function createPlay(d: PlayDeps) {
           // A body already dead (or killed by this very shot, whose groan is the 'down' event) stays quiet.
           if (suspectOf(w, e).hp > 0) sfx.voice(SHOT_VOICES, e.hit.p, 0.95, 0.1);
         }
+        if (e.by === 'officer' && e.hit && e.hit.kind !== 'officer') {
+          // Hit feel: a landed shot gets a crack, a brighter flash and a small extra camera kick.
+          // (Render side only: the sim never pauses, so co-op stays in sync.)
+          sfx.hitConfirm();
+          flash = 1.3;
+          input.kick(0.012 * d.settings.camFx, (Math.random() - 0.5) * 0.02 * d.settings.camFx);
+        }
         gore.applyEvent(e, bodyOf(e));
         d.views.jolt(e);
         for (const p of pelletShots(e)) gore.applyEvent(p, bodyOf(p));
