@@ -447,7 +447,64 @@ function earRing(strength: number): void {
   duck.gain.setTargetAtTime(1, t + dur * 0.55, dur * 0.25);
 }
 
+/** Car horns sounding now (ends, in audio-clock seconds) and when the last one started: so a jam is a honk or two. */
+const hornEnds: number[] = [];
+let hornLast = -1;
+/** A horn is heard out to this far (m); past it, nothing. */
+export const HORN_RANGE = 70;
+
 export const sfx = {
+  /**
+   * A car horn placed at the car (plan 16 N7): two saw tones a third apart, a short flat blast. `rage` is
+   * the long blare of a driver having a moment (a wobble in the pitch, held longer). Quieter with distance
+   * (and nothing past `HORN_RANGE`), and never more than three at once or two within a fifth of a second.
+   */
+  carHorn(at: Vec3, rage = false) {
+    if (!ctx || !sfxBus) return;
+    const l = listenerPos();
+    const d = Math.hypot(at.x - l.x, at.y - l.y, at.z - l.z);
+    if (d > HORN_RANGE) return;
+    const now = ctx.currentTime;
+    while (hornEnds.length && hornEnds[0]! <= now) hornEnds.shift();
+    if (hornEnds.length >= 3 || (!rage && now - hornLast < 0.2)) return;
+    log(rage ? 'carRage' : 'carHorn');
+    const dur = rage ? 0.75 : 0.28 + Math.random() * 0.14;
+    hornLast = now;
+    hornEnds.push(now + dur + 0.08);
+    hornEnds.sort((a, b) => a - b);
+    const dest = out(at);
+    if (!dest) return;
+    // Quieter with distance on top of the panner's own roll-off, so a far horn is a murmur, not a siren.
+    const near = Math.max(0, 1 - d / HORN_RANGE);
+    const pitch = 0.94 + Math.random() * 0.12;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, now);
+    g.gain.linearRampToValueAtTime(0.16 * near * near + 0.01, now + 0.02);
+    g.gain.setValueAtTime(0.16 * near * near + 0.01, now + dur);
+    g.gain.linearRampToValueAtTime(0.0005, now + dur + 0.07);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1900;
+    g.connect(lp).connect(dest);
+    for (const f of [420, 525]) {
+      const o = ctx.createOscillator();
+      o.type = 'sawtooth';
+      o.frequency.value = f * pitch;
+      if (rage) {
+        // Leaning on it: the pitch wavers a little.
+        const lfo = ctx.createOscillator();
+        const depth = ctx.createGain();
+        lfo.frequency.value = 7;
+        depth.gain.value = 9;
+        lfo.connect(depth).connect(o.frequency);
+        lfo.start(now);
+        lfo.stop(now + dur + 0.1);
+      }
+      o.connect(g);
+      o.start(now);
+      o.stop(now + dur + 0.1);
+    }
+  },
   /** Hit confirm: a sharp crack and a low thump on top of the shot, so a landed hit feels different from a miss. */
   hitConfirm() {
     log('hitConfirm');

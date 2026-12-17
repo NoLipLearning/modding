@@ -189,6 +189,9 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   const crashes = createCrashFx(scene);
   /** Pedestrians on the patrol map, one body per walker (boxes; cheap enough for a dozen). */
   const walkers: HumanView[] = [];
+  // Plan 16 N5 polish: each passer-by's pose eases to the next one (kneel, hands up, phone) rather than snapping.
+  const walkerBlend: number[][] = [];
+  let walkerBlendT = 0;
   /** Someone behind the wheel of each traffic car (playtest: the cars drove themselves). */
   const motorists: HumanView[] = [];
   /** A motorist's top half only shows: an outfit and maybe a hat or glasses, no new colours. */
@@ -550,7 +553,12 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         gurney.rotation.set(0, gy.yaw, 0);
       }
       const ws = f.walkers ?? [];
-      while (walkers.length > ws.length) dropBody(walkers.pop()!);
+      while (walkers.length > ws.length) {
+        dropBody(walkers.pop()!);
+        walkerBlend.pop();
+      }
+      const blendDt = Math.min(0.1, Math.max(0, f.t - walkerBlendT));
+      walkerBlendT = f.t;
       while (walkers.length < ws.length) {
         // Passers-by roll an outfit and a build too (plan C8), the same for everyone who sees them.
         const h = createHumanView(rollLook(walkers.length * 7919 + 13, 'walker'), scene);
@@ -562,11 +570,20 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.root.position.set(w.pos.x, 0, w.pos.z);
         h.root.rotation.set(0, w.yaw, 0);
         // A passer-by who was hit lies where they fell; the rest walk with the live cycle (knees, arms).
-        if (w.down) h.applyLivePose(POSES.down, { t: f.t, x: w.pos.x, z: w.pos.z, yaw: w.yaw, lookAt: null });
-        else {
+        if (w.down) {
+          delete walkerBlend[i];
+          h.applyLivePose(POSES.down, { t: f.t, x: w.pos.x, z: w.pos.z, yaw: w.yaw, lookAt: null });
+        } else {
           // Plan 16 N5: ducking, frozen or filming after a shot (the sim names the pose).
           const act = w.pose ? POSES[w.pose as keyof typeof POSES] : undefined;
-          h.applyLivePose(act ?? POSES.idle, { t: f.t, x: w.pos.x, z: w.pos.z, yaw: w.yaw, lookAt: null });
+          const want = act ?? POSES.idle;
+          const cur = walkerBlend[i];
+          // Ease toward the wanted pose (about a quarter of a second); the first frame, or a long
+          // gap such as a paused tab, takes it straight away.
+          const k = cur && blendDt > 0 ? 1 - Math.exp(-14 * blendDt) : 1;
+          const eased = want.map((v, j) => (cur ? (cur[j] ?? v) + (v - (cur[j] ?? v)) * k : v));
+          walkerBlend[i] = eased;
+          h.applyLivePose(eased, { t: f.t, x: w.pos.x, z: w.pos.z, yaw: w.yaw, lookAt: null });
         }
         h.phone.visible = !w.down && w.pose === 'holdPhone';
         h.update(f.t);
