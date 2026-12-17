@@ -7,7 +7,7 @@ import { DT, type PlayerInput, type Vehicle, type World } from './types';
  * models are built. The driver's door is on the car's left (+x when facing +z).
  */
 
-const ACCEL = 6.5;
+const ACCEL = 10;
 const BRAKE = 14;
 const REVERSE = 3.5;
 const MAX_SPEED = 24;
@@ -57,6 +57,11 @@ export function newCar(id: string, pos: Vec3, yaw = 0, police = true): Vehicle {
     seats: SEATS.map(() => -1),
     police,
   };
+}
+
+/** The yaw an officer has when looking out of the windshield (officers look along -sin, -cos). */
+export function seatYaw(car: Vehicle): number {
+  return car.yaw + Math.PI;
 }
 
 /** The car's footprint as a box around it (bigger than the car when it is turned). */
@@ -188,6 +193,8 @@ export function useCar(world: World): boolean {
   if (!r) return false;
   r.car.seats[r.seat] = oi;
   o.seated = true;
+  // Sit facing the road, not the door you walked up to (the client turns the camera to match).
+  o.yaw = seatYaw(r.car);
   o.crouch = false;
   o.lean = 0;
   world.events.push({ t: world.t, type: 'carEnter', ...(oi > 0 ? { oi } : {}) });
@@ -237,7 +244,7 @@ export function updateCars(world: World): void {
     const driving = !!car.ai || !!car.ambulance || (drv >= 0 && world.officers[drv]?.alive);
     const { throttle, steer } = driving && car.input ? car.input : { throttle: 0, steer: 0 };
     let v = car.speed;
-    if (throttle > 0) v += (v < 0 ? BRAKE : ACCEL * (1 - v / MAX_SPEED)) * throttle * DT;
+    if (throttle > 0) v += (v < 0 ? BRAKE : ACCEL * (1 - (v / MAX_SPEED) ** 2)) * throttle * DT;
     else if (throttle < 0) v += (v > 0 ? -BRAKE : -REVERSE) * -throttle * DT;
     else v -= Math.sign(v) * Math.min(Math.abs(v), ROLL * DT);
     v -= v * DRAG * DT * (Math.abs(v) / MAX_SPEED);
@@ -253,6 +260,9 @@ export function updateCars(world: World): void {
     car.yaw += (car.speed / WHEELBASE) * Math.tan(car.steer) * DT;
     car.pos.x += Math.sin(car.yaw) * car.speed * DT;
     car.pos.z += Math.cos(car.yaw) * car.speed * DT;
+    if (!car.ai && !car.ambulance && hits(world, car) && slide(world, car, was)) {
+      // Scraped along a wall: kept going (the speed into the wall is gone).
+    }
     if (hits(world, car)) {
       if (Math.abs(car.speed) > 6)
         world.events.push({ t: world.t, type: 'carCrash', speed: Math.abs(car.speed) });
@@ -275,6 +285,59 @@ export function updateCars(world: World): void {
       const o = oi >= 0 ? world.officers[oi] : undefined;
       if (o) o.pos = carPoint(car, SEATS[seat]!);
     });
+}
+
+/** Below this share of its speed along the wall, a hit is head-on: the car stops (about 70 degrees). */
+const SLIDE_MIN = 0.35;
+/** How much of the gap to the wall's line the car turns each tick while it scrapes along. */
+const SLIDE_ALIGN = 0.3;
+
+/**
+ * A glancing hit: instead of stopping dead, the car keeps the part of its move along the wall
+ * (walls are boxes on the x/z axes), loses the part going into it, and swings toward the wall's line.
+ * Returns false (nothing changed) for a head-on hit or when no slide is clear.
+ */
+function slide(world: World, car: Vehicle, was: { pos: Vec3; yaw: number }): boolean {
+  const dx = car.pos.x - was.pos.x;
+  const dz = car.pos.z - was.pos.z;
+  const len = Math.hypot(dx, dz);
+  if (len < 1e-6) return false;
+  const tried = { pos: { ...car.pos }, yaw: car.yaw };
+  // The bigger part of the move first: that is the way along the wall.
+  const tries =
+    Math.abs(dx) >= Math.abs(dz)
+      ? [
+          { x: dx, z: 0 },
+          { x: 0, z: dz },
+        ]
+      : [
+          { x: 0, z: dz },
+          { x: dx, z: 0 },
+        ];
+  for (const m of tries) {
+    const share = Math.hypot(m.x, m.z) / len;
+    if (share < SLIDE_MIN) continue;
+    for (const yaw of [tried.yaw, was.yaw]) {
+      car.pos = { ...was.pos, x: was.pos.x + m.x, z: was.pos.z + m.z };
+      car.yaw = yaw;
+      if (hits(world, car)) continue;
+      car.speed *= share;
+      // Swing the car toward the wall's line (either end of it, whichever is nearer its heading).
+      const line = m.x !== 0 ? Math.PI / 2 : 0;
+      const turn = wrapHalf(line - car.yaw);
+      car.yaw += turn * SLIDE_ALIGN;
+      if (hits(world, car)) car.yaw -= turn * SLIDE_ALIGN;
+      return true;
+    }
+  }
+  car.pos = tried.pos;
+  car.yaw = tried.yaw;
+  return false;
+}
+
+/** An angle folded into (-pi/2, pi/2]: the turn to a line, which has two ends. */
+function wrapHalf(a: number): number {
+  return a - Math.PI * Math.round(a / Math.PI);
 }
 
 /** Seconds of driving into a wall before the car is put back on the road. */
