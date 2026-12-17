@@ -83,4 +83,37 @@ describe('rig review fixes', () => {
     const still = rig.update(walking((21 * 2.5) / 60), 0);
     expect(Math.abs(still.bobY - live.bobY)).toBeLessThan(1e-9);
   });
+
+  test('sprinting widens the view a few degrees; walking and the comfort setting at 0 do not', () => {
+    const run = (speed: number, comfort = 1) => {
+      const rig = createCameraRig();
+      rig.reset(officer(0));
+      const o = { ...officer(0), vel: { x: 0, y: 0, z: -speed } };
+      let out = rig.update(o, 1 / 60, comfort);
+      for (let i = 0; i < 90; i++) out = rig.update(o, 1 / 60, comfort);
+      return out.fovKick;
+    };
+    expect(run(5.7)).toBeGreaterThan(3);
+    expect(run(5.7)).toBeLessThanOrEqual(5);
+    expect(run(2.5)).toBe(0);
+    expect(run(5.7, 0)).toBe(0);
+  });
+
+  test('a hard stop tips the camera down a touch, then it settles level', () => {
+    const rig = createCameraRig();
+    rig.reset({ ...officer(0), vel: { x: 0, y: 0, z: -5.7 } });
+    const moving = { ...officer(0), vel: { x: 0, y: 0, z: -5.7 } };
+    for (let i = 0; i < 30; i++) rig.update(moving, 1 / 60);
+    let low = 0;
+    let out = rig.update(moving, 1 / 60);
+    for (let i = 0; i < 12; i++) {
+      const v = 5.7 * Math.exp(-14 * ((i + 1) / 60));
+      out = rig.update({ ...officer(0), vel: { x: 0, y: 0, z: -v } }, 1 / 60);
+      low = Math.min(low, out.pitch);
+    }
+    expect(low).toBeLessThan(-0.01);
+    expect(low).toBeGreaterThan(-0.06);
+    for (let i = 0; i < 90; i++) out = rig.update(officer(0), 1 / 60);
+    expect(Math.abs(out.pitch)).toBeLessThan(0.002);
+  });
 });

@@ -12,7 +12,16 @@ export type RigOut = {
   bobY: number;
   angVel: number;
   rollShutter: number;
+  /** Degrees to widen the view by: a small kick while sprinting (scaled by the comfort setting). */
+  fovKick: number;
 };
+
+/** Widest the sprint kick gets (degrees), and the speed (m/s) above walking where it starts. */
+export const SPRINT_FOV = 5;
+const KICK_FROM = 3.2;
+const KICK_FULL = 5.4;
+/** Camera tip (rad/s of spring speed) per m/s of speed lost in a hard stop. */
+const SETTLE = 0.1;
 
 type Officer = Frame['officer'];
 
@@ -43,6 +52,10 @@ export function createCameraRig() {
   let eyeH = 1.35;
   let angVel = 0;
   let time = 0;
+  let kick = 0;
+  let lastSp = 0;
+  let settle = 0;
+  let settleV = 0;
 
   return {
     reset(o: Officer): void {
@@ -53,6 +66,9 @@ export function createCameraRig() {
       eyeH = o.seated ? 1.22 : o.crouch ? 0.92 : 1.35;
       angVel = 0;
       time = 0;
+      kick = 0;
+      lastSp = Math.hypot(o.vel.x, o.vel.z);
+      settle = settleV = 0;
     },
     /** `comfort` (0-1) scales head bob, step roll and breathing: the comfort setting. The video uses 1. */
     update(o: Officer, dt: number, comfort = 1): RigOut {
@@ -74,7 +90,23 @@ export function createCameraRig() {
         bobY = Math.abs(Math.cos(stepPhase)) * 0.03 * m * comfort;
         const lateral = (vx * Math.cos(o.yaw) - vz * Math.sin(o.yaw)) / 2.5;
         roll = damp(roll, (Math.sin(stepPhase) * 0.012 * m - lateral * 0.025) * comfort, 8, dt);
-        eyeH = damp(eyeH, o.seated ? 1.22 : o.crouch ? 0.92 : 1.35, 9, dt);
+        // Ducking is quicker than standing back up.
+        const eyeTo = o.seated ? 1.22 : o.crouch ? 0.92 : 1.35;
+        eyeH = damp(eyeH, eyeTo, eyeTo < eyeH ? 12 : 8, dt);
+        kick = damp(kick, o.seated ? 0 : clamp((sp - KICK_FROM) / (KICK_FULL - KICK_FROM), 0, 1), 4, dt);
+        // Stopping hard tips the chest (and the camera on it) forward, then it rocks back level.
+        if (dt > 0) {
+          const lost = lastSp - sp;
+          if (lost / dt > 6 && !o.seated) settleV -= Math.min(lost, 1) * SETTLE * comfort;
+          const steps = Math.ceil(dt / (1 / 120));
+          for (let i = 0; i < steps; i++) {
+            const h = dt / steps;
+            settleV += (-90 * settle - 13 * settleV) * h;
+            settle += settleV * h;
+          }
+          settle = clamp(settle, -0.05, 0.05);
+        }
+        lastSp = sp;
       }
       const prevYaw = camYaw;
       const prevPitch = camPitch;
@@ -99,7 +131,7 @@ export function createCameraRig() {
       const lx = Math.cos(o.yaw) * lean * LEAN_OFFSET;
       const lz = -Math.sin(o.yaw) * lean * LEAN_OFFSET;
       const leanRoll = -lean * 0.2;
-      const pitch = camPitch + o.recoil * 0.02;
+      const pitch = camPitch + o.recoil * 0.02 + settle;
       return {
         pos: {
           x: o.pos.x + fx * 0.18 + rx * bobX + lx,
@@ -114,6 +146,7 @@ export function createCameraRig() {
         bobY,
         angVel,
         rollShutter,
+        fovKick: o.alive ? kick * SPRINT_FOV * comfort : 0,
       };
     },
   };

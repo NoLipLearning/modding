@@ -76,6 +76,28 @@ function collideCivilians(world: World): void {
 
 export const OFFICER_RADIUS = 0.35;
 const SPEED = { crouch: 1.3, sprint: 5.7, aim: 1.7, walk: 2.5 };
+/** How fast walking speed is reached, how fast a sprint builds, and how fast you stop (1/s, see `damp`). */
+const WALK_BUILD = 9;
+const SPRINT_BUILD = 5;
+const STOP_RATE = 14;
+
+/**
+ * After the walls pushed you out, forget the part of your speed that was going into them (plan 16
+ * M1). You still slide along the wall; you just don't keep pressing into it, so you don't lurch
+ * forward when a wall or a car ends, and stopping beside one is clean.
+ */
+function dropPushIntoWall(o: { pos: Vec3; vel: Vec3 }, moved: { x: number; z: number }): void {
+  const px = o.pos.x - moved.x;
+  const pz = o.pos.z - moved.z;
+  const d = Math.hypot(px, pz);
+  if (d < 1e-6) return;
+  const nx = px / d;
+  const nz = pz / d;
+  const into = o.vel.x * nx + o.vel.z * nz;
+  if (into >= 0) return;
+  o.vel.x -= nx * into;
+  o.vel.z -= nz * into;
+}
 
 /** Pushes a point out of every solid footprint (circle vs. axis-aligned box) and clamps to level bounds. */
 export function collide(p: Vec3, r: number, solids: readonly Aabb2[], bounds: Aabb2): void {
@@ -171,17 +193,23 @@ export function updateOfficerMovement(world: World, input: PlayerInput): void {
   // forward = (-sin yaw, -cos yaw); right = (cos yaw, -sin yaw)
   const wx = (-sy * fz + cy * fx) * speed;
   const wz = (-cy * fz - sy * fx) * speed;
-  o.vel.x = damp(o.vel.x, wx, 9, DT);
-  o.vel.z = damp(o.vel.z, wz, 9, DT);
+  // Weight, then control: speeding up takes a moment (a sprint builds over half a second), letting go
+  // stops you quickly but not dead (plan 16 Track M).
+  const speedingUp = Math.hypot(wx, wz) >= Math.hypot(o.vel.x, o.vel.z) - 0.05;
+  const rate = speedingUp ? (sprint ? SPRINT_BUILD : WALK_BUILD) : STOP_RATE;
+  o.vel.x = damp(o.vel.x, wx, rate, DT);
+  o.vel.z = damp(o.vel.z, wz, rate, DT);
   if (updateJump(world, input, !!world.opts.horde && !!world.opts.bigJump)) return;
   o.pos.x += o.vel.x * DT;
   o.pos.z += o.vel.z * DT;
+  const moved = { x: o.pos.x, z: o.pos.z };
   collideDriver(world);
   collideCivilians(world);
   collideOfficers(world);
   collideCars(world, o.pos, OFFICER_RADIUS);
   collideDoors(world, o.pos, OFFICER_RADIUS);
   collide(o.pos, OFFICER_RADIUS, blockingSolids(world, o.pos.y), world.level.bounds);
+  dropPushIntoWall(o, moved);
   updateLean(world, sprint ? 0 : (input.lean ?? 0));
   o.aimBlend = damp(o.aimBlend, aiming ? 1 : 0, 11, DT);
   o.recoil = damp(o.recoil, 0, 10, DT);
