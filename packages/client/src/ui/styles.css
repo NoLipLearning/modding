@@ -2059,6 +2059,32 @@ input[type='text'] {
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
   transform: rotate(-0.25deg);
 }
+.news.slam {
+  position: relative;
+  animation: newsSlam 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+@keyframes newsSlam {
+  0% { transform: translateY(-120px) rotate(-6deg) scale(1.25); opacity: 0; }
+  70% { opacity: 1; transform: translateY(6px) rotate(-0.5deg) scale(0.98); }
+  100% { transform: rotate(-0.25deg); }
+}
+.newsStamp {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  border: 3px solid #b3261e;
+  color: #b3261e;
+  font: 900 20px Impact, sans-serif;
+  letter-spacing: 2px;
+  padding: 0 8px;
+  opacity: 0;
+  transform: rotate(-12deg) scale(3);
+  animation: newsStamp 0.2s 0.65s ease-in forwards;
+  pointer-events: none;
+}
+@keyframes newsStamp {
+  to { opacity: 0.85; transform: rotate(-12deg) scale(1); }
+}
 .newsMast {
   display: flex;
   justify-content: space-between;
