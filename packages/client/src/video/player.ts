@@ -895,7 +895,10 @@ export function createVideoPlayer(d: VideoDeps) {
     d.views.flashes.update(dt);
     const damage = damageAt();
     const i = frameIndex(rec.frames, t);
-    const av = i > 0 ? Math.abs(camOf(rec.frames[i]!).yaw - camOf(rec.frames[i - 1]!).yaw) * 30 : 0;
+    // Turn speed (rad/s). Older stretches of a long recording keep fewer frames, so divide by the real gap.
+    const fa = rec.frames[i]!;
+    const fb = rec.frames[i - 1];
+    const av = fb && fa.t > fb.t ? Math.abs(camOf(fa).yaw - camOf(fb).yaw) / (fa.t - fb.t) : 0;
     const fov = dashOn ? 100 : secOn ? 88 : 74;
     if (cam.fov !== fov) {
       cam.fov = fov;

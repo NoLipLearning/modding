@@ -91,13 +91,30 @@ function eventMatches(e: SimEvent, c: Extract<Condition, { event: string }>): bo
   return Object.entries(c.where).every(([k, v]) => rec[k] === v);
 }
 
+type Tally = { events: SimEvent[]; seen: number; n: number };
+/** Per world, per condition: how far through `world.events` we have counted, and the matches so far. */
+const tallies = new WeakMap<World, Map<object, Tally>>();
+
+function eventCount(world: World, c: Extract<Condition, { event: string }>): number {
+  let byCond = tallies.get(world);
+  if (!byCond) tallies.set(world, (byCond = new Map()));
+  let t = byCond.get(c);
+  // A new events list (a restored or reset world) or a shorter one: count again from the start.
+  if (!t || t.events !== world.events || t.seen > world.events.length)
+    byCond.set(c, (t = { events: world.events, seen: 0, n: 0 }));
+  const ev = world.events;
+  for (; t.seen < ev.length; t.seen++) if (eventMatches(ev[t.seen]!, c)) t.n++;
+  return t.n;
+}
+
 /** Evaluates a scenario condition against the current world. Pure: never changes the world. */
 export function checkCondition(world: World, c: Condition): boolean {
   if ('event' in c) {
-    let n = 0;
+    // Counted as events arrive, not from the start each tick: a long run (the horde, an hour-long
+    // shift) piles up thousands of events, and rescanning them all for every trigger every tick made
+    // the game slower minute by minute.
     const need = c.count ?? 1;
-    for (const e of world.events) if (eventMatches(e, c) && ++n >= need) return true;
-    return false;
+    return eventCount(world, c) >= need;
   }
   if ('after' in c) return world.t >= c.after;
   if ('state' in c) return c.state.includes(world.driver.state);
