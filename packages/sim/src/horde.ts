@@ -152,6 +152,8 @@ export type HordeState = {
   /** Next wave starts at this time (the breather); -1 while a wave is on. */
   nextWaveAt: number;
   downed: number;
+  /** Co-op: how many each officer put on the floor (by officer index; missing in older saves). */
+  downedBy?: number[];
   center: { x: number; z: number };
   /** Fist hits that landed on the officer this run (the first two cannot put him down). */
   landed: number;
@@ -242,6 +244,7 @@ export function startHorde(world: World): void {
     toSpawn: 0,
     nextWaveAt: world.t + 3,
     downed: 0,
+    downedBy: world.officers.map(() => 0),
     center: { x: o.pos.x, z: o.pos.z },
     landed: 0,
     props: [],
@@ -393,6 +396,21 @@ function spawn(world: World, c: Civilian): void {
     civSay(world, c, world.rng.pick(['I object!', 'Speak now, pig!', 'Open bar, boys!']), true);
 }
 
+/**
+ * Which officer put this fighter down: the last officer hit on him in the past few seconds
+ * (events an officer makes carry their index, `oi`, the host's left out). -1 when nobody did
+ * (he went down some other way).
+ */
+function downedByWhom(world: World, id: string): number {
+  const ev = world.events;
+  for (let i = ev.length - 1; i >= 0; i--) {
+    const e = ev[i]!;
+    if (e.t < world.t - 3) break;
+    if (e.type === 'civilianHit' && e.id === id && e.by === 'officer') return e.oi ?? 0;
+  }
+  return -1;
+}
+
 /** One tick of the arena (runs instead of the bystanders' own brains). */
 export function updateHorde(world: World): void {
   const h = world.horde;
@@ -445,6 +463,11 @@ export function updateHorde(world: World): void {
     if (c.fighter && c.state === 'down' && c.fighter.downAt < 0) {
       c.fighter.downAt = world.t;
       h.downed++;
+      const by = downedByWhom(world, c.id);
+      if (by >= 0) {
+        h.downedBy ??= world.officers.map(() => 0);
+        h.downedBy[by] = (h.downedBy[by] ?? 0) + 1;
+      }
       scareRunners(world, c);
     }
   // Bodies: past the cap, the oldest is cleared away (and its slot can come back as someone new).

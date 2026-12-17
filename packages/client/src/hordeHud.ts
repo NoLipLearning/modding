@@ -1,4 +1,4 @@
-import type { World } from '@ci/sim';
+import { officerName, type World } from '@ci/sim';
 import type { SimEvent } from '@ci/shared';
 
 /**
@@ -8,6 +8,16 @@ import type { SimEvent } from '@ci/shared';
  */
 
 const BEST_KEY = 'ci.hordeBest';
+const FOUND_KEY = 'ci.hordeFound';
+
+/** This computer has found the secret at least once (a host then gets the horde button in the co-op lobby). */
+export function hordeFound(): boolean {
+  try {
+    return localStorage.getItem(FOUND_KEY) === '1' || localStorage.getItem(BEST_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
 export type HordeBest = { wave: number; downed: number };
 
 export function hordeBest(): HordeBest {
@@ -48,7 +58,8 @@ export function createHordeHud(stats: () => { geometries: number; textures: numb
     bannerUntil = now + 3;
   };
   return {
-    update(w: World | null, now: number) {
+    /** `me`: this player's officer (co-op; 0 solo). */
+    update(w: World | null, now: number, me = 0) {
       const h = w?.horde;
       if (!h || !w) {
         if (last) reset();
@@ -59,10 +70,17 @@ export function createHordeHud(stats: () => { geometries: number; textures: numb
         last = w;
         bestWave = hordeBest().wave;
         el.style.display = 'block';
+        try {
+          localStorage.setItem(FOUND_KEY, '1');
+        } catch {
+          /* private mode: the lobby button just stays hidden */
+        }
       }
       for (; seen < w.events.length; seen++) onEvent(w.events[seen]!, now);
       const lines = [
-        `MANDATORY OVERTIME · Wave ${h.wave} · Down ${h.downed} · Best: wave ${bestWave}`,
+        `MANDATORY OVERTIME · Wave ${h.wave} · Down ${h.downed}${
+          w.officers.length > 1 ? ` (yours ${h.downedBy?.[me] ?? 0})` : ''
+        } · Best: wave ${bestWave}`,
         now < bannerUntil ? `<span style="font-size:28px">${banner}</span>` : '',
       ];
       if (showStats) {
@@ -80,13 +98,31 @@ export function createHordeHud(stats: () => { geometries: number; textures: numb
       }
     },
     /** The run is over: keep the best and say how it went. */
-    finish(w: World): string {
+    finish(w: World, me = 0): string {
       reset();
       const h = w.horde!;
       const best = hordeBest();
       const better = h.wave > best.wave || (h.wave === best.wave && h.downed > best.downed);
       if (better) localStorage.setItem(BEST_KEY, JSON.stringify({ wave: h.wave, downed: h.downed }));
-      return `Overtime over. Wave ${h.wave}, ${h.downed} on the floor.${better ? ' New personal best.' : ''} HR will be in touch.`;
+      return `Overtime over. Wave ${h.wave}, ${h.downed} on the floor.${coopTally(w, me)}${
+        better ? ' New personal best.' : ''
+      } HR will be in touch.`;
     },
   };
+}
+
+/** Co-op: who put how many down, and who gets the plaque. Empty solo. */
+export function coopTally(w: World, me: number): string {
+  const by = w.horde?.downedBy;
+  if (w.officers.length < 2 || !by) return '';
+  const rows = w.officers.map((o, i) => ({ name: i === me ? 'you' : officerName(o, i), n: by[i] ?? 0 }));
+  const parts = rows.map((r) => `${r.name} ${r.n}`).join(', ');
+  const top = [...rows].sort((a, b) => b.n - a.n);
+  const plaque =
+    top[0]!.n > (top[1]?.n ?? 0)
+      ? top[0]!.name === 'you'
+        ? ' Employee of the Month: you. The plaque is a liability.'
+        : ` Employee of the Month: ${top[0]!.name}. Their union rep has been notified.`
+      : ' A tie. Internal Affairs will split the paperwork.';
+  return ` (${parts}).${plaque}`;
 }
