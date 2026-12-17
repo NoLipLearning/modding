@@ -302,6 +302,20 @@ function drawMic(ctx: CanvasRenderingContext2D, m: MicHud, keyCode: string): voi
     txt(ctx, why, x, y, 16, '#ff6a5a', 'left', DISPLAY, '700');
     return;
   }
+  if (m.loading !== undefined) {
+    txt(
+      ctx,
+      `MIC: getting the listener ready ${m.loading}%  (once only; T / the wheel work meanwhile)`,
+      x,
+      y,
+      16,
+      '#ffd34d',
+      'left',
+      DISPLAY,
+      '700',
+    );
+    return;
+  }
   txt(ctx, `${key}  hold to talk`, x, y, 16, m.holding ? '#7ee08a' : '#9aa0a6', 'left', DISPLAY, '700');
   if (m.holding) {
     ctx.fillStyle = 'rgba(0,0,0,.5)';
@@ -311,13 +325,15 @@ function drawMic(ctx: CanvasRenderingContext2D, m: MicHud, keyCode: string): voi
   }
   const line = m.quiet
     ? "Too quiet, I can't hear you"
-    : m.what
-      ? '...what?'
-      : m.chip
-        ? `→ ${m.chip}`
-        : m.text
-          ? `"${m.text.length > 48 ? `${m.text.slice(0, 47)}…` : m.text}"`
-          : '';
+    : m.thinking
+      ? '...'
+      : m.what
+        ? '...what?'
+        : m.chip
+          ? `→ ${m.chip}`
+          : m.text
+            ? `"${m.text.length > 48 ? `${m.text.slice(0, 47)}…` : m.text}"`
+            : '';
   if (line)
     txt(ctx, line, x + fs(190), y, 18, m.what || m.quiet ? '#ffd34d' : '#c8f5cf', 'left', DISPLAY, '700');
   if (m.menu) {

@@ -425,8 +425,13 @@
                 <p class="note">
                   Hold the mic key (N unless you change it; on co-op calls N stays the team radio), say the order, let go. Your own voice becomes the
                   officer's line, and plays again in the bodycam replay. T, Q and the wheel always work too.
-                  Chrome and Edge only for now: the browser sends what you say to its speech service. Your
-                  voice is never saved to your disk or uploaded by this game.
+                  Your voice is never saved to your disk or uploaded by this game.
+                </p>
+                <p class="note">
+                  Who listens: <select id="micListenerSel">
+                    <option value="offline">this computer (private, any browser, ~40 MB download once)</option>
+                    <option value="browser">the browser's speech service (Chrome/Edge, sends your audio to it)</option>
+                  </select>
                 </p>
                 <p class="note">
                   <button type="button" id="micTestBtn">Test microphone</button>
