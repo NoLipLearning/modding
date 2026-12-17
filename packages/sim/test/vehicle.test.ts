@@ -167,6 +167,28 @@ describe('patrol car', () => {
     expect(w.events.some((e) => e.type === 'carCrash')).toBe(false);
   });
 
+  test('a head-on hit on one corner glances the car away from that corner', () => {
+    const w = patrol();
+    const car = w.cars[0]!;
+    // Square at the shop wall (x = -8.5), skewed 9 degrees so the front-left corner leads.
+    car.pos = { x: -2.5, y: 0, z: -66 };
+    const start = -Math.PI / 2 - 0.15;
+    car.yaw = start;
+    w.officer.pos = carPoint(car, { x: 1.45, z: -0.15 });
+    press(w);
+    car.yaw = start;
+    car.speed = 12;
+    let crashed = false;
+    for (let i = 0; i < 20; i++) {
+      tick(w);
+      crashed ||= w.events.some((e) => e.type === 'carCrash');
+    }
+    expect(crashed).toBe(true);
+    // Turned away from the hit corner (nose to the right: yaw down), not frozen square on.
+    expect(start - car.yaw).toBeGreaterThan(0.05);
+    expect(start - car.yaw).toBeLessThan(0.3);
+  });
+
   test('the car pulls away punchily from a stop, with the same top speed', () => {
     const w = patrol();
     const car = w.cars[0]!;

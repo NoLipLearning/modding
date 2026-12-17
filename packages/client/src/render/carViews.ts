@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { TRUNK_OPEN_S, type Frame } from '@ci/sim';
 import { buildAmbulance } from './ambulance';
 import { buildCar, currentLivery, type CarView } from './car';
+import { newMotion, skidding, stepMotion, type MotionState } from './carMotion';
+import { createSkidMarks } from './skidMarks';
 
 type Car = NonNullable<Frame['cars']>[number];
 /** Police cars a call can have at once: yours and Unit 14's. */
@@ -13,6 +15,9 @@ type Live = {
   blue?: THREE.PointLight;
   head?: THREE.SpotLight;
   cabin?: THREE.PointLight;
+  /** Body lean and bounce (drawn only), and where the rear tyres were while skidding. */
+  motion?: MotionState;
+  tyres?: { x: number; z: number }[] | null;
 };
 
 /**
@@ -25,6 +30,7 @@ export function createCarViews(scene: THREE.Scene) {
   root.name = 'cars';
   scene.add(root);
   let live: Live[] = [];
+  const skids = createSkidMarks(root);
 
   type Rig = {
     red: THREE.PointLight;
@@ -117,12 +123,18 @@ export function createCarViews(scene: THREE.Scene) {
         // On flat tyres the car sits on its rims, down at whichever corners have gone.
         const fl = c.flats ?? 0;
         const bit = (n: number) => (fl >> n) & 1;
-        l.view.group.position.set(c.pos.x, fl ? -0.035 : 0, c.pos.z);
+        // The body pitches, leans and bobs with the driving (gentler around you in the seat, so
+        // the cabin doesn't swing through the camera).
+        const m = stepMotion((l.motion ??= newMotion()), c, t);
+        const seated = !!eye && Math.hypot(eye.x - c.pos.x, eye.z - c.pos.z) < 1.3;
+        const sway = c.ambulance ? 0.8 : seated ? 0.45 : 1;
+        l.tyres = skids.track(c, skidding(m, c.speed), l.tyres ?? null);
+        l.view.group.position.set(c.pos.x, (fl ? -0.035 : 0) + m.heave * sway, c.pos.z);
         l.view.group.rotation.order = 'YXZ';
         l.view.group.rotation.set(
-          (bit(0) + bit(1) - bit(2) - bit(3)) * 0.012,
+          (bit(0) + bit(1) - bit(2) - bit(3)) * 0.012 + m.pitch * sway,
           c.yaw,
-          (bit(1) + bit(3) - bit(0) - bit(2)) * 0.02,
+          (bit(1) + bit(3) - bit(0) - bit(2)) * 0.02 + m.roll * sway,
         );
         const tr = l.view.trunk;
         if (tr) {
@@ -157,6 +169,7 @@ export function createCarViews(scene: THREE.Scene) {
     clear(): void {
       for (const l of live) drop(l);
       live = [];
+      skids.clear();
     },
   };
 }

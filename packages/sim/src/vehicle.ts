@@ -7,7 +7,9 @@ import { DT, type PlayerInput, type Vehicle, type World } from './types';
  * models are built. The driver's door is on the car's left (+x when facing +z).
  */
 
+/** Pull-away for cars people drive (punchier, PR 266) and for traffic and the ambulance (as before). */
 const ACCEL = 10;
+const AI_ACCEL = 6.5;
 const BRAKE = 14;
 const REVERSE = 3.5;
 const MAX_SPEED = 24;
@@ -244,7 +246,9 @@ export function updateCars(world: World): void {
     const driving = !!car.ai || !!car.ambulance || (drv >= 0 && world.officers[drv]?.alive);
     const { throttle, steer } = driving && car.input ? car.input : { throttle: 0, steer: 0 };
     let v = car.speed;
-    if (throttle > 0) v += (v < 0 ? BRAKE : ACCEL * (1 - (v / MAX_SPEED) ** 2)) * throttle * DT;
+    const pull =
+      car.ai || car.ambulance ? AI_ACCEL * (1 - v / MAX_SPEED) : ACCEL * (1 - (v / MAX_SPEED) ** 2);
+    if (throttle > 0) v += (v < 0 ? BRAKE : pull) * throttle * DT;
     else if (throttle < 0) v += (v > 0 ? -BRAKE : -REVERSE) * -throttle * DT;
     else v -= Math.sign(v) * Math.min(Math.abs(v), ROLL * DT);
     v -= v * DRAG * DT * (Math.abs(v) / MAX_SPEED);
@@ -266,9 +270,12 @@ export function updateCars(world: World): void {
     if (hits(world, car)) {
       if (Math.abs(car.speed) > 6)
         world.events.push({ t: world.t, type: 'carCrash', speed: Math.abs(car.speed) });
+      const hitAt = car.speed;
       car.pos = was.pos;
       car.yaw = was.yaw;
       car.speed = -car.speed * 0.15;
+      // A player's car glances off the way a hit corner pushes it, rather than freezing square on.
+      if (!car.ai && !car.ambulance) glance(world, car, hitAt);
       // A player pressing on against a wall for a few seconds is wedged: back on the road (plan W5).
       if (!car.ai && !car.ambulance && Math.abs(throttle) > 0.3) car.stuck = (car.stuck ?? 0) + DT;
       if ((car.stuck ?? 0) >= UNSTICK_AFTER) unstick(world, car);
@@ -332,6 +339,43 @@ function slide(world: World, car: Vehicle, was: { pos: Vec3; yaw: number }): boo
   }
   car.pos = tried.pos;
   car.yaw = tried.yaw;
+  return false;
+}
+
+/** The most a head-on hit turns the car (radians), reached at 15 m/s. */
+const GLANCE_MAX = 0.14;
+
+/**
+ * Head-on hit: if one front (or rear, when reversing) corner is in the wall and the other is
+ * clear, the car turns away from the hit corner, a little more the harder it hit. Deterministic,
+ * so co-op agrees; never turns the car into something.
+ */
+function glance(world: World, car: Vehicle, speed: number): void {
+  const ahead = Math.sign(speed) * (CAR_HALF.z + 0.25);
+  const blocked = (x: number) => pointBlocked(world, car, carPoint(car, { x, z: ahead }));
+  const left = blocked(CAR_HALF.x);
+  const right = blocked(-CAR_HALF.x);
+  if (left === right) return;
+  // Hit on the left (+x) corner going forward: swing the nose right (yaw down), and the mirror.
+  const turn = (left ? -1 : 1) * Math.sign(speed) * GLANCE_MAX * Math.min(1, Math.abs(speed) / 15);
+  car.yaw += turn;
+  if (hits(world, car)) car.yaw -= turn;
+}
+
+/** True when a point is inside a wall or another car's footprint, or off the map. */
+function pointBlocked(world: World, car: Vehicle, p: Vec3): boolean {
+  const b = world.level.bounds;
+  if (p.x < b.minX || p.x > b.maxX || p.z < b.minZ || p.z > b.maxZ) return true;
+  for (const s of levelGeometry(world.level).solids)
+    if (p.x > s.minX && p.x < s.maxX && p.z > s.minZ && p.z < s.maxZ) return true;
+  for (const other of world.cars) {
+    if (other === car) continue;
+    const s = Math.sin(other.yaw);
+    const c = Math.cos(other.yaw);
+    const dx = p.x - other.pos.x;
+    const dz = p.z - other.pos.z;
+    if (Math.abs(dx * c - dz * s) < CAR_HALF.x && Math.abs(dx * s + dz * c) < CAR_HALF.z) return true;
+  }
   return false;
 }
 
