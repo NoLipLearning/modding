@@ -70,7 +70,7 @@
       "My eyebrows already told you.",
       "That one's on repeat.",
       "I'm losing sleep over this.",
-      "My dentist noticed the grinding."
+      "I even dream about it."
     ]
   },
   "truth": {
@@ -153,7 +153,7 @@
       "I'll begin again.",
       "We can do that.",
       "Fresh start it is.",
-      "I'll reset my answer.",
+      "Sure. From the top.",
       "Let's go back a step.",
       "I'll give it another go.",
       "I'll start with the facts.",
@@ -227,11 +227,11 @@
       "Let me be clear.",
       "I'll ask straight out.",
       "Here's my request.",
-      "I can tell you.",
+      "I've got an idea.",
       "This is worth asking.",
       "I'll make it simple.",
       "Here's the priority.",
-      "Let's name the need.",
+      "Just one thing.",
       "I'll be specific."
     ],
     "rude": [
@@ -242,14 +242,14 @@
       "Use those listening ears.",
       "Let's see some effort.",
       "Don't make me beg.",
-      "Put that question to work.",
+      "You really want to help?",
       "You could start here.",
       "Save the sales pitch."
     ],
     "chatty": [
       "Oh, actually, yes.",
       "Since you bring it up.",
-      "Let me think aloud.",
+      "Actually, there is something.",
       "You know what might help?",
       "Now there's a question.",
       "Can I tell you something?",

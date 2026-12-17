@@ -36,6 +36,19 @@ export function manner(w: World): Trait {
   }
   return pick;
 }
+// Keep the game and offline recording list on the same set of speakable pairs.
+export function fitsReply(lead: string, text: string, brief = false): boolean {
+  if (lead.includes('?') && text.includes('?')) return false;
+  const firstPair = (line: string) =>
+    line
+      .toLowerCase()
+      .replace(/[.,?!]/g, '')
+      .split(/\s+/)
+      .slice(0, 2)
+      .join(' ');
+  if (firstPair(lead) === firstPair(text)) return false;
+  return !brief || (lead + ' ' + text).split(/\s+/).length <= 11;
+}
 export function personalAnswer(w: World, label: string, q: Inquiry): string {
   const choices = bodies[label]![q];
   const style = manner(w);
@@ -47,8 +60,13 @@ export function personalAnswer(w: World, label: string, q: Inquiry): string {
   const threshold = 0.12 + 0.42 * (t?.chatty ?? 0.5) + (w.floor.exchange?.listened ? 0.14 : 0);
   if (!canLead(label, style)) return text;
   if (!w.floor.exchange?.extended && (Math.floor(seed / 100) % 100) / 100 >= threshold) return text;
-  const lead = list[Math.floor(seed / choices.length) % list.length]!;
-  return lead + ' ' + text;
+  // Try other lines in this same voice before falling back to the bare answer.
+  const offset = Math.floor(seed / choices.length);
+  for (let i = 0; i < list.length; i++) {
+    const lead = list[(offset + i) % list.length]!;
+    if (fitsReply(lead, text, !w.floor.exchange?.extended)) return lead + ' ' + text;
+  }
+  return text;
 }
 // Only optional conversation is suspended. Ordinary gameplay orders keep their own priority.
 export function distraction(w: World, oi: number): 'end' | 'pause' | undefined {

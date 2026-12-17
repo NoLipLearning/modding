@@ -68,13 +68,13 @@
   "The number": {
     "worry": [
       "You'll call him over a fence.",
-      "March sounds longer ago when spoken.",
+      "That voicemail's starting to sound pretty old.",
       "He's gonna hear we met like this."
     ],
     "need": [
       "Leave the chief's phone out of it.",
       "Let me find the message myself.",
-      "Keep this between the fence neighbors."
+      "Please don't put him on speaker."
     ],
     "truth": [
       "I saved the message on two phones.",
@@ -112,7 +112,7 @@
   "The receipt": {
     "worry": [
       "My brother's gonna ask for proof.",
-      "My brother won't believe me again.",
+      "I won't remember your badge number.",
       "I'll write down the wrong minute."
     ],
     "need": [
@@ -196,7 +196,7 @@
   "The apology": {
     "worry": [
       "That arrow looks pretty bad now.",
-      "I'm terrible at naming serious videos.",
+      "My mom might think the helicopter was real.",
       "The helicopter was a bit much."
     ],
     "need": [
@@ -219,11 +219,11 @@
     "worry": [
       "I'll be late by my own math.",
       "My boss can do clock math too.",
-      "That microwave's somehow the accurate one."
+      "I'm late even by the slow clock."
     ],
     "need": [
-      "Give me the time without adjustments.",
-      "Point me toward a trustworthy clock.",
+      "What time is it, really?",
+      "Can I check my watch against yours?",
       "Let me set this thing straight."
     ],
     "truth": [
@@ -279,12 +279,12 @@
   },
   "The notes": {
     "worry": [
-      "That roundabout looks like a cupboard.",
+      "You might mistake that roundabout for a building.",
       "The arrows make it look like a parade.",
       "The times won't make sense without positions."
     ],
     "need": [
-      "Hold the fold flat for me.",
+      "Tell me which street to start with.",
       "Could you hold the map flat?",
       "Give me room to spread this out."
     ],
@@ -323,7 +323,7 @@
   },
   "The difference": {
     "worry": [
-      "Mom's gonna switch the radio off.",
+      "Mom'll go quiet again. That's worse than yelling.",
       "I'll sound rude when I get upset.",
       "You'll think I really don't care."
     ],
@@ -415,7 +415,11 @@
       "My son's gonna hear that mailbox story.",
       "His mother would spot that dent anywhere."
     ],
-    "need": ["Could you call my son for me?", "Tell him I'm by the alley.", "Help me get my bearings here."],
+    "need": [
+      "Could you call my son for me?",
+      "Can you check the plate for me?",
+      "Help me get my bearings here."
+    ],
     "truth": [
       "My son still calls it his parking spot.",
       "I kept a picture of that dent.",
@@ -452,13 +456,13 @@
   "The coffee": {
     "worry": [
       "That cup's getting more attention than the chair.",
-      "I'll be number nobody again.",
+      "I'm going to lose my place in line.",
       "The form doesn't have a box for ignored."
     ],
     "need": [
       "A little eye contact would go a long way.",
       "Could you write down my number?",
-      "Set the cup down. I've got the floor."
+      "Could you look at me while I explain?"
     ],
     "truth": [
       "I rehearsed that complaint in the car.",
@@ -585,16 +589,16 @@
     "worry": [
       "Nobody remembers which way the old route ran.",
       "That bag'll sound ridiculous when I explain it.",
-      "I'm forgetting the corners along with everything else."
+      "That bag was the last map we drew together."
     ],
     "need": [
-      "Could you ask about the old bags?",
+      "Could we check behind the counter?",
       "Give me some paper. I'll draw the route.",
       "I'd like somebody to remember that first route."
     ],
     "truth": [
       "I drew our old diner in the corner.",
-      "My partner could never tell left from right.",
+      "My partner marked every decent coffee stop.",
       "I still know the route by heart."
     ],
     "reset": [
@@ -615,8 +619,8 @@
       "I'd like to leave the seal alone."
     ],
     "truth": [
-      "I drew dinosaurs like that in third grade.",
-      "I used to put shoes on mine too.",
+      "I used to draw those for my dad.",
+      "The kid even got the laces right.",
       "That kid used every shade of green."
     ],
     "reset": [

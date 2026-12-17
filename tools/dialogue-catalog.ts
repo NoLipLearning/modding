@@ -6,6 +6,7 @@ import { continuations, fullTopics } from '../packages/sim/src/dialogue/checkin'
 import {
   bodies,
   canLead,
+  fitsReply,
   inquiries,
   questions,
   repair,
@@ -33,7 +34,8 @@ export function* additions() {
         yield { ...row, style: 'plain', text };
         for (const style of TRAITS)
           if (canLead(topic, style)) {
-            for (const opener of styles[action][style]) yield { ...row, style, text: opener + ' ' + text };
+            for (const opener of styles[action][style])
+              if (fitsReply(opener, text)) yield { ...row, style, text: opener + ' ' + text };
           }
       }
     }

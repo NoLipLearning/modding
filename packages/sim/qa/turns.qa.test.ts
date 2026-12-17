@@ -162,3 +162,18 @@ test('interrupting an unrelated speaker never cuts their line or holds the next 
   expect(w.floor.waiting).toHaveLength(0);
   expect(w.events.some((e) => e.type === 'cutOff')).toBe(false);
 });
+
+test('quick follow-ups avoid long preambles, repeated starts and stacked questions', () => {
+  const w = scene();
+  w.floor.exchange = { step: 'follow', reply: 'ok' };
+  const failures: string[] = [];
+  for (const label of Object.keys(bodies))
+    for (const action of inquiries)
+      for (let seed = 1; seed <= 100; seed++) {
+        w.seed = seed;
+        const reply = personalAnswer(w, label, action);
+        if (reply.split(/\s+/).length > 11 || /^(\S+ \S+) .*?[.?!] \1 /i.test(reply) || /\?.*\?/.test(reply))
+          failures.push(reply);
+      }
+  expect(failures.slice(0, 3)).toEqual([]);
+});
