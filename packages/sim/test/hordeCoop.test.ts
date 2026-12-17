@@ -46,6 +46,41 @@ describe('co-op horde', () => {
     expect(isFinished(w)).toBe(true);
   }, 60_000);
 
+  test('each officer is credited with the rioters they put down', () => {
+    const w = hordeWorld(6);
+    addOfficer(w, 'Unit 2');
+    const [a, b] = w.officers;
+    b!.pos = { x: a!.pos.x + 5, y: 0, z: a!.pos.z };
+    // Both shoot at the rioter nearest them, at different moments.
+    const aimAt = (k: number) => {
+      const o = w.officers[k]!;
+      const input = { ...emptyInput(w, k), weapon: 1 as const, aim: true };
+      const up = w.civilians.filter((c) => c.fighter && c.state !== 'down' && c.state !== 'gone');
+      const near = up.sort(
+        (p, q) =>
+          Math.hypot(p.pos.x - o.pos.x, p.pos.z - o.pos.z) - Math.hypot(q.pos.x - o.pos.x, q.pos.z - o.pos.z),
+      )[0];
+      if (!near) return input;
+      const dx = near.pos.x - o.pos.x;
+      const dz = near.pos.z - o.pos.z;
+      return Object.assign(input, {
+        yaw: Math.atan2(-dx, -dz),
+        pitch: Math.atan2(0.82 - 1.38, Math.hypot(dx, dz)),
+        fire: (w.tick + k * 3) % 6 === 0,
+        reload: o.ammo === 0,
+      });
+    };
+    for (let i = 0; i < 30 * 40; i++) {
+      a!.hp = 1e9;
+      b!.hp = 1e9;
+      stepAll(w, [aimAt(0), aimAt(1)]);
+    }
+    const by = w.horde!.downedBy!;
+    expect(by[0]).toBeGreaterThan(0);
+    expect(by[1]).toBeGreaterThan(0);
+    expect(by[0]! + by[1]!).toBeLessThanOrEqual(w.horde!.downed);
+  }, 60_000);
+
   test('same seed, same inputs: two co-op horde runs stay in sync', () => {
     const run = () => {
       const w = hordeWorld(9);
