@@ -39,6 +39,20 @@ describe('bug and crash reports', () => {
     });
   });
 
+  test("a friend's after-shift form becomes a feedback issue with the answers in its title", () => {
+    const r = parseReport(
+      JSON.stringify({
+        kind: 'feedback',
+        text: 'Laughed at: the guy in the trunk\nStuck: finding the radio',
+        context: { name: 'Sam', shift: 2, laugh: 'out loud', tomorrow: 'yes', fun: 8 },
+      }),
+    )!;
+    const i = issueFor(r);
+    expect(i.labels).toEqual(['friend-feedback']);
+    expect(i.title).toBe('[feedback] Sam, shift 2: laughed out loud, tomorrow yes, fun 8/10');
+    expect(i.body).toContain('finding the radio');
+  });
+
   test('the same crash anywhere has the same signature; a different one does not', () => {
     expect(crashSignature(crash('a is undefined', 10))).toBe(crashSignature(crash('a is undefined', 99)));
     expect(crashSignature(crash('a is undefined'))).not.toBe(crashSignature(crash('b is null')));

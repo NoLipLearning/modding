@@ -83,6 +83,11 @@ describe('horde', () => {
       done: boolean;
     }[] = [];
     const fled: boolean[] = [];
+    // A circler's chosen angle round the officer must be fixed once he sets off (no doubling back
+    // when the officer turns), and he must have chosen one while circling.
+    const flankAt = new Map<Fighter, number>();
+    const circling = new Set<Fighter>();
+    const wobbled: string[] = [];
     let ev = 0;
     for (let i = 0; i < 30 * 75; i++) {
       const o = w.officer;
@@ -109,6 +114,14 @@ describe('horde', () => {
       for (const c of w.civilians) {
         const f = c.fighter;
         if (!f) continue;
+        if (f.role === 'circler' && c.state !== 'down' && c.state !== 'gone') {
+          if (!f.flanked && w.t - (f.bornAt ?? w.t) > 0.1) circling.add(f);
+          if (f.flankA !== undefined) {
+            const was = flankAt.get(f);
+            if (was === undefined) flankAt.set(f, f.flankA);
+            else if (was !== f.flankA) wobbled.push(c.id);
+          }
+        }
         let r = seen.get(f);
         if (!r) {
           r = { role: f.role ?? 'attacker', wave: w.horde!.wave, maxOff: 0, attacked: false, id: c.id };
@@ -149,6 +162,9 @@ describe('horde', () => {
     const attackers = [...seen.values()].filter((r) => r.role === 'circler' && r.attacked);
     expect(attackers.length).toBeGreaterThan(0);
     for (const r of attackers) expect(r.maxOff, r.id).toBeGreaterThan((60 * Math.PI) / 180);
+    expect(circling.size).toBeGreaterThan(0);
+    for (const f of circling) expect(flankAt.has(f), 'a circler picked his angle').toBe(true);
+    expect(wobbled, 'circlers kept their angle').toEqual([]);
     // Runners did panic when a rioter next to them went down, and ran away from the officer.
     expect(fled.length).toBeGreaterThan(0);
     expect(fled.every(Boolean)).toBe(true);

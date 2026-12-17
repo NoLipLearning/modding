@@ -2,11 +2,14 @@ import type { VoiceAction } from '../voiceCommands';
 import { speechCtor } from '../voiceCommands';
 import { createCapture, rms, type Clip } from './capture';
 import { interpret } from './intent';
+import { createOfflineListener, type Listener } from './offline';
 
 /** Mic mode: hold the mic key, say it, let go. See docs/mic-mode.md. */
 
 /** A recognised phrase must arrive within this long after you let go, or the suspect says "...what?". */
 const DEADLINE_MS = 900;
+/** The offline listener thinks on this computer; a slow laptop's first phrase can take a moment. */
+const OFFLINE_DEADLINE_MS = 2500;
 /** The pick-a-line menu plays its highlighted line by itself after this long. */
 const MENU_S = 4;
 /** A press shorter than this is a tap (it confirms the menu) rather than a talk. */
@@ -16,6 +19,10 @@ const REPORTS = 'ci.micReports';
 export type MicHud = {
   /** Why mic mode can't work right now, if so. */
   problem?: 'denied' | 'none' | 'unsupported';
+  /** The offline listener is still downloading (0..100); talking waits for it. */
+  loading?: number;
+  /** The offline listener is turning what you said into words. */
+  thinking: boolean;
   holding: boolean;
   /** 0..1 loudness for the level meter. */
   level: number;
@@ -44,11 +51,26 @@ export type MicDeps = {
   act: (a: VoiceAction, clip: Clip | null, heard: string) => void;
   /** True while the game is paused or the officer is down. */
   blocked: () => boolean;
+  /** Which listener the player chose (Settings). Default: offline, on this computer. */
+  listener?: () => 'offline' | 'browser';
+  /** Tests: a stand-in for the offline listener. */
+  offline?: Listener;
 };
 
 export function createMic(d: MicDeps) {
   const cap = createCapture();
   const Ctor = speechCtor();
+  const offline = d.offline ?? createOfflineListener();
+  /** How this talk will be heard: on this computer, by the browser, wait for the download, or not at all. */
+  const route = (): 'offline' | 'browser' | 'wait' | 'none' => {
+    const want = d.listener?.() ?? 'offline';
+    if (want === 'offline' && offline.state === 'ready') return 'offline';
+    if (Ctor) return 'browser';
+    if (want === 'offline' && offline.state !== 'failed') return 'wait';
+    return 'none';
+  };
+  let using: 'offline' | 'browser' | 'wait' = 'browser';
+  let thinking = false;
   let down = 0;
   let rec: { stop(): void; abort?(): void } | null = null;
   let text = '';
@@ -131,7 +153,11 @@ export function createMic(d: MicDeps) {
     void cap.open().then((ok) => {
       if (!ok || !down) return;
       cap.begin();
-      listen();
+      const r = route();
+      using = r === 'offline' || r === 'wait' ? r : 'browser';
+      text = '';
+      alts = [];
+      if (r === 'browser') listen();
     });
   }
 
@@ -147,7 +173,27 @@ export function createMic(d: MicDeps) {
       return;
     }
     const clip = cap.end();
-    if (clip && rms(clip.samples) < 0.01) quiet = t + 2.5;
+    // Still downloading the listener and no browser one to borrow: the HUD says so, nothing is judged.
+    if (using === 'wait') return;
+    const tooQuiet = !!clip && rms(clip.samples) < 0.01;
+    if (tooQuiet) quiet = t + 2.5;
+    if (using === 'offline' && route() === 'offline') {
+      // Silence makes small models invent words, so a near-silent or tiny clip is never sent.
+      if (!clip || tooQuiet || clip.seconds < 0.25) return resolve(clip);
+      thinking = true;
+      let settled = false;
+      const done = (heard: string | null) => {
+        if (settled) return;
+        settled = true;
+        thinking = false;
+        text = heard ?? '';
+        alts = text ? [text] : [];
+        resolve(clip);
+      };
+      setTimeout(() => done(null), OFFLINE_DEADLINE_MS);
+      void offline.hear(clip).then(done);
+      return;
+    }
     let done = false;
     const go = () => {
       if (done) return;
@@ -210,6 +256,7 @@ export function createMic(d: MicDeps) {
     update(dt: number): void {
       t += dt;
       cap.decay(dt);
+      if (d.enabled() && (d.listener?.() ?? 'offline') === 'offline') offline.warm();
       if (menu) {
         menu.left -= dt;
         if (menu.left <= 0 || d.blocked()) confirm();
@@ -235,13 +282,26 @@ export function createMic(d: MicDeps) {
       return cap.level;
     },
     get supported() {
-      return Ctor !== null;
+      return route() !== 'none';
+    },
+    /** Which listener a talk would use right now (for tests and the dev menu). */
+    get route() {
+      return route();
     },
     hud(): MicHud {
+      const r = route();
       const problem: MicHud['problem'] =
-        cap.state === 'denied' ? 'denied' : cap.state === 'none' ? 'none' : !Ctor ? 'unsupported' : undefined;
+        cap.state === 'denied'
+          ? 'denied'
+          : cap.state === 'none'
+            ? 'none'
+            : r === 'none'
+              ? 'unsupported'
+              : undefined;
       return {
         ...(problem ? { problem } : {}),
+        ...(r === 'wait' ? { loading: offline.progress } : {}),
+        thinking,
         holding: cap.holding,
         level: cap.level,
         text,

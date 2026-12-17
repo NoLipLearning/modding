@@ -14,7 +14,8 @@ export const REPORTS_PER_WINDOW = 6;
 export const REPORT_WINDOW_MS = 10 * 60 * 1000;
 
 export type Report = {
-  kind: 'bug' | 'crash';
+  /** feedback = a friend's after-shift form (public/friends.html). */
+  kind: 'bug' | 'crash' | 'feedback';
   /** What the player typed (bug), or the error message (crash). */
   text: string;
   /** The error's stack (crash only). */
@@ -45,7 +46,7 @@ export function parseReport(raw: string): Report | null {
   }
   if (!v || typeof v !== 'object') return null;
   const o = v as Record<string, unknown>;
-  if (o.kind !== 'bug' && o.kind !== 'crash') return null;
+  if (o.kind !== 'bug' && o.kind !== 'crash' && o.kind !== 'feedback') return null;
   const text = typeof o.text === 'string' ? o.text.trim().slice(0, 4000) : '';
   if (!text) return null;
   const r: Report = { kind: o.kind, text };
@@ -81,6 +82,15 @@ export function issueFor(r: Report): { title: string; body: string; labels: stri
       title: `[crash ${sig}] ${oneLine(r.text, 90)}`,
       body: `A player's game hit an error.\n\n\`\`\`\n${fence(r.text)}\n${fence(r.stack ?? '(no stack)')}\n\`\`\`\n\n### Where\n\n${context}\n`,
       labels: ['crash'],
+    };
+  }
+  if (r.kind === 'feedback') {
+    const pick = (k: string) =>
+      typeof ctx[k] === 'string' || typeof ctx[k] === 'number' ? String(ctx[k]) : '?';
+    return {
+      title: `[feedback] ${oneLine(pick('name'), 24)}, shift ${pick('shift')}: laughed ${pick('laugh')}, tomorrow ${pick('tomorrow')}, fun ${pick('fun')}/10`,
+      body: `A friend filled in the after-shift form.\n\n\`\`\`text\n${fence(r.text)}\n\`\`\`\n\n### Answers\n\n${context}\n`,
+      labels: ['friend-feedback'],
     };
   }
   return {
@@ -163,7 +173,7 @@ export function githubApi(token: string, repo: string, fetcher: typeof fetch = f
     },
     async openReports() {
       const out: { number: number; title: string; url: string }[] = [];
-      for (const label of ['bug-report', 'crash']) {
+      for (const label of ['bug-report', 'crash', 'friend-feedback']) {
         const res = await fetcher(`${base}/issues?state=open&labels=${label}&per_page=30`, {
           headers: {
             accept: 'application/vnd.github+json',

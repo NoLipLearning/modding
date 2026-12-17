@@ -33,6 +33,8 @@ export type Settings = {
   voiceCommands: boolean;
   /** Mic mode: hold the mic key and say the order (off by default; Q and the wheel always work). */
   micMode: boolean;
+  /** Who turns mic-mode speech into words: a small model on this computer (private, every browser) or the browser's speech service (Chrome/Edge, sends audio to it). */
+  micListener: 'offline' | 'browser';
   bodies: Bodies;
   /** Your name on co-op calls (empty until you type one). */
   name: string;
@@ -86,6 +88,7 @@ export const DEFAULT_SETTINGS: Settings = {
   waypoints: true,
   voiceCommands: false,
   micMode: false,
+  micListener: 'offline',
   shareNumbers: true,
   bodies: 'models',
   name: '',
@@ -147,6 +150,7 @@ export function loadSettings(): Settings {
       waypoints: raw.waypoints !== false,
       voiceCommands: raw.voiceCommands === true,
       micMode: raw.micMode === true,
+      micListener: raw.micListener === 'browser' ? 'browser' : 'offline',
       shareNumbers: raw.shareNumbers !== false,
       bodies: raw.bodies === 'boxes' ? 'boxes' : 'models',
       name: typeof raw.name === 'string' ? raw.name.slice(0, 16) : '',

@@ -6,6 +6,8 @@ import { speechCtor } from '../voiceCommands';
  * The mic test in settings. It asks for the microphone only after the player clicks (and says why),
  * shows a level meter, and explains what went wrong in plain words if it can't hear anything.
  */
+const listenerSel = () => document.getElementById('micListenerSel') as HTMLSelectElement | null;
+
 export function bindMicTest(): void {
   const btn = document.getElementById('micTestBtn');
   const bar = document.getElementById('micTestBar');
@@ -36,9 +38,9 @@ export function bindMicTest(): void {
       msg.textContent =
         loudest < 0.04
           ? "Too quiet: I couldn't hear you. Move closer, check the right mic is chosen, or turn it up."
-          : speechCtor()
+          : listenerSel()?.value !== 'browser' || speechCtor()
             ? 'Heard you. Mic mode is ready.'
-            : 'Heard you, but this browser cannot turn speech into words. Use Chrome or Edge, or keep using T.';
+            : "Heard you, but this browser has no speech service. Pick 'this computer' as the listener, or keep using T.";
     }
   };
   btn.addEventListener('click', async () => {

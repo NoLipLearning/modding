@@ -195,6 +195,9 @@ export function createGore(
   const splats: THREE.Mesh[] = [];
   let splatHead = 0;
   const pools: Pool[] = [];
+  /** Most blood pools on the ground at once. */
+  const MAXPOOLS = 48;
+  let poolLayer = 0;
   const trail = createBloodTrail(scene, blobs[0]!, blood, amount);
   /** Where the bodies were wounded (the exit side), to start a pool under the lowest one. */
   const woundSpots: WoundSpot[] = [];
@@ -381,8 +384,11 @@ export function createGore(
   let pendingPool = 0;
   let pendingBleed = 1;
   const pool = (x: number, z: number, max: number, bleed = 1) => {
-    if (amount() > 0)
-      pools.push(startPool(scene, circle, blood, woundSpots, pools.length, x, z, max, bleed, amount()));
+    if (amount() <= 0) return;
+    // A long horde round leaves hundreds of bodies: keep the newest pools only (one draw call each),
+    // and cycle the stacking layers so a late pool doesn't float above the ground.
+    if (pools.length >= MAXPOOLS) scene.remove(pools.shift()!.m);
+    pools.push(startPool(scene, circle, blood, woundSpots, poolLayer++ % MAXPOOLS, x, z, max, bleed, amount()));
   };
   /**
    * A bullet hole on a body, stuck to the limb it hit: a dark core in a bruised rim, like a dent in

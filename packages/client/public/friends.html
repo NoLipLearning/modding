@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Paid Leave PD: new hire packet</title>
+    <style>
+      :root {
+        --bg: #101214;
+        --card: #1a1d21;
+        --line: #2b3036;
+        --ink: #e9ecef;
+        --dim: #9aa3ab;
+        --gold: #ffd34d;
+        --green: #7ee08a;
+        --red: #ff6a5a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 28px 18px 60px;
+      }
+      h1,
+      h2 {
+        font-family: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        margin: 0;
+      }
+      h1 {
+        font-size: 40px;
+        line-height: 1.05;
+      }
+      h2 {
+        font-size: 22px;
+        margin: 34px 0 10px;
+        color: var(--gold);
+      }
+      .stamp {
+        display: inline-block;
+        border: 2px solid var(--red);
+        color: var(--red);
+        font-weight: 800;
+        padding: 2px 8px;
+        transform: rotate(-3deg);
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        margin-bottom: 10px;
+      }
+      .sub {
+        color: var(--dim);
+        margin: 8px 0 18px;
+      }
+      .go {
+        display: inline-block;
+        background: var(--gold);
+        color: #111;
+        font-weight: 800;
+        text-decoration: none;
+        padding: 12px 20px;
+        border-radius: 6px;
+        font-size: 18px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 14px 16px;
+      }
+      ul {
+        margin: 6px 0;
+        padding-left: 20px;
+      }
+      li {
+        margin: 4px 0;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      td {
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      td:first-child {
+        width: 34%;
+        white-space: nowrap;
+      }
+      kbd {
+        display: inline-block;
+        min-width: 22px;
+        text-align: center;
+        background: #2a2f35;
+        border: 1px solid #3a4048;
+        border-bottom-width: 3px;
+        border-radius: 4px;
+        padding: 0 6px;
+        font: 600 13px/20px ui-monospace, monospace;
+      }
+      .fine {
+        color: var(--dim);
+        font-size: 13px;
+      }
+      form .q {
+        margin: 16px 0 6px;
+        font-weight: 600;
+      }
+      .pick {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .pick label {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px 12px;
+        cursor: pointer;
+        user-select: none;
+      }
+      .pick input {
+        display: none;
+      }
+      .pick input:checked + span {
+        color: var(--gold);
+        font-weight: 700;
+      }
+      .pick label:has(input:checked) {
+        border-color: var(--gold);
+      }
+      input[type='text'],
+      textarea,
+      select {
+        width: 100%;
+        background: #0c0e10;
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 8px 10px;
+        font: inherit;
+      }
+      textarea {
+        min-height: 64px;
+        resize: vertical;
+      }
+      button {
+        margin-top: 18px;
+        background: var(--green);
+        color: #111;
+        border: 0;
+        border-radius: 6px;
+        padding: 12px 22px;
+        font-weight: 800;
+        font-size: 16px;
+        cursor: pointer;
+      }
+      #msg {
+        margin-top: 12px;
+        font-weight: 600;
+      }
+      .row2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="stamp">NOW HIRING (AGAIN)</div>
+      <h1>Paid Leave PD<br />New hire packet</h1>
+      <p class="sub">
+        Congratulations on your appointment. Your predecessor is on paid leave. So was theirs. Please read this
+        page in full, or at least the bold parts, which is more than Internal Affairs does.
+      </p>
+      <a class="go" href="./">Start your shift →</a>
+      <p class="fine">Send other friends this page: <b id="here">critical-incident.onrender.com/friends.html</b>. The server naps
+        when nobody is playing, so the first load can take about a minute. That is not a bug, that is overtime.</p>
+
+      <h2>What you're doing</h2>
+      <div class="card">
+        <ul>
+          <li>You're a cop, seen through your own bodycam. Calls come in over the radio: traffic stops, noise
+            complaints, a man who is "just holding" a lawnmower.</li>
+          <li><b>Talk first.</b> Most calls end fine if you ask questions and give clear orders. Some don't. That's
+            the job.</li>
+          <li>After each call you watch the <b>critical incident video</b>: your call, edited by the department
+            to make it look as good as legally possible.</li>
+          <li>Three or so calls make a shift. Play with a friend in co-op from the Co-op screen.</li>
+          <li><b>Nothing carries over.</b> Every shift is a fresh start, so try the dumb thing.</li>
+        </ul>
+      </div>
+
+      <h2>Controls (keyboard + mouse)</h2>
+      <div class="card">
+        <table>
+          <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · <kbd>Shift</kbd></td><td>Walk · sprint</td></tr>
+          <tr><td><kbd>T</kbd> tap / hold</td><td><b>Talk</b> to the person you're looking at / open the talk wheel</td></tr>
+          <tr><td><kbd>F</kbd></td><td>Use: doors, cuffs, first aid, get in the car</td></tr>
+          <tr><td><kbd>Y</kbd></td><td>Answer dispatch (accept the call)</td></tr>
+          <tr><td><kbd>B</kbd> hold</td><td>Gear wheel: pistol, taser, pepper spray, long gun</td></tr>
+          <tr><td>Left click · right click</td><td>Fire / use gear · aim</td></tr>
+          <tr><td><kbd>R</kbd> · <kbd>X</kbd> hold</td><td>Reload · bandage yourself</td></tr>
+          <tr><td><kbd>C</kbd> · <kbd>Q</kbd>/<kbd>E</kbd></td><td>Crouch · lean</td></tr>
+          <tr><td><kbd>L</kbd> · <kbd>L</kbd> hold · <kbd>O</kbd></td><td>Flashlight · siren · horn</td></tr>
+          <tr><td><kbd>Z</kbd></td><td>Code 4: scene's clear, end the call</td></tr>
+          <tr><td><kbd>J</kbd></td><td>Notebook (what you've learned on this call)</td></tr>
+          <tr><td><kbd>N</kbd> hold</td><td>Mic mode: say the order out loud (turn it on in Settings)</td></tr>
+          <tr><td><kbd>Esc</kbd> · <kbd>Tab</kbd></td><td>Pause · help</td></tr>
+        </table>
+        <p class="fine">Every key can be changed in Settings. Chrome or Edge on a computer works best. No phones, no
+          controllers, no excuses.</p>
+      </div>
+
+      <h2>Tips from the union rep</h2>
+      <div class="card">
+        <ul>
+          <li>Stuck? Follow the marker, press <kbd>Tab</kbd>, or ask the person in front of you something.</li>
+          <li>Hands up, license, step out of the car: the boring orders keep you alive.</li>
+          <li>Something broke? Press the bug button in the pause menu. It goes straight to the developer.</li>
+        </ul>
+      </div>
+
+      <h2>After each shift: 1 minute report</h2>
+      <form id="f" class="card">
+        <div class="row2">
+          <div>
+            <div class="q">Your first name (optional)</div>
+            <input type="text" name="name" maxlength="24" autocomplete="given-name" />
+          </div>
+          <div>
+            <div class="q">Which shift was this for you?</div>
+            <select name="shift">
+              <option value="1">1st</option>
+              <option value="2">2nd</option>
+              <option value="3">3rd</option>
+              <option value="4+">4th or more</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="q">Did it make you laugh?</div>
+        <div class="pick" data-name="laugh">
+          <label><input type="radio" name="laugh" value="no" /><span>No</span></label>
+          <label><input type="radio" name="laugh" value="a bit" /><span>A bit</span></label>
+          <label><input type="radio" name="laugh" value="out loud" /><span>Out loud</span></label>
+        </div>
+        <div class="q">What got you? (the funniest moment)</div>
+        <textarea name="funny" maxlength="600"></textarea>
+
+        <div class="q">Did you get stuck or not know what to do?</div>
+        <div class="pick">
+          <label><input type="radio" name="stuck" value="never" /><span>Never</span></label>
+          <label><input type="radio" name="stuck" value="once" /><span>Once</span></label>
+          <label><input type="radio" name="stuck" value="a lot" /><span>A lot</span></label>
+        </div>
+        <div class="q">Where? What were you trying to do?</div>
+        <textarea name="where" maxlength="600"></textarea>
+
+        <div class="q">Would you play again tomorrow?</div>
+        <div class="pick">
+          <label><input type="radio" name="tomorrow" value="yes" /><span>Yes</span></label>
+          <label><input type="radio" name="tomorrow" value="maybe" /><span>Maybe</span></label>
+          <label><input type="radio" name="tomorrow" value="no" /><span>No</span></label>
+        </div>
+
+        <div class="q">How fun was it, 1 to 10?</div>
+        <div class="pick" id="fun"></div>
+
+        <div class="q">Anything broken, confusing or annoying?</div>
+        <textarea name="broken" maxlength="600"></textarea>
+
+        <button type="submit">File report</button>
+        <div id="msg"></div>
+        <p class="fine">Goes to the developer only. No email, no tracking, no union dues.</p>
+      </form>
+    </main>
+    <script>
+      const fun = document.getElementById('fun');
+      for (let i = 1; i <= 10; i++)
+        fun.insertAdjacentHTML(
+          'beforeend',
+          `<label><input type="radio" name="fun" value="${i}" /><span>${i}</span></label>`,
+        );
+      if (location.host) document.getElementById('here').textContent = `${location.host}/friends.html`;
+
+      const f = document.getElementById('f');
+      const msg = document.getElementById('msg');
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const v = Object.fromEntries(new FormData(f));
+        if (!v.laugh && !v.tomorrow && !v.fun && !v.funny && !v.where && !v.broken) {
+          msg.style.color = 'var(--gold)';
+          msg.textContent = 'The report is blank. Even Internal Affairs writes something.';
+          return;
+        }
+        const text = [
+          `Funniest moment: ${v.funny || '-'}`,
+          `Stuck (${v.stuck || '?'}): ${v.where || '-'}`,
+          `Broken/annoying: ${v.broken || '-'}`,
+        ].join('\n');
+        const context = {
+          name: v.name || 'anon',
+          shift: v.shift,
+          laugh: v.laugh || '?',
+          stuck: v.stuck || '?',
+          tomorrow: v.tomorrow || '?',
+          fun: v.fun || '?',
+          browser: navigator.userAgent.slice(0, 120),
+        };
+        const btn = f.querySelector('button');
+        btn.disabled = true;
+        msg.style.color = 'var(--dim)';
+        msg.textContent = 'Filing...';
+        try {
+          const res = await fetch('./report', {
+            method: 'POST',
+            headers: { 'content-type': 'text/plain' },
+            body: JSON.stringify({ kind: 'feedback', text, context }),
+          });
+          if (!res.ok) throw new Error(String(res.status));
+          msg.style.color = 'var(--green)';
+          msg.textContent = 'Filed. Thank you, officer. Your shift has been reviewed and you have been placed on paid leave.';
+          f.reset();
+        } catch {
+          const all = `${text}\n${JSON.stringify(context)}`;
+          try {
+            await navigator.clipboard.writeText(all);
+            msg.style.color = 'var(--gold)';
+            msg.textContent = "Couldn't reach the station. Your answers are copied: paste them to whoever sent you this.";
+          } catch {
+            msg.style.color = 'var(--red)';
+            msg.textContent = "Couldn't reach the station. Screenshot this page and send it over.";
+          }
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -10,7 +10,7 @@ import {
   type Shift,
   type Vehicle,
 } from '../src/index';
-import { RAGE_GAP, rollRage } from '../src/traffic';
+import { HONK_GAP, RAGE_GAP, rollRage } from '../src/traffic';
 import { createRng } from '../src/rng';
 import { CATALOG } from '../test/content';
 
@@ -131,6 +131,52 @@ describe('smarter traffic', () => {
     expect(car.speed).toBeLessThan(0.5);
     expect(honks()).toBeGreaterThan(0);
     expect(w.events.some((e) => e.type === 'carHonk' && e.id === car.id)).toBe(true);
+  });
+
+  test('a parked police car with its lights on does not make passing cars slow down', () => {
+    // The same stretch of road twice: the police car sits 12 m behind with lights and siren on, or has them off.
+    const lowest = (lit: boolean): number => {
+      const { s, car } = cruising(1);
+      const w = s.patrol;
+      const unit = w.cars.find((c) => !c.ai)!;
+      unit.lights = lit;
+      unit.siren = lit;
+      let low = car.speed;
+      for (let i = 0; i < 30 * 3; i++) {
+        unit.pos = carPoint(car, { x: 0, z: -12 });
+        unit.yaw = car.yaw;
+        unit.speed = 0;
+        w.noPullover = true;
+        step(s);
+        low = Math.min(low, car.speed);
+      }
+      return low;
+    };
+    expect(lowest(true)).toBeGreaterThan(lowest(false) - 0.3);
+  });
+
+  test('horns are spaced out across the whole map, so a jam is not a chorus', () => {
+    const { s, car } = cruising(2);
+    const w = s.patrol;
+    for (const [n, x] of [-2.8, 0, 2.8].entries())
+      w.cars.push(newCar(`block${n}`, carPoint(car, { x, z: 26 }), car.yaw, false));
+    // Someone else leans on a horn every tick: this car must hold its tongue.
+    for (let i = 0; i < 30 * 15; i++) {
+      w.traffic = { rng: w.traffic?.rng ?? 1, ...w.traffic, lastHonk: w.t };
+      step(s);
+    }
+    expect(car.speed).toBeLessThan(0.5);
+    expect(w.events.filter((e) => e.type === 'carHonk' && e.id === car.id).length).toBe(0);
+    // Quiet again: it speaks up, and no two honks anywhere are closer than the gap.
+    for (let i = 0; i < 30 * 20; i++) step(s);
+    // (A driver in a rage leans on it every 0.7 s for a few seconds: that is a different thing.)
+    const rages = w.events.filter((e) => e.type === 'roadRage').map((e) => e.t);
+    const honks = w.events.filter(
+      (e) => e.type === 'carHonk' && !rages.some((r) => e.t >= r && e.t <= r + 4.5),
+    );
+    expect(w.events.some((e) => e.type === 'carHonk')).toBe(true);
+    for (let i = 1; i < honks.length; i++)
+      expect(honks[i]!.t - honks[i - 1]!.t).toBeGreaterThanOrEqual(HONK_GAP - 1e-6);
   });
 
   test('road rage is rare, at most one outburst per 5 minutes, and uses its own dice', () => {

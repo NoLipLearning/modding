@@ -16,8 +16,16 @@ Built so far (plan: steps 1-4 of the Dec 12 build plan):
 - Settings: Test microphone (asks only after a click, level meter, plain-words problems), no-mic and
   blocked-mic messages in the HUD.
 
-Not built yet (later steps): offline listener (today it uses the browser's speech service, Chrome/Edge
-only, audio goes to Google), MP4 export with the voice and the Safari check, co-op sharing, 18 intents
+- Offline listener (Dec 17): `mic/offline.ts` + `mic/listenWorker.ts` run Moonshine Tiny (MIT, English,
+  q8, about 28 MB) with transformers.js 4.3.2 in a worker. Both load from CDNs (jsdelivr, Hugging Face) on
+  first use only, then from the browser cache; NOT an npm dependency on purpose (the npm package drags in
+  a 550 MB native runtime for every install and Render build). Default listener; Settings > "Who listens"
+  can pick the browser's speech service instead. Clips under 0.25 s or near-silent are never sent (small
+  models invent words on silence). While it downloads, the HUD shows a percentage and borrows the browser
+  service if there is one. If it fails to load, it falls back to the browser service; if neither exists the
+  HUD says so. Measured in headless Chromium (cloud, wasm): ready 4 s, 4 s of speech heard in 0.3-0.4 s.
+
+Not built yet (later steps): MP4 export with the voice and the Safari check, co-op sharing, 18 intents
 and the per-archetype reply packs, the half-day spike numbers (needs real mics and people).
 
 ## Dialogue round (Dec 13)
