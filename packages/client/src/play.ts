@@ -173,6 +173,7 @@ export function createPlay(d: PlayDeps) {
     enabled: () => d.settings.micMode && !net && !!world && world.officer.alive,
     key: () => keyMap.mic,
     blocked: () => input.paused || !world || !world.officer.alive,
+    listener: () => d.settings.micListener,
     allowed: (a) => (a === 'answer' ? true : !!world && micLineEnabled(world, a)),
     label: (a) => (a === 'answer' ? 'Copy that' : world ? lineLabel(world, a) : a),
     act: (a, clip, text) => {

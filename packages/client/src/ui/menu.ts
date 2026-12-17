@@ -495,6 +495,14 @@ export function bindMenu(
   bindOnOff('waypoints', 'waypoints');
   bindOnOff('voiceCommands', 'voiceCommands');
   bindOnOff('micMode', 'micMode');
+  const micSel = document.getElementById('micListenerSel') as HTMLSelectElement | null;
+  if (micSel) {
+    micSel.value = settings.micListener;
+    micSel.addEventListener('change', () => {
+      settings.micListener = micSel.value === 'browser' ? 'browser' : 'offline';
+      onChange();
+    });
+  }
   bindMicTest();
   bindOnOff('shareNumbers', 'shareNumbers');
   gore.forEach((r) => {
