@@ -1217,8 +1217,10 @@ export function createPlay(d: PlayDeps) {
         }
         const r = rig.update(own, input.paused ? 0 : dt, d.settings.camFx);
         const cam = d.views.camera;
-        if (cam.fov !== d.settings.fov) {
-          cam.fov = d.settings.fov;
+        // The sprint kick widens the view a touch (plan 16 Track M); the setting is the base.
+        const fov = d.settings.fov + Math.round(r.fovKick * 10) / 10;
+        if (cam.fov !== fov) {
+          cam.fov = fov;
           cam.updateProjectionMatrix();
         }
         cam.position.set(r.pos.x, r.pos.y, r.pos.z);
