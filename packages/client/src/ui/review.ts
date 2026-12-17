@@ -52,6 +52,7 @@ export function showReview(
   gain?: XpShown,
   caseNote?: CaseNote,
 ): void {
+  dropReplay();
   const root = document.getElementById('review')!;
   root.replaceChildren();
   const card = el('div', 'card');
@@ -355,6 +356,37 @@ function momentCards(h: ReviewHandlers): HTMLElement[] {
 }
 
 const mmss = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+let replayUrl: string | null = null;
+function dropReplay(): void {
+  document.getElementById('autoReplay')?.remove();
+  if (replayUrl) URL.revokeObjectURL(replayUrl);
+  replayUrl = null;
+}
+
+/**
+ * Polish: the best moment's clip (rendered quietly behind the review) loops, muted, right under the
+ * news card; click it for sound. Nothing happens if the review is gone or a clip is already showing.
+ */
+export function showAutoReplay(blob: Blob, label = 'Best moment'): void {
+  const root = document.getElementById('review');
+  const news = document.getElementById('newsCard');
+  if (!root || root.hidden || !news || document.getElementById('autoReplay')) return;
+  const box = el('div', 'autoReplay');
+  box.id = 'autoReplay';
+  replayUrl = URL.createObjectURL(blob);
+  const v = document.createElement('video');
+  v.src = replayUrl;
+  v.muted = true;
+  v.loop = true;
+  v.autoplay = true;
+  v.playsInline = true;
+  v.title = 'Click for sound';
+  v.addEventListener('click', () => (v.muted = !v.muted));
+  box.append(el('span', 'replayTag', `● REPLAY: ${label}`), v);
+  news.after(box);
+  void v.play().catch(() => undefined);
+}
 
 export function hideReview(): void {
   document.getElementById('review')!.hidden = true;

@@ -45,7 +45,14 @@ import { createWorldViews } from './views';
 import type { HumanView } from './render/humanView';
 import { bindMenu } from './ui/menu';
 import { bindPause } from './ui/pause';
-import { hideReview, revealReview, showReview, type BestNote, type CaseNote } from './ui/review';
+import {
+  hideReview,
+  revealReview,
+  showAutoReplay,
+  showReview,
+  type BestNote,
+  type CaseNote,
+} from './ui/review';
 import { copyText, createClipPanel } from './ui/clipUi';
 import { clipUnsupported } from './video/clipEncoder';
 import { clipFormat } from './video/clipFormat';
@@ -1039,7 +1046,11 @@ export function createApp(screen: HTMLCanvasElement) {
     done
       .then(
         (res) => {
-          if (prep === me) clipReady = { key, res };
+          if (prep === me) {
+            clipReady = { key, res };
+            // Polish: show the best moment looping under the news card while the player reads.
+            if (mode === 'review') showAutoReplay(res.blob);
+          }
         },
         () => undefined,
       )
