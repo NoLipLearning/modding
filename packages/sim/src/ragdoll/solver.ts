@@ -81,6 +81,127 @@ function solveConstraints(rd: Ragdoll, stiff: boolean, contact: Uint8Array): voi
     if (d < lo) solveDistance(pos, c.a, c.b, lo, w(c.a), w(c.b));
     else if (d > hi) solveDistance(pos, c.a, c.b, hi, w(c.a), w(c.b));
   }
+  if (!stiff) legHinges(rd, driven, w);
+}
+
+/**
+ * Hip limits in degrees from straight down along the body: how far a thigh may swing back, and
+ * forward while limp or while muscles drive it (getting up needs a deep bend).
+ */
+const HIP_BACK = (25 * Math.PI) / 180;
+const HIP_FORWARD = (110 * Math.PI) / 180;
+const HIP_FORWARD_DRIVEN = (130 * Math.PI) / 180;
+
+/** `C >= 0` for a value `C` that is linear in the particles: moves them by its gradients (PBD). */
+function solvePlane(
+  pos: Float64Array,
+  c: number,
+  grads: readonly (readonly [number, number, number, number])[],
+  w: (i: number) => number,
+): void {
+  if (c >= 0) return;
+  let sum = 0;
+  for (const [i, gx, gy, gz] of grads) sum += w(i) * (gx * gx + gy * gy + gz * gz);
+  if (sum < 1e-12) return;
+  const l = -c / sum;
+  for (const [i, gx, gy, gz] of grads) {
+    const k = l * w(i);
+    pos[i * 3]! += gx * k;
+    pos[i * 3 + 1]! += gy * k;
+    pos[i * 3 + 2]! += gz * k;
+  }
+}
+
+/**
+ * Knees are hinges and hips have a front and a back. The distance limits above cannot tell which
+ * way a joint bends, so a falling leg used to bend its knee backwards and swing the thigh up behind
+ * the back: the legs folded over themselves (Eric, Dec 18). Here a knee may only bend forward and a
+ * thigh stays between HIP_BACK behind the body and HIP_FORWARD in front of it.
+ */
+function legHinges(rd: Ragdoll, driven: boolean, w: (i: number) => number): void {
+  const pos = rd.pos;
+  const g = (i: number, k: number) => pos[i * 3 + k]!;
+  // Body axes: X across the hips (right to left), Y up the spine, F out of the belly.
+  let xx = g(P.hipL, 0) - g(P.hipR, 0),
+    xy = g(P.hipL, 1) - g(P.hipR, 1),
+    xz = g(P.hipL, 2) - g(P.hipR, 2);
+  let yx = g(P.neck, 0) - g(P.pelvis, 0),
+    yy = g(P.neck, 1) - g(P.pelvis, 1),
+    yz = g(P.neck, 2) - g(P.pelvis, 2);
+  const xl = Math.hypot(xx, xy, xz),
+    yl = Math.hypot(yx, yy, yz);
+  if (xl < 1e-6 || yl < 1e-6) return;
+  xx /= xl;
+  xy /= xl;
+  xz /= xl;
+  yx /= yl;
+  yy /= yl;
+  yz /= yl;
+  let fx = xy * yz - xz * yy,
+    fy = xz * yx - xx * yz,
+    fz = xx * yy - xy * yx;
+  const fl = Math.hypot(fx, fy, fz);
+  if (fl < 1e-6) return;
+  fx /= fl;
+  fy /= fl;
+  fz /= fl;
+  const forward = driven ? HIP_FORWARD_DRIVEN : HIP_FORWARD;
+  // Plane normals through the hip: the thigh must have a non-negative part along each.
+  // Back limit: n = F cos(b) - Y sin(b). Front limit: n = -(F cos(f) + Y sin(f)).
+  const cb = Math.cos(HIP_BACK),
+    sb = Math.sin(HIP_BACK),
+    cf = Math.cos(forward),
+    sf = Math.sin(forward);
+  const nb = [fx * cb - yx * sb, fy * cb - yy * sb, fz * cb - yz * sb] as const;
+  const nf = [-(fx * cf + yx * sf), -(fy * cf + yy * sf), -(fz * cf + yz * sf)] as const;
+  for (const [hip, knee, foot] of [
+    [P.hipL, P.kneeL, P.footL],
+    [P.hipR, P.kneeR, P.footR],
+  ] as const) {
+    for (const n of [nb, nf]) {
+      const c =
+        (g(knee, 0) - g(hip, 0)) * n[0] + (g(knee, 1) - g(hip, 1)) * n[1] + (g(knee, 2) - g(hip, 2)) * n[2];
+      solvePlane(
+        pos,
+        c,
+        [
+          [knee, n[0], n[1], n[2]],
+          [hip, -n[0], -n[1], -n[2]],
+        ],
+        w,
+      );
+    }
+    // Knee hinge: the knee sits on the front side of the hip-foot line. The side is d x X, with d
+    // the hip-to-foot direction; the knee's offset from that line must not point the other way.
+    const dx = g(foot, 0) - g(hip, 0),
+      dy = g(foot, 1) - g(hip, 1),
+      dz = g(foot, 2) - g(hip, 2);
+    const dl = Math.hypot(dx, dy, dz);
+    if (dl < 1e-6) continue;
+    let sx = dy * xz - dz * xy,
+      sy = dz * xx - dx * xz,
+      sz = dx * xy - dy * xx;
+    const sl = Math.hypot(sx, sy, sz);
+    if (sl < 1e-6) continue;
+    sx /= sl;
+    sy /= sl;
+    sz /= sl;
+    const kx = g(knee, 0) - g(hip, 0),
+      ky = g(knee, 1) - g(hip, 1),
+      kz = g(knee, 2) - g(hip, 2);
+    const t = Math.min(1, Math.max(0, (kx * dx + ky * dy + kz * dz) / (dl * dl)));
+    const c = kx * sx + ky * sy + kz * sz;
+    solvePlane(
+      pos,
+      c,
+      [
+        [knee, sx, sy, sz],
+        [hip, -sx * (1 - t), -sy * (1 - t), -sz * (1 - t)],
+        [foot, -sx * t, -sy * t, -sz * t],
+      ],
+      w,
+    );
+  }
 }
 
 /** Wrists chained together, about this far apart (m), and at most this far from the hips. */
