@@ -301,7 +301,9 @@ export function createInput(
       lHeld = true;
       sirenSent = false;
     }
-    if (is('use', e.code)) edge.aid = true;
+    // Eric (Dec 18): render aid has its own key, the medical one (tap: aid them, hold: bandage yourself).
+    // It used to fire on the use key too, so cuffing a bleeding suspect also patched him up.
+    if (is('bandage', e.code) && !e.repeat) edge.aid = true;
     if (is('codeFour', e.code)) edge.clear = true;
     if (is('peek', e.code)) edge.peek = true;
     if (is('kick', e.code)) edge.kick = true;

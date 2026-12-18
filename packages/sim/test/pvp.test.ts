@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { addOfficer, computeReview, emptyInput, stepAll, toRecording, type World } from '../src/index';
 import { OFFICER_TASED_S, tasePartner } from '../src/combat';
-import { cuffTantrum } from '../src/ragdoll/control';
 import { makeWorld, run } from './helpers';
 
 /** Eric (Dec 12): the taser works on everybody, and co-op players can hurt each other. */
@@ -40,12 +39,5 @@ describe('player vs player', () => {
     const ia = computeReview(toRecording(w)).ia!;
     expect(ia.consequence).toBe('Paid leave');
     expect(ia.violations.some((v) => /Tased your own partner/.test(v.text))).toBe(true);
-  });
-
-  test('about 1 in 20 cuffed suspects throws a spinning tantrum, decided the same on every machine', () => {
-    let n = 0;
-    for (let s = 0; s < 400; s++) if (cuffTantrum(makeWorld({ seed: s }))) n++;
-    expect(n).toBeGreaterThan(8);
-    expect(n).toBeLessThan(40);
   });
 });

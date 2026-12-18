@@ -154,7 +154,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   if (lg) add(`${keyLabel(k.longGun)}  ${lg}`);
   if (canAid(w) && !handsFull(o)) {
     const left = Math.ceil(aidSecondsLeft(w.driver));
-    add(`${keyLabel(k.use)}  Render aid${left > 0 ? ` (bleeding out: ${left} s)` : ''}`);
+    add(`${keyLabel(k.bandage)}  Render aid${left > 0 ? ` (bleeding out: ${left} s)` : ''}`);
   }
   if (canBandage(o) && !o.wound?.bandage) add(`${keyLabel(k.bandage)}  Hold: bandage yourself (bleeding)`);
   if (canClear(w)) add(`${keyLabel(k.codeFour)}  Code 4, scene clear`);
