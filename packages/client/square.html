@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1"><title>Market Square · Paid Leave PD</title>
+<style>body{margin:0;background:#10212e;color:#fff;font:15px system-ui;overflow:hidden}canvas{display:block}aside,footer{position:fixed;left:16px;right:16px;pointer-events:none}aside{top:16px}footer{bottom:16px}b,small,nav{display:block;width:fit-content;background:#10212eef;padding:10px 14px;border-radius:6px;margin:5px 0}small{color:#fbd697;font-size:13px}nav{pointer-events:auto;padding:6px}button{border:0;background:none;color:white;cursor:pointer;font:inherit;padding:9px;border-radius:4px}button:hover,button.on{background:#ffca70;color:#10212e}</style>
+<aside><b>PAID LEAVE PD &nbsp; / &nbsp; Market Square</b><small id="note">Building the scene…</small></aside><footer><nav id="menu"></nav><small>Drag to orbit · Wheel to zoom · WASD to move · R to reset</small></footer>
+<script type=module>
+import * as T from 'three'
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import {CATALOG} from './src/content.ts'
+import {buildLevelView} from './src/render/levelView.ts'
+import {setRenderTime} from './src/render/timeOfDay.ts'
+setRenderTime("day")
+const s=new T.Scene(),r=new T.WebGLRenderer({antialias:true}), c=new T.PerspectiveCamera(55,1,.1,700)
+document.body.append(r.domElement)
+const town=CATALOG.levels.neighborhood
+buildLevelView({...town,sounds:[]},4,s);s.fog=null
+const o=new OrbitControls(c,r.domElement);o.maxPolarAngle=Math.PI*.495;o.minDistance=1.8;o.maxDistance=355
+const poses=[['District',52,71,-49,0,0,-125,'Market Street links Birch, Main and Elm.'],['Fruit stand',-29,2.1,-120,-39,1.6,-115,'Birch Market · Len, Rosa and Cal'],['Laundry',42,2,-125,35,2,-111,'Spin Cycle · Miles, June and Inez'],['Clock',3,2.3,-128,18,6,-109,'Bell & Son · Look for the green roof.'],['Freight',-47,4,-126,-79,5,-126,'The water tank marks the rail yard.'],['Town',10,253,64,7,0,-24,'The station backs onto the new neighborhood.']]
+let current=0, dirty=true
+const select=i=>{current=i;let [n,x,y,z,u,v,w,t]=poses[i];c.position.set(x,y,z);o.target.set(u,v,w);o.update();document.getElementById('note').textContent=t;[...document.querySelectorAll('button')].forEach((b,j)=>b.classList.toggle('on',i===j));dirty=true}
+poses.forEach(([n],i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>select(i);document.querySelector('nav').append(b)})
+function resize(){r.setSize(innerWidth,innerHeight);c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();dirty=true}
+resize();onresize=resize;select(0);o.addEventListener('change',()=>dirty=true)
+const keys=new Set();onkeydown=e=>{keys.add(e.code);if(e.code==='KeyR')select(current)};onkeyup=e=>keys.delete(e.code);onblur=()=>keys.clear()
+let last=0;function loop(t){requestAnimationFrame(loop);let dt=Math.min(.1,(t-last)/1000);last=t
+if(keys.size){let d=c.getWorldDirection(new T.Vector3());d.y=0;d.normalize();let h=d.clone().cross(c.up);let step=d.multiplyScalar(Number(keys.has('KeyW'))-Number(keys.has('KeyS'))).addScaledVector(h,Number(keys.has('KeyD'))-Number(keys.has('KeyA'))).multiplyScalar(dt*8);o.target.add(step);c.position.add(step);o.update();dirty=true}
+if(dirty){r.render(s,c);dirty=false}}
+requestAnimationFrame(loop)
+</script></html>

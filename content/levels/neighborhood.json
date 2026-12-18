@@ -4,7 +4,7 @@
  "bounds": {
   "minX": -100,
   "maxX": 125,
-  "minZ": -98,
+  "minZ": -156,
   "maxZ": 108
  },
  "solids": [
@@ -329,7 +329,7 @@
   {
    "minX": 96.9,
    "maxX": 97.1,
-   "minZ": -98,
+   "minZ": -156,
    "maxZ": -2.1
   },
   {
@@ -353,7 +353,7 @@
   {
    "minX": -91.1,
    "maxX": -90.9,
-   "minZ": -98,
+   "minZ": -156,
    "maxZ": -87
   },
   {
@@ -1426,7 +1426,7 @@
   },
   {
    "minX": 6.6,
-   "maxX": 7.0,
+   "maxX": 7,
    "minZ": 77.7,
    "maxZ": 79.3
   },
@@ -1471,6 +1471,150 @@
    "maxX": -9.6,
    "minZ": 45.1,
    "maxZ": 46.9
+  },
+  {
+   "minX": -43.6,
+   "maxX": -40.4,
+   "minZ": -116.8,
+   "maxZ": -115.2
+  },
+  {
+   "minX": -35.6,
+   "maxX": -32.4,
+   "minZ": -116.8,
+   "maxZ": -115.2
+  },
+  {
+   "minX": 63.4,
+   "maxX": 66.6,
+   "minZ": -116.8,
+   "maxZ": -115.2
+  },
+  {
+   "minX": 16.4,
+   "maxX": 19.6,
+   "minZ": -137.6,
+   "maxZ": -136
+  },
+  {
+   "minX": 66.4,
+   "maxX": 69.6,
+   "minZ": -137.8,
+   "maxZ": -136.2
+  },
+  {
+   "minX": -47.25,
+   "maxX": -46.75,
+   "minZ": -118.25,
+   "maxZ": -117.75
+  },
+  {
+   "minX": -28.25,
+   "maxX": -27.75,
+   "minZ": -117.25,
+   "maxZ": -116.75
+  },
+  {
+   "minX": -11.25,
+   "maxX": -10.75,
+   "minZ": -112.25,
+   "maxZ": -111.75
+  },
+  {
+   "minX": 10.75,
+   "maxX": 11.25,
+   "minZ": -118.25,
+   "maxZ": -117.75
+  },
+  {
+   "minX": 24.75,
+   "maxX": 25.25,
+   "minZ": -116.25,
+   "maxZ": -115.75
+  },
+  {
+   "minX": 48.75,
+   "maxX": 49.25,
+   "minZ": -118.25,
+   "maxZ": -117.75
+  },
+  {
+   "minX": 56.75,
+   "maxX": 57.25,
+   "minZ": -117.25,
+   "maxZ": -116.75
+  },
+  {
+   "minX": 74.75,
+   "maxX": 75.25,
+   "minZ": -117.25,
+   "maxZ": -116.75
+  },
+  {
+   "minX": -47.25,
+   "maxX": -46.75,
+   "minZ": -137.25,
+   "maxZ": -136.75
+  },
+  {
+   "minX": -26.25,
+   "maxX": -25.75,
+   "minZ": -137.25,
+   "maxZ": -136.75
+  },
+  {
+   "minX": -10.25,
+   "maxX": -9.75,
+   "minZ": -137.25,
+   "maxZ": -136.75
+  },
+  {
+   "minX": 11.75,
+   "maxX": 12.25,
+   "minZ": -138.25,
+   "maxZ": -137.75
+  },
+  {
+   "minX": 30.75,
+   "maxX": 31.25,
+   "minZ": -138.25,
+   "maxZ": -137.75
+  },
+  {
+   "minX": 55.75,
+   "maxX": 56.25,
+   "minZ": -138.25,
+   "maxZ": -137.75
+  },
+  {
+   "minX": 74.75,
+   "maxX": 75.25,
+   "minZ": -138.25,
+   "maxZ": -137.75
+  },
+  {
+   "minX": -67.25,
+   "maxX": -66.75,
+   "minZ": -111.25,
+   "maxZ": -110.75
+  },
+  {
+   "minX": -66.25,
+   "maxX": -65.75,
+   "minZ": -146.25,
+   "maxZ": -145.75
+  },
+  {
+   "minX": -85.25,
+   "maxX": -84.75,
+   "minZ": -105.25,
+   "maxZ": -104.75
+  },
+  {
+   "minX": -75.25,
+   "maxX": -74.75,
+   "minZ": -102.25,
+   "maxZ": -101.75
   }
  ],
  "colliders": [
@@ -2167,12 +2311,12 @@
    "center": {
     "x": 97,
     "y": 0.6,
-    "z": -50.05
+    "z": -79.05
    },
    "half": {
     "x": 0.1,
     "y": 0.6,
-    "z": 47.95
+    "z": 76.95
    },
    "tag": "rail"
   },
@@ -4389,12 +4533,12 @@
   {
    "center": {
     "x": 8.6,
-    "y": 1.0,
+    "y": 1,
     "z": -46
    },
    "half": {
     "x": 0.42,
-    "y": 1.0,
+    "y": 1,
     "z": 0.5
    },
    "tag": "streetprop"
@@ -4557,7 +4701,7 @@
   },
   {
    "center": {
-    "x": 9.0,
+    "x": 9,
     "y": 0.25,
     "z": 84
    },
@@ -4580,6 +4724,331 @@
     "z": 0.9
    },
    "tag": "streetprop"
+  },
+  {
+   "center": {
+    "x": -91,
+    "y": 1.2,
+    "z": -127
+   },
+   "half": {
+    "x": 0.1,
+    "y": 1.2,
+    "z": 29
+   },
+   "tag": "rail"
+  },
+  {
+   "center": {
+    "x": -42,
+    "y": 0.55,
+    "z": -116
+   },
+   "half": {
+    "x": 1.6,
+    "y": 0.55,
+    "z": 0.8
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": -34,
+    "y": 0.55,
+    "z": -116
+   },
+   "half": {
+    "x": 1.6,
+    "y": 0.55,
+    "z": 0.8
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": 65,
+    "y": 0.55,
+    "z": -116
+   },
+   "half": {
+    "x": 1.6,
+    "y": 0.55,
+    "z": 0.8
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": 18,
+    "y": 0.55,
+    "z": -136.8
+   },
+   "half": {
+    "x": 1.6,
+    "y": 0.55,
+    "z": 0.8
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": 68,
+    "y": 0.55,
+    "z": -137
+   },
+   "half": {
+    "x": 1.6,
+    "y": 0.55,
+    "z": 0.8
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": -47,
+    "y": 1.45,
+    "z": -118
+   },
+   "half": {
+    "x": 0.25,
+    "y": 1.45,
+    "z": 0.25
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": -28,
+    "y": 1.45,
+    "z": -117
+   },
+   "half": {
+    "x": 0.25,
+    "y": 1.45,
+    "z": 0.25
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": -11,
+    "y": 1.45,
+    "z": -112
+   },
+   "half": {
+    "x": 0.25,
+    "y": 1.45,
+    "z": 0.25
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": 11,
+    "y": 1.45,
+    "z": -118
+   },
+   "half": {
+    "x": 0.25,
+    "y": 1.45,
+    "z": 0.25
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": 25,
+    "y": 1.45,
+    "z": -116
+   },
+   "half": {
+    "x": 0.25,
+    "y": 1.45,
+    "z": 0.25
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": 49,
+    "y": 1.45,
+    "z": -118
+   },
+   "half": {
+    "x": 0.25,
+    "y": 1.45,
+    "z": 0.25
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": 57,
+    "y": 1.45,
+    "z": -117
+   },
+   "half": {
+    "x": 0.25,
+    "y": 1.45,
+    "z": 0.25
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": 75,
+    "y": 1.45,
+    "z": -117
+   },
+   "half": {
+    "x": 0.25,
+    "y": 1.45,
+    "z": 0.25
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": -47,
+    "y": 1.45,
+    "z": -137
+   },
+   "half": {
+    "x": 0.25,
+    "y": 1.45,
+    "z": 0.25
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": -26,
+    "y": 1.45,
+    "z": -137
+   },
+   "half": {
+    "x": 0.25,
+    "y": 1.45,
+    "z": 0.25
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": -10,
+    "y": 1.45,
+    "z": -137
+   },
+   "half": {
+    "x": 0.25,
+    "y": 1.45,
+    "z": 0.25
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": 12,
+    "y": 1.45,
+    "z": -138
+   },
+   "half": {
+    "x": 0.25,
+    "y": 1.45,
+    "z": 0.25
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": 31,
+    "y": 1.45,
+    "z": -138
+   },
+   "half": {
+    "x": 0.25,
+    "y": 1.45,
+    "z": 0.25
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": 56,
+    "y": 1.45,
+    "z": -138
+   },
+   "half": {
+    "x": 0.25,
+    "y": 1.45,
+    "z": 0.25
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": 75,
+    "y": 1.45,
+    "z": -138
+   },
+   "half": {
+    "x": 0.25,
+    "y": 1.45,
+    "z": 0.25
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": -67,
+    "y": 1.45,
+    "z": -111
+   },
+   "half": {
+    "x": 0.25,
+    "y": 1.45,
+    "z": 0.25
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": -66,
+    "y": 1.45,
+    "z": -146
+   },
+   "half": {
+    "x": 0.25,
+    "y": 1.45,
+    "z": 0.25
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": -85,
+    "y": 1.45,
+    "z": -105
+   },
+   "half": {
+    "x": 0.25,
+    "y": 1.45,
+    "z": 0.25
+   },
+   "tag": "wood"
+  },
+  {
+   "center": {
+    "x": -75,
+    "y": 1.45,
+    "z": -102
+   },
+   "half": {
+    "x": 0.25,
+    "y": 1.45,
+    "z": 0.25
+   },
+   "tag": "wood"
   }
  ],
  "props": [
@@ -6544,7 +7013,7 @@
   {
    "kind": "prop",
    "pos": {
-    "x": 7.0,
+    "x": 7,
     "y": 0,
     "z": 26
    },
@@ -6556,7 +7025,7 @@
   {
    "kind": "prop",
    "pos": {
-    "x": -7.0,
+    "x": -7,
     "y": 0,
     "z": -34
    },
@@ -6568,7 +7037,7 @@
   {
    "kind": "prop",
    "pos": {
-    "x": -7.0,
+    "x": -7,
     "y": 0,
     "z": 80
    },
@@ -6748,7 +7217,7 @@
   {
    "kind": "prop",
    "pos": {
-    "x": 9.0,
+    "x": 9,
     "y": 0,
     "z": 84
    },
@@ -6779,6 +7248,215 @@
    "rotY": 0,
    "params": {
     "model": "picnic_table"
+   }
+  },
+  {
+   "kind": "tree",
+   "pos": {
+    "x": -47,
+    "y": 0,
+    "z": -118
+   },
+   "params": {
+    "s": 1.1
+   }
+  },
+  {
+   "kind": "tree",
+   "pos": {
+    "x": -28,
+    "y": 0,
+    "z": -117
+   },
+   "params": {
+    "s": 0.8
+   }
+  },
+  {
+   "kind": "tree",
+   "pos": {
+    "x": -11,
+    "y": 0,
+    "z": -112
+   },
+   "params": {
+    "s": 1.1
+   }
+  },
+  {
+   "kind": "tree",
+   "pos": {
+    "x": 11,
+    "y": 0,
+    "z": -118
+   },
+   "params": {
+    "s": 1.1
+   }
+  },
+  {
+   "kind": "tree",
+   "pos": {
+    "x": 25,
+    "y": 0,
+    "z": -116
+   },
+   "params": {
+    "s": 0.9
+   }
+  },
+  {
+   "kind": "tree",
+   "pos": {
+    "x": 49,
+    "y": 0,
+    "z": -118
+   },
+   "params": {
+    "s": 0.9
+   }
+  },
+  {
+   "kind": "tree",
+   "pos": {
+    "x": 57,
+    "y": 0,
+    "z": -117
+   },
+   "params": {
+    "s": 0.9
+   }
+  },
+  {
+   "kind": "tree",
+   "pos": {
+    "x": 75,
+    "y": 0,
+    "z": -117
+   },
+   "params": {
+    "s": 1.1
+   }
+  },
+  {
+   "kind": "tree",
+   "pos": {
+    "x": -47,
+    "y": 0,
+    "z": -137
+   },
+   "params": {
+    "s": 1.1
+   }
+  },
+  {
+   "kind": "tree",
+   "pos": {
+    "x": -26,
+    "y": 0,
+    "z": -137
+   },
+   "params": {
+    "s": 1
+   }
+  },
+  {
+   "kind": "tree",
+   "pos": {
+    "x": -10,
+    "y": 0,
+    "z": -137
+   },
+   "params": {
+    "s": 1
+   }
+  },
+  {
+   "kind": "tree",
+   "pos": {
+    "x": 12,
+    "y": 0,
+    "z": -138
+   },
+   "params": {
+    "s": 0.8
+   }
+  },
+  {
+   "kind": "tree",
+   "pos": {
+    "x": 31,
+    "y": 0,
+    "z": -138
+   },
+   "params": {
+    "s": 1.1
+   }
+  },
+  {
+   "kind": "tree",
+   "pos": {
+    "x": 56,
+    "y": 0,
+    "z": -138
+   },
+   "params": {
+    "s": 0.8
+   }
+  },
+  {
+   "kind": "tree",
+   "pos": {
+    "x": 75,
+    "y": 0,
+    "z": -138
+   },
+   "params": {
+    "s": 1.1
+   }
+  },
+  {
+   "kind": "tree",
+   "pos": {
+    "x": -67,
+    "y": 0,
+    "z": -111
+   },
+   "params": {
+    "s": 1.1
+   }
+  },
+  {
+   "kind": "tree",
+   "pos": {
+    "x": -66,
+    "y": 0,
+    "z": -146
+   },
+   "params": {
+    "s": 1
+   }
+  },
+  {
+   "kind": "tree",
+   "pos": {
+    "x": -85,
+    "y": 0,
+    "z": -105
+   },
+   "params": {
+    "s": 0.9
+   }
+  },
+  {
+   "kind": "tree",
+   "pos": {
+    "x": -75,
+    "y": 0,
+    "z": -102
+   },
+   "params": {
+    "s": 1.1
    }
   }
  ],
@@ -8972,6 +9650,86 @@
      }
     ]
    }
+  },
+  {
+   "id": "birch-produce",
+   "address": "Birch Market, 18 Market St",
+   "kinds": [
+    "birch-produce"
+   ],
+   "district": "market",
+   "points": {
+    "playerStart": {
+     "x": -26,
+     "y": 0,
+     "z": -122
+    },
+    "suspectStart": {
+     "x": -20,
+     "y": 0,
+     "z": -116
+    },
+    "clerkStart": {
+     "x": -17,
+     "y": 0,
+     "z": -115
+    },
+    "buyerStart": {
+     "x": -23,
+     "y": 0,
+     "z": -114
+    },
+    "storeExit": {
+     "x": -26,
+     "y": 0,
+     "z": -120
+    },
+    "backYard": {
+     "x": -28,
+     "y": 0,
+     "z": -113
+    }
+   }
+  },
+  {
+   "id": "spin-cycle",
+   "address": "Spin Cycle, 44 Market St",
+   "kinds": [
+    "spin-cycle"
+   ],
+   "district": "market",
+   "points": {
+    "playerStart": {
+     "x": 31,
+     "y": 0,
+     "z": -123
+    },
+    "suspectStart": {
+     "x": 37,
+     "y": 0,
+     "z": -117
+    },
+    "clerkStart": {
+     "x": 40,
+     "y": 0,
+     "z": -116
+    },
+    "buyerStart": {
+     "x": 34,
+     "y": 0,
+     "z": -115
+    },
+    "storeExit": {
+     "x": 31,
+     "y": 0,
+     "z": -121
+    },
+    "backYard": {
+     "x": 29,
+     "y": 0,
+     "z": -114
+    }
+   }
   }
  ],
  "env": {
@@ -9010,7 +9768,7 @@
    "area": {
     "minX": 90.5,
     "maxX": 97,
-    "minZ": -98,
+    "minZ": -156,
     "maxZ": 108
    }
   },
@@ -9019,7 +9777,7 @@
    "area": {
     "minX": -6,
     "maxX": 6,
-    "minZ": -100,
+    "minZ": -158,
     "maxZ": 110
    },
    "name": "Main St"
@@ -9029,7 +9787,7 @@
    "area": {
     "minX": -60,
     "maxX": -52,
-    "minZ": -100,
+    "minZ": -158,
     "maxZ": 110
    },
    "name": "Birch Ave"
@@ -9039,7 +9797,7 @@
    "area": {
     "minX": 80,
     "maxX": 88,
-    "minZ": -100,
+    "minZ": -158,
     "maxZ": 110
    },
    "name": "Elm St"
@@ -9132,6 +9890,16 @@
    }
   },
   {
+   "kind": "road",
+   "area": {
+    "minX": -60,
+    "maxX": 88,
+    "minZ": -132.5,
+    "maxZ": -123.5
+   },
+   "name": "Market St"
+  },
+  {
    "kind": "concrete",
    "area": {
     "minX": -8.5,
@@ -9181,7 +9949,7 @@
    "area": {
     "minX": 88,
     "maxX": 90.5,
-    "minZ": -100,
+    "minZ": -158,
     "maxZ": 110
    }
   },
@@ -9498,6 +10266,204 @@
     "maxX": 68.8,
     "minZ": 67.5,
     "maxZ": 71
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": -8.5,
+    "maxX": -6,
+    "minZ": -123.5,
+    "maxZ": -100
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": -8.5,
+    "maxX": -6,
+    "minZ": -158,
+    "maxZ": -132.5
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 6,
+    "maxX": 8.5,
+    "minZ": -123.5,
+    "maxZ": -100
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 6,
+    "maxX": 8.5,
+    "minZ": -158,
+    "maxZ": -132.5
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": -62.5,
+    "maxX": -60,
+    "minZ": -123.5,
+    "maxZ": -100
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": -62.5,
+    "maxX": -60,
+    "minZ": -158,
+    "maxZ": -132.5
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": -52,
+    "maxX": -49.5,
+    "minZ": -123.5,
+    "maxZ": -100
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": -52,
+    "maxX": -49.5,
+    "minZ": -158,
+    "maxZ": -132.5
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 77.5,
+    "maxX": 80,
+    "minZ": -123.5,
+    "maxZ": -100
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 77.5,
+    "maxX": 80,
+    "minZ": -158,
+    "maxZ": -132.5
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": -90,
+    "maxX": -62.5,
+    "minZ": -135,
+    "maxZ": -132.5
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": -90,
+    "maxX": -62.5,
+    "minZ": -123.5,
+    "maxZ": -121
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": -49.5,
+    "maxX": -8.5,
+    "minZ": -135,
+    "maxZ": -132.5
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": -49.5,
+    "maxX": -8.5,
+    "minZ": -123.5,
+    "maxZ": -121
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 8.5,
+    "maxX": 77.5,
+    "minZ": -135,
+    "maxZ": -132.5
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 8.5,
+    "maxX": 77.5,
+    "minZ": -123.5,
+    "maxZ": -121
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": -49.5,
+    "maxX": -8.5,
+    "minZ": -119,
+    "maxZ": -101
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": -49.5,
+    "maxX": -8.5,
+    "minZ": -121,
+    "maxZ": -119
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 8.5,
+    "maxX": 77.5,
+    "minZ": -121,
+    "maxZ": -100
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": -49.5,
+    "maxX": -8.5,
+    "minZ": -141,
+    "maxZ": -135
+   }
+  },
+  {
+   "kind": "concrete",
+   "area": {
+    "minX": 8.5,
+    "maxX": 77.5,
+    "minZ": -141,
+    "maxZ": -135
+   }
+  },
+  {
+   "kind": "gravel",
+   "area": {
+    "minX": -88,
+    "maxX": -63,
+    "minZ": -149,
+    "maxZ": -101
    }
   }
  ],
@@ -10203,6 +11169,14 @@
     "Unit 12, an Elm Heights resident asks that you park somewhere less visible. Like another neighborhood.",
     "Unit 12, Elm Heights advisory: if anyone is arrested, residents ask that it be done quietly, and in beige."
    ]
+  },
+  "market": {
+   "name": "Market Square",
+   "radio": [
+    "Market Square, keep the loading lane clear. The florist has a truck coming in.",
+    "Unit 12, the market clock is seven minutes fast. The deli opens by the clock.",
+    "Market Street, use the Elm end. The stall holders are packing up on Birch."
+   ]
   }
  },
  "routes": [
@@ -10390,6 +11364,31 @@
      "x": 82,
      "z": 58.5
     }
+   ]
+  },
+  {
+   "id": "market-loop",
+   "points": [
+    {
+     "x": -54,
+     "z": -82
+    },
+    {
+     "x": -54,
+     "z": -126
+    },
+    {
+     "x": -3,
+     "z": -126
+    },
+    {
+     "x": -3,
+     "z": -82
+    }
+   ],
+   "when": [
+    "day",
+    "dusk"
    ]
   }
  ],
@@ -10700,6 +11699,91 @@
     "day",
     "dusk"
    ]
+  },
+  {
+   "id": "market-west",
+   "points": [
+    {
+     "x": -48,
+     "z": -122
+    },
+    {
+     "x": -10,
+     "z": -122
+    }
+   ],
+   "when": [
+    "day",
+    "dusk"
+   ]
+  },
+  {
+   "id": "market-east",
+   "points": [
+    {
+     "x": 10,
+     "z": -122
+    },
+    {
+     "x": 76,
+     "z": -122
+    }
+   ],
+   "when": [
+    "day",
+    "dusk"
+   ]
+  },
+  {
+   "id": "market-hall",
+   "points": [
+    {
+     "x": -48,
+     "z": -134
+    },
+    {
+     "x": -10,
+     "z": -134
+    }
+   ],
+   "when": [
+    "day",
+    "dusk"
+   ]
+  },
+  {
+   "id": "market-paper",
+   "points": [
+    {
+     "x": 10,
+     "z": -134
+    },
+    {
+     "x": 76,
+     "z": -134
+    }
+   ],
+   "when": [
+    "day",
+    "dusk"
+   ]
+  },
+  {
+   "id": "quay-extension",
+   "points": [
+    {
+     "x": 93,
+     "z": -150
+    },
+    {
+     "x": 93,
+     "z": -99
+    }
+   ],
+   "when": [
+    "day",
+    "dusk"
+   ]
   }
  ],
  "waits": [
@@ -10768,6 +11852,28 @@
     "day",
     "dusk"
    ]
+  },
+  {
+   "at": {
+    "x": -40,
+    "z": -122
+   },
+   "secs": [
+    4,
+    10
+   ],
+   "pose": "waiting"
+  },
+  {
+   "at": {
+    "x": 66,
+    "z": -134
+   },
+   "secs": [
+    5,
+    12
+   ],
+   "pose": "reading"
   }
  ],
  "sounds": [
@@ -10981,6 +12087,35 @@
    ],
    "night": [
     "wind"
+   ]
+  },
+  {
+   "id": "birch-market",
+   "at": {
+    "x": -34,
+    "z": -116
+   },
+   "r": 13,
+   "day": [
+    "birds",
+    "radio"
+   ],
+   "night": [
+    "wind"
+   ]
+  },
+  {
+   "id": "laundry",
+   "at": {
+    "x": 38,
+    "z": -112
+   },
+   "r": 10,
+   "day": [
+    "hum"
+   ],
+   "night": [
+    "hum"
    ]
   }
  ],
@@ -11516,6 +12651,248 @@
      "glow": 16764992
     }
    ]
+  },
+  {
+   "area": {
+    "minX": -48,
+    "maxX": -33,
+    "minZ": -111,
+    "maxZ": -102
+   },
+   "h": 6.5,
+   "facing": "s",
+   "wall": 14260579,
+   "trim": 11025201,
+   "floors": 2,
+   "sign": "LAST STOP DELI",
+   "signGlow": 16769962,
+   "sub": "HOT LUNCH · COLD CUTS",
+   "awning": [
+    11025201,
+    16769962
+   ],
+   "parapet": "stepped",
+   "windows": "lit"
+  },
+  {
+   "area": {
+    "minX": -32,
+    "maxX": -12,
+    "minZ": -111,
+    "maxZ": -102
+   },
+   "h": 5,
+   "facing": "s",
+   "wall": 15584665,
+   "trim": 1399139,
+   "floors": 1,
+   "sign": "BIRCH MARKET",
+   "signGlow": 16769962,
+   "sub": "PRODUCE · FLOWERS",
+   "awning": [
+    1399139,
+    16769962
+   ],
+   "parapet": "flat",
+   "windows": "lit"
+  },
+  {
+   "area": {
+    "minX": 11,
+    "maxX": 26,
+    "minZ": -112,
+    "maxZ": -102
+   },
+   "h": 7,
+   "facing": "s",
+   "wall": 12351580,
+   "trim": 2111307,
+   "floors": 2,
+   "sign": "BELL & SON",
+   "signGlow": 16769962,
+   "sub": "WATCH REPAIR",
+   "awning": [
+    2111307,
+    16769962
+   ],
+   "parapet": "stepped",
+   "windows": "lit"
+  },
+  {
+   "area": {
+    "minX": 29,
+    "maxX": 45,
+    "minZ": -112,
+    "maxZ": -102
+   },
+   "h": 4.5,
+   "facing": "s",
+   "wall": 11395278,
+   "trim": 1399139,
+   "floors": 1,
+   "sign": "SPIN CYCLE",
+   "signGlow": 16769962,
+   "sub": "WASH • DRY • REPEAT",
+   "awning": [
+    1399139,
+    16769962
+   ],
+   "parapet": "flat",
+   "windows": "lit"
+  },
+  {
+   "area": {
+    "minX": 56,
+    "maxX": 75,
+    "minZ": -111,
+    "maxZ": -101
+   },
+   "h": 6.8,
+   "facing": "s",
+   "wall": 13932652,
+   "trim": 11025201,
+   "floors": 2,
+   "sign": "TIDEWAY PRINT",
+   "signGlow": 16769962,
+   "sub": "SIGNS MADE WHILE YOU WAIT",
+   "awning": [
+    11025201,
+    16769962
+   ],
+   "parapet": "stepped",
+   "windows": "lit"
+  },
+  {
+   "area": {
+    "minX": -48,
+    "maxX": -25,
+    "minZ": -152,
+    "maxZ": -141
+   },
+   "h": 6.5,
+   "facing": "n",
+   "wall": 11758921,
+   "trim": 2111307,
+   "floors": 2,
+   "sign": "UNION HALL",
+   "signGlow": 16769962,
+   "sub": "LOCAL 12",
+   "awning": [
+    2111307,
+    16769962
+   ],
+   "parapet": "stepped",
+   "windows": "lit"
+  },
+  {
+   "area": {
+    "minX": -22,
+    "maxX": -10,
+    "minZ": -152,
+    "maxZ": -141
+   },
+   "h": 4.5,
+   "facing": "n",
+   "wall": 14993270,
+   "trim": 1399139,
+   "floors": 1,
+   "sign": "PETTY CASH",
+   "signGlow": 16769962,
+   "sub": "CREDIT UNION",
+   "awning": [
+    1399139,
+    16769962
+   ],
+   "parapet": "flat",
+   "windows": "lit"
+  },
+  {
+   "area": {
+    "minX": 11,
+    "maxX": 28,
+    "minZ": -152,
+    "maxZ": -141
+   },
+   "h": 5,
+   "facing": "n",
+   "wall": 14205336,
+   "trim": 11025201,
+   "floors": 1,
+   "sign": "NIGHT COURT",
+   "signGlow": 16769962,
+   "sub": "TENNIS SUPPLY",
+   "awning": [
+    11025201,
+    16769962
+   ],
+   "parapet": "flat",
+   "windows": "lit"
+  },
+  {
+   "area": {
+    "minX": 31,
+    "maxX": 50,
+    "minZ": -152,
+    "maxZ": -141
+   },
+   "h": 7.5,
+   "facing": "n",
+   "wall": 13208948,
+   "trim": 2111307,
+   "floors": 2,
+   "sign": "THE ARGUS",
+   "signGlow": 16769962,
+   "sub": "EVENING EDITION",
+   "awning": [
+    2111307,
+    16769962
+   ],
+   "parapet": "stepped",
+   "windows": "lit"
+  },
+  {
+   "area": {
+    "minX": 60,
+    "maxX": 75,
+    "minZ": -152,
+    "maxZ": -141
+   },
+   "h": 4.6,
+   "facing": "n",
+   "wall": 10143691,
+   "trim": 1399139,
+   "floors": 1,
+   "sign": "BAIT & WAIT",
+   "signGlow": 16769962,
+   "sub": "LIVE WORMS",
+   "awning": [
+    1399139,
+    16769962
+   ],
+   "parapet": "flat",
+   "windows": "lit"
+  },
+  {
+   "area": {
+    "minX": -87,
+    "maxX": -73,
+    "minZ": -148,
+    "maxZ": -114
+   },
+   "h": 5.2,
+   "facing": "e",
+   "wall": 11702642,
+   "trim": 2111307,
+   "floors": 1,
+   "sign": "FREIGHT OFFICE",
+   "signGlow": 16769962,
+   "sub": "BIRCH RAIL",
+   "awning": [
+    2111307,
+    16769962
+   ],
+   "parapet": "flat",
+   "windows": "lit"
   }
  ],
  "landmarks": [
@@ -13036,6 +14413,114 @@
    "h": 1,
    "color": 16752704,
    "text": "BACK GATE\nBROKEN SINCE 2019"
+  },
+  {
+   "kind": "fence",
+   "at": {
+    "x": -91,
+    "z": -156
+   },
+   "to": {
+    "x": -91,
+    "z": -98
+   },
+   "h": 2.4
+  },
+  {
+   "kind": "marketCart",
+   "at": {
+    "x": -42,
+    "z": -116
+   },
+   "color": 1399139
+  },
+  {
+   "kind": "marketCart",
+   "at": {
+    "x": -34,
+    "z": -116
+   },
+   "color": 1399139
+  },
+  {
+   "kind": "marketCart",
+   "at": {
+    "x": 65,
+    "z": -116
+   },
+   "color": 11025201
+  },
+  {
+   "kind": "marketCart",
+   "at": {
+    "x": 18,
+    "z": -136.8
+   },
+   "color": 11025201
+  },
+  {
+   "kind": "marketCart",
+   "at": {
+    "x": 68,
+    "z": -137
+   },
+   "color": 11025201
+  },
+  {
+   "kind": "laundryDisplay",
+   "at": {
+    "x": 37,
+    "z": -112
+   }
+  },
+  {
+   "kind": "marketClock",
+   "at": {
+    "x": 18,
+    "z": -107
+   }
+  },
+  {
+   "kind": "marketTank",
+   "at": {
+    "x": -80,
+    "z": -125
+   }
+  },
+  {
+   "kind": "crates",
+   "at": {
+    "x": -68,
+    "z": -117
+   }
+  },
+  {
+   "kind": "crates",
+   "at": {
+    "x": -66,
+    "z": -139
+   }
+  },
+  {
+   "kind": "crates",
+   "at": {
+    "x": 51,
+    "z": -114
+   }
+  },
+  {
+   "kind": "crates",
+   "at": {
+    "x": 52,
+    "z": -137
+   }
+  },
+  {
+   "kind": "crates",
+   "at": {
+    "x": -15,
+    "z": -138
+   }
   }
  ],
  "edges": [
@@ -13089,7 +14574,7 @@
    "area": {
     "minX": 90.5,
     "maxX": 97,
-    "minZ": -98,
+    "minZ": -156,
     "maxZ": 108
    }
   },
@@ -13163,7 +14648,7 @@
    "kind": "barricade",
    "at": {
     "x": 0,
-    "z": -99.2
+    "z": -157
    },
    "facing": "n",
    "text": "BRIDGE OUT\nsince 2009",
@@ -13173,7 +14658,7 @@
    "kind": "barricade",
    "at": {
     "x": -56,
-    "z": -99.2
+    "z": -157
    },
    "facing": "n",
    "style": "blocks"
@@ -13182,10 +14667,19 @@
    "kind": "barricade",
    "at": {
     "x": 84,
-    "z": -99.2
+    "z": -157
    },
    "facing": "n",
    "style": "blocks"
+  },
+  {
+   "kind": "ridge",
+   "area": {
+    "minX": -92,
+    "maxX": 97,
+    "minZ": -184,
+    "maxZ": -159
+   }
   }
  ],
  "spikePoints": [

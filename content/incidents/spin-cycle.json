@@ -1,0 +1,312 @@
+{
+  "id": "spin-cycle",
+  "longGun": "unwarranted",
+  "base": "pump-dispute",
+  "mission": 217,
+  "title": "The Other Dryer, Spin Cycle",
+  "when": [
+    "day",
+    "dusk"
+  ],
+  "clock": "18:15:00",
+  "place": "Spin Cycle",
+  "site": {
+    "kind": "spin-cycle"
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "18:15 · Evening rush"
+      },
+      {
+        "k": "Location",
+        "v": "Spin Cycle, 44 Market St"
+      },
+      {
+        "k": "Caller",
+        "v": "June: A customer emptied a dryer and refuses to give the clothes back."
+      },
+      {
+        "k": "History",
+        "v": "The bag has a name tag sewn inside. It says Inez."
+      },
+      {
+        "k": "Units",
+        "v": "Unit 12. Backup available on request."
+      }
+    ],
+    "caption": "The Other Dryer, Spin Cycle · 18:15"
+  },
+  "roles": {
+    "driver": {
+      "label": "Miles Bell",
+      "look": {
+        "top": 4948635
+      },
+      "escapeRadio": "Unit 12, copy. Last seen on foot near Spin Cycle."
+    }
+  },
+  "intents": {
+    "fight": 0.15,
+    "comply": 0.55,
+    "flee": 0.3
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, respond to {address}. A customer emptied a dryer and refuses to give the clothes back."
+    },
+    {
+      "at": 34,
+      "text": "Caller says the name is stitched inside the bag."
+    }
+  ],
+  "commandText": {
+    "explain": "Miles, let June hold the bag. We can check the name together."
+  },
+  "lines": {
+    "agit": [
+      "That was my dryer.",
+      "I put six quarters in that thing.",
+      "My work shirt's in there somewhere."
+    ],
+    "gunOut": [
+      "I'm letting go of the bag!",
+      "Easy. Nothing in my hands now."
+    ],
+    "reach": [
+      "I'm checking my pocket for the ticket.",
+      "I was reaching for the tag."
+    ],
+    "recording": [
+      "Get the number on that machine.",
+      "You can see my basket right there."
+    ],
+    "stall": [
+      "Wait for the buzzer.",
+      "Can we check the other machine first?"
+    ],
+    "refuse": [
+      "You're stretching the handles.",
+      "Please leave my stuff alone."
+    ],
+    "yelled": [
+      "I'm two feet away!",
+      "You sound like my foreman!"
+    ],
+    "calmOk": [
+      "All right. June can take it.",
+      "I'm putting it down by the bench."
+    ],
+    "calmMeh": [
+      "I'm trying to get to work.",
+      "I was calm till you got here."
+    ],
+    "explainOk": [
+      "June, hang on to this for me.",
+      "Go ahead. Read the tag out loud."
+    ],
+    "explainNo": [
+      "She's already picked a side.",
+      "Find me my shirt first."
+    ]
+  },
+  "civilians": {
+    "clerk": {
+      "name": "June",
+      "say": [
+        "I was at the change machine when they started yelling.",
+        "His load's still turning in the next one.",
+        "Miles, look at the tag inside."
+      ]
+    },
+    "pizza": {
+      "name": "Inez",
+      "chance": null,
+      "start": "buyerStart",
+      "gag": "Inez has the matching sock.",
+      "say": [
+        "I can tell you what's in there without opening it.",
+        "Two green towels and a little red sock.",
+        "I sewed my name in after the last time."
+      ]
+    }
+  },
+  "objectives": {
+    "contact": {
+      "text": "Talk to Miles"
+    },
+    "victim-clerk": {
+      "text": "Check on June"
+    },
+    "custody": {
+      "text": "Resolve the dispute with Miles"
+    }
+  },
+  "triggers": {
+    "arrive": {
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12 at Spin Cycle. I see both parties."
+          }
+        }
+      ]
+    }
+  },
+  "grading": {
+    "wording": {
+      "explained": "Explained how to settle the dispute",
+      "notExplained": "Left the dispute unexplained"
+    }
+  },
+  "story": {
+    "vars": {
+      "first": [
+        "Miles"
+      ],
+      "last": [
+        "Bell"
+      ],
+      "alias": [
+        "Mike"
+      ]
+    },
+    "common": [],
+    "facts": [
+      {
+        "id": "origin",
+        "label": "Which dryer",
+        "truth": "I took the bag off number six",
+        "lie": [
+          "I took my own bag off number five"
+        ],
+        "lieOdds": {
+          "fight": 0.55,
+          "comply": 0.25,
+          "flee": 0.65
+        },
+        "evidence": {
+          "witness": "The bag has a name tag sewn inside. It says Inez."
+        },
+        "callout": "The bag has a name tag sewn inside. It says Inez.",
+        "confess": [
+          "Six. I used six. I always use five."
+        ]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": [
+          "{alias}"
+        ],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.25,
+          "flee": 0.7
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "a license in his wallet says {first} {last}"
+        },
+        "callout": "Your license says {truth}.",
+        "confess": [
+          "Okay. {truth}."
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "origin",
+        "label": "Which dryer?",
+        "text": "Which machine did you use?",
+        "fact": "origin",
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}."
+        ]
+      },
+      {
+        "id": "why",
+        "label": "Why?",
+        "text": "Why hang on to the bag?",
+        "truth": [
+          "My uniform is in the wash. I start in twenty minutes."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Can I see some ID?",
+        "truth": [
+          "Here. The picture is from before I shaved."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": [
+          "{claim}.",
+          "It's {claim}."
+        ],
+        "lie": [
+          "{claim}."
+        ]
+      }
+    ],
+    "witnesses": {
+      "clerk": [
+        "The bag has a name tag sewn inside. It says Inez."
+      ],
+      "pizza": [
+        "Two green towels and a little red sock."
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. An officer responded to a dispute at Spin Cycle on Market Street. A customer emptied a dryer and refuses to give the clothes back.",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Matched pair",
+      "text": "June found the shirt. Miles made his shift.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Permanent press",
+      "text": "Miles left in cuffs. His uniform stayed in the dryer.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Spin class",
+      "text": "Miles took off without his shirt.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "other",
+      "name": "Out of order",
+      "text": "June shut the laundry for the evening.",
+      "when": {}
+    }
+  ]
+}

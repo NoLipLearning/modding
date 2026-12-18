@@ -51,6 +51,7 @@ const SHOUT_GAIN = 1.35;
 import { createVoiceCommands, type Heard } from './voiceCommands';
 import { createMic } from './mic/mic';
 import * as micStore from './mic/store';
+import { actorFor, react, warmActors } from './audio/identity';
 import { playPcm } from './audio/clips';
 import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
@@ -311,6 +312,7 @@ export function createPlay(d: PlayDeps) {
   let warmNext = false;
   /** Everyone on the call dressed as this run rolled them. */
   function dress(w: World): void {
+    warmActors(w);
     const looks = callLooks(w.incident, w.seed);
     d.views.setCivilians(w.incident.civilians, looks.civilians);
     d.views.setExtras(looks.extras);
@@ -466,7 +468,8 @@ export function createPlay(d: PlayDeps) {
         if (e.hit?.kind === 'driver') {
           sfx.thud(e.hit.p);
           // A body already dead (or killed by this very shot, whose groan is the 'down' event) stays quiet.
-          if (suspectOf(w, e).hp > 0) sfx.voice(SHOT_VOICES, e.hit.p, 0.95, 0.1);
+          if (suspectOf(w, e).hp > 0 && !react(w, e, 'pain', e.hit.p))
+            sfx.voice(SHOT_VOICES, e.hit.p, 0.95, 0.1);
         }
         gore.applyEvent(e, bodyOf(e));
         d.views.jolt(e);
@@ -587,12 +590,13 @@ export function createPlay(d: PlayDeps) {
     from?: Vec3,
     urgent = false,
   ): Promise<Spoken | null> | Spoken => {
-    if (e.dur === undefined) return say(e.text, voice, urgent, volume, from);
+    const actor = world ? actorFor(world, e, voice) : undefined;
+    if (e.dur === undefined) return say(e.text, voice, urgent, volume, from, actor);
     spokenLog.push({ t: Math.round(e.t * 1000) / 1000, text: e.text });
     if (spokenLog.length > 400) spokenLog.shift();
     // A shout is louder as well as quicker (the sim has already set how fast it is said).
     const loud = voice !== 'dispatch' && inflection(e.text) > 1 ? SHOUT_GAIN : 1;
-    return sayOnCue(e.text, voice, e.dur, volume * loud, from, e.rate ?? 1);
+    return sayOnCue(e.text, voice, e.dur, volume * loud, from, e.rate ?? 1, actor);
   };
   /** The caption of the line being said on each channel, so a cut-off can end it mid-sentence. */
   const saying: Partial<Record<Channel, { c: Caption; from: number; full: string }>> = {};
@@ -701,7 +705,13 @@ export function createPlay(d: PlayDeps) {
         const cop = e.who === 'officer';
         const from = !cop ? suspectOf(w, e).pos : mine(e) ? undefined : matePos(w, e);
         const dd = from ? Math.hypot(from.x - w.officer.pos.x, from.z - w.officer.pos.z) : 0;
-        sayAside(e.text, cop ? 'officer' : 'driver', Math.min(1, 6 / Math.max(6, dd)), from);
+        sayAside(
+          e.text,
+          cop ? 'officer' : 'driver',
+          Math.min(1, 6 / Math.max(6, dd)),
+          from,
+          actorFor(w, e, cop ? 'officer' : 'driver'),
+        );
         reactLog.push({ t: Math.round(e.t * 1000) / 1000, text: e.text });
         if (reactLog.length > 100) reactLog.shift();
         const label = w.incident.roles.driver.label;
@@ -717,7 +727,7 @@ export function createPlay(d: PlayDeps) {
       case 'tutorial': {
         const text = fillKeys(e.text, keyMap);
         sfx.radio(Math.min(6, text.length * 0.06));
-        caption(SERGEANT, text, say(text, 'dispatch'));
+        caption(SERGEANT, text, say(text, 'dispatch', false, 1, undefined, 'Dozer'));
         break;
       }
       case 'cmd': {
@@ -793,7 +803,10 @@ export function createPlay(d: PlayDeps) {
       }
       case 'civilianHit': {
         const c = w.civilians.find((x) => x.id === e.id) ?? w.walkers[walkerIndex(e.id)];
-        if (c) sfx.thud({ ...c.pos, y: 1 });
+        if (c) {
+          sfx.thud({ ...c.pos, y: 1 });
+          react(w, e, 'pain', c.pos, e.id);
+        }
         break;
       }
       case 'shot':
@@ -821,7 +834,8 @@ export function createPlay(d: PlayDeps) {
         if (e.hit?.kind === 'driver') {
           sfx.thud(e.hit.p);
           // A body already dead (or killed by this very shot, whose groan is the 'down' event) stays quiet.
-          if (suspectOf(w, e).hp > 0) sfx.voice(SHOT_VOICES, e.hit.p, 0.95, 0.1);
+          if (suspectOf(w, e).hp > 0 && !react(w, e, 'pain', e.hit.p))
+            sfx.voice(SHOT_VOICES, e.hit.p, 0.95, 0.1);
         }
         if (e.by === 'officer' && e.hit && e.hit.kind !== 'officer') {
           // Hit feel: a landed shot gets a crack, a brighter flash and a small extra camera kick.
@@ -887,7 +901,13 @@ export function createPlay(d: PlayDeps) {
         if (e.by !== 'officer' && e.phase === 'windup') quietVoice(['punch_effort'], undefined, 0.9);
         if (e.phase === 'land' && e.hit) {
           sfx.thud(e.by === 'officer' ? driverAt(w, e) : undefined);
-          if (e.by === 'officer' && suspectOf(w, e).hp > 0) quietVoice(HIT_VOICES, driverAt(w, e), 0.9, 0.05);
+          if (
+            e.by === 'officer' &&
+            suspectOf(w, e).hp > 0 &&
+            !sceneIsTalking() &&
+            !react(w, e, 'pain', driverAt(w, e))
+          )
+            quietVoice(HIT_VOICES, driverAt(w, e), 0.9, 0.05);
         }
         break;
       case 'hordeSpawn': {
@@ -922,7 +942,8 @@ export function createPlay(d: PlayDeps) {
         if (mine(e)) shoveAt = e.t;
         if (e.hit) {
           sfx.thud(driverAt(w, e));
-          if (suspectOf(w, e).hp > 0) quietVoice(HIT_VOICES, driverAt(w, e), 0.9, 0.05);
+          if (suspectOf(w, e).hp > 0 && !sceneIsTalking() && !react(w, e, 'pain', driverAt(w, e)))
+            quietVoice(HIT_VOICES, driverAt(w, e), 0.9, 0.05);
         }
         break;
       case 'cuffed':
@@ -949,7 +970,7 @@ export function createPlay(d: PlayDeps) {
           quietVoice(e.ok ? ['winded_gasp'] : ['resist_grunt'], driverAt(w, e), 0.9, 0.1);
         break;
       case 'tased':
-        sfx.tasedScream(driverAt(w, e));
+        if (!react(w, e, 'scream', driverAt(w, e))) sfx.tasedScream(driverAt(w, e));
         break;
       case 'door': {
         const dr = w.level.doors?.find((x) => x.id === e.id);
@@ -1013,7 +1034,8 @@ export function createPlay(d: PlayDeps) {
         // A suspect or officer going down: the dying groan, or the wind knocked out of them.
         // Someone dead is cut off mid-word (their groan below is the last sound they make).
         if (e.dead && world) cutOff(world, 'voice');
-        sfx.voice(e.dead ? ['dying_groan'] : ['winded_gasp'], e.pos, 0.9, 0.2);
+        if (!react(w, e, 'gasp', e.pos))
+          sfx.voice(e.dead ? ['dying_groan'] : ['winded_gasp'], e.pos, 0.9, 0.2);
       // falls through to the shared handling below
       case 'fall':
       case 'settled':

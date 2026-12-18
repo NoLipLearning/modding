@@ -21,6 +21,7 @@ import { DT, type Civilian, type CivState, type World } from '../types';
 import { CIV_LINES } from './lines';
 import { onGurney } from '../ems';
 import { bystanderBeat } from '../dialogue/beats';
+import { promptDue } from '../dialogue/silence';
 import { say } from '../dialogue/floor';
 
 const RADIUS = 0.28;
@@ -89,6 +90,8 @@ export const civActive = (c: Civilian) => c.state !== 'gone' && c.state !== 'dow
 export function civSay(world: World, c: Civilian, text: string, force = false): void {
   if (!force && world.t < c.speakAt) return;
   c.speakAt = world.t + 6 + world.rng.range(0, 4);
+  // Leave space for an overdue suspect prompt. Direct replies and alarms still take priority.
+  if (!force && promptDue(world)) return;
   say(
     world,
     { type: 'speak', who: 'civilian', civ: c.id, text },
