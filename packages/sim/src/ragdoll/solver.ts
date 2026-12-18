@@ -83,41 +83,28 @@ function solveConstraints(rd: Ragdoll, stiff: boolean, contact: Uint8Array): voi
   }
 }
 
-/** Pulls both hands together behind the lower back (cuffed). */
+/** Wrists chained together, about this far apart (m), and at most this far from the hips. */
+const CUFF_GAP = 0.08 * BODY_SCALE;
+const CUFF_REACH = 0.23 * BODY_SCALE;
+/** Share of the slack taken up per solver pass, so the chain draws the wrists in instead of snapping. */
+const CUFF_TAKE = 0.1;
+
+/**
+ * Cuffed: the wrists are chained together and held in at the hips.
+ *
+ * Eric (Dec 18): every cuffed suspect spun without end. The old code dragged both hands toward a spot
+ * behind the back on every solver pass. Nothing pushed back, so each pass added speed and turned the body;
+ * lying on his back the spot was under the floor and could never be reached, so it never stopped. Now the
+ * cuffs only work in pairs, like a real chain (wrist to wrist, wrist to hips). A pair pulls both ends toward
+ * each other and can't push the whole body around, so the body comes to rest within a second.
+ */
 function handsBehind(rd: Ragdoll): void {
   const p = rd.pos;
-  const v = (i: number) => ({ x: p[i * 3]!, y: p[i * 3 + 1]!, z: p[i * 3 + 2]! });
-  const pel = v(P.pelvis);
-  const nk = v(P.neck);
-  const sL = v(P.shoulderL);
-  const sR = v(P.shoulderR);
-  let yx = nk.x - pel.x,
-    yy = nk.y - pel.y,
-    yz = nk.z - pel.z;
-  const yl = Math.hypot(yx, yy, yz) || 1;
-  yx /= yl;
-  yy /= yl;
-  yz /= yl;
-  let xx = sL.x - sR.x,
-    xy = sL.y - sR.y,
-    xz = sL.z - sR.z;
-  const xl = Math.hypot(xx, xy, xz) || 1;
-  xx /= xl;
-  xy /= xl;
-  xz /= xl;
-  // front = X × Y; behind = -front
-  const fx = xy * yz - xz * yy,
-    fy = xz * yx - xx * yz,
-    fz = xx * yy - xy * yx;
-  const back = 0.15 * BODY_SCALE,
-    up = 0.1 * BODY_SCALE;
-  const tx = pel.x - fx * back + yx * up,
-    ty = pel.y - fy * back + yy * up,
-    tz = pel.z - fz * back + yz * up;
+  const gap = particleGap(p, P.handL, P.handR);
+  if (gap > CUFF_GAP) solveDistance(p, P.handL, P.handR, gap - (gap - CUFF_GAP) * CUFF_TAKE);
   for (const h of [P.handL, P.handR]) {
-    p[h * 3]! += (tx - p[h * 3]!) * 0.15;
-    p[h * 3 + 1]! += (ty - p[h * 3 + 1]!) * 0.15;
-    p[h * 3 + 2]! += (tz - p[h * 3 + 2]!) * 0.15;
+    const far = particleGap(p, h, P.pelvis);
+    if (far > CUFF_REACH) solveDistance(p, h, P.pelvis, far - (far - CUFF_REACH) * CUFF_TAKE);
   }
 }
 

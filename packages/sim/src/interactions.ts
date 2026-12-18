@@ -175,7 +175,7 @@ export function updateInteractions(world: World, input: PlayerInput): void {
   if (input.trunkGun && o.alive) trunkGun(world, input.trunkGun);
   // With a long gun in hand, the use key can't cuff, search, help or take anyone down.
   const busy = handsFull(o) && twoHandedJob(world);
-  if (busy && (pressed || input.aid)) refuseTwoHands(world);
+  if (busy && (pressed || (input.aid && canAid(world)))) refuseTwoHands(world);
   if (busy) {
     o.cuffProg = 0;
     o.autoCuff = false;
@@ -219,7 +219,8 @@ export function updateInteractions(world: World, input: PlayerInput): void {
   } else {
     o.cuffProg = 0;
   }
-  if ((input.aid || (pressed && !canCuff(world))) && canAid(world) && !busy) {
+  // Render aid has its own key (Eric, Dec 18: aid and handcuff on one button made no sense).
+  if (input.aid && canAid(world) && !busy) {
     const left = Math.round(aidSecondsLeft(world.driver));
     world.driver.aided = true;
     world.driver.bleed *= AID_BLEED;

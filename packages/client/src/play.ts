@@ -32,7 +32,6 @@ import {
   type Frame,
   type PlayerInput,
   BANDAGE_S,
-  cuffTantrum,
   driverSkeleton,
   type Officer,
   type World,
@@ -927,13 +926,7 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'cuffed':
         sfx.cuff(driverAt(w, e));
-        if (suspectOf(w, e).hp > 0)
-          quietVoice(
-            cuffTantrum(w) ? ['cuffed_spin_wheee', 'cuffed_tantrum'] : ['cuffed_sigh'],
-            driverAt(w, e),
-            0.9,
-            0.4,
-          );
+        if (suspectOf(w, e).hp > 0) quietVoice(['cuffed_sigh'], driverAt(w, e), 0.9, 0.4);
         break;
       case 'reload':
         sfx.reload();
