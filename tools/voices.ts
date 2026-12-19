@@ -1,3 +1,4 @@
+import { additions } from './dialogue-catalog';
 /**
  * Every line the game can say, for the voice clips. Usage:
  *   npm run voices            list the lines in content/voices/lines.json and content/voices/LINES.md
@@ -76,6 +77,7 @@ import { loadContent } from '../packages/server/src/content';
 import { LINES } from '../packages/sim/src/driver/lines';
 import { CIV_LINES } from '../packages/sim/src/civilians/lines';
 import { COMMON, questionsFor, storyText, type StoryFact } from '../packages/sim/src/dialogue/story';
+import { continuations, fullTopics, prompts, topics } from '../packages/sim/src/dialogue/checkin';
 import { PERSONALITIES } from '../packages/sim/src/driver/personality';
 import { findsLine } from '../packages/sim/src/search';
 import { BANTER_LINES, CREW_LINES } from '../packages/sim/src/banter';
@@ -300,6 +302,18 @@ function listLines(): void {
   );
 
   // 1. The tables.
+  for (const row of additions()) add(row.role === 'officer' ? 'officer' : 'driver', row.text);
+  Object.values(prompts).forEach((t) => add('officer', t));
+  add('officer', 'Tell me the whole story.');
+  for (const topic of [
+    ...Object.values(topics).flat(),
+    ...Object.values(fullTopics).flat(),
+    ...continuations,
+  ]) {
+    for (const text of [topic.question, topic.afterDetail, topic.afterListen]) add('officer', text);
+    for (const t of [topic.open, topic.detail, topic.listen, topic.help, topic.heard, topic.close])
+      add('driver', t);
+  }
   strings(LINES).forEach((t) => add('driver', t));
   strings(CIV_LINES).forEach((t) => add('civilian', t));
   for (const t of Object.values(COMMAND_TEXT)) add('officer', t);

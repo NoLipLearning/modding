@@ -1,8 +1,8 @@
-import { lineKey, type Vec3, type VoiceId } from '@ci/shared';
+import { actorFor, actorKey, voiceCast, lineKey, type Vec3, type VoiceId } from '@ci/shared';
 import { record } from './ledger';
 import { getVolumes, sfx } from './sfx';
 import { occlusionAt } from './acoustics';
-import { clipSoon, duckRadio, hasClip, playClip, playMumble, stopClips } from './clips';
+import { clipSoon, duckRadio, hasClip, playClip, playMumble, playPcm, stopClips } from './clips';
 import { SpeechQueue, VOICE_GAP, type Channel, type Spoken } from './speechQueue';
 
 export type Voice = VoiceId;
@@ -60,15 +60,17 @@ const DUCK = 0.35;
 /** A reaction sits under the line it reacts to. */
 const ASIDE_VOLUME = 0.7;
 
-const queue = new SpeechQueue({
-  now: () => performance.now() / 1000,
-  after: (s, fn) => void setTimeout(fn, s * 1000),
-});
+const queue = new SpeechQueue(
+  {
+    now: () => performance.now() / 1000,
+    after: (s, fn) => void setTimeout(fn, s * 1000),
+  },
+  true,
+);
 
 /**
- * Queued speech, never awaited for timing (some browsers never report that speech finished). The
- * dispatch radio is one channel, the people at the scene another, and the two may overlap, the
- * radio ducking while the officer speaks. Resolves when the line STARTS playing, with what
+ * Queued speech shares one audible channel with scene dialogue. Dispatch and scene
+ * jobs retain their labels so either can be cancelled independently. Resolves when the line STARTS playing, with what
  * captions need: `seconds` is the real length of a recorded clip; `ended` resolves when a
  * browser-voice utterance finishes. Both are null when unknown. Resolves null if the line was
  * replaced, went stale or was cleared. `urgent` lets a line cut in on the line that is playing.
@@ -81,25 +83,54 @@ export function say(
   urgent = false,
   volume = 1,
   from?: Vec3,
+  slot?: string,
 ): Promise<Spoken | null> {
   const channel: Channel = voice === 'dispatch' ? 'radio' : 'voice';
-  const clip = hasClip(text, voice);
+  const clip = hasClip(text, voice, slot);
+  const take = actorKey(slot, voice, lineKey(text));
+  const loading = clip ? null : clipSoon(text, voice, slot);
   let stopNow: (() => void) | undefined;
   return queue.enqueue({
     channel,
     // The browser voice has one global queue: everything spoken that way shares a lane.
-    lane: clip || !synth || !browserVoiceOn() ? undefined : 'tts',
-    who: voice,
+    lane: take || clip || !synth || !browserVoiceOn() ? undefined : 'tts',
+    who: slot ?? voice,
     text,
     urgent,
     play: () => {
+      stopAsides();
       if (voice === 'officer') duckRadio(DUCK);
       const occ = from ? occlusionAt(`say:${voice}`, from.x, 1.5, from.z) : null;
       const vol = occ ? volume * occ.gain : volume;
-      const c = playClip(text, voice, vol, occ ? occ.cutoff : undefined, 1, from);
+      const c = playClip(text, voice, vol, occ ? occ.cutoff : undefined, 1, from, 0, slot);
       if (c) {
         stopNow = c.stop;
         return { seconds: c.seconds, ended: null };
+      }
+      if (take || loading) {
+        const seconds = (take ? voiceCast.seconds[take] : undefined) ?? lineSeconds(text);
+        let cancelled = false;
+        const began = performance.now();
+        stopNow = () => {
+          cancelled = true;
+        };
+        void clipSoon(text, voice, slot)?.then((ok) => {
+          const gone = (performance.now() - began) / 1000;
+          if (!ok || cancelled || gone > seconds * LATE_JOIN) return;
+          const late = playClip(text, voice, vol, occ?.cutoff, 1, from, gone, slot);
+          if (late) stopNow = late.stop;
+        });
+        if (take && !voiceCast.seconds[take])
+          record({
+            kind: 'mumble',
+            speaker: voice,
+            text,
+            key: lineKey(text),
+            slot,
+            actor: actorFor(slot),
+            gain: 0,
+          });
+        return { seconds, ended: null };
       }
       if (!synth || !browserVoiceOn()) {
         // Radio static stands in for the missing clip: a fallback, as far as the ledger is concerned.
@@ -135,6 +166,7 @@ export function say(
     },
     stop: () => stopNow?.(),
     done: () => {
+      if (loading) stopNow?.();
       if (voice === 'officer') duckRadio(1);
     },
   });
@@ -154,7 +186,7 @@ let cueId = 0;
  * A line the game has timed (the sim decides who has the floor and for how long, the same for every
  * player): it starts now and lasts `seconds`. Nothing here waits or drops. A line at the scene with
  * no clip is a murmur under its caption; only the radio falls back to the browser's voice.
- * Lines lines from outside the
+ * Lines from outside the
  * sim that use the queue (the tutorial, the video's narrator) wait behind it.
  */
 export function sayOnCue(
@@ -165,36 +197,54 @@ export function sayOnCue(
   from?: Vec3,
   /** How fast the sim says the line is delivered (1 = as recorded). */
   rate = 1,
+  slot?: string,
+  captionOnly = false,
+  awaitingReply = false,
+  mic?: { samples: Float32Array; rate: number },
 ): Spoken {
   const channel: Channel = voice === 'dispatch' ? 'radio' : 'voice';
-  queue.hold(channel, seconds + VOICE_GAP);
+  queue.reserve(seconds + (awaitingReply ? 1.65 : VOICE_GAP));
+  onCue[channel === 'voice' ? 'radio' : 'voice']?.stop();
+  stopAsides();
   const id = ++cueId;
   // One voice at a time: the game has given this line the floor, so whatever is still sounding
-  // on the channel (a clip that ran longer than the game allowed for it) fades out instead of
+  // on the channel (a clip that ran longer than the game allowed for it) stops instead of
   // playing on underneath and turning both lines into mush.
   onCue[channel]?.stop();
-  // Nobody talks over their own aside.
-  asides[voice]?.();
-  delete asides[voice];
+
   const occ = from ? occlusionAt(`say:${voice}`, from.x, 1.5, from.z) : null;
   const vol = occ ? volume * occ.gain : volume;
   if (voice === 'officer') duckRadio(DUCK);
   let stop: () => void = () => undefined;
-  const c = playClip(text, voice, vol, occ ? occ.cutoff : undefined, rate, from);
+  const c =
+    (mic && playPcm(mic.samples, mic.rate, vol)) ||
+    playClip(text, voice, vol, occ ? occ.cutoff : undefined, rate, from, 0, slot);
   if (c) stop = c.stop;
-  else if (channel === 'voice') {
+  else if (channel === 'voice' || actorFor(slot)) {
     // No recording yet: the caption carries the words and a murmur stands in for the voice. The
     // browser's own voice says one thing at a time and would push the lines after it back.
-    const m = playMumble(voice, seconds, vol, from, text, !!occ?.cutoff);
+    const m =
+      actorFor(slot) || captionOnly ? null : playMumble(voice, seconds, vol, from, text, !!occ?.cutoff);
+    const take = actorKey(slot, voice, lineKey(text));
+    if ((take && !voiceCast.seconds[take]) || (!take && captionOnly && !clipSoon(text, voice, slot)))
+      record({
+        kind: 'mumble',
+        speaker: voice,
+        text,
+        key: lineKey(text),
+        slot,
+        actor: actorFor(slot),
+        gain: 0,
+      });
     if (m) stop = m.stop;
     // The clip may be on disk and just not downloaded yet (thousands load in the background):
     // fetch it now and, if it lands while the line still has a while to run, swap the murmur for
     // the real voice, joining the line where it has got to.
     const began = performance.now() / 1000;
-    void clipSoon(text, voice)?.then((ok) => {
+    void clipSoon(text, voice, slot)?.then((ok) => {
       const gone = performance.now() / 1000 - began;
       if (!ok || onCue[channel]?.id !== id || gone > seconds * LATE_JOIN) return;
-      const late = playClip(text, voice, vol, occ ? occ.cutoff : undefined, rate, from, gone);
+      const late = playClip(text, voice, vol, occ ? occ.cutoff : undefined, rate, from, gone, slot);
       if (!late) return;
       m?.stop();
       stop = late.stop;
@@ -242,20 +292,49 @@ export function sayOnCue(
       done();
     },
   };
-  setTimeout(done, seconds * 1000);
+  setTimeout(() => {
+    if (!over) {
+      stop();
+      done();
+    }
+  }, seconds * 1000);
   return { seconds, ended: null };
+}
+
+// Live microphone commands share the same channel, including their stop callback.
+export function sayMic(text: string, mic: { samples: Float32Array; rate: number }): Spoken {
+  return sayOnCue(
+    text,
+    'officer',
+    mic.samples.length / mic.rate,
+    1,
+    undefined,
+    1,
+    undefined,
+    false,
+    false,
+    mic,
+  );
 }
 
 /** The short reaction each voice is in the middle of, if any. */
 const asides: Partial<Record<Voice, () => void>> = {};
 
+function stopAsides() {
+  for (const v of Object.keys(asides) as Voice[]) {
+    asides[v]?.();
+    delete asides[v];
+  }
+}
+
 /**
- * A word dropped in under someone else's line ("Uh huh.", "Okay."). It holds no channel, ducks
+ * A word in a quiet gap ("Uh huh.", "Okay."). It holds no channel, ducks
  * nothing and delays nothing. Only a recorded clip is played: the browser's own voice says one
  * thing at a time, so using it here would push the real lines back.
  */
-export function sayAside(text: string, voice: Voice, volume = 1, from?: Vec3): boolean {
-  asides[voice]?.();
+export function sayAside(text: string, voice: Voice, volume = 1, from?: Vec3, slot?: string): boolean {
+  if (queue.busy() || onCue.voice || onCue.radio) return false;
+  stopAsides();
   const occ = from ? occlusionAt(`say:${voice}`, from.x, 1.5, from.z) : null;
   const c = playClip(
     text,
@@ -264,8 +343,34 @@ export function sayAside(text: string, voice: Voice, volume = 1, from?: Vec3): b
     occ ? occ.cutoff : undefined,
     1,
     from,
+    0,
+    slot,
   );
-  if (!c) return false;
+  if (!c) {
+    if (!actorFor(slot)) return false;
+    const ready = clipSoon(text, voice, slot);
+    if (!ready) return false;
+    const began = performance.now();
+    let cancelled = false;
+    asides[voice] = () => {
+      cancelled = true;
+    };
+    void ready.then((ok) => {
+      if (!ok || cancelled || performance.now() - began > 180) return;
+      const late = playClip(
+        text,
+        voice,
+        (occ ? volume * occ.gain : volume) * ASIDE_VOLUME,
+        occ?.cutoff,
+        1,
+        from,
+        0,
+        slot,
+      );
+      if (late) asides[voice] = late.stop;
+    });
+    return true;
+  }
   asides[voice] = c.stop;
   return true;
 }
@@ -287,7 +392,7 @@ export function stopSpeech(): void {
   cutSpeech('radio');
   cutSpeech('voice');
   stopClips();
-  for (const v of Object.keys(asides) as Voice[]) delete asides[v];
+  stopAsides();
   duckRadio(1);
   try {
     synth?.cancel();
@@ -296,7 +401,7 @@ export function stopSpeech(): void {
   }
 }
 
-/** True while someone at the scene is in the middle of a spoken line: a game-timed one or one from the speech queue. */
+/** True while someone at the scene is in the middle of a spoken line (the game-timed ones). */
 export function sceneIsTalking(): boolean {
-  return onCue.voice !== null || queue.busy('voice');
+  return !!(onCue.voice || onCue.radio || queue.busy());
 }

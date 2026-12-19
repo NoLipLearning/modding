@@ -1,4 +1,16 @@
-import { estimateLineSeconds, lineKey, type SimEvent, type VoiceId } from '@ci/shared';
+import { noticed } from '../brain';
+import { distraction } from './personal';
+import { reactToTurn, stopReaction } from './reactions';
+import {
+  actorFor,
+  actorKey,
+  voiceCast,
+  speakerSlot,
+  estimateLineSeconds,
+  lineKey,
+  type SimEvent,
+  type VoiceId,
+} from '@ci/shared';
 import lengthsJson from '../../../../content/dialogue/lineLengths.json' with { type: 'json' };
 import type { World } from '../types';
 import { deliveryRate, inflection, radioHeld, sceneBusy, RADIO_ASIDE_KEEP } from './delivery';
@@ -27,9 +39,18 @@ export type SpokenEvent = Extract<SimEvent, { type: 'speak' | 'cmd' | 'ask' | 'r
 /** A line to say: its event without the time, which the floor fills in. */
 export type Line = SpokenEvent extends infer E ? (E extends SpokenEvent ? Omit<E, 't'> : never) : never;
 type Lane = 'talk' | 'radio';
-type Now = { who: string; voice: VoiceId; civ?: string; from: number; until: number; conv?: boolean };
+type Now = {
+  checkin?: boolean;
+  listenerIndex?: number;
+  who: string;
+  voice: VoiceId;
+  civ?: string;
+  from: number;
+  until: number;
+  conv?: boolean;
+};
 /** A talk or question key pressed mid-line. */
-export type Held = { command?: string; ask?: string; firm?: boolean; at: number };
+export type Held = { command?: string; ask?: string; spokenAsk?: boolean; firm?: boolean; at: number };
 type Waiting = {
   e: SpokenEvent;
   asked: number;
@@ -40,6 +61,9 @@ type Waiting = {
 };
 
 export type Floor = {
+  spokenAsk?: string;
+  remark?: { index: number; end: number };
+  exchange?: import('./checkin').Exchange;
   /** The line being said in each lane, until it ends. */
   now: { talk: Now | null; radio: Now | null };
   /** When each lane is free for the next speaker (the line's end plus a breath). */
@@ -150,7 +174,7 @@ export const CAST_RATES = [1, 0.93, 1.07, 0.88, 1.12, 0.96, 1.04] as const;
  */
 export function castRate(world: World, e: SpokenEvent): number {
   const voice = voiceOf(e);
-  if (e.type === 'radio' || voice === 'dispatch') return 1;
+  if (e.type === 'radio' || voice === 'dispatch' || actorFor(speakerSlot(world.incident.id, e))) return 1;
   const cast = (world.floor.cast ??= {});
   const key = whoOf(e);
   const had = cast[key];
@@ -175,7 +199,9 @@ export function voiceOf(e: SpokenEvent): VoiceId {
 }
 
 /** How long a line takes to say: its clip's length, or an estimate from its words. */
-export function lineSeconds(text: string, voice: VoiceId): number {
+export function lineSeconds(text: string, voice: VoiceId, slot?: string): number {
+  const take = actorKey(slot, voice, lineKey(text));
+  if (take && voiceCast.seconds[take]) return voiceCast.seconds[take]!;
   return LENGTHS[`${voice}/${lineKey(text)}`] ?? estimateLineSeconds(text);
 }
 
@@ -200,7 +226,7 @@ function speakerDead(world: World, e: SpokenEvent): boolean {
 function start(world: World, e: SpokenEvent, lane: Lane, asked: number): void {
   const f = world.floor;
   e.t = world.t;
-  e.dur = lineSeconds(e.text, voiceOf(e));
+  e.dur = lineSeconds(e.text, voiceOf(e), speakerSlot(world.incident.id, e));
   // Each person keeps their own take on their voice (the cast), and the main suspect's delivery
   // follows their state: quicker when panicking, slower when drunk.
   let rate = castRate(world, e);
@@ -212,10 +238,18 @@ function start(world: World, e: SpokenEvent, lane: Lane, asked: number): void {
     e.rate = rate;
     e.dur = Math.round((e.dur / rate) * 100) / 100;
   }
+  // Mic input arrives on release. Only spend a tick acknowledging it, never replay it live.
+  if (e.type === 'ask' && e.spoken) e.dur = 1 / 30;
   if (world.t - asked > 0.05) e.wait = Math.round((world.t - asked) * 100) / 100;
+  if (lane === 'talk') reactToTurn(world, e, e.dur);
   f.now[lane] = {
     who: whoOf(e),
+    ...((e.type === 'ask' && e.id.startsWith('check:')) || (e.type === 'speak' && e.checkin)
+      ? { checkin: true }
+      : {}),
+    ...(e.type === 'ask' || (e.type === 'speak' && e.who === 'driver') ? { listenerIndex: e.si ?? 0 } : {}),
     voice: voiceOf(e),
+
     ...(e.type === 'speak' && e.civ ? { civ: e.civ } : {}),
     ...(e.type === 'ask' || (e.type === 'cmd' && e.group === 'talk') ? { conv: true } : {}),
     from: world.t,
@@ -226,6 +260,28 @@ function start(world: World, e: SpokenEvent, lane: Lane, asked: number): void {
   // The exchange lasts through the officer's line, a moment for the reply to start, and the reply.
   if (f.now[lane]!.conv) f.convUntil = world.t + e.dur + REPLY_WINDOW;
   else if (e.type === 'speak' && e.who === 'driver' && world.t <= f.convUntil) f.convUntil = world.t + e.dur;
+  // A new speaker replaces the old conversational cue. Radio traffic does not.
+  if (lane === 'talk') {
+    delete f.remark;
+    if (e.type === 'speak' && e.who === 'driver' && !e.si && e.continuation !== undefined)
+      f.remark = { index: e.continuation, end: world.t + e.dur };
+  }
+  if (lane === 'talk' && f.exchange) {
+    if (e.type === 'speak' && e.checkin && e.text === f.exchange.reply) {
+      f.exchange.until = world.t + e.dur;
+      f.unasked.nextAt = Math.max(f.unasked.nextAt, f.exchange.until + 18);
+    } else if (e.type === 'cmd' || (e.type === 'ask' && !e.id.startsWith('check:')))
+      f.exchange = { step: 'done', reply: '', until: world.t };
+  }
+  if (e.type === 'ask' && !e.si && world.driver.brain) {
+    const kind =
+      e.id === 'accuse' || e.id.startsWith('callout:')
+        ? 'accuse'
+        : e.id.startsWith('chat:')
+          ? e.id.slice(5)
+          : '';
+    if (kind) noticed(world.driver.brain, 'dialogue:' + kind, world.t, String(e.oi ?? 0));
+  }
   world.events.push(e);
 }
 
@@ -236,6 +292,10 @@ function cut(world: World, lane: Lane): void {
   f.freeAt[lane] = world.t;
   f.endedAt[lane] = Math.min(f.endedAt[lane], world.t);
   if (!n || n.until <= world.t) return;
+  if (lane === 'talk' && f.exchange && (f.exchange.until === undefined || f.exchange.until > world.t))
+    f.exchange = { step: 'done', reply: '', until: world.t };
+  if (lane === 'talk') delete f.remark;
+  if (n.listenerIndex !== undefined) stopReaction(world, n.listenerIndex, n.from);
   f.now[lane] = null;
   f.cuts++;
   const who = n.voice === 'dispatch' || n.voice === 'narrator' ? 'dispatch' : n.voice;
@@ -250,11 +310,12 @@ function cut(world: World, lane: Lane): void {
 
 export type SayOpts = {
   /**
+   * `listen`: wait for the current speaker even when asking a question.
    * `wait` (default): takes its turn, however long. `remark`: said only if a gap comes within a
    * couple of seconds. `cut`: starts now, stopping whoever is speaking and anything waiting to be
    * said at the scene (the officer cutting in, a shouted order, "shots fired" on the radio).
    */
-  how?: 'wait' | 'remark' | 'cut' | 'butt';
+  how?: 'listen' | 'wait' | 'remark' | 'cut' | 'butt';
   /**
    * Radio only: colour, not news (a joke from dispatch, a word about the neighbourhood). It waits
    * for a real gap at the scene and is let go if none comes, so it never talks over anyone.
@@ -274,8 +335,9 @@ export type SayOpts = {
 export function say(world: World, line: Line, opts: SayOpts = {}): boolean {
   const f = world.floor;
   const e = { ...line, t: world.t } as SpokenEvent;
+  if (e.type === 'ask' && f.spokenAsk === e.id) e.spoken = true;
   // The suspect and officer the code is acting as, the way their wrappers tag events made now.
-  if (world.si > 0 && e.type === 'speak' && e.who === 'driver') e.si = world.si;
+  if (world.si > 0 && (e.type === 'ask' || (e.type === 'speak' && e.who === 'driver'))) e.si = world.si;
   if (world.oiTag > 0) e.oi = world.oiTag;
   if (speakerDead(world, e)) {
     f.dropped++;
@@ -284,6 +346,7 @@ export function say(world: World, line: Line, opts: SayOpts = {}): boolean {
   const lane = laneOf(e);
   const how = opts.how ?? 'wait';
   if (how === 'cut') {
+    if (lane === 'talk' && f.exchange) f.exchange = { step: 'done', reply: '', until: world.t };
     // What was waiting to be said at the scene belongs to the moment that just ended.
     const before = f.waiting.length;
     f.waiting = f.waiting.filter((w) => w.lane !== lane);
@@ -301,6 +364,8 @@ export function say(world: World, line: Line, opts: SayOpts = {}): boolean {
     const before = f.waiting.length;
     f.waiting = f.waiting.filter((w) => w.lane !== lane);
     f.dropped += before - f.waiting.length;
+    if (f.exchange?.promised && n.checkin && world.driver.brain && f.exchange.owner === world.oiTag)
+      noticed(world.driver.brain, 'dialogue:promise', world.t, String(world.oiTag));
     f.cutIn = { at: world.t, who: n.who, by: world.oiTag, left: n.until - world.t };
     // A nervous person may lose their place (the answer to this very question shows it).
     f.lostPlace = n.who.startsWith('driver:') && world.driver.temper.kind === 'nervous';
@@ -340,8 +405,38 @@ export function say(world: World, line: Line, opts: SayOpts = {}): boolean {
   return false;
 }
 
+// Distance and sudden commotion can suspend a reply once. A new order or topic replaces it.
+function checkScene(world: World) {
+  const f = world.floor,
+    x = f.exchange;
+  if (
+    !x ||
+    x.owner === undefined ||
+    (!x.pausedUntil && x.step === 'done' && !x.inquiry && x.until !== undefined && x.until <= world.t)
+  )
+    return;
+  const cause = distraction(world, x.owner);
+  if (x.pausedUntil !== undefined) {
+    if (x.pausedUntil < world.t || cause === 'end') f.exchange = { step: 'done', reply: '', until: world.t };
+    return;
+  }
+  if (!cause || (x.until !== undefined && x.until <= world.t && cause !== 'end')) return;
+  const before = f.waiting.length;
+  f.waiting = f.waiting.filter(
+    ({ e }) => !(e.type === 'ask' && e.id.startsWith('check:')) && !(e.type === 'speak' && e.checkin),
+  );
+  f.dropped += before - f.waiting.length;
+  if (f.now.talk?.checkin) cut(world, 'talk');
+  for (const [i, h] of Object.entries(f.held)) if (h.ask?.startsWith('check:')) delete f.held[Number(i)];
+  f.exchange =
+    cause === 'pause' && !x.resumed
+      ? { ...x, pausedUntil: world.t + 12, until: world.t }
+      : { step: 'done', reply: '', until: world.t };
+}
+
 /** Once a tick: lines whose turn has come are said, and remarks that waited too long are let go. */
 export function updateFloor(world: World): void {
+  checkScene(world);
   const f = world.floor;
   // Someone who has just died is cut off mid-word, and what they had lined up is let go.
   const n = f.now.talk;
@@ -356,7 +451,11 @@ export function updateFloor(world: World): void {
     if (dead) cut(world, 'talk');
   }
   const before = f.waiting.length;
-  f.waiting = f.waiting.filter((w) => !speakerDead(world, w.e));
+  f.waiting = f.waiting.filter((w) => {
+    if (!speakerDead(world, w.e)) return true;
+    if (w.e.type === 'speak' && w.e.checkin) f.exchange = { step: 'done', reply: '', until: world.t };
+    return false;
+  });
   f.dropped += before - f.waiting.length;
   for (const lane of ['talk', 'radio'] as const) {
     if (f.now[lane] && f.now[lane].until <= world.t) f.now[lane] = null;
@@ -420,21 +519,24 @@ export function officerMidLine(world: World, i: number): boolean {
 export function talkKeys(
   world: World,
   i: number,
-  pressed: { command?: string; ask?: string; firm?: boolean },
+  pressed: { command?: string; ask?: string; spokenAsk?: boolean; firm?: boolean },
   actsNow: (command: string) => boolean,
-): { command?: string; ask?: string; firm?: boolean } {
+): { command?: string; ask?: string; spokenAsk?: boolean; firm?: boolean } {
   const f = world.floor;
   if (pressed.command !== undefined && actsNow(pressed.command)) {
     delete f.held[i];
     return pressed;
   }
-  const mid = officerMidLine(world, i);
+  const pending = f.exchange && (f.exchange.until === undefined || f.exchange.until > world.t);
+  // A deliberate new question can move on from a long answer. It still cannot duplicate that answer.
+  const movingOn = pressed.ask && !pressed.ask.startsWith('check:') && f.now.talk?.who.startsWith('driver:');
+  const mid = officerMidLine(world, i) || (!!pending && !movingOn);
   if (pressed.command !== undefined || pressed.ask !== undefined) {
     if (!mid) {
       delete f.held[i];
       return pressed;
     }
-    f.held[i] = { ...pressed, at: world.t };
+    if (!pressed.ask?.startsWith('check:') || !pending) f.held[i] = { ...pressed, at: world.t };
     return {};
   }
   const h = f.held[i];
@@ -444,6 +546,7 @@ export function talkKeys(
   return {
     ...(h.command !== undefined ? { command: h.command } : {}),
     ...(h.ask !== undefined ? { ask: h.ask } : {}),
+    ...(h.spokenAsk ? { spokenAsk: true } : {}),
     ...(h.firm ? { firm: true } : {}),
   };
 }
@@ -465,6 +568,7 @@ export function talkDoneAt(world: World): number {
   const f = world.floor;
   let t = Math.max(world.t, f.freeAt.talk);
   for (const w of f.waiting)
-    if (w.lane === 'talk') t += lineSeconds(w.e.text, voiceOf(w.e)) + (w.beat ?? FLOOR_GAP);
+    if (w.lane === 'talk')
+      t += lineSeconds(w.e.text, voiceOf(w.e), speakerSlot(world.incident.id, w.e)) + (w.beat ?? FLOOR_GAP);
   return t;
 }
