@@ -436,6 +436,11 @@
  },
  {
   "voice": "civilian",
+  "key": "give-me-a-second-im-checking-ce0a0d",
+  "text": "Give me a second. I'm checking the back seat."
+ },
+ {
+  "voice": "civilian",
   "key": "gran-you-didnt-call-i-told-75372a",
   "text": "Gran, you didn't call? I told you to call. Did you eat?"
  },
@@ -1161,6 +1166,11 @@
  },
  {
   "voice": "civilian",
+  "key": "i-can-get-the-strip-keep-88d98b",
+  "text": "I can get the strip. Keep an eye on traffic."
+ },
+ {
+  "voice": "civilian",
   "key": "i-cant-be-here-972a20",
   "text": "I can't be here."
  },
@@ -1241,6 +1251,16 @@
  },
  {
   "voice": "civilian",
+  "key": "i-got-the-time-ill-write-64a2d6",
+  "text": "I got the time. I'll write down what I saw."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-had-a-whole-opening-worked-2f8ab9",
+  "text": "I had a whole opening worked out in the car."
+ },
+ {
+  "voice": "civilian",
   "key": "i-had-money-on-the-little-b45c5d",
   "text": "I had money on the little guy."
  },
@@ -1258,6 +1278,11 @@
   "voice": "civilian",
   "key": "i-heard-her-scream-and-something-bfd8c9",
   "text": "I heard her scream and something smash. Third time this year."
+ },
+ {
+  "voice": "civilian",
+  "key": "i-heard-her-the-first-time-2410bd",
+  "text": "I heard her the first time. I thought you did too."
  },
  {
   "voice": "civilian",
@@ -1511,6 +1536,16 @@
  },
  {
   "voice": "civilian",
+  "key": "ill-check-the-seat-before-we-6f44df",
+  "text": "I'll check the seat before we go."
+ },
+ {
+  "voice": "civilian",
+  "key": "ill-finish-the-notes-you-drive-5f2b30",
+  "text": "I'll finish the notes. You drive."
+ },
+ {
+  "voice": "civilian",
   "key": "ill-give-him-the-dollar-eighty-e4b1d2",
   "text": "I'll give him the dollar eighty-three. Out of my own pocket. Please."
  },
@@ -1518,6 +1553,16 @@
   "voice": "civilian",
   "key": "ill-need-that-shooting-in-writing-e4455d",
   "text": "I'll need that shooting in writing, thirty days before it happens."
+ },
+ {
+  "voice": "civilian",
+  "key": "ill-take-the-second-statement-if-cf9a11",
+  "text": "I'll take the second statement if you want."
+ },
+ {
+  "voice": "civilian",
+  "key": "ill-talk-to-her-you-take-ab2a15",
+  "text": "I'll talk to her. You take the guy with the sign."
  },
  {
   "voice": "civilian",
@@ -2066,6 +2111,11 @@
  },
  {
   "voice": "civilian",
+  "key": "lets-get-back-behind-the-car-d3d253",
+  "text": "Let's get back behind the car."
+ },
+ {
+  "voice": "civilian",
   "key": "look-at-my-face-look-at-0cad8c",
   "text": "Look at my face, look at it!"
  },
@@ -2426,6 +2476,11 @@
  },
  {
   "voice": "civilian",
+  "key": "that-place-eats-quarters-im-still-e1968c",
+  "text": "That place eats quarters. I'm still out a dollar."
+ },
+ {
+  "voice": "civilian",
   "key": "thats-him-again-every-night-this-899904",
   "text": "That's him again. Every night this week."
  },
@@ -2738,6 +2793,11 @@
   "voice": "civilian",
   "key": "vehicle-has-stopped-a-house-on-c82346",
   "text": "Vehicle has stopped. a house on Main St stopped it."
+ },
+ {
+  "voice": "civilian",
+  "key": "want-me-to-do-the-talking-080c80",
+  "text": "Want me to do the talking on this one?"
  },
  {
   "voice": "civilian",
@@ -3221,6 +3281,31 @@
  },
  {
   "voice": "dispatch",
+  "key": "copy-if-youre-transporting-call-in-746efc",
+  "text": "Copy. If you're transporting, call in your mileage."
+ },
+ {
+  "voice": "dispatch",
+  "key": "copy-stay-off-the-roadway-ill-968d3c",
+  "text": "Copy. Stay off the roadway. I'll get the next unit in position."
+ },
+ {
+  "voice": "dispatch",
+  "key": "copy-twelve-ill-close-it-out-1300f4",
+  "text": "Copy, Twelve. I'll close it out on my end."
+ },
+ {
+  "voice": "dispatch",
+  "key": "copy-twelve-ill-keep-the-channel-01dbce",
+  "text": "Copy, Twelve. I'll keep the channel clear."
+ },
+ {
+  "voice": "dispatch",
+  "key": "copy-twelve-mark-down-what-time-9b2a6e",
+  "text": "Copy, Twelve. Mark down what time you used force."
+ },
+ {
+  "voice": "dispatch",
   "key": "copy-unit-12-medic-7-has-007f82",
   "text": "Copy, Unit 12. Medic 7 has cleared. Starting another unit."
  },
@@ -3248,6 +3333,11 @@
   "voice": "dispatch",
   "key": "copy-unit-12-unit-14-is-1751c9",
   "text": "Copy, Unit 12. Unit 14 is en route to you, about twenty seconds out."
+ },
+ {
+  "voice": "dispatch",
+  "key": "copy-watch-your-step-picking-those-b81145",
+  "text": "Copy. Watch your step picking those up."
  },
  {
   "voice": "dispatch",
@@ -3306,6 +3396,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "got-your-copy-twelve-i-was-39b89c",
+  "text": "Got your copy, Twelve. I was about to give that one to Fourteen."
+ },
+ {
+  "voice": "dispatch",
   "key": "headquarters-confirms-the-building-is-no-6070fb",
   "text": "Headquarters confirms the building is not haunted. The building is, however, very old."
  },
@@ -3328,6 +3423,11 @@
   "voice": "dispatch",
   "key": "headquarters-reminds-all-units-to-switch-ef2d2c",
   "text": "Headquarters reminds all units to switch on your body camera, or at least look like you meant to."
+ },
+ {
+  "voice": "dispatch",
+  "key": "ive-got-the-market-manager-on-4c572d",
+  "text": "I've got the market manager on the line. She's waiting by the fruit stand."
  },
  {
   "voice": "dispatch",
@@ -3431,6 +3531,11 @@
  },
  {
   "voice": "dispatch",
+  "key": "the-callers-still-inside-spin-cycle-ae425e",
+  "text": "The caller's still inside Spin Cycle. Listen for the change machine."
+ },
+ {
+  "voice": "dispatch",
   "key": "the-captain-wishes-to-remind-everyone-48292b",
   "text": "The captain wishes to remind everyone that \"It is what it is\" is not an incident category."
  },
@@ -3443,6 +3548,21 @@
   "voice": "dispatch",
   "key": "the-department-wishes-to-remind-you-6ac06d",
   "text": "The department wishes to remind you that the slogan is \"To Protect and Pause.\" Please pause responsibly."
+ },
+ {
+  "voice": "dispatch",
+  "key": "twelve-i-need-a-head-count-adec10",
+  "text": "Twelve, I need a head count. Is everybody with you?"
+ },
+ {
+  "voice": "dispatch",
+  "key": "twelve-youre-back-in-service-ce07d0",
+  "text": "Twelve, you're back in service."
+ },
+ {
+  "voice": "dispatch",
+  "key": "twelve-youre-clear-ill-get-the-c7c7e6",
+  "text": "Twelve, you're clear. I'll get the other unit's number for your report."
  },
  {
   "voice": "dispatch",

@@ -52,10 +52,31 @@ export function preloadClips(): void {
       trims = data?.clips ?? {};
     })
     .catch(() => undefined);
-  fetch(`${base()}index.json`)
+  void loadIndex(0);
+}
+
+/** How many times a failed clip list download is tried again, and the first wait (doubling). */
+const INDEX_TRIES = 5;
+const INDEX_RETRY_MS = 2000;
+
+/**
+ * Downloads the clip list. A failed download (a dropped connection, the free server waking up) is
+ * tried again with growing waits instead of leaving every line on the stand-in voice until a
+ * refresh (ChatGPT's bug list, Dec 19). Lines spoken meanwhile use the browser voice, as before.
+ */
+export function loadIndex(attempt: number, get: typeof fetch = fetch): Promise<void> {
+  const retry = () => {
+    if (attempt + 1 >= INDEX_TRIES) {
+      index ??= {};
+      return;
+    }
+    setTimeout(() => void loadIndex(attempt + 1, get), INDEX_RETRY_MS * 2 ** attempt);
+  };
+  return get(`${base()}index.json`)
     .then((r) => (r.ok ? (r.json() as Promise<Index>) : null))
     .then((data) => {
-      index = data?.clips ?? {};
+      if (!data?.clips) return retry();
+      index = data.clips;
       const ids = loadOrder(startupIds(index));
       let next = 0;
       const worker = async () => {
@@ -63,9 +84,15 @@ export function preloadClips(): void {
       };
       for (let i = 0; i < 3; i++) void worker();
     })
-    .catch(() => {
-      index = {};
-    });
+    .catch(retry);
+}
+
+/** For tests: whether the clip list has arrived, and a way to forget it. */
+export function clipIndexSize(): number | null {
+  return index ? Object.keys(index).length : null;
+}
+export function resetClipIndex(): void {
+  index = null;
 }
 
 /**

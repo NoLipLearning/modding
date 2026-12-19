@@ -77,11 +77,19 @@ export function whenSample(name: string, cb: (b: AudioBuffer) => void): void {
  * Plays one variation of a recorded sound into `dest` and returns true, or returns false when the
  * recording isn't there (the caller then synthesizes it).
  */
-export function playSample(name: string, dest: AudioNode | null, vol = 1, delay = 0, rate = 1): boolean {
+export function playSample(
+  name: string,
+  dest: AudioNode | null,
+  vol = 1,
+  delay = 0,
+  rate = 1,
+  /** Which take to use (any whole number; kept the same for one person so their voice never changes). */
+  pick?: number,
+): boolean {
   const list = buffers.get(name);
   if (!ctx || !dest || !list?.length) return false;
   const src = ctx.createBufferSource();
-  src.buffer = list[Math.floor(Math.random() * list.length)]!;
+  src.buffer = list[pick === undefined ? Math.floor(Math.random() * list.length) : pick % list.length]!;
   src.playbackRate.value = rate * (0.96 + Math.random() * 0.08);
   const g = ctx.createGain();
   g.gain.value = vol;

@@ -61,9 +61,18 @@ export function restoreShift(level: Level, incidents: readonly Incident[], snap:
   };
 }
 
-/** A short hash of the shift's state, for co-op drift checks. */
+/**
+ * A short hash of the shift's state, for co-op drift checks. It covers the shift radio too: two
+ * players hearing different dispatch lines is drift (ChatGPT found it passing the check, Dec 19).
+ */
 export function shiftHash(shift: Shift): string {
-  return `${stateHash(shiftWorld(shift))}.${shift.calls.length}.${shift.call ? 1 : 0}`;
+  const last = shift.radio.at(-1);
+  let h = 0x811c9dc5;
+  for (const ch of last ? `${last.who}:${last.text}` : '') {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return `${stateHash(shiftWorld(shift))}.${shift.calls.length}.${shift.call ? 1 : 0}.${shift.radio.length}.${h.toString(16)}`;
 }
 
 /** A player joins a shift under way: an officer of their own on patrol, and on the call if one is on. */

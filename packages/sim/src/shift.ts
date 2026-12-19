@@ -94,6 +94,11 @@ export type ShiftCall = {
   result?: { grade: Grade; score: number; outcome: string };
   /** The call's recording, for its incident video. */
   recording?: Recording;
+  /**
+   * What happened on the call, kept apart from `recording` because a co-op snapshot drops
+   * recordings: a player who joins later must still hear the same after-call radio.
+   */
+  happened?: Happened[];
   /** The first-shift call is set up to be easy and funny: a pinned driver, always compliant. */
   pinned?: { personality: string; record: string };
   /** A pursuit to stop with a spike strip: it plays out on the patrol map (see `pursuit.ts`). */
@@ -524,6 +529,40 @@ function leftTheScene(shift: Shift): void {
 
 /** Seconds the patrol radio has been quiet, counted from the end of the last line (not its start). */
 
+type Happened = 'shot' | 'force' | 'custody' | 'backup';
+
+/** Sums up a finished call's recording into `happened` (small enough to go in a co-op snapshot). */
+export function noteWhatHappened(c: ShiftCall): void {
+  const ev = c.recording?.events ?? [];
+  const h: Happened[] = [];
+  if (ev.some((e) => e.type === 'shot')) h.push('shot');
+  if (ev.some((e) => e.type === 'tased' || e.type === 'takedown')) h.push('force');
+  if (ev.some((e) => e.type === 'cuffed')) h.push('custody');
+  if (ev.some((e) => e.type === 'radio' && /requesting backup/i.test(e.text))) h.push('backup');
+  c.happened = h;
+}
+
+/** Officer radio calls that mean the moment has turned serious. */
+const URGENT_CMDS = new Set(['shotsFired', 'backup', 'ems']);
+/** Gunfire, an officer down, a crash or a shots-fired call on the patrol map in the last `secs` seconds. */
+function emergencyLately(s: Shift, secs: number): boolean {
+  const from = s.patrol.t - secs;
+  for (let i = s.patrol.events.length - 1; i >= 0; i--) {
+    const e = s.patrol.events[i]!;
+    if (e.t < from) break;
+    if (
+      e.type === 'shot' ||
+      e.type === 'officerDown' ||
+      e.type === 'stab' ||
+      e.type === 'crash' ||
+      e.type === 'carCrash' ||
+      (e.type === 'cmd' && URGENT_CMDS.has(e.id))
+    )
+      return true;
+  }
+  return false;
+}
+
 /** Each exchange belongs to one call. Never hold an offer, a briefing or an emergency behind it. */
 export function radioFollowup(s: Shift): void {
   const c = s.calls.at(-1);
@@ -535,6 +574,8 @@ export function radioFollowup(s: Shift): void {
   const elapsed = s.t - (driving ? c.acceptedAt : c.endedAt)!;
   if (elapsed < (driving ? 10 : 5) || elapsed > 23 || radioQuiet(s) < 1.25) return;
   if (c.exchange) {
+    // A joke after "shots fired" is not a joke (ChatGPT repro, Dec 19): drop the reply for good.
+    if (!c.exchange.replied && emergencyLately(s, s.t - c.exchange.at)) c.exchange.replied = true;
     if (
       c.exchange.replied ||
       s.t - c.exchange.at > 8 ||
@@ -547,6 +588,7 @@ export function radioFollowup(s: Shift): void {
     say(s, 'partner', responses[c.exchange.key][1]!);
     return;
   }
+  if (emergencyLately(s, 10)) return;
   let key: keyof typeof responses;
   if (driving) {
     if (s.patrol.officers.some((o) => o.alive && Math.hypot(o.pos.x - c.at.x, o.pos.z - c.at.z) < 65)) return;
@@ -556,12 +598,12 @@ export function radioFollowup(s: Shift): void {
     else if (c.acceptedAt !== undefined && c.acceptedAt - c.offeredAt < 2) key = 'fast';
     else return;
   } else {
-    const ev = c.recording?.events ?? [];
+    const h = c.happened ?? [];
     if (c.pursuit) key = s.patrol.pursuit?.outcome === 'spiked' ? 'spikes' : 'missed';
-    else if (ev.some((e) => e.type === 'shot')) key = 'shots';
-    else if (ev.some((e) => e.type === 'tased' || e.type === 'takedown')) key = 'force';
-    else if (ev.some((e) => e.type === 'cuffed')) key = 'custody';
-    else if (ev.some((e) => e.type === 'radio' && /requesting backup/i.test(e.text))) key = 'backup';
+    else if (h.includes('shot')) key = 'shots';
+    else if (h.includes('force')) key = 'force';
+    else if (h.includes('custody')) key = 'custody';
+    else if (h.includes('backup')) key = 'backup';
     else key = c.n % 2 ? 'peace' : 'quiet';
   }
   c.exchange = { key, at: s.t };
@@ -841,6 +883,7 @@ function closeCall(shift: Shift): void {
   c.state = 'done';
   c.endedAt = shift.t;
   c.recording = recording;
+  noteWhatHappened(c);
   c.result = { grade: review.grade, score: review.score, outcome: review.outcome };
   // The backup officer and his car stay at the scene.
   w.officers.forEach((o, i) => !o.ai && shift.patrol.officers[i] && carry(o, shift.patrol.officers[i]));

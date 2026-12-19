@@ -1,4 +1,4 @@
-import { dist2d, type Temper } from '@ci/shared';
+import { dist2d, suspectSlot, type Temper } from '@ci/shared';
 import type { World } from '../types';
 import { lineSeconds } from './floor';
 import { COMMON } from './story';
@@ -120,7 +120,7 @@ export function updateReactions(world: World): void {
   if (!due || world.t < due.at) return;
   r.due = null;
   if (!due.must && world.t < (due.who === 'driver' ? r.nextAt : r.ackAt)) return;
-  const dur = lineSeconds(due.text, due.who === 'driver' ? 'driver' : 'officer');
+  const dur = reactSeconds(world, due);
   if (due.who === 'driver') {
     // Only under the line it was a reaction to, and done before that line is.
     if (!now || now.from !== due.line || (!due.must && now.until < world.t + dur)) return;
@@ -139,4 +139,15 @@ export function updateReactions(world: World): void {
     dur,
     ...(due.oi ? { oi: due.oi } : {}),
   });
+}
+
+/**
+ * How long a reaction line takes, by the voice that will really say it: a suspect cast with their
+ * own actor is timed by that actor's take, not the generic recording (ChatGPT's bug list, Dec 19:
+ * character recordings were cut short). The client plays a 'react' from the driver's slot.
+ */
+export function reactSeconds(world: World, due: { who: 'driver' | 'officer'; text: string }): number {
+  return due.who === 'driver'
+    ? lineSeconds(due.text, 'driver', suspectSlot(world.incident.id))
+    : lineSeconds(due.text, 'officer');
 }
