@@ -4,6 +4,7 @@ import { createRng, type Rng } from './rng';
 import { CAR_HALF, newCar } from './vehicle';
 import { pursuitYield } from './pursuit';
 import { CAR_SCARE_SPEED, noteNoise, reactStep } from './crowd';
+import { lifeDisturbed, lifeStep } from './brain/life';
 import { DT, type Vehicle, type World } from './types';
 
 /**
@@ -521,6 +522,7 @@ export function updateWalkers(world: World): void {
       continue;
     }
     // Plan 16 N5: ducking, running, frozen or filming after a shot: not on the walk for now.
+    if (w.react) lifeDisturbed(w);
     if (w.react && reactStep(world, w)) continue;
     // A car coming at them: jump out of its way, or wait at the kerb until it has passed.
     const threat = carComing(world, w.pos);
@@ -529,6 +531,8 @@ export function updateWalkers(world: World): void {
       const p = walks.find((x) => x.id === w.walk)?.points[w.next];
       if (p && carComing(world, stepToward(w.pos, p, 0.6), false) !== 'clear') continue;
     }
+    // NPC life: errands, idling at a bench or a shop door, chats, keeping clear of you.
+    if (!w.waitT && lifeStep(world, w, wi)) continue;
     if (w.waitT) {
       // Waiting: stand still (the walk cycle stops) until the time is up.
       w.waitT = Math.max(0, w.waitT - DT);

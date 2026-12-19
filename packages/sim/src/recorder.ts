@@ -5,6 +5,7 @@ import { stripsIn } from './spikes';
 import { callKind } from './pacing';
 import type { Driver, Frame, Officer, World } from './types';
 import { crowdPose } from './crowd';
+import { lifePose } from './brain/life';
 
 export type Recording = {
   seed: number;
@@ -216,13 +217,16 @@ export function recordFrame(world: World): void {
       : {}),
     ...(world.walkers.length
       ? {
-          walkers: world.walkers.map((w) => ({
-            pos: { ...w.pos },
-            yaw: w.yaw,
-            phase: w.phase,
-            ...(w.down ? { down: true } : {}),
-            ...(crowdPose(w) ? { pose: crowdPose(w) } : {}),
-          })),
+          walkers: world.walkers.map((w) => {
+            const pose = crowdPose(w) ?? lifePose(w);
+            return {
+              pos: { ...w.pos },
+              yaw: w.yaw,
+              phase: w.phase,
+              ...(w.down ? { down: true } : {}),
+              ...(pose ? { pose } : {}),
+            };
+          }),
         }
       : {}),
     civilians: world.civilians.map((c) => ({

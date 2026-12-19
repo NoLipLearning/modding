@@ -10,7 +10,7 @@ export function driverBrain(world: World, d: Driver, personId: string): Brain {
 }
 
 /** How far a gunshot, a taser crack, a spray or an order carries (metres). */
-const HEARD = { shot: 45, taser: 18, spray: 12, ordered: 8 } as const;
+const HEARD = { shot: 45, taser: 18, spray: 12, ordered: 8, punch: 14 } as const;
 
 type Listener = { brain: Brain; pos: Vec3 };
 
@@ -61,6 +61,11 @@ export function feedBrains(world: World): void {
     } else if (e.type === 'cmd') {
       kind = 'ordered';
       at = world.officers[0]?.pos ?? null;
+      who = 'officer';
+    } else if (e.type === 'punch' && e.phase === 'land' && e.by === 'officer') {
+      // Someone saw the officer hit somebody. The punch has no spot of its own: it is where they stand.
+      kind = 'punch';
+      at = world.officers[e.oi ?? 0]?.pos ?? null;
       who = 'officer';
     } else if (e.type === 'tased') {
       if (world.driver.brain) noticed(world.driver.brain, 'tased', e.t, 'officer');
