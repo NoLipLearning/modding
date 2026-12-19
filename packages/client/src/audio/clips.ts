@@ -1,3 +1,4 @@
+import { VoiceCache, voiceKey, warmList } from './voiceCache';
 import { lineKey, type Vec3, type VoiceId } from '@ci/shared';
 import { record } from './ledger';
 import { audioGraph, audioLog, getVolumes, whenAudioReady } from './sfx';
@@ -17,14 +18,14 @@ type Trims = { clips: Record<string, [start: number, seconds: number, gain: numb
 
 let index: Record<string, string> | null = null;
 let trims: Trims['clips'] = {};
-const buffers = new Map<string, AudioBuffer>();
+const buffers = new VoiceCache();
 const loading = new Set<string>();
 const playing = new Set<AudioBufferSourceNode>();
 let started = false;
 
 const base = () => new URL('voice/', document.baseURI).href;
 
-/** Starts loading the clip list and then every clip, a few at a time. Safe to call repeatedly. */
+/** Starts loading the clip list and then a small warm set, a few at a time. Safe to call repeatedly. */
 export function preloadClips(): void {
   if (started || typeof fetch === 'undefined') return;
   started = true;
@@ -38,12 +39,12 @@ export function preloadClips(): void {
     .then((r) => (r.ok ? (r.json() as Promise<Index>) : null))
     .then((data) => {
       index = data?.clips ?? {};
-      const ids = loadOrder(Object.keys(index));
+      const ids = warmList(loadOrder(Object.keys(index)));
       let next = 0;
       const worker = async () => {
         while (next < ids.length) await load(ids[next++]!);
       };
-      for (let i = 0; i < 6; i++) void worker();
+      for (let i = 0; i < 3; i++) void worker();
     })
     .catch(() => {
       index = {};
@@ -75,8 +76,8 @@ export function loadOrder(ids: string[]): string[] {
  * For a line whose clip is on disk but not loaded yet: starts loading it now and resolves true
  * once it can play (false if it can't). Null when there is no clip for the line at all.
  */
-export function clipSoon(text: string, voice: VoiceId): Promise<boolean> | null {
-  const id = `${voice}/${lineKey(text)}`;
+export function clipSoon(text: string, voice: VoiceId, actor?: string): Promise<boolean> | null {
+  const id = voiceKey(index, `${voice}/${lineKey(text)}`, actor);
   if (!audioGraph() || !index?.[id]) return null;
   if (buffers.has(id)) return Promise.resolve(true);
   return load(id).then(() => buffers.has(id));
@@ -87,7 +88,7 @@ const waiting = new Map<string, Promise<void>>();
 async function load(id: string): Promise<void> {
   const busy = waiting.get(id);
   if (busy) return busy;
-  const p = fetchClip(id);
+  const p = limitedFetch(id);
   waiting.set(id, p);
   try {
     await p;
@@ -96,13 +97,28 @@ async function load(id: string): Promise<void> {
   }
 }
 
+const slots: Array<() => void> = [];
+let active = 0;
+async function limitedFetch(id: string) {
+  if (active >= 6) await new Promise<void>((resolve) => slots.push(resolve));
+  else active++;
+  try {
+    await fetchClip(id);
+  } finally {
+    const next = slots.shift();
+    if (next) next();
+    else active--;
+  }
+}
 async function fetchClip(id: string): Promise<void> {
   const g = audioGraph();
   const file = index?.[id];
   if (!g || !file || buffers.has(id) || loading.has(id)) return;
   loading.add(id);
   try {
-    const res = await fetch(base() + file.split('/').map(encodeURIComponent).join('/'));
+    const res = await fetch(base() + file.split('/').map(encodeURIComponent).join('/'), {
+      signal: AbortSignal.timeout(12000),
+    });
     if (res.ok) buffers.set(id, await g.ctx.decodeAudioData(await res.arrayBuffer()));
   } catch {
     /* a broken clip falls back to the browser voice */
@@ -112,13 +128,18 @@ async function fetchClip(id: string): Promise<void> {
 }
 
 /** How many clips are listed and how many are ready (for tests). */
-export function clipStats(): { listed: number; ready: number } {
-  return { listed: index ? Object.keys(index).length : 0, ready: buffers.size };
+export function clipStats(): { listed: number; ready: number; bytes: number; pending: number } {
+  return {
+    listed: index ? Object.keys(index).length : 0,
+    ready: buffers.size,
+    bytes: buffers.bytes,
+    pending: waiting.size,
+  };
 }
 
 /** True when a recorded clip for this line is loaded and would play. */
-export function hasClip(text: string, voice: VoiceId): boolean {
-  return !!audioGraph() && buffers.has(`${voice}/${lineKey(text)}`);
+export function hasClip(text: string, voice: VoiceId, actor?: string): boolean {
+  return !!audioGraph() && buffers.has(voiceKey(index, `${voice}/${lineKey(text)}`, actor));
 }
 
 const radioGains = new Map<GainNode, number>();
@@ -181,10 +202,11 @@ export function playClip(
   at?: Vec3,
   /** Seconds of the line already gone (a clip that arrived late joins the line where it has got to). */
   skip = 0,
+  actor?: string,
 ): { seconds: number; stop: () => void } | null {
   const g = audioGraph();
   if (!g) return null;
-  const id = `${voice}/${lineKey(text)}`;
+  const id = voiceKey(index, `${voice}/${lineKey(text)}`, actor);
   const buf = buffers.get(id);
   if (!buf) {
     if (index?.[id]) void load(id);
@@ -385,4 +407,7 @@ export function playPcm(
       }
     },
   };
+}
+export function hasVariant(text: string, voice: VoiceId, actor: string) {
+  return !!index?.['cast/' + actor + '/' + voice + '/' + lineKey(text)];
 }

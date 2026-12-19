@@ -17,3 +17,7 @@ packages/desktop/server/
 dist-demo/
 content/incoming/
 sound-session-out/
+
+packages/client/public/voice/studio/
+VoiceStudio/Output/
+VoiceStudio/__pycache__/

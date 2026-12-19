@@ -12,11 +12,11 @@ export function voiceShiftLine(
   caption: (who: string, text: string, spoken: Spoken | Promise<Spoken | null>) => void,
 ): void {
   if (l.who === 'partner') {
-    return caption(PARTNER.toUpperCase(), l.text, say(l.text, 'civilian', false));
+    return caption(PARTNER.toUpperCase(), l.text, say(l.text, 'civilian', false, 1, undefined, 'Dale'));
   }
   if (l.who === 'sergeant') {
     sfx.radio(Math.min(6, l.text.length * 0.06));
-    return caption(SERGEANT, l.text, say(l.text, 'dispatch', false));
+    return caption(SERGEANT, l.text, say(l.text, 'dispatch', false, 1, undefined, 'Dozer'));
   }
   if (l.who === 'local') {
     return caption((l.name ?? 'Passer-by').toUpperCase(), l.text, say(l.text, 'civilian', false));

@@ -1,0 +1,35 @@
+{
+  "fruit": [
+    "I've got the market manager on the line. She's waiting by the fruit stand.",
+    "I'll talk to her. You take the guy with the sign."
+  ],
+  "laundry": [
+    "The caller's still inside Spin Cycle. Listen for the change machine.",
+    "That place eats quarters. I'm still out a dollar."
+  ],
+  "late": [
+    "Got your copy, Twelve. I was about to give that one to Fourteen.",
+    "I heard her the first time. I thought you did too."
+  ],
+  "fast": ["Copy, Twelve. I'll keep the channel clear.", "Want me to do the talking on this one?"],
+  "backup": [
+    "Twelve, you're clear. I'll get the other unit's number for your report.",
+    "I'll take the second statement if you want."
+  ],
+  "shots": [
+    "Twelve, I need a head count. Is everybody with you?",
+    "Give me a second. I'm checking the back seat."
+  ],
+  "force": [
+    "Copy, Twelve. Mark down what time you used force.",
+    "I got the time. I'll write down what I saw."
+  ],
+  "peace": ["Copy, Twelve. I'll close it out on my end.", "I had a whole opening worked out in the car."],
+  "spikes": ["Copy. Watch your step picking those up.", "I can get the strip. Keep an eye on traffic."],
+  "missed": [
+    "Copy. Stay off the roadway. I'll get the next unit in position.",
+    "Let's get back behind the car."
+  ],
+  "custody": ["Copy. If you're transporting, call in your mileage.", "I'll check the seat before we go."],
+  "quiet": ["Twelve, you're back in service.", "I'll finish the notes. You drive."]
+}

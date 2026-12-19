@@ -81,9 +81,12 @@ export function say(
   urgent = false,
   volume = 1,
   from?: Vec3,
+  actor?: string,
 ): Promise<Spoken | null> {
   const channel: Channel = voice === 'dispatch' ? 'radio' : 'voice';
-  const clip = hasClip(text, voice);
+  const clip = hasClip(text, voice, actor);
+  const requested = clip ? null : clipSoon(text, voice, actor);
+  let cancelled = false;
   let stopNow: (() => void) | undefined;
   return queue.enqueue({
     channel,
@@ -96,10 +99,30 @@ export function say(
       if (voice === 'officer') duckRadio(DUCK);
       const occ = from ? occlusionAt(`say:${voice}`, from.x, 1.5, from.z) : null;
       const vol = occ ? volume * occ.gain : volume;
-      const c = playClip(text, voice, vol, occ ? occ.cutoff : undefined, 1, from);
+      const c = playClip(text, voice, vol, occ ? occ.cutoff : undefined, 1, from, 0, actor);
       if (c) {
         stopNow = c.stop;
         return { seconds: c.seconds, ended: null };
+      }
+      if (requested) {
+        const ended = Promise.race([
+          requested,
+          new Promise<false>((r) => setTimeout(() => r(false), 1200)),
+        ]).then((ok) => {
+          if (cancelled) return;
+          const late = ok ? playClip(text, voice, vol, occ?.cutoff, 1, from, 0, actor) : null;
+          if (late) stopNow = late.stop;
+          else
+            record({
+              kind: 'mumble',
+              speaker: voice,
+              text,
+              key: lineKey(text),
+              bus: channel === 'radio' ? 'radio' : 'sfx',
+            });
+          return new Promise<void>((r) => setTimeout(r, 1000 * (late?.seconds ?? staticFor(text))));
+        });
+        return { seconds: null, ended };
       }
       if (!synth || !browserVoiceOn()) {
         // Radio static stands in for the missing clip: a fallback, as far as the ledger is concerned.
@@ -133,8 +156,12 @@ export function say(
         return { seconds: null, ended: null };
       }
     },
-    stop: () => stopNow?.(),
+    stop: () => {
+      cancelled = true;
+      stopNow?.();
+    },
     done: () => {
+      cancelled = true;
       if (voice === 'officer') duckRadio(1);
     },
   });
@@ -165,6 +192,7 @@ export function sayOnCue(
   from?: Vec3,
   /** How fast the sim says the line is delivered (1 = as recorded). */
   rate = 1,
+  actor?: string,
 ): Spoken {
   const channel: Channel = voice === 'dispatch' ? 'radio' : 'voice';
   queue.hold(channel, seconds + VOICE_GAP);
@@ -180,21 +208,21 @@ export function sayOnCue(
   const vol = occ ? volume * occ.gain : volume;
   if (voice === 'officer') duckRadio(DUCK);
   let stop: () => void = () => undefined;
-  const c = playClip(text, voice, vol, occ ? occ.cutoff : undefined, rate, from);
+  const c = playClip(text, voice, vol, occ ? occ.cutoff : undefined, rate, from, 0, actor);
   if (c) stop = c.stop;
-  else if (channel === 'voice') {
+  else if (channel === 'voice' || clipSoon(text, voice, actor)) {
     // No recording yet: the caption carries the words and a murmur stands in for the voice. The
     // browser's own voice says one thing at a time and would push the lines after it back.
     const m = playMumble(voice, seconds, vol, from, text, !!occ?.cutoff);
     if (m) stop = m.stop;
-    // The clip may be on disk and just not downloaded yet (thousands load in the background):
+    // The clip may be on disk and just not downloaded yet (the cache loads on demand):
     // fetch it now and, if it lands while the line still has a while to run, swap the murmur for
     // the real voice, joining the line where it has got to.
     const began = performance.now() / 1000;
-    void clipSoon(text, voice)?.then((ok) => {
+    void clipSoon(text, voice, actor)?.then((ok) => {
       const gone = performance.now() / 1000 - began;
       if (!ok || onCue[channel]?.id !== id || gone > seconds * LATE_JOIN) return;
-      const late = playClip(text, voice, vol, occ ? occ.cutoff : undefined, rate, from, gone);
+      const late = playClip(text, voice, vol, occ ? occ.cutoff : undefined, rate, from, gone, actor);
       if (!late) return;
       m?.stop();
       stop = late.stop;
@@ -254,7 +282,7 @@ const asides: Partial<Record<Voice, () => void>> = {};
  * nothing and delays nothing. Only a recorded clip is played: the browser's own voice says one
  * thing at a time, so using it here would push the real lines back.
  */
-export function sayAside(text: string, voice: Voice, volume = 1, from?: Vec3): boolean {
+export function sayAside(text: string, voice: Voice, volume = 1, from?: Vec3, actor?: string): boolean {
   asides[voice]?.();
   const occ = from ? occlusionAt(`say:${voice}`, from.x, 1.5, from.z) : null;
   const c = playClip(
@@ -264,6 +292,8 @@ export function sayAside(text: string, voice: Voice, volume = 1, from?: Vec3): b
     occ ? occ.cutoff : undefined,
     1,
     from,
+    0,
+    actor,
   );
   if (!c) return false;
   asides[voice] = c.stop;

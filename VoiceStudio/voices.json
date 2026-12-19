@@ -1,0 +1,242 @@
+[
+ [
+  "officer",
+  "Existing",
+  ""
+ ],
+ [
+  "dispatch",
+  "Existing",
+  ""
+ ],
+ [
+  "driver",
+  "Existing",
+  ""
+ ],
+ [
+  "civilian",
+  "Existing",
+  ""
+ ],
+ [
+  "medic",
+  "Existing",
+  ""
+ ],
+ [
+  "narrator",
+  "Existing",
+  ""
+ ],
+ [
+  "Len-Pike",
+  "American man around fifty, low weathered voice, rural Virginia, defensive but quietly proud",
+  "My dad painted that sign. We used to have our own trees."
+ ],
+ [
+  "Rosa",
+  "American woman in her mid forties, low precise alto, brisk and disappointed",
+  "Len, I lent you that marker. You said you needed it for the prices."
+ ],
+ [
+  "Cal",
+  "Young American man in his twenties, light nasal tenor, mildly embarrassed, understated humor",
+  "I asked him which orchard. He just pointed west. They taste fine. That's what bothers me."
+ ],
+ [
+  "Miles-Bell",
+  "American man in his late twenties, breathless midrange voice, clipped and impatient",
+  "My uniform is in the wash. I start in twenty minutes."
+ ],
+ [
+  "June",
+  "Older American woman, gentle Appalachian accent, warm husky voice, patient",
+  "Miles, look at the tag inside. Your load's still turning in the next one."
+ ],
+ [
+  "Inez",
+  "American woman in her thirties, bright clear voice, controlled irritation, deliberate pace",
+  "Two green towels and a little red sock. I sewed my name in after the last time."
+ ],
+ [
+  "Coop",
+  "American woman in her thirties, low clear contralto, level and concise",
+  "Stay over there a second. I can see the back door from here."
+ ],
+ [
+  "Dale",
+  "American man in his late thirties, relaxed dry midwestern baritone",
+  "Want me to do the talking on this one? You got the last three."
+ ],
+ [
+  "Unit14",
+  "American woman around forty, firm bright clipped cadence",
+  "Fourteen, I'm around back. There's a dog out here, too."
+ ],
+ [
+  "Unit7",
+  "American man around thirty, soft southern drawl, unhurried",
+  "Seven here. I've got the turn. Take your time coming over that hill."
+ ],
+ [
+  "Unit9",
+  "American man in his forties, lean nasal tenor, alert",
+  "I see him by the light. Give the dog a little room, please."
+ ],
+ [
+  "NightDesk",
+  "American man in his fifties, smooth deep radio voice, slightly weary",
+  "Twelve, the caller's still on the line. She can see you from her porch."
+ ],
+ [
+  "ReliefDesk",
+  "American young woman, quick precise neutral radio delivery",
+  "Copy that. I'll get somebody over to the other entrance."
+ ],
+ [
+  "Dozer",
+  "American older man, rough gravelly bass, patient veteran",
+  "Take a look around before you get out. Tell me what you notice."
+ ],
+ [
+  "DeskSergeant",
+  "American woman in her fifties, husky, calmly authoritative",
+  "Leave it on my desk. I'll call him myself when I get in."
+ ],
+ [
+  "Union",
+  "American middle aged man, resonant voice, deliberate New Jersey inflection",
+  "Just tell me what you told him. We'll go from there."
+ ],
+ [
+  "Traveler",
+  "American man in his forties, measured, emphatic, tight voice",
+  "I want the exact wording. The part you just read to me."
+ ],
+ [
+  "FastTalk",
+  "American man around thirty, talkative high tenor, nervous laugh in voice",
+  "Do you need the whole story, or the headline? I've got time for either."
+ ],
+ [
+  "Teen",
+  "American young adult woman, soft vocal fry, distracted and impatient",
+  "Do you have to tell my parents? My mom's working tonight."
+ ],
+ [
+  "Stage",
+  "American young adult man, bright expressive theatrical tenor",
+  "Wait, are we starting over? I thought that was pretty good."
+ ],
+ [
+  "Matriarch",
+  "American older woman, sharp southern rasp, formidable",
+  "You go ahead and call him. I'll wait right here on the steps."
+ ],
+ [
+  "Hustle",
+  "American man in his twenties, energetic urban east coast cadence",
+  "Look, I already paid him. I can pull it up on my phone."
+ ],
+ [
+  "Coach",
+  "American athletic man in his thirties, loud chesty voice, friendly",
+  "You good? Here, take the other end. It's heavier than it looks."
+ ],
+ [
+  "Organizer",
+  "American woman in her forties, crisp vowels, managerial impatience",
+  "I sent that out Tuesday. Everybody on this street got a copy."
+ ],
+ [
+  "Anxious",
+  "American young man, airy tenor, tentative, self correcting",
+  "I thought you meant the other door. Sorry, I can move it."
+ ],
+ [
+  "Rush",
+  "American woman in her thirties, low brisk voice, breathless",
+  "I have to pick him up at six. It's a twenty minute drive."
+ ],
+ [
+  "Baker",
+  "American older woman, warm round tone, Great Lakes vowels",
+  "I brought two trays over. They were both full when I left."
+ ],
+ [
+  "Clerk",
+  "American young man, light dry drawl, tired retail worker",
+  "It's on the receipt. Right there, under the sales tax."
+ ],
+ [
+  "Host",
+  "American woman around thirty, warm bright chatty tone",
+  "I thought he was with you. That's why I let him in."
+ ],
+ [
+  "Neighbor",
+  "American retired man, nasal skeptical, northern Virginia accent",
+  "That truck hasn't moved since Tuesday. I can see it from the kitchen."
+ ],
+ [
+  "Shopper",
+  "American young woman, quick light tone, curious",
+  "Can you give me a second? I left my bag right by the door."
+ ],
+ [
+  "Manager",
+  "American man around fifty, quiet, careful, smoky voice",
+  "I've got the keys. Let me check which one opens the side gate."
+ ],
+ [
+  "Patron",
+  "American middle aged man, rough low southern voice, amused",
+  "You should've seen it. He got about halfway across and stopped."
+ ],
+ [
+  "Student",
+  "American young man, soft spoken, quick hesitant phrases",
+  "I got the end of it on my phone. Hang on, I'll find it."
+ ],
+ [
+  "Local",
+  "American middle aged woman, low velvety voice, direct",
+  "I know his sister. She's the one who called me."
+ ],
+ [
+  "Tourist",
+  "American older woman, light lilting voice, surprised",
+  "We were looking for the pier. I think we missed a turn."
+ ],
+ [
+  "Streamer",
+  "American young woman, confident bright voice, quick casual patter",
+  "I didn't catch the first part. Everybody was talking at once."
+ ],
+ [
+  "Medic2",
+  "American woman around forty, calm low steady reassuring delivery",
+  "Look right at me. Can you tell me where it hurts?"
+ ],
+ [
+  "Medic3",
+  "American young man, warm tenor, focused and reassuring",
+  "I'm gonna move your sleeve a little. Tell me if that hurts."
+ ],
+ [
+  "Radio",
+  "American woman around thirty, polished familiar morning radio tone",
+  "Morning, folks. That backup on Main is all the way past the diner."
+ ],
+ [
+  "Sales",
+  "American middle aged man, rich smooth bass, enthusiastic local salesman",
+  "Come by this weekend. I'll be out front with the keys."
+ ],
+ [
+  "Oddball",
+  "American older man, reedy matter of fact deadpan",
+  "Yeah, same raccoon. He's got my keys this time."
+ ]
+]

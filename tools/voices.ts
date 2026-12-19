@@ -20,6 +20,7 @@
  * script), and by playing every call many times with a bot that gives random orders and listening
  * to what gets said (that catches replies written inside the game's code).
  */
+import { unpackStudio } from '../packages/client/unpackStudio';
 import { spawn, execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
@@ -78,6 +79,7 @@ import { CIV_LINES } from '../packages/sim/src/civilians/lines';
 import { COMMON, questionsFor, storyText, type StoryFact } from '../packages/sim/src/dialogue/story';
 import { PERSONALITIES } from '../packages/sim/src/driver/personality';
 import { findsLine } from '../packages/sim/src/search';
+import responses from '../content/dialogue/afterCall.json' with { type: 'json' };
 import { BANTER_LINES, CREW_LINES } from '../packages/sim/src/banter';
 import { TOWN_SECRETS } from '../packages/shared/src/secrets';
 
@@ -299,6 +301,10 @@ function listLines(): void {
     ),
   );
 
+  for (const [desk, partner] of Object.values(responses)) {
+    add('dispatch', desk!);
+    add('civilian', partner!);
+  }
   // 1. The tables.
   strings(LINES).forEach((t) => add('driver', t));
   strings(CIV_LINES).forEach((t) => add('civilian', t));
@@ -586,7 +592,8 @@ function writeLines(lines: Line[]): void {
 
 /** Lists the clips on disk so the game knows which lines have a recording. */
 function writeIndex(): void {
-  const scan = (kind: 'ai' | 'mine') => {
+  unpackStudio();
+  const scan = (kind: 'ai' | 'mine' | 'studio') => {
     const out: Record<string, string> = {};
     for (const v of VOICE_IDS) {
       const dir = join(VOICE_DIR, kind, v);
@@ -598,10 +605,28 @@ function writeIndex(): void {
     }
     return out;
   };
+  const cast: Record<string, string> = {};
+  const folder = join(VOICE_DIR, 'cast');
+  if (existsSync(folder))
+    for (const actor of readdirSync(folder)) {
+      if (!/^[a-z0-9-]+$/i.test(actor)) continue;
+      for (const v of VOICE_IDS) {
+        const dir = join(folder, actor, v);
+        if (!existsSync(dir)) continue;
+        for (const f of readdirSync(dir)) {
+          const m = /^([a-z0-9-]+)\.(?:wav|m4a|mp3|ogg)$/i.exec(f);
+          if (m) cast['cast/' + actor + '/' + v + '/' + m[1]] = 'cast/' + actor + '/' + v + '/' + f;
+        }
+      }
+    }
   const ai = scan('ai');
+  const studio = scan('studio');
   const mine = scan('mine');
   mkdirSync(VOICE_DIR, { recursive: true });
-  writeFileSync(join(VOICE_DIR, 'index.json'), `${JSON.stringify({ clips: { ...ai, ...mine } }, null, 1)}\n`);
+  writeFileSync(
+    join(VOICE_DIR, 'index.json'),
+    `${JSON.stringify({ clips: { ...ai, ...studio, ...mine, ...cast } }, null, 1)}\n`,
+  );
   console.log(
     `voice/index.json: ${Object.keys(ai).length} AI clips, ${Object.keys(mine).length} of your own`,
   );

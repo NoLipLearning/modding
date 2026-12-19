@@ -1,0 +1,3113 @@
+[
+ {
+  "group": "Department",
+  "name": "Unit 12 • player",
+  "trait": "Observant and plainspoken. Gets quieter when a scene gets loud.",
+  "lines": [
+   "Hey, I'm gonna stand here so you can see my hands too.",
+   "Start with the part you saw yourself.",
+   "Okay. That changes what I was going to ask you."
+  ],
+  "places": [],
+  "bank": "officer",
+  "id": "PD001",
+  "location": "Department",
+  "cue": "Use only on a matching story branch",
+  "actor": "officer"
+ },
+ {
+  "group": "Department",
+  "name": "Co-op officer",
+  "trait": "Economical partner who keeps the lead informed.",
+  "lines": [
+   "I've got the folks by the curb.",
+   "You getting the same address I am?",
+   "I'll stay with her. Go ahead."
+  ],
+  "places": [],
+  "bank": "officer",
+  "id": "PD002",
+  "location": "Department",
+  "cue": "Use only on a matching story branch",
+  "actor": "Coop"
+ },
+ {
+  "group": "Department",
+  "name": "Dale • partner",
+  "trait": "A worrier who volunteers before his nerve gives out.",
+  "lines": [
+   "Want me to do the talking on this one?",
+   "Actually, you start. I'll jump in.",
+   "I had a whole opening worked out in the car."
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD003",
+  "location": "Department",
+  "cue": "Use only on a matching story branch",
+  "actor": "Dale"
+ },
+ {
+  "group": "Department",
+  "name": "Sgt. Dozer",
+  "trait": "Unhurried teacher. Lets the rookie find the answer.",
+  "lines": [
+   "Take a look around before you get out.",
+   "Which one of them keeps looking at the door?",
+   "There you go. That's who I'd talk to."
+  ],
+  "places": [],
+  "bank": "dispatch",
+  "id": "PD004",
+  "location": "Department",
+  "cue": "Use only on a matching story branch",
+  "actor": "Dozer"
+ },
+ {
+  "group": "Department",
+  "name": "Dispatch",
+  "trait": "Gives the useful detail first, lets a silence do the teasing.",
+  "lines": [
+   "Twelve, the caller can see you.",
+   "She says you're at the wrong blue house.",
+   "There you go. She stopped waving."
+  ],
+  "places": [],
+  "bank": "dispatch",
+  "id": "PD005",
+  "location": "Department",
+  "cue": "Use only on a matching story branch",
+  "actor": "dispatch"
+ },
+ {
+  "group": "Department",
+  "name": "Unit 14",
+  "trait": "Dependable backup, reports only what the lead can't see.",
+  "lines": [
+   "Fourteen, I'm around back.",
+   "I can hear you through the kitchen window.",
+   "Door's still shut. I'll stay put."
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD006",
+  "location": "Department",
+  "cue": "Use only on a matching story branch",
+  "actor": "Unit14"
+ },
+ {
+  "group": "Department",
+  "name": "Unit 7",
+  "trait": "Patient pursuit driver with a good memory for streets.",
+  "lines": [
+   "Seven here. I've got the turn.",
+   "That's the stretch where the lane ends.",
+   "He made it through. I'm still with him."
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD007",
+  "location": "Department",
+  "cue": "Use only on a matching story branch",
+  "actor": "Unit7"
+ },
+ {
+  "group": "Department",
+  "name": "Unit 9",
+  "trait": "A little breathless, quick to correct a mistake.",
+  "lines": [
+   "Nine, I see him by the light.",
+   "Hold on. Same color, wrong car.",
+   "Disregard mine. Stick with Fourteen."
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD008",
+  "location": "Department",
+  "cue": "Use only on a matching story branch",
+  "actor": "Unit9"
+ },
+ {
+  "group": "Department",
+  "name": "Unit 22",
+  "trait": "Low-key veteran who makes room for the others.",
+  "lines": [
+   "Twenty-two. I'm a block behind.",
+   "I can take the next street if you need it.",
+   "You're good. I'll get out of your way."
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD009",
+  "location": "Department",
+  "cue": "Use only on a matching story branch",
+  "actor": "Coop"
+ },
+ {
+  "group": "Department",
+  "name": "K9 Unit 9 • handler",
+  "trait": "Quiet around the dog, direct with onlookers. Dog stays nonverbal.",
+  "lines": [
+   "Give him a little room, please.",
+   "He keeps coming back to this spot.",
+   "Good boy. That's enough. Come on."
+  ],
+  "places": [],
+  "bank": "officer",
+  "id": "PD010",
+  "location": "Department",
+  "cue": "Use only on a matching story branch",
+  "actor": "Unit9"
+ },
+ {
+  "group": "Department",
+  "name": "Medic 7",
+  "trait": "Talks directly to the patient even when police answer for them.",
+  "lines": [
+   "Hey, can you look at me for a second?",
+   "Tell me what's hurting the most right now.",
+   "Okay, I heard you. We'll go slow."
+  ],
+  "places": [],
+  "bank": "medic",
+  "id": "PD011",
+  "location": "Department",
+  "cue": "Use only on a matching story branch",
+  "actor": "medic"
+ },
+ {
+  "group": "Broadcast",
+  "name": "Incident narrator",
+  "trait": "Neutral delivery, precise about what the camera can establish.",
+  "lines": [
+   "The first officer arrived while the caller was still on the line.",
+   "The second voice belongs to a witness outside the frame.",
+   "The camera turns away here. The audio continues."
+  ],
+  "places": [],
+  "bank": "narrator",
+  "id": "PD012",
+  "location": "Broadcast",
+  "cue": "Consecutive read for the matching segment",
+  "actor": "narrator"
+ },
+ {
+  "group": "Broadcast",
+  "name": "KPLD host",
+  "trait": "Sounds like he knows every listener by first name.",
+  "lines": [
+   "Morning, Birch Flats. You're up early.",
+   "If you left a trumpet on the bus, it's here at the station.",
+   "Come get it before Dave learns another song."
+  ],
+  "places": [],
+  "bank": "narrator",
+  "id": "PD013",
+  "location": "Broadcast",
+  "cue": "Consecutive read for the matching segment",
+  "actor": "Radio"
+ },
+ {
+  "group": "Broadcast",
+  "name": "Honest Dale's announcer",
+  "trait": "Confiding salesman, lets the disclaimer slip out.",
+  "lines": [
+   "We finally got that little blue wagon back.",
+   "Same low miles if you read it from the angle I do.",
+   "Bring your mechanic. Ours is on his honeymoon."
+  ],
+  "places": [],
+  "bank": "narrator",
+  "id": "PD014",
+  "location": "Broadcast",
+  "cue": "Consecutive read for the matching segment",
+  "actor": "Sales"
+ },
+ {
+  "group": "Broadcast",
+  "name": "Alibi Inn announcer",
+  "trait": "A conspiratorial whisper right into the mic.",
+  "lines": [
+   "Stay two nights at the Alibi Inn.",
+   "We'll put whatever you like on the receipt.",
+   "Except conference. We got a letter about that."
+  ],
+  "places": [],
+  "bank": "narrator",
+  "id": "PD015",
+  "location": "Broadcast",
+  "cue": "Consecutive read for the matching segment",
+  "actor": "Radio"
+ },
+ {
+  "group": "Broadcast",
+  "name": "Gary Pruitt • legal ad",
+  "trait": "Local lawyer recording his own spot, distracted by the studio.",
+  "lines": [
+   "Has a little misunderstanding gotten expensive?",
+   "Call me, Gary Pruitt. My number's on the bus.",
+   "Sorry, do I have to read the number too?"
+  ],
+  "places": [],
+  "bank": "narrator",
+  "id": "PD016",
+  "location": "Broadcast",
+  "cue": "Consecutive read for the matching segment",
+  "actor": "Sales"
+ },
+ {
+  "group": "Broadcast",
+  "name": "Maple Ridge HOA announcer",
+  "trait": "Neighborhood cheer that gets chilly by the third sentence.",
+  "lines": [
+   "Thanks to everyone who brought a dish on Saturday.",
+   "One blue casserole lid is still missing.",
+   "We have a very clear photo of the car."
+  ],
+  "places": [],
+  "bank": "narrator",
+  "id": "PD017",
+  "location": "Broadcast",
+  "cue": "Consecutive read for the matching segment",
+  "actor": "Radio"
+ },
+ {
+  "group": "Street",
+  "name": "Passer-by",
+  "trait": "Has somewhere to be, will stop for a clear question.",
+  "lines": [
+   "You talking to me or the guy behind me?",
+   "I just came around the corner.",
+   "I can wait for a minute if it helps."
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD018",
+  "location": "Street",
+  "cue": "Use only on a matching story branch",
+  "actor": "civilian"
+ },
+ {
+  "group": "Horde",
+  "name": "Attacker",
+  "trait": "Brave as long as somebody follows.",
+  "lines": [
+   "Come on, he's over here!",
+   "Where'd everybody go?",
+   "Hey, give me a hand!"
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD019",
+  "location": "Horde",
+  "cue": "Independent barks for matching action",
+  "actor": "Patron"
+ },
+ {
+  "group": "Horde",
+  "name": "Circler",
+  "trait": "Fidgety, looking for a gap in the crowd.",
+  "lines": [
+   "I can't see past you.",
+   "Move over a little.",
+   "There. Now I can see."
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD020",
+  "location": "Horde",
+  "cue": "Independent barks for matching action",
+  "actor": "Student"
+ },
+ {
+  "group": "Horde",
+  "name": "Leader",
+  "trait": "Wants to sound in charge and hates being ignored.",
+  "lines": [
+   "Listen up a second!",
+   "I said together!",
+   "Somebody get back here!"
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD021",
+  "location": "Horde",
+  "cue": "Independent barks for matching action",
+  "actor": "Manager"
+ },
+ {
+  "group": "Horde",
+  "name": "Runner",
+  "trait": "Runs on adrenaline and regrets it halfway.",
+  "lines": [
+   "Wait up!",
+   "I can't stop that fast!",
+   "Oh, I think I pulled something."
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD022",
+  "location": "Horde",
+  "cue": "Independent barks for matching action",
+  "actor": "Local"
+ },
+ {
+  "group": "Comic",
+  "name": "Sovereign citizen",
+  "trait": "Practiced confidence, derailed by an unexpected question.",
+  "lines": [
+   "Can you state your name for my record?",
+   "Hang on. My phone's doing the update.",
+   "Could we start that whole thing over?"
+  ],
+  "places": [],
+  "bank": "driver",
+  "id": "PD023",
+  "location": "Comic",
+  "cue": "On confrontation, then setback",
+  "actor": "Traveler"
+ },
+ {
+  "group": "Comic",
+  "name": "HOA president",
+  "trait": "Addresses a confrontation like a board meeting.",
+  "lines": [
+   "Who's taking minutes here?",
+   "I'd like my objection written down in full.",
+   "You can leave out the part where I fell."
+  ],
+  "places": [],
+  "bank": "driver",
+  "id": "PD024",
+  "location": "Comic",
+  "cue": "On confrontation, then setback",
+  "actor": "Organizer"
+ },
+ {
+  "group": "Comic",
+  "name": "Crypto guy",
+  "trait": "Sales patter speeds up when he's losing.",
+  "lines": [
+   "You caught me on a really good day.",
+   "Don't refresh that. Give it a second.",
+   "Okay, that was my rent."
+  ],
+  "places": [],
+  "bank": "driver",
+  "id": "PD025",
+  "location": "Comic",
+  "cue": "On confrontation, then setback",
+  "actor": "Hustle"
+ },
+ {
+  "group": "Comic",
+  "name": "Youth pastor with a secret",
+  "trait": "Forced warmth, abruptly territorial about the van.",
+  "lines": [
+   "Hey, buddy. How are things at home?",
+   "No, the kids took a different van.",
+   "I'd rather we had this conversation without the microphone."
+  ],
+  "places": [],
+  "bank": "driver",
+  "id": "PD026",
+  "location": "Comic",
+  "cue": "On confrontation, then setback",
+  "actor": "FastTalk"
+ },
+ {
+  "group": "Comic",
+  "name": "Livestreamer",
+  "trait": "Turns every setback into audience participation.",
+  "lines": [
+   "Quick vote. Do I answer that?",
+   "I see a lot of people typing run.",
+   "Real easy to say from your couch, man."
+  ],
+  "places": [],
+  "bank": "driver",
+  "id": "PD027",
+  "location": "Comic",
+  "cue": "On confrontation, then setback",
+  "actor": "Stage"
+ },
+ {
+  "group": "Comic",
+  "name": "Gym bro",
+  "trait": "Measures every setback against last week's injury.",
+  "lines": [
+   "Easy on the left side, chief.",
+   "I just got cleared to lift again.",
+   "Did you hear that pop? Tell me that was your belt."
+  ],
+  "places": [],
+  "bank": "driver",
+  "id": "PD028",
+  "location": "Comic",
+  "cue": "On confrontation, then setback",
+  "actor": "Coach"
+ },
+ {
+  "group": "Comic",
+  "name": "Drunk wedding guest",
+  "trait": "Fiercely loyal to somebody whose name escapes him.",
+  "lines": [
+   "Anybody seen the groom?",
+   "Tall guy. Little flower right here.",
+   "Oh, that's me in the mirror. Where's the groom?"
+  ],
+  "places": [],
+  "bank": "driver",
+  "id": "PD029",
+  "location": "Comic",
+  "cue": "On confrontation, then setback",
+  "actor": "driver"
+ },
+ {
+  "group": "Comic",
+  "name": "Grandmother with a shotgun",
+  "trait": "Disapproving, specific, offended by poor manners.",
+  "lines": [
+   "Wipe your feet if you're coming up here.",
+   "I can hear just fine from the porch.",
+   "Now pick that up. Somebody's gonna trip."
+  ],
+  "places": [],
+  "bank": "driver",
+  "id": "PD030",
+  "location": "Comic",
+  "cue": "On confrontation, then setback",
+  "actor": "Matriarch"
+ },
+ {
+  "group": "Personality",
+  "name": "Nervous first-timer",
+  "trait": "Over-corrects even harmless answers.",
+  "lines": [
+   "My hands are here. Is here okay?",
+   "I can get my license. Sorry, you said wait.",
+   "Can you say that last part again a little slower?"
+  ],
+  "places": [],
+  "bank": "driver",
+  "id": "PD031",
+  "location": "Personality",
+  "cue": "Use only on a matching story branch",
+  "actor": "Anxious"
+ },
+ {
+  "group": "Personality",
+  "name": "I know the chief",
+  "trait": "Familiar until pressed for specifics.",
+  "lines": [
+   "How's the chief's knee doing?",
+   "We played ball together. Well, our kids did.",
+   "He'd know me if he saw me."
+  ],
+  "places": [],
+  "bank": "driver",
+  "id": "PD032",
+  "location": "Personality",
+  "cue": "Use only on a matching story branch",
+  "actor": "driver"
+ },
+ {
+  "group": "Personality",
+  "name": "I'm traveling, not driving",
+  "trait": "Chooses every word as if reading a court transcript.",
+  "lines": [
+   "I'd like to be clear about the word operating.",
+   "You asked if it's mine. That's a separate question.",
+   "Give me a minute. I had this bookmarked."
+  ],
+  "places": [],
+  "bank": "driver",
+  "id": "PD033",
+  "location": "Personality",
+  "cue": "Use only on a matching story branch",
+  "actor": "Traveler"
+ },
+ {
+  "group": "Personality",
+  "name": "The chill one",
+  "trait": "Long pauses, assumes everyone is comfortable waiting.",
+  "lines": [
+   "Oh, hey. You need this window down farther?",
+   "I can turn the fan off if it's loud.",
+   "Wow. It's really quiet out here."
+  ],
+  "places": [],
+  "bank": "driver",
+  "id": "PD034",
+  "location": "Personality",
+  "cue": "Use only on a matching story branch",
+  "actor": "driver"
+ },
+ {
+  "group": "Personality",
+  "name": "The live-streamer",
+  "trait": "Negotiates looking good on camera while trying to comply.",
+  "lines": [
+   "Is it cool if I leave the phone up there?",
+   "Somebody's gonna clip the part where my voice cracked.",
+   "Can you at least tell them I pulled over right away?"
+  ],
+  "places": [],
+  "bank": "driver",
+  "id": "PD035",
+  "location": "Personality",
+  "cue": "Use only on a matching story branch",
+  "actor": "Stage"
+ },
+ {
+  "group": "Personality",
+  "name": "In a hurry",
+  "trait": "Cuts straight to logistics, checks the clock between answers.",
+  "lines": [
+   "How long do these usually take?",
+   "My kid's the last one at practice.",
+   "Can I call the coach while you run that?"
+  ],
+  "places": [],
+  "bank": "driver",
+  "id": "PD036",
+  "location": "Personality",
+  "cue": "Use only on a matching story branch",
+  "actor": "Rush"
+ },
+ {
+  "group": "Personality",
+  "name": "The over-explainer",
+  "trait": "Makes a sincere effort to answer and takes a scenic route.",
+  "lines": [
+   "So there's two entrances to the lot.",
+   "I should back up. You know where the old bank was?",
+   "Sorry. You just wanted the street."
+  ],
+  "places": [],
+  "bank": "driver",
+  "id": "PD037",
+  "location": "Personality",
+  "cue": "Use only on a matching story branch",
+  "actor": "FastTalk"
+ },
+ {
+  "group": "Personality",
+  "name": "The bored teenager",
+  "trait": "Short answers, betrays concern when family comes up.",
+  "lines": [
+   "Yeah. I saw the lights.",
+   "It's my mom's. She knows I have it.",
+   "Are you calling her now or can I tell her first?"
+  ],
+  "places": [],
+  "bank": "driver",
+  "id": "PD038",
+  "location": "Personality",
+  "cue": "Use only on a matching story branch",
+  "actor": "Teen"
+ },
+ {
+  "group": "Personality",
+  "name": "The theater kid",
+  "trait": "Projects to the back row, whispers the embarrassing part.",
+  "lines": [
+   "I can tell you exactly where I was.",
+   "We ran the whole second act twice.",
+   "I'm the tree. It's a speaking part."
+  ],
+  "places": [],
+  "bank": "driver",
+  "id": "PD039",
+  "location": "Personality",
+  "cue": "Use only on a matching story branch",
+  "actor": "Stage"
+ },
+ {
+  "group": "Walk-on",
+  "name": "Delivery Driver",
+  "trait": "Paid by the stop, more worried about a bad rating than the commotion.",
+  "lines": [
+   "Which side of the tape is two twenty?",
+   "It's soup. I've gotta keep it level.",
+   "Would you hold the bottom while I get the picture?"
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD040",
+  "location": "Walk-on",
+  "cue": "Optional street encounter",
+  "actor": "Clerk"
+ },
+ {
+  "group": "Walk-on",
+  "name": "Podcaster",
+  "trait": "Drops into a rich broadcast voice before remembering basic courtesy.",
+  "lines": [
+   "It was a quiet morning on Main Street.",
+   "Sorry. I was getting some room tone.",
+   "Do you mind if I ask you that again with this on?"
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD041",
+  "location": "Walk-on",
+  "cue": "Optional street encounter",
+  "actor": "Student"
+ },
+ {
+  "group": "Walk-on",
+  "name": "Neighborhood App Mom",
+  "trait": "Tries to reassure everyone and starts another rumor.",
+  "lines": [
+   "I told the group you were handling it.",
+   "Somebody said there was a helicopter.",
+   "Oh, that's the ceiling fan in her video."
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD042",
+  "location": "Walk-on",
+  "cue": "Optional street encounter",
+  "actor": "Local"
+ },
+ {
+  "group": "Walk-on",
+  "name": "Sovereign Bystander",
+  "trait": "Offers other people advice he won't take himself.",
+  "lines": [
+   "You want me to tell you what to say?",
+   "I've got a whole folder in my trunk.",
+   "Oh, you want my information? Why?"
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD043",
+  "location": "Walk-on",
+  "cue": "Optional street encounter",
+  "actor": "Shopper"
+ },
+ {
+  "group": "Walk-on",
+  "name": "Metal Detector Guy",
+  "trait": "Genuinely helpful, reluctant to surrender a find.",
+  "lines": [
+   "You missing anything little and metal?",
+   "I got a good hit by that drain.",
+   "If it's a class ring, I know whose it is."
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD044",
+  "location": "Walk-on",
+  "cue": "Optional street encounter",
+  "actor": "Neighbor"
+ },
+ {
+  "group": "Walk-on",
+  "name": "Council Candidate",
+  "trait": "Campaign smile on, listening for an opening.",
+  "lines": [
+   "You live here in the district?",
+   "That crosswalk was my idea, actually.",
+   "If you could get the sign in the shot, I'd appreciate it."
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD045",
+  "location": "Walk-on",
+  "cue": "Optional street encounter",
+  "actor": "Manager"
+ },
+ {
+  "group": "Walk-on",
+  "name": "Tourist",
+  "trait": "Mortified to be interrupting, hopelessly turned around.",
+  "lines": [
+   "Is the pier still this way?",
+   "We followed a man with a fishing pole.",
+   "He got on a bus."
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD046",
+  "location": "Walk-on",
+  "cue": "Optional street encounter",
+  "actor": "Tourist"
+ },
+ {
+  "group": "Walk-on",
+  "name": "HOA President",
+  "trait": "Thrilled to have an officer on the street for an unrelated matter.",
+  "lines": [
+   "While you're here, look at that mailbox.",
+   "It's easier to see if you crouch a little.",
+   "I'll email you the approved shade of green."
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD047",
+  "location": "Walk-on",
+  "cue": "Optional street encounter",
+  "actor": "Organizer"
+ },
+ {
+  "group": "Walk-on",
+  "name": "Crypto Bro",
+  "trait": "Interprets a captive audience as a lead.",
+  "lines": [
+   "Do they pay you guys every two weeks?",
+   "I can show you how to make that work harder.",
+   "Can I borrow your hotspot?"
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD048",
+  "location": "Walk-on",
+  "cue": "Optional street encounter",
+  "actor": "Hustle"
+ },
+ {
+  "group": "Walk-on",
+  "name": "Conspiracy Uncle",
+  "trait": "Cannot let an ordinary coincidence go.",
+  "lines": [
+   "You see that same white van again?",
+   "It's been around this block three times.",
+   "Well, sure, it says mail. I can read."
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD049",
+  "location": "Walk-on",
+  "cue": "Optional street encounter",
+  "actor": "Neighbor"
+ },
+ {
+  "group": "Walk-on",
+  "name": "Influencer",
+  "trait": "Polished until the camera flips around.",
+  "lines": [
+   "Can I get five seconds with the lights behind me?",
+   "Wait, that's the front camera.",
+   "How long have I been filming my own chin?"
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD050",
+  "location": "Walk-on",
+  "cue": "Optional street encounter",
+  "actor": "Streamer"
+ },
+ {
+  "group": "Walk-on",
+  "name": "Wants The Manager",
+  "trait": "Insists on moving up the chain, unprepared to reach the top.",
+  "lines": [
+   "Who's in charge of this part of the sidewalk?",
+   "I'd rather hear it from your supervisor.",
+   "Oh, that's you? Right. Well."
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD051",
+  "location": "Walk-on",
+  "cue": "Optional street encounter",
+  "actor": "civilian"
+ },
+ {
+  "group": "Walk-on",
+  "name": "Very Calm Guy",
+  "trait": "Talks people down while quietly looking for an exit.",
+  "lines": [
+   "Nobody needs to get excited here.",
+   "I'll just take two little steps back.",
+   "Actually, I'm gonna go all the way over there."
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD052",
+  "location": "Walk-on",
+  "cue": "Optional street encounter",
+  "actor": "Patron"
+ },
+ {
+  "group": "Walk-on",
+  "name": "Gym Guy",
+  "trait": "Can't resist coaching a stranger.",
+  "lines": [
+   "You want a hand lifting that?",
+   "You got most of it. Keep it close.",
+   "I would've helped, but today's legs."
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD053",
+  "location": "Walk-on",
+  "cue": "Optional street encounter",
+  "actor": "Coach"
+ },
+ {
+  "group": "Walk-on",
+  "name": "Nosy Neighbor",
+  "trait": "Claims she saw nothing and then supplies a timeline.",
+  "lines": [
+   "I barely even look out that window.",
+   "He came back at eight twelve.",
+   "I know because my toast popped up."
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD054",
+  "location": "Walk-on",
+  "cue": "Optional street encounter",
+  "actor": "Baker"
+ },
+ {
+  "group": "Walk-on",
+  "name": "Police Union Rep",
+  "trait": "Always working, especially on a day off.",
+  "lines": [
+   "You clocked in for this, right?",
+   "I'm serious. Write the time on your hand.",
+   "Give me a call if they round it down."
+  ],
+  "places": [],
+  "bank": "civilian",
+  "id": "PD055",
+  "location": "Walk-on",
+  "cue": "Optional street encounter",
+  "actor": "Union"
+ },
+ {
+  "group": "Lead",
+  "name": "Drive-through driver",
+  "trait": "Dazed, keeps trying to finish an order.",
+  "lines": [
+   "Can I get a small fry with that?",
+   "Sorry, I thought you were the guy at the window.",
+   "Where's the rest of my windshield?"
+  ],
+  "places": [
+   0
+  ],
+  "bank": "driver",
+  "id": "PD056",
+  "location": "Pursuit aftermath: the drive-through",
+  "cue": "Use only on a matching story branch",
+  "actor": "driver"
+ },
+ {
+  "group": "Lead",
+  "name": "Flip-flop runner",
+  "trait": "Restless, watching your feet for a head start.",
+  "lines": [
+   "Can I get my other shoe?",
+   "It's back there by your tire.",
+   "Okay, okay. I'm done running."
+  ],
+  "places": [
+   1
+  ],
+  "bank": "driver",
+  "id": "PD057",
+  "location": "Pursuit aftermath: the flip-flop sprint",
+  "cue": "Use only on a matching story branch",
+  "actor": "Anxious"
+ },
+ {
+  "group": "Lead",
+  "name": "Gnome driver",
+  "trait": "Protective collector, embarrassed by the scale of it.",
+  "lines": [
+   "Would you mind shutting the trunk?",
+   "They're ceramic. If one goes, they all go.",
+   "Oh, man. That's the one my kid painted."
+  ],
+  "places": [
+   2
+  ],
+  "bank": "driver",
+  "id": "PD058",
+  "location": "Pursuit aftermath: the gnomes",
+  "cue": "Use only on a matching story branch",
+  "actor": "Oddball"
+ },
+ {
+  "group": "Lead",
+  "name": "Receipt driver",
+  "trait": "Brisk, copes by organizing paperwork.",
+  "lines": [
+   "Who's coming for the car?",
+   "I need the driver to put the mileage on there.",
+   "Could you write that down? My hand's shaking."
+  ],
+  "places": [
+   3
+  ],
+  "bank": "driver",
+  "id": "PD059",
+  "location": "Pursuit aftermath: the receipt",
+  "cue": "Use only on a matching story branch",
+  "actor": "Rush"
+ },
+ {
+  "group": "Lead",
+  "name": "Headlamp prowler",
+  "trait": "Smooth until cornered, then unexpectedly candid.",
+  "lines": [
+   "Oh, sorry. Is that in your eyes?",
+   "I was looking to see what people left out.",
+   "No, I walked here. None of these are mine."
+  ],
+  "places": [
+   4
+  ],
+  "bank": "driver",
+  "id": "PD060",
+  "location": "Prowler checking car doors, the alley behind Main St",
+  "cue": "Use only on a matching story branch",
+  "actor": "Shopper"
+ },
+ {
+  "group": "Lead",
+  "name": "Cookie seller",
+  "trait": "Proud salesman who dodges questions about the baking.",
+  "lines": [
+   "You like the ones with the little ridge?",
+   "I did the icing. Ask anybody here.",
+   "Can we do this away from my table?"
+  ],
+  "places": [
+   5
+  ],
+  "bank": "driver",
+  "id": "PD061",
+  "location": "Bake sale, First Church of the Deductible",
+  "cue": "Use only on a matching story branch",
+  "actor": "Organizer"
+ },
+ {
+  "group": "Lead",
+  "name": "Bar aggressor",
+  "trait": "Playing tough for the room, worried about his injuries.",
+  "lines": [
+   "Tell him to quit pointing at me.",
+   "I heard what he said. So did half the bar.",
+   "Is that my blood or his?"
+  ],
+  "places": [
+   6
+  ],
+  "bank": "driver",
+  "id": "PD062",
+  "location": "Fight at The Anchor bar",
+  "cue": "Use only on a matching story branch",
+  "actor": "Coach"
+ },
+ {
+  "group": "Lead",
+  "name": "Barricaded brother",
+  "trait": "Ashamed, wants to keep his sister out of earshot.",
+  "lines": [
+   "Is she still out there with you?",
+   "I said something pretty awful to her.",
+   "Could you move her away from the door? I'll talk to you."
+  ],
+  "places": [
+   7
+  ],
+  "bank": "driver",
+  "id": "PD063",
+  "location": "Barricaded man, 1180 Park Lane",
+  "cue": "Use only on a matching story branch",
+  "actor": "Hustle"
+ },
+ {
+  "group": "Lead",
+  "name": "Delphine Moss",
+  "trait": "Impeccable hostess who knows exactly where to stick the knife.",
+  "lines": [
+   "Get a plate, honey. You're blocking the line.",
+   "I know she said raisins. I heard her from the parking lot.",
+   "You might ask who had that pan before I got here."
+  ],
+  "places": [
+   8
+  ],
+  "bank": "driver",
+  "id": "PD064",
+  "location": "The Bake-Sale Cartel, First Church of the Deductible",
+  "cue": "Use only on a matching story branch",
+  "actor": "Matriarch"
+ },
+ {
+  "group": "Lead",
+  "name": "Walter Hindsight",
+  "trait": "Courteous, uses familiar landmarks when his memory slips.",
+  "lines": [
+   "You wouldn't happen to have seen a blue Buick?",
+   "I always park right here, by that drain.",
+   "I sold it, didn't I? Could you call my daughter?"
+  ],
+  "places": [
+   9
+  ],
+  "bank": "driver",
+  "id": "PD065",
+  "location": "The Captain's Father, the alley behind Main St",
+  "cue": "Use only on a matching story branch",
+  "actor": "Neighbor"
+ },
+ {
+  "group": "Lead",
+  "name": "Gary Plunkett",
+  "trait": "Sleepy and trying to gauge how much trouble he's in.",
+  "lines": [
+   "What time is it? My phone died.",
+   "I saw reserved. I didn't see who for.",
+   "He's already here, isn't he?"
+  ],
+  "places": [
+   10
+  ],
+  "bank": "driver",
+  "id": "PD066",
+  "location": "Case: Who Stole the Chief's Parking Spot",
+  "cue": "Use only on a matching story branch",
+  "actor": "Manager"
+ },
+ {
+  "group": "Lead",
+  "name": "Dennis Fogg",
+  "trait": "Meticulous complainant, wants an acknowledgment more than a fight.",
+  "lines": [
+   "Could I get your badge number again?",
+   "I have it. I want to hear you say it.",
+   "Hang on. You're the one this is about."
+  ],
+  "places": [
+   11
+  ],
+  "bank": "driver",
+  "id": "PD067",
+  "location": "The Complaint Against Unit 12, Paid Leave PD",
+  "cue": "Use only on a matching story branch",
+  "actor": "Traveler"
+ },
+ {
+  "group": "Lead",
+  "name": "Dale Ruckus",
+  "trait": "Long-stay guest, charming until the bill comes up.",
+  "lines": [
+   "You're letting the heat out. Come on in.",
+   "They kept sliding those little menus under the door. I figured we were good.",
+   "Forty-one? You counted the first night twice."
+  ],
+  "places": [
+   12
+  ],
+  "bank": "driver",
+  "id": "PD068",
+  "location": "Do Not Disturb, Alibi Inn",
+  "cue": "Use only on a matching story branch",
+  "actor": "Patron"
+ },
+ {
+  "group": "Lead",
+  "name": "Kevin Lund",
+  "trait": "Treats a family embarrassment like a delicate negotiation.",
+  "lines": [
+   "Did the mayor come down here himself?",
+   "Well, then he can tell me that in person.",
+   "I'll put my pants on. He can meet me halfway."
+  ],
+  "places": [
+   13
+  ],
+  "bank": "driver",
+  "id": "PD069",
+  "location": "The Duck Pond Accords, Millbrook Park",
+  "cue": "Use only on a matching story branch",
+  "actor": "FastTalk"
+ },
+ {
+  "group": "Lead",
+  "name": "Gordon",
+  "trait": "Blustering homeowner, softens when he hears his sister.",
+  "lines": [
+   "Tell Denise I can read my own mail.",
+   "Seventy-five bucks. For what, exactly?",
+   "Denise? Hey, I didn't mean to scare you."
+  ],
+  "places": [
+   14
+  ],
+  "bank": "driver",
+  "id": "PD070",
+  "location": "Case: The HOA Standoff",
+  "cue": "Use only on a matching story branch",
+  "actor": "driver"
+ },
+ {
+  "group": "Lead",
+  "name": "Chad Brewer",
+  "trait": "Performs for viewers, goes quiet when the clerk speaks.",
+  "lines": [
+   "We're doing a bit. You're walking right through it.",
+   "Marcus, tell him we talked about this.",
+   "You thought it was real? Oh, man. Cut it."
+  ],
+  "places": [
+   15
+  ],
+  "bank": "driver",
+  "id": "PD071",
+  "location": "Case: The Influencer Hostage Situation",
+  "cue": "Use only on a matching story branch",
+  "actor": "Coach"
+ },
+ {
+  "group": "Lead",
+  "name": "Ricky Doyle",
+  "trait": "Wounded pride, more concerned about the audience than the fight.",
+  "lines": [
+   "He pulled the mic right out of my hand.",
+   "I got asked to sing it again. By that table.",
+   "Kyle, come on. Let me get you some ice."
+  ],
+  "places": [
+   16
+  ],
+  "bank": "driver",
+  "id": "PD072",
+  "location": "Case: Last Call at Karaoke Night",
+  "cue": "Use only on a matching story branch",
+  "actor": "Hustle"
+ },
+ {
+  "group": "Lead",
+  "name": "Gary Pruitt • retired officer",
+  "trait": "Expects the old perks and slowly realizes nobody remembers him.",
+  "lines": [
+   "Where's the fellow who used to work nights?",
+   "He'd put two aside for me when the light came on.",
+   "I can pay. I just thought somebody here would know me."
+  ],
+  "places": [
+   17
+  ],
+  "bank": "driver",
+  "id": "PD073",
+  "location": "The Last Cruller, Probable Cause Donuts",
+  "cue": "Use only on a matching story branch",
+  "actor": "Sales"
+ },
+ {
+  "group": "Lead",
+  "name": "Dale Pratt",
+  "trait": "Petty thief trying to keep his mother out of the report.",
+  "lines": [
+   "You can look in the bag if you want.",
+   "That envelope was open when I got it.",
+   "Please don't put my mom in the back of a police car."
+  ],
+  "places": [
+   18
+  ],
+  "bank": "driver",
+  "id": "PD074",
+  "location": "Case: The Mailbox Bandit",
+  "cue": "Use only on a matching story branch",
+  "actor": "Patron"
+ },
+ {
+  "group": "Lead",
+  "name": "Ron Haskins",
+  "trait": "Stubborn regular, determined to have a small grievance heard.",
+  "lines": [
+   "You'll want to look at the number on the pump.",
+   "They keep trying to send me inside. That's how they get you off the pump.",
+   "Yeah, I can get loose. Key's in my shoe."
+  ],
+  "places": [
+   19
+  ],
+  "bank": "driver",
+  "id": "PD075",
+  "location": "Pump Three Must Answer, Quik Fuel",
+  "cue": "Use only on a matching story branch",
+  "actor": "Neighbor"
+ },
+ {
+  "group": "Lead",
+  "name": "Mr. Abernathy",
+  "trait": "Proud and frail, keenly aware of who is listening.",
+  "lines": [
+   "Would you get my glasses for me?",
+   "Tyler, give us a minute, would you?",
+   "I'd like to tell you myself what happened."
+  ],
+  "places": [
+   20
+  ],
+  "bank": "driver",
+  "id": "PD076",
+  "location": "Case: The Will to Live",
+  "cue": "Only after a verified return to consciousness",
+  "actor": "Oddball"
+ },
+ {
+  "group": "Lead",
+  "name": "Darnell Booker",
+  "trait": "Union diplomat, keeps volunteering somebody else to fix it.",
+  "lines": [
+   "Hey, brother. Who'd they send with you?",
+   "I turned it down once. Somebody found the other remote.",
+   "Give me a minute. I'll get everybody out of the hall."
+  ],
+  "places": [
+   21
+  ],
+  "bank": "driver",
+  "id": "PD077",
+  "location": "The Union Party, Alder Court 3B",
+  "cue": "Use only on a matching story branch",
+  "actor": "Anxious"
+ },
+ {
+  "group": "Lead",
+  "name": "Bathroom guest",
+  "trait": "Mortified, tries to settle the bill through the door.",
+  "lines": [
+   "Could you slide me a towel first?",
+   "I've got the money. It's in the little paper rolls.",
+   "You promise nobody's standing out there with a phone?"
+  ],
+  "places": [
+   22
+  ],
+  "bank": "driver",
+  "id": "PD078",
+  "location": "Checkout time, Alibi Inn",
+  "cue": "Use only on a matching story branch",
+  "actor": "driver"
+ },
+ {
+  "group": "Lead",
+  "name": "Troy",
+  "trait": "Defensive, tries to answer on Kara's behalf.",
+  "lines": [
+   "What did the neighbor tell you this time?",
+   "Kara, I can explain it. Just let me finish.",
+   "All right. I'll wait over here."
+  ],
+  "places": [
+   23
+  ],
+  "bank": "driver",
+  "id": "PD079",
+  "location": "Domestic disturbance, Alder Court 3B",
+  "cue": "Use only on a matching story branch",
+  "actor": "Hustle"
+ },
+ {
+  "group": "Lead",
+  "name": "Donut shop suspect",
+  "trait": "Desperate to be taken seriously, now painfully aware of the bread.",
+  "lines": [
+   "I can set it on the counter. Right here?",
+   "It's been in the car since Tuesday.",
+   "I know how it looks. Can you get that guy to quit laughing?"
+  ],
+  "places": [
+   24
+  ],
+  "bank": "driver",
+  "id": "PD080",
+  "location": "The donut heist, Probable Cause Donuts",
+  "cue": "Use only on a matching story branch",
+  "actor": "FastTalk"
+ },
+ {
+  "group": "Lead",
+  "name": "Self-appointed officiant",
+  "trait": "Sentimental regular who keeps losing his place.",
+  "lines": [
+   "Do you know either of these two personally?",
+   "I had a whole thing written on a napkin.",
+   "Wait. Did they both say yes?"
+  ],
+  "places": [
+   25
+  ],
+  "bank": "driver",
+  "id": "PD081",
+  "location": "Drunk and disorderly, The Anchor",
+  "cue": "Use only on a matching story branch",
+  "actor": "Patron"
+ },
+ {
+  "group": "Lead",
+  "name": "Pier fisherman",
+  "trait": "Quiet, measures time by small changes in the water.",
+  "lines": [
+   "Give it a second. See that little tap?",
+   "There's a knife on my belt. I use it for bait.",
+   "Could you take the rod while I stand up?"
+  ],
+  "places": [
+   26
+  ],
+  "bank": "driver",
+  "id": "PD082",
+  "location": "End of the pier, the harbor",
+  "cue": "Use only on a matching story branch",
+  "actor": "Neighbor"
+ },
+ {
+  "group": "Lead",
+  "name": "Leaf-blower returner",
+  "trait": "Wants credit for doing the right thing a little late.",
+  "lines": [
+   "Does that flap open any wider?",
+   "I tried it sideways. It's the handle that catches.",
+   "If I tell you where I got it, can we call it even?"
+  ],
+  "places": [
+   27
+  ],
+  "bank": "driver",
+  "id": "PD083",
+  "location": "Evidence return, Paid Leave PD",
+  "cue": "Use only on a matching story branch",
+  "actor": "Shopper"
+ },
+ {
+  "group": "Lead",
+  "name": "Flamingo owner",
+  "trait": "Cheerfully literal, takes private joy in aggravating the board.",
+  "lines": [
+   "Careful where you step. Two of them are loose.",
+   "She counted the reflection in the picture window.",
+   "I'll take one down. She gets to pick."
+  ],
+  "places": [
+   28
+  ],
+  "bank": "driver",
+  "id": "PD084",
+  "location": "Flamingo violation, Park Lane",
+  "cue": "Use only on a matching story branch",
+  "actor": "Manager"
+ },
+ {
+  "group": "Lead",
+  "name": "Coffee regular",
+  "trait": "Lonely, stretches the purchase to keep his seat.",
+  "lines": [
+   "You can sit there. I'm saving the other one.",
+   "She said refills were free when I came in.",
+   "When does the next shift start? They know me."
+  ],
+  "places": [
+   29
+  ],
+  "bank": "driver",
+  "id": "PD085",
+  "location": "Free refill dispute, Probable Cause Donuts",
+  "cue": "Use only on a matching story branch",
+  "actor": "driver"
+ },
+ {
+  "group": "Lead",
+  "name": "Gamer",
+  "trait": "Groggy, embarrassed that a missed call became a welfare check.",
+  "lines": [
+   "Is that my mom on your phone?",
+   "I thought I texted her back. Let me see.",
+   "Oh. It's still sitting there. I never hit send."
+  ],
+  "places": [
+   30
+  ],
+  "bank": "driver",
+  "id": "PD086",
+  "location": "Welfare check, the gamer in 3B",
+  "cue": "Only after a verified return to consciousness",
+  "actor": "Student"
+ },
+ {
+  "group": "Lead",
+  "name": "Quik Fuel suspect",
+  "trait": "Watches the clerk for clues about what police know.",
+  "lines": [
+   "Did he say I pointed it at him?",
+   "I heard you. My hands are right here.",
+   "Can you tell me before you come any closer?"
+  ],
+  "places": [
+   31
+  ],
+  "bank": "driver",
+  "id": "PD087",
+  "location": "Armed man at the gas station",
+  "cue": "Use only on a matching story branch",
+  "actor": "Hustle"
+ },
+ {
+  "group": "Lead",
+  "name": "Brisket cook",
+  "trait": "Patient with meat, impatient with everyone else.",
+  "lines": [
+   "Would you shut that lid for me?",
+   "Every time he opens it, I lose ten degrees.",
+   "Fine. Cut straight down the middle. He gets the dry end."
+  ],
+  "places": [
+   32
+  ],
+  "bank": "driver",
+  "id": "PD088",
+  "location": "Grill incident, Sunset Trailer Court",
+  "cue": "Use only on a matching story branch",
+  "actor": "Patron"
+ },
+ {
+  "group": "Lead",
+  "name": "Gary • hedge owner",
+  "trait": "Precise about property lines, less sure about the damage.",
+  "lines": [
+   "Stand where I am. See that stake?",
+   "I ran a string all the way to the back fence.",
+   "Linda, I didn't see the nest. I swear."
+  ],
+  "places": [
+   33
+  ],
+  "bank": "driver",
+  "id": "PD089",
+  "location": "Neighbor feud, 1180 Park Lane",
+  "cue": "Use only on a matching story branch",
+  "actor": "Traveler"
+ },
+ {
+  "group": "Lead",
+  "name": "Motel singer",
+  "trait": "Earnest amateur, genuinely surprised by the acoustics.",
+  "lines": [
+   "Oh, you could hear the words too?",
+   "It only came with the one song.",
+   "Was it the high part? I can take that down."
+  ],
+  "places": [
+   34
+  ],
+  "bank": "driver",
+  "id": "PD090",
+  "location": "Motel noise, Alibi Inn",
+  "cue": "Use only on a matching story branch",
+  "actor": "Rush"
+ },
+ {
+  "group": "Lead",
+  "name": "Party host",
+  "trait": "Eager to please, has lost control of the guest list.",
+  "lines": [
+   "Sorry, I couldn't hear the door.",
+   "I know the people in the kitchen. Past that, I couldn't tell you.",
+   "Can I borrow your outside voice for a second?"
+  ],
+  "places": [
+   35
+  ],
+  "bank": "driver",
+  "id": "PD091",
+  "location": "Noise complaint, Alder Court 3B",
+  "cue": "Use only on a matching story branch",
+  "actor": "Organizer"
+ },
+ {
+  "group": "Lead",
+  "name": "Duck blesser",
+  "trait": "Solemn about the ducks, suddenly self-conscious about the audience.",
+  "lines": [
+   "Let the little one come through first.",
+   "I had my jeans on the bench there.",
+   "Could you stand in front of me while I get dressed?"
+  ],
+  "places": [
+   36
+  ],
+  "bank": "driver",
+  "id": "PD092",
+  "location": "Man in his underwear, Millbrook Park",
+  "cue": "Use only on a matching story branch",
+  "actor": "Oddball"
+ },
+ {
+  "group": "Lead",
+  "name": "Man on the park path",
+  "trait": "Overwhelmed, can manage one question at a time.",
+  "lines": [
+   "Could you just stay there a second?",
+   "I can hear you. There's a lot going on.",
+   "Would you sit with me for a minute?"
+  ],
+  "places": [
+   37
+  ],
+  "bank": "driver",
+  "id": "PD093",
+  "location": "Person in crisis, Millbrook Park",
+  "cue": "Use only on a matching story branch",
+  "actor": "Neighbor"
+ },
+ {
+  "group": "Lead",
+  "name": "Fuel customer",
+  "trait": "Doing the arithmetic out loud because he feels dismissed.",
+  "lines": [
+   "Here, look. Four twelve. Right there.",
+   "The numbers moved before I squeezed it.",
+   "Will you watch it with me? Just once."
+  ],
+  "places": [
+   38
+  ],
+  "bank": "driver",
+  "id": "PD094",
+  "location": "Customer won't pay, Quik Fuel",
+  "cue": "Use only on a matching story branch",
+  "actor": "Anxious"
+ },
+ {
+  "group": "Lead",
+  "name": "Lobby complainant",
+  "trait": "Rehearsed his speech, thrown off by a real listener.",
+  "lines": [
+   "I'd like to file this with someone else.",
+   "The drawing makes more sense if you turn it sideways.",
+   "You're actually gonna read it? Okay. Take your time."
+  ],
+  "places": [
+   39
+  ],
+  "bank": "driver",
+  "id": "PD095",
+  "location": "I'd like to report an officer, Paid Leave PD",
+  "cue": "Use only on a matching story branch",
+  "actor": "Shopper"
+ },
+ {
+  "group": "Lead",
+  "name": "Ride-along driver",
+  "trait": "Chatty and curious about the trainee.",
+  "lines": [
+   "Which one of you am I talking to?",
+   "Oh, your first day? My kid just started a new job.",
+   "All right, I'll let you get back to it."
+  ],
+  "places": [
+   40
+  ],
+  "bank": "driver",
+  "id": "PD096",
+  "location": "Ride-Along: your first call",
+  "cue": "Use only on a matching story branch",
+  "actor": "driver"
+ },
+ {
+  "group": "Lead",
+  "name": "Robbery lead",
+  "trait": "Trying to project control as the group splinters.",
+  "lines": [
+   "Everybody stop talking for a second.",
+   "I can't hear what you're telling me over him.",
+   "Okay. I'm coming out by myself."
+  ],
+  "places": [
+   41
+  ],
+  "bank": "driver",
+  "id": "PD097",
+  "location": "Robbery in progress at the Quik Fuel",
+  "cue": "Use only on a matching story branch",
+  "actor": "Coach"
+ },
+ {
+  "group": "Lead",
+  "name": "Room four guest",
+  "trait": "Disoriented, gradually realizes the filming has stopped.",
+  "lines": [
+   "Is the light still on over the door?",
+   "I heard somebody yell cut. Then I was down here.",
+   "Can we leave the camera off for a bit?"
+  ],
+  "places": [
+   42
+  ],
+  "bank": "driver",
+  "id": "PD098",
+  "location": "Room 4, Alibi Inn",
+  "cue": "Only after a verified return to consciousness",
+  "actor": "Patron"
+ },
+ {
+  "group": "Lead",
+  "name": "Shoplifter",
+  "trait": "Tests whether a small concession will get him out the door.",
+  "lines": [
+   "You want me to put it back where it was?",
+   "I know I walked past the register.",
+   "There's more in the front pocket. I'll leave it zipped."
+  ],
+  "places": [
+   43
+  ],
+  "bank": "driver",
+  "id": "PD099",
+  "location": "Shoplifter, Harbor Plaza corner store",
+  "cue": "Use only on a matching story branch",
+  "actor": "Teen"
+ },
+ {
+  "group": "Lead",
+  "name": "Slumped motorist",
+  "trait": "Slow to focus, looking for familiar objects.",
+  "lines": [
+   "Who's knocking? Oh. Sorry.",
+   "My neck's killing me. How long was I like that?",
+   "Just give me a second to get my eyes straight."
+  ],
+  "places": [
+   44
+  ],
+  "bank": "driver",
+  "id": "PD100",
+  "location": "Slumped driver, Main St",
+  "cue": "Use only on a matching story branch",
+  "actor": "driver"
+ },
+ {
+  "group": "Lead",
+  "name": "Crossing driver",
+  "trait": "Has lost track of the crossing signal and the time.",
+  "lines": [
+   "Did the train go by already?",
+   "I was waiting for the arms to come up.",
+   "Forty minutes? My wife's gonna be worried."
+  ],
+  "places": [
+   45
+  ],
+  "bank": "driver",
+  "id": "PD101",
+  "location": "Stuck at the crossing, Mill Rd",
+  "cue": "Use only on a matching story branch",
+  "actor": "Anxious"
+ },
+ {
+  "group": "Lead",
+  "name": "Test-drive customer",
+  "trait": "Selling himself on the car even while getting pulled over.",
+  "lines": [
+   "It's a loaner. Well, a test drive.",
+   "The guy said take it around the block. I missed the turn.",
+   "Are you gonna tell the dealership?"
+  ],
+  "places": [
+   46
+  ],
+  "bank": "driver",
+  "id": "PD102",
+  "location": "Test drive, Elm St",
+  "cue": "Use only on a matching story branch",
+  "actor": "Hustle"
+ },
+ {
+  "group": "Lead",
+  "name": "Traffic-stop driver",
+  "trait": "Polite but trying to read the officer's mood.",
+  "lines": [
+   "Evening. Did I miss a sign back there?",
+   "My wallet's in my coat. Can I grab it?",
+   "Would you mind telling me what you clocked me at?"
+  ],
+  "places": [
+   47
+  ],
+  "bank": "driver",
+  "id": "PD103",
+  "location": "Traffic stop, Route 9",
+  "cue": "Use only on a matching story branch",
+  "actor": "Traveler"
+ },
+ {
+  "group": "Lead",
+  "name": "Unit 13 occupant",
+  "trait": "Guarded about losing the little privacy he has.",
+  "lines": [
+   "Could you pull the door down a foot? People can see in.",
+   "I know about the auction. I thought I had till Friday.",
+   "Can I at least get my work boots out?"
+  ],
+  "places": [
+   48
+  ],
+  "bank": "driver",
+  "id": "PD104",
+  "location": "Unit 13, U-Hide-It Self Storage",
+  "cue": "Use only on a matching story branch",
+  "actor": "FastTalk"
+ },
+ {
+  "group": "Lead",
+  "name": "Welfare-check resident",
+  "trait": "Frail, embarrassed to have needed help.",
+  "lines": [
+   "I couldn't get to the phone.",
+   "It was ringing. I could hear it from down here.",
+   "Would somebody let my grandson know I'm awake?"
+  ],
+  "places": [
+   49
+  ],
+  "bank": "driver",
+  "id": "PD105",
+  "location": "Welfare check, Alder Court",
+  "cue": "Only after a verified return to consciousness",
+  "actor": "Matriarch"
+ },
+ {
+  "group": "Supporting",
+  "name": "Car owner",
+  "trait": "Freshly rattled, scans for losses.",
+  "lines": [
+   "That blue flash was my car unlocking.",
+   "No, I hit it from upstairs so you'd know which one.",
+   "My work bag's still there. Give me a second."
+  ],
+  "places": [
+   4
+  ],
+  "bank": "civilian",
+  "id": "PD106",
+  "location": "Prowler checking car doors, the alley behind Main St",
+  "cue": "Use only on a matching story branch",
+  "actor": "Manager"
+ },
+ {
+  "group": "Supporting",
+  "name": "Raccoon Guy",
+  "trait": "Knows the alley by its sounds.",
+  "lines": [
+   "I came out because the cans went over.",
+   "A raccoon puts the lid on the ground. This guy threw it.",
+   "He's still got it on his head, look."
+  ],
+  "places": [
+   4
+  ],
+  "bank": "civilian",
+  "id": "PD107",
+  "location": "Prowler checking car doors, the alley behind Main St",
+  "cue": "Use only on a matching story branch",
+  "actor": "Oddball"
+ },
+ {
+  "group": "Supporting",
+  "name": "Bake sale organiser",
+  "trait": "Polite, determined to protect the fundraiser.",
+  "lines": [
+   "Could you move down a little? People can't get to the change box.",
+   "Each cookie's got the same little dent.",
+   "We put homemade on the flyer. That's my name under it."
+  ],
+  "places": [
+   5
+  ],
+  "bank": "civilian",
+  "id": "PD108",
+  "location": "Bake sale, First Church of the Deductible",
+  "cue": "Use only on a matching story branch",
+  "actor": "Baker"
+ },
+ {
+  "group": "Supporting",
+  "name": "Churchgoer with a plate",
+  "trait": "Delighted to be consulted as an expert.",
+  "lines": [
+   "I've had six. You want my opinion?",
+   "There's a little bit of paper on the bottom of this one.",
+   "Anyway, can I still buy the rest?"
+  ],
+  "places": [
+   5
+  ],
+  "bank": "civilian",
+  "id": "PD109",
+  "location": "Bake sale, First Church of the Deductible",
+  "cue": "Use only on a matching story branch",
+  "actor": "Local"
+ },
+ {
+  "group": "Supporting",
+  "name": "Other man",
+  "trait": "Indignant, getting a little faint.",
+  "lines": [
+   "Hold on. I taste blood.",
+   "I was getting my coat. Ask the guy by the hooks.",
+   "Could you get me a chair?"
+  ],
+  "places": [
+   6
+  ],
+  "bank": "civilian",
+  "id": "PD110",
+  "location": "Fight at The Anchor bar",
+  "cue": "Use only on a matching story branch",
+  "actor": "Patron"
+ },
+ {
+  "group": "Supporting",
+  "name": "Bartender",
+  "trait": "Used to managing drunks, more worried about the staff.",
+  "lines": [
+   "Watch your step along the rail.",
+   "My closer saw the start of it. I was changing a keg.",
+   "Let me get her a ride home before you go."
+  ],
+  "places": [
+   6,
+   16,
+   25
+  ],
+  "bank": "civilian",
+  "id": "PD111",
+  "location": "Fight at The Anchor bar / Case: Last Call at Karaoke Night / Drunk and disorderly, The Anchor",
+  "cue": "Use only on a matching story branch",
+  "actor": "Host"
+ },
+ {
+  "group": "Supporting",
+  "name": "Patron A",
+  "trait": "A confident storyteller until asked for details.",
+  "lines": [
+   "I saw the whole thing from here.",
+   "Well, I stood up when I heard the yelling.",
+   "The first part I got from my buddy."
+  ],
+  "places": [
+   6,
+   16,
+   25
+  ],
+  "bank": "civilian",
+  "id": "PD112",
+  "location": "Fight at The Anchor bar / Case: Last Call at Karaoke Night / Drunk and disorderly, The Anchor",
+  "cue": "Use only on a matching story branch",
+  "actor": "Clerk"
+ },
+ {
+  "group": "Supporting",
+  "name": "Patron B",
+  "trait": "Hates being put on the spot, careful about uncertainty.",
+  "lines": [
+   "Could we talk somewhere he can't see me?",
+   "I saw a hand come up. I couldn't tell whose.",
+   "Please don't put my name on his copy."
+  ],
+  "places": [
+   6,
+   16,
+   25
+  ],
+  "bank": "civilian",
+  "id": "PD113",
+  "location": "Fight at The Anchor bar / Case: Last Call at Karaoke Night / Drunk and disorderly, The Anchor",
+  "cue": "Use only on a matching story branch",
+  "actor": "Shopper"
+ },
+ {
+  "group": "Supporting",
+  "name": "Man in a Suit",
+  "trait": "Likes being mistaken for a lawyer.",
+  "lines": [
+   "Before he says anything, can I have a word?",
+   "I handle claims. Mostly dental.",
+   "He asked me to hold his jacket. That's the extent of it."
+  ],
+  "places": [
+   6,
+   16,
+   25
+  ],
+  "bank": "civilian",
+  "id": "PD114",
+  "location": "Fight at The Anchor bar / Case: Last Call at Karaoke Night / Drunk and disorderly, The Anchor",
+  "cue": "Use only on a matching story branch",
+  "actor": "Manager"
+ },
+ {
+  "group": "Supporting",
+  "name": "Sister",
+  "trait": "Frightened but determined to keep her brother talking.",
+  "lines": [
+   "He's in the bedroom at the back.",
+   "He stopped answering me when he saw the lights.",
+   "I'm going next door. Tell him I'm safe."
+  ],
+  "places": [
+   7
+  ],
+  "bank": "civilian",
+  "id": "PD115",
+  "location": "Barricaded man, 1180 Park Lane",
+  "cue": "Use only on a matching story branch",
+  "actor": "Local"
+ },
+ {
+  "group": "Supporting",
+  "name": "Rival baker",
+  "trait": "Has been waiting years for an impartial audience.",
+  "lines": [
+   "Break that corner off. There. See it?",
+   "Nobody in my family puts raisins in anything.",
+   "I want the judges to hear this before they vote."
+  ],
+  "places": [
+   8
+  ],
+  "bank": "civilian",
+  "id": "PD116",
+  "location": "The Bake-Sale Cartel, First Church of the Deductible",
+  "cue": "Use only on a matching story branch",
+  "actor": "Baker"
+ },
+ {
+  "group": "Supporting",
+  "name": "Choir member",
+  "trait": "A gossip who likes plausible deniability.",
+  "lines": [
+   "I had a good view from the risers.",
+   "She leaned over that tray an awfully long time.",
+   "If she asks, I was looking at my music."
+  ],
+  "places": [
+   8
+  ],
+  "bank": "civilian",
+  "id": "PD117",
+  "location": "The Bake-Sale Cartel, First Church of the Deductible",
+  "cue": "Use only on a matching story branch",
+  "actor": "Tourist"
+ },
+ {
+  "group": "Supporting",
+  "name": "Car owner",
+  "trait": "Compassionate, protective of Walter's dignity.",
+  "lines": [
+   "He checks the handles most nights.",
+   "He thinks my Prius is his old Buick.",
+   "I can walk him home. We usually go the long way."
+  ],
+  "places": [
+   9
+  ],
+  "bank": "civilian",
+  "id": "PD118",
+  "location": "The Captain's Father, the alley behind Main St",
+  "cue": "Use only on a matching story branch",
+  "actor": "civilian"
+ },
+ {
+  "group": "Supporting",
+  "name": "Desk sergeant",
+  "trait": "Tired gatekeeper who quietly helps people get heard.",
+  "lines": [
+   "Take the chair with the arms. That one rolls.",
+   "I've got the time he came in if you need it.",
+   "Leave me a copy. I'll make sure it lands upstairs."
+  ],
+  "places": [
+   11,
+   27
+  ],
+  "bank": "civilian",
+  "id": "PD119",
+  "location": "The Complaint Against Unit 12, Paid Leave PD / Evidence return, Paid Leave PD",
+  "cue": "Use only on a matching story branch",
+  "actor": "DeskSergeant"
+ },
+ {
+  "group": "Supporting",
+  "name": "Night manager",
+  "trait": "Running a motel short-handed, solves problems with spare keys.",
+  "lines": [
+   "You need a key or you want me to knock?",
+   "I can hear him from the ice machine.",
+   "Let me get housekeeping off this floor."
+  ],
+  "places": [
+   12,
+   22,
+   34
+  ],
+  "bank": "civilian",
+  "id": "PD120",
+  "location": "Do Not Disturb, Alibi Inn / Checkout time, Alibi Inn / Motel noise, Alibi Inn",
+  "cue": "Use only on a matching story branch",
+  "actor": "Manager"
+ },
+ {
+  "group": "Supporting",
+  "name": "Mayor's Aide",
+  "trait": "Obsessed with minimizing tomorrow's headline.",
+  "lines": [
+   "Is that camera going the whole time?",
+   "The mayor would prefer we use Kevin's first name.",
+   "Right. I'll let him know how that went."
+  ],
+  "places": [
+   13
+  ],
+  "bank": "civilian",
+  "id": "PD121",
+  "location": "The Duck Pond Accords, Millbrook Park",
+  "cue": "Use only on a matching story branch",
+  "actor": "Host"
+ },
+ {
+  "group": "Supporting",
+  "name": "Denise",
+  "trait": "Exasperated big sister whose anger gives way to worry.",
+  "lines": [
+   "Gordon, it's seventy-five dollars. I'll pay it.",
+   "He gets a letter and he just sits there reading it over and over.",
+   "He usually yells back by now."
+  ],
+  "places": [
+   14
+  ],
+  "bank": "civilian",
+  "id": "PD122",
+  "location": "Case: The HOA Standoff",
+  "cue": "Use only on a matching story branch",
+  "actor": "Local"
+ },
+ {
+  "group": "Supporting",
+  "name": "Marcus (the \"hostage\")",
+  "trait": "Humiliated more than amused, insists on being taken seriously.",
+  "lines": [
+   "I said he could film in here.",
+   "He never told me what he was gonna pull out.",
+   "Could you make him take it down? My kid watches his stuff."
+  ],
+  "places": [
+   15
+  ],
+  "bank": "civilian",
+  "id": "PD123",
+  "location": "Case: The Influencer Hostage Situation",
+  "cue": "Use only on a matching story branch",
+  "actor": "Clerk"
+ },
+ {
+  "group": "Supporting",
+  "name": "Cameraman",
+  "trait": "Reflexively frames everything until guilt sets in.",
+  "lines": [
+   "Am I in your way if I stand here?",
+   "I kept rolling because I thought Marcus was in on it.",
+   "I can show you the whole thing. I haven't cut anything."
+  ],
+  "places": [
+   15
+  ],
+  "bank": "civilian",
+  "id": "PD124",
+  "location": "Case: The Influencer Hostage Situation",
+  "cue": "Use only on a matching story branch",
+  "actor": "Student"
+ },
+ {
+  "group": "Supporting",
+  "name": "Kyle",
+  "trait": "Still arguing about karaoke through a bloody lip.",
+  "lines": [
+   "He'd already done the long version twice.",
+   "I unplugged the machine. That's all I did.",
+   "I can't feel this tooth. Is it still there?"
+  ],
+  "places": [
+   16
+  ],
+  "bank": "civilian",
+  "id": "PD125",
+  "location": "Case: Last Call at Karaoke Night",
+  "cue": "Use only on a matching story branch",
+  "actor": "Student"
+ },
+ {
+  "group": "Supporting",
+  "name": "Clerk",
+  "trait": "Young, doubtful that a badge ever entitled anyone to free pastry.",
+  "lines": [
+   "He showed me that badge like it was a coupon.",
+   "I called my manager. She just started laughing.",
+   "Could somebody get him out from behind my register?"
+  ],
+  "places": [
+   17
+  ],
+  "bank": "civilian",
+  "id": "PD126",
+  "location": "The Last Cruller, Probable Cause Donuts",
+  "cue": "Use only on a matching story branch",
+  "actor": "civilian"
+ },
+ {
+  "group": "Supporting",
+  "name": "Night baker",
+  "trait": "A craftsperson offended by how the goods are being handled.",
+  "lines": [
+   "Look at how he's holding that box.",
+   "They're warm. You stack them like that, they stick.",
+   "Those were for the hospital. I'll start another tray."
+  ],
+  "places": [
+   17
+  ],
+  "bank": "civilian",
+  "id": "PD127",
+  "location": "The Last Cruller, Probable Cause Donuts",
+  "cue": "Use only on a matching story branch",
+  "actor": "Baker"
+ },
+ {
+  "group": "Supporting",
+  "name": "Lookout (his mom)",
+  "trait": "Protective parent trying to negotiate away the obvious.",
+  "lines": [
+   "Dale, let the man see your hands.",
+   "I was watching the door because he asked me to.",
+   "Can he ride with me? He gets sick in the back."
+  ],
+  "places": [
+   18
+  ],
+  "bank": "driver",
+  "id": "PD128",
+  "location": "Case: The Mailbox Bandit",
+  "cue": "Use only on a matching story branch",
+  "actor": "Local"
+ },
+ {
+  "group": "Supporting",
+  "name": "Clerk",
+  "trait": "Patient retailer at the end of a long shift.",
+  "lines": [
+   "I can tell you what's missing if you give me a minute.",
+   "I rang up the same stuff this morning.",
+   "Can I lock up once you've got his name?"
+  ],
+  "places": [
+   18,
+   43
+  ],
+  "bank": "civilian",
+  "id": "PD129",
+  "location": "Case: The Mailbox Bandit / Shoplifter, Harbor Plaza corner store",
+  "cue": "Use only on a matching story branch",
+  "actor": "Clerk"
+ },
+ {
+  "group": "Supporting",
+  "name": "Shopper",
+  "trait": "Self-conscious about being mistaken for an accomplice.",
+  "lines": [
+   "I'm in a different line. I'm just buying milk.",
+   "He set the bag down by my feet.",
+   "Can I pay for this now? It's getting warm."
+  ],
+  "places": [
+   18,
+   43
+  ],
+  "bank": "civilian",
+  "id": "PD130",
+  "location": "Case: The Mailbox Bandit / Shoplifter, Harbor Plaza corner store",
+  "cue": "Use only on a matching story branch",
+  "actor": "Tourist"
+ },
+ {
+  "group": "Supporting",
+  "name": "Streamer",
+  "trait": "Drawn to drama, knows when a joke stops being funny.",
+  "lines": [
+   "You guys seeing this? I'm two feet away.",
+   "No, I don't know him. Somebody in chat does.",
+   "Okay, I'm pointing it at the floor."
+  ],
+  "places": [
+   18,
+   43
+  ],
+  "bank": "civilian",
+  "id": "PD131",
+  "location": "Case: The Mailbox Bandit / Shoplifter, Harbor Plaza corner store",
+  "cue": "Use only on a matching story branch",
+  "actor": "Streamer"
+ },
+ {
+  "group": "Supporting",
+  "name": "Station Manager",
+  "trait": "Knows Ron well enough to see the hurt behind the stunt.",
+  "lines": [
+   "He buys his paper here every morning.",
+   "I offered him the money out of my own pocket.",
+   "He wants me to come out and watch the numbers with him."
+  ],
+  "places": [
+   19
+  ],
+  "bank": "civilian",
+  "id": "PD132",
+  "location": "Pump Three Must Answer, Quik Fuel",
+  "cue": "Use only on a matching story branch",
+  "actor": "Manager"
+ },
+ {
+  "group": "Supporting",
+  "name": "Guy at Pump Four",
+  "trait": "An impatient motorist slowly realizing the other guy has a point.",
+  "lines": [
+   "Can I squeeze past you to get my receipt?",
+   "Hang on. Mine did that too.",
+   "Here, put mine next to his."
+  ],
+  "places": [
+   19,
+   38
+  ],
+  "bank": "civilian",
+  "id": "PD133",
+  "location": "Pump Three Must Answer, Quik Fuel / Customer won't pay, Quik Fuel",
+  "cue": "Use only on a matching story branch",
+  "actor": "Patron"
+ },
+ {
+  "group": "Supporting",
+  "name": "Tyler",
+  "trait": "Speaks over his grandfather, bristles when asked to leave.",
+  "lines": [
+   "I can answer that for him.",
+   "He asked me to find some papers. They're around here somewhere.",
+   "Fine. I'll be right outside if he needs me."
+  ],
+  "places": [
+   20
+  ],
+  "bank": "civilian",
+  "id": "PD134",
+  "location": "Case: The Will to Live",
+  "cue": "Use only on a matching story branch",
+  "actor": "Student"
+ },
+ {
+  "group": "Supporting",
+  "name": "Off-Duty Officer",
+  "trait": "Friendly until he realizes this is an official visit.",
+  "lines": [
+   "Hey, you found us. You want a plate?",
+   "Wait. Somebody actually called this in?",
+   "Let me change my shirt before you get my statement."
+  ],
+  "places": [
+   21
+  ],
+  "bank": "civilian",
+  "id": "PD135",
+  "location": "The Union Party, Alder Court 3B",
+  "cue": "Use only on a matching story branch",
+  "actor": "Unit7"
+ },
+ {
+  "group": "Supporting",
+  "name": "Neighbor",
+  "trait": "Has learned to document everything.",
+  "lines": [
+   "I wrote down every time I called.",
+   "That one at two fifteen was me too. I got disconnected.",
+   "Could you put your name by today's date?"
+  ],
+  "places": [
+   21
+  ],
+  "bank": "civilian",
+  "id": "PD136",
+  "location": "The Union Party, Alder Court 3B",
+  "cue": "Use only on a matching story branch",
+  "actor": "Local"
+ },
+ {
+  "group": "Supporting",
+  "name": "Union President",
+  "trait": "Carefully separates friendship from official business.",
+  "lines": [
+   "Before we start, are you here as a guest?",
+   "Darnell booked the room. I brought the foil pans.",
+   "I'll take the speaker home myself."
+  ],
+  "places": [
+   21
+  ],
+  "bank": "civilian",
+  "id": "PD137",
+  "location": "The Union Party, Alder Court 3B",
+  "cue": "Use only on a matching story branch",
+  "actor": "Union"
+ },
+ {
+  "group": "Supporting",
+  "name": "Kara",
+  "trait": "Checks who can hear her before sharing anything.",
+  "lines": [
+   "Can you come over here a second?",
+   "I don't want to talk in front of him.",
+   "My sister's number is in my phone. Could we call her?"
+  ],
+  "places": [
+   23
+  ],
+  "bank": "civilian",
+  "id": "PD138",
+  "location": "Domestic disturbance, Alder Court 3B",
+  "cue": "Use only on a matching story branch",
+  "actor": "Host"
+ },
+ {
+  "group": "Supporting",
+  "name": "Neighbor",
+  "trait": "A reluctant repeat caller who recognizes the pattern.",
+  "lines": [
+   "I'm in three C. I called before.",
+   "Something hit the wall hard enough to wake my little boy.",
+   "If she needs somewhere to sit, my door's open."
+  ],
+  "places": [
+   23
+  ],
+  "bank": "civilian",
+  "id": "PD139",
+  "location": "Domestic disturbance, Alder Court 3B",
+  "cue": "Use only on a matching story branch",
+  "actor": "Shopper"
+ },
+ {
+  "group": "Supporting",
+  "name": "Troy's Mom",
+  "trait": "Firm with her son, tender toward Kara.",
+  "lines": [
+   "Troy, let her finish.",
+   "I heard you from the stairs, honey.",
+   "Kara, you want me to get your coat?"
+  ],
+  "places": [
+   23
+  ],
+  "bank": "civilian",
+  "id": "PD140",
+  "location": "Domestic disturbance, Alder Court 3B",
+  "cue": "Use only on a matching story branch",
+  "actor": "Baker"
+ },
+ {
+  "group": "Supporting",
+  "name": "Clerk",
+  "trait": "Running on adrenaline, heard the threat before seeing the object.",
+  "lines": [
+   "He told me to open the drawer.",
+   "I did. I wasn't looking at what he had till later.",
+   "I know it's bread now. I didn't know that then."
+  ],
+  "places": [
+   24
+  ],
+  "bank": "civilian",
+  "id": "PD141",
+  "location": "The donut heist, Probable Cause Donuts",
+  "cue": "Use only on a matching story branch",
+  "actor": "Clerk"
+ },
+ {
+  "group": "Supporting",
+  "name": "Delivery Driver",
+  "trait": "Wants a delivery confirmation and a quick exit.",
+  "lines": [
+   "Somebody here order a large pepperoni?",
+   "It says hand it to the customer. I'm looking at three guys in uniforms.",
+   "Could one of you just point at the box for the picture?"
+  ],
+  "places": [
+   24
+  ],
+  "bank": "civilian",
+  "id": "PD142",
+  "location": "The donut heist, Probable Cause Donuts",
+  "cue": "Use only on a matching story branch",
+  "actor": "Student"
+ },
+ {
+  "group": "Supporting",
+  "name": "Groom",
+  "trait": "Good sport who suddenly needs legal reassurance.",
+  "lines": [
+   "He asked us to hold hands for a picture.",
+   "I said I do because she went first.",
+   "There's nothing we gotta go downtown and undo, right?"
+  ],
+  "places": [
+   25
+  ],
+  "bank": "civilian",
+  "id": "PD143",
+  "location": "Drunk and disorderly, The Anchor",
+  "cue": "Use only on a matching story branch",
+  "actor": "Stage"
+ },
+ {
+  "group": "Supporting",
+  "name": "Harbor master",
+  "trait": "Usually gruff, makes exceptions for lonely regulars.",
+  "lines": [
+   "I need that gate shut by dark.",
+   "He'll tell you he's waiting on a fish. He's got company now, he'll stay.",
+   "You walk him in. I'll carry his gear."
+  ],
+  "places": [
+   26
+  ],
+  "bank": "civilian",
+  "id": "PD144",
+  "location": "End of the pier, the harbor",
+  "cue": "Use only on a matching story branch",
+  "actor": "Manager"
+ },
+ {
+  "group": "Supporting",
+  "name": "Lookout",
+  "trait": "An accomplice with a poor grasp of the assignment.",
+  "lines": [
+   "He asked me to see if any cops were coming.",
+   "I told him we were already in the police station.",
+   "He said just do it anyway."
+  ],
+  "places": [
+   27
+  ],
+  "bank": "driver",
+  "id": "PD145",
+  "location": "Evidence return, Paid Leave PD",
+  "cue": "Use only on a matching story branch",
+  "actor": "Student"
+ },
+ {
+  "group": "Supporting",
+  "name": "Man reporting a bike",
+  "trait": "Polite to the point of disappearing.",
+  "lines": [
+   "Sorry. Am I still next?",
+   "It's a little red bike with a bell on it.",
+   "It was my daughter's birthday yesterday. I'd like to get it back."
+  ],
+  "places": [
+   27
+  ],
+  "bank": "civilian",
+  "id": "PD146",
+  "location": "Evidence return, Paid Leave PD",
+  "cue": "Use only on a matching story branch",
+  "actor": "Manager"
+ },
+ {
+  "group": "Supporting",
+  "name": "HOA President",
+  "trait": "Keeps a running inventory of the street.",
+  "lines": [
+   "I counted from the sidewalk.",
+   "The two in the birdbath bring it to forty-two.",
+   "No, I didn't count the reflection. He's going to say I did."
+  ],
+  "places": [
+   28
+  ],
+  "bank": "civilian",
+  "id": "PD147",
+  "location": "Flamingo violation, Park Lane",
+  "cue": "Use only on a matching story branch",
+  "actor": "Organizer"
+ },
+ {
+  "group": "Supporting",
+  "name": "Man in the booth",
+  "trait": "Wary of the stranger eyeing his breakfast.",
+  "lines": [
+   "You see him watching me?",
+   "He follows the doughnut every time I move it.",
+   "Here. He can have the other half."
+  ],
+  "places": [
+   29
+  ],
+  "bank": "civilian",
+  "id": "PD148",
+  "location": "Free refill dispute, Probable Cause Donuts",
+  "cue": "Use only on a matching story branch",
+  "actor": "Patron"
+ },
+ {
+  "group": "Supporting",
+  "name": "Clerk",
+  "trait": "At first amused, now worried about the customer.",
+  "lines": [
+   "I wrote his name on the cup this morning.",
+   "He keeps getting up to check the door.",
+   "Can you find out if somebody was supposed to meet him?"
+  ],
+  "places": [
+   29
+  ],
+  "bank": "civilian",
+  "id": "PD149",
+  "location": "Free refill dispute, Probable Cause Donuts",
+  "cue": "Use only on a matching story branch",
+  "actor": "civilian"
+ },
+ {
+  "group": "Supporting",
+  "name": "Roommate",
+  "trait": "Guilty about having tuned out the noise.",
+  "lines": [
+   "He always yells at the screen. I quit checking.",
+   "His mom called me at work. That's when I came back.",
+   "I should've knocked yesterday."
+  ],
+  "places": [
+   30
+  ],
+  "bank": "civilian",
+  "id": "PD150",
+  "location": "Welfare check, the gamer in 3B",
+  "cue": "Use only on a matching story branch",
+  "actor": "Clerk"
+ },
+ {
+  "group": "Supporting",
+  "name": "Clerk",
+  "trait": "Clings to details remembered under stress.",
+  "lines": [
+   "I was standing on this mat when it happened.",
+   "I remember the little bell going. I don't remember the time.",
+   "Can I sit down while you play it back?"
+  ],
+  "places": [
+   31,
+   41
+  ],
+  "bank": "civilian",
+  "id": "PD151",
+  "location": "Armed man at the gas station / Robbery in progress at the Quik Fuel",
+  "cue": "Use only on a matching story branch",
+  "actor": "Clerk"
+ },
+ {
+  "group": "Supporting",
+  "name": "Pizza Driver",
+  "trait": "Startled outsider, finds a way to help.",
+  "lines": [
+   "I just walked in. Should I go back out?",
+   "My car's got a camera facing the door.",
+   "I'll leave it parked right where it is."
+  ],
+  "places": [
+   31,
+   41
+  ],
+  "bank": "civilian",
+  "id": "PD152",
+  "location": "Armed man at the gas station / Robbery in progress at the Quik Fuel",
+  "cue": "Use only on a matching story branch",
+  "actor": "Student"
+ },
+ {
+  "group": "Supporting",
+  "name": "The other neighbour",
+  "trait": "Treats a cookout like a contract negotiation.",
+  "lines": [
+   "I paid for the meat. He bought the bag of charcoal.",
+   "We both got here at four.",
+   "I just want the piece with the burnt edge."
+  ],
+  "places": [
+   32
+  ],
+  "bank": "civilian",
+  "id": "PD153",
+  "location": "Grill incident, Sunset Trailer Court",
+  "cue": "Use only on a matching story branch",
+  "actor": "Neighbor"
+ },
+ {
+  "group": "Supporting",
+  "name": "Court manager",
+  "trait": "Tired of refereeing the same two men.",
+  "lines": [
+   "I put the sign where they could both see it.",
+   "They agreed to take turns. Didn't say how long a turn was.",
+   "Next summer I'm putting in a second grill."
+  ],
+  "places": [
+   32
+  ],
+  "bank": "civilian",
+  "id": "PD154",
+  "location": "Grill incident, Sunset Trailer Court",
+  "cue": "Use only on a matching story branch",
+  "actor": "Local"
+ },
+ {
+  "group": "Supporting",
+  "name": "Neighbour in a folding chair",
+  "trait": "Has cleared the afternoon for this.",
+  "lines": [
+   "You're fine there. I can see over you.",
+   "The one with the tongs was winning till you pulled up.",
+   "If you're staying, I've got another chair."
+  ],
+  "places": [
+   32
+  ],
+  "bank": "civilian",
+  "id": "PD155",
+  "location": "Grill incident, Sunset Trailer Court",
+  "cue": "Use only on a matching story branch",
+  "actor": "Baker"
+ },
+ {
+  "group": "Supporting",
+  "name": "Neighbour with a dog",
+  "trait": "Half listening, entirely focused on the leash.",
+  "lines": [
+   "Could you move that plate a little higher?",
+   "He can reach that. You'd be surprised.",
+   "Buddy. Drop it. Oh, for crying out loud."
+  ],
+  "places": [
+   32
+  ],
+  "bank": "civilian",
+  "id": "PD156",
+  "location": "Grill incident, Sunset Trailer Court",
+  "cue": "Use only on a matching story branch",
+  "actor": "Shopper"
+ },
+ {
+  "group": "Supporting",
+  "name": "Linda",
+  "trait": "The hedge matters because she grew it with someone.",
+  "lines": [
+   "Look down the middle. You can see right through.",
+   "My dad and I planted that when I moved in.",
+   "I want him to come look at it from my side."
+  ],
+  "places": [
+   33
+  ],
+  "bank": "civilian",
+  "id": "PD157",
+  "location": "Neighbor feud, 1180 Park Lane",
+  "cue": "Use only on a matching story branch",
+  "actor": "Tourist"
+ },
+ {
+  "group": "Supporting",
+  "name": "Guest next door",
+  "trait": "Exhausted, unwillingly knows the song by heart.",
+  "lines": [
+   "Give it ten seconds. He starts back up.",
+   "He does both parts of the duet.",
+   "I caught myself doing the harmony. I need another room."
+  ],
+  "places": [
+   34
+  ],
+  "bank": "civilian",
+  "id": "PD158",
+  "location": "Motel noise, Alibi Inn",
+  "cue": "Use only on a matching story branch",
+  "actor": "Clerk"
+ },
+ {
+  "group": "Supporting",
+  "name": "Party Guest",
+  "trait": "Assumes any newcomer is part of the entertainment.",
+  "lines": [
+   "Hey, are you the guy she booked?",
+   "Oh. That's a real badge.",
+   "I'll tell them to turn it down."
+  ],
+  "places": [
+   35
+  ],
+  "bank": "civilian",
+  "id": "PD159",
+  "location": "Noise complaint, Alder Court 3B",
+  "cue": "Use only on a matching story branch",
+  "actor": "Streamer"
+ },
+ {
+  "group": "Supporting",
+  "name": "Neighbor",
+  "trait": "A night worker too tired to be civil.",
+  "lines": [
+   "I have to be up in two hours.",
+   "Put your hand on the wall. Feel that?",
+   "I just need enough quiet to fall asleep."
+  ],
+  "places": [
+   35
+  ],
+  "bank": "civilian",
+  "id": "PD160",
+  "location": "Noise complaint, Alder Court 3B",
+  "cue": "Use only on a matching story branch",
+  "actor": "Local"
+ },
+ {
+  "group": "Supporting",
+  "name": "Landlord",
+  "trait": "Thinks in repair invoices.",
+  "lines": [
+   "Is that water coming under the door?",
+   "They told me six people and a sheet cake.",
+   "Can you get a picture of the ceiling before anybody touches it?"
+  ],
+  "places": [
+   35
+  ],
+  "bank": "civilian",
+  "id": "PD161",
+  "location": "Noise complaint, Alder Court 3B",
+  "cue": "Use only on a matching story branch",
+  "actor": "Manager"
+ },
+ {
+  "group": "Supporting",
+  "name": "Jogger",
+  "trait": "Flustered, determined to finish the route.",
+  "lines": [
+   "I passed him on my first lap.",
+   "On the second lap he asked me to be a witness.",
+   "I'm going the other way home."
+  ],
+  "places": [
+   36
+  ],
+  "bank": "civilian",
+  "id": "PD162",
+  "location": "Man in his underwear, Millbrook Park",
+  "cue": "Use only on a matching story branch",
+  "actor": "Host"
+ },
+ {
+  "group": "Supporting",
+  "name": "Jogger",
+  "trait": "Concerned stranger trying to avoid making things worse.",
+  "lines": [
+   "I left my water bottle beside him.",
+   "He said he'd rather I didn't come any closer.",
+   "I'll wait by the bench if you need me."
+  ],
+  "places": [
+   37
+  ],
+  "bank": "civilian",
+  "id": "PD163",
+  "location": "Person in crisis, Millbrook Park",
+  "cue": "Use only on a matching story branch",
+  "actor": "Student"
+ },
+ {
+  "group": "Supporting",
+  "name": "Desk sergeant",
+  "trait": "Remembers the history and gives the caller a fair hearing.",
+  "lines": [
+   "He's been here since nine.",
+   "I helped him get the diagram the right way up.",
+   "He wants a supervisor. Can you get him one?"
+  ],
+  "places": [
+   39
+  ],
+  "bank": "civilian",
+  "id": "PD164",
+  "location": "I'd like to report an officer, Paid Leave PD",
+  "cue": "Use only on a matching story branch",
+  "actor": "DeskSergeant"
+ },
+ {
+  "group": "Supporting",
+  "name": "Second robber",
+  "trait": "Frightened follower, repeats directions to stay focused.",
+  "lines": [
+   "I'm the one by the drinks.",
+   "You said one at a time, right?",
+   "Okay. Just me. I'm moving now."
+  ],
+  "places": [
+   41
+  ],
+  "bank": "driver",
+  "id": "PD165",
+  "location": "Robbery in progress at the Quik Fuel",
+  "cue": "Use only on a matching story branch",
+  "actor": "Patron"
+ },
+ {
+  "group": "Supporting",
+  "name": "Third robber",
+  "trait": "Angry at being abandoned by the others.",
+  "lines": [
+   "Where'd the other two go?",
+   "All that talk and they left me in here.",
+   "You can see both my hands from there, right?"
+  ],
+  "places": [
+   41
+  ],
+  "bank": "driver",
+  "id": "PD166",
+  "location": "Robbery in progress at the Quik Fuel",
+  "cue": "Use only on a matching story branch",
+  "actor": "Anxious"
+ },
+ {
+  "group": "Supporting",
+  "name": "Film student",
+  "trait": "Torn between concern and the impulse to keep recording.",
+  "lines": [
+   "Did you hear him say anything?",
+   "We were supposed to hear a knock when he was done.",
+   "Forget the camera. Is he breathing?"
+  ],
+  "places": [
+   42
+  ],
+  "bank": "civilian",
+  "id": "PD167",
+  "location": "Room 4, Alibi Inn",
+  "cue": "Use only on a matching story branch",
+  "actor": "Streamer"
+ },
+ {
+  "group": "Supporting",
+  "name": "Lookout",
+  "trait": "Trying to pass off obvious signals as casual behavior.",
+  "lines": [
+   "I was waiting on a ride.",
+   "I waved because I knew him. That's allowed.",
+   "All right. He wanted me to tell him if you came in."
+  ],
+  "places": [
+   43
+  ],
+  "bank": "driver",
+  "id": "PD168",
+  "location": "Shoplifter, Harbor Plaza corner store",
+  "cue": "Use only on a matching story branch",
+  "actor": "Student"
+ },
+ {
+  "group": "Supporting",
+  "name": "Auction Winner",
+  "trait": "Annoyed bargain hunter who finds a line he won't cross.",
+  "lines": [
+   "I paid forty bucks for everything in there.",
+   "Then the blanket moved.",
+   "He can keep his things. Who do I talk to about the forty?"
+  ],
+  "places": [
+   48
+  ],
+  "bank": "civilian",
+  "id": "PD169",
+  "location": "Unit 13, U-Hide-It Self Storage",
+  "cue": "Use only on a matching story branch",
+  "actor": "Shopper"
+ },
+ {
+  "group": "Supporting",
+  "name": "Night Manager",
+  "trait": "Knows more than he put on the inspection sheet.",
+  "lines": [
+   "I thought he'd gone before the sale.",
+   "I used to leave the bathroom key where he could find it.",
+   "Don't tell the owner that part, okay?"
+  ],
+  "places": [
+   48
+  ],
+  "bank": "civilian",
+  "id": "PD170",
+  "location": "Unit 13, U-Hide-It Self Storage",
+  "cue": "Use only on a matching story branch",
+  "actor": "Manager"
+ },
+ {
+  "group": "Supporting",
+  "name": "Grandson",
+  "trait": "Defensive at the door, scared when he sees the floor.",
+  "lines": [
+   "Hang on, who gave you a key?",
+   "Granddad? It's me. Can you hear me?",
+   "He takes something for his heart. I'll get the bottles."
+  ],
+  "places": [
+   49
+  ],
+  "bank": "civilian",
+  "id": "PD171",
+  "location": "Welfare check, Alder Court",
+  "cue": "Use only on a matching story branch",
+  "actor": "Student"
+ },
+ {
+  "group": "Supporting",
+  "name": "Clerk",
+  "trait": "Young cashier who has run out of ways to explain the till.",
+  "lines": [
+   "He wants me to change the price on the pump.",
+   "I can barely change the paper in this thing.",
+   "Can you stay while I call my boss?"
+  ],
+  "places": [
+   38
+  ],
+  "bank": "civilian",
+  "id": "PD172",
+  "location": "Customer won't pay, Quik Fuel",
+  "cue": "Use only on a matching story branch",
+  "actor": "civilian"
+ },
+ {
+  "group": "Market",
+  "name": "Len Pike",
+  "trait": "Trade runs in Len's family. He gets prickly when selling the fruit means admitting the orchard is gone.",
+  "lines": [
+   "I drove them here myself.",
+   "My dad painted that sign. We used to have our own trees.",
+   "Fair enough. Sign comes down."
+  ],
+  "places": [
+   50
+  ],
+  "bank": "driver",
+  "id": "PD173",
+  "location": "Local Enough, Birch Market",
+  "cue": "Existing new-call lines • use their event triggers",
+  "actor": "Len-Pike"
+ },
+ {
+  "group": "Market",
+  "name": "Rosa",
+  "trait": "Rosa lent Len the marker. She feels personally implicated in the lie.",
+  "lines": [
+   "He taped that sign over the stamp.",
+   "Len, I lent you that marker.",
+   "He can come back when he fixes the sign."
+  ],
+  "places": [
+   50
+  ],
+  "bank": "civilian",
+  "id": "PD174",
+  "location": "Local Enough, Birch Market",
+  "cue": "Existing new-call lines • use their event triggers",
+  "actor": "Rosa"
+ },
+ {
+  "group": "Market",
+  "name": "Cal",
+  "trait": "Cal likes the peaches and hates being taken for a fool.",
+  "lines": [
+   "He said he picked them this morning.",
+   "I asked him which orchard. He just pointed west.",
+   "They taste fine. That's what bothers me."
+  ],
+  "places": [
+   50
+  ],
+  "bank": "civilian",
+  "id": "PD175",
+  "location": "Local Enough, Birch Market",
+  "cue": "Existing new-call lines • use their event triggers",
+  "actor": "Cal"
+ },
+ {
+  "group": "Market",
+  "name": "Miles Bell",
+  "trait": "Miles has twenty minutes to get to work and no clean uniform. He's sure routine proves he's right.",
+  "lines": [
+   "That was my dryer.",
+   "My uniform is in the wash. I start in twenty minutes.",
+   "June, hang on to this for me."
+  ],
+  "places": [
+   51
+  ],
+  "bank": "driver",
+  "id": "PD176",
+  "location": "The Other Dryer, Spin Cycle",
+  "cue": "Existing new-call lines • use their event triggers",
+  "actor": "Miles-Bell"
+ },
+ {
+  "group": "Market",
+  "name": "June",
+  "trait": "June knows the machines and talks to Miles like a regular she's fond of.",
+  "lines": [
+   "I was at the change machine when they started yelling.",
+   "His load's still turning in the next one.",
+   "Miles, look at the tag inside."
+  ],
+  "places": [
+   51
+  ],
+  "bank": "civilian",
+  "id": "PD177",
+  "location": "The Other Dryer, Spin Cycle",
+  "cue": "Existing new-call lines • use their event triggers",
+  "actor": "June"
+ },
+ {
+  "group": "Market",
+  "name": "Inez",
+  "trait": "Inez has lost clothes here before. She brought proof this time.",
+  "lines": [
+   "I can tell you what's in there without opening it.",
+   "Two green towels and a little red sock.",
+   "I sewed my name in after the last time."
+  ],
+  "places": [
+   51
+  ],
+  "bank": "civilian",
+  "id": "PD178",
+  "location": "The Other Dryer, Spin Cycle",
+  "cue": "Existing new-call lines • use their event triggers",
+  "actor": "Inez"
+ }
+]

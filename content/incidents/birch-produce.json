@@ -1,0 +1,312 @@
+{
+  "id": "birch-produce",
+  "longGun": "unwarranted",
+  "base": "pump-dispute",
+  "mission": 216,
+  "title": "Local Enough, Birch Market",
+  "when": [
+    "day",
+    "dusk"
+  ],
+  "clock": "11:15:00",
+  "place": "Birch Market",
+  "site": {
+    "kind": "birch-produce"
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "11:15 · Market morning"
+      },
+      {
+        "k": "Location",
+        "v": "Birch Market, 18 Market St"
+      },
+      {
+        "k": "Caller",
+        "v": "Rosa: A vendor is selling imported peaches as local. He refuses to pack up."
+      },
+      {
+        "k": "History",
+        "v": "The crate says Georgia underneath the handwritten sign."
+      },
+      {
+        "k": "Units",
+        "v": "Unit 12. Backup available on request."
+      }
+    ],
+    "caption": "Local Enough, Birch Market · 11:15"
+  },
+  "roles": {
+    "driver": {
+      "label": "Len Pike",
+      "look": {
+        "top": 11363128
+      },
+      "escapeRadio": "Unit 12, copy. Last seen on foot near Birch Market."
+    }
+  },
+  "intents": {
+    "fight": 0.15,
+    "comply": 0.55,
+    "flee": 0.3
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Unit 12, respond to {address}. A vendor is selling imported peaches as local. He refuses to pack up."
+    },
+    {
+      "at": 34,
+      "text": "The manager says to look under the handwritten sign."
+    }
+  ],
+  "commandText": {
+    "explain": "Len, put the sign away and take the fruit home. Rosa needs this walkway clear."
+  },
+  "lines": {
+    "agit": [
+      "I drove them here myself.",
+      "Ask anybody. I was here at five this morning.",
+      "Go on, try one before you write anything down."
+    ],
+    "gunOut": [
+      "Hey! Put that away!",
+      "My hands are up. Look at me."
+    ],
+    "reach": [
+      "I was getting the invoice.",
+      "I've got the receipt folded up in here."
+    ],
+    "recording": [
+      "Mind getting the name of the stand in there?",
+      "Film the fruit while you're at it."
+    ],
+    "stall": [
+      "I've got a customer coming back with cash.",
+      "Let me finish weighing these."
+    ],
+    "refuse": [
+      "Don't go through my till.",
+      "Leave the boxes where they are."
+    ],
+    "yelled": [
+      "Rosa, I can hear you from here!",
+      "Hey, the whole street can hear you."
+    ],
+    "calmOk": [
+      "I'll get the truck.",
+      "Okay. Just let me put the soft ones on top."
+    ],
+    "calmMeh": [
+      "I'm fine. I'm losing money standing here.",
+      "You buying anything?"
+    ],
+    "explainOk": [
+      "Fair enough. Sign comes down.",
+      "Can I give the rest to the shelter?"
+    ],
+    "explainNo": [
+      "I paid for today. I get today.",
+      "She's been after my spot for months."
+    ]
+  },
+  "civilians": {
+    "clerk": {
+      "name": "Rosa",
+      "say": [
+        "He taped that sign over the stamp.",
+        "Len, I lent you that marker.",
+        "He can come back when he fixes the sign."
+      ]
+    },
+    "pizza": {
+      "name": "Cal",
+      "chance": null,
+      "start": "buyerStart",
+      "gag": "Cal still has a bite of peach in his mouth.",
+      "say": [
+        "He said he picked them this morning.",
+        "I asked him which orchard. He just pointed west.",
+        "They taste fine. That's what bothers me."
+      ]
+    }
+  },
+  "objectives": {
+    "contact": {
+      "text": "Talk to Len"
+    },
+    "victim-clerk": {
+      "text": "Check on Rosa"
+    },
+    "custody": {
+      "text": "Resolve the dispute with Len"
+    }
+  },
+  "triggers": {
+    "arrive": {
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Unit 12 at Birch Market. I see both parties."
+          }
+        }
+      ]
+    }
+  },
+  "grading": {
+    "wording": {
+      "explained": "Explained how to settle the dispute",
+      "notExplained": "Left the dispute unexplained"
+    }
+  },
+  "story": {
+    "vars": {
+      "first": [
+        "Len"
+      ],
+      "last": [
+        "Pike"
+      ],
+      "alias": [
+        "Leon"
+      ]
+    },
+    "common": [],
+    "facts": [
+      {
+        "id": "origin",
+        "label": "Where the fruit came from",
+        "truth": "I got them off the truck from Georgia",
+        "lie": [
+          "I picked them up the road"
+        ],
+        "lieOdds": {
+          "fight": 0.55,
+          "comply": 0.25,
+          "flee": 0.65
+        },
+        "evidence": {
+          "witness": "The crate says Georgia underneath the handwritten sign."
+        },
+        "callout": "The crate says Georgia underneath the handwritten sign.",
+        "confess": [
+          "All right. Georgia. But I sorted them here."
+        ]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": [
+          "{alias}"
+        ],
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.25,
+          "flee": 0.7
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "a license in his wallet says {first} {last}"
+        },
+        "callout": "Your license says {truth}.",
+        "confess": [
+          "Okay. {truth}."
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "origin",
+        "label": "Where from?",
+        "text": "Where did you get these peaches?",
+        "fact": "origin",
+        "truth": [
+          "{claim}."
+        ],
+        "lie": [
+          "{claim}."
+        ]
+      },
+      {
+        "id": "why",
+        "label": "Why?",
+        "text": "Why put local on the sign?",
+        "truth": [
+          "My dad painted that sign. We used to have our own trees."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Can I see some ID?",
+        "truth": [
+          "Here. That address used to be the orchard."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": [
+          "{claim}.",
+          "It's {claim}."
+        ],
+        "lie": [
+          "{claim}."
+        ]
+      }
+    ],
+    "witnesses": {
+      "clerk": [
+        "The crate says Georgia underneath the handwritten sign."
+      ],
+      "pizza": [
+        "I asked him which orchard. He just pointed west."
+      ]
+    }
+  },
+  "intro": "Paid Leave Police Department. Critical incident briefing. An officer responded to a dispute at Birch Market on Market Street. A vendor is selling imported peaches as local. He refuses to pack up.",
+  "endings": [
+    {
+      "id": "talked",
+      "name": "Local-ish",
+      "text": "Len took down the sign. Cal bought the last box anyway.",
+      "when": {
+        "cuffed": false,
+        "fled": false,
+        "dead": false,
+        "officerDown": false,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "cuffed",
+      "name": "Just peachy",
+      "text": "Rosa watched Len leave in cuffs. She still wants her marker back.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Windfall",
+      "text": "Len ran. The peaches stayed.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "other",
+      "name": "Market report",
+      "text": "Market Street closed early.",
+      "when": {}
+    }
+  ]
+}

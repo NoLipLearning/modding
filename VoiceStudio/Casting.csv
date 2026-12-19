@@ -1,0 +1,179 @@
+﻿ID,Role,Actor,Voice bank,Direction,Call or context
+PD001,Unit 12 • player,officer,officer,Observant and plainspoken. Gets quieter when a scene gets loud.,Department
+PD002,Co-op officer,Coop,officer,Economical partner who keeps the lead informed.,Department
+PD003,Dale • partner,Dale,civilian,A worrier who volunteers before his nerve gives out.,Department
+PD004,Sgt. Dozer,Dozer,dispatch,Unhurried teacher. Lets the rookie find the answer.,Department
+PD005,Dispatch,dispatch,dispatch,"Gives the useful detail first, lets a silence do the teasing.",Department
+PD006,Unit 14,Unit14,civilian,"Dependable backup, reports only what the lead can't see.",Department
+PD007,Unit 7,Unit7,civilian,Patient pursuit driver with a good memory for streets.,Department
+PD008,Unit 9,Unit9,civilian,"A little breathless, quick to correct a mistake.",Department
+PD009,Unit 22,Coop,civilian,Low-key veteran who makes room for the others.,Department
+PD010,K9 Unit 9 • handler,Unit9,officer,"Quiet around the dog, direct with onlookers. Dog stays nonverbal.",Department
+PD011,Medic 7,medic,medic,Talks directly to the patient even when police answer for them.,Department
+PD012,Incident narrator,narrator,narrator,"Neutral delivery, precise about what the camera can establish.",Broadcast
+PD013,KPLD host,Radio,narrator,Sounds like he knows every listener by first name.,Broadcast
+PD014,Honest Dale's announcer,Sales,narrator,"Confiding salesman, lets the disclaimer slip out.",Broadcast
+PD015,Alibi Inn announcer,Radio,narrator,A conspiratorial whisper right into the mic.,Broadcast
+PD016,Gary Pruitt • legal ad,Sales,narrator,"Local lawyer recording his own spot, distracted by the studio.",Broadcast
+PD017,Maple Ridge HOA announcer,Radio,narrator,Neighborhood cheer that gets chilly by the third sentence.,Broadcast
+PD018,Passer-by,civilian,civilian,"Has somewhere to be, will stop for a clear question.",Street
+PD019,Attacker,Patron,civilian,Brave as long as somebody follows.,Horde
+PD020,Circler,Student,civilian,"Fidgety, looking for a gap in the crowd.",Horde
+PD021,Leader,Manager,civilian,Wants to sound in charge and hates being ignored.,Horde
+PD022,Runner,Local,civilian,Runs on adrenaline and regrets it halfway.,Horde
+PD023,Sovereign citizen,Traveler,driver,"Practiced confidence, derailed by an unexpected question.",Comic
+PD024,HOA president,Organizer,driver,Addresses a confrontation like a board meeting.,Comic
+PD025,Crypto guy,Hustle,driver,Sales patter speeds up when he's losing.,Comic
+PD026,Youth pastor with a secret,FastTalk,driver,"Forced warmth, abruptly territorial about the van.",Comic
+PD027,Livestreamer,Stage,driver,Turns every setback into audience participation.,Comic
+PD028,Gym bro,Coach,driver,Measures every setback against last week's injury.,Comic
+PD029,Drunk wedding guest,driver,driver,Fiercely loyal to somebody whose name escapes him.,Comic
+PD030,Grandmother with a shotgun,Matriarch,driver,"Disapproving, specific, offended by poor manners.",Comic
+PD031,Nervous first-timer,Anxious,driver,Over-corrects even harmless answers.,Personality
+PD032,I know the chief,driver,driver,Familiar until pressed for specifics.,Personality
+PD033,"I'm traveling, not driving",Traveler,driver,Chooses every word as if reading a court transcript.,Personality
+PD034,The chill one,driver,driver,"Long pauses, assumes everyone is comfortable waiting.",Personality
+PD035,The live-streamer,Stage,driver,Negotiates looking good on camera while trying to comply.,Personality
+PD036,In a hurry,Rush,driver,"Cuts straight to logistics, checks the clock between answers.",Personality
+PD037,The over-explainer,FastTalk,driver,Makes a sincere effort to answer and takes a scenic route.,Personality
+PD038,The bored teenager,Teen,driver,"Short answers, betrays concern when family comes up.",Personality
+PD039,The theater kid,Stage,driver,"Projects to the back row, whispers the embarrassing part.",Personality
+PD040,Delivery Driver,Clerk,civilian,"Paid by the stop, more worried about a bad rating than the commotion.",Walk-on
+PD041,Podcaster,Student,civilian,Drops into a rich broadcast voice before remembering basic courtesy.,Walk-on
+PD042,Neighborhood App Mom,Local,civilian,Tries to reassure everyone and starts another rumor.,Walk-on
+PD043,Sovereign Bystander,Shopper,civilian,Offers other people advice he won't take himself.,Walk-on
+PD044,Metal Detector Guy,Neighbor,civilian,"Genuinely helpful, reluctant to surrender a find.",Walk-on
+PD045,Council Candidate,Manager,civilian,"Campaign smile on, listening for an opening.",Walk-on
+PD046,Tourist,Tourist,civilian,"Mortified to be interrupting, hopelessly turned around.",Walk-on
+PD047,HOA President,Organizer,civilian,Thrilled to have an officer on the street for an unrelated matter.,Walk-on
+PD048,Crypto Bro,Hustle,civilian,Interprets a captive audience as a lead.,Walk-on
+PD049,Conspiracy Uncle,Neighbor,civilian,Cannot let an ordinary coincidence go.,Walk-on
+PD050,Influencer,Streamer,civilian,Polished until the camera flips around.,Walk-on
+PD051,Wants The Manager,civilian,civilian,"Insists on moving up the chain, unprepared to reach the top.",Walk-on
+PD052,Very Calm Guy,Patron,civilian,Talks people down while quietly looking for an exit.,Walk-on
+PD053,Gym Guy,Coach,civilian,Can't resist coaching a stranger.,Walk-on
+PD054,Nosy Neighbor,Baker,civilian,Claims she saw nothing and then supplies a timeline.,Walk-on
+PD055,Police Union Rep,Union,civilian,"Always working, especially on a day off.",Walk-on
+PD056,Drive-through driver,driver,driver,"Dazed, keeps trying to finish an order.",Pursuit aftermath: the drive-through
+PD057,Flip-flop runner,Anxious,driver,"Restless, watching your feet for a head start.",Pursuit aftermath: the flip-flop sprint
+PD058,Gnome driver,Oddball,driver,"Protective collector, embarrassed by the scale of it.",Pursuit aftermath: the gnomes
+PD059,Receipt driver,Rush,driver,"Brisk, copes by organizing paperwork.",Pursuit aftermath: the receipt
+PD060,Headlamp prowler,Shopper,driver,"Smooth until cornered, then unexpectedly candid.","Prowler checking car doors, the alley behind Main St"
+PD061,Cookie seller,Organizer,driver,Proud salesman who dodges questions about the baking.,"Bake sale, First Church of the Deductible"
+PD062,Bar aggressor,Coach,driver,"Playing tough for the room, worried about his injuries.",Fight at The Anchor bar
+PD063,Barricaded brother,Hustle,driver,"Ashamed, wants to keep his sister out of earshot.","Barricaded man, 1180 Park Lane"
+PD064,Delphine Moss,Matriarch,driver,Impeccable hostess who knows exactly where to stick the knife.,"The Bake-Sale Cartel, First Church of the Deductible"
+PD065,Walter Hindsight,Neighbor,driver,"Courteous, uses familiar landmarks when his memory slips.","The Captain's Father, the alley behind Main St"
+PD066,Gary Plunkett,Manager,driver,Sleepy and trying to gauge how much trouble he's in.,Case: Who Stole the Chief's Parking Spot
+PD067,Dennis Fogg,Traveler,driver,"Meticulous complainant, wants an acknowledgment more than a fight.","The Complaint Against Unit 12, Paid Leave PD"
+PD068,Dale Ruckus,Patron,driver,"Long-stay guest, charming until the bill comes up.","Do Not Disturb, Alibi Inn"
+PD069,Kevin Lund,FastTalk,driver,Treats a family embarrassment like a delicate negotiation.,"The Duck Pond Accords, Millbrook Park"
+PD070,Gordon,driver,driver,"Blustering homeowner, softens when he hears his sister.",Case: The HOA Standoff
+PD071,Chad Brewer,Coach,driver,"Performs for viewers, goes quiet when the clerk speaks.",Case: The Influencer Hostage Situation
+PD072,Ricky Doyle,Hustle,driver,"Wounded pride, more concerned about the audience than the fight.",Case: Last Call at Karaoke Night
+PD073,Gary Pruitt • retired officer,Sales,driver,Expects the old perks and slowly realizes nobody remembers him.,"The Last Cruller, Probable Cause Donuts"
+PD074,Dale Pratt,Patron,driver,Petty thief trying to keep his mother out of the report.,Case: The Mailbox Bandit
+PD075,Ron Haskins,Neighbor,driver,"Stubborn regular, determined to have a small grievance heard.","Pump Three Must Answer, Quik Fuel"
+PD076,Mr. Abernathy,Oddball,driver,"Proud and frail, keenly aware of who is listening.",Case: The Will to Live
+PD077,Darnell Booker,Anxious,driver,"Union diplomat, keeps volunteering somebody else to fix it.","The Union Party, Alder Court 3B"
+PD078,Bathroom guest,driver,driver,"Mortified, tries to settle the bill through the door.","Checkout time, Alibi Inn"
+PD079,Troy,Hustle,driver,"Defensive, tries to answer on Kara's behalf.","Domestic disturbance, Alder Court 3B"
+PD080,Donut shop suspect,FastTalk,driver,"Desperate to be taken seriously, now painfully aware of the bread.","The donut heist, Probable Cause Donuts"
+PD081,Self-appointed officiant,Patron,driver,Sentimental regular who keeps losing his place.,"Drunk and disorderly, The Anchor"
+PD082,Pier fisherman,Neighbor,driver,"Quiet, measures time by small changes in the water.","End of the pier, the harbor"
+PD083,Leaf-blower returner,Shopper,driver,Wants credit for doing the right thing a little late.,"Evidence return, Paid Leave PD"
+PD084,Flamingo owner,Manager,driver,"Cheerfully literal, takes private joy in aggravating the board.","Flamingo violation, Park Lane"
+PD085,Coffee regular,driver,driver,"Lonely, stretches the purchase to keep his seat.","Free refill dispute, Probable Cause Donuts"
+PD086,Gamer,Student,driver,"Groggy, embarrassed that a missed call became a welfare check.","Welfare check, the gamer in 3B"
+PD087,Quik Fuel suspect,Hustle,driver,Watches the clerk for clues about what police know.,Armed man at the gas station
+PD088,Brisket cook,Patron,driver,"Patient with meat, impatient with everyone else.","Grill incident, Sunset Trailer Court"
+PD089,Gary • hedge owner,Traveler,driver,"Precise about property lines, less sure about the damage.","Neighbor feud, 1180 Park Lane"
+PD090,Motel singer,Rush,driver,"Earnest amateur, genuinely surprised by the acoustics.","Motel noise, Alibi Inn"
+PD091,Party host,Organizer,driver,"Eager to please, has lost control of the guest list.","Noise complaint, Alder Court 3B"
+PD092,Duck blesser,Oddball,driver,"Solemn about the ducks, suddenly self-conscious about the audience.","Man in his underwear, Millbrook Park"
+PD093,Man on the park path,Neighbor,driver,"Overwhelmed, can manage one question at a time.","Person in crisis, Millbrook Park"
+PD094,Fuel customer,Anxious,driver,Doing the arithmetic out loud because he feels dismissed.,"Customer won't pay, Quik Fuel"
+PD095,Lobby complainant,Shopper,driver,"Rehearsed his speech, thrown off by a real listener.","I'd like to report an officer, Paid Leave PD"
+PD096,Ride-along driver,driver,driver,Chatty and curious about the trainee.,Ride-Along: your first call
+PD097,Robbery lead,Coach,driver,Trying to project control as the group splinters.,Robbery in progress at the Quik Fuel
+PD098,Room four guest,Patron,driver,"Disoriented, gradually realizes the filming has stopped.","Room 4, Alibi Inn"
+PD099,Shoplifter,Teen,driver,Tests whether a small concession will get him out the door.,"Shoplifter, Harbor Plaza corner store"
+PD100,Slumped motorist,driver,driver,"Slow to focus, looking for familiar objects.","Slumped driver, Main St"
+PD101,Crossing driver,Anxious,driver,Has lost track of the crossing signal and the time.,"Stuck at the crossing, Mill Rd"
+PD102,Test-drive customer,Hustle,driver,Selling himself on the car even while getting pulled over.,"Test drive, Elm St"
+PD103,Traffic-stop driver,Traveler,driver,Polite but trying to read the officer's mood.,"Traffic stop, Route 9"
+PD104,Unit 13 occupant,FastTalk,driver,Guarded about losing the little privacy he has.,"Unit 13, U-Hide-It Self Storage"
+PD105,Welfare-check resident,Matriarch,driver,"Frail, embarrassed to have needed help.","Welfare check, Alder Court"
+PD106,Car owner,Manager,civilian,"Freshly rattled, scans for losses.","Prowler checking car doors, the alley behind Main St"
+PD107,Raccoon Guy,Oddball,civilian,Knows the alley by its sounds.,"Prowler checking car doors, the alley behind Main St"
+PD108,Bake sale organiser,Baker,civilian,"Polite, determined to protect the fundraiser.","Bake sale, First Church of the Deductible"
+PD109,Churchgoer with a plate,Local,civilian,Delighted to be consulted as an expert.,"Bake sale, First Church of the Deductible"
+PD110,Other man,Patron,civilian,"Indignant, getting a little faint.",Fight at The Anchor bar
+PD111,Bartender,Host,civilian,"Used to managing drunks, more worried about the staff.","Fight at The Anchor bar / Case: Last Call at Karaoke Night / Drunk and disorderly, The Anchor"
+PD112,Patron A,Clerk,civilian,A confident storyteller until asked for details.,"Fight at The Anchor bar / Case: Last Call at Karaoke Night / Drunk and disorderly, The Anchor"
+PD113,Patron B,Shopper,civilian,"Hates being put on the spot, careful about uncertainty.","Fight at The Anchor bar / Case: Last Call at Karaoke Night / Drunk and disorderly, The Anchor"
+PD114,Man in a Suit,Manager,civilian,Likes being mistaken for a lawyer.,"Fight at The Anchor bar / Case: Last Call at Karaoke Night / Drunk and disorderly, The Anchor"
+PD115,Sister,Local,civilian,Frightened but determined to keep her brother talking.,"Barricaded man, 1180 Park Lane"
+PD116,Rival baker,Baker,civilian,Has been waiting years for an impartial audience.,"The Bake-Sale Cartel, First Church of the Deductible"
+PD117,Choir member,Tourist,civilian,A gossip who likes plausible deniability.,"The Bake-Sale Cartel, First Church of the Deductible"
+PD118,Car owner,civilian,civilian,"Compassionate, protective of Walter's dignity.","The Captain's Father, the alley behind Main St"
+PD119,Desk sergeant,DeskSergeant,civilian,Tired gatekeeper who quietly helps people get heard.,"The Complaint Against Unit 12, Paid Leave PD / Evidence return, Paid Leave PD"
+PD120,Night manager,Manager,civilian,"Running a motel short-handed, solves problems with spare keys.","Do Not Disturb, Alibi Inn / Checkout time, Alibi Inn / Motel noise, Alibi Inn"
+PD121,Mayor's Aide,Host,civilian,Obsessed with minimizing tomorrow's headline.,"The Duck Pond Accords, Millbrook Park"
+PD122,Denise,Local,civilian,Exasperated big sister whose anger gives way to worry.,Case: The HOA Standoff
+PD123,"Marcus (the ""hostage"")",Clerk,civilian,"Humiliated more than amused, insists on being taken seriously.",Case: The Influencer Hostage Situation
+PD124,Cameraman,Student,civilian,Reflexively frames everything until guilt sets in.,Case: The Influencer Hostage Situation
+PD125,Kyle,Student,civilian,Still arguing about karaoke through a bloody lip.,Case: Last Call at Karaoke Night
+PD126,Clerk,civilian,civilian,"Young, doubtful that a badge ever entitled anyone to free pastry.","The Last Cruller, Probable Cause Donuts"
+PD127,Night baker,Baker,civilian,A craftsperson offended by how the goods are being handled.,"The Last Cruller, Probable Cause Donuts"
+PD128,Lookout (his mom),Local,driver,Protective parent trying to negotiate away the obvious.,Case: The Mailbox Bandit
+PD129,Clerk,Clerk,civilian,Patient retailer at the end of a long shift.,"Case: The Mailbox Bandit / Shoplifter, Harbor Plaza corner store"
+PD130,Shopper,Tourist,civilian,Self-conscious about being mistaken for an accomplice.,"Case: The Mailbox Bandit / Shoplifter, Harbor Plaza corner store"
+PD131,Streamer,Streamer,civilian,"Drawn to drama, knows when a joke stops being funny.","Case: The Mailbox Bandit / Shoplifter, Harbor Plaza corner store"
+PD132,Station Manager,Manager,civilian,Knows Ron well enough to see the hurt behind the stunt.,"Pump Three Must Answer, Quik Fuel"
+PD133,Guy at Pump Four,Patron,civilian,An impatient motorist slowly realizing the other guy has a point.,"Pump Three Must Answer, Quik Fuel / Customer won't pay, Quik Fuel"
+PD134,Tyler,Student,civilian,"Speaks over his grandfather, bristles when asked to leave.",Case: The Will to Live
+PD135,Off-Duty Officer,Unit7,civilian,Friendly until he realizes this is an official visit.,"The Union Party, Alder Court 3B"
+PD136,Neighbor,Local,civilian,Has learned to document everything.,"The Union Party, Alder Court 3B"
+PD137,Union President,Union,civilian,Carefully separates friendship from official business.,"The Union Party, Alder Court 3B"
+PD138,Kara,Host,civilian,Checks who can hear her before sharing anything.,"Domestic disturbance, Alder Court 3B"
+PD139,Neighbor,Shopper,civilian,A reluctant repeat caller who recognizes the pattern.,"Domestic disturbance, Alder Court 3B"
+PD140,Troy's Mom,Baker,civilian,"Firm with her son, tender toward Kara.","Domestic disturbance, Alder Court 3B"
+PD141,Clerk,Clerk,civilian,"Running on adrenaline, heard the threat before seeing the object.","The donut heist, Probable Cause Donuts"
+PD142,Delivery Driver,Student,civilian,Wants a delivery confirmation and a quick exit.,"The donut heist, Probable Cause Donuts"
+PD143,Groom,Stage,civilian,Good sport who suddenly needs legal reassurance.,"Drunk and disorderly, The Anchor"
+PD144,Harbor master,Manager,civilian,"Usually gruff, makes exceptions for lonely regulars.","End of the pier, the harbor"
+PD145,Lookout,Student,driver,An accomplice with a poor grasp of the assignment.,"Evidence return, Paid Leave PD"
+PD146,Man reporting a bike,Manager,civilian,Polite to the point of disappearing.,"Evidence return, Paid Leave PD"
+PD147,HOA President,Organizer,civilian,Keeps a running inventory of the street.,"Flamingo violation, Park Lane"
+PD148,Man in the booth,Patron,civilian,Wary of the stranger eyeing his breakfast.,"Free refill dispute, Probable Cause Donuts"
+PD149,Clerk,civilian,civilian,"At first amused, now worried about the customer.","Free refill dispute, Probable Cause Donuts"
+PD150,Roommate,Clerk,civilian,Guilty about having tuned out the noise.,"Welfare check, the gamer in 3B"
+PD151,Clerk,Clerk,civilian,Clings to details remembered under stress.,Armed man at the gas station / Robbery in progress at the Quik Fuel
+PD152,Pizza Driver,Student,civilian,"Startled outsider, finds a way to help.",Armed man at the gas station / Robbery in progress at the Quik Fuel
+PD153,The other neighbour,Neighbor,civilian,Treats a cookout like a contract negotiation.,"Grill incident, Sunset Trailer Court"
+PD154,Court manager,Local,civilian,Tired of refereeing the same two men.,"Grill incident, Sunset Trailer Court"
+PD155,Neighbour in a folding chair,Baker,civilian,Has cleared the afternoon for this.,"Grill incident, Sunset Trailer Court"
+PD156,Neighbour with a dog,Shopper,civilian,"Half listening, entirely focused on the leash.","Grill incident, Sunset Trailer Court"
+PD157,Linda,Tourist,civilian,The hedge matters because she grew it with someone.,"Neighbor feud, 1180 Park Lane"
+PD158,Guest next door,Clerk,civilian,"Exhausted, unwillingly knows the song by heart.","Motel noise, Alibi Inn"
+PD159,Party Guest,Streamer,civilian,Assumes any newcomer is part of the entertainment.,"Noise complaint, Alder Court 3B"
+PD160,Neighbor,Local,civilian,A night worker too tired to be civil.,"Noise complaint, Alder Court 3B"
+PD161,Landlord,Manager,civilian,Thinks in repair invoices.,"Noise complaint, Alder Court 3B"
+PD162,Jogger,Host,civilian,"Flustered, determined to finish the route.","Man in his underwear, Millbrook Park"
+PD163,Jogger,Student,civilian,Concerned stranger trying to avoid making things worse.,"Person in crisis, Millbrook Park"
+PD164,Desk sergeant,DeskSergeant,civilian,Remembers the history and gives the caller a fair hearing.,"I'd like to report an officer, Paid Leave PD"
+PD165,Second robber,Patron,driver,"Frightened follower, repeats directions to stay focused.",Robbery in progress at the Quik Fuel
+PD166,Third robber,Anxious,driver,Angry at being abandoned by the others.,Robbery in progress at the Quik Fuel
+PD167,Film student,Streamer,civilian,Torn between concern and the impulse to keep recording.,"Room 4, Alibi Inn"
+PD168,Lookout,Student,driver,Trying to pass off obvious signals as casual behavior.,"Shoplifter, Harbor Plaza corner store"
+PD169,Auction Winner,Shopper,civilian,Annoyed bargain hunter who finds a line he won't cross.,"Unit 13, U-Hide-It Self Storage"
+PD170,Night Manager,Manager,civilian,Knows more than he put on the inspection sheet.,"Unit 13, U-Hide-It Self Storage"
+PD171,Grandson,Student,civilian,"Defensive at the door, scared when he sees the floor.","Welfare check, Alder Court"
+PD172,Clerk,civilian,civilian,Young cashier who has run out of ways to explain the till.,"Customer won't pay, Quik Fuel"
+PD173,Len Pike,Len-Pike,driver,Trade runs in Len's family. He gets prickly when selling the fruit means admitting the orchard is gone.,"Local Enough, Birch Market"
+PD174,Rosa,Rosa,civilian,Rosa lent Len the marker. She feels personally implicated in the lie.,"Local Enough, Birch Market"
+PD175,Cal,Cal,civilian,Cal likes the peaches and hates being taken for a fool.,"Local Enough, Birch Market"
+PD176,Miles Bell,Miles-Bell,driver,Miles has twenty minutes to get to work and no clean uniform. He's sure routine proves he's right.,"The Other Dryer, Spin Cycle"
+PD177,June,June,civilian,June knows the machines and talks to Miles like a regular she's fond of.,"The Other Dryer, Spin Cycle"
+PD178,Inez,Inez,civilian,Inez has lost clothes here before. She brought proof this time.,"The Other Dryer, Spin Cycle"
