@@ -13,7 +13,7 @@ import {
   toRecording,
 } from '../src/index';
 import { updateBleed } from '../src/bleed';
-import { makeWorld, run } from './helpers';
+import { makeWorld, run, runUntil } from './helpers';
 
 type Drip = Extract<SimEvent, { type: 'drip' }>;
 const drips = (w: { events: SimEvent[] }) => w.events.filter((e): e is Drip => e.type === 'drip');
@@ -109,7 +109,8 @@ describe('the aid clock', () => {
     w.driver.beatAt = 9999;
     w.driver.hp = 49 + hits * w.equipment.pistol.damage.torso;
     for (let i = 0; i < hits; i++) damageDriver(w, 'torso', { part: 1, dir: { x: 0, y: 0, z: 1 } });
-    expect(w.driver.state).toBe('down');
+    // Dec 19: a pistol round does not drop him on the spot; he staggers a moment first.
+    expect(runUntil(w, (x) => x.driver.state === 'down', 6)).toBe(true);
     expect(w.driver.hp).toBeGreaterThan(0);
     run(w, 3);
     w.officer.pos = { x: w.driver.pos.x + 1, y: 0, z: w.driver.pos.z };

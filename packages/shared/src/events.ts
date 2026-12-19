@@ -111,7 +111,8 @@ export type SimEvent =
         pellets?: { dir: Vec3; hit: Hit }[];
       }
     >
-  | E<'taser', { hit: boolean; a: Vec3; b: Vec3 }>
+  /** `partial`: only one of the two probes landed (a jolt, not a fall). */
+  | E<'taser', { hit: boolean; a: Vec3; b: Vec3; partial?: boolean }>
   | E<'tased'>
   /** A burst of pepper spray; `hit` when it reached a suspect (or a bystander). */
   | E<'spray', { hit: boolean; a: Vec3; b: Vec3 }>

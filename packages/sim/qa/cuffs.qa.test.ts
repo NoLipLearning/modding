@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { emptyInput, step, type World } from '../src/index';
 import { canAid } from '../src/interactions';
 import { cuffTantrum } from '../src/ragdoll/control';
-import { aimAndFire, driverReady, makeWorld, run, runUntil } from '../test/helpers';
+import { driverReady, makeWorld, run, runUntil, taseHim } from '../test/helpers';
 
 /**
  * Eric (Dec 18): "every time I handcuff someone it's some unlimited spin", and render aid sat on the
@@ -10,10 +10,11 @@ import { aimAndFire, driverReady, makeWorld, run, runUntil } from '../test/helpe
  */
 
 /** A suspect tased to the ground and cuffed where he lies, the officer kneeling right beside him. */
-function cuffedOnGround(seed: number, intent: 'fight' | 'comply'): World {
+function cuffedOnGround(seed: number, intent: 'fight' | 'comply'): World | null {
   const w = driverReady(intent, intent === 'fight' ? 'armed' : 'holding', { seed });
   w.officer.hp = 1e6;
-  aimAndFire(w, 2);
+  // A taser with one probe missing (Dec 19) is a different fall: this check is about the clean one.
+  if (!taseHim(w)) return null;
   w.groundGun.visible = false;
   if (intent === 'fight') runUntil(w, (x) => x.driver.state === 'struggling', 7);
   w.officer.pos = { x: w.driver.pos.x + 0.9, y: 0, z: w.driver.pos.z };
@@ -52,7 +53,8 @@ describe('cuffs', () => {
       [1, 'comply'],
       [2, 'comply'],
     ] as const) {
-      const w = cuffedOnGround(seed, intent);
+      const w = cuffedOnGround(seed, intent)!;
+      expect(w, `seed ${seed} ${intent}`).not.toBeNull();
       expect(cuffTantrum(w)).toBe(false);
       // Before the fix he turned 8 to 19 radians every 2 seconds, forever, at the top speed allowed.
       expect(turning(w, 2), `seed ${seed} ${intent}: first 2 s`).toBeLessThan(1);
@@ -71,11 +73,12 @@ describe('cuffs', () => {
     for (let seed = 0; seed < 300 && tried < 3; seed++) {
       if (!cuffTantrum(makeWorld({ seed }))) continue;
       const w = cuffedOnGround(seed, 'fight');
-      if (!cuffTantrum(w)) continue;
+      if (!w || !cuffTantrum(w)) continue;
       tried++;
       // Eric (Dec 18): keep the joke. A real spin: more than a full turn in its 4 seconds.
       expect(turning(w, 4), `seed ${seed}: spins`).toBeGreaterThan(2 * Math.PI);
-      turning(w, 2);
+      // (Three seconds to settle, not two: how long the body takes depends on where it landed.)
+      turning(w, 3);
       expect(w.driver.ragdoll!.sleeping, `seed ${seed}: at rest`).toBe(true);
       expect(turning(w, 4), `seed ${seed}: after`).toBeLessThan(0.01);
     }

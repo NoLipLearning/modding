@@ -72,6 +72,23 @@ export function aimAndFire(w: World, weapon: 1 | 2 = 1): void {
 }
 
 /**
+ * Like `aimAndFire(w, 2)`, but a taser that only half lands (one probe misses, Dec 19) is reloaded and
+ * fired again, so a test that needs him on the ground gets him there whatever the dice say. True when the first shot
+ * was clean (a test about the body on the ground can skip the seeds where it was not).
+ */
+export function taseHim(w: World): boolean {
+  for (let i = 0; i < 6; i++) {
+    aimAndFire(w, 2);
+    if (w.driver.state === 'tased') return i === 0;
+    w.officer.taser = 1;
+    w.officer.taserLink = -1;
+    w.officer.nextShot = 0;
+    run(w, 1.2);
+  }
+  return false;
+}
+
+/**
  * Lets what was just said be heard: runs `atLeast` seconds, then on until nobody at the scene is
  * mid-line and nothing is waiting its turn (lines take as long as their recording, and an answer
  * starts when the question ends). `radio` waits for the radio to go quiet as well.

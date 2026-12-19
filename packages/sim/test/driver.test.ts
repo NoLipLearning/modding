@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { aimedAtDriver, emptyInput, step, type World } from '../src/index';
 import { aimAtDriver, makeWorld, run, runUntil } from './helpers';
+import { fightOf } from '../src/driver/fight';
 
 const standNear = (w: World) => {
   w.officer.pos = { x: -2.6, y: 0, z: 2.5 };
@@ -166,6 +167,8 @@ describe('flee', () => {
     standNear(w);
     toStanding(w);
     w.driver.beatAt = 999;
+    // Dec 19: some runners hold their bolt until the officer looks away (tested in suspectDynamics); this one does not.
+    fightOf(w, w.driver).sly = false;
     w.officer.pos = { x: w.driver.pos.x + 1.5, y: 0, z: w.driver.pos.z - 1.5 };
     // Plan 16 N3: he shows he is about to bolt (a 0.5 to 1.0 s wind-up) before he goes.
     run(w, 1.5);
