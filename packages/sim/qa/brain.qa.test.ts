@@ -136,7 +136,8 @@ describe('NPC brain (plan 16, N1)', () => {
     // Recorded on the branch before brains existed (same script, `git stash` of packages/sim/src):
     // the calls dispatch offered, a hash of every car's position each second, and the rng state.
     // (The car hashes were re-recorded for plan 16 N7: cars now swerve and yield; and again for NPC life: walkers now stop at
-    // benches and shop doors, and cars brake for them. Calls and rng are unchanged both times.)
+    // benches and shop doors, and cars brake for them; and once more when every building got an interior and Cedar St houses
+    // turned to face the road, which moves the shop doors walkers head for. Calls and rng are unchanged every time.)
     const GOLD: { calls: string[]; carsHash: number; rng: number }[] = [
       {
         calls: [
@@ -144,7 +145,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'motel-noise|312604012|handedOff',
           'welfare-check|1589330206|handedOff',
         ],
-        carsHash: 3435258005,
+        carsHash: 1834706854,
         rng: 3151602051,
       },
       {
@@ -162,7 +163,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'domestic-3b|464025670|handedOff',
           'slumped-driver|493406326|handedOff',
         ],
-        carsHash: 987279478,
+        carsHash: 3760428953,
         rng: 688200570,
       },
       {
