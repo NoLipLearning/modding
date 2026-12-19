@@ -236,7 +236,8 @@
           "I'll have that framed. For the lawsuit.",
           "Careful, officer. I've got a lawyer on retainer and a cousin who owns a notary.",
           "You just insulted a man who has the chief's cell number. Write that down.",
-          "That's going in the email. The long email."
+          "That's going in the email. The long email.",
+          "I'll remember that at your review. I'm not on the board. I just show up."
         ],
         "chatThanks": [
           "As you should. Say hello to the chief when you see him.",
@@ -261,7 +262,8 @@
         "You know, the chief and I played nine holes on Sunday. Lovely man. Terrible putter.",
         "I sponsor the department softball team. The Paid Leave Sluggers. You're welcome.",
         "What's your badge number? I'm not threatening you. I just collect them.",
-        "I'll be mentioning how long this took. Favourably, I hope. Up to you."
+        "I'll be mentioning how long this took. Favourably, I hope. Up to you.",
+        "The chief and I have an understanding. I understand him. He's working on it."
       ],
       "questionsBack": [
         {
@@ -381,7 +383,8 @@
         ],
         "arrest": [
           "I do not consent! I do not consent! This is a kidnapping! A polite one!",
-          "You can't arrest a traveler! It's in the binder! Page six!"
+          "You can't arrest a traveler! It's in the binder! Page six!",
+          "You can't arrest a traveler! ...You can? Is that in MY binder?"
         ],
         "idle": [
           "*flips through binder* Article 7... Article 7... where did I put Article 7.",
@@ -417,7 +420,8 @@
         "For the record, I do not consent to this conversation. I am, however, enjoying it.",
         "This automobile is a private conveyance. It says so in the binder. Tab four.",
         "I am not a person. I am a man. There's a difference. Tab seven.",
-        "Are you operating under your oath right now? I'm asking for the binder."
+        "Are you operating under your oath right now? I'm asking for the binder.",
+        "I do not consent to being tased. It's in the binder. Under 'ow.'"
       ],
       "questionsBack": [
         {
@@ -529,7 +533,8 @@
         ],
         "arrest": [
           "Whoa, whoa. That's, like, a lot, man. I was just vibing!",
-          "Aw, man. This is not how I planned the evening. I had a burrito."
+          "Aw, man. This is not how I planned the evening. I had a burrito.",
+          "Jail's got snacks, right? Don't answer. Let me have this."
         ],
         "idle": [
           "*munching* ...Oh no. I'm out of the good ones.",
@@ -565,7 +570,8 @@
         "Do you guys ever just... look at the lights? On your car? They're really good.",
         "I've got chips if you want chips. No pressure. They're the wavy kind.",
         "Man, your job must be so stressful. Do you get a nap? You should get a nap.",
-        "Is that dog a cop? Oh. That's not a dog. Never mind."
+        "Is that dog a cop? Oh. That's not a dog. Never mind.",
+        "Are those lights red and blue, or am I having the thing again?"
       ],
       "questionsBack": [
         {
@@ -681,7 +687,8 @@
         ],
         "arrest": [
           "Chat! I'm being arrested live! Share this! SHARE THIS!",
-          "Everyone, make sure to... like and subscribe! I'll be, uh, away for a bit!"
+          "Everyone, make sure to... like and subscribe! I'll be, uh, away for a bit!",
+          "Cuffs on stream! That's a sub goal! Somebody clip it!"
         ],
         "idle": [
           "Okay, chat, he's in the car doing something. Typing, probably. Cops love typing.",
@@ -717,7 +724,8 @@
         "Chat, say hi to the officer. Officer, chat says hi. Chat also says other things.",
         "Can you say 'like and subscribe'? No? He's shy, chat.",
         "We're at four hundred viewers, officer. That's your biggest audience ever, statistically.",
-        "Chat wants to know if the mustache is department issue."
+        "Chat wants to know if the mustache is department issue.",
+        "Chat wants your badge number. And your skincare routine."
       ],
       "questionsBack": [
         {
@@ -828,7 +836,8 @@
         ],
         "arrest": [
           "Arrested?! I have a pickup! I have a pickup in two minutes!",
-          "Oh, come on! I have a five-star rating!"
+          "Oh, come on! I have a five-star rating!",
+          "Can I be arrested tomorrow? Tomorrow's wide open."
         ],
         "idle": [
           "*sighs* *checks phone* *sighs again*",
@@ -839,7 +848,8 @@
           "Yes, fine, I'm an idiot, can we please speed this up?",
           "Sure. Great. Add it to the list. Can I go now?",
           "I don't have time to be insulted. I have to be somewhere in four minutes.",
-          "Noted. Can you write that on the ticket? Faster."
+          "Noted. Can you write that on the ticket? Faster.",
+          "Great feedback. Put it in an email I won't read."
         ],
         "chatThanks": [
           "You're welcome! Please hurry! I mean, you're welcome!",
@@ -864,7 +874,8 @@
         "I have a meeting in nine minutes. Eight. It's eight now.",
         "Can you write while you walk? I've seen people do it.",
         "If it's a ticket, I'll take the ticket. I'll take two. Just hand me something.",
-        "My boss is going to think I'm dead. That would honestly be easier to explain."
+        "My boss is going to think I'm dead. That would honestly be easier to explain.",
+        "If you're going to shoot me, could we do it now? I'm double-booked."
       ],
       "questionsBack": [
         {
@@ -989,7 +1000,8 @@
         ],
         "arrest": [
           "Arrested?! I haven't even gotten to the part where I'm sympathetic!",
-          "But I have a six-point defense! I wrote it down!"
+          "But I have a six-point defense! I wrote it down!",
+          "Arrested! Fine. But I get a statement, right? I've waited my whole life for a statement."
         ],
         "idle": [
           "*mutters* ...and then, obviously, I'd have taken the next exit. But the exit was closed. Which, again, is on the city.",
@@ -1000,7 +1012,8 @@
           "Okay, that's fair. Let me respond, and I'll try to be brief. That's a joke. I've never been brief.",
           "I'd like to unpack why you feel that way, and I have a one-page handout.",
           "Wow. Okay. I'll take that. And while I take it, here are four points.",
-          "Hm. That's a lot. I'm going to journal about it."
+          "Hm. That's a lot. I'm going to journal about it.",
+          "My ex-wife said that. Word for word. I have the transcript."
         ],
         "chatThanks": [
           "You're welcome! Though I should clarify what I did, because it's probably more than you realize.",
@@ -1025,7 +1038,8 @@
         "Anyway, that's the third time I've taken this exit this week, and each time it gets a little more complicated.",
         "I just want it noted that I considered every alternative. Eleven of them.",
         "I always say, if you're going to do something, explain it twice.",
-        "Not to go on about it, but the whole thing started with a coupon."
+        "Not to go on about it, but the whole thing started with a coupon.",
+        "I've never been tased. I did once explain a taser to a man for an hour."
       ],
       "questionsBack": [
         {
@@ -1330,7 +1344,8 @@
         ],
         "arrest": [
           "NO. No, no, NO. Not in the second act! This was supposed to be the montage!",
-          "I'll do my own stunts. Please. Let me do my own stunts."
+          "I'll do my own stunts. Please. Let me do my own stunts.",
+          "Handcuffs! Finally, a costume!"
         ],
         "idle": [
           "*to the dashboard* To be, or not to be. Pulled over. That is the question.",
@@ -1341,7 +1356,8 @@
           "Oh, ho! A critic! In the wild!",
           "A sharp tongue. A sharp, sharp tongue. I'll use it in my monologue.",
           "Ouch! That's going in the third-act confrontation.",
-          "Wow. You're really committing to the antagonist role. I respect that."
+          "Wow. You're really committing to the antagonist role. I respect that.",
+          "Darling, I've been booed by children. You're nothing."
         ],
         "chatThanks": [
           "Oh, thank YOU. A standing ovation. From one performer to another.",
@@ -1366,7 +1382,8 @@
         "I want it on the record that I was in a school production of this exact scene. Okay, similar.",
         "Do you ever feel like you're being watched? By an audience? Because I do. It's you.",
         "I'm going to need a minute to process. In the car. With a monologue.",
-        "When this is a movie, I'd like to be played by someone with cheekbones."
+        "When this is a movie, I'd like to be played by someone with cheekbones.",
+        "If you shoot me, I've prepared last words. They run about forty minutes."
       ],
       "questionsBack": [
         {
