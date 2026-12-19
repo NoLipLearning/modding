@@ -79,10 +79,21 @@ function checkBeat(world: World): void {
   driverSay(world, freshLine(world, 'reach'), true);
 }
 
+/** In a shootout, a runner doesn't wait for the officer to walk up: once the guns are out he goes. */
+function shootoutRunner(world: World): boolean {
+  const d = world.driver;
+  return (
+    !!world.incident.shootout &&
+    d.intent === 'flee' &&
+    !d.fledOnce &&
+    [world.driver, ...world.extras].some((x) => !!x.shooter)
+  );
+}
+
 function checkFlee(world: World, dist: number): void {
   const d = world.driver;
   if (d.intent !== 'flee' || d.fledOnce || d.t < 1) return;
-  if (dist < 3.1) {
+  if (dist < 3.1 || (shootoutRunner(world) && d.t > 2.5)) {
     // Plan 16 N3: he shows he is about to bolt (weight shifts, eyes dart) before he goes.
     if (!windupReady(world, d, 'bolt')) return;
     d.fledOnce = true;
@@ -100,6 +111,8 @@ function checkFlee(world: World, dist: number): void {
 function waitingForOfficer(world: World, dist: number): boolean {
   const d = world.driver;
   if (!world.incident.roles.driver.onSight || d.beatAt > 0 || d.beatDone) return false;
+  // A runner in a shootout doesn't wait to be seen: the gunfire is his cue.
+  if (shootoutRunner(world)) return false;
   const o = world.officer;
   if (dist > 12 || !lineOfSight(world, { ...d.pos, y: 1.6 }, { ...o.pos, y: 1.6 })) return true;
   const beat = world.incident.beats.find((b) => b.id === 'reach');

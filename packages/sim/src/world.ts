@@ -390,7 +390,12 @@ function createExtras(world: World, at: Parameters<typeof rolePoint>[0]): Driver
   const beat = world.incident.beats.find((b) => b.id === 'reach');
   return defs.map((def, i) => {
     const d = newDriver(rolePoint(at, def.start, 'driverSeat'), true);
-    d.extra = { label: def.label, unarmed: !!def.unarmed, ...(def.fleeTo ? { fleeTo: def.fleeTo } : {}) };
+    d.extra = {
+      label: def.label,
+      unarmed: !!def.unarmed,
+      ...(def.fleeTo ? { fleeTo: def.fleeTo } : {}),
+      ...(def.style ? { style: def.style } : {}),
+    };
     const mode = world.opts.driverMode;
     const odds = def.intents ?? world.incident.intents;
     const r = rng.next();

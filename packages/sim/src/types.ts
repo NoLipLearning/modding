@@ -307,7 +307,7 @@ export type Driver = {
   dashTo?: Vec3;
   fist?: DriverFists;
   /** An extra suspect only: their caption and review name, flee point and whether they carry a weapon. */
-  extra?: { label: string; unarmed: boolean; fleeTo?: string };
+  extra?: { label: string; unarmed: boolean; fleeTo?: string; style?: 'rusher' | 'holdout' };
   /** A danger tell running (plan 16 N3): the act waits for it to end. See `tells.ts`. */
   windup?: Windup;
   /** The once-per-state wind-up (a charge) that has already run since his last change of state. */
