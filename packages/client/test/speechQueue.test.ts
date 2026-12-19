@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { SpeechQueue, STALE_AFTER, type Job, type Spoken } from '../src/audio/speechQueue';
 
-function setup() {
+function setup(serial = false) {
   let t = 0;
   const timers: { at: number; fn: () => void }[] = [];
-  const q = new SpeechQueue({ now: () => t, after: (s, fn) => void timers.push({ at: t + s, fn }) });
+  const q = new SpeechQueue({ now: () => t, after: (s, fn) => void timers.push({ at: t + s, fn }) }, serial);
   const advance = (s: number) => {
     const end = t + s;
     for (;;) {
@@ -31,6 +31,23 @@ function setup() {
 }
 
 describe('speech queue', () => {
+  test('one foreground for browser voices, dispatch and timed conversation even on urgent requests', () => {
+    const { q, advance, log, job } = setup(true);
+    void q.enqueue(job('dispatch', 'first'));
+    void q.enqueue(job('officer', 'second', { lane: 'tts' }));
+    advance(0.5);
+    expect(log).toEqual(['start:first']);
+    q.reserve(2);
+    void q.enqueue(job('dispatch', 'news', { urgent: true }));
+    advance(1);
+    q.reserve(2);
+    advance(1.9);
+    expect(log).toEqual(['start:first', 'stop:first']);
+    advance(0.2);
+    expect(log.at(-1)).toBe('start:news');
+    advance(2.2);
+    expect(log.at(-1)).toBe('start:second');
+  });
   test('radio lines play one after another', () => {
     const { q, advance, log, job } = setup();
     void q.enqueue(job('dispatch', 'a'));

@@ -79,7 +79,7 @@ function officerFrame(o: Officer): Frame['officer'] {
   };
 }
 
-function suspectFrame(d: Driver): Frame['driver'] {
+function suspectFrame(d: Driver, t: number): Frame['driver'] {
   return {
     pos: { ...d.pos },
     yaw: d.yaw,
@@ -91,6 +91,10 @@ function suspectFrame(d: Driver): Frame['driver'] {
     ragdoll: d.ragdoll ? Array.from(d.ragdoll.pos) : null,
     ...(d.lost?.length ? { lost: d.lost.map((l) => ({ ...l, at: { ...l.at } })) } : {}),
     face: faceOf(d),
+    ...(d.reaction && !d.slump && d.hp > 0 && t < (d.reaction.release ?? d.reaction.until)
+      ? { expression: d.reaction }
+      : {}),
+    ...(d.personality ? { personality: d.personality.id } : {}),
   };
 }
 
@@ -172,12 +176,22 @@ export function thinFrames(world: World): void {
 export function recordFrame(world: World): void {
   if (world.tick > 0 && world.tick % FRAME_BUDGET.every === 0) thinFrames(world);
   const o = world.officers[0] ?? world.officer;
+  const driver = suspectFrame(world.driver, world.t);
+  const line = world.floor.now.talk;
+  const extras = world.extras.map((d) => suspectFrame(d, world.t));
+  if (line?.conv && line.until > world.t && line.who.startsWith('officer:')) {
+    const i = line.listenerIndex ?? 0;
+    const person = i ? world.extras[i - 1] : world.driver;
+    const frame = i ? extras[i - 1] : driver;
+    if (frame && person && !person.slump && person.hp > 0)
+      frame.listening = { since: line.from, officer: Number(line.who.slice(8)) || 0 };
+  }
   world.frames.push({
     t: world.t,
     officer: officerFrame(o),
     ...(world.officers.length > 1 ? { others: world.officers.slice(1).map(officerFrame) } : {}),
-    driver: suspectFrame(world.driver),
-    ...(world.extras.length ? { extras: world.extras.map(suspectFrame) } : {}),
+    driver,
+    ...(extras.length ? { extras } : {}),
     groundGun: { ...world.groundGun, pos: { ...world.groundGun.pos } },
     doors: world.doors.map((d) => d.angle),
     ...(world.cars.length

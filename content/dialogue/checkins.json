@@ -1,0 +1,432 @@
+{
+  "nervous": [
+    {
+      "label": "The envelope",
+      "open": "I know it looks like I'm hiding something. I'm trying to find the envelope.",
+      "question": "What envelope?",
+      "detail": "My dad put all the car papers in it. He wrote \"for the police\" on the front.",
+      "listen": "Dad made me practice this in the driveway. I was a lot better in the driveway.",
+      "close": "Okay. I'll leave it where it is.",
+      "help": "Could you tell me which paper you want first? Just one at a time.",
+      "heard": "I can hear him now. \"Did you say good evening?\" I didn't, did I?",
+      "afterDetail": "Your dad thought of everything.",
+      "afterListen": "Hey, the driveway practice paid off."
+    },
+    {
+      "label": "The recording",
+      "open": "Is that little red light supposed to blink like that?",
+      "question": "On my camera?",
+      "detail": "Yeah. I just realized the first thing I said on camera was \"love you.\"",
+      "listen": "I was getting off the phone with my mom when you walked up. I mixed up the goodbyes.",
+      "close": "Sorry. I keep staring at it.",
+      "help": "Could we start over? Hi. Good evening. There. That's better.",
+      "heard": "You can laugh. Actually, it'd help if you did.",
+      "afterDetail": "Well, that's a first for me.",
+      "afterListen": "I was wondering who you were saying goodbye to."
+    }
+  ],
+  "chief": [
+    {
+      "label": "The photograph",
+      "open": "You really don't recognize me? I was in the paper with your chief.",
+      "question": "What was the picture for?",
+      "detail": "We cut the ribbon at the new dog park. I'm the one holding the other end.",
+      "listen": "The chief had the scissors. I had a very important job keeping the ribbon level.",
+      "close": "Fine. It was the local section.",
+      "help": "Just mention the dog park next time you see him. See if his face lights up.",
+      "heard": "He might remember me better with the big check.",
+      "afterDetail": "So if I ask him about the ribbon, he'll remember you?",
+      "afterListen": "Sounds like he'd have had a hard time cutting it without you."
+    },
+    {
+      "label": "The number",
+      "open": "I've got the chief's number in here somewhere.",
+      "question": "When did you last speak?",
+      "detail": "Well, he left me a message in March. I still have it, technically.",
+      "listen": "He called about a fence we share. He used my first name, which is the point.",
+      "close": "We'll leave him out of it, then.",
+      "help": "Tell him the fence is fixed. Actually, don't tell him where we met.",
+      "heard": "I suppose you have his number too. Being employed there.",
+      "afterDetail": "March. So you two don't talk every day.",
+      "afterListen": "Okay, you're neighbors. I follow you."
+    }
+  ],
+  "traveler": [
+    {
+      "label": "The tabs",
+      "open": "One second. I've got a tab in here for exactly this situation.",
+      "question": "What does the tab say?",
+      "detail": "It says \"remain calm.\" That's my wife's handwriting.",
+      "listen": "I spent three nights putting this binder together. She added one page this morning.",
+      "close": "Right. Closing the binder.",
+      "help": "Could you give me a second to read her page? It's the only one I haven't read.",
+      "heard": "She underlined \"listen\" twice. Fair enough.",
+      "afterDetail": "I think your wife gave you some good advice.",
+      "afterListen": "Three nights on yours. I bet her page gets the most use."
+    },
+    {
+      "label": "The receipt",
+      "open": "I'd like some sort of receipt for our conversation.",
+      "question": "A receipt for talking?",
+      "detail": "Well, a time and a date. Something that says we were both here.",
+      "listen": "Last time I tried to explain one of these stops, my brother said I made it up.",
+      "close": "I'll make my own note.",
+      "help": "Could you say the time out loud? My watch has been on London time since April.",
+      "heard": "Actually, your camera's got the time on it. That'll do.",
+      "afterDetail": "You want a record of the stop. I get it.",
+      "afterListen": "You want something you can show your brother."
+    }
+  ],
+  "stoner": [
+    {
+      "label": "The passenger",
+      "open": "I keep thinking there's somebody in the passenger seat.",
+      "question": "Who's sitting there?",
+      "detail": "It's my coat. I put a hat on it, which was a mistake.",
+      "listen": "Every time I look over I get scared, then relieved, then a little embarrassed.",
+      "close": "I'll quit looking over there.",
+      "help": "Could you shine the light over there for a second? See? Guy in a hat.",
+      "heard": "Poor guy's been sitting there the whole time and I never offered him a ride.",
+      "afterDetail": "I'll give you this. From here it does look like a person.",
+      "afterListen": "I looked twice myself."
+    },
+    {
+      "label": "The cricket",
+      "open": "Hang on. Do you hear that little chirp?",
+      "question": "Where's it coming from?",
+      "detail": "Somewhere behind the dash. There's been a cricket in here since Tuesday.",
+      "listen": "I took it to the shop. It went quiet the second the mechanic got in.",
+      "close": "There. He stopped again.",
+      "help": "Could you stay there for five more seconds? I think he's scared of you.",
+      "heard": "It's nice just having somebody believe me.",
+      "afterDetail": "I heard it. Just then, right behind the dash.",
+      "afterListen": "Well, it didn't go quiet for me."
+    }
+  ],
+  "streamer": [
+    {
+      "label": "The viewers",
+      "open": "Can you stand a little to the left? You're right over the comments.",
+      "question": "How many people are watching?",
+      "detail": "Four. One's my other phone. Two of them are my mother.",
+      "listen": "Mom made a second account because she couldn't remember her password. Now they're both here.",
+      "close": "Okay, chat. Bad time for a wide shot.",
+      "help": "Can you tell my mother I'm okay? Just look at the little dot.",
+      "heard": "She just typed my full name. That's worse than whatever you're about to do.",
+      "afterDetail": "Hang on. Your mom's watching twice?",
+      "afterListen": "What's your mom saying about all this?"
+    },
+    {
+      "label": "The apology",
+      "open": "Before you say anything, I owe you an apology about the thumbnail.",
+      "question": "What did you put on it?",
+      "detail": "A helicopter. And a little red arrow pointing at you. I make them ahead of time.",
+      "listen": "I had to use a picture of myself in a hat for the officer. It's been a slow month.",
+      "close": "I'll take it down.",
+      "help": "Can you look slightly disappointed? Perfect. That's actually more honest.",
+      "heard": "I'm gonna call this one \"A Difficult Conversation.\" No arrow.",
+      "afterDetail": "I'm almost afraid to ask what the title is.",
+      "afterListen": "So you're playing both of us in this one."
+    }
+  ],
+  "hurry": [
+    {
+      "label": "The clock",
+      "open": "Is the clock in your car right? Mine's been five minutes fast for years.",
+      "question": "Why five minutes fast?",
+      "detail": "So I'd leave early. Then I started subtracting five minutes. Defeated the whole thing.",
+      "listen": "Every clock I own says something different. There's a microwave at home that thinks it's tomorrow.",
+      "close": "Right. I'll stop asking.",
+      "help": "Could you give me the actual time? I need one reliable number here.",
+      "heard": "My wife calls it a system. She does air quotes when she says it.",
+      "afterDetail": "You outsmarted your own clock.",
+      "afterListen": "Remind me never to ask you what time it is."
+    },
+    {
+      "label": "The missed call",
+      "open": "That's the third call I've missed since I saw your lights.",
+      "question": "Who keeps calling?",
+      "detail": "My sister. She's trying to get me on a video call before they cut the cake.",
+      "listen": "It's my nephew's birthday. He won't blow the candles out until he sees me.",
+      "close": "Right. It can wait a minute.",
+      "help": "Could I call her back when we're done? Just want to tell him I didn't forget.",
+      "heard": "He's six. Last year he made them relight the candles for the dog.",
+      "afterDetail": "How old's the birthday kid?",
+      "afterListen": "How old's your nephew turning?"
+    }
+  ],
+  "over": [
+    {
+      "label": "The short version",
+      "open": "I can give you the short version. How much time does that mean to you?",
+      "question": "Can you do it in one sentence?",
+      "detail": "Yes. That was the sentence, wasn't it? Can I have another one?",
+      "listen": "I tried to tell my wife this story at breakfast and she finished an entire crossword.",
+      "close": "Right. Saving it for later.",
+      "help": "If I get off track, just say \"back to the point.\" That's what they do at work.",
+      "heard": "You paused there. Usually that means I'm supposed to stop.",
+      "afterDetail": "Go ahead. One more.",
+      "afterListen": "I'll give you a second to find a stopping point."
+    },
+    {
+      "label": "The notes",
+      "open": "I wrote some of it down so I wouldn't get the order wrong.",
+      "question": "What's on the first page?",
+      "detail": "A map. It's not to scale. That square there was supposed to be a roundabout.",
+      "listen": "I started with times, then I realized you'd need to know where everybody was standing.",
+      "close": "Fair enough. There's a lot of paper here.",
+      "help": "Could you hold the corner down? The whole thing folds back into a menu.",
+      "heard": "My daughter's the one who drew the little cars. She's a lot better at this than I am.",
+      "afterDetail": "You know, I can make out the roundabout.",
+      "afterListen": "Sometimes it's easier to draw it."
+    }
+  ],
+  "bored": [
+    {
+      "label": "The group chat",
+      "open": "My phone's going nuts. Somebody just put a picture of us in the family chat.",
+      "question": "Who took the picture?",
+      "detail": "My aunt. She saw the lights, drove around the block, got a better angle.",
+      "listen": "My grandma just sent a thumbs up. I don't think she knows what it means.",
+      "close": "Yeah. Muting it.",
+      "help": "Can you tell me how long we've been here? They're saying I've been missing for an hour.",
+      "heard": "My dad just started typing. He's a one-finger guy. We've got time.",
+      "afterDetail": "Your aunt got the shot. Anybody hear from your dad?",
+      "afterListen": "So Grandma's weighed in. What about your dad?"
+    },
+    {
+      "label": "The difference",
+      "open": "Look, I know I sound like I don't care. I do.",
+      "question": "What are you worried about?",
+      "detail": "Having to tell my mom. She's gonna do that quiet thing where she turns the radio off.",
+      "listen": "I'm trying not to cry, and apparently that makes me sound like a jerk.",
+      "close": "Okay. I'm good.",
+      "help": "Could you explain what happens next? I'm kind of pretending I already know.",
+      "heard": "Thanks for waiting. I'm fine now. Mostly.",
+      "afterDetail": "Take a second. We can wait.",
+      "afterListen": "You don't sound like a jerk. Take a breath."
+    }
+  ],
+  "theater": [
+    {
+      "label": "The voice",
+      "open": "Sorry about the voice. I just realized I'm still doing it.",
+      "question": "Whose voice is that?",
+      "detail": "My understudy's version of me. He thinks I sound like a haunted grandfather.",
+      "listen": "We do impressions of each other after rehearsal. I forgot to switch back.",
+      "close": "Right. Normal voice.",
+      "help": "Can I try that first part again? I want you to hear how I usually sound.",
+      "heard": "That little pause you gave me was excellent, by the way.",
+      "afterDetail": "I was going to say you sound a little older.",
+      "afterListen": "All right. Let's give the regular voice a try."
+    },
+    {
+      "label": "The light",
+      "open": "I've got to tell you, that light is bringing back some memories.",
+      "question": "What does it remind you of?",
+      "detail": "Opening night. I walked straight into the spotlight and forgot my own name.",
+      "listen": "I stood there for a full minute before a woman in the front row whispered my line.",
+      "close": "Sorry. You had a question.",
+      "help": "Could you give me the question one more time? Just the first couple words.",
+      "heard": "I got a standing ovation that night. Mostly relatives.",
+      "afterDetail": "You remembered your name eventually, I hope.",
+      "afterListen": "Sounds like you had somebody rooting for you."
+    }
+  ],
+  "case-bake-sale-cartel": [
+    {
+      "label": "The empty chair",
+      "open": "Nobody's said a word about that empty chair at the end of the table.",
+      "question": "Whose chair is it, Delphine?",
+      "detail": "My sister's. She ran the change box for twenty-one years. We lost her in May.",
+      "listen": "Everybody wanted the recipe book. Funny how nobody wanted to sit there and count nickels.",
+      "close": "Alright, dear. Back to the brownies.",
+      "help": "Would you mind asking them to leave the chair there until we close?",
+      "heard": "She'd have liked you. She never let me get away with anything either.",
+      "afterDetail": "I'm sorry about your sister, Delphine.",
+      "afterListen": "Sounds like the person who sat there did a lot of work."
+    }
+  ],
+  "case-captains-father": [
+    {
+      "label": "The blue sedan",
+      "open": "I thought that blue one was mine. The little dent's in exactly the right place.",
+      "question": "How did the dent get there?",
+      "detail": "My boy was learning to park. Hit our own mailbox with the whole street watching.",
+      "listen": "I told him his mother wouldn't notice. She noticed before we got out of the car.",
+      "close": "Sorry. I got turned around.",
+      "help": "Could you call my son? Tell him I'm by the alley. He'll know which one.",
+      "heard": "He's a good driver now. He still parks a mile from the mailbox.",
+      "afterDetail": "How's your boy at parking these days?",
+      "afterListen": "Moms tend to notice dents that size."
+    }
+  ],
+  "case-chiefs-parking-spot": [
+    {
+      "label": "The painted sign",
+      "open": "I used to paint those parking signs. Including that one.",
+      "question": "You painted the chief's sign?",
+      "detail": "Twice. He wanted \"reserved\" bigger than his name. Then he saw it and changed his mind.",
+      "listen": "They paid me in department coffee mugs. I still have a box of them.",
+      "close": "Yeah. I can read what it says.",
+      "help": "Could you point me toward visitor parking? I know how that sounds.",
+      "heard": "I should've put my name on one when I had the chance.",
+      "afterDetail": "Maybe next time he'll let you pick what goes on the sign.",
+      "afterListen": "All those mugs and you didn't get a spot?"
+    }
+  ],
+  "case-complaint-unit-12": [
+    {
+      "label": "The coffee",
+      "open": "The coffee was the part I couldn't get across on the form.",
+      "question": "What bothered you about the coffee?",
+      "detail": "I was telling you about the broken chair. You held up a finger and finished your drink.",
+      "listen": "I stood there waiting for you to swallow. Then you looked right past me and called the next number.",
+      "close": "There. That's the look I was talking about.",
+      "help": "Could you write down that I came in? They keep losing the little slips.",
+      "heard": "You let me finish a sentence. I'll put that in the binder too.",
+      "afterDetail": "I should've put the cup down. I'm sorry.",
+      "afterListen": "I hear you. You had the floor and I skipped right over you."
+    }
+  ],
+  "case-do-not-disturb": [
+    {
+      "label": "Room two",
+      "open": "Everybody keeps asking me about the bill. Nobody asks why I picked room two.",
+      "question": "Why room two?",
+      "detail": "It's the only room where I can see the bus stop. My daughter gets off there on Fridays.",
+      "listen": "I told her I'd be in the same place next week. I haven't been able to say that in a while.",
+      "close": "Fine. My cousin wants a word anyway.",
+      "help": "Could I get a minute to call her before we sort out the room?",
+      "heard": "I know what the sign on the bathroom door looks like. I ran out of wall.",
+      "afterDetail": "So on Fridays she can look up and see you.",
+      "afterListen": "You want her to know where to find you."
+    }
+  ],
+  "case-duck-pond-accords": [
+    {
+      "label": "The little ramp",
+      "open": "Look at the far side. See that little board sticking out of the water?",
+      "question": "Is that a ramp for the ducks?",
+      "detail": "For one duck. Left foot goes sideways. He can't get up the concrete lip.",
+      "listen": "The city took his ramp away on Monday. Said it wasn't built to code. He's a duck.",
+      "close": "Fine. I'll take it up with Parks.",
+      "help": "Could you ask them to leave the board alone until somebody builds a better one?",
+      "heard": "There he goes. Look at that. Didn't even need a running start.",
+      "afterDetail": "He can get up there by himself now?",
+      "afterListen": "Well, let's see what he thinks of the ramp."
+    }
+  ],
+  "case-hoa-standoff": [
+    {
+      "label": "The faded bird",
+      "open": "They can have the whole flock except the faded one.",
+      "question": "What's special about that one?",
+      "detail": "My sister bought it for me the day I moved in. She was the only person who came to help.",
+      "listen": "She carried a sofa up two flights and then planted that ugly thing right in the middle of the lawn.",
+      "close": "There's a letter out there. You've probably read it.",
+      "help": "Could you ask Denise if she remembers what she named it?",
+      "heard": "Gerald. We called him Gerald. I haven't said that out loud in years.",
+      "afterDetail": "Did you two ever give the bird a name?",
+      "afterListen": "An ugly bird like that must've had a name."
+    }
+  ],
+  "case-influencer-hostage": [
+    {
+      "label": "The comment",
+      "open": "Somebody just wrote my real name. How do they know my real name?",
+      "question": "What did the comment say?",
+      "detail": "\"Chad, come home.\" That's all. I think it's my little brother.",
+      "listen": "He never calls me Chad online. We had a whole rule about that.",
+      "close": "Right. I'll stop reading for a second.",
+      "help": "Can you tell me what to do next? One thing. I can't hear myself think.",
+      "heard": "I thought they'd all think it was funny. Nobody's laughing.",
+      "afterDetail": "Sounds like your brother wants you home, Chad.",
+      "afterListen": "He broke the rule. Sounds like he's worried."
+    }
+  ],
+  "case-karaoke-night": [
+    {
+      "label": "The empty booth",
+      "open": "That booth was full when I put my name in.",
+      "question": "Who were you singing for?",
+      "detail": "My old bowling team. We used to come here every Thursday, win or lose.",
+      "listen": "They said they'd stay for one song. I figured if I did the same one again it still counted.",
+      "close": "Okay. I'm done with the mic.",
+      "help": "Would you ask Kyle if I've still got a ride home?",
+      "heard": "I used to be the guy with the keys making sure everyone got home.",
+      "afterDetail": "Sounds like you miss those Thursdays.",
+      "afterListen": "You wanted them to stay a little longer."
+    }
+  ],
+  "case-last-cruller": [
+    {
+      "label": "The paper bag",
+      "open": "I asked for the old paper bag. Kid behind the counter thought I was kidding.",
+      "question": "What was on the old bag?",
+      "detail": "A little map of the patrol routes. We drew it on there for the new guys.",
+      "listen": "First day on the job I lost my map. My partner ate the last cruller and handed me the bag.",
+      "close": "Right. I know how this part goes.",
+      "help": "Could you ask the kid if there's an old bag in the back? He won't listen to me.",
+      "heard": "You ever miss a place while you're standing right in it?",
+      "afterDetail": "You remember when you were the new guy?",
+      "afterListen": "Bet you still remember that first route."
+    }
+  ],
+  "case-mailbox-bandit": [
+    {
+      "label": "The birthday card",
+      "open": "I know exactly which envelope you're going to ask me about.",
+      "question": "Which one do you mean?",
+      "detail": "The yellow one. There's a kid's drawing all over the back. I left it sealed.",
+      "listen": "Somebody spent a long time getting that dinosaur right. Even put shoes on it.",
+      "close": "Okay. I'll quit trying to explain.",
+      "help": "Could you make sure that one gets where it's going?",
+      "heard": "Thing is, my birthday was yesterday. I checked my box twice.",
+      "afterDetail": "Somebody put a lot of work into that card.",
+      "afterListen": "You noticed the shoes. That card means something to you."
+    }
+  ],
+  "case-pump-three": [
+    {
+      "label": "The first receipt",
+      "open": "You can tell which one's the first receipt. It's in the little plastic sleeve.",
+      "question": "Why keep that one separate?",
+      "detail": "My wife circled the penny. She said, \"Ron, pick your battles.\" Then she bought me the binder.",
+      "listen": "She used to do the math while I filled up. I still leave the pencil on her side of the car.",
+      "close": "Alright. I'll stick to the totals.",
+      "help": "Could you ask the manager to look at one page with me? Just one.",
+      "heard": "I know what a penny's worth. I know how much time I've spent here too.",
+      "afterDetail": "Sounds like there's more to that penny than the math.",
+      "afterListen": "I don't think this is just about the price of gas."
+    }
+  ],
+  "case-the-will": [
+    {
+      "label": "The folder",
+      "open": "Tyler brought that folder again, didn't he?",
+      "question": "What's in the folder?",
+      "detail": "A lot of little yellow arrows telling me where my name goes.",
+      "listen": "He used to bring me the sports section. Now he brings his own pen.",
+      "close": "Fine. It's a family matter anyway.",
+      "help": "Could I have a minute with you before he comes in?",
+      "heard": "I can still read the small print. Just takes me a minute.",
+      "afterDetail": "You'd like time to read it before you sign.",
+      "afterListen": "You miss the visits that didn't come with paperwork."
+    }
+  ],
+  "case-union-party": [
+    {
+      "label": "The quiet minute",
+      "open": "You arrived right in the middle of the quiet minute.",
+      "question": "That was the quiet minute?",
+      "detail": "We turned the music off. Then everybody started explaining why we turned it off.",
+      "listen": "I tried to get a show of hands for lowering the volume. Half the room thought we were doing a wave.",
+      "close": "Okay. I'll tell them you came by.",
+      "help": "Could you tell the neighbor I'm sorry? I'd go over there, but I'd bring half the party with me.",
+      "heard": "Hang on. Hear that? That's actually quiet. I forgot what it sounded like.",
+      "afterDetail": "Let's give it a second. Nobody explain anything.",
+      "afterListen": "How about we try it without a vote?"
+    }
+  ]
+}

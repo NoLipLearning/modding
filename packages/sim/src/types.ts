@@ -69,6 +69,8 @@ export type PlayerInput = {
   command?: CommandId;
   /** A question from the call's story (docs/dialogue.md), "accuse", or "callout:<fact>". */
   ask?: string;
+  /** Solo microphone question already spoken by the player. No recording or words in this input. */
+  spokenAsk?: boolean;
   /** The talk key was held a moment longer: the line is said firmly. */
   firm?: boolean;
   interact: boolean;
@@ -299,6 +301,7 @@ export type DriverState =
   | 'cuffed';
 
 export type Driver = {
+  reaction?: import('./dialogue/expressions').ExpressionCue;
   /** Plan 13: his fists, once he squares up to the officer. */
   /** Plan 13 step 7: how he fights from cover on a shootout call. */
   shooter?: Shooter;
@@ -559,6 +562,9 @@ export type Frame = {
     lost?: LostLimb[];
     /** The face they wear (plan C9; missing in older recordings). */
     face?: Face;
+    personality?: string;
+    expression?: import('./dialogue/expressions').ExpressionCue;
+    listening?: { since: number; officer: number };
   };
   groundGun: GroundGun;
   /** Door angles, same order as `level.doors`. */

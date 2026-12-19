@@ -7,6 +7,7 @@ import { chance } from './beats';
 import { say } from './floor';
 import { CAN_TALK, officerNear, SILENCE_RANGE, speak } from './silence';
 import { COMMON } from './story';
+import { continuations } from './checkin';
 import { ready } from './talk';
 
 /**
@@ -56,7 +57,7 @@ export function answerBack(world: World, a: number): void {
   const u = world.floor.unasked;
   const ans = backAnswers(world)[a];
   if (!u.back || !ans || !ready(world)) return;
-  say(world, { type: 'ask', id: `back:${a}`, text: ans.say });
+  say(world, { type: 'ask', id: `back:${a}`, text: ans.say }, { how: 'listen' });
   if (ans.anger) bump(world, 'anger', ans.anger);
   if (ans.panic) bump(world, 'panic', ans.panic);
   if (ans.fear) bump(world, 'fear', ans.fear);
@@ -147,6 +148,8 @@ export function updateUnasked(world: World): void {
   } else {
     u.said.push(li);
     world.events.push({ t: world.t, type: 'unasked', kind: 'line' });
-    speak(world, lines[li]!);
+    const text = lines[li]!;
+    const index = continuations.findIndex((t) => t.personality === p.id && t.open === text);
+    speak(world, text, index < 0 || world.si ? undefined : index);
   }
 }

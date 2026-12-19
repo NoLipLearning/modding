@@ -71,5 +71,14 @@ export function saidAlready(world: World): void {
   if (m.anger) bump(world, 'anger', m.anger);
   if (m.panic) bump(world, 'panic', m.panic);
   world.events.push({ t: world.t, type: 'again', mood });
-  driverSay(world, lines[Math.floor(chance(world, 41) * lines.length)]!, true);
+  // Remember the last objection even if a different question came between repetitions.
+  const previous = world.events
+    .slice(-80)
+    .reverse()
+    .find(
+      (e) => e.type === 'speak' && e.who === 'driver' && (e.si ?? 0) === world.si && lines.includes(e.text),
+    );
+  const fresh =
+    previous?.type === 'speak' && lines.length > 1 ? lines.filter((text) => text !== previous.text) : lines;
+  driverSay(world, fresh[Math.floor(chance(world, 41) * fresh.length)]!, true);
 }

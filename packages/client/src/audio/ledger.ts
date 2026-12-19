@@ -19,6 +19,8 @@ export type LedgerEntry = {
   /** For speech: the words and the clip key; else the sound's name. */
   text?: string;
   key?: string;
+  slot?: string;
+  actor?: string;
   bus?: 'sfx' | 'dry' | 'radio' | 'music' | 'ambience';
   /** The gain the sound was started at (before the master volume). */
   gain?: number;
