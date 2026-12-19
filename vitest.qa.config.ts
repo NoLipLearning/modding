@@ -15,6 +15,8 @@ export default defineConfig({
       'packages/sim/qa/**/*.qa.test.ts',
       // Traffic and patrol.
       'packages/sim/test/laneSide.test.ts',
+      'packages/client/test/bloodPools.test.ts',
+      'packages/client/test/clothImpact.test.ts',
       'packages/sim/test/traffic.test.ts',
       'packages/sim/test/shift.test.ts',
       // Traffic stops, end to end.

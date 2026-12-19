@@ -14,6 +14,8 @@ export type PauseHooks = {
   skip(): void;
   /** Sends a bug report; resolves to what to tell the player. */
   report(text: string): Promise<{ ok: boolean; message: string }>;
+  /** The bug screen just opened: keep the clip of the last seconds. */
+  openBug?(): void;
 };
 
 /** What the pause screen is pausing: decides the wording and whether Restart is offered. */
@@ -30,6 +32,8 @@ export type PauseKind = {
 export type PauseUi = {
   show(kind: PauseKind): void;
   hide(): void;
+  /** Straight to the bug report (F8). */
+  openBug(): void;
   readonly visible: boolean;
 };
 
@@ -63,7 +67,10 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
     const first = sec.querySelector<HTMLElement>(
       v === 'main' ? '#pauseResume' : v === 'bug' ? '#bugText' : '.navBtn.primary, .back',
     );
-    if (v === 'bug') $('bugStatus').textContent = '';
+    if (v === 'bug') {
+      $('bugStatus').textContent = '';
+      hooks.openBug?.();
+    }
     first?.focus({ preventScroll: true });
   }
   function ask(title: string, note: string, yes: string, action: () => void): void {
@@ -180,6 +187,9 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
         : `Leave this ${noun()}`;
       root.hidden = false;
       setView('main');
+    },
+    openBug() {
+      if (!root.hidden) setView('bug');
     },
     hide() {
       root.hidden = true;

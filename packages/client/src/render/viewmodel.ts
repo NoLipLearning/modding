@@ -73,6 +73,12 @@ export type ChestRig = {
   shove(u: number): void;
   /** Plan 13 step 5: the arm gestures (door, radio, cuffs, point...). Call after `set`; [] hides them. */
   gesture(hands: readonly GestureHand[]): void;
+  /**
+   * The fight for the gun (Dec 18): his two bare hands clamp onto the tool and it is wrenched about.
+   * `bar` is how much of it you have (0..1), `jolt` the kick of his last yank (1 just now, fading to 0).
+   * Call after `set`; null hides his hands.
+   */
+  tug(t: { bar: number; jolt: number; side: number } | null): void;
   muzzleWorld(): THREE.Vector3;
   setShadowMapSize(size: number): void;
 };
@@ -165,6 +171,24 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
     shoveGroup.add(m);
   });
   camera.add(shoveGroup);
+  // The suspect's bare hands for the fight over the gun: they reach in from the front and clamp on.
+  const BARE: HandLook = { glove: 0xb9805a, skin: 0xb9805a, guard: 0xb9805a };
+  const theirHands = new THREE.Group();
+  theirHands.visible = false;
+  for (const [i, left] of [
+    [0, true],
+    [1, false],
+  ] as const) {
+    const m = new THREE.Mesh(handGeometry(HAND_SHAPES.fist, left), handMaterial());
+    paintHand(m.geometry, BARE);
+    m.frustumCulled = false;
+    // Knuckles toward us: the hands come from his side and wrap the slide and the barrel.
+    m.rotation.set(Math.PI / 2, i ? 0.5 : -0.5, i ? -0.4 : 0.4);
+    m.position.set(i ? 0.035 : -0.035, i ? -0.02 : 0.015, i ? -0.1 : -0.15);
+    m.scale.setScalar(1.1);
+    theirHands.add(m);
+  }
+  vm.add(theirHands);
   // Gesture hands, one mesh per shape and side, made the first time they are needed.
   const gestureHands = new Map<string, THREE.Mesh>();
   let handLook: HandLook | null = null;
@@ -526,6 +550,21 @@ export function createChestRig(camera: THREE.Camera): ChestRig {
         m.rotation.set(h.rx, h.ry, h.rz);
         m.scale.setScalar(1.15);
       }
+    },
+    tug(t) {
+      theirHands.visible = !!t && vm.visible;
+      if (!t || !vm.visible) return;
+      // Losing drags the tool out toward him; winning hauls it back to your chest.
+      const out = 1 - Math.max(0, Math.min(1, t.bar));
+      vm.position.z -= out * 0.12 - 0.03;
+      vm.position.y += out * 0.03;
+      // Always wrestling a little; each yank wrenches it hard to one side and up.
+      const w = 0.6 + out * 0.6;
+      vm.position.x += Math.sin(clock * 23) * 0.007 * w + t.jolt * t.side * 0.06;
+      vm.position.y += Math.sin(clock * 29) * 0.005 * w + t.jolt * 0.02;
+      vm.rotation.z += Math.sin(clock * 17) * 0.06 * w + t.jolt * t.side * 0.45;
+      vm.rotation.x += Math.sin(clock * 13) * 0.04 * w + t.jolt * 0.2;
+      vm.rotation.y += t.jolt * t.side * 0.25;
     },
     muzzleWorld() {
       camera.updateMatrixWorld();

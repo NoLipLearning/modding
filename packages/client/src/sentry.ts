@@ -13,6 +13,9 @@ export function sentryEnabled(dsn: string | undefined, search: string): boolean 
   return !!dsn && !new URLSearchParams(search).has('test');
 }
 
+/** Set once Sentry is running (only on the hosted game). */
+let sentry: typeof import('@sentry/browser') | null = null;
+
 export async function startSentry(): Promise<void> {
   const dsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
   if (!sentryEnabled(dsn, location.search)) return;
@@ -34,4 +37,33 @@ export async function startSentry(): Promise<void> {
   });
   // Tell Sentry not to guess the player's IP address from the request.
   Sentry.setUser({ ip_address: null as unknown as string });
+  sentry = Sentry;
+}
+
+/**
+ * Sends a bug report's video to Sentry as a "user feedback" entry with the clip attached (GitHub
+ * issues can't hold video). Returns the feedback's id, which goes into the GitHub issue, or null
+ * where Sentry is off (local and test builds).
+ */
+export async function sendClipToSentry(
+  text: string,
+  clip: { blob: Blob; type: string },
+  filename: string,
+  tags: Record<string, string | number | boolean | undefined>,
+): Promise<string | null> {
+  if (!sentry) return null;
+  try {
+    const data = new Uint8Array(await clip.blob.arrayBuffer());
+    const clean = Object.fromEntries(Object.entries(tags).filter(([, v]) => v !== undefined)) as Record<
+      string,
+      string | number | boolean
+    >;
+    const id = sentry.captureFeedback(
+      { message: text.slice(0, 4000), source: 'bug-clip', tags: { ...clean, clip: filename } },
+      { attachments: [{ filename, data, contentType: clip.type.split(';')[0] }] },
+    );
+    return id || null;
+  } catch {
+    return null;
+  }
 }

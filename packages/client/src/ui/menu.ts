@@ -481,7 +481,7 @@ export function bindMenu(
   const bodyHints = document.querySelectorAll<HTMLInputElement>('input[name=bodyHints]');
   const bindOnOff = (
     name: string,
-    key: 'hints' | 'useOutlines' | 'waypoints' | 'voiceCommands' | 'micMode' | 'shareNumbers',
+    key: 'hints' | 'useOutlines' | 'waypoints' | 'voiceCommands' | 'micMode' | 'shareNumbers' | 'bugClips',
   ) =>
     document.querySelectorAll<HTMLInputElement>(`input[name=${name}]`).forEach((r) => {
       r.checked = (r.value === 'on') === settings[key];
@@ -505,6 +505,7 @@ export function bindMenu(
   }
   bindMicTest();
   bindOnOff('shareNumbers', 'shareNumbers');
+  bindOnOff('bugClips', 'bugClips');
   gore.forEach((r) => {
     r.checked = r.value === settings.gore;
     r.addEventListener('change', () => {

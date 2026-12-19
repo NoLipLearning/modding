@@ -273,6 +273,7 @@ export function createPlay(d: PlayDeps) {
     rageUntil.clear();
     fistAt = null;
     shoveAt = -1;
+    yankAt = -1;
     watching = -1;
     micStore.newCall();
     // A new call plays from its first event; a patrol world we haven't drawn yet (a resync) from now.
@@ -434,6 +435,9 @@ export function createPlay(d: PlayDeps) {
   /** Plan 13: our own last punch (wind-up time and hand) and shove, for the chest camera. */
   let fistAt: { t: number; hand: 'L' | 'R' } | null = null;
   let shoveAt = -1;
+  /** The fight for the gun (Dec 18): when he last yanked it and which way. */
+  let yankAt = -1;
+  let yankSide = 1;
   /** Plan 13 step 5: the arm gesture playing now (`t` sim time it started). */
   let gest: { id: GestureId; t: number } | null = null;
   let gunSeen = false;
@@ -976,6 +980,34 @@ export function createPlay(d: PlayDeps) {
         sfx.tell(c ? { x: c.pos.x, y: 1.2, z: c.pos.z } : e.who === 'driver' ? driverAt(w, e) : undefined);
         break;
       }
+      case 'grab':
+        // The fight for the gun (Dec 18): every yank wrenches the view, a shot in the scuffle is
+        // deafening, and winning or losing lands with a thud.
+        if (!mine(e)) break;
+        if (e.phase === 'yank') {
+          yankAt = e.t;
+          yankSide = Math.random() < 0.5 ? -1 : 1;
+          sfx.thud();
+          chest.rattle(0.6);
+          input.kick(0.02 * d.settings.camFx, yankSide * 0.06 * d.settings.camFx);
+        } else if (e.phase === 'bang') {
+          const at = {
+            x: w.officer.pos.x + (e.dir?.x ?? 0) * 0.6,
+            y: 0.4,
+            z: w.officer.pos.z + (e.dir?.z ?? 0) * 0.6,
+          };
+          d.views.flashes.flash(chest.muzzleWorld(), 0);
+          chest.shot(w.officer.pos.y);
+          sfx.shot();
+          sfx.thud(at);
+          flash = 1.4;
+          chest.rattle(1);
+          input.kick(0.06 * d.settings.camFx, (Math.random() - 0.5) * 0.1 * d.settings.camFx);
+        } else if (e.phase === 'win' || e.phase === 'lose' || e.phase === 'freed') {
+          sfx.thud();
+          input.kick(0.04 * d.settings.camFx, 0);
+        }
+        break;
       case 'shove':
         if (mine(e)) shoveAt = e.t;
         if (e.hit) {
@@ -1222,6 +1254,7 @@ export function createPlay(d: PlayDeps) {
       seen = coop && w.t > 2 ? w.events.length : 0;
       fistAt = null;
       shoveAt = -1;
+      yankAt = -1;
       watching = -1;
       captions = [];
       spokenLog.length = 0;
@@ -1369,6 +1402,15 @@ export function createPlay(d: PlayDeps) {
         if (camOff) chest.camOff(camOff.lower, camOff.reach, camOff.press);
         chest.punch(fistAt ? w.t - fistAt.t : -1, fistAt?.hand ?? 'R');
         chest.shove(shoveAt >= 0 ? w.t - shoveAt : -1);
+        {
+          const g = w.grab;
+          const tugging = g && g.phase === 'struggle' && g.oi === w.officers.indexOf(w.officer);
+          chest.tug(
+            tugging
+              ? { bar: g.bar, jolt: yankAt >= 0 ? Math.max(0, 1 - (w.t - yankAt) / 0.3) : 0, side: yankSide }
+              : null,
+          );
+        }
         // Picking the dropped gun up off the ground: it vanishes while we stand over it.
         const gg = w.groundGun;
         if (gunSeen && !gg.visible && Math.hypot(gg.pos.x - own.pos.x, gg.pos.z - own.pos.z) < 2.2)
