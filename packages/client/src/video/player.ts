@@ -11,11 +11,11 @@ import {
   type VideoPlan,
 } from '@ci/director';
 import { callLooks, headlineFor, POSES, type Frame, type Recording, type Review } from '@ci/sim';
-import { siteLevel, type SimEvent } from '@ci/shared';
+import { suspectSlot, siteLevel, type SimEvent } from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
 import { pelletShots } from '../render/pellets';
-import { say, stopSpeech } from '../audio/speech';
-import { playPcm } from '../audio/clips';
+import { say, sayMic, stopSpeech } from '../audio/speech';
+import { actorReaction, resetReactions } from '../audio/clips';
 import { replayVoice, voiceFor } from '../mic/store';
 import { heardFor, rememberHeard } from './heardLines';
 import { setListener, setSilenced, sfx } from '../audio/sfx';
@@ -347,11 +347,11 @@ export function createVideoPlayer(d: VideoDeps) {
     else if (e.type === 'spray') sfx.spray();
     else if (e.type === 'brawlHit') sfx.thud();
     else if (e.type === 'radio') sfx.radio(Math.min(6, e.text.length * 0.06));
-    else if (e.type === 'cmd') {
+    else if (e.type === 'cmd' || (e.type === 'ask' && e.spoken)) {
       // Mic mode: your own voice, as you said it on the call (or the game voice, or silence: the player's pick).
       const mode = replayVoice();
-      const own = voiceFor(e.id, e.t);
-      if (own && mode === 'real') playPcm(own.clip.samples, own.clip.rate, 1);
+      const own = voiceFor(e.type === 'ask' ? 'ask:' + e.id : e.id, e.t);
+      if (own && mode === 'real') sayMic(e.text, own.clip);
       else if (own && mode === 'game') void say(e.text, 'officer');
     } else if (e.type === 'crash') sfx.crash();
     else if (e.type === 'door') {
@@ -361,8 +361,9 @@ export function createVideoPlayer(d: VideoDeps) {
       else sfx.door(at, dr?.kind ?? 'door', e.open, e.how === 'peek');
     } else if (e.type === 'cuffed') sfx.cuff();
     else if (e.type === 'camOff') sfx.camOff();
-    else if (e.type === 'tased') sfx.tasedScream(undefined, 1.6);
-    else if (e.type === 'takedown')
+    else if (e.type === 'tased') {
+      if (!actorReaction(suspectSlot(rec!.incidentId, e.si), 'scream')) sfx.tasedScream(undefined, 1.6);
+    } else if (e.type === 'takedown')
       sfx.thud({ ...(frameAt(rec!.frames, e.t)?.driver.pos ?? { x: 0, y: 0, z: 0 }), y: 0.9 });
   }
 
@@ -481,6 +482,8 @@ export function createVideoPlayer(d: VideoDeps) {
             { id: 'dash', label: 'Dashcam' },
           ]
         : [];
+    resetReactions();
+    d.views.setSpeechScene(r.incidentId, r.seed);
     const looks = callLooks(incident, r.seed);
     d.views.setCivilians(incident.civilians, looks.civilians);
     d.views.setExtras(r.extras?.map((x, i) => x.look ?? looks.extras[i]) ?? []);
@@ -766,7 +769,7 @@ export function createVideoPlayer(d: VideoDeps) {
       const lines = plan.dispatch?.lines ?? [];
       while (di < lines.length && phaseT >= lines[di]!.at) {
         if (di === 0) sfx.radio(0.4);
-        void say(lines[di++]!.text, 'dispatch');
+        void say(lines[di++]!.text, 'dispatch', false, 1, undefined, 'dispatch');
       }
       if (phaseT >= (plan.dispatch?.hold ?? 0)) {
         phase = 'play';

@@ -80,9 +80,9 @@ test('the title screen leads to each screen, Esc comes back, and the developer m
   await expect(page.locator('#driverSel')).toHaveValue('fight');
   // Quick start runs a call straight away and the menu comes back on the developer screen.
   await page.keyboard.press('Backquote');
-  await page.locator('#devCalls .devCall').nth(1).click();
+  await page.locator('#devCalls .devCall[data-mission="birch-produce"]').click();
   await expect.poll(() => page.evaluate(() => window.__ci.mode())).toBe('play');
-  expect(await page.evaluate(() => window.__ci.world().level.id)).not.toBe('route9');
+  expect(await page.evaluate(() => window.__ci.world().level.id)).toBe('neighborhood');
   await page.evaluate(() => window.__ci.toMenu());
   await expect(page.locator('#menu section[data-screen=dev]')).toBeVisible();
   expect(errors).toEqual([]);

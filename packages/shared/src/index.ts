@@ -16,3 +16,4 @@ export * from './secrets';
 export * from './contentDepth';
 export * from './outfits';
 export * from './community';
+export * from './voiceCast';

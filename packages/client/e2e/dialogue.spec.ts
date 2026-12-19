@@ -40,19 +40,34 @@ test('asking questions fills the notebook and a lie can be called out', async ({
     ci.advance(0.5);
   });
   // "Know why I stopped you?" leads the quick list under the sights: scroll to it, tap T.
-  await page.evaluate(() => window.__ci.advance(1.3));
-  await expect
-    .poll(() => page.evaluate(() => window.__ci.wheel().quick.lines.indexOf('ask:why')))
-    .toBeGreaterThanOrEqual(0);
-  const at = await page.evaluate(() => window.__ci.wheel().quick.lines.indexOf('ask:why'));
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    const w = ci.world() as unknown as { t: number; floor: { freeAt: { talk: number } } };
+    // Let the opening exchange finish before the real keyboard tap.
+    ci.advance(1.3);
+    for (let i = 0; i < 900 && w.t < w.floor.freeAt.talk; i++) ci.advance(1 / 30);
+  });
   await page.mouse.move(640, 360);
-  for (let i = 0; i < at; i++) await page.mouse.wheel(0, 120);
-  await expect.poll(() => page.evaluate(() => window.__ci.wheel().quick.sel)).toBe(at);
+  const quick = () => page.evaluate(() => window.__ci.wheel().quick);
+  await expect.poll(async () => (await quick()).lines).toContain('ask:why');
+  // Capturing a slow WebGL frame can outlast the quick menu's selection timeout.
   await page.screenshot({ path: 'test-results/dialogue-quick.png' });
+  const { lines, sel } = await quick();
+  const target = lines.indexOf('ask:why');
+  expect(target).toBeGreaterThanOrEqual(0);
+  for (let i = 0; i < (target - sel + lines.length) % lines.length; i++) await page.mouse.wheel(0, 120);
+  await expect
+    .poll(async () => {
+      const menu = await quick();
+      return menu.lines[menu.sel];
+    })
+    .toBe('ask:why');
   await page.keyboard.press('KeyT');
   await expect
     .poll(() =>
-      page.evaluate(() => (window.__ci.world() as unknown as DW).events.some((e) => e.type === 'ask')),
+      page.evaluate(() =>
+        (window.__ci.world() as unknown as DW).events.some((e) => e.type === 'ask' && e.id === 'why'),
+      ),
     )
     .toBe(true);
   const ask = async (id: string) =>

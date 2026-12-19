@@ -83,6 +83,7 @@ export function createInput(
   let weapon: Weapon | undefined;
   let trunkGun: LongGunId | 'return' | undefined;
   let command: LineId | undefined;
+  let spoken: LineId | undefined;
   let qHeld = false;
   let qAt = 0;
 
@@ -358,6 +359,7 @@ export function createInput(
       Object.keys(edge).forEach((k) => (edge[k as keyof typeof edge] = false));
       weapon = undefined;
       trunkGun = undefined;
+      spoken = undefined;
       command = undefined;
       qHeld = false;
       wh.wheel.close();
@@ -399,7 +401,8 @@ export function createInput(
       pitch = 0;
     },
     /** A line said out loud (voice control): goes out with the next tick, like a wheel pick. */
-    say(id: LineId): void {
+    say(id: LineId, spokenAlready = false): void {
+      if (!command && spokenAlready) spoken = id;
       command ??= id;
     },
     /** Answers the radio (voice control: "copy", "en route"). */
@@ -447,11 +450,13 @@ export function createInput(
       // A story line goes out as a question; anything else is an order.
       if (command && isAsk(command)) inp.ask = command.slice(4);
       else if (command) inp.command = command;
+      if (inp.ask && spoken === command) inp.spokenAsk = true;
       if (command && firm) inp.firm = true;
       firm = false;
       Object.keys(edge).forEach((k) => (edge[k as keyof typeof edge] = false));
       weapon = undefined;
       trunkGun = undefined;
+      spoken = undefined;
       command = undefined;
       return inp;
     },

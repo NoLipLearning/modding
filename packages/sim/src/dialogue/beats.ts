@@ -38,7 +38,13 @@ const within = (r: readonly [number, number], k: number) =>
 export function replyBeat(world: World, lying = false): number {
   const d = world.driver;
   const base = d.mood.panic >= PANIC_AT ? PANIC_BEAT : BEATS[d.temper.kind];
-  return within(base, chance(world, 1)) + (lying ? within(LIE_BEAT, chance(world, 2)) : 0);
+  // Bias the existing mood window without advancing either random stream.
+  const traits = d.brain?.traits;
+  const bias = traits && base !== PANIC_BEAT ? (traits.nervous - traits.bold) * 0.35 : 0;
+  const pause = within(base, Math.max(0, Math.min(1, chance(world, 1) + bias)));
+  return (
+    (world.floor.spokenAsk ? Math.min(0.36, pause) : pause) + (lying ? within(LIE_BEAT, chance(world, 2)) : 0)
+  );
 }
 export const bystanderBeat = (world: World): number => within(BYSTANDER_BEAT, chance(world, 3));
 
@@ -75,6 +81,7 @@ export function updateReactions(world: World): void {
       // The suspect, part-way through the officer's line.
       const o = world.officers[oi] ?? world.officer;
       const can =
+        (!f.exchange || f.exchange.until !== undefined) &&
         dur >= REACT_MIN_LINE &&
         world.t >= r.nextAt &&
         LISTENING.includes(d.state) &&
@@ -93,6 +100,7 @@ export function updateReactions(world: World): void {
           };
       }
     } else if (
+      f.exchange?.until !== now.until &&
       now.who.startsWith('driver:') &&
       dur >= ACK_MIN_ANSWER &&
       world.t - r.askedAt < 30 &&

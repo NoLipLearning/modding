@@ -86,10 +86,12 @@ describe('delivery follows their state', () => {
 describe('the radio waits for a gap', () => {
   test('routine traffic starts when the exchange at the scene is over', () => {
     const w = talking();
+    const asked = w.events.length;
     step(w, { ...emptyInput(w), ask: 'name' });
     run(w, 0.3);
     say(w, { type: 'radio', text: 'Unit 12, be advised, the taco truck has moved.' });
-    const answer = () => driverLines(w).at(-1)!;
+    // The answer to the question (they may add a remark of their own later, after the radio).
+    const answer = () => driverLines(w, asked)[0]!;
     heard(w, 1, true);
     const radio = of(w, 'radio').find((e) => /taco truck/.test(e.text))!;
     expect(radio).toBeTruthy();
