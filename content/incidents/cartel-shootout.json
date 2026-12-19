@@ -1,0 +1,547 @@
+{
+  "id": "cartel-shootout",
+  "longGun": "warranted",
+  "base": "gas-station-armed",
+  "mission": 230,
+  "title": "Shots fired at Ridgeview Commerce Park",
+  "shootout": true,
+  "walkOns": false,
+  "site": {
+    "kind": "cartel"
+  },
+  "clock": "00:41:30",
+  "when": [
+    "dusk",
+    "night"
+  ],
+  "place": "Ridgeview Commerce Park",
+  "briefing": {
+    "rows": [
+      {
+        "k": "Time",
+        "v": "00:41 · Night shift"
+      },
+      {
+        "k": "Location",
+        "v": "Ridgeview Commerce Park, top of Main St"
+      },
+      {
+        "k": "Caller",
+        "v": "HOA president, Elm Heights. Gunfire behind her hedge. Also, their bins are out early."
+      },
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Backup is \"en route\". Narcotics is at a retirement party."
+      }
+    ],
+    "caption": "Four suspects from the Ridgeview Organization, a cartel with an HR department. Each one fights his own way."
+  },
+  "dispatch": [
+    {
+      "at": 1,
+      "text": "Unit 12, shots fired at Ridgeview Commerce Park, top of Main. Multiple armed subjects. Caller says they are 'very organized'."
+    },
+    {
+      "at": 12,
+      "text": "Unit 12, be advised, the organization's quarterly meeting may have gone badly. Expect four. Expect them to be armed."
+    }
+  ],
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 19th, at approximately 12:41 a.m., an officer responded alone to Ridgeview Commerce Park, a registered business, a valued job creator and a sponsor of the department's softball team, after reports of gunfire. The following video was captured by the officer's body-worn camera. It may contain graphic content.",
+  "intents": {
+    "fight": 0.8,
+    "comply": 0.05,
+    "flee": 0.15
+  },
+  "asHappened": {
+    "intent": "fight",
+    "twists": []
+  },
+  "twists": [
+    {
+      "id": "fakeSurrender",
+      "odds": 0.25,
+      "intents": [
+        "fight"
+      ]
+    },
+    {
+      "id": "stall",
+      "odds": 0.2,
+      "intents": [
+        "fight",
+        "comply",
+        "flee"
+      ]
+    }
+  ],
+  "maxTwists": 1,
+  "endings": [
+    {
+      "id": "cuffed",
+      "name": "Hostile Takeover",
+      "text": "Somebody from upper management is in cuffs. By morning the organization has a new Regional Manager and a press release.",
+      "when": {
+        "cuffed": true
+      }
+    },
+    {
+      "id": "fled",
+      "name": "Golden Parachute",
+      "text": "One of them went over the back fence with the ledger. The HOA has fined him for cutting across a lawn.",
+      "when": {
+        "fled": true
+      }
+    },
+    {
+      "id": "dead",
+      "name": "Restructuring",
+      "text": "The organization calls it a restructuring. The department calls it Tuesday. The softball team needs a new sponsor.",
+      "when": {
+        "dead": true
+      }
+    },
+    {
+      "id": "standoff",
+      "name": "Strategic Withdrawal",
+      "text": "You backed out of the commerce park. The Chief says that was the right call. The Chief is on their Christmas card list.",
+      "when": {}
+    }
+  ],
+  "roles": {
+    "driver": {
+      "exitAfter": [
+        0,
+        0
+      ],
+      "seat": "suspectStart",
+      "label": "Regional Manager",
+      "onFoot": true,
+      "fleeTo": "backYard",
+      "onSight": true,
+      "escapeRadio": "Unit 12, copy, one went over the back fence into Elm Heights. The HOA is already pursuing. On foot. With a clipboard.",
+      "look": {
+        "outfit": "suit"
+      }
+    },
+    "extras": [
+      {
+        "start": "shooterA",
+        "label": "Head of Security",
+        "style": "rusher",
+        "temper": "hostile",
+        "intents": {
+          "fight": 0.9,
+          "comply": 0.0,
+          "flee": 0.1
+        },
+        "asHappened": "fight"
+      },
+      {
+        "start": "shooterB",
+        "label": "Night Supervisor",
+        "style": "holdout",
+        "intents": {
+          "fight": 0.8,
+          "comply": 0.1,
+          "flee": 0.1
+        },
+        "asHappened": "fight"
+      },
+      {
+        "start": "shooterC",
+        "label": "Accountant",
+        "unarmed": true,
+        "fleeTo": "backYard",
+        "intents": {
+          "fight": 0.0,
+          "comply": 0.45,
+          "flee": 0.55
+        },
+        "asHappened": "flee"
+      }
+    ]
+  },
+  "civilians": {
+    "clerk": null,
+    "pizza": null,
+    "hoa": {
+      "name": "HOA President",
+      "start": "neighborStart",
+      "exit": "neighborExit",
+      "odds": {
+        "film": 0.6,
+        "refuse": 0.25,
+        "panic": 0.15
+      },
+      "asHappened": "film",
+      "say": [
+        "I'm documenting this for the newsletter.",
+        "Their bins have been out since Thursday. Write that down too.",
+        "Officer, is gunfire a noise violation or a landscaping violation?",
+        "We approved their fence. We did NOT approve this.",
+        "I'm going live. The board needs to see this.",
+        "They pay their dues on time. I just want that on record.",
+        "Can you shoot a little quieter? It's after ten."
+      ]
+    },
+    "lawyer": {
+      "name": "Their Lawyer",
+      "start": "lawyerStart",
+      "exit": "lawyerStart",
+      "odds": {
+        "refuse": 0.7,
+        "calm": 0.3
+      },
+      "asHappened": "refuse",
+      "say": [
+        "My clients are a registered LLC. You'll want to holster that.",
+        "Officer, I'll need your badge number. And your supervisor's. And his golf handicap.",
+        "Everything in that container is a charitable donation.",
+        "My clients are exercising their right to remain extremely armed.",
+        "I'm billing this hour to the city.",
+        "The Chief and I play racquetball on Tuesdays. Just saying."
+      ],
+      "chance": 0.35,
+      "gag": "A lawyer in a very nice coat arrives before your backup does."
+    }
+  },
+  "objectives": {
+    "victim-clerk": null,
+    "hoa-safe": {
+      "text": "Keep the HOA president out of the crossfire",
+      "optional": true,
+      "done": {
+        "event": "civilianLeft",
+        "where": {
+          "id": "hoa"
+        }
+      },
+      "failed": {
+        "event": "civilianHit",
+        "where": {
+          "id": "hoa"
+        }
+      }
+    }
+  },
+  "triggers": {
+    "radio-90": {
+      "do": [
+        {
+          "radio": "Unit 12, backup is two minutes out. They stopped for gas. And donuts."
+        }
+      ]
+    }
+  },
+  "commandText": {
+    "explain": "Paid Leave PD! Drop the guns. Whatever this is, it's not worth a quarterly loss."
+  },
+  "lines": {
+    "agit": [
+      "This is a private business park!",
+      "You're trespassing on a registered LLC!",
+      "We have a permit for all of this! Somewhere!",
+      "Get off the property! We donated your car!",
+      "Do you know who sponsors your softball team?",
+      "This quarter was bad enough already!",
+      "I have a performance review on Monday!",
+      "Nobody told me there'd be cops at the offsite!",
+      "The Chief said you guys don't come up here!",
+      "We're a family business! A very big family!",
+      "This is above my pay grade! Which is huge!",
+      "I'm calling our lawyer! He's already here, isn't he.",
+      "We pay more tax than your whole department!",
+      "HR is going to hear about this!"
+    ],
+    "gunOut": [
+      "It's company property! I'm authorized!",
+      "Back off! I'm management!",
+      "This is a business decision!"
+    ],
+    "reach": [
+      "Okay, okay, it's just my business card!",
+      "I'm getting my phone! For the lawyer!",
+      "Relax, it's a stapler!"
+    ],
+    "recording": [
+      "Stop filming! That's proprietary!",
+      "Is that going on the HOA newsletter?",
+      "Put the camera down! We have an NDA!",
+      "You need consent to film a business meeting!",
+      "Delete that! It's insider information!"
+    ],
+    "stall": [
+      "Let me just loop in my supervisor.",
+      "Can we circle back on this?",
+      "I'd like to take this offline.",
+      "Let's table the arrest for next quarter.",
+      "I'm going to need that request in writing."
+    ],
+    "yelled": [
+      "Don't raise your voice in the workplace!",
+      "Volume! This is a professional environment!",
+      "Quit yelling! There's a hostile work environment policy!",
+      "Easy! I bruise! Emotionally!",
+      "You're louder than the quarterly meeting!"
+    ],
+    "calmOk": [
+      "Okay. Okay. Let's de-escalate.",
+      "Fine. Let's discuss terms.",
+      "Alright. What's the offer?"
+    ],
+    "calmMeh": [
+      "Don't 'calm down' me. I've done de-escalation training.",
+      "We have a wellness program, thanks.",
+      "Everybody keeps telling me that. In meetings."
+    ],
+    "explainOk": [
+      "Fine. I'll put it down. I want it noted I'm cooperating.",
+      "Okay. I'm putting it down. Talk to my lawyer.",
+      "Okay. I'm listening. Off the record."
+    ],
+    "explainNo": [
+      "We're a legitimate business!",
+      "Those are imports! Ask customs! We paid customs!",
+      "Nobody fired anything! That was a fireworks demo!",
+      "I've never seen these men before. They're contractors.",
+      "Read the sign! Nothing to declare!"
+    ]
+  },
+  "story": {
+    "vars": {
+      "first": [
+        "Gary",
+        "Todd",
+        "Brent",
+        "Marcus",
+        "Duane",
+        "Kevin",
+        "Lyle",
+        "Trent"
+      ],
+      "last": [
+        "Hollister",
+        "Van Sickle",
+        "Pruitt",
+        "Okafor",
+        "Lindqvist",
+        "Barrow",
+        "Castellano",
+        "Whitcomb"
+      ],
+      "alias": [
+        "John Smith, Consultant",
+        "Mister Ridgeview",
+        "Uh... Steve from Accounts",
+        "Chad. Like the country."
+      ]
+    },
+    "cast": [
+      {
+        "weight": {
+          "fight": 1.6,
+          "comply": 0.6,
+          "flee": 1
+        },
+        "vars": {
+          "gun": [
+            "a company pistol. It's in the expense report"
+          ],
+          "gunFound": [
+            "Loaded pistol, a company asset tag on the grip"
+          ],
+          "gunSeen": [
+            "the HOA president says he was waving it at a container"
+          ],
+          "why": [
+            "the shipment was short. Somebody had to answer for it"
+          ],
+          "whySeen": [
+            "the HOA president says they were yelling about a 'short shipment'"
+          ],
+          "hoa": [
+            "They were yelling about a short shipment. Then the yelling had bullets in it.",
+            "One of them pointed at the container and said 'that's not forty kilos of gala raffle prizes'."
+          ]
+        },
+        "lies": {
+          "gun": {
+            "fight": 0.7,
+            "comply": 0.3,
+            "flee": 0.8
+          },
+          "why": {
+            "fight": 0.9,
+            "comply": 0.5,
+            "flee": 0.9
+          }
+        }
+      },
+      {
+        "weight": {
+          "fight": 0.7,
+          "comply": 1.4,
+          "flee": 1
+        },
+        "vars": {
+          "gun": [
+            "a pistol. For the team-building exercise"
+          ],
+          "gunFound": [
+            "Pistol and a laminated 'Team Building: Live Fire' agenda"
+          ],
+          "gunSeen": [
+            "the HOA president says they were 'shooting at the sky like animals'"
+          ],
+          "why": [
+            "it was supposed to be a celebration. We hit our numbers"
+          ],
+          "whySeen": [
+            "the HOA president says they were cheering about 'record numbers' before the shooting"
+          ],
+          "hoa": [
+            "They were cheering about record numbers. Then they started firing into the air. In MY air.",
+            "It sounded like a party. A party with an assault policy."
+          ]
+        },
+        "lies": {
+          "gun": {
+            "fight": 0.5,
+            "comply": 0.2,
+            "flee": 0.6
+          }
+        }
+      }
+    ],
+    "facts": [
+      {
+        "id": "gun",
+        "label": "The gun",
+        "truth": "{gun}",
+        "lie": [
+          "I don't have a gun! I have a lanyard!"
+        ],
+        "evidence": {
+          "search": "{gunFound}",
+          "witness": "{gunSeen}"
+        },
+        "callout": "No gun? That's not what I've got here. Try again.",
+        "confess": [
+          "Okay! {truth}.",
+          "...Fine. {truth}. It's deductible."
+        ]
+      },
+      {
+        "id": "why",
+        "label": "What happened",
+        "truth": "{why}",
+        "lie": [
+          "nothing! It was a fireworks demo for a client"
+        ],
+        "evidence": {
+          "witness": "{whySeen}"
+        },
+        "callout": "Fireworks? The neighbor says different. What happened?",
+        "confess": [
+          "{truth}.",
+          "Fine. {truth}. Happy? Nobody's happy."
+        ]
+      },
+      {
+        "id": "name",
+        "label": "Name",
+        "truth": "{first} {last}",
+        "lie": [
+          "{alias}"
+        ],
+        "lieOdds": {
+          "fight": 0.6,
+          "comply": 0.2,
+          "flee": 0.8
+        },
+        "evidence": {
+          "license": "{first} {last}",
+          "search": "Business card says {first} {last}, Regional Manager"
+        },
+        "callout": "Your business card says {truth}. Want to try that again?",
+        "confess": [
+          "Fine. It's {truth}.",
+          "...Yeah. {truth}. Don't put it on LinkedIn.",
+          "It's {truth}. I panicked."
+        ]
+      }
+    ],
+    "common": [],
+    "questions": [
+      {
+        "id": "gun",
+        "label": "Any gun on you?",
+        "text": "Do you have a gun on you right now?",
+        "fact": "gun",
+        "truth": [
+          "{claim}.",
+          "Yeah. {claim}.",
+          "{claim}. I know how it looks."
+        ],
+        "lie": [
+          "{claim}",
+          "{claim} What gun?",
+          "{claim}. That's a stapler."
+        ],
+        "opens": [
+          "why"
+        ]
+      },
+      {
+        "id": "why",
+        "label": "What happened?",
+        "text": "What was the shooting about?",
+        "fact": "why",
+        "truth": [
+          "{claim}.",
+          "{claim}. It's been a rough quarter."
+        ],
+        "lie": [
+          "{claim}.",
+          "{claim}. We have a permit. Somewhere.",
+          "{claim}. Very festive."
+        ]
+      },
+      {
+        "id": "license",
+        "label": "ID?",
+        "text": "Do you have some ID on you?",
+        "truth": [
+          "Here. That's my business card, too.",
+          "Here.",
+          "Sure. Network with me."
+        ],
+        "lie": [
+          "It's in my other suit.",
+          "Don't have it on me.",
+          "My assistant has it. My assistant fled."
+        ],
+        "gives": "license"
+      },
+      {
+        "id": "name",
+        "label": "Name?",
+        "text": "What's your name?",
+        "fact": "name",
+        "truth": [
+          "{claim}.",
+          "It's {claim}."
+        ],
+        "lie": [
+          "{claim}.",
+          "It's... {claim}."
+        ]
+      }
+    ],
+    "witnesses": {
+      "hoa": [
+        "{hoa}"
+      ]
+    }
+  }
+}

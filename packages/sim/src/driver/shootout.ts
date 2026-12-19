@@ -123,6 +123,20 @@ function pickPeek(world: World, c: Vec3): Vec3 | null {
 
 const rr = (w: World, [a, b]: readonly [number, number]) => w.rng.range(a, b);
 
+/**
+ * A shooter's style (the cartel call gives each suspect his own): the default hides and peeks; a
+ * `rusher` charges across the open and fires from his feet, reloading where he stands; a `holdout`
+ * digs in behind one piece of cover with extra magazines and never moves up.
+ */
+export function styleOf(world: World, d: Driver): 'rusher' | 'holdout' | undefined {
+  return d.extra ? d.extra.style : world.incident.roles.driver.style;
+}
+
+/** How close a rusher gets before he stops to fire. */
+const RUSH_STOP = 7;
+const RUSH_LINES = ["I don't do cover! Cover is for interns!", 'Here I come, officer!', 'Stand still!'];
+const HOLD_LINES = ["I'm not moving! This is my spot!", 'Come and get me!', 'I got all night!'];
+
 export function shooterOf(world: World, d: Driver): Shooter {
   if (!d.shooter) {
     d.shooter = {
@@ -138,9 +152,24 @@ export function shooterOf(world: World, d: Driver): Shooter {
       peekT: 0,
       friendsDown: 0,
     };
+    const style = styleOf(world, d);
+    if (style === 'holdout') {
+      d.shooter.mags += 2;
+      d.shooter.nerve += 30;
+    } else if (style === 'rusher') {
+      d.shooter.mags += 1;
+      d.shooter.nerve += 40;
+      d.shooter.phase = 'advance';
+    }
     driverSay(
       world,
-      world.rng.pick(['Cover! Get to cover!', "He's a cop! Light him up!", 'Nobody move!']),
+      world.rng.pick(
+        style === 'rusher'
+          ? RUSH_LINES
+          : style === 'holdout'
+            ? HOLD_LINES
+            : ['Cover! Get to cover!', "He's a cop! Light him up!", 'Nobody move!'],
+      ),
       true,
     );
   }
@@ -186,6 +215,9 @@ export function shooterTick(world: World, faceYaw: number, fire: (w: World) => v
     return null;
   }
   const t = world.t;
+  const style = styleOf(world, d);
+  if (style === 'rusher' && (s.phase === 'toCover' || s.phase === 'advance' || s.phase === 'inCover'))
+    return rushTick(world, s, faceYaw);
   switch (s.phase) {
     case 'toCover':
     case 'advance': {
@@ -259,7 +291,8 @@ export function shooterTick(world: World, faceYaw: number, fire: (w: World) => v
         d.fireCd = rr(world, SHOOT.gap);
       }
       if (s.left <= 0 || s.rounds <= 0 || d.flinch > 0.25) {
-        s.phase = 'toCover';
+        // A rusher doesn't duck: he keeps coming.
+        s.phase = style === 'rusher' ? 'advance' : 'toCover';
         world.events.push({ t, type: 'shooter', phase: 'duck' });
       }
       return { pose: POSES.aim, yaw: faceYaw };
@@ -273,6 +306,38 @@ export function shooterTick(world: World, faceYaw: number, fire: (w: World) => v
       }
       return { pose: POSES.kneel, yaw: faceYaw };
   }
+}
+
+/** A rusher: closes in across the open, stops a few metres off to fire, reloads where he stands. */
+function rushTick(world: World, s: Shooter, faceYaw: number): ShooterOut | null {
+  const d = world.driver;
+  const o = world.officer;
+  const t = world.t;
+  if (s.rounds <= 0) {
+    if (s.mags <= 0) return outOfAmmo(world, s, faceYaw);
+    s.phase = 'reloading';
+    s.until = t + SHOOT.reload;
+    driverSay(world, world.rng.pick(['Reloading! Nobody look!', 'Hold on, hold on!']), true);
+    world.events.push({ t, type: 'shooter', phase: 'reloading' });
+    return { pose: POSES.aim, yaw: faceYaw };
+  }
+  const gap = dist2d(d.pos, o.pos);
+  const seen = lineOfSight(world, chest(d.pos), eyeOf(o));
+  if (gap > RUSH_STOP || !seen) {
+    if (s.phase !== 'advance') {
+      s.phase = 'advance';
+      if (world.rng.next() < 0.5) driverSay(world, world.rng.pick(RUSH_LINES), true);
+    }
+    d.runPhase += DT * 9;
+    return { pose: POSES.run, yaw: chase(world, o.pos, SHOOT.run * 1.1), moved: true };
+  }
+  s.peekAt = { ...d.pos };
+  s.cover = { ...d.pos };
+  s.phase = 'peek';
+  s.peekT = t;
+  s.left = Math.round(rr(world, SHOOT.burst));
+  world.events.push({ t, type: 'shooter', phase: 'peek' });
+  return { pose: POSES.aim, yaw: faceYaw };
 }
 
 /** Dry: surrender, run or charge, by nerve. */
@@ -308,7 +373,10 @@ function outOfAmmo(world: World, s: Shooter, faceYaw: number): ShooterOut | null
 /** Only one shooter holds the "may advance" token: the first one in cover. */
 function mayAdvance(world: World, d: Driver): boolean {
   const all = [world.driver, ...world.extras];
-  const holder = all.find((x) => x.shooter && x.state === 'armed' && x.shooter.phase !== 'peek');
+  if (styleOf(world, d) === 'holdout') return false;
+  const holder = all.find(
+    (x) => x.shooter && x.state === 'armed' && x.shooter.phase !== 'peek' && !x.extra?.style,
+  );
   return !holder || holder === d || holder.shooter?.phase === 'advance';
 }
 

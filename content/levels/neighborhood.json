@@ -11122,6 +11122,16 @@
    },
    "address": "Paid Leave PD, front lobby",
    "district": "downtown"
+  },
+  {
+   "id": "cartel-yard",
+   "level": "cartel-yard",
+   "at": {
+    "x": 10,
+    "z": 89
+   },
+   "address": "Ridgeview Commerce Park, Main St",
+   "district": "ridgeview"
   }
  ],
  "districts": {
@@ -11168,6 +11178,15 @@
     "Unit 12, the Elm Heights HOA reminds you that flashing lights are a holiday decoration and need a permit.",
     "Unit 12, an Elm Heights resident asks that you park somewhere less visible. Like another neighborhood.",
     "Unit 12, Elm Heights advisory: if anyone is arrested, residents ask that it be done quietly, and in beige."
+   ]
+  },
+  "ridgeview": {
+   "name": "Ridgeview Commerce Park",
+   "radio": [
+    "Unit 12, be advised, Ridgeview Commerce Park donated the department's new cruisers. Try not to shoot the cruisers.",
+    "Unit 12, the mayor's office reminds you Ridgeview is a valued job creator. Please arrest them respectfully.",
+    "Unit 12, for your information, the Ridgeview Christmas party is next week and the Chief already RSVP'd.",
+    "Unit 12, Ridgeview's lawyer is already on the line. He says hi. He says it twice."
    ]
   },
   "market": {
