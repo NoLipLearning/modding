@@ -138,6 +138,8 @@ describe('NPC brain (plan 16, N1)', () => {
     // (The car hashes were re-recorded for plan 16 N7: cars now swerve and yield; and again for NPC life: walkers now stop at
     // benches and shop doors, and cars brake for them. Calls and rng are unchanged both times.)
     // (Call ids re-recorded Dec 19 when the cartel call joined the pool: same seeds, cars and rng.)
+    // (Car hashes re-recorded Dec 19 once every building got an interior and Cedar St houses turned to face the road:
+    // walkers head for the moved shop doors. Calls and rng unchanged.)
     const GOLD: { calls: string[]; carsHash: number; rng: number }[] = [
       {
         calls: [
@@ -145,7 +147,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'drunk-disorderly|312604012|handedOff',
           'welfare-check|1589330206|handedOff',
         ],
-        carsHash: 2666086316,
+        carsHash: 2568458796,
         rng: 3151602051,
       },
       {
@@ -163,7 +165,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'domestic-3b|464025670|handedOff',
           'slumped-driver|493406326|handedOff',
         ],
-        carsHash: 100773705,
+        carsHash: 3760428953,
         rng: 688200570,
       },
       {

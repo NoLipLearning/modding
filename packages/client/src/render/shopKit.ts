@@ -176,6 +176,11 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
         if (ground && n === 1 && door !== 0) z = door > 0 ? door - 2.0 : door + 2.0;
         if (ground && Math.abs(z - door) < (n === 1 ? 1.9 : 2.6)) continue;
         if (ground && inCut(z)) continue;
+        // A walk-in shop (`openUp`) has a real window here: glass you can see through, from its walls.
+        if (ground && bd.shell && !bd.cut && bd.windows !== 'boarded') {
+          b.box(trim, 0.12, 0.1, ww + 0.2, 0.06, wy - wh / 2 - 0.05, z, f);
+          continue;
+        }
         const lit = winMat === glassLit && !ground ? (rand() < 0.3 ? glassLit : glassDark) : winMat;
         b.box(lit, 0.08, wh, ww, 0.04, wy, z, f);
         b.box(trim, 0.12, 0.1, ww + 0.2, 0.06, wy - wh / 2 - 0.05, z, f);
@@ -238,6 +243,13 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
     const rw = W / n;
     for (let i = 0; i < n; i++) {
       const zc = -W / 2 + (i + 0.5) * rw;
+      if (bd.rollups && bd.shell) {
+        // Rolled up: the door is a drum under the lintel, and the unit stands open.
+        const top = Math.min(2.4, h - 0.4);
+        b.box(rollup, 0.3, 0.3, rw - 0.6, 0.16, top + 0.16, zc, f);
+        b.box(trim, 0.14, 0.12, rw - 0.4, 0.07, top + 0.06, zc, f);
+        continue;
+      }
       if (bd.rollups) {
         b.box(rollup, 0.1, Math.min(2.4, h - 0.4), rw - 0.6, 0.05, Math.min(2.4, h - 0.4) / 2, zc, f);
         b.box(trim, 0.14, 0.12, rw - 0.4, 0.07, Math.min(2.4, h - 0.4) + 0.06, zc, f);

@@ -1,4 +1,5 @@
 import type { Level, Prop } from './schemas';
+import { openUp, openedFootprints } from './openUp';
 
 type Box = Level['colliders'][number];
 type Aabb = Level['solids'][number];
@@ -95,7 +96,8 @@ function withBuildings(level: Level): Level {
 }
 
 export function decorateLevel(input: Level): Level {
-  const level = withBuildings(input);
+  // Every building opens up first (walk-in insides); its old footprint still keeps street dressing out.
+  const level = withBuildings(openUp(input));
   const surfaces = level.surfaces ?? [];
   const houses = level.props.filter((p) => p.kind === 'house');
   if (!surfaces.length && !houses.length) return level;
@@ -115,7 +117,12 @@ export function decorateLevel(input: Level): Level {
   for (const p of Object.values(level.points)) keep.push({ x: p.x, z: p.z, r: 3.5 });
   for (const d of level.doors ?? []) keep.push({ x: d.hinge.x, z: d.hinge.z, r: 1.6 });
   for (const p of level.props) if (p.kind !== 'house') keep.push({ x: p.pos.x, z: p.pos.z, r: 1.0 });
-  const allSolids = [...level.solids, ...(level.sites ?? []).flatMap((s) => s.adds?.solids ?? []), ...solids];
+  const allSolids = [
+    ...level.solids,
+    ...(level.sites ?? []).flatMap((s) => s.adds?.solids ?? []),
+    ...openedFootprints(level),
+    ...solids,
+  ];
 
   const segDist = (px: number, pz: number, ax: number, az: number, bx: number, bz: number) => {
     const dx = bx - ax;
@@ -306,28 +313,38 @@ export function decorateLevel(input: Level): Level {
   // --- Yards: hedges or low fences, driveway cars, planters and a bike ---------------------------
   let cars = 0;
   for (const h of houses) {
-    // A house turned to face its street gets its yard from the level file instead.
-    if (h.rotY) continue;
     const prm = (h.params ?? {}) as { w?: number; d?: number };
     const hw = prm.w ?? 8;
     const hd = prm.d ?? 8;
-    const fx = h.pos.x + hw / 2; // front (+x) wall; the door is 1 m toward -z of centre
-    const doorZ = h.pos.z - 1;
+    // Laid out in the house's own space (front +x, door 1 m toward -z of centre), then turned to
+    // face its street: houses turn in quarter turns, so boxes stay boxes.
+    const qc = Math.round(Math.cos(h.rotY ?? 0));
+    const qs = Math.round(Math.sin(h.rotY ?? 0));
+    const W = (lx: number, lz: number) => ({
+      x: h.pos.x + lx * qc + lz * qs,
+      z: h.pos.z - lx * qs + lz * qc,
+    });
+    /** World half-sizes of a local (hx, hz) box. */
+    const half = (hx: number, hz: number) => (qc !== 0 ? { x: hx, z: hz } : { x: hz, z: hx });
+    const fx = hw / 2; // front (+x) wall
+    const doorZ = -1;
     const r = rand();
     const style = rand() < 0.5 ? 'hedge' : 'picket';
     if (r < 0.7) {
-      const from = h.pos.z - hd / 2;
+      const from = -hd / 2;
       const to = doorZ - 1.1;
       const len = to - from;
-      const x = fx + 1.5;
-      if (len > 1 && free(x, (from + to) / 2, 0.3, len / 2, true))
-        put('hedge', x, (from + to) / 2, 0, { x: 0.3, y: 0.4, z: len / 2 }, { len, style });
+      const c = W(fx + 1.5, (from + to) / 2);
+      const hh = half(0.3, len / 2);
+      if (len > 1 && free(c.x, c.z, hh.x, hh.z, true))
+        put('hedge', c.x, c.z, h.rotY ?? 0, { x: 0.3, y: 0.4, z: len / 2 }, { len, style });
     }
     if (cars < 6 && rand() < 0.55) {
-      const x = fx + 3.3;
-      const z = h.pos.z + 3.2;
-      if (free(x, z, 1.0, 2.5, true)) {
-        const flip = rand() < 0.5 ? Math.PI : 0;
+      const { x, z } = W(fx + 3.3, 3.2);
+      const hh = half(1.0, 2.5);
+      if (free(x, z, hh.x, hh.z, true)) {
+        const flipped = rand() < 0.5;
+        const flip = (flipped ? Math.PI : 0) + (h.rotY ?? 0);
         const colors = [0x6d7480, 0x7a2a2a, 0x2a3a5a, 0x8a8576, 0x2d4a3a];
         props.push({
           kind: 'car',
@@ -338,12 +355,16 @@ export function decorateLevel(input: Level): Level {
             plate: `HC-${1000 + Math.floor(rand() * 8999)}`,
           },
         });
-        const s = flip ? -1 : 1;
+        // The car's long axis runs along the house's z; the cabin sits a little toward its back.
+        const cab = W(fx + 3.3, 3.2 - 0.25 * (flipped ? -1 : 1));
+        const body = half(0.92, 2.36);
+        const top = half(0.8, 1.15);
         colliders.push(
-          { center: { x, y: 0.62, z }, half: { x: 0.92, y: 0.42, z: 2.36 }, tag: 'car' },
-          { center: { x, y: 1.24, z: z - 0.25 * s }, half: { x: 0.8, y: 0.29, z: 1.15 }, tag: 'car' },
+          { center: { x, y: 0.62, z }, half: { x: body.x, y: 0.42, z: body.z }, tag: 'car' },
+          { center: { x: cab.x, y: 1.24, z: cab.z }, half: { x: top.x, y: 0.29, z: top.z }, tag: 'car' },
         );
-        const sol = { minX: x - 0.95, maxX: x + 0.95, minZ: z - 2.4, maxZ: z + 2.4 };
+        const sh = half(0.95, 2.4);
+        const sol = { minX: x - sh.x, maxX: x + sh.x, minZ: z - sh.z, maxZ: z + sh.z };
         solids.push(sol);
         allSolids.push(sol);
         cars++;
@@ -353,21 +374,21 @@ export function decorateLevel(input: Level): Level {
     if (rand() < 0.8)
       props.push({
         kind: 'decor',
-        pos: { x: fx + 0.5, y: 0, z: doorZ - 1.0 },
-        rotY: 0,
+        pos: { ...W(fx + 0.5, doorZ - 1.0), y: 0 },
+        rotY: h.rotY ?? 0,
         params: { type: 'planter' },
       });
     if (rand() < 0.5)
       props.push({
         kind: 'decor',
-        pos: { x: fx + 0.5, y: 0, z: doorZ + 1.0 },
-        rotY: 0,
+        pos: { ...W(fx + 0.5, doorZ + 1.0), y: 0 },
+        rotY: h.rotY ?? 0,
         params: { type: 'planter' },
       });
     if (rand() < 0.35)
       props.push({
         kind: 'decor',
-        pos: { x: fx + between(1.8, 2.6), y: 0, z: h.pos.z - hd / 2 + between(0.8, 1.6) },
+        pos: { ...W(fx + between(1.8, 2.6), -hd / 2 + between(0.8, 1.6)), y: 0 },
         rotY: between(0, Math.PI),
         params: { type: 'bike', color: [0xb02a2a, 0x2a6ab0, 0xd0a020][Math.floor(rand() * 3)] },
       });
