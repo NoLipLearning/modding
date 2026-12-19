@@ -308,6 +308,15 @@ function cut(world: World, lane: Lane): void {
   });
 }
 
+/** A passing remark at the scene: it has a keep-by time and is not radio colour. */
+const isRemark = (w: Waiting): boolean =>
+  w.lane === 'talk' && !w.aside && w.keepUntil < NEVER && w.beat === undefined;
+/** Whether dispatch is mid-line with more than a moment left. */
+const radioSpeaking = (world: World): boolean => {
+  const r = world.floor.now.radio;
+  return !!r && r.until - world.t > 0.3;
+};
+
 export type SayOpts = {
   /**
    * `listen`: wait for the current speaker even when asking a question.
@@ -360,6 +369,12 @@ export function say(world: World, line: Line, opts: SayOpts = {}): boolean {
   // their line left he lets them finish instead.
   const n = f.now[lane];
   const conv = e.type === 'ask' || (e.type === 'cmd' && e.group === 'talk');
+  // The player's line comes first: a passing remark still waiting for a gap gives way to it.
+  if (conv && lane === 'talk') {
+    const before = f.waiting.length;
+    f.waiting = f.waiting.filter((w) => !isRemark(w));
+    f.dropped += before - f.waiting.length;
+  }
   if (how === 'wait' && conv && n && n.until - world.t > INTERRUPT_GRACE && !n.who.startsWith('officer:')) {
     const before = f.waiting.length;
     f.waiting = f.waiting.filter((w) => w.lane !== lane);
@@ -386,6 +401,7 @@ export function say(world: World, line: Line, opts: SayOpts = {}): boolean {
   const aside = lane === 'radio' && !!opts.aside;
   const busy =
     world.t < readyAt ||
+    (how === 'remark' && lane === 'talk' && radioSpeaking(world)) ||
     f.waiting.some((w) => w.lane === lane && (aside || !w.aside)) ||
     (lane === 'radio' && (aside ? sceneBusy(world) : radioHeld(world, world.t)));
   if (!busy) {
@@ -470,6 +486,14 @@ export function updateFloor(world: World): void {
       const readyAt = next.beat === undefined ? f.freeAt[lane] : f.endedAt[lane] + next.beat;
       if (world.t < readyAt && (next.beat === undefined || world.t <= next.keepUntil)) break;
       if (lane === 'radio' && !next.aside && radioHeld(world, next.asked)) break;
+      // A passing remark never starts under dispatch: it waits, and is let go if the radio runs long.
+      if (isRemark(next) && world.t <= next.keepUntil && radioSpeaking(world)) {
+        const j = f.waiting.findIndex((w) => w.lane === lane && !isRemark(w));
+        if (j < 0) break;
+        const [w] = f.waiting.splice(j, 1);
+        start(world, w!.e, lane, w!.asked);
+        continue;
+      }
       const [w] = f.waiting.splice(i, 1);
       if (world.t > w!.keepUntil) f.dropped++;
       else start(world, w!.e, lane, w!.asked);

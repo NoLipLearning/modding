@@ -1,6 +1,6 @@
 import { callKey } from '@ci/shared';
 import type { World } from '../types';
-import { temperLine } from './temper';
+import { mildLine, temperLine } from './temper';
 
 export const LINES = {
   agit: [
@@ -116,5 +116,14 @@ export function freshLine(world: World, k: LineSet): string {
     if (e.type === 'speak' && e.who === 'driver' && all.includes(e.text)) recent.add(e.text);
   }
   const fresh = all.filter((l) => !recent.has(l));
-  return world.rng.pick(fresh.length ? fresh : all);
+  const picked = world.rng.pick(fresh.length ? fresh : all);
+  // The roadside set is an angry person's. Someone calm or nervous gets a line of their own
+  // (picked with their own dice, after the draw above, so the call plays out the same).
+  if (k === 'agit' && all === LINES.agit && world.driver) {
+    const mild = mildLine(world.driver, (l) =>
+      ev.slice(-400).some((e) => e.type === 'speak' && e.text === l),
+    );
+    if (mild) return mild;
+  }
+  return picked;
 }

@@ -167,6 +167,11 @@ export function personalSay(world: World, moment: PersonalityMoment, force = tru
 
 /** Lower-cases the first letter after a prefix ("Oh no. yeah, that's..."), unless it is an "I". */
 const lowerFirst = (s: string): string => (/^I\b/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
+/** An opener that ends its own sentence ("Uh-huh.") leaves the answer's capital letter alone. */
+const runsOn = (opener: string): boolean => /[,\u2014\u2026-]$|\.\.\.$/.test(opener.trim());
+/** The most words a flavoured answer runs to (about five seconds said aloud). */
+export const WHY_WORDS = 22;
+const wordsIn = (s: string): number => s.split(/\s+/).filter(Boolean).length;
 
 /** Wraps his "why I stopped you" answer in the personality's flavour. */
 export function flavourWhy(world: World, answer: string): string {
@@ -180,7 +185,12 @@ export function flavourWhy(world: World, answer: string): string {
     const l = poolOf(d, 'whySuffix');
     return l?.length && rng.next() < 0.45 ? rng.pick(l) : null;
   });
-  return [pre, pre ? lowerFirst(answer) : answer, suf].filter(Boolean).join(' ');
+  // Short enough to land before the officer's next line: the closer goes first, then the opener.
+  const body = pre && runsOn(pre) ? lowerFirst(answer) : answer;
+  const full = [pre, body, suf].filter(Boolean).join(' ');
+  if (wordsIn(full) <= WHY_WORDS) return full;
+  const noCloser = [pre, body].filter(Boolean).join(' ');
+  return wordsIn(noCloser) <= WHY_WORDS ? noCloser : answer;
 }
 
 /** The officer asks for the license: does he refuse this time? (Says so and returns true.) */
