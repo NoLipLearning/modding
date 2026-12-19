@@ -9,6 +9,7 @@ import type { OfficerWound } from './officerWounds';
 import type { Story } from './dialogue/story';
 import type { PersonalityState } from './driver/personality';
 import type { Windup } from './tells';
+import type { Fight } from './driver/fight';
 import type { TemperState } from './driver/temper';
 import type { Face } from './faces';
 import type { Brain } from './brain/traits';
@@ -310,6 +311,8 @@ export type Driver = {
   /** Plan 13 step 12 wildcard: running for a weapon on the ground, here. */
   dashTo?: Vec3;
   fist?: DriverFists;
+  /** Dec 19: how he builds up to a fight and struggles under force (see `driver/fight.ts`); plain data. */
+  fight?: Fight;
   /** An extra suspect only: their caption and review name, flee point and whether they carry a weapon. */
   extra?: { label: string; unarmed: boolean; fleeTo?: string; style?: 'rusher' | 'holdout' };
   /** A danger tell running (plan 16 N3): the act waits for it to end. See `tells.ts`. */

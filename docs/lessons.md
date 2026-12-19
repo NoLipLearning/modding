@@ -59,3 +59,7 @@ costs you time, in the form "do this, because that happened".
 - The online game deploys from the game branch by itself. A merge is a release to friends.
 - NPC life part 2: friends who walk together are formed when a chat ends (not by a separate roll), because a pairing check that
   runs before the chat check steals every chat. The part-1 chat tests switch pairing off (`pairCool = 1e9`) so they stay about lone walkers.
+- Suspect dynamics (Dec 19): angry suspects climb a ladder (square up, pace, step, circle, feint, then charge) and pepper spray, a
+  taser (one probe can miss, wires can be torn out) and a non-lethal shot all make him struggle first (`driver/fight.ts`). A test that
+  needs him on the ground NOW (tased, shot down, sprayed to his knees) must allow for that: use `taseHim` from `test/helpers.ts`, run
+  until `down`/`kneeling`, or clear `w.driver.fight`. A check on the "drops at once" kind is a bug in the check, not the sim.

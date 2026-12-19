@@ -17,6 +17,15 @@ import { aggression } from './driver/mood';
 import { shootMedic } from './ems';
 import { reeling } from './fists';
 import { SHOT_YELPS, SPRAY_LINES, yelp } from './driver/yelps';
+import {
+  armedQuits,
+  partialTase,
+  probeMisses,
+  shotStaggers,
+  sprayBlinds,
+  takeHurt,
+  type Hurt,
+} from './driver/fight';
 
 export const officerEye = (w: World): Vec3 => eyeOf(w.officer);
 export const officerForward = (w: World): Vec3 => {
@@ -139,12 +148,19 @@ export function damageDriver(
     if (d.gunOut || d.knifeOut) dropGun(world);
     return;
   }
-  if (d.state === 'armed' && (d.gunOut || d.knifeOut)) return;
+  if (d.state === 'armed' && (d.gunOut || d.knifeOut)) {
+    // Dec 19: a gunman who is hurt badly enough may drop it and quit (never on a shootout call).
+    armedQuits(world, zone, hit);
+    return;
+  }
   if (d.state === 'flee' && zone !== 'leg' && d.hp > 45) return;
   if (d.state === 'down') {
     jolt();
     return;
   }
+  // Dec 19: on his feet and not killed, he staggers and fights, runs or clutches before he goes down or quits.
+  if (shotStaggers(world, zone, hit)) return;
+  takeHurt(d);
   if (d.hp < 50) {
     d.phoneOut = false;
     const ragdoll = startRagdoll(world, 'shot', push(false));
@@ -164,6 +180,29 @@ export function damageDriver(
     world.events.push({ t: world.t, type: 'fall', pos: chestPos(world), ragdoll });
   } else {
     jolt();
+  }
+}
+
+/** The stagger after a shot is over (or he was shot again): the same fall the shot would have caused at once. */
+export function collapseDriver(world: World, h: Pick<Hurt, 'zone' | 'part' | 'dir' | 'weapon'>): void {
+  const d = world.driver;
+  const push = (fall: boolean) => shotPush(world, h.zone, h.part, h.dir, fall, h.weapon ?? 'pistol');
+  d.phoneOut = false;
+  if (d.hp < 50) {
+    const ragdoll = startRagdoll(world, 'shot', push(false));
+    setState(world, 'down');
+    world.events.push({
+      t: world.t,
+      type: 'down',
+      pos: chestPos(world),
+      dead: false,
+      ragdoll,
+      bleed: d.bleed,
+    });
+  } else if (d.state !== 'cuffed' && d.state !== 'prone') {
+    const ragdoll = startRagdoll(world, 'fall', push(true));
+    setState(world, 'prone');
+    world.events.push({ t: world.t, type: 'fall', pos: chestPos(world), ragdoll });
   }
 }
 
@@ -332,16 +371,19 @@ export function officerFire(world: World): void {
     if (hitCop) tasePartner(world, Number(hit.tag.slice(8)), world.officers.indexOf(o));
     const r = tz.range;
     const b = hit ? hit.p : { x: eye.x + fwd.x * r, y: eye.y + fwd.y * r, z: eye.z + fwd.z * r };
+    // Dec 19: now and then one probe misses (more often from far off): pain and a jolt, not a fall.
+    const partial = hitDriver ? asSuspect(world, si, () => probeMisses(world, hit?.dist ?? 0)) : false;
     world.events.push({
       t: world.t,
       type: 'taser',
       hit: hitDriver || hitCop,
       a: eye,
       b,
+      ...(partial ? { partial: true } : {}),
       ...(si ? { si } : {}),
     });
-    o.taserLink = hitDriver ? si : -1;
-    if (hitDriver) asSuspect(world, si, () => tase(world));
+    o.taserLink = hitDriver && !partial ? si : -1;
+    if (hitDriver) asSuspect(world, si, () => (partial ? partialTase(world) : tase(world)));
   } else if (o.weapon === 3) spray(world, eye, fwd);
   else if (o.weapon === 4) fireLongGun(world, eye, fwd);
 }
@@ -407,6 +449,11 @@ function spray(world: World, eye: Vec3, fwd: Vec3): void {
     if (!SPRAYABLE.includes(d.state)) return;
     dropGun(world);
     d.phoneOut = false;
+    // Dec 19: it blinds him (he flails, stumbles, fights through or quits) unless he was already giving up.
+    if (sprayBlinds(world)) {
+      driverSay(world, world.rng.pick(SPRAY_LINES), true);
+      return;
+    }
     d.stayKneel = true;
     d.compliance = 100;
     setState(world, 'kneeling');
@@ -437,7 +484,13 @@ export function taserLinkOf(world: World, o: Officer): number {
   if (o.taserLink < 0) return -1;
   const s = suspectAt(world, o.taserLink);
   const reach = world.equipment.taser.range + 0.5;
-  if (!s || !LINKED.includes(s.state) || Math.hypot(s.pos.x - o.pos.x, s.pos.z - o.pos.z) > reach) return -1;
+  if (
+    !s ||
+    s.fight?.probesOut ||
+    !LINKED.includes(s.state) ||
+    Math.hypot(s.pos.x - o.pos.x, s.pos.z - o.pos.z) > reach
+  )
+    return -1;
   return o.taserLink;
 }
 

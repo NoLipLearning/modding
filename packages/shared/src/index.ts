@@ -4,6 +4,7 @@ export * from './events';
 export * from './level';
 export * from './catalog';
 export * from './decor';
+export * from './openUp';
 export * from './interior';
 export * from './beatSheet';
 export * from './voice';

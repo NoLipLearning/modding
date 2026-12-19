@@ -28,13 +28,15 @@ describe('the Alibi Inn rooms', () => {
         expect(site.points![k], k).toBeDefined();
     });
 
-    test(`${id} is open inside, but the rooms either side stay solid`, () => {
+    // Every room in town can be entered now (Eric, Dec 19), so the rooms either side are open too,
+    // but a wall still stands between them: you can't walk straight through into the neighbours.
+    test(`${id} is open inside, and walls keep it apart from the rooms either side`, () => {
       const solidAt = (x: number, z: number) =>
         level.solids.some((s) => x > s.minX && x < s.maxX && z > s.minZ && z < s.maxZ);
       expect(solidAt(pt('victimStart').x, pt('victimStart').z)).toBe(false);
       expect(solidAt(73, z0 + 2)).toBe(false);
-      expect(solidAt(73, z0 - 2)).toBe(true);
-      expect(solidAt(73, z0 + 6)).toBe(true);
+      expect(walkable(level, { x: 73, z: z0 + 2 }, { x: 73, z: z0 - 2 })).toBe(false);
+      expect(walkable(level, { x: 73, z: z0 + 2 }, { x: 73, z: z0 + 6 })).toBe(false);
     });
 
     test(`${id}: walk from the car park into the room and the bathroom`, () => {

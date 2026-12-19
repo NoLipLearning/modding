@@ -17,14 +17,41 @@ import { fireTwist, updateJumpOut } from './twists';
 import { lineOfSight } from '../raycast';
 import { onGurney } from '../ems';
 import { emsCared } from '../emsPatient';
-import { afterTase, goForWeapon, rising, struggle, taseScreams, wantsWeapon } from './struggle';
+import {
+  afterTase,
+  GIVE_UP_LINES,
+  goForWeapon,
+  rising,
+  struggle,
+  taseScreams,
+  wantsWeapon,
+} from './struggle';
+
 import { temperPose } from './temper';
 import { seatLook, seatPose, updateSeated } from './personality';
 import { officerConversing } from '../dialogue/floor';
 import { lookedAt } from '../dialogue/delivery';
 import { tellNow, windingUp, windupOnce, windupReady, windupSeconds } from '../tells';
+import { collapseDriver } from '../combat';
+import {
+  blindQuits,
+  blindRun,
+  blindTick,
+  blindTripped,
+  fightOf,
+  fleeSpeed,
+  hurtTick,
+  knifeSpeed,
+  slyHolding,
+  slyWaits,
+  stride,
+  walkedThisTick,
+} from './fight';
 
 export type DriverHooks = { fire(world: World): void; stab(world: World): void };
+
+/** What a man says when pepper spray makes him quit (one of the lines it always had). */
+const SPRAY_GIVE_UP = '*coughing* Okay! Okay! Stop! I give up!';
 
 /** Knife reach, kept in step with combat's KNIFE.reach. */
 const STAB_REACH = 1.25;
@@ -94,6 +121,8 @@ function checkFlee(world: World, dist: number): void {
   const d = world.driver;
   if (d.intent !== 'flee' || d.fledOnce || d.t < 1) return;
   if (dist < 3.1 || (shootoutRunner(world) && d.t > 2.5)) {
+    // Dec 19: some runners comply first and bolt when the officer's attention drifts or the cuffs come out.
+    if (slyWaits(world)) return;
     // Plan 16 N3: he shows he is about to bolt (weight shifts, eyes dart) before he goes.
     if (!windupReady(world, d, 'bolt')) return;
     d.fledOnce = true;
@@ -262,6 +291,40 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       break;
     }
     case 'standing': {
+      // Dec 19: shot and reeling, or blinded by spray: he is busy with that, not the usual routine.
+      const walkF = (to: Vec3, speed: number): number => {
+        fightOf(world, d).walk = true;
+        return chase(world, to, speed);
+      };
+      const hurt = hurtTick(
+        world,
+        dist,
+        walkF,
+        () => suspectFists(world, dist, walkF, 'hurt'),
+        { collapse: (h) => collapseDriver(world, h) },
+        GIVE_UP_LINES[0]!,
+      );
+      if (hurt) {
+        target = hurt.pose;
+        yawT = hurt.yaw;
+        yawRate = 10;
+        poseRate = 12;
+        break;
+      }
+      const blind = blindTick(
+        world,
+        dist,
+        walkF,
+        () => suspectFists(world, dist, walkF, 'blind'),
+        SPRAY_GIVE_UP,
+      );
+      if (blind) {
+        target = blind.pose;
+        yawT = blind.yaw;
+        yawRate = 8;
+        poseRate = 12;
+        break;
+      }
       // A fight in progress (bar fight): he's busy with the other man until it's broken up.
       const fight = d.brawl ? brawl(world, dist) : null;
       if (fight) {
@@ -279,7 +342,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         break;
       }
       // Plan 13: a fighty, unarmed man who is wound up enough rushes in with the big hook.
-      const fists = suspectFists(world, dist, (speed) => chase(world, o.pos, speed));
+      const fists = suspectFists(world, dist, (to, speed) => chase(world, to, speed));
       if (fists) {
         target = fists.pose;
         yawT = fists.yaw;
@@ -299,6 +362,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         driverSay(world, freshLine(world, 'agit'));
       checkFlee(world, dist);
       if (windingUp(d, 'bolt')) target = POSES.agitated;
+      if (slyHolding(d)) target = POSES.handsUp;
       break;
     }
     case 'reaching':
@@ -355,7 +419,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         if (dist > STAB_REACH * 0.85 && o.alive && d.flinch <= 0) {
           // Plan 16 N3: shoulders drop and he fixes on the officer before he comes at him.
           if (!windupOnce(world, d, 'charge')) break;
-          yawT = chase(world, o.pos, d.legHits > 0 ? 1.4 : 2.7);
+          yawT = chase(world, o.pos, d.legHits > 0 ? 1.4 : knifeSpeed(d.t - 0.7, 2.7));
           d.runPhase += DT * 9;
         }
         d.fireCd -= DT;
@@ -428,8 +492,24 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       }
       const fleeTo = d.extra?.fleeTo ?? world.incident.roles.driver.fleeTo;
       const goal = d.dashTo ?? (fleeTo ? pointAt(world, fleeTo) : null);
+      // Dec 19: a runner blinded by spray is slow and veers, and may trip; a healthy one gets going over a second.
+      const blindRunner = blindRun(world);
+      if (blindRunner.quit) {
+        blindQuits(world, SPRAY_GIVE_UP);
+        break;
+      }
+      if (blindRunner.trip) {
+        blindTripped(world);
+        const ragdoll = startRagdoll(world, 'fall');
+        setState(world, 'prone');
+        world.events.push({ t: world.t, type: 'fall', pos: { ...d.pos }, ragdoll });
+        break;
+      }
       if (goal) {
-        yawT = chase(world, goal, d.legHits > 0 ? 2.4 : 4.4);
+        const aim = blindRunner.veer
+          ? { ...goal, x: goal.x + blindRunner.veer, z: goal.z - blindRunner.veer }
+          : goal;
+        yawT = chase(world, aim, (d.legHits > 0 ? 2.4 : fleeSpeed(world, 4.4)) * blindRunner.mul);
         d.runPhase += DT * 11;
         if (d.legHits >= 1 && world.rng.next() < DT * 1.5) {
           const ragdoll = startRagdoll(world, 'fall');
@@ -441,13 +521,13 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       const ax = d.pos.x - o.pos.x;
       const az = d.pos.z - o.pos.z;
       const al = Math.hypot(ax, az) || 1;
-      let dx = (ax / al) * 0.4;
+      let dx = (ax / al) * 0.4 + blindRunner.veer * 0.2;
       let dz = 1;
       const dl = Math.hypot(dx, dz);
       dx /= dl;
       dz /= dl;
       if (d.pos.z < 10.5 && d.pos.x < -3.4) dx = Math.max(dx, 0.3);
-      const speed = d.legHits > 0 ? 2.6 : 4.9;
+      const speed = (d.legHits > 0 ? 2.6 : fleeSpeed(world, 4.9)) * blindRunner.mul;
       d.pos = { x: clamp(d.pos.x + dx * speed * DT, -12, 7.5), y: 0, z: d.pos.z + dz * speed * DT };
       yawT = Math.atan2(dx, dz);
       d.runPhase += DT * 11;
@@ -544,6 +624,12 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     out[6]! -= s * 0.8;
     out[9]! += s * 0.8;
     out[0]! += Math.abs(s) * 0.04;
+  }
+  if (walkedThisTick(d) && d.state !== 'flee' && !charging) {
+    // Pacing, circling, stumbling: the legs step, faster the quicker he moves.
+    const mv = dist2d(d.pos, d.prevPos) / DT;
+    d.runPhase += DT * (3 + mv * 2.2);
+    stride(out, d.runPhase, clamp(mv / 3, 0.25, 1));
   }
   woundPose(d, out, world.t, d.state === 'flee' || charging ? d.runPhase : null);
   if (d.state === 'tased' && d.t < 1.2) for (let i = 2; i < 12; i++) out[i]! += world.rng.range(-0.08, 0.08);

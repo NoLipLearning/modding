@@ -345,6 +345,7 @@ export function buildWorldDetail(
       d: number;
       windows: [number, number, number, boolean][];
       inside?: boolean;
+      open?: boolean;
       look?: 'nice' | 'rough';
     };
     if (!prm.inside && p.rotY) {
@@ -359,6 +360,7 @@ export function buildWorldDetail(
         windows: prm.windows,
         seed: p.pos,
         look: prm.look,
+        open: prm.open,
       });
       const m = new THREE.Matrix4().makeRotationY(p.rotY).setPosition(p.pos.x, p.pos.y, p.pos.z);
       own.solid.moveInto(solid, m);
@@ -374,6 +376,7 @@ export function buildWorldDetail(
         d: prm.d,
         windows: prm.windows,
         look: prm.look,
+        open: prm.open,
       });
       yardDressing(p.pos.x, p.pos.z, prm.w, prm.d);
       continue;

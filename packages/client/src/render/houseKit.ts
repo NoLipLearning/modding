@@ -25,6 +25,11 @@ export type HouseSpec = {
   seed?: { x: number; z: number };
   /** `nice`: the matching HOA look (one beige, white trim). `rough`: faded paint, no shutters. */
   look?: 'nice' | 'rough';
+  /**
+   * A house you can walk into: its siding and footing are hollow shells with a hole for the front
+   * door (the inside walls and the hinged door come from the level, see `openUp`).
+   */
+  open?: boolean;
 };
 
 const hash = (a: number, b: number, c = 0) => {
@@ -89,8 +94,34 @@ export function addHouse(ctx: HouseCtx, s: HouseSpec): void {
   ) => B.add(m, quadGeo(a, b, c, d, out), 0, 0, 0, { frame: f0 });
 
   // --- Walls on a stone footing, corner boards -------------------------------------------------
-  mb(stone, s.w + 0.2, 0.42, s.d + 0.2, 0, 0.21, 0);
-  mb(siding, s.w, H, s.d, 0, H / 2, 0);
+  const doorZ = -1;
+  if (s.open) {
+    // Thin walls (inside them stand the level's own walls) with a doorway 1 m wide.
+    const t0 = 0.1;
+    const shell = (m: THREE.Material, out: number, y0: number, y1: number, th: number) => {
+      const ex = s.w / 2 + out;
+      const ez = s.d / 2 + out;
+      const h = y1 - y0;
+      const y = (y0 + y1) / 2;
+      mb(m, th, h, 2 * ez, -ex + th / 2, y, 0);
+      mb(m, 2 * ex - 2 * th, h, th, 0, y, -ez + th / 2);
+      mb(m, 2 * ex - 2 * th, h, th, 0, y, ez - th / 2);
+      // The front, either side of the door and over it.
+      const fx = ex - th / 2;
+      const d0 = doorZ - 0.5;
+      const d1 = doorZ + 0.5;
+      mb(m, th, h, d0 + ez, fx, y, (-ez + d0) / 2);
+      mb(m, th, h, ez - d1, fx, y, (d1 + ez) / 2);
+      if (y1 > 2.1) mb(m, th, y1 - Math.max(2.1, y0), d1 - d0, fx, (y1 + Math.max(2.1, y0)) / 2, doorZ);
+    };
+    shell(stone, 0.1, 0, 0.42, 0.22);
+    shell(siding, 0, 0.42, H, t0);
+    // The threshold: a low step in the doorway, flush with the floor inside.
+    mb(stone, 0.3, 0.03, 1.0, s.w / 2, 0.015, doorZ);
+  } else {
+    mb(stone, s.w + 0.2, 0.42, s.d + 0.2, 0, 0.21, 0);
+    mb(siding, s.w, H, s.d, 0, H / 2, 0);
+  }
   for (const sx of [-1, 1])
     for (const sz of [-1, 1]) mb(trim, 0.13, H, 0.13, sx * (hx - 0.02), H / 2, sz * (hz - 0.02));
 
@@ -232,7 +263,6 @@ export function addHouse(ctx: HouseCtx, s: HouseSpec): void {
   };
   const kindOf = (n: number): 'warm' | 'tv' | 'dark' => (n < 0.2 ? 'tv' : n < 0.45 ? 'warm' : 'dark');
   const front = wallFrame('front');
-  const doorZ = -1;
   const wins = s.windows.map(([wz, wy, c, flick]) => ({
     wz,
     wy,
@@ -274,11 +304,14 @@ export function addHouse(ctx: HouseCtx, s: HouseSpec): void {
   mb(trim, 0.09, 2.3, 0.1, 0.045, 1.15, doorZ - 0.58, front);
   mb(trim, 0.09, 2.3, 0.1, 0.045, 1.15, doorZ + 0.58, front);
   mb(trim, 0.09, 0.12, 1.3, 0.045, 2.34, doorZ, front);
-  mb(doorMat, 0.07, 2.1, 1.02, 0.03, 1.05, doorZ, front);
-  for (const py of [0.6, 1.5])
-    for (const pz of [-0.22, 0.22])
-      mb(doorDark, 0.03, py < 1 ? 0.55 : 0.7, 0.3, 0.07, py + 0.1, doorZ + pz, front);
-  mb(toon(0xd2a64a), 0.08, 0.07, 0.07, 0.09, 1.05, doorZ + 0.38, front);
+  // An open house's door is the level's hinged one (it swings); a shut house has it painted on.
+  if (!s.open) {
+    mb(doorMat, 0.07, 2.1, 1.02, 0.03, 1.05, doorZ, front);
+    for (const py of [0.6, 1.5])
+      for (const pz of [-0.22, 0.22])
+        mb(doorDark, 0.03, py < 1 ? 0.55 : 0.7, 0.3, 0.07, py + 0.1, doorZ + pz, front);
+    mb(toon(0xd2a64a), 0.08, 0.07, 0.07, 0.09, 1.05, doorZ + 0.38, front);
+  }
   mb(toon(0xd2a64a), 0.03, 0.1, 0.26, 0.05, 2.5, doorZ, front);
   // Porch light over the door: on, flickering, or dead; its glow spills on the wall and step.
   const state = hash(sx, sz, 77);

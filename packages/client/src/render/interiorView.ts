@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { toon, toonUnique } from './style';
 import { Batch, type Frame } from './batch';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rb } from './weaponModels';
 import { FURNITURE, levelGeometry, type Level, type Piece } from '@ci/shared';
 import { clutter, type InteriorView } from './interiorClutter';
@@ -264,6 +265,9 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
   const plaster = toonUnique({ map: tex.plaster, color: 0xd9d2c4, roughness: 0.95 });
   const byColor = new Map<string, THREE.MeshToonMaterial>();
   const furnishings = new Batch();
+  // Walls are merged by colour (a town of walk-in buildings is hundreds of wall blocks), with the
+  // plaster texture laid in metres so it repeats the same on a short wall as on a long one.
+  const wallBatch = new Batch();
   for (const p of geo.pieces) {
     if (p.kind === 'furniture') {
       furniture(p, furnishings);
@@ -281,13 +285,9 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
         });
       byColor.set(key, mat);
     }
-    mesh(
-      new THREE.BoxGeometry(p.half.x * 2, p.half.y * 2, p.half.z * 2),
-      mat,
-      V(p.center.x, p.center.y, p.center.z),
-      root,
-    );
+    wallBatch.mbox(mat, p.half.x * 2, p.half.y * 2, p.half.z * 2, p.center.x, p.center.y, p.center.z);
   }
+  wallBatch.flush(root, true);
   const glass = toonUnique({
     color: 0x0b1420,
     raw: true,
@@ -296,45 +296,57 @@ export function buildInterior(level: Level, root: THREE.Object3D, maxAniso: numb
     transparent: true,
     opacity: 0.35,
   });
-  for (const g of geo.glass)
-    mesh(
-      new THREE.BoxGeometry(g.half.x * 2, g.half.y * 2, g.half.z * 2),
-      glass,
-      V(g.center.x, g.center.y, g.center.z),
-      root,
-      false,
-    );
+  const panes = geo.glass.map((g) =>
+    new THREE.BoxGeometry(g.half.x * 2, g.half.y * 2, g.half.z * 2).translate(
+      g.center.x,
+      g.center.y,
+      g.center.z,
+    ),
+  );
+  if (panes.length) mesh(mergeGeometries(panes, false)!, glass, V(0, 0, 0), root, false);
+  for (const g of panes) g.dispose();
+  // Floors merged by kind and colour, textured in world metres; every ceiling is one mesh.
+  const floorGeo = (
+    a: { minX: number; maxX: number; minZ: number; maxZ: number },
+    y: number,
+    up: boolean,
+    rep: number,
+  ) => {
+    const g = new THREE.PlaneGeometry(a.maxX - a.minX, a.maxZ - a.minZ);
+    g.rotateX(up ? -Math.PI / 2 : Math.PI / 2);
+    g.translate((a.minX + a.maxX) / 2, y, (a.minZ + a.maxZ) / 2);
+    const pos = g.attributes.position!;
+    const uv = g.attributes.uv!;
+    for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / rep, -pos.getZ(i) / rep);
+    return g;
+  };
+  const floorPiles = new Map<string, { mat: THREE.Material; geos: THREE.BufferGeometry[] }>();
+  const ceilings: THREE.BufferGeometry[] = [];
   for (const f of inside.floors) {
-    const a = f.area;
-    const w = a.maxX - a.minX;
-    const d = a.maxZ - a.minZ;
-    const t = tex[f.kind].clone();
-    t.needsUpdate = true;
-    t.repeat.set(w / repeat[f.kind], d / repeat[f.kind]);
-    const mat = toonUnique({
-      map: t,
-      roughness: f.kind === 'tile' ? 0.35 : 0.85,
-      ...(f.color !== undefined ? { color: new THREE.Color(f.color) } : {}),
-    });
-    const floor = mesh(
-      new THREE.PlaneGeometry(w, d),
-      mat,
-      V((a.minX + a.maxX) / 2, 0.004, (a.minZ + a.maxZ) / 2),
-      root,
-      false,
-    );
-    floor.rotation.x = -Math.PI / 2;
-    floor.receiveShadow = true;
-    if (inside.ceiling) {
-      const ceil = mesh(
-        new THREE.PlaneGeometry(w, d),
-        std(0xe4e0d8, 0.95),
-        V((a.minX + a.maxX) / 2, inside.height, (a.minZ + a.maxZ) / 2),
-        root,
-        false,
-      );
-      ceil.rotation.x = Math.PI / 2;
+    const key = `${f.kind}:${f.color ?? ''}`;
+    let pile = floorPiles.get(key);
+    if (!pile) {
+      pile = {
+        mat: toonUnique({
+          map: tex[f.kind],
+          roughness: f.kind === 'tile' ? 0.35 : 0.85,
+          ...(f.color !== undefined ? { color: new THREE.Color(f.color) } : {}),
+        }),
+        geos: [],
+      };
+      floorPiles.set(key, pile);
     }
+    pile.geos.push(floorGeo(f.area, 0.004, true, repeat[f.kind]));
+    if (inside.ceiling) ceilings.push(floorGeo(f.area, inside.height, false, 1));
+  }
+  for (const { mat, geos } of floorPiles.values()) {
+    const floor = mesh(mergeGeometries(geos, false)!, mat, V(0, 0, 0), root, false);
+    floor.receiveShadow = true;
+    for (const g of geos) g.dispose();
+  }
+  if (ceilings.length) {
+    mesh(mergeGeometries(ceilings, false)!, std(0xe4e0d8, 0.95), V(0, 0, 0), root, false);
+    for (const g of ceilings) g.dispose();
   }
   furnishings.flush(root, true);
   dressOutside(inside, root);
