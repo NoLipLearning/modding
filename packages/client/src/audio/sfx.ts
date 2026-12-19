@@ -12,6 +12,9 @@ import { hasSample, initSamples, loopSample, playSample, whenSample } from './sa
  */
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
+/** The final mix (after compressor and trim) and the music: what a bug clip records. */
+let outTrim: GainNode | null = null;
+let tap: MediaStreamAudioDestinationNode | null = null;
 let sfxBus: GainNode | null = null;
 /** Voices that stay dry (the officer's own): same level as sfx, but no reverb. */
 let dryBus: GainNode | null = null;
@@ -183,6 +186,23 @@ function makeCurve(drive: number): Float32Array<ArrayBuffer> {
   return curve;
 }
 
+/**
+ * Everything the player hears (game mix and music) as a MediaStream, for the bug clip recorder.
+ * Null until the audio graph exists or where the browser can't make one.
+ */
+export function gameAudioStream(): MediaStream | null {
+  if (tap) return tap.stream;
+  if (!ctx || !outTrim || !musicBus || typeof ctx.createMediaStreamDestination !== 'function') return null;
+  try {
+    tap = ctx.createMediaStreamDestination();
+  } catch {
+    return null;
+  }
+  outTrim.connect(tap);
+  musicBus.connect(tap);
+  return tap.stream;
+}
+
 const readyHooks: (() => void)[] = [];
 /** Runs `cb` once the audio graph exists (right away if it already does). */
 export function whenAudioReady(cb: () => void): void {
@@ -209,6 +229,7 @@ export function initAudio(): void {
   const trim = ctx.createGain();
   trim.gain.value = OUTPUT_TRIM;
   master.connect(shaper).connect(comp).connect(trim).connect(ctx.destination);
+  outTrim = trim;
   duck = ctx.createGain();
   duck.connect(master);
 

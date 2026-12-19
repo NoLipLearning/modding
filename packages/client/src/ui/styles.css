@@ -2889,3 +2889,37 @@ section[data-screen='settings'][data-tab='quick'] .cols > div > :not([data-quick
   padding: 4px 8px;
   border-radius: 3px;
 }
+
+/* Bug reports: the always-there F8 reminder in a call, and the bug view's clip note. */
+#bugHint {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 5;
+  padding: 4px 9px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.4);
+  color: rgba(255, 236, 200, 0.85);
+  font:
+    600 12px/1.4 system-ui,
+    sans-serif;
+  pointer-events: none;
+}
+#bugHint kbd {
+  font-size: 11px;
+}
+.navBtn.bugNav .nt {
+  color: #ffcf6b;
+}
+.bugClip {
+  margin: 4px 0 10px;
+  padding: 8px 10px;
+  border-left: 3px solid #666;
+  background: rgba(255, 255, 255, 0.04);
+}
+.bugClip[data-has='yes'] {
+  border-left-color: #ff4a40;
+}
+.bugClip .note {
+  margin: 2px 0;
+}
