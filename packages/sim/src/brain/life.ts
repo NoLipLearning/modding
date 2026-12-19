@@ -2,6 +2,7 @@ import { levelGeometry, wrapAngle, type Aabb2, type Level } from '@ci/shared';
 import { createRng, type Rng } from '../rng';
 import { collide } from '../player';
 import { DT, type Walker, type World } from '../types';
+import { noticed } from './memory';
 import { hashId, trait } from './traits';
 
 /**
@@ -17,6 +18,20 @@ import { hashId, trait } from './traits';
  *   punching nearby keeps their distance (nervous) or stares (bold) for a while. Anyone who
  *   remembers nothing like that is not affected.
  *
+ * Part 2 (this file too):
+ * - GOSSIP: a first-hand witness passes a weaker memory (a "rumor") to walkers they chat with or pass
+ *   within 3 m. Rumor holders glance (bold) or keep a shorter distance (nervous). Only first-hand
+ *   witnesses pass it on, one hop, so it cannot snowball.
+ * - FRIENDS: some walkers on the same walk pair up for a while: one leads, the other follows at an
+ *   offset, stops when the leader stops (a shop door, a chat, a bench) and chats while waiting.
+ * - REPORTING: a nervous witness of a shooting sometimes pulls out a phone (the holdPhone pose) as if
+ *   calling it in. The only trace is a `witnessCall` sim event: no words, no voice, no new call.
+ * - GOOD MEMORIES: after the officer helps someone (first aid, Narcan, a medic's treatment) people
+ *   nearby remember it ("aid"). They face you for a moment as you pass, and rumors never make them
+ *   keep away from you.
+ * - MANNERS: walkers step aside for each other and for the officer instead of clipping, and walkers
+ *   close to a fistfight between others turn to look (or back off, if timid).
+ *
  * Where a level has no usable places (other maps, a walk with nothing near it) nothing here
  * happens and the old loop is all you get.
  *
@@ -29,9 +44,10 @@ export const NEEDS = ['errand', 'rest', 'social', 'hunger', 'home'] as const;
 export type Need = (typeof NEEDS)[number];
 
 /** What they are doing while stopped. The client only draws two of these (sit, phone). */
-export type Act = 'sit' | 'phone' | 'smoke' | 'browse' | 'wait' | 'chat' | 'stare';
+export type Act =
+  'sit' | 'phone' | 'smoke' | 'browse' | 'wait' | 'chat' | 'stare' | 'greet' | 'gawk' | 'report';
 
-export type LifePhase = 'walk' | 'spur' | 'idle' | 'back' | 'chat' | 'wary';
+export type LifePhase = 'walk' | 'spur' | 'idle' | 'back' | 'chat' | 'wary' | 'tag' | 'report';
 
 export type LifeState = {
   /** This walker's own dice (a `createRng` state). */
@@ -59,6 +75,23 @@ export type LifeState = {
   /** The last place they went (so they do not go straight back), and how many they have visited. */
   last?: number;
   visits: number;
+  /** Wary of something weaker than a first-hand scare (a rumor, a greeting, a fight): shorter distances. */
+  weak?: boolean;
+  /** What a wary walker is looking at instead of the officer (where a fight is). */
+  look?: { x: number; z: number };
+  /** A fistfight they just noticed, not yet looked at. */
+  gawk?: { x: number; z: number };
+  /** Seconds before they will pass on news again / before they will pair up again / phone again. */
+  gossipCool?: number;
+  pairCool?: number;
+  reportCool?: number;
+  /** The time of the shot memory they last decided about phoning over (one decision per shot). */
+  reported?: number;
+  /** Walking with a friend: `mate` is the follower the leader walks with, `follow` the leader a follower tags after. */
+  mate?: number;
+  follow?: number;
+  /** Seconds this pairing has left (on the follower). */
+  pairLeft?: number;
 };
 
 // --- tuning ---------------------------------------------------------------------------------
@@ -87,6 +120,24 @@ export const STARE_FROM = 10;
 /** How long a witness remembers (s). */
 export const WARY_FOR = 120;
 const WARY_KINDS: ReadonlySet<string> = new Set(['shot', 'taser', 'spray', 'punch']);
+/** Part 2: how long a rumor lasts (s), and how much shorter the distances it makes people keep. */
+export const RUMOR_FOR = 75;
+const RUMOR_SCALE = 0.6;
+/** News passes between walkers this close (m). */
+export const GOSSIP_RANGE = 3;
+/** How long people remember being helped (s), and how near you must be for them to face you (m). */
+export const AID_FOR = 240;
+export const GREET_FROM = 7;
+/** A nervous witness may phone for help up to this long after a shot (s), with this chance. */
+const REPORT_WINDOW = 60;
+const REPORT_P = 0.45;
+/** Walkers this close (m) to a fistfight between others turn to watch it. */
+export const FIGHT_LOOK = 14;
+/** Friends: how far apart before they split, and the pair's length (s). */
+const PAIR_SPLIT = 14;
+const PAIR_FOR: readonly [number, number] = [60, 150];
+/** Closer than this (m) and walkers give way to each other. */
+const ELBOW = 1.0;
 
 // --- places ---------------------------------------------------------------------------------
 
@@ -365,11 +416,38 @@ export function isWitness(world: World, w: Walker): boolean {
   );
 }
 
+/** Did they only hear about it (from a witness)? */
+export function hearsay(world: World, w: Walker): boolean {
+  const b = w.brain;
+  return (
+    !!b &&
+    b.memory.events.some((e) => e.kind === 'rumor' && e.who === 'officer' && world.t - e.t <= RUMOR_FOR)
+  );
+}
+
+/** Does this walker remember the officer helping someone lately? */
+export function wasHelped(world: World, w: Walker): boolean {
+  const b = w.brain;
+  return (
+    !!b && b.memory.events.some((e) => e.kind === 'aid' && e.who === 'officer' && world.t - e.t <= AID_FOR)
+  );
+}
+
 /** The pose name the picture uses for a walker who is stopped for their own reasons (undefined: none). */
 export function lifePose(w: Walker): 'sit' | 'holdPhone' | undefined {
   const l = w.life;
-  if (!l || l.phase !== 'idle' || w.down) return undefined;
+  if (!l || w.down) return undefined;
+  if (l.phase === 'report') return 'holdPhone';
+  if (l.phase !== 'idle') return undefined;
   return l.act === 'sit' ? 'sit' : l.act === 'phone' ? 'holdPhone' : undefined;
+}
+
+/** A fistfight between others broke out at `at`: walkers close by will turn to look (see `think`). */
+export function noticeFight(world: World, at: XZ): void {
+  for (const [wi, w] of world.walkers.entries()) {
+    if (w.down || w.react || Math.hypot(w.pos.x - at.x, w.pos.z - at.z) > FIGHT_LOOK) continue;
+    lifeOf(world, w, wi).gawk = { x: at.x, z: at.z };
+  }
 }
 
 /** A crowd reaction (shot, taser, fight) breaks up a chat. Called by the walker loop while they react. */
@@ -377,11 +455,35 @@ export function lifeDisturbed(w: Walker): void {
   const l = w.life;
   if (!l) return;
   if (l.phase === 'chat') endChat(l);
-  else if (l.phase === 'wary') {
+  else if (l.phase === 'wary') endWary(l);
+  else if (l.phase === 'report') {
+    l.phase = 'walk';
+    l.t = 0;
+    delete l.act;
+  } else if (l.phase === 'tag') {
+    // A scare splits up the pair; the leader notices on their own next tick.
+    leaveGroup(l);
     l.phase = 'walk';
     l.t = 0;
     delete l.act;
   }
+  delete l.gawk;
+}
+
+function endWary(l: LifeState): void {
+  l.phase = 'walk';
+  l.t = 0;
+  delete l.act;
+  delete l.look;
+  delete l.weak;
+}
+
+/** A follower stops following (the leader finds out by itself). */
+function leaveGroup(l: LifeState): void {
+  if (l.follow === undefined) return;
+  delete l.follow;
+  delete l.pairLeft;
+  l.pairCool = 60;
 }
 
 function endChat(l: LifeState): void {
@@ -426,6 +528,16 @@ function think(world: World, w: Walker, wi: number, l: LifeState): void {
   l.chatCool = Math.max(0, l.chatCool - dt);
   l.goalCool = Math.max(0, l.goalCool - dt);
   l.waryCool = Math.max(0, l.waryCool - dt);
+  for (const k of ['gossipCool', 'pairCool', 'reportCool'] as const) if (l[k]) l[k] = Math.max(0, l[k]! - dt);
+  if (l.gawk && w.react) delete l.gawk;
+  if (l.phase === 'tag' && l.pairLeft !== undefined && (l.pairLeft -= dt) <= 0) {
+    leaveGroup(l);
+    l.phase = 'walk';
+    l.t = 0;
+    delete l.act;
+  }
+  // Anyone who saw it first-hand tells whoever is close.
+  if (l.phase !== 'chat' && isWitness(world, w)) spreadNews(world, w, wi, l, rng);
 
   // Needs creep up. Chatty people want company sooner; nervous ones want to be home sooner.
   const chatty = w.brain ? trait(w.brain, 'chatty') : 0.5;
@@ -435,7 +547,7 @@ function think(world: World, w: Walker, wi: number, l: LifeState): void {
     l.needs[n] = Math.min(1, l.needs[n] + RISE[n] * mul * dt);
   }
 
-  if (l.phase === 'walk') {
+  if (l.phase === 'walk' || l.phase === 'tag') {
     if (l.goal) {
       l.goal.left -= dt;
       if (l.goal.left <= 0) {
@@ -445,12 +557,19 @@ function think(world: World, w: Walker, wi: number, l: LifeState): void {
         l.goalCool = 10;
       }
     }
-    if (!w.react && !w.waitT && witnessCheck(world, w, l, rng)) {
+    if (
+      !w.react &&
+      !w.waitT &&
+      (reportCheck(world, w, wi, l, rng) || gawkCheck(w, l, rng) || witnessCheck(world, w, l, rng))
+    ) {
+      leaveGroup(l);
       l.rng = rng.state();
       return;
     }
-    if (!l.goal && l.goalCool <= 0) pickGoal(world, w, wi, l, rng);
-    if (l.chatCool <= 0 && !w.waitT && !w.react) maybeChat(world, w, wi, l, rng);
+    if (l.phase === 'walk') {
+      if (!l.goal && l.goalCool <= 0) pickGoal(world, w, wi, l, rng);
+      if (l.chatCool <= 0 && !w.waitT && !w.react) maybeChat(world, w, wi, l, rng);
+    }
   }
   l.rng = rng.state();
 }
@@ -506,6 +625,8 @@ function maybeChat(world: World, w: Walker, wi: number, l: LifeState, rng: Rng):
     if (oi === wi || o.down || o.react || o.waitT) continue;
     const ol = o.life;
     if (!ol || ol.phase !== 'walk' || ol.chatCool > 0) continue;
+    // Friends who are out together chat with each other, not with strangers.
+    if (l.mate !== undefined || ol.mate !== undefined) continue;
     if (Math.hypot(o.pos.x - w.pos.x, o.pos.z - w.pos.z) > CHAT_RANGE) continue;
     const ca = w.brain ? trait(w.brain, 'chatty') : 0.5;
     const cb = o.brain ? trait(o.brain, 'chatty') : 0.5;
@@ -526,25 +647,168 @@ function maybeChat(world: World, w: Walker, wi: number, l: LifeState, rng: Rng):
       xl.chatWith = other;
       xl.needs.social *= 0.2;
     }
+    // A long chat is the surest way for news to travel.
+    if (isWitness(world, w)) tellRumor(world, o);
+    if (isWitness(world, o)) tellRumor(world, w);
     return;
   }
 }
 
-/** Remembers an officer's violence: keep your distance, or stare. Returns true if they stop to do so. */
+/** Gives `to` a rumor of what the officer did (unless they saw it, or already heard). */
+function tellRumor(world: World, to: Walker): void {
+  if (!to.brain || to.down || isWitness(world, to) || hearsay(world, to)) return;
+  noticed(to.brain, 'rumor', world.t, 'officer');
+}
+
+/** A first-hand witness tells walkers within a few metres, now and then. */
+function spreadNews(world: World, w: Walker, wi: number, l: LifeState, rng: Rng): void {
+  if (l.gossipCool) return;
+  let told = false;
+  for (const [oi, o] of world.walkers.entries()) {
+    if (oi === wi || o.down || !o.brain) continue;
+    if (Math.abs(o.pos.x - w.pos.x) > GOSSIP_RANGE || Math.abs(o.pos.z - w.pos.z) > GOSSIP_RANGE) continue;
+    if (Math.hypot(o.pos.x - w.pos.x, o.pos.z - w.pos.z) > GOSSIP_RANGE) continue;
+    if (isWitness(world, o) || hearsay(world, o)) continue;
+    if (rng.next() < 0.65) {
+      tellRumor(world, o);
+      told = true;
+    }
+  }
+  l.gossipCool = told ? 8 : 1;
+}
+
+/** A nervous witness of a shooting sometimes pulls out a phone and "calls it in". Returns true if they start. */
+function reportCheck(world: World, w: Walker, wi: number, l: LifeState, rng: Rng): boolean {
+  const b = w.brain;
+  if (!b || l.reportCool || trait(b, 'bold') >= 0.5) return false;
+  let shot: number | undefined;
+  for (const e of b.memory.events)
+    if (e.kind === 'shot' && world.t - e.t <= REPORT_WINDOW && e.t !== l.reported) shot = e.t;
+  if (shot === undefined) return false;
+  l.reported = shot; // one decision per shot, yes or no
+  if (rng.next() >= REPORT_P) return false;
+  l.phase = 'report';
+  l.act = 'report';
+  l.t = 6 + rng.next() * 5;
+  l.reportCool = 120;
+  world.events.push({ t: world.t, type: 'witnessCall', walker: wi, at: { ...w.pos } });
+  return true;
+}
+
+/** A walker who noticed a fistfight nearby turns to watch (timid ones back away from it). */
+function gawkCheck(w: Walker, l: LifeState, rng: Rng): boolean {
+  const g = l.gawk;
+  if (!g) return false;
+  delete l.gawk;
+  l.phase = 'wary';
+  l.act = 'gawk';
+  l.look = g;
+  l.weak = true;
+  l.nervous = (w.brain ? trait(w.brain, 'bold') : 0.5) < 0.35;
+  l.t = 3 + rng.next() * 3;
+  l.waryCool = Math.max(l.waryCool, l.t + 3);
+  return true;
+}
+
+/**
+ * Remembers an officer's violence: keep your distance, or stare. A rumor does the same, weaker; unless
+ * they remember the officer helping someone, then it does nothing. Someone who was helped faces you
+ * for a moment as you pass. Returns true if they stop to do so.
+ */
 function witnessCheck(world: World, w: Walker, l: LifeState, rng: Rng): boolean {
-  if (l.waryCool > 0 || !isWitness(world, w)) return false;
+  if (l.waryCool > 0) return false;
   const o = nearestOfficer(world, w.pos);
   if (!o) return false;
-  const bold = w.brain ? trait(w.brain, 'bold') : 0.5;
-  const nervous = bold < 0.5;
-  const from = nervous ? KEEP_AWAY : STARE_FROM;
-  if (o.d > from) return false;
-  l.phase = 'wary';
-  l.act = 'stare';
-  l.nervous = nervous;
-  l.t = nervous ? 8 + rng.next() * 5 : 4 + rng.next() * 4;
-  l.waryCool = l.t + 25;
-  return true;
+  const first = isWitness(world, w);
+  const helped = wasHelped(world, w);
+  const rumor = !first && !helped && hearsay(world, w);
+  if (first || rumor) {
+    const bold = w.brain ? trait(w.brain, 'bold') : 0.5;
+    const nervous = bold < 0.5;
+    const from = (nervous ? KEEP_AWAY : STARE_FROM) * (first ? 1 : RUMOR_SCALE);
+    if (o.d > from) return false;
+    l.phase = 'wary';
+    l.act = 'stare';
+    l.nervous = nervous;
+    if (!first) l.weak = true;
+    // A rumor earns a glance or a few steps back, not a long look.
+    l.t = first ? (nervous ? 8 + rng.next() * 5 : 4 + rng.next() * 4) : 2 + rng.next() * (nervous ? 3 : 2);
+    l.waryCool = l.t + 25;
+    return true;
+  }
+  if (helped && o.d <= GREET_FROM) {
+    l.phase = 'wary';
+    l.act = 'greet';
+    l.nervous = false;
+    l.weak = true;
+    l.t = 1.5 + rng.next() * 1.5;
+    l.waryCool = l.t + 45;
+    return true;
+  }
+  return false;
+}
+
+/**
+ * When a chat ends, two who got on well may set off together (if they are on the same walk and free):
+ * the lower number leads, the other follows. `oi` is who they were talking to.
+ */
+function maybeFriends(world: World, w: Walker, wi: number, l: LifeState, oi: number): void {
+  const o = world.walkers[oi];
+  const ol = o?.life;
+  if (!o || !ol || o.walk !== w.walk || o.down || o.react || o.waitT || w.waitT) return;
+  if (l.pairCool || ol.pairCool || l.goal || ol.goal || l.mate !== undefined || ol.mate !== undefined) return;
+  if (l.follow !== undefined || ol.follow !== undefined) return;
+  const rng = createRng(l.rng);
+  const ca = w.brain ? trait(w.brain, 'chatty') : 0.5;
+  const cb = o.brain ? trait(o.brain, 'chatty') : 0.5;
+  const yes = rng.next() < 0.25 + 0.4 * ((ca + cb) / 2);
+  const left = PAIR_FOR[0] + rng.next() * (PAIR_FOR[1] - PAIR_FOR[0]);
+  l.rng = rng.state();
+  if (!yes) return;
+  const leadIdx = Math.min(wi, oi);
+  const lead = leadIdx === wi ? l : ol;
+  const tag = leadIdx === wi ? ol : l;
+  lead.mate = Math.max(wi, oi);
+  lead.phase = 'walk';
+  tag.phase = 'tag';
+  tag.follow = leadIdx;
+  tag.pairLeft = left;
+  tag.t = 0;
+  ol.chatCool = Math.max(ol.chatCool, 40);
+  delete lead.act;
+  delete tag.act;
+  delete lead.chatWith;
+  delete tag.chatWith;
+}
+
+/** Walkers give way: a step to their own side when someone is right in front of them. Staggered, every third tick. */
+function sidestep(world: World, w: Walker, wi: number, skip?: number): void {
+  if ((world.tick + wi) % 3 !== 0 || world.walkers.length > 80) return;
+  const fx = Math.sin(w.yaw);
+  const fz = Math.cos(w.yaw);
+  // The side each walker steps toward is its own (right-hand) side, so two walkers meeting head on part.
+  const rx = fz;
+  const rz = -fx;
+  let push = 0;
+  const consider = (x: number, z: number, away: number): void => {
+    const dx = x - w.pos.x;
+    const dz = z - w.pos.z;
+    if (Math.abs(dx) > ELBOW + 0.4 || Math.abs(dz) > ELBOW + 0.4) return;
+    const d = Math.hypot(dx, dz);
+    if (d >= ELBOW + 0.2) return;
+    if (dx * fx + dz * fz < -0.2) return; // behind them
+    const side = dx * rx + dz * rz;
+    push += (side > 0.02 ? -1 : 1) * away * (1 - (d / (ELBOW + 0.2)) * 0.5);
+  };
+  for (const [oi, o] of world.walkers.entries()) {
+    if (oi !== wi && oi !== skip && !o.down) consider(o.pos.x, o.pos.z, 0.1);
+  }
+  for (const o of world.officers) if (o.alive && !o.away) consider(o.pos.x, o.pos.z, 0.14);
+  if (!push) return;
+  const k = Math.max(-0.16, Math.min(0.16, push));
+  w.pos.x += rx * k;
+  w.pos.z += rz * k;
+  collide(w.pos, 0.3, levelGeometry(world.level).solids, world.level.bounds);
 }
 
 // --- one tick -------------------------------------------------------------------------------
@@ -568,34 +832,52 @@ export function lifeStep(world: World, w: Walker, wi: number): boolean {
       l.t -= DT;
       faceToward(w, other.pos.x, other.pos.z, 8);
       if (l.t <= 0) {
+        const oi = l.chatWith!;
         endChat(l);
-        return false;
+        maybeFriends(world, w, wi, l, oi);
+        return (l.phase as LifePhase) === 'tag';
       }
       return true;
     }
     case 'wary': {
       const o = nearestOfficer(world, w.pos);
+      const tgt: XZ | undefined = l.look ?? o?.pos;
       l.t -= DT;
-      if (!o || l.t <= 0 || o.d > STARE_FROM * 1.6) {
-        l.phase = 'walk';
-        l.t = 0;
-        delete l.act;
+      // Staring at the officer ends when they are far off; looking at a fight ends with the timer.
+      if (!tgt || l.t <= 0 || (!l.look && o && o.d > STARE_FROM * 1.6)) {
+        endWary(l);
         return false;
       }
-      faceToward(w, o.pos.x, o.pos.z, 7);
+      faceToward(w, tgt.x, tgt.z, 7);
       // A nervous witness who has you close gives ground, a few steps and no more.
-      if (l.nervous && o.d < KEEP_AWAY * 0.7) {
-        const dx = w.pos.x - o.pos.x;
-        const dz = w.pos.z - o.pos.z;
-        const d = Math.hypot(dx, dz) || 1;
-        w.pos.x += (dx / d) * 1.4 * DT;
-        w.pos.z += (dz / d) * 1.4 * DT;
+      const d = Math.hypot(tgt.x - w.pos.x, tgt.z - w.pos.z);
+      if (l.nervous && d < KEEP_AWAY * 0.7 * (l.weak ? RUMOR_SCALE : 1)) {
+        const dx = w.pos.x - tgt.x;
+        const dz = w.pos.z - tgt.z;
+        const len = Math.hypot(dx, dz) || 1;
+        w.pos.x += (dx / len) * 1.4 * DT;
+        w.pos.z += (dz / len) * 1.4 * DT;
         const { solids } = levelGeometry(world.level);
         collide(w.pos, 0.3, solids, world.level.bounds);
         w.phase += DT * 5;
       }
       return true;
     }
+    case 'report': {
+      l.t -= DT;
+      if (l.t <= 0) {
+        l.phase = 'walk';
+        l.t = 0;
+        delete l.act;
+        return false;
+      }
+      // Phone to the ear, an eye on the officer if they are near.
+      const o = nearestOfficer(world, w.pos);
+      if (o && o.d < 25) faceToward(w, o.pos.x, o.pos.z, 3);
+      return true;
+    }
+    case 'tag':
+      return tagStep(world, w, wi, l);
     case 'spur': {
       const p = placesOf(world.level).all[l.goal?.dest ?? -1];
       if (!p) return abandon(l);
@@ -641,8 +923,15 @@ export function lifeStep(world: World, w: Walker, wi: number): boolean {
       return true;
     }
     default: {
+      if (l.mate !== undefined) {
+        const f = world.walkers[l.mate];
+        if (!f || f.down || f.life?.follow !== wi || f.life.phase !== 'tag') delete l.mate;
+      }
       const g = l.goal;
-      if (!g || w.waitT) return false;
+      if (!g || w.waitT) {
+        if (!w.waitT) sidestep(world, w, wi, l.mate);
+        return false;
+      }
       const places = placesOf(world.level);
       const c = (places.byWalk.get(w.walk) ?? []).find((x) => x.place === g.dest);
       if (!c) {
@@ -654,9 +943,58 @@ export function lifeStep(world: World, w: Walker, wi: number): boolean {
         l.phase = 'spur';
         return true;
       }
+      sidestep(world, w, wi, l.mate);
       return false;
     }
   }
+}
+
+/** A follower: keep beside and a little behind the leader, wait when they stop, chat while waiting. */
+function tagStep(world: World, w: Walker, wi: number, l: LifeState): boolean {
+  const lead = l.follow === undefined ? undefined : world.walkers[l.follow];
+  if (
+    !lead ||
+    lead.down ||
+    lead.react ||
+    lead.walk !== w.walk ||
+    lead.life?.mate !== wi ||
+    Math.hypot(lead.pos.x - w.pos.x, lead.pos.z - w.pos.z) > PAIR_SPLIT
+  ) {
+    leaveGroup(l);
+    l.phase = 'walk';
+    l.t = 0;
+    delete l.act;
+    return false;
+  }
+  const fx = Math.sin(lead.yaw);
+  const fz = Math.cos(lead.yaw);
+  const tx = lead.pos.x + fz * 0.9 - fx * 0.7;
+  const tz = lead.pos.z - fx * 0.9 - fz * 0.7;
+  const d = Math.hypot(tx - w.pos.x, tz - w.pos.z);
+  const lp = lead.life?.phase;
+  const leadMoving = lp === 'walk' && !lead.waitT;
+  if (d > 0.3) {
+    l.t = 0;
+    delete l.act;
+    stepTo(world, w, tx, tz, Math.min(lead.speed * 2.1, lead.speed * (0.9 + d * 0.5)) || 1.2);
+    sidestep(world, w, wi, l.follow);
+    return true;
+  }
+  if (leadMoving) {
+    // Matching strides: same heading, same pace.
+    w.yaw = wrapAngle(w.yaw + wrapAngle(lead.yaw - w.yaw) * Math.min(1, 6 * DT));
+    w.pos.x += (tx - w.pos.x) * Math.min(1, 4 * DT);
+    w.pos.z += (tz - w.pos.z) * Math.min(1, 4 * DT);
+    w.phase += DT * 7;
+    l.t = 0;
+    delete l.act;
+    return true;
+  }
+  // The leader has stopped: so do they, facing them, and after a moment they talk.
+  l.t += DT;
+  faceToward(w, lead.pos.x, lead.pos.z, 6);
+  if (l.t > 1.5) l.act = 'chat';
+  return true;
 }
 
 function abandon(l: LifeState): boolean {

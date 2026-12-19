@@ -13,6 +13,7 @@ import { hash32 } from './sculpt/sdf';
 import { HEAD_EYE_Y } from './sculpt/anatomy';
 import { CHUNK } from './sculpt/body';
 import { goreStyle, holeStyle, proTune } from './goreStyle';
+import { createBloodSplats } from './bloodSplats';
 
 export type Gore = {
   reset(): void;
@@ -158,7 +159,6 @@ export function createGore(
     polygonOffset: true,
     polygonOffsetFactor: -2,
   });
-  const circle = new THREE.CircleGeometry(1, 20);
   /** Splashes: blobs with a lumpy rim (perfect circles read as red dots, not blood). */
   const blobs = [0, 1, 2, 3].map((v) => {
     const g = new THREE.CircleGeometry(1, 22);
@@ -194,14 +194,18 @@ export function createGore(
     polygonOffset: true,
     polygonOffsetFactor: -2,
   });
-  const splats: THREE.Mesh[] = [];
-  let splatHead = 0;
   const pools: Pool[] = [];
   const trail = createBloodTrail(scene, blobs[0]!, blood, amount);
   /** Where the bodies were wounded (the exit side), to start a pool under the lowest one. */
   let woundSpots = new WeakMap<HumanView, WoundSpot[]>();
   const wounds: THREE.Mesh[] = [];
   const wires: { l: THREE.Line; life: number }[] = [];
+  /** A taser wire is made for each shot: free its line and colour on the graphics card when it goes. */
+  const dropWire = (l: THREE.Line) => {
+    scene.remove(l);
+    l.geometry.dispose();
+    (l.material as THREE.Material).dispose();
+  };
 
   const aid = createAidScene(scene);
   /** The last place each body was hit (the way in), for the dressing to go on. */
@@ -214,33 +218,17 @@ export function createGore(
   let carves = 0;
   const carved = new Set<HumanView>();
 
-  const MAXSPLATS = fancy ? 420 : 240;
+  const splats = createBloodSplats(scene, {
+    max: fancy ? 420 : 240,
+    blobs,
+    streak,
+    blood,
+    ...(comic ? { comic: { ink: inkMat, shine: shineMat, disc } } : {}),
+  });
   /** `turn` and `stretch` make a streak that points the way the blood was flying. */
   const splat = (x: number, z: number, s: number, turn?: number, stretch = 1) => {
     if (amount() === 0) return;
-    let m = splats.length < MAXSPLATS ? undefined : splats[splatHead++ % splats.length];
-    if (!m) {
-      m = new THREE.Mesh(circle, blood);
-      m.rotation.x = -Math.PI / 2;
-      m.receiveShadow = true;
-      if (comic) {
-        const ink = new THREE.Mesh(circle, inkMat);
-        ink.scale.setScalar(1.22);
-        ink.position.z = -0.002;
-        const shine = new THREE.Mesh(disc, shineMat);
-        shine.scale.set(0.16, 0.1, 1);
-        shine.position.set(-0.2, 0.25, 0.002);
-        m.add(ink, shine);
-      }
-      scene.add(m);
-      splats.push(m);
-    }
-    m.visible = true;
-    m.geometry = turn === undefined ? blobs[Math.floor(Math.random() * blobs.length)]! : streak;
-    if (comic) (m.children[0] as THREE.Mesh).geometry = m.geometry;
-    m.position.set(x, 0.008 + Math.random() * 0.003, z);
-    m.rotation.z = turn ?? Math.random() * Math.PI * 2;
-    m.scale.set(s * (turn === undefined ? 1 + Math.random() * 0.6 : stretch), s, 1);
+    splats.add(x, z, s, turn, stretch);
   };
   /** A short puff where the round lands: red mist (wet) or a spiky burst (comic). */
   const puffTex = fancy
@@ -444,7 +432,7 @@ export function createGore(
         pos[i * 3 + 1] = -200;
       }
       geo.attributes.position!.needsUpdate = true;
-      splats.forEach((s) => (s.visible = false));
+      splats.reset();
       wallMarks.forEach((s) => (s.visible = false));
       puffs.forEach((f) => (f.s.visible = false));
       spurts.length = 0;
@@ -459,7 +447,7 @@ export function createGore(
       proHits.clear();
       wounds.forEach((w) => w.removeFromParent());
       wounds.length = 0;
-      wires.forEach((w) => scene.remove(w.l));
+      wires.forEach((w) => dropWire(w.l));
       wires.length = 0;
       pending = new WeakMap();
       nextPool = 0;
@@ -812,14 +800,14 @@ export function createGore(
       for (let i = wires.length - 1; i >= 0; i--) {
         wires[i]!.life -= dt;
         if (wires[i]!.life <= 0) {
-          scene.remove(wires[i]!.l);
+          dropWire(wires[i]!.l);
           wires.splice(i, 1);
         }
       }
     },
     count() {
       return (
-        splats.filter((s) => s.visible).length +
+        splats.count() +
         wallMarks.filter((s) => s.visible).length +
         pools.length +
         trail.count() +

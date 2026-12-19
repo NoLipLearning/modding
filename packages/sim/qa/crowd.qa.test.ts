@@ -72,6 +72,9 @@ function stage(seed: number, distances: number[]): { s: Shift; people: Walker[] 
   });
   w.walkers = people;
   w.cars = w.cars.filter((c) => !c.ai);
+  // The shot goes the other way: this is about hearing it, not being hit by it.
+  const away = people[0]!.pos;
+  o.yaw = Math.atan2(away.x - o.pos.x, away.z - o.pos.z);
   return { s, people };
 }
 
