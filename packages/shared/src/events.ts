@@ -372,7 +372,12 @@ export type SimEvent =
   | E<'tell', { who: 'driver' | 'civilian'; kind: DangerKind; dur: number; civ?: string }>
   | E<'hordeShot', { id: string; hit: boolean }>
   /** The K9 unit on a traffic stop (sim/k9.ts): arrived, then its sniff alerted on the car or came up clear. */
-  | E<'k9', { result: 'arrived' | 'alert' | 'clear' }>;
+  | E<'k9', { result: 'arrived' | 'alert' | 'clear' }>
+  /**
+   * NPC life part 2: a nervous witness of a shooting pulled out a phone, as if calling it in. Only a
+   * note in the log (no dialogue, no voice, no new call): `walker` is their index, `at` where they stand.
+   */
+  | E<'witnessCall', { walker: number; at: Vec3 }>;
 
 export type SimEventType = SimEvent['type'];
 
@@ -493,6 +498,7 @@ export const SIM_EVENT_TYPES = [
   'hordeCleared',
   'hordeWindup',
   'hordeShot',
+  'witnessCall',
   'tell',
 ] as const satisfies readonly SimEventType[];
 /** Fails to compile if an event type is missing from SIM_EVENT_TYPES. */
