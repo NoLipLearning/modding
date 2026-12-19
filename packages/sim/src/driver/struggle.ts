@@ -6,6 +6,7 @@ import { DT, type World } from '../types';
 import { say } from '../dialogue/floor';
 import { chase, driverSay, setState } from './actions';
 import { windupReady } from '../tells';
+import { adrenaline, pullProbes } from './fight';
 
 /**
  * After a taser cycle ends, a suspect who doesn't want to go to jail fights to get back up: he
@@ -97,7 +98,9 @@ export function pinned(world: World): boolean {
 export function struggle(world: World): void {
   const d = world.driver;
   const pin = pinned(world);
-  d.rise = clamp(d.rise + (pin ? -PIN_LOSS * DT : DT / RISE_S[d.intent]), 0, 1);
+  // Dec 19: a man this wound up shrugs it off faster, and may tear the wires out as he gets going.
+  d.rise = clamp(d.rise + (pin ? -PIN_LOSS * DT : DT / (RISE_S[d.intent] * (adrenaline(d) ? 0.8 : 1))), 0, 1);
+  pullProbes(world);
   if (Math.floor(d.t / SHOUT_S) !== Math.floor((d.t - DT) / SHOUT_S))
     driverSay(world, world.rng.pick(pin ? PINNED_LINES : STRUGGLE_LINES), true);
   const rd = d.ragdoll;

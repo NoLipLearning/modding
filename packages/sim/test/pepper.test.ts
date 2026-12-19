@@ -16,17 +16,19 @@ const burst = (w: World) =>
   run(w, 0.5, { weapon: 3, fire: true, aim: true, yaw: w.officer.yaw, pitch: w.officer.pitch });
 
 describe('pepper spray', () => {
-  test('a burst settles a standing suspect: he kneels, coughing, and complies', () => {
-    const w = makeWorld({ driverMode: 'fight' });
+  test('a burst blinds a standing suspect: he stumbles, coughing, and then complies', () => {
+    const w = makeWorld({ driverMode: 'comply' });
     w.driver.exitAt = 0;
     expect(runUntil(w, (x) => x.driver.state === 'standing', 5)).toBe(true);
     close(w);
     burst(w);
     const e = w.events.find((x) => x.type === 'spray');
     expect(e && e.type === 'spray' && e.hit).toBe(true);
-    expect(w.driver.state).toBe('kneeling');
-    expect(w.driver.compliance).toBe(100);
+    // Dec 19: he is blind for a moment (no instant kneel), then he gives up on his own.
+    expect(w.driver.fight?.blind).toBeDefined();
     expect(w.officer.pepper).toBe(w.equipment.pepper.charges - 1);
+    expect(runUntil(w, (x) => x.driver.state === 'kneeling', 6)).toBe(true);
+    expect(w.driver.compliance).toBe(100);
   });
 
   test('it takes the gun out of an armed suspect', () => {
@@ -34,7 +36,7 @@ describe('pepper spray', () => {
     close(w, 2.2);
     burst(w);
     expect(w.driver.gunOut).toBe(false);
-    expect(w.driver.state).toBe('kneeling');
+    expect(w.driver.fight?.blind).toBeDefined();
     expect(w.events.some((x) => x.type === 'drop')).toBe(true);
   });
 

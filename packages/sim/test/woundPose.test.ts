@@ -23,6 +23,8 @@ function poses(hit: (w: ReturnType<typeof standing>) => void) {
   // Stay on their feet: this is about the standing pose, not the fall.
   for (const w of [clean, hurt]) {
     w.driver.ragdoll = null;
+    // The wound's own stagger (Dec 19: a shot man reels before he drops) is not what this is about.
+    delete w.driver.fight;
     w.driver.state = 'standing';
     w.driver.flinch = 0;
     run(w, 1.5);
@@ -54,6 +56,7 @@ describe('wounds change how people stand and move', () => {
     const w = standing();
     damageDriver(w, 'head', { part: 0, dir });
     w.driver.ragdoll = null;
+    delete w.driver.fight;
     w.driver.state = 'standing';
     run(w, 0.8);
     expect(w.driver.pose[K.shLx]!).toBeLessThan(-1.5);

@@ -1,13 +1,14 @@
 import { carried, carryHit, PROP_KINDS } from './horde';
 import { castFor } from './cast';
-import { dist2d } from '@ci/shared';
+import { dist2d, type Vec3 } from '@ci/shared';
 import { civActive, civSay } from './civilians/ai';
 import { noteForce } from './combat';
 import { driverSay, setState } from './driver/actions';
 import { bump } from './driver/mood';
 import { officerFalls } from './officerDown';
 import { startRagdoll } from './ragdoll/control';
-import { tellNow, windupOnce, windupSeconds } from './tells';
+import { tellNow, windupSeconds } from './tells';
+import { blindness, fightOf, ladder, ladderOver, swingThrown } from './driver/fight';
 import { lineOfSight } from './raycast';
 import { POSES } from './skeleton';
 import { allSuspects, asSuspect } from './suspects';
@@ -72,7 +73,7 @@ export const COMPLIANT = ['hands_up', 'kneeling', 'prone', 'cuffed'] as const;
 /** Takedowns work this much better on a man who is off balance (capped at 0.95). */
 export const STAGGER_TAKEDOWN = 1.6;
 
-const SWING_LINES = [
+export const SWING_LINES = [
   'Come here!',
   'You want some?!',
   "I'll knock you out!",
@@ -123,7 +124,10 @@ const canBeHit = (d: Driver) =>
 
 /** Is he running at the officer (knife charge or a fist rush)? */
 const charging = (d: Driver) =>
-  (d.state === 'armed' && d.knifeOut) || (d.fist !== undefined && d.fist.windAt >= 0) || d.state === 'flee';
+  (d.state === 'armed' && d.knifeOut) ||
+  (d.fist !== undefined && d.fist.windAt >= 0) ||
+  d.fight?.stage === 'rush' ||
+  d.state === 'flee';
 
 /** One tick of the officer's hands: shove on its key, a punch on fire with nothing drawn. */
 export function updateOfficerFists(world: World, input: PlayerInput): void {
@@ -421,7 +425,9 @@ export function wantsFistFight(world: World, dist: number): boolean {
 export function suspectFists(
   world: World,
   dist: number,
-  chase: (speed: number) => number,
+  chaseTo: (to: Vec3, speed: number) => number,
+  /** `blind` or `hurt`: he fights on regardless of mood, the caller moves him, and his swings are poor. */
+  force?: 'blind' | 'hurt',
 ): { pose: number[]; yaw: number } | null {
   const d = world.driver;
   const o = world.officer;
@@ -446,12 +452,22 @@ export function suspectFists(
     };
   }
   if (f.stagger > 0) return { pose: POSES.shoved, yaw: face };
-  if (!wantsFistFight(world, dist)) return null;
-  if (dist > HOOK.reach * 0.9) {
-    // Plan 16 N3: he squares up and fixes on the officer for a beat before he charges.
-    if (!windupOnce(world, d, 'charge')) return { pose: POSES.agitated, yaw: face };
-    d.runPhase += DT * 9;
-    return { pose: POSES.run, yaw: chase(3.2) };
+  if (force) {
+    // Blind or reeling: the caller walks him in; he swings once he is there.
+    if (dist > HOOK.reach * 0.9) return null;
+  } else {
+    if (!wantsFistFight(world, dist)) {
+      ladderOver(d);
+      return null;
+    }
+    // Plan 16 N3 + Dec 19: the build-up. He squares up, paces, steps in and out, circles, feints, and
+    // only charges (shoulders drop first, then a speed that builds) once he has talked himself up.
+    const walk = (to: Vec3, speed: number): number => {
+      fightOf(world, d).walk = true;
+      return chaseTo(to, speed);
+    };
+    const step = ladder(world, dist, face, walk, HOOK.reach);
+    if (!step.swing) return { pose: step.pose, yaw: step.yaw };
   }
   if (f.cd > 0 || d.flinch > 0) return { pose: POSES.agitated, yaw: face };
   // The tell: arm cocked back, a shout.
@@ -476,8 +492,9 @@ function throwHook(world: World, f: DriverFists, face: number): { pose: number[]
     !o.away &&
     dist2d(o.pos, d.pos) <= HOOK.reach &&
     moved <= HOOK.dodge &&
-    world.rng.next() < HOOK.hit;
+    world.rng.next() < HOOK.hit * (1 - 0.65 * blindness(d, world.t)) * (d.fight?.hurt ? 0.6 : 1);
   f.missed = !hit;
+  swingThrown(d);
   f.follow = hit ? HOOK.follow : HOOK.missFollow;
   const [c0, c1] = HOOK.cd;
   f.cd = world.rng.range(c0, c1) + f.follow;
