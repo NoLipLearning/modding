@@ -661,6 +661,10 @@ export const TutorialStepSchema = z.object({
 });
 export type TutorialStep = z.infer<typeof TutorialStepSchema>;
 
+/** Shootout personalities: the default hides and peeks; a rusher charges; a holdout never gives ground. */
+export const SHOOTER_STYLES = ['rusher', 'holdout'] as const;
+const ShooterStyleS = z.enum(SHOOTER_STYLES);
+
 export const IncidentSchema = z.object({
   id: z.string(),
   /** Set by the call generator: the call this one was built from (see generator.ts). */
@@ -740,6 +744,8 @@ export const IncidentSchema = z.object({
       slumped: z.boolean().optional(),
       /** On foot: already fighting this civilian when the call starts, until the officer breaks it up. */
       brawlWith: z.string().optional(),
+      /** How he fights a shootout (see `driver/shootout.ts`): `rusher` charges, `holdout` never leaves cover. */
+      style: ShooterStyleS.optional(),
       /** How he reads when the call starts (a story call sets it; otherwise it is rolled). */
       temper: TemperS.optional(),
       /** What the call says about how he looks (the dispatcher's "grey hoodie"); the rest is rolled fresh each run. */
@@ -764,6 +770,8 @@ export const IncidentSchema = z.object({
             .optional(),
           asHappened: Intent.optional(),
           unarmed: z.boolean().optional(),
+          /** How he fights a shootout: `rusher` charges in the open, `holdout` digs in and never advances. */
+          style: ShooterStyleS.optional(),
           temper: TemperS.optional(),
           /** Level point he runs for when fleeing (default the main suspect's). */
           fleeTo: z.string().optional(),

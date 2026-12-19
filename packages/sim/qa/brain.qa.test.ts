@@ -137,11 +137,12 @@ describe('NPC brain (plan 16, N1)', () => {
     // the calls dispatch offered, a hash of every car's position each second, and the rng state.
     // (The car hashes were re-recorded for plan 16 N7: cars now swerve and yield; and again for NPC life: walkers now stop at
     // benches and shop doors, and cars brake for them. Calls and rng are unchanged both times.)
+    // (Call ids re-recorded Dec 19 when the cartel call joined the pool: same seeds, cars and rng.)
     const GOLD: { calls: string[]; carsHash: number; rng: number }[] = [
       {
         calls: [
-          'donut-heist|327514339|handedOff',
-          'motel-noise|312604012|handedOff',
+          'room-four|327514339|handedOff',
+          'drunk-disorderly|312604012|handedOff',
           'welfare-check|1589330206|handedOff',
         ],
         carsHash: 2666086316,
@@ -149,8 +150,8 @@ describe('NPC brain (plan 16, N1)', () => {
       },
       {
         calls: [
-          'case-the-will|528101305|handedOff',
-          'stuck-at-crossing|1645681693|handedOff',
+          'case-influencer-hostage|528101305|handedOff',
+          'unit-13|1645681693|handedOff',
           'ride-along|1448819478|handedOff',
         ],
         carsHash: 2063137687,
@@ -158,7 +159,7 @@ describe('NPC brain (plan 16, N1)', () => {
       },
       {
         calls: [
-          'case-the-will|750861087|handedOff',
+          'case-influencer-hostage|750861087|handedOff',
           'domestic-3b|464025670|handedOff',
           'slumped-driver|493406326|handedOff',
         ],
@@ -167,9 +168,9 @@ describe('NPC brain (plan 16, N1)', () => {
       },
       {
         calls: [
-          'case-chiefs-parking-spot|468976386|handedOff',
+          'case-the-will|468976386|handedOff',
           'traffic-stop|84389518|handedOff',
-          'barricaded-man|761358385|handedOff',
+          'alley-prowler|761358385|handedOff',
         ],
         carsHash: 41695200,
         rng: 3151602054,
@@ -177,8 +178,8 @@ describe('NPC brain (plan 16, N1)', () => {
       {
         calls: [
           'traffic-stop|1415301091|handedOff',
-          'case-chiefs-parking-spot|1620049277|handedOff',
-          'ride-along|135235241|handedOff',
+          'case-influencer-hostage|1620049277|handedOff',
+          'case-hoa-standoff|135235241|handedOff',
         ],
         carsHash: 3089651158,
         rng: 688200572,

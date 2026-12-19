@@ -382,6 +382,30 @@ const SCENES: Scene[] = [
       { label: 'right', at: 'officer', dist: 0, angle: Math.PI / 2, times: [1.5] },
     ],
   },
+  {
+    name: 'cartel',
+    title: 'Ridgeview Commerce Park: the cartel yard at the top of Main St, shootout under way',
+    setup: async (page) => {
+      await page.evaluate(() => {
+        const ci = window.__ci as unknown as Ci;
+        ci.start({ seed: 3, mission: 'cartel-shootout', driverMode: 'asHappened' });
+        ci.world().officer.hp = 100000;
+        ci.advance(3);
+      });
+    },
+    shots: [
+      { label: 'from the gate', at: { x: 34, y: 1.6, z: 98 }, dist: 26, angle: Math.PI / 2, light: true },
+      { label: 'the warehouse', at: { x: 50.8, y: 3.5, z: 98.5 }, dist: 15, angle: Math.PI / 2, light: true },
+      {
+        label: 'the back fence',
+        at: { x: 30, y: 1.2, z: 92 },
+        dist: 9,
+        angle: Math.PI,
+        light: true,
+        times: [1],
+      },
+    ],
+  },
 ];
 
 /** Puts the officer's eye `dist` metres from the target at `angle`, looking at it, and runs `t` seconds on. */
