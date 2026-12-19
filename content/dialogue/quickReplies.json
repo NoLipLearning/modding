@@ -1,75 +1,75 @@
 {
   "The envelope": {
     "open": "Sorry. I can't find the envelope.",
-    "detail": "Dad labeled it \"for the police.\"",
+    "detail": "Dad wrote \"for the police.\" And \"DON'T RUN.\"",
     "help": "Which paper first? One at a time.",
-    "heard": "Dad'll ask if I said good evening."
+    "heard": "\"Ten and two, or you're a hashtag.\""
   },
   "The recording": {
     "open": "Is that red light blinking?",
-    "detail": "Did I just tell your camera \"love you\"?",
+    "detail": "I told your camera \"love you.\" You have a gun.",
     "help": "Can I start over? Good evening.",
-    "heard": "You can laugh. It'd help."
+    "heard": "That's the clip they'll play."
   },
   "The photograph": {
     "open": "I was photographed with your chief.",
     "detail": "Dog park opening. I held the ribbon.",
     "help": "Ask him about the dog park.",
-    "heard": "Maybe he'll remember the giant check."
+    "heard": "He always remembers the checks."
   },
   "The number": {
     "open": "I've got the chief's number.",
-    "detail": "He left a voicemail in March.",
+    "detail": "He butt-dialed me in March. Eleven minutes.",
     "help": "Tell him the fence is fixed.",
-    "heard": "Guess you've got his number too."
+    "heard": "Everybody has it. It's on the lawsuit."
   },
   "The tabs": {
     "open": "Hang on. There's a tab for this.",
-    "detail": "\"Remain calm.\" My wife's handwriting.",
+    "detail": "\"Remain calm.\" Then: \"he will not.\"",
     "help": "Let me read her page first.",
-    "heard": "She underlined \"listen\" twice."
+    "heard": "She banned \"admiralty law.\" Three times."
   },
   "The receipt": {
     "open": "I'd like a receipt for this conversation.",
     "detail": "Something dated. Proof we were here.",
     "help": "Could you say the time out loud?",
-    "heard": "Your camera's got a clock. That'll do."
+    "heard": "Camera has a clock. Unless it \"malfunctions.\""
   },
   "The passenger": {
     "open": "I keep seeing somebody riding shotgun.",
-    "detail": "My coat. I put a hat on it.",
+    "detail": "My coat. In a hat. Carpool lane.",
     "help": "Could you check the passenger seat?",
-    "heard": "He hasn't said much."
+    "heard": "He hasn't blinked. Neither have I."
   },
   "The cricket": {
     "open": "Hear that chirp?",
-    "detail": "Cricket behind the dash. Since Tuesday.",
+    "detail": "Cricket in the dash. Or a smoke detector.",
     "help": "Stay there. He's scared of you.",
-    "heard": "Finally. Somebody believes me."
+    "heard": "A cop believes me. That's new."
   },
   "The viewers": {
     "open": "Move left? You're covering the comments.",
     "detail": "Four. Two of them are Mom.",
     "help": "Tell Mom I'm okay? Right there.",
-    "heard": "Oh, no. She typed my full name."
+    "heard": "Full name. Great. Now the swatters have it."
   },
   "The apology": {
     "open": "Sorry about the thumbnail.",
-    "detail": "A helicopter. Big red arrow pointing at you.",
+    "detail": "A helicopter. An arrow. \"COP LOSES IT.\"",
     "help": "Look a little disappointed? Perfect.",
-    "heard": "I'm taking the arrow off."
+    "heard": "You not shooting me hurts the algorithm."
   },
   "The clock": {
     "open": "My clock's five minutes fast.",
     "detail": "To leave early. Now I subtract five.",
     "help": "What time is it, really?",
-    "heard": "My wife calls it a \"system.\""
+    "heard": "Her lawyer calls it exhibit C."
   },
   "The missed call": {
     "open": "Third missed call already.",
     "detail": "My sister. It's my nephew's birthday.",
     "help": "Can I call back when we're done?",
-    "heard": "He's six. He's waiting on me."
+    "heard": "The lights are for Uncle Getting Arrested."
   },
   "The short version": {
     "open": "How short is the short version?",
@@ -81,31 +81,31 @@
     "open": "I wrote it down. Several pages.",
     "detail": "A map. That square's a roundabout.",
     "help": "Hold that corner? It folds up.",
-    "heard": "My kid drew the little cars."
+    "heard": "My kid drew your car on fire."
   },
   "The group chat": {
     "open": "We're in the family group chat.",
-    "detail": "My aunt. She circled for better lighting.",
+    "detail": "My aunt. She circled for the angle.",
     "help": "How long have we been here?",
-    "heard": "Dad's typing. We've got time."
+    "heard": "Dad's typing. Book me before he sends."
   },
   "The difference": {
     "open": "I know I sound like I don't care.",
     "detail": "Telling Mom. She'll go real quiet.",
     "help": "What happens next?",
-    "heard": "I'm okay now. Mostly."
+    "heard": "Tell anyone I cried, you hit me."
   },
   "The voice": {
     "open": "Sorry. I'm still doing the voice.",
     "detail": "My understudy's impression of me.",
     "help": "Can I try that again?",
-    "heard": "Nice pause there. Very effective."
+    "heard": "Menacing pause. We need villains."
   },
   "The light": {
     "open": "That light takes me back.",
     "detail": "Opening night. I forgot my own name.",
     "help": "Give me a second to think?",
-    "heard": "Standing ovation. Mostly relatives."
+    "heard": "Standing ovation. They were leaving."
   },
   "The empty chair": {
     "open": "Nobody mentions that empty chair.",
@@ -123,13 +123,13 @@
     "open": "I painted that parking sign.",
     "detail": "Twice. He wanted his name bigger.",
     "help": "Could somebody move that sign?",
-    "heard": "Should've put my name on it."
+    "heard": "Nobody reads the signs. Or the Constitution."
   },
   "The coffee": {
     "open": "I couldn't explain the coffee on that form.",
     "detail": "You finished your coffee while I stood there.",
     "help": "Could you note that I came in?",
-    "heard": "I'll put that in the binder too."
+    "heard": "Complaint 403: suspicious politeness."
   },
   "Room two": {
     "open": "Nobody asks why I picked room two.",
@@ -177,7 +177,7 @@
     "open": "I keep the first receipt separate.",
     "detail": "My wife circled that penny.",
     "help": "Could the manager check one page?",
-    "heard": "I know what my time costs too."
+    "heard": "It's the principle. And forty thousand pennies."
   },
   "The folder": {
     "open": "Tyler brought that folder again?",
