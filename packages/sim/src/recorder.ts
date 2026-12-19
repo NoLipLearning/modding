@@ -111,7 +111,23 @@ export const FRAME_BUDGET = {
   coarseGap: 1,
   /** Seconds either side of a key moment kept at `midGap`. */
   keyPad: 2,
+  /**
+   * The horde never plays an incident video (a results line, then the title screen), so it keeps only
+   * this many seconds: enough to draw the view and catch a co-op partner up. Its recording used to
+   * grow about 4 MB a minute for ten minutes, and the browser got slower and slower cleaning up after
+   * it (Eric, Dec 19: "horde becomes increasingly laggy each wave").
+   */
+  hordeKeep: 15,
 } as const;
+
+/** Horde: drops every frame older than `FRAME_BUDGET.hordeKeep` seconds. */
+export function trimHordeFrames(world: World): void {
+  const fr = world.frames;
+  const from = world.t - FRAME_BUDGET.hordeKeep;
+  let i = 0;
+  while (i < fr.length - 2 && fr[i]!.t < from) i++;
+  if (i > 0) fr.splice(0, i);
+}
 
 /** Moments the incident video and the best-moment replay cut to. */
 const KEY_EVENTS = new Set([
@@ -169,7 +185,9 @@ export function thinFrames(world: World): void {
 }
 
 export function recordFrame(world: World): void {
-  if (world.tick > 0 && world.tick % FRAME_BUDGET.every === 0) thinFrames(world);
+  if (world.tick > 0 && world.tick % FRAME_BUDGET.every === 0)
+    if (world.horde) trimHordeFrames(world);
+    else thinFrames(world);
   const o = world.officers[0] ?? world.officer;
   world.frames.push({
     t: world.t,

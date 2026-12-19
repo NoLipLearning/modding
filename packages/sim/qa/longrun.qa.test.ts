@@ -2,18 +2,20 @@ import { expect, test } from 'vitest';
 import { buildCatalog } from '@ci/shared';
 import { createWorld, emptyInput, step, type World } from '../src/index';
 import { hordeCivilians } from '../src/horde';
-import { FRAME_BUDGET } from '../src/recorder';
+import { FRAME_BUDGET, thinFrames } from '../src/recorder';
+import type { Frame } from '../src/types';
 import { contentFolder } from '../test/content';
 
 /**
  * Long sessions: a 6-minute horde round, the longest thing in the game, must not get slower minute
- * by minute (it did: every trigger rescanned every event, every tick) and its recording must stay
- * within budget (it kept all 30 frames a second, about 9 MB a minute) while keeping the moments
+ * by minute (it did: every trigger rescanned every event, every tick) and its recording must not
+ * grow (the horde shows no video, so it keeps only the last few seconds; it used to grow about 4 MB
+ * a minute and the browser got laggier every wave, Dec 19). A call's recording keeps the moments
  * around shots at 10 frames a second for the video.
  */
 const catalog = buildCatalog(contentFolder('levels'), contentFolder('incidents'));
 
-test('a 6-minute horde round: no slowdown, recording within budget, shots kept for the video', () => {
+test('a 6-minute horde round: no slowdown, its recording stays a few seconds long', () => {
   const base = catalog.incidents.find((i) => i.id === 'bar-fight')!;
   const incident = { ...base, civilians: hordeCivilians(base.civilians![0]!) };
   const w: World = createWorld(catalog.levels[incident.level]!, incident, {
@@ -43,17 +45,27 @@ test('a 6-minute horde round: no slowdown, recording within budget, shots kept f
   const early = perMinute[1]! + perMinute[2]!;
   const late = perMinute[4]! + perMinute[5]!;
   expect(late / early, `ms per minute: ${perMinute.map((x) => x | 0).join(', ')}`).toBeLessThan(1.6);
-  // Every frame of 6 minutes would be 10,800.
-  expect(w.frames.length).toBeLessThan(6000);
-  // The last minute is whole; frames run in time order.
+  // The horde keeps only its last few seconds (every frame of 6 minutes would be 10,800).
+  const keep = FRAME_BUDGET.hordeKeep + FRAME_BUDGET.every / 30;
+  expect(w.frames.length).toBeLessThanOrEqual(30 * keep + 2);
+  expect(w.t - w.frames[0]!.t).toBeLessThanOrEqual(keep + 0.1);
+  // The newest seconds are whole and in time order (the view draws from the last two).
   const fr = w.frames;
+  for (let i = 1; i < fr.length; i++) expect(fr[i]!.t - fr[i - 1]!.t).toBeCloseTo(1 / 30, 3);
+});
+
+test("a call's recording thins old stretches but keeps 10 frames a second around every shot", () => {
+  // A 6-minute call, frames only (thinning reads nothing else): a shot every 20 s.
+  const frames = Array.from({ length: 30 * 360 }, (_, i) => ({ t: i / 30 }) as Frame);
+  const events = Array.from({ length: 18 }, (_, i) => ({ t: 5 + i * 20, type: 'shot' }));
+  const w = { t: 360, frames, events } as unknown as World;
+  thinFrames(w);
+  const fr = w.frames;
+  expect(fr.length).toBeLessThan(6000);
   for (let i = 1; i < fr.length; i++) expect(fr[i]!.t).toBeGreaterThan(fr[i - 1]!.t);
   const recent = fr.filter((f) => f.t >= w.t - FRAME_BUDGET.fullFor + 1);
   expect(recent.length).toBeGreaterThan(30 * (FRAME_BUDGET.fullFor - 2));
-  // Around every shot, no gap longer than a tenth of a second (a hair over, for rounding).
-  const shots = w.events.filter((e) => e.type === 'shot').map((e) => e.t);
-  expect(shots.length).toBeGreaterThan(10);
-  for (const t of shots) {
+  for (const { t } of events) {
     const near = fr.filter((f) => Math.abs(f.t - t) <= 1);
     for (let i = 1; i < near.length; i++) expect(near[i]!.t - near[i - 1]!.t).toBeLessThan(0.11);
   }
