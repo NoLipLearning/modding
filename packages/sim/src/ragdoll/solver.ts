@@ -201,8 +201,103 @@ function legHinges(rd: Ragdoll, driven: boolean, w: (i: number) => number): void
       ],
       w,
     );
+    // Knee twist (Dec 19): a bent knee points forward, give or take what a hip can turn
+    // (KNEE_TWIST each way), never straight out to the side or in towards the other leg.
+    // e is the sideways direction across the hip-foot line; |offset along e| <= tan * offset along c.
+    const ux = dx / dl,
+      uy = dy / dl,
+      uz = dz / dl;
+    const ex = uy * sz - uz * sy,
+      ey = uz * sx - ux * sz,
+      ez = ux * sy - uy * sx;
+    const k2x = g(knee, 0) - g(hip, 0),
+      k2y = g(knee, 1) - g(hip, 1),
+      k2z = g(knee, 2) - g(hip, 2);
+    const oe = k2x * ex + k2y * ey + k2z * ez;
+    const oc = k2x * sx + k2y * sy + k2z * sz;
+    const sg = oe >= 0 ? 1 : -1;
+    const gx = KNEE_TWIST_TAN * sx - sg * ex,
+      gy = KNEE_TWIST_TAN * sy - sg * ey,
+      gz = KNEE_TWIST_TAN * sz - sg * ez;
+    solvePlane(
+      pos,
+      KNEE_TWIST_TAN * oc - sg * oe,
+      [
+        [knee, gx, gy, gz],
+        [hip, -gx * (1 - t), -gy * (1 - t), -gz * (1 - t)],
+        [foot, -gx * t, -gy * t, -gz * t],
+      ],
+      w,
+    );
   }
+  // The legs are solid to each other: a thigh or a shin never passes through the other leg's.
+  for (const [a0, a1, b0, b1] of LEG_SEGMENTS) segmentsApart(pos, a0, a1, b0, b1, LEG_GAP, w);
 }
+
+/** How close (m) the middle lines of the two legs may come: about two thick legs side by side, squeezed. */
+const LEG_GAP = 0.13 * BODY_SCALE;
+const LEG_SEGMENTS = [
+  [P.hipL, P.kneeL, P.hipR, P.kneeR],
+  [P.kneeL, P.footL, P.kneeR, P.footR],
+  [P.hipL, P.kneeL, P.kneeR, P.footR],
+  [P.kneeL, P.footL, P.hipR, P.kneeR],
+] as const;
+
+/** Pushes two bones (a0-a1, b0-b1) apart where they come closer than `gap`, spread over their ends. */
+function segmentsApart(
+  pos: Float64Array,
+  a0: number,
+  a1: number,
+  b0: number,
+  b1: number,
+  gap: number,
+  w: (i: number) => number,
+): void {
+  const g = (i: number, k: number) => pos[i * 3 + k]!;
+  const d1 = [g(a1, 0) - g(a0, 0), g(a1, 1) - g(a0, 1), g(a1, 2) - g(a0, 2)];
+  const d2 = [g(b1, 0) - g(b0, 0), g(b1, 1) - g(b0, 1), g(b1, 2) - g(b0, 2)];
+  const r = [g(a0, 0) - g(b0, 0), g(a0, 1) - g(b0, 1), g(a0, 2) - g(b0, 2)];
+  const dot = (u: number[], v: number[]) => u[0]! * v[0]! + u[1]! * v[1]! + u[2]! * v[2]!;
+  const aa = dot(d1, d1),
+    ee = dot(d2, d2),
+    f = dot(d2, r);
+  if (aa < 1e-9 || ee < 1e-9) return;
+  const c = dot(d1, r),
+    b = dot(d1, d2);
+  const den = aa * ee - b * b;
+  // Closest points on the two segments (clamped), the usual way.
+  let s = den > 1e-9 ? Math.min(1, Math.max(0, (b * f - c * ee) / den)) : 0;
+  let t = (b * s + f) / ee;
+  if (t < 0) {
+    t = 0;
+    s = Math.min(1, Math.max(0, -c / aa));
+  } else if (t > 1) {
+    t = 1;
+    s = Math.min(1, Math.max(0, (b - c) / aa));
+  }
+  const nx = r[0]! + d1[0]! * s - d2[0]! * t,
+    ny = r[1]! + d1[1]! * s - d2[1]! * t,
+    nz = r[2]! + d1[2]! * s - d2[2]! * t;
+  const dist = Math.hypot(nx, ny, nz);
+  if (dist >= gap || dist < 1e-6) return;
+  const ux = nx / dist,
+    uy = ny / dist,
+    uz = nz / dist;
+  solvePlane(
+    pos,
+    dist - gap,
+    [
+      [a0, ux * (1 - s), uy * (1 - s), uz * (1 - s)],
+      [a1, ux * s, uy * s, uz * s],
+      [b0, -ux * (1 - t), -uy * (1 - t), -uz * (1 - t)],
+      [b1, -ux * t, -uy * t, -uz * t],
+    ],
+    w,
+  );
+}
+
+/** How far (as a tangent) a bent knee may point to the side of straight ahead: about 40 degrees. */
+const KNEE_TWIST_TAN = Math.tan((40 * Math.PI) / 180);
 
 /** Wrists chained together, about this far apart (m), and at most this far from the hips. */
 const CUFF_GAP = 0.08 * BODY_SCALE;
