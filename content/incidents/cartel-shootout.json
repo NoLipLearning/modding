@@ -2,7 +2,7 @@
   "id": "cartel-shootout",
   "longGun": "warranted",
   "base": "gas-station-armed",
-  "mission": 216,
+  "mission": 230,
   "title": "Shots fired at Ridgeview Commerce Park",
   "shootout": true,
   "walkOns": false,
