@@ -631,21 +631,30 @@ export const sfx = {
    * A person's voice from the recording session (sfx/<name>_<n>): plays one random recording from the first of
    * `names` that has any. Returns false (and stays silent) when none of them has a recording yet.
    */
-  voice(names: string[], at?: Vec3, vol = 0.9, delay = 0): boolean {
+  /**
+   * A recorded vocal sound. `pick` (see `voicePick`) keeps one person on the same recording and take
+   * every time, so a suspect never yelps in somebody else's voice (ChatGPT's bug list, Dec 19).
+   */
+  voice(names: string[], at?: Vec3, vol = 0.9, delay = 0, pick?: number): boolean {
     const have = names.filter(hasSample);
     if (!have.length) return false;
-    const name = have[Math.floor(Math.random() * have.length)]!;
+    const name = have[pick === undefined ? Math.floor(Math.random() * have.length) : pick % have.length]!;
     log(name);
-    return playSample(name, out(at), vol, delay);
+    return playSample(name, out(at), vol, delay, 1, pick === undefined ? undefined : Math.floor(pick / 7));
   },
-  tasedScream(at?: Vec3, seconds = 2.4) {
+  tasedScream(at?: Vec3, seconds = 2.4, pick?: number) {
     log('tasedScream');
     const d = out(at);
     // The recorded session first: a short yelp for a flash of the taser, the long screams for a full cycle.
     const heard = (
       seconds > 2 ? ['taser_scream_long', 'taser_mama', 'taser_scream_short'] : ['taser_scream_short']
     ).filter(hasSample);
-    if (heard.length && playSample(heard[Math.floor(Math.random() * heard.length)]!, d, 1)) {
+    const which =
+      pick === undefined ? Math.floor(Math.random() * heard.length) : pick % Math.max(1, heard.length);
+    if (
+      heard.length &&
+      playSample(heard[which]!, d, 1, 0, 1, pick === undefined ? undefined : Math.floor(pick / 7))
+    ) {
       if (seconds > 2) playSample('taser_stutter', d, 0.5, 1.4);
       return;
     }

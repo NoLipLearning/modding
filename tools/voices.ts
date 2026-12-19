@@ -81,6 +81,7 @@ import { continuations, fullTopics, prompts, topics } from '../packages/sim/src/
 import { PERSONALITIES } from '../packages/sim/src/driver/personality';
 import { findsLine } from '../packages/sim/src/search';
 import { BANTER_LINES, CREW_LINES } from '../packages/sim/src/banter';
+import afterCall from '../content/dialogue/afterCall.json' with { type: 'json' };
 import { TOWN_SECRETS } from '../packages/shared/src/secrets';
 
 type Line = { voice: VoiceId; key: string; text: string };
@@ -433,6 +434,11 @@ function listLines(): void {
 
   // Quiet-stretch dispatch chatter, and the town secrets (said as play.ts voiceSecret cleans them up).
   for (const t of [...BANTER_LINES, ...CREW_LINES]) add('dispatch', t);
+  // After-call radio (shift.ts radioFollowup): dispatch's line, then partner Dale's answer.
+  for (const [d, dale] of Object.values(afterCall)) {
+    add('dispatch', d!);
+    add('civilian', dale!);
+  }
   for (const s of TOWN_SECRETS)
     for (const t of s.lines ?? [])
       add(

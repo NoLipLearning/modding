@@ -54,6 +54,7 @@ import { createVoiceCommands, type Heard } from './voiceCommands';
 import { createMic } from './mic/mic';
 import * as micStore from './mic/store';
 import { actorReaction, resetReactions } from './audio/clips';
+import { voicePick } from './audio/voicePick';
 import { speakerSlot, suspectSlot, type VocalReaction } from '@ci/shared';
 import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
@@ -479,12 +480,13 @@ export function createPlay(d: PlayDeps) {
         if (e.hit?.kind === 'driver') {
           sfx.thud(e.hit.p);
           // A body already dead (or killed by this very shot, whose groan is the 'down' event) stays quiet.
-          if (suspectOf(w, e).hp > 0)
+          if (hurt(w, e).hp > 0)
             reaction(
               w,
               e,
               'yelp',
-              () => sfx.voice(SHOT_VOICES, e.hit?.kind === 'driver' ? e.hit.p : undefined, 0.95, 0.1),
+              (pick) =>
+                sfx.voice(SHOT_VOICES, e.hit?.kind === 'driver' ? e.hit.p : undefined, 0.95, 0.1, pick),
               false,
             );
         }
@@ -628,7 +630,7 @@ export function createPlay(d: PlayDeps) {
     );
   };
   /** The caption of the line being said on each channel, so a cut-off can end it mid-sentence. */
-  const saying: Partial<Record<Channel, { c: Caption; from: number; full: string }>> = {};
+  const saying: Partial<Record<Channel, { c: Caption; from: number; full: string; slot?: string }>> = {};
 
   /** Someone cut in: the voice stops and the caption breaks off where the speaker had got to. */
   function cutOff(w: World, channel: Channel): void {
@@ -649,18 +651,25 @@ export function createPlay(d: PlayDeps) {
   }
 
   /** Shows a caption when its line starts playing, for as long as it is spoken; a dropped line shows none. */
-  const caption = (who: string, text: string, queued: Promise<Spoken | null> | Spoken, channel?: Channel) => {
+  const caption = (
+    who: string,
+    text: string,
+    queued: Promise<Spoken | null> | Spoken,
+    channel?: Channel,
+    /** The speaker's voice slot, so their own pain can cut the line off. */
+    slot?: string,
+  ) => {
     // A timed line starts this instant: no waiting a turn of the event loop for its caption.
-    if (!(queued instanceof Promise)) return showCaption(who, text, queued, channel);
+    if (!(queued instanceof Promise)) return showCaption(who, text, queued, channel, slot);
     void queued.then((spoken) => {
-      if (spoken) showCaption(who, text, spoken, channel);
+      if (spoken) showCaption(who, text, spoken, channel, slot);
     });
   };
-  const showCaption = (who: string, text: string, spoken: Spoken, channel?: Channel) => {
+  const showCaption = (who: string, text: string, spoken: Spoken, channel?: Channel, slot?: string) => {
     if (!world) return;
     const w = world;
     const c: Caption = { who, text, until: w.t + estimateCaptionSeconds(text) };
-    if (channel) saying[channel] = { c, from: w.t, full: text };
+    if (channel) saying[channel] = { c, from: w.t, full: text, ...(slot ? { slot } : {}) };
     if (spoken.seconds !== null) {
       c.until = w.t + clipCaptionSeconds(spoken.seconds);
       // A line the game timed: the caption follows its voice.
@@ -682,16 +691,25 @@ export function createPlay(d: PlayDeps) {
 
   /** Where the suspect an event is about stands (an extra's when it is tagged with one). */
   const suspectOf = (w: World, e: SimEvent) => (e.si ? (suspectAt(w, e.si) ?? w.driver) : w.driver);
+  /** Who an event hurts: for a shot, the person it hit (not the one who fired). */
+  const hurtSi = (e: SimEvent) => (e.type === 'shot' && e.hit?.kind === 'driver' ? (e.hit.si ?? e.si) : e.si);
+  const hurt = (w: World, e: SimEvent) => {
+    const si = hurtSi(e);
+    return si ? (suspectAt(w, si) ?? w.driver) : w.driver;
+  };
   const driverAt = (w: World, e: SimEvent): Vec3 => ({ ...suspectOf(w, e).pos, y: 0.9 });
   /** The body an event's wounds and blood go on. */
   const bodyOf = (e: SimEvent) =>
     (e.type === 'shot' && e.hit?.kind === 'civilian' ? d.views.bodyHit(e.hit) : undefined) ??
     (e.si ? (d.views.extras[e.si - 1] ?? d.views.driver) : d.views.driver);
   // A cast suspect may use only their own reaction. Keep the original sound for uncast slots.
-  function reaction(w: World, e: SimEvent, cue: VocalReaction, legacy: () => void, quiet = true) {
+  function reaction(w: World, e: SimEvent, cue: VocalReaction, legacy: (pick: number) => void, quiet = true) {
     if (quiet && sceneIsTalking()) return;
-    const si = e.type === 'shot' && e.hit?.kind === 'driver' ? (e.hit.si ?? e.si) : e.si;
-    if (!actorReaction(suspectSlot(w.incident.id, si), cue, driverAt(w, e))) legacy();
+    const slot = suspectSlot(w.incident.id, hurtSi(e));
+    // Pain cuts their own words off: a line and a scream from one mouth never play together.
+    const s = saying.voice;
+    if (!quiet && s?.slot === slot && s.c.until > w.t) cutOff(w, 'voice');
+    if (!actorReaction(slot, cue, { ...hurt(w, e).pos, y: 0.9 })) legacy(voicePick(slot));
   }
   const camJolt = new THREE.Quaternion();
   /** How far the camera has gone over onto the ground (0 standing, 1 lying), where it rests and how far it rolls. */
@@ -820,6 +838,7 @@ export function createPlay(d: PlayDeps) {
           e.tag ? `(${e.tag}) ${e.text}` : e.text,
           spoken,
           voice === 'dispatch' ? 'radio' : 'voice',
+          e.who === 'driver' ? suspectSlot(w.incident.id, e.si) : undefined,
         );
         break;
       }
@@ -830,7 +849,9 @@ export function createPlay(d: PlayDeps) {
         // The officer's read of the person: a caption only, so a line being spoken never drops it.
         if (!e.si) caption('YOU', e.text, { seconds: 3.2, ended: null });
         if (e.why === 'gun')
-          reaction(w, e, 'gasp', () => quietVoice(['fear_gasp', 'fear_nervous_laugh'], undefined, 0.8, 0.3));
+          reaction(w, e, 'gasp', (p) =>
+            quietVoice(['fear_gasp', 'fear_nervous_laugh'], undefined, 0.8, 0.3, p),
+          );
         break;
       case 'stab':
         if (e.hit) sfx.thud();
@@ -872,12 +893,13 @@ export function createPlay(d: PlayDeps) {
         if (e.hit?.kind === 'driver') {
           sfx.thud(e.hit.p);
           // A body already dead (or killed by this very shot, whose groan is the 'down' event) stays quiet.
-          if (suspectOf(w, e).hp > 0)
+          if (hurt(w, e).hp > 0)
             reaction(
               w,
               e,
               'yelp',
-              () => sfx.voice(SHOT_VOICES, e.hit?.kind === 'driver' ? e.hit.p : undefined, 0.95, 0.1),
+              (pick) =>
+                sfx.voice(SHOT_VOICES, e.hit?.kind === 'driver' ? e.hit.p : undefined, 0.95, 0.1, pick),
               false,
             );
         }
@@ -934,9 +956,11 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'shooter':
         if (e.phase === 'surrender')
-          reaction(w, e, 'gasp', () => quietVoice(['surrender_wail', 'surrender_sob'], undefined, 0.9, 0.1));
+          reaction(w, e, 'gasp', (p) =>
+            quietVoice(['surrender_wail', 'surrender_sob'], undefined, 0.9, 0.1, p),
+          );
         else if (e.phase === 'flee')
-          reaction(w, e, 'gasp', () => quietVoice(['fear_squeal', 'fear_gasp'], undefined, 0.9, 0.1));
+          reaction(w, e, 'gasp', (p) => quietVoice(['fear_squeal', 'fear_gasp'], undefined, 0.9, 0.1, p));
         break;
       case 'camOff':
         sfx.camOff();
@@ -945,11 +969,11 @@ export function createPlay(d: PlayDeps) {
         // Plan 13: our own hook is drawn from the chest camera; a fist that lands thuds.
         if (e.by === 'officer' && mine(e) && e.phase === 'windup') fistAt = { t: e.t, hand: e.hand };
         if (e.by !== 'officer' && e.phase === 'windup')
-          reaction(w, e, 'gasp', () => quietVoice(['punch_effort'], undefined, 0.9));
+          reaction(w, e, 'gasp', (p) => quietVoice(['punch_effort'], undefined, 0.9, 0, p));
         if (e.phase === 'land' && e.hit) {
           sfx.thud(e.by === 'officer' ? driverAt(w, e) : undefined);
           if (e.by === 'officer' && suspectOf(w, e).hp > 0)
-            reaction(w, e, 'yelp', () => quietVoice(HIT_VOICES, driverAt(w, e), 0.9, 0.05));
+            reaction(w, e, 'yelp', (p) => quietVoice(HIT_VOICES, driverAt(w, e), 0.9, 0.05, p));
         }
         break;
       case 'hordeSpawn': {
@@ -1013,18 +1037,19 @@ export function createPlay(d: PlayDeps) {
         if (e.hit) {
           sfx.thud(driverAt(w, e));
           if (suspectOf(w, e).hp > 0)
-            reaction(w, e, 'yelp', () => quietVoice(HIT_VOICES, driverAt(w, e), 0.9, 0.05));
+            reaction(w, e, 'yelp', (p) => quietVoice(HIT_VOICES, driverAt(w, e), 0.9, 0.05, p));
         }
         break;
       case 'cuffed':
         sfx.cuff(driverAt(w, e));
         if (suspectOf(w, e).hp > 0)
-          reaction(w, e, 'gasp', () =>
+          reaction(w, e, 'gasp', (p) =>
             quietVoice(
               cuffTantrum(w) ? ['cuffed_spin_wheee', 'cuffed_tantrum'] : ['cuffed_sigh'],
               driverAt(w, e),
               0.9,
               0.4,
+              p,
             ),
           );
         break;
@@ -1039,12 +1064,14 @@ export function createPlay(d: PlayDeps) {
       case 'takedown':
         sfx.thud(driverAt(w, e));
         if (suspectOf(w, e).hp > 0)
-          reaction(w, e, 'gasp', () =>
-            quietVoice(e.ok ? ['winded_gasp'] : ['resist_grunt'], driverAt(w, e), 0.9, 0.1),
+          reaction(w, e, 'gasp', (p) =>
+            quietVoice(e.ok ? ['winded_gasp'] : ['resist_grunt'], driverAt(w, e), 0.9, 0.1, p),
           );
         break;
       case 'tased':
-        reaction(w, e, 'scream', () => sfx.tasedScream(driverAt(w, e)), false);
+        // A dead body twitches on the wire but makes no sound (ChatGPT's bug list, Dec 19).
+        if (hurt(w, e).hp > 0)
+          reaction(w, e, 'scream', (p) => sfx.tasedScream(driverAt(w, e), undefined, p), false);
         break;
       case 'door': {
         const dr = w.level.doors?.find((x) => x.id === e.id);
@@ -1112,7 +1139,7 @@ export function createPlay(d: PlayDeps) {
           w,
           e,
           'gasp',
-          () => sfx.voice(e.dead ? ['dying_groan'] : ['winded_gasp'], e.pos, 0.9, 0.2),
+          (p) => sfx.voice(e.dead ? ['dying_groan'] : ['winded_gasp'], e.pos, 0.9, 0.2, p),
           false,
         );
       // falls through to the shared handling below
