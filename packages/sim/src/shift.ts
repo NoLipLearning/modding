@@ -1,3 +1,4 @@
+import responses from '../../../content/dialogue/afterCall.json' with { type: 'json' };
 import {
   runsAt,
   shiftTime,
@@ -77,6 +78,7 @@ export type ShiftCall = {
   acceptedAt?: number;
   /** En-route updates dispatch has passed on during the drive. */
   updates?: number;
+  exchange?: { key: keyof typeof responses; at: number; replied?: boolean };
   /** The call's details, for dispatch to give on the drive (then `briefed`: the scene skips them). */
   brief?: string;
   briefed?: boolean;
@@ -365,6 +367,7 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   if (!run) updateSpeeder(shift);
   if (run && shift.wrapAt !== undefined && shift.t >= shift.wrapAt) return endShift(shift, 'Chase over.');
   updateSights(shift, (who, text, name) => say(shift, who, text, name));
+  if (!tutorial && !shift.opts.firstShift && !run) radioFollowup(shift);
   const quip = tutorial ? null : partnerQuip(shift.opts.mods, shift.seed, shift.t, DT, 55);
   if (quip) say(shift, 'partner', quip);
   const c = pendingCall(shift);
@@ -408,7 +411,9 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
       say(
         shift,
         'dispatch',
-        c.pursuit ? SPIKE_UNANSWERED : `Unit 14, take the ${c.kind.toLowerCase()} at ${c.address}.`,
+        c.pursuit
+          ? SPIKE_UNANSWERED
+          : `Unit 14, take the ${c.kind.toLowerCase().replace(/^the /, '')} at ${c.address}.`,
       );
       shift.nextCallAt = shift.t + nextGap(shift);
       if (run) {
@@ -427,6 +432,7 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
       c.address = 'wherever he ends up';
     }
     if (!p || p.phase === 'over') {
+      delete c.exchange;
       c.state = 'done';
       c.endedAt = shift.t;
       if (p?.endedAt) c.at = { ...p.endedAt };
@@ -467,7 +473,7 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
       say(
         shift,
         'dispatch',
-        `${shift.patrol.officers[0]!.name}, we'll reassign. Unit 14, take the ${c.kind.toLowerCase()} at ${c.place}.`,
+        `${shift.patrol.officers[0]!.name}, we'll reassign. Unit 14, take the ${c.kind.toLowerCase().replace(/^the /, '')} at ${c.place}.`,
       );
       shift.nextCallAt = shift.t + nextGap(shift);
     }
@@ -512,11 +518,55 @@ function leftTheScene(shift: Shift): void {
   say(
     shift,
     'dispatch',
-    `Unit 12, your ${c.kind.toLowerCase()} at ${c.address} is still open. Head back, or call Code 4 to close it out.`,
+    `Unit 12, your ${c.kind.toLowerCase().replace(/^the /, '')} at ${c.address} is still open. Head back, or call Code 4 to close it out.`,
   );
 }
 
 /** Seconds the patrol radio has been quiet, counted from the end of the last line (not its start). */
+
+/** Each exchange belongs to one call. Never hold an offer, a briefing or an emergency behind it. */
+export function radioFollowup(s: Shift): void {
+  const c = s.calls.at(-1);
+  if (!c || s.call || s.ended || s.t >= s.length || c.told || (c.state !== 'done' && c.state !== 'enRoute'))
+    return;
+  const driving = c.state === 'enRoute';
+  if (driving && (c.pursuit || (c.brief && !c.briefed))) return;
+  if (!driving && (s.nextCallAt - s.t < 8 || c.endedAt === undefined)) return;
+  const elapsed = s.t - (driving ? c.acceptedAt : c.endedAt)!;
+  if (elapsed < (driving ? 10 : 5) || elapsed > 23 || radioQuiet(s) < 1.25) return;
+  if (c.exchange) {
+    if (
+      c.exchange.replied ||
+      s.t - c.exchange.at > 8 ||
+      !hasMod(s.opts.mods, 'rookie') ||
+      s.t - c.exchange.at < 3
+    )
+      return;
+    if (s.radio.at(-1)?.t !== c.exchange.at) return;
+    c.exchange.replied = true;
+    say(s, 'partner', responses[c.exchange.key][1]!);
+    return;
+  }
+  let key: keyof typeof responses;
+  if (driving) {
+    if (s.patrol.officers.some((o) => o.alive && Math.hypot(o.pos.x - c.at.x, o.pos.z - c.at.z) < 65)) return;
+    if (c.incidentId === 'birch-produce') key = 'fruit';
+    else if (c.incidentId === 'spin-cycle') key = 'laundry';
+    else if (c.repeated) key = 'late';
+    else if (c.acceptedAt !== undefined && c.acceptedAt - c.offeredAt < 2) key = 'fast';
+    else return;
+  } else {
+    const ev = c.recording?.events ?? [];
+    if (c.pursuit) key = s.patrol.pursuit?.outcome === 'spiked' ? 'spikes' : 'missed';
+    else if (ev.some((e) => e.type === 'shot')) key = 'shots';
+    else if (ev.some((e) => e.type === 'tased' || e.type === 'takedown')) key = 'force';
+    else if (ev.some((e) => e.type === 'cuffed')) key = 'custody';
+    else if (ev.some((e) => e.type === 'radio' && /requesting backup/i.test(e.text))) key = 'backup';
+    else key = c.n % 2 ? 'peace' : 'quiet';
+  }
+  c.exchange = { key, at: s.t };
+  say(s, 'dispatch', responses[key][0]!);
+}
 function radioQuiet(shift: Shift): number {
   const last = shift.radio.at(-1);
   return last ? shift.t - (last.t + lineSeconds(last.text, 'dispatch')) : 99;
@@ -787,6 +837,7 @@ function closeCall(shift: Shift): void {
   const c = shift.calls.find((x) => x.state === 'onScene')!;
   const recording = toRecording(w);
   const review = computeReview(recording);
+  delete c.exchange;
   c.state = 'done';
   c.endedAt = shift.t;
   c.recording = recording;
@@ -923,7 +974,7 @@ function startOnView(shift: Shift, carId: string): void {
     say(
       shift,
       'dispatch',
-      `Copy your stop. Unit 14, take the ${pending.kind.toLowerCase()} at ${pending.address}.`,
+      `Copy your stop. Unit 14, take the ${pending.kind.toLowerCase().replace(/^the /, '')} at ${pending.address}.`,
     );
   }
   const n = shift.calls.length + 1;

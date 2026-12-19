@@ -75,6 +75,12 @@ export function officerNear(world: World): { near: number; facing: boolean; weap
 /** After they have said something to the quiet, they do not start something else straight away. */
 const THEN_WAIT = 10;
 
+/** Let the suspect ask for direction before another idle remark. */
+export function promptDue(world: World): boolean {
+  const s = world.floor.silence;
+  return s.prompts < PROMPT_MAX && world.t - s.from >= (s.prompts ? PROMPT_EVERY : PROMPT_S);
+}
+
 /** Once a tick, after the floor. */
 export function updateSilence(world: World): void {
   const f = world.floor;
@@ -143,11 +149,7 @@ export function updateSilence(world: World): void {
   }
 
   // Nothing said to them for a long while: they ask what happens now.
-  if (
-    s.prompts < PROMPT_MAX &&
-    world.t - s.from >= (s.prompts ? PROMPT_EVERY : PROMPT_S) &&
-    quiet >= PROMPT_GAP
-  ) {
+  if (promptDue(world) && quiet >= PROMPT_GAP) {
     const text = pick(world, COMMON.prompts[mood], 23);
     if (!text) return;
     s.prompts++;
