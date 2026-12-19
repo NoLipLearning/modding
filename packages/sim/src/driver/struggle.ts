@@ -6,6 +6,9 @@ import { DT, type World } from '../types';
 import { say } from '../dialogue/floor';
 import { chase, driverSay, setState } from './actions';
 import { windupReady } from '../tells';
+import { GIVE_UP_LINES, PINNED_LINES, STRUGGLE_LINES, TASE_SCREAMS } from './yelps';
+
+export { GIVE_UP_LINES, PINNED_LINES, STRUGGLE_LINES, TASE_SCREAMS };
 
 /**
  * After a taser cycle ends, a suspect who doesn't want to go to jail fights to get back up: he
@@ -31,35 +34,8 @@ const SHOUT_S = 2.2;
 /** He takes this long, once up on hands and knees, to get to his feet. */
 const RISE_POSE_S = 1.2;
 
-export const STRUGGLE_LINES = [
-  'Get off me!',
-  "I didn't do nothing!",
-  "Nah! Nah! I'm not going!",
-  "You can't do this to me!",
-  'Get your hands off me!',
-  "I'm getting up! I'm getting up!",
-];
-export const PINNED_LINES = [
-  "You're hurting me!",
-  "I can't breathe, man!",
-  'Get off my back!',
-  'Ow! My arm!',
-];
-export const GIVE_UP_LINES = ["Okay! Okay! I'm done!", 'Alright! Alright! I give up!'];
-
 /** Seconds between screams while the cycle runs. */
 const SCREAM_S = 1.5;
-/** What comes out of a man with 50,000 volts going through him. In order, so no dice are spent. */
-export const TASE_SCREAMS = [
-  'AAAAAGH! TURN IT OFF! TURN IT OFF!',
-  'HNNNNGGGG! I CAN TASTE BATTERIES!',
-  'MOMMAAAA!',
-  "GAAAAH! I'M A GOOD BOY! I'M A GOOD BOY!",
-  'NOT THE NIPPLES! NOT THE NIPPLES!',
-  'AAAGH! I SEE GRANDMA! SHE LOOKS MAD!',
-  "YEEEOOOW! I'LL PAY THE TICKET! I'LL PAY IT!",
-];
-
 /** While the cycle runs he screams, a new one every second and a half. */
 export function taseScreams(world: World): void {
   const d = world.driver;

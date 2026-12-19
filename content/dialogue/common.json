@@ -5,14 +5,21 @@
       "label": "License",
       "text": "License and registration, please.",
       "gives": "license",
-      "truth": ["Yeah, here.", "Here you go.", "Sure. Here.", "It's a terrible photo. Don't judge me."],
+      "truth": [
+        "Yeah, here.",
+        "Here you go.",
+        "Sure. Here.",
+        "It's a terrible photo. Don't judge me.",
+        "Here. Organ donor, by the way. In case this goes how it usually goes."
+      ],
       "lie": [
         "I, uh... left it at home.",
         "Don't have it on me.",
         "My wallet's at my girl's place.",
         "It's in my other pants. These are my driving pants.",
         "It's digital now. On my phone. Which is dead.",
-        "My dog ate it. I know how that sounds. He's a big dog."
+        "My dog ate it. I know how that sounds. He's a big dog.",
+        "The DMV has it. They've had it since the hearing."
       ],
       "opens": ["name", "car"]
     },
@@ -55,11 +62,18 @@
       "label": "Been drinking?",
       "text": "Have you had anything to drink tonight?",
       "fact": "drinking",
-      "truth": ["{claim}, officer.", "Honestly? {claim}.", "{claim}. I know my limits."],
+      "truth": [
+        "{claim}, officer.",
+        "Honestly? {claim}.",
+        "{claim}. I know my limits.",
+        "{claim}. Want me to walk the line? I can't do it sober either.",
+        "{claim}. Scout's honor. They kicked me out, but still."
+      ],
       "lie": [
         "{claim}, officer.",
         "{claim}. I don't even like the taste.",
-        "{claim}. Smell my breath. Actually, don't."
+        "{claim}. Smell my breath. Actually, don't.",
+        "{claim}. That smell is my cologne. It's called Tuesday."
       ]
     },
     {
@@ -67,8 +81,12 @@
       "label": "Anything in the car?",
       "text": "Anything in the car or on you I should know about?",
       "fact": "stash",
-      "truth": ["{claim}.", "Uh, {claim}. That's it."],
-      "lie": ["{claim}. Nothing at all.", "{claim}. Search me. Wait, no. Don't."]
+      "truth": ["{claim}.", "Uh, {claim}. That's it.", "{claim}. And a body. Kidding! God, your face."],
+      "lie": [
+        "{claim}. Nothing at all.",
+        "{claim}. Search me. Wait, no. Don't.",
+        "{claim}. The trunk's just full of trunk."
+      ]
     }
   ],
   "lines": {
@@ -80,21 +98,31 @@
       "I go to church. Sometimes. On the big ones.",
       "I tip twenty percent, officer. Twenty-five at Christmas.",
       "My rideshare rating is a four point nine. Four point nine.",
-      "I donated to the police ball. Twice. Check the program."
+      "I donated to the police ball. Twice. Check the program.",
+      "I've never even been tased. I'd like to keep the streak.",
+      "I back the blue. I have the sticker. And the flag. And the other flag."
     ],
     "accuseLiar": ["Okay. Okay, look...", "Alright, man. Alright."],
     "accuseHonest": [
       "Lying? I just told you the truth, man.",
       "Wow. Okay. Great job, officer.",
       "Why would I lie about that?",
-      "Is this how you talk to everybody?"
+      "Is this how you talk to everybody?",
+      "I'm not lying. I'm just ugly. It reads as lying.",
+      "If I were lying, I'd have a better story."
     ],
-    "accuseDenies": ["I'm not lying! Why would I lie?", "Nope. That's the truth.", "Swear on my life, man."],
-    "caughtRun": ["Screw this!", "Nope. Nope, nope, nope.", "I'm out!"],
+    "accuseDenies": [
+      "I'm not lying! Why would I lie?",
+      "Nope. That's the truth.",
+      "Swear on my life, man.",
+      "Swear on my mother. She's alive, so that means something."
+    ],
+    "caughtRun": ["Screw this!", "Nope. Nope, nope, nope.", "I'm out!", "You're in boots! I like my odds!"],
     "caughtAngry": [
       "You calling me a liar? Huh?",
       "You don't know nothing about me!",
-      "Get out my face, man!"
+      "Get out my face, man!",
+      "Liar?! I prefer 'creative witness'!"
     ]
   },
   "reactions": {
@@ -236,7 +264,9 @@
       "Save the speech.",
       "I pay your salary, you know.",
       "Get to the point.",
-      "Oh, here comes the lecture."
+      "Oh, here comes the lecture.",
+      "I've had root canals with better bedside manner.",
+      "Is there a version of this for people with jobs?"
     ],
     "drunk": [
       "Hey. Hey. Is that a real badge?",
@@ -246,7 +276,9 @@
       "You talk a LOT, man.",
       "Hey, can I tell you something?",
       "Is it me or is it loud?",
-      "I love you, man. Seriously."
+      "I love you, man. Seriously.",
+      "Has anyone told you you look like a thumb? A nice thumb.",
+      "Wait. Are you two cops, or one cop twice?"
     ]
   },
   "silence": {
@@ -258,7 +290,8 @@
       "Why are you looking at me like that? I told you.",
       "Fine. There might be one small detail I left out.",
       "I can explain the other thing too. If there was another thing.",
-      "It's a long story and I come out of it fine."
+      "It's a long story and I come out of it fine.",
+      "The quiet thing works on me. I'd like that noted and then ignored."
     ],
     "calm": [
       "Is that everything, officer?",
@@ -266,7 +299,8 @@
       "So... are we good here?",
       "I can wait. Take your time.",
       "Did you need something else?",
-      "Should I be doing something?"
+      "Should I be doing something?",
+      "You're doing the math on the paperwork, aren't you?"
     ],
     "nervous": [
       "Am I in trouble?",
@@ -276,7 +310,9 @@
       "Oh God. It's the quiet ones.",
       "Should I... should I keep talking?",
       "Is this the part where I get arrested?",
-      "I can hear my own heartbeat."
+      "I can hear my own heartbeat.",
+      "If you're deciding whether to tase me, I vote no.",
+      "Say something. Even 'you're under arrest.' Anything."
     ],
     "drunk": [
       "...you ever really look at a streetlight?",
@@ -284,7 +320,8 @@
       "Are we doing a staring thing? I'm great at this.",
       "You're a good listener. Nobody listens.",
       "I forgot what we were... hi.",
-      "Is it my turn? I think it's my turn."
+      "Is it my turn? I think it's my turn.",
+      "You know what your problem is? ...I forgot. But you have one."
     ],
     "hostile": [
       "What? You got something to say?",
@@ -294,7 +331,9 @@
       "Is this supposed to scare me?",
       "Take a picture. It lasts longer.",
       "You done? Because I'm done.",
-      "Yeah. That's what I thought."
+      "Yeah. That's what I thought.",
+      "Blink twice if your sergeant's making you do this.",
+      "You practicing that stare for the review board?"
     ]
   },
   "prompts": {
@@ -303,48 +342,64 @@
       "Officer? What happens now?",
       "Do you need me for anything else?",
       "Should I just wait here, or...?",
-      "Is there something I'm supposed to do?"
+      "Is there something I'm supposed to do?",
+      "Do I get my license back, or is it yours now?"
     ],
     "nervous": [
       "So, um... can I go? Please?",
       "Are you waiting for something? Is someone coming?",
       "Is this normal? Is this how it normally goes?",
       "Should I say something? I don't know the rules.",
-      "Please just tell me what to do."
+      "Please just tell me what to do.",
+      "Is there a comment card? Five stars. Please let me give you five stars."
     ],
     "drunk": [
       "Hey. Hey. We leaving or what?",
       "Am I free? I feel pretty free.",
       "Is this a stakeout? Are we on a stakeout?",
       "Officer. Buddy. What's the plan?",
-      "I'm gonna need a snack if this takes longer."
+      "I'm gonna need a snack if this takes longer.",
+      "Do you guys validate parking?"
     ],
     "hostile": [
       "Am I being detained or not?",
       "You going to do your job, or just stand there?",
       "Hello? I've got places to be.",
       "Tick tock, officer.",
-      "Either write the ticket or let me go."
+      "Either write the ticket or let me go.",
+      "I'm aging here. You're on the clock. I'm not.",
+      "Write faster. I've seen you people type."
     ]
   },
   "comments": {
     "drawn": {
       "calm": [
         "Officer, you can put that away. I'm not going anywhere.",
-        "Is the gun really necessary? I'm just standing here."
+        "Is the gun really necessary? I'm just standing here.",
+        "That's a lot of gun for a man holding a wallet."
       ],
       "nervous": [
         "Oh my god, please don't point that at me. Please.",
-        "I'm doing everything you say! Why is that out?"
+        "I'm doing everything you say! Why is that out?",
+        "Please! I have a family! Well, a cat! He'd eat me, but still!"
       ],
-      "drunk": ["Whoa. Whoa. Is that a real one?", "Hey, careful with that, buddy. Those go off."],
+      "drunk": [
+        "Whoa. Whoa. Is that a real one?",
+        "Hey, careful with that, buddy. Those go off.",
+        "If you shoot me, aim for the liver. It's already gone."
+      ],
       "hostile": [
         "Oh, big man with a gun now. Real brave.",
-        "Go on then. Pull a gun on a guy for standing here."
+        "Go on then. Pull a gun on a guy for standing here.",
+        "Go ahead. Paid leave's nice this time of year."
       ]
     },
     "backup": {
-      "calm": ["You need backup? For me?", "More of you are coming? Okay. Sure."],
+      "calm": [
+        "You need backup? For me?",
+        "More of you are coming? Okay. Sure.",
+        "How many of you does it take to write one ticket?"
+      ],
       "nervous": [
         "Backup? Why do you need backup? What did I do?",
         "Oh no. Oh no, there's more of you coming?"
@@ -396,7 +451,12 @@
     "hostile": ["One at a time! You two share a brain?", "Pick one of you to talk. One."]
   },
   "alreadyAsked": {
-    "calm": ["You already asked me that, officer.", "Same answer as before.", "Like I said the first time."],
+    "calm": [
+      "You already asked me that, officer.",
+      "Same answer as before.",
+      "Like I said the first time.",
+      "Asked and answered. I can do it in an accent if that helps."
+    ],
     "nervous": [
       "I, I already told you that. Did I say it wrong?",
       "You asked that already. Is it a test? Is this a test?",
@@ -410,7 +470,8 @@
     "hostile": [
       "You already asked me that. Write it down this time.",
       "Asked and answered. You deaf?",
-      "Same answer. Ask me a third time, see what happens."
+      "Same answer. Ask me a third time, see what happens.",
+      "You asked already. Are you writing it down or drawing me?"
     ]
   },
   "accuse": {
@@ -450,25 +511,38 @@
     },
     "reply": {
       "insult": {
-        "calm": ["Wow. Okay. That's uncalled for.", "Hey. I'm being polite here.", "Was that necessary?"],
+        "calm": [
+          "Wow. Okay. That's uncalled for.",
+          "Hey. I'm being polite here.",
+          "Was that necessary?",
+          "Is that from the training manual, or are you freelancing?"
+        ],
         "nervous": [
           "Oh. Okay. Sorry. I'm sorry. Was that a test?",
           "I, I didn't do anything. Did I?",
-          "That's... that's hurtful, officer."
+          "That's... that's hurtful, officer.",
+          "That's fair. My dad says the same thing. At Thanksgiving. In the toast."
         ],
         "drunk": [
           "Hey. Hey. That's my... that's hurtful. I'm a person.",
           "Ooh. Rude. I like you less now. Slightly.",
-          "Okay but, like, ouch. Okay."
+          "Okay but, like, ouch. Okay.",
+          "You kiss your sergeant with that mouth?"
         ],
         "hostile": [
           "Say that again. I dare you.",
           "Yeah? Write that in your report.",
-          "Real professional, officer. Real professional."
+          "Real professional, officer. Real professional.",
+          "Big talk from a man whose best friend is a dashboard camera."
         ]
       },
       "thanks": {
-        "calm": ["You're welcome. Glad to help.", "No problem. Happy to cooperate.", "Sure. Anytime."],
+        "calm": [
+          "You're welcome. Glad to help.",
+          "No problem. Happy to cooperate.",
+          "Sure. Anytime.",
+          "Sure. Put it in the report. 'Suspect was a delight.'"
+        ],
         "nervous": [
           "Oh! You're welcome! I think! Is that the right thing to say?",
           "Sorry! I mean, you're welcome!",
@@ -479,7 +553,12 @@
           "You're welcome. Who are you?",
           "Aw. You're nice. I'm gonna cry."
         ],
-        "hostile": ["Don't thank me. Just don't push your luck.", "Yeah. Sure. Okay.", "Save it."]
+        "hostile": [
+          "Don't thank me. Just don't push your luck.",
+          "Yeah. Sure. Okay.",
+          "Save it.",
+          "Don't thank me. Lose my plate number."
+        ]
       },
       "sorry": {
         "calm": ["It's alright. Thank you for saying so.", "Apology accepted.", "Thanks. I appreciate that."],
@@ -491,12 +570,14 @@
         "drunk": [
           "Aww. It's okay, man. We're good. We're good.",
           "Water under the bridge. What bridge?",
-          "S'okay. Hug? No? Fine."
+          "S'okay. Hug? No? Fine.",
+          "Apology accepted. Now say it to my ex."
         ],
         "hostile": [
           "Yeah. Okay. Don't make it a habit.",
           "Sure. Whatever.",
-          "Next time, think before you open your mouth."
+          "Next time, think before you open your mouth.",
+          "A cop saying sorry. Somebody check on hell."
         ]
       },
       "small": {
@@ -504,7 +585,8 @@
           "Good, thanks. Yourself?",
           "Can't complain. Nice night for a drive.",
           "It's fine. Quiet. Yeah.",
-          "Going alright, officer. Yours?"
+          "Going alright, officer. Yours?",
+          "Can't complain. Well, I can. There's a form. I've seen your lobby."
         ],
         "nervous": [
           "Oh! Good! Yes! It's going good! Is it going good for you?",
@@ -514,12 +596,14 @@
         "drunk": [
           "Oh, it's, uh. It's night. Real night out there.",
           "Doin' great, man. Great night. Moon's out. I think.",
-          "Good! You? Where's your hat? Oh, it's there."
+          "Good! You? Where's your hat? Oh, it's there.",
+          "Best night of my life. Top three. I only remember two."
         ],
         "hostile": [
           "Don't ask me how my night is while I'm getting pulled over.",
           "Great, until you showed up.",
-          "Fine. Is this a social call?"
+          "Fine. Is this a social call?",
+          "It was fine until the disco lights."
         ]
       }
     }

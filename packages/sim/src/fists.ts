@@ -20,6 +20,7 @@ import {
   type PlayerInput,
   type World,
 } from './types';
+import { GRUNTS, HIT_LINES } from './driver/yelps';
 
 /**
  * Plan 13, step 1: hands as a small supporting move, not a second combat system.
@@ -79,7 +80,6 @@ const SWING_LINES = [
   'Square up, pig!',
   'Come on then!',
 ];
-const HIT_LINES = ['Ow! My face!', 'Okay! Okay!', "You hit me! That's on camera!", 'Ugh...'];
 
 export function officerFistsOf(o: Officer): OfficerFists {
   return (o.fist ??= {
@@ -388,7 +388,7 @@ function knockDown(world: World): void {
   startRagdoll(world, 'takedown');
   setState(world, 'prone');
   d.knifeOut = false;
-  driverSay(world, world.rng.pick(['Ugh!', 'Oof!', 'My teeth!']), true);
+  driverSay(world, world.rng.pick(GRUNTS), true);
 }
 
 /** Takedown chance with the stagger bonus. */

@@ -7,6 +7,7 @@ type Pose = number[];
 import { DT, type Driver, type World } from '../types';
 import { windupReady, windupSeconds } from '../tells';
 import { chase, driverSay, dropGun, setState } from './actions';
+import { SHOOTER_HIT } from './yelps';
 
 /**
  * Plan 13 step 7: shootouts. On a call marked `shootout`, an armed suspect with a gun fights from
@@ -196,7 +197,7 @@ export function shooterTick(world: World, faceYaw: number, fire: (w: World) => v
   if (d.hp < s.hp) {
     s.nerve -= SHOOT.hit;
     s.hp = d.hp;
-    driverSay(world, world.rng.pick(["I'm hit!", 'Agh! He got me!']), true);
+    driverSay(world, world.rng.pick(SHOOTER_HIT), true);
   }
   const down = downCount(world);
   if (down > s.friendsDown) {

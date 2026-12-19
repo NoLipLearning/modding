@@ -16,6 +16,7 @@ import { damageCivilian } from './civilians/ai';
 import { aggression } from './driver/mood';
 import { shootMedic } from './ems';
 import { reeling } from './fists';
+import { SHOT_YELPS, SPRAY_LINES, yelp } from './driver/yelps';
 
 export const officerEye = (w: World): Vec3 => eyeOf(w.officer);
 export const officerForward = (w: World): Vec3 => {
@@ -123,7 +124,7 @@ export function damageDriver(
     });
     return;
   }
-  driverSay(world, zone === 'leg' ? 'Aah! My leg!' : 'Aah!', true);
+  driverSay(world, yelp(world, SHOT_YELPS[zone], d.legHits), true);
   if (zone === 'head') d.staggerUntil = world.t + STAGGER_S;
   // A hit arm drops what it holds six times in ten; a second hit on the arms always does.
   if (zone === 'arm' && (d.gunOut || d.knifeOut)) {
@@ -357,12 +358,6 @@ const SPRAYABLE: readonly string[] = [
 ];
 /** States in which he is already giving up: spraying him is over-aggressive. */
 const GIVING_UP: readonly string[] = ['hands_up', 'kneeling', 'prone'];
-const SPRAY_LINES = [
-  'AAAH! My eyes! My EYES!',
-  '*coughing* Okay! Okay! Stop! I give up!',
-  "*gagging* What is that?! I can't see!",
-];
-
 /** Pepper spray: a short cone. The first suspect or bystander in it takes the burst. */
 function spray(world: World, eye: Vec3, fwd: Vec3): void {
   const o = world.officer;
