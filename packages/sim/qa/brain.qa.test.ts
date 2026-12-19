@@ -145,7 +145,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'drunk-disorderly|312604012|handedOff',
           'welfare-check|1589330206|handedOff',
         ],
-        carsHash: 3435258005,
+        carsHash: 2666086316,
         rng: 3151602051,
       },
       {
@@ -163,7 +163,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'domestic-3b|464025670|handedOff',
           'slumped-driver|493406326|handedOff',
         ],
-        carsHash: 987279478,
+        carsHash: 100773705,
         rng: 688200570,
       },
       {

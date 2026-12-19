@@ -1,6 +1,7 @@
 import { dist2d, type Vec3 } from '@ci/shared';
 import type { Driver, World } from '../types';
 import { driverHint } from './hints';
+import { noticeFight } from './life';
 import { noticed } from './memory';
 import { makeBrain, type Brain } from './traits';
 
@@ -10,7 +11,7 @@ export function driverBrain(world: World, d: Driver, personId: string): Brain {
 }
 
 /** How far a gunshot, a taser crack, a spray or an order carries (metres). */
-const HEARD = { shot: 45, taser: 18, spray: 12, ordered: 8, punch: 14 } as const;
+const HEARD = { shot: 45, taser: 18, spray: 12, ordered: 8, punch: 14, aid: 10 } as const;
 
 type Listener = { brain: Brain; pos: Vec3 };
 
@@ -67,6 +68,17 @@ export function feedBrains(world: World): void {
       kind = 'punch';
       at = world.officers[e.oi ?? 0]?.pos ?? null;
       who = 'officer';
+    } else if (e.type === 'aid' || e.type === 'revived' || (e.type === 'emsTreat' && e.outcome !== 'dead')) {
+      // The officer helped someone (first aid, Narcan, a medic's hand): people close by think better of them.
+      kind = 'aid';
+      at = world.officers[0]?.pos ?? null;
+      who = 'officer';
+    } else if ((e.type === 'punch' && e.phase === 'land' && e.by !== 'officer') || e.type === 'brawlHit') {
+      // A fistfight between others (a rioter, the suspect, a bar brawl): bystanders turn to look.
+      const civ = world.civilians.find((c) => c.id === (e.type === 'brawlHit' ? e.by : e.from));
+      const spot = civ?.pos ?? (e.type === 'punch' && !e.from ? world.driver.pos : null);
+      if (spot) noticeFight(world, spot);
+      continue;
     } else if (e.type === 'tased') {
       if (world.driver.brain) noticed(world.driver.brain, 'tased', e.t, 'officer');
       continue;

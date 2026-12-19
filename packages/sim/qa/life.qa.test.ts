@@ -61,6 +61,8 @@ function scene(seed: number, count: number) {
     p.life.chatCool = 1e9;
     p.life.goalCool = 1e9;
     p.life.waryCool = 0;
+    // Part 1 is about lone walkers: friends (part 2) are switched off here.
+    p.life.pairCool = 1e9;
     p.speed = 1.2;
     p.brain!.memory.events = [];
   });

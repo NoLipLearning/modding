@@ -52,3 +52,5 @@ costs you time, in the form "do this, because that happened".
 
 - Voices are made on Eric's Mac (`npm run voices`); don't try to generate them in the cloud.
 - The online game deploys from the game branch by itself. A merge is a release to friends.
+- NPC life part 2: friends who walk together are formed when a chat ends (not by a separate roll), because a pairing check that
+  runs before the chat check steals every chat. The part-1 chat tests switch pairing off (`pairCool = 1e9`) so they stay about lone walkers.
