@@ -146,6 +146,20 @@ test('an objective that completes pops its tick and shows a toast', async ({ pag
   expect(errors).toEqual([]);
 });
 
+test('the bug button is in the corner on the menu too, and opens the report on its own', async ({ page }) => {
+  await openGame(page);
+  await expect(page.locator('#bugHint')).toBeVisible();
+  await page.screenshot({ path: 'test-results/qol-bug-button-menu.png' });
+  await page.locator('#bugHint').click();
+  await expect(page.locator('#pause')).toBeVisible();
+  await expect(page.locator('#bugText')).toBeFocused();
+  await expect(page.locator('#bugClipNote')).toContainText('Not in a call');
+  await page.screenshot({ path: 'test-results/qol-bug-button-report.png' });
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#pause')).toBeHidden();
+  await expect(page.locator('#bugHint')).toBeVisible();
+});
+
 test('F8 opens the bug report straight away, with a video of the last seconds', async ({ page }) => {
   await openGame(page);
   await page.evaluate(() => window.__ci.start({ seed: 7 }));
