@@ -167,6 +167,23 @@ test('F8 opens the bug report straight away, with a video of the last seconds', 
   await file.saveAs(`test-results/${file.suggestedFilename()}`);
 });
 
+test('the bug clip has your microphone in it while you talk (mic mode)', async ({ page }) => {
+  await openGame(page, () => localStorage.setItem('ci-settings-v1', JSON.stringify({ micMode: true })));
+  await page.evaluate(() => window.__ci.start({ seed: 7 }));
+  await page.waitForTimeout(3000);
+  // Hold the mic key for the second half: the fake test microphone beeps.
+  await page.keyboard.down('KeyN');
+  await page.waitForTimeout(3000);
+  await page.keyboard.up('KeyN');
+  await page.keyboard.press('F8');
+  await expect(page.locator('#bugClipNote')).toContainText(/Video of the last \d+ seconds/);
+  await page.keyboard.type('mic clip check');
+  const download = page.waitForEvent('download');
+  await page.locator('#bugSend').click();
+  const file = await download;
+  await file.saveAs(`test-results/mic-${file.suggestedFilename()}`);
+});
+
 test('the pause menu sends a bug report, and says so when the server cannot take it', async ({ page }) => {
   await openGame(page);
   await page.evaluate(() => window.__ci.start({ seed: 7 }));

@@ -203,6 +203,42 @@ export function gameAudioStream(): MediaStream | null {
   return tap.stream;
 }
 
+/** Microphones the game listens to (mic mode, co-op voice), mixed into the bug clip while in use. */
+const clipMics: { stream: MediaStream; live: () => boolean; gain: GainNode | null }[] = [];
+
+/**
+ * Puts a microphone in the bug clip: heard there only while `live()` (the talk key is held, or the
+ * co-op mic is not muted), never through the speakers.
+ */
+export function addMicToClip(stream: MediaStream, live: () => boolean): void {
+  if (!clipMics.some((m) => m.stream === stream)) clipMics.push({ stream, live, gain: null });
+}
+
+/** Per frame while recording: opens each microphone into the clip and follows whether it is live. */
+export function updateClipMics(): void {
+  if (!ctx || !tap) return;
+  for (let i = clipMics.length - 1; i >= 0; i--) {
+    const m = clipMics[i]!;
+    if (!m.stream.getAudioTracks().some((t) => t.readyState === 'live')) {
+      m.gain?.disconnect();
+      clipMics.splice(i, 1);
+      continue;
+    }
+    if (!m.gain) {
+      try {
+        const g = ctx.createGain();
+        g.gain.value = 0;
+        ctx.createMediaStreamSource(m.stream).connect(g).connect(tap);
+        m.gain = g;
+      } catch {
+        clipMics.splice(i, 1);
+        continue;
+      }
+    }
+    m.gain.gain.setTargetAtTime(m.live() ? 1 : 0, ctx.currentTime, 0.03);
+  }
+}
+
 const readyHooks: (() => void)[] = [];
 /** Runs `cb` once the audio graph exists (right away if it already does). */
 export function whenAudioReady(cb: () => void): void {

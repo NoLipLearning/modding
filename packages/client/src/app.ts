@@ -76,7 +76,16 @@ import { mountEditor } from './editor/mount';
 import { installDebugApi, type DebugHost, type StartOpts } from './debugApi';
 import { assetStatus } from './render/assets';
 import { createPlay } from './play';
-import { audioLog, gameAudioStream, initAudio, sceneLevels, setScene, setVolumes, sting } from './audio/sfx';
+import {
+  audioLog,
+  gameAudioStream,
+  initAudio,
+  updateClipMics,
+  sceneLevels,
+  setScene,
+  setVolumes,
+  sting,
+} from './audio/sfx';
 import { clipFileName, createBugClipRecorder, downloadClip, type BugClip } from './bugClip';
 import { sendClipToSentry } from './sentry';
 import { clipStats } from './audio/clips';
@@ -1513,6 +1522,7 @@ export function createApp(screen: HTMLCanvasElement) {
       const q = governor.frame(ms);
       if (q) applyPreset(QUALITY[q]);
     }
+    if (bugClips.recording) updateClipMics();
     bugClips.tick(
       ms,
       settings.bugClips && mode === 'play' && !!play.world,

@@ -1,5 +1,5 @@
 import type { World } from '@ci/sim';
-import { audioGraph, sfx } from '../audio/sfx';
+import { addMicToClip, audioGraph, sfx } from '../audio/sfx';
 import type { Coop } from './coop';
 import {
   callsFirst,
@@ -219,6 +219,9 @@ export function createVoice(coop: Coop, world: () => World | null) {
             });
             micState = 'on';
             mic.getTracks().forEach((t) => (t.enabled = !selfMuted));
+            // The bug clip hears you whenever your teammates can (not while you are muted).
+            const m = mic;
+            addMicToClip(m, () => m.getAudioTracks().some((t) => t.enabled));
           } catch {
             micState = 'denied';
           }
