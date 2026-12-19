@@ -42,6 +42,12 @@ costs you time, in the form "do this, because that happened".
   good, release its geometry, material and textures. The developer menu's "Memory check" line shows
   the counts; they should stop growing after the first couple of calls.
 
+- Patrol walkers never remembered anything: `feedBrains` only ran for call worlds, because the patrol step returns early. Anything
+  that needs a patrol-world person to "have seen" something must be fed in that early-return block (world.ts), and a test must fire
+  a real shot and read the walker's memory, not push a memory in by hand.
+- Walkers are part of the car test's hash (cars brake for them). When walkers start doing new things, `brain.qa.test.ts` car hashes
+  change; check that its `calls` and `rng` still match before re-recording them.
+
 ## Voices and hosting
 
 - Voices are made on Eric's Mac (`npm run voices`); don't try to generate them in the cloud.

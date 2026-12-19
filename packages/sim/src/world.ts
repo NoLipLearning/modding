@@ -610,6 +610,8 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   if (world.opts.patrol) {
     // Nothing to record between calls; keep the last few frames so the view can draw them.
     updateFloor(world);
+    // Walkers on patrol remember what they saw the officer do (they keep their distance later).
+    feedBrains(world);
     recordFrame(world);
     if (world.frames.length > 8) world.frames.splice(0, world.frames.length - 8);
     return;
@@ -744,6 +746,7 @@ export function stateHash(world: World): string {
     ...world.officers.slice(1).flatMap((x) => [x.pos.x, x.pos.z, x.yaw, x.hp]),
     ...world.extras.flatMap((x) => [x.state, x.pos.x, x.pos.z, x.intent]),
     ...world.cars.flatMap((c) => [c.pos.x, c.pos.z, c.yaw, c.speed, c.flats ?? 0]),
+    ...world.walkers.flatMap((w) => [w.pos.x, w.pos.z, w.life?.phase ?? '', w.life?.goal?.dest ?? -1]),
     world.strips?.length ?? 0,
     world.pursuit?.phase ?? '',
     world.crashes?.length ?? 0,

@@ -135,7 +135,8 @@ describe('NPC brain (plan 16, N1)', () => {
   test('brains never draw from world.rng: calls, traffic and the shared dice match the base branch', () => {
     // Recorded on the branch before brains existed (same script, `git stash` of packages/sim/src):
     // the calls dispatch offered, a hash of every car's position each second, and the rng state.
-    // (The car hashes were re-recorded for plan 16 N7: cars now swerve and yield. Calls and rng are unchanged.)
+    // (The car hashes were re-recorded for plan 16 N7: cars now swerve and yield; and again for NPC life: walkers now stop at
+    // benches and shop doors, and cars brake for them. Calls and rng are unchanged both times.)
     const GOLD: { calls: string[]; carsHash: number; rng: number }[] = [
       {
         calls: [
@@ -143,7 +144,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'motel-noise|312604012|handedOff',
           'welfare-check|1589330206|handedOff',
         ],
-        carsHash: 2540457687,
+        carsHash: 3435258005,
         rng: 3151602051,
       },
       {
@@ -152,7 +153,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'stuck-at-crossing|1645681693|handedOff',
           'ride-along|1448819478|handedOff',
         ],
-        carsHash: 2566942680,
+        carsHash: 2063137687,
         rng: 688200569,
       },
       {
@@ -161,7 +162,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'domestic-3b|464025670|handedOff',
           'slumped-driver|493406326|handedOff',
         ],
-        carsHash: 2693414584,
+        carsHash: 987279478,
         rng: 688200570,
       },
       {
@@ -170,7 +171,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'traffic-stop|84389518|handedOff',
           'barricaded-man|761358385|handedOff',
         ],
-        carsHash: 3894243270,
+        carsHash: 41695200,
         rng: 3151602054,
       },
       {
@@ -179,7 +180,7 @@ describe('NPC brain (plan 16, N1)', () => {
           'case-chiefs-parking-spot|1620049277|handedOff',
           'ride-along|135235241|handedOff',
         ],
-        carsHash: 40406469,
+        carsHash: 3089651158,
         rng: 688200572,
       },
     ];

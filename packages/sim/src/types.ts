@@ -13,6 +13,7 @@ import type { TemperState } from './driver/temper';
 import type { Face } from './faces';
 import type { Brain } from './brain/traits';
 import type { CrowdState, Reaction } from './crowd';
+import type { LifeState } from './brain/life';
 import type { TellKind } from './dialogue/talk';
 import type { Floor } from './dialogue/floor';
 import type {
@@ -721,6 +722,8 @@ export type Walker = {
   brain?: Brain;
   /** Plan 16 N5: reacting to a gunshot or a taser (see `crowd.ts`). */
   react?: Reaction;
+  /** NPC life: needs, errands, chats and wariness of the player (see `brain/life.ts`). */
+  life?: LifeState;
 };
 
 export type World = {
