@@ -206,7 +206,7 @@ function showStatus(): void {
     return void console.log('No line list yet: run `npm run voices`.');
   const list = JSON.parse(readFileSync('content/voices/lines.json', 'utf8')) as Line[];
   const has = (l: Line) =>
-    (['mine', 'ai'] as const).some((k) => {
+    (['mine', 'vox', 'ai'] as const).some((k) => {
       const dir = join(VOICE_DIR, k, l.voice);
       return ['mp3', 'wav', 'ogg', 'm4a'].some((ext) => existsSync(join(dir, `${l.key}.${ext}`)));
     });
@@ -600,7 +600,7 @@ function writeLines(lines: Line[]): void {
 
 /** Lists the clips on disk so the game knows which lines have a recording. */
 function writeIndex(): void {
-  const scan = (kind: 'ai' | 'mine') => {
+  const scan = (kind: 'ai' | 'vox' | 'mine') => {
     const out: Record<string, string> = {};
     for (const v of VOICE_IDS) {
       const dir = join(VOICE_DIR, kind, v);
@@ -613,11 +613,13 @@ function writeIndex(): void {
     return out;
   };
   const ai = scan('ai');
+  // VoxCPM2 takes (Eric's pick, Dec 19): they win over Kokoro for every speaker but dispatch.
+  const vox = scan('vox');
   const mine = scan('mine');
   mkdirSync(VOICE_DIR, { recursive: true });
-  writeFileSync(join(VOICE_DIR, 'index.json'), `${JSON.stringify({ clips: { ...ai, ...mine } }, null, 1)}\n`);
+  writeFileSync(join(VOICE_DIR, 'index.json'), `${JSON.stringify({ clips: { ...ai, ...vox, ...mine } }, null, 1)}\n`);
   console.log(
-    `voice/index.json: ${Object.keys(ai).length} AI clips, ${Object.keys(mine).length} of your own`,
+    `voice/index.json: ${Object.keys(ai).length} Kokoro clips, ${Object.keys(vox).length} VoxCPM, ${Object.keys(mine).length} of your own`,
   );
 }
 
