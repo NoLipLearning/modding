@@ -21,6 +21,11 @@ costs you time, in the form "do this, because that happened".
 - The chaos bot (`npm run chaos`) lists calls that never end as warnings. Random input cannot
   always finish a call, so a warning is not a bug by itself. The same call twice is worth a look.
 
+- A talk score from a bot that never waits measures the bot. The Dec 14 dialogue audit ("answers 8 seconds late, radio over
+  talk 68 times") came from a bot pressing a line every 3.5 seconds and counting its own presses; a bot that waits for quiet
+  scores 0 late and 1 or 2 radio overlaps a call. Before planning a rebuild from a number, change the bot and see if it moves.
+- Check-in follow-ups (`continuations.json`) find their remark by its exact words in `personalities.json` `unasked`. Reword
+  one and the follow-up is orphaned; `checkins.test.ts` catches it.
 - `npm run qa` (about a minute, no browser) plays patrol, a horde round, stops and the rest. It is
   required before every merge. Most of the small bugs friends find (a stop that takes over an
   unanswered call, traffic on the wrong side, shot rioters that never fall) are plain sim mistakes that

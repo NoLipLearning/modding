@@ -183,7 +183,12 @@ export type CommonDialogue = z.infer<typeof CommonDialogueSchema>;
 
 /** Fills {name} placeholders from `vars`; unknown names are left as they are. */
 export function fillText(text: string, vars: Readonly<Record<string, string>>): string {
-  return text.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m);
+  // A value that opens a sentence gets its capital letter ("Honestly? Nothing.").
+  return text.replace(/\{(\w+)\}/g, (m, k: string, at: number) => {
+    const v = vars[k];
+    if (v === undefined) return m;
+    return at === 0 || /[.!?]\s+$/.test(text.slice(0, at)) ? v.charAt(0).toUpperCase() + v.slice(1) : v;
+  });
 }
 
 /** Loose comparison for a claim against evidence ("Marcus Hale" vs "marcus hale."). */

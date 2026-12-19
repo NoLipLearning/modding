@@ -1,6 +1,6 @@
 import { callKey } from '@ci/shared';
 import type { World } from '../types';
-import { temperLine } from './temper';
+import { mildLine, temperLine } from './temper';
 
 export const LINES = {
   agit: [
@@ -25,6 +25,10 @@ export const LINES = {
     'Put the gun down, man!',
     "Whoa! I ain't got nothing!",
     'Over a traffic stop?!',
+    "It's a taillight! You want me to die over a taillight?!",
+    'Hands are up! Hands are up! Tell your trigger finger!',
+    'Is this the warning or the ticket?!',
+    "Easy! My insurance doesn't cover you!",
   ],
   reach: [
     'Hold up, hold up—',
@@ -78,7 +82,14 @@ const NEUTRAL: Record<LineSet, readonly string[]> = {
     "I didn't do anything!",
     'What do you want?',
   ],
-  gunOut: ['Whoa! Put that down!', "Don't shoot!", "I'm not armed!"],
+  gunOut: [
+    'Whoa! Put that down!',
+    "Don't shoot!",
+    "I'm not armed!",
+    "I'm unarmed! Write that down BEFORE, not after!",
+    'Whoa! Whoa! Use your words!',
+    "Everybody's filming, man. Think about your pension.",
+  ],
   reach: ['Hold on!', 'Wait, wait!', 'Just a second!'],
   recording: ["I'm recording this!", 'This is all on camera.', 'I know my rights.'],
   stall: ["I'm not moving.", 'Why? What did I do?', 'Just tell me what this is about.'],
@@ -116,5 +127,14 @@ export function freshLine(world: World, k: LineSet): string {
     if (e.type === 'speak' && e.who === 'driver' && all.includes(e.text)) recent.add(e.text);
   }
   const fresh = all.filter((l) => !recent.has(l));
-  return world.rng.pick(fresh.length ? fresh : all);
+  const picked = world.rng.pick(fresh.length ? fresh : all);
+  // The roadside set is an angry person's. Someone calm or nervous gets a line of their own
+  // (picked with their own dice, after the draw above, so the call plays out the same).
+  if (k === 'agit' && all === LINES.agit && world.driver) {
+    const mild = mildLine(world.driver, (l) =>
+      ev.slice(-400).some((e) => e.type === 'speak' && e.text === l),
+    );
+    if (mild) return mild;
+  }
+  return picked;
 }

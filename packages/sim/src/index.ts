@@ -64,6 +64,7 @@ export { seemsNote, TEMPER_WORD, type TemperState } from './driver/temper';
 export { TWIST_TEXT } from './driver/twists';
 export { aimedAtDriver } from './driver/actions';
 export { GRAB_LINES, GRAB_GIVE_UP, TASE_SCREAMS } from './driver/struggle';
+export { YELP_LINES } from './driver/yelps';
 export { CAM_OFF_PRESS, CAM_OFF_SECONDS, checkCondition, endMission, hasCamOff } from './mission';
 export { isFinished } from './world';
 export { updateTutorial } from './tutorial';

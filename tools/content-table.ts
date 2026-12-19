@@ -27,7 +27,7 @@ const walkOnIds = new Set<string>();
 for (const raw of incidentFiles) {
   const r = raw as { id?: string; base?: unknown; walkOns?: { id: string }[] };
   if (r.id && typeof r.base === 'string') bases.set(r.id, r.base);
-  for (const w of r.walkOns ?? []) walkOnIds.add(w.id);
+  for (const w of r.walkOns || []) walkOnIds.add(w.id);
 }
 
 // Voice clips on disk, by line key (any voice).

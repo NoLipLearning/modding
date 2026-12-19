@@ -29,80 +29,80 @@
       "tellEvery": [3, 7],
       "lines": {
         "greet": [
-          "Oh! Hi! Sorry! Hello, officer. Sorry about the light. Or me. Mostly me.",
-          "I've never been pulled over before. Is there a form? I'll fill out the form.",
-          "Good evening! I'm so sorry. I don't know what for yet, but I'm sorry.",
-          "Hello! Both hands are on the wheel. Are they on the wheel? They are. I checked."
+          "Hi! Hello! I did it. Whatever it is. Is there a form? I'll fill out the form.",
+          "Good evening! Both hands are on the wheel. Please don't shoot me. Ha ha. But don't.",
+          "Before you say anything: there's no body. Why did I say body?!",
+          "I've never been pulled over. Do I tip you? That's not a bribe! Unless that's normal!"
         ],
-        "whyPrefix": ["Oh no. Oh no.", "I'm so sorry!", "Was it me? It was me.", "Okay. Okay. Breathe."],
+        "whyPrefix": ["Oh no. Oh no.", "Was it me? It was me.", "Okay. Okay. Breathe.", "I confess!"],
         "whySuffix": [
-          "I'm so sorry.",
-          "I've never done this before.",
           "My mom is going to find out, isn't she?",
-          "Is this going on my permanent record?"
+          "Is this going on my permanent record?",
+          "I'll plead guilty. To anything. Pick one.",
+          "Please don't tase me. I've seen the videos."
         ],
         "licenseOk": [
-          "Here! Sorry! It's laminated. I laminated it. Is that bad?",
-          "Yes! Here! Sorry about my hands, they're doing a thing.",
-          "Right here. I practiced getting it out. In the driveway. Twice."
+          "Here! It's laminated. I laminated it. Is that a felony?",
+          "Here! Sorry about my hands. That's not drugs. That's just me.",
+          "Right here. I practiced getting it out slowly. So you wouldn't shoot me."
         ],
         "explain": [
-          "Okay. Okay. That's fair. I deserve that. Not really, but I deserve that.",
-          "Oh. Right. I'll never do it again. I mean it. I might cry. Sorry."
+          "That's fair. Lock me up. No! Don't! That was a figure of speech!",
+          "I'll never do it again. I'll never drive again. Do you want the car?"
         ],
-        "recordBad": ["Oh no. It said that? Of course it said that. Sorry!"],
-        "recordClean": ["Clean? Oh thank goodness. Sorry for doubting you. Dispatch. Everyone."],
+        "recordBad": ["Oh no. It said that? I was going to tell you! At the trial!"],
+        "recordClean": ["Clean? Really? Check again. No! Don't check again! Why do I talk?!"],
         "warn": [
-          "Thank you! Thank you so much! I'm going to drive so carefully. I'm going to drive like a snail. A legal snail.",
-          "Really? A warning? Can I hug you? No. Sorry. No."
+          "Thank you! I'm going to drive like a snail. A legal snail.",
+          "A warning? Can I hug you? No. That's assault. I've never assaulted anyone! Write that down!"
         ],
         "ticket": [
-          "That's fair. That's totally fair. Thank you for the ticket. Sorry. Thank you.",
-          "A ticket. Okay. I'll frame it. I mean pay it. Sorry."
+          "A ticket. That's fair. Thank you for not shooting me. Was that weird to say?",
+          "A ticket. Okay. I'll frame it. I mean pay it. I'll pay it twice."
         ],
         "out": [
-          "Out? Out of the car? Okay! Sorry! Stepping out!",
-          "Right, yes, exiting, I'm exiting, sorry about the seatbelt."
+          "Out of the car? Is this the part where... okay! Stepping out! Slowly!",
+          "Exiting! I'm exiting! Left foot! Right foot! No sudden feet!"
         ],
         "arrest": [
           "Arrested?! I've never even had a library fine!",
-          "Oh no. Oh no, no, no. Can I call my mom? Sorry. Can I?"
+          "Can I call my mom? She said this would happen. She says it every Christmas."
         ],
         "idle": [
-          "I'm just going to sit here. Very still. Being a good citizen.",
-          "*whispers* Don't move. Don't move. He's checking the computer.",
-          "Okay. Okay. Breathe. In. Out. In. Out."
+          "*whispers* Don't move. He's checking the computer. The computer knows about the grapes.",
+          "I'm just going to sit here. Very still. Like a hostage. A happy hostage!",
+          "Okay. Breathe. In. Out. In. Is breathing probable cause?"
         ],
         "chatInsult": [
-          "Oh. Okay. That's... fair. I'll write it down. Sorry.",
-          "I'm going to think about that in the shower for a year. Sorry.",
-          "Is that a thing I should apologize for? I'll apologize anyway. Sorry.",
-          "That's the nicest thing anyone's said to me this week. I mean, sort of."
+          "That's fair. I've said worse to myself today. Twice.",
+          "I'm going to think about that in the shower for a year.",
+          "Ha! Yes! Good one! Please don't hurt me.",
+          "That's the nicest thing anyone's said to me this week. That's not a joke."
         ],
         "chatThanks": [
-          "You're THANKING me? Oh. Oh, no. I'm going to cry. Sorry.",
-          "Thank YOU! For being so nice! About a thing I'm probably going to jail for!",
-          "Nobody's ever thanked me. Is it a trick? Sorry. It's not a trick.",
-          "You're welcome! I think! I'm writing that down!"
+          "You're THANKING me? Is this a trick? Is this the good cop part?",
+          "Thank YOU! For being so nice! About a thing I'm probably going to prison for!",
+          "Nobody's ever thanked me. I'm going to cry. It's not guilt crying.",
+          "You're welcome! I think! Should I have a lawyer for this?"
         ],
         "chatSorry": [
-          "No no no, I'm sorry! You said sorry and I said sorry. We're both sorry now.",
+          "No no no, I'm sorry! Now we're both sorry and nobody's in charge!",
           "You don't have to be sorry! I'll be sorry for both of us. I'm good at it.",
-          "It's okay! It's fine! I forgive you! For whatever! Sorry!",
+          "A cop apologized to me. Oh God. I'm about to die, aren't I?",
           "Please don't apologize, I don't have a response ready."
         ],
         "chatSmall": [
-          "Oh! Good! My night's good! A little scary! Mostly good!",
-          "Nice night! Yes! The sky is... up there! Nice!",
-          "It's going great! I mean, I'm being pulled over, but, like, in a good way!",
+          "My night's good! A little scary! I've seen my whole life twice!",
+          "Nice night! Yes! The sky is... up there! Legally!",
+          "It's going great! I'm being pulled over, but, like, in a good way!",
           "Thank you for asking! I rehearsed 'good.' Good!"
         ]
       },
       "unasked": [
         "Is it okay if I breathe? I've been holding it since the lights came on.",
-        "I once got a library fine. I paid it. I just want that on the record.",
-        "My hands are sweating. That's not guilt. That's just me. I sweat at weddings.",
-        "I've never been pulled over before. Is this going well? It feels like it's going badly."
+        "I ate a grape at the store in 2019. I didn't pay for it. I need someone to know.",
+        "My hands are sweating. That's not guilt. I sweat at weddings. And funerals. And this.",
+        "I've already picked my prison nickname. It's 'Please.'"
       ],
       "questionsBack": [
         {
@@ -111,21 +111,21 @@
             {
               "label": "Reassure",
               "say": "You're not going to jail for this. Relax.",
-              "reply": "Okay. Okay. Thank you. I'm going to cry a little, ignore it.",
+              "reply": "Okay. Thank you. I'm going to cry a little. Don't put it in the report.",
               "panic": -12,
               "fear": -8
             },
             {
               "label": "Honest",
               "say": "Depends what comes back. Sit tight.",
-              "reply": "That's fair. That's terrifying, but it's fair.",
+              "reply": "That's fair. That's terrifying, but it's fair. I'll say goodbye to my plants.",
               "panic": 6,
               "fear": 4
             },
             {
               "label": "Joke",
               "say": "Only if sweating becomes illegal.",
-              "reply": "Ha. Ha ha. Oh god, is it going to?",
+              "reply": "Ha. Ha ha. Oh God, is it going to? I should move.",
               "panic": -5
             }
           ]
@@ -136,14 +136,14 @@
             {
               "label": "Hands down",
               "say": "You can put them on the wheel. That's fine.",
-              "reply": "On the wheel. Yes. Ten and two. Like the test.",
+              "reply": "On the wheel. Yes. Ten and two. Like the test. I failed the test twice.",
               "panic": -8,
               "fear": -4
             },
             {
               "label": "Keep them up",
               "say": "Keep them where I can see them.",
-              "reply": "Up. Yes. They're staying up. Forever if you want.",
+              "reply": "Up. Yes. They're staying up. I'll sleep like this.",
               "panic": 4,
               "fear": 3
             }
@@ -1103,66 +1103,104 @@
       "seatTells": ["film", "eat"],
       "tellEvery": [6, 12],
       "lines": {
-        "greet": ["Hey.", "...Sup.", "Yeah?", "*lowers music by one notch* What."],
-        "whyPrefix": ["Uh.", "I mean.", "Yeah, no.", "Okay, so."],
-        "whySuffix": ["Anyway.", "Whatever.", "So can I go.", "Cool story."],
+        "greet": [
+          "*lowers music by one notch* What.",
+          "Oh my God. An actual cop. I thought you guys were, like, a podcast thing.",
+          "Hi. Before you start: no.",
+          "Is this about the speeding, or are you just lonely."
+        ],
+        "whyPrefix": ["Uh.", "I mean.", "Okay, so.", "Bro."],
+        "whySuffix": [
+          "Anyway.",
+          "So can I go.",
+          "Is that, like, your whole job?",
+          "Cool, are we done being weird."
+        ],
         "licenseOk": [
-          "Here.",
+          "Here. The picture's bad. Don't say anything.",
           "*hands over, doesn't look up*",
           "It's right there. Obviously.",
-          "Yeah, one sec. It's behind my phone."
+          "One sec. It's behind my vape. That's not a vape."
         ],
-        "licenseRefuse": ["It's at home. Probably."],
-        "licenseRelent": ["Fine."],
-        "explain": ["Kay.", "Cool. Cool cool cool.", "Mhm. Totally.", "Sure, whatever you say, officer."],
-        "explainAgain": ["...Yeah, okay, I get it. God."],
-        "recordBad": ["Oh. That's, like, old.", "That's not even mine. Technically.", "...Huh. Okay."],
-        "recordClean": ["Told you.", "Yup.", "Cool. Great. Nice."],
-        "warn": ["Sweet.", "Thanks, I guess.", "Cool. Bye.", "Finally."],
-        "warnBad": ["Wait, that's it? Cool. Bye."],
-        "ticket": ["Ugh. Really?", "Whatever. My dad'll pay.", "Cool. Great. Love it."],
-        "out": ["Ugh. Fine.", "*sighs, takes one earbud out* Out. Okay.", "Do I have to? K."],
+        "licenseRefuse": ["It's at home. Probably. With my will to live."],
+        "licenseRelent": ["Fine. God. Take my whole identity."],
+        "explain": [
+          "Kay.",
+          "Cool. Cool cool cool.",
+          "Wow. They gave you a gun AND a speech.",
+          "Sure. Did you practice that in the mirror?"
+        ],
+        "explainAgain": ["...Yeah, okay. You said it slower. Thank you."],
+        "recordBad": [
+          "Oh. That's old. I was fifteen. I'm a different person. I'm sixteen.",
+          "That's not even mine. Technically. Legally. Spiritually.",
+          "...Huh. So the computer snitches. Cool."
+        ],
+        "recordClean": [
+          "Told you.",
+          "Yup. Squeaky. Unlike your brakes.",
+          "Cool. Can the computer also tell you to let me go."
+        ],
+        "warn": [
+          "Sweet.",
+          "A warning. Wow. I'll treasure it.",
+          "Cool. Bye. Love this for us.",
+          "Finally. I aged, like, a year."
+        ],
+        "warnBad": ["Wait, that's it? With my record? You're bad at this. Bye."],
+        "ticket": [
+          "Ugh. Really? Do you get, like, commission?",
+          "Whatever. My dad'll pay. He pays for everything but attention.",
+          "Cool. Great. I'm posting your badge number."
+        ],
+        "out": [
+          "Ugh. Fine. If I get murdered, it's content.",
+          "*sighs, takes one earbud out* Out. Okay.",
+          "Do I have to? K. Don't touch my hair."
+        ],
         "arrest": [
-          "Wait, what? Wait. Seriously? Like, seriously?",
-          "Oh my God. Oh my GOD. Mom's going to kill me.",
-          "Dude. Wait."
+          "Wait, what? Seriously? I have, like, a chem test.",
+          "Oh my GOD. Mom's going to kill me. Can you do it first?",
+          "Dude. Wait. Do the cuffs come in another size."
         ],
         "idle": [
           "*scrolling* ...",
-          "*sighs loudly*",
-          "*to phone* Yeah. I'm. At a thing. Cop. Yeah. No. Lol.",
-          "*music turns up* *music turns down* *sighs*"
+          "*sighs loudly, at you specifically*",
+          "*to phone* Yeah. Cop. No. Old. Like, thirty. Yeah, still talking.",
+          "*takes a selfie with your cruiser in it*"
         ],
         "chatInsult": [
-          "Okay. Sure. Whatever.",
-          "Lol. Burn. Wow.",
-          "...Got it, I guess.",
-          "Cool story, officer."
+          "Lol. You rehearsed that.",
+          "Okay. From a guy in a clip-on tie.",
+          "...Wow. My therapist is gonna hear about you.",
+          "Cool story, officer. Tell it to your divorce."
         ],
         "chatThanks": [
-          "Yeah. No problem. Or whatever.",
+          "Yeah. Don't make it a thing.",
           "Sure. Np.",
-          "Uh-huh. Sure. It's fine.",
-          "Cool, thanks, I guess, for thanking me."
+          "Ew. Okay. You're welcome.",
+          "Did a cop just thank me? Screenshot."
         ],
         "chatSorry": [
           "It's whatever. Seriously.",
           "Okay. Don't make it weird.",
-          "Ugh. Fine. Stop being sorry at me.",
-          "Cool. Whatever. Moving on."
+          "Ugh. Stop being sorry at me. Be sorry at your sergeant.",
+          "Apology noted. It's going in the group chat."
         ],
         "chatSmall": [
-          "Good. I guess.",
-          "Ugh. It's a night. Like, it's night.",
-          "Fine, officer. Just. Fine.",
-          "It's going. Like, it's a thing that's going."
+          "Good. I guess. It was better four minutes ago.",
+          "It's a night. Like, it's dark. Great detective work.",
+          "Fine, officer. How's the pension looking.",
+          "Are we, like, bonding? Please don't."
         ]
       },
       "unasked": [
-        "*sighs* How long is this going to take, like, in minutes.",
+        "*sighs* How long is this going to take. Like, in TikToks.",
         "I have, like, a thing.",
         "Can I have my phone back? It's in my hand. I mean can I use it.",
-        "So, like, am I free to go or whatever?"
+        "Not to be rude, but you have, like, big substitute-teacher energy.",
+        "So am I free to go, or do you need to feel tall a little longer?",
+        "My dad knows a lawyer. He IS a lawyer. He's just not a good one."
       ],
       "questionsBack": [
         {
@@ -1171,19 +1209,19 @@
             {
               "label": "Maybe",
               "say": "It could, yeah.",
-              "reply": "Ugh. Great. That's, like, a huge bummer.",
+              "reply": "Ugh. Great. Guess I'll just be a cop, then.",
               "fear": 6
             },
             {
               "label": "Doubt it",
               "say": "Probably not.",
-              "reply": "Okay. Cool. That's, like, fine, then.",
+              "reply": "Cool. So this was, like, for nothing. Love that.",
               "fear": -4
             },
             {
               "label": "Behave",
               "say": "Depends how this goes.",
-              "reply": "K. I'll, like, be good. For once.",
+              "reply": "K. I'll be good. This is my good face. This is it.",
               "fear": 2
             }
           ]
@@ -1194,19 +1232,19 @@
             {
               "label": "Not yet",
               "say": "Not if it stays small.",
-              "reply": "Oh. Cool. That's, like, huge.",
+              "reply": "Oh. Cool. You're, like, almost a person.",
               "fear": -4
             },
             {
               "label": "Maybe",
               "say": "That depends.",
-              "reply": "...Oh. Okay. That's. Wow. Okay.",
+              "reply": "...Oh. Okay. Then I'm telling them about you first.",
               "panic": 6
             },
             {
               "label": "Yes",
               "say": "Probably, yeah.",
-              "reply": "Ugh. WHY would you say that.",
+              "reply": "Ugh. WHY. Tase me instead. Seriously. Tase me.",
               "anger": 4
             }
           ]

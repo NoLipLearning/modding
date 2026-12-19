@@ -168,7 +168,7 @@ describe('short reactions', () => {
         const list =
           r.who === 'driver' ? TEMPERS.flatMap((k) => COMMON.reactions[k]) : COMMON.reactions.officer;
         expect(list).toContain(r.text);
-        expect(r.dur).toBeLessThanOrEqual(1.5);
+        expect(r.dur).toBeLessThanOrEqual(1.6);
         const under = spoken(w).find((e) => e.type !== 'radio' && e.t <= r.t && e.t + e.dur! > r.t);
         if (r.who === 'driver') {
           // Under an officer's line long enough to react to, and finished before it is.

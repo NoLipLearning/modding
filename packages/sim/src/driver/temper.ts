@@ -248,6 +248,29 @@ const POOL: Partial<Record<Temper, readonly string[]>> = {
   hostile: HOSTILE_LINES,
 };
 
+const CALM_LINES = [
+  'Evening, officer. Is this about the taillight or my general vibe?',
+  "Take your time. I've already missed the thing.",
+  "I'm guessing this isn't a raffle.",
+  'Hands where you can see them. I read the pamphlet.',
+  "Whatever it was, I'm sure the camera got it.",
+  'No rush. The only meter running is my dignity.',
+  'Is there a customer survey after this?',
+  "License is in my back pocket. I'm saying that before I move.",
+  'I voted for the police budget. Just putting that out there.',
+  "If this is a checkpoint, I'd like to note that I checked.",
+];
+
+/** What a calm or nervous person says where the roadside set would have them pick a fight (null for anyone else). */
+export function mildLine(d: Driver, saidLately: (line: string) => boolean): string | null {
+  const pool = d.temper.kind === 'calm' ? CALM_LINES : d.temper.kind === 'nervous' ? NERVOUS_LINES : null;
+  if (!pool) return null;
+  return withDice(d, (rng) => {
+    const fresh = pool.filter((l) => !saidLately(l));
+    return rng.pick(fresh.length ? fresh : pool);
+  });
+}
+
 /** Sometimes a line only this temperament would say, for the moods that fill most of the talk (null: use the call's own). */
 export function temperLine(d: Driver, set: string): string | null {
   const pool = POOL[d.temper.kind];
