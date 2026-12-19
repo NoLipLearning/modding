@@ -76,7 +76,9 @@ import { mountEditor } from './editor/mount';
 import { installDebugApi, type DebugHost, type StartOpts } from './debugApi';
 import { assetStatus } from './render/assets';
 import { createPlay } from './play';
-import { audioLog, initAudio, sceneLevels, setScene, setVolumes, sting } from './audio/sfx';
+import { audioLog, gameAudioStream, initAudio, sceneLevels, setScene, setVolumes, sting } from './audio/sfx';
+import { clipFileName, createBugClipRecorder, downloadClip, type BugClip } from './bugClip';
+import { sendClipToSentry } from './sentry';
 import { clipStats } from './audio/clips';
 import {
   clearLedger,
@@ -528,6 +530,48 @@ export function createApp(screen: HTMLCanvasElement) {
     seed: o.seed ?? pinnedSeeds.shift() ?? Math.floor(Math.random() * 2 ** 31),
   });
 
+  /** Bug clips: the last 10-20 s of play, picture and sound, ready for a bug report (F8). */
+  const bugClips = createBugClipRecorder(screen, gameAudioStream);
+  let pendingClip: Promise<BugClip | null> | null = null;
+  const bugSaveCopy = document.getElementById('bugSaveCopy') as HTMLInputElement | null;
+  const bugClipNote = document.getElementById('bugClipNote');
+  const showClipNote = async () => {
+    if (!bugClipNote) return;
+    const wrap = bugClipNote.closest<HTMLElement>('.bugClip');
+    if (!pendingClip) {
+      bugClipNote.textContent = !settings.bugClips
+        ? 'Bug clips are off (Settings), so no video goes with this one.'
+        : bugClips.supported
+          ? 'No clip this time: the recording starts a few seconds into a call.'
+          : "This browser can't record the game, so no video goes with this one.";
+      if (wrap) wrap.dataset.has = 'no';
+      return;
+    }
+    bugClipNote.textContent = 'Saving the last seconds of video…';
+    const c = await pendingClip;
+    bugClipNote.textContent = c
+      ? `Video of the last ${Math.round(c.seconds)} seconds is attached (${(c.blob.size / 1e6).toFixed(1)} MB, with sound).`
+      : 'The video could not be saved this time.';
+    if (wrap) wrap.dataset.has = c ? 'yes' : 'no';
+  };
+  /** F8 opens the bug report the moment the player presses it. */
+  let bugOnPause = false;
+  const bugHint = document.getElementById('bugHint');
+  addEventListener(
+    'keydown',
+    (e) => {
+      if (e.code !== 'F8' || e.repeat || mode !== 'play' || !play.world) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (pauseUi.visible) pauseUi.openBug();
+      else {
+        bugOnPause = true;
+        play.input.pause();
+      }
+    },
+    true,
+  );
+
   const pauseUi = bindPause(
     settings,
     () => {
@@ -536,11 +580,29 @@ export function createApp(screen: HTMLCanvasElement) {
     },
     {
       report: async (text) => {
-        const r = await sendReport({ kind: 'bug', text, context: reportContext() });
+        // The clip of the last seconds (taken when the bug screen opened): saved to the player's
+        // Downloads and sent to Sentry, whose id goes in the GitHub issue.
+        const clip = pendingClip ? await pendingClip : null;
+        pendingClip = null;
+        const ctx = reportContext();
+        let clipNote = '';
+        if (clip) {
+          const name = clipFileName(clip.ext);
+          if (bugSaveCopy?.checked !== false) downloadClip(clip, name);
+          const id = await sendClipToSentry(text, clip, name, {
+            build: BUILD_ID,
+            call: String(ctx.call ?? ''),
+            seed: String(ctx.seed ?? ''),
+          });
+          const mb = (clip.blob.size / 1e6).toFixed(1);
+          ctx.clip = `${clip.seconds} s, ${mb} MB, ${name}${id ? `, Sentry feedback ${id}` : ", not uploaded (saved on the player's computer)"}`;
+          clipNote = id ? ' The video clip went with it.' : ` The clip is in your Downloads as ${name}.`;
+        }
+        const r = await sendReport({ kind: 'bug', text, context: ctx });
         if (r.ok)
           return {
             ok: true,
-            message: r.issue ? `Sent as report #${r.issue}. Thank you!` : 'Sent. Thank you!',
+            message: `${r.issue ? `Sent as report #${r.issue}.` : 'Sent.'}${clipNote} Thank you!`,
           };
         // No server to take it: copy it, so it can be pasted to the developers instead.
         const copied = await navigator.clipboard
@@ -555,6 +617,11 @@ export function createApp(screen: HTMLCanvasElement) {
         };
       },
       resume: () => play.input.resume(),
+      openBug: () => {
+        // Freeze the clip the moment the bug screen opens, so it shows the bug, not the typing.
+        if (!pendingClip && bugClips.recording) pendingClip = bugClips.take();
+        void showClipNote();
+      },
       restart: (sameSeed) => start(sameSeed ? lastRun : freshSeed(lastRun)),
       skip: () => {
         markRideAlong();
@@ -1446,6 +1513,13 @@ export function createApp(screen: HTMLCanvasElement) {
       const q = governor.frame(ms);
       if (q) applyPreset(QUALITY[q]);
     }
+    bugClips.tick(
+      ms,
+      settings.bugClips && mode === 'play' && !!play.world,
+      mode === 'play' && play.input.paused,
+    );
+    const hintOff = !(mode === 'play' && play.world && !play.input.paused);
+    if (bugHint && bugHint.hidden !== hintOff) bugHint.hidden = hintOff;
     if (mode === 'play') {
       hordeHud.update(play.world ?? null, play.world?.t ?? 0, play.coop?.me ?? 0);
       if (play.world) readSearchEvents(play.world);
@@ -1476,7 +1550,13 @@ export function createApp(screen: HTMLCanvasElement) {
               ? { daily: dailyRun.official ? ('official' as const) : ('practice' as const) }
               : {}),
           });
-        } else pauseUi.hide();
+          if (bugOnPause) pauseUi.openBug();
+          bugOnPause = false;
+        } else {
+          pauseUi.hide();
+          // Back to playing: a clip taken but not sent is dropped; recording carries on.
+          pendingClip = null;
+        }
       }
       if (play.coop && coop.status !== 'closed') {
         voice.update();
