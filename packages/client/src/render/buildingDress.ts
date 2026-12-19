@@ -11,7 +11,8 @@ import { toon, toonUnique } from './style';
  */
 export function dressOutside(inside: NonNullable<Level['interior']>, root: THREE.Object3D): void {
   type R = { minX: number; maxX: number; minZ: number; maxZ: number };
-  const areas: R[] = inside.floors.map((f) => ({ ...f.area }));
+  // A shop or house opened up by `openUp` is dressed outside by its own kit.
+  const areas: R[] = inside.floors.filter((f) => !f.shell).map((f) => ({ ...f.area }));
   const walls = inside.walls.map((w) => ({ a: w.from, b: w.to, h: w.height ?? inside.height }));
   /** The tallest wall along this area's outline (placed buildings keep their own wall height). */
   const heightOf = (r: R) => {

@@ -126,6 +126,8 @@ const InteriorS = z.object({
       area: Aabb2S,
       kind: z.enum(['wood', 'carpet', 'tile', 'concrete']),
       color: ColorS.optional(),
+      /** The inside of a shop or house whose outside its own kit draws (made by `openUp`): no extra cornice or roof deck. */
+      shell: z.boolean().optional(),
     }),
   ),
   /** Named areas for room clearing; a room can be several boxes (an L-shaped hall). */
@@ -317,6 +319,8 @@ export const LevelSchema = z.object({
          * shell is not a solid block and the walls you see are the interior's own.
          */
         hollow: z.boolean().optional(),
+        /** Its walk-in inside was made by `openUp` (walls with real door and window holes), not placed. */
+        shell: z.boolean().optional(),
         /**
          * Rooms (numbered from 1, like the painted numbers) you can walk into: a placed interior fills
          * each one, so that room has no solid block, painted door or window; the rest stay solid.
