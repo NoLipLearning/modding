@@ -26,6 +26,7 @@ export default defineConfig({
       'packages/sim/test/horde.test.ts',
       'packages/sim/test/hordeFall.test.ts',
       'packages/sim/test/hordeCoop.test.ts',
+      'packages/client/test/hordeDrawCalls.test.ts',
       // Shooting, death, ragdoll, taser, cuffing, K9.
       'packages/sim/test/combat.test.ts',
       'packages/sim/test/ragdoll-world.test.ts',
