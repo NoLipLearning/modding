@@ -388,7 +388,7 @@ const SCENES: Scene[] = [
     setup: async (page) => {
       await page.evaluate(() => {
         const ci = window.__ci as unknown as Ci;
-        ci.start({ seed: 3, mission: 'cartel-shootout', driverMode: 'asHappened', levelId: 'neighborhood' });
+        ci.start({ seed: 3, mission: 'cartel-shootout', driverMode: 'asHappened' });
         ci.world().officer.hp = 100000;
         ci.advance(3);
       });
