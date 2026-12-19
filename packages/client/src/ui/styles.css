@@ -348,6 +348,8 @@ kbd {
   letter-spacing: 0.08em;
   color: #8a93a3;
   text-transform: uppercase;
+  /* Room for the bug button in the bottom-right corner. */
+  padding-right: 100px;
 }
 /* debrief */
 .outcome {
@@ -2890,20 +2892,27 @@ section[data-screen='settings'][data-tab='quick'] .cols > div > :not([data-quick
   border-radius: 3px;
 }
 
-/* Bug reports: the always-there F8 reminder in a call, and the bug view's clip note. */
+/* Bug reports: the bug button, always in the bottom right (click or F8), and the bug view's clip note. */
 #bugHint {
   position: fixed;
   right: 14px;
   bottom: 14px;
-  z-index: 5;
+  z-index: 60;
   padding: 4px 9px;
+  border: 1px solid rgba(255, 207, 107, 0.35);
   border-radius: 3px;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.45);
   color: rgba(255, 236, 200, 0.85);
   font:
     600 12px/1.4 system-ui,
     sans-serif;
-  pointer-events: none;
+  cursor: pointer;
+}
+#bugHint:hover,
+#bugHint:focus-visible {
+  background: rgba(0, 0, 0, 0.7);
+  color: #ffcf6b;
+  border-color: #ffcf6b;
 }
 #bugHint kbd {
   font-size: 11px;

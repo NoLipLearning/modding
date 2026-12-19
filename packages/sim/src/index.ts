@@ -1,4 +1,9 @@
 export * from './types';
+export {
+  topicFor as conversationTopic,
+  choices as conversationTurns,
+  prompt as conversationPrompt,
+} from './dialogue/checkin';
 export { DEFAULT_EQUIPMENT } from './equipment';
 export * from './modifiers';
 export { createRng, type Rng } from './rng';
@@ -274,6 +279,7 @@ export * from './pursuitTries';
 export * from './officerDown';
 export * from './balance';
 export * from './faces';
+export type { Expression, ExpressionCue } from './dialogue/expressions';
 export { BANDAGE_S, bleeding, canBandage, type OfficerWound, type OfficerZone } from './officerWounds';
 export * from './awards';
 export {

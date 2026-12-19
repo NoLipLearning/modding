@@ -1,3 +1,5 @@
+import { drawPerformance, type Performance } from './expression';
+import type { Eyes } from './attention';
 import * as THREE from 'three';
 import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
 import type { Face } from '@ci/sim';
@@ -12,7 +14,8 @@ import { toonGradient } from './style';
  * x ±0.057 y 0.186, brows near y 0.226, mouth at y 0.072, nose tip y 0.123).
  */
 export type FaceKit = {
-  set(face: Face | undefined): void;
+  set(face: Face | undefined, opening?: number, eyes?: Eyes, performance?: Performance): void;
+  disposePerformance(): void;
   setSkin(hex: number): void;
   /** Re-wraps the face when the head was rebuilt or carved. Cheap when nothing changed. */
   sync(): void;
@@ -264,13 +267,39 @@ function draw(g: Ctx, face: Face, skin: string, dark: boolean, quirk = 0): void 
   }
 }
 
+// Keep the brows, eyes and cheeks of the original mood. Replace only the mouth area.
+function speaking(g: Ctx, step: number, face: Face) {
+  const y = py(MOUTH_Y - 0.005);
+  const radius = [0, 0.005, 0.011, 0.017][step]! * U;
+  const width = (face === 'nervous' ? 0.024 : face === 'hostile' ? 0.039 : 0.033) * U;
+  g.save();
+  g.shadowColor = 'transparent';
+  g.clearRect(0, py(0.093), W, H - py(0.093));
+  g.beginPath();
+  g.ellipse(px(0), y, width, radius, 0, 0, Math.PI * 2);
+  g.fillStyle = '#38151a';
+  g.fill();
+  line(g, 0.003);
+  g.stroke();
+  g.clip();
+  g.fillStyle = '#fff2d7';
+  g.fillRect(px(0) - width, y - radius, width * 2, Math.min(0.006 * U, radius * 0.45));
+  if (step > 1) {
+    g.beginPath();
+    g.fillStyle = '#d46b70';
+    g.ellipse(px(0.003), y + radius, width * 0.72, radius * 0.48, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.restore();
+}
+
 const css = (hex: number) => `#${hex.toString(16).padStart(6, '0')}`;
 const mats = new Map<string, THREE.MeshToonMaterial>();
 /** One material per picture, shared by everyone wearing that face (the drunk face is per skin colour). */
-function faceMaterial(face: Face, skin: number, quirk = 0): THREE.MeshToonMaterial {
+function faceMaterial(face: Face, skin: number, quirk = 0, opening = 0): THREE.MeshToonMaterial {
   const dark = new THREE.Color(skin).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3;
   const q = face === 'calm' ? quirk : 0;
-  const key = (face === 'drunk' ? `${face}|${skin}` : `${face}|${dark}`) + `|${q}`;
+  const key = (face === 'drunk' ? `${face}|${skin}` : `${face}|${dark}`) + `|${q}|${opening}`;
   let m = mats.get(key);
   if (m) return m;
   let map: THREE.Texture | null = null;
@@ -280,6 +309,7 @@ function faceMaterial(face: Face, skin: number, quirk = 0): THREE.MeshToonMateri
     canvas.width = W;
     canvas.height = H;
     draw(g, face, css(skin), dark, q);
+    if (opening) speaking(g, opening, face);
     map = new THREE.CanvasTexture(canvas);
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = 8;
@@ -296,6 +326,42 @@ function faceMaterial(face: Face, skin: number, quirk = 0): THREE.MeshToonMateri
   });
   mats.set(key, m);
   return m;
+}
+
+// Share the existing face texture. Only the sampling position near each dot eye moves.
+// At most four variants per material, regardless of how many people share the picture.
+const variants = new WeakMap<THREE.MeshToonMaterial, Map<Eyes, THREE.MeshToonMaterial>>();
+function eyesOn(m: THREE.MeshToonMaterial, eyes: Eyes) {
+  if (!eyes) return m;
+  let set = variants.get(m);
+  if (!set) variants.set(m, (set = new Map()));
+  const cached = set.get(eyes);
+  if (cached) return cached;
+  const out = m.clone();
+  out.customProgramCacheKey = () => 'pd-eye-motion-1';
+  out.onBeforeCompile = (shader) => {
+    shader.uniforms.eyeMotion = {
+      value: new THREE.Vector2(eyes < 2 ? eyes * 0.033 : 0, eyes === 3 ? 7 : eyes === 2 ? 2.2 : 1),
+    };
+    shader.fragmentShader =
+      'uniform vec2 eyeMotion;\n' +
+      shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `
+      #ifdef USE_MAP
+        vec2 uvEye=vMapUv;
+        float center=.608333+step(.5,uvEye.x)*.016667;
+        vec2 rel=vec2(abs(uvEye.x-.5)-.315,uvEye.y-center);
+        float weight=(1.-smoothstep(.094,.154,abs(rel.x)))*(1.-smoothstep(.08,.11,abs(rel.y)));
+        uvEye.x-=eyeMotion.x*weight;
+        if (abs(rel.x)<.13 && abs(rel.y)<.106) uvEye.y=center+clamp(rel.y*eyeMotion.y,-.11,.11);
+        diffuseColor*=texture2D(map,uvEye);
+      #endif
+    `,
+      );
+  };
+  set.set(eyes, out);
+  return out;
 }
 
 /** Slots the face may be drawn on: bare skin and the features sculpted into it. */
@@ -345,7 +411,12 @@ function wrap(head: FaceHead): THREE.BufferGeometry {
 }
 
 export function createFaceKit(head: () => FaceHead, skin: number, quirk = 0): FaceKit {
+  // Allocate a single reusable texture only for bodies with a speaking part.
+  let live: THREE.MeshToonMaterial | undefined;
+  let last = '';
   let shown: Face = 'calm';
+  let opening = 0;
+  let eyes: Eyes = 0;
   let skinHex = skin;
   let on: THREE.Mesh | null = null;
   let geoOf: THREE.BufferGeometry | null = null;
@@ -370,16 +441,56 @@ export function createFaceKit(head: () => FaceHead, skin: number, quirk = 0): Fa
   return {
     meshes: [mesh],
     sync,
-    set(wanted) {
+    disposePerformance() {
+      live?.map?.dispose();
+      live?.dispose();
+      live = undefined;
+      last = '';
+    },
+    set(wanted, amount = 0, motion = 0, performance) {
       const face = wanted ?? 'calm';
-      if (face === shown) return;
+      const next = face === 'out' ? 0 : Math.min(3, Math.max(0, amount | 0));
+      const gaze = face === 'calm' || face === 'nervous' || face === 'hostile' ? motion : 0;
+      if (performance && typeof document !== 'undefined') {
+        const key = [performance.key, next, gaze, skinHex].join('/');
+        if (last === key) return;
+        if (!live) {
+          const canvas = document.createElement('canvas');
+          canvas.width = W;
+          canvas.height = H;
+          live = faceMaterial('calm', skinHex, 0).clone();
+          live.map = new THREE.CanvasTexture(canvas);
+          live.map.colorSpace = THREE.SRGBColorSpace;
+          live.map.generateMipmaps = false;
+          live.map.minFilter = THREE.LinearFilter;
+        }
+        const g = (live.map!.image as HTMLCanvasElement).getContext('2d');
+        if (g) {
+          drawPerformance(
+            g,
+            performance,
+            next,
+            gaze,
+            new THREE.Color(skinHex).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3,
+          );
+          live.map!.needsUpdate = true;
+          mesh.material = live;
+          last = key;
+          return;
+        }
+      }
+      if (!last && face === shown && opening === next && eyes === gaze) return;
+      last = '';
+      eyes = gaze;
+      opening = next;
       shown = face;
-      mesh.material = faceMaterial(face, skinHex, quirk);
+      mesh.material = eyesOn(faceMaterial(face, skinHex, quirk, opening), eyes);
     },
     setSkin(hex) {
       if (hex === skinHex) return;
       skinHex = hex;
-      mesh.material = faceMaterial(shown, hex, quirk);
+      last = '';
+      mesh.material = eyesOn(faceMaterial(shown, hex, quirk, opening), eyes);
     },
   };
 }

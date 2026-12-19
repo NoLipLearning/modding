@@ -550,9 +550,11 @@ export function createApp(screen: HTMLCanvasElement) {
     if (!pendingClip) {
       bugClipNote.textContent = !settings.bugClips
         ? 'Bug clips are off (Settings), so no video goes with this one.'
-        : bugClips.supported
-          ? 'No clip this time: the recording starts a few seconds into a call.'
-          : "This browser can't record the game, so no video goes with this one.";
+        : !(mode === 'play' && play.world)
+          ? 'Not in a call, so no video goes with this one. Just tell us what happened.'
+          : bugClips.supported
+            ? 'No clip this time: the recording starts a few seconds into a call.'
+            : "This browser can't record the game, so no video goes with this one.";
       if (wrap) wrap.dataset.has = 'no';
       return;
     }
@@ -563,23 +565,37 @@ export function createApp(screen: HTMLCanvasElement) {
       : 'The video could not be saved this time.';
     if (wrap) wrap.dataset.has = c ? 'yes' : 'no';
   };
-  /** F8 opens the bug report the moment the player presses it. */
+  /**
+   * F8, or the bug button that is always in the bottom right, opens the bug report: in a call it
+   * pauses first (the clip is kept); anywhere else (menus, lobby, results) it opens on its own.
+   */
   let bugOnPause = false;
-  const bugHint = document.getElementById('bugHint');
-  addEventListener(
-    'keydown',
-    (e) => {
-      if (e.code !== 'F8' || e.repeat || mode !== 'play' || !play.world) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
+  const openBugReport = () => {
+    if (mode === 'play' && play.world) {
       if (pauseUi.visible) pauseUi.openBug();
       else {
         bugOnPause = true;
         play.input.pause();
       }
+    } else if (!pauseUi.visible) pauseUi.openBugAlone();
+  };
+  addEventListener(
+    'keydown',
+    (e) => {
+      if (e.code !== 'F8' || e.repeat) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openBugReport();
     },
     true,
   );
+  const bugHint = document.getElementById('bugHint');
+  const bugView = document.querySelector<HTMLElement>('#pause section[data-view="bug"]');
+  bugHint?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    (e.currentTarget as HTMLElement).blur();
+    openBugReport();
+  });
 
   const pauseUi = bindPause(
     settings,
@@ -1523,13 +1539,14 @@ export function createApp(screen: HTMLCanvasElement) {
       if (q) applyPreset(QUALITY[q]);
     }
     if (bugClips.recording) updateClipMics();
+    // The bug button stays in the corner everywhere, except over the bug report it opens.
+    const bugOpen = pauseUi.visible && !!bugView && !bugView.hidden;
+    if (bugHint && bugHint.hidden !== bugOpen) bugHint.hidden = bugOpen;
     bugClips.tick(
       ms,
       settings.bugClips && mode === 'play' && !!play.world,
       mode === 'play' && play.input.paused,
     );
-    const hintOff = !(mode === 'play' && play.world && !play.input.paused);
-    if (bugHint && bugHint.hidden !== hintOff) bugHint.hidden = hintOff;
     if (mode === 'play') {
       hordeHud.update(play.world ?? null, play.world?.t ?? 0, play.coop?.me ?? 0);
       if (play.world) readSearchEvents(play.world);
@@ -1544,7 +1561,7 @@ export function createApp(screen: HTMLCanvasElement) {
         secretWatch.update(dt, cam.position.x, cam.position.z, secretDir.x, secretDir.z);
       }
       if (play.world?.level.id === 'neighborhood') readSecretEvents(play.world);
-      if (play.input.paused !== pauseUi.visible) {
+      if (play.input.paused !== pauseUi.visible && !(pauseUi.alone && !play.world)) {
         if (play.input.paused) {
           // Nothing of the line being spoken should hang on, or leave the radio turned down.
           stopSpeech();
@@ -1579,7 +1596,7 @@ export function createApp(screen: HTMLCanvasElement) {
       return;
     }
     coopHud.hidden = true;
-    if (pauseUi.visible) pauseUi.hide();
+    if (pauseUi.visible && !pauseUi.alone) pauseUi.hide();
     if (mode === 'clip') return;
     // A clip is being made behind the review: the canvas is its to draw on until it is done.
     if (prep && mode === 'review') return;

@@ -15,6 +15,8 @@ export default defineConfig({
       'packages/sim/qa/**/*.qa.test.ts',
       // Traffic and patrol.
       'packages/sim/test/laneSide.test.ts',
+      'packages/client/test/bloodPools.test.ts',
+      'packages/client/test/clothImpact.test.ts',
       'packages/sim/test/traffic.test.ts',
       'packages/sim/test/shift.test.ts',
       // Traffic stops, end to end.
@@ -30,9 +32,15 @@ export default defineConfig({
       'packages/sim/test/struggle.test.ts',
       'packages/sim/test/friendlyFire.test.ts',
       // The dead stay silent, and voice lines do not talk over each other.
+      'packages/sim/test/checkins.test.ts',
       'packages/sim/test/floor.test.ts',
       'packages/sim/test/interrupt.test.ts',
       'packages/client/test/speechQueue.test.ts',
+      'packages/client/test/expressions.test.ts',
+      'packages/sim/test/expressions.test.ts',
+      'packages/client/test/npcSpeech.test.ts',
+      'packages/client/test/arcadeDialogue.test.ts',
+      'packages/client/test/localTranscript.test.ts',
       // Co-op stays in sync.
       'packages/sim/test/netcode.test.ts',
       'packages/sim/test/shiftNet.test.ts',

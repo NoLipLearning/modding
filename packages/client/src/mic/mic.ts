@@ -10,7 +10,7 @@ import { createOfflineListener, type Listener } from './offline';
 const DEADLINE_MS = 900;
 /** The offline listener thinks on this computer; a slow laptop's first phrase can take a moment. */
 const OFFLINE_DEADLINE_MS = 2500;
-/** The pick-a-line menu plays its highlighted line by itself after this long. */
+/** An unconfirmed suggestion expires without taking action. */
 const MENU_S = 4;
 /** A press shorter than this is a tap (it confirms the menu) rather than a talk. */
 const TAP_MS = 220;
@@ -40,7 +40,10 @@ export type MicHud = {
   reported: boolean;
 };
 
+export type LocalRecognizer = (clip: Clip, signal: AbortSignal) => Promise<string> | string;
 export type MicDeps = {
+  context?: (text: string) => VoiceAction | null;
+  session?: () => unknown;
   enabled: () => boolean;
   key: () => string;
   /** Orders that make sense right now. */
@@ -63,6 +66,7 @@ export function createMic(d: MicDeps) {
   const offline = d.offline ?? createOfflineListener();
   /** How this talk will be heard: on this computer, by the browser, wait for the download, or not at all. */
   const route = (): 'offline' | 'browser' | 'wait' | 'none' => {
+    if (local || externalInput) return 'offline';
     const want = d.listener?.() ?? 'offline';
     if (want === 'offline' && offline.state === 'ready') return 'offline';
     if (Ctor) return 'browser';
@@ -72,6 +76,29 @@ export function createMic(d: MicDeps) {
   let using: 'offline' | 'browser' | 'wait' = 'browser';
   let thinking = false;
   let down = 0;
+  let epoch = 0;
+  let local: LocalRecognizer | undefined;
+  let request: AbortController | undefined;
+  let session: unknown;
+  function cancel() {
+    thinking = false;
+    request?.abort();
+    request = undefined;
+    epoch++;
+    down = 0;
+    finish = null;
+    const r = rec;
+    rec = null;
+    r?.abort?.();
+    if (cap.holding) cap.end();
+    text = '';
+    alts = [];
+    menu = null;
+    misses = 0;
+    chip = null;
+    last = null;
+    what = 0;
+  }
   let rec: { stop(): void; abort?(): void } | null = null;
   let text = '';
   let alts: string[] = [];
@@ -87,15 +114,17 @@ export function createMic(d: MicDeps) {
   let t = 0;
 
   function listen(): void {
+    const token = epoch;
     text = '';
     alts = [];
-    if (!Ctor) return;
+    if (local || !Ctor) return;
     const r = new Ctor();
     r.lang = 'en-US';
     r.continuous = false;
     r.interimResults = true;
     r.maxAlternatives = 3;
     r.onresult = (e) => {
+      if (token !== epoch || rec !== r) return;
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const res = e.results[i]!;
         text = res[0]?.transcript?.trim() ?? text;
@@ -105,7 +134,8 @@ export function createMic(d: MicDeps) {
     };
     r.onerror = () => {};
     r.onend = () => {
-      if (rec === r) rec = null;
+      if (token !== epoch || rec !== r) return;
+      rec = null;
       finish?.();
     };
     rec = r;
@@ -126,10 +156,16 @@ export function createMic(d: MicDeps) {
       return;
     }
     // The best of the recogniser's alternatives that means something.
-    let verdict = interpret(heard, d.allowed, misses);
+    const match = (words: string) => {
+      const contextual = d.context?.(words);
+      return contextual && d.allowed(contextual)
+        ? { kind: 'match' as const, action: contextual, guess: false }
+        : interpret(words, d.allowed, misses);
+    };
+    let verdict = match(heard);
     for (const alt of alts) {
       if (verdict.kind === 'match') break;
-      const v = interpret(alt, d.allowed, misses);
+      const v = match(alt);
       if (v.kind === 'match') verdict = v;
     }
     if (verdict.kind === 'match') {
@@ -149,9 +185,18 @@ export function createMic(d: MicDeps) {
 
   function press(): void {
     if (!d.enabled() || d.blocked()) return;
+    thinking = false;
+    request?.abort();
+    request = undefined;
+    const token = ++epoch;
+    const old = rec;
+    rec = null;
+    old?.abort?.();
+    finish = null;
+    session = d.session?.();
     down = performance.now();
     void cap.open().then((ok) => {
-      if (!ok || !down) return;
+      if (!ok || token !== epoch || !down || d.blocked() || !d.enabled()) return;
       cap.begin();
       const r = route();
       using = r === 'offline' || r === 'wait' ? r : 'browser';
@@ -162,49 +207,87 @@ export function createMic(d: MicDeps) {
   }
 
   function release(): void {
+    if (d.blocked() || !d.enabled() || session !== d.session?.()) {
+      cancel();
+      return;
+    }
     const held = down ? performance.now() - down : 0;
     down = 0;
     if (!cap.holding) return;
     if (held < TAP_MS) {
       cap.end();
+      ++epoch;
       rec?.abort?.();
       rec = null;
       if (menu) confirm();
       return;
     }
+    menu = null;
     const clip = cap.end();
+    const token = epoch;
     // Still downloading the listener and no browser one to borrow: the HUD says so, nothing is judged.
     if (using === 'wait') return;
     const tooQuiet = !!clip && rms(clip.samples) < 0.01;
     if (tooQuiet) quiet = t + 2.5;
-    if (using === 'offline' && route() === 'offline') {
+    if (!local && using === 'offline' && route() === 'offline') {
       // Silence makes small models invent words, so a near-silent or tiny clip is never sent.
       if (!clip || tooQuiet || clip.seconds < 0.25) return resolve(clip);
       thinking = true;
       let settled = false;
       const done = (heard: string | null) => {
-        if (settled) return;
+        if (settled || token !== epoch) return;
         settled = true;
         thinking = false;
+        if (session !== d.session?.() || d.blocked() || !d.enabled()) return;
         text = heard ?? '';
         alts = text ? [text] : [];
         resolve(clip);
       };
       setTimeout(() => done(null), OFFLINE_DEADLINE_MS);
-      void offline.hear(clip).then(done);
+      void offline.hear(clip).then(done, () => done(null));
       return;
     }
     let done = false;
     const go = () => {
-      if (done) return;
+      if (done || token !== epoch || session !== d.session?.() || !d.enabled() || d.blocked()) return;
       done = true;
       finish = null;
+      ++epoch;
+      rec = null;
       resolve(clip);
     };
     finish = go;
-    if (!rec) go();
+    if (local) {
+      if (!clip || (quiet > t && rms(clip.samples) < 0.01)) {
+        finish = null;
+        return;
+      }
+      const controller = (request = new AbortController()),
+        recognize = local;
+      const expire = setTimeout(() => {
+        controller.abort();
+        go();
+      }, DEADLINE_MS);
+      void Promise.resolve()
+        .then(() => recognize(clip, controller.signal))
+        .then((words) => {
+          if (token === epoch && !controller.signal.aborted) text = words.trim();
+        })
+        .catch(() => {
+          /* a local failure never uploads audio to another provider */
+        })
+        .finally(() => {
+          clearTimeout(expire);
+          if (request === controller) request = undefined;
+          go();
+        });
+    } else if (!rec) go();
     else {
-      rec.stop();
+      try {
+        rec.stop();
+      } catch {
+        go();
+      }
       setTimeout(go, DEADLINE_MS);
     }
   }
@@ -213,6 +296,7 @@ export function createMic(d: MicDeps) {
     if (!menu) return;
     const m = menu;
     menu = null;
+    if (d.blocked() || !d.enabled() || session !== d.session?.()) return;
     const a = m.opts[m.sel];
     if (a && d.allowed(a)) {
       misses = 0;
@@ -235,20 +319,23 @@ export function createMic(d: MicDeps) {
     last = null;
   }
 
+  let externalInput = false;
   const isTarget = (e: KeyboardEvent) => {
     const el = e.target as HTMLElement | null;
     return !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
   };
   window.addEventListener('keydown', (e) => {
     if (isTarget(e)) return;
-    if (e.code === d.key() && !e.repeat) press();
-    else if (e.code === 'Backspace' && d.enabled()) report();
+    if (e.code === d.key() && !e.repeat) {
+      if (!externalInput) press();
+      else if (menu) confirm();
+    } else if (e.code === 'Backspace' && d.enabled()) report();
   });
   window.addEventListener('keyup', (e) => {
-    if (e.code === d.key()) release();
+    if (!externalInput && e.code === d.key()) release();
   });
   window.addEventListener('blur', () => {
-    if (cap.holding) release();
+    cancel();
   });
 
   return {
@@ -256,10 +343,13 @@ export function createMic(d: MicDeps) {
     update(dt: number): void {
       t += dt;
       cap.decay(dt);
-      if (d.enabled() && (d.listener?.() ?? 'offline') === 'offline') offline.warm();
+      if ((menu || down || finish || thinking) && (session !== d.session?.() || d.blocked() || !d.enabled()))
+        cancel();
+      if (!local && !externalInput && d.enabled() && (d.listener?.() ?? 'offline') === 'offline')
+        offline.warm();
       if (menu) {
         menu.left -= dt;
-        if (menu.left <= 0 || d.blocked()) confirm();
+        if (menu.left <= 0) menu = null;
       }
       if (!d.enabled() && cap.state === 'ready' && !cap.holding) cap.close();
     },
@@ -290,8 +380,9 @@ export function createMic(d: MicDeps) {
     },
     hud(): MicHud {
       const r = route();
-      const problem: MicHud['problem'] =
-        cap.state === 'denied'
+      const problem: MicHud['problem'] = externalInput
+        ? undefined
+        : cap.state === 'denied'
           ? 'denied'
           : cap.state === 'none'
             ? 'none'
@@ -312,13 +403,39 @@ export function createMic(d: MicDeps) {
         reported: reported > t,
       };
     },
+    setLocalRecognizer(recognize: LocalRecognizer | undefined) {
+      cancel();
+      externalInput = false;
+      local = recognize;
+    },
+    setExternalInput(active: boolean) {
+      cancel();
+      externalInput = active;
+      if (active) cap.close();
+    },
+    /** Entry for a local recognizer that already owns push-to-talk. Final results only. */
+    acceptTranscript(heard: string, clip: Clip | null = null) {
+      if (!d.enabled() || d.blocked() || !heard.trim()) return;
+      const same = session === d.session?.();
+      const previous = misses;
+      cancel();
+      if (same) misses = previous;
+      session = d.session?.();
+      text = heard.trim();
+      alts = [text];
+      resolve(clip);
+    },
     /** Tests: feeds a finished phrase as if it had been heard. */
     _hear(heard: string, clip: Clip | null = null): void {
+      session = d.session?.();
       text = heard;
       alts = [heard];
       resolve(clip);
     },
-    close: () => cap.close(),
+    close: () => {
+      cancel();
+      cap.close();
+    },
   };
 }
 export type Mic = ReturnType<typeof createMic>;

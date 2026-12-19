@@ -149,7 +149,13 @@ describe('dispatch banter', () => {
     };
     const a = run();
     expect(run()).toEqual(a);
-    const chat = a.filter((l) => banterLine(9, l.t, 1 / 30) === l.text);
+    // A line whose moment lands on a busy radio waits for a quiet stretch, so match by text.
+    const due = new Set<string>();
+    for (let i = 0; i < 30 * 900; i++) {
+      const line = banterLine(9, i / 30, 1 / 30);
+      if (line) due.add(line);
+    }
+    const chat = a.filter((l) => due.has(l.text));
     expect(chat.length).toBeGreaterThan(0);
     for (const l of chat) {
       const before = a.filter((x) => x.t < l.t).at(-1);

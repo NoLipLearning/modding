@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { buildSky, DAY_SKY, DUSK_SKY, skyFor } from './sky';
 import { litLevel, renderTime } from './timeOfDay';
 import { dimLit, flatShadows } from './dayLook';
+import { buildMarket } from './marketKit';
 import { buildGround } from './groundKit';
 import { buildEdges, type EdgeView } from './edgeKit';
 import { buildShops, type ShopView } from './shopKit';
@@ -203,6 +204,7 @@ export function buildLevelView(
     buildStreets(level, root, maxAniso);
     edges = buildEdges(level, root, props);
     shops = buildShops(level, root, props);
+    buildMarket(level, props);
     park = buildPark(level, root, props);
   }
   const interior = only ? null : buildInterior(level, root, maxAniso);

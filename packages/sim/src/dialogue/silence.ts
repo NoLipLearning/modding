@@ -43,9 +43,14 @@ export const CAN_TALK = ['in_car', 'standing', 'hands_up', 'kneeling', 'prone', 
 const pick = (world: World, lines: readonly string[], salt: number): string | undefined =>
   lines[Math.floor(chance(world, salt) * lines.length)];
 
-export function speak(world: World, text: string): void {
+export function speak(world: World, text: string, continuation?: number): void {
   const d = world.driver;
-  say(world, { type: 'speak', who: 'driver', text: d.temper.kind === 'drunk' ? slur(text) : text });
+  say(world, {
+    type: 'speak',
+    who: 'driver',
+    ...(continuation !== undefined ? { continuation } : {}),
+    text: d.temper.kind === 'drunk' ? slur(text) : text,
+  });
 }
 
 /** The nearest officer still standing: how far, whether he is looking at them, and what he is holding. */
@@ -70,10 +75,25 @@ export function officerNear(world: World): { near: number; facing: boolean; weap
 /** After they have said something to the quiet, they do not start something else straight away. */
 const THEN_WAIT = 10;
 
+/** Let the suspect ask for direction before another idle remark. */
+export function promptDue(world: World): boolean {
+  const s = world.floor.silence;
+  return s.prompts < PROMPT_MAX && world.t - s.from >= (s.prompts ? PROMPT_EVERY : PROMPT_S);
+}
+
 /** Once a tick, after the floor. */
 export function updateSilence(world: World): void {
   const f = world.floor;
   const s = f.silence;
+  const exchange = f.exchange;
+  if (
+    exchange &&
+    (exchange.until === undefined || (exchange.step !== 'done' && world.t <= exchange.until + 18))
+  ) {
+    s.from = world.t;
+    s.moved = s.asked;
+    return;
+  }
   const d = world.driver;
   const now = f.now.talk;
   // An officer speaking (to anyone) starts the clock again.
@@ -129,11 +149,7 @@ export function updateSilence(world: World): void {
   }
 
   // Nothing said to them for a long while: they ask what happens now.
-  if (
-    s.prompts < PROMPT_MAX &&
-    world.t - s.from >= (s.prompts ? PROMPT_EVERY : PROMPT_S) &&
-    quiet >= PROMPT_GAP
-  ) {
+  if (promptDue(world) && quiet >= PROMPT_GAP) {
     const text = pick(world, COMMON.prompts[mood], 23);
     if (!text) return;
     s.prompts++;

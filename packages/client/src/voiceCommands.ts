@@ -65,7 +65,7 @@ const PHRASES: readonly [VoiceAction, RegExp][] = [
   ],
   [
     'ask:going',
-    /\bwhere (are you|you) (going|headed|off to)\b|\bwhere to\b|\bheaded (home|to)\b|\bwhere'?s this (trip|drive) going\b/,
+    /\bwhere (are you|you) (going|headed|heading|off to)\b|\bwhere to\b|\bwhat(?:'s| is) your destination\b|\bheaded (home|to)\b|\bwhere'?s this (trip|drive) going\b/,
   ],
   [
     'ask:drinking',

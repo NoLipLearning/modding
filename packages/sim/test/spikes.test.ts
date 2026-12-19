@@ -168,6 +168,9 @@ describe('spike strips', () => {
     const w = patrol(true);
     const car = carOnAStraight(w);
     tick(w, {}, 30);
+    // Market traffic can cross the remote end of this test strip in the other lane.
+    // Isolate the passing car so any spike event really is a false hit.
+    w.cars = w.cars.filter((c) => !c.ai || c.id === car.id);
     // The near end of the strip is a metre and a half clear of the car's side.
     stripAhead(w, car, 9, STRIP_LEN / 2 + 2.5);
     const from = { ...car.pos };
