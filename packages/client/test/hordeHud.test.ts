@@ -21,6 +21,7 @@ test('a steady wave leaves the HUD alone and a new run drops the old banner', ()
     const world = {
       horde: { wave: 2, downed: 4 },
       civilians: [],
+      officers: [{}],
       events: [{ type: 'hordeWave', wave: 2 }],
     } as unknown as World;
     for (let i = 0; i < 1800; i++) hud.update(world, i / 60);
