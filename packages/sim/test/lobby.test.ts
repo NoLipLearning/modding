@@ -27,10 +27,13 @@ describe('the station lobby', () => {
       expect(site.points![k], k).toBeDefined();
   });
 
-  test('the lobby is open, the rest of the station stays solid', () => {
-    expect(solidAt(pt('suspectStart').x, pt('suspectStart').z)).toBe(false);
-    expect(solidAt(12, -93)).toBe(true);
-    expect(solidAt(33, -93)).toBe(true);
+  // The side wings are enterable now too (every building opens, Eric Dec 19), each by its own door,
+  // so a straight line from the lobby into either wing still hits a wall.
+  test('the lobby is open, and walls keep it apart from the rest of the station', () => {
+    const lobby = pt('suspectStart');
+    expect(solidAt(lobby.x, lobby.z)).toBe(false);
+    expect(walkable(level, lobby, { x: 12, z: -93 })).toBe(false);
+    expect(walkable(level, lobby, { x: 33, z: -93 })).toBe(false);
   });
 
   test('the shift start is not blocked', () => {
