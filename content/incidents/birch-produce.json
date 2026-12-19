@@ -73,43 +73,53 @@
     ],
     "gunOut": [
       "Hey! Put that away!",
-      "My hands are up. Look at me."
+      "My hands are up. Look at me.",
+      "Okay, okay! It's fruit, man! It's just fruit!"
     ],
     "reach": [
       "I was getting the invoice.",
-      "I've got the receipt folded up in here."
+      "I've got the receipt folded up in here.",
+      "It's a pen! I'm writing you a coupon!"
     ],
     "recording": [
       "Mind getting the name of the stand in there?",
-      "Film the fruit while you're at it."
+      "Film the fruit while you're at it.",
+      "Get my good side. The one by the peaches."
     ],
     "stall": [
       "I've got a customer coming back with cash.",
-      "Let me finish weighing these."
+      "Let me finish weighing these.",
+      "Hold on, the scale's still settling."
     ],
     "refuse": [
       "Don't go through my till.",
-      "Leave the boxes where they are."
+      "Leave the boxes where they are.",
+      "Those are organic. Don't touch them with your cop hands."
     ],
     "yelled": [
       "Rosa, I can hear you from here!",
-      "Hey, the whole street can hear you."
+      "Hey, the whole street can hear you.",
+      "Volume, officer. The peaches bruise."
     ],
     "calmOk": [
       "I'll get the truck.",
-      "Okay. Just let me put the soft ones on top."
+      "Okay. Just let me put the soft ones on top.",
+      "Fine. I'll take my local fruit somewhere more local."
     ],
     "calmMeh": [
       "I'm fine. I'm losing money standing here.",
-      "You buying anything?"
+      "You buying anything?",
+      "Great. Now the bees think I'm a criminal."
     ],
     "explainOk": [
       "Fair enough. Sign comes down.",
-      "Can I give the rest to the shelter?"
+      "Can I give the rest to the shelter?",
+      "Okay. New sign: 'Local-ish.'"
     ],
     "explainNo": [
       "I paid for today. I get today.",
-      "She's been after my spot for months."
+      "She's been after my spot for months.",
+      "Georgia is a state of mind."
     ]
   },
   "civilians": {
@@ -128,7 +138,7 @@
       "gag": "Cal still has a bite of peach in his mouth.",
       "say": [
         "He said he picked them this morning.",
-        "I asked him which orchard. He just pointed west.",
+        "Asked him which orchard. He waved at the parking lot like that's a place.",
         "They taste fine. That's what bothers me."
       ]
     }

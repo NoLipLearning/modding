@@ -32,12 +32,29 @@ export const STALE_AFTER = 6;
 export type Clock = { now: () => number; after: (seconds: number, fn: () => void) => void };
 
 type Item = { job: Job; at: number; resolve: (s: Spoken | null) => void };
-type Lane = { queue: Item[]; cur: { item: Item; gen: number } | null; freeAt: number; wake: boolean };
+type Lane = {
+  reservedUntil: number;
+  queue: Item[];
+  cur: { item: Item; gen: number } | null;
+  freeAt: number;
+  wake: number;
+};
 
 export class SpeechQueue {
   private lanes = new Map<string, Lane>();
   private gen = 0;
-  constructor(private clock: Clock) {}
+  constructor(
+    private clock: Clock,
+    private serial = false,
+  ) {}
+
+  /** A timed exchange supersedes a queued announcement. Keep waiting jobs behind it. */
+  reserve(seconds: number): void {
+    const lane = this.lane({ channel: 'voice' });
+    lane.reservedUntil = this.clock.now() + seconds;
+    if (lane.cur) this.finish(lane, lane.cur.gen, true);
+    else this.pump(lane);
+  }
 
   /** Resolves with what started playing, or null when the line was replaced, stale or cleared. */
   enqueue(job: Job): Promise<Spoken | null> {
@@ -66,7 +83,10 @@ export class SpeechQueue {
       for (const q of lane.queue) if (mine(q.job)) q.resolve(null);
       lane.queue = lane.queue.filter((q) => !mine(q.job));
       if (lane.cur && mine(lane.cur.item.job)) this.finish(lane, lane.cur.gen, true);
-      if (!channel) lane.freeAt = 0;
+      if (!channel) {
+        lane.freeAt = 0;
+        lane.reservedUntil = 0;
+      }
     }
   }
 
@@ -80,16 +100,21 @@ export class SpeechQueue {
   }
 
   /** True while a line on this channel is playing in any lane. */
-  busy(channel: Channel): boolean {
+  busy(channel?: Channel): boolean {
+    if (!channel) {
+      for (const lane of this.lanes.values())
+        if (lane.cur || lane.reservedUntil > this.clock.now()) return true;
+      return false;
+    }
     for (const lane of this.lanes.values())
       if (lane.cur && lane.cur.item.job.channel === channel) return true;
     return false;
   }
 
   private lane(job: Pick<Job, 'channel' | 'lane'>): Lane {
-    const key = job.lane ?? job.channel;
+    const key = this.serial ? 'foreground' : (job.lane ?? job.channel);
     let l = this.lanes.get(key);
-    if (!l) this.lanes.set(key, (l = { queue: [], cur: null, freeAt: 0, wake: false }));
+    if (!l) this.lanes.set(key, (l = { reservedUntil: 0, queue: [], cur: null, freeAt: 0, wake: 0 }));
     return l;
   }
 
@@ -103,11 +128,13 @@ export class SpeechQueue {
     });
     const next = lane.queue[0];
     if (!next) return;
-    if (t < lane.freeAt && !next.job.urgent) {
-      if (!lane.wake) {
-        lane.wake = true;
-        this.clock.after(lane.freeAt - t, () => {
-          lane.wake = false;
+    const ready = Math.max(lane.reservedUntil, next.job.urgent ? 0 : lane.freeAt);
+    if (t < ready) {
+      if (!lane.wake || lane.wake > ready) {
+        lane.wake = ready;
+        this.clock.after(ready - t, () => {
+          if (lane.wake !== ready) return;
+          lane.wake = 0;
           this.pump(lane);
         });
       }
@@ -125,7 +152,7 @@ export class SpeechQueue {
       len = speechSafetyCap(text) + 1;
       void spoken.ended.then(() => this.finish(lane, gen, false));
     }
-    this.clock.after(len, () => this.finish(lane, gen, false));
+    this.clock.after(len, () => this.finish(lane, gen, !!spoken.ended));
   }
 
   private finish(lane: Lane, gen: number, cut: boolean): void {

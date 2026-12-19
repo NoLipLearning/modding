@@ -466,6 +466,22 @@
                   loses people. No name, no email, nothing you type or say.
                 </p>
               </div>
+              <div class="field">
+                <span class="lbl" id="bugClipsLbl">Bug clips (F8)</span>
+                <div class="seg" role="radiogroup" aria-labelledby="bugClipsLbl">
+                  <input type="radio" name="bugClips" id="bugClipsOff" value="off" /><label for="bugClipsOff"
+                    >Off</label
+                  >
+                  <input type="radio" name="bugClips" id="bugClipsOn" value="on" checked /><label for="bugClipsOn"
+                    >On</label
+                  >
+                </div>
+                <p class="note">
+                  Keeps the last 10 to 20 seconds of play, picture and sound, so a bug report (F8) can show
+                  what went wrong. Nothing leaves your computer unless you send a report. Turn it off if the
+                  game feels slow.
+                </p>
+              </div>
             </div>
             <div>
               <h3>Graphics and sound</h3>
@@ -727,6 +743,7 @@
             <div><kbd data-act="use">F</kbd> Use: doors, car door, take down, render aid · hold to cuff</div>
             <div><kbd>Space</kbd> Skip the dispatch radio line being read out</div>
             <div><kbd>Tab</kbd> Show or hide help in game</div>
+            <div><kbd>F8</kbd> Report a bug (with a video of the last seconds)</div>
             <div>Co-op: <kbd>Hold N</kbd> Radio · <kbd>M</kbd> Mute your mic</div>
           </div>
           <h3>Change keys</h3>
@@ -877,6 +894,10 @@
               <button class="navBtn primary" type="button" id="pauseResume">
                 <span class="nt">Resume</span><span class="nd">Esc</span>
               </button>
+              <button class="navBtn bugNav" type="button" data-view="bug">
+                <span class="nt">Report a bug <kbd>F8</kbd></span
+                ><span class="nd">Sends the last seconds of video with it</span>
+              </button>
               <button class="navBtn" type="button" id="pauseRestart">
                 <span class="nt">Restart call</span><span class="nd">Same call, new seed</span>
               </button>
@@ -892,9 +913,6 @@
               <button class="navBtn" type="button" id="pauseSkip" hidden>
                 <span class="nt">Skip tutorial</span
                 ><span class="nd">Sgt. Dozer will pretend to be hurt</span>
-              </button>
-              <button class="navBtn" type="button" data-view="bug">
-                <span class="nt">Report a bug</span><span class="nd">Tell us what went wrong</span>
               </button>
               <button class="navBtn danger" type="button" id="pauseQuit">
                 <span class="nt">Quit to menu</span><span class="nd">Leave this call</span>
@@ -960,8 +978,15 @@
                 placeholder="The suspect walked through the wall when I opened the door."
               ></textarea>
             </div>
+            <div class="bugClip" data-has="no">
+              <p class="note" id="bugClipNote"></p>
+              <label class="note"
+                ><input type="checkbox" id="bugSaveCopy" checked /> Also save the video to my Downloads</label
+              >
+            </div>
             <p class="note">
-              The call, seed and your browser are sent with it, so we can replay what you saw.
+              The video, the call, its seed and your browser go with it, so we can see and replay what
+              happened. Tip: press <kbd>F8</kbd> the moment something breaks.
             </p>
             <div class="bugActions">
               <button class="btn" type="button" id="bugSend">Send report</button>
@@ -986,6 +1011,7 @@
     </div>
 
     <div id="coopHud" hidden></div>
+    <button id="bugHint" type="button" title="Report a bug (F8)"><kbd>F8</kbd> Bug? Report it</button>
     <div id="review" class="overlay" hidden></div>
     <div id="editor" class="overlay editor" hidden></div>
     <div id="videoUi" hidden></div>

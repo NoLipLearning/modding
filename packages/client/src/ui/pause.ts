@@ -14,6 +14,8 @@ export type PauseHooks = {
   skip(): void;
   /** Sends a bug report; resolves to what to tell the player. */
   report(text: string): Promise<{ ok: boolean; message: string }>;
+  /** The bug screen just opened: keep the clip of the last seconds. */
+  openBug?(): void;
 };
 
 /** What the pause screen is pausing: decides the wording and whether Restart is offered. */
@@ -30,6 +32,12 @@ export type PauseKind = {
 export type PauseUi = {
   show(kind: PauseKind): void;
   hide(): void;
+  /** Straight to the bug report (F8). */
+  openBug(): void;
+  /** The bug report on its own, outside a call (menus, lobby, results): Back and Esc close it. */
+  openBugAlone(): void;
+  /** Open as the bug report on its own, not as a pause screen. */
+  readonly alone: boolean;
   readonly visible: boolean;
 };
 
@@ -54,6 +62,8 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
 
   let kind: PauseKind = { coop: false, shift: false };
   let pending: (() => void) | null = null;
+  /** Opened by the bug button outside a call: there is no pause screen to go back to. */
+  let alone = false;
   const noun = () => (kind.shift ? 'shift' : 'call');
 
   function setView(v: View): void {
@@ -63,7 +73,10 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
     const first = sec.querySelector<HTMLElement>(
       v === 'main' ? '#pauseResume' : v === 'bug' ? '#bugText' : '.navBtn.primary, .back',
     );
-    if (v === 'bug') $('bugStatus').textContent = '';
+    if (v === 'bug') {
+      $('bugStatus').textContent = '';
+      hooks.openBug?.();
+    }
     first?.focus({ preventScroll: true });
   }
   function ask(title: string, note: string, yes: string, action: () => void): void {
@@ -76,7 +89,10 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
 
   root.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-view]');
-    if (b && b.tagName === 'BUTTON') setView(b.dataset.view as View);
+    if (b && b.tagName === 'BUTTON') {
+      if (alone && b.dataset.view === 'main') ui.hide();
+      else setView(b.dataset.view as View);
+    }
   });
   $('pauseResume').addEventListener('click', hooks.resume);
   $('pauseRestart').addEventListener('click', () => {
@@ -143,7 +159,8 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
       if (e.key === 'Escape' && views[0]!.hidden) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        setView('main');
+        if (alone) ui.hide();
+        else setView('main');
       } else if (e.key === 'Tab') {
         // Keep focus inside the overlay.
         const items = [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent);
@@ -158,8 +175,9 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
     true,
   );
 
-  return {
+  const ui: PauseUi = {
     show(k) {
+      alone = false;
       kind = k;
       syncLive();
       $('pauseEye').textContent = k.coop ? 'Co-op · bodycam paused' : 'Bodycam paused';
@@ -181,7 +199,19 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
       root.hidden = false;
       setView('main');
     },
+    openBug() {
+      if (!root.hidden) setView('bug');
+    },
+    openBugAlone() {
+      alone = true;
+      root.hidden = false;
+      setView('bug');
+    },
+    get alone() {
+      return alone && !root.hidden;
+    },
     hide() {
+      alone = false;
       root.hidden = true;
       pending = null;
       if (root.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
@@ -190,4 +220,5 @@ export function bindPause(settings: Settings, onChange: () => void, hooks: Pause
       return !root.hidden;
     },
   };
+  return ui;
 }

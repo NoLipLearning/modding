@@ -6,16 +6,6 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["vite/client"]
   },
-  "include": [
-    "src",
-    "src/audio/cast.json",
-    "test",
-    "e2e",
-    "firsthour",
-    "playwright.config.ts",
-    "playwright.firsthour.config.ts",
-    "vite.config.ts",
-    "unpackStudio.ts"
-  ],
+  "include": ["src", "test", "e2e", "firsthour", "playwright.config.ts", "playwright.firsthour.config.ts", "vite.config.ts"],
   "references": [{ "path": "../shared" }, { "path": "../sim" }, { "path": "../director" }]
 }

@@ -61,6 +61,8 @@ export type Settings = {
   mutators: ModId[];
   /** Anonymous beta numbers (plan B2): on unless the player turns it off. */
   shareNumbers: boolean;
+  /** Keep the last ~15 seconds of play (picture and sound) ready to attach to a bug report (F8). */
+  bugClips: boolean;
 };
 export type CaptionSize = 'small' | 'medium' | 'large';
 export type TextScale = 1 | 1.25 | 1.5;
@@ -90,6 +92,7 @@ export const DEFAULT_SETTINGS: Settings = {
   micMode: false,
   micListener: 'offline',
   shareNumbers: true,
+  bugClips: true,
   bodies: 'models',
   name: '',
   devButton: false,
@@ -152,6 +155,7 @@ export function loadSettings(): Settings {
       micMode: raw.micMode === true,
       micListener: raw.micListener === 'browser' ? 'browser' : 'offline',
       shareNumbers: raw.shareNumbers !== false,
+      bugClips: raw.bugClips !== false,
       bodies: raw.bodies === 'boxes' ? 'boxes' : 'models',
       name: typeof raw.name === 'string' ? raw.name.slice(0, 16) : '',
       devButton: raw.devButton === true,

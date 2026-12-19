@@ -43,9 +43,14 @@ export const CAN_TALK = ['in_car', 'standing', 'hands_up', 'kneeling', 'prone', 
 const pick = (world: World, lines: readonly string[], salt: number): string | undefined =>
   lines[Math.floor(chance(world, salt) * lines.length)];
 
-export function speak(world: World, text: string): void {
+export function speak(world: World, text: string, continuation?: number): void {
   const d = world.driver;
-  say(world, { type: 'speak', who: 'driver', text: d.temper.kind === 'drunk' ? slur(text) : text });
+  say(world, {
+    type: 'speak',
+    who: 'driver',
+    ...(continuation !== undefined ? { continuation } : {}),
+    text: d.temper.kind === 'drunk' ? slur(text) : text,
+  });
 }
 
 /** The nearest officer still standing: how far, whether he is looking at them, and what he is holding. */
@@ -80,6 +85,15 @@ export function promptDue(world: World): boolean {
 export function updateSilence(world: World): void {
   const f = world.floor;
   const s = f.silence;
+  const exchange = f.exchange;
+  if (
+    exchange &&
+    (exchange.until === undefined || (exchange.step !== 'done' && world.t <= exchange.until + 18))
+  ) {
+    s.from = world.t;
+    s.moved = s.asked;
+    return;
+  }
   const d = world.driver;
   const now = f.now.talk;
   // An officer speaking (to anyone) starts the clock again.

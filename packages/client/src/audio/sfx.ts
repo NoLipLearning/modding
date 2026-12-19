@@ -12,6 +12,9 @@ import { hasSample, initSamples, loopSample, playSample, whenSample } from './sa
  */
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
+/** The final mix (after compressor and trim) and the music: what a bug clip records. */
+let outTrim: GainNode | null = null;
+let tap: MediaStreamAudioDestinationNode | null = null;
 let sfxBus: GainNode | null = null;
 /** Voices that stay dry (the officer's own): same level as sfx, but no reverb. */
 let dryBus: GainNode | null = null;
@@ -183,6 +186,59 @@ function makeCurve(drive: number): Float32Array<ArrayBuffer> {
   return curve;
 }
 
+/**
+ * Everything the player hears (game mix and music) as a MediaStream, for the bug clip recorder.
+ * Null until the audio graph exists or where the browser can't make one.
+ */
+export function gameAudioStream(): MediaStream | null {
+  if (tap) return tap.stream;
+  if (!ctx || !outTrim || !musicBus || typeof ctx.createMediaStreamDestination !== 'function') return null;
+  try {
+    tap = ctx.createMediaStreamDestination();
+  } catch {
+    return null;
+  }
+  outTrim.connect(tap);
+  musicBus.connect(tap);
+  return tap.stream;
+}
+
+/** Microphones the game listens to (mic mode, co-op voice), mixed into the bug clip while in use. */
+const clipMics: { stream: MediaStream; live: () => boolean; gain: GainNode | null }[] = [];
+
+/**
+ * Puts a microphone in the bug clip: heard there only while `live()` (the talk key is held, or the
+ * co-op mic is not muted), never through the speakers.
+ */
+export function addMicToClip(stream: MediaStream, live: () => boolean): void {
+  if (!clipMics.some((m) => m.stream === stream)) clipMics.push({ stream, live, gain: null });
+}
+
+/** Per frame while recording: opens each microphone into the clip and follows whether it is live. */
+export function updateClipMics(): void {
+  if (!ctx || !tap) return;
+  for (let i = clipMics.length - 1; i >= 0; i--) {
+    const m = clipMics[i]!;
+    if (!m.stream.getAudioTracks().some((t) => t.readyState === 'live')) {
+      m.gain?.disconnect();
+      clipMics.splice(i, 1);
+      continue;
+    }
+    if (!m.gain) {
+      try {
+        const g = ctx.createGain();
+        g.gain.value = 0;
+        ctx.createMediaStreamSource(m.stream).connect(g).connect(tap);
+        m.gain = g;
+      } catch {
+        clipMics.splice(i, 1);
+        continue;
+      }
+    }
+    m.gain.gain.setTargetAtTime(m.live() ? 1 : 0, ctx.currentTime, 0.03);
+  }
+}
+
 const readyHooks: (() => void)[] = [];
 /** Runs `cb` once the audio graph exists (right away if it already does). */
 export function whenAudioReady(cb: () => void): void {
@@ -209,6 +265,7 @@ export function initAudio(): void {
   const trim = ctx.createGain();
   trim.gain.value = OUTPUT_TRIM;
   master.connect(shaper).connect(comp).connect(trim).connect(ctx.destination);
+  outTrim = trim;
   duck = ctx.createGain();
   duck.connect(master);
 

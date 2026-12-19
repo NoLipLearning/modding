@@ -32,6 +32,7 @@ import { COMMON, questionById, questionsFor, storyText } from './dialogue/story'
 import { callOuts, canAskWitness, canChat, TALKABLE, TELL_CUE, type ChatKind } from './dialogue/talk';
 import { seatTellKind } from './driver/personality';
 import { backAnswers } from './dialogue/unasked';
+import { checkinLines, prompt } from './dialogue/checkin';
 import { stopNext } from './dialogue/onekey';
 
 /** What a civilian you're facing looks like they're doing. */
@@ -107,6 +108,9 @@ export function micLineEnabled(w: World, id: LineId): boolean {
 function micLineEnabledNow(w: World, id: LineId): boolean {
   if (!isAsk(id)) return commandEnabled(w, id);
   const a = id.slice(4);
+  if (a === 'check:story') return checkinLines(w).includes('ask:check:open');
+  if (a.startsWith('back:')) return canChat(w) && backAnswers(w).some((_, i) => a === 'back:' + i);
+  if (a.startsWith('check:')) return checkinLines(w).includes(id);
   if (a.startsWith('chat:')) return canChat(w);
   if (a === 'accuse') return !!w.driver.story && canChat(w);
   if (!w.driver.story || !canChat(w)) return false;
@@ -117,6 +121,7 @@ function micLineEnabledNow(w: World, id: LineId): boolean {
 function lineLabelNow(w: World, id: LineId): string {
   if (!isAsk(id)) return COMMANDS[id].label;
   const a = id.slice(4);
+  if (a.startsWith('check:')) return prompt(w, a.slice(6), false);
   if (a === 'accuse') return COMMON.accuse.label;
   if (a === 'witness') return COMMON.witness.label;
   if (a.startsWith('chat:')) return CHAT_LABEL[a.slice(5)] ?? 'Say something';
@@ -139,6 +144,7 @@ function lineTextNow(w: World, id: LineId): string {
   if (!isAsk(id)) return COMMANDS[id].text;
   const a = id.slice(4);
   const story = w.driver.story;
+  if (a.startsWith('check:')) return prompt(w, a.slice(6), true);
   if (a === 'accuse') return COMMON.accuse.text;
   if (a === 'witness') return COMMON.witness.text;
   if (a.startsWith('chat:')) return COMMON.chat.officer[a.slice(5) as ChatKind]?.[0] ?? '';
@@ -184,8 +190,11 @@ function openQuestions(w: World): string[] {
 /** Story lines for the Talk page: every question still open, call-outs, and "are you lying?". */
 function storyLinesNow(w: World): LineId[] {
   const d = w.driver;
-  if (!d.story || !TALKABLE.includes(d.state)) return [];
+  const check = checkinLines(w);
+  if (check.includes('ask:check:open')) check.push('ask:check:story');
+  if (!d.story || !TALKABLE.includes(d.state)) return check;
   const out: LineId[] = callOuts(w).map((f) => `ask:callout:${f.id}` as const);
+  out.push(...check);
   for (const id of openQuestions(w)) out.push(`ask:${id}`);
   if (d.story.facts.some((f) => f.said)) out.push('ask:accuse');
   return out;
@@ -402,6 +411,8 @@ function quickLinesNow(w: World): LineId[] {
   }
   // They asked the officer something: the quick answers, while the question is open.
   backAnswers(w).forEach((_, i) => add(`ask:back:${i}`));
+  const replying = w.floor.exchange || (w.floor.remark && w.t <= w.floor.remark.end + 18);
+  if (replying) checkinLines(w).forEach(add);
   // A lie the evidence just caught out is the most interesting thing to say.
   if (TALKABLE.includes(w.driver.state)) callOuts(w).forEach((f) => add(`ask:callout:${f.id}`));
   // What the stop is waiting on, then what the last answer opened up.
@@ -420,6 +431,13 @@ function quickLinesNow(w: World): LineId[] {
     add('ticket');
   }
   availableOrders(w).forEach(add);
+  // Keep the established one-key default. Optional small talk is also on the full wheel.
+  if (!replying) {
+    for (const id of checkinLines(w)) {
+      if (out.length === 4) out[3] = id;
+      else add(id);
+    }
+  }
   return out;
 }
 

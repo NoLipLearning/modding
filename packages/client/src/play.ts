@@ -1,3 +1,5 @@
+import { contextualAction } from './mic/conversation';
+import { createVoiceWarmer } from './audio/predict';
 import * as THREE from 'three';
 import { fistLook } from './render/handPunch';
 import {
@@ -51,8 +53,8 @@ const SHOUT_GAIN = 1.35;
 import { createVoiceCommands, type Heard } from './voiceCommands';
 import { createMic } from './mic/mic';
 import * as micStore from './mic/store';
-import { actorFor, react, warmActors } from './audio/identity';
-import { playPcm } from './audio/clips';
+import { actorReaction, resetReactions } from './audio/clips';
+import { speakerSlot, suspectSlot, type VocalReaction } from '@ci/shared';
 import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
 import {
@@ -85,6 +87,7 @@ import {
   say,
   sayAside,
   sayOnCue,
+  sayMic,
   skipRadio,
   stopSpeech,
   type Spoken,
@@ -160,18 +163,21 @@ export function createPlay(d: PlayDeps) {
   const voice = createVoiceCommands((h) => {
     const w = world;
     let ok = false;
-    const a = h.action;
+    const a = world ? (contextualAction(world, h.text) ?? h.action) : h.action;
     if (a === 'answer') {
       input.answerRadio();
       ok = !!w;
     } else if (a && w && micLineEnabled(w, a)) {
-      input.say(a);
+      input.say(a, !net);
       ok = true;
     }
     heard = { ...h, ok };
   });
   /** Mic mode: hold the mic key and say the order; your own voice plays as the officer's line. */
+  const warmSpeech = createVoiceWarmer();
   const mic = createMic({
+    context: (text) => (world ? contextualAction(world, text) : null),
+    session: () => world,
     enabled: () => d.settings.micMode && !net && !!world && world.officer.alive,
     key: () => keyMap.mic,
     blocked: () => input.paused || !world || !world.officer.alive,
@@ -182,7 +188,7 @@ export function createPlay(d: PlayDeps) {
       heard = { text, action: a, at: performance.now(), ok: true };
       if (a === 'answer') return input.answerRadio();
       if (clip) micStore.stage(a, clip, text, performance.now());
-      input.say(a);
+      input.say(a, true);
     },
   });
   wheel.quick.onScrollHook = (dir) => mic.scroll(dir);
@@ -267,6 +273,7 @@ export function createPlay(d: PlayDeps) {
     rageUntil.clear();
     fistAt = null;
     shoveAt = -1;
+    yankAt = -1;
     watching = -1;
     micStore.newCall();
     // A new call plays from its first event; a patrol world we haven't drawn yet (a resync) from now.
@@ -312,7 +319,8 @@ export function createPlay(d: PlayDeps) {
   let warmNext = false;
   /** Everyone on the call dressed as this run rolled them. */
   function dress(w: World): void {
-    warmActors(w);
+    resetReactions();
+    d.views.setSpeechScene(w.incident.id, w.seed);
     const looks = callLooks(w.incident, w.seed);
     d.views.setCivilians(w.incident.civilians, looks.civilians);
     d.views.setExtras(looks.extras);
@@ -427,6 +435,9 @@ export function createPlay(d: PlayDeps) {
   /** Plan 13: our own last punch (wind-up time and hand) and shove, for the chest camera. */
   let fistAt: { t: number; hand: 'L' | 'R' } | null = null;
   let shoveAt = -1;
+  /** The fight for the gun (Dec 18): when he last yanked it and which way. */
+  let yankAt = -1;
+  let yankSide = 1;
   /** Plan 13 step 5: the arm gesture playing now (`t` sim time it started). */
   let gest: { id: GestureId; t: number } | null = null;
   let gunSeen = false;
@@ -468,8 +479,14 @@ export function createPlay(d: PlayDeps) {
         if (e.hit?.kind === 'driver') {
           sfx.thud(e.hit.p);
           // A body already dead (or killed by this very shot, whose groan is the 'down' event) stays quiet.
-          if (suspectOf(w, e).hp > 0 && !react(w, e, 'pain', e.hit.p))
-            sfx.voice(SHOT_VOICES, e.hit.p, 0.95, 0.1);
+          if (suspectOf(w, e).hp > 0)
+            reaction(
+              w,
+              e,
+              'yelp',
+              () => sfx.voice(SHOT_VOICES, e.hit?.kind === 'driver' ? e.hit.p : undefined, 0.95, 0.1),
+              false,
+            );
         }
         gore.applyEvent(e, bodyOf(e));
         d.views.jolt(e);
@@ -590,13 +607,25 @@ export function createPlay(d: PlayDeps) {
     from?: Vec3,
     urgent = false,
   ): Promise<Spoken | null> | Spoken => {
-    const actor = world ? actorFor(world, e, voice) : undefined;
-    if (e.dur === undefined) return say(e.text, voice, urgent, volume, from, actor);
+    const slot = voice === 'officer' ? undefined : speakerSlot(world?.incident.id ?? '', e);
+    if (e.dur === undefined || ((voice === 'dispatch' || e.type === 'radio') && sceneIsTalking()))
+      return say(e.text, voice, urgent, volume, from, slot);
     spokenLog.push({ t: Math.round(e.t * 1000) / 1000, text: e.text });
     if (spokenLog.length > 400) spokenLog.shift();
     // A shout is louder as well as quicker (the sim has already set how fast it is said).
     const loud = voice !== 'dispatch' && inflection(e.text) > 1 ? SHOUT_GAIN : 1;
-    return sayOnCue(e.text, voice, e.dur, volume * loud, from, e.rate ?? 1, actor);
+    const checkin = e.type === 'ask' ? e.id.startsWith('check:') : e.type === 'speak' && !!e.checkin;
+    return sayOnCue(
+      e.text,
+      voice,
+      e.dur,
+      volume * loud,
+      from,
+      e.rate ?? 1,
+      slot,
+      checkin,
+      e.type === 'ask' || (e.type === 'cmd' && e.group === 'talk'),
+    );
   };
   /** The caption of the line being said on each channel, so a cut-off can end it mid-sentence. */
   const saying: Partial<Record<Channel, { c: Caption; from: number; full: string }>> = {};
@@ -658,6 +687,12 @@ export function createPlay(d: PlayDeps) {
   const bodyOf = (e: SimEvent) =>
     (e.type === 'shot' && e.hit?.kind === 'civilian' ? d.views.bodyHit(e.hit) : undefined) ??
     (e.si ? (d.views.extras[e.si - 1] ?? d.views.driver) : d.views.driver);
+  // A cast suspect may use only their own reaction. Keep the original sound for uncast slots.
+  function reaction(w: World, e: SimEvent, cue: VocalReaction, legacy: () => void, quiet = true) {
+    if (quiet && sceneIsTalking()) return;
+    const si = e.type === 'shot' && e.hit?.kind === 'driver' ? (e.hit.si ?? e.si) : e.si;
+    if (!actorReaction(suspectSlot(w.incident.id, si), cue, driverAt(w, e))) legacy();
+  }
   const camJolt = new THREE.Quaternion();
   /** How far the camera has gone over onto the ground (0 standing, 1 lying), where it rests and how far it rolls. */
   let fallK = 0;
@@ -701,17 +736,18 @@ export function createPlay(d: PlayDeps) {
         cutOff(w, e.radio ? 'radio' : 'voice');
         break;
       case 'react': {
-        // A word under someone else's line: heard quietly, captioned briefly, and it holds nothing up.
+        // Mid-question reactions are visual. Let the officer finish speaking.
         const cop = e.who === 'officer';
         const from = !cop ? suspectOf(w, e).pos : mine(e) ? undefined : matePos(w, e);
         const dd = from ? Math.hypot(from.x - w.officer.pos.x, from.z - w.officer.pos.z) : 0;
-        sayAside(
-          e.text,
-          cop ? 'officer' : 'driver',
-          Math.min(1, 6 / Math.max(6, dd)),
-          from,
-          actorFor(w, e, cop ? 'officer' : 'driver'),
-        );
+        if (cop)
+          sayAside(
+            e.text,
+            cop ? 'officer' : 'driver',
+            Math.min(1, 6 / Math.max(6, dd)),
+            from,
+            speakerSlot(w.incident.id, e),
+          );
         reactLog.push({ t: Math.round(e.t * 1000) / 1000, text: e.text });
         if (reactLog.length > 100) reactLog.shift();
         const label = w.incident.roles.driver.label;
@@ -727,7 +763,7 @@ export function createPlay(d: PlayDeps) {
       case 'tutorial': {
         const text = fillKeys(e.text, keyMap);
         sfx.radio(Math.min(6, text.length * 0.06));
-        caption(SERGEANT, text, say(text, 'dispatch', false, 1, undefined, 'Dozer'));
+        caption(SERGEANT, text, say(text, 'dispatch', false, 1, undefined, 'dozer'));
         break;
       }
       case 'cmd': {
@@ -735,7 +771,7 @@ export function createPlay(d: PlayDeps) {
         if (g) startGesture(g, e.t);
         // Only the repeated, louder (all-caps) order may cut in on someone else's line.
         const own = mine(e) ? micStore.claim(e.id, e.t, performance.now()) : null;
-        const clip = own ? playPcm(own.clip.samples, own.clip.rate, 1) : null;
+        const clip = own ? sayMic(e.text, own.clip) : null;
         if (clip) {
           caption('YOU', e.text, { seconds: clip.seconds, ended: null }, 'voice');
           break;
@@ -744,6 +780,10 @@ export function createPlay(d: PlayDeps) {
         break;
       }
       case 'ask':
+        if (e.spoken) {
+          micStore.claim('ask:' + e.id, e.t, performance.now());
+          break;
+        }
         caption('YOU', e.text, voiced(e, 'officer'), 'voice');
         break;
       case 'speak': {
@@ -789,7 +829,8 @@ export function createPlay(d: PlayDeps) {
       case 'mood':
         // The officer's read of the person: a caption only, so a line being spoken never drops it.
         if (!e.si) caption('YOU', e.text, { seconds: 3.2, ended: null });
-        if (e.why === 'gun') quietVoice(['fear_gasp', 'fear_nervous_laugh'], undefined, 0.8, 0.3);
+        if (e.why === 'gun')
+          reaction(w, e, 'gasp', () => quietVoice(['fear_gasp', 'fear_nervous_laugh'], undefined, 0.8, 0.3));
         break;
       case 'stab':
         if (e.hit) sfx.thud();
@@ -803,10 +844,7 @@ export function createPlay(d: PlayDeps) {
       }
       case 'civilianHit': {
         const c = w.civilians.find((x) => x.id === e.id) ?? w.walkers[walkerIndex(e.id)];
-        if (c) {
-          sfx.thud({ ...c.pos, y: 1 });
-          react(w, e, 'pain', c.pos, e.id);
-        }
+        if (c) sfx.thud({ ...c.pos, y: 1 });
         break;
       }
       case 'shot':
@@ -834,8 +872,14 @@ export function createPlay(d: PlayDeps) {
         if (e.hit?.kind === 'driver') {
           sfx.thud(e.hit.p);
           // A body already dead (or killed by this very shot, whose groan is the 'down' event) stays quiet.
-          if (suspectOf(w, e).hp > 0 && !react(w, e, 'pain', e.hit.p))
-            sfx.voice(SHOT_VOICES, e.hit.p, 0.95, 0.1);
+          if (suspectOf(w, e).hp > 0)
+            reaction(
+              w,
+              e,
+              'yelp',
+              () => sfx.voice(SHOT_VOICES, e.hit?.kind === 'driver' ? e.hit.p : undefined, 0.95, 0.1),
+              false,
+            );
         }
         if (e.by === 'officer' && e.hit && e.hit.kind !== 'officer') {
           // Hit feel: a landed shot gets a crack, a brighter flash and a small extra camera kick.
@@ -889,8 +933,10 @@ export function createPlay(d: PlayDeps) {
         else if (e.result === 'arrived') quietVoice(['dog_bark'], undefined, 0.9, 0.3);
         break;
       case 'shooter':
-        if (e.phase === 'surrender') quietVoice(['surrender_wail', 'surrender_sob'], undefined, 0.9, 0.1);
-        else if (e.phase === 'flee') quietVoice(['fear_squeal', 'fear_gasp'], undefined, 0.9, 0.1);
+        if (e.phase === 'surrender')
+          reaction(w, e, 'gasp', () => quietVoice(['surrender_wail', 'surrender_sob'], undefined, 0.9, 0.1));
+        else if (e.phase === 'flee')
+          reaction(w, e, 'gasp', () => quietVoice(['fear_squeal', 'fear_gasp'], undefined, 0.9, 0.1));
         break;
       case 'camOff':
         sfx.camOff();
@@ -898,16 +944,12 @@ export function createPlay(d: PlayDeps) {
       case 'punch':
         // Plan 13: our own hook is drawn from the chest camera; a fist that lands thuds.
         if (e.by === 'officer' && mine(e) && e.phase === 'windup') fistAt = { t: e.t, hand: e.hand };
-        if (e.by !== 'officer' && e.phase === 'windup') quietVoice(['punch_effort'], undefined, 0.9);
+        if (e.by !== 'officer' && e.phase === 'windup')
+          reaction(w, e, 'gasp', () => quietVoice(['punch_effort'], undefined, 0.9));
         if (e.phase === 'land' && e.hit) {
           sfx.thud(e.by === 'officer' ? driverAt(w, e) : undefined);
-          if (
-            e.by === 'officer' &&
-            suspectOf(w, e).hp > 0 &&
-            !sceneIsTalking() &&
-            !react(w, e, 'pain', driverAt(w, e))
-          )
-            quietVoice(HIT_VOICES, driverAt(w, e), 0.9, 0.05);
+          if (e.by === 'officer' && suspectOf(w, e).hp > 0)
+            reaction(w, e, 'yelp', () => quietVoice(HIT_VOICES, driverAt(w, e), 0.9, 0.05));
         }
         break;
       case 'hordeSpawn': {
@@ -938,22 +980,52 @@ export function createPlay(d: PlayDeps) {
         sfx.tell(c ? { x: c.pos.x, y: 1.2, z: c.pos.z } : e.who === 'driver' ? driverAt(w, e) : undefined);
         break;
       }
+      case 'grab':
+        // The fight for the gun (Dec 18): every yank wrenches the view, a shot in the scuffle is
+        // deafening, and winning or losing lands with a thud.
+        if (!mine(e)) break;
+        if (e.phase === 'yank') {
+          yankAt = e.t;
+          yankSide = Math.random() < 0.5 ? -1 : 1;
+          sfx.thud();
+          chest.rattle(0.6);
+          input.kick(0.02 * d.settings.camFx, yankSide * 0.06 * d.settings.camFx);
+        } else if (e.phase === 'bang') {
+          const at = {
+            x: w.officer.pos.x + (e.dir?.x ?? 0) * 0.6,
+            y: 0.4,
+            z: w.officer.pos.z + (e.dir?.z ?? 0) * 0.6,
+          };
+          d.views.flashes.flash(chest.muzzleWorld(), 0);
+          chest.shot(w.officer.pos.y);
+          sfx.shot();
+          sfx.thud(at);
+          flash = 1.4;
+          chest.rattle(1);
+          input.kick(0.06 * d.settings.camFx, (Math.random() - 0.5) * 0.1 * d.settings.camFx);
+        } else if (e.phase === 'win' || e.phase === 'lose' || e.phase === 'freed') {
+          sfx.thud();
+          input.kick(0.04 * d.settings.camFx, 0);
+        }
+        break;
       case 'shove':
         if (mine(e)) shoveAt = e.t;
         if (e.hit) {
           sfx.thud(driverAt(w, e));
-          if (suspectOf(w, e).hp > 0 && !sceneIsTalking() && !react(w, e, 'pain', driverAt(w, e)))
-            quietVoice(HIT_VOICES, driverAt(w, e), 0.9, 0.05);
+          if (suspectOf(w, e).hp > 0)
+            reaction(w, e, 'yelp', () => quietVoice(HIT_VOICES, driverAt(w, e), 0.9, 0.05));
         }
         break;
       case 'cuffed':
         sfx.cuff(driverAt(w, e));
         if (suspectOf(w, e).hp > 0)
-          quietVoice(
-            cuffTantrum(w) ? ['cuffed_spin_wheee', 'cuffed_tantrum'] : ['cuffed_sigh'],
-            driverAt(w, e),
-            0.9,
-            0.4,
+          reaction(w, e, 'gasp', () =>
+            quietVoice(
+              cuffTantrum(w) ? ['cuffed_spin_wheee', 'cuffed_tantrum'] : ['cuffed_sigh'],
+              driverAt(w, e),
+              0.9,
+              0.4,
+            ),
           );
         break;
       case 'reload':
@@ -967,10 +1039,12 @@ export function createPlay(d: PlayDeps) {
       case 'takedown':
         sfx.thud(driverAt(w, e));
         if (suspectOf(w, e).hp > 0)
-          quietVoice(e.ok ? ['winded_gasp'] : ['resist_grunt'], driverAt(w, e), 0.9, 0.1);
+          reaction(w, e, 'gasp', () =>
+            quietVoice(e.ok ? ['winded_gasp'] : ['resist_grunt'], driverAt(w, e), 0.9, 0.1),
+          );
         break;
       case 'tased':
-        if (!react(w, e, 'scream', driverAt(w, e))) sfx.tasedScream(driverAt(w, e));
+        reaction(w, e, 'scream', () => sfx.tasedScream(driverAt(w, e)), false);
         break;
       case 'door': {
         const dr = w.level.doors?.find((x) => x.id === e.id);
@@ -1034,8 +1108,13 @@ export function createPlay(d: PlayDeps) {
         // A suspect or officer going down: the dying groan, or the wind knocked out of them.
         // Someone dead is cut off mid-word (their groan below is the last sound they make).
         if (e.dead && world) cutOff(world, 'voice');
-        if (!react(w, e, 'gasp', e.pos))
-          sfx.voice(e.dead ? ['dying_groan'] : ['winded_gasp'], e.pos, 0.9, 0.2);
+        reaction(
+          w,
+          e,
+          'gasp',
+          () => sfx.voice(e.dead ? ['dying_groan'] : ['winded_gasp'], e.pos, 0.9, 0.2),
+          false,
+        );
       // falls through to the shared handling below
       case 'fall':
       case 'settled':
@@ -1082,6 +1161,9 @@ export function createPlay(d: PlayDeps) {
   }
 
   return {
+    setLocalRecognizer: mic.setLocalRecognizer,
+    setExternalInput: mic.setExternalInput,
+    acceptTranscript: mic.acceptTranscript,
     input,
     wheel,
     gore,
@@ -1172,6 +1254,7 @@ export function createPlay(d: PlayDeps) {
       seen = coop && w.t > 2 ? w.events.length : 0;
       fistAt = null;
       shoveAt = -1;
+      yankAt = -1;
       watching = -1;
       captions = [];
       spokenLog.length = 0;
@@ -1217,6 +1300,7 @@ export function createPlay(d: PlayDeps) {
       if (!input.paused) input.tick(dt);
       voice.want(d.settings.voiceCommands && !d.settings.micMode && !input.paused && world.officer.alive);
       mic.update(dt);
+      if (!input.paused) warmSpeech(world);
       const alpha = frozen ? 1 : loop.advance(dt);
       const w = world;
       if (shift) {
@@ -1318,6 +1402,15 @@ export function createPlay(d: PlayDeps) {
         if (camOff) chest.camOff(camOff.lower, camOff.reach, camOff.press);
         chest.punch(fistAt ? w.t - fistAt.t : -1, fistAt?.hand ?? 'R');
         chest.shove(shoveAt >= 0 ? w.t - shoveAt : -1);
+        {
+          const g = w.grab;
+          const tugging = g && g.phase === 'struggle' && g.oi === w.officers.indexOf(w.officer);
+          chest.tug(
+            tugging
+              ? { bar: g.bar, jolt: yankAt >= 0 ? Math.max(0, 1 - (w.t - yankAt) / 0.3) : 0, side: yankSide }
+              : null,
+          );
+        }
         // Picking the dropped gun up off the ground: it vanishes while we stand over it.
         const gg = w.groundGun;
         if (gunSeen && !gg.visible && Math.hypot(gg.pos.x - own.pos.x, gg.pos.z - own.pos.z) < 2.2)

@@ -1,3 +1,4 @@
+import { addMicToClip } from '../audio/sfx';
 /**
  * Records what the player says while the mic key is held: raw sound (not a compressed file, so it
  * works the same in every browser), kept at 16 kHz mono, up to 8 seconds. It stays in memory only.
@@ -81,6 +82,8 @@ export function createCapture() {
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: false },
       });
       ctx = new AudioContext();
+      // What you say with the talk key held is part of the game, so the bug clip hears it too.
+      addMicToClip(stream, () => held);
       const src = ctx.createMediaStreamSource(stream);
       let ok = false;
       if (ctx.audioWorklet) {

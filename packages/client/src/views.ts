@@ -1,3 +1,5 @@
+import { act, performanceAt } from './render/expression';
+import { eyeState } from './render/attention';
 import * as THREE from 'three';
 import { createDogView, type DogView } from './render/dogView';
 import { createGroundLimbs } from './render/groundLimbs';
@@ -23,7 +25,8 @@ import { createCrashFx, type CrashFx } from './render/crashFx';
 import { buildGurney } from './render/ambulance';
 import { createRain } from './render/rain';
 import { createCharacterRig, loadCharacterAssets } from './render/character';
-import { siteExtrasOf, type CivilianDef, type Level, type SimEvent } from '@ci/shared';
+import { mouths } from './audio/mouthTrack';
+import { suspectSlot, siteExtrasOf, type CivilianDef, type Level, type SimEvent } from '@ci/shared';
 
 export type WorldViews = {
   /** The level on show; replaced by `setLevel`. */
@@ -46,6 +49,7 @@ export type WorldViews = {
   useCharacterModels(on: boolean): void;
   /** Bystanders on show, one per incident civilian (rebuilt only when the list changes). */
   civilians: HumanView[];
+  setSpeechScene(id: string, seed?: number): void;
   /** Sets up a body for each civilian of a call (or none), dressed as `looks` says (same order). */
   setCivilians(defs: readonly CivilianDef[] | undefined, looks?: readonly Look[]): void;
   /**
@@ -125,6 +129,7 @@ const OFFICER_LOOK = {
  */
 export function dropBody(h: HumanView): void {
   // Release replacement meshes and restore the originals so traversal can free both.
+  h.disposePerformance();
   h.heal();
   h.root.removeFromParent();
   h.root.traverse((o) => {
@@ -139,7 +144,18 @@ export function dropBody(h: HumanView): void {
 }
 
 /** Poses a suspect's body (main or extra) from a frame: ragdoll, or animated and facing the officer. */
-function placeSuspect(h: HumanView, d: Frame['driver'], f: Frame): void {
+function placeSuspect(h: HumanView, d: Frame['driver'], f: Frame, slot: string, seed: number): void {
+  const target =
+    (d.listening?.officer ? f.others?.[d.listening.officer - 1] : undefined)?.pos ?? f.officer.pos;
+  const attentive =
+    !d.ragdoll &&
+    !d.gunOut &&
+    !d.knifeOut &&
+    !d.phoneOut &&
+    (d.pose[0] ?? 0) > 0.45 &&
+    d.face !== 'pain' &&
+    d.face !== 'out';
+  const performance = attentive ? performanceAt(d.expression, f.t, d.face) : undefined;
   if (d.ragdoll) h.applySkeleton(driverSkeletonFromFrame(d));
   else {
     h.root.position.set(d.pos.x, d.pos.y, d.pos.z);
@@ -148,7 +164,17 @@ function placeSuspect(h: HumanView, d: Frame['driver'], f: Frame): void {
     const seated = (d.pose[12] ?? 0) < -1.2 && (d.pose[14] ?? 0) < -1.2;
     const rootYaw = seated ? d.yaw * 0.2 : d.yaw;
     h.root.rotation.set(0, rootYaw, 0);
-    h.applyLivePose(d.pose, { t: f.t, x: d.pos.x, z: d.pos.z, yaw: d.yaw, lookAt: f.officer.pos });
+    h.applyLivePose(d.pose, {
+      t: f.t,
+      x: d.pos.x,
+      z: d.pos.z,
+      yaw: d.yaw,
+      lookAt: target,
+      ...(attentive && d.listening
+        ? { listener: { since: d.listening.since, ...(d.personality ? { personality: d.personality } : {}) } }
+        : {}),
+    });
+    act(h.pivots.neck, performance);
     if (seated && h.pivots.neck) h.pivots.neck.rotation.y += d.yaw - rootYaw;
   }
   h.setLost(d.lost);
@@ -156,7 +182,12 @@ function placeSuspect(h: HumanView, d: Frame['driver'], f: Frame): void {
   h.gun.visible = d.gunOut;
   h.knife.visible = !!d.knifeOut;
   h.phone.visible = d.phoneOut;
-  h.setFace(d.face);
+  h.setFace(
+    d.face,
+    mouths.read(slot),
+    attentive ? eyeState(f.t, seed, d.pos, d.yaw, target, d.personality) : 0,
+    performance,
+  );
 }
 
 export function createWorldViews(firstLevel: Level, maxAniso: number): WorldViews {
@@ -219,6 +250,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
   gurney.visible = false;
   let mates: (HumanView | null)[] = [];
   let mateKey = '';
+  let speechScene = '';
+  let speechSeed = 0;
   let civDefs: readonly CivilianDef[] = [];
   let civilians: HumanView[] = [];
   let extraKey = '';
@@ -342,6 +375,11 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         driver.setCharacter(createCharacterRig(driver, assetsLoaded, { skin }, maxAniso));
         driver.useCharacter(models);
       }
+    },
+    setSpeechScene(id, seed = 0) {
+      speechSeed = seed;
+      speechScene = id;
+      mouths.clear();
     },
     setCivilians(defs = [], looks = []) {
       if (defs === civDefs && JSON.stringify(looks) === JSON.stringify(civLooks)) return;
@@ -472,11 +510,11 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       for (const h of extras) h.useCharacter(on);
     },
     applyFrame(f) {
-      placeSuspect(driver, f.driver, f);
+      placeSuspect(driver, f.driver, f, suspectSlot(speechScene), speechSeed);
       extras.forEach((h, i) => {
         const x = f.extras?.[i];
         h.root.visible = !!x;
-        if (x) placeSuspect(h, x, f);
+        if (x) placeSuspect(h, x, f, suspectSlot(speechScene, i + 1), speechSeed + i + 1);
       });
       groundLimbs.apply([
         ...(f.driver.lost ?? []).map((l) => ({ ...l, look: driver.look() })),
@@ -492,6 +530,11 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.root.rotation.set(0, c.yaw, 0);
         h.applyLivePose(c.pose, { t: f.t, x: c.pos.x, z: c.pos.z, yaw: c.yaw, lookAt: f.officer.pos });
         h.update(f.t);
+        h.setFace(
+          undefined,
+          mouths.read(speechScene + '/' + civDefs[i]?.id),
+          eyeState(f.t, speechSeed + i + 51, c.pos, c.yaw, f.officer.pos),
+        );
         h.phone.visible = c.phone;
       });
       if (level.sedanDoor) level.sedanDoor.rotation.y = f.driver.doorAngle;
@@ -515,6 +558,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         h.root.position.set(m.pos.x, 0, m.pos.z);
         h.root.rotation.set(0, m.yaw, 0);
         // Arms forward (pushing the gurney, treating): keep them there while the legs walk.
+        h.setFace(undefined, i === crew.findIndex((x) => !x.down) ? mouths.read('medic') : 0);
         const busy = !m.down && Math.abs((m.pose[6] ?? 0) - (POSES.idle[6] ?? 0)) > 0.3;
         h.applyLivePose(m.pose, { t: f.t, x: m.pos.x, z: m.pos.z, yaw: m.yaw, lookAt: null, armsHeld: busy });
         h.update(f.t);

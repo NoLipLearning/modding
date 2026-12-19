@@ -1,3 +1,4 @@
+import { additions } from './dialogue-catalog';
 /**
  * Every line the game can say, for the voice clips. Usage:
  *   npm run voices            list the lines in content/voices/lines.json and content/voices/LINES.md
@@ -20,7 +21,6 @@
  * script), and by playing every call many times with a bot that gives random orders and listening
  * to what gets said (that catches replies written inside the game's code).
  */
-import { unpackStudio } from '../packages/client/unpackStudio';
 import { spawn, execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
@@ -77,9 +77,9 @@ import { loadContent } from '../packages/server/src/content';
 import { LINES } from '../packages/sim/src/driver/lines';
 import { CIV_LINES } from '../packages/sim/src/civilians/lines';
 import { COMMON, questionsFor, storyText, type StoryFact } from '../packages/sim/src/dialogue/story';
+import { continuations, fullTopics, prompts, topics } from '../packages/sim/src/dialogue/checkin';
 import { PERSONALITIES } from '../packages/sim/src/driver/personality';
 import { findsLine } from '../packages/sim/src/search';
-import responses from '../content/dialogue/afterCall.json' with { type: 'json' };
 import { BANTER_LINES, CREW_LINES } from '../packages/sim/src/banter';
 import { TOWN_SECRETS } from '../packages/shared/src/secrets';
 
@@ -301,11 +301,19 @@ function listLines(): void {
     ),
   );
 
-  for (const [desk, partner] of Object.values(responses)) {
-    add('dispatch', desk!);
-    add('civilian', partner!);
-  }
   // 1. The tables.
+  for (const row of additions()) add(row.role === 'officer' ? 'officer' : 'driver', row.text);
+  Object.values(prompts).forEach((t) => add('officer', t));
+  add('officer', 'Tell me the whole story.');
+  for (const topic of [
+    ...Object.values(topics).flat(),
+    ...Object.values(fullTopics).flat(),
+    ...continuations,
+  ]) {
+    for (const text of [topic.question, topic.afterDetail, topic.afterListen]) add('officer', text);
+    for (const t of [topic.open, topic.detail, topic.listen, topic.help, topic.heard, topic.close])
+      add('driver', t);
+  }
   strings(LINES).forEach((t) => add('driver', t));
   strings(CIV_LINES).forEach((t) => add('civilian', t));
   for (const t of Object.values(COMMAND_TEXT)) add('officer', t);
@@ -592,8 +600,7 @@ function writeLines(lines: Line[]): void {
 
 /** Lists the clips on disk so the game knows which lines have a recording. */
 function writeIndex(): void {
-  unpackStudio();
-  const scan = (kind: 'ai' | 'mine' | 'studio') => {
+  const scan = (kind: 'ai' | 'mine') => {
     const out: Record<string, string> = {};
     for (const v of VOICE_IDS) {
       const dir = join(VOICE_DIR, kind, v);
@@ -605,28 +612,10 @@ function writeIndex(): void {
     }
     return out;
   };
-  const cast: Record<string, string> = {};
-  const folder = join(VOICE_DIR, 'cast');
-  if (existsSync(folder))
-    for (const actor of readdirSync(folder)) {
-      if (!/^[a-z0-9-]+$/i.test(actor)) continue;
-      for (const v of VOICE_IDS) {
-        const dir = join(folder, actor, v);
-        if (!existsSync(dir)) continue;
-        for (const f of readdirSync(dir)) {
-          const m = /^([a-z0-9-]+)\.(?:wav|m4a|mp3|ogg)$/i.exec(f);
-          if (m) cast['cast/' + actor + '/' + v + '/' + m[1]] = 'cast/' + actor + '/' + v + '/' + f;
-        }
-      }
-    }
   const ai = scan('ai');
-  const studio = scan('studio');
   const mine = scan('mine');
   mkdirSync(VOICE_DIR, { recursive: true });
-  writeFileSync(
-    join(VOICE_DIR, 'index.json'),
-    `${JSON.stringify({ clips: { ...ai, ...studio, ...mine, ...cast } }, null, 1)}\n`,
-  );
+  writeFileSync(join(VOICE_DIR, 'index.json'), `${JSON.stringify({ clips: { ...ai, ...mine } }, null, 1)}\n`);
   console.log(
     `voice/index.json: ${Object.keys(ai).length} AI clips, ${Object.keys(mine).length} of your own`,
   );

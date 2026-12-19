@@ -576,11 +576,20 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
             i,
             {
               ...(input.command ? { command: input.command } : {}),
+              ...(input.spokenAsk && input.ask && world.officers.every((o, k) => k === i || o.ai)
+                ? { spokenAsk: true }
+                : {}),
               ...(input.ask ? { ask: input.ask } : {}),
               ...(input.firm ? { firm: true } : {}),
             },
             (c) => COMMANDS[c as CommandId].group !== 'talk',
           );
+      if (keys.ask && keys.spokenAsk) world.floor.spokenAsk = keys.ask;
+      // A stale menu choice must not clear a partner's pending answer.
+      if (keys.ask?.startsWith('check:')) {
+        if (!targetSuspect(world)) talkInput(world, keys.ask);
+        delete keys.ask;
+      }
       // Talking to the person: two officers at once confuse them, and how each talks is noticed.
       const cmdGroup = keys.command ? COMMANDS[keys.command as CommandId].group : null;
       if (keys.ask !== undefined || cmdGroup === 'talk') twoAtOnce(world, i);
@@ -591,6 +600,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
           issueCommand(world, keys.command as CommandId, !!keys.firm),
         );
       if (keys.ask) asSuspect(world, targetSuspect(world), () => talkInput(world, keys.ask!, !!keys.firm));
+      if (keys.spokenAsk) delete world.floor.spokenAsk;
       // Plan 13 step 11: in the horde arena the use key picks up things to swing.
       if (world.horde && hordePickUp(world, input.interact && !o.lastInteract))
         o.lastInteract = input.interact;

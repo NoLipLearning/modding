@@ -1,4 +1,5 @@
-import { createBloodTrail, startPool, type Pool, type WoundSpot } from './bloodTrail';
+import { createFabricFlecks } from './fabricFlecks';
+import { createBloodTrail, startPool, poolOutline, type Pool, type WoundSpot } from './bloodTrail';
 import * as THREE from 'three';
 import { toonUnique } from './style';
 import { BODY_SCALE, HIT_PARTS } from '@ci/sim';
@@ -78,6 +79,7 @@ export function createGore(
   eye: () => THREE.Vector3 | null = () => null,
 ): Gore {
   const lens = createLensDrops(amount);
+  const threads = createFabricFlecks(scene);
   const pos = new Float32Array(MAXP * 3);
   const vel = new Float32Array(MAXP * 3);
   const life = new Float32Array(MAXP);
@@ -195,12 +197,9 @@ export function createGore(
   const splats: THREE.Mesh[] = [];
   let splatHead = 0;
   const pools: Pool[] = [];
-  /** Most blood pools on the ground at once. */
-  const MAXPOOLS = 48;
-  let poolLayer = 0;
   const trail = createBloodTrail(scene, blobs[0]!, blood, amount);
   /** Where the bodies were wounded (the exit side), to start a pool under the lowest one. */
-  const woundSpots: WoundSpot[] = [];
+  let woundSpots = new WeakMap<HumanView, WoundSpot[]>();
   const wounds: THREE.Mesh[] = [];
   const wires: { l: THREE.Line; life: number }[] = [];
 
@@ -380,16 +379,27 @@ export function createGore(
       life[k] = 0.5 + Math.random() * 0.8;
     }
   };
-  /** Pool size owed by a wounded ragdoll that hasn't come to rest yet (0 = none; tased bodies never bleed). */
-  let pendingPool = 0;
-  let pendingBleed = 1;
-  const pool = (x: number, z: number, max: number, bleed = 1) => {
-    if (amount() <= 0) return;
-    // A long horde round leaves hundreds of bodies: keep the newest pools only (one draw call each),
-    // and cycle the stacking layers so a late pool doesn't float above the ground.
-    if (pools.length >= MAXPOOLS) scene.remove(pools.shift()!.m);
-    pools.push(
-      startPool(scene, circle, blood, woundSpots, poolLayer++ % MAXPOOLS, x, z, max, bleed, amount()),
+  // Independent pending marks for overlapping falls and replay events.
+  let pending = new WeakMap<HumanView, { size: number; bleed: number }>();
+  const outline = poolOutline();
+  const poolLimit = 48;
+  let nextPool = 0;
+  const pool = (owner: HumanView, x: number, z: number, max: number, bleed: number) => {
+    const level = amount();
+    if (level <= 0) return;
+    const slot = nextPool++ % poolLimit;
+    pools[slot] = startPool(
+      scene,
+      outline,
+      blood,
+      woundSpots.get(owner) ?? [],
+      slot,
+      x,
+      z,
+      max,
+      bleed,
+      level,
+      pools[slot]?.m,
     );
   };
   /**
@@ -442,7 +452,8 @@ export function createGore(
       pools.length = 0;
       trail.reset();
       lens.reset();
-      woundSpots.length = 0;
+      threads.reset();
+      woundSpots = new WeakMap();
       aid.reset();
       aidSpots.clear();
       proHits.clear();
@@ -450,7 +461,8 @@ export function createGore(
       wounds.length = 0;
       wires.forEach((w) => scene.remove(w.l));
       wires.length = 0;
-      pendingPool = 0;
+      pending = new WeakMap();
+      nextPool = 0;
       for (const h of carved) h.heal();
       carved.clear();
       carves = 0;
@@ -458,6 +470,15 @@ export function createGore(
       impacts.reset();
     },
     mend(h) {
+      pending.delete(h);
+      woundSpots.delete(h);
+      aidSpots.delete(h);
+      proHits.delete(h);
+      for (let i = spurts.length - 1; i >= 0; i--) {
+        let node: THREE.Object3D | null = spurts[i]!.pivot;
+        while (node && node !== h.root) node = node.parent;
+        if (node) spurts.splice(i, 1);
+      }
       for (let i = wounds.length - 1; i >= 0; i--) {
         let p: THREE.Object3D | null = wounds[i]!.parent;
         while (p && p !== h.root) p = p.parent;
@@ -501,6 +522,15 @@ export function createGore(
             // crater sized to the limb, ringed by a few smaller bites, and the entry is a real hole.
             // Arms and legs keep a bone core that cannot be dug out, so their craters can be as bold as
             // the torso's: nearly the width of the limb.
+            if (particles && spec.pivot === 'spine' && holeStyle() === 'pro' && hit.enter) {
+              threads.start(
+                pivot.localToWorld(hit.enter.clone()),
+                flesh.n,
+                seed,
+                driver.look().top,
+                amount(),
+              );
+            }
             const limb = spec.zone === 'arm' || spec.zone === 'leg';
             const hs = holeStyle();
             const base = THREE.MathUtils.clamp(spec.r * BODY_SCALE * (limb ? 0.95 : 0.75), 0.04, 0.085);
@@ -613,7 +643,9 @@ export function createGore(
             carved.add(driver);
             carves += 2 + bites;
             exit.copy(hit.exit ?? exit);
-            woundSpots.push({ pivot, local: exit.clone() });
+            let spots = woundSpots.get(driver);
+            if (!spots) woundSpots.set(driver, (spots = []));
+            spots.push({ pivot, local: exit.clone() });
             pivot.updateWorldMatrix(true, false);
             const from = pivot.localToWorld(exit.clone());
             const look = driver.look();
@@ -700,17 +732,18 @@ export function createGore(
         impacts.hit(e, particles);
       } else if (e.type === 'spray') {
         if (particles) impacts.spray(e);
-      } else if (e.type === 'down') {
-        // A ragdoll is still moving: the pool waits for where the body comes to rest.
-        pendingBleed = e.bleed ?? 1;
-        if (e.ragdoll) pendingPool = Math.max(pendingPool, e.dead ? 1.1 : 0.8);
-        else pool(e.pos.x, e.pos.z, e.dead ? 1.1 : 0.8, pendingBleed);
-      } else if (e.type === 'fall' && amount() > 0) {
-        if (e.ragdoll) pendingPool = Math.max(pendingPool, 0.45);
-        else pool(e.pos.x, e.pos.z, 0.45);
+      } else if (e.type === 'down' || e.type === 'fall') {
+        const previous = pending.get(driver);
+        pending.delete(driver);
+        if (amount() <= 0) return;
+        const size = Math.max(previous?.size ?? 0, e.type === 'down' ? (e.dead ? 1.1 : 0.8) : 0.45);
+        const bleed = (e.type === 'down' ? e.bleed : undefined) ?? previous?.bleed ?? 1;
+        if (e.ragdoll) pending.set(driver, { size, bleed });
+        else pool(driver, e.pos.x, e.pos.z, size, bleed);
       } else if (e.type === 'settled') {
-        if (pendingPool > 0) pool(e.pos.x, e.pos.z, pendingPool, e.bleed ?? pendingBleed);
-        pendingPool = 0;
+        const mark = pending.get(driver);
+        pending.delete(driver);
+        if (mark) pool(driver, e.pos.x, e.pos.z, mark.size, e.bleed ?? mark.bleed);
       } else if (e.type === 'aid') {
         aid.start(aidSpots.get(driver) ?? null, driver.pivots.spine ?? driver.root, eye(), particles);
       } else if (e.type === 'drip') {
@@ -769,10 +802,11 @@ export function createGore(
       aid.update(dt, eye());
       lumps.update(dt);
       lens.update(dt);
+      threads.update(dt);
       impacts.update(dt);
       for (const p of pools)
         if (p.r < p.max) {
-          p.r += dt * p.rate;
+          p.r = Math.min(p.max, p.r + dt * p.rate);
           p.m.scale.setScalar(p.r);
         }
       for (let i = wires.length - 1; i >= 0; i--) {

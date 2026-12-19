@@ -74,7 +74,17 @@ export type SimEvent =
   | E<'aggression', { reason: string }>
   /** `civ`: which civilian is talking when `who` is 'civilian'. */
   /** `tag`: how they sound, on a suspect's first few lines in a mood ("slurring"): plan W10. */
-  | E<'speak', { who: Who; text: string; civ?: string; tag?: string } & Spoken>
+  | E<
+      'speak',
+      {
+        who: Who;
+        text: string;
+        civ?: string;
+        tag?: string;
+        checkin?: boolean;
+        continuation?: number;
+      } & Spoken
+    >
   /** The line `who` was saying stopped mid-word: somebody cut in. `radio` when it was a radio line. */
   | E<'cutOff', { who: Who; civ?: string; radio?: boolean }>
   | E<'exit'>
@@ -224,7 +234,7 @@ export type SimEvent =
       }
     >
   /** The officer asks a story question, calls out a lie ("callout:<fact>") or asks "are you lying?" ("accuse"). */
-  | E<'ask', { id: string; text: string } & Spoken>
+  | E<'ask', { id: string; text: string; spoken?: boolean } & Spoken>
   /**
    * A person's temperament flipped (calm to nervous, hostile to calm...). `why` is what moved it:
    * a gun in the face, rough handling, talking, or just time.
@@ -317,8 +327,18 @@ export type SimEvent =
   | E<'officerStagger'>
   /** Plan 13 step 4: a hop, a climb onto a ledge, a landing from a height. */
   | E<'jump'>
-  /** Plan 13 step 9: a grab for the officer's gun: the lunge (tell), the tug, and how it ended. */
-  | E<'grab', { phase: 'tell' | 'struggle' | 'cancel' | 'win' | 'lose' }>
+  /**
+   * Plan 13 step 9: a grab for the officer's gun: the lunge (tell), the tug, and how it ended. During
+   * the tug he yanks in surges ('yank'), the pistol may go off into the ground between them ('bang',
+   * along `dir`), and if he goes down mid-tug (a partner's taser, a dog) the officer keeps it ('freed').
+   */
+  | E<
+      'grab',
+      {
+        phase: 'tell' | 'struggle' | 'yank' | 'bang' | 'cancel' | 'win' | 'lose' | 'freed';
+        dir?: Vec3;
+      }
+    >
   /** Plan 13 step 8: heat rose (bad shooting in front of people), or a bystander stepped in. */
   | E<'heat', { n: number }>
   | E<'intervene', { id: string; weapon: 'fist' | 'knife' | 'pistol'; phase: 'rush' | 'fetch' | 'back' }>

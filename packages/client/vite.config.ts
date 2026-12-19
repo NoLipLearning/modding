@@ -1,8 +1,5 @@
 import { execSync } from 'node:child_process';
 import { defineConfig } from 'vite';
-import { unpackStudio } from './unpackStudio';
-import { resolve } from 'node:path';
-unpackStudio(resolve(__dirname, '../..'));
 
 /** Which build a bug or crash report came from: the commit and the day it was built. */
 function buildId(): string {

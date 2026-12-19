@@ -1,3 +1,4 @@
+import { GRAB } from './grab';
 import { takedownBonus } from './fists';
 import { AID_BLEED, aidSecondsLeft } from './bleed';
 import { dist2d } from '@ci/shared';
@@ -129,7 +130,12 @@ function useHintNow(w: World): string | null {
   if (g && g.oi === w.officers.indexOf(w.officer)) {
     if (g.phase === 'tell') return 'He is going for your gun! Shove him (U)';
     const n = Math.round(Math.max(0, Math.min(1, g.bar)) * 10);
-    return `Tap F! Hold on to it ${'■'.repeat(n)}${'□'.repeat(10 - n)}`;
+    const bar = `${'■'.repeat(n)}${'□'.repeat(10 - n)}`;
+    // Dec 18: a tap right after his yank counts double, and a shove helps now and then.
+    if (g.lastYank !== undefined && w.t - g.lastYank <= GRAB.counterWindow)
+      return `He YANKS! Tap F now! ${bar}`;
+    const shove = w.t - (g.shoveAt ?? -1e9) >= GRAB.shoveCooldown ? ' · U shove' : '';
+    return `Tap F! Hold on to it ${bar}${shove}`;
   }
   if (w.officer.seated) return carHint(w);
   const up = reviveHint(w);
@@ -175,7 +181,7 @@ export function updateInteractions(world: World, input: PlayerInput): void {
   if (input.trunkGun && o.alive) trunkGun(world, input.trunkGun);
   // With a long gun in hand, the use key can't cuff, search, help or take anyone down.
   const busy = handsFull(o) && twoHandedJob(world);
-  if (busy && (pressed || input.aid)) refuseTwoHands(world);
+  if (busy && (pressed || (input.aid && canAid(world)))) refuseTwoHands(world);
   if (busy) {
     o.cuffProg = 0;
     o.autoCuff = false;
@@ -219,7 +225,8 @@ export function updateInteractions(world: World, input: PlayerInput): void {
   } else {
     o.cuffProg = 0;
   }
-  if ((input.aid || (pressed && !canCuff(world))) && canAid(world) && !busy) {
+  // Render aid has its own key (Eric, Dec 18: aid and handcuff on one button made no sense).
+  if (input.aid && canAid(world) && !busy) {
     const left = Math.round(aidSecondsLeft(world.driver));
     world.driver.aided = true;
     world.driver.bleed *= AID_BLEED;

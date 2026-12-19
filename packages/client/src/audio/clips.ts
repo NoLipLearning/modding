@@ -1,5 +1,14 @@
-import { VoiceCache, voiceKey, warmList } from './voiceCache';
-import { lineKey, type Vec3, type VoiceId } from '@ci/shared';
+import { VoiceCache, startupIds } from './workingSet';
+import { mouths } from './mouthTrack';
+import {
+  actorFor,
+  actorKey,
+  voiceCast,
+  type VocalReaction,
+  lineKey,
+  type Vec3,
+  type VoiceId,
+} from '@ci/shared';
 import { record } from './ledger';
 import { audioGraph, audioLog, getVolumes, whenAudioReady } from './sfx';
 
@@ -18,14 +27,22 @@ type Trims = { clips: Record<string, [start: number, seconds: number, gain: numb
 
 let index: Record<string, string> | null = null;
 let trims: Trims['clips'] = {};
-const buffers = new VoiceCache();
-const loading = new Set<string>();
+const buffers = new VoiceCache<AudioBuffer>();
 const playing = new Set<AudioBufferSourceNode>();
 let started = false;
 
 const base = () => new URL('voice/', document.baseURI).href;
 
-/** Starts loading the clip list and then a small warm set, a few at a time. Safe to call repeatedly. */
+function fileFor(id: string) {
+  if (!id.startsWith('cast/')) return index?.[id];
+  return voiceCast.seconds[id.slice(5)] ? id + '.wav' : undefined;
+}
+function clipId(text: string, voice: VoiceId, slot?: string, reaction?: VocalReaction) {
+  const key = reaction ?? lineKey(text);
+  const take = actorKey(slot, reaction ? 'reaction' : voice, key);
+  return take ? 'cast/' + take : voice + '/' + key;
+}
+/** Starts loading the clip list and a bounded starter set. Safe to call repeatedly. */
 export function preloadClips(): void {
   if (started || typeof fetch === 'undefined') return;
   started = true;
@@ -39,7 +56,7 @@ export function preloadClips(): void {
     .then((r) => (r.ok ? (r.json() as Promise<Index>) : null))
     .then((data) => {
       index = data?.clips ?? {};
-      const ids = warmList(loadOrder(Object.keys(index)));
+      const ids = loadOrder(startupIds(index));
       let next = 0;
       const worker = async () => {
         while (next < ids.length) await load(ids[next++]!);
@@ -76,19 +93,21 @@ export function loadOrder(ids: string[]): string[] {
  * For a line whose clip is on disk but not loaded yet: starts loading it now and resolves true
  * once it can play (false if it can't). Null when there is no clip for the line at all.
  */
-export function clipSoon(text: string, voice: VoiceId, actor?: string): Promise<boolean> | null {
-  const id = voiceKey(index, `${voice}/${lineKey(text)}`, actor);
-  if (!audioGraph() || !index?.[id]) return null;
+export function clipSoon(text: string, voice: VoiceId, slot?: string): Promise<boolean> | null {
+  const id = clipId(text, voice, slot);
+  if (!audioGraph() || !fileFor(id)) return null;
   if (buffers.has(id)) return Promise.resolve(true);
   return load(id).then(() => buffers.has(id));
 }
 
 const waiting = new Map<string, Promise<void>>();
 
+const retryAfter = new Map<string, number>();
 async function load(id: string): Promise<void> {
+  if ((retryAfter.get(id) ?? 0) > performance.now()) return;
   const busy = waiting.get(id);
   if (busy) return busy;
-  const p = limitedFetch(id);
+  const p = fetchClip(id);
   waiting.set(id, p);
   try {
     await p;
@@ -97,49 +116,32 @@ async function load(id: string): Promise<void> {
   }
 }
 
-const slots: Array<() => void> = [];
-let active = 0;
-async function limitedFetch(id: string) {
-  if (active >= 6) await new Promise<void>((resolve) => slots.push(resolve));
-  else active++;
-  try {
-    await fetchClip(id);
-  } finally {
-    const next = slots.shift();
-    if (next) next();
-    else active--;
-  }
-}
 async function fetchClip(id: string): Promise<void> {
   const g = audioGraph();
-  const file = index?.[id];
-  if (!g || !file || buffers.has(id) || loading.has(id)) return;
-  loading.add(id);
+  const file = fileFor(id);
+  if (!g || !file || buffers.has(id)) return;
   try {
-    const res = await fetch(base() + file.split('/').map(encodeURIComponent).join('/'), {
-      signal: AbortSignal.timeout(12000),
-    });
+    const res = await fetch(base() + file.split('/').map(encodeURIComponent).join('/'));
     if (res.ok) buffers.set(id, await g.ctx.decodeAudioData(await res.arrayBuffer()));
   } catch {
-    /* a broken clip falls back to the browser voice */
-  } finally {
-    loading.delete(id);
+    /* Callers keep the caption when a clip cannot be decoded. */
   }
+  if (!buffers.has(id)) retryAfter.set(id, performance.now() + 30000);
+  else retryAfter.delete(id);
 }
 
 /** How many clips are listed and how many are ready (for tests). */
-export function clipStats(): { listed: number; ready: number; bytes: number; pending: number } {
+export function clipStats(): { listed: number; ready: number; decodedBytes: number } {
   return {
-    listed: index ? Object.keys(index).length : 0,
+    listed: (index ? Object.keys(index).length : 0) + Object.keys(voiceCast.seconds).length,
     ready: buffers.size,
-    bytes: buffers.bytes,
-    pending: waiting.size,
+    decodedBytes: buffers.used,
   };
 }
 
 /** True when a recorded clip for this line is loaded and would play. */
-export function hasClip(text: string, voice: VoiceId, actor?: string): boolean {
-  return !!audioGraph() && buffers.has(voiceKey(index, `${voice}/${lineKey(text)}`, actor));
+export function hasClip(text: string, voice: VoiceId, slot?: string): boolean {
+  return !!audioGraph() && buffers.has(clipId(text, voice, slot));
 }
 
 const radioGains = new Map<GainNode, number>();
@@ -202,17 +204,25 @@ export function playClip(
   at?: Vec3,
   /** Seconds of the line already gone (a clip that arrived late joins the line where it has got to). */
   skip = 0,
-  actor?: string,
+  slot?: string,
+  reaction?: VocalReaction,
 ): { seconds: number; stop: () => void } | null {
   const g = audioGraph();
   if (!g) return null;
-  const id = voiceKey(index, `${voice}/${lineKey(text)}`, actor);
+  const id = clipId(text, voice, slot, reaction);
   const buf = buffers.get(id);
   if (!buf) {
-    if (index?.[id]) void load(id);
+    if (fileFor(id)) void load(id);
     return null;
   }
+  // New dialogue always wins over a reaction that is still playing or downloading.
+  const actorSlot = slot && actorFor(slot) && !reaction ? slot : undefined;
+  if (actorSlot) {
+    reactions.get(actorSlot)?.stop?.();
+    reactions.delete(actorSlot);
+  }
   const src = g.ctx.createBufferSource();
+  if (actorSlot) speaking.set(actorSlot, src);
   src.buffer = buf;
   const gain = g.ctx.createGain();
   // Only the part of the file with the voice in it, at the loudness that matches the speaker's other lines.
@@ -241,7 +251,22 @@ export function playClip(
     sceneVoices++;
     balanceOfficer(g.ctx.currentTime);
   }
+  const late = Math.max(0, Math.min(skip * rate, length - 0.05));
+  const closeMouth =
+    slot && base > 0
+      ? mouths.start(
+          slot,
+          () => g.ctx.currentTime,
+          buf.getChannelData(0),
+          buf.sampleRate,
+          from + late,
+          length - late,
+          rate,
+        )
+      : undefined;
   src.onended = () => {
+    closeMouth?.();
+    if (actorSlot && speaking.get(actorSlot) === src) speaking.delete(actorSlot);
     playing.delete(src);
     radioGains.delete(gain);
     officerGains.delete(gain);
@@ -251,11 +276,12 @@ export function playClip(
     }
   };
   playing.add(src);
-  const late = Math.max(0, Math.min(skip * rate, length - 0.05));
   src.start(0, Math.min(from + late, buf.duration), Math.max(0.05, length - late));
   record({
-    kind: 'clip',
-    speaker: voice,
+    kind: reaction ? 'sample' : 'clip',
+    slot,
+    actor: actorFor(slot),
+    speaker: reaction ?? voice,
     text,
     key: lineKey(text),
     bus: radio ? 'radio' : bus === g.dry ? 'dry' : 'sfx',
@@ -268,16 +294,55 @@ export function playClip(
   if (audioLog.length > 60) audioLog.shift();
   return {
     seconds: (Math.min(length, buf.duration) - late) / rate,
-    // A quick fade, so a voice that is cut off stops like a person does, not like a switch.
+    // End at the handoff. A fade would play part of the old word under the next speaker.
     stop: () => {
+      closeMouth?.();
       try {
-        gain.gain.setTargetAtTime(0, g.ctx.currentTime, 0.025);
-        src.stop(g.ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0, g.ctx.currentTime);
+        src.stop();
       } catch {
         /* already stopped */
       }
     },
   };
+}
+
+const speaking = new Map<string, AudioBufferSourceNode>();
+let sceneEpoch = 0;
+const reactions = new Map<string, { stop?: () => void }>();
+export function resetReactions() {
+  sceneEpoch++;
+  speaking.clear();
+  for (const r of reactions.values()) r.stop?.();
+  reactions.clear();
+  mouths.clear();
+}
+/** Return true for a bound actor, even if the take is absent. A generic sound could switch identity. */
+export function actorReaction(slot: string, cue: VocalReaction, at?: Vec3, volume = 0.9): boolean {
+  if (!actorFor(slot)) return false;
+  if (speaking.has(slot)) return true;
+  const id = clipId('', 'driver', slot, cue);
+  if (!fileFor(id)) return true;
+  const epoch = sceneEpoch;
+  const began = performance.now();
+  reactions.get(slot)?.stop?.();
+  const entry: { stop?: () => void } = {};
+  reactions.set(slot, entry);
+  const start = () => {
+    if (epoch !== sceneEpoch || reactions.get(slot) !== entry || performance.now() - began > 250) return;
+    const take = playClip(cue, 'driver', volume, undefined, 1, at, 0, slot, cue);
+    entry.stop = take?.stop;
+    if (take)
+      setTimeout(
+        () => {
+          if (reactions.get(slot) === entry) reactions.delete(slot);
+        },
+        take.seconds * 1000 + 50,
+      );
+  };
+  if (buffers.has(id)) start();
+  else void load(id).then(start);
+  return true;
 }
 
 /**
@@ -345,8 +410,8 @@ export function playMumble(
   return {
     stop: () => {
       try {
-        gain.gain.setTargetAtTime(0, ctx.currentTime, 0.025);
-        src.stop(ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0, ctx.currentTime);
+        src.stop();
       } catch {
         /* already stopped */
       }
@@ -355,6 +420,7 @@ export function playMumble(
 }
 
 export function stopClips(): void {
+  resetReactions();
   for (const s of playing) {
     try {
       s.stop();
@@ -400,14 +466,11 @@ export function playPcm(
     seconds: buf.duration,
     stop: () => {
       try {
-        gain.gain.setTargetAtTime(0, g.ctx.currentTime, 0.025);
-        src.stop(g.ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0, g.ctx.currentTime);
+        src.stop();
       } catch {
         /* already stopped */
       }
     },
   };
-}
-export function hasVariant(text: string, voice: VoiceId, actor: string) {
-  return !!index?.['cast/' + actor + '/' + voice + '/' + lineKey(text)];
 }

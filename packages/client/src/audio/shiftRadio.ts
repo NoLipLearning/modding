@@ -12,17 +12,24 @@ export function voiceShiftLine(
   caption: (who: string, text: string, spoken: Spoken | Promise<Spoken | null>) => void,
 ): void {
   if (l.who === 'partner') {
-    return caption(PARTNER.toUpperCase(), l.text, say(l.text, 'civilian', false, 1, undefined, 'Dale'));
+    return caption(PARTNER.toUpperCase(), l.text, say(l.text, 'civilian', false, 1, undefined, 'dale'));
   }
   if (l.who === 'sergeant') {
     sfx.radio(Math.min(6, l.text.length * 0.06));
-    return caption(SERGEANT, l.text, say(l.text, 'dispatch', false, 1, undefined, 'Dozer'));
+    return caption(SERGEANT, l.text, say(l.text, 'dispatch', false, 1, undefined, 'dozer'));
   }
   if (l.who === 'local') {
     return caption((l.name ?? 'Passer-by').toUpperCase(), l.text, say(l.text, 'civilian', false));
   }
   if (l.who === 'notice') return caption('NOTICE', l.text, { seconds: 5.4, ended: null });
   if (l.who === 'dispatch') sfx.radio(Math.min(6, l.text.length * 0.06));
-  const spoken = say(l.text, l.who === 'dispatch' ? 'dispatch' : 'officer', false);
+  const spoken = say(
+    l.text,
+    l.who === 'dispatch' ? 'dispatch' : 'officer',
+    false,
+    1,
+    undefined,
+    l.who === 'dispatch' ? 'dispatch' : undefined,
+  );
   caption(l.who === 'dispatch' ? 'DISPATCH' : 'YOU', l.text, spoken);
 }
