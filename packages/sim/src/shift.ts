@@ -27,7 +27,7 @@ import {
   type ModId,
   type Told,
 } from './modifiers';
-import { banterLine } from './banter';
+import { BANTER_EVERY, banterLine } from './banter';
 import { lineSeconds } from './dialogue/floor';
 import { rideAlongTick } from './rideAlong';
 import { dozerTick, firstShiftOptions } from './firstShift';
@@ -186,6 +186,8 @@ export type Shift = {
   dozer?: string[];
   /** Filler radio lines played so far (plan W6). */
   fills?: number;
+  /** Banter whose moment came while the radio was busy: it waits for the next quiet stretch in its window. */
+  banterDue?: { text: string; until: number };
 };
 
 /** Seconds dispatch waits for an answer before giving the call to another unit. */
@@ -369,9 +371,15 @@ export function stepShift(shift: Shift, inputs: readonly PlayerInput[]): void {
   // In the last stretch no call comes out, so an overdue nextCallAt must not hold the radio silent.
   const noMoreCalls = shift.t >= shift.length - LAST_CALL_BEFORE_END;
   // Idle chatter: only in a quiet stretch, never close to a call coming out or on top of a line.
-  const chat = banterLine(shift.seed, shift.t, DT, shift.time, shift.patrol.officers.length);
-  if (chat && !tutorial && !c && (noMoreCalls || shift.nextCallAt - shift.t > 8) && radioQuiet(shift) > 6)
+  const due = banterLine(shift.seed, shift.t, DT, shift.time, shift.patrol.officers.length);
+  // Calls come quickly, so a line whose moment lands on a busy radio waits (until its window ends).
+  if (due) shift.banterDue = { text: due, until: (Math.floor(shift.t / BANTER_EVERY) + 1) * BANTER_EVERY };
+  if (shift.banterDue && shift.t >= shift.banterDue.until) delete shift.banterDue;
+  const chat = shift.banterDue?.text;
+  if (chat && !tutorial && !c && (noMoreCalls || shift.nextCallAt - shift.t > 8) && radioQuiet(shift) > 6) {
+    delete shift.banterDue;
     say(shift, 'dispatch', chat);
+  }
   // A long quiet stretch on patrol: other units' calls fill the radio (plan W6).
   else if (
     !tutorial &&

@@ -14,6 +14,11 @@ const SOURCES = import.meta.glob<string>('../src/**/*.ts', { query: '?raw', impo
 const ALLOWED = new Set([
   // The Spike Strip mission's list of endings (read-only text, for the end report).
   'CHASE_ENDINGS',
+  // Read-only: the check-in wheel's topic and choices, the back-answers on offer, and which voice says a line.
+  'conversationTopic',
+  'conversationTurns',
+  'backAnswers',
+  'voiceOf',
   // Test only (?test=1, solo): the first-hour bot turns a world into inputs. When it is stuck it
   // plays the friend who takes the mouse and moves the officer, so it never runs on a co-op call.
   'rookieBot',
