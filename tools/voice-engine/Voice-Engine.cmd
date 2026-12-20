@@ -14,6 +14,8 @@ if not exist "%PY%" (
   exit /b 1
 )
 set PYTHONUTF8=1
+rem Get the latest engine and line list when you are on the game branch (quietly skipped otherwise).
+git pull --ff-only --quiet >nul 2>&1
 set "ENGINE=%PY% -u tools\voice-engine\engine.py"
 :menu
 cls

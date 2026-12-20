@@ -25,11 +25,12 @@ top. The console shows the same log, and it is saved to `D:\PaidLeaveVoices\Engi
 ## Why it is faster without losing quality
 
 Same model, same voice reference clips (`Vox2\GameBatch\references\<voice>.wav`), same settings
-(cfg 2.0, 10 steps, the Voice Studio seed rule). Nothing quality-related is turned down. The speed comes from:
+(cfg 2.0, 10 steps, the PD-All.py seed rule: crc32 of the line key). Nothing quality-related is turned down. The speed comes from:
 
 1. **Fewer lines.** Only lines in today's game list (read straight from the game branch on GitHub) that have
-   no VoxCPM clip yet. Dispatch stays Kokoro (Eric, Dec 19). Lines already made in an earlier batch under
-   `Vox2\GameBatch` (matched by file name) are reused by option 5, not remade. One take per line.
+   no VoxCPM clip yet. Dispatch stays Kokoro (Eric, Dec 19). Lines already made by PD-All.py in
+   `Vox2\GameBatch\wav\<voice>\<key>.wav` are reused by option 5, not remade. On Dec 20 that was 7,130 of the
+   7,397 lines the game needs, leaving 267 to make. One take per line.
 2. **No repeated work.** The model loads once. Each voice's reference clip is encoded once and reused,
    instead of once per line. Option 2 proves the audio comes out identical.
 3. **No waiting.** Saving, checking and m4a encoding run on two background threads while the graphics card
@@ -49,6 +50,7 @@ Same model, same voice reference clips (`Vox2\GameBatch\references\<voice>.wav`)
 
 `python tools/voice-engine/engine.py run --fake --out <tmp> --limit 30 --no-page --exit-when-done` tests the
 whole pipeline with a beep instead of the model (no GPU). `PD_FAKE_BAD=2` makes some takes silent to exercise
-retakes and the listen list. Still to do from plan 17: step 4 (batched Nano-vLLM engine trial under WSL2),
+retakes and the listen list. The old way (PD-All.py) took about 8.8 s per clip on the RTX 2070 Super (7,567 clips in 18.5 h). Not used on
+purpose: `optimize=True` (needs Triton, not on Windows) and fp16 (changes the sound). Still to do from plan 17: step 4 (batched Nano-vLLM engine trial under WSL2),
 step 5 (rented card, needs Eric's OK) and the rest of step 6 (a packaged app window). Ordering by how often a
 line is heard in play is not built: lines go officer, civilian, driver, medic, narrator, in the game's order.

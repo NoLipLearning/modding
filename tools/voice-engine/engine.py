@@ -1,7 +1,7 @@
 """Paid Leave PD voice engine: makes the game's VoxCPM2 voice lines faster, with a live log page.
 
 Runs on Eric's Windows PC with the existing VoxCPM2 install (D:\\PaidLeaveVoices\\Vox2). Same model,
-same voice reference clips, same settings (cfg 2.0, 10 steps, same seed rule as Voice Studio), so the
+same voice reference clips, same settings (cfg 2.0, 10 steps, same seed rule as PD-All.py, which made the first 7,567 lines), so the
 voices sound the same. The speed comes from doing less and wasting less:
   * only lines the game has today (content/voices/lines.json) that have no VoxCPM clip yet
     (dispatch stays Kokoro); lines already made in an earlier batch are reused, not remade
@@ -40,6 +40,7 @@ import threading
 import time
 import traceback
 import webbrowser
+import zlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import unquote, urlparse
@@ -50,7 +51,7 @@ VOX = Path(os.getenv('PD_VOX', r'D:\PaidLeaveVoices\Vox2'))
 SR = 48000
 # The voice settings. Do not lower these for speed: that is the quality rule of plan 17.
 CFG, STEPS = 2.0, 10
-SETTINGS = f'voxcpm2 cfg={CFG} steps={STEPS} seed=sha256(key+text)'
+SETTINGS = f'voxcpm2 cfg={CFG} steps={STEPS} seed=crc32(key)'
 VOICES = ['officer', 'civilian', 'driver', 'medic', 'narrator']  # dispatch stays Kokoro (Eric, Dec 19)
 PORT = 8765
 GAME = 'claude/practical-edison-bwcrqu'
@@ -172,7 +173,8 @@ def reference(voice: str) -> Path:
 
 
 def seed_for(key: str, text: str, attempt: int) -> int:
-    return (int(hashlib.sha256((key + text).encode()).hexdigest()[:8], 16) + attempt) % 2**32
+    # Same seed rule as PD-All.py, the script that made the first 7,567 lines.
+    return (zlib.crc32(key.encode()) + attempt) % 2**32
 
 
 _LINES: list | None = None
@@ -311,6 +313,8 @@ class Voice:
         os.environ.setdefault('HF_HUB_CACHE', str(VOX / 'hf' / 'hub'))
         os.environ.setdefault('TORCH_HOME', str(VOX / 'torch'))
         os.environ.setdefault('TQDM_DISABLE', '1')
+        os.environ.setdefault('HF_HUB_OFFLINE', '1')
+        os.environ.setdefault('NUMBA_CACHE_DIR', str(VOX / 'GameBatch' / 'numba-cache'))
         import torch
         if not torch.cuda.is_available():
             raise SystemExit('The graphics card is not available to Python (CUDA). Check the NVIDIA driver.')
@@ -704,6 +708,7 @@ def send(args, live: Live) -> int:
     flagged = read_json(args.out / 'flagged.json', {})
     vox = REPO / 'packages/client/public/voice/vox'
     added = from_engine = from_batch = held = 0
+    encode: list[tuple[Path, Path]] = []
     for l in lines:
         if in_game(l):
             continue
@@ -718,13 +723,22 @@ def send(args, live: Live) -> int:
             shutil.copyfile(mine, dest)
             from_engine += 1
         elif job.name in have or job.key in have:
-            to_m4a(have.get(job.name) or have[job.key], dest)
+            encode.append((have.get(job.name) or have[job.key], dest))
             from_batch += 1
-        else:
-            continue
-        added += 1
-        if added % 200 == 0:
-            live.log(f'  {added} clips copied...')
+    if encode:
+        from concurrent.futures import ThreadPoolExecutor
+        live.log(f'Turning {len(encode)} earlier WAVs into small m4a files for the game...')
+        live.set(state='copying into the game', total=len(encode), done=0)
+        done = [0]
+        def one(pair):
+            to_m4a(*pair)
+            done[0] += 1
+            if done[0] % 250 == 0:
+                live.log(f'  {done[0]} of {len(encode)}')
+                live.set(done=done[0])
+        with ThreadPoolExecutor(max(1, min(6, (os.cpu_count() or 2) - 1))) as pool:
+            list(pool.map(one, encode))
+    added = from_engine + from_batch
     live.log(f'Added {added} clips to the game ({from_engine} from this engine, {from_batch} from earlier batches). '
              f'{held} still need a listen on the live page and were held back.')
     if not added:
