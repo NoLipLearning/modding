@@ -1,5 +1,6 @@
 import type { Recording } from './recorder';
 import type { Review } from './review';
+import { coverStory } from './coverStory';
 
 /**
  * The Internal Affairs card at the end of a call (playtest, Dec 10): which policies the officer broke,
@@ -9,7 +10,12 @@ import type { Review } from './review';
  * review and the recording, so every player on a co-op call sees the same card.
  */
 
-export type Consequence = 'Promoted' | 'Commended' | 'Cleared' | 'Paid leave' | 'Demoted' | 'Fired';
+/**
+ * Dec 20 (Eric: the game must stop punishing the fun play): there is no "Demoted" any more. A bad or
+ * chaotic call earns more paid leave, the more the worse, and "Fired" is kept for the two lines even this
+ * department won't spin: shooting a partner or a medic, or killing someone without cause.
+ */
+export type Consequence = 'Promoted' | 'Commended' | 'Cleared' | 'Paid leave' | 'Fired';
 
 export type IaCard = {
   /** Each policy broken: a made-up section number and what was done. */
@@ -17,6 +23,10 @@ export type IaCard = {
   consequence: Consequence;
   /** One satirical line from the department about it. */
   memo: string;
+  /** The department's cover story: the worst thing done on this call, explained away (coverStory.ts). */
+  cover?: string;
+  /** Weeks of paid leave, when the consequence is paid leave: doubles with each broken policy. */
+  weeks?: number;
   /** What happened to each person afterwards: the suspect, extra suspects, hurt bystanders. */
   fates: { who: string; fate: string }[];
 };
@@ -45,17 +55,16 @@ const MEMOS: Record<Consequence, readonly string[]> = {
     'Solid work. You get a coffee mug that says "Not Indicted".',
   ],
   Cleared: [
-    'No findings. Go back out there and try to keep it that way.',
+    'No findings. Internal Affairs is suspicious.',
     'Cleared. IA was at lunch anyway.',
+    'No findings. Go back out there and try harder to get some.',
   ],
   'Paid leave': [
-    'Placed on paid administrative leave pending a review that will never end.',
-    'Two weeks paid leave. Enjoy Cabo. The investigation will find you did nothing wrong.',
-    'Paid leave, full benefits, and a GoFundMe someone started for you.',
-  ],
-  Demoted: [
-    'Demoted to parking enforcement. The meters fear nothing.',
-    'Back to the academy. Bring a pencil.',
+    'Pending a review that will never end.',
+    'Enjoy Cabo. The investigation will find you did nothing wrong.',
+    'Full benefits, and a GoFundMe someone started for you.',
+    'The union sends its warmest regards and a fruit basket.',
+    'You have been awarded a medal for restraint, to be presented in your absence.',
   ],
   Fired: [
     'Terminated. Even the union hung up. Hired by the next county over by Friday.',
@@ -91,11 +100,11 @@ export function iaCard(rec: Recording, r: Omit<Review, 'ia'>): IaCard {
   const killedBystander = r.civilians.some((c) => c.outcome === 'killed');
 
   let consequence: Consequence;
-  // "Shot a cop" and "shot a medic" are the two things even this department can't spin.
-  if (shotCop || shotMedic || (killedBystander && r.unjustified > 0) || violations.length >= 6)
-    consequence = 'Fired';
+  // A partner, a medic or a killing without cause: the only things even this department can't spin.
+  // Everything else, however chaotic, is paid leave (Dec 20: chaos gets a reaction, not a scolding).
+  if (shotCop || shotMedic || (r.unjustified > 0 && (killedBystander || r.dead))) consequence = 'Fired';
   else if (serious) consequence = 'Paid leave';
-  else if (r.grade === 'F' || r.grade === 'D') consequence = 'Demoted';
+  else if (r.grade === 'F' || r.grade === 'D') consequence = 'Paid leave';
   else if (r.grade === 'S' && !violations.length) consequence = 'Promoted';
   else if ((r.grade === 'A' || r.grade === 'S') && violations.length <= 1) consequence = 'Commended';
   else consequence = 'Cleared';
@@ -186,5 +195,11 @@ export function iaCard(rec: Recording, r: Omit<Review, 'ia'>): IaCard {
       : consequence === 'Fired' && shotCop
         ? pick(seed, 'partnerShot', PARTNER_SHOT_MEMOS)
         : pick(seed, consequence, MEMOS[consequence]);
-  return { violations, consequence, memo, fates };
+  const cover = coverStory(rec, r);
+  if (consequence !== 'Paid leave') return { violations, consequence, memo, fates, cover };
+  // The worse it gets, the longer the holiday: 1, 2, 4, 8... weeks, capped at a year.
+  const weeks = Math.min(52, 2 ** Math.min(6, violations.length));
+  const head =
+    weeks === 52 ? 'A full year of paid leave.' : `${weeks} ${weeks === 1 ? 'week' : 'weeks'} paid leave.`;
+  return { violations, consequence, memo: `${head} ${memo}`, fates, cover, weeks };
 }

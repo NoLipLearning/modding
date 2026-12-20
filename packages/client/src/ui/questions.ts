@@ -85,6 +85,12 @@ export function addQuestions(
         send,
         'againQ',
       ),
+    );
+  }
+  // Dec 20 audit: in 41 friends' calls nobody answered once, and the fun score waited for a third
+  // finished shift that almost nobody reached. It is asked after every shift now.
+  if (kind === 'shift')
+    block.append(
       row(
         'How much fun was it, 1 to 10?',
         Array.from({ length: 10 }, (_, i) => [String(i + 1), () => ({ type: 'fun', score: i + 1 })]),
@@ -92,8 +98,7 @@ export function addQuestions(
         'funQ',
       ),
     );
-  }
-  const actions = inner.querySelector(':scope > .actions');
-  if (actions) inner.insertBefore(block, actions);
-  else inner.append(block);
+  // At the very top, before the headline, where it can't be scrolled past (it used to sit at the bottom).
+  block.classList.add('top');
+  inner.prepend(block);
 }

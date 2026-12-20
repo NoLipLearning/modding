@@ -106,8 +106,9 @@ export function showShiftReport(
     const right = el('span', 'pts');
     if (c.result) {
       const r = c.result;
-      right.className = `pts ${r.grade === 'F' || r.grade === 'D' ? 'neg' : 'pos'}`;
-      right.textContent = `${r.outcome} · ${r.grade} ${r.score} `;
+      // Dec 20: no red marks for chaos. Only "Fired" (a partner, a medic, a killing without cause) is red.
+      right.className = `pts ${r.ia?.consequence === 'Fired' ? 'neg' : 'pos'}`;
+      right.textContent = `${r.outcome}${r.ia ? ` · ${r.ia.consequence}` : ''} · ${r.grade} ${r.score} `;
       if (c.recording) {
         const b = el('button', 'btn2 small', 'Video');
         b.dataset.call = String(c.n);

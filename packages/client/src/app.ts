@@ -1,5 +1,6 @@
 import type { GestureId } from './render/gestures';
 import { showSearchToast } from './ui/searchToast';
+import { showCode4Toast } from './ui/code4Toast';
 import { createHordeHud, hordeFound } from './hordeHud';
 import { buildItemSet } from './render/itemModels';
 import { SHIFT_NAMES, SHIFT_TAGLINES, TOWN_SECRETS, type SimEvent, type TownSecret } from '@ci/shared';
@@ -1518,6 +1519,24 @@ export function createApp(screen: HTMLCanvasElement) {
       if (e.type === 'search' && (e.oi ?? 0) === (play.coop?.me ?? 0)) showSearchToast(e.finds ?? []);
     }
   }
+  // Code 4 on patrol (Dec 20 audit): the moment a shift's call ends, the department covers for you.
+  let code4Shift: unknown = null;
+  let code4Seen = 0;
+  function watchCode4(s: NonNullable<typeof play.shift>): void {
+    const done = s.calls.filter((c) => c.state === 'done' && c.result);
+    if (s !== code4Shift) {
+      code4Shift = s;
+      code4Seen = done.length;
+      return;
+    }
+    if (done.length <= code4Seen) return;
+    code4Seen = done.length;
+    const last = done[done.length - 1]!;
+    const ia = last.result!.ia;
+    // The ride-along teaches; its calls get no stamp.
+    if (!ia || s.opts.tutorial) return;
+    showCode4Toast({ outcome: last.result!.outcome, ...ia });
+  }
   function readSecretEvents(w: { events: readonly SimEvent[] }): void {
     if (w !== secretWorld) {
       secretWorld = w;
@@ -1550,6 +1569,7 @@ export function createApp(screen: HTMLCanvasElement) {
     if (mode === 'play') {
       hordeHud.update(play.world ?? null, play.world?.t ?? 0, play.coop?.me ?? 0);
       if (play.world) readSearchEvents(play.world);
+      if (play.shift) watchCode4(play.shift);
       if (play.frame(dt)) {
         if (play.shift) finishShift(play.shift);
         else if (play.world) finish(play.world);

@@ -121,6 +121,9 @@ describe('patrol shift', () => {
     run(s, 0.5);
     expect(c.state).toBe('done');
     expect(c.result!.grade).toMatch(/^[SABCDF]$/);
+    // Code 4 on patrol: IA's verdict and the cover story are ready the moment the call ends.
+    expect(c.result!.ia!.consequence).toBeTruthy();
+    expect(c.result!.ia!.cover!.length).toBeGreaterThan(10);
     expect(c.recording!.siteId).toBe(c.siteId);
     expect(shiftWorld(s)).toBe(s.patrol);
     expect(s.patrol.officers[0]!.ammo).toBe(9);
