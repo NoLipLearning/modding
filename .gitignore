@@ -17,3 +17,6 @@ packages/desktop/server/
 dist-demo/
 content/incoming/
 sound-session-out/
+
+# Python byte code
+__pycache__/
