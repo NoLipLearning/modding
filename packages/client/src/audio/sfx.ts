@@ -3,6 +3,7 @@ import { ledgerListener, record } from './ledger';
 import { listenerPos, ringStrength, listenerSpace, occlusionAt, type Space } from './acoustics';
 import { SPACES, WET, makeImpulse } from './reverb';
 import { hasSample, initSamples, loopSample, playSample, whenSample } from './samples';
+import { voiceRate } from './voicePick';
 
 /**
  * Synthesized sound through a clipping "bodycam mic" chain. Silent until `initAudio()` runs from a click.
@@ -640,7 +641,14 @@ export const sfx = {
     if (!have.length) return false;
     const name = have[pick === undefined ? Math.floor(Math.random() * have.length) : pick % have.length]!;
     log(name);
-    return playSample(name, out(at), vol, delay, 1, pick === undefined ? undefined : Math.floor(pick / 7));
+    return playSample(
+      name,
+      out(at),
+      vol,
+      delay,
+      voiceRate(pick),
+      pick === undefined ? undefined : Math.floor(pick / 7),
+    );
   },
   tasedScream(at?: Vec3, seconds = 2.4, pick?: number) {
     log('tasedScream');
@@ -653,7 +661,14 @@ export const sfx = {
       pick === undefined ? Math.floor(Math.random() * heard.length) : pick % Math.max(1, heard.length);
     if (
       heard.length &&
-      playSample(heard[which]!, d, 1, 0, 1, pick === undefined ? undefined : Math.floor(pick / 7))
+      playSample(
+        heard[which]!,
+        d,
+        1,
+        0,
+        voiceRate(pick),
+        pick === undefined ? undefined : Math.floor(pick / 7),
+      )
     ) {
       if (seconds > 2) playSample('taser_stutter', d, 0.5, 1.4);
       return;

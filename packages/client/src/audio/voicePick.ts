@@ -11,3 +11,13 @@ export function voicePick(slot: string): number {
   }
   return h;
 }
+
+/**
+ * How fast (and so how high) one person's recorded yelps play: 0.84 to 1.16, fixed per person.
+ * Eric and his coworker recorded every grunt, so without this every suspect sounds like the same two men
+ * (Eric, Dec 20: "change them for different people"). No person (undefined) plays as recorded.
+ */
+export function voiceRate(pick?: number): number {
+  if (pick === undefined) return 1;
+  return 0.84 + ((pick >>> 11) % 33) / 100;
+}

@@ -943,7 +943,9 @@ export function createPlay(d: PlayDeps) {
           chest.rattle(1);
         }
         sfx.thud();
-        sfx.voice(['officer_hurt'], undefined, 0.9, 0.1);
+        // Shot by your own partner: your recorded "you shot me!" line (Eric's Dec 13 session) instead of a grunt.
+        if (e.ff === undefined || !sfx.voice(['partner_shot_me'], undefined, 0.95, 0.1))
+          sfx.voice(['officer_hurt'], undefined, 0.9, 0.1);
         // The hit shake is a comfort setting; the hit itself still shows.
         input.kick(
           (0.05 + Math.random() * 0.07) * d.settings.camFx,
