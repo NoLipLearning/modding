@@ -194,7 +194,10 @@ function shopShell(
   const front: Opening[] = [{ at: d0 + hz, width: dw, kind: 'door' }];
   if (windows && b.windows !== 'boarded')
     for (const wz of shopWindows(W, door)) {
-      const w = Math.min(SHOP_WIN.w, W - 1);
+      // Keep the actual doorway clear even when a narrow shop clamps the hinge inward.
+      const clearance = Math.abs(wz - (d0 + dw / 2)) - dw / 2;
+      const w = Math.min(SHOP_WIN.w, 2 * (hz - Math.abs(wz) - 0.1), 2 * (clearance - 0.11));
+      if (w < 0.5) continue;
       front.push({ at: wz - w / 2 + hz, width: w, kind: 'window', sill: SHOP_WIN.sill, top: SHOP_WIN.top });
     }
   // Windows and the door must not overlap one another.

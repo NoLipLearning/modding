@@ -1,3 +1,4 @@
+import { serviceAprons } from '@ci/shared';
 import * as THREE from 'three';
 import { litLevel } from './timeOfDay';
 import { setFlat, toon, toonUnique } from './style';
@@ -505,6 +506,7 @@ export function buildWorldDetail(
   }
   // Curbs along every sidewalk that meets a road, broken at the cross streets.
   const curbH = 0.13;
+  const bays = serviceAprons(level);
   for (const a of strips) {
     const w = a.maxX - a.minX;
     const d = a.maxZ - a.minZ;
@@ -531,6 +533,11 @@ export function buildWorldDetail(
             c !== r && (alongZ ? c.maxX > a.minX && c.minX < a.maxX : c.maxZ > a.minZ && c.minZ < a.maxZ),
         )
         .map((c) => (alongZ ? [c.minZ, c.maxZ] : [c.minX, c.maxX]) as [number, number])
+        .concat(
+          alongZ && side === 1
+            ? bays.filter((b) => b.maxX === r.minX).map((b) => [b.minZ, b.maxZ] as [number, number])
+            : [],
+        )
         .sort((p, q) => p[0] - q[0]);
       let cur = lo;
       const emit = (from: number, to: number) => {
