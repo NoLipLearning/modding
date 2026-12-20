@@ -5821,8 +5821,8 @@
  },
  {
   "voice": "driver",
-  "key": "a-helicopter-a-red-arrow-pointing-d24a04",
-  "text": "A helicopter. A red arrow pointing at you. And the words \"COP LOSES IT.\" I make them ahead of time."
+  "key": "a-helicopter-a-red-arrow-pointing-cb9ee6",
+  "text": "A helicopter. A red arrow pointing at you. And the words \"COP LOSES IT.\""
  },
  {
   "voice": "driver",
@@ -7306,11 +7306,6 @@
  },
  {
   "voice": "driver",
-  "key": "behind-the-dash-theres-been-a-031869",
-  "text": "Behind the dash. There's been a cricket in here since Tuesday. Or it's the smoke detector. Do cars have those?"
- },
- {
-  "voice": "driver",
   "key": "beige-is-not-a-color-its-aa2077",
   "text": "Beige is not a color, it's a surrender!"
  },
@@ -8171,11 +8166,6 @@
  },
  {
   "voice": "driver",
-  "key": "complaint-403-suspicious-politeness-396d53",
-  "text": "Complaint 403: suspicious politeness."
- },
- {
-  "voice": "driver",
   "key": "complaint-four-hundred-and-one-officer-f2857a",
   "text": "Complaint four hundred and one, officer. It's about you."
  },
@@ -8286,11 +8276,6 @@
  },
  {
   "voice": "driver",
-  "key": "cricket-in-the-dash-or-a-033d9e",
-  "text": "Cricket in the dash. Or a smoke detector."
- },
- {
-  "voice": "driver",
   "key": "curtis-daugherty-5eb0f1",
   "text": "Curtis Daugherty."
  },
@@ -8326,18 +8311,8 @@
  },
  {
   "voice": "driver",
-  "key": "dad-made-me-practice-this-in-273854",
-  "text": "Dad made me practice this in the driveway. He played the cop. He was meaner than you. He had a whistle."
- },
- {
-  "voice": "driver",
-  "key": "dad-wrote-for-the-police-and-f9c34f",
-  "text": "Dad wrote \"for the police.\" And \"DON'T RUN.\""
- },
- {
-  "voice": "driver",
-  "key": "dads-typing-book-me-before-he-3c0b25",
-  "text": "Dad's typing. Book me before he sends."
+  "key": "dad-wrote-dont-run-on-it-e052f5",
+  "text": "Dad wrote \"DON'T RUN\" on it."
  },
  {
   "voice": "driver",
@@ -9501,18 +9476,8 @@
  },
  {
   "voice": "driver",
-  "key": "every-clock-i-own-says-something-7cf735",
-  "text": "Every clock I own says something different. The microwave thinks it's tomorrow. It's the only one of us with hope."
- },
- {
-  "voice": "driver",
   "key": "every-time-every-time-man-82dca8",
   "text": "Every time. Every time, man."
- },
- {
-  "voice": "driver",
-  "key": "everybody-has-it-its-on-the-a2a7e6",
-  "text": "Everybody has it. It's on the lawsuit."
  },
  {
   "voice": "driver",
@@ -12586,11 +12551,6 @@
  },
  {
   "voice": "driver",
-  "key": "full-name-great-now-the-swatters-188fad",
-  "text": "Full name. Great. Now the swatters have it."
- },
- {
-  "voice": "driver",
   "key": "gaaaah-im-a-good-boy-im-fcb83d",
   "text": "GAAAAH! I'M A GOOD BOY! I'M A GOOD BOY!"
  },
@@ -13306,13 +13266,8 @@
  },
  {
   "voice": "driver",
-  "key": "he-butt-dialed-me-in-march-b6e0e3",
-  "text": "He butt-dialed me in March. Eleven minutes."
- },
- {
-  "voice": "driver",
-  "key": "he-called-about-a-fence-we-3b9537",
-  "text": "He called about a fence we share. He used my first name. And a few other names."
+  "key": "he-butt-dialed-me-in-march-b5d4de",
+  "text": "He butt-dialed me in March. But still."
  },
  {
   "voice": "driver",
@@ -13326,8 +13281,8 @@
  },
  {
   "voice": "driver",
-  "key": "he-hasnt-blinked-neither-have-i-38f55b",
-  "text": "He hasn't blinked. Neither have I."
+  "key": "he-hasnt-blinked-a7ed99",
+  "text": "He hasn't blinked."
  },
  {
   "voice": "driver",
@@ -13338,11 +13293,6 @@
   "voice": "driver",
   "key": "he-insulted-my-fantasy-football-team-de17c1",
   "text": "He insulted my fantasy football team. Publicly."
- },
- {
-  "voice": "driver",
-  "key": "he-made-me-rehearse-with-a-7f7cb0",
-  "text": "He made me rehearse with a hair dryer for the gun."
  },
  {
   "voice": "driver",
@@ -13358,11 +13308,6 @@
   "voice": "driver",
   "key": "he-said-i-sound-like-a-197c75",
   "text": "He said I sound like a tow truck!"
- },
- {
-  "voice": "driver",
-  "key": "he-says-a-name-in-it-07095c",
-  "text": "He says a name in it. It's not his wife's."
  },
  {
   "voice": "driver",
@@ -13713,16 +13658,6 @@
   "voice": "driver",
   "key": "hes-my-buddy-he-was-supposed-ef7fcd",
   "text": "He's my buddy. He was supposed to watch the door. Great job, Kev."
- },
- {
-  "voice": "driver",
-  "key": "hes-my-designated-driver-dbc292",
-  "text": "He's my designated driver."
- },
- {
-  "voice": "driver",
-  "key": "hes-six-last-year-they-relit-c4de72",
-  "text": "He's six. Last year they relit the candles for the dog. This year the lights are for Uncle Getting Arrested."
  },
  {
   "voice": "driver",
@@ -14381,11 +14316,6 @@
  },
  {
   "voice": "driver",
-  "key": "i-can-hear-him-now-ten-bb864f",
-  "text": "I can hear him now. \"Ten and two, or they'll make you a hashtag.\""
- },
- {
-  "voice": "driver",
   "key": "i-can-hear-my-own-heartbeat-a45438",
   "text": "I can hear my own heartbeat."
  },
@@ -15026,8 +14956,8 @@
  },
  {
   "voice": "driver",
-  "key": "i-know-what-a-pennys-worth-3c4267",
-  "text": "I know what a penny's worth. It's the principle. And the forty thousand pennies."
+  "key": "i-know-what-a-pennys-worth-e8fdfe",
+  "text": "I know what a penny's worth. It's the principle."
  },
  {
   "voice": "driver",
@@ -15076,23 +15006,13 @@
  },
  {
   "voice": "driver",
-  "key": "i-missed-last-year-for-jury-8923fe",
-  "text": "I missed last year for jury duty. I was the defendant."
- },
- {
-  "voice": "driver",
-  "key": "i-missed-the-first-one-last-a7288f",
-  "text": "I missed the first one last season. He still brings it up. He's seven. He holds a grudge like a cop."
+  "key": "i-missed-the-first-one-last-2d2bdf",
+  "text": "I missed the first one last season. He still brings it up. He's seven."
  },
  {
   "voice": "driver",
   "key": "i-must-look-a-mess-607aed",
   "text": "I must look a mess."
- },
- {
-  "voice": "driver",
-  "key": "i-named-him-officer-so-id-1b8819",
-  "text": "I named him Officer. So I'd stay calm."
  },
  {
   "voice": "driver",
@@ -15301,11 +15221,6 @@
  },
  {
   "voice": "driver",
-  "key": "i-shouldve-painted-my-own-name-367828",
-  "text": "I should've painted my own name on one. Nobody here reads the signs anyway. Or the Constitution."
- },
- {
-  "voice": "driver",
   "key": "i-slipped-on-my-own-special-69d536",
   "text": "I slipped on my own special effects. Don't put that in the report."
  },
@@ -15331,28 +15246,13 @@
  },
  {
   "voice": "driver",
-  "key": "i-spent-three-nights-on-this-71fcae",
-  "text": "I spent three nights on this binder. She added one page this morning. It's her lawyer's number."
- },
- {
-  "voice": "driver",
   "key": "i-sponsor-the-department-softball-team-aa0806",
   "text": "I sponsor the department softball team. The Paid Leave Sluggers. You're welcome."
  },
  {
   "voice": "driver",
-  "key": "i-still-bow-when-the-fridge-ad503e",
-  "text": "I still bow when the fridge light comes on."
- },
- {
-  "voice": "driver",
-  "key": "i-stood-there-a-full-minute-2d7a63",
-  "text": "I stood there a full minute before a woman in the front row whispered my line. It was my mother. She was also booing."
- },
- {
-  "voice": "driver",
-  "key": "i-suppose-you-have-his-number-7345d3",
-  "text": "I suppose you have his number too. Everybody does. It's on the lawsuit."
+  "key": "i-stood-there-a-full-minute-9db689",
+  "text": "I stood there a full minute before a woman in the front row whispered my line. It was my mother."
  },
  {
   "voice": "driver",
@@ -15451,11 +15351,6 @@
  },
  {
   "voice": "driver",
-  "key": "i-told-your-camera-love-you-78892c",
-  "text": "I told your camera \"love you.\" You have a gun."
- },
- {
-  "voice": "driver",
   "key": "i-took-them-out-of-the-1903a6",
   "text": "I took them out of the box at home! That's homemade!"
  },
@@ -15478,11 +15373,6 @@
   "voice": "driver",
   "key": "i-tried-the-hotline-i-was-0af395",
   "text": "I tried the hotline. I was caller number forty-one."
- },
- {
-  "voice": "driver",
-  "key": "i-tried-to-tell-my-wife-95789f",
-  "text": "I tried to tell my wife this story at breakfast. She finished a crossword. Then the divorce papers."
  },
  {
   "voice": "driver",
@@ -15613,11 +15503,6 @@
   "voice": "driver",
   "key": "i-was-just-resting-my-eyes-00c4d8",
   "text": "I was just resting my eyes."
- },
- {
-  "voice": "driver",
-  "key": "i-was-late-to-two-of-63aebf",
-  "text": "I was late to two of my own weddings."
  },
  {
   "voice": "driver",
@@ -15776,8 +15661,8 @@
  },
  {
   "voice": "driver",
-  "key": "if-this-ends-badly-thats-the-a2cb80",
-  "text": "If this ends badly, that's the clip they'll play. \"Love you.\" Then the noise."
+  "key": "if-this-goes-bad-thats-the-0bdda3",
+  "text": "If this goes bad, that's the clip they'll play."
  },
  {
   "voice": "driver",
@@ -15798,11 +15683,6 @@
   "voice": "driver",
   "key": "ill-be-right-back-i-have-66e12d",
   "text": "I'll be right back. I have the second verse."
- },
- {
-  "voice": "driver",
-  "key": "ill-call-this-one-a-difficult-38a5d0",
-  "text": "I'll call this one \"A Difficult Conversation.\" You not shooting me is terrible for the algorithm."
  },
  {
   "voice": "driver",
@@ -16928,11 +16808,6 @@
   "voice": "driver",
   "key": "im-the-one-who-keeps-this-0767f1",
   "text": "I'm the one who keeps this place in business!"
- },
- {
-  "voice": "driver",
-  "key": "im-trying-not-to-cry-and-77b072",
-  "text": "I'm trying not to cry, and it comes out as being a jerk. It's genetic. Ask my dad. You can't. He left."
  },
  {
   "voice": "driver",
@@ -19261,11 +19136,6 @@
  },
  {
   "voice": "driver",
-  "key": "its-my-coat-i-put-a-1c4e3d",
-  "text": "It's my coat. I put a hat on it for the carpool lane. Now I think he's judging me."
- },
- {
-  "voice": "driver",
   "key": "its-my-cousin-marcuss-4766f5",
   "text": "It's my cousin Marcus's."
  },
@@ -19851,11 +19721,6 @@
  },
  {
   "voice": "driver",
-  "key": "its-still-the-nicest-thing-on-2cdcdc",
-  "text": "It's still the nicest thing on your camera."
- },
- {
-  "voice": "driver",
   "key": "its-stuart-dunleavy-with-a-capital-563cce",
   "text": "It's Stuart Dunleavy. With a capital everything."
  },
@@ -19976,8 +19841,8 @@
  },
  {
   "voice": "driver",
-  "key": "its-the-principle-and-forty-thousand-e387a0",
-  "text": "It's the principle. And forty thousand pennies."
+  "key": "its-the-principle-1edc07",
+  "text": "It's the principle."
  },
  {
   "voice": "driver",
@@ -21111,11 +20976,6 @@
  },
  {
   "voice": "driver",
-  "key": "last-time-i-explained-one-of-46ef89",
-  "text": "Last time I explained one of these stops, my brother said I made it up. Then he saw the mugshot."
- },
- {
-  "voice": "driver",
   "key": "leave-with-my-things-or-leave-78f0f5",
   "text": "Leave with my things or leave with you. Okay. Things it is."
  },
@@ -22096,11 +21956,6 @@
  },
  {
   "voice": "driver",
-  "key": "menacing-pause-we-need-villains-945284",
-  "text": "Menacing pause. We need villains."
- },
- {
-  "voice": "driver",
   "key": "merle-dabney-d1ba29",
   "text": "Merle Dabney."
  },
@@ -22451,16 +22306,6 @@
  },
  {
   "voice": "driver",
-  "key": "my-aunt-she-circled-for-the-195eee",
-  "text": "My aunt. She circled for the angle."
- },
- {
-  "voice": "driver",
-  "key": "my-aunt-she-saw-the-lights-488180",
-  "text": "My aunt. She saw the lights, drove around the block, got a better angle. Didn't stop. Just the angle."
- },
- {
-  "voice": "driver",
   "key": "my-back-went-not-in-the-d1bc18",
   "text": "My back went. Not in the script. In real life."
  },
@@ -22526,11 +22371,6 @@
  },
  {
   "voice": "driver",
-  "key": "my-coat-in-a-hat-carpool-7e068a",
-  "text": "My coat. In a hat. Carpool lane."
- },
- {
-  "voice": "driver",
   "key": "my-conscience-told-me-to-bring-8b71b6",
   "text": "My conscience told me to bring it here. My conscience didn't measure the slot."
  },
@@ -22586,18 +22426,13 @@
  },
  {
   "voice": "driver",
-  "key": "my-dad-just-started-typing-hes-4e2433",
-  "text": "My dad just started typing. He's a one-finger guy. You could book me before he hits send."
+  "key": "my-dad-put-the-car-papers-24889a",
+  "text": "My dad put the car papers in it. He wrote \"DON'T RUN\" on the front."
  },
  {
   "voice": "driver",
-  "key": "my-dad-put-the-car-papers-1534e2",
-  "text": "My dad put the car papers in it. He wrote \"for the police\" on the front. And \"DON'T RUN\" on the back."
- },
- {
-  "voice": "driver",
-  "key": "my-daughter-drew-the-little-cars-2a6b30",
-  "text": "My daughter drew the little cars. The one on fire is yours. She has feelings about police."
+  "key": "my-daughter-drew-the-little-cars-6d52c6",
+  "text": "My daughter drew the little cars. The one on fire is yours."
  },
  {
   "voice": "driver",
@@ -22681,8 +22516,8 @@
  },
  {
   "voice": "driver",
-  "key": "my-grandma-just-sent-a-thumbs-daa10f",
-  "text": "My grandma just sent a thumbs up. And \"finally.\" I don't love the \"finally.\""
+  "key": "my-grandma-just-sent-a-thumbs-2221bf",
+  "text": "My grandma just sent a thumbs up. And \"finally.\""
  },
  {
   "voice": "driver",
@@ -23808,11 +23643,6 @@
   "voice": "driver",
   "key": "nobody-move-6056d3",
   "text": "Nobody move!"
- },
- {
-  "voice": "driver",
-  "key": "nobody-reads-the-signs-or-the-21bdb2",
-  "text": "Nobody reads the signs. Or the Constitution."
  },
  {
   "voice": "driver",
@@ -26601,8 +26431,8 @@
  },
  {
   "voice": "driver",
-  "key": "poor-guys-been-sitting-there-the-770c60",
-  "text": "Poor guy's been sitting there the whole time. He hasn't blinked. Neither have I."
+  "key": "poor-guys-been-sitting-there-the-85a1d5",
+  "text": "Poor guy's been sitting there the whole time. He hasn't blinked."
  },
  {
   "voice": "driver",
@@ -27446,11 +27276,6 @@
  },
  {
   "voice": "driver",
-  "key": "she-banned-admiralty-law-three-times-b7d427",
-  "text": "She banned \"admiralty law.\" Three times."
- },
- {
-  "voice": "driver",
   "key": "she-called-last-week-too-she-4a9de6",
   "text": "She called last week too. She calls about birds."
  },
@@ -27491,11 +27316,6 @@
  },
  {
   "voice": "driver",
-  "key": "she-just-typed-my-full-name-654c52",
-  "text": "She just typed my full name. Great. Now the swatters have it."
- },
- {
-  "voice": "driver",
   "key": "she-left-me-during-this-song-b1d62d",
   "text": "She left me during this song. I'm getting it right this time."
  },
@@ -27521,13 +27341,8 @@
  },
  {
   "voice": "driver",
-  "key": "she-underlined-listen-twice-and-do-ddca93",
-  "text": "She underlined \"listen\" twice. And \"do not say 'admiralty law'\" three times."
- },
- {
-  "voice": "driver",
-  "key": "she-used-to-pick-me-up-a5a676",
-  "text": "She used to pick me up from school. Now she tracks my phone. She's better at it than you guys."
+  "key": "she-used-to-pick-me-up-1ca33f",
+  "text": "She used to pick me up from school. Now she tracks my phone."
  },
  {
   "voice": "driver",
@@ -28346,11 +28161,6 @@
  },
  {
   "voice": "driver",
-  "key": "ten-and-two-or-youre-a-8bb937",
-  "text": "\"Ten and two, or you're a hashtag.\""
- },
- {
-  "voice": "driver",
   "key": "terrance-crump-523842",
   "text": "Terrance Crump."
  },
@@ -28453,11 +28263,6 @@
   "voice": "driver",
   "key": "that-ones-mine-the-rest-are-759851",
   "text": "That one's mine. The rest are adopted."
- },
- {
-  "voice": "driver",
-  "key": "that-pause-you-gave-me-was-2bee4e",
-  "text": "That pause you gave me was excellent. Menacing. Ever considered community theater? We need villains."
  },
  {
   "voice": "driver",
@@ -28801,16 +28606,6 @@
  },
  {
   "voice": "driver",
-  "key": "the-chief-had-the-scissors-i-c0d004",
-  "text": "The chief had the scissors. I had the ribbon. He's good with sharp things and bad with questions."
- },
- {
-  "voice": "driver",
-  "key": "the-city-took-his-ramp-on-4eac5a",
-  "text": "The city took his ramp on Monday. Not built to code. He's a duck. Your station's been \"under renovation\" since 2009."
- },
- {
-  "voice": "driver",
   "key": "the-clerk-called-shes-right-id-bb0591",
   "text": "The clerk called? ...She's right. I'd have called too."
  },
@@ -28976,11 +28771,6 @@
  },
  {
   "voice": "driver",
-  "key": "the-haunted-grandfather-books-more-work-361c96",
-  "text": "The haunted grandfather books more work than I do."
- },
- {
-  "voice": "driver",
   "key": "the-headlamp-is-for-safety-im-e1d052",
   "text": "The headlamp is for safety. I'm a safety guy."
  },
@@ -29008,11 +28798,6 @@
   "voice": "driver",
   "key": "the-lights-are-flashing-in-my-69dbfa",
   "text": "The lights are flashing in my heart, officer."
- },
- {
-  "voice": "driver",
-  "key": "the-lights-are-for-uncle-getting-f6097d",
-  "text": "The lights are for Uncle Getting Arrested."
  },
  {
   "voice": "driver",
@@ -29078,11 +28863,6 @@
   "voice": "driver",
   "key": "the-other-one-has-you-crying-f2d9dc",
   "text": "The other one has you crying."
- },
- {
-  "voice": "driver",
-  "key": "the-parks-named-after-his-donor-c17665",
-  "text": "The park's named after his donor. Not me."
  },
  {
   "voice": "driver",
@@ -29391,11 +29171,6 @@
  },
  {
   "voice": "driver",
-  "key": "theres-a-legend-youre-the-little-f8a266",
-  "text": "There's a legend. You're the little skull."
- },
- {
-  "voice": "driver",
   "key": "theres-a-second-envelope-it-says-7b233b",
   "text": "There's a second envelope. It says \"for the lawyer.\""
  },
@@ -29678,11 +29453,6 @@
   "voice": "driver",
   "key": "they-call-me-wilf-pollard-528306",
   "text": "They call me... Wilf Pollard."
- },
- {
-  "voice": "driver",
-  "key": "they-cut-me-off-at-my-6df4aa",
-  "text": "They cut me off at my own father's funeral."
  },
  {
   "voice": "driver",
@@ -30013,11 +29783,6 @@
   "voice": "driver",
   "key": "this-is-my-room-ive-grown-3dc198",
   "text": "This is my room. I've grown as a person in this room."
- },
- {
-  "voice": "driver",
-  "key": "this-is-my-scared-face-its-f88f26",
-  "text": "This is my scared face. It's also my other faces."
  },
  {
   "voice": "driver",
@@ -32086,8 +31851,8 @@
  },
  {
   "voice": "driver",
-  "key": "well-he-left-me-a-message-328252",
-  "text": "Well, he left me a message in March. It was a butt dial. Eleven minutes. I learned a LOT."
+  "key": "well-he-left-me-a-message-bf6fed",
+  "text": "Well, he left me a message in March. It was a butt dial. But still."
  },
  {
   "voice": "driver",
@@ -33316,11 +33081,6 @@
  },
  {
   "voice": "driver",
-  "key": "yeah-i-just-realized-the-first-7d86cd",
-  "text": "Yeah. I just realized the first thing I said on camera was \"love you.\" To a cop. With a gun."
- },
- {
-  "voice": "driver",
   "key": "yeah-i-paid-in-my-heart-192cbe",
   "text": "Yeah, I paid. In my heart."
  },
@@ -34511,11 +34271,6 @@
  },
  {
   "voice": "driver",
-  "key": "you-let-me-finish-a-sentence-43cc88",
-  "text": "You let me finish a sentence. That's complaint four hundred and three: suspicious politeness."
- },
- {
-  "voice": "driver",
   "key": "you-like-hearing-yourself-talk-32c171",
   "text": "You like hearing yourself talk?"
  },
@@ -34538,11 +34293,6 @@
   "voice": "driver",
   "key": "you-need-backup-for-me-39d8f7",
   "text": "You need backup? For me?"
- },
- {
-  "voice": "driver",
-  "key": "you-not-shooting-me-hurts-the-ee490a",
-  "text": "You not shooting me hurts the algorithm."
  },
  {
   "voice": "driver",

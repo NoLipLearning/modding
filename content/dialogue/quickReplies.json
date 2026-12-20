@@ -1,13 +1,13 @@
 {
   "The envelope": {
     "open": "Sorry. I can't find the envelope.",
-    "detail": "Dad wrote \"for the police.\" And \"DON'T RUN.\"",
+    "detail": "Dad wrote \"DON'T RUN\" on it.",
     "help": "Which paper first? One at a time.",
-    "heard": "\"Ten and two, or you're a hashtag.\""
+    "heard": "Dad'll ask if I said good evening."
   },
   "The recording": {
     "open": "Is that red light blinking?",
-    "detail": "I told your camera \"love you.\" You have a gun.",
+    "detail": "Did I just tell your camera \"love you\"?",
     "help": "Can I start over? Good evening.",
     "heard": "That's the clip they'll play."
   },
@@ -19,15 +19,15 @@
   },
   "The number": {
     "open": "I've got the chief's number.",
-    "detail": "He butt-dialed me in March. Eleven minutes.",
+    "detail": "He butt-dialed me in March. But still.",
     "help": "Tell him the fence is fixed.",
-    "heard": "Everybody has it. It's on the lawsuit."
+    "heard": "Guess you've got his number too."
   },
   "The tabs": {
     "open": "Hang on. There's a tab for this.",
     "detail": "\"Remain calm.\" Then: \"he will not.\"",
     "help": "Let me read her page first.",
-    "heard": "She banned \"admiralty law.\" Three times."
+    "heard": "She underlined \"listen\" twice."
   },
   "The receipt": {
     "open": "I'd like a receipt for this conversation.",
@@ -37,13 +37,13 @@
   },
   "The passenger": {
     "open": "I keep seeing somebody riding shotgun.",
-    "detail": "My coat. In a hat. Carpool lane.",
+    "detail": "My coat. I put a hat on it.",
     "help": "Could you check the passenger seat?",
-    "heard": "He hasn't blinked. Neither have I."
+    "heard": "He hasn't blinked."
   },
   "The cricket": {
     "open": "Hear that chirp?",
-    "detail": "Cricket in the dash. Or a smoke detector.",
+    "detail": "Cricket behind the dash. Since Tuesday.",
     "help": "Stay there. He's scared of you.",
     "heard": "A cop believes me. That's new."
   },
@@ -51,13 +51,13 @@
     "open": "Move left? You're covering the comments.",
     "detail": "Four. Two of them are Mom.",
     "help": "Tell Mom I'm okay? Right there.",
-    "heard": "Full name. Great. Now the swatters have it."
+    "heard": "Oh, no. She typed my full name."
   },
   "The apology": {
     "open": "Sorry about the thumbnail.",
     "detail": "A helicopter. An arrow. \"COP LOSES IT.\"",
     "help": "Look a little disappointed? Perfect.",
-    "heard": "You not shooting me hurts the algorithm."
+    "heard": "I'm taking the arrow off."
   },
   "The clock": {
     "open": "My clock's five minutes fast.",
@@ -69,7 +69,7 @@
     "open": "Third missed call already.",
     "detail": "My sister. It's my nephew's birthday.",
     "help": "Can I call back when we're done?",
-    "heard": "The lights are for Uncle Getting Arrested."
+    "heard": "He's six. He's waiting on me."
   },
   "The short version": {
     "open": "How short is the short version?",
@@ -85,9 +85,9 @@
   },
   "The group chat": {
     "open": "We're in the family group chat.",
-    "detail": "My aunt. She circled for the angle.",
+    "detail": "My aunt. She circled for better lighting.",
     "help": "How long have we been here?",
-    "heard": "Dad's typing. Book me before he sends."
+    "heard": "Dad's typing. We've got time."
   },
   "The difference": {
     "open": "I know I sound like I don't care.",
@@ -99,7 +99,7 @@
     "open": "Sorry. I'm still doing the voice.",
     "detail": "My understudy's impression of me.",
     "help": "Can I try that again?",
-    "heard": "Menacing pause. We need villains."
+    "heard": "Nice pause there. Very effective."
   },
   "The light": {
     "open": "That light takes me back.",
@@ -123,13 +123,13 @@
     "open": "I painted that parking sign.",
     "detail": "Twice. He wanted his name bigger.",
     "help": "Could somebody move that sign?",
-    "heard": "Nobody reads the signs. Or the Constitution."
+    "heard": "Should've put my name on it."
   },
   "The coffee": {
     "open": "I couldn't explain the coffee on that form.",
     "detail": "You finished your coffee while I stood there.",
     "help": "Could you note that I came in?",
-    "heard": "Complaint 403: suspicious politeness."
+    "heard": "I'll put that in the binder too."
   },
   "Room two": {
     "open": "Nobody asks why I picked room two.",
@@ -177,7 +177,7 @@
     "open": "I keep the first receipt separate.",
     "detail": "My wife circled that penny.",
     "help": "Could the manager check one page?",
-    "heard": "It's the principle. And forty thousand pennies."
+    "heard": "It's the principle."
   },
   "The folder": {
     "open": "Tyler brought that folder again?",
