@@ -40,4 +40,18 @@ describe('outfits and wearables (plan C8)', () => {
     expect(h.head).not.toBe(before);
     expect(h.bodyMeshes.every((m) => m.parent)).toBe(true);
   });
+  it("a woman's chest pieces hug her (no boards standing off), and a chest wound tears them", () => {
+    const scene = new THREE.Scene();
+    const flat = createHumanView({ ...base, sex: 'm', outfit: 'hivis' }, scene).bodyMeshes.length;
+    const her = createHumanView({ ...base, sex: 'f', outfit: 'hivis' }, scene);
+    // The front panel and its stripes are cut into strips that follow the curve of the chest.
+    expect(her.bodyMeshes.length).toBeGreaterThan(flat + 6);
+    her.root.updateMatrixWorld(true);
+    const hit = her.probe('spine', { x: 0.05, y: 0.32, z: 0.6 }, { x: 0, y: 0, z: -1 }, 1).enter!;
+    expect(hit).toBeTruthy();
+    const shown = () => her.bodyMeshes.filter((m) => m.scale.x > 0.01).length;
+    const before = shown();
+    her.carve('spine', hit, 0.07, 5);
+    expect(shown()).toBeLessThan(before); // the hi-vis over the hole is shot off, not floating over it
+  });
 });
