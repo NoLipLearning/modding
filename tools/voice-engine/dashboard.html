@@ -1,0 +1,104 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Paid Leave PD · Voice engine</title>
+<style>
+  :root { --bg:#121b1f; --card:#1c2a30; --ink:#f3ecdf; --dim:#9fb0b4; --gold:#ffc166; --ok:#7ad39a; --warn:#ffb347; --bad:#ff6b6b; }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, Segoe UI, sans-serif }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px }
+  h1 { font-size: 20px; margin: 0 0 2px } h1 b { color: var(--gold) }
+  .sub { color: var(--dim); margin-bottom: 16px }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px }
+  .card { background: var(--card); border-radius: 10px; padding: 14px }
+  .big { font-size: 26px; font-weight: 700 } .lbl { color: var(--dim); font-size: 13px }
+  .bar { height: 14px; background: #0c1316; border-radius: 7px; overflow: hidden; margin: 14px 0 6px }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, #e9a23b, var(--gold)); width: 0; transition: width .5s }
+  .now { font-size: 18px; margin-top: 4px } .now small { color: var(--dim) }
+  .row { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-top: 12px }
+  #log { height: 380px; overflow: auto; font: 12.5px/1.5 Consolas, ui-monospace, monospace; white-space: pre-wrap; background: #0c1316; padding: 10px; border-radius: 8px }
+  #log .warn { color: var(--warn) } #log .error { color: var(--bad) }
+  table { width: 100%; border-collapse: collapse; font-size: 13px } td { padding: 3px 4px; border-bottom: 1px solid #26363c; vertical-align: top }
+  button { background: var(--gold); color: #1a1208; border: 0; border-radius: 6px; padding: 7px 14px; font-weight: 700; cursor: pointer }
+  button.ghost { background: #2b3d44; color: var(--ink) }
+  .flag { background: #2a2320; border-left: 3px solid var(--warn); padding: 8px; margin: 8px 0; border-radius: 6px }
+  .flag p { margin: 2px 0 } audio { width: 100%; height: 32px; margin: 4px 0 }
+  .state { display: inline-block; padding: 2px 10px; border-radius: 99px; background: #2b3d44; font-weight: 600 }
+  .state.go { background: #1f4630; color: var(--ok) } .state.pause { background: #4a3a17; color: var(--gold) } .state.bad { background: #4a1f1f; color: var(--bad) }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr 1fr } .row { grid-template-columns: 1fr } }
+</style>
+<main>
+  <h1>Paid Leave PD · <b>Voice engine</b></h1>
+  <div class="sub">Live. This page updates every second. The same log is saved in <code>engine.log</code> next to the clips.</div>
+
+  <div class="card">
+    <span id="state" class="state">connecting…</span>
+    <span id="gpu" class="lbl" style="margin-left:10px"></span>
+    <span style="float:right"><button id="pause">Pause</button> <button id="resume" class="ghost">Resume</button></span>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="lbl" id="count"></div>
+    <div class="now" id="now"></div>
+  </div>
+
+  <div class="grid" style="margin-top:12px">
+    <div class="card"><div class="lbl">Speed</div><div class="big" id="lpm">–</div><div class="lbl">lines per minute</div></div>
+    <div class="card"><div class="lbl">Speech made per second of waiting</div><div class="big" id="rtf">–</div><div class="lbl">higher is faster</div></div>
+    <div class="card"><div class="lbl">Time left</div><div class="big" id="eta">–</div><div class="lbl" id="elapsed"></div></div>
+    <div class="card"><div class="lbl">Retakes · need a listen · errors</div><div class="big" id="probs">–</div><div class="lbl">a retake is automatic</div></div>
+  </div>
+
+  <div class="row">
+    <div class="card"><div class="lbl" style="margin-bottom:6px">Log</div><div id="log"></div></div>
+    <div>
+      <div class="card"><div class="lbl">Where the time goes (average seconds)</div><table id="avg"></table></div>
+      <div class="card" style="margin-top:12px"><div class="lbl">Just made</div><table id="recent"></table></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:12px">
+    <div class="lbl">Needs a listen: the checker was not sure about these after one retake. Keep it, or Redo it on the next run.</div>
+    <div id="flags"><p class="lbl">Nothing yet.</p></div>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const mins = (s) => s == null ? '–' : s < 90 ? `${Math.round(s)} s` : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`;
+const post = (path, body) => fetch(path, { method: 'POST', body: JSON.stringify(body || {}) }).then(tick);
+$('pause').onclick = () => post('/pause');
+$('resume').onclick = () => post('/resume');
+let autoscroll = true;
+$('log').addEventListener('scroll', (e) => { const l = e.target; autoscroll = l.scrollTop + l.clientHeight >= l.scrollHeight - 30; });
+let lastFlags = '';
+async function tick() {
+  try {
+    const s = await (await fetch('/status.json')).json();
+    const st = $('state');
+    st.textContent = s.state; st.className = 'state ' + (s.paused ? 'pause' : /stop|crash|error/.test(s.state) ? 'bad' : /making|loading|speed/.test(s.state) ? 'go' : '');
+    $('gpu').textContent = [s.gpu, s.gpu_mem].filter(Boolean).join(' · ');
+    const pct = s.total ? (100 * s.done / s.total) : 0;
+    $('bar').style.width = pct.toFixed(1) + '%';
+    $('count').textContent = `${s.done} of ${s.total} lines (${pct.toFixed(1)}%)${s.note ? ' · ' + s.note : ''}`;
+    $('now').innerHTML = s.current ? `${esc(s.current.name.split('/')[0])}: “${esc(s.current.text)}” ${s.current.attempt ? `<small>(take ${esc(s.current.attempt)})</small>` : ''}` : '';
+    $('lpm').textContent = s.speed?.lines_per_min ?? '–';
+    $('rtf').textContent = s.speed?.audio_per_wall ? s.speed.audio_per_wall + '×' : '–';
+    $('eta').textContent = mins(s.eta);
+    $('elapsed').textContent = 'running ' + mins(s.elapsed);
+    $('probs').textContent = `${s.retakes} · ${s.flagged} · ${s.errors}`;
+    $('avg').innerHTML = Object.entries(s.avg || {}).map(([k, v]) => `<tr><td>${esc(k)}</td><td style="text-align:right">${v}</td></tr>`).join('');
+    $('recent').innerHTML = (s.recent || []).map((r) => `<tr><td>${r.flag ? '⚠️ ' : ''}${esc(r.text)}<audio controls preload="none" src="/clip/${encodeURI(r.file)}"></audio></td><td>${r.secs}s<br><span class="lbl">${r.gen}s to make</span></td></tr>`).join('');
+    const log = $('log');
+    log.innerHTML = (s.log || []).map((l) => { const i = l.indexOf('|'); return `<div class="${l.slice(0, i)}">${esc(l.slice(i + 1))}</div>`; }).join('');
+    if (autoscroll) log.scrollTop = log.scrollHeight;
+    const f = await (await fetch('/flagged.json')).json();
+    const key = JSON.stringify(f);
+    if (key !== lastFlags) {
+      lastFlags = key;
+      const names = Object.keys(f);
+      $('flags').innerHTML = names.length ? names.map((n) => `<div class="flag"><p><b>${esc(n)}</b>: “${esc(f[n].text)}”</p><p class="lbl">${esc(f[n].problems.join('; '))}</p><audio controls preload="none" src="/clip/${encodeURI(f[n].file)}"></audio><button data-keep="${esc(n)}">Keep</button> <button class="ghost" data-redo="${esc(n)}">Redo</button></div>`).join('') : '<p class="lbl">Nothing yet.</p>';
+      document.querySelectorAll('[data-keep]').forEach((b) => b.onclick = () => post('/keep', { name: b.dataset.keep }));
+      document.querySelectorAll('[data-redo]').forEach((b) => b.onclick = () => post('/redo', { name: b.dataset.redo }));
+    }
+  } catch { $('state').textContent = 'engine not running (this page shows the last run when it starts again)'; }
+}
+tick(); setInterval(tick, 1000);
+</script>

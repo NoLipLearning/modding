@@ -1,0 +1,870 @@
+"""Paid Leave PD voice engine: makes the game's VoxCPM2 voice lines faster, with a live log page.
+
+Runs on Eric's Windows PC with the existing VoxCPM2 install (D:\\PaidLeaveVoices\\Vox2). Same model,
+same voice reference clips, same settings (cfg 2.0, 10 steps, same seed rule as Voice Studio), so the
+voices sound the same. The speed comes from doing less and wasting less:
+  * only lines the game has today (content/voices/lines.json) that have no VoxCPM clip yet
+    (dispatch stays Kokoro); lines already made in an earlier batch are reused, not remade
+  * the model loads once; each voice's reference clip is encoded once and reused for every line
+  * saving, checking and m4a encoding run on background threads while the graphics card keeps going
+  * one take per line; a checker listens for silence, clipping, wrong length and (if faster-whisper
+    is installed) wrong words, retakes once, and lists the rest under "Needs a listen"
+  * safe to stop any time (Pause button, pause.txt or Ctrl+C); a rerun skips finished lines
+
+Live log: a page at http://127.0.0.1:8765 (opens by itself), the console, and engine.log in the
+output folder. Commands (Voice-Engine.cmd runs these for you):
+  plan     what would be made, nothing generated (no graphics card needed)
+  bench    speed test + proof: 30 golden lines the old way and the new way, same seeds; reports the
+           speed of each and whether the audio is identical
+  run      make the clips (resumes)
+  send     copy finished clips (and matching ones from earlier batches) into the game's voice/vox
+           folder and rebuild the voice index
+  page     just open the live page for the last run
+Add --fake to any command to test the plumbing with a beep instead of the voice model.
+"""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import difflib
+import hashlib
+import json
+import os
+import queue
+import random
+import re
+import shutil
+import subprocess
+import sys
+import threading
+import time
+import traceback
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote, urlparse
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent.parent
+VOX = Path(os.getenv('PD_VOX', r'D:\PaidLeaveVoices\Vox2'))
+SR = 48000
+# The voice settings. Do not lower these for speed: that is the quality rule of plan 17.
+CFG, STEPS = 2.0, 10
+SETTINGS = f'voxcpm2 cfg={CFG} steps={STEPS} seed=sha256(key+text)'
+VOICES = ['officer', 'civilian', 'driver', 'medic', 'narrator']  # dispatch stays Kokoro (Eric, Dec 19)
+PORT = 8765
+GAME = 'claude/practical-edison-bwcrqu'
+
+
+# ---------------------------------------------------------------------------------------------
+# Live log: console + engine.log + status for the page
+# ---------------------------------------------------------------------------------------------
+class Live:
+    def __init__(self, out: Path):
+        self.out = out
+        self.lock = threading.Lock()
+        self.lines: list[str] = []
+        self.s: dict = dict(state='starting', mode='', done=0, total=0, made=0, retakes=0, flagged=0,
+                            errors=0, current=None, started=time.time(), gpu='', speed={}, eta=None,
+                            paused=False, note='', recent=[])
+        self.timing: dict[str, list[float]] = {}
+
+    def log(self, msg: str, level: str = 'info') -> None:
+        line = time.strftime('%H:%M:%S ') + msg
+        print(line, flush=True)
+        with self.lock:
+            self.lines.append(f'{level}|{line}')
+            del self.lines[:-400]
+            with open(self.out / 'engine.log', 'a', encoding='utf8') as f:
+                print(line, file=f)
+
+    def set(self, **kw) -> None:
+        with self.lock:
+            self.s.update(kw)
+        self.dump()
+
+    def time(self, phase: str, seconds: float) -> None:
+        with self.lock:
+            t = self.timing.setdefault(phase, [])
+            t.append(seconds)
+            del t[:-200]
+
+    def snapshot(self) -> dict:
+        with self.lock:
+            s = dict(self.s)
+            s['log'] = list(self.lines[-150:])
+            s['avg'] = {k: round(sum(v) / len(v), 3) for k, v in self.timing.items() if v}
+            s['elapsed'] = round(time.time() - s['started'])
+        return s
+
+    def dump(self) -> None:
+        with contextlib.suppress(OSError):
+            tmp = self.out / 'status.json.part'
+            tmp.write_text(json.dumps(self.snapshot()), encoding='utf8')
+            tmp.replace(self.out / 'status.json')
+
+
+def serve(live: Live, out: Path, actions: dict) -> None:
+    page = (HERE / 'dashboard.html').read_bytes()
+
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):  # keep the console for the engine's own log
+            pass
+
+        def send(self, code, body: bytes, kind='application/json'):
+            self.send_response(code)
+            self.send_header('Content-Type', kind)
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            path = urlparse(self.path).path
+            if path in ('/', '/index.html'):
+                return self.send(200, page, 'text/html; charset=utf-8')
+            if path == '/status.json':
+                return self.send(200, json.dumps(live.snapshot()).encode())
+            if path == '/flagged.json':
+                return self.send(200, json.dumps(read_json(out / 'flagged.json', {})).encode())
+            if path.startswith('/clip/'):
+                f = (out / unquote(path[6:])).resolve()
+                if f.is_relative_to(out.resolve()) and f.suffix in ('.wav', '.m4a') and f.exists():
+                    return self.send(200, f.read_bytes(), 'audio/wav' if f.suffix == '.wav' else 'audio/mp4')
+            self.send(404, b'{}')
+
+        def do_POST(self):
+            name = urlparse(self.path).path.strip('/')
+            n = int(self.headers.get('Content-Length') or 0)
+            body = json.loads(self.rfile.read(n) or b'{}') if n else {}
+            if name in actions:
+                actions[name](body)
+                return self.send(200, b'{"ok":true}')
+            self.send(404, b'{}')
+
+    try:
+        srv = ThreadingHTTPServer(('127.0.0.1', PORT), H)
+    except OSError:
+        live.log(f'Live page port {PORT} is busy (another run open?). The log still goes to engine.log.', 'warn')
+        return
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    live.log(f'Live page: http://127.0.0.1:{PORT}')
+
+
+# ---------------------------------------------------------------------------------------------
+# Lines and files
+# ---------------------------------------------------------------------------------------------
+def read_json(p: Path, default):
+    try:
+        return json.loads(p.read_text(encoding='utf-8-sig'))
+    except (OSError, ValueError):
+        return default
+
+
+def write_json(p: Path, data) -> None:
+    tmp = p.with_suffix('.part')
+    tmp.write_text(json.dumps(data, indent=1), encoding='utf8')
+    tmp.replace(p)
+
+
+def reference(voice: str) -> Path:
+    return VOX / 'GameBatch' / 'references' / f'{voice}.wav'
+
+
+def seed_for(key: str, text: str, attempt: int) -> int:
+    return (int(hashlib.sha256((key + text).encode()).hexdigest()[:8], 16) + attempt) % 2**32
+
+
+_LINES: list | None = None
+
+
+def latest_lines(live: Live | None = None) -> list:
+    """The game's line list from the game branch on GitHub (fetched once), without touching your files."""
+    global _LINES
+    if _LINES is None:
+        if shutil.which('git') and not os.getenv('PD_LOCAL_LINES'):
+            git('fetch', '--quiet', 'origin', GAME)
+            r = git('show', f'origin/{GAME}:content/voices/lines.json')
+            if r.returncode == 0:
+                _LINES = json.loads(r.stdout)
+                if live:
+                    live.log(f'Line list: latest game on GitHub ({GAME}).')
+        if _LINES is None:
+            _LINES = read_json(REPO / 'content/voices/lines.json', None)
+            if _LINES is None:
+                raise SystemExit(f'Cannot read {REPO / "content/voices/lines.json"}. Run this from the game folder.')
+            if live:
+                live.log('Line list: content/voices/lines.json in this folder (could not reach GitHub).', 'warn')
+    return _LINES
+
+
+def game_lines(voices: list[str], live: Live | None = None) -> list[dict]:
+    lines = latest_lines(live)
+    seen, out = set(), []
+    for l in lines:
+        k = (l['voice'], l['key'])
+        if l['voice'] in voices and '{' not in l['text'] and l['text'].strip() and k not in seen:
+            seen.add(k)
+            out.append(l)
+    rank = {v: i for i, v in enumerate(voices)}
+    out.sort(key=lambda l: rank[l['voice']])  # stable: keeps the game's order inside each voice
+    return out
+
+
+def in_game(l: dict) -> bool:
+    base = REPO / 'packages/client/public/voice'
+    return any(next((base / kind / l['voice']).glob(l['key'] + '.*'), None) for kind in ('vox', 'mine'))
+
+
+def earlier_takes(dirs: list[Path]) -> dict[str, Path]:
+    """WAVs from earlier batches (PD-Vox.py, Voice Studio), by '<voice>/<key>' and by bare key."""
+    found: dict[str, Path] = {}
+    for d in dirs:
+        if not d.exists():
+            continue
+        for p in d.rglob('*.wav'):
+            if 'references' in p.parts or p.name.endswith('.part.wav'):
+                continue
+            found.setdefault(f'{p.parent.name}/{p.stem}', p)
+            found.setdefault(p.stem, p)
+    return found
+
+
+class Job:
+    __slots__ = ('voice', 'key', 'text', 'attempt')
+
+    def __init__(self, l: dict, attempt: int = 0):
+        self.voice, self.key, self.text, self.attempt = l['voice'], l['key'], l['text'], attempt
+
+    @property
+    def name(self) -> str:
+        return f'{self.voice}/{self.key}'
+
+
+# ---------------------------------------------------------------------------------------------
+# The checker (plan 17 step 3)
+# ---------------------------------------------------------------------------------------------
+WORD = re.compile(r"[a-z0-9']+")
+
+
+def words(t: str) -> list[str]:
+    return WORD.findall(t.lower().replace('’', "'"))
+
+
+class Checker:
+    def __init__(self, live: Live, use_asr: bool):
+        self.live, self.asr, self.asr_lock = live, None, threading.Lock()
+        if not use_asr:
+            return
+        try:
+            from faster_whisper import WhisperModel  # type: ignore
+            self.asr = WhisperModel('base.en', device='cpu', compute_type='int8', cpu_threads=4)
+            live.log('Word check on (faster-whisper on the processor, so the graphics card is not slowed).')
+        except Exception as e:  # not installed, or no model download yet
+            live.log(f'Word check off ({type(e).__name__}). Sound checks still run. '
+                     'To turn it on: Voice-Engine.cmd, option 6.', 'warn')
+
+    def check(self, a, text: str) -> list[str]:
+        import numpy as np
+        problems = []
+        dur = len(a) / SR
+        peak = float(np.max(np.abs(a))) if len(a) else 0.0
+        n = max(1, len(words(text)))
+        if peak < 0.003:
+            problems.append('silent')
+        if len(a) and float(np.mean(np.abs(a) >= 0.999)) > 0.001:
+            problems.append('clipping')
+        if dur < 0.18 or dur < 0.11 * n:
+            problems.append(f'too short ({dur:.1f}s for {n} words)')
+        if dur > 3.5 + 1.1 * n:
+            problems.append(f'too long ({dur:.1f}s for {n} words)')
+        tail = a[-int(0.04 * SR):] if len(a) > SR // 10 else a
+        if len(a) > SR // 2 and float(np.sqrt(np.mean(tail ** 2))) > 0.25 * max(peak, 1e-6):
+            problems.append('cut off at the end')
+        if self.asr is not None and n >= 3 and not problems:
+            heard = self.hear(a)
+            score = difflib.SequenceMatcher(None, words(text), words(heard)).ratio()
+            if score < 0.6:
+                problems.append(f'words differ ({score:.0%}): heard "{heard[:80]}"')
+        return problems
+
+    def hear(self, a) -> str:
+        import numpy as np
+        x = a[::3].astype(np.float32)  # 48 kHz -> 16 kHz is all whisper needs
+        with self.asr_lock:
+            segs, _ = self.asr.transcribe(x, language='en', beam_size=1, vad_filter=False)
+            return ' '.join(s.text for s in segs)
+
+
+# ---------------------------------------------------------------------------------------------
+# The model
+# ---------------------------------------------------------------------------------------------
+class Voice:
+    """VoxCPM2, loaded once, with each voice reference encoded once (plan 17 step 2)."""
+
+    def __init__(self, live: Live, fake: bool, fast: bool = True):
+        self.live, self.fake, self.fast, self.cache = live, fake, fast, {}
+        if fake:
+            live.set(gpu='stand-in beep (--fake)')
+            return
+        os.environ.setdefault('HF_HOME', str(VOX / 'hf'))
+        os.environ.setdefault('HF_HUB_CACHE', str(VOX / 'hf' / 'hub'))
+        os.environ.setdefault('TORCH_HOME', str(VOX / 'torch'))
+        os.environ.setdefault('TQDM_DISABLE', '1')
+        import torch
+        if not torch.cuda.is_available():
+            raise SystemExit('The graphics card is not available to Python (CUDA). Check the NVIDIA driver.')
+        self.torch = torch
+        t = time.perf_counter()
+        live.set(state='loading the voice model', gpu=torch.cuda.get_device_name(0))
+        live.log(f'Loading VoxCPM2 on {torch.cuda.get_device_name(0)}...')
+        from voxcpm import VoxCPM
+        self.model = VoxCPM.from_pretrained('openbmb/VoxCPM2', load_denoiser=False, local_files_only=True,
+                                            optimize=False, device='cuda')
+        if self.model.tts_model.sample_rate != SR:
+            raise RuntimeError('Expected the 48 kHz model')
+        self.tts = self.model.tts_model
+        if not (hasattr(self.tts, 'build_prompt_cache') and hasattr(self.tts, '_generate_with_prompt_cache')):
+            self.fast = False
+            live.log('This VoxCPM version has no voice cache, so each line re-reads its voice clip (slower).', 'warn')
+        dt = time.perf_counter() - t
+        live.time('model load', dt)
+        live.log(f'Model loaded in {dt:.0f}s.')
+
+    def gpu_note(self) -> str:
+        if self.fake:
+            return ''
+        free, total = self.torch.cuda.mem_get_info()
+        return f'{(total - free) / 2**30:.1f} of {total / 2**30:.1f} GB in use'
+
+    def prompt(self, voice: str):
+        if voice not in self.cache:
+            t = time.perf_counter()
+            self.cache[voice] = self.tts.build_prompt_cache(reference_wav_path=str(reference(voice)))
+            self.live.time('voice clip encode', time.perf_counter() - t)
+            self.live.log(f'Voice clip for {voice} encoded once, reused for every {voice} line.')
+        return self.cache[voice]
+
+    def say(self, job: Job, fast: bool | None = None):
+        import numpy as np
+        seed = seed_for(job.key, job.text, job.attempt)
+        if self.fake:
+            rng = np.random.default_rng(seed)
+            n = int(SR * (0.4 + 0.32 * len(words(job.text))))
+            t = np.arange(n) / SR
+            a = 0.3 * np.sin(2 * np.pi * (180 + rng.integers(0, 80)) * t) * np.hanning(n)
+            time.sleep(0.05)
+            if os.getenv('PD_FAKE_BAD') and job.attempt < int(os.getenv('PD_FAKE_BAD')) and seed_for(job.key, '', 0) % 4 == 0:
+                a[:] = 0  # test hook: some silent takes, to exercise retakes and the listen list
+            return a.astype(np.float32)
+        torch = self.torch
+        torch.manual_seed(seed)
+        random.seed(seed)
+        np.random.seed(seed)
+        fast = self.fast if fast is None else fast
+        with torch.inference_mode(), open(os.devnull, 'w') as dev, contextlib.redirect_stderr(dev):
+            if fast:
+                text = re.sub(r'\s+', ' ', job.text.replace('\n', ' '))
+                gen = self.tts._generate_with_prompt_cache(
+                    target_text=text, prompt_cache=self.prompt(job.voice), min_len=2, max_len=4096,
+                    inference_timesteps=STEPS, cfg_value=CFG, retry_badcase=True, retry_badcase_max_times=3,
+                    retry_badcase_ratio_threshold=6.0, streaming=False)
+                try:
+                    wav, _, _ = next(gen)
+                finally:
+                    gen.close()
+                return wav.squeeze(0).float().cpu().numpy()
+            return np.asarray(self.model.generate(text=job.text, reference_wav_path=str(reference(job.voice)),
+                                                  cfg_value=CFG, inference_timesteps=STEPS)).squeeze()
+
+
+# ---------------------------------------------------------------------------------------------
+# Saving and encoding (background threads)
+# ---------------------------------------------------------------------------------------------
+def stamp(job: Job) -> str:
+    ref = reference(job.voice)
+    ref_hash = hashlib.sha256(ref.read_bytes()).hexdigest() if ref.exists() else 'none'
+    return hashlib.sha256(f'{SETTINGS}|{job.voice}|{ref_hash}|{job.text}'.encode()).hexdigest()
+
+
+def finished(out: Path, job: Job, sig: str) -> bool:
+    base = out / job.voice / job.key
+    try:
+        return base.with_suffix('.m4a').exists() and base.with_suffix('.sig').read_text() == sig
+    except OSError:
+        return False
+
+
+def write_wav(p: Path, a) -> None:
+    import numpy as np
+    import soundfile as sf
+    if not np.isfinite(a).all():
+        raise ValueError('broken samples')
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix('.part.wav')
+    sf.write(tmp, a, SR, subtype='PCM_16')
+    tmp.replace(p)
+
+
+def to_m4a(wav: Path, m4a: Path) -> None:
+    ff = shutil.which('ffmpeg')
+    if not ff:
+        raise SystemExit('ffmpeg is missing. Install it: winget install --id Gyan.FFmpeg -e')
+    m4a.parent.mkdir(parents=True, exist_ok=True)
+    tmp = m4a.with_name(m4a.stem + '.part.m4a')
+    subprocess.run([ff, '-loglevel', 'error', '-y', '-i', str(wav), '-ac', '1', '-ar', str(SR), '-c:a', 'aac',
+                    '-b:a', '64k', str(tmp)], check=True, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    tmp.replace(m4a)
+
+
+# ---------------------------------------------------------------------------------------------
+# Commands
+# ---------------------------------------------------------------------------------------------
+def plan(args, live: Live) -> tuple[list[Job], dict[str, Path]]:
+    lines = game_lines(args.voices, live)
+    have = earlier_takes(args.have)
+    todo, skip_game, skip_done, reuse = [], 0, 0, 0
+    flagged = read_json(args.out / 'flagged.json', {})
+    attempts = read_json(args.out / 'attempts.json', {})
+    for l in lines:
+        job = Job(l, attempts.get(f"{l['voice']}/{l['key']}", 0))
+        if in_game(l):
+            skip_game += 1
+        elif finished(args.out, job, stamp(job)) or job.name in flagged:
+            skip_done += 1
+        elif job.name in have or job.key in have:
+            reuse += 1
+        else:
+            todo.append(job)
+    by = {}
+    for j in todo:
+        by[j.voice] = by.get(j.voice, 0) + 1
+    live.log(f'Game lines for VoxCPM ({", ".join(args.voices)}): {len(lines)}. Dispatch stays Kokoro.')
+    live.log(f'  already in the game: {skip_game}')
+    live.log(f'  already made by this engine: {skip_done}')
+    live.log(f'  made in an earlier batch, reused by "send": {reuse}')
+    live.log(f'  TO MAKE: {len(todo)}  ({", ".join(f"{v} {n}" for v, n in by.items()) or "nothing"})')
+    if not args.have or not any(d.exists() for d in args.have):
+        live.log(f'  (no earlier batch folder found at {", ".join(map(str, args.have))}; use --have PATH)', 'warn')
+    missing = sorted({j.voice for j in todo if not reference(j.voice).exists()})
+    if missing and not args.fake:
+        live.log(f'Missing voice clips for: {", ".join(missing)} (looked in {VOX / "GameBatch" / "references"})', 'error')
+    live.set(total=len(todo), note=f'{skip_game} already in game, {reuse} reusable from earlier batches')
+    return todo, have
+
+
+def run(args, live: Live) -> int:
+    todo, _ = plan(args, live)
+    if args.limit:
+        todo = todo[:args.limit]
+    if not todo:
+        live.set(state='nothing to do', total=0)
+        live.log('Nothing to make. Use "send" to put finished clips in the game.')
+        return 0
+    if not args.fake and any(not reference(j.voice).exists() for j in todo):
+        raise SystemExit('A voice reference clip is missing (see above). Set PD_VOX to your Vox2 folder.')
+    pause_file = args.out / 'pause.txt'
+    flagged = read_json(args.out / 'flagged.json', {})
+    attempts = read_json(args.out / 'attempts.json', {})
+    state_lock = threading.Lock()
+    retakes: 'queue.Queue[Job]' = queue.Queue()
+    work: 'queue.Queue[tuple]' = queue.Queue(maxsize=6)
+    first_take = {j.name: j.attempt for j in todo}
+    inflight = [0]  # clips handed to the writers and not finished yet
+    stats = dict(done=0, made=0, retakes=0, flagged=0, errors=0, audio=0.0)
+    total = len(todo)
+    live.set(state='getting ready', mode='run', total=total, done=0)
+
+    def pause(_=None):
+        pause_file.write_text('paused from the live page')
+
+    def resume(_=None):
+        with contextlib.suppress(OSError):
+            pause_file.unlink()
+
+    serve(live, args.out, dict(pause=pause, resume=resume, keep=lambda b: review(args.out, b, True),
+                               redo=lambda b: review(args.out, b, False)))
+    if not args.no_page:
+        webbrowser.open(f'http://127.0.0.1:{PORT}')
+    if pause_file.exists():
+        live.log('pause.txt was left from last time; removing it and carrying on.')
+        resume()
+    checker = Checker(live, not args.no_words)
+    model = Voice(live, args.fake)
+    if os.name == 'nt':  # keep the PC awake while it works
+        with contextlib.suppress(Exception):
+            import ctypes
+            ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
+    start = time.time()
+
+    def writer():
+        while True:
+            item = work.get()
+            if item is None:
+                return
+            job, a, sig, gen_s = item
+            try:
+                base = args.out / job.voice / job.key
+                t = time.perf_counter()
+                write_wav(base.with_suffix('.wav'), a)
+                live.time('save', time.perf_counter() - t)
+                t = time.perf_counter()
+                problems = checker.check(a, job.text)
+                live.time('check', time.perf_counter() - t)
+                if problems and job.attempt == first_take.get(job.name, job.attempt):  # one retake, then a human listens
+                    with state_lock:
+                        stats['retakes'] += 1
+                        attempts[job.name] = job.attempt + 1
+                        write_json(args.out / 'attempts.json', attempts)
+                    live.log(f'RETAKE {job.name}: {"; ".join(problems)}', 'warn')
+                    retakes.put(Job(dict(voice=job.voice, key=job.key, text=job.text), job.attempt + 1))
+                    continue
+                t = time.perf_counter()
+                to_m4a(base.with_suffix('.wav'), base.with_suffix('.m4a'))
+                live.time('m4a encode', time.perf_counter() - t)
+                base.with_suffix('.sig').write_text(sig)
+                with state_lock:
+                    stats['done'] += 1
+                    stats['made'] += 1
+                    stats['audio'] += len(a) / SR
+                    if problems:
+                        stats['flagged'] += 1
+                        flagged[job.name] = dict(text=job.text, problems=problems, file=f'{job.name}.wav')
+                        write_json(args.out / 'flagged.json', flagged)
+                if problems:
+                    live.log(f'NEEDS A LISTEN {job.name}: {"; ".join(problems)}', 'warn')
+                wall = time.time() - start
+                rate = stats['done'] / wall if wall else 0
+                live.set(done=stats['done'], made=stats['made'], retakes=stats['retakes'], flagged=stats['flagged'],
+                         eta=round((total - stats['done']) / rate) if rate else None,
+                         speed=dict(lines_per_min=round(60 * rate, 1),
+                                    audio_per_wall=round(stats['audio'] / wall, 2) if wall else 0),
+                         recent=([dict(name=job.name, text=job.text, secs=round(len(a) / SR, 1), gen=round(gen_s, 1),
+                                       file=f'{job.name}.m4a', flag=bool(problems))] + live.s['recent'])[:12])
+            except Exception as e:
+                with state_lock:
+                    stats['errors'] += 1
+                live.log(f'ERROR saving {job.name}: {e}', 'error')
+                live.set(errors=stats['errors'])
+            finally:
+                with state_lock:
+                    inflight[0] -= 1
+
+    writers = [threading.Thread(target=writer, daemon=True) for _ in range(2)]
+    for w in writers:
+        w.start()
+    pending = list(todo)
+    fails_in_row = 0
+    try:
+        while pending or not retakes.empty() or inflight[0] > 0:
+            if pause_file.exists():
+                if not live.s['paused']:
+                    live.log('Paused. Press Resume on the page (or delete pause.txt) to carry on.')
+                    live.set(paused=True, state='paused', current=None)
+                time.sleep(1)
+                continue
+            if live.s['paused']:
+                live.log('Resumed.')
+                live.set(paused=False)
+            try:
+                job = retakes.get_nowait()
+            except queue.Empty:
+                if not pending:  # only retakes from clips still being checked can come now
+                    time.sleep(0.2)
+                    continue
+                job = pending.pop(0)
+            live.set(state='making voices', current=dict(name=job.name, text=job.text, attempt=job.attempt),
+                     gpu_mem=model.gpu_note())
+            live.log(f'{stats["done"] + 1}/{total} {job.voice}: {job.text}')
+            t = time.perf_counter()
+            try:
+                a = model.say(job)
+                fails_in_row = 0
+            except Exception as e:
+                fails_in_row += 1
+                with state_lock:
+                    stats['errors'] += 1
+                live.log(f'ERROR making {job.name}: {e}', 'error')
+                live.set(errors=stats['errors'])
+                if not args.fake:
+                    with contextlib.suppress(Exception):
+                        model.torch.cuda.empty_cache()
+                if fails_in_row >= 3:
+                    raise SystemExit('Three lines in a row failed; stopping so nothing is wasted. See engine.log.')
+                continue
+            gen_s = time.perf_counter() - t
+            live.time('generate', gen_s)
+            live.time('audio seconds per generate second', (len(a) / SR) / gen_s if gen_s else 0)
+            with state_lock:
+                inflight[0] += 1
+            work.put((job, a, stamp(job), gen_s))
+        live.set(state='finishing the last saves', current=None)
+        for _ in writers:
+            work.put(None)
+        for w in writers:
+            w.join()
+        live.set(state='done', current=None, eta=0)
+        live.log(f'Done: {stats["made"]} clips made, {stats["retakes"]} retakes, {stats["flagged"]} need a listen, '
+                 f'{stats["errors"]} errors, in {(time.time() - start) / 60:.0f} min. Next: "send".')
+    except KeyboardInterrupt:
+        live.set(state='stopped (Ctrl+C)', current=None)
+        live.log('Stopped. Run again to carry on; finished lines are kept.')
+        return 130
+    finally:
+        live.dump()
+    hold(args, live)
+    return 0
+
+
+def hold(args, live: Live) -> None:
+    """Keep the live page up until Enter is pressed, so the last run can still be looked at."""
+    if args.exit_when_done or args.no_page:
+        return
+    live.log('The live page stays up. Press Enter here to close it.')
+    with contextlib.suppress(KeyboardInterrupt, EOFError):
+        input()
+
+
+def review(out: Path, body: dict, keep: bool) -> None:
+    flagged = read_json(out / 'flagged.json', {})
+    name = body.get('name', '')
+    if name not in flagged:
+        return
+    if keep:
+        kept = read_json(out / 'kept.json', {})
+        kept[name] = flagged.pop(name)
+        write_json(out / 'kept.json', kept)
+    else:
+        flagged.pop(name)
+        attempts = read_json(out / 'attempts.json', {})
+        attempts[name] = attempts.get(name, 0) + 1
+        write_json(out / 'attempts.json', attempts)
+        for ext in ('.wav', '.m4a', '.sig'):
+            with contextlib.suppress(OSError):
+                (out / (name + ext)).unlink()
+    write_json(out / 'flagged.json', flagged)
+
+
+def bench(args, live: Live) -> int:
+    """Speed test and proof (plan 17 steps 0 and 2): the golden lines, old way vs new way, same seeds."""
+    import numpy as np
+    lines = game_lines(args.voices, live)
+    pick, per = [], max(1, 30 // len(args.voices))
+    for v in args.voices:
+        mine = [l for l in lines if l['voice'] == v]
+        mine.sort(key=lambda l: len(l['text']))
+        if mine:  # short, middle and long lines for each voice
+            step = max(1, len(mine) // per)
+            pick += mine[::step][:per]
+    gold = args.out / 'golden'
+    live.set(mode='bench', total=2 * len(pick), state='speed test')
+    serve(live, args.out, {})
+    if not args.no_page:
+        webbrowser.open(f'http://127.0.0.1:{PORT}')
+    model = Voice(live, args.fake)
+    results = {'old': [0.0, 0.0], 'new': [0.0, 0.0]}
+    same, diff = 0, []
+    for i, l in enumerate(pick):
+        job = Job(l)
+        outs = {}
+        for way in ('old', 'new'):
+            live.set(current=dict(name=job.name, text=job.text, attempt=way), done=2 * i + (way == 'new'))
+            t = time.perf_counter()
+            a = model.say(job, fast=(way == 'new'))
+            dt = time.perf_counter() - t
+            results[way][0] += dt
+            results[way][1] += len(a) / SR
+            outs[way] = a
+            write_wav(gold / way / job.voice / f'{job.key}.wav', a)
+            live.log(f'{way} way {job.name}: {dt:.1f}s for {len(a) / SR:.1f}s of speech')
+        if outs['old'].shape == outs['new'].shape and np.array_equal(outs['old'], outs['new']):
+            same += 1
+        else:
+            diff.append(job.name)
+    o, n = results['old'], results['new']
+    rep = [f'Golden lines: {len(pick)}',
+           f'Old way: {o[0]:.0f}s for {o[1]:.0f}s of speech ({o[1] / o[0]:.2f}x real time)' if o[0] else '',
+           f'New way: {n[0]:.0f}s for {n[1]:.0f}s of speech ({n[1] / n[0]:.2f}x real time)' if n[0] else '',
+           f'Speed-up inside the generator: {o[0] / n[0]:.2f}x' if n[0] else '',
+           f'Identical audio: {same} of {len(pick)} lines' + (f' (different: {", ".join(diff[:5])})' if diff else ''),
+           'Background saving and encoding add more on a real run: the graphics card never waits for them.',
+           f'Listen: {gold}']
+    for r in filter(None, rep):
+        live.log(r)
+    (args.out / 'bench.txt').write_text('\n'.join(filter(None, rep)), encoding='utf8')
+    live.set(state='speed test done', done=2 * len(pick), current=None)
+    hold(args, live)
+    return 0
+
+
+def send(args, live: Live) -> int:
+    """Copy finished clips into the game (packages/client/public/voice/vox) and rebuild the index."""
+    lines = game_lines(args.voices, live)
+    have = earlier_takes(args.have)
+    flagged = read_json(args.out / 'flagged.json', {})
+    vox = REPO / 'packages/client/public/voice/vox'
+    added = from_engine = from_batch = held = 0
+    for l in lines:
+        if in_game(l):
+            continue
+        job = Job(l)
+        dest = vox / l['voice'] / f"{l['key']}.m4a"
+        mine = args.out / l['voice'] / f"{l['key']}.m4a"
+        if job.name in flagged:
+            held += 1
+            continue
+        if mine.exists() and (args.out / job.voice / f'{job.key}.sig').exists():
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(mine, dest)
+            from_engine += 1
+        elif job.name in have or job.key in have:
+            to_m4a(have.get(job.name) or have[job.key], dest)
+            from_batch += 1
+        else:
+            continue
+        added += 1
+        if added % 200 == 0:
+            live.log(f'  {added} clips copied...')
+    live.log(f'Added {added} clips to the game ({from_engine} from this engine, {from_batch} from earlier batches). '
+             f'{held} still need a listen on the live page and were held back.')
+    if not added:
+        return 0
+    npm = shutil.which('npm')
+    if not npm:
+        live.log('Node.js is missing (winget install --id OpenJS.NodeJS.LTS -e). The clips are copied; '
+                 'run "npm run voices -- --index" in the game folder after installing it.', 'warn')
+        return 1
+    if args.save:
+        return save_to_github(live, npm)
+    for cmd in (['voices', '--', '--index'], ['line-lengths']):
+        live.log('Running npm run ' + ' '.join(cmd))
+        if subprocess.run([npm, 'run', '--silent', *cmd], cwd=REPO).returncode:
+            live.log('That step failed. Run "npm ci" once in the game folder, then try again.', 'error')
+            return 1
+    live.log('Clips are in the game folder. Use option 5 in Voice-Engine.cmd to put them on GitHub as a pull request.')
+    return 0
+
+
+VOICE_FILES = ['packages/client/public/voice', 'content/dialogue/lineLengths.json']
+
+
+def git(*a: str) -> subprocess.CompletedProcess:
+    return subprocess.run(['git', *a], cwd=REPO, capture_output=True, text=True)
+
+
+def save_to_github(live: Live, npm: str) -> int:
+    """Commit ONLY the voice files on a new voices/<date> branch made from the latest game, push it and open the
+    pull request page. Your own branch and edits are left as they were."""
+    if not shutil.which('git'):
+        live.log('Git is missing: winget install --id Git.Git -e', 'error')
+        return 1
+    start = git('rev-parse', '--abbrev-ref', 'HEAD').stdout.strip()
+    branch = 'voices/engine-' + time.strftime('%Y%m%d-%H%M')
+    stashed = bool(git('status', '--porcelain', '--untracked-files=no').stdout.strip())
+    if stashed and git('stash', 'push', '--quiet', '-m', 'put aside by the voice engine').returncode:
+        live.log('Could not put your unsaved edits aside. Save or discard them, then try again.', 'error')
+        return 1
+    try:
+        if git('fetch', '--quiet', 'origin', GAME).returncode or git('switch', '-c', branch, f'origin/{GAME}').returncode:
+            live.log('Could not get the latest game from GitHub. Check the internet and try again.', 'error')
+            return 1
+        for cmd in (['voices', '--', '--index'], ['line-lengths']):
+            if subprocess.run([npm, 'run', '--silent', *cmd], cwd=REPO).returncode:
+                live.log('npm run ' + ' '.join(cmd) + ' failed. Run "npm ci" once in the game folder, then retry.', 'error')
+                return 1
+        git('add', '--', *VOICE_FILES)
+        if not git('diff', '--cached', '--quiet').returncode:
+            live.log('Nothing new to save.')
+            return 0
+        n = len(git('diff', '--cached', '--name-only').stdout.split())
+        c = git('commit', '-m', f'Voice lines from the voice engine ({n} files)')
+        if c.returncode:
+            live.log('Commit failed: ' + c.stderr[:300], 'error')
+            return 1
+        live.log(f'Saved {n} files on {branch}. Pushing to GitHub (sign in if a window asks)...')
+        if git('push', '-u', 'origin', branch).returncode:
+            live.log(f'Push failed. The clips are safe on the {branch} branch; run "git push -u origin {branch}" later.',
+                     'error')
+            return 1
+        live.log('Pushed. Opening the pull request page: press "Create pull request", then tell the Claude thread.')
+        webbrowser.open(f'https://github.com/NoLipLearning/modding/compare/{GAME}...{branch}?expand=1')
+        return 0
+    finally:
+        git('switch', '--quiet', start)
+        if stashed and git('stash', 'pop', '--quiet').returncode:
+            live.log('Your put-aside edits are safe: see "git stash list".', 'warn')
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('command', choices=['plan', 'bench', 'run', 'send', 'page'])
+    ap.add_argument('--out', type=Path, default=Path(os.getenv('PD_VOICE_OUT', r'D:\PaidLeaveVoices\Engine')))
+    ap.add_argument('--have', type=Path, action='append',
+                    help='folder with WAVs from an earlier batch (default: Vox2\\GameBatch); repeatable')
+    ap.add_argument('--voices', default=','.join(VOICES), help='which speakers, comma separated')
+    ap.add_argument('--limit', type=int, help='make at most this many lines (a quick test)')
+    ap.add_argument('--fake', action='store_true', help='test the plumbing with a beep, no voice model')
+    ap.add_argument('--no-words', action='store_true', help='skip the speech-to-text word check')
+    ap.add_argument('--no-page', action='store_true', help='do not open the live page')
+    ap.add_argument('--exit-when-done', action='store_true')
+    ap.add_argument('--save', action='store_true', help='with send: commit the voice files and open a pull request')
+    args = ap.parse_args(argv)
+    args.voices = [v.strip() for v in args.voices.split(',') if v.strip()]
+    args.have = args.have or [VOX / 'GameBatch']
+    args.out.mkdir(parents=True, exist_ok=True)
+    live = Live(args.out)
+    live.log(f'Paid Leave PD voice engine: {args.command}{" (stand-in beep)" if args.fake else ""}. '
+             f'Output: {args.out}. Log: {args.out / "engine.log"}')
+    if args.command == 'page':
+        live.s.update(read_json(args.out / 'status.json', {}))
+        serve(live, args.out, {})
+        webbrowser.open(f'http://127.0.0.1:{PORT}')
+        hold(args, live)
+        return 0
+    lock = args.out / 'engine.lock'
+    if args.command in ('run', 'bench', 'send'):
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode())
+            os.close(fd)
+        except FileExistsError:
+            pid = lock.read_text().strip()
+            if pid_alive(pid):
+                raise SystemExit(f'Another voice engine run is going (process {pid}). Close it first.')
+            lock.write_text(str(os.getpid()))
+    try:
+        if args.command == 'plan':
+            plan(args, live)
+            return 0
+        return dict(run=run, bench=bench, send=send)[args.command](args, live)
+    except SystemExit as e:
+        live.log(str(e), 'error')
+        live.set(state='stopped: ' + str(e))
+        return 1
+    except Exception:
+        live.log(traceback.format_exc(), 'error')
+        live.set(state='crashed (see log)')
+        return 1
+    finally:
+        if args.command in ('run', 'bench', 'send'):
+            with contextlib.suppress(OSError):
+                lock.unlink()
+
+
+def pid_alive(pid: str) -> bool:
+    try:
+        n = int(pid)
+    except ValueError:
+        return False
+    if os.name == 'nt':
+        r = subprocess.run(['tasklist', '/FI', f'PID eq {n}'], capture_output=True, text=True)
+        return str(n) in r.stdout
+    try:
+        os.kill(n, 0)
+        return True
+    except OSError:
+        return False
+
+
+if __name__ == '__main__':
+    sys.exit(main())
