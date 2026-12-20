@@ -246,6 +246,7 @@ export function variantFor(c: SculptColors): Variant {
           ? pick([0, 0, 1, 2] as const, 11)
           : 0,
     fem,
+    wear: officer ? undefined : outfit,
   };
 }
 

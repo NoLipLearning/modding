@@ -1,5 +1,6 @@
 // PREVIEW ONLY: a line-up of people in the current or the chunky body, for before/after pictures.
 import * as THREE from 'three';
+import { BUILDS, HATS, OUTFITS } from '@ci/shared';
 import { POSES, rollLook } from '@ci/sim';
 import { createHumanView, type HumanColors } from '../render/humanView';
 
@@ -36,19 +37,38 @@ const looks: HumanColors[] = [
     return l;
   }),
 ];
+// ?outfits=m|f: every outfit once (half of them with a hat, builds in turn), to check for odd bits.
+const every = q.get('outfits');
+const half = q.get('half') === '2' ? 6 : 0;
+if (every === 'm' || every === 'f') {
+  looks.length = 0;
+  OUTFITS.slice(half, half + 6).forEach((outfit, i) => {
+    const l = rollLook(40 + i + half, 'driver') as HumanColors;
+    l.sex = every;
+    l.outfit = outfit;
+    l.build = BUILDS[(i + half) % BUILDS.length];
+    l.hat = (i + half) % 2 ? HATS[((i + half) >> 1) % HATS.length] : undefined;
+    l.glasses = (i + half) % 3 === 0;
+    looks.push(l);
+  });
+}
 const gap = close ? 0.9 : 1.0;
 const views = looks.map((c, i) => {
   const v = createHumanView(c, scene);
   v.root.position.x = (i - (looks.length - 1) / 2) * gap;
   v.root.rotation.y = (i - (looks.length - 1) / 2) * -0.12 + (q.get('side') === '1' ? 1.2 : 0);
-  v.applyPose(i % 3 === 1 ? POSES.agitated : POSES.idle);
+  v.applyPose(i % 3 === 1 && !every ? POSES.agitated : POSES.idle);
   if (q.get('mood'))
     v.setFace((['calm', 'nervous', 'drunk', 'hostile', 'calm', 'pain', 'out'] as const)[i % 7] as never);
   return v;
 });
 if (wound)
   views.forEach((v, i) => {
-    v.carve('spine', { x: 0.07, y: 0.38, z: 0.13 }, 0.075, 11 + i);
+    // Like the game: find the real skin along the shot (a woman's chest stands further out).
+    const chest = v.probe('spine', { x: 0.07, y: 0.38, z: 0.6 }, { x: 0, y: 0, z: -1 }, 1).enter;
+    v.carve('spine', chest ?? { x: 0.07, y: 0.38, z: 0.13 }, 0.075, 11 + i);
+    const belly = v.probe('spine', { x: -0.05, y: 0.12, z: 0.6 }, { x: 0, y: 0, z: -1 }, 1).enter;
+    if (belly && i % 2 === 1) v.carve('spine', belly, 0.06, 91 + i);
     if (i % 2 === 0) v.carve('neck', { x: -0.05, y: 0.2, z: 0.1 }, 0.05, 31 + i);
     if (i % 2 === 1) v.carve('hipL', { x: 0, y: -0.2, z: 0.08 }, 0.07, 51 + i);
     v.carve('shoulderR', { x: 0, y: -0.15, z: 0.05 }, 0.055, 71 + i);

@@ -6,11 +6,22 @@ import { createHumanView } from '../src/render/humanView';
 const base = { skin: 0xc08a66, top: 0x47618a, bottom: 0x2b3448, hair: 0x2a1c12 };
 
 describe('outfits and wearables (plan C8)', () => {
-  it('every outfit but the plain tee adds its own pieces', () => {
+  it('every outfit but the plain tee changes the body: sculpted into the trunk or added on', () => {
     const scene = new THREE.Scene();
-    const plain = createHumanView({ ...base, outfit: 'tee' }, scene).bodyMeshes.length;
-    for (const outfit of OUTFITS.filter((o) => o !== 'tee'))
-      expect(createHumanView({ ...base, outfit }, scene).bodyMeshes.length, outfit).toBeGreaterThan(plain);
+    const shape = (outfit: (typeof OUTFITS)[number]) => {
+      const h = createHumanView({ ...base, outfit }, scene);
+      // The shape and the paint (a stained tank top only changes the colours).
+      return h.bodyMeshes
+        .map((m) => {
+          const c = m.geometry.getAttribute('color');
+          let sum = 0;
+          for (let i = 0; c && i < c.count; i++) sum += c.getX(i) + c.getY(i) * 3 + c.getZ(i) * 7;
+          return `${m.geometry.getAttribute('position')?.count ?? 0}:${sum.toFixed(2)}`;
+        })
+        .join(',');
+    };
+    const plain = shape('tee');
+    for (const outfit of OUTFITS.filter((o) => o !== 'tee')) expect(shape(outfit), outfit).not.toBe(plain);
   });
 
   it('a hat comes off on a head hit, falls to the ground and goes back on when healed', () => {
@@ -39,5 +50,21 @@ describe('outfits and wearables (plan C8)', () => {
     h.setLook({ ...base, build: 'heavy', outfit: 'robe' });
     expect(h.head).not.toBe(before);
     expect(h.bodyMeshes.every((m) => m.parent)).toBe(true);
+  });
+  it("hi-vis is part of the body, so it fits a woman's chest and a wound tears through it", () => {
+    const scene = new THREE.Scene();
+    const plain = createHumanView({ ...base, sex: 'f', outfit: 'tee' }, scene);
+    const her = createHumanView({ ...base, sex: 'f', outfit: 'hivis' }, scene);
+    // No flat boards stuck on: the same pieces as a plain tee, the vest is in the sculpt.
+    expect(her.bodyMeshes.length).toBe(plain.bodyMeshes.length);
+    her.root.updateMatrixWorld(true);
+    const a = her.probe('spine', { x: 0.05, y: 0.32, z: 0.6 }, { x: 0, y: 0, z: -1 }, 1).enter!;
+    const b = plain.probe('spine', { x: 0.05, y: 0.32, z: 0.6 }, { x: 0, y: 0, z: -1 }, 1).enter!;
+    expect(a.z - b.z).toBeGreaterThan(0.005); // the vest stands on the chest...
+    expect(a.z - b.z).toBeLessThan(0.03); // ...and hugs it
+    her.carve('spine', a, 0.07, 5);
+    expect(her.probe('spine', { x: 0.05, y: 0.32, z: 0.6 }, { x: 0, y: 0, z: -1 }, 1).enter!.z).toBeLessThan(
+      a.z,
+    );
   });
 });

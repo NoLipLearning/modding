@@ -1,5 +1,6 @@
+import type { Outfit } from '@ci/shared';
 import { Slot } from './palette';
-import { cone, ell, rbox, smin, sph } from './sdf';
+import { cone, ell, rbox, smin, sph, vnoise } from './sdf';
 
 /**
  * The sculpted anatomy: one signed-distance function per rig segment, written in rest-pose rig space
@@ -22,6 +23,8 @@ export type Variant = {
   shirt: 0 | 1 | 2;
   /** A woman: a comically big chest, a nipped waist and wider hips (Eric, Dec 20). */
   fem?: boolean;
+  /** What is worn over the shirt, sculpted into the trunk so it fits every body (missing: a plain tee). */
+  wear?: Outfit;
 };
 
 export type SegmentName =
@@ -178,7 +181,8 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
 
 // ---- torso and pelvis ------------------------------------------------------------------------
 
-function spineSdf(x: number, y: number, z: number, v: Variant): number {
+/** The bare trunk (shirt surface), without anything worn over it. */
+function trunk(x: number, y: number, z: number, v: Variant): number {
   const ax = Math.abs(x);
   const b = v.belly;
   let t = smin(
@@ -204,6 +208,12 @@ function spineSdf(x: number, y: number, z: number, v: Variant): number {
     const bust = ell(ax, y, z, 0.11, 1.34, 0.135 + 0.01 * b, 0.125, 0.115, 0.105);
     t = smin(t, bust, 0.03);
   }
+  return t;
+}
+
+function spineSdf(x: number, y: number, z: number, v: Variant): number {
+  const ax = Math.abs(x);
+  const t = trunk(x, y, z, v);
   if (v.vest) {
     const vd = rbox(x, y, z, 0, 1.41, 0, 0.243, 0.19, 0.14, 0.075);
     if (vd < t) {
@@ -219,8 +229,130 @@ function spineSdf(x: number, y: number, z: number, v: Variant): number {
     out.slot = Slot.topDark; // zip
   else if (v.shirt === 2 && y < 1.1)
     out.slot = Slot.topDark; // jacket hem
+  else if (!v.vest && y < 1.1 && y > 1.082)
+    out.slot = Slot.topRing; // a stitched hem line round the bottom of the shirt
+  else if (!v.vest && Math.abs(ax - 0.205) < 0.006 && y < 1.5 && Math.abs(z) < 0.04)
+    out.slot = Slot.topRing; // side seams
   else out.slot = Slot.top;
-  return t;
+  return v.wear && v.wear !== 'tee' ? wearOver(x, y, z, v, t) : t;
+}
+
+/**
+ * Clothes worn over the shirt are part of the trunk's sculpt, not flat boards stuck on: each piece
+ * is the body's own surface pushed out a few millimetres inside its outline, so it fits a big belly,
+ * a woman's chest or a slim build alike, and a round tears through it like through the shirt
+ * (Eric, Dec 20: "more detail and fitting to their body").
+ */
+const FRONT = new Map<string, number>();
+function wearOver(x: number, y: number, z: number, v: Variant, t: number): number {
+  const ax = Math.abs(x);
+  let d = t;
+  // A piece: inside `region` (negative inside) the surface stands `th` proud of the body.
+  const put = (region: number, th: number, slot: number) => {
+    const g = Math.max(t - th, region);
+    if (g < d) {
+      d = g;
+      out.slot = slot;
+    }
+  };
+  // A small bump sculpted on (buttons, knots, the hood).
+  const lump = (g: number, slot: number) => {
+    if (g < d) {
+      d = g;
+      out.slot = slot;
+    }
+  };
+  const front = -z;
+  // Where the trunk's front is at height `y` near the middle, so buttons sit on the cloth.
+  const frontAt = (yy: number) => {
+    const key = `${v.belly}${v.fem ? 'f' : ''}${yy}`;
+    const known = FRONT.get(key);
+    if (known !== undefined) return known;
+    let zz = 0.35;
+    for (let i = 0; i < 40 && zz > 0; i++) {
+      const s = trunk(0.03, yy, zz, v);
+      if (s < 0.002) break;
+      zz -= s;
+    }
+    FRONT.set(key, zz + 0.004);
+    return zz + 0.004;
+  };
+  const band = (y0: number, y1: number) => Math.max(y - y1, y0 - y);
+  // A sleeveless vest: the whole trunk from the belt up, cut away round the arms and the neck.
+  const vest = Math.max(
+    band(1.1, 1.575),
+    ax - 0.2 - Math.max(0, 1.42 - y) * 2,
+    y > 1.52 ? 0.11 - Math.hypot(x, z) : -1,
+  );
+  switch (v.wear) {
+    case 'hivis':
+      put(vest, 0.012, Slot.wear);
+      for (const y0 of [1.2, 1.34]) put(Math.max(vest, band(y0, y0 + 0.035)), 0.017, Slot.wearLight);
+      break;
+    case 'bartender':
+    case 'biker': {
+      // Open down the front in a V that shows the shirt.
+      const open = (v.wear === 'biker' ? 0.05 : 0.03) + Math.max(0, y - 1.3) * 0.45 - ax;
+      put(Math.max(vest, z > 0 ? open : -1), 0.012, Slot.wear);
+      if (v.wear === 'bartender')
+        for (const by of [1.17, 1.24, 1.31]) lump(sph(x, y, z, 0.06, by, frontAt(y), 0.013), Slot.wearAccent);
+      else put(Math.max(z, Math.hypot(x, y - 1.36) - 0.085), 0.016, Slot.wearAccent); // the club patch
+      break;
+    }
+    case 'apron':
+      put(Math.max(front, ax - 0.13, band(1.08, 1.42)), 0.01, Slot.wear); // the bib
+      put(Math.max(Math.abs(ax - 0.1) - 0.014, 1.42 - y), 0.008, Slot.wear); // straps over the shoulders
+      put(Math.max(front, Math.abs(x - 0.075) - 0.03, band(1.3, 1.35)), 0.016, Slot.wearLight); // name tag
+      break;
+    case 'suit': {
+      const vee = ax - Math.max(0, y - 1.34) * 0.42; // the open neck of the jacket
+      put(Math.max(front, vee, 1.34 - y), 0.004, Slot.wearLight); // the white shirt
+      put(Math.max(front, ax - 0.016 - (1.56 - y) * 0.04, band(1.22, 1.575)), 0.012, Slot.wearAccent); // tie
+      put(Math.max(front, Math.abs(vee - 0.028) - 0.022, 1.3 - y), 0.01, Slot.topDark); // lapels
+      for (const by of [1.15, 1.23]) lump(sph(x, y, z, 0, by, frontAt(y), 0.015), Slot.wearDark);
+      break;
+    }
+    case 'cardigan':
+      put(Math.max(front, Math.abs(ax - 0.035) - 0.014, band(1.08, 1.585)), 0.009, Slot.topDark); // the button bands
+      put(Math.max(front, Math.abs(ax - 0.11) - 0.045, band(1.11, 1.19)), 0.008, Slot.topDark); // pockets
+      for (let i = 0; i < 4; i++)
+        lump(sph(x, y, z, 0.035, 1.47 - i * 0.09, frontAt(1.47 - i * 0.09), 0.013), Slot.wearLight);
+      break;
+    case 'polo':
+      put(Math.max(front, ax - 0.014, band(1.44, 1.6)), 0.007, Slot.topDark); // the placket
+      for (let i = 0; i < 3; i++)
+        lump(sph(x, y, z, 0, 1.56 - i * 0.045, frontAt(1.56 - i * 0.045), 0.011), Slot.wearLight);
+      put(Math.max(band(1.55, 1.62), Math.hypot(x, z + 0.01) - 0.13), 0.02, Slot.topRing); // the collar
+      break;
+    case 'hoodie':
+      lump(ell(x, y, z, 0, 1.58, -0.11, 0.15, 0.06, 0.07), Slot.topDark); // the hood, down
+      put(Math.max(front, ax - 0.12, band(1.1, 1.21)), 0.012, Slot.topDark); // the front pocket
+      put(Math.max(front, Math.abs(ax - 0.035) - 0.006, band(1.42, 1.575)), 0.01, Slot.wearLight); // strings
+      break;
+    case 'robe': {
+      // A wrap-over front: one flap's edge runs from the neck down across the chest.
+      const edge = x - (1.6 - y) * 0.32 + 0.03;
+      put(Math.max(front, Math.abs(edge) - 0.016, 1.15 - y), 0.01, Slot.topDark);
+      put(band(1.1, 1.15), 0.016, Slot.topDark); // the sash
+      lump(ell(x, y, z, 0.1, 1.12, 0.14 + 0.02 * v.belly, 0.04, 0.03, 0.03), Slot.topDark); // the knot
+      break;
+    }
+    case 'tank':
+      // "A stained tank top": blotches a shade darker, part of the cloth.
+      if (z > 0)
+        for (const [cx, cy, r] of [
+          [0.05, 1.22, 0.045],
+          [0.09, 1.19, 0.03],
+          [0.015, 1.26, 0.025],
+          [-0.07, 1.38, 0.03],
+          [-0.045, 1.405, 0.02],
+        ] as const)
+          if (Math.hypot(x - cx, y - cy) + vnoise(x * 60, y * 60, 0) * 0.012 < r) out.slot = Slot.wearDark;
+      break;
+    default:
+      break;
+  }
+  return d;
 }
 
 /**
@@ -381,11 +513,12 @@ export const SEGMENTS: readonly SegmentDef[] = [
     name: 'spine',
     origin: [0, 1.05, 0],
     side: 1,
-    box: [-0.28, 0.28, -0.12, 0.64, -0.17, 0.26],
+    box: [-0.28, 0.28, -0.12, 0.64, -0.22, 0.28],
     head: false,
     sample: at(spineSdf, [0, 1.05, 0]),
     bone: ribs,
-    variantKey: (v) => `${v.vest ? 'v' : ''}${v.belly}${v.vest ? 0 : v.shirt}${v.fem ? 'f' : ''}`,
+    variantKey: (v) =>
+      `${v.vest ? 'v' : ''}${v.belly}${v.vest ? 0 : v.shirt}${v.fem ? 'f' : ''}${v.wear ?? ''}`,
   },
   {
     name: 'neck',

@@ -3,12 +3,13 @@ import type { Hat, Outfit } from '@ci/shared';
 import { std } from './materials';
 import type { DetailMounts } from './humanDetail';
 import { lookSeed, variantFor, BUILD_WIDTH } from './sculpt/body';
-import type { SculptColors } from './sculpt/palette';
+import { APRON_COLORS, type SculptColors } from './sculpt/palette';
 
 /**
  * Outfits and wearables (character plan C8): small shapes added onto the sculpted body, in the same
  * chunky toon style as the officer's belt gear. The body itself carries the colours; these are the
- * apron, the tie, the hood, the hi-vis stripes. Hats and glasses are `loose`: a head hit knocks
+ * apron's skirt, a bow tie, a robe's skirt and slippers (vests, ties, collars and the like are sculpted
+ * into the trunk: anatomy.ts, `wearOver`). Hats and glasses are `loose`: a head hit knocks
  * them off and they tumble on their own (see `humanView.knockOff`). Geometry and materials are
  * shared, none of it casts shadows, so a crowd stays cheap.
  */
@@ -47,12 +48,7 @@ const GLASSES_Y = 0.186;
 const GLASSES_Z = 0.146;
 
 const CAP_COLORS = [0xd23a3a, 0x2f5d7a, 0x1c1c20, 0x3e5a36, 0xf0f0ec, 0xe0a020];
-const APRON_COLORS = [0x3e6a3a, 0x8a6a3a, 0xe8e4da, 0x2f4a6e];
-const TIE_COLORS = [0xa02a2a, 0x2a4a8a, 0x6a2a6a, 0x2a2a2a];
 const SLIPPER_COLORS = [0xf0b0c8, 0xf0f0ec, 0x7a5a3a];
-
-/** How far a woman's chest stands out past the flat front of the shirt (anatomy.ts, spineSdf). */
-const BUST_OUT = 0.115;
 
 export function addWear(c: SculptColors, at: DetailMounts): Wear {
   const out: Wear = { meshes: [], loose: [] };
@@ -63,7 +59,13 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
   const w = BUILD_WIDTH[c.build ?? 'average'];
   // The torso's front and back faces in the spine group (a belly pushes the front out).
   const front = 0.132 + 0.012 * v.belly;
-  const back = -0.128;
+  const keep = (m: THREE.Mesh, p: THREE.Object3D) => {
+    m.castShadow = false;
+    m.receiveShadow = true;
+    p.add(m);
+    out.meshes.push(m);
+    return m;
+  };
   const add = (
     geo: THREE.BufferGeometry,
     hex: number,
@@ -71,91 +73,36 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
     x: number,
     y: number,
     z: number,
-  ) => {
+  ): THREE.Object3D => {
     const m = new THREE.Mesh(geo, mat(hex));
-    // A woman's big chest would swallow anything flat on the front: it drapes over the chest instead.
-    if (v.fem && p === at.spine && z > 0 && y > 0.12 && y < 0.5) z += BUST_OUT;
     m.position.set(x, y, z);
-    m.castShadow = false;
-    m.receiveShadow = true;
-    p.add(m);
-    out.meshes.push(m);
-    return m;
+    return keep(m, p);
   };
   const fx = (x: number) => x * w; // across the chest, the build's width
   const outfit: Outfit = c.outfit ?? 'tee';
+  // Vests, hi-vis, the bib of an apron, ties, collars, pockets and buttons are sculpted into the
+  // trunk itself (anatomy.ts, `wearOver`), so they fit every body. Only what hangs free or sits on
+  // another part is added here.
   switch (outfit) {
-    case 'apron': {
-      const col = tint(APRON_COLORS, 3);
-      add(box(fx(0.26), 0.26, 0.012), col, at.spine, 0, 0.2, front + 0.006);
-      add(box(fx(0.34), 0.42, 0.012), col, at.hips, 0, -0.16, front + 0.012);
-      add(box(0.018, 0.2, 0.01), col, at.spine, fx(0.1), 0.42, front - 0.01);
-      add(box(0.018, 0.2, 0.01), col, at.spine, fx(-0.1), 0.42, front - 0.01);
-      add(box(0.06, 0.05, 0.016), 0xf0f0ec, at.spine, fx(0.08), 0.27, front + 0.014); // name tag
+    case 'apron':
+      add(box(fx(0.34), 0.42, 0.012), tint(APRON_COLORS, 3), at.hips, 0, -0.16, front + 0.012);
       break;
-    }
     case 'bartender':
-      for (const s of [1, -1])
-        add(box(fx(0.11), 0.46, 0.014), 0x18181c, at.spine, s * fx(0.085), 0.2, front + 0.006);
       add(box(0.07, 0.03, 0.02), 0x18181c, at.spine, 0, 0.57, front - 0.01); // bow tie
-      break;
-    case 'tank':
-      add(cyl(0.05, 0.05, 0.006, 7), 0xa08a5a, at.spine, fx(0.04), 0.18, front + 0.004).rotation.x =
-        Math.PI / 2;
-      add(cyl(0.03, 0.03, 0.006, 6), 0x8a5a3a, at.spine, fx(-0.07), 0.32, front + 0.004).rotation.x =
-        Math.PI / 2;
       break;
     case 'jogger':
       // Wristbands only: the race number on the chest read as a white patch on the shirt (Eric, Dec 20).
       for (const h of at.hands) add(cyl(0.045, 0.045, 0.05), 0xf0f0ec, h, 0, 0.05, 0);
       break;
-    case 'polo':
-      for (const s of [1, -1])
-        add(box(0.06, 0.03, 0.05), c.top, at.spine, s * 0.045, 0.58, front - 0.02).rotation.z = s * 0.5;
-      for (let i = 0; i < 3; i++)
-        add(box(0.012, 0.012, 0.008), 0xf0f0ec, at.spine, 0, 0.53 - i * 0.04, front + 0.004);
-      break;
-    case 'hoodie':
-      add(box(fx(0.22), 0.14, 0.09), c.top, at.spine, 0, 0.58, back - 0.01); // the hood, down
-      for (const s of [1, -1])
-        add(cyl(0.006, 0.006, 0.14, 5), 0xe8e4da, at.spine, s * 0.035, 0.46, front + 0.006);
-      add(box(fx(0.22), 0.09, 0.02), c.top, at.spine, 0, 0.06, front + 0.008); // front pocket
-      break;
     case 'robe': {
-      for (const z of [front + 0.01, back - 0.008])
-        add(box(fx(0.36), 0.5, 0.014), c.top, at.hips, 0, -0.2, z);
-      add(box(fx(0.4), 0.04, 0.3), c.top, at.hips, 0, 0.1, 0).scale.set(1, 1, 0.95); // the sash
-      add(box(0.09, 0.03, 0.05), c.top, at.hips, fx(0.1), 0.08, front + 0.03); // the knot
+      // A skirt of towelling round the hips and thighs, not two flat boards (they stood off the legs
+      // like a sandwich board from the side).
+      add(cyl(fx(0.2), fx(0.235), 0.5, 14), c.top, at.hips, 0, -0.2, 0).scale.z = 0.78;
       const slip = tint(SLIPPER_COLORS, 7);
       for (const k of at.knees) add(box(0.11, 0.06, 0.2), slip, k, 0, -0.47, 0.05);
       break;
     }
-    case 'suit': {
-      add(box(0.07, 0.16, 0.01), 0xf0f0ec, at.spine, 0, 0.5, front + 0.002); // shirt
-      add(box(0.04, 0.3, 0.012), tint(TIE_COLORS, 5), at.spine, 0, 0.4, front + 0.008);
-      for (const s of [1, -1])
-        add(box(0.05, 0.2, 0.014), 0x15161a, at.spine, s * 0.06, 0.47, front + 0.004).rotation.z = s * -0.35;
-      break;
-    }
-    case 'hivis':
-      for (const z of [front + 0.008, back - 0.008]) {
-        add(box(fx(0.3), 0.44, 0.012), 0xd8f020, at.spine, 0, 0.22, z);
-        for (const y of [0.12, 0.28]) add(box(fx(0.31), 0.03, 0.016), 0xc8ccd4, at.spine, 0, y, z);
-      }
-      break;
-    case 'biker':
-      for (const s of [1, -1])
-        add(box(fx(0.12), 0.46, 0.016), 0x1a1410, at.spine, s * fx(0.09), 0.22, front + 0.008);
-      add(box(fx(0.3), 0.46, 0.016), 0x1a1410, at.spine, 0, 0.22, back - 0.008);
-      add(cyl(0.08, 0.08, 0.008, 10), 0xc8a040, at.spine, 0, 0.3, back - 0.02).rotation.x = Math.PI / 2; // back patch
-      break;
-    case 'cardigan':
-      for (const s of [1, -1]) add(box(0.025, 0.48, 0.012), c.top, at.spine, s * 0.03, 0.22, front + 0.006);
-      for (let i = 0; i < 4; i++)
-        add(cyl(0.01, 0.01, 0.008, 6), 0xe8e4da, at.spine, 0.03, 0.4 - i * 0.1, front + 0.014).rotation.x =
-          Math.PI / 2;
-      break;
-    case 'tee':
+    default:
       break;
   }
   // Things that come off sit in their own group on the head, so they can leave as one piece.
@@ -165,7 +112,17 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
     out.loose.push({ what, obj: g, home: at.neck });
     return g;
   };
-  if (c.hat) hat(c.hat, loose('hat'), tint(CAP_COLORS, 11), add);
+  if (c.hat) {
+    const g = loose('hat');
+    hat(c.hat, g, tint(CAP_COLORS, 11), add);
+    // A woman's long hair is wider than a man's short cut: the hat sits on it instead of sinking in.
+    if (v.fem && v.hair !== 'bun')
+      for (const m of g.children) {
+        m.position.x *= 1.14;
+        m.position.z *= 1.14;
+        m.scale.multiply(new THREE.Vector3(1.14, 1.04, 1.14));
+      }
+  }
   if (c.glasses) {
     const g = loose('glasses');
     for (const s of [1, -1]) add(box(0.046, 0.032, 0.01), 0x111114, g, s * 0.052, GLASSES_Y, GLASSES_Z);
@@ -181,7 +138,7 @@ type Add = (
   x: number,
   y: number,
   z: number,
-) => THREE.Mesh;
+) => THREE.Object3D;
 
 function hat(kind: Hat, g: THREE.Object3D, color: number, add: Add): void {
   const top = HEAD_TOP - 0.05;
