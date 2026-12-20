@@ -55,8 +55,44 @@ export const Slot = {
   mouth: 29,
   bone: 30,
   boneDark: 31,
+  /** Worn over the shirt (a vest, an apron, hi-vis): its cloth, a dark trim, a pale trim, an accent. */
+  wear: 32,
+  wearDark: 33,
+  wearLight: 34,
+  wearAccent: 35,
 } as const;
-export const SLOT_COUNT = 32;
+export const SLOT_COUNT = 36;
+
+/** Colours of the things worn over the shirt, picked per person (`wearTint`). */
+export const APRON_COLORS = [0x3e6a3a, 0x8a6a3a, 0xe8e4da, 0x2f4a6e];
+export const TIE_COLORS = [0xa02a2a, 0x2a4a8a, 0x6a2a6a, 0x2a2a2a];
+/** One of `list`, the same for the same look (the seed is the look's hash). */
+export function wearTint(seed: number, list: readonly number[], salt: number): number {
+  return list[((seed >>> salt) ^ salt) % list.length]!;
+}
+
+/** The four `wear` slot colours for an outfit. */
+function wearColors(c: SculptColors, h: number): [number, number, number, number] {
+  const white = 0xf0f0ec;
+  switch (c.outfit) {
+    case 'hivis':
+      return [0xd8f020, 0x9aaa18, 0xc8ccd4, 0xc8ccd4];
+    case 'bartender':
+      return [0x18181c, 0x0c0c0e, white, 0xbfa458];
+    case 'biker':
+      return [0x2a1c12, 0x140e08, 0xc8c8c8, 0xc8a040];
+    case 'apron': {
+      const a = wearTint(h, APRON_COLORS, 3);
+      return [a, shade(a, 0.75), white, white];
+    }
+    case 'suit':
+      return [c.top, 0x15161a, white, wearTint(h, TIE_COLORS, 5)];
+    case 'tank':
+      return [c.top, mix(shade(c.top, 0.72), 0x8a6a3a, 0.25), white, white];
+    default:
+      return [c.top, shade(c.top, 0.7), 0xe8e4da, 0xe8e4da];
+  }
+}
 
 export type SculptColors = {
   skin: number;
@@ -131,6 +167,7 @@ export function buildPalette(
     [Slot.hat]: c.vest ? shade(c.top, 0.7) : pick(h, 3, [0xb02a2a, 0x2a4a9a, 0x2a7a4a, 0xd8b030, 0x4a4a52]),
     ...(holeStyle() !== 'now' ? HOLE_WOUND : WOUND[goreStyle()]),
     [Slot.bone]: 0xe6dcc0,
+    ...Object.fromEntries(wearColors(c, h).map((col, i) => [Slot.wear + i, col] as const)),
     [Slot.boneDark]: 0xc0a890,
   };
   // The face is a drawn picture now (`render/faceKit.ts`); the features sculpted in stay skin.

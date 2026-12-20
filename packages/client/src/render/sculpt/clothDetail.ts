@@ -18,6 +18,10 @@ export function fabricMask(slots: Float32Array) {
     Slot.bottomHem,
     Slot.bottomSeam,
     Slot.vest,
+    Slot.wear,
+    Slot.wearDark,
+    Slot.wearLight,
+    Slot.wearAccent,
     Slot.rim,
     Slot.rimDark,
   ]);
