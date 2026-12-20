@@ -61,6 +61,18 @@ Each file was converted to mono AAC (.m4a), trimmed, and normalised to a peak of
 | ambience.m4a | crickets_1.mp3 | https://opengameart.org/content/crickets-ambient-noise-loopable | OpenGameArt | CC0 |
 | engine.m4a | car_engine_loop_1.ogg | https://opengameart.org/content/car-sound-effects-pack-low-quality | OpenGameArt | CC0 |
 | static.m4a | radio_noise_loop.wav (first 4 s) | https://opengameart.org/content/radio-noise-1 | OpenGameArt | CC0 |
+| w_shot_1.m4a | AI-made sound effect | ElevenLabs sound effects (Dec 20, 2026) | Made for Eric's account | Owned by Eric under ElevenLabs' paid-plan terms (commercial use allowed) |
+| w_shot_2.m4a | AI-made sound effect | ElevenLabs sound effects (Dec 20, 2026) | Made for Eric's account | Owned by Eric under ElevenLabs' paid-plan terms (commercial use allowed) |
+| w_grunt_1.m4a | AI-made sound effect | ElevenLabs sound effects (Dec 20, 2026) | Made for Eric's account | Owned by Eric under ElevenLabs' paid-plan terms (commercial use allowed) |
+| w_grunt_2.m4a | AI-made sound effect | ElevenLabs sound effects (Dec 20, 2026) | Made for Eric's account | Owned by Eric under ElevenLabs' paid-plan terms (commercial use allowed) |
+| w_yelp_1.m4a | AI-made sound effect | ElevenLabs sound effects (Dec 20, 2026) | Made for Eric's account | Owned by Eric under ElevenLabs' paid-plan terms (commercial use allowed) |
+| w_yelp_2.m4a | AI-made sound effect | ElevenLabs sound effects (Dec 20, 2026) | Made for Eric's account | Owned by Eric under ElevenLabs' paid-plan terms (commercial use allowed) |
+| w_taser_scream_1.m4a | AI-made sound effect | ElevenLabs sound effects (Dec 20, 2026) | Made for Eric's account | Owned by Eric under ElevenLabs' paid-plan terms (commercial use allowed) |
+| w_taser_scream_2.m4a | AI-made sound effect | ElevenLabs sound effects (Dec 20, 2026) | Made for Eric's account | Owned by Eric under ElevenLabs' paid-plan terms (commercial use allowed) |
+| w_dying_1.m4a | AI-made sound effect | ElevenLabs sound effects (Dec 20, 2026) | Made for Eric's account | Owned by Eric under ElevenLabs' paid-plan terms (commercial use allowed) |
+| w_dying_2.m4a | AI-made sound effect | ElevenLabs sound effects (Dec 20, 2026) | Made for Eric's account | Owned by Eric under ElevenLabs' paid-plan terms (commercial use allowed) |
+| w_gasp_2.m4a | AI-made sound effect | ElevenLabs sound effects (Dec 20, 2026) | Made for Eric's account | Owned by Eric under ElevenLabs' paid-plan terms (commercial use allowed) |
+| w_scream_1.m4a | AI-made sound effect | ElevenLabs sound effects (Dec 20, 2026) | Made for Eric's account | Owned by Eric under ElevenLabs' paid-plan terms (commercial use allowed) |
 
 Kenney packs were downloaded from kenney.nl; each pack's License.txt says Creative Commons Zero (CC0).
 The Free Firearm Sound Library (OpenGameArt, CC0) is the source of the gunshots.

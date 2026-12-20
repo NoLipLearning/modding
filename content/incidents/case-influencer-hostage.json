@@ -184,6 +184,7 @@
     {
       "id": "clerk",
       "name": "Marcus (the \"hostage\")",
+      "sex": "m",
       "start": "clerkStart",
       "exit": "storeExit",
       "odds": {
@@ -199,6 +200,7 @@
     {
       "id": "pizza",
       "name": "Cameraman",
+      "sex": "m",
       "start": "storeExit",
       "exit": "storeExit",
       "odds": {

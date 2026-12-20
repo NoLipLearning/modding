@@ -55,6 +55,7 @@ import { createMic } from './mic/mic';
 import * as micStore from './mic/store';
 import { actorReaction, resetReactions } from './audio/clips';
 import { voicePick } from './audio/voicePick';
+import { tellSexes } from './audio/voiceTone';
 import { speakerSlot, suspectSlot, type VocalReaction } from '@ci/shared';
 import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
@@ -323,6 +324,7 @@ export function createPlay(d: PlayDeps) {
     resetReactions();
     d.views.setSpeechScene(w.incident.id, w.seed);
     const looks = callLooks(w.incident, w.seed);
+    tellSexes(w.incident, looks);
     d.views.setCivilians(w.incident.civilians, looks.civilians);
     d.views.setExtras(looks.extras);
     // Plan 13 wildcard: the tough guy fights shirtless (the top in his own skin colour).

@@ -192,6 +192,7 @@
     {
       "id": "otherMan",
       "name": "Kyle",
+      "sex": "m",
       "start": "otherManStart",
       "exit": "barExit",
       "odds": {
@@ -287,6 +288,7 @@
     {
       "id": "lawyer",
       "name": "Man in a Suit",
+      "sex": "m",
       "start": "barExit",
       "exit": "barExit",
       "odds": {

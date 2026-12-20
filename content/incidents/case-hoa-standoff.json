@@ -192,6 +192,7 @@
     {
       "id": "sister",
       "name": "Denise",
+      "sex": "f",
       "start": "sisterStart",
       "exit": "streetExit",
       "odds": {

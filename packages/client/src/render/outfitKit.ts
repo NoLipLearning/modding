@@ -51,6 +51,9 @@ const APRON_COLORS = [0x3e6a3a, 0x8a6a3a, 0xe8e4da, 0x2f4a6e];
 const TIE_COLORS = [0xa02a2a, 0x2a4a8a, 0x6a2a6a, 0x2a2a2a];
 const SLIPPER_COLORS = [0xf0b0c8, 0xf0f0ec, 0x7a5a3a];
 
+/** How far a woman's chest stands out past the flat front of the shirt (anatomy.ts, spineSdf). */
+const BUST_OUT = 0.115;
+
 export function addWear(c: SculptColors, at: DetailMounts): Wear {
   const out: Wear = { meshes: [], loose: [] };
   if (c.vest) return out; // officers wear the uniform (see `humanDetail.ts`)
@@ -70,6 +73,8 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
     z: number,
   ) => {
     const m = new THREE.Mesh(geo, mat(hex));
+    // A woman's big chest would swallow anything flat on the front: it drapes over the chest instead.
+    if (v.fem && p === at.spine && z > 0 && y > 0.12 && y < 0.5) z += BUST_OUT;
     m.position.set(x, y, z);
     m.castShadow = false;
     m.receiveShadow = true;
@@ -101,9 +106,7 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
         Math.PI / 2;
       break;
     case 'jogger':
-      add(box(fx(0.16), 0.12, 0.01), 0xf0f0ec, at.spine, 0, 0.3, front + 0.006); // race number
-      add(box(0.02, 0.06, 0.006), 0x1c1c20, at.spine, -0.02, 0.3, front + 0.012);
-      add(box(0.02, 0.06, 0.006), 0x1c1c20, at.spine, 0.02, 0.3, front + 0.012);
+      // Wristbands only: the race number on the chest read as a white patch on the shirt (Eric, Dec 20).
       for (const h of at.hands) add(cyl(0.045, 0.045, 0.05), 0xf0f0ec, h, 0, 0.05, 0);
       break;
     case 'polo':

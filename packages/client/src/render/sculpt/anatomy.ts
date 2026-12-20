@@ -20,6 +20,8 @@ export type Variant = {
   belly: 0 | 1 | 2;
   /** Shirt: 0 plain, 1 striped, 2 zip jacket. */
   shirt: 0 | 1 | 2;
+  /** A woman: a comically big chest, a nipped waist and wider hips (Eric, Dec 20). */
+  fem?: boolean;
 };
 
 export type SegmentName =
@@ -78,15 +80,22 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
   const my = 1.7 + (y - 1.82 - HEAD_UP) / HK;
   const mz = -0.004 + (z - 0.01) / HK;
   const ax = Math.abs(mx);
+  // A woman (Eric, Dec 20: "make them actually women"): a smaller rounder chin, a small button nose
+  // and no heavy brow ridge.
+  const f = !!v.fem;
   let head = smin(
     ell(mx, my, mz, 0, 1.7, -0.004, 0.098, 0.112, 0.106),
-    ell(mx, my, mz, 0, 1.618, 0.026, 0.078, 0.06, 0.082),
+    f
+      ? ell(mx, my, mz, 0, 1.628, 0.024, 0.066, 0.054, 0.076)
+      : ell(mx, my, mz, 0, 1.618, 0.026, 0.078, 0.06, 0.082),
     0.045,
   );
-  head = smin(head, cone(mx, my, mz, 0, 1.702, 0.098, 0, 1.65, 0.128, 0.015, 0.026), 0.016); // nose
+  head = f
+    ? smin(head, cone(mx, my, mz, 0, 1.698, 0.098, 0, 1.662, 0.118, 0.011, 0.017), 0.014) // button nose
+    : smin(head, cone(mx, my, mz, 0, 1.702, 0.098, 0, 1.65, 0.128, 0.015, 0.026), 0.016); // nose
   // A soft brow, no bulging eyeballs or lips: a toy face, not a realistic one (playtest: the
   // realistic eyes and lips sat in the uncanny valley and read as creepy).
-  head = smin(head, cone(ax, my, mz, 0.01, 1.742, 0.096, 0.075, 1.738, 0.082, 0.016, 0.012), 0.016); // brow
+  if (!f) head = smin(head, cone(ax, my, mz, 0.01, 1.742, 0.096, 0.075, 1.738, 0.082, 0.016, 0.012), 0.016); // brow
   head = smin(head, sph(ax, my, mz, 0.052, 1.662, 0.082, 0.024), 0.02); // cheeks
   head = smin(head, ell(ax, my, mz, 0.1, 1.682, -0.006, 0.016, 0.033, 0.024), 0.008); // ears
 
@@ -101,8 +110,18 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
   else if (v.hair === 'curly') hair = Math.max(ell(mx, my, mz, 0, 1.742, -0.02, 0.124, 0.124, 0.128), cut);
   // Short hair is swept up and to one side at the front, so it reads as hair and not as paint.
   if (v.hair === 'short') hair = smin(hair, ell(mx, my, mz, 0.022, 1.806, 0.058, 0.062, 0.03, 0.05), 0.02);
-  if (v.hair === 'long') hair = Math.min(hair, ell(mx, my, mz, 0, 1.655, -0.072, 0.1, 0.092, 0.05));
-  if (v.hair === 'bun') hair = Math.min(hair, sph(mx, my, mz, 0, 1.838, -0.07, 0.046));
+  if (v.hair === 'long' && f) {
+    // Hair down past the jaw to the shoulders, framing the face: a curtain round the back and sides,
+    // cut away in front of the face and under the chin.
+    const fall = ell(mx, my, mz, 0, 1.63, -0.03, 0.128, 0.175, 0.112);
+    const face = mz - 0.04; // only behind the cheeks
+    const chin = Math.max(ax - 0.072, -0.045 - mz, my - 1.672); // the throat and chin
+    hair = Math.min(hair, Math.max(fall, face, -chin));
+  } else if (v.hair === 'long') hair = Math.min(hair, ell(mx, my, mz, 0, 1.655, -0.072, 0.1, 0.092, 0.05));
+  if (v.hair === 'bun')
+    hair = f
+      ? smin(hair, sph(mx, my, mz, 0, 1.79, -0.135, 0.062), 0.02) // a big round bun at the back
+      : Math.min(hair, sph(mx, my, mz, 0, 1.838, -0.07, 0.046));
   let hat = 1e9;
   if (v.hair === 'cap') {
     hat = Math.min(
@@ -163,11 +182,28 @@ function spineSdf(x: number, y: number, z: number, v: Variant): number {
   const ax = Math.abs(x);
   const b = v.belly;
   let t = smin(
-    rbox(x, y, z, 0, 1.44, 0, 0.234, 0.15, 0.128, 0.09),
-    rbox(x, y, z, 0, 1.17, 0.012 * b, 0.165 + 0.014 * b, 0.13, 0.105 + 0.026 * b, 0.075),
+    rbox(x, y, z, 0, 1.44, 0, v.fem ? 0.212 : 0.234, 0.15, 0.128, 0.09), // a woman's narrower shoulders
+    rbox(
+      x,
+      y,
+      z,
+      0,
+      1.17,
+      0.012 * b,
+      0.165 + 0.014 * b - (v.fem ? 0.025 : 0),
+      0.13,
+      0.105 + 0.026 * b,
+      0.075,
+    ),
     0.08,
   );
   t = smin(t, cone(ax, y, z, 0.035, 1.575, -0.015, 0.215, 1.55, -0.01, 0.062, 0.056), 0.06); // traps
+  if (v.fem) {
+    // The chest: two big round lumps, goofy rather than sexy, like the big head and the mitts. They stay
+    // inside the sim's torso hit zone, so a round that hits them hits the torso and carves them.
+    const bust = ell(ax, y, z, 0.11, 1.34, 0.135 + 0.01 * b, 0.125, 0.115, 0.105);
+    t = smin(t, bust, 0.03);
+  }
   if (v.vest) {
     const vd = rbox(x, y, z, 0, 1.41, 0, 0.243, 0.19, 0.14, 0.075);
     if (vd < t) {
@@ -187,12 +223,21 @@ function spineSdf(x: number, y: number, z: number, v: Variant): number {
   return t;
 }
 
+/**
+ * The waist band and pelvis. The hips are drawn wider than the trunk on the chunky body (`CHUNK` in
+ * body.ts: 1.5 against the trunk's 1.36), so the old belt stood out like a tyre round everyone's middle
+ * (Eric, Dec 20). The belt is now sized to sit flush on the trunk's lower edge after both scales.
+ */
+const TRUNK_TO_HIPS = 1.36 / 1.5;
 function hipsSdf(x: number, y: number, z: number, v: Variant): number {
   const b = v.belly;
-  const pelvis = rbox(x, y, z, 0, 0.995, 0.01 * b, 0.192 + 0.008 * b, 0.09, 0.116 + 0.022 * b, 0.07);
-  const belt = rbox(x, y, z, 0, 1.06, 0.012 * b, 0.2 + 0.01 * b, 0.026, 0.122 + 0.026 * b, 0.02);
+  const waistX = (0.165 + 0.014 * b - (v.fem ? 0.025 : 0)) * TRUNK_TO_HIPS;
+  const waistZ = (0.105 + 0.026 * b) * TRUNK_TO_HIPS;
+  const hip = v.fem ? 0.035 : 0; // a woman's hips flare out under the belt
+  const pelvis = rbox(x, y, z, 0, 0.985, 0.01 * b, waistX + hip, 0.09, waistZ + 0.004, 0.07);
+  const belt = rbox(x, y, z, 0, 1.06, 0.012 * b, waistX + 0.008, 0.026, waistZ + 0.008, 0.02);
   if (belt < pelvis && y > 1.03) {
-    out.slot = z > 0.1 && Math.abs(x) < 0.03 ? Slot.buckle : Slot.belt;
+    out.slot = z > 0.08 && Math.abs(x) < 0.03 ? Slot.buckle : Slot.belt;
     return belt;
   }
   out.slot = Slot.bottom;
@@ -326,21 +371,21 @@ export const SEGMENTS: readonly SegmentDef[] = [
     name: 'hips',
     origin: [0, 0.97, 0],
     side: 1,
-    box: [-0.24, 0.24, -0.15, 0.12, -0.15, 0.2],
+    box: [-0.27, 0.27, -0.15, 0.12, -0.15, 0.2],
     head: false,
     sample: at(hipsSdf, [0, 0.97, 0]),
     bone: pelvisBone,
-    variantKey: (v) => `${v.belly}`,
+    variantKey: (v) => `${v.belly}${v.fem ? 'f' : ''}`,
   },
   {
     name: 'spine',
     origin: [0, 1.05, 0],
     side: 1,
-    box: [-0.28, 0.28, -0.12, 0.64, -0.17, 0.2],
+    box: [-0.28, 0.28, -0.12, 0.64, -0.17, 0.26],
     head: false,
     sample: at(spineSdf, [0, 1.05, 0]),
     bone: ribs,
-    variantKey: (v) => `${v.vest ? 'v' : ''}${v.belly}${v.vest ? 0 : v.shirt}`,
+    variantKey: (v) => `${v.vest ? 'v' : ''}${v.belly}${v.vest ? 0 : v.shirt}${v.fem ? 'f' : ''}`,
   },
   {
     name: 'neck',
@@ -350,7 +395,7 @@ export const SEGMENTS: readonly SegmentDef[] = [
     head: true,
     sample: at(headSdf, [0, 1.65, 0]),
     bone: skull,
-    variantKey: (v) => `${v.hair}${v.beard ? 'b' : v.stache ? 's' : ''}`,
+    variantKey: (v) => `${v.hair}${v.beard ? 'b' : v.stache ? 's' : ''}${v.fem ? 'f' : ''}`,
   },
   ...limbs(
     {
@@ -378,9 +423,10 @@ export const SEGMENTS: readonly SegmentDef[] = [
     {
       box: [-0.09, 0.09, -0.26, 0.06, -0.1, 0.15],
       head: false,
-      sample: handSdf,
+      // A woman's mitts are a size smaller (still big: they hold the same guns).
+      sample: (x, y, z, v) => (v.fem ? handSdf(x / 0.86, y / 0.86, z / 0.86) * 0.86 : handSdf(x, y, z)),
       bone: handBone,
-      variantKey: none,
+      variantKey: (v) => (v.fem ? 'f' : ''),
     },
     ['handL', 'handR'],
     [0.26, 1.0, 0],

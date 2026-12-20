@@ -185,6 +185,7 @@
     {
       "id": "grandson",
       "name": "Grandson",
+      "sex": "m",
       "start": "victimStart",
       "exit": "hallExit",
       "odds": {

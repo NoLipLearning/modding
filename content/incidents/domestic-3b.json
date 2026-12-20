@@ -223,6 +223,7 @@
     {
       "id": "kara",
       "name": "Kara",
+      "sex": "f",
       "start": "victimStart",
       "exit": "hallExit",
       "odds": {
@@ -277,6 +278,7 @@
     {
       "id": "mom",
       "name": "Troy's Mom",
+      "sex": "f",
       "start": "hallExit",
       "exit": "hallExit",
       "odds": {

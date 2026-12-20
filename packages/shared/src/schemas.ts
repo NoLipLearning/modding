@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { StorySchema } from './dialogue';
 import { SIM_EVENT_TYPES, type SimEventType } from './events';
-import { BUILDS, HATS, OUTFITS } from './outfits';
+import { BUILDS, HATS, OUTFITS, SEXES } from './outfits';
 
 const Vec3S = z.object({ x: z.number(), y: z.number(), z: z.number() });
 const Aabb2S = z.object({ minX: z.number(), maxX: z.number(), minZ: z.number(), maxZ: z.number() });
@@ -567,6 +567,8 @@ const WearS = {
   build: z.enum(BUILDS).optional(),
   hat: z.enum(HATS).optional(),
   glasses: z.boolean().optional(),
+  /** Man or woman; missing on a bystander: rolled from the seed. */
+  sex: z.enum(SEXES).optional(),
 };
 /**
  * A bystander, victim or witness. How they act is rolled from `odds` (or pinned to `asHappened`):
@@ -577,6 +579,8 @@ export const CivilianSchema = z.object({
   id: z.string(),
   /** Shown in captions and the review ("Neighbor", "Caller"). */
   name: z.string(),
+  /** Man or woman, when the call's words say so ("Troy's Mom"); otherwise rolled from the seed. */
+  sex: z.enum(SEXES).optional(),
   /** Level point they start at, and the one they walk to when told to leave. */
   start: z.string(),
   exit: z.string(),

@@ -1,5 +1,13 @@
 import { castFor, dressAs } from './cast';
-import { HAT_WORDS, OUTFIT_WORDS, type Build, type Hat, type Incident, type Outfit } from '@ci/shared';
+import {
+  HAT_WORDS,
+  OUTFIT_WORDS,
+  type Build,
+  type Hat,
+  type Incident,
+  type Outfit,
+  type Sex,
+} from '@ci/shared';
 
 /**
  * How a person looks: colours, plus (plan C8) a build, an outfit and the things that can come off.
@@ -14,6 +22,8 @@ export type Look = {
   build?: Build;
   hat?: Hat;
   glasses?: boolean;
+  /** Man or woman (Eric, Dec 20): body shape, voice and grunts. Missing reads as a man. */
+  sex?: Sex;
 };
 
 /**
@@ -106,6 +116,9 @@ const HAT_FOR: Partial<Record<Outfit, [Hat, number]>> = {
   hoodie: ['beanie', 0.25],
 };
 
+/** How many of the rolled bystanders, callers and walkers are women. */
+export const WOMEN = 0.5;
+
 /** A look rolled from the run's seed for one person (`who` tells them apart). */
 export function rollLook(seed: number, who: string): Look {
   const r = dice(seed, who);
@@ -130,6 +143,8 @@ export function rollLook(seed: number, who: string): Look {
   else if (roll > 0.97) look.hat = 'headlamp';
   const specs = look.outfit === 'suit' || look.outfit === 'cardigan' ? 0.45 : 0.2;
   if (r() < specs) look.glasses = true;
+  // Drawn last, so every look a seed gave before men and women existed stays the same.
+  look.sex = r() < WOMEN ? 'f' : 'm';
   return look;
 }
 
@@ -160,15 +175,24 @@ export function callLooks(
     rolled.outfit = 'tee';
   // The comic cast (plan 13): dress the suspect as one unless the call pins his clothes.
   const cast = castFor(seed, 'driver');
+  // Every written call's suspect is a "he" (the dispatcher says "Male, forty-one"), so suspects are men
+  // unless the call or their cast type says otherwise (the grandmother with a shotgun).
+  rolled.sex = 'm';
   const driver = cast && !pinned ? dressAs(rolled, cast, seed, 'driver') : { ...rolled, ...pinned };
   return {
     driver,
     civilians: (incident.civilians ?? []).map((c) => {
       // Horde slots copy one bystander's look; the cast dresses each one fresh.
       const t = castFor(seed, c.id);
-      if (t) return dressAs(rollLook(seed, `civ:${c.id}`), t, seed, c.id);
-      return c.look ?? rollLook(seed, `civ:${c.id}`);
+      const own = rollLook(seed, `civ:${c.id}`);
+      if (t) return dressAs(own, t, seed, c.id);
+      // A written bystander keeps their clothes; one the call didn't name a sex for gets a rolled one.
+      const sex = c.sex ?? c.look?.sex ?? own.sex;
+      return c.look ? { ...c.look, sex } : { ...own, sex };
     }),
-    extras: (incident.roles.extras ?? []).map((x, i) => x.look ?? rollLook(seed, `extra:${i}`)),
+    extras: (incident.roles.extras ?? []).map((x, i) => ({
+      ...(x.look ?? rollLook(seed, `extra:${i}`)),
+      sex: x.look?.sex ?? 'm',
+    })),
   };
 }

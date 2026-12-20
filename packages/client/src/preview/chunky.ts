@@ -28,13 +28,19 @@ const officer: HumanColors = { skin: 0xd9a47c, top: 0x1d2b4f, bottom: 0x1a2440, 
 const seeds = close ? [3, 9, 12] : [1, 2, 3, 4, 9, 12];
 const looks: HumanColors[] = [
   ...(close ? [] : [officer]),
-  ...seeds.map((s) => rollLook(s, 'driver') as HumanColors),
+  ...seeds.map((s) => {
+    const l = rollLook(s, 'driver') as HumanColors;
+    const sex = q.get('sex');
+    if (sex === 'm' || sex === 'f') l.sex = sex;
+    else if (sex === 'mix') l.sex = seeds.indexOf(s) % 2 ? 'm' : 'f';
+    return l;
+  }),
 ];
 const gap = close ? 0.9 : 1.0;
 const views = looks.map((c, i) => {
   const v = createHumanView(c, scene);
   v.root.position.x = (i - (looks.length - 1) / 2) * gap;
-  v.root.rotation.y = (i - (looks.length - 1) / 2) * -0.12;
+  v.root.rotation.y = (i - (looks.length - 1) / 2) * -0.12 + (q.get('side') === '1' ? 1.2 : 0);
   v.applyPose(i % 3 === 1 ? POSES.agitated : POSES.idle);
   if (q.get('mood'))
     v.setFace((['calm', 'nervous', 'drunk', 'hostile', 'calm', 'pain', 'out'] as const)[i % 7] as never);

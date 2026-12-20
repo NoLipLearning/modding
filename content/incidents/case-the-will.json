@@ -172,6 +172,7 @@
     {
       "id": "grandson",
       "name": "Tyler",
+      "sex": "m",
       "start": "victimStart",
       "exit": "hallExit",
       "odds": {

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { tellSexes } from '../audio/voiceTone';
 import {
   buildPlan,
   camAt,
@@ -485,6 +486,7 @@ export function createVideoPlayer(d: VideoDeps) {
     resetReactions();
     d.views.setSpeechScene(r.incidentId, r.seed);
     const looks = callLooks(incident, r.seed);
+    tellSexes(incident, looks);
     d.views.setCivilians(incident.civilians, looks.civilians);
     d.views.setExtras(r.extras?.map((x, i) => x.look ?? looks.extras[i]) ?? []);
     d.views.setDriverLook(looks.driver);

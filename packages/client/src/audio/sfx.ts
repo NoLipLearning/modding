@@ -4,6 +4,7 @@ import { listenerPos, ringStrength, listenerSpace, occlusionAt, type Space } fro
 import { SPACES, WET, makeImpulse } from './reverb';
 import { hasSample, initSamples, loopSample, playSample, whenSample } from './samples';
 import { voiceRate } from './voicePick';
+import { WOMAN_PITCH, WOMAN_SOUND, womanPick } from './voiceTone';
 
 /**
  * Synthesized sound through a clipping "bodycam mic" chain. Silent until `initAudio()` runs from a click.
@@ -637,7 +638,12 @@ export const sfx = {
    * every time, so a suspect never yelps in somebody else's voice (ChatGPT's bug list, Dec 19).
    */
   voice(names: string[], at?: Vec3, vol = 0.9, delay = 0, pick?: number): boolean {
-    const have = names.filter(hasSample);
+    // A woman makes her own sounds where there are any; otherwise the man's, pitched well up.
+    const woman = womanPick(pick);
+    const hers = woman
+      ? [...new Set(names.map((n) => WOMAN_SOUND[n]).filter((n): n is string => !!n && hasSample(n)))]
+      : [];
+    const have = hers.length ? hers : names.filter(hasSample);
     if (!have.length) return false;
     const name = have[pick === undefined ? Math.floor(Math.random() * have.length) : pick % have.length]!;
     log(name);
@@ -646,7 +652,7 @@ export const sfx = {
       out(at),
       vol,
       delay,
-      voiceRate(pick),
+      voiceRate(pick) * (woman && !hers.length ? WOMAN_PITCH : 1),
       pick === undefined ? undefined : Math.floor(pick / 7),
     );
   },
@@ -654,9 +660,14 @@ export const sfx = {
     log('tasedScream');
     const d = out(at);
     // The recorded session first: a short yelp for a flash of the taser, the long screams for a full cycle.
-    const heard = (
-      seconds > 2 ? ['taser_scream_long', 'taser_mama', 'taser_scream_short'] : ['taser_scream_short']
-    ).filter(hasSample);
+    const woman = womanPick(pick);
+    const hers = woman && hasSample('w_taser_scream');
+    const heard = hers
+      ? ['w_taser_scream']
+      : (seconds > 2
+          ? ['taser_scream_long', 'taser_mama', 'taser_scream_short']
+          : ['taser_scream_short']
+        ).filter(hasSample);
     const which =
       pick === undefined ? Math.floor(Math.random() * heard.length) : pick % Math.max(1, heard.length);
     if (
@@ -666,7 +677,7 @@ export const sfx = {
         d,
         1,
         0,
-        voiceRate(pick),
+        voiceRate(pick) * (woman && !hers ? WOMAN_PITCH : 1),
         pick === undefined ? undefined : Math.floor(pick / 7),
       )
     ) {

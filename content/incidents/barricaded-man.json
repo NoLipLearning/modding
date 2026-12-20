@@ -206,6 +206,7 @@
     {
       "id": "sister",
       "name": "Sister",
+      "sex": "f",
       "start": "sisterStart",
       "exit": "streetExit",
       "odds": {

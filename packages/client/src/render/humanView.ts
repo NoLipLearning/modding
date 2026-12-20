@@ -1,7 +1,7 @@
 import { createMateTools, type MateTools } from './worldTools';
 import { buildItem } from './itemModels';
 import * as THREE from 'three';
-import type { Build, Hat, Outfit } from '@ci/shared';
+import type { Build, Hat, Outfit, Sex } from '@ci/shared';
 import { BODY_SCALE, hipHeight, RIG, type Joint, type JointName, type Skeleton, type Face } from '@ci/sim';
 import type { CharacterRig } from './character';
 import { addHumanDetail } from './humanDetail';
@@ -27,6 +27,8 @@ export type HumanColors = {
   build?: Build;
   hat?: Hat;
   glasses?: boolean;
+  /** Man or woman (missing: a man). */
+  sex?: Sex;
 };
 export type HumanView = {
   root: THREE.Group;
@@ -195,14 +197,19 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   meshes.push(...wear.meshes);
   /** What decides the sculpted shape and the add-ons: when it changes, they are rebuilt. */
   const shapeKey = (x: HumanColors) => JSON.stringify(variantFor(x)) + (x.build ?? '');
-  const wearKey = (x: HumanColors) => `${x.outfit}|${x.build}|${x.hat}|${x.glasses}|${x.top}`;
+  const wearKey = (x: HumanColors) => `${x.outfit}|${x.build}|${x.hat}|${x.glasses}|${x.top}|${x.sex}`;
   let shape = shapeKey(c);
   let wearing = wearKey(c);
   /** Hats and glasses in the air or on the ground, with their motion. */
   const flying: { obj: THREE.Object3D; v: THREE.Vector3; spin: THREE.Vector3; last: number }[] = [];
 
   const bodyMeshes = meshes.slice();
-  const face = createFaceKit(() => sculpt.faceHead(), c.skin, (c.top ^ c.hair ^ (c.bottom >> 3)) & 3);
+  const face = createFaceKit(
+    () => sculpt.faceHead(),
+    c.skin,
+    (c.top ^ c.hair ^ (c.bottom >> 3)) & 3,
+    c.sex === 'f' && !c.vest,
+  );
   /** Badges, pockets and belts were placed on the slim trunk: push them out with the wide one. */
   const fitTrunk = () => {
     const skip = new Set<THREE.Object3D>([...Object.values(pivots), ...sculpt.meshes]);
@@ -401,6 +408,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         build: undefined,
         hat: undefined,
         glasses: undefined,
+        sex: undefined,
         ...look,
       };
       const nextShape = shapeKey(colors);
@@ -422,6 +430,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         shape = nextShape;
       } else sculpt.setLook(colors);
       face.setSkin(colors.skin);
+      face.setFem(colors.sex === 'f' && !colors.vest);
       face.sync();
       if (nextWear !== wearing || flying.length) {
         for (const m of wear.meshes) {
