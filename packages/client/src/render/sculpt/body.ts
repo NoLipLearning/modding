@@ -222,10 +222,13 @@ export function variantFor(c: SculptColors): Variant {
   const officer = !!c.vest;
   const pick = <T>(list: readonly T[], salt: number): T =>
     list[(((seed >>> salt) ^ (seed >>> 3)) >>> 0) % list.length]!;
+  const fem = !officer && c.sex === 'f';
   const hair = officer
     ? pick(['buzz', 'buzz', 'short', 'cap', 'cap'] as const, 5)
-    : pick(['short', 'long', 'buzz', 'cap', 'bald', 'bun', 'curly', 'short'] as const, 2);
-  const beard = !officer && (seed >> 3) % 3 === 0 && hair !== 'cap';
+    : fem
+      ? pick(['long', 'long', 'bun', 'curly', 'long', 'bun', 'curly', 'short'] as const, 2)
+      : pick(['short', 'long', 'buzz', 'cap', 'bald', 'bun', 'curly', 'short'] as const, 2);
+  const beard = !officer && !fem && (seed >> 3) % 3 === 0 && hair !== 'cap';
   const outfit = c.outfit ?? 'tee';
   return {
     vest: officer,
@@ -233,7 +236,7 @@ export function variantFor(c: SculptColors): Variant {
     // A worn hat sits on real hair, not on the sculpted cap.
     hair: c.hat && hair === 'cap' ? 'short' : hair,
     beard,
-    stache: !beard && (seed >> 7) % (officer ? 3 : 6) === 0,
+    stache: !fem && !beard && (seed >> 7) % (officer ? 3 : 6) === 0,
     belly: c.build ? BELLY[c.build] : pick([0, 1, 1, 2] as const, 9),
     shirt: officer
       ? 0
@@ -242,6 +245,7 @@ export function variantFor(c: SculptColors): Variant {
         : outfit === 'tee'
           ? pick([0, 0, 1, 2] as const, 11)
           : 0,
+    fem,
   };
 }
 

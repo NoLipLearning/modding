@@ -17,6 +17,8 @@ export type FaceKit = {
   set(face: Face | undefined, opening?: number, eyes?: Eyes, performance?: Performance): void;
   disposePerformance(): void;
   setSkin(hex: number): void;
+  /** A woman's face: lashes and rosy cheeks on every mood. */
+  setFem(fem: boolean): void;
   /** Re-wraps the face when the head was rebuilt or carved. Cheap when nothing changed. */
   sync(): void;
   /** Every mesh, for hiding with the body. */
@@ -296,10 +298,35 @@ function speaking(g: Ctx, step: number, face: Face) {
 const css = (hex: number) => `#${hex.toString(16).padStart(6, '0')}`;
 const mats = new Map<string, THREE.MeshToonMaterial>();
 /** One material per picture, shared by everyone wearing that face (the drunk face is per skin colour). */
-function faceMaterial(face: Face, skin: number, quirk = 0, opening = 0): THREE.MeshToonMaterial {
+/** Lashes flicked up over each eye and two rosy cheeks: reads as a woman's face from across the street. */
+function lashes(g: Ctx, face: Face): void {
+  if (face !== 'out') {
+    line(g, 0.0042);
+    g.lineCap = 'round';
+    for (const s of [1, -1]) {
+      const ex = s * (EYE_X + 0.006);
+      const top = EYE_Y + (s > 0 ? 0.004 : 0) + 0.024;
+      for (const k of [-1, 0, 1]) {
+        g.beginPath();
+        g.moveTo(px(ex + s * k * 0.009), py(top - Math.abs(k) * 0.004));
+        g.lineTo(px(ex + s * (k * 0.014 + 0.006)), py(top + 0.013 - Math.abs(k) * 0.004));
+        g.stroke();
+      }
+    }
+  }
+  g.fillStyle = 'rgba(214, 70, 90, 0.35)';
+  for (const s of [1, -1]) {
+    g.beginPath();
+    g.ellipse(px(s * 0.075), py(0.128), 0.017 * U, 0.011 * U, 0, 0, 7);
+    g.fill();
+  }
+}
+
+function faceMaterial(face: Face, skin: number, quirk = 0, opening = 0, fem = false): THREE.MeshToonMaterial {
   const dark = new THREE.Color(skin).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3;
   const q = face === 'calm' ? quirk : 0;
-  const key = (face === 'drunk' ? `${face}|${skin}` : `${face}|${dark}`) + `|${q}|${opening}`;
+  const key =
+    (face === 'drunk' ? `${face}|${skin}` : `${face}|${dark}`) + `|${q}|${opening}` + (fem ? '|f' : '');
   let m = mats.get(key);
   if (m) return m;
   let map: THREE.Texture | null = null;
@@ -309,6 +336,7 @@ function faceMaterial(face: Face, skin: number, quirk = 0, opening = 0): THREE.M
     canvas.width = W;
     canvas.height = H;
     draw(g, face, css(skin), dark, q);
+    if (fem) lashes(g, face);
     if (opening) speaking(g, opening, face);
     map = new THREE.CanvasTexture(canvas);
     map.colorSpace = THREE.SRGBColorSpace;
@@ -410,7 +438,8 @@ function wrap(head: FaceHead): THREE.BufferGeometry {
   return geo;
 }
 
-export function createFaceKit(head: () => FaceHead, skin: number, quirk = 0): FaceKit {
+export function createFaceKit(head: () => FaceHead, skin: number, quirk = 0, femStart = false): FaceKit {
+  let fem = femStart;
   // Allocate a single reusable texture only for bodies with a speaking part.
   let live: THREE.MeshToonMaterial | undefined;
   let last = '';
@@ -420,7 +449,7 @@ export function createFaceKit(head: () => FaceHead, skin: number, quirk = 0): Fa
   let skinHex = skin;
   let on: THREE.Mesh | null = null;
   let geoOf: THREE.BufferGeometry | null = null;
-  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), faceMaterial(shown, skinHex, quirk));
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), faceMaterial(shown, skinHex, quirk, 0, fem));
   mesh.castShadow = false;
   mesh.receiveShadow = true;
   let pristine: THREE.BufferGeometry | null = null;
@@ -484,13 +513,19 @@ export function createFaceKit(head: () => FaceHead, skin: number, quirk = 0): Fa
       eyes = gaze;
       opening = next;
       shown = face;
-      mesh.material = eyesOn(faceMaterial(face, skinHex, quirk, opening), eyes);
+      mesh.material = eyesOn(faceMaterial(face, skinHex, quirk, opening, fem), eyes);
     },
     setSkin(hex) {
       if (hex === skinHex) return;
       skinHex = hex;
       last = '';
-      mesh.material = eyesOn(faceMaterial(shown, hex, quirk, opening), eyes);
+      mesh.material = eyesOn(faceMaterial(shown, hex, quirk, opening, fem), eyes);
+    },
+    setFem(on) {
+      if (on === fem) return;
+      fem = on;
+      last = '';
+      mesh.material = eyesOn(faceMaterial(shown, skinHex, quirk, opening, fem), eyes);
     },
   };
 }

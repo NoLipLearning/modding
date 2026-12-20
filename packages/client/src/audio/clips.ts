@@ -10,6 +10,7 @@ import {
   type VoiceId,
 } from '@ci/shared';
 import { record } from './ledger';
+import { toneFor } from './voiceTone';
 import { audioGraph, audioLog, getVolumes, whenAudioReady } from './sfx';
 
 /**
@@ -262,6 +263,8 @@ export function playClip(
     : voice === 'officer' && sceneVoices > 0
       ? base * OFFICER_UNDER
       : base;
+  // A man's take said by a woman (or the other way round) is played higher (or lower): see voiceTone.ts.
+  if (!reaction) rate *= toneFor(slot, voice);
   src.playbackRate.value = rate;
   // The officer's own voice stays dry (no room reverb); everyone else sits in the room's space.
   const bus = radio ? g.radio : voice === 'officer' && muffle === undefined ? g.dry : g.sfx;

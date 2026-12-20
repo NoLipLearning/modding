@@ -230,6 +230,32 @@
    "thud_2.m4a",
    "thud_3.m4a"
   ],
+  "w_dying": [
+   "w_dying_1.m4a",
+   "w_dying_2.m4a"
+  ],
+  "w_gasp": [
+   "w_gasp_2.m4a"
+  ],
+  "w_grunt": [
+   "w_grunt_1.m4a",
+   "w_grunt_2.m4a"
+  ],
+  "w_scream": [
+   "w_scream_1.m4a"
+  ],
+  "w_shot": [
+   "w_shot_1.m4a",
+   "w_shot_2.m4a"
+  ],
+  "w_taser_scream": [
+   "w_taser_scream_1.m4a",
+   "w_taser_scream_2.m4a"
+  ],
+  "w_yelp": [
+   "w_yelp_1.m4a",
+   "w_yelp_2.m4a"
+  ],
   "winded_gasp": [
    "winded_gasp_1.m4a",
    "winded_gasp_2.m4a"

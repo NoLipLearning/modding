@@ -20,6 +20,8 @@ export type Variant = {
   belly: 0 | 1 | 2;
   /** Shirt: 0 plain, 1 striped, 2 zip jacket. */
   shirt: 0 | 1 | 2;
+  /** A woman: a comically big chest, a nipped waist and wider hips (Eric, Dec 20). */
+  fem?: boolean;
 };
 
 export type SegmentName =
@@ -164,10 +166,27 @@ function spineSdf(x: number, y: number, z: number, v: Variant): number {
   const b = v.belly;
   let t = smin(
     rbox(x, y, z, 0, 1.44, 0, 0.234, 0.15, 0.128, 0.09),
-    rbox(x, y, z, 0, 1.17, 0.012 * b, 0.165 + 0.014 * b, 0.13, 0.105 + 0.026 * b, 0.075),
+    rbox(
+      x,
+      y,
+      z,
+      0,
+      1.17,
+      0.012 * b,
+      0.165 + 0.014 * b - (v.fem ? 0.025 : 0),
+      0.13,
+      0.105 + 0.026 * b,
+      0.075,
+    ),
     0.08,
   );
   t = smin(t, cone(ax, y, z, 0.035, 1.575, -0.015, 0.215, 1.55, -0.01, 0.062, 0.056), 0.06); // traps
+  if (v.fem) {
+    // The chest: two big round lumps, goofy rather than sexy, like the big head and the mitts. They stay
+    // inside the sim's torso hit zone, so a round that hits them hits the torso and carves them.
+    const bust = ell(ax, y, z, 0.11, 1.34, 0.135 + 0.01 * b, 0.125, 0.115, 0.105);
+    t = smin(t, bust, 0.03);
+  }
   if (v.vest) {
     const vd = rbox(x, y, z, 0, 1.41, 0, 0.243, 0.19, 0.14, 0.075);
     if (vd < t) {
@@ -189,7 +208,8 @@ function spineSdf(x: number, y: number, z: number, v: Variant): number {
 
 function hipsSdf(x: number, y: number, z: number, v: Variant): number {
   const b = v.belly;
-  const pelvis = rbox(x, y, z, 0, 0.995, 0.01 * b, 0.192 + 0.008 * b, 0.09, 0.116 + 0.022 * b, 0.07);
+  const hip = v.fem ? 0.03 : 0; // a woman's wider hips
+  const pelvis = rbox(x, y, z, 0, 0.995, 0.01 * b, 0.192 + 0.008 * b + hip, 0.09, 0.116 + 0.022 * b, 0.07);
   const belt = rbox(x, y, z, 0, 1.06, 0.012 * b, 0.2 + 0.01 * b, 0.026, 0.122 + 0.026 * b, 0.02);
   if (belt < pelvis && y > 1.03) {
     out.slot = z > 0.1 && Math.abs(x) < 0.03 ? Slot.buckle : Slot.belt;
@@ -326,21 +346,21 @@ export const SEGMENTS: readonly SegmentDef[] = [
     name: 'hips',
     origin: [0, 0.97, 0],
     side: 1,
-    box: [-0.24, 0.24, -0.15, 0.12, -0.15, 0.2],
+    box: [-0.27, 0.27, -0.15, 0.12, -0.15, 0.2],
     head: false,
     sample: at(hipsSdf, [0, 0.97, 0]),
     bone: pelvisBone,
-    variantKey: (v) => `${v.belly}`,
+    variantKey: (v) => `${v.belly}${v.fem ? 'f' : ''}`,
   },
   {
     name: 'spine',
     origin: [0, 1.05, 0],
     side: 1,
-    box: [-0.28, 0.28, -0.12, 0.64, -0.17, 0.2],
+    box: [-0.28, 0.28, -0.12, 0.64, -0.17, 0.26],
     head: false,
     sample: at(spineSdf, [0, 1.05, 0]),
     bone: ribs,
-    variantKey: (v) => `${v.vest ? 'v' : ''}${v.belly}${v.vest ? 0 : v.shirt}`,
+    variantKey: (v) => `${v.vest ? 'v' : ''}${v.belly}${v.vest ? 0 : v.shirt}${v.fem ? 'f' : ''}`,
   },
   {
     name: 'neck',

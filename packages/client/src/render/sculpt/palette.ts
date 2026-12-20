@@ -1,5 +1,5 @@
 import { goreStyle, holeStyle, type GoreStyle } from '../goreStyle';
-import type { Build, Hat, Outfit } from '@ci/shared';
+import type { Build, Hat, Outfit, Sex } from '@ci/shared';
 import * as THREE from 'three';
 import { capAlbedo, saturate } from '../style';
 
@@ -70,6 +70,8 @@ export type SculptColors = {
   build?: Build;
   hat?: Hat;
   glasses?: boolean;
+  /** Man or woman (missing: a man). */
+  sex?: Sex;
 };
 
 /** Multiplies each colour channel by `f` (below 1 darkens). */

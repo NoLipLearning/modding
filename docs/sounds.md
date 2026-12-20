@@ -40,6 +40,7 @@ around -3 dB, m4a/mp3, under about 300 KB each and about 8 MB in total.
 | engine | Car engine idling (loop, a few seconds; the game pitches it up with speed) |
 | siren | Police siren wail (loop) |
 | static | Radio static hiss (loop, short) |
+| w_shot, w_grunt, w_yelp, w_taser_scream, w_dying, w_gasp, w_scream | A woman's pain sounds (AI-made with ElevenLabs, Dec 20; see `audio/voiceTone.ts` for which man's sound each stands in for). A woman with no sound of her own for a moment plays the man's recording pitched up |
 | menuMusic | Title screen music (loop). Made by `python3 tools/make-menu-music.py`; it plays only on the menu screens, outside the bodycam mic sound |
 
 ## The big noise session (screams, grunts, crowds, props)

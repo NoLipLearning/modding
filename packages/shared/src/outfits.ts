@@ -8,6 +8,10 @@
 export const BUILDS = ['slim', 'average', 'heavy', 'stocky'] as const;
 export type Build = (typeof BUILDS)[number];
 
+/** Man or woman: sets the body shape, the voice and the grunts (Eric, Dec 20). */
+export const SEXES = ['m', 'f'] as const;
+export type Sex = (typeof SEXES)[number];
+
 /** Outfits: a set of add-on shapes plus a colour scheme. `tee` (plain tee and jeans) is the default. */
 export const OUTFITS = [
   'tee',

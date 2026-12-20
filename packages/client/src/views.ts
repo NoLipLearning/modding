@@ -637,7 +637,10 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       while (motorists.length > civCars.length) dropBody(motorists.pop()!);
       while (motorists.length < civCars.length) {
         const n = motorists.length;
-        const h = createHumanView({ ...WALKER_LOOKS[(n + 2) % WALKER_LOOKS.length]!, ...wearOf(n) }, scene);
+        const h = createHumanView(
+          { ...WALKER_LOOKS[(n + 2) % WALKER_LOOKS.length]!, ...wearOf(n), sex: n % 2 ? 'f' : 'm' },
+          scene,
+        );
         h.gun.visible = h.phone.visible = h.knife.visible = false;
         h.applyPose(POSES.sit);
         motorists.push(h);

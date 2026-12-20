@@ -1,4 +1,4 @@
-import type { Build, Hat, Outfit } from '@ci/shared';
+import type { Build, Hat, Outfit, Sex } from '@ci/shared';
 import type { Look } from './looks';
 
 /**
@@ -14,6 +14,8 @@ export type CastType = {
   name: string;
   /** Clothes that sell the type at a glance (colours: [tops, bottoms]). */
   wear: { outfit: Outfit; hat?: Hat; build?: Build; glasses?: boolean; tops: number[]; bottoms: number[] };
+  /** A type whose name says man or woman; the rest can be either (a horde rolls it, a suspect is a man). */
+  sex?: Sex;
   /** Shouted when squaring up or winding a punch. */
   swing: string[];
   /** Said when a punch lands on them. */
@@ -70,6 +72,7 @@ export const CAST: readonly CastType[] = [
   {
     id: 'gymbro',
     name: 'Gym bro',
+    sex: 'm',
     wear: { outfit: 'tank', build: 'stocky', tops: [0xd8d0b8, 0x30a060], bottoms: [0x5a5a60] },
     swing: ['Never skip arm day!', 'Lightweight, baby!'],
     hurt: ['My gains!', "Not the face, I've got a shoot!"],
@@ -78,6 +81,7 @@ export const CAST: readonly CastType[] = [
   {
     id: 'wedding',
     name: 'Drunk wedding guest',
+    sex: 'm',
     wear: { outfit: 'suit', tops: [0x23262e, 0x2a3450], bottoms: [0x23262e, 0x2a3450] },
     swing: ['I object!', 'This is for the open bar!'],
     hurt: ['I gave a toast for this?!', "You're not invited!"],
@@ -86,6 +90,7 @@ export const CAST: readonly CastType[] = [
   {
     id: 'grandma',
     name: 'Grandmother with a shotgun',
+    sex: 'f',
     wear: { outfit: 'robe', glasses: true, build: 'slim', tops: [0xe8a0b8, 0x8a5a8a], bottoms: [0x5a5a60] },
     swing: ["I raised six kids, I'll raise you!", 'Get off my porch!'],
     hurt: ['My hip!', "I'm calling your mother!"],
@@ -132,6 +137,7 @@ export function dressAs(look: Look, t: CastType, seed: number, who: string): Loo
   else delete out.hat;
   if (w.build) out.build = w.build;
   if (w.glasses) out.glasses = true;
+  if (t.sex) out.sex = t.sex;
   return out;
 }
 
