@@ -322,6 +322,15 @@ function lashes(g: Ctx, face: Face): void {
   }
 }
 
+/** Red lips under whatever mouth the mood draws on top. */
+function lipstick(g: Ctx, face: Face): void {
+  if (face === 'out') return;
+  g.fillStyle = 'rgba(196, 38, 62, 0.9)';
+  g.beginPath();
+  g.ellipse(px(0), py(MOUTH_Y + 0.002), 0.03 * U, 0.012 * U, 0, 0, 7);
+  g.fill();
+}
+
 function faceMaterial(face: Face, skin: number, quirk = 0, opening = 0, fem = false): THREE.MeshToonMaterial {
   const dark = new THREE.Color(skin).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3;
   const q = face === 'calm' ? quirk : 0;
@@ -335,6 +344,7 @@ function faceMaterial(face: Face, skin: number, quirk = 0, opening = 0, fem = fa
   if (canvas && g) {
     canvas.width = W;
     canvas.height = H;
+    if (fem) lipstick(g, face);
     draw(g, face, css(skin), dark, q);
     if (fem) lashes(g, face);
     if (opening) speaking(g, opening, face);

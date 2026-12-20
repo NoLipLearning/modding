@@ -106,9 +106,7 @@ export function addWear(c: SculptColors, at: DetailMounts): Wear {
         Math.PI / 2;
       break;
     case 'jogger':
-      add(box(fx(0.16), 0.12, 0.01), 0xf0f0ec, at.spine, 0, 0.3, front + 0.006); // race number
-      add(box(0.02, 0.06, 0.006), 0x1c1c20, at.spine, -0.02, 0.3, front + 0.012);
-      add(box(0.02, 0.06, 0.006), 0x1c1c20, at.spine, 0.02, 0.3, front + 0.012);
+      // Wristbands only: the race number on the chest read as a white patch on the shirt (Eric, Dec 20).
       for (const h of at.hands) add(cyl(0.045, 0.045, 0.05), 0xf0f0ec, h, 0, 0.05, 0);
       break;
     case 'polo':

@@ -226,7 +226,7 @@ export function variantFor(c: SculptColors): Variant {
   const hair = officer
     ? pick(['buzz', 'buzz', 'short', 'cap', 'cap'] as const, 5)
     : fem
-      ? pick(['long', 'long', 'bun', 'curly', 'long', 'bun', 'curly', 'short'] as const, 2)
+      ? pick(['long', 'long', 'bun', 'long', 'long', 'long', 'bun', 'long'] as const, 2)
       : pick(['short', 'long', 'buzz', 'cap', 'bald', 'bun', 'curly', 'short'] as const, 2);
   const beard = !officer && !fem && (seed >> 3) % 3 === 0 && hair !== 'cap';
   const outfit = c.outfit ?? 'tee';
