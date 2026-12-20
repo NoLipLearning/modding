@@ -67,11 +67,11 @@ describe('friendly fire on medics', () => {
 });
 
 describe('Internal Affairs card', () => {
-  test('a clean call with nobody hurt is never fired or put on leave', () => {
+  test('a quiet call with nobody hurt is never a firing', () => {
     const w = call('traffic-stop', 'route9', 'comply');
     run(w, 5);
     const ia = computeReview(toRecording(w)).ia!;
-    expect(['Promoted', 'Commended', 'Cleared', 'Demoted']).toContain(ia.consequence);
+    expect(['Promoted', 'Commended', 'Cleared', 'Paid leave']).toContain(ia.consequence);
     expect(ia.fates[0]!.fate.length).toBeGreaterThan(5);
   });
 });

@@ -91,7 +91,16 @@ export type ShiftCall = {
   at: Vec3;
   /** Fog of Paperwork: what dispatch said, when it was not quite the truth (`kind` and `address` are real). */
   told?: Told;
-  result?: { grade: Grade; score: number; outcome: string };
+  /**
+   * How it went. `ia`: Internal Affairs' verdict and the department's cover story, shown the moment
+   * the call ends on patrol (Dec 20, Eric: the payoff used to wait for the shift report).
+   */
+  result?: {
+    grade: Grade;
+    score: number;
+    outcome: string;
+    ia?: { consequence: string; memo: string; cover?: string };
+  };
   /** The call's recording, for its incident video. */
   recording?: Recording;
   /**
@@ -884,7 +893,14 @@ function closeCall(shift: Shift): void {
   c.endedAt = shift.t;
   c.recording = recording;
   noteWhatHappened(c);
-  c.result = { grade: review.grade, score: review.score, outcome: review.outcome };
+  c.result = {
+    grade: review.grade,
+    score: review.score,
+    outcome: review.outcome,
+    ...(review.ia
+      ? { ia: { consequence: review.ia.consequence, memo: review.ia.memo, cover: review.ia.cover } }
+      : {}),
+  };
   // The backup officer and his car stay at the scene.
   w.officers.forEach((o, i) => !o.ai && shift.patrol.officers[i] && carry(o, shift.patrol.officers[i]));
   // Anyone who went down is back for the next call (medical leave is short, and fully paid).

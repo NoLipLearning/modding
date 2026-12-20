@@ -88,7 +88,9 @@ export function showReview(
     b.id = 'bestLine';
     grade.append(b);
   }
-  outcome.append(left, grade);
+  // Dec 20 (Eric: the game punished the fun play): the letter grade no longer sits beside the headline.
+  // It lives in the "By the book" details further down; the department's reaction leads instead.
+  outcome.append(left);
 
   const stats = el('div', 'stats');
   const stat = (v: string, k: string) => {
@@ -160,11 +162,13 @@ export function showReview(
     const ia = r.ia;
     const box = el('div', `iaCard ia-${ia.consequence.toLowerCase().replace(/\s+/g, '-')}`);
     box.id = 'iaCard';
-    box.append(
-      el('div', 'eyebrow', 'Internal Affairs · Paid Leave PD'),
-      el('h2', '', ia.consequence),
-      el('p', 'memo', ia.memo),
-    );
+    box.append(el('div', 'eyebrow', 'Internal Affairs · Paid Leave PD'));
+    if (ia.cover) {
+      const cover = el('p', 'cover', ia.cover);
+      cover.id = 'iaCover';
+      box.append(cover);
+    }
+    box.append(el('h2', '', ia.consequence), el('p', 'memo', ia.memo));
     const v = el('ul', 'iaViolations');
     if (!ia.violations.length) v.append(el('li', 'clean', 'No policy violations found.'));
     for (const x of ia.violations) {
@@ -244,8 +248,10 @@ export function showReview(
     ul.append(li);
   }
   findings.append(ul);
+  // Objectives are the call's own goals, not the grade: they stay in view, outside the details.
+  const objectives = el('div');
   if (r.objectives.length) {
-    findings.append(el('h2', '', 'Objectives'));
+    objectives.append(el('h2', '', 'Objectives'));
     const ol = el('ul', 'items objectives');
     for (const o of r.objectives) {
       const li = el('li');
@@ -257,7 +263,7 @@ export function showReview(
       );
       ol.append(li);
     }
-    findings.append(ol);
+    objectives.append(ol);
   }
 
   const actions = el('div', 'actions');
@@ -311,18 +317,27 @@ export function showReview(
     'note',
     'The incident video is rebuilt from what you just did: every position, shot and command was logged.',
   );
+  // The department's own checklist: the grade, the numbers and every finding, folded away.
+  const byBook = el('details', 'byBook');
+  byBook.id = 'byBook';
+  byBook.append(
+    el('summary', '', `By the book: ${r.grade} · ${r.score} / 100 (the department's checklist)`),
+    grade,
+    stats,
+    findings,
+  );
   inner.append(
     newsCard(headlineFor(r)),
     shareRow,
     ...momentEls,
     outcome,
     ...iaEl,
-    stats,
     ...caseEl,
     ...xpEl,
     truth,
     ...people,
-    findings,
+    ...(r.objectives.length ? [objectives] : []),
+    byBook,
     ...career,
     actions,
     note,

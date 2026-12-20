@@ -2820,7 +2820,6 @@ section[data-screen='settings'][data-tab='quick'] .cols > div > :not([data-quick
 .iaCard.ia-paid-leave {
   border-left-color: #6fb3ff;
 }
-.iaCard.ia-demoted,
 .iaCard.ia-fired {
   border-left-color: #ff6a5a;
 }
@@ -2841,6 +2840,112 @@ section[data-screen='settings'][data-tab='quick'] .cols > div > :not([data-quick
 }
 .iaCard .iaFates b {
   margin-right: 4px;
+}
+/* The department's cover story (sim coverStory.ts): the line people should read first. */
+.iaCard .cover {
+  margin: 6px 0 8px;
+  font-size: 1.15em;
+  font-weight: 600;
+}
+/* The letter grade lives in the details now (Dec 20: no scolding up top). */
+details.byBook {
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  padding: 6px 14px;
+}
+details.byBook > summary {
+  cursor: pointer;
+  padding: 6px 0;
+  opacity: 0.85;
+}
+details.byBook .grade {
+  margin: 6px 0 10px;
+  font-size: 56px;
+  text-align: left;
+}
+/* The laugh question sits at the top of the review, where it can't be missed. */
+#betaQs.top {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--amber);
+  background: rgba(240, 165, 58, 0.08);
+}
+#betaQs.top .betaQ .q {
+  font-size: 1.1em;
+  font-weight: 600;
+}
+#betaQs.top .betaQ button {
+  min-width: 64px;
+  min-height: 40px;
+}
+
+/* Code 4 on patrol (ui/code4Toast.ts): the department covers for you the moment a call ends. */
+.code4Toast {
+  position: fixed;
+  left: 50%;
+  top: 14%;
+  transform: translateX(-50%);
+  z-index: 5;
+  width: min(520px, 92vw);
+  padding: 12px 18px;
+  background: rgba(8, 11, 16, 0.93);
+  border: 1px solid var(--line);
+  border-top: 4px solid #6fb3ff;
+  border-radius: 3px;
+  pointer-events: none;
+  transition: opacity 0.8s;
+  animation: code4In 0.35s ease-out both;
+}
+.code4Toast.ia-promoted,
+.code4Toast.ia-commended {
+  border-top-color: #5fd48a;
+}
+.code4Toast.ia-fired {
+  border-top-color: #ff6a5a;
+}
+.code4Toast.out {
+  opacity: 0;
+}
+.code4Toast .eyebrow {
+  margin: 0 0 4px;
+}
+.code4Toast .cover {
+  margin: 4px 0 8px;
+  font-size: 1.15em;
+  font-weight: 600;
+}
+.code4Toast .stamp {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 2px solid currentColor;
+  color: #6fb3ff;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+}
+.code4Toast.ia-fired .stamp {
+  color: #ff6a5a;
+}
+.code4Toast.ia-promoted .stamp,
+.code4Toast.ia-commended .stamp {
+  color: #5fd48a;
+}
+.code4Toast .memo {
+  margin: 8px 0 0;
+  font-style: italic;
+  opacity: 0.85;
+}
+@keyframes code4In {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-12px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .code4Toast {
+    animation: none;
+  }
 }
 
 /* Polish: menu screens fade in, and the big buttons lean toward the mouse. */
