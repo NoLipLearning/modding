@@ -46,6 +46,7 @@
   },
   "civilians": {
     "clerk": {
+      "sex": "m",
       "name": "Auction Winner",
       "odds": {
         "refuse": 0.45,
@@ -68,6 +69,7 @@
       }
     },
     "pizza": {
+      "sex": "f",
       "name": "Night Manager",
       "odds": {
         "calm": 0.6,

@@ -150,6 +150,7 @@
   },
   "civilians": {
     "clerk": {
+      "sex": "f",
       "say": [
         "He came in waving bread at me. Stale bread.",
         "I'd have just given him the pink ones. He didn't ask nicely.",
@@ -158,6 +159,7 @@
       ]
     },
     "pizza": {
+      "sex": "m",
       "name": "Delivery Driver",
       "say": [
         "I've got a pizza for a 'Donut Bandit'? Is that him?",

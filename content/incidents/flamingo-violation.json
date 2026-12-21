@@ -40,6 +40,7 @@
   },
   "civilians": {
     "sister": {
+      "sex": "f",
       "name": "HOA President",
       "odds": {
         "refuse": 0.5,

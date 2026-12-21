@@ -250,6 +250,7 @@
     },
     {
       "id": "neighbor",
+      "sex": "f",
       "name": "Neighbor",
       "start": "neighborStart",
       "exit": "hallExit",

@@ -120,6 +120,7 @@
   "civilians": {
     "grandson": null,
     "roommate": {
+      "sex": "m",
       "name": "Roommate",
       "start": "victimStart",
       "exit": "hallExit",

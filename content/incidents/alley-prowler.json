@@ -163,6 +163,7 @@
   },
   "civilians": {
     "clerk": {
+      "sex": "m",
       "name": "Car Owner",
       "odds": {
         "refuse": 0.4,
@@ -185,6 +186,7 @@
       }
     },
     "pizza": {
+      "sex": "m",
       "name": "Raccoon Guy",
       "odds": {
         "calm": 0.6,

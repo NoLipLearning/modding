@@ -120,6 +120,7 @@
     "kara": null,
     "mom": null,
     "neighbor": {
+      "sex": "m",
       "name": "Desk sergeant",
       "start": "clerkStart",
       "exit": "deskBack",

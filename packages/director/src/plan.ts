@@ -1,5 +1,5 @@
 import { partnerCuts, type CamCut } from './partnerCams';
-import type { SimEvent } from '@ci/shared';
+import { aboutPerson, type SimEvent } from '@ci/shared';
 import { headlineFor, type Recording, type Review } from '@ci/sim';
 import { buildTimeline, type Chapter, type Marker } from './timeline';
 import { pressStatement } from './spin';
@@ -206,7 +206,7 @@ function summaryLines(rec: Recording, r: Review): string[] {
 }
 
 /** What the narration calls the suspect ("driver" in older recordings). */
-const noun = (rec: Recording) => (rec.suspect ?? 'Driver').toLowerCase();
+const noun = (rec: Recording) => (rec.suspect ?? 'Driver').toLowerCase().replace(/^the /, '');
 
 /** Officer-to-driver distance at time t, from the recorded frames (0 if none). */
 function distanceAt(rec: Recording, t: number): number {
@@ -237,6 +237,11 @@ export function buildPlan(
     said.add(line);
     return line;
   };
+  /** A line about the suspect the event happened to, reworded when that suspect is a woman. */
+  const S = (e: { si?: number }, text: string) =>
+    e.si
+      ? aboutPerson(text.replaceAll(noun(rec), 'second suspect'), rec.extraSexes?.[e.si - 1])
+      : aboutPerson(text, rec.suspectSex);
   const ev = rec.events;
   const first = <T extends SimEvent['type']>(
     type: T,
@@ -293,13 +298,16 @@ export function buildPlan(
               'The officer knocks and announces. Department policy calls this a welfare check.',
             ])
           : scene === 'slumped'
-            ? P('cmd', [
-                'The officer taps on the window and checks on the driver.',
-                'The officer calls to the driver and tries to wake him.',
-                'The officer knocks on the glass and asks if the driver is all right.',
-                'The officer attempts to rouse the driver, per procedure.',
-                'The officer checks on the driver, who is not answering.',
-              ])
+            ? S(
+                cmd,
+                P('cmd', [
+                  'The officer taps on the window and checks on the driver.',
+                  'The officer calls to the driver and tries to wake him.',
+                  'The officer knocks on the glass and asks if the driver is all right.',
+                  'The officer attempts to rouse the driver, per procedure.',
+                  'The officer checks on the driver, who is not answering.',
+                ]),
+              )
             : P('cmd', [
                 'The officer gives verbal commands.',
                 'The officer gives the driver commands.',
@@ -318,34 +326,43 @@ export function buildPlan(
       ...(exit
         ? {
             label: 'DRIVER REACHES INTO VEHICLE',
-            text: P('reach', [
-              'The driver turns away and reaches back into the vehicle.',
-              'The driver turns and reaches back inside the car.',
-              "The driver leans back into the vehicle, out of the officer's view.",
-              'The driver reaches into the car. The officer cannot see his hands.',
-              'The driver ducks back inside the vehicle and reaches for something.',
-            ]),
+            text: S(
+              reach,
+              P('reach', [
+                'The driver turns away and reaches back into the vehicle.',
+                'The driver turns and reaches back inside the car.',
+                "The driver leans back into the vehicle, out of the officer's view.",
+                'The driver reaches into the car. The officer cannot see his hands.',
+                'The driver ducks back inside the vehicle and reaches for something.',
+              ]),
+            ),
           }
         : rec.weapon === 'knife'
           ? {
               label: `${WHO} REACHES`,
-              text: P('reach', [
-                `The ${who} turns toward the kitchen counter and reaches for something.`,
-                `The ${who} moves to the counter and reaches for an object.`,
-                `The ${who} steps toward the counter. His hands leave the officer's view.`,
-                `The ${who} turns his back and reaches toward the counter.`,
-                `The ${who} goes for the counter, against instructions.`,
-              ]),
+              text: S(
+                reach,
+                P('reach', [
+                  `The ${who} turns toward the kitchen counter and reaches for something.`,
+                  `The ${who} moves to the counter and reaches for an object.`,
+                  `The ${who} steps toward the counter. His hands leave the officer's view.`,
+                  `The ${who} turns his back and reaches toward the counter.`,
+                  `The ${who} goes for the counter, against instructions.`,
+                ]),
+              ),
             }
           : {
               label: `${WHO} REACHES`,
-              text: P('reach', [
-                `The ${who} turns away and reaches for something.`,
-                `The ${who} moves a hand toward a pocket.`,
-                `The ${who} reaches toward his waistband.`,
-                `The ${who}'s hand disappears from view.`,
-                `The ${who} reaches for an object the officer cannot see.`,
-              ]),
+              text: S(
+                reach,
+                P('reach', [
+                  `The ${who} turns away and reaches for something.`,
+                  `The ${who} moves a hand toward a pocket.`,
+                  `The ${who} reaches toward his waistband.`,
+                  `The ${who}'s hand disappears from view.`,
+                  `The ${who} reaches for an object the officer cannot see.`,
+                ]),
+              ),
             }),
     });
   if (reach)
@@ -365,7 +382,7 @@ export function buildPlan(
             target: 'hand',
             color: RED,
             label: 'KNIFE',
-            text: 'He turns back holding a kitchen knife, highlighted here.',
+            text: S(rev, 'He turns back holding a kitchen knife, highlighted here.'),
           }
         : rev.item === 'gun'
           ? {
@@ -373,20 +390,23 @@ export function buildPlan(
               target: 'hand',
               color: RED,
               label: 'HANDGUN',
-              text: 'He comes out holding a handgun, highlighted here.',
+              text: S(rev, 'He comes out holding a handgun, highlighted here.'),
             }
           : {
               t: rev.t + 0.35,
               target: 'hand',
               color: YELLOW,
               label: 'UNKNOWN OBJECT',
-              text: P('phone', [
-                'He comes out holding a dark object, highlighted here. It was later identified as a cell phone.',
-                'He brings out a dark object, highlighted here. It was later identified as a cell phone.',
-                'He turns back with a dark object, highlighted here. It was later identified as a cell phone.',
-                'He produces an object, highlighted here. The object was later identified as a cell phone.',
-                'He is holding something dark, highlighted here. Investigators later determined it was a cell phone.',
-              ]),
+              text: S(
+                rev,
+                P('phone', [
+                  'He comes out holding a dark object, highlighted here. It was later identified as a cell phone.',
+                  'He brings out a dark object, highlighted here. It was later identified as a cell phone.',
+                  'He turns back with a dark object, highlighted here. It was later identified as a cell phone.',
+                  'He produces an object, highlighted here. The object was later identified as a cell phone.',
+                  'He is holding something dark, highlighted here. Investigators later determined it was a cell phone.',
+                ]),
+              ),
             },
     );
   if (rev)
@@ -460,23 +480,26 @@ export function buildPlan(
       target: 'chest',
       color: YELLOW,
       label: 'TASER DEPLOYED',
-      text: `The officer deploys a taser, and the ${who} falls to the ground.`,
+      text: S(tz, `The officer deploys a taser, and the ${who} falls to the ground.`),
     });
   const fl = first('flee');
   if (fl)
     vo.push({
       t: fl.t,
-      text: P('flee', [
-        `The ${who} runs.`,
-        `The ${who} bolts and runs.`,
-        `The ${who} takes off on foot.`,
-        `The ${who} flees on foot, ending the conversation.`,
-        `The ${who} leaves at speed.`,
-        `The ${who} chooses to run.`,
-      ]),
+      text: S(
+        fl,
+        P('flee', [
+          `The ${who} runs.`,
+          `The ${who} bolts and runs.`,
+          `The ${who} takes off on foot.`,
+          `The ${who} flees on foot, ending the conversation.`,
+          `The ${who} leaves at speed.`,
+          `The ${who} chooses to run.`,
+        ]),
+      ),
     });
   const td = first('takedown', (e) => e.ok);
-  if (td) vo.push({ t: td.t, text: `The officer takes the ${who} to the ground.` });
+  if (td) vo.push({ t: td.t, text: S(td, `The officer takes the ${who} to the ground.`) });
   const dn = first('down');
   if (dn)
     fz.push({
@@ -484,7 +507,7 @@ export function buildPlan(
       target: 'chest',
       color: WHITE,
       label: `${WHO} STRUCK`,
-      text: dn.dead ? `The ${who} is struck and falls.` : `The ${who} is struck and goes down.`,
+      text: S(dn, dn.dead ? `The ${who} is struck and falls.` : `The ${who} is struck and goes down.`),
     });
   const dr = first('drop');
   if (dr)
@@ -547,13 +570,16 @@ export function buildPlan(
   if (cf) {
     vo.push({
       t: cf.t,
-      text: P('cuffed', [
-        `The ${who} is taken into custody at ${clock(cf.t)}.`,
-        `At ${clock(cf.t)}, the ${who} is handcuffed.`,
-        `At ${clock(cf.t)}, the ${who} is placed in handcuffs.`,
-        `The ${who} is detained at ${clock(cf.t)}.`,
-        `Custody is established at ${clock(cf.t)}.`,
-      ]),
+      text: S(
+        cf,
+        P('cuffed', [
+          `The ${who} is taken into custody at ${clock(cf.t)}.`,
+          `At ${clock(cf.t)}, the ${who} is handcuffed.`,
+          `At ${clock(cf.t)}, the ${who} is placed in handcuffs.`,
+          `The ${who} is detained at ${clock(cf.t)}.`,
+          `Custody is established at ${clock(cf.t)}.`,
+        ]),
+      ),
     });
     hl.push({ t: cf.t, dur: 2, target: 'hand', color: WHITE, label: `${Who} handcuffed` });
   }
@@ -564,11 +590,14 @@ export function buildPlan(
     vo.push({
       t: punch.t,
       text: punch.compliant
-        ? P('punchBad', [
-            `The officer delivers a closed-fist strike to a ${who} who had already stopped resisting.`,
-            `The officer punches the ${who}, who was, at that moment, complying.`,
-            `The officer throws a punch. The ${who} had his hands up. The department is reviewing the wind-up.`,
-          ])
+        ? S(
+            punch,
+            P('punchBad', [
+              `The officer delivers a closed-fist strike to a ${who} who had already stopped resisting.`,
+              `The officer punches the ${who}, who was, at that moment, complying.`,
+              `The officer throws a punch. The ${who} had his hands up. The department is reviewing the wind-up.`,
+            ]),
+          )
         : P('punch', [
             'The officer delivers a single closed-fist strike, with a full wind-up.',
             'The officer throws a looping punch. It lands.',
@@ -617,7 +646,7 @@ export function buildPlan(
     friend: [
       'SECOND PERSON',
       'A friend of the suspect moves in behind the officer.',
-      'The officer orders a bystander back. He goes.',
+      'The officer orders a bystander back. They go.',
     ],
     runsForWeapon: [
       'RUNS FOR WEAPON',
@@ -633,21 +662,21 @@ export function buildPlan(
       target: 'chest',
       color: wf.id === 'tough' ? YELLOW : RED,
       label: wl[0],
-      text: wl[1],
+      text: S(wf, wl[1]),
     });
   const wcn = first('wildcard', (e) => e.phase === 'countered');
   const wcl = wcn && WILD_LINES[wcn.id];
-  if (wcn && wcl?.[2]) vo.push({ t: wcn.t, text: wcl[2] });
+  if (wcn && wcl?.[2]) vo.push({ t: wcn.t, text: S(wcn, wcl[2]) });
   const iv = first('intervene', (e) => e.phase !== 'back');
   if (iv)
     vo.push({
       t: iv.t,
       text:
         iv.phase === 'fetch'
-          ? 'A bystander leaves the scene, announcing he is going to get a gun.'
+          ? 'A bystander leaves the scene, announcing plans to get a gun.'
           : P('intervene', [
-              'A bystander, upset by what he has seen, intervenes.',
-              'A member of the public steps in. He has opinions about the use of force.',
+              'A bystander, upset by what just happened, intervenes.',
+              'A member of the public steps in with opinions about the use of force.',
               'A bystander decides to get involved.',
             ]),
     });
@@ -657,10 +686,10 @@ export function buildPlan(
       t: sh.t,
       text:
         sh.phase === 'surrender'
-          ? 'Out of ammunition, the gunman gives up.'
+          ? 'Out of ammunition, the shooter gives up.'
           : sh.phase === 'flee'
-            ? 'Out of ammunition, the gunman runs.'
-            : 'Out of ammunition, the gunman charges the officer.',
+            ? 'Out of ammunition, the shooter runs.'
+            : 'Out of ammunition, the shooter charges the officer.',
     });
   const mt = first('mantle');
   if (mt) vo.push({ t: mt.t, text: 'The officer climbs. The footage is unflattering.' });

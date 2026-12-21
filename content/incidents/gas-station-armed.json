@@ -188,6 +188,7 @@
   "civilians": [
     {
       "id": "clerk",
+      "sex": "f",
       "name": "Clerk",
       "start": "clerkStart",
       "exit": "storeExit",
@@ -209,6 +210,7 @@
     },
     {
       "id": "pizza",
+      "sex": "f",
       "name": "Pizza Driver",
       "start": "storeExit",
       "exit": "storeExit",
@@ -449,7 +451,7 @@
             "the clerk says it looked real but he laughed it off"
           ],
           "why": [
-            "I was showing it to him. A joke. A really dumb joke"
+            "I was showing it to her. A joke. A really dumb joke"
           ],
           "whySeen": [
             "the clerk says he laughed and called it a joke"

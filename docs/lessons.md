@@ -63,3 +63,9 @@ costs you time, in the form "do this, because that happened".
   taser (one probe can miss, wires can be torn out) and a non-lethal shot all make him struggle first (`driver/fight.ts`). A test that
   needs him on the ground NOW (tased, shot down, sprayed to his knees) must allow for that: use `taseHim` from `test/helpers.ts`, run
   until `down`/`kneeling`, or clear `w.driver.fight`. A check on the "drops at once" kind is a bug in the check, not the sim.
+- One person, one sex (Dec 21): everyone has their own recorded voice, so a new bystander or walk-on needs a `sex` in the content. A rolled one
+  gave 21 of 155 people a voice that did not fit their body, because the voice sheet read the raw files and guessed "either".
+- VoxCPM2 voice directions (Dec 21): keep them to one short sentence (sex, age, texture, manner). A pasted bio, a random age or a
+  complaint such as "too robot" goes in as words to act out, and 36 of the first 150 voices came back robotic. Translate notes.
+- A situation inherits its base call's text (Dec 21): a woman built on a man's call kept "Sir" and "detain him". Shared lines about a
+  suspect go through `aboutPerson`; `pronouns.test.ts` reads the assembled calls.

@@ -16,7 +16,12 @@ describe('comic cast', () => {
       if (!seen.has(t.id)) seen.set(t.id, new Set());
       seen.get(t.id)!.add(look.skin);
     }
-    expect(seen.size).toBe(CAST.length);
+    // Every type but the grandmother: rolled suspects are men with men's voices (she is in the horde).
+    expect([...seen.keys()].sort()).toEqual(
+      CAST.filter((t) => t.sex !== 'f')
+        .map((t) => t.id)
+        .sort(),
+    );
     // Every type turns up with light and deep skin alike.
     for (const skins of seen.values()) expect(skins.size).toBeGreaterThanOrEqual(10);
   });

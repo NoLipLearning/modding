@@ -47,7 +47,13 @@ function lookFor(s: Spec): HumanColors | null {
   if (DEPT[s.id]) return DEPT[s.id]!;
   if (!s.look) return null;
   const { incident, who, seed } = s.look;
-  if (who.startsWith('walkon:')) return rollLook(seed, 'civ:' + who.slice(7)) as HumanColors;
+  if (who.startsWith('walkon:')) {
+    const id = who.slice(7);
+    const w = CATALOG.incidents
+      .flatMap((i) => i.civilians ?? [])
+      .find((c) => c.id === id && c.chance !== undefined);
+    return { ...rollLook(seed, 'civ:' + id), ...(w?.sex && { sex: w.sex }) } as HumanColors;
+  }
   const inc = CATALOG.incidents.find((i) => i.id === incident);
   if (!inc) return rollLook(seed, 'driver') as HumanColors;
   const looks = callLooks(inc, seed);

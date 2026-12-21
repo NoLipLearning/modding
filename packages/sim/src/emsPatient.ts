@@ -1,4 +1,4 @@
-import type { Vec3 } from '@ci/shared';
+import type { Sex, Vec3 } from '@ci/shared';
 import { pointAt } from './points';
 import { ahead, GURNEY_REACH, standable, towards } from './emsCrew';
 import type { EmsCall } from './ems';
@@ -36,6 +36,13 @@ export function pickPatient(world: World): string {
 
 export const civOf = (world: World, id: string | null): Civilian | undefined =>
   id && id !== 'driver' ? world.civilians.find((c) => c.id === id) : undefined;
+
+/** Man or woman, so the crew says "he" or "she" about the right person. */
+export function sexOf(world: World, id: string): Sex | undefined {
+  if (id === 'driver') return world.incident.roles.driver.look?.sex;
+  const c = world.incident.civilians?.find((x) => x.id === id);
+  return c?.sex ?? c?.look?.sex;
+}
 
 export function patientPos(world: World, id: string | null): Vec3 {
   return civOf(world, id)?.pos ?? world.driver.pos;

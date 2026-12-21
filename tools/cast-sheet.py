@@ -167,7 +167,7 @@ for iid, d in incidents.items():
     names = ((d.get('story') or {}).get('vars') or {}).get('first')
     agit = (d.get('lines') or {}).get('agit') or []
     c = char('s-' + iid, group='suspect', name=label, voice='driver', call=title(d),
-             bio=caller(d) or '', quote=agit[0] if agit else '', where=title(d), slot=iid + '/driver', sex='m',
+             bio=caller(d) or '', quote=agit[0] if agit else '', where=title(d), slot=iid + '/driver', sex=(role.get('look') or {}).get('sex') or 'm',
              look={'incident': iid, 'who': 'driver', 'seed': 7},
              extras=len(role.get('extras') or (d.get('roles') or {}).get('extras') or []),
              names=names[:8] if names and not role.get('label', '').split(' ')[0] in (names or []) else None,

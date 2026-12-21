@@ -156,6 +156,7 @@
   },
   "civilians": {
     "clerk": {
+      "sex": "m",
       "say": [
         "That's him again. Every night this week.",
         "He's very polite. He apologizes to each car.",

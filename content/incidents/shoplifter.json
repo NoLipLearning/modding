@@ -255,6 +255,7 @@
   "civilians": [
     {
       "id": "clerk",
+      "sex": "f",
       "name": "Clerk",
       "start": "clerkStart",
       "exit": "storeExit",
@@ -281,6 +282,7 @@
     },
     {
       "id": "shopper",
+      "sex": "f",
       "name": "Shopper",
       "start": "shopperStart",
       "exit": "storeExit",
@@ -308,6 +310,7 @@
     },
     {
       "id": "streamer",
+      "sex": "f",
       "name": "Streamer",
       "start": "storeExit",
       "exit": "storeExit",

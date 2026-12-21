@@ -37,7 +37,7 @@ const STATE_REASON: Record<string, string> = {
   reaching: 'driver reaching into the car, no weapon visible',
   holding: 'driver holding a cell phone',
   hands_up: 'driver with hands raised',
-  kneeling: 'driver on his knees',
+  kneeling: 'driver kneeling',
   prone: 'driver lying on the ground',
   cuffed: 'driver in handcuffs',
   tased: 'driver on the ground',

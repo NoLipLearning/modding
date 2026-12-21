@@ -17,3 +17,4 @@ export * from './contentDepth';
 export * from './outfits';
 export * from './community';
 export * from './voiceCast';
+export * from './pronouns';

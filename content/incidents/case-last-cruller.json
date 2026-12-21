@@ -156,6 +156,7 @@
   },
   "civilians": {
     "clerk": {
+      "sex": "f",
       "say": [
         "He showed me a badge from 1988. It's laminated twice.",
         "He says he's 'holding the crullers in trust'.",
@@ -164,6 +165,7 @@
       ]
     },
     "pizza": {
+      "sex": "m",
       "name": "Night baker",
       "say": [
         "I made those crullers. He called them 'adequate'.",

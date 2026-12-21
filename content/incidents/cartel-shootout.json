@@ -165,6 +165,7 @@
     "clerk": null,
     "pizza": null,
     "hoa": {
+      "sex": "f",
       "name": "HOA President",
       "start": "neighborStart",
       "exit": "neighborExit",
@@ -185,6 +186,7 @@
       ]
     },
     "lawyer": {
+      "sex": "m",
       "name": "Their Lawyer",
       "start": "lawyerStart",
       "exit": "lawyerStart",

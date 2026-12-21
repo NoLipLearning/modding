@@ -42,6 +42,10 @@ export default defineConfig({
       'packages/client/test/npcSpeech.test.ts',
       'packages/client/test/arcadeDialogue.test.ts',
       'packages/client/test/localTranscript.test.ts',
+      // Every person's body, picture and voice are the same sex.
+      'packages/sim/test/sexes.test.ts',
+      'packages/sim/test/pronouns.test.ts',
+      'packages/client/test/voiceTone.test.ts',
       // Co-op stays in sync.
       'packages/sim/test/netcode.test.ts',
       'packages/sim/test/shiftNet.test.ts',

@@ -95,6 +95,7 @@
   ],
   "civilians": {
     "clerk": {
+      "sex": "m",
       "name": "Station Manager",
       "say": [
         "Nine years. He's been in every week for nine years. Same pump.",

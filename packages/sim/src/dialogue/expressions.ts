@@ -121,6 +121,7 @@ const performances = new Map<string, Expression>(
     'You calling me a liar? Huh?': 'disbelief',
     "Here. Sorry, it's sweaty. Singing is cardio.": 'sheepish',
     'I was showing it to him. A joke. A really dumb joke.': 'sheepish',
+    'I was showing it to her. A joke. A really dumb joke.': 'sheepish',
     "I'm a very honest person, officer. Like, famously.": 'smug',
     "Enjoy yourself? Find anything? Didn't think so.": 'smug',
     'Say hi to my followers. All forty.': 'smug',

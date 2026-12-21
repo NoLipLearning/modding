@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { callLooks, rollLook } from '../src/looks';
 import { ALL_INCIDENTS } from './content';
@@ -18,13 +19,36 @@ describe('men and women', () => {
       for (let s = 1; s < 30; s++) {
         const l = callLooks(inc, s);
         expect(['m', 'f']).toContain(l.driver.sex);
-        for (const e of l.extras) expect(e.sex).toBe('m');
+        expect(l.driver.sex).toBe(inc.roles.driver.look?.sex ?? 'm');
+        l.extras.forEach((e, i) => expect(e.sex).toBe(inc.roles.extras![i]!.look?.sex ?? 'm'));
         (inc.civilians ?? []).forEach((c, i) => {
-          if (c.sex) expect(l.civilians[i]!.sex).toBe(c.sex);
+          // Everyone has their own recorded voice, so nobody's body may change sex from one run to the next.
+          expect(c.sex ?? c.look?.sex, `${inc.id}/${c.id}`).toBeDefined();
+          expect(l.civilians[i]!.sex).toBe(c.sex ?? c.look?.sex);
         });
       }
     const mom = incs.find((i) => i.id === 'domestic-3b')!;
     const at = mom.civilians!.findIndex((c) => c.id === 'mom');
     expect(callLooks(mom, 7).civilians[at]!.sex).toBe('f');
+  });
+  it('lists every person on the voice sheet as the sex the game draws them', () => {
+    const sheet = JSON.parse(readFileSync('packages/client/public/cast/cast.json', 'utf8')) as {
+      characters: { id: string; group: string; sex: string; slot?: string }[];
+    };
+    const drawn = new Map<string, string | undefined>();
+    for (const inc of loadIncidents()) {
+      const l = callLooks(inc, 7);
+      drawn.set(inc.id + '/driver', l.driver.sex);
+      (inc.civilians ?? []).forEach((c, i) => {
+        drawn.set(inc.id + '/' + c.id, l.civilians[i]!.sex);
+        if (c.chance !== undefined) drawn.set('walkon/' + c.id, l.civilians[i]!.sex);
+      });
+    }
+    const people = sheet.characters.filter((c) => c.group !== 'shared' && c.group !== 'dept');
+    expect(people.length).toBeGreaterThan(140);
+    for (const c of people) {
+      expect(['m', 'f'], c.id).toContain(c.sex);
+      if (drawn.has(c.slot!)) expect(c.sex, c.id).toBe(drawn.get(c.slot!));
+    }
   });
 });

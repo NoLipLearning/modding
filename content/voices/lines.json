@@ -151,8 +151,8 @@
  },
  {
   "voice": "civilian",
-  "key": "bro-is-it-leg-day-for-2b9e08",
-  "text": "Bro, is it leg day for the suspect? Because he ran."
+  "key": "bro-is-it-leg-day-for-55596b",
+  "text": "Bro, is it leg day for the suspect? Because that was a sprint."
  },
  {
   "voice": "civilian",
@@ -231,8 +231,8 @@
  },
  {
   "voice": "civilian",
-  "key": "chat-says-you-should-tase-the-98ccaa",
-  "text": "Chat says you should tase the guy. Chat is not a lawyer."
+  "key": "chat-says-you-should-tase-somebody-b868da",
+  "text": "Chat says you should tase somebody. Chat is not a lawyer."
  },
  {
   "voice": "civilian",
@@ -471,8 +471,8 @@
  },
  {
   "voice": "civilian",
-  "key": "gran-you-didnt-call-i-told-75372a",
-  "text": "Gran, you didn't call? I told you to call. Did you eat?"
+  "key": "grandpa-you-didnt-call-i-told-803337",
+  "text": "Grandpa, you didn't call? I told you to call. Did you eat?"
  },
  {
   "voice": "civilian",
@@ -606,6 +606,11 @@
  },
  {
   "voice": "civilian",
+  "key": "he-falls-every-tuesday-its-basically-aac7ea",
+  "text": "He falls every Tuesday. It's basically his cardio."
+ },
+ {
+  "voice": "civilian",
   "key": "he-gave-me-power-of-attorney-a17bdc",
   "text": "He gave me power of attorney. Verbally. Loudly."
  },
@@ -673,6 +678,11 @@
   "voice": "civilian",
   "key": "he-knew-where-the-back-door-ac5a18",
   "text": "He knew where the back door was before I did."
+ },
+ {
+  "voice": "civilian",
+  "key": "he-loaded-it-right-off-the-32326a",
+  "text": "He loaded it right off the shelf. He was here last week too, with that lady by the door."
  },
  {
   "voice": "civilian",
@@ -1058,11 +1068,6 @@
   "voice": "civilian",
   "key": "hes-in-the-substation-if-the-1d7aca",
   "text": "He's in the substation. If the lights go out, that's why."
- },
- {
-  "voice": "civilian",
-  "key": "hes-in-there-fa52eb",
-  "text": "He's in there."
  },
  {
   "voice": "civilian",
@@ -2246,8 +2251,8 @@
  },
  {
   "voice": "civilian",
-  "key": "need-a-hand-i-can-hold-b659e6",
-  "text": "Need a hand? I can hold him. I need the grip work anyway."
+  "key": "need-a-hand-i-can-hold-e72600",
+  "text": "Need a hand? I can hold on to people. I need the grip work anyway."
  },
  {
   "voice": "civilian",
@@ -2416,8 +2421,8 @@
  },
  {
   "voice": "civilian",
-  "key": "please-dont-take-her-phone-its-9d31a9",
-  "text": "Please don't take her phone. It's got her whole life on it. And all those games."
+  "key": "please-dont-take-his-phone-its-5c5231",
+  "text": "Please don't take his phone. It's got his whole life on it. And all those games."
  },
  {
   "voice": "civilian",
@@ -2436,8 +2441,8 @@
  },
  {
   "voice": "civilian",
-  "key": "please-just-help-her-7a46c2",
-  "text": "Please, just help her."
+  "key": "please-just-help-them-935875",
+  "text": "Please, just help them."
  },
  {
   "voice": "civilian",
@@ -2496,11 +2501,6 @@
  },
  {
   "voice": "civilian",
-  "key": "she-falls-every-tuesday-its-basically-b317bd",
-  "text": "She falls every Tuesday. It's basically her cardio."
- },
- {
-  "voice": "civilian",
   "key": "she-said-it-twice-you-know-05dd94",
   "text": "She said it twice, you know."
  },
@@ -2538,6 +2538,11 @@
   "voice": "civilian",
   "key": "smash-that-like-button-not-near-147ba6",
   "text": "Smash that like button. Not near the officer."
+ },
+ {
+  "voice": "civilian",
+  "key": "so-what-happened-you-can-tell-368914",
+  "text": "So what happened? You can tell me. I'm basically a detective."
  },
  {
   "voice": "civilian",
@@ -2596,6 +2601,11 @@
  },
  {
   "voice": "civilian",
+  "key": "thats-him-he-filled-the-whole-809de3",
+  "text": "That's him. He filled the whole bag. Same guy who took the beer last week, came in with the lady at the door."
+ },
+ {
+  "voice": "civilian",
   "key": "thats-him-he-filled-the-whole-ea514f",
   "text": "That's him. He filled the whole bag. Same guy who took the beer last week, came in with the guy at the door."
  },
@@ -2613,6 +2623,11 @@
   "voice": "civilian",
   "key": "thats-kevin-lund-the-mayors-brother-d0b602",
   "text": "That's Kevin Lund. The Mayor's brother-in-law. He wrote demands on a bread bag. Please make this go away."
+ },
+ {
+  "voice": "civilian",
+  "key": "thats-my-friend-back-off-8f4403",
+  "text": "That's my friend! Back off!"
  },
  {
   "voice": "civilian",
@@ -2778,6 +2793,11 @@
   "voice": "civilian",
   "key": "theyre-good-men-theyre-both-just-b3242e",
   "text": "They're good men. They're both just very hungry."
+ },
+ {
+  "voice": "civilian",
+  "key": "theyre-in-there-957ee5",
+  "text": "They're in there."
  },
  {
   "voice": "civilian",
@@ -2973,11 +2993,6 @@
   "voice": "civilian",
   "key": "what-are-you-doing-a87067",
   "text": "What are you doing?!"
- },
- {
-  "voice": "civilian",
-  "key": "what-did-he-do-you-can-6b8e07",
-  "text": "What did he do? You can tell me. I'm basically a detective."
  },
  {
   "voice": "civilian",
@@ -3596,8 +3611,8 @@
  },
  {
   "voice": "dispatch",
-  "key": "logged-as-a-wellness-check-he-30ec81",
-  "text": "Logged as a wellness check. He is well. He is very well rested."
+  "key": "logged-as-a-wellness-check-all-f02a69",
+  "text": "Logged as a wellness check. All is well. Very well rested."
  },
  {
   "voice": "dispatch",
@@ -10276,6 +10291,11 @@
  },
  {
   "voice": "driver",
+  "key": "fine-i-was-showing-it-to-827e7e",
+  "text": "Fine. I was showing it to her. A joke. A really dumb joke. Happy?"
+ },
+ {
+  "voice": "driver",
   "key": "fine-i-was-showing-it-to-e0b549",
   "text": "Fine. I was showing it to him. A joke. A really dumb joke. Happy?"
  },
@@ -12551,8 +12571,8 @@
  },
  {
   "voice": "driver",
-  "key": "gaaaah-im-a-good-boy-im-fcb83d",
-  "text": "GAAAAH! I'M A GOOD BOY! I'M A GOOD BOY!"
+  "key": "gaaaah-im-being-good-im-being-768eef",
+  "text": "GAAAAH! I'M BEING GOOD! I'M BEING GOOD!"
  },
  {
   "voice": "driver",
@@ -12931,8 +12951,8 @@
  },
  {
   "voice": "driver",
-  "key": "go-on-then-pull-a-gun-47e049",
-  "text": "Go on then. Pull a gun on a guy for standing here."
+  "key": "go-on-then-pull-a-gun-3ba381",
+  "text": "Go on then. Pull a gun on somebody for standing here."
  },
  {
   "voice": "driver",
@@ -15518,6 +15538,26 @@
   "voice": "driver",
   "key": "i-was-parked-here-legally-in-64080e",
   "text": "I was parked here legally. In spirit."
+ },
+ {
+  "voice": "driver",
+  "key": "i-was-showing-it-to-her-13d98c",
+  "text": "I was showing it to her. A joke. A really dumb joke. Menthols."
+ },
+ {
+  "voice": "driver",
+  "key": "i-was-showing-it-to-her-3a6d1b",
+  "text": "I was showing it to her. A joke. A really dumb joke. Rent. It's always rent."
+ },
+ {
+  "voice": "driver",
+  "key": "i-was-showing-it-to-her-ae67cf",
+  "text": "I was showing it to her. A joke. A really dumb joke."
+ },
+ {
+  "voice": "driver",
+  "key": "i-was-showing-it-to-her-c5a812",
+  "text": "I was showing it to her. A joke. A really dumb joke. A misunderstanding with the slushie."
  },
  {
   "voice": "driver",
@@ -22716,18 +22756,13 @@
  },
  {
   "voice": "driver",
-  "key": "my-mom-is-just-here-for-58a71b",
-  "text": "My mom is just here for the snacks!"
+  "key": "my-mom-she-watches-the-door-62765e",
+  "text": "My mom. She watches the door for you guys. Just a lady. She likes doors."
  },
  {
   "voice": "driver",
   "key": "my-mom-she-watches-the-door-794344",
   "text": "My mom. She watches the door for you guys."
- },
- {
-  "voice": "driver",
-  "key": "my-mom-she-watches-the-door-e321ac",
-  "text": "My mom. She watches the door for you guys. Just a guy. He likes doors."
  },
  {
   "voice": "driver",
@@ -23288,6 +23323,16 @@
   "voice": "driver",
   "key": "never-better-bit-stiff-b895b6",
   "text": "Never better. Bit stiff."
+ },
+ {
+  "voice": "driver",
+  "key": "never-seen-her-before-b3a9e6",
+  "text": "Never seen her before."
+ },
+ {
+  "voice": "driver",
+  "key": "never-seen-her-before-just-a-5336e3",
+  "text": "Never seen her before. Just a lady. She likes doors."
  },
  {
   "voice": "driver",
@@ -27428,6 +27473,11 @@
   "voice": "driver",
   "key": "shes-lying-to-you-a7c6ef",
   "text": "She's lying to you!"
+ },
+ {
+  "voice": "driver",
+  "key": "shes-my-mom-she-was-supposed-c29c1d",
+  "text": "She's my mom. She was supposed to watch the door. Great job, Mom."
  },
  {
   "voice": "driver",
@@ -31911,6 +31961,11 @@
  },
  {
   "voice": "driver",
+  "key": "were-just-here-for-the-snacks-542265",
+  "text": "We're just here for the snacks!"
+ },
+ {
+  "voice": "driver",
   "key": "were-on-leave-this-is-what-f9c20a",
   "text": "We're on leave! This is what leave looks like!"
  },
@@ -32248,6 +32303,11 @@
   "voice": "driver",
   "key": "who-oh-my-mom-she-watches-92257c",
   "text": "Who? Oh. my mom. She watches the door for you guys."
+ },
+ {
+  "voice": "driver",
+  "key": "who-oh-never-seen-her-before-ae7ea5",
+  "text": "Who? Oh. never seen her before."
  },
  {
   "voice": "driver",
@@ -34281,8 +34341,8 @@
  },
  {
   "voice": "driver",
-  "key": "you-need-a-warrant-to-open-c1a486",
-  "text": "You need a warrant to open a man's bag. This is a very legal bag."
+  "key": "you-need-a-warrant-to-open-7d40af",
+  "text": "You need a warrant to open this bag. This is a very legal bag."
  },
  {
   "voice": "driver",
@@ -34691,6 +34751,11 @@
  },
  {
   "voice": "medic",
+  "key": "breathings-shallow-second-dose-of-narcan-89d0e7",
+  "text": "Breathing's shallow. Second dose of Narcan. Okay, she's coming round. Good luck with her."
+ },
+ {
+  "voice": "medic",
   "key": "doors-locked-officer-can-you-get-785c7c",
   "text": "Door's locked, officer. Can you get it open?"
  },
@@ -34701,6 +34766,11 @@
  },
  {
   "voice": "medic",
+  "key": "fire-rescue-ambulance-where-is-she-1aadc8",
+  "text": "Fire rescue, ambulance. Where is she?"
+ },
+ {
+  "voice": "medic",
   "key": "hes-fine-vitals-are-good-were-dc509a",
   "text": "He's fine. Vitals are good. We're clearing."
  },
@@ -34708,6 +34778,11 @@
   "voice": "medic",
   "key": "im-sorry-officer-theres-nothing-we-d03713",
   "text": "I'm sorry, officer. There's nothing we can do. Calling it."
+ },
+ {
+  "voice": "medic",
+  "key": "maam-can-you-hear-me-okay-db700c",
+  "text": "Ma'am, can you hear me? Okay. Pressure here. Good work, officer."
  },
  {
   "voice": "medic",
@@ -34726,6 +34801,11 @@
  },
  {
   "voice": "medic",
+  "key": "no-pulse-shes-gone-well-leave-fd4370",
+  "text": "No pulse. She's gone. We'll leave her for the coroner."
+ },
+ {
+  "voice": "medic",
   "key": "nose-is-broken-but-youll-live-07fc0b",
   "text": "Nose is broken, but you'll live. Ice and a lawyer, my friend."
  },
@@ -34733,6 +34813,11 @@
   "voice": "medic",
   "key": "nothing-a-few-stitches-wont-fix-9b0c84",
   "text": "Nothing a few stitches won't fix. You can make your own way to the E.R."
+ },
+ {
+  "voice": "medic",
+  "key": "officer-theres-nothing-wrong-with-this-6f817d",
+  "text": "Officer, there's nothing wrong with this lady. Next time call her a cab."
  },
  {
   "voice": "medic",
@@ -34746,6 +34831,11 @@
  },
  {
   "voice": "medic",
+  "key": "okay-shes-breathing-pulse-is-weak-0c3c02",
+  "text": "Okay, she's breathing. Pulse is weak. Let's get her on the cot."
+ },
+ {
+  "voice": "medic",
   "key": "okay-we-are-coming-in-8c8d31",
   "text": "Okay, we are coming in."
  },
@@ -34753,6 +34843,16 @@
   "voice": "medic",
   "key": "on-the-cot-on-three-one-6d2119",
   "text": "On the cot. On three. One, two, three."
+ },
+ {
+  "voice": "medic",
+  "key": "pinpoint-pupils-narcan-going-in-there-f0dd02",
+  "text": "Pinpoint pupils. Narcan going in. There she is. She's all yours, officer."
+ },
+ {
+  "voice": "medic",
+  "key": "shes-fine-vitals-are-good-were-fad370",
+  "text": "She's fine. Vitals are good. We're clearing."
  },
  {
   "voice": "medic",
@@ -35221,6 +35321,11 @@
  },
  {
   "voice": "officer",
+  "key": "ding-dong-ditch-really-d73d38",
+  "text": "Ding-dong ditch? Really?"
+ },
+ {
+  "voice": "officer",
   "key": "dispatch-unit-12-one-in-custody-9c9c59",
   "text": "Dispatch, Unit 12, one in custody."
  },
@@ -35491,13 +35596,13 @@
  },
  {
   "voice": "officer",
-  "key": "hes-clear-no-weapons-c2f44f",
-  "text": "He's clear. No weapons."
+  "key": "hello-wake-up-the-bus-came-493437",
+  "text": "Hello? Wake up. The bus came and went. Twice."
  },
  {
   "voice": "officer",
-  "key": "hes-fine-hes-nodding-i-think-cee13d",
-  "text": "He's fine. He's nodding. I think he's fine."
+  "key": "hes-clear-no-weapons-c2f44f",
+  "text": "He's clear. No weapons."
  },
  {
   "voice": "officer",
@@ -35573,6 +35678,11 @@
   "voice": "officer",
   "key": "hey-police-your-neighbors-can-hear-a4ab2a",
   "text": "Hey. Police. Your neighbors can hear this in their teeth. Turn it down and nobody has to go anywhere."
+ },
+ {
+  "voice": "officer",
+  "key": "hey-thats-a-red-light-1b9ce3",
+  "text": "Hey, that's a red light."
  },
  {
   "voice": "officer",
@@ -35851,6 +35961,11 @@
  },
  {
   "voice": "officer",
+  "key": "is-that-cat-okay-2fd308",
+  "text": "Is that cat... okay?"
+ },
+ {
+  "voice": "officer",
   "key": "it-takes-as-long-as-it-8f8215",
   "text": "It takes as long as it takes, sir."
  },
@@ -35921,8 +36036,8 @@
  },
  {
   "voice": "officer",
-  "key": "maam-is-that-cat-okay-d7e1d5",
-  "text": "Ma’am, is that cat... okay?"
+  "key": "maam-paid-leave-police-its-a-2e60e1",
+  "text": "Ma'am, Paid Leave Police. It's a church bake sale. Put the cake knife down, step away from the brownies, and nobody gets arrested over a raisin."
  },
  {
   "voice": "officer",
@@ -36156,11 +36271,6 @@
  },
  {
   "voice": "officer",
-  "key": "sir-ding-dong-ditch-really-293b30",
-  "text": "Sir. Ding-dong ditch? Really?"
- },
- {
-  "voice": "officer",
   "key": "sir-im-the-officer-you-want-7b88ba",
   "text": "Sir, I'm the officer you want to report. You can file it with the desk, or you can tell me. Either way, inside voice."
  },
@@ -36191,18 +36301,8 @@
  },
  {
   "voice": "officer",
-  "key": "sir-step-away-from-the-meter-f23dad",
-  "text": "Sir, step away from the meter. It can't hear you."
- },
- {
-  "voice": "officer",
   "key": "sir-that-slot-is-for-envelopes-8ca4fa",
   "text": "Sir, that slot is for envelopes. If that thing is stolen, you hand it to me, and we talk about where it came from."
- },
- {
-  "voice": "officer",
-  "key": "sir-thats-a-red-light-0af8bf",
-  "text": "Sir, that's a red light."
  },
  {
   "voice": "officer",
@@ -36213,16 +36313,6 @@
   "voice": "officer",
   "key": "sir-the-clerk-called-us-put-c5b085",
   "text": "Sir, the clerk called us. Put the gun down and let's talk about this."
- },
- {
-  "voice": "officer",
-  "key": "sir-wake-up-the-bus-came-e74326",
-  "text": "Sir? Wake up. The bus came and went. Twice."
- },
- {
-  "voice": "officer",
-  "key": "sir-why-are-you-clapping-da3806",
-  "text": "Sir, why are you clapping?"
  },
  {
   "voice": "officer",
@@ -36238,6 +36328,11 @@
   "voice": "officer",
   "key": "someone-saw-you-here-forty-minutes-8bf2e7",
   "text": "Someone saw you here forty minutes ago."
+ },
+ {
+  "voice": "officer",
+  "key": "step-away-from-the-meter-please-92fc8b",
+  "text": "Step away from the meter, please. It can't hear you."
  },
  {
   "voice": "officer",
@@ -36278,6 +36373,11 @@
   "voice": "officer",
   "key": "that-binder-has-a-photo-of-7a1ef0",
   "text": "That binder has a photo of my car in it."
+ },
+ {
+  "voice": "officer",
+  "key": "thats-a-nod-i-got-a-f7d5a5",
+  "text": "That's a nod. I got a nod. I think we're fine."
  },
  {
   "voice": "officer",
@@ -37521,8 +37621,18 @@
  },
  {
   "voice": "officer",
+  "key": "whos-the-woman-by-the-door-da3534",
+  "text": "Who's the woman by the door?"
+ },
+ {
+  "voice": "officer",
   "key": "whose-car-is-this-41eff8",
   "text": "Whose car is this?"
+ },
+ {
+  "voice": "officer",
+  "key": "why-are-you-clapping-354b6e",
+  "text": "Why are you clapping?"
  },
  {
   "voice": "officer",
@@ -37608,6 +37718,11 @@
   "voice": "officer",
   "key": "you-tried-every-car-in-the-382d88",
   "text": "You tried every car in the alley. Which one's yours?"
+ },
+ {
+  "voice": "officer",
+  "key": "you-walked-in-together-who-is-c30a22",
+  "text": "You walked in together. Who is she?"
  },
  {
   "voice": "officer",

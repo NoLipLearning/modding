@@ -1,4 +1,4 @@
-import { dist2d, wrapAngle, type Vec3, type Zone } from '@ci/shared';
+import { aboutPerson, dist2d, wrapAngle, type Vec3, type Zone } from '@ci/shared';
 import { POSES } from './skeleton';
 import { planLane, walkInPoint, type Lane } from './backup';
 import { doorDistance } from './doors';
@@ -15,7 +15,7 @@ import {
   TREAT,
   type Medic,
 } from './emsCrew';
-import { civOf, lying, patientPos, pickPatient, sceneSafe, stations } from './emsPatient';
+import { civOf, lying, patientPos, pickPatient, sceneSafe, sexOf, stations } from './emsPatient';
 import { radio } from './mission';
 import { CAR_HALF, carPoint, newCar } from './vehicle';
 import type { Vehicle, World } from './types';
@@ -212,7 +212,7 @@ function drive(world: World, e: EmsCall, car: Vehicle | undefined): void {
 
 function onScene(world: World, e: EmsCall): void {
   world.events.push({ t: world.t, type: 'emsArrived' });
-  medicSay(world, world.rng.pick(ARRIVE));
+  medicSay(world, aboutPerson(world.rng.pick(ARRIVE), sexOf(world, pickPatient(world))));
   setPhase(world, e, 'approach');
 }
 
@@ -267,7 +267,7 @@ function approach(world: World, e: EmsCall): void {
   e.outcome = assess(world, e);
   a.act = e.outcome === 'narcan' || !lying(world, e.patient) ? 'treat' : 'kneel';
   world.events.push({ t: world.t, type: 'emsTreat', patient: e.patient, outcome: e.outcome });
-  medicSay(world, world.rng.pick(TREAT[e.outcome]));
+  medicSay(world, aboutPerson(world.rng.pick(TREAT[e.outcome]), sexOf(world, e.patient ?? 'driver')));
 }
 
 /** What the crew makes of him, and the first-aid part of it. */

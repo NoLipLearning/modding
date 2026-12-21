@@ -5,6 +5,7 @@ import { freshLine } from './lines';
 import { driverSay, setState, startExit } from './actions';
 import { bump } from './mood';
 import { windupReady } from '../tells';
+import { aboutSuspectText } from '../suspects';
 
 /** Narration for each twist, used by the event log, the incident video and the review. */
 export const TWIST_TEXT: Record<TwistId, string> = {
@@ -41,7 +42,7 @@ export const hasTwist = (w: World, id: TwistId): boolean =>
 export function fireTwist(world: World, id: TwistId): void {
   if (world.twistsFired.includes(id)) return;
   world.twistsFired.push(id);
-  world.events.push({ t: world.t, type: 'twist', id, text: TWIST_TEXT[id] });
+  world.events.push({ t: world.t, type: 'twist', id, text: aboutSuspectText(world, TWIST_TEXT[id]) });
 }
 
 /** Sets up twist state at the start of the run. */
