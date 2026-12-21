@@ -19,7 +19,7 @@ progress, pause/stop and every option are inside one window.
 - **Make lines**: the old engine's job (role voices), with speed mode (Standard, or Turbo = half precision,
   which the 2070 Super can do in hardware and bf16 it cannot), optional graph mode, which voices, most-heard first.
 - **Cast**: a unique voice per person (the game's cast slots, `content/voices/cast.json`).
-  1. *Sample everyone*: designs a voice from each person's bio, then makes 4 of their most-heard lines and a scream.
+  1. *Sample everyone*: designs a voice from each person's bio, then makes 3 of their most-heard lines and a scream.
   2. *Review*: each person's face, samples and scream, with **Love** or **Redo voice** and a box for what is wrong.
      A note on Redo goes into the front of their next voice description. Every verdict and note is kept in
      `out/cast/review.json` and goes into the repo as `content/voices/cast-review.json` on Send, so a Claude

@@ -84,6 +84,13 @@ def sha(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
+class Quiet:
+    """A stand-in for the live log, for counting lines without changing what the page shows."""
+    def log(self, *a, **k) -> None: ...
+    def set(self, **k) -> None: ...
+    def time(self, *a, **k) -> None: ...
+
+
 class Item:
     """One clip to make. name is its path under the output folder (no extension)."""
     __slots__ = ('name', 'text', 'ref', 'seedkey', 'attempt', 'sig', 'n', 'style')
@@ -360,13 +367,14 @@ class Studio:
         return SimpleNamespace(voices=voices or self.settings['voices'], have=[E.VOX / 'GameBatch'], out=self.out,
                                fake=self.fake)
 
-    def plan_make(self, voices=None) -> list[Item]:
-        todo, _ = E.plan(self.args(voices), self.live)
+    def plan_make(self, voices=None, live=None) -> list[Item]:
+        live = live or self.live
+        todo, _ = E.plan(self.args(voices), live)
         heard = self.heard_counts()
         items = [Item(j.name, j.text, j.voice, j.key, E.stamp(j), j.attempt, heard.get(j.name, 0)) for j in todo]
         if self.settings['order'] == 'heard':
             items.sort(key=lambda i: -i.n)  # stable: ties keep the game's order
-            self.live.log(f'Order: most-heard first ({sum(1 for i in items if i.n)} of {len(items)} lines were heard '
+            live.log(f'Order: most-heard first ({sum(1 for i in items if i.n)} of {len(items)} lines were heard '
                           'in bot play; those go first).')
         return items
 
@@ -502,7 +510,8 @@ class Studio:
                     style = p['style'].replace('him', 'them')
                     items.append(Item(name, p['text'], str(ref), pid + '/' + r, sha(f'{rh}|{r}'.encode()), style=style,
                                       n=10**6))
-        items.sort(key=lambda i: -i.n)
+        if not sample:  # a sample goes person by person, so each one is ready to review as soon as possible
+            items.sort(key=lambda i: -i.n)
         return items
 
     def run_cast(self, ids, reactions: bool, limit: int | None, sample: int = 0) -> None:
@@ -1002,7 +1011,7 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
             if path == '/api/speed':
                 return self.reply(200, E.read_json(out / 'speedtest' / 'result.json', {}))
             if path == '/api/plan':
-                items = st.plan_make()
+                items = st.plan_make(live=Quiet())  # only counting: must not touch a running job's progress
                 by = {}
                 for i in items:
                     v = i.name.split('/')[0]
@@ -1062,7 +1071,7 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
                 ids = b.get('ids') or ([p['id'] for p in st.people() if p['verdict'] == 'love'] if b.get('loved') else None)
                 err = st.start('making people\'s own voices', lambda: st.run_cast(ids, bool(b.get('reactions', True)), lim))
             elif name == 'sample':
-                err = st.start('sample everyone', lambda: st.sample_everyone(int(b.get('n', 4))))
+                err = st.start('sample everyone', lambda: st.sample_everyone(int(b.get('n', 3))))
             elif name == 'verdict':
                 st.verdict(b['id'], b.get('v', ''), b.get('note', ''))
             elif name == 'auto-cast':
@@ -1119,7 +1128,7 @@ def open_window(url: str) -> None:
                     os.path.expandvars(r'%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe'),
                     os.path.expandvars(r'%ProgramFiles%\Microsoft\Edge\Application\msedge.exe')):
             if exe and Path(exe).exists():
-                subprocess.Popen([exe, f'--app={url}', '--window-size=1320,900'], creationflags=E.NO_WINDOW)
+                subprocess.Popen([exe, f'--app={url}', '--start-maximized'], creationflags=E.NO_WINDOW)
                 return
     webbrowser.open(url)
 
