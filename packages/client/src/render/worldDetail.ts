@@ -1,3 +1,4 @@
+import { addTownStreets } from './townStreets';
 import { serviceAprons } from '@ci/shared';
 import * as THREE from 'three';
 import { litLevel } from './timeOfDay';
@@ -122,6 +123,7 @@ export function buildWorldDetail(
     if (!m) nameMats.set(key, (m = toonUnique({ map: signTex(text, bg, fg, w, h, oct), roughness: 0.5 })));
     return m;
   };
+  if (level.id === 'neighborhood') addTownStreets(solid, plate);
   const stopMat = plate('stop', 'STOP', '#a31616', '#f2efe8', 128, 128, true);
   const glowTex = blob('255,190,110', true);
   const glowOn = new THREE.MeshBasicMaterial({
@@ -449,10 +451,10 @@ export function buildWorldDetail(
     polygonOffsetFactor: -2,
   });
   const oil = toonUnique({
-    map: blob('3,3,6', false),
+    map: blob('3,3,6', true),
     raw: true,
     transparent: true,
-    opacity: 0.75,
+    opacity: 0.18,
     roughness: 0.25,
     depthWrite: false,
     polygonOffset: true,
@@ -462,7 +464,7 @@ export function buildWorldDetail(
     map: blob('14,22,34', false),
     raw: true,
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.25,
     roughness: 0.03,
     metalness: 0.55,
     depthWrite: false,
@@ -496,7 +498,7 @@ export function buildWorldDetail(
     for (let i = 0; i < n(14); i++) {
       const p = spot();
       const r = 0.5 + rand() * 0.7;
-      flat(oil, r * 1.2, r, p.x, p.z, rand() * 3);
+      flat(oil, r * 1.4, r * 0.45, p.x, p.z, rand() * 3);
     }
     for (let i = 0; i < n(16); i++) {
       const p = spot(true);
