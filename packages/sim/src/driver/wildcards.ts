@@ -8,6 +8,9 @@ import { bump } from './mood';
 import { makeFighter } from '../heat';
 import { civSay } from '../civilians/ai';
 
+/** What a bystander shouts before creeping up behind the officer. */
+export const FRIEND_LINE = "That's my friend! Back off!";
+
 /**
  * Plan 13 step 6: wildcards, a rare surprise on top of the twists. At most one per call, never on
  * the ride-along or a pinned/replayed run, and always telegraphed: a tell starts at least 3 s
@@ -268,7 +271,7 @@ function friend(world: World, dt: number): void {
     if (!o.seated && dist2d(o.pos, d.pos) < 8) {
       wc.tellAt = world.t;
       world.events.push(tag(world, 'tell'));
-      civSay(world, c, "That's my friend! Back off!", true);
+      civSay(world, c, FRIEND_LINE, true);
     }
     return;
   }

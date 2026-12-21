@@ -170,7 +170,14 @@ def read_json(p: Path, default):
 def write_json(p: Path, data) -> None:
     tmp = p.with_suffix('.part')
     tmp.write_text(json.dumps(data, indent=1), encoding='utf8')
-    tmp.replace(p)
+    for wait in (0.05, 0.2, 0.5, 1, 2, None):
+        try:
+            tmp.replace(p)
+            return
+        except PermissionError:  # Windows: another thread has it open for a moment
+            if wait is None:
+                raise
+            time.sleep(wait)
 
 
 def reference(voice: str) -> Path:

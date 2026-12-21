@@ -43,6 +43,7 @@ const KNOWN_MISSING: string[] = [
   'civilian/please-just-help-them-935875',
   'civilian/so-what-happened-you-can-tell-368914',
   'civilian/thats-him-he-filled-the-whole-809de3',
+  'civilian/thats-my-friend-back-off-8f4403',
   'civilian/theyre-in-there-957ee5',
   'dispatch/logged-as-a-wellness-check-all-f02a69',
   'driver/fine-i-was-showing-it-to-827e7e',

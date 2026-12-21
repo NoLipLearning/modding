@@ -134,6 +134,7 @@ class Studio:
         self.rev = 0  # bumped by anything that changes what is left to make (the plan cache)
         self.ping = time.time()
         self.lab: list[dict] = []
+        self.prompts_ready = threading.Event()  # set once old prompts are rewritten at startup
         self.cast_cache: dict | None = None
         self.by_id: dict[str, dict] = {}
         self.rows: dict[str, dict] | None = None  # per-person facts that only change with the cast sheet
@@ -1206,12 +1207,18 @@ def note_words(note: str) -> str:
             continue
         if not part or re.fullmatch(r"(idk|i don'?t know|dont like( it)?|bad|no|nope|redo|again|wrong|meh)", part):
             continue
+        if re.search(r"\b(less|not?|never|stop|(?!want\b)(do|does|did|is|are|was|should|ca|could|wo|would|must)n'?t)\b", part):
+            out.append(part)  # what he does not want: in his words
+            continue
+        if like := re.match(r'(?:he |she |it |they )?sounds? like (.+)', part):  # how it is now, not how it should be
+            out.append(f'less like {like[1]}')
+            continue
         part = re.sub(r"^(he|she|it|they)?\s*(should|ne+ds?( to)?|ha(s|ve) to|must|make (him|her|it|them))\s*(be|sounds?)?\s*(like)?\s*", '', part)
         too = re.match(r'(?:sounds? )?(?:way |a bit |a little )?too?o? (?:much )?(.+)', part)
         if too:
             w = too[1].strip()
             out.append(next((v for k, v in OPPOSITE.items() if re.search(rf'\b{k}\b', w)), f'less {w}'))
-        elif vivid := None if re.search(r"\b(less|not|don'?t|isn'?t|but|stop)\b", part) else next((v for k, v in VIVID if re.search(k, part)), None):
+        elif vivid := next((v for k, v in VIVID if re.search(k, part)), None):
             out.append(vivid)
         elif part:
             out.append(re.sub(r'^more ', 'very ', part))
@@ -1221,7 +1228,7 @@ def note_words(note: str) -> str:
 def redo_prompt(desc: str, note: str) -> str:
     """The next try's voice direction: the person's own, then what Eric asked for."""
     words = note_words(note)
-    return desc if not words or words.lower() in desc.lower() else f'{desc.rstrip(". ")}. {words[:1].upper()}{words[1:]}'
+    return desc if not words or re.search(rf'(?<!\w){re.escape(words)}(?!\w)', desc, re.I) else f'{desc.rstrip(". ")}. {words[:1].upper()}{words[1:]}'
 
 
 def prune_kokoro() -> int:
@@ -1329,6 +1336,7 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
             if path == '/api/lab':
                 return self.reply(200, dict(takes=list(st.lab), presets=PRESETS, voices=st.voice_choices()))
             if path == '/api/people':
+                st.prompts_ready.wait(60)  # never show a prompt that is about to be written again
                 return self.reply(200, dict(people=st.people(), reactions=REACTIONS))
             if path == '/api/review':
                 return self.reply(200, st.review())
@@ -1533,6 +1541,7 @@ def main(argv=None) -> int:
     def get_ready():
         with contextlib.suppress(Exception):
             st.fix_prompts()
+        st.prompts_ready.set()
         st.hear_voices()
     threading.Thread(target=get_ready, daemon=True).start()
     st.live.log(f'Paid Leave Voice Studio{" (stand-in beep)" if a.fake else ""}. Clips and log: {a.out}')

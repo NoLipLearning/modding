@@ -175,7 +175,7 @@ export const SIGHTS: readonly Sight[] = [
   },
   {
     id: 'mime',
-    notice: 'A mime is pretending to be trapped in a box on the pavement. It looks genuinely stuck.',
+    notice: 'A mime is pretending to be trapped in a box on the pavement. The mime looks genuinely stuck.',
     label: 'MIME',
     name: 'Mime',
     pose: 'waiting',

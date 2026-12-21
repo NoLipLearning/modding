@@ -2626,6 +2626,11 @@
  },
  {
   "voice": "civilian",
+  "key": "thats-my-friend-back-off-8f4403",
+  "text": "That's my friend! Back off!"
+ },
+ {
+  "voice": "civilian",
   "key": "thats-not-a-fire-hydrant-thats-8d9804",
   "text": "That's not a fire hydrant. That's a listening device for dogs."
  },

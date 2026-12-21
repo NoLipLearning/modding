@@ -206,7 +206,7 @@ function summaryLines(rec: Recording, r: Review): string[] {
 }
 
 /** What the narration calls the suspect ("driver" in older recordings). */
-const noun = (rec: Recording) => (rec.suspect ?? 'Driver').toLowerCase();
+const noun = (rec: Recording) => (rec.suspect ?? 'Driver').toLowerCase().replace(/^the /, '');
 
 /** Officer-to-driver distance at time t, from the recorded frames (0 if none). */
 function distanceAt(rec: Recording, t: number): number {
@@ -239,7 +239,9 @@ export function buildPlan(
   };
   /** A line about the suspect the event happened to, reworded when that suspect is a woman. */
   const S = (e: { si?: number }, text: string) =>
-    aboutPerson(text, e.si ? rec.extraSexes?.[e.si - 1] : rec.suspectSex);
+    e.si
+      ? aboutPerson(text.replaceAll(noun(rec), 'second suspect'), rec.extraSexes?.[e.si - 1])
+      : aboutPerson(text, rec.suspectSex);
   const ev = rec.events;
   const first = <T extends SimEvent['type']>(
     type: T,
@@ -478,23 +480,26 @@ export function buildPlan(
       target: 'chest',
       color: YELLOW,
       label: 'TASER DEPLOYED',
-      text: `The officer deploys a taser, and the ${who} falls to the ground.`,
+      text: S(tz, `The officer deploys a taser, and the ${who} falls to the ground.`),
     });
   const fl = first('flee');
   if (fl)
     vo.push({
       t: fl.t,
-      text: P('flee', [
-        `The ${who} runs.`,
-        `The ${who} bolts and runs.`,
-        `The ${who} takes off on foot.`,
-        `The ${who} flees on foot, ending the conversation.`,
-        `The ${who} leaves at speed.`,
-        `The ${who} chooses to run.`,
-      ]),
+      text: S(
+        fl,
+        P('flee', [
+          `The ${who} runs.`,
+          `The ${who} bolts and runs.`,
+          `The ${who} takes off on foot.`,
+          `The ${who} flees on foot, ending the conversation.`,
+          `The ${who} leaves at speed.`,
+          `The ${who} chooses to run.`,
+        ]),
+      ),
     });
   const td = first('takedown', (e) => e.ok);
-  if (td) vo.push({ t: td.t, text: `The officer takes the ${who} to the ground.` });
+  if (td) vo.push({ t: td.t, text: S(td, `The officer takes the ${who} to the ground.`) });
   const dn = first('down');
   if (dn)
     fz.push({
@@ -502,7 +507,7 @@ export function buildPlan(
       target: 'chest',
       color: WHITE,
       label: `${WHO} STRUCK`,
-      text: dn.dead ? `The ${who} is struck and falls.` : `The ${who} is struck and goes down.`,
+      text: S(dn, dn.dead ? `The ${who} is struck and falls.` : `The ${who} is struck and goes down.`),
     });
   const dr = first('drop');
   if (dr)
@@ -565,13 +570,16 @@ export function buildPlan(
   if (cf) {
     vo.push({
       t: cf.t,
-      text: P('cuffed', [
-        `The ${who} is taken into custody at ${clock(cf.t)}.`,
-        `At ${clock(cf.t)}, the ${who} is handcuffed.`,
-        `At ${clock(cf.t)}, the ${who} is placed in handcuffs.`,
-        `The ${who} is detained at ${clock(cf.t)}.`,
-        `Custody is established at ${clock(cf.t)}.`,
-      ]),
+      text: S(
+        cf,
+        P('cuffed', [
+          `The ${who} is taken into custody at ${clock(cf.t)}.`,
+          `At ${clock(cf.t)}, the ${who} is handcuffed.`,
+          `At ${clock(cf.t)}, the ${who} is placed in handcuffs.`,
+          `The ${who} is detained at ${clock(cf.t)}.`,
+          `Custody is established at ${clock(cf.t)}.`,
+        ]),
+      ),
     });
     hl.push({ t: cf.t, dur: 2, target: 'hand', color: WHITE, label: `${Who} handcuffed` });
   }
@@ -678,10 +686,10 @@ export function buildPlan(
       t: sh.t,
       text:
         sh.phase === 'surrender'
-          ? 'Out of ammunition, the gunman gives up.'
+          ? 'Out of ammunition, the shooter gives up.'
           : sh.phase === 'flee'
-            ? 'Out of ammunition, the gunman runs.'
-            : 'Out of ammunition, the gunman charges the officer.',
+            ? 'Out of ammunition, the shooter runs.'
+            : 'Out of ammunition, the shooter charges the officer.',
     });
   const mt = first('mantle');
   if (mt) vo.push({ t: mt.t, text: 'The officer climbs. The footage is unflattering.' });

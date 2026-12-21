@@ -77,6 +77,7 @@ import {
 import { loadContent } from '../packages/server/src/content';
 import { LINES } from '../packages/sim/src/driver/lines';
 import { CIV_LINES } from '../packages/sim/src/civilians/lines';
+import { FRIEND_LINE } from '../packages/sim/src/driver/wildcards';
 import { COMMON, questionsFor, storyText, type StoryFact } from '../packages/sim/src/dialogue/story';
 import { continuations, fullTopics, prompts, topics } from '../packages/sim/src/dialogue/checkin';
 import { PERSONALITIES } from '../packages/sim/src/driver/personality';
@@ -318,6 +319,7 @@ function listLines(): void {
   }
   strings(LINES).forEach((t) => add('driver', t));
   strings(CIV_LINES).forEach((t) => add('civilian', t));
+  add('civilian', FRIEND_LINE);
   for (const t of Object.values(COMMAND_TEXT)) add('officer', t);
   // The short reactions dropped in under someone else's line (dialogue step 3).
   for (const [who, lines] of Object.entries(COMMON.reactions))
@@ -626,7 +628,10 @@ function writeIndex(): void {
   const vox = scan('vox');
   const mine = scan('mine');
   mkdirSync(VOICE_DIR, { recursive: true });
-  writeFileSync(join(VOICE_DIR, 'index.json'), `${JSON.stringify({ clips: { ...ai, ...vox, ...mine } }, null, 1)}\n`);
+  writeFileSync(
+    join(VOICE_DIR, 'index.json'),
+    `${JSON.stringify({ clips: { ...ai, ...vox, ...mine } }, null, 1)}\n`,
+  );
   console.log(
     `voice/index.json: ${Object.keys(ai).length} Kokoro clips, ${Object.keys(vox).length} VoxCPM, ${Object.keys(mine).length} of your own`,
   );

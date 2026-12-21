@@ -37,7 +37,32 @@ function planFor(w: World) {
   return buildPlan(rec, computeReview(rec), incident.intro);
 }
 
+const strings = (v: unknown): string[] =>
+  typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : [];
+
 describe('buildPlan', () => {
+  test('talks about the second suspect, and says she, when the event happened to a woman there', () => {
+    const base = toRecording(scripted('comply', false));
+    const said = new Set<string>();
+    for (let seed = 1; seed <= 12; seed++) {
+      const rec: Recording = {
+        ...base,
+        seed,
+        suspect: 'The Mailbox Bandit',
+        extraSexes: ['f'],
+        events: [
+          ...base.events.filter((e) => e.type !== 'punch'),
+          { t: 5, type: 'punch', by: 'officer', phase: 'land', hit: true, compliant: true, si: 1 } as never,
+        ],
+      };
+      const plan = buildPlan(rec, computeReview(rec), incident.intro);
+      for (const t of strings(plan)) said.add(t);
+    }
+    const all = [...said];
+    expect(all.some((t) => /second suspect had her hands up/.test(t))).toBe(true);
+    expect(all.filter((t) => /the the|bandit had her|second suspect had his/i.test(t))).toEqual([]);
+  });
+
   test('an armed run freezes on the gun, the first round and a reconstruction angle, in time order', () => {
     const plan = planFor(scripted('fight', true));
     const labels = plan.freezes.map((f) => f.label);

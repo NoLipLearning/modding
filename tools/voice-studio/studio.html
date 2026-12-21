@@ -211,7 +211,7 @@ async function tick() {
   const log = $('#log'); if (!log.hidden) { const end = log.scrollHeight - log.scrollTop - log.clientHeight < 40, h = log.dataset.h; set(log, L.map(l => `<span class="${esc(l.slice(0, l.indexOf('|')))}">${esc(cut(l))}</span>`).join('\n')); if (h !== log.dataset.h && end) log.scrollTop = 1e9; }
   $('#outdir').textContent = S.out || ''; $('#rentdl').hidden = !S.rented; $('#sendcard').hidden = !!S.rented; $('#rent').hidden = !!S.rented;
   if (!settingsShown && S.settings) showSettings(S.settings);
-  if (!S.task && wasTask) { load[tab](); if (tab !== 'people') loadPeople(); }
+  if (!S.task && wasTask) { load[tab](); if (tab !== 'people') loadPeople(); if (tab !== 'lab') loadLab(); }
   wasTask = !!S.task; buttons();
 }
 setInterval(tick, 1000); setInterval(() => fetch('/api/ping').catch(() => 0), 15000);
