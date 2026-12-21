@@ -93,11 +93,11 @@ class Quiet:
 
 class Item:
     """One clip to make. name is its path under the output folder (no extension)."""
-    __slots__ = ('name', 'text', 'ref', 'seedkey', 'attempt', 'sig', 'n', 'style')
+    __slots__ = ('name', 'text', 'ref', 'seedkey', 'attempt', 'sig', 'n', 'style', 'gen')
 
-    def __init__(self, name, text, ref, seedkey, sig, attempt=0, n=0, style=''):
+    def __init__(self, name, text, ref, seedkey, sig, attempt=0, n=0, style='', gen=None):
         self.name, self.text, self.ref, self.seedkey, self.sig = name, text, ref, seedkey, sig
-        self.attempt, self.n, self.style = attempt, n, style
+        self.attempt, self.n, self.style, self.gen = attempt, n, style, gen  # gen: the person's voice version when planned
 
     @property
     def seed(self) -> int:  # the PD-All.py seed rule, so game lines match the first batch's voices
@@ -118,18 +118,32 @@ class Studio:
         self.long: 'queue.Queue' = queue.Queue()
         self.task = ''  # the long job going now
         self.stop_ev, self.pause_ev = threading.Event(), threading.Event()
-        self.lock = threading.Lock()
+        self.lock = threading.Lock()  # start(): one long job at a time
+        self.jlock = threading.RLock()  # every read-modify-write of actors/flagged/attempts/kept.json
+        self.clip_lock = threading.Lock()  # a clip is saved or a person's takes are deleted, never both at once
+        self.dlock = threading.RLock()  # the cast sheet is fetched once
+        self.vgen: dict[str, int] = {}  # per person: bumped when their voice is dropped or replaced
+        self.rev = 0  # bumped by anything that changes what is left to make (the plan cache)
         self.ping = time.time()
         self.lab: list[dict] = []
         self.cast_cache: dict | None = None
+        self.by_id: dict[str, dict] = {}
+        self.rows: dict[str, dict] | None = None  # per-person facts that only change with the cast sheet
         self.heard: dict[str, int] | None = None
+        self.game_cache: tuple[float, dict] | None = None
+        self.plan_cache: tuple = ()
+        self.hashes: dict[tuple, str] = {}
         (out / 'lab').mkdir(parents=True, exist_ok=True)
         (out / 'cast').mkdir(exist_ok=True)
         self.live.set(state='ready', task='', mode='', settings=self.settings)
 
     # ------------------------------------------------------------------ the graphics card, one job at a time
-    def voice(self) -> E.Voice:
-        prec, graphs = self.settings['precision'], bool(self.settings['graphs'])
+    def touch(self) -> None:
+        self.rev += 1
+
+    def voice(self, prec: str | None = None, graphs: bool | None = None) -> E.Voice:
+        prec = prec or self.settings['precision']
+        graphs = bool(self.settings['graphs'] if graphs is None else graphs)
         if self.model is None:
             self.live.set(state='loading the voice model (about a minute, once)')
             self.model = E.Voice(self.live, self.fake, precision=prec, graphs=graphs)
@@ -147,38 +161,46 @@ class Studio:
         while True:
             try:
                 fn = self.quick.get(timeout=0.2)
-                self.safely(fn, quick=True)
-                continue
             except queue.Empty:
-                pass
-            try:
-                name, fn = self.long.get_nowait()
-            except queue.Empty:
+                try:
+                    name, fn = self.long.get_nowait()
+                except queue.Empty:
+                    if not self.task:
+                        self.stop_ev.clear()  # a Stop pressed with nothing running must not block the next Lab take
+                    continue
+                self.stop_ev.clear()
+                self.pause_ev.clear()
+                self.live.set(task=name, paused=False)
+                self.safely(fn)
+                self.stop_ev.clear()
+                self.pause_ev.clear()
+                self.touch()
+                self.live.set(task='', current=None, paused=False)
+                self.task = ''
                 continue
-            self.stop_ev.clear()
-            self.pause_ev.clear()
-            self.task = name
-            self.live.set(task=name, paused=False)
-            self.safely(fn)
-            self.task = ''
-            self.live.set(task='', current=None, paused=False)
+            self.safely(fn, quick=True)
+            if not self.task:
+                self.stop_ev.clear()
 
     def safely(self, fn, quick=False) -> None:
         try:
             fn()
         except Stop:
-            self.live.log('Stopped. Finished clips are kept; start again any time to carry on.')
-            self.live.set(state='stopped')
+            if not (quick and self.task):  # a Lab take stopped inside a running job: the job reports it
+                self.live.log('Stopped. Finished clips are kept; start again any time to carry on.')
+                self.live.set(state='stopped')
         except SystemExit as e:
             self.live.log(str(e), 'error')
             self.live.set(state='stopped: ' + str(e)[:120])
         except Exception:
             self.live.log(traceback.format_exc(), 'error')
             self.live.set(state='something broke (see the log)')
+        if quick and not self.task:
+            self.live.set(current=None)
 
     def checkpoint(self) -> None:
         """Between clips: run Lab requests first, then honour Pause and Stop."""
-        while True:
+        while not self.stop_ev.is_set():
             try:
                 fn = self.quick.get_nowait()
             except queue.Empty:
@@ -199,48 +221,85 @@ class Studio:
             raise Stop()
 
     def start(self, name: str, fn) -> str:
-        if self.task or not self.long.empty():
-            return f'Busy with "{self.task or "a queued job"}". Stop it first.'
+        with self.lock:  # two clicks at once must not both get in
+            if self.task:
+                return f'Busy with "{self.task}". Stop it first.'
+            self.task = name
         self.long.put((name, fn))
         return ''
+
+    def edit(self, p: Path, fn, default):
+        """Read-modify-write one JSON file under the one lock, so two threads never lose each other's change."""
+        with self.jlock:
+            d = E.read_json(p, default)
+            r = fn(d)
+            E.write_json(p, d)
+            return r
 
     # ------------------------------------------------------------------ data from the game
     def cast_data(self) -> dict:
         """The cast sheet (163 people, their bios and lines, how often each line is said) from the game on GitHub."""
-        if self.cast_cache is None:
-            data = None
-            if shutil.which('git') and not os.getenv('PD_LOCAL_LINES'):
-                E.git('fetch', '--quiet', 'origin', E.GAME)
-                r = E.git('show', f'origin/{E.GAME}:packages/client/public/cast/cast.json')
-                if r.returncode == 0:
-                    data = json.loads(r.stdout)
-            if data is None:
-                data = E.read_json(REPO / 'packages/client/public/cast/cast.json', {'characters': []})
-            self.cast_cache = data
-        return self.cast_cache
+        with self.dlock:
+            if self.cast_cache is None:
+                data = None
+                if shutil.which('git') and not os.getenv('PD_LOCAL_LINES'):
+                    E.git('fetch', '--quiet', 'origin', E.GAME)
+                    r = E.git('show', f'origin/{E.GAME}:packages/client/public/cast/cast.json')
+                    if r.returncode == 0:
+                        data = json.loads(r.stdout)
+                if data is None:
+                    data = E.read_json(REPO / 'packages/client/public/cast/cast.json', {'characters': []})
+                self.by_id = {c['id']: c for c in data.get('characters', [])}
+                self.cast_cache = data
+            return self.cast_cache
+
+    def char(self, pid: str) -> dict:
+        self.cast_data()
+        return self.by_id.get(pid, {'id': pid})
 
     def heard_counts(self) -> dict[str, int]:
-        if self.heard is None:
-            self.heard = {}
-            for c in self.cast_data().get('characters', []):
-                for l in c.get('lines', []):
-                    self.heard[l['k']] = max(self.heard.get(l['k'], 0), int(l.get('n') or 0))
-        return self.heard
+        with self.dlock:
+            if self.heard is None:
+                heard: dict[str, int] = {}
+                for c in self.cast_data().get('characters', []):
+                    for l in c.get('lines', []):
+                        heard[l['k']] = max(heard.get(l['k'], 0), int(l.get('n') or 0))
+                self.heard = heard
+            return self.heard
 
     def game_cast(self) -> dict:
-        """What the game has installed now: content/voices/cast.json on the game branch."""
-        r = E.git('show', f'origin/{E.GAME}:content/voices/cast.json')
-        if r.returncode == 0:
-            return json.loads(r.stdout)
-        return E.read_json(REPO / 'content/voices/cast.json', {'slots': {}, 'seconds': {}})
+        """What the game has installed now: content/voices/cast.json on the game branch (looked up at most every 2 minutes)."""
+        if self.game_cache and time.time() - self.game_cache[0] < 120:
+            return self.game_cache[1]
+        r = E.git('show', f'origin/{E.GAME}:content/voices/cast.json') if shutil.which('git') else None
+        if r is not None and r.returncode == 0:
+            data = json.loads(r.stdout)
+        else:
+            data = E.read_json(REPO / 'content/voices/cast.json', {'slots': {}, 'seconds': {}})
+        self.game_cache = (time.time(), data)
+        return data
+
+    def refhash(self, ref: Path) -> str:
+        """sha of a voice clip, remembered until the file changes."""
+        stt = ref.stat()
+        key = (str(ref), stt.st_mtime_ns, stt.st_size)
+        if key not in self.hashes:
+            self.hashes[key] = sha(ref.read_bytes())
+        return self.hashes[key]
+
+    def cast_files(self) -> set[str]:
+        """Every person's finished clip, as 'cast/<id>/<key>' (one folder walk instead of a stat per line)."""
+        return {m.relative_to(self.out).with_suffix('').as_posix() for m in (self.out / 'cast').rglob('*.m4a')}
 
     # ------------------------------------------------------------------ making clips (shared by Make and Cast)
+    def stale(self, it: Item) -> bool:
+        """True when the person this clip is for has dropped or replaced their voice since it was planned."""
+        return it.gen is not None and self.vgen.get(it.name.split('/')[1], 0) != it.gen
+
     def make_all(self, items: list[Item], label: str) -> dict:
         """Make every item: graphics card in front, saving/checking/encoding on two background threads,
         one automatic retake for a clip that fails the checker, then the 'needs a listen' list."""
         live, out = self.live, self.out
-        flagged = E.read_json(out / 'flagged.json', {})
-        attempts = E.read_json(out / 'attempts.json', {})
         checker = E.Checker(live, bool(self.settings['words']))
         model = self.voice()
         state = threading.Lock()
@@ -248,6 +307,7 @@ class Studio:
         retakes: 'queue.Queue[Item]' = queue.Queue()
         first = {i.name: i.attempt for i in items}
         inflight = [0]
+        fatal: list[str] = []
         st = dict(done=0, made=0, retakes=0, flagged=0, errors=0, audio=0.0)
         total = len(items)
         start = time.time()
@@ -257,6 +317,12 @@ class Studio:
                 import ctypes
                 ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)
 
+        def skipped(it):  # the person's voice changed while this clip was waiting: it is not made
+            with state:
+                st['done'] += 1
+                live.set(done=st['done'])
+            live.log(f'Skipped {it.name}: that voice was dropped or replaced. Make it again with the new voice.', 'warn')
+
         def writer():
             while True:
                 got = work.get()
@@ -265,8 +331,9 @@ class Studio:
                 it, a, gen_s = got
                 try:
                     base = out / it.name
+                    wav = base.with_suffix('.wav')
                     t = time.perf_counter()
-                    E.write_wav(base.with_suffix('.wav'), a)
+                    E.write_wav(wav, a)
                     live.time('save', time.perf_counter() - t)
                     t = time.perf_counter()
                     problems = checker.check(a, re.sub(r'\[[^\]]*\]', '', it.text))
@@ -274,38 +341,48 @@ class Studio:
                     if problems and it.attempt == first.get(it.name, it.attempt):
                         with state:
                             st['retakes'] += 1
-                            attempts[it.name] = it.attempt + 1
-                            E.write_json(out / 'attempts.json', attempts)
+                        self.edit(out / 'attempts.json', lambda d: d.__setitem__(it.name, it.attempt + 1), {})
                         live.log(f'RETAKE {it.name}: {"; ".join(problems)}', 'warn')
-                        retakes.put(Item(it.name, it.text, it.ref, it.seedkey, it.sig, it.attempt + 1, it.n, it.style))
+                        retakes.put(Item(it.name, it.text, it.ref, it.seedkey, it.sig, it.attempt + 1, it.n, it.style, it.gen))
                         continue
-                    t = time.perf_counter()
-                    E.to_m4a(base.with_suffix('.wav'), base.with_suffix('.m4a'))
-                    live.time('m4a encode', time.perf_counter() - t)
-                    base.with_suffix('.sig').write_text(it.sig)
-                    with state:
+                    landed = False
+                    with self.clip_lock:  # a Redo on this person waits for the clip to land, or the clip is thrown away
+                        if self.stale(it):
+                            wav.unlink(missing_ok=True)
+                        else:
+                            t = time.perf_counter()
+                            E.to_m4a(wav, base.with_suffix('.m4a'))
+                            live.time('m4a encode', time.perf_counter() - t)
+                            base.with_suffix('.sig').write_text(it.sig)
+                            if problems:
+                                self.edit(out / 'flagged.json', lambda d: d.__setitem__(
+                                    it.name, dict(text=it.text, problems=problems, file=f'{it.name}.wav')), {})
+                            landed = True
+                    if not landed:
+                        skipped(it)
+                        continue
+                    if problems:
+                        live.log(f'NEEDS A LISTEN {it.name}: {"; ".join(problems)}', 'warn')
+                    with state:  # one writer at a time updates the numbers, so they never run backwards
                         st['done'] += 1
                         st['made'] += 1
                         st['audio'] += len(a) / SR
-                        if problems:
-                            st['flagged'] += 1
-                            flagged[it.name] = dict(text=it.text, problems=problems, file=f'{it.name}.wav')
-                            E.write_json(out / 'flagged.json', flagged)
-                    if problems:
-                        live.log(f'NEEDS A LISTEN {it.name}: {"; ".join(problems)}', 'warn')
-                    wall = time.time() - start
-                    rate = st['done'] / wall if wall else 0
-                    live.set(done=st['done'], made=st['made'], retakes=st['retakes'], flagged=st['flagged'],
-                             eta=round((total - st['done']) / rate) if rate else None,
-                             speed=dict(lines_per_min=round(60 * rate, 1), secs_per_line=round(1 / rate, 1) if rate else None,
-                                        audio_per_wall=round(st['audio'] / wall, 2) if wall else 0),
-                             recent=([dict(name=it.name, text=it.text, secs=round(len(a) / SR, 1), gen=round(gen_s, 1),
-                                           file=f'{it.name}.m4a', flag=bool(problems))] + live.s.get('recent', []))[:14])
-                except Exception as e:
+                        st['flagged'] += bool(problems)
+                        wall = time.time() - start
+                        rate = st['done'] / wall if wall else 0
+                        live.set(done=st['done'], made=st['made'], retakes=st['retakes'], flagged=st['flagged'],
+                                 eta=round((total - st['done']) / rate) if rate else None,
+                                 speed=dict(lines_per_min=round(60 * rate, 1), secs_per_line=round(1 / rate, 1) if rate else None,
+                                            audio_per_wall=round(st['audio'] / wall, 2) if wall else 0),
+                                 recent=([dict(name=it.name, text=it.text, secs=round(len(a) / SR, 1), gen=round(gen_s, 1),
+                                               file=f'{it.name}.m4a', flag=bool(problems))] + live.s.get('recent', []))[:14])
+                except (Exception, SystemExit) as e:  # SystemExit (ffmpeg missing) must not kill this thread silently
                     with state:
                         st['errors'] += 1
+                        live.set(errors=st['errors'])
                     live.log(f'ERROR saving {it.name}: {e}', 'error')
-                    live.set(errors=st['errors'])
+                    if isinstance(e, SystemExit):
+                        fatal.append(str(e))
                 finally:
                     with state:
                         inflight[0] -= 1
@@ -314,10 +391,12 @@ class Studio:
         for w in writers:
             w.start()
         pending = list(items)
-        fails = 0
+        fails = made_n = 0
         try:
             while pending or not retakes.empty() or inflight[0] > 0:
                 self.checkpoint()
+                if fatal:
+                    raise SystemExit(fatal[0])
                 try:
                     it = retakes.get_nowait()
                 except queue.Empty:
@@ -325,6 +404,9 @@ class Studio:
                         time.sleep(0.2)
                         continue
                     it = pending.pop(0)
+                if self.stale(it):
+                    skipped(it)
+                    continue
                 live.set(state=label, current=dict(name=it.name, text=it.text, attempt=it.attempt))
                 who = it.name.split('/')[1] if it.name.startswith('cast/') else it.name.split('/')[0]
                 live.log(f'{st["done"] + 1}/{total} {who}: {it.text}')
@@ -334,9 +416,10 @@ class Studio:
                     fails = 0
                 except Exception as e:
                     fails += 1
-                    st['errors'] += 1
+                    with state:
+                        st['errors'] += 1
+                        live.set(errors=st['errors'])
                     live.log(f'ERROR making {it.name}: {e}', 'error')
-                    live.set(errors=st['errors'])
                     if not self.fake:
                         with contextlib.suppress(Exception):
                             model.torch.cuda.empty_cache()
@@ -347,8 +430,19 @@ class Studio:
                 live.time('generate', gen_s)
                 with state:
                     inflight[0] += 1
-                work.put((it, a, gen_s))
-                if st['done'] % 20 == 0:
+                while True:  # a full queue (slow disk, dead writer) must never make Stop unreachable
+                    try:
+                        work.put((it, a, gen_s), timeout=0.5)
+                        break
+                    except queue.Full:
+                        try:
+                            self.checkpoint()
+                        except BaseException:
+                            with state:
+                                inflight[0] -= 1
+                            raise
+                made_n += 1
+                if made_n % 20 == 1:
                     live.set(gpu_mem=model.gpu_note())
         finally:
             for _ in writers:
@@ -388,37 +482,63 @@ class Studio:
             return
         self.make_all(items, 'making game lines')
 
+    def plan_counts(self) -> dict:
+        """What is left to make, for the page. Counting walks the whole game (seconds), so the answer is kept for a
+        minute or until something that changes it happens (a settings change, a finished job, a verdict, a pick)."""
+        key = (self.rev, tuple(self.settings['voices']))
+        if self.plan_cache and self.plan_cache[0] == key and time.time() - self.plan_cache[1] < 60:
+            return self.plan_cache[2]
+        items = self.plan_make(live=Quiet())  # only counting: must not touch a running job's progress
+        by: dict[str, int] = {}
+        for i in items:
+            v = i.name.split('/')[0]
+            by[v] = by.get(v, 0) + 1
+        res = dict(make=len(items), by=by, heard=sum(1 for i in items if i.n), cast_left=len(self.cast_items(None, True)))
+        self.plan_cache = (key, time.time(), res)
+        return res
+
     # ------------------------------------------------------------------ Cast: a voice for every person
     def actors(self) -> dict:
         return E.read_json(self.out / 'cast' / 'actors.json', {})
 
-    def save_actors(self, a: dict) -> None:
-        E.write_json(self.out / 'cast' / 'actors.json', a)
+    def edit_actors(self, fn):
+        return self.edit(self.out / 'cast' / 'actors.json', fn, {})
+
+    def cast_rows(self) -> dict[str, dict]:
+        """Per-person facts that only change when the cast sheet does (worked out once)."""
+        with self.dlock:
+            if self.rows is None:
+                imgs = {f.stem for f in (REPO / 'packages/client/public/cast/img').glob('*.webp')}
+                rows = {}
+                for c in self.cast_data().get('characters', []):
+                    if c.get('group') == 'shared' or c['id'] in NOT_CAST:
+                        continue
+                    own = [l for l in c.get('lines', []) if l.get('t')]
+                    top = sorted(own, key=lambda l: -int(l.get('n') or 0))[:6]
+                    rows[c['id']] = dict(
+                        id=c['id'], name=c.get('name'), group=c.get('group'), bio=c.get('bio', ''), quote=c.get('quote', ''),
+                        call=c.get('call') or c.get('where', ''), sex=c.get('sex', 'either'), slot=c.get('slot'),
+                        lines=len(own), heard=sum(int(l.get('n') or 0) for l in own), desc=self.describe(c),
+                        img=c['id'] in imgs, _keys=[l['k'] for l in own], _top=[(l['t'], l['k']) for l in top], _slot=game_slot(c))
+                self.rows = rows
+            return self.rows
 
     def people(self) -> list[dict]:
-        acts = self.actors()
-        game = self.game_cast()
+        acts, game, have = self.actors(), self.game_cast(), self.cast_files()
+        slots = game.get('slots', {})
         res = []
-        for c in self.cast_data().get('characters', []):
-            if c.get('group') == 'shared' or c['id'] in NOT_CAST:
-                continue
-            a = acts.get(c['id'], {})
-            own = [l for l in c.get('lines', []) if l.get('t')]
-            made = sum(1 for l in own if (self.out / 'cast' / c['id'] / (l['k'] + '.m4a')).exists())
-            reacts = [r for r in REACTIONS if (self.out / 'cast' / c['id'] / 'reaction' / (r + '.m4a')).exists()]
-            res.append(dict(id=c['id'], name=c.get('name'), group=c.get('group'), bio=c.get('bio', ''), quote=c.get('quote', ''),
-                            call=c.get('call') or c.get('where', ''), sex=c.get('sex', 'either'), slot=c.get('slot'),
-                            lines=len(own), made=made, reactions=reacts, voice=a.get('voice'), desc=a.get('desc') or self.describe(c),
-                            vsex=a.get('sex'), installed=game.get('slots', {}).get(game_slot(c)) == c['id'],
-                            heard=sum(int(l.get('n') or 0) for l in own), verdict=a.get('verdict'), note=a.get('note') or '',
-                            img=(REPO / 'packages/client/public/cast/img' / f'{c["id"]}.webp').exists(),
-                            samples=[dict(t=l['t'], f=f'cast/{c["id"]}/{l["k"]}.m4a') for l in
-                                     sorted(own, key=lambda l: -int(l.get('n') or 0))[:6]
-                                     if (self.out / 'cast' / c['id'] / (l['k'] + '.m4a')).exists()][:4]))
+        for pid, r in self.cast_rows().items():
+            a = acts.get(pid, {})
+            res.append(dict({k: v for k, v in r.items() if k[0] != '_'},
+                        made=sum(f'cast/{pid}/{k}' in have for k in r['_keys']),
+                        reactions=[x for x in REACTIONS if f'cast/{pid}/reaction/{x}' in have],
+                        voice=a.get('voice'), desc=a.get('desc') or r['desc'], vsex=a.get('sex'),
+                        installed=slots.get(r['_slot']) == pid, verdict=a.get('verdict'), note=a.get('note') or '',
+                        samples=[dict(t=t, f=f'cast/{pid}/{k}.m4a') for t, k in r['_top'] if f'cast/{pid}/{k}' in have][:4]))
         return res
 
     def describe(self, c: dict) -> str:
-        """A starting description for a person's voice, from their bio. Eric edits it in the Cast tab."""
+        """A starting description for a person's voice, from their bio. Eric edits it in the People tab."""
         sex = c.get('sex', 'either')
         who = {'m': 'man', 'f': 'woman'}.get(sex, random.Random(c['id']).choice(['man', 'woman']))
         age = random.Random(c['id'] + 'a').choice(['young', 'thirty-something', 'middle-aged', 'older'])
@@ -430,14 +550,16 @@ class Studio:
 
     def audition(self, pid: str, desc: str, sex: str, takes: int) -> None:
         """Design takes of a new voice from words alone (no voice clip), each saying the person's quote."""
-        c = next((c for c in self.cast_data()['characters'] if c['id'] == pid), None)
-        if not c:
+        c = self.char(pid)
+        if not c.get('name'):
             return
         model = self.voice()
         line = audition_line(c)
         d = self.out / 'cast' / pid / 'auditions'
         d.mkdir(parents=True, exist_ok=True)
         for i in range(takes):
+            if self.stop_ev.is_set():
+                raise Stop()
             seed = random.randrange(2**31)
             self.live.set(state=f'auditioning a voice for {c.get("name")}', current=dict(name=pid, text=line, attempt=i))
             a = model.make(line, None, seed, style=desc)
@@ -446,42 +568,58 @@ class Studio:
             self.live.log(f'Audition {i + 1}/{takes} for {c.get("name")} ({pid}), seed {seed}.')
             self.lab.insert(0, dict(id=f'{pid}:{seed}', kind='audition', person=pid, file=f'cast/{pid}/auditions/{seed}.wav',
                                     text=line, style=desc, seed=seed, secs=round(len(a) / SR, 1), sex=sex))
-        self.live.set(state='auditions ready: pick one in the Cast tab', current=None)
+        self.live.set(state='auditions ready: pick one in the People tab', current=None)
+
+    def put(self, src: Path, dst: Path) -> None:
+        """Copy so a half-copied file is never seen (a voice clip is read by the next line made)."""
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dst.with_name(dst.stem + '.part' + dst.suffix)
+        shutil.copyfile(src, tmp)
+        tmp.replace(dst)
 
     def pick_voice(self, pid: str, file: str, desc: str, sex: str) -> str:
         src = (self.out / file).resolve()
         if not src.is_relative_to(self.out.resolve()) or not src.exists():
             return 'That take is gone.'
         dst = self.out / 'cast' / pid / 'voice.wav'
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        old = dst.read_bytes() if dst.exists() else b''
-        shutil.copyfile(src, dst)
-        acts = self.actors()
-        keep = {k: v for k, v in acts.get(pid, {}).items() if k in ('redo', 'history', 'note')}
-        acts[pid] = dict(keep, voice=str(dst.relative_to(self.out)).replace('\\', '/'), desc=desc,
-                         sex=sex if sex in ('m', 'f') else 'm', picked=time.strftime('%Y-%m-%d %H:%M'),
-                         seed=int(re.sub(r'\D', '', Path(file).stem) or 0) if 'auditions' in file else None)
-        self.save_actors(acts)
-        if old and old != dst.read_bytes():  # a new voice: the old takes no longer match
-            for f in (self.out / 'cast' / pid).rglob('*.sig'):
-                f.unlink()
+        seed = int(re.sub(r'\D', '', Path(file).stem) or 0) if 'auditions' in file else None
+
+        def upd(acts):
+            keep = {k: v for k, v in acts.get(pid, {}).items() if k in ('redo', 'history', 'note')}
+            acts[pid] = dict(keep, voice=str(dst.relative_to(self.out)).replace('\\', '/'), desc=desc,
+                             sex=sex if sex in ('m', 'f') else 'm', picked=time.strftime('%Y-%m-%d %H:%M'), seed=seed)
+
+        with self.clip_lock:
+            old = dst.read_bytes() if dst.exists() else b''
+            if old != src.read_bytes():
+                self.put(src, dst)
+            self.edit_actors(upd)
+            if old and old != dst.read_bytes():  # a new voice: the old takes no longer match, clips in the queue are dropped
+                self.vgen[pid] = self.vgen.get(pid, 0) + 1
+                for f in (self.out / 'cast' / pid).rglob('*.sig'):
+                    f.unlink()
+        self.touch()
         self.live.log(f'Voice picked for {pid}. Its lines will be made in this voice.')
         return ''
 
     def use_file(self, pid: str, path: str, sex: str) -> str:
         p = Path(path.strip().strip('"'))
-        if not p.exists():
+        if not p.is_file():
             return f'No file at {p}'
+        ff = shutil.which('ffmpeg')
+        if not ff:
+            return 'ffmpeg is missing. Install it: winget install --id Gyan.FFmpeg -e'
         dst = self.out / 'cast' / pid / 'auditions' / ('file-' + slug(p.stem) + '.wav')
         dst.parent.mkdir(parents=True, exist_ok=True)
-        ff = shutil.which('ffmpeg')
         subprocess.run([ff, '-loglevel', 'error', '-y', '-i', str(p), '-ac', '1', '-ar', str(SR), '-t', '20', str(dst)],
                        check=True, creationflags=E.NO_WINDOW)
         return self.pick_voice(pid, str(dst.relative_to(self.out)), f'from {p.name}', sex)
 
     def cast_items(self, ids: list[str] | None, reactions: bool, sample: int = 0) -> list[Item]:
         """Clips still to make for people with a voice. sample=N: only their N most-heard lines and a scream."""
+        gens = dict(self.vgen)  # before the actors are read: a Redo bumps this after it edits them
         acts = self.actors()
+        have = self.cast_files()
         items = []
         done_elsewhere = set(E.read_json(REPO / 'rent-skip.json', []))
         for c in self.cast_data().get('characters', []):
@@ -491,25 +629,25 @@ class Studio:
             ref = self.out / acts[pid]['voice']
             if not ref.exists():
                 continue
-            rh = sha(ref.read_bytes())
+            rh, gen = self.refhash(ref), gens.get(pid, 0)
             own = sorted(c.get('lines', []), key=lambda l: -int(l.get('n') or 0))
             for l in own[:sample] if sample else own:
                 if not l.get('t') or '{' in l['t']:
                     continue
                 name = f'cast/{pid}/{l["k"]}'
                 sig = sha(f'{E.SETTINGS}|{rh}|{l["t"]}'.encode())
-                if name in done_elsewhere or ((self.out / (name + '.m4a')).exists() and read_text(self.out / (name + '.sig')) == sig):
+                if name in done_elsewhere or (name in have and read_text(self.out / (name + '.sig')) == sig):
                     continue
-                items.append(Item(name, l['t'], str(ref), pid + '/' + l['k'], sig, n=int(l.get('n') or 0)))
+                items.append(Item(name, l['t'], str(ref), pid + '/' + l['k'], sig, n=int(l.get('n') or 0), gen=gen))
             if reactions:
                 for r in (['scream'] if sample else REACTIONS):
                     name = f'cast/{pid}/reaction/{r}'
-                    if name in done_elsewhere or (self.out / (name + '.m4a')).exists():
+                    if name in done_elsewhere or name in have:
                         continue
                     p = PRESETS[r]
                     style = p['style'].replace('him', 'them')
                     items.append(Item(name, p['text'], str(ref), pid + '/' + r, sha(f'{rh}|{r}'.encode()), style=style,
-                                      n=10**6))
+                                      n=10**6, gen=gen))
         if not sample:  # a sample goes person by person, so each one is ready to review as soon as possible
             items.sort(key=lambda i: -i.n)
         return items
@@ -527,16 +665,15 @@ class Studio:
 
     def auto_cast(self, ids: list[str] | None) -> None:
         """Give everyone without a voice one: design a voice from their bio and keep the first good take."""
-        acts = self.actors()
-        todo = [p for p in self.people() if not acts.get(p['id'], {}).get('voice')
-                and (not ids or p['id'] in ids)]
+        todo = [p for p in self.people() if not p['voice'] and (not ids or p['id'] in ids)]
         self.live.log(f'Auto-cast: designing a voice for {len(todo)} people (about 10-20 s each). '
                       'Listen afterwards and redo any you dislike.')
         model = self.voice()
         checker = E.Checker(self.live, False)
         for k, p in enumerate(todo):
             self.checkpoint()
-            line = audition_line(next(c for c in self.cast_data()['characters'] if c['id'] == p['id']))
+            acts = self.actors()  # fresh each time: a Redo note may have arrived while the last one was made
+            line = audition_line(self.char(p['id']))
             self.live.set(state='auto-cast', current=dict(name=p['id'], text=line, attempt=0), total=len(todo), done=k)
             for tries in range(3):
                 seed = zlib.crc32((p['id'] + str(tries) + 'r' * acts.get(p['id'], {}).get('redo', 0)).encode())
@@ -556,37 +693,43 @@ class Studio:
         """Casting session: a voice for everyone without one, then N of their most-heard lines and a scream."""
         self.auto_cast(None)
         ids = [p['id'] for p in self.people() if p['voice'] and not p.get('verdict')]
-        self.live.log(f'Sample: {n} lines and a scream for {len(ids)} people. Review them in the Cast tab.')
+        self.live.log(f'Sample: {n} lines and a scream for {len(ids)} people. Review them in the People tab.')
         self.run_cast(ids, True, None, sample=n)
 
     def verdict(self, pid: str, v: str, note: str = '') -> None:
         """Eric's Love / Redo, with his words. Every pick is kept in the person's history and written to
         review.json, which Send puts in the repo so Claude can read what he meant and write a better voice prompt."""
-        acts = self.actors()
-        a = acts.setdefault(pid, {})
         note = (note or '').strip()
-        a.setdefault('history', []).append(dict(when=time.strftime('%Y-%m-%d %H:%M'), verdict=v or 'clear',
-                                                note=note, desc=a.get('desc'), seed=a.get('seed')))
-        a['note'] = note
-        if v == 'redo':  # a new voice next time: forget this one and its takes
-            if note:  # his words go straight into the voice description for the next try
-                a['desc'] = redo_prompt(a.get('desc') or self.describe(self.char(pid)), note)
-            a.update(redo=a.get('redo', 0) + 1, voice=None, verdict=None)
-            root = self.out / 'cast' / pid
-            for f in list(root.rglob('*')) if root.exists() else []:
-                if f.is_file() and 'auditions' not in f.parts:
-                    f.unlink()
+
+        def upd(acts):
+            a = acts.setdefault(pid, {})
+            a.setdefault('history', []).append(dict(when=time.strftime('%Y-%m-%d %H:%M'), verdict=v or 'clear',
+                                                    note=note, desc=a.get('desc'), seed=a.get('seed')))
+            a['note'] = note
+            if v == 'redo':  # a new voice next time: forget this one and its takes
+                if note:  # his words go straight into the voice description for the next try
+                    a['desc'] = redo_prompt(a.get('desc') or self.describe(self.char(pid)), note)
+                a.update(redo=a.get('redo', 0) + 1, voice=None, verdict=None)
+            else:
+                a['verdict'] = v or None
+
+        with self.clip_lock:  # clips for this person that are being saved right now land first, then go with the rest
+            self.edit_actors(upd)
+            if v == 'redo':
+                self.vgen[pid] = self.vgen.get(pid, 0) + 1  # clips still waiting in a running job are dropped
+                root = self.out / 'cast' / pid
+                for f in list(root.rglob('*')) if root.exists() else []:
+                    if f.is_file() and 'auditions' not in f.parts:
+                        f.unlink()
+                prefix = f'cast/{pid}/'  # their clips are gone, so they are not "needs a listen" any more
+                self.edit(self.out / 'flagged.json', lambda d: [d.pop(k) for k in [k for k in d if k.startswith(prefix)]], {})
+        if v == 'redo':
             self.live.log(f'{pid}: voice dropped. "Sample everyone" designs a new one'
                           + (f' using your note: "{note}".' if note else '.'))
-        else:
-            a['verdict'] = v or None
-        self.save_actors(acts)
-        self.review()
+        self.touch()
+        self.review(save=True)
 
-    def char(self, pid: str) -> dict:
-        return next((c for c in self.cast_data().get('characters', []) if c['id'] == pid), {'id': pid})
-
-    def review(self) -> dict:
+    def review(self, save: bool = False) -> dict:
         """Everything Eric said about each voice, for Claude: the prompt used, his verdict and notes, past tries."""
         acts = self.actors()
         rows = []
@@ -600,7 +743,9 @@ class Studio:
                              history=a['history']))
         doc = dict(updated=time.strftime('%Y-%m-%d %H:%M'), model='VoxCPM2 voice design (style words before the line)',
                    loved=sum(r['verdict'] == 'love' for r in rows), people=rows)
-        E.write_json(self.out / 'cast' / 'review.json', doc)
+        if save:
+            with self.jlock:
+                E.write_json(self.out / 'cast' / 'review.json', doc)
         return doc
 
     def install_cast(self) -> tuple[int, int, list[str]]:
@@ -608,6 +753,7 @@ class Studio:
         of yet keeps playing in the shared voice; Eric's own screams play where a person has no scream yet."""
         acts = self.actors()
         flagged = E.read_json(self.out / 'flagged.json', {})
+        lengths = E.read_json(self.out / 'lengths.json', {})
         target = REPO / 'content/voices/cast.json'
         cast = E.read_json(target, {'slots': {}, 'seconds': {}})
         cast.setdefault('sexes', {})
@@ -627,10 +773,10 @@ class Studio:
                 key = f'{pid}/{rel}'
                 dst = public / (key + '.m4a')
                 dst.parent.mkdir(parents=True, exist_ok=True)
-                if not dst.exists() or dst.read_bytes() != m4a.read_bytes():
-                    shutil.copyfile(m4a, dst)
+                if not dst.exists() or dst.stat().st_size != m4a.stat().st_size or dst.read_bytes() != m4a.read_bytes():
+                    self.put(m4a, dst)
                     files += 1
-                cast['seconds'][key] = self.length(m4a)
+                cast['seconds'][key] = self.length(m4a, lengths)
                 got += 1
             if got:
                 cast['slots'][slot] = pid
@@ -641,7 +787,10 @@ class Studio:
         cast['slots'] = dict(sorted(cast['slots'].items()))
         cast['seconds'] = dict(sorted(cast['seconds'].items()))
         cast['sexes'] = dict(sorted(cast['sexes'].items()))
-        target.write_text(json.dumps(cast, indent=2) + '\n', encoding='utf8')
+        tmp = target.with_name('cast.json.part')  # the game reads this file: never leave it half written
+        tmp.write_text(json.dumps(cast, indent=2) + '\n', encoding='utf8')
+        tmp.replace(target)
+        self.game_cache = None
         return people, files, skipped
 
     # ------------------------------------------------------------------ Lab
@@ -649,6 +798,8 @@ class Studio:
         model = self.voice()
         d = self.out / 'lab'
         for i in range(takes):
+            if self.stop_ev.is_set():
+                raise Stop()
             seed = random.randrange(2**31)
             self.live.set(current=dict(name='lab', text=text, attempt=i), state=f'Lab: take {i + 1} of {takes}')
             t = time.perf_counter()
@@ -691,25 +842,21 @@ class Studio:
             return 'That take is gone.'
         if person and cue in REACTIONS:  # a person's own yelp / gasp / scream for the game
             dst = self.out / 'cast' / person / 'reaction' / f'{cue}.wav'
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(src, dst)
+            self.put(src, dst)
             E.to_m4a(dst, dst.with_suffix('.m4a'))
             self.live.log(f'Kept as {person}\'s {cue}. "Send" puts it in the game.')
-            return ''
-        if as_name:  # a new reusable voice
-            dst = self.out / 'voices' / f'{slug(as_name)}.wav'
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(src, dst)
+        elif as_name:  # a new reusable voice
+            self.put(src, self.out / 'voices' / f'{slug(as_name)}.wav')
             self.live.log(f'Saved voice "{slug(as_name)}": it is in every voice list now.')
-            return ''
-        dst = self.out / 'keepers' / src.name
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(src, dst)
-        self.live.log(f'Kept {dst}')
+        else:
+            self.put(src, self.out / 'keepers' / src.name)
+            self.live.log(f'Kept {self.out / "keepers" / src.name}')
+        self.touch()
         return ''
 
     # ------------------------------------------------------------------ Speed test
     def speed_test(self, modes: list[str], per_voice: int) -> None:
+        per_voice = max(1, per_voice)
         lines = E.game_lines(self.settings['voices'], self.live)
         pick = []
         for v in self.settings['voices']:
@@ -720,34 +867,32 @@ class Studio:
         order = {'Standard': ('bf16', False), 'Turbo': ('fp16', False), 'Turbo + graphs': ('fp16', True),
                  'Standard + graphs': ('bf16', True)}
         modes = sorted((m for m in modes if m in order), key=lambda m: (order[m][0] == 'fp16', order[m][1]))
+        if not pick or not modes:
+            self.live.log('Speed test: nothing to test (no lines, or no mode ticked).', 'warn')
+            return
         res = {}
-        keep = dict(self.settings)
         gold = self.out / 'speedtest'
         shutil.rmtree(gold, ignore_errors=True)
-        try:
-            for m in modes:
-                self.settings['precision'], self.settings['graphs'] = order[m]
-                model = self.voice()
-                warm = pick[0]
-                self.live.log(f'Speed test: {m}. One warm-up line first (not timed).')
-                model.make(warm['text'], warm['voice'], 1)
-                gen = audio = 0.0
-                for i, l in enumerate(pick):
-                    self.checkpoint()
-                    self.live.set(state=f'speed test: {m}', current=dict(name=f'{l["voice"]}/{l["key"]}', text=l['text'],
-                                                                           attempt=m), total=len(pick), done=i)
-                    seed = (zlib.crc32(l['key'].encode())) % 2**32
-                    t = time.perf_counter()
-                    a = model.make(l['text'], l['voice'], seed)
-                    dt = time.perf_counter() - t
-                    gen += dt
-                    audio += len(a) / SR
-                    E.write_wav(gold / slug(m) / l['voice'] / f'{l["key"]}.wav', a)
-                    self.live.log(f'  {m}: {dt:.1f} s for {len(a) / SR:.1f} s of speech  ({l["text"][:50]})')
-                res[m] = dict(secs_per_line=round(gen / len(pick), 2), realtime=round(audio / gen, 2) if gen else 0,
-                              mode=self.model.mode if self.model else m, gpu_mem=self.model.gpu_note() if self.model else '')
-        finally:
-            self.settings.update(precision=keep['precision'], graphs=keep['graphs'])
+        for m in modes:
+            model = self.voice(*order[m])
+            warm = pick[0]
+            self.live.log(f'Speed test: {m}. One warm-up line first (not timed).')
+            model.make(warm['text'], warm['voice'], 1)
+            gen = audio = 0.0
+            for i, l in enumerate(pick):
+                self.checkpoint()
+                self.live.set(state=f'speed test: {m}', current=dict(name=f'{l["voice"]}/{l["key"]}', text=l['text'],
+                                                                       attempt=m), total=len(pick), done=i)
+                seed = (zlib.crc32(l['key'].encode())) % 2**32
+                t = time.perf_counter()
+                a = model.make(l['text'], l['voice'], seed)
+                dt = time.perf_counter() - t
+                gen += dt
+                audio += len(a) / SR
+                E.write_wav(gold / slug(m) / l['voice'] / f'{l["key"]}.wav', a)
+                self.live.log(f'  {m}: {dt:.1f} s for {len(a) / SR:.1f} s of speech  ({l["text"][:50]})')
+            res[m] = dict(secs_per_line=round(gen / len(pick), 2), realtime=round(audio / gen, 2) if gen else 0,
+                          mode=self.model.mode if self.model else m, gpu_mem=self.model.gpu_note() if self.model else '')
         base = res.get('Standard', next(iter(res.values()), {})).get('secs_per_line') or 1
         for m in res:
             res[m]['speedup'] = round(base / res[m]['secs_per_line'], 2) if res[m]['secs_per_line'] else 0
@@ -776,7 +921,7 @@ class Studio:
             j = E.Job(l)
             if E.in_game(l) or j.name in have or j.key in have or E.finished(self.out, j, E.stamp(j)):
                 skip.append(j.name)
-        skip += [i for i in self.done_cast_names()]
+        skip += self.cast_files()
         dest = self.out / 'rent' / f'paid-leave-voices-{time.strftime("%Y%m%d-%H%M")}.zip'
         dest.parent.mkdir(parents=True, exist_ok=True)
         refs = E.VOX / 'GameBatch' / 'references'
@@ -805,9 +950,6 @@ class Studio:
             subprocess.Popen(['explorer', '/select,', str(dest)])
         return dest
 
-    def done_cast_names(self) -> list[str]:
-        return [m.relative_to(self.out).with_suffix('').as_posix() for m in (self.out / 'cast').rglob('*.m4a')]
-
     def results_zip(self) -> Path:
         """Everything made here, small: m4a clips, proofs, the listen list, and each clip's length."""
         import zipfile
@@ -820,9 +962,8 @@ class Studio:
                 if rel.startswith(('rent/', 'speedtest/', 'golden/')):
                     continue
                 z.write(m, rel + '.m4a')
-                for ext in ('.sig',):
-                    if m.with_suffix(ext).exists():
-                        z.write(m.with_suffix(ext), rel + ext)
+                if m.with_suffix('.sig').exists():
+                    z.write(m.with_suffix('.sig'), rel + '.sig')
                 w = m.with_suffix('.wav')
                 if w.exists():
                     with contextlib.suppress(Exception):
@@ -845,31 +986,32 @@ class Studio:
         with zipfile.ZipFile(zpath) as z:
             for info in z.infolist():
                 name = info.filename
-                if name.startswith('rented-') or name == 'lengths.json' or '..' in name or name.startswith('/'):
+                if (name.startswith(('rented-', '/', '\\')) or name == 'lengths.json' or '..' in name or ':' in name
+                        or info.is_dir()):
                     continue
                 dst = self.out / name
                 dst.parent.mkdir(parents=True, exist_ok=True)
-                with z.open(info) as src, open(dst, 'wb') as f:
+                tmp = dst.with_name(dst.name + '.part')
+                with z.open(info) as src, open(tmp, 'wb') as f:
                     shutil.copyfileobj(src, f)
+                tmp.replace(dst)
                 n += name.endswith('.m4a')
-            lengths = E.read_json(self.out / 'lengths.json', {})
-            lengths.update(json.loads(z.read('lengths.json')))
-            E.write_json(self.out / 'lengths.json', lengths)
-            for f in ('flagged.json', 'attempts.json', 'kept.json'):
-                if 'rented-' + f in z.namelist():
-                    mine = E.read_json(self.out / f, {})
-                    mine.update(json.loads(z.read('rented-' + f)))
-                    E.write_json(self.out / f, mine)
-        live.log(f'Brought back {n} clips from the rented machine. Next: check Listen, then Send.')
+            for f, member in (('lengths.json', 'lengths.json'), ('flagged.json', 'rented-flagged.json'),
+                              ('attempts.json', 'rented-attempts.json'), ('kept.json', 'rented-kept.json')):
+                if member in z.namelist():
+                    got = json.loads(z.read(member))
+                    self.edit(self.out / f, lambda d: d.update(got), {})
+        zpath.unlink(missing_ok=True)
+        self.touch()
+        live.log(f'Brought back {n} clips from the rented machine. Next: check the flagged ones under Shared lines, then Send.')
         live.set(state=f'brought back {n} clips')
 
-    def length(self, m4a: Path) -> float:
+    def length(self, m4a: Path, lengths: dict) -> float:
         wav = m4a.with_suffix('.wav')
         if wav.exists():
             import soundfile as sf
             return round(sf.info(str(wav)).duration, 4)
-        rel = m4a.relative_to(self.out).with_suffix('').as_posix()
-        got = E.read_json(self.out / 'lengths.json', {}).get(rel)
+        got = lengths.get(m4a.relative_to(self.out).with_suffix('').as_posix())
         if got:
             return got
         r = subprocess.run([shutil.which('ffprobe') or 'ffprobe', '-v', 'error', '-show_entries', 'format=duration',
@@ -893,7 +1035,7 @@ class Studio:
                 live.log(f"People's own voices: {people} people bound to their voice, {files} new clips copied in.")
                 if skipped:
                     live.log(f'{len(skipped)} people have a voice picked but no lines made yet; they keep the shared voice.')
-            rv = self.review()
+            rv = self.review(save=True)
             if rv['people']:
                 E.write_json(REPO / 'content/voices/cast-review.json', rv)
                 live.log(f"Your notes on {len(rv['people'])} voices go along too, so Claude can read them.")
@@ -903,6 +1045,8 @@ class Studio:
                          'Kokoro as a stand-in.')
         args.before = before
         E.send(args, live)
+        self.game_cache = None
+        self.touch()
         live.set(state='sent (see the log)')
 
 
@@ -1001,7 +1145,7 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
                          rented=bool(token), os=os.name)
                 return self.reply(200, s)
             if path == '/api/lab':
-                return self.reply(200, dict(takes=st.lab, presets=PRESETS, voices=st.voice_choices()))
+                return self.reply(200, dict(takes=list(st.lab), presets=PRESETS, voices=st.voice_choices()))
             if path == '/api/people':
                 return self.reply(200, dict(people=st.people(), reactions=REACTIONS))
             if path == '/api/review':
@@ -1011,13 +1155,7 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
             if path == '/api/speed':
                 return self.reply(200, E.read_json(out / 'speedtest' / 'result.json', {}))
             if path == '/api/plan':
-                items = st.plan_make(live=Quiet())  # only counting: must not touch a running job's progress
-                by = {}
-                for i in items:
-                    v = i.name.split('/')[0]
-                    by[v] = by.get(v, 0) + 1
-                cast_left = len(st.cast_items(None, True))
-                return self.reply(200, dict(make=len(items), by=by, heard=sum(1 for i in items if i.n), cast_left=cast_left))
+                return self.reply(200, st.plan_counts())
             if path.startswith('/img/'):
                 f = REPO / 'packages/client/public/cast/img' / Path(unquote(path[5:])).name
                 if f.suffix == '.webp' and f.exists():
@@ -1037,9 +1175,20 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
         def do_POST(self):
             if not self.allowed({}):
                 return self.reply(403, {})
-            n = int(self.headers.get('Content-Length') or 0)
-            name = urlparse(self.path).path.strip('/').removeprefix('api/')
+            try:
+                res = self.act(urlparse(self.path).path.strip('/').removeprefix('api/'), int(self.headers.get('Content-Length') or 0))
+                self.reply(200 if res is not None else 404, res or {})
+            except Exception as e:  # a bad request must answer with its reason, not drop the connection
+                st.live.log(f'Request {self.path} failed: {e!r}', 'error')
+                self.reply(200, dict(ok=False, error=f'{type(e).__name__}: {e}'))
+
+        def act(self, name: str, n: int):
+            """Run one button. Returns the reply (ok, and an error text for the page to show); None if there is no such button."""
             if name == 'bring-back':  # the results zip, uploaded from the page
+                if st.task:  # not while a job runs: say so before taking a big upload
+                    while n > 0:
+                        n -= len(self.rfile.read(min(n, 1 << 20)) or b'\0' * n)
+                    return dict(ok=False, error=f'Busy with "{st.task}". Stop it first.')
                 dest = out / 'rent' / 'brought-back.zip'
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 with open(dest, 'wb') as f:
@@ -1051,18 +1200,27 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
                         f.write(chunk)
                         left -= len(chunk)
                 err = st.start('bringing back clips', lambda: st.bring_back(dest))
-                return self.reply(200, dict(ok=not err, error=err))
+                return dict(ok=not err, error=err)
             b = json.loads(self.rfile.read(n) or b'{}') if n else {}
             st.ping = time.time()
             err = ''
             if name == 'settings':
-                for k in ('precision', 'graphs', 'order', 'words', 'voices'):
+                s = st.settings
+                if b.get('precision') in ('bf16', 'fp16'):
+                    s['precision'] = b['precision']
+                if b.get('order') in ('heard', 'game'):
+                    s['order'] = b['order']
+                for k in ('graphs', 'words'):
                     if k in b:
-                        st.settings[k] = b[k]
-                E.write_json(out / 'studio-settings.json', st.settings)
-                st.live.log(f'Settings: {"Turbo (fp16)" if st.settings["precision"] == "fp16" else "Standard"}'
-                            f'{" + graphs" if st.settings["graphs"] else ""}, order {st.settings["order"]}, '
-                            f'word check {"on" if st.settings["words"] else "off"}. Takes effect on the next clip.')
+                        s[k] = bool(b[k])
+                if isinstance(b.get('voices'), list) and b['voices']:
+                    s['voices'] = [str(v) for v in b['voices']]
+                with st.jlock:
+                    E.write_json(out / 'studio-settings.json', s)
+                st.touch()
+                st.live.log(f'Settings: {"Turbo (fp16)" if s["precision"] == "fp16" else "Standard"}'
+                            f'{" + graphs" if s["graphs"] else ""}, order {s["order"]}, '
+                            f'word check {"on" if s["words"] else "off"}. Takes effect on the next clip.')
             elif name == 'make':
                 lim = int(b.get('limit') or 0) or None
                 err = st.start('making game lines', lambda: st.run_make(lim))
@@ -1077,7 +1235,7 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
             elif name == 'auto-cast':
                 err = st.start('auto-cast', lambda: st.auto_cast(b.get('ids') or None))
             elif name == 'audition':
-                st.quick.put(lambda: st.audition(b['id'], b.get('desc', ''), b.get('sex', 'm'), int(b.get('takes', 3))))
+                st.quick.put(lambda: st.audition(b['id'], b.get('desc', ''), b.get('sex', 'm'), max(1, min(12, int(b.get('takes', 3))))))
             elif name == 'pick-voice':
                 err = st.pick_voice(b['id'], b['file'], b.get('desc', ''), b.get('sex', 'm'))
             elif name == 'voice-file':
@@ -1097,14 +1255,17 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
             elif name == 'send':
                 err = st.start('sending to the game', lambda: st.send(bool(b.get('cast', True)), bool(b.get('prune', True))))
             elif name == 'pause':
-                st.pause_ev.set()
+                if st.task:  # a Pause with nothing running would leave the page saying "paused"
+                    st.pause_ev.set()
             elif name == 'resume':
                 st.pause_ev.clear()
             elif name == 'stop':
-                st.stop_ev.set()
+                st.stop_ev.set()  # also ends a Lab run; the worker clears it again when nothing is running
                 st.pause_ev.clear()
             elif name in ('flag-keep', 'flag-redo'):
-                E.review(out, b, name == 'flag-keep')
+                with st.jlock:
+                    E.review(out, b, name == 'flag-keep')
+                st.touch()
             elif name == 'open':
                 target = out / (b.get('sub') or '')
                 if os.name == 'nt' and target.exists():
@@ -1113,8 +1274,8 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
                 st.stop_ev.set()
                 threading.Timer(0.5, lambda: os._exit(0)).start()
             else:
-                return self.reply(404, {})
-            self.reply(200, dict(ok=not err, error=err))
+                return None
+            return dict(ok=not err, error=err)
 
     srv = ThreadingHTTPServer((host, PORT), H)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -1186,7 +1347,7 @@ def main(argv=None) -> int:
     try:  # close by itself when the window has been gone a while and nothing is running
         while True:
             time.sleep(5)
-            idle = not st.task and st.long.empty() and st.quick.empty()
+            idle = not st.task and st.quick.empty()
             if idle and time.time() - st.ping > 90 and not a.no_window:
                 st.live.log('Window closed and nothing running: the studio is shutting down.')
                 break

@@ -16,24 +16,28 @@ progress, pause/stop and every option are inside one window.
 
 ## Tabs
 
-- **Make lines**: the old engine's job (role voices), with speed mode (Standard, or Turbo = half precision,
-  which the 2070 Super can do in hardware and bf16 it cannot), optional graph mode, which voices, most-heard first.
-- **Cast**: a unique voice per person (the game's cast slots, `content/voices/cast.json`).
+- **People**: a unique voice per person (the game's cast slots, `content/voices/cast.json`). Four buttons, in order:
   1. *Sample everyone*: designs a voice from each person's bio, then makes 3 of their most-heard lines and a scream.
-  2. *Review*: each person's face, samples and scream, with **Love** or **Redo voice** and a box for what is wrong.
-     A note on Redo goes into the front of their next voice description. Every verdict and note is kept in
-     `out/cast/review.json` and goes into the repo as `content/voices/cast-review.json` on Send, so a Claude
-     thread can read what Eric meant and write better voice prompts. "Copy my notes for Claude" puts the same
-     thing on the clipboard.
-  3. *Make the rest for loved people*, then Send.
+  2. *Review*: the list on the left, one person on the right with their face, clips, a note box, **Redo voice** and
+     **Love it**. Either one moves on to the next person and starts playing. Keys: Space plays, L loves, R redoes,
+     arrows move. A note on Redo goes into the front of their next voice description. Every verdict and note is
+     kept in `out/cast/review.json` and goes into the repo as `content/voices/cast-review.json` on Send, so a
+     Claude thread can read what Eric meant and write better voice prompts.
+  3. *Make the rest* for loved people.
+  4. *Send to game*.
+- **Shared lines**: the role voices (officer, medic, narrator, anyone without their own recording), plus the clips
+  the checker flagged, to keep or redo. The tab shows how many are flagged.
 - **Scream Lab**: yelps, gasps, screams and other non-speech in any voice, with style words
   ("screaming in agony") and VoxCPM's sound tags (`[laughing]`, `[sigh]`, `[Surprise-wa]`). Keep a take as a
   person's own yelp, gasp or scream.
-- **Speed**: times each mode on the same lines and offers a blind listen to check Turbo sounds as good.
-- **Listen**: clips the checker flagged, to keep or redo.
-- **Send & rent**: Send puts new clips in the game on a `voices/engine-<date>` branch (and removes the
-  Kokoro copy of every line VoxCPM now voices). Rent packs a zip for a RunPod/Vast card; `rent-setup.sh` runs
-  it there, and "Bring back" merges the results.
+- **Speed**: Standard, or Turbo (half precision, which the 2070 Super can do in hardware and bf16 it cannot).
+  Measured on Eric's PC: Standard 10.56 s a line, Turbo 4.78, Turbo with graph mode 46.6 (the card's memory
+  fills up, so leave graphs off). The test times the modes and offers a blind listen.
+- **Send to game**: puts new clips in the game on a `voices/engine-<date>` branch (and removes the Kokoro copy of
+  every line VoxCPM now voices). "Copy my notes for Claude" puts the review on the clipboard. Renting is folded
+  away here: it packs a zip for a RunPod/Vast card, `rent-setup.sh` runs it there, and "Bring back" merges the results.
+
+The live log is the bar along the bottom; click it to open.
 
 ## How the game uses cast voices
 

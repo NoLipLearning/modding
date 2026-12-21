@@ -3,464 +3,371 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Paid Leave Voice Studio</title>
 <style>
-  :root { --bg:#121b1f; --card:#1c2a30; --card2:#223238; --ink:#f3ecdf; --dim:#9fb0b4; --gold:#ffc166; --ok:#7ad39a; --warn:#ffb347; --bad:#ff6b6b; --line:#2b3d44 }
-  * { box-sizing: border-box }
+  :root { --bg:#12181c; --side:#0d1215; --card:#1b242a; --raise:#25313a; --line:#2c3a43; --ink:#f2efe8; --dim:#9db0b9; --gold:#ffc94d; --ok:#79d79f; --bad:#ff7b72; --sel:#33434d }
+  * { box-sizing: border-box; min-width: 0 }
+  [hidden] { display: none !important }
   html, body { height: 100% }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 14.5px/1.45 system-ui, "Segoe UI", sans-serif; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
-  header { display: flex; align-items: center; gap: 14px; padding: 10px 16px; background: #0d1518; border-bottom: 1px solid var(--line) }
-  header h1 { font-size: 17px; margin: 0; white-space: nowrap } header h1 b { color: var(--gold) }
-  .state { padding: 2px 10px; border-radius: 99px; background: var(--line); font-weight: 600; font-size: 13px; white-space: nowrap }
-  .state.go { background: #1f4630; color: var(--ok) } .state.pause { background: #4a3a17; color: var(--gold) } .state.bad { background: #4a1f1f; color: var(--bad) }
-  .grow { flex: 1; min-width: 0 }
-  .now { color: var(--dim); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-  .bar { height: 8px; background: #0c1316; border-radius: 4px; overflow: hidden; margin-top: 4px }
-  .bar i { display: block; height: 100%; background: linear-gradient(90deg, #e9a23b, var(--gold)); width: 0; transition: width .5s }
-  nav { display: flex; gap: 2px; padding: 0 12px; background: #0d1518; border-bottom: 1px solid var(--line) }
-  nav button { background: none; color: var(--dim); border: 0; border-bottom: 3px solid transparent; border-radius: 0; padding: 9px 14px; font-weight: 600 }
-  nav button.on { color: var(--gold); border-bottom-color: var(--gold) }
-  section { display: none; overflow: auto; padding: 16px } section.on { display: block }
-  .card { background: var(--card); border-radius: 10px; padding: 14px; margin-bottom: 12px }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px }
-  .stat .big { font-size: 24px; font-weight: 700 } .lbl, .hint { color: var(--dim); font-size: 12.5px }
-  h2 { font-size: 15px; margin: 0 0 8px; color: var(--gold) } h3 { font-size: 14px; margin: 10px 0 6px }
-  button { background: var(--gold); color: #1a1208; border: 0; border-radius: 6px; padding: 7px 13px; font-weight: 700; cursor: pointer; font: inherit; font-weight: 700 }
-  button.ghost { background: var(--line); color: var(--ink) } button.bad { background: #6a2b2b; color: #ffd9d9 } button.small { padding: 3px 9px; font-size: 12.5px }
-  button:disabled { opacity: .45; cursor: default }
-  input, select, textarea { background: #0c1316; color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit }
-  textarea { width: 100%; min-height: 54px; resize: vertical }
-  label { display: inline-flex; align-items: center; gap: 6px; margin: 4px 14px 4px 0 }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
-  table { width: 100%; border-collapse: collapse; font-size: 13px } td, th { padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left } th { color: var(--dim); font-weight: 600 }
-  audio { height: 30px; width: 230px; vertical-align: middle }
-  .pill { display: inline-block; padding: 0 8px; border-radius: 99px; background: var(--line); font-size: 12px; margin-left: 4px }
-  .pill.ok { background: #1f4630; color: var(--ok) } .pill.warn { background: #4a3a17; color: var(--gold) }
-  .take { background: var(--card2); border-radius: 8px; padding: 8px 10px; margin: 6px 0 }
-  .take p { margin: 2px 0 } .take .meta { color: var(--dim); font-size: 12px }
-  .flag { border-left: 3px solid var(--warn) }
-  .person > div > audio { width: 140px }
-  .face { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: #0c1316 }
-  #nowface { width: 54px; height: 54px; border-radius: 10px; object-fit: cover; display: none }
-  .review { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; padding: 6px 0 4px 58px }
-  .review .line { font-size: 12.5px; color: var(--dim) } .review audio { width: 100%; height: 30px }
-  .verdict { grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; padding: 2px 0 6px 58px }
-  .verdict input { flex: 1 }
-  .pill.love { background: #1f5f3a; color: #bff5d3 }
-  .person { display: grid; grid-template-columns: 48px 1fr 140px 150px 190px; gap: 10px; align-items: center; padding: 8px 6px; border-bottom: 1px solid var(--line) }
-  .person.open { background: var(--card2) } .person .name { font-weight: 700 } .person .bio { color: var(--dim); font-size: 12.5px }
-  .detail { grid-column: 1 / -1; padding: 6px 0 10px }
-  #log { height: 190px; overflow: auto; font: 12.5px/1.45 Consolas, ui-monospace, monospace; white-space: pre-wrap; background: #080e10; padding: 8px 12px; border-top: 1px solid var(--line); margin: 0 }
-  #log .warn { color: var(--warn) } #log .error { color: var(--bad) }
-  .logbar { display: flex; justify-content: space-between; align-items: center; padding: 4px 12px; background: #0d1518; font-size: 12.5px; color: var(--dim); border-top: 1px solid var(--line) }
-  footer { display: grid; grid-template-rows: auto auto }
-  .note { background: #2a2320; border-left: 3px solid var(--warn); padding: 8px 10px; border-radius: 6px; margin: 8px 0 }
-  .good { background: #1b2e24; border-left: 3px solid var(--ok); padding: 8px 10px; border-radius: 6px; margin: 8px 0 }
-  ol li { margin: 4px 0 }
-  code { background: #0c1316; padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere }
-  /* Fits any window: rows wrap instead of running off the right edge, and the log shrinks on a short screen. */
-  nav { flex-wrap: wrap } header { flex-wrap: wrap } header .grow { flex: 1 1 220px }
-  .state { overflow: hidden; text-overflow: ellipsis; max-width: 100% }
-  input, select, textarea, audio, img { max-width: 100% } .person > *, .review > *, .grid > * { min-width: 0 }
-  table { display: block; overflow-x: auto }
-  @media (max-width: 1000px) {
-    .person { grid-template-columns: 48px minmax(0, 1fr) } .person > div:nth-child(n + 3) { grid-column: 2 }
-    #mode { display: none }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 "Segoe UI", system-ui, sans-serif; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto }
+  h2 { font-size: 18px; margin: 0 0 6px } h3 { font-size: 15px; margin: 0 0 6px } p { margin: 0 0 10px } .dim { color: var(--dim) } small, .small { font-size: 13px }
+  button, .btn { background: var(--raise); color: var(--ink); border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer }
+  button:hover:not(:disabled) { filter: brightness(1.15) } button:disabled { opacity: .4; cursor: default }
+  button.main { background: var(--gold); color: #201800 } button.text { background: none; color: var(--dim); padding: 6px 8px }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px }
+  input, select, textarea { background: var(--side); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; max-width: 100% } input[type=file] { width: 100% }
+  input[type=checkbox], input[type=radio] { accent-color: var(--gold); width: 16px; height: 16px } input[type=number] { width: 76px }
+  textarea { width: 100%; min-height: 64px; resize: vertical } label { display: inline-flex; align-items: center; gap: 7px }
+  label.block { display: flex; margin: 7px 0 } summary { cursor: pointer; color: var(--dim); padding: 6px 0 }
+  code { background: var(--side); padding: 1px 6px; border-radius: 4px; overflow-wrap: anywhere } a { color: var(--gold) }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+  .card { background: var(--card); border-radius: 12px; padding: 16px; margin: 0 0 14px } .tag { font-size: 12.5px; font-weight: 600; border-radius: 99px; padding: 1px 9px; background: var(--raise); color: var(--dim); white-space: nowrap }
+  .tag.love { background: #20452f; color: var(--ok) } .tag.redo { background: #4c3a15; color: var(--gold) } .tag.new { background: var(--gold); color: #201800 }
+
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 16px; background: var(--side) }
+  header h1 { font-size: 17px; margin: 0 } #nowface { width: 44px; height: 44px; border-radius: 9px; object-fit: cover }
+  .now { flex: 1 1 260px } .now div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .bar { height: 7px; background: var(--raise); border-radius: 4px; overflow: hidden; margin-top: 5px }
+  .bar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .5s }
+  nav { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 12px; background: var(--side); border-bottom: 1px solid var(--line) }
+  nav button { background: none; color: var(--dim); border-radius: 0; padding: 9px 12px; border-bottom: 3px solid transparent } nav button.on { color: var(--ink); border-color: var(--gold) }
+  main { overflow: hidden } main > section { display: none; height: 100%; overflow: auto; padding: 16px } main > section.on { display: block }
+  .wide { max-width: 980px; margin: 0 auto }
+
+  main > #people.on { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; padding: 12px 16px; overflow: hidden }
+  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px } .steps button { text-align: left; line-height: 1.3; padding: 9px 13px } .steps span { display: block; font-weight: 400; font-size: 13px; opacity: .8 }
+  .split { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 14px; min-height: 0 } .left { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; min-height: 0 }
+  .find { display: grid; grid-template-columns: 1fr 1fr; gap: 6px } .find input { grid-column: 1 / -1 } #list { overflow: auto; border-radius: 12px; background: var(--card) }
+  #list button { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; text-align: left; background: none; border-radius: 0; padding: 7px 10px; font-weight: 400; border-bottom: 1px solid var(--line) }
+  #list button.on { background: var(--sel) } #list img, #list i { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; background: var(--raise); display: block } #list b, #list small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  #who { overflow: auto; background: var(--card); border-radius: 12px; padding: 18px } .hero { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 14px } .hero img { width: 132px; height: 132px; border-radius: 14px; object-fit: cover; background: var(--raise); flex: none } .hero h2 { font-size: 24px; line-height: 1.15; margin-bottom: 8px }
+  .clip { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 11px; align-items: center; width: 100%; text-align: left; font-weight: 400; background: var(--raise); padding: 8px 12px 8px 8px; margin: 0 0 6px } .clip::before { content: "▶"; display: grid; place-items: center; height: 36px; border-radius: 7px; background: var(--side); color: var(--gold) } .clip.playing { background: var(--sel) } .clip.playing::before { content: "■" }
+  .clip.mini { display: inline-grid; width: auto; margin: 0; padding: 4px 12px 4px 4px; grid-template-columns: 32px auto; gap: 8px } .clip.mini::before { height: 30px }
+  .judge { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; margin: 8px 0 0; position: sticky; bottom: -18px; padding: 10px 0 18px; background: var(--card) } .judge button { padding: 10px 20px }
+  .take { border-top: 1px solid var(--line); padding: 11px 0 } .take p { margin: 0 0 4px }
+  .stats { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 8px 0 0 } .stats b { font-size: 21px; display: block; line-height: 1.2 }
+  table { width: 100%; border-collapse: collapse } td, th { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line) } th { color: var(--dim); font-weight: 600; font-size: 13px } ol { padding-left: 20px } li { margin: 6px 0 }
+
+  footer { background: #0a0e10; border-top: 1px solid var(--line) } #logbtn { width: 100%; display: flex; gap: 10px; text-align: left; border-radius: 0; background: none; padding: 7px 14px; font-weight: 400; font-size: 13px; color: var(--dim) } #logbtn b { color: var(--ink) } #logbtn span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  #log { height: 190px; overflow: auto; margin: 0; padding: 4px 14px 10px; font: 13px/1.45 Consolas, ui-monospace, monospace; white-space: pre-wrap } #log .warn { color: var(--gold) } #log .error { color: var(--bad) }
+
+  @media (max-width: 900px) { .split { grid-template-columns: 250px minmax(0, 1fr) } .steps { grid-template-columns: 1fr 1fr } .hero img { width: 88px; height: 88px } }
+  @media (max-width: 680px) {
+    main > #people.on { display: block; overflow: auto } .split { display: block; margin-top: 10px } .left { display: block } #list { max-height: 230px; margin: 8px 0 } .judge { grid-template-columns: 1fr 1fr } .judge input { grid-column: 1 / -1 }
   }
-  @media (max-width: 700px) {
-    header { gap: 8px; padding: 8px 10px } header h1 { font-size: 15px } nav button { padding: 7px 9px; font-size: 13px }
-    section { padding: 10px } .review, .verdict { padding-left: 0 } .verdict { flex-wrap: wrap } .verdict input { flex: 1 1 100% }
-  }
-  @media (max-height: 800px) { #log { height: 110px } }
-  @media (max-height: 560px) { #log { height: 60px } }
+  @media (max-height: 700px) { .steps span { display: none } #log { height: 110px } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
 </style>
 
 <header>
-  <h1>Paid Leave PD · <b>Voice Studio</b></h1>
-  <span id="state" class="state">connecting…</span>
-  <img id="nowface" alt="">
-  <div class="grow">
-    <div class="now" id="now"></div>
-    <div class="bar"><i id="bar"></i></div>
-  </div>
-  <span class="lbl" id="mode"></span>
-  <button id="pause" title="Finishes the clip in progress, then waits. Nothing is lost.">⏸ Pause</button>
-  <button id="stop" class="bad small">Stop</button>
+  <h1>Voice Studio</h1>
+  <img id="nowface" alt="" hidden>
+  <div class="now"><div id="now">Connecting…</div><div class="bar"><i id="bar"></i></div></div>
+  <span class="small dim" id="count"></span>
+  <button id="pause" class="main" title="Finishes the clip in progress, then waits. Nothing is lost.">Pause</button>
+  <button id="stop">Stop</button>
 </header>
 <nav id="tabs">
-  <button data-t="make" class="on">Make lines</button>
-  <button data-t="cast">Cast (a voice per person)</button>
+  <button data-t="people" class="on">People</button>
+  <button data-t="lines">Shared lines <span class="tag redo" id="flagcount" hidden></span></button>
   <button data-t="lab">Scream Lab</button>
-  <button data-t="speed">Speed</button>
-  <button data-t="listen">Listen</button>
-  <button data-t="send">Send & rent</button>
+  <button data-t="setup">Speed</button>
+  <button data-t="send">Send to game</button>
 </nav>
 
-<main style="overflow:auto">
-<!-- MAKE ------------------------------------------------------------------------------------------>
-<section id="make" class="on">
-  <div class="card">
-    <h2>Make the game's lines in VoxCPM</h2>
-    <div class="grid" id="stats"></div>
+<main>
+<section id="people" class="on">
+  <div class="steps">
+    <button id="sample">1. Sample everyone<span id="s1"></span></button>
+    <button id="review">2. Review<span id="s2"></span></button>
+    <button id="makeloved">3. Make the rest<span id="s3"></span></button>
+    <button id="tosend">4. Send to game<span id="s4"></span></button>
   </div>
-  <div class="card">
-    <h3>Speed mode</h3>
-    <label><input type="radio" name="prec" value="bf16"> Standard (exactly how the first 7,567 lines were made)</label><br>
-    <label><input type="radio" name="prec" value="fp16"> Turbo (fp16: your RTX 2070 has no hardware for the model's normal number format, Turbo uses the fast part of the card)</label><br>
-    <label><input type="checkbox" id="graphs"> Graph mode (experimental: records the model's steps once and replays them; turns itself off if it fails)</label>
-    <p class="hint">Run the <b>Speed</b> test first: it times each mode on the same lines and lets you listen blind, so you only switch if you cannot hear a difference.</p>
-    <h3>Which lines</h3>
-    <label><input type="checkbox" class="v" value="officer"> Officer (you)</label>
-    <label><input type="checkbox" class="v" value="driver"> Suspects / drivers</label>
-    <label><input type="checkbox" class="v" value="civilian"> Bystanders</label>
-    <label><input type="checkbox" class="v" value="medic"> Medic</label>
-    <label><input type="checkbox" class="v" value="narrator"> Narrator</label>
-    <label><input type="checkbox" class="v" value="dispatch"> Dispatch (Kokoro today; tick to make it VoxCPM too)</label><br>
-    <label><input type="checkbox" id="heard"> Most-heard lines first</label>
-    <label><input type="checkbox" id="words"> Word check (listens back and compares the words; needs faster-whisper)</label>
-    <div class="row" style="margin-top:10px">
-      <button id="go">Start making</button>
-      <label>Only the first <input id="limit" type="number" min="0" style="width:80px" placeholder="all"> lines</label>
-      <button class="ghost" id="replan">Recount</button>
+  <div class="split">
+    <div class="left">
+      <div class="find">
+        <input id="q" placeholder="Find a person" aria-label="Find a person">
+        <select id="show" aria-label="Which people"><option value="">Everyone</option><option value="todo">To review</option><option value="love">Loved</option><option value="redo">Waiting for a redo</option><option value="none">No voice yet</option></select>
+        <select id="group" aria-label="Kind of person"><option value="">All kinds</option><option value="suspect">Suspects</option><option value="bystander">Bystanders</option><option value="walkon">Walk-ons</option><option value="stop">Traffic stops</option><option value="dept">Department</option></select>
+      </div>
+      <div id="list"></div>
     </div>
-  </div>
-  <div class="card">
-    <h3>Just made</h3>
-    <div id="recent" class="hint">Nothing yet.</div>
+    <div id="who"></div>
   </div>
 </section>
 
-<!-- CAST ------------------------------------------------------------------------------------------>
-<section id="cast">
+<section id="lines"><div class="wide">
   <div class="card">
-    <h2>A unique voice for every person</h2>
-    <p class="hint">Each person gets their own voice, designed from a description (no voice actor needed) or from any recording you pick. Their own lines, plus their own yelp, gasp and scream, are then made in that voice. In the game a person plays their own take where they have one; a line they have no take of yet plays in the old shared voice, and someone with no scream of their own uses your recorded screams.</p>
-    <ol class="hint">
-      <li><b>Sample everyone.</b> Each person without a voice gets one designed from their bio, then 3 of their most-heard lines and a scream (about 2 hours on your PC for everyone).</li>
-      <li><b>Review.</b> Tick "Review" and play each person's samples. Press <b>Love</b>, or type what is wrong ("too old", "more nasal, a smoker's rasp", "sounds like a woman") and press <b>Redo voice</b>. Your words go straight into their next voice. Run Sample everyone again to redo those.</li>
-      <li><b>Make the rest</b> for the people you loved, then Send. Your notes go along with Send, so Claude can read them and write better voice descriptions.</li>
-    </ol>
-    <div class="row">
-      <button id="sample">1. Sample everyone (3 lines + scream)</button>
-      <label><input type="checkbox" id="reviewmode"> 2. Review</label>
-      <button id="makeloved">3. Make the rest for loved people</button>
-      <button id="copyreview" class="ghost">Copy my notes for Claude</button>
+    <h2>Shared lines</h2>
+    <p class="dim">Lines said in a role's shared voice: you, medics, the narrator, and anything a person has no recording of yet.</p>
+    <div class="row" id="voices">
+      <label><input type="checkbox" value="officer"> Officer (you)</label><label><input type="checkbox" value="driver"> Suspects</label><label><input type="checkbox" value="civilian"> Bystanders</label>
+      <label><input type="checkbox" value="medic"> Medic</label><label><input type="checkbox" value="narrator"> Narrator</label><label><input type="checkbox" value="dispatch"> Dispatch (Kokoro today)</label>
     </div>
-    <details><summary class="hint">More ways</summary><div class="row">
-      <button id="autocast" class="ghost">Only design voices (no lines)</button>
-      <button id="castmake" class="ghost">Make lines for everyone with a voice</button>
-      <label><input type="checkbox" id="castreact" checked> include yelp, gasp, scream</label>
-      <label>Only the first <input id="castlimit" type="number" min="0" style="width:80px" placeholder="all"> clips</label>
-    </div></details>
-    <div class="row">
-      <input id="castfilter" placeholder="Find a person…" style="width:200px">
-      <select id="castgroup"><option value="">Everyone</option><option>suspect</option><option>bystander</option><option>walkon</option><option>dept</option><option>stop</option></select>
-      <select id="castshow"><option value="">Any verdict</option><option value="todo">Not reviewed yet</option><option value="love">Loved</option><option value="redo">Waiting for a redo</option></select>
-    </div>
-    <p class="hint" id="castsum"></p>
+    <div class="row" style="margin-top:14px"><button id="go" class="main">Make shared lines</button><label>Stop after <input id="limit" type="number" min="0" placeholder="all"> lines</label><span class="dim" id="tomake"></span></div>
   </div>
-  <div class="card" id="people"></div>
-</section>
+  <div class="card" id="flagcard" hidden><h2>Needs your ear</h2><p class="dim">Something sounded off in these, even after a second try. They stay out of the game until you keep them.</p><div id="flags"></div></div>
+  <div class="card"><h2>Just made</h2><div id="recent" class="dim">Nothing yet.</div></div>
+</div></section>
 
-<!-- LAB ------------------------------------------------------------------------------------------->
-<section id="lab">
+<section id="lab"><div class="wide">
   <div class="card">
-    <h2>Scream Lab: yelps, screams, grunts, laughs, or any line</h2>
-    <p class="hint">VoxCPM takes a <b>style</b> in plain words and sound tags like <code>[laughing]</code>, <code>[sigh]</code>, <code>[Surprise-wa]</code> in the text. It is trained on speech, so shouts, yelps, gasps, grunts and laughs come out well; long blood-curdling screams are hit and miss. Make several takes and keep the best.</p>
-    <div class="row">
-      <select id="preset"></select>
-      <select id="ref"></select>
-      <label>Takes <input id="takes" type="number" min="1" max="12" value="4" style="width:60px"></label>
-      <label>Steps <input id="steps" type="number" min="4" max="30" value="10" style="width:60px"></label>
-      <label>Style strength <input id="cfg" type="number" min="1" max="4" step="0.1" value="2.0" style="width:70px"></label>
-    </div>
-    <p class="hint">Steps: more is cleaner and slower (10 is what the game uses; 4 to 6 is fine for trying ideas). Style strength: higher follows the style words harder, too high sounds strained.</p>
-    <label style="display:block">Style <input id="style" style="width:100%"></label>
-    <label style="display:block">Text <textarea id="text"></textarea></label>
-    <div class="row"><button id="labgo">Make takes</button> <span class="hint" id="labq"></span></div>
+    <h2>Scream Lab</h2>
+    <p class="dim">Yelps, screams, grunts, laughs, or any line you type. Make a few takes and keep the best.</p>
+    <div class="row"><label>Sound <select id="preset"></select></label><label>Voice <select id="ref"></select></label><label>Takes <input id="takes" type="number" min="1" max="12" value="4"></label></div>
+    <p style="margin:12px 0 4px"><label for="style">How they say it</label></p><input id="style" style="width:100%" placeholder="screaming in agony, raw throat">
+    <p style="margin:10px 0 4px"><label for="text">What they say. Sound tags work too: [laughing], [sigh], [Surprise-wa]</label></p><textarea id="text"></textarea>
+    <details><summary>Fine tuning</summary><div class="row"><label>Steps <input id="steps" type="number" min="4" max="30" value="10"></label><label>Style strength <input id="cfg" type="number" min="1" max="4" step="0.1" value="2.0"></label></div>
+      <p class="dim small" style="margin-top:8px">More steps is cleaner and slower; the game uses 10. More strength follows the style harder; too much sounds strained.</p></details>
+    <div class="row"><button id="labgo" class="main">Make takes</button><span class="dim small" id="labq"></span></div>
   </div>
-  <div class="card"><h3>Takes</h3><div id="takeslist" class="hint">None yet.</div></div>
-  <div class="card">
-    <h3>Other ways to get more screams</h3>
-    <ol class="hint">
-      <li><b>Your own recordings, turned into each person's voice.</b> You perform the screams once, a voice changer (Seed-VC, free) turns them into each person's voice. Best realism; the tool is a separate install.</li>
-      <li><b>ElevenLabs sound effects</b> (already connected): good for screams and women's efforts, costs credits.</li>
-      <li><b>Game sound libraries</b> of human efforts and screams (royalty-free packs) for the worst-pain moments.</li>
-    </ol>
-  </div>
-</section>
+  <div class="card"><h2>Takes</h2><div id="takeslist" class="dim">None yet.</div></div>
+</div></section>
 
-<!-- SPEED ----------------------------------------------------------------------------------------->
-<section id="speed">
+<section id="setup"><div class="wide">
   <div class="card">
-    <h2>Speed test</h2>
-    <p class="hint">Makes the same golden lines in each mode with the same seeds, times them, then gives you a blind listen (which one sounds better, without knowing which is which).</p>
-    <label><input type="checkbox" class="sm" value="Standard" checked disabled> Standard</label>
-    <label><input type="checkbox" class="sm" value="Turbo" checked> Turbo</label>
-    <label><input type="checkbox" class="sm" value="Turbo + graphs" checked> Turbo + graphs</label>
-    <label>Lines per voice <input id="pv" type="number" min="1" max="10" value="3" style="width:60px"></label>
-    <button id="speedgo">Run the speed test (about 10 to 20 min)</button>
+    <h2>Speed</h2>
+    <label class="block"><input type="radio" name="prec" value="fp16"> Turbo: about twice as fast on this card</label>
+    <label class="block"><input type="radio" name="prec" value="bf16"> Standard: exactly how the first 7,567 lines were made</label>
+    <label class="block"><input type="checkbox" id="words"> Listen back and check the words (slower; needs faster-whisper)</label>
+    <label class="block"><input type="checkbox" id="heard"> Make the most-heard shared lines first</label>
+    <p class="dim small" id="mode"></p>
+    <details><summary>Graph mode</summary><label class="block"><input type="checkbox" id="graphs"> Turn on graph mode</label><p class="dim small">It fills an 8 GB card, which made it far slower on this PC. Only worth trying on a bigger card.</p></details>
   </div>
-  <div class="card" id="speedres"><span class="hint">No speed test yet.</span></div>
-  <div class="card" id="blind"></div>
-</section>
+  <div class="card"><h2>Speed test</h2><p class="dim">Makes the same lines in Standard and Turbo, times them, then lets you listen without knowing which is which.</p>
+    <div class="row"><button id="speedgo">Run the speed test</button><label>Lines per voice <input id="pv" type="number" min="1" max="10" value="3"></label></div>
+    <div id="speedres" style="margin-top:12px"></div><div id="blind"></div></div>
+</div></section>
 
-<!-- LISTEN ---------------------------------------------------------------------------------------->
-<section id="listen">
-  <div class="card">
-    <h2>Needs a listen</h2>
-    <p class="hint">The checker heard something off (silence, clipping, cut off, wrong words) even after one retake. Keep it, or Redo for a fresh take on the next run. These are held back from the game until kept.</p>
-    <div id="flags" class="hint">Nothing flagged.</div>
-  </div>
-</section>
-
-<!-- SEND & RENT ----------------------------------------------------------------------------------->
-<section id="send">
+<section id="send"><div class="wide">
   <div class="card" id="sendcard">
-    <h2>Send to the game</h2>
-    <p class="hint">Copies finished clips into the game (including the ~7,130 lines made earlier on this PC), binds every person with a voice to their own takes, saves it all on a new <code>voices/engine-…</code> branch on GitHub and opens the pull request page. Press "Create pull request" there and tell Claude.</p>
-    <label><input type="checkbox" id="sendcast" checked> include each person's own voice</label>
-    <label><input type="checkbox" id="sendprune" checked> remove the Kokoro copy of every line VoxCPM now voices</label>
-    <button id="sendgo">Send to the game</button>
+    <h2>Send to game</h2>
+    <p class="dim">Copies finished clips and your review notes into the game, saves them to GitHub and opens a page there. Press "Create pull request" on that page, then tell Claude.</p>
+    <label class="block"><input type="checkbox" id="sendcast" checked> Include each person's own voice</label>
+    <label class="block"><input type="checkbox" id="sendprune" checked> Remove the Kokoro copy of every line VoxCPM now has</label>
+    <div class="row"><button id="sendgo" class="main">Send to game</button><button id="copyreview">Copy my notes for Claude</button></div>
   </div>
-  <div class="card">
-    <h2>Rent a faster graphics card</h2>
-    <p class="hint">An RTX 4090 makes a clip in about 1 to 1.5 seconds (your PC: about 9). About $0.35 an hour on RunPod or Vast.ai.</p>
+  <div class="card" id="rentdl" hidden><h2>You are on the rented card</h2><p><a href="/api/results.zip">Download results</a> when it is done, then bring them back on your PC.</p></div>
+  <div class="card"><h2>Files on this computer</h2><p class="dim small" id="outdir"></p><div class="row"><button data-open="">Voice folder</button><button data-open="cast">People</button><button data-open="lab">Lab takes</button><button data-open="keepers">Kept takes</button></div></div>
+  <details class="card" id="rent"><summary><b>Rent a faster graphics card</b> (about $0.35 an hour, roughly 3 to 4 times as fast)</summary>
     <ol>
-      <li>Here: <button id="pack" class="small">Pack for rented GPU</button> <span class="hint">(a zip with the scripts, line list and voice clips; skips what is already made)</span></li>
-      <li>On <b>runpod.io</b>: add $10, Pods → Deploy → <b>RTX 4090</b> → template <b>RunPod PyTorch</b> → Edit → <b>Expose HTTP ports: 8766</b> → Deploy.</li>
-      <li>Open the pod → <b>Connect</b> → <b>Jupyter Lab</b>. Drag the zip into the file list on the left.</li>
-      <li>In Jupyter: File → New → Terminal. Paste this and press Enter:<br>
-        <code>cd /workspace && unzip -oq paid-leave-voices-*.zip -d paidleave && bash paidleave/tools/voice-studio/rent-setup.sh</code></li>
-      <li>After about 5 minutes it prints a link. Open it: this same studio, on the rented card. Make lines or Cast as usual.</li>
-      <li>When done, on that page: <b>Download results</b> (Send tab). Back here: <label class="small">Bring back <input type="file" id="bring" accept=".zip"></label></li>
-      <li>On runpod.io: <b>Terminate</b> the pod (stops the bill and deletes your voice clips from it).</li>
-    </ol>
-    <div id="rentdl" style="display:none" class="good">You are on the rented machine. <a id="dl" href="/api/results.zip" style="color:var(--gold)">Download results</a> when it is done, then bring them back on your PC.</div>
-  </div>
-  <div class="card">
-    <h3>Folders</h3>
-    <div class="row"><button class="ghost small" data-open="">Open voice folder</button> <button class="ghost small" data-open="lab">Lab takes</button> <button class="ghost small" data-open="keepers">Kept takes</button> <button class="ghost small" data-open="cast">People's voices</button> <span class="hint" id="outdir"></span></div>
-  </div>
-</section>
+      <li><button id="pack">Pack for the rented card</button> makes a zip with the scripts, line list and voice clips. Finished clips are left out.</li>
+      <li>On <b>runpod.io</b>: add $10, then Pods, Deploy, <b>RTX 4090</b>, template <b>RunPod PyTorch</b>, Edit, <b>Expose HTTP ports: 8766</b>, Deploy.</li>
+      <li>Open the pod, Connect, <b>Jupyter Lab</b>. Drag the zip into the file list on the left.</li>
+      <li>File, New, Terminal. Paste this and press Enter:<br><code>cd /workspace && unzip -oq paid-leave-voices-*.zip -d paidleave && bash paidleave/tools/voice-studio/rent-setup.sh</code></li>
+      <li>After about 5 minutes it prints a link to this same studio on the rented card. Make voices there as usual.</li>
+      <li>Download the results there (Send to game tab), then <label class="block" style="flex-wrap: wrap">bring them back here: <input type="file" id="bring" accept=".zip"></label></li>
+      <li>On runpod.io, <b>Terminate</b> the pod. That stops the bill and deletes your voice clips from it.</li>
+    </ol></details>
+</div></section>
 </main>
 
 <footer>
-  <div class="logbar"><span>Live log (also saved as <code>engine.log</code>)</span><span><label><input type="checkbox" id="follow" checked> follow</label></span></div>
-  <pre id="log"></pre>
+  <button id="logbtn" aria-expanded="false"><b>Live log</b><span id="lastlog"></span><i id="logarrow">Show</i></button>
+  <pre id="log" hidden></pre>
 </footer>
 
 <script>
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const post = (u, b) => fetch('/api/' + u, { method: 'POST', body: JSON.stringify(b || {}) }).then(r => r.json()).then(j => { if (j && j.error) alert(j.error); return j; });
-const clip = f => '/clip/' + f.split('/').map(encodeURIComponent).join('/');
-const audio = f => `<audio controls preload="none" src="${clip(f)}"></audio>`;
-const fmt = s => s == null ? '–' : s > 3600 ? `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min` : s > 60 ? `${Math.round(s / 60)} min` : `${Math.round(s)} s`;
-let S = {}, tab = 'make';
+const get = u => fetch('/api/' + u).then(r => r.json());
+const post = (u, b) => fetch('/api/' + u, { method: 'POST', body: JSON.stringify(b || {}) }).then(r => r.json()).then(j => { if (j?.error) alert(j.error); tick(); return j; });
+const set = (el, html) => { if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; } };  // redraw only what changed
+const fmt = s => s == null ? '' : s > 3600 ? `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min` : s > 60 ? `${Math.round(s / 60)} min` : `${Math.round(s)} s`;
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+let S = {}, tab = 'people', people = [], labTakes = [], presets = {}, sel = '';
 
-$$('#tabs button').forEach(b => b.onclick = () => {
-  tab = b.dataset.t;
-  $$('#tabs button').forEach(x => x.classList.toggle('on', x === b));
-  $$('main section').forEach(x => x.classList.toggle('on', x.id === tab));
-  if (tab === 'cast') loadPeople(); if (tab === 'lab') loadLab(); if (tab === 'speed') loadSpeed(); if (tab === 'listen') loadFlags(); if (tab === 'make') replan();
-});
+// ---- sound: one player for the whole page, so two clips never talk over each other
+const player = new Audio(); let queue = [];
+const clip = (f, label, mini) => `<button class="clip ${mini ? 'mini' : ''}" data-f="${esc(f)}">${esc(label)}</button>`;
+const mark = f => $$('.clip').forEach(b => b.classList.toggle('playing', b.dataset.f === f));
+function play(files) {
+  queue = files.slice(1); const f = files[0]; mark(f);
+  if (!f) return player.pause();
+  player.src = '/clip/' + f.split('/').map(encodeURIComponent).join('/') + '?' + Date.now(); player.dataset.f = f;
+  player.play().catch(() => 0);
+}
+player.onended = () => play(queue); player.onerror = () => { if (player.dataset.f) play(queue); };
+document.addEventListener('click', e => { const b = e.target.closest('.clip'); if (b) play(b.classList.contains('playing') ? [] : [b.dataset.f]); });
+
+// ---- tabs
+const load = { people: loadPeople, lines: () => { loadPlan(); loadFlags(); }, lab: loadLab, setup: loadSpeed, send() {} };
+function go(t) { tab = t; $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); $$('main > section').forEach(x => x.classList.toggle('on', x.id === t)); load[t](); }
+$$('#tabs button').forEach(b => b.onclick = () => go(b.dataset.t));
 
 // ---- status, every second
+let wasTask = false, settingsShown = false;
 async function tick() {
-  try { S = await (await fetch('/api/status')).json(); } catch { $('#state').textContent = 'studio closed'; $('#state').className = 'state bad'; return; }
-  const st = S.state || '', el = $('#state');
-  el.textContent = S.paused ? 'paused: press Resume to carry on' : (S.task || st || 'ready');
-  el.className = 'state ' + (S.paused ? 'pause' : /broke|stopped:|error/.test(st) ? 'bad' : S.task ? 'go' : '');
-  $('#pause').textContent = S.paused ? '▶ Resume' : '⏸ Pause'; $('#pause').disabled = !S.task && !S.paused;
-  const c = S.current;
-  const who = c && (/^cast\/([^/]+)/.exec(c.name) || [])[1] || (c && people.some(p => p.id === c.name) ? c.name : '');
-  const person = people.find(p => p.id === who);
-  const face = $('#nowface');
-  if (who && (person ? person.img : true)) { if (face.dataset.id !== who) { face.src = '/img/' + who + '.webp'; face.dataset.id = who; } face.style.display = ''; } else face.style.display = 'none';
-  $('#now').innerHTML = c ? `<b>${esc(person ? person.name : c.name)}</b> · ${esc(c.text)}` : esc(st) + (S.queued ? ` · ${S.queued} Lab job(s) waiting` : '');
-  $('#bar').style.width = S.total ? (100 * S.done / S.total).toFixed(1) + '%' : '0';
-  $('#mode').textContent = [S.mode || (S.settings?.precision === 'fp16' ? 'Turbo' : 'Standard'), S.gpu, S.gpu_mem].filter(Boolean).join(' · ') + (S.fake ? ' · stand-in beep' : '');
-  const sp = S.speed || {};
-  if (tab === 'make') $('#stats').innerHTML = [
-    ['done', `${S.done || 0} / ${S.total || 0}`], ['speed', sp.secs_per_line ? `${sp.secs_per_line} s a line` : '–'],
-    ['time left', fmt(S.eta)], ['retakes', S.retakes || 0], ['need a listen', S.flagged || 0], ['errors', S.errors || 0],
-    ['to make (game lines)', plan.make ?? '…'], ['to make (people\'s voices)', plan.cast_left ?? '…'],
-  ].map(([l, v]) => `<div class="stat"><div class="big">${esc(v)}</div><div class="lbl">${l}</div></div>`).join('');
-  if (tab === 'make' && S.recent?.length) $('#recent').innerHTML = S.recent.map(r => `<div class="take ${r.flag ? 'flag' : ''}"><p>${esc(r.text)}</p><div class="meta">${esc(r.name)} · ${r.secs} s of speech in ${r.gen} s ${audio(r.file)}</div></div>`).join('');
-  const log = $('#log'), lines = (S.log || []).map(l => { const i = l.indexOf('|'); return `<span class="${l.slice(0, i)}">${esc(l.slice(i + 1))}</span>`; }).join('\n');
-  if (log.dataset.n !== String(S.log?.length) + (S.log || []).slice(-1)[0]) { log.innerHTML = lines; log.dataset.n = String(S.log?.length) + (S.log || []).slice(-1)[0]; if ($('#follow').checked) log.scrollTop = 1e9; }
-  $('#outdir').textContent = S.out || '';
-  $('#rentdl').style.display = S.rented ? '' : 'none';
-  $('#sendcard').style.display = S.rented ? 'none' : '';
-  for (const b of ['go', 'castmake', 'autocast', 'sample', 'makeloved', 'speedgo', 'sendgo', 'pack']) $('#' + b).disabled = !!S.task;
-  if (S.task === '' && tickTask) { tickTask = false; replan(); if (tab === 'cast') loadPeople(); if (tab === 'speed') loadSpeed(); if (tab === 'listen') loadFlags(); }
-  if (S.task) tickTask = true;
+  try { S = await get('status'); } catch { $('#now').textContent = 'The studio is closed. Open it again from the desktop shortcut.'; return; }
+  const c = S.current, who = c && (/^cast\/([^/]+)/.exec(c.name)?.[1] || c.name), p = people.find(x => x.id === who), face = $('#nowface');
+  face.hidden = !p?.img; if (p?.img && face.dataset.id !== who) { face.dataset.id = who; face.src = `/img/${who}.webp`; }
+  set($('#now'), S.paused ? '<b>Paused.</b> Press Resume to carry on.' : c ? `<b>${esc(p ? p.name : c.name)}</b> ${esc(c.text)}` : esc(S.task || S.state || 'Ready'));
+  $('#bar').style.width = S.task && S.total ? (100 * S.done / S.total).toFixed(1) + '%' : '0';
+  $('#count').textContent = !S.task ? '' : [S.total && `${S.done} of ${S.total}`, S.speed?.secs_per_line && `${S.speed.secs_per_line} s each`, S.eta && fmt(S.eta) + ' left', S.errors && plural(S.errors, 'error')].filter(Boolean).join(' · ');
+  $('#pause').textContent = S.paused ? 'Resume' : 'Pause'; $('#pause').disabled = !S.task && !S.paused; $('#stop').disabled = !S.task;
+  $('#mode').textContent = ['Running now: ' + (S.mode || 'not loaded yet'), S.gpu, S.gpu_mem].filter(Boolean).join(' · ');
+  if (tab === 'lines' && S.recent?.length) set($('#recent'), S.recent.map(r => `<div class="take"><div class="row">${clip(r.file, r.text, 1)}<span class="small dim">${esc(r.name.split('/').slice(0, 2).join(' '))}${r.flag ? ' · needs your ear' : ''}</span></div></div>`).join(''));
+  const L = S.log || [], cut = l => l.slice(l.indexOf('|') + 1);
+  $('#lastlog').textContent = L.length ? cut(L[L.length - 1]) : '';
+  const log = $('#log'); if (!log.hidden) { const end = log.scrollHeight - log.scrollTop - log.clientHeight < 40, h = log.dataset.h; set(log, L.map(l => `<span class="${esc(l.slice(0, l.indexOf('|')))}">${esc(cut(l))}</span>`).join('\n')); if (h !== log.dataset.h && end) log.scrollTop = 1e9; }
+  $('#outdir').textContent = S.out || ''; $('#rentdl').hidden = !S.rented; $('#sendcard').hidden = !!S.rented; $('#rent').hidden = !!S.rented;
   if (!settingsShown && S.settings) showSettings(S.settings);
+  if (!S.task && wasTask) { load[tab](); if (tab !== 'people') loadPeople(); }
+  wasTask = !!S.task; buttons();
 }
-let tickTask = false, settingsShown = false;
-setInterval(tick, 1000); tick();
-loadPeople().catch(() => {});  // names and faces for the "now making" bar
-$('#nowface').onerror = e => { e.target.style.display = 'none'; };
-setInterval(() => { if (S.task && tab === 'cast' && !open && !document.activeElement?.classList.contains('note')) loadPeople(); }, 15000);
+setInterval(tick, 1000); setInterval(() => fetch('/api/ping').catch(() => 0), 15000);
+setInterval(() => { if (S.task) loadPeople(); }, 10000);
+$('#pause').onclick = () => post(S.paused ? 'resume' : 'pause');
+$('#stop').onclick = () => confirm('Stop after the clip in progress? Finished clips are kept.') && post('stop');
+$('#logbtn').onclick = () => { const l = $('#log'); l.hidden = !l.hidden; $('#logarrow').textContent = l.hidden ? 'Show' : 'Hide'; $('#logbtn').setAttribute('aria-expanded', !l.hidden); tick().then(() => l.scrollTop = 1e9); };
+
+// ---- people: a list on the left, one person on the right
+const ready = p => p.voice && !p.verdict && p.samples.length > 0, state = p => p.verdict === 'love' ? 'love' : !p.voice && p.note ? 'redo' : ready(p) ? 'new' : '';
+const LABEL = { love: 'loved', redo: 'redo', new: 'review' };
+async function loadPeople() { people = (await get('people')).people; drawList(); drawPerson(); buttons(); }
+function shown() {
+  const f = $('#q').value.toLowerCase(), g = $('#group').value, v = $('#show').value;
+  return people.filter(p => (!g || p.group === g) && (!f || `${p.name} ${p.bio} ${p.call}`.toLowerCase().includes(f))
+    && (!v || (v === 'none' ? !p.voice && !p.note : state(p) === { todo: 'new', love: 'love', redo: 'redo' }[v])));
+}
+function drawList() {
+  const l = shown(); if (!people.some(p => p.id === sel)) sel = (l.find(ready) || l[0])?.id || '';
+  set($('#list'), l.map(p => `<button data-id="${esc(p.id)}" class="${p.id === sel ? 'on' : ''}">${p.img ? `<img loading="lazy" src="/img/${esc(p.id)}.webp" alt="">` : '<i></i>'}<span><b>${esc(p.name)}</b><small class="dim">${p.voice ? `${p.made} of ${p.lines} lines` : 'no voice yet'}</small></span>${state(p) ? `<span class="tag ${state(p)}">${LABEL[state(p)]}</span>` : ''}</button>`).join('') || '<p class="dim" style="padding:14px">Nobody matches.</p>');
+}
+function buttons() {
+  const n = f => people.filter(f).length, busy = !!S.task, none = n(p => !p.voice), todo = n(ready), loved = n(p => p.verdict === 'love'), left = people.filter(p => p.verdict === 'love').reduce((a, p) => a + Math.max(0, p.lines - p.made), 0);
+  $('#s1').textContent = S.task === 'sample everyone' ? 'Running now' : none ? `${none} without a voice` : 'Everyone has a voice';
+  $('#s2').textContent = todo ? `${todo} ready to hear` : loved ? 'All caught up' : 'Nothing to hear yet';
+  $('#s3').textContent = loved ? `${loved} loved, ${plural(left, 'line')} to go` : 'For people you love'; $('#s4').textContent = `${n(p => p.installed)} people in the game now`;
+  const next = todo ? 'review' : none && !busy ? 'sample' : left && !busy ? 'makeloved' : loved && !busy ? 'tosend' : '';
+  for (const b of ['sample', 'review', 'makeloved', 'tosend']) $('#' + b).classList.toggle('main', b === next);
+  for (const b of ['sample', 'go', 'speedgo', 'sendgo', 'pack']) $('#' + b).disabled = busy; $('#makeloved').disabled = busy || !left; $('#review').disabled = !todo;
+  $$('[data-act=make]').forEach(b => b.disabled = busy);
+}
+const files = p => [...p.samples.map(x => [x.f, x.t]), ...p.reactions.map(r => [`cast/${p.id}/reaction/${r}.m4a`, `(${r})`])];
+let drawn = '';
+function drawPerson(force) {
+  const p = people.find(x => x.id === sel), el = $('#who'); if (!p) return void (el.innerHTML = '');
+  const aud = labTakes.filter(t => t.person === p.id), key = JSON.stringify([p, aud]);
+  if (!force && key === drawn) return;
+  if (!force && el.dataset.id === p.id && el.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;  // never wipe what is being typed
+  const keep = el.dataset.id === p.id ? { note: $('#note')?.value, desc: $('#desc')?.value, open: $('#design')?.open, top: el.scrollTop } : {};
+  const was = drawn && el.dataset.id === p.id ? JSON.parse(drawn)[0] : p; drawn = key; el.dataset.id = p.id;
+  const f = files(p);
+  el.innerHTML = `<div class="hero">${p.img ? `<img src="/img/${esc(p.id)}.webp" alt="">` : ''}<div><h2>${esc(p.name)}</h2><p class="row">${state(p) ? `<span class="tag ${state(p)}">${LABEL[state(p)]}</span>` : ''}${p.installed ? '<span class="tag">in the game</span>' : ''}<span class="dim small">${esc(p.call)}</span></p><p class="dim">${esc(p.bio)}</p></div></div>
+    ${f.length ? `<div class="row" style="margin-bottom:8px"><button id="playall">Play all</button><span class="dim small">Keys: Space plays, L loves, R redoes, arrows move</span></div>${f.map(x => clip(...x)).join('')}`
+      : p.voice ? `<p class="dim">The voice is ready. Their lines are not made yet.</p>${clip(p.voice, 'Hear the voice')}` : `<p class="dim">${p.note ? `Redo asked for: "${esc(p.note)}". ` : ''}Sample everyone gives them a voice, or make one yourself below.</p>`}
+    ${p.voice ? `<div class="judge"><input id="note" placeholder="What's wrong? Too old, more nasal, a smoker's rasp" aria-label="Your note" value="${esc(keep.note != null && keep.note !== was.note ? keep.note : p.note)}"><button data-act="redo">Redo voice</button><button class="main" data-act="love">${p.verdict === 'love' ? 'Loved' : 'Love it'}</button></div>` : ''}
+    <details id="design" ${keep.open ? 'open' : ''}><summary>Change the voice yourself</summary>
+      <textarea id="desc" aria-label="Voice description">${esc(keep.desc != null && keep.desc !== was.desc ? keep.desc : p.desc)}</textarea>
+      <div class="row" style="margin:8px 0"><select id="vsex" aria-label="Man or woman"><option value="m">Man</option><option value="f" ${(p.vsex || p.sex) === 'f' ? 'selected' : ''}>Woman</option></select><button data-act="aud">Make 3 tries</button></div>
+      ${aud.map((t, i) => `<div class="row" style="margin:6px 0">${clip(t.file, 'Try ' + (i + 1), 1)}<button data-act="pick" data-file="${esc(t.file)}">Use this voice</button></div>`).join('')}
+      <div class="row" style="margin-top:10px"><input id="vfile" placeholder="or a recording: C:\\path\\to\\clip.wav" aria-label="Path to a recording" style="flex:1 1 220px"><button data-act="file">Use recording</button></div></details>
+    ${p.voice ? `<button data-act="make" style="margin-top:8px">Make all of ${esc(p.name.split(' (')[0])}'s lines</button>` : ''}`;
+  el.scrollTop = keep.top || 0; mark(player.paused ? '' : player.dataset.f); buttons();
+}
+function pick(id) { play([]); sel = id; drawList(); drawPerson(true); $('#list .on')?.scrollIntoView({ block: 'nearest' }); }
+function step(d) { const l = shown(), i = l.findIndex(p => p.id === sel), n = l[Math.max(0, Math.min(l.length - 1, i + d))]; if (n) pick(n.id); }
+function playAll() { const p = people.find(x => x.id === sel); if (p) play(files(p).map(x => x[0])); }
+async function judge(v) {
+  const p = people.find(x => x.id === sel); if (!p?.voice) return;
+  const note = $('#note').value;
+  if (v === 'redo' && !note.trim() && !confirm(`Give ${p.name} a new voice without saying what was wrong? A note helps the next try.`)) return;
+  const l = people.filter(ready), next = l[l.findIndex(x => x.id === p.id) + 1] || l.find(x => x.id !== p.id);
+  play([]); $('#note').blur(); const r = await post('verdict', { id: p.id, v, note }); if (r?.error) return;
+  if (next) sel = next.id; drawn = ''; await loadPeople(); drawPerson(true); if (next) { $('#list .on')?.scrollIntoView({ block: 'nearest' }); playAll(); }
+}
+$('#list').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.id); };
+$('#q').oninput = $('#show').onchange = $('#group').onchange = drawList;
+$('#who').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return; const id = sel, act = b.dataset.act;
+  if (b.id === 'playall') playAll();
+  if (act === 'love' || act === 'redo') judge(act);
+  if (act === 'make') post('cast-make', { ids: [id], reactions: true });
+  if (act === 'aud') { b.textContent = 'Making 3 tries'; b.disabled = true; await post('audition', { id, desc: $('#desc').value, sex: $('#vsex').value, takes: 3 }); pollLab(() => drawPerson()); }
+  if (act === 'pick') { await post('pick-voice', { id, file: b.dataset.file, desc: $('#desc').value, sex: $('#vsex').value }); drawn = ''; loadPeople(); }
+  if (act === 'file') { await post('voice-file', { id, path: $('#vfile').value, sex: $('#vsex').value }); drawn = ''; loadPeople(); }
+};
+document.addEventListener('keydown', e => {
+  if (tab !== 'people' || e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const k = e.key.toLowerCase(), f = { ' ': () => player.paused ? playAll() : play([]), l: () => judge('love'), r: () => $('#note')?.focus(), arrowdown: () => step(1), arrowup: () => step(-1) }[k];
+  if (f) { e.preventDefault(); f(); }
+});
+$('#who').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'note' && e.target.value.trim()) judge('redo'); });
+$('#sample').onclick = () => confirm('Give everyone without a voice one, then make 3 of their lines and a scream? You can pause or stop any time.') && post('sample', { n: 3 });
+$('#review').onclick = () => { const p = people.find(ready); if (p) { $('#show').value = 'todo'; $('#q').value = ''; $('#group').value = ''; pick(p.id); playAll(); } };
+$('#makeloved').onclick = () => post('cast-make', { loved: true, reactions: true });
+$('#tosend').onclick = () => go('send');
+
+// ---- shared lines
+async function loadPlan() { const p = await get('plan'); $('#tomake').textContent = `${p.make.toLocaleString()} left to make`; }
+$('#go').onclick = () => post('make', { limit: +$('#limit').value || 0 });
+async function loadFlags() {
+  const f = await get('flagged'), ks = Object.keys(f); $('#flagcard').hidden = $('#flagcount').hidden = !ks.length; $('#flagcount').textContent = ks.length;
+  set($('#flags'), ks.map(k => `<div class="take" data-k="${esc(k)}"><div class="row">${clip(f[k].file, f[k].text, 1)}<button data-a="flag-keep">Keep</button><button data-a="flag-redo">Redo</button></div><p class="dim small" style="margin-top:4px">${esc(f[k].problems.join('; '))}</p></div>`).join(''));
+}
+$('#flags').onclick = async e => { const b = e.target.closest('[data-a]'); if (b) { await post(b.dataset.a, { name: b.closest('.take').dataset.k }); loadFlags(); } };
 
 // ---- settings
 function showSettings(s) {
-  settingsShown = true;
-  $$('input[name=prec]').forEach(r => r.checked = r.value === s.precision);
-  $('#graphs').checked = !!s.graphs; $('#heard').checked = s.order === 'heard'; $('#words').checked = !!s.words;
-  $$('.v').forEach(c => c.checked = (s.voices || []).includes(c.value));
+  settingsShown = true; $$('input[name=prec]').forEach(r => r.checked = r.value === s.precision);
+  $('#graphs').checked = !!s.graphs; $('#heard').checked = s.order === 'heard'; $('#words').checked = !!s.words; $$('#voices input').forEach(c => c.checked = (s.voices || []).includes(c.value));
 }
-const saveSettings = () => post('settings', {
-  precision: $('input[name=prec]:checked')?.value || 'bf16', graphs: $('#graphs').checked, order: $('#heard').checked ? 'heard' : 'game',
-  words: $('#words').checked, voices: $$('.v').filter(c => c.checked).map(c => c.value),
+$$('input[name=prec], #graphs, #heard, #words, #voices input').forEach(i => i.onchange = async () => {
+  await post('settings', { precision: $('input[name=prec]:checked')?.value || 'bf16', graphs: $('#graphs').checked, order: $('#heard').checked ? 'heard' : 'game', words: $('#words').checked, voices: $$('#voices input').filter(c => c.checked).map(c => c.value) });
+  if (tab === 'lines') loadPlan();
 });
-$$('input[name=prec], #graphs, #heard, #words, .v').forEach(i => i.onchange = () => saveSettings().then(replan));
-$('#pause').onclick = async () => { await post(S.paused ? 'resume' : 'pause'); tick(); }; $('#stop').onclick = () => confirm('Stop after the clip in progress? Finished clips are kept.') && post('stop');
-
-// ---- make
-let plan = {};
-async function replan() { plan = await (await fetch('/api/plan')).json(); }
-$('#replan').onclick = replan; replan();
-$('#go').onclick = () => post('make', { limit: +$('#limit').value || 0 });
-
-// ---- cast
-let people = [], open = '';
-async function loadPeople() { const j = await (await fetch('/api/people')).json(); people = j.people; drawPeople(); }
-function drawPeople() {
-  const f = $('#castfilter').value.toLowerCase(), g = $('#castgroup').value;
-  const v = $('#castshow').value, rev = $('#reviewmode').checked;
-  const list = people.filter(p => (!g || p.group === g) && (!f || (p.name + ' ' + p.bio + ' ' + p.call + ' ' + p.id).toLowerCase().includes(f))
-    && (!v || (v === 'todo' ? p.voice && !p.verdict : v === 'love' ? p.verdict === 'love' : !p.voice && p.note)));
-  const withV = people.filter(p => p.voice).length, done = people.filter(p => p.voice && p.made >= p.lines).length;
-  $('#castsum').textContent = `${people.length} people · ${withV} have a voice · ${people.filter(p => p.verdict === 'love').length} loved · ${people.filter(p => p.voice && !p.verdict).length} to review · ${done} have every line made · ${people.filter(p => p.installed).length} in the game now`;
-  $('#people').innerHTML = list.map(p => `<div class="person ${open === p.id ? 'open' : ''}" data-id="${esc(p.id)}">
-    ${p.img ? `<img class="face" loading="lazy" src="/img/${esc(p.id)}.webp" alt="">` : '<div class="face"></div>'}
-    <div><div class="name">${esc(p.name)} <span class="pill">${esc(p.group)}</span>${p.verdict === 'love' ? '<span class="pill love">loved</span>' : !p.voice && p.note ? '<span class="pill warn">redo: ' + esc(p.note) + '</span>' : ''}</div><div class="bio">${esc(p.call)} · ${esc(p.bio).slice(0, 140)}</div></div>
-    <div>${p.voice ? audio(p.voice) : '<span class="hint">no voice yet</span>'}</div>
-    <div class="hint">${p.made} / ${p.lines} lines · ${p.reactions.length}/3 reactions${p.installed ? ' <span class="pill ok">in game</span>' : ''}</div>
-    <div><button class="small ghost" data-act="open">${open === p.id ? 'Close' : 'Voice…'}</button> <button class="small ghost" data-act="make" ${p.voice ? '' : 'disabled'}>Make lines</button></div>
-    ${rev && p.voice ? reviewRow(p) : ''}
-    ${open === p.id ? detail(p) : ''}</div>`).join('') || '<span class="hint">Nobody matches.</span>';
-}
-function reviewRow(p) {
-  const clips = p.samples.map(x => `<div><div class="line">${esc(x.t)}</div>${audio(x.f)}</div>`);
-  if (p.reactions.includes('scream')) clips.push(`<div><div class="line">(scream)</div>${audio('cast/' + p.id + '/reaction/scream.m4a')}</div>`);
-  return `<div class="review">${clips.join('') || '<span class="hint">No samples yet: press "Sample everyone".</span>'}</div>
-    <div class="verdict"><input class="note" placeholder="What's wrong, in your words (optional for Love)" value="${esc(p.note || '')}">
-      <button class="small" data-act="love">${p.verdict === 'love' ? 'Loved ✓' : 'Love'}</button>
-      <button class="small ghost" data-act="redo">Redo voice</button></div>`;
-}
-function detail(p) {
-  const aud = labTakes.filter(t => t.person === p.id);
-  return `<div class="detail">
-    <p class="hint">Describe the voice: age, man or woman, texture (raspy, nasal, booming…), mood, accent. It speaks a few of their lines so you can judge.</p>
-    <textarea class="desc">${esc(p.desc)}</textarea>
-    <div class="row">Voice is a <select class="vsex"><option value="m" ${p.vsex !== 'f' && p.sex !== 'f' ? 'selected' : ''}>man</option><option value="f" ${p.vsex === 'f' || p.sex === 'f' ? 'selected' : ''}>woman</option></select>
-      <button class="small" data-act="aud">Make 3 auditions</button>
-      <span class="hint">or use a recording:</span> <input class="vfile" placeholder="C:\\path\\to\\clip.wav" style="width:220px"> <button class="small ghost" data-act="file">Use file</button></div>
-    ${aud.map(t => `<div class="take"><div class="meta">seed ${t.seed} · ${t.secs} s</div>${audio(t.file)} <button class="small" data-act="pick" data-file="${esc(t.file)}">Use this voice</button></div>`).join('') || '<p class="hint">Auditions show up here (refresh with Voice… if they do not appear).</p>'}
-    ${p.voice ? `<h3>Their own yelp, gasp and scream</h3><p class="hint">Made with "Make lines", or make takes in the Scream Lab with "Person: ${esc(p.name)}" and keep the best.</p>` : ''}
-  </div>`;
-}
-$('#castfilter').oninput = drawPeople; $('#castgroup').onchange = drawPeople; $('#castshow').onchange = drawPeople; $('#reviewmode').onchange = drawPeople;
-$('#sample').onclick = () => confirm('Give everyone without a voice a designed voice, then make 3 of their most-heard lines and a scream? About 2 hours on your PC for everyone; you can Pause or Stop any time.') && post('sample', { n: 3 });
-$('#makeloved').onclick = () => post('cast-make', { loved: true, reactions: $('#castreact').checked });
-$('#copyreview').onclick = async () => {
-  const r = await (await fetch('/api/review')).json();
-  const txt = 'Voice Studio notes (' + r.updated + '):\n' + r.people.map(x => `- ${x.name} (${x.id}): ${x.verdict || 'no verdict'}${x.note ? ' — "' + x.note + '"' : ''} · prompt: ${x.prompt}`).join('\n');
-  try { await navigator.clipboard.writeText(txt); $('#copyreview').textContent = 'Copied: paste it to Claude'; } catch { prompt('Copy this to Claude:', txt); }
-};
-$('#people').onclick = async e => {
-  const b = e.target.closest('button'); if (!b) return;
-  const row = b.closest('.person'), id = row.dataset.id, p = people.find(x => x.id === id), act = b.dataset.act;
-  const desc = $('.desc', row)?.value, sex = $('.vsex', row)?.value;
-  if (act === 'open') { open = open === id ? '' : id; await loadLab(); drawPeople(); }
-  if (act === 'aud') { post('audition', { id, desc, sex, takes: 3 }); b.textContent = 'Making… (watch the log)'; pollAud(id); }
-  if (act === 'pick') { await post('pick-voice', { id, file: b.dataset.file, desc, sex }); await loadPeople(); }
-  if (act === 'file') { await post('voice-file', { id, path: $('.vfile', row).value, sex }); await loadPeople(); }
-  if (act === 'make') post('cast-make', { ids: [id], reactions: $('#castreact').checked });
-  if (act === 'love' || act === 'redo') {
-    const note = $('.note', row)?.value || '';
-    if (act === 'redo' && !confirm(`Drop ${p.name}'s voice and design a new one${note ? ' using your note' : ''}? Their made lines are deleted.`)) return;
-    await post('verdict', { id, v: act, note }); await loadPeople();
-  }
-};
-function pollAud(id) { let n = 0; const t = setInterval(async () => { await loadLab(); if (open === id) drawPeople(); if (++n > 40 || labTakes.filter(x => x.person === id).length >= 3 && !S.queued) clearInterval(t); }, 3000); }
-$('#autocast').onclick = () => confirm('Design a voice for everyone who has none yet (about 10 to 20 s each)? You can redo any of them after.') && post('auto-cast');
-$('#castmake').onclick = () => post('cast-make', { reactions: $('#castreact').checked, limit: +$('#castlimit').value || 0 });
 
 // ---- lab
-let labTakes = [], presets = {};
 async function loadLab() {
-  const j = await (await fetch('/api/lab')).json();
-  labTakes = j.takes; presets = j.presets;
+  const j = await get('lab'); labTakes = j.takes; presets = j.presets;
   if (!$('#preset').options.length) {
-    $('#preset').innerHTML = '<option value="">Any line (type your own)</option>' + Object.entries(presets).map(([k, p]) => `<option value="${k}">${esc(p.label)}</option>`).join('');
-    $('#preset').onchange = () => { const p = presets[$('#preset').value]; if (p) { $('#style').value = p.style; $('#text').value = p.text; } };
+    $('#preset').innerHTML = Object.entries(presets).map(([k, p]) => `<option value="${k}">${esc(p.label)}</option>`).join('') + '<option value="">Any line you type</option>';
+    ($('#preset').onchange = () => { const p = presets[$('#preset').value]; if (p) { $('#style').value = p.style; $('#text').value = p.text; } })();
   }
-  const cur = $('#ref').value;
-  $('#ref').innerHTML = j.voices.map(v => `<option value="${esc(v.id)}">${esc(v.label)}</option>`).join('');
-  if (cur) $('#ref').value = cur; else $('#ref').value = 'driver';
-  const lab = labTakes.filter(t => t.kind !== 'audition');
-  $('#takeslist').innerHTML = lab.map(t => `<div class="take"><p>${t.style ? `<i>(${esc(t.style)})</i> ` : ''}${esc(t.text)}</p>
-    <div class="meta">${esc(t.ref)} · seed ${t.seed} · ${t.steps} steps · strength ${t.cfg} · ${t.secs} s in ${t.gen} s</div>${audio(t.file)}
-    <button class="small" data-keep="${esc(t.file)}">Keep</button>
-    ${t.ref.startsWith('person:') && ['yelp', 'gasp', 'scream'].includes(t.kind) ? `<button class="small" data-person="${esc(t.ref.slice(7))}" data-cue="${t.kind}" data-file="${esc(t.file)}">Use as their ${t.kind} in the game</button>` : ''}
-    ${t.ref === 'designed' ? `<button class="small ghost" data-save="${esc(t.file)}">Save as a voice…</button>` : ''}</div>`).join('') || 'None yet.';
+  const cur = $('#ref').value || 'driver'; set($('#ref'), j.voices.map(v => `<option value="${esc(v.id)}">${esc(v.label)}</option>`).join('')); $('#ref').value = cur;
+  set($('#takeslist'), labTakes.filter(t => t.kind !== 'audition').map(t => `<div class="take"><div class="row">${clip(t.file, t.text, 1)}<button data-keep="${esc(t.file)}">Keep</button>
+    ${t.ref.startsWith('person:') && ['yelp', 'gasp', 'scream'].includes(t.kind) ? `<button data-person="${esc(t.ref.slice(7))}" data-cue="${t.kind}" data-file="${esc(t.file)}">Use as their ${t.kind}</button>` : ''}${t.ref === 'designed' ? `<button data-save="${esc(t.file)}">Save as a voice</button>` : ''}</div>
+    <p class="dim small" style="margin-top:4px">${esc([t.ref, t.style, t.secs + ' s'].filter(Boolean).join(' · '))}</p></div>`).join('') || 'None yet.');
 }
-$('#labgo').onclick = () => { post('lab', { ref: $('#ref').value, text: $('#text').value, style: $('#style').value, takes: +$('#takes').value, steps: +$('#steps').value, cfg: +$('#cfg').value, kind: $('#preset').value }); $('#labq').textContent = 'Queued: takes appear below as they finish' + (S.task ? ' (they slot in between the running job\'s lines)' : '') + '.'; let n = 0; const t = setInterval(() => { loadLab(); if (++n > 30) clearInterval(t); }, 3000); };
+let labTimer = 0;
+function pollLab(done) { clearInterval(labTimer); let n = 0; labTimer = setInterval(async () => { await loadLab(); done?.(); if (++n > 60 || (n > 2 && !S.queued)) clearInterval(labTimer); }, 2000); }
+$('#labgo').onclick = async () => {
+  await post('lab', { ref: $('#ref').value, text: $('#text').value, style: $('#style').value, takes: +$('#takes').value, steps: +$('#steps').value, cfg: +$('#cfg').value, kind: $('#preset').value });
+  $('#labq').textContent = S.task ? 'Takes slip in between the running job\'s clips.' : 'Takes show up below as they finish.'; pollLab();
+};
 $('#takeslist').onclick = async e => {
-  const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.keep) { await post('keep', { file: b.dataset.keep }); b.textContent = 'Kept'; }
-  if (b.dataset.person) { await post('keep', { file: b.dataset.file, person: b.dataset.person, cue: b.dataset.cue }); b.textContent = 'Done'; }
-  if (b.dataset.save) { const n = prompt('Name for this voice (e.g. gravel-dad):'); if (n) { await post('keep', { file: b.dataset.save, as_name: n }); loadLab(); } }
+  const b = e.target.closest('button'), d = b?.dataset; if (!d) return;
+  if (d.keep) { await post('keep', { file: d.keep }); b.textContent = 'Kept'; }
+  if (d.person) { await post('keep', { file: d.file, person: d.person, cue: d.cue }); b.textContent = 'Using it'; loadPeople(); }
+  if (d.save) { const n = prompt('Name for this voice, for example gravel-dad:'); if (n) { await post('keep', { file: d.save, as_name: n }); loadLab(); } }
 };
 
-// ---- speed
+// ---- speed test
+$('#speedgo').onclick = () => post('speed', { modes: ['Standard', 'Turbo'], per_voice: +$('#pv').value });
 async function loadSpeed() {
-  const r = await (await fetch('/api/speed')).json();
-  if (!r.results) return;
-  $('#speedres').innerHTML = `<h3>Result (${r.lines} lines, ${esc(r.when)})</h3><table><tr><th>Mode</th><th>Seconds a line</th><th>× real time</th><th>vs Standard</th><th>Memory</th></tr>` +
-    Object.entries(r.results).map(([m, x]) => `<tr><td>${esc(m)}</td><td>${x.secs_per_line}</td><td>${x.realtime}</td><td><b>${x.speedup}×</b></td><td>${esc(x.gpu_mem)}</td></tr>`).join('') + '</table>';
+  const r = await get('speed'); if (!r.results || $('#speedres').dataset.when === r.when) return; $('#speedres').dataset.when = r.when;
+  $('#speedres').innerHTML = `<table><tr><th>Mode</th><th>Seconds a line</th><th>Compared to Standard</th></tr>${Object.entries(r.results).map(([m, x]) => `<tr><td>${esc(m)}</td><td>${x.secs_per_line}</td><td>${x.speedup}× as fast</td></tr>`).join('')}</table>`;
   blind(r.pairs || []);
 }
 function blind(pairs) {
-  if (!pairs.length) { $('#blind').innerHTML = ''; return; }
-  const sh = pairs.map(p => Math.random() < .5 ? { ...p, x: p.a, y: p.b, xm: 'Standard', ym: p.mode } : { ...p, x: p.b, y: p.a, xm: p.mode, ym: 'Standard' });
-  const votes = {};
-  $('#blind').innerHTML = `<h2>Blind listen</h2><p class="hint">Same line, two modes, order shuffled. Pick the better one, or "same". The tally shows at the end.</p>` +
-    sh.map((p, i) => `<div class="take" data-i="${i}"><p>${esc(p.text)}</p>A ${audio(p.x)} B ${audio(p.y)} <button class="small ghost" data-v="x">A better</button> <button class="small ghost" data-v="y">B better</button> <button class="small ghost" data-v="s">Same</button></div>`).join('') +
-    '<button id="tally">Show the tally</button><div id="tallyres"></div>';
+  const sh = pairs.map(p => Math.random() < .5 ? { ...p, x: p.a, y: p.b, xm: 'Standard', ym: p.mode } : { ...p, x: p.b, y: p.a, xm: p.mode, ym: 'Standard' }), votes = {};
+  $('#blind').innerHTML = !sh.length ? '' : `<h3 style="margin-top:18px">Which sounds better?</h3>${sh.map((p, i) => `<div class="take" data-i="${i}"><p>${esc(p.text)}</p><div class="row">${clip(p.x, 'A', 1)}${clip(p.y, 'B', 1)}<button data-v="x">A is better</button><button data-v="y">B is better</button><button data-v="s">Same</button></div></div>`).join('')}<div class="row"><button id="tally" class="main">Show the result</button><span id="tallyres"></span></div>`;
   $('#blind').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'tally') {
-      const t = {};
-      for (const [i, v] of Object.entries(votes)) { const p = sh[i], m = p.mode; t[m] ??= { better: 0, worse: 0, same: 0 }; if (v === 's') t[m].same++; else if ((v === 'x' ? p.xm : p.ym) === m) t[m].better++; else t[m].worse++; }
-      const summary = Object.entries(t).map(([m, x]) => `${m}: better ${x.better}, worse ${x.worse}, same ${x.same}`).join(' | ');
-      $('#tallyres').innerHTML = `<div class="good">${esc(summary)}<br>If a mode is "worse" no more often than "better", you cannot hear the difference: switch to it in Make lines.</div>`;
-      post('blind', { votes, summary });
-      return;
-    }
-    const row = b.closest('.take'); votes[row.dataset.i] = b.dataset.v;
-    $$('button', row).forEach(x => x.classList.toggle('ghost', x !== b));
+      const t = {}; for (const [i, v] of Object.entries(votes)) { const p = sh[i]; t[p.mode] ??= { better: 0, worse: 0, same: 0 }; t[p.mode][v === 's' ? 'same' : (v === 'x' ? p.xm : p.ym) === p.mode ? 'better' : 'worse']++; }
+      const summary = Object.entries(t).map(([m, x]) => `${m}: better ${x.better}, worse ${x.worse}, same ${x.same}`).join(' | '); $('#tallyres').textContent = summary || 'Pick a few first.'; if (summary) post('blind', { votes, summary });
+    } else if (b.dataset.v) { votes[b.closest('.take').dataset.i] = b.dataset.v; $$('[data-v]', b.closest('.take')).forEach(x => x.classList.toggle('main', x === b)); }
   };
 }
-$('#speedgo').onclick = () => post('speed', { modes: $$('.sm').filter(c => c.checked).map(c => c.value), per_voice: +$('#pv').value });
-
-// ---- listen
-async function loadFlags() {
-  const f = await (await fetch('/api/flagged')).json(), ks = Object.keys(f);
-  $('#flags').innerHTML = ks.map(k => `<div class="take flag" data-k="${esc(k)}"><p>${esc(f[k].text)}</p><div class="meta">${esc(k)} · ${esc(f[k].problems.join('; '))}</div>${audio(f[k].file)} <button class="small" data-a="flag-keep">Keep</button> <button class="small ghost" data-a="flag-redo">Redo</button></div>`).join('') || 'Nothing flagged.';
-}
-$('#flags').onclick = async e => { const b = e.target.closest('button'); if (!b) return; await post(b.dataset.a, { name: b.closest('.take').dataset.k }); loadFlags(); };
 
 // ---- send & rent
-$('#sendgo').onclick = () => confirm('Copy finished voices into the game and open a pull request on GitHub?') && post('send', { cast: $('#sendcast').checked, prune: $('#sendprune').checked });
-$('#pack').onclick = () => post('pack');
-$('#bring').onchange = async () => {
-  const f = $('#bring').files[0]; if (!f) return;
-  const r = await fetch('/api/bring-back', { method: 'POST', body: f }).then(r => r.json());
-  if (r.error) alert(r.error);
+$('#sendgo').onclick = () => confirm('Copy finished voices into the game and save them to GitHub?') && post('send', { cast: $('#sendcast').checked, prune: $('#sendprune').checked });
+$('#copyreview').onclick = async () => {
+  const r = await get('review'), txt = `Voice Studio notes (${r.updated}):\n` + r.people.map(x => `- ${x.name} (${x.id}): ${x.verdict || 'no verdict'}${x.note ? `, note: "${x.note}"` : ''}, prompt: ${x.prompt}`).join('\n');
+  try { await navigator.clipboard.writeText(txt); $('#copyreview').textContent = 'Copied. Paste it to Claude'; } catch { prompt('Copy this to Claude:', txt); }
 };
+$('#pack').onclick = () => post('pack');
+$('#bring').onchange = async () => { const f = $('#bring').files[0]; if (!f) return; const r = await fetch('/api/bring-back', { method: 'POST', body: f }).then(r => r.json()); if (r.error) alert(r.error); };
 $$('[data-open]').forEach(b => b.onclick = () => post('open', { sub: b.dataset.open }));
-setInterval(() => fetch('/api/ping').catch(() => 0), 15000);
+
+tick(); loadPeople(); loadFlags(); loadLab();
 </script>
