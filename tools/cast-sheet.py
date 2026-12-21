@@ -257,6 +257,41 @@ def by_ts(voice, f):
 FALLBACK = {'officer': 'officer', 'dispatch': 'dispatch', 'medic': 'medic', 'narrator': 'narrator',
             'civilian': 'radio-units', 'driver': 'x-suspect-answers'}
 
+# Clips the game has that the line list doesn't name yet (the newest calls' VoxCPM lines): find their text
+# by working out the clip name of every string in the content and the code, the way lineKey does.
+def line_key(t):
+    n = re.sub(r'[^a-z0-9]+', ' ', re.sub(r"[’']", '', t.lower())).strip()
+    h = 2166136261
+    for ch in n:
+        h = ((h ^ ord(ch)) * 16777619) & 0xffffffff
+    slug = '-'.join(n.split(' ')[:6])[:40].rstrip('-') or 'line'
+    return f"{slug}-{format(h, '08x')[:6]}"
+
+
+listed = {l['voice'] + '/' + l['key'] for l in lines}
+every = set()
+for f in glob.glob('content/**/*.json', recursive=True):
+    def grab(o):
+        if isinstance(o, dict):
+            for v in o.values():
+                grab(v)
+        elif isinstance(o, list):
+            for v in o:
+                grab(v)
+        elif isinstance(o, str):
+            every.add(o)
+    grab(json.load(open(f)))
+for f in glob.glob('packages/*/src/**/*.ts', recursive=True):
+    for m in LIT.finditer(open(f).read()):
+        every.add(next(g for g in m.groups() if g is not None).replace("\\'", "'"))
+by_key = {line_key(t): t for t in every}
+for k in sorted(clips):
+    if k in listed:
+        continue
+    v, key = k.split('/', 1)
+    text = by_key.get(key) or (' '.join(key.split('-')[:-1]).capitalize() + '…')
+    lines.append({'voice': v, 'key': key, 'text': text})
+
 for ln in lines:
     v, n = ln['voice'], norm(ln['text'])
     who = None
@@ -277,6 +312,79 @@ for ln in lines:
     path = clips.get(v + '/' + ln['key'])
     chars[who]['lines'].append({'t': ln['text'], 'k': v + '/' + ln['key'], 'v': v,
                                 'u': path, 'm': model_of(path) if path else 'none'})
+
+# How often each line is said, from a bot playing every call (tools/line-counts.ts), so each card can put
+# the lines a player hears most first. Counted per person, plus a total for the shared cards.
+def slot_owner(slot):
+    if slot == 'officer':
+        return 'officer'
+    if slot in ('dispatch', 'medic'):
+        return slot
+    if slot.startswith('radio:'):
+        return 'radio-units'
+    inc, _, rest = slot.partition('/')
+    pers = None
+    if '#' in rest:
+        rest, pers = rest.split('#')
+    if inc == 'traffic-stop' and pers:
+        return 'p-' + pers
+    if rest == 'driver' or rest.startswith('extra'):
+        return 's-' + inc
+    if 'w-' + rest in chars:
+        return 'w-' + rest
+    return 'b-' + inc + '-' + rest
+
+
+said = collections.defaultdict(collections.Counter)  # character -> line -> times
+total = collections.Counter()
+plays = 0
+try:
+    lc = json.load(open('.voices-cache/line-counts.json'))
+    plays = lc['plays']
+    for slot, per in lc['counts'].items():
+        owner = slot_owner(slot)
+        for k, n in per.items():
+            said[owner][k] += n
+            total[k] += n
+except FileNotFoundError:
+    print('no .voices-cache/line-counts.json: run `npx tsx tools/line-counts.ts` for most-said-first order')
+
+line_by_key = {}
+for c in chars.values():
+    for l in c['lines']:
+        line_by_key[l['k']] = l
+for c in chars.values():
+    own = {l['k'] for l in c['lines']}
+    mine = said.get(c['id'], collections.Counter())
+    for l in c['lines']:
+        n = mine.get(l['k']) or (total.get(l['k']) if c['group'] in ('shared', 'dept') else 0)
+        if n:
+            l['n'] = n
+    # Shared lines this person really says go on their card too, so it shows what they sound like.
+    if c['group'] != 'shared':
+        for k, n in mine.most_common():
+            if k not in own and k in line_by_key and n >= 2:
+                c['lines'].append(dict(line_by_key[k], n=n, shared=1))
+    c['lines'].sort(key=lambda l: -l.get('n', 0))
+
+
+# The officer is heard all game, so his lines are sorted into kinds to compare like with like.
+def officer_kind(t):
+    if t.endswith(' clear!'):
+        return 'Clearing rooms'
+    if t.startswith(('Unit 12', 'Dispatch,')) or 'requesting' in t:
+        return 'On the radio'
+    if re.match(r"(Your (license|ID) says|This car's registered|That's not what this says)", t):
+        return 'Catching lies'
+    if t.endswith('!'):
+        return 'Shouted orders'
+    if t.endswith('?'):
+        return 'Questions'
+    return 'Talking'
+
+
+for l in chars['officer']['lines']:
+    l['c'] = officer_kind(l['t'])
 
 # Drop the people with nothing to say, and add how many share each voice.
 out = [c for c in chars.values() if c['lines']]
@@ -299,6 +407,7 @@ for c in out:
 
 # Calls that use the traffic-stop personalities.
 summary = {
+    'plays': plays,
     'characters': len(out),
     'lines': sum(len(c['lines']) for c in out),
     'models': dict(collections.Counter(l['m'] for c in out for l in c['lines'])),
