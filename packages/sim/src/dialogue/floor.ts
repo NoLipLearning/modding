@@ -174,7 +174,12 @@ export const CAST_RATES = [1, 0.93, 1.07, 0.88, 1.12, 0.96, 1.04] as const;
  */
 export function castRate(world: World, e: SpokenEvent): number {
   const voice = voiceOf(e);
-  if (e.type === 'radio' || voice === 'dispatch' || actorFor(speakerSlot(world.incident.id, e))) return 1;
+  if (
+    e.type === 'radio' ||
+    voice === 'dispatch' ||
+    actorFor(speakerSlot(world.incident.id, e, world.driver?.personality?.id))
+  )
+    return 1;
   const cast = (world.floor.cast ??= {});
   const key = whoOf(e);
   const had = cast[key];
@@ -226,7 +231,7 @@ function speakerDead(world: World, e: SpokenEvent): boolean {
 function start(world: World, e: SpokenEvent, lane: Lane, asked: number): void {
   const f = world.floor;
   e.t = world.t;
-  e.dur = lineSeconds(e.text, voiceOf(e), speakerSlot(world.incident.id, e));
+  e.dur = lineSeconds(e.text, voiceOf(e), speakerSlot(world.incident.id, e, world.driver?.personality?.id));
   // Each person keeps their own take on their voice (the cast), and the main suspect's delivery
   // follows their state: quicker when panicking, slower when drunk.
   let rate = castRate(world, e);
@@ -593,6 +598,11 @@ export function talkDoneAt(world: World): number {
   let t = Math.max(world.t, f.freeAt.talk);
   for (const w of f.waiting)
     if (w.lane === 'talk')
-      t += lineSeconds(w.e.text, voiceOf(w.e), speakerSlot(world.incident.id, w.e)) + (w.beat ?? FLOOR_GAP);
+      t +=
+        lineSeconds(
+          w.e.text,
+          voiceOf(w.e),
+          speakerSlot(world.incident.id, w.e, world.driver?.personality?.id),
+        ) + (w.beat ?? FLOOR_GAP);
   return t;
 }

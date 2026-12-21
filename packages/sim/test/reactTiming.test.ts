@@ -23,3 +23,12 @@ test("a cast suspect's reaction is timed by their own take", () => {
   expect(reactSeconds(w, { who: 'driver', text: TEXT })).toBeCloseTo(generic + 2.5);
   expect(reactSeconds(w, { who: 'officer', text: TEXT })).toBeCloseTo(lineSeconds(TEXT, 'officer'));
 });
+
+test("a traffic-stop driver's reaction is timed by his own type's take", () => {
+  const w = { incident: { id: 'traffic-stop' }, driver: { personality: { id: 'stoner' } } } as World;
+  const generic = lineSeconds(TEXT, 'driver');
+  const slot = suspectSlot('traffic-stop', 0, 'stoner');
+  voiceCast.slots[slot] = 'p-stoner';
+  voiceCast.seconds[actorKey(slot, 'driver', lineKey(TEXT))!] = generic + 2;
+  expect(reactSeconds(w, { who: 'driver', text: TEXT })).toBeCloseTo(generic + 2);
+});
