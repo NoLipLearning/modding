@@ -268,7 +268,7 @@ function friend(world: World, dt: number): void {
     if (!o.seated && dist2d(o.pos, d.pos) < 8) {
       wc.tellAt = world.t;
       world.events.push(tag(world, 'tell'));
-      civSay(world, c, "That's my boy! Leave him alone!", true);
+      civSay(world, c, "That's my friend! Back off!", true);
     }
     return;
   }

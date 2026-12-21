@@ -96,7 +96,7 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
   ],
   bystanderTased: [
     [
-      'Local Man Tased While Holding Burrito; Burrito Survives',
+      'Local Resident Tased While Holding Burrito; Burrito Survives',
       'The burrito has asked for privacy and a fresh tortilla.',
     ],
     [
@@ -109,7 +109,7 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
     ],
     [
       'Passerby Learns What Taser Feels Like; Reviews Poor',
-      "'Would not recommend,' he said, from the sidewalk.",
+      "'Would not recommend,' said the passerby, from the sidewalk.",
     ],
   ],
   bystanderSprayed: [
@@ -118,7 +118,7 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
       'Officials insist it was the onions. There were no onions.',
     ],
     [
-      'Man Weeps at Scene; Department Blames Allergy Season',
+      'Bystander Weeps at Scene; Department Blames Allergy Season',
       'The season, a spokesperson noted, is "always."',
     ],
     [
@@ -167,7 +167,7 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
     ],
     [
       'Internal Affairs Opens Case, Closes Blinds',
-      "'We have concerns,' said a man staring into a spreadsheet.",
+      "'We have concerns,' said somebody staring into a spreadsheet.",
     ],
     [
       'Shots Fired, Policy Not Consulted',
@@ -176,7 +176,7 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
   ],
   goodShootDead: [
     [
-      'Armed Man Down; Department Says Procedure Followed, Nobody Happy',
+      'Armed Suspect Down; Department Says Procedure Followed, Nobody Happy',
       'Everyone present agrees it went exactly as the manual says. Nobody enjoyed the manual.',
     ],
     [
@@ -191,7 +191,7 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
   goodShoot: [
     [
       'Officer Hits Exactly What They Aimed At; Range Instructor Weeps',
-      'The instructor has asked to keep the casings for his mantel.',
+      'The instructor has asked to keep the casings for the mantel.',
     ],
     [
       'Officer Fires at Armed Suspect; Union Rep Sighs Quietly',
@@ -212,7 +212,7 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
       'Department has pledged to look into the shoes anyway.',
     ],
     [
-      "Man Runs Away, Department Describes Him as 'Running'",
+      "Suspect Runs Away, Department Describes It as 'Running'",
       "Accuracy praised. Arrests described as 'a future goal.'",
     ],
     [
@@ -252,7 +252,7 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
       "EMS praised for 'doing the job the email chain pretended to.'",
     ],
     [
-      'Injured Man Gets Care; Paperwork Gets Admitted Too',
+      'Injured Suspect Gets Care; Paperwork Gets Admitted Too',
       'Both are in stable condition, and both are very long.',
     ],
   ],
@@ -266,7 +266,10 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
       "Taser Deployed; Officer Rates the Experience 'Very Brief'",
       'The suspect rated it higher, then lower, then sat down.',
     ],
-    ['Man Electrified Into Cooperation', 'Management says this is not the preferred method of onboarding.'],
+    [
+      'Suspect Electrified Into Cooperation',
+      'Management says this is not the preferred method of onboarding.',
+    ],
   ],
   civHurt: [
     [
@@ -335,7 +338,7 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
       'The source stands by the standard. It is standing.',
     ],
     [
-      'Man Taken In Without Incident, Pending Incident Report',
+      'Suspect Taken In Without Incident, Pending Incident Report',
       'The report lists the incident as "a typical Tuesday."',
     ],
   ],
@@ -346,11 +349,14 @@ const POOLS: Record<Exclude<Bucket, 'call' | 'mod'>, readonly Item[]> = {
     ],
     ['Officer Provides Aid; Union Proposes Rebrand of Aid', 'The new name is "Compassion-as-a-Service."'],
     ['Medics Arrive, Applaud Officer, Hold Invoice', 'The invoice was also applauded, then forwarded.'],
-    ['Resident Found Safe on Floor, Says He Lives There Now', 'Neighbor admits the floor looks comfortable.'],
+    [
+      'Resident Found Safe on Floor, Claims to Live There Now',
+      'Neighbor admits the floor looks comfortable.',
+    ],
   ],
   talked: [
     [
-      'Officer Talks Man Down; Man Talks Officer Onto His Podcast',
+      'Officer Talks Suspect Down; Suspect Talks Officer Onto a Podcast',
       'Episode one drops Thursday. It is three hours long.',
     ],
     [
@@ -802,9 +808,11 @@ export function headlineFor(r: Review): Headline {
     : done('generic', item(POOLS.generic, 'gen'));
 }
 
-/** Every headline the paper can run (for tests and the curious). */
-export const ALL_HEADLINES: readonly Item[] = [
+/** Headlines any call can get, so they may not say whether the person is a man or a woman. */
+export const SHARED_HEADLINES: readonly Item[] = [
   ...Object.values(POOLS).flat(),
-  ...Object.values(CALL_POOLS).flat(),
   ...Object.values(MOD_POOLS).flat(),
 ];
+
+/** Every headline the paper can run (for tests and the curious). */
+export const ALL_HEADLINES: readonly Item[] = [...SHARED_HEADLINES, ...Object.values(CALL_POOLS).flat()];

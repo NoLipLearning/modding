@@ -17,10 +17,12 @@ progress, pause/stop and every option are inside one window.
 ## Tabs
 
 - **People**: a unique voice per person (the game's cast slots, `content/voices/cast.json`). Four buttons, in order:
-  1. *Sample everyone*: designs a voice from each person's bio, then makes 3 of their most-heard lines and a scream.
+  1. *Sample everyone*: designs a voice from each person's written direction (`tools/voice-studio/voices.json`:
+     one short sentence with sex, age, texture and manner), then makes 3 of their most-heard lines and a scream.
   2. *Review*: the list on the left, one person on the right with their face, clips, a note box, **Redo voice** and
      **Love it**. Either one moves on to the next person and starts playing. Keys: Space plays, L loves, R redoes,
-     arrows move. A note on Redo goes into the front of their next voice description. Every verdict and note is
+     arrows move. A note on Redo is turned into words the model can act on (`note_words`:
+     "too robot" asks for a real person talking, "idk" adds nothing) and added to their direction. Every verdict and note is
      kept in `out/cast/review.json` and goes into the repo as `content/voices/cast-review.json` on Send, so a
      Claude thread can read what Eric meant and write better voice prompts.
   3. *Make the rest* for loved people.
@@ -30,7 +32,9 @@ progress, pause/stop and every option are inside one window.
 - **Scream Lab**: yelps, gasps, screams and other non-speech in any voice, with style words
   ("screaming in agony") and VoxCPM's sound tags (`[laughing]`, `[sigh]`, `[Surprise-wa]`). Keep a take as a
   person's own yelp, gasp or scream.
-- **Speed**: Standard, or Turbo (half precision, which the 2070 Super can do in hardware and bf16 it cannot).
+- **Speed**: the *Sound test* makes three people (those marked "too robot" first) four ways: Turbo and Standard, each with
+  normal settings (cfg 2, 10 steps) and relaxed ones (cfg 1.6, 24 steps). Eric picks blind, and the winner makes every new
+  voice and line. Clips already made stay as they are. Below it, the speed choice: Standard, or Turbo (half precision, which the 2070 Super can do in hardware and bf16 it cannot).
   Measured on Eric's PC: Standard 10.56 s a line, Turbo 4.78, Turbo with graph mode 46.6 (the card's memory
   fills up, so leave graphs off). The test times the modes and offers a blind listen.
 - **Send to game**: puts new clips in the game on a `voices/engine-<date>` branch (and removes the Kokoro copy of
@@ -38,8 +42,8 @@ progress, pause/stop and every option are inside one window.
   away here: it packs a zip for a RunPod/Vast card, `rent-setup.sh` runs it there, and "Bring back" merges the results.
 
 **Man or woman:** the game decides, and the voice follows. Every bystander, walk-on and suspect has a fixed `sex` in
-`content/incidents/*.json`, and the cast sheet copies it. *Sample everyone* first drops any voice made for the other sex
-(and any unreviewed one whose measured pitch is clearly wrong) and designs a new one. Until then the person is tagged
+`content/incidents/*.json`, and the cast sheet copies it. *Sample everyone* first drops any voice made for the other sex,
+unless its measured pitch clearly fits after all, and designs a new one. It names the loved ones it will replace before it starts. Until then the person is tagged
 "wrong voice" and Send leaves them out. The old take stays in their `auditions` folder.
 
 The live log is the bar along the bottom; click it to open.
@@ -54,5 +58,4 @@ The 9 traffic-stop drivers are one body with a rolled personality, so each type 
 
 ## Known limits
 
-- Turbo and graph mode are untested on the real card until the Speed tab has run there.
 - VoxCPM 2.0.3 needs torch 2.5 to 2.8 (newer torch removed `torch.jit.script`).

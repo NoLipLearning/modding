@@ -1,7 +1,7 @@
 import { GRAB } from './grab';
 import { takedownBonus } from './fists';
 import { AID_BLEED, aidSecondsLeft } from './bleed';
-import { dist2d } from '@ci/shared';
+import { aboutPerson, dist2d } from '@ci/shared';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { noteForce } from './combat';
 import { endMission, officerSay } from './mission';
@@ -131,16 +131,19 @@ export function useHint(w: World): string | null {
   return asSuspect(w, nearestSuspect(w), () => useHintNow(w));
 }
 
+/** Only the main suspect grabs for a gun, whoever is standing closest. */
+const grabText = (w: World, text: string): string => aboutPerson(text, w.incident.roles.driver.look?.sex);
+
 function useHintNow(w: World): string | null {
   // Plan 13: a grab for your gun beats every other prompt.
   const g = w.grab;
   if (g && g.oi === w.officers.indexOf(w.officer)) {
-    if (g.phase === 'tell') return aboutSuspectText(w, 'He is going for your gun! Shove him (U)');
+    if (g.phase === 'tell') return grabText(w, 'He is going for your gun! Shove him (U)');
     const n = Math.round(Math.max(0, Math.min(1, g.bar)) * 10);
     const bar = `${'■'.repeat(n)}${'□'.repeat(10 - n)}`;
     // Dec 18: a tap right after his yank counts double, and a shove helps now and then.
     if (g.lastYank !== undefined && w.t - g.lastYank <= GRAB.counterWindow)
-      return aboutSuspectText(w, `He YANKS! Tap F now! ${bar}`);
+      return grabText(w, `He YANKS! Tap F now! ${bar}`);
     const shove = w.t - (g.shoveAt ?? -1e9) >= GRAB.shoveCooldown ? ' · U shove' : '';
     return `Tap F! Hold on to it ${bar}${shove}`;
   }
@@ -151,7 +154,7 @@ function useHintNow(w: World): string | null {
   if (handsFull(w.officer) && twoHandedJob(w)) return slingFirst(w.officer);
   if (canCuff(w) && w.driver.state === 'struggling')
     return w.officer.cuffProg > 0
-      ? 'Pinning him… keep holding F'
+      ? aboutSuspectText(w, 'Pinning him… keep holding F')
       : aboutSuspectText(w, "He's fighting to get up! Hold F to pin and cuff");
   if (canCuff(w)) return w.officer.cuffProg > 0 ? 'Handcuffing…' : 'Hold F to handcuff';
   if (canSecure(w)) return 'F  Secure weapon';

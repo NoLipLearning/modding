@@ -28,9 +28,9 @@ export const SIGHTS: readonly Sight[] = [
     name: 'Bench sleeper',
     pose: 'staring',
     lines: [
-      ['officer', 'Sir? Wake up. The bus came and went. Twice.'],
+      ['officer', 'Hello? Wake up. The bus came and went. Twice.'],
       ['local', "I'm not asleep. I'm resting my eyes. Aggressively."],
-      ['dispatch', 'Logged as a wellness check. He is well. He is very well rested.'],
+      ['dispatch', 'Logged as a wellness check. All is well. Very well rested.'],
     ],
   },
   {
@@ -52,7 +52,7 @@ export const SIGHTS: readonly Sight[] = [
     name: 'Motorist',
     pose: 'staring',
     lines: [
-      ['officer', "Sir, step away from the meter. It can't hear you."],
+      ['officer', "Step away from the meter, please. It can't hear you."],
       ['local', 'It ate four quarters and gave me nine minutes. That is theft, officer. Arrest it.'],
       ['dispatch', 'Public Works says the meter has a clean record.'],
     ],
@@ -76,7 +76,7 @@ export const SIGHTS: readonly Sight[] = [
     name: 'Cat owner',
     pose: 'looking',
     lines: [
-      ['officer', 'Ma’am, is that cat... okay?'],
+      ['officer', 'Is that cat... okay?'],
       ['local', 'He is fine. He is just choosing not to move. We respect his choices.'],
     ],
   },
@@ -100,13 +100,13 @@ export const SIGHTS: readonly Sight[] = [
     name: 'Jaywalker',
     pose: 'staring',
     lines: [
-      ['officer', "Sir, that's a red light."],
+      ['officer', "Hey, that's a red light."],
       ['local', "I know. I wanted to see if you'd do anything. You're doing something. Good for you."],
     ],
   },
   {
     id: 'street-preacher',
-    notice: 'A man on a crate is preaching to an empty bus stop. It is going well, by his standards.',
+    notice: 'Someone on a crate is preaching to an empty bus stop. It is going well, by bus stop standards.',
     label: 'PREACHING',
     name: 'Street preacher',
     pose: 'staring',
@@ -129,12 +129,12 @@ export const SIGHTS: readonly Sight[] = [
   },
   {
     id: 'ticket-fan',
-    notice: 'A man is applauding every car that gets a parking ticket.',
+    notice: 'Someone is applauding every car that gets a parking ticket.',
     label: 'CLAPPING',
     name: 'Parking fan',
     pose: 'waiting',
     lines: [
-      ['officer', 'Sir, why are you clapping?'],
+      ['officer', 'Why are you clapping?'],
       ['local', "Justice, officer. Small justice. It's the only kind I get."],
     ],
   },
@@ -164,7 +164,7 @@ export const SIGHTS: readonly Sight[] = [
   },
   {
     id: 'drone-guy',
-    notice: 'A man is flying a drone very low over the street, at about head height.',
+    notice: 'Someone is flying a drone very low over the street, at about head height.',
     label: 'DRONE',
     name: 'Drone pilot',
     pose: 'looking',
@@ -175,25 +175,26 @@ export const SIGHTS: readonly Sight[] = [
   },
   {
     id: 'mime',
-    notice: 'A mime is pretending to be trapped in a box on the pavement. He looks genuinely stuck.',
+    notice: 'A mime is pretending to be trapped in a box on the pavement. It looks genuinely stuck.',
     label: 'MIME',
     name: 'Mime',
     pose: 'waiting',
     lines: [
       ['officer', 'Do you need help getting out?'],
       ['local', '...'],
-      ['officer', "He's fine. He's nodding. I think he's fine."],
+      ['officer', "That's a nod. I got a nod. I think we're fine."],
       ['dispatch', 'Unit, a mime cannot give consent verbally. Use your judgement.'],
     ],
   },
   {
     id: 'doorbell',
-    notice: 'Someone is ringing every doorbell on the block and running away. He is fifty.',
+    notice:
+      'Someone is ringing every doorbell on the block and running away. This is not a child. This is a fifty-year-old.',
     label: 'DOORBELLS',
     name: 'Prankster',
     pose: 'staring',
     lines: [
-      ['officer', 'Sir. Ding-dong ditch? Really?'],
+      ['officer', 'Ding-dong ditch? Really?'],
       ['local', 'My therapist said find something that brings me joy. This brings me joy.'],
     ],
   },

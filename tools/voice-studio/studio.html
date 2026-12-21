@@ -204,7 +204,7 @@ async function tick() {
   $('#bar').style.width = S.task && S.total ? (100 * S.done / S.total).toFixed(1) + '%' : '0';
   $('#count').textContent = !S.task ? '' : [S.total && `${S.done} of ${S.total}`, S.speed?.secs_per_line && `${S.speed.secs_per_line} s each`, S.eta && fmt(S.eta) + ' left', S.errors && plural(S.errors, 'error')].filter(Boolean).join(' · ');
   $('#pause').textContent = S.paused ? 'Resume' : 'Pause'; $('#pause').disabled = !S.task && !S.paused; $('#stop').disabled = !S.task;
-  $('#mode').textContent = ['Running now: ' + (S.mode || 'not loaded yet'), S.gpu, S.gpu_mem].filter(Boolean).join(' · ');
+  $('#mode').textContent = ['Running now: ' + (S.mode || 'not loaded yet') + (S.settings?.steps > 10 ? ', relaxed settings from the sound test' : ''), S.gpu, S.gpu_mem].filter(Boolean).join(' · ');
   if (tab === 'lines' && S.recent?.length) set($('#recent'), S.recent.map(r => `<div class="take"><div class="row">${clip(r.file, r.text, 1)}<span class="small dim">${esc(r.name.split('/').slice(0, 2).join(' '))}${r.flag ? ' · needs your ear' : ''}</span></div></div>`).join(''));
   const L = S.log || [], cut = l => l.slice(l.indexOf('|') + 1);
   $('#lastlog').textContent = L.length ? cut(L[L.length - 1]) : '';
@@ -240,7 +240,7 @@ function buttons() {
   $('#s3').textContent = loved ? `${loved} loved, ${plural(left, 'line')} to go` : 'For people you love'; $('#s4').textContent = `${n(p => p.installed)} people in the game now`;
   const next = n(p => p.wrong) && !busy ? 'sample' : todo ? 'review' : none && !busy ? 'sample' : left && !busy ? 'makeloved' : loved && !busy ? 'tosend' : '';
   for (const b of ['sample', 'review', 'makeloved', 'tosend']) $('#' + b).classList.toggle('main', b === next);
-  for (const b of ['sample', 'go', 'soundgo', 'speedgo', 'sendgo', 'pack']) $('#' + b).disabled = busy; $('#makeloved').disabled = busy || !left; $('#review').disabled = !todo;
+  for (const b of ['sample', 'go', 'soundgo', 'speedgo', 'sendgo', 'pack']) $('#' + b).disabled = busy; $('#makeloved').disabled = busy || !left; if ($('#usewin')) $('#usewin').disabled = busy; $('#review').disabled = !todo;
   $$('[data-act=make]').forEach(b => b.disabled = busy);
 }
 const files = p => [...p.samples.map(x => [x.f, x.t]), ...p.reactions.map(r => [`cast/${p.id}/reaction/${r}.m4a`, `(${r})`])];
@@ -352,8 +352,9 @@ async function loadSound() {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.way) { picks[b.closest('.take').dataset.i] = b.dataset.way; $$('[data-way]', b.closest('.take')).forEach(x => x.classList.toggle('main', x === b)); }
     if (b.id === 'usewin') {
-      const n = {}; Object.values(picks).forEach(w => n[w] = (n[w] || 0) + 1); const way = Object.keys(n).sort((a, z) => n[z] - n[a])[0];
-      if (!way) return void ($('#winres').textContent = 'Pick one for each person first.');
+      if (Object.keys(picks).length < tests.length) return void ($('#winres').textContent = 'Pick one for each person first.');
+      const n = {}; Object.values(picks).forEach(w => n[w] = (n[w] || 0) + 1); const [way, second] = Object.keys(n).sort((a, z) => n[z] - n[a]);
+      if (second && n[way] === n[second]) return void ($('#winres').textContent = 'That is a tie. Listen once more and change one pick, so one way wins twice.');
       const j = await post('use-way', { way, picks }); if (!j?.error) { settingsShown = false; $('#winres').textContent = `Done: ${{ turbo: 'Turbo, about 5 seconds a line', 'turbo-relaxed': 'Turbo with relaxed settings, roughly 10 seconds a line', standard: 'Standard, about 11 seconds a line', 'standard-relaxed': 'Standard with relaxed settings, roughly 23 seconds a line' }[way]}. Now press Sample everyone in People.`; }
     }
   };

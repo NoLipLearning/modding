@@ -156,10 +156,15 @@ def serve(live: Live, out: Path, actions: dict) -> None:
 # Lines and files
 # ---------------------------------------------------------------------------------------------
 def read_json(p: Path, default):
-    try:
-        return json.loads(p.read_text(encoding='utf-8-sig'))
-    except (OSError, ValueError):
-        return default
+    for wait in (0.05, 0.2, 0.5, 1, None):
+        try:
+            return json.loads(p.read_text(encoding='utf-8-sig'))
+        except PermissionError:  # Windows: another program is looking at it. Taking it for empty would lose it.
+            if wait is None:
+                raise
+            time.sleep(wait)
+        except (OSError, ValueError):
+            return default
 
 
 def write_json(p: Path, data) -> None:
@@ -313,6 +318,7 @@ class Voice:
 
     def __init__(self, live: Live, fake: bool, fast: bool = True, precision: str = 'bf16', graphs: bool = False):
         self.live, self.fake, self.fast, self.cache = live, fake, fast, {}
+        self.stamps: dict[str, tuple] = {}  # each cached clip's file time and size
         self.precision, self.graphs, self._raw = 'bf16', False, None
         if fake:
             live.set(gpu='stand-in beep (--fake)')
@@ -409,8 +415,13 @@ class Voice:
     def prompt(self, ref):
         """Encoded voice clip, once per clip. ref is a voice name (the game's 5 voices) or a WAV path."""
         path = str(reference(ref) if isinstance(ref, str) and ref in VOICES + ['dispatch'] else ref)
+        stt = os.stat(path)
+        stamp = (stt.st_mtime_ns, stt.st_size)
+        if self.stamps.get(path) != stamp:  # a person's new voice lands in the same file: never reuse the old one
+            self.cache.pop(path, None)
         if path not in self.cache:
             t = time.perf_counter()
+            self.stamps[path] = stamp
             self.cache[path] = self.tts.build_prompt_cache(reference_wav_path=path)
             self.live.time('voice clip encode', time.perf_counter() - t)
             self.live.log(f'Voice clip {Path(path).stem} encoded once, reused for every line in that voice.')

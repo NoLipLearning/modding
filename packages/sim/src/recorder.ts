@@ -34,6 +34,8 @@ export type Recording = {
   suspect?: string;
   /** The main suspect is a woman, so the review and the video say "she" (missing for a man). */
   suspectSex?: 'f';
+  /** The other suspects' sexes in order, when one of them is a woman. */
+  extraSexes?: ('m' | 'f')[];
   /** Slumped-driver calls: how the driver was found (missing otherwise). */
   slump?: 'overdose' | 'drunk' | 'startled';
   /** The driver needed first aid when found (a welfare call or an overdose). */
@@ -304,6 +306,9 @@ export function toRecording(world: World): Recording {
     weapon: world.incident.reachItem.fight === 'knife' ? 'knife' : 'gun',
     suspect: world.incident.roles.driver.label ?? 'Driver',
     ...(world.incident.roles.driver.look?.sex === 'f' ? { suspectSex: 'f' as const } : {}),
+    ...(world.incident.roles.extras?.some((e) => e.look?.sex === 'f')
+      ? { extraSexes: world.incident.roles.extras.map((e) => e.look?.sex ?? ('m' as const)) }
+      : {}),
     ...(world.slump0 ? { slump: world.slump0 } : {}),
     ...(world.incident.roles.driver.startsDown || world.slump0 === 'overdose' ? { needsAid: true } : {}),
     ...(world.incident.grading ? { grading: world.incident.grading } : {}),

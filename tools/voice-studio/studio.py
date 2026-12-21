@@ -211,18 +211,22 @@ class Studio:
         if quick and not self.task:
             self.live.set(current=None)
 
-    def checkpoint(self) -> None:
-        """Between clips: run Lab requests first, then honour Pause and Stop."""
-        while not self.stop_ev.is_set():
+    def checkpoint(self, lab: bool = True) -> None:
+        """Between clips: run Lab requests first, then honour Pause and Stop. lab=False keeps them waiting, for a test
+        that must stay in one mode."""
+        while lab and not self.stop_ev.is_set():
             try:
                 fn = self.quick.get_nowait()
             except queue.Empty:
                 break
             self.safely(fn, quick=True)
         if self.pause_ev.is_set():
-            self.live.log('Paused. Press Resume to carry on (the Lab still works while paused).')
+            self.live.log('Paused. Press Resume to carry on' + (' (the Lab still works while paused).' if lab else '.'))
             self.live.set(paused=True, state='paused', current=None)
             while self.pause_ev.is_set() and not self.stop_ev.is_set():
+                if not lab:
+                    time.sleep(0.3)
+                    continue
                 try:
                     self.safely(self.quick.get(timeout=0.3), quick=True)
                 except queue.Empty:
@@ -713,7 +717,7 @@ class Studio:
         and what every note of his means."""
         for pid, a in self.actors().items():
             c = self.char(pid)
-            if a.get('voice') or not c.get('name') or f'{c["name"]}: ' not in (a.get('desc') or ''):  # not the old kind
+            if a.get('voice') or not c.get('name') or f'{c["name"]}:' not in (a.get('desc') or ''):  # not the old kind
                 continue
             notes = [h.get('note') or '' for h in a.get('history', []) if h.get('verdict') == 'redo' and 'the voice was not' not in (h.get('note') or '')]
             desc = self.describe(c)
@@ -732,19 +736,24 @@ class Studio:
         for k, p in enumerate(todo):
             self.checkpoint()
             acts = self.actors()  # fresh each time: a Redo note may have arrived while the last one was made
+            if acts.get(p['id'], {}).get('voice'):  # Eric picked one himself while this ran
+                continue
+            kid = re.search(r'\b(kid|boy|teenage)', acts.get(p['id'], {}).get('desc') or p['desc'])  # high on purpose
             line = audition_line(self.char(p['id']))
             self.live.set(state='auto-cast', current=dict(name=p['id'], text=line, attempt=0), total=len(todo), done=k)
             best = None
             for tries in range(3):
                 seed = zlib.crc32((p['id'] + str(tries) + 'r' * acts.get(p['id'], {}).get('redo', 0)).encode())
                 a = model.make(line, None, seed, style=acts.get(p['id'], {}).get('desc') or p['desc'], **self.recipe())
-                bad = len(checker.check(a, line)) + (0 if self.fake else 2 * off_sex(pitch(a), p['sex']))  # a wrong-sex voice is the worst fault
+                bad = len(checker.check(a, line)) + (0 if self.fake or kid else 2 * off_sex(pitch(a), p['sex']))  # a wrong-sex voice is the worst fault
                 if best is None or bad < best[0]:
                     best = (bad, seed, a)
                 if not bad:
                     break
             bad, seed, a = best
-            if not self.fake and off_sex(pitch(a), p['sex']):
+            if self.actors().get(p['id'], {}).get('voice'):
+                continue
+            if not self.fake and not kid and off_sex(pitch(a), p['sex']):
                 self.live.log(f'{p["name"]}: three tries and it may still sound like the other sex. Give it a listen.', 'warn')
             d = self.out / 'cast' / p['id'] / 'auditions'
             d.mkdir(parents=True, exist_ok=True)
@@ -853,7 +862,7 @@ class Studio:
                 got += 1
             if got:
                 cast['slots'][slot] = pid
-                cast['sexes'][pid] = acts[pid].get('sex', 'm')
+                cast['sexes'][pid] = c['sex'] if c.get('sex') in ('m', 'f') else acts[pid].get('sex', 'm')
                 people += 1
             else:
                 skipped.append(pid)
@@ -991,13 +1000,13 @@ class Studio:
             self.live.log('Sound test: nobody to test yet. Make a few voices first.', 'warn')
             return
         self.fix_prompts()
-        acts, gold, tests = self.actors(), self.out / 'soundtest', {p['id']: [] for p in ppl}
-        shutil.rmtree(gold, ignore_errors=True)
+        acts, root, stamp = self.actors(), self.out / 'soundtest', time.strftime('%Y%m%d-%H%M%S')
+        gold, tests = root / stamp, {p['id']: [] for p in ppl}  # its own folder: the last test stays until this one is done
         ways = sorted(SOUND, key=lambda w: w['precision'] == 'fp16')  # Standard first: going back to it needs a reload
         for k, w in enumerate(ways):
             model = self.voice(w['precision'], False)
             for i, p in enumerate(ppl):
-                self.checkpoint()
+                self.checkpoint(lab=False)
                 c = self.char(p['id'])
                 line = next((l['t'] for l in c.get('lines', []) if l.get('t') and '{' not in l['t'] and 8 <= len(l['t'].split()) <= 20), audition_line(c))
                 self.live.set(state='sound test', current=dict(name=p['id'], text=line, attempt=k), total=len(ways) * len(ppl), done=k * len(ppl) + i)
@@ -1007,10 +1016,13 @@ class Studio:
                 E.write_wav(voice, model.make(audition_line(c), None, seed, style=acts.get(p['id'], {}).get('desc') or p['desc'], **kw))
                 clip = gold / p['id'] / f'{k}.wav'  # a line in that voice, the way the game's lines are made
                 E.write_wav(clip, model.make(line, str(voice), seed, **kw))
-                tests[p['id']].append(dict(way=w['id'], file=f'soundtest/{p["id"]}/{k}.wav'))
-        E.write_json(gold / 'result.json', dict(when=time.strftime('%Y-%m-%d %H:%M'), tests=[
+                tests[p['id']].append(dict(way=w['id'], file=f'soundtest/{stamp}/{p["id"]}/{k}.wav'))
+        E.write_json(root / 'result.json', dict(when=stamp, tests=[
             dict(id=p['id'], name=p['name'], clips=tests[p['id']]) for p in ppl]))
-        self.live.log('Sound test ready: listen in the Settings tab and pick the most human one for each person.')
+        for old in root.iterdir():
+            if old.is_dir() and old != gold:
+                shutil.rmtree(old, ignore_errors=True)
+        self.live.log('Sound test ready: listen in the Speed tab and pick the most human one for each person.')
         self.live.set(state='sound test ready', current=None)
 
     def use_way(self, way: str) -> str:
@@ -1149,7 +1161,7 @@ class Studio:
                 people, files, skipped = self.install_cast()
                 live.log(f"People's own voices: {people} people bound to their voice, {files} new clips copied in.")
                 if skipped:
-                    live.log(f'{len(skipped)} people have a voice picked but no lines made yet; they keep the shared voice.')
+                    live.log(f'{len(skipped)} people were left out (no lines made yet, or the voice does not fit a man or a woman); they keep the shared voice.')
             rv = self.review(save=True)
             if rv['people']:
                 E.write_json(REPO / 'content/voices/cast-review.json', rv)
@@ -1199,7 +1211,7 @@ def note_words(note: str) -> str:
         if too:
             w = too[1].strip()
             out.append(next((v for k, v in OPPOSITE.items() if re.search(rf'\b{k}\b', w)), f'less {w}'))
-        elif vivid := next((v for k, v in VIVID if re.search(k, part)), None):
+        elif vivid := None if re.search(r"\b(less|not|don'?t|isn'?t|but|stop)\b", part) else next((v for k, v in VIVID if re.search(k, part)), None):
             out.append(vivid)
         elif part:
             out.append(re.sub(r'^more ', 'very ', part))
@@ -1209,7 +1221,7 @@ def note_words(note: str) -> str:
 def redo_prompt(desc: str, note: str) -> str:
     """The next try's voice direction: the person's own, then what Eric asked for."""
     words = note_words(note)
-    return desc if not words or words in desc else f'{desc.rstrip(". ")}. {words[:1].upper()}{words[1:]}'
+    return desc if not words or words.lower() in desc.lower() else f'{desc.rstrip(". ")}. {words[:1].upper()}{words[1:]}'
 
 
 def prune_kokoro() -> int:
@@ -1379,6 +1391,9 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
             if name == 'settings':
                 s = st.settings
                 if b.get('precision') in ('bf16', 'fp16'):
+                    if b['precision'] != s['precision']:  # chosen by hand: the plain mode, as it says on the page
+                        s.pop('steps', None)
+                        s.pop('cfg', None)
                     s['precision'] = b['precision']
                 if b.get('order') in ('heard', 'game'):
                     s['order'] = b['order']
@@ -1422,8 +1437,10 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
             elif name == 'soundtest':
                 err = st.start('sound test', st.sound_test)
             elif name == 'use-way':
-                E.write_json(out / 'soundtest' / 'picks.json', b)
-                err = st.use_way(b.get('way', ''))
+                err = f'Busy with "{st.task}". Wait for it, or stop it first.' if st.task else st.use_way(b.get('way', ''))
+                if not err:
+                    (out / 'soundtest').mkdir(exist_ok=True)
+                    E.write_json(out / 'soundtest' / 'picks.json', b)
             elif name == 'blind':
                 E.write_json(out / 'speedtest' / 'blind.json', b)
                 st.live.log(f'Blind listen saved: {b.get("summary", "")}')
@@ -1505,7 +1522,19 @@ def main(argv=None) -> int:
         return 1
     lock.write_text(str(os.getpid()))
     st = Studio(a.out, a.fake)
-    threading.Thread(target=st.hear_voices, daemon=True).start()
+    saved = a.out / 'cast' / 'actors.json'
+    if saved.exists():  # his picks and notes, kept once a day
+        with contextlib.suppress(OSError):
+            keep = a.out / 'cast' / 'backups' / f'actors-{time.strftime("%Y-%m-%d")}.json'
+            keep.parent.mkdir(exist_ok=True)
+            if not keep.exists():
+                shutil.copyfile(saved, keep)
+
+    def get_ready():
+        with contextlib.suppress(Exception):
+            st.fix_prompts()
+        st.hear_voices()
+    threading.Thread(target=get_ready, daemon=True).start()
     st.live.log(f'Paid Leave Voice Studio{" (stand-in beep)" if a.fake else ""}. Clips and log: {a.out}')
     try:
         serve(st, host, token)

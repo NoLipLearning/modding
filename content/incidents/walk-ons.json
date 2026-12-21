@@ -205,7 +205,7 @@
         "Hey besties, we're live at a crime! Drop a siren in the chat!",
         "Officer, can you say 'like and subscribe' but, like, sternly?",
         "This lighting is giving bodycam. I love that for us.",
-        "Chat says you should tase the guy. Chat is not a lawyer.",
+        "Chat says you should tase somebody. Chat is not a lawyer.",
         "Use code COPCORE for ten percent off nothing. I'm still waiting on the sponsor."
       ]
     },
@@ -259,8 +259,8 @@
       "chance": 0.05,
       "gag": "A man mid-workout offers to help restrain anyone, for the reps.",
       "say": [
-        "Need a hand? I can hold him. I need the grip work anyway.",
-        "Bro, is it leg day for the suspect? Because he ran.",
+        "Need a hand? I can hold on to people. I need the grip work anyway.",
+        "Bro, is it leg day for the suspect? Because that was a sprint.",
         "Is the jail far? I'm trying to hit my steps.",
         "I don't fight. I just stand near fights. Looking big.",
         "You should try creatine, officer. For the paperwork."
@@ -278,7 +278,7 @@
       "chance": 0.06,
       "gag": "A neighbor in curlers leans in to collect gossip.",
       "say": [
-        "What did he do? You can tell me. I'm basically a detective.",
+        "So what happened? You can tell me. I'm basically a detective.",
         "I knew it. I knew it the day they bought that boat.",
         "I've been watching this house through a gap in my blinds since 2019.",
         "Write down that I'm not surprised. Underline it.",

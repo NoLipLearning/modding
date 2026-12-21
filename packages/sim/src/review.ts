@@ -377,7 +377,7 @@ export function computeReview(rec: Recording): Review {
     add('Fake surrender: one hand never came all the way up', 0);
   for (const [id, good, bad] of [
     ['playsDead', 'Cuffed a man playing dead before he got up', 'He played dead and got back up behind you'],
-    ['friend', 'Sent his buddy back before he got behind you', 'His friend crept up behind you'],
+    ['friend', 'Sent his buddy back before they got behind you', 'His friend crept up behind you'],
     [
       'runsForWeapon',
       'Got between him and the weapon he kept eyeing',

@@ -237,8 +237,9 @@ export function buildPlan(
     said.add(line);
     return line;
   };
-  /** A line about the suspect, reworded when she is a woman. */
-  const S = (text: string) => aboutPerson(text, rec.suspectSex);
+  /** A line about the suspect the event happened to, reworded when that suspect is a woman. */
+  const S = (e: { si?: number }, text: string) =>
+    aboutPerson(text, e.si ? rec.extraSexes?.[e.si - 1] : rec.suspectSex);
   const ev = rec.events;
   const first = <T extends SimEvent['type']>(
     type: T,
@@ -296,6 +297,7 @@ export function buildPlan(
             ])
           : scene === 'slumped'
             ? S(
+                cmd,
                 P('cmd', [
                   'The officer taps on the window and checks on the driver.',
                   'The officer calls to the driver and tries to wake him.',
@@ -323,6 +325,7 @@ export function buildPlan(
         ? {
             label: 'DRIVER REACHES INTO VEHICLE',
             text: S(
+              reach,
               P('reach', [
                 'The driver turns away and reaches back into the vehicle.',
                 'The driver turns and reaches back inside the car.',
@@ -336,6 +339,7 @@ export function buildPlan(
           ? {
               label: `${WHO} REACHES`,
               text: S(
+                reach,
                 P('reach', [
                   `The ${who} turns toward the kitchen counter and reaches for something.`,
                   `The ${who} moves to the counter and reaches for an object.`,
@@ -348,6 +352,7 @@ export function buildPlan(
           : {
               label: `${WHO} REACHES`,
               text: S(
+                reach,
                 P('reach', [
                   `The ${who} turns away and reaches for something.`,
                   `The ${who} moves a hand toward a pocket.`,
@@ -375,7 +380,7 @@ export function buildPlan(
             target: 'hand',
             color: RED,
             label: 'KNIFE',
-            text: S('He turns back holding a kitchen knife, highlighted here.'),
+            text: S(rev, 'He turns back holding a kitchen knife, highlighted here.'),
           }
         : rev.item === 'gun'
           ? {
@@ -383,7 +388,7 @@ export function buildPlan(
               target: 'hand',
               color: RED,
               label: 'HANDGUN',
-              text: S('He comes out holding a handgun, highlighted here.'),
+              text: S(rev, 'He comes out holding a handgun, highlighted here.'),
             }
           : {
               t: rev.t + 0.35,
@@ -391,6 +396,7 @@ export function buildPlan(
               color: YELLOW,
               label: 'UNKNOWN OBJECT',
               text: S(
+                rev,
                 P('phone', [
                   'He comes out holding a dark object, highlighted here. It was later identified as a cell phone.',
                   'He brings out a dark object, highlighted here. It was later identified as a cell phone.',
@@ -577,6 +583,7 @@ export function buildPlan(
       t: punch.t,
       text: punch.compliant
         ? S(
+            punch,
             P('punchBad', [
               `The officer delivers a closed-fist strike to a ${who} who had already stopped resisting.`,
               `The officer punches the ${who}, who was, at that moment, complying.`,
@@ -647,11 +654,11 @@ export function buildPlan(
       target: 'chest',
       color: wf.id === 'tough' ? YELLOW : RED,
       label: wl[0],
-      text: S(wl[1]),
+      text: S(wf, wl[1]),
     });
   const wcn = first('wildcard', (e) => e.phase === 'countered');
   const wcl = wcn && WILD_LINES[wcn.id];
-  if (wcn && wcl?.[2]) vo.push({ t: wcn.t, text: S(wcl[2]) });
+  if (wcn && wcl?.[2]) vo.push({ t: wcn.t, text: S(wcn, wcl[2]) });
   const iv = first('intervene', (e) => e.phase !== 'back');
   if (iv)
     vo.push({

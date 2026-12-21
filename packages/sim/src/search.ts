@@ -12,7 +12,7 @@ import type { World } from './types';
 export type FindKind = 'gun' | 'knife' | 'drugs' | 'cash' | 'junk';
 export type Find = { kind: FindKind; text: string };
 
-const KNIVES = ['a folding knife', 'a butterfly knife he "uses for fruit"', 'a box cutter, no box'];
+const KNIVES = ['a folding knife', 'a butterfly knife, "for fruit"', 'a box cutter, no box'];
 const DRUGS = [
   'a baggie of white powder ("it\'s baby formula")',
   'six pre-rolled joints in a sunglasses case',
@@ -22,7 +22,7 @@ const DRUGS = [
 const CASH = ['$2,300 in small bills', 'a roll of twenties held with a hair tie', '$41 and a casino chip'];
 const JUNK = [
   'a Bitcoin seed phrase on a napkin',
-  'three phones, all "his"',
+  'three phones, all "mine"',
   'a parking ticket from 2019',
   'a half-eaten corn dog',
   'a library card (overdue)',

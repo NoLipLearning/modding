@@ -110,10 +110,10 @@ export function personnelEntries(r: Review): PersonnelEntry[] {
     good('Bystanders survived the experience');
   if (r.grade === 'S') good('Flawless procedure. HR is suspicious');
   if (r.unjustified > 0) bad('Fired at a threat the footage cannot find');
-  if (has(r, 'Tased a bystander')) bad('Tased a man holding a burrito');
+  if (has(r, 'Tased a bystander')) bad('Tased somebody holding a burrito');
   if (has(r, 'Shot a bystander')) bad('Shot a bystander who was only "standing nearby"');
   if (has(r, 'Pepper-sprayed a bystander')) bad('Seasoned a bystander without being asked');
-  if (has(r, 'Over-aggressive')) bad('Over-aggressive toward a man already giving up');
+  if (has(r, 'Over-aggressive')) bad('Over-aggressive toward somebody already giving up');
   if (has(r, 'No verbal commands')) bad('Communicated entirely through vibes');
   if (r.fled) bad('Suspect left. Officer "tried"');
   // Friendly fire goes in the file of whoever pulled the trigger (`you`: this player's officer).

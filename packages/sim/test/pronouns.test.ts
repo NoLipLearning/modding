@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { aboutPerson, type Incident } from '@ci/shared';
+import { SHARED_HEADLINES } from '../src/headline';
+import { SIGHTS } from '../src/sights';
 import { ALL_INCIDENTS } from './content';
 
 const MALE = /\b(he|he's|he'd|he'll|him|his|himself|sir|male|man|guy)\b/i;
@@ -60,5 +62,29 @@ describe('nobody is called the wrong he or she', () => {
       const he = /\b(man|boy|grandfather|guy|his|he)\b/i.test(d!);
       expect(c.sex === 'f' ? she && !he : he && !she, `${c.id} (${c.sex}): ${d}`).toBe(true);
     }
+  });
+
+  it('has no man or woman in text that can be about anybody: the paper, the patrol sights', () => {
+    const GENDERED = /\b(he|he's|him|his|she|she's|her|sir|ma.am|man|woman)\b/i;
+    // The cat is a he, and so is Gary Pruitt, Attorney at Law.
+    const sights = SIGHTS.map((x) => ({
+      ...x,
+      lines: x.id === 'cat-walker' ? x.lines.slice(0, 1) : x.lines,
+    }));
+    const wrong = [...strings(SHARED_HEADLINES), ...strings(sights)].filter(([, t]) => GENDERED.test(t));
+    expect(wrong).toEqual([]);
+  });
+
+  it('never has a bystander at her own call speak of a woman suspect as a man', () => {
+    const cartel = call('case-bake-sale-cartel');
+    const wrong = strings(cartel.civilians!.map((c) => [c.say, c.gag]))
+      .map(([, t]) => t)
+      .filter((t) => /\b(he|him|his|boy|guy)\b/i.test(t));
+    // One names his own son-in-law, the others are about themselves.
+    expect(wrong.sort()).toEqual([
+      'A bystander announces he does not consent to the sidewalk.',
+      'A man in a puffer vest tries to pitch everyone on his coin.',
+      "My son-in-law is a deputy. In a different state. He'll hear about this.",
+    ]);
   });
 });
