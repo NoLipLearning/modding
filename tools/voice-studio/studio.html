@@ -67,8 +67,7 @@
     <div class="bar"><i id="bar"></i></div>
   </div>
   <span class="lbl" id="mode"></span>
-  <button id="pause" class="ghost small">Pause</button>
-  <button id="resume" class="ghost small">Resume</button>
+  <button id="pause" title="Finishes the clip in progress, then waits. Nothing is lost.">⏸ Pause</button>
   <button id="stop" class="bad small">Stop</button>
 </header>
 <nav id="tabs">
@@ -254,8 +253,9 @@ $$('#tabs button').forEach(b => b.onclick = () => {
 async function tick() {
   try { S = await (await fetch('/api/status')).json(); } catch { $('#state').textContent = 'studio closed'; $('#state').className = 'state bad'; return; }
   const st = S.state || '', el = $('#state');
-  el.textContent = S.paused ? 'paused' : (S.task || st || 'ready');
+  el.textContent = S.paused ? 'paused: press Resume to carry on' : (S.task || st || 'ready');
   el.className = 'state ' + (S.paused ? 'pause' : /broke|stopped:|error/.test(st) ? 'bad' : S.task ? 'go' : '');
+  $('#pause').textContent = S.paused ? '▶ Resume' : '⏸ Pause'; $('#pause').disabled = !S.task && !S.paused;
   const c = S.current;
   const who = c && (/^cast\/([^/]+)/.exec(c.name) || [])[1] || (c && people.some(p => p.id === c.name) ? c.name : '');
   const person = people.find(p => p.id === who);
@@ -299,7 +299,7 @@ const saveSettings = () => post('settings', {
   words: $('#words').checked, voices: $$('.v').filter(c => c.checked).map(c => c.value),
 });
 $$('input[name=prec], #graphs, #heard, #words, .v').forEach(i => i.onchange = () => saveSettings().then(replan));
-$('#pause').onclick = () => post('pause'); $('#resume').onclick = () => post('resume'); $('#stop').onclick = () => confirm('Stop after the clip in progress? Finished clips are kept.') && post('stop');
+$('#pause').onclick = async () => { await post(S.paused ? 'resume' : 'pause'); tick(); }; $('#stop').onclick = () => confirm('Stop after the clip in progress? Finished clips are kept.') && post('stop');
 
 // ---- make
 let plan = {};
@@ -319,7 +319,7 @@ function drawPeople() {
   $('#castsum').textContent = `${people.length} people · ${withV} have a voice · ${people.filter(p => p.verdict === 'love').length} loved · ${people.filter(p => p.voice && !p.verdict).length} to review · ${done} have every line made · ${people.filter(p => p.installed).length} in the game now`;
   $('#people').innerHTML = list.map(p => `<div class="person ${open === p.id ? 'open' : ''}" data-id="${esc(p.id)}">
     ${p.img ? `<img class="face" loading="lazy" src="/img/${esc(p.id)}.webp" alt="">` : '<div class="face"></div>'}
-    <div><div class="name">${esc(p.name)} <span class="pill">${esc(p.group)}</span>${p.verdict === 'love' ? '<span class="pill love">loved</span>' : !p.voice && p.note ? '<span class="pill warn">redo: ' + esc(p.note) + '</span>' : ''}${p.waits ? '<span class="pill warn">shares the traffic-stop slot: needs a game update</span>' : ''}</div><div class="bio">${esc(p.call)} · ${esc(p.bio).slice(0, 140)}</div></div>
+    <div><div class="name">${esc(p.name)} <span class="pill">${esc(p.group)}</span>${p.verdict === 'love' ? '<span class="pill love">loved</span>' : !p.voice && p.note ? '<span class="pill warn">redo: ' + esc(p.note) + '</span>' : ''}</div><div class="bio">${esc(p.call)} · ${esc(p.bio).slice(0, 140)}</div></div>
     <div>${p.voice ? audio(p.voice) : '<span class="hint">no voice yet</span>'}</div>
     <div class="hint">${p.made} / ${p.lines} lines · ${p.reactions.length}/3 reactions${p.installed ? ' <span class="pill ok">in game</span>' : ''}</div>
     <div><button class="small ghost" data-act="open">${open === p.id ? 'Close' : 'Voice…'}</button> <button class="small ghost" data-act="make" ${p.voice ? '' : 'disabled'}>Make lines</button></div>

@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { lineKey, voiceCast, actorFor, actorKey, actorTake, speakerSlot, suspectSlot, type VoiceCast } from '@ci/shared';
+import {
+  lineKey,
+  voiceCast,
+  actorFor,
+  actorKey,
+  actorTake,
+  speakerSlot,
+  suspectSlot,
+  type VoiceCast,
+} from '@ci/shared';
 import { castTone, setSlotSex, clearSlotSexes, UP, DOWN } from '../src/audio/voiceTone';
 import { lineSeconds } from '@ci/sim';
 import { MouthTrack, mouthStep } from '../src/audio/mouthTrack';
@@ -117,5 +126,28 @@ describe('listening', () => {
     expect(sample(0.08)).toBe(3);
     expect(listenNod(0.4, 'nervous')).toBeGreaterThan(listenNod(0.4, 'bored'));
     expect(listenNod(1, 'nervous')).toBe(0);
+  });
+
+  it('gives each kind of traffic-stop driver his own voice', () => {
+    const c: VoiceCast = {
+      slots: { 'traffic-stop/driver#stoner': 'p-stoner', 'traffic-stop/driver#chief': 'p-chief' },
+      seconds: { 'p-stoner/driver/hello': 1 },
+      sexes: { 'p-stoner': 'm' },
+    };
+    const e = { type: 'speak', t: 1, who: 'driver', text: 'Hello' } as Parameters<typeof speakerSlot>[1];
+    const stoner = speakerSlot('traffic-stop', e, 'stoner');
+    expect(actorFor(stoner, c)).toBe('p-stoner');
+    expect(actorTake(stoner, 'driver', 'hello', c)).toBe('p-stoner/driver/hello');
+    expect(actorFor(suspectSlot('traffic-stop', 0, 'chief'), c)).toBe('p-chief');
+    expect(actorFor(suspectSlot('traffic-stop', 0, 'bored'), c)).toBeUndefined();
+    // A passenger is not the driver, and a voice bound to the plain slot still covers every type.
+    expect(suspectSlot('traffic-stop', 1, 'stoner')).toBe('traffic-stop/extra0');
+    expect(actorFor(stoner, { slots: { 'traffic-stop/driver': 'any' }, seconds: {} })).toBe('any');
+    try {
+      setSlotSex('traffic-stop/driver', 'f'); // the body's sex is known by the plain slot
+      expect(castTone(stoner, c)).toBe(UP);
+    } finally {
+      clearSlotSexes();
+    }
   });
 });

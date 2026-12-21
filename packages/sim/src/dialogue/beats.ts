@@ -148,6 +148,6 @@ export function updateReactions(world: World): void {
  */
 export function reactSeconds(world: World, due: { who: 'driver' | 'officer'; text: string }): number {
   return due.who === 'driver'
-    ? lineSeconds(due.text, 'driver', suspectSlot(world.incident.id))
+    ? lineSeconds(due.text, 'driver', suspectSlot(world.incident.id, 0, world.driver?.personality?.id))
     : lineSeconds(due.text, 'officer');
 }

@@ -56,7 +56,7 @@ import * as micStore from './mic/store';
 import { actorReaction, resetReactions } from './audio/clips';
 import { voicePick } from './audio/voicePick';
 import { tellSexes } from './audio/voiceTone';
-import { speakerSlot, suspectSlot, type VocalReaction } from '@ci/shared';
+import { bodySlot, speakerSlot, suspectSlot, type VocalReaction } from '@ci/shared';
 import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
 import {
@@ -611,7 +611,10 @@ export function createPlay(d: PlayDeps) {
     from?: Vec3,
     urgent = false,
   ): Promise<Spoken | null> | Spoken => {
-    const slot = voice === 'officer' ? undefined : speakerSlot(world?.incident.id ?? '', e);
+    const slot =
+      voice === 'officer'
+        ? undefined
+        : speakerSlot(world?.incident.id ?? '', e, world?.driver.personality?.id);
     if (e.dur === undefined || ((voice === 'dispatch' || e.type === 'radio') && sceneIsTalking()))
       return say(e.text, voice, urgent, volume, from, slot);
     spokenLog.push({ t: Math.round(e.t * 1000) / 1000, text: e.text });
@@ -707,11 +710,11 @@ export function createPlay(d: PlayDeps) {
   // A cast suspect may use only their own reaction. Keep the original sound for uncast slots.
   function reaction(w: World, e: SimEvent, cue: VocalReaction, legacy: (pick: number) => void, quiet = true) {
     if (quiet && sceneIsTalking()) return;
-    const slot = suspectSlot(w.incident.id, hurtSi(e));
+    const slot = suspectSlot(w.incident.id, hurtSi(e), w.driver.personality?.id);
     // Pain cuts their own words off: a line and a scream from one mouth never play together.
     const s = saying.voice;
     if (!quiet && s?.slot === slot && s.c.until > w.t) cutOff(w, 'voice');
-    if (!actorReaction(slot, cue, { ...hurt(w, e).pos, y: 0.9 })) legacy(voicePick(slot));
+    if (!actorReaction(slot, cue, { ...hurt(w, e).pos, y: 0.9 })) legacy(voicePick(bodySlot(slot)));
   }
   const camJolt = new THREE.Quaternion();
   /** How far the camera has gone over onto the ground (0 standing, 1 lying), where it rests and how far it rolls. */
@@ -766,7 +769,7 @@ export function createPlay(d: PlayDeps) {
             cop ? 'officer' : 'driver',
             Math.min(1, 6 / Math.max(6, dd)),
             from,
-            speakerSlot(w.incident.id, e),
+            speakerSlot(w.incident.id, e, w.driver.personality?.id),
           );
         reactLog.push({ t: Math.round(e.t * 1000) / 1000, text: e.text });
         if (reactLog.length > 100) reactLog.shift();
@@ -840,7 +843,7 @@ export function createPlay(d: PlayDeps) {
           e.tag ? `(${e.tag}) ${e.text}` : e.text,
           spoken,
           voice === 'dispatch' ? 'radio' : 'voice',
-          e.who === 'driver' ? suspectSlot(w.incident.id, e.si) : undefined,
+          e.who === 'driver' ? suspectSlot(w.incident.id, e.si, w.driver.personality?.id) : undefined,
         );
         break;
       }

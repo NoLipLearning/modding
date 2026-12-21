@@ -40,8 +40,8 @@ progress, pause/stop and every option are inside one window.
 A person with a take of a line plays it; a line they have no take of yet plays in the shared role voice
 (`actorTake` in `packages/shared/src/voiceCast.ts`). A person with no scream of their own plays Eric's
 recordings. `sexes` in cast.json pitches a voice when the body is the other sex (`castTone`).
-The 9 traffic-stop drivers still share one slot, so they cannot get unique voices until the game gives each
-personality its own slot.
+The 9 traffic-stop drivers are one body with a rolled personality, so each type has its own slot:
+`traffic-stop/driver#stoner` (`suspectSlot`). A type with no voice of its own falls back to the plain slot.
 
 ## Known limits
 

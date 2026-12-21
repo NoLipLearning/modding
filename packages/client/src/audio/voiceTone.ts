@@ -1,4 +1,4 @@
-import { actorFor, suspectSlot, voiceCast, type Sex } from '@ci/shared';
+import { actorFor, bodySlot, suspectSlot, voiceCast, type Sex } from '@ci/shared';
 import { voicePick } from './voicePick';
 
 /**
@@ -32,7 +32,7 @@ const MALE_VOICES = new Set(['driver', 'officer', 'medic', 'narrator']);
 
 /** How much faster (and higher) one person's line plays so it fits them. 1: as recorded. */
 export function toneFor(slot: string | undefined, voice: string): number {
-  const sex = slot ? sexes.get(slot) : undefined;
+  const sex = slot ? sexes.get(bodySlot(slot)) : undefined;
   if (!sex) return 1;
   if (sex === 'f' && MALE_VOICES.has(voice)) return UP;
   if (sex === 'm' && voice === 'civilian') return DOWN;
@@ -42,7 +42,7 @@ export function toneFor(slot: string | undefined, voice: string): number {
 /** A cast actor's own take: as recorded, unless the body on this call is the other sex. */
 export function castTone(slot: string | undefined, cast = voiceCast): number {
   const actor = actorFor(slot, cast);
-  const sex = slot ? sexes.get(slot) : undefined;
+  const sex = slot ? sexes.get(bodySlot(slot)) : undefined;
   const voiced = actor ? (cast.sexes?.[actor] ?? 'm') : undefined;
   if (!sex || !voiced || sex === voiced) return 1;
   return sex === 'f' ? UP : DOWN;

@@ -16,18 +16,24 @@ export const voiceCast: VoiceCast = approved;
 export type VocalReaction = 'gasp' | 'scream' | 'yelp';
 
 /** Stable within a call, even if the bystanders speak in a different order on replay. */
-export const suspectSlot = (incident: string, si = 0) =>
-  incident + '/' + (si ? 'extra' + (si - 1) : 'driver');
-export function speakerSlot(incident: string, e: SimEvent): string | undefined {
+export const suspectSlot = (incident: string, si = 0, personality?: string) =>
+  incident + '/' + (si ? 'extra' + (si - 1) : 'driver') + (!si && personality ? '#' + personality : '');
+/** The body a slot names, without the rolled personality ("traffic-stop/driver#stoner" -> "traffic-stop/driver"). */
+export const bodySlot = (slot: string): string => slot.split('#')[0]!;
+/** `personality`: the main suspect's rolled type, so each kind of traffic-stop driver can have his own voice. */
+export function speakerSlot(incident: string, e: SimEvent, personality?: string): string | undefined {
   if (e.type === 'radio') return e.from ? e.from.toLowerCase().replace(/\s+/g, '') : 'dispatch';
-  if (e.type === 'react' && e.who !== 'officer') return suspectSlot(incident, e.si);
+  if (e.type === 'react' && e.who !== 'officer') return suspectSlot(incident, e.si, personality);
   if (e.type !== 'speak') return;
-  if (e.who === 'driver') return suspectSlot(incident, e.si);
+  if (e.who === 'driver') return suspectSlot(incident, e.si, personality);
   if (e.who === 'civilian') return e.civ ? incident + '/' + e.civ : undefined;
   if (e.who === 'medic' || e.who === 'dispatch') return e.who;
 }
 export function actorFor(slot?: string, cast = voiceCast): string | undefined {
-  return slot && Object.hasOwn(cast.slots, slot) ? cast.slots[slot] : undefined;
+  if (!slot) return;
+  if (Object.hasOwn(cast.slots, slot)) return cast.slots[slot];
+  const body = bodySlot(slot);
+  return Object.hasOwn(cast.slots, body) ? cast.slots[body] : undefined;
 }
 /** The take key a bound actor would use for this line, whether or not it is recorded yet. */
 export function actorKey(

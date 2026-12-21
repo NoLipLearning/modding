@@ -398,12 +398,11 @@ class Studio:
             own = [l for l in c.get('lines', []) if l.get('t')]
             made = sum(1 for l in own if (self.out / 'cast' / c['id'] / (l['k'] + '.m4a')).exists())
             reacts = [r for r in REACTIONS if (self.out / 'cast' / c['id'] / 'reaction' / (r + '.m4a')).exists()]
-            shared_slot = c.get('slot') == 'traffic-stop/driver'
             res.append(dict(id=c['id'], name=c.get('name'), group=c.get('group'), bio=c.get('bio', ''), quote=c.get('quote', ''),
                             call=c.get('call') or c.get('where', ''), sex=c.get('sex', 'either'), slot=c.get('slot'),
                             lines=len(own), made=made, reactions=reacts, voice=a.get('voice'), desc=a.get('desc') or self.describe(c),
-                            vsex=a.get('sex'), installed=game.get('slots', {}).get(c.get('slot')) == c['id'],
-                            heard=sum(int(l.get('n') or 0) for l in own), waits=shared_slot, verdict=a.get('verdict'), note=a.get('note') or '',
+                            vsex=a.get('sex'), installed=game.get('slots', {}).get(game_slot(c)) == c['id'],
+                            heard=sum(int(l.get('n') or 0) for l in own), verdict=a.get('verdict'), note=a.get('note') or '',
                             img=(REPO / 'packages/client/public/cast/img' / f'{c["id"]}.webp').exists(),
                             samples=[dict(t=l['t'], f=f'cast/{c["id"]}/{l["k"]}.m4a') for l in
                                      sorted(own, key=lambda l: -int(l.get('n') or 0))[:6]
@@ -520,7 +519,7 @@ class Studio:
     def auto_cast(self, ids: list[str] | None) -> None:
         """Give everyone without a voice one: design a voice from their bio and keep the first good take."""
         acts = self.actors()
-        todo = [p for p in self.people() if not acts.get(p['id'], {}).get('voice') and not p['waits']
+        todo = [p for p in self.people() if not acts.get(p['id'], {}).get('voice')
                 and (not ids or p['id'] in ids)]
         self.live.log(f'Auto-cast: designing a voice for {len(todo)} people (about 10-20 s each). '
                       'Listen afterwards and redo any you dislike.')
@@ -607,8 +606,8 @@ class Studio:
         people = files = 0
         skipped = []
         for c in self.cast_data().get('characters', []):
-            pid, slot = c['id'], c.get('slot')
-            if not acts.get(pid, {}).get('voice') or pid in NOT_CAST or not slot or slot == 'traffic-stop/driver':
+            pid, slot = c['id'], game_slot(c)
+            if not acts.get(pid, {}).get('voice') or pid in NOT_CAST or not slot:
                 continue
             root = self.out / 'cast' / pid
             got = 0
@@ -896,6 +895,13 @@ class Studio:
         args.before = before
         E.send(args, live)
         live.set(state='sent (see the log)')
+
+
+def game_slot(c: dict) -> str | None:
+    """The game's slot for a person. The nine traffic-stop drivers share one body, so each type's voice is
+    bound by personality: "traffic-stop/driver#stoner" (suspectSlot in packages/shared/src/voiceCast.ts)."""
+    slot = c.get('slot')
+    return f'{slot}#{c["id"][2:]}' if slot == 'traffic-stop/driver' and c['id'].startswith('p-') else slot
 
 
 def redo_prompt(desc: str, note: str) -> str:

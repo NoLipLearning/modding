@@ -363,7 +363,13 @@ export function createVideoPlayer(d: VideoDeps) {
     } else if (e.type === 'cuffed') sfx.cuff();
     else if (e.type === 'camOff') sfx.camOff();
     else if (e.type === 'tased') {
-      if (!actorReaction(suspectSlot(rec!.incidentId, e.si), 'scream')) sfx.tasedScream(undefined, 1.6);
+      if (
+        !actorReaction(
+          suspectSlot(rec!.incidentId, e.si, frameAt(rec!.frames, e.t)?.driver.personality),
+          'scream',
+        )
+      )
+        sfx.tasedScream(undefined, 1.6);
     } else if (e.type === 'takedown')
       sfx.thud({ ...(frameAt(rec!.frames, e.t)?.driver.pos ?? { x: 0, y: 0, z: 0 }), y: 0.9 });
   }

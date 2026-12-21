@@ -510,7 +510,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       for (const h of extras) h.useCharacter(on);
     },
     applyFrame(f) {
-      placeSuspect(driver, f.driver, f, suspectSlot(speechScene), speechSeed);
+      placeSuspect(driver, f.driver, f, suspectSlot(speechScene, 0, f.driver.personality), speechSeed);
       extras.forEach((h, i) => {
         const x = f.extras?.[i];
         h.root.visible = !!x;
