@@ -61,6 +61,11 @@ h3.call{font-size:14px;margin:16px 0 6px;color:var(--dim)}
 .voice b{color:var(--ink)}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .lines{list-style:none;margin:0;padding:0}
+.cmp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+.cmp .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.cmp .cols{grid-template-columns:1fr}}
+.cmp .col{background:#16202b;border-radius:12px;padding:8px 10px}
+.cmp .col h4{margin:2px 0 6px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 .lines li{display:flex;gap:6px;align-items:flex-start;padding:5px 0;border-top:1px solid #253242}
 .lines li:first-child{border-top:0}
 .lines .t{flex:1;font-size:13.5px}
@@ -103,6 +108,8 @@ dialog pre{white-space:pre-wrap;font-size:12px;max-height:50vh;overflow:auto;bac
     <select id="view" aria-label="Group by">
       <option value="type">Group by type</option>
       <option value="call">Group by call</option>
+      <option value="model">Group by voice model</option>
+      <option value="compare">Compare models side by side</option>
     </select>
     <select id="show" aria-label="Show">
       <option value="all">Show everyone</option>
@@ -329,6 +336,47 @@ function voxSample(c) {
   const rate = toneFor(sexFor(c), c.voice);
   playQueue(pick.map((l) => ({ url: 'voice/' + l.u, rate, label: 'VoxCPM ' + c.voiceName + ': ' + l.t })));
 }
+// ---------- model views ----------
+// One voice's lines from every character, by model, most-said first (no per-person pitch: the bare voice).
+function voiceLines(voice, model) {
+  const seen = new Map();
+  for (const c of CAST) for (const l of c.lines) if (l.v === voice && l.m === model && l.u) {
+    const had = seen.get(l.k);
+    if (!had) seen.set(l.k, { ...l, n: l.n || 0, who: c.name });
+    else had.n += l.n || 0;
+  }
+  return [...seen.values()].sort((a, b) => b.n - a.n);
+}
+const PICKS = [['kokoro', 'Kokoro wins'], ['vox', 'VoxCPM wins'], ['same', 'About the same'], ['neither', 'Neither is good']];
+function cmpCard(voice) {
+  const id = 'cmp-' + voice;
+  const name = { officer: 'Officer', driver: 'Suspect and driver', civilian: 'Bystander', narrator: 'Narrator', dispatch: 'Dispatch', medic: 'Medic' }[voice] || voice;
+  const k = voiceLines(voice, 'kokoro'), v = voiceLines(voice, 'vox');
+  const box = el('div', { class: 'cmp', 'data-card': id });
+  const col = (model, list) => {
+    const ul = el('ul', { class: 'lines' });
+    for (const l of list.slice(0, 10)) {
+      const li = el('li');
+      li.append(el('button', { class: 'play', 'aria-label': 'Play line', onclick: () => play('voice/' + l.u, 1, MODEL_NAME[model] + ' ' + name + ': ' + l.t, li) }, '▶'),
+        el('div', { class: 't' }, l.t, ' ', l.n ? el('span', { class: 'tag' }, 'said ' + l.n + '×') : null, el('span', { class: 'tag' }, l.who)));
+      ul.append(li);
+    }
+    return el('div', { class: 'col' }, el('h4', {}, el('span', { class: 'tag m ' + model }, MODEL_NAME[model] + ' · ' + list.length + ' lines'),
+      el('button', { onclick: () => playQueue(list.slice(0, 4).map((l) => ({ url: 'voice/' + l.u, rate: 1, label: MODEL_NAME[model] + ' ' + name + ': ' + l.t }))) }, '▶ Play 4')), ul);
+  };
+  const ab = () => {
+    const items = [];
+    for (let i = 0; i < 3; i++) for (const [m, list] of [['kokoro', k], ['vox', v]]) if (list[i]) items.push({ url: 'voice/' + list[i].u, rate: 1, label: MODEL_NAME[m] + ' ' + name + ': ' + list[i].t });
+    playQueue(items);
+  };
+  const n = notes[id] || {};
+  const pick = chipGroup('Which sounds better for this voice?', PICKS, n.pick, (p) => { const m = noteOf(id); m.pick = m.pick === p ? undefined : p; save(id); render(); }, false);
+  const note = el('input', { placeholder: 'Why? (e.g. VoxCPM sounds more alive but mumbles)', value: n.note || '' });
+  note.addEventListener('change', () => { noteOf(id).note = note.value.trim(); save(id); });
+  box.append(el('h2', { style: 'margin:0 0 8px' }, name + ' voice', el('button', { onclick: ab }, '▶ Back and forth, 3 each')),
+    el('div', { class: 'cols' }, col('kokoro', k), col('vox', v)), el('div', { class: 'fb', style: 'margin-top:10px;border-radius:12px' }, pick, note));
+  return box;
+}
 function screamButtons(c) {
   const box = el('div', { class: 'row screams' });
   const list = c.group === 'dept' ? (c.id === 'officer' ? OFFICER_SOUNDS : []) : SCREAMS;
@@ -507,7 +555,18 @@ function render() {
     for (const c of people) { const b = cards[c.id] || (cards[c.id] = card(c)); paintCard(c.id); g.append(b); }
     list.append(g);
   };
-  if (view === 'type') {
+  if (view === 'compare') {
+    const voices = Object.keys(VOX);
+    list.append(el('p', { class: 'sub' }, 'The same voice in both models, with each model\'s most-said lines. No line exists in both models yet, so these are different lines in the same voice, played plainly (no per-person pitch). Only voices that have VoxCPM clips in the game are here. Your pick goes out with "Send notes to Claude".'));
+    for (const vc of voices) list.append(cmpCard(vc));
+    return;
+  }
+  if (view === 'model') {
+    const shownAll = CAST.filter(shown);
+    section('Has VoxCPM lines', 'Characters with at least one VoxCPM line in the game.', shownAll.filter((c) => c.models.vox));
+    section('Kokoro only', '', shownAll.filter((c) => !c.models.vox && c.models.kokoro));
+    section('No recording at all', 'The game plays a murmur for these.', shownAll.filter((c) => !c.models.vox && !c.models.kokoro));
+  } else if (view === 'type') {
     for (const [g, title, note] of GROUPS) section(title, note, CAST.filter((c) => c.group === g && shown(c)));
   } else {
     const calls = new Map();
@@ -524,6 +583,8 @@ function render() {
 // ---------- sending notes ----------
 function readable() {
   const out = [];
+  for (const [id, n] of Object.entries(notes)) if (id.startsWith('cmp-') && (n.pick || n.note))
+    out.push(`Model compare, ${id.slice(4)} voice: ${n.pick ? PICKS.find((p) => p[0] === n.pick)[1] : ''}${n.note ? '. ' + n.note : ''}`);
   for (const c of CAST) {
     const n = notes[c.id];
     if (!n) continue;
@@ -544,7 +605,7 @@ function readable() {
 }
 function packets() {
   // The server takes 24 KB a report, so a big set of notes goes in parts.
-  const ids = Object.keys(notes).filter((id) => byId[id]);
+  const ids = Object.keys(notes).filter((id) => byId[id] || id.startsWith('cmp-'));
   const parts = [];
   let curIds = [];
   const size = (list) => JSON.stringify(Object.fromEntries(list.map((id) => [id, notes[id]]))).length;
@@ -571,7 +632,7 @@ async function send() {
   try {
     for (let i = 0; i < parts.length; i++) {
       const sub = Object.fromEntries(parts[i].map((id) => [id, notes[id]]));
-      const text = readable().filter((r) => parts[i].some((id) => r.startsWith(byId[id].name + ' ('))).join('\n').slice(0, 3900) || '(line marks only)';
+      const text = readable().filter((r) => parts[i].some((id) => r.startsWith(byId[id] ? byId[id].name + ' (' : 'Model compare, ' + id.slice(4) + ' '))).join('\n').slice(0, 3900) || '(line marks only)';
       const res = await fetch('report', {
         method: 'POST',
         headers: { 'content-type': 'text/plain' },
