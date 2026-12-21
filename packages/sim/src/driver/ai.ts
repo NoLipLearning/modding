@@ -625,13 +625,14 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     out[9]! += s * 0.8;
     out[0]! += Math.abs(s) * 0.04;
   }
-  if (walkedThisTick(d) && d.state !== 'flee' && !charging) {
+  const walking = walkedThisTick(d);
+  if (walking && d.state !== 'flee' && !charging) {
     // Pacing, circling, stumbling: the legs step, faster the quicker he moves.
     const mv = dist2d(d.pos, d.prevPos) / DT;
     d.runPhase += DT * (3 + mv * 2.2);
     stride(out, d.runPhase, clamp(mv / 3, 0.25, 1));
   }
-  woundPose(d, out, world.t, d.state === 'flee' || charging ? d.runPhase : null);
+  woundPose(d, out, world.t, d.state === 'flee' || charging || walking ? d.runPhase : null);
   if (d.state === 'tased' && d.t < 1.2) for (let i = 2; i < 12; i++) out[i]! += world.rng.range(-0.08, 0.08);
   if (d.flinch > 0) {
     out[2]! -= d.flinch * 0.8;
