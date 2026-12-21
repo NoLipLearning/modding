@@ -53,6 +53,22 @@ describe('bug and crash reports', () => {
     expect(i.body).toContain('finding the radio');
   });
 
+  test("Eric's voice cast notes become a voice-notes issue with the raw notes kept whole", () => {
+    const notes = JSON.stringify({ 's-bar-fight': { v: 'recast', tags: ['too old'] } });
+    const r = parseReport(
+      JSON.stringify({
+        kind: 'voices',
+        text: 'Aggressor (Fight at The Anchor bar): RECAST. too old',
+        context: { reviewed: 1, total: 154, notes },
+      }),
+    )!;
+    const i = issueFor(r);
+    expect(i.labels).toEqual(['voice-notes']);
+    expect(i.title).toBe('[voices] 1 of 154 characters reviewed');
+    expect(i.body).toContain(notes);
+    expect(i.body).toContain('RECAST');
+  });
+
   test('the same crash anywhere has the same signature; a different one does not', () => {
     expect(crashSignature(crash('a is undefined', 10))).toBe(crashSignature(crash('a is undefined', 99)));
     expect(crashSignature(crash('a is undefined'))).not.toBe(crashSignature(crash('b is null')));

@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141b24">
+<title>Paid Leave PD · Voice cast sheet</title>
+<!--
+  The voice cast sheet (Eric, Dec 21): every character who speaks, with their picture, who they are, the
+  calls they show up on, every line as the game plays it now (and which voice model made it), their
+  screams with the same per-person pitch the game uses, and notes Eric can send back.
+  Data: cast/cast.json (python3 tools/cast-sheet.py). Pictures: cast/img (node tools/cast-portraits.mjs).
+  The pitch and scream picking below copies packages/client/src/audio/voicePick.ts and voiceTone.ts;
+  packages/client/test/castSheet.test.ts checks the two stay the same.
+-->
+<style>
+:root{--bg:#141b24;--card:#1d2733;--card2:#243140;--ink:#e9eef4;--dim:#93a3b5;--line:#2f3d4e;--acc:#f2c14e;--blue:#5aa9ff;--good:#4cc38a;--warn:#f0a03c;--bad:#ef5b5b;--love:#e86bd3}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:7px 11px;min-height:36px;touch-action:manipulation}
+button:hover{border-color:#4a5d73}
+button.on{background:var(--acc);color:#1a1300;border-color:var(--acc);font-weight:600}
+input,textarea,select{font:inherit;color:var(--ink);background:#0f151d;border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+textarea{min-height:54px;resize:vertical}
+a{color:var(--blue)}
+header{position:sticky;top:0;z-index:5;background:rgba(20,27,36,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 14px calc(8px) 14px;padding-top:max(10px,env(safe-area-inset-top))}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:18px;margin:0 0 2px}
+.sub{color:var(--dim);font-size:13px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.bar input{flex:1 1 200px;width:auto}
+.bar select{width:auto}
+.progress{height:6px;background:#0f151d;border-radius:4px;overflow:hidden;flex:1 1 120px;min-width:100px}
+.progress i{display:block;height:100%;background:var(--good);width:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{padding:5px 10px;min-height:32px;font-size:13px;border-radius:999px}
+main{padding:12px 14px 120px}
+@media (max-width:640px){header{position:static}.bar select{flex:1 1 40%}}
+.notice{background:#202a17;border:1px solid #3b4a22;border-radius:14px;padding:10px 14px;margin:6px 0 14px}
+.notice summary{cursor:pointer;font-weight:600}
+.notice li{margin:5px 0}
+h2{font-size:16px;margin:22px 0 8px;color:var(--acc);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2 small{color:var(--dim);font-weight:400;font-size:12px}
+h3.call{font-size:14px;margin:16px 0 6px;color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+@media (max-width:420px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.card.done-love{border-color:var(--love)}.card.done-fine{border-color:var(--good)}.card.done-tweak{border-color:var(--warn)}.card.done-recast{border-color:var(--bad)}
+.top{display:flex;gap:12px;padding:12px}
+.pic{flex:0 0 96px;height:118px;border-radius:12px;background:#24303f center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:44px}
+.who{flex:1;min-width:0}
+.name{font-weight:700;font-size:16px}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;background:#0f151d;border:1px solid var(--line);color:var(--dim);margin:2px 4px 2px 0;white-space:nowrap}
+.tag.vox{color:#b9a5ff;border-color:#5b4aa0}.tag.kokoro{color:#8fd0ff;border-color:#2f5f86}.tag.eric{color:#9ff0b9;border-color:#2c7a4b}.tag.none{color:#ffb38a;border-color:#80492c}
+.calls{font-size:13px;color:var(--dim);margin-top:4px}
+.bio{font-size:13.5px;margin:6px 0 0}
+.quote{font-size:13px;color:#cfd8e2;font-style:italic;margin-top:4px}
+.sec{padding:0 12px 10px}
+.sec .lbl{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em;margin:6px 0 5px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.voice{background:#16202b;border-radius:12px;padding:8px 10px;font-size:13px}
+.voice b{color:var(--ink)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.lines{list-style:none;margin:0;padding:0}
+.lines li{display:flex;gap:6px;align-items:flex-start;padding:5px 0;border-top:1px solid #253242}
+.lines li:first-child{border-top:0}
+.lines .t{flex:1;font-size:13.5px}
+.lines .t .m{margin-left:4px}
+.lines button{min-height:32px;padding:4px 9px;border-radius:9px}
+.lines button.play{min-width:38px}
+.mini{padding:3px 7px;min-height:30px;font-size:13px;opacity:.55}
+.mini.on{opacity:1;background:transparent;color:inherit;border-color:var(--acc)}
+.playing{outline:2px solid var(--acc)}
+.screams button{font-size:13px;padding:5px 9px}
+.fb{background:#16202b;border-top:1px solid var(--line);padding:10px 12px 12px}
+.fb .verdict{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.fb .verdict button{font-size:13px;padding:8px 4px}
+.fb .verdict button.on[data-v=love]{background:var(--love);border-color:var(--love)}
+.fb .verdict button.on[data-v=fine]{background:var(--good);border-color:var(--good)}
+.fb .verdict button.on[data-v=tweak]{background:var(--warn);border-color:var(--warn)}
+.fb .verdict button.on[data-v=recast]{background:var(--bad);border-color:var(--bad);color:#fff}
+.fb .chips button.on{background:#3a4c62;color:var(--ink);border-color:var(--acc)}
+.fb .grp{margin-top:9px}
+.fb .grp>div:first-child{font-size:12px;color:var(--dim);margin-bottom:5px}
+.saved{font-size:12px;color:var(--good);min-height:16px;margin-top:6px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(20,27,36,.97);border-top:1px solid var(--line);padding:8px 14px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.dock .wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dock .now{flex:1 1 180px;font-size:13px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.primary{background:var(--acc);color:#1a1300;border-color:var(--acc);font-weight:700}
+.hide{display:none!important}
+.more{width:100%;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#0b1118;border:1px solid var(--acc);border-radius:12px;padding:10px 14px;z-index:9;max-width:92vw;font-size:14px}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:640px;width:94vw}
+dialog pre{white-space:pre-wrap;font-size:12px;max-height:50vh;overflow:auto;background:#0f151d;padding:10px;border-radius:10px}
+.legend{font-size:12px;color:var(--dim)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Paid Leave PD · Voice cast sheet</h1>
+  <div class="sub" id="stats">Loading the cast…</div>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search a name, call or line" aria-label="Search">
+    <select id="view" aria-label="Group by">
+      <option value="type">Group by type</option>
+      <option value="call">Group by call</option>
+    </select>
+    <select id="show" aria-label="Show">
+      <option value="all">Show everyone</option>
+      <option value="todo">Not reviewed yet</option>
+      <option value="recast">Marked recast</option>
+      <option value="tweak">Marked tweak</option>
+      <option value="done">Reviewed</option>
+      <option value="missing">Has lines with no recording</option>
+    </select>
+  </div>
+  <div class="bar"><div class="chips" id="groups"></div></div>
+  <div class="bar"><span class="sub" id="prog">0 reviewed</span><div class="progress"><i id="progbar"></i></div></div>
+</div></header>
+
+<main><div class="wrap">
+  <details class="notice" id="notice" open>
+    <summary>Read me first: what you're hearing, and 4 things I noticed</summary>
+    <ul>
+      <li><b>This is the game as it sounds today.</b> Every line plays the exact clip the game plays, sped up or slowed down for that person the same way the game does it. Screams use your recordings with that person's own pitch and take.</li>
+      <li><b>Every line here was made by Kokoro.</b> The 157 VoxCPM clips in the game belong to older versions of lines that have since been rewritten, so the game never plays them. Your ~7,130 VoxCPM lines are still only on your Windows PC. Each line is tagged with the model that made it: <span class="tag kokoro">Kokoro</span> <span class="tag vox">VoxCPM</span> <span class="tag eric">Your recording</span> <span class="tag none">No recording</span>. A line with no recording plays a murmur in the game.</li>
+      <li><b>All <span data-n="chars">154</span> characters share 6 voices.</b> Every suspect uses one suspect voice and every bystander uses one bystander voice. Each card says how many others share its voice.</li>
+      <li><b>All 8 traffic-stop drivers make the exact same grunts and screams</b>, because the game picks the take from the call, not the person.</li>
+    </ul>
+    <div class="legend"><b>How to give notes:</b> tap a verdict on each card (Love it, Fine, Tweak, Recast), add what's off, then press <b>Send notes to Claude</b> at the bottom. Notes save on this phone or computer as you go. Send them from each device you use. Tap ⭐ on a line that nails the character and 🚩 on a bad take.</div>
+  </details>
+  <div id="list"></div>
+</div></main>
+
+<div class="dock"><div class="wrap">
+  <button id="stop" aria-label="Stop">■ Stop</button>
+  <div class="now" id="now">Tap ▶ on any line</div>
+  <button id="copy">Copy notes</button>
+  <button id="send" class="primary">Send notes to Claude</button>
+</div></div>
+
+<dialog id="dlg"><div id="dlgBody"></div><div class="row" style="justify-content:flex-end;margin-top:10px"><button id="dlgClose">Close</button></div></dialog>
+
+<script>
+'use strict';
+// ---------- the game's own pitch rules (keep equal to src/audio/voicePick.ts and voiceTone.ts) ----------
+function voicePick(slot) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < slot.length; i++) {
+    h ^= slot.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h;
+}
+function voiceRate(pick) {
+  if (pick === undefined) return 1;
+  return 0.84 + ((pick >>> 11) % 33) / 100;
+}
+const UP = 1.2, DOWN = 0.86, WOMAN_PITCH = 1.35;
+const MALE_VOICES = new Set(['driver', 'officer', 'medic', 'narrator']);
+function toneFor(sex, voice) {
+  if (!sex) return 1;
+  if (sex === 'f' && MALE_VOICES.has(voice)) return UP;
+  if (sex === 'm' && voice === 'civilian') return DOWN;
+  return 1;
+}
+const WOMAN_SOUND = {
+  shot_gasp: 'w_shot', shot_cry: 'w_shot', pain_deep_man: 'w_shot', pain_high_voice: 'w_yelp',
+  hit_grunt_light: 'w_grunt', hit_grunt_heavy: 'w_grunt', hit_yelp_sharp: 'w_yelp', punch_taken: 'w_grunt',
+  punch_effort: 'w_grunt', resist_grunt: 'w_grunt', dying_groan: 'w_dying', winded_gasp: 'w_gasp',
+  fear_gasp: 'w_gasp', fear_squeal: 'w_scream', surrender_wail: 'w_scream', dog_bitten_scream: 'w_scream',
+  taser_scream_long: 'w_taser_scream', taser_scream_short: 'w_taser_scream', taser_mama: 'w_taser_scream',
+};
+// What the game plays for each moment (packages/client/src/play.ts).
+const SCREAMS = [
+  ['Shot', ['shot_gasp', 'shot_cry', 'pain_deep_man', 'pain_high_voice']],
+  ['Hit', ['hit_grunt_light', 'hit_grunt_heavy', 'hit_yelp_sharp', 'punch_taken']],
+  ['Tased', ['taser_scream_long', 'taser_mama', 'taser_scream_short'], 'taser'],
+  ['Scared', ['fear_squeal', 'fear_gasp']],
+  ['Nervous', ['fear_gasp', 'fear_nervous_laugh']],
+  ['Gives up', ['surrender_wail', 'surrender_sob']],
+  ['Tackled', ['winded_gasp']],
+  ['Fights back', ['resist_grunt']],
+  ['Swings', ['punch_effort']],
+  ['Dog bite', ['dog_bitten_scream']],
+  ['Cuffed', ['cuffed_tantrum', 'cuffed_sigh']],
+  ['Dying', ['dying_groan']],
+];
+const OFFICER_SOUNDS = [['Hurt', ['officer_hurt']], ['Partner shot me', ['partner_shot_me']]];
+
+// ---------- notes ----------
+const VERDICTS = [['love', '😍 Love it'], ['fine', '👍 Fine'], ['tweak', '🔧 Tweak'], ['recast', '❌ Recast']];
+const WHAT_OFF = ['Too old', 'Too young', 'Too deep', 'Too high', 'Robotic / flat', 'Too calm', 'Too over the top',
+  'Too fast', 'Too slow', 'Needs an accent', 'Wrong accent', "Doesn't fit the look", "Doesn't fit the personality",
+  'Not funny', 'Wrong sex', 'Mispronounces words', 'Glitchy audio', 'Too quiet', 'Too loud', 'Sounds like everyone else'];
+const SCREAM_OFF = ['Too fake', 'Too cartoony', 'Too deep', 'Too high', 'Too short', 'Too long', 'Wrong sex',
+  'Wrong for the moment', 'Same as everyone', 'Needs more variety'];
+const TRY_WITH = [['vox', 'VoxCPM'], ['eleven', 'ElevenLabs'], ['eric', 'Record it myself'], ['any', 'Whatever sounds best']];
+const KEY = 'castNotes:v1';
+let notes = {};
+try { notes = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { notes = {}; }
+const noteOf = (id) => (notes[id] ||= {});
+function save(id) {
+  const n = notes[id];
+  if (n) {
+    for (const k of Object.keys(n)) if (n[k] === '' || (Array.isArray(n[k]) && !n[k].length) || (n[k] && typeof n[k] === 'object' && !Array.isArray(n[k]) && !Object.keys(n[k]).length)) delete n[k];
+    if (Object.keys(n).length) n.at = new Date().toISOString(); else delete notes[id];
+    if (n && Object.keys(n).length === 1 && n.at) delete notes[id];
+  }
+  localStorage.setItem(KEY, JSON.stringify(notes));
+  const el = document.querySelector(`[data-card="${CSS.escape(id)}"] .saved`);
+  if (el) { el.textContent = 'Saved on this device'; setTimeout(() => (el.textContent = ''), 1500); }
+  paintCard(id);
+  paintProgress();
+}
+
+// ---------- audio ----------
+let ctx = null, cur = null, queue = [], playingEl = null;
+const buffers = new Map();
+function audio() {
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+async function buffer(url) {
+  if (!buffers.has(url)) buffers.set(url, fetch(url).then((r) => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); })
+    .then((b) => new Promise((ok, no) => audio().decodeAudioData(b, ok, no))));
+  return buffers.get(url);
+}
+function stop() {
+  queue = [];
+  if (cur) { try { cur.onended = null; cur.stop(); } catch {} cur = null; }
+  if (playingEl) playingEl.classList.remove('playing');
+  playingEl = null;
+  document.getElementById('now').textContent = 'Stopped';
+}
+async function play(url, rate, label, el, then) {
+  audio();
+  if (cur) { try { cur.onended = null; cur.stop(); } catch {} }
+  if (playingEl) playingEl.classList.remove('playing');
+  playingEl = el || null;
+  if (el) el.classList.add('playing');
+  document.getElementById('now').textContent = '▶ ' + label;
+  try {
+    const b = await buffer(url);
+    const src = ctx.createBufferSource();
+    src.buffer = b;
+    src.playbackRate.value = rate;
+    src.connect(ctx.destination);
+    src.onended = () => { if (cur === src) { cur = null; if (el) el.classList.remove('playing'); then && then(); } };
+    cur = src;
+    src.start();
+  } catch (e) {
+    document.getElementById('now').textContent = "Couldn't play that clip (" + e.message + ')';
+    if (el) el.classList.remove('playing');
+    then && then();
+  }
+}
+function playQueue(items) {
+  stop();
+  queue = items.slice();
+  const next = () => { const it = queue.shift(); if (it) play(it.url, it.rate, it.label, it.el, next); };
+  next();
+}
+
+// ---------- data ----------
+let CAST = [], SFX = {}, byId = {};
+const GROUPS = [
+  ['dept', 'The department', 'Your side of the radio: you, dispatch, your partner, the sergeant, other units, medics and the narrator.'],
+  ['stop', 'Traffic-stop drivers', 'The personalities a pulled-over driver can roll. Each traffic stop picks one.'],
+  ['suspect', 'Call suspects', 'The suspect on each call. Some calls give him a different first name each time.'],
+  ['bystander', 'Bystanders and witnesses', 'Named people on a call: callers, witnesses, the other guy in the fight.'],
+  ['walkon', 'Walk-ons', 'Random visitors who wander into any call now and then.'],
+  ['shared', 'Lines any suspect or bystander can say', "Shared answers and crowd lines. They're spoken by whoever is on the call, so think of these as the voice's range, not one person."],
+];
+let groupOn = new Set(GROUPS.map((g) => g[0]));
+const sexOf = {}; // chosen sex for people the game rolls either way
+// Someone the game rolls either way starts as the sex their voice was recorded as.
+function sexFor(c) { return c.sex === 'either' ? (sexOf[c.id] || (c.voice === 'civilian' ? 'f' : 'm')) : c.sex; }
+const MODEL_NAME = { kokoro: 'Kokoro', vox: 'VoxCPM', eric: 'Your recording', none: 'No recording' };
+
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'html') e.innerHTML = v; else if (v !== undefined && v !== null && v !== false) e.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) e.append(k);
+  return e;
+}
+const ICON = { dispatch: '📻', narrator: '🎙️', 'x-suspect-yelps': '😫', 'x-suspect-chat': '💬', 'x-suspect-answers': '🗂️', 'x-bystander-crowd': '👥' };
+
+function lineRow(c, l) {
+  const n = noteOf(c.id);
+  const mark = (n.lines || {})[l.k];
+  const li = el('li');
+  const pb = el('button', { class: 'play', 'aria-label': 'Play line', onclick: () => playLine(c, l, li) }, '▶');
+  const star = el('button', { class: 'mini' + (mark === 'star' ? ' on' : ''), title: 'This take nails the character', onclick: () => markLine(c, l, 'star') }, '⭐');
+  const flag = el('button', { class: 'mini' + (mark === 'flag' ? ' on' : ''), title: 'Bad take', onclick: () => markLine(c, l, 'flag') }, '🚩');
+  li.append(l.u ? pb : el('button', { class: 'play', disabled: true, title: 'No recording: the game plays a murmur' }, '—'),
+    el('div', { class: 't' }, l.t, ' ', el('span', { class: 'tag m ' + l.m }, MODEL_NAME[l.m])), star, flag);
+  return li;
+}
+function playLine(c, l, li) {
+  const rate = toneFor(c.id === 'dale' ? 'm' : sexFor(c), l.v);
+  play('voice/' + l.u, rate, c.name + ': ' + l.t, li);
+}
+function markLine(c, l, what) {
+  const n = noteOf(c.id);
+  n.lines ||= {};
+  n.lines[l.k] = n.lines[l.k] === what ? undefined : what;
+  if (!n.lines[l.k]) delete n.lines[l.k];
+  save(c.id);
+  rebuildLines(c.id);
+}
+function sample(c) {
+  const have = c.lines.filter((l) => l.u);
+  const pick = [];
+  const pool = have.slice();
+  while (pick.length < 4 && pool.length) pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  const rate = (l) => toneFor(c.id === 'dale' ? 'm' : sexFor(c), l.v);
+  playQueue(pick.map((l) => ({ url: 'voice/' + l.u, rate: rate(l), label: c.name + ': ' + l.t })));
+}
+function screamButtons(c) {
+  const box = el('div', { class: 'row screams' });
+  const list = c.group === 'dept' ? (c.id === 'officer' ? OFFICER_SOUNDS : []) : SCREAMS;
+  if (!c.slot || !list.length) return null;
+  for (const [label, names, kind] of list) {
+    box.append(el('button', { onclick: (ev) => scream(c, names, kind, label, ev.currentTarget) }, label));
+  }
+  return box;
+}
+function scream(c, names, kind, label, btn) {
+  const pick = c.group === 'dept' ? undefined : voicePick(c.slot);
+  const woman = sexFor(c) === 'f';
+  let have, hers = [];
+  if (woman) {
+    const mapped = kind === 'taser' ? ['w_taser_scream'] : names.map((n) => WOMAN_SOUND[n]);
+    hers = [...new Set(mapped.filter((n) => n && SFX[n]))];
+  }
+  have = hers.length ? hers : names.filter((n) => SFX[n]);
+  if (kind === 'taser' && hers.length) have = hers;
+  if (!have.length) { document.getElementById('now').textContent = 'No recording for "' + label + '" yet'; return; }
+  const name = have[pick === undefined ? Math.floor(Math.random() * have.length) : pick % have.length];
+  const files = SFX[name];
+  const take = pick === undefined ? Math.floor(Math.random() * files.length) : Math.floor(pick / 7) % files.length;
+  const rate = voiceRate(pick) * (woman && !hers.length ? WOMAN_PITCH : 1);
+  const src = hers.length ? 'woman\'s set' : 'your recording';
+  play('sfx/' + files[take], rate, `${c.name}: ${label} (${name}, take ${take + 1}, ${src}, speed ×${rate.toFixed(2)})`, btn);
+}
+
+function chipGroup(title, opts, sel, onPick, multi) {
+  const box = el('div', { class: 'grp' }, el('div', {}, title));
+  const chips = el('div', { class: 'chips' });
+  for (const o of opts) {
+    const [v, label] = Array.isArray(o) ? o : [o, o];
+    const on = multi ? (sel || []).includes(v) : sel === v;
+    chips.append(el('button', { class: on ? 'on' : '', onclick: () => onPick(v) }, label));
+  }
+  box.append(chips);
+  return box;
+}
+function toggleIn(arr, v) { arr = arr || []; return arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]; }
+
+function feedback(c) {
+  const n = noteOf(c.id);
+  const fb = el('div', { class: 'fb' });
+  const verdict = el('div', { class: 'verdict' });
+  for (const [v, label] of VERDICTS)
+    verdict.append(el('button', { 'data-v': v, class: n.v === v ? 'on' : '', onclick: () => { n.v = n.v === v ? undefined : v; if (!n.v) delete n.v; save(c.id); rebuildFb(c.id); } }, label));
+  fb.append(el('div', { class: 'lbl', style: 'font-size:12px;color:var(--dim);margin-bottom:6px' }, 'Your verdict on this voice'), verdict);
+  const extra = el('div', { class: n.v && n.v !== 'love' && n.v !== 'fine' ? '' : 'hide' });
+  extra.append(chipGroup("What's off? (tap all that apply)", WHAT_OFF, n.off, (v) => { n.off = toggleIn(n.off, v); save(c.id); rebuildFb(c.id); }, true));
+  extra.append(chipGroup('Try the new voice with', TRY_WITH, n.try, (v) => { n.try = n.try === v ? undefined : v; save(c.id); rebuildFb(c.id); }, false));
+  fb.append(extra);
+  if (c.slot && c.group !== 'shared') {
+    fb.append(chipGroup('Screams and grunts', [['good', '👍 They fit'], ['bad', '👎 Wrong']], n.s, (v) => { n.s = n.s === v ? undefined : v; save(c.id); rebuildFb(c.id); }, false));
+    if (n.s === 'bad') fb.append(chipGroup("What's wrong with the screams?", SCREAM_OFF, n.soff, (v) => { n.soff = toggleIn(n.soff, v); save(c.id); rebuildFb(c.id); }, true));
+  }
+  const like = el('input', { placeholder: 'Should sound like… (e.g. tired trucker, 50s, Boston)', value: n.like || '' });
+  like.addEventListener('change', () => { n.like = like.value.trim(); save(c.id); });
+  const note = el('textarea', { placeholder: 'Anything else (a line to change, a joke that lands, an idea)' });
+  note.value = n.note || '';
+  note.addEventListener('change', () => { n.note = note.value.trim(); save(c.id); });
+  fb.append(el('div', { class: 'grp' }, like), el('div', { class: 'grp' }, note), el('div', { class: 'saved' }));
+  return fb;
+}
+
+function card(c) {
+  const n = noteOf(c.id);
+  const img = ICON[c.id] ? el('div', { class: 'pic' }, ICON[c.id]) : el('div', { class: 'pic', style: `background-image:url(cast/img/${c.id}.webp)`, role: 'img', 'aria-label': c.name });
+  const models = Object.entries(c.models).sort((a, b) => b[1] - a[1]).map(([m, k]) => el('span', { class: 'tag ' + m }, `${MODEL_NAME[m]} ${k}`));
+  const who = el('div', { class: 'who' },
+    el('div', { class: 'name' }, c.name),
+    c.names ? el('div', { class: 'calls' }, 'Name changes each run: ' + c.names.join(', ')) : null,
+    el('div', { class: 'calls' }, '📍 ' + c.where + (c.extras ? ` · with ${c.extras} accomplice${c.extras > 1 ? 's' : ''}` : '')),
+    c.bio ? el('div', { class: 'bio' }, c.bio) : null,
+    c.quote ? el('div', { class: 'quote' }, '“' + c.quote + '”') : null);
+  const sexRow = c.sex === 'either' && c.group !== 'shared' ? el('div', { class: 'row', style: 'margin-top:6px' },
+    el('span', { class: 'legend' }, 'The game rolls a man or a woman. Hear as:'),
+    ...[['m', 'Man'], ['f', 'Woman']].map(([s, l]) => el('button', { class: sexFor(c) === s ? 'on' : '', onclick: () => { sexOf[c.id] = s; rebuildCard(c.id); } }, l))) : null;
+  const voice = el('div', { class: 'voice' },
+    el('div', {}, 'Voice now: ', el('b', {}, c.voiceName), ` (Kokoro “${c.kokoro}”)`, c.sharing ? ` · shared with ${c.sharing} other character${c.sharing > 1 ? 's' : ''}` : ' · only this character',
+      c.voices ? ' · also uses ' + Object.keys(c.voices).filter((v) => v !== c.voice).join(', ') + ' lines' : ''),
+    el('div', { style: 'margin-top:4px' }, ...models),
+    el('div', { class: 'legend', style: 'margin-top:4px' }, 'Proposed new voice: not made yet. Comes after you review.'));
+  const lines = el('ul', { class: 'lines' });
+  const linesSec = el('div', { class: 'sec' },
+    el('div', { class: 'lbl' }, `${c.lines.length} line${c.lines.length > 1 ? 's' : ''}`, el('button', { onclick: () => sample(c) }, '▶ Play 4 random')),
+    lines);
+  const screams = screamButtons(c);
+  const box = el('div', { class: 'card', 'data-card': c.id },
+    el('div', { class: 'top' }, img, who),
+    el('div', { class: 'sec' }, voice, sexRow),
+    linesSec,
+    screams ? el('div', { class: 'sec' }, el('div', { class: 'lbl' }, c.group === 'dept' ? 'Hurt sounds (your recordings)' : 'Screams and grunts (your recordings at their own pitch)'), screams) : null,
+    feedback(c));
+  box._lines = lines;
+  box._shown = 5;
+  fillLines(c, box);
+  return box;
+}
+function fillLines(c, box) {
+  const ul = box._lines;
+  ul.textContent = '';
+  // Starred and flagged lines first, then the rest in order.
+  const marks = noteOf(c.id).lines || {};
+  // The list is alphabetical, so mix it up (the same way every time) to show a fair spread first.
+  const mix = (k) => voicePick(k);
+  const sorted = c.lines.slice().sort((a, b) => (marks[b.k] ? 1 : 0) - (marks[a.k] ? 1 : 0) || mix(a.k) - mix(b.k));
+  for (const l of sorted.slice(0, box._shown)) ul.append(lineRow(c, l));
+  if (c.lines.length > box._shown) {
+    const left = c.lines.length - box._shown;
+    ul.append(el('li', {}, el('button', { class: 'more', onclick: () => { box._shown += 40; fillLines(c, box); } }, `Show ${Math.min(40, left)} more (${left} left)`)));
+  }
+}
+const cards = {};
+function rebuildLines(id) { const b = cards[id]; if (b) fillLines(byId[id], b); }
+function rebuildFb(id) { const b = cards[id]; if (!b) return; const old = b.querySelector('.fb'); old.replaceWith(feedback(byId[id])); paintCard(id); }
+function rebuildCard(id) { const b = cards[id]; if (!b) return; const nb = card(byId[id]); nb._shown = b._shown; fillLines(byId[id], nb); b.replaceWith(nb); cards[id] = nb; paintCard(id); }
+function paintCard(id) {
+  const b = cards[id]; if (!b) return;
+  b.classList.remove('done-love', 'done-fine', 'done-tweak', 'done-recast');
+  const v = notes[id] && notes[id].v;
+  if (v) b.classList.add('done-' + v);
+}
+function reviewable() { return CAST.filter((c) => c.group !== 'shared'); }
+function paintProgress() {
+  const all = reviewable();
+  const done = all.filter((c) => notes[c.id] && notes[c.id].v).length;
+  const counts = {};
+  for (const c of all) { const v = notes[c.id] && notes[c.id].v; if (v) counts[v] = (counts[v] || 0) + 1; }
+  document.getElementById('prog').textContent = `${done} of ${all.length} reviewed` + (done ? ' · ' + VERDICTS.filter(([v]) => counts[v]).map(([v, l]) => `${counts[v]} ${l.split(' ').slice(1).join(' ').toLowerCase()}`).join(', ') : '');
+  document.getElementById('progbar').style.width = (100 * done / all.length) + '%';
+}
+
+function matches(c, q) {
+  if (!q) return true;
+  q = q.toLowerCase();
+  return (c.name + ' ' + (c.where || '') + ' ' + (c.bio || '') + ' ' + (c.quote || '')).toLowerCase().includes(q) ||
+    c.lines.some((l) => l.t.toLowerCase().includes(q));
+}
+function shown(c) {
+  const show = document.getElementById('show').value;
+  const v = notes[c.id] && notes[c.id].v;
+  if (!groupOn.has(c.group)) return false;
+  if (show === 'todo' && (v || c.group === 'shared')) return false;
+  if (show === 'recast' && v !== 'recast') return false;
+  if (show === 'tweak' && v !== 'tweak') return false;
+  if (show === 'done' && !v) return false;
+  if (show === 'missing' && !c.models.none) return false;
+  return matches(c, document.getElementById('q').value.trim());
+}
+function render() {
+  const list = document.getElementById('list');
+  list.textContent = '';
+  const view = document.getElementById('view').value;
+  let count = 0;
+  const section = (title, note, people) => {
+    if (!people.length) return;
+    count += people.length;
+    list.append(el('h2', {}, title, el('small', {}, people.length + (people.length > 1 ? ' characters' : ' character'))));
+    if (note) list.append(el('div', { class: 'sub', style: 'margin:-4px 0 8px' }, note));
+    const g = el('div', { class: 'grid' });
+    for (const c of people) { const b = cards[c.id] || (cards[c.id] = card(c)); paintCard(c.id); g.append(b); }
+    list.append(g);
+  };
+  if (view === 'type') {
+    for (const [g, title, note] of GROUPS) section(title, note, CAST.filter((c) => c.group === g && shown(c)));
+  } else {
+    const calls = new Map();
+    for (const c of CAST.filter(shown)) {
+      const key = ['suspect', 'bystander'].includes(c.group) ? c.where : GROUPS.find((g) => g[0] === c.group)[1];
+      if (!calls.has(key)) calls.set(key, []);
+      calls.get(key).push(c);
+    }
+    for (const [call, people] of calls) section(call, '', people);
+  }
+  if (!count) list.append(el('p', { class: 'sub' }, 'Nobody matches. Clear the search or pick "Show everyone".'));
+}
+
+// ---------- sending notes ----------
+function readable() {
+  const out = [];
+  for (const c of CAST) {
+    const n = notes[c.id];
+    if (!n) continue;
+    const bits = [];
+    if (n.v) bits.push(n.v.toUpperCase());
+    if (n.off && n.off.length) bits.push(n.off.join(', '));
+    if (n.try) bits.push('try with ' + TRY_WITH.find((t) => t[0] === n.try)[1]);
+    if (n.s) bits.push('screams ' + (n.s === 'good' ? 'fit' : 'wrong') + (n.soff && n.soff.length ? ' (' + n.soff.join(', ') + ')' : ''));
+    if (n.like) bits.push('should sound like: ' + n.like);
+    if (n.note) bits.push('note: ' + n.note);
+    const marks = Object.entries(n.lines || {});
+    const star = marks.filter(([, m]) => m === 'star').length, flag = marks.filter(([, m]) => m === 'flag').length;
+    if (star) bits.push(star + ' ⭐');
+    if (flag) bits.push(flag + ' 🚩');
+    if (bits.length) out.push(`${c.name} (${c.where}): ${bits.join('. ')}`);
+  }
+  return out;
+}
+function packets() {
+  // The server takes 24 KB a report, so a big set of notes goes in parts.
+  const ids = Object.keys(notes).filter((id) => byId[id]);
+  const parts = [];
+  let curIds = [];
+  const size = (list) => JSON.stringify(Object.fromEntries(list.map((id) => [id, notes[id]]))).length;
+  for (const id of ids) {
+    if (curIds.length && size([...curIds, id]) > 14000) { parts.push(curIds); curIds = []; }
+    curIds.push(id);
+  }
+  if (curIds.length) parts.push(curIds);
+  return parts;
+}
+function toast(t) {
+  const d = el('div', { class: 'toast' }, t);
+  document.body.append(d);
+  setTimeout(() => d.remove(), 4200);
+}
+async function send() {
+  const parts = packets();
+  if (!parts.length) { toast('No notes yet. Tap a verdict on a card first.'); return; }
+  const reviewed = reviewable().filter((c) => notes[c.id] && notes[c.id].v).length;
+  const btn = document.getElementById('send');
+  btn.disabled = true;
+  btn.textContent = 'Sending…';
+  let issues = [];
+  try {
+    for (let i = 0; i < parts.length; i++) {
+      const sub = Object.fromEntries(parts[i].map((id) => [id, notes[id]]));
+      const text = readable().filter((r) => parts[i].some((id) => r.startsWith(byId[id].name + ' ('))).join('\n').slice(0, 3900) || '(line marks only)';
+      const res = await fetch('report', {
+        method: 'POST',
+        headers: { 'content-type': 'text/plain' },
+        body: JSON.stringify({ kind: 'voices', text, context: { reviewed, total: reviewable().length, part: parts.length > 1 ? `${i + 1} of ${parts.length}` : undefined, notes: JSON.stringify(sub), device: navigator.userAgent.slice(0, 80) } }),
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.ok) throw Error(j.reason || 'server said ' + res.status);
+      issues.push(j.issue);
+    }
+    localStorage.setItem(KEY + ':sent', new Date().toISOString());
+    toast(`Sent! Claude can read your notes now (note ${issues.filter(Boolean).map((n) => '#' + n).join(', ')}). Keep going; send again any time.`);
+  } catch (e) {
+    toast("Couldn't send (" + e.message + '). Use "Copy notes" and paste them to Claude instead.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Send notes to Claude';
+  }
+}
+function copy() {
+  const text = 'Voice cast notes\n\n' + readable().join('\n') + '\n\nRaw: ' + JSON.stringify(notes);
+  const done = () => toast('Copied. Paste it into the chat with Claude.');
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => showText(text));
+  else showText(text);
+}
+function showText(text) {
+  const b = document.getElementById('dlgBody');
+  b.textContent = '';
+  b.append(el('p', {}, 'Select all of this and copy it:'), el('pre', {}, text));
+  document.getElementById('dlg').showModal();
+}
+
+// ---------- start ----------
+async function start() {
+  const [cast, sfx] = await Promise.all([fetch('cast/cast.json').then((r) => r.json()), fetch('sfx/index.json').then((r) => r.json())]);
+  CAST = cast.characters;
+  SFX = sfx.sounds;
+  byId = Object.fromEntries(CAST.map((c) => [c.id, c]));
+  const s = cast.summary;
+  document.getElementById('stats').textContent = `${s.characters} characters · ${s.lines.toLocaleString()} lines · ` +
+    Object.entries(s.models).map(([m, k]) => `${MODEL_NAME[m]} ${k.toLocaleString()}`).join(' · ');
+  document.querySelectorAll('[data-n=chars]').forEach((e) => (e.textContent = reviewable().length));
+  const chips = document.getElementById('groups');
+  for (const [g, title] of GROUPS) {
+    const b = el('button', { class: 'on', onclick: () => { groupOn.has(g) ? groupOn.delete(g) : groupOn.add(g); b.classList.toggle('on', groupOn.has(g)); render(); } }, title);
+    chips.append(b);
+  }
+  if (localStorage.getItem(KEY + ':seen')) document.getElementById('notice').open = false;
+  localStorage.setItem(KEY + ':seen', '1');
+  render();
+  paintProgress();
+}
+let t;
+document.getElementById('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 200); });
+document.getElementById('view').addEventListener('change', render);
+document.getElementById('show').addEventListener('change', render);
+document.getElementById('stop').addEventListener('click', stop);
+document.getElementById('send').addEventListener('click', send);
+document.getElementById('copy').addEventListener('click', copy);
+document.getElementById('dlgClose').addEventListener('click', () => document.getElementById('dlg').close());
+start().catch((e) => { document.getElementById('stats').textContent = "Couldn't load the cast: " + e.message; });
+</script>
+</body>
+</html>
