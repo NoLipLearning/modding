@@ -1,4 +1,4 @@
-import { suspectSlot, type Sex } from '@ci/shared';
+import { actorFor, suspectSlot, voiceCast, type Sex } from '@ci/shared';
 import { voicePick } from './voicePick';
 
 /**
@@ -37,6 +37,15 @@ export function toneFor(slot: string | undefined, voice: string): number {
   if (sex === 'f' && MALE_VOICES.has(voice)) return UP;
   if (sex === 'm' && voice === 'civilian') return DOWN;
   return 1;
+}
+
+/** A cast actor's own take: as recorded, unless the body on this call is the other sex. */
+export function castTone(slot: string | undefined, cast = voiceCast): number {
+  const actor = actorFor(slot, cast);
+  const sex = slot ? sexes.get(slot) : undefined;
+  const voiced = actor ? (cast.sexes?.[actor] ?? 'm') : undefined;
+  if (!sex || !voiced || sex === voiced) return 1;
+  return sex === 'f' ? UP : DOWN;
 }
 
 /** Whether the person a grunt `pick` belongs to is a woman. */

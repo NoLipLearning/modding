@@ -3,6 +3,7 @@ import argparse
 import json
 import re
 import shutil
+import subprocess
 import wave
 from pathlib import Path
 
@@ -37,7 +38,7 @@ def install(repo, stage, approvals, apply=False):
             continue
         if filename != key + ".wav":
             raise ValueError(f"Incorrect path for {key}")
-        src, dst = stage / filename, public / filename
+        src, dst = stage / filename, public / (key + ".m4a")  # the game plays small m4a files
         if not src.resolve().is_relative_to(stage.resolve()) or not dst.resolve().is_relative_to(public.resolve()):
             raise ValueError("Outside pack directory")
         with wave.open(str(src), "rb") as wav:
@@ -46,10 +47,7 @@ def install(repo, stage, approvals, apply=False):
             if (wav.getnchannels() != 1 or wav.getsampwidth() != 2 or
                     not .08 <= duration <= 60 or len(wav.readframes(n)) != 2 * n):
                 raise ValueError(f"Invalid WAV for {key}")
-        if dst.exists():
-            if dst.read_bytes() != src.read_bytes():
-                raise ValueError(f"Different take already installed for {key}")
-        else:
+        if not dst.exists():
             copies.append((src, dst))
         cast["seconds"][key] = round(duration, 4)
     for slot, actor in selected.items():
@@ -61,7 +59,8 @@ def install(repo, stage, approvals, apply=False):
     if apply:
         for src, dst in copies:
             dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(src, dst)
+            subprocess.run([shutil.which("ffmpeg") or "ffmpeg", "-loglevel", "error", "-y", "-i", str(src), "-ac", "1",
+                            "-c:a", "aac", "-b:a", "64k", str(dst)], check=True)
         tmp = target.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(cast, indent=2, sort_keys=True) + "\n", encoding="utf8")
         tmp.replace(target)

@@ -2,7 +2,7 @@ import { VoiceCache, startupIds } from './workingSet';
 import { mouths } from './mouthTrack';
 import {
   actorFor,
-  actorKey,
+  actorTake,
   voiceCast,
   type VocalReaction,
   lineKey,
@@ -10,7 +10,7 @@ import {
   type VoiceId,
 } from '@ci/shared';
 import { record } from './ledger';
-import { toneFor } from './voiceTone';
+import { castTone, toneFor } from './voiceTone';
 import { audioGraph, audioLog, getVolumes, whenAudioReady } from './sfx';
 
 /**
@@ -36,11 +36,11 @@ const base = () => new URL('voice/', document.baseURI).href;
 
 function fileFor(id: string) {
   if (!id.startsWith('cast/')) return index?.[id];
-  return voiceCast.seconds[id.slice(5)] ? id + '.wav' : undefined;
+  return voiceCast.seconds[id.slice(5)] ? id + '.m4a' : undefined;
 }
 function clipId(text: string, voice: VoiceId, slot?: string, reaction?: VocalReaction) {
   const key = reaction ?? lineKey(text);
-  const take = actorKey(slot, reaction ? 'reaction' : voice, key);
+  const take = actorTake(slot, reaction ? 'reaction' : voice, key);
   return take ? 'cast/' + take : voice + '/' + key;
 }
 /** Starts loading the clip list and a bounded starter set. Safe to call repeatedly. */
@@ -264,7 +264,8 @@ export function playClip(
       ? base * OFFICER_UNDER
       : base;
   // A man's take said by a woman (or the other way round) is played higher (or lower): see voiceTone.ts.
-  if (!reaction) rate *= toneFor(slot, voice);
+  if (id.startsWith('cast/')) rate *= castTone(slot);
+  else if (!reaction) rate *= toneFor(slot, voice);
   src.playbackRate.value = rate;
   // The officer's own voice stays dry (no room reverb); everyone else sits in the room's space.
   const bus = radio ? g.radio : voice === 'officer' && muffle === undefined ? g.dry : g.sfx;
@@ -352,7 +353,8 @@ export function actorReaction(slot: string, cue: VocalReaction, at?: Vec3, volum
   if (!actorFor(slot)) return false;
   if (speaking.has(slot)) return true;
   const id = clipId('', 'driver', slot, cue);
-  if (!fileFor(id)) return true;
+  // No scream of their own yet: Eric's recorded ones play, pitched for the person (Eric, Dec 21).
+  if (!fileFor(id)) return false;
   const epoch = sceneEpoch;
   const began = performance.now();
   reactions.get(slot)?.stop?.();
