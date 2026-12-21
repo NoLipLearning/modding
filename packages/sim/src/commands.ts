@@ -17,7 +17,7 @@ import { fireTwist, hasTwist } from './driver/twists';
 import { officerSay, radio } from './mission';
 import { commandTarget } from './civilians/target';
 import { civilianOrder } from './civilians/ai';
-import { mainSuspect } from './suspects';
+import { aboutSuspectText, mainSuspect } from './suspects';
 import { requestBackup } from './backup';
 import { requestEms } from './ems';
 import { gainEvidence } from './dialogue/talk';
@@ -147,7 +147,8 @@ export function issueCommand(world: World, id: CommandId, firm = false): void {
   const said =
     id === 'drop' && d.knifeOut
       ? 'Drop the knife! Drop it now!'
-      : (world.incident.commandText?.[id] ?? (id === 'backup' ? backupText(world) : info.text));
+      : (world.incident.commandText?.[id] ??
+        (id === 'backup' ? backupText(world) : aboutSuspectText(world, info.text)));
   // Saying it again right away comes out as a shout.
   const filled = fillText(said, mainSuspectVars(world));
   const text = loud ? filled.toUpperCase() : filled;
@@ -412,7 +413,7 @@ function restrain(world: World, id: CommandId): void {
   d.drawAt = 0;
   world.events.push({ t: world.t, type: 'search', found, finds });
   gainEvidence(world, 'search');
-  officerSay(world, findsLine(finds), !!found);
+  officerSay(world, aboutSuspectText(world, findsLine(finds)), !!found);
 }
 
 /** The backup call, naming the place this call is at. */

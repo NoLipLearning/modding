@@ -90,6 +90,25 @@
     "comply": 0.5,
     "flee": 0.35
   },
+  "commandText": {
+    "explain": "Ma'am, Paid Leave Police. It's a church bake sale. Put the cake knife down, step away from the brownies, and nobody gets arrested over a raisin."
+  },
+  "objectives": {
+    "contact": {
+      "text": "Talk to Delphine"
+    },
+    "victim-clerk": {
+      "text": "Get the other baker away from her"
+    },
+    "custody": {
+      "text": "Detain her if she won't put the knife down"
+    }
+  },
+  "grading": {
+    "wording": {
+      "notExplained": "Never explained why she had to step away"
+    }
+  },
   "dispatch": [
     {
       "at": 1.2,

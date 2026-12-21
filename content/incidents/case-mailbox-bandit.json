@@ -553,10 +553,10 @@
       },
       {
         "id": "friend",
-        "label": "The man by the door",
+        "label": "The woman by the door",
         "truth": "my mom. She watches the door for you guys",
         "lie": [
-          "never seen him before"
+          "never seen her before"
         ],
         "lieOdds": {
           "fight": 0.6,
@@ -564,11 +564,11 @@
           "flee": 0.8
         },
         "evidence": {
-          "witness": "the clerk says the lady by the door brought him in and keeps checking the street"
+          "witness": "the clerk says the lady by the door came in with him and keeps checking the street"
         },
-        "callout": "You walked in together. Who is he?",
+        "callout": "You walked in together. Who is she?",
         "confess": [
-          "He's my buddy. He was supposed to watch the door. Great job, Kev.",
+          "She's my mom. She was supposed to watch the door. Great job, Mom.",
           "{truth}."
         ]
       },
@@ -636,7 +636,7 @@
       {
         "id": "friend",
         "label": "Who's by the door?",
-        "text": "Who's the guy by the door?",
+        "text": "Who's the woman by the door?",
         "fact": "friend",
         "truth": [
           "{claim}.",
@@ -645,7 +645,7 @@
         "lie": [
           "{claim}.",
           "Who? Oh. {claim}.",
-          "{claim}. Just a guy. He likes doors."
+          "{claim}. Just a lady. She likes doors."
         ]
       },
       {
@@ -681,8 +681,8 @@
     ],
     "witnesses": {
       "clerk": [
-        "That's him. He filled the whole bag. Same guy who took the beer last week, came in with the guy at the door.",
-        "He loaded it right off the shelf. He was here last week too, with his buddy by the door."
+        "That's him. He filled the whole bag. Same guy who took the beer last week, came in with the lady at the door.",
+        "He loaded it right off the shelf. He was here last week too, with that lady by the door."
       ]
     }
   },

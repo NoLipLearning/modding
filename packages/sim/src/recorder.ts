@@ -32,6 +32,8 @@ export type Recording = {
   /** What a suspect who means to fight reaches for, and what the review calls him (missing in older recordings: gun, Driver). */
   weapon?: 'gun' | 'knife';
   suspect?: string;
+  /** The main suspect is a woman, so the review and the video say "she" (missing for a man). */
+  suspectSex?: 'f';
   /** Slumped-driver calls: how the driver was found (missing otherwise). */
   slump?: 'overdose' | 'drunk' | 'startled';
   /** The driver needed first aid when found (a welfare call or an overdose). */
@@ -301,6 +303,7 @@ export function toRecording(world: World): Recording {
     civilians: world.civilians.map(({ id, name }) => ({ id, name })),
     weapon: world.incident.reachItem.fight === 'knife' ? 'knife' : 'gun',
     suspect: world.incident.roles.driver.label ?? 'Driver',
+    ...(world.incident.roles.driver.look?.sex === 'f' ? { suspectSex: 'f' as const } : {}),
     ...(world.slump0 ? { slump: world.slump0 } : {}),
     ...(world.incident.roles.driver.startsDown || world.slump0 === 'overdose' ? { needsAid: true } : {}),
     ...(world.incident.grading ? { grading: world.incident.grading } : {}),

@@ -5,7 +5,14 @@ import { dist2d } from '@ci/shared';
 import { driverSay, dropGun, setState } from './driver/actions';
 import { noteForce } from './combat';
 import { endMission, officerSay } from './mission';
-import { asSuspect, extraSuspects, mainSuspect, nearestSuspect, unresolved } from './suspects';
+import {
+  aboutSuspectText,
+  asSuspect,
+  extraSuspects,
+  mainSuspect,
+  nearestSuspect,
+  unresolved,
+} from './suspects';
 import { kickableDoor, kickDoor, nearestDoor, peekDoor, toggleDoor } from './doors';
 import { startleFromKick } from './rooms';
 import { startRagdoll } from './ragdoll/control';
@@ -128,12 +135,12 @@ function useHintNow(w: World): string | null {
   // Plan 13: a grab for your gun beats every other prompt.
   const g = w.grab;
   if (g && g.oi === w.officers.indexOf(w.officer)) {
-    if (g.phase === 'tell') return 'He is going for your gun! Shove him (U)';
+    if (g.phase === 'tell') return aboutSuspectText(w, 'He is going for your gun! Shove him (U)');
     const n = Math.round(Math.max(0, Math.min(1, g.bar)) * 10);
     const bar = `${'■'.repeat(n)}${'□'.repeat(10 - n)}`;
     // Dec 18: a tap right after his yank counts double, and a shove helps now and then.
     if (g.lastYank !== undefined && w.t - g.lastYank <= GRAB.counterWindow)
-      return `He YANKS! Tap F now! ${bar}`;
+      return aboutSuspectText(w, `He YANKS! Tap F now! ${bar}`);
     const shove = w.t - (g.shoveAt ?? -1e9) >= GRAB.shoveCooldown ? ' · U shove' : '';
     return `Tap F! Hold on to it ${bar}${shove}`;
   }
@@ -145,7 +152,7 @@ function useHintNow(w: World): string | null {
   if (canCuff(w) && w.driver.state === 'struggling')
     return w.officer.cuffProg > 0
       ? 'Pinning him… keep holding F'
-      : "He's fighting to get up! Hold F to pin and cuff";
+      : aboutSuspectText(w, "He's fighting to get up! Hold F to pin and cuff");
   if (canCuff(w)) return w.officer.cuffProg > 0 ? 'Handcuffing…' : 'Hold F to handcuff';
   if (canSecure(w)) return 'F  Secure weapon';
   if (canTakedown(w)) return 'F  Take down';

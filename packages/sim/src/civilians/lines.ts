@@ -3,7 +3,7 @@ import type { CivilianBehavior } from '@ci/shared';
 /** What civilians say. Kept short: they're shouted over a bodycam. */
 export const CIV_LINES = {
   idle: {
-    calm: ["He's in there.", 'Please, just help her.', "I'm the one who called."],
+    calm: ["They're in there.", 'Please, just help them.', "I'm the one who called."],
     panic: ['Oh God, oh God.', 'Is he gonna hurt somebody?', "I can't be here."],
     freeze: ["I didn't do anything.", 'Okay... okay.'],
     film: ["I'm recording this.", "I'm allowed to film. This is my right.", 'Everybody see this?'],

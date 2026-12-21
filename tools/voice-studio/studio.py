@@ -48,6 +48,14 @@ SR = E.SR
 DEFAULTS = dict(precision='bf16', graphs=False, voices=E.VOICES, order='heard', words=True)
 # People who keep one shared voice: you (the officer, one voice for both co-op players), dispatch (Kokoro, Eric's
 # Dec 19 pick), the radio units (many callers in one card). Traffic-stop drivers share one slot in the game today.
+# The sound test's four ways: two card modes, and the model's normal or "relaxed" settings (its guide: a cfg nearer
+# 1.5 is more relaxed and natural, more steps add detail).
+SOUND = [dict(id='turbo', label='Turbo', precision='fp16', cfg=E.CFG, steps=E.STEPS),
+         dict(id='turbo-relaxed', label='Turbo, relaxed', precision='fp16', cfg=1.6, steps=24),
+         dict(id='standard', label='Standard', precision='bf16', cfg=E.CFG, steps=E.STEPS),
+         dict(id='standard-relaxed', label='Standard, relaxed', precision='bf16', cfg=1.6, steps=24)]
+# One hand-written voice direction per person (sex, age, texture, manner).
+DIRECTIONS: dict[str, str] = json.loads((Path(__file__).parent / 'voices.json').read_text(encoding='utf8'))
 NOT_CAST = {'officer', 'dispatch', 'dozer', 'radio-units'}
 # Ready-made sound types for the Lab and for each person's own yelp, gasp and scream (the game plays
 # reaction/yelp, reaction/gasp and reaction/scream for a cast person when they are hurt).
@@ -141,6 +149,10 @@ class Studio:
     # ------------------------------------------------------------------ the graphics card, one job at a time
     def touch(self) -> None:
         self.rev += 1
+
+    def recipe(self) -> dict:
+        """How hard the model follows the text (cfg) and how many passes it takes (steps), as the sound test picked."""
+        return dict(steps=int(self.settings.get('steps') or E.STEPS), cfg=float(self.settings.get('cfg') or E.CFG))
 
     def voice(self, prec: str | None = None, graphs: bool | None = None) -> E.Voice:
         prec = prec or self.settings['precision']
@@ -413,7 +425,7 @@ class Studio:
                 live.log(f'{st["done"] + 1}/{total} {who}: {it.text}')
                 t = time.perf_counter()
                 try:
-                    a = model.make(it.text, it.ref, it.seed, style=it.style)
+                    a = model.make(it.text, it.ref, it.seed, style=it.style, **self.recipe())
                     fails = 0
                 except Exception as e:
                     fails += 1
@@ -530,26 +542,27 @@ class Studio:
         res = []
         for pid, r in self.cast_rows().items():
             a = acts.get(pid, {})
-            wrong = bool(a.get('voice')) and r['sex'] in ('m', 'f') and (a.get('sex') != r['sex'] or (
-                not a.get('verdict') and off_sex(self.pitches.get(pid, (0, 0))[1], r['sex'])))
+            # Made for the other sex, unless it can be heard to fit anyway. Pitch alone never condemns a voice: an
+            # excited man can sit high and a gravelly woman low.
+            hz = self.pitches.get(pid, (0, 0))[1]
+            fits = hz and off_sex(hz, {'m': 'f', 'f': 'm'}.get(r['sex'], 'm')) and not off_sex(hz, r['sex'])
+            wrong = bool(a.get('voice')) and r['sex'] in ('m', 'f') and a.get('sex') != r['sex'] and not fits
             res.append(dict({k: v for k, v in r.items() if k[0] != '_'},
                         made=sum(f'cast/{pid}/{k}' in have for k in r['_keys']),
                         reactions=[x for x in REACTIONS if f'cast/{pid}/reaction/{x}' in have],
                         voice=a.get('voice'), desc=a.get('desc') or r['desc'], vsex=a.get('sex'), wrong=wrong,
-                        installed=slots.get(r['_slot']) == pid, verdict=a.get('verdict'), note=a.get('note') or '',
+                        installed=slots.get(r['_slot']) == pid, _robot=not a.get('voice') and REAL in note_words(a.get('note') or ''), verdict=a.get('verdict'), note=a.get('note') or '',
                         samples=[dict(t=t, f=f'cast/{pid}/{k}.m4a') for t, k in r['_top'] if f'cast/{pid}/{k}' in have][:4]))
         return res
 
     def describe(self, c: dict) -> str:
-        """A starting description for a person's voice, from their bio. Eric edits it in the People tab."""
-        sex = c.get('sex', 'either')
-        who = {'m': 'man', 'f': 'woman'}.get(sex, random.Random(c['id']).choice(['man', 'woman']))
-        age = random.Random(c['id'] + 'a').choice(['young', 'thirty-something', 'middle-aged', 'older'])
-        tex = random.Random(c['id'] + 't').choice(['raspy', 'nasal', 'deep', 'bright', 'gravelly', 'breathy', 'reedy',
-                                                    'warm', 'thin', 'booming'])
-        bio = re.sub(r'\s+', ' ', (c.get('bio') or '').split('. The call:')[0])
-        bio = ' '.join(x for x in re.split(r'(?<=[.!?])\s+', bio) if 'voice' not in x.lower())[:140]
-        return f'A {age} {who} with a {tex} voice, American, natural and a little comic. {c.get("name", "")}: {bio}'
+        """A person's starting voice direction: written by hand in voices.json (sex, age, texture, manner; VoxCPM2
+        does best with a short line). Someone new, not in the file yet, gets a plain one. Eric edits it in the People tab."""
+        if c['id'] in DIRECTIONS:
+            return DIRECTIONS[c['id']]
+        rnd = random.Random(c['id'])
+        who = {'m': 'man', 'f': 'woman'}.get(c.get('sex', 'either')) or rnd.choice(['man', 'woman'])
+        return f'A {who} in {"his" if who == "man" else "her"} forties with a {rnd.choice(["warm", "dry", "nasal", "bright"])}, natural voice'
 
     def audition(self, pid: str, desc: str, sex: str, takes: int) -> None:
         """Design takes of a new voice from words alone (no voice clip), each saying the person's quote."""
@@ -565,7 +578,7 @@ class Studio:
                 raise Stop()
             seed = random.randrange(2**31)
             self.live.set(state=f'auditioning a voice for {c.get("name")}', current=dict(name=pid, text=line, attempt=i))
-            a = model.make(line, None, seed, style=desc)
+            a = model.make(line, None, seed, style=desc, **self.recipe())
             f = d / f'{seed}.wav'
             E.write_wav(f, a)
             self.live.log(f'Audition {i + 1}/{takes} for {c.get("name")} ({pid}), seed {seed}.')
@@ -601,6 +614,7 @@ class Studio:
                 self.vgen[pid] = self.vgen.get(pid, 0) + 1
                 for f in (self.out / 'cast' / pid).rglob('*.sig'):
                     f.unlink()
+        self.hear_voices()
         self.touch()
         self.live.log(f'Voice picked for {pid}. Its lines will be made in this voice.')
         return ''
@@ -682,6 +696,7 @@ class Studio:
     def fix_sexes(self) -> None:
         """Drop every voice that is a man's on a woman's body or the other way round, so it is designed again.
         The old voice stays in the person's auditions folder."""
+        self.voice()  # loaded first: if that fails, nobody has lost a voice
         self.hear_voices()
         for p in self.people():
             if not p['wrong']:
@@ -689,8 +704,23 @@ class Studio:
             want = {'m': 'man', 'f': 'woman'}[p['sex']]
             self.live.log(f'{p["name"]} ({p["id"]}) is a {want} in the game but does not sound like one: making a new voice.')
             self.verdict(p['id'], 'redo', p['note'], why=f'the person is a {want}, the voice was not')
-            desc = self.describe(self.char(p['id']))
-            self.edit_actors(lambda d: d[p['id']].update(desc=redo_prompt(desc, p['note']) if p['note'] else desc))
+            desc = redo_prompt(self.describe(self.char(p['id'])), p['note'])
+            self.edit_actors(lambda d, i=p['id'], t=desc: d[i].update(desc=t))
+
+    def fix_prompts(self) -> None:
+        """Before Dec 21 a prompt was a guessed age and texture, the person's whole bio, and Eric's note pasted in
+        front as typed. Nobody waiting for a new voice keeps one: theirs is written again from their own direction
+        and what every note of his means."""
+        for pid, a in self.actors().items():
+            c = self.char(pid)
+            if a.get('voice') or not c.get('name') or f'{c["name"]}: ' not in (a.get('desc') or ''):  # not the old kind
+                continue
+            notes = [h.get('note') or '' for h in a.get('history', []) if h.get('verdict') == 'redo' and 'the voice was not' not in (h.get('note') or '')]
+            desc = self.describe(c)
+            for n in dict.fromkeys([*notes, a.get('note') or '']):
+                desc = redo_prompt(desc, n)
+            self.edit_actors(lambda d, i=pid, t=desc: d[i].update(desc=t))
+            self.live.log(f'{c["name"]}: {"your note " + repr(a["note"]) + " became" if a.get("note") else "new voice direction"}: {desc}')
 
     def auto_cast(self, ids: list[str] | None) -> None:
         """Give everyone without a voice one: design a voice from their bio and keep the first good take."""
@@ -707,13 +737,15 @@ class Studio:
             best = None
             for tries in range(3):
                 seed = zlib.crc32((p['id'] + str(tries) + 'r' * acts.get(p['id'], {}).get('redo', 0)).encode())
-                a = model.make(line, None, seed, style=acts.get(p['id'], {}).get('desc') or p['desc'])
+                a = model.make(line, None, seed, style=acts.get(p['id'], {}).get('desc') or p['desc'], **self.recipe())
                 bad = len(checker.check(a, line)) + (0 if self.fake else 2 * off_sex(pitch(a), p['sex']))  # a wrong-sex voice is the worst fault
                 if best is None or bad < best[0]:
                     best = (bad, seed, a)
                 if not bad:
                     break
-            _, seed, a = best
+            bad, seed, a = best
+            if not self.fake and off_sex(pitch(a), p['sex']):
+                self.live.log(f'{p["name"]}: three tries and it may still sound like the other sex. Give it a listen.', 'warn')
             d = self.out / 'cast' / p['id'] / 'auditions'
             d.mkdir(parents=True, exist_ok=True)
             E.write_wav(d / f'{seed}.wav', a)
@@ -726,6 +758,7 @@ class Studio:
     def sample_everyone(self, n: int) -> None:
         """Casting session: a voice for everyone without one, then N of their most-heard lines and a scream."""
         self.fix_sexes()
+        self.fix_prompts()
         self.auto_cast(None)
         self.hear_voices()
         ids = [p['id'] for p in self.people() if p['voice'] and not p.get('verdict')]
@@ -948,6 +981,48 @@ class Studio:
         self.live.log('Now do the blind listen in the Speed tab before switching modes.')
         self.live.set(state='speed test done', current=None)
 
+    # ------------------------------------------------------------------ Sound test
+    def sound_test(self) -> None:
+        """Which settings sound most human? The same people, words and seed made four ways, then Eric listens blind."""
+        ppl = [p for p in self.people() if p['_robot']] or [p for p in self.people() if p['verdict'] == 'love']
+        step = max(1, len(ppl) // 3)
+        ppl = ppl[::step][:3]
+        if not ppl:
+            self.live.log('Sound test: nobody to test yet. Make a few voices first.', 'warn')
+            return
+        self.fix_prompts()
+        acts, gold, tests = self.actors(), self.out / 'soundtest', {p['id']: [] for p in ppl}
+        shutil.rmtree(gold, ignore_errors=True)
+        ways = sorted(SOUND, key=lambda w: w['precision'] == 'fp16')  # Standard first: going back to it needs a reload
+        for k, w in enumerate(ways):
+            model = self.voice(w['precision'], False)
+            for i, p in enumerate(ppl):
+                self.checkpoint()
+                c = self.char(p['id'])
+                line = next((l['t'] for l in c.get('lines', []) if l.get('t') and '{' not in l['t'] and 8 <= len(l['t'].split()) <= 20), audition_line(c))
+                self.live.set(state='sound test', current=dict(name=p['id'], text=line, attempt=k), total=len(ways) * len(ppl), done=k * len(ppl) + i)
+                seed = zlib.crc32(('sound' + p['id']).encode())
+                kw = dict(steps=w['steps'], cfg=w['cfg'])
+                voice = gold / p['id'] / f'{k}-voice.wav'
+                E.write_wav(voice, model.make(audition_line(c), None, seed, style=acts.get(p['id'], {}).get('desc') or p['desc'], **kw))
+                clip = gold / p['id'] / f'{k}.wav'  # a line in that voice, the way the game's lines are made
+                E.write_wav(clip, model.make(line, str(voice), seed, **kw))
+                tests[p['id']].append(dict(way=w['id'], file=f'soundtest/{p["id"]}/{k}.wav'))
+        E.write_json(gold / 'result.json', dict(when=time.strftime('%Y-%m-%d %H:%M'), tests=[
+            dict(id=p['id'], name=p['name'], clips=tests[p['id']]) for p in ppl]))
+        self.live.log('Sound test ready: listen in the Settings tab and pick the most human one for each person.')
+        self.live.set(state='sound test ready', current=None)
+
+    def use_way(self, way: str) -> str:
+        w = next((x for x in SOUND if x['id'] == way), None)
+        if not w:
+            return 'No such setting.'
+        self.settings.update(precision=w['precision'], cfg=w['cfg'], steps=w['steps'], graphs=False)
+        with self.jlock:
+            E.write_json(self.out / 'studio-settings.json', self.settings)
+        self.live.log(f'Sound test: every new voice and line now uses {w["label"]}.')
+        return ''
+
     # ------------------------------------------------------------------ Rented graphics card
     def pack(self) -> Path:
         """A zip with everything a rented machine needs to make the voices that are not made yet."""
@@ -967,7 +1042,7 @@ class Studio:
         refs = E.VOX / 'GameBatch' / 'references'
         with zipfile.ZipFile(dest, 'w', zipfile.ZIP_DEFLATED) as z:
             for f in ('voice-engine/engine.py', 'voice-engine/dashboard.html', 'voice-studio/studio.py',
-                      'voice-studio/studio.html', 'voice-studio/rent-setup.sh'):
+                      'voice-studio/studio.html', 'voice-studio/voices.json', 'voice-studio/rent-setup.sh'):
                 z.write(HERE.parent / f, 'tools/' + f)
             z.writestr('content/voices/lines.json', json.dumps(E.latest_lines(live)))
             z.writestr('packages/client/public/cast/cast.json', json.dumps(self.cast_data()))
@@ -1097,15 +1172,44 @@ def game_slot(c: dict) -> str | None:
     return f'{slot}#{c["id"][2:]}' if slot == 'traffic-stop/driver' and c['id'].startswith('p-') else slot
 
 
+REAL = 'sounding like a real person talking, natural and uneven, with breaths'
+VIVID = [(r'authori', 'commanding and authoritative'), (r'\bblack\b|african', 'with an African American accent'),
+         (r'hipp(y|ie)', 'mellow, laid-back and drawn out, like an old hippie'), (r'stranger', 'distant and guarded, like a stranger'),
+         (r'\bkid|child', 'very young and high, like a kid'), (r'scar(y|ier)|menac', 'low, cold and menacing'),
+         (r'\bgirl', 'light, bright and girlish'), (r'wimp', 'thin, timid and shaky'), (r'nerd', 'nasal, quick and nerdy'),
+         (r'crazy uncle', 'loud, excitable and unhinged, like a crazy uncle'), (r'\byoung', 'noticeably younger')]
+OPPOSITE = dict(rasp='smooth and clear, no rasp', raspy='smooth and clear, no rasp', old='younger', young='older', deep='lighter and higher',
+                high='lower and deeper', low='higher', fast='slower', slow='quicker', loud='softer', quiet='louder', nasal='open, not nasal',
+                flat='livelier', boring='livelier', fake='natural and sincere', smooth='rougher', angry='calmer', happy='more serious')
+
+
+def note_words(note: str) -> str:
+    """Eric's note as words a voice model can act on. It cannot follow "too robot" or "idk": it would only hear
+    "robot". So a complaint becomes the voice he wants, and "needs to sound more X" becomes "very X"."""
+    out = []
+    for part in re.split(r'[,;.]|\band\b|\bbut\b', note.lower()):
+        part = re.sub(r'\s+', ' ', re.sub(r'[()"]', '', part)).strip()
+        if re.search(r'\brobot|\bai\b|mechanical|monotone', part):
+            out.append(REAL)
+            continue
+        if not part or re.fullmatch(r"(idk|i don'?t know|dont like( it)?|bad|no|nope|redo|again|wrong|meh)", part):
+            continue
+        part = re.sub(r"^(he|she|it|they)?\s*(should|ne+ds?( to)?|ha(s|ve) to|must|make (him|her|it|them))\s*(be|sounds?)?\s*(like)?\s*", '', part)
+        too = re.match(r'(?:sounds? )?(?:way |a bit |a little )?too?o? (?:much )?(.+)', part)
+        if too:
+            w = too[1].strip()
+            out.append(next((v for k, v in OPPOSITE.items() if re.search(rf'\b{k}\b', w)), f'less {w}'))
+        elif vivid := next((v for k, v in VIVID if re.search(k, part)), None):
+            out.append(vivid)
+        elif part:
+            out.append(re.sub(r'^more ', 'very ', part))
+    return ', '.join(dict.fromkeys(out))
+
+
 def redo_prompt(desc: str, note: str) -> str:
-    """Put Eric's correction at the front of the voice description. If it names an age or sex, it replaces the
-    first sentence (the guessed age, sex and texture) so the prompt does not argue with itself."""
-    first, _, rest = desc.partition('. ')
-    if re.search(r'\d|\b(old|older|young|younger|kid|teen|man|woman|guy|girl|lady|male|female|age)\b', note, re.I) \
-            and re.match(r'A (young|thirty-something|middle-aged|older) ', first):
-        desc = rest
-    note = note.strip().rstrip('.')
-    return f'{note[:1].upper()}{note[1:]}. {desc}'.strip()
+    """The next try's voice direction: the person's own, then what Eric asked for."""
+    words = note_words(note)
+    return desc if not words or words in desc else f'{desc.rstrip(". ")}. {words[:1].upper()}{words[1:]}'
 
 
 def prune_kokoro() -> int:
@@ -1220,6 +1324,8 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
                 return self.reply(200, E.read_json(out / 'flagged.json', {}))
             if path == '/api/speed':
                 return self.reply(200, E.read_json(out / 'speedtest' / 'result.json', {}))
+            if path == '/api/soundtest':
+                return self.reply(200, E.read_json(out / 'soundtest' / 'result.json', {}))
             if path == '/api/plan':
                 return self.reply(200, st.plan_counts())
             if path.startswith('/img/'):
@@ -1313,6 +1419,11 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
                 err = st.keep(b.get('file', ''), b.get('as_name', ''), b.get('person', ''), b.get('cue', ''))
             elif name == 'speed':
                 err = st.start('speed test', lambda: st.speed_test(b.get('modes') or ['Standard', 'Turbo'], int(b.get('per_voice', 3))))
+            elif name == 'soundtest':
+                err = st.start('sound test', st.sound_test)
+            elif name == 'use-way':
+                E.write_json(out / 'soundtest' / 'picks.json', b)
+                err = st.use_way(b.get('way', ''))
             elif name == 'blind':
                 E.write_json(out / 'speedtest' / 'blind.json', b)
                 st.live.log(f'Blind listen saved: {b.get("summary", "")}')

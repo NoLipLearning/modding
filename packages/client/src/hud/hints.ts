@@ -77,7 +77,7 @@ const TEXT: Record<HintId, string> = {
   notes: 'Notebook',
   lights: 'Lights (hold: siren)',
   crouch: 'Get down',
-  sprint: 'Sprint after him',
+  sprint: 'Sprint after them',
   search: 'Hold: Pat down',
   codeFour: 'Code 4, call done',
   trunk: 'Spike strip: back of your car',

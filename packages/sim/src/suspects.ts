@@ -1,4 +1,4 @@
-import type { SimEvent } from '@ci/shared';
+import { aboutPerson, type SimEvent } from '@ci/shared';
 import type { Driver, World } from './types';
 
 /** Events that are about the suspect themself; only these get the suspect's `si` tag. */
@@ -43,6 +43,12 @@ export function allSuspects(world: World): Driver[] {
 /** The call's main suspect, even during an extra's turn (when `world.driver` is that extra). */
 export function mainSuspect(world: World): Driver {
   return world.si ? world.extras[world.si - 1]! : world.driver;
+}
+
+/** A shared line about the suspect whose turn it is, reworded when the call wrote her as a woman. */
+export function aboutSuspectText(world: World, text: string): string {
+  const { driver, extras } = world.incident.roles;
+  return aboutPerson(text, (world.si ? extras?.[world.si - 1] : driver)?.look?.sex);
 }
 
 /** The extra suspects in content order, even during one of their turns. */

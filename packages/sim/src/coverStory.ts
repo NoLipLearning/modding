@@ -1,4 +1,4 @@
-import type { SimEvent } from '@ci/shared';
+import { aboutPerson, type SimEvent } from '@ci/shared';
 import type { Recording } from './recorder';
 import type { Review } from './review';
 
@@ -97,7 +97,11 @@ export function coverStory(rec: Recording, r: Omit<Review, 'ia'>): string {
   const ev = rec.events;
   const seed = rec.seed ?? 0;
   const suspect = (rec.suspect ?? 'driver').toLowerCase();
-  const say = (key: keyof typeof LINES, who = suspect, n = 0) => fill(pick(seed, key, LINES[key]), who, n);
+  const say = (key: keyof typeof LINES, who = suspect, n = 0) => {
+    const text = pick(seed, key, LINES[key]);
+    // "his choice", "his own comfort": the suspect. The clean lines' "himself" is the officer.
+    return fill(who === suspect && text.includes('{who}') ? aboutPerson(text, rec.suspectSex) : text, who, n);
+  };
 
   if (ev.some((e) => e.type === 'officerHit' && e.ff !== undefined && (e.by ?? 'gun') === 'gun'))
     return say('partnerShot');

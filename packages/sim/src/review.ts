@@ -1,4 +1,4 @@
-import { GOOD_ENDINGS, type Grading, type SimEvent, type Temper } from '@ci/shared';
+import { aboutPerson, GOOD_ENDINGS, type Grading, type SimEvent, type Temper } from '@ci/shared';
 import { iaCard, type IaCard } from './ia';
 import type { Recording } from './recorder';
 import { LONG_GUN_NAME } from './longGuns';
@@ -358,13 +358,16 @@ export function computeReview(rec: Recording): Review {
   const grab = ev.find((e) => e.type === 'grab' && ['cancel', 'win', 'lose', 'freed'].includes(e.phase));
   if (grab?.type === 'grab')
     add(
-      grab.phase === 'cancel'
-        ? 'Shoved him off when he lunged for your gun'
-        : grab.phase === 'win'
-          ? 'Won the struggle for your gun'
-          : grab.phase === 'freed'
-            ? 'Kept your gun: he went down mid-struggle'
-            : "Lost your weapon in a struggle: you stood within arm's reach with it out",
+      aboutPerson(
+        grab.phase === 'cancel'
+          ? 'Shoved him off when he lunged for your gun'
+          : grab.phase === 'win'
+            ? 'Won the struggle for your gun'
+            : grab.phase === 'freed'
+              ? 'Kept your gun: he went down mid-struggle'
+              : "Lost your weapon in a struggle: you stood within arm's reach with it out",
+        rec.suspectSex,
+      ),
       grab.phase === 'lose' ? -15 : 5,
     );
   // Plan 13 wildcards: a search that found the backup gun is good police work.
@@ -381,8 +384,10 @@ export function computeReview(rec: Recording): Review {
       'He ran for a weapon he looked at twice',
     ],
   ] as const) {
-    if (ev.some((e) => e.type === 'wildcard' && e.id === id && e.phase === 'countered')) add(good, 5);
-    else if (ev.some((e) => e.type === 'wildcard' && e.id === id && e.phase === 'fire')) add(bad, 0);
+    if (ev.some((e) => e.type === 'wildcard' && e.id === id && e.phase === 'countered'))
+      add(aboutPerson(good, rec.suspectSex), 5);
+    else if (ev.some((e) => e.type === 'wildcard' && e.id === id && e.phase === 'fire'))
+      add(aboutPerson(bad, rec.suspectSex), 0);
   }
   // Plan K5: the pursuit's aftermath has a bill.
   if (rec.crashedInto) add(`Property damage: one (1) ${rec.crashedInto.replace(/^the /, '')}`, 0);
@@ -452,7 +457,7 @@ export function computeReview(rec: Recording): Review {
   const moodPath = moodPathOf(rec, main);
   if (moodPath.length) moodItem(add, moodPath, main);
   const cause = moodCause(rec, main, moodPath);
-  if (cause) add(cause, 0);
+  if (cause) add(aboutPerson(cause, rec.suspectSex), 0);
   // Conversations: lies found out, and honest people called liars.
   const caught = main.filter((e): e is Extract<SimEvent, { type: 'caught' }> => e.type === 'caught');
   if (caught.length)
@@ -538,7 +543,7 @@ export function computeReview(rec: Recording): Review {
     verdict,
     truth: {
       label: `What the ${(rec.suspect ?? 'Driver').toLowerCase()} had:`,
-      text: truthText(rec, has, reveal?.item ?? null),
+      text: aboutPerson(truthText(rec, has, reveal?.item ?? null), rec.suspectSex),
     },
     duration: rec.duration,
     cmds,
