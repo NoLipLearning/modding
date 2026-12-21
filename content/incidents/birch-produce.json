@@ -125,6 +125,7 @@
   },
   "civilians": {
     "clerk": {
+      "sex": "f",
       "name": "Rosa",
       "say": [
         "He taped that sign over the stamp.",
@@ -133,6 +134,7 @@
       ]
     },
     "pizza": {
+      "sex": "m",
       "name": "Cal",
       "chance": null,
       "start": "buyerStart",

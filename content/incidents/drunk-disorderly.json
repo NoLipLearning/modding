@@ -163,6 +163,7 @@
   },
   "civilians": {
     "otherMan": {
+      "sex": "m",
       "name": "Groom",
       "odds": {
         "refuse": 0.4,
@@ -178,6 +179,7 @@
       ]
     },
     "bartender": {
+      "sex": "f",
       "say": [
         "I called. He's been 'officiating' for an hour.",
         "He's banned. He was banned. Then I felt bad. Now he's banned again.",
@@ -186,6 +188,7 @@
       ]
     },
     "patron": {
+      "sex": "m",
       "say": [
         "He married me to the jukebox. I said yes.",
         "Is this the wedding reception or the bar?",
@@ -193,6 +196,7 @@
       ]
     },
     "patron2": {
+      "sex": "f",
       "say": [
         "He's been doing vows for an hour.",
         "I'm the flower girl. Don't ask.",

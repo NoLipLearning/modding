@@ -159,6 +159,7 @@
   },
   "civilians": {
     "kara": {
+      "sex": "m",
       "name": "Party Guest",
       "odds": {
         "film": 0.5,
@@ -182,6 +183,7 @@
       }
     },
     "neighbor": {
+      "sex": "f",
       "name": "Neighbor",
       "say": [
         "I'm the one who called. I work nights. I sleep days. Supposedly.",
@@ -192,6 +194,7 @@
       ]
     },
     "mom": {
+      "sex": "m",
       "name": "Landlord",
       "odds": {
         "refuse": 0.6,

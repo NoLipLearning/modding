@@ -2,6 +2,7 @@
   "walkOns": [
     {
       "id": "delivery",
+      "sex": "f",
       "name": "Delivery Driver",
       "odds": {
         "calm": 0.6,
@@ -20,6 +21,7 @@
     },
     {
       "id": "podcaster",
+      "sex": "f",
       "name": "Podcaster",
       "odds": {
         "film": 0.8,
@@ -38,6 +40,7 @@
     },
     {
       "id": "appMom",
+      "sex": "f",
       "name": "Neighborhood App Mom",
       "odds": {
         "film": 0.6,
@@ -56,6 +59,7 @@
     },
     {
       "id": "sovereign",
+      "sex": "m",
       "name": "Sovereign Bystander",
       "odds": {
         "refuse": 0.8,
@@ -74,6 +78,7 @@
     },
     {
       "id": "detector",
+      "sex": "m",
       "name": "Metal Detector Guy",
       "odds": {
         "calm": 0.7,
@@ -92,6 +97,7 @@
     },
     {
       "id": "candidate",
+      "sex": "m",
       "name": "Council Candidate",
       "odds": {
         "refuse": 0.5,
@@ -110,6 +116,7 @@
     },
     {
       "id": "tourist",
+      "sex": "f",
       "name": "Tourist",
       "odds": {
         "freeze": 0.4,
@@ -128,6 +135,7 @@
     },
     {
       "id": "hoaPresident",
+      "sex": "m",
       "name": "HOA President",
       "odds": {
         "refuse": 0.6,
@@ -146,6 +154,7 @@
     },
     {
       "id": "cryptoBro",
+      "sex": "m",
       "name": "Crypto Bro",
       "odds": {
         "film": 0.7,
@@ -164,6 +173,7 @@
     },
     {
       "id": "conspiracyUncle",
+      "sex": "m",
       "name": "Conspiracy Uncle",
       "odds": {
         "calm": 0.5,
@@ -182,6 +192,7 @@
     },
     {
       "id": "influencer",
+      "sex": "m",
       "name": "Influencer",
       "odds": {
         "film": 0.9,
@@ -200,6 +211,7 @@
     },
     {
       "id": "manager",
+      "sex": "m",
       "name": "Wants The Manager",
       "odds": {
         "refuse": 0.7,
@@ -218,6 +230,7 @@
     },
     {
       "id": "stoner",
+      "sex": "m",
       "name": "Very Calm Guy",
       "odds": {
         "calm": 0.9,
@@ -236,6 +249,7 @@
     },
     {
       "id": "gymGuy",
+      "sex": "m",
       "name": "Gym Guy",
       "odds": {
         "calm": 0.5,
@@ -254,6 +268,7 @@
     },
     {
       "id": "nosyNeighbor",
+      "sex": "f",
       "name": "Nosy Neighbor",
       "odds": {
         "film": 0.4,
@@ -272,6 +287,7 @@
     },
     {
       "id": "unionRep",
+      "sex": "f",
       "name": "Police Union Rep",
       "odds": {
         "calm": 0.6,

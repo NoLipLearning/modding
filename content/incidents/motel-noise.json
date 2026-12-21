@@ -123,6 +123,7 @@
   "civilians": {
     "kara": null,
     "neighbor": {
+      "sex": "f",
       "name": "Guest next door",
       "start": "neighborStart",
       "say": [
@@ -134,6 +135,7 @@
       ]
     },
     "mom": {
+      "sex": "m",
       "name": "Night manager",
       "say": [
         "We rent rooms, not concert halls. Some of the rooms are concert halls now.",

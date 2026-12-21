@@ -20,7 +20,7 @@
   code { background: var(--side); padding: 1px 6px; border-radius: 4px; overflow-wrap: anywhere } a { color: var(--gold) }
   .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
   .card { background: var(--card); border-radius: 12px; padding: 16px; margin: 0 0 14px } .tag { font-size: 12.5px; font-weight: 600; border-radius: 99px; padding: 1px 9px; background: var(--raise); color: var(--dim); white-space: nowrap }
-  .tag.love { background: #20452f; color: var(--ok) } .tag.redo { background: #4c3a15; color: var(--gold) } .tag.new { background: var(--gold); color: #201800 }
+  .tag.love { background: #20452f; color: var(--ok) } .tag.redo, .tag.wrong { background: #4c3a15; color: var(--gold) } .tag.new { background: var(--gold); color: #201800 }
 
   header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 16px; background: var(--side) }
   header h1 { font-size: 17px; margin: 0 } #nowface { width: 44px; height: 44px; border-radius: 9px; object-fit: cover }
@@ -219,8 +219,8 @@ $('#stop').onclick = () => confirm('Stop after the clip in progress? Finished cl
 $('#logbtn').onclick = () => { const l = $('#log'); l.hidden = !l.hidden; $('#logarrow').textContent = l.hidden ? 'Show' : 'Hide'; $('#logbtn').setAttribute('aria-expanded', !l.hidden); tick().then(() => l.scrollTop = 1e9); };
 
 // ---- people: a list on the left, one person on the right
-const ready = p => p.voice && !p.verdict && p.samples.length > 0, state = p => p.verdict === 'love' ? 'love' : !p.voice && p.note ? 'redo' : ready(p) ? 'new' : '';
-const LABEL = { love: 'loved', redo: 'redo', new: 'review' };
+const ready = p => p.voice && !p.wrong && !p.verdict && p.samples.length > 0, state = p => p.wrong ? 'wrong' : p.verdict === 'love' ? 'love' : !p.voice && p.note ? 'redo' : ready(p) ? 'new' : '';
+const LABEL = { love: 'loved', redo: 'redo', new: 'review', wrong: 'wrong voice' };
 async function loadPeople() { people = (await get('people')).people; drawList(); drawPerson(); buttons(); }
 function shown() {
   const f = $('#q').value.toLowerCase(), g = $('#group').value, v = $('#show').value;
@@ -232,11 +232,11 @@ function drawList() {
   set($('#list'), l.map(p => `<button data-id="${esc(p.id)}" class="${p.id === sel ? 'on' : ''}">${p.img ? `<img loading="lazy" src="/img/${esc(p.id)}.webp" alt="">` : '<i></i>'}<span><b>${esc(p.name)}</b><small class="dim">${p.voice ? `${p.made} of ${p.lines} lines` : 'no voice yet'}</small></span>${state(p) ? `<span class="tag ${state(p)}">${LABEL[state(p)]}</span>` : ''}</button>`).join('') || '<p class="dim" style="padding:14px">Nobody matches.</p>');
 }
 function buttons() {
-  const n = f => people.filter(f).length, busy = !!S.task, none = n(p => !p.voice), todo = n(ready), loved = n(p => p.verdict === 'love'), left = people.filter(p => p.verdict === 'love').reduce((a, p) => a + Math.max(0, p.lines - p.made), 0);
-  $('#s1').textContent = S.task === 'sample everyone' ? 'Running now' : none ? `${none} without a voice` : 'Everyone has a voice';
+  const n = f => people.filter(f).length, busy = !!S.task, none = n(p => !p.voice || p.wrong), todo = n(ready), loved = n(p => p.verdict === 'love' && !p.wrong), left = people.filter(p => p.verdict === 'love' && !p.wrong).reduce((a, p) => a + Math.max(0, p.lines - p.made), 0);
+  $('#s1').textContent = S.task === 'sample everyone' ? 'Running now' : n(p => p.wrong) ? `${n(p => p.wrong)} have the wrong voice` : none ? `${none} without a voice` : 'Everyone has a voice';
   $('#s2').textContent = todo ? `${todo} ready to hear` : loved ? 'All caught up' : 'Nothing to hear yet';
   $('#s3').textContent = loved ? `${loved} loved, ${plural(left, 'line')} to go` : 'For people you love'; $('#s4').textContent = `${n(p => p.installed)} people in the game now`;
-  const next = todo ? 'review' : none && !busy ? 'sample' : left && !busy ? 'makeloved' : loved && !busy ? 'tosend' : '';
+  const next = n(p => p.wrong) && !busy ? 'sample' : todo ? 'review' : none && !busy ? 'sample' : left && !busy ? 'makeloved' : loved && !busy ? 'tosend' : '';
   for (const b of ['sample', 'review', 'makeloved', 'tosend']) $('#' + b).classList.toggle('main', b === next);
   for (const b of ['sample', 'go', 'speedgo', 'sendgo', 'pack']) $('#' + b).disabled = busy; $('#makeloved').disabled = busy || !left; $('#review').disabled = !todo;
   $$('[data-act=make]').forEach(b => b.disabled = busy);
@@ -257,7 +257,7 @@ function drawPerson(force) {
     ${p.voice ? `<div class="judge"><input id="note" placeholder="What's wrong? Too old, more nasal, a smoker's rasp" aria-label="Your note" value="${esc(keep.note != null && keep.note !== was.note ? keep.note : p.note)}"><button data-act="redo">Redo voice</button><button class="main" data-act="love">${p.verdict === 'love' ? 'Loved' : 'Love it'}</button></div>` : ''}
     <details id="design" ${keep.open ? 'open' : ''}><summary>Change the voice yourself</summary>
       <textarea id="desc" aria-label="Voice description">${esc(keep.desc != null && keep.desc !== was.desc ? keep.desc : p.desc)}</textarea>
-      <div class="row" style="margin:8px 0"><select id="vsex" aria-label="Man or woman"><option value="m">Man</option><option value="f" ${(p.vsex || p.sex) === 'f' ? 'selected' : ''}>Woman</option></select><button data-act="aud">Make 3 tries</button></div>
+      <div class="row" style="margin:8px 0"><input type="hidden" id="vsex" value="${p.sex === 'f' ? 'f' : 'm'}"><span class="dim">${p.sex === 'f' ? 'Woman' : 'Man'} in the game</span><button data-act="aud">Make 3 tries</button></div>
       ${aud.map((t, i) => `<div class="row" style="margin:6px 0">${clip(t.file, 'Try ' + (i + 1), 1)}<button data-act="pick" data-file="${esc(t.file)}">Use this voice</button></div>`).join('')}
       <div class="row" style="margin-top:10px"><input id="vfile" placeholder="or a recording: C:\\path\\to\\clip.wav" aria-label="Path to a recording" style="flex:1 1 220px"><button data-act="file">Use recording</button></div></details>
     ${p.voice ? `<button data-act="make" style="margin-top:8px">Make all of ${esc(p.name.split(' (')[0])}'s lines</button>` : ''}`;

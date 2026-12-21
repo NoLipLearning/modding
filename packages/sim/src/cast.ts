@@ -120,7 +120,9 @@ export function castFor(seed: number, who: string): CastType | null {
   if (m) return CAST[(Number(m[1]) + Math.floor(hashRoll(seed, 'horde') * CAST.length)) % CAST.length]!;
   if (who !== 'driver') return null;
   if (hashRoll(seed, 'cast?') >= CAST_CHANCE) return null;
-  return CAST[Math.floor(hashRoll(seed, 'cast') * CAST.length)]!;
+  const t = CAST[Math.floor(hashRoll(seed, 'cast') * CAST.length)]!;
+  // Every rolled suspect is a man with a man's own voice, so the grandmother only turns up in the horde.
+  return t.sex === 'f' ? null : t;
 }
 
 /** A rolled look dressed as a cast type: clothes change, skin and hair stay as rolled. */

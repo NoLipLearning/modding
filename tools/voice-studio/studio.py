@@ -133,6 +133,7 @@ class Studio:
         self.game_cache: tuple[float, dict] | None = None
         self.plan_cache: tuple = ()
         self.hashes: dict[tuple, str] = {}
+        self.pitches: dict[str, tuple] = {}  # per person: (voice clip's time and size, pitch)
         (out / 'lab').mkdir(parents=True, exist_ok=True)
         (out / 'cast').mkdir(exist_ok=True)
         self.live.set(state='ready', task='', mode='', settings=self.settings)
@@ -529,10 +530,12 @@ class Studio:
         res = []
         for pid, r in self.cast_rows().items():
             a = acts.get(pid, {})
+            wrong = bool(a.get('voice')) and r['sex'] in ('m', 'f') and (a.get('sex') != r['sex'] or (
+                not a.get('verdict') and off_sex(self.pitches.get(pid, (0, 0))[1], r['sex'])))
             res.append(dict({k: v for k, v in r.items() if k[0] != '_'},
                         made=sum(f'cast/{pid}/{k}' in have for k in r['_keys']),
                         reactions=[x for x in REACTIONS if f'cast/{pid}/reaction/{x}' in have],
-                        voice=a.get('voice'), desc=a.get('desc') or r['desc'], vsex=a.get('sex'),
+                        voice=a.get('voice'), desc=a.get('desc') or r['desc'], vsex=a.get('sex'), wrong=wrong,
                         installed=slots.get(r['_slot']) == pid, verdict=a.get('verdict'), note=a.get('note') or '',
                         samples=[dict(t=t, f=f'cast/{pid}/{k}.m4a') for t, k in r['_top'] if f'cast/{pid}/{k}' in have][:4]))
         return res
@@ -663,6 +666,32 @@ class Studio:
         self.live.log(f'Making {len(items)} clips for {len({i.name.split("/")[1] for i in items})} people, most-heard first.')
         self.make_all(items, 'making people\'s own voices')
 
+    def hear_voices(self) -> None:
+        """Measure each voice clip's pitch (once per clip), to catch a man's body with a woman's voice."""
+        if self.fake:  # a beep has no sex
+            return
+        import soundfile as sf
+        for pid, a in self.actors().items():
+            f = self.out / (a.get('voice') or f'cast/{pid}/voice.wav')
+            with contextlib.suppress(Exception):
+                stt = f.stat()
+                key = (stt.st_mtime_ns, stt.st_size)
+                if self.pitches.get(pid, (0, 0))[0] != key:
+                    self.pitches[pid] = (key, pitch(sf.read(str(f), dtype='float32')[0]))
+
+    def fix_sexes(self) -> None:
+        """Drop every voice that is a man's on a woman's body or the other way round, so it is designed again.
+        The old voice stays in the person's auditions folder."""
+        self.hear_voices()
+        for p in self.people():
+            if not p['wrong']:
+                continue
+            want = {'m': 'man', 'f': 'woman'}[p['sex']]
+            self.live.log(f'{p["name"]} ({p["id"]}) is a {want} in the game but does not sound like one: making a new voice.')
+            self.verdict(p['id'], 'redo', p['note'], why=f'the person is a {want}, the voice was not')
+            desc = self.describe(self.char(p['id']))
+            self.edit_actors(lambda d: d[p['id']].update(desc=redo_prompt(desc, p['note']) if p['note'] else desc))
+
     def auto_cast(self, ids: list[str] | None) -> None:
         """Give everyone without a voice one: design a voice from their bio and keep the first good take."""
         todo = [p for p in self.people() if not p['voice'] and (not ids or p['id'] in ids)]
@@ -675,28 +704,35 @@ class Studio:
             acts = self.actors()  # fresh each time: a Redo note may have arrived while the last one was made
             line = audition_line(self.char(p['id']))
             self.live.set(state='auto-cast', current=dict(name=p['id'], text=line, attempt=0), total=len(todo), done=k)
+            best = None
             for tries in range(3):
                 seed = zlib.crc32((p['id'] + str(tries) + 'r' * acts.get(p['id'], {}).get('redo', 0)).encode())
                 a = model.make(line, None, seed, style=acts.get(p['id'], {}).get('desc') or p['desc'])
-                if not checker.check(a, line):
+                bad = len(checker.check(a, line)) + (0 if self.fake else 2 * off_sex(pitch(a), p['sex']))  # a wrong-sex voice is the worst fault
+                if best is None or bad < best[0]:
+                    best = (bad, seed, a)
+                if not bad:
                     break
+            _, seed, a = best
             d = self.out / 'cast' / p['id'] / 'auditions'
             d.mkdir(parents=True, exist_ok=True)
             E.write_wav(d / f'{seed}.wav', a)
             desc = acts.get(p['id'], {}).get('desc') or p['desc']
-            vs = p['sex'] if p['sex'] in ('m', 'f') else ('f' if ' woman ' in desc else 'm')
+            vs = p['sex'] if p['sex'] in ('m', 'f') else ('f' if ' woman ' in desc else 'm')  # the game's body decides
             self.pick_voice(p['id'], f'cast/{p["id"]}/auditions/{seed}.wav', desc, vs)
             self.live.log(f'{k + 1}/{len(todo)} {p["name"]} ({p["id"]}): voice designed.')
         self.live.set(state='auto-cast done', current=None, done=len(todo))
 
     def sample_everyone(self, n: int) -> None:
         """Casting session: a voice for everyone without one, then N of their most-heard lines and a scream."""
+        self.fix_sexes()
         self.auto_cast(None)
+        self.hear_voices()
         ids = [p['id'] for p in self.people() if p['voice'] and not p.get('verdict')]
         self.live.log(f'Sample: {n} lines and a scream for {len(ids)} people. Review them in the People tab.')
         self.run_cast(ids, True, None, sample=n)
 
-    def verdict(self, pid: str, v: str, note: str = '') -> None:
+    def verdict(self, pid: str, v: str, note: str = '', why: str = '') -> None:
         """Eric's Love / Redo, with his words. Every pick is kept in the person's history and written to
         review.json, which Send puts in the repo so Claude can read what he meant and write a better voice prompt."""
         note = (note or '').strip()
@@ -704,7 +740,7 @@ class Studio:
         def upd(acts):
             a = acts.setdefault(pid, {})
             a.setdefault('history', []).append(dict(when=time.strftime('%Y-%m-%d %H:%M'), verdict=v or 'clear',
-                                                    note=note, desc=a.get('desc'), seed=a.get('seed')))
+                                                    note=why or note, desc=a.get('desc'), seed=a.get('seed')))
             a['note'] = note
             if v == 'redo':  # a new voice next time: forget this one and its takes
                 if note:  # his words go straight into the voice description for the next try
@@ -760,8 +796,12 @@ class Studio:
         public = REPO / 'packages/client/public/voice/cast'
         people = files = 0
         skipped = []
+        wrong = {p['id'] for p in self.people() if p['wrong']}
         for c in self.cast_data().get('characters', []):
             pid, slot = c['id'], game_slot(c)
+            if pid in wrong:  # a man's voice never goes on a woman's body, or the other way round
+                skipped.append(pid)
+                continue
             if not acts.get(pid, {}).get('voice') or pid in NOT_CAST or not slot:
                 continue
             root = self.out / 'cast' / pid
@@ -1081,6 +1121,32 @@ def prune_kokoro() -> int:
     return gone
 
 
+def pitch(a) -> float:
+    """The middle pitch of someone talking, in Hz (0: could not tell). Men sit near 85-155, women near 165-255."""
+    import numpy as np
+    n = len(a) // 6 * 6
+    x = np.asarray(a[:n], dtype=np.float32).reshape(-1, 6).mean(1)  # 48 kHz -> 8 kHz
+    size, got = 400, []
+    loud = 0.1 * float(np.max(np.abs(x))) if len(x) else 0
+    for i in range(0, len(x) - size, 200):
+        f = x[i:i + size] - x[i:i + size].mean()
+        if float(np.sqrt(np.mean(f ** 2))) < max(loud, 1e-4):
+            continue
+        r = np.fft.irfft(np.abs(np.fft.rfft(f, 1024)) ** 2)[:size] / np.arange(size, 0, -1)
+        lags = r[20:115] / (r[0] or 1)  # 400 Hz down to 70 Hz
+        top = float(lags.max())
+        if top > 0.6:  # the first strong peak, so a voice is not read an octave low
+            peaks = [j for j in range(1, len(lags) - 1) if lags[j] >= max(0.88 * top, lags[j - 1], lags[j + 1])]
+            k = peaks[0] if peaks else int(lags.argmax())
+            got.append(8000 / (20 + k))
+    return float(np.median(got)) if len(got) >= 8 else 0.0
+
+
+def off_sex(hz: float, sex: str) -> bool:
+    """Clearly the other sex by ear. The wide gap in the middle is left to Eric: raspy women and squeaky men exist."""
+    return bool(hz) and (hz > 195 if sex == 'm' else hz < 145 if sex == 'f' else False)
+
+
 def audition_line(c: dict) -> str:
     """About 6 to 9 seconds of the person talking: a cloned voice needs 5 s or more to hold steady."""
     said = [c.get('quote') or ''] + [l['t'] for l in sorted(c.get('lines', []), key=lambda l: -int(l.get('n') or 0))
@@ -1226,7 +1292,7 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
                 err = st.start('making game lines', lambda: st.run_make(lim))
             elif name == 'cast-make':
                 lim = int(b.get('limit') or 0) or None
-                ids = b.get('ids') or ([p['id'] for p in st.people() if p['verdict'] == 'love'] if b.get('loved') else None)
+                ids = b.get('ids') or ([p['id'] for p in st.people() if p['verdict'] == 'love' and not p['wrong']] if b.get('loved') else None)
                 err = st.start('making people\'s own voices', lambda: st.run_cast(ids, bool(b.get('reactions', True)), lim))
             elif name == 'sample':
                 err = st.start('sample everyone', lambda: st.sample_everyone(int(b.get('n', 3))))
@@ -1328,6 +1394,7 @@ def main(argv=None) -> int:
         return 1
     lock.write_text(str(os.getpid()))
     st = Studio(a.out, a.fake)
+    threading.Thread(target=st.hear_voices, daemon=True).start()
     st.live.log(f'Paid Leave Voice Studio{" (stand-in beep)" if a.fake else ""}. Clips and log: {a.out}')
     try:
         serve(st, host, token)

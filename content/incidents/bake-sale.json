@@ -128,6 +128,7 @@
   },
   "civilians": {
     "clerk": {
+      "sex": "f",
       "name": "Bake sale organiser",
       "say": [
         "Every one of them is the same size. Every one. That's not baking, that's manufacturing.",
@@ -137,6 +138,7 @@
       ]
     },
     "pizza": {
+      "sex": "m",
       "name": "Churchgoer with a plate",
       "say": [
         "I bought six. They're delicious. Is that a crime?",

@@ -37,6 +37,11 @@ progress, pause/stop and every option are inside one window.
   every line VoxCPM now voices). "Copy my notes for Claude" puts the review on the clipboard. Renting is folded
   away here: it packs a zip for a RunPod/Vast card, `rent-setup.sh` runs it there, and "Bring back" merges the results.
 
+**Man or woman:** the game decides, and the voice follows. Every bystander, walk-on and suspect has a fixed `sex` in
+`content/incidents/*.json`, and the cast sheet copies it. *Sample everyone* first drops any voice made for the other sex
+(and any unreviewed one whose measured pitch is clearly wrong) and designs a new one. Until then the person is tagged
+"wrong voice" and Send leaves them out. The old take stays in their `auditions` folder.
+
 The live log is the bar along the bottom; click it to open.
 
 ## How the game uses cast voices

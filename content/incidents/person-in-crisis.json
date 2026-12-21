@@ -221,6 +221,7 @@
   "civilians": [
     {
       "id": "jogger",
+      "sex": "f",
       "name": "Jogger",
       "start": "callerStart",
       "exit": "callerExit",

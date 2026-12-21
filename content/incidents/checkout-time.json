@@ -126,6 +126,7 @@
   },
   "civilians": {
     "sister": {
+      "sex": "f",
       "name": "Night manager",
       "say": [
         "Room 2. Checked in Monday. Checked out never.",

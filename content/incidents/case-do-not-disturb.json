@@ -156,6 +156,7 @@
   },
   "civilians": {
     "sister": {
+      "sex": "f",
       "say": [
         "Forty-one nights. He paid for one. With a coupon.",
         "He's put up a sign on the bathroom door. It says TENANT RIGHTS.",

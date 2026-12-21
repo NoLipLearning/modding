@@ -78,6 +78,9 @@
       "temper": "calm",
       "escapeRadio": "Unit 12, copy, Delphine Moss left the lawn with the cash box. She is believed to be heading for the next bake sale.",
       "look": {
+        "sex": "f",
+        "hair": 13421772,
+        "glasses": true,
         "outfit": "apron"
       }
     }
@@ -159,6 +162,7 @@
   },
   "civilians": {
     "clerk": {
+      "sex": "f",
       "name": "Rival baker",
       "say": [
         "Raisins! In my brownies! Everyone knows I don't do raisins!",
@@ -168,6 +172,7 @@
       ]
     },
     "pizza": {
+      "sex": "m",
       "name": "Choir member",
       "say": [
         "Nobody crosses Delphine. Not since the scone incident.",

@@ -131,6 +131,7 @@
   },
   "civilians": {
     "otherMan": {
+      "sex": "m",
       "name": "The other neighbour",
       "say": [
         "I put it on at four. He put it on at four too. That's the problem.",
@@ -140,6 +141,7 @@
       ]
     },
     "bartender": {
+      "sex": "f",
       "name": "Court manager",
       "say": [
         "Shared grill. Shared means shared. I put up a sign.",
@@ -149,6 +151,7 @@
       ]
     },
     "patron": {
+      "sex": "m",
       "name": "Neighbour in a folding chair",
       "say": [
         "I'm just here for the show. And possibly a slice.",
@@ -157,6 +160,7 @@
       ]
     },
     "patron2": {
+      "sex": "m",
       "name": "Neighbour with a dog",
       "say": [
         "The dog's been watching the brisket all day. The dog has a claim too.",

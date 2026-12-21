@@ -188,6 +188,7 @@
   "civilians": [
     {
       "id": "clerk",
+      "sex": "f",
       "name": "Clerk",
       "start": "clerkStart",
       "exit": "storeExit",
@@ -209,6 +210,7 @@
     },
     {
       "id": "pizza",
+      "sex": "f",
       "name": "Pizza Driver",
       "start": "storeExit",
       "exit": "storeExit",

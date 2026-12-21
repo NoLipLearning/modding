@@ -151,6 +151,7 @@
   },
   "civilians": {
     "neighbor": {
+      "sex": "f",
       "say": [
         "He's got four hundred of these. I've read most of them. Some are good.",
         "He timed my coffee break once. Eleven minutes. He was right.",

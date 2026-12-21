@@ -136,6 +136,7 @@
   },
   "civilians": {
     "jogger": {
+      "sex": "m",
       "name": "Harbor master",
       "say": [
         "Three days he's been out there. I've been bringing him tea.",

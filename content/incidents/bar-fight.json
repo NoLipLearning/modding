@@ -236,6 +236,7 @@
     },
     {
       "id": "bartender",
+      "sex": "m",
       "name": "Bartender",
       "start": "bartenderStart",
       "exit": "barExit",
@@ -261,6 +262,7 @@
     },
     {
       "id": "patron",
+      "sex": "f",
       "name": "Patron",
       "start": "patronStart",
       "exit": "barExit",
@@ -286,6 +288,7 @@
     },
     {
       "id": "patron2",
+      "sex": "f",
       "name": "Patron",
       "start": "patron2Start",
       "exit": "barExit",

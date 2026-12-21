@@ -157,6 +157,7 @@
   },
   "civilians": {
     "kara": {
+      "sex": "f",
       "name": "Off-Duty Officer",
       "say": [
         "I'm on leave. This is my leave.",
@@ -166,6 +167,7 @@
       ]
     },
     "neighbor": {
+      "sex": "f",
       "say": [
         "Eleven calls. Eleven. They sent you. You're the only one not here.",
         "They're playing the same song. It's the union anthem. There's a union anthem.",
@@ -173,6 +175,7 @@
       ]
     },
     "mom": {
+      "sex": "m",
       "name": "Union President",
       "say": [
         "Is this an official visit? Because that needs forty-eight hours' notice.",

@@ -149,6 +149,7 @@
   },
   "civilians": {
     "jogger": {
+      "sex": "f",
       "say": [
         "He's been blessing the ducks for twenty minutes.",
         "I've run past him six times. I can't stop looking.",

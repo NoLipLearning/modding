@@ -154,6 +154,7 @@
   },
   "civilians": {
     "clerk": {
+      "sex": "m",
       "name": "Desk sergeant",
       "exit": "deskBack",
       "say": [
@@ -164,6 +165,7 @@
       ]
     },
     "shopper": {
+      "sex": "m",
       "name": "Man reporting a bike",
       "say": [
         "I've been waiting to report my bike. He's been posting a leaf blower.",

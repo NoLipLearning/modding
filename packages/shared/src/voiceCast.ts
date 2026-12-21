@@ -33,7 +33,10 @@ export function actorFor(slot?: string, cast = voiceCast): string | undefined {
   if (!slot) return;
   if (Object.hasOwn(cast.slots, slot)) return cast.slots[slot];
   const body = bodySlot(slot);
-  return Object.hasOwn(cast.slots, body) ? cast.slots[body] : undefined;
+  if (Object.hasOwn(cast.slots, body)) return cast.slots[body];
+  // The shared walk-ons (walk-ons.json) can turn up on any call, so each has one voice under "walkon/<id>".
+  const walkOn = 'walkon/' + body.split('/')[1];
+  return Object.hasOwn(cast.slots, walkOn) ? cast.slots[walkOn] : undefined;
 }
 /** The take key a bound actor would use for this line, whether or not it is recorded yet. */
 export function actorKey(

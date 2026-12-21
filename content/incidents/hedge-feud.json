@@ -145,6 +145,7 @@
   },
   "civilians": {
     "sister": {
+      "sex": "f",
       "name": "Linda",
       "odds": {
         "refuse": 0.5,

@@ -89,6 +89,7 @@
         "unarmed": true,
         "fleeTo": "backYard",
         "look": {
+          "sex": "f",
           "skin": 13147042,
           "top": 2697513,
           "bottom": 2236962,
@@ -242,6 +243,7 @@
   "civilians": [
     {
       "id": "clerk",
+      "sex": "m",
       "name": "Clerk",
       "start": "clerkStart",
       "exit": "storeExit",
@@ -263,6 +265,7 @@
     },
     {
       "id": "shopper",
+      "sex": "m",
       "name": "Shopper",
       "start": "shopperStart",
       "exit": "storeExit",
@@ -290,6 +293,7 @@
     },
     {
       "id": "streamer",
+      "sex": "f",
       "name": "Streamer",
       "start": "storeExit",
       "exit": "storeExit",

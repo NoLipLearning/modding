@@ -147,6 +147,7 @@
   },
   "civilians": {
     "clerk": {
+      "sex": "f",
       "say": [
         "He's been doing math at me for forty minutes.",
         "It's four dollars. I'll pay it myself. Please.",
@@ -156,6 +157,7 @@
       ]
     },
     "pizza": {
+      "sex": "m",
       "name": "Guy at Pump Four",
       "odds": {
         "film": 0.6,

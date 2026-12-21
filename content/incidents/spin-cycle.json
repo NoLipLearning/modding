@@ -124,6 +124,7 @@
   },
   "civilians": {
     "clerk": {
+      "sex": "f",
       "name": "June",
       "say": [
         "I was at the change machine when they started yelling.",
@@ -132,6 +133,7 @@
       ]
     },
     "pizza": {
+      "sex": "f",
       "name": "Inez",
       "chance": null,
       "start": "buyerStart",

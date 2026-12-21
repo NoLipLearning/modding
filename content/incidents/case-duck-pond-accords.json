@@ -90,6 +90,7 @@
   ],
   "civilians": {
     "jogger": {
+      "sex": "m",
       "name": "Mayor's Aide",
       "odds": {
         "refuse": 0.5,

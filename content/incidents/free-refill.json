@@ -152,6 +152,7 @@
   },
   "civilians": {
     "otherMan": {
+      "sex": "m",
       "name": "Man in the booth",
       "say": [
         "He's been staring at my cruller for an hour.",
@@ -160,6 +161,7 @@
       ]
     },
     "bartender": {
+      "sex": "f",
       "name": "Clerk",
       "say": [
         "Six hours. One small coffee. Forty refills.",
