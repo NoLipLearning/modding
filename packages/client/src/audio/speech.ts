@@ -1,4 +1,4 @@
-import { actorFor, actorKey, voiceCast, lineKey, type Vec3, type VoiceId } from '@ci/shared';
+import { actorFor, actorTake, voiceCast, lineKey, type Vec3, type VoiceId } from '@ci/shared';
 import { record } from './ledger';
 import { getVolumes, sfx } from './sfx';
 import { occlusionAt } from './acoustics';
@@ -87,7 +87,7 @@ export function say(
 ): Promise<Spoken | null> {
   const channel: Channel = voice === 'dispatch' ? 'radio' : 'voice';
   const clip = hasClip(text, voice, slot);
-  const take = actorKey(slot, voice, lineKey(text));
+  const take = actorTake(slot, voice, lineKey(text));
   const loading = clip ? null : clipSoon(text, voice, slot);
   let stopNow: (() => void) | undefined;
   return queue.enqueue({
@@ -225,7 +225,7 @@ export function sayOnCue(
     // browser's own voice says one thing at a time and would push the lines after it back.
     const m =
       actorFor(slot) || captionOnly ? null : playMumble(voice, seconds, vol, from, text, !!occ?.cutoff);
-    const take = actorKey(slot, voice, lineKey(text));
+    const take = actorTake(slot, voice, lineKey(text));
     if ((take && !voiceCast.seconds[take]) || (!take && captionOnly && !clipSoon(text, voice, slot)))
       record({
         kind: 'mumble',

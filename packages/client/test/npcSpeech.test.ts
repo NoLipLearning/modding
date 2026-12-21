@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { lineKey, voiceCast, actorFor, actorKey, speakerSlot, suspectSlot, type VoiceCast } from '@ci/shared';
+import { lineKey, voiceCast, actorFor, actorKey, actorTake, speakerSlot, suspectSlot, type VoiceCast } from '@ci/shared';
+import { castTone, setSlotSex, clearSlotSexes, UP, DOWN } from '../src/audio/voiceTone';
 import { lineSeconds } from '@ci/sim';
 import { MouthTrack, mouthStep } from '../src/audio/mouthTrack';
 import { createHumanView } from '../src/render/humanView';
@@ -22,6 +23,26 @@ describe('NPC identity and speech', () => {
     expect(actorKey('bake/driver', 'driver', 'hello', cast)).toBe('delphine/driver/hello');
     expect(actorKey('bake/driver', 'reaction', 'yelp', cast)).toBe('delphine/reaction/yelp');
     expect(actorKey('bake/driver', 'officer', 'hello', cast)).toBeUndefined();
+  });
+  it('plays an actor only where they have a take, so a missing line falls back to the shared voice', () => {
+    expect(actorTake('bake/driver', 'driver', 'hello', cast)).toBe('delphine/driver/hello');
+    expect(actorTake('bake/driver', 'driver', 'not-made-yet', cast)).toBeUndefined();
+    expect(actorTake('bake/driver', 'reaction', 'scream', cast)).toBeUndefined();
+    expect(actorTake('other/driver', 'driver', 'hello', cast)).toBeUndefined();
+  });
+  it('pitches a cast take only when the body is the other sex', () => {
+    const c: VoiceCast = { ...cast, sexes: { delphine: 'f' } };
+    try {
+      setSlotSex('bake/driver', 'f');
+      expect(castTone('bake/driver', c)).toBe(1);
+      setSlotSex('bake/driver', 'm');
+      expect(castTone('bake/driver', c)).toBe(DOWN);
+      setSlotSex('bake/extra0', 'f');
+      expect(castTone('bake/extra0', c)).toBe(UP); // lookout has no sex listed: a man's voice
+      expect(castTone('nobody/driver', c)).toBe(1);
+    } finally {
+      clearSlotSexes();
+    }
   });
   it('uses measured timing only for the bound actor', () => {
     const text = 'New timing test';

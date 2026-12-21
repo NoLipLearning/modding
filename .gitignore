@@ -20,3 +20,6 @@ sound-session-out/
 
 # Python byte code
 __pycache__/
+
+# Voice Studio launcher, built on the PC by Build-Voice-Studio.cmd
+tools/voice-studio/*.exe

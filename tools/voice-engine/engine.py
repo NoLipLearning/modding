@@ -302,12 +302,21 @@ class Checker:
 # The model
 # ---------------------------------------------------------------------------------------------
 class Voice:
-    """VoxCPM2, loaded once, with each voice reference encoded once (plan 17 step 2)."""
+    """VoxCPM2, loaded once, with each voice reference encoded once (plan 17 step 2).
 
-    def __init__(self, live: Live, fake: bool, fast: bool = True):
+    precision: 'bf16' is how the model ships (and how the first 7,567 lines were made). 'fp16' is Turbo: the
+    RTX 20 cards (Turing) have no bfloat16 hardware, so bf16 runs on a slow path there, while fp16 uses the
+    card's tensor cores. Same model and settings; the speed test proves the speed and lets Eric listen blind.
+    graphs: experimental. Records the model's per-step work once and replays it (torch.compile), which cuts
+    the thousands of tiny launches per line. Falls back to normal on any error.
+    """
+
+    def __init__(self, live: Live, fake: bool, fast: bool = True, precision: str = 'bf16', graphs: bool = False):
         self.live, self.fake, self.fast, self.cache = live, fake, fast, {}
+        self.precision, self.graphs, self._raw = 'bf16', False, None
         if fake:
             live.set(gpu='stand-in beep (--fake)')
+            self.precision, self.graphs = precision, graphs
             return
         os.environ.setdefault('HF_HOME', str(VOX / 'hf'))
         os.environ.setdefault('HF_HUB_CACHE', str(VOX / 'hf' / 'hub'))
@@ -334,6 +343,62 @@ class Voice:
         dt = time.perf_counter() - t
         live.time('model load', dt)
         live.log(f'Model loaded in {dt:.0f}s.')
+        self.set_mode(precision, graphs)
+
+    def set_mode(self, precision: str, graphs: bool) -> bool:
+        """Switch speed mode in place. Going back from fp16 to bf16 needs a reload: returns False then."""
+        if self.fake:
+            self.precision, self.graphs = precision, graphs
+            return True
+        if precision == 'bf16' and self.precision == 'fp16':
+            return False
+        if precision == 'fp16' and self.precision != 'fp16':
+            self._half()
+        if graphs != self.graphs:
+            self._graphs(graphs)
+        return True
+
+    def _half(self) -> None:
+        torch, tts = self.torch, self.tts
+        self._graphs(False)
+        dt = torch.float16
+        for name, mod in tts.named_children():
+            if name != 'audio_vae':  # the audio decoder stays float32, as the model ships
+                mod.to(dt)
+        tts.config.dtype = 'float16'
+        for lm in (tts.base_lm, tts.residual_lm):
+            lm.setup_cache(1, tts.config.max_length, tts.device, dt)
+        self.cache.clear()  # voice clips are re-encoded in the new precision
+        torch.cuda.empty_cache()
+        self.precision = 'fp16'
+        self.live.log('Turbo on: the model runs in fp16 on the tensor cores.')
+
+    def _graphs(self, on: bool) -> None:
+        tts = self.tts
+        if self._raw:  # undo first
+            tts.base_lm.forward_step, tts.residual_lm.forward_step, tts.feat_decoder.estimator = self._raw
+            self._raw = None
+        self.graphs = False
+        if not on:
+            return
+        torch = self.torch
+        try:
+            import triton  # noqa: F401
+            kw = dict(mode='reduce-overhead')
+            how = 'compiled kernels + graphs'
+        except Exception:
+            kw = dict(backend='cudagraphs')  # needs no Triton
+            how = 'graphs'
+        self._raw = (tts.base_lm.forward_step, tts.residual_lm.forward_step, tts.feat_decoder.estimator)
+        tts.base_lm.forward_step = torch.compile(self._raw[0], fullgraph=True, **kw)
+        tts.residual_lm.forward_step = torch.compile(self._raw[1], fullgraph=True, **kw)
+        tts.feat_decoder.estimator = torch.compile(self._raw[2], fullgraph=True, **kw)
+        self.graphs = True
+        self.live.log(f'Graph mode on ({how}, experimental). The first lines are slow while it records.')
+
+    @property
+    def mode(self) -> str:
+        return ('Turbo' if self.precision == 'fp16' else 'Standard') + (' + graphs' if self.graphs else '')
 
     def gpu_note(self) -> str:
         if self.fake:
@@ -341,45 +406,73 @@ class Voice:
         free, total = self.torch.cuda.mem_get_info()
         return f'{(total - free) / 2**30:.1f} of {total / 2**30:.1f} GB in use'
 
-    def prompt(self, voice: str):
-        if voice not in self.cache:
+    def prompt(self, ref):
+        """Encoded voice clip, once per clip. ref is a voice name (the game's 5 voices) or a WAV path."""
+        path = str(reference(ref) if isinstance(ref, str) and ref in VOICES + ['dispatch'] else ref)
+        if path not in self.cache:
             t = time.perf_counter()
-            self.cache[voice] = self.tts.build_prompt_cache(reference_wav_path=str(reference(voice)))
+            self.cache[path] = self.tts.build_prompt_cache(reference_wav_path=path)
             self.live.time('voice clip encode', time.perf_counter() - t)
-            self.live.log(f'Voice clip for {voice} encoded once, reused for every {voice} line.')
-        return self.cache[voice]
+            self.live.log(f'Voice clip {Path(path).stem} encoded once, reused for every line in that voice.')
+        return self.cache[path]
 
     def say(self, job: Job, fast: bool | None = None):
+        return self.make(job.text, job.voice, seed_for(job.key, job.text, job.attempt), fast=fast)
+
+    def make(self, text: str, ref, seed: int, style: str = '', steps: int = STEPS, cfg: float = CFG,
+             fast: bool | None = None):
+        """One clip. ref: voice name, WAV path, or None to design a voice from the style words alone."""
         import numpy as np
-        seed = seed_for(job.key, job.text, job.attempt)
+        text = re.sub(r'\s+', ' ', text.replace('\n', ' ')).strip()
+        if style:
+            text = f'({style.strip().strip("()")}){text}'
         if self.fake:
             rng = np.random.default_rng(seed)
-            n = int(SR * (0.4 + 0.32 * len(words(job.text))))
+            n = int(SR * (0.4 + 0.32 * len(words(text))))
             t = np.arange(n) / SR
             a = 0.3 * np.sin(2 * np.pi * (180 + rng.integers(0, 80)) * t) * np.hanning(n)
-            time.sleep(0.05)
-            if os.getenv('PD_FAKE_BAD') and job.attempt < int(os.getenv('PD_FAKE_BAD')) and seed_for(job.key, '', 0) % 4 == 0:
+            time.sleep(0.05 if self.precision == 'bf16' else 0.03)
+            bad = os.getenv('PD_FAKE_BAD')
+            if bad and seed % 4 == 0 and seed % 100 < 50 * int(bad):
                 a[:] = 0  # test hook: some silent takes, to exercise retakes and the listen list
             return a.astype(np.float32)
         torch = self.torch
         torch.manual_seed(seed)
         random.seed(seed)
         np.random.seed(seed)
-        fast = self.fast if fast is None else fast
-        with torch.inference_mode(), open(os.devnull, 'w') as dev, contextlib.redirect_stderr(dev):
+        fast = (self.fast if fast is None else fast) or ref is None or style
+        try:
+            return self._gen(text, ref, steps, cfg, fast)
+        except Exception as e:
+            if not self.graphs:
+                raise
+            self.live.log(f'Graph mode failed ({type(e).__name__}: {str(e)[:120]}); back to normal mode.', 'warn')
+            self._graphs(False)
+            torch.cuda.empty_cache()
+            torch.manual_seed(seed)
+            return self._gen(text, ref, steps, cfg, fast)
+
+    def _gen(self, text, ref, steps, cfg, fast):
+        import numpy as np
+        with self.torch.inference_mode(), open(os.devnull, 'w') as dev, contextlib.redirect_stderr(dev):
             if fast:
-                text = re.sub(r'\s+', ' ', job.text.replace('\n', ' '))
                 gen = self.tts._generate_with_prompt_cache(
-                    target_text=text, prompt_cache=self.prompt(job.voice), min_len=2, max_len=4096,
-                    inference_timesteps=STEPS, cfg_value=CFG, retry_badcase=True, retry_badcase_max_times=3,
-                    retry_badcase_ratio_threshold=6.0, streaming=False)
+                    target_text=text, prompt_cache=None if ref is None else self.prompt(ref), min_len=2,
+                    max_len=4096, inference_timesteps=steps, cfg_value=cfg, retry_badcase=True,
+                    retry_badcase_max_times=3, retry_badcase_ratio_threshold=6.0, streaming=False)
                 try:
                     wav, _, _ = next(gen)
                 finally:
                     gen.close()
-                return wav.squeeze(0).float().cpu().numpy()
-            return np.asarray(self.model.generate(text=job.text, reference_wav_path=str(reference(job.voice)),
-                                                  cfg_value=CFG, inference_timesteps=STEPS)).squeeze()
+                a = wav.squeeze(0).float().cpu().numpy()
+            else:
+                path = str(reference(ref) if ref in VOICES + ['dispatch'] else ref)
+                a = np.asarray(self.model.generate(text=text, reference_wav_path=path, cfg_value=cfg,
+                                                   inference_timesteps=steps)).squeeze()
+        if not np.isfinite(a).all():  # fp16 overflow: hand back silence so the checker retakes it
+            self.live.log('A take came out broken (number overflow); it will be retaken.', 'warn')
+            a = np.zeros(SR // 2, dtype=np.float32)
+        return a
 
 
 # ---------------------------------------------------------------------------------------------
@@ -417,7 +510,7 @@ def to_m4a(wav: Path, m4a: Path) -> None:
     m4a.parent.mkdir(parents=True, exist_ok=True)
     tmp = m4a.with_name(m4a.stem + '.part.m4a')
     subprocess.run([ff, '-loglevel', 'error', '-y', '-i', str(wav), '-ac', '1', '-ar', str(SR), '-c:a', 'aac',
-                    '-b:a', '64k', str(tmp)], check=True, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+                    '-b:a', '64k', str(tmp)], check=True, creationflags=NO_WINDOW)
     tmp.replace(m4a)
 
 
@@ -430,9 +523,10 @@ def plan(args, live: Live) -> tuple[list[Job], dict[str, Path]]:
     todo, skip_game, skip_done, reuse = [], 0, 0, 0
     flagged = read_json(args.out / 'flagged.json', {})
     attempts = read_json(args.out / 'attempts.json', {})
+    done_elsewhere = set(read_json(REPO / 'rent-skip.json', []))  # on a rented machine: made on the PC already
     for l in lines:
         job = Job(l, attempts.get(f"{l['voice']}/{l['key']}", 0))
-        if in_game(l):
+        if in_game(l) or job.name in done_elsewhere:
             skip_game += 1
         elif finished(args.out, job, stamp(job)) or job.name in flagged:
             skip_done += 1
@@ -741,7 +835,7 @@ def send(args, live: Live) -> int:
     added = from_engine + from_batch
     live.log(f'Added {added} clips to the game ({from_engine} from this engine, {from_batch} from earlier batches). '
              f'{held} still need a listen on the live page and were held back.')
-    if not added:
+    if not added and not getattr(args, 'before', None):
         return 0
     npm = shutil.which('npm')
     if not npm:
@@ -749,24 +843,38 @@ def send(args, live: Live) -> int:
                  'run "npm run voices -- --index" in the game folder after installing it.', 'warn')
         return 1
     if args.save:
-        return save_to_github(live, npm)
+        return save_to_github(live, npm, getattr(args, 'before', None))
     for cmd in (['voices', '--', '--index'], ['line-lengths']):
         live.log('Running npm run ' + ' '.join(cmd))
-        if subprocess.run([npm, 'run', '--silent', *cmd], cwd=REPO).returncode:
+        if npm_run(live, npm, *cmd):
             live.log('That step failed. Run "npm ci" once in the game folder, then try again.', 'error')
             return 1
     live.log('Clips are in the game folder. Use option 5 in Voice-Engine.cmd to put them on GitHub as a pull request.')
     return 0
 
 
-VOICE_FILES = ['packages/client/public/voice', 'content/dialogue/lineLengths.json']
+VOICE_FILES = ['packages/client/public/voice', 'content/dialogue/lineLengths.json', 'content/voices/cast.json',
+               'content/voices/cast-review.json']
+
+
+NO_WINDOW = getattr(subprocess, 'CREATE_NO_WINDOW', 0)  # no black boxes popping up from the app window
 
 
 def git(*a: str) -> subprocess.CompletedProcess:
-    return subprocess.run(['git', *a], cwd=REPO, capture_output=True, text=True)
+    return subprocess.run(['git', *a], cwd=REPO, capture_output=True, text=True, creationflags=NO_WINDOW)
 
 
-def save_to_github(live: Live, npm: str) -> int:
+def npm_run(live: 'Live', npm: str, *cmd: str) -> int:
+    """npm run, with its output in the live log instead of a console."""
+    r = subprocess.run([npm, 'run', '--silent', *cmd], cwd=REPO, capture_output=True, text=True,
+                       encoding='utf8', errors='replace', creationflags=NO_WINDOW)
+    for ln in (r.stdout + r.stderr).splitlines()[-15:]:
+        if ln.strip():
+            live.log('  ' + ln.rstrip())
+    return r.returncode
+
+
+def save_to_github(live: Live, npm: str, before=None) -> int:
     """Commit ONLY the voice files on a new voices/<date> branch made from the latest game, push it and open the
     pull request page. Your own branch and edits are left as they were."""
     if not shutil.which('git'):
@@ -782,11 +890,13 @@ def save_to_github(live: Live, npm: str) -> int:
         if git('fetch', '--quiet', 'origin', GAME).returncode or git('switch', '-c', branch, f'origin/{GAME}').returncode:
             live.log('Could not get the latest game from GitHub. Check the internet and try again.', 'error')
             return 1
+        if before:  # e.g. the Voice Studio putting each person's own voice in (content/voices/cast.json)
+            before()
         for cmd in (['voices', '--', '--index'], ['line-lengths']):
-            if subprocess.run([npm, 'run', '--silent', *cmd], cwd=REPO).returncode:
+            if npm_run(live, npm, *cmd):
                 live.log('npm run ' + ' '.join(cmd) + ' failed. Run "npm ci" once in the game folder, then retry.', 'error')
                 return 1
-        git('add', '--', *VOICE_FILES)
+        git('add', '--', *[f for f in VOICE_FILES if (REPO / f).exists()])
         if not git('diff', '--cached', '--quiet').returncode:
             live.log('Nothing new to save.')
             return 0
@@ -871,8 +981,8 @@ def pid_alive(pid: str) -> bool:
     except ValueError:
         return False
     if os.name == 'nt':
-        r = subprocess.run(['tasklist', '/FI', f'PID eq {n}'], capture_output=True, text=True)
-        return str(n) in r.stdout
+        r = subprocess.run(['tasklist', '/FI', f'PID eq {n}'], capture_output=True, text=True, creationflags=NO_WINDOW)
+        return str(n) in r.stdout and 'python' in r.stdout.lower()  # a reused PID of another program is not us
     try:
         os.kill(n, 0)
         return True
