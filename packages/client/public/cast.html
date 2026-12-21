@@ -122,7 +122,8 @@ dialog pre{white-space:pre-wrap;font-size:12px;max-height:50vh;overflow:auto;bac
     <summary>Read me first: what you're hearing, and 4 things I noticed</summary>
     <ul>
       <li><b>This is the game as it sounds today.</b> Every line plays the exact clip the game plays, sped up or slowed down for that person the same way the game does it. Screams use your recordings with that person's own pitch and take.</li>
-      <li><b>Every line here was made by Kokoro.</b> The 157 VoxCPM clips in the game belong to older versions of lines that have since been rewritten, so the game never plays them. Your ~7,130 VoxCPM lines are still only on your Windows PC. Each line is tagged with the model that made it: <span class="tag kokoro">Kokoro</span> <span class="tag vox">VoxCPM</span> <span class="tag eric">Your recording</span> <span class="tag none">No recording</span>. A line with no recording plays a murmur in the game.</li>
+      <li><b>Almost every line is Kokoro.</b> VoxCPM is only in the game for the two newest calls (Birch Market and Spin Cycle) and a few traffic-stop drivers: 157 lines. Your ~7,130 other VoxCPM lines are still only on your Windows PC. Every line is tagged with the model that made it: <span class="tag kokoro">Kokoro</span> <span class="tag vox">VoxCPM</span> <span class="tag eric">Your recording</span> <span class="tag none">No recording</span>. A line with no recording plays a murmur in the game. Cards whose voice has some VoxCPM lines have a <b>Hear it in VoxCPM</b> button so you can compare.</li>
+      <li><b>The lines people say most come first.</b> A bot played every call several times and counted who said what; "said 12×" is how often it came up. Lines marked <span class="tag">shared</span> are answers any suspect can give that this person said in those plays.</li>
       <li><b>All <span data-n="chars">154</span> characters share 6 voices.</b> Every suspect uses one suspect voice and every bystander uses one bystander voice. Each card says how many others share its voice.</li>
       <li><b>All 8 traffic-stop drivers make the exact same grunts and screams</b>, because the game picks the take from the call, not the person.</li>
     </ul>
@@ -297,7 +298,9 @@ function lineRow(c, l) {
   const star = el('button', { class: 'mini' + (mark === 'star' ? ' on' : ''), title: 'This take nails the character', onclick: () => markLine(c, l, 'star') }, '⭐');
   const flag = el('button', { class: 'mini' + (mark === 'flag' ? ' on' : ''), title: 'Bad take', onclick: () => markLine(c, l, 'flag') }, '🚩');
   li.append(l.u ? pb : el('button', { class: 'play', disabled: true, title: 'No recording: the game plays a murmur' }, '—'),
-    el('div', { class: 't' }, l.t, ' ', el('span', { class: 'tag m ' + l.m }, MODEL_NAME[l.m])), star, flag);
+    el('div', { class: 't' }, l.t, ' ', el('span', { class: 'tag m ' + l.m }, MODEL_NAME[l.m]),
+      l.n ? el('span', { class: 'tag', title: 'How often the bot heard it' }, 'said ' + l.n + '×') : null,
+      l.shared ? el('span', { class: 'tag', title: 'An answer any suspect can give' }, 'shared') : null), star, flag);
   return li;
 }
 function playLine(c, l, li) {
@@ -313,12 +316,18 @@ function markLine(c, l, what) {
   rebuildLines(c.id);
 }
 function sample(c) {
-  const have = c.lines.filter((l) => l.u);
-  const pick = [];
-  const pool = have.slice();
-  while (pick.length < 4 && pool.length) pick.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  const pick = c.lines.filter((l) => l.u).slice(0, 4);
   const rate = (l) => toneFor(c.id === 'dale' ? 'm' : sexFor(c), l.v);
   playQueue(pick.map((l) => ({ url: 'voice/' + l.u, rate: rate(l), label: c.name + ': ' + l.t })));
+}
+// Every VoxCPM clip the game has, by voice: a taste of what that voice sounds like in VoxCPM.
+const VOX = {};
+function voxSample(c) {
+  const all = VOX[c.voice].slice();
+  const pick = [];
+  while (pick.length < 3 && all.length) pick.push(all.splice(Math.floor(Math.random() * all.length), 1)[0]);
+  const rate = toneFor(sexFor(c), c.voice);
+  playQueue(pick.map((l) => ({ url: 'voice/' + l.u, rate, label: 'VoxCPM ' + c.voiceName + ': ' + l.t })));
 }
 function screamButtons(c) {
   const box = el('div', { class: 'row screams' });
@@ -404,9 +413,14 @@ function card(c) {
     el('div', { style: 'margin-top:4px' }, ...models),
     el('div', { class: 'legend', style: 'margin-top:4px' }, 'Proposed new voice: not made yet. Comes after you review.'));
   const lines = el('ul', { class: 'lines' });
+  const kinds = [...new Set(c.lines.map((l) => l.c).filter(Boolean))];
+  const kindRow = kinds.length ? el('div', { class: 'chips', style: 'margin-bottom:6px' }) : null;
   const linesSec = el('div', { class: 'sec' },
-    el('div', { class: 'lbl' }, `${c.lines.length} line${c.lines.length > 1 ? 's' : ''}`, el('button', { onclick: () => sample(c) }, '▶ Play 4 random')),
-    lines);
+    el('div', { class: 'lbl' }, `${c.lines.length} line${c.lines.length > 1 ? 's' : ''}, most said first`,
+      el('span', { class: 'row' },
+        VOX[c.voice] && !c.models.vox ? el('button', { onclick: () => voxSample(c) }, '▶ Hear it in VoxCPM') : null,
+        el('button', { onclick: () => sample(c) }, '▶ Play 4 top lines'))),
+    kindRow, lines);
   const screams = screamButtons(c);
   const box = el('div', { class: 'card', 'data-card': c.id },
     el('div', { class: 'top' }, img, who),
@@ -415,7 +429,15 @@ function card(c) {
     screams ? el('div', { class: 'sec' }, el('div', { class: 'lbl' }, c.group === 'dept' ? 'Hurt sounds (your recordings)' : 'Screams and grunts (your recordings at their own pitch)'), screams) : null,
     feedback(c));
   box._lines = lines;
-  box._shown = 5;
+  box._shown = c.id === 'officer' ? 12 : 5;
+  if (kindRow) {
+    const paint = () => kindRow.querySelectorAll('button').forEach((b) => b.classList.toggle('on', (b.dataset.k || '') === (box._kind || '')));
+    for (const k of ['', ...kinds]) {
+      const n = k ? c.lines.filter((l) => l.c === k).length : c.lines.length;
+      kindRow.append(el('button', { 'data-k': k, onclick: () => { box._kind = k || undefined; box._shown = 12; fillLines(c, box); paint(); } }, `${k || 'All'} (${n})`));
+    }
+    paint();
+  }
   fillLines(c, box);
   return box;
 }
@@ -426,10 +448,11 @@ function fillLines(c, box) {
   const marks = noteOf(c.id).lines || {};
   // The list is alphabetical, so mix it up (the same way every time) to show a fair spread first.
   const mix = (k) => voicePick(k);
-  const sorted = c.lines.slice().sort((a, b) => (marks[b.k] ? 1 : 0) - (marks[a.k] ? 1 : 0) || mix(a.k) - mix(b.k));
+  const pool = box._kind ? c.lines.filter((l) => l.c === box._kind) : c.lines;
+  const sorted = pool.slice().sort((a, b) => (marks[b.k] ? 1 : 0) - (marks[a.k] ? 1 : 0) || (b.n || 0) - (a.n || 0) || mix(a.k) - mix(b.k));
   for (const l of sorted.slice(0, box._shown)) ul.append(lineRow(c, l));
-  if (c.lines.length > box._shown) {
-    const left = c.lines.length - box._shown;
+  if (pool.length > box._shown) {
+    const left = pool.length - box._shown;
     ul.append(el('li', {}, el('button', { class: 'more', onclick: () => { box._shown += 40; fillLines(c, box); } }, `Show ${Math.min(40, left)} more (${left} left)`)));
   }
 }
@@ -586,6 +609,7 @@ async function start() {
   CAST = cast.characters;
   SFX = sfx.sounds;
   byId = Object.fromEntries(CAST.map((c) => [c.id, c]));
+  for (const c of CAST) for (const l of c.lines) if (l.m === 'vox') (VOX[l.v] ||= []).push(l);
   const s = cast.summary;
   document.getElementById('stats').textContent = `${s.characters} characters · ${s.lines.toLocaleString()} lines · ` +
     Object.entries(s.models).map(([m, k]) => `${MODEL_NAME[m]} ${k.toLocaleString()}`).join(' · ');
