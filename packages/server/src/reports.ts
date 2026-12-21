@@ -14,8 +14,8 @@ export const REPORTS_PER_WINDOW = 6;
 export const REPORT_WINDOW_MS = 10 * 60 * 1000;
 
 export type Report = {
-  /** feedback = a friend's after-shift form (public/friends.html). */
-  kind: 'bug' | 'crash' | 'feedback';
+  /** feedback = a friend's after-shift form (public/friends.html); voices = Eric's notes from the voice cast sheet (public/cast/). */
+  kind: 'bug' | 'crash' | 'feedback' | 'voices';
   /** What the player typed (bug), or the error message (crash). */
   text: string;
   /** The error's stack (crash only). */
@@ -46,7 +46,7 @@ export function parseReport(raw: string): Report | null {
   }
   if (!v || typeof v !== 'object') return null;
   const o = v as Record<string, unknown>;
-  if (o.kind !== 'bug' && o.kind !== 'crash' && o.kind !== 'feedback') return null;
+  if (o.kind !== 'bug' && o.kind !== 'crash' && o.kind !== 'feedback' && o.kind !== 'voices') return null;
   const text = typeof o.text === 'string' ? o.text.trim().slice(0, 4000) : '';
   if (!text) return null;
   const r: Report = { kind: o.kind, text };
@@ -91,6 +91,16 @@ export function issueFor(r: Report): { title: string; body: string; labels: stri
       title: `[feedback] ${oneLine(pick('name'), 24)}, shift ${pick('shift')}: laughed ${pick('laugh')}, tomorrow ${pick('tomorrow')}, fun ${pick('fun')}/10`,
       body: `A friend filled in the after-shift form.\n\n\`\`\`text\n${fence(r.text)}\n\`\`\`\n\n### Answers\n\n${context}\n`,
       labels: ['friend-feedback'],
+    };
+  }
+  if (r.kind === 'voices') {
+    const pick = (k: string) =>
+      typeof ctx[k] === 'string' || typeof ctx[k] === 'number' ? String(ctx[k]) : '?';
+    const notes = typeof ctx.notes === 'string' ? ctx.notes : '{}';
+    return {
+      title: `[voices] ${pick('reviewed')} of ${pick('total')} characters reviewed${ctx.part ? `, part ${pick('part')}` : ''}`,
+      body: `Notes from the voice cast sheet (cast/).\n\n\`\`\`text\n${fence(r.text)}\n\`\`\`\n\n### Raw notes (for Claude)\n\n\`\`\`json\n${fence(notes)}\n\`\`\`\n`,
+      labels: ['voice-notes'],
     };
   }
   return {

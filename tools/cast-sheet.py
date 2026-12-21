@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""
+Builds the voice cast sheet's data (packages/client/public/cast/cast.json): every character who speaks,
+the calls they show up on, a short description, and each of their lines with the clip the game plays now
+and which voice model made it. The page itself is packages/client/public/cast/index.html.
+
+Run from the repo root after lines or clips change:  python3 tools/cast-sheet.py
+
+How a line finds its speaker: its text is looked up in the content files (an incident's suspect lines,
+a named bystander's "say" list, a traffic-stop personality, ...) and then in the code's own strings.
+A line built at run time from pieces (a search answer plus a personality's reaction) is matched to the
+personality whose piece it contains, otherwise it goes to the shared suspect answers.
+"""
+import collections
+import glob
+import json
+import re
+import zlib
+
+ROOT = '.'
+OUT = 'packages/client/public/cast/cast.json'
+
+lines = json.load(open('content/voices/lines.json'))
+clips = json.load(open('packages/client/public/voice/index.json'))['clips']
+
+
+def norm(s):
+    return re.sub(r'[^a-z0-9]+', ' ', s.lower()).strip()
+
+
+def model_of(path):
+    if path.startswith('vox/'):
+        return 'vox'
+    if path.startswith('mine/'):
+        return 'eric'
+    return 'kokoro'
+
+
+# The Kokoro voice each role was made with (tools/make-voices-kokoro.py) and the VoxCPM reference voice.
+KOKORO = {
+    'officer': 'am_michael',
+    'dispatch': 'af_sarah',
+    'driver': 'am_fenrir',
+    'civilian': 'af_bella',
+    'medic': 'am_eric',
+    'narrator': 'am_onyx',
+}
+ROLE_NAME = {
+    'officer': 'the officer voice',
+    'dispatch': 'the dispatch voice',
+    'driver': 'the one suspect voice',
+    'civilian': 'the one bystander voice',
+    'medic': 'the medic voice',
+    'narrator': 'the narrator voice',
+}
+
+# ---------- where every string lives ----------
+jsrc = collections.defaultdict(list)
+
+
+def walk(o, path, f):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            walk(v, path + [k], f)
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            walk(v, path + [i], f)
+    elif isinstance(o, str) and len(o) > 3:
+        jsrc[norm(o)].append((f, path))
+
+
+for f in sorted(glob.glob('content/**/*.json', recursive=True)):
+    if '/voices/' in f:
+        continue
+    walk(json.load(open(f)), [], f)
+
+tsrc = collections.defaultdict(list)
+LIT = re.compile(r"'((?:[^'\\\n]|\\.)*)'|\"((?:[^\"\\\n]|\\.)*)\"|`((?:[^`\\]|\\.)*)`")
+for f in sorted(glob.glob('packages/*/src/**/*.ts', recursive=True)):
+    t = open(f).read()
+    for m in LIT.finditer(t):
+        s = next(g for g in m.groups() if g is not None).replace("\\'", "'")
+        if len(s) > 3:
+            tsrc[norm(re.sub(r'\$\{[^}]*\}', ' ', s))].append(f.split('/src/')[-1])
+
+# ---------- the incidents ----------
+incidents = {}
+for f in sorted(glob.glob('content/incidents/*.json')):
+    if f.endswith('walk-ons.json'):
+        continue
+    d = json.load(open(f))
+    civs = d.get('civilians') or []
+    if isinstance(civs, dict):
+        civs = [dict(v, id=k) for k, v in civs.items() if isinstance(v, dict)]
+    d['_civs'] = [c for c in civs if isinstance(c, dict)]
+    d.setdefault('id', f.split('/')[-1][:-5])
+    incidents[d['id'] if False else f.split('/')[-1][:-5]] = d
+
+
+def caller(d):
+    for r in (d.get('briefing') or {}).get('rows', []):
+        if r.get('k') == 'Caller':
+            return r['v']
+    return None
+
+
+def title(d):
+    return d.get('title') or d['id']
+
+
+personalities = json.load(open('content/dialogue/personalities.json'))['personalities']
+pers_bits = []  # (normalized piece, personality id)
+for p in personalities:
+    for k, arr in p.get('lines', {}).items():
+        for s in arr if isinstance(arr, list) else []:
+            if len(norm(s)) > 12:
+                pers_bits.append((norm(s), p['id']))
+
+# ---------- characters ----------
+chars = collections.OrderedDict()
+
+
+def char(cid, **kw):
+    if cid not in chars:
+        chars[cid] = dict(id=cid, lines=[], calls=[], **kw)
+    return chars[cid]
+
+
+DEPT = [
+    ('officer', 'You (Officer, Unit 12)', 'officer',
+     "The player's own voice: commands, radio calls, room clears and small talk. Both co-op partners hear this voice.",
+     'Every call'),
+    ('dispatch', 'Dispatch', 'dispatch',
+     'The dispatcher. Sends every call, reads plates and warrants, and keeps up a dry running commentary on the department.',
+     'Every call, every shift'),
+    ('dale', 'Dale (your partner on the radio)', 'civilian',
+     'Your partner. Chimes in on the radio after calls. He borrows the bystander voice, pitched down to sound like a man.',
+     'Between calls on patrol shifts'),
+    ('dozer', 'Sgt. Dozer', 'dispatch',
+     'The sergeant who rides along on your first shift and gives one short tip at a time. Tired, unimpressed, secretly kind.',
+     'First shift and the ride-along'),
+    ('radio-units', 'Other units on the radio (Unit 14 and co.)', 'civilian',
+     'The other patrol cars: pursuit updates and radio chatter. Uses the bystander voice.',
+     'Pursuits and spike-strip runs'),
+    ('medic', 'Medics', 'medic', 'The ambulance crew: arrive, check the patient, call it or clear.', 'Any call where someone is hurt'),
+    ('narrator', 'Narrator', 'narrator',
+     'The voice of the critical-incident video and the radio ads (Gary Pruitt, Attorney at Law; Honest Dale\'s Used Cars).',
+     'Incident videos and the car radio'),
+]
+for cid, name, voice, bio, where in DEPT:
+    c = char(cid, group='dept', name=name, voice=voice, bio=bio, where=where, slot=cid, sex='m' if voice != 'dispatch' else 'f')
+    c['calls'] = []
+chars['dispatch']['sex'] = 'f'
+chars['dozer']['sex'] = 'm'
+
+for p in personalities:
+    greet = (p.get('lines', {}).get('greet') or [''])[0]
+    char('p-' + p['id'], group='stop', name=p['name'].strip('"').replace('"', ''), voice='driver',
+         bio=p.get('vibe', ''), quote=greet, where='Traffic stops (Route 9 and patrol stops)',
+         slot='traffic-stop/driver', sex='m', look={'incident': 'traffic-stop', 'who': 'driver', 'seed': 3 + len(chars)})
+
+for iid, d in incidents.items():
+    role = (d.get('roles') or {}).get('driver') or {}
+    if iid in ('traffic-stop',):
+        continue
+    label = role.get('label') or ('Driver' if iid.startswith('aftermath-') else 'Suspect')
+    names = ((d.get('story') or {}).get('vars') or {}).get('first')
+    agit = (d.get('lines') or {}).get('agit') or []
+    c = char('s-' + iid, group='suspect', name=label, voice='driver', call=title(d),
+             bio=caller(d) or '', quote=agit[0] if agit else '', where=title(d), slot=iid + '/driver', sex='m',
+             look={'incident': iid, 'who': 'driver', 'seed': 7},
+             extras=len(role.get('extras') or (d.get('roles') or {}).get('extras') or []),
+             names=names[:8] if names and not role.get('label', '').split(' ')[0] in (names or []) else None,
+             case=iid.startswith('case-') or d.get('case', False))
+    for civ in d['_civs']:
+        say = civ.get('say') or []
+        char('b-' + iid + '-' + civ['id'], group='bystander', name=civ.get('name') or re.sub(r'\d+$', '', civ['id']).title(), voice='civilian',
+             call=title(d), bio='', quote=say[0] if say else '', where=title(d), slot=iid + '/' + civ['id'],
+             sex=civ.get('sex') or (civ.get('look') or {}).get('sex') or 'either',
+             look={'incident': iid, 'who': 'civ:' + civ['id'], 'seed': 7})
+
+WALKONS = json.load(open('content/incidents/walk-ons.json'))['walkOns']
+for w in WALKONS:
+    say = w.get('say') or []
+    char('w-' + w['id'], group='walkon', name=w.get('name') or w['id'], voice='civilian', bio=w.get('gag', ''),
+         quote=say[0] if say else '', where='Any call (about 1 in %d calls)' % round(1 / w['chance']) if w.get('chance') else 'Any call',
+         slot='walkon/' + w['id'], sex=w.get('sex') or 'either', look={'incident': 'walk-ons', 'who': 'walkon:' + w['id'], 'seed': 7})
+
+SHARED = [
+    ('x-suspect-yelps', 'Any suspect: shouts and yelps', 'driver', 'Short spoken yelps any suspect makes when hit, tased, cuffed or bitten (on top of your recorded grunts).'),
+    ('x-suspect-chat', 'Any suspect: small talk and check-ins', 'driver', 'Answers any suspect can give when you chat, ask how they are doing, or ask about their day.'),
+    ('x-suspect-answers', 'Any suspect: search and question answers', 'driver', 'What any suspect says when you ask about an item you found, their name, or where they are going.'),
+    ('x-bystander-crowd', 'Any bystander: crowd lines', 'civilian', 'What any bystander shouts when guns come out, when they film, or when they see something odd.'),
+]
+for cid, name, voice, bio in SHARED:
+    char(cid, group='shared', name=name, voice=voice, bio=bio, where='Any call', slot=None, sex='either')
+
+# ---------- give every line to someone ----------
+PERS_IDS = {p['id'] for p in personalities}
+
+
+def by_json(voice, f, path):
+    base = f.split('/')[-1][:-5]
+    if '/incidents/' in f and base in incidents:
+        d = incidents[base]
+        if voice == 'driver':
+            return 's-' + base
+        if voice == 'civilian':
+            if path and path[0] == 'civilians':
+                civs = d['_civs']
+                key = path[1]
+                if isinstance(key, int) and key < len(civs):
+                    return 'b-' + base + '-' + civs[key]['id']
+                if isinstance(key, str):
+                    return 'b-' + base + '-' + key
+            if d['_civs']:
+                return 'b-' + base + '-' + d['_civs'][0]['id']
+            return 'x-bystander-crowd'
+        if voice == 'dispatch':
+            return 'dozer' if base == 'ride-along' else 'dispatch'
+        return {'officer': 'officer', 'medic': 'medic', 'narrator': 'narrator'}.get(voice)
+    if base == 'walk-ons' and path and path[0] == 'walkOns' and voice == 'civilian':
+        return 'w-' + WALKONS[path[1]]['id']
+    if base == 'personalities' and voice == 'driver' and path and isinstance(path[1], int):
+        return 'p-' + personalities[path[1]]['id']
+    if base == 'afterCall':
+        return 'dale' if voice == 'civilian' else 'dispatch'
+    if voice == 'driver':
+        if base in ('checkins', 'continuations', 'speakingStyles', 'personalAnswers', 'quickReplies', 'hooks'):
+            return 'x-suspect-chat'
+        return 'x-suspect-answers'
+    if voice == 'civilian':
+        return 'x-bystander-crowd'
+    return None
+
+
+def by_ts(voice, f):
+    if voice == 'driver':
+        if 'yelps' in f:
+            return 'x-suspect-yelps'
+        if 'personal' in f or 'checkin' in f or 'talk' in f or 'unasked' in f:
+            return 'x-suspect-chat'
+        return 'x-suspect-answers'
+    if voice == 'civilian':
+        if 'pursuit' in f or 'spikes' in f or 'chase' in f:
+            return 'radio-units'
+        if 'rideAlong' in f or 'drives' in f or 'banter' in f:
+            return 'dale'
+        return 'x-bystander-crowd'
+    if voice == 'dispatch':
+        if 'firstShift' in f or 'rideAlong' in f:
+            return 'dozer'
+        return 'dispatch'
+    return None
+
+
+FALLBACK = {'officer': 'officer', 'dispatch': 'dispatch', 'medic': 'medic', 'narrator': 'narrator',
+            'civilian': 'radio-units', 'driver': 'x-suspect-answers'}
+
+for ln in lines:
+    v, n = ln['voice'], norm(ln['text'])
+    who = None
+    for f, path in jsrc.get(n, []):
+        who = by_json(v, f, path)
+        if who:
+            break
+    if not who and n in tsrc:
+        who = by_ts(v, tsrc[n][0])
+    if not who and v == 'driver':
+        for bit, pid in pers_bits:
+            if bit in n:
+                who = 'p-' + pid
+                break
+    if not who and v == 'civilian' and n.startswith('all units'):
+        who = 'radio-units'
+    who = who if who in chars else FALLBACK[v]
+    path = clips.get(v + '/' + ln['key'])
+    chars[who]['lines'].append({'t': ln['text'], 'k': v + '/' + ln['key'], 'v': v,
+                                'u': path, 'm': model_of(path) if path else 'none'})
+
+# Drop the people with nothing to say, and add how many share each voice.
+out = [c for c in chars.values() if c['lines']]
+share = collections.Counter(c['voice'] for c in out)
+for c in out:
+    c['kokoro'] = KOKORO[c['voice']]
+    c['voiceName'] = ROLE_NAME[c['voice']]
+    c['sharing'] = share[c['voice']] - 1
+    m = collections.Counter(l['m'] for l in c['lines'])
+    c['models'] = dict(m)
+    voices = collections.Counter(l['v'] for l in c['lines'])
+    if len(voices) > 1:
+        c['voices'] = dict(voices)
+    # Bystanders get a one-line description from their call.
+    if c['group'] == 'bystander' and not c['bio']:
+        inc = incidents[c['slot'].split('/')[0]]
+        c['bio'] = f"At {inc.get('place') or title(inc)}." + (f" The call: {caller(inc)}." if caller(inc) else '')
+    for k in [k for k, v in c.items() if v in (None, '', [])]:
+        del c[k]
+
+# Calls that use the traffic-stop personalities.
+summary = {
+    'characters': len(out),
+    'lines': sum(len(c['lines']) for c in out),
+    'models': dict(collections.Counter(l['m'] for c in out for l in c['lines'])),
+    'version': zlib.crc32(json.dumps(out, sort_keys=True).encode()) & 0xffffffff,
+}
+json.dump({'summary': summary, 'characters': out}, open(OUT, 'w'), separators=(',', ':'), ensure_ascii=False)
+print(json.dumps(summary))
+groups = collections.Counter(c['group'] for c in out)
+print(dict(groups))
