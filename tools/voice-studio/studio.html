@@ -20,7 +20,9 @@
   code { background: var(--side); padding: 1px 6px; border-radius: 4px; overflow-wrap: anywhere } a { color: var(--gold) }
   .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
   .card { background: var(--card); border-radius: 12px; padding: 16px; margin: 0 0 14px } .tag { font-size: 12.5px; font-weight: 600; border-radius: 99px; padding: 1px 9px; background: var(--raise); color: var(--dim); white-space: nowrap }
-  .tag.love { background: #20452f; color: var(--ok) } .tag.redo, .tag.wrong { background: #4c3a15; color: var(--gold) } .tag.new { background: var(--gold); color: #201800 }
+  .tag.love { background: #20452f; color: var(--ok) } .tag.redo, .tag.wrong { background: #4c3a15; color: var(--gold) } .tag.new, .tag.pick { background: var(--gold); color: #201800 }
+  .vcard { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px 8px; margin: 8px 0 } .vcard label { display: grid; gap: 2px; font-size: 13px; color: var(--dim) } .vcard .two { grid-column: span 2 }
+  #why { margin: 6px 0 } #why b { color: var(--gold) } .cand { display: flex; gap: 8px; align-items: center; margin: 6px 0 }
 
   header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 16px; background: var(--side) }
   header h1 { font-size: 17px; margin: 0 } #nowface { width: 44px; height: 44px; border-radius: 9px; object-fit: cover }
@@ -221,13 +223,13 @@ $('#stop').onclick = () => confirm('Stop after the clip in progress? Finished cl
 $('#logbtn').onclick = () => { const l = $('#log'); l.hidden = !l.hidden; $('#logarrow').textContent = l.hidden ? 'Show' : 'Hide'; $('#logbtn').setAttribute('aria-expanded', !l.hidden); tick().then(() => l.scrollTop = 1e9); };
 
 // ---- people: a list on the left, one person on the right
-const ready = p => p.voice && !p.wrong && !p.verdict && p.samples.length > 0, state = p => p.wrong ? 'wrong' : p.verdict === 'love' ? 'love' : !p.voice && p.note ? 'redo' : ready(p) ? 'new' : '';
-const LABEL = { love: 'loved', redo: 'redo', new: 'review', wrong: 'wrong voice' };
+const ready = p => (p.voice && !p.wrong && !p.verdict && p.samples.length > 0) || (!p.voice && p.candidates.length > 0), state = p => p.wrong ? 'wrong' : p.verdict === 'love' ? 'love' : !p.voice && p.candidates.length ? 'pick' : !p.voice && p.note ? 'redo' : ready(p) ? 'new' : '';
+const LABEL = { love: 'loved', redo: 'redo', new: 'review', wrong: 'wrong voice', pick: 'pick 1 of 3' };
 async function loadPeople() { people = (await get('people')).people; drawList(); drawPerson(); buttons(); }
 function shown() {
   const f = $('#q').value.toLowerCase(), g = $('#group').value, v = $('#show').value;
   return people.filter(p => (!g || p.group === g) && (!f || `${p.name} ${p.bio} ${p.call}`.toLowerCase().includes(f))
-    && (!v || (v === 'none' ? !p.voice && !p.note : state(p) === { todo: 'new', love: 'love', redo: 'redo' }[v])));
+    && (!v || (v === 'none' ? !p.voice && !p.note : (v === 'todo' ? ready(p) : state(p) === { love: 'love', redo: 'redo' }[v]))));
 }
 function drawList() {
   const l = shown(); if (!people.some(p => p.id === sel)) sel = (l.find(ready) || l[0])?.id || '';
@@ -245,35 +247,65 @@ function buttons() {
 }
 const files = p => [...p.samples.map(x => [x.f, x.t]), ...p.reactions.map(r => [`cast/${p.id}/reaction/${r}.m4a`, `(${r})`])];
 let drawn = '';
+// The voice card: what the next voice is made from. Gender is the game's (it never changes here); a Redo note changes
+// the card (the server reads it, typos and all), never the prompt directly.
+const OPT = { age: ['kid', 'teen', '20s', '30s', '40s', '50s', '60s+'], pitch: ['low', 'mid', 'high'], texture: ['smooth', 'raspy', 'breathy', 'nasal', 'gravelly', 'warm'], energy: ['calm', 'relaxed', 'lively', 'excited', 'manic'], pace: ['slow', 'unhurried', 'conversational', 'quick', 'fast'] };
+const api = (u, b) => fetch('/api/' + u, { method: 'POST', body: JSON.stringify(b || {}) }).then(r => r.json()).catch(() => ({}));
+const sel1 = (k, v) => `<label>${k[0].toUpperCase() + k.slice(1)}<select data-t="${k}">${OPT[k].map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`;
+function cardHtml(p, t) {
+  const g = p.sex === 'm' || p.sex === 'f' ? `<label>Gender<select data-t="sex" disabled title="The game's body decides"><option>${p.sex === 'f' ? 'woman' : 'man'}</option></select></label>`
+    : `<label>Gender<select data-t="sex"><option value="m" ${t.sex !== 'f' ? 'selected' : ''}>man</option><option value="f" ${t.sex === 'f' ? 'selected' : ''}>woman</option></select></label>`;
+  return `<div class="vcard" id="vcard" data-x="${t.expressive ? 1 : ''}">${g}${Object.keys(OPT).map(k => sel1(k, t[k])).join('')}
+    <label class="two">Attitude<input data-t="attitude" value="${esc((t.attitude || []).join(', '))}" placeholder="scary, wimpy, nerdy"></label><label class="two">Role<input data-t="role" value="${esc(t.role || '')}" placeholder="trucker, preacher"></label></div>
+    <p class="dim small" id="prompt">${esc(p.prompt)}</p>`;
+}
+function readCard() {
+  const c = $('#vcard'), p = people.find(x => x.id === sel); if (!c || !p) return null;
+  const t = { expressive: !!c.dataset.x }; $$('[data-t]', c).forEach(e => t[e.dataset.t] = e.dataset.t === 'attitude' ? e.value.split(',').map(s => s.trim()).filter(Boolean) : e.value);
+  if (p.sex === 'm' || p.sex === 'f') t.sex = p.sex; return t;
+}
+function fillCard(t) { const c = $('#vcard'); if (!c) return; c.dataset.x = t.expressive ? 1 : ''; for (const e of $$('[data-t]', c)) { const v = t[e.dataset.t]; if (e.dataset.t === 'sex' && e.disabled) continue; e.value = Array.isArray(v) ? v.join(', ') : v ?? ''; } }
+let noteTimer, previewed = '';
+async function noteChanged() {  // the note read into the card, shown before the Redo
+  clearTimeout(noteTimer); noteTimer = setTimeout(async () => {
+    const p = people.find(x => x.id === sel), note = $('#note')?.value || ''; if (!p) return;
+    const r = await api('note-traits', { id: p.id, note, traits: p.traits }); if (!r.traits || p.id !== sel || ($('#note')?.value || '') !== note) return;
+    previewed = note;
+    $('#design').open = true; fillCard(r.traits); $('#prompt').textContent = r.prompt;
+    $('#why').innerHTML = !note.trim() ? '' : r.unknown ? 'Could not read that note: the card stays, and Redo gives you 3 different voices to pick from.' : `Your note changes the card: <b>${esc(r.changes.join(' · ') || 'nothing new')}</b>`;
+  }, 250);
+}
+async function cardChanged() { const t = readCard(); if (!t) return; const r = await api('card', { id: sel, traits: t }); if (r.prompt) $('#prompt').textContent = r.prompt; }
 function drawPerson(force) {
   const p = people.find(x => x.id === sel), el = $('#who'); if (!p) return void (el.innerHTML = '');
-  const aud = labTakes.filter(t => t.person === p.id), key = JSON.stringify([p, aud]);
+  const key = JSON.stringify(p);
   if (!force && key === drawn) return;
   if (!force && el.dataset.id === p.id && el.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;  // never wipe what is being typed
-  const keep = el.dataset.id === p.id ? { note: $('#note')?.value, desc: $('#desc')?.value, open: $('#design')?.open, top: el.scrollTop } : {};
-  const was = drawn && el.dataset.id === p.id ? JSON.parse(drawn)[0] : p; drawn = key; el.dataset.id = p.id;
-  const f = files(p);
+  const keep = el.dataset.id === p.id ? { note: $('#note')?.value, card: readCard(), why: $('#why')?.innerHTML, open: $('#design')?.open, top: el.scrollTop } : {};
+  const was = drawn && el.dataset.id === p.id ? JSON.parse(drawn) : p; drawn = key; el.dataset.id = p.id;
+  const f = files(p), cands = p.candidates || [];
   el.innerHTML = `<div class="hero">${p.img ? `<img src="/img/${esc(p.id)}.webp" alt="">` : ''}<div><h2>${esc(p.name)}</h2><p class="row">${state(p) ? `<span class="tag ${state(p)}">${LABEL[state(p)]}</span>` : ''}${p.installed ? '<span class="tag">in the game</span>' : ''}<span class="dim small">${esc(p.call)}</span></p><p class="dim">${esc(p.bio)}</p></div></div>
-    ${f.length ? `<div class="row" style="margin-bottom:8px"><button id="playall">Play all</button><span class="dim small">Keys: Space plays, L loves, R redoes, arrows move</span></div>${f.map(x => clip(...x)).join('')}`
-      : p.voice ? `<p class="dim">The voice is ready. Their lines are not made yet.</p>${clip(p.voice, 'Hear the voice')}` : `<p class="dim">${p.note ? `Redo asked for: "${esc(p.note)}". ` : ''}Sample everyone gives them a voice, or make one yourself below.</p>`}
-    ${p.voice ? `<div class="judge"><input id="note" placeholder="What's wrong? Too old, more nasal, a smoker's rasp" aria-label="Your note" value="${esc(keep.note != null && keep.note !== was.note ? keep.note : p.note)}"><button data-act="redo">Redo voice</button><button class="main" data-act="love">${p.verdict === 'love' ? 'Loved' : 'Love it'}</button></div>` : ''}
-    <details id="design" ${keep.open ? 'open' : ''}><summary>Change the voice yourself</summary>
-      <textarea id="desc" aria-label="Voice description">${esc(keep.desc != null && keep.desc !== was.desc ? keep.desc : p.desc)}</textarea>
-      <div class="row" style="margin:8px 0"><input type="hidden" id="vsex" value="${p.sex === 'f' ? 'f' : 'm'}"><span class="dim">${p.sex === 'f' ? 'Woman' : 'Man'} in the game</span><button data-act="aud">Make 3 tries</button></div>
-      ${aud.map((t, i) => `<div class="row" style="margin:6px 0">${clip(t.file, 'Try ' + (i + 1), 1)}<button data-act="pick" data-file="${esc(t.file)}">Use this voice</button></div>`).join('')}
+    ${cands.length ? `<h3>Pick 1 of 3</h3><p class="dim small">Each says the same line. Keep one: the other two are deleted and their lines are made in this voice.</p>${cands.map((c, i) => `<div class="cand">${clip(c.file, 'Voice ' + (i + 1), 1)}<button data-act="cand" data-file="${esc(c.file)}" ${i ? '' : 'class="main"'}>Use this one</button><span class="dim small">${esc(c.traits.energy)}, ${esc(c.traits.pace)}, ${esc(c.traits.texture)}</span></div>`).join('')}`
+      : f.length ? `<div class="row" style="margin-bottom:8px"><button id="playall">Play all</button><span class="dim small">Keys: Space plays, L loves, R redoes, arrows move</span></div>${f.map(x => clip(...x)).join('')}`
+      : p.voice ? `<p class="dim">The voice is ready. Their lines are not made yet.</p>${clip(p.voice, 'Hear the voice')}` : `<p class="dim">${p.note ? `Redo asked for: "${esc(p.note)}". ` : ''}Make 3 voices from the card below and pick one, or Sample everyone gives them one.</p>`}
+    ${p.voice ? `<div class="judge"><input id="note" placeholder="What's wrong? Too robot, scarier, too old, more nasal" aria-label="Your note" value="${esc(keep.note != null && keep.note !== was.note ? keep.note : p.note)}"><button data-act="redo">Redo: 3 new voices</button><button class="main" data-act="love">${p.verdict === 'love' ? 'Loved' : 'Love it'}</button></div><p class="small dim" id="why">${keep.why || ''}</p>` : ''}
+    <details id="design" ${keep.open || (!p.voice && !cands.length) ? 'open' : ''}><summary>Voice card: what the next voice is made from</summary>
+      ${cardHtml(p, keep.card || p.traits)}
+      <div class="row" style="margin:8px 0">${p.voice ? '' : '<button data-act="design3">Make 3 voices from this card</button>'}<button data-act="compare" title="The same line in Standard and in Turbo, to hear if Turbo is what sounds robotic">Compare Standard vs Turbo</button>${(p.compare || []).map(c => clip(c.file, c.label, 1)).join('')}</div>
       <div class="row" style="margin-top:10px"><input id="vfile" placeholder="or a recording: C:\\path\\to\\clip.wav" aria-label="Path to a recording" style="flex:1 1 220px"><button data-act="file">Use recording</button></div></details>
     ${p.voice ? `<button data-act="make" style="margin-top:8px">Make all of ${esc(p.name.split(' (')[0])}'s lines</button>` : ''}`;
+  if (keep.card) cardChanged();
   el.scrollTop = keep.top || 0; mark(player.paused ? '' : player.dataset.f); buttons();
 }
 function pick(id) { play([]); sel = id; drawList(); drawPerson(true); $('#list .on')?.scrollIntoView({ block: 'nearest' }); }
 function step(d) { const l = shown(), i = l.findIndex(p => p.id === sel), n = l[Math.max(0, Math.min(l.length - 1, i + d))]; if (n) pick(n.id); }
-function playAll() { const p = people.find(x => x.id === sel); if (p) play(files(p).map(x => x[0])); }
+function playAll() { const p = people.find(x => x.id === sel); if (p) play(p.candidates.length && !p.voice ? p.candidates.map(c => c.file) : files(p).map(x => x[0])); }
 async function judge(v) {
   const p = people.find(x => x.id === sel); if (!p?.voice) return;
   const note = $('#note').value;
   if (v === 'redo' && !note.trim() && !confirm(`Give ${p.name} a new voice without saying what was wrong? A note helps the next try.`)) return;
   const l = people.filter(ready), next = l[l.findIndex(x => x.id === p.id) + 1] || l.find(x => x.id !== p.id);
-  play([]); $('#note').blur(); const r = await post('verdict', { id: p.id, v, note }); if (r?.error) return;
+  play([]); $('#note').blur(); const r = await (v === 'redo' ? post('redo3', { id: p.id, note, traits: !note.trim() || note === previewed ? readCard() : null }) : post('verdict', { id: p.id, v, note })); if (r?.error) return;
   if (next) sel = next.id; drawn = ''; await loadPeople(); drawPerson(true); if (next) { $('#list .on')?.scrollIntoView({ block: 'nearest' }); playAll(); }
 }
 $('#list').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.id); };
@@ -283,15 +315,17 @@ $('#who').onclick = async e => {
   if (b.id === 'playall') playAll();
   if (act === 'love' || act === 'redo') judge(act);
   if (act === 'make') post('cast-make', { ids: [id], reactions: true });
-  if (act === 'aud') { b.textContent = 'Making 3 tries'; b.disabled = true; await post('audition', { id, desc: $('#desc').value, sex: $('#vsex').value, takes: 3 }); pollLab(() => drawPerson()); }
-  if (act === 'pick') { await post('pick-voice', { id, file: b.dataset.file, desc: $('#desc').value, sex: $('#vsex').value }); drawn = ''; loadPeople(); }
-  if (act === 'file') { await post('voice-file', { id, path: $('#vfile').value, sex: $('#vsex').value }); drawn = ''; loadPeople(); }
+  if (act === 'design3') { b.textContent = 'Making 3 voices'; b.disabled = true; await post('redo3', { id, traits: readCard() }); }
+  if (act === 'cand') { play([]); await post('pick-candidate', { id, file: b.dataset.file }); drawn = ''; loadPeople(); }
+  if (act === 'compare') { b.disabled = true; await post('compare', { id }); }
+  if (act === 'file') { const p = people.find(x => x.id === id); await post('voice-file', { id, path: $('#vfile').value, sex: p?.sex === 'f' ? 'f' : 'm' }); drawn = ''; loadPeople(); }
 };
 document.addEventListener('keydown', e => {
   if (tab !== 'people' || e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   const k = e.key.toLowerCase(), f = { ' ': () => player.paused ? playAll() : play([]), l: () => judge('love'), r: () => $('#note')?.focus(), arrowdown: () => step(1), arrowup: () => step(-1) }[k];
   if (f) { e.preventDefault(); f(); }
 });
+$('#who').addEventListener('input', e => { if (e.target.id === 'note') noteChanged(); else if (e.target.closest('#vcard')) cardChanged(); });
 $('#who').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'note' && e.target.value.trim()) judge('redo'); });
 $('#sample').onclick = () => confirm((l => l.length ? `These loved voices are the wrong sex for the person in the game and will be made again: ${l.join(', ')}.\n\n` : '')(people.filter(p => p.wrong && p.verdict === 'love').map(p => p.name)) + 'Give everyone without a voice one, then make 3 of their lines and a scream? You can pause or stop any time.') && post('sample', { n: 3 });
 $('#review').onclick = () => { const p = people.find(ready); if (p) { $('#show').value = 'todo'; $('#q').value = ''; $('#group').value = ''; pick(p.id); playAll(); } };
@@ -325,7 +359,7 @@ async function loadLab() {
     ($('#preset').onchange = () => { const p = presets[$('#preset').value]; if (p) { $('#style').value = p.style; $('#text').value = p.text; } })();
   }
   const cur = $('#ref').value || 'driver'; set($('#ref'), j.voices.map(v => `<option value="${esc(v.id)}">${esc(v.label)}</option>`).join('')); $('#ref').value = cur;
-  set($('#takeslist'), labTakes.filter(t => t.kind !== 'audition').map(t => `<div class="take"><div class="row">${clip(t.file, t.text, 1)}<button data-keep="${esc(t.file)}">Keep</button>
+  set($('#takeslist'), labTakes.filter(t => t.kind !== 'audition' && t.kind !== 'compare').map(t => `<div class="take"><div class="row">${clip(t.file, t.text, 1)}<button data-keep="${esc(t.file)}">Keep</button>
     ${t.ref.startsWith('person:') && ['yelp', 'gasp', 'scream'].includes(t.kind) ? `<button data-person="${esc(t.ref.slice(7))}" data-cue="${t.kind}" data-file="${esc(t.file)}">Use as their ${t.kind}</button>` : ''}${t.ref === 'designed' ? `<button data-save="${esc(t.file)}">Save as a voice</button>` : ''}</div>
     <p class="dim small" style="margin-top:4px">${esc([t.ref, t.style, t.secs + ' s'].filter(Boolean).join(' · '))}</p></div>`).join('') || 'None yet.');
 }

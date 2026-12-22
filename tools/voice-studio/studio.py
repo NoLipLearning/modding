@@ -12,6 +12,7 @@ bar). The model loads once and stays loaded; everything uses the one graphics ca
   Listen    clips the checker flagged, Keep or Redo
   Send      put finished clips (and every person's cast voices) into the game and open a pull request
 
+Voice cards (traits.py): Redo notes change a card of traits, and prompts are built from the card only.
 Add --fake to test the whole app with a beep instead of the voice model (no graphics card needed).
 The engine (tools/voice-engine/engine.py) does the voice work; this file is the app around it.
 """
@@ -41,6 +42,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / 'voice-engine'))
 import engine as E  # noqa: E402
+import traits as T  # noqa: E402
 
 PORT = int(os.getenv('PD_PORT', '8766'))  # the rented machine exposes this port
 REPO = E.REPO
@@ -556,9 +558,21 @@ class Studio:
                         made=sum(f'cast/{pid}/{k}' in have for k in r['_keys']),
                         reactions=[x for x in REACTIONS if f'cast/{pid}/reaction/{x}' in have],
                         voice=a.get('voice'), desc=a.get('desc') or r['desc'], vsex=a.get('sex'), wrong=wrong,
-                        installed=slots.get(r['_slot']) == pid, _robot=not a.get('voice') and REAL in note_words(a.get('note') or ''), verdict=a.get('verdict'), note=a.get('note') or '',
-                        samples=[dict(t=t, f=f'cast/{pid}/{k}.m4a') for t, k in r['_top'] if f'cast/{pid}/{k}' in have][:4]))
+                        installed=slots.get(r['_slot']) == pid, _robot=not a.get('voice') and bool(re.search(r'rob|mechanic|monoton|\bai\b', (a.get('note') or '').lower())), verdict=a.get('verdict'), note=a.get('note') or '',
+                        samples=[dict(t=t, f=f'cast/{pid}/{k}.m4a') for t, k in r['_top'] if f'cast/{pid}/{k}' in have][:4],
+                        traits=(card := self.card(pid, a)), prompt=T.build_prompt(card), candidates=[x for x in a.get('candidates', []) if (self.out / x['file']).exists()],
+                        compare=[x for x in self.lab if x.get('kind') == 'compare' and x.get('person') == pid][:2]))
         return res
+
+    def card(self, pid: str, a: dict | None = None) -> dict:
+        """A person's voice card (traits.py). Someone without one yet gets it read from their written direction;
+        the game's sex always wins."""
+        a = self.actors().get(pid, {}) if a is None else a
+        c = self.char(pid)
+        sex = c.get('sex', 'either')
+        if a.get('traits'):
+            return T.clean(a['traits'], sex if sex in ('m', 'f') else None)
+        return T.from_desc(self.describe(c) if c.get('name') else a.get('desc') or '', sex)
 
     def describe(self, c: dict) -> str:
         """A person's starting voice direction: written by hand in voices.json (sex, age, texture, manner; VoxCPM2
@@ -598,15 +612,17 @@ class Studio:
         shutil.copyfile(src, tmp)
         tmp.replace(dst)
 
-    def pick_voice(self, pid: str, file: str, desc: str, sex: str) -> str:
+    def pick_voice(self, pid: str, file: str, desc: str, sex: str, traits: dict | None = None) -> str:
         src = (self.out / file).resolve()
         if not src.is_relative_to(self.out.resolve()) or not src.exists():
             return 'That take is gone.'
         dst = self.out / 'cast' / pid / 'voice.wav'
-        seed = int(re.sub(r'\D', '', Path(file).stem) or 0) if 'auditions' in file else None
+        seed = int(re.sub(r'\D', '', Path(file).stem) or 0) if re.search(r'auditions|candidates', file) else None
 
         def upd(acts):
-            keep = {k: v for k, v in acts.get(pid, {}).items() if k in ('redo', 'history', 'note')}
+            keep = {k: v for k, v in acts.get(pid, {}).items() if k in ('redo', 'history', 'note', 'traits')}
+            if traits:
+                keep['traits'] = T.clean(traits, sex if sex in ('m', 'f') else None)
             acts[pid] = dict(keep, voice=str(dst.relative_to(self.out)).replace('\\', '/'), desc=desc,
                              sex=sex if sex in ('m', 'f') else 'm', picked=time.strftime('%Y-%m-%d %H:%M'), seed=seed)
 
@@ -708,28 +724,29 @@ class Studio:
                 continue
             want = {'m': 'man', 'f': 'woman'}[p['sex']]
             self.live.log(f'{p["name"]} ({p["id"]}) is a {want} in the game but does not sound like one: making a new voice.')
-            self.verdict(p['id'], 'redo', p['note'], why=f'the person is a {want}, the voice was not')
-            desc = redo_prompt(self.describe(self.char(p['id'])), p['note'])
-            self.edit_actors(lambda d, i=p['id'], t=desc: d[i].update(desc=t))
+            self.verdict(p['id'], 'redo', '', why=f'the person is a {want}, the voice was not',
+                         traits=T.from_desc(self.describe(self.char(p['id'])), p['sex']))
 
     def fix_prompts(self) -> None:
-        """Before Dec 21 a prompt was a guessed age and texture, the person's whole bio, and Eric's note pasted in
-        front as typed. Nobody waiting for a new voice keeps one: theirs is written again from their own direction
-        and what every note of his means."""
+        """Before the voice cards, a prompt was a direction with Eric's notes pasted in ("Too robot. A man..."), and a
+        model cannot act on a complaint. Everyone waiting for a new voice without a card gets one: their own direction,
+        changed by what each of their notes means (traits.py), and a prompt written from the card alone."""
         for pid, a in self.actors().items():
             c = self.char(pid)
-            if a.get('voice') or not c.get('name') or f'{c["name"]}:' not in (a.get('desc') or ''):  # not the old kind
+            if a.get('voice') or a.get('traits') or not c.get('name'):
                 continue
             notes = [h.get('note') or '' for h in a.get('history', []) if h.get('verdict') == 'redo' and 'the voice was not' not in (h.get('note') or '')]
-            desc = self.describe(c)
+            sex = c.get('sex', 'either')
+            t = T.from_desc(self.describe(c), sex)
             for n in dict.fromkeys([*notes, a.get('note') or '']):
-                desc = redo_prompt(desc, n)
-            self.edit_actors(lambda d, i=pid, t=desc: d[i].update(desc=t))
-            self.live.log(f'{c["name"]}: {"your note " + repr(a["note"]) + " became" if a.get("note") else "new voice direction"}: {desc}')
+                t = T.note_to_traits(n, t, sex)[0]
+            desc = T.build_prompt(t)
+            self.edit_actors(lambda d, i=pid, tt=t, dd=desc: d[i].update(traits=tt, desc=dd))
+            self.live.log(f'{c["name"]}: voice card {"from your notes " + repr(a["note"]) if a.get("note") else "made"}: {desc}')
 
     def auto_cast(self, ids: list[str] | None) -> None:
         """Give everyone without a voice one: design a voice from their bio and keep the first good take."""
-        todo = [p for p in self.people() if not p['voice'] and (not ids or p['id'] in ids)]
+        todo = [p for p in self.people() if not p['voice'] and not p['candidates'] and (not ids or p['id'] in ids)]
         self.live.log(f'Auto-cast: designing a voice for {len(todo)} people (about 10-20 s each). '
                       'Listen afterwards and redo any you dislike.')
         model = self.voice()
@@ -775,7 +792,7 @@ class Studio:
         self.live.log(f'Sample: {n} lines and a scream for {len(ids)} people. Review them in the People tab.')
         self.run_cast(ids, True, None, sample=n)
 
-    def verdict(self, pid: str, v: str, note: str = '', why: str = '') -> None:
+    def verdict(self, pid: str, v: str, note: str = '', why: str = '', traits: dict | None = None) -> None:
         """Eric's Love / Redo, with his words. Every pick is kept in the person's history and written to
         review.json, which Send puts in the repo so Claude can read what he meant and write a better voice prompt."""
         note = (note or '').strip()
@@ -786,9 +803,11 @@ class Studio:
                                                     note=why or note, desc=a.get('desc'), seed=a.get('seed')))
             a['note'] = note
             if v == 'redo':  # a new voice next time: forget this one and its takes
-                if note:  # his words go straight into the voice description for the next try
-                    a['desc'] = redo_prompt(a.get('desc') or self.describe(self.char(pid)), note)
-                a.update(redo=a.get('redo', 0) + 1, voice=None, verdict=None)
+                # His note never goes into the prompt: it changes the card (or he set the card himself), and the
+                # prompt is written from the card.
+                sex = self.char(pid).get('sex', 'either')
+                card = T.clean(traits, sex if sex in ('m', 'f') else None) if traits else T.note_to_traits(note, self.card(pid, a), sex)[0]
+                a.update(traits=card, desc=T.build_prompt(card), redo=a.get('redo', 0) + 1, voice=None, verdict=None, candidates=[])
             else:
                 a['verdict'] = v or None
 
@@ -803,10 +822,81 @@ class Studio:
                 prefix = f'cast/{pid}/'  # their clips are gone, so they are not "needs a listen" any more
                 self.edit(self.out / 'flagged.json', lambda d: [d.pop(k) for k in [k for k in d if k.startswith(prefix)]], {})
         if v == 'redo':
-            self.live.log(f'{pid}: voice dropped. "Sample everyone" designs a new one'
-                          + (f' using your note: "{note}".' if note else '.'))
+            self.live.log(f'{pid}: voice dropped. Next voice: {self.actors().get(pid, {}).get("desc")}')
         self.touch()
         self.review(save=True)
+
+    def candidates(self, pid: str) -> None:
+        """Pick 1 of 3: three new voices from the card (different seeds, slightly different cards), each saying the
+        same line. Eric hears them and keeps one; the rest are deleted."""
+        c = self.char(pid)
+        if not c.get('name'):
+            return
+        card = self.card(pid)
+        model = self.voice()
+        line = audition_line(c)
+        d = self.out / 'cast' / pid / 'candidates'
+        shutil.rmtree(d, ignore_errors=True)
+        d.mkdir(parents=True, exist_ok=True)
+        got = []
+        for i, t in enumerate(T.variants(card)):
+            if self.task:
+                self.checkpoint()  # a job of its own (or inside one): Pause and Stop work between voices
+            elif self.stop_ev.is_set():
+                raise Stop()
+            seed = random.randrange(2**31)
+            style = T.build_prompt(t)
+            self.live.set(state=f'designing voice {i + 1} of 3 for {c.get("name")}', current=dict(name=pid, text=line, attempt=i))
+            a = model.make(line, None, seed, style=style, **self.recipe())
+            E.write_wav(d / f'{seed}.wav', a)
+            got.append(dict(file=f'cast/{pid}/candidates/{seed}.wav', seed=seed, traits=t, prompt=style, secs=round(len(a) / SR, 1)))
+            self.live.log(f'{c.get("name")}: voice {i + 1} of 3 ready ({style}).')
+        self.edit_actors(lambda acts: acts.setdefault(pid, {}).update(candidates=got))
+        self.touch()
+        self.live.set(state=f'{c.get("name")}: 3 voices ready, pick one in Review', current=None)
+
+    def pick_candidate(self, pid: str, file: str) -> str:
+        """Keep one of the three: it becomes the person's voice, the other two are deleted, then their lines are made."""
+        cand = next((x for x in self.actors().get(pid, {}).get('candidates', []) if x['file'] == file), None)
+        if not cand:
+            return 'Those voices are gone. Press Redo for three new ones.'
+        sex = self.char(pid).get('sex', 'either')
+        err = self.pick_voice(pid, file, cand['prompt'], sex if sex in ('m', 'f') else cand['traits'].get('sex', 'm'), cand['traits'])
+        if err:
+            return err
+        self.edit_actors(lambda acts: acts.get(pid, {}).pop('candidates', None))
+        with contextlib.suppress(OSError):  # the kept one stays with the person's other old takes
+            (self.out / 'cast' / pid / 'auditions').mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(self.out / file, self.out / 'cast' / pid / 'auditions' / Path(file).name)
+        shutil.rmtree(self.out / 'cast' / pid / 'candidates', ignore_errors=True)
+        if self.start('making people\'s own voices', lambda: self.run_cast([pid], True, None)):
+            self.live.log(f'{pid}: voice kept. Its lines are made with the next "Make" (a job is running now).')
+        return ''
+
+    def compare_precision(self, pid: str) -> None:
+        """The same line in Standard (bf16) and Turbo (fp16), same voice and seed, to hear whether Turbo is what
+        sounds robotic. Standard first: going back to it needs a fresh load."""
+        c = self.char(pid)
+        a = self.actors().get(pid, {})
+        ref = str(self.out / a['voice']) if a.get('voice') and (self.out / a['voice']).exists() else None
+        line = next((l['t'] for l in sorted(c.get('lines', []), key=lambda l: -int(l.get('n') or 0))
+                     if l.get('t') and '{' not in l['t'] and len(l['t'].split()) >= 6), audition_line(c))
+        seed = zlib.crc32(('compare' + pid).encode())
+        style = '' if ref else T.build_prompt(self.card(pid))
+        self.lab[:] = [x for x in self.lab if not (x.get('kind') == 'compare' and x.get('person') == pid)]
+        got = []
+        for k, (prec, label) in enumerate((('bf16', 'Standard'), ('fp16', 'Turbo'))):
+            self.checkpoint(lab=False)
+            model = self.voice(prec, False)
+            self.live.set(state=f'compare: {label}', current=dict(name=pid, text=line, attempt=k), total=2, done=k)
+            au = model.make(line, ref, seed, style=style, **self.recipe())
+            f = self.out / 'lab' / f'compare-{slug(pid)}-{label.lower()}.wav'
+            E.write_wav(f, au)
+            got.append(dict(id=f.stem, kind='compare', person=pid, label=label, file=f'lab/{f.name}', text=line, seed=seed,
+                            secs=round(len(au) / SR, 1)))
+        self.lab[:0] = got
+        self.live.log(f'{c.get("name", pid)}: Standard and Turbo ready to compare in Review.')
+        self.live.set(state='compare ready', current=None)
 
     def review(self, save: bool = False) -> dict:
         """Everything Eric said about each voice, for Claude: the prompt used, his verdict and notes, past tries."""
@@ -1054,7 +1144,7 @@ class Studio:
         dest.parent.mkdir(parents=True, exist_ok=True)
         refs = E.VOX / 'GameBatch' / 'references'
         with zipfile.ZipFile(dest, 'w', zipfile.ZIP_DEFLATED) as z:
-            for f in ('voice-engine/engine.py', 'voice-engine/dashboard.html', 'voice-studio/studio.py',
+            for f in ('voice-engine/engine.py', 'voice-engine/dashboard.html', 'voice-studio/studio.py', 'voice-studio/traits.py',
                       'voice-studio/studio.html', 'voice-studio/voices.json', 'voice-studio/rent-setup.sh'):
                 z.write(HERE.parent / f, 'tools/' + f)
             z.writestr('content/voices/lines.json', json.dumps(E.latest_lines(live)))
@@ -1183,52 +1273,6 @@ def game_slot(c: dict) -> str | None:
     bound by personality: "traffic-stop/driver#stoner" (suspectSlot in packages/shared/src/voiceCast.ts)."""
     slot = c.get('slot')
     return f'{slot}#{c["id"][2:]}' if slot == 'traffic-stop/driver' and c['id'].startswith('p-') else slot
-
-
-REAL = 'sounding like a real person talking, natural and uneven, with breaths'
-VIVID = [(r'authori', 'commanding and authoritative'), (r'\bblack\b|african', 'with an African American accent'),
-         (r'hipp(y|ie)', 'mellow, laid-back and drawn out, like an old hippie'), (r'stranger', 'distant and guarded, like a stranger'),
-         (r'\bkid|child', 'very young and high, like a kid'), (r'scar(y|ier)|menac', 'low, cold and menacing'),
-         (r'\bgirl', 'light, bright and girlish'), (r'wimp', 'thin, timid and shaky'), (r'nerd', 'nasal, quick and nerdy'),
-         (r'crazy uncle', 'loud, excitable and unhinged, like a crazy uncle'), (r'\byoung', 'noticeably younger')]
-OPPOSITE = dict(rasp='smooth and clear, no rasp', raspy='smooth and clear, no rasp', old='younger', young='older', deep='lighter and higher',
-                high='lower and deeper', low='higher', fast='slower', slow='quicker', loud='softer', quiet='louder', nasal='open, not nasal',
-                flat='livelier', boring='livelier', fake='natural and sincere', smooth='rougher', angry='calmer', happy='more serious')
-
-
-def note_words(note: str) -> str:
-    """Eric's note as words a voice model can act on. It cannot follow "too robot" or "idk": it would only hear
-    "robot". So a complaint becomes the voice he wants, and "needs to sound more X" becomes "very X"."""
-    out = []
-    for part in re.split(r'[,;.]|\band\b|\bbut\b', note.lower()):
-        part = re.sub(r'\s+', ' ', re.sub(r'[()"]', '', part)).strip()
-        if re.search(r'\brobot|\bai\b|mechanical|monotone', part):
-            out.append(REAL)
-            continue
-        if not part or re.fullmatch(r"(idk|i don'?t know|dont like( it)?|bad|no|nope|redo|again|wrong|meh)", part):
-            continue
-        if re.search(r"\b(less|not?|never|stop|(?!want\b)(do|does|did|is|are|was|should|ca|could|wo|would|must)n'?t)\b", part):
-            out.append(part)  # what he does not want: in his words
-            continue
-        if like := re.match(r'(?:he |she |it |they )?sounds? like (.+)', part):  # how it is now, not how it should be
-            out.append(f'less like {like[1]}')
-            continue
-        part = re.sub(r"^(he|she|it|they)?\s*(should|ne+ds?( to)?|ha(s|ve) to|must|make (him|her|it|them))\s*(be|sounds?)?\s*(like)?\s*", '', part)
-        too = re.match(r'(?:sounds? )?(?:way |a bit |a little )?too?o? (?:much )?(.+)', part)
-        if too:
-            w = too[1].strip()
-            out.append(next((v for k, v in OPPOSITE.items() if re.search(rf'\b{k}\b', w)), f'less {w}'))
-        elif vivid := next((v for k, v in VIVID if re.search(k, part)), None):
-            out.append(vivid)
-        elif part:
-            out.append(re.sub(r'^more ', 'very ', part))
-    return ', '.join(dict.fromkeys(out))
-
-
-def redo_prompt(desc: str, note: str) -> str:
-    """The next try's voice direction: the person's own, then what Eric asked for."""
-    words = note_words(note)
-    return desc if not words or re.search(rf'(?<!\w){re.escape(words)}(?!\w)', desc, re.I) else f'{desc.rstrip(". ")}. {words[:1].upper()}{words[1:]}'
 
 
 def prune_kokoro() -> int:
@@ -1426,7 +1470,33 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
             elif name == 'sample':
                 err = st.start('sample everyone', lambda: st.sample_everyone(int(b.get('n', 3))))
             elif name == 'verdict':
-                st.verdict(b['id'], b.get('v', ''), b.get('note', ''))
+                st.verdict(b['id'], b.get('v', ''), b.get('note', ''), traits=b.get('traits') if b.get('v') == 'redo' else None)
+            elif name == 'note-traits':  # what a Redo note would do to the card, shown before the redo
+                sex = st.char(b['id']).get('sex', 'either')
+                base = b.get('traits') or st.card(b['id'])
+                t, changes, unknown = T.note_to_traits(b.get('note', ''), base, sex)
+                return dict(ok=True, traits=t, changes=changes, unknown=unknown, prompt=T.build_prompt(t))
+            elif name == 'card':  # the card changed by hand: the prompt the next voice is made from
+                sex = st.char(b['id']).get('sex', 'either')
+                t = T.clean(b.get('traits') or {}, sex if sex in ('m', 'f') else None)
+                return dict(ok=True, traits=t, prompt=T.build_prompt(t))
+            elif name == 'redo3':  # Redo: drop the voice, then design three to pick from
+                pid = b['id']
+                if st.actors().get(pid, {}).get('voice'):
+                    st.verdict(pid, 'redo', b.get('note', ''), traits=b.get('traits'))
+                elif b.get('traits'):  # no voice yet: only the card changes
+                    sex = st.char(pid).get('sex', 'either')
+                    t = T.clean(b['traits'], sex if sex in ('m', 'f') else None)
+                    st.edit_actors(lambda d: d.setdefault(pid, {}).update(traits=t, desc=T.build_prompt(t)))
+                if st.task:
+                    st.quick.put(lambda: st.candidates(pid))
+                else:
+                    err = st.start('designing 3 voices', lambda: st.candidates(pid))
+            elif name == 'pick-candidate':
+                err = st.pick_candidate(b['id'], b.get('file', ''))
+            elif name == 'compare':
+                pid = b['id']
+                err = st.start('comparing Standard and Turbo', lambda: st.compare_precision(pid))
             elif name == 'auto-cast':
                 err = st.start('auto-cast', lambda: st.auto_cast(b.get('ids') or None))
             elif name == 'audition':
