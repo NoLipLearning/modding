@@ -1,5 +1,5 @@
 import { goreStyle, holeStyle, type GoreStyle } from '../goreStyle';
-import type { Build, Hat, Outfit, Sex } from '@ci/shared';
+import type { Build, Hairdo, Hat, Outfit, Sex } from '@ci/shared';
 import * as THREE from 'three';
 import { capAlbedo, saturate } from '../style';
 
@@ -81,6 +81,10 @@ function wearColors(c: SculptColors, h: number): [number, number, number, number
       return [0x18181c, 0x0c0c0e, white, 0xbfa458];
     case 'biker':
       return [0x2a1c12, 0x140e08, 0xc8c8c8, 0xc8a040];
+    case 'western':
+      return [shade(c.top, 0.42), shade(c.top, 0.3), 0xf4efe2, 0xb8322a];
+    case 'workwear':
+      return [c.top, shade(c.top, 0.72), 0xe8e4da, 0x4a3a28];
     case 'apron': {
       const a = wearTint(h, APRON_COLORS, 3);
       return [a, shade(a, 0.75), white, white];
@@ -106,6 +110,7 @@ export type SculptColors = {
   build?: Build;
   hat?: Hat;
   glasses?: boolean;
+  hairdo?: Hairdo;
   /** Man or woman (missing: a man). */
   sex?: Sex;
 };
@@ -149,7 +154,11 @@ export function buildPalette(
     [Slot.bottomHem]: shade(c.bottom, 0.85),
     [Slot.hair]: c.hair,
     [Slot.hairDim]: shade(c.hair, 0.85),
-    [Slot.shoe]: c.vest ? 0x141416 : pick(h, 2, [0x1c1c1e, 0xe2e0d8, 0x6a3a20, 0x2a4a8a, 0x1c1c1e]),
+    [Slot.shoe]: c.vest
+      ? 0x141416
+      : c.outfit === 'western' || c.outfit === 'workwear'
+        ? 0x6a3a20
+        : pick(h, 2, [0x1c1c1e, 0xe2e0d8, 0x6a3a20, 0x2a4a8a, 0x1c1c1e]),
     [Slot.sole]: 0xd4d0c8,
     [Slot.lace]: 0xcfcfcf,
     [Slot.eyeWhite]: 0xf4f0e6,
@@ -161,7 +170,7 @@ export function buildPalette(
     [Slot.brow]: mix(c.hair, 0x120a06, 0.6),
     [Slot.mouth]: shade(mix(c.skin, 0x5a2420, 0.6), 0.7),
     [Slot.belt]: c.vest ? 0x0c0c0c : 0x2a1c12,
-    [Slot.buckle]: c.vest ? 0x9a9a9a : 0xbfa458,
+    [Slot.buckle]: c.vest ? 0x9a9a9a : c.outfit === 'western' ? 0xe6e2d4 : 0xbfa458,
     [Slot.vest]: 0x121418,
     [Slot.hand]: c.gloves ? 0x121212 : c.skin,
     [Slot.hat]: c.vest ? shade(c.top, 0.7) : pick(h, 3, [0xb02a2a, 0x2a4a9a, 0x2a7a4a, 0xd8b030, 0x4a4a52]),

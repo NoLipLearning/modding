@@ -3,6 +3,7 @@ import {
   HAT_WORDS,
   OUTFIT_WORDS,
   type Build,
+  type Hairdo,
   type Hat,
   type Incident,
   type Outfit,
@@ -22,6 +23,8 @@ export type Look = {
   build?: Build;
   hat?: Hat;
   glasses?: boolean;
+  hairdo?: Hairdo;
+  old?: boolean;
   /** Man or woman (Eric, Dec 20): body shape, voice and grunts. Missing reads as a man. */
   sex?: Sex;
 };

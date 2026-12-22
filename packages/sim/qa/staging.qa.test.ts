@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { dressSite, IncidentSchema, siteLevel, stagePeople } from '@ci/shared';
+import { dressSite, IncidentSchema, MOVES, siteLevel, stagePeople } from '@ci/shared';
 import { CATALOG } from '../test/content';
 import { findPath } from '../src/nav';
 import { createWorld, emptyInput, runAct, stateHash, step } from '../src/index';
@@ -66,5 +66,48 @@ describe.each(calls.map((c) => [c.id, c] as const))('%s', (_, call) => {
     expect(stateHash(copy)).toBe(stateHash(w));
     for (const c of w.civilians) if (c.scared) expect(c.stage?.busy ?? false, c.id).toBe(false);
     if (w.driver.state !== 'standing') expect(w.driver.stage?.busy ?? false).toBe(false);
+  });
+});
+
+describe('whole-body moves and faces the script asks for', () => {
+  const start = () => createWorld(town, sample, { seed: 5, driverMode: 'comply' });
+  const run = (w: ReturnType<typeof start>, secs: number) => {
+    for (let i = 0; i < secs * 30; i++) step(w, emptyInput(w));
+  };
+
+  test('every move plays standing, face down and in cuffs, the same for a player who joins midway', () => {
+    for (const state of ['standing', 'prone', 'cuffed'] as const) {
+      const w = start();
+      run(w, 1);
+      w.driver.state = state;
+      for (const name of MOVES) {
+        runAct(w, { who: 'driver', do: name, face: 'yelling' });
+        run(w, 0.5);
+        const at = `${name} while ${state}`;
+        expect(w.driver.stage?.move?.name, at).toBe(name);
+        expect(w.driver.pose.every(Number.isFinite), at).toBe(true);
+        const copy = restore(town, sample, snapshot(w));
+        run(w, 0.2);
+        run(copy, 0.2);
+        expect(stateHash(copy), at).toBe(stateHash(w));
+      }
+    }
+  });
+
+  test('a face stays on until the next one, and a new state ends the move but not the face', () => {
+    const w = start();
+    run(w, 1);
+    runAct(w, { who: 'driver', do: 'elbow', face: 'defiant' });
+    run(w, 20);
+    const shown = () => w.frames.at(-1)!.driver.expression;
+    expect(shown()?.name).toBe('defiant');
+    runAct(w, { who: 'driver', do: 'foldArms' });
+    expect(w.driver.stage?.move).toBeUndefined();
+    runAct(w, { who: 'driver', face: 'smug' });
+    run(w, 0.2);
+    expect(shown()).toMatchObject({ name: 'smug', previous: { name: 'defiant' } });
+    runAct(w, { who: 'driver', face: null });
+    run(w, 2);
+    expect(shown()?.held).toBeUndefined();
   });
 });

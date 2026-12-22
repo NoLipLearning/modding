@@ -1,44 +1,8 @@
+import { FACES } from '@ci/shared';
 import compact from '../../../../content/dialogue/quickReplies.json' with { type: 'json' };
 import checkins from '../../../../content/dialogue/checkins.json' with { type: 'json' };
 import followups from '../../../../content/dialogue/continuations.json' with { type: 'json' };
-export const expressionNames = [
-  'disbelief',
-  'sheepish',
-  'smug',
-  'alarmed',
-  'deadpan',
-  'amused',
-  'sideeye',
-  'pleading',
-  'disgusted',
-  'confused',
-  'exhausted',
-  'relieved',
-  'terrified',
-  'panicked',
-  'trembling',
-  'frozen',
-  'furious',
-  'irritated',
-  'resentful',
-  'offended',
-  'guilty',
-  'evasive',
-  'innocent',
-  'forcedSmile',
-  'sarcastic',
-  'laughing',
-  'goofy',
-  'eyeRoll',
-  'tearful',
-  'devastated',
-  'disappointed',
-  'ashamed',
-  'flirty',
-  'impressed',
-  'judgmental',
-  'embarrassed',
-] as const;
+export const expressionNames = FACES;
 export type Expression = (typeof expressionNames)[number];
 export type ExpressionBeat = {
   name: Expression;
@@ -48,6 +12,8 @@ export type ExpressionBeat = {
   level?: 1 | 2 | 3 | 4 | 5;
   finish?: Expression;
   challenged?: boolean;
+  /** Asked for by the script: shows whatever else is going on, on the ground too. */
+  held?: true;
 };
 export type ExpressionCue = ExpressionBeat & { previous?: ExpressionBeat };
 const turns = ['open', 'detail', 'listen', 'close', 'help', 'heard'] as const;

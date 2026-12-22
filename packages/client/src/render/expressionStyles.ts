@@ -37,6 +37,9 @@ export const motion: Record<Expression, Motion> = {
   confused: [0.06, 0.085, -0.245, 0.45, 0.22],
   exhausted: [0.19, 0.055, 0.105, 0.58, -0.085],
   relieved: [0.14, -0.07, -0.035, 0.38, -0.105],
+  yelling: [-0.1, 0.03, 0.05, 0.12, 0.12],
+  defiant: [-0.2, 0.02, -0.04, 0.3, -0.03],
+  hurt: [-0.12, 0.08, 0.12, 0.08, 0.1],
 };
 // Independent eye and brow controls in the sculpted head's 320 x 384 face decal.
 type Shape = [
@@ -87,6 +90,9 @@ export const shape: Record<Expression, Shape> = {
   confused: [0.56, 1.06, 3, 23, -9, 16, 32, -6, -7],
   exhausted: [0.23, 0.2, -10, -8, 8, 6, 48, -10, 4],
   relieved: [0.45, 0.45, 13, 13, 13, 13, 58, 27, 0],
+  yelling: [0.78, 0.84, -2, 4, -20, -17, 46, -8, 3],
+  defiant: [0.42, 0.46, 8, 12, -5, -3, 30, -7, 0],
+  hurt: [0.05, 0.08, -10, -8, 16, 14, 58, -22, 5],
 };
 export const accents: Partial<Record<Expression, string>> = {
   terrified: 'rapidBlink',
@@ -113,4 +119,5 @@ export const accents: Partial<Record<Expression, string>> = {
   impressed: 'brow',
   judgmental: 'nose',
   embarrassed: 'suppress',
+  hurt: 'clench',
 };

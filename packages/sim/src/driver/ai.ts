@@ -12,7 +12,7 @@ import { freshLine } from './lines';
 import { moodPose } from '../faces';
 import { aimedAtDriver, chase, driverSay, dropPhone, setState, startExit, WALKBACK_STOP } from './actions';
 import { brawl } from './brawl';
-import { endDoing, seatedArms, stageTick } from '../stage';
+import { actedPose, endDoing, seatedArms, stageTick } from '../stage';
 import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
 import { fireTwist, updateJumpOut } from './twists';
 import { lineOfSight } from '../raycast';
@@ -55,6 +55,8 @@ export type DriverHooks = { fire(world: World): void; stab(world: World): void }
 /** What a man says when pepper spray makes him quit (one of the lines it always had). */
 const SPRAY_GIVE_UP = '*coughing* Okay! Okay! Stop! I give up!';
 
+/** States a scripted move may play in. Anything else (a fight, a taser, a run) has the body to itself. */
+const ACTS_IN: readonly string[] = ['in_car', 'standing', 'prone', 'cuffed'];
 /** How fast he walks when the call's stage sends him somewhere (m/s). */
 const STAGE_WALK = 1.25;
 
@@ -607,6 +609,13 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       break;
   }
   if (d.state === 'in_car' && !d.slump) target = seatedArms(world, d, target);
+  // The script has him in the middle of a move (acting.ts), in the seat, on the ground or in cuffs.
+  const acted = ACTS_IN.includes(d.state) && !d.slump && !d.ragdoll ? actedPose(world, d) : null;
+  if (acted) {
+    target = acted.pose;
+    yawT = acted.yaw;
+    poseRate = acted.rate;
+  }
   if (world.scene?.pose) target = scenePose(world, target) as number[];
   // A hand sliding to the waistband (the draw wind-up) shows whatever he was doing.
   if (windingUp(d, 'draw')) target = POSES.reach;
@@ -638,7 +647,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   for (let i = 0; i < target.length; i++) d.blend[i] = damp(d.blend[i] ?? 0, target[i] ?? 0, poseRate, DT);
   const out = d.blend.slice();
   // A drunk sways whatever he is doing; the other moods' fidgets would undo a staged pose.
-  if (!staged || d.temper.kind === 'drunk') temperPose(world, d, out);
+  if ((!staged && !acted) || d.temper.kind === 'drunk') temperPose(world, d, out);
   const charging = d.state === 'armed' && d.knifeOut && dist > STAB_REACH * 0.85 && !windingUp(d);
   if (d.state === 'flee' || charging) {
     const s = Math.sin(d.runPhase);

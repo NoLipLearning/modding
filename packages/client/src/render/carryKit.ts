@@ -52,6 +52,26 @@ const HOLDS: Record<string, () => THREE.Group> = {
       .tube(0x2a5ab0, [0.024, 0.024, 0.02], [0, 0.2, 0])
       .box(0x2a5ab0, [0.092, 0.05, 0.092], [0, 0.07, 0])
       .build('hold:milk'),
+  // Lying along +x, like the phone: they stick out of the fist toward the reader.
+  papers: () =>
+    new PartKit()
+      .box(0xf6f2e6, [0.24, 0.004, 0.17], [0.1, 0.004, 0], [0, 0.05, 0])
+      .box(0xe8f0f6, [0.23, 0.004, 0.16], [0.11, 0.009, 0.008], [0, -0.07, 0.02])
+      .box(0x8a8f98, [0.15, 0.002, 0.008], [0.11, 0.013, 0.03], [0, -0.07, 0.02])
+      .box(0x8a8f98, [0.15, 0.002, 0.008], [0.11, 0.013, 0], [0, -0.07, 0.02])
+      .box(0x8a8f98, [0.1, 0.002, 0.008], [0.09, 0.013, -0.03], [0, -0.07, 0.02])
+      .build('hold:papers'),
+  envelope: () =>
+    new PartKit()
+      .box(0xfbfaf4, [0.22, 0.008, 0.11], [0.1, 0.004, 0])
+      .box(0xd8d4c6, [0.12, 0.002, 0.006], [0.1, 0.009, 0.02], [0, 0.5, 0])
+      .box(0xd8d4c6, [0.12, 0.002, 0.006], [0.1, 0.009, -0.02], [0, -0.5, 0])
+      .build('hold:envelope'),
+  pen: () =>
+    new PartKit()
+      .tube(0x20304a, [0.008, 0.008, 0.13], [0, 0.02, 0])
+      .tube(0xd8dce2, [0.008, 0.002, 0.02], [0, 0.095, 0])
+      .build('hold:pen'),
 };
 /** Every name `hold` may use. */
 export const HOLD_KINDS: readonly string[] = [
@@ -60,7 +80,16 @@ export const HOLD_KINDS: readonly string[] = [
 ];
 
 /** Items modelled lying along +x that point out of the fist instead of standing in it. */
-const LYING: readonly string[] = ['knife', 'flashlight', 'phone', 'licence', 'wallet', 'baggie'];
+const LYING: readonly string[] = [
+  'knife',
+  'flashlight',
+  'phone',
+  'licence',
+  'wallet',
+  'baggie',
+  'papers',
+  'envelope',
+];
 
 /** One held or put-down thing, resting on its base at the origin. */
 export function buildHold(kind: string): THREE.Group | null {

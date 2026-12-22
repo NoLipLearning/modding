@@ -111,6 +111,13 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
     hair = Math.max(ell(mx, my, mz, 0, 1.732, -0.016, 0.111, 0.116, 0.123), cut);
   else if (v.hair === 'buzz') hair = Math.max(ell(mx, my, mz, 0, 1.708, -0.006, 0.103, 0.118, 0.113), cut);
   else if (v.hair === 'curly') hair = Math.max(ell(mx, my, mz, 0, 1.742, -0.02, 0.124, 0.124, 0.128), cut);
+  // A big set perm: the round of it stands well out from the head, down to the jaw, knobbly all over.
+  if (v.hair === 'curly' && f) {
+    const knobs = 0.007 * Math.sin(mx * 95) * Math.sin(my * 95) * Math.sin(mz * 95 + 1);
+    const puff = ell(mx, my, mz, 0, 1.735, -0.03, 0.138, 0.13, 0.13) + knobs;
+    const open = Math.max(ell(mx, my, mz, 0, 1.672, 0.115, 0.096, 0.096, 0.13), -(mz - 0.005)); // the face
+    hair = Math.max(puff, -open);
+  }
   // Short hair is swept up and to one side at the front, so it reads as hair and not as paint.
   if (v.hair === 'short') hair = smin(hair, ell(mx, my, mz, 0.022, 1.806, 0.058, 0.062, 0.03, 0.05), 0.02);
   if (v.hair === 'long' && f) {
@@ -318,6 +325,27 @@ function wearOver(x: number, y: number, z: number, v: Variant, t: number): numbe
       for (let i = 0; i < 4; i++)
         lump(sph(x, y, z, 0.035, 1.47 - i * 0.09, frontAt(1.47 - i * 0.09), 0.013), Slot.wearLight);
       break;
+    case 'western': {
+      // A dark yoke dipping to a point over each side of the chest, pale piping, pearl snaps.
+      const yoke = (yy: number) => 1.475 + Math.abs(ax - 0.1) * 0.4 - yy;
+      put(Math.max(yoke(y), y - 1.585), 0.007, Slot.wear);
+      put(Math.abs(yoke(y)) - 0.007, 0.01, Slot.wearLight);
+      put(Math.max(front, ax - 0.016, band(1.08, 1.56)), 0.008, Slot.topDark);
+      for (let i = 0; i < 5; i++)
+        lump(sph(x, y, z, 0, 1.52 - i * 0.09, frontAt(1.52 - i * 0.09), 0.013), Slot.wearLight);
+      // A red neckerchief, knotted.
+      put(Math.max(band(1.545, 1.62), Math.hypot(x, z + 0.01) - 0.14), 0.022, Slot.wearAccent);
+      lump(ell(x, y, z, 0.03, 1.535, frontAt(1.53) + 0.008, 0.026, 0.034, 0.018), Slot.wearAccent);
+      break;
+    }
+    case 'workwear':
+      put(Math.max(front, ax - 0.014, band(1.08, 1.57)), 0.007, Slot.topDark);
+      for (let i = 0; i < 4; i++)
+        lump(sph(x, y, z, 0, 1.5 - i * 0.1, frontAt(1.5 - i * 0.1), 0.01), Slot.wearDark);
+      put(Math.max(front, Math.abs(ax - 0.1) - 0.045, band(1.31, 1.42)), 0.009, Slot.wearDark); // pockets
+      put(Math.max(front, Math.abs(ax - 0.1) - 0.047, band(1.385, 1.42)), 0.013, Slot.top); // their flaps
+      put(Math.max(band(1.55, 1.61), Math.hypot(x, z + 0.01) - 0.13), 0.018, Slot.topDark); // the collar
+      break;
     case 'polo':
       put(Math.max(front, ax - 0.014, band(1.44, 1.6)), 0.007, Slot.topDark); // the placket
       for (let i = 0; i < 3; i++)
@@ -368,6 +396,14 @@ function hipsSdf(x: number, y: number, z: number, v: Variant): number {
   const hip = v.fem ? 0.035 : 0; // a woman's hips flare out under the belt
   const pelvis = rbox(x, y, z, 0, 0.985, 0.01 * b, waistX + hip, 0.09, waistZ + 0.004, 0.07);
   const belt = rbox(x, y, z, 0, 1.06, 0.012 * b, waistX + 0.008, 0.026, waistZ + 0.008, 0.02);
+  // A rodeo buckle the size of a saucer.
+  if (v.wear === 'western') {
+    const plate = ell(x, y, z, 0, 1.06, waistZ + 0.014 + 0.012 * b, 0.052, 0.036, 0.016);
+    if (plate < Math.min(pelvis, belt)) {
+      out.slot = Slot.buckle;
+      return plate;
+    }
+  }
   if (belt < pelvis && y > 1.03) {
     out.slot = z > 0.08 && Math.abs(x) < 0.03 ? Slot.buckle : Slot.belt;
     return belt;
@@ -507,7 +543,7 @@ export const SEGMENTS: readonly SegmentDef[] = [
     head: false,
     sample: at(hipsSdf, [0, 0.97, 0]),
     bone: pelvisBone,
-    variantKey: (v) => `${v.belly}${v.fem ? 'f' : ''}`,
+    variantKey: (v) => `${v.belly}${v.fem ? 'f' : ''}${v.wear === 'western' ? 'w' : ''}`,
   },
   {
     name: 'spine',

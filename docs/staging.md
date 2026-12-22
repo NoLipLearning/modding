@@ -70,7 +70,29 @@ a taser, cuffs, a run, a fight. What they held falls to the ground; what they we
 - **`walk`** needs `to`: goes round walls and furniture, stops `stop` metres short, then does `then`.
   If there is no way there they stay put. With `wary` they only move while you aren't looking at them.
 - **`hold`, `put`, `wear`, `unwear`:** `put` sets down what they hold, at their feet or on `to`.
+- **`face`:** the face they pull from now on, whatever they are doing or saying, until the next one
+  (`null`: their own again). Names: `/stage.html?show=faces`. The script's own: `yelling`, `defiant`
+  (chin up, lips pressed), `hurt`. For surprise use `alarmed`, for a flat stare `deadpan`, for a smirk
+  `smug`.
 - **Pieces:** `set` is `gone`, `here`, or a word the piece's own `update` knows.
+
+### Whole-body moves (close-up scenes)
+
+`do` also takes one of these. Each holds, with its own small motion, until the next `do`; `look` turns
+the head without ending it. They work in the seat, standing, on the ground and in cuffs. A taser, a
+shot or a new state (an order that works, being cuffed) ends them, so say the next one after it.
+See them on `/stage.html?show=moves`, or one of them in time with `&move=kick&every=0.07`.
+
+| Where         | Moves                                                                                                                                                                                                                                                                                                      |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Driver's seat | `sill` (forearm on the window sill), `leanOut` (further out, squinting up), `palms` (both hands out to you), `dig` (turned away, rummaging), `papers` (head down, leafing; hold `papers`), `readPaper` (sheet up by the face; hold `papers`), `sign` (hold `pen`), `wheel` (hand on the wheel, won't look) |
+| At the door   | `seatOut` (door open, sat facing out, arguing), `pullDoor` (1.6 s: reaches for the door, leans back in), `pulledOut` (1.4 s: seat to face down)                                                                                                                                                            |
+| On the ground | `elbow` (sat propped on one arm, jabbing a finger), `kick` (1 s, hits at 0.4 s, back to `elbow`), `zapped` (4 s: stiff, limp, back up to `elbow`), `pullFree` (1.7 s: face down to `elbow`), `rollOver` (3 s: hands and knees, then face down, back to you)                                                |
+| In cuffs      | `cuffedSit` (legs out), `lifted` (2.3 s: up to `cuffedStand`), `cuffedStand` (back to the officer, looks over a shoulder), `backSeat` (looks up at you), `backSeatAway` (won't look, head back now and then)                                                                                               |
+| Someone else  | `lift` (2.2 s: both hands under an arm, and up; same timing as `lifted`)                                                                                                                                                                                                                                   |
+
+A look may also pin `hairdo` (`short`, `long`, `buzz`, `bald`, `bun`, `curly`), `old: true` (lines in the
+face) and the outfits `western` and `workwear`, which nobody is given at random.
 
 An act for someone who isn't on this run (a bystander who didn't turn up) does nothing.
 

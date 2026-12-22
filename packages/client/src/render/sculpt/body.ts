@@ -185,7 +185,7 @@ function paint(color: Float32Array, slots: Float32Array, palette: Float32Array):
 }
 
 /** Outfits with long sleeves, the belly each build gets, and how wide its torso is drawn (plan C8). */
-const LONG_SLEEVES = new Set(['hoodie', 'suit', 'cardigan', 'robe', 'jogger']);
+const LONG_SLEEVES = new Set(['hoodie', 'suit', 'cardigan', 'robe', 'jogger', 'western', 'workwear']);
 const BELLY: Record<Build, 0 | 1 | 2> = { slim: 0, average: 1, heavy: 2, stocky: 1 };
 export const BUILD_WIDTH: Record<Build, number> = { slim: 0.9, average: 1, heavy: 1.06, stocky: 1.12 };
 /**
@@ -228,15 +228,15 @@ export function variantFor(c: SculptColors): Variant {
     : fem
       ? pick(['long', 'long', 'bun', 'long', 'long', 'long', 'bun', 'long'] as const, 2)
       : pick(['short', 'long', 'buzz', 'cap', 'bald', 'bun', 'curly', 'short'] as const, 2);
-  const beard = !officer && !fem && (seed >> 3) % 3 === 0 && hair !== 'cap';
+  const beard = !c.hairdo && !officer && !fem && (seed >> 3) % 3 === 0 && hair !== 'cap';
   const outfit = c.outfit ?? 'tee';
   return {
     vest: officer,
     longSleeves: officer || LONG_SLEEVES.has(outfit),
     // A worn hat sits on real hair, not on the sculpted cap.
-    hair: c.hat && hair === 'cap' ? 'short' : hair,
+    hair: c.hairdo && !officer ? c.hairdo : c.hat && hair === 'cap' ? 'short' : hair,
     beard,
-    stache: !fem && !beard && (seed >> 7) % (officer ? 3 : 6) === 0,
+    stache: !c.hairdo && !fem && !beard && (seed >> 7) % (officer ? 3 : 6) === 0,
     belly: c.build ? BELLY[c.build] : pick([0, 1, 1, 2] as const, 9),
     shirt: officer
       ? 0

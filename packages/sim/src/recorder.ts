@@ -100,7 +100,7 @@ function suspectFrame(d: Driver, t: number): Frame['driver'] {
       ? { expression: d.reaction }
       : {}),
     ...(d.personality ? { personality: d.personality.id } : {}),
-    ...stageFrame(d.stage),
+    ...(d.hp > 0 ? stageFrame(d.stage, t) : stageFrame(d.stage, Infinity)),
   };
 }
 
@@ -163,10 +163,11 @@ const KEY_EVENTS = new Set([
 ]);
 
 /** What someone holds, wears and looks at because the call's stage says so. */
-const stageFrame = (s: StageBody | undefined) => ({
+const stageFrame = (s: StageBody | undefined, t: number) => ({
   ...(s?.hold ? { hold: s.hold } : {}),
   ...(s?.wear?.length ? { wear: s.wear } : {}),
   ...(s?.gaze !== undefined ? { gaze: s.gaze } : {}),
+  ...(s?.face && t < (s.face.release ?? s.face.until) ? { expression: s.face } : {}),
 });
 
 /** Someone drew, dropped or swapped something between these two frames: the video must keep both. */
@@ -308,7 +309,7 @@ export function recordFrame(world: World): void {
       pose: c.pose.slice(),
       phone: c.phoneOut,
       gone: c.state === 'gone',
-      ...stageFrame(c.stage),
+      ...stageFrame(c.stage, world.t),
     })),
     ...(world.pieces ? { pieces: world.pieces } : {}),
     ...(world.litter ? { litter: world.litter } : {}),
