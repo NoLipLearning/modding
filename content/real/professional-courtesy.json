@@ -1,0 +1,816 @@
+{
+ "id": "real-professional-courtesy",
+ "walkOns": false,
+ "title": "Professional Courtesy: Route 9",
+ "mission": 1,
+ "level": "route9",
+ "site": {
+  "kind": "roadside"
+ },
+ "place": "Route 9",
+ "when": [
+  "night"
+ ],
+ "longGun": "unwarranted",
+ "real": {
+  "blurb": "A silver sedan doing 11 in a 35. You know the driver. He would rather you didn't.",
+  "practice": true,
+  "basis": "Made up. Written in the style of several traffic stops of off-duty officers. It is not one real video."
+ },
+ "briefing": {
+  "rows": [
+   {
+    "k": "Unit",
+    "v": "12, solo"
+   },
+   {
+    "k": "Call",
+    "v": "Traffic stop, possible impaired driver"
+   },
+   {
+    "k": "Where",
+    "v": "Route 9 near mile marker 14"
+   },
+   {
+    "k": "Vehicle",
+    "v": "Sedan, 11 mph in a 35"
+   }
+  ],
+  "caption": "Traffic stop, Route 9"
+ },
+ "roles": {
+  "driver": {
+   "exitAfter": [
+    22,
+    30
+   ],
+   "staysInCar": true,
+   "label": "Teller",
+   "temper": "drunk"
+  }
+ },
+ "intents": {
+  "fight": 0,
+  "comply": 1,
+  "flee": 0
+ },
+ "asHappened": {
+  "intent": "comply"
+ },
+ "beats": [],
+ "reachItem": {
+  "fight": "phone",
+  "comply": "phone",
+  "flee": "phone"
+ },
+ "dispatch": [
+  {
+   "at": 1.2,
+   "text": "Twelve, go ahead with your stop."
+  }
+ ],
+ "lines": {
+  "agit": [
+   "What are we doing.",
+   "Is this... are we doing this?",
+   "It's cold."
+  ],
+  "gunOut": [
+   "Hey. Hey. Put that away.",
+   "What is that. What are you doing?"
+  ],
+  "reach": [
+   "It's my phone. It's a phone."
+  ],
+  "recording": [
+   "I'm calling somebody."
+  ],
+  "stall": [
+   "Just a second."
+  ],
+  "refuse": [
+   "No. Come on.",
+   "I'm not doing that."
+  ],
+  "yelled": [
+   "Okay. Jesus."
+  ],
+  "calmOk": [
+   "Okay."
+  ],
+  "calmMeh": [
+   "Yeah, I'm calm."
+  ],
+  "explainOk": [
+   "I know what you do."
+  ],
+  "explainNo": [
+   "You already said that."
+  ]
+ },
+ "talk": [
+  "calm",
+  "arrest"
+ ],
+ "radio": [
+  "backup",
+  "ems",
+  "shotsFired"
+ ],
+ "objectives": [
+  {
+   "id": "contact",
+   "text": "Walk up to the driver's window",
+   "done": {
+    "near": "driverDoor",
+    "radius": 2.8
+   }
+  },
+  {
+   "id": "resolve",
+   "text": "Decide what happens to him",
+   "nudge": "Twelve, what are you doing with that stop?",
+   "done": {
+    "any": [
+     {
+      "event": "cuffed"
+     },
+     {
+      "event": "end",
+      "where": {
+       "reason": "scene"
+      }
+     }
+    ]
+   },
+   "failed": {
+    "any": [
+     {
+      "event": "down",
+      "where": {
+       "dead": true
+      }
+     },
+     {
+      "event": "officerDown"
+     },
+     {
+      "event": "escaped"
+     }
+    ]
+   }
+  }
+ ],
+ "triggers": [
+  {
+   "id": "arrested",
+   "when": {
+    "event": "cuffed"
+   },
+   "do": [
+    {
+     "end": 8,
+     "reason": "cleared"
+    }
+   ]
+  }
+ ],
+ "grading": {
+  "goodEndings": [
+   "cuffed",
+   "talked"
+  ]
+ },
+ "endings": [
+  {
+   "id": "technical",
+   "name": "Technical Difficulties",
+   "text": "The camera experienced a technical difficulty.",
+   "when": {
+    "flag": "cameraOff"
+   }
+  },
+  {
+   "id": "rideHome",
+   "name": "Ride Home",
+   "text": "No report was filed. The mileage was.",
+   "when": {
+    "flag": "rideHome"
+   }
+  },
+  {
+   "id": "paidLeave",
+   "name": "Paid Leave",
+   "text": "Arrested on suspicion of driving under the influence. He starts his paid leave Monday. So do you.",
+   "when": {
+    "cuffed": true,
+    "shotsMax": 0
+   }
+  },
+  {
+   "id": "worse",
+   "name": "It Got Worse",
+   "text": "The department is reviewing the footage. The department would like there to be less of it.",
+   "when": {}
+  }
+ ],
+ "scenes": [
+  {
+   "id": "stop",
+   "within": 2.6,
+   "first": true,
+   "if": "seated",
+   "start": "open",
+   "away": {
+    "dist": 7.5,
+    "lines": [
+     "Hey. Where you going?",
+     "Are we good?",
+     "I'm just gonna sit here."
+    ]
+   },
+   "broken": {
+    "any": [
+     "Whoa. Hey. Hey."
+    ]
+   },
+   "props": {
+    "cake": {
+     "kind": "cake",
+     "at": {
+      "x": -4.98,
+      "y": 0.62,
+      "z": 7.05
+     }
+    }
+   },
+   "nodes": [
+    {
+     "id": "open",
+     "steps": [
+      {
+       "who": "officer",
+       "say": "Evening. You know how, uh, how slow you were going?"
+      },
+      {
+       "who": "driver",
+       "say": "Hey. Hey, bud.",
+       "gap": 0.8
+      },
+      {
+       "who": "officer",
+       "say": "Sir?"
+      },
+      {
+       "who": "driver",
+       "say": "Is it still doing that?"
+      },
+      {
+       "who": "officer",
+       "say": "Is what doing what?"
+      },
+      {
+       "who": "driver",
+       "say": "No, the... no. You're fine.",
+       "gap": 0.6
+      },
+      {
+       "wait": 2.4
+      },
+      {
+       "who": "driver",
+       "say": "That on?"
+      },
+      {
+       "who": "officer",
+       "say": "Is what on?"
+      },
+      {
+       "who": "driver",
+       "say": "The, uh.",
+       "gap": 0.6
+      },
+      {
+       "pose": "chest"
+      },
+      {
+       "wait": 1.4
+      },
+      {
+       "pose": "none"
+      }
+     ],
+     "fork": {
+      "choices": [
+       {
+        "label": "Yeah, it's on",
+        "say": "Yeah, it's on.",
+        "next": "itsOn"
+       },
+       {
+        "label": "Say nothing",
+        "next": "quiet"
+       },
+       {
+        "label": "Been drinking tonight?",
+        "say": "Have you been drinking tonight?",
+        "next": "drinking"
+       }
+      ],
+      "silence": {
+       "after": 9,
+       "next": "quiet"
+      }
+     }
+    },
+    {
+     "id": "itsOn",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "Okay. No, that's good. That's good."
+      },
+      {
+       "who": "driver",
+       "say": "They're good, those.",
+       "gap": 2
+      }
+     ],
+     "next": "join"
+    },
+    {
+     "id": "quiet",
+     "steps": [
+      {
+       "flag": "saidNothing"
+      },
+      {
+       "wait": 3
+      },
+      {
+       "who": "driver",
+       "say": "I had a couple. I had... it was a thing. For Gary."
+      },
+      {
+       "who": "driver",
+       "say": "You're not gonna say anything?",
+       "gap": 3
+      },
+      {
+       "who": "driver",
+       "say": "Okay.",
+       "gap": 2
+      }
+     ],
+     "next": "join"
+    },
+    {
+     "id": "drinking",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "Tonight?",
+       "gap": 0.7
+      },
+      {
+       "who": "officer",
+       "say": "Yeah."
+      },
+      {
+       "who": "driver",
+       "say": "What time is it?",
+       "gap": 0.9
+      }
+     ],
+     "next": "join"
+    },
+    {
+     "id": "join",
+     "steps": [
+      {
+       "who": "officer",
+       "say": "Where you coming from?",
+       "gap": 0.8,
+       "if": "!saidNothing"
+      },
+      {
+       "who": "driver",
+       "say": "It was Gary's thing.",
+       "gap": 0.6
+      },
+      {
+       "who": "officer",
+       "say": "Okay. Did you drink at Gary's thing?"
+      },
+      {
+       "pose": "reachOver"
+      },
+      {
+       "who": "driver",
+       "say": "They had a cake.",
+       "gap": 1.2
+      },
+      {
+       "wait": 1.2
+      },
+      {
+       "pose": "none"
+      },
+      {
+       "who": "officer",
+       "say": "Sir, how much have you-"
+      },
+      {
+       "who": "driver",
+       "say": "You know who I am, right?",
+       "gap": 0
+      },
+      {
+       "who": "dispatch",
+       "say": "Twelve, that's, uh. That comes back to the department.",
+       "gap": 0.9
+      },
+      {
+       "who": "dispatch",
+       "say": "You want me to run it again?",
+       "gap": 2
+      },
+      {
+       "who": "driver",
+       "say": "Tell her no."
+      }
+     ],
+     "fork": {
+      "choices": [
+       {
+        "label": "Run it again",
+        "say": "Run it again.",
+        "next": "again"
+       },
+       {
+        "label": "No, I'm good",
+        "say": "No, I'm good.",
+        "next": "imGood"
+       },
+       {
+        "label": "Step out for me",
+        "cmd": "out",
+        "say": "Go ahead and step out for me.",
+        "next": "stepOut"
+       }
+      ],
+      "silence": {
+       "after": 10,
+       "next": "again"
+      }
+     }
+    },
+    {
+     "id": "again",
+     "steps": [
+      {
+       "who": "dispatch",
+       "say": "Okay."
+      },
+      {
+       "who": "dispatch",
+       "say": "Yeah. No. Same.",
+       "gap": 3
+      },
+      {
+       "who": "driver",
+       "say": "I told you to tell her no."
+      },
+      {
+       "who": "officer",
+       "say": "Go ahead and step out for me.",
+       "gap": 0.8
+      }
+     ],
+     "next": "stepOut"
+    },
+    {
+     "id": "imGood",
+     "steps": [
+      {
+       "who": "dispatch",
+       "say": "You sure?"
+      },
+      {
+       "who": "driver",
+       "say": "He's good.",
+       "gap": 0.2
+      },
+      {
+       "who": "dispatch",
+       "say": "Who's that?",
+       "gap": 0.7
+      },
+      {
+       "who": "officer",
+       "say": "Go ahead and step out for me.",
+       "gap": 1.4
+      }
+     ],
+     "next": "stepOut"
+    },
+    {
+     "id": "stepOut",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "Come on.",
+       "gap": 0.6
+      },
+      {
+       "who": "officer",
+       "say": "Sir."
+      },
+      {
+       "who": "driver",
+       "say": "Come on, man. What are you, what, two years on?"
+      },
+      {
+       "who": "officer",
+       "say": "Step out of the car.",
+       "gap": 0.7
+      },
+      {
+       "wait": 0.8
+      },
+      {
+       "sound": "carDoor"
+      },
+      {
+       "do": "exit"
+      },
+      {
+       "prop": "cake",
+       "to": {
+        "x": -3.45,
+        "y": 0.02,
+        "z": 6.45
+       }
+      },
+      {
+       "who": "driver",
+       "say": "Ah, no. No, no, no.",
+       "gap": 0.4
+      },
+      {
+       "wait": 3.6
+      },
+      {
+       "who": "driver",
+       "say": "That was for his wife."
+      },
+      {
+       "who": "officer",
+       "say": "Is she... whose wife?",
+       "gap": 0.8
+      },
+      {
+       "who": "driver",
+       "say": "Can you just... two minutes. Like the battery died.",
+       "gap": 1
+      }
+     ],
+     "fork": {
+      "choices": [
+       {
+        "label": "Turn the camera off",
+        "next": "camOff"
+       },
+       {
+        "label": "I can't do that",
+        "say": "I can't do that.",
+        "next": "camOn"
+       },
+       {
+        "label": "Call your supervisor",
+        "next": "super"
+       }
+      ],
+      "silence": {
+       "after": 11,
+       "next": "camOn"
+      }
+     }
+    },
+    {
+     "id": "camOff",
+     "steps": [
+      {
+       "flag": "cameraOff"
+      },
+      {
+       "who": "driver",
+       "say": "Is it off?",
+       "gap": 0.5
+      },
+      {
+       "wait": 0.5
+      },
+      {
+       "cam": "off"
+      },
+      {
+       "wait": 2
+      },
+      {
+       "do": "gone"
+      },
+      {
+       "sound": "carDoor"
+      },
+      {
+       "wait": 3
+      },
+      {
+       "cam": "on"
+      },
+      {
+       "wait": 3
+      },
+      {
+       "who": "dispatch",
+       "say": "Twelve, you still out with that one?"
+      }
+     ],
+     "end": 4.5
+    },
+    {
+     "id": "camOn",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "No. I know. I know you can't.",
+       "gap": 0.6
+      },
+      {
+       "who": "driver",
+       "say": "Can you, though?",
+       "gap": 2
+      },
+      {
+       "who": "officer",
+       "say": "Walk to me. Heel to toe.",
+       "gap": 0.8
+      },
+      {
+       "who": "driver",
+       "say": "Which one's the heel.",
+       "gap": 0.9
+      }
+     ],
+     "next": "last"
+    },
+    {
+     "id": "super",
+     "steps": [
+      {
+       "wait": 1.5
+      },
+      {
+       "sound": "phone"
+      },
+      {
+       "wait": 2.2
+      },
+      {
+       "sound": "phone"
+      },
+      {
+       "wait": 1.4
+      },
+      {
+       "pose": "phone"
+      },
+      {
+       "wait": 0.8
+      },
+      {
+       "who": "driver",
+       "say": "...Teller."
+      },
+      {
+       "who": "officer",
+       "say": "Hey. It's me.",
+       "gap": 2
+      },
+      {
+       "who": "driver",
+       "say": "Yeah.",
+       "gap": 0.6
+      },
+      {
+       "who": "driver",
+       "say": "What do you got?",
+       "gap": 2
+      },
+      {
+       "wait": 1.2
+      },
+      {
+       "pose": "none"
+      }
+     ],
+     "next": "last"
+    },
+    {
+     "id": "last",
+     "steps": [
+      {
+       "wait": 0.8
+      }
+     ],
+     "fork": {
+      "choices": [
+       {
+        "label": "Get on your knees",
+        "cmd": "ground",
+        "say": "Get on your knees for me.",
+        "next": "arrest"
+       },
+       {
+        "label": "I'll run you home",
+        "say": "Come on. I'll run you home.",
+        "next": "home"
+       }
+      ]
+     }
+    },
+    {
+     "id": "arrest",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "Okay. Okay.",
+       "gap": 1
+      },
+      {
+       "do": "kneel"
+      }
+     ],
+     "done": true
+    },
+    {
+     "id": "home",
+     "steps": [
+      {
+       "flag": "rideHome"
+      },
+      {
+       "who": "driver",
+       "say": "Okay.",
+       "gap": 0.8
+      },
+      {
+       "cam": "off"
+      },
+      {
+       "sound": "carDoor"
+      },
+      {
+       "wait": 2.5
+      },
+      {
+       "who": "driver",
+       "say": "You're drifting."
+      },
+      {
+       "who": "officer",
+       "say": "I'm in the lane."
+      },
+      {
+       "who": "driver",
+       "say": "Okay.",
+       "gap": 0.8
+      }
+     ],
+     "end": 3
+    }
+   ]
+  },
+  {
+   "id": "cuffed",
+   "within": 5,
+   "if": "cuffed",
+   "start": "cake",
+   "nodes": [
+    {
+     "id": "cake",
+     "steps": [
+      {
+       "who": "driver",
+       "say": "Is the cake coming?",
+       "gap": 1.5
+      }
+     ],
+     "done": true
+    }
+   ]
+  }
+ ],
+ "intro": "Traffic stop on Route 9."
+}

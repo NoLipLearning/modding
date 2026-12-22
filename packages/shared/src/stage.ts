@@ -1,0 +1,140 @@
+import { z } from 'zod';
+
+/**
+ * How a call's scene is dressed and what people in it do (`stage` in an incident file):
+ *  - `pieces`: things that are there only during this call (a broken bottle, a tipped stool);
+ *  - `people`: where each person really starts, what they wear, hold and are doing when you arrive;
+ *  - `car`: changes to the stopped car (paint, damage).
+ * Acts change any of it while the call plays, from a trigger or a line of a conversation.
+ * docs/staging.md lists the names and gives examples.
+ */
+
+const OffS = z.object({ x: z.number(), y: z.number(), z: z.number() }).partial().strict();
+
+/** How a body is held. It stays so until an order, a fright or another act ends it. */
+export const BODIES = ['stand', 'sit', 'sitFloor', 'crouch', 'lie', 'lean'] as const;
+/** What the arms do meanwhile (`free`: whatever suits the body and what is in the hand). */
+export const ARMS = [
+  'free',
+  'foldArms',
+  'hipHands',
+  'call',
+  'drink',
+  'holdNose',
+  'holdArm',
+  'handsBack',
+  'carry',
+  'hover',
+] as const;
+/** Things done once (about a second), after which the person goes back to what they were doing. */
+export const GESTURES = ['point', 'shove', 'pat', 'wave', 'keys', 'tryHandle'] as const;
+const ArmsS = z.enum(ARMS);
+/** `do` takes either kind: an arms word leaves the body as it is. */
+const DoingS = z.enum([...BODIES, ...ARMS]);
+const DoS = z.enum([...BODIES, ...ARMS, ...GESTURES, 'walk', 'look']);
+export type Body = (typeof BODIES)[number];
+export type Arms = z.infer<typeof ArmsS>;
+export type Doing = z.infer<typeof DoingS>;
+export type Gesture = (typeof GESTURES)[number];
+
+/**
+ * `who` is `driver`, `extra1`, `extra2` or a bystander's id. `to` is a person, `officer`, a piece's
+ * id or a point of the place; it is who or what they walk to, look at, point at or turn to.
+ */
+const PersonActS = z
+  .object({
+    who: z.string(),
+    do: DoS.optional(),
+    arms: ArmsS.optional(),
+    to: z.string().optional(),
+    /** walk: how close they come (metres), and what they do when they get there. */
+    stop: z.number().min(0).optional(),
+    then: DoingS.optional(),
+    /** walk: only while the officer isn't looking at them. */
+    wary: z.literal(true).optional(),
+    /** sit: height of the seat (0.45 a bench or couch, 0.75 a bar stool). */
+    h: z.number().positive().optional(),
+    /** point, look and the other short ones: for how long (seconds). */
+    secs: z.number().positive().optional(),
+    /** What is in the right hand from now on (null: nothing). */
+    hold: z.string().nullable().optional(),
+    /** Puts down what they hold: at their feet, or on the piece or point `to`. */
+    put: z.literal(true).optional(),
+    wear: z.string().optional(),
+    unwear: z.string().optional(),
+  })
+  .strict()
+  .refine(
+    (a) => a.do || a.arms || a.hold !== undefined || a.put || a.wear || a.unwear,
+    'this act does nothing',
+  )
+  .refine((a) => (a.do !== 'walk' && a.do !== 'look') || a.to, 'walk and look need a "to"');
+/** `set` is a word the piece knows (docs/staging.md), or `gone` / `here` for any piece. */
+const PieceActS = z.object({ piece: z.string(), set: z.string() }).strict();
+export const ActSchema = z.union([PersonActS, PieceActS]);
+export type Act = z.infer<typeof ActSchema>;
+export type PersonAct = z.infer<typeof PersonActS>;
+
+const PieceS = z
+  .object({
+    /** Needed when an act changes it or a person goes to it. */
+    id: z.string().optional(),
+    /** Which model (see the client's `setKit.ts`). */
+    kind: z.string(),
+    /** A point of the place, or `suspectCar`. */
+    at: z.string(),
+    /** Metres from there, in the scene's own direction (for a car: +z ahead of it, +x its left side). */
+    off: OffS.optional(),
+    rotY: z.number().optional(),
+    scale: z.number().positive().optional(),
+    /** Not there at first: it appears when an act sets it to anything else. */
+    gone: z.literal(true).optional(),
+    /** Blocks people and bullets: a box this size standing on the spot. */
+    solid: z.object({ w: z.number(), h: z.number(), d: z.number() }).strict().optional(),
+    params: z.record(z.string(), z.unknown()).optional(),
+    /** Only at these places (a call that can happen at several). */
+    sites: z.array(z.string()).min(1).optional(),
+    /** Only when this version of the story is the true one (the `id` of a `cast` entry). */
+    version: z.string().optional(),
+  })
+  .strict();
+export type StagePiece = z.infer<typeof PieceS>;
+
+const PersonS = z
+  .object({
+    /** Starts here instead of their own start point. */
+    at: z.string().optional(),
+    off: OffS.optional(),
+    do: DoingS.optional(),
+    arms: ArmsS.optional(),
+    h: z.number().positive().optional(),
+    /** Who or what they face while doing it. */
+    to: z.string().optional(),
+    hold: z.string().optional(),
+    wear: z.array(z.string()).optional(),
+    /** Looks somewhere else whenever the officer looks at them. */
+    shy: z.boolean().optional(),
+    /** Keeps their back away from the officer: whatever is on it stays out of sight. */
+    hidesBack: z.boolean().optional(),
+    /** Only at these places. */
+    sites: z.array(z.string()).min(1).optional(),
+    /** Laid over the rest when this version of the story is the true one. */
+    versions: z
+      .record(
+        z.string(),
+        z.object({ hold: z.string(), wear: z.array(z.string()), do: DoingS, arms: ArmsS }).partial(),
+      )
+      .optional(),
+  })
+  .strict();
+export type StagePerson = z.infer<typeof PersonS>;
+
+export const StageSchema = z
+  .object({
+    pieces: z.array(PieceS).optional(),
+    people: z.record(z.string(), PersonS).optional(),
+    /** Laid over the stopped car's own settings (`color`, `plate`, `type`, `wrecked`...). */
+    car: z.record(z.string(), z.unknown()).optional(),
+  })
+  .strict();
+export type Stage = z.infer<typeof StageSchema>;

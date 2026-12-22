@@ -25,6 +25,7 @@ import { onGurney } from '../ems';
 import { bystanderBeat } from '../dialogue/beats';
 import { promptDue } from '../dialogue/silence';
 import { say } from '../dialogue/floor';
+import { endDoing, stageTick } from '../stage';
 
 const RADIUS = 0.28;
 const WALK = 1.35;
@@ -101,10 +102,11 @@ export function civSay(world: World, c: Civilian, text: string, force = false): 
   );
 }
 
-function setState(c: Civilian, s: CivState): void {
+function setState(world: World, c: Civilian, s: CivState): void {
   if (c.state === s) return;
   c.state = s;
   c.t = 0;
+  endDoing(world, c, s !== 'walk');
 }
 
 /** Starts walking (or running) to a point along a path around walls; returns false if there's no way. */
@@ -113,7 +115,7 @@ function walkTo(world: World, c: Civilian, to: Vec3, goal: Civilian['goal']): bo
   if (!path) return false;
   c.path = path;
   c.goal = goal;
-  setState(c, 'walk');
+  setState(world, c, 'walk');
   c.phoneOut = false;
   return true;
 }
@@ -137,16 +139,16 @@ function onScared(world: World, c: Civilian): void {
   switch (c.behavior) {
     case 'panic': {
       const exit = pointAt(world, world.incident.civilians!.find((d) => d.id === c.id)!.exit)!;
-      if (!walkTo(world, c, exit, 'flee')) setState(c, 'cower');
+      if (!walkTo(world, c, exit, 'flee')) setState(world, c, 'cower');
       break;
     }
     case 'film':
       break; // keeps filming
     case 'refuse':
-      setState(c, 'handsUp');
+      setState(world, c, 'handsUp');
       break;
     default:
-      setState(c, 'cower');
+      setState(world, c, 'cower');
   }
 }
 
@@ -175,14 +177,23 @@ export function updateCivilians(world: World): void {
       yawT = Math.atan2(aid.patient.pos.x - c.pos.x, aid.patient.pos.z - c.pos.z);
     } else
       switch (c.state) {
-        case 'idle':
+        case 'idle': {
+          // The call's stage has them busy with something: they keep at it.
+          const staged = c.scared ? null : stageTick(world, c, WALK, RADIUS);
+          if (staged) {
+            target = staged.pose;
+            yawT = staged.yaw;
+            if (near && world.rng.next() < DT * 0.12) civSay(world, c, world.rng.pick(idleLines(world, c)));
+            break;
+          }
           if (near) yawT = toOfficer;
           if (near && c.behavior === 'film' && !c.scared) {
-            setState(c, 'film');
+            setState(world, c, 'film');
             c.phoneOut = true;
-          } else if (near && c.behavior === 'refuse' && !c.scared) setState(c, 'argue');
+          } else if (near && c.behavior === 'refuse' && !c.scared) setState(world, c, 'argue');
           if (near && world.rng.next() < DT * 0.12) civSay(world, c, world.rng.pick(idleLines(world, c)));
           break;
+        }
         case 'film':
         case 'argue':
           target = c.state === 'film' ? POSES.holdPhone : POSES.agitated;
@@ -245,9 +256,9 @@ function arrive(world: World, c: Civilian): number {
   const goal = c.goal;
   c.goal = null;
   if (goal === 'leave' || goal === 'flee') {
-    setState(c, 'gone');
+    setState(world, c, 'gone');
     world.events.push({ t: world.t, type: 'civilianLeft', id: c.id });
-  } else setState(c, 'idle');
+  } else setState(world, c, 'idle');
   return c.yaw;
 }
 
@@ -301,7 +312,7 @@ export function civilianOrder(world: World, c: Civilian, id: OrderId): void {
       c.path = [];
       c.goal = null;
       c.phoneOut = false;
-      setState(c, 'handsUp');
+      setState(world, c, 'handsUp');
       civSay(world, c, 'Okay! Okay!', true);
       return;
     case 'ground':
@@ -309,7 +320,7 @@ export function civilianOrder(world: World, c: Civilian, id: OrderId): void {
       c.path = [];
       c.goal = null;
       c.phoneOut = false;
-      setState(c, 'kneel');
+      setState(world, c, 'kneel');
       civSay(world, c, world.rng.pick(CIV_LINES.comply), true);
       return;
     default:
@@ -331,7 +342,7 @@ export function damageCivilian(
   c.path = [];
   c.goal = null;
   c.phoneOut = false;
-  setState(c, 'down');
+  setState(world, c, 'down');
   // Plan 13: a bystander who joined the fight is no longer a bystander (armed: fair game).
   const iv =
     c.fighter && !world.horde

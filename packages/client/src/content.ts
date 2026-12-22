@@ -23,7 +23,17 @@ const incidentFiles = import.meta.glob<unknown>('../../../content/incidents/*.js
   import: 'default',
 });
 
+const realFiles = import.meta.glob<unknown>('../../../content/real/*.json', {
+  eager: true,
+  import: 'default',
+});
+
 export const CATALOG = buildCatalog(Object.values(levelFiles), Object.values(incidentFiles));
+/**
+ * The Real Calls: scenes rebuilt from real bodycam videos, with their own screen. They live in their
+ * own folder, apart from the ordinary calls, so no patrol shift, call list or co-op room picks one up.
+ */
+const ALL_REAL = buildCatalog(Object.values(levelFiles), Object.values(realFiles)).incidents;
 export const RAGDOLL_STYLES = RagdollStylesSchema.parse(ragdollJson);
 export const EQUIPMENT = EquipmentSchema.parse(equipmentJson);
 
@@ -32,12 +42,15 @@ export const RIDE_ALONG_ID = 'ride-along';
 /** Every call a player can pick: the catalog without the tutorial and the case-board story calls. */
 const ALL_PLAY = CATALOG.incidents.filter((i) => !i.tutorial && !i.case);
 export const PLAY_INCIDENTS = DEMO ? demoCalls(ALL_PLAY) : ALL_PLAY;
+export const REAL_CALLS = DEMO ? [] : ALL_REAL;
 /** The full game's counts, for the demo's closing card. */
 export const FULL_COUNTS = { calls: ALL_PLAY.filter((i) => !i.id.startsWith('aftermath-')).length, cases: 0 };
 
 /** The call with this id, or the first mission when the id is unknown (e.g. a stale setting). */
 export function incidentById(id: string): Incident {
-  return CATALOG.incidents.find((i) => i.id === id) ?? CATALOG.incidents[0]!;
+  return (
+    CATALOG.incidents.find((i) => i.id === id) ?? ALL_REAL.find((i) => i.id === id) ?? CATALOG.incidents[0]!
+  );
 }
 
 /** Each level file as written, before other levels' buildings are placed in (what the editor edits). */

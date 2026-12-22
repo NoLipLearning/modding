@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CivilianSchema, type Incident } from './schemas';
+import { SceneSchema, CivilianSchema, type Incident } from './schemas';
 
 /**
  * The call generator. A new kind of call doesn't need a whole incident file: it names an existing
@@ -35,6 +35,8 @@ export type Situation = z.infer<typeof SituationSchema>;
 export const WalkOnSchema = CivilianSchema.omit({ start: true, exit: true, twist: true }).extend({
   chance: z.number().min(0).max(1),
   gag: z.string(),
+  /** Conversations they bring with them (see scene.ts), after the call's own. */
+  scenes: z.array(SceneSchema).optional(),
 });
 export type WalkOn = z.infer<typeof WalkOnSchema>;
 /** The file with the shared walk-ons (content/incidents/walk-ons.json). */
@@ -53,8 +55,8 @@ const BY_ID = new Set(['civilians', 'objectives', 'triggers']);
 const WHOLE = new Set(['story', 'lines', 'commandText', 'radioText']);
 /** Keys replaced whole wherever they are: odds that must add up to 1, and looks. */
 const WHOLE_ANYWHERE = new Set(['odds', 'intents', 'look']);
-/** What a situation never takes from its base: the tutorial, the case file and its own id. */
-const NOT_INHERITED = ['tutorial', 'case', 'endings', 'id', 'mission', 'from'];
+/** What a situation never takes from its base: the tutorial, the case file, how the scene is staged and scripted, and its own id. */
+const NOT_INHERITED = ['tutorial', 'case', 'endings', 'stage', 'id', 'mission', 'from', 'scenes', 'real'];
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -112,8 +114,10 @@ export function withWalkOns(inc: Incident, pool: readonly WalkOn[]): Incident {
   const anchor = inc.civilians?.find((c) => c.chance === undefined && !c.twist)?.exit;
   if (!anchor) return inc;
   const ids = new Set(inc.civilians!.map((c) => c.id));
-  const add = pool.filter((w) => !ids.has(w.id)).map((w) => ({ ...clone(w), start: anchor, exit: anchor }));
-  return { ...inc, civilians: [...inc.civilians!, ...add] };
+  const here = pool.filter((w) => !ids.has(w.id)).map((w) => clone(w));
+  const add = here.map(({ scenes: _s, ...w }) => ({ ...w, start: anchor, exit: anchor }));
+  const scenes = [...(inc.scenes ?? []), ...here.flatMap((w) => w.scenes ?? [])];
+  return { ...inc, civilians: [...inc.civilians!, ...add], ...(scenes.length ? { scenes } : {}) };
 }
 
 /** The id an incident's call-specific code keys on: the call it was built from, or its own. */

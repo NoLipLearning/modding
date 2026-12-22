@@ -12,6 +12,7 @@ import {
   type TalkId,
 } from '@ci/shared';
 import { pointAt } from './points';
+import { sceneChoice, sceneChoices, sceneHolds, scenePlaying } from './scene';
 import { canSearch, COMMANDS } from './commands';
 import { canCuff } from './interactions';
 import {
@@ -108,6 +109,8 @@ export function micLineEnabled(w: World, id: LineId): boolean {
 function micLineEnabledNow(w: World, id: LineId): boolean {
   if (!isAsk(id)) return commandEnabled(w, id);
   const a = id.slice(4);
+  if (a.startsWith('scene:')) return !!sceneChoice(w, a);
+  if (sceneHolds(w)) return false;
   if (a === 'check:story') return checkinLines(w).includes('ask:check:open');
   if (a.startsWith('back:')) return canChat(w) && backAnswers(w).some((_, i) => a === 'back:' + i);
   if (a.startsWith('check:')) return checkinLines(w).includes(id);
@@ -121,6 +124,7 @@ function micLineEnabledNow(w: World, id: LineId): boolean {
 function lineLabelNow(w: World, id: LineId): string {
   if (!isAsk(id)) return COMMANDS[id].label;
   const a = id.slice(4);
+  if (a.startsWith('scene:')) return sceneChoice(w, a)?.label ?? '';
   if (a.startsWith('check:')) return prompt(w, a.slice(6), false);
   if (a === 'accuse') return COMMON.accuse.label;
   if (a === 'witness') return COMMON.witness.label;
@@ -144,6 +148,7 @@ function lineTextNow(w: World, id: LineId): string {
   if (!isAsk(id)) return COMMANDS[id].text;
   const a = id.slice(4);
   const story = w.driver.story;
+  if (a.startsWith('scene:')) return sceneChoice(w, a)?.say ?? '';
   if (a.startsWith('check:')) return prompt(w, a.slice(6), true);
   if (a === 'accuse') return COMMON.accuse.text;
   if (a === 'witness') return COMMON.witness.text;
@@ -189,6 +194,7 @@ function openQuestions(w: World): string[] {
 
 /** Story lines for the Talk page: every question still open, call-outs, and "are you lying?". */
 function storyLinesNow(w: World): LineId[] {
+  if (sceneHolds(w)) return [];
   const d = w.driver;
   const check = checkinLines(w);
   if (check.includes('ask:check:open')) check.push('ask:check:story');
@@ -227,6 +233,10 @@ function commandEnabledNow(w: World, id: CommandId): boolean {
   // On the ground you can still key the radio for help, and nothing else.
   if (w.officer.down) return id === 'backup';
   if (!w.officer.alive) return false;
+  // A scene answers its own questions, and the radio waits for a gap in it.
+  const { group } = COMMANDS[id];
+  if (sceneHolds(w) && group === 'talk') return sceneChoices(w).some((c) => c.choice.cmd === id);
+  if (scenePlaying(w) && sceneHolds(w) && group === 'radio' && !sceneChoices(w).length) return false;
   if (id === 'search') return canSearch(w);
   if (id === 'cuff') return canCuff(w);
   if (id === 'warn' || id === 'ticket') return canEndStop(w);
@@ -401,6 +411,8 @@ function quickLinesNow(w: World): LineId[] {
     if (id && out.length < 4 && !out.includes(id) && (isAsk(id) || commandEnabled(w, id))) out.push(id);
   };
   if (!w.officer.alive) return out;
+  // A scene script is in charge: its choices, and nothing while people are talking.
+  if (sceneHolds(w)) return sceneChoices(w).map((c): LineId => `ask:${c.id}`);
   const target = commandTarget(w);
   // A bystander who saw what happened: ask them first.
   if (target.kind === 'civilian' && canAskWitness(w, target.civ)) add('ask:witness');

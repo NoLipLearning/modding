@@ -18,6 +18,7 @@ import {
   navGrid,
   inflection,
   lineLabel,
+  sceneDark,
   micLineEnabled,
   DT,
   emptyInput,
@@ -56,11 +57,13 @@ import * as micStore from './mic/store';
 import { actorReaction, resetReactions } from './audio/clips';
 import { voicePick } from './audio/voicePick';
 import { tellSexes } from './audio/voiceTone';
-import { bodySlot, speakerSlot, suspectSlot, type VocalReaction } from '@ci/shared';
+import { sceneSound } from './audio/sceneSound';
+import { bodySlot, isPhoneVoice, speakerSlot, suspectSlot, type VocalReaction } from '@ci/shared';
 import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
 import {
   levelGeometry,
+  dressSite,
   siteLevel,
   surfaceAt,
   TOWN_SECRETS,
@@ -312,7 +315,7 @@ export function createPlay(d: PlayDeps) {
           ...looks.extras.flatMap((l) => l ?? []),
         ];
         const site = c.site ?? shift.level.sites?.find((x) => x.id === c.siteId);
-        if (site) navGrid(siteLevel(shift.level, site));
+        if (site) navGrid(siteLevel(shift.level, dressSite(shift.level, site, inc)));
       }
     }
     if (warmQueue.length && !d.views.prewarmBody(warmQueue)) warmQueue = [];
@@ -817,12 +820,14 @@ export function createPlay(d: PlayDeps) {
             : undefined;
         // The dead don't talk: a line that was already on its way when they went down is dropped.
         if ((e.who === 'driver' && suspectOf(w, e).hp <= 0) || (civ && civ.hp <= 0)) break;
-        const from = e.who === 'driver' ? suspectOf(w, e).pos : (civ?.pos ?? medic?.pos);
+        const phone = e.who === 'civilian' && isPhoneVoice(e.civ);
+        const from =
+          e.who === 'driver' ? suspectOf(w, e).pos : phone ? w.driver.pos : (civ?.pos ?? medic?.pos);
         let spoken: Promise<Spoken | null> | Spoken;
         let voice: Voice;
         if (from) {
           const dd = Math.hypot(from.x - w.officer.pos.x, from.z - w.officer.pos.z);
-          voice = medic ? 'medic' : civ ? 'civilian' : 'driver';
+          voice = medic ? 'medic' : civ || phone ? 'civilian' : 'driver';
           spoken = voiced(e, voice, Math.min(1, 6 / Math.max(6, dd)), from);
         } else {
           voice =
@@ -839,7 +844,7 @@ export function createPlay(d: PlayDeps) {
         }
         const label = e.si ? suspectOf(w, e).extra?.label : w.incident.roles.driver.label;
         caption(
-          speakerName(e.who, civ?.name, label),
+          speakerName(e.who, phone ? 'On the phone' : civ?.name, label),
           e.tag ? `(${e.tag}) ${e.text}` : e.text,
           spoken,
           voice === 'dispatch' ? 'radio' : 'voice',
@@ -971,6 +976,9 @@ export function createPlay(d: PlayDeps) {
         break;
       case 'camOff':
         sfx.camOff();
+        break;
+      case 'scene':
+        sceneSound(e, driverAt(w, e));
         break;
       case 'punch':
         // Plan 13: our own hook is drawn from the chest camera; a fist that lands thuds.
@@ -1401,6 +1409,7 @@ export function createPlay(d: PlayDeps) {
           camEuler.order = 'XYZ';
           fallK = 0;
         }
+        d.views.sceneProps.apply(w.incident, w.events, w.t);
         // The officer switches the bodycam off by hand at the end of a cleared / escaped call.
         const cu = camOffClock(w, n >= 2 ? w.frames[n - 2]!.t + k * DT : w.t);
         const camOff: CamOffLook | undefined = cu >= 0 ? camOffLook(cu) : undefined;
@@ -1505,11 +1514,12 @@ export function createPlay(d: PlayDeps) {
             flash,
             recon: false,
             drops: gore.lens,
-            fade: camOff?.black
-              ? 1
-              : w.officer.alive || seen
-                ? 0
-                : Math.min(w.officer.down ? 0.25 : 0.7, w.officer.deathT / 5),
+            fade:
+              camOff?.black || sceneDark(w)
+                ? 1
+                : w.officer.alive || seen
+                  ? 0
+                  : Math.min(w.officer.down ? 0.25 : 0.7, w.officer.deathT / 5),
           },
           dt,
         );
@@ -1557,6 +1567,7 @@ export function createPlay(d: PlayDeps) {
           cueHints: d.settings.bodyLanguageHints,
           paused: input.paused,
           ...(camOff ? { camOff } : {}),
+          dark: sceneDark(w),
           ...(seen ? { watching: officerName(w.officers[watching]!, watching) } : {}),
           wheel,
           ...(shift ? { shift } : {}),

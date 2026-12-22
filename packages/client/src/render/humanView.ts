@@ -1,3 +1,4 @@
+import { createCarry, type Carry } from './carryKit';
 import { createMateTools, type MateTools } from './worldTools';
 import { buildItem } from './itemModels';
 import * as THREE from 'three';
@@ -90,6 +91,8 @@ export type HumanView = {
     performance?: import('./expression').Performance,
   ): void;
   disposePerformance(): void;
+  /** What the call's stage has them holding and wearing (see `carryKit.ts`). */
+  carry: Carry;
   /** Call once per rendered frame after posing, with the sim (or replay) time. */
   update(t: number): void;
 };
@@ -259,6 +262,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   knifeModel.position.set(0, -0.015, 0.03);
   knife.add(knifeModel);
   knife.visible = false;
+  const carry = createCarry(held, { spine, neck, hips });
   const phone = group(held, 0, 0, 0);
   const phoneModel = buildItem('phone', false);
   phoneModel.quaternion.setFromRotationMatrix(
@@ -332,6 +336,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     phone,
     pivots,
     bodyMeshes,
+    carry,
     markFree() {
       free = true;
     },
@@ -479,6 +484,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
           stump.quaternion.copy(pv.quaternion);
         }
       sculpt.update(t);
+      carry.update(t);
       face.sync(); // a wound on the head takes the face with it
       for (const f of flying) {
         const dt = Math.min(Math.max(t - f.last, 0), 0.1);

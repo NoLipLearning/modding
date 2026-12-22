@@ -1,3 +1,5 @@
+import { isPhoneVoice, sceneSchema } from './scene';
+import { ActSchema, StageSchema } from './stage';
 import { z } from 'zod';
 import { StorySchema } from './dialogue';
 import { SIM_EVENT_TYPES, type SimEventType } from './events';
@@ -10,6 +12,7 @@ const PropS = z.object({
   /**
    * `model` places a glTF from the city kit by name: `params.model` (see client `render/assets.ts`).
    * `block` is a plain greybox box, `params` { w, h, d, color, glow? }, standing on `pos`.
+   * `set` is a piece of one call's scene (`params.model`: see client `render/setKit.ts`), put there by its `stage`.
    * `decor` is street/yard dressing from `decorateLevel` (`params.type`: bin, pole, sign, hedge, ...).
    */
   kind: z.enum([
@@ -24,6 +27,7 @@ const PropS = z.object({
     'block',
     'decor',
     'prop',
+    'set',
   ]),
   id: z.string().optional(),
   pos: Vec3S,
@@ -456,6 +460,8 @@ export const CaseWhenSchema = z.object({
   extras: z.array(z.object({ label: z.string(), is: z.array(z.string()).min(1) })).optional(),
   /** Objectives by id and their final state. */
   objectives: z.array(z.object({ id: z.string(), is: z.enum(['done', 'failed', 'open']) })).optional(),
+  /** A flag the call raised (a scene script's `flag` step, or a trigger's). */
+  flag: z.string().optional(),
 });
 export type CaseWhen = z.infer<typeof CaseWhenSchema>;
 
@@ -537,8 +543,12 @@ export const ActionSchema = z.union([
   z.object({ end: z.number().min(0), reason: z.string() }).strict(),
   /** Unlocks and opens a door (by id, building prefix not needed): a door talked open. */
   z.object({ unlock: z.string() }).strict(),
+  /** Someone does something, or a piece of the scene changes (see stage.ts). */
+  z.object({ act: ActSchema }).strict(),
 ]);
 export type Action = z.infer<typeof ActionSchema>;
+export const SceneSchema = sceneSchema(ConditionSchema);
+export type SceneScript = z.infer<typeof SceneSchema>;
 export const ObjectiveSchema = z.object({
   id: z.string(),
   text: z.string(),
@@ -673,190 +683,234 @@ export type TutorialStep = z.infer<typeof TutorialStepSchema>;
 export const SHOOTER_STYLES = ['rusher', 'holdout'] as const;
 const ShooterStyleS = z.enum(SHOOTER_STYLES);
 
-export const IncidentSchema = z.object({
-  id: z.string(),
-  /** Set by the call generator: the call this one was built from (see generator.ts). */
-  from: z.string().optional(),
-  /** false keeps the shared walk-on bystanders off this call. */
-  walkOns: z.boolean().optional(),
-  title: z.string(),
-  /** Order on the mission select (Mission 01, 02...). */
-  mission: z.number().int().positive(),
-  /** Scripted steps that teach the controls (the ride-along). Such a call is kept out of the call list and patrol shifts. */
-  tutorial: z.array(TutorialStepSchema).min(1).optional(),
-  /** A story call for the case board: kept off the call list, patrol shifts and the co-op list of ordinary calls. */
-  case: CaseSchema.optional(),
-  /**
-   * Named endings of an everyday call, found the same way as a case's: the first that fits. The
-   * review shows the one found and how many of them the player has found, so a call played again
-   * has something new to chase. Not inherited by calls built on this one.
-   */
-  endings: z.array(EndingSchema).min(3).optional(),
-  /**
-   * The shift times this call fits (its narration names a time, its lines say "tonight"). A patrol
-   * shift only sends it then; left out, any time.
-   */
-  when: WHEN.optional(),
-  /**
-   * Whether a long gun from the trunk fits this call (plan 08, step L6): `warranted` for a reported
-   * gun, shots fired or a barricade. On an `unwarranted` call, bringing one costs points and spooks people.
-   */
-  longGun: z.enum(['warranted', 'unwarranted']).optional(),
-  /** Plan 13 step 7: armed suspects with guns fight from cover (see `driver/shootout.ts`). */
-  shootout: z.boolean().optional(),
-  /** The kind of place the call needs; any level site tagged with it can host the call. */
-  site: z.object({ kind: z.string() }),
-  /** Where the call is, as the officer says it on the radio ("Route 9", "Alder Court 3B"). */
-  place: z.string().optional(),
-  /** Local time the call starts, "HH:MM:SS", for the camera clock and narration (default 02:14:07). */
-  clock: z
-    .string()
-    .regex(/^\d{1,2}:\d{2}(:\d{2})?$/)
-    .optional(),
-  /** The hand-built level the story mission plays in. */
-  level: z.string(),
-  /**
-   * Sky, fog and light for the story mission when it isn't the level's own (a daytime call on a
-   * night map). Patrol Shift calls keep the shift's sky.
-   */
-  env: EnvS.optional(),
-  /** The briefing card: call details rows, and the one-line caption on the incident video's title card. */
-  briefing: z.object({
-    rows: z.array(z.object({ k: z.string(), v: z.string() })).min(1),
-    caption: z.string(),
-  }),
-  roles: z.object({
+export const IncidentSchema = z
+  .object({
+    id: z.string(),
+    /** Set by the call generator: the call this one was built from (see generator.ts). */
+    from: z.string().optional(),
+    /** false keeps the shared walk-on bystanders off this call. */
+    walkOns: z.boolean().optional(),
+    title: z.string(),
+    /** Order on the mission select (Mission 01, 02...). */
+    mission: z.number().int().positive(),
+    /** Scripted steps that teach the controls (the ride-along). Such a call is kept out of the call list and patrol shifts. */
+    tutorial: z.array(TutorialStepSchema).min(1).optional(),
+    /** A story call for the case board: kept off the call list, patrol shifts and the co-op list of ordinary calls. */
+    case: CaseSchema.optional(),
     /**
-     * The call's main suspect. `seat`: point they start at (default `driverSeat`).
-     * `onFoot`: starts standing at that point instead of sitting in a car (no exit, no car orders).
+     * Named endings of an everyday call, found the same way as a case's: the first that fits. The
+     * review shows the one found and how many of them the player has found, so a call played again
+     * has something new to chase. Not inherited by calls built on this one.
      */
-    driver: z.object({
-      exitAfter: Range,
-      /** The driver stays seated until ordered out (or a twist makes them): the exit timer and walking up don't. */
-      staysInCar: z.boolean().optional(),
-      seat: z.string().optional(),
-      onFoot: z.boolean().optional(),
-      /** Caption and review name for the suspect (default "Driver"). */
-      label: z.string().optional(),
-      /** Level point a fleeing suspect runs for, around walls; reaching it is an escape. */
-      fleeTo: z.string().optional(),
-      /** A short bolt: after running this many metres he stops, out of breath, hands up (the ride-along). */
-      boltFor: z.number().positive().optional(),
-      /** On-foot suspects only: the call's beats start when he first sees the officer, not at the start. */
-      onSight: z.boolean().optional(),
-      /** Dispatch line when the suspect gets away. */
-      escapeRadio: z.string().optional(),
-      /** Starts hurt on the floor at his point (an on-foot role): he needs first aid and E.M.S. */
-      startsDown: z.boolean().optional(),
-      /** Starts slumped at the wheel; by intent: flee = overdose, comply = drunk, fight = startled. */
-      slumped: z.boolean().optional(),
-      /** On foot: already fighting this civilian when the call starts, until the officer breaks it up. */
-      brawlWith: z.string().optional(),
-      /** How he fights a shootout (see `driver/shootout.ts`): `rusher` charges, `holdout` never leaves cover. */
-      style: ShooterStyleS.optional(),
-      /** How he reads when the call starts (a story call sets it; otherwise it is rolled). */
-      temper: TemperS.optional(),
-      /** What the call says about how he looks (the dispatcher's "grey hoodie"); the rest is rolled fresh each run. */
-      look: z
-        .object({ skin: HexS, top: HexS, bottom: HexS, hair: HexS, ...WearS })
-        .partial()
-        .optional(),
-    }),
+    endings: z.array(EndingSchema).min(3).optional(),
     /**
-     * More suspects on the same call, each on foot at their own level point. They use the main
-     * suspect's lines and AI; orders go to whichever one the officer is facing. `intents`: their own
-     * odds (default the call's); `unarmed`: reaches for a phone, never a weapon.
+     * The shift times this call fits (its narration names a time, its lines say "tonight"). A patrol
+     * shift only sends it then; left out, any time.
      */
-    extras: z
-      .array(
-        z.object({
-          start: z.string(),
-          label: z.string(),
-          intents: z
-            .object({ fight: z.number().min(0), comply: z.number().min(0), flee: z.number().min(0) })
-            .refine((o) => Math.abs(o.fight + o.comply + o.flee - 1) < 1e-6, 'intent odds must sum to 1')
-            .optional(),
-          asHappened: Intent.optional(),
-          unarmed: z.boolean().optional(),
-          /** How he fights a shootout: `rusher` charges in the open, `holdout` digs in and never advances. */
-          style: ShooterStyleS.optional(),
-          temper: TemperS.optional(),
-          /** Level point he runs for when fleeing (default the main suspect's). */
-          fleeTo: z.string().optional(),
-          look: z
-            .object({ skin: z.number(), top: z.number(), bottom: z.number(), hair: z.number(), ...WearS })
-            .optional(),
-        }),
-      )
-      .max(3)
+    when: WHEN.optional(),
+    /**
+     * Whether a long gun from the trunk fits this call (plan 08, step L6): `warranted` for a reported
+     * gun, shots fired or a barricade. On an `unwarranted` call, bringing one costs points and spooks people.
+     */
+    longGun: z.enum(['warranted', 'unwarranted']).optional(),
+    /** Plan 13 step 7: armed suspects with guns fight from cover (see `driver/shootout.ts`). */
+    shootout: z.boolean().optional(),
+    /** The kind of place the call needs; any level site tagged with it can host the call. */
+    site: z.object({ kind: z.string() }),
+    /** How the scene is dressed and what people are doing in it (see stage.ts). Not inherited by calls built on this one. */
+    stage: StageSchema.optional(),
+    /** Where the call is, as the officer says it on the radio ("Route 9", "Alder Court 3B"). */
+    place: z.string().optional(),
+    /** Local time the call starts, "HH:MM:SS", for the camera clock and narration (default 02:14:07). */
+    clock: z
+      .string()
+      .regex(/^\d{1,2}:\d{2}(:\d{2})?$/)
       .optional(),
-    /** `start`: level point the officer starts at (default `playerStart`). */
-    officer: z.object({ start: z.string().optional() }).optional(),
-  }),
-  intents: z
-    .object({ fight: z.number().min(0), comply: z.number().min(0), flee: z.number().min(0) })
-    .refine((o) => Math.abs(o.fight + o.comply + o.flee - 1) < 1e-6, 'intent odds must sum to 1'),
-  asHappened: z.object({ intent: Intent, twists: z.array(TwistIdS).optional() }),
-  /** Ways the call can go sideways; up to `maxTwists` are rolled secretly at the start. */
-  twists: z
-    .array(z.object({ id: TwistIdS, odds: z.number().min(0).max(1), intents: z.array(Intent) }))
-    .optional(),
-  maxTwists: z.number().int().min(0).optional(),
-  /** Doors (by id, building prefix not needed) that start locked while this call runs. */
-  lockedDoors: z.array(z.string()).optional(),
-  beats: z.array(
-    z.object({
-      id: z.literal('reach'),
-      after: Range,
-      requires: z.object({ states: z.array(z.string()), maxCompliance: z.number() }),
+    /** The hand-built level the story mission plays in. */
+    level: z.string(),
+    /**
+     * Sky, fog and light for the story mission when it isn't the level's own (a daytime call on a
+     * night map). Patrol Shift calls keep the shift's sky.
+     */
+    env: EnvS.optional(),
+    /** The briefing card: call details rows, and the one-line caption on the incident video's title card. */
+    briefing: z.object({
+      rows: z.array(z.object({ k: z.string(), v: z.string() })).min(1),
+      caption: z.string(),
     }),
-  ),
-  reachItem: z.object({
-    fight: z.enum(['gun', 'knife', 'phone']),
-    comply: z.literal('phone'),
-    flee: z.literal('phone'),
-  }),
-  dispatch: z.array(z.object({ at: z.number(), text: z.string() })),
-  /** Questions and radio calls offered on the wheel for this call (default: all). */
-  /** What the officer says for a wheel command on this call, by command id (others keep their usual words). */
-  commandText: z.record(z.string(), z.string()).optional(),
-  /** What dispatch says back for a radio call, where this call has its own answer (plate, plateLie). */
-  radioText: z.partialRecord(z.enum(['plate', 'plateLie']), z.string()).optional(),
-  /** The suspect's lines for this call, by moment (any left out use the traffic-stop lines on the traffic stop, plain ones elsewhere). */
-  lines: z
-    .partialRecord(
-      z.enum([
-        'agit',
-        'gunOut',
-        'reach',
-        'recording',
-        'stall',
-        'refuse',
-        'yelled',
-        'calmOk',
-        'calmMeh',
-        'explainOk',
-        'explainNo',
-      ]),
-      z.array(z.string()).min(1),
-    )
-    .optional(),
-  talk: z.array(z.enum(TALK_IDS)).min(1).optional(),
-  radio: z.array(z.enum(RADIO_IDS)).min(1).optional(),
-  /** Other people at the call. */
-  civilians: z.array(CivilianSchema).optional(),
-  /** What the officer is asked to do; shown on the HUD and graded on the review. */
-  objectives: z.array(ObjectiveSchema).optional(),
-  /** Scripted reactions: when the condition first holds, run the actions once. */
-  triggers: z.array(TriggerSchema).optional(),
-  /** How the review grades this call (default: the traffic-stop rubric). */
-  grading: GradingSchema.optional(),
-  /** The suspect's story and this call's own questions (see docs/dialogue.md). */
-  story: StorySchema.optional(),
-  /** The driver gets a rolled personality (content/dialogue/personalities.json), a traffic stop for now. */
-  personalities: z.boolean().optional(),
-  intro: z.string(),
-});
+    roles: z.object({
+      /**
+       * The call's main suspect. `seat`: point they start at (default `driverSeat`).
+       * `onFoot`: starts standing at that point instead of sitting in a car (no exit, no car orders).
+       */
+      driver: z.object({
+        exitAfter: Range,
+        /** The driver stays seated until ordered out (or a twist makes them): the exit timer and walking up don't. */
+        staysInCar: z.boolean().optional(),
+        seat: z.string().optional(),
+        onFoot: z.boolean().optional(),
+        /** Caption and review name for the suspect (default "Driver"). */
+        label: z.string().optional(),
+        /** Level point a fleeing suspect runs for, around walls; reaching it is an escape. */
+        fleeTo: z.string().optional(),
+        /** A short bolt: after running this many metres he stops, out of breath, hands up (the ride-along). */
+        boltFor: z.number().positive().optional(),
+        /** On-foot suspects only: the call's beats start when he first sees the officer, not at the start. */
+        onSight: z.boolean().optional(),
+        /** Dispatch line when the suspect gets away. */
+        escapeRadio: z.string().optional(),
+        /** Starts hurt on the floor at his point (an on-foot role): he needs first aid and E.M.S. */
+        startsDown: z.boolean().optional(),
+        /** Starts slumped at the wheel; by intent: flee = overdose, comply = drunk, fight = startled. */
+        slumped: z.boolean().optional(),
+        /** On foot: already fighting this civilian when the call starts, until the officer breaks it up. */
+        brawlWith: z.string().optional(),
+        /** How he fights a shootout (see `driver/shootout.ts`): `rusher` charges, `holdout` never leaves cover. */
+        style: ShooterStyleS.optional(),
+        /** How he reads when the call starts (a story call sets it; otherwise it is rolled). */
+        temper: TemperS.optional(),
+        /** What the call says about how he looks (the dispatcher's "grey hoodie"); the rest is rolled fresh each run. */
+        look: z
+          .object({ skin: HexS, top: HexS, bottom: HexS, hair: HexS, ...WearS })
+          .partial()
+          .optional(),
+      }),
+      /**
+       * More suspects on the same call, each on foot at their own level point. They use the main
+       * suspect's lines and AI; orders go to whichever one the officer is facing. `intents`: their own
+       * odds (default the call's); `unarmed`: reaches for a phone, never a weapon.
+       */
+      extras: z
+        .array(
+          z.object({
+            start: z.string(),
+            label: z.string(),
+            intents: z
+              .object({ fight: z.number().min(0), comply: z.number().min(0), flee: z.number().min(0) })
+              .refine((o) => Math.abs(o.fight + o.comply + o.flee - 1) < 1e-6, 'intent odds must sum to 1')
+              .optional(),
+            asHappened: Intent.optional(),
+            unarmed: z.boolean().optional(),
+            /** How he fights a shootout: `rusher` charges in the open, `holdout` digs in and never advances. */
+            style: ShooterStyleS.optional(),
+            temper: TemperS.optional(),
+            /** Level point he runs for when fleeing (default the main suspect's). */
+            fleeTo: z.string().optional(),
+            look: z
+              .object({ skin: z.number(), top: z.number(), bottom: z.number(), hair: z.number(), ...WearS })
+              .optional(),
+          }),
+        )
+        .max(3)
+        .optional(),
+      /** `start`: level point the officer starts at (default `playerStart`). */
+      officer: z.object({ start: z.string().optional() }).optional(),
+    }),
+    intents: z
+      .object({ fight: z.number().min(0), comply: z.number().min(0), flee: z.number().min(0) })
+      .refine((o) => Math.abs(o.fight + o.comply + o.flee - 1) < 1e-6, 'intent odds must sum to 1'),
+    asHappened: z.object({ intent: Intent, twists: z.array(TwistIdS).optional() }),
+    /** Ways the call can go sideways; up to `maxTwists` are rolled secretly at the start. */
+    twists: z
+      .array(z.object({ id: TwistIdS, odds: z.number().min(0).max(1), intents: z.array(Intent) }))
+      .optional(),
+    maxTwists: z.number().int().min(0).optional(),
+    /** Doors (by id, building prefix not needed) that start locked while this call runs. */
+    lockedDoors: z.array(z.string()).optional(),
+    beats: z.array(
+      z.object({
+        id: z.literal('reach'),
+        after: Range,
+        requires: z.object({ states: z.array(z.string()), maxCompliance: z.number() }),
+      }),
+    ),
+    reachItem: z.object({
+      fight: z.enum(['gun', 'knife', 'phone']),
+      comply: z.literal('phone'),
+      flee: z.literal('phone'),
+    }),
+    dispatch: z.array(z.object({ at: z.number(), text: z.string() })),
+    /** Questions and radio calls offered on the wheel for this call (default: all). */
+    /** What the officer says for a wheel command on this call, by command id (others keep their usual words). */
+    commandText: z.record(z.string(), z.string()).optional(),
+    /** What dispatch says back for a radio call, where this call has its own answer (plate, plateLie). */
+    radioText: z.partialRecord(z.enum(['plate', 'plateLie']), z.string()).optional(),
+    /** The suspect's lines for this call, by moment (any left out use the traffic-stop lines on the traffic stop, plain ones elsewhere). */
+    lines: z
+      .partialRecord(
+        z.enum([
+          'agit',
+          'gunOut',
+          'reach',
+          'recording',
+          'stall',
+          'refuse',
+          'yelled',
+          'calmOk',
+          'calmMeh',
+          'explainOk',
+          'explainNo',
+        ]),
+        z.array(z.string()).min(1),
+      )
+      .optional(),
+    talk: z.array(z.enum(TALK_IDS)).min(1).optional(),
+    radio: z.array(z.enum(RADIO_IDS)).min(1).optional(),
+    /** Other people at the call. */
+    civilians: z.array(CivilianSchema).optional(),
+    /** What the officer is asked to do; shown on the HUD and graded on the review. */
+    objectives: z.array(ObjectiveSchema).optional(),
+    /** Scripted reactions: when the condition first holds, run the actions once. */
+    triggers: z.array(TriggerSchema).optional(),
+    /** How the review grades this call (default: the traffic-stop rubric). */
+    grading: GradingSchema.optional(),
+    /** The suspect's story and this call's own questions (see docs/dialogue.md). */
+    story: StorySchema.optional(),
+    /** The driver gets a rolled personality (content/dialogue/personalities.json), a traffic stop for now. */
+    personalities: z.boolean().optional(),
+    /**
+     * Conversations that play in order, with choices (see scene.ts and docs/scenes.md). Each plays once,
+     * one at a time, the first in the list whose moment has come. Not inherited by calls built on this one.
+     */
+    scenes: z.array(SceneSchema).min(1).optional(),
+    /** Real Calls only (content/real): the card on their own screen. */
+    real: z
+      .object({
+        /** One or two plain sentences. */
+        blurb: z.string(),
+        /** What it was rebuilt from, in general words: never a name, a place or a link to a person. */
+        basis: z.string(),
+        /** Made up to try the machinery, not rebuilt from a video. */
+        practice: z.literal(true).optional(),
+      })
+      .optional(),
+    intro: z.string(),
+  })
+  .superRefine((inc, ctx) => {
+    const people = sceneCast(inc);
+    for (const s of inc.scenes ?? []) {
+      const names = [
+        s.with,
+        ...s.nodes.flatMap((n) => n.steps.flatMap((st) => ('say' in st ? [st.who] : []))),
+      ];
+      for (const who of new Set(names))
+        if (who !== undefined && !people.includes(who) && !(isPhoneVoice(who) && who !== s.with))
+          ctx.addIssue({ code: 'custom', message: `scene ${s.id}: nobody here is called "${who}"` });
+    }
+  });
+
+/** Everyone who can speak in a call's scenes. */
+export const sceneCast = (inc: {
+  civilians?: { id: string }[] | undefined;
+  roles: { extras?: unknown[] | undefined };
+}): string[] => [
+  'officer',
+  'driver',
+  'dispatch',
+  'unit14',
+  ...(inc.roles.extras ?? []).map((_, i) => `extra${i + 1}`),
+  ...(inc.civilians ?? []).map((c) => c.id),
+];
 
 export const RagdollStyleSchema = z.object({
   impulse: z.number(),

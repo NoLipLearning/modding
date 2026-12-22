@@ -22,6 +22,8 @@ const ALLOWED = new Set([
   // Test only (?test=1, solo): the first-hour bot turns a world into inputs. When it is stuck it
   // plays the friend who takes the mouse and moves the officer, so it never runs on a co-op call.
   'rookieBot',
+  // Pure: the pose of someone sitting, pointing and so on, for the picture sheet (preview/stage.ts).
+  'posed',
   // Body proportions (constants and a pure function), so the drawn body matches the hit zones.
   'RIG',
   'hipHeight',
@@ -55,6 +57,12 @@ const ALLOWED = new Set([
   'pursuitInfo',
   // Read-only: where the suspect's hit capsules are and where shots leave from (test hooks).
   'driverSkeleton',
+  // Read-only: whether a scene has switched the camera off (now, or at a moment of the recording),
+  // and which things it has put out and where.
+  'sceneDark',
+  'darkAt',
+  'sceneProps',
+  'propAt',
   // Read-only: where a suspect's body is and whose taser wires are in it, to draw the wires.
   'suspectSkeleton',
   'taserLinkOf',

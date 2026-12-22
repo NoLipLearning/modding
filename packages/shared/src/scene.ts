@@ -1,0 +1,227 @@
+import { z } from 'zod';
+import { ActSchema } from './stage';
+
+/**
+ * Scene scripts: conversations that play in order, line by line, with the player's choices branching
+ * them. Any call can have some (`scenes`), and the Real Calls (content/real) are built around one.
+ * They exist because people need to say particular things at particular moments, answering each other,
+ * which lines drawn one at a time from a pool can't do. How they play is in `packages/sim/src/scene.ts`;
+ * how to write one is in docs/scenes.md.
+ */
+
+const At = z.object({ x: z.number(), y: z.number(), z: z.number() });
+
+/** Small things a person does with their body while the script runs (see `scenePose` in the sim). */
+export const SCENE_POSES = ['chest', 'phone', 'reachOver', 'eat', 'none'] as const;
+export const SCENE_SOUNDS = ['phone', 'carDoor'] as const;
+export const SCENE_PROPS = ['cake'] as const;
+export const SCENE_ACTS = ['exit', 'handsUp', 'kneel', 'run', 'reach', 'gone'] as const;
+
+/** What a script can ask about without raising a flag for it. Anything else in an `if` is a flag. */
+export const SCENE_WORDS = [
+  // How the main suspect came to the call.
+  'drunk',
+  'nervous',
+  'hostile',
+  'calm',
+  // What he will do (rolled in secret).
+  'fight',
+  'comply',
+  'flee',
+  // He has told the officer something that isn't true.
+  'lied',
+  // What he is doing now.
+  'seated',
+  'standing',
+  'handsUp',
+  'kneeling',
+  'prone',
+  'cuffed',
+  'down',
+  'armed',
+  // The officer has something drawn.
+  'gunOut',
+  // More than one player.
+  'coop',
+] as const;
+export type SceneWord = (typeof SCENE_WORDS)[number];
+
+/** Why a script stopped: what the player (or the suspect) did that it wasn't written for. */
+export const SCENE_CAUSES = ['gun', 'shot', 'tased', 'hit', 'cuffed', 'order', 'ran', 'weapon'] as const;
+export type SceneCause = (typeof SCENE_CAUSES)[number];
+
+/**
+ * "drunk", "!drunk", a flag's name, or a list that must all hold. Also `type:stoner` (the driver's
+ * personality) and `var:record=warrant` (a rolled word of the call's story).
+ */
+const If = z.union([z.string(), z.array(z.string()).min(1)]);
+export type SceneIf = z.infer<typeof If>;
+/** One wording, or several to pick from (each run of the call uses one). */
+const Words = z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]);
+const Only = { if: If.optional() };
+
+export const SceneStepSchema = z.union([
+  /**
+   * Someone speaks. `who`: officer, driver (the main suspect), extra1 to extra3, dispatch, unit14 (on
+   * the radio), `phone:name` (a voice out of a phone), or a bystander's id. `gap`: the silence before it in seconds (a third of a second if left out; 0 when
+   * the line before was cut off by this one).
+   */
+  z.object({ who: z.string(), say: Words, gap: z.number().min(0).optional(), ...Only }).strict(),
+  /** Nobody says anything. */
+  z.object({ wait: z.number().positive(), ...Only }).strict(),
+  /** The main suspect does something. */
+  z.object({ do: z.enum(SCENE_ACTS), ...Only }).strict(),
+  z.object({ pose: z.enum(SCENE_POSES), ...Only }).strict(),
+  /** The bodycam goes dark, or comes back. */
+  z.object({ cam: z.enum(['off', 'on']), ...Only }).strict(),
+  /** Moves a prop from the scene's `props`. */
+  z.object({ prop: z.string(), to: At, ...Only }).strict(),
+  z.object({ sound: z.enum(SCENE_SOUNDS), ...Only }).strict(),
+  z.object({ flag: z.string(), ...Only }).strict(),
+  /** Someone does something, or a piece of the scene changes (see stage.ts and docs/staging.md). */
+  z.object({ act: ActSchema, ...Only }).strict(),
+]);
+export type SceneStep = z.infer<typeof SceneStepSchema>;
+
+export const SceneChoiceSchema = z
+  .object({
+    /** What the player reads (short). */
+    label: z.string().min(1).max(34),
+    /** What the officer then says; left out, he says nothing and just does it. */
+    say: z.string().optional(),
+    /** An order or a talk key that means the same thing ("out", "ticket"), so giving it picks this choice. */
+    cmd: z.string().optional(),
+    next: z.string(),
+    ...Only,
+  })
+  .strict();
+export type SceneChoice = z.infer<typeof SceneChoiceSchema>;
+
+export const SceneNodeSchema = z
+  .object({
+    /** It travels in a co-op player's message when they choose, which takes only these letters. */
+    id: z.string().regex(/^[\w-]{1,40}$/),
+    steps: z.array(SceneStepSchema),
+    /** The player decides. `silence`: what happens if they say nothing for this long. */
+    fork: z
+      .object({
+        choices: z.array(SceneChoiceSchema).min(1).max(4),
+        silence: z.object({ after: z.number().positive(), next: z.string() }).strict().optional(),
+      })
+      .strict()
+      .optional(),
+    next: z.string().optional(),
+    /** The first of these whose `if` holds (the last needs none). */
+    branch: z
+      .array(z.object({ next: z.string(), ...Only }).strict())
+      .min(2)
+      .optional(),
+    /** One of these, by the luck of the call. */
+    random: z.array(z.string()).min(2).optional(),
+    /** The scene is finished, and so is the call, this many seconds later. */
+    end: z.number().min(0).optional(),
+    /** With `end`: how the call goes on the record. Left out, it is simply over. */
+    reason: z.enum(['cleared', 'warned', 'ticketed']).optional(),
+    /** The scene is finished; the call goes on by the game's ordinary rules. */
+    done: z.literal(true).optional(),
+  })
+  .strict();
+export type SceneNode = z.infer<typeof SceneNodeSchema>;
+
+const Lines = z.array(z.string().min(1)).min(1);
+
+/** `condition`: the call's own condition language (schemas.ts), for starting on an event. */
+export const sceneSchema = <C extends z.ZodType>(condition: C) =>
+  z
+    .object({
+      id: z.string(),
+      /** Who it is with: they must be near, and it stops if they are hurt. Default the main suspect. */
+      with: z.string().optional(),
+      /** It starts when the officer is this close to them (metres, default 4)... */
+      within: z.number().positive().optional(),
+      /** ...and this holds, */
+      if: If.optional(),
+      /** ...and so does this. */
+      when: condition.optional(),
+      /** The talk keys do nothing until it has started (a call built around its opening scene). */
+      first: z.literal(true).optional(),
+      start: z.string(),
+      nodes: z.array(SceneNodeSchema).min(1),
+      /** An order that has its own part: he is ordered (and does it or not), then that part plays. */
+      orders: z.record(z.string(), z.string()).optional(),
+      /** The officer walks off further than `dist`: the scene waits, and these are said after him. */
+      away: z.object({ dist: z.number().positive(), lines: Lines }).strict().optional(),
+      /** One of these is said when the player goes off script, by what they did (`any` for the rest). */
+      broken: z.partialRecord(z.enum([...SCENE_CAUSES, 'any']), Lines).optional(),
+      /** Things that would stop the scene, but don't stop this one. */
+      ignores: z.array(z.enum(SCENE_CAUSES)).optional(),
+      props: z.record(z.string(), z.object({ kind: z.enum(SCENE_PROPS), at: At }).strict()).optional(),
+    })
+    .strict()
+    .superRefine((s, ctx) => {
+      for (const message of sceneFaults(s))
+        ctx.addIssue({ code: 'custom', message: `scene ${s.id}: ${message}` });
+    });
+
+type Shape = {
+  start: string;
+  nodes: readonly SceneNode[];
+  props?: Record<string, unknown> | undefined;
+  orders?: Record<string, string> | undefined;
+};
+
+/** A voice out of somebody's phone: heard at the main suspect, belonging to nobody at the call. */
+export const isPhoneVoice = (who: string | undefined): boolean => !!who?.startsWith('phone:');
+
+/** Where a node can lead. */
+export const sceneExits = (n: SceneNode): string[] => [
+  ...(n.next ? [n.next] : []),
+  ...(n.branch ?? []).map((b) => b.next),
+  ...(n.random ?? []),
+  ...(n.fork?.choices ?? []).map((c) => c.next),
+  ...(n.fork?.silence ? [n.fork.silence.next] : []),
+];
+
+/** Mistakes in a script: links to nowhere, parts nothing leads to, loops, dead ends, unknown props. */
+export function sceneFaults(s: Shape): string[] {
+  const out: string[] = [];
+  const byId = new Map(s.nodes.map((n) => [n.id, n]));
+  if (byId.size !== s.nodes.length) out.push('two parts have the same id');
+  const starts = [s.start, ...Object.values(s.orders ?? {})];
+  for (const id of starts) if (!byId.has(id)) out.push(`it leads to "${id}", which doesn't exist`);
+  for (const n of s.nodes) {
+    for (const to of sceneExits(n))
+      if (!byId.has(to)) out.push(`"${n.id}" leads to "${to}", which doesn't exist`);
+    const ways = [n.fork, n.next, n.branch, n.random, n.end, n.done].filter((x) => x !== undefined).length;
+    if (ways !== 1) out.push(`"${n.id}" needs exactly one of fork, next, branch, random, end or done`);
+    if (n.reason && n.end === undefined) out.push(`"${n.id}" has a reason but no end`);
+    if (n.branch?.at(-1)?.if !== undefined) out.push(`the last branch of "${n.id}" must have no "if"`);
+    if (n.fork?.choices.every((c) => c.if !== undefined) && !n.fork.silence)
+      out.push(`every choice in "${n.id}" has an "if", so it needs a silence too`);
+    for (const st of n.steps)
+      if ('prop' in st && !s.props?.[st.prop]) out.push(`"${n.id}" moves "${st.prop}", which isn't a prop`);
+  }
+  // Every part is reached, and nothing goes round in a circle without the player choosing to.
+  const seen = new Set<string>();
+  const todo = [...starts];
+  while (todo.length) {
+    const n = byId.get(todo.pop()!);
+    if (!n || seen.has(n.id)) continue;
+    seen.add(n.id);
+    todo.push(...sceneExits(n));
+  }
+  for (const n of s.nodes) if (!seen.has(n.id)) out.push(`nothing leads to "${n.id}"`);
+  for (const n of s.nodes) {
+    const trail = new Set<string>();
+    let at: SceneNode | undefined = n;
+    while (at?.next && !trail.has(at.id)) {
+      trail.add(at.id);
+      at = byId.get(at.next);
+    }
+    if (at && trail.has(at.id)) {
+      out.push(`"${n.id}" goes round in circles`);
+      break;
+    }
+  }
+  return out;
+}

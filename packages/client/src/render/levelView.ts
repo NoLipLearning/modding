@@ -1,3 +1,5 @@
+import type { Frame } from '@ci/sim';
+import { buildSet, type SetView } from './setKit';
 import * as THREE from 'three';
 import { buildSky, DAY_SKY, DUSK_SKY, skyFor } from './sky';
 import { litLevel, renderTime } from './timeOfDay';
@@ -34,6 +36,8 @@ export type LevelView = {
   groundKnife: THREE.Group;
   /** One hinge group per `level.doors` entry; rotation.y = rotY + swing angle. */
   doors: THREE.Group[];
+  /** Moves the call's own pieces (see `setKit.ts`): what acts have changed, and the time. */
+  applyPieces(state: Frame['pieces'], t: number): void;
   setShadowMapSize(size: number): void;
   /** The size last passed to `setShadowMapSize`. */
   shadowMapSize: number;
@@ -215,6 +219,7 @@ export function buildLevelView(
   const shadowLights: (THREE.SpotLight | THREE.PointLight)[] = [];
   let patrol: CarView | null = null;
   let sedan: CarView | null = null;
+  const pieces: { id: string; view: SetView; hidden: boolean }[] = [];
   const scatter = new Scatter();
   const hash2 = (a: number, b: number) => {
     const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
@@ -335,6 +340,17 @@ export function buildLevelView(
         blk.rotation.set(Number(prm.tiltX ?? 0), p.rotY ?? 0, Number(prm.tilt ?? 0));
         break;
       }
+      case 'set': {
+        const piece = buildSet(String(prm.model), prm);
+        if (!piece) break;
+        piece.group.position.set(x, y, z);
+        piece.group.rotation.y = p.rotY ?? 0;
+        root.add(piece.group);
+        piece.group.scale.setScalar(Number(prm.scale ?? 1));
+        piece.group.visible = !prm.gone;
+        if (p.id) pieces.push({ id: p.id, view: piece, hidden: !!prm.gone });
+        break;
+      }
       case 'car': {
         const view = buildCar(p.pos, prm as unknown as CarParams, root);
         view.group.rotation.y = p.rotY ?? 0;
@@ -452,6 +468,13 @@ export function buildLevelView(
     groundGun,
     groundKnife,
     doors,
+    applyPieces(state, t) {
+      for (const p of pieces) {
+        const s = state?.[p.id];
+        p.view.group.visible = s ? s.set !== 'gone' : !p.hidden;
+        p.view.update?.(s?.set, s ? t - s.t : t, t);
+      }
+    },
     strobe(t) {
       const ph = (t * 1.6) % 1;
       const on = Math.sin(t * 44) > -0.2;
