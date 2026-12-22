@@ -87,6 +87,8 @@ own, and only when that person turned up.
 
 ## A part (`nodes`)
 
+Its `id` is letters, digits, `-` and `_`, without spaces.
+
 `steps` happen in order, then exactly one of these:
 
 | Field | What happens next |
@@ -102,7 +104,9 @@ A choice is `label` (what the player reads, 34 letters at most), `say` (what the
 out for something done without a word), `next`, and if wanted `if` and `cmd`. `cmd` is an order from the
 wheel that means the same: `out`, `hands`, `stop`, `turn`, `walkback`, `knees`, `ground`, `drop`,
 `behind`, `comeHere`, `leave`, `getBack`; or a talk key: `warn`, `ticket`, `sobriety`, `arrest`,
-`license`. It only picks the choice. The script still has to do what follows (`do`, `end`).
+`license`; or a radio call: `ems`, `backup`, `plate`, `runLicense`, `shotsFired`, which is then really made,
+in the choice's own words. It counts from the moment only talk is left before the choice; earlier, an order stops the scene
+like any other. For anything but the radio it only picks the choice: the script still has to do what follows (`do`, `end`).
 
 ## A step
 
@@ -113,7 +117,7 @@ wheel that means the same: `out`, `hands`, `stop`, `turn`, `walkback`, `knees`, 
 | `"gap": 2` | Silence before the line, in seconds. Left out, a third of a second. |
 | a line ending in `-`, then `"gap": 0` | The second person cuts the first one off. Write the first line only as far as it gets: the voice reads what is there. |
 | `{ "wait": 3 }` | Nobody says anything. |
-| `{ "do": "exit" }` | The main suspect does something: `exit` (gets out of the car), `handsUp`, `kneel`, `run`, `reach` (goes for whatever he has), `gone` (is no longer here; only with the camera off). `run` is on foot, so get him out of the car first. After `run` or `reach` the scene ends by itself. |
+| `{ "do": "exit" }` | The main suspect does something: `exit` (gets out of the car), `handsUp`, `kneel`, `run`, `reach` (goes for whatever he has), `gone` (is no longer here; only with the camera off). `run` is on foot, so get him out of the car first; `handsUp` and `kneel` do nothing in the car. After `run` or `reach` the scene ends by itself. |
 | `{ "pose": "phone" }` | A gesture until the next one: `chest` (taps it), `phone`, `reachOver`, `eat`, `none`. |
 | `{ "sound": "phone" }` | `phone` or `carDoor`. |
 | `{ "cam": "off" }` / `"on"` | The bodycam goes dark or comes back. People can still be heard. |
@@ -132,7 +136,8 @@ One of these words, or a flag's name. Put `!` in front for "not". A list means a
 - The officer has something drawn: `gunOut`
 - More than one player: `coop`
 - Which driver it is: `type:stoner` (any id in `content/dialogue/personalities.json`)
-- A rolled word of the call's `story`: `var:record=suspended`
+- A rolled word of the call's `story`: `var:record=suspended` (for `record` there is a shorter way:
+  `record:suspended`)
 - Which version of the story is true this time: `version:plate`, the `id` of an entry in the story's
   `cast` (give the entries an `id` if they have none)
 - Two people out of each other's earshot: `apart:kara,driver,8` (at least 8 metres)
@@ -150,11 +155,16 @@ where everyone is standing, when one of these happens:
 | `order` | An order that isn't a choice's `cmd` and isn't in `orders`. |
 | `ran`, `weapon` | He runs, or goes for a weapon. He won't do it by himself in the middle of a scene; the script has to send him (`do`). |
 
+When the officer walks off, the scene waits for them to come back. Meanwhile the talk keys and the radio
+work as usual, so they can talk to somebody else. An order still stops the scene.
+
+The picture always comes back when a scene is over or stops, except when the call ends with it (`end`).
+
 While people are talking the questions and calm words do nothing, and the radio waits for the next
 choice. If the call should have something to say after it goes wrong, give it a scene for that (`"if": "cuffed"`,
 `"when": { "event": "tased" }`). People who are hurt or dead say nothing.
 
-While a scene plays nobody else at the call speaks, except pain. Radio news waits until it is over.
+While a scene plays nobody else at the call speaks, except pain. Radio news waits for the next choice, or the end.
 Everything works in co-op; any officer can make a choice.
 
 ## Writing it

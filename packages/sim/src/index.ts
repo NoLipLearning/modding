@@ -31,6 +31,7 @@ export {
   sceneChoices,
   sceneDark,
   sceneHolds,
+  sceneIf,
   sceneNow,
   scenePlaying,
   sceneProps,

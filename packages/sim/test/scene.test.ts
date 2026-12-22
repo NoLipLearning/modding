@@ -9,16 +9,22 @@ import {
 } from '@ci/shared';
 import {
   addOfficer,
+  asSuspect,
   callEnding,
+  commandEnabled,
   computeReview,
   createWorld,
   darkAt,
   emptyInput,
+  endMission,
   flagAt,
   isFinished,
   lineLabel,
   quickLines,
   sceneChoices,
+  sceneDark,
+  sceneHolds,
+  sceneIf,
   scenePlaying,
   stateHash,
   step,
@@ -377,6 +383,105 @@ describe('scenes in ordinary calls', () => {
       }
   });
 
+  it('gives the talk keys and the radio back while the officer is away from it', () => {
+    const w = started([talk({ away: { dist: 3, lines: ['Hey.'] } })]);
+    expect(quickLines(w)).toEqual([]);
+    expect(commandEnabled(w, 'backup')).toBe(false);
+    beside(w, 4);
+    run(w, 1);
+    expect(scenePlaying(w)).toBe(true);
+    expect(sceneHolds(w)).toBe(false);
+    expect(commandEnabled(w, 'backup')).toBe(true);
+    beside(w);
+    run(w, 1);
+    expect(quickLines(w)).toEqual([]);
+    run(w, 60, () => !!how(w));
+    expect(how(w)).toBe('over');
+  });
+
+  it('never leaves the picture off once the scene is over', () => {
+    const dark = [{ cam: 'off' }, ...LONG];
+    const over = started([talk({ nodes: [{ id: 'a', steps: dark, done: true }] })]);
+    expect(sceneDark(over)).toBe(true);
+    run(over, 60, () => !!how(over));
+    expect(sceneDark(over)).toBe(false);
+    const hurt = started([talk({ nodes: [{ id: 'a', steps: dark, done: true }] })]);
+    hurt.driver.hp = 0;
+    run(hurt, 1);
+    expect(how(hurt)).toBe('broken');
+    expect(darkAt(hurt.events, hurt.t)).toBe(false);
+  });
+
+  it('asks about the main suspect, whoever the officer is facing', () => {
+    const inc = CONTENT.incidents.find((i) => i.level && i.roles.extras?.length)!;
+    const w = at(ordinary(inc.id, [talk()]));
+    w.driver.state = 'cuffed';
+    w.extras[0]!.state = 'standing';
+    expect(asSuspect(w, 1, () => sceneIf(w, 'cuffed'))).toBe(true);
+    expect(asSuspect(w, 1, () => sceneIf(w, 'apart:driver,extra1,0.1'))).toBe(
+      sceneIf(w, 'apart:driver,extra1,0.1'),
+    );
+  });
+
+  it('does not start once the officer has switched the camera off', () => {
+    const starts = (over: boolean) => {
+      const w = at(ordinary(HOUSE, [talk({ if: 'told', first: true })]));
+      beside(w);
+      run(w, 1);
+      endMission(w, 30, 'cleared');
+      // As the officer reaches for the camera's button, or well before it.
+      if (over) run(w, 40, () => w.events.some((e) => e.type === 'camOff'));
+      w.mission.flags.push('told');
+      run(w, 15);
+      return !!how(w) || scenePlaying(w);
+    };
+    expect(starts(false)).toBe(true);
+    expect(starts(true)).toBe(false);
+  });
+
+  it('really makes the radio call when a choice is one, in its own words', () => {
+    const go = { label: 'Call medics', say: 'Get me a medic, now.', cmd: 'ems', next: 'b' };
+    const nodes = [
+      { id: 'a', steps: [line('driver', 'Ow.')], fork: { choices: [go] } },
+      { id: 'b', steps: LONG, done: true },
+    ];
+    for (const key of [{ ask: 'scene:a:0' }, { command: 'ems' }] as const) {
+      const w = at(ordinary(HOUSE, [talk({ nodes })]));
+      beside(w);
+      run(w, 40, () => sceneChoices(w).length > 0);
+      step(w, input(w, key));
+      expect(w.proc.emsCalled).toBe(true);
+      expect(w.events.filter((e) => e.type === 'cmd').map((e) => e.text)).toEqual(['Get me a medic, now.']);
+      expect(w.scene!.node).toBe('b');
+    }
+  });
+
+  it('reads a flag as a flag when its name looks like a condition', () => {
+    const w = at(ordinary(HOUSE, [talk()]));
+    w.mission.flags.push('records', 'types');
+    expect(sceneIf(w, ['records', 'types'])).toBe(true);
+  });
+
+  it("stops when he goes for the gun in the officer's hand", () => {
+    const w = started([talk({ ignores: ['gun'] })]);
+    w.events.push({ t: w.t, type: 'grab', phase: 'tell' });
+    run(w, 0.5);
+    expect(how(w)).toBe('broken');
+  });
+
+  it('leaves a seated driver in his seat when he puts his hands up', () => {
+    const inc = REAL.incidents[0]!;
+    const steps = [{ do: 'handsUp' }, ...LONG];
+    const w = make({
+      ...inc,
+      scenes: ordinary(HOUSE, [talk({ nodes: [{ id: 'a', steps, done: true }] })]).scenes!,
+    });
+    atWindow(w);
+    run(w, 25, () => scenePlaying(w));
+    run(w, 3);
+    expect(w.driver.state).toBe('in_car');
+  });
+
   it('is the same for both players in co-op, and either can choose', () => {
     const inc = ordinary(HOUSE, [
       {
@@ -414,6 +519,11 @@ describe('scenes in ordinary calls', () => {
 });
 
 describe('a script with a mistake in it', () => {
+  it("may not name a part with something a co-op message can't carry", () => {
+    const nodes = [{ id: 'step out', steps: [{ who: 'driver', say: 'Hi.' }], done: true }];
+    expect(() => ordinary(CONTENT.incidents[0]!.id, [{ id: 's', start: 'step out', nodes }])).toThrow();
+  });
+
   it('is refused, with the reason', () => {
     const say = [{ who: 'driver', say: 'Hi.' }];
     expect(sceneFaults({ start: 'a', nodes: [{ id: 'a', steps: say, next: 'b' }] })[0]).toContain(

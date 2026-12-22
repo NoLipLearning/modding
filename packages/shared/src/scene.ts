@@ -96,7 +96,8 @@ export type SceneChoice = z.infer<typeof SceneChoiceSchema>;
 
 export const SceneNodeSchema = z
   .object({
-    id: z.string(),
+    /** It travels in a co-op player's message when they choose, which takes only these letters. */
+    id: z.string().regex(/^[\w-]{1,40}$/),
     steps: z.array(SceneStepSchema),
     /** The player decides. `silence`: what happens if they say nothing for this long. */
     fork: z
