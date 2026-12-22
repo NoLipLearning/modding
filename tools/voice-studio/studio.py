@@ -45,7 +45,8 @@ import engine as E  # noqa: E402
 PORT = int(os.getenv('PD_PORT', '8766'))  # the rented machine exposes this port
 REPO = E.REPO
 SR = E.SR
-DEFAULTS = dict(precision='bf16', graphs=False, voices=E.VOICES, order='heard', words=True)
+DEFAULTS = dict(precision='bf16', graphs=False, voices=E.VOICES, order='heard', words=True, power=100)
+POWER = (100, 60, 35, 15)  # how much of the graphics card making voices may use, in percent
 # People who keep one shared voice: you (the officer, one voice for both co-op players), dispatch (Kokoro, Eric's
 # Dec 19 pick), the radio units (many callers in one card). Traffic-stop drivers share one slot in the game today.
 # The sound test's four ways: two card modes, and the model's normal or "relaxed" settings (its guide: a cfg nearer
@@ -180,8 +181,22 @@ class Studio:
                 import torch
                 torch.cuda.empty_cache()
             self.model = E.Voice(self.live, self.fake, precision=prec, graphs=graphs)
+        self.use_power()
         self.live.set(mode=self.model.mode, gpu_mem=self.model.gpu_note())
         return self.model
+
+    def use_power(self) -> None:
+        """Hand the chosen share of the computer to the model (right away, also in the middle of a clip) and, below full
+        power, let every other program go first on the processor."""
+        p = self.settings['power'] if self.settings.get('power') in POWER else 100
+        if self.model:
+            self.model.power = p
+        if os.name == 'nt':
+            with contextlib.suppress(Exception):
+                import ctypes
+                k = ctypes.windll.kernel32
+                k.GetCurrentProcess.restype = ctypes.c_void_p
+                k.SetPriorityClass(ctypes.c_void_p(k.GetCurrentProcess()), 0x20 if p == 100 else 0x4000 if p > 35 else 0x40)
 
     def worker(self) -> None:
         while True:
@@ -1304,6 +1319,7 @@ class Studio:
         shutil.rmtree(gold, ignore_errors=True)
         for m in modes:
             model = self.voice(*order[m])
+            model.power = 100  # it measures the card, so it runs at full power
             warm = pick[0]
             self.live.log(f'Speed test: {m}. One warm-up line first (not timed).')
             model.make(warm['text'], warm['voice'], 1)
@@ -1853,6 +1869,9 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
                     s['precision'] = b['precision']
                 if b.get('order') in ('heard', 'game'):
                     s['order'] = b['order']
+                if b.get('power') in POWER:
+                    s['power'] = b['power']
+                    st.use_power()
                 for k in ('graphs', 'words'):
                     if k in b:
                         s[k] = bool(b[k])
@@ -1862,7 +1881,7 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
                     E.write_json(out / 'studio-settings.json', s)
                 st.touch()
                 st.live.log(f'Settings: {"Turbo (fp16)" if s["precision"] == "fp16" else "Standard"}'
-                            f'{" + graphs" if s["graphs"] else ""}, order {s["order"]}, '
+                            f'{" + graphs" if s["graphs"] else ""}, {s["power"]}% of the graphics card, order {s["order"]}, '
                             f'word check {"on" if s["words"] else "off"}. Takes effect on the next clip.')
             elif name == 'make':
                 lim = int(b.get('limit') or 0) or None
