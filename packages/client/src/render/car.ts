@@ -1,3 +1,4 @@
+import { trimSheet, upholstery } from './civilianTrim';
 import * as THREE from 'three';
 import { toon, toonUnique } from './style';
 import { buildInterior, hash } from './carInterior';
@@ -274,6 +275,14 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
   const door = lv ? lv.door : paint;
   const bySide = (k: string): THREE.Material | null => {
     switch (k) {
+      case 'lining':
+        return sh.trim;
+      case 'buckle':
+        return std(0xb42922, 0.8);
+      case 'details':
+        return trimSheet();
+      case 'fabric':
+        return upholstery(hash(plate));
       case 'paint':
         return paint;
       case 'door':
