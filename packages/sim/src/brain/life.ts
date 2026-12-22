@@ -89,6 +89,9 @@ export type LifeState = {
   reported?: number;
   /** Walking with a friend: `mate` is the follower the leader walks with, `follow` the leader a follower tags after. */
   mate?: number;
+  /** Look back briefly when a companion falls behind, then give them room to catch up. */
+  waitUntil?: number;
+  waitAgain?: number;
   follow?: number;
   /** Seconds this pairing has left (on the follower). */
   pairLeft?: number;
@@ -434,11 +437,17 @@ export function wasHelped(world: World, w: Walker): boolean {
 }
 
 /** The pose name the picture uses for a walker who is stopped for their own reasons (undefined: none). */
-export function lifePose(w: Walker): 'sit' | 'holdPhone' | undefined {
+export function lifePose(
+  w: Walker,
+): 'sit' | 'holdPhone' | 'browse' | 'converse' | 'greet' | 'checkTime' | undefined {
   const l = w.life;
-  if (!l || w.down) return undefined;
+  if (!l || w.down || w.react) return undefined;
+  if (l.phase === 'wary' && l.act === 'greet' && l.t > 0.7) return 'greet';
+  if (l.phase === 'chat' && (l.t + (w.yaw < 0 ? 1.3 : 0)) % 2.6 < 1.1) return 'converse';
   if (l.phase === 'report') return 'holdPhone';
   if (l.phase !== 'idle') return undefined;
+  if (l.act === 'browse') return 'browse';
+  if (l.act === 'wait' && l.t % 6 < 1.4) return 'checkTime';
   return l.act === 'sit' ? 'sit' : l.act === 'phone' ? 'holdPhone' : undefined;
 }
 
@@ -925,7 +934,22 @@ export function lifeStep(world: World, w: Walker, wi: number): boolean {
     default: {
       if (l.mate !== undefined) {
         const f = world.walkers[l.mate];
-        if (!f || f.down || f.life?.follow !== wi || f.life.phase !== 'tag') delete l.mate;
+        if (!f || f.down || f.life?.follow !== wi || f.life.phase !== 'tag') {
+          delete l.mate;
+          delete l.waitUntil;
+          delete l.waitAgain;
+        } else if (!f.react && !w.react && !w.waitT && f.walk === w.walk) {
+          const gap = Math.hypot(f.pos.x - w.pos.x, f.pos.z - w.pos.z);
+          if (gap > 3 && gap < PAIR_SPLIT && world.t >= (l.waitAgain ?? 0)) {
+            l.waitUntil = world.t + 1.15;
+            l.waitAgain = world.t + 9;
+          }
+          if (gap > 1.7 && gap < PAIR_SPLIT && world.t < (l.waitUntil ?? 0)) {
+            faceToward(w, f.pos.x, f.pos.z, 6);
+            return true;
+          }
+          delete l.waitUntil;
+        }
       }
       const g = l.goal;
       if (!g || w.waitT) {

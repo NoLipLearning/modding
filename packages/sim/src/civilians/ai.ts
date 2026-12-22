@@ -19,6 +19,8 @@ import { pointAt } from '../points';
 import { fireTwist } from '../driver/twists';
 import { DT, type Civilian, type CivState, type World } from '../types';
 import { CIV_LINES } from './lines';
+import { chooseHelper } from './assist';
+import { sceneSafe } from '../emsPatient';
 import { onGurney } from '../ems';
 import { bystanderBeat } from '../dialogue/beats';
 import { promptDue } from '../dialogue/silence';
@@ -153,6 +155,7 @@ const idleLines = (world: World, c: Civilian): readonly string[] =>
 
 /** One tick for every civilian: react, walk, pose. */
 export function updateCivilians(world: World): void {
+  const aid = chooseHelper(world, sceneSafe, lineOfSight);
   for (const c of world.civilians) {
     c.t += DT;
     if (c.state === 'gone' || c.fighter || onGurney(world, c.id)) continue;
@@ -167,7 +170,10 @@ export function updateCivilians(world: World): void {
       world.events.push({ t: world.t, type: 'twist', id: 'gag', text: gag });
     let target = POSES.idle;
     let yawT = c.yaw;
-    switch (c.state) {
+    if (aid?.helper === c && (c.state === 'idle' || c.state === 'cower')) {
+      target = POSES.assist;
+      yawT = Math.atan2(aid.patient.pos.x - c.pos.x, aid.patient.pos.z - c.pos.z);
+    } else switch (c.state) {
       case 'idle':
         if (near) yawT = toOfficer;
         if (near && c.behavior === 'film' && !c.scared) {
