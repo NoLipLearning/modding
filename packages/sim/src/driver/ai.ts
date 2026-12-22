@@ -12,6 +12,7 @@ import { freshLine } from './lines';
 import { moodPose } from '../faces';
 import { aimedAtDriver, chase, driverSay, dropPhone, setState, startExit, WALKBACK_STOP } from './actions';
 import { brawl } from './brawl';
+import { endDoing, seatedArms, stageTick } from '../stage';
 import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
 import { fireTwist, updateJumpOut } from './twists';
 import { lineOfSight } from '../raycast';
@@ -52,6 +53,9 @@ export type DriverHooks = { fire(world: World): void; stab(world: World): void }
 
 /** What a man says when pepper spray makes him quit (one of the lines it always had). */
 const SPRAY_GIVE_UP = '*coughing* Okay! Okay! Stop! I give up!';
+
+/** How fast he walks when the call's stage sends him somewhere (m/s). */
+const STAGE_WALK = 1.25;
 
 /** Knife reach, kept in step with combat's KNIFE.reach. */
 const STAB_REACH = 1.25;
@@ -238,6 +242,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   let yawT = d.yaw;
   let yawRate = 6;
   let poseRate = 7;
+  let staged: ReturnType<typeof stageTick> = null;
   if (!DECAY_EXEMPT.includes(d.state) && world.t - d.lastCmd > 8)
     d.compliance = Math.max(5, d.compliance - 1.0 * DT);
 
@@ -344,6 +349,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       // Plan 13: a fighty, unarmed man who is wound up enough rushes in with the big hook.
       const fists = suspectFists(world, dist, (to, speed) => chase(world, to, speed));
       if (fists) {
+        endDoing(world, d, true);
         target = fists.pose;
         yawT = fists.yaw;
         yawRate = 10;
@@ -351,10 +357,12 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         break;
       }
       // Plan C9: how he stands says how he feels (folded arms, fidgeting, swaying), not arms out.
-      target = moodPose(d, world.t, aimedAtDriver(world));
-      yawT = faceYaw;
+      // The call's stage may have him busy with something instead: sitting, crouched, holding a glass.
+      staged = d.facingAway ? null : stageTick(world, d, STAGE_WALK, 0.3);
+      target = staged?.pose ?? moodPose(d, world.t, aimedAtDriver(world));
+      yawT = staged?.yaw ?? faceYaw;
       if (waiting) {
-        yawT = d.yaw;
+        if (!staged) yawT = d.yaw;
         break;
       }
       if (aimedAtDriver(world) && world.rng.next() < DT * 0.2) driverSay(world, freshLine(world, 'gunOut'));
@@ -583,6 +591,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       target = POSES.cuffed;
       break;
   }
+  if (d.state === 'in_car' && !d.slump) target = seatedArms(world, d, target);
   // A hand sliding to the waistband (the draw wind-up) shows whatever he was doing.
   if (windingUp(d, 'draw')) target = POSES.reach;
   if (d.state === 'hands_up' || d.state === 'standing') {
@@ -612,7 +621,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   d.yaw = wrapAngle(d.yaw + wrapAngle(yawT - d.yaw) * (1 - Math.exp(-yawRate * DT)));
   for (let i = 0; i < target.length; i++) d.blend[i] = damp(d.blend[i] ?? 0, target[i] ?? 0, poseRate, DT);
   const out = d.blend.slice();
-  temperPose(world, d, out);
+  // A drunk sways whatever he is doing; the other moods' fidgets would undo a staged pose.
+  if (!staged || d.temper.kind === 'drunk') temperPose(world, d, out);
   const charging = d.state === 'armed' && d.knifeOut && dist > STAB_REACH * 0.85 && !windingUp(d);
   if (d.state === 'flee' || charging) {
     const s = Math.sin(d.runPhase);

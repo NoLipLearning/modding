@@ -1,4 +1,4 @@
-import { siteLevel, type Incident, type Level } from '@ci/shared';
+import { dressSite, siteLevel, type Incident, type Level } from '@ci/shared';
 import { hordeIncident } from './horde';
 import { createRng } from './rng';
 import type { World } from './types';
@@ -49,10 +49,11 @@ export function restore(level: Level, incident: Incident, snap: Snapshot): World
     return f && typeof f === 'object' && Array.isArray(f.__f64) ? Float64Array.from(f.__f64) : v;
   }) as Omit<World, 'level' | 'site' | 'incident' | 'rng' | 'rngFx'>;
   const made = rest.opts.siteDef;
-  const site = snap.siteId
+  const plain = snap.siteId
     ? ((level.sites ?? []).find((s) => s.id === snap.siteId) ?? (made?.id === snap.siteId ? made : undefined))
     : null;
-  if (site === undefined) throw new Error(`level ${level.id} has no site "${snap.siteId}"`);
+  if (plain === undefined) throw new Error(`level ${level.id} has no site "${snap.siteId}"`);
+  const site = rest.opts.patrol ? plain : dressSite(level, plain, incident);
   const rng = createRng(0);
   rng.setState(snap.rng);
   const rngFx = createRng(0);

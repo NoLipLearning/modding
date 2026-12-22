@@ -22,6 +22,8 @@ const ALLOWED = new Set([
   // Test only (?test=1, solo): the first-hour bot turns a world into inputs. When it is stuck it
   // plays the friend who takes the mouse and moves the officer, so it never runs on a co-op call.
   'rookieBot',
+  // Pure: the pose of someone sitting, pointing and so on, for the picture sheet (preview/stage.ts).
+  'posed',
   // Body proportions (constants and a pure function), so the drawn body matches the hit zones.
   'RIG',
   'hipHeight',

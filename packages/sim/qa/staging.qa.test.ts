@@ -1,0 +1,70 @@
+import { describe, expect, test } from 'vitest';
+import { dressSite, IncidentSchema, siteLevel, stagePeople } from '@ci/shared';
+import { CATALOG } from '../test/content';
+import { findPath } from '../src/nav';
+import { createWorld, emptyInput, runAct, stateHash, step } from '../src/index';
+import { restore, snapshot } from '../src/snapshot';
+
+/**
+ * Calls dressed with their own pieces and moves (Dec 22, docs/staging.md). A dressed call must stay
+ * playable: nobody starts inside a piece or walled in, whatever people are doing gives way to an
+ * order or a shot, and both co-op players see the same scene.
+ */
+const town = CATALOG.levels['neighborhood']!;
+const staged = CATALOG.incidents.filter((i) => i.stage);
+/** A call with every kind of stage thing in it, so this checks something whatever the calls use. */
+const sample = IncidentSchema.parse({
+  ...CATALOG.incidents.find((i) => i.id === 'bar-fight')!,
+  id: 'staging-sample',
+  stage: {
+    pieces: [{ id: 'stool', kind: 'stoolDown', at: 'suspectStart', off: { x: 1 } }],
+    people: {
+      driver: { do: 'sit', h: 0.75, hold: 'glass' },
+      otherMan: { do: 'sitFloor', arms: 'holdNose' },
+      bartender: { arms: 'foldArms', to: 'driver', shy: true },
+    },
+  },
+});
+const calls = [sample, ...staged];
+
+describe.each(calls.map((c) => [c.id, c] as const))('%s', (_, call) => {
+  const sites = town.sites!.filter((s) => s.kinds.includes(call.site.kind));
+
+  test('everyone starts clear of walls and pieces, and can be reached', () => {
+    for (const s of sites) {
+      const site = dressSite(town, s, call)!;
+      const level = siteLevel(town, site);
+      const starts = [
+        call.roles.driver.onFoot ? call.roles.driver.seat : undefined,
+        ...(call.roles.extras ?? []).map((e) => e.start),
+        ...(call.civilians ?? []).map((c) => c.start),
+      ];
+      const from = site.points!['playerStart'] ?? level.points['playerStart']!;
+      for (const k of starts) {
+        const p = k && (site.points![k] ?? level.points[k]);
+        if (!p) continue;
+        const box = level.solids.find((b) => p.x > b.minX && p.x < b.maxX && p.z > b.minZ && p.z < b.maxZ);
+        expect(box, `${k} at ${s.id}`).toBeUndefined();
+        const free = { ...level, doors: [] };
+        expect(findPath(free, from, p), `${k} at ${s.id}`).not.toBeNull();
+      }
+    }
+  });
+
+  test('stays in sync with a player who joins, orders and shots end what they were doing', () => {
+    const w = createWorld(town, call, { seed: 5, driverMode: 'comply' });
+    for (const who of stagePeople(call)) runAct(w, { who, do: 'walk', to: 'officer', stop: 2 });
+    for (let i = 0; i < 60; i++) step(w, emptyInput(w));
+    const copy = restore(town, call, snapshot(w));
+    for (let i = 0; i < 30 * 20; i++) {
+      const input = emptyInput(w);
+      if (i === 200) input.fire = true;
+      if (i % 90 === 30) input.command = 'hands';
+      step(w, input);
+      step(copy, input);
+    }
+    expect(stateHash(copy)).toBe(stateHash(w));
+    for (const c of w.civilians) if (c.scared) expect(c.stage?.busy ?? false, c.id).toBe(false);
+    if (w.driver.state !== 'standing') expect(w.driver.stage?.busy ?? false).toBe(false);
+  });
+});
