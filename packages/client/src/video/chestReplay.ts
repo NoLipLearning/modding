@@ -100,7 +100,7 @@ export function createChestReplay(d: {
     event(e, live, camIdx) {
       const oi = e.oi ?? 0;
       const own = oi === camIdx;
-      if (e.type === 'shot' && e.by === 'officer') {
+      if (e.type === 'shot' && e.by === 'officer' && !e.gun) {
         const k = kit(oi, e.t);
         k.ammo = Math.max(0, k.ammo - 1);
         if (live && own) d.chest.shot(lastFo?.pos.y ?? 0);
@@ -151,7 +151,7 @@ export function createChestReplay(d: {
     pose(fo, camIdx, t, bobX, bobY, dt) {
       lastFo = fo;
       const k = kit(camIdx, t);
-      const weapon = fo.alive ? fo.weapon : 0;
+      const weapon = fo.alive && !fo.seated ? fo.weapon : 0;
       const reload = reloadOf(k, weapon, t);
       const left = k.stuck >= 0 ? Math.max(0, k.liveUntil - t) : 0;
       d.chest.pistolState(k.ammo === 0);

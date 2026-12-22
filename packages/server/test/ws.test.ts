@@ -62,3 +62,33 @@ describe('co-op server over WebSockets', () => {
     b.ws.close();
   });
 });
+
+test('the host relays dispatch, frozen reconstruction, pause and resume to guests over real sockets', async () => {
+  const a = await connect();
+  const b = await connect();
+  try {
+    a.ws.send(
+      JSON.stringify({ t: 'host', v: NET_VERSION, name: 'Host', mission: { incidentId: 'traffic-stop' } }),
+    );
+    const room = (await a.wait('room')) as Extract<ServerMsg, { t: 'room' }>;
+    b.ws.send(JSON.stringify({ t: 'join', v: NET_VERSION, code: room.code, name: 'Guest' }));
+    await b.wait('room');
+    const base = { on: true, n: 2, t: 0, phase: 'intro', paused: false, directorCam: 0, seekId: 1 };
+    const held = { ...base, phase: 'play', t: 18.2, elapsed: 1, holdIndex: 1 };
+    for (const state of [
+      { ...base, dispatch: true, elapsed: 0.5 },
+      held,
+      { ...held, paused: true, elapsed: 2 },
+      { ...held, paused: false, elapsed: 2.1 },
+      { ...held, holdIndex: -1, t: 7.4, seekId: 2 },
+      { ...base, on: false },
+    ]) {
+      b.inbox.length = 0;
+      a.ws.send(JSON.stringify({ t: 'watch', state }));
+      expect(await b.wait('watch')).toEqual({ t: 'watch', state });
+    }
+  } finally {
+    a.ws.close();
+    b.ws.close();
+  }
+});

@@ -133,7 +133,13 @@ class Studio:
         self.vgen: dict[str, int] = {}  # per person: bumped when their voice is dropped or replaced
         self.rev = 0  # bumped by anything that changes what is left to make (the plan cache)
         self.ping = time.time()
-        self.lab: list[dict] = []
+        self.lab: list[dict] = [t for t in E.read_json(out / 'lab' / 'takes.json', None) or [] if (out / t['file']).exists()]
+        if not self.lab and (out / 'lab' / 'takes.json').exists():  # damaged or stale: set it aside, never write over it
+            (out / 'lab' / 'takes.json').replace(out / 'lab' / 'takes-old.json')
+        self.heard_all = False  # every voice's pitch is known, so 'wrong voice' can be trusted
+        self.undos: list[dict] = []  # what each Love, Redo and pick changed, newest last
+        self.called_off: dict[str, int] = {}  # per person: bumped by Undo, so tries still queued for them are not made
+        self.text_cache: dict[str, str] | None = None
         self.stops = 0  # bumped by Stop: tries queued before it are dropped
         self.trying: dict[str, int] = {}  # per person: rounds of tries asked for and not finished
         self.picked: set[str] = set()  # voices Eric picked from the tries, waiting for their 3 lines and a scream
@@ -254,7 +260,7 @@ class Studio:
     def edit(self, p: Path, fn, default):
         """Read-modify-write one JSON file under the one lock, so two threads never lose each other's change."""
         with self.jlock:
-            d = E.read_json(p, default)
+            d = E.load_json(p, default)
             r = fn(d)
             E.write_json(p, d)
             return r
@@ -354,7 +360,7 @@ class Studio:
                 it, a, gen_s = got
                 try:
                     base = out / it.name
-                    wav = base.with_suffix('.wav')
+                    wav = base.with_suffix('.new.wav')  # its real name comes once it lands, so it never writes over a clip Undo brought back
                     t = time.perf_counter()
                     E.write_wav(wav, a)
                     live.time('save', time.perf_counter() - t)
@@ -365,6 +371,7 @@ class Studio:
                         with state:
                             st['retakes'] += 1
                         self.edit(out / 'attempts.json', lambda d: d.__setitem__(it.name, it.attempt + 1), {})
+                        wav.unlink(missing_ok=True)
                         live.log(f'RETAKE {it.name}: {"; ".join(problems)}', 'warn')
                         retakes.put(Item(it.name, it.text, it.ref, it.seedkey, it.sig, it.attempt + 1, it.n, it.style, it.gen))
                         continue
@@ -374,7 +381,8 @@ class Studio:
                             wav.unlink(missing_ok=True)
                         else:
                             t = time.perf_counter()
-                            E.to_m4a(wav, base.with_suffix('.m4a'))
+                            wav.replace(base.with_suffix('.wav'))
+                            E.to_m4a(base.with_suffix('.wav'), base.with_suffix('.m4a'))
                             live.time('m4a encode', time.perf_counter() - t)
                             base.with_suffix('.sig').write_text(it.sig)
                             if problems:
@@ -522,7 +530,7 @@ class Studio:
 
     # ------------------------------------------------------------------ Cast: a voice for every person
     def actors(self) -> dict:
-        return E.read_json(self.out / 'cast' / 'actors.json', {})
+        return E.load_json(self.out / 'cast' / 'actors.json', {})
 
     def edit_actors(self, fn):
         return self.edit(self.out / 'cast' / 'actors.json', fn, {})
@@ -562,9 +570,89 @@ class Studio:
                         reactions=[x for x in REACTIONS if f'cast/{pid}/reaction/{x}' in have],
                         voice=a.get('voice'), desc=a.get('desc') or r['desc'], vsex=a.get('sex'), wrong=wrong,
                         tries=tries.get(pid, []), trying=pid in self.trying,
+                        when=max([a.get('picked') or '', (a.get('history') or [{}])[-1].get('when') or '', *(t.get('when') or '' for t in tries.get(pid, []))]),
                         installed=slots.get(r['_slot']) == pid, _robot=not a.get('voice') and REAL in note_words(a.get('note') or ''), verdict=a.get('verdict'), note=a.get('note') or '',
                         samples=[dict(t=t, f=f'cast/{pid}/{k}.m4a') for t, k in r['_top'] if f'cast/{pid}/{k}' in have][:4]))
         return res
+
+    def lines(self) -> list[dict]:
+        """Every line of every person, made or not, and every shared clip made here, for the Lines tab.
+        k: clip name, w: person or role, t: words, n: how often it was heard in bot play, m: when it was made (0: not yet)."""
+        flagged = E.read_json(self.out / 'flagged.json', {})
+        res = []
+
+        def made(folder: Path) -> dict[str, float]:
+            got = {}
+            for m in folder.rglob('*.m4a'):
+                with contextlib.suppress(OSError):  # dropped while we look
+                    got[m.relative_to(self.out).with_suffix('').as_posix()] = m.stat().st_mtime
+            return got
+
+        def add(k, w, t, n, m):
+            f = flagged.get(k)
+            res.append(dict(k=k, w=w, t=t, n=n, m=round(m, 1), f=f['file'] if f else f'{k}.m4a' if m else '', p=f['problems'] if f else []))
+
+        have = made(self.out / 'cast')
+        for pid in self.cast_rows():
+            for l in self.char(pid).get('lines', []):
+                if l.get('t') and '{' not in l['t']:
+                    k = f'cast/{pid}/{l["k"]}'
+                    add(k, pid, l['t'], int(l.get('n') or 0), have.get(k, 0))
+            for r in REACTIONS:
+                k = f'cast/{pid}/reaction/{r}'
+                if k in have or k in flagged:
+                    add(k, pid, f'({r})', 0, have.get(k, 0))
+        if self.text_cache is None:
+            self.text_cache = {f'{l["voice"]}/{l["key"]}': l['text'] for l in E.latest_lines()}
+        heard = self.heard_counts()
+        for v in E.VOICES + ['dispatch']:
+            have = made(self.out / v)
+            for k in sorted(set(have) | {f for f in flagged if f.startswith(v + '/')}):
+                add(k, '@' + v, self.text_cache.get(k) or flagged.get(k, {}).get('text') or k, heard.get(k, 0), have.get(k, 0))
+        return res
+
+    def redo_line(self, name: str) -> str:
+        """One line again, as a new take. A person's is made right away and the old one stays until it lands; a shared
+        one is made with the next Make shared lines."""
+        if name.startswith('cast/'):
+            pid = name.split('/')[1]
+            if not any(i.name == name for i in self.cast_items([pid], True, force=name)):
+                return 'That line has no voice to be made in.'
+            self.edit(self.out / 'attempts.json', lambda d: d.__setitem__(name, d.get(name, 0) + 1), {})
+            asked = self.stops
+
+            def run():
+                if asked != self.stops:
+                    return
+                it = next((i for i in self.cast_items([pid], True, force=name) if i.name == name), None)
+                if not it:
+                    return
+                self.live.set(current=dict(name=name, text=it.text, attempt=it.attempt))
+                a = self.voice().make(it.text, it.ref, it.seed, style=it.style, **self.recipe())
+                base = self.out / name
+                with self.clip_lock:
+                    if self.stale(it):
+                        return
+                    E.write_wav(base.with_suffix('.wav'), a)
+                    E.to_m4a(base.with_suffix('.wav'), base.with_suffix('.m4a'))
+                    base.with_suffix('.sig').write_text(it.sig)
+                    self.edit(self.out / 'flagged.json', lambda d: d.pop(name, None), {})
+                self.touch()
+                self.live.log(f'New take of {name}: {it.text}')
+            self.quick.put(run)
+            return ''
+        if name.split('/')[0] not in E.VOICES + ['dispatch'] or '..' in name:
+            return 'No such line.'
+        with self.jlock:
+            if name in E.read_json(self.out / 'flagged.json', {}):
+                E.review(self.out, dict(name=name), False)
+            else:
+                self.edit(self.out / 'attempts.json', lambda d: d.__setitem__(name, d.get(name, 0) + 1), {})
+                for ext in ('.m4a', '.sig', '.wav'):
+                    (self.out / (name + ext)).unlink(missing_ok=True)
+        self.touch()
+        self.live.log(f'{name} is made again with the next Make shared lines.')
+        return ''
 
     def describe(self, c: dict) -> str:
         """A person's starting voice direction: written by hand in voices.json (sex, age, texture, manner; VoxCPM2
@@ -577,7 +665,7 @@ class Studio:
 
     def tries(self) -> dict[str, list[dict]]:
         """Per person: the voices to choose from, newest first. On disk, so they are still there tomorrow."""
-        return E.read_json(self.out / 'cast' / 'tries.json', {})
+        return E.load_json(self.out / 'cast' / 'tries.json', {})
 
     def edit_tries(self, fn):
         return self.edit(self.out / 'cast' / 'tries.json', fn, {})
@@ -588,11 +676,11 @@ class Studio:
             self.edit_actors(lambda d: d.setdefault(pid, {}).update(desc=desc))
         self.trying[pid] = self.trying.get(pid, 0) + 1
 
-        asked = self.stops
+        asked, off = self.stops, self.called_off.get(pid, 0)
 
         def run():
             try:
-                if asked == self.stops:
+                if asked == self.stops and off == self.called_off.get(pid, 0):
                     self.audition(pid, desc, like)
             finally:
                 self.tried(pid)
@@ -655,22 +743,109 @@ class Studio:
         shutil.copyfile(src, tmp)
         tmp.replace(dst)
 
-    def drop_clips(self, pid: str, keep: str = '') -> None:
-        """A person's lines and reactions are in a voice they no longer have. The tries stay. Call with clip_lock held."""
-        root = self.out / 'cast' / pid
-        for f in list(root.rglob('*')) if root.exists() else []:
-            if f.is_file() and 'auditions' not in f.relative_to(root).parts and f.name != keep:
-                f.unlink()
-        prefix = f'cast/{pid}/'  # gone, so not "needs a listen" any more either
-        self.edit(self.out / 'flagged.json', lambda d: [d.pop(k) for k in [k for k in d if k.startswith(prefix)]], {})
+    def move_all(self, pairs: list[tuple[Path, Path]]) -> None:
+        """Move files, all or none. Windows refuses to move a file that is being read or written, so each gets a few tries."""
+        done = []
 
-    def pick_voice(self, pid: str, file: str, desc: str, sex: str) -> str:
+        def move(a: Path, b: Path) -> None:
+            b.parent.mkdir(parents=True, exist_ok=True)
+            for wait in (0.05, 0.2, 0.5, 1, None):
+                try:
+                    a.replace(b)
+                    return
+                except FileNotFoundError:  # a half-written file that got its real name meanwhile
+                    return
+                except PermissionError:
+                    if wait is None:
+                        raise
+                    time.sleep(wait)
+        try:
+            for a, b in pairs:
+                move(a, b)
+                done.append((a, b))
+        except OSError:
+            for a, b in reversed(done):
+                with contextlib.suppress(OSError):
+                    move(b, a)
+            raise
+
+    def drop_clips(self, pid: str) -> dict:
+        """A person's voice and everything made in it goes to the trash folder, so Undo can bring it back. The tries stay.
+        Call with clip_lock held. Returns what went where."""
+        root, trash = self.out / 'cast' / pid, self.out / 'trash'
+        bin_ = trash / f'{time.time_ns()}-{slug(pid)}'
+        self.move_all([(f, bin_ / f.relative_to(root)) for f in (list(root.rglob('*')) if root.exists() else [])
+                       if f.is_file() and 'auditions' not in f.relative_to(root).parts and not f.name.endswith('.new.wav')])
+        prefix = f'cast/{pid}/'  # gone, so not "needs a listen" any more either
+        flags = self.edit(self.out / 'flagged.json', lambda d: {k: d.pop(k) for k in [k for k in d if k.startswith(prefix)]}, {})
+        for old in sorted(trash.iterdir())[:-60] if trash.exists() else []:  # the newest 60 are kept
+            shutil.rmtree(old, ignore_errors=True)
+        return dict(bin=bin_, flags=flags)
+
+    def bring_clips(self, pid: str, gone: dict | None) -> None:
+        """The other way round. Call with clip_lock held."""
+        if not gone:
+            return
+        self.move_all([(f, self.out / 'cast' / pid / f.relative_to(gone['bin'])) for f in list(gone['bin'].rglob('*')) if f.is_file()])
+        if gone['flags']:
+            self.edit(self.out / 'flagged.json', lambda d: d.update(gone['flags']), {})
+
+    # ------------------------------------------------------------------ Undo for Love, Redo and picking a voice
+    def remember(self, pid: str, what: str) -> dict:
+        import copy
+        return dict(id=pid, what=what, actor=copy.deepcopy(self.actors().get(pid)), tries=self.tries().get(pid, []), gone=None)
+
+    def did(self, u: dict) -> None:
+        self.undos.append(u)
+        del self.undos[:-30]
+
+    def undo(self) -> dict:
+        """Take back the last Love, Redo or pick: the voice, its clips, the verdict, the note and the tries as they were."""
+        if not self.undos:
+            return dict(ok=False, error='Nothing to undo.')
+        u = self.undos[-1]  # taken off the list once it worked, so a failed Undo can be tried again
+        pid, was = u['id'], u['actor']
+
+        def back(acts):
+            if was is None:
+                acts.pop(pid, None)
+            else:
+                acts[pid] = was
+
+        if u['what'] == 'love' or u.get('same'):  # nothing was dropped; lines made since stay
+            self.edit_actors(back)
+        else:
+            self.called_off[pid] = self.called_off.get(pid, 0) + 1
+            root = self.out / 'cast' / pid
+            with self.clip_lock:
+                self.vgen[pid] = self.vgen.get(pid, 0) + 1
+                now_ = self.drop_clips(pid)
+                try:
+                    self.bring_clips(pid, u['gone'])
+                    self.edit_actors(back)
+                except Exception:
+                    self.bring_clips(pid, now_)
+                    raise
+            old = {t['file'] for t in u['tries']}
+            self.edit_tries(lambda t: t.update({pid: [x for x in t.get(pid, []) if x['file'] not in old] + u['tries']}))
+            self.picked.discard(pid)
+            if was and was.get('voice') and not was.get('verdict') and (was.get('history') or [{}])[-1].get('verdict') == 'pick':
+                self.picked.add(pid)  # its samples may not all have been made yet
+        self.undos.remove(u)
+        self.hear_voices()
+        self.touch()
+        self.review(save=True)
+        self.live.log(f'Undone: {u["what"]} for {pid}.')
+        return dict(ok=True, error='', id=pid, what=u['what'])
+
+    def pick_voice(self, pid: str, file: str, desc: str, sex: str, by_hand: bool = False) -> str:
         src = (self.out / file).resolve()
         if not src.is_relative_to(self.out.resolve()) or not src.exists():
             return 'That take is gone.'
         dst = self.out / 'cast' / pid / 'voice.wav'
         seed = int(re.sub(r'\D', '', Path(file).stem) or 0) if 'auditions' in file else None
         tr = next((t for t in self.tries().get(pid, []) if t['file'] == file), None)
+        u = self.remember(pid, 'pick')
         if tr:  # chosen by ear from the tries: what made that one goes on record
             desc, sex = tr['desc'], self.char(pid).get('sex') or sex
 
@@ -685,12 +860,20 @@ class Studio:
 
         with self.clip_lock:
             old = dst.read_bytes() if dst.exists() else b''
-            if old != src.read_bytes():
-                self.put(src, dst)
-            self.edit_actors(upd)
-            if old and old != dst.read_bytes():  # a new voice: the old takes no longer match, clips in the queue are dropped
+            if old and old == src.read_bytes():  # the same voice again: its lines stay, and stay on Undo
+                u['same'] = True
+                self.edit_actors(upd)
+            else:  # a new voice: the old takes no longer match, clips in the queue are dropped
                 self.vgen[pid] = self.vgen.get(pid, 0) + 1
-                self.drop_clips(pid, keep='voice.wav')
+                u['gone'] = self.drop_clips(pid)
+                try:
+                    self.put(src, dst)
+                    self.edit_actors(upd)
+                except Exception:
+                    self.bring_clips(pid, u['gone'])
+                    raise
+        if (tr or by_hand) and not (u.get('same') and (u['actor'] or {}).get('desc') == desc):  # a double click is one pick
+            self.did(u)
         self.hear_voices()
         self.touch()
         self.live.log(f'Voice picked for {pid}. Its lines will be made in this voice.')
@@ -710,15 +893,17 @@ class Studio:
         dst.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run([ff, '-loglevel', 'error', '-y', '-i', str(p), '-ac', '1', '-ar', str(SR), '-t', '20', str(dst)],
                        check=True, creationflags=E.NO_WINDOW)
-        return self.pick_voice(pid, str(dst.relative_to(self.out)), f'from {p.name}', sex)
+        return self.pick_voice(pid, str(dst.relative_to(self.out)), f'from {p.name}', sex, by_hand=True)
 
-    def cast_items(self, ids: list[str] | None, reactions: bool, sample: int = 0) -> list[Item]:
-        """Clips still to make for people with a voice. sample=N: only their N most-heard lines and a scream."""
+    def cast_items(self, ids: list[str] | None, reactions: bool, sample: int = 0, force: str = '') -> list[Item]:
+        """Clips still to make for people with a voice. sample=N: only their N most-heard lines and a scream.
+        force: a clip to list even though it is made (a new take of it was asked for)."""
         gens = dict(self.vgen)  # before the actors are read: a Redo bumps this after it edits them
         acts = self.actors()
         have = self.cast_files()
         items = []
         done_elsewhere = set(E.read_json(REPO / 'rent-skip.json', []))
+        attempts = E.read_json(self.out / 'attempts.json', {})  # a redone line gets a new take, not the same one again
         for c in self.cast_data().get('characters', []):
             pid = c['id']
             if (ids and pid not in ids) or not acts.get(pid, {}).get('voice') or pid in NOT_CAST:
@@ -733,17 +918,17 @@ class Studio:
                     continue
                 name = f'cast/{pid}/{l["k"]}'
                 sig = sha(f'{E.SETTINGS}|{rh}|{l["t"]}'.encode())
-                if name in done_elsewhere or (name in have and read_text(self.out / (name + '.sig')) == sig):
+                if name != force and (name in done_elsewhere or (name in have and read_text(self.out / (name + '.sig')) == sig)):
                     continue
-                items.append(Item(name, l['t'], str(ref), pid + '/' + l['k'], sig, n=int(l.get('n') or 0), gen=gen))
+                items.append(Item(name, l['t'], str(ref), pid + '/' + l['k'], sig, attempts.get(name, 0), n=int(l.get('n') or 0), gen=gen))
             if reactions:
                 for r in (['scream'] if sample else REACTIONS):
                     name = f'cast/{pid}/reaction/{r}'
-                    if name in done_elsewhere or name in have:
+                    if name != force and (name in done_elsewhere or name in have):
                         continue
                     p = PRESETS[r]
                     style = p['style'].replace('him', 'them')
-                    items.append(Item(name, p['text'], str(ref), pid + '/' + r, sha(f'{rh}|{r}'.encode()), style=style,
+                    items.append(Item(name, p['text'], str(ref), pid + '/' + r, sha(f'{rh}|{r}'.encode()), attempts.get(name, 0), style=style,
                                       n=10**6, gen=gen))
         if not sample:  # a sample goes person by person, so each one is ready to review as soon as possible
             items.sort(key=lambda i: -i.n)
@@ -773,19 +958,35 @@ class Studio:
                 if self.pitches.get(pid, (0, 0))[0] != key:
                     self.pitches[pid] = (key, pitch(sf.read(str(f), dtype='float32')[0]))
 
+    def right_sex_words(self, p: dict) -> str:
+        """The direction for a person whose voice is the wrong sex: their own written one, with his note on top."""
+        return redo_prompt(self.describe(self.char(p['id'])), p['note'])
+
+    def fix_wrong(self) -> int:
+        """Three voices to pick from for everyone whose voice is a man's on a woman's body or the other way round. The
+        voice they have stays until he picks, so a loved one is never lost."""
+        self.hear_voices()  # a voice that fits after all is left alone
+        todo = [p for p in self.people() if p['wrong'] and not p['tries'] and not p['trying']]
+        for p in todo:
+            self.ask_tries(p['id'], self.right_sex_words(p))
+        return len(todo)
+
     def fix_sexes(self) -> None:
-        """Drop every voice that is a man's on a woman's body or the other way round, so it is designed again.
-        The old voice stays in the person's auditions folder."""
-        self.voice()  # loaded first: if that fails, nobody has lost a voice
+        """The same, inside Sample everyone."""
         self.hear_voices()
         for p in self.people():
             if not p['wrong']:
                 continue
-            want = {'m': 'man', 'f': 'woman'}[p['sex']]
-            self.live.log(f'{p["name"]} ({p["id"]}) is a {want} in the game but does not sound like one: making a new voice.')
-            self.verdict(p['id'], 'redo', p['note'], why=f'the person is a {want}, the voice was not')
-            desc = redo_prompt(self.describe(self.char(p['id'])), p['note'])
-            self.edit_actors(lambda d, i=p['id'], t=desc: d[i].update(desc=t))
+            self.checkpoint()  # this can make tries asked for meanwhile, and he may have picked: look again
+            a = self.actors().get(p['id'], {})
+            if self.tries().get(p['id']) or p['id'] in self.trying or not a.get('voice') or a.get('sex') == p['sex']:
+                continue
+            self.live.log(f'{p["name"]} ({p["id"]}) is a {dict(m="man", f="woman")[p["sex"]]} in the game but does not sound like one: 3 voices to pick from.')
+            self.trying[p['id']] = 1
+            try:
+                self.audition(p['id'], self.right_sex_words(p))
+            finally:
+                self.tried(p['id'])
 
     def fix_prompts(self) -> None:
         """Before Dec 21 a prompt was a guessed age and texture, the person's whole bio, and Eric's note pasted in
@@ -864,7 +1065,9 @@ class Studio:
         self.fix_prompts()
         self.auto_cast(None)
         self.hear_voices()
-        ids = [p['id'] for p in self.people() if p['voice'] and not p.get('verdict')]
+        ids = [p['id'] for p in self.people() if p['voice'] and not p.get('verdict') and not p['wrong']]
+        if not ids:  # no ids would mean everyone
+            return
         self.live.log(f'Sample: {n} lines and a scream for {len(ids)} people. Review them in the People tab.')
         self.run_cast(ids, True, None, sample=n)
 
@@ -885,11 +1088,14 @@ class Studio:
             else:
                 a['verdict'] = v or None
 
+        u = self.remember(pid, v or 'clear')
         with self.clip_lock:  # clips for this person that are being saved right now land first, then go with the rest
-            self.edit_actors(upd)
-            if v == 'redo':
+            if v == 'redo':  # files first: if one is in use, nothing has changed yet
                 self.vgen[pid] = self.vgen.get(pid, 0) + 1  # clips still waiting in a running job are dropped
-                self.drop_clips(pid)
+                u['gone'] = self.drop_clips(pid)
+            self.edit_actors(upd)
+        if v in ('love', 'redo'):
+            self.did(u)
         if v == 'redo':
             self.edit_tries(lambda t: t.pop(pid, None))  # he has moved on from those
             self.picked.discard(pid)
@@ -983,9 +1189,14 @@ class Studio:
                                     seed=seed, steps=steps, cfg=cfg, ref=ref or 'designed', secs=round(len(a) / SR, 1),
                                     gen=round(gen, 1)))
             del self.lab[200:]
+            self.save_lab()
             self.live.log(f'Lab take {i + 1}/{takes}: {round(len(a) / SR, 1)} s of audio in {gen:.1f} s.')
         if not self.task:
             self.live.set(state='ready', current=None)
+
+    def save_lab(self) -> None:
+        with self.jlock:
+            E.write_json(self.out / 'lab' / 'takes.json', self.lab)
 
     def ref_path(self, ref: str | None):
         if not ref or ref == 'designed':
@@ -1023,6 +1234,10 @@ class Studio:
         else:
             self.put(src, self.out / 'keepers' / src.name)
             self.live.log(f'Kept {self.out / "keepers" / src.name}')
+        for t in self.lab:
+            if t['file'] == file:
+                t['kept'] = f'their {cue}' if person else slug(as_name) if as_name else 'kept'
+                self.save_lab()
         self.touch()
         return ''
 
@@ -1176,7 +1391,7 @@ class Studio:
         with zipfile.ZipFile(dest, 'w', zipfile.ZIP_STORED) as z:
             for m in self.out.rglob('*.m4a'):
                 rel = m.relative_to(self.out).with_suffix('').as_posix()
-                if rel.startswith(('rent/', 'speedtest/', 'golden/')):
+                if rel.startswith(('rent/', 'speedtest/', 'golden/', 'trash/')):
                     continue
                 z.write(m, rel + '.m4a')
                 if m.with_suffix('.sig').exists():
@@ -1503,6 +1718,12 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
             self.wfile.write(body)
 
         def do_GET(self):
+            try:
+                self.answer()
+            except RuntimeError as e:  # a damaged file: say so on the page
+                self.reply(200, dict(error=str(e)))
+
+        def answer(self):
             u = urlparse(self.path)
             q = {k: v[0] for k, v in parse_qs(u.query).items()}
             if not self.allowed(q):
@@ -1513,7 +1734,7 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
                 return self.reply(200, page.read_bytes(), 'text/html; charset=utf-8')
             if path == '/api/status':
                 s = st.live.snapshot()
-                s.update(task=st.task, settings=st.settings, fake=st.fake, out=str(out), queued=st.quick.qsize(), trying=len(st.trying),
+                s.update(ready=st.heard_all, undo=len(st.undos), task=st.task, settings=st.settings, fake=st.fake, out=str(out), queued=st.quick.qsize(), trying=len(st.trying),
                          rented=bool(token), os=os.name)
                 return self.reply(200, s)
             if path == '/api/lab':
@@ -1521,6 +1742,8 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
             if path == '/api/people':
                 st.prompts_ready.wait(60)  # never show a prompt that is about to be written again
                 return self.reply(200, dict(people=st.people(), reactions=REACTIONS, dials={k: list(v) for k, v in DIALS.items()}))
+            if path == '/api/lines':
+                return self.reply(200, st.lines())
             if path == '/api/review':
                 return self.reply(200, st.review())
             if path == '/api/flagged':
@@ -1612,6 +1835,12 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
                 st.verdict(b['id'], b.get('v', ''), b.get('note', ''))
                 if b.get('v') == 'redo':  # three new voices right away, while he reviews the next person
                     st.ask_tries(b['id'])
+            elif name == 'undo':
+                return st.undo()
+            elif name == 'fix-wrong':
+                err = '' if st.fix_wrong() else 'Nobody left to fix.'
+            elif name == 'line-redo':
+                err = st.redo_line(str(b.get('name', '')))
             elif name == 'auto-cast':
                 err = st.start('auto-cast', lambda: st.auto_cast(b.get('ids') or None))
             elif name == 'audition':
@@ -1619,7 +1848,7 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
             elif name == 'direct':
                 return dict(ok=True, desc=direct(b.get('desc', ''), b.get('sex', 'm'), b.get('picks') or {}))
             elif name == 'pick-voice':
-                err = st.pick_voice(b['id'], b['file'], b.get('desc', ''), b.get('sex', 'm'))
+                err = st.pick_voice(b['id'], b['file'], b.get('desc', ''), b.get('sex', 'm'), by_hand=True)
             elif name == 'voice-file':
                 err = st.use_file(b['id'], b.get('path', ''), b.get('sex', 'm'))
             elif name == 'lab':
@@ -1718,12 +1947,12 @@ def main(argv=None) -> int:
         return 1
     lock.write_text(str(os.getpid()))
     st = Studio(a.out, a.fake)
-    saved = a.out / 'cast' / 'actors.json'
-    if saved.exists():  # his picks and notes, kept once a day
+    for name in ('actors', 'tries'):  # his picks, notes and voices to pick from, kept once a day
+        saved = a.out / 'cast' / f'{name}.json'
         with contextlib.suppress(OSError):
-            keep = a.out / 'cast' / 'backups' / f'actors-{time.strftime("%Y-%m-%d")}.json'
-            keep.parent.mkdir(exist_ok=True)
-            if not keep.exists():
+            keep = a.out / 'cast' / 'backups' / f'{name}-{time.strftime("%Y-%m-%d")}.json'
+            if saved.exists() and not keep.exists():
+                keep.parent.mkdir(exist_ok=True)
                 shutil.copyfile(saved, keep)
 
     def get_ready():
@@ -1734,7 +1963,9 @@ def main(argv=None) -> int:
             st.picked |= {p['id'] for p in st.people() if p['voice'] and not p['verdict'] and not p['wrong'] and not p['samples']
                           and (acts[p['id']].get('history') or [{}])[-1].get('verdict') == 'pick'}
         st.prompts_ready.set()
-        st.hear_voices()
+        with contextlib.suppress(Exception):
+            st.hear_voices()
+        st.heard_all = True
     threading.Thread(target=get_ready, daemon=True).start()
     st.live.log(f'Paid Leave Voice Studio{" (stand-in beep)" if a.fake else ""}. Clips and log: {a.out}')
     try:

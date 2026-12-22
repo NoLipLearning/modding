@@ -117,6 +117,7 @@ export function decorateLevel(input: Level): Level {
   for (const p of Object.values(level.points)) keep.push({ x: p.x, z: p.z, r: 3.5 });
   for (const d of level.doors ?? []) keep.push({ x: d.hinge.x, z: d.hinge.z, r: 1.6 });
   for (const p of level.props) if (p.kind !== 'house') keep.push({ x: p.pos.x, z: p.pos.z, r: 1.0 });
+  const bays = serviceAprons(level);
   const allSolids = [
     ...level.solids,
     ...(level.sites ?? []).flatMap((s) => s.adds?.solids ?? []),
@@ -145,10 +146,14 @@ export function decorateLevel(input: Level): Level {
         if (x + hx > a.minX - 0.1 && x - hx < a.maxX + 0.1 && z + hz > a.minZ - 0.1 && z - hz < a.maxZ + 0.1)
           return false;
       }
+    // Reserve the two service aprons through the pavement to the kerb.
+    for (const a of bays)
+      if (x + hx > a.minX && x - hx < a.maxX && z + hz > a.minZ && z - hz < a.maxZ) return false;
+    // The last waypoint leads back to the first, just as in the traffic simulation.
     for (const w of walks)
-      for (let i = 0; i + 1 < w.points.length; i++) {
+      for (let i = 0; i < w.points.length; i++) {
         const a = w.points[i]!;
-        const c = w.points[i + 1]!;
+        const c = w.points[(i + 1) % w.points.length]!;
         if (segDist(x, z, a.x, a.z, c.x, c.z) < Math.max(hx, hz) + 0.85) return false;
       }
     for (const k of keep) if (Math.hypot(x - k.x, z - k.z) < k.r + Math.max(hx, hz)) return false;
@@ -297,17 +302,23 @@ export function decorateLevel(input: Level): Level {
       const V = v.area;
       const H = h.area;
       if (long(v) < 1 || V.minZ > H.minZ || V.maxZ < H.maxZ) continue;
+      // A horizontal road ending short of this street has no junction here.
+      if (H.maxX < V.minX || H.minX > V.maxX) continue;
       const names = [nameOf(v), nameOf(h)];
-      const corners: [number, number, number][] = [
-        [V.maxX + 1.7, H.maxZ + 1.7, 0],
-        [V.minX - 1.7, H.minZ - 1.7, 1],
-      ];
-      for (const [x, z, kind] of corners) {
-        if (!free(x, z, 0.2, 0.2)) continue;
-        if (kind === 0) put('sign', x, z, 0, { x: 0.1, y: 1.4, z: 0.1 }, { sign: 'name', names });
-        // Faces Oak-St-style cross traffic coming from the west side of the junction.
-        else put('sign', x, z, -Math.PI / 2, { x: 0.1, y: 1.4, z: 0.1 }, { sign: 'stop' });
-      }
+      // Keep blades on the approach they name when a street changes name at a junction.
+      // Try both verges, so a single hydrant or shop door does not erase the junction.
+      const sides: number[] = [];
+      if (H.maxX > V.maxX) sides.push(V.maxX + 1.7);
+      if (H.minX < V.minX) sides.push(V.minX - 1.7);
+      // Keep the west approach stop clear even when moving a name plate.
+      const x = V.minX - 1.7,
+        z = H.minZ - 1.7;
+      if (H.minX < V.minX && free(x, z, 0.2, 0.2))
+        put('sign', x, z, -Math.PI / 2, { x: 0.1, y: 1.4, z: 0.1 }, { sign: 'stop' });
+      const corner = sides
+        .flatMap((x) => [H.maxZ + 1.7, H.minZ - 1.7, H.maxZ + 3.4, H.minZ - 3.4].map((z) => ({ x, z })))
+        .find((p) => free(p.x, p.z, 0.2, 0.2));
+      if (corner) put('sign', corner.x, corner.z, 0, { x: 0.1, y: 1.4, z: 0.1 }, { sign: 'name', names });
     }
 
   // --- Yards: hedges or low fences, driveway cars, planters and a bike ---------------------------
@@ -401,4 +412,25 @@ export function decorateLevel(input: Level): Level {
     colliders: [...level.colliders, ...colliders],
     solids: [...level.solids, ...solids],
   };
+}
+
+/** Frontages of the east-facing civic garages, from the doors to the nearest parallel street. */
+export function serviceAprons(level: Level): Area[] {
+  const aprons: Area[] = [];
+  for (const b of level.buildings ?? []) {
+    if (b.facing !== 'e' || (b.sign !== 'FIRE & EMS' && b.sign !== 'PUBLIC WORKS')) continue;
+    const a = b.area,
+      w = a.maxZ - a.minZ;
+    const road = (level.surfaces ?? []).find(
+      (s) =>
+        s.kind === 'road' &&
+        s.area.minX >= a.maxX &&
+        s.area.minX - a.maxX <= 6 &&
+        s.area.minZ <= a.minZ &&
+        s.area.maxZ >= a.maxZ,
+    );
+    if (road)
+      aprons.push({ minX: a.maxX, maxX: road.area.minX, minZ: a.minZ + w * 0.06, maxZ: a.minZ + w * 0.73 });
+  }
+  return aprons;
 }

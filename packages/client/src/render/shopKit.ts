@@ -1,3 +1,4 @@
+import { civicFront } from './civicKit';
 import * as THREE from 'three';
 import type { Level } from '@ci/shared';
 import { seededRng, solidParts } from '@ci/shared';
@@ -149,6 +150,8 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
     // Rooftop units.
     for (let i = 0; i < Math.max(1, Math.floor(W / 10)); i++)
       b.box(toon(0x9a9a96), 1.4, 0.9, 1.8, -D * (0.35 + rand() * 0.3), h + 0.45, (rand() - 0.5) * (W - 3), f);
+    const door = bd.door === undefined ? 0 : along(f, bd.door, alongX);
+    if (civicFront(b, f, W, h, bd.sign, bd.sub, trim, bd.signGlow ?? 0xffd060, glassLit, board, door)) return;
     // Windows: big shop windows on the ground floor, smaller ones above.
     const floors = bd.floors ?? 1;
     const fh = h / floors;
@@ -160,7 +163,6 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
           : bd.windows === 'boarded'
             ? boards
             : glassLit;
-    const door = bd.door === undefined ? 0 : along(f, bd.door, alongX);
     // A walk-in slice (`cut`) has its interior's own door and windows, so none are painted there.
     const cutL = bd.cut ? bd.cut.map((c) => along(f, c, alongX)) : null;
     const inCut = (z: number) =>
