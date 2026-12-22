@@ -271,6 +271,32 @@
       "Wait. Are you two cops, or one cop twice?"
     ]
   },
+  "looney": {
+    "calm": [
+      "Epstein didn't kill himself, by the way. Just filling the quiet.",
+      "You ever been to the edge of the Earth? Nobody has. Weird, right?",
+      "My cousin worked on the moon landing. He did the lighting.",
+      "Is Finland real? I've never met anybody from there."
+    ],
+    "nervous": [
+      "If I die in custody, I didn't kill myself. I'm just saying it now.",
+      "Your camera's on, right? Epstein's wasn't. Please say it's on.",
+      "Is that a real bird? It's been looking at me this whole time.",
+      "The Earth is round. Or flat. Whichever one you guys want."
+    ],
+    "drunk": [
+      "Epstein didn't kill himself. There. Somebody had to say it.",
+      "If the Earth's round, how come I'm standing up?",
+      "The moon's following me. It was at the bar, too.",
+      "Where are the baby pigeons? You never see 'em. Nobody'll tell me."
+    ],
+    "hostile": [
+      "Cameras off, guards asleep. I know how this goes. Ask Epstein.",
+      "Put this in your report. Epstein didn't kill himself.",
+      "I know what's in the water. That's why I drink beer.",
+      "Run my name. They've had a file on me since the moon thing."
+    ]
+  },
   "silence": {
     "liar": [
       "Okay, look, it's not what it looks like.",

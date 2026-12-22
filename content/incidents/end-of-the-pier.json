@@ -3,6 +3,7 @@
   "longGun": "unwarranted",
   "base": "person-in-crisis",
   "mission": 25,
+  "walkOns": true,
   "title": "End of the pier, the harbor",
   "when": ["dusk", "day"],
   "clock": "17:50:00",
@@ -143,7 +144,8 @@
         "He caught a shoe Tuesday. He named it.",
         "The pier closes at six. It has never closed with someone on it. He's very determined.",
         "His wife called. She says she meant it as a joke. The fish thing.",
-        "I'm not a counsellor. I'm a harbor master. I've counselled him twice."
+        "I'm not a counsellor. I'm a harbor master. I've counselled him twice.",
+        "Thirty years I've watched that horizon. It's flat. I don't tell the tourists."
       ]
     }
   },

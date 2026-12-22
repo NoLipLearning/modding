@@ -71,6 +71,11 @@ export const BANTER_LINES: readonly string[] = [
   'Headquarters confirms the building is not haunted. The building is, however, very old.',
   'All units, the lieutenant would like to remind you he is available for questions. He is not.',
   'Unit 5, your plant is dying. Please advise.',
+  'All units, a caller reports the Earth is flat. Nearest unit, please go and check the edge.',
+  'Be advised, the man in the foil hat is back. He brought hats for everyone. They fit.',
+  'All units, the holding cell camera is working. Please note that it is working.',
+  'Nine callers say Epstein did not kill himself. Dispatch agrees. Dispatch also needs the line free.',
+  'Unit 7, the birds on the wire are birds. We asked. Please come down.',
 ];
 
 /** Lines that only fit a crew: two or more officers on the shift (plan O9). */

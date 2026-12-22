@@ -80,11 +80,17 @@ describe('nobody is called the wrong he or she', () => {
     const wrong = strings(cartel.civilians!.map((c) => [c.say, c.gag]))
       .map(([, t]) => t)
       .filter((t) => /\b(he|him|his|boy|guy)\b/i.test(t));
-    // One names his own son-in-law, the others are about themselves.
+    // Some name a man of their own (a son-in-law, a guest, Epstein), the others are about themselves.
     expect(wrong.sort()).toEqual([
       'A bystander announces he does not consent to the sidewalk.',
       'A man in a puffer vest tries to pitch everyone on his coin.',
+      "Guy on Elm had forty pizzas sent to a bunker. He says it's Tuesday.",
+      'Is this where they filmed the moon? My guide was sure. He also lost us.',
+      "My last guest thinks the Earth is flat. He's also my only guest.",
       "My son-in-law is a deputy. In a different state. He'll hear about this.",
+      "Season one was Epstein. He didn't kill himself. Season two is about mattresses.",
+      'Some man on the app says Earth is flat. He gets more likes than me.',
+      "The man at forty-two has foil on his windows. I've been in. It's nice.",
     ]);
   });
 });

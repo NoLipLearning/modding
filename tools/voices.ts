@@ -325,7 +325,7 @@ function listLines(): void {
   for (const [who, lines] of Object.entries(COMMON.reactions))
     lines.forEach((t) => add(who === 'officer' ? 'officer' : 'driver', t));
   // Interruptions (step 4) and silence (step 5): lines the bot below is unlikely to trigger.
-  for (const group of [COMMON.interruptions, COMMON.buttIn, COMMON.silence, COMMON.prompts])
+  for (const group of [COMMON.interruptions, COMMON.buttIn, COMMON.silence, COMMON.looney, COMMON.prompts])
     Object.values(group).forEach((lines) => lines.forEach((t) => add('driver', t)));
   // What people bring up themselves, their questions and replies, and the officer's quick answers (step 6).
   strings(COMMON.alreadyAsked).forEach((t) => add('driver', t));
