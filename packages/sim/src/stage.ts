@@ -13,6 +13,7 @@ import { findPath } from './nav';
 import { pointAt } from './points';
 import { pose, POSE_KEYS, POSES, seatHips, type PoseKey } from './skeleton';
 import type { Civilian, Driver, World } from './types';
+import { mainSuspect } from './suspects';
 import { walkStep } from './walk';
 
 /**
@@ -92,7 +93,12 @@ const isGesture = (d: string): d is Gesture => (GESTURES as readonly string[]).i
 
 /** Sets everyone up as the call's stage has them when the officer arrives. */
 export function startStage(world: World): void {
-  for (const [who, def] of Object.entries(world.incident.stage?.people ?? {})) {
+  const version = mainSuspect(world).story?.cast;
+  (world.incident.stage?.pieces ?? []).forEach((p, i) => {
+    if (p.version && p.version !== version) runAct(world, { piece: p.id ?? `piece${i}`, set: 'gone' });
+  });
+  for (const [who, base] of Object.entries(world.incident.stage?.people ?? {})) {
+    const def = { ...base, ...(version ? base.versions?.[version] : undefined) };
     const p = personOf(world, who);
     // A bystander who isn't there this time, or a place this one doesn't apply to.
     if (!p || (def.sites && !def.sites.includes(world.site?.id ?? ''))) continue;

@@ -1,3 +1,4 @@
+import type { SceneState } from './scene';
 import type { OfficerJump } from './jump';
 import type { K9Mode, K9Unit } from './k9';
 import type { Wildcard } from './driver/wildcards';
@@ -828,6 +829,8 @@ export type World = {
   twistsFired: TwistId[];
   /** Plan 13 step 6: this call's wildcard, if one rolled (see `driver/wildcards.ts`). */
   wildcard?: Wildcard;
+  /** Where the call's scene script has got to, on a call that has one (see `scene.ts`). */
+  scene?: SceneState;
   /** Plan 13 step 8: how hot the call has run (bad shooting in front of people). */
   heat?: HeatState;
   /** Plan 13 step 9: a grab for the officer's gun in progress, and whether one already happened. */

@@ -255,7 +255,17 @@ function bindSettingsTabs(section: HTMLElement): void {
 
 /** The screens of the menu overlay (one `<section data-screen>` each in index.html). */
 export type Screen =
-  'home' | 'calls' | 'coop' | 'settings' | 'controls' | 'dev' | 'personnel' | 'locker' | 'shift' | 'cases';
+  | 'home'
+  | 'calls'
+  | 'coop'
+  | 'settings'
+  | 'controls'
+  | 'dev'
+  | 'personnel'
+  | 'locker'
+  | 'shift'
+  | 'cases'
+  | 'real';
 const SCREENS: readonly Screen[] = [
   'home',
   'calls',
@@ -267,6 +277,7 @@ const SCREENS: readonly Screen[] = [
   'locker',
   'shift',
   'cases',
+  'real',
 ];
 
 const PLAYER_DRIVERS: readonly DriverMode[] = ['asHappened', 'random'];

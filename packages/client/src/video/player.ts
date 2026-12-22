@@ -12,8 +12,9 @@ import {
   type Freeze,
   type VideoPlan,
 } from '@ci/director';
-import { callLooks, headlineFor, POSES, type Frame, type Recording, type Review } from '@ci/sim';
-import { suspectSlot, siteLevel, type SimEvent } from '@ci/shared';
+import { callLooks, darkAt, headlineFor, POSES, type Frame, type Recording, type Review } from '@ci/sim';
+import { sceneSound } from '../audio/sceneSound';
+import { isPhoneVoice, suspectSlot, siteLevel, type SimEvent } from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
 import { pelletShots } from '../render/pellets';
 import { say, sayMic, stopSpeech } from '../audio/speech';
@@ -319,7 +320,10 @@ export function createVideoPlayer(d: VideoDeps) {
           e.who === 'driver'
             ? speakerName('driver', undefined, e.si ? rec?.extras?.[e.si - 1]?.label : rec?.suspect)
             : e.who === 'civilian' || e.who === 'medic'
-              ? speakerName(e.who, rec?.civilians?.find((c) => c.id === e.civ)?.name)
+              ? speakerName(
+                  e.who,
+                  isPhoneVoice(e.civ) ? 'On the phone' : rec?.civilians?.find((c) => c.id === e.civ)?.name,
+                )
               : officerName(e),
         text: e.tag ? `(${e.tag}) ${e.text}` : e.text,
         until: e.t + heldFor(e, 2.6),
@@ -373,6 +377,7 @@ export function createVideoPlayer(d: VideoDeps) {
       else sfx.door(at, dr?.kind ?? 'door', e.open, e.how === 'peek');
     } else if (e.type === 'cuffed') sfx.cuff();
     else if (e.type === 'camOff') sfx.camOff();
+    else if (e.type === 'scene') sceneSound(e);
     else if (e.type === 'tased') {
       if (
         !actorReaction(
@@ -928,8 +933,10 @@ export function createVideoPlayer(d: VideoDeps) {
     const fo = f ? camOf(f) : null;
     const speed = clipMode ? 1 : speedAt(plan, t);
     const live = phase === 'play' && !frozen && !paused;
+    const dark = !reconstruction && !dashOn && darkAt(rec.events, t);
     if (f && fo) {
       d.views.applyFrame(f);
+      d.views.sceneProps.apply(incident, rec.events, t);
       d.views.applyTeammates(f, true);
       const r = rig.update(fo, 0);
       cam.position.set(r.pos.x, r.pos.y, r.pos.z);
@@ -1035,7 +1042,7 @@ export function createVideoPlayer(d: VideoDeps) {
         rollShutter: 0,
         flash: orbit ? 0 : flash,
         recon: orbit,
-        fade: camOff?.black ? 1 : 0,
+        fade: camOff?.black || (dark && !secOn) ? 1 : 0,
         drops: d.gore.lens,
       },
       dt,
@@ -1074,6 +1081,7 @@ export function createVideoPlayer(d: VideoDeps) {
       headWorld,
       officerChest,
       ...(camOff ? { camOff } : {}),
+      dark: dark && !secOn,
       faceBlur: d.faceBlur(),
       caption: incident.briefing.caption,
       ...(clipMode ? { clip: true } : {}),

@@ -76,3 +76,5 @@ costs you time, in the form "do this, because that happened".
   suspect go through `aboutPerson`; `pronouns.test.ts` reads the assembled calls.
 - Two sessions got the same message and both built the studio's "pick 1 of 3" (Dec 21). Before building on a request that also reached the
   PC session, agree which one builds it.
+- A scene that waits for a quiet moment has to hold the suspect from the moment it is due (Dec 22): otherwise the suspect attacks
+  while the scene waits, and it never starts. `sceneHeld` is true from then on.

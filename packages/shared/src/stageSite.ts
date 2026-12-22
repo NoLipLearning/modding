@@ -50,7 +50,8 @@ export function dressSite(level: Level, site: Site | null, incident: Incident): 
   );
   const solids = [...(site.adds?.solids ?? [])];
   const colliders = [...(site.adds?.colliders ?? [])];
-  (stage.pieces ?? []).filter(here).forEach((piece, i) => {
+  (stage.pieces ?? []).forEach((piece, i) => {
+    if (!here(piece)) return;
     const a = anchor(level, site, piece.at);
     const pos = shifted(a, piece.off);
     const rotY = a.yaw + (piece.rotY ?? 0);
