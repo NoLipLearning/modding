@@ -22,8 +22,13 @@ const SEPARATE_M = 2.5;
 /** Arm's length: closer than this and he swings. */
 const REACH_M = 0.95;
 const PUNCH_S = 0.25;
-const TAUNTS = ['Get up! Get up!', 'You want some more?! Huh?!', 'Say it again! Say it again!', 'Stay down!'];
-const HURT = ['Get off me!', 'Somebody get him off me!', 'My nose! My nose!', 'Okay! Okay! Enough!'];
+const TAUNTS = ['Get up! Get up!', 'You done? Huh? You done?', 'Say it again! Say it again!', 'Stay down!'];
+const HURT = [
+  'Get off me!',
+  'Get him off me! Get him off me!',
+  'My nose! Ow, my nose!',
+  'Okay! Okay! Enough!',
+];
 
 /**
  * One tick of the fight: the pose and heading he should take, or null once it's over (and he

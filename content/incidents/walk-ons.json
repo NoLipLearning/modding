@@ -12,11 +12,11 @@
       "chance": 0.06,
       "gag": "A food delivery driver walks into the scene looking for an address.",
       "say": [
-        "Is this 220 Main? I've got a pad thai for 'Big Daddy'.",
-        "Can one of you sign for this? It's a burrito.",
-        "The app says I'm already here. The app is wrong a lot.",
-        "If I'm late, I get a sad face. A real one, from my manager.",
-        "Do you know a 'Big Daddy'? Not you. Okay, maybe you."
+        "Hi. Sorry. Is one of you Kyle?",
+        "It says leave it with the officer. I think that's you?",
+        "Can somebody just take this? I've got two more in the car.",
+        "It's been paid for. It's a pad thai. I can't take it back.",
+        "He's not picking up. I've called him like four times."
       ]
     },
     {
@@ -50,11 +50,11 @@
       "chance": 0.06,
       "gag": "A neighbor shows up to post the call on the neighborhood app.",
       "say": [
-        "I'm posting this. 'Suspicious activity, possibly police.'",
-        "Forty-two comments already. Somebody thinks it's a coyote.",
-        "Is it okay if I tag you? I'll tag you.",
-        "I've reported this street eleven times. Mostly for vibes.",
-        "Can you confirm it's not a coyote? For the thread."
+        "I'm putting this on the app. What do I put?",
+        "Somebody's already saying it's a coyote. It's not a coyote, is it?",
+        "Is this about the thing with the garbage cans?",
+        "There's forty comments on here. Everybody wants to know who it is.",
+        "Can you just tell me yes or no? Is it a coyote?"
       ]
     },
     {
@@ -69,11 +69,11 @@
       "chance": 0.05,
       "gag": "A bystander announces he does not consent to the sidewalk.",
       "say": [
-        "I do not consent to this sidewalk.",
-        "I'm not standing here, I'm traveling. Very slowly.",
-        "Am I being detained? I'm not? I'd like to be asked anyway.",
-        "My name is spelled in all capitals. Legally that's a different me.",
-        "I'm just a witness. A sovereign witness."
+        "I'm not standing here. I'm traveling.",
+        "Am I being detained? Am I free to go? I don't want to go, I'm just asking.",
+        "I don't have a license. I have a letter.",
+        "You don't have my permission to look at me.",
+        "That's not my name. That's the name they gave me."
       ]
     },
     {
@@ -107,11 +107,11 @@
       "chance": 0.05,
       "gag": "A city council candidate turns up to shake hands at the scene.",
       "say": [
-        "Doug Pemberton, city council. Doug supports police. Doug supports whatever you support.",
-        "Mind if I get a photo? Just me, near you, looking concerned.",
-        "If elected, I'll make sure this never happens. Whatever this is.",
-        "Can I count on your vote? Your bodycam's vote?",
-        "I'm tough on crime. I'm also soft on crime. Depends on the room."
+        "Hi! Doug Pemberton, I'm running for city council. Is this a bad time?",
+        "Can I get a picture? You don't have to stop, just do what you're doing.",
+        "What's your name? Are you registered here, or?",
+        "I'll just leave a couple of these. It's a magnet. It's for your fridge.",
+        "Who's that on the ground? Do they live in the district?"
       ]
     },
     {
@@ -145,11 +145,11 @@
       "chance": 0.05,
       "gag": "The HOA president arrives to cite the crime scene for its colors.",
       "say": [
-        "This tape is yellow. Our approved palette is 'Eggshell' and 'Quiet Eggshell'.",
-        "Your cruiser has been parked here four minutes. That's a violation of bylaw nine.",
-        "I'm not a cop. I'm something worse. I'm volunteer leadership.",
-        "I'll need that shooting in writing, thirty days before it happens.",
-        "Is that a lawn flamingo? Never mind. Carry on. No, wait. Citation."
+        "Hello? Who said you could put that tape there?",
+        "How long is that car gonna be there? It's just, there's a rule.",
+        "I'm not trying to be difficult. I'm asking who approved it.",
+        "I emailed the police about this in March. Nobody wrote me back.",
+        "You're on the grass. Could you both just step off the grass?"
       ]
     },
     {
@@ -164,11 +164,11 @@
       "chance": 0.05,
       "gag": "A man in a puffer vest tries to pitch everyone on his coin.",
       "say": [
-        "Officer, quick question. Do you accept payment in Bonk?",
-        "I'm not broke, I'm early. There's a difference, legally.",
-        "This arrest would make an amazing NFT. Can I mint your face?",
-        "I lost my house keys and my seed phrase. Same night. Big night.",
-        "Diamond hands, officer. Don't cuff the diamond hands."
+        "Yo, quick question. You guys get a pension, right? Can you take it out early?",
+        "I'm not selling anything. I'm just telling you what I did.",
+        "It's down right now. That's good. You want it to be down.",
+        "Bro, my cousin put in four hundred bucks. Ask me what he's got now.",
+        "Can I borrow your phone? I'm locked out of mine. It's kind of urgent."
       ]
     },
     {
@@ -202,11 +202,11 @@
       "chance": 0.06,
       "gag": "An influencer turns the call into a live stream with a ring light.",
       "say": [
-        "Hey besties, we're live at a crime! Drop a siren in the chat!",
-        "Officer, can you say 'like and subscribe' but, like, sternly?",
-        "This lighting is giving bodycam. I love that for us.",
-        "Chat says you should tase somebody. Chat is not a lawyer.",
-        "Use code COPCORE for ten percent off nothing. I'm still waiting on the sponsor."
+        "Hey guys, so I'm at, what is this? What's going on here?",
+        "Can you do that again? I wasn't recording.",
+        "Can you move a little? You're in the light.",
+        "They're asking if you're single. The chat's asking.",
+        "No, no, don't look at me. Just do your thing. Look over there."
       ]
     },
     {
@@ -221,11 +221,11 @@
       "chance": 0.06,
       "gag": "A customer demands to speak to the police officer's manager.",
       "say": [
-        "I'd like to speak to whoever is in charge of the police.",
-        "I was here first. Whatever this is, I'm next.",
-        "I've written a review of this crime. Two stars. The second one is for you.",
-        "My son-in-law is a deputy. In a different state. He'll hear about this.",
-        "I don't want a supervisor. I want a manager. There's a difference."
+        "Excuse me. Who's in charge here? Is it you?",
+        "I've been standing here for ten minutes. Nobody's said one word to me.",
+        "I want your name. And I want the name of whoever's over you.",
+        "I pay taxes on this street. I can stand here.",
+        "No, I'll wait. I'm fine. I'll just wait right here till somebody comes."
       ]
     },
     {
@@ -240,11 +240,11 @@
       "chance": 0.05,
       "gag": "An extremely relaxed man wanders over to vibe with the situation.",
       "say": [
-        "Whoa. Is this a crime? Or are we all just... doing crime, together, man?",
-        "Officer, your lights are so pretty. Can you leave them on?",
-        "I didn't see anything. I also don't see a lot, generally.",
-        "Is anyone gonna eat that donut? I'm asking for a witness.",
-        "Take your time, dude. I've got nowhere to be. Ever."
+        "Whoa. Are you guys real cops?",
+        "Is everybody okay? It doesn't look okay, man.",
+        "I'm not here. I'm just walking to the store.",
+        "Can you turn the lights off? They're, like, really going.",
+        "What street is this? No, for real, what street is this?"
       ]
     },
     {
@@ -259,11 +259,11 @@
       "chance": 0.05,
       "gag": "A man mid-workout offers to help restrain anyone, for the reps.",
       "say": [
-        "Need a hand? I can hold on to people. I need the grip work anyway.",
-        "Bro, is it leg day for the suspect? Because that was a sprint.",
-        "Is the jail far? I'm trying to hit my steps.",
-        "I don't fight. I just stand near fights. Looking big.",
-        "You should try creatine, officer. For the paperwork."
+        "You need a hand? I can hold somebody. I can hold somebody for you.",
+        "You're gonna hurt your back like that. Bend your knees.",
+        "What's that, like one sixty? One seventy?",
+        "I'm just cooling down. I'm not doing anything.",
+        "Bro, did you see that? That was fast. That was kind of fast."
       ]
     },
     {
@@ -297,11 +297,11 @@
       "chance": 0.05,
       "gag": "A Paid Leave PD union rep shows up to check on the officer's feelings.",
       "say": [
-        "Officer, before you say anything, you're on paid leave. Preemptively.",
-        "Whatever happens next, the department found nothing wrong. We checked in advance.",
-        "Remember, you didn't shoot anyone. Your gun discharged. Emotionally.",
-        "I brought a cake. It's for your three weeks off.",
-        "Don't worry about the bodycam. It fell off. It always falls off."
+        "Don't say anything. Whatever it was, don't say anything yet.",
+        "Hi. I'm with the union. Did you fire your weapon tonight, yes or no? Don't tell me.",
+        "Are you hurt? Is your back hurt? Say your back hurts.",
+        "Is that thing on? Is it on right now? Okay. Lovely evening.",
+        "I've already got the form filled out. I just need a time."
       ]
     }
   ]

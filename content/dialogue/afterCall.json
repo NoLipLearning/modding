@@ -1,29 +1,29 @@
 {
   "fruit": [
-    "I've got the market manager on the line. She's waiting by the fruit stand.",
-    "I'll talk to her. You take the guy with the sign."
+    "Twelve, I've got the market manager on the phone. She's out by the fruit.",
+    "I'll go talk to her. You got the guy with the sign?"
   ],
   "laundry": [
-    "The caller's still inside Spin Cycle. Listen for the change machine.",
-    "That place eats quarters. I'm still out a dollar."
+    "Twelve, your caller's still inside the laundromat. She says she's by the change machine.",
+    "That thing took a dollar off me last week."
   ],
-  "late": ["Got your copy, Twelve. I almost gave that one to Fourteen.", "She said it twice, you know."],
-  "fast": ["Copy, Twelve. That was quick.", "Want me to do the talking on this one?"],
+  "late": ["Okay, twelve, I've got you. I was about to give it to fourteen.", "I told you to pick up."],
+  "fast": ["Copy, twelve. That was quick.", "You want me to do the talking?"],
   "backup": [
-    "Twelve, you're clear. Backup wants credit for showing up.",
-    "I'll take the second statement if you want."
+    "Twelve, you're clear. Fourteen's asking if they still need to come.",
+    "I'll get the other guy's statement."
   ],
-  "shots": ["Twelve, I need a head count. Everybody breathing?", "Give me a second. Give me a second."],
-  "force": [
-    "Copy, Twelve. Force used. Start your paperwork.",
-    "I didn't see anything. I was looking at my phone."
+  "shots": ["Twelve, is everybody okay? Twelve?", "Give me a second. Just give me a second."],
+  "force": ["Copy, twelve. I'll let the sergeant know.", "You alright? Your hand's shaking."],
+  "peace": ["Copy, twelve. Nobody hurt.", "Huh. That went okay."],
+  "spikes": [
+    "Copy, twelve. Get those off the road before somebody hits them.",
+    "I'll grab them. Watch for cars, okay? Actually watch."
   ],
-  "peace": ["Copy, Twelve. Nobody hurt. Slow night.", "I had a whole opening worked out in the car."],
-  "spikes": ["Copy. Watch your step picking those up.", "I'll get the strip. Wave if I die."],
-  "missed": ["Copy. Stay off the roadway. I mean it.", "Let's get back behind the car."],
+  "missed": ["Copy, twelve. Stay off the road, please.", "Come on, get back behind the car."],
   "custody": [
-    "Copy. If you're transporting, call in your mileage.",
-    "I'll check the seat. Last guy left a tooth."
+    "Copy, twelve. One in custody.",
+    "I'll check the back seat. Last guy left something back there."
   ],
-  "quiet": ["Twelve, you're back in service. Try not to make the news.", "I'll finish the notes. You drive."]
+  "quiet": ["Okay, twelve. You're clear.", "You drive. I'll write it up."]
 }

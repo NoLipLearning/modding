@@ -27,17 +27,17 @@ const stripDown = (s: Shift) => !!s.patrol.strips?.length;
 const MOMENTS: Moment[] = [
   {
     id: 'offer',
-    text: "That's us. Y to answer. Or don't, and Unit 14 gets the glory. He loves glory.",
+    text: "That's us. Hit Y and answer it. If you don't, it goes to Fourteen, and then I gotta hear about it.",
     when: (s) => s.calls.length === 1 && s.calls[0]!.state === 'offered' && s.t - s.calls[0]!.offeredAt > 3,
   },
   {
     id: 'drive',
-    text: 'Follow the arrow. L for the lights if you want to feel important. Hold it for the siren.',
+    text: "Follow the arrow. L is your lights. Hold it down if you want the siren. You don't need the siren.",
     when: (s) => !s.call && s.calls.some((c) => c.state === 'enRoute') && seatOf(s.patrol, 0)?.seat === 0,
   },
   {
     id: 'walk',
-    text: "Car's that way, rookie. F at the door. Walking there takes a week.",
+    text: "Where are you going? The car's back there. F at the door.",
     when: (s) =>
       !s.call &&
       s.calls.some((c) => c.state === 'enRoute' && s.t - (c.acceptedAt ?? 0) > 12) &&
@@ -45,27 +45,27 @@ const MOMENTS: Moment[] = [
   },
   {
     id: 'arrive',
-    text: "We're here. Get out and go talk to them. T to talk, hold T for the list. I'll guard the car.",
+    text: "Alright, this is it. Go talk to 'em. T to talk, hold T and you get the whole list. I'm staying here, my knee's bad.",
     when: (s) => !!s.call && s.call.t > 1 && s.call.t < 20,
   },
   {
     id: 'stall',
-    text: 'You can just talk to people, you know. T. Words. You have them.',
+    text: 'You gotta say something to him. T. Just say anything.',
     when: (s) => !!s.call && s.call.t > 20 && callQuiet(s) > 25,
   },
   {
     id: 'code4',
-    text: 'When it is handled, Z for Code 4. Then we watch the tape and see how bad it was.',
+    text: "You done? Okay, hit Z when you're done. That's Code Four. Then we gotta watch the tape.",
     when: (s) => !!s.call && s.call.t > 15 && canClear(s.call),
   },
   {
     id: 'spike',
-    text: 'A pursuit. Not ours, thank God. They want a spike strip. Y, then drive to the marker. Fast.',
+    text: "Oh, no. No, that's a pursuit. They want the spikes. Hit Y, and get to the marker. Go, go.",
     when: (s) => chase(s)?.state === 'offered' && s.t - chase(s)!.offeredAt > 2,
   },
   {
     id: 'trunk',
-    text: "Strip's in the trunk, rookie. Back of our car. F. It's next to the donuts.",
+    text: "The strip's in the trunk. Back of the car, F. Move my lunch.",
     when: (s) => {
       const c = chase(s);
       return c?.state === 'enRoute' && !seatOf(s.patrol, 0) && !me(s).strip && !stripDown(s);
@@ -73,27 +73,27 @@ const MOMENTS: Moment[] = [
   },
   {
     id: 'throw',
-    text: 'Side of the road, face across it, F. Then get off the road. I mean it. I am not filling in that form.',
+    text: "Okay, side of the road. Face across it and hit F. Then get out of the road. I'm serious, get out of the road.",
     when: (s) => chase(s)?.state === 'enRoute' && !!me(s).strip,
   },
   {
     id: 'clear',
-    text: "Off the road! Behind the car! Let the strip do the work, that's what we pay it for.",
+    text: 'Get off the road! Get behind the car! Behind it!',
     when: (s) => chase(s)?.state === 'enRoute' && stripDown(s) && s.patrol.pursuit?.phase === 'chase',
   },
   {
     id: 'crashed',
-    text: "Now THAT is policing. Nobody chased anybody. Write that down. Actually don't.",
+    text: "Huh. Okay. That worked. I've never seen that work.",
     when: (s) => s.patrol.pursuit?.outcome === 'spiked' && s.patrol.pursuit.phase === 'over',
   },
   {
     id: 'review',
-    text: "That video's going in the training reel. Under 'what not to do', but still. Fame.",
+    text: "That wasn't bad. I've seen worse. I've done worse. Don't write that down.",
     when: (s) => !s.call && s.calls.some((c) => c.state === 'done') && s.t - lastLine(s) > 4,
   },
   {
     id: 'quiet',
-    text: 'Quiet. I love quiet. Quiet means nobody is filming us.',
+    text: "It's quiet. Don't say it's quiet. I know I said it.",
     when: (s) => !s.call && s.calls.some((c) => c.state === 'done') && s.t - lastLine(s) > 20,
   },
 ];

@@ -243,7 +243,7 @@ const FIRST_SHIFT_RECORDS = ['clean', 'expired', 'suspended'];
 /** The traffic stop incident a first shift opens with. */
 const FIRST_SHIFT_INCIDENT = 'traffic-stop';
 /** Sgt. Dozer's welcome on a first shift. */
-export const FIRST_SHIFT_LINE = "Car's right there, rookie. F to get in. I'll wait. I'm great at waiting.";
+export const FIRST_SHIFT_LINE = "Car's right there. F to get in. Take your time, I'm not in a rush.";
 // A breather after a long scene. A handoff or a run of quick calls brings dispatch back sooner.
 export function patrolGap(
   calls: readonly Pick<ShiftCall, 'state' | 'startedAt' | 'endedAt' | 'kind'>[],
@@ -643,12 +643,12 @@ function endShift(shift: Shift, reason: string): void {
 /** Whether a pursuit is on its way through the patrol map. */
 const chaseOn = (shift: Shift) => !!shift.patrol.pursuit && shift.patrol.pursuit.phase !== 'over';
 
-export const SPIKE_UNANSWERED = 'All units, disregard the pursuit. The vehicle has stopped. In a building.';
-export const SPIKE_DONE = 'All units, pursuit is over. Vehicle is stopped. Nice work, somebody.';
-export const SPIKE_MISSED = 'All units, pursuit is over. The vehicle stopped on its own. Fire is on the way.';
+export const SPIKE_UNANSWERED = 'All units, forget the pursuit. He stopped. He hit a building.';
+export const SPIKE_DONE = "All units, pursuit's over, he's stopped. Who was that? That was good.";
+export const SPIKE_MISSED = "All units, pursuit's over. He stopped on his own. Fire's on the way.";
 /** How the chasing unit asks for help ({name}, {what}, {where}). */
 export const SPIKE_REQUEST =
-  '{name}, Unit 14. We are behind {what} and we cannot stop him. Can you get spikes across {where}? You have about a minute. Please.';
+  "{name}, it's Unit 14. We're behind {what}, he won't stop. Can you get spikes across {where}? You got about a minute.";
 
 /** A whole number from the shift's seed, without touching its dice (so other calls stay as they were). */
 function seeded(seed: number, salt: number, n: number): number {
