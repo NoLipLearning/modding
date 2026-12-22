@@ -51,6 +51,14 @@ test('the Real Calls screen opens a scene that answers the choices', async ({ pa
   expect((await toChoice(page)).length).toBe(3);
   await choose(page, 2);
   expect((await toChoice(page)).length).toBe(3);
+  await page.evaluate(() => {
+    const ci = window.__ci;
+    const { officer, driver } = ci.world();
+    const dx = driver.pos.x - officer.pos.x;
+    const dz = driver.pos.z - officer.pos.z;
+    ci.input({ yaw: Math.atan2(-dx, -dz), pitch: -0.15 });
+    ci.advance(1 / 30);
+  });
   await shot(page, 'scene-cake');
   await choose(page, 0);
   await page.evaluate(() => window.__ci.advance(4));
