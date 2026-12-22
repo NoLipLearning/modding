@@ -120,23 +120,25 @@ describe('real calls', () => {
     }
   });
 
-  for (const inc of REAL.incidents)
-    it(`${inc.id} plays to its end on every choice, in order, nobody talking over anybody`, () => {
-      const all = ways(inc.scenes![0]!);
-      expect(all.length).toBeGreaterThan(3);
-      const ours = written(inc);
-      for (const picks of all) {
-        const w = play(inc, picks);
-        const label = `${inc.id} ${picks.join(',')}`;
+  for (const inc of REAL.incidents) {
+    const all = ways(inc.scenes![0]!);
+    it(`${inc.id} has more than three ways through`, () => expect(all.length).toBeGreaterThan(3));
+    // One test each: together they are minutes of play, too much for one test on a busy machine.
+    it.each(all.map((picks) => [picks.join(','), picks] as const))(
+      `${inc.id} plays to its end on the choices %s, in order, nobody talking over anybody`,
+      (label, picks) => {
+        const ours = written(inc);
+        const w = play(inc, [...picks]);
         expect(how(w), label).toBe('over');
         const lines = said(w).filter((l) => l.text !== inc.dispatch[0]?.text);
-        for (const l of lines) expect(ours, `${label}: ${l.text}`).toContain(l.text);
+        for (const l of lines) expect(ours, l.text).toContain(l.text);
         for (let i = 1; i < lines.length; i++)
-          expect(lines[i]!.t, `${label}: "${lines[i]!.text}"`).toBeGreaterThanOrEqual(
+          expect(lines[i]!.t, `"${lines[i]!.text}"`).toBeGreaterThanOrEqual(
             lines[i - 1]!.t + (lines[i - 1]!.dur ?? 0) - 0.05,
           );
-      }
-    });
+      },
+    );
+  }
 
   it('gives the same call for the same choices', () => {
     const inc = REAL.incidents[0]!;
