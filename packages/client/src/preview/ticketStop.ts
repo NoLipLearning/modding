@@ -51,6 +51,7 @@ function car(type: string, x: number, z: number, yaw: number): void {
     scene,
   );
   v.group.rotation.y = yaw;
+  if (v.rearDoor) v.rearDoor.rotation.y = Number(q.get('rear') ?? 0);
   if (police) return;
   if (v.door) v.door.rotation.y = -Number(q.get('door') ?? 0);
   v.setWindow?.(Number(q.get('win') ?? 0));

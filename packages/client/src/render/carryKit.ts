@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
 import { buildItem, ITEM_KINDS, type ItemKind } from './itemModels';
+import { PAPERWORK } from './paperwork';
 import { dropModel, paint, PartKit, shine } from './partKit';
 
 /**
@@ -52,6 +53,7 @@ const HOLDS: Record<string, () => THREE.Group> = {
       .tube(0x2a5ab0, [0.024, 0.024, 0.02], [0, 0.2, 0])
       .box(0x2a5ab0, [0.092, 0.05, 0.092], [0, 0.07, 0])
       .build('hold:milk'),
+  ...PAPERWORK,
   // Lying along +x, like the phone: they stick out of the fist toward the reader.
   papers: () =>
     new PartKit()
@@ -87,8 +89,8 @@ const LYING: readonly string[] = [
   'licence',
   'wallet',
   'baggie',
-  'papers',
   'envelope',
+  ...Object.keys(PAPERWORK),
 ];
 
 /** One held or put-down thing, resting on its base at the origin. */

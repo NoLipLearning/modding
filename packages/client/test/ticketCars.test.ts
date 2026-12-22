@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, test } from 'vitest';
 import { CAR_TYPES, carGeometry, doorPivot } from '../src/render/carShapes';
+import { SUV_BENCH } from '../src/render/suvShape';
 
 const box = (geos: Record<string, THREE.BufferGeometry>) => {
   const b = new THREE.Box3();
@@ -33,5 +34,38 @@ describe('the work truck of the $80 ticket stop', () => {
     const { body } = carGeometry('workTruck', false);
     const tris = Object.values(body).reduce((n, g) => n + g.attributes.position!.count / 3, 0);
     expect(tris).toBeLessThan(6000);
+  });
+});
+
+describe('the dark patrol SUV of the $80 ticket stop', () => {
+  test('keeps the patrol car footprint, so driving and collisions do not change', () => {
+    const a = box(carGeometry('sedan', true).body);
+    const b = box(carGeometry('patrolSuv', true).body);
+    for (const k of ['x', 'z'] as const) {
+      expect(Math.abs(b.max[k] - a.max[k])).toBeLessThan(0.05);
+      expect(Math.abs(b.min[k] - a.min[k])).toBeLessThan(0.05);
+    }
+    expect(CAR_TYPES).not.toContain('patrolSuv');
+  });
+
+  test('opens at the right rear, onto a bench with room for a head', () => {
+    const { rearDoor, body } = carGeometry('patrolSuv', true);
+    const d = box({ door: rearDoor!.door! });
+    expect(d.max.z).toBeLessThan(0.05);
+    expect(d.min.z).toBeLessThan(-0.9);
+    expect(carGeometry('sedan', true).rearDoor).toBeUndefined();
+    // Nothing of the painted body fills the space over the bench, nor the doorway on that side.
+    const room = new THREE.Box3(
+      new THREE.Vector3(-1, SUV_BENCH.y + 0.06, -1.25),
+      new THREE.Vector3(0.6, 1.7, -0.75),
+    );
+    const p = body.paint!.attributes.position!;
+    const tri = new THREE.Triangle();
+    let hits = 0;
+    for (let i = 0; i < p.count; i += 3) {
+      tri.setFromAttributeAndIndices(p as THREE.BufferAttribute, i, i + 1, i + 2);
+      if (room.intersectsTriangle(tri)) hits++;
+    }
+    expect(hits).toBe(0);
   });
 });
