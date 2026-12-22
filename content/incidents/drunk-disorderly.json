@@ -55,26 +55,17 @@
     {
       "id": "pullAway",
       "odds": 0.35,
-      "intents": [
-        "comply",
-        "flee",
-        "fight"
-      ]
+      "intents": ["comply", "flee", "fight"]
     },
     {
       "id": "fakeSurrender",
       "odds": 0.2,
-      "intents": [
-        "fight"
-      ]
+      "intents": ["fight"]
     },
     {
       "id": "stall",
       "odds": 0.3,
-      "intents": [
-        "comply",
-        "flee"
-      ]
+      "intents": ["comply", "flee"]
     }
   ],
   "maxTwists": 1,
@@ -219,6 +210,10 @@
   },
   "triggers": {
     "yelling": {
+      "when": {
+        "near": "barDoor",
+        "radius": 3
+      },
       "do": [
         {
           "say": {
@@ -244,26 +239,12 @@
       "explained": "Explained why he had to leave",
       "notExplained": "Never explained why he had to leave"
     },
-    "goodEndings": [
-      "cuffed",
-      "talked"
-    ],
+    "goodEndings": ["cuffed", "talked"],
     "extras": []
   },
   "story": {
     "vars": {
-      "first": [
-        "Ricky",
-        "Dale",
-        "Brandon",
-        "Travis",
-        "Cody",
-        "Wade",
-        "Darnell",
-        "Kyle",
-        "Shane",
-        "Marco"
-      ],
+      "first": ["Ricky", "Dale", "Brandon", "Travis", "Cody", "Wade", "Darnell", "Kyle", "Shane", "Marco"],
       "last": [
         "Mercer",
         "Doyle",
@@ -276,29 +257,20 @@
         "Okafor",
         "Varga"
       ],
-      "alias": [
-        "The Mayor",
-        "Mayor of The Anchor",
-        "Your Honor",
-        "Big Earl. My name's not Earl"
-      ],
+      "alias": ["The Mayor", "Mayor of The Anchor", "Your Honor", "Big Earl. My name's not Earl"],
       "drank": [
         "eleven beers. Twelve. Eleven and a half",
         "a pitcher. Of each kind",
         "just the one. The one was a bucket"
       ],
-      "smell": [
-        "Reeks of beer, swaying, holding a coaster like a Bible"
-      ]
+      "smell": ["Reeks of beer, swaying, holding a coaster like a Bible"]
     },
     "facts": [
       {
         "id": "drinking",
         "label": "Drinking",
         "truth": "{drank}",
-        "lie": [
-          "two light beers"
-        ],
+        "lie": ["two light beers"],
         "lieOdds": {
           "fight": 0.7,
           "comply": 0.5,
@@ -318,9 +290,7 @@
         "id": "banned",
         "label": "Banned",
         "truth": "yeah. Twice. Three times now",
-        "lie": [
-          "never been banned in my life"
-        ],
+        "lie": ["never been banned in my life"],
         "lieOdds": {
           "fight": 0.8,
           "comply": 0.4,
@@ -330,18 +300,13 @@
           "witness": "the bartender says he's banned"
         },
         "callout": "The bartender says you're banned. Again.",
-        "confess": [
-          "Okay, {truth}. But they always let me back.",
-          "{truth}. It doesn't stick."
-        ]
+        "confess": ["Okay, {truth}. But they always let me back.", "{truth}. It doesn't stick."]
       },
       {
         "id": "name",
         "label": "Name",
         "truth": "{first} {last}",
-        "lie": [
-          "{alias}"
-        ],
+        "lie": ["{alias}"],
         "lieOdds": {
           "fight": 0.5,
           "comply": 0.2,
@@ -352,11 +317,7 @@
           "search": "ID in his wallet says {first} {last}"
         },
         "callout": "Your ID says {truth}. Want to try that again?",
-        "confess": [
-          "Fine. It's {truth}.",
-          "...Yeah. {truth}. Happy?",
-          "It's {truth}. I panicked."
-        ]
+        "confess": ["Fine. It's {truth}.", "...Yeah. {truth}. Happy?", "It's {truth}. I panicked."]
       }
     ],
     "common": [],
@@ -366,45 +327,24 @@
         "label": "How much?",
         "text": "How much have you had tonight?",
         "fact": "drinking",
-        "truth": [
-          "{claim}.",
-          "{claim}. Who's counting? Not me."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. Maybe one."
-        ],
-        "opens": [
-          "banned"
-        ]
+        "truth": ["{claim}.", "{claim}. Who's counting? Not me."],
+        "lie": ["{claim}.", "{claim}. Maybe one."],
+        "opens": ["banned"]
       },
       {
         "id": "banned",
         "label": "Are you banned?",
         "text": "Aren't you banned from here?",
         "fact": "banned",
-        "truth": [
-          "{claim}."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. That's a rumor. From the owner."
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. That's a rumor. From the owner."]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID on you?",
-        "truth": [
-          "Yeah. Here.",
-          "Here.",
-          "Sure. Don't look at the photo."
-        ],
-        "lie": [
-          "Left it at home.",
-          "Don't have it on me.",
-          "My ID is in my other pants. In my other life."
-        ],
+        "truth": ["Yeah. Here.", "Here.", "Sure. Don't look at the photo."],
+        "lie": ["Left it at home.", "Don't have it on me.", "My ID is in my other pants. In my other life."],
         "gives": "license"
       },
       {
@@ -412,14 +352,8 @@
         "label": "Name?",
         "text": "What's your name?",
         "fact": "name",
-        "truth": [
-          "{claim}.",
-          "It's {claim}."
-        ],
-        "lie": [
-          "{claim}.",
-          "It's... {claim}."
-        ]
+        "truth": ["{claim}.", "It's {claim}."],
+        "lie": ["{claim}.", "It's... {claim}."]
       }
     ],
     "witnesses": {
@@ -427,12 +361,8 @@
         "He's been here since four. He's banned. He keeps marrying people.",
         "I cut him off an hour ago. He started serving himself."
       ],
-      "patron": [
-        "He married me to the jukebox. Lovely ceremony."
-      ],
-      "patron2": [
-        "He's been doing vows for an hour. They're actually pretty good."
-      ]
+      "patron": ["He married me to the jukebox. Lovely ceremony."],
+      "patron2": ["He's been doing vows for an hour. They're actually pretty good."]
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On December 2nd, at approximately 10:40 p.m., an officer responded to a report of a disorderly patron at The Anchor bar. The following video was captured by the officer's body-worn camera. Several marriages performed during this incident are not legally binding.",

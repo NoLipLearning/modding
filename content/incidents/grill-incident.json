@@ -148,6 +148,10 @@
       ]
     },
     "yelling": {
+      "when": {
+        "near": "barDoor",
+        "radius": 3
+      },
       "do": [
         {
           "say": {
@@ -470,11 +474,11 @@
           "steps": [
             {
               "who": "driver",
-              "say": "I'm not doing anything with 'em."
+              "say": "I'm not doing anything with them."
             },
             {
               "who": "officer",
-              "say": "I know. Put 'em down, though."
+              "say": "I know. Put them down, though."
             },
             {
               "who": "driver",
@@ -482,7 +486,7 @@
             },
             {
               "who": "officer",
-              "say": "Sir. Put 'em down."
+              "say": "Sir. Put them down."
             },
             {
               "who": "driver",
@@ -959,7 +963,7 @@
           "steps": [
             {
               "who": "otherMan",
-              "say": "Jesus, man. He was putting 'em down."
+              "say": "Jesus, man. He was putting them down."
             }
           ],
           "done": true

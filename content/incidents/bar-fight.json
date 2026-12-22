@@ -13,7 +13,7 @@
     "rows": [
       {
         "k": "Time",
-        "v": "01:12 \u00b7 Closing time"
+        "v": "01:12 · Closing time"
       },
       {
         "k": "Location",
@@ -32,14 +32,11 @@
         "v": "You, Unit 12. Backup Unit 14 is about four minutes out."
       }
     ],
-    "caption": "Fight in progress \u00b7 The Anchor, 216 Main St \u00b7 November 28, 2026, 01:12"
+    "caption": "Fight in progress · The Anchor, 216 Main St · November 28, 2026, 01:12"
   },
   "roles": {
     "driver": {
-      "exitAfter": [
-        0,
-        0
-      ],
+      "exitAfter": [0, 0],
       "seat": "suspectStart",
       "onFoot": true,
       "label": "Aggressor",
@@ -65,31 +62,20 @@
     {
       "id": "pullAway",
       "odds": 0.3,
-      "intents": [
-        "comply",
-        "flee"
-      ]
+      "intents": ["comply", "flee"]
     },
     {
       "id": "fakeSurrender",
       "odds": 0.2,
-      "intents": [
-        "fight"
-      ]
+      "intents": ["fight"]
     }
   ],
   "beats": [
     {
       "id": "reach",
-      "after": [
-        8,
-        15
-      ],
+      "after": [8, 15],
       "requires": {
-        "states": [
-          "standing",
-          "hands_up"
-        ],
+        "states": ["standing", "hands_up"],
         "maxCompliance": 60
       }
     }
@@ -102,109 +88,59 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, fight in progress at {address}. Two males, one bleeding from the face. The bartender says one of them picked up a bottle."
+      "text": "Unit twelve, fight at {address}. Two males, one bleeding from the face. Bartender says one of them had a bottle."
     },
     {
       "at": 20,
-      "text": "Unit 14 is en route to back you, E.T.A. four minutes."
+      "text": "Fourteen's on the way to you. Four minutes."
     }
   ],
   "commandText": {
-    "calm": "Hey! Everybody take a step back. It's over. Nobody else is getting hurt tonight."
+    "calm": "Hey! Everybody take a step back. It's over."
   },
   "lines": {
     "agit": [
-      "He started it! Ask anybody!",
-      "You saw what he did? You saw it?",
-      "I'm not done with him!",
-      "Get out of my face, man!",
-      "He's lucky you showed up.",
-      "I was just having a drink!",
-      "Ask the bartender, he saw it!",
-      "Why is it always me?",
-      "He spilled my drink and got in my face!",
-      "Go talk to him, not me!",
-      "He called my pool shot lucky! It was skill!",
-      "It's a tradition. We fight every second Friday.",
-      "I'm a designated driver. For the other guy. Out of respect.",
-      "He insulted my fantasy football team. Publicly.",
-      "I paid for that stool. I'm taking the stool.",
-      "My nose is fine. It's the same shape as before. Mostly.",
-      "That was a hug that went badly.",
-      "It's not a brawl if only two guys are in it.",
-      "The jukebox started it. Play something else next time.",
-      "I only came for the wings. The wings were a lie.",
-      "I'm a regular! I have a punch card!",
-      "Whoever said last call, I'd like to speak to him."
+      "He knows what he did.",
+      "Why am I the one standing over here?",
+      "I was having a good night.",
+      "Go talk to him. Why's nobody talking to him?"
     ],
     "gunOut": [
-      "Whoa, whoa! You gonna shoot me over a fight?",
-      "Easy! It was just a fistfight!",
-      "Put it away, man, nobody's armed!",
-      "The fight's over, man! You missed it!"
+      "It was a fistfight, man! It's over!",
+      "Why is that out?",
+      "Whoa, whoa, I don't have anything!"
     ],
     "reach": [
-      "You want some too?",
-      "Let me get my jacket.",
-      "My wallet, man, my wallet!",
-      "Hold on, my phone fell!"
+      "Hold on, my phone fell.",
+      "What? It's my wallet. It's my wallet.",
+      "I'm just, my pocket. I'm just putting this away."
     ],
     "recording": [
-      "Everybody's filming. Good. Film this!",
-      "Put that on the news, go ahead.",
-      "Somebody get this on video!",
-      "Get my good side. The left one that isn't bleeding.",
-      "Tag the bar! Tag the bar!"
+      "Is she filming? Tell her to stop filming.",
+      "Is everybody recording this? Great. That's great.",
+      "Put the phone away, come on."
     ],
-    "yelled": [
-      "Don't yell at me, I didn't do nothing!",
-      "You don't gotta scream at me!",
-      "I can hear you fine, man!",
-      "The music's loud enough, man, you don't gotta help.",
-      "Use your inside voice! Oh wait. We're inside."
-    ],
-    "calmOk": [
-      "Alright... alright. I'm done.",
-      "Okay. I'm cool. I'm cool.",
-      "Fine. I'm sitting down.",
-      "Yeah, okay. I'm done fighting."
-    ],
-    "calmMeh": [
-      "Yeah, sure. Whatever.",
-      "I'm calm, he's the problem.",
-      "Can I just go home?"
-    ],
+    "yelled": ["I can hear you fine, man!", "It's a small bar, dude.", "You don't have to yell at me."],
+    "calmOk": ["Okay. Okay, I'm done.", "I'm good. I'm not gonna do anything.", "Yeah. Sorry. Okay."],
+    "calmMeh": ["I'm calm. Tell him to be calm.", "Yeah, sure. Whatever.", "I am calm! This is calm!"],
     "explainOk": [
-      "Fine. But he swung first.",
-      "Okay, okay. I'll tell you what happened.",
-      "Alright. I'll stay right here."
+      "Alright. I'll stay right here.",
+      "Fine, just let me talk.",
+      "Okay, yeah, I'll tell you. Just gimme a second."
     ],
     "explainNo": [
-      "I know my rights!",
       "You're taking his side?",
       "That's not how it went down!",
-      "Paperwork? At this hour? Who raised you?",
-      "You can't arrest me, I'm in a good mood."
+      "No, no. No. You weren't even here."
     ],
     "stall": [
-      "I'm not going anywhere. He's the one you want!",
-      "Why me? Go get him!",
-      "I'm staying right here, thanks.",
-      "Can I at least finish my drink? It's a classic.",
-      "Let me close my tab first. I'm a good customer.",
-      "I'm not leaving without my hat. It's lucky."
+      "Can I finish my beer at least?",
+      "I'm staying till he says something.",
+      "Hang on, hang on. Where's my coat?"
     ]
   },
-  "talk": [
-    "calm",
-    "explain",
-    "weapons",
-    "arrest"
-  ],
-  "radio": [
-    "backup",
-    "ems"
-  ],
+  "talk": ["calm", "explain", "weapons", "arrest"],
+  "radio": ["backup", "ems"],
   "civilians": [
     {
       "id": "otherMan",
@@ -218,15 +154,7 @@
         "panic": 0.15
       },
       "asHappened": "refuse",
-      "say": [
-        "He broke my nose! Arrest him!",
-        "Let me at him, man!",
-        "I didn't touch him first!",
-        "Look at my face, look at it!",
-        "He broke my nose with a lime!",
-        "I want a bill from that man for my face.",
-        "I swung back out of respect."
-      ],
+      "say": ["It's fine.", "It was nothing.", "I'm good. I just need, like, a napkin."],
       "look": {
         "skin": 13738110,
         "top": 3820154,
@@ -245,14 +173,7 @@
         "freeze": 0.2
       },
       "asHappened": "calm",
-      "say": [
-        "I want both of them out of my bar.",
-        "The one in the black shirt grabbed the bottle.",
-        "I've got it all on the camera behind the bar.",
-        "Third fight this month. I'm ordering a bigger mop.",
-        "He broke my good stool. It was not a good stool, but still.",
-        "Please arrest whoever drank the tip jar."
-      ],
+      "say": ["We close at one. I don't know if they told you that.", "Somebody's paying for the stool."],
       "look": {
         "skin": 7226928,
         "top": 1710618,
@@ -271,14 +192,7 @@
         "panic": 0.4
       },
       "asHappened": "film",
-      "say": [
-        "He just snapped!",
-        "Somebody get that guy an ambulance!",
-        "This is going on my story.",
-        "Best night at the Anchor ever.",
-        "Round two? Somebody say round two.",
-        "I had money on the little guy."
-      ],
+      "say": ["I got most of it.", "Hang on, I'm still filming."],
       "look": {
         "skin": 14727318,
         "top": 12104872,
@@ -297,14 +211,7 @@
         "film": 0.4
       },
       "asHappened": "panic",
-      "say": [
-        "Oh my God, his face!",
-        "I just want to go home!",
-        "Is he gonna do it again?",
-        "I told Jen this bar was a bad idea.",
-        "I'm not even in this fight and I'm winning it.",
-        "Can I still use my coupon?"
-      ],
+      "say": ["Can we please go?", "I already have my coat on."],
       "look": {
         "skin": 10119754,
         "top": 5909082,
@@ -330,12 +237,9 @@
         "hair": 5855577
       },
       "say": [
-        "I'm his attorney. Of sorts. Dental, mostly.",
-        "My client has the right to a really good toothbrush.",
-        "Don't say anything. Unless it's flattering.",
-        "I'd like it on the record that I object. To most of this.",
-        "I'm licensed. Somewhere. In an adjacent field.",
-        "Open wide. I mean, speak freely."
+        "Don't sign anything.",
+        "I went to law school with a judge.",
+        "Can I get another one of these?"
       ],
       "chance": 0.25,
       "gag": "A man in a suit announces he is the suspect's lawyer. He is a dentist."
@@ -473,22 +377,7 @@
         {
           "say": {
             "who": "officer",
-            "text": "Unit 12, on scene at The Anchor. I can hear them from the street."
-          }
-        }
-      ]
-    },
-    {
-      "id": "yelling",
-      "when": {
-        "near": "barDoor",
-        "radius": 3
-      },
-      "do": [
-        {
-          "say": {
-            "who": "driver",
-            "text": "Come on! Get up! I'm not done with you!"
+            "text": "Twelve, I'm at The Anchor. I can hear them from out here."
           }
         }
       ]
@@ -509,7 +398,7 @@
       },
       "do": [
         {
-          "radio": "Unit 14 is one minute out."
+          "radio": "Fourteen's a minute out."
         }
       ]
     }
@@ -532,41 +421,11 @@
   },
   "story": {
     "vars": {
-      "first": [
-        "Ricky",
-        "Dale",
-        "Brandon",
-        "Travis",
-        "Cody",
-        "Wade",
-        "Darnell",
-        "Kyle"
-      ],
-      "last": [
-        "Mercer",
-        "Doyle",
-        "Pratt",
-        "Kowalski",
-        "Reyes",
-        "Haskins",
-        "Booker",
-        "Lund"
-      ],
-      "alias": [
-        "John Smith",
-        "Mike Jones",
-        "Steve. Just Steve.",
-        "Uh... Tom Brady",
-        "Chris Johnson"
-      ],
-      "drank": [
-        "about six beers",
-        "beers. And shots. I lost count around the shots",
-        "a pitcher. Maybe two"
-      ],
-      "smell": [
-        "Reeks of beer and tequila, can't stand still"
-      ]
+      "first": ["Ricky", "Dale", "Brandon", "Travis", "Cody", "Wade", "Darnell", "Kyle"],
+      "last": ["Mercer", "Doyle", "Pratt", "Kowalski", "Reyes", "Haskins", "Booker", "Lund"],
+      "alias": ["Steve. Just Steve"],
+      "drank": ["Six, maybe. We were doing shots at one point."],
+      "smell": ["Reeks of beer and tequila, can't stand still"]
     },
     "cast": [
       {
@@ -576,29 +435,13 @@
           "flee": 1
         },
         "vars": {
-          "started": [
-            "I swung first"
-          ],
-          "startedSeen": [
-            "the bartender says your guy threw the first punch"
-          ],
-          "bottle": [
-            "I grabbed a bottle. I didn't swing it, though"
-          ],
-          "bottleSeen": [
-            "the bartender says he grabbed a bottle off the bar"
-          ],
-          "bottleNear": [
-            "Glass cuts on his knuckles"
-          ],
-          "bartender": [
-            "Your guy in the black shirt threw the first punch. Then he grabbed a bottle off my bar.",
-            "He hit first. Then he went for a bottle. I've got it on camera."
-          ],
-          "patron": [
-            "He just walked up and hit him. Then he grabbed a bottle!",
-            "The black shirt started it. I got the whole thing."
-          ]
+          "started": ["Yeah. I hit him first."],
+          "startedSeen": ["the bartender says your guy threw the first punch"],
+          "bottle": ["I picked one up. I didn't hit him with it."],
+          "bottleSeen": ["the bartender says he grabbed a bottle off the bar"],
+          "bottleNear": ["Glass cuts on his knuckles"],
+          "bartender": ["He hit him first. Then he had a bottle in his hand, I got it on the camera."],
+          "patron": ["He just walked up and hit him. I got most of it."]
         },
         "lies": {
           "started": {
@@ -611,7 +454,8 @@
             "comply": 0.4,
             "flee": 0.7
           }
-        }
+        },
+        "id": "swung"
       },
       {
         "weight": {
@@ -620,30 +464,15 @@
           "flee": 1
         },
         "vars": {
-          "started": [
-            "He swung first. I was defending myself"
-          ],
-          "startedSeen": [
-            "the bartender says the other guy started it"
-          ],
-          "bottle": [
-            "nothing. Just my fists"
-          ],
-          "bottleSeen": [
-            ""
-          ],
-          "bottleNear": [
-            ""
-          ],
-          "bartender": [
-            "The other guy started it. Shoved him off his stool. Yours just hit back harder.",
-            "Honestly? The other one swung first. Yours finished it."
-          ],
-          "patron": [
-            "The other guy started it, I swear. Shoved him first.",
-            "The bleeding guy threw the first punch. Bad idea."
-          ]
-        }
+          "started": ["He did. He put me on the floor."],
+          "startedSeen": ["the bartender says the other guy started it"],
+          "bottle": ["No. Just my hands."],
+          "bottleSeen": [""],
+          "bottleNear": [""],
+          "bartender": ["The one on the floor started it. Shoved him right off the stool."],
+          "patron": ["The bleeding guy shoved him first, I have it, you wanna see?"]
+        },
+        "id": "shoved"
       }
     ],
     "facts": [
@@ -651,9 +480,7 @@
         "id": "name",
         "label": "Name",
         "truth": "{first} {last}",
-        "lie": [
-          "{alias}"
-        ],
+        "lie": ["{alias}"],
         "lieOdds": {
           "fight": 0.5,
           "comply": 0.1,
@@ -663,53 +490,37 @@
           "license": "{first} {last}",
           "search": "ID in his wallet says {first} {last}"
         },
-        "callout": "Your ID says {truth}. Want to try that again?",
-        "confess": [
-          "Fine. It's {truth}.",
-          "...Yeah. {truth}. Happy?",
-          "It's {truth}. I panicked."
-        ]
+        "callout": "That's not what this says.",
+        "confess": ["That's my real one. On there."]
       },
       {
         "id": "started",
         "label": "Who started it",
         "truth": "{started}",
-        "lie": [
-          "He swung first. I was defending myself"
-        ],
+        "lie": ["He came at me. I was sitting here."],
         "evidence": {
           "witness": "{startedSeen}"
         },
         "callout": "That's not what the bartender says. Who swung first?",
-        "confess": [
-          "Okay. I swung first. He had it coming, though.",
-          "...Fine. I hit him first. He spilled my drink!"
-        ]
+        "confess": ["Okay, I did. I did. He knows why."]
       },
       {
         "id": "bottle",
         "label": "The bottle",
         "truth": "{bottle}",
-        "lie": [
-          "nothing. Just my fists"
-        ],
+        "lie": ["It was just my hands."],
         "evidence": {
           "witness": "{bottleSeen}",
           "near": "{bottleNear}"
         },
-        "callout": "You've got glass in your knuckles and a witness. Try again.",
-        "confess": [
-          "Alright, I picked up a bottle. I didn't use it!",
-          "I grabbed it. I wasn't gonna swing it. Probably."
-        ]
+        "callout": "There's glass in your knuckles.",
+        "confess": ["I grabbed it. I don't know why I grabbed it."]
       },
       {
         "id": "drinking",
         "label": "Drinking",
         "truth": "{drank}",
-        "lie": [
-          "just one beer"
-        ],
+        "lie": ["I had a beer."],
         "lieOdds": {
           "fight": 0.5,
           "comply": 0.3,
@@ -718,11 +529,8 @@
         "evidence": {
           "near": "{smell}"
         },
-        "callout": "One beer? You smell like the whole bar. Try again.",
-        "confess": [
-          "Okay. {truth}. It's a bar, man!",
-          "Fine. {truth}."
-        ]
+        "callout": "You smell like more than a beer.",
+        "confess": ["Okay, it was a few beers."]
       }
     ],
     "common": [],
@@ -732,52 +540,24 @@
         "label": "Who started it?",
         "text": "Who threw the first punch?",
         "fact": "started",
-        "truth": [
-          "{claim}.",
-          "Honestly? {claim}.",
-          "{claim}. I swear. And I'd say it twice.",
-          "{claim}. Ask the stool."
-        ],
-        "lie": [
-          "{claim}. Ask anybody.",
-          "{claim}! Look at me!",
-          "{claim}. I'm a lover, not a fighter.",
-          "{claim}! The jukebox saw it!"
-        ],
-        "opens": [
-          "bottle"
-        ]
+        "truth": ["{claim}"],
+        "lie": ["{claim}"],
+        "opens": ["bottle"]
       },
       {
         "id": "bottle",
         "label": "The bottle?",
         "text": "Did you have anything in your hand?",
         "fact": "bottle",
-        "truth": [
-          "{claim}.",
-          "{claim}."
-        ],
-        "lie": [
-          "{claim}. What bottle?",
-          "{claim}. I'm a fists guy.",
-          "{claim}. That was a prop bottle.",
-          "{claim}. It's a very small bottle."
-        ]
+        "truth": ["{claim}"],
+        "lie": ["{claim}"]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID on you?",
-        "truth": [
-          "Yeah. Here.",
-          "Here.",
-          "Sure. Here you go."
-        ],
-        "lie": [
-          "Left it at home.",
-          "Don't have it on me.",
-          "Lost my wallet. Tonight. Just now."
-        ],
+        "truth": ["Here. It's a bad picture."],
+        "lie": ["It's in my truck."],
         "gives": "license"
       },
       {
@@ -785,42 +565,22 @@
         "label": "Name?",
         "text": "What's your name?",
         "fact": "name",
-        "truth": [
-          "{claim}.",
-          "It's {claim}."
-        ],
-        "lie": [
-          "{claim}.",
-          "It's... {claim}."
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       },
       {
         "id": "drinking",
         "label": "How much tonight?",
         "text": "How much have you had to drink tonight?",
         "fact": "drinking",
-        "truth": [
-          "{claim}.",
-          "Honestly? {claim}.",
-          "{claim}. Plus the free peanuts."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. Maybe.",
-          "{claim}. Mostly water. Water-adjacent."
-        ]
+        "truth": ["{claim}"],
+        "lie": ["{claim}"]
       }
     ],
     "witnesses": {
-      "bartender": [
-        "{bartender}"
-      ],
-      "patron": [
-        "{patron}"
-      ],
-      "patron2": [
-        "{patron}"
-      ]
+      "bartender": ["{bartender}"],
+      "patron": ["{patron}"],
+      "patron2": ["{patron}"]
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On November 28th, at approximately 1:12 a.m., an officer responded to a report of a fight in progress at The Anchor bar on Main Street. The following video was captured by the officer's body-worn camera. It contains graphic content.",
@@ -829,7 +589,7 @@
     {
       "id": "talked",
       "name": "Last Round",
-      "text": "You split them up without a punch. The bartender bought you a soda. It was flat.",
+      "text": "Nobody was arrested. They waited forty minutes on the curb for Terry.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -841,7 +601,7 @@
     {
       "id": "cuffed",
       "name": "Closing Time",
-      "text": "You cuffed the one with the bottle. He was asleep before the car started.",
+      "text": "He was booked at two. The other man asked the front desk what time he got out.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -850,7 +610,7 @@
     {
       "id": "fled",
       "name": "Bar Tab",
-      "text": "He ran out of The Anchor without paying. Nobody chased him. The tab was huge.",
+      "text": "He ran. The other man's jacket was still in the truck.",
       "when": {
         "fled": true
       }
@@ -858,8 +618,812 @@
     {
       "id": "brawl",
       "name": "Last Call",
-      "text": "It went wrong at The Anchor. They've put the bottle on the wall behind the bar.",
+      "text": "The Anchor closed for the week. The stool was never replaced.",
       "when": {}
     }
-  ]
+  ],
+  "scenes": [
+    {
+      "id": "fight",
+      "within": 4.5,
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["up", "point", "door"]
+        },
+        {
+          "id": "up",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Get up. Come on, get up, I barely touched you."
+            },
+            {
+              "who": "otherMan",
+              "say": "You broke my fucking nose!"
+            },
+            {
+              "who": "driver",
+              "say": "It's not broke. You're talking, aren't you?"
+            },
+            {
+              "who": "bartender",
+              "say": "Guys. Guys, the cop's here."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "point",
+          "steps": [
+            {
+              "wait": 2
+            },
+            {
+              "act": {
+                "who": "bartender",
+                "do": "point",
+                "to": "otherMan"
+              }
+            },
+            {
+              "who": "bartender",
+              "say": "That one, and that one. I already told the lady on the phone, I told her the whole thing, so I don't know what else you want from me."
+            },
+            {
+              "who": "otherMan",
+              "say": "Why are you pointing at me?"
+            },
+            {
+              "who": "bartender",
+              "say": "'Cause you're bleeding on my floor."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "door",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Hey, we're good. We're all good in here. He had a couple, and he fell, and we were just getting him, uh, we were actually on our way out."
+            },
+            {
+              "who": "otherMan",
+              "say": "I didn't fall.",
+              "gap": 2
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "main",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Okay, you. Come over here and have a seat for me. Not over there. Over here by me."
+            },
+            {
+              "who": "driver",
+              "say": "I'm good. I'm fine right here."
+            },
+            {
+              "who": "officer",
+              "say": "What happened tonight?"
+            },
+            {
+              "who": "driver",
+              "say": "Ask him."
+            },
+            {
+              "who": "officer",
+              "say": "I'm gonna talk to him in a minute. Right now I'm talking to you. Have a seat."
+            },
+            {
+              "who": "driver",
+              "say": "No, ask him. Ask him where he was Saturday. Go ahead. I already know, I just wanna hear him say it."
+            },
+            {
+              "who": "otherMan",
+              "say": "Oh my God. Is that what this is?",
+              "gap": 2
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Okay. Where were you Saturday?",
+                "say": "Okay. Where were you Saturday?",
+                "next": "saturday"
+              },
+              {
+                "label": "Who threw the first punch?",
+                "say": "Who threw the first punch?",
+                "next": "punch"
+              },
+              {
+                "label": "Was something in your hand?",
+                "say": "Did you have something in your hand?",
+                "next": "hand"
+              }
+            ]
+          }
+        },
+        {
+          "id": "saturday",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "We went out on the lake. It was nothing. It was like four of us."
+            },
+            {
+              "who": "driver",
+              "say": "Five."
+            },
+            {
+              "who": "otherMan",
+              "say": "Five of us, okay, and nobody planned it, it was last minute, somebody's uncle had the boat and he goes, do you guys want it or not-"
+            },
+            {
+              "who": "driver",
+              "say": "You had sandwiches! I saw the picture, man! You had the big cooler, the one I bought, you had my fucking cooler, and it's full of sandwiches!",
+              "gap": 0
+            },
+            {
+              "who": "otherMan",
+              "say": "That was Terry's idea.",
+              "gap": 2
+            }
+          ],
+          "next": "drift"
+        },
+        {
+          "id": "punch",
+          "steps": [],
+          "branch": [
+            {
+              "if": "version:swung",
+              "next": "swung"
+            },
+            {
+              "next": "shoved"
+            }
+          ]
+        },
+        {
+          "id": "swung",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Him. Basically."
+            },
+            {
+              "who": "bartender",
+              "say": "No."
+            },
+            {
+              "who": "driver",
+              "say": "I said basically. It started Saturday."
+            }
+          ],
+          "next": "drift"
+        },
+        {
+          "id": "shoved",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "He put me on the floor first! I'm sitting there, I'm not even looking at him, I'm telling the guy next to me about my truck, and I'm on the ground!"
+            },
+            {
+              "who": "otherMan",
+              "say": "I moved you."
+            },
+            {
+              "who": "bartender",
+              "say": "He did shove him. The stool went over. That's a two hundred dollar stool."
+            }
+          ],
+          "next": "drift"
+        },
+        {
+          "id": "hand",
+          "steps": [],
+          "branch": [
+            {
+              "if": "version:swung",
+              "next": "bottle"
+            },
+            {
+              "next": "empty"
+            }
+          ]
+        },
+        {
+          "id": "bottle",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "When?"
+            },
+            {
+              "who": "officer",
+              "say": "When you hit him. The guy who called it in said one of you had a bottle."
+            },
+            {
+              "who": "driver",
+              "say": "I had a beer. I was holding a beer. I'm at a bar."
+            },
+            {
+              "who": "bartender",
+              "say": "He had it by the neck."
+            }
+          ],
+          "next": "drift"
+        },
+        {
+          "id": "empty",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No. Look at them. Look, that's it, that's all I've got. I don't know what that is over there, that was already down there."
+            }
+          ],
+          "next": "drift"
+        },
+        {
+          "id": "drift",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "stop": 0.9,
+                "do": "walk",
+                "to": "otherMan"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Hey. Hey, back up. I asked you to sit down. I need you to stay over here with me while I figure this out, alright?",
+              "gap": 1
+            },
+            {
+              "who": "driver",
+              "say": "I'm just looking at it. I wanna see if it's broke."
+            },
+            {
+              "who": "otherMan",
+              "say": "Don't touch it!"
+            },
+            {
+              "who": "driver",
+              "say": "I'm not touching it. Tilt your head up."
+            },
+            {
+              "who": "otherMan",
+              "say": "You're supposed to tilt it down."
+            },
+            {
+              "who": "patron",
+              "say": "No, he's right, it's down. You pinch it and you lean forward and you just kind of sit there, 'cause if you go back it all runs down your throat."
+            },
+            {
+              "who": "driver",
+              "say": "Who the hell are you? Who is she?"
+            },
+            {
+              "who": "patron2",
+              "say": "Can we go? You have the keys."
+            },
+            {
+              "who": "patron",
+              "say": "One second."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "You, let's get you outside.",
+                "say": "You, let's get you outside.",
+                "next": "outside"
+              },
+              {
+                "label": "I'm getting you a medic.",
+                "say": "I'm getting you a medic.",
+                "next": "medic"
+              },
+              {
+                "label": "So nobody told him about it?",
+                "say": "So nobody told him you guys were going?",
+                "next": "invite"
+              }
+            ]
+          }
+        },
+        {
+          "id": "outside",
+          "steps": [
+            {
+              "act": {
+                "who": "otherMan",
+                "do": "stand"
+              }
+            },
+            {
+              "who": "otherMan",
+              "say": "How long's this gonna take? 'Cause he drove."
+            },
+            {
+              "who": "officer",
+              "say": "Who drove?"
+            },
+            {
+              "who": "otherMan",
+              "say": "Him. He's my ride."
+            },
+            {
+              "who": "driver",
+              "say": "I'm not taking him home. No. He can call one of his boat friends.",
+              "gap": 3
+            },
+            {
+              "who": "otherMan",
+              "say": "My jacket's in your truck."
+            }
+          ],
+          "next": "stool"
+        },
+        {
+          "id": "medic",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "No, no, I don't need an ambulance. My neighbor took one, like, six blocks, and it was nine hundred bucks, and they didn't even turn the thing on."
+            },
+            {
+              "who": "driver",
+              "say": "Let them look at it, you big baby."
+            },
+            {
+              "who": "otherMan",
+              "say": "Are you paying for it?"
+            },
+            {
+              "who": "driver",
+              "say": "I'll pay half."
+            }
+          ],
+          "next": "stool"
+        },
+        {
+          "id": "invite",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "'Cause he gets like this.",
+              "gap": 2
+            },
+            {
+              "who": "driver",
+              "say": "Like what?"
+            },
+            {
+              "who": "otherMan",
+              "say": "I don't know. Like this. You get a few in you and you, remember Dean's? We had to leave Dean's. Everybody had to get their coats.",
+              "gap": 2
+            },
+            {
+              "who": "driver",
+              "say": "That was one time."
+            }
+          ],
+          "next": "stool"
+        },
+        {
+          "id": "stool",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "Hey, who's writing down the stool? Is anybody writing down the stool?"
+            },
+            {
+              "who": "officer",
+              "say": "We'll get to the stool."
+            },
+            {
+              "who": "bartender",
+              "say": "'Cause the last guy told me fill out the thing online, so I'm sitting here at four in the morning, I fill out the whole thing, I hit submit, and it goes right back to the first page."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Sir, I hear you. Let me get these two sorted out, and then I'll come over there and I'll write down the stool."
+            },
+            {
+              "who": "driver",
+              "say": "I didn't touch the stool."
+            },
+            {
+              "who": "bartender",
+              "say": "Somebody touched it."
+            },
+            {
+              "who": "patron2",
+              "say": "You said one second."
+            }
+          ],
+          "branch": [
+            {
+              "if": "!apart:lawyer,driver,90",
+              "next": "suit"
+            },
+            {
+              "next": "decide"
+            }
+          ]
+        },
+        {
+          "id": "suit",
+          "steps": [
+            {
+              "who": "lawyer",
+              "say": "Don't answer that."
+            },
+            {
+              "who": "officer",
+              "say": "I didn't ask him anything."
+            },
+            {
+              "who": "lawyer",
+              "say": "Whatever he asks you, you say, I want my lawyer, and that's me, I'm a lawyer. I've got a card. I had a card."
+            },
+            {
+              "who": "driver",
+              "say": "How much is that?"
+            },
+            {
+              "who": "lawyer",
+              "say": "I do closings. I do houses, mostly. But it's all, you know. It's all the same book."
+            },
+            {
+              "who": "officer",
+              "say": "Sir, sit down. Everybody just sit down for me."
+            },
+            {
+              "who": "lawyer",
+              "say": "I'm sitting. I am sitting."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "decide",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Turn around. Hands behind you.",
+                "say": "Turn around. Hands behind your back.",
+                "cmd": "behind",
+                "next": "arrest"
+              },
+              {
+                "label": "Nobody's driving. Call somebody.",
+                "say": "Nobody's driving anywhere tonight. Not you, and not him. So who can you call to come get you?",
+                "next": "nobody"
+              },
+              {
+                "label": "Do you want him arrested?",
+                "say": "Do you want him arrested?",
+                "next": "press"
+              }
+            ]
+          }
+        },
+        {
+          "id": "arrest",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Me? For real?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah, for real. You hit a guy in the face in front of a whole bar full of people. Turn around for me."
+            },
+            {
+              "do": "kneel"
+            },
+            {
+              "who": "driver",
+              "say": "Then how's he getting home?"
+            },
+            {
+              "who": "otherMan",
+              "say": "I'll figure it out. Give me the keys, I gotta get my jacket."
+            },
+            {
+              "who": "driver",
+              "say": "It's behind the seat. Not that seat, the back. And don't mess with the mirror, I just got it how I like it."
+            },
+            {
+              "flag": "settled"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "nobody",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Who am I gonna call? They were all on the fucking boat."
+            },
+            {
+              "who": "otherMan",
+              "say": "Call Terry.",
+              "gap": 2
+            },
+            {
+              "who": "driver",
+              "say": "I'm not calling Terry."
+            },
+            {
+              "who": "otherMan",
+              "say": "He'd come, though.",
+              "gap": 3
+            },
+            {
+              "flag": "settled"
+            }
+          ],
+          "end": 3,
+          "reason": "warned"
+        },
+        {
+          "id": "press",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "No. I don't know. What happens if I say yeah?"
+            },
+            {
+              "who": "officer",
+              "say": "Then he goes to jail tonight, and you've gotta come down and write out a statement, and then you both get a court date."
+            },
+            {
+              "who": "otherMan",
+              "say": "Tonight?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah, tonight."
+            },
+            {
+              "who": "otherMan",
+              "say": "No. No, forget it. He's supposed to open tomorrow, and if he doesn't open then I've gotta open, and I can't, like, breathe.",
+              "gap": 2
+            },
+            {
+              "who": "driver",
+              "say": "I'm not opening."
+            },
+            {
+              "who": "officer",
+              "say": "Okay, well, you're not driving, either. Neither one of you. You got somebody you can call?"
+            },
+            {
+              "who": "otherMan",
+              "say": "I'll call Terry."
+            },
+            {
+              "who": "driver",
+              "say": "Of course you will."
+            },
+            {
+              "flag": "settled"
+            }
+          ],
+          "end": 3,
+          "reason": "warned"
+        }
+      ],
+      "broken": {
+        "gun": ["Whoa! What the fuck! Look, look, there's nothing in my hands!"],
+        "cuffed": [
+          "What? You didn't even ask me anything! You walked in here and you didn't ask me one goddamn question!"
+        ],
+        "order": ["What? What'd I do?"]
+      },
+      "away": {
+        "dist": 9,
+        "lines": ["Are we done? Can I sit down?"]
+      }
+    },
+    {
+      "id": "gunOut",
+      "with": "patron",
+      "within": 12,
+      "if": ["gunOut", "!armed"],
+      "ignores": ["gun", "order", "ran"],
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "patron",
+              "say": "He pulled his gun out. Oh my God. Oh my God, he's got his gun out, are you seeing this?"
+            },
+            {
+              "who": "bartender",
+              "say": "Not in here, please. Please, man."
+            },
+            {
+              "who": "lawyer",
+              "say": "You can sue for that! He can sue for that!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "cuffedEarly",
+      "with": "otherMan",
+      "within": 9,
+      "if": ["cuffed", "!settled"],
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "Wait, what are you doing with him?"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "tased",
+      "with": "otherMan",
+      "within": 12,
+      "if": "!armed",
+      "when": {
+        "event": "tased"
+      },
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "Hey, he was done! He was done, man! It was over!",
+              "gap": 2
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "glass",
+      "with": "bartender",
+      "within": 14,
+      "if": "armed",
+      "ignores": ["gun", "shot", "tased", "hit", "order", "ran", "weapon", "cuffed"],
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "bartender",
+              "say": "Watch it, watch it, he's got glass!",
+              "if": "version:swung"
+            },
+            {
+              "who": "bartender",
+              "say": "Not again! Hey! Knock it off!",
+              "if": "!version:swung"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "ran",
+      "with": "otherMan",
+      "within": 16,
+      "when": {
+        "event": "flee"
+      },
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "otherMan",
+              "say": "Where's he, he's got my jacket!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "with": "patron2",
+      "within": 16,
+      "if": "!armed",
+      "when": {
+        "event": "shot"
+      },
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "patron2",
+              "say": "Oh my God. Oh my God, is he dead?"
+            },
+            {
+              "who": "otherMan",
+              "say": "I didn't want that! I didn't want you to do that!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "stool",
+        "kind": "stoolDown",
+        "at": "suspectStart",
+        "off": {
+          "x": 0.8
+        },
+        "rotY": 0.4
+      },
+      {
+        "id": "bottle",
+        "kind": "brokenBottle",
+        "at": "suspectStart",
+        "off": {
+          "x": -0.6,
+          "z": 0.5
+        }
+      }
+    ],
+    "people": {
+      "otherMan": {
+        "do": "sitFloor",
+        "arms": "holdNose",
+        "to": "driver"
+      },
+      "driver": {
+        "to": "otherMan"
+      },
+      "bartender": {
+        "arms": "foldArms",
+        "to": "otherMan"
+      },
+      "patron": {
+        "arms": "call",
+        "hold": "phone",
+        "to": "driver"
+      }
+    }
+  }
 }

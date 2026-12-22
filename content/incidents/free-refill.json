@@ -200,6 +200,10 @@
       ]
     },
     "yelling": {
+      "when": {
+        "near": "barDoor",
+        "radius": 3
+      },
       "do": [
         {
           "say": {
