@@ -90,19 +90,19 @@
         },
         {
           "x": -4.2,
-          "z": 386
+          "z": 388
         },
         {
-          "x": -10,
-          "z": 394
-        },
-        {
-          "x": -17,
+          "x": -9,
           "z": 396
         },
         {
-          "x": -26,
-          "z": 396
+          "x": -15,
+          "z": 399.6
+        },
+        {
+          "x": -22.5,
+          "z": 400
         }
       ]
     },
@@ -2163,6 +2163,12 @@
               "who": "driver",
               "say": "I'm scared! Leave me alone! I mean it! Leave me alone!",
               "gap": 1.5
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "pullFree"
+              }
             },
             {
               "who": "officer",

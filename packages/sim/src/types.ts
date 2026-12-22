@@ -555,6 +555,9 @@ export type Frame = {
     /** The call's stopped car (drawn by its place, not as traffic), and how far up its window is. */
     stopped?: true;
     window?: number;
+    /** Drawn as the patrol SUV, and how far its rear door is open (radians). */
+    suv?: true;
+    rear?: number;
     /** Patrol cars: when the trunk was last opened, and the strips left inside (for the model). */
     trunkAt?: number;
     strips?: number;
@@ -628,6 +631,9 @@ export type Vehicle = {
   input?: { throttle: number; steer: number };
   /** The ambulance (see `ems.ts`): drawn as one, and driven by its crew through `input`. */
   ambulance?: boolean;
+  /** A patrol SUV with a back seat to put someone in, and how far its rear door is open (radians). */
+  suv?: true;
+  rear?: number;
   /** Seconds a player has driven it into a wall without getting anywhere (see `unstick`). */
   stuck?: number;
   /** Flat tyres, one bit each: front left, front right, rear left, rear right (see `spikes.ts`). */

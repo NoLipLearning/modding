@@ -114,6 +114,14 @@ function asItWas(seed = 1, taser = true): World {
   go(w, { interact: true });
   go(w);
   expect(w.officer.seated).toBeFalsy();
+  // Round the back of the truck to its left side.
+  const c = stopCar(w)!.pos;
+  for (const at of [
+    { x: c.x + 5, y: 0, z: c.z - 1 },
+    { x: c.x + 4, y: 0, z: c.z + 3 },
+  ])
+    for (let i = 0; i < 400 && dist2d(w.officer.pos, at) > 0.5; i++)
+      go(w, { ...face(w, at), move: { x: 0, z: 1 } });
   walkTo(w, 'driverDoor', 0.7);
   expect(
     until(

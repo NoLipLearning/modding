@@ -40,7 +40,7 @@ export function placeStopCar(world: World): void {
     ...(def.half ? { half: { ...def.half } } : {}),
   });
   const at = world.site?.points?.patrolCar ?? world.level.points.patrolCar;
-  if (at) world.cars.push({ ...newCar('unit', { ...at, y: 0 }, prop.rotY ?? 0), lights: true });
+  if (at) world.cars.push({ ...newCar('unit', { ...at, y: 0 }, prop.rotY ?? 0), lights: true, suv: true });
 }
 
 /** It sets off along one of the call's routes. */

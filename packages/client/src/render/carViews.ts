@@ -74,7 +74,13 @@ export function createCarViews(scene: THREE.Scene) {
   };
 
   const keyOf = (c: Car) =>
-    c.ambulance ? 'ambulance' : c.police ? `police:${currentLivery()}` : `car${c.color ?? 0x6e7378}`;
+    c.ambulance
+      ? 'ambulance'
+      : c.police
+        ? c.suv
+          ? 'suv'
+          : `police:${currentLivery()}`
+        : `car${c.color ?? 0x6e7378}`;
 
   function add(c: Car): Live {
     const key = keyOf(c);
@@ -94,7 +100,13 @@ export function createCarViews(scene: THREE.Scene) {
     }
     const view = buildCar(
       { x: 0, y: 0, z: 0 },
-      { color: 0x101216, police: true, headOn: true, plate: 'HC-0012' },
+      {
+        color: 0x101216,
+        police: true,
+        headOn: true,
+        plate: 'HC-0012',
+        ...(c.suv ? { type: 'patrolSuv' as const } : {}),
+      },
       root,
     );
     // More police cars than light rigs (the line of cars in a pursuit): the extra ones make do with
@@ -137,6 +149,7 @@ export function createCarViews(scene: THREE.Scene) {
           c.yaw,
           (bit(1) + bit(3) - bit(0) - bit(2)) * 0.02 + m.roll * sway,
         );
+        if (l.view.rearDoor) l.view.rearDoor.rotation.y = c.rear ?? 0;
         const tr = l.view.trunk;
         if (tr) {
           // Up fast, a moment's hold, then down (TRUNK_OPEN_S seconds in all, as the sim has it).

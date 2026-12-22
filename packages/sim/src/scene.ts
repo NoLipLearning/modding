@@ -75,6 +75,7 @@ export type SceneState = {
 const GAP = 0.35;
 /** Within arm's reach of somebody in a car or on the ground. */
 const HANDS_M = 2.3;
+const DOOR_M = 1.6;
 /** How close starts a scene, and how far off stops it, when the script doesn't say. */
 const WITHIN = 4;
 const AWAY = 12;
@@ -303,7 +304,10 @@ function choose(world: World, c: SceneChoice): void {
 /** What the use key would do in the scene: a choice made with the hands, close enough to do it. */
 export const sceneUse = (w: World): { id: string; choice: SceneChoice } | undefined => {
   const p = person(w, sceneNow(w)?.with ?? 'driver');
-  return p && dist2d(p.pos, w.officer.pos) < HANDS_M ? sceneChoices(w).find((c) => c.choice.use) : undefined;
+  // Someone in a car is reached at their own door, not through the other side.
+  const door = p === w.driver && w.driver.state === 'in_car' ? pointAt(w, 'driverDoor') : undefined;
+  const near = !!p && dist2d(door ?? p.pos, w.officer.pos) < (door ? DOOR_M : HANDS_M);
+  return near ? sceneChoices(w).find((c) => c.choice.use) : undefined;
 };
 export function useScene(w: World): boolean {
   const c = sceneUse(w);

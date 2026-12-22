@@ -75,6 +75,15 @@ const STAB_REACH = 1.25;
 const carYaw = (world: World): number =>
   world.driver.loaded ? (world.cars.find((c) => c.id === 'unit')?.yaw ?? 0) : stopCarYaw(world);
 
+/** Someone in cuffs has reached the patrol SUV, or sits in it: its rear door swings open. */
+function openRear(world: World): void {
+  const car = world.cars.find((c) => c.id === 'unit' && c.suv);
+  const door = car && pointAt(world, 'unitDoor');
+  if (car && door && (world.driver.loaded || dist2d(world.driver.pos, door) < 2.5))
+    car.rear = damp(car.rear ?? 0, REAR_OPEN, 4, DT);
+}
+const REAR_OPEN = 1.15;
+
 /** The driver's car spots; a call that starts in a car must have them (checked when it starts). */
 function spot(world: World, name: 'driverSeat' | 'driverStand' | 'driverDoor' | 'unitSeat'): Vec3 {
   const seatName = world.incident.roles.driver.seat;
@@ -313,7 +322,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         if (d.t >= PULL_S) {
           delete d.pulled;
           setState(world, 'standing');
-          runAct(world, { who: 'driver', do: 'pullFree' });
+          runAct(world, { who: 'driver', do: 'wristHeld' });
           world.mission.flags.push('pulledOut');
           world.events.push({ t: world.t, type: 'flag', name: 'pulledOut' });
         }
@@ -640,6 +649,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       break;
     case 'cuffed':
       target = POSES.cuffed;
+      openRear(world);
       if (d.ragdoll && (d.loaded || d.stage?.busy) && d.t > 1) offTheGround(world);
       if (d.loaded) {
         // In the back of the patrol car, turned to whoever stands at the open door.
