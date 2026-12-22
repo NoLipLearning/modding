@@ -1,4 +1,4 @@
-import type { LevelEnv } from './schemas';
+import type { Incident, Level, LevelEnv } from './schemas';
 
 /**
  * The three times a patrol shift can be set at. One is fixed for a whole shift: the sun or moon
@@ -35,6 +35,19 @@ export function shiftTime(
 /** Whether a piece marked `when` (a call, a walk, a route) runs at `time`; unmarked runs any time. */
 export function runsAt(when: readonly TimeOfDay[] | undefined, time: TimeOfDay): boolean {
   return !when || when.includes(time);
+}
+
+/**
+ * The light a call played on its own (not in a shift) is drawn in: a call that only happens by day
+ * or at dusk isn't played under the stars. Null keeps the level's own
+ * sky: night, or the call's own.
+ */
+export function callTime(
+  incident: Pick<Incident, 'when' | 'env'>,
+  level: Pick<Level, 'id'>,
+): TimeOfDay | null {
+  if (incident.env || level.id !== 'neighborhood' || runsAt(incident.when, 'night')) return null;
+  return incident.when![0] ?? null;
 }
 
 /** The shift card's one-liner for a day or swing shift (the graveyard needs no introduction). */

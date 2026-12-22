@@ -1,4 +1,5 @@
 import { isPhoneVoice, sceneSchema } from './scene';
+import { ActSchema, StageSchema } from './stage';
 import { z } from 'zod';
 import { StorySchema } from './dialogue';
 import { SIM_EVENT_TYPES, type SimEventType } from './events';
@@ -11,6 +12,7 @@ const PropS = z.object({
   /**
    * `model` places a glTF from the city kit by name: `params.model` (see client `render/assets.ts`).
    * `block` is a plain greybox box, `params` { w, h, d, color, glow? }, standing on `pos`.
+   * `set` is a piece of one call's scene (`params.model`: see client `render/setKit.ts`), put there by its `stage`.
    * `decor` is street/yard dressing from `decorateLevel` (`params.type`: bin, pole, sign, hedge, ...).
    */
   kind: z.enum([
@@ -25,6 +27,7 @@ const PropS = z.object({
     'block',
     'decor',
     'prop',
+    'set',
   ]),
   id: z.string().optional(),
   pos: Vec3S,
@@ -540,6 +543,8 @@ export const ActionSchema = z.union([
   z.object({ end: z.number().min(0), reason: z.string() }).strict(),
   /** Unlocks and opens a door (by id, building prefix not needed): a door talked open. */
   z.object({ unlock: z.string() }).strict(),
+  /** Someone does something, or a piece of the scene changes (see stage.ts). */
+  z.object({ act: ActSchema }).strict(),
 ]);
 export type Action = z.infer<typeof ActionSchema>;
 export const SceneSchema = sceneSchema(ConditionSchema);
@@ -712,6 +717,8 @@ export const IncidentSchema = z
     shootout: z.boolean().optional(),
     /** The kind of place the call needs; any level site tagged with it can host the call. */
     site: z.object({ kind: z.string() }),
+    /** How the scene is dressed and what people are doing in it (see stage.ts). Not inherited by calls built on this one. */
+    stage: StageSchema.optional(),
     /** Where the call is, as the officer says it on the radio ("Route 9", "Alder Court 3B"). */
     place: z.string().optional(),
     /** Local time the call starts, "HH:MM:SS", for the camera clock and narration (default 02:14:07). */

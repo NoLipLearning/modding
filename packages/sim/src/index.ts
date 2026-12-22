@@ -24,6 +24,7 @@ export {
 } from './world';
 export { findPath, navGrid, walkable } from './nav';
 export { pointAt } from './points';
+export { posed, runAct, type Litter, type PieceState, type StageBody, type StageFrame } from './stage';
 export {
   darkAt,
   flagAt,

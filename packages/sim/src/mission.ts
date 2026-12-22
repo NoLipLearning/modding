@@ -5,6 +5,7 @@ import { pointAt } from './points';
 import { hasMod } from './modifiers';
 import { say } from './dialogue/floor';
 import { unlockDoor } from './doors';
+import { runAct } from './stage';
 
 /** Seconds the officer takes to switch the bodycam off when a call is cleared or the suspect gets away. */
 export const CAM_OFF_SECONDS = 2.4;
@@ -140,6 +141,7 @@ function runAction(world: World, a: Action): void {
     if (!world.mission.flags.includes(a.flag)) world.mission.flags.push(a.flag);
     world.events.push({ t: world.t, type: 'flag', name: a.flag });
   } else if ('unlock' in a) unlockDoor(world, a.unlock);
+  else if ('act' in a) runAct(world, a.act);
   else endMission(world, a.end, a.reason);
 }
 

@@ -63,6 +63,7 @@ import { createWheel } from './hud/wheel';
 import { frameAt } from './video/frames';
 import {
   levelGeometry,
+  dressSite,
   siteLevel,
   surfaceAt,
   TOWN_SECRETS,
@@ -314,7 +315,7 @@ export function createPlay(d: PlayDeps) {
           ...looks.extras.flatMap((l) => l ?? []),
         ];
         const site = c.site ?? shift.level.sites?.find((x) => x.id === c.siteId);
-        if (site) navGrid(siteLevel(shift.level, site));
+        if (site) navGrid(siteLevel(shift.level, dressSite(shift.level, site, inc)));
       }
     }
     if (warmQueue.length && !d.views.prewarmBody(warmQueue)) warmQueue = [];

@@ -17,6 +17,7 @@ import { dropPhone, setState, startExit } from './driver/actions';
 import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff } from './mission';
 import { hashSeed } from './modifiers';
 import { POSE_KEYS, type PoseKey } from './skeleton';
+import { runAct } from './stage';
 import { DT, type Officer, type World } from './types';
 
 /**
@@ -343,7 +344,7 @@ function sayAfter(world: World): void {
 
 /** Nothing but talk is left before the choice at the end of this part. */
 const onlyTalkLeft = (n: SceneNode, step: number): boolean =>
-  n.steps.slice(step).every((st) => 'say' in st || 'wait' in st || 'pose' in st);
+  n.steps.slice(step).every((st) => 'say' in st || 'wait' in st || 'pose' in st || 'act' in st);
 
 /**
  * The player's talk keys while a scene has them. A choice, or a key that means the same as one, is
@@ -456,6 +457,7 @@ function run(world: World, st: SceneStep): number {
   } else if ('prop' in st)
     world.events.push({ t: world.t, type: 'scene', cue: 'prop', id: st.prop, at: st.to });
   else if ('sound' in st) world.events.push({ t: world.t, type: 'scene', cue: 'sound', id: st.sound });
+  else if ('act' in st) runAct(world, st.act);
   else {
     if (!world.mission.flags.includes(st.flag)) world.mission.flags.push(st.flag);
     world.events.push({ t: world.t, type: 'flag', name: st.flag });

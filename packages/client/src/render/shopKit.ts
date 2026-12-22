@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import type { Level } from '@ci/shared';
 import { seededRng, solidParts } from '@ci/shared';
 import { Batch, quadGeo, type Frame } from './batch';
+import { fuelPump } from './pumpKit';
 import { paintTexture, signTexture, stripeTexture } from './signKit';
 import { toon, toonUnique } from './style';
 import { litLevel } from './timeOfDay';
@@ -635,6 +636,9 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
           { frame: f },
         );
         for (const z of [-0.2, 0.2]) b.box(steel, 0.04, 0.85, 0.04, 0, 0.42, z, f);
+        break;
+      case 'fuelpump':
+        if (lm.at) fuelPump(b, lm.at, lm.text ?? '', extras);
         break;
       case 'smoker':
         smoker(b, f, extras);

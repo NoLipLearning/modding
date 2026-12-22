@@ -7979,7 +7979,8 @@
        "color": 7238520,
        "door": true,
        "tailOn": true,
-       "plate": "LAM-4712"
+       "plate": "LAM-4712",
+       "type": "sedan"
       }
      }
     ],
@@ -8172,7 +8173,8 @@
        "color": 7238520,
        "door": true,
        "tailOn": true,
-       "plate": "LAM-4712"
+       "plate": "LAM-4712",
+       "type": "sedan"
       }
      }
     ],
@@ -8365,7 +8367,8 @@
        "color": 7238520,
        "door": true,
        "tailOn": true,
-       "plate": "LAM-4712"
+       "plate": "LAM-4712",
+       "type": "sedan"
       }
      }
     ],
@@ -8945,7 +8948,8 @@
        "color": 12632256,
        "door": true,
        "tailOn": true,
-       "plate": "DLR-0003"
+       "plate": "DLR-0003",
+       "type": "hatch"
       }
      }
     ],
@@ -8973,7 +8977,7 @@
       "half": {
        "x": 0.92,
        "y": 0.42,
-       "z": 34.36
+       "z": 2.36
       },
       "tag": "car"
      },
@@ -8986,7 +8990,7 @@
       "half": {
        "x": 0.8,
        "y": 0.29,
-       "z": 33.15
+       "z": 1.15
       },
       "tag": "car"
      },
@@ -8999,7 +9003,7 @@
       "half": {
        "x": 0.92,
        "y": 0.42,
-       "z": 34.36
+       "z": 2.36
       },
       "tag": "car"
      },
@@ -9012,7 +9016,7 @@
       "half": {
        "x": 0.8,
        "y": 0.29,
-       "z": 33.15
+       "z": 1.15
       },
       "tag": "car"
      }
@@ -14217,6 +14221,24 @@
    "h": 1.8,
    "color": 15786160,
    "text": "SUNSET\nTRAILER COURT"
+  },
+  {
+   "kind": "fuelpump",
+   "at": {
+    "x": 17,
+    "z": -27
+   },
+   "rotY": 0,
+   "text": "1 2"
+  },
+  {
+   "kind": "fuelpump",
+   "at": {
+    "x": 17,
+    "z": -21
+   },
+   "rotY": 0,
+   "text": "3 4"
   },
   {
    "kind": "smoker",

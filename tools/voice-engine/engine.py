@@ -335,6 +335,7 @@ class Voice:
         self.live, self.fake, self.fast, self.cache = live, fake, fast, {}
         self.stamps: dict[str, tuple] = {}  # each cached clip's file time and size
         self.precision, self.graphs, self._raw = 'bf16', False, None
+        self.power, self._woke, self._owed, self._hook = 100, 0.0, 0.0, None  # see brake()
         if fake:
             live.set(gpu='stand-in beep (--fake)')
             self.precision, self.graphs = precision, graphs
@@ -365,6 +366,7 @@ class Voice:
         live.time('model load', dt)
         live.log(f'Model loaded in {dt:.0f}s.')
         self.set_mode(precision, graphs)
+        self._hang_brake()
 
     def set_mode(self, precision: str, graphs: bool) -> bool:
         """Switch speed mode in place. Going back from fp16 to bf16 needs a reload: returns False then."""
@@ -378,6 +380,29 @@ class Voice:
         if graphs != self.graphs:
             self._graphs(graphs)
         return True
+
+    def brake(self, *_) -> None:
+        """Use only `power` percent of the graphics card: after each small piece of work (many a second), rest in proportion.
+        The clip comes out exactly the same, only later. At 100 it does nothing."""
+        now = time.perf_counter()
+        if self.power >= 100 or not self._woke:
+            self._woke, self._owed = now, 0.0
+            return
+        self.torch.cuda.synchronize()  # wait for the piece to really finish, so its time is known
+        now = time.perf_counter()
+        self._owed = min(2.0, self._owed + (now - self._woke) * (100 / self.power - 1))
+        self._woke = now
+        if self._owed >= 0.015:  # Windows cannot sleep much shorter than this
+            time.sleep(self._owed)
+            self._woke = time.perf_counter()
+            self._owed -= self._woke - now
+
+    def _hang_brake(self) -> None:
+        if self._hook:
+            self._hook.remove()
+        # A compiled model must stay free of hooks, so with graphs on the pieces are bigger.
+        dec = self.tts.feat_decoder
+        self._hook = (dec if self.graphs else dec.estimator).register_forward_pre_hook(self.brake)
 
     def _half(self) -> None:
         torch, tts = self.torch, self.tts
@@ -401,7 +426,12 @@ class Voice:
             self._raw = None
         self.graphs = False
         if not on:
+            if self._hook:
+                self._hang_brake()
             return
+        if self._hook:
+            self._hook.remove()
+            self._hook = None
         torch = self.torch
         try:
             import triton  # noqa: F401
@@ -415,6 +445,7 @@ class Voice:
         tts.residual_lm.forward_step = torch.compile(self._raw[1], fullgraph=True, **kw)
         tts.feat_decoder.estimator = torch.compile(self._raw[2], fullgraph=True, **kw)
         self.graphs = True
+        self._hang_brake()
         self.live.log(f'Graph mode on ({how}, experimental). The first lines are slow while it records.')
 
     @property
@@ -457,7 +488,7 @@ class Voice:
             n = int(SR * (0.4 + 0.32 * len(words(text))))
             t = np.arange(n) / SR
             a = 0.3 * np.sin(2 * np.pi * (180 + rng.integers(0, 80)) * t) * np.hanning(n)
-            time.sleep(0.05 if self.precision == 'bf16' else 0.03)
+            time.sleep((0.05 if self.precision == 'bf16' else 0.03) * 100 / getattr(self, 'power', 100))
             bad = os.getenv('PD_FAKE_BAD')
             if bad and seed % 4 == 0 and seed % 100 < 50 * int(bad):
                 a[:] = 0  # test hook: some silent takes, to exercise retakes and the listen list
@@ -480,6 +511,7 @@ class Voice:
 
     def _gen(self, text, ref, steps, cfg, fast):
         import numpy as np
+        self._woke, self._owed = time.perf_counter(), 0.0  # time spent waiting between clips is not work
         with self.torch.inference_mode(), open(os.devnull, 'w') as dev, contextlib.redirect_stderr(dev):
             if fast:
                 gen = self.tts._generate_with_prompt_cache(
@@ -495,6 +527,7 @@ class Voice:
                 path = str(reference(ref) if ref in VOICES + ['dispatch'] else ref)
                 a = np.asarray(self.model.generate(text=text, reference_wav_path=path, cfg_value=cfg,
                                                    inference_timesteps=steps)).squeeze()
+        self.brake()  # the end of the clip counts too
         if not np.isfinite(a).all():  # fp16 overflow: hand back silence so the checker retakes it
             self.live.log('A take came out broken (number overflow); it will be retaken.', 'warn')
             a = np.zeros(SR // 2, dtype=np.float32)

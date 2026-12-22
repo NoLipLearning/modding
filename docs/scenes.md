@@ -121,6 +121,7 @@ like any other. For anything but the radio it only picks the choice: the script 
 | `{ "pose": "phone" }` | A gesture until the next one: `chest` (taps it), `phone`, `reachOver`, `eat`, `none`. |
 | `{ "sound": "phone" }` | `phone` or `carDoor`. |
 | `{ "cam": "off" }` / `"on"` | The bodycam goes dark or comes back. People can still be heard. |
+| `{ "act": { "who": "kara", "do": "stand" } }` | Someone moves, points, walks over, puts something down, or a piece of the scene changes: `docs/staging.md` has all the words. |
 | `{ "flag": "sawCake" }` | Remembers something, for a later `if`, and for an ending (`"when": { "flag": "sawCake" }`). |
 
 Any step can have an `if`; when it isn't true the step is skipped.

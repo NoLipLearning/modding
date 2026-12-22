@@ -65,6 +65,10 @@ export function hipHeight(posed: number): number {
     : LYING + ((posed - POSED_LYING) * (STAND - LYING)) / (POSED_STAND - POSED_LYING);
 }
 
+/** The `hipsY` of someone sitting on a seat this high (metres). */
+export const seatHips = (metres: number): number =>
+  POSED_LYING + ((metres / BODY_SCALE + 0.07 - LYING) * (POSED_STAND - POSED_LYING)) / (STAND - LYING);
+
 const BASE: Record<PoseKey, number> = {
   hipsY: 0.97,
   hipsRX: 0,
@@ -83,7 +87,8 @@ const BASE: Record<PoseKey, number> = {
   hipRx: 0,
   kneeR: 0,
 };
-const pose = (o: Partial<Record<PoseKey, number>>): number[] => POSE_KEYS.map((k) => o[k] ?? BASE[k]);
+/** A pose from the angles that differ from standing at rest. */
+export const pose = (o: Partial<Record<PoseKey, number>>): number[] => POSE_KEYS.map((k) => o[k] ?? BASE[k]);
 
 export const POSES = {
   idle: pose({}),

@@ -2,6 +2,7 @@ import { bandaging, updateWounds } from './officerWounds';
 import { planK9, updateK9 } from './k9';
 import { updateSecrets } from './secrets';
 import {
+  dressSite,
   levelGeometry,
   siteLevel,
   type Equipment,
@@ -19,6 +20,7 @@ import { rollStory } from './dialogue/story';
 import { talkInput, updateDialogue } from './dialogue/talk';
 import { POSES } from './skeleton';
 import { updateDriver } from './driver/ai';
+import { startStage } from './stage';
 import { applyPersonalityMood } from './driver/personality';
 import { newTemper, rollTemper } from './driver/temper';
 import { driverBrain, feedBrains } from './brain/attach';
@@ -227,7 +229,10 @@ function pickSite(level: Level, incident: Incident, seed: number, id?: string): 
 
 export function createWorld(level: Level, incident: Incident, opts: WorldOpts): World {
   const equipment = opts.equipment ?? DEFAULT_EQUIPMENT;
-  const site = opts.patrol ? null : (opts.siteDef ?? pickSite(level, incident, opts.seed, opts.site));
+  // The call's own pieces stand at the place it happens (see shared stage.ts).
+  const site = opts.patrol
+    ? null
+    : dressSite(level, opts.siteDef ?? pickSite(level, incident, opts.seed, opts.site), incident);
   // The site's own cars, lamps and rooms join the shared map for this call.
   const onSite = siteLevel(level, site);
   // A story mission can bring its own sky (a daytime call on the night map).
@@ -378,6 +383,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   rollTemper(world, d, 0);
   d.brain = driverBrain(world, d, 'driver');
   // The story is the main suspect's: a lookout or second suspect has none of their own yet.
+  startStage(world);
   if (opts.horde) startHorde(world);
   return world;
 }
@@ -776,6 +782,7 @@ export function stateHash(world: World): string {
     ...world.officers.map((x) => (x.down ? x.down.prog + 1 : 0) + (x.away ? 10 : 0)),
     ...world.officers.map((x) => `${x.weapon}${x.longGun?.id ?? ''}${x.longGun?.mag ?? ''}`),
     ...world.cars.map((c) => c.guns?.length ?? -1),
+    ...Object.entries(world.pieces ?? {}).map(([k, p]) => `${k}:${p.set}`),
     ...world.officers.map((x) => (x.wound ? `${x.wound.bleed}:${x.wound.bandage}` : '')),
   ].map((v) => (typeof v === 'number' ? v.toFixed(4) : v));
   let h = 0x811c9dc5;

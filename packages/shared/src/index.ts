@@ -3,6 +3,8 @@ export * from './scene';
 export * from './schemas';
 export * from './events';
 export * from './level';
+export * from './stage';
+export * from './stageSite';
 export * from './catalog';
 export * from './decor';
 export * from './openUp';

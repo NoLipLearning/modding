@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ActSchema } from './stage';
 
 /**
  * Scene scripts: conversations that play in order, line by line, with the player's choices branching
@@ -77,6 +78,8 @@ export const SceneStepSchema = z.union([
   z.object({ prop: z.string(), to: At, ...Only }).strict(),
   z.object({ sound: z.enum(SCENE_SOUNDS), ...Only }).strict(),
   z.object({ flag: z.string(), ...Only }).strict(),
+  /** Someone does something, or a piece of the scene changes (see stage.ts and docs/staging.md). */
+  z.object({ act: ActSchema, ...Only }).strict(),
 ]);
 export type SceneStep = z.infer<typeof SceneStepSchema>;
 
