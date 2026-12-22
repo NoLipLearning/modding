@@ -1,4 +1,5 @@
 import { levelGeometry, type Aabb2, type Vec3 } from '@ci/shared';
+import { solidsNearPoint } from './colliderGrid';
 import { DT, type PlayerInput, type Vehicle, type World } from './types';
 
 /**
@@ -91,7 +92,7 @@ function hits(world: World, car: Vehicle): boolean {
   const solids = levelGeometry(world.level).solids;
   for (const p of circles(car)) {
     if (p.x - R < b.minX || p.x + R > b.maxX || p.z - R < b.minZ || p.z + R > b.maxZ) return true;
-    for (const s of solids) {
+    for (const s of solidsNearPoint(solids, p.x, p.z, R)) {
       const dx = p.x - Math.max(s.minX, Math.min(p.x, s.maxX));
       const dz = p.z - Math.max(s.minZ, Math.min(p.z, s.maxZ));
       if (dx * dx + dz * dz < R * R) return true;

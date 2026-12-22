@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { levelGeometry, normalize, seededRng } from '@ci/shared';
-import { boxesNearRay } from '../src/colliderGrid';
+import { boxesNearRay, solidsNearPoint } from '../src/colliderGrid';
 import { rayBox } from '../src/raycast';
 import { CATALOG } from './content';
 
@@ -41,5 +41,23 @@ describe('the short list of boxes a ray might touch', () => {
       );
     expect(town.length).toBeGreaterThan(1000);
     expect(most).toBeLessThan(town.length / 5);
+  });
+
+  test('a car near a wall is still told about every wall it could touch', () => {
+    const { solids } = levelGeometry(CATALOG.levels.neighborhood!);
+    const r = seededRng('cars');
+    const R = 0.95;
+    for (let n = 0; n < 4000; n++) {
+      const s = solids[Math.floor(r() * solids.length)]!;
+      const x = s.minX + (r() - 0.5) * 8;
+      const z = s.minZ + (r() - 0.5) * 8;
+      const touching = solids.filter(
+        (b) =>
+          Math.hypot(x - Math.max(b.minX, Math.min(x, b.maxX)), z - Math.max(b.minZ, Math.min(z, b.maxZ))) <
+          R,
+      );
+      const near = new Set(solidsNearPoint(solids, x, z, R));
+      expect(touching.filter((b) => !near.has(b))).toEqual([]);
+    }
   });
 });

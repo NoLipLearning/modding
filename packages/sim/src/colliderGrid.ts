@@ -1,4 +1,4 @@
-import type { Vec3 } from '@ci/shared';
+import type { Aabb2, Vec3 } from '@ci/shared';
 
 /**
  * Which of a level's solid boxes could a ray possibly touch? Since every building in town became
@@ -98,4 +98,37 @@ export function boxesNearRay(boxes: readonly Box[], ro: Vec3, rd: Vec3, maxDist:
     }
   }
   return [...found].sort((a, b) => a - b);
+}
+
+const pointCache = new WeakMap<readonly Aabb2[], Map<string, Aabb2[]>>();
+
+/** The solid footprints that could be within `reach` of a point: all of them that are, and few that aren't. */
+export function solidsNearPoint(
+  solids: readonly Aabb2[],
+  x: number,
+  z: number,
+  reach: number,
+): readonly Aabb2[] {
+  let cells = pointCache.get(solids);
+  if (!cells) {
+    cells = new Map();
+    pointCache.set(solids, cells);
+  }
+  const ix = Math.floor(x / CELL);
+  const iz = Math.floor(z / CELL);
+  const key = `${ix},${iz},${reach}`;
+  let near = cells.get(key);
+  if (!near) {
+    // Worked out the first time anything stands in this square, then kept.
+    const pad = reach + PAD;
+    near = solids.filter(
+      (s) =>
+        s.maxX + pad >= ix * CELL &&
+        s.minX - pad <= (ix + 1) * CELL &&
+        s.maxZ + pad >= iz * CELL &&
+        s.minZ - pad <= (iz + 1) * CELL,
+    );
+    cells.set(key, near);
+  }
+  return near;
 }
