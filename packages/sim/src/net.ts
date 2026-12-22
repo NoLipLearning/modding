@@ -61,6 +61,16 @@ export type WatchState = {
   n?: number;
   /** Where the host's video is: the title card, the footage or the summary card. */
   phase?: 'intro' | 'play' | 'outro';
+  /** Optional for old clients. Dispatch is part of intro on the legacy wire. */
+  dispatch?: boolean;
+  /** A footage timestamp alone cannot distinguish consecutive holds at the same instant. */
+  holdIndex?: number;
+  /** Seconds into a hold or card, independent of footage time. */
+  elapsed?: number;
+  /** Officer around whom the host's automatic director is cutting. */
+  directorCam?: number;
+  /** Advances on scrubs, including ones shorter than normal network jitter. */
+  seekId?: number;
 };
 
 export type ServerMsg =
@@ -292,6 +302,11 @@ export const ClientMsgSchema = z.discriminatedUnion('t', [
         paused: z.boolean(),
         n: z.number().int().min(0).max(999).optional(),
         phase: z.enum(['intro', 'play', 'outro']).optional(),
+        dispatch: z.boolean().optional(),
+        holdIndex: z.number().int().min(-1).max(999).optional(),
+        elapsed: z.number().min(0).max(36000).optional(),
+        directorCam: z.number().int().min(0).max(31).optional(),
+        seekId: z.number().int().nonnegative().max(2147483647).optional(),
       })
       .strict(),
   }),

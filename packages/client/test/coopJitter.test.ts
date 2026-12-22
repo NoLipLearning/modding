@@ -18,7 +18,7 @@ afterEach(() => {
   globalThis.WebSocket = real;
 });
 
-function setup() {
+function setup(watching = false) {
   const lobby = new server.Lobby(content, () => 0.5);
   class FakeSocket {
     static OPEN = 1;
@@ -48,6 +48,7 @@ function setup() {
   const coop = createCoop(
     {
       onRoom: noop,
+      watching: () => watching,
       onStart: noop,
       onStartShift: noop,
       onShift: noop,
@@ -113,4 +114,28 @@ describe('co-op rejoin (O5)', () => {
     expect(s.coop.world!.officers).toHaveLength(2);
     expect(s.coop.world!.officers[0]!.away).toBeUndefined();
   });
+});
+
+test('a guest watching an ended call reconnects without losing its recording', async () => {
+  const s = setup(true);
+  let code = '';
+  const host = s.lobby.connect((m) => {
+    if (m.t === 'room') code = m.code;
+  });
+  const send = (msg: object) => host.receive(JSON.stringify(msg));
+  send({ t: 'host', v: V, name: 'Host', mission: { incidentId: 'traffic-stop', seed: 3 } });
+  s.coop.join(code, 'Guest');
+  await new Promise((r) => setTimeout(r, 0));
+  send({ t: 'start' });
+  for (let i = 0; i < 30; i++) s.lobby.tickAll();
+  send({ t: 'stop' });
+  const world = s.coop.world;
+  expect(world).toBeTruthy();
+  expect(s.coop.status).toBe('ended');
+  s.socks[0]!.cut();
+  expect(s.coop.rejoining).toBe(true);
+  await new Promise((r) => setTimeout(r, 30));
+  expect(s.coop.status).toBe('lobby');
+  expect(s.coop.world).toBe(world);
+  expect(s.coop.rejoining).toBe(false);
 });

@@ -421,30 +421,42 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
     }
     if (s.orbit && f?.orbit) {
       txt(ctx, f.label, W / 2, 64, 20, '#9fd0ff', 'center', DISPLAY, '700');
-      const o = project(s.camera, s.officerChest);
-      const dd = project(s.camera, s.chestWorld);
-      if (o && dd) {
-        ctx.setLineDash([10, 8]);
-        ctx.strokeStyle = '#9fd0ff';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(o.x, o.y);
-        ctx.lineTo(dd.x, dd.y);
-        ctx.stroke();
-        ctx.setLineDash([]);
-        txt(
-          ctx,
-          `${feet(f.orbit.dist)} FT`,
-          (o.x + dd.x) / 2,
-          (o.y + dd.y) / 2 - 12,
-          24,
-          '#ffffff',
-          'center',
-          DISPLAY,
-          '700',
-        );
-        txt(ctx, 'OFFICER', o.x, o.y - 30, 16, '#9fd0ff', 'center', DISPLAY, '700');
-        txt(ctx, s.suspect, dd.x, dd.y - 30, 16, '#ffd34d', 'center', DISPLAY, '700');
+      const shot = f.orbit.shot;
+      // A miss has no recorded endpoint. Never substitute a line to the driver's chest.
+      if (shot?.hit && 'p' in shot.hit) {
+        const start = new THREE.Vector3().copy(shot.from);
+        const end = new THREE.Vector3().copy(shot.hit.p);
+        const distance = start.distanceTo(end);
+        // Eye-level hitscan: clip the portion inside the officer's head and hands.
+        const skip = Math.min(0.45, 1.1 / Math.max(0.01, distance));
+        const u = Math.min(1, Math.max(0, (s.frozenEl - 1.95) / 1.25));
+        const a = project(s.camera, start.clone().lerp(end, skip));
+        const b = project(s.camera, start.clone().lerp(end, skip + (1 - skip) * u));
+        if (a && b && u > 0 && distance > 0.01) {
+          ctx.save();
+          ctx.strokeStyle = '#ffca55';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, u === 1 ? 11 : 4, 0, 2 * Math.PI);
+          ctx.stroke();
+          ctx.restore();
+          if (u === 1)
+            txt(
+              ctx,
+              (shot.gun === 'shotgun' ? 'PRIMARY PELLET' : 'SHOT PATH') + '  /  ' + feet(distance) + ' FT',
+              W / 2,
+              132,
+              19,
+              '#ffca55',
+              'center',
+              DISPLAY,
+              '700',
+            );
+        }
       }
     }
     if (!f && s.speed > 1 && !s.paused) txt(ctx, `▶▶ ${s.speed}×`, 28, 70, 16, '#ffffff');

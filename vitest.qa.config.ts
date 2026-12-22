@@ -13,6 +13,10 @@ export default defineConfig({
     testTimeout: 60000,
     include: [
       'packages/sim/qa/**/*.qa.test.ts',
+      'packages/sim/test/replayGrip.test.ts',
+      'packages/client/test/heldGun.test.ts',
+      'packages/director/test/plan.test.ts',
+      'packages/director/test/adaptive.test.ts',
       // Traffic and patrol.
       'packages/sim/test/laneSide.test.ts',
       'packages/client/test/bloodPools.test.ts',

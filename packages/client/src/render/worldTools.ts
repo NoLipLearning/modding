@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { LongGunId } from '@ci/sim';
 import { toon } from './style';
 import { Bag, buildWorldPistol, glows } from './weaponModels';
 
@@ -37,16 +38,23 @@ export function buildWorldSpray(): THREE.Group {
 }
 
 /**
- * A shotgun or rifle as seen in somebody else's hands: one shape for both, barrel along -z, the
+ * A long gun seen in somebody else's hands: barrel along -z, the
  * stock back past the wrist. Partners with a long gun out used to show nothing at all.
  */
-export function buildWorldLongGun(): THREE.Group {
+export function buildWorldLongGun(id: LongGunId = 'shotgun'): THREE.Group {
   const group = new THREE.Group();
   const metal = toon(0x2a2d33, { raw: true });
-  const furniture = toon(0x1a1b1f, { raw: true });
+  const furniture = toon(id === 'beanbag' ? 0xf57b18 : 0x1a1b1f, { raw: true });
   const b = new Bag();
   b.box(0.04, 0.05, 0.3, metal, 0, -0.03, -0.12, 0, 0, 0, 0.006); // receiver
-  b.add(new THREE.CylinderGeometry(0.011, 0.011, 0.36, 8).rotateX(Math.PI / 2), metal, 0, -0.01, -0.44);
+  b.add(
+    new THREE.CylinderGeometry(0.011, 0.011, id === 'rifle' ? 0.24 : 0.36, 8).rotateX(Math.PI / 2),
+    metal,
+    0,
+    -0.01,
+    id === 'rifle' ? -0.38 : -0.44,
+  );
+  if (id === 'rifle') b.box(0.038, 0.13, 0.055, metal, 0, -0.1, -0.13, 0.15);
   b.box(0.036, 0.04, 0.22, furniture, 0, -0.06, -0.36, 0, 0, 0, 0.008); // fore-end
   b.box(0.032, 0.11, 0.045, furniture, 0, -0.1, 0.03, -0.25, 0, 0, 0.006); // pistol grip
   b.box(0.04, 0.07, 0.24, furniture, 0, -0.05, 0.16, 0.08, 0, 0, 0.01); // stock
@@ -65,7 +73,7 @@ export interface MateToolLook {
 
 export interface MateTools {
   /** Shows the tool for this weapon number; `t` is the clock in seconds, `recoil` the officer's 0..1 kick. */
-  set(weapon: number, recoil: number, t: number): void;
+  set(weapon: number, recoil: number, t: number, recorded?: boolean, longGun?: LongGunId): void;
   look(): MateToolLook;
 }
 
@@ -74,9 +82,15 @@ export interface MateTools {
  * Only one shows. A newly drawn tool swings up from the hip, and a shot tips it back.
  */
 export function createMateTools(hand: THREE.Group): MateTools {
-  const models = [buildWorldPistol(), buildWorldTaser(), buildWorldSpray(), buildWorldLongGun()];
+  const long = new THREE.Group();
+  const variants = new Map<LongGunId, THREE.Group>();
+  const models = [buildWorldPistol(), buildWorldTaser(), buildWorldSpray(), long];
   const swing = new THREE.Group();
-  for (const m of models) swing.add(m);
+  // Rotate around the centre of each handle, never around the slide.
+  models.forEach((m, i) => {
+    m.position.set(0, i === 2 ? 0.08 : 0.1, i === 2 ? -0.02 : -0.03);
+    swing.add(m);
+  });
   hand.add(swing);
   let tool = 1;
   let drawnAt = -Infinity;
@@ -85,7 +99,16 @@ export function createMateTools(hand: THREE.Group): MateTools {
   const show = () => models.forEach((m, i) => (m.visible = i === tool - 1));
   show();
   return {
-    set(weapon, recoil, t) {
+    set(weapon, recoil, t, recorded = false, longGun = 'shotgun') {
+      if (weapon === 4) {
+        if (!variants.has(longGun)) {
+          const m = buildWorldLongGun(longGun);
+          m.name = longGun;
+          variants.set(longGun, m);
+          long.add(m);
+        }
+        for (const [id, m] of variants) m.visible = id === longGun;
+      }
       const next = weapon >= 1 && weapon <= 4 ? weapon : 0;
       if (next !== tool) {
         // A rewind (video seek) can hand us an older clock: treat the tool as already up then.
@@ -93,13 +116,12 @@ export function createMateTools(hand: THREE.Group): MateTools {
         tool = next;
         show();
       }
-      if (t < drawnAt) drawnAt = -Infinity;
+      if (recorded || t < drawnAt) drawnAt = -Infinity;
       const p = Math.min(1, Math.max(0, (t - drawnAt) / DRAW_SECONDS));
       rise = 1 - (1 - p) * (1 - p);
       kick = tool === 1 ? Math.min(1, Math.max(0, recoil)) * KICK_ANGLE : 0;
       // Barrel points along -z; a positive x turn lifts the muzzle, a negative one dips it.
       swing.rotation.x = kick - (1 - rise) * 1.1;
-      swing.position.y = -(1 - rise) * 0.05;
     },
     look: () => ({ tool, rise, kick }),
   };

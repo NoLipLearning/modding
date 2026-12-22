@@ -322,6 +322,7 @@ export function createApp(screen: HTMLCanvasElement) {
   /** Following the co-op host's video (it opened because theirs did). */
   let following = false;
   let watchClock = 0;
+  let sentWatch: ReturnType<typeof video.watchState> | undefined;
   let declined = false;
   /** The host of a co-op room watching their call's video: the room watches along. */
   const hostingWatch = () =>
@@ -1030,6 +1031,7 @@ export function createApp(screen: HTMLCanvasElement) {
   let watchN: number | undefined;
   function showVideo(rec: Recording, r: Review, me = 0): void {
     watchN = undefined;
+    sentWatch = undefined;
     initAudio();
     hideReview();
     mode = 'video';
@@ -1398,7 +1400,9 @@ export function createApp(screen: HTMLCanvasElement) {
     onWorld: (world) => play.replaceWorld(world),
     onError: (text) => panel.status(text),
     // Watching together: the host's video drives everyone's (playtest round 2).
+    watching: () => mode === 'video' && following,
     onWatch: (s) => {
+      if (!s || typeof s.on !== 'boolean') return;
       if (!s.on) {
         if (mode === 'video' && following) video.exit();
         declined = false;
@@ -1413,15 +1417,7 @@ export function createApp(screen: HTMLCanvasElement) {
         following = mode === 'video';
       }
       if (mode !== 'video' || !following) return;
-      const v = video.info();
-      // The title card runs on its own clock (the same length for everyone). Past it, keep to the
-      // host's place: in the footage, or on the summary card at the end.
-      if (s.phase === 'outro') {
-        if (v.phase !== 'outro') video.seek(v.duration);
-      } else if (s.phase !== 'intro') {
-        if (v.phase !== 'play' || Math.abs(v.t - s.t) > 0.75) video.seek(s.t);
-      }
-      video.setPaused(s.paused);
+      if (s.n === watchN) video.followWatch(s);
     },
     // The host ended the call early: whoever is still on it goes back to the lobby. A call that
     // finished normally shows its review instead (the play loop gets there first).
@@ -1456,6 +1452,7 @@ export function createApp(screen: HTMLCanvasElement) {
     initAudio();
     hideReview();
     if (mode === 'video') video.exit();
+    declined = false;
     views.setLook(lookFor(shift?.opts.mods), shift?.time ?? null);
     views.setLevel(world.level);
     renderer.resetExposure();
@@ -1623,20 +1620,25 @@ export function createApp(screen: HTMLCanvasElement) {
     if (mode === 'video') {
       video.tick(dt);
       video.render(dt);
-      // Hosting a co-op room: the others' videos follow this one, twice a second.
-      watchClock += dt;
-      if (hostingWatch() && watchClock >= 0.5) {
-        watchClock = 0;
-        const v = video.info();
-        // From the title card on, so the room opens the video with the host and not half a minute in.
-        if (v.phase !== 'dispatch')
-          coop.watch({
-            on: true,
-            t: v.t,
-            paused: v.paused,
-            phase: v.phase,
-            ...(watchN === undefined ? {} : { n: watchN }),
-          });
+      if (hostingWatch()) {
+        // Send edges immediately. A heartbeat covers late arrivals and clients coming back from stalls.
+        watchClock += dt;
+        const state = video.watchState();
+        if (
+          !sentWatch ||
+          watchClock >= (state.phase === 'play' && !state.paused ? 0.1 - 1e-8 : 0.25) ||
+          sentWatch.phase !== state.phase ||
+          sentWatch.dispatch !== state.dispatch ||
+          sentWatch.holdIndex !== state.holdIndex ||
+          ((state.holdIndex ?? -1) >= 0 && (sentWatch.elapsed ?? 0) < 1.5 && (state.elapsed ?? 0) >= 1.5) ||
+          sentWatch.paused !== state.paused ||
+          sentWatch.seekId !== state.seekId ||
+          Math.abs(sentWatch.t - state.t) > 1
+        ) {
+          watchClock = 0;
+          sentWatch = state;
+          coop.watch({ ...state, ...(watchN === undefined ? {} : { n: watchN }) });
+        }
       }
       return;
     }
