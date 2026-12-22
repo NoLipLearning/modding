@@ -330,6 +330,8 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     const o = world.officer;
     o.yaw = Math.atan2(o.pos.x - d.pos.x, o.pos.z - d.pos.z);
   }
+  // A real call that happened in daylight: nobody walks up with the flashlight on.
+  if (incident.real && incident.when && !incident.when.includes('night')) world.officer.fl = false;
   if (site?.yaw !== undefined) d.yaw = site.yaw;
   d.intent = rollIntent(world);
   world.intent0 = d.intent;

@@ -12,7 +12,8 @@ import { freshLine } from './lines';
 import { moodPose } from '../faces';
 import { aimedAtDriver, chase, driverSay, dropPhone, setState, startExit, WALKBACK_STOP } from './actions';
 import { brawl } from './brawl';
-import { cuffedArms, endDoing, runAct, seatedArms, stageTick } from '../stage';
+import { actedPose, cuffedArms, endDoing, runAct, seatedArms, stageTick } from '../stage';
+import { pulledOut } from '../acting';
 import { stopCarMoving, stopCarYaw } from '../stopCar';
 import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
 import { fireTwist, updateJumpOut } from './twists';
@@ -61,11 +62,18 @@ const SPRAY_GIVE_UP = '*coughing* Okay! Okay! Stop! I give up!';
 export const PULL_S = 1.5;
 const smooth = (k: number) => k * k * (3 - 2 * k);
 
+/** States a scripted move may play in. Anything else (a fight, a taser, a run) has the body to itself. */
+const ACTS_IN: readonly string[] = ['in_car', 'standing', 'prone', 'cuffed'];
+
 /** How fast he walks when the call's stage sends him somewhere (m/s). */
 const STAGE_WALK = 1.25;
 
 /** Knife reach, kept in step with combat's KNIFE.reach. */
 const STAB_REACH = 1.25;
+
+/** Which way the car they sit in points: their own, or the patrol car once they are in the back of it. */
+const carYaw = (world: World): number =>
+  world.driver.loaded ? (world.cars.find((c) => c.id === 'unit')?.yaw ?? 0) : stopCarYaw(world);
 
 /** The driver's car spots; a call that starts in a car must have them (checked when it starts). */
 function spot(world: World, name: 'driverSeat' | 'driverStand' | 'driverDoor' | 'unitSeat'): Vec3 {
@@ -300,12 +308,12 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         d.pos = { x: lerp(seat.x, at.x, k), y: lerp(seat.y, 0, k), z: lerp(seat.z, at.z, k) };
         yawT = ahead + Math.PI / 2;
         yawRate = 9;
-        poseRate = 9;
-        target = d.t < 0.35 ? POSES.sit : k < 0.6 ? POSES.reach : POSES.prone;
+        poseRate = 16;
+        target = pulledOut(d.t / PULL_S);
         if (d.t >= PULL_S) {
           delete d.pulled;
           setState(world, 'standing');
-          runAct(world, { who: 'driver', do: 'sitFloor', to: 'officer' });
+          runAct(world, { who: 'driver', do: 'pullFree' });
           world.mission.flags.push('pulledOut');
           world.events.push({ t: world.t, type: 'flag', name: 'pulledOut' });
         }
@@ -640,7 +648,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         d.pos = { ...back };
         yawT = (car?.yaw ?? 0) + clamp(wrapAngle(faceYaw - (car?.yaw ?? 0)), -0.9, 0.9);
         target = cuffedArms(POSES.sit);
-      } else if (d.stage?.busy) {
+      } else if (d.stage?.busy && !d.stage.move) {
         // Helped up, walked along, sat down: what the call has them doing, hands behind the back.
         staged = stageTick(world, d, 0.9, 0.3);
         if (staged) {
@@ -651,6 +659,13 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       break;
   }
   if (d.state === 'in_car' && !d.slump) target = seatedArms(world, d, target);
+  // The script has him in the middle of a move (acting.ts), in the seat, on the ground or in cuffs.
+  const acted = ACTS_IN.includes(d.state) && !d.slump && !d.ragdoll ? actedPose(world, d, carYaw(world)) : null;
+  if (acted) {
+    target = acted.pose;
+    yawT = acted.yaw;
+    poseRate = acted.rate;
+  }
   if (world.scene?.pose) target = scenePose(world, target) as number[];
   // A hand sliding to the waistband (the draw wind-up) shows whatever he was doing.
   if (windingUp(d, 'draw')) target = POSES.reach;
@@ -682,7 +697,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   for (let i = 0; i < target.length; i++) d.blend[i] = damp(d.blend[i] ?? 0, target[i] ?? 0, poseRate, DT);
   const out = d.blend.slice();
   // A drunk sways whatever he is doing; the other moods' fidgets would undo a staged pose.
-  if (!staged || d.temper.kind === 'drunk') temperPose(world, d, out);
+  if ((!staged && !acted) || d.temper.kind === 'drunk') temperPose(world, d, out);
   const charging = d.state === 'armed' && d.knifeOut && dist > STAB_REACH * 0.85 && !windingUp(d);
   if (d.state === 'flee' || charging) {
     const s = Math.sin(d.runPhase);

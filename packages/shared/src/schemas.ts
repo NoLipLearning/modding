@@ -3,7 +3,7 @@ import { ActSchema, StageSchema } from './stage';
 import { z } from 'zod';
 import { StorySchema } from './dialogue';
 import { SIM_EVENT_TYPES, type SimEventType } from './events';
-import { BUILDS, HATS, OUTFITS, SEXES } from './outfits';
+import { BUILDS, HAIRDOS, HATS, OUTFITS, SEXES } from './outfits';
 
 const Vec3S = z.object({ x: z.number(), y: z.number(), z: z.number() });
 const Aabb2S = z.object({ minX: z.number(), maxX: z.number(), minZ: z.number(), maxZ: z.number() });
@@ -577,6 +577,9 @@ const WearS = {
   build: z.enum(BUILDS).optional(),
   hat: z.enum(HATS).optional(),
   glasses: z.boolean().optional(),
+  hairdo: z.enum(HAIRDOS).optional(),
+  /** Lines round the eyes and mouth. */
+  old: z.boolean().optional(),
   /** Man or woman; missing on a bystander: rolled from the seed. */
   sex: z.enum(SEXES).optional(),
 };

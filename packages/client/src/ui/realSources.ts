@@ -8,8 +8,13 @@ import { el } from './dom';
  */
 export const REAL_SOURCES: Readonly<Record<string, readonly { title: string; url: string }[]>> = {
   'real-eighty-dollar-ticket': [
-    { title: 'the whole stop (12 min)', url: 'https://www.youtube.com/watch?v=KOtlgNG2U_o' },
+    {
+      title: 'the whole stop, no narrator (11 min, the main source)',
+      url: 'https://www.youtube.com/watch?v=7CvErhrFwuo',
+    },
+    { title: 'the first copy (12 min)', url: 'https://www.youtube.com/watch?v=KOtlgNG2U_o' },
     { title: 'the popular short cut (2 min)', url: 'https://www.youtube.com/watch?v=eMaJOtOu5M8' },
+    { title: 'the extra ending', url: 'https://www.youtube.com/watch?v=LY_UaY1QlAM' },
   ],
 };
 
