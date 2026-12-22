@@ -2066,9 +2066,17 @@ input[type='text'] {
   animation: newsSlam 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) both;
 }
 @keyframes newsSlam {
-  0% { transform: translateY(-120px) rotate(-6deg) scale(1.25); opacity: 0; }
-  70% { opacity: 1; transform: translateY(6px) rotate(-0.5deg) scale(0.98); }
-  100% { transform: rotate(-0.25deg); }
+  0% {
+    transform: translateY(-120px) rotate(-6deg) scale(1.25);
+    opacity: 0;
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(6px) rotate(-0.5deg) scale(0.98);
+  }
+  100% {
+    transform: rotate(-0.25deg);
+  }
 }
 .newsStamp {
   position: absolute;
@@ -2076,7 +2084,9 @@ input[type='text'] {
   bottom: 8px;
   border: 3px solid #b3261e;
   color: #b3261e;
-  font: 900 20px Impact, sans-serif;
+  font:
+    900 20px Impact,
+    sans-serif;
   letter-spacing: 2px;
   padding: 0 8px;
   opacity: 0;
@@ -2085,7 +2095,10 @@ input[type='text'] {
   pointer-events: none;
 }
 @keyframes newsStamp {
-  to { opacity: 0.85; transform: rotate(-12deg) scale(1); }
+  to {
+    opacity: 0.85;
+    transform: rotate(-12deg) scale(1);
+  }
 }
 .newsMast {
   display: flex;
@@ -2748,6 +2761,9 @@ section[data-screen='settings'][data-tab='quick'] .cols > div > :not([data-quick
 .screen.card:not(.devCard) .screenHead .screenTitle {
   color: #1d1810;
 }
+.screen.card:not(.devCard) .screenHead .sub {
+  color: #4a3f2a;
+}
 
 /* The named ending a shift call found (call endings). */
 .shiftEnding {
@@ -2953,8 +2969,14 @@ details.byBook .grade {
   animation: menuEnter 0.28s ease-out both;
 }
 @keyframes menuEnter {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 #menu .navBtn {
   transition: transform 0.12s ease;
@@ -2963,8 +2985,12 @@ details.byBook .grade {
   transform: translateX(6px);
 }
 @media (prefers-reduced-motion: reduce) {
-  #menu section.enter { animation: none; }
-  #menu .navBtn:hover { transform: none; }
+  #menu section.enter {
+    animation: none;
+  }
+  #menu .navBtn:hover {
+    transform: none;
+  }
 }
 
 /* Polish: the best moment loops under the news card. */
@@ -3083,6 +3109,7 @@ details.byBook .grade {
   margin: 0;
 }
 .realTitle {
+  color: #f2f4f6;
   font-family: var(--display);
   font-size: 24px;
   line-height: 1.05;
