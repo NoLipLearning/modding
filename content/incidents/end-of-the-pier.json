@@ -2,6 +2,7 @@
   "id": "end-of-the-pier",
   "longGun": "unwarranted",
   "base": "person-in-crisis",
+  "walkOns": true,
   "mission": 25,
   "title": "End of the pier, the harbor",
   "when": ["dusk", "day"],
@@ -304,10 +305,7 @@
       "name": "Back on Dry Land",
       "text": "E.M.S. took him off the pier. He left his rod. The fish are calling it a ceasefire.",
       "when": {
-        "outcome": [
-          "Medical aid",
-          "Taken to hospital"
-        ],
+        "outcome": ["Medical aid", "Taken to hospital"],
         "shotsMax": 0,
         "dead": false
       }

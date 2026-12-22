@@ -1,5 +1,6 @@
 {
   "id": "person-in-crisis",
+  "walkOns": false,
   "longGun": "unwarranted",
   "title": "Person in crisis, Millbrook Park",
   "when": ["day"],
@@ -34,7 +35,7 @@
     "rows": [
       {
         "k": "Time",
-        "v": "06:48 \u00b7 Dawn"
+        "v": "06:48 · Dawn"
       },
       {
         "k": "Location",
@@ -53,15 +54,14 @@
         "v": "You, Unit 12. A crisis counselor is 15 minutes out."
       }
     ],
-    "caption": "Person in crisis \u00b7 Millbrook Park \u00b7 November 27, 2026, 06:48"
+    "caption": "Person in crisis · Millbrook Park · November 27, 2026, 06:48"
   },
   "roles": {
     "driver": {
-      "look": { "outfit": "hoodie" },
-      "exitAfter": [
-        0,
-        0
-      ],
+      "look": {
+        "outfit": "hoodie"
+      },
+      "exitAfter": [0, 0],
       "seat": "suspectStart",
       "onFoot": true,
       "onSight": true,
@@ -84,31 +84,20 @@
     {
       "id": "fakeSurrender",
       "odds": 0.25,
-      "intents": [
-        "fight"
-      ]
+      "intents": ["fight"]
     },
     {
       "id": "boltPatdown",
       "odds": 0.25,
-      "intents": [
-        "comply",
-        "flee"
-      ]
+      "intents": ["comply", "flee"]
     }
   ],
   "beats": [
     {
       "id": "reach",
-      "after": [
-        12,
-        20
-      ],
+      "after": [12, 20],
       "requires": {
-        "states": [
-          "standing",
-          "hands_up"
-        ],
+        "states": ["standing", "hands_up"],
         "maxCompliance": 55
       }
     }
@@ -136,88 +125,44 @@
   "lines": {
     "agit": [
       "Just leave me alone. Please.",
-      "Everyone would be better off.",
       "I can't do this anymore.",
       "Don't come any closer!",
       "Did my sister send you?",
       "You don't understand.",
       "Why does anyone care now?",
       "Please, just go away.",
-      "I'm so tired.",
-      "My phone had a bad notification and then everything piled on.",
-      "The county sent me a feelings form. Form 12. Page eleven is blank.",
-      "I just wanted to sit on a bench. Even the bench had a policy.",
-      "Everyone keeps handing me pamphlets.",
-      "I tried the hotline. I was caller number forty-one.",
-      "I'm not dramatic. I'm just very thorough.",
-      "The duck pond is the only place that doesn't ask how I'm doing.",
-      "The pigeons are the only ones who listen.",
-      "I know. It's not a good look. I wore a hoodie to look okay."
+      "I'm so tired."
     ],
-    "gunOut": [
-      "Go ahead. Do it.",
-      "Put that away! Please!",
-      "You're scaring me.",
-      "Please don't point that at me."
-    ],
+    "gunOut": ["Put that away! Please!", "You're scaring me.", "Please don't point that at me."],
     "reach": [
       "I've got something in my pocket. Don't...",
       "It's just my phone. Just my phone.",
       "Wait. I want to show you something."
     ],
-    "recording": [
-      "I just want to call my mom.",
-      "Don't film me. Please.",
-      "Is someone watching this?",
-      "Great. Now I'm the content.",
-      "Please don't put this online. My mom follows me."
-    ],
+    "recording": ["I just want to call my mom.", "Don't film me. Please.", "Is someone watching this?"],
     "yelled": [
       "Stop yelling at me!",
       "Please don't shout.",
       "I can't think when you yell.",
-      "You don't have to shout. I'm already loud inside.",
       "Please, softer. My head's already too loud."
     ],
-    "calmOk": [
-      "Okay... okay. I'm breathing.",
-      "Okay. I'll talk to you.",
-      "Alright. I'm still here."
-    ],
-    "calmMeh": [
-      "You don't care. Nobody does.",
-      "It doesn't matter.",
-      "You're just doing your job."
-    ],
+    "calmOk": ["Okay... okay. I'm breathing.", "Okay. I'll talk to you.", "Alright. I'm still here."],
+    "calmMeh": ["It doesn't matter.", "You're just doing your job.", "You don't know me."],
     "explainOk": [
       "She's worried? ...She really said that?",
       "Okay. Maybe I can talk to someone.",
       "She wants me to come home?"
     ],
-    "explainNo": [
-      "They don't want me home.",
-      "Nobody's waiting for me.",
-      "That won't change anything.",
-      "I don't want a case number. I want a quiet bench.",
-      "Is this going on my record? It's my first record."
-    ],
+    "explainNo": ["That won't change anything.", "You're just saying that.", "They sent you to say that."],
     "stall": [
       "I can't move. I can't...",
       "Just let me sit here.",
       "Give me a second. Please.",
-      "I just need to finish this thought. It's a long one.",
       "Could you just sit with me? Not close. Just... there."
     ]
   },
-  "talk": [
-    "calm",
-    "explain",
-    "weapons"
-  ],
-  "radio": [
-    "backup",
-    "ems"
-  ],
+  "talk": ["calm", "explain", "weapons"],
+  "radio": ["backup", "ems"],
   "civilians": [
     {
       "id": "jogger",
@@ -234,9 +179,7 @@
       "say": [
         "He's been sitting there for twenty minutes.",
         "I think he's got a blade.",
-        "Is he going to be okay?",
-        "I only came for my miles. Now I'm in the report.",
-        "I'm on mile four. I'd like to also not be a witness."
+        "Is he going to be okay?"
       ],
       "look": {
         "skin": 13738110,
@@ -366,12 +309,7 @@
       "explained": "Explained why you were there",
       "resolved": "Resolved without force"
     },
-    "goodEndings": [
-      "cuffed",
-      "aided",
-      "ems",
-      "talked"
-    ],
+    "goodEndings": ["cuffed", "aided", "ems", "talked"],
     "extras": [
       {
         "event": "cmd",
@@ -389,9 +327,7 @@
     ]
   },
   "story": {
-    "known": [
-      "dispatch"
-    ],
+    "known": ["dispatch"],
     "cast": [
       {
         "weight": {
@@ -400,12 +336,8 @@
           "flee": 1
         },
         "vars": {
-          "hurt": [
-            "I cut my arm. A little"
-          ],
-          "hurtNear": [
-            "Fresh cuts on his left forearm"
-          ]
+          "hurt": ["I cut my arm. A little"],
+          "hurtNear": ["Fresh cuts on his left forearm"]
         },
         "lies": {
           "hurt": {
@@ -422,12 +354,8 @@
           "flee": 1
         },
         "vars": {
-          "hurt": [
-            "I'm not hurt"
-          ],
-          "hurtNear": [
-            ""
-          ]
+          "hurt": ["I'm not hurt"],
+          "hurtNear": [""]
         }
       }
     ],
@@ -436,9 +364,7 @@
         "id": "blade",
         "label": "In his hand",
         "truth": "a box cutter",
-        "lie": [
-          "nothing. It's nothing"
-        ],
+        "lie": ["nothing. It's nothing"],
         "lieOdds": {
           "fight": 0.7,
           "comply": 0.4,
@@ -449,34 +375,24 @@
           "near": "A box cutter in his right hand"
         },
         "callout": "Danny, I can see it. I'm not mad. Can you set it down for me?",
-        "confess": [
-          "...It's {truth}. I'm sorry.",
-          "It's {truth}. I don't know why I have it."
-        ]
+        "confess": ["...It's {truth}. I'm sorry.", "It's {truth}. I don't know why I have it."]
       },
       {
         "id": "hurt",
         "label": "Is he hurt",
         "truth": "{hurt}",
-        "lie": [
-          "I'm not hurt"
-        ],
+        "lie": ["I'm not hurt"],
         "evidence": {
           "near": "{hurtNear}"
         },
         "callout": "I can see your arm, Danny. Let's get that looked at. Okay?",
-        "confess": [
-          "...Yeah. {truth}.",
-          "{truth}. It doesn't hurt. That's the weird part."
-        ]
+        "confess": ["...Yeah. {truth}."]
       },
       {
         "id": "meds",
         "label": "His medication",
         "truth": "not for a couple of weeks",
-        "lie": [
-          "yeah. Every day"
-        ],
+        "lie": ["yeah. Every day"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.5,
@@ -486,10 +402,7 @@
           "dispatch": "his family says he stopped taking it"
         },
         "callout": "Your sister says you stopped. That's okay. When did you stop?",
-        "confess": [
-          "{truth}. They make me feel like nothing.",
-          "...{truth}. I'm sorry."
-        ]
+        "confess": ["{truth}. They make me feel like nothing.", "...{truth}. I'm sorry."]
       }
     ],
     "common": [],
@@ -503,56 +416,32 @@
           "Who told you that? ...Yeah. Danny.",
           "...Yeah. Danny. Nobody uses it anymore."
         ],
-        "opens": [
-          "blade",
-          "hurt"
-        ]
+        "opens": ["blade", "hurt"]
       },
       {
         "id": "blade",
         "label": "What's in your hand?",
         "text": "What have you got in your hand there, Danny?",
         "fact": "blade",
-        "truth": [
-          "{claim}.",
-          "It's {claim}.",
-          "{claim}. It's the only thing I had in my pocket."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. Don't worry about it.",
-          "{claim}. It's a pen. A pointy pen."
-        ]
+        "truth": ["{claim}.", "It's {claim}.", "{claim}. It's the only thing I had in my pocket."],
+        "lie": ["{claim}.", "{claim}. Don't worry about it."]
       },
       {
         "id": "hurt",
         "label": "Are you hurt?",
         "text": "Are you hurt anywhere?",
         "fact": "hurt",
-        "truth": [
-          "{claim}."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. I'm fine. Everybody keeps asking."
-        ],
-        "opens": [
-          "meds"
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}.", "{claim}. I'm fine. Everybody keeps asking."],
+        "opens": ["meds"]
       },
       {
         "id": "meds",
         "label": "Taking your meds?",
         "text": "Have you been taking your medication?",
         "fact": "meds",
-        "truth": [
-          "{claim}.",
-          "Honestly? {claim}."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. Every single day."
-        ]
+        "truth": ["{claim}.", "Honestly? {claim}."],
+        "lie": ["{claim}.", "{claim}. Every single day."]
       },
       {
         "id": "sister",
@@ -580,10 +469,7 @@
       "name": "Someone Listened",
       "text": "E.M.S. took Daniel in. He said you were the first person all week who asked how he was.",
       "when": {
-        "outcome": [
-          "Medical aid",
-          "Taken to hospital"
-        ],
+        "outcome": ["Medical aid", "Taken to hospital"],
         "shotsMax": 0,
         "dead": false
       }
@@ -603,7 +489,7 @@
     {
       "id": "cuffed",
       "name": "Safety Hold",
-      "text": "He's in cuffs and in care. Not ideal. Not the worst either.",
+      "text": "He was taken to the hospital in handcuffs. He didn't say anything on the way.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -612,7 +498,7 @@
     {
       "id": "fled",
       "name": "Lost in the Park",
-      "text": "He ran into the trees. Search and rescue has been called. Search and rescue is on paid leave.",
+      "text": "He ran into the trees. He was found that afternoon, alive.",
       "when": {
         "fled": true
       }
@@ -620,7 +506,7 @@
     {
       "id": "tragedy",
       "name": "The Worst Call",
-      "text": "It ended the way nobody wanted. The department will issue a statement. It's already written.",
+      "text": "Daniel's sister had asked for someone to talk to him.",
       "when": {}
     }
   ]
