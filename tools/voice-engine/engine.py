@@ -167,6 +167,14 @@ def read_json(p: Path, default):
             return default
 
 
+def load_json(p: Path, default):
+    """read_json for a file that is about to be written again: a damaged one stops here instead of being taken for empty."""
+    d = read_json(p, None)
+    if d is None and p.exists():
+        raise RuntimeError(f'{p} is damaged, so nothing was changed. Tell Claude: there is a copy from another day.')
+    return default if d is None else d
+
+
 def write_json(p: Path, data) -> None:
     tmp = p.with_suffix('.part')
     tmp.write_text(json.dumps(data, indent=1), encoding='utf8')
@@ -742,17 +750,17 @@ def hold(args, live: Live) -> None:
 
 
 def review(out: Path, body: dict, keep: bool) -> None:
-    flagged = read_json(out / 'flagged.json', {})
+    flagged = load_json(out / 'flagged.json', {})
     name = body.get('name', '')
     if name not in flagged:
         return
     if keep:
-        kept = read_json(out / 'kept.json', {})
+        kept = load_json(out / 'kept.json', {})
         kept[name] = flagged.pop(name)
         write_json(out / 'kept.json', kept)
     else:
         flagged.pop(name)
-        attempts = read_json(out / 'attempts.json', {})
+        attempts = load_json(out / 'attempts.json', {})
         attempts[name] = attempts.get(name, 0) + 1
         write_json(out / 'attempts.json', attempts)
         for ext in ('.wav', '.m4a', '.sig'):
