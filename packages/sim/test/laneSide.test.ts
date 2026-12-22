@@ -53,3 +53,31 @@ describe('ambient traffic keeps right', () => {
     expect(wrong).toEqual([]);
   });
 });
+
+test('curbside cars face the right way and the Cedar crossing stays clear', () => {
+  const cars = hoodJson.props.filter((p) => p.kind === 'car');
+  expect(cars.length).toBeGreaterThanOrEqual(4);
+  for (const p of cars) {
+    const { x, z } = p.pos;
+    const street = hoodJson.surfaces.find((s) => {
+      const a = s.area;
+      return (
+        s.kind === 'road' &&
+        a.maxZ - a.minZ > a.maxX - a.minX &&
+        x > a.minX &&
+        x < a.maxX &&
+        z > a.minZ &&
+        z < a.maxZ
+      );
+    })!;
+    const offset = x - (street.area.minX + street.area.maxX) / 2;
+    expect(-Math.cos(p.rotY ?? 0) * offset, street.name).toBeGreaterThan(0);
+    if (street.name === 'Main St' && z > 65) {
+      expect(z - 2.4 - 68).toBeGreaterThan(4);
+      expect(hoodJson.colliders.some((c) => c.tag === 'car' && c.center.x === x && c.center.z === z)).toBe(
+        true,
+      );
+      expect(hoodJson.solids.some((a) => x > a.minX && x < a.maxX && z > a.minZ && z < a.maxZ)).toBe(true);
+    }
+  }
+});
