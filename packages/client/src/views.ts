@@ -3,6 +3,7 @@ import { eyeState } from './render/attention';
 import * as THREE from 'three';
 import { createDogView, type DogView } from './render/dogView';
 import { createGroundLimbs } from './render/groundLimbs';
+import { createSceneProps } from './render/sceneProps';
 import type { TimeOfDay } from '@ci/shared';
 import { renderTime, setRenderTime } from './render/timeOfDay';
 import {
@@ -21,6 +22,7 @@ import { actOf, actPose, type OfficerAct } from './render/officerActs';
 import { createFlashLights, type FlashLights } from './render/lights';
 import { createCarViews } from './render/carViews';
 import { createSpikeStrips, type SpikeStrips } from './render/spikeStrip';
+import { createLitter } from './render/carryKit';
 import { createCrashFx, type CrashFx } from './render/crashFx';
 import { buildGurney } from './render/ambulance';
 import { createRain } from './render/rain';
@@ -29,6 +31,8 @@ import { mouths } from './audio/mouthTrack';
 import { suspectSlot, siteExtrasOf, type CivilianDef, type Level, type SimEvent } from '@ci/shared';
 
 export type WorldViews = {
+  /** Loose things a call's scenes move about. */
+  sceneProps: ReturnType<typeof createSceneProps>;
   /** The level on show; replaced by `setLevel`. */
   readonly level: LevelView;
   readonly scene: THREE.Scene;
@@ -40,7 +44,7 @@ export type WorldViews = {
   setLevel(level: Level): void;
   /** A modifier's night (Heatwave, Rain Night, Full Moon) for the levels shown from now on; null for the usual one. Rebuilds the level on show. */
   /** A shift modifier's night colours, and the time of day the town is drawn at (null: the level's own). */
-  setLook(look: NightLook | null, time?: TimeOfDay | null): void;
+  setLook(look: NightLook | null, time?: TimeOfDay | null, ownClock?: boolean): void;
   driver: HumanView;
   officer: HumanView;
   flashes: FlashLights;
@@ -169,7 +173,7 @@ function placeSuspect(h: HumanView, d: Frame['driver'], f: Frame, slot: string, 
       x: d.pos.x,
       z: d.pos.z,
       yaw: d.yaw,
-      lookAt: target,
+      lookAt: d.gaze === undefined ? target : d.gaze,
       ...(attentive && d.listening
         ? { listener: { since: d.listening.since, ...(d.personality ? { personality: d.personality } : {}) } }
         : {}),
@@ -182,6 +186,8 @@ function placeSuspect(h: HumanView, d: Frame['driver'], f: Frame, slot: string, 
   h.gun.visible = d.gunOut;
   h.knife.visible = !!d.knifeOut;
   h.phone.visible = d.phoneOut;
+  h.carry.hold(d.gunOut || d.knifeOut || d.phoneOut ? undefined : d.hold);
+  h.carry.wear(d.wear);
   h.setFace(
     d.face,
     mouths.read(slot),
@@ -215,9 +221,11 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     officer.setCharacter(createCharacterRig(officer, assets, { skin: 'light' }, maxAniso));
   });
   const groundLimbs = createGroundLimbs(scene);
+  const sceneProps = createSceneProps(scene);
   const cars = createCarViews(scene);
   const strips = createSpikeStrips(scene);
   const crashes = createCrashFx(scene);
+  const litter = createLitter(scene);
   /** Pedestrians on the patrol map, one body per walker (boxes; cheap enough for a dozen). */
   const walkers: HumanView[] = [];
   // Plan 16 N5 polish: each passer-by's pose eases to the next one (kneel, hands up, phone) rather than snapping.
@@ -302,7 +310,9 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     scene,
     strips,
     crashes,
+    sceneProps,
     setLevel(next) {
+      sceneProps.apply(null, [], 0);
       if (next === levelData) return;
       const shadow = level.shadowMapSize;
       // A call site that only parks cars and hangs lamps on the map already on show: keep the
@@ -327,10 +337,11 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       level = base = buildLevelView(next, maxAniso, scene, look);
       level.setShadowMapSize(shadow);
     },
-    setLook(next, nextTime = null) {
-      if (next === look && nextTime === renderTime()) return;
+    setLook(next, nextTime = null, ownClock = false) {
+      const same = next === look && nextTime === renderTime();
+      setRenderTime(nextTime, ownClock);
+      if (same) return;
       look = next;
-      setRenderTime(nextTime);
       rain.visible = !!look?.rain;
       const shadow = level.shadowMapSize;
       extra?.dispose();
@@ -528,7 +539,13 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         if (!c || c.gone) return;
         h.root.position.set(c.pos.x, c.pos.y, c.pos.z);
         h.root.rotation.set(0, c.yaw, 0);
-        h.applyLivePose(c.pose, { t: f.t, x: c.pos.x, z: c.pos.z, yaw: c.yaw, lookAt: f.officer.pos });
+        h.applyLivePose(c.pose, {
+          t: f.t,
+          x: c.pos.x,
+          z: c.pos.z,
+          yaw: c.yaw,
+          lookAt: c.gaze === undefined ? f.officer.pos : c.gaze,
+        });
         h.update(f.t);
         h.setFace(
           undefined,
@@ -536,6 +553,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           eyeState(f.t, speechSeed + i + 51, c.pos, c.yaw, f.officer.pos),
         );
         h.phone.visible = c.phone;
+        h.carry.hold(c.phone ? undefined : c.hold);
+        h.carry.wear(c.wear);
       });
       if (level.sedanDoor) level.sedanDoor.rotation.y = f.driver.doorAngle;
       (f.doors ?? []).forEach((a, i) => {
@@ -544,6 +563,8 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       });
       cars.apply(f.cars, f.t, camera.position);
       strips.apply(f.strips);
+      level.applyPieces(f.pieces, f.t);
+      litter.apply(f.litter);
       crashes.apply(f.crashes);
       const crew = f.ems?.medics ?? [];
       while (medics.length < crew.length) {
@@ -696,6 +717,10 @@ function withExtras(base: LevelView, extra: LevelView | null): LevelView {
     groundGun: base.groundGun,
     groundKnife: base.groundKnife,
     doors: base.doors,
+    applyPieces(state, t) {
+      base.applyPieces(state, t);
+      extra.applyPieces(state, t);
+    },
     strobe(t) {
       base.strobe(t);
       extra.strobe(t);

@@ -10,6 +10,7 @@ import {
   drawSecurityOverlay,
   lowRes,
   drawCaptions,
+  drawCameraOff,
   drawStatic,
   txt,
   wrapLines,
@@ -20,6 +21,8 @@ import type { CamOffLook } from '../render/camOff';
 export type OverlayState = {
   /** The bodycam being switched off by hand at the end of the call. */
   camOff?: CamOffLook;
+  /** The bodycam is switched off mid-call (a scene script). */
+  dark?: boolean;
   phase: 'intro' | 'dispatch' | 'play' | 'outro';
   /** Seconds into the current phase (drives the dispatch transcript). */
   phaseT: number;
@@ -397,11 +400,12 @@ export function drawVideoOverlay(ctx: CanvasRenderingContext2D, s: OverlayState)
     } else if (!s.orbit) {
       if (s.faceBlur) blurred = pixelateHead(ctx, s);
       if (s.camOff?.glitch) drawStatic(ctx);
+      else if (s.dark) drawCameraOff(ctx);
       else if (!s.camOff?.black) drawBodycamOverlay(ctx, s.t, s.plan.clock, s.unit, s.camOff?.rec ?? true);
     }
     drawCaptions(ctx, s.captions, s.t, H - 90);
     const f = s.frozen;
-    if (!f && !s.orbit && !s.camOff?.black) drawHighlights(ctx, s);
+    if (!f && !s.orbit && !s.camOff?.black && !s.dark) drawHighlights(ctx, s);
     if (f && !s.orbit) {
       txt(ctx, '■ FREEZE FRAME', 28, 70, 15, '#ffd34d');
       const target = f.target === 'hand' ? s.handWorld : f.target === 'chest' ? s.chestWorld : null;

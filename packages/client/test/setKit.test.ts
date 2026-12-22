@@ -1,0 +1,73 @@
+import * as THREE from 'three';
+import { describe, expect, test } from 'vitest';
+import type { Act } from '@ci/shared';
+import { buildHold, createCarry, createLitter, HOLD_KINDS, WEAR_KINDS } from '../src/render/carryKit';
+import { buildSet, SET_KINDS } from '../src/render/setKit';
+import { CATALOG } from '../src/content';
+
+const cost = (g: THREE.Object3D) => {
+  let draws = 0;
+  let tris = 0;
+  g.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    draws++;
+    tris += (m.geometry.index ?? m.geometry.attributes.position!).count / 3;
+  });
+  return { draws, tris };
+};
+/** Everything any call names in its stage or in an act, wherever the act sits. */
+const acts = (x: unknown): Act[] =>
+  !x || typeof x !== 'object'
+    ? []
+    : [...('act' in x ? [x.act as Act] : []), ...Object.values(x).flatMap((v) => acts(v))];
+
+describe('what calls dress their scenes with', () => {
+  test('every name a call uses has a model', () => {
+    for (const inc of CATALOG.incidents) {
+      for (const p of inc.stage?.pieces ?? []) expect(SET_KINDS, inc.id).toContain(p.kind);
+      const people = Object.values(inc.stage?.people ?? {});
+      const did = acts(inc).filter((a) => 'who' in a);
+      for (const h of [...people.map((p) => p.hold), ...did.map((a) => a.hold)])
+        if (h) expect(HOLD_KINDS, inc.id).toContain(h);
+      for (const w of [...people.flatMap((p) => p.wear ?? []), ...did.map((a) => a.wear)])
+        if (w) expect(WEAR_KINDS, inc.id).toContain(w);
+    }
+  });
+
+  test.each(SET_KINDS)('piece %s stands on the ground and is cheap', (kind) => {
+    const { group } = buildSet(kind)!;
+    const box = new THREE.Box3().setFromObject(group);
+    expect(box.min.y).toBeGreaterThan(-0.03);
+    expect(box.min.y).toBeLessThan(0.05);
+    const c = cost(group);
+    expect(c.draws).toBeLessThanOrEqual(6);
+    expect(c.tris).toBeLessThan(4000);
+  });
+
+  test.each(HOLD_KINDS)('held %s is small enough for a hand', (kind) => {
+    const size = new THREE.Box3().setFromObject(buildHold(kind)!).getSize(new THREE.Vector3());
+    expect(Math.max(size.x, size.y, size.z)).toBeLessThan(0.8);
+    expect(cost(buildHold(kind)!).draws).toBeLessThanOrEqual(8);
+  });
+
+  test('changing what is held and worn thirty times leaves nothing behind', () => {
+    const joints = [0, 1, 2, 3].map(() => new THREE.Group());
+    const [hand, spine, neck, hips] = joints as [THREE.Group, THREE.Group, THREE.Group, THREE.Group];
+    const carry = createCarry(hand, { spine, neck, hips });
+    const root = new THREE.Group();
+    const litter = createLitter(root);
+    const count = () => joints.reduce((n, j) => n + j.children.length, root.children.length);
+    for (let i = 0; i < 30; i++) {
+      carry.hold(HOLD_KINDS[i % HOLD_KINDS.length]);
+      carry.wear([WEAR_KINDS[i % WEAR_KINDS.length]!]);
+      carry.update(i);
+      litter.apply([{ item: 'glass', pos: { x: i, y: 0, z: 0 }, ry: 0 }]);
+      expect(count()).toBe(3);
+    }
+    carry.hold(undefined);
+    carry.wear(undefined);
+    litter.apply(undefined);
+    expect(count()).toBe(0);
+  });
+});

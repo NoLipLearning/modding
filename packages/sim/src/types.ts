@@ -1,3 +1,4 @@
+import type { SceneState } from './scene';
 import type { OfficerJump } from './jump';
 import type { K9Mode, K9Unit } from './k9';
 import type { Wildcard } from './driver/wildcards';
@@ -13,6 +14,7 @@ import type { Fight } from './driver/fight';
 import type { TemperState } from './driver/temper';
 import type { Face } from './faces';
 import type { Brain } from './brain/traits';
+import type { Litter, PieceState, StageBody, StageFrame } from './stage';
 import type { CrowdState, Reaction } from './crowd';
 import type { LifeState } from './brain/life';
 import type { TellKind } from './dialogue/talk';
@@ -302,6 +304,8 @@ export type DriverState =
   | 'cuffed';
 
 export type Driver = {
+  /** What the call's stage has them doing, holding and wearing (see `stage.ts`). */
+  stage?: StageBody;
   reaction?: import('./dialogue/expressions').ExpressionCue;
   /** Plan 13: his fists, once he squares up to the officer. */
   /** Plan 13 step 7: how he fights from cover on a shootout call. */
@@ -475,6 +479,8 @@ export type Civilian = {
   brain?: Brain;
   /** Plan 16 N5: reacting to a gunshot or a taser (see `crowd.ts`). */
   react?: Reaction;
+  /** What the call's stage has them doing, holding and wearing (see `stage.ts`). */
+  stage?: StageBody;
 };
 
 export type GroundGun = { visible: boolean; pos: Vec3; ry: number; item?: 'gun' | 'knife' };
@@ -570,14 +576,17 @@ export type Frame = {
     personality?: string;
     expression?: import('./dialogue/expressions').ExpressionCue;
     listening?: { since: number; officer: number };
-  };
+  } & StageFrame;
   groundGun: GroundGun;
   /** Door angles, same order as `level.doors`. */
   doors: number[];
   /** The other officers on a co-op call, same order as `world.officers` minus the first. */
   others?: Frame['officer'][];
   /** Civilians, same order as `incident.civilians` (missing in older recordings). */
-  civilians?: { pos: Vec3; yaw: number; pose: number[]; phone: boolean; gone: boolean }[];
+  civilians?: ({ pos: Vec3; yaw: number; pose: number[]; phone: boolean; gone: boolean } & StageFrame)[];
+  /** Pieces of the call's scene that have changed, and things people put down or dropped (see `stage.ts`). */
+  pieces?: World['pieces'];
+  litter?: World['litter'];
   /** Extra suspects, same order as `world.extras` (missing when the call has none). */
   extras?: Frame['driver'][];
   /** The ambulance crew on scene and their gurney (missing until they arrive). */
@@ -738,6 +747,10 @@ export type Walker = {
 };
 
 export type World = {
+  /** Pieces of the call's scene that acts have changed, by id. Replaced, never edited: frames share it. */
+  pieces?: Readonly<Record<string, PieceState>>;
+  /** Things people put down or dropped. Replaced, never edited. */
+  litter?: readonly Litter[];
   /** The shift is answering (or being offered) a call: ambient cars ignore lights and don't pull over. */
   noPullover?: boolean;
   /** Plan 16 N7: honks and road rage dice (see `traffic.ts`). */
@@ -816,6 +829,8 @@ export type World = {
   twistsFired: TwistId[];
   /** Plan 13 step 6: this call's wildcard, if one rolled (see `driver/wildcards.ts`). */
   wildcard?: Wildcard;
+  /** Where the call's scene script has got to, on a call that has one (see `scene.ts`). */
+  scene?: SceneState;
   /** Plan 13 step 8: how hot the call has run (bad shooting in front of people). */
   heat?: HeatState;
   /** Plan 13 step 9: a grab for the officer's gun in progress, and whether one already happened. */

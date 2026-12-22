@@ -17,6 +17,8 @@ export type CarParams = {
   tailOn?: boolean;
   /** Body type; by default picked from the plate and colour so the same car always looks the same. */
   type?: CarType;
+  /** The plate this car wore in traffic: it keeps that car's body and seats once it is pulled over. */
+  was?: string;
 };
 export type CarView = {
   group: THREE.Group;
@@ -257,7 +259,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
   parent.add(g);
   const sh = mats();
   const plate = p.plate ?? 'HC-0000';
-  const type: CarType = p.police ? 'sedan' : (p.type ?? carTypeFor(plate, p.color));
+  const type: CarType = p.police ? 'sedan' : (p.type ?? carTypeFor(p.was ?? plate, p.color));
   const lv = p.police ? liveryMats(activeLivery) : null;
   const paint = lv ? lv.paint : std(p.color, 0.32, 0.55);
   const head = toonUnique({
@@ -282,7 +284,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
       case 'details':
         return trimSheet();
       case 'fabric':
-        return upholstery(hash(plate));
+        return upholstery(hash(p.was ?? plate));
       case 'paint':
         return paint;
       case 'door':
@@ -317,7 +319,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
   rear.rotation.y = Math.PI;
   if (!p.police) mesh(new THREE.PlaneGeometry(0.52, 0.26), plateMat, { x: 0, y: 0.46, z: 2.406 }, g, false);
 
-  buildInterior(g, { police: p.police, key: `${p.plate ?? ''}:${p.color}` });
+  buildInterior(g, { police: p.police, key: `${p.was ?? p.plate ?? ''}:${p.color}` });
   // Planted on the road (playtest: cars looked like they floated). A dark underbody fills the see-
   // through gap under the sills, and a soft contact shadow sits under the whole car.
   const sh0 = mats();

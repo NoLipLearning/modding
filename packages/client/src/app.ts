@@ -3,7 +3,14 @@ import { showSearchToast } from './ui/searchToast';
 import { showCode4Toast } from './ui/code4Toast';
 import { createHordeHud, hordeFound } from './hordeHud';
 import { buildItemSet } from './render/itemModels';
-import { SHIFT_NAMES, SHIFT_TAGLINES, TOWN_SECRETS, type SimEvent, type TownSecret } from '@ci/shared';
+import {
+  callTime,
+  SHIFT_NAMES,
+  SHIFT_TAGLINES,
+  TOWN_SECRETS,
+  type SimEvent,
+  type TownSecret,
+} from '@ci/shared';
 import * as THREE from 'three';
 import {
   addOfficer,
@@ -36,6 +43,7 @@ import {
   FULL_COUNTS,
   EQUIPMENT,
   incidentById,
+  REAL_CALLS,
   levelById,
   PLAY_INCIDENTS,
   RAGDOLL_STYLES,
@@ -125,6 +133,7 @@ import type { HintId } from './hud/hints';
 import { bindSaveTools } from './ui/saveTools';
 import { bindCareer } from './ui/career';
 import { bindCases, boardNote, caseOpen } from './ui/cases';
+import { bindRealCalls, realNote } from './ui/realCalls';
 import type { XpShown } from './ui/xp';
 import { tomorrowLines } from './ui/tomorrow';
 import { setLivery } from './render/car';
@@ -248,6 +257,7 @@ export function createApp(screen: HTMLCanvasElement) {
   };
   let careerUi: { refresh(): void } | null = null;
   let caseBoard: { refresh(): void } | null = null;
+  let realCalls: ReturnType<typeof bindRealCalls> | null = null;
   /** The story call the co-op host picked on the case board or the call list (null: the call list's own pick). */
   let coopCaseId: string | null = null;
   const refreshDaily = bindDailyPanel(document.getElementById('dailyPanel')!, {
@@ -269,6 +279,7 @@ export function createApp(screen: HTMLCanvasElement) {
     applyCosmetics();
     careerUi?.refresh();
     caseBoard?.refresh();
+    realCalls?.refresh();
     const cn = document.getElementById('casesNote');
     if (cn) cn.textContent = boardNote(CASE_INCIDENTS, save);
     refreshDaily(save);
@@ -420,6 +431,14 @@ export function createApp(screen: HTMLCanvasElement) {
     },
   });
   caseBoard.refresh();
+  realCalls = bindRealCalls(document.getElementById('realGrid')!, {
+    calls: REAL_CALLS,
+    save: () => save,
+    play: (id) => start({ mission: id, driverMode: 'asHappened', twists: 'asHappened' }),
+  });
+  realCalls.refresh();
+  document.getElementById('realNote')!.textContent = realNote(REAL_CALLS);
+  document.getElementById('realBtn')!.hidden = !REAL_CALLS.length;
   menu.setRideAlongDone(rideAlongDone(save));
   /** Developer menu tools for the newer systems (traffic stop overrides, shift quick start, career). */
   const devTools = bindDevTools({
@@ -718,7 +737,8 @@ export function createApp(screen: HTMLCanvasElement) {
       level = levelById(incident.level);
       incident = { ...incident, civilians: hordeCivilians(incident.civilians![0]!) };
     }
-    views.setLook(null);
+    // Tests ask for night, which here means the level's own sky.
+    views.setLook(null, o.time === 'night' ? null : (o.time ?? callTime(incident, level)), !o.time);
     const world = createWorld(level, incident, {
       seed: o.seed!,
       driverMode,
@@ -1453,7 +1473,7 @@ export function createApp(screen: HTMLCanvasElement) {
     hideReview();
     if (mode === 'video') video.exit();
     declined = false;
-    views.setLook(lookFor(shift?.opts.mods), shift?.time ?? null);
+    views.setLook(lookFor(shift?.opts.mods), shift?.time ?? callTime(world.incident, world.level), !shift);
     views.setLevel(world.level);
     renderer.resetExposure();
     if (shift) play.startShift(shift, coop);

@@ -97,6 +97,8 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
           }),
         }
       : {}),
+    ...(a.pieces ? { pieces: a.pieces } : {}),
+    ...(a.litter ? { litter: a.litter } : {}),
     ...(a.ems ? { ems: lerpEms(a.ems, b.ems, k) } : {}),
     ...(a.k9 ? { k9: a.k9 } : {}),
   };

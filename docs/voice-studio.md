@@ -75,6 +75,13 @@ fits after all, gets 3 new ones to pick from (_Fix wrong voices_, or _Sample eve
 
 The live log is the bar along the bottom; click it to open.
 
+**Using less of the computer:** the _Computer use_ menu on the same bar (also on the Speed tab) caps how much of the
+graphics card making voices may take: Full power, Balanced (60%), Light (35%) or Very light (15%). It works right away,
+also in the middle of a clip, and is remembered. The clips come out the same, only later (about 1.7, 2.9 and 6.7 times
+as long). Below full power, other programs also go first on the processor. It does not free the card's memory: before a
+big game, press Stop and close the app. How it works: `Voice.brake` in `tools/voice-engine/engine.py` rests in proportion
+after each small step of the model.
+
 ## How the game uses cast voices
 
 A person with a take of a line plays it; a line they have no take of yet plays in the shared role voice

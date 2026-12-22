@@ -618,6 +618,14 @@ export const sfx = {
     tone(sfxBus, 880, 0.11, 0.22, 'square', undefined, 0.02);
     tone(sfxBus, 660, 0.16, 0.22, 'square', undefined, 0.15);
   },
+  /** A phone ringing in somebody's pocket: two short trills, muffled by the cloth. */
+  phone(at?: Vec3) {
+    log('phone');
+    const d = out(at);
+    for (const start of [0, 0.42])
+      for (let i = 0; i < 6; i++)
+        tone(d, i % 2 ? 1180 : 940, 0.05, 0.16, 'triangle', undefined, start + i * 0.055);
+  },
   taser(at?: Vec3) {
     log('taser');
     const d = out(at);

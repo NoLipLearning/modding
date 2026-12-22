@@ -7,9 +7,12 @@ import { clockAt } from '@ci/shared';
  * built; the builders read it once, the flicker updates every frame.
  */
 let current: TimeOfDay | null = null;
+/** A call played on its own already says its real time; a shift's calls all share the shift's hour. */
+let callsOwnClock = false;
 
-export function setRenderTime(t: TimeOfDay | null): void {
+export function setRenderTime(t: TimeOfDay | null, ownClock = false): void {
   current = t;
+  callsOwnClock = ownClock;
 }
 
 export function renderTime(): TimeOfDay | null {
@@ -21,7 +24,7 @@ export function litLevel(): number {
   return current === 'day' ? 0 : current === 'dusk' ? 0.6 : 1;
 }
 
-/** The bodycam clock for the time on show (a night shift keeps the call's own clock). */
+/** The bodycam clock for the time on show (a night shift, or a call on its own, keeps the call's clock). */
 export function shownClock(clock: string | undefined): string | undefined {
-  return current && current !== 'night' ? clockAt(current, clock) : clock;
+  return current && current !== 'night' && !callsOwnClock ? clockAt(current, clock) : clock;
 }

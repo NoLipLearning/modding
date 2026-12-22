@@ -2,6 +2,7 @@ import { bandaging, updateWounds } from './officerWounds';
 import { planK9, updateK9 } from './k9';
 import { updateSecrets } from './secrets';
 import {
+  dressSite,
   levelGeometry,
   siteLevel,
   type Equipment,
@@ -19,6 +20,7 @@ import { rollStory } from './dialogue/story';
 import { talkInput, updateDialogue } from './dialogue/talk';
 import { POSES } from './skeleton';
 import { updateDriver } from './driver/ai';
+import { startStage } from './stage';
 import { applyPersonalityMood } from './driver/personality';
 import { newTemper, rollTemper } from './driver/temper';
 import { driverBrain, feedBrains } from './brain/attach';
@@ -63,6 +65,7 @@ import { updateSilence } from './dialogue/silence';
 import { updateUnasked } from './dialogue/unasked';
 import { updateBleed } from './bleed';
 import { noteTone, twoAtOnce } from './dialogue/delivery';
+import { newScene, sceneHeld, sceneKeys, scenePlaying, updateScene } from './scene';
 import { newFloor, say, talkKeys, updateFloor } from './dialogue/floor';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
 
@@ -226,7 +229,10 @@ function pickSite(level: Level, incident: Incident, seed: number, id?: string): 
 
 export function createWorld(level: Level, incident: Incident, opts: WorldOpts): World {
   const equipment = opts.equipment ?? DEFAULT_EQUIPMENT;
-  const site = opts.patrol ? null : (opts.siteDef ?? pickSite(level, incident, opts.seed, opts.site));
+  // The call's own pieces stand at the place it happens (see shared stage.ts).
+  const site = opts.patrol
+    ? null
+    : dressSite(level, opts.siteDef ?? pickSite(level, incident, opts.seed, opts.site), incident);
   // The site's own cars, lamps and rooms join the shared map for this call.
   const onSite = siteLevel(level, site);
   // A story mission can bring its own sky (a daytime call on the night map).
@@ -316,6 +322,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     },
   };
   world.officers.push(world.officer);
+  if (incident.scenes?.length && !opts.patrol && !opts.horde) world.scene = newScene();
   const d = world.driver;
   // At a patrol-map site, arrive facing the call (the suspect) instead of a fixed direction.
   if (site && !opts.patrol) {
@@ -376,6 +383,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   rollTemper(world, d, 0);
   d.brain = driverBrain(world, d, 'driver');
   // The story is the main suspect's: a lookout or second suspect has none of their own yet.
+  startStage(world);
   if (opts.horde) startHorde(world);
   return world;
 }
@@ -574,7 +582,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       // Plan 13: fists (fire with nothing drawn) and the shove.
       if (!bandaging(o)) updateOfficerFists(world, seated ? { ...input, fire: false, shove: false } : input);
       // A talk key pressed while he is still mid-line is kept and said when he finishes.
-      const keys = world.opts.patrol
+      const pressed = world.opts.patrol
         ? {}
         : talkKeys(
             world,
@@ -589,6 +597,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
             },
             (c) => COMMANDS[c as CommandId].group !== 'talk',
           );
+      const keys = sceneKeys(world, pressed);
       if (keys.ask && keys.spokenAsk) world.floor.spokenAsk = keys.ask;
       // A stale menu choice must not clear a partner's pending answer.
       if (keys.ask?.startsWith('check:')) {
@@ -643,7 +652,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       updateMood(world);
       updateTwists(world);
       updateDriver(world, { fire: driverFire, stab: driverStab });
-      updateWildcard(world, DT);
+      if (!world.incident.real && !sceneHeld(world)) updateWildcard(world, DT);
       dashArrive(world);
       updateDialogue(world);
       updateStop(world);
@@ -672,8 +681,9 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   planK9(world, !!world.opts.k9);
   updateK9(world);
   world.officers.forEach((o, i) => !o.ai && asOfficer(world, i, () => updateRooms(world)));
+  updateScene(world);
   updateMission(world);
-  updateNudge(world, inputs);
+  if (!scenePlaying(world)) updateNudge(world, inputs);
   updateFloor(world);
   updateReactions(world);
   updateInterruptions(world);
@@ -755,6 +765,9 @@ export function stateHash(world: World): string {
     world.floor.freeAt.talk,
     world.floor.freeAt.radio,
     world.floor.dropped + world.floor.cuts,
+    ...(world.scene
+      ? [world.scene.on, world.scene.done.length, world.scene.node, world.scene.step, world.scene.at]
+      : []),
     d.ragdoll ? d.ragdoll.pos[6]! : -1,
     d.ragdoll ? d.ragdoll.pos[7]! : -1,
     d.ragdoll ? d.ragdoll.pos[8]! : -1,
@@ -769,6 +782,7 @@ export function stateHash(world: World): string {
     ...world.officers.map((x) => (x.down ? x.down.prog + 1 : 0) + (x.away ? 10 : 0)),
     ...world.officers.map((x) => `${x.weapon}${x.longGun?.id ?? ''}${x.longGun?.mag ?? ''}`),
     ...world.cars.map((c) => c.guns?.length ?? -1),
+    ...Object.entries(world.pieces ?? {}).map(([k, p]) => `${k}:${p.set}`),
     ...world.officers.map((x) => (x.wound ? `${x.wound.bleed}:${x.wound.bandage}` : '')),
   ].map((v) => (typeof v === 'number' ? v.toFixed(4) : v));
   let h = 0x811c9dc5;

@@ -106,6 +106,14 @@ export function drawStatic(ctx: CanvasRenderingContext2D): void {
   }
 }
 
+/** The bodycam is switched off mid-call: nothing to see, only the voices. */
+export function drawCameraOff(ctx: CanvasRenderingContext2D): void {
+  ctx.fillStyle = '#050505';
+  ctx.fillRect(0, 0, W, H);
+  txt(ctx, 'NO VIDEO', W / 2, H / 2 - 8, 26, 'rgba(255,255,255,0.55)', 'center');
+  txt(ctx, 'Camera switched off by the officer', W / 2, H / 2 + 20, 15, 'rgba(255,255,255,0.35)', 'center');
+}
+
 export function wrapLines(ctx: CanvasRenderingContext2D, s: string, maxW: number, size: number): string[] {
   ctx.font = `600 ${size}px "Barlow",sans-serif`;
   const lines: string[] = [];

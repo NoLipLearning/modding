@@ -36,6 +36,8 @@ export type StoryFact = {
 export type Story = {
   vars: Record<string, string>;
   facts: StoryFact[];
+  /** Which version of the story it is this time (the id of the rolled `cast` entry). */
+  cast?: string;
   /** Dialogue's own dice (tells, answer wording), so talking never reshuffles the rest of the call. */
   rng: number;
 };
@@ -92,7 +94,7 @@ export function rollStory(world: World, d: Driver, which: number): Story | null 
       const text = raw ? cap(fillText(raw, { ...vars, truth: f.truth })) : '';
       if (text.trim()) f.ev.push({ src, text });
     }
-  return { vars, facts, rng: rng.state() };
+  return { vars, facts, ...(cast ? { cast: cast.id } : {}), rng: rng.state() };
 }
 
 function pickCast(def: StoryDef, intent: Intent, r: number, asHappened = false, pinned?: string) {
