@@ -32,6 +32,9 @@ const FILLED_AT_RUNTIME = /\{[a-zA-Z]+\}/;
  * next voice run on Eric's computer. Delete them from here once they are voiced.
  */
 const KNOWN_MISSING: string[] = [
+  // Dec 22: two more thank-yous for the nervous driver. The Voice Studio run voices them.
+  'driver/youre-welcome-is-that-a-trap-274cba',
+  'driver/nobody-with-a-gun-has-ever-ee7f46',
   // Dec 21: reworded so nobody is called the wrong he or she. The Voice Studio run voices them.
   'civilian/bro-is-it-leg-day-for-55596b',
   'civilian/chat-says-you-should-tase-somebody-b868da',

@@ -9,7 +9,7 @@ import { DT, type PlayerInput, type Vehicle, type World } from './types';
 import type { CommandId } from '@ci/shared';
 import { pointAt } from './points';
 import { emptyInput } from './world';
-import { canClear } from './interactions';
+import { canAid, canClear } from './interactions';
 import { spikePoints } from './pursuit';
 import { STRIP_LEN, TRUNK } from './spikes';
 
@@ -423,10 +423,18 @@ export function rookieBot(seed: number, persona: Persona = PERSONAS.rookie): Roo
       case 'in_car':
         if (!walkTo(w, input, d.pos, 2.2, false)) return;
         input.yaw = yawTo(o.pos, d.pos);
+        // Someone out cold at the wheel: the screen offers "Render aid".
+        if (canAid(w)) {
+          if (read(`aid:${w.incident.id}`, 'Render aid')) input.aid = true;
+          return;
+        }
         if (!done.has('license')) {
           if (say(input, 'ask:license')) done.add('license');
         } else if (!done.has('warn')) {
           if (say(input, 'warn', 8)) done.add('warn');
+        } else if (clock - onSceneAt > 60 && !canClear(w)) {
+          // A warning didn't settle it (he has a warrant, or won't play along): out of the car.
+          say(input, 'out', 8);
         } else if (clock - lastCmd > 6) input.clear = true;
         return;
       case 'standing':
