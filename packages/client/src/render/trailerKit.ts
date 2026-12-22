@@ -46,12 +46,14 @@ export function smoker(b: Batch, f: Frame, ex: Extras): void {
   b.box(steel(), 0.04, 0.04, 0.6, 0.41, 0.7, 0, f);
   for (const x of [-0.28, 0.28]) for (const z of [-0.56, 0.56]) b.box(iron, 0.06, 0.46, 0.06, x, 0.23, z, f);
   b.box(wood, 0.6, 0.04, 0.3, 0, 0.83, -0.88, f);
-  b.add(iron, new THREE.CylinderGeometry(0.06, 0.06, 0.8, 10), -0.24, 1.22, 0.6, { frame: f });
-  b.add(iron, new THREE.ConeGeometry(0.11, 0.1, 10), -0.24, 1.68, 0.6, { frame: f });
-  // The lid, tipped back on its hinge: an outer and an inner shell, and its two ends.
+  b.add(iron, new THREE.CylinderGeometry(0.06, 0.06, 0.8, 10), -0.05, 1.22, 0.76, { frame: f });
+  b.add(iron, new THREE.ConeGeometry(0.11, 0.1, 10), -0.05, 1.68, 0.76, { frame: f });
+  // The lid: closed it arches over the firebox from its hinge, then it swings up and back. It is
+  // an outer and an inner shell, and its two ends.
   const lid = (g: THREE.BufferGeometry) =>
     g
       .rotateX(Math.PI / 2)
+      .rotateZ(Math.PI / 2)
       .translate(0.38, 0, 0)
       .rotateZ(1.3);
   const shell = (r: number) => new THREE.CylinderGeometry(r, r, 1.36, 16, 1, true, 0, Math.PI);
@@ -97,8 +99,8 @@ export function smoker(b: Batch, f: Frame, ex: Extras): void {
   b.box(steel(), 0.4, 0.02, 0.02, 0.02, 0.87, -0.8, f, 0.2);
   b.box(steel(), 0.4, 0.02, 0.02, 0.02, 0.87, -0.84, f, 0.05);
   b.add(toon(0xb02a18), new THREE.CylinderGeometry(0.04, 0.05, 0.17, 8), -0.12, 0.935, -0.94, { frame: f });
-  b.box(toon(0xd8b878), 0.24, 0.5, 0.36, 0.05, 0.25, -0.95, f, 0.1);
-  b.box(toon(0x2a2a2e), 0.25, 0.2, 0.3, 0.052, 0.27, -0.95, f, 0.1);
+  b.box(toon(0xd8b878), 0.24, 0.5, 0.36, 0.05, 0.25, -0.88, f, 0.1);
+  b.box(toon(0x2a2a2e), 0.25, 0.2, 0.3, 0.052, 0.27, -0.88, f, 0.1);
   smoke(f, ex);
 }
 

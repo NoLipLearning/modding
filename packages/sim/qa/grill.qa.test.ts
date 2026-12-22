@@ -30,7 +30,7 @@ describe('the shared grill', () => {
       const cx = (box!.minX + box!.maxX) / 2;
       const cz = (box!.minZ + box!.maxZ) / 2;
       const hit = town.colliders.some(
-        (c) => Math.abs(c.center.x - cx) < 0.01 && Math.abs(c.center.z - cz) < 0.01,
+        (c) => Math.abs(c.center.x - cx) < 0.01 && Math.abs(c.center.z - cz) < 0.01 && c.center.y < 1,
       );
       expect(hit, kind).toBe(true);
     }

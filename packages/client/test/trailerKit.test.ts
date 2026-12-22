@@ -53,23 +53,36 @@ test('the whole yard costs at most eight draws and 15,000 triangles', () => {
   expect(tris).toBeLessThan(15_000);
 });
 
-test('the smoker as drawn fits the box that stops people', () => {
+test('the smoker as drawn fits the boxes that stop people and bullets, and its lid is on its hinge', () => {
   const at = court.find((l) => l.kind === 'smoker')!.at!;
   const { root } = build(court.filter((l) => l.kind === 'smoker'));
-  const legs = new THREE.Box3();
-  // Below knee height: legs, firebox and charcoal, not the tipped lid.
+  const s = level.solids.find((b) => at.x > b.minX && at.x < b.maxX && at.z > b.minZ && at.z < b.maxZ)!;
+  const boxes = level.colliders.filter(
+    (c) => c.tag === 'prop' && Math.abs(c.center.x - at.x) < 0.5 && Math.abs(c.center.z - at.z) < 0.5,
+  );
+  expect(boxes.length).toBe(2);
+  const top = Math.max(...boxes.map((c) => c.center.y + c.half.y));
+  const drawn = new THREE.Box3();
+  let hinge = false;
   for (const m of root.children as THREE.Mesh[]) {
     if (!m.isMesh || !m.geometry.attributes.color) continue;
     const p = m.geometry.attributes.position!;
-    for (let i = 0; i < p.count; i++)
-      if (p.getY(i) > 0.5 && p.getY(i) < 0.8 && p.getZ(i) > at.z - 0.75)
-        legs.expandByPoint(new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i)));
+    for (let i = 0; i < p.count; i++) {
+      const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)];
+      // The chimney is thin enough to miss.
+      if (z < at.z + 0.69) drawn.expandByPoint(new THREE.Vector3(x, y, z));
+      if (Math.hypot(x - (at.x - 0.38), y - 0.85) < 0.02 && Math.abs(z - at.z) > 0.6) hinge = true;
+      // Above the brisket the smoker is open: only the flag is there.
+      if (y > 1.2 && y < 1.5 && Math.abs(z - at.z) < 0.68 && x > at.x - 0.15)
+        expect(x).toBeCloseTo(at.x + 0.17, 1);
+    }
   }
-  const s = level.solids.find((b) => at.x > b.minX && at.x < b.maxX && at.z > b.minZ && at.z < b.maxZ)!;
-  expect(legs.min.x).toBeGreaterThan(s.minX - 0.05);
-  expect(legs.max.x).toBeLessThan(s.maxX + 0.05);
-  expect(legs.min.z).toBeGreaterThan(s.minZ - 0.05);
-  expect(legs.max.z).toBeLessThan(s.maxZ + 0.05);
+  expect(hinge, 'the lid meets the rim').toBe(true);
+  expect(drawn.min.x).toBeGreaterThan(s.minX - 0.1);
+  expect(drawn.max.x).toBeLessThan(s.maxX + 0.05);
+  expect(drawn.min.z).toBeGreaterThan(s.minZ - 0.05);
+  expect(drawn.max.z).toBeLessThan(s.maxZ + 0.05);
+  expect(drawn.max.y).toBeLessThan(top + 0.1);
 });
 
 test('the smoke drifts up and never adds anything to the scene', () => {
