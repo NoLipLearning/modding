@@ -11,7 +11,7 @@ import { face } from './civilianTrim';
  */
 export const TRUCK_DOOR = new THREE.Vector3(0.985, 0.62, 1.1);
 export const TRUCK_SEAT_UP = 0.2;
-export const TRUCK_PLATE = { front: { y: 0.6, z: 3.03 }, rear: { y: 0.6, z: -3.012 } };
+export const TRUCK_PLATE = { front: { y: 0.6, z: 3.03 }, rear: { y: 0.6, z: -3.07 } };
 /** How far the driver's glass slides down into the door. */
 export const TRUCK_GLASS_DROP = 0.72;
 

@@ -50,6 +50,7 @@
         "hair": 9058848,
         "build": "slim",
         "outfit": "western",
+        "glasses": false,
         "hairdo": "curly",
         "old": true
       }
@@ -135,6 +136,7 @@
         "hair": 3876376,
         "build": "stocky",
         "outfit": "workwear",
+        "glasses": false,
         "hairdo": "short"
       },
       "say": ["We're just working."]
@@ -211,7 +213,17 @@
       "text": "Write it up at your car, then take it to her",
       "optional": true,
       "done": {
-        "flag": "backAtWindow"
+        "any": [
+          {
+            "flag": "backAtWindow"
+          },
+          {
+            "flag": "refused"
+          },
+          {
+            "flag": "left:leave"
+          }
+        ]
       }
     },
     {

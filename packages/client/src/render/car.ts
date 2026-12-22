@@ -306,7 +306,9 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
     ? 'patrolSuv'
     : p.police
       ? 'sedan'
-      : (p.type ?? carTypeFor(p.was ?? plate, p.color));
+      : p.type && p.type !== 'patrolSuv'
+        ? p.type
+        : carTypeFor(p.was ?? plate, p.color);
   const truck = type === 'workTruck';
   const lv = p.police ? liveryMats(suv ? SUV_LIVERY.id : activeLivery) : null;
   const paint = lv ? lv.paint : std(p.color, 0.32, 0.55);
@@ -366,7 +368,7 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
   const rear = mesh(
     new THREE.PlaneGeometry(0.52, 0.26),
     plateMat,
-    { x: 0, y: truck ? TRUCK_PLATE.rear.y : 0.72, z: truck ? -3.07 : -2.372 },
+    { x: 0, y: truck ? TRUCK_PLATE.rear.y : 0.72, z: truck ? TRUCK_PLATE.rear.z : -2.372 },
     g,
     false,
   );
@@ -442,8 +444,8 @@ export function buildCar(pos: THREE.Vector3Like, p: CarParams, parent: THREE.Obj
     if (pane) {
       view.setWindow = (shut) => {
         const k = Math.min(1, Math.max(0, shut));
-        // It leans in as it goes up, like the frame does.
-        pane.position.set(0.15 * (1 - k), -TRUCK_GLASS_DROP * (1 - k), 0);
+        // It leans in a little as it goes up, but never so far out that it shows through the door.
+        pane.position.set(0.04 * (1 - k), -TRUCK_GLASS_DROP * (1 - k), 0);
         pane.visible = k > 0.03;
       };
       view.setWindow(0);
