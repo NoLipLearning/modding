@@ -134,6 +134,9 @@ class Studio:
         self.rev = 0  # bumped by anything that changes what is left to make (the plan cache)
         self.ping = time.time()
         self.lab: list[dict] = []
+        self.stops = 0  # bumped by Stop: tries queued before it are dropped
+        self.trying: dict[str, int] = {}  # per person: rounds of tries asked for and not finished
+        self.picked: set[str] = set()  # voices Eric picked from the tries, waiting for their 3 lines and a scream
         self.prompts_ready = threading.Event()  # set once old prompts are rewritten at startup
         self.cast_cache: dict | None = None
         self.by_id: dict[str, dict] = {}
@@ -181,6 +184,8 @@ class Studio:
                 except queue.Empty:
                     if not self.task:
                         self.stop_ev.clear()  # a Stop pressed with nothing running must not block the next Lab take
+                        if self.picked:
+                            self.start('making samples', self.sample_picked)
                     continue
                 self.stop_ev.clear()
                 self.pause_ev.clear()
@@ -542,7 +547,7 @@ class Studio:
             return self.rows
 
     def people(self) -> list[dict]:
-        acts, game, have = self.actors(), self.game_cast(), self.cast_files()
+        acts, game, have, tries = self.actors(), self.game_cast(), self.cast_files(), self.tries()
         slots = game.get('slots', {})
         res = []
         for pid, r in self.cast_rows().items():
@@ -556,6 +561,7 @@ class Studio:
                         made=sum(f'cast/{pid}/{k}' in have for k in r['_keys']),
                         reactions=[x for x in REACTIONS if f'cast/{pid}/reaction/{x}' in have],
                         voice=a.get('voice'), desc=a.get('desc') or r['desc'], vsex=a.get('sex'), wrong=wrong,
+                        tries=tries.get(pid, []), trying=pid in self.trying,
                         installed=slots.get(r['_slot']) == pid, _robot=not a.get('voice') and REAL in note_words(a.get('note') or ''), verdict=a.get('verdict'), note=a.get('note') or '',
                         samples=[dict(t=t, f=f'cast/{pid}/{k}.m4a') for t, k in r['_top'] if f'cast/{pid}/{k}' in have][:4]))
         return res
@@ -569,27 +575,78 @@ class Studio:
         who = {'m': 'man', 'f': 'woman'}.get(c.get('sex', 'either')) or rnd.choice(['man', 'woman'])
         return f'A {who} in {"his" if who == "man" else "her"} forties with a {rnd.choice(["warm", "dry", "nasal", "bright"])}, natural voice'
 
-    def audition(self, pid: str, desc: str, sex: str, takes: int) -> None:
-        """Design takes of a new voice from words alone (no voice clip), each saying the person's quote."""
+    def tries(self) -> dict[str, list[dict]]:
+        """Per person: the voices to choose from, newest first. On disk, so they are still there tomorrow."""
+        return E.read_json(self.out / 'cast' / 'tries.json', {})
+
+    def edit_tries(self, fn):
+        return self.edit(self.out / 'cast' / 'tries.json', fn, {})
+
+    def ask_tries(self, pid: str, desc: str = '', like: str = '') -> None:
+        """Queue three new voices for a person. They slip in between a running job's clips."""
+        if desc and not self.actors().get(pid, {}).get('voice'):  # no voice yet: this is their direction from now on
+            self.edit_actors(lambda d: d.setdefault(pid, {}).update(desc=desc))
+        self.trying[pid] = self.trying.get(pid, 0) + 1
+
+        asked = self.stops
+
+        def run():
+            try:
+                if asked == self.stops:
+                    self.audition(pid, desc, like)
+            finally:
+                self.tried(pid)
+        self.quick.put(run)
+
+    def tried(self, pid: str) -> None:
+        n = self.trying.get(pid, 0) - 1
+        if n > 0:
+            self.trying[pid] = n
+        else:
+            self.trying.pop(pid, None)
+
+    def audition(self, pid: str, desc: str = '', like: str = '') -> None:
+        """Three voices for one person, each saying the same words, for Eric to choose by ear. The model gives a new
+        voice every time (its makers say to try 1 to 3 times), and each try is directed a little differently.
+        like: a person whose loved voice to start from; then only the mood and speed can change, not who it sounds like."""
         c = self.char(pid)
         if not c.get('name'):
             return
-        model = self.voice()
-        line = audition_line(c)
+        acts = self.actors()
+        desc = desc or acts.get(pid, {}).get('desc') or self.describe(c)
+        for _, extra in TAKES:  # a picked try carries its own wording: three more start from the plain direction again
+            desc = desc.replace(f'. {extra}', '') if extra else desc
+        ref = acts.get(like, {}).get('voice') if like else None
+        ref = str(self.out / ref) if ref and (self.out / ref).exists() else None
+        if like and not ref:
+            self.live.log(f'{like} has no voice to start from. Making new voices instead.', 'warn')
+        model, line, sex = self.voice(), audition_line(c), c.get('sex')
         d = self.out / 'cast' / pid / 'auditions'
         d.mkdir(parents=True, exist_ok=True)
-        for i in range(takes):
-            if self.stop_ev.is_set():
-                raise Stop()
-            seed = random.randrange(2**31)
-            self.live.set(state=f'auditioning a voice for {c.get("name")}', current=dict(name=pid, text=line, attempt=i))
-            a = model.make(line, None, seed, style=desc, **self.recipe())
-            f = d / f'{seed}.wav'
-            E.write_wav(f, a)
-            self.live.log(f'Audition {i + 1}/{takes} for {c.get("name")} ({pid}), seed {seed}.')
-            self.lab.insert(0, dict(id=f'{pid}:{seed}', kind='audition', person=pid, file=f'cast/{pid}/auditions/{seed}.wav',
-                                    text=line, style=desc, seed=seed, secs=round(len(a) / SR, 1), sex=sex))
-        self.live.set(state='auditions ready: pick one in the People tab', current=None)
+        for i, (label, extra) in enumerate(TAKES):
+            style = f'{desc.rstrip(". ")}. {extra}' if extra else desc
+            for again in range(3):
+                if self.stop_ev.is_set():
+                    raise Stop()
+                seed = random.randrange(2**31)
+                self.live.set(state=f'trying voices for {c["name"]}', current=dict(name=pid, text=line, attempt=again))
+                a = model.make(line, ref, seed, style=delivery(style) if ref else style, **self.recipe())
+                if self.fake or is_kid(desc) or not off_sex(pitch(a), sex):  # a man for a woman is never offered if it can be helped
+                    break
+            f = f'cast/{pid}/auditions/{seed}.wav'
+            E.write_wav(self.out / f, a)
+            new = dict(file=f, label=label, desc=style, seed=seed, like=like if ref else '', when=time.strftime('%Y-%m-%d %H:%M'))
+            self.edit_tries(lambda t, n=new, k=i: t.update({pid: (t.get(pid, [])[:k] + [n] + t.get(pid, [])[k:])[:9]}))
+            self.live.log(f'{c["name"]}: try {i + 1} of {len(TAKES)} ready ({label.lower()}).')
+        self.live.set(state=f'{c["name"]}: pick a voice in the People tab', current=None)
+
+    def sample_picked(self) -> None:
+        """The voices Eric just picked: 3 lines and a scream each, so he can review them like the others."""
+        ids = list(self.picked)
+        self.picked -= set(ids)
+        if not ids:  # redone again before this began (no ids would mean everyone)
+            return
+        self.run_cast(ids, True, None, sample=3)
 
     def put(self, src: Path, dst: Path) -> None:
         """Copy so a half-copied file is never seen (a voice clip is read by the next line made)."""
@@ -598,17 +655,33 @@ class Studio:
         shutil.copyfile(src, tmp)
         tmp.replace(dst)
 
+    def drop_clips(self, pid: str, keep: str = '') -> None:
+        """A person's lines and reactions are in a voice they no longer have. The tries stay. Call with clip_lock held."""
+        root = self.out / 'cast' / pid
+        for f in list(root.rglob('*')) if root.exists() else []:
+            if f.is_file() and 'auditions' not in f.relative_to(root).parts and f.name != keep:
+                f.unlink()
+        prefix = f'cast/{pid}/'  # gone, so not "needs a listen" any more either
+        self.edit(self.out / 'flagged.json', lambda d: [d.pop(k) for k in [k for k in d if k.startswith(prefix)]], {})
+
     def pick_voice(self, pid: str, file: str, desc: str, sex: str) -> str:
         src = (self.out / file).resolve()
         if not src.is_relative_to(self.out.resolve()) or not src.exists():
             return 'That take is gone.'
         dst = self.out / 'cast' / pid / 'voice.wav'
         seed = int(re.sub(r'\D', '', Path(file).stem) or 0) if 'auditions' in file else None
+        tr = next((t for t in self.tries().get(pid, []) if t['file'] == file), None)
+        if tr:  # chosen by ear from the tries: what made that one goes on record
+            desc, sex = tr['desc'], self.char(pid).get('sex') or sex
 
         def upd(acts):
             keep = {k: v for k, v in acts.get(pid, {}).items() if k in ('redo', 'history', 'note')}
             acts[pid] = dict(keep, voice=str(dst.relative_to(self.out)).replace('\\', '/'), desc=desc,
                              sex=sex if sex in ('m', 'f') else 'm', picked=time.strftime('%Y-%m-%d %H:%M'), seed=seed)
+            if tr:
+                acts[pid].setdefault('history', []).append(dict(
+                    when=time.strftime('%Y-%m-%d %H:%M'), verdict='pick', desc=desc, seed=seed,
+                    note=tr['label'] + (f', starting from {tr["like"]}' if tr.get('like') else '')))
 
         with self.clip_lock:
             old = dst.read_bytes() if dst.exists() else b''
@@ -617,11 +690,13 @@ class Studio:
             self.edit_actors(upd)
             if old and old != dst.read_bytes():  # a new voice: the old takes no longer match, clips in the queue are dropped
                 self.vgen[pid] = self.vgen.get(pid, 0) + 1
-                for f in (self.out / 'cast' / pid).rglob('*.sig'):
-                    f.unlink()
+                self.drop_clips(pid, keep='voice.wav')
         self.hear_voices()
         self.touch()
         self.live.log(f'Voice picked for {pid}. Its lines will be made in this voice.')
+        if tr:
+            self.picked.add(pid)
+            self.review(save=True)
         return ''
 
     def use_file(self, pid: str, path: str, sex: str) -> str:
@@ -729,7 +804,25 @@ class Studio:
 
     def auto_cast(self, ids: list[str] | None) -> None:
         """Give everyone without a voice one: design a voice from their bio and keep the first good take."""
-        todo = [p for p in self.people() if not p['voice'] and (not ids or p['id'] in ids)]
+        # A redo gets three voices to choose from, not another single guess. Tries still waiting for him are left alone.
+        acts = self.actors()
+        todo = [p for p in self.people() if not p['voice'] and not p['tries'] and not p['trying'] and (not ids or p['id'] in ids)]
+        redo = [p for p in todo if acts.get(p['id'], {}).get('redo')]
+        todo = [p for p in todo if p not in redo]
+        if redo:
+            self.live.log(f'Making 3 voices to choose from for {len(redo)} people waiting for a redo.')
+        for k, p in enumerate(redo):
+            self.checkpoint()
+            if self.actors().get(p['id'], {}).get('voice') or p['id'] in self.trying or self.tries().get(p['id']):
+                continue
+            self.live.set(total=len(redo), done=k)
+            self.trying[p['id']] = 1
+            try:
+                self.audition(p['id'])
+            finally:
+                self.tried(p['id'])
+        if not todo:
+            return
         self.live.log(f'Auto-cast: designing a voice for {len(todo)} people (about 10-20 s each). '
                       'Listen afterwards and redo any you dislike.')
         model = self.voice()
@@ -737,9 +830,9 @@ class Studio:
         for k, p in enumerate(todo):
             self.checkpoint()
             acts = self.actors()  # fresh each time: a Redo note may have arrived while the last one was made
-            if acts.get(p['id'], {}).get('voice'):  # Eric picked one himself while this ran
+            if acts.get(p['id'], {}).get('voice') or p['id'] in self.trying or self.tries().get(p['id']):  # Eric is choosing this one himself
                 continue
-            kid = re.search(r'\b(kid|boy|teenage)', acts.get(p['id'], {}).get('desc') or p['desc'])  # high on purpose
+            kid = is_kid(acts.get(p['id'], {}).get('desc') or p['desc'])
             line = audition_line(self.char(p['id']))
             self.live.set(state='auto-cast', current=dict(name=p['id'], text=line, attempt=0), total=len(todo), done=k)
             best = None
@@ -752,7 +845,7 @@ class Studio:
                 if not bad:
                     break
             bad, seed, a = best
-            if self.actors().get(p['id'], {}).get('voice'):
+            if self.actors().get(p['id'], {}).get('voice') or p['id'] in self.trying:
                 continue
             if not self.fake and not kid and off_sex(pitch(a), p['sex']):
                 self.live.log(f'{p["name"]}: three tries and it may still sound like the other sex. Give it a listen.', 'warn')
@@ -796,15 +889,11 @@ class Studio:
             self.edit_actors(upd)
             if v == 'redo':
                 self.vgen[pid] = self.vgen.get(pid, 0) + 1  # clips still waiting in a running job are dropped
-                root = self.out / 'cast' / pid
-                for f in list(root.rglob('*')) if root.exists() else []:
-                    if f.is_file() and 'auditions' not in f.parts:
-                        f.unlink()
-                prefix = f'cast/{pid}/'  # their clips are gone, so they are not "needs a listen" any more
-                self.edit(self.out / 'flagged.json', lambda d: [d.pop(k) for k in [k for k in d if k.startswith(prefix)]], {})
+                self.drop_clips(pid)
         if v == 'redo':
-            self.live.log(f'{pid}: voice dropped. "Sample everyone" designs a new one'
-                          + (f' using your note: "{note}".' if note else '.'))
+            self.edit_tries(lambda t: t.pop(pid, None))  # he has moved on from those
+            self.picked.discard(pid)
+            self.live.log(f'{pid}: voice dropped.' + (f' Your note "{note}" goes into the next tries.' if note else ''))
         self.touch()
         self.review(save=True)
 
@@ -1231,6 +1320,100 @@ def redo_prompt(desc: str, note: str) -> str:
     return desc if not words or re.search(rf'(?<!\w){re.escape(words)}(?!\w)', desc, re.I) else f'{desc.rstrip(". ")}. {words[:1].upper()}{words[1:]}'
 
 
+# The three tries: the same direction, performed three ways.
+TAKES = [('As written', ''), ('More relaxed', 'Relaxed and conversational, with small pauses and breaths'),
+         ('Bigger', 'Bigger and more expressive, full of character')]
+
+# The buttons under a voice direction. One pick per row; each replaces what the direction said about the same thing,
+# because a model told "a teenage boy" and "in his sixties" at once follows neither.
+DIALS = {
+    'Age': {'Kid': 'kid', 'Teen': 'teen', '20s': 'twenties', '30s': 'thirties', '40s': 'forties', '50s': 'fifties', '60s': 'sixties', '80s': 'eighties'},
+    'Pitch': {'Very low': 'very low, deep', 'Low': 'low', 'High': 'high', 'Very high': 'very high, thin'},
+    'Texture': {'Smooth': 'smooth', 'Raspy': 'raspy', 'Gravelly': 'gravelly', 'Breathy': 'breathy', 'Nasal': 'nasal', 'Shaky': 'shaky'},
+    'Speed': {'Slow': 'talking slowly', 'Fast': 'talking fast'},
+    'Attitude': {'Scary': 'menacing', 'Angry': 'angry', 'Nervous': 'nervous', 'Smug': 'smug', 'Bossy': 'bossy, authoritative', 'Tired': 'tired, fed-up',
+                 'Cheerful': 'cheerful', 'Nerdy': 'nerdy', 'Laid-back': 'laid-back', 'Unhinged': 'unhinged, excitable'},
+    'Feel': {'More human': 'real'},
+}
+PITCHY = r'\b(low|lower|deep|deeper|high|higher|high-pitched|low-pitched|booming|squeaky|piping|shrill|bass|thin|light)\b'
+ROUGH = r'\b(smooth|raspy|gravelly|gravel|breathy|nasal|shaky|rough|scratchy|hoarse|husky|wobbly|reedy|velvety|clear|smoky|gruff|grainy|cracked|creaky)\b'
+PACED = r'\b(slow|slowly|fast|quick|quickly|unhurried|hurried|rushed|rushing|dragging|brisk|briskly|clipped|rapid|drawn)\b'
+MOODY = (r'\b(tired|sarcastic|threatening|menacing|worried|friendly|cheerful|laughing|angry|sulky|smug|bored|calm|nervous|anxious|warm|cold|sweet|gentle|'
+         r'offended|irritated|happy|sad|weary|jolly|polite|kind|mild|panicked|scared|excited|sleepy|amused|easygoing|smiling|sneering|bitter|dreamy|soothing)\b')
+HEAD = re.compile(r'^(?P<art>An?|The) (?P<adj>.*?)\b(?P<who>man|woman|boy|girl|kid)\b(?P<age> (?:in (?:his|her) (?:early |mid |late |mid-)?[\w-]+|of (?:about )?[\w-]+))?', re.I)
+SOUND_OF = re.compile(r'\bwith an? (?P<adj>.+?) (?P<noun>voice|drawl|accent|growl|rasp)\b', re.I)
+
+
+def an(text: str) -> str:
+    return ('An ' if re.match(r'[aeiou]', text, re.I) else 'A ') + text
+
+
+def is_kid(desc: str) -> bool:
+    return bool(re.search(r'\b(kid|boy|girl|teenage|child)\b', desc, re.I))  # high on purpose: pitch says nothing about sex
+
+
+def direct(desc: str, sex: str, picks: dict) -> str:
+    """The voice direction with Eric's buttons worked into it. The person's sex is the game's, never a button."""
+    want = {row: DIALS[row][v] for row, v in picks.items() if v in DIALS.get(row, {})}
+    f = sex == 'f'
+    if want.get('Age') == 'kid':  # a deep voice on a nine-year-old would be nobody
+        want.setdefault('Pitch', 'high, childlike')
+    desc = desc.strip().rstrip('.')
+    m = HEAD.match(desc)
+    if not m:  # words of his own: put a plain start in front
+        desc = f'A {"woman" if f else "man"} with a natural voice' + (f', {desc}' if desc else '')
+        m = HEAD.match(desc)
+    adj, who, age, rest = m['adj'].strip(), m['who'], m['age'] or '', desc[m.end():]
+    if a := want.get('Age'):
+        adj = re.sub(r'\b(very |really )?(young|old|elderly|older|younger|teenage|middle-aged|aging|ageing|little|small)\b,?', '', adj)
+        young = {'kid': ('young', 'girl' if f else 'boy', ' of about nine'), 'teen': ('teenage', 'girl' if f else 'boy', '')}
+        word, who, age = young.get(a) or ('', 'woman' if f else 'man', f' in {"her" if f else "his"} {a}')
+        adj = f'{adj} {word}'
+    if t := want.get('Attitude'):  # the mood goes; who they are ("African American") stays
+        keep = [w for w in adj.replace(',', ' ').split() if w[:1].isupper() or w in ('young', 'old', 'elderly', 'teenage')]
+        adj = ' '.join([t, *sorted(keep, key=lambda w: w[:1].isupper())])
+        if v := SOUND_OF.search(rest):  # a cheerful man with a tired voice would be neither
+            old = [x for x in v['adj'].split(', ') if not re.search(MOODY, x, re.I)] or ['natural']
+            rest = f'{rest[:v.start()]}with {"an" if re.match("[aeiou]", old[0]) else "a"} {", ".join(old)} {v["noun"]}{rest[v.end():]}'
+    adj = re.sub(r'\s+', ' ', adj).strip(' ,')
+    for row, words in (('Texture', ROUGH), ('Pitch', PITCHY)):
+        if not (w := want.get(row)):
+            continue
+        v = SOUND_OF.search(rest)
+        if not v:
+            rest = f' with {an(w).lower()} voice{rest}'
+            continue
+        old = [x for x in re.split(r', | and ', v['adj']) if not re.search(words, x, re.I)]
+        said = ', '.join([w, *old])
+        rest = f'{rest[:v.start()]}with {"an" if re.match("[aeiou]", said) else "a"} {said} {v["noun"]}{rest[v.end():]}'
+    if w := want.get('Speed'):
+        v = SOUND_OF.search(rest)
+        cut = v.end() if v else 0
+        tail = [x for x in re.split(r',\s*', rest[cut:]) if x.strip() and not re.search(PACED, x, re.I)]
+        head = rest[:cut]
+        if v:  # "a slow, hazy drawl": the speed can sit among the voice's own words too
+            old = [x for x in v['adj'].split(', ') if not re.search(PACED, x, re.I)] or ['natural']
+            head = f'{rest[:v.start()]}with {"an" if re.match("[aeiou]", old[0]) else "a"} {", ".join(old)} {v["noun"]}'
+        rest = head + ''.join((x if x.startswith((' ', '.')) else f', {x}') for x in tail) + f', {w}'
+    out = an(f'{adj} {who}'.strip()) + age + rest
+    if want.get('Feel') and REAL.lower() not in out.lower():
+        out += f'. {REAL[0].upper()}{REAL[1:]}'
+    return re.sub(r'\s+', ' ', out)
+
+
+def delivery(desc: str) -> str:
+    """Only the mood, speed and manner of a direction: over a borrowed voice the model can change how it talks, not who it is."""
+    m = HEAD.match(desc)
+    if not m:
+        return desc
+    rest = desc[m.end():]
+    v = SOUND_OF.search(rest)
+    mood = ' '.join(w for w in m['adj'].split(',')[0].split() if not w[:1].isupper() and w not in ('young', 'old', 'elderly', 'teenage'))
+    how = ', '.join(x for x in (v['adj'].split(', ') if v else []) if re.search(f'{MOODY}|{PACED}', x, re.I))
+    after = (rest[v.end():] if v else rest).strip(' ,.')
+    return ', '.join(x for x in (mood, how, after) if x) or 'natural and conversational'
+
+
 def prune_kokoro() -> int:
     """Delete ai/<voice>/<key>.* wherever vox/<voice>/<key>.* exists."""
     voice = REPO / 'packages/client/public/voice'
@@ -1330,14 +1513,14 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
                 return self.reply(200, page.read_bytes(), 'text/html; charset=utf-8')
             if path == '/api/status':
                 s = st.live.snapshot()
-                s.update(task=st.task, settings=st.settings, fake=st.fake, out=str(out), queued=st.quick.qsize(),
+                s.update(task=st.task, settings=st.settings, fake=st.fake, out=str(out), queued=st.quick.qsize(), trying=len(st.trying),
                          rented=bool(token), os=os.name)
                 return self.reply(200, s)
             if path == '/api/lab':
                 return self.reply(200, dict(takes=list(st.lab), presets=PRESETS, voices=st.voice_choices()))
             if path == '/api/people':
                 st.prompts_ready.wait(60)  # never show a prompt that is about to be written again
-                return self.reply(200, dict(people=st.people(), reactions=REACTIONS))
+                return self.reply(200, dict(people=st.people(), reactions=REACTIONS, dials={k: list(v) for k, v in DIALS.items()}))
             if path == '/api/review':
                 return self.reply(200, st.review())
             if path == '/api/flagged':
@@ -1427,10 +1610,14 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
                 err = st.start('sample everyone', lambda: st.sample_everyone(int(b.get('n', 3))))
             elif name == 'verdict':
                 st.verdict(b['id'], b.get('v', ''), b.get('note', ''))
+                if b.get('v') == 'redo':  # three new voices right away, while he reviews the next person
+                    st.ask_tries(b['id'])
             elif name == 'auto-cast':
                 err = st.start('auto-cast', lambda: st.auto_cast(b.get('ids') or None))
             elif name == 'audition':
-                st.quick.put(lambda: st.audition(b['id'], b.get('desc', ''), b.get('sex', 'm'), max(1, min(12, int(b.get('takes', 3))))))
+                st.ask_tries(b['id'], b.get('desc', '').strip(), b.get('like', ''))
+            elif name == 'direct':
+                return dict(ok=True, desc=direct(b.get('desc', ''), b.get('sex', 'm'), b.get('picks') or {}))
             elif name == 'pick-voice':
                 err = st.pick_voice(b['id'], b['file'], b.get('desc', ''), b.get('sex', 'm'))
             elif name == 'voice-file':
@@ -1462,6 +1649,7 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
             elif name == 'resume':
                 st.pause_ev.clear()
             elif name == 'stop':
+                st.stops += 1
                 st.stop_ev.set()  # also ends a Lab run; the worker clears it again when nothing is running
                 st.pause_ev.clear()
             elif name in ('flag-keep', 'flag-redo'):
@@ -1541,6 +1729,10 @@ def main(argv=None) -> int:
     def get_ready():
         with contextlib.suppress(Exception):
             st.fix_prompts()
+        with contextlib.suppress(Exception):  # picked last time, but closed before the samples were made
+            acts = st.actors()
+            st.picked |= {p['id'] for p in st.people() if p['voice'] and not p['verdict'] and not p['wrong'] and not p['samples']
+                          and (acts[p['id']].get('history') or [{}])[-1].get('verdict') == 'pick'}
         st.prompts_ready.set()
         st.hear_voices()
     threading.Thread(target=get_ready, daemon=True).start()
@@ -1563,7 +1755,7 @@ def main(argv=None) -> int:
     try:  # close by itself when the window has been gone a while and nothing is running
         while True:
             time.sleep(5)
-            idle = not st.task and st.quick.empty()
+            idle = not st.task and st.quick.empty() and not st.trying and not st.picked
             if idle and time.time() - st.ping > 90 and not a.no_window:
                 st.live.log('Window closed and nothing running: the studio is shutting down.')
                 break

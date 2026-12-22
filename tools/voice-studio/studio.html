@@ -20,7 +20,7 @@
   code { background: var(--side); padding: 1px 6px; border-radius: 4px; overflow-wrap: anywhere } a { color: var(--gold) }
   .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
   .card { background: var(--card); border-radius: 12px; padding: 16px; margin: 0 0 14px } .tag { font-size: 12.5px; font-weight: 600; border-radius: 99px; padding: 1px 9px; background: var(--raise); color: var(--dim); white-space: nowrap }
-  .tag.love { background: #20452f; color: var(--ok) } .tag.redo, .tag.wrong { background: #4c3a15; color: var(--gold) } .tag.new { background: var(--gold); color: #201800 }
+  .tag.love { background: #20452f; color: var(--ok) } .tag.redo, .tag.wrong { background: #4c3a15; color: var(--gold) } .tag.new, .tag.pick { background: var(--gold); color: #201800 }
 
   header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 16px; background: var(--side) }
   header h1 { font-size: 17px; margin: 0 } #nowface { width: 44px; height: 44px; border-radius: 9px; object-fit: cover }
@@ -54,6 +54,7 @@
   }
   @media (max-height: 700px) { .steps span { display: none } #log { height: 110px } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+  .dial { margin: 4px 0; gap: 6px } .dial span { width: 62px } .dial button { padding: 4px 10px; font-size: 13px } .dial [aria-pressed=true] { background: var(--gold); color: #1a1400 }
 </style>
 
 <header>
@@ -203,7 +204,7 @@ async function tick() {
   set($('#now'), S.paused ? '<b>Paused.</b> Press Resume to carry on.' : c ? `<b>${esc(p ? p.name : c.name)}</b> ${esc(c.text)}` : esc(S.task || S.state || 'Ready'));
   $('#bar').style.width = S.task && S.total ? (100 * S.done / S.total).toFixed(1) + '%' : '0';
   $('#count').textContent = !S.task ? '' : [S.total && `${S.done} of ${S.total}`, S.speed?.secs_per_line && `${S.speed.secs_per_line} s each`, S.eta && fmt(S.eta) + ' left', S.errors && plural(S.errors, 'error')].filter(Boolean).join(' · ');
-  $('#pause').textContent = S.paused ? 'Resume' : 'Pause'; $('#pause').disabled = !S.task && !S.paused; $('#stop').disabled = !S.task;
+  $('#pause').textContent = S.paused ? 'Resume' : 'Pause'; $('#pause').disabled = !S.task && !S.paused; $('#stop').disabled = !S.task && !S.trying;
   $('#mode').textContent = ['Running now: ' + (S.mode || 'not loaded yet') + (S.settings?.steps > 10 ? ', relaxed settings from the sound test' : ''), S.gpu, S.gpu_mem].filter(Boolean).join(' · ');
   if (tab === 'lines' && S.recent?.length) set($('#recent'), S.recent.map(r => `<div class="take"><div class="row">${clip(r.file, r.text, 1)}<span class="small dim">${esc(r.name.split('/').slice(0, 2).join(' '))}${r.flag ? ' · needs your ear' : ''}</span></div></div>`).join(''));
   const L = S.log || [], cut = l => l.slice(l.indexOf('|') + 1);
@@ -215,27 +216,30 @@ async function tick() {
   wasTask = !!S.task; buttons();
 }
 setInterval(tick, 1000); setInterval(() => fetch('/api/ping').catch(() => 0), 15000);
-setInterval(() => { if (S.task) loadPeople(); }, 10000);
+setInterval(() => { if (S.task) loadPeople(); }, 10000); setInterval(() => { if (S.trying || people.some(p => p.trying)) loadPeople(); }, 3000);
 $('#pause').onclick = () => post(S.paused ? 'resume' : 'pause');
 $('#stop').onclick = () => confirm('Stop after the clip in progress? Finished clips are kept.') && post('stop');
 $('#logbtn').onclick = () => { const l = $('#log'); l.hidden = !l.hidden; $('#logarrow').textContent = l.hidden ? 'Show' : 'Hide'; $('#logbtn').setAttribute('aria-expanded', !l.hidden); tick().then(() => l.scrollTop = 1e9); };
 
 // ---- people: a list on the left, one person on the right
-const ready = p => p.voice && !p.wrong && !p.verdict && p.samples.length > 0, state = p => p.wrong ? 'wrong' : p.verdict === 'love' ? 'love' : !p.voice && p.note ? 'redo' : ready(p) ? 'new' : '';
-const LABEL = { love: 'loved', redo: 'redo', new: 'review', wrong: 'wrong voice' };
-async function loadPeople() { people = (await get('people')).people; drawList(); drawPerson(); buttons(); }
+const choose = p => !p.voice && p.tries.length > 0 && !p.trying, ready = p => choose(p) || p.voice && !p.wrong && !p.verdict && p.samples.length > 0;
+const state = p => p.wrong ? 'wrong' : p.verdict === 'love' ? 'love' : p.trying ? 'trying' : choose(p) ? 'pick' : !p.voice && p.note ? 'redo' : ready(p) ? 'new' : '';
+const LABEL = { love: 'loved', redo: 'redo', new: 'review', pick: 'pick a voice', trying: 'making 3', wrong: 'wrong voice' };
+let dials = {}, picks = {}, base = {};  // the direction buttons: what is pressed for whom, and the words they started from
+async function loadPeople() { const j = await get('people').catch(() => 0); if (!j) return;  // closing or reopening
+  people = j.people; dials = j.dials; drawList(); drawPerson(); buttons(); }
 function shown() {
   const f = $('#q').value.toLowerCase(), g = $('#group').value, v = $('#show').value;
   return people.filter(p => (!g || p.group === g) && (!f || `${p.name} ${p.bio} ${p.call}`.toLowerCase().includes(f))
-    && (!v || (v === 'none' ? !p.voice && !p.note : state(p) === { todo: 'new', love: 'love', redo: 'redo' }[v])));
+    && (!v || (v === 'none' ? !p.voice && !p.note : { todo: ['new', 'pick'], love: ['love'], redo: ['redo', 'trying'] }[v].includes(state(p)))));
 }
 function drawList() {
   const l = shown(); if (!people.some(p => p.id === sel)) sel = (l.find(ready) || l[0])?.id || '';
   set($('#list'), l.map(p => `<button data-id="${esc(p.id)}" class="${p.id === sel ? 'on' : ''}">${p.img ? `<img loading="lazy" src="/img/${esc(p.id)}.webp" alt="">` : '<i></i>'}<span><b>${esc(p.name)}</b><small class="dim">${p.voice ? `${p.made} of ${p.lines} lines` : 'no voice yet'}</small></span>${state(p) ? `<span class="tag ${state(p)}">${LABEL[state(p)]}</span>` : ''}</button>`).join('') || '<p class="dim" style="padding:14px">Nobody matches.</p>');
 }
 function buttons() {
-  const n = f => people.filter(f).length, busy = !!S.task, none = n(p => !p.voice || p.wrong), todo = n(ready), loved = n(p => p.verdict === 'love' && !p.wrong), left = people.filter(p => p.verdict === 'love' && !p.wrong).reduce((a, p) => a + Math.max(0, p.lines - p.made), 0);
-  $('#s1').textContent = S.task === 'sample everyone' ? 'Running now' : n(p => p.wrong) ? `${n(p => p.wrong)} have the wrong voice` : none ? `${none} without a voice` : 'Everyone has a voice';
+  const n = f => people.filter(f).length, busy = !!S.task, bare = n(p => p.voice && !p.wrong && !p.verdict && !p.samples.length), none = bare + n(p => (!p.voice && !p.tries.length && !p.trying) || p.wrong), todo = n(ready), loved = n(p => p.verdict === 'love' && !p.wrong), left = people.filter(p => p.verdict === 'love' && !p.wrong).reduce((a, p) => a + Math.max(0, p.lines - p.made), 0);
+  $('#s1').textContent = S.task === 'sample everyone' ? 'Running now' : n(p => p.wrong) ? `${n(p => p.wrong)} have the wrong voice` : none > bare ? `${none - bare} without a voice` : bare ? `${bare} still need their sample lines` : 'Everyone has a voice';
   $('#s2').textContent = todo ? `${todo} ready to hear` : loved ? 'All caught up' : 'Nothing to hear yet';
   $('#s3').textContent = loved ? `${loved} loved, ${plural(left, 'line')} to go` : 'For people you love'; $('#s4').textContent = `${n(p => p.installed)} people in the game now`;
   const next = n(p => p.wrong) && !busy ? 'sample' : todo ? 'review' : none && !busy ? 'sample' : left && !busy ? 'makeloved' : loved && !busy ? 'tosend' : '';
@@ -243,37 +247,53 @@ function buttons() {
   for (const b of ['sample', 'go', 'soundgo', 'speedgo', 'sendgo', 'pack']) $('#' + b).disabled = busy; $('#makeloved').disabled = busy || !left; if ($('#usewin')) $('#usewin').disabled = busy; $('#review').disabled = !todo;
   $$('[data-act=make]').forEach(b => b.disabled = busy);
 }
-const files = p => [...p.samples.map(x => [x.f, x.t]), ...p.reactions.map(r => [`cast/${p.id}/reaction/${r}.m4a`, `(${r})`])];
+const files = p => choose(p) ? p.tries.slice(0, 3).map(t => [t.file, t.label]) : [...p.samples.map(x => [x.f, x.t]), ...p.reactions.map(r => [`cast/${p.id}/reaction/${r}.m4a`, `(${r})`])];
 let drawn = '';
 function drawPerson(force) {
   const p = people.find(x => x.id === sel), el = $('#who'); if (!p) return void (el.innerHTML = '');
-  const aud = labTakes.filter(t => t.person === p.id), key = JSON.stringify([p, aud]);
+  const key = JSON.stringify([p]), from = people.filter(x => x.verdict === 'love' && x.sex === p.sex && x.id !== p.id && !x.wrong);
   if (!force && key === drawn) return;
   if (!force && el.dataset.id === p.id && el.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;  // never wipe what is being typed
-  const keep = el.dataset.id === p.id ? { note: $('#note')?.value, desc: $('#desc')?.value, open: $('#design')?.open, top: el.scrollTop } : {};
+  const keep = el.dataset.id === p.id ? { note: $('#note')?.value, desc: $('#desc')?.value, open: $('#design')?.open, like: $('#like')?.value, top: el.scrollTop } : {};
   const was = drawn && el.dataset.id === p.id ? JSON.parse(drawn)[0] : p; drawn = key; el.dataset.id = p.id;
   const f = files(p);
   el.innerHTML = `<div class="hero">${p.img ? `<img src="/img/${esc(p.id)}.webp" alt="">` : ''}<div><h2>${esc(p.name)}</h2><p class="row">${state(p) ? `<span class="tag ${state(p)}">${LABEL[state(p)]}</span>` : ''}${p.installed ? '<span class="tag">in the game</span>' : ''}<span class="dim small">${esc(p.call)}</span></p><p class="dim">${esc(p.bio)}</p></div></div>
-    ${f.length ? `<div class="row" style="margin-bottom:8px"><button id="playall">Play all</button><span class="dim small">Keys: Space plays, L loves, R redoes, arrows move</span></div>${f.map(x => clip(...x)).join('')}`
-      : p.voice ? `<p class="dim">The voice is ready. Their lines are not made yet.</p>${clip(p.voice, 'Hear the voice')}` : `<p class="dim">${p.note ? `Redo asked for: "${esc(p.note)}". ` : ''}Sample everyone gives them a voice, or make one yourself below.</p>`}
-    ${p.voice ? `<div class="judge"><input id="note" placeholder="What's wrong? Too old, more nasal, a smoker's rasp" aria-label="Your note" value="${esc(keep.note != null && keep.note !== was.note ? keep.note : p.note)}"><button data-act="redo">Redo voice</button><button class="main" data-act="love">${p.verdict === 'love' ? 'Loved' : 'Love it'}</button></div>` : ''}
-    <details id="design" ${keep.open ? 'open' : ''}><summary>Change the voice yourself</summary>
+    ${f.length && p.voice ? `<div class="row" style="margin-bottom:8px"><button id="playall">Play all</button><span class="dim small">Keys: Space plays, L loves, R redoes, arrows move</span></div>${f.map(x => clip(...x)).join('')}`
+      : p.voice ? `<p class="dim">The voice is ready. Their lines are not made yet.</p>${clip(p.voice, 'Hear the voice')}` : `<p class="dim">${p.note ? `Redo asked for: "${esc(p.note)}". ` : ''}${p.trying ? 'Making 3 voices to pick from. You can carry on with the next person.' : p.tries.length ? '' : 'Sample everyone gives them a voice, or make 3 to pick from below.'}</p>`}
+    ${p.tries.length && !p.voice ? tryList(p) : ''}
+    ${p.voice ? `<div class="judge"><input id="note" placeholder="What do you want to hear? Older, gravelly, slow" aria-label="Your note" value="${esc(keep.note != null && keep.note !== was.note ? keep.note : p.note)}"><button data-act="redo">Redo voice</button><button class="main" data-act="love">${p.verdict === 'love' ? 'Loved' : 'Love it'}</button></div>` : ''}
+    <details id="design" ${(keep.open ?? !p.voice) ? 'open' : ''}><summary>${p.voice ? 'Change the voice yourself' : 'Change the direction'}</summary>
+      <div id="dials">${dialRows(p)}</div>
       <textarea id="desc" aria-label="Voice description">${esc(keep.desc != null && keep.desc !== was.desc ? keep.desc : p.desc)}</textarea>
-      <div class="row" style="margin:8px 0"><input type="hidden" id="vsex" value="${p.sex === 'f' ? 'f' : 'm'}"><span class="dim">${p.sex === 'f' ? 'Woman' : 'Man'} in the game</span><button data-act="aud">Make 3 tries</button></div>
-      ${aud.map((t, i) => `<div class="row" style="margin:6px 0">${clip(t.file, 'Try ' + (i + 1), 1)}<button data-act="pick" data-file="${esc(t.file)}">Use this voice</button></div>`).join('')}
+      <div class="row" style="margin:8px 0"><input type="hidden" id="vsex" value="${p.sex === 'f' ? 'f' : 'm'}"><span class="dim">${p.sex === 'f' ? 'Woman' : 'Man'} in the game</span>
+        ${from.length ? `<label>Start from <select id="like"><option value="">a brand new voice</option>${from.map(x => `<option value="${esc(x.id)}" ${keep.like === x.id ? 'selected' : ''}>${esc(x.name)} (loved)</option>`).join('')}</select></label>` : ''}
+        <button data-act="aud" ${p.trying ? 'disabled' : ''}>${p.trying ? 'Making 3 voices' : p.tries.length ? 'Make 3 more' : 'Make 3 voices'}</button></div>
+      <p class="dim small">Starting from a loved voice keeps that sound, so the two people will sound related. Only the mood and speed change.</p>
+      ${p.voice && p.tries.length ? tryList(p) : ''}
       <div class="row" style="margin-top:10px"><input id="vfile" placeholder="or a recording: C:\\path\\to\\clip.wav" aria-label="Path to a recording" style="flex:1 1 220px"><button data-act="file">Use recording</button></div></details>
     ${p.voice ? `<button data-act="make" style="margin-top:8px">Make all of ${esc(p.name.split(' (')[0])}'s lines</button>` : ''}`;
   el.scrollTop = keep.top || 0; mark(player.paused ? '' : player.dataset.f); buttons();
 }
-function pick(id) { play([]); sel = id; drawList(); drawPerson(true); $('#list .on')?.scrollIntoView({ block: 'nearest' }); }
+const tryList = p => `<div class="tries">${p.tries.map((t, i) => `<div class="row" style="margin:6px 0">${clip(t.file, `${i + 1}. ${t.label}${t.like ? ', from ' + (people.find(x => x.id === t.like)?.name || t.like) : ''}`, 1)}<button data-act="pick" data-file="${esc(t.file)}" class="${p.voice ? '' : 'main'}">Use this voice</button></div>`).join('')}${p.voice ? '' : '<p class="dim small">Keys: 1, 2, 3 play. Your pick gets 3 lines and a scream to review.</p>'}</div>`;
+const dialRows = p => Object.entries(dials).map(([row, vs]) => `<div class="row dial"><span class="dim small">${row}</span>${vs.map(v => `<button data-row="${row}" data-v="${v}" aria-pressed="${picks[p.id]?.[row] === v}">${v}</button>`).join('')}</div>`).join('');
+let dialed = 0;
+async function dial(row, v) {
+  const p = people.find(x => x.id === sel), k = picks[p.id] ||= {}; if (!Object.keys(k).length) base[p.id] = $('#desc').value;
+  if (k[row] === v) delete k[row]; else k[row] = v;
+  $('#dials').innerHTML = dialRows(p);
+  const mine = ++dialed, j = await post('direct', { desc: base[p.id], sex: p.sex, picks: k });
+  if (sel === p.id && mine === dialed) $('#desc').value = Object.keys(k).length ? j.desc : base[p.id];
+}
+const forget = id => { delete picks[id]; delete base[id]; };  // the words changed some other way: the buttons start fresh
+function pick(id) { play([]); if (id !== sel) forget(sel); sel = id; drawList(); drawPerson(true); $('#list .on')?.scrollIntoView({ block: 'nearest' }); }
 function step(d) { const l = shown(), i = l.findIndex(p => p.id === sel), n = l[Math.max(0, Math.min(l.length - 1, i + d))]; if (n) pick(n.id); }
 function playAll() { const p = people.find(x => x.id === sel); if (p) play(files(p).map(x => x[0])); }
 async function judge(v) {
   const p = people.find(x => x.id === sel); if (!p?.voice) return;
   const note = $('#note').value;
-  if (v === 'redo' && !note.trim() && !confirm(`Give ${p.name} a new voice without saying what was wrong? A note helps the next try.`)) return;
+  if (v === 'redo' && !note.trim() && !confirm(`Give ${p.name} a new voice without saying what was wrong? You get 3 to pick from. A note helps them.`)) return;
   const l = people.filter(ready), next = l[l.findIndex(x => x.id === p.id) + 1] || l.find(x => x.id !== p.id);
-  play([]); $('#note').blur(); const r = await post('verdict', { id: p.id, v, note }); if (r?.error) return;
+  play([]); $('#note').blur(); const r = await post('verdict', { id: p.id, v, note }); if (r?.error) return; forget(p.id); $('#who').dataset.id = '';
   if (next) sel = next.id; drawn = ''; await loadPeople(); drawPerson(true); if (next) { $('#list .on')?.scrollIntoView({ block: 'nearest' }); playAll(); }
 }
 $('#list').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.id); };
@@ -283,15 +303,18 @@ $('#who').onclick = async e => {
   if (b.id === 'playall') playAll();
   if (act === 'love' || act === 'redo') judge(act);
   if (act === 'make') post('cast-make', { ids: [id], reactions: true });
-  if (act === 'aud') { b.textContent = 'Making 3 tries'; b.disabled = true; await post('audition', { id, desc: $('#desc').value, sex: $('#vsex').value, takes: 3 }); pollLab(() => drawPerson()); }
-  if (act === 'pick') { await post('pick-voice', { id, file: b.dataset.file, desc: $('#desc').value, sex: $('#vsex').value }); drawn = ''; loadPeople(); }
+  if (b.dataset.row) return dial(b.dataset.row, b.dataset.v);
+  if (act === 'aud') { b.disabled = true; await post('audition', { id, desc: $('#desc').value, like: $('#like')?.value || '' }); forget(id); drawn = ''; loadPeople(); }
+  if (act === 'pick') { const r = await post('pick-voice', { id, file: b.dataset.file, desc: $('#desc').value, sex: $('#vsex').value }); if (r?.error) return; forget(id); $('#who').dataset.id = ''; const l = people.filter(ready), next = l[l.findIndex(x => x.id === id) + 1]; if (next && choose(next)) { sel = next.id; play([]); } drawn = ''; await loadPeople(); drawPerson(true); if (next) $('#list .on')?.scrollIntoView({ block: 'nearest' }); }
   if (act === 'file') { await post('voice-file', { id, path: $('#vfile').value, sex: $('#vsex').value }); drawn = ''; loadPeople(); }
 };
 document.addEventListener('keydown', e => {
   if (tab !== 'people' || e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  const t = people.find(x => x.id === sel)?.tries[+e.key - 1]; if (/^[1-9]$/.test(e.key) && t) { e.preventDefault(); return play([t.file]); }
   const k = e.key.toLowerCase(), f = { ' ': () => player.paused ? playAll() : play([]), l: () => judge('love'), r: () => $('#note')?.focus(), arrowdown: () => step(1), arrowup: () => step(-1) }[k];
   if (f) { e.preventDefault(); f(); }
 });
+$('#who').addEventListener('input', e => { if (e.target.id === 'desc' && picks[sel]) { forget(sel); $('#dials').innerHTML = dialRows(people.find(x => x.id === sel)); } });
 $('#who').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'note' && e.target.value.trim()) judge('redo'); });
 $('#sample').onclick = () => confirm((l => l.length ? `These loved voices are the wrong sex for the person in the game and will be made again: ${l.join(', ')}.\n\n` : '')(people.filter(p => p.wrong && p.verdict === 'love').map(p => p.name)) + 'Give everyone without a voice one, then make 3 of their lines and a scream? You can pause or stop any time.') && post('sample', { n: 3 });
 $('#review').onclick = () => { const p = people.find(ready); if (p) { $('#show').value = 'todo'; $('#q').value = ''; $('#group').value = ''; pick(p.id); playAll(); } };
