@@ -63,6 +63,7 @@ import { updateSilence } from './dialogue/silence';
 import { updateUnasked } from './dialogue/unasked';
 import { updateBleed } from './bleed';
 import { noteTone, twoAtOnce } from './dialogue/delivery';
+import { newScene, sceneHeld, sceneKeys, scenePlaying, updateScene } from './scene';
 import { newFloor, say, talkKeys, updateFloor } from './dialogue/floor';
 import { DT, type Driver, type Officer, type PlayerInput, type World, type WorldOpts } from './types';
 
@@ -316,6 +317,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
     },
   };
   world.officers.push(world.officer);
+  if (incident.scenes?.length && !opts.patrol && !opts.horde) world.scene = newScene();
   const d = world.driver;
   // At a patrol-map site, arrive facing the call (the suspect) instead of a fixed direction.
   if (site && !opts.patrol) {
@@ -574,7 +576,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       // Plan 13: fists (fire with nothing drawn) and the shove.
       if (!bandaging(o)) updateOfficerFists(world, seated ? { ...input, fire: false, shove: false } : input);
       // A talk key pressed while he is still mid-line is kept and said when he finishes.
-      const keys = world.opts.patrol
+      const pressed = world.opts.patrol
         ? {}
         : talkKeys(
             world,
@@ -589,6 +591,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
             },
             (c) => COMMANDS[c as CommandId].group !== 'talk',
           );
+      const keys = sceneKeys(world, pressed);
       if (keys.ask && keys.spokenAsk) world.floor.spokenAsk = keys.ask;
       // A stale menu choice must not clear a partner's pending answer.
       if (keys.ask?.startsWith('check:')) {
@@ -643,7 +646,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
       updateMood(world);
       updateTwists(world);
       updateDriver(world, { fire: driverFire, stab: driverStab });
-      updateWildcard(world, DT);
+      if (!world.incident.real && !sceneHeld(world)) updateWildcard(world, DT);
       dashArrive(world);
       updateDialogue(world);
       updateStop(world);
@@ -672,8 +675,9 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   planK9(world, !!world.opts.k9);
   updateK9(world);
   world.officers.forEach((o, i) => !o.ai && asOfficer(world, i, () => updateRooms(world)));
+  updateScene(world);
   updateMission(world);
-  updateNudge(world, inputs);
+  if (!scenePlaying(world)) updateNudge(world, inputs);
   updateFloor(world);
   updateReactions(world);
   updateInterruptions(world);
@@ -755,6 +759,9 @@ export function stateHash(world: World): string {
     world.floor.freeAt.talk,
     world.floor.freeAt.radio,
     world.floor.dropped + world.floor.cuts,
+    ...(world.scene
+      ? [world.scene.on, world.scene.done.length, world.scene.node, world.scene.step, world.scene.at]
+      : []),
     d.ragdoll ? d.ragdoll.pos[6]! : -1,
     d.ragdoll ? d.ragdoll.pos[7]! : -1,
     d.ragdoll ? d.ragdoll.pos[8]! : -1,

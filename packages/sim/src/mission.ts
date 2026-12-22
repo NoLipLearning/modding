@@ -36,7 +36,7 @@ export function updateCamOff(world: World): void {
 }
 
 /** `{address}` in a script line becomes the street address of the call's site. */
-const fill = (world: World, text: string) =>
+export const fillLine = (world: World, text: string) =>
   fillText(
     text.replace('{address}', world.site?.address ?? 'your location'),
     mainSuspect(world).story?.vars ?? {},
@@ -51,7 +51,7 @@ export const officerSay = (w: World, text: string, must = false) =>
   say(w, { type: 'speak', who: 'officer', text }, { how: must ? 'wait' : 'remark' });
 
 export function radio(world: World, text: string, aside = false): void {
-  say(world, { type: 'radio', text: fill(world, text) }, aside ? { aside } : {});
+  say(world, { type: 'radio', text: fillLine(world, text) }, aside ? { aside } : {});
 }
 
 /** A scripted dispatch line that is news the officer needs, not colour: it is never let go. */
@@ -71,7 +71,7 @@ export function updateDispatch(world: World): void {
     world.mission.dispatchIdx += 1;
     // Heard on the drive: it goes on the record (the incident video opens with it), not on the air.
     if (world.opts.briefed && world.mission.dispatchIdx === 1) {
-      world.events.push({ t: world.t, type: 'radio', text: fill(world, next.text), heard: true });
+      world.events.push({ t: world.t, type: 'radio', text: fillLine(world, next.text), heard: true });
       return;
     }
     // Once you've called backup yourself, the script's own "Unit 14 is on the way" line is old news.

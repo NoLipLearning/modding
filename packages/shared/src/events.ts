@@ -173,6 +173,14 @@ export type SimEvent =
   | E<'flag', { name: string }>
   | E<'end', { reason: string }>
   | E<'camOff'>
+  /**
+   * A scene script's stage directions (see scene.ts): the bodycam goes dark mid-call or comes back,
+   * a prop moves, a phone rings. The picture, the sound and the incident video all read these.
+   */
+  | E<
+      'scene',
+      { cue: 'camOff' | 'camOn' | 'prop' | 'sound'; id?: string; at?: { x: number; y: number; z: number } }
+    >
   /** `left`: seconds that were left on the aid clock when first aid stopped the bleeding. */
   | E<'aid', { left?: number }>
   | E<
@@ -432,6 +440,7 @@ export const SIM_EVENT_TYPES = [
   'flag',
   'end',
   'camOff',
+  'scene',
   'aid',
   'officerHit',
   'stab',

@@ -70,7 +70,7 @@ async function textProblems(page: Page, root: string): Promise<string[]> {
   }, root);
 }
 
-const SCREENS = ['calls', 'cases', 'coop', 'settings', 'controls', 'personnel', 'locker'] as const;
+const SCREENS = ['calls', 'real', 'cases', 'coop', 'settings', 'controls', 'personnel', 'locker'] as const;
 
 for (const size of [
   { width: 1280, height: 720 },
