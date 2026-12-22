@@ -23711,6 +23711,11 @@
  },
  {
   "voice": "driver",
+  "key": "nobody-with-a-gun-has-ever-ee7f46",
+  "text": "Nobody with a gun has ever thanked me before. I liked it. Is that bad?"
+ },
+ {
+  "voice": "driver",
   "key": "nobodys-waiting-for-me-e9a0b2",
   "text": "Nobody's waiting for me."
  },
@@ -34708,6 +34713,11 @@
   "voice": "driver",
   "key": "youre-very-kind-c2f02a",
   "text": "You're very kind."
+ },
+ {
+  "voice": "driver",
+  "key": "youre-welcome-is-that-a-trap-274cba",
+  "text": "You're welcome! Is that a trap? You're welcome either way!"
  },
  {
   "voice": "driver",

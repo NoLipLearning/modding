@@ -49,6 +49,8 @@ export type CoopHooks = {
   onClose(): void;
   /** The host's incident video moved on: follow it (watching together). */
   onWatch?(state: WatchState): void;
+  /** A guest following a replay still has the call locally if the socket drops. */
+  watching?(): boolean;
   /** The call ended on the server (finished, or the host ended it early). */
   onEnd?(): void;
   /** Voice set-up data from another player. */
@@ -193,7 +195,8 @@ export function createCoop(hooks: CoopHooks, url: () => string = () => serverUrl
       status = 'closed';
       outbox.length = 0;
       // Mid-call the server keeps your officer for you: try to get back to them.
-      if (was === 'playing' && code && myName) rejoinLeft = REJOIN_TRIES;
+      const watching = (was === 'ended' || was === 'lobby') && hooks.watching?.();
+      if ((was === 'playing' || watching) && code && myName) rejoinLeft = REJOIN_TRIES;
       if (rejoinLeft > 0 && was !== 'idle') rejoinTimer = setTimeout(tryRejoin, rejoinMs);
       if (was !== 'idle') hooks.onClose();
     };

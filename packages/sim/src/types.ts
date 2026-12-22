@@ -507,6 +507,8 @@ export type Mission = {
 export type ObjectiveStatus = 'active' | 'done' | 'failed';
 
 export type Frame = {
+  /** First officer shot this tick, before damage can force a drop or a fall. */
+  atShot?: { si: number; driver: Frame['driver']; groundGun: Frame['groundGun'] };
   t: number;
   officer: {
     pos: Vec3;

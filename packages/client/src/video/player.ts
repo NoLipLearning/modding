@@ -1,7 +1,8 @@
+import type { WatchState } from '@ci/sim';
 import * as THREE from 'three';
 import { tellSexes } from '../audio/voiceTone';
 import {
-  buildPlan,
+  buildAdaptivePlan,
   camAt,
   skipAt,
   slowExtra,
@@ -28,7 +29,7 @@ import { camOffClockAt, camOffLook, type CamOffLook } from '../render/camOff';
 import type { Gore } from '../render/gore';
 import type { WorldViews } from '../views';
 import { createVideoControls } from '../ui/videoControls';
-import { frameAt, frameIndex } from './frames';
+import { frameAt, frameIndex, shotFrame } from './frames';
 import { drawVideoOverlay, FACE_OBSCURED } from './overlay';
 import { canExport, createExporter } from './export';
 import { CUTAWAY_EVERY, createCutaway } from './cutaway';
@@ -130,6 +131,8 @@ export function createVideoPlayer(d: VideoDeps) {
   let di = 0;
   let ei = 0;
   let paused = false;
+  let seekId = 0;
+  let lastHostSeek: number | undefined;
   /** The last jump cut: how much was skipped, and the footage time it landed on. */
   let jumped: { by: number; at: number } | null = null;
   let orbitT = 0;
@@ -247,7 +250,7 @@ export function createVideoPlayer(d: VideoDeps) {
   /** The director's cut: whose bodycam the plan wants right now. */
   function followCut(): void {
     if (!autoCam || !rec || !plan || phase !== 'play') return;
-    switchCam(camAt(plan.camCuts, rec, t, ownCam));
+    switchCam(frozen?.f.orbit?.shot?.oi ?? (frozen?.f.orbit?.shot ? 0 : camAt(plan.camCuts, rec, t, ownCam)));
   }
 
   /** Switches to another officer's bodycam, keeping the place in the video. */
@@ -277,24 +280,9 @@ export function createVideoPlayer(d: VideoDeps) {
   /** A caption stays up as long as its line took to say (older recordings have no length: a guess). */
   const heldFor = (e: { dur?: number }, guess: number) => (e.dur !== undefined ? e.dur + 0.6 : guess);
 
-  function applyEvent(e: SimEvent, live: boolean): void {
-    if (e.type === 'cmd' || e.type === 'ask')
-      captions.push({ who: officerName(e), text: e.text, until: e.t + heldFor(e, 2.6) });
-    else if (e.type === 'speak')
-      captions.push({
-        who:
-          e.who === 'driver'
-            ? speakerName('driver', undefined, e.si ? rec?.extras?.[e.si - 1]?.label : rec?.suspect)
-            : e.who === 'civilian' || e.who === 'medic'
-              ? speakerName(e.who, rec?.civilians?.find((c) => c.id === e.civ)?.name)
-              : officerName(e),
-        text: e.tag ? `(${e.tag}) ${e.text}` : e.text,
-        until: e.t + heldFor(e, 2.6),
-      });
-    else if (e.type === 'radio')
-      captions.push({ who: 'DISPATCH', text: e.text, until: e.t + heldFor(e, 4.5) });
-    if (captions.length > 2) captions.shift();
-    if (e.type === 'officerHit' && (e.oi ?? 0) === camIdx) lastHit = e.t;
+  let delayImpact: SimEvent | undefined;
+  const pendingImpact: SimEvent[] = [];
+  function impactEffects(e: SimEvent, live: boolean) {
     if (
       e.type === 'shot' ||
       e.type === 'down' ||
@@ -321,6 +309,27 @@ export function createVideoPlayer(d: VideoDeps) {
         live,
       );
     if (e.type === 'shot' || e.type === 'brawlHit') d.views.jolt(e);
+  }
+  function applyEvent(e: SimEvent, live: boolean): void {
+    if (e.type === 'cmd' || e.type === 'ask')
+      captions.push({ who: officerName(e), text: e.text, until: e.t + heldFor(e, 2.6) });
+    else if (e.type === 'speak')
+      captions.push({
+        who:
+          e.who === 'driver'
+            ? speakerName('driver', undefined, e.si ? rec?.extras?.[e.si - 1]?.label : rec?.suspect)
+            : e.who === 'civilian' || e.who === 'medic'
+              ? speakerName(e.who, rec?.civilians?.find((c) => c.id === e.civ)?.name)
+              : officerName(e),
+        text: e.tag ? `(${e.tag}) ${e.text}` : e.text,
+        until: e.t + heldFor(e, 2.6),
+      });
+    else if (e.type === 'radio')
+      captions.push({ who: 'DISPATCH', text: e.text, until: e.t + heldFor(e, 4.5) });
+    if (captions.length > 2) captions.shift();
+    if (e.type === 'officerHit' && (e.oi ?? 0) === camIdx) lastHit = e.t;
+    if (delayImpact && e.t === delayImpact.t) pendingImpact.push(e);
+    else impactEffects(e, live);
     d.views.officerAct(e);
     tools.event(e, live, camIdx);
     if (!live) return;
@@ -335,7 +344,9 @@ export function createVideoPlayer(d: VideoDeps) {
         sfx.shot();
         flash = 1;
       } else {
-        const mz = d.views.driver.gun.localToWorld(new THREE.Vector3(0, -0.2, 0.03));
+        const mz = ((e.si ? d.views.extras[e.si - 1] : null) ?? d.views.driver).gun.localToWorld(
+          new THREE.Vector3(0, -0.2, 0.03),
+        );
         d.views.flashes.flash(mz, 1);
         sfx.shot(mz);
         flash = Math.max(flash, 0.4);
@@ -380,8 +391,10 @@ export function createVideoPlayer(d: VideoDeps) {
   }
 
   /** Jumps to time `to`: rebuilds gore from the events up to `to` and re-settles the camera rig. */
-  function seek(to: number): void {
+  function seek(to: number, hold?: Freeze): void {
     if (!rec || !plan) return;
+    pendingImpact.length = 0;
+    seekId++;
     t = Math.max(0, Math.min(plan.duration, to));
     jumped = null;
     phase = 'play';
@@ -393,7 +406,9 @@ export function createVideoPlayer(d: VideoDeps) {
     tools.reset();
     captions = [];
     ei = 0;
+    delayImpact = hold?.orbit && rec.frames[frameIndex(rec.frames, t)]?.atShot ? hold.orbit.shot : undefined;
     applyUpTo(t, false);
+    delayImpact = undefined;
     fi = plan.freezes.findIndex((f) => f.t > t + 1e-6);
     if (fi < 0) fi = plan.freezes.length;
     vi = plan.voiceovers.findIndex((v) => v.t > t);
@@ -458,6 +473,7 @@ export function createVideoPlayer(d: VideoDeps) {
   /** Plays a recording; on a co-op call, from bodycam `startCam` (your own). */
   function start(r: Recording, rv: Review, startCam = 0, quiet = false): void {
     runs++;
+    pendingImpact.length = 0;
     rec = r;
     camIdx = r.officers && startCam < r.officers.length ? startCam : 0;
     d.views.setTeammates(r.officers ?? [], r.officers ? camIdx : -1);
@@ -474,6 +490,8 @@ export function createVideoPlayer(d: VideoDeps) {
     dash = car ? { x: car.pos.x, y: car.pos.y, z: car.pos.z, yaw: car.rotY ?? 0 } : null;
     angle = 'auto';
     ownCam = camIdx;
+    seekId = 0;
+    lastHostSeek = undefined;
     autoCam = !!r.officers && r.officers.length > 1;
     viewList = r.officers
       ? r.officers.length > 1
@@ -497,8 +515,8 @@ export function createVideoPlayer(d: VideoDeps) {
     d.views.setExtras(r.extras?.map((x, i) => x.look ?? looks.extras[i]) ?? []);
     d.views.setDriverLook(looks.driver);
     // Lines heard in recent videos of this call are skipped where another fits (plan V4).
-    const heard = heardFor(r.incidentId);
-    plan = buildPlan(r, rv, d.faceBlur() ? `${incident.intro} ${FACE_OBSCURED}` : incident.intro, {
+    const heard = r.officers?.length ? [] : heardFor(r.incidentId);
+    plan = buildAdaptivePlan(r, rv, d.faceBlur() ? `${incident.intro} ${FACE_OBSCURED}` : incident.intro, {
       avoid: heard,
     });
     if (!quiet) rememberHeard(r.incidentId, plan);
@@ -766,6 +784,68 @@ export function createVideoPlayer(d: VideoDeps) {
   }
 
   /** Advances by real time `dt`. */
+  // Broadcast only clocks and indices. Every player already has the incident log.
+  function watchState(): WatchState {
+    return {
+      on: true,
+      t,
+      paused,
+      seekId,
+      directorCam: ownCam,
+      phase: phase === 'dispatch' ? 'intro' : phase,
+      dispatch: phase === 'dispatch',
+      holdIndex: frozen ? fi - 1 : -1,
+      elapsed: frozen?.el ?? (phase === 'play' ? 0 : phaseT),
+    };
+  }
+
+  function followWatch(s: WatchState): void {
+    if (!plan || !rec || !s.on || !Number.isFinite(s.t) || typeof s.paused !== 'boolean') return;
+    const target = s.dispatch && plan.dispatch ? 'dispatch' : (s.phase ?? 'play');
+    if (!['intro', 'dispatch', 'play', 'outro'].includes(target)) return;
+    if (
+      s.directorCam !== undefined &&
+      Number.isInteger(s.directorCam) &&
+      s.directorCam >= 0 &&
+      s.directorCam < (rec.officers?.length ?? 0)
+    )
+      ownCam = s.directorCam;
+    const elapsed = Number.isFinite(s.elapsed) ? Math.max(0, s.elapsed!) : 0;
+    const scrub = lastHostSeek !== undefined && s.seekId !== lastHostSeek;
+    lastHostSeek = s.seekId;
+    const tolerance = s.paused || scrub || paused !== s.paused ? 0.000001 : 0.14;
+    paused = s.paused;
+    if (target !== 'play') {
+      const changed = phase !== target;
+      if (changed) {
+        seek(target === 'outro' ? plan.duration : 0);
+        phase = target;
+      }
+      if (changed || (s.elapsed !== undefined && Math.abs(phaseT - elapsed) > tolerance)) {
+        phaseT = elapsed;
+        if (target === 'dispatch') di = plan.dispatch!.lines.filter((l) => l.at < phaseT).length;
+      }
+      return;
+    }
+    const i = s.holdIndex ?? -1;
+    const hold = Number.isInteger(i) && i >= 0 ? plan.freezes[i] : undefined;
+    if (hold && Math.abs(hold.t - s.t) < 0.001) {
+      const changed = frozen?.f !== hold;
+      if (changed || phase !== 'play' || Math.abs(t - hold.t) > 0.000001) seek(hold.t, hold);
+      const crossesCut = hold.orbit && frozen && frozen.el >= 1.5 !== elapsed >= 1.5;
+      const maxDrift = hold.orbit ? Math.min(tolerance, 0.05) : tolerance;
+      if (changed || !frozen || crossesCut || Math.abs(frozen.el - elapsed) > maxDrift) {
+        fi = i + 1;
+        frozen = { f: hold, el: Math.min(hold.hold, elapsed) };
+        orbitT = hold.orbit ? frozen.el : 0;
+        cutAt = -1;
+        if (changed && !paused && elapsed < 0.2) say(hold.text, 'narrator', true);
+      }
+    } else if (phase !== 'play' || Math.abs(t - s.t) > tolerance || (s.holdIndex === -1 && frozen) || scrub) {
+      seek(s.t);
+    }
+  }
+
   function tick(dt: number): void {
     if (!plan || !rec || paused) return;
     phaseT += dt;
@@ -792,13 +872,19 @@ export function createVideoPlayer(d: VideoDeps) {
       if (frozen.el >= frozen.f.hold) frozen = null;
       return;
     }
+    if (pendingImpact.length) {
+      for (const e of pendingImpact) impactEffects(e, true);
+      pendingImpact.length = 0;
+    }
     const skip = skipAt(plan, t);
     if (skip) return jumpCut(skip[1]);
     const speed = speedAt(plan, t);
     let t1 = Math.min(plan.duration, t + dt * speed);
     const nf = plan.freezes[fi];
     if (nf && t1 >= nf.t) t1 = nf.t;
+    delayImpact = nf?.t === t1 && rec.frames[frameIndex(rec.frames, t1)]?.atShot ? nf.orbit?.shot : undefined;
     applyUpTo(t1, true);
+    delayImpact = undefined;
     const prevT = t;
     t = t1;
     const f = frameAt(rec.frames, t);
@@ -828,16 +914,23 @@ export function createVideoPlayer(d: VideoDeps) {
     if (!plan || !rec || !review) return;
     followCut();
     const cam = d.views.camera;
-    const f = frameAt(rec.frames, t);
-    const orbit = phase === 'play' && !!frozen?.f.orbit;
+    const raw = frameAt(rec.frames, frozen?.f.orbit?.shot?.t ?? t);
+    const reconstruction = phase === 'play' ? frozen?.f.orbit : undefined;
+    const shot = reconstruction?.shot;
+    const f = raw && shot ? shotFrame(raw) : raw;
+    const orbit = !!reconstruction && orbitT >= 1.5;
+    const shooter = shot?.oi ? f?.others?.[shot.oi - 1] : f?.officer;
+    const suspect = shot?.si ? f?.extras?.[shot.si - 1] : f?.driver;
+    const origin = shot?.from ?? shooter?.pos;
+    const impact = shot?.hit && 'p' in shot.hit ? shot.hit.p : suspect?.pos;
     let secOn = false;
-    const dashOn = !orbit && phase === 'play' && dashActive();
+    const dashOn = !reconstruction && phase === 'play' && dashActive();
     const fo = f ? camOf(f) : null;
     const speed = clipMode ? 1 : speedAt(plan, t);
     const live = phase === 'play' && !frozen && !paused;
     if (f && fo) {
       d.views.applyFrame(f);
-      d.views.applyTeammates(f);
+      d.views.applyTeammates(f, true);
       const r = rig.update(fo, 0);
       cam.position.set(r.pos.x, r.pos.y, r.pos.z);
       cam.quaternion.set(...r.quat);
@@ -852,7 +945,7 @@ export function createVideoPlayer(d: VideoDeps) {
       );
       tools.pose(fo, camIdx, t, r.bobX * 0.6, r.bobY, live ? dt * speed : 0);
       if (camOff) d.chest.camOff(camOff.lower, camOff.reach, camOff.press);
-      const sec = !orbit && !dashOn && phase === 'play' ? secAt(f, fo) : null;
+      const sec = !reconstruction && !dashOn && phase === 'play' ? secAt(f, fo) : null;
       if (sec) {
         cam.position.copy(sec.pos);
         cam.lookAt(sec.look);
@@ -878,25 +971,27 @@ export function createVideoPlayer(d: VideoDeps) {
         cam.rotation.set(-0.03, dash.yaw + Math.PI, 0);
         d.chest.set(0, 0, 0, 0, 0, fo.fl);
       }
-      if (orbit) {
-        const o = fo.pos;
-        const dr = f.driver.pos;
-        const cx = (o.x + dr.x) / 2;
-        const cz = (o.z + dr.z) / 2;
-        const dist = Math.hypot(o.x - dr.x, o.z - dr.z);
-        const rad = Math.max(5.5, dist * 0.9 + 3);
-        const ang = Math.atan2(o.x - dr.x, o.z - dr.z) + Math.PI / 2 + orbitAngle(orbitT);
-        cam.position.set(cx + Math.sin(ang) * rad, 3.4, cz + Math.cos(ang) * rad);
-        cam.lookAt(cx, 0.9, cz);
+      if (orbit && origin && impact) {
+        const u = Math.min(1, (orbitT - 1.5) / Math.max(0.1, (frozen?.f.hold ?? 5.5) - 1.5));
+        const ease = (1 - Math.cos(Math.PI * u)) / 2;
+        const dx = origin.x - impact.x,
+          dz = origin.z - impact.z;
+        const cx = (origin.x + impact.x) / 2,
+          cz = (origin.z + impact.z) / 2;
+        const rad = Math.max(4.75, Math.hypot(dx, dz) * 0.85 + 1.4) - 0.54 * Math.sin(Math.PI * u);
+        const ang = Math.atan2(dx, dz) - ((26 + 111 * ease) * Math.PI) / 180;
+        const y = shooter?.pos.y ?? 0;
+        cam.position.set(cx + Math.sin(ang) * rad, y + 1.86 + 0.86 * ease, cz + Math.cos(ang) * rad);
+        cam.lookAt(cx, (origin.y + impact.y) / 2 - 0.28, cz);
         d.chest.set(0, 0, 0, 0, 0, fo.fl);
       }
       if (wide) {
-        off.root.position.set(fo.pos.x, 0, fo.pos.z);
+        off.root.position.set(fo.pos.x, fo.pos.y - (fo.crouch ? 0.35 : 0), fo.pos.z);
         off.root.rotation.y = fo.yaw + Math.PI;
         const pose = POSES.offLow.map((v, i) => v + ((POSES.offAim[i] ?? v) - v) * fo.aimBlend);
-        off.applyPose(fo.alive ? pose : POSES.down);
-        off.gun.visible = fo.alive && fo.weapon !== 0;
-        off.tools.set(fo.weapon, fo.recoil, f.t);
+        off.applyPose(fo.seated ? POSES.sit : fo.alive ? pose : POSES.down);
+        off.gun.visible = fo.alive && !fo.seated && fo.weapon !== 0;
+        off.tools.set(fo.weapon, fo.recoil, f.t, true, fo.lg);
         off.update(f.t);
       }
     }
@@ -910,7 +1005,7 @@ export function createVideoPlayer(d: VideoDeps) {
     const fa = rec.frames[i]!;
     const fb = rec.frames[i - 1];
     const av = fb && fa.t > fb.t ? Math.abs(camOf(fa).yaw - camOf(fb).yaw) / (fa.t - fb.t) : 0;
-    const fov = dashOn ? 100 : secOn ? 88 : 74;
+    const fov = orbit ? 51 : dashOn ? 100 : secOn ? 88 : 74;
     if (cam.fov !== fov) {
       cam.fov = fov;
       cam.updateProjectionMatrix();
@@ -922,9 +1017,10 @@ export function createVideoPlayer(d: VideoDeps) {
       }
       // Feet to head of both people, and the line between them.
       let n = 0;
-      for (const p of [fo.pos, f.driver.pos])
+      for (const p of [origin ?? fo.pos, impact ?? f.driver.pos])
         for (const [dx, y, dz] of BODY_SAMPLES) focus[n++]!.set(p.x + dx, y, p.z + dz);
-      focus[n]!.set((fo.pos.x + f.driver.pos.x) / 2, 1.0, (fo.pos.z + f.driver.pos.z) / 2);
+      if (origin && impact)
+        focus[n]!.set((origin.x + impact.x) / 2, (origin.y + impact.y) / 2, (origin.z + impact.z) / 2);
       if (orbitT < cutAt || orbitT - cutAt >= CUTAWAY_EVERY) {
         cutAt = orbitT;
         cutaway.clear(cam.position, focus);
@@ -937,7 +1033,7 @@ export function createVideoPlayer(d: VideoDeps) {
         damage,
         angVel: av,
         rollShutter: 0,
-        flash,
+        flash: orbit ? 0 : flash,
         recon: orbit,
         fade: camOff?.black ? 1 : 0,
         drops: d.gore.lens,
@@ -958,12 +1054,15 @@ export function createVideoPlayer(d: VideoDeps) {
       speed,
       paused,
       ...(jumped && t - jumped.at < 1.6 ? { jumped: jumped.by } : {}),
-      frozen: frozen?.f ?? null,
+      frozen:
+        reconstruction && !orbit && frozen
+          ? { ...frozen.f, label: 'FIRST ROUND FIRED', target: null }
+          : (frozen?.f ?? null),
       frozenEl: frozen?.el ?? 0,
       orbit,
       angle: (shotNow = dashOn ? 'dash' : secOn ? 'sec' : 'body'),
       ...(secOn && secTag ? { secTag } : {}),
-      captions,
+      captions: reconstruction ? [] : captions,
       plan,
       suspect: (rec?.suspect ?? 'Driver').toUpperCase(),
       ...(rec.officers ? { unit: rec.officers[camIdx]?.toUpperCase() } : {}),
@@ -995,6 +1094,8 @@ export function createVideoPlayer(d: VideoDeps) {
   return {
     start,
     makeClip,
+    watchState,
+    followWatch,
     /** Which camera the last frame came from (test hook). */
     shot: () => (shotNow === 'body' && fallen ? 'fall' : shotNow),
     makeReel,
@@ -1014,6 +1115,7 @@ export function createVideoPlayer(d: VideoDeps) {
     setView,
     /** Upper bound on how long the video can take to reach the end card, in real seconds. */
     info: () => ({
+      watchState: watchState(),
       phase,
       paused,
       cam: camIdx,

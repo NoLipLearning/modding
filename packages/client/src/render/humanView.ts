@@ -229,7 +229,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
   // Held things sit in the middle of the big mitt, a size up so they are not lost in it.
   const held = group(R.hand, 0, -0.1, 0.02);
   held.scale.setScalar(1.4);
-  const gun = group(held, 0, -0.19, 0.09);
+  const gun = group(held, 0, 0, 0);
   // A size up again: a normal pistol vanishes against the goofy mitts.
   gun.scale.setScalar(1.5);
   // The hand's -y runs out along the arm, past the knuckles. The tool models point their barrel

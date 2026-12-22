@@ -86,9 +86,12 @@ export function asSuspect<T>(world: World, i: number, fn: () => T): T {
   }
 }
 
-/** Still someone to deal with: not cuffed, down, escaped or helped. */
+/**
+ * Still someone to deal with: not cuffed, down, escaped, helped or dead. Dead counts whatever his pose:
+ * an untreated overdose dies sitting at the wheel, and used to hold the call (and the shift) open forever.
+ */
 export const unresolved = (d: Driver): boolean =>
-  d.state !== 'cuffed' && d.state !== 'down' && !d.escaped && !d.aided;
+  d.state !== 'cuffed' && d.state !== 'down' && !d.escaped && !d.aided && !d.bledOut;
 
 /**
  * Which suspect an order from the current officer is for: the one most nearly in front of the

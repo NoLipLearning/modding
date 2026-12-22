@@ -1,3 +1,4 @@
+import { rememberShot } from './recorder';
 import { fakeDown, wildDamage } from './driver/wildcards';
 import { hitZone, shaky, SHAKY_AIM, woundOfficer } from './officerWounds';
 import { noteWound } from './bleed';
@@ -330,6 +331,7 @@ export function officerFire(world: World): void {
     const si = hit?.kind === 'driver' ? (hit.si ?? 0) : targetSuspect(world);
     asSuspect(world, si, () => {
       const th = threatNow(world);
+      rememberShot(world, si);
       noteForce(world, 'shot');
       world.events.push({
         t: world.t,
