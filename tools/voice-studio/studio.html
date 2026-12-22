@@ -60,7 +60,7 @@
   .stats { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 8px 0 0 } .stats b { font-size: 21px; display: block; line-height: 1.2 }
   table { width: 100%; border-collapse: collapse } td, th { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line) } th { color: var(--dim); font-weight: 600; font-size: 13px } ol { padding-left: 20px } li { margin: 6px 0 }
 
-  footer { background: #0a0e10; border-top: 1px solid var(--line) } #logbtn { width: 100%; display: flex; gap: 10px; text-align: left; border-radius: 0; background: none; padding: 7px 14px; font-weight: 400; font-size: 13px; color: var(--dim) } #logbtn b { color: var(--ink) } #logbtn span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  footer { background: #0a0e10; border-top: 1px solid var(--line) } .foot { display: flex; align-items: center } .foot label { white-space: nowrap; font-size: 13px; color: var(--ink); padding-right: 12px } .foot select { width: auto; padding: 2px 6px; margin-left: 4px } #logbtn { flex: 1; min-width: 0; display: flex; gap: 10px; text-align: left; border-radius: 0; background: none; padding: 7px 14px; font-weight: 400; font-size: 13px; color: var(--dim) } #logbtn b { color: var(--ink) } #logbtn span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
   #log { height: 190px; overflow: auto; margin: 0; padding: 4px 14px 10px; font: 13px/1.45 Consolas, ui-monospace, monospace; white-space: pre-wrap } #log .warn { color: var(--gold) } #log .error { color: var(--bad) }
 
   @media (max-width: 1100px) { .plantop { grid-template-columns: minmax(0, 1fr) } .plantable :is(th, td):is(:nth-child(4), :nth-child(10)) { display: none } }
@@ -155,6 +155,11 @@
 
 <section id="setup"><div class="wide">
   <div class="card">
+    <h2>How much of this computer it may use</h2>
+    <div id="powers"></div>
+    <p class="dim small">Same voices, just slower. It works right away, also in the middle of a job, and is the same as the Computer use menu at the bottom of the window. This does not free the card's memory: before a big game, press Stop and close the app. Finished clips are kept, and it carries on from there next time.</p>
+  </div>
+  <div class="card">
     <h2>Speed</h2>
     <label class="block"><input type="radio" name="prec" value="fp16"> Turbo: about twice as fast on this card</label>
     <label class="block"><input type="radio" name="prec" value="bf16"> Standard: exactly how the first 7,567 lines were made</label>
@@ -195,7 +200,8 @@
 </main>
 
 <footer>
-  <button id="logbtn" aria-expanded="false"><b>Live log</b><span id="lastlog"></span><i id="logarrow">Show</i></button>
+  <div class="foot"><button id="logbtn" aria-expanded="false"><b>Live log</b><span id="lastlog"></span><i id="logarrow">Show</i></button>
+    <label title="How much of this computer making voices may use. Slower, same voices.">Computer use <select id="power"></select></label></div>
   <pre id="log" hidden></pre>
 </footer>
 <div id="toast" role="status" hidden></div>
@@ -532,8 +538,13 @@ $('#plantable').onclick = e => {
 };
 
 // ---- settings
+const POWER = [[100, 'Full power', 'when you are away from it'], [60, 'Balanced', 'for browsing and videos'], [35, 'Light', 'for working on it at the same time'], [15, 'Very light', 'for when it still gets in your way']];
+$('#power').innerHTML = POWER.map(([p, w]) => `<option value="${p}">${w}</option>`).join('');
+$('#powers').innerHTML = POWER.map(([p, w, when]) => `<label class="block"><input type="radio" name="power" value="${p}"><span><b>${w}</b>: about ${p}% of the graphics card, ${when}. ${p === 100 ? 'Fastest' : `Takes about ${(100 / p).toFixed(1).replace('.0', '')} times as long`}: 1,000 lines in about ${fmt(4800 * 100 / p)}.</span></label>`).join('');
+const showPower = p => { $('#power').value = p; $$('input[name=power]').forEach(r => { r.checked = +r.value === p; }); };
+$$('#power, input[name=power]').forEach(i => { i.onchange = () => { showPower(+i.value); post('settings', { power: +i.value }); }; });
 function showSettings(s) {
-  settingsShown = true; $$('input[name=prec]').forEach(r => r.checked = r.value === s.precision);
+  settingsShown = true; showPower(s.power || 100); $$('input[name=prec]').forEach(r => r.checked = r.value === s.precision);
   $('#graphs').checked = !!s.graphs; $('#heard').checked = s.order === 'heard'; $('#words').checked = !!s.words; $$('#voices input').forEach(c => c.checked = (s.voices || []).includes(c.value));
 }
 $$('input[name=prec], #graphs, #heard, #words, #voices input').forEach(i => i.onchange = async () => {
