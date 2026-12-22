@@ -27,6 +27,7 @@ import {
   struggle,
   taseScreams,
   wantsWeapon,
+  offTheGround,
 } from './struggle';
 
 import { sceneHeld, scenePose } from '../scene';
@@ -631,6 +632,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       break;
     case 'cuffed':
       target = POSES.cuffed;
+      if (d.ragdoll && (d.loaded || d.stage?.busy) && d.t > 1) offTheGround(world);
       if (d.loaded) {
         // In the back of the patrol car, turned to whoever stands at the open door.
         const back = spot(world, 'unitSeat');

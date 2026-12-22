@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { buildCatalog, dist2d, type Vec3 } from '@ci/shared';
 import {
   callEnding,
@@ -17,9 +17,10 @@ import { contentFolder } from './content';
 
 /** "The Eighty Dollar Ticket", played from the window to the back seat with nothing but a player's keys. */
 const REAL = buildCatalog(contentFolder('levels'), contentFolder('real'));
-const CALL = REAL.incidents['real-eighty-dollar-ticket']!;
+const CALL = REAL.incidents.find((i) => i.id === 'real-eighty-dollar-ticket')!;
+let last: World;
 const make = (seed = 1): World =>
-  createWorld(REAL.levels[CALL.level]!, CALL, { seed, driverMode: 'asHappened' });
+  (last = createWorld(REAL.levels[CALL.level]!, CALL, { seed, driverMode: 'asHappened' }));
 
 const flag = (w: World, f: string) => w.mission.flags.includes(f);
 const unit = (w: World) => w.cars.find((c) => c.id === 'unit')!;
@@ -63,11 +64,11 @@ function follow(w: World): Partial<PlayerInput> {
 function asItWas(seed = 1, taser = true): World {
   const w = make(seed);
   walkTo(w, 'driverDoor', 0.6);
-  expect(until(w, 90, () => flag(w, 'writeIt'), () => face(w, w.driver.pos))).toBe(true);
+  expect(until(w, 150, () => flag(w, 'writeIt'), () => face(w, w.driver.pos))).toBe(true);
   walkTo(w, 'patrolCar', 3.4);
   go(w);
   walkTo(w, 'driverDoor', 0.6);
-  expect(until(w, 200, () => flag(w, 'left:leave'), () => face(w, w.driver.pos))).toBe(true);
+  expect(until(w, 300, () => flag(w, 'left:leave'), () => face(w, w.driver.pos))).toBe(true);
   // Back to the car and after it.
   const door = () => {
     const c = unit(w);
@@ -105,11 +106,21 @@ function asItWas(seed = 1, taser = true): World {
   return w;
 }
 
+afterEach(() => {
+  if (!process.env.SHOW) return;
+  const w = last;
+  const o = w.officer.pos;
+  console.log(
+    w.events.filter((e) => !['footstep', 'cutOff'].includes(e.type)).map((e) => `${e.t.toFixed(1)} ${JSON.stringify({ ...e, t: undefined, a: undefined, b: undefined, ragdoll: undefined }).slice(0, 150)}`).join('\n'),
+    `\nEND ${w.t.toFixed(1)} officer ${o.x.toFixed(1)},${o.z.toFixed(1)} driver ${w.driver.state} ${w.driver.pos.x.toFixed(1)},${w.driver.pos.y.toFixed(1)},${w.driver.pos.z.toFixed(1)} truck ${stopCar(w)?.pos.x},${stopCar(w)?.pos.z} unit ${unit(w).pos.x.toFixed(1)},${unit(w).pos.z.toFixed(1)}`,
+    JSON.stringify(w.scene), w.mission.flags.join(),
+  );
+});
+
 describe('the eighty dollar ticket', () => {
   it('goes the way it went when the player lets it', () => {
     const w = asItWas();
     const all = texts(w);
-    if (process.env.SHOW) for (const e of w.events) if (['speak', 'radio', 'flag'].includes(e.type)) console.log(e.t.toFixed(1), JSON.stringify(e).slice(0, 170));
     expect(all.some((t) => t.includes('country girl'))).toBe(true);
     expect(callEnding(w)?.id).toBe('country');
     expect(scenePlaying(w)).toBe(false);

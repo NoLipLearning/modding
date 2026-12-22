@@ -117,18 +117,24 @@ export function struggleDrive(world: World): void {
   if (world.rngFx.next() < 0.15) twitch(rd, world.rngFx, rd.style.twitch * 0.5);
 }
 
-/** He made it onto hands and knees: the body is animated again, getting to its feet. */
-export function standUp(world: World): void {
+/** A body that was lying there loose is animated again, starting on hands and knees. */
+export function offTheGround(world: World): void {
   const d = world.driver;
   d.ragdoll = null;
   d.ragdolled = false;
   d.settledLogged = false;
-  d.handsBehind = false;
   d.pose = POSES.crawl.slice();
   d.blend = POSES.crawl.slice();
   d.prevPose = POSES.crawl.slice();
   d.prevPos = { ...d.pos };
   d.prevYaw = d.yaw;
+}
+
+/** He made it onto hands and knees and is getting to his feet. */
+export function standUp(world: World): void {
+  const d = world.driver;
+  d.handsBehind = false;
+  offTheGround(world);
   setState(world, 'rising');
   world.events.push({ t: world.t, type: 'getUp', pos: { ...d.pos } });
 }

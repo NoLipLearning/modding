@@ -2034,7 +2034,8 @@
               "max": 9
             },
             {
-              "wait": 2
+              "wait": 6,
+              "if": "tasedInYard"
             }
           ],
           "next": "gives"
