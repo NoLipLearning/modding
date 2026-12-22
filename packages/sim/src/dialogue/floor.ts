@@ -343,14 +343,25 @@ export type SayOpts = {
   beat?: number;
 };
 
-/** Says a scene script's line this instant, and returns how many seconds it takes (0 if they can't). */
-export function sceneLine(world: World, line: Line): number {
+/**
+ * Says a scene script's line this instant, and returns how many seconds it takes (0 if they can't).
+ * `over`: whoever is speaking at the scene carries on underneath, and the time is until both are done.
+ */
+export function sceneLine(world: World, line: Line, over = false): number {
   const e = { ...line, t: world.t } as SpokenEvent;
   if (speakerDead(world, e)) return 0;
   const lane = laneOf(e);
-  cut(world, lane);
+  const under = over && lane === 'talk' ? (world.floor.now.talk?.until ?? 0) : 0;
+  if (under > world.t && e.type === 'speak') e.over = true;
+  else cut(world, lane);
   start(world, e, lane, world.t);
-  return e.dur ?? 0;
+  const n = world.floor.now[lane];
+  if (n && under > n.until) {
+    n.until = under;
+    world.floor.endedAt[lane] = under;
+    world.floor.freeAt[lane] = under + FLOOR_GAP;
+  }
+  return Math.max(e.dur ?? 0, under - world.t);
 }
 
 /**

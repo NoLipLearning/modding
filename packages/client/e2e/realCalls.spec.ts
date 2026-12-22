@@ -30,6 +30,8 @@ const choose = (page: Page, i: number) =>
 
 test('the Real Calls screen opens a scene that answers the choices', async ({ page }) => {
   await openGame(page);
+  // The videos behind the calls are listed for the developer, not on the players' screen.
+  await expect(page.locator('#devRealSources')).toContainText('made up, no video');
   await menuTo(page, 'real');
   const card = page.locator('[data-real="real-professional-courtesy"]');
   await expect(card).toBeVisible();
