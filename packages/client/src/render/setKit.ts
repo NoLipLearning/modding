@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { paint, PartKit } from './partKit';
+import { TICKET_PIECES } from './ticketPlace';
 
 /**
  * The pieces a call's scene is dressed with (`stage.pieces` in an incident; the names are in
@@ -94,6 +95,8 @@ const PIECES: Record<string, Make> = {
     k.tube(0xc8c4b8, [0.035, 0.035, 0.3], [-0.3, 0.05, -0.1], [H, -0.9, 0]);
     return k.build('set:mail');
   },
+  // The $80 ticket stop's church, yard and ground.
+  ...TICKET_PIECES,
 };
 /** Every name a piece's `kind` may use. */
 export const SET_KINDS: readonly string[] = Object.keys(PIECES);
