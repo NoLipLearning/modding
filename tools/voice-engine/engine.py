@@ -200,6 +200,20 @@ def seed_for(key: str, text: str, attempt: int) -> int:
 
 
 _LINES: list | None = None
+_NEXT: dict | None = None
+
+
+def next_batch(fresh: bool = False) -> dict:
+    """Lines that are written but not in the game yet, to be recorded first (tools/voice-studio/next-batch.py), or {}."""
+    global _NEXT
+    if _NEXT is None or fresh:
+        path = 'tools/voice-studio/next-batch.json'
+        if shutil.which('git') and not os.getenv('PD_LOCAL_LINES') and not git('rev-parse', '--verify', '--quiet', f'origin/{GAME}').returncode:
+            r = git('show', f'origin/{GAME}:{path}')
+            _NEXT = json.loads(r.stdout) if r.returncode == 0 else {}
+        else:
+            _NEXT = read_json(REPO / path, None) or {}
+    return _NEXT
 
 
 def latest_lines(live: Live | None = None) -> list:
@@ -219,6 +233,12 @@ def latest_lines(live: Live | None = None) -> list:
                 raise SystemExit(f'Cannot read {REPO / "content/voices/lines.json"}. Run this from the game folder.')
             if live:
                 live.log('Line list: content/voices/lines.json in this folder (could not reach GitHub).', 'warn')
+        there = {f'{l["voice"]}/{l["key"]}' for l in _LINES}
+        for l in next_batch().get('lines', []):
+            if l['k'] not in there:
+                there.add(l['k'])
+                voice, key = l['k'].split('/')
+                _LINES.append(dict(voice=voice, key=key, text=l['t']))
     return _LINES
 
 

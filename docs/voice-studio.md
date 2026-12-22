@@ -80,6 +80,11 @@ fits after all, gets 3 new ones to pick from (_Fix wrong voices_, or _Sample eve
 
 The live log is the bar along the bottom; click it to open.
 
+**New calls before they are in the game:** `python3 tools/voice-studio/next-batch.py <batch.json> <branch>` writes
+`next-batch.json`. Once that is in the game branch the studio shows _Record new calls_: those lines only, call by call, in
+the voices people already have and in the officer's. New people get three voices to pick from first; then press it again. The
+clips land where they always do, so Send works before or after the calls are merged. Delete the file when they are in.
+
 **Word check:** after each new clip a second program (faster-whisper, on the processor) writes down what it hears and
 compares it with the script. It installs itself the first time the app opens (about 500 MB, in `Vox2\wordcheck`, never in
 the voice model's folder). The bottom bar always says whether it is on, installing, off or not working, and the log of a
