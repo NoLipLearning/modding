@@ -161,28 +161,32 @@ const CLUTTER: readonly Item[][] = [
   ],
 ];
 
-export function buildInterior(g: THREE.Object3D, p: { police?: boolean; key: string }): void {
+export function buildInterior(g: THREE.Object3D, p: { police?: boolean; suv?: boolean; key: string }): void {
   if (!p.police) {
     addBelongings(g, p.key);
     return;
   }
   const m = mats();
   // Floor, seat cushions and the backs of the front seats (with headrests).
-  mesh(new THREE.BoxGeometry(1.56, 0.01, 2.2), m.carpet, V(0, BELT + 0.005, -0.25), g, false);
+  // (The SUV's floor stops at the cage; what is behind it is in suvShape.ts.)
+  const back = p.suv ? 1.51 : 2.2;
+  mesh(new THREE.BoxGeometry(1.56, 0.01, back), m.carpet, V(0, BELT + 0.005, 0.85 - back / 2), g, false);
   for (const sx of [0.4, -0.4]) {
     mesh(new THREE.BoxGeometry(0.5, 0.05, 0.5), m.seat, V(sx, BELT + 0.03, -0.1), g, false);
-    const back = mesh(new THREE.BoxGeometry(0.5, 0.44, 0.12), m.seat, V(sx, 1.17, -0.46), g, false);
-    back.rotation.x = -0.12;
+    const rest = mesh(new THREE.BoxGeometry(0.5, 0.44, 0.12), m.seat, V(sx, 1.17, -0.46), g, false);
+    rest.rotation.x = -0.12;
     mesh(new THREE.BoxGeometry(0.26, 0.14, 0.1), m.seat, V(sx, 1.42, -0.52), g, false);
     for (const px of [-0.07, 0.07])
       mesh(new THREE.BoxGeometry(0.015, 0.06, 0.015), m.chrome, V(sx + px, 1.36, -0.51), g, false);
   }
   // Back bench, its headrests and the shelf under the rear window.
-  mesh(new THREE.BoxGeometry(1.4, 0.05, 0.5), m.seat, V(0, BELT + 0.03, -0.95), g, false);
-  mesh(new THREE.BoxGeometry(1.44, 0.42, 0.14), m.seat, V(0, 1.17, -1.24), g, false).rotation.x = -0.15;
-  for (const sx of [0.45, -0.45])
-    mesh(new THREE.BoxGeometry(0.24, 0.12, 0.08), m.seat, V(sx, 1.42, -1.29), g, false);
-  mesh(new THREE.BoxGeometry(1.5, 0.03, 0.12), m.trim, V(0, 1.38, -1.35), g, false);
+  if (!p.suv) {
+    mesh(new THREE.BoxGeometry(1.4, 0.05, 0.5), m.seat, V(0, BELT + 0.03, -0.95), g, false);
+    mesh(new THREE.BoxGeometry(1.44, 0.42, 0.14), m.seat, V(0, 1.17, -1.24), g, false).rotation.x = -0.15;
+    for (const sx of [0.45, -0.45])
+      mesh(new THREE.BoxGeometry(0.24, 0.12, 0.08), m.seat, V(sx, 1.42, -1.29), g, false);
+    mesh(new THREE.BoxGeometry(1.5, 0.03, 0.12), m.trim, V(0, 1.38, -1.35), g, false);
+  }
   // Dash: the long top, the gauge hood in front of the driver and the centre stack.
   mesh(new THREE.BoxGeometry(1.56, 0.1, 0.3), m.dash, V(0, BELT + 0.05, 0.73), g, false);
   mesh(new THREE.BoxGeometry(0.42, 0.07, 0.16), m.dash, V(0.4, 1.09, 0.66), g, false);
