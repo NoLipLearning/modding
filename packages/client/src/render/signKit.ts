@@ -75,6 +75,32 @@ export function paintTexture(text: string, color: number, aspect: number): THREE
   });
 }
 
+/** A worn spray-painted border seen from above: a dashed line up the middle, a claim on each side. */
+export function yardLineTexture(left: string, right: string): THREE.CanvasTexture {
+  return canvasTex(`yard:${left}:${right}`, 1024, 512, (x) => {
+    x.strokeStyle = x.fillStyle = '#f4f0e0';
+    x.lineWidth = 18;
+    x.setLineDash([62, 28]);
+    x.beginPath();
+    x.moveTo(500, 500);
+    x.lineTo(512, 10);
+    x.stroke();
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    x.font = '900 120px "Arial Black", Impact, sans-serif';
+    x.fillText(left, 250, 270, 420);
+    right.split(' ').forEach((w, i, all) => x.fillText(w, 770, 270 + (i - (all.length - 1) / 2) * 130, 420));
+    // Scuffed by fourteen hours of boots.
+    x.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < 500; i++) {
+      const a = Math.sin(i * 12.9898) * 43758.5453;
+      const c = Math.sin(i * 78.233) * 12543.123;
+      const r = 1 + (i % 5);
+      x.fillRect((a - Math.floor(a)) * 1024, (c - Math.floor(c)) * 512, r * 2, r);
+    }
+  });
+}
+
 /** Awning canvas: stripes of two colours along the width, with a scalloped edge darker. */
 export function stripeTexture(a: number, b: number, stripes: number): THREE.CanvasTexture {
   return canvasTex(`stripe:${a}:${b}:${stripes}`, 256, 64, (x) => {

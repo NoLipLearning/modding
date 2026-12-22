@@ -5,6 +5,7 @@ import { Batch, quadGeo, type Frame } from './batch';
 import { paintTexture, signTexture, stripeTexture } from './signKit';
 import { toon, toonUnique } from './style';
 import { litLevel } from './timeOfDay';
+import { cooler, lawnChair, noticeBoard, smoker, trailerEnd, yardLine, type Extras } from './trailerKit';
 import { chainTex } from './worldTex';
 
 type Building = NonNullable<Level['buildings']>[number];
@@ -29,6 +30,8 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
   const extra: THREE.Object3D[] = [];
   const flickers: THREE.MeshBasicMaterial[] = [];
   const blinks: THREE.MeshToonMaterial[] = [];
+  const ticks: ((t: number, lit: number) => void)[] = [];
+  const extras: Extras = { add: (o) => void extra.push(o), tick: (fn) => void ticks.push(fn) };
   const dark = toon(0x1a1b22);
   const footing = toon(0x3a3634);
   const roofTop = toon(0x4a4846);
@@ -511,6 +514,7 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
           b.box(toon(0x4a4640), 2.5, 0.42, 7.9, 0, 0.21, 0, f);
           b.box(toon(0x8a4a3a), 2.64, 0.18, 8.02, 0, 1.15, 0, f);
         }
+        if (lm.text) trailerEnd(b, f, glassLit, lm.text);
         break;
       }
       case 'tyres':
@@ -629,6 +633,21 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
           { frame: f },
         );
         for (const z of [-0.2, 0.2]) b.box(steel, 0.04, 0.85, 0.04, 0, 0.42, z, f);
+        break;
+      case 'smoker':
+        smoker(b, f, extras);
+        break;
+      case 'noticeboard':
+        noticeBoard(b, f, extras, lm.text ?? '');
+        break;
+      case 'yardline':
+        yardLine(f, extras, lm.text ?? '');
+        break;
+      case 'lawnchair':
+        lawnChair(b, f, lm.color ?? 0x2f8a5a);
+        break;
+      case 'cooler':
+        cooler(b, f, lm.color ?? 0x2a62b8);
         break;
       case 'chair': {
         const c = toon(lm.color ?? 0x3a7ad0);
@@ -785,6 +804,7 @@ export function buildShops(level: Level, root: THREE.Object3D, into?: Batch): Sh
   const lit = litLevel();
   return {
     update(t) {
+      for (const fn of ticks) fn(t, lit);
       for (const m of blinks) m.emissiveIntensity = (t % 1.6 < 0.8 ? 3 : 0.05) * (0.4 + lit);
       flickers.forEach((m, i) => {
         const on = Math.sin(t * 11 + i * 3) + Math.sin(t * 29 + i) > -0.6;
