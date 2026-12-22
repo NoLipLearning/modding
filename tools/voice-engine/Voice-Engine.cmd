@@ -30,7 +30,7 @@ echo    2   Speed test                  (30 lines old way vs new way, about 10 t
 echo    3   Quick try: make 20 lines
 echo    4   Make all the voices         (overnight; safe to close and start again)
 echo    5   Send finished voices to the game and GitHub
-echo    6   Turn on the word check      (one-time install, about 200 MB)
+echo    6   Turn on the word check      (one-time install, about 500 MB)
 echo    7   Open the live page for the last run
 echo    0   Exit
 echo.
@@ -42,7 +42,7 @@ if "%N%"=="2" %ENGINE% bench
 if "%N%"=="3" %ENGINE% run --limit 20
 if "%N%"=="4" %ENGINE% run
 if "%N%"=="5" %ENGINE% send --save
-if "%N%"=="6" "%PY%" -m pip install faster-whisper
+if "%N%"=="6" %ENGINE% words
 if "%N%"=="7" %ENGINE% page
 echo.
 pause

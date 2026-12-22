@@ -61,7 +61,7 @@
   .stats { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 8px 0 0 } .stats b { font-size: 21px; display: block; line-height: 1.2 }
   table { width: 100%; border-collapse: collapse } td, th { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line) } th { color: var(--dim); font-weight: 600; font-size: 13px } ol { padding-left: 20px } li { margin: 6px 0 }
 
-  footer { background: #0a0e10; border-top: 1px solid var(--line) } .foot { display: flex; align-items: center } .foot label { white-space: nowrap; font-size: 13px; color: var(--ink); padding-right: 12px } .foot select { width: auto; padding: 2px 6px; margin-left: 4px } #logbtn { flex: 1; min-width: 0; display: flex; gap: 10px; text-align: left; border-radius: 0; background: none; padding: 7px 14px; font-weight: 400; font-size: 13px; color: var(--dim) } #logbtn b { color: var(--ink) } #logbtn span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  footer { background: #0a0e10; border-top: 1px solid var(--line) } .foot { display: flex; align-items: center } .foot label { white-space: nowrap; font-size: 13px; color: var(--ink); padding-right: 12px } .foot select { width: auto; padding: 2px 6px; margin-left: 4px } #logbtn { flex: 1; min-width: 0; display: flex; gap: 10px; text-align: left; border-radius: 0; background: none; padding: 7px 14px; font-weight: 400; font-size: 13px; color: var(--dim) } #ear { background: none; padding: 7px 12px; font-size: 13px; font-weight: 400; color: var(--dim); white-space: nowrap } #ear.bad { color: #ffb454; font-weight: 700 } #logbtn b { color: var(--ink) } #logbtn span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
   #log { height: 190px; overflow: auto; margin: 0; padding: 4px 14px 10px; font: 13px/1.45 Consolas, ui-monospace, monospace; white-space: pre-wrap } #log .warn { color: var(--gold) } #log .error { color: var(--bad) }
 
   @media (max-width: 1100px) { .plantop { grid-template-columns: minmax(0, 1fr) } .plantable :is(th, td):is(:nth-child(4), :nth-child(10)) { display: none } }
@@ -164,7 +164,8 @@
     <h2>Speed</h2>
     <label class="block"><input type="radio" name="prec" value="fp16"> Turbo: about twice as fast on this card</label>
     <label class="block"><input type="radio" name="prec" value="bf16"> Standard: exactly how the first 7,567 lines were made</label>
-    <label class="block"><input type="checkbox" id="words"> Listen back and check the words (slower; needs faster-whisper)</label>
+    <label class="block"><input type="checkbox" id="words"> Listen back to every new clip and check the words</label>
+    <p class="dim small" id="eartext"></p>
     <label class="block"><input type="checkbox" id="heard"> Make the most-heard shared lines first</label>
     <p class="dim small" id="mode"></p>
     <details><summary>Graph mode</summary><label class="block"><input type="checkbox" id="graphs"> Turn on graph mode</label><p class="dim small">It fills an 8 GB card, which made it far slower on this PC. Only worth trying on a bigger card.</p></details>
@@ -206,6 +207,7 @@
 
 <footer>
   <div class="foot"><button id="logbtn" aria-expanded="false"><b>Live log</b><span id="lastlog"></span><i id="logarrow">Show</i></button>
+    <button id="ear" title="After each new clip, a second program writes down what it hears and compares it with the script."></button>
     <label title="How much of this computer making voices may use. Slower, same voices.">Computer use <select id="power"></select></label></div>
   <pre id="log" hidden></pre>
 </footer>
@@ -249,7 +251,7 @@ $$('#tabs button').forEach(b => b.onclick = () => go(b.dataset.t));
 let wasReady = false, wasTask = false, settingsShown = false;
 async function tick() {
   try { S = await get('status'); } catch { $('#now').textContent = 'The studio is closed. Open it again from the desktop shortcut.'; return; }
-  const c = S.current, who = c && (/^cast\/([^/]+)/.exec(c.name)?.[1] || c.name), p = people.find(x => x.id === who), face = $('#nowface');
+  showEar(S.ear); const c = S.current, who = c && (/^cast\/([^/]+)/.exec(c.name)?.[1] || c.name), p = people.find(x => x.id === who), face = $('#nowface');
   face.hidden = !p?.img; if (p?.img && face.dataset.id !== who) { face.dataset.id = who; face.src = `/img/${who}.webp`; }
   set($('#now'), S.paused ? '<b>Paused.</b> Press Resume to carry on.' : c ? `<b>${esc(p ? p.name : c.name)}</b> ${esc(c.text)}` : esc(S.task || S.state || 'Ready'));
   $('#bar').style.width = S.task && S.total ? (100 * S.done / S.total).toFixed(1) + '%' : '0';
@@ -548,6 +550,22 @@ $('#power').innerHTML = POWER.map(([p, w]) => `<option value="${p}">${w}</option
 $('#powers').innerHTML = POWER.map(([p, w, when]) => `<label class="block"><input type="radio" name="power" value="${p}"><span><b>${w}</b>: about ${p}% of the graphics card, ${when}. ${p === 100 ? 'Fastest' : `Takes about ${(100 / p).toFixed(1).replace('.0', '')} times as long`}: 1,000 lines in about ${fmt(4800 * 100 / p)}.</span></label>`).join('');
 const showPower = p => { $('#power').value = p; $$('input[name=power]').forEach(r => { r.checked = +r.value === p; }); };
 $$('#power, input[name=power]').forEach(i => { i.onchange = () => { showPower(+i.value); post('settings', { power: +i.value }); }; });
+// ---- the word check: always says whether anybody is listening
+const EAR = {
+  on: ['Word check on', 'It is on. Every new clip is listened back to; a clip with wrong words is made again once, then goes to Needs a listen.'],
+  off: ['Word check is OFF', 'It is off: nobody checks that new clips say the right words.'],
+  starting: ['Word check starting', 'It is starting. New clips wait for it.'],
+  installing: ['Word check installing', 'It is installing itself, once: about 500 MB, a few minutes. It has its own folder, apart from the voices. Clips made before it finishes are not checked.'],
+  broken: ['Word check is NOT WORKING', 'It could not start, so nobody checks that new clips say the right words. Voices still work.'],
+};
+function showEar(e) {
+  if (!e) return; const [short, long] = EAR[e.state] || EAR.off, bad = e.state === 'off' || e.state === 'broken';
+  $('#ear').textContent = short; $('#ear').classList.toggle('bad', bad);
+  const html = esc(long) + (e.state === 'broken' ? ` (${esc(e.why)}) <button id="earagain">Try again</button>` : '');
+  if (showEar.last === html) return; showEar.last = html; $('#eartext').innerHTML = html;
+  if ($('#earagain')) $('#earagain').onclick = () => post('settings', { words: true, again: true });
+}
+$('#ear').onclick = () => { go('setup'); $('#words').scrollIntoView({ block: 'center' }); };
 function showSettings(s) {
   settingsShown = true; showPower(s.power || 100); $$('input[name=prec]').forEach(r => r.checked = r.value === s.precision);
   $('#graphs').checked = !!s.graphs; $('#heard').checked = s.order === 'heard'; $('#words').checked = !!s.words; $$('#voices input').forEach(c => c.checked = (s.voices || []).includes(c.value));
