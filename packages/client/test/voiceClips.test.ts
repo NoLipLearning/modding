@@ -33,7 +33,6 @@ const FILLED_AT_RUNTIME = /\{[a-zA-Z]+\}/;
  */
 const KNOWN_MISSING: string[] = [
   // Dec 22: the looney lines (Epstein, flat Earth, the moon). The Voice Studio run voices them.
-  'driver/youre-welcome-i-think-unless-that-9d61b9',
   'driver/i-read-about-epstein-on-the-baa2af',
   'driver/i-dont-believe-the-flat-earth-e5e6f2',
   'driver/the-chief-told-me-what-really-eefd90',
