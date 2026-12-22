@@ -277,17 +277,18 @@ function person(world: World, who: string): { pos: Vec3; hp: number; busy: boole
 }
 
 /** Says a line now and returns how long it takes (nothing, if whoever says it isn't here). */
-function speak(world: World, who: string, raw: string | string[]): number {
+function speak(world: World, who: string, raw: string | string[], over = false): number {
   const text = fillLine(world, Array.isArray(raw) ? raw[pickAt(world, raw.length)]! : raw);
   const by = world.scene!.by;
   if (who === 'dispatch') return sceneLine(world, { type: 'radio', text });
   if (who === 'unit14') return sceneLine(world, { type: 'radio', text, from: 'UNIT 14' });
-  if (who === 'officer') return sceneLine(world, { type: 'speak', who, text, ...(by > 0 ? { oi: by } : {}) });
-  if (who === 'driver') return sceneLine(world, { type: 'speak', who, text });
+  if (who === 'officer')
+    return sceneLine(world, { type: 'speak', who, text, ...(by > 0 ? { oi: by } : {}) }, over);
+  if (who === 'driver') return sceneLine(world, { type: 'speak', who, text }, over);
   if (!isPhoneVoice(who) && !person(world, who)) return 0;
   if (/^extra\d$/.test(who))
-    return sceneLine(world, { type: 'speak', who: 'driver', si: Number(who.slice(5)), text });
-  return sceneLine(world, { type: 'speak', who: 'civilian', civ: who, text });
+    return sceneLine(world, { type: 'speak', who: 'driver', si: Number(who.slice(5)), text }, over);
+  return sceneLine(world, { type: 'speak', who: 'civilian', civ: who, text }, over);
 }
 
 function choose(world: World, c: SceneChoice): void {
@@ -467,7 +468,7 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
 /** Runs one step. Returns how long until the next one may happen. */
 function run(world: World, st: SceneStep): number {
   const s = world.scene!;
-  if ('say' in st) return speak(world, st.who, st.say);
+  if ('say' in st) return speak(world, st.who, st.say, st.over !== undefined);
   if ('wait' in st) return st.wait;
   if ('do' in st) return act(world, st.do);
   if ('pose' in st) {
@@ -671,6 +672,9 @@ export function updateScene(world: World): void {
     const next = n.steps[s.step];
     const cutIn = 'say' in st && next && 'say' in next && next.gap !== undefined && next.gap < GAP;
     s.at = world.t + wait - (cutIn ? GAP - next.gap! : 0);
+    // Talked over: the next line starts while this one is still being said.
+    if ('say' in st && next && 'say' in next && next.over !== undefined && sceneIf(world, next.if))
+      s.at = Math.max(world.t + 0.2, world.t + wait - GAP - next.over);
   }
 }
 

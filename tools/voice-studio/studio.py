@@ -144,6 +144,7 @@ class Studio:
         self.left = 0
         self.batch: set[str] | None = None
         self.clips_now: tuple[float, dict] | None = None
+        self.old: dict[str, list[Path]] = {}  # the old lines last shown on the page: only these can be deleted
         self.stops = 0  # bumped by Stop: tries queued before it are dropped
         self.trying: dict[str, int] = {}  # per person: rounds of tries asked for and not finished
         self.picked: set[str] = set()  # voices Eric picked from the tries, waiting for their 3 lines and a scream
@@ -630,8 +631,9 @@ class Studio:
         have = {}
         for d in ('cast', *E.VOICES, 'dispatch'):
             have.update(made(self.out / d))
-        if self.batch is None:  # the 7,000 or so lines made in the shared voices before this app
-            self.batch = set(E.earlier_takes([E.VOX / 'GameBatch']))
+        batch = self.batch
+        if batch is None:  # the 7,000 or so lines made in the shared voices before this app
+            batch = self.batch = set(E.earlier_takes([E.VOX / 'GameBatch']))
         sheet = self.cast_data().get('characters', [])  # also fills text_cache
         listed, now_, heard = self.text_cache, self.game_clips(), self.heard_counts()
 
@@ -639,7 +641,7 @@ class Studio:
             f, m = flagged.get(k), have.get(k, 0)
             seen.add(k)
             res.append(dict(k=k, w=w, t=t, n=n, m=round(m, 1), v=role.split('/')[0], g=now_.get(k) or now_.get(role, ''),
-                            b=int(role in listed and (role in self.batch or role.split('/', 1)[-1] in self.batch)),
+                            b=int(role in listed and (role in batch or role.split('/', 1)[-1] in batch)),
                             f=f['file'] if f else f'{k}.m4a' if m else '', p=f['problems'] if f else []))
 
         mine = self.cast_rows()
@@ -1192,6 +1194,14 @@ class Studio:
         people = files = 0
         skipped = []
         wrong = {p['id'] for p in self.people() if p['wrong']}
+        try:
+            used = self.in_the_game()[0]
+        except (RuntimeError, OSError):  # no fresh list: drop nothing
+            used = None
+        alive = lambda rel: used is None or rel.startswith('reaction/') or rel in used
+        for key in [k for k in cast['seconds'] if not alive(k.split('/', 1)[1])]:  # lines rewritten since the last Send
+            del cast['seconds'][key]
+            (public / (key + '.m4a')).unlink(missing_ok=True)
         for c in self.cast_data().get('characters', []):
             pid, slot = c['id'], game_slot(c)
             if pid in wrong:  # a man's voice never goes on a woman's body, or the other way round
@@ -1203,7 +1213,7 @@ class Studio:
             got = 0
             for m4a in root.rglob('*.m4a'):
                 rel = m4a.relative_to(root).with_suffix('').as_posix()  # "<role>/<key>" or "reaction/<cue>"
-                if 'auditions' in rel or f'cast/{pid}/{rel}' in flagged:
+                if 'auditions' in rel or f'cast/{pid}/{rel}' in flagged or not alive(rel):
                     continue
                 key = f'{pid}/{rel}'
                 dst = public / (key + '.m4a')
@@ -1511,6 +1521,125 @@ class Studio:
         except ValueError:
             return 1.0
 
+    # ------------------------------------------------------------------ Old lines: recordings of words the game no longer has
+    def in_the_game(self) -> tuple[set[str], dict[str, set[str]]]:
+        """Every line in the newest game as '<role>/<key>', and each person's lines to record. Asks GitHub every time, and
+        refuses to guess: with an old list, a brand new recording would look unused."""
+        def newest(path: str):
+            if os.getenv('PD_LOCAL_LINES'):
+                return E.load_json(REPO / path, None)
+            r = E.git('show', f'origin/{E.GAME}:{path}')
+            if r.returncode:
+                raise RuntimeError('Could not read the newest line list, so nothing was looked at. Try again in a minute.')
+            return json.loads(r.stdout)
+        if not os.getenv('PD_LOCAL_LINES') and (not shutil.which('git') or E.git('fetch', '--quiet', 'origin', E.GAME).returncode):
+            raise RuntimeError('Could not reach GitHub for the newest line list, so nothing was looked at. Check the internet and try again.')
+        lines, people = newest('content/voices/lines.json'), (newest('packages/client/public/cast/cast.json') or {}).get('characters')
+        used = {f'{l["voice"]}/{l["key"]}' for l in lines or []}
+        if len(used) < 1000 or not people:
+            raise RuntimeError('The line list looks broken (far too short), so nothing was looked at. Tell Claude.')
+        # A line only the cast sheet knows counts as used too, unless the sheet has just the start of its words ("Hes in there…").
+        rows = {c['id']: {l['k'] for l in c.get('lines', []) if l['k'] in used or not (l.get('t') or '').endswith('…')} for c in people}
+        spoken = {l['k'] for c in people for l in c.get('lines', []) if l.get('t') and '{' not in l['t']}  # {names} are never recorded
+        return used.union(*rows.values()), {p: k & spoken for p, k in rows.items()}
+
+    def find_old(self) -> dict:
+        """What could go: recordings of lines that are no longer in the game. Never a voice, a try, a scream, a note, a Lab or
+        kept take, or a voice sample to copy from. A person keeps the old ones until every one of their new lines is made, so nobody goes quiet."""
+        used, rows = self.in_the_game()
+        flagged = E.read_json(self.out / 'flagged.json', {})
+        roles = set(E.VOICES) | {'dispatch'}
+        clips: dict[str, list[Path]] = {}
+
+        bare = {k.split('/', 1)[1] for k in used}
+
+        def look(root: Path, prefix: str) -> tuple[list[str], set[str]]:
+            """The old clips in <root>/<role>/, and the current ones there."""
+            old, now_ = [], set()
+            for role in roles:
+                for f in (root / role).glob('*'):
+                    if f.suffix not in ('.m4a', '.wav', '.sig') or f.name.endswith(('.new.wav', '.part.wav', '.part.m4a')):
+                        continue
+                    if f'{role}/{f.stem}' in used:
+                        if f.suffix == '.m4a':
+                            now_.add(f'{role}/{f.stem}')
+                        continue
+                    if prefix == 'batch/' and f.stem in bare:  # the engine reuses these for the same words in another role
+                        continue
+                    name = f'{prefix}{role}/{f.stem}'
+                    if name not in clips:
+                        old.append(name)
+                    clips.setdefault(name, []).append(f)
+            return old, now_
+
+        groups = dict(people=[], shared=look(self.out, '')[0], batch=[n for d in (E.VOX / 'GameBatch', E.VOX / 'GameBatch/wav') for n in look(d, 'batch/')[0]])
+        waiting, gone = {}, []
+        who = {c['id']: c.get('name') or c['id'] for c in self.cast_data().get('characters', [])}
+        for d in sorted(p for p in (self.out / 'cast').iterdir() if p.is_dir() and p.name != 'backups'):
+            pid = d.name
+            old, now_ = look(d, f'cast/{pid}/')
+            if pid not in rows:
+                gone.append(who.get(pid, pid))
+            elif old and rows[pid] - now_:
+                waiting[pid] = len(old)
+                for n in old:
+                    del clips[n]
+                continue
+            groups['people'] += old
+
+        def size(names):
+            t = 0
+            for n in names:
+                for f in clips[n]:
+                    with contextlib.suppress(OSError):
+                        t += f.stat().st_size
+            return t
+        self.old = clips
+        rel = lambda n: next((f.relative_to(self.out).as_posix() for f in clips[n] if f.suffix != '.sig' and f.is_relative_to(self.out)), '')
+        words = lambda n: flagged.get(n, {}).get('text') or re.sub(r'-[0-9a-f]{6}$', '', n.rsplit('/', 1)[1]).replace('-', ' ')
+        return dict(ok=True, groups={g: dict(n=len(v), bytes=size(v)) for g, v in groups.items()},
+                    lines=[dict(t=words(n), f=rel(n), w=who.get(n.split('/')[1], n.split('/')[1]) if g == 'people' else '@' + n.split('/')[-2], g=g)
+                           for g, v in groups.items() for n in v],
+                    waiting=dict(people=len(waiting), n=sum(waiting.values())), gone=gone)
+
+    def delete_old(self) -> None:
+        """Delete the old lines that were shown on the page and are still old. For good: this is what frees the space."""
+        shown = set(self.old)
+        self.find_old()  # the newest list again: a line that came back into the game meanwhile stays
+        old, self.old = self.old, {}
+        go, freed, stuck = [k for k in old if k in shown], 0, 0
+        self.live.set(state='deleting old lines', total=len(go), done=0)
+        done = 0
+        try:
+            for i, name in enumerate(go):
+                self.checkpoint()
+                if i % 200 == 0:  # the lists first: after a power cut they must not name clips that are gone
+                    for book in ('flagged.json', 'attempts.json', 'kept.json', 'lengths.json'):
+                        if (self.out / book).exists():
+                            self.edit(self.out / book, lambda d: [d.pop(k, None) for k in go[i:i + 200]], {})
+                left = 0
+                with self.clip_lock:
+                    for f in old[name]:
+                        try:
+                            b = f.stat().st_size
+                            f.unlink()
+                            freed += b
+                        except FileNotFoundError:
+                            pass
+                        except OSError:  # Windows: something is playing it
+                            left = 1
+                stuck += left
+                if not left:
+                    done += 1
+                if i % 50 == 0:
+                    self.live.set(done=i)
+        finally:  # also after Stop
+            n = done
+            self.batch = None
+            self.touch()
+            self.live.log(f'Deleted {n} old lines and freed {freed / 2**20:.0f} MB.' + (f' {stuck} were in use and stay; look again later.' if stuck else ''))
+            self.live.set(state=f'deleted {n} old lines, {freed / 2**20:.0f} MB freed', done=len(go), current=None)
+
     # ------------------------------------------------------------------ Send
     def send(self, cast_too: bool, prune: bool = True) -> None:
         """Role clips (engine "send") plus, on the new voices branch, every person's own voice, and the
@@ -1802,6 +1931,11 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
                 return self.reply(200, dict(people=st.people(), reactions=REACTIONS, dials={k: list(v) for k, v in DIALS.items()}))
             if path == '/api/lines':
                 return self.reply(200, st.lines())
+            if path == '/api/old':
+                try:
+                    return self.reply(200, st.find_old())
+                except (RuntimeError, OSError) as e:
+                    return self.reply(200, dict(ok=False, error=str(e)))
             if path == '/api/review':
                 return self.reply(200, st.review())
             if path == '/api/flagged':
@@ -1933,6 +2067,8 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
                 err = st.start('packing for a rented graphics card', st.pack)
             elif name == 'send':
                 err = st.start('sending to the game', lambda: st.send(bool(b.get('cast', True)), bool(b.get('prune', True))))
+            elif name == 'delete-old':
+                err = st.start('deleting old lines', st.delete_old) if st.old else 'Look for old lines first.'
             elif name == 'pause':
                 if st.task:  # a Pause with nothing running would leave the page saying "paused"
                     st.pause_ev.set()

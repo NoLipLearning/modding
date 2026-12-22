@@ -116,6 +116,7 @@ like any other. For anything but the radio it only picks the choice: the script 
 | `"say": ["...", "..."]`                       | Different wordings of the same line; each run of the call uses one.                                                                                                                                                                                                                                                                  |
 | `"gap": 2`                                    | Silence before the line, in seconds. Left out, a third of a second.                                                                                                                                                                                                                                                                  |
 | a line ending in `-`, then `"gap": 0`         | The second person cuts the first one off. Write the first line only as far as it gets: the voice reads what is there.                                                                                                                                                                                                                |
+| `"over": 1.5` on a line                       | It starts that many seconds before the last line ends, and both are heard: people shouting at once. Keep it for real rows; captions show both.                                                                                                                                                                                       |
 | `{ "wait": 3 }`                               | Nobody says anything.                                                                                                                                                                                                                                                                                                                |
 | `{ "do": "exit" }`                            | The main suspect does something: `exit` (gets out of the car), `handsUp`, `kneel`, `run`, `reach` (goes for whatever he has), `gone` (is no longer here; only with the camera off). `run` is on foot, so get him out of the car first; `handsUp` and `kneel` do nothing in the car. After `run` or `reach` the scene ends by itself. |
 | `{ "pose": "phone" }`                         | A gesture until the next one: `chest` (taps it), `phone`, `reachOver`, `eat`, `none`.                                                                                                                                                                                                                                                |
@@ -176,8 +177,9 @@ Everything works in co-op; any officer can make a choice.
   separate recording, so use them only where they matter.
 - Officer lines are spoken by the player's one officer voice, whoever plays.
 - A call built on another (`"base"`) does not get the other call's scenes: write its own.
-- From real footage: keep what happened and the rhythm of it. Never a real name, face, plate, address or
-  exact words. Change enough that someone who saw the video couldn't say who it was.
+- From real footage: the whole thing, in order, in the words people really said, stumbles and dull lines
+  included. Rewording removes the humor. Change a line only when it doesn't work, or when it holds a name, a
+  plate, an address or a place. Never the real face or a voice made to sound like the real person.
 
 ## Trouble during a scene
 
@@ -188,3 +190,7 @@ real call, which plays as it happened):
   `flee` stops waiting.
 - **He is told to turn round.** `{ "do": "kneel" }` is the moment it shows: two in three of those who came
   to fight or run do that instead of kneeling. Lines after it are only said if he kneels.
+
+## From a real video
+
+The whole way from a video to a Real Call is in `docs/real-calls.md`.

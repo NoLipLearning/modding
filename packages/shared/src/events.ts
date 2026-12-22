@@ -83,6 +83,8 @@ export type SimEvent =
         tag?: string;
         checkin?: boolean;
         continuation?: number;
+        /** Said while somebody else at the scene is still talking: both are heard. */
+        over?: boolean;
       } & Spoken
     >
   /** The line `who` was saying stopped mid-word: somebody cut in. `radio` when it was a radio line. */
