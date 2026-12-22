@@ -80,6 +80,11 @@ fits after all, gets 3 new ones to pick from (_Fix wrong voices_, or _Sample eve
 
 The live log is the bar along the bottom; click it to open.
 
+**Word check:** after each new clip a second program (faster-whisper, on the processor) writes down what it hears and
+compares it with the script. It installs itself the first time the app opens (about 500 MB, in `Vox2\wordcheck`, never in
+the voice model's folder). The bottom bar always says whether it is on, installing, off or not working, and the log of a
+job says how many clips nobody listened to.
+
 **Using less of the computer:** the _Computer use_ menu on the same bar (also on the Speed tab) caps how much of the
 graphics card making voices may take: Full power, Balanced (60%), Light (35%) or Very light (15%). It works right away,
 also in the middle of a clip, and is remembered. The clips come out the same, only later (about 1.7, 2.9 and 6.7 times

@@ -12,7 +12,7 @@ VoxCPM2 install in `D:\PaidLeaveVoices\Vox2` (the same one Voice Studio and PD-V
 | 3 | Makes 20 lines, as a quick try. |
 | 4 | Makes every missing line. Safe to close and start again: finished lines are kept. |
 | 5 | Copies finished clips into the game, rebuilds the voice list, saves them on a `voices/engine-<date>` branch on GitHub and opens the pull request page. |
-| 6 | One-time install of the word check (faster-whisper). |
+| 6 | Installs and tries the word check. It also installs itself the first time it is needed. |
 | 7 | Opens the live page for the last run. |
 
 ## Live log
@@ -36,9 +36,11 @@ Same model, same voice reference clips (`Vox2\GameBatch\references\<voice>.wav`)
 3. **No waiting.** Saving, checking and m4a encoding run on two background threads while the graphics card
    starts the next line.
 4. **A checker instead of extra takes.** Every clip is checked for silence, clipping, wrong length and a
-   cut-off ending, and (with option 6) speech-to-text compares the words to the script. A failed clip gets one
+   cut-off ending, and speech-to-text compares the words to the script. A failed clip gets one
    automatic retake with a new seed; if that fails too it goes on the Needs a listen list and is held back
-   from the game until Eric keeps it.
+   from the game until Eric keeps it. The speech-to-text (`listener.py`) runs as a program of its own from
+   `Vox2\wordcheck`, so installing it can never change the voice model's Python; its log is `log.txt` there.
+   To start over, close the app and delete that folder.
 
 ## Files (in `D:\PaidLeaveVoices\Engine`, set `PD_VOICE_OUT` to move it)
 
