@@ -12,7 +12,9 @@ import { freshLine } from './lines';
 import { moodPose } from '../faces';
 import { aimedAtDriver, chase, driverSay, dropPhone, setState, startExit, WALKBACK_STOP } from './actions';
 import { brawl } from './brawl';
-import { actedPose, endDoing, seatedArms, stageTick } from '../stage';
+import { actedPose, cuffedArms, endDoing, runAct, seatedArms, stageTick } from '../stage';
+import { pulledOut } from '../acting';
+import { stopCarMoving, stopCarYaw } from '../stopCar';
 import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
 import { fireTwist, updateJumpOut } from './twists';
 import { lineOfSight } from '../raycast';
@@ -26,6 +28,7 @@ import {
   struggle,
   taseScreams,
   wantsWeapon,
+  offTheGround,
 } from './struggle';
 
 import { sceneHeld, scenePose } from '../scene';
@@ -55,16 +58,34 @@ export type DriverHooks = { fire(world: World): void; stab(world: World): void }
 /** What a man says when pepper spray makes him quit (one of the lines it always had). */
 const SPRAY_GIVE_UP = '*coughing* Okay! Okay! Stop! I give up!';
 
+/** Pulled out of the car by the arm: from the seat to the ground (seconds). */
+export const PULL_S = 1.5;
+const smooth = (k: number) => k * k * (3 - 2 * k);
+
 /** States a scripted move may play in. Anything else (a fight, a taser, a run) has the body to itself. */
 const ACTS_IN: readonly string[] = ['in_car', 'standing', 'prone', 'cuffed'];
+
 /** How fast he walks when the call's stage sends him somewhere (m/s). */
 const STAGE_WALK = 1.25;
 
 /** Knife reach, kept in step with combat's KNIFE.reach. */
 const STAB_REACH = 1.25;
 
+/** Which way the car they sit in points: their own, or the patrol car once they are in the back of it. */
+const carYaw = (world: World): number =>
+  world.driver.loaded ? (world.cars.find((c) => c.id === 'unit')?.yaw ?? 0) : stopCarYaw(world);
+
+/** Someone in cuffs has reached the patrol SUV, or sits in it: its rear door swings open. */
+function openRear(world: World): void {
+  const car = world.cars.find((c) => c.id === 'unit' && c.suv);
+  const door = car && pointAt(world, 'unitDoor');
+  if (car && door && (world.driver.loaded || dist2d(world.driver.pos, door) < 2.5))
+    car.rear = damp(car.rear ?? 0, REAR_OPEN, 4, DT);
+}
+const REAR_OPEN = 1.15;
+
 /** The driver's car spots; a call that starts in a car must have them (checked when it starts). */
-function spot(world: World, name: 'driverSeat' | 'driverStand' | 'driverDoor'): Vec3 {
+function spot(world: World, name: 'driverSeat' | 'driverStand' | 'driverDoor' | 'unitSeat'): Vec3 {
   const seatName = world.incident.roles.driver.seat;
   const p = pointAt(world, name === 'driverSeat' && seatName ? seatName : name);
   if (!p) throw new Error(`level ${world.level.id} has no point "${name}"`);
@@ -228,6 +249,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   const d = world.driver;
   const o = world.officer;
   const seat = spot(world, 'driverSeat');
+  /** The way the car they sit in points. */
+  const ahead = stopCarYaw(world);
   const prevT = d.t;
   d.prevPose = d.pose.slice();
   d.prevPos = { ...d.pos };
@@ -254,19 +277,21 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     case 'in_car':
       target = d.slump ? POSES.slump : POSES.sit;
       d.pos = { ...seat };
-      yawT = 0;
+      yawT = ahead;
       if (d.slump) {
         slumped(world);
         break;
       }
       if (sceneHeld(world)) {
         // He stays put while people are talking, turned to whoever is at the window.
-        if (dist2d(o.pos, spot(world, 'driverDoor')) < 2.6) yawT = clamp(wrapAngle(faceYaw), -0.7, 0.7);
+        if (stopCarMoving(world)) d.yaw = ahead;
+        else if (dist2d(o.pos, spot(world, 'driverDoor')) < 2.6)
+          yawT = ahead + clamp(wrapAngle(faceYaw - ahead), -0.7, 0.7);
       } else if (world.t > d.exitAt) startExit(world);
       else if (world.incident.roles.driver.staysInCar) {
         // Staying put is normal. Turn toward the officer at the window; getting out unasked is a twist.
         const atWindow = dist2d(o.pos, spot(world, 'driverDoor')) < 2.6;
-        if (atWindow) yawT = clamp(wrapAngle(faceYaw), -0.7, 0.7);
+        if (atWindow) yawT = ahead + clamp(wrapAngle(faceYaw - ahead), -0.7, 0.7);
         updateJumpOut(world, atWindow, seat);
         // His personality: greets you at the window, shows tells while you're near, mutters while you're away.
         if (d.state === 'in_car') {
@@ -285,14 +310,32 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       }
       break;
     case 'exiting': {
+      if (d.pulled) {
+        d.doorAngle = damp(d.doorAngle, -1.05, 7, DT);
+        const at = pointAt(world, 'driverGround') ?? spot(world, 'driverStand');
+        const k = smooth(clamp((d.t - 0.35) / (PULL_S - 0.35), 0, 1));
+        d.pos = { x: lerp(seat.x, at.x, k), y: lerp(seat.y, 0, k), z: lerp(seat.z, at.z, k) };
+        yawT = ahead + Math.PI / 2;
+        yawRate = 9;
+        poseRate = 16;
+        target = pulledOut(d.t / PULL_S);
+        if (d.t >= PULL_S) {
+          delete d.pulled;
+          setState(world, 'standing');
+          runAct(world, { who: 'driver', do: 'wristHeld' });
+          world.mission.flags.push('pulledOut');
+          world.events.push({ t: world.t, type: 'flag', name: 'pulledOut' });
+        }
+        break;
+      }
       target = d.t < 0.6 ? POSES.sit : POSES.idle;
       yawRate = 4;
       d.doorAngle = damp(d.doorAngle, -1.05, 4, DT);
       if (d.t > 0.6) {
         const k = clamp((d.t - 0.6) / 1.2, 0, 1);
         const stand = spot(world, 'driverStand');
-        d.pos = { x: lerp(seat.x, stand.x, k), y: 0, z: lerp(seat.z, stand.z, k) };
-        yawT = k < 0.5 ? Math.PI / 2 : faceYaw;
+        d.pos = { x: lerp(seat.x, stand.x, k), y: lerp(seat.y, 0, k), z: lerp(seat.z, stand.z, k) };
+        yawT = k < 0.5 ? ahead + Math.PI / 2 : faceYaw;
       }
       if (d.t > 1.9) {
         setState(world, 'standing');
@@ -606,11 +649,29 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       break;
     case 'cuffed':
       target = POSES.cuffed;
+      openRear(world);
+      if (d.ragdoll && (d.loaded || d.stage?.busy) && d.t > 1) offTheGround(world);
+      if (d.loaded) {
+        // In the back of the patrol car, turned to whoever stands at the open door.
+        const back = spot(world, 'unitSeat');
+        const car = world.cars.find((c) => c.id === 'unit');
+        d.pos = { ...back };
+        yawT = (car?.yaw ?? 0) + clamp(wrapAngle(faceYaw - (car?.yaw ?? 0)), -0.9, 0.9);
+        target = cuffedArms(POSES.sit);
+      } else if (d.stage?.busy && !d.stage.move) {
+        // Helped up, walked along, sat down: what the call has them doing, hands behind the back.
+        staged = stageTick(world, d, 0.9, 0.3);
+        if (staged) {
+          target = cuffedArms(staged.pose);
+          yawT = staged.yaw;
+        }
+      }
       break;
   }
   if (d.state === 'in_car' && !d.slump) target = seatedArms(world, d, target);
   // The script has him in the middle of a move (acting.ts), in the seat, on the ground or in cuffs.
-  const acted = ACTS_IN.includes(d.state) && !d.slump && !d.ragdoll ? actedPose(world, d) : null;
+  const acted =
+    ACTS_IN.includes(d.state) && !d.slump && !d.ragdoll ? actedPose(world, d, carYaw(world)) : null;
   if (acted) {
     target = acted.pose;
     yawT = acted.yaw;

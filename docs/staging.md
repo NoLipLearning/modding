@@ -34,6 +34,24 @@ See every pose, prop and piece with its name: `npm run dev`, then `/stage.html?s
 
 `car` in the stage is laid over the stopped car's own settings: `{ "color": 1193046, "plate": "..." }`.
 
+### The $80 ticket stop's own pieces
+
+Made for one call but free for any. They stand on the ground at their middle and face +z.
+
+| Piece                                  | What it is, and its params                                                                                                |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `brickChurch`, `roadsideHall`          | brick church with a steeple (22 wide, 15 deep, 16 high) and its low tan hall (13 x 12 x 3.6)                              |
+| `yardShop`, `yardShed`                 | long dark red workshop (24 x 12 x 3.4; `text` is the notice) and a sheet metal shed (`w`, `d`, `h`, `color`)              |
+| `churchSign`, `parkingSign`            | lettered signs (`text`, lines split with `\n`)                                                                            |
+| `yardFence`, `yardPole`                | chain link along x (`len`) and a tall floodlight pole (`h`)                                                               |
+| `dirtLot`, `tanPad`, `field`           | flat ground, `w` by `d`: gravel and clay, cracked concrete, dry grass (`color`; `plain` for one flat colour)              |
+| `parkingBays`, `roadEdge`, `tallGrass` | painted bays along z (`len`, `deep`), a broken road edge along z (`len`, `w`, `color`), a verge along x (`len`, `d`, `h`) |
+
+Two cars belong to it: car type `workTruck` (its driver's door opens, `setWindow` winds the glass) and
+`patrolSuv` (only with `police`; `rearDoor` swings, with a bench behind the cage). Paperwork for a hand
+or the ground: `ticketBook`, `ticket`, `clipboard`, `insurance`, `papers`. To see it all standing in its
+place: `/ticket-stop.html?show=place` or `yard`, with `&eye=x,y,z&look=x,y,z`.
+
 ## People: how they are when you arrive
 
 The key is `driver` (the main suspect), `extra1`, `extra2` or a bystander's id.

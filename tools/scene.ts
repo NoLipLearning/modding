@@ -60,7 +60,13 @@ function stepText(st: SceneStep): string {
       ? `${st.wait}s of nothing`
       : Object.entries(st)
           .filter(([k]) => k !== 'if' && k !== 'to')
-          .map(([k, v]) => `${k}: ${String(v)}`)
+          .map(([k, v]) =>
+            v && typeof v === 'object'
+              ? `(${Object.values(v as object)
+                  .filter((x) => x !== null)
+                  .join(' ')})`
+              : `${k}: ${String(v)}`,
+          )
           .join(', ');
   return `           - ${what}${cond(st.if)}`;
 }

@@ -1,3 +1,4 @@
+import { stopCar, stopCarWindow } from './stopCar';
 import { rememberShot } from './recorder';
 import { fakeDown, wildDamage } from './driver/wildcards';
 import { hitZone, shaky, SHAKY_AIM, woundOfficer } from './officerWounds';
@@ -367,14 +368,19 @@ export function officerFire(world: World): void {
     const hit = raycast(world, eye, fwd, tz.range, { shooter: world.officers.indexOf(o) });
     const si = hit?.kind === 'driver' ? (hit.si ?? 0) : 0;
     const st = suspectAt(world, si)!.state;
-    const hitDriver = hit?.kind === 'driver' && st !== 'in_car' && st !== 'cuffed' && st !== 'down';
+    // Through the open window of a car that can leave, it hurts (the seat holds them up).
+    const inSeat =
+      hit?.kind === 'driver' && !si && st === 'in_car' && !!stopCar(world) && stopCarWindow(world) < 0.5;
+    const hitDriver =
+      hit?.kind === 'driver' && (inSeat || (st !== 'in_car' && st !== 'cuffed' && st !== 'down'));
     if (hit?.kind === 'civilian') hitCivilian(world, hit.id, 'torso', 0, 'officer', 'taser');
     const hitCop = hit?.kind === 'world' && hit.tag.startsWith('officer:');
     if (hitCop) tasePartner(world, Number(hit.tag.slice(8)), world.officers.indexOf(o));
     const r = tz.range;
     const b = hit ? hit.p : { x: eye.x + fwd.x * r, y: eye.y + fwd.y * r, z: eye.z + fwd.z * r };
     // Dec 19: now and then one probe misses (more often from far off): pain and a jolt, not a fall.
-    const partial = hitDriver ? asSuspect(world, si, () => probeMisses(world, hit?.dist ?? 0)) : false;
+    const partial =
+      hitDriver && !inSeat ? asSuspect(world, si, () => probeMisses(world, hit?.dist ?? 0)) : false;
     world.events.push({
       t: world.t,
       type: 'taser',
@@ -384,8 +390,9 @@ export function officerFire(world: World): void {
       ...(partial ? { partial: true } : {}),
       ...(si ? { si } : {}),
     });
-    o.taserLink = hitDriver && !partial ? si : -1;
-    if (hitDriver) asSuspect(world, si, () => (partial ? partialTase(world) : tase(world)));
+    o.taserLink = hitDriver && !partial && !inSeat ? si : -1;
+    if (inSeat) taseInSeat(world);
+    else if (hitDriver) asSuspect(world, si, () => (partial ? partialTase(world) : tase(world)));
   } else if (o.weapon === 3) spray(world, eye, fwd);
   else if (o.weapon === 4) fireLongGun(world, eye, fwd);
 }
@@ -462,6 +469,15 @@ function spray(world: World, eye: Vec3, fwd: Vec3): void {
     world.events.push({ t: world.t, type: 'kneel' });
     driverSay(world, world.rng.pick(SPRAY_LINES), true);
   });
+}
+
+/** Tased where they sit: they jolt and yell, and are still behind the wheel afterwards. */
+function taseInSeat(world: World): void {
+  world.driver.tasedCount += 1;
+  world.driver.flinch = 1;
+  world.driver.phoneOut = false;
+  world.events.push({ t: world.t, type: 'tased' });
+  driverSay(world, 'Aaagh!', true);
 }
 
 /** The current suspect takes a taser cycle: rigid, down, and dropping whatever he held. */

@@ -37,7 +37,7 @@ const seat = (o: Angles) => over(POSES.sit, o);
 /** Wrists together behind the back. */
 const CUFFS: Angles = { shLx: 0.6, shLz: -0.25, elL: -0.75, shRx: 0.6, shRz: 0.25, elR: -0.75 };
 /** Left forearm along the window sill, elbow out. */
-const ON_SILL: Angles = { shLx: 0, shLz: 1.45, elL: -1.35 };
+const ON_SILL: Angles = { shLx: 0, shLz: 1.75, elL: -1.3 };
 
 const SEAT_OUT = pose({
   hipsY: 0.68,

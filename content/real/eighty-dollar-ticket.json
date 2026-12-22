@@ -1,0 +1,3023 @@
+{
+  "id": "real-eighty-dollar-ticket",
+  "walkOns": false,
+  "title": "The Eighty Dollar Ticket",
+  "mission": 2,
+  "level": "church-road",
+  "site": {
+    "kind": "churchRoad"
+  },
+  "place": "Church Road",
+  "when": ["day"],
+  "clock": "10:42:18",
+  "longGun": "unwarranted",
+  "real": {
+    "blurb": "A pickup with a busted taillight. The ticket is eighty dollars. All she has to do is sign it.",
+    "basis": "Rebuilt from a real traffic stop, start to finish. The names, faces, voices and places are ours."
+  },
+  "briefing": {
+    "rows": [
+      {
+        "k": "Unit",
+        "v": "12, solo"
+      },
+      {
+        "k": "Call",
+        "v": "Traffic stop, defective equipment"
+      },
+      {
+        "k": "Where",
+        "v": "Church Road, by the church"
+      },
+      {
+        "k": "Vehicle",
+        "v": "Gray work truck, one taillight"
+      }
+    ],
+    "caption": "Traffic stop, Church Road"
+  },
+  "roles": {
+    "driver": {
+      "exitAfter": [900, 900],
+      "staysInCar": true,
+      "label": "Ms. Dobbins",
+      "temper": "calm",
+      "look": {
+        "sex": "f",
+        "skin": 14725260,
+        "top": 14259758,
+        "bottom": 2569295,
+        "hair": 9058848,
+        "build": "slim",
+        "outfit": "western",
+        "glasses": false,
+        "hairdo": "curly",
+        "old": true
+      }
+    }
+  },
+  "intents": {
+    "fight": 0,
+    "comply": 1,
+    "flee": 0
+  },
+  "asHappened": {
+    "intent": "comply"
+  },
+  "beats": [],
+  "reachItem": {
+    "fight": "phone",
+    "comply": "phone",
+    "flee": "phone"
+  },
+  "stopCar": {
+    "routes": {
+      "leave": [
+        {
+          "x": -3.6,
+          "z": 0
+        },
+        {
+          "x": -3.5,
+          "z": 10
+        },
+        {
+          "x": -2.3,
+          "z": 34
+        },
+        {
+          "x": -2.3,
+          "z": 372
+        },
+        {
+          "x": -4.2,
+          "z": 388
+        },
+        {
+          "x": -9,
+          "z": 396
+        },
+        {
+          "x": -15,
+          "z": 399.6
+        },
+        {
+          "x": -22.5,
+          "z": 400
+        }
+      ]
+    },
+    "half": {
+      "x": 1.0,
+      "z": 2.95
+    }
+  },
+  "dispatch": [
+    {
+      "at": 1.2,
+      "text": "Twelve, go ahead with your stop."
+    }
+  ],
+  "civilians": [
+    {
+      "id": "helper",
+      "name": "Yard Hand",
+      "sex": "m",
+      "start": "helper",
+      "exit": "yardDoor",
+      "odds": {
+        "calm": 1
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 12948340,
+        "top": 12098152,
+        "bottom": 9730124,
+        "hair": 3876376,
+        "build": "stocky",
+        "outfit": "workwear",
+        "glasses": false,
+        "hairdo": "short"
+      },
+      "say": ["We're just working."]
+    },
+    {
+      "id": "onlooker",
+      "name": "Man by the Door",
+      "sex": "m",
+      "start": "bystander1",
+      "exit": "overThere",
+      "odds": {
+        "calm": 1
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 9067068,
+        "top": 4090488,
+        "bottom": 3816004,
+        "hair": 1315087,
+        "build": "heavy",
+        "outfit": "apron",
+        "hairdo": "bald"
+      },
+      "say": ["We saw the whole thing."]
+    },
+    {
+      "id": "onlooker2",
+      "name": "Other Man",
+      "sex": "m",
+      "start": "bystander2",
+      "exit": "overThere",
+      "odds": {
+        "calm": 1
+      },
+      "asHappened": "calm",
+      "look": {
+        "skin": 13738110,
+        "top": 8014442,
+        "bottom": 2831698,
+        "hair": 5913122,
+        "build": "average",
+        "outfit": "cardigan",
+        "hairdo": "short"
+      },
+      "say": ["I didn't see anything."]
+    }
+  ],
+  "lines": {
+    "agit": ["Are we about done?", "I've got cattle.", "It's just a light."],
+    "gunOut": ["Over a taillight?", "Put that up."],
+    "reach": ["I'm getting my phone."],
+    "recording": ["I'm calling my son."],
+    "stall": ["Hang on."],
+    "refuse": ["No.", "No, I'm not.", "I don't think so."],
+    "yelled": ["Don't you holler at me."],
+    "calmOk": ["I am calm."],
+    "calmMeh": ["I'm calm. You calm down."],
+    "explainOk": ["You said that."],
+    "explainNo": ["You said that already."]
+  },
+  "talk": ["calm", "arrest"],
+  "radio": ["backup", "ems", "shotsFired"],
+  "objectives": [
+    {
+      "id": "contact",
+      "text": "Walk up to the truck window",
+      "done": {
+        "near": "driverDoor",
+        "radius": 2.8
+      }
+    },
+    {
+      "id": "write",
+      "text": "Write it up at your car, then take it to her",
+      "optional": true,
+      "done": {
+        "any": [
+          {
+            "flag": "backAtWindow"
+          },
+          {
+            "flag": "refused"
+          },
+          {
+            "flag": "left:leave"
+          }
+        ]
+      }
+    },
+    {
+      "id": "follow",
+      "text": "Get in your car and follow the truck",
+      "optional": true,
+      "done": {
+        "flag": "inYard"
+      }
+    },
+    {
+      "id": "resolve",
+      "text": "Settle the eighty dollars",
+      "nudge": "Twelve, how's that ticket coming?",
+      "done": {
+        "any": [
+          {
+            "event": "cuffed"
+          },
+          {
+            "flag": "signed"
+          },
+          {
+            "flag": "letGo"
+          },
+          {
+            "flag": "wroteRefused"
+          },
+          {
+            "flag": "mailed"
+          }
+        ]
+      },
+      "failed": {
+        "any": [
+          {
+            "event": "down",
+            "where": {
+              "dead": true
+            }
+          },
+          {
+            "event": "officerDown"
+          },
+          {
+            "flag": "lostHer"
+          }
+        ]
+      }
+    }
+  ],
+  "triggers": [
+    {
+      "id": "atCar",
+      "when": {
+        "all": [
+          {
+            "flag": "writeIt"
+          },
+          {
+            "near": "patrolCar",
+            "radius": 3.6
+          }
+        ]
+      },
+      "do": [
+        {
+          "flag": "atCar"
+        }
+      ]
+    },
+    {
+      "id": "backAtWindow",
+      "when": {
+        "all": [
+          {
+            "flag": "atCar"
+          },
+          {
+            "near": "driverDoor",
+            "radius": 2.6
+          }
+        ]
+      },
+      "do": [
+        {
+          "flag": "backAtWindow"
+        }
+      ]
+    },
+    {
+      "id": "nearYard",
+      "when": {
+        "near": "yardTurn",
+        "radius": 46
+      },
+      "do": [
+        {
+          "flag": "nearYard"
+        }
+      ]
+    },
+    {
+      "id": "inYard",
+      "when": {
+        "any": [
+          {
+            "near": "yardDoor",
+            "radius": 31
+          },
+          {
+            "all": [
+              {
+                "flag": "boxedIn"
+              },
+              {
+                "near": "driverDoor",
+                "radius": 12
+              }
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "flag": "inYard"
+        }
+      ]
+    },
+    {
+      "id": "stopped",
+      "when": {
+        "any": [
+          {
+            "flag": "arrived:leave"
+          },
+          {
+            "flag": "boxedIn"
+          }
+        ]
+      },
+      "do": [
+        {
+          "flag": "stopped"
+        }
+      ]
+    },
+    {
+      "id": "tasedHer",
+      "when": {
+        "event": "tased"
+      },
+      "do": [
+        {
+          "flag": "tasedHer"
+        }
+      ]
+    },
+    {
+      "id": "tasedInYard",
+      "when": {
+        "all": [
+          {
+            "flag": "lastWarning"
+          },
+          {
+            "event": "tased"
+          }
+        ]
+      },
+      "do": [
+        {
+          "flag": "tasedInYard"
+        }
+      ]
+    },
+    {
+      "id": "atUnit",
+      "when": {
+        "all": [
+          {
+            "flag": "inCustody"
+          },
+          {
+            "near": "unitDoor",
+            "radius": 2.4
+          }
+        ]
+      },
+      "do": [
+        {
+          "flag": "atUnit"
+        }
+      ]
+    }
+  ],
+  "grading": {
+    "goodEndings": ["cuffed", "talked"]
+  },
+  "endings": [
+    {
+      "id": "lost",
+      "name": "Gone to See the Cattle",
+      "text": "The truck was not located. It was on Old Mill Road, in front of the house, with one taillight.",
+      "when": {
+        "flag": "lostHer"
+      }
+    },
+    {
+      "id": "mailed",
+      "name": "First Class Mail",
+      "text": "The citation was mailed. Postage came out of the eighty dollars.",
+      "when": {
+        "flag": "mailed"
+      }
+    },
+    {
+      "id": "refused",
+      "name": "Refused to Sign",
+      "text": "The officer wrote one word on the ticket and everybody went home. The department has opened a review.",
+      "when": {
+        "flag": "wroteRefused"
+      }
+    },
+    {
+      "id": "signed",
+      "name": "Eighty Dollars",
+      "text": "Signed and paid. After the court fee, the card fee and the fee for the envelope, the department cleared four.",
+      "when": {
+        "flag": "signed"
+      }
+    },
+    {
+      "id": "warned",
+      "name": "Just a Warning",
+      "text": "She got the light fixed the next day. The headlight on Unit Nine is still out.",
+      "when": {
+        "flag": "letGo"
+      }
+    },
+    {
+      "id": "admitted",
+      "name": "Officer of the Month",
+      "text": "The bodycam also recorded the part about the board. The board has been moved to a different hall.",
+      "when": {
+        "flag": "admitted"
+      }
+    },
+    {
+      "id": "country",
+      "name": "Half a Year",
+      "text": "One taser cartridge, two prongs, one ambulance, one tow truck and three hours of overtime. The ticket was eighty dollars. The department calls it money well spent.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0,
+        "flag": "tasedHer"
+      }
+    },
+    {
+      "id": "quiet",
+      "name": "In Custody",
+      "text": "One ambulance, one tow truck and two hours of overtime, over eighty dollars. No taser was used. The department has asked why it bought them.",
+      "when": {
+        "cuffed": true,
+        "shotsMax": 0
+      }
+    },
+    {
+      "id": "worse",
+      "name": "It Got Worse",
+      "text": "It was a taillight.",
+      "when": {}
+    }
+  ],
+  "intro": "Traffic stop on Church Road.",
+  "scenes": [
+    {
+      "id": "window",
+      "within": 2.7,
+      "first": true,
+      "start": "hello",
+      "nodes": [
+        {
+          "id": "hello",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "sill",
+                "face": "evasive"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Hello."
+            },
+            {
+              "who": "driver",
+              "say": "Hi."
+            },
+            {
+              "who": "officer",
+              "say": "So, what's going on with your truck?"
+            },
+            {
+              "who": "driver",
+              "say": "It's been hit, and we're waiting to see if I can't find a bed for it. Short bed. It's drivable."
+            },
+            {
+              "who": "officer",
+              "say": "Yeah, but it's not legal, 'cause you got a busted taillight.",
+              "gap": 0.1
+            },
+            {
+              "who": "officer",
+              "say": "You got your driver's license and insurance on you?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "dig",
+                "face": null
+              }
+            },
+            {
+              "wait": 4.5
+            },
+            {
+              "who": "driver",
+              "say": "I've driven it up here ever since it's been like this."
+            },
+            {
+              "who": "officer",
+              "say": "How long ago has it been like that?"
+            },
+            {
+              "who": "driver",
+              "say": "Probably about six months.",
+              "gap": 1.6
+            }
+          ],
+          "next": "six"
+        },
+        {
+          "id": "six",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "sill"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Oh, okay. Well, you've had plenty time to get it fixed."
+            },
+            {
+              "who": "driver",
+              "say": "I've driven it up here a lot.",
+              "gap": 0.1
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Well-"
+            },
+            {
+              "who": "driver",
+              "say": "I drive to Harlow. I drive to Pell. I stay up the interstate.",
+              "gap": 0
+            },
+            {
+              "who": "officer",
+              "say": "You live here in town?",
+              "gap": 3
+            },
+            {
+              "who": "driver",
+              "say": "No, my name's Dobbins. I live out on Old Mill Road."
+            },
+            {
+              "who": "officer",
+              "say": "Dobbins, huh?"
+            },
+            {
+              "who": "driver",
+              "say": "Yeah, Dobbins."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "papers",
+                "face": null,
+                "hold": "papers"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Got you.",
+              "gap": 2
+            },
+            {
+              "who": "officer",
+              "say": "Related to Wade?",
+              "gap": 1
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "sideeye"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I'm his mother."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": null
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Oh. Okay."
+            },
+            {
+              "who": "officer",
+              "say": "Driver's, insurance.",
+              "gap": 1
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "dig"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Did you see, did you see my only vehicle insurance-",
+              "gap": 4
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "palms",
+                "hold": null
+              }
+            },
+            {
+              "who": "officer",
+              "say": "All right. Appreciate it.",
+              "gap": 0.6
+            },
+            {
+              "who": "officer",
+              "say": "Yeah, busted taillight seems to be a pattern with the Dobbinses.",
+              "gap": 2.5
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "leanOut",
+                "face": "sideeye"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Well, y'all had a headlight out on one of your cop cars the other night."
+            },
+            {
+              "who": "officer",
+              "say": "We did?"
+            },
+            {
+              "who": "driver",
+              "say": "Yeah. Yeah, but I just thought I'd tell you."
+            },
+            {
+              "who": "officer",
+              "say": "We should have-"
+            },
+            {
+              "who": "driver",
+              "say": "Yeah, I guess I should have.",
+              "gap": 0
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": null
+              }
+            },
+            {
+              "who": "officer",
+              "say": "All right, sit tight for me."
+            },
+            {
+              "who": "driver",
+              "say": "What are you going to-"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Write it up",
+                "say": "I haven't decided yet.",
+                "next": "writing"
+              },
+              {
+                "label": "Give it back, warn her",
+                "say": "I'm gonna give you these back. Get the light fixed.",
+                "next": "warned",
+                "cmd": "warn"
+              },
+              {
+                "label": "What headlight?",
+                "say": "Hang on. Which car had the headlight out?",
+                "next": "headlight"
+              }
+            ],
+            "silence": {
+              "after": 3,
+              "next": "undecided"
+            }
+          }
+        },
+        {
+          "id": "headlight",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I don't know. One of 'em. It was dark."
+            },
+            {
+              "who": "driver",
+              "say": "I couldn't see it too good. It didn't have a headlight."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Sit tight."
+            }
+          ],
+          "next": "writing"
+        },
+        {
+          "id": "undecided",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "I haven't decided yet.",
+              "gap": 0.2
+            }
+          ],
+          "next": "writing"
+        },
+        {
+          "id": "writing",
+          "steps": [
+            {
+              "flag": "writeIt"
+            },
+            {
+              "who": "officer",
+              "say": "Failed to yield. No.",
+              "gap": 2.5
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "papers",
+                "hold": "papers"
+              }
+            },
+            {
+              "until": "atCar",
+              "max": 9
+            },
+            {
+              "until": "backAtWindow",
+              "max": 14
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "sill",
+                "hold": null
+              }
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "who": "officer",
+              "say": "All right, Miss Dobbins. Since you informed me that you've had that for six months-"
+            },
+            {
+              "who": "driver",
+              "say": "Oh, yeah. We're just looking for a bed, because we can't find a short bed. I mean, my brother's looking for it, we're-",
+              "gap": 0
+            },
+            {
+              "who": "officer",
+              "say": "Can you at least get the light?",
+              "gap": 0
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "palms"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I don't know if I can get the light. Does, they've got lights on them, don't they? They do have lights in them, and they do work."
+            },
+            {
+              "who": "officer",
+              "say": "Well, your, it's broken.",
+              "gap": 0
+            },
+            {
+              "who": "driver",
+              "say": "Yeah, I know it's broken."
+            },
+            {
+              "who": "officer",
+              "say": "You hit your brake lights, that white bulb's going to blind somebody at night."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "readPaper",
+                "hold": "papers"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Oh, okay. Well, can I put red tape on it? Would that work?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah, but I don't think, I don't think red tape's going to help you there. You don't have enough plastic to tape over."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "papers"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Well, you know, I kind of hate to buy one if I'm going to get the whole bed, and it's going to have everything on it."
+            },
+            {
+              "who": "officer",
+              "say": "I got you."
+            },
+            {
+              "who": "driver",
+              "say": "You know, I just don't want to spend the money."
+            },
+            {
+              "who": "officer",
+              "say": "I understand."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "dig",
+                "hold": null
+              }
+            },
+            {
+              "who": "driver",
+              "say": "And you know, I don't drive it to Texas. I don't drive it in the city. I go to Dunmore, Harlow. I'm going right now to check on cattle."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Hand her the ticket",
+                "say": "Okay.",
+                "next": "ticket",
+                "cmd": "ticket"
+              },
+              {
+                "label": "Go check on your cattle",
+                "say": "Okay. Go check on your cattle. Get the light.",
+                "next": "warned",
+                "cmd": "warn"
+              }
+            ],
+            "silence": {
+              "after": 2.5,
+              "next": "ticket"
+            }
+          }
+        },
+        {
+          "id": "ticket",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "leanOut",
+                "face": "confused"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Well, I did issue a, for a defective equipment. It's eighty dollars. Uh, you have till September sixteenth to take care of this."
+            },
+            {
+              "who": "officer",
+              "say": "Uh, get you to sign there with the X's.",
+              "gap": 0.8
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "readPaper",
+                "face": "disbelief",
+                "hold": "papers"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "So, you don't even give a warning for this?"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Six months, though",
+                "say": "You've been driving around for six months like that.",
+                "next": "truthful"
+              },
+              {
+                "label": "Fine. It's a warning",
+                "say": "You know what? Fine. It's a warning. Give me that back.",
+                "next": "tornUp",
+                "cmd": "warn"
+              }
+            ],
+            "silence": {
+              "after": 3,
+              "next": "sixMonths"
+            }
+          }
+        },
+        {
+          "id": "sixMonths",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You've been driving around for six months like that.",
+              "gap": 0.1
+            }
+          ],
+          "next": "truthful"
+        },
+        {
+          "id": "truthful",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "sill",
+                "face": "deadpan",
+                "hold": null
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I'm truthful."
+            },
+            {
+              "who": "officer",
+              "say": "Well, I'm not going to give you a warning for something you've been driving for six months."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "palms",
+                "face": "offended"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "But you, you've seen me in here. You've seen me in Harlow."
+            },
+            {
+              "who": "officer",
+              "say": "I haven't."
+            },
+            {
+              "who": "driver",
+              "say": "You had to. I've been up here."
+            },
+            {
+              "who": "officer",
+              "say": "Nope."
+            },
+            {
+              "who": "officer",
+              "say": "Either way, I'm issuing you a citation. Sign there, please.",
+              "gap": 1
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "sill",
+                "face": "defiant"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Well, I don't want to sign it, 'cause I don't want to do eighty dollars."
+            },
+            {
+              "who": "officer",
+              "say": "You don't want to sign it?"
+            },
+            {
+              "who": "driver",
+              "say": "No, because I don't think that I deserve to pay eighty dollars for something that is fixable, and I can fix it. That's-"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Arrest her",
+                "say": "Okay. Go ahead and step out of the car.",
+                "next": "why",
+                "cmd": "arrest"
+              },
+              {
+                "label": "Tell her what signing means",
+                "say": "It's not saying you did it. It just says you'll show up.",
+                "next": "means"
+              },
+              {
+                "label": "Write \"refused\" and leave it",
+                "say": "Okay. I'm writing refused. You still owe it.",
+                "next": "refusedIt"
+              }
+            ],
+            "silence": {
+              "after": 3.5,
+              "next": "stepOut"
+            }
+          }
+        },
+        {
+          "id": "means",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Show up where?"
+            },
+            {
+              "who": "officer",
+              "say": "Court. If you want to fight it."
+            },
+            {
+              "who": "driver",
+              "say": "I don't want to go to court.",
+              "gap": 1
+            },
+            {
+              "who": "officer",
+              "say": "Then you pay it."
+            },
+            {
+              "who": "driver",
+              "say": "I don't want to pay it."
+            }
+          ],
+          "random": ["meansSigns", "meansNo"]
+        },
+        {
+          "id": "meansNo",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No. I'm not signing it.",
+              "gap": 1.5
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Arrest her",
+                "say": "Okay. Go ahead and step out of the car.",
+                "next": "why",
+                "cmd": "arrest"
+              },
+              {
+                "label": "Write \"refused\" and leave it",
+                "say": "Okay. I'm writing refused. You still owe it.",
+                "next": "refusedIt"
+              }
+            ],
+            "silence": {
+              "after": 5,
+              "next": "stepOut"
+            }
+          }
+        },
+        {
+          "id": "meansSigns",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "And that's all it is.",
+              "gap": 2
+            },
+            {
+              "who": "officer",
+              "say": "That's all it is."
+            },
+            {
+              "who": "driver",
+              "say": "Give me the pen."
+            }
+          ],
+          "next": "signs"
+        },
+        {
+          "id": "signs",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "sign",
+                "face": null,
+                "hold": "pen"
+              }
+            },
+            {
+              "wait": 3.5
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "sill",
+                "hold": null
+              }
+            },
+            {
+              "who": "driver",
+              "say": "That's a dumb pen."
+            },
+            {
+              "who": "officer",
+              "say": "Have a good day, Miss Dobbins."
+            },
+            {
+              "who": "driver",
+              "say": "Eighty dollars.",
+              "gap": 1
+            },
+            {
+              "flag": "signed"
+            },
+            {
+              "wait": 1.5
+            },
+            {
+              "window": 1
+            },
+            {
+              "wait": 1.5
+            },
+            {
+              "drive": "leave"
+            },
+            {
+              "wait": 4
+            }
+          ],
+          "end": 4,
+          "reason": "ticketed"
+        },
+        {
+          "id": "refusedIt",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "sill",
+                "face": "smug"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "So I don't have to sign it."
+            },
+            {
+              "who": "officer",
+              "say": "No."
+            },
+            {
+              "who": "driver",
+              "say": "Well, why didn't you say that?",
+              "gap": 0.8
+            },
+            {
+              "flag": "wroteRefused"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "drive": "leave"
+            },
+            {
+              "wait": 4
+            }
+          ],
+          "end": 4,
+          "reason": "ticketed"
+        },
+        {
+          "id": "warned",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "sill",
+                "face": "relieved"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "That's it?",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "That's it. Red tape, a new bed, I don't care. Fix it."
+            },
+            {
+              "who": "driver",
+              "say": "Well, okay. You get that headlight.",
+              "gap": 0.6
+            },
+            {
+              "flag": "letGo"
+            },
+            {
+              "wait": 1
+            },
+            {
+              "drive": "leave"
+            },
+            {
+              "wait": 4
+            }
+          ],
+          "end": 4,
+          "reason": "warned"
+        },
+        {
+          "id": "tornUp",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "palms",
+                "face": "relieved"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I can keep the pen?"
+            },
+            {
+              "who": "officer",
+              "say": "No."
+            },
+            {
+              "flag": "letGo"
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "drive": "leave"
+            },
+            {
+              "wait": 4
+            }
+          ],
+          "end": 4,
+          "reason": "warned"
+        },
+        {
+          "id": "stepOut",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Go ahead and step out of the car.",
+              "gap": 0.6
+            }
+          ],
+          "next": "why"
+        },
+        {
+          "id": "early",
+          "steps": [],
+          "branch": [
+            {
+              "if": "windowUp",
+              "next": "through"
+            },
+            {
+              "next": "why"
+            }
+          ]
+        },
+        {
+          "id": "through",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No.",
+              "gap": 0.4
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Let her sign it",
+                "say": "You want to sign it? Sign it.",
+                "next": "signs2"
+              },
+              {
+                "label": "Pull on the door",
+                "next": "handle",
+                "use": true
+              }
+            ],
+            "silence": {
+              "after": 2,
+              "next": "offer"
+            }
+          }
+        },
+        {
+          "id": "why",
+          "steps": [
+            {
+              "flag": "refused"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "leanOut",
+                "face": "disbelief"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Why?"
+            },
+            {
+              "who": "officer",
+              "say": "'Cause you're under arrest. Step out.",
+              "gap": 0.2
+            },
+            {
+              "who": "officer",
+              "say": "Step out of the vehicle.",
+              "gap": 1.5
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "wheel",
+                "face": "defiant"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "No, I'm not."
+            },
+            {
+              "who": "officer",
+              "say": "Step out.",
+              "gap": 0.1
+            },
+            {
+              "who": "driver",
+              "say": "No, I'm not.",
+              "gap": 0.1
+            },
+            {
+              "who": "officer",
+              "say": "Step out. I'm giving you a lawful order, step out."
+            },
+            {
+              "window": 1
+            },
+            {
+              "flag": "windowUp"
+            },
+            {
+              "wait": 1.2
+            }
+          ],
+          "next": "handle"
+        },
+        {
+          "id": "handle",
+          "steps": [
+            {
+              "sound": "carDoor"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "You be fair with me and I'll be fair with you."
+            },
+            {
+              "who": "officer",
+              "say": "Step out."
+            },
+            {
+              "who": "driver",
+              "say": "No."
+            },
+            {
+              "who": "officer",
+              "say": "You're under arrest."
+            },
+            {
+              "who": "driver",
+              "say": "No, I'm not."
+            },
+            {
+              "who": "officer",
+              "say": "I'm placing you under arrest. Step out."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "furious"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "You're full of shit. 'Cause you're not taking me under no damn arrest.",
+              "gap": 0.1
+            },
+            {
+              "who": "officer",
+              "say": "Step out."
+            },
+            {
+              "who": "driver",
+              "say": "I'm not."
+            }
+          ],
+          "next": "offer"
+        },
+        {
+          "id": "offer",
+          "steps": [
+            {
+              "window": 0.45
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "wheel",
+                "face": "defiant"
+              }
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve?",
+              "gap": 1.5
+            },
+            {
+              "who": "driver",
+              "say": "No."
+            },
+            {
+              "who": "officer",
+              "say": "Do not. Do not take off.",
+              "gap": 1.5
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "leanOut",
+                "face": "pleading"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Give me that and I'll sign it.",
+              "gap": 0.3
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "We're beyond that",
+                "say": "Step out. We're beyond that.",
+                "next": "beyond",
+                "cmd": "arrest"
+              },
+              {
+                "label": "Let her sign it",
+                "say": "Okay. Here. Sign it.",
+                "next": "signs2",
+                "cmd": "ticket"
+              }
+            ],
+            "silence": {
+              "after": 3,
+              "next": "beyondSay"
+            }
+          }
+        },
+        {
+          "id": "signs2",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "So I'm not under arrest."
+            },
+            {
+              "who": "officer",
+              "say": "Sign it.",
+              "gap": 0.8
+            },
+            {
+              "who": "driver",
+              "say": "I'm signing it."
+            }
+          ],
+          "next": "signs"
+        },
+        {
+          "id": "beyondSay",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Step out. We're beyond that."
+            }
+          ],
+          "next": "beyond"
+        },
+        {
+          "id": "beyond",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "wheel",
+                "face": "resentful"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "You want me to-"
+            },
+            {
+              "who": "officer",
+              "say": "Step out.",
+              "gap": 0
+            },
+            {
+              "wait": 1.2
+            },
+            {
+              "drive": "leave"
+            }
+          ],
+          "done": true
+        }
+      ],
+      "orders": {
+        "out": "early"
+      },
+      "away": {
+        "dist": 17,
+        "lines": ["Are we done?", "I'm gonna go check on my cattle."]
+      },
+      "broken": {
+        "gun": ["Over a taillight?"],
+        "any": ["What are you doing?"]
+      }
+    },
+    {
+      "id": "gunOut",
+      "within": 12,
+      "if": ["gunOut", "seated", "!left:leave", "!pulledOut"],
+      "ignores": ["gun", "order", "shot", "hit", "tased"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "wheel",
+                "face": "alarmed"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "No, sir. No. I'm not sitting here for that.",
+              "gap": 1.2
+            },
+            {
+              "window": 1
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "drive": "leave"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "hurtEarly",
+      "within": 12,
+      "if": ["tasedHer", "seated", "!left:leave", "!pulledOut"],
+      "when": {
+        "event": "tased"
+      },
+      "ignores": ["gun", "order", "shot", "hit", "tased"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "wheel",
+                "face": "alarmed"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "You tased me! In my own truck! For a light!",
+              "gap": 2.5
+            },
+            {
+              "window": 1
+            },
+            {
+              "wait": 0.8
+            },
+            {
+              "drive": "leave"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "drive",
+      "within": 2000,
+      "when": {
+        "all": [
+          {
+            "flag": "left:leave"
+          },
+          {
+            "not": {
+              "any": [
+                {
+                  "flag": "signed"
+                },
+                {
+                  "flag": "letGo"
+                },
+                {
+                  "flag": "wroteRefused"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ignores": ["gun", "order", "hit", "tased", "shot"],
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Twelve, dispatch, got one taking off.",
+              "gap": 3
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, the occupant is going to be one-",
+              "gap": 1.2
+            },
+            {
+              "who": "officer",
+              "say": "We're going to be-",
+              "gap": 0
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve.",
+              "gap": 0.1
+            },
+            {
+              "until": "nearYard",
+              "max": 16
+            },
+            {
+              "who": "officer",
+              "say": "Pulling into the gas company yard.",
+              "gap": 0.2,
+              "if": "!boxedIn"
+            },
+            {
+              "until": "stopped",
+              "max": 40
+            },
+            {
+              "until": "inYard",
+              "max": 45
+            }
+          ],
+          "branch": [
+            {
+              "if": ["stopped", "!inYard"],
+              "next": "lost"
+            },
+            {
+              "next": "b"
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "steps": [],
+          "done": true
+        },
+        {
+          "id": "lost",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, are you still with that truck?"
+            },
+            {
+              "who": "officer",
+              "say": "Negative."
+            },
+            {
+              "who": "dispatch",
+              "say": "Copy. It was a taillight, Twelve?",
+              "gap": 1
+            },
+            {
+              "flag": "lostHer"
+            },
+            {
+              "wait": 2
+            }
+          ],
+          "end": 4
+        }
+      ]
+    },
+    {
+      "id": "yard",
+      "within": 11,
+      "when": {
+        "all": [
+          {
+            "flag": "stopped"
+          },
+          {
+            "flag": "inYard"
+          }
+        ]
+      },
+      "ignores": ["gun", "order", "hit", "tased", "cuffed"],
+      "start": "out",
+      "nodes": [
+        {
+          "id": "out",
+          "steps": [
+            {
+              "window": 1
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "wheel",
+                "face": "defiant"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Get out of the car!",
+              "gap": 0.2
+            },
+            {
+              "who": "officer",
+              "say": "Get out of the car!",
+              "gap": 0.6
+            },
+            {
+              "who": "officer",
+              "say": "Get out of the car!",
+              "gap": 1
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Pull her out",
+                "next": "pull",
+                "use": true
+              },
+              {
+                "label": "Talk her out",
+                "say": "Miss Dobbins. It's eighty dollars. Come on.",
+                "next": "talk"
+              }
+            ],
+            "silence": {
+              "after": 9,
+              "next": "sits"
+            }
+          }
+        },
+        {
+          "id": "talk",
+          "steps": [
+            {
+              "window": 0.4
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "leanOut",
+                "face": "resentful"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I pulled in here thinking that you would not."
+            },
+            {
+              "who": "officer",
+              "say": "Would not what?"
+            },
+            {
+              "who": "driver",
+              "say": "Follow me."
+            },
+            {
+              "who": "officer",
+              "say": "I'm a cop."
+            },
+            {
+              "who": "driver",
+              "say": "Well, I can see that.",
+              "gap": 1
+            }
+          ],
+          "random": ["talkOut", "talkNo"]
+        },
+        {
+          "id": "talkOut",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "face": "pleading"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "If I get out, are you gonna throw me on the ground?",
+              "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "Not if you get out."
+            },
+            {
+              "do": "exit"
+            },
+            {
+              "flag": "walkedOut"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "My hip's bad."
+            }
+          ],
+          "next": "talkCuffs"
+        },
+        {
+          "id": "talkCuffs",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Cuff her, gently",
+                "say": "Turn around for me. Hands behind your back.",
+                "next": "gentle",
+                "cmd": "behind"
+              },
+              {
+                "label": "Give her the ticket",
+                "say": "Here. X's. Sign it.",
+                "next": "signOut",
+                "cmd": "ticket"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "gentle"
+            }
+          }
+        },
+        {
+          "id": "gentle",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Well, I guess I had that coming."
+            },
+            {
+              "do": "kneel"
+            },
+            {
+              "until": "cuffed",
+              "max": 30
+            }
+          ],
+          "next": "after"
+        },
+        {
+          "id": "signOut",
+          "steps": [
+            {
+              "wait": 2.5
+            },
+            {
+              "who": "driver",
+              "say": "There."
+            },
+            {
+              "who": "officer",
+              "say": "That's all it was."
+            },
+            {
+              "who": "driver",
+              "say": "It was eighty dollars, is what it was.",
+              "gap": 0.8
+            },
+            {
+              "flag": "signed"
+            },
+            {
+              "wait": 2
+            }
+          ],
+          "end": 4,
+          "reason": "ticketed"
+        },
+        {
+          "id": "talkNo",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No. I'm not getting out.",
+              "gap": 1
+            }
+          ],
+          "next": "sits"
+        },
+        {
+          "id": "sits",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "wheel",
+                "face": "defiant"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Get out of the car.",
+              "gap": 0.2
+            },
+            {
+              "who": "driver",
+              "say": "No."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Pull her out",
+                "next": "pull",
+                "use": true
+              }
+            ],
+            "silence": {
+              "after": 14,
+              "next": "stalemate"
+            }
+          }
+        },
+        {
+          "id": "stalemate",
+          "steps": [
+            {
+              "who": "dispatch",
+              "say": "Twelve, what's your status?"
+            },
+            {
+              "who": "officer",
+              "say": "She won't get out."
+            },
+            {
+              "who": "dispatch",
+              "say": "Is it locked?",
+              "gap": 1
+            },
+            {
+              "who": "officer",
+              "say": "No.",
+              "gap": 1.5
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Pull her out",
+                "next": "pull",
+                "use": true
+              },
+              {
+                "label": "Leave her in the truck",
+                "say": "Miss Dobbins, I'm mailing it to you.",
+                "next": "mailed"
+              }
+            ],
+            "silence": {
+              "after": 20,
+              "next": "mailed0"
+            }
+          }
+        },
+        {
+          "id": "mailed0",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Miss Dobbins, I'm mailing it to you."
+            }
+          ],
+          "next": "mailed"
+        },
+        {
+          "id": "mailed",
+          "steps": [
+            {
+              "window": 0
+            },
+            {
+              "who": "driver",
+              "say": "You don't have my address.",
+              "gap": 1
+            },
+            {
+              "who": "officer",
+              "say": "You told me. Old Mill Road."
+            },
+            {
+              "who": "driver",
+              "say": "Well, shoot."
+            },
+            {
+              "flag": "mailed"
+            },
+            {
+              "wait": 2
+            }
+          ],
+          "end": 4,
+          "reason": "ticketed"
+        },
+        {
+          "id": "pull",
+          "steps": [
+            {
+              "do": "pull"
+            },
+            {
+              "until": "pulledOut",
+              "max": 6
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "yelling"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Put your hands behind your back.",
+              "gap": 0.6
+            },
+            {
+              "who": "driver",
+              "say": "Leave me alone!",
+              "gap": 0.1
+            },
+            {
+              "who": "officer",
+              "say": "Put your hands behind your back! Now!",
+              "gap": 0.1
+            },
+            {
+              "who": "driver",
+              "say": "I'm scared! Leave me alone! I mean it! Leave me alone!",
+              "gap": 1.5
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "pullFree"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Put your hands behind your back!",
+              "over": 0.9
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "kick"
+              }
+            },
+            {
+              "flag": "tryKick"
+            },
+            {
+              "who": "officer",
+              "say": "Put your hands behind your back!",
+              "gap": 2.5
+            },
+            {
+              "who": "officer",
+              "say": "Lay down and put your hands behind your back! Now!",
+              "gap": 1
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "elbow",
+                "face": "defiant"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "No!",
+              "gap": 0.6
+            },
+            {
+              "who": "officer",
+              "say": "No, you will not. You're going to get it again.",
+              "gap": 0.4,
+              "if": "tasedHer"
+            },
+            {
+              "who": "officer",
+              "say": "No, you will not. You're going to get tased.",
+              "gap": 0.4,
+              "if": "!tasedHer"
+            },
+            {
+              "flag": "lastWarning"
+            },
+            {
+              "until": "tasedInYard",
+              "max": 9
+            },
+            {
+              "wait": 6,
+              "if": "tasedInYard"
+            }
+          ],
+          "next": "gives"
+        },
+        {
+          "id": "gives",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "face": "hurt"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "All right! All right. God.",
+              "gap": 0.5,
+              "if": "!cuffed"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "rollOver"
+              },
+              "if": "!cuffed"
+            },
+            {
+              "wait": 2.8,
+              "if": "!cuffed"
+            },
+            {
+              "do": "layDown",
+              "if": "!cuffed"
+            },
+            {
+              "until": "cuffed",
+              "max": 25
+            },
+            {
+              "who": "driver",
+              "say": "Well, are you gonna do it or not?",
+              "if": "!cuffed"
+            },
+            {
+              "until": "cuffed",
+              "max": 40
+            }
+          ],
+          "next": "after"
+        },
+        {
+          "id": "after",
+          "steps": [
+            {
+              "flag": "inCustody"
+            },
+            {
+              "who": "officer",
+              "say": "Don't move.",
+              "gap": 1
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "custody",
+      "within": 9,
+      "if": "cuffed",
+      "ignores": ["gun", "order", "hit", "tased", "cuffed"],
+      "start": "radio",
+      "nodes": [
+        {
+          "id": "radio",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "lie",
+                "face": "hurt"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Uh, taser deployed, one female in custody.",
+              "gap": 2,
+              "if": "tasedHer"
+            },
+            {
+              "who": "officer",
+              "say": "Uh, one female in custody.",
+              "gap": 2,
+              "if": "!tasedHer"
+            },
+            {
+              "who": "dispatch",
+              "say": "Clear.",
+              "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "Why didn't you just sign the damn ticket?",
+              "gap": 3
+            },
+            {
+              "who": "driver",
+              "say": "Because I thought my ticket was clear with me! Because I have been in jail forever with this thing! I've been on this too! Can you sign for me?"
+            },
+            {
+              "who": "officer",
+              "say": "Do you realize you just got yourself in a whole lot more trouble?"
+            },
+            {
+              "who": "driver",
+              "say": "For what?",
+              "gap": 1.2
+            },
+            {
+              "who": "officer",
+              "say": "For running."
+            },
+            {
+              "who": "driver",
+              "say": "Oh, I didn't run."
+            },
+            {
+              "who": "driver",
+              "say": "I told you you weren't going to arrest me. I pulled in here thinking that you would not.",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "Here.",
+              "gap": 1
+            },
+            {
+              "who": "officer",
+              "say": "Go ahead and, go ahead and roll to your, roll to your back.",
+              "gap": 1.5
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "cuffedSit",
+                "face": "resentful"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "All right. Sit on your butt.",
+              "gap": 1
+            },
+            {
+              "who": "driver",
+              "say": "I'm trying.",
+              "gap": 0.1
+            },
+            {
+              "who": "officer",
+              "say": "Are you hurt?"
+            },
+            {
+              "who": "driver",
+              "say": "Yeah, I'm hurt."
+            },
+            {
+              "who": "officer",
+              "say": "What hurts?"
+            },
+            {
+              "who": "driver",
+              "say": "Everything.",
+              "gap": 1
+            },
+            {
+              "who": "officer",
+              "say": "All right, I got E.M.S. on the way. Just hang tight.",
+              "gap": 1
+            },
+            {
+              "who": "driver",
+              "say": "You got a what on the way?"
+            },
+            {
+              "who": "officer",
+              "say": "I got ambulance on the way to check you out.",
+              "gap": 0.1
+            },
+            {
+              "who": "driver",
+              "say": "Ambulance? I don't need an ambulance."
+            },
+            {
+              "who": "officer",
+              "say": "Well, you got tased, so they got to check you out.",
+              "if": "tasedHer"
+            },
+            {
+              "who": "officer",
+              "say": "Well, you hit the ground, so they got to check you out.",
+              "if": "!tasedHer"
+            },
+            {
+              "who": "driver",
+              "say": "Well, can you just stand me up?",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "Yeah."
+            },
+            {
+              "who": "driver",
+              "say": "Well, I'm, my hip, like, oh, don't do the arms that way.",
+              "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "Well, how you want me to hold you up?"
+            },
+            {
+              "who": "driver",
+              "say": "I don't know. Can you get me in front?"
+            },
+            {
+              "who": "officer",
+              "say": "How about you just lean up against my leg, all right?"
+            },
+            {
+              "who": "driver",
+              "say": "Lean up against your leg?",
+              "gap": 0.1
+            },
+            {
+              "who": "officer",
+              "say": "Yeah."
+            },
+            {
+              "who": "officer",
+              "say": "Wait for them to get here.",
+              "gap": 1
+            },
+            {
+              "who": "driver",
+              "say": "I'll wait for them to get here.",
+              "gap": 0.8
+            },
+            {
+              "who": "driver",
+              "say": "Can you pick me up?",
+              "gap": 1.5
+            },
+            {
+              "act": {
+                "who": "helper",
+                "do": "walk",
+                "to": "driver",
+                "stop": 1.1
+              }
+            },
+            {
+              "who": "helper",
+              "say": "You want some help?",
+              "gap": 5
+            },
+            {
+              "who": "officer",
+              "say": "Yeah, if you don't mind. Help me get her up."
+            },
+            {
+              "who": "officer",
+              "say": "Here we go.",
+              "gap": 2
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "lifted",
+                "face": "hurt"
+              }
+            },
+            {
+              "act": {
+                "who": "helper",
+                "do": "lift"
+              }
+            },
+            {
+              "wait": 2.3
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "cuffedStand",
+                "face": "defiant"
+              }
+            },
+            {
+              "act": {
+                "who": "helper",
+                "do": "stand",
+                "to": "driver"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Come on over here.",
+              "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "Yeah, ten-four, she's in custody.",
+              "gap": 3
+            },
+            {
+              "act": {
+                "who": "onlooker",
+                "do": "walk",
+                "to": "driver",
+                "stop": 5
+              }
+            },
+            {
+              "who": "onlooker",
+              "say": "How long has this truck been around here like that?",
+              "gap": 4
+            },
+            {
+              "who": "officer",
+              "say": "Sir, you guys go stand over there."
+            },
+            {
+              "act": {
+                "who": "onlooker",
+                "do": "walk",
+                "to": "overThere",
+                "stop": 0.8
+              }
+            },
+            {
+              "act": {
+                "who": "onlooker2",
+                "do": "walk",
+                "to": "overThere",
+                "stop": 1.8
+              }
+            },
+            {
+              "who": "officer",
+              "say": "All you had to do is sign the ticket.",
+              "gap": 4
+            },
+            {
+              "who": "dispatch",
+              "say": "Twelve, would you like a ten-"
+            },
+            {
+              "who": "officer",
+              "say": "Hold on.",
+              "gap": 0
+            },
+            {
+              "who": "officer",
+              "say": "Twelve, can you ten-nine that?",
+              "gap": 1.5
+            },
+            {
+              "who": "driver",
+              "say": "Do you realize something? Nobody wants to help-",
+              "gap": 0.1
+            },
+            {
+              "who": "dispatch",
+              "say": "Would you like any deputies to still continue that way?",
+              "gap": 0
+            },
+            {
+              "who": "officer",
+              "say": "Uh, negative, deputies can ten twenty-two. Probably going to need E.M.S. out here to check her out. Uh, if you can, go ahead and get a hold of the wrecker.",
+              "gap": 1.5
+            },
+            {
+              "who": "dispatch",
+              "say": "E.M.S. has been advised.",
+              "gap": 4
+            },
+            {
+              "who": "officer",
+              "say": "All right, walk to my car now.",
+              "gap": 1
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "unitDoor",
+                "stop": 0.5
+              }
+            },
+            {
+              "act": {
+                "who": "helper",
+                "do": "walk",
+                "to": "yardDoor",
+                "stop": 1
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Can I shut my pickup off and-"
+            },
+            {
+              "who": "officer",
+              "say": "I'll, I'll, I'll turn it off for you. Come on.",
+              "gap": 0
+            },
+            {
+              "until": "atUnit",
+              "max": 18
+            },
+            {
+              "who": "officer",
+              "say": "That's, that's the taser cord. They're going to get that out of you, all right?",
+              "gap": 0.5,
+              "if": "tasedHer"
+            },
+            {
+              "who": "driver",
+              "say": "Get it out of me?",
+              "if": "tasedHer"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah, there's two prongs in you.",
+              "if": "tasedHer"
+            },
+            {
+              "who": "driver",
+              "say": "Two prongs in me?",
+              "if": "tasedHer"
+            },
+            {
+              "who": "driver",
+              "say": "Oh, good.",
+              "gap": 1.2,
+              "if": "tasedHer"
+            },
+            {
+              "who": "officer",
+              "say": "Go ahead and have a seat. I'll turn the air on, I'll let you cool down.",
+              "gap": 1.5
+            },
+            {
+              "do": "load"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "backSeat",
+                "face": null
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Can you pull your seat up or something, or-"
+            },
+            {
+              "who": "officer",
+              "say": "That's, that's as much as we got.",
+              "gap": 0
+            }
+          ],
+          "next": "argue"
+        },
+        {
+          "id": "argue",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "So, why did you take off?",
+              "gap": 5
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "resentful"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Because I knew that you would arrest me. And-",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "I wasn't going to. All you had to do was sign the ticket.",
+              "gap": 0
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "backSeatAway"
+              }
+            },
+            {
+              "wait": 0.6
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "backSeat",
+                "face": "irritated"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "But can you, well, just listen to me a minute."
+            },
+            {
+              "who": "driver",
+              "say": "Do you know that nobody, nobody wants to come to Millbrook for any reason whatsoever, because they know it's going to be an eighty dollar fine for some dumb something, all the time.",
+              "gap": 0.8
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Where can you drive like that?",
+                "say": "Well, when you drive around like that, where do you think you can go drive around and get away with like that?",
+                "next": "enforce"
+              },
+              {
+                "label": "She's not wrong",
+                "say": "I mean. It is a lot of tickets.",
+                "next": "notWrong"
+              }
+            ],
+            "silence": {
+              "after": 2.5,
+              "next": "enforceSay"
+            }
+          }
+        },
+        {
+          "id": "enforceSay",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Well, when you drive around like that, where do you think you can go drive around and get away with like that?"
+            }
+          ],
+          "next": "enforce"
+        },
+        {
+          "id": "notWrong",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's a lot of tickets."
+            },
+            {
+              "who": "officer",
+              "say": "There's a board. In the hall. With our names on it.",
+              "gap": 1.2
+            },
+            {
+              "who": "driver",
+              "say": "Are you winning?",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "I am now.",
+              "gap": 1
+            },
+            {
+              "flag": "admitted"
+            },
+            {
+              "wait": 1.5
+            }
+          ],
+          "next": "enforce2"
+        },
+        {
+          "id": "enforce",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "The street. Harlow. 'Cause I'm going through Harlow right now to go to Amity.",
+              "gap": 0.1
+            },
+            {
+              "who": "officer",
+              "say": "You may not like the laws-"
+            },
+            {
+              "who": "driver",
+              "say": "And I bought groceries.",
+              "gap": 0
+            },
+            {
+              "who": "officer",
+              "say": "You may not like the laws, but we are going to enforce them. Whether that be in Millbrook, the county, or wherever. Okay?"
+            }
+          ],
+          "next": "enforce2"
+        },
+        {
+          "id": "enforce2",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You guys are going to learn the hard way that we're not putting up with it.",
+              "gap": 1
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "sideeye"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Who is you guys?",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "Just the, just-",
+              "gap": 0.8
+            },
+            {
+              "who": "driver",
+              "say": "You're just, you're just two people in the Dobbinses-",
+              "gap": 0
+            },
+            {
+              "who": "officer",
+              "say": "The citizens, the citizens of Millbrook. All right?",
+              "gap": 0
+            },
+            {
+              "who": "driver",
+              "say": "The citizens of Millbrook."
+            },
+            {
+              "who": "officer",
+              "say": "You break the law in Millbrook, we're going to enforce it."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "backSeatAway",
+                "face": "defiant"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Yeah."
+            },
+            {
+              "who": "officer",
+              "say": "Whether you're a Dobbins or not."
+            },
+            {
+              "who": "driver",
+              "say": "Mm-hm.",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "Okay?",
+              "gap": 1
+            },
+            {
+              "who": "driver",
+              "say": "No.",
+              "gap": 0.6
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "backSeat",
+                "face": "furious"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "You did this. You did not have to taser me.",
+              "gap": 1,
+              "if": "tasedHer"
+            },
+            {
+              "who": "driver",
+              "say": "You did this. You did not have to do that.",
+              "gap": 1,
+              "if": "!tasedHer"
+            },
+            {
+              "who": "officer",
+              "say": "You wouldn't comply. You wouldn't get out. And then you tried to kick me. So, yes, I did.",
+              "if": "tryKick"
+            },
+            {
+              "who": "driver",
+              "say": "Yeah, I tried to kick you, 'cause I'm a country girl. Because no, I didn't like it.",
+              "gap": 1.5,
+              "if": "tryKick"
+            },
+            {
+              "who": "officer",
+              "say": "And that's why, because of it.",
+              "gap": 0,
+              "if": "tryKick"
+            },
+            {
+              "who": "driver",
+              "say": "Yes, and I didn't like being thrown on the damn ground.",
+              "gap": 0,
+              "if": "tryKick"
+            },
+            {
+              "who": "officer",
+              "say": "Well, next time, listen to what I'm telling you to do."
+            },
+            {
+              "who": "officer",
+              "say": "You're the one that escalated this. All you had to do was sign, and you would have been on your way.",
+              "gap": 1.5
+            },
+            {
+              "act": {
+                "who": "driver",
+                "face": "disgusted"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Fine, an eighty dollar ticket that I had no business in even getting."
+            },
+            {
+              "who": "officer",
+              "say": "You told me you've been driving that for six months. That's half a year.",
+              "gap": 0.1
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "backSeatAway",
+                "face": "deadpan"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "That's right.",
+              "gap": 0.8
+            },
+            {
+              "who": "officer",
+              "say": "Okay."
+            },
+            {
+              "who": "driver",
+              "say": "The whole time that we try to find-"
+            },
+            {
+              "flag": "halfYear"
+            },
+            {
+              "wait": 1.2
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        }
+      ]
+    }
+  ]
+}

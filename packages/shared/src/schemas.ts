@@ -722,6 +722,18 @@ export const IncidentSchema = z
     site: z.object({ kind: z.string() }),
     /** How the scene is dressed and what people are doing in it (see stage.ts). Not inherited by calls built on this one. */
     stage: StageSchema.optional(),
+    /**
+     * The stopped car can leave (see sim `stopCar.ts`): it and the patrol car behind it are real cars on
+     * this call. `routes`: the ways a scene can send it (`{ "drive": "name" }`), as points along the road
+     * from where it is parked. `half`: half its width and length, if it isn't a sedan.
+     */
+    stopCar: z
+      .object({
+        routes: z.record(z.string(), z.array(XZ).min(2)),
+        half: XZ.optional(),
+      })
+      .strict()
+      .optional(),
     /** Where the call is, as the officer says it on the radio ("Route 9", "Alder Court 3B"). */
     place: z.string().optional(),
     /** Local time the call starts, "HH:MM:SS", for the camera clock and narration (default 02:14:07). */

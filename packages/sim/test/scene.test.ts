@@ -20,6 +20,7 @@ import {
   flagAt,
   isFinished,
   lineLabel,
+  pointAt,
   quickLines,
   sceneChoices,
   sceneDark,
@@ -41,7 +42,10 @@ const make = (inc: Incident, seed = 1): World =>
 const DOOR = { x: -2.2, y: 0, z: 7.15 };
 const atWindow = (w: World) => {
   const d = w.driver;
-  w.officer.pos = d.state === 'in_car' ? { ...DOOR } : { x: d.pos.x + 2, y: 0, z: d.pos.z };
+  w.officer.pos =
+    d.state === 'in_car'
+      ? { ...(w.incident.stopCar ? pointAt(w, 'driverDoor')! : DOOR) }
+      : { x: d.pos.x + 2, y: 0, z: d.pos.z };
 };
 const input = (w: World, o: Partial<PlayerInput> = {}): PlayerInput => ({
   ...emptyInput(w),
@@ -67,7 +71,7 @@ function play(inc: Incident, picks: number[], seed = 1): World {
   const w = make(inc, seed);
   atWindow(w);
   let fork = 0;
-  for (let i = 0; i < 30 * 300 && !how(w); i++) {
+  for (let i = 0; i < 30 * 600 && !how(w); i++) {
     const open = sceneChoices(w).length > 0;
     const want = picks[fork] ?? 0;
     if (open && want >= 0) {
