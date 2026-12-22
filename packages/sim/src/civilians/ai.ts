@@ -173,39 +173,40 @@ export function updateCivilians(world: World): void {
     if (aid?.helper === c && (c.state === 'idle' || c.state === 'cower')) {
       target = POSES.assist;
       yawT = Math.atan2(aid.patient.pos.x - c.pos.x, aid.patient.pos.z - c.pos.z);
-    } else switch (c.state) {
-      case 'idle':
-        if (near) yawT = toOfficer;
-        if (near && c.behavior === 'film' && !c.scared) {
-          setState(c, 'film');
-          c.phoneOut = true;
-        } else if (near && c.behavior === 'refuse' && !c.scared) setState(c, 'argue');
-        if (near && world.rng.next() < DT * 0.12) civSay(world, c, world.rng.pick(idleLines(world, c)));
-        break;
-      case 'film':
-      case 'argue':
-        target = c.state === 'film' ? POSES.holdPhone : POSES.agitated;
-        yawT = toOfficer;
-        if (near && world.rng.next() < DT * 0.2) civSay(world, c, world.rng.pick(idleLines(world, c)));
-        break;
-      case 'handsUp':
-        target = POSES.handsUp;
-        yawT = toOfficer;
-        break;
-      case 'cower':
-      case 'kneel':
-        target = POSES.kneel;
-        if (c.state === 'cower') target = mix(POSES.kneel, POSES.handsUp, 0.55);
-        yawT = toOfficer;
-        break;
-      case 'down':
-        target = POSES.down;
-        break;
-      case 'walk':
-        target = c.goal === 'flee' ? POSES.run : POSES.idle;
-        yawT = stepAlong(world, c, c.goal === 'flee' ? RUN : WALK);
-        break;
-    }
+    } else
+      switch (c.state) {
+        case 'idle':
+          if (near) yawT = toOfficer;
+          if (near && c.behavior === 'film' && !c.scared) {
+            setState(c, 'film');
+            c.phoneOut = true;
+          } else if (near && c.behavior === 'refuse' && !c.scared) setState(c, 'argue');
+          if (near && world.rng.next() < DT * 0.12) civSay(world, c, world.rng.pick(idleLines(world, c)));
+          break;
+        case 'film':
+        case 'argue':
+          target = c.state === 'film' ? POSES.holdPhone : POSES.agitated;
+          yawT = toOfficer;
+          if (near && world.rng.next() < DT * 0.2) civSay(world, c, world.rng.pick(idleLines(world, c)));
+          break;
+        case 'handsUp':
+          target = POSES.handsUp;
+          yawT = toOfficer;
+          break;
+        case 'cower':
+        case 'kneel':
+          target = POSES.kneel;
+          if (c.state === 'cower') target = mix(POSES.kneel, POSES.handsUp, 0.55);
+          yawT = toOfficer;
+          break;
+        case 'down':
+          target = POSES.down;
+          break;
+        case 'walk':
+          target = c.goal === 'flee' ? POSES.run : POSES.idle;
+          yawT = stepAlong(world, c, c.goal === 'flee' ? RUN : WALK);
+          break;
+      }
     const d = world.driver;
     if (d.brawl === c.id && (c.state === 'idle' || c.state === 'argue')) {
       // In the fight: squared up to the suspect, reeling when a punch lands.
