@@ -371,6 +371,8 @@ export type Driver = {
   escaped: boolean;
   /** Being pulled out of the car (state `exiting`), rather than getting out. */
   pulled?: boolean;
+  /** Cuffed and sitting in the back of the officer's patrol car. */
+  loaded?: boolean;
   speakAt: number;
   exitAt: number;
   aided: boolean;

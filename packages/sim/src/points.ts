@@ -6,21 +6,27 @@ export const STOP_CAR = 'sedan';
 /** Points that belong to the stopped car, and go where it goes. */
 const ON_CAR = ['suspectCar', 'driverSeat', 'driverStand', 'driverDoor', 'driverGround', 'backSeat'];
 
+/** Points on the officer's patrol car, on a call where it is a real one (`stopCar`). */
+const ON_UNIT = ['unitDoor', 'unitSeat'];
+
 /** A named point: the call's site's own first, then the level's. */
 export function pointAt(
   world: Pick<World, 'level' | 'site'> & Partial<Pick<World, 'cars'>>,
   name: string,
 ): Vec3 | undefined {
   const p = world.site?.points?.[name] ?? world.level.points[name];
-  if (!p || !ON_CAR.includes(name)) return p;
-  const car = world.cars?.find((c) => c.id === STOP_CAR);
-  const from = car && world.site?.adds?.props?.find((x) => x.id === STOP_CAR);
-  if (!from) return p;
+  const own = ON_UNIT.includes(name);
+  if (!p || (!own && !ON_CAR.includes(name))) return p;
+  const car = world.cars?.find((c) => c.id === (own ? 'unit' : STOP_CAR));
+  const parked = world.site?.adds?.props?.find((x) => x.id === STOP_CAR);
+  // The officer's car starts out behind the stopped one, facing the same way.
+  const from = own ? (world.site?.points?.patrolCar ?? world.level.points.patrolCar) : parked?.pos;
+  if (!car || !from || !parked) return p;
   // Where it is in the parked car's own frame, put back at wherever the car has got to.
-  const turn = car.yaw - (from.rotY ?? 0);
+  const turn = car.yaw - (parked.rotY ?? 0);
   const s = Math.sin(turn);
   const c = Math.cos(turn);
-  const x = p.x - from.pos.x;
-  const z = p.z - from.pos.z;
+  const x = p.x - from.x;
+  const z = p.z - from.z;
   return { x: car.pos.x + x * c + z * s, y: p.y, z: car.pos.z - x * s + z * c };
 }

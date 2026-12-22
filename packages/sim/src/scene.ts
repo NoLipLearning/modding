@@ -21,6 +21,7 @@ import { runAct } from './stage';
 import { driveOff, stopCar } from './stopCar';
 import { noteForce } from './combat';
 import { PULL_S } from './driver/ai';
+import { pointAt } from './points';
 import { DT, type Officer, type World } from './types';
 
 /**
@@ -429,9 +430,14 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     setState(world, 'flee');
     return 0;
   }
+  if (what === 'load') {
+    if (d.state !== 'cuffed' || !pointAt(world, 'unitSeat')) return 0;
+    d.loaded = true;
+    return 1.2;
+  }
   if (d.hp <= 0 || d.state === 'cuffed' || d.state === 'down') return 0;
   // Both are done standing up: in the car, get him out first.
-  if ((what === 'handsUp' || what === 'kneel') && d.state === 'in_car') return 0;
+  if ((what === 'handsUp' || what === 'kneel' || what === 'layDown') && d.state === 'in_car') return 0;
   if (what === 'handsUp') {
     dropPhone(world);
     setState(world, 'hands_up');
@@ -446,6 +452,13 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     d.compliance = 100;
     world.events.push({ t: world.t, type: 'kneel' });
     return 0.8;
+  }
+  if (what === 'layDown') {
+    if (d.ragdoll) return 0;
+    setState(world, 'prone');
+    d.compliance = 100;
+    d.handsBehind = true;
+    return 1;
   }
   if (what === 'run') {
     dropPhone(world);

@@ -410,6 +410,13 @@ export function seatedArms(world: World, p: Person, seat: readonly number[]): nu
   return out;
 }
 
+/** The same pose with the hands cuffed behind the back. */
+export function cuffedArms(from: readonly number[]): number[] {
+  const out = from.slice();
+  setArms(out, ARM_POSES.handsBack);
+  return out;
+}
+
 /** The pose of a body doing something, without a world (the picture sheet in `stage.html`). */
 export const posed = (s: Partial<StageBody>, t = 0): number[] =>
   bodyPose({ t } as World, {} as Driver, { body: 'stand', arms: 'free', busy: true, ...s });

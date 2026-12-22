@@ -12,7 +12,7 @@ import { freshLine } from './lines';
 import { moodPose } from '../faces';
 import { aimedAtDriver, chase, driverSay, dropPhone, setState, startExit, WALKBACK_STOP } from './actions';
 import { brawl } from './brawl';
-import { endDoing, runAct, seatedArms, stageTick } from '../stage';
+import { cuffedArms, endDoing, runAct, seatedArms, stageTick } from '../stage';
 import { stopCarMoving, stopCarYaw } from '../stopCar';
 import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
 import { fireTwist, updateJumpOut } from './twists';
@@ -67,7 +67,7 @@ const STAGE_WALK = 1.25;
 const STAB_REACH = 1.25;
 
 /** The driver's car spots; a call that starts in a car must have them (checked when it starts). */
-function spot(world: World, name: 'driverSeat' | 'driverStand' | 'driverDoor'): Vec3 {
+function spot(world: World, name: 'driverSeat' | 'driverStand' | 'driverDoor' | 'unitSeat'): Vec3 {
   const seatName = world.incident.roles.driver.seat;
   const p = pointAt(world, name === 'driverSeat' && seatName ? seatName : name);
   if (!p) throw new Error(`level ${world.level.id} has no point "${name}"`);
@@ -296,7 +296,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         d.doorAngle = damp(d.doorAngle, -1.05, 7, DT);
         const at = pointAt(world, 'driverGround') ?? spot(world, 'driverStand');
         const k = smooth(clamp((d.t - 0.35) / (PULL_S - 0.35), 0, 1));
-        d.pos = { x: lerp(seat.x, at.x, k), y: 0, z: lerp(seat.z, at.z, k) };
+        d.pos = { x: lerp(seat.x, at.x, k), y: lerp(seat.y, 0, k), z: lerp(seat.z, at.z, k) };
         yawT = ahead + Math.PI / 2;
         yawRate = 9;
         poseRate = 9;
@@ -316,7 +316,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       if (d.t > 0.6) {
         const k = clamp((d.t - 0.6) / 1.2, 0, 1);
         const stand = spot(world, 'driverStand');
-        d.pos = { x: lerp(seat.x, stand.x, k), y: 0, z: lerp(seat.z, stand.z, k) };
+        d.pos = { x: lerp(seat.x, stand.x, k), y: lerp(seat.y, 0, k), z: lerp(seat.z, stand.z, k) };
         yawT = k < 0.5 ? ahead + Math.PI / 2 : faceYaw;
       }
       if (d.t > 1.9) {
@@ -631,6 +631,21 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       break;
     case 'cuffed':
       target = POSES.cuffed;
+      if (d.loaded) {
+        // In the back of the patrol car, turned to whoever stands at the open door.
+        const back = spot(world, 'unitSeat');
+        const car = world.cars.find((c) => c.id === 'unit');
+        d.pos = { ...back };
+        yawT = (car?.yaw ?? 0) + clamp(wrapAngle(faceYaw - (car?.yaw ?? 0)), -0.9, 0.9);
+        target = cuffedArms(POSES.sit);
+      } else if (d.stage?.busy) {
+        // Helped up, walked along, sat down: what the call has them doing, hands behind the back.
+        staged = stageTick(world, d, 0.9, 0.3);
+        if (staged) {
+          target = cuffedArms(staged.pose);
+          yawT = staged.yaw;
+        }
+      }
       break;
   }
   if (d.state === 'in_car' && !d.slump) target = seatedArms(world, d, target);

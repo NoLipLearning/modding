@@ -49,7 +49,7 @@ export function driveOff(world: World, route: string): void {
   if (!car || !world.incident.stopCar?.routes[route]) return;
   car.route = route;
   car.rail = 0;
-  world.events.push({ t: world.t, type: 'flag', name: `left:${route}` });
+  raise(world, `left:${route}`);
 }
 
 const railFor = (world: World, route: string): Rail => {

@@ -1,0 +1,118 @@
+import { describe, expect, it } from 'vitest';
+import { buildCatalog, dist2d, type Vec3 } from '@ci/shared';
+import {
+  callEnding,
+  createWorld,
+  emptyInput,
+  pointAt,
+  sceneChoices,
+  scenePlaying,
+  stateHash,
+  step,
+  stopCar,
+  type PlayerInput,
+  type World,
+} from '../src/index';
+import { contentFolder } from './content';
+
+/** "The Eighty Dollar Ticket", played from the window to the back seat with nothing but a player's keys. */
+const REAL = buildCatalog(contentFolder('levels'), contentFolder('real'));
+const CALL = REAL.incidents['real-eighty-dollar-ticket']!;
+const make = (seed = 1): World =>
+  createWorld(REAL.levels[CALL.level]!, CALL, { seed, driverMode: 'asHappened' });
+
+const flag = (w: World, f: string) => w.mission.flags.includes(f);
+const unit = (w: World) => w.cars.find((c) => c.id === 'unit')!;
+/** Looks at a point. */
+const face = (w: World, at: Vec3, y = 1): Partial<PlayerInput> => {
+  const o = w.officer.pos;
+  const d = Math.max(0.3, Math.hypot(at.x - o.x, at.z - o.z));
+  return { yaw: Math.atan2(-(at.x - o.x), -(at.z - o.z)), pitch: Math.atan2(at.y + y - 1.6, d) };
+};
+const go = (w: World, extra: Partial<PlayerInput> = {}) => step(w, { ...emptyInput(w), ...extra });
+/** Walks to a point (straight, or put there when something is in the way for long). */
+function walkTo(w: World, name: string, near = 0.5, seconds = 25): void {
+  for (let i = 0; i < seconds * 30; i++) {
+    const p = pointAt(w, name)!;
+    if (dist2d(w.officer.pos, p) < near) return;
+    go(w, { ...face(w, p), move: { x: 0, z: 1 } });
+  }
+}
+const texts = (w: World) =>
+  w.events.flatMap((e) => (e.type === 'speak' || e.type === 'radio' ? [e.text] : []));
+const until = (w: World, seconds: number, done: () => boolean, extra: () => Partial<PlayerInput> = () => ({})) => {
+  for (let i = 0; i < seconds * 30 && !done(); i++) go(w, extra());
+  return done();
+};
+/** Drives the patrol car after the truck. */
+function follow(w: World): Partial<PlayerInput> {
+  const me = unit(w);
+  const to = stopCar(w)!;
+  const dist = dist2d(me.pos, to.pos);
+  // Aim for the road ahead first, and only then for the truck.
+  const aim = me.pos.z < 372 && to.pos.x < -6 ? { x: -2.3, y: 0, z: 388 } : to.pos;
+  const want = Math.atan2(aim.x - me.pos.x, aim.z - me.pos.z);
+  const off = Math.atan2(Math.sin(want - me.yaw), Math.cos(want - me.yaw));
+  const speed = dist > 40 ? 22 : dist > 18 ? 9 : 0;
+  return {
+    move: { x: Math.max(-1, Math.min(1, -off * 2.5)), z: me.speed < speed ? 1 : me.speed > speed + 1 ? -0.6 : 0 },
+  };
+}
+
+/** The stop as it went: says nothing, so everything happens the way it did. */
+function asItWas(seed = 1, taser = true): World {
+  const w = make(seed);
+  walkTo(w, 'driverDoor', 0.6);
+  expect(until(w, 90, () => flag(w, 'writeIt'), () => face(w, w.driver.pos))).toBe(true);
+  walkTo(w, 'patrolCar', 3.4);
+  go(w);
+  walkTo(w, 'driverDoor', 0.6);
+  expect(until(w, 200, () => flag(w, 'left:leave'), () => face(w, w.driver.pos))).toBe(true);
+  // Back to the car and after it.
+  const door = () => {
+    const c = unit(w);
+    return { x: c.pos.x + 1.45, y: 0, z: c.pos.z - 0.15 };
+  };
+  for (let i = 0; i < 300 && dist2d(w.officer.pos, door()) > 0.7; i++)
+    go(w, { ...face(w, door()), move: { x: 0, z: 1 } });
+  go(w, { interact: true });
+  go(w);
+  expect(w.officer.seated).toBe(true);
+  expect(until(w, 80, () => flag(w, 'stopped') && flag(w, 'inYard') && unit(w).speed < 0.5, () => follow(w))).toBe(true);
+  go(w, { interact: true });
+  go(w);
+  expect(w.officer.seated).toBeFalsy();
+  walkTo(w, 'driverDoor', 0.7);
+  expect(until(w, 30, () => sceneChoices(w).some((c) => c.choice.use), () => face(w, w.driver.pos))).toBe(true);
+  go(w, { ...face(w, w.driver.pos), interact: true });
+  expect(until(w, 90, () => flag(w, 'lastWarning'), () => face(w, w.driver.pos, 0.3))).toBe(true);
+  if (taser) {
+    go(w, { ...face(w, w.driver.pos, 0.3), weapon: 2 });
+    for (let i = 0; i < 40; i++) go(w, { ...face(w, w.driver.pos, 0.3), aim: true });
+    go(w, { ...face(w, w.driver.pos, 0.3), aim: true, fire: true });
+    expect(until(w, 1, () => flag(w, 'tasedHer'))).toBe(true);
+    until(w, 2, () => false);
+    go(w, { weapon: 0 });
+  }
+  for (let i = 0; i < 60 * 30 && w.driver.state !== 'cuffed'; i++) {
+    const far = dist2d(w.officer.pos, w.driver.pos) > 1.2;
+    go(w, { ...face(w, w.driver.pos, 0), move: { x: 0, z: far ? 1 : 0 }, interact: !far && i > 90 });
+  }
+  expect(w.driver.state).toBe('cuffed');
+  expect(until(w, 300, () => texts(w).some((t) => t.startsWith('All right, walk to my car')))).toBe(true);
+  walkTo(w, 'unitDoor', 1.4);
+  expect(until(w, 300, () => w.mission.ended, () => face(w, w.driver.pos))).toBe(true);
+  return w;
+}
+
+describe('the eighty dollar ticket', () => {
+  it('goes the way it went when the player lets it', () => {
+    const w = asItWas();
+    const all = texts(w);
+    if (process.env.SHOW) for (const e of w.events) if (['speak', 'radio', 'flag'].includes(e.type)) console.log(e.t.toFixed(1), JSON.stringify(e).slice(0, 170));
+    expect(all.some((t) => t.includes('country girl'))).toBe(true);
+    expect(callEnding(w)?.id).toBe('country');
+    expect(scenePlaying(w)).toBe(false);
+  });
+});
+void stateHash;
