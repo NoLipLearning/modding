@@ -45,7 +45,8 @@ export function actorKey(
   key: string,
   cast = voiceCast,
 ): string | undefined {
-  const actor = actorFor(slot, cast);
+  // The narrator is nobody on the scene, so he comes without a slot.
+  const actor = actorFor(slot ?? (role === 'narrator' ? role : undefined), cast);
   return actor && role !== 'officer' ? actor + '/' + role + '/' + key : undefined;
 }
 

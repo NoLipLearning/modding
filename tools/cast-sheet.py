@@ -347,7 +347,16 @@ try:
             said[owner][k] += n
             total[k] += n
 except FileNotFoundError:
-    print('no .voices-cache/line-counts.json: run `npx tsx tools/line-counts.ts` for most-said-first order')
+    # No fresh count here: keep the numbers the sheet already has (a new line simply has none yet).
+    print('no .voices-cache/line-counts.json: keeping the counts in the old sheet; `npx tsx tools/line-counts.ts` makes fresh ones')
+    old = json.load(open(OUT))
+    plays = old['summary'].get('plays', 0)
+    for c in old['characters']:
+        for l in c['lines']:
+            if l.get('n'):
+                said[c['id']][l['k']] = l['n']
+                if c['group'] in ('shared', 'dept'):
+                    total[l['k']] = l['n']
 
 line_by_key = {}
 for c in chars.values():
