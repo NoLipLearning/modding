@@ -9,7 +9,7 @@ import { cone, ell, rbox, smin, sph, vnoise } from './sdf';
  * no gap opens when a joint bends. The head, torso and legs were tuned in a 1.83 m mockup and are
  * mapped onto the rig's proportions below.
  */
-export type HairStyle = 'short' | 'long' | 'buzz' | 'cap' | 'bald' | 'bun' | 'curly';
+export type HairStyle = 'short' | 'long' | 'buzz' | 'cap' | 'bald' | 'bun' | 'curly' | 'set' | 'crop' | 'bob';
 export type Variant = {
   vest: boolean;
   longSleeves: boolean;
@@ -23,6 +23,8 @@ export type Variant = {
   shirt: 0 | 1 | 2;
   /** A woman: a comically big chest, a nipped waist and wider hips (Eric, Dec 20). */
   fem?: boolean;
+  /** In their sixties or more: softer and rounder, jowls, and on a woman a lower, plainer chest. */
+  old?: boolean;
   /** What is worn over the shirt, sculpted into the trunk so it fits every body (missing: a plain tee). */
   wear?: Outfit;
 };
@@ -100,6 +102,11 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
   // realistic eyes and lips sat in the uncanny valley and read as creepy).
   if (!f) head = smin(head, cone(ax, my, mz, 0.01, 1.742, 0.096, 0.075, 1.738, 0.082, 0.016, 0.012), 0.016); // brow
   head = smin(head, sph(ax, my, mz, 0.052, 1.662, 0.082, 0.024), 0.02); // cheeks
+  if (v.old) {
+    head = smin(head, sph(ax, my, mz, 0.058, 1.622, 0.052, 0.032), 0.02); // jowls
+    head = smin(head, ell(mx, my, mz, 0, 1.588, 0.02, 0.05, 0.03, 0.055), 0.03); // a soft second chin
+    head = smin(head, sph(mx, my, mz, 0, 1.66, 0.118, 0.022), 0.012); // noses keep growing
+  }
   head = smin(head, ell(ax, my, mz, 0.1, 1.682, -0.006, 0.016, 0.033, 0.024), 0.008); // ears
 
   // Hair, hat and beard share the head's frame.
@@ -117,6 +124,23 @@ function headSdf(x: number, y: number, z: number, v: Variant): number {
     const puff = ell(mx, my, mz, 0, 1.735, -0.03, 0.138, 0.13, 0.13) + knobs;
     const open = Math.max(ell(mx, my, mz, 0, 1.672, 0.115, 0.096, 0.096, 0.13), -(mz - 0.005)); // the face
     hair = Math.max(puff, -open);
+  }
+  // Older women's short hair: a set (rollers, once a week), a plain crop, and a chin-length bob.
+  if (v.hair === 'set') {
+    const waves = 0.0045 * Math.sin(my * 120 + ax * 40) * Math.cos(mx * 70) * (mz > -0.12 ? 1 : 0.6);
+    const puff = ell(mx, my, mz, 0, 1.752, -0.022, 0.122, 0.112, 0.12) + waves;
+    const open = Math.max(ell(mx, my, mz, 0, 1.672, 0.11, 0.094, 0.098, 0.13), -(mz - 0.012));
+    hair = Math.max(puff, -open, 1.655 - my);
+  } else if (v.hair === 'crop') {
+    hair = Math.max(ell(mx, my, mz, 0, 1.728, -0.016, 0.109, 0.112, 0.119), cut);
+    hair = smin(hair, ell(mx, my, mz, -0.03, 1.79, 0.062, 0.062, 0.022, 0.04), 0.02); // brushed across
+    hair = Math.min(hair, Math.max(ell(ax, my, mz, 0.094, 1.7, 0.03, 0.014, 0.035, 0.022), 1.672 - my)); // by the ears
+  } else if (v.hair === 'bob') {
+    hair = Math.max(ell(mx, my, mz, 0, 1.732, -0.016, 0.114, 0.114, 0.123), cut);
+    const sides = ell(mx, my, mz, 0, 1.672, -0.012, 0.13, 0.115, 0.112);
+    const face = Math.max(ax - 0.088, -(mz - 0.0), my - 1.77);
+    hair = Math.min(hair, Math.max(sides, -face, 1.612 - my, mz - 0.062));
+    hair = smin(hair, ell(mx, my, mz, 0.022, 1.786, 0.046, 0.06, 0.03, 0.05), 0.02); // swept across
   }
   // Short hair is swept up and to one side at the front, so it reads as hair and not as paint.
   if (v.hair === 'short') hair = smin(hair, ell(mx, my, mz, 0.022, 1.806, 0.058, 0.062, 0.03, 0.05), 0.02);
@@ -201,7 +225,7 @@ function trunk(x: number, y: number, z: number, v: Variant): number {
       0,
       1.17,
       0.012 * b,
-      0.165 + 0.014 * b - (v.fem ? 0.025 : 0),
+      0.165 + 0.014 * b - (v.fem && !v.old ? 0.025 : 0),
       0.13,
       0.105 + 0.026 * b,
       0.075,
@@ -209,11 +233,15 @@ function trunk(x: number, y: number, z: number, v: Variant): number {
     0.08,
   );
   t = smin(t, cone(ax, y, z, 0.035, 1.575, -0.015, 0.215, 1.55, -0.01, 0.062, 0.056), 0.06); // traps
+  if (v.old) t = smin(t, ell(x, y, z, 0, 1.5, -0.085, 0.15, 0.1, 0.075), 0.06); // a rounded back
   if (v.fem) {
     // The chest: two big round lumps, goofy rather than sexy, like the big head and the mitts. They stay
     // inside the sim's torso hit zone, so a round that hits them hits the torso and carves them.
-    const bust = ell(ax, y, z, 0.11, 1.34, 0.135 + 0.01 * b, 0.125, 0.115, 0.105);
-    t = smin(t, bust, 0.03);
+    // An older woman's is lower, softer and part of one round front.
+    const bust = v.old
+      ? ell(ax, y, z, 0.085, 1.275, 0.085 + 0.012 * b, 0.115, 0.1, 0.085)
+      : ell(ax, y, z, 0.11, 1.34, 0.135 + 0.01 * b, 0.125, 0.115, 0.105);
+    t = smin(t, bust, v.old ? 0.07 : 0.03);
   }
   return t;
 }
@@ -272,7 +300,7 @@ function wearOver(x: number, y: number, z: number, v: Variant, t: number): numbe
   const front = -z;
   // Where the trunk's front is at height `y` near the middle, so buttons sit on the cloth.
   const frontAt = (yy: number) => {
-    const key = `${v.belly}${v.fem ? 'f' : ''}${yy}`;
+    const key = `${v.belly}${v.fem ? 'f' : ''}${v.old ? 'o' : ''}${yy}`;
     const known = FRONT.get(key);
     if (known !== undefined) return known;
     let zz = 0.35;
@@ -338,6 +366,21 @@ function wearOver(x: number, y: number, z: number, v: Variant, t: number): numbe
       lump(ell(x, y, z, 0.03, 1.535, frontAt(1.53) + 0.008, 0.026, 0.034, 0.018), Slot.wearAccent);
       break;
     }
+    case 'quilted': {
+      // A padded sleeveless vest, open down the middle over the shirt: stitched in fat rows.
+      const row = 0.004 * Math.abs(Math.sin((y - 1.1) * 40));
+      const gap = z > 0 ? 0.022 + Math.max(0, y - 1.42) * 0.5 - ax : -1;
+      put(Math.max(vest, gap), 0.017 + row, Slot.wear);
+      put(Math.max(vest, Math.abs(gap) - 0.006, front), 0.02, Slot.wearDark);
+      put(Math.max(front, ax - 0.012, band(1.08, 1.56)), 0.006, Slot.topDark);
+      put(Math.max(band(1.55, 1.61), Math.hypot(x, z + 0.01) - 0.13), 0.018, Slot.topDark); // the shirt's collar
+      break;
+    }
+    case 'sweatshirt':
+      put(Math.max(band(1.565, 1.615), Math.hypot(x, z + 0.01) - 0.135), 0.018, Slot.topDark); // ribbed neck
+      put(band(1.06, 1.115), 0.014, Slot.topDark); // and hem
+      put(Math.max(front, Math.abs(x) - 0.09, band(1.545, 1.565)), 0.006, Slot.topDark);
+      break;
     case 'workwear':
       put(Math.max(front, ax - 0.014, band(1.08, 1.57)), 0.007, Slot.topDark);
       for (let i = 0; i < 4; i++)
@@ -391,7 +434,7 @@ function wearOver(x: number, y: number, z: number, v: Variant, t: number): numbe
 const TRUNK_TO_HIPS = 1.36 / 1.5;
 function hipsSdf(x: number, y: number, z: number, v: Variant): number {
   const b = v.belly;
-  const waistX = (0.165 + 0.014 * b - (v.fem ? 0.025 : 0)) * TRUNK_TO_HIPS;
+  const waistX = (0.165 + 0.014 * b - (v.fem && !v.old ? 0.025 : 0)) * TRUNK_TO_HIPS;
   const waistZ = (0.105 + 0.026 * b) * TRUNK_TO_HIPS;
   const hip = v.fem ? 0.035 : 0; // a woman's hips flare out under the belt
   const pelvis = rbox(x, y, z, 0, 0.985, 0.01 * b, waistX + hip, 0.09, waistZ + 0.004, 0.07);
@@ -403,6 +446,12 @@ function hipsSdf(x: number, y: number, z: number, v: Variant): number {
       out.slot = Slot.buckle;
       return plate;
     }
+  }
+  // Worn out over the trousers: no belt to see.
+  if (v.old && v.fem && v.wear !== 'western') {
+    const hem = rbox(x, y, z, 0, 1.035, 0.012 * b, waistX + 0.018, 0.045, waistZ + 0.014, 0.03);
+    out.slot = hem < pelvis ? (y < 1.005 ? Slot.topDark : Slot.top) : Slot.bottom;
+    return Math.min(pelvis, hem);
   }
   if (belt < pelvis && y > 1.03) {
     out.slot = z > 0.08 && Math.abs(x) < 0.03 ? Slot.buckle : Slot.belt;
@@ -543,7 +592,7 @@ export const SEGMENTS: readonly SegmentDef[] = [
     head: false,
     sample: at(hipsSdf, [0, 0.97, 0]),
     bone: pelvisBone,
-    variantKey: (v) => `${v.belly}${v.fem ? 'f' : ''}${v.wear === 'western' ? 'w' : ''}`,
+    variantKey: (v) => `${v.belly}${v.fem ? 'f' : ''}${v.old ? 'o' : ''}${v.wear === 'western' ? 'w' : ''}`,
   },
   {
     name: 'spine',
@@ -554,7 +603,7 @@ export const SEGMENTS: readonly SegmentDef[] = [
     sample: at(spineSdf, [0, 1.05, 0]),
     bone: ribs,
     variantKey: (v) =>
-      `${v.vest ? 'v' : ''}${v.belly}${v.vest ? 0 : v.shirt}${v.fem ? 'f' : ''}${v.wear ?? ''}`,
+      `${v.vest ? 'v' : ''}${v.belly}${v.vest ? 0 : v.shirt}${v.fem ? 'f' : ''}${v.old ? 'o' : ''}${v.wear ?? ''}`,
   },
   {
     name: 'neck',
@@ -564,7 +613,8 @@ export const SEGMENTS: readonly SegmentDef[] = [
     head: true,
     sample: at(headSdf, [0, 1.65, 0]),
     bone: skull,
-    variantKey: (v) => `${v.hair}${v.beard ? 'b' : v.stache ? 's' : ''}${v.fem ? 'f' : ''}`,
+    variantKey: (v) =>
+      `${v.hair}${v.beard ? 'b' : v.stache ? 's' : ''}${v.fem ? 'f' : ''}${v.old ? 'o' : ''}`,
   },
   ...limbs(
     {

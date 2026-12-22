@@ -139,6 +139,8 @@ export function drawPerformance(
   opening: number,
   eyes: Eyes,
   dark: boolean,
+  /** Thinner, paler brows and lids that have come down over the eyes. */
+  old = false,
 ) {
   const { name, strength: k, turn, gesture: move, pulse, phase } = p;
   const [l, r, bl, br, sl, sr, w, curve, slant] = p.values as typeof shape.disbelief;
@@ -218,7 +220,8 @@ export function drawPerformance(
       by - (flat ? 0 : 17),
       x + side * 35,
       by + slope,
-      flat ? 12 : name === 'furious' ? 19 : 14,
+      (flat ? 12 : name === 'furious' ? 19 : 14) * (old ? 0.75 : 1),
+      old ? '#6d5f57' : ink,
     );
     const gaze =
       name === 'sideeye'
@@ -244,6 +247,7 @@ export function drawPerformance(
             : 0);
     const op =
       mix(0.88, side < 0 ? l : r) *
+      (old && !wide ? 0.72 : 1) *
       (eyes === 3 ? 0 : eyes === 2 ? 0.45 : 1) *
       (1 - p.rapid) *
       (move === 'squint' ? 1 - 0.55 * pulse : 1);
@@ -257,7 +261,9 @@ export function drawPerformance(
             ? mix(26, 35)
             : wide
               ? mix(26, name === 'frozen' ? 10 : name === 'goofy' && side < 0 ? 31 : 18)
-              : 26;
+              : old
+                ? 21
+                : 26;
       g.globalAlpha = k;
       if (wide) oval(x, ey, 40, Math.min(49, 46 * op), '#fff6dd');
       if (name === 'sideeye') oval(x, ey, 41, op * 44, '#fff6dd');
@@ -273,6 +279,8 @@ export function drawPerformance(
       if (op > 0.41 && name !== 'frozen')
         oval(ex - 7, cy - 10 * op, sweet ? 11 : 6, sweet ? 11 : 6, '#fffaf3');
       if (sweet) oval(ex + 12, cy + 12, 5, 5, '#fff');
+      if (old && !wide && name !== 'sideeye')
+        arc(ex - 31 * side, ey - op * 29, ex, ey - op * 41, ex + 38 * side, ey - op * 12, 6);
       if (name === 'sideeye') arc(x - 42, ey - op * 28, x, ey - op * 32, x + 42, ey - op * 28, 9);
       else if (flat || name === 'exhausted' || name === 'irritated')
         arc(ex - 31, ey - op * 24, ex, ey - op * 24, ex + 31, ey - op * 24, 8);

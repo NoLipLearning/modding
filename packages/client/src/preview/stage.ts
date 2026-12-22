@@ -6,20 +6,44 @@ import { posed, rollLook, type Expression, type StageBody } from '@ci/sim';
 import { HOLD_KINDS, WEAR_KINDS } from '../render/carryKit';
 import { performanceAt } from '../render/expression';
 import { createHumanView, type HumanColors } from '../render/humanView';
+import { buildCar } from '../render/car';
 import { buildSet, SET_KINDS } from '../render/setKit';
 
 const q = new URLSearchParams(location.search);
 /** Dress everyone as one person: &as=driver|helper|bystander1|bystander2 (the $80 ticket stop). */
 const AS: Record<string, HumanColors> = {
   driver: {
-    skin: 0xe0b08c,
-    top: 0xd9962e,
-    bottom: 0x27344f,
-    hair: 0x8a3a20,
+    skin: 0xe3b596,
+    top: 0x74786c,
+    bottom: 0x57483e,
+    hair: 0xe4e0d8,
     sex: 'f',
-    build: 'slim',
-    outfit: 'western',
-    hairdo: 'curly',
+    build: 'heavy',
+    outfit: 'cardigan',
+    hairdo: 'set',
+    old: true,
+  },
+  // Two other grandmas Eric can pick instead.
+  grandmaB: {
+    skin: 0xc79a80,
+    top: 0xb7a98c,
+    bottom: 0x4c4f57,
+    hair: 0x9a9792,
+    sex: 'f',
+    build: 'stocky',
+    outfit: 'quilted',
+    hairdo: 'crop',
+    old: true,
+  },
+  grandmaC: {
+    skin: 0xe6b99c,
+    top: 0x96787a,
+    bottom: 0x3f4148,
+    hair: 0xb0a596,
+    sex: 'f',
+    build: 'heavy',
+    outfit: 'sweatshirt',
+    hairdo: 'bob',
     old: true,
   },
   helper: {
@@ -103,6 +127,9 @@ const LISTS: Record<string, Shown[]> = {
             : {}),
         },
       })),
+  grandmas: (['driver', 'grandmaB', 'grandmaC'] as const).flatMap((k) => [
+    { name: k, pose: {}, look: AS[k]! },
+  ]),
   cast: Object.entries(AS).map(([name, look]) => ({ name, pose: {}, look })),
   // The same four with nothing asked for: whatever the game rolls.
   rolled: [
@@ -193,5 +220,25 @@ list.forEach((s, i) => {
   l.style.top = `${((1 - at.y) / 2) * innerHeight}px`;
   document.body.append(l);
 });
+/** &show=window&as=driver: leaning on the sill of a truck, from where the officer stands. */
+if (show === 'window') {
+  buildCar(new THREE.Vector3(), { color: 0x6f7478, type: 'pickup', plate: 'PREVIEW' }, scene);
+  const v = createHumanView(as ?? AS.driver!, scene);
+  v.root.position.set(0.42, 0, 0.15);
+  v.root.rotation.y = 0.35;
+  v.applyPose(posed({ move: { name: 'sill', from: 0, yaw: 0 } }, 0.5));
+  if (v.pivots.neck) v.pivots.neck.rotation.y += 0.85;
+  v.setFace(
+    undefined,
+    0,
+    0,
+    performanceAt({ name: 'deadpan', from: 0, until: 3, release: 99, held: true }, 1.2),
+  );
+  for (let n = 0; n < 4; n++) v.update(100 + n / 30);
+  cam.position.set(2.25, 1.62, 0.95);
+  cam.fov = 38;
+  cam.updateProjectionMatrix();
+  cam.lookAt(0.45, 1.18, 0.12);
+}
 renderer.render(scene, cam);
 document.title = 'ready';
