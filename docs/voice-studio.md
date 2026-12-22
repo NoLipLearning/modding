@@ -51,6 +51,11 @@ to `out/trash` (the newest 60 are kept). Undo is forgotten when the app closes; 
 - **Lines**: every line of every person, made or not, and the shared clips made here. Play them in a row, keep or redo the
   ones the checker flagged, or redo any single line: a person's is made again right away as a new take. On the right,
   _Shared lines_ makes the role voices (officer, medic, narrator, anyone without their own recording).
+- **Breakdown**: every line in the game, where it stands (made, making today, waits for a pick, made earlier in a shared
+  voice, waits for a dispatch voice, not made) and what a player hears for it now (new voice, old computer voice, or
+  silent: a murmur or static, with a caption). _Why these ones today?_ gives the reasons with live numbers. The table is one row per
+  person, call or kind; press a heading to sort, a colour's name to filter, a row to see its lines. "Heard" counts come
+  from `packages/client/public/cast/cast.json`: run `python3 tools/cast-sheet.py` after lines change.
 - **Scream Lab**: yelps, gasps, screams and other non-speech in any voice, with style words
   ("screaming in agony") and VoxCPM's sound tags (`[laughing]`, `[sigh]`, `[Surprise-wa]`). Keep a take as a
   person's own yelp, gasp or scream.

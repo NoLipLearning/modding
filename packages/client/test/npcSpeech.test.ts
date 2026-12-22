@@ -39,6 +39,12 @@ describe('NPC identity and speech', () => {
     expect(actorTake('bake/driver', 'reaction', 'scream', cast)).toBeUndefined();
     expect(actorTake('other/driver', 'driver', 'hello', cast)).toBeUndefined();
   });
+  it('plays the narrator from his own voice, though he stands nowhere and has no slot', () => {
+    const c: VoiceCast = { slots: { narrator: 'narrator' }, seconds: { 'narrator/narrator/hello': 1 } };
+    expect(actorTake(undefined, 'narrator', 'hello', c)).toBe('narrator/narrator/hello');
+    expect(actorTake(undefined, 'narrator', 'not-made-yet', c)).toBeUndefined();
+    expect(actorTake(undefined, 'officer', 'hello', c)).toBeUndefined();
+  });
   it('pitches a cast take only when the body is the other sex', () => {
     const c: VoiceCast = { ...cast, sexes: { delphine: 'f' } };
     try {
