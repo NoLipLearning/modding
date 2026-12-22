@@ -22,11 +22,11 @@
       },
       {
         "k": "Caller",
-        "v": "Harbor master: a fisherman at the end of the pier is refusing to come in, and the pier is closing"
+        "v": "Harbor master: a man at the end of the pier won't come in, and it's closing"
       },
       {
         "k": "History",
-        "v": "He says he will not leave until he catches something. He has been here since Tuesday. He has caught a shoe."
+        "v": "He's been there since Tuesday. He has caught a shoe."
       },
       {
         "k": "Units",
@@ -38,7 +38,7 @@
   "roles": {
     "driver": {
       "label": "Fisherman",
-      "escapeRadio": "Unit 12, copy, the fisherman ran off down the boardwalk with his rod. Units are aware. He left the shoe."
+      "escapeRadio": "Twelve, copy, he's on the boardwalk. Is he hurt?"
     }
   },
   "intents": {
@@ -62,88 +62,53 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, person in crisis at {address}. Male fisherman refusing to leave the end of the pier. Harbor master says he has been there three days. He has a knife for bait. Approach with care."
+      "text": "Unit twelve, welfare concern, {address}. Man at the end of the pier won't come in. Harbor master says it's been three days. He's got a bait knife."
     },
     {
       "at": 40,
-      "text": "Unit 12, harbor master advises he has now caught a second shoe. It does not match."
+      "text": "Twelve, harbor master says take your time."
     }
   ],
   "commandText": {
-    "explain": "Hey. Paid Leave Police. The pier's closing and you've been out here three days. I'm not here to take your rod. I want to make sure you're okay.",
-    "calm": "Hey. No rush. Nobody's taking the rod. Put the knife down on the boards and talk to me."
+    "explain": "Sir, you're not in trouble. He was worried about you being out here all night."
   },
   "lines": {
     "agit": [
-      "I'm not leaving till I catch something!",
-      "Three days! Three days and a shoe!",
-      "The sea owes me a fish. I'm collecting.",
-      "Don't step on the line! You'll scare them!",
-      "They're down there. I can hear them laughing.",
-      "Everyone in my family catches something. Everyone!",
-      "My wife said don't come back without a fish. So I haven't.",
-      "It's not a crisis, it's a hobby!",
-      "Stay back! You smell like a land person!",
-      "One fish. One fish, and I'll go home a man."
+      "I'm not hurting anybody.",
+      "One fish. That's all.",
+      "You're scaring them off.",
+      "I'll go when I go."
     ],
     "gunOut": [
-      "Whoa! It's a bait knife! It's for worms!",
-      "Okay! Okay! The knife's down! Look, it's down!",
-      "Over a fish?! I haven't even got a fish!"
+      "What are you doing? Put that away.",
+      "I'm sitting in a chair.",
+      "My hands are on the rod. See them?"
     ],
-    "reach": [
-      "Hold on, my bait. It's getting warm.",
-      "Let me reel in. Something's tugging. Probably the shoe's friend.",
-      "Wait, my flask. It's tea. Mostly tea."
+    "refuse": [
+      "No. I'm fishing.",
+      "I don't want to stand up right now.",
+      "You don't need to go in the bucket."
     ],
+    "stall": ["Five more minutes.", "Let me see this cast out.", "Wait. Wait. No. That was a gull."],
     "recording": [
-      "Film it! If I catch something, I want proof!",
-      "Yeah, record it. The one that got away. Which is all of them.",
-      "Get the sunset. Get the shoe."
+      "Is that a camera? What for?",
+      "Don't put me on anything.",
+      "You getting the water? It's nice right now."
     ],
-    "yelled": [
-      "Don't shout! The fish can hear you!",
-      "Okay! Okay! Whisper. Fish whisper.",
-      "Shouting on a pier. You're the worst fisherman I've ever met."
-    ],
-    "calmOk": [
-      "Okay. Okay. I'll come in. Can I bring the shoes?",
-      "Alright. Thank you. It's been a long three days.",
-      "Fine. I'm cold anyway. And I'm out of tea."
-    ],
-    "calmMeh": [
-      "I'm calm. Fishing is the calmest thing there is.",
-      "Whatever. I'm patient. That's the whole sport.",
-      "I'm calm. I'm just also not leaving."
-    ],
-    "explainOk": [
-      "Make sure I'm okay. Huh. Nobody's asked that in a while.",
-      "Okay. I'm not okay. I just wanted one fish.",
-      "Alright. Maybe the fish can wait till tomorrow."
-    ],
-    "explainNo": [
-      "I'm fine! I'll be fine when I catch something!",
-      "The pier doesn't close! The sea doesn't close!",
-      "You don't understand fishing!",
-      "Three more casts! Then we'll talk!",
-      "I don't need a team, I need a bite!"
-    ],
-    "stall": [
-      "One more cast. Just one.",
-      "Let me finish this cast. It's a good one.",
-      "Give me ten minutes. The tide's turning."
-    ]
+    "yelled": ["They can hear you down there.", "I'm old, I'm not deaf.", "No need for that."],
+    "calmOk": ["Alright. I'll come in.", "Okay. Thank you.", "Yeah. I'm cold."],
+    "calmMeh": ["I'm calm. It's fishing.", "I'm fine.", "You don't have to talk soft to me."],
+    "explainOk": ["He was worried? Huh.", "Alright. That's decent of you.", "I guess it is getting dark."],
+    "explainNo": ["I've been told the pier closes.", "You go in, then.", "I'm not done yet."]
   },
   "civilians": {
     "jogger": {
       "sex": "m",
       "name": "Harbor master",
       "say": [
-        "Three days he's been out there. I've been bringing him tea.",
-        "He caught a shoe Tuesday. He named it.",
-        "The pier closes at six. It has never closed with someone on it. He's very determined.",
-        "His wife called. She says she meant it as a joke. The fish thing.",
-        "I'm not a counsellor. I'm a harbor master. I've counselled him twice."
+        "He hasn't eaten a thing but crackers.",
+        "I've never locked up with somebody out here.",
+        "His hands are blue, look at him."
       ]
     }
   },
@@ -164,7 +129,7 @@
         {
           "say": {
             "who": "officer",
-            "text": "Unit 12, on scene at the harbor. Walking out to the end of the pier."
+            "text": "Twelve, I'm at the harbor. I'm walking out to him."
           }
         }
       ]
@@ -174,17 +139,18 @@
     "wording": {
       "explained": "Explained why you were there",
       "resolved": "Got him off the pier without force"
-    }
+    },
+    "goodEndings": ["cuffed", "talked"]
   },
   "story": {
     "vars": {
-      "first": ["Arnie", "Gus", "Dale", "Lenny", "Mick", "Stan", "Wilf", "Bert"],
+      "first": ["Gus"],
       "last": ["Haddock", "Pollard", "Breen", "Cobb", "Rudd", "Sharkey", "Tench", "Whitby"],
-      "alias": ["the Old Man", "a fisherman", "Captain"],
+      "alias": ["Just put a fisherman", "I'm nobody. I'm just fishing"],
       "days": [
-        "three. Since Tuesday. Same spot",
-        "three days, two shoes, no fish",
-        "since Tuesday. I've slept here. On the bench"
+        "three. Since Tuesday",
+        "since Tuesday. I slept on the bench, it's not bad",
+        "three days. I went in once for the bathroom"
       ]
     },
     "facts": [
@@ -192,7 +158,7 @@
         "id": "days",
         "label": "How long",
         "truth": "{days}",
-        "lie": ["just since lunch"],
+        "lie": ["I got here at lunch"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.3,
@@ -201,13 +167,13 @@
         "evidence": {
           "witness": "the harbor master says he has been out here three days"
         },
-        "callout": "The harbor master says three days.",
-        "confess": ["Okay. {truth}.", "{truth}. The fish are very slow this week."]
+        "callout": "He says you've been here since Tuesday.",
+        "confess": ["Yeah. {truth}.", "{truth}."]
       },
       {
         "id": "blade",
         "label": "The knife",
-        "truth": "a bait knife. In my belt. It's for worms",
+        "truth": "a bait knife. On my belt. It's for the worms",
         "lie": ["I don't have a knife"],
         "lieOdds": {
           "fight": 0.8,
@@ -218,8 +184,8 @@
           "witness": "the harbor master says he cuts bait with a knife he keeps in his belt",
           "search": "a short bait knife in his belt"
         },
-        "callout": "The harbor master says you've got a knife in your belt.",
-        "confess": ["...Okay. {truth}.", "Yeah. {truth}. I'm not going to use it on anyone."]
+        "callout": "He says you've got one on your belt.",
+        "confess": ["{truth}.", "It's {truth}. I forgot I had it on."]
       },
       {
         "id": "name",
@@ -235,8 +201,8 @@
           "license": "{first} {last}",
           "search": "a license in his wallet says {first} {last}"
         },
-        "callout": "Your license says {truth}.",
-        "confess": ["Fine. {truth}.", "...{truth}. Write down that I nearly caught one."]
+        "callout": "That's not what your license says.",
+        "confess": ["{truth}.", "It's {truth}. Same as my dad."]
       }
     ],
     "common": [],
@@ -247,7 +213,7 @@
         "text": "How long have you been out here?",
         "fact": "days",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. Roughly."],
+        "lie": ["{claim}."],
         "opens": ["blade"]
       },
       {
@@ -256,32 +222,23 @@
         "text": "Have you got anything sharp on you?",
         "fact": "blade",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. Just hooks. Hooks don't count."]
+        "lie": ["{claim}."]
       },
       {
         "id": "why",
         "label": "Why one fish?",
         "text": "Why does one fish matter so much?",
         "truth": [
-          "My dad caught one here every Sunday. I never have. Not once. He's gone now.",
-          "She said I'd never catch anything. About fish. And about my life. I'm proving one of them.",
-          "Because I said I would. And I'm a man who does what he says. Eventually."
+          "He got one every Sunday. I never got one.",
+          "I don't know. I sat down, and then it was Wednesday."
         ]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID on you?",
-        "truth": [
-          "Here. It's in my tackle box. Under the hooks, careful.",
-          "Yeah. Here. It smells of bait. Everything does.",
-          "Here. Laminated. Waterproof. I'm prepared."
-        ],
-        "lie": [
-          "It's at home. With my wife. Who I'm not talking to.",
-          "In the sea, probably. Next to the fish.",
-          "Not on me. I travel light. Rod, knife, shoe."
-        ],
+        "truth": ["It's in my shirt. Here.", "You'll have to hold the rod."],
+        "lie": ["I left it in the truck."],
         "gives": "license"
       },
       {
@@ -290,24 +247,21 @@
         "text": "What's your name?",
         "fact": "name",
         "truth": ["{claim}.", "It's {claim}."],
-        "lie": ["{claim}.", "They call me... {claim}."]
+        "lie": ["{claim}."]
       }
     ],
     "witnesses": {
-      "jogger": ["Three days and two shoes. He named the first one Gerald."]
+      "jogger": ["Three days. I bring him tea, and he tells me it's bad."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 5:50 p.m., an officer responded to the end of the harbor pier, where a fisherman had refused to leave for three days until he caught something. He had caught two shoes. The following video was captured by the officer's body-worn camera.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 5:50 p.m., an officer responded to the harbor, where a man had declined to stop fishing. The following video was captured by the officer's body-worn camera.",
   "endings": [
     {
       "id": "aid",
       "name": "Back on Dry Land",
-      "text": "E.M.S. took him off the pier. He left his rod. The fish are calling it a ceasefire.",
+      "text": "Medics looked at his hands. The harbor master kept the rod inside where it was warm.",
       "when": {
-        "outcome": [
-          "Medical aid",
-          "Taken to hospital"
-        ],
+        "outcome": ["Medical aid", "Taken to hospital"],
         "shotsMax": 0,
         "dead": false
       }
@@ -315,7 +269,7 @@
     {
       "id": "talked",
       "name": "Catch and Release",
-      "text": "You talked him off the end of the pier. He thanked you with a fish. You had to take the fish.",
+      "text": "He went home with both shoes. He was back on Sunday.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -327,7 +281,7 @@
     {
       "id": "cuffed",
       "name": "Hooked",
-      "text": "You cuffed a man who'd been on a pier for three days. He said it was the closest he'd come to a bite.",
+      "text": "One man was arrested for fishing. The harbor master came to the station with tea.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -336,7 +290,7 @@
     {
       "id": "fled",
       "name": "The One That Got Away",
-      "text": "He ran down the boardwalk with a bait knife. The harbor master is filing a report about his chair.",
+      "text": "He ran down the boardwalk and left the rod. Somebody has been bringing it in at night.",
       "when": {
         "fled": true
       }
@@ -344,8 +298,629 @@
     {
       "id": "overboard",
       "name": "Man Overboard",
-      "text": "It went wrong at the end of the pier. The harbor has put up a sign. The sign says 'Well.'",
+      "text": "It went wrong at the end of the pier. The pier now closes at five.",
       "when": {}
+    }
+  ],
+  "scenes": [
+    {
+      "id": "pier",
+      "within": 7,
+      "start": "start",
+      "away": {
+        "dist": 10,
+        "lines": ["You going? Alright.", "Shut the gate, or he'll fuss."]
+      },
+      "broken": {
+        "gun": [
+          "Son, put that away. I'm sitting down.",
+          "Alright. Alright. My hands are full. I'm letting go of it."
+        ],
+        "tased": ["Aah! Oh, God!", "Alright. Alright. That's enough."],
+        "cuffed": [
+          "Somebody bring his rod in. Don't leave it out here.",
+          "Tell my daughter I ate something."
+        ],
+        "order": ["You don't have to bark at me.", "Give me a second. My knees don't work."]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["back", "master", "quiet"]
+        },
+        {
+          "id": "back",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "If you're here about the time, I know what time it is."
+            },
+            {
+              "who": "jogger",
+              "say": "It's ten to six."
+            },
+            {
+              "who": "driver",
+              "say": "I just said I know."
+            }
+          ],
+          "next": "sit"
+        },
+        {
+          "id": "master",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "He's alright. He's not doing anything. It's just I gotta lock it at six, and he's been out here since Tuesday."
+            },
+            {
+              "who": "officer",
+              "say": "Since Tuesday?"
+            },
+            {
+              "who": "jogger",
+              "say": "I've been bringing him tea."
+            },
+            {
+              "who": "driver",
+              "say": "It's not good tea."
+            },
+            {
+              "who": "jogger",
+              "say": "He drinks it, though."
+            }
+          ],
+          "next": "sit"
+        },
+        {
+          "id": "quiet",
+          "steps": [
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "Hey there. You catching anything?"
+            },
+            {
+              "who": "driver",
+              "say": "A shoe."
+            },
+            {
+              "who": "officer",
+              "say": "What kind?"
+            },
+            {
+              "who": "driver",
+              "say": "Left."
+            }
+          ],
+          "next": "sit"
+        },
+        {
+          "id": "sit",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Mind if I come out there with you?"
+            },
+            {
+              "who": "driver",
+              "say": "It's a pier."
+            },
+            {
+              "who": "officer",
+              "say": "Have you got anything sharp on you, sir?"
+            },
+            {
+              "who": "driver",
+              "say": "I've got a bait knife. It's on my belt. I'm not gonna hand it to you, I'm holding a rod."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Leave the knife where it is",
+                "say": "Okay. Just leave it where it is and keep your hands on the rod.",
+                "next": "leaveit"
+              },
+              {
+                "label": "Set the knife down for me",
+                "say": "Do me a favor and set it down on the boards.",
+                "cmd": "drop",
+                "next": "setit"
+              },
+              {
+                "label": "How are you doing out here?",
+                "say": "How are you doing? Are you okay out here?",
+                "next": "doing"
+              }
+            ]
+          }
+        },
+        {
+          "id": "leaveit",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That's what I was doing."
+            },
+            {
+              "wait": 2
+            }
+          ],
+          "next": "days"
+        },
+        {
+          "id": "setit",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You're gonna make me put the rod down?"
+            },
+            {
+              "who": "officer",
+              "say": "Just for a second."
+            },
+            {
+              "who": "driver",
+              "say": "That's when they bite. You put it down for one second."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "There. It's down. Happy?"
+            }
+          ],
+          "next": "days"
+        },
+        {
+          "id": "doing",
+          "steps": [
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "People keep asking me that."
+            },
+            {
+              "who": "jogger",
+              "say": "I only asked him twice."
+            }
+          ],
+          "next": "days"
+        },
+        {
+          "id": "days",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Three days is a long time to sit out here."
+            },
+            {
+              "who": "driver",
+              "say": "Well, they're not biting."
+            },
+            {
+              "who": "officer",
+              "say": "What are you trying to catch?"
+            },
+            {
+              "who": "driver",
+              "say": "A fish. I don't care which. I'm not picky, I'd take a small one."
+            },
+            {
+              "who": "jogger",
+              "say": "There's nothing in here in December, Gus."
+            },
+            {
+              "who": "driver",
+              "say": "You don't know that."
+            },
+            {
+              "who": "jogger",
+              "say": "I'm the harbor master."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Why's it matter so much?",
+                "say": "Why's it so important?",
+                "next": "why"
+              },
+              {
+                "label": "Is somebody waiting at home?",
+                "say": "Is somebody waiting on you at home?",
+                "next": "home"
+              },
+              {
+                "label": "Whose shoe is that?",
+                "say": "Is that your shoe?",
+                "next": "shoe"
+              }
+            ]
+          }
+        },
+        {
+          "id": "shoe",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No. That's what I caught."
+            },
+            {
+              "who": "officer",
+              "say": "You kept it?"
+            },
+            {
+              "who": "driver",
+              "say": "It's what I caught."
+            },
+            {
+              "who": "jogger",
+              "say": "He wouldn't let me throw it back."
+            }
+          ],
+          "next": "home"
+        },
+        {
+          "id": "why",
+          "steps": [
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "My dad got one every Sunday. Right here. He'd come home and put it in the sink, and my mother'd holler about it. And I came with him all those years, and I never got one. Not one."
+            }
+          ],
+          "next": "tuesday"
+        },
+        {
+          "id": "home",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "My daughter's called. I turned it off."
+            },
+            {
+              "who": "officer",
+              "say": "Does she know where you are?"
+            },
+            {
+              "who": "driver",
+              "say": "She knows. It's where he'd be."
+            },
+            {
+              "who": "officer",
+              "say": "Who?"
+            },
+            {
+              "who": "driver",
+              "say": "My dad. This is his spot. I only ever carried the bucket."
+            }
+          ],
+          "next": "tuesday"
+        },
+        {
+          "id": "tuesday",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "What happened Tuesday?"
+            },
+            {
+              "wait": 4
+            },
+            {
+              "who": "driver",
+              "say": "They closed on his house. I signed the thing, and the fella said take anything you want out of the garage. And I took the rod."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "And then I didn't have anywhere to go with it."
+            },
+            {
+              "who": "jogger",
+              "say": "I didn't know that. You didn't tell me that."
+            },
+            {
+              "who": "driver",
+              "say": "You didn't ask. You asked did I want sugar."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "I'll stand here with you",
+                "say": "We've got ten minutes. I'll stand here with you.",
+                "next": "stand"
+              },
+              {
+                "label": "You gotta call your daughter",
+                "say": "Turn your phone on. Call your daughter.",
+                "next": "call"
+              },
+              {
+                "label": "Let me get you checked out",
+                "say": "You've been in the cold three days. Let me get somebody to look at you.",
+                "cmd": "ems",
+                "next": "medic"
+              },
+              {
+                "label": "It's closing. Let's go",
+                "say": "He's gotta lock up, sir. Come on in.",
+                "next": "close"
+              }
+            ]
+          }
+        },
+        {
+          "id": "stand",
+          "steps": [
+            {
+              "wait": 5
+            },
+            {
+              "who": "driver",
+              "say": "You're standing in the wrong spot."
+            },
+            {
+              "who": "officer",
+              "say": "Where should I stand?"
+            },
+            {
+              "who": "driver",
+              "say": "Left. He said they don't like a shadow."
+            },
+            {
+              "wait": 4
+            },
+            {
+              "who": "jogger",
+              "say": "It's six."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Yeah. Alright."
+            }
+          ],
+          "next": "reel"
+        },
+        {
+          "id": "call",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "She'll cry."
+            },
+            {
+              "who": "officer",
+              "say": "Probably."
+            },
+            {
+              "who": "driver",
+              "say": "I don't do good with that."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "jogger",
+              "say": "I could talk to her first. If you want."
+            },
+            {
+              "who": "driver",
+              "say": "You don't even know her."
+            },
+            {
+              "who": "jogger",
+              "say": "I'll just say you're with me."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Alright. Let me wind this in."
+            }
+          ],
+          "next": "reel"
+        },
+        {
+          "id": "medic",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm fine. I'm just stiff."
+            },
+            {
+              "who": "officer",
+              "say": "Can you feel your hands?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Which one?"
+            },
+            {
+              "who": "officer",
+              "say": "Okay. They're gonna come take a look at you, and that's all it is."
+            },
+            {
+              "who": "driver",
+              "say": "Let me wind it in first. I'm not leaving it in the water."
+            }
+          ],
+          "next": "reel"
+        },
+        {
+          "id": "close",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "What if it's tomorrow? What if I go home and it was gonna be tomorrow?"
+            },
+            {
+              "who": "jogger",
+              "say": "Then I open at seven."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "You'd let me have this spot?"
+            },
+            {
+              "who": "jogger",
+              "say": "Nobody else wants it, Gus. It's December."
+            }
+          ],
+          "next": "reel"
+        },
+        {
+          "id": "reel",
+          "steps": [
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Hang on."
+            },
+            {
+              "who": "officer",
+              "say": "What?"
+            },
+            {
+              "who": "driver",
+              "say": "Hang on, hang on. There's something on it. There's something on it!"
+            },
+            {
+              "who": "jogger",
+              "say": "Keep it up! Keep your tip up!"
+            },
+            {
+              "who": "driver",
+              "say": "I know how to do it! I've got it! Oh, it's heavy!"
+            },
+            {
+              "wait": 4
+            },
+            {
+              "who": "driver",
+              "say": "Oh, for Christ's sake."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "jogger",
+              "say": "Is it a right?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Yeah."
+            },
+            {
+              "who": "officer",
+              "say": "You want a hand with the chair?"
+            },
+            {
+              "who": "driver",
+              "say": "I've got it. You can get the bucket."
+            }
+          ],
+          "end": 6,
+          "reason": "cleared"
+        }
+      ]
+    },
+    {
+      "id": "weapon",
+      "within": 12,
+      "if": "armed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Drop the knife! Drop it!"
+            },
+            {
+              "who": "jogger",
+              "say": "Gus! Gus, put it down, he doesn't know you!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "after",
+      "within": 9,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "Is this really what you do? He was fishing."
+            },
+            {
+              "who": "officer",
+              "say": "I need you to step back, sir."
+            },
+            {
+              "who": "jogger",
+              "say": "I'll hold on to the rod. You tell him I've got the rod."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "with": "jogger",
+      "within": 16,
+      "when": {
+        "event": "shot"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "jogger",
+              "say": "No. No, no. Oh, he was only fishing. He was only fishing."
+            }
+          ],
+          "done": true
+        }
+      ]
     }
   ]
 }

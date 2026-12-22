@@ -9,12 +9,12 @@
     "slot": 13,
     "title": "The Bake-Sale Cartel",
     "teaser": "Every table on the church lawn answers to one woman. Tonight, somebody put raisins in the wrong brownies.",
-    "blurb": "Delphine Moss has run the First Church of the Deductible bake sale for twenty-two years. Every table pays her a cut. Every lemon bar is approved. Today a rival baker's brownies turned up full of raisins, and Delphine is standing over the evidence with a cake knife and an alibi made of crumble.",
+    "blurb": "Delphine Moss has run the First Church bake sale for twenty-two years. Every table pays her ten percent. This morning somebody's brownies turned up full of raisins, and nobody on the lawn saw anything.",
     "endings": [
       {
         "id": "truce",
         "name": "A Lemon-Bar Truce",
-        "text": "You brokered peace on the church lawn. Delphine kept her table. The rival kept her brownies. The raisins were never spoken of again.",
+        "text": "Both tables stayed open. The raisin brownies sold out first.",
         "when": {
           "cuffed": false,
           "fled": false,
@@ -25,7 +25,7 @@
       {
         "id": "racket",
         "name": "Racket Busted",
-        "text": "You cuffed Delphine Moss. The bake sale has never been cheaper. Or worse.",
+        "text": "Delphine Moss was arrested on the church lawn. Prices were down by noon.",
         "when": {
           "cuffed": true,
           "shotsMax": 0
@@ -34,7 +34,7 @@
       {
         "id": "crumbTrail",
         "name": "The Crumb Trail",
-        "text": "Delphine left with the cash box. Two other bake sales in the county have since reported the same prices.",
+        "text": "She left with the cash box. She was found at the bank, making a deposit for the roof.",
         "when": {
           "fled": true
         }
@@ -42,7 +42,7 @@
       {
         "id": "fallout",
         "name": "Bake Sale Fallout",
-        "text": "It went wrong on a church lawn. The congregation is praying for the officer. Mostly about the officer.",
+        "text": "It went wrong on a church lawn. The chair is still there. So is the one next to it.",
         "when": {}
       }
     ]
@@ -76,7 +76,7 @@
     "driver": {
       "label": "Delphine",
       "temper": "calm",
-      "escapeRadio": "Unit 12, copy, Delphine Moss left the lawn with the cash box. She is believed to be heading for the next bake sale.",
+      "escapeRadio": "Twelve, copy. Seventy-four, apron, she's got the cash box.",
       "look": {
         "sex": "f",
         "hair": 13421772,
@@ -91,7 +91,7 @@
     "flee": 0.35
   },
   "commandText": {
-    "explain": "Ma'am, Paid Leave Police. It's a church bake sale. Put the cake knife down, step away from the brownies, and nobody gets arrested over a raisin."
+    "explain": "Ma'am, you can't put things in other people's food. Somebody could be allergic."
   },
   "objectives": {
     "contact": {
@@ -107,127 +107,86 @@
   "grading": {
     "wording": {
       "notExplained": "Never explained why she had to step away"
-    }
+    },
+    "goodEndings": ["cuffed", "talked"]
   },
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, disturbance at {address}. A baker reports raisins in her brownies and is naming the bake-sale organizer."
+      "text": "Unit twelve, disturbance, First Church again. A woman says somebody put raisins in her brownies."
     },
     {
       "at": 40,
-      "text": "Unit 12, be advised: the subject is seventy-four and has been described by two callers as 'the boss'."
+      "text": "Twelve, two more callers. They won't give a name. They said she'd know."
     }
   ],
   "lines": {
     "agit": [
-      "Nobody sells on this lawn without my say-so.",
-      "Raisins? I would never. I respect the brownie.",
-      "Twenty-two years I've run these tables, officer.",
-      "That woman's brownies were a threat to the whole operation.",
-      "Everybody pays a little to the building fund. Everybody.",
-      "Put the cake knife down? It's for the cake."
+      "Not on my lawn.",
+      "I've run these tables for twenty-two years.",
+      "Lower your voice. The pastor's inside.",
+      "Carol, you're getting crumbs everywhere."
     ],
     "gunOut": [
-      "At a bake sale? In front of the Lord?",
-      "Oh, sweetheart, no. Not in front of the lemon bars.",
-      "You put that away right now, young man."
+      "Young man.",
+      "Put that down before somebody's grandchild sees you.",
+      "I can't put them up any higher than this."
     ],
-    "reach": [
-      "I'm only reaching for the cash box. For safekeeping.",
-      "Just my reading glasses, dear.",
-      "Let me get you a lemon bar. On the house."
-    ],
+    "refuse": ["No, thank you, dear.", "You may not.", "Nobody touches the box."],
+    "stall": ["Let me just finish this row.", "I'll be right with you.", "You'll have to wait. I'm serving."],
     "recording": [
-      "Make sure you get the table display. It took an hour.",
-      "The camera adds ten pounds. So do my brownies.",
-      "Smile for the building fund."
+      "Is that a camera? Get the lemon bars.",
+      "You should ask before you do that.",
+      "My good side's the other one."
     ],
-    "stall": [
-      "Let me cover the trays first. The flies are relentless.",
-      "One moment, I have a customer.",
-      "I'll talk once the coffee cake is sold."
-    ],
-    "refuse": [
-      "You don't search a church volunteer, dear.",
-      "My apron is private property.",
-      "The cash box belongs to the Lord. And me."
-    ],
-    "yelled": [
-      "Not so loud. Pastor's napping in the vestry.",
-      "We use our indoor voices on the lawn too, dear.",
-      "Shouting won't sell a single cookie."
-    ],
+    "yelled": ["I'm not deaf.", "We don't yell here.", "Does your mother know you talk like that?"],
     "calmOk": [
-      "Alright, dear. You have a kind face. Too thin, but kind.",
-      "Fine. I'll talk. Have a lemon bar while I do.",
-      "Okay. Maybe things got a little out of hand."
+      "Alright, dear.",
+      "You have good manners. Eventually.",
+      "Let me sit down, and then we'll talk."
     ],
     "calmMeh": [
-      "I'm always calm, dear. That's what scares them.",
-      "Calm. Yes. Very calm.",
-      "Mm-hm."
+      "I'm perfectly calm.",
+      "Carol's the one yelling.",
+      "I've been calm since before you were born."
     ],
     "explainOk": [
-      "The raisins... alright. It was a warning. A small one.",
-      "She undercut me by fifty cents. You don't do that here.",
-      "Fine. She can keep her table. Next to the bins."
+      "I didn't think about allergies.",
+      "That's fair. That's a fair point.",
+      "Alright. She can keep her table."
     ],
-    "explainNo": [
-      "I have no idea how raisins get anywhere.",
-      "This is how the sale has always worked.",
-      "You're new here. You don't understand the lawn."
-    ]
+    "explainNo": ["You don't understand how this works.", "That's not how it's done here.", "You're young."]
   },
   "civilians": {
     "clerk": {
       "sex": "f",
       "name": "Rival baker",
-      "say": [
-        "Raisins! In my brownies! Everyone knows I don't do raisins!",
-        "She takes ten percent of every table. She calls it 'the building fund'.",
-        "She approved my brownies on Tuesday. Then this.",
-        "I've been selling here eight years and I've never been so insulted."
-      ]
+      "say": ["I want her arrested!", "I won that ribbon!", "Smell it! You can smell the raisins!"]
     },
     "pizza": {
       "sex": "m",
       "name": "Choir member",
       "say": [
-        "Nobody crosses Delphine. Not since the scone incident.",
-        "I paid her two dollars for my table. She gave me a receipt and a look.",
-        "Honestly, the raisin brownies are pretty good."
+        "I didn't see anything.",
+        "The lemon bars are really good, though.",
+        "Last year it was the scones."
       ]
     }
   },
   "story": {
     "vars": {
-      "first": [
-        "Delphine"
-      ],
-      "last": [
-        "Moss"
-      ],
-      "alias": [
-        "Mrs. Moss",
-        "The Treasurer",
-        "Just a volunteer"
-      ],
-      "made": [
-        "I put the raisins in. A little message, dear"
-      ],
-      "sold": [
-        "two hundred and twelve dollars, less the building fund"
-      ]
+      "first": ["Delphine"],
+      "last": ["Moss"],
+      "alias": ["Mrs. Moss", "Just a volunteer, dear", "The treasurer"],
+      "made": ["I put the raisins in. Before anybody got here"],
+      "sold": ["two hundred and twelve dollars. Two hundred and ten, Earl's short"]
     },
     "facts": [
       {
         "id": "made",
         "label": "The raisins",
         "truth": "{made}",
-        "lie": [
-          "what raisins? I only bake lemon bars"
-        ],
+        "lie": ["What raisins? I do lemon bars"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.3,
@@ -237,19 +196,14 @@
           "witness": "the rival baker saw her alone with the brownie tray at nine",
           "search": "a box of raisins in her apron, opened"
         },
-        "callout": "There's an open box of raisins in your apron, Delphine.",
-        "confess": [
-          "...{truth}.",
-          "Oh, fine. {truth}."
-        ]
+        "callout": "She saw you alone with that tray at nine o'clock.",
+        "confess": ["Well. {truth}.", "Alright, dear. {truth}."]
       },
       {
         "id": "sold",
         "label": "The cash box",
         "truth": "{sold}",
-        "lie": [
-          "a few dollars for the roof"
-        ],
+        "lie": ["A few dollars. For the roof"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.3,
@@ -259,19 +213,14 @@
           "witness": "a choir member says every table pays her a cut",
           "search": "a cash box with a ledger labelled CUTS"
         },
-        "callout": "The ledger in that box says CUTS, Delphine.",
-        "confess": [
-          "{truth}.",
-          "Alright. {truth}. It's for the roof. Mostly."
-        ]
+        "callout": "He says every table pays you a cut.",
+        "confess": ["It's {truth}.", "{truth}. You can count it. I have."]
       },
       {
         "id": "name",
         "label": "Name",
         "truth": "{first} {last}",
-        "lie": [
-          "{alias}"
-        ],
+        "lie": ["{alias}"],
         "lieOdds": {
           "fight": 0.5,
           "comply": 0.2,
@@ -281,11 +230,8 @@
           "license": "{first} {last}",
           "search": "ID in the wallet says {first} {last}"
         },
-        "callout": "Your ID says {truth}. Want to try that again?",
-        "confess": [
-          "Fine. It's {truth}.",
-          "{truth}. Treasurer. Twenty-two years."
-        ]
+        "callout": "That's not your name, ma'am.",
+        "confess": ["{truth}.", "It's {truth}. Everyone else here knew that."]
       }
     ],
     "common": [],
@@ -295,43 +241,27 @@
         "label": "The raisins?",
         "text": "Did you put raisins in her brownies?",
         "fact": "made",
-        "truth": [
-          "{claim}.",
-          "Honestly, dear? {claim}."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. I'm shocked you'd ask."
-        ],
-        "opens": [
-          "sold"
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."],
+        "opens": ["sold"]
       },
       {
         "id": "sold",
         "label": "The money?",
         "text": "What's in the cash box?",
         "fact": "sold",
-        "truth": [
-          "{claim}."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. And some buttons."
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID, ma'am?",
         "truth": [
-          "Here, dear. Mind the frosting.",
-          "In my purse. Next to the mints."
+          "It's in my purse. Don't mind the pills.",
+          "Here you are. I don't drive anymore, they just let me keep it."
         ],
-        "lie": [
-          "I don't carry ID to church. God knows who I am.",
-          "Everybody on this lawn knows who I am."
-        ],
+        "lie": ["I don't carry it on Sundays.", "I'd have to go look, dear."],
         "gives": "license"
       },
       {
@@ -339,22 +269,563 @@
         "label": "Name?",
         "text": "What's your name, ma'am?",
         "fact": "name",
-        "truth": [
-          "{claim}.",
-          "{claim}. Treasurer."
-        ],
-        "lie": [
-          "{claim}.",
-          "You can call me {claim}."
-        ]
+        "truth": ["{claim}.", "It's {claim}."],
+        "lie": ["{claim}."]
       }
     ],
     "witnesses": {
-      "clerk": [
-        "She was alone with my brownie tray at nine o'clock. At nine fifteen they had raisins.",
-        "Every table pays her a cut. She keeps a ledger. It says CUTS."
-      ]
+      "clerk": ["She was all by herself with my tray at nine o'clock. I saw her. She waved at me!"],
+      "pizza": ["Everybody pays her. I don't mind it. It's a nice roof."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 13th, at approximately 10:40 a.m., an officer responded to a dispute at the First Church of the Deductible bake sale involving allegations of tampering and an unlicensed levy on vendors. The following video was captured by the officer's body-worn camera."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 13th, at approximately 10:40 a.m., an officer responded to a dispute at the First Church of the Deductible bake sale involving allegations of tampering and an unlicensed levy on vendors. The following video was captured by the officer's body-worn camera.",
+  "scenes": [
+    {
+      "id": "table",
+      "within": 5,
+      "start": "start",
+      "away": {
+        "dist": 8,
+        "lines": ["Don't go without a lemon bar.", "Is he leaving? Good. Carol, sit down."]
+      },
+      "broken": {
+        "gun": [
+          "Put that away. There are people eating.",
+          "I am seventy-four years old. What do you think I'm going to do?"
+        ],
+        "tased": ["Oh! Oh, my heart!", "Somebody sit me down. Somebody sit me down."],
+        "cuffed": ["Mind the apron, dear. It was my mother's.", "Earl, write down who leaves early."],
+        "order": ["Say please.", "Alright, dear. I'm moving. This is how fast I move."]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["raisins", "lemon", "choir"]
+        },
+        {
+          "id": "raisins",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Raisins! There are raisins in my brownies! Look at that! Look at that one!"
+            },
+            {
+              "who": "driver",
+              "say": "You're spitting on the lemon bars, Carol."
+            },
+            {
+              "who": "clerk",
+              "say": "She did it! She did it, and she's standing there cutting cake!"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "lemon",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Good morning, dear. Are you hungry? You look like nobody's fed you."
+            },
+            {
+              "who": "clerk",
+              "say": "Don't eat anything she gives you!"
+            },
+            {
+              "who": "driver",
+              "say": "Carol's upset."
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "choir",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "Officer. I didn't call you."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Who did?"
+            },
+            {
+              "who": "pizza",
+              "say": "I'm just saying it wasn't me. If anybody asks. She's looking over here, I'm gonna go."
+            },
+            {
+              "who": "clerk",
+              "say": "I called! Me! Get over here!"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Okay. Somebody tell me what happened."
+            },
+            {
+              "who": "clerk",
+              "say": "I made four dozen brownies, plain, plain brownies, everybody knows I don't do raisins, and a man bit into one and he had to sit down!"
+            },
+            {
+              "who": "officer",
+              "say": "Is he okay?"
+            },
+            {
+              "who": "clerk",
+              "say": "He hates raisins!"
+            },
+            {
+              "who": "driver",
+              "say": "Harold hates everything."
+            },
+            {
+              "who": "officer",
+              "say": "Ma'am, can you put the knife down while we talk?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Of course, dear. It's only for cake."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Did you do it, Delphine?",
+                "say": "Did you put raisins in her brownies?",
+                "next": "did"
+              },
+              {
+                "label": "How does she know it's you?",
+                "say": "Ma'am, how do you know it was her?",
+                "next": "know"
+              },
+              {
+                "label": "Ask the choir man",
+                "say": "Sir. Hey. Did you see anything?",
+                "next": "choirAsk"
+              }
+            ]
+          }
+        },
+        {
+          "id": "did",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I do lemon bars."
+            },
+            {
+              "who": "officer",
+              "say": "That's not what I asked you."
+            },
+            {
+              "who": "driver",
+              "say": "Twenty-two years, I do lemon bars. You can ask anyone on this lawn, and they'll tell you what I'd like them to."
+            }
+          ],
+          "next": "cut"
+        },
+        {
+          "id": "know",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Because she told me not to come! She came up to me on Tuesday after choir, and she holds my hand, she's holding my hand, and she goes, Carol, I'd hate for you to be embarrassed!"
+            },
+            {
+              "who": "driver",
+              "say": "I would hate that."
+            }
+          ],
+          "next": "cut"
+        },
+        {
+          "id": "choirAsk",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "Don't ask me."
+            },
+            {
+              "who": "officer",
+              "say": "You were standing right here."
+            },
+            {
+              "who": "pizza",
+              "say": "I was looking at the sky."
+            },
+            {
+              "who": "driver",
+              "say": "He was, too. It's a beautiful day."
+            }
+          ],
+          "next": "cut"
+        },
+        {
+          "id": "cut",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "She takes ten percent! From everybody! You wanna talk about a crime? She takes ten percent of every table, and she calls it the roof!"
+            },
+            {
+              "who": "officer",
+              "say": "What's in the box, ma'am?"
+            },
+            {
+              "who": "driver",
+              "say": "The roof."
+            },
+            {
+              "who": "officer",
+              "say": "Is that true, she takes a cut?"
+            },
+            {
+              "who": "pizza",
+              "say": "I gave her two dollars. She wrote it down."
+            },
+            {
+              "who": "driver",
+              "say": "I write everything down, Earl."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Do you have some ID on you, Miss Delphine?"
+            },
+            {
+              "who": "driver",
+              "say": "Let me get my glasses."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "pizza",
+              "say": "Oh boy."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "What are those?",
+                "say": "What's that that just fell out?",
+                "next": "those"
+              },
+              {
+                "label": "Let her explain",
+                "say": "Ma'am?",
+                "next": "wait"
+              }
+            ],
+            "silence": {
+              "after": 7,
+              "next": "wait"
+            }
+          }
+        },
+        {
+          "id": "those",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "That's my snack."
+            },
+            {
+              "who": "clerk",
+              "say": "That's a whole handful! Who carries a handful of raisins!"
+            },
+            {
+              "who": "driver",
+              "say": "Somebody with low iron, Carol."
+            }
+          ],
+          "next": "box"
+        },
+        {
+          "id": "wait",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Well."
+            },
+            {
+              "who": "clerk",
+              "say": "Ha! Ha! I knew it! In her pocket! It was in her pocket the whole time!"
+            }
+          ],
+          "next": "box"
+        },
+        {
+          "id": "box",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Ask her what kind of flour she used."
+            },
+            {
+              "who": "clerk",
+              "say": "What?"
+            },
+            {
+              "who": "driver",
+              "say": "Go ahead. It's not a hard one."
+            },
+            {
+              "wait": 3
+            }
+          ],
+          "random": ["boxLoud", "boxSad"]
+        },
+        {
+          "id": "boxLoud",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Regular flour! Brown, regular flour!"
+            },
+            {
+              "who": "driver",
+              "say": "It's a box. It says add two eggs on the side of it. She won the ribbon with it, and Ruth Ann made hers from nothing with a bad hip, and Ruth Ann got a pencil."
+            },
+            {
+              "who": "clerk",
+              "say": "I added a third egg!"
+            }
+          ],
+          "next": "settle"
+        },
+        {
+          "id": "boxSad",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "There's nothing wrong with a mix."
+            },
+            {
+              "who": "driver",
+              "say": "There's nothing wrong with it. You just don't take a ribbon for it."
+            },
+            {
+              "who": "clerk",
+              "say": "Nobody asked me! If somebody asked me I would've said!"
+            },
+            {
+              "who": "pizza",
+              "say": "I asked you."
+            },
+            {
+              "who": "clerk",
+              "say": "You did not ask me, Earl!"
+            }
+          ],
+          "next": "settle"
+        },
+        {
+          "id": "settle",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Okay. So you put the raisins in, and you used a mix."
+            },
+            {
+              "who": "clerk",
+              "say": "You can't arrest me for a mix!"
+            },
+            {
+              "who": "driver",
+              "say": "It's a shame, isn't it?"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Everybody keeps their table",
+                "say": "You both stay. No raisins. That's it. We're done.",
+                "next": "truce"
+              },
+              {
+                "label": "Say sorry to her, Delphine",
+                "say": "Miss Delphine, you gotta tell her you're sorry.",
+                "next": "sorry"
+              },
+              {
+                "label": "You can't tamper with food",
+                "say": "You can't mess with people's food, ma'am. Turn around.",
+                "cmd": "behind",
+                "next": "arrest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "truce",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "And she gives me back my ten percent!"
+            },
+            {
+              "who": "driver",
+              "say": "No."
+            },
+            {
+              "who": "clerk",
+              "say": "Then I want the end table. With the shade."
+            },
+            {
+              "who": "driver",
+              "say": "You can have the one by the trash cans."
+            },
+            {
+              "who": "officer",
+              "say": "Ma'am."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Fine. The shade. But you're keeping the raisin ones out where people can see them."
+            },
+            {
+              "who": "pizza",
+              "say": "I'd buy a raisin one."
+            },
+            {
+              "who": "clerk",
+              "say": "Nobody asked you!"
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "sorry",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm sorry, Carol."
+            },
+            {
+              "who": "clerk",
+              "say": "She doesn't mean it!"
+            },
+            {
+              "who": "officer",
+              "say": "She said it."
+            },
+            {
+              "who": "clerk",
+              "say": "Look at her face!"
+            },
+            {
+              "who": "driver",
+              "say": "This is my face."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Do you want to take the ribbon off, or should I?"
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "arrest",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Is that what we're doing?"
+            },
+            {
+              "who": "officer",
+              "say": "Yes, ma'am. Hands behind your back."
+            },
+            {
+              "who": "driver",
+              "say": "You'll have to help me with the left one. It doesn't go all the way."
+            },
+            {
+              "who": "pizza",
+              "say": "Who's gonna do the change?"
+            },
+            {
+              "who": "driver",
+              "say": "You are, Earl. And I know what's in there."
+            },
+            {
+              "do": "handsUp",
+              "if": ["!fight", "!flee"]
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "cuffed",
+      "within": 8,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "So does she still get ten percent?"
+            },
+            {
+              "who": "clerk",
+              "say": "No!"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "pizza",
+              "say": "I'm just gonna put it in the box."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "with": "pizza",
+      "within": 16,
+      "when": {
+        "event": "shot"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "Oh Lord. Oh Lord, that's Delphine. That's Delphine."
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ]
 }

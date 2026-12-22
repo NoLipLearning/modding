@@ -8,117 +8,118 @@
   "clock": "23:30:00",
   "place": "the Alibi Inn",
   "level": "neighborhood",
-  "site": { "kind": "motelRoom" },
+  "site": {
+    "kind": "motelRoom"
+  },
   "lockedDoors": ["bathDoor"],
   "briefing": {
     "rows": [
-      { "k": "Time", "v": "23:30 · Night shift" },
-      { "k": "Location", "v": "Alibi Inn, Elm St" },
+      {
+        "k": "Time",
+        "v": "23:30 · Night shift"
+      },
+      {
+        "k": "Location",
+        "v": "Alibi Inn, Elm St"
+      },
       {
         "k": "Caller",
-        "v": "Next-door guest: one man, one microphone, the same power ballad for three hours"
+        "v": "Guest next door: a man has been singing the same song through a speaker for three hours"
       },
       {
         "k": "History",
-        "v": "He rented a karaoke machine from a pawn shop. It has one song. He has decided that is enough."
+        "v": "The manager asked him to keep it down at ten. He said he would."
       },
-      { "k": "Units", "v": "You, Unit 12. Backup Unit 14 has requested earplugs." }
+      {
+        "k": "Units",
+        "v": "You, Unit 12. Unit 14 is about five minutes out."
+      }
     ],
     "caption": "Noise complaint · Alibi Inn · December 4, 2026, 23:30"
   },
   "roles": {
     "driver": {
       "label": "Karaoke guest",
-      "escapeRadio": "Unit 12, copy, he ran out of the room still holding the microphone. It is still plugged in. Units are following the cable.",
-      "look": { "top": 12597547 }
+      "escapeRadio": "Twelve, copy, he's running. What's he wearing?",
+      "look": {
+        "top": 12597547
+      }
     }
   },
-  "intents": { "fight": 0.1, "comply": 0.65, "flee": 0.25 },
+  "intents": {
+    "fight": 0.1,
+    "comply": 0.65,
+    "flee": 0.25
+  },
   "twists": [
-    { "id": "stall", "odds": 0.35, "intents": ["fight", "comply", "flee"] },
-    { "id": "pullAway", "odds": 0.3, "intents": ["comply", "flee"] },
-    { "id": "boltPatdown", "odds": 0.25, "intents": ["flee"] }
+    {
+      "id": "stall",
+      "odds": 0.35,
+      "intents": ["fight", "comply", "flee"]
+    },
+    {
+      "id": "pullAway",
+      "odds": 0.3,
+      "intents": ["comply", "flee"]
+    },
+    {
+      "id": "boltPatdown",
+      "odds": 0.25,
+      "intents": ["flee"]
+    }
   ],
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, noise complaint at {address}. One male, one karaoke machine, one song. Caller says it is the same song. Caller has started singing along against her will."
+      "text": "Unit twelve, noise complaint, {address}. Caller says it's a man singing in the next room, going on three hours."
     },
     {
       "at": 34,
-      "text": "Unit 12, caller advises he has started the song again. It is the key change. She asks you to hurry."
+      "text": "Twelve, caller says he started again."
     }
   ],
   "commandText": {
-    "explain": "Sir, Paid Leave Police. The whole motel can hear you. It's half eleven. The song is over.",
-    "backup": "Unit 12, requesting backup at the Alibi Inn. It's karaoke. Bring earplugs."
+    "explain": "Sir, it's eleven thirty and people are trying to sleep. You've gotta stop for tonight.",
+    "backup": "Unit twelve, can I get another unit at the Alibi Inn? It's a noise complaint, he won't come out."
   },
   "lines": {
     "agit": [
-      "I'm not done! There's a key change!",
-      "It's a ballad! Ballads are long!",
-      "I'm practising for a wedding. My own. She doesn't know yet.",
-      "The bathroom has the best acoustics in the building. Ask anyone.",
-      "Three hours is a warm-up!",
-      "You can't arrest a power ballad!",
-      "I paid for the room. The room includes the walls. The walls include the sound.",
-      "Room 3 banged on the wall. In rhythm. That's a duet.",
-      "One song. One love. One microphone. It's the theme.",
-      "The pawn shop said it was a party machine. It is a one-song machine."
+      "It's a hard song!",
+      "I'm almost done.",
+      "I just need one good one.",
+      "Can you give me a minute?",
+      "I didn't know it was that loud."
     ],
-    "gunOut": [
-      "Whoa! It's karaoke! Karaoke!",
-      "Okay! Okay! I'll stop at the chorus!",
-      "That's a very harsh review of my singing!",
-      "Let me finish the song!"
-    ],
+    "gunOut": ["Whoa! Whoa, hey!", "It's a microphone! It's just a microphone!", "Please don't. Please."],
     "reach": [
-      "Hold on, the mic. The mic stays with me.",
-      "Let me get the lyrics. I know them, but the lyrics are comforting.",
-      "Wait, my phone. I'm recording a demo."
+      "Hold on, it's my phone.",
+      "I'm just gonna unplug it.",
+      "It's my jacket. I'm just getting my jacket."
     ],
-    "recording": [
-      "Are you filming? I'll do the high note again.",
-      "Yeah, film it. This is my audition.",
-      "Make sure you get the echo. The tub does the echo."
-    ],
+    "recording": ["Is that recording too?", "Don't put this on there.", "Can you not show my face?"],
     "stall": [
-      "Let me finish the verse. It's the good verse.",
-      "One more chorus and I'm done. Two more.",
-      "I'll come out after the key change. That's respect."
+      "One second. Let me just finish this.",
+      "Hang on. It's still recording.",
+      "Give me a minute, okay?"
     ],
     "refuse": [
-      "You're not searching me. It's a sequin jacket. You'll cut your hand.",
-      "No. My pockets are full of lyrics.",
-      "Don't touch the jacket. The jacket is part of the song."
+      "I'd rather you didn't.",
+      "There's nothing in there. It's just clothes.",
+      "No. I paid for the room."
     ],
     "yelled": [
-      "Don't shout! You'll ruin your voice!",
-      "Okay! Okay! Unplugged version!",
-      "That's not a singing voice, officer. You've got to breathe from the stomach."
+      "Okay! Okay, I heard you!",
+      "You don't have to yell, I'm right here.",
+      "People are sleeping, man."
     ],
-    "calmOk": [
-      "Okay. Okay. I'll stop. It was getting late anyway.",
-      "Fine. You're right. That was the last song. It was the only song.",
-      "Alright. I'll put the mic down. Gently. It's rented."
-    ],
-    "calmMeh": [
-      "I'm calm. Singing is very calming. For me.",
-      "Whatever. I'm on a high. A high note.",
-      "I'm calm. My throat isn't, but I am."
-    ],
+    "calmOk": ["Okay. Yeah. I'll stop.", "You're right. It's late.", "Alright. I'm sorry."],
+    "calmMeh": ["I'm fine.", "I'm calm. I'm just tired.", "You don't know what's going on."],
     "explainOk": [
-      "The whole motel? Even the ice machine? Okay. I'll stop.",
-      "Fair. I've been singing it since the news. Okay.",
-      "Alright. Tell room 3 I'm sorry. And that I took requests."
+      "Okay. I didn't realize it was that late.",
+      "Yeah. That's fair.",
+      "Alright. I'll turn it off."
     ],
-    "explainNo": [
-      "The song is never over!",
-      "Half eleven is when the song gets good!",
-      "Art doesn't have quiet hours!",
-      "Arrest the key change, then!",
-      "The motel card says nothing about ballads!"
-    ]
+    "explainNo": ["It's not that loud.", "I paid for this room.", "I'm in the bathroom. How loud can it be?"]
   },
   "civilians": {
     "kara": null,
@@ -148,9 +149,19 @@
   },
   "objectives": {
     "victim": null,
-    "contact": { "text": "Knock and make contact with the singer" },
-    "custody": { "text": "Detain him if he won't stop singing" },
-    "clear": { "text": "Check the room", "done": { "event": "roomCleared", "count": 2 } }
+    "contact": {
+      "text": "Knock and make contact with the singer"
+    },
+    "custody": {
+      "text": "Detain him if he won't stop singing"
+    },
+    "clear": {
+      "text": "Check the room",
+      "done": {
+        "event": "roomCleared",
+        "count": 2
+      }
+    }
   },
   "triggers": {
     "arrive": {
@@ -158,7 +169,7 @@
         {
           "say": {
             "who": "officer",
-            "text": "Unit 12, on scene at the Alibi Inn. I can hear the key change from the car."
+            "text": "Twelve, I'm at the Alibi. Yeah, I can hear it."
           }
         }
       ]
@@ -166,19 +177,46 @@
     "talkedOpen": {
       "when": {
         "all": [
-          { "near": "bathDoorFront", "radius": 2.6 },
+          {
+            "near": "bathDoorFront",
+            "radius": 2.6
+          },
           {
             "any": [
-              { "event": "cmd", "where": { "id": "calm" } },
-              { "event": "cmd", "where": { "id": "explain" } }
+              {
+                "event": "cmd",
+                "where": {
+                  "id": "calm"
+                }
+              },
+              {
+                "event": "cmd",
+                "where": {
+                  "id": "explain"
+                }
+              }
             ]
           },
-          { "not": { "event": "door", "where": { "how": "kick" } } }
+          {
+            "not": {
+              "event": "door",
+              "where": {
+                "how": "kick"
+              }
+            }
+          }
         ]
       },
       "do": [
-        { "say": { "who": "driver", "text": "Okay. Intermission. The door's open. Mind the cable." } },
-        { "unlock": "bathDoor" }
+        {
+          "say": {
+            "who": "driver",
+            "text": "Okay. Okay, it's unlocked. Watch the cord."
+          }
+        },
+        {
+          "unlock": "bathDoor"
+        }
       ]
     }
   },
@@ -186,17 +224,18 @@
     "wording": {
       "explained": "Explained the noise complaint",
       "notExplained": "Never explained why you were there"
-    }
+    },
+    "goodEndings": ["cuffed", "talked"]
   },
   "story": {
     "vars": {
       "first": ["Terrance", "Vince", "Lloyd", "Desmond", "Royce", "Kenny", "Felix", "Morris"],
       "last": ["Bellweather", "Crump", "Ostrander", "Pike", "Galvan", "Yates", "Moody", "Quill"],
-      "alias": ["The Voice of Elm Street", "a recording artist", "Mister Key Change"],
+      "alias": ["Steve", "Mark. Just Mark", "Tony"],
       "times": [
-        "about forty times. I stopped counting at the key change",
-        "twenty-six. Twenty-seven if you count the encore",
-        "once. It's one very long performance"
+        "I don't know. Twenty-something",
+        "since about eight thirty, so, a lot",
+        "I lost count. You press three and it just starts over"
       ]
     },
     "facts": [
@@ -204,37 +243,51 @@
         "id": "times",
         "label": "Times sung",
         "truth": "{times}",
-        "lie": ["twice, quietly"],
-        "lieOdds": { "fight": 0.7, "comply": 0.4, "flee": 0.8 },
-        "evidence": { "witness": "the guest next door says it's been the same song for three hours" },
-        "callout": "Next door says three hours. Same song.",
-        "confess": ["Okay. {truth}.", "{truth}. It's a good song."]
+        "lie": ["Twice. Maybe twice"],
+        "lieOdds": {
+          "fight": 0.7,
+          "comply": 0.4,
+          "flee": 0.8
+        },
+        "evidence": {
+          "witness": "the guest next door says he started at eight thirty"
+        },
+        "callout": "She says it's been three hours.",
+        "confess": ["Okay. {truth}.", "Yeah. {truth}."]
       },
       {
         "id": "machine",
         "label": "The machine",
-        "truth": "a pawn shop. Twelve dollars. It only plays the one song",
-        "lie": ["it came with the room"],
-        "lieOdds": { "fight": 0.8, "comply": 0.5, "flee": 0.8 },
-        "evidence": {
-          "witness": "the night manager says the motel does not have a karaoke machine",
-          "search": "a pawn shop receipt: karaoke machine, $12, sold as seen"
+        "truth": "the pawn shop. It was twelve dollars",
+        "lie": ["It was here when I checked in"],
+        "lieOdds": {
+          "fight": 0.8,
+          "comply": 0.5,
+          "flee": 0.8
         },
-        "callout": "The manager says the motel doesn't have a karaoke machine.",
-        "confess": ["Fine. {truth}.", "...{truth}. Sold as seen. Not as heard."]
+        "evidence": {
+          "witness": "the night manager says the motel doesn't own a karaoke machine",
+          "search": "a pawn shop receipt for twelve dollars"
+        },
+        "callout": "The manager says that's not theirs.",
+        "confess": ["Alright. {truth}.", "It's from {truth}. I have to take it back."]
       },
       {
         "id": "name",
         "label": "Name",
         "truth": "{first} {last}",
         "lie": ["{alias}"],
-        "lieOdds": { "fight": 0.5, "comply": 0.2, "flee": 0.7 },
+        "lieOdds": {
+          "fight": 0.5,
+          "comply": 0.2,
+          "flee": 0.7
+        },
         "evidence": {
           "license": "{first} {last}",
-          "search": "a license in the sequin jacket says {first} {last}"
+          "search": "a license in his jacket says {first} {last}"
         },
-        "callout": "Your license says {truth}.",
-        "confess": ["Fine. {truth}. It's a stage name. Backwards.", "...{truth}. Happy?"]
+        "callout": "That's not what your license says.",
+        "confess": ["Okay. {truth}.", "Yeah. {truth}."]
       }
     ],
     "common": [],
@@ -244,8 +297,8 @@
         "label": "How many times?",
         "text": "How many times have you sung that song tonight?",
         "fact": "times",
-        "truth": ["{claim}.", "{claim}. Practice makes perfect."],
-        "lie": ["{claim}.", "{claim}. Barely audible."],
+        "truth": ["{claim}."],
+        "lie": ["{claim}."],
         "opens": ["machine"]
       },
       {
@@ -253,23 +306,15 @@
         "label": "The machine?",
         "text": "Where did you get the karaoke machine?",
         "fact": "machine",
-        "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. Room service."]
+        "truth": ["{claim}.", "From {claim}."],
+        "lie": ["{claim}."]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID on you?",
-        "truth": [
-          "Inside pocket. Mind the sequins.",
-          "Here. Sorry, it's sweaty. Singing is cardio.",
-          "Yeah. Here. I look younger in it. That was before the song."
-        ],
-        "lie": [
-          "Not on me. I travel light. Just a mic.",
-          "Left it at the pawn shop.",
-          "It's in my other jacket. Also sequins."
-        ],
+        "truth": ["It's in my jacket. Hold on.", "Yeah. Here."],
+        "lie": ["It's in the car.", "I don't know where I put it."],
         "gives": "license"
       },
       {
@@ -278,30 +323,26 @@
         "text": "What's your name?",
         "fact": "name",
         "truth": ["{claim}.", "It's {claim}."],
-        "lie": ["{claim}.", "They call me... {claim}."]
+        "lie": ["{claim}."]
       },
       {
         "id": "why",
         "label": "Why this song?",
         "text": "Why that song, over and over?",
-        "truth": [
-          "She left me during this song. I'm getting it right this time.",
-          "It's the only one on the machine. I'm a professional. I work with what I've got.",
-          "I'm singing it at my brother's wedding. He didn't ask. That's how much it matters."
-        ]
+        "truth": ["It was our wedding song.", "It's the only slow one on there."]
       }
     ],
     "witnesses": {
-      "neighbor": ["Three hours. The same song. He does a little scream at the key change."],
-      "mom": ["We don't own a karaoke machine. We barely own a kettle."]
+      "neighbor": ["Since eight thirty. Same song, and he stops in the same place."],
+      "mom": ["That machine's not ours. We don't have anything like that."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 11:30 p.m., an officer responded to the Alibi Inn after guests reported one man singing one song for three hours. The following video was captured by the officer's body-worn camera. The song has not been identified, for legal reasons.",
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 4th, at approximately 11:30 p.m., an officer responded to a noise complaint at the Alibi Inn. The following video was captured by the officer's body-worn camera. Part of it was also captured by a voicemail.",
   "endings": [
     {
       "id": "talked",
       "name": "Encore Denied",
-      "text": "You talked him off the karaoke machine. The caller asked you to leave it plugged in, for her.",
+      "text": "He went to bed. She called back on Sunday.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -313,7 +354,7 @@
     {
       "id": "cuffed",
       "name": "Final Verse",
-      "text": "You cuffed him mid-chorus. He finished the song in the back of the car. Twice.",
+      "text": "One man was arrested. The voicemail ran for another four minutes.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -322,7 +363,7 @@
     {
       "id": "fled",
       "name": "Exit Stage Left",
-      "text": "He ran with the microphone. The machine is still showing the lyrics to nobody.",
+      "text": "He ran and left the phone. It rang once, around midnight.",
       "when": {
         "fled": true
       }
@@ -330,8 +371,660 @@
     {
       "id": "feedback",
       "name": "Feedback",
-      "text": "It went wrong at the Alibi Inn. The manager added a line to the reviews: 'Noise was handled.'",
+      "text": "The call was closed. Everything up to the beep has been requested as evidence.",
       "when": {}
+    }
+  ],
+  "scenes": [
+    {
+      "id": "hall",
+      "with": "neighbor",
+      "within": 3.5,
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["since", "again", "quiet"]
+        },
+        {
+          "id": "since",
+          "steps": [
+            {
+              "who": "neighbor",
+              "say": "He's been doing this since eight thirty."
+            },
+            {
+              "who": "officer",
+              "say": "The singing?"
+            },
+            {
+              "who": "neighbor",
+              "say": "It's the same song. He gets to the high part, he stops, and he goes all the way back to the beginning."
+            }
+          ],
+          "next": "hall2"
+        },
+        {
+          "id": "again",
+          "steps": [
+            {
+              "who": "neighbor",
+              "say": "Hear that? He's gonna stop. Right there. Every time."
+            },
+            {
+              "who": "officer",
+              "say": "How long's this been going on?"
+            },
+            {
+              "who": "neighbor",
+              "say": "Eight thirty. I've got work in the morning, I'm here for work."
+            }
+          ],
+          "next": "hall2"
+        },
+        {
+          "id": "quiet",
+          "steps": [
+            {
+              "wait": 3
+            },
+            {
+              "who": "neighbor",
+              "say": "Okay, he was singing. I swear to God, he was singing two seconds ago."
+            },
+            {
+              "who": "mom",
+              "say": "He was. I heard it."
+            },
+            {
+              "who": "officer",
+              "say": "I believe you."
+            }
+          ],
+          "next": "hall2"
+        },
+        {
+          "id": "hall2",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Did you knock?"
+            },
+            {
+              "who": "neighbor",
+              "say": "I banged on the wall. He said thank you."
+            },
+            {
+              "who": "mom",
+              "say": "He paid cash. I'm just telling you that, I don't know anything else about him."
+            },
+            {
+              "who": "officer",
+              "say": "Is he in there by himself?"
+            },
+            {
+              "who": "neighbor",
+              "say": "I think he's talking to somebody. In between."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "door",
+      "within": 3,
+      "start": "knock",
+      "away": {
+        "dist": 9,
+        "lines": ["Do you want me to stay in here?", "Hello? Are we done?"]
+      },
+      "broken": {
+        "gun": ["Oh, God. Okay. Okay! It's a microphone!", "I'm putting it down! I'm putting it down!"],
+        "tased": ["Aah! Aah! Okay!", "What'd I do? What'd I do?"],
+        "cuffed": ["Can you hang that up? The phone. Can somebody hang that up?", "Is she gonna hear this?"],
+        "order": ["Okay. Okay, hold on.", "I'm coming. Just, let me put this down."]
+      },
+      "nodes": [
+        {
+          "id": "knock",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Sir? Police department. You wanna open the door?"
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "I'm in the middle of something!"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah, I know. Can you come out here?"
+            },
+            {
+              "who": "driver",
+              "say": "Is this about the noise?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah, it's about the noise."
+            },
+            {
+              "who": "driver",
+              "say": "It's not noise! It's a, it's a hard song! I'm this close, I just need to get through it one time!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "One time, then you're done",
+                "say": "One time. And then you're done?",
+                "next": "once"
+              },
+              {
+                "label": "Who are you talking to?",
+                "say": "Who are you talking to in there?",
+                "next": "whom"
+              },
+              {
+                "label": "Open the door",
+                "say": "No. Open the door.",
+                "next": "open"
+              }
+            ]
+          }
+        },
+        {
+          "id": "once",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "One time, yeah. I just keep messing up the one part."
+            },
+            {
+              "who": "neighbor",
+              "say": "We know what part."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Who's that?"
+            },
+            {
+              "who": "neighbor",
+              "say": "I'm next door."
+            },
+            {
+              "who": "driver",
+              "say": "Did it sound okay, though? From over there?"
+            },
+            {
+              "who": "neighbor",
+              "say": "It's eleven thirty!"
+            }
+          ],
+          "next": "open2"
+        },
+        {
+          "id": "whom",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Nobody. It's a, I'm leaving a message."
+            },
+            {
+              "who": "officer",
+              "say": "You're leaving a message."
+            },
+            {
+              "who": "driver",
+              "say": "Yeah."
+            },
+            {
+              "who": "officer",
+              "say": "For three hours?"
+            },
+            {
+              "who": "driver",
+              "say": "It lets you do it over. You press three."
+            }
+          ],
+          "next": "open2"
+        },
+        {
+          "id": "open",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You can't just come in here when somebody's singing!"
+            },
+            {
+              "who": "officer",
+              "say": "Put something on, then."
+            },
+            {
+              "who": "driver",
+              "say": "No, I'm dressed. I'm in my jacket. I mean I'm not ready."
+            }
+          ],
+          "next": "open2"
+        },
+        {
+          "id": "open2",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Come on, man. Open up."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. It's open. Watch the cord."
+            },
+            {
+              "flag": "out"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "officer",
+              "say": "You alright?"
+            },
+            {
+              "who": "driver",
+              "say": "Yeah. Yeah, I'm good. I'm good."
+            },
+            {
+              "who": "officer",
+              "say": "Turn that off for me."
+            },
+            {
+              "who": "driver",
+              "say": "It's off. It's just got the light."
+            },
+            {
+              "who": "officer",
+              "say": "What about the phone?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "That's still going."
+            },
+            {
+              "who": "officer",
+              "say": "Who's on there?"
+            },
+            {
+              "who": "driver",
+              "say": "My wife. It's her voicemail. It's recording right now, actually, so if you wanna say something."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Hang up the phone",
+                "say": "Hang up the phone, please.",
+                "next": "hang"
+              },
+              {
+                "label": "Ma'am, sorry to bother you",
+                "say": "Uh. Ma'am, sorry to bother you. This is the police. He's fine.",
+                "next": "message"
+              }
+            ],
+            "silence": {
+              "after": 6,
+              "next": "beep"
+            }
+          }
+        },
+        {
+          "id": "hang",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "If I hang up, it sends."
+            },
+            {
+              "who": "officer",
+              "say": "So don't hang up. Delete it."
+            },
+            {
+              "who": "driver",
+              "say": "I don't know which one's delete. I've only been pressing three."
+            }
+          ],
+          "next": "beep"
+        },
+        {
+          "id": "message",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Why'd you say it like that?"
+            },
+            {
+              "who": "officer",
+              "say": "Like what?"
+            },
+            {
+              "who": "driver",
+              "say": "Like something happened. She's gonna think something happened."
+            }
+          ],
+          "next": "beep"
+        },
+        {
+          "id": "beep",
+          "steps": [
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "Okay. It just sent."
+            },
+            {
+              "who": "officer",
+              "say": "What sent?"
+            },
+            {
+              "who": "driver",
+              "say": "That. All of this."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "neighbor",
+              "say": "How many of those did you send her?"
+            },
+            {
+              "who": "driver",
+              "say": "Just that one. The other ones I did over. I think I did."
+            },
+            {
+              "who": "officer",
+              "say": "You think?"
+            },
+            {
+              "who": "driver",
+              "say": "Some of 'em, I might've just hung up."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "When did she leave?",
+                "say": "When'd you talk to her last?",
+                "next": "left"
+              },
+              {
+                "label": "How much have you had to drink?",
+                "say": "You been drinking tonight?",
+                "next": "drink"
+              },
+              {
+                "label": "You're done for the night",
+                "say": "Okay. You're done for tonight.",
+                "next": "finish"
+              }
+            ]
+          }
+        },
+        {
+          "id": "left",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Tuesday. She's at her sister's. She said she needed a couple days, and that's a couple days, right? Tuesday?"
+            },
+            {
+              "who": "officer",
+              "say": "It's Friday."
+            },
+            {
+              "who": "driver",
+              "say": "Yeah. So that's what I'm saying! She hasn't heard the good one!"
+            },
+            {
+              "who": "mom",
+              "say": "He's only paid through tonight."
+            },
+            {
+              "who": "officer",
+              "say": "Can you give us a minute?"
+            }
+          ],
+          "next": "finish"
+        },
+        {
+          "id": "drink",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Couple beers. That was earlier, though, that was with dinner."
+            },
+            {
+              "who": "officer",
+              "say": "What'd you have for dinner?"
+            },
+            {
+              "who": "driver",
+              "say": "There's a machine down by the ice."
+            }
+          ],
+          "next": "finish"
+        },
+        {
+          "id": "finish",
+          "steps": [
+            {
+              "who": "neighbor",
+              "say": "You're coming in too high."
+            },
+            {
+              "who": "officer",
+              "say": "Ma'am."
+            },
+            {
+              "who": "neighbor",
+              "say": "I'm just saying. He starts it too high, so when he gets up there he's got nowhere to go."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "No, that's where it goes. It's a hard song."
+            },
+            {
+              "who": "neighbor",
+              "say": "It's the same song! I've been listening to it for three hours!"
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Ma'am. Sir. Both of you, hang on."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "No more singing. Go to bed",
+                "say": "No more singing. Unplug it and go to bed.",
+                "next": "bed"
+              },
+              {
+                "label": "Let him do it one more time",
+                "say": "One more. That's it. Then it's unplugged.",
+                "next": "last"
+              },
+              {
+                "label": "Arrest him",
+                "say": "Okay. Turn around, hands behind your back.",
+                "cmd": "behind",
+                "next": "arrest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "bed",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Yeah. Okay. What if she calls?"
+            },
+            {
+              "who": "officer",
+              "say": "Then talk to her."
+            },
+            {
+              "who": "driver",
+              "say": "Just talk?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Okay. I gotta take that back to the pawn shop by ten."
+            },
+            {
+              "who": "mom",
+              "say": "Checkout's ten too."
+            }
+          ],
+          "end": 4,
+          "reason": "cleared"
+        },
+        {
+          "id": "last",
+          "steps": [
+            {
+              "who": "neighbor",
+              "say": "Lower."
+            },
+            {
+              "who": "driver",
+              "say": "Lower. Okay."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "mom",
+              "say": "Are you really gonna let him do that?"
+            },
+            {
+              "who": "officer",
+              "say": "I'm gonna go stand by my car."
+            },
+            {
+              "who": "driver",
+              "say": "Can somebody press three?"
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "arrest",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "For singing?"
+            },
+            {
+              "who": "officer",
+              "say": "They asked you to stop. Turn around."
+            },
+            {
+              "who": "driver",
+              "say": "I stopped! Do you hear any singing? I stopped!"
+            },
+            {
+              "who": "neighbor",
+              "say": "I didn't, I just wanted him to turn it down."
+            },
+            {
+              "do": "handsUp",
+              "if": ["!fight", "!flee"]
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "cuffed",
+      "within": 6,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "If that phone rings, can somebody get it?"
+            },
+            {
+              "who": "mom",
+              "say": "I'm not touching his stuff."
+            },
+            {
+              "who": "neighbor",
+              "say": "I'll get it. What's her name?"
+            },
+            {
+              "who": "driver",
+              "say": "Dana."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "tased",
+      "within": 8,
+      "when": {
+        "event": "tased"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "neighbor",
+              "say": "He was just singing! What is wrong with you?"
+            },
+            {
+              "who": "mom",
+              "say": "That's gonna be on the carpet."
+            }
+          ],
+          "done": true
+        }
+      ]
     }
   ]
 }

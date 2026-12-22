@@ -9,12 +9,12 @@
     "slot": 10,
     "title": "The Union Party",
     "teaser": "The loudest party in town is a celebration of paid leave. Guess whose union is throwing it.",
-    "blurb": "Unit 3B is hosting the Paid Leave PD Officers' Union's annual 'Leave Appreciation Day'. Every officer there is on paid leave. The neighbor has called eleven times. Nobody else will take the call. You are, technically, a member.",
+    "blurb": "Apartment three B is holding Leave Appreciation Day. The whole department is on paid leave and the whole department is there. The neighbor has called eleven times. You are a member, technically.",
     "endings": [
       {
         "id": "solidarity",
         "name": "Solidarity",
-        "text": "You got the music down without a single grievance filed. The union elected you treasurer on the spot. You do not want to be treasurer.",
+        "text": "The music went off at one forty. Dutch went home. He will be out another six weeks.",
         "when": {
           "cuffed": false,
           "fled": false,
@@ -25,7 +25,7 @@
       {
         "id": "scab",
         "name": "Scab",
-        "text": "You arrested the union rep. You are now the subject of eleven grievances, one strike vote and a strongly worded cake.",
+        "text": "The union rep was arrested by a member. Nobody has spoken to the officer since.",
         "when": {
           "cuffed": true,
           "shotsMax": 0
@@ -34,7 +34,7 @@
       {
         "id": "walkout",
         "name": "Walkout",
-        "text": "The union rep walked out. So did the union. The department is now staffed by you and the dispatcher.",
+        "text": "He left out the back with the speaker. It could be heard for some time.",
         "when": {
           "fled": true
         }
@@ -42,7 +42,7 @@
       {
         "id": "contractDispute",
         "name": "Contract Dispute",
-        "text": "It ended badly, at a party for people on paid leave. Everyone involved is now on paid leave. Including you.",
+        "text": "It ended badly in three B. Everyone who was there is on paid leave. They were already.",
         "when": {}
       }
     ]
@@ -76,111 +76,88 @@
     "driver": {
       "label": "Union Rep",
       "temper": "hostile",
-      "escapeRadio": "Unit 12, copy, the union rep left out the back with the speaker. He says this is a walkout."
+      "escapeRadio": "Twelve, copy, Darnell went out the back. With a speaker?"
     }
   },
   "dispatch": [
     {
       "at": 1.4,
-      "text": "Unit 12, noise complaint at {address}, unit 3B. Caller says, quote, it's the police and they're loud. Every other unit is... at that address."
+      "text": "Unit twelve, noise complaint, {address}, three B. It's the neighbor again. You're the only one I've got."
     },
     {
       "at": 30,
-      "text": "Unit 12, dispatch is required to remind you that the union contract covers parties. Article nine."
+      "text": "Twelve, she called back. That's eleven."
     }
   ],
   "commandText": {
-    "explain": "Hey. It's Unit 12. The neighbor's called eleven times. Turn it down before somebody has to write a report about us.",
-    "backup": "Unit 12, requesting backup at Alder Court. ...Never mind. They're all here."
+    "explain": "Darnell, she's called eleven times. Turn it down and I never have to write this up."
   },
   "lines": {
     "agit": [
-      "This is a protected union event!",
-      "Article nine, brother! Article nine!",
-      "We're on leave! This is what leave looks like!",
-      "You're on the clock? On a Tuesday? Who raised you?",
-      "I'll grieve this. I'll grieve this so hard.",
-      "The contract says 'reasonable volume'. This is reasonable for a union.",
-      "Do you even pay dues?",
-      "We've been on leave since March. We have a lot to celebrate."
+      "It's Leave Appreciation Day!",
+      "We've got a right to assemble!",
+      "Nobody else is complaining!",
+      "Turn it up! He likes this one!"
     ],
-    "gunOut": [
-      "Whoa! That's a grievance! That's a big grievance!",
-      "Put that away, we're coworkers!",
-      "You're pointing that at a dues-paying member!"
-    ],
-    "reach": [
-      "Hold on, I've got the contract right here.",
-      "Let me get my union card.",
-      "Wait, I'm calling the rep. I'm the rep. Hold on."
-    ],
-    "recording": [
-      "Everybody's filming! For the grievance!",
-      "Get my good side. For the newsletter.",
-      "Bodycam? On a coworker? Bold."
-    ],
-    "stall": [
-      "Not till the cake's cut.",
-      "We vote on everything. We're voting on whether to open the door.",
-      "I need to consult the bylaws."
-    ],
+    "gunOut": ["Hey! Whoa! There's thirty cops in here!", "Put it away, brother!", "It's a party!"],
     "refuse": [
-      "You can't search me, it's in the contract.",
-      "Get a warrant. Signed by the union.",
-      "Nobody touches the cake."
+      "No, sir. Not without a rep. And I'm the rep.",
+      "You can't search us, you work with us.",
+      "I'm gonna say no, but in a nice way."
+    ],
+    "stall": ["Let me go talk to the guys.", "One more song!", "Hang on, they're cutting the cake."],
+    "recording": [
+      "Is that on? Tell me that's not on.",
+      "You're supposed to turn that off when it's us.",
+      "Don't get Dutch. Whatever you do, don't get Dutch."
     ],
     "yelled": [
-      "Don't you raise your voice at a brother officer!",
-      "Tone, officer. Tone. It's in the handbook.",
-      "Okay! Okay! No need to escalate. That's our job."
+      "I can't hear you!",
+      "That's a hostile tone! Everybody heard that tone!",
+      "You're louder than the speaker!"
     ],
     "calmOk": [
-      "Alright. Alright. We'll turn it down. Solidarity.",
-      "Fine. Volume three. As negotiated.",
-      "Okay. You're one of us. Kind of."
+      "Okay. Okay, brother. We'll bring it down.",
+      "Alright. You're right. She's gotta sleep.",
+      "Yeah. It got away from us."
     ],
     "calmMeh": [
-      "Fine. But I'm writing it up.",
-      "Whatever. Grievance noted.",
-      "Calm. Like a contract negotiation."
+      "I am calm! This is a calm party!",
+      "Have a drink, then we'll talk.",
+      "You're the only one who's not having fun."
     ],
     "explainOk": [
-      "Eleven times? ...Okay, that's a lot. Even for us.",
-      "Fine. We'll wrap it up. There's another party at four.",
-      "Alright. Don't put it in a report. Put it in a memo."
+      "Eleven? She called eleven times?",
+      "Okay. That's a lot. I'd be mad.",
+      "Alright. We'll wrap it up."
     ],
-    "explainNo": [
-      "The neighbor isn't in the union!",
-      "Noise complaints aren't in the contract!",
-      "We are the police. Who's going to come? You? You came. Ugh."
-    ]
+    "explainNo": ["She's not even in the union!", "It's in the contract!", "Who's gonna write us up? You?"]
   },
   "civilians": {
     "kara": {
       "sex": "f",
       "name": "Off-Duty Officer",
       "say": [
-        "I'm on leave. This is my leave.",
-        "Are you here officially? Ew.",
-        "I've been on paid leave so long I forgot where the station is.",
-        "Can you get me a plate? I'm on leave."
+        "I'm on leave. This is what I do now.",
+        "Do you guys still have that vending machine?",
+        "I forgot my locker number."
       ]
     },
     "neighbor": {
       "sex": "f",
       "say": [
-        "Eleven calls. Eleven. They sent you. You're the only one not here.",
-        "They're playing the same song. It's the union anthem. There's a union anthem.",
-        "I'd call the police but... you are the police."
+        "Eleven times!",
+        "I start work at six!",
+        "I know all the words now! I hate it, and I know all the words!"
       ]
     },
     "mom": {
       "sex": "m",
       "name": "Union President",
       "say": [
-        "Is this an official visit? Because that needs forty-eight hours' notice.",
-        "I'll be filing a grievance about your grievance.",
-        "Have some cake. Cake is mandatory. Article twelve."
+        "Did everybody get cake?",
+        "You can't be here on the clock.",
+        "I'm gonna need your badge number for the sign-in sheet."
       ],
       "gag": "The Union President arrives to read the officer the contract."
     }
@@ -197,32 +174,32 @@
     "vars": {
       "first": ["Darnell"],
       "last": ["Booker"],
-      "alias": ["Deputy Union Rep", "Brother Booker", "Article Nine"],
-      "guests": ["the whole department. Except you. And the dispatcher"],
-      "since": ["March. That's when the leave started"]
+      "alias": ["Brother Booker", "the rep. Just put the rep"],
+      "guests": ["everybody. It's everybody. It's just you and the lady on the radio that's not here"],
+      "since": ["yesterday. Lunch yesterday"]
     },
     "facts": [
       {
         "id": "since",
         "label": "Party started",
         "truth": "{since}",
-        "lie": ["just started"],
+        "lie": ["We just started"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.3,
           "flee": 0.7
         },
         "evidence": {
-          "witness": "the neighbor says it's been going since lunch on Thursday"
+          "witness": "the neighbor says it's been going since lunch yesterday"
         },
-        "callout": "The neighbor's called eleven times since Thursday.",
-        "confess": ["Since {truth}.", "{truth}. It's a long leave."]
+        "callout": "She says it's been going since lunch yesterday.",
+        "confess": ["Okay. {truth}.", "Alright, {truth}. It's a long lunch."]
       },
       {
         "id": "guests",
         "label": "Who's here",
         "truth": "{guests}",
-        "lie": ["just a few friends"],
+        "lie": ["Just a couple of friends"],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.3,
@@ -231,8 +208,8 @@
         "evidence": {
           "near": "Every patrol car in the precinct parked outside"
         },
-        "callout": "Every patrol car in the precinct is parked outside, Darnell.",
-        "confess": ["{truth}.", "Okay. {truth}. You weren't invited. Sorry."]
+        "callout": "Every patrol car we've got is parked outside.",
+        "confess": ["Okay. {truth}.", "It's {truth}."]
       },
       {
         "id": "name",
@@ -247,8 +224,8 @@
         "evidence": {
           "license": "{first} {last}"
         },
-        "callout": "I know who you are, Darnell. We work together.",
-        "confess": ["{truth}. Deputy union rep."]
+        "callout": "Darnell, I know who you are.",
+        "confess": ["Okay. {truth}.", "Yeah. {truth}. I had to try."]
       }
     ],
     "common": [],
@@ -259,7 +236,7 @@
         "text": "How long has this been going, Darnell?",
         "fact": "since",
         "truth": ["{claim}."],
-        "lie": ["{claim}."],
+        "lie": ["{claim}!"],
         "opens": ["guests"]
       },
       {
@@ -268,14 +245,17 @@
         "text": "Who's in there with you?",
         "fact": "guests",
         "truth": ["{claim}."],
-        "lie": ["{claim}.", "{claim}. Totally unrelated people."]
+        "lie": ["{claim}."]
       },
       {
         "id": "license",
         "label": "Badge?",
         "text": "Let me see your badge.",
-        "truth": ["Here. It's a little sticky. Cake."],
-        "lie": ["It's in my locker. Haven't been since March."],
+        "truth": [
+          "You know me! You know who I am!",
+          "It's in my other pants. My work pants. I haven't seen 'em in a while."
+        ],
+        "lie": ["I left it at the station. In, like, March."],
         "gives": "license"
       },
       {
@@ -283,16 +263,617 @@
         "label": "Name?",
         "text": "For the report. Name?",
         "fact": "name",
-        "truth": ["{claim}."],
+        "truth": ["{claim}.", "It's {claim}."],
         "lie": ["{claim}."]
       }
     ],
     "witnesses": {
-      "neighbor": [
-        "They've been going since Thursday. It's the entire police department. I called you eleven times. You're the only one who isn't here."
-      ],
+      "neighbor": ["It's been since lunch yesterday. I wrote it down, I wrote all of it down."],
       "kara": ["Everybody's here. The whole department. Except you."]
     }
   },
-  "intro": "Paid Leave Police Department. Critical incident briefing. On December 9th, at approximately 2:05 p.m., an officer responded to a noise complaint at the Alder Court apartments. The event in progress was organized by the Paid Leave PD Officers' Union. The following video was captured by the officer's body-worn camera and has been the subject of a grievance."
+  "intro": "Paid Leave Police Department. Critical incident briefing. On December 9th, at approximately 2:05 p.m., an officer responded to a noise complaint at the Alder Court apartments. The event in progress was organized by the Paid Leave PD Officers' Union. The following video was captured by the officer's body-worn camera and has been the subject of a grievance.",
+  "triggers": {
+    "arrive": {
+      "do": [
+        {
+          "say": {
+            "who": "officer",
+            "text": "Twelve, I'm at Alder Court. All our cars are here."
+          }
+        }
+      ]
+    }
+  },
+  "grading": {
+    "goodEndings": ["cuffed", "talked"]
+  },
+  "scenes": [
+    {
+      "id": "door",
+      "within": 4,
+      "start": "start",
+      "away": {
+        "dist": 9,
+        "lines": ["So we're good? He's leaving! We're good!", "Take a plate! At least take a plate!"]
+      },
+      "broken": {
+        "gun": [
+          "Whoa! There's cops in here! We're all cops!",
+          "Everybody put your cake down! Put the cake down!"
+        ],
+        "tased": ["AAAAGH! Brother! Brother!", "Okay! Okay! It's off! It's off!"],
+        "cuffed": ["You're gonna be real lonely at work, man.", "Kara! You're in charge! No, not Kara!"],
+        "order": [
+          "Is that a request, or is that an order? 'Cause there's a form.",
+          "Okay, okay. I'm putting the cups down."
+        ]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["there", "eleven", "about"]
+        },
+        {
+          "id": "there",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "There he is! There he is! Somebody get him a hat!"
+            },
+            {
+              "who": "officer",
+              "say": "Hey, Darnell."
+            },
+            {
+              "who": "driver",
+              "say": "You got here late, man! It's almost, what time is it? Kara, what time is it?"
+            },
+            {
+              "who": "kara",
+              "say": "I don't know. It's leave. There's no time."
+            },
+            {
+              "who": "neighbor",
+              "say": "It's one in the morning!"
+            }
+          ],
+          "next": "noise"
+        },
+        {
+          "id": "eleven",
+          "steps": [
+            {
+              "who": "neighbor",
+              "say": "Eleven times! I called eleven times, and it's you? One guy?"
+            },
+            {
+              "who": "driver",
+              "say": "Ma'am! Ma'am, we got your notes!"
+            },
+            {
+              "who": "neighbor",
+              "say": "They weren't notes! They were under your door because you wouldn't open it!"
+            }
+          ],
+          "next": "noise"
+        },
+        {
+          "id": "about",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Brother! Are you working? He's working! Who's got him working?"
+            },
+            {
+              "who": "officer",
+              "say": "Everybody else is here."
+            },
+            {
+              "who": "driver",
+              "say": "That's what I'm saying! Take the night off!"
+            }
+          ],
+          "next": "noise"
+        },
+        {
+          "id": "noise",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "We got a noise complaint."
+            },
+            {
+              "who": "driver",
+              "say": "From who?"
+            },
+            {
+              "who": "neighbor",
+              "say": "From me! I'm standing right here!"
+            },
+            {
+              "who": "driver",
+              "say": "Okay, but who else?"
+            },
+            {
+              "who": "mom",
+              "say": "Is he here officially? If it's official, we need forty-eight hours."
+            },
+            {
+              "who": "officer",
+              "say": "Can you just turn it down?"
+            },
+            {
+              "who": "driver",
+              "say": "What?"
+            },
+            {
+              "who": "officer",
+              "say": "Turn it down!"
+            },
+            {
+              "who": "driver",
+              "say": "I can't hear you, man, it's really loud in here!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Turn it off, Darnell",
+                "say": "Turn the music off! Right now!",
+                "next": "off"
+              },
+              {
+                "label": "How long has this been going?",
+                "say": "How long has this been going on?",
+                "next": "long"
+              },
+              {
+                "label": "What's she been hearing?",
+                "say": "Ma'am, what's been going on over there?",
+                "next": "neighbor"
+              }
+            ]
+          }
+        },
+        {
+          "id": "off",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Off? Or down? 'Cause down, we can talk about."
+            },
+            {
+              "who": "mom",
+              "say": "Nobody touch the volume! We voted on the volume!"
+            }
+          ],
+          "next": "cake"
+        },
+        {
+          "id": "long",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "We just started."
+            },
+            {
+              "who": "kara",
+              "say": "We started at lunch."
+            },
+            {
+              "who": "driver",
+              "say": "Kara."
+            },
+            {
+              "who": "kara",
+              "say": "Yesterday."
+            }
+          ],
+          "next": "cake"
+        },
+        {
+          "id": "neighbor",
+          "steps": [
+            {
+              "who": "neighbor",
+              "say": "I'll tell you what's been going on! They've got one song! It's one song, and they all yell at the end of it, and then there's somebody jumping! Somebody's been jumping up and down since nine o'clock!"
+            },
+            {
+              "who": "driver",
+              "say": "Nobody's jumping."
+            }
+          ],
+          "next": "cake"
+        },
+        {
+          "id": "cake",
+          "steps": [
+            {
+              "who": "mom",
+              "say": "Did he get cake?"
+            },
+            {
+              "who": "officer",
+              "say": "I don't want cake."
+            },
+            {
+              "who": "mom",
+              "say": "He's gotta have cake. It's in the budget."
+            },
+            {
+              "who": "driver",
+              "say": "Take the cake, man. Take the cake, tell her you yelled at us, everybody's happy."
+            },
+            {
+              "who": "neighbor",
+              "say": "I can hear you! I'm right here!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Who's jumping?",
+                "say": "Who's been jumping?",
+                "next": "jump"
+              },
+              {
+                "label": "Is that Dutch?",
+                "say": "Is that Dutch up there?",
+                "next": "dutch"
+              },
+              {
+                "label": "Let me see inside",
+                "say": "Step back. Let me take a look inside.",
+                "next": "inside"
+              }
+            ],
+            "silence": {
+              "after": 8,
+              "next": "jump"
+            }
+          }
+        },
+        {
+          "id": "jump",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Nobody."
+            },
+            {
+              "who": "neighbor",
+              "say": "The one with the neck!"
+            },
+            {
+              "who": "officer",
+              "say": "The neck?"
+            },
+            {
+              "who": "neighbor",
+              "say": "He's got the thing on his neck! He's on the table! I can see him from my kitchen!"
+            }
+          ],
+          "next": "dutch"
+        },
+        {
+          "id": "inside",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's just people! It's just the guys! You know everybody!"
+            },
+            {
+              "who": "kara",
+              "say": "Is he recording?"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Is that on?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. It's on."
+            },
+            {
+              "who": "driver",
+              "say": "Kill the music! Kill it! Everybody up! Everybody come say hi!"
+            }
+          ],
+          "next": "dutch"
+        },
+        {
+          "id": "dutch",
+          "steps": [
+            {
+              "wait": 3
+            },
+            {
+              "who": "officer",
+              "say": "Is that Dutch?"
+            },
+            {
+              "who": "driver",
+              "say": "Who?"
+            },
+            {
+              "who": "officer",
+              "say": "On the table. Dutch is out on a broken back."
+            },
+            {
+              "who": "driver",
+              "say": "He's stretching."
+            },
+            {
+              "who": "kara",
+              "say": "He was doing the worm."
+            },
+            {
+              "who": "driver",
+              "say": "Kara! Oh my God!"
+            },
+            {
+              "who": "mom",
+              "say": "The doctor told him to move around! It's in his plan!"
+            },
+            {
+              "who": "neighbor",
+              "say": "He's been moving around since nine o'clock!"
+            },
+            {
+              "who": "officer",
+              "say": "Dutch! Get down off the table!"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Help him down! Somebody hold his back! No, the other side, it's the lower one!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "I didn't see it. Turn it down",
+                "say": "Turn it down, and Dutch goes home. Now.",
+                "next": "deal"
+              },
+              {
+                "label": "This is on camera, Darnell",
+                "say": "You know this is all on camera, right?",
+                "next": "camera"
+              },
+              {
+                "label": "Party's over. Everybody out",
+                "say": "That's it. Everybody out.",
+                "next": "over"
+              },
+              {
+                "label": "Arrest him",
+                "say": "Turn around, Darnell. I've had it.",
+                "cmd": "behind",
+                "next": "arrest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "deal",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Done! That's a deal! Dutch, get your coat!"
+            },
+            {
+              "who": "mom",
+              "say": "We've gotta vote on it."
+            },
+            {
+              "who": "driver",
+              "say": "We're not voting on it!"
+            },
+            {
+              "who": "neighbor",
+              "say": "So it's gonna be quiet?"
+            },
+            {
+              "who": "officer",
+              "say": "Yeah. It's gonna be quiet."
+            },
+            {
+              "who": "neighbor",
+              "say": "You said that on Thursday."
+            },
+            {
+              "who": "officer",
+              "say": "I wasn't here Thursday."
+            },
+            {
+              "who": "neighbor",
+              "say": "Well, somebody said it."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "You sure you don't want cake?"
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "camera",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Turn it off."
+            },
+            {
+              "who": "officer",
+              "say": "I can't turn it off."
+            },
+            {
+              "who": "driver",
+              "say": "Everybody turns it off! Kara turns hers off to eat!"
+            },
+            {
+              "who": "kara",
+              "say": "I lost mine."
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Okay, so what do you want? You want days? I can get you days."
+            },
+            {
+              "who": "officer",
+              "say": "I want it quiet."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "driver",
+              "say": "That's it? That's all you want?"
+            },
+            {
+              "who": "neighbor",
+              "say": "That's all I want! That's all I've wanted since yesterday!"
+            },
+            {
+              "who": "driver",
+              "say": "Okay! Everybody out! Shoes in your hands! Go down quiet!"
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "over",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Where are they gonna go? They all live with somebody!"
+            },
+            {
+              "who": "mom",
+              "say": "I'm filing a grievance."
+            },
+            {
+              "who": "officer",
+              "say": "Okay."
+            },
+            {
+              "who": "mom",
+              "say": "I'm filing it right now. Who's got a pen?"
+            },
+            {
+              "who": "kara",
+              "say": "He had us come here so nobody would see."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "neighbor",
+              "say": "I see everything! I live here!"
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Fine. Everybody get your stuff. Dutch, act hurt."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "arrest",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "You can't arrest me! I'm your rep!"
+            },
+            {
+              "who": "officer",
+              "say": "Turn around."
+            },
+            {
+              "who": "driver",
+              "say": "Who are you gonna call for this? Who are you gonna call, you've gotta call me!"
+            },
+            {
+              "who": "mom",
+              "say": "He's right. He'd have to call him."
+            },
+            {
+              "do": "handsUp",
+              "if": ["!fight", "!flee"]
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "cuffed",
+      "within": 8,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "kara",
+              "say": "So who's working tomorrow?"
+            },
+            {
+              "who": "officer",
+              "say": "Me."
+            },
+            {
+              "who": "kara",
+              "say": "Just you?"
+            },
+            {
+              "who": "mom",
+              "say": "He's still gotta have cake."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "with": "mom",
+      "within": 16,
+      "when": {
+        "event": "shot"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "mom",
+              "say": "Nobody touch anything! Nobody say anything! Nobody was here!"
+            },
+            {
+              "who": "neighbor",
+              "say": "I was here! I saw all of it!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ]
 }
