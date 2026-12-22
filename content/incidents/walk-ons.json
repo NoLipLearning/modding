@@ -742,7 +742,7 @@
       },
       "asHappened": "calm",
       "chance": 0.05,
-      "gag": "A man sets down a lawn chair and waits to talk to an officer.",
+      "gag": "An uncle sets down a folding chair and waits to talk to an officer.",
       "say": ["You can finish that first. I don't mind.", "I'm just waiting on you."],
       "scenes": [
         {

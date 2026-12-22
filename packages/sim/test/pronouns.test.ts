@@ -27,7 +27,10 @@ describe('nobody is called the wrong he or she', () => {
     const women = ALL_INCIDENTS.filter((i) => i.roles.driver.look?.sex === 'f');
     expect(women.map((i) => i.id)).toContain('case-bake-sale-cartel');
     for (const inc of women) {
-      const { civilians: _c, ...own } = inc as Incident & Record<string, unknown>;
+      const { civilians, scenes, ...rest } = inc as Incident & Record<string, unknown>;
+      // A passer-by's own conversation is about her husband or his sister, not the suspect.
+      const passing = new Set(civilians?.filter((c) => c.chance !== undefined).map((c) => c.id));
+      const own = { ...rest, scenes: scenes?.filter((s) => !passing.has(s.with ?? 'driver')) };
       // Her own lines may say "young man" to the officer.
       const wrong = strings(own).filter(([, t]) => t.includes(' ') && MALE.test(t.replace('young man', '')));
       expect(wrong, inc.id).toEqual([]);
