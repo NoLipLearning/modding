@@ -3,6 +3,7 @@
   "longGun": "unwarranted",
   "base": "person-in-crisis",
   "mission": 25,
+  "walkOns": true,
   "title": "End of the pier, the harbor",
   "when": ["dusk", "day"],
   "clock": "17:50:00",

@@ -171,6 +171,8 @@ export type WorldOpts = {
   bigJump?: boolean;
   /** A call on a Patrol Shift: it keeps the shift's sky instead of the incident's own `env`. */
   inShift?: boolean;
+  /** Once-a-shift scenes an earlier call on this shift already played (see `scene.ts`). */
+  scenesPlayed?: readonly string[];
   /** Dispatch gave the call's details on the drive over: the scene does not start with them again. */
   briefed?: boolean;
   /** Shift modifiers in force (see `modifiers.ts`); a call inside a shift carries the shift's. */

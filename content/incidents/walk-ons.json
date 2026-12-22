@@ -30,12 +30,237 @@
       "asHappened": "film",
       "chance": 0.06,
       "gag": "A true crime podcaster starts narrating the call into a microphone.",
-      "say": [
-        "Episode forty-one. The officer approaches. The tension is... palpable.",
-        "Sponsored by a mattress. The officer is not sponsored. Yet.",
-        "Could you repeat that, but slower, and with more mystery?",
-        "This is going to be a six-part series. You're in part four.",
-        "I'm not a reporter. I'm a storyteller. With ads."
+      "say": ["I'll stand over here. Is over here okay?", "I can wait till you're done."],
+      "scenes": [
+        {
+          "id": "podcaster",
+          "with": "podcaster",
+          "within": 4,
+          "if": "!armed",
+          "start": "hello",
+          "nodes": [
+            {
+              "id": "hello",
+              "steps": [],
+              "random": ["openA", "openB"]
+            },
+            {
+              "id": "openA",
+              "steps": [
+                {
+                  "who": "podcaster",
+                  "say": "Hi, can I get you for two minutes? It's about custody."
+                },
+                {
+                  "who": "officer",
+                  "say": "Whose custody?"
+                },
+                {
+                  "who": "podcaster",
+                  "say": "Sorry, no. Like jail."
+                }
+              ],
+              "next": "main"
+            },
+            {
+              "id": "openB",
+              "steps": [
+                {
+                  "who": "podcaster",
+                  "say": "Is it okay if I record this?"
+                },
+                {
+                  "who": "officer",
+                  "say": "Record what?"
+                },
+                {
+                  "who": "podcaster",
+                  "say": "Just us. Just this, what we're doing."
+                }
+              ],
+              "next": "main"
+            },
+            {
+              "id": "main",
+              "steps": [
+                {
+                  "who": "podcaster",
+                  "say": "So if someone's in a cell, and he's supposed to be checked every half hour, and he isn't checked. Who gets in trouble?"
+                },
+                {
+                  "who": "officer",
+                  "say": "Is this about somebody here?"
+                },
+                {
+                  "who": "podcaster",
+                  "say": "It's about Epstein."
+                },
+                {
+                  "who": "officer",
+                  "say": "I'm in the middle of a call."
+                },
+                {
+                  "who": "podcaster",
+                  "say": "I know, that's kind of why I came over. I can never get anybody on the phone."
+                }
+              ],
+              "fork": {
+                "choices": [
+                  {
+                    "label": "No comment",
+                    "say": "No comment.",
+                    "next": "a"
+                  },
+                  {
+                    "label": "The desk, I guess",
+                    "say": "The desk, I guess.",
+                    "next": "b"
+                  },
+                  {
+                    "label": "How many people listen to this?",
+                    "say": "How many people listen to this?",
+                    "next": "c"
+                  }
+                ],
+                "silence": {
+                  "after": 9,
+                  "next": "quiet"
+                }
+              }
+            },
+            {
+              "id": "a",
+              "steps": [
+                {
+                  "who": "podcaster",
+                  "say": "Can you say it into the mic?"
+                },
+                {
+                  "who": "officer",
+                  "say": "No."
+                },
+                {
+                  "who": "podcaster",
+                  "say": "Okay. That's fine. A lot of people don't want to."
+                },
+                {
+                  "who": "officer",
+                  "say": "I'm working here."
+                },
+                {
+                  "who": "podcaster",
+                  "say": "No, I know. I'll wait till you're done."
+                }
+              ],
+              "next": "join"
+            },
+            {
+              "id": "b",
+              "steps": [
+                {
+                  "who": "podcaster",
+                  "say": "The desk who? Like a person?"
+                },
+                {
+                  "who": "officer",
+                  "say": "Whoever's on the desk."
+                },
+                {
+                  "who": "podcaster",
+                  "say": "And do they get fired?"
+                },
+                {
+                  "who": "officer",
+                  "say": "They get leave.",
+                  "gap": 2
+                },
+                {
+                  "who": "podcaster",
+                  "say": "Oh. Okay. Is that, do I put that down as a yes?"
+                },
+                {
+                  "who": "officer",
+                  "say": "I gotta get back to this."
+                }
+              ],
+              "next": "join"
+            },
+            {
+              "id": "c",
+              "steps": [
+                {
+                  "who": "podcaster",
+                  "say": "It depends on the week."
+                },
+                {
+                  "who": "officer",
+                  "say": "Like what, thousands?"
+                },
+                {
+                  "who": "podcaster",
+                  "say": "It's mostly my sister, and there's a man in Tampa who writes me really long emails. He used to be a guard."
+                },
+                {
+                  "who": "officer",
+                  "say": "At that jail?"
+                },
+                {
+                  "who": "podcaster",
+                  "say": "He won't say."
+                }
+              ],
+              "next": "join"
+            },
+            {
+              "id": "quiet",
+              "steps": [
+                {
+                  "who": "podcaster",
+                  "say": "Take your time. I can cut the quiet parts."
+                }
+              ],
+              "next": "join"
+            },
+            {
+              "id": "join",
+              "steps": [
+                {
+                  "who": "officer",
+                  "say": "I need you back on the sidewalk."
+                },
+                {
+                  "who": "podcaster",
+                  "say": "Can I just get your name? For the credits?"
+                },
+                {
+                  "who": "officer",
+                  "say": "It's on the report."
+                },
+                {
+                  "who": "podcaster",
+                  "say": "Okay. Thank you. Is it alright if I stand here?"
+                },
+                {
+                  "who": "officer",
+                  "say": "The sidewalk."
+                },
+                {
+                  "who": "podcaster",
+                  "say": "Sidewalk. Sorry."
+                }
+              ],
+              "done": true
+            }
+          ],
+          "broken": {
+            "gun": ["Okay. Okay, I'm not recording. I am, I'm turning it off."],
+            "tased": ["Oh God. Oh God, I got that. I don't want that."]
+          },
+          "away": {
+            "dist": 9,
+            "lines": ["That's fine. I can work with that."]
+          }
+        }
       ]
     },
     {
@@ -87,12 +312,183 @@
       "asHappened": "calm",
       "chance": 0.05,
       "gag": "A man with a metal detector sweeps right through the scene.",
-      "say": [
-        "Don't mind me. It's beeping near you. Probably your badge.",
-        "Found a quarter. Carry on.",
-        "This is the best spot in town. Lot of dropped keys around police.",
-        "I'm looking for my wedding ring. Different marriage.",
-        "Beep. Beep. Okay, that was me. Sorry."
+      "say": ["Don't mind me, I'm just going around you.", "Hang on, I got these on. What?"],
+      "scenes": [
+        {
+          "id": "detector",
+          "with": "detector",
+          "within": 4,
+          "if": "!armed",
+          "start": "main",
+          "nodes": [
+            {
+              "id": "main",
+              "steps": [
+                {
+                  "who": "detector",
+                  "say": "Can you lift your foot up for me?"
+                },
+                {
+                  "who": "officer",
+                  "say": "What?"
+                },
+                {
+                  "who": "detector",
+                  "say": "Your foot. You're standing on it."
+                },
+                {
+                  "who": "officer",
+                  "say": "On what?"
+                },
+                {
+                  "who": "detector",
+                  "say": "I don't know yet. It goes from behind the police station all the way out to about, well, you. It doesn't stop."
+                }
+              ],
+              "fork": {
+                "choices": [
+                  {
+                    "label": "It's probably a pipe",
+                    "say": "It's probably a pipe.",
+                    "next": "a"
+                  },
+                  {
+                    "label": "Have you been digging?",
+                    "say": "Have you been digging?",
+                    "next": "b"
+                  },
+                  {
+                    "label": "You need to back up",
+                    "say": "You need to back up.",
+                    "next": "c"
+                  }
+                ],
+                "silence": {
+                  "after": 9,
+                  "next": "quiet"
+                }
+              }
+            },
+            {
+              "id": "a",
+              "steps": [
+                {
+                  "who": "detector",
+                  "say": "That's what the city said."
+                },
+                {
+                  "who": "officer",
+                  "say": "So it's a pipe."
+                },
+                {
+                  "who": "detector",
+                  "say": "I asked them what's in it, and she put me on hold, and then it was a different lady."
+                },
+                {
+                  "who": "officer",
+                  "say": "Sir, it's a water pipe."
+                },
+                {
+                  "who": "detector",
+                  "say": "Yeah. Could be. It's just it doesn't stop."
+                }
+              ],
+              "next": "join"
+            },
+            {
+              "id": "b",
+              "steps": [
+                {
+                  "who": "detector",
+                  "say": "Today?"
+                },
+                {
+                  "who": "officer",
+                  "say": "At all."
+                },
+                {
+                  "who": "detector",
+                  "say": "Little ones. I fill 'em in. I filled most of 'em in."
+                },
+                {
+                  "who": "officer",
+                  "say": "You can't dig back there."
+                },
+                {
+                  "who": "detector",
+                  "say": "Okay."
+                },
+                {
+                  "who": "officer",
+                  "say": "I mean it. You can't dig back there."
+                },
+                {
+                  "who": "detector",
+                  "say": "No, I heard you. Is that your foot again?"
+                }
+              ],
+              "next": "join"
+            },
+            {
+              "id": "c",
+              "steps": [
+                {
+                  "who": "detector",
+                  "say": "Which way?"
+                },
+                {
+                  "who": "officer",
+                  "say": "Away from me."
+                },
+                {
+                  "who": "detector",
+                  "say": "Okay. Okay, I'm going around you."
+                }
+              ],
+              "next": "join"
+            },
+            {
+              "id": "quiet",
+              "steps": [
+                {
+                  "who": "detector",
+                  "say": "You hear that? Hang on, I'll take one side off so you can hear it."
+                }
+              ],
+              "next": "join"
+            },
+            {
+              "id": "join",
+              "steps": [
+                {
+                  "who": "officer",
+                  "say": "Just do it somewhere else tonight, okay?"
+                },
+                {
+                  "who": "detector",
+                  "say": "How late are you gonna be here?"
+                },
+                {
+                  "who": "officer",
+                  "say": "Why?"
+                },
+                {
+                  "who": "detector",
+                  "say": "No reason. I got a thermos in the truck, I might just sit a while."
+                }
+              ],
+              "done": true
+            }
+          ],
+          "broken": {
+            "gun": ["It's a metal detector! It's just a metal detector!"],
+            "tased": ["Oh, that's loud in the headphones. Is he okay?"]
+          },
+          "away": {
+            "dist": 9,
+            "lines": ["So I can go ahead, or? Officer?"]
+          }
+        }
       ]
     },
     {
@@ -124,13 +520,178 @@
       },
       "asHappened": "film",
       "chance": 0.05,
-      "gag": "A lost tourist asks for directions in the middle of the call.",
-      "say": [
-        "Excuse me, is this the famous street? From the show?",
-        "Can I get a photo with you? Arrest pose? No?",
-        "Which way to the waterfront? There is a waterfront? No?",
-        "In my country, the police also do this. Similar, but with hats.",
-        "Is this a tour? Do I pay at the end?"
+      "gag": "A tourist asks an officer about the moon.",
+      "say": ["Sorry. I can wait.", "Is this a bad time?"],
+      "scenes": [
+        {
+          "id": "tourist",
+          "with": "tourist",
+          "within": 4,
+          "if": ["night", "!armed"],
+          "start": "main",
+          "nodes": [
+            {
+              "id": "main",
+              "steps": [
+                {
+                  "who": "tourist",
+                  "say": "Sorry. Sorry, can I ask you something? It's very quick."
+                },
+                {
+                  "who": "officer",
+                  "say": "Go ahead."
+                },
+                {
+                  "who": "tourist",
+                  "say": "This is the normal moon?"
+                },
+                {
+                  "who": "officer",
+                  "say": "What do you mean?"
+                },
+                {
+                  "who": "tourist",
+                  "say": "My husband, he's in the car, he says at home it's the other way up. And he won't drive."
+                }
+              ],
+              "fork": {
+                "choices": [
+                  {
+                    "label": "Yeah, that's the moon",
+                    "say": "Yeah, that's the moon.",
+                    "next": "a"
+                  },
+                  {
+                    "label": "How long has he been in the car?",
+                    "say": "How long has he been in the car?",
+                    "next": "b"
+                  },
+                  {
+                    "label": "Which way up is it at home?",
+                    "say": "Which way up is it at home?",
+                    "next": "c"
+                  }
+                ],
+                "silence": {
+                  "after": 9,
+                  "next": "quiet"
+                }
+              }
+            },
+            {
+              "id": "a",
+              "steps": [
+                {
+                  "who": "tourist",
+                  "say": "Okay. Thank you. And it's always like this?"
+                },
+                {
+                  "who": "officer",
+                  "say": "As far as I know."
+                },
+                {
+                  "who": "tourist",
+                  "say": "Can you come and say it to him? He won't take it from me."
+                },
+                {
+                  "who": "officer",
+                  "say": "I can't leave here, ma'am."
+                },
+                {
+                  "who": "tourist",
+                  "say": "No. No, of course."
+                }
+              ],
+              "next": "join"
+            },
+            {
+              "id": "b",
+              "steps": [
+                {
+                  "who": "tourist",
+                  "say": "Since it came up."
+                },
+                {
+                  "who": "officer",
+                  "say": "Has he had anything to drink?"
+                },
+                {
+                  "who": "tourist",
+                  "say": "No. He had a, no, he had water."
+                },
+                {
+                  "who": "officer",
+                  "say": "Is he feeling okay?"
+                },
+                {
+                  "who": "tourist",
+                  "say": "He's an engineer. He doesn't usually do this."
+                }
+              ],
+              "next": "join"
+            },
+            {
+              "id": "c",
+              "steps": [
+                {
+                  "who": "tourist",
+                  "say": "I never looked. Do you look?"
+                },
+                {
+                  "who": "officer",
+                  "say": "Not really.",
+                  "gap": 2
+                },
+                {
+                  "who": "tourist",
+                  "say": "He made me a drawing. I left it on the seat, I can get it."
+                }
+              ],
+              "next": "join"
+            },
+            {
+              "id": "quiet",
+              "steps": [
+                {
+                  "who": "tourist",
+                  "say": "It's okay if you don't know."
+                }
+              ],
+              "next": "join"
+            },
+            {
+              "id": "join",
+              "steps": [
+                {
+                  "who": "officer",
+                  "say": "Where are you staying?"
+                },
+                {
+                  "who": "tourist",
+                  "say": "The Alibi Inn. Is that good?"
+                },
+                {
+                  "who": "officer",
+                  "say": "It's close.",
+                  "gap": 2
+                },
+                {
+                  "who": "tourist",
+                  "say": "Okay. I'll tell him it's close."
+                }
+              ],
+              "done": true
+            }
+          ],
+          "broken": {
+            "gun": ["No, no, please. I'm sorry. We're only visiting."],
+            "tased": ["Is he dead? Why did you do that?"]
+          },
+          "away": {
+            "dist": 9,
+            "lines": ["Okay. Thank you. Thank you, sorry."]
+          }
+        }
       ]
     },
     {
@@ -181,13 +742,243 @@
       },
       "asHappened": "calm",
       "chance": 0.05,
-      "gag": "An uncle in a lawn chair explains what is really going on.",
-      "say": [
-        "You know who else had a bodycam? Birds. Think about it.",
-        "The donut shop and the police station share a parking lot. Coincidence?",
-        "I'm not saying it's aliens. I'm saying Paid Leave PD has a lot of paid leave.",
-        "Do your own research. I did. It took nine minutes.",
-        "That's not a fire hydrant. That's a listening device for dogs."
+      "gag": "A man sets down a lawn chair and waits to talk to an officer.",
+      "say": ["You can finish that first. I don't mind.", "I'm just waiting on you."],
+      "scenes": [
+        {
+          "id": "conspiracyUncle",
+          "with": "conspiracyUncle",
+          "within": 4,
+          "if": "!armed",
+          "start": "hello",
+          "nodes": [
+            {
+              "id": "hello",
+              "steps": [],
+              "random": ["openA", "openB"]
+            },
+            {
+              "id": "openA",
+              "steps": [
+                {
+                  "who": "conspiracyUncle",
+                  "say": "Hey. Hey, are you gonna be long?"
+                },
+                {
+                  "who": "officer",
+                  "say": "Do you live here, sir?"
+                },
+                {
+                  "who": "conspiracyUncle",
+                  "say": "No, I'm waiting on you."
+                }
+              ],
+              "next": "main"
+            },
+            {
+              "id": "openB",
+              "steps": [
+                {
+                  "who": "conspiracyUncle",
+                  "say": "You guys all finished?"
+                },
+                {
+                  "who": "officer",
+                  "say": "Does it look like we're finished?"
+                },
+                {
+                  "who": "conspiracyUncle",
+                  "say": "I don't know. I don't know what it's supposed to look like."
+                }
+              ],
+              "next": "main"
+            },
+            {
+              "id": "main",
+              "steps": [
+                {
+                  "who": "officer",
+                  "say": "What do you need?"
+                },
+                {
+                  "who": "conspiracyUncle",
+                  "say": "You go past Birch at all? My sister's on Birch."
+                },
+                {
+                  "who": "officer",
+                  "say": "I can't give you a ride right now."
+                },
+                {
+                  "who": "conspiracyUncle",
+                  "say": "No, I know. I'll wait. I got my chair."
+                }
+              ],
+              "fork": {
+                "choices": [
+                  {
+                    "label": "Can you call her?",
+                    "say": "Can you call her?",
+                    "next": "a"
+                  },
+                  {
+                    "label": "What's in the dish?",
+                    "say": "What's in the dish?",
+                    "next": "b"
+                  },
+                  {
+                    "label": "You can't sit there",
+                    "say": "You can't sit there.",
+                    "next": "c"
+                  }
+                ],
+                "silence": {
+                  "after": 9,
+                  "next": "quiet"
+                }
+              }
+            },
+            {
+              "id": "a",
+              "steps": [
+                {
+                  "who": "conspiracyUncle",
+                  "say": "She's not picking up. She gets like that, she did it at Easter and then it was all fine again by, I don't know. June."
+                },
+                {
+                  "who": "officer",
+                  "say": "Did something happen?"
+                },
+                {
+                  "who": "conspiracyUncle",
+                  "say": "We had a talk about Epstein."
+                },
+                {
+                  "who": "officer",
+                  "say": "Okay."
+                },
+                {
+                  "who": "conspiracyUncle",
+                  "say": "It wasn't a fight. I just asked her how does a guy do that with two guards sitting there. And she says not at the table."
+                },
+                {
+                  "who": "officer",
+                  "say": "So she asked you to stop."
+                },
+                {
+                  "who": "conspiracyUncle",
+                  "say": "She's on Birch, it's not far. It's the one with the blue door."
+                }
+              ],
+              "next": "join"
+            },
+            {
+              "id": "b",
+              "steps": [
+                {
+                  "who": "conspiracyUncle",
+                  "say": "That's hers. I'm just bringing the dish back."
+                },
+                {
+                  "who": "officer",
+                  "say": "That's nice of you."
+                },
+                {
+                  "who": "officer",
+                  "say": "Is she expecting you?"
+                },
+                {
+                  "who": "conspiracyUncle",
+                  "say": "It's the blue door. You'd see it from the road."
+                }
+              ],
+              "next": "join"
+            },
+            {
+              "id": "c",
+              "steps": [
+                {
+                  "who": "conspiracyUncle",
+                  "say": "Where can I sit?"
+                },
+                {
+                  "who": "officer",
+                  "say": "Further back. By the cars."
+                },
+                {
+                  "who": "conspiracyUncle",
+                  "say": "Is that camera going? Is it on right now?"
+                },
+                {
+                  "who": "officer",
+                  "say": "Yeah, it's on."
+                },
+                {
+                  "who": "conspiracyUncle",
+                  "say": "Okay. They said that about his, is all I'm saying."
+                },
+                {
+                  "who": "officer",
+                  "say": "Back by the cars, sir."
+                },
+                {
+                  "who": "conspiracyUncle",
+                  "say": "Yeah, I'm moving. I'm folding it up."
+                }
+              ],
+              "next": "join"
+            },
+            {
+              "id": "quiet",
+              "steps": [
+                {
+                  "who": "conspiracyUncle",
+                  "say": "You can finish that first. I don't mind."
+                }
+              ],
+              "next": "join"
+            },
+            {
+              "id": "join",
+              "steps": [
+                {
+                  "who": "officer",
+                  "say": "Just stay back there for me, okay?"
+                },
+                {
+                  "who": "conspiracyUncle",
+                  "say": "You don't think it's strange, though? Both of 'em asleep?"
+                },
+                {
+                  "who": "officer",
+                  "say": "Sir, I'm working.",
+                  "gap": 2
+                },
+                {
+                  "who": "conspiracyUncle",
+                  "say": "Two of 'em! Two of 'em, asleep! And the camera's broke, and everybody goes, oh well, oh well, and I'm the one who can't come to dinner!"
+                },
+                {
+                  "who": "officer",
+                  "say": "Hey. Lower your voice."
+                },
+                {
+                  "who": "conspiracyUncle",
+                  "say": "Yeah. Okay. I'm sorry. I'm just waiting on you.",
+                  "gap": 2
+                }
+              ],
+              "done": true
+            }
+          ],
+          "broken": {
+            "gun": ["Whoa, I'm going. I'm going, I'm leaving the chair."],
+            "tased": ["Jesus. Is he breathing? Somebody look and see if he's breathing."]
+          },
+          "away": {
+            "dist": 9,
+            "lines": ["Okay. I'll be right here, then."]
+          }
+        }
       ]
     },
     {
@@ -276,13 +1067,258 @@
       },
       "asHappened": "calm",
       "chance": 0.06,
-      "gag": "A neighbor in curlers leans in to collect gossip.",
-      "say": [
-        "So what happened? You can tell me. I'm basically a detective.",
-        "I knew it. I knew it the day they bought that boat.",
-        "I've been watching this house through a gap in my blinds since 2019.",
-        "Write down that I'm not surprised. Underline it.",
-        "Is it drugs? Please say it's drugs. I've told everyone it's drugs."
+      "gag": "A neighbor in curlers comes out to ask about a rug.",
+      "say": ["I live right there. I can stand here.", "Is somebody going to talk to me?"],
+      "scenes": [
+        {
+          "id": "nosyNeighbor",
+          "with": "nosyNeighbor",
+          "within": 4,
+          "if": "!armed",
+          "start": "hello",
+          "nodes": [
+            {
+              "id": "hello",
+              "steps": [],
+              "random": ["openA", "openB"]
+            },
+            {
+              "id": "openA",
+              "steps": [
+                {
+                  "who": "nosyNeighbor",
+                  "say": "Are you here about the rug?"
+                },
+                {
+                  "who": "officer",
+                  "say": "What rug?"
+                },
+                {
+                  "who": "nosyNeighbor",
+                  "say": "So nobody told you about the rug."
+                }
+              ],
+              "next": "main"
+            },
+            {
+              "id": "openB",
+              "steps": [
+                {
+                  "who": "nosyNeighbor",
+                  "say": "I've called about this twice. I called Tuesday, and I called again yesterday."
+                },
+                {
+                  "who": "officer",
+                  "say": "Called about what, ma'am?"
+                },
+                {
+                  "who": "nosyNeighbor",
+                  "say": "The rug."
+                }
+              ],
+              "next": "main"
+            },
+            {
+              "id": "main",
+              "steps": [
+                {
+                  "who": "officer",
+                  "say": "We're here about something else."
+                },
+                {
+                  "who": "nosyNeighbor",
+                  "say": "Well, you're here now. They carried it out at four in the morning, the two of them, and they had to put it down and rest."
+                },
+                {
+                  "who": "officer",
+                  "say": "People move at night sometimes."
+                },
+                {
+                  "who": "nosyNeighbor",
+                  "say": "Don't tell me what people do! I have lived on this street thirty-one years, and I know what a rug looks like!"
+                },
+                {
+                  "who": "officer",
+                  "say": "Okay."
+                },
+                {
+                  "who": "nosyNeighbor",
+                  "say": "And they didn't move. They're still there. They had people over Sunday."
+                }
+              ],
+              "fork": {
+                "choices": [
+                  {
+                    "label": "Did you see what was in it?",
+                    "say": "Did you see what was in it?",
+                    "next": "a"
+                  },
+                  {
+                    "label": "How long were you watching?",
+                    "say": "How long were you watching?",
+                    "next": "b"
+                  },
+                  {
+                    "label": "Which house?",
+                    "say": "Which house?",
+                    "next": "c"
+                  }
+                ],
+                "silence": {
+                  "after": 9,
+                  "next": "quiet"
+                }
+              }
+            },
+            {
+              "id": "a",
+              "steps": [
+                {
+                  "who": "nosyNeighbor",
+                  "say": "It was rolled up."
+                },
+                {
+                  "who": "officer",
+                  "say": "So you didn't see anything."
+                },
+                {
+                  "who": "nosyNeighbor",
+                  "say": "I saw a shoe."
+                },
+                {
+                  "who": "officer",
+                  "say": "A shoe in the rug, or next to it?"
+                },
+                {
+                  "who": "nosyNeighbor",
+                  "say": "It was dark. It was a brown rug.",
+                  "gap": 2
+                },
+                {
+                  "who": "officer",
+                  "say": "And the shoe?"
+                },
+                {
+                  "who": "nosyNeighbor",
+                  "say": "I didn't have my glasses on."
+                }
+              ],
+              "next": "join"
+            },
+            {
+              "id": "b",
+              "steps": [
+                {
+                  "who": "nosyNeighbor",
+                  "say": "I wasn't watching. I was getting some water."
+                },
+                {
+                  "who": "officer",
+                  "say": "At four."
+                },
+                {
+                  "who": "nosyNeighbor",
+                  "say": "I have a condition. I'm up every hour, you can ask my doctor."
+                },
+                {
+                  "who": "officer",
+                  "say": "Okay. How long did it take them?"
+                },
+                {
+                  "who": "nosyNeighbor",
+                  "say": "I didn't time it. An hour, maybe. It was cold, I remember my feet were cold."
+                },
+                {
+                  "who": "officer",
+                  "say": "Did you get a plate number?"
+                },
+                {
+                  "who": "nosyNeighbor",
+                  "say": "It was a brown rug."
+                }
+              ],
+              "next": "join"
+            },
+            {
+              "id": "c",
+              "steps": [
+                {
+                  "who": "nosyNeighbor",
+                  "say": "I don't want them knowing it was me."
+                },
+                {
+                  "who": "officer",
+                  "say": "They're not gonna know."
+                },
+                {
+                  "who": "nosyNeighbor",
+                  "say": "Well, somebody told them something, 'cause they wave at me now."
+                },
+                {
+                  "who": "officer",
+                  "say": "Ma'am, which house?"
+                },
+                {
+                  "who": "nosyNeighbor",
+                  "say": "I'll tell the other one. When he comes."
+                }
+              ],
+              "next": "join"
+            },
+            {
+              "id": "quiet",
+              "steps": [
+                {
+                  "who": "nosyNeighbor",
+                  "say": "Should I start over? I can start over."
+                }
+              ],
+              "next": "join"
+            },
+            {
+              "id": "join",
+              "steps": [
+                {
+                  "who": "officer",
+                  "say": "I'll pass it on, alright?"
+                },
+                {
+                  "who": "nosyNeighbor",
+                  "say": "That's what the girl on the phone said. She said she'd pass it on."
+                },
+                {
+                  "who": "officer",
+                  "say": "Then it's been passed on."
+                },
+                {
+                  "who": "nosyNeighbor",
+                  "say": "You didn't write anything down. I'm standing right here, I can see you're not writing anything down!"
+                },
+                {
+                  "who": "officer",
+                  "say": "Brown rug, four in the morning."
+                },
+                {
+                  "who": "nosyNeighbor",
+                  "say": "Okay. Well. It was brown, if they ask. It was a brown rug."
+                },
+                {
+                  "who": "officer",
+                  "say": "I got it."
+                }
+              ],
+              "done": true
+            }
+          ],
+          "broken": {
+            "gun": ["Oh! Oh, I'm going in. I'm going in the house."],
+            "tased": ["Oh my God. Is that what that sounds like?"]
+          },
+          "away": {
+            "dist": 9,
+            "lines": ["I'm not finished. Excuse me, I'm not finished."]
+          }
+        }
       ]
     },
     {
@@ -304,5 +1340,300 @@
         "Don't worry about the bodycam. It fell off. It always falls off."
       ]
     }
+  ],
+  "arrests": [
+    {
+      "calls": ["shoplifter", "alley-prowler", "drunk-disorderly"],
+      "scene": {
+        "id": "cell",
+        "with": "driver",
+        "within": 4,
+        "if": ["cuffed", "!shotsFired"],
+        "once": true,
+        "start": "main",
+        "nodes": [
+          {
+            "id": "main",
+            "steps": [
+              {
+                "who": "driver",
+                "say": "Is it just me in there? In the cell?"
+              },
+              {
+                "who": "officer",
+                "say": "I don't know. Probably."
+              },
+              {
+                "who": "driver",
+                "say": "No. No, can you put me with somebody? I don't care who."
+              },
+              {
+                "who": "officer",
+                "say": "It's a couple of hours, man."
+              }
+            ],
+            "fork": {
+              "choices": [
+                {
+                  "label": "There's a camera in there",
+                  "say": "There's a camera in there.",
+                  "next": "a"
+                },
+                {
+                  "label": "Somebody comes by and looks in",
+                  "say": "Somebody comes by and looks in.",
+                  "next": "b"
+                },
+                {
+                  "label": "Thinking about hurting yourself?",
+                  "say": "Are you thinking about hurting yourself?",
+                  "next": "c"
+                }
+              ],
+              "silence": {
+                "after": 9,
+                "next": "quiet"
+              }
+            }
+          },
+          {
+            "id": "a",
+            "steps": [
+              {
+                "who": "driver",
+                "say": "Does it work?"
+              },
+              {
+                "who": "officer",
+                "say": "Yeah, it works."
+              },
+              {
+                "who": "driver",
+                "say": "When'd you check it, though? You personally."
+              },
+              {
+                "who": "officer",
+                "say": "I don't check it.",
+                "gap": 2
+              },
+              {
+                "who": "driver",
+                "say": "Okay, so who checks it?"
+              },
+              {
+                "who": "officer",
+                "say": "Come on. Let's go, watch your step."
+              }
+            ],
+            "next": "join"
+          },
+          {
+            "id": "b",
+            "steps": [
+              {
+                "who": "driver",
+                "say": "Like how often?"
+              },
+              {
+                "who": "officer",
+                "say": "Every half hour or so."
+              },
+              {
+                "who": "driver",
+                "say": "Every half hour. And he comes in, or he just looks?"
+              },
+              {
+                "who": "officer",
+                "say": "He looks in the window."
+              },
+              {
+                "who": "driver",
+                "say": "Okay. Okay, that's fine. That's fine."
+              }
+            ],
+            "next": "join"
+          },
+          {
+            "id": "c",
+            "steps": [
+              {
+                "who": "driver",
+                "say": "No. No, I swear to God. That's the whole thing, I'm not. I want you to write down that I'm not."
+              },
+              {
+                "who": "officer",
+                "say": "Okay. I'll write it down."
+              },
+              {
+                "who": "driver",
+                "say": "Okay. Thank you."
+              },
+              {
+                "who": "driver",
+                "say": "Did you write it down?",
+                "gap": 2
+              },
+              {
+                "who": "officer",
+                "say": "I will. When we get in the car."
+              }
+            ],
+            "next": "join"
+          },
+          {
+            "id": "quiet",
+            "steps": [
+              {
+                "who": "driver",
+                "say": "You heard me, right? You heard me say it."
+              }
+            ],
+            "next": "join"
+          },
+          {
+            "id": "join",
+            "steps": [
+              {
+                "who": "officer",
+                "say": "You're gonna be fine."
+              },
+              {
+                "who": "driver",
+                "say": "Can somebody call my work, though? I open tomorrow. I'm supposed to open at six."
+              },
+              {
+                "who": "officer",
+                "say": "You'll get a phone call."
+              }
+            ],
+            "done": true
+          }
+        ],
+        "away": {
+          "dist": 9,
+          "lines": ["Hey. Where are you going? Don't leave me by myself with this guy."]
+        }
+      }
+    },
+    {
+      "calls": ["bar-fight"],
+      "scene": {
+        "id": "cell",
+        "with": "driver",
+        "within": 4,
+        "if": ["cuffed", "!shotsFired"],
+        "once": true,
+        "start": "say",
+        "nodes": [
+          {
+            "id": "say",
+            "steps": [
+              {
+                "who": "driver",
+                "say": "What's your name? Say your name for the camera."
+              },
+              {
+                "who": "officer",
+                "say": "It's on my chest. Quit pulling."
+              },
+              {
+                "who": "driver",
+                "say": "I feel great. I want everybody to hear that. I feel great, I got stuff to do this weekend, and I'm in a really good fuckin' mood."
+              },
+              {
+                "who": "officer",
+                "say": "Okay."
+              },
+              {
+                "who": "driver",
+                "say": "So if anything happens to me it wasn't me."
+              },
+              {
+                "who": "officer",
+                "say": "Nobody's gonna do anything to you."
+              },
+              {
+                "who": "driver",
+                "say": "Yeah. They told him that."
+              },
+              {
+                "who": "officer",
+                "say": "Watch your head.",
+                "gap": 2
+              }
+            ],
+            "done": true
+          }
+        ],
+        "away": {
+          "dist": 9,
+          "lines": ["Hey. Where are you going? Don't leave me by myself with this guy."]
+        }
+      }
+    },
+    {
+      "calls": ["traffic-stop"],
+      "scene": {
+        "id": "cell",
+        "with": "driver",
+        "within": 4,
+        "if": ["cuffed", "type:chief", "!shotsFired"],
+        "once": true,
+        "start": "say",
+        "nodes": [
+          {
+            "id": "say",
+            "steps": [
+              {
+                "who": "driver",
+                "say": "What's your name? Say your name for the camera."
+              },
+              {
+                "who": "officer",
+                "say": "It's on my chest. Quit pulling."
+              },
+              {
+                "who": "driver",
+                "say": "I feel great. I want everybody to hear that. I feel great, I got stuff to do this weekend, and I'm in a really good mood."
+              },
+              {
+                "who": "officer",
+                "say": "Okay."
+              },
+              {
+                "who": "driver",
+                "say": "So if anything happens to me it wasn't me."
+              },
+              {
+                "who": "officer",
+                "say": "Nobody's gonna do anything to you."
+              },
+              {
+                "who": "driver",
+                "say": "Yeah. They told him that."
+              },
+              {
+                "who": "officer",
+                "say": "Watch your head.",
+                "gap": 2
+              }
+            ],
+            "done": true
+          }
+        ],
+        "away": {
+          "dist": 9,
+          "lines": ["Hey. Where are you going? Don't leave me by myself with this guy."]
+        }
+      }
+    }
+  ],
+  "tense": [
+    "domestic-3b",
+    "gas-station-armed",
+    "barricaded-man",
+    "robbery-in-progress",
+    "case-hoa-standoff",
+    "case-influencer-hostage"
   ]
 }

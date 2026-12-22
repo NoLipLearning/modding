@@ -12,6 +12,7 @@ import {
 } from '@ci/shared';
 import { createRng, type Rng } from './rng';
 import { addOfficer, createWorld, isFinished, matchingSites, stepAll } from './world';
+import { onceScenes } from './scene';
 import { carBlocked, newCar } from './vehicle';
 import { BACKUP_CAR } from './backup';
 import { pickViolator, pulledOver, spawnAmbient } from './traffic';
@@ -173,6 +174,8 @@ export type Shift = {
   opts: ShiftOpts;
   /** Day, dusk or night, fixed for the whole shift (both co-op players share it). */
   time: TimeOfDay;
+  /** The once-a-shift scenes already played (see `scene.ts`). */
+  scenesPlayed?: string[];
   length: number;
   /** The quiet world between calls. */
   patrol: World;
@@ -843,6 +846,7 @@ function startCall(shift: Shift, c: ShiftCall): void {
     time: shift.time,
     inShift: true,
     ...(c.briefed ? { briefed: true } : {}),
+    ...(shift.scenesPlayed?.length ? { scenesPlayed: [...shift.scenesPlayed] } : {}),
     ...(c.storyVars ? { storyVars: c.storyVars } : {}),
     driverMode: tut ? 'asHappened' : c.pinned ? 'comply' : (shift.opts.driverMode ?? 'random'),
     twists: tut || c.pinned ? 'none' : (shift.opts.twists ?? 'random'),
@@ -889,6 +893,7 @@ function closeCall(shift: Shift): void {
   const recording = toRecording(w);
   const review = computeReview(recording);
   delete c.exchange;
+  shift.scenesPlayed = [...(shift.scenesPlayed ?? []), ...onceScenes(w)];
   c.state = 'done';
   c.endedAt = shift.t;
   c.recording = recording;

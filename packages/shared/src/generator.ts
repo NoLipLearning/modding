@@ -40,7 +40,20 @@ export const WalkOnSchema = CivilianSchema.omit({ start: true, exit: true, twist
 });
 export type WalkOn = z.infer<typeof WalkOnSchema>;
 /** The file with the shared walk-ons (content/incidents/walk-ons.json). */
-export const WalkOnPoolSchema = z.object({ walkOns: z.array(WalkOnSchema).min(1) });
+export const WalkOnPoolSchema = z.object({
+  walkOns: z.array(WalkOnSchema).min(1),
+  /** Calls too dangerous for a chat: people still wander in, but without their conversations. */
+  tense: z.array(z.string()).optional(),
+  /** Scenes that several calls share, such as what a man in cuffs asks about the cell. Named calls only. */
+  arrests: z.array(z.object({ calls: z.array(z.string()).min(1), scene: SceneSchema }).strict()).optional(),
+});
+export type SharedScene = NonNullable<z.infer<typeof WalkOnPoolSchema>['arrests']>[number];
+
+/** The call with the shared scenes written for it, after its own. */
+export const withSharedScenes = (inc: Incident, shared: readonly SharedScene[]): Incident => {
+  const add = shared.filter((x) => x.calls.includes(inc.id)).map((x) => clone(x.scene));
+  return add.length ? { ...inc, scenes: [...(inc.scenes ?? []), ...add] } : inc;
+};
 
 /** Is this content file a situation (built on another call) rather than a whole call? */
 export const isSituation = (raw: unknown): boolean =>
@@ -109,14 +122,17 @@ export function assembleSituation(base: Incident, situation: Situation): Obj {
  * come in at the exit of the call's first regular bystander; a call with nobody else there (a traffic
  * stop), the tutorial, or one that opts out with `walkOns: false` gets none.
  */
-export function withWalkOns(inc: Incident, pool: readonly WalkOn[]): Incident {
+export function withWalkOns(inc: Incident, pool: readonly WalkOn[], tense: readonly string[] = []): Incident {
   if (inc.tutorial || inc.walkOns === false || !pool.length) return inc;
   const anchor = inc.civilians?.find((c) => c.chance === undefined && !c.twist)?.exit;
   if (!anchor) return inc;
   const ids = new Set(inc.civilians!.map((c) => c.id));
   const here = pool.filter((w) => !ids.has(w.id)).map((w) => clone(w));
   const add = here.map(({ scenes: _s, ...w }) => ({ ...w, start: anchor, exit: anchor }));
-  const scenes = [...(inc.scenes ?? []), ...here.flatMap((w) => w.scenes ?? [])];
+  const scenes = [
+    ...(inc.scenes ?? []),
+    ...(tense.includes(inc.id) ? [] : here.flatMap((w) => w.scenes ?? [])),
+  ];
   return { ...inc, civilians: [...inc.civilians!, ...add], ...(scenes.length ? { scenes } : {}) };
 }
 

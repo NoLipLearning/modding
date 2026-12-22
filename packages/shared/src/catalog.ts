@@ -4,7 +4,9 @@ import {
   isSituation,
   isWalkOnPool,
   SituationSchema,
+  type SharedScene,
   WalkOnPoolSchema,
+  withSharedScenes,
   withWalkOns,
   type WalkOn,
 } from './generator';
@@ -36,6 +38,8 @@ export function buildCatalog(levelFiles: unknown[], incidentFiles: unknown[]): C
   const incidents: Incident[] = [];
   const situations = [];
   const walkOns: WalkOn[] = [];
+  const shared: SharedScene[] = [];
+  const tense: string[] = [];
   const add = (inc: Incident) => {
     if (incidents.some((i) => i.id === inc.id)) throw new Error(`two incidents have the id "${inc.id}"`);
     if (incidents.some((i) => i.mission === inc.mission))
@@ -50,8 +54,12 @@ export function buildCatalog(levelFiles: unknown[], incidentFiles: unknown[]): C
     incidents.push(inc);
   };
   for (const raw of incidentFiles) {
-    if (isWalkOnPool(raw)) walkOns.push(...WalkOnPoolSchema.parse(raw).walkOns);
-    else if (isSituation(raw)) situations.push(SituationSchema.parse(raw));
+    if (isWalkOnPool(raw)) {
+      const pool = WalkOnPoolSchema.parse(raw);
+      walkOns.push(...pool.walkOns);
+      tense.push(...(pool.tense ?? []));
+      shared.push(...(pool.arrests ?? []));
+    } else if (isSituation(raw)) situations.push(SituationSchema.parse(raw));
     else add(IncidentSchema.parse(raw));
   }
   // New calls built on other calls (the call generator); one may build on another.
@@ -75,7 +83,8 @@ export function buildCatalog(levelFiles: unknown[], incidentFiles: unknown[]): C
     }
     left = next;
   }
-  for (let i = 0; i < incidents.length; i++) incidents[i] = withWalkOns(incidents[i]!, walkOns);
+  for (let i = 0; i < incidents.length; i++)
+    incidents[i] = withWalkOns(withSharedScenes(incidents[i]!, shared), walkOns, tense);
   incidents.sort((a, b) => a.mission - b.mission);
   return { levels, incidents };
 }

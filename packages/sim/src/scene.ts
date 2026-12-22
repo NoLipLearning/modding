@@ -128,6 +128,12 @@ export const sceneHolds = (w: World): boolean =>
   (!!w.scene && !w.scene.free && !w.scene.done.length && !!w.incident.scenes?.some((s) => s.first));
 /** The suspect puts off anything he was about to do by himself (from the moment a scene is due). */
 export const sceneHeld = (w: World): boolean => sceneHolds(w) || (w.scene?.due ?? -1) >= 0;
+/** The once-a-shift scenes this call has used up. */
+export const onceScenes = (w: World): string[] =>
+  (w.scene ? [...w.scene.done.map((d) => d.i), w.scene.on] : []).flatMap((i) => {
+    const def = w.incident.scenes?.[i];
+    return def?.once ? [def.id] : [];
+  });
 /** The bodycam is switched off mid-call. */
 export const sceneDark = (w: World): boolean => !!w.scene?.dark;
 /** Whether a line of the game's own can't be said now (see `say`). */
@@ -201,6 +207,10 @@ function word(w: World, text: string): boolean {
       return armedPlayer(w);
     case 'coop':
       return w.officers.filter((o) => !o.ai).length > 1;
+    case 'night':
+      return (w.time ?? 'night') === 'night';
+    case 'shotsFired':
+      return w.events.some((e) => e.type === 'shot');
     default:
       return w.mission.flags.includes(text);
   }
@@ -492,6 +502,7 @@ const LATE = ['cuffed', 'down', 'prone', 'kneeling', 'handsUp', 'armed', 'gunOut
 /** Whether a scene's moment has come. */
 function ready(world: World, def: SceneScript): boolean {
   const s = world.scene!;
+  if (def.once && world.opts.scenesPlayed?.includes(def.id)) return false;
   const p = person(world, def.with ?? 'driver');
   if (!p || p.hp <= 0 || p.busy) return false;
   const asks = listOf(def.if);

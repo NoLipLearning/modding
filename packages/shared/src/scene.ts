@@ -42,6 +42,10 @@ export const SCENE_WORDS = [
   'gunOut',
   // More than one player.
   'coop',
+  // It is dark out.
+  'night',
+  // Anybody has fired a gun at this call.
+  'shotsFired',
 ] as const;
 export type SceneWord = (typeof SCENE_WORDS)[number];
 
@@ -139,6 +143,8 @@ export const sceneSchema = <C extends z.ZodType>(condition: C) =>
       if: If.optional(),
       /** ...and so does this. */
       when: condition.optional(),
+      /** Once a shift: after it has played on one call, no other call has it (told apart by `id`). */
+      once: z.literal(true).optional(),
       /** The talk keys do nothing until it has started (a call built around its opening scene). */
       first: z.literal(true).optional(),
       start: z.string(),
