@@ -3,7 +3,14 @@ import { showSearchToast } from './ui/searchToast';
 import { showCode4Toast } from './ui/code4Toast';
 import { createHordeHud, hordeFound } from './hordeHud';
 import { buildItemSet } from './render/itemModels';
-import { SHIFT_NAMES, SHIFT_TAGLINES, TOWN_SECRETS, type SimEvent, type TownSecret } from '@ci/shared';
+import {
+  callTime,
+  SHIFT_NAMES,
+  SHIFT_TAGLINES,
+  TOWN_SECRETS,
+  type SimEvent,
+  type TownSecret,
+} from '@ci/shared';
 import * as THREE from 'three';
 import {
   addOfficer,
@@ -718,7 +725,8 @@ export function createApp(screen: HTMLCanvasElement) {
       level = levelById(incident.level);
       incident = { ...incident, civilians: hordeCivilians(incident.civilians![0]!) };
     }
-    views.setLook(null);
+    // Tests ask for night, which here means the level's own sky.
+    views.setLook(null, o.time === 'night' ? null : (o.time ?? callTime(incident, level)), !o.time);
     const world = createWorld(level, incident, {
       seed: o.seed!,
       driverMode,
@@ -1453,7 +1461,7 @@ export function createApp(screen: HTMLCanvasElement) {
     hideReview();
     if (mode === 'video') video.exit();
     declined = false;
-    views.setLook(lookFor(shift?.opts.mods), shift?.time ?? null);
+    views.setLook(lookFor(shift?.opts.mods), shift?.time ?? callTime(world.incident, world.level), !shift);
     views.setLevel(world.level);
     renderer.resetExposure();
     if (shift) play.startShift(shift, coop);

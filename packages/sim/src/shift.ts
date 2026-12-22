@@ -15,7 +15,7 @@ import { addOfficer, createWorld, isFinished, matchingSites, stepAll } from './w
 import { carBlocked, newCar } from './vehicle';
 import { BACKUP_CAR } from './backup';
 import { pickViolator, pulledOver, spawnAmbient } from './traffic';
-import { moveSite, type Site } from '@ci/shared';
+import { moveSite, withStoppedCar, type Site } from '@ci/shared';
 import { toRecording, type Recording } from './recorder';
 import { computeReview, type Grade } from './review';
 import { DEFAULT_EQUIPMENT } from './equipment';
@@ -1037,7 +1037,7 @@ function startOnView(shift: Shift, carId: string): void {
     );
   }
   const n = shift.calls.length + 1;
-  const site = moveSite(template, 'suspectCar', car.pos, car.yaw, `onview-${n}`);
+  const site = withStoppedCar(moveSite(template, 'suspectCar', car.pos, car.yaw, `onview-${n}`), car.color);
   const call: ShiftCall = {
     n,
     incidentId: inc.id,

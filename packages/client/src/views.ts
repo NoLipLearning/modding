@@ -40,7 +40,7 @@ export type WorldViews = {
   setLevel(level: Level): void;
   /** A modifier's night (Heatwave, Rain Night, Full Moon) for the levels shown from now on; null for the usual one. Rebuilds the level on show. */
   /** A shift modifier's night colours, and the time of day the town is drawn at (null: the level's own). */
-  setLook(look: NightLook | null, time?: TimeOfDay | null): void;
+  setLook(look: NightLook | null, time?: TimeOfDay | null, ownClock?: boolean): void;
   driver: HumanView;
   officer: HumanView;
   flashes: FlashLights;
@@ -327,10 +327,11 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       level = base = buildLevelView(next, maxAniso, scene, look);
       level.setShadowMapSize(shadow);
     },
-    setLook(next, nextTime = null) {
-      if (next === look && nextTime === renderTime()) return;
+    setLook(next, nextTime = null, ownClock = false) {
+      const same = next === look && nextTime === renderTime();
+      setRenderTime(nextTime, ownClock);
+      if (same) return;
       look = next;
-      setRenderTime(nextTime);
       rain.visible = !!look?.rain;
       const shadow = level.shadowMapSize;
       extra?.dispose();

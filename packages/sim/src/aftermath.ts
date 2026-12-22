@@ -1,4 +1,4 @@
-import { moveSite, type Incident } from '@ci/shared';
+import { moveSite, withStoppedCar, type Incident } from '@ci/shared';
 import { crashTargets } from './pursuit';
 import type { Shift, ShiftCall } from './shift';
 
@@ -39,7 +39,10 @@ export function aftermathCall(shift: Shift): { call: ShiftCall; radio: string } 
   const template = shift.level.sites?.find((s) => s.kinds.includes(AFTERMATH_KIND) && s.points?.suspectCar);
   if (!inc || !car || !template) return null;
   const n = shift.calls.length + 1;
-  const site = moveSite(template, 'suspectCar', car.pos, car.yaw, `aftermath-${n}`);
+  const site = withStoppedCar(
+    moveSite(template, 'suspectCar', car.pos, car.yaw, `aftermath-${n}`),
+    car.color,
+  );
   const hit = shift.patrol.crashes?.at(-1);
   const name =
     (hit && crashTargets(shift.level).find((t) => t.id === hit.target)?.name) ?? 'the side of the road';

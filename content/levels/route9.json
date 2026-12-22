@@ -2952,7 +2952,8 @@
     "color": 4802889,
     "door": true,
     "tailOn": true,
-    "plate": "LAM-4712"
+    "plate": "LAM-4712",
+    "type": "sedan"
    }
   },
   {
