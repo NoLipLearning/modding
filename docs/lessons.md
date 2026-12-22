@@ -22,6 +22,9 @@ costs you time, in the form "do this, because that happened".
   always finish a call, so a warning is not a bug by itself. The same call twice is worth a look.
 - `packages/sim/qa/ends.ts` has the new-player bot finish every call, because a call that could never end (an untreated
   overdose who died at the wheel) sat among the chaos bot's warnings for weeks and trapped whole shifts.
+- A test that runs out of time can be a slow game, not a tight limit. Five did after every building became enterable:
+  each sight line tested every wall in town and took half of every tick. Profile before raising the limit. Anything that
+  casts rays goes through `packages/sim/src/colliderGrid.ts`.
 
 - A talk score from a bot that never waits measures the bot. The Dec 14 dialogue audit ("answers 8 seconds late, radio over
   talk 68 times") came from a bot pressing a line every 3.5 seconds and counting its own presses; a bot that waits for quiet

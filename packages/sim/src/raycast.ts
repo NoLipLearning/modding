@@ -1,4 +1,5 @@
 import { dot, levelGeometry, normalize, sub, type Vec3, type Zone } from '@ci/shared';
+import { boxesNearRay } from './colliderGrid';
 import { doorSegment } from './doors';
 import { partLost } from './limbs';
 import { applyT, forwardKinematics, hitVolumes, POSES, type Skeleton } from './skeleton';
@@ -50,7 +51,7 @@ function closestOnSegment(p: Vec3, a: Vec3, b: Vec3): Vec3 {
 }
 
 /** Ray vs axis-aligned box (slab method). Returns distance and outward normal. */
-function rayBox(ro: Vec3, rd: Vec3, c: Vec3, h: Vec3): { t: number; n: Vec3 } | null {
+export function rayBox(ro: Vec3, rd: Vec3, c: Vec3, h: Vec3): { t: number; n: Vec3 } | null {
   let tmin = -Infinity;
   let tmax = Infinity;
   let n: Vec3 = { x: 0, y: 0, z: 0 };
@@ -217,7 +218,9 @@ export function raycast(
         tag: `officer:${oi}`,
       };
     });
-  for (const c of levelGeometry(world.level).colliders) {
+  const solid = levelGeometry(world.level).colliders;
+  for (const i of boxesNearRay(solid, origin, rd, maxDist)) {
+    const c = solid[i]!;
     const r = rayBox(origin, rd, c.center, c.half);
     if (!r || r.t > maxDist || (best && r.t >= best.dist)) continue;
     best = { kind: 'world', p: at(origin, rd, r.t), n: r.n, dist: r.t, tag: c.tag };
