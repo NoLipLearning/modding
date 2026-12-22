@@ -18,7 +18,7 @@ in a folder outside the repository, never in it.
 
 ## Choosing a video
 
-Short (one to six minutes of raw bodycam, no talk show round it), with a turn in it. The person should talk
+Short (raw bodycam of a few minutes, up to about twelve, no talk show round it), with a turn in it. The person should talk
 big and end up fine. Never: a death, a minor, a sexual assault, a mental health crisis, someone badly hurt,
 or a case still in court.
 
@@ -32,10 +32,13 @@ or a case still in court.
 
 ## Writing it
 
-- Three to five minutes, first turn inside the first minute, only the best moments, in their real order.
-- One way through is roughly what happened. Another goes wrong, taser included.
-- Same type of person, same way of arguing. New name, face, clothes, job, place, plates, and every word new:
-  no real quotes and no catchphrases, so nobody could name them. Swearing is fine when it's funny.
+- **The whole video, start to finish, in the real words** (Eric, Dec 22: rewording takes the humor out).
+  Stumbles, repeats and dull lines stay. Reword a line only if it doesn't work. If the full length plays
+  badly, show Eric; don't cut it yourself.
+- Ours: names, faces, voices, plates, addresses, the town. No footage or sound from the video in the game.
+- What really happened is the main path. The player's choices branch off it, and every branch ends properly:
+  the player tases in the first ten seconds, walks off, says nothing, lets them go, never writes the ticket.
+- Real words can identify a person, so a lawyer reads every Real Call before the game is sold.
 - The rules of writing a scene are in `docs/scenes.md`.
 
 ## Matching the picture

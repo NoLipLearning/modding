@@ -177,8 +177,9 @@ Everything works in co-op; any officer can make a choice.
   separate recording, so use them only where they matter.
 - Officer lines are spoken by the player's one officer voice, whoever plays.
 - A call built on another (`"base"`) does not get the other call's scenes: write its own.
-- From real footage: keep what happened and the rhythm of it. Never a real name, face, plate, address or
-  exact words. Change enough that someone who saw the video couldn't say who it was.
+- From real footage: the whole thing, in order, in the words people really said, stumbles and dull lines
+  included. Rewording removes the humor. Change a line only when it doesn't work, or when it holds a name, a
+  plate, an address or a place. Never the real face or a voice made to sound like the real person.
 
 ## From a real video
 
