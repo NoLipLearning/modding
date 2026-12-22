@@ -181,6 +181,16 @@ const onCue: Record<Channel, { stop: () => void; done: () => void; id: number } 
   voice: null,
 };
 let cueId = 0;
+/** Lines at the scene that go on sounding while somebody talks over them. */
+const under = new Set<() => void>();
+
+/** The next line at the scene is said over the one playing now, which carries on to its end. */
+export function talkOver(): void {
+  const c = onCue.voice;
+  if (!c) return;
+  under.add(c.stop);
+  onCue.voice = null;
+}
 
 /**
  * A line the game has timed (the sim decides who has the floor and for how long, the same for every
@@ -377,6 +387,10 @@ export function sayAside(text: string, voice: Voice, volume = 1, from?: Vec3, sl
 
 /** Stops the timed line being said on a channel mid-word (someone cut in). */
 export function cutSpeech(channel: Channel): void {
+  if (channel === 'voice') {
+    for (const stop of under) stop();
+    under.clear();
+  }
   onCue[channel]?.stop();
 }
 

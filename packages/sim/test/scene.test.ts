@@ -40,7 +40,8 @@ const make = (inc: Incident, seed = 1): World =>
   createWorld(REAL.levels[inc.level]!, inc, { seed, driverMode: 'asHappened' });
 const DOOR = { x: -2.2, y: 0, z: 7.15 };
 const atWindow = (w: World) => {
-  w.officer.pos = { ...DOOR };
+  const d = w.driver;
+  w.officer.pos = d.state === 'in_car' ? { ...DOOR } : { x: d.pos.x + 2, y: 0, z: d.pos.z };
 };
 const input = (w: World, o: Partial<PlayerInput> = {}): PlayerInput => ({
   ...emptyInput(w),
@@ -100,6 +101,26 @@ function ways(s: SceneScript): number[][] {
   return out;
 }
 
+/** Enough of those ways to pick every choice at every fork at least once. */
+function waysWorthPlaying(s: SceneScript): number[][] {
+  const seen = new Set<string>();
+  return ways(s).filter((picks) => {
+    let id = s.start;
+    let fresh = false;
+    let k = 0;
+    for (;;) {
+      const n = s.nodes.find((x) => x.id === id)!;
+      if (n.fork) {
+        const p = picks[k++]!;
+        if (!seen.has(`${id}/${p}`)) fresh = true;
+        seen.add(`${id}/${p}`);
+        id = p < 0 ? n.fork.silence!.next : n.fork.choices[p]!.next;
+      } else if (n.next !== undefined) id = n.next;
+      else return fresh;
+    }
+  });
+}
+
 const written = (inc: Incident) =>
   new Set(
     inc.scenes!.flatMap((sc) =>
@@ -124,7 +145,7 @@ describe('real calls', () => {
     const all = ways(inc.scenes![0]!);
     it(`${inc.id} has more than three ways through`, () => expect(all.length).toBeGreaterThan(3));
     // One test each: together they are minutes of play, too much for one test on a busy machine.
-    it.each(all.map((picks) => [picks.join(','), picks] as const))(
+    it.each(waysWorthPlaying(inc.scenes![0]!).map((picks) => [picks.join(','), picks] as const))(
       `${inc.id} plays to its end on the choices %s, in order, nobody talking over anybody`,
       (label, picks) => {
         const ours = written(inc);
@@ -133,9 +154,11 @@ describe('real calls', () => {
         const lines = said(w).filter((l) => l.text !== inc.dispatch[0]?.text);
         for (const l of lines) expect(ours, l.text).toContain(l.text);
         for (let i = 1; i < lines.length; i++)
-          expect(lines[i]!.t, `"${lines[i]!.text}"`).toBeGreaterThanOrEqual(
-            lines[i - 1]!.t + (lines[i - 1]!.dur ?? 0) - 0.05,
-          );
+          // Only where the script says so (`over`).
+          if (!(lines[i] as { over?: boolean }).over)
+            expect(lines[i]!.t, `"${lines[i]!.text}"`).toBeGreaterThanOrEqual(
+              lines[i - 1]!.t + (lines[i - 1]!.dur ?? 0) - 0.05,
+            );
       },
     );
   }
@@ -260,6 +283,32 @@ describe('scenes in ordinary calls', () => {
     expect(texts(w).filter((t) => t.startsWith('Line number')).length).toBe(6);
     expect(quickLines(w).length).toBeGreaterThan(0);
     expect(w.mission.ended).toBe(false);
+  });
+
+  it('lets people talk over each other: both carry on, and the next one waits for both', () => {
+    const w = started([
+      talk({
+        nodes: [
+          {
+            id: 'a',
+            done: true,
+            steps: [
+              line('officer', 'Ready?', { gap: 4 }),
+              line('driver', 'I did not touch the thing and I have never even seen the thing before.'),
+              line('officer', 'Sir.', { over: 2 }),
+              line('officer', 'Done.'),
+            ],
+          },
+        ],
+      }),
+    ]);
+    run(w, 60, () => !!how(w));
+    const lines = spoken(w).slice(-3);
+    expect(lines.map((l) => l.text.slice(0, 5))).toEqual(['I did', 'Sir.', 'Done.']);
+    const end = lines[0]!.t + lines[0]!.dur!;
+    expect(lines[1]!.t).toBeCloseTo(end - 2, 0);
+    expect(lines[2]!.t).toBeGreaterThan(end);
+    expect(w.events.some((e) => e.type === 'cutOff' && e.t > lines[0]!.t && e.t < end)).toBe(false);
   });
 
   const breaks: [string, string, (w: World) => void][] = [
