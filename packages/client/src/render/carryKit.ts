@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
 import { buildItem, ITEM_KINDS, type ItemKind } from './itemModels';
 import { CHUNK } from './sculpt/body';
+import { PAPERWORK } from './paperwork';
 import { dropModel, paint, PartKit, shine } from './partKit';
 
 /**
@@ -62,6 +63,7 @@ const HOLDS: Record<string, () => THREE.Group> = {
       .box(0x9aa0a8, [0.05, 0.03, 0.012], [0.27, 0.016, 0.036])
       .box(0x9aa0a8, [0.05, 0.03, 0.012], [0.27, 0.016, -0.036])
       .build('hold:tongs'),
+  ...PAPERWORK,
 };
 /** Every name `hold` may use. */
 export const HOLD_KINDS: readonly string[] = [
@@ -70,7 +72,16 @@ export const HOLD_KINDS: readonly string[] = [
 ];
 
 /** Items modelled lying along +x that point out of the fist instead of standing in it. */
-const LYING: readonly string[] = ['knife', 'flashlight', 'phone', 'licence', 'wallet', 'baggie', 'tongs'];
+const LYING: readonly string[] = [
+  'knife',
+  'flashlight',
+  'phone',
+  'licence',
+  'wallet',
+  'baggie',
+  'tongs',
+  ...Object.keys(PAPERWORK),
+];
 
 /** One held or put-down thing, resting on its base at the origin. */
 export function buildHold(kind: string): THREE.Group | null {

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { buildCar } from './car';
 import type { CarType } from './carShapes';
 import { paint, PartKit, shine } from './partKit';
+import { TICKET_PIECES } from './ticketPlace';
 
 /**
  * The pieces a call's scene is dressed with (`stage.pieces` in an incident; the names are in
@@ -270,6 +271,8 @@ const PIECES: Record<string, Make> = {
       },
     };
   },
+  // The $80 ticket stop's church, yard and ground.
+  ...TICKET_PIECES,
 };
 /** Every name a piece's `kind` may use. */
 export const SET_KINDS: readonly string[] = Object.keys(PIECES);
