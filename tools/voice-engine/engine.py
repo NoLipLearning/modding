@@ -284,13 +284,13 @@ class Ear:
     def __init__(self, live: Live):
         self.live, self.p, self.state, self.why = live, None, 'off', ''
         self.lock, self.starting, self.answers = threading.Lock(), threading.Lock(), queue.Queue()
-        self.wanted, self.falls = True, 0
+        self.wanted, self.falls, self.folder = True, 0, 'env'
         exe = Path(sys.executable)
         self.me = exe.with_name('python.exe') if os.name == 'nt' else exe
         self.have = not os.getenv('PD_WORDCHECK') and importlib.util.find_spec('faster_whisper') is not None  # a rented machine comes with it
 
     def python(self) -> Path:
-        return self.me if self.have else self.HOME / 'env' / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+        return self.me if self.have else self.HOME / self.folder / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
 
     def run(self, *cmd, log) -> None:
         log.write(f'\n> {" ".join(map(str, cmd))}\n'.encode())
@@ -317,14 +317,21 @@ class Ear:
                 self.HOME.mkdir(parents=True, exist_ok=True)
                 with open(self.HOME / 'log.txt', 'ab') as log:
                     done = self.HOME / 'installed.txt'
-                    if not self.have and (not done.exists() or done.read_text() != ' '.join(self.WANT) or not self.python().exists()):
+                    note = read_json(done, None) or {}
+                    self.folder = note.get('folder', 'env')
+                    if not self.have and (note.get('want') != self.WANT or not self.python().exists()):
                         self.state = 'installing'
                         self.live.log('Installing the word check, once (about 500 MB, a few minutes). It has its own folder, apart from the voice model.')
                         done.unlink(missing_ok=True)
-                        self.run(self.me, '-m', 'venv', '--clear', self.HOME / 'env', log=log)
+                        for old in self.HOME.glob('env*'):  # an install that was cut off, unless it could still be going
+                            if time.time() - old.stat().st_mtime > 3600:
+                                shutil.rmtree(old, ignore_errors=True)
+                        self.folder = f'env-{int(time.time())}-{os.getpid()}'  # always a new folder, so nothing left running can be in the way
+                        self.run(self.me, '-m', 'venv', self.HOME / self.folder, log=log)
                         self.run(self.python(), '-m', 'pip', 'install', '--disable-pip-version-check', '--only-binary=:all:', *self.WANT, log=log)
-                        done.write_text(' '.join(self.WANT))
-                    self.state = 'starting'
+                        write_json(done, dict(want=self.WANT, folder=self.folder))
+                    model = self.HOME / 'model.txt'  # there once the speech model has been fetched
+                    self.state = 'starting' if model.exists() else 'installing'
                     self.answers = answers = queue.Queue()
                     self.p = p = subprocess.Popen([str(self.python()), '-I', str(HERE / 'listener.py'), str(self.HOME / 'model')], stdin=subprocess.PIPE,
                                                   stdout=subprocess.PIPE, stderr=log, env=self.env(), **self.quiet())
@@ -336,6 +343,7 @@ class Ear:
                     threading.Thread(target=listen, daemon=True).start()
                     if not self.answers.get(timeout=900).get('ready'):
                         raise RuntimeError('it did not start')
+                    model.touch()
                 if not self.wanted:  # switched off while it was getting ready
                     self.stop()
                     return False
@@ -369,7 +377,8 @@ class Ear:
     def hear(self, a) -> str | None:
         """The words in a clip, or None when nobody listened."""
         import numpy as np
-        while self.state == 'starting':  # a few seconds; installing takes minutes, so that is not waited for
+        until = time.time() + 60
+        while self.state == 'starting' and self.wanted and time.time() < until:  # a few seconds; installing takes minutes: not waited for
             time.sleep(0.2)
         with self.lock:
             p = self.p
@@ -389,7 +398,7 @@ class Ear:
                 why = 'it closed'
             except (OSError, queue.Empty) as e:
                 why = f'no answer ({type(e).__name__})'
-            if not self.wanted:  # switched off mid-clip
+            if not self.wanted or self.p is not p:  # switched off mid-clip (and maybe on again)
                 return None
             self.fail(why)
             self.falls += 1
@@ -417,12 +426,18 @@ def likeness(said: str, heard: str) -> float:
                     out.append(x)
         return out
     a, b = plain(said), plain(heard)
-    return max(difflib.SequenceMatcher(None, a, b).ratio(), difflib.SequenceMatcher(None, ''.join(a), ''.join(b), False).ratio())
+    letters = difflib.SequenceMatcher(None, ''.join(a), ''.join(b), False).ratio()  # "drive way" is "driveway"; loosely alike is not enough
+    return max(difflib.SequenceMatcher(None, a, b).ratio(), letters if letters >= 0.75 else 0)
 
 
 class Checker:
     def __init__(self, live: Live, ear: Ear | None):
         self.live, self.ear, self.unheard = live, ear, 0
+
+    def report(self) -> None:
+        """Say at the end of a job if nobody listened to some of it."""
+        if self.unheard:
+            self.live.log(f'Nobody checked the words of {self.unheard} clips: the word check was off or not ready.', 'warn')
 
     def check(self, a, text: str) -> list[str]:
         import numpy as np
@@ -895,6 +910,7 @@ def run(args, live: Live) -> int:
             work.put(None)
         for w in writers:
             w.join()
+        checker.report()
         live.set(state='done', current=None, eta=0)
         live.log(f'Done: {stats["made"]} clips made, {stats["retakes"]} retakes, {stats["flagged"]} need a listen, '
                  f'{stats["errors"]} errors, in {(time.time() - start) / 60:.0f} min. Next: "send".')

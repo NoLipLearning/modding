@@ -506,12 +506,11 @@ class Studio:
                 work.put(None)
             for w in writers:
                 w.join()
+            checker.report()
             live.dump()
         mins = (time.time() - start) / 60
         live.log(f'{label}: {st["made"]} clips made, {st["retakes"]} retakes, {st["flagged"]} need a listen, '
                  f'{st["errors"]} errors, in {mins:.0f} min.')
-        if checker.unheard:
-            live.log(f'Nobody checked the words of {checker.unheard} clips: the word check was off or not ready.', 'warn')
         live.set(state='done: ' + label, current=None, eta=0)
         return st
 
@@ -2191,7 +2190,7 @@ def main(argv=None) -> int:
     try:  # close by itself when the window has been gone a while and nothing is running
         while True:
             time.sleep(5)
-            idle = not st.task and st.quick.empty() and not st.trying and not st.picked
+            idle = st.ear.state != 'installing' and not st.task and st.quick.empty() and not st.trying and not st.picked
             if idle and time.time() - st.ping > 90 and not a.no_window:
                 st.live.log('Window closed and nothing running: the studio is shutting down.')
                 break
