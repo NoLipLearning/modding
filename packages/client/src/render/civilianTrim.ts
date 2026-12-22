@@ -111,7 +111,7 @@ const seats = [0xa56b42, 0x546d80, 0x817b70];
 export function upholstery(i: number) {
   return std(seats[i % seats.length]!, 0.9);
 }
-function face(
+export function face(
   k: Kit,
   geo: THREE.BufferGeometry,
   x: number,
