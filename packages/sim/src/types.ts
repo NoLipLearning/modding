@@ -616,7 +616,7 @@ export type Vehicle = {
   stuck?: number;
   /** Flat tyres, one bit each: front left, front right, rear left, rear right (see `spikes.ts`). */
   flats?: number;
-  /** Seconds a patrol car has been on flats, toward fleet services changing them. */
+  /** Seconds on flats for fleet repair or temporary civilian limp during a pursuit. */
   flatT?: number;
   /** Spike strips still in the car (a patrol car starts with two; missing means untouched). */
   strips?: number;

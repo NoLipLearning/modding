@@ -26,6 +26,8 @@ export const TRUNK_OPEN_S = 3.5;
 export const STRIP_REACH = 1.3;
 /** Seconds before fleet services puts new tyres on a patrol car somebody is driving. */
 export const FLEET_S = 45;
+// Keep the tyre pop and short slowdown without turning the chase route into a car park.
+const CIVILIAN_LIMP_S = 3;
 /** Wheels in the car's own frame, in bit order: front left, front right, rear left, rear right. */
 export const WHEELS: readonly { x: number; z: number }[] = [
   { x: 0.8, z: 1.45 },
@@ -208,10 +210,21 @@ export function updateSpikes(world: World): void {
       // A wheel moves up to this far in a tick, so nothing skips over a strip at speed.
       const reach = 0.14 + (Math.abs(car.speed) * DT) / 2;
       let hit = 0;
+      const chase = world.pursuit;
+      let missionHit = false;
       WHEELS.forEach((wh, bit) => {
         if ((car.flats ?? 0) & (1 << bit)) return;
         const p = carPoint(car, wh);
-        if (laid.some((s) => toStrip(s, p) < reach)) hit |= 1 << bit;
+        for (const strip of laid) {
+          if (toStrip(strip, p) >= reach) continue;
+          hit |= 1 << bit;
+          // A strip left behind after the call must not start a queue either.
+          if (
+            chase &&
+            (chase.phase !== 'over' || (strip.t >= chase.startedAt && strip.t <= (chase.overAt ?? -1)))
+          )
+            missionHit = true;
+        }
       });
       if (hit) {
         const first = !car.flats;
@@ -225,9 +238,32 @@ export function updateSpikes(world: World): void {
           speed: Math.abs(car.speed),
           ...(car.police ? { police: true } : {}),
         });
+        if (
+          first &&
+          missionHit &&
+          car.ai &&
+          !car.police &&
+          !car.ambulance &&
+          car.rail === undefined &&
+          (car.ai.mode === 'drive' || car.ai.mode === 'yield')
+        ) {
+          car.flatT = 0;
+          car.ai.honkCool = CIVILIAN_LIMP_S;
+          world.events.push({ t: world.t, type: 'carHonk', id: car.id });
+        }
         if (first && car.police && !car.ai && !car.ambulance && car.rail === undefined)
           radio(world, FLAT_RADIO);
       }
+    }
+    // A civilian may be waiting for the convoy. Don't reinflate on top of the strip
+    // and trigger a second hit when the rear wheels finally cross it.
+    if (car.ai && car.flatT !== undefined && car.flats) {
+      car.flatT += DT;
+      if (car.flatT >= CIVILIAN_LIMP_S && !laid.some((s) => toStrip(s, car.pos) < 2.1)) {
+        delete car.flats;
+        delete car.flatT;
+      }
+      continue;
     }
     if (!car.flats || car.ai || car.ambulance || !car.police || car.rail !== undefined) continue;
     // The unit's own car: new tyres after a while, so a shift is never stuck at walking pace.

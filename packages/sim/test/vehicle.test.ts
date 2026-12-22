@@ -170,8 +170,11 @@ describe('patrol car', () => {
 
   test('a head-on hit on one corner glances the car away from that corner', () => {
     const w = patrol();
+    // One unbroken wall over the shopfronts: a doorway there now sits right where the car hits.
+    const wall = { minX: -9, maxX: -8.5, minZ: -73.5, maxZ: -56 };
+    w.level = { ...w.level, solids: [...w.level.solids, wall] };
     const car = w.cars[0]!;
-    // Square at the shop wall (x = -8.5), skewed 9 degrees so the front-left corner leads.
+    // Square at the test wall (x = -8.5), skewed 9 degrees so the front-left corner leads.
     car.pos = { x: -2.5, y: 0, z: -66 };
     const start = -Math.PI / 2 - 0.15;
     car.yaw = start;
