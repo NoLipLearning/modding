@@ -54,7 +54,12 @@ export function driveOff(world: World, route: string): void {
 
 const railFor = (world: World, route: string): Rail => {
   const path = world.incident.stopCar!.routes[route]!;
-  return railOf(world.level, { id: `stop:${world.incident.id}:${route}`, name: route, path, at: path.at(-1)! });
+  return railOf(world.level, {
+    id: `stop:${world.incident.id}:${route}`,
+    name: route,
+    path,
+    at: path.at(-1)!,
+  });
 };
 
 /** Something of the officer's in the way: how far the nose can still go. */

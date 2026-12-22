@@ -8,9 +8,7 @@
     "kind": "churchRoad"
   },
   "place": "Church Road",
-  "when": [
-    "day"
-  ],
+  "when": ["day"],
   "longGun": "unwarranted",
   "real": {
     "blurb": "A pickup with a busted taillight. The ticket is eighty dollars. All she has to do is sign it.",
@@ -39,10 +37,7 @@
   },
   "roles": {
     "driver": {
-      "exitAfter": [
-        900,
-        900
-      ],
+      "exitAfter": [900, 900],
       "staysInCar": true,
       "label": "Ms. Dobbins",
       "temper": "calm",
@@ -133,9 +128,7 @@
         "bottom": 10521184,
         "hair": 4864556
       },
-      "say": [
-        "We're just working."
-      ]
+      "say": ["We're just working."]
     },
     {
       "id": "onlooker",
@@ -147,9 +140,7 @@
         "calm": 1
       },
       "asHappened": "calm",
-      "say": [
-        "We saw the whole thing."
-      ]
+      "say": ["We saw the whole thing."]
     },
     {
       "id": "onlooker2",
@@ -161,60 +152,24 @@
         "calm": 1
       },
       "asHappened": "calm",
-      "say": [
-        "I didn't see anything."
-      ]
+      "say": ["I didn't see anything."]
     }
   ],
   "lines": {
-    "agit": [
-      "Are we about done?",
-      "I've got cattle.",
-      "It's just a light."
-    ],
-    "gunOut": [
-      "Over a taillight?",
-      "Put that up."
-    ],
-    "reach": [
-      "I'm getting my phone."
-    ],
-    "recording": [
-      "I'm calling my son."
-    ],
-    "stall": [
-      "Hang on."
-    ],
-    "refuse": [
-      "No.",
-      "No, I'm not.",
-      "I don't think so."
-    ],
-    "yelled": [
-      "Don't you holler at me."
-    ],
-    "calmOk": [
-      "I am calm."
-    ],
-    "calmMeh": [
-      "I'm calm. You calm down."
-    ],
-    "explainOk": [
-      "You said that."
-    ],
-    "explainNo": [
-      "You said that already."
-    ]
+    "agit": ["Are we about done?", "I've got cattle.", "It's just a light."],
+    "gunOut": ["Over a taillight?", "Put that up."],
+    "reach": ["I'm getting my phone."],
+    "recording": ["I'm calling my son."],
+    "stall": ["Hang on."],
+    "refuse": ["No.", "No, I'm not.", "I don't think so."],
+    "yelled": ["Don't you holler at me."],
+    "calmOk": ["I am calm."],
+    "calmMeh": ["I'm calm. You calm down."],
+    "explainOk": ["You said that."],
+    "explainNo": ["You said that already."]
   },
-  "talk": [
-    "calm",
-    "arrest"
-  ],
-  "radio": [
-    "backup",
-    "ems",
-    "shotsFired"
-  ],
+  "talk": ["calm", "arrest"],
+  "radio": ["backup", "ems", "shotsFired"],
   "objectives": [
     {
       "id": "contact",
@@ -427,10 +382,7 @@
     }
   ],
   "grading": {
-    "goodEndings": [
-      "cuffed",
-      "talked"
-    ]
+    "goodEndings": ["cuffed", "talked"]
   },
   "endings": [
     {
@@ -976,10 +928,7 @@
               "say": "I don't want to pay it."
             }
           ],
-          "random": [
-            "meansSigns",
-            "meansNo"
-          ]
+          "random": ["meansSigns", "meansNo"]
         },
         {
           "id": "meansNo",
@@ -1424,36 +1373,18 @@
       },
       "away": {
         "dist": 17,
-        "lines": [
-          "Are we done?",
-          "I'm gonna go check on my cattle."
-        ]
+        "lines": ["Are we done?", "I'm gonna go check on my cattle."]
       },
       "broken": {
-        "gun": [
-          "Over a taillight?"
-        ],
-        "any": [
-          "What are you doing?"
-        ]
+        "gun": ["Over a taillight?"],
+        "any": ["What are you doing?"]
       }
     },
     {
       "id": "gunOut",
       "within": 12,
-      "if": [
-        "gunOut",
-        "seated",
-        "!left:leave",
-        "!pulledOut"
-      ],
-      "ignores": [
-        "gun",
-        "order",
-        "shot",
-        "hit",
-        "tased"
-      ],
+      "if": ["gunOut", "seated", "!left:leave", "!pulledOut"],
+      "ignores": ["gun", "order", "shot", "hit", "tased"],
       "start": "a",
       "nodes": [
         {
@@ -1481,22 +1412,11 @@
     {
       "id": "hurtEarly",
       "within": 12,
-      "if": [
-        "tasedHer",
-        "seated",
-        "!left:leave",
-        "!pulledOut"
-      ],
+      "if": ["tasedHer", "seated", "!left:leave", "!pulledOut"],
       "when": {
         "event": "tased"
       },
-      "ignores": [
-        "gun",
-        "order",
-        "shot",
-        "hit",
-        "tased"
-      ],
+      "ignores": ["gun", "order", "shot", "hit", "tased"],
       "start": "a",
       "nodes": [
         {
@@ -1546,13 +1466,7 @@
           }
         ]
       },
-      "ignores": [
-        "gun",
-        "order",
-        "hit",
-        "tased",
-        "shot"
-      ],
+      "ignores": ["gun", "order", "hit", "tased", "shot"],
       "start": "a",
       "nodes": [
         {
@@ -1599,10 +1513,7 @@
           ],
           "branch": [
             {
-              "if": [
-                "stopped",
-                "!inYard"
-              ],
+              "if": ["stopped", "!inYard"],
               "next": "lost"
             },
             {
@@ -1655,13 +1566,7 @@
           }
         ]
       },
-      "ignores": [
-        "gun",
-        "order",
-        "hit",
-        "tased",
-        "cuffed"
-      ],
+      "ignores": ["gun", "order", "hit", "tased", "cuffed"],
       "start": "out",
       "nodes": [
         {
@@ -1733,10 +1638,7 @@
               "gap": 1
             }
           ],
-          "random": [
-            "talkOut",
-            "talkNo"
-          ]
+          "random": ["talkOut", "talkNo"]
         },
         {
           "id": "talkOut",
@@ -2089,13 +1991,7 @@
       "id": "custody",
       "within": 9,
       "if": "cuffed",
-      "ignores": [
-        "gun",
-        "order",
-        "hit",
-        "tased",
-        "cuffed"
-      ],
+      "ignores": ["gun", "order", "hit", "tased", "cuffed"],
       "start": "radio",
       "nodes": [
         {

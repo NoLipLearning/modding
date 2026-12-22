@@ -18,7 +18,7 @@ import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff } from
 import { hashSeed } from './modifiers';
 import { POSE_KEYS, type PoseKey } from './skeleton';
 import { runAct } from './stage';
-import { driveOff, stopCar } from './stopCar';
+import { driveOff, stopCar, stopCarMoving } from './stopCar';
 import { noteForce } from './combat';
 import { PULL_S } from './driver/ai';
 import { pointAt } from './points';
@@ -498,8 +498,7 @@ function run(world: World, st: SceneStep): number {
   else if ('window' in st) {
     const car = stopCar(world);
     if (car) car.windowTo = st.window;
-  }
-  else {
+  } else {
     if (!world.mission.flags.includes(st.flag)) world.mission.flags.push(st.flag);
     world.events.push({ t: world.t, type: 'flag', name: st.flag });
   }
@@ -533,6 +532,8 @@ function walkedOff(world: World, def: SceneScript): boolean {
   const who = def.with ?? 'driver';
   const p = person(world, who);
   if (s.dark || !p || (who === 'driver' && world.driver.escaped)) return false;
+  // It is they who have left, in the car.
+  if (who === 'driver' && stopCarMoving(world)) return false;
   // One that started further off than that isn't walked off from until he goes further still.
   const limit = def.away?.dist ?? Math.max(AWAY, (def.within ?? WITHIN) + 3);
   if (distanceTo(world, p.pos) <= limit) {

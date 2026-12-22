@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { buildCatalog, dist2d, type Vec3 } from '@ci/shared';
 import {
   callEnding,
+  computeReview,
   createWorld,
   emptyInput,
   pointAt,
@@ -10,6 +11,7 @@ import {
   stateHash,
   step,
   stopCar,
+  toRecording,
   type PlayerInput,
   type World,
 } from '../src/index';
@@ -41,7 +43,12 @@ function walkTo(w: World, name: string, near = 0.5, seconds = 25): void {
 }
 const texts = (w: World) =>
   w.events.flatMap((e) => (e.type === 'speak' || e.type === 'radio' ? [e.text] : []));
-const until = (w: World, seconds: number, done: () => boolean, extra: () => Partial<PlayerInput> = () => ({})) => {
+const until = (
+  w: World,
+  seconds: number,
+  done: () => boolean,
+  extra: () => Partial<PlayerInput> = () => ({}),
+) => {
   for (let i = 0; i < seconds * 30 && !done(); i++) go(w, extra());
   return done();
 };
@@ -56,7 +63,10 @@ function follow(w: World): Partial<PlayerInput> {
   const off = Math.atan2(Math.sin(want - me.yaw), Math.cos(want - me.yaw));
   const speed = dist > 40 ? 22 : dist > 18 ? 9 : 0;
   return {
-    move: { x: Math.max(-1, Math.min(1, -off * 2.5)), z: me.speed < speed ? 1 : me.speed > speed + 1 ? -0.6 : 0 },
+    move: {
+      x: Math.max(-1, Math.min(1, -off * 2.5)),
+      z: me.speed < speed ? 1 : me.speed > speed + 1 ? -0.6 : 0,
+    },
   };
 }
 
@@ -64,11 +74,25 @@ function follow(w: World): Partial<PlayerInput> {
 function asItWas(seed = 1, taser = true): World {
   const w = make(seed);
   walkTo(w, 'driverDoor', 0.6);
-  expect(until(w, 150, () => flag(w, 'writeIt'), () => face(w, w.driver.pos))).toBe(true);
+  expect(
+    until(
+      w,
+      150,
+      () => flag(w, 'writeIt'),
+      () => face(w, w.driver.pos),
+    ),
+  ).toBe(true);
   walkTo(w, 'patrolCar', 3.4);
   go(w);
   walkTo(w, 'driverDoor', 0.6);
-  expect(until(w, 300, () => flag(w, 'left:leave'), () => face(w, w.driver.pos))).toBe(true);
+  expect(
+    until(
+      w,
+      300,
+      () => flag(w, 'left:leave'),
+      () => face(w, w.driver.pos),
+    ),
+  ).toBe(true);
   // Back to the car and after it.
   const door = () => {
     const c = unit(w);
@@ -79,14 +103,35 @@ function asItWas(seed = 1, taser = true): World {
   go(w, { interact: true });
   go(w);
   expect(w.officer.seated).toBe(true);
-  expect(until(w, 80, () => flag(w, 'stopped') && flag(w, 'inYard') && unit(w).speed < 0.5, () => follow(w))).toBe(true);
+  expect(
+    until(
+      w,
+      80,
+      () => flag(w, 'stopped') && flag(w, 'inYard') && unit(w).speed < 0.5,
+      () => follow(w),
+    ),
+  ).toBe(true);
   go(w, { interact: true });
   go(w);
   expect(w.officer.seated).toBeFalsy();
   walkTo(w, 'driverDoor', 0.7);
-  expect(until(w, 30, () => sceneChoices(w).some((c) => c.choice.use), () => face(w, w.driver.pos))).toBe(true);
+  expect(
+    until(
+      w,
+      30,
+      () => sceneChoices(w).some((c) => c.choice.use),
+      () => face(w, w.driver.pos),
+    ),
+  ).toBe(true);
   go(w, { ...face(w, w.driver.pos), interact: true });
-  expect(until(w, 90, () => flag(w, 'lastWarning'), () => face(w, w.driver.pos, 0.3))).toBe(true);
+  expect(
+    until(
+      w,
+      90,
+      () => flag(w, 'lastWarning'),
+      () => face(w, w.driver.pos, 0.3),
+    ),
+  ).toBe(true);
   if (taser) {
     go(w, { ...face(w, w.driver.pos, 0.3), weapon: 2 });
     for (let i = 0; i < 40; i++) go(w, { ...face(w, w.driver.pos, 0.3), aim: true });
@@ -102,7 +147,14 @@ function asItWas(seed = 1, taser = true): World {
   expect(w.driver.state).toBe('cuffed');
   expect(until(w, 300, () => texts(w).some((t) => t.startsWith('All right, walk to my car')))).toBe(true);
   walkTo(w, 'unitDoor', 1.4);
-  expect(until(w, 300, () => w.mission.ended, () => face(w, w.driver.pos))).toBe(true);
+  expect(
+    until(
+      w,
+      300,
+      () => w.mission.ended,
+      () => face(w, w.driver.pos),
+    ),
+  ).toBe(true);
   return w;
 }
 
@@ -111,19 +163,127 @@ afterEach(() => {
   const w = last;
   const o = w.officer.pos;
   console.log(
-    w.events.filter((e) => !['footstep', 'cutOff'].includes(e.type)).map((e) => `${e.t.toFixed(1)} ${JSON.stringify({ ...e, t: undefined, a: undefined, b: undefined, ragdoll: undefined }).slice(0, 150)}`).join('\n'),
+    w.events
+      .filter((e) => !['footstep', 'cutOff'].includes(e.type))
+      .map(
+        (e) =>
+          `${e.t.toFixed(1)} ${JSON.stringify({ ...e, t: undefined, a: undefined, b: undefined, ragdoll: undefined }).slice(0, 150)}`,
+      )
+      .join('\n'),
     `\nEND ${w.t.toFixed(1)} officer ${o.x.toFixed(1)},${o.z.toFixed(1)} driver ${w.driver.state} ${w.driver.pos.x.toFixed(1)},${w.driver.pos.y.toFixed(1)},${w.driver.pos.z.toFixed(1)} truck ${stopCar(w)?.pos.x},${stopCar(w)?.pos.z} unit ${unit(w).pos.x.toFixed(1)},${unit(w).pos.z.toFixed(1)}`,
-    JSON.stringify(w.scene), w.mission.flags.join(),
+    JSON.stringify(w.scene),
+    w.mission.flags.join(),
   );
 });
+
+const endedAs = (w: World) => callEnding(CALL, computeReview(toRecording(w)))?.id;
+/** At the window, making the named choices as they come up (the rest are left to silence). */
+function atWindow(picks: string[], seed = 1): World {
+  const w = make(seed);
+  walkTo(w, 'driverDoor', 0.6);
+  until(
+    w,
+    420,
+    () => w.mission.ended || flag(w, 'left:leave'),
+    () => {
+      const c = sceneChoices(w).find((x) => picks.includes(x.choice.label));
+      return { ...face(w, w.driver.pos), ...(c ? { ask: c.id } : {}) };
+    },
+  );
+  return w;
+}
 
 describe('the eighty dollar ticket', () => {
   it('goes the way it went when the player lets it', () => {
     const w = asItWas();
     const all = texts(w);
     expect(all.some((t) => t.includes('country girl'))).toBe(true);
-    expect(callEnding(w)?.id).toBe('country');
+    expect(endedAs(w)).toBe('country');
     expect(scenePlaying(w)).toBe(false);
+    // Sitting in the back of the officer's car, wherever that was left.
+    expect(dist2d(w.driver.pos, unit(w).pos)).toBeLessThan(1.5);
+  });
+
+  it('can be done without the taser', () => {
+    const w = asItWas(2, false);
+    expect(texts(w).some((t) => t.includes('taser'))).toBe(false);
+    expect(endedAs(w)).toBe('quiet');
+  });
+
+  it.each([
+    [['Give it back, warn her'], 'warned'],
+    [['Go check on your cattle'], 'warned'],
+    [["Fine. It's a warning"], 'warned'],
+    [['Write "refused" and leave it'], 'refused'],
+    [['Let her sign it'], 'signed'],
+  ])('ends at the window: %s', (picks, ending) => {
+    const w = atWindow(picks);
+    until(w, 40, () => w.mission.ended);
+    expect(w.mission.ended).toBe(true);
+    expect(endedAs(w)).toBe(ending);
+  });
+
+  it('is lost when nobody follows her', () => {
+    const w = atWindow([]);
+    expect(flag(w, 'left:leave')).toBe(true);
+    until(w, 150, () => w.mission.ended);
+    expect(endedAs(w)).toBe('lost');
+  });
+
+  it('leaves when a gun comes out over a taillight', () => {
+    const w = make(3);
+    walkTo(w, 'driverDoor', 0.6);
+    until(
+      w,
+      12,
+      () => false,
+      () => face(w, w.driver.pos),
+    );
+    go(w, { weapon: 1 });
+    expect(until(w, 25, () => flag(w, 'left:leave'))).toBe(true);
+  });
+
+  it('leaves when she is tased in her seat in the first ten seconds', () => {
+    const w = make(4);
+    walkTo(w, 'driverDoor', 0.6);
+    go(w, { weapon: 2 });
+    for (let i = 0; i < 40; i++) go(w, { ...face(w, w.driver.pos, 0.9), aim: true });
+    go(w, { ...face(w, w.driver.pos, 0.9), aim: true, fire: true });
+    expect(until(w, 1, () => flag(w, 'tasedHer'))).toBe(true);
+    expect(until(w, 40, () => flag(w, 'left:leave'))).toBe(true);
+  });
+
+  it('stops short of a patrol car parked across the road, and the rest happens there', () => {
+    const w = make(5);
+    const c = unit(w);
+    c.pos = { x: -2.3, y: 0, z: 150 };
+    c.yaw = Math.PI / 2;
+    walkTo(w, 'driverDoor', 0.6);
+    until(
+      w,
+      420,
+      () => flag(w, 'left:leave'),
+      () => face(w, w.driver.pos),
+    );
+    w.officer.pos = { x: 0, y: 0, z: 140 };
+    expect(until(w, 60, () => flag(w, 'boxedIn'))).toBe(true);
+    const t = stopCar(w)!;
+    expect(150 - t.pos.z).toBeGreaterThan(3.5);
+    walkTo(w, 'driverDoor', 0.7);
+    expect(
+      until(
+        w,
+        60,
+        () => sceneChoices(w).some((x) => x.choice.use),
+        () => face(w, w.driver.pos),
+      ),
+    ).toBe(true);
+    go(w, { interact: true });
+    expect(until(w, 5, () => flag(w, 'pulledOut'))).toBe(true);
+    expect(dist2d(w.driver.pos, t.pos)).toBeLessThan(4);
+  });
+
+  it('comes out the same from the same keys', () => {
+    expect(stateHash(asItWas(7))).toBe(stateHash(asItWas(7)));
   });
 });
-void stateHash;

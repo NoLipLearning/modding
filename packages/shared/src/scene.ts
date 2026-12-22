@@ -15,7 +15,17 @@ const At = z.object({ x: z.number(), y: z.number(), z: z.number() });
 export const SCENE_POSES = ['chest', 'phone', 'reachOver', 'eat', 'none'] as const;
 export const SCENE_SOUNDS = ['phone', 'carDoor'] as const;
 export const SCENE_PROPS = ['cake'] as const;
-export const SCENE_ACTS = ['exit', 'pull', 'handsUp', 'kneel', 'layDown', 'load', 'run', 'reach', 'gone'] as const;
+export const SCENE_ACTS = [
+  'exit',
+  'pull',
+  'handsUp',
+  'kneel',
+  'layDown',
+  'load',
+  'run',
+  'reach',
+  'gone',
+] as const;
 
 /** What a script can ask about without raising a flag for it. Anything else in an `if` is a flag. */
 export const SCENE_WORDS = [
