@@ -68,6 +68,11 @@ to `out/trash` (the newest 60 are kept). Undo is forgotten when the app closes; 
   every line VoxCPM now voices). "Copy my notes for Claude" puts the review on the clipboard. Renting is folded
   away here: it packs a zip for a RunPod/Vast card, `rent-setup.sh` runs it there, and "Bring back" merges the results.
 
+  _Old lines on this computer_ finds recordings of words the game no longer has: it asks GitHub for the newest line list
+  and refuses to guess without it. It shows every line and the space first, and only then offers to delete them, for good.
+  Voices, tries, screams, voice samples, notes, Lab takes and Eric's own recordings are never on the list, and a person
+  keeps the old lines until all the new ones are made. Send also leaves lines out that are no longer in the game.
+
 **Man or woman:** the game decides, and the voice follows. Every bystander, walk-on and suspect has a fixed `sex` in
 `content/incidents/*.json`, and the cast sheet copies it. A voice made for the other sex, unless its measured pitch clearly
 fits after all, gets 3 new ones to pick from (_Fix wrong voices_, or _Sample everyone_). Until then the person is tagged

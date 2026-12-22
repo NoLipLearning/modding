@@ -49,6 +49,7 @@
   .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 6px } .keys { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 13px } .keys b { font-variant-numeric: tabular-nums } .keys { align-items: center; color: var(--ink) } .keys button { background: none; padding: 3px 7px; margin-left: -7px; font-size: 13px; color: var(--ink) } .keys button:hover, .keys [aria-pressed=true] { background: var(--raise) }
   .why { display: grid; gap: 9px } .why div { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 12px } .why b { font-size: 19px; text-align: right; font-variant-numeric: tabular-nums } .why p { margin: 0; font-size: 13.5px; line-height: 1.4 } .why p b { font-size: inherit }
   .plantable { background: var(--card); border-radius: 12px } .plantable table { border-collapse: separate; border-spacing: 0 } .plantable th { position: sticky; top: -12px; background: var(--raise); padding: 0; z-index: 2 } .plantable th button { width: 100%; background: none; padding: 9px 10px; font-size: 13px; color: var(--dim); text-align: inherit; white-space: nowrap; border-radius: 0 } .plantable th[aria-sort]:not([aria-sort=none]) button { color: var(--gold) } .plantable td { padding: 6px 10px } .plantable .num { text-align: right; font-variant-numeric: tabular-nums } .plantable tbody tr { cursor: pointer } .plantable tbody tr:hover { background: var(--raise) } .plantable td .face { width: 30px; height: 30px; border-radius: 7px; object-fit: cover; vertical-align: middle; margin-right: 9px } .plantable .whom { display: flex; align-items: center } .plantable .go { background: none; padding: 0; text-align: left; font-weight: 600 } .plantable .z { opacity: .35 }
+  .oldrows { max-height: 260px; overflow: auto; margin-top: 8px } .oldrows > div { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 4px 10px 4px 0; border-bottom: 1px solid var(--line) } .oldrows .clip { display: grid; place-items: center; width: 36px; height: 30px; padding: 0; margin: 0; grid-template-columns: 1fr } .oldrows .clip::before { background: none; height: 30px }
   #toast { position: fixed; left: 50%; bottom: 52px; transform: translateX(-50%); background: var(--ink); color: #14191c; border-radius: 10px; padding: 8px 10px 8px 16px; display: flex; gap: 12px; align-items: center; z-index: 9; box-shadow: 0 8px 26px #000a; font-weight: 600 } #toast button { padding: 5px 12px }
   #list button { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; text-align: left; background: none; border-radius: 0; padding: 5px 10px; font-weight: 400; line-height: 1.3; border-bottom: 1px solid var(--line) }
   #list button.on { background: var(--sel) } #list button.air { box-shadow: inset 4px 0 0 var(--gold) } #list img, #list i { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; background: var(--raise); display: block } #list b, #list small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
@@ -186,6 +187,10 @@
   </div>
   <div class="card" id="rentdl" hidden><h2>You are on the rented card</h2><p><a href="/api/results.zip">Download results</a> when it is done, then bring them back on your PC.</p></div>
   <div class="card"><h2>Files on this computer</h2><p class="dim small" id="outdir"></p><div class="row"><button data-open="">Voice folder</button><button data-open="cast">People</button><button data-open="lab">Lab takes</button><button data-open="keepers">Kept takes</button></div></div>
+  <div class="card" id="oldcard"><h2>Old lines on this computer</h2>
+    <p class="dim">Recordings of words the game no longer has. Looking deletes nothing. Voices, tries, screams, your notes, Lab takes and your own recordings are never on the list.</p>
+    <div class="row"><button id="oldlook">Look for old lines</button><button id="oldgo" hidden></button></div>
+    <div id="oldlist"></div></div>
   <details class="card" id="rent"><summary><b>Rent a faster graphics card</b> (about $0.35 an hour, roughly 3 to 4 times as fast)</summary>
     <ol>
       <li><button id="pack">Pack for the rented card</button> makes a zip with the scripts, line list and voice clips. Finished clips are left out.</li>
@@ -255,7 +260,7 @@ async function tick() {
   const L = S.log || [], cut = l => l.slice(l.indexOf('|') + 1);
   $('#lastlog').textContent = L.length ? cut(L[L.length - 1]) : '';
   const log = $('#log'); if (!log.hidden) { const end = log.scrollHeight - log.scrollTop - log.clientHeight < 40, h = log.dataset.h; set(log, L.map(l => `<span class="${esc(l.slice(0, l.indexOf('|')))}">${esc(cut(l))}</span>`).join('\n')); if (h !== log.dataset.h && end) log.scrollTop = 1e9; }
-  $('#outdir').textContent = S.out || ''; $('#rentdl').hidden = !S.rented; $('#sendcard').hidden = !!S.rented; $('#rent').hidden = !!S.rented;
+  $('#outdir').textContent = S.out || ''; $('#rentdl').hidden = !S.rented; $('#sendcard').hidden = !!S.rented; $('#oldcard').hidden = !!S.rented; $('#rent').hidden = !!S.rented;
   if (!settingsShown && S.settings) showSettings(S.settings);
   if (!S.task && wasTask) { load[tab](); if (tab !== 'people') loadPeople(); if (tab !== 'lab') loadLab(); if (!/lines|plan/.test(tab)) loadLines(); }
   if (S.ready && !wasReady) loadPeople(); wasReady = S.ready;
@@ -360,7 +365,7 @@ function buttons() {
   doNext = !people.length ? '' : fix ? 'fixwrong' : todo ? 'review' : none && !busy ? 'sample' : left && !busy ? 'makeloved' : loved && !busy ? 'tosend' : '';
   $('#next').hidden = !doNext; $('#next').textContent = { fixwrong: `Fix ${fix} wrong voice${fix === 1 ? '' : 's'}`, review: `Review ${todo}`, sample: `Sample ${none}`, makeloved: `Make the rest (${left.toLocaleString()})`, tosend: 'Send to game' }[doNext] || '';
   $('#goesin').textContent = `Going in: ${loved} people you love${unheard ? ` and ${unheard} you have not decided on` : ''}.${wrong ? ` Left out: ${wrong} with the wrong voice.` : ''}`;
-  for (const b of ['sample', 'go', 'soundgo', 'speedgo', 'sendgo', 'pack']) $('#' + b).disabled = busy; $('#fixwrong').disabled = !fix; $('#makeloved').disabled = busy || !left; if ($('#usewin')) $('#usewin').disabled = busy; $('#review').disabled = !todo;
+  for (const b of ['sample', 'go', 'soundgo', 'speedgo', 'sendgo', 'pack', 'oldgo']) $('#' + b).disabled = busy; $('#fixwrong').disabled = !fix; $('#makeloved').disabled = busy || !left; if ($('#usewin')) $('#usewin').disabled = busy; $('#review').disabled = !todo;
   $$('[data-act=make]').forEach(b => b.disabled = busy);
 }
 $('#next').onclick = () => $('#' + doNext)?.click();
@@ -554,7 +559,7 @@ $$('input[name=prec], #graphs, #heard, #words, #voices input').forEach(i => i.on
 
 // ---- lab
 async function loadLab() {
-  const j = await get('lab'); labTakes = j.takes; presets = j.presets;
+  const j = await get('lab'); if (!j.takes) return; labTakes = j.takes; presets = j.presets;
   if (!$('#preset').options.length) {
     $('#preset').innerHTML = Object.entries(presets).map(([k, p]) => `<option value="${k}">${esc(p.label)}</option>`).join('') + '<option value="">Any line you type</option>';
     ($('#preset').onchange = () => { const p = presets[$('#preset').value]; if (p) { $('#style').value = p.style; $('#text').value = p.text; } })();
@@ -620,6 +625,25 @@ function blind(pairs) {
 }
 
 // ---- send & rent
+// ---- old lines: look first, then delete
+const size = b => b >= 2 ** 30 ? `${(b / 2 ** 30).toFixed(1)} GB` : `${Math.max(b ? 1 : 0, Math.round(b / 2 ** 20))} MB`;
+let old = null;
+$('#oldlook').onclick = async () => {
+  $('#oldlook').disabled = true; $('#oldgo').hidden = true; $('#oldlist').innerHTML = '<p class="dim">Looking…</p>';
+  old = await get('old').catch(() => ({ error: 'The studio did not answer. Try again.' })); $('#oldlook').disabled = false;
+  if (!old.ok) { $('#oldlist').innerHTML = `<p class="bad">${esc(old.error)}</p>`; return; }
+  const G = { people: "People's own voices", shared: 'Shared voices made here', batch: 'The first big batch, in shared voices' }, sum = k => Object.values(old.groups).reduce((t, g) => t + g[k], 0), n = sum('n');
+  old.n = n; old.size = size(sum('bytes'));
+  $('#oldgo').hidden = !n; $('#oldgo').textContent = `Delete ${plural(n, 'old line')} (${old.size})`;
+  $('#oldlist').innerHTML = (n ? `<ul>${Object.entries(old.groups).filter(([, g]) => g.n).map(([k, g]) => `<li>${G[k]}: <b>${g.n.toLocaleString()}</b> (${size(g.bytes)})</li>`).join('')}</ul>` : '<p>No old lines to delete.</p>')
+    + (old.waiting.n ? `<p class="dim small">${plural(old.waiting.n, 'more old line')} of ${plural(old.waiting.people, 'person').replace('persons', 'people')} stay until all their new lines are made.</p>` : '')
+    + (old.gone.length ? `<p class="dim small">No longer in the game, voice kept: ${esc(old.gone.join(', '))}.</p>` : '')
+    + (n ? `<details><summary>See every line on the list</summary><div class="oldrows">${old.lines.slice(0, 3000).map(l => `<div>${l.f ? `<button class="clip" data-f="${esc(l.f)}" aria-label="Play"></button>` : '<span></span>'}<span>${esc(l.t)}</span><span class="dim small">${esc(ROLE[l.w.slice(1)] || l.w)}</span></div>`).join('')}${old.lines.length > 3000 ? `<p class="dim">and ${(old.lines.length - 3000).toLocaleString()} more</p>` : ''}</div></details>` : '');
+};
+$('#oldgo').onclick = async () => {
+  if (!old?.n || !confirm(`Delete ${plural(old.n, 'old line')} for good (${old.size})? This cannot be undone. Your voices, tries, notes and own recordings stay.`)) return;
+  $('#oldgo').hidden = true; $('#oldlist').innerHTML = '<p>Deleting. The bar at the top says when it is done.</p>'; await post('delete-old');
+};
 $('#sendgo').onclick = () => confirm('Copy finished voices into the game and save them to GitHub?') && post('send', { cast: $('#sendcast').checked, prune: $('#sendprune').checked });
 $('#copyreview').onclick = async () => {
   const r = await get('review'), txt = `Voice Studio notes (${r.updated}):\n` + r.people.map(x => `- ${x.name} (${x.id}): ${x.verdict || 'no verdict'}${x.note ? `, note: "${x.note}"` : ''}, prompt: ${x.prompt}`).join('\n');
