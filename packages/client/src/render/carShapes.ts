@@ -1,6 +1,7 @@
 import { civilianTrim, wheelFace } from './civilianTrim';
 import * as THREE from 'three';
 import { Kit } from './carKit';
+import { TRUCK_DOOR, truckDoor, truckParts } from './truckShape';
 
 /**
  * The shapes of the car bodies. A body is the extruded side profile (wheel arches cut out, hood and
@@ -12,7 +13,9 @@ import { Kit } from './carKit';
  * simulation seat anchors stay where they were. Car frame: +x to the driver's side, +z forward.
  */
 
-export type CarType = 'sedan' | 'pickup' | 'hatch';
+/** `workTruck` is only ever asked for by name (the $80 ticket stop); traffic never picks it. */
+export type CarType = TrafficType | 'workTruck';
+type TrafficType = 'sedan' | 'pickup' | 'hatch';
 export const CAR_TYPES: readonly CarType[] = ['sedan', 'pickup', 'hatch'];
 
 type Spec = {
@@ -27,7 +30,7 @@ type Spec = {
   rw: number;
   archR: number;
 };
-const SPECS: Record<CarType, Spec> = {
+const SPECS: Record<TrafficType, Spec> = {
   sedan: { roof: 1.52, fb: 0.95, ft: 0.7, rb: -1.62, rt: -1.28, rw: -1.45, archR: 0.42 },
   hatch: { roof: 1.56, fb: 0.95, ft: 0.7, rb: -2.08, rt: -1.88, rw: -1.45, archR: 0.42 },
   pickup: { roof: 1.6, fb: 0.95, ft: 0.72, rb: -1.5, rt: -1.45, rw: -1.5, archR: 0.4 },
@@ -36,6 +39,7 @@ const SPECS: Record<CarType, Spec> = {
 export const BELT = 0.96;
 /** The front door's hinge, as the sim and the traffic stop expect it. */
 export const DOOR_PIVOT = new THREE.Vector3(0.93, 0.62, 0.85);
+export const doorPivot = (type: CarType): THREE.Vector3 => (type === 'workTruck' ? TRUCK_DOOR : DOOR_PIVOT);
 /** Where the B-pillar (and the front door's rear edge) is. */
 const BPILLAR = -0.3;
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -45,7 +49,7 @@ const smooth = (t: number) => {
 };
 
 /** The lower body: side profile extruded across, with a small chamfer, then the plan tapered. */
-function bodyGeo(type: CarType, police: boolean): THREE.BufferGeometry {
+function bodyGeo(type: TrafficType, police: boolean): THREE.BufferGeometry {
   const sp = SPECS[type];
   const s = new THREE.Shape();
   const bot = 0.36;
@@ -132,7 +136,7 @@ function doorParts(k: Kit, s: number, o: THREE.Vector3, sp: Spec, police: boolea
   k.box('chrome', 0.09, 0.07, 0.012, X(0.09), o.y + 0.44, o.z - 0.176);
 }
 
-function carParts(k: Kit, type: CarType, police: boolean): void {
+function carParts(k: Kit, type: TrafficType, police: boolean): void {
   const sp = SPECS[type];
   const { roof, fb, ft, rb, rt } = sp;
   const gy = roof - 0.05;
@@ -256,19 +260,26 @@ export function carGeometry(type: CarType, police: boolean): CarGeo {
   let c = cache.get(key);
   if (!c) {
     const k = new Kit();
-    carParts(k, type, police);
-    k.put('paint', bodyGeo(type, police));
+    const truck = type === 'workTruck';
+    if (truck) truckParts(k);
+    else {
+      carParts(k, type, police);
+      k.put('paint', bodyGeo(type, police));
+    }
+    const hang = (kit: Kit, s: number, o: THREE.Vector3) =>
+      truck ? truckDoor(kit, s, o) : doorParts(kit, s, o, SPECS[type], police);
+    const at = doorPivot(type);
     const body = k.build();
     const d = new Kit();
-    doorParts(d, 1, V(0, 0, 0), SPECS[type], police);
+    hang(d, 1, V(0, 0, 0));
     const door = d.build();
     // The passenger-side front door sits fixed on the body: build it into the body set.
     const k2 = new Kit();
-    doorParts(k2, -1, V(-DOOR_PIVOT.x, DOOR_PIVOT.y, DOOR_PIVOT.z), SPECS[type], police);
+    hang(k2, -1, V(-at.x, at.y, at.z));
     const fixed = k2.build();
     // And the driver-side one, used when the car has no opening door.
     const k3 = new Kit();
-    doorParts(k3, 1, V(DOOR_PIVOT.x, DOOR_PIVOT.y, DOOR_PIVOT.z), SPECS[type], police);
+    hang(k3, 1, V(at.x, at.y, at.z));
     const fixedR = k3.build();
     for (const [k4, g] of Object.entries(fixed)) body[`L:${k4}`] = g;
     for (const [k4, g] of Object.entries(fixedR)) body[`R:${k4}`] = g;
