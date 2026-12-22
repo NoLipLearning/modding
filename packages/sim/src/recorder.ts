@@ -1,5 +1,6 @@
 import { faceOf } from './faces';
 import { defOf } from './driver/personality';
+import type { StageBody } from './stage';
 import type { Grading, Intent, SimEvent, Site, Temper } from '@ci/shared';
 import { stripsIn } from './spikes';
 import { callKind } from './pacing';
@@ -99,6 +100,7 @@ function suspectFrame(d: Driver, t: number): Frame['driver'] {
       ? { expression: d.reaction }
       : {}),
     ...(d.personality ? { personality: d.personality.id } : {}),
+    ...stageFrame(d.stage),
   };
 }
 
@@ -160,17 +162,27 @@ const KEY_EVENTS = new Set([
   'grab',
 ]);
 
+/** What someone holds, wears and looks at because the call's stage says so. */
+const stageFrame = (s: StageBody | undefined) => ({
+  ...(s?.hold ? { hold: s.hold } : {}),
+  ...(s?.wear?.length ? { wear: s.wear } : {}),
+  ...(s?.gaze !== undefined ? { gaze: s.gaze } : {}),
+});
+
 /** Someone drew, dropped or swapped something between these two frames: the video must keep both. */
 function changedHands(a: Frame, b: Frame) {
   const tool = (x: Frame['officer'], y?: Frame['officer']) =>
     x.weapon !== y?.weapon || x.lg !== y.lg || x.seated !== y.seated || x.alive !== y.alive;
   const held = (x: Frame['driver'], y?: Frame['driver']) =>
-    x.gunOut !== y?.gunOut || x.knifeOut !== y.knifeOut || x.phoneOut !== y.phoneOut;
+    x.gunOut !== y?.gunOut || x.knifeOut !== y.knifeOut || x.phoneOut !== y.phoneOut || x.hold !== y.hold;
   return (
     tool(a.officer, b.officer) ||
     held(a.driver, b.driver) ||
     a.groundGun.visible !== b.groundGun.visible ||
     a.groundGun.item !== b.groundGun.item ||
+    a.pieces !== b.pieces ||
+    a.litter !== b.litter ||
+    a.civilians?.some((x, i) => x.hold !== b.civilians?.[i]?.hold || x.wear !== b.civilians?.[i]?.wear) ||
     a.others?.length !== b.others?.length ||
     a.extras?.length !== b.extras?.length ||
     a.others?.some((x, i) => tool(x, b.others?.[i])) ||
@@ -296,7 +308,10 @@ export function recordFrame(world: World): void {
       pose: c.pose.slice(),
       phone: c.phoneOut,
       gone: c.state === 'gone',
+      ...stageFrame(c.stage),
     })),
+    ...(world.pieces ? { pieces: world.pieces } : {}),
+    ...(world.litter ? { litter: world.litter } : {}),
     ...(world.k9 && world.k9.phase !== 'waiting' && world.k9.phase !== 'gone'
       ? {
           k9: {
@@ -333,7 +348,8 @@ export function toRecording(world: World): Recording {
     ...(world.incident.from ? { from: world.incident.from } : {}),
     levelId: world.level.id,
     ...(world.site ? { siteId: world.site.id } : {}),
-    ...(world.opts.siteDef ? { site: world.opts.siteDef } : {}),
+    // A place made on the spot, or dressed for this call: the video needs it as it was.
+    ...(world.site && (world.opts.siteDef || world.incident.stage) ? { site: world.site } : {}),
     frames: world.frames,
     events: world.events,
     duration: last ? last.t : 0,

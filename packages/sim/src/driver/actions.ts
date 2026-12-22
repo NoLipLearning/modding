@@ -11,6 +11,7 @@ import { chance, replyBeat } from '../dialogue/beats';
 import { LOST_PLACE_ODDS } from '../dialogue/interrupt';
 import { COMMON } from '../dialogue/story';
 import { say } from '../dialogue/floor';
+import { endDoing } from '../stage';
 
 /** "Walk back" brings him this close to the officer (metres), then he stops. */
 export const WALKBACK_STOP = 2.4;
@@ -20,6 +21,7 @@ const BODY_RADIUS = 0.3;
 export function setState(world: World, s: DriverState): void {
   const d = world.driver;
   if (d.state === s) return;
+  if (s !== 'standing') endDoing(world, d, s !== 'flee');
   d.state = s;
   d.t = 0;
   delete d.grab;

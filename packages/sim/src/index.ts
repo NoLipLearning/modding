@@ -24,6 +24,7 @@ export {
 } from './world';
 export { findPath, navGrid, walkable } from './nav';
 export { pointAt } from './points';
+export { posed, runAct, type Litter, type PieceState, type StageBody, type StageFrame } from './stage';
 export { collide, OFFICER_RADIUS } from './player';
 export * from './skeleton';
 export { raycast, lineOfSight, driverSkeleton, suspectSkeleton, walkerIndex, type RayHit } from './raycast';

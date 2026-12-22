@@ -1,0 +1,225 @@
+import * as THREE from 'three';
+import type { Frame } from '@ci/sim';
+import { buildItem, ITEM_KINDS, type ItemKind } from './itemModels';
+import { dropModel, paint, PartKit, shine } from './partKit';
+
+/**
+ * What people in a call's scene hold and wear on top of their clothes (`hold` and `wear` in an
+ * incident's `stage`; the names are in docs/staging.md). Held things are built lying the way they
+ * stand on a table (up +y) and turned into the fist here; worn things are built in the space of the
+ * joint they hang from.
+ */
+const H = Math.PI / 2;
+
+/** Things in a hand, standing on their base at the origin. */
+const HOLDS: Record<string, () => THREE.Group> = {
+  glass: () =>
+    new PartKit()
+      .add(paint(0xbcd6e0, 0.35), new THREE.CylinderGeometry(0.036, 0.03, 0.1, 10, 1, true), [0, 0.05, 0])
+      .tube(0x9ab8c4, [0.031, 0.031, 0.012], [0, 0.006, 0])
+      .build('hold:glass'),
+  cup: () =>
+    new PartKit()
+      .tube(0xf0ece0, [0.038, 0.028, 0.11], [0, 0.055, 0])
+      .tube(0x5a3a22, [0.041, 0.041, 0.012], [0, 0.115, 0])
+      .tube(0xa87848, [0.0375, 0.033, 0.05], [0, 0.06, 0])
+      .build('hold:cup'),
+  keys: () =>
+    new PartKit()
+      .box(0x1c1e26, [0.034, 0.06, 0.016], [0, 0.03, 0])
+      .add(shine(0xe04030, 1.2), new THREE.BoxGeometry(0.014, 0.012, 0.004), [0, 0.042, 0.009])
+      .add(paint(0xc8ccd2, 0.35), new THREE.TorusGeometry(0.02, 0.003, 4, 10), [0, -0.005, 0])
+      .box(0xc9a24a, [0.012, 0.06, 0.004], [0.012, -0.045, 0], [0, 0, 0.25])
+      .box(0xc8ccd2, [0.012, 0.055, 0.004], [-0.012, -0.042, 0.003], [0, 0, -0.3])
+      .build('hold:keys'),
+  towel: () =>
+    new PartKit()
+      .box(0xe8e4d8, [0.12, 0.06, 0.09], [0, 0.02, 0], [0.2, 0.3, 0])
+      .box(0xd8d2c0, [0.08, 0.12, 0.03], [0.02, -0.05, 0.02], [0.1, 0, 0.2])
+      .box(0xb02a22, [0.06, 0.02, 0.05], [-0.01, 0.045, 0], [0.2, 0.3, 0])
+      .build('hold:towel'),
+  chips: () =>
+    new PartKit()
+      .box(0xe0a020, [0.15, 0.2, 0.05], [0, 0.1, 0])
+      .box(0xd23a2a, [0.152, 0.06, 0.052], [0, 0.11, 0])
+      .box(0xf6e8b0, [0.15, 0.014, 0.012], [0, 0.206, 0])
+      .box(0xf6e8b0, [0.15, 0.014, 0.012], [0, -0.004, 0])
+      .build('hold:chips'),
+  milk: () =>
+    new PartKit()
+      .box(0xf4f4f0, [0.09, 0.15, 0.09], [0, 0.075, 0])
+      .tube(0xf4f4f0, [0.022, 0.05, 0.04], [0, 0.17, 0])
+      .tube(0x2a5ab0, [0.024, 0.024, 0.02], [0, 0.2, 0])
+      .box(0x2a5ab0, [0.092, 0.05, 0.092], [0, 0.07, 0])
+      .build('hold:milk'),
+};
+/** Every name `hold` may use. */
+export const HOLD_KINDS: readonly string[] = [
+  ...Object.keys(HOLDS),
+  ...ITEM_KINDS.filter((k) => k !== 'pistol' && k !== 'cuffs'),
+];
+
+/** Items modelled lying along +x that point out of the fist instead of standing in it. */
+const LYING: readonly string[] = ['knife', 'flashlight', 'phone', 'licence', 'wallet', 'baggie'];
+
+/** One held or put-down thing, resting on its base at the origin. */
+export function buildHold(kind: string): THREE.Group | null {
+  const make = HOLDS[kind];
+  if (make) return make();
+  return HOLD_KINDS.includes(kind) ? buildItem(kind as ItemKind) : null;
+}
+
+/** Turned to sit in the right fist: with the forearm level, a glass stands upright. */
+function inFist(kind: string): THREE.Group | null {
+  const model = buildHold(kind);
+  if (!model) return null;
+  const g = new THREE.Group();
+  g.add(model);
+  if (LYING.includes(kind)) {
+    // Long side along the arm, face turned up toward the holder.
+    model.quaternion.setFromRotationMatrix(
+      new THREE.Matrix4().makeBasis(
+        new THREE.Vector3(0, -1, 0),
+        new THREE.Vector3(0, 0, 1),
+        new THREE.Vector3(-1, 0, 0),
+      ),
+    );
+    model.position.set(0, -0.06, 0.03);
+  } else {
+    model.rotation.x = H;
+    model.position.set(0, -0.045, -0.03);
+  }
+  return g;
+}
+
+type Worn = {
+  on: 'spine' | 'neck' | 'hips';
+  make: () => THREE.Group;
+  update?: (g: THREE.Group, t: number) => void;
+};
+
+/** Straps over both shoulders and a bag on the back. `h` is how full it is. */
+function backpack(hex: number, dark: number): PartKit {
+  const k = new PartKit();
+  k.box(hex, [0.36, 0.4, 0.17], [0, 0.27, -0.24]);
+  k.tube(hex, [0.18, 0.18, 0.17], [0, 0.46, -0.24], [H, 0, 0], 12);
+  k.box(dark, [0.28, 0.17, 0.05], [0, 0.17, -0.34]);
+  k.box(dark, [0.29, 0.02, 0.055], [0, 0.265, -0.34]);
+  k.box(dark, [0.08, 0.03, 0.03], [0, 0.65, -0.21]);
+  for (const s of [-1, 1]) {
+    k.box(dark, [0.055, 0.34, 0.02], [s * 0.15, 0.32, 0.155], [0.08, 0, 0]);
+    k.box(dark, [0.055, 0.02, 0.34], [s * 0.15, 0.5, -0.01], [0, 0, 0]);
+    k.box(dark, [0.04, 0.02, 0.3], [s * 0.2, 0.14, 0], [0, 0, 0]);
+  }
+  return k;
+}
+
+const steamMat = () =>
+  new THREE.MeshBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.34,
+    depthWrite: false,
+    fog: true,
+  });
+let steamShared: THREE.MeshBasicMaterial | null = null;
+const PUFFS = 5;
+
+const WEARS: Record<string, Worn> = {
+  backpack: { on: 'spine', make: () => backpack(0x2c4a7a, 0x1a2c4c).build('wear:backpack') },
+  whiteBackpack: { on: 'spine', make: () => backpack(0xf2f0e8, 0xb8b4a8).build('wear:whiteBackpack') },
+  /** The white one with a hot chicken in it: a spreading grease patch, and steam out of the top. */
+  chickenBackpack: {
+    on: 'spine',
+    make: () => {
+      const k = backpack(0xf2f0e8, 0xb8b4a8);
+      const grease = paint(0xb07a2a, 0.12);
+      k.add(grease, new THREE.CircleGeometry(0.1, 12), [0.05, 0.36, -0.327], [0, Math.PI, 0]);
+      k.add(grease, new THREE.CircleGeometry(0.055, 10), [-0.06, 0.31, -0.3275], [0, Math.PI, 0]);
+      k.add(grease, new THREE.CircleGeometry(0.075, 10), [0.182, 0.26, -0.24], [0, H, 0]);
+      const g = k.build('wear:chickenBackpack');
+      steamShared ??= steamMat();
+      for (let i = 0; i < PUFFS; i++) {
+        const p = new THREE.Mesh(new THREE.IcosahedronGeometry(0.06, 1), steamShared);
+        p.castShadow = p.receiveShadow = false;
+        p.userData.puff = i / PUFFS;
+        g.add(p);
+      }
+      return g;
+    },
+    update: (g, t) => {
+      for (const p of g.children) {
+        if (p.userData.puff === undefined) continue;
+        const k = (t * 0.45 + Number(p.userData.puff)) % 1;
+        p.position.set(0.05 * Math.sin(t * 1.3 + k * 9), 0.62 + k * 0.5, -0.25 - 0.07 * k);
+        p.scale.setScalar(0.35 + 1.1 * Math.sin(Math.PI * k));
+      }
+    },
+  },
+};
+/** Every name `wear` may use. */
+export const WEAR_KINDS: readonly string[] = Object.keys(WEARS);
+
+export type Carry = {
+  /** What is in the right hand (undefined: nothing). */
+  hold(kind: string | undefined): void;
+  wear(kinds: readonly string[] | undefined): void;
+  update(t: number): void;
+};
+
+/** The things one body carries. Models are built when they first change, never per frame. */
+export function createCarry(
+  hand: THREE.Object3D,
+  at: { spine: THREE.Object3D; neck: THREE.Object3D; hips: THREE.Object3D },
+): Carry {
+  let held: THREE.Group | null = null;
+  let heldKind: string | undefined;
+  let worn: { g: THREE.Group; update?: Worn['update'] }[] = [];
+  let wornKey = '';
+  return {
+    hold(kind) {
+      if (kind === heldKind) return;
+      heldKind = kind;
+      if (held) dropModel(held);
+      held = kind ? inFist(kind) : null;
+      if (held) hand.add(held);
+    },
+    wear(kinds) {
+      const key = kinds?.join() ?? '';
+      if (key === wornKey) return;
+      wornKey = key;
+      for (const w of worn) dropModel(w.g);
+      worn = (kinds ?? []).flatMap((k) => {
+        const def = WEARS[k];
+        if (!def) return [];
+        const g = def.make();
+        at[def.on].add(g);
+        return [{ g, ...(def.update ? { update: def.update } : {}) }];
+      });
+    },
+    update(t) {
+      for (const w of worn) w.update?.(w.g, t);
+    },
+  };
+}
+
+/** Things people put down or dropped, lying where the frame says. */
+export function createLitter(scene: THREE.Object3D): { apply(list: Frame['litter']): void } {
+  let shown: Frame['litter'];
+  let models: THREE.Group[] = [];
+  return {
+    apply(list) {
+      if (list === shown) return;
+      shown = list;
+      for (const m of models) dropModel(m);
+      models = (list ?? []).flatMap(({ item, pos, ry }) => {
+        const m = buildHold(item);
+        if (!m) return [];
+        m.position.set(pos.x, pos.y, pos.z);
+        m.rotation.y = ry;
+        scene.add(m);
+        return [m];
+      });
+    },
+  };
+}

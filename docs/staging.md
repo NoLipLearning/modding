@@ -1,0 +1,82 @@
+# Staging a call: things, places and moves
+
+How a call's place is dressed and what the people in it do. The words people say are in
+`docs/writing-voice.md`; this is everything they point at. It is all content: one `stage` block in
+the incident file, and `act`s in its triggers and conversations.
+
+See every pose, prop and piece with its name: `npm run dev`, then `/stage.html?show=people`
+(or `holds`, `wears`, `pieces`; `&turn=1.5` walks round them).
+
+```json
+"stage": {
+  "pieces": [
+    { "id": "stool", "kind": "stoolDown", "at": "suspectStart", "off": { "x": 0.8 }, "rotY": 0.4 },
+    { "kind": "brokenBottle", "at": "suspectStart", "off": { "x": -0.6, "z": 0.5 } }
+  ],
+  "people": {
+    "otherMan": { "do": "sitFloor", "arms": "holdNose", "off": { "x": 1.2 } },
+    "driver": { "to": "otherMan", "hold": "glass" }
+  }
+}
+```
+
+## Pieces: things that stand there only during this call
+
+| Field           | Meaning                                                                                                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `kind`          | the model: one of the names on `/stage.html?show=pieces` (code: `client/src/render/setKit.ts`)                                                                                       |
+| `at`, `off`     | a point of the place (or `suspectCar`), and metres from it in the scene's own direction. For a car +z is ahead of it and +x its left side. `off.y` is height, for a table or a shelf |
+| `rotY`, `scale` | turn (radians) and size                                                                                                                                                              |
+| `solid`         | `{ w, h, d }`: a box that stops people and bullets. It stays solid even if the piece is `gone`, so leave it off anything that disappears                                             |
+| `id`            | needed when an act changes it, or someone walks or looks to it                                                                                                                       |
+| `gone`          | `true`: not there at first                                                                                                                                                           |
+| `sites`         | only at these places, for a call that can happen at several                                                                                                                          |
+
+`car` in the stage is laid over the stopped car's own settings: `{ "color": 1193046, "plate": "..." }`.
+
+## People: how they are when you arrive
+
+The key is `driver` (the main suspect), `extra1`, `extra2` or a bystander's id.
+
+| Field       | Meaning                                                                                                                                                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `at`, `off` | start somewhere else than their start point                                                                                                                               |
+| `do`        | the body: `stand`, `sit` (with `h`, the seat's height: 0.45 a couch, 0.75 a bar stool), `sitFloor`, `crouch`, `lie`, `lean`. An arms word works here too                  |
+| `arms`      | `foldArms`, `hipHands`, `call` (phone at the ear: add `"hold": "phone"`), `drink`, `holdNose`, `holdArm`, `handsBack`, `carry`, `hover` (hand near the waistband), `free` |
+| `to`        | who or what they face: a person, `officer`, a piece's id, a point                                                                                                         |
+| `hold`      | in the right hand: see `/stage.html?show=holds` (`client/src/render/carryKit.ts`). A drink is sipped by itself                                                            |
+| `wear`      | a list, over their clothes: see `/stage.html?show=wears`                                                                                                                  |
+| `shy`       | looks away whenever you look at them                                                                                                                                      |
+| `hidesBack` | keeps their front to you, so you never see what is on their back unless they turn                                                                                         |
+
+Whatever they are doing ends by itself when something stronger happens: an order that works, a shot,
+a taser, cuffs, a run, a fight. What they held falls to the ground; what they wear stays on.
+
+## Acts: what changes while the call plays
+
+`{ "act": { ... } }` in a trigger's `do`, or as a step of a conversation.
+
+```json
+{ "act": { "who": "driver", "do": "walk", "to": "otherMan", "stop": 1.2, "then": "foldArms" } }
+{ "act": { "who": "driver", "do": "point", "to": "otherMan" } }
+{ "act": { "who": "kara", "do": "stand", "hold": null } }
+{ "act": { "who": "driver", "put": true, "to": "counterStart" } }
+{ "act": { "piece": "stool", "set": "gone" } }
+```
+
+- **Once:** `point`, `shove`, `pat`, `wave`, `keys`, `tryHandle`. About a second and a half (`secs`
+  changes it), then back to what they were doing.
+- **`look`** needs `to`: eyes and head go there for 3 seconds (`secs`).
+- **`walk`** needs `to`: goes round walls and furniture, stops `stop` metres short, then does `then`.
+  If there is no way there they stay put.
+- **`hold`, `put`, `wear`, `unwear`:** `put` sets down what they hold, at their feet or on `to`.
+- **Pieces:** `set` is `gone`, `here`, or a word the piece's own `update` knows.
+
+An act for someone who isn't on this run (a bystander who didn't turn up) does nothing.
+
+## Adding a model
+
+One function in `setKit.ts` or `carryKit.ts`, standing on the ground at the origin and facing +z.
+`PartKit` merges it to one draw per material. No real lights (one slows the whole town): use
+`shine`. `packages/client/test/setKit.test.ts` checks its size and cost, and that every name a call
+uses exists. A person, piece or point that isn't there stops the call from loading, with the reason.

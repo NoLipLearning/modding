@@ -10,6 +10,7 @@ import {
 } from './generator';
 import { loadLevel, placeBuildings } from './level';
 import { decorateLevel } from './decor';
+import { dressSite, stagePeople } from './stageSite';
 
 /** Every playable call and the levels they use, checked against each other. */
 export type Catalog = {
@@ -47,6 +48,7 @@ export function buildCatalog(levelFiles: unknown[], incidentFiles: unknown[]): C
     const missing = missingPoints(level, inc);
     if (missing.length)
       throw new Error(`incident ${inc.id} uses points its places don't have: ${missing.join(', ')}`);
+    checkStage(level, inc);
     incidents.push(inc);
   };
   for (const raw of incidentFiles) {
@@ -78,6 +80,33 @@ export function buildCatalog(levelFiles: unknown[], incidentFiles: unknown[]): C
   for (let i = 0; i < incidents.length; i++) incidents[i] = withWalkOns(incidents[i]!, walkOns);
   incidents.sort((a, b) => a.mission - b.mission);
   return { levels, incidents };
+}
+
+/** A call's stage must fit every place it can happen, and its acts must name people and pieces it has. */
+function checkStage(level: Level, inc: Incident): void {
+  const people = stagePeople(inc);
+  const pieces = new Set((inc.stage?.pieces ?? []).flatMap((p) => p.id ?? []));
+  const wrong = (what: string) => new Error(`incident ${inc.id}: ${what}`);
+  for (const who of Object.keys(inc.stage?.people ?? {}))
+    if (!people.includes(who)) throw wrong(`its stage places "${who}", who isn't on the call`);
+  const sites = (level.sites ?? []).filter((s) => s.kinds.includes(inc.site.kind));
+  for (const s of sites) dressSite(level, s, inc);
+  const target = (t: string) =>
+    t === 'officer' ||
+    people.includes(t) ||
+    pieces.has(t) ||
+    sites.every((s) => s.points?.[t] || level.points[t] || s.adds?.props?.some((p) => p.id === t));
+  for (const [who, p] of Object.entries(inc.stage?.people ?? {}))
+    if (p.to && !target(p.to)) throw wrong(`${who} faces "${p.to}", which isn't there`);
+  for (const t of inc.triggers ?? [])
+    for (const a of t.do) {
+      if (!('act' in a)) continue;
+      const act = a.act;
+      if ('piece' in act) {
+        if (!pieces.has(act.piece)) throw wrong(`trigger ${t.id} changes "${act.piece}", which isn't there`);
+      } else if (!people.includes(act.who)) throw wrong(`trigger ${t.id}: nobody is called "${act.who}"`);
+      else if (act.to && !target(act.to)) throw wrong(`trigger ${t.id}: there is no "${act.to}"`);
+    }
 }
 
 /** Every level point a call names (where people start, run to and leave by, and `near` checks). */
