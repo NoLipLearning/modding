@@ -62,8 +62,8 @@ D = json.loads(r'''[
 [102, "driver", 0.7, "He shot me! You see that? He shot me!"],
 [103, "driver", 0.7, "Ow! What are you hitting me for? Hit him!"],
 [104, "driver", 0.7, "Ah! My mouth! Okay!"],
-[105, "driver", 0.7, "AAAAGH! OKAY! STOP!"],
-[106, "driver", 0.7, "GAAAH! FUCK! FUCK!"],
+[105, "driver", 0.7, "Aah! Aah, okay! Okay! Stop!"],
+[106, "driver", 0.7, "GAAAH! Fuck! Fuck!"],
 [107, "driver", 0.7, "Aah! Aah, that's in my eyes! Who does that?"],
 [108, "driver", 0.7, "Get your knee off! Get off my neck, man!"],
 [109, "driver", 0.7, "I'm not even fighting you!"],
@@ -84,7 +84,7 @@ D = json.loads(r'''[
 [124, "otherMan", 0.7, "Aah! Why me? Why'd you shoot me?"],
 [125, "otherMan", 0.7, "Ow! Not the nose! Not the nose!"],
 [126, "otherMan", 0.7, "Hey, hey, whoa, I'm sitting! I'm sitting down!"],
-[127, "otherMan", 0.7, "AAAGH! I'M THE ONE WHO GOT HIT!"],
+[127, "otherMan", 0.7, "Aah! I'm the one who got hit!"],
 [128, "otherMan", 0.7, "I can't breathe out of my nose! Hang on!"]
 ]''')
 URL = f'http://127.0.0.1:{os.getenv("PD_PORT", "8766")}/api/'
