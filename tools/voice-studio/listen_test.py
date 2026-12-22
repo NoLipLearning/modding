@@ -132,7 +132,7 @@ print('FILES', box, 'scene', round(sum(A[-1][1:]), 1), 's')
 try:
     from faster_whisper import WhisperModel
     m = WhisperModel('base.en', device='cpu', compute_type='int8', cpu_threads=4)
-except Exception as e: m = None; print('no transcripts:', type(e).__name__)
+except Exception as e: m = None; print(f'WORD CHECK DID NOT RUN ({type(e).__name__}): nobody listened back, so the lines below are neither right nor wrong.')
 norm = lambda t: re.sub(r"[^a-z0-9' ]", '', t.lower().replace('-', ' ')).split()
 T = {l[0]: l for l in D}
 for n, at, secs in A + B:
@@ -140,5 +140,5 @@ for n, at, secs in A + B:
     if m:
         a = load(got[l[1] + '|' + l[3]]); a = np.interp(np.arange(0, len(a), 3), np.arange(len(a)), np.convolve(a, np.ones(3) / 3, 'same')).astype(np.float32)
         h = ' '.join(x.text.strip() for x in m.transcribe(a, language='en', condition_on_previous_text=False)[0])
-    print(f'#{n} {l[1]} {secs}s {"ok" if norm(h) == norm(l[3]) else "CHECK said: " + l[3] + " || heard: " + h}', flush=True)
+    print(f'#{n} {l[1]} {secs}s {"not checked: " + l[3] if not m else "ok" if norm(h) == norm(l[3]) else "CHECK said: " + l[3] + " || heard: " + h}', flush=True)
 print('DONE')
