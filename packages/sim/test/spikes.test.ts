@@ -20,6 +20,7 @@ import {
   restore,
   snapshot,
   stateHash,
+  startPursuit,
   stepAll,
   STRIP_LEN,
   stripsIn,
@@ -143,6 +144,42 @@ describe('spike strips', () => {
     press(w, without);
     expect(w.officers[without]!.strip).toBe(true);
     expect(stripsIn(car)).toBe(0);
+  });
+
+  test('two civilians hit pursuit spikes, honk once each and clear the lane without a permanent stop', () => {
+    const w = patrol(true);
+    const lead = carOnAStraight(w);
+    const behind = structuredClone(lead);
+    behind.id = 'following';
+    behind.pos = carPoint(lead, { x: 0, z: -13 });
+    w.cars = [...w.cars.filter((c) => !c.ai), lead, behind];
+    expect(startPursuit(w, { point: 'fifth-main', seed: 2, countdown: 60 })).toBe(true);
+    stripAhead(w, lead, 9);
+    const start = { ...lead.pos };
+    tick(w, {}, 30 * 9);
+    for (const car of [lead, behind]) {
+      expect(w.events.some((e) => e.type === 'spiked' && e.id === car.id)).toBe(true);
+      expect(w.events.filter((e) => e.type === 'carHonk' && e.id === car.id)).toHaveLength(1);
+      expect(car.ai!.mode).toBe('drive');
+      expect(car.flats).toBeUndefined();
+      expect(Math.hypot(car.pos.x - start.x, car.pos.z - start.z)).toBeGreaterThan(15);
+    }
+    expect(w.strips).toHaveLength(1);
+    expect(types(w)).not.toContain('pulledOver');
+  });
+
+  test('a strip left from the call still lets passing traffic clear after the chase', () => {
+    const w = patrol(true);
+    const car = carOnAStraight(w);
+    w.cars = w.cars.filter((c) => !c.ai || c === car);
+    startPursuit(w, { point: 'fifth-main', seed: 2 });
+    stripAhead(w, car, 9);
+    w.pursuit!.phase = 'over';
+    w.pursuit!.overAt = w.t;
+    tick(w, {}, 30 * 7);
+    expect(types(w)).toContain('spiked');
+    expect(car.ai!.mode).toBe('drive');
+    expect(car.flats).toBeUndefined();
   });
 
   test('a car that crosses a strip gets flats and stops within 60 metres; it is not a traffic stop', () => {

@@ -72,10 +72,16 @@ export const BANTER_LINES: readonly string[] = [
   'All units, the lieutenant would like to remind you he is available for questions. He is not.',
   'Unit 5, your plant is dying. Please advise.',
   'All units, a caller reports the Earth is flat. Nearest unit, please go and check the edge.',
-  'Be advised, the man in the foil hat is back. He brought hats for everyone. They fit.',
-  'All units, the holding cell camera is working. Please note that it is working.',
   'Nine callers say Epstein did not kill himself. Dispatch agrees. Dispatch also needs the line free.',
   'Unit 7, the birds on the wire are birds. We asked. Please come down.',
+  'All units, caller says they know who killed Epstein. Caller will only talk to the dog.',
+  'Unit 4, that body in the river was a mannequin. The other one was not. Go back.',
+  'All units, stop telling prisoners they are going to get Epsteined. We got another letter.',
+  'Be advised, somebody wrote "they are coming" in the holding cell. It was empty all week.',
+  'Unit 9, caller says her husband was swapped. She wants to keep the new one.',
+  'All units, there are lights over the water tower again. Nobody shoot at them this time.',
+  'Unit 2, the man on the roof says the Earth is flat. Please talk him down before he checks.',
+  'All units, somebody is putting foil on the cruisers. The radios sound great. Leave it for now.',
 ];
 
 /** Lines that only fit a crew: two or more officers on the shift (plan O9). */

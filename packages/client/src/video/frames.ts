@@ -51,6 +51,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
   const k = b.t > a.t ? Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))) : 0;
   return {
     t,
+    ...(a.atShot && t === a.t ? { atShot: a.atShot } : {}),
     officer: lerpOfficer(a.officer, b.officer, k),
     ...(a.others ? { others: a.others.map((o, j) => lerpOfficer(o, b.others?.[j] ?? o, k)) } : {}),
     driver: lerpSuspect(a.driver, b.driver, k),
@@ -76,7 +77,8 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
               pos: lv(w.pos, n.pos, k),
               yaw: w.yaw + wrapAngle(n.yaw - w.yaw) * k,
               phase: lerp(w.phase, n.phase, k),
-              ...(n.down || w.down ? { down: true } : {}),
+              ...(w.down ? { down: true } : {}),
+              ...(w.pose ? { pose: w.pose } : {}),
             };
           }),
         }
@@ -119,4 +121,13 @@ function lerpEms(a: NonNullable<Frame['ems']>, b: Frame['ems'], k: number): NonN
           }
         : a.gurney,
   };
+}
+
+// Preserve ordinary post-impact playback, even when seeking back across the hold.
+export function shotFrame(f: Frame): Frame {
+  const s = f.atShot;
+  if (!s) return f;
+  if (!s.si) return { ...f, driver: s.driver, groundGun: s.groundGun };
+  if (!f.extras?.[s.si - 1]) return f;
+  return { ...f, extras: f.extras.map((d, i) => (i === s.si - 1 ? s.driver : d)), groundGun: s.groundGun };
 }

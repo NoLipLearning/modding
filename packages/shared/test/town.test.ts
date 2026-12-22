@@ -7,6 +7,7 @@ import {
   missingPoints,
   placeBuildings,
   solidParts,
+  serviceAprons,
   surfaceAt,
 } from '../src/index';
 import type { Level } from '../src/index';
@@ -191,4 +192,123 @@ describe('town guard rails', () => {
     // No real fuel brand on the radio or on a sign.
     expect(spoken.includes('SHELL STATION')).toBe(false);
   });
+});
+
+test('public services have working doors, clear paths and paved frontage', () => {
+  const required = [
+    'POST OFFICE',
+    'FIRE & EMS',
+    'TOWN HALL',
+    'MAIN ST CLINIC',
+    'PUBLIC LIBRARY',
+    'CEDAR SCHOOL',
+    'PUBLIC WORKS',
+  ];
+  for (const name of required) {
+    const matches = town.buildings!.filter((b) => b.sign === name);
+    expect(matches, name).toHaveLength(1);
+    const b = matches[0]!,
+      a = b.area;
+    const x = (a.minX + a.maxX) / 2,
+      z = (a.minZ + a.maxZ) / 2;
+    const front =
+      b.facing === 's' ? [x, a.minZ - 0.85] : [b.facing === 'w' ? a.minX - 0.85 : a.maxX + 0.85, b.door ?? z];
+    expect(surfaceAt(town, front[0]!, front[1]!), name).toBe('concrete');
+    expect(b.shell, name).toBe(true);
+    const dx = b.facing === 's' ? x : b.facing === 'w' ? a.minX : a.maxX;
+    const dz = b.facing === 's' ? a.minZ : (b.door ?? z);
+    const doors = town.doors!.filter((d) => {
+      const cx = d.hinge.x + (Math.cos(d.rotY) * d.width) / 2;
+      const cz = d.hinge.z - (Math.sin(d.rotY) * d.width) / 2;
+      return Math.hypot(cx - dx, cz - dz) < 0.1;
+    });
+    expect(doors, name).toHaveLength(1);
+    expect(doors[0]!.locked, name).toBeFalsy();
+    // A hinge can exist even when the generated wall covers its door.
+    const opening = town.interior!.walls.some(({ from, to, openings }) => {
+      const vx = to.x - from.x,
+        vz = to.z - from.z;
+      const len = Math.hypot(vx, vz);
+      return openings?.some((o) => {
+        if (o.kind !== 'door' || o.width < doors[0]!.width) return false;
+        const t = (o.at + o.width / 2) / len;
+        return Math.hypot(from.x + t * vx - dx, from.z + t * vz - dz) < 0.1;
+      });
+    });
+    expect(opening, name).toBe(true);
+    if (name === 'FIRE & EMS' || name === 'PUBLIC WORKS') {
+      expect(dz - z, name).toBeGreaterThan((a.maxZ - a.minZ) * 0.3);
+    }
+    expect(
+      town.solids.some(
+        (s) => front[0]! > s.minX && front[0]! < s.maxX && front[1]! > s.minZ && front[1]! < s.maxZ,
+      ),
+      name,
+    ).toBe(false);
+  }
+});
+
+test('both service garages have unobstructed aprons all the way to the road', () => {
+  const bays = serviceAprons(town);
+  expect(bays).toHaveLength(2);
+  for (const a of bays) {
+    expect(town.solids.filter((s) => overlap(a, s))).toEqual([]);
+    const z = (a.minZ + a.maxZ) / 2;
+    expect(surfaceAt(town, a.maxX + 0.1, z)).toBe('road');
+    for (let x = a.minX + 0.1; x < a.maxX; x += 0.25) expect(surfaceAt(town, x, z)).toBe('concrete');
+  }
+});
+
+test('street signs only name streets that actually meet', () => {
+  for (const p of town.props) {
+    const names = p.params?.names as string[] | undefined;
+    if (!names || names.length !== 2) continue;
+    const [a, b] = names.map((n) => roads(town).find((s) => s.name === n)!.area);
+    expect(overlap(a!, b!), names.join(' / ')).toBe(true);
+  }
+});
+
+test('walking and traffic loops clear solid objects, including their return leg', () => {
+  for (const [paths, margin] of [
+    [town.walks, 0.28],
+    [town.routes, 0.97],
+  ] as const) {
+    for (const path of paths ?? []) {
+      const points = path.points;
+      for (let i = 0; i < points.length; i++) {
+        const a = points[i]!,
+          b = points[(i + 1) % points.length]!;
+        const dx = b.x - a.x,
+          dz = b.z - a.z;
+        // Intersect the entire segment against each footprint expanded by a body or half a car.
+        for (const r of town.solids) {
+          let start = 0,
+            end = 1;
+          for (const [p, v, min, max] of [
+            [a.x, dx, r.minX, r.maxX],
+            [a.z, dz, r.minZ, r.maxZ],
+          ] as const) {
+            if (v === 0) {
+              if (p <= min - margin || p >= max + margin) end = -1;
+              continue;
+            }
+            const lo = (min - margin - p) / v,
+              hi = (max + margin - p) / v;
+            start = Math.max(start, Math.min(lo, hi));
+            end = Math.min(end, Math.max(lo, hi));
+          }
+          if (start < end) throw new Error(path.id + ' segment ' + i + ' crosses ' + JSON.stringify(r));
+        }
+        const steps = Math.ceil(Math.hypot(dx, dz) * 4);
+        for (let j = 0; j < steps; j++) {
+          const t = j / steps,
+            x = a.x + t * dx,
+            z = a.z + t * dz;
+          const surface = surfaceAt(town, x, z);
+          if (surface === 'grass' || (paths === town.routes && surface !== 'road'))
+            throw new Error(path.id + ' leaves pavement at ' + x + ',' + z);
+        }
+      }
+    }
+  }
 });

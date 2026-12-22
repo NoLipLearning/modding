@@ -86,7 +86,9 @@
         ],
         "chatThanks": [
           "You're THANKING me? Oh. Oh, no. I'm going to cry. Sorry.",
-          "Thank YOU! For being so nice! About a thing I'm probably going to jail for!"
+          "Thank YOU! For being so nice! About a thing I'm probably going to jail for!",
+          "You're welcome! Is that a trap? You're welcome either way!",
+          "Nobody with a gun has ever thanked me before. I liked it. Is that bad?"
         ],
         "chatSorry": [
           "No no no, I'm sorry! You said sorry and I said sorry. We're both sorry now.",
@@ -107,7 +109,10 @@
         "I've never been pulled over before. Is this going well? It feels like it's going badly.",
         "I've already picked my prison nickname. It's 'Please.'",
         "I read about Epstein on the toilet once. Am I on a list now?",
-        "I don't believe the flat Earth thing. I just watched the one video. Okay, nine."
+        "I'm not a conspiracy person, but somebody killed Epstein. Sorry. I don't know why I said that.",
+        "If I end up in a cell, can you actually check on me? Not Epstein check?",
+        "My roommate says the Earth's flat and I just go yeah, because he's bigger than me.",
+        "I saw a thing about body bags and FEMA and I haven't slept since, like, Thursday."
       ],
       "questionsBack": [
         {
@@ -267,8 +272,11 @@
         "I sponsor the department softball team. The Paid Leave Sluggers. You're welcome.",
         "What's your badge number? I'm not threatening you. I just collect them.",
         "I'll be mentioning how long this took. Favourably, I hope. Up to you.",
-        "The chief told me what really happened to Epstein. Well. He coughed when I asked.",
-        "I've seen the edge of the Earth. Private tour. Members only."
+        "I've seen the edge of the Earth. Private tour. Members only.",
+        "Everybody in this town knows Epstein was murdered. Your chief knows. Ask him. Actually don't ask him.",
+        "I had dinner with a guy from that jail. He got real quiet when I brought it up.",
+        "You think you people run this town? You don't even know who runs this town.",
+        "I paid eleven grand for a bunk in a bunker. The chief's right next to me."
       ],
       "questionsBack": [
         {
@@ -426,7 +434,10 @@
         "I am not a person. I am a man. There's a difference. Tab seven.",
         "Are you operating under your oath right now? I'm asking for the binder.",
         "The Earth is flat, officer. You have no jurisdiction past the edge. Tab nine.",
-        "Epstein didn't kill himself. I have that notarized."
+        "They strangled Epstein in a federal building and you want to see MY paperwork?",
+        "There's a wall of ice around the whole Earth and men with guns on it.",
+        "Your birth certificate is a stock. They're trading you right now, officer. You're down.",
+        "NASA's never shown me one real photo. I've written to them a lot."
       ],
       "questionsBack": [
         {
@@ -576,7 +587,11 @@
         "Man, your job must be so stressful. Do you get a nap? You should get a nap.",
         "Is that dog a cop? Oh. That's not a dog. Never mind.",
         "What if the Earth's flat, but, like, on both sides?",
-        "Epstein didn't kill himself, man. Anyway. You want a chip?"
+        "Epstein didn't kill himself, man. Anyway. You want a chip?",
+        "Dude, they killed Epstein. Like, killed him killed him. And then it was just... Monday.",
+        "Okay so if the Earth's spinning, why am I not, like, throwing up all the time?",
+        "I'm pretty sure I died in 2012 and this is just what's on after.",
+        "My buddy licked a bird once. He said it tasted like batteries, man."
       ],
       "questionsBack": [
         {
@@ -731,7 +746,10 @@
         "Chat wants to know if the mustache is department issue.",
         "Chat wants your badge number. And your skincare routine.",
         "Chat wants you to say Epstein didn't kill himself. Blink if you're not allowed.",
-        "Poll's up, officer. Flat Earth is winning. I'm so proud of them."
+        "Chat's just spamming Epstein. Guys. Guys, there's a cop right here, you're gonna get me killed.",
+        "If this stream cuts out, they got me. If it's buffering, that's just my phone, chat, relax.",
+        "Somebody donated five bucks to say your badge is fake and the moon is too.",
+        "I did a flat Earth stream once and my own mom unsubscribed. Worth it."
       ],
       "questionsBack": [
         {
@@ -881,7 +899,10 @@
         "If it's a ticket, I'll take the ticket. I'll take two. Just hand me something.",
         "My boss is going to think I'm dead. That would honestly be easier to explain.",
         "Epstein didn't kill himself, the moon's fake, whatever you want to hear. Can I go?",
-        "The Earth's flat. It's a straight line. I should be there by now."
+        "Somebody murdered Epstein and got clean away and you're out here doing taillights. Come on!",
+        "The moon's fake, the Earth's flat, I don't care, I'm late! Write the thing!",
+        "They're gonna shut the whole grid off by Friday, so honestly, mail me the ticket.",
+        "Oh my God, the guy who killed Epstein was in and out faster than this!"
       ],
       "questionsBack": [
         {
@@ -1044,7 +1065,10 @@
         "I always say, if you're going to do something, explain it twice.",
         "Not to go on about it, but the whole thing started with a coupon.",
         "So I looked up one thing about Epstein, and now I own a corkboard.",
-        "The moon landing was real. The parking was fake. Let me back up."
+        "See, they said the cameras broke. The same night. My toaster's got a better record than that.",
+        "My wife says stop bringing up Epstein at funerals. When else are people gonna sit there?",
+        "I measured the lake with a laser, took me two weekends, and there's no curve.",
+        "Hitler got out, you know. Argentina. Had a dog down there and everything. I've seen the dog."
       ],
       "questionsBack": [
         {
@@ -1222,7 +1246,10 @@
         "*sighs* How long is this going to take. Like, in TikToks.",
         "Not to be rude, but you have, like, big substitute-teacher energy.",
         "Epstein didn't kill himself. Can I go now.",
-        "My science teacher said the Earth's flat. We, like, have a sub now."
+        "Everybody knows somebody killed Epstein. Like, literally my grandma knows.",
+        "Birds aren't real. No, I'm not explaining it to you. You're, like, forty.",
+        "We're probably in a simulation, so, like, this ticket is fake.",
+        "My dad thinks the moon's a hologram. He's got custody on weekends."
       ],
       "questionsBack": [
         {
@@ -1391,8 +1418,11 @@
         "Do you ever feel like you're being watched? By an audience? Because I do. It's you.",
         "I'm going to need a minute to process. In the car. With a monologue.",
         "When this is a movie, I'd like to be played by someone with cheekbones.",
-        "They shot the moon landing on a soundstage, and nobody thanked the crew!",
-        "Epstein did not kill himself! Sorry. I've been told I project."
+        "Epstein did not kill himself! Sorry. I've been told I project.",
+        "They MURDERED that man in his cell and everyone just went to brunch! Brunch!",
+        "I auditioned for a moon landing once. They told us it was a car commercial.",
+        "If I'm found dead tonight, I want it known I had tickets for Saturday!",
+        "My acting teacher vanished after he said the Earth was flat. Well, he moved. Allegedly he moved."
       ],
       "questionsBack": [
         {

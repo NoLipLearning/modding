@@ -55,8 +55,9 @@ test('a 6-minute horde round: no slowdown, its recording stays a few seconds lon
 });
 
 test("a call's recording thins old stretches but keeps 10 frames a second around every shot", () => {
-  // A 6-minute call, frames only (thinning reads nothing else): a shot every 20 s.
-  const frames = Array.from({ length: 30 * 360 }, (_, i) => ({ t: i / 30 }) as Frame);
+  // A 6-minute call, where nobody draws or drops anything: a shot every 20 s.
+  const still = { officer: { weapon: 1 }, driver: { gunOut: false }, groundGun: { visible: false } };
+  const frames = Array.from({ length: 30 * 360 }, (_, i) => ({ ...still, t: i / 30 }) as unknown as Frame);
   const events = Array.from({ length: 18 }, (_, i) => ({ t: 5 + i * 20, type: 'shot' }));
   const w = { t: 360, frames, events } as unknown as World;
   thinFrames(w);
