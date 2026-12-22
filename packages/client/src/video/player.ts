@@ -13,6 +13,7 @@ import {
   type VideoPlan,
 } from '@ci/director';
 import { callLooks, darkAt, headlineFor, POSES, type Frame, type Recording, type Review } from '@ci/sim';
+import { createPieceMusic, musicPiece } from '../audio/pieceMusic';
 import { sceneSound } from '../audio/sceneSound';
 import { isPhoneVoice, suspectSlot, siteLevel, type SimEvent } from '@ci/shared';
 import { createCameraRig } from '../camera/rig';
@@ -116,6 +117,7 @@ export function createVideoPlayer(d: VideoDeps) {
   const rig = createCameraRig();
   const tools = createChestReplay(d);
   const exporter = createExporter(d.screen);
+  const partyMusic = createPieceMusic();
   let cutaway = createCutaway(d.views.level.root);
   let cutRoot = d.views.level.root;
   let rec: Recording | null = null;
@@ -468,6 +470,7 @@ export function createVideoPlayer(d: VideoDeps) {
 
   function exit(): void {
     exporter.stop();
+    partyMusic.stop();
     stopSpeech();
     active = false;
     controls.hide();
@@ -950,6 +953,7 @@ export function createVideoPlayer(d: VideoDeps) {
         ears.set(0, 0, -1).applyQuaternion(cam.quaternion),
         earsUp.set(0, 1, 0).applyQuaternion(cam.quaternion),
       );
+      partyMusic.update(live && !dark ? musicPiece(level?.props) : undefined, f.pieces, cam.position);
       tools.pose(fo, camIdx, t, r.bobX * 0.6, r.bobY, live ? dt * speed : 0);
       if (camOff) d.chest.camOff(camOff.lower, camOff.reach, camOff.press);
       const sec = !reconstruction && !dashOn && phase === 'play' ? secAt(f, fo) : null;

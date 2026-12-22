@@ -53,108 +53,90 @@
     {
       "id": "stall",
       "odds": 0.3,
-      "intents": [
-        "fight",
-        "comply",
-        "flee"
-      ]
+      "intents": ["fight", "comply", "flee"]
     },
     {
       "id": "pullAway",
       "odds": 0.3,
-      "intents": [
-        "comply",
-        "flee"
-      ]
+      "intents": ["comply", "flee"]
     },
     {
       "id": "boltPatdown",
       "odds": 0.25,
-      "intents": [
-        "flee"
-      ]
+      "intents": ["flee"]
     }
   ],
   "maxTwists": 1,
   "dispatch": [
     {
       "at": 1.4,
-      "text": "Unit 12, noise complaint at {address}, unit 3B. Caller says the bass is moving her furniture. It is two in the afternoon on a Tuesday."
+      "text": "Unit twelve, noise complaint, Alder Court, three B. Three C called it in. She called yesterday too."
     },
     {
       "at": 25,
-      "text": "Unit 12, caller adds it has been the same song for two hours."
+      "text": "Twelve, she's calling again. She says you're standing right there."
     }
   ],
   "commandText": {
-    "explain": "Hey. Police. Your neighbors can hear this in their teeth. Turn it down and nobody has to go anywhere.",
-    "backup": "Unit 12, requesting backup, Alder Court 3B. It's a party."
+    "explain": "Police. Your neighbors can hear this. You need to turn it down.",
+    "backup": "Unit twelve, can I get another unit at Alder Court, three B? It's a party."
   },
   "lines": {
     "agit": [
-      "It's a celebration, man!",
-      "Do you know what day it is? Neither do I. That's the vibe.",
-      "The neighbors don't understand art.",
-      "This is a private event. You're not on the list.",
-      "I'm DJ Mayhem. I don't do 'down'.",
-      "Bro, the drop hasn't even dropped yet.",
-      "We're celebrating my divorce. And my new couch. Mostly the couch.",
-      "My lease says 'quiet enjoyment'. I'm enjoying it. Loudly.",
-      "The speaker is rented. If it goes quiet, they charge me.",
-      "Everyone here is a professional. Professional what? Partying."
-    ],
-    "gunOut": [
-      "Whoa! Over a playlist?!",
-      "It's a noise complaint, man! Put that away!",
-      "Okay! Okay! The music's off! In my heart!",
-      "They wanted it QUIETER!"
-    ],
-    "reach": [
-      "Hold on, let me grab the remote.",
-      "Wait, my phone's controlling the speaker!",
-      "Let me just pause it. Let me pause it."
-    ],
-    "recording": [
-      "Bro, the whole party's filming you.",
-      "You're on my story right now.",
-      "Say hi to my followers. All forty."
+      "It's the middle of the day, man.",
+      "We were about to stop anyway.",
+      "Everybody's being cool in there.",
+      "She complains about everything."
     ],
     "stall": [
-      "Let me finish this song first.",
-      "One more song. Then I'll come out.",
-      "I'm not leaving my own party.",
-      "Can we talk after the drop?"
+      "Let me just go tell them first.",
+      "Give me one second.",
+      "Can I just finish, hang on, there's somebody in the bathroom."
     ],
     "refuse": [
-      "You can't take my speaker.",
-      "That speaker is a family member.",
-      "Nobody touches the aux cord. House rules."
-    ],
-    "yelled": [
-      "You don't need to shout, I can hear you over the bass. Barely.",
-      "Dude, you're louder than the music.",
-      "Okay, okay, inside voice. Both of us."
+      "You don't have to go in there.",
+      "It's not my speaker, I can't let you take it.",
+      "I don't think I'm allowed to say yes to that."
     ],
     "calmOk": [
-      "Alright. Alright. I'll turn it down.",
-      "Fine. The party's over. Everyone's sad now.",
-      "Okay. Volume four. Final offer."
+      "Okay. I'll turn it off. My bad.",
+      "Alright. We'll wrap it up.",
+      "Yeah. Yeah, no, you're right."
     ],
     "calmMeh": [
-      "Whatever. Volume twenty-nine.",
-      "Fine. I'm calm. The bass isn't.",
-      "Can I at least finish the song?"
+      "I'm calm. It's just loud in there.",
+      "Yeah, sure, okay.",
+      "I'm so calm. I'm honestly about to fall asleep."
     ],
     "explainOk": [
-      "Oh. She can hear it in her teeth? That's actually impressive.",
-      "Okay. My bad. I'll tell everyone to go home.",
-      "Fine. I'll wrap it up. Party's moving to the parking lot."
+      "Okay. That's fair. I'd be mad too.",
+      "Yeah, no, I'd call too.",
+      "Okay. I'll tell them. They're not gonna like it."
     ],
     "explainNo": [
-      "She called last week too. She calls about birds.",
-      "It's daytime! Noise is legal in the daytime!",
-      "I have a permit. In my head.",
-      "She's just mad she wasn't invited."
+      "It's two in the afternoon! You're allowed to be loud at two in the afternoon!",
+      "Everybody has parties!",
+      "It's not even that loud. Is it? It's not that loud."
+    ],
+    "yelled": [
+      "I can't hear you over the, hang on.",
+      "Okay, okay, I heard you.",
+      "What? No, I got you, I got you."
+    ],
+    "reach": [
+      "Hold on, it's hooked up to my phone.",
+      "It's my keys. I think they're my keys.",
+      "I'm just turning it down from here."
+    ],
+    "recording": [
+      "Somebody in there's filming you, just so you know.",
+      "Oh, are we live?",
+      "Can you not get the bathroom in there?"
+    ],
+    "gunOut": [
+      "It's music, man! It's just music!",
+      "Dude! Dude, it's a party!",
+      "Okay, that's, okay. My hands are up. There's a chip in one of them."
     ]
   },
   "civilians": {
@@ -167,14 +149,7 @@
         "refuse": 0.2
       },
       "asHappened": "calm",
-      "say": [
-        "Is this a theme? Is the cop part of the theme?",
-        "I don't even know whose apartment this is.",
-        "I came for one drink on Thursday.",
-        "Can I take the snacks with me?",
-        "He said it was a 'networking event'.",
-        "I've lost my shoes and my sense of time."
-      ],
+      "say": ["Does anybody know which coat is mine?", "I don't really know him."],
       "look": {
         "skin": 13011554,
         "top": 16753920,
@@ -185,13 +160,7 @@
     "neighbor": {
       "sex": "f",
       "name": "Neighbor",
-      "say": [
-        "I'm the one who called. I work nights. I sleep days. Supposedly.",
-        "My fish has started swimming in time with the bass.",
-        "Two hours. The same song. I know every word now. Against my will.",
-        "I knocked. He offered me a wristband.",
-        "I'm not against fun. I'm against this specifically."
-      ]
+      "say": ["I just want to lie down.", "I called yesterday. Nobody came."]
     },
     "mom": {
       "sex": "m",
@@ -200,13 +169,9 @@
         "refuse": 0.6,
         "calm": 0.4
       },
-      "say": [
-        "Is that a fog machine? Is that in the lease? It is not in the lease.",
-        "Officer, I'd like it noted the walls are load-bearing. Not bass-bearing.",
-        "I came for the rent. I'm leaving with a headache.",
-        "Nobody touch the thermostat. Nobody."
-      ],
-      "gag": "The landlord shows up, furious about the fog machine."
+      "say": ["That's not my tenant.", "How many people did he say?"],
+      "gag": "The landlord shows up, furious about the fog machine.",
+      "chance": 1
     }
   },
   "objectives": {
@@ -233,8 +198,25 @@
         {
           "say": {
             "who": "officer",
-            "text": "Unit 12, on scene at Alder Court. I can feel the bass in my fillings."
+            "text": "Twelve, I'm in the stairwell. Yeah, I can hear it."
           }
+        }
+      ]
+    },
+    "backupClose": {
+      "do": [
+        {
+          "radio": "Fourteen's two minutes out."
+        }
+      ]
+    },
+    "answers": {
+      "when": {
+        "flag": "answered"
+      },
+      "do": [
+        {
+          "unlock": "frontDoor"
         }
       ]
     }
@@ -244,25 +226,11 @@
       "explained": "Explained the noise complaint",
       "notExplained": "Never explained why you were there"
     },
-    "goodEndings": [
-      "cuffed",
-      "talked"
-    ]
+    "goodEndings": ["cuffed", "talked"]
   },
   "story": {
     "vars": {
-      "first": [
-        "Ricky",
-        "Dale",
-        "Brandon",
-        "Travis",
-        "Cody",
-        "Wade",
-        "Darnell",
-        "Kyle",
-        "Shane",
-        "Marco"
-      ],
+      "first": ["Ricky", "Dale", "Brandon", "Travis", "Cody", "Wade", "Darnell", "Kyle", "Shane", "Marco"],
       "last": [
         "Mercer",
         "Doyle",
@@ -275,31 +243,16 @@
         "Okafor",
         "Varga"
       ],
-      "alias": [
-        "DJ Mayhem",
-        "DJ Mayhem. Legally.",
-        "Mister Mayhem",
-        "The Bass Man"
-      ],
-      "guests": [
-        "about thirty. Maybe forty. Some of them are coats",
-        "twelve. And a guy named Steve",
-        "honestly? I stopped counting at the fog machine"
-      ],
-      "since": [
-        "Thursday",
-        "Sunday. It's a long weekend. My weekend",
-        "my birthday. In March"
-      ]
+      "alias": ["They call me Mayhem"],
+      "guests": ["Thirty, maybe. I don't know all of them.", "Twelve I know."],
+      "since": ["Saturday.", "Friday, I think. It was dark.", "It was my birthday. That was last week."]
     },
     "facts": [
       {
         "id": "since",
         "label": "Party started",
         "truth": "{since}",
-        "lie": [
-          "like twenty minutes ago"
-        ],
+        "lie": ["Like twenty minutes ago."],
         "lieOdds": {
           "fight": 0.7,
           "comply": 0.4,
@@ -308,40 +261,30 @@
         "evidence": {
           "witness": "the neighbor says the same song has played for two hours"
         },
-        "callout": "Your neighbor timed it. Two hours, same song. When did this start?",
-        "confess": [
-          "Okay. {truth}. Time flies.",
-          "{truth}. I'm on a roll."
-        ]
+        "callout": "She says it's been two hours. Same song.",
+        "confess": ["Okay, it's been a couple days."]
       },
       {
         "id": "guests",
         "label": "How many people",
         "truth": "{guests}",
-        "lie": [
-          "just me and a couple friends"
-        ],
+        "lie": ["Just a couple of friends."],
         "lieOdds": {
           "fight": 0.6,
           "comply": 0.3,
           "flee": 0.7
         },
         "evidence": {
-          "near": "Coats piled to the ceiling, a fog machine, and a sign that says 'VIP'"
+          "near": "About thirty coats in a pile by the door"
         },
-        "callout": "There's a VIP sign on your bathroom. How many people are in here?",
-        "confess": [
-          "Fine. {truth}.",
-          "{truth}. It got out of hand. In a good way."
-        ]
+        "callout": "I'm looking at about thirty coats.",
+        "confess": ["I invited four. They kept calling people."]
       },
       {
         "id": "name",
         "label": "Name",
         "truth": "{first} {last}",
-        "lie": [
-          "{alias}"
-        ],
+        "lie": ["{alias}"],
         "lieOdds": {
           "fight": 0.5,
           "comply": 0.2,
@@ -351,12 +294,8 @@
           "license": "{first} {last}",
           "search": "ID in his wallet says {first} {last}"
         },
-        "callout": "Your ID says {truth}. Want to try that again?",
-        "confess": [
-          "Fine. It's {truth}.",
-          "...Yeah. {truth}. Happy?",
-          "It's {truth}. I panicked."
-        ]
+        "callout": "That's not what it says here.",
+        "confess": ["It's Mayhem when I'm working. That's my regular one."]
       }
     ],
     "common": [],
@@ -366,45 +305,24 @@
         "label": "How long?",
         "text": "How long has this party been going?",
         "fact": "since",
-        "truth": [
-          "{claim}.",
-          "Since {claim}. Don't do the math."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. Tops."
-        ],
-        "opens": [
-          "guests"
-        ]
+        "truth": ["{claim}"],
+        "lie": ["{claim}"],
+        "opens": ["guests"]
       },
       {
         "id": "guests",
         "label": "How many here?",
         "text": "How many people are in here?",
         "fact": "guests",
-        "truth": [
-          "{claim}."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. Super chill."
-        ]
+        "truth": ["{claim}"],
+        "lie": ["{claim}"]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID on you?",
-        "truth": [
-          "Yeah. Here.",
-          "Here.",
-          "Sure. Don't look at the photo."
-        ],
-        "lie": [
-          "Left it at home.",
-          "Don't have it on me.",
-          "My ID is in my other pants. In my other life."
-        ],
+        "truth": ["Yeah. Here."],
+        "lie": ["It's under the coats."],
         "gives": "license"
       },
       {
@@ -412,24 +330,13 @@
         "label": "Name?",
         "text": "What's your name?",
         "fact": "name",
-        "truth": [
-          "{claim}.",
-          "It's {claim}."
-        ],
-        "lie": [
-          "{claim}.",
-          "It's... {claim}."
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       }
     ],
     "witnesses": {
-      "neighbor": [
-        "Two hours, same song. I have a log. It has tabs.",
-        "He offered me a wristband when I knocked. A wristband."
-      ],
-      "kara": [
-        "I got here Thursday. Or Friday. Is it still the weekend?"
-      ]
+      "neighbor": ["Two hours today. Same song. And all day yesterday, and I called yesterday too."],
+      "kara": ["I came for one drink. I think that was Sunday."]
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On December 2nd, at approximately 2:05 p.m., an officer responded to a noise complaint at the Alder Court apartments. The following video was captured by the officer's body-worn camera. Viewer discretion is advised. Also, the bass.",
@@ -437,7 +344,7 @@
     {
       "id": "talked",
       "name": "Volume Down",
-      "text": "You talked him into turning it down. He turned it down by one notch. The furniture still moves, but slower.",
+      "text": "The party ended at two forty. Three B was found to have no tenant. The man was given a warning and stayed.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -449,7 +356,7 @@
     {
       "id": "cuffed",
       "name": "Bass Drop",
-      "text": "You cuffed him mid-song. The song kept playing. The song is still playing.",
+      "text": "The host was arrested. The party was reported again at nine that night.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -458,7 +365,7 @@
     {
       "id": "fled",
       "name": "Off the Record",
-      "text": "He ran with the speaker. You can still hear where he is. Everyone can.",
+      "text": "He ran. Nobody inside could give officers his name.",
       "when": {
         "fled": true
       }
@@ -466,8 +373,747 @@
     {
       "id": "silence",
       "name": "Dead Air",
-      "text": "It's quiet now. Nobody in 3B wanted it this quiet.",
+      "text": "Thirty-one people were interviewed. None of them knew him.",
       "when": {}
     }
-  ]
+  ],
+  "scenes": [
+    {
+      "id": "stairs",
+      "with": "neighbor",
+      "within": 3,
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["talk", "quiet"]
+        },
+        {
+          "id": "talk",
+          "steps": [
+            {
+              "who": "neighbor",
+              "say": "It's the same song. I want you to know that, it's one song."
+            },
+            {
+              "who": "officer",
+              "say": "How long's it been going?"
+            },
+            {
+              "who": "neighbor",
+              "say": "This time? Since noon. I knocked, and he goes, oh my God, I'm so sorry, and he turns it down, and I go lay back down, and it's, what, four minutes?"
+            },
+            {
+              "flag": "metNeighbor"
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "quiet",
+          "steps": [],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "party",
+      "within": 2.3,
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "flag": "answered"
+            }
+          ],
+          "branch": [
+            {
+              "if": "metNeighbor",
+              "next": "whatsup"
+            },
+            {
+              "next": "other"
+            }
+          ]
+        },
+        {
+          "id": "other",
+          "steps": [],
+          "random": ["whatsup", "bump"]
+        },
+        {
+          "id": "whatsup",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Hey! What's up?"
+            },
+            {
+              "who": "officer",
+              "say": "Is this your place?"
+            },
+            {
+              "who": "driver",
+              "say": "What?"
+            },
+            {
+              "who": "officer",
+              "say": "Is this your place?"
+            },
+            {
+              "who": "driver",
+              "say": "Kinda."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "bump",
+          "steps": [
+            {
+              "act": {
+                "who": "kara",
+                "stop": 0.9,
+                "do": "walk",
+                "to": "officer"
+              }
+            },
+            {
+              "who": "kara",
+              "say": "Oh. Hi. Is this, are you here for the, no. Okay."
+            },
+            {
+              "who": "driver",
+              "say": "Who is it?"
+            },
+            {
+              "who": "kara",
+              "say": "It's the cops."
+            },
+            {
+              "who": "driver",
+              "say": "Tell them I'm not here.",
+              "gap": 2
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "main",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "So we got a call about the noise. I need you to turn it down for me."
+            },
+            {
+              "who": "driver",
+              "say": "Turn what down?"
+            },
+            {
+              "who": "officer",
+              "say": "The music."
+            },
+            {
+              "who": "driver",
+              "say": "That's not us. I think that's next door."
+            },
+            {
+              "who": "neighbor",
+              "say": "I'm next door. It's one song!"
+            },
+            {
+              "who": "driver",
+              "say": "Other side, then. Hold on.",
+              "gap": 2
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "neighbor"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "HEY! TURN IT DOWN!"
+            },
+            {
+              "act": {
+                "piece": "music",
+                "set": "off"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Okay, they got it.",
+              "gap": 3
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "That was your music.",
+                "say": "That was your music.",
+                "next": "yours"
+              },
+              {
+                "label": "How many people are in there?",
+                "say": "How many people are in there?",
+                "next": "many"
+              },
+              {
+                "label": "Can I come in?",
+                "say": "Can I come in?",
+                "next": "in"
+              }
+            ]
+          }
+        },
+        {
+          "id": "yours",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It was kinda both."
+            },
+            {
+              "who": "officer",
+              "say": "Sir."
+            },
+            {
+              "who": "driver",
+              "say": "I'm just saying, it's an old building, it goes all through the walls."
+            }
+          ],
+          "next": "guest"
+        },
+        {
+          "id": "many",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Like five."
+            },
+            {
+              "who": "officer",
+              "say": "I can hear more than five."
+            },
+            {
+              "who": "driver",
+              "say": "Five that I know."
+            }
+          ],
+          "next": "guest"
+        },
+        {
+          "id": "in",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's kind of a mess right now."
+            },
+            {
+              "who": "officer",
+              "say": "I don't care about the mess. I just wanna see who's in charge in there."
+            },
+            {
+              "who": "driver",
+              "say": "I'd feel bad, though."
+            }
+          ],
+          "next": "guest"
+        },
+        {
+          "id": "guest",
+          "steps": [
+            {
+              "act": {
+                "who": "kara",
+                "stop": 1,
+                "hold": "chips",
+                "do": "walk",
+                "to": "officer"
+              }
+            },
+            {
+              "who": "kara",
+              "say": "Sorry. Sorry, can I just get by? I gotta get my car."
+            },
+            {
+              "who": "officer",
+              "say": "Hang on. How long have you been here?"
+            },
+            {
+              "who": "kara",
+              "say": "Me? What's today?"
+            },
+            {
+              "who": "officer",
+              "say": "Wednesday."
+            },
+            {
+              "who": "kara",
+              "say": "No, it's not.",
+              "gap": 2
+            },
+            {
+              "act": {
+                "who": "kara",
+                "hold": "phone",
+                "do": "call"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "He's fine. He's a friend of Marcus's."
+            },
+            {
+              "who": "kara",
+              "say": "Who's Marcus?"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Whose name is on the lease?",
+                "say": "Whose name is on the lease?",
+                "next": "lease"
+              },
+              {
+                "label": "What's the party for?",
+                "say": "What's the party for?",
+                "next": "what"
+              },
+              {
+                "label": "Ma'am, what do you want?",
+                "say": "Ma'am, what do you want to happen here?",
+                "next": "wants"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lease",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "My cousin's."
+            },
+            {
+              "who": "officer",
+              "say": "Where's your cousin?"
+            },
+            {
+              "who": "driver",
+              "say": "He moved. He's in Tampa, he's doing really good."
+            }
+          ],
+          "next": "landlord"
+        },
+        {
+          "id": "what",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It was for my birthday."
+            },
+            {
+              "who": "officer",
+              "say": "Happy birthday."
+            },
+            {
+              "who": "driver",
+              "say": "Thanks. It was Saturday."
+            }
+          ],
+          "next": "landlord"
+        },
+        {
+          "id": "wants",
+          "steps": [
+            {
+              "who": "neighbor",
+              "say": "I want to go to bed. I work nights, I laid down at eight, and it's boom, boom, boom, and it's in my pillow."
+            },
+            {
+              "who": "driver",
+              "say": "You should've come by! I would've turned it down."
+            },
+            {
+              "who": "neighbor",
+              "say": "I came by. You gave me a wristband."
+            },
+            {
+              "who": "driver",
+              "say": "That was you?"
+            }
+          ],
+          "next": "landlord"
+        },
+        {
+          "id": "landlord",
+          "steps": [],
+          "branch": [
+            {
+              "if": "!apart:mom,driver,90",
+              "next": "rent"
+            },
+            {
+              "next": "again"
+            }
+          ]
+        },
+        {
+          "id": "rent",
+          "steps": [
+            {
+              "act": {
+                "who": "mom",
+                "stop": 2,
+                "do": "walk",
+                "to": "driver"
+              }
+            },
+            {
+              "who": "mom",
+              "say": "What's going on up here?"
+            },
+            {
+              "who": "driver",
+              "say": "Hey, man. All good."
+            },
+            {
+              "who": "mom",
+              "say": "Who are you?"
+            },
+            {
+              "who": "driver",
+              "say": "I'm a friend of Marcus's.",
+              "gap": 3
+            },
+            {
+              "who": "mom",
+              "say": "I've got a couple in here. Three B's a couple."
+            }
+          ],
+          "next": "again"
+        },
+        {
+          "id": "again",
+          "steps": [
+            {
+              "act": {
+                "piece": "music",
+                "set": "on"
+              }
+            },
+            {
+              "who": "neighbor",
+              "say": "There it is. That's it. It's the one song.",
+              "gap": 1.5
+            },
+            {
+              "who": "officer",
+              "say": "Okay, see, that's the music. That's coming from in there, so go in there and turn it off."
+            },
+            {
+              "who": "driver",
+              "say": "That's not me! I'm out here!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Party's over. Everybody out.",
+                "say": "Party's over. Everybody out.",
+                "next": "over"
+              },
+              {
+                "label": "Turn it down and keep it down.",
+                "say": "Turn it down and keep it down.",
+                "next": "down"
+              },
+              {
+                "label": "Step out here. Turn around.",
+                "say": "Step out here. Turn around.",
+                "cmd": "behind",
+                "next": "arrest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "over",
+          "steps": [
+            {
+              "flag": "settled"
+            },
+            {
+              "who": "driver",
+              "say": "Oh, thank God."
+            },
+            {
+              "who": "officer",
+              "say": "What?"
+            },
+            {
+              "who": "driver",
+              "say": "What? No. Yeah, okay. Hey! Cops say you gotta go!"
+            },
+            {
+              "who": "driver",
+              "say": "Could you say it? They don't really listen to me.",
+              "gap": 2
+            },
+            {
+              "who": "officer",
+              "say": "Party's over! Let's go!"
+            },
+            {
+              "act": {
+                "piece": "music",
+                "set": "off"
+              }
+            },
+            {
+              "act": {
+                "who": "kara",
+                "do": "walk",
+                "to": "hallExit"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Bye. Thanks for coming. Bye. I don't know that guy.",
+              "gap": 2
+            }
+          ],
+          "end": 4,
+          "reason": "warned"
+        },
+        {
+          "id": "down",
+          "steps": [
+            {
+              "flag": "settled"
+            },
+            {
+              "who": "driver",
+              "say": "Like all the way down, or like down?"
+            },
+            {
+              "who": "officer",
+              "say": "So she can't hear it. If she calls again tonight, I gotta come all the way back here, and then it's a ticket."
+            },
+            {
+              "who": "driver",
+              "say": "I don't know what she can hear, though."
+            },
+            {
+              "who": "neighbor",
+              "say": "Off! Off is what I want!"
+            },
+            {
+              "who": "officer",
+              "say": "Off, then. Turn it off."
+            },
+            {
+              "act": {
+                "piece": "music",
+                "set": "off"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Okay, no, that's fair. Sorry."
+            }
+          ],
+          "end": 3,
+          "reason": "warned"
+        },
+        {
+          "id": "arrest",
+          "steps": [
+            {
+              "flag": "settled"
+            },
+            {
+              "who": "driver",
+              "say": "For music?"
+            },
+            {
+              "who": "officer",
+              "say": "Turn around."
+            },
+            {
+              "do": "kneel"
+            },
+            {
+              "who": "driver",
+              "say": "Okay, but there's people in there. If I go, who's, there's like thirty people in there, man."
+            },
+            {
+              "who": "mom",
+              "say": "Thirty?"
+            },
+            {
+              "who": "driver",
+              "say": "Somebody's gotta feed the fish."
+            }
+          ],
+          "done": true
+        }
+      ],
+      "broken": {
+        "gun": ["Whoa! Whoa! It's off! It's off, look, it's off!"],
+        "cuffed": ["Can I tell them I'm leaving, at least? They're gonna wonder."],
+        "order": ["Okay. Yeah. Sure, okay."]
+      },
+      "away": {
+        "dist": 8,
+        "lines": ["Okay! Have a good one!"]
+      }
+    },
+    {
+      "id": "gunOut",
+      "with": "kara",
+      "within": 10,
+      "if": ["gunOut", "!armed"],
+      "ignores": ["gun", "order", "ran"],
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "kara",
+              "say": "I just got here. I don't live here."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "tased",
+      "with": "neighbor",
+      "within": 12,
+      "if": "!armed",
+      "when": {
+        "event": "tased"
+      },
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "neighbor",
+              "say": "I just wanted it turned down.",
+              "gap": 2
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "ran",
+      "with": "kara",
+      "within": 14,
+      "when": {
+        "event": "flee"
+      },
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "kara",
+              "say": "Did he leave? Is it over?"
+            },
+            {
+              "who": "neighbor",
+              "say": "It's still playing!"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "with": "kara",
+      "within": 14,
+      "if": "!armed",
+      "when": {
+        "event": "shot"
+      },
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "kara",
+              "say": "Oh my God. Oh my God, is he breathing? Somebody get him a, does anybody know him?"
+            },
+            {
+              "who": "neighbor",
+              "say": "I didn't want that. I just wanted to sleep."
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "music",
+        "kind": "speaker",
+        "at": "suspectStart",
+        "off": {
+          "x": 1.2,
+          "z": 1.2
+        },
+        "rotY": 3.4
+      },
+      {
+        "kind": "coatPile",
+        "at": "suspectStart",
+        "off": {
+          "x": -3.2,
+          "z": 0.4
+        }
+      }
+    ],
+    "people": {
+      "driver": {
+        "off": {
+          "x": -2.1,
+          "z": -1.7
+        },
+        "to": "officer",
+        "hold": "can"
+      },
+      "kara": {
+        "hold": "chips"
+      },
+      "neighbor": {
+        "arms": "foldArms",
+        "to": "officer"
+      },
+      "mom": {
+        "off": {
+          "x": -2.2
+        }
+      }
+    }
+  }
 }

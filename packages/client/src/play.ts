@@ -86,6 +86,7 @@ import { createInput, type InputPrefs } from './input';
 import { resolveKeys } from './keys';
 import { setListener, sfx, sting } from './audio/sfx';
 import { createCarRadio } from './audio/carRadio';
+import { createPieceMusic, musicPiece } from './audio/pieceMusic';
 import { tickAcoustics } from './audio/acoustics';
 import {
   cutSpeech,
@@ -252,6 +253,7 @@ export function createPlay(d: PlayDeps) {
   /** Shift radio lines already voiced. */
   let radioSeen = 0;
   /** The patrol car's radio station (plan S6): ads are read by the narrator, captioned as the station. */
+  const partyMusic = createPieceMusic();
   const carRadio = createCarRadio((text) => caption('KPLD 88.1', text, say(text, 'narrator', false)));
   /** How many of the shift's calls had been accepted at the last frame (for the sting). */
   let acceptedSeen = 0;
@@ -1324,6 +1326,7 @@ export function createPlay(d: PlayDeps) {
     },
     stop(): void {
       carRadio.stop();
+      partyMusic.stop();
       input.end();
       voice.want(false);
       mic.close();
@@ -1418,6 +1421,7 @@ export function createPlay(d: PlayDeps) {
         up.set(0, 1, 0).applyQuaternion(cam.quaternion);
         tickAcoustics(w, cam.position);
         setListener(cam.position, fwd, up);
+        partyMusic.update(musicPiece(w.site?.adds?.props), w.pieces, cam.position);
         const rd = w.officer.reloadUntil - w.t;
         const rt = own.weapon === 2 ? w.equipment.taser.reloadTime : w.equipment.pistol.reloadTime;
         chest.pistolState(w.officer.ammo === 0);

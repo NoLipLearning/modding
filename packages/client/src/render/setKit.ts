@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { paint, PartKit } from './partKit';
+import { paint, PartKit, shine } from './partKit';
 
 /**
  * The pieces a call's scene is dressed with (`stage.pieces` in an incident; the names are in
@@ -93,6 +93,77 @@ const PIECES: Record<string, Make> = {
     k.tube(0xc8c4b8, [0.035, 0.035, 0.3], [0.28, 0.05, 0.2], [H, 0.5, 0]);
     k.tube(0xc8c4b8, [0.035, 0.035, 0.3], [-0.3, 0.05, -0.1], [H, -0.9, 0]);
     return k.build('set:mail');
+  },
+  /** The bag from a backpack call, set down. `params.look`: 'chicken' shows the grease. */
+  bagDown: (p) => {
+    const k = new PartKit();
+    k.box(0xf2f0e8, [0.36, 0.4, 0.2], [0, 0.2, 0]);
+    k.tube(0xf2f0e8, [0.18, 0.18, 0.2], [0, 0.38, 0], [H, 0, 0], 12);
+    k.box(0xb8b4a8, [0.28, 0.17, 0.05], [0, 0.12, 0.11]);
+    k.box(0xb8b4a8, [0.05, 0.02, 0.24], [-0.24, 0.012, 0.02], [0, 0.4, 0]);
+    if (p.look === 'chicken')
+      k.add(paint(0xb07a2a, 0.12), new THREE.CircleGeometry(0.1, 12), [0.05, 0.3, 0.102], [0, 0, 0]);
+    return k.build('set:bagDown');
+  },
+  /** What they let you carry out on your last day: a stapler, a mug, a plant, a framed picture. */
+  officeBox: () => {
+    const k = new PartKit();
+    const card = 0xb08a58;
+    k.box(card, [0.44, 0.02, 0.32], [0, 0.012, 0]);
+    for (const s of [-1, 1]) {
+      k.box(card, [0.44, 0.24, 0.015], [0, 0.13, s * 0.155]);
+      k.box(card, [0.015, 0.24, 0.32], [s * 0.215, 0.13, 0]);
+    }
+    k.tube(0x3a6ea5, [0.042, 0.042, 0.1], [-0.13, 0.25, 0.06]);
+    k.box(0x2c2620, [0.17, 0.04, 0.045], [0.08, 0.255, 0.09], [0.1, 0.3, 0.12]);
+    k.box(0x2c2620, [0.2, 0.25, 0.02], [0.06, 0.25, -0.08], [-0.25, 0, 0]);
+    k.box(0xd8e0e4, [0.16, 0.2, 0.021], [0.06, 0.252, -0.078], [-0.25, 0, 0]);
+    k.tube(0xb0603a, [0.05, 0.04, 0.08], [-0.13, 0.24, -0.08]);
+    for (let i = 0; i < 5; i++)
+      k.tube(0x4a8a3a, [0.003, 0.016, 0.16], [-0.13, 0.35, -0.08], [0.5, i * 1.26, 0], 5);
+    return k.build('set:officeBox');
+  },
+  /** A heap of everybody's coats. */
+  coatPile: () => {
+    const k = new PartKit();
+    const COLORS = [0x2c3442, 0x6a3a2a, 0x3a5a3a, 0xc0b49a, 0x7a2a3a, 0xd0a030];
+    for (let i = 0; i < 26; i++) {
+      const a = i * 2.4;
+      const h = i / 26;
+      const r = (1 - h) * (0.25 + 0.4 * jitter(i, 1));
+      k.add(
+        paint(COLORS[i % 6]!),
+        new THREE.SphereGeometry(0.26, 9, 6).scale(1.15, 0.3, 0.8),
+        [Math.cos(a) * r, 0.08 + h * 0.42, Math.sin(a) * r * 0.8],
+        [0.25 * (jitter(i, 2) - 0.5), a, 0.25 * (jitter(i, 3) - 0.5)],
+      );
+    }
+    return k.build('set:coatPile');
+  },
+  /** A party speaker. The music itself is played by `audio/pieceMusic.ts`; the cones move while it is on. */
+  speaker: () => {
+    const k = new PartKit();
+    k.box(0x1c1c22, [0.42, 0.95, 0.38], [0, 0.475, 0]);
+    k.box(0x34343c, [0.38, 0.9, 0.02], [0, 0.475, 0.19]);
+    const group = k.build('set:speaker');
+    const c = new PartKit();
+    c.tube(0x6a6a74, [0.15, 0.11, 0.05], [0, 0.3, 0.21], [H, 0, 0], 16);
+    c.tube(0x6a6a74, [0.09, 0.06, 0.05], [0, 0.7, 0.21], [H, 0, 0], 14);
+    const cones = c.build('set:speaker:cones');
+    group.add(cones);
+    return {
+      group,
+      update: (set, _since, t) => {
+        cones.position.z = set === 'off' ? 0 : 0.018 * Math.max(0, Math.sin(t * 13));
+      },
+    };
+  },
+  /** Light showing under a shut door. */
+  doorLight: () => {
+    const k = new PartKit();
+    k.add(shine(0xffd9a0, 1.3), new THREE.BoxGeometry(0.8, 0.012, 0.03), [0, 0.008, 0]);
+    k.add(shine(0x6a5030, 0.6), new THREE.BoxGeometry(0.78, 0.004, 0.2), [0, 0.004, 0.11]);
+    return k.build('set:doorLight', false);
   },
 };
 /** Every name a piece's `kind` may use. */
