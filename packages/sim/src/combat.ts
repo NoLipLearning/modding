@@ -17,7 +17,7 @@ import { damageCivilian } from './civilians/ai';
 import { aggression } from './driver/mood';
 import { shootMedic } from './ems';
 import { reeling } from './fists';
-import { SHOT_YELPS, SPRAY_LINES, yelp } from './driver/yelps';
+import { SHOT_YELPS, SPRAY_LINES, painOf, yelp } from './driver/yelps';
 import {
   armedQuits,
   partialTase,
@@ -134,7 +134,7 @@ export function damageDriver(
     });
     return;
   }
-  driverSay(world, yelp(world, SHOT_YELPS[zone], d.legHits), true);
+  driverSay(world, yelp(world, painOf(world, 'shot', SHOT_YELPS[zone]), d.legHits), true);
   if (zone === 'head') d.staggerUntil = world.t + STAGGER_S;
   // A hit arm drops what it holds six times in ten; a second hit on the arms always does.
   if (zone === 'arm' && (d.gunOut || d.knifeOut)) {
@@ -453,14 +453,14 @@ function spray(world: World, eye: Vec3, fwd: Vec3): void {
     d.phoneOut = false;
     // Dec 19: it blinds him (he flails, stumbles, fights through or quits) unless he was already giving up.
     if (sprayBlinds(world)) {
-      driverSay(world, world.rng.pick(SPRAY_LINES), true);
+      driverSay(world, world.rng.pick(painOf(world, 'sprayed', SPRAY_LINES)), true);
       return;
     }
     d.stayKneel = true;
     d.compliance = 100;
     setState(world, 'kneeling');
     world.events.push({ t: world.t, type: 'kneel' });
-    driverSay(world, world.rng.pick(SPRAY_LINES), true);
+    driverSay(world, world.rng.pick(painOf(world, 'sprayed', SPRAY_LINES)), true);
   });
 }
 

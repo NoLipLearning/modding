@@ -315,6 +315,17 @@
       "when": {}
     }
   ],
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Aah, God! What'd you do that for?", "You shot me. Oh God. Oh God, you shot me."],
+      "hit": ["Ow! Hey! What the hell, man?", "Okay! Okay, stop!"],
+      "tased": ["Aah! Aah, okay! Okay!", "Aah! I put them down! I put them down!"],
+      "sprayed": ["Aah, my eyes! I can't see, man, I can't see!"],
+      "held": ["Ow, my arm! That's my bad arm!", "Get off me! I live here!"],
+      "running": ["Leave me alone! I didn't do nothing!"],
+      "givesUp": ["Okay. Okay, I'm done. I'm done."]
+    }
+  },
   "scenes": [
     {
       "id": "brisket",
@@ -490,7 +501,13 @@
             },
             {
               "who": "driver",
-              "say": "They're fuckin' tongs, man!"
+              "say": "They're fucking tongs, man!"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "put": true
+              }
             },
             {
               "who": "officer",
@@ -639,7 +656,7 @@
             },
             {
               "who": "driver",
-              "say": "'Cause I know what it looks like."
+              "say": "Because I know what it looks like."
             },
             {
               "who": "officer",
@@ -856,7 +873,8 @@
               "say": "Okay. Goodnight, guys."
             }
           ],
-          "end": 4
+          "end": 4,
+          "reason": "warned"
         },
         {
           "id": "arrest",
@@ -899,19 +917,12 @@
               "say": "You're gonna take it where?"
             },
             {
-              "who": "unit14",
-              "say": "Is it still warm?"
-            },
-            {
               "who": "officer",
-              "say": "Go stand by the car."
-            },
-            {
-              "who": "driver",
-              "say": "No, where's he taking it? Hey. Where are you taking it?"
+              "say": "I don't know yet."
             }
           ],
-          "end": 4
+          "end": 4,
+          "reason": "warned"
         }
       ],
       "broken": {
@@ -939,7 +950,7 @@
           "steps": [
             {
               "who": "otherMan",
-              "say": "Oh my God, he shot him! He shot him!"
+              "say": "Oh my God, he's shooting! He's shooting!"
             },
             {
               "who": "bartender",
@@ -963,7 +974,7 @@
           "steps": [
             {
               "who": "otherMan",
-              "say": "Jesus, man. He was putting them down."
+              "say": "Jesus, man! He wasn't doing anything!"
             }
           ],
           "done": true
@@ -997,5 +1008,42 @@
         }
       ]
     }
-  ]
+  ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "dog",
+        "kind": "oldDog",
+        "at": "patron2Start",
+        "off": {
+          "x": 0.75,
+          "z": 0.25
+        },
+        "rotY": 0.5
+      },
+      {
+        "id": "tray",
+        "kind": "tray",
+        "at": "patron2Start",
+        "off": {
+          "x": 0.35,
+          "z": 0.75
+        },
+        "rotY": 0.3
+      }
+    ],
+    "people": {
+      "driver": {
+        "hold": "tongs",
+        "to": "otherMan"
+      },
+      "otherMan": {
+        "to": "driver"
+      },
+      "bartender": {
+        "arms": "foldArms",
+        "to": "driver"
+      }
+    }
+  }
 }

@@ -279,7 +279,13 @@
               "group": "talk"
             }
           },
-          { "event": "speak", "where": { "who": "officer" }, "count": 2 }
+          {
+            "event": "speak",
+            "where": {
+              "who": "officer"
+            },
+            "count": 2
+          }
         ]
       }
     },
@@ -616,6 +622,25 @@
       "when": {}
     }
   ],
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Aah, oh God, I'll put it back!", "You shot me. It's, man, it's food. You shot me."],
+      "hit": ["Ow! Ow, okay, take it!", "Hey! Don't, there's glass in there!"],
+      "tased": ["Aah! Aah, take it! Take the bag!", "Aah! Okay! Okay!"],
+      "sprayed": ["Aah! I can't see! I can't see, where's the door?"],
+      "held": ["Get off the bag! You're squishing it!", "Ow! My arm's still in the strap!"],
+      "running": ["Kev! Kev, start the car!", "I'm not doing nothing!"],
+      "charging": ["Get off me! Get off the bag!"],
+      "givesUp": ["Okay, okay. I'm out of breath. I'm done."]
+    },
+    "extra1": {
+      "shot": ["Aah! I'm not even with him!"],
+      "hit": ["Ow! What'd I do? I'm shopping!"],
+      "tased": ["Aah! Aah, I don't know him!"],
+      "held": ["Okay! Okay, I know him!"],
+      "running": ["I gotta go! I got a thing!"]
+    }
+  },
   "scenes": [
     {
       "id": "bag",
@@ -632,7 +657,7 @@
           "steps": [
             {
               "who": "extra1",
-              "say": "Whoo! It is COLD out there!"
+              "say": "Whoo! It is cold out there!"
             },
             {
               "wait": 2
@@ -668,7 +693,7 @@
             },
             {
               "who": "extra1",
-              "say": "It's REALLY cold out there!",
+              "say": "It's really cold out there!",
               "gap": 2
             },
             {
@@ -774,7 +799,7 @@
           "steps": [
             {
               "who": "officer",
-              "say": "What was that?",
+              "say": "What's clinking in there?",
               "gap": 1
             },
             {
@@ -856,6 +881,9 @@
             {
               "who": "extra1",
               "say": "I wasn't here last week. I was at my girlfriend's. The whole week."
+            },
+            {
+              "flag": "askedKev"
             }
           ],
           "next": "cold2"
@@ -911,7 +939,13 @@
           "steps": [
             {
               "who": "officer",
-              "say": "Is that your friend?"
+              "say": "So you don't know him.",
+              "if": "askedKev"
+            },
+            {
+              "who": "officer",
+              "say": "Is that your friend?",
+              "if": "!askedKev"
             },
             {
               "who": "driver",
@@ -947,7 +981,7 @@
             },
             {
               "who": "clerk",
-              "say": "'Cause last time it went with you guys, and I called, and I called again, and the lady said it was in a room."
+              "say": "Because last time it went with you guys, and I called, and I called again, and the lady said it was in a room."
             },
             {
               "who": "officer",
@@ -971,8 +1005,8 @@
                 "next": "pay"
               },
               {
-                "label": "What's it for?",
-                "say": "What's it for?",
+                "label": "What did you want it all for?",
+                "say": "What'd you want all that stuff for?",
                 "next": "what"
               }
             ]
@@ -1007,10 +1041,23 @@
             },
             {
               "act": {
+                "who": "driver",
+                "unwear": "steakBackpack"
+              }
+            },
+            {
+              "act": {
                 "piece": "bag_other",
                 "set": "here"
               },
-              "if": "!version:chicken"
+              "if": "version:bottles"
+            },
+            {
+              "act": {
+                "piece": "bag_steaks",
+                "set": "here"
+              },
+              "if": "version:steaks"
             },
             {
               "act": {
@@ -1042,6 +1089,9 @@
               "who": "clerk",
               "say": "How many's he got in there? Hold on, how many is that?",
               "if": "version:bottles"
+            },
+            {
+              "flag": "opened"
             }
           ],
           "next": "filming"
@@ -1163,7 +1213,7 @@
             },
             {
               "who": "extra1",
-              "say": "I drove 'cause you don't have a license!"
+              "say": "I drove because you don't have a fucking license!"
             },
             {
               "who": "shopper",
@@ -1204,7 +1254,7 @@
             },
             {
               "who": "clerk",
-              "say": "Who are you?"
+              "say": "No! Not you either!"
             },
             {
               "who": "officer",
@@ -1222,7 +1272,13 @@
             },
             {
               "who": "driver",
-              "say": "Okay. Okay. Can you get the bag off first? It's kinda heavy."
+              "say": "Okay. Okay. Can you get the bag off first? It's kinda heavy.",
+              "if": "!opened"
+            },
+            {
+              "who": "driver",
+              "say": "Okay. Okay. My bad.",
+              "if": "opened"
             },
             {
               "do": "kneel"
@@ -1245,7 +1301,7 @@
       ],
       "broken": {
         "gun": ["Hey! Hey, hey, take it, take the bag! I don't want it!"],
-        "cuffed": ["What'd I do, though? You didn't even look in it."],
+        "cuffed": ["What'd I do, though? Come on, man."],
         "order": ["Okay. Okay, hold on."]
       },
       "away": {
@@ -1281,7 +1337,7 @@
       "id": "cuffedEarly",
       "with": "clerk",
       "within": 12,
-      "if": ["cuffed", "!settled"],
+      "if": ["cuffed", "!settled", "!opened"],
       "start": "start",
       "nodes": [
         {
@@ -1398,6 +1454,19 @@
         "params": {
           "look": ""
         }
+      },
+      {
+        "id": "bag_steaks",
+        "kind": "bagDown",
+        "at": "suspectStart",
+        "off": {
+          "x": 0.7,
+          "z": 0.3
+        },
+        "gone": true,
+        "params": {
+          "look": "steaks"
+        }
       }
     ],
     "people": {
@@ -1407,6 +1476,9 @@
         "versions": {
           "chicken": {
             "wear": ["chickenBackpack"]
+          },
+          "steaks": {
+            "wear": ["steakBackpack"]
           }
         }
       },

@@ -191,6 +191,20 @@ real call, which plays as it happened):
 - **He is told to turn round.** `{ "do": "kneel" }` is the moment it shows: two in three of those who came
   to fight or run do that instead of kneeling. Lines after it are only said if he kneels.
 
+## What they yell when force is used
+
+`pain` in the incident, next to `scenes`: each person's own yelps, so nobody screams in somebody else's
+words. Leave a person or a moment out and the shared ones in `sim/src/driver/yelps.ts` play. Not inherited.
+
+```json
+"pain": { "driver": { "shot": ["Aah! Oh my God!"], "tased": ["Aah! Turn it off!"], "givesUp": ["Okay, I'm done."] },
+          "kara": { "scared": ["Okay, okay. I'm not moving."] } }
+```
+
+Moments: `shot`, `hit`, `tased`, `sprayed`, `held` (fighting or pinned on the ground), `running`, `charging`,
+`givesUp`, and for bystanders `scared`. Start a scream with "Aah!" and then words: the voice engine reads
+"GAAAH" and "AAAGH" as letters. Don't name the leg or the arm in `shot`, it plays wherever they were hit.
+
 ## From a real video
 
 The whole way from a video to a Real Call is in `docs/real-calls.md`.

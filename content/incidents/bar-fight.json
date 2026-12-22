@@ -263,7 +263,12 @@
               "group": "talk"
             }
           },
-          { "event": "speak", "where": { "who": "officer" } }
+          {
+            "event": "speak",
+            "where": {
+              "who": "officer"
+            }
+          }
         ]
       }
     },
@@ -623,6 +628,24 @@
       "when": {}
     }
   ],
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Oh my God! Oh my God!", "He shot me! You see that? He shot me!"],
+      "hit": ["Ow! What are you hitting me for? Hit him!", "Ah! My mouth! Okay!"],
+      "tased": ["Aah! Okay! Okay! Stop!", "Aah! Fuck! Fuck!"],
+      "sprayed": ["Aah! Aah, that's in my eyes! Who does that?"],
+      "held": ["Get your knee off! Get off my neck, man!", "I'm not even fighting you!"],
+      "running": ["I'm going home! I'm just going home!"],
+      "charging": ["You think that's funny? You think it's funny?"],
+      "givesUp": ["Okay. Okay, that's it. I'm done."]
+    },
+    "otherMan": {
+      "shot": ["Aah! Why me? Why'd you shoot me?"],
+      "hit": ["Ow! Not the nose! Not the nose!"],
+      "scared": ["Hey, hey, whoa, I'm sitting! I'm sitting down!"],
+      "tased": ["Aah! I'm the one who got hit!"]
+    }
+  },
   "scenes": [
     {
       "id": "fight",
@@ -679,7 +702,7 @@
             },
             {
               "who": "bartender",
-              "say": "'Cause you're bleeding on my floor."
+              "say": "Because you're bleeding on my floor."
             }
           ],
           "next": "main"
@@ -728,7 +751,7 @@
             },
             {
               "who": "otherMan",
-              "say": "Oh my God. Is that what this is?",
+              "say": "Oh my God. The boat? Is this about the boat?",
               "gap": 2
             }
           ],
@@ -926,14 +949,15 @@
           "fork": {
             "choices": [
               {
-                "label": "You, let's get you outside.",
-                "say": "You, let's get you outside.",
+                "label": "You with the nose. Can you stand?",
+                "say": "You with the nose. Can you stand up?",
                 "next": "outside"
               },
               {
                 "label": "I'm getting you a medic.",
-                "say": "I'm getting you a medic.",
-                "next": "medic"
+                "say": "Twelve, can I get a medic in here?",
+                "next": "medic",
+                "cmd": "ems"
               },
               {
                 "label": "So nobody told him about it?",
@@ -954,7 +978,7 @@
             },
             {
               "who": "otherMan",
-              "say": "How long's this gonna take? 'Cause he drove."
+              "say": "How long's this gonna take? Because he drove."
             },
             {
               "who": "officer",
@@ -1232,9 +1256,7 @@
       ],
       "broken": {
         "gun": ["Whoa! What the fuck! Look, look, there's nothing in my hands!"],
-        "cuffed": [
-          "What? You didn't even ask me anything! You walked in here and you didn't ask me one goddamn question!"
-        ],
+        "cuffed": ["What? Hang on, hang on. You're cuffing me? For this?"],
         "order": ["What? What'd I do?"]
       },
       "away": {

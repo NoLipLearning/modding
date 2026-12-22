@@ -8,6 +8,7 @@ import { pointAt } from '../points';
 import { POSES } from '../skeleton';
 import { endMission, radio } from '../mission';
 import { DT, type DriverState, type World } from '../types';
+import { painOf } from './yelps';
 import { freshLine } from './lines';
 import { moodPose } from '../faces';
 import { aimedAtDriver, chase, driverSay, dropPhone, setState, startExit, WALKBACK_STOP } from './actions';
@@ -135,7 +136,7 @@ function checkFlee(world: World, dist: number): void {
     dropPhone(world);
     setState(world, 'flee');
     world.events.push({ t: world.t, type: 'flee' });
-    driverSay(world, "Nah, man! I ain't doing this!", true);
+    driverSay(world, painOf(world, 'running', ["Nah, man! I ain't doing this!"])[0]!, true);
   }
 }
 
@@ -312,7 +313,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         walkF,
         () => suspectFists(world, dist, walkF, 'hurt'),
         { collapse: (h) => collapseDriver(world, h) },
-        GIVE_UP_LINES[0]!,
+        painOf(world, 'givesUp', GIVE_UP_LINES)[0]!,
       );
       if (hurt) {
         target = hurt.pose;
@@ -495,7 +496,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         d.fledOnce = true;
         setState(world, 'flee');
         world.events.push({ t: world.t, type: 'flee' });
-        driverSay(world, "I ain't going back!", true);
+        driverSay(world, painOf(world, 'running', ["I ain't going back!"])[0]!, true);
       }
       break;
     case 'flee': {
@@ -509,7 +510,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
           d.intent = 'comply';
           d.compliance = 100;
           setState(world, 'hands_up');
-          driverSay(world, "Okay! Okay! I'm out of shape. I'm done.", true);
+          driverSay(world, painOf(world, 'givesUp', ["Okay! Okay! I'm out of shape. I'm done."])[0]!, true);
           break;
         }
       }

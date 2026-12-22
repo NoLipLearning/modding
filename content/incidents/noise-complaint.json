@@ -10,7 +10,7 @@
     "rows": [
       {
         "k": "Time",
-        "v": "14:05 · Tuesday afternoon"
+        "v": "14:05 · Wednesday afternoon"
       },
       {
         "k": "Location",
@@ -377,6 +377,23 @@
       "when": {}
     }
   ],
+  "pain": {
+    "driver": {
+      "shot": ["Aah! It's off! It's off!", "Oh my God. Call somebody. Does anybody have a phone?"],
+      "hit": ["Ow! Dude!", "Hey, hey, okay! I'm turning it down!"],
+      "tased": ["Aah! Aah, it's off! It's off!", "Aah! Okay, okay!"],
+      "sprayed": ["Aah! My eyes! Is that legal? You can't do that inside!"],
+      "held": ["Ow! My head's on somebody's shoe!", "I live here! I kinda live here!"],
+      "running": ["Party's over! Party's over, everybody go!"],
+      "charging": ["Get off! Get off me, I said I'd turn it down!"],
+      "givesUp": ["Okay, I'm done. I'm so tired, man. I'm done."]
+    },
+    "kara": {
+      "shot": ["Aah! I was leaving!"],
+      "hit": ["Ow! I'm just looking for my coat!"],
+      "scared": ["I don't live here. I don't live here."]
+    }
+  },
   "scenes": [
     {
       "id": "stairs",
@@ -522,7 +539,7 @@
             },
             {
               "who": "neighbor",
-              "say": "I'm next door. It's one song!"
+              "say": "I'm next door. It's one fucking song!"
             },
             {
               "who": "driver",
@@ -533,12 +550,12 @@
               "act": {
                 "who": "driver",
                 "do": "look",
-                "to": "neighbor"
+                "to": "hallExit"
               }
             },
             {
               "who": "driver",
-              "say": "HEY! TURN IT DOWN!"
+              "say": "Hey! Turn it down!"
             },
             {
               "act": {
@@ -906,7 +923,7 @@
             },
             {
               "who": "officer",
-              "say": "So she can't hear it. If she calls again tonight, I gotta come all the way back here, and then it's a ticket."
+              "say": "So she can't hear it. If she calls again today, I gotta come all the way back here, and then it's a ticket."
             },
             {
               "who": "driver",
@@ -968,7 +985,7 @@
         }
       ],
       "broken": {
-        "gun": ["Whoa! Whoa! It's off! It's off, look, it's off!"],
+        "gun": ["Whoa! Whoa! I'll turn it off! I'll turn it off!"],
         "cuffed": ["Can I tell them I'm leaving, at least? They're gonna wonder."],
         "order": ["Okay. Yeah. Sure, okay."]
       },
@@ -1038,7 +1055,7 @@
             },
             {
               "who": "neighbor",
-              "say": "It's still playing!"
+              "say": "Is it gonna stop now? Is it?"
             }
           ],
           "done": true
@@ -1061,10 +1078,6 @@
             {
               "who": "kara",
               "say": "Oh my God. Oh my God, is he breathing? Somebody get him a, does anybody know him?"
-            },
-            {
-              "who": "neighbor",
-              "say": "I didn't want that. I just wanted to sleep."
             }
           ],
           "done": true

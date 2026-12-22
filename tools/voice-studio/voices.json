@@ -153,5 +153,12 @@
  "w-unionRep": "A caring woman in her forties with a soft, therapist-like, steely voice",
  "s-ride-along": "A friendly, out-of-breath man in his thirties with a light, guilty voice",
  "s-robbery-in-progress": "A nervous bank robber, a man in his thirties with a muffled, rough, barking voice",
- "s-test-drive": "A cheeky man in his thirties with a breezy, salesman-like voice"
+ "s-test-drive": "A cheeky man in his thirties with a breezy, salesman-like voice",
+ "b-cartel-shootout-hoa": "A brisk woman in her fifties with a bright, bossy, live-streaming voice",
+ "b-cartel-shootout-lawyer": "A slick man in his forties with a smooth, quick, reassuring voice",
+ "b-case-karaoke-night-patron": "A happy man in his thirties with a loud, hoarse, tipsy voice",
+ "b-case-karaoke-night-patron2": "A cheerful woman in her forties with a light, tipsy, practical voice",
+ "b-case-karaoke-night-lawyer": "A pompous man in his fifties with a smooth, rich, slightly slurred voice",
+ "s-shoplifter-extra1": "A twitchy man in his late twenties with a high, too-loud, guilty voice",
+ "b-shoplifter-streamer": "An excited woman in her early twenties with a fast, chatty, sing-song voice"
 }

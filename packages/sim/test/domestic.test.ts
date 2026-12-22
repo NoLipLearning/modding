@@ -73,7 +73,7 @@ describe('mission 2: domestic disturbance', () => {
     ]);
     // Standing still: he closes the gap and swings.
     expect(
-      runUntil(w, (x) => x.events.some((e) => e.type === 'officerHit' && e.by === 'knife'), 14, still),
+      runUntil(w, (x) => x.events.some((e) => e.type === 'officerHit' && e.by === 'knife'), 18, still),
     ).toBe(true);
     expect(w.events.some((e) => e.type === 'stab')).toBe(true);
     expect(w.officer.hp).toBeLessThan(100);

@@ -243,7 +243,12 @@
               "group": "talk"
             }
           },
-          { "event": "speak", "where": { "who": "officer" } }
+          {
+            "event": "speak",
+            "where": {
+              "who": "officer"
+            }
+          }
         ]
       }
     },
@@ -517,6 +522,25 @@
       "when": {}
     }
   ],
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Aah, God! Kara!", "You shot me. You shot me in my own house."],
+      "hit": ["Ow! What the hell!", "Get your hands off me!"],
+      "tased": ["Aah! Aah, stop! Stop!", "Aah! I'm not doing anything!"],
+      "sprayed": ["Aah, my eyes! Get me some water! Kara, get me some water!"],
+      "held": ["Get off me! This is my house!", "My wrist! You're bending my wrist!"],
+      "running": ["Leave me alone! Everybody just leave me alone!"],
+      "givesUp": ["Okay. Okay. I'm down. Are you happy?"]
+    },
+    "kara": {
+      "shot": ["Aah! Oh my God. Oh my God."],
+      "hit": ["Ow! Please don't!"],
+      "scared": ["Okay, okay, okay. I'm not moving."]
+    },
+    "neighbor": {
+      "scared": ["I'm going in! I'm closing the door!"]
+    }
+  },
   "scenes": [
     {
       "id": "hallway",
@@ -628,7 +652,7 @@
             },
             {
               "who": "officer",
-              "say": "'Cause somebody heard something break."
+              "say": "Because somebody heard something break."
             },
             {
               "who": "driver",
@@ -654,7 +678,7 @@
             },
             {
               "who": "officer",
-              "say": "'Cause somebody heard something break."
+              "say": "Because somebody heard something break."
             },
             {
               "who": "driver",
@@ -932,7 +956,7 @@
       ],
       "broken": {
         "gun": ["Whoa, whoa! What are you doing? It was a plate!"],
-        "cuffed": ["You've been here two minutes. You didn't even talk to her."],
+        "cuffed": ["What? For what? For a plate?"],
         "order": ["Why? What did I do?"]
       },
       "away": {
@@ -1093,6 +1117,9 @@
               "who": "kara",
               "say": "Can you make him go to his mom's? Can you do that?",
               "gap": 2
+            },
+            {
+              "flag": "momTold"
             }
           ],
           "next": "ask"
@@ -1160,6 +1187,9 @@
             {
               "who": "kara",
               "say": "He's gonna say he's got nowhere to go. He's got his mom's, it's ten minutes."
+            },
+            {
+              "flag": "momTold"
             }
           ],
           "done": true
@@ -1233,7 +1263,7 @@
             },
             {
               "who": "driver",
-              "say": "I told you. We were yelling."
+              "say": "Nothing. We were yelling. That's it."
             },
             {
               "who": "neighbor",
@@ -1241,7 +1271,7 @@
             },
             {
               "who": "driver",
-              "say": "Go to bed, Diane!"
+              "say": "Go to fucking bed, Diane!"
             },
             {
               "who": "neighbor",
@@ -1362,16 +1392,28 @@
             },
             {
               "who": "driver",
-              "say": "I pay half of that. I pay more than half."
+              "say": "I pay half the rent. I pay more than half."
             },
             {
               "who": "officer",
-              "say": "Your mom's place is ten minutes away."
+              "say": "What about your mom's place?",
+              "if": "momTold"
             },
             {
               "who": "driver",
               "say": "She told you that?",
-              "gap": 2
+              "gap": 2,
+              "if": "momTold"
+            },
+            {
+              "who": "officer",
+              "say": "You got family close by?",
+              "if": "!momTold"
+            },
+            {
+              "who": "driver",
+              "say": "My mom. It's like ten minutes.",
+              "if": "!momTold"
             },
             {
               "who": "officer",
@@ -1406,7 +1448,7 @@
             },
             {
               "who": "mom",
-              "say": "Where is he? Which door is it?"
+              "say": "What is going on? Why are you out in the hall?"
             },
             {
               "who": "driver",
@@ -1485,7 +1527,7 @@
             },
             {
               "who": "mom",
-              "say": "Where is he? Which door is it?"
+              "say": "What is going on? Why is he in handcuffs?"
             },
             {
               "who": "mom",
@@ -1638,7 +1680,7 @@
           "steps": [
             {
               "who": "neighbor",
-              "say": "I only wanted them to stop yelling."
+              "say": "Oh my God. Oh my God, is she okay?"
             }
           ],
           "done": true

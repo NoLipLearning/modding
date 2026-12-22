@@ -90,7 +90,7 @@
     },
     {
       "at": 30,
-      "text": "Twelve, she's telling us back bedroom. Nobody else inside."
+      "text": "Twelve, his name's Mark. She's telling us back bedroom, nobody else inside."
     }
   ],
   "commandText": {
@@ -192,7 +192,12 @@
               "group": "talk"
             }
           },
-          { "event": "speak", "where": { "who": "officer" } }
+          {
+            "event": "speak",
+            "where": {
+              "who": "officer"
+            }
+          }
         ]
       }
     },
@@ -513,6 +518,23 @@
       "when": {}
     }
   ],
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Aah, God. Don't let her in here.", "You shot me. Okay. Okay. Oh God."],
+      "hit": ["Ow! Alright! Alright!", "Get off me!"],
+      "tased": ["Aah! Aah, stop!", "Aah! I'm unarmed! I'm unarmed!"],
+      "sprayed": ["Aah! My eyes! I can't see the door!"],
+      "held": ["I'm not fighting! I'm not fighting you!", "That's my shoulder!"],
+      "running": ["Just let me go! Just let me go!"],
+      "charging": ["Stay back! Stay out of here!"],
+      "givesUp": ["Okay. I'm done. I'm just so tired."]
+    },
+    "sister": {
+      "shot": ["Aah! Mark!"],
+      "hit": ["Ow! I'm trying to help you!"],
+      "scared": ["Don't shoot! Don't shoot him!"]
+    }
+  },
   "scenes": [
     {
       "id": "walk",
@@ -539,7 +561,7 @@
             },
             {
               "who": "sister",
-              "say": "Yeah. It's just him."
+              "say": "Yeah. It's just him. It's just Mark."
             }
           ],
           "next": "gun"
@@ -577,6 +599,10 @@
               "who": "driver",
               "say": "Jesus, Colleen!",
               "gap": 2
+            },
+            {
+              "who": "sister",
+              "say": "That's Mark. That's my brother."
             }
           ],
           "next": "gun"
@@ -936,7 +962,6 @@
               {
                 "label": "Come out now or we're coming in.",
                 "say": "Come out now or we're coming in.",
-                "if": "!threatened",
                 "next": "threaten"
               }
             ]
@@ -981,9 +1006,6 @@
           "id": "threaten",
           "steps": [
             {
-              "flag": "threatened"
-            },
-            {
               "who": "driver",
               "say": "Then come in! Come in, then! See what happens!"
             },
@@ -997,7 +1019,25 @@
               "say": "Everybody's always telling me what's gonna happen."
             }
           ],
-          "next": "ask"
+          "next": "ask2"
+        },
+        {
+          "id": "ask2",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Your sister's got no shoes on.",
+                "say": "Your sister's out there with no shoes on.",
+                "next": "shoes"
+              },
+              {
+                "label": "She's scared of you, Mark.",
+                "say": "She's scared of you, Mark.",
+                "next": "scared"
+              }
+            ]
+          }
         },
         {
           "id": "opens",
@@ -1024,7 +1064,7 @@
             },
             {
               "who": "officer",
-              "say": "Is it still in the drawer?",
+              "say": "Is the gun still in the drawer?",
               "gap": 1.5,
               "if": "version:drawer"
             },
@@ -1035,7 +1075,7 @@
             },
             {
               "who": "officer",
-              "say": "Where is it now?",
+              "say": "Where's the gun?",
               "if": "version:belt"
             },
             {
@@ -1059,6 +1099,13 @@
               {
                 "label": "Let's get some air. Leave it here.",
                 "say": "Let's go get some air. Leave that here.",
+                "next": "air",
+                "if": "version:drawer"
+              },
+              {
+                "label": "I'll take the gun. Then some air.",
+                "say": "Don't move. I'm gonna take it out. Okay. I got it. Let's go get some air.",
+                "if": "version:belt",
                 "next": "air"
               }
             ]
@@ -1142,7 +1189,7 @@
       ],
       "broken": {
         "gun": ["What was that? What are you doing out there?"],
-        "cuffed": ["I opened the door. You said open it and I opened it."],
+        "cuffed": ["I opened the door. I opened it, didn't I?"],
         "order": ["Don't tell me what to do! Not in here!"]
       },
       "away": {
@@ -1262,7 +1309,7 @@
           "steps": [
             {
               "who": "sister",
-              "say": "He went out the back! Don't hurt him, he's just running!"
+              "say": "He went out the side! Don't hurt him, he's just running!"
             }
           ],
           "done": true

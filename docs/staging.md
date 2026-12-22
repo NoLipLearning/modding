@@ -70,7 +70,8 @@ a taser, cuffs, a run, a fight. What they held falls to the ground; what they we
 - **`walk`** needs `to`: goes round walls and furniture, stops `stop` metres short, then does `then`.
   If there is no way there they stay put. With `wary` they only move while you aren't looking at them.
 - **`hold`, `put`, `wear`, `unwear`:** `put` sets down what they hold, at their feet or on `to`.
-- **Pieces:** `set` is `gone`, `here`, or a word the piece's own `update` knows.
+- **Pieces:** `set` is `gone`, `here`, or a word the piece's own `update` knows: a `speaker` has `on` and
+  `off`, a `parkedCar` has `flash` (unlocked by a key fob) and `shut` (its open door closes).
 
 An act for someone who isn't on this run (a bystander who didn't turn up) does nothing.
 

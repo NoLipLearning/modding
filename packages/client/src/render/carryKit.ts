@@ -53,6 +53,15 @@ const HOLDS: Record<string, () => THREE.Group> = {
       .tube(0x2a5ab0, [0.024, 0.024, 0.02], [0, 0.2, 0])
       .box(0x2a5ab0, [0.092, 0.05, 0.092], [0, 0.07, 0])
       .build('hold:milk'),
+  /** Barbecue tongs, lying down, tips toward +x. */
+  tongs: () =>
+    new PartKit()
+      .box(0xc8ccd2, [0.36, 0.01, 0.018], [0.1, 0.012, 0.022], [0, -0.1, 0])
+      .box(0xc8ccd2, [0.36, 0.01, 0.018], [0.1, 0.012, -0.022], [0, 0.1, 0])
+      .box(0x24262c, [0.05, 0.02, 0.03], [-0.07, 0.012, 0])
+      .box(0x9aa0a8, [0.05, 0.03, 0.012], [0.27, 0.016, 0.036])
+      .box(0x9aa0a8, [0.05, 0.03, 0.012], [0.27, 0.016, -0.036])
+      .build('hold:tongs'),
 };
 /** Every name `hold` may use. */
 export const HOLD_KINDS: readonly string[] = [
@@ -61,7 +70,7 @@ export const HOLD_KINDS: readonly string[] = [
 ];
 
 /** Items modelled lying along +x that point out of the fist instead of standing in it. */
-const LYING: readonly string[] = ['knife', 'flashlight', 'phone', 'licence', 'wallet', 'baggie'];
+const LYING: readonly string[] = ['knife', 'flashlight', 'phone', 'licence', 'wallet', 'baggie', 'tongs'];
 
 /** One held or put-down thing, resting on its base at the origin. */
 export function buildHold(kind: string): THREE.Group | null {
@@ -166,6 +175,19 @@ const q0 = new THREE.Quaternion();
 const WEARS: Record<string, Worn> = {
   backpack: { on: 'spine', make: () => backpack(0x2c4a7a, 0x1a2c4c).build('wear:backpack') },
   whiteBackpack: { on: 'spine', make: () => backpack(0xf2f0e8, 0xb8b4a8).build('wear:whiteBackpack') },
+  /** The white one with raw steaks in it: a pink wet patch, and a drip down the side. */
+  steakBackpack: {
+    on: 'spine',
+    make: () => {
+      const k = backpack(0xf2f0e8, 0xb8b4a8);
+      const wet = paint(0xd8788a, 0.15);
+      k.add(wet, new THREE.CircleGeometry(0.11, 12), [0.03, 0.36, -0.327], [0, Math.PI, 0]);
+      k.add(wet, new THREE.CircleGeometry(0.06, 10), [-0.08, 0.32, -0.3275], [0, Math.PI, 0]);
+      k.add(wet, new THREE.CircleGeometry(0.08, 10), [0.182, 0.2, -0.24], [0, H, 0]);
+      k.add(wet, new THREE.CircleGeometry(0.08, 10), [-0.182, 0.2, -0.24], [0, -H, 0]);
+      return k.build('wear:steakBackpack');
+    },
+  },
   /** The white one with a hot chicken in it: a spreading grease patch, and steam out of the top. */
   chickenBackpack: {
     on: 'spine',

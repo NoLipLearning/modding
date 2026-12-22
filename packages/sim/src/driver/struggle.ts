@@ -6,7 +6,7 @@ import { DT, type World } from '../types';
 import { say } from '../dialogue/floor';
 import { chase, driverSay, setState } from './actions';
 import { windupReady } from '../tells';
-import { GIVE_UP_LINES, PINNED_LINES, STRUGGLE_LINES, TASE_SCREAMS } from './yelps';
+import { GIVE_UP_LINES, PINNED_LINES, STRUGGLE_LINES, TASE_SCREAMS, painOf } from './yelps';
 
 export { GIVE_UP_LINES, PINNED_LINES, STRUGGLE_LINES, TASE_SCREAMS };
 import { adrenaline, pullProbes } from './fight';
@@ -45,7 +45,8 @@ export function taseScreams(world: World): void {
   // He doesn't wait his turn, but an officer mid-order is not shouted down.
   const now = world.floor.now.talk;
   if (now && now.until > world.t && now.who.startsWith('officer:')) return;
-  const text = TASE_SCREAMS[(d.tasedCount * 3 + n) % TASE_SCREAMS.length]!;
+  const screams = painOf(world, 'tased', TASE_SCREAMS);
+  const text = screams[(d.tasedCount * 3 + n) % screams.length]!;
   say(world, { type: 'speak', who: 'driver', text }, { how: 'cut' });
 }
 
@@ -61,7 +62,7 @@ export function afterTase(world: World): void {
   setState(world, 'struggling');
   d.rise = 0;
   d.compliance = Math.min(d.compliance, 15);
-  driverSay(world, world.rng.pick(STRUGGLE_LINES), true);
+  driverSay(world, world.rng.pick(painOf(world, 'held', STRUGGLE_LINES)), true);
 }
 
 /** An officer is on him, putting the cuffs on: he can thrash but can't get up. */
@@ -78,7 +79,7 @@ export function struggle(world: World): void {
   d.rise = clamp(d.rise + (pin ? -PIN_LOSS * DT : DT / (RISE_S[d.intent] * (adrenaline(d) ? 0.8 : 1))), 0, 1);
   pullProbes(world);
   if (Math.floor(d.t / SHOUT_S) !== Math.floor((d.t - DT) / SHOUT_S))
-    driverSay(world, world.rng.pick(pin ? PINNED_LINES : STRUGGLE_LINES), true);
+    driverSay(world, world.rng.pick(painOf(world, 'held', pin ? PINNED_LINES : STRUGGLE_LINES)), true);
   const rd = d.ragdoll;
   // Up on hands and knees, and the body is close to that pose, so the switch to animation is smooth.
   const up =
@@ -209,11 +210,11 @@ export function rising(world: World): { pose: number[]; rate: number; yaw?: numb
       d.fledOnce = true;
       setState(world, 'flee');
       world.events.push({ t: world.t, type: 'flee' });
-      driverSay(world, "I ain't going back!", true);
+      driverSay(world, painOf(world, 'running', ["I ain't going back!"])[0]!, true);
     } else {
       setState(world, 'standing');
       d.compliance = 5;
-      driverSay(world, 'Come on then! Come on!', true);
+      driverSay(world, painOf(world, 'charging', ['Come on then! Come on!'])[0]!, true);
     }
   }
   return { pose: d.t < RISE_POSE_S * 0.55 ? POSES.getUp : POSES.agitated, rate: 6 };
@@ -224,5 +225,5 @@ export function giveUp(world: World): void {
   const d = world.driver;
   setState(world, 'prone');
   d.compliance = 100;
-  driverSay(world, world.rng.pick(GIVE_UP_LINES), true);
+  driverSay(world, world.rng.pick(painOf(world, 'givesUp', GIVE_UP_LINES)), true);
 }

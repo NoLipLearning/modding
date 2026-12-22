@@ -378,6 +378,26 @@
       "when": {}
     }
   ],
+  "pain": {
+    "driver": {
+      "shot": [
+        "Aah! Aah, God! I was leaving!",
+        "Oh God. Oh God, I'm bleeding. Can you see it? I can't see it."
+      ],
+      "hit": ["Ow! Watch the lamp!", "Hey! Okay! You can have it!"],
+      "tased": ["Aah! Aah, it's still on! It's still on!", "Aah! Turn it off!"],
+      "sprayed": ["Aah! Aah, my eyes! Turn the light off! It's worse with the light!"],
+      "held": ["Ow! There's glass! There's glass down here!", "You're on the strap! It's choking me!"],
+      "running": ["I'm going! You said go!", "I didn't even take that much!"],
+      "charging": ["Let go! Let go of the bag!"],
+      "givesUp": ["Okay. Okay, I'm stopping. I got a cramp."]
+    },
+    "clerk": {
+      "shot": ["Aah! It's my car! It's my car!"],
+      "hit": ["Ow! I'm the one who called!"],
+      "scared": ["I'm going in! I'm going back in!"]
+    }
+  },
   "scenes": [
     {
       "id": "crate",
@@ -615,7 +635,7 @@
           "steps": [
             {
               "who": "officer",
-              "say": "You got a key for it?"
+              "say": "You got a key for the car?"
             },
             {
               "who": "driver",
@@ -768,7 +788,13 @@
             {
               "act": {
                 "who": "driver",
-                "put": true
+                "unwear": "backpack"
+              }
+            },
+            {
+              "act": {
+                "piece": "bag",
+                "set": "here"
               }
             },
             {
@@ -817,7 +843,7 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "I called six times this month, and one guy came out, he gave me a card, and I called the number on it and it's a goddamn tire place."
+              "say": "I called six times this month, six, and one guy came out, and he stood right there, and he looked at it, and he left."
             },
             {
               "who": "officer",
@@ -912,7 +938,7 @@
             },
             {
               "who": "pizza",
-              "say": "The guitar's from the van.",
+              "say": "The chargers are from the red one.",
               "gap": 2
             },
             {
@@ -921,7 +947,7 @@
             },
             {
               "who": "officer",
-              "say": "I've got the bag, and I've got one guy telling me it was locked and one guy telling me it was open. I can't do a lot with that tonight. And turn the light off."
+              "say": "The bag's staying with me, and you'll get your stuff back. I can't do a lot else tonight. And turn the light off."
             },
             {
               "who": "driver",
@@ -966,7 +992,7 @@
       ],
       "broken": {
         "gun": ["Oh God. Okay. Okay, I'm putting it down, I'm putting everything down."],
-        "cuffed": ["Can I tell you where my car is? It's just up here."],
+        "cuffed": ["Okay. Okay. I'm not doing anything."],
         "order": ["Okay. Yeah. Like this?"]
       },
       "away": {
@@ -1053,7 +1079,7 @@
           "steps": [
             {
               "who": "clerk",
-              "say": "Oh no. No, no, no. It was quarters."
+              "say": "Oh no. No, no, no. Is he moving?"
             },
             {
               "who": "pizza",
@@ -1210,6 +1236,19 @@
         "off": {
           "x": 3.2,
           "z": 5
+        }
+      },
+      {
+        "id": "bag",
+        "kind": "bagDown",
+        "at": "suspectStart",
+        "off": {
+          "x": 0.7,
+          "z": 0.3
+        },
+        "gone": true,
+        "params": {
+          "look": "blue"
         }
       }
     ],

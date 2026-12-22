@@ -172,8 +172,25 @@ for iid, d in incidents.items():
              extras=len(role.get('extras') or (d.get('roles') or {}).get('extras') or []),
              names=names[:8] if names and not role.get('label', '').split(' ')[0] in (names or []) else None,
              case=iid.startswith('case-') or d.get('case', False))
+    # A second suspect who has a part in the call's conversation is somebody of his own, with his own voice.
+    spoken = {}
+    for sc in d.get('scenes') or []:
+        for n in sc['nodes']:
+            for st in n['steps']:
+                if 'say' in st:
+                    spoken.setdefault(st['who'], st['say'] if isinstance(st['say'], str) else st['say'][0])
+    for who, first in spoken.items():
+        if re.fullmatch(r'extra\d', who):
+            ex = ((d.get('roles') or {}).get('extras') or [])[int(who[5:]) - 1:]
+            char(f's-{iid}-{who}', group='suspect', name=(ex[0].get('label') if ex else None) or f'{label} {int(who[5:]) + 1}',
+                 voice='driver', call=title(d), bio='With the main suspect.', quote=first, where=title(d), slot=f'{iid}/{who}',
+                 sex=((ex[0].get('look') or {}).get('sex') if ex else None) or 'm',
+                 look={'incident': iid, 'who': who, 'seed': 7})
+        elif who.startswith('phone:'):
+            char(f"b-{iid}-{who.replace(':', '-')}", group='bystander', name=f'{who[6:].title()} (on the phone)', voice='civilian',
+                 call=title(d), bio='A voice out of a phone.', quote=first, where=title(d), slot=f'{iid}/{who}', sex='either')
     for civ in d['_civs']:
-        say = civ.get('say') or []
+        say = civ.get('say') or ([spoken[civ['id']]] if civ['id'] in spoken else [])
         char('b-' + iid + '-' + civ['id'], group='bystander', name=civ.get('name') or re.sub(r'\d+$', '', civ['id']).title(), voice='civilian',
              call=title(d), bio='', quote=say[0] if say else '', where=title(d), slot=iid + '/' + civ['id'],
              sex=civ.get('sex') or (civ.get('look') or {}).get('sex') or 'either',
@@ -292,8 +309,24 @@ for k in sorted(clips):
     text = by_key.get(key) or (' '.join(key.split('-')[:-1]).capitalize() + '…')
     lines.append({'voice': v, 'key': key, 'text': text})
 
+def slot_card(slot):
+    """Whose card a scene's speaker is on ("shoplifter/extra1", "bar-fight/otherMan")."""
+    inc, _, who = slot.partition('/')
+    if who == 'driver':
+        return 's-' + inc
+    return ('s-' if who.startswith('extra') else 'b-') + inc + '-' + who.replace(':', '-')
+
+
 for ln in lines:
     v, n = ln['voice'], norm(ln['text'])
+    # A line out of a conversation says itself who says it; two people can share one ("Okay.").
+    owners = [c for c in map(slot_card, ln.get('slots') or []) if c in chars]
+    if owners:
+        path = clips.get(v + '/' + ln['key'])
+        for who in owners:
+            chars[who]['lines'].append({'t': ln['text'], 'k': v + '/' + ln['key'], 'v': v,
+                                        'u': path, 'm': model_of(path) if path else 'none'})
+        continue
     who = None
     for f, path in jsrc.get(n, []):
         who = by_json(v, f, path)
@@ -328,6 +361,8 @@ def slot_owner(slot):
         rest, pers = rest.split('#')
     if inc == 'traffic-stop' and pers:
         return 'p-' + pers
+    if f's-{inc}-{rest}' in chars:
+        return f's-{inc}-{rest}'
     if rest == 'driver' or rest.startswith('extra'):
         return 's-' + inc
     if 'w-' + rest in chars:
