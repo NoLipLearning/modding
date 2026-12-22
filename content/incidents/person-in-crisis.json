@@ -4,6 +4,7 @@
   "title": "Person in crisis, Millbrook Park",
   "when": ["day"],
   "mission": 7,
+  "walkOns": false,
   "site": {
     "kind": "crisis"
   },

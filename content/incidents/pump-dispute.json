@@ -153,7 +153,8 @@
         "It's four dollars. I'll pay it myself. Please.",
         "He asked for the regional manager. I don't know who that is.",
         "He took a photo of the pump. For his lawyer.",
-        "I'm nineteen. I just work here."
+        "I'm nineteen. I just work here.",
+        "He's been at me all day. The pump, the pennies, who killed Epstein. I just work here."
       ]
     },
     "pizza": {
@@ -166,7 +167,9 @@
       "say": [
         "Honestly? Pump four short-changed me too.",
         "Is this gonna take long? My car's running.",
-        "I'm on his side. Don't tell anyone."
+        "I'm on his side. Don't tell anyone.",
+        "Gas is free, you know. They just figured out we'd pay for it.",
+        "A guy made a car that runs on water and they killed him! Look it up!"
       ],
       "gag": "The customer at pump four takes the penny man's side."
     }

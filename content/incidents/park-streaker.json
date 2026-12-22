@@ -3,6 +3,7 @@
   "longGun": "unwarranted",
   "base": "person-in-crisis",
   "mission": 14,
+  "walkOns": true,
   "title": "Man in his underwear, Millbrook Park",
   "when": ["day"],
   "clock": "11:30:00",
@@ -155,7 +156,8 @@
         "I've run past him six times. I can't stop looking.",
         "The ducks seem into it, honestly.",
         "I'm on mile four. This is the most interesting mile.",
-        "He blessed me too. I didn't ask."
+        "He blessed me too. I didn't ask.",
+        "Honestly, he's the third one this month. It's the water. I've been saying it's the water."
       ]
     }
   },

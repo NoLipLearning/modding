@@ -176,7 +176,8 @@
         "He tried my car twice. Like it'd change its mind.",
         "There's nothing in my car but napkins and regret.",
         "I've been watching him for twenty minutes from my window.",
-        "Do I get my napkins back?"
+        "Do I get my napkins back?",
+        "It's not even my car they want. It's the dashcam. I've got something on the dashcam."
       ],
       "look": {
         "skin": 14727318,
@@ -195,7 +196,9 @@
       "say": [
         "I live back here. Not in a house. Just back here.",
         "He took my spot behind the dumpster.",
-        "You want a sandwich? It's mostly wrapper."
+        "You want a sandwich? It's mostly wrapper.",
+        "I sleep outside, man, I see 'em. The lights. They come down behind the car wash.",
+        "A raccoon looked at me last night and said my name. I'm not drunk. I was then."
       ],
       "gag": "A man who 'lives back here' wanders over to supervise."
     }
