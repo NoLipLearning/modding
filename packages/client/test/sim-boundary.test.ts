@@ -55,6 +55,12 @@ const ALLOWED = new Set([
   'pursuitInfo',
   // Read-only: where the suspect's hit capsules are and where shots leave from (test hooks).
   'driverSkeleton',
+  // Read-only: whether a scene has switched the camera off (now, or at a moment of the recording),
+  // and which things it has put out and where.
+  'sceneDark',
+  'darkAt',
+  'sceneProps',
+  'propAt',
   // Read-only: where a suspect's body is and whose taser wires are in it, to draw the wires.
   'suspectSkeleton',
   'taserLinkOf',
