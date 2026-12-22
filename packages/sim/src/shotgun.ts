@@ -1,3 +1,4 @@
+import { rememberShot } from './recorder';
 import { normalize, type Hit, type Vec3, type Zone } from '@ci/shared';
 import { damageDriver, hitCivilian, noteForce, partnerHit, threatNow } from './combat';
 import { noteWound } from './bleed';
@@ -90,6 +91,7 @@ export function fireShotgun(world: World, eye: Vec3, fwd: Vec3): void {
   const si = main.hit?.kind === 'driver' ? (main.hit.si ?? 0) : targetSuspect(world);
   asSuspect(world, si, () => {
     const th = threatNow(world);
+    rememberShot(world, si);
     noteForce(world, 'shot');
     world.events.push({
       t: world.t,
