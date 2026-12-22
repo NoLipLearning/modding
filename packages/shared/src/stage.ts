@@ -47,6 +47,7 @@ export const MOVES = [
   'elbow',
   'kick',
   'zapped',
+  'wristHeld',
   'pullFree',
   'rollOver',
   'cuffedSit',

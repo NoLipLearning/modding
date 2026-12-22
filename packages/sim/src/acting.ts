@@ -73,6 +73,25 @@ const ELBOW = pose({
   kneeR: 1.15,
 });
 const HANDS_KNEES = over(POSES.crawl, { headX: -0.35 });
+/** Folded over the knees, chest low, the right arm in somebody else's hands: out to the side. */
+const HELD_OUT = pose({
+  hipsY: 0.42,
+  hipsRX: 1.42,
+  spineX: 0.12,
+  headX: -0.35,
+  headY: 0.4,
+  shLx: -1.7,
+  shLz: 0.5,
+  elL: -1.1,
+  shRx: 0.15,
+  shRz: -1.45,
+  elR: -0.05,
+  hipLx: -1.75,
+  kneeL: 1.95,
+  hipRx: -1.6,
+  kneeR: 1.85,
+});
+const HELD_BACK = over(HELD_OUT, { shRx: 0.75, shRz: 0.2, elR: -1.15, headX: -0.55 });
 const CUFFED_SIT = pose({
   ...CUFFS,
   hipsY: 0.14,
@@ -365,11 +384,30 @@ const DEFS: Record<Move, MoveDef> = {
     eyes: 'own',
     rate: 20,
   },
+  wristHeld: {
+    // Out to the side for a good while, then folded up behind the back.
+    keys: [
+      [0, over(POSES.prone, { shRx: -2.0, shRz: -0.8, elR: -0.1 })],
+      [0.9, HELD_OUT],
+      [4.6, HELD_OUT],
+      [5.4, HELD_BACK],
+    ],
+    // Not holding still for it.
+    live: (o, t) => {
+      const wriggle = Math.sin(t * 7.3) * (0.4 + 0.6 * now(t, 1.7, 0.9, 0.5));
+      add(o, 'spineY', 0.07 * wriggle);
+      add(o, 'shRz', 0.08 * wriggle);
+      add(o, 'headY', 0.18 * Math.sin(t * 2.6));
+    },
+    turn: 'away',
+    eyes: 'own',
+    rate: 12,
+  },
   pullFree: {
     // A wrist held behind the back, wrenched loose: up on hands and knees, and round to face you.
     keys: [
-      [0, over(POSES.prone, { shRx: 0.6, shRz: 0.25, elR: -1.0 })],
-      [0.35, over(POSES.prone, { headX: -0.8, spineX: -0.2, shRx: 0.3, shRz: -0.5, elR: -0.5, kneeL: 0.9 })],
+      [0, HELD_BACK],
+      [0.35, over(HELD_OUT, { headX: -0.7, spineX: -0.1, shRz: -0.8, elR: -0.6 })],
       [0.8, HANDS_KNEES],
       [1.25, over(ELBOW, { hipsRX: -0.2, spineX: 0.35, spineY: -0.7, shRx: -0.2, elR: -0.2 })],
       [1.7, ELBOW],
