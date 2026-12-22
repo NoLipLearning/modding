@@ -11,6 +11,7 @@ import {
 import { loadLevel, placeBuildings } from './level';
 import { decorateLevel } from './decor';
 import { dressSite, stagePeople } from './stageSite';
+import type { Act } from './stage';
 
 /** Every playable call and the levels they use, checked against each other. */
 export type Catalog = {
@@ -98,15 +99,24 @@ function checkStage(level: Level, inc: Incident): void {
     sites.every((s) => s.points?.[t] || level.points[t] || s.adds?.props?.some((p) => p.id === t));
   for (const [who, p] of Object.entries(inc.stage?.people ?? {}))
     if (p.to && !target(p.to)) throw wrong(`${who} faces "${p.to}", which isn't there`);
-  for (const t of inc.triggers ?? [])
-    for (const a of t.do) {
+  const check = (where: string, steps: readonly object[]) => {
+    for (const a of steps) {
       if (!('act' in a)) continue;
-      const act = a.act;
+      const act = a.act as Act;
       if ('piece' in act) {
-        if (!pieces.has(act.piece)) throw wrong(`trigger ${t.id} changes "${act.piece}", which isn't there`);
-      } else if (!people.includes(act.who)) throw wrong(`trigger ${t.id}: nobody is called "${act.who}"`);
-      else if (act.to && !target(act.to)) throw wrong(`trigger ${t.id}: there is no "${act.to}"`);
+        if (!pieces.has(act.piece)) throw wrong(`${where} changes "${act.piece}", which isn't there`);
+      } else if (!people.includes(act.who)) throw wrong(`${where}: nobody is called "${act.who}"`);
+      else if (act.to && !target(act.to)) throw wrong(`${where}: there is no "${act.to}"`);
     }
+  };
+  for (const t of inc.triggers ?? []) check(`trigger ${t.id}`, t.do);
+  for (const s of inc.scenes ?? []) for (const n of s.nodes) check(`scene ${s.id}, part ${n.id}`, n.steps);
+  const versions = (inc.story?.cast ?? []).map((c) => c.id);
+  for (const v of [
+    ...(inc.stage?.pieces ?? []).flatMap((p) => p.version ?? []),
+    ...Object.values(inc.stage?.people ?? {}).flatMap((p) => Object.keys(p.versions ?? {})),
+  ])
+    if (!versions.includes(v)) throw wrong(`its stage needs version "${v}", which its story doesn't have`);
 }
 
 /** Every level point a call names (where people start, run to and leave by, and `near` checks). */

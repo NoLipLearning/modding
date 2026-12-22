@@ -37,6 +37,8 @@ export type Review = {
   driverShots: number;
   /** Scenario objectives and how each ended ('open' = optional, never done). */
   objectives: { id: string; text: string; status: 'done' | 'failed' | 'open' }[];
+  /** Flags the call raised, for endings that ask for one (left out when there were none). */
+  flags?: string[];
   /** How each civilian came out of it. */
   civilians: { id: string; name: string; outcome: 'safe' | 'left' | 'hurt' | 'killed' }[];
   /** Rounds or taser darts that hit a civilian. */
@@ -529,6 +531,7 @@ export function computeReview(rec: Recording): Review {
       : byOfficer.length
         ? ('tased' as const)
         : undefined;
+  const flags = ev.flatMap((e) => (e.type === 'flag' ? [e.name] : []));
   const base: Omit<Review, 'ia'> = {
     callId: rec.incidentId,
     seed: rec.seed,
@@ -574,6 +577,7 @@ export function computeReview(rec: Recording): Review {
       const e = ev.find((x) => x.type === 'objective' && x.id === id);
       return { id, text, status: e?.type === 'objective' ? e.status : ('open' as const) };
     }),
+    ...(flags.length ? { flags } : {}),
     ...(rec.officers ? { officers: officerReviews(rec) } : {}),
     ...(extras.length ? { extras } : {}),
   };

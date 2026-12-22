@@ -13,6 +13,8 @@ export default defineConfig({
     testTimeout: 60000,
     include: [
       'packages/sim/qa/**/*.qa.test.ts',
+      // Scenes: every way through, and what happens when the player goes off script.
+      'packages/sim/test/scene.test.ts',
       'packages/sim/test/friends.test.ts',
       'packages/sim/test/streetReactions.test.ts',
       'packages/sim/test/replayGrip.test.ts',

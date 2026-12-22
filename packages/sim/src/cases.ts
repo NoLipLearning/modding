@@ -27,6 +27,7 @@ export function matchesWhen(w: CaseWhen, r: Review): boolean {
   if (w.outcome && !w.outcome.some((o) => r.outcome.startsWith(o))) return false;
   if (w.gradeAtLeast && GRADE_RANK[r.grade] < GRADE_RANK[w.gradeAtLeast]) return false;
   if (w.gradeAtMost && GRADE_RANK[r.grade] > GRADE_RANK[w.gradeAtMost]) return false;
+  if (w.flag !== undefined && !r.flags?.includes(w.flag)) return false;
   for (const c of w.civilians ?? []) {
     const got = r.civilians.find((x) => x.id === c.id);
     if (!got || !sameAs(got.outcome, c.is)) return false;

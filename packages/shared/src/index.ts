@@ -1,4 +1,5 @@
 export * from './math';
+export * from './scene';
 export * from './schemas';
 export * from './events';
 export * from './level';

@@ -94,6 +94,8 @@ const PieceS = z
     params: z.record(z.string(), z.unknown()).optional(),
     /** Only at these places (a call that can happen at several). */
     sites: z.array(z.string()).min(1).optional(),
+    /** Only when this version of the story is the true one (the `id` of a `cast` entry). */
+    version: z.string().optional(),
   })
   .strict();
 export type StagePiece = z.infer<typeof PieceS>;
@@ -116,6 +118,13 @@ const PersonS = z
     hidesBack: z.boolean().optional(),
     /** Only at these places. */
     sites: z.array(z.string()).min(1).optional(),
+    /** Laid over the rest when this version of the story is the true one. */
+    versions: z
+      .record(
+        z.string(),
+        z.object({ hold: z.string(), wear: z.array(z.string()), do: DoingS, arms: ArmsS }).partial(),
+      )
+      .optional(),
   })
   .strict();
 export type StagePerson = z.infer<typeof PersonS>;
