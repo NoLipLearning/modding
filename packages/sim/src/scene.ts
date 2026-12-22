@@ -10,7 +10,8 @@ import {
   type SceneStep,
   type Vec3,
 } from '@ci/shared';
-import { COMMANDS } from './commands';
+import { mainSuspect } from './suspects';
+import { COMMANDS, radioCall } from './commands';
 import { say, sceneLine } from './dialogue/floor';
 import { dropPhone, setState, startExit } from './driver/actions';
 import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff } from './mission';
@@ -93,6 +94,7 @@ const CAUSES: Partial<Record<World['events'][number]['type'], SceneCause>> = {
   stab: 'hit',
   officerHit: 'hit',
   officerDown: 'hit',
+  grab: 'hit',
   cuffed: 'cuffed',
   flee: 'ran',
   reach: 'weapon',
@@ -123,18 +125,36 @@ export const sceneNow = (w: World): SceneScript | undefined => {
 };
 /** A scene is playing: only its own lines are said. */
 export const scenePlaying = (w: World): boolean => (w.scene?.on ?? -1) >= 0;
-/** A scene has the talk keys: one is playing, or the call opens with one that hasn't started. */
+/** The officer has walked away from the scene playing, which waits for them. */
+const paused = (w: World): boolean => scenePlaying(w) && w.scene!.away.since >= 0;
+/**
+ * A scene has the talk keys: one is playing (and the officer is with it, not off talking to somebody
+ * else), or the call opens with one that hasn't started.
+ */
 export const sceneHolds = (w: World): boolean =>
-  scenePlaying(w) ||
+  (scenePlaying(w) && !paused(w)) ||
   (!!w.scene && !w.scene.free && !w.scene.done.length && !!w.incident.scenes?.some((s) => s.first));
+/** How long (seconds) a man who means to fight or run waits for the officer to answer. */
+const PATIENCE = 14;
+/**
+ * The officer has stood there with a choice open and said nothing, and he is one who was never going to
+ * go quietly: he stops waiting. (A scene of a real call plays as it happened.)
+ */
+const fedUp = (w: World): boolean =>
+  !w.incident.real &&
+  scenePlaying(w) &&
+  w.scene!.forkAt >= 0 &&
+  w.t - w.scene!.forkAt > PATIENCE &&
+  w.driver.intent !== 'comply';
 /** The suspect puts off anything he was about to do by himself (from the moment a scene is due). */
-export const sceneHeld = (w: World): boolean => sceneHolds(w) || (w.scene?.due ?? -1) >= 0;
+export const sceneHeld = (w: World): boolean =>
+  (scenePlaying(w) || sceneHolds(w) || (w.scene?.due ?? -1) >= 0) && !fedUp(w);
 /** The bodycam is switched off mid-call. */
 export const sceneDark = (w: World): boolean => !!w.scene?.dark;
 /** Whether a line of the game's own can't be said now (see `say`). */
 export function sceneSilences(
   w: World,
-  line: { type: string; who?: string; group?: string },
+  line: { type: string; who?: string; group?: string; civ?: string; si?: number },
   how: string,
 ): 'drop' | 'wait' | null {
   const s = w.scene;
@@ -143,6 +163,11 @@ export function sceneSilences(
   if (how === 'cut') return null;
   if (s.mute === w.tick && line.who === 'driver') return 'drop';
   if (s.on < 0) return null;
+  // While it waits for the officer to come back, only whoever it is with keeps to the script.
+  if (paused(w)) {
+    const by = line.who === 'driver' ? (line.si ? `extra${line.si}` : 'driver') : line.civ;
+    return by === (sceneNow(w)!.with ?? 'driver') ? 'drop' : null;
+  }
   // Between lines, with a choice open, the radio works.
   const quiet = s.forkAt >= 0;
   if (line.type === 'cmd' && line.group === 'radio') return quiet ? null : 'drop';
@@ -158,8 +183,10 @@ const players = (w: World): Officer[] => w.officers.filter((o) => !o.ai && !o.aw
 const armedPlayer = (w: World): boolean => players(w).some((o) => o.weapon !== 0);
 
 function word(w: World, text: string): boolean {
-  const d = w.driver;
-  const [kind, arg] = [text.slice(0, text.indexOf(':')), text.slice(text.indexOf(':') + 1)];
+  // The menu asks on behalf of whichever suspect the officer faces; the script always means the same one.
+  const d = mainSuspect(w);
+  const colon = text.indexOf(':');
+  const [kind, arg] = colon < 0 ? ['', text] : [text.slice(0, colon), text.slice(colon + 1)];
   if (kind === 'type') return d.personality?.id === arg;
   if (kind === 'var') {
     const [k, v] = arg.split('=');
@@ -237,7 +264,8 @@ function go(world: World, node: string): void {
 /** Whoever the scene is with: where they are, and whether they can still take part. */
 function person(world: World, who: string): { pos: Vec3; hp: number; busy: boolean } | undefined {
   const n = who.startsWith('extra') ? Number(who.slice(5)) : 0;
-  const d = who === 'driver' ? world.driver : world.extras[n - 1];
+  const d =
+    who === 'driver' ? mainSuspect(world) : n > 0 && n === world.si ? world.driver : world.extras[n - 1];
   if (d)
     return {
       pos: d.pos,
@@ -265,7 +293,15 @@ function speak(world: World, who: string, raw: string | string[]): number {
 function choose(world: World, c: SceneChoice): void {
   const s = world.scene!;
   s.by = world.oiTag;
-  const said = c.say ? speak(world, 'officer', c.say) + GAP : 0;
+  const id = c.cmd as CommandId | undefined;
+  let said = 0;
+  if (id && COMMANDS[id]?.group === 'radio') {
+    // A call on the radio is really made, in the scene's words.
+    const text = fillLine(world, c.say ?? COMMANDS[id].text);
+    said =
+      sceneLine(world, { type: 'cmd', id, text, group: 'radio', ...(s.by > 0 ? { oi: s.by } : {}) }) + GAP;
+    radioCall(world, id);
+  } else if (c.say) said = speak(world, 'officer', c.say) + GAP;
   go(world, c.next);
   s.at = world.t + said;
 }
@@ -276,9 +312,10 @@ function lightsOn(world: World): void {
   world.events.push({ t: world.t, type: 'scene', cue: 'camOn' });
 }
 
-/** Finishes the scene playing. */
-function finish(world: World, how: 'over' | 'broken'): void {
+/** Finishes the scene playing. The picture comes back, unless the call ends with it. */
+function finish(world: World, how: 'over' | 'broken', ends = false): void {
   const s = world.scene!;
+  if (!ends) lightsOn(world);
   s.done.push({ i: s.on, how });
   s.on = -1;
   s.forkAt = -1;
@@ -294,7 +331,6 @@ function breakOff(world: World, cause: SceneCause): void {
   const s = world.scene!;
   const def = sceneNow(world)!;
   const lines = def.broken?.[cause] ?? def.broken?.any;
-  lightsOn(world);
   if (lines) {
     s.after = { who: def.with ?? 'driver', text: lines[pickAt(world, lines.length)]!, until: world.t + 8 };
     if (cause === 'order') s.mute = world.tick;
@@ -338,7 +374,8 @@ export function sceneKeys<T extends { command?: string; ask?: string }>(world: W
     if (c) choose(world, c);
     return rest as T;
   }
-  if (!sceneHolds(world)) {
+  // Walked away from: only an order still counts as going off script.
+  if (!sceneHolds(world) && !(paused(world) && group === 'order')) {
     if (group === 'order') s.free = true;
     return keys;
   }
@@ -367,6 +404,10 @@ export function sceneKeys<T extends { command?: string; ask?: string }>(world: W
   return keys;
 }
 
+/** Told to turn round: two in three of those who came to fight or run do it now. */
+const balks = (w: World): boolean =>
+  !w.incident.real && w.driver.intent !== 'comply' && !w.driver.fledOnce && pickAt(w, 3) > 0;
+
 /** The main suspect does something (`do`). Returns how long it takes. */
 function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): number {
   const d = world.driver;
@@ -384,11 +425,21 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     return 0;
   }
   if (d.hp <= 0 || d.state === 'cuffed' || d.state === 'down') return 0;
+  // Both are done standing up: in the car, get him out first.
+  if ((what === 'handsUp' || what === 'kneel') && d.state === 'in_car') return 0;
   if (what === 'handsUp') {
     dropPhone(world);
     setState(world, 'hands_up');
     d.compliance = Math.max(d.compliance, 60);
     return 0.4;
+  }
+  if (what === 'kneel' && balks(world)) {
+    // He was never going to go quietly, and this is the moment it shows.
+    const armed = !!world.incident.reachItem && d.intent === 'fight' && !d.beatDone;
+    if (armed || d.intent === 'flee') return act(world, armed ? 'reach' : 'run');
+    d.compliance = Math.min(d.compliance, 10);
+    finish(world, 'over');
+    return BETWEEN;
   }
   if (what === 'kneel') {
     dropPhone(world);
@@ -473,7 +524,8 @@ function walkedOff(world: World, def: SceneScript): boolean {
       s.away.since = -1;
       // A choice that was open is still open, and its silence starts again.
       if (s.forkAt >= 0) s.forkAt = world.t;
-      s.at = Math.max(s.at, world.t + GAP);
+      // Whoever the officer was talking to over there finishes first.
+      s.at = Math.max(s.at, (world.floor.now.talk?.until ?? 0) + GAP, world.t + GAP);
     }
     return false;
   }
@@ -512,6 +564,9 @@ function ready(world: World, def: SceneScript): boolean {
 function begin(world: World): void {
   const s = world.scene!;
   if (world.t < s.at || s.after) return;
+  // The call is over and the officer's hand is on the camera's button: too late to start anything.
+  const m = world.mission;
+  if (m.ended && world.t >= m.endAt - (hasCamOff(m.endReason) ? CAM_OFF_SECONDS : 0)) return;
   const i = world.incident.scenes!.findIndex((d, k) => !s.done.some((x) => x.i === k) && ready(world, d));
   if (i < 0) {
     s.due = -1;
@@ -562,7 +617,7 @@ function leave(world: World, n: SceneNode): boolean {
   else if (n.branch) go(world, n.branch.find((b) => sceneIf(world, b.if))!.next);
   else if (n.random) go(world, n.random[pickAt(world, n.random.length)]!);
   else {
-    finish(world, 'over');
+    finish(world, 'over', n.end !== undefined);
     if (n.end !== undefined) endMission(world, n.end, n.reason ?? 'scene');
     return false;
   }
@@ -581,7 +636,7 @@ export function updateScene(world: World): void {
   if (!def) return;
   // A call that is over waits a little for people to finish what they are saying.
   const m = world.mission;
-  if (m.ended && hasCamOff(m.endReason)) {
+  if (m.ended && hasCamOff(m.endReason) && s.forkAt < 0) {
     const over = world.events.find((e) => e.type === 'end')?.t ?? world.t;
     if (world.t - over < OVERRUN) m.endAt = Math.max(m.endAt, world.t + CAM_OFF_SECONDS + 0.5);
   }

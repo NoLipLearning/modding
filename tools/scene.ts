@@ -29,12 +29,12 @@ const load = (folder: string): { file: string; raw: Raw }[] =>
     }));
 
 const files = [...load('incidents'), ...load('real')].filter((x) => !isWalkOnPool(x.raw));
-const parse = ({ raw }: { raw: Raw }): ReturnType<typeof IncidentSchema.safeParse> => {
+const parse = ({ raw }: { raw: Raw }) => {
   if (!isSituation(raw)) return IncidentSchema.safeParse(raw);
-  // A base can be built on another call itself (grill-incident, drunk-disorderly, bar-fight).
-  const base = parse(files.find((x) => x.raw.id === raw.base)!);
-  if (!base.success) return base;
-  return IncidentSchema.safeParse(assembleSituation(base.data, SituationSchema.parse(raw)));
+  const base = files.find((x) => x.raw.id === raw.base)!;
+  return IncidentSchema.safeParse(
+    assembleSituation(IncidentSchema.parse(base.raw), SituationSchema.parse(raw)),
+  );
 };
 
 const cond = (c: string | string[] | undefined) =>

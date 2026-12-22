@@ -236,7 +236,7 @@ function commandEnabledNow(w: World, id: CommandId): boolean {
   // A scene answers its own questions, and the radio waits for a gap in it.
   const { group } = COMMANDS[id];
   if (sceneHolds(w) && group === 'talk') return sceneChoices(w).some((c) => c.choice.cmd === id);
-  if (scenePlaying(w) && group === 'radio' && !sceneChoices(w).length) return false;
+  if (scenePlaying(w) && sceneHolds(w) && group === 'radio' && !sceneChoices(w).length) return false;
   if (id === 'search') return canSearch(w);
   if (id === 'cuff') return canCuff(w);
   if (id === 'warn' || id === 'ticket') return canEndStop(w);

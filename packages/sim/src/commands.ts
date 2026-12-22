@@ -422,7 +422,8 @@ function backupText(world: World): string {
   return place ? `Unit 12, requesting backup, ${place}.` : COMMANDS.backup.text;
 }
 
-function radioCall(world: World, id: CommandId): void {
+/** What a radio call sets going, once it has been said. */
+export function radioCall(world: World, id: CommandId): void {
   const p = world.proc;
   switch (id) {
     case 'backup':

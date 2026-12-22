@@ -59,20 +59,20 @@ with the file.
 
 ## The scene
 
-| Field | What it does |
-| --- | --- |
-| `id` | Its name, for people reading the file. |
-| `with` | Who it is with: `driver` (the main suspect, the default even when he is on foot), `extra1` to `extra3`, or a bystander's id. |
-| `within` | It starts when an officer is this close to them, in metres. Default 4. Use 2.6 for a car window. |
-| `if` | It only starts while this is true (see Conditions). |
-| `when` | It only starts once this has happened, in the condition language `triggers` use: `{ "event": "tased" }`, `{ "after": 40 }`, `{ "near": "barDoor", "radius": 3 }`. |
-| `first` | `true`: the talk keys do nothing until it starts. Only for a call that is built around its opening. |
-| `start`, `nodes` | The part it starts at, and its parts. |
-| `orders` | An order with its own part: `{ "ground": "noWay" }`. The order is given and he does it or not by the usual rules, then the part `noWay` plays. Use `if: "kneeling"` in it to tell which. |
-| `broken` | What the person it is with says when it stops early, by cause. One line each time. |
-| `away` | The officer walks off further than `dist`: the scene waits, and these are said after them, in order. It picks up where it was when they come back. |
-| `ignores` | Causes that don't stop it, such as `["gun"]` for a scene where guns are already out. |
-| `props` | Loose things the scene moves (only a cake so far; ask for more). |
+| Field            | What it does                                                                                                                                                                             |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | Its name, for people reading the file.                                                                                                                                                   |
+| `with`           | Who it is with: `driver` (the main suspect, the default even when he is on foot), `extra1` to `extra3`, or a bystander's id.                                                             |
+| `within`         | It starts when an officer is this close to them, in metres. Default 4. Use 2.6 for a car window.                                                                                         |
+| `if`             | It only starts while this is true (see Conditions).                                                                                                                                      |
+| `when`           | It only starts once this has happened, in the condition language `triggers` use: `{ "event": "tased" }`, `{ "after": 40 }`, `{ "near": "barDoor", "radius": 3 }`.                        |
+| `first`          | `true`: the talk keys do nothing until it starts. Only for a call that is built around its opening.                                                                                      |
+| `start`, `nodes` | The part it starts at, and its parts.                                                                                                                                                    |
+| `orders`         | An order with its own part: `{ "ground": "noWay" }`. The order is given and he does it or not by the usual rules, then the part `noWay` plays. Use `if: "kneeling"` in it to tell which. |
+| `broken`         | What the person it is with says when it stops early, by cause. One line each time.                                                                                                       |
+| `away`           | The officer walks off further than `dist`: the scene waits, and these are said after them, in order. It picks up where it was when they come back.                                       |
+| `ignores`        | Causes that don't stop it, such as `["gun"]` for a scene where guns are already out.                                                                                                     |
+| `props`          | Loose things the scene moves (only a cake so far; ask for more).                                                                                                                         |
 
 Each scene plays once. Only one plays at a time: the first in the list whose moment has come. So put
 the opening first, and the "after" scenes (cuffed, tased, a second person) below it. A scene waits up to
@@ -87,38 +87,42 @@ own, and only when that person turned up.
 
 ## A part (`nodes`)
 
+Its `id` is letters, digits, `-` and `_`, without spaces.
+
 `steps` happen in order, then exactly one of these:
 
-| Field | What happens next |
-| --- | --- |
-| `next` | Straight on to another part. |
-| `fork` | The player picks, from 1 to 4 `choices`. `silence` is what happens if they say nothing for `after` seconds; without it people wait. |
-| `branch` | The first whose `if` holds: `[{ "if": "lied", "next": "caught" }, { "next": "fine" }]`. The last has no `if`. |
-| `random` | One of these parts, by the luck of the call: `["a", "b"]`. This is what makes a call worth playing twice. |
-| `done` | The scene is over and the call goes on by the ordinary rules. |
-| `end` | The scene is over and so is the call, after this many seconds. Add `"reason": "warned"`, `"ticketed"` or `"cleared"` if that is how it goes on the record. |
+| Field    | What happens next                                                                                                                                          |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `next`   | Straight on to another part.                                                                                                                               |
+| `fork`   | The player picks, from 1 to 4 `choices`. `silence` is what happens if they say nothing for `after` seconds; without it people wait.                        |
+| `branch` | The first whose `if` holds: `[{ "if": "lied", "next": "caught" }, { "next": "fine" }]`. The last has no `if`.                                              |
+| `random` | One of these parts, by the luck of the call: `["a", "b"]`. This is what makes a call worth playing twice.                                                  |
+| `done`   | The scene is over and the call goes on by the ordinary rules.                                                                                              |
+| `end`    | The scene is over and so is the call, after this many seconds. Add `"reason": "warned"`, `"ticketed"` or `"cleared"` if that is how it goes on the record. |
 
 A choice is `label` (what the player reads, 34 letters at most), `say` (what the officer says; leave it
 out for something done without a word), `next`, and if wanted `if` and `cmd`. `cmd` is an order from the
 wheel that means the same: `out`, `hands`, `stop`, `turn`, `walkback`, `knees`, `ground`, `drop`,
 `behind`, `comeHere`, `leave`, `getBack`; or a talk key: `warn`, `ticket`, `sobriety`, `arrest`,
-`license`. It only picks the choice. The script still has to do what follows (`do`, `end`).
+`license`; or a radio call: `ems`, `backup`, `plate`, `runLicense`, `shotsFired`, which is then really made,
+in the choice's own words. It counts from the moment only talk is left before the choice; earlier, an order stops the scene
+like any other. For anything but the radio it only picks the choice: the script still has to do what follows (`do`, `end`).
 
 ## A step
 
-| Step | Meaning |
-| --- | --- |
-| `{ "who": "driver", "say": "..." }` | A line. `who` is `officer`, `driver`, `extra1`, `dispatch`, `unit14` (on the radio), a bystander's id, or `phone:mom` (a voice out of a phone; any name after the colon, each with its own voice). **Bystanders can have turns.** A person who isn't at the call this time is skipped. |
-| `"say": ["...", "..."]` | Different wordings of the same line; each run of the call uses one. |
-| `"gap": 2` | Silence before the line, in seconds. Left out, a third of a second. |
-| a line ending in `-`, then `"gap": 0` | The second person cuts the first one off. Write the first line only as far as it gets: the voice reads what is there. |
-| `{ "wait": 3 }` | Nobody says anything. |
-| `{ "do": "exit" }` | The main suspect does something: `exit` (gets out of the car), `handsUp`, `kneel`, `run`, `reach` (goes for whatever he has), `gone` (is no longer here; only with the camera off). `run` is on foot, so get him out of the car first. After `run` or `reach` the scene ends by itself. |
-| `{ "pose": "phone" }` | A gesture until the next one: `chest` (taps it), `phone`, `reachOver`, `eat`, `none`. |
-| `{ "sound": "phone" }` | `phone` or `carDoor`. |
-| `{ "cam": "off" }` / `"on"` | The bodycam goes dark or comes back. People can still be heard. |
-| `{ "act": { "who": "kara", "do": "stand" } }` | Someone moves, points, walks over, puts something down, or a piece of the scene changes: `docs/staging.md` has all the words. |
-| `{ "flag": "sawCake" }` | Remembers something, for a later `if`, and for an ending (`"when": { "flag": "sawCake" }`). |
+| Step                                          | Meaning                                                                                                                                                                                                                                                                                                                              |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `{ "who": "driver", "say": "..." }`           | A line. `who` is `officer`, `driver`, `extra1`, `dispatch`, `unit14` (on the radio), a bystander's id, or `phone:mom` (a voice out of a phone; any name after the colon, each with its own voice). **Bystanders can have turns.** A person who isn't at the call this time is skipped.                                               |
+| `"say": ["...", "..."]`                       | Different wordings of the same line; each run of the call uses one.                                                                                                                                                                                                                                                                  |
+| `"gap": 2`                                    | Silence before the line, in seconds. Left out, a third of a second.                                                                                                                                                                                                                                                                  |
+| a line ending in `-`, then `"gap": 0`         | The second person cuts the first one off. Write the first line only as far as it gets: the voice reads what is there.                                                                                                                                                                                                                |
+| `{ "wait": 3 }`                               | Nobody says anything.                                                                                                                                                                                                                                                                                                                |
+| `{ "do": "exit" }`                            | The main suspect does something: `exit` (gets out of the car), `handsUp`, `kneel`, `run`, `reach` (goes for whatever he has), `gone` (is no longer here; only with the camera off). `run` is on foot, so get him out of the car first; `handsUp` and `kneel` do nothing in the car. After `run` or `reach` the scene ends by itself. |
+| `{ "pose": "phone" }`                         | A gesture until the next one: `chest` (taps it), `phone`, `reachOver`, `eat`, `none`.                                                                                                                                                                                                                                                |
+| `{ "sound": "phone" }`                        | `phone` or `carDoor`.                                                                                                                                                                                                                                                                                                                |
+| `{ "cam": "off" }` / `"on"`                   | The bodycam goes dark or comes back. People can still be heard.                                                                                                                                                                                                                                                                      |
+| `{ "act": { "who": "kara", "do": "stand" } }` | Someone moves, points, walks over, puts something down, or a piece of the scene changes: `docs/staging.md` has all the words.                                                                                                                                                                                                        |
+| `{ "flag": "sawCake" }`                       | Remembers something, for a later `if`, and for an ending (`"when": { "flag": "sawCake" }`).                                                                                                                                                                                                                                          |
 
 Any step can have an `if`; when it isn't true the step is skipped.
 
@@ -133,7 +137,8 @@ One of these words, or a flag's name. Put `!` in front for "not". A list means a
 - The officer has something drawn: `gunOut`
 - More than one player: `coop`
 - Which driver it is: `type:stoner` (any id in `content/dialogue/personalities.json`)
-- A rolled word of the call's `story`: `var:record=suspended`
+- A rolled word of the call's `story`: `var:record=suspended` (for `record` there is a shorter way:
+  `record:suspended`)
 - Which version of the story is true this time: `version:plate`, the `id` of an entry in the story's
   `cast` (give the entries an `id` if they have none)
 - Two people out of each other's earshot: `apart:kara,driver,8` (at least 8 metres)
@@ -143,19 +148,24 @@ One of these words, or a flag's name. Put `!` in front for "not". A list means a
 They can do anything they always could. A scene stops for good, and the ordinary rules take over from
 where everyone is standing, when one of these happens:
 
-| Cause | What it was |
-| --- | --- |
-| `gun` | A weapon comes out. |
-| `shot`, `tased`, `hit` | A shot, a taser, or a punch, shove, spray or takedown. |
-| `cuffed` | Handcuffs go on. |
-| `order` | An order that isn't a choice's `cmd` and isn't in `orders`. |
-| `ran`, `weapon` | He runs, or goes for a weapon. He won't do it by himself in the middle of a scene; the script has to send him (`do`). |
+| Cause                  | What it was                                                                                                           |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `gun`                  | A weapon comes out.                                                                                                   |
+| `shot`, `tased`, `hit` | A shot, a taser, or a punch, shove, spray or takedown.                                                                |
+| `cuffed`               | Handcuffs go on.                                                                                                      |
+| `order`                | An order that isn't a choice's `cmd` and isn't in `orders`.                                                           |
+| `ran`, `weapon`        | He runs, or goes for a weapon. He won't do it by himself in the middle of a scene; the script has to send him (`do`). |
+
+When the officer walks off, the scene waits for them to come back. Meanwhile the talk keys and the radio
+work as usual, so they can talk to somebody else. An order still stops the scene.
+
+The picture always comes back when a scene is over or stops, except when the call ends with it (`end`).
 
 While people are talking the questions and calm words do nothing, and the radio waits for the next
 choice. If the call should have something to say after it goes wrong, give it a scene for that (`"if": "cuffed"`,
 `"when": { "event": "tased" }`). People who are hurt or dead say nothing.
 
-While a scene plays nobody else at the call speaks, except pain. Radio news waits until it is over.
+While a scene plays nobody else at the call speaks, except pain. Radio news waits for the next choice, or the end.
 Everything works in co-op; any officer can make a choice.
 
 ## Writing it
@@ -168,3 +178,13 @@ Everything works in co-op; any officer can make a choice.
 - A call built on another (`"base"`) does not get the other call's scenes: write its own.
 - From real footage: keep what happened and the rhythm of it. Never a real name, face, plate, address or
   exact words. Change enough that someone who saw the video couldn't say who it was.
+
+## Trouble during a scene
+
+A suspect puts off whatever he was going to do while people are talking, with two exceptions (not for a
+real call, which plays as it happened):
+
+- **Nobody answers him.** With a choice open and no answer for 14 seconds, one who came to `fight` or to
+  `flee` stops waiting.
+- **He is told to turn round.** `{ "do": "kneel" }` is the moment it shows: two in three of those who came
+  to fight or run do that instead of kneeling. Lines after it are only said if he kneels.
