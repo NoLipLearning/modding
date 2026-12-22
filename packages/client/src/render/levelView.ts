@@ -31,6 +31,8 @@ export type LevelView = {
   strobe(t: number): void;
   /** The suspect's car door, when the level has a sedan. */
   sedanDoor: THREE.Group | null;
+  /** Puts that car where it has driven to, with its window as far up as it is (a call where it can leave). */
+  placeStopCar(c: { pos: THREE.Vector3Like; yaw: number; window?: number }): void;
   /** A dropped pistol and a dropped knife (the sim drops `y = 0.02`); `views` shows whichever fell. */
   groundGun: THREE.Group;
   groundKnife: THREE.Group;
@@ -465,6 +467,12 @@ export function buildLevelView(
     scene,
     root,
     sedanDoor: (sedan as CarView | null)?.door ?? null,
+    placeStopCar(c) {
+      const car = sedan as CarView | null;
+      car?.group.position.set(c.pos.x, c.pos.y, c.pos.z);
+      if (car) car.group.rotation.y = c.yaw;
+      car?.setWindow?.(c.window ?? 0);
+    },
     groundGun,
     groundKnife,
     doors,

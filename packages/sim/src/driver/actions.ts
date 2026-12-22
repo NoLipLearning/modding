@@ -71,6 +71,14 @@ export function startExit(world: World): void {
   world.events.push({ t: world.t, type: 'exit' });
 }
 
+/** The officer takes them by the arm and has them out of the seat and on the ground. */
+export function pullOut(world: World): boolean {
+  if (world.driver.state !== 'in_car') return false;
+  world.driver.pulled = true;
+  startExit(world);
+  return true;
+}
+
 /** Drops whatever weapon is in hand (gun or knife) where the officer can pick it up. */
 export function dropGun(world: World): void {
   const d = world.driver;

@@ -12,7 +12,8 @@ import { freshLine } from './lines';
 import { moodPose } from '../faces';
 import { aimedAtDriver, chase, driverSay, dropPhone, setState, startExit, WALKBACK_STOP } from './actions';
 import { brawl } from './brawl';
-import { endDoing, seatedArms, stageTick } from '../stage';
+import { endDoing, runAct, seatedArms, stageTick } from '../stage';
+import { stopCarMoving, stopCarYaw } from '../stopCar';
 import { startRagdoll, updateRagdollFollow } from '../ragdoll/control';
 import { fireTwist, updateJumpOut } from './twists';
 import { lineOfSight } from '../raycast';
@@ -54,6 +55,10 @@ export type DriverHooks = { fire(world: World): void; stab(world: World): void }
 
 /** What a man says when pepper spray makes him quit (one of the lines it always had). */
 const SPRAY_GIVE_UP = '*coughing* Okay! Okay! Stop! I give up!';
+
+/** Pulled out of the car by the arm: from the seat to the ground (seconds). */
+export const PULL_S = 1.5;
+const smooth = (k: number) => k * k * (3 - 2 * k);
 
 /** How fast he walks when the call's stage sends him somewhere (m/s). */
 const STAGE_WALK = 1.25;
@@ -226,6 +231,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   const d = world.driver;
   const o = world.officer;
   const seat = spot(world, 'driverSeat');
+  /** The way the car they sit in points. */
+  const ahead = stopCarYaw(world);
   const prevT = d.t;
   d.prevPose = d.pose.slice();
   d.prevPos = { ...d.pos };
@@ -252,19 +259,21 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
     case 'in_car':
       target = d.slump ? POSES.slump : POSES.sit;
       d.pos = { ...seat };
-      yawT = 0;
+      yawT = ahead;
       if (d.slump) {
         slumped(world);
         break;
       }
       if (sceneHeld(world)) {
         // He stays put while people are talking, turned to whoever is at the window.
-        if (dist2d(o.pos, spot(world, 'driverDoor')) < 2.6) yawT = clamp(wrapAngle(faceYaw), -0.7, 0.7);
+        if (stopCarMoving(world)) d.yaw = ahead;
+        else if (dist2d(o.pos, spot(world, 'driverDoor')) < 2.6)
+          yawT = ahead + clamp(wrapAngle(faceYaw - ahead), -0.7, 0.7);
       } else if (world.t > d.exitAt) startExit(world);
       else if (world.incident.roles.driver.staysInCar) {
         // Staying put is normal. Turn toward the officer at the window; getting out unasked is a twist.
         const atWindow = dist2d(o.pos, spot(world, 'driverDoor')) < 2.6;
-        if (atWindow) yawT = clamp(wrapAngle(faceYaw), -0.7, 0.7);
+        if (atWindow) yawT = ahead + clamp(wrapAngle(faceYaw - ahead), -0.7, 0.7);
         updateJumpOut(world, atWindow, seat);
         // His personality: greets you at the window, shows tells while you're near, mutters while you're away.
         if (d.state === 'in_car') {
@@ -283,6 +292,24 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       }
       break;
     case 'exiting': {
+      if (d.pulled) {
+        d.doorAngle = damp(d.doorAngle, -1.05, 7, DT);
+        const at = pointAt(world, 'driverGround') ?? spot(world, 'driverStand');
+        const k = smooth(clamp((d.t - 0.35) / (PULL_S - 0.35), 0, 1));
+        d.pos = { x: lerp(seat.x, at.x, k), y: 0, z: lerp(seat.z, at.z, k) };
+        yawT = ahead + Math.PI / 2;
+        yawRate = 9;
+        poseRate = 9;
+        target = d.t < 0.35 ? POSES.sit : k < 0.6 ? POSES.reach : POSES.prone;
+        if (d.t >= PULL_S) {
+          delete d.pulled;
+          setState(world, 'standing');
+          runAct(world, { who: 'driver', do: 'sitFloor', to: 'officer' });
+          world.mission.flags.push('pulledOut');
+          world.events.push({ t: world.t, type: 'flag', name: 'pulledOut' });
+        }
+        break;
+      }
       target = d.t < 0.6 ? POSES.sit : POSES.idle;
       yawRate = 4;
       d.doorAngle = damp(d.doorAngle, -1.05, 4, DT);
@@ -290,7 +317,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         const k = clamp((d.t - 0.6) / 1.2, 0, 1);
         const stand = spot(world, 'driverStand');
         d.pos = { x: lerp(seat.x, stand.x, k), y: 0, z: lerp(seat.z, stand.z, k) };
-        yawT = k < 0.5 ? Math.PI / 2 : faceYaw;
+        yawT = k < 0.5 ? ahead + Math.PI / 2 : faceYaw;
       }
       if (d.t > 1.9) {
         setState(world, 'standing');

@@ -23,6 +23,8 @@ export type CarParams = {
 export type CarView = {
   group: THREE.Group;
   door: THREE.Group | null;
+  /** Slides the driver's window: 0 open, 1 shut (cars that have one). */
+  setWindow?(up: number): void;
   /** Patrol cars: the trunk lid (turns up about its hinge) and what's inside (spike strips first). */
   trunk?: { lid: THREE.Group; inside: THREE.Group; strips: THREE.Object3D[] };
   lightMats: { red: THREE.MeshToonMaterial; blue: THREE.MeshToonMaterial } | null;

@@ -13,11 +13,14 @@ import {
 import { mainSuspect } from './suspects';
 import { COMMANDS, radioCall } from './commands';
 import { say, sceneLine } from './dialogue/floor';
-import { dropPhone, setState, startExit } from './driver/actions';
+import { dropPhone, pullOut, setState, startExit } from './driver/actions';
 import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff } from './mission';
 import { hashSeed } from './modifiers';
 import { POSE_KEYS, type PoseKey } from './skeleton';
 import { runAct } from './stage';
+import { driveOff, stopCar } from './stopCar';
+import { noteForce } from './combat';
+import { PULL_S } from './driver/ai';
 import { DT, type Officer, type World } from './types';
 
 /**
@@ -69,6 +72,8 @@ export type SceneState = {
 
 /** The usual silence between two lines. */
 const GAP = 0.35;
+/** Within arm's reach of somebody in a car or on the ground. */
+const HANDS_M = 2.3;
 /** How close starts a scene, and how far off stops it, when the script doesn't say. */
 const WITHIN = 4;
 const AWAY = 12;
@@ -294,6 +299,17 @@ function choose(world: World, c: SceneChoice): void {
   s.at = world.t + said;
 }
 
+/** What the use key would do in the scene: a choice made with the hands, close enough to do it. */
+export const sceneUse = (w: World): { id: string; choice: SceneChoice } | undefined => {
+  const p = person(w, sceneNow(w)?.with ?? 'driver');
+  return p && dist2d(p.pos, w.officer.pos) < HANDS_M ? sceneChoices(w).find((c) => c.choice.use) : undefined;
+};
+export function useScene(w: World): boolean {
+  const c = sceneUse(w);
+  if (c) choose(w, c.choice);
+  return !!c;
+}
+
 function lightsOn(world: World): void {
   if (!world.scene!.dark) return;
   delete world.scene!.dark;
@@ -400,6 +416,11 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     startExit(world);
     return 2;
   }
+  if (what === 'pull') {
+    if (!pullOut(world)) return 0;
+    noteForce(world, 'takedown');
+    return PULL_S;
+  }
   if (what === 'gone') {
     // Gone, while nobody was filming.
     d.escaped = true;
@@ -446,6 +467,7 @@ function run(world: World, st: SceneStep): number {
   if ('say' in st) return speak(world, st.who, st.say, st.over !== undefined);
   if ('wait' in st) return st.wait;
   if ('do' in st) return act(world, st.do);
+  if ('until' in st) return 0;
   if ('pose' in st) {
     if (st.pose === 'none') delete s.pose;
     else s.pose = st.pose;
@@ -459,6 +481,11 @@ function run(world: World, st: SceneStep): number {
     world.events.push({ t: world.t, type: 'scene', cue: 'prop', id: st.prop, at: st.to });
   else if ('sound' in st) world.events.push({ t: world.t, type: 'scene', cue: 'sound', id: st.sound });
   else if ('act' in st) runAct(world, st.act);
+  else if ('drive' in st) driveOff(world, st.drive);
+  else if ('window' in st) {
+    const car = stopCar(world);
+    if (car) car.windowTo = st.window;
+  }
   else {
     if (!world.mission.flags.includes(st.flag)) world.mission.flags.push(st.flag);
     world.events.push({ t: world.t, type: 'flag', name: st.flag });
@@ -639,6 +666,7 @@ export function updateScene(world: World): void {
       s.step++;
       continue;
     }
+    if ('until' in st && !sceneIf(world, st.until) && world.t - s.at < (st.max ?? Infinity)) return;
     // A line's own gap counts from the end of the last one (which already left the usual one).
     if ('say' in st && st.gap !== undefined && world.t < s.at + st.gap - GAP) return;
     const wait = run(world, st) + ('say' in st ? GAP : 0);

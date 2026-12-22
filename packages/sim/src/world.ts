@@ -47,6 +47,7 @@ import { recordFrame } from './recorder';
 import { pointAt } from './points';
 import { initRooms, updateRooms } from './rooms';
 import { updateCars, updateSeated } from './vehicle';
+import { placeStopCar, updateStopCar } from './stopCar';
 import { updateTraffic, updateWalkers } from './traffic';
 import { updateSpikes } from './spikes';
 import { updatePursuit } from './pursuit';
@@ -383,6 +384,7 @@ export function createWorld(level: Level, incident: Incident, opts: WorldOpts): 
   rollTemper(world, d, 0);
   d.brain = driverBrain(world, d, 'driver');
   // The story is the main suspect's: a lookout or second suspect has none of their own yet.
+  placeStopCar(world);
   startStage(world);
   if (opts.horde) startHorde(world);
   return world;
@@ -627,6 +629,7 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateTraffic(world);
   updatePursuit(world);
   updateCars(world);
+  updateStopCar(world);
   shoveFromChase(world);
   updateSpikes(world);
   updateTries(world);

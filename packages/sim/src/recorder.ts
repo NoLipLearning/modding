@@ -279,6 +279,7 @@ export function recordFrame(world: World): void {
             ...(c.color !== undefined ? { color: c.color } : {}),
             ...(c.ambulance ? { ambulance: true } : {}),
             ...(c.flats ? { flats: c.flats } : {}),
+            ...(c.window !== undefined ? { stopped: true, window: c.window } : {}),
             ...(c.trunkAt !== undefined ? { trunkAt: c.trunkAt } : {}),
             ...(c.police && !c.ambulance ? { strips: stripsIn(c) } : {}),
           })),
