@@ -160,7 +160,7 @@ const KEY_EVENTS = new Set([
   'grab',
 ]);
 
-/** Drops frames the budget no longer needs (see `FRAME_BUDGET`). Same input, same result, so co-op stays in step. */
+/** Someone drew, dropped or swapped something between these two frames: the video must keep both. */
 function changedHands(a: Frame, b: Frame) {
   const tool = (x: Frame['officer'], y?: Frame['officer']) =>
     x.weapon !== y?.weapon || x.lg !== y.lg || x.seated !== y.seated || x.alive !== y.alive;
@@ -178,6 +178,7 @@ function changedHands(a: Frame, b: Frame) {
   );
 }
 
+/** Drops frames the budget no longer needs (see `FRAME_BUDGET`). Same input, same result, so co-op stays in step. */
 export function thinFrames(world: World): void {
   const fr = world.frames;
   const B = FRAME_BUDGET;
