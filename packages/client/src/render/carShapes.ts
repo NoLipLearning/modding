@@ -1,7 +1,7 @@
 import { civilianTrim, wheelFace } from './civilianTrim';
 import * as THREE from 'three';
 import { Kit } from './carKit';
-import { suvCabin, suvRearDoor, SUV_REAR_DOOR } from './suvShape';
+import { suvParts, suvRearDoor, SUV_REAR_DOOR, SUV_ROOF } from './suvShape';
 import { TRUCK_DOOR, truckDoor, truckParts } from './truckShape';
 
 /**
@@ -17,7 +17,6 @@ import { TRUCK_DOOR, truckDoor, truckParts } from './truckShape';
 /** The last two are only ever asked for by name (the $80 ticket stop); traffic never picks them. */
 export type CarType = TrafficType | 'workTruck' | 'patrolSuv';
 type TrafficType = 'sedan' | 'pickup' | 'hatch';
-type BoxType = TrafficType | 'patrolSuv';
 export const CAR_TYPES: readonly CarType[] = ['sedan', 'pickup', 'hatch'];
 
 type Spec = {
@@ -32,10 +31,10 @@ type Spec = {
   rw: number;
   archR: number;
 };
-const SPECS: Record<BoxType, Spec> = {
+const SPECS: Record<TrafficType | 'patrolSuv', Spec> = {
   sedan: { roof: 1.52, fb: 0.95, ft: 0.7, rb: -1.62, rt: -1.28, rw: -1.45, archR: 0.42 },
   hatch: { roof: 1.56, fb: 0.95, ft: 0.7, rb: -2.08, rt: -1.88, rw: -1.45, archR: 0.42 },
-  patrolSuv: { roof: 1.82, fb: 0.95, ft: 0.62, rb: -2.2, rt: -1.98, rw: -1.45, archR: 0.42 },
+  patrolSuv: { roof: SUV_ROOF, fb: 0.95, ft: 0.62, rb: -2.2, rt: -1.98, rw: -1.45, archR: 0.42 },
   pickup: { roof: 1.6, fb: 0.95, ft: 0.72, rb: -1.5, rt: -1.45, rw: -1.5, archR: 0.4 },
 };
 
@@ -53,7 +52,7 @@ const smooth = (t: number) => {
 };
 
 /** The lower body: side profile extruded across, with a small chamfer, then the plan tapered. */
-function bodyGeo(type: BoxType, police: boolean): THREE.BufferGeometry {
+function bodyGeo(type: TrafficType, police: boolean): THREE.BufferGeometry {
   const sp = SPECS[type];
   const s = new THREE.Shape();
   const bot = 0.36;
@@ -73,21 +72,13 @@ function bodyGeo(type: BoxType, police: boolean): THREE.BufferGeometry {
     s.lineTo(0.88, 0.505);
     s.lineTo(-0.986, 0.505);
     s.lineTo(-0.986, BELT);
-  } else if (type === 'patrolSuv') {
-    // Hollow behind the cage: a foot well, then the step the bench stands on.
-    s.lineTo(-0.7, BELT);
-    s.lineTo(-0.7, 0.505);
-    s.lineTo(-1.02, 0.505);
-    s.lineTo(-1.02, 0.8);
-    s.lineTo(-1.58, 0.8);
-    s.lineTo(-1.58, BELT);
   }
   if (type === 'sedan') {
     s.lineTo(-1.7, BELT);
     s.lineTo(-2.05, 0.98);
     s.lineTo(-2.3, 0.93);
     s.lineTo(-2.35, 0.74);
-  } else if (type === 'hatch' || type === 'patrolSuv') {
+  } else if (type === 'hatch') {
     s.lineTo(-2.2, BELT);
     s.lineTo(-2.33, 0.88);
     s.lineTo(-2.35, 0.74);
@@ -148,9 +139,8 @@ function doorParts(k: Kit, s: number, o: THREE.Vector3, sp: Spec, police: boolea
   k.box('chrome', 0.09, 0.07, 0.012, X(0.09), o.y + 0.44, o.z - 0.176);
 }
 
-function carParts(k: Kit, type: BoxType, police: boolean): void {
+function carParts(k: Kit, type: TrafficType, police: boolean): void {
   const sp = SPECS[type];
-  const suv = type === 'patrolSuv';
   const { roof, fb, ft, rb, rt } = sp;
   const gy = roof - 0.05;
   const top = roof - 0.03;
@@ -162,20 +152,18 @@ function carParts(k: Kit, type: BoxType, police: boolean): void {
     k.strut('paint', V(s * 0.82, BELT, fb), V(s * 0.72, top, ft), 0.07, 0.07);
     k.strut('paint', V(s * 0.82, BELT, rb), V(s * 0.72, top, rt), 0.1, 0.07);
     k.strut('trim', V(s * 0.82, BELT, BPILLAR), V(s * 0.72, top, BPILLAR), 0.07, 0.07);
-    if (!suv)
-      k.quad(
-        'glass',
-        V(s * 0.8, 0.97, BPILLAR),
-        V(s * 0.71, gy, BPILLAR),
-        V(s * 0.71, gy, rt),
-        V(s * 0.8, 0.97, rb),
-        V(s, 0.2, 0),
-      );
+    k.quad(
+      'glass',
+      V(s * 0.8, 0.97, BPILLAR),
+      V(s * 0.71, gy, BPILLAR),
+      V(s * 0.71, gy, rt),
+      V(s * 0.8, 0.97, rb),
+      V(s, 0.2, 0),
+    );
   }
   k.quad('glass', V(-0.8, 0.97, fb), V(0.8, 0.97, fb), V(0.71, gy, ft), V(-0.71, gy, ft), V(0, 0.5, 1));
   k.quad('glass', V(-0.8, 0.97, rb), V(0.8, 0.97, rb), V(0.71, gy, rt), V(-0.71, gy, rt), V(0, 0.4, -1));
   k.box('trim', 1.6, 0.04, 0.1, 0, 0.975, fb + 0.06);
-  if (suv) suvCabin(k, roof);
   if (type === 'hatch') {
     // Cargo floor behind the back seat, a roof spoiler and a wiper.
     k.box('trim', 1.5, 0.01, 0.8, 0, BELT + 0.006, -1.78);
@@ -221,11 +209,6 @@ function carParts(k: Kit, type: BoxType, police: boolean): void {
     if (!police) {
       k.box('trim', 0.014, 0.037, 0.985, s * 0.958, 0.556, -0.81);
       k.box('lining', 0.06, 0.55, 0.988, s * 0.867, 0.674, -0.81);
-    }
-    if (suv) {
-      // The right one is a part of its own, because it opens.
-      if (s > 0) suvRearDoor(k, 1, V(0.93, 0.62, -0.32), roof);
-      continue;
     }
     k.box('door', 0.05, 0.6, 1.0, s * 0.925, 0.66, -0.81);
     k.box('chrome', 0.03, 0.03, 0.17, s * 0.96, 0.86, -1.15);
@@ -284,6 +267,7 @@ export function carGeometry(type: CarType, police: boolean): CarGeo {
     const k = new Kit();
     const truck = type === 'workTruck';
     if (truck) truckParts(k);
+    else if (type === 'patrolSuv') suvParts(k);
     else {
       carParts(k, type, police);
       k.put('paint', bodyGeo(type, police));
@@ -308,7 +292,7 @@ export function carGeometry(type: CarType, police: boolean): CarGeo {
     c = { body, door };
     if (type === 'patrolSuv') {
       const kr = new Kit();
-      suvRearDoor(kr, -1, V(0, 0, 0), SPECS.patrolSuv.roof);
+      suvRearDoor(kr, -1, V(0, 0, 0));
       c.rearDoor = kr.build();
     }
     cache.set(key, c);
