@@ -13,6 +13,7 @@ import {
 } from '@ci/shared';
 import lengthsJson from '../../../../content/dialogue/lineLengths.json' with { type: 'json' };
 import type { World } from '../types';
+import { sceneSilences } from '../scene';
 import { deliveryRate, inflection, radioHeld, sceneBusy, RADIO_ASIDE_KEEP } from './delivery';
 
 /**
@@ -342,6 +343,16 @@ export type SayOpts = {
   beat?: number;
 };
 
+/** Says a scene script's line this instant, and returns how many seconds it takes (0 if they can't). */
+export function sceneLine(world: World, line: Line): number {
+  const e = { ...line, t: world.t } as SpokenEvent;
+  if (speakerDead(world, e)) return 0;
+  const lane = laneOf(e);
+  cut(world, lane);
+  start(world, e, lane, world.t);
+  return e.dur ?? 0;
+}
+
 /**
  * Says a line: makes its event now if the floor is free, otherwise holds it until its turn. Every
  * spoken line in the sim goes through here. Returns whether it started right away.
@@ -359,6 +370,12 @@ export function say(world: World, line: Line, opts: SayOpts = {}): boolean {
   }
   const lane = laneOf(e);
   const how = opts.how ?? 'wait';
+  // A scene is playing: only what it wrote is said, and news on the radio waits (see scene.ts).
+  const hush = sceneSilences(world, e, how);
+  if (hush === 'drop' || (hush === 'wait' && opts.aside)) {
+    f.dropped++;
+    return false;
+  }
   if (how === 'cut') {
     if (lane === 'talk' && f.exchange) f.exchange = { step: 'done', reply: '', until: world.t };
     // What was waiting to be said at the scene belongs to the moment that just ended.
@@ -405,6 +422,7 @@ export function say(world: World, line: Line, opts: SayOpts = {}): boolean {
   // Routine radio traffic waits for a gap in the talk at the scene.
   const aside = lane === 'radio' && !!opts.aside;
   const busy =
+    hush === 'wait' ||
     world.t < readyAt ||
     (how === 'remark' && lane === 'talk' && radioSpeaking(world)) ||
     f.waiting.some((w) => w.lane === lane && (aside || !w.aside)) ||
@@ -480,6 +498,8 @@ export function updateFloor(world: World): void {
   f.dropped += before - f.waiting.length;
   for (const lane of ['talk', 'radio'] as const) {
     if (f.now[lane] && f.now[lane].until <= world.t) f.now[lane] = null;
+    // The radio keeps its news until nobody is in the middle of a scene.
+    if (lane === 'radio' && sceneSilences(world, { type: 'radio' }, 'wait')) continue;
     for (;;) {
       let i = f.waiting.findIndex((w) => w.lane === lane);
       // Colour that is still waiting for a quiet moment never holds up news behind it.
@@ -552,7 +572,7 @@ export function talkKeys(
   actsNow: (command: string) => boolean,
 ): { command?: string; ask?: string; spokenAsk?: boolean; firm?: boolean } {
   const f = world.floor;
-  if (pressed.command !== undefined && actsNow(pressed.command)) {
+  if ((pressed.command !== undefined && actsNow(pressed.command)) || pressed.ask?.startsWith('scene:')) {
     delete f.held[i];
     return pressed;
   }

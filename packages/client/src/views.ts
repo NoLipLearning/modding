@@ -3,6 +3,7 @@ import { eyeState } from './render/attention';
 import * as THREE from 'three';
 import { createDogView, type DogView } from './render/dogView';
 import { createGroundLimbs } from './render/groundLimbs';
+import { createSceneProps } from './render/sceneProps';
 import type { TimeOfDay } from '@ci/shared';
 import { renderTime, setRenderTime } from './render/timeOfDay';
 import {
@@ -29,6 +30,8 @@ import { mouths } from './audio/mouthTrack';
 import { suspectSlot, siteExtrasOf, type CivilianDef, type Level, type SimEvent } from '@ci/shared';
 
 export type WorldViews = {
+  /** Loose things a call's scenes move about. */
+  sceneProps: ReturnType<typeof createSceneProps>;
   /** The level on show; replaced by `setLevel`. */
   readonly level: LevelView;
   readonly scene: THREE.Scene;
@@ -215,6 +218,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     officer.setCharacter(createCharacterRig(officer, assets, { skin: 'light' }, maxAniso));
   });
   const groundLimbs = createGroundLimbs(scene);
+  const sceneProps = createSceneProps(scene);
   const cars = createCarViews(scene);
   const strips = createSpikeStrips(scene);
   const crashes = createCrashFx(scene);
@@ -302,7 +306,9 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
     scene,
     strips,
     crashes,
+    sceneProps,
     setLevel(next) {
+      sceneProps.apply(null, [], 0);
       if (next === levelData) return;
       const shadow = level.shadowMapSize;
       // A call site that only parks cars and hangs lamps on the map already on show: keep the

@@ -3037,3 +3037,88 @@ details.byBook .grade {
 .bugClip .note {
   margin: 2px 0;
 }
+
+/* Real Calls: a dark strip of footage on each card, with its recording light. */
+.realGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 22px;
+}
+.realCard {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 4px;
+  background: rgba(8, 11, 15, 0.72);
+  overflow: hidden;
+}
+.realTape {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px;
+  background: #05070a;
+  color: #cfd6dd;
+  font-family: var(--mono);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.realRec {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e2362b;
+}
+.realBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  flex: 1;
+}
+.realTitle,
+.realBlurb,
+.realBasis {
+  margin: 0;
+}
+.realTitle {
+  font-family: var(--display);
+  font-size: 24px;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.realBlurb {
+  line-height: 1.45;
+}
+.realBasis {
+  font-size: 14px;
+  line-height: 1.4;
+  opacity: 0.75;
+}
+.realEnds {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 14px;
+}
+.realEnds li {
+  padding: 2px 8px;
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 2px;
+}
+.realEnds li.found {
+  border-style: solid;
+  border-color: var(--good);
+  color: var(--good);
+}
+.realCount {
+  font-size: 14px;
+}
+.realBody .btn {
+  margin-top: auto;
+}

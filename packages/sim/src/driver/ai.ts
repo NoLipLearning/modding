@@ -27,6 +27,7 @@ import {
   wantsWeapon,
 } from './struggle';
 
+import { sceneHeld, scenePose } from '../scene';
 import { temperPose } from './temper';
 import { seatLook, seatPose, updateSeated } from './personality';
 import { officerConversing } from '../dialogue/floor';
@@ -119,6 +120,7 @@ function shootoutRunner(world: World): boolean {
 
 function checkFlee(world: World, dist: number): void {
   const d = world.driver;
+  if (sceneHeld(world)) return;
   if (d.intent !== 'flee' || d.fledOnce || d.t < 1) return;
   if (dist < 3.1 || (shootoutRunner(world) && d.t > 2.5)) {
     // Dec 19: some runners comply first and bolt when the officer's attention drifts or the cuffs come out.
@@ -250,7 +252,10 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         slumped(world);
         break;
       }
-      if (world.t > d.exitAt) startExit(world);
+      if (sceneHeld(world)) {
+        // He stays put while people are talking, turned to whoever is at the window.
+        if (dist2d(o.pos, spot(world, 'driverDoor')) < 2.6) yawT = clamp(wrapAngle(faceYaw), -0.7, 0.7);
+      } else if (world.t > d.exitAt) startExit(world);
       else if (world.incident.roles.driver.staysInCar) {
         // Staying put is normal. Turn toward the officer at the window; getting out unasked is a twist.
         const atWindow = dist2d(o.pos, spot(world, 'driverDoor')) < 2.6;
@@ -342,7 +347,9 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
         break;
       }
       // Plan 13: a fighty, unarmed man who is wound up enough rushes in with the big hook.
-      const fists = suspectFists(world, dist, (to, speed) => chase(world, to, speed));
+      const fists = sceneHeld(world)
+        ? null
+        : suspectFists(world, dist, (to, speed) => chase(world, to, speed));
       if (fists) {
         target = fists.pose;
         yawT = fists.yaw;
@@ -466,7 +473,15 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       target = POSES.prone;
       poseRate = 5;
       // A ragdolled (tased / tackled / shot) driver never gets back up.
-      if (d.intent === 'flee' && !d.fledOnce && !d.wounded && !d.ragdolled && dist > 5 && d.t > 6) {
+      if (
+        !sceneHeld(world) &&
+        d.intent === 'flee' &&
+        !d.fledOnce &&
+        !d.wounded &&
+        !d.ragdolled &&
+        dist > 5 &&
+        d.t > 6
+      ) {
         // Plan 16 N3: a glance at the exits before he bolts.
         if (!windupReady(world, d, 'bolt')) break;
         d.fledOnce = true;
@@ -583,6 +598,7 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
       target = POSES.cuffed;
       break;
   }
+  if (world.scene?.pose) target = scenePose(world, target) as number[];
   // A hand sliding to the waistband (the draw wind-up) shows whatever he was doing.
   if (windingUp(d, 'draw')) target = POSES.reach;
   if (d.state === 'hands_up' || d.state === 'standing') {

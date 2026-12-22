@@ -21,7 +21,15 @@ import { drawQuick } from './quick';
 import { drawGear } from './gear';
 import { drawNotebook } from './notebook';
 import { W, H } from '../render/renderer';
-import { DISPLAY, drawBodycamOverlay, drawCaptions, drawStatic, txt, type Caption } from './draw';
+import {
+  DISPLAY,
+  drawBodycamOverlay,
+  drawCameraOff,
+  drawCaptions,
+  drawStatic,
+  txt,
+  type Caption,
+} from './draw';
 import type { CamOffLook } from '../render/camOff';
 import { drawShiftHud } from './shift';
 import { drawHint, type Hint } from './hints';
@@ -104,6 +112,8 @@ export type HudState = {
   shift?: Shift;
   /** While the officer switches the bodycam off at the end of a call. */
   camOff?: CamOffLook;
+  /** The bodycam is switched off mid-call (a scene script): black, but what is said is still captioned. */
+  dark?: boolean;
   /** Out for the call and watching this partner's bodycam (plan O4). */
   watching?: string;
   /** Caption text size in pixels (settings). */
@@ -131,6 +141,11 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   const o = w.officer;
   if (s.camOff?.black) return;
   if (s.camOff?.glitch) return drawStatic(ctx);
+  if (s.dark) {
+    drawCameraOff(ctx);
+    drawCaptions(ctx, s.captions, w.t, undefined, s.captionPx, true);
+    return;
+  }
   drawBodycamOverlay(
     ctx,
     w.t,
