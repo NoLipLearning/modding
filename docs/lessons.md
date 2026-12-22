@@ -69,3 +69,5 @@ costs you time, in the form "do this, because that happened".
   complaint such as "too robot" goes in as words to act out, and 36 of the first 150 voices came back robotic. Translate notes.
 - A situation inherits its base call's text (Dec 21): a woman built on a man's call kept "Sir" and "detain him". Shared lines about a
   suspect go through `aboutPerson`; `pronouns.test.ts` reads the assembled calls.
+- Two sessions got the same message and both built the studio's "pick 1 of 3" (Dec 21). Before building on a request that also reached the
+  PC session, agree which one builds it.
