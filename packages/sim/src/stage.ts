@@ -32,7 +32,7 @@ export type StageBody = {
   /** Who or what they are turned to. */
   to?: string;
   once?: { do: Gesture; until: number; to?: string };
-  walk?: { to: string; stop: number; path: Vec3[]; pathAt: number; then?: string };
+  walk?: { to: string; stop: number; path: Vec3[]; pathAt: number; then?: string; wary?: boolean };
   look?: { to: string; until: number };
   shy?: boolean;
   hidesBack?: boolean;
@@ -160,6 +160,7 @@ function move(world: World, s: StageBody, act: PersonAct): void {
       path: [],
       pathAt: 0,
       ...(act.then ? { then: act.then } : {}),
+      ...(act.wary ? { wary: true } : {}),
     };
   } else if (isGesture(d))
     s.once = {
@@ -232,7 +233,8 @@ export function stageTick(
   if (facing) yaw = angleTo(p.pos, facing);
   else if (!settled && near) yaw = angleTo(p.pos, officer);
   if (s.hidesBack && world.officer.alive && dist2d(officer, p.pos) < 16) yaw = angleTo(p.pos, officer);
-  if (s.walk) yaw = walking(world, p, s, speed, radius) ?? yaw;
+  const frozen = !!s.walk?.wary && staredAt(world, p);
+  if (s.walk && !frozen) yaw = walking(world, p, s, speed, radius) ?? yaw;
   if (s.shy && near && staredAt(world, p)) {
     // Suddenly very interested in something over there.
     const a = angleTo(p.pos, officer) + 1.5;
@@ -358,7 +360,7 @@ function bodyPose(world: World, p: Person, s: StageBody): number[] {
       : s.body === 'sit'
         ? pose({ hipsY: seatHips(s.h ?? 0.45), hipLx: -1.15, kneeL: 1.0, hipRx: -1.1, kneeR: 0.9 })
         : BODY_POSES[s.body].slice();
-  if (s.walk) setArms(out, HANG);
+  if (s.walk && !s.hold) setArms(out, HANG);
   const arms =
     s.arms !== 'free' || !s.hold
       ? s.arms

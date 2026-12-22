@@ -68,7 +68,7 @@ a taser, cuffs, a run, a fight. What they held falls to the ground; what they we
   changes it), then back to what they were doing.
 - **`look`** needs `to`: eyes and head go there for 3 seconds (`secs`).
 - **`walk`** needs `to`: goes round walls and furniture, stops `stop` metres short, then does `then`.
-  If there is no way there they stay put.
+  If there is no way there they stay put. With `wary` they only move while you aren't looking at them.
 - **`hold`, `put`, `wear`, `unwear`:** `put` sets down what they hold, at their feet or on `to`.
 - **Pieces:** `set` is `gone`, `here`, or a word the piece's own `update` knows.
 

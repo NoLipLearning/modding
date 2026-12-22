@@ -50,6 +50,8 @@ const PersonActS = z
     /** walk: how close they come (metres), and what they do when they get there. */
     stop: z.number().min(0).optional(),
     then: DoingS.optional(),
+    /** walk: only while the officer isn't looking at them. */
+    wary: z.literal(true).optional(),
     /** sit: height of the seat (0.45 a bench or couch, 0.75 a bar stool). */
     h: z.number().positive().optional(),
     /** point, look and the other short ones: for how long (seconds). */

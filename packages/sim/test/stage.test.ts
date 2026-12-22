@@ -91,6 +91,25 @@ describe('acts', () => {
     expect(c.stage!.arms).toBe('foldArms');
   });
 
+  test('someone wary only moves while the officer looks elsewhere', () => {
+    const w = make();
+    const c = w.civilians[0]!;
+    runAct(w, { who: 'clerk', do: 'walk', to: 'lookoutStart', wary: true });
+    const moved = (looking: boolean) => {
+      const from = { ...c.pos };
+      for (let i = 0; i < 30; i++) {
+        const at = Math.atan2(c.pos.x - w.officer.pos.x, c.pos.z - w.officer.pos.z) + Math.PI;
+        step(w, { ...emptyInput(w), yaw: looking ? at : at + 2 });
+      }
+      return Math.hypot(c.pos.x - from.x, c.pos.z - from.z);
+    };
+    w.officer.pos = { x: c.pos.x - 4, y: 0, z: c.pos.z + 3 };
+    moved(true);
+    expect(moved(true)).toBeLessThan(0.01);
+    expect(moved(false)).toBeGreaterThan(0.5);
+    expect(moved(true)).toBeLessThan(0.15);
+  });
+
   test('a short one ends by itself and he goes back to what he was doing', () => {
     const w = make();
     run(w, 1);
