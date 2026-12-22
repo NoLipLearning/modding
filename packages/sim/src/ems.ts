@@ -17,7 +17,7 @@ import {
 } from './emsCrew';
 import { civOf, lying, patientPos, pickPatient, sceneSafe, sexOf, stations } from './emsPatient';
 import { radio } from './mission';
-import { CAR_HALF, carPoint, newCar } from './vehicle';
+import { CAR_HALF, carPoint, clearOfPeople, newCar } from './vehicle';
 import type { Vehicle, World } from './types';
 import { say } from './dialogue/floor';
 
@@ -194,7 +194,9 @@ function drive(world: World, e: EmsCall, car: Vehicle | undefined): void {
   const fx = Math.sin(car.yaw);
   const fz = Math.cos(car.yaw);
   const left = (lane.stop.x - car.pos.x) * fx + (lane.stop.z - car.pos.z) * fz;
-  const want = left > 0.3 ? Math.min(DRIVE_SPEED, Math.sqrt(2 * BRAKE_DECEL * left)) : 0;
+  // Anyone who walks into the road ahead: it brakes and waits for them, like any other car.
+  const room = Math.min(left, clearOfPeople(world, car, 1) - 1);
+  const want = room > 0.3 ? Math.min(DRIVE_SPEED, Math.sqrt(2 * BRAKE_DECEL * room)) : 0;
   let throttle = Math.max(-1, Math.min(1, (want - car.speed) * 0.7));
   if (want === 0 && car.speed > 0.2) throttle = -1;
   const stopped = (left <= 0.3 && Math.abs(car.speed) < 0.3) || world.t - e.since > 25;
@@ -385,7 +387,8 @@ function leave(world: World, e: EmsCall, car: Vehicle | undefined): void {
   // Back out the way it came: the road behind it was clear on the way in.
   const back =
     (e.lane.stop.x - car.pos.x) * Math.sin(car.yaw) + (e.lane.stop.z - car.pos.z) * Math.cos(car.yaw);
-  car.input = { throttle: -1, steer: 0 };
+  const throttle = clearOfPeople(world, car, -1) < 1 + (car.speed * car.speed) / (2 * BRAKE_DECEL) ? 0 : -1;
+  car.input = { throttle: car.speed < -0.2 && throttle === 0 ? 1 : throttle, steer: 0 };
   if (back < e.lane.length - 0.5 && world.t - e.since < 22) return;
   world.cars.splice(world.cars.indexOf(car), 1);
   finish(world, e);

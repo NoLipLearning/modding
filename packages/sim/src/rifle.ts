@@ -1,3 +1,4 @@
+import { rememberShot } from './recorder';
 import { normalize, type Hit, type Level, type Vec3 } from '@ci/shared';
 import { damageDriver, hitCivilian, noteForce, partnerHit, threatNow } from './combat';
 import { DEFAULT_EQUIPMENT } from './equipment';
@@ -108,6 +109,7 @@ export function fireRifle(world: World, eye: Vec3, fwd: Vec3): void {
   const si = onSuspect ? (onSuspect.si ?? 0) : targetSuspect(world);
   asSuspect(world, si, () => {
     const th = threatNow(world);
+    rememberShot(world, si);
     noteForce(world, 'shot');
     world.events.push({
       t: world.t,

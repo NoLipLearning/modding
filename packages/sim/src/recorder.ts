@@ -160,6 +160,24 @@ const KEY_EVENTS = new Set([
   'grab',
 ]);
 
+/** Someone drew, dropped or swapped something between these two frames: the video must keep both. */
+function changedHands(a: Frame, b: Frame) {
+  const tool = (x: Frame['officer'], y?: Frame['officer']) =>
+    x.weapon !== y?.weapon || x.lg !== y.lg || x.seated !== y.seated || x.alive !== y.alive;
+  const held = (x: Frame['driver'], y?: Frame['driver']) =>
+    x.gunOut !== y?.gunOut || x.knifeOut !== y.knifeOut || x.phoneOut !== y.phoneOut;
+  return (
+    tool(a.officer, b.officer) ||
+    held(a.driver, b.driver) ||
+    a.groundGun.visible !== b.groundGun.visible ||
+    a.groundGun.item !== b.groundGun.item ||
+    a.others?.length !== b.others?.length ||
+    a.extras?.length !== b.extras?.length ||
+    a.others?.some((x, i) => tool(x, b.others?.[i])) ||
+    a.extras?.some((x, i) => held(x, b.extras?.[i]))
+  );
+}
+
 /** Drops frames the budget no longer needs (see `FRAME_BUDGET`). Same input, same result, so co-op stays in step. */
 export function thinFrames(world: World): void {
   const fr = world.frames;
@@ -182,7 +200,12 @@ export function thinFrames(world: World): void {
     const nearKey = k < keys.length && keys[k]! <= f.t + B.keyPad;
     const gap = nearKey || world.t - f.t < B.coarseAfter ? B.midGap : B.coarseGap;
     // A hair under the gap, so a frame every 3 ticks counts as 0.1 s apart despite rounding.
-    if (f.t - last >= gap - 1e-6) {
+    if (
+      f.atShot ||
+      changedHands(f, fr[i - 1]!) ||
+      (fr[i + 1] && changedHands(f, fr[i + 1]!)) ||
+      f.t - last >= gap - 1e-6
+    ) {
       out.push(f);
       last = f.t;
     }
@@ -193,7 +216,22 @@ export function thinFrames(world: World): void {
   }
 }
 
+const beforeHit = new WeakMap<World, { t: number; state: NonNullable<Frame['atShot']> }>();
+// Called while the shot's target is the active suspect.
+export function rememberShot(world: World, si: number): void {
+  if (beforeHit.get(world)?.t === world.t) return;
+  beforeHit.set(world, {
+    t: world.t,
+    state: {
+      si,
+      driver: suspectFrame(world.driver, world.t),
+      groundGun: { ...world.groundGun, pos: { ...world.groundGun.pos } },
+    },
+  });
+}
 export function recordFrame(world: World): void {
+  const shot = beforeHit.get(world);
+  beforeHit.delete(world);
   if (world.tick > 0 && world.tick % FRAME_BUDGET.every === 0)
     if (world.horde) trimHordeFrames(world);
     else thinFrames(world);
@@ -209,6 +247,7 @@ export function recordFrame(world: World): void {
       frame.listening = { since: line.from, officer: Number(line.who.slice(8)) || 0 };
   }
   world.frames.push({
+    ...(shot?.t === world.t ? { atShot: shot.state } : {}),
     t: world.t,
     officer: officerFrame(o),
     ...(world.officers.length > 1 ? { others: world.officers.slice(1).map(officerFrame) } : {}),

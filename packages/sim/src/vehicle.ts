@@ -1,4 +1,5 @@
 import { levelGeometry, type Aabb2, type Vec3 } from '@ci/shared';
+import { solidsNearPoint } from './colliderGrid';
 import { DT, type PlayerInput, type Vehicle, type World } from './types';
 
 /**
@@ -91,7 +92,7 @@ function hits(world: World, car: Vehicle): boolean {
   const solids = levelGeometry(world.level).solids;
   for (const p of circles(car)) {
     if (p.x - R < b.minX || p.x + R > b.maxX || p.z - R < b.minZ || p.z + R > b.maxZ) return true;
-    for (const s of solids) {
+    for (const s of solidsNearPoint(solids, p.x, p.z, R)) {
       const dx = p.x - Math.max(s.minX, Math.min(p.x, s.maxX));
       const dz = p.z - Math.max(s.minZ, Math.min(p.z, s.maxZ));
       if (dx * dx + dz * dz < R * R) return true;
@@ -133,6 +134,21 @@ function intoPerson(world: World, car: Vehicle, wasPos: Vec3, wasYaw: number): b
     if (d < reach && d < near(before) - 1e-9) return true;
   }
   return false;
+}
+
+/** Metres of clear road before someone on foot, the way the car is heading (`dir` 1 forward, -1 back). */
+export function clearOfPeople(world: World, car: Vehicle, dir: 1 | -1): number {
+  const s = Math.sin(car.yaw);
+  const c = Math.cos(car.yaw);
+  let clear = Infinity;
+  for (const p of peopleOnFoot(world)) {
+    const dx = p.x - car.pos.x;
+    const dz = p.z - car.pos.z;
+    const ahead = (dx * s + dz * c) * dir;
+    if (ahead < 0 || Math.abs(dx * c - dz * s) > CAR_HALF.x + PERSON_R + 0.2) continue;
+    clear = Math.min(clear, Math.max(0, ahead - CAR_HALF.z - PERSON_R));
+  }
+  return clear;
 }
 
 /** The car officer `oi` sits in, and which seat (or null). */
@@ -279,7 +295,7 @@ export function updateCars(world: World): void {
       // A player pressing on against a wall for a few seconds is wedged: back on the road (plan W5).
       if (!car.ai && !car.ambulance && Math.abs(throttle) > 0.3) car.stuck = (car.stuck ?? 0) + DT;
       if ((car.stuck ?? 0) >= UNSTICK_AFTER) unstick(world, car);
-    } else if (drv >= 0 && intoPerson(world, car, was.pos, was.yaw)) {
+    } else if ((drv >= 0 || car.ambulance) && intoPerson(world, car, was.pos, was.yaw)) {
       // People are solid to a car you drive: it stops dead against them rather than passing through.
       car.pos = was.pos;
       car.yaw = was.yaw;
@@ -351,8 +367,12 @@ const GLANCE_MAX = 0.14;
  * so co-op agrees; never turns the car into something.
  */
 function glance(world: World, car: Vehicle, speed: number): void {
-  const ahead = Math.sign(speed) * (CAR_HALF.z + 0.25);
-  const blocked = (x: number) => pointBlocked(world, car, carPoint(car, { x, z: ahead }));
+  // Every few centimetres on the way: a building's wall is only 12 cm thick since they can be entered,
+  // and one look 25 cm ahead went straight through it.
+  const blocked = (x: number) =>
+    [0.05, 0.1, 0.15, 0.2, 0.25].some((ahead) =>
+      pointBlocked(world, car, carPoint(car, { x, z: Math.sign(speed) * (CAR_HALF.z + ahead) })),
+    );
   const left = blocked(CAR_HALF.x);
   const right = blocked(-CAR_HALF.x);
   if (left === right) return;

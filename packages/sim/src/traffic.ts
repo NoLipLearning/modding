@@ -360,7 +360,10 @@ export function updateTraffic(world: World): void {
         target = { x: target.x + r.x * ai.off, z: target.z + r.z * ai.off };
       }
       // On flat tyres it limps to the kerb (see `spikes.ts`); that is not a traffic stop.
-      if (car.flats) {
+      if (car.flats && car.flatT !== undefined) {
+        // On a pursuit strip, keep following the lane or yielding to the convoy.
+        ai.behindT = 0;
+      } else if (car.flats) {
         ai.mode = 'pullover';
         ai.violator = false;
         const f = fwdOf(car);
