@@ -1,3 +1,4 @@
+import { civilianTrim, wheelFace } from './civilianTrim';
 import * as THREE from 'three';
 import { Kit } from './carKit';
 
@@ -8,7 +9,7 @@ import { Kit } from './carKit';
  * and cached per body type, so every car of a type shares the same geometry.
  *
  * Visual only: the sim's footprint (about 1.82 x 4.7) is untouched and the front-door pivot and the
- * seats of the interior stay where they were. Car frame: +x to the driver's side, +z forward.
+ * simulation seat anchors stay where they were. Car frame: +x to the driver's side, +z forward.
  */
 
 export type CarType = 'sedan' | 'pickup' | 'hatch';
@@ -44,7 +45,7 @@ const smooth = (t: number) => {
 };
 
 /** The lower body: side profile extruded across, with a small chamfer, then the plan tapered. */
-function bodyGeo(type: CarType): THREE.BufferGeometry {
+function bodyGeo(type: CarType, police: boolean): THREE.BufferGeometry {
   const sp = SPECS[type];
   const s = new THREE.Shape();
   const bot = 0.36;
@@ -59,6 +60,12 @@ function bodyGeo(type: CarType): THREE.BufferGeometry {
   s.lineTo(2.05, 0.9);
   s.lineTo(1.6, 0.94);
   s.lineTo(1.0, BELT);
+  if (!police) {
+    s.lineTo(0.88, BELT);
+    s.lineTo(0.88, 0.505);
+    s.lineTo(-0.986, 0.505);
+    s.lineTo(-0.986, BELT);
+  }
   if (type === 'sedan') {
     s.lineTo(-1.7, BELT);
     s.lineTo(-2.05, 0.98);
@@ -97,7 +104,7 @@ function bodyGeo(type: CarType): THREE.BufferGeometry {
 }
 
 /** Everything that hangs on the front door (or sits where it would): panel, window, handle, mirror. */
-function doorParts(k: Kit, s: number, o: THREE.Vector3, sp: Spec): void {
+function doorParts(k: Kit, s: number, o: THREE.Vector3, sp: Spec, police: boolean): void {
   const X = (lx: number) => o.x + s * lx;
   const P = (wx: number, wy: number, wz: number) =>
     V(X(wx - DOOR_PIVOT.x), o.y + wy - DOOR_PIVOT.y, o.z + wz - DOOR_PIVOT.z);
@@ -113,6 +120,12 @@ function doorParts(k: Kit, s: number, o: THREE.Vector3, sp: Spec): void {
     P(0.8, 0.97, BPILLAR),
     V(s, 0.2, 0),
   );
+  if (!police) {
+    k.box('lining', 0.065, 0.55, 1.14, X(-0.062), o.y + 0.055, o.z - 0.575);
+    k.box('lining', 0.104, 0.065, 0.62, X(-0.13), o.y + 0.144, o.z - 0.552);
+    k.box('chrome', 0.015, 0.026, 0.144, X(-0.104), o.y + 0.242, o.z - 0.371);
+    k.box('trim', 0.014, 0.037, 1.13, X(0.028), o.y - 0.064, o.z - 0.575);
+  }
   // Mirror: stalk, housing and a bright back.
   k.box('trim', 0.1, 0.03, 0.03, X(0.03), o.y + 0.44, o.z - 0.07);
   k.box('door', 0.1, 0.09, 0.2, X(0.09), o.y + 0.44, o.z - 0.07);
@@ -159,7 +172,7 @@ function carParts(k: Kit, type: CarType, police: boolean): void {
     k.box('paint', 0.6, 0.05, 0.9, 0, 0.99, 1.6);
     k.box('trim', 1.7, 0.1, 0.04, 0, 1.0, rt - 0.07);
   }
-  // Body: solid below the beltline.
+  // Patrol cars retain the original solid body.
   // Bumpers (a straight middle and angled corners), grille, lamps.
   for (const z of [2.3, -2.3]) {
     k.box('bumper', 1.5, 0.22, 0.2, 0, 0.46, z);
@@ -168,7 +181,7 @@ function carParts(k: Kit, type: CarType, police: boolean): void {
     k.box('dark', 1.4, 0.06, 0.1, 0, 0.35, z * 1.005);
   }
   k.box('dark', 1.0, 0.17, 0.08, 0, 0.67, 2.35);
-  if (!police) for (const y of [0.62, 0.67, 0.72]) k.box('chrome', 0.96, 0.014, 0.02, 0, y, 2.39);
+  if (!police) civilianTrim(k, type);
   for (const s of [-1, 1]) {
     k.box('dark', 0.42, 0.17, 0.05, s * 0.62, 0.745, 2.315);
     k.box('head', 0.36, 0.13, 0.06, s * 0.62, 0.745, 2.33);
@@ -186,6 +199,10 @@ function carParts(k: Kit, type: CarType, police: boolean): void {
   k.cyl('chrome', 0.04, 0.2, 6, 0.5, 0.3, -2.4, Math.PI / 2, 0, 0);
   // Doors: the rear door panel and the seams; the front door is separate (it can swing open).
   for (const s of [-1, 1]) {
+    if (!police) {
+      k.box('trim', 0.014, 0.037, 0.985, s * 0.958, 0.556, -0.81);
+      k.box('lining', 0.06, 0.55, 0.988, s * 0.867, 0.674, -0.81);
+    }
     k.box('door', 0.05, 0.6, 1.0, s * 0.925, 0.66, -0.81);
     k.box('chrome', 0.03, 0.03, 0.17, s * 0.96, 0.86, -1.15);
     k.box('chrome', 0.02, 0.02, 1.0, s * 0.94, 0.97, -0.81);
@@ -195,7 +212,11 @@ function carParts(k: Kit, type: CarType, police: boolean): void {
   for (const wx of [-0.86, 0.86])
     for (const wz of [1.45, sp.rw]) {
       const s = Math.sign(wx);
-      k.cyl('rubber', 0.34, 0.24, 10, wx, 0.34, wz);
+      k.cyl('rubber', 0.34, 0.24, police ? 10 : 16, wx, 0.34, wz);
+      if (!police) {
+        wheelFace(k, type, s, wz);
+        continue;
+      }
       k.cyl('rim', 0.22, 0.25, 10, wx + s * 0.005, 0.34, wz);
       for (let i = 0; i < 5; i++)
         k.box('trim', 0.02, 0.4, 0.045, wx + s * 0.13, 0.34, wz, (i * Math.PI) / 5, 0, 0);
@@ -236,18 +257,18 @@ export function carGeometry(type: CarType, police: boolean): CarGeo {
   if (!c) {
     const k = new Kit();
     carParts(k, type, police);
-    k.put('paint', bodyGeo(type));
+    k.put('paint', bodyGeo(type, police));
     const body = k.build();
     const d = new Kit();
-    doorParts(d, 1, V(0, 0, 0), SPECS[type]);
+    doorParts(d, 1, V(0, 0, 0), SPECS[type], police);
     const door = d.build();
     // The passenger-side front door sits fixed on the body: build it into the body set.
     const k2 = new Kit();
-    doorParts(k2, -1, V(-DOOR_PIVOT.x, DOOR_PIVOT.y, DOOR_PIVOT.z), SPECS[type]);
+    doorParts(k2, -1, V(-DOOR_PIVOT.x, DOOR_PIVOT.y, DOOR_PIVOT.z), SPECS[type], police);
     const fixed = k2.build();
     // And the driver-side one, used when the car has no opening door.
     const k3 = new Kit();
-    doorParts(k3, 1, V(DOOR_PIVOT.x, DOOR_PIVOT.y, DOOR_PIVOT.z), SPECS[type]);
+    doorParts(k3, 1, V(DOOR_PIVOT.x, DOOR_PIVOT.y, DOOR_PIVOT.z), SPECS[type], police);
     const fixedR = k3.build();
     for (const [k4, g] of Object.entries(fixed)) body[`L:${k4}`] = g;
     for (const [k4, g] of Object.entries(fixedR)) body[`R:${k4}`] = g;
