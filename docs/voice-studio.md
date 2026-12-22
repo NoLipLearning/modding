@@ -14,14 +14,30 @@ progress, pause/stop and every option are inside one window.
    (Python in `D:\PaidLeaveVoices\Vox2\env`, set `PD_VOX` to change it) and opens it in an Edge app window.
    Closing the window stops the studio.
 
+## Finding and sorting
+
+One bar works the same on People, Lines and Scream Lab, and remembers its settings when you change tab or reopen the app:
+
+- **Search** looks in names, calls, bios, notes and the words of every line. While something is typed, each tab shows how
+  many it has. `/` jumps to it, Esc clears it.
+- **Buttons with counts** narrow the list: _Needs you_, _Pick a voice_, _Review_, _Wrong voice_, _Loved_ and so on.
+- **Order**: next up first (what needs you, then most heard), same call together, most heard, newest, name.
+
+The yellow button at the top is always the next useful step; _All steps_ holds the rest.
+
+**Undo** (Z on the People tab) takes back the last Love, Redo or picked voice, up to 30, with all its clips. Dropped clips go
+to `out/trash` (the newest 60 are kept). Undo is forgotten when the app closes; the trash is not. A damaged
+`actors.json` or `tries.json` is never written over: the page says so, and `out/cast/backups` has a copy per day.
+
 ## Tabs
 
-- **People**: a unique voice per person (the game's cast slots, `content/voices/cast.json`). Four buttons, in order:
+- **People**: a unique voice per person (the game's cast slots, `content/voices/cast.json`). _Same call together_ adds
+  **Hear all**, which plays one line from each person in a call, so two who sound alike stand out. The steps, in order: 0. _Fix wrong voices_: 3 voices to pick from for anyone whose voice is the other sex. The old one stays until the pick.
   1. _Sample everyone_: designs a voice from each person's written direction (`tools/voice-studio/voices.json`:
      one short sentence with sex, age, texture and manner), then makes 3 of their most-heard lines and a scream.
   2. _Review_: the list on the left, one person on the right with their face, clips, a note box, **Redo voice** and
      **Love it**. Either one moves on to the next person and starts playing. Keys: Space plays, L loves, R redoes,
-     arrows move. **Redo voice makes three new voices to pick from** (the model gives a different voice every time, so
+     arrows move, Enter uses the try played last. **Redo voice makes three new voices to pick from** (the model gives a different voice every time, so
      choosing by ear beats rewriting the words): as written, more relaxed, and bigger. They are made between a running
      job's clips, kept in `out/cast/tries.json`, and played with 1, 2, 3. The pick gets 3 lines and a scream by itself.
      Under _Change the direction_, buttons (age, pitch, texture, speed, attitude, more human) rewrite the direction and
@@ -32,8 +48,9 @@ progress, pause/stop and every option are inside one window.
      Claude thread can read what Eric meant and write better voice prompts.
   3. _Make the rest_ for loved people.
   4. _Send to game_.
-- **Shared lines**: the role voices (officer, medic, narrator, anyone without their own recording), plus the clips
-  the checker flagged, to keep or redo. The tab shows how many are flagged.
+- **Lines**: every line of every person, made or not, and the shared clips made here. Play them in a row, keep or redo the
+  ones the checker flagged, or redo any single line: a person's is made again right away as a new take. On the right,
+  _Shared lines_ makes the role voices (officer, medic, narrator, anyone without their own recording).
 - **Scream Lab**: yelps, gasps, screams and other non-speech in any voice, with style words
   ("screaming in agony") and VoxCPM's sound tags (`[laughing]`, `[sigh]`, `[Surprise-wa]`). Keep a take as a
   person's own yelp, gasp or scream.
@@ -47,9 +64,9 @@ progress, pause/stop and every option are inside one window.
   away here: it packs a zip for a RunPod/Vast card, `rent-setup.sh` runs it there, and "Bring back" merges the results.
 
 **Man or woman:** the game decides, and the voice follows. Every bystander, walk-on and suspect has a fixed `sex` in
-`content/incidents/*.json`, and the cast sheet copies it. _Sample everyone_ first drops any voice made for the other sex,
-unless its measured pitch clearly fits after all, and designs a new one. It names the loved ones it will replace before it starts. Until then the person is tagged
-"wrong voice" and Send leaves them out. The old take stays in their `auditions` folder.
+`content/incidents/*.json`, and the cast sheet copies it. A voice made for the other sex, unless its measured pitch clearly
+fits after all, gets 3 new ones to pick from (_Fix wrong voices_, or _Sample everyone_). Until then the person is tagged
+"wrong voice" and Send leaves them out.
 
 The live log is the bar along the bottom; click it to open.
 
