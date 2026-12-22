@@ -252,3 +252,18 @@ describe('a short video (Dec 8 playtest: it was boring and too long)', () => {
     expect(quiet.freezes.length).toBeGreaterThan(0);
   });
 });
+
+test('reconstruction freezes exactly on the logged shot before subsequent movement', () => {
+  const w = scripted('fight', true);
+  const shot = w.events.find((e) => e.type === 'shot' && e.by === 'officer')!;
+  expect(planFor(w).freezes.find((f) => f.orbit)?.t).toBe(shot.t);
+});
+
+test('first-shot snapshot survives damage, followed by the actual drop', () => {
+  const w = scripted('fight', true);
+  const shot = w.events.find((e) => e.type === 'shot' && e.by === 'officer')!;
+  const f = w.frames.find((x) => x.t === shot.t)!;
+  expect(f.atShot?.driver.gunOut).toBe(true);
+  expect(f.atShot?.groundGun.visible).toBe(false);
+  expect(w.frames.some((x) => x.t >= shot.t && !x.driver.gunOut && x.groundGun.visible)).toBe(true);
+});

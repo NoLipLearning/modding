@@ -80,7 +80,7 @@ export type WorldViews = {
   /** Bodies of the other officers, same order as the call's officers (yours is null). */
   teammates: (HumanView | null)[];
   /** Puts the other officers where a frame says. */
-  applyTeammates(f: Frame): void;
+  applyTeammates(f: Frame, recorded?: boolean): void;
   /** Plan 13: an officer's punch, shove, hop or hands-on act, for their body (partners and the video). */
   officerAct(e: SimEvent): void;
 };
@@ -454,7 +454,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
       const a = actOf(e);
       if (a) acts[a.oi] = a.act;
     },
-    applyTeammates(f) {
+    applyTeammates(f, recorded = false) {
       mates.forEach((h, i) => {
         if (!h) return;
         const o = i === 0 ? f.officer : f.others?.[i - 1];
@@ -497,7 +497,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           });
         else h.applyPose(POSES.down);
         h.gun.visible = o.alive && o.weapon !== 0;
-        h.tools.set(o.weapon, o.recoil, f.t);
+        h.tools.set(o.weapon, o.recoil, f.t, recorded, o.lg);
         h.update(f.t);
       });
     },

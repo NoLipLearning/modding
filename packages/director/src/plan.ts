@@ -12,7 +12,7 @@ export type Freeze = {
   color: string;
   label: string;
   text: string;
-  orbit?: { dist: number };
+  orbit?: { dist: number; shot?: Extract<SimEvent, { type: 'shot' }> };
 };
 /** A department-style ring drawn on the live footage around a person's hands or chest. */
 export type Highlight = {
@@ -35,6 +35,7 @@ export type VideoPlan = {
    * video is the action and the talk that leads up to it, not the whole call in real time.
    */
   skips: [number, number][];
+  pursuit?: [number, number][];
   /** Stretches played at SLOW_MO, the second or so before a freeze frame. */
   slow: [number, number][];
   /** Stretches where the director cuts to the dashcam for a wide shot (used when the scene has a patrol car). */
@@ -430,18 +431,18 @@ export function buildPlan(
     const burst = os.filter((e) => e.t - s0.t < 4).length;
     const dist = distanceAt(rec, s0.t);
     fz.push({
-      t: s0.t + 0.05,
+      t: s0.t,
       target: 'chest',
       color: WHITE,
       label: 'FIRST ROUND FIRED',
       text: `The officer fires ${burst === 1 ? 'one round' : `${burst} rounds`}.${s0.justified ? '' : ` At this moment, no weapon is visible in the ${who}'s hands.`}`,
     });
     fz.push({
-      t: s0.t + 0.05,
+      t: s0.t,
       target: null,
       color: WHITE,
       label: 'ANGLE 2 · 3D RECONSTRUCTION FROM INCIDENT LOG',
-      orbit: { dist },
+      orbit: { dist, shot: s0 },
       text: `Reconstruction: when the first round was fired, the officer and the ${who} were about ${feet(dist)} feet apart.`,
     });
   }
@@ -458,7 +459,7 @@ export function buildPlan(
   const ds = first('shot', (e) => e.by === 'driver');
   if (ds)
     fz.push({
-      t: ds.t + 0.05,
+      t: ds.t,
       target: 'hand',
       color: RED,
       label: `${WHO} FIRES`,
@@ -839,5 +840,8 @@ export const slowExtra = (plan: VideoPlan): number =>
 export function speedAt(plan: VideoPlan, t: number): number {
   if (skipAt(plan, t)) return 4;
   if (plan.slow.some(([a, b]) => t >= a && t < b)) return SLOW_MO;
+  const run = plan.pursuit?.find(([a, b]) => t >= a && t < b);
+  if (run)
+    return t < run[0] + 3 || t >= run[1] - 3 || plan.windows.some(([a, b]) => t >= a && t <= b) ? 1 : 1.5;
   return plan.windows.some(([a, b]) => t >= a && t <= b) ? 1 : 4;
 }
