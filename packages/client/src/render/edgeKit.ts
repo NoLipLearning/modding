@@ -194,9 +194,11 @@ export function buildEdges(level: Level, root: THREE.Object3D, into?: Batch): Ed
             2.55,
             pz + dz,
           );
-        // The arm, lowered across its half of the road.
+        // The arm across the lane that leaves town is down; the other one is stuck up, so there is
+        // a gap a car could drive round through (and the man at the crossing won't).
         const len = w / 2 - 0.3;
-        b.add(gateArm, new THREE.BoxGeometry(0.1, 0.12, len), px, 1.05, pz - side * (len / 2 + 0.2));
+        if (side < 0) b.add(gateArm, new THREE.BoxGeometry(0.1, 0.12, len), px, 1.05, pz + len / 2 + 0.2);
+        else b.add(gateArm, new THREE.BoxGeometry(0.1, len, 0.12), px, 1.05 + len / 2, pz);
       }
     }
   }

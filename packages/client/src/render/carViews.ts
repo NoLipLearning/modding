@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { trafficPlate } from '@ci/shared';
 import { TRUNK_OPEN_S, type Frame } from '@ci/sim';
 import { buildAmbulance } from './ambulance';
 import { buildCar, currentLivery, type CarView } from './car';
@@ -85,7 +86,7 @@ export function createCarViews(scene: THREE.Scene) {
           color: c.color ?? 0x6e7378,
           police: false,
           headOn: true,
-          plate: `KX-${((c.color ?? 0) % 9000) + 1000}`,
+          plate: trafficPlate(c.color),
         },
         root,
       );

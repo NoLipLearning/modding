@@ -219,6 +219,23 @@ const siteExtras = new WeakMap<Level, SiteExtras>();
  */
 export const siteExtrasOf = (level: Level): SiteExtras | null => siteExtras.get(level) ?? null;
 
+/** The plate a car in traffic wears; its body type and seats are picked from it. */
+export const trafficPlate = (color?: number): string => `KX-${((color ?? 0) % 9000) + 1000}`;
+
+/**
+ * A staged site whose stopped car is the one that was really driving: its own paint and body, not
+ * the template's. It keeps the template's plate, which is the one dispatch reads out.
+ */
+export function withStoppedCar(site: Site, color?: number): Site {
+  if (color === undefined || !site.adds?.props) return site;
+  const props = site.adds.props.map((p) => {
+    if (p.kind !== 'car' || p.id !== 'sedan') return p;
+    const { type: _type, ...params } = p.params ?? {};
+    return { ...p, params: { ...params, color, was: trafficPlate(color) } };
+  });
+  return { ...site, adds: { ...site.adds, props } };
+}
+
 /**
  * A copy of a site's scene moved and turned so its `anchor` point (say the stopped car) lands on
  * `at`, facing `yaw` (0 faces +z, the way the template is laid out). Used to stage a traffic stop

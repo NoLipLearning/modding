@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { buildCatalog, moveSite, surfaceAt } from '@ci/shared';
+import { buildCatalog, moveSite, surfaceAt, trafficPlate } from '@ci/shared';
 import route9Json from '../../../content/levels/route9.json';
 import apartmentJson from '../../../content/levels/apartment.json';
 import houseJson from '../../../content/levels/house.json';
@@ -145,6 +145,8 @@ describe('on-view traffic stops', () => {
     // The staged sedan sits where the car stopped; the driver is in it.
     const sedan = call.level.props.find((p) => p.id === 'sedan')!;
     expect(Math.hypot(sedan.pos.x - target.pos.x, sedan.pos.z - target.pos.z)).toBeLessThan(0.01);
+    // It is still the car you followed: same paint, same body.
+    expect(sedan.params).toMatchObject({ color: target.color, was: trafficPlate(target.color) });
     const seat = pointAt(call, 'driverSeat')!;
     expect(Math.hypot(call.driver.pos.x - seat.x, call.driver.pos.z - seat.z)).toBeLessThan(0.01);
     expect(Math.hypot(seat.x - target.pos.x, seat.z - target.pos.z)).toBeLessThan(2);
