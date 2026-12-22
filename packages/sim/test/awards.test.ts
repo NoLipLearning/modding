@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import type { SimEvent } from '@ci/shared';
 import {
   addOfficer,
+  CREW_LINES,
   banterLine,
   computeReview,
   emptyInput,
@@ -99,8 +100,8 @@ describe('crew radio lines (plan O9)', () => {
       }
       return [...out];
     };
-    const crewOnly = (l: string) => /partner|buddy|crew|carpool|two to a car|friendly fire/i.test(l);
+    const crewOnly = (l: string) => CREW_LINES.includes(l);
     expect(said(1).some(crewOnly)).toBe(false);
-    expect(said(3).filter(crewOnly).length).toBeGreaterThan(3);
+    expect(said(3).filter((l) => CREW_LINES.includes(l)).length).toBeGreaterThan(3);
   });
 });

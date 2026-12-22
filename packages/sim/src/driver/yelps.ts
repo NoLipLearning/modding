@@ -11,7 +11,7 @@ import type { World } from '../types';
 export const SHOT_YELPS: Record<Zone, string[]> = {
   leg: [
     'Aah! My leg!',
-    'AAGH! My leg! My leg!',
+    'Aah! My leg! My leg!',
     'Ow! You shot me! You shot me in the leg!',
     'Aah, God! Oh, God!',
     "What'd you do that for? What'd you do that for?",
@@ -20,21 +20,21 @@ export const SHOT_YELPS: Record<Zone, string[]> = {
   arm: [
     'Aah! My arm!',
     'Ow! Jesus! Ow!',
-    'AAGH! You shot me!',
+    'Aah! You shot me!',
     'Ow! Ow! Okay! Okay!',
     "My hand! That's my hand!",
   ],
   torso: [
     'Aah! Aah, God!',
     'Oh God. Oh God. Oh God.',
-    "AAGH! I'm shot! I'm shot!",
+    "Aah! I'm shot! I'm shot!",
     "Ow. Ow. Oh, that's bad.",
     "I'm bleeding. I'm bleeding, man, I'm bleeding.",
     'Wait. Wait, wait. Wait.',
   ],
   head: [
     'Aah! Aah!',
-    'AAH! My ear!',
+    'Aah! My ear!',
     'My face! My face!',
     'Ow! What the hell!',
     "I can't hear! I can't hear anything!",
@@ -70,22 +70,22 @@ export const GRUNTS = [
 
 /** Fifty thousand volts. In order, so no dice are spent. Every other one is just a scream. */
 export const TASE_SCREAMS = [
-  'AAAAGH! TURN IT OFF! TURN IT OFF!',
-  'AAAAAGH!',
-  'GAAAH! MY TEETH! MY TEETH!',
-  'AAAGH! STOP! STOP! STOP!',
-  'AAAH! MOM! MOM!',
-  'OKAY! OKAY! OKAY!',
-  "GAAAH! I'M NOT MOVING! I'M NOT MOVING!",
-  "AAAH! I'M DONE! I'M DONE!",
-  'NOT THE NIPPLES! NOT THE NIPPLES!',
-  'AAAGH! PLEASE! PLEASE!',
-  'AAAH! TAKE IT OUT! TAKE IT OUT!',
-  'OW! OW! OW! OW!',
-  "GAAAH! I'LL SIGN IT! I'LL SIGN IT!",
-  'AAAH! NOT AGAIN! NOT AGAIN!',
-  'AAAGH! I PEED! OH MY GOD, I PEED!',
-  'AAAH! WHY? WHY?',
+  'Aah! Turn it off! Turn it off!',
+  'Aah! Aah! Aah!',
+  'Aah! My teeth! My teeth!',
+  'Aah! Stop! Stop! Stop!',
+  'Aah! Mom! Mom!',
+  'Okay! Okay! Okay!',
+  "Aah! I'm not moving! I'm not moving!",
+  "Aah! I'm done! I'm done!",
+  'Not the nipples! Not the nipples!',
+  'Aah! Please! Please!',
+  'Aah! Take it out! Take it out!',
+  'Ow! Ow! Ow! Ow!',
+  "Aah! I'll sign it! I'll sign it!",
+  'Aah! Fuck! Not again! Not again!',
+  'Aah! I peed! Oh my God, I peed!',
+  'Aah! Why? Why?',
 ];
 
 /** Pepper spray. */

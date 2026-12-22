@@ -446,6 +446,8 @@ describe('scenes in ordinary calls', () => {
   it('never leaves the picture off once the scene is over', () => {
     const dark = [{ cam: 'off' }, ...LONG];
     const over = started([talk({ nodes: [{ id: 'a', steps: dark, done: true }] })]);
+    // A scene lets whoever is chatting finish before it starts.
+    run(over, 5, () => sceneDark(over));
     expect(sceneDark(over)).toBe(true);
     run(over, 60, () => !!how(over));
     expect(sceneDark(over)).toBe(false);

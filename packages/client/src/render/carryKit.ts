@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Frame } from '@ci/sim';
 import { buildItem, ITEM_KINDS, type ItemKind } from './itemModels';
+import { CHUNK } from './sculpt/body';
 import { dropModel, paint, PartKit, shine } from './partKit';
 
 /**
@@ -125,6 +126,43 @@ const steamMat = () =>
 let steamShared: THREE.MeshBasicMaterial | null = null;
 const PUFFS = 5;
 
+/** Light in the air: added to what is behind it. `map` fades it out. */
+const glow = (opacity: number, map: THREE.Texture) =>
+  new THREE.MeshBasicMaterial({
+    color: 0xfff2d0,
+    map,
+    transparent: true,
+    opacity,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    fog: false,
+  });
+/** A small grey picture made from a brightness at each (u, v). */
+function fade(size: number, f: (u: number, v: number) => number): THREE.Texture {
+  const px = new Uint8Array(size * size * 4);
+  for (let i = 0; i < size * size; i++) {
+    const b = 255 * f(((i % size) + 0.5) / size, (Math.floor(i / size) + 0.5) / size);
+    px.set([b, b, b, 255], i * 4);
+  }
+  const t = new THREE.DataTexture(px, size, size);
+  t.magFilter = t.minFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
+const beamFade = () => fade(32, (_u, v) => v ** 2);
+const haloFade = () =>
+  fade(64, (u, v) => {
+    const r = Math.min(1, 2 * Math.hypot(u - 0.5, v - 0.5));
+    return (1 - r) ** 2.2;
+  });
+let lampMats: { beam: THREE.Material; glare: THREE.Material } | null = null;
+const at0 = new THREE.Vector3();
+const dir0 = new THREE.Vector3();
+const to0 = new THREE.Vector3();
+const s0 = new THREE.Vector3();
+const q0 = new THREE.Quaternion();
+
 const WEARS: Record<string, Worn> = {
   backpack: { on: 'spine', make: () => backpack(0x2c4a7a, 0x1a2c4c).build('wear:backpack') },
   whiteBackpack: { on: 'spine', make: () => backpack(0xf2f0e8, 0xb8b4a8).build('wear:whiteBackpack') },
@@ -154,6 +192,45 @@ const WEARS: Record<string, Worn> = {
         p.position.set(0.05 * Math.sin(t * 1.3 + k * 9), 0.62 + k * 0.5, -0.25 - 0.07 * k);
         p.scale.setScalar(0.35 + 1.1 * Math.sin(Math.PI * k));
       }
+    },
+  },
+  /**
+   * A headlamp that is on: strap, lamp, a beam that goes where the head goes, and a glare that fills
+   * the camera when he looks straight at it. No real light.
+   */
+  headlamp: {
+    on: 'neck',
+    make: () => {
+      const k = new PartKit();
+      k.tube(0x1c1c20, [0.122, 0.122, 0.03], [0, 0.24, 0], [0, 0, 0], 14);
+      k.box(0x2a2a30, [0.07, 0.05, 0.03], [0, 0.24, 0.125]);
+      k.add(shine(0xfff6dc, 3), new THREE.CircleGeometry(0.022, 12), [0, 0.24, 0.142]);
+      const g = k.build('wear:headlamp');
+      g.scale.setScalar(CHUNK.neck![0]);
+      lampMats ??= { beam: glow(0.05, beamFade()), glare: glow(1, haloFade()) };
+      const beam = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.02, 1.1, 5, 18, 1, true).translate(0, -2.5, 0).rotateX(-H),
+        lampMats.beam,
+      );
+      beam.position.set(0, 0.24, 0.14);
+      beam.rotation.x = 0.12;
+      const glare = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), lampMats.glare);
+      glare.position.set(0, 0.24, 0.17);
+      // Faces the camera, and grows the more squarely the lamp points at it.
+      glare.onBeforeRender = (_r, _s, cam) => {
+        glare.getWorldPosition(at0);
+        glare.parent!.getWorldDirection(dir0);
+        const on = Math.max(0, dir0.dot(to0.setFromMatrixPosition(cam.matrixWorld).sub(at0).normalize()));
+        const size = 0.12 + 1.5 * on ** 6;
+        glare.matrixWorld.compose(at0, q0.setFromRotationMatrix(cam.matrixWorld), s0.setScalar(size));
+        glare.modelViewMatrix.multiplyMatrices(cam.matrixWorldInverse, glare.matrixWorld);
+      };
+      for (const m of [beam, glare]) {
+        m.castShadow = m.receiveShadow = false;
+        m.frustumCulled = false;
+        g.add(m);
+      }
+      return g;
     },
   },
 };

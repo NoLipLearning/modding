@@ -57,25 +57,17 @@
     {
       "id": "waistband",
       "odds": 0.15,
-      "intents": [
-        "fight",
-        "flee"
-      ]
+      "intents": ["fight", "flee"]
     },
     {
       "id": "pullAway",
       "odds": 0.3,
-      "intents": [
-        "comply",
-        "flee"
-      ]
+      "intents": ["comply", "flee"]
     },
     {
       "id": "boltPatdown",
       "odds": 0.3,
-      "intents": [
-        "flee"
-      ]
+      "intents": ["flee"]
     }
   ],
   "maxTwists": 1,
@@ -87,78 +79,64 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, suspicious person at {address}. Caller says a man in a headlamp is trying every car door. He's still there."
+      "text": "Unit twelve, {address}. Male with a headlamp trying car doors. Caller can see him from his window."
     },
     {
       "at": 35,
-      "text": "Unit 12, caller says he just got into a car and got out again. Seemed disappointed."
+      "text": "Twelve, caller's coming down. I told him not to."
     }
   ],
   "commandText": {
-    "explain": "Police. Somebody called about a man trying car doors. Let's see your hands and talk about whose cars these are."
+    "explain": "Police. Somebody called about a man trying car doors."
   },
   "lines": {
     "agit": [
-      "I'm looking for my car. It's one of these.",
-      "It's a free country! Free doors!",
-      "I'm a valet. Freelance. Unsolicited.",
-      "I lost my keys. In all of these cars.",
-      "This alley's a public place, man.",
-      "I'm doing a survey. Of locks.",
-      "The headlamp is for safety. I'm a safety guy.",
-      "Do you know how many people leave their doors open? It's a public service.",
-      "I'm checking they're locked. Neighborhood watch. Self-appointed."
-    ],
-    "gunOut": [
-      "Whoa! For checking doors?!",
-      "I didn't even get in one! Okay, one!",
-      "Easy! I'm just a guy in a headlamp!",
-      "It's a headlamp! It's just a headlamp!"
-    ],
-    "reach": [
-      "Hold on, my keys are in here. Some keys.",
-      "Let me show you, it's my phone.",
-      "Wait, I got a receipt for the headlamp."
-    ],
-    "recording": [
-      "Somebody's filming. Great. Get the headlamp in.",
-      "This is gonna be on the neighborhood app, isn't it.",
-      "Don't put my face on the internet. Just the lamp."
+      "I'm not hurting anybody.",
+      "I was about to leave.",
+      "This is a public alley.",
+      "You're standing where I was looking."
     ],
     "stall": [
-      "I'm not going anywhere till you tell me what I did.",
-      "Can't a man stand in an alley?",
-      "I'm waiting for my ride. It's one of these."
+      "Let me just check that last one.",
+      "I'm waiting on a ride.",
+      "Can I just find my other glove?"
     ],
     "refuse": [
-      "You can't search my bag. It's got feelings.",
-      "No. That's a personal tote.",
-      "The bag stays closed. It's shy."
+      "That's my bag. You can't just look in it.",
+      "No. It's personal.",
+      "It's all zipped up already."
     ],
-    "yelled": [
-      "Okay! Okay! You'll wake up the cats.",
-      "Don't yell, the whole alley echoes.",
-      "Shh! People are sleeping. In their houses. Not in cars."
-    ],
-    "calmOk": [
-      "Okay. Okay. I'll stand right here.",
-      "Alright. I'm not running. Probably.",
-      "Fine. You got me. Kind of."
-    ],
+    "calmOk": ["Okay. I'll stand right here.", "Alright. I'm not going anywhere.", "Yeah, okay. Sorry."],
     "calmMeh": [
-      "Whatever, man.",
-      "Fine. I'm calm. The headlamp's calm.",
-      "Can I turn the lamp off? It's in your eyes."
+      "I'm calm. It's just cold.",
+      "I'm good. You're the one shining stuff.",
+      "Yeah. I'm calm. I was calm before."
     ],
     "explainOk": [
-      "Okay. Yeah. Those aren't my cars.",
-      "Alright. I'll show you what's in the bag.",
-      "Fine. It's not a survey."
+      "Yeah. Alright, that's fair.",
+      "Okay. I get how it looks.",
+      "Yeah, he told me he was gonna call."
     ],
     "explainNo": [
-      "You can't prove I touched anything.",
-      "I was checking they were locked! For the community!",
-      "The handles were already warm when I got here."
+      "I didn't take anything out of that one.",
+      "I'm allowed to walk through here.",
+      "That's not, no. He's making it sound worse."
+    ],
+    "yelled": ["You're gonna wake people up.", "I'm right here, man.", "Okay! Okay. People are sleeping."],
+    "reach": [
+      "Hold on, it's my phone.",
+      "I'm just turning it off. The switch is on the side.",
+      "It's gum. You want gum?"
+    ],
+    "recording": [
+      "Is that camera thing on? Does it work at night?",
+      "Can you even see me? I can't see you.",
+      "I don't want to be on that."
+    ],
+    "gunOut": [
+      "It's a flashlight! It's on my head!",
+      "Whoa! It's a hat! It's a light on a hat!",
+      "I don't have anything! I got chargers!"
     ]
   },
   "civilians": {
@@ -172,18 +150,17 @@
       },
       "asHappened": "refuse",
       "say": [
-        "That's him! The headlamp guy!",
-        "He tried my car twice. Like it'd change its mind.",
-        "There's nothing in my car but napkins and regret.",
-        "I've been watching him for twenty minutes from my window.",
-        "Do I get my napkins back?"
+        "He tried mine twice.",
+        "Did you see a blue folder in there?",
+        "I'm calling about this again tomorrow."
       ],
       "look": {
         "skin": 14727318,
         "top": 6710886,
         "bottom": 2236962,
         "hair": 3355443
-      }
+      },
+      "chance": 1
     },
     "pizza": {
       "sex": "m",
@@ -192,12 +169,9 @@
         "calm": 0.6,
         "film": 0.4
       },
-      "say": [
-        "I live back here. Not in a house. Just back here.",
-        "He took my spot behind the dumpster.",
-        "You want a sandwich? It's mostly wrapper."
-      ],
-      "gag": "A man who 'lives back here' wanders over to supervise."
+      "say": ["Can somebody turn that light off?", "I was here first."],
+      "gag": "A man who 'lives back here' wanders over to supervise.",
+      "chance": 1
     }
   },
   "objectives": {
@@ -223,7 +197,7 @@
         {
           "say": {
             "who": "officer",
-            "text": "Unit 12, on scene in the alley. I see a headlamp."
+            "text": "Twelve, I'm in the alley. I see a light."
           }
         }
       ]
@@ -237,18 +211,7 @@
   },
   "story": {
     "vars": {
-      "first": [
-        "Ricky",
-        "Dale",
-        "Brandon",
-        "Travis",
-        "Cody",
-        "Wade",
-        "Darnell",
-        "Kyle",
-        "Shane",
-        "Marco"
-      ],
+      "first": ["Ricky", "Dale", "Brandon", "Travis", "Cody", "Wade", "Darnell", "Kyle", "Shane", "Marco"],
       "last": [
         "Mercer",
         "Doyle",
@@ -261,12 +224,7 @@
         "Okafor",
         "Varga"
       ],
-      "alias": [
-        "Mike Jones",
-        "John Carr. Like car",
-        "Steve. Just Steve.",
-        "Officer... Smith. Off duty."
-      ],
+      "alias": ["John Carr. Like car"],
       "found": [
         "a car stereo, three phone chargers and somebody's guitar",
         "loose change, a slim jim and a garage door opener",
@@ -277,11 +235,8 @@
       {
         "id": "bag",
         "label": "In the bag",
-        "truth": "stuff from the cars",
-        "lie": [
-          "my stuff",
-          "my laundry"
-        ],
+        "truth": "It's stuff from the cars.",
+        "lie": ["Just laundry."],
         "lieOdds": {
           "fight": 0.8,
           "comply": 0.5,
@@ -291,20 +246,14 @@
           "search": "Bag: {found}",
           "witness": "the car owner saw him put something in the bag"
         },
-        "callout": "Your laundry has a car stereo in it. Try again.",
-        "confess": [
-          "Okay. {truth}. People leave them open!",
-          "Fine. {truth}. It was mostly napkins."
-        ]
+        "callout": "That's not laundry.",
+        "confess": ["They leave them open. I just look."]
       },
       {
         "id": "car",
         "label": "Which car is his",
-        "truth": "none of them. I walked here",
-        "lie": [
-          "the blue one",
-          "the red one. Or blue"
-        ],
+        "truth": "None of them. I walked here.",
+        "lie": ["The blue one."],
         "lieOdds": {
           "fight": 0.8,
           "comply": 0.4,
@@ -313,19 +262,14 @@
         "evidence": {
           "witness": "the car owner says he tried all of them"
         },
-        "callout": "You tried every car in the alley. Which one's yours?",
-        "confess": [
-          "{truth}.",
-          "Fine. {truth}. I don't even have a license."
-        ]
+        "callout": "You tried every car in the alley.",
+        "confess": ["Okay. I don't have a car right now."]
       },
       {
         "id": "name",
         "label": "Name",
         "truth": "{first} {last}",
-        "lie": [
-          "{alias}"
-        ],
+        "lie": ["{alias}"],
         "lieOdds": {
           "fight": 0.5,
           "comply": 0.2,
@@ -335,12 +279,8 @@
           "license": "{first} {last}",
           "search": "ID in his wallet says {first} {last}"
         },
-        "callout": "Your ID says {truth}. Want to try that again?",
-        "confess": [
-          "Fine. It's {truth}.",
-          "...Yeah. {truth}. Happy?",
-          "It's {truth}. I panicked."
-        ]
+        "callout": "Not on here you're not.",
+        "confess": ["Yeah. That one. That one's right."]
       }
     ],
     "common": [],
@@ -350,45 +290,24 @@
         "label": "Which car is yours?",
         "text": "Which one of these cars is yours?",
         "fact": "car",
-        "truth": [
-          "{claim}."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. Definitely."
-        ],
-        "opens": [
-          "bag"
-        ]
+        "truth": ["{claim}"],
+        "lie": ["{claim}"],
+        "opens": ["bag"]
       },
       {
         "id": "bag",
         "label": "What's in the bag?",
         "text": "What's in the bag?",
         "fact": "bag",
-        "truth": [
-          "{claim}.",
-          "{claim}. I know how it looks."
-        ],
-        "lie": [
-          "{claim}.",
-          "{claim}. Clean laundry. Mostly stereos."
-        ]
+        "truth": ["{claim}"],
+        "lie": ["{claim}"]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Do you have some ID on you?",
-        "truth": [
-          "Yeah. Here.",
-          "Here.",
-          "Sure. Don't look at the photo."
-        ],
-        "lie": [
-          "Left it at home.",
-          "Don't have it on me.",
-          "My ID is in my other pants. In my other life."
-        ],
+        "truth": ["Here. I don't use it."],
+        "lie": ["It's at my friend's."],
         "gives": "license"
       },
       {
@@ -396,29 +315,37 @@
         "label": "Name?",
         "text": "What's your name?",
         "fact": "name",
-        "truth": [
-          "{claim}.",
-          "It's {claim}."
-        ],
-        "lie": [
-          "{claim}.",
-          "It's... {claim}."
-        ]
+        "truth": ["{claim}."],
+        "lie": ["{claim}."]
       }
     ],
     "witnesses": {
       "clerk": [
-        "He tried every car door. Mine twice. He put something in his bag from the red one.",
-        "Twenty minutes, every door. He got into the red one and came out with something."
+        "He tried every door. Mine twice. Then he was in the red one and he put something in that bag."
       ]
-    }
+    },
+    "cast": [
+      {
+        "id": "opens",
+        "asHappened": true,
+        "vars": {
+          "fob": ["opens"]
+        }
+      },
+      {
+        "id": "nothing",
+        "vars": {
+          "fob": ["nothing"]
+        }
+      }
+    ]
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. On December 3rd, at approximately 3:20 a.m., an officer responded to a report of a man checking car doors in the alley behind Main Street. The following video was captured by the officer's body-worn camera.",
   "endings": [
     {
       "id": "talked",
       "name": "Lights Out",
-      "text": "You talked him into turning off his headlamp and going home. He says he was looking for his own car. He doesn't have one.",
+      "text": "He was sent home. It was a forty minute walk. Two more cars were reported open that night, along the way.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -430,7 +357,7 @@
     {
       "id": "cuffed",
       "name": "Car Door to Cell Door",
-      "text": "You cuffed him behind Main St. He asked to try one more door. Just to see.",
+      "text": "He was arrested. The property room logged nine garage door openers. Three were claimed.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -439,7 +366,7 @@
     {
       "id": "fled",
       "name": "Lamp Into the Dark",
-      "text": "He ran down the alley. You could follow the headlamp for blocks. You didn't.",
+      "text": "He ran. The light was visible for six blocks. Units reported that they lost him.",
       "when": {
         "fled": true
       }
@@ -447,8 +374,865 @@
     {
       "id": "dark",
       "name": "Dark Alley",
-      "text": "It went wrong in the alley. Several car alarms are still going off.",
+      "text": "The bag held chargers, change and a guitar with four strings.",
       "when": {}
     }
-  ]
+  ],
+  "scenes": [
+    {
+      "id": "crate",
+      "with": "pizza",
+      "within": 3.5,
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["talk", "quiet"]
+        },
+        {
+          "id": "talk",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "Is this gonna take long? First it's him with the light, then that one's yelling out the window, and I've been trying to sleep since one."
+            },
+            {
+              "who": "officer",
+              "say": "Where's the guy with the light?"
+            },
+            {
+              "who": "pizza",
+              "say": "Down there. He'll come back up this side."
+            }
+          ],
+          "done": true
+        },
+        {
+          "id": "quiet",
+          "steps": [],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "cars",
+      "within": 5,
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["light", "shut"]
+        },
+        {
+          "id": "light",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "secs": 6,
+                "do": "look",
+                "to": "officer"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Police. Turn that light off."
+            },
+            {
+              "who": "driver",
+              "say": "What?"
+            },
+            {
+              "who": "officer",
+              "say": "The light. It's right in my eyes."
+            },
+            {
+              "who": "driver",
+              "say": "Oh. Sorry."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "secs": 4,
+                "do": "look",
+                "to": "clerk"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Is that better?"
+            },
+            {
+              "who": "officer",
+              "say": "Off."
+            },
+            {
+              "who": "driver",
+              "say": "I can't see anything if it's off."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "shut",
+          "steps": [
+            {
+              "act": {
+                "piece": "openCar",
+                "set": "shut"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Hey. I'm just, that's not mine, I was closing it for them."
+            }
+          ],
+          "next": "main"
+        },
+        {
+          "id": "main",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "We got a call about somebody back here trying car doors. Is that you?"
+            },
+            {
+              "who": "driver",
+              "say": "I'm looking for my car."
+            },
+            {
+              "who": "officer",
+              "say": "Which one's yours?"
+            },
+            {
+              "who": "driver",
+              "say": "It's one of these. I parked it, I was at a friend's, and I don't usually park on this side."
+            },
+            {
+              "act": {
+                "who": "clerk",
+                "stop": 5,
+                "do": "walk",
+                "to": "driver"
+              }
+            },
+            {
+              "who": "clerk",
+              "say": "He's been in every goddamn one of them! I watched him from the window!"
+            },
+            {
+              "who": "officer",
+              "say": "Sir, stay up there for me. Let me talk to him first."
+            },
+            {
+              "who": "clerk",
+              "say": "I am up here."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Which one?",
+                "say": "Which one?",
+                "next": "which"
+              },
+              {
+                "label": "What's in the bag?",
+                "say": "What's in the bag?",
+                "next": "bag"
+              },
+              {
+                "label": "Show me your keys.",
+                "say": "Show me your keys.",
+                "next": "keys"
+              }
+            ]
+          }
+        },
+        {
+          "id": "which",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "ownersCar"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "That one."
+            },
+            {
+              "who": "officer",
+              "say": "The blue one?"
+            },
+            {
+              "who": "driver",
+              "say": "Is it blue? It's hard to tell with this thing on."
+            }
+          ],
+          "next": "key"
+        },
+        {
+          "id": "bag",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Laundry."
+            },
+            {
+              "who": "officer",
+              "say": "At three in the morning?"
+            },
+            {
+              "who": "driver",
+              "say": "Nobody's there at three in the morning. You get all the machines."
+            }
+          ],
+          "next": "key"
+        },
+        {
+          "id": "keys",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "keys"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I got them right here. See? Keys."
+            }
+          ],
+          "next": "fob"
+        },
+        {
+          "id": "key",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "You got a key for it?"
+            },
+            {
+              "who": "driver",
+              "say": "Yeah. Yeah, hang on."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "keys"
+              }
+            }
+          ],
+          "next": "fob"
+        },
+        {
+          "id": "fob",
+          "steps": [],
+          "branch": [
+            {
+              "if": "version:opens",
+              "next": "opens"
+            },
+            {
+              "next": "nothing"
+            }
+          ]
+        },
+        {
+          "id": "opens",
+          "steps": [
+            {
+              "wait": 1
+            },
+            {
+              "act": {
+                "piece": "ownersCar",
+                "set": "flash"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "There you go.",
+              "gap": 2
+            },
+            {
+              "who": "clerk",
+              "say": "That's my car."
+            },
+            {
+              "who": "driver",
+              "say": "They make a lot of these."
+            },
+            {
+              "who": "clerk",
+              "say": "That's my key! I've been looking for that fucking key since Sunday!"
+            },
+            {
+              "who": "driver",
+              "say": "It was in the car.",
+              "gap": 2
+            }
+          ],
+          "next": "pick"
+        },
+        {
+          "id": "nothing",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Battery might be low.",
+              "gap": 2
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "keys"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Sir.",
+              "gap": 1.5
+            },
+            {
+              "who": "driver",
+              "say": "It's gonna be one of these."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "keys"
+              }
+            },
+            {
+              "who": "officer",
+              "say": "Sir, stop."
+            },
+            {
+              "who": "pizza",
+              "say": "Can he turn the fucking light off, though?"
+            }
+          ],
+          "next": "pick"
+        },
+        {
+          "id": "pick",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "None of these are yours, are they?",
+                "say": "None of these are yours, are they?",
+                "next": "none"
+              },
+              {
+                "label": "Put the bag down.",
+                "say": "Put the bag down.",
+                "next": "junk"
+              },
+              {
+                "label": "Did you break into any of these?",
+                "say": "Did you break into any of these?",
+                "next": "broke"
+              }
+            ]
+          }
+        },
+        {
+          "id": "none",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "No. I walked here.",
+              "gap": 2
+            },
+            {
+              "who": "officer",
+              "say": "From where?"
+            },
+            {
+              "who": "driver",
+              "say": "My place. It's not that far. It's like forty minutes."
+            }
+          ],
+          "next": "card"
+        },
+        {
+          "id": "junk",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "put": true
+              }
+            },
+            {
+              "who": "driver",
+              "say": "It's mostly junk. People don't keep anything good in there, it's napkins, it's chargers, I got like three garage door openers."
+            },
+            {
+              "who": "clerk",
+              "say": "Is there a blue folder? Ask him if there's a blue folder."
+            },
+            {
+              "who": "driver",
+              "say": "I didn't see a folder."
+            }
+          ],
+          "next": "card"
+        },
+        {
+          "id": "broke",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I never broke anything. They were open."
+            },
+            {
+              "who": "officer",
+              "say": "All of them?"
+            },
+            {
+              "who": "driver",
+              "say": "Pretty much, yeah."
+            },
+            {
+              "who": "clerk",
+              "say": "I locked mine! I always lock mine!"
+            },
+            {
+              "who": "driver",
+              "say": "It was open, man."
+            }
+          ],
+          "next": "card"
+        },
+        {
+          "id": "card",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "I called six times this month, and one guy came out, he gave me a card, and I called the number on it and it's a goddamn tire place."
+            },
+            {
+              "who": "officer",
+              "say": "Okay. Well, I'm here now."
+            },
+            {
+              "who": "clerk",
+              "say": "He tried my door twice!"
+            },
+            {
+              "who": "officer",
+              "say": "I heard you, sir."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "decide",
+          "steps": [],
+          "fork": {
+            "choices": [
+              {
+                "label": "Give it all back and go home.",
+                "say": "Give it all back and go home.",
+                "next": "goHome"
+              },
+              {
+                "label": "Turn around. Hands behind you.",
+                "say": "Turn around. Hands behind your back.",
+                "cmd": "behind",
+                "next": "arrest"
+              },
+              {
+                "label": "Sir, check your car.",
+                "say": "Sir, check your car.",
+                "if": "!checked",
+                "next": "check"
+              }
+            ]
+          }
+        },
+        {
+          "id": "check",
+          "steps": [
+            {
+              "flag": "checked"
+            },
+            {
+              "act": {
+                "who": "clerk",
+                "stop": 1,
+                "do": "walk",
+                "to": "ownersCar"
+              }
+            },
+            {
+              "who": "clerk",
+              "say": "He took my change! I had like nine dollars in quarters!"
+            },
+            {
+              "who": "driver",
+              "say": "It was like six."
+            },
+            {
+              "who": "clerk",
+              "say": "It was nine! I count it! It's for the laundry!"
+            },
+            {
+              "who": "driver",
+              "say": "Okay. I didn't count it."
+            },
+            {
+              "who": "officer",
+              "say": "Sir, just check if anything else is missing."
+            },
+            {
+              "who": "clerk",
+              "say": "How would I know? It's a mess in here."
+            }
+          ],
+          "next": "decide"
+        },
+        {
+          "id": "goHome",
+          "steps": [
+            {
+              "flag": "settled"
+            },
+            {
+              "who": "driver",
+              "say": "I don't know which stuff goes with which car."
+            },
+            {
+              "who": "pizza",
+              "say": "The guitar's from the van.",
+              "gap": 2
+            },
+            {
+              "who": "clerk",
+              "say": "You're letting him go?"
+            },
+            {
+              "who": "officer",
+              "say": "I've got the bag, and I've got one guy telling me it was locked and one guy telling me it was open. I can't do a lot with that tonight. And turn the light off."
+            },
+            {
+              "who": "driver",
+              "say": "How am I supposed to get home?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "walk",
+                "to": "storeExit"
+              }
+            }
+          ],
+          "end": 4,
+          "reason": "warned"
+        },
+        {
+          "id": "arrest",
+          "steps": [
+            {
+              "flag": "settled"
+            },
+            {
+              "do": "kneel"
+            },
+            {
+              "who": "driver",
+              "say": "Okay. The lamp's got a strap, it pulls my hair. Can you get that?"
+            },
+            {
+              "who": "officer",
+              "say": "Leave it."
+            },
+            {
+              "who": "driver",
+              "say": "You're gonna want it. It's dark back there.",
+              "gap": 1
+            }
+          ],
+          "done": true
+        }
+      ],
+      "broken": {
+        "gun": ["Oh God. Okay. Okay, I'm putting it down, I'm putting everything down."],
+        "cuffed": ["Can I tell you where my car is? It's just up here."],
+        "order": ["Okay. Yeah. Like this?"]
+      },
+      "away": {
+        "dist": 10,
+        "lines": ["You need any help, or can I keep looking?"]
+      }
+    },
+    {
+      "id": "gunOut",
+      "with": "clerk",
+      "within": 14,
+      "if": ["gunOut", "!armed"],
+      "ignores": ["gun", "order", "ran"],
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Hey, I didn't ask for that. I'm going back inside."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "tased",
+      "with": "pizza",
+      "within": 16,
+      "if": "!armed",
+      "when": {
+        "event": "tased"
+      },
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "Hey! Hey, what'd you do that for?"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "ran",
+      "with": "clerk",
+      "within": 18,
+      "when": {
+        "event": "flee"
+      },
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "I can still see him. He's right there! You can see the light!",
+              "gap": 1.5
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "with": "clerk",
+      "within": 18,
+      "if": "!armed",
+      "when": {
+        "event": "shot"
+      },
+      "start": "start",
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Oh no. No, no, no. It was quarters."
+            },
+            {
+              "who": "pizza",
+              "say": "I'm not here. I didn't see anything."
+            },
+            {
+              "act": {
+                "who": "pizza",
+                "do": "walk",
+                "to": "storeExit"
+              }
+            }
+          ],
+          "done": true
+        }
+      ]
+    }
+  ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "ownersCar",
+        "kind": "parkedCar",
+        "at": "suspectStart",
+        "off": {
+          "x": -2.6,
+          "z": -12
+        },
+        "rotY": 0,
+        "sites": ["alley"],
+        "solid": {
+          "w": 1.9,
+          "h": 1.4,
+          "d": 4.7
+        },
+        "params": {
+          "color": 3826344,
+          "plate": "DNL-3318",
+          "type": "sedan"
+        }
+      },
+      {
+        "id": "openCar",
+        "kind": "parkedCar",
+        "at": "suspectStart",
+        "off": {
+          "x": -2.6,
+          "z": 1
+        },
+        "rotY": 0,
+        "sites": ["alley"],
+        "solid": {
+          "w": 1.9,
+          "h": 1.4,
+          "d": 4.7
+        },
+        "params": {
+          "color": 10234406,
+          "plate": "QTR-0609",
+          "type": "hatch",
+          "open": true
+        }
+      },
+      {
+        "id": "ownersCar",
+        "kind": "parkedCar",
+        "at": "suspectStart",
+        "off": {
+          "x": -3.2,
+          "z": -7
+        },
+        "rotY": 0,
+        "sites": ["storage-yard"],
+        "solid": {
+          "w": 1.9,
+          "h": 1.4,
+          "d": 4.7
+        },
+        "params": {
+          "color": 3826344,
+          "plate": "DNL-3318",
+          "type": "sedan"
+        }
+      },
+      {
+        "id": "openCar",
+        "kind": "parkedCar",
+        "at": "suspectStart",
+        "off": {
+          "x": -3.2,
+          "z": 0
+        },
+        "rotY": 0,
+        "sites": ["storage-yard"],
+        "solid": {
+          "w": 1.9,
+          "h": 1.4,
+          "d": 4.7
+        },
+        "params": {
+          "color": 10234406,
+          "plate": "QTR-0609",
+          "type": "hatch",
+          "open": true
+        }
+      },
+      {
+        "id": "ownersCar",
+        "kind": "parkedCar",
+        "at": "suspectStart",
+        "off": {
+          "x": -3.4,
+          "z": 2
+        },
+        "rotY": 0,
+        "sites": ["motel-back"],
+        "solid": {
+          "w": 1.9,
+          "h": 1.4,
+          "d": 4.7
+        },
+        "params": {
+          "color": 3826344,
+          "plate": "DNL-3318",
+          "type": "sedan"
+        }
+      },
+      {
+        "id": "openCar",
+        "kind": "parkedCar",
+        "at": "suspectStart",
+        "off": {
+          "x": 3.2,
+          "z": 1.5
+        },
+        "rotY": 0,
+        "sites": ["motel-back"],
+        "solid": {
+          "w": 1.9,
+          "h": 1.4,
+          "d": 4.7
+        },
+        "params": {
+          "color": 10234406,
+          "plate": "QTR-0609",
+          "type": "hatch",
+          "open": true
+        }
+      },
+      {
+        "id": "crate",
+        "kind": "crate",
+        "at": "suspectStart",
+        "off": {
+          "x": 3.2,
+          "z": 5
+        }
+      }
+    ],
+    "people": {
+      "driver": {
+        "wear": ["headlamp", "backpack"],
+        "hold": "keys",
+        "to": "openCar"
+      },
+      "pizza": {
+        "at": "suspectStart",
+        "off": {
+          "x": 3.2,
+          "z": 5
+        },
+        "do": "sit",
+        "h": 0.32,
+        "to": "officer"
+      },
+      "clerk": {
+        "arms": "foldArms",
+        "to": "driver"
+      }
+    }
+  }
 }

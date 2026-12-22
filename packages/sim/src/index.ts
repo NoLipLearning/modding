@@ -97,7 +97,7 @@ export {
   type Headline,
   type Bucket,
 } from './headline';
-export { BANTER_EVERY, banterLine } from './banter';
+export { BANTER_EVERY, banterLine, CREW_LINES } from './banter';
 export { computeReview, type Review, type Grade, type OfficerReview } from './review';
 export {
   P,

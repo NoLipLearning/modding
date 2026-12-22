@@ -20,7 +20,7 @@ export const CIV_LINES = {
     panic: [
       'No, no, no, no!',
       'Help! Somebody help!',
-      'AAAAH!',
+      'Aah! Aah!',
       'Oh God, oh God, oh God!',
       'I gotta go! I gotta go!',
     ],
@@ -54,7 +54,7 @@ export const CIV_LINES = {
   hurt: [
     "Aah! I'm shot!",
     "I'm hit! I'm hit!",
-    'AAGH! I was just standing here!',
+    'Aah! I was just standing here!',
     'Ow! Oh my God! Oh my God!',
     'Help! Help me! Somebody!',
     "Why me? I didn't do anything!",

@@ -1,5 +1,5 @@
 import { apply } from '../skeleton';
-import { slur, temperTag } from './temper';
+import { temperTag } from './temper';
 import { driverSkeleton } from '../raycast';
 import { eyeOf } from '../player';
 import type { Vec3 } from '@ci/shared';
@@ -55,7 +55,6 @@ export function driverSay(
     const lines = COMMON.oneAtATime[d.temper.kind];
     text = `${lines[Math.floor(chance(world, 51) * lines.length)]!} ${text}`;
   }
-  if (d.temper.kind === 'drunk') text = slur(text);
   // Don't queue talk faster than it can be heard: spoken length plus a pause.
   const words = text.split(/\s+/).filter(Boolean).length;
   d.speakAt = world.t + words / 2.6 + world.rng.range(6, 10);

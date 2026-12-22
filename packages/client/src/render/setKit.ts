@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { buildCar } from './car';
+import type { CarType } from './carShapes';
 import { paint, PartKit, shine } from './partKit';
 
 /**
@@ -164,6 +166,58 @@ const PIECES: Record<string, Make> = {
     k.add(shine(0xffd9a0, 1.3), new THREE.BoxGeometry(0.8, 0.012, 0.03), [0, 0.008, 0]);
     k.add(shine(0x6a5030, 0.6), new THREE.BoxGeometry(0.78, 0.004, 0.2), [0, 0.004, 0.11]);
     return k.build('set:doorLight', false);
+  },
+  /** A plastic milk crate, upside down: a seat (h 0.3). */
+  crate: () => {
+    const k = new PartKit();
+    const blue = 0x2f5aa0;
+    k.box(blue, [0.36, 0.02, 0.36], [0, 0.3, 0]);
+    for (const s of [-1, 1])
+      for (const y of [0.03, 0.15, 0.27]) {
+        k.box(blue, [0.36, 0.045, 0.016], [0, y, s * 0.172]);
+        k.box(blue, [0.016, 0.045, 0.36], [s * 0.172, y, 0]);
+      }
+    for (const x of [-1, 1])
+      for (const z of [-1, 1]) k.box(blue, [0.03, 0.3, 0.03], [x * 0.165, 0.15, z * 0.165]);
+    return k.build('set:crate');
+  },
+  /**
+   * A parked car. `params`: `color`, `plate`, `type`, and `open` for a driver's door standing open
+   * with the inside light on. Set to `flash` it blinks its lights twice (unlocked by a key fob), set
+   * to `shut` the door closes. The sounds are in `audio/pieceSounds.ts`. Give it a `solid`.
+   */
+  parkedCar: (p) => {
+    const group = new THREE.Group();
+    group.name = 'set:parkedCar';
+    const view = buildCar(
+      { x: 0, y: 0, z: 0 },
+      {
+        color: Number(p.color ?? 0x3a5f8a),
+        plate: String(p.plate ?? 'KPL-4410'),
+        door: !!p.open,
+        ...(p.type ? { type: p.type as CarType } : {}),
+      },
+      group,
+    );
+    const inside = new PartKit()
+      .add(shine(0xffe2a8, 2.2), new THREE.BoxGeometry(0.2, 0.02, 0.12), [0, 1.36, -0.1])
+      .build('set:parkedCar:light', false);
+    inside.visible = !!p.open;
+    group.add(inside);
+    const OPEN = -1.05;
+    if (view.door) view.door.rotation.y = OPEN;
+    const { head, tail } = view.lamps!;
+    return {
+      group,
+      update: (set, since) => {
+        const shut = set === 'shut';
+        if (view.door) view.door.rotation.y = shut ? OPEN * Math.max(0, 1 - since / 0.7) : OPEN;
+        inside.visible = !!p.open && !(shut && since > 1.4);
+        const lit = set === 'flash' && since < 0.8 && since % 0.4 < 0.22;
+        head.emissiveIntensity = lit ? 7 : 0;
+        tail.emissiveIntensity = lit ? 3.5 : 0.3;
+      },
+    };
   },
 };
 /** Every name a piece's `kind` may use. */

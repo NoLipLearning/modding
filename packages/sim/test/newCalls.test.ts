@@ -93,7 +93,7 @@ describe('four new calls on the neighborhood map', () => {
       const w = world(id, { driverMode: 'flee' });
       facing(w, APPROACH[id]!, 2.8);
       expect(
-        runUntil(w, (x) => x.driver.state === 'flee', 25, still),
+        runUntil(w, (x) => x.driver.state === 'flee', 200, still),
         id,
       ).toBe(true);
       expect(

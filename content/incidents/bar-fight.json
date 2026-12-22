@@ -262,7 +262,8 @@
             "where": {
               "group": "talk"
             }
-          }
+          },
+          { "event": "speak", "where": { "who": "officer" } }
         ]
       }
     },
@@ -764,7 +765,7 @@
             },
             {
               "who": "otherMan",
-              "say": "Five of us, okay, and nobody planned it, it was last minute, somebody's uncle had the boat and he goes, do you guys want it or not-"
+              "say": "Five of us, okay, and nobody planned it, it was last minute, somebody's uncle had the boat and he goes, do you guys want-"
             },
             {
               "who": "driver",
@@ -1002,7 +1003,7 @@
           "steps": [
             {
               "who": "otherMan",
-              "say": "'Cause he gets like this.",
+              "say": "Because he gets like this.",
               "gap": 2
             },
             {
@@ -1011,7 +1012,7 @@
             },
             {
               "who": "otherMan",
-              "say": "I don't know. Like this. You get a few in you and you, remember Dean's? We had to leave Dean's. Everybody had to get their coats.",
+              "say": "I don't know. Like this. You get a few in you and, I mean, remember Dean's? We had to leave Dean's. Everybody had to get their coats.",
               "gap": 2
             },
             {

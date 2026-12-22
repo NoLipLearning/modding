@@ -46,7 +46,7 @@ function rollBehavior(world: World, def: CivilianDef): CivilianBehavior {
 
 /** A comic walk-on (a civilian with a `chance`) is there only on a run that rolls twists, by the seed alone. */
 function walksOn(world: World, def: { id: string; chance?: number }): boolean {
-  if (def.chance === undefined) return true;
+  if (def.chance === undefined || def.chance >= 1) return true;
   return (
     world.opts.twists === 'random' && (hashSeed(`gag:${world.seed}:${def.id}`) % 1000) / 1000 < def.chance
   );

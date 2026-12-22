@@ -86,3 +86,19 @@ export function tellSexes(
   looks.extras.forEach((l, i) => setSlotSex(suspectSlot(incident.id, i + 1), l.sex));
   (incident.civilians ?? []).forEach((c, i) => setSlotSex(incident.id + '/' + c.id, looks.civilians[i]?.sex));
 }
+
+/**
+ * How much louder a line is than plain talk, from its words. Every recording is evened out to the same
+ * loudness, so without this a scream is no louder than "Yeah, we're good". A scream is one that starts
+ * with "Aah", or is nothing but short shouts; anything else that shouts is somewhere between.
+ */
+export const SCREAM = 1.7;
+export const SHOUT = 1.3;
+export function effort(text: string): number {
+  if (/^aa+h\b/i.test(text)) return SCREAM;
+  const parts = text.match(/[^.!?]+[.!?-]*/g) ?? [];
+  const shouted = parts.filter((p) => p.includes('!')).length;
+  if (!shouted) return 1;
+  if (shouted === parts.length && shouted > 1 && text.length < 14 * shouted) return SCREAM;
+  return shouted * 2 >= parts.length ? SHOUT : 1;
+}

@@ -258,7 +258,7 @@ describe('the spike call on a shift', () => {
     const shift = shiftOf(3);
     const c = offered(shift);
     expect(c.pursuit).toBe(true);
-    expect(shift.radio.at(-1)!.text).toMatch(/Unit 14\. We are behind .+ Can you get spikes across .+\?/);
+    expect(shift.radio.at(-1)!.text).toMatch(/Unit 14\. We're behind .+ Can you get spikes across .+\?/);
     run(shift, 1 / 30, { answer: true });
     expect(shift.patrol.pursuit?.phase).toBe('coming');
     expect(pendingCall(shift)?.state).toBe('enRoute');
@@ -281,7 +281,7 @@ describe('the spike call on a shift', () => {
     run(shift, 60);
     expect(c.state).toBe('handedOff');
     expect(shift.patrol.pursuit).toBeUndefined();
-    expect(shift.radio.some((l) => /In a building/.test(l.text))).toBe(true);
+    expect(shift.radio.some((l) => /He hit a building/.test(l.text))).toBe(true);
   });
 
   test('ordinary shifts: the pursuit comes in about one shift in three, and never as the first call', () => {
