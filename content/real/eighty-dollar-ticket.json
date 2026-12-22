@@ -2380,7 +2380,25 @@
               "who": "officer",
               "say": "Go ahead and, go ahead and roll to your, roll to your back.",
               "gap": 1.5
-            },
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Help her sit up",
+                "next": "satUp",
+                "use": true
+              }
+            ],
+            "silence": {
+              "after": 4,
+              "next": "satUp"
+            }
+          }
+        },
+        {
+          "id": "satUp",
+          "steps": [
             {
               "act": {
                 "who": "driver",
@@ -2509,11 +2527,29 @@
             {
               "who": "officer",
               "say": "Yeah, if you don't mind. Help me get her up."
-            },
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Lift her up",
+                "next": "up",
+                "use": true
+              }
+            ],
+            "silence": {
+              "after": 4,
+              "next": "up"
+            }
+          }
+        },
+        {
+          "id": "up",
+          "steps": [
             {
               "who": "officer",
               "say": "Here we go.",
-              "gap": 2
+              "gap": 0.4
             },
             {
               "act": {
@@ -2692,7 +2728,25 @@
               "who": "officer",
               "say": "Go ahead and have a seat. I'll turn the air on, I'll let you cool down.",
               "gap": 1.5
-            },
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sit her in the back",
+                "next": "inBack",
+                "use": true
+              }
+            ],
+            "silence": {
+              "after": 5,
+              "next": "inBack"
+            }
+          }
+        },
+        {
+          "id": "inBack",
+          "steps": [
             {
               "do": "load"
             },
