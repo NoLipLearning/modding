@@ -7,8 +7,8 @@ voices sound the same. The speed comes from doing less and wasting less:
     (dispatch stays Kokoro); lines already made in an earlier batch are reused, not remade
   * the model loads once; each voice's reference clip is encoded once and reused for every line
   * saving, checking and m4a encoding run on background threads while the graphics card keeps going
-  * one take per line; a checker listens for silence, clipping, wrong length and (if faster-whisper
-    is installed) wrong words, retakes once, and lists the rest under "Needs a listen"
+  * one take per line; a checker listens for silence, clipping, wrong length and wrong words
+    (a helper with its own folder, see Ear), retakes once, and lists the rest under "Needs a listen"
   * safe to stop any time (Pause button, pause.txt or Ctrl+C); a rerun skips finished lines
 
 Live log: a page at http://127.0.0.1:8765 (opens by itself), the console, and engine.log in the
@@ -20,6 +20,7 @@ output folder. Commands (Voice-Engine.cmd runs these for you):
   send     copy finished clips (and matching ones from earlier batches) into the game's voice/vox
            folder and rebuild the voice index
   page     just open the live page for the last run
+  words    install and try the word check (it also installs itself when it is needed)
 Add --fake to any command to test the plumbing with a beep instead of the voice model.
 """
 from __future__ import annotations
@@ -28,6 +29,7 @@ import argparse
 import contextlib
 import difflib
 import hashlib
+import importlib.util
 import json
 import os
 import queue
@@ -273,18 +275,154 @@ def words(t: str) -> list[str]:
     return WORD.findall(t.lower().replace('’', "'"))
 
 
+class Ear:
+    """Speech-to-text for the word check, in a helper program with its own Python folder: <Vox2>/wordcheck. Nothing is ever
+    installed into the voice model's folder. `state` is what the page shows: off, installing, starting, on or broken."""
+    HOME = Path(os.getenv('PD_WORDCHECK') or VOX / 'wordcheck')
+    WANT = ['faster-whisper>=1.1,<2']
+
+    def __init__(self, live: Live):
+        self.live, self.p, self.state, self.why = live, None, 'off', ''
+        self.lock, self.starting, self.answers = threading.Lock(), threading.Lock(), queue.Queue()
+        self.wanted, self.falls = True, 0
+        exe = Path(sys.executable)
+        self.me = exe.with_name('python.exe') if os.name == 'nt' else exe
+        self.have = not os.getenv('PD_WORDCHECK') and importlib.util.find_spec('faster_whisper') is not None  # a rented machine comes with it
+
+    def python(self) -> Path:
+        return self.me if self.have else self.HOME / 'env' / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
+
+    def run(self, *cmd, log) -> None:
+        log.write(f'\n> {" ".join(map(str, cmd))}\n'.encode())
+        log.flush()
+        r = subprocess.run([str(c) for c in cmd], stdin=subprocess.DEVNULL, stdout=log, stderr=log, env=self.env(), timeout=1800, **self.quiet())
+        if r.returncode:
+            raise RuntimeError(f'step failed: {" ".join(str(c) for c in cmd[1:4])}')
+
+    def env(self) -> dict:
+        """This program's settings without the ones that would point the helper at the voice model's Python or model folder."""
+        drop = ('PYTHONHOME', 'PYTHONPATH', 'VIRTUAL_ENV', '__PYVENV_LAUNCHER__', 'HF_HUB_OFFLINE', 'TRANSFORMERS_OFFLINE', 'PIP_TARGET', 'PIP_PREFIX', 'PIP_USER')
+        return {**{k: v for k, v in os.environ.items() if k not in drop}, 'HF_HOME': str(self.HOME / 'hf'), 'PYTHONNOUSERSITE': '1', 'PYTHONUTF8': '1',
+                'CUDA_VISIBLE_DEVICES': ''}  # the graphics card is for the voices
+
+    def quiet(self) -> dict:
+        return dict(creationflags=0x08000000) if os.name == 'nt' else {}  # no black window
+
+    def start(self) -> bool:
+        """Install it if it is missing (once, about 500 MB), then start it. Slow the first time: call it on a thread."""
+        with self.starting:
+            if self.state == 'on' or not self.wanted:
+                return self.state == 'on'
+            try:
+                self.HOME.mkdir(parents=True, exist_ok=True)
+                with open(self.HOME / 'log.txt', 'ab') as log:
+                    done = self.HOME / 'installed.txt'
+                    if not self.have and (not done.exists() or done.read_text() != ' '.join(self.WANT) or not self.python().exists()):
+                        self.state = 'installing'
+                        self.live.log('Installing the word check, once (about 500 MB, a few minutes). It has its own folder, apart from the voice model.')
+                        done.unlink(missing_ok=True)
+                        self.run(self.me, '-m', 'venv', '--clear', self.HOME / 'env', log=log)
+                        self.run(self.python(), '-m', 'pip', 'install', '--disable-pip-version-check', '--only-binary=:all:', *self.WANT, log=log)
+                        done.write_text(' '.join(self.WANT))
+                    self.state = 'starting'
+                    self.answers = answers = queue.Queue()
+                    self.p = p = subprocess.Popen([str(self.python()), '-I', str(HERE / 'listener.py'), str(self.HOME / 'model')], stdin=subprocess.PIPE,
+                                                  stdout=subprocess.PIPE, stderr=log, env=self.env(), **self.quiet())
+
+                    def listen():
+                        for line in p.stdout:
+                            answers.put(json.loads(line))
+                        answers.put(dict(closed=True))
+                    threading.Thread(target=listen, daemon=True).start()
+                    if not self.answers.get(timeout=900).get('ready'):
+                        raise RuntimeError('it did not start')
+                if not self.wanted:  # switched off while it was getting ready
+                    self.stop()
+                    return False
+                self.state, self.why = 'on', ''
+                self.live.log('Word check on: every new clip is listened back to (on the processor, not the graphics card).')
+                return True
+            except Exception as e:  # no internet, no room, blocked by an antivirus...
+                self.fail(str(e) or type(e).__name__)
+                return False
+
+    def turn(self, on: bool) -> None:
+        """Switch it on (in the background) or off."""
+        self.wanted = on
+        if on:
+            self.falls = 0
+            threading.Thread(target=self.start, daemon=True).start()
+        elif self.state == 'on':
+            self.stop()
+
+    def fail(self, why: str) -> None:
+        self.stop()
+        self.state, self.why = 'broken', why
+        self.live.log(f'THE WORD CHECK IS OFF ({why}). Voices still work, but nobody checks that the right words are said. Details: {self.HOME / "log.txt"}', 'error')
+
+    def stop(self) -> None:
+        p, self.p, self.state = self.p, None, 'off'
+        if p:
+            with contextlib.suppress(OSError):
+                p.kill()
+
+    def hear(self, a) -> str | None:
+        """The words in a clip, or None when nobody listened."""
+        import numpy as np
+        while self.state == 'starting':  # a few seconds; installing takes minutes, so that is not waited for
+            time.sleep(0.2)
+        with self.lock:
+            p = self.p
+            if self.state != 'on' or not p:
+                return None
+            x = np.asarray(a, np.float32)
+            x = x[:len(x) // 3 * 3].reshape(-1, 3).mean(1).astype(np.float32)  # 48 kHz to 16 kHz is all it needs
+            try:
+                p.stdin.write(len(x).to_bytes(4, 'little') + x.tobytes())
+                p.stdin.flush()
+                r = self.answers.get(timeout=120)
+                if 'heard' in r:
+                    return r['heard']
+                if 'error' in r:  # this one clip could not be read; the next one can
+                    self.live.log(f'Word check: could not listen to a clip ({r["error"]})', 'warn')
+                    return None
+                why = 'it closed'
+            except (OSError, queue.Empty) as e:
+                why = f'no answer ({type(e).__name__})'
+            if not self.wanted:  # switched off mid-clip
+                return None
+            self.fail(why)
+            self.falls += 1
+            if self.falls <= 3:  # try again by itself, but not forever
+                self.live.log('Starting the word check again.')
+                self.state = 'starting'
+                threading.Thread(target=self.start, daemon=True).start()
+            return None
+
+
+SAME = {'gonna': 'going to', 'wanna': 'want to', 'gotta': 'got to', "'cause": 'because', 'cuz': 'because', "'em": 'them', 'ok': 'okay', 'alright': 'all right',
+        'til': 'until', "'til": 'until', 'mister': 'mr', "ma'am": 'maam', 'yeah': 'yeah', 'yea': 'yeah'}
+NUMBER = set('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty '
+             'forty fifty sixty seventy eighty ninety hundred thousand oh'.split())
+
+
+def likeness(said: str, heard: str) -> float:
+    """How alike two lines are, 0 to 1. The same words spelled another way, and numbers, never count against a clip."""
+    def plain(t: str) -> list[str]:
+        out: list[str] = []
+        for w in words(t.replace('-', ' ')):
+            for x in SAME.get(w, w).split():
+                x = '#' if x in NUMBER or x[0].isdigit() else x.strip("'")
+                if x and not (x == '#' and out[-1:] == ['#']):
+                    out.append(x)
+        return out
+    a, b = plain(said), plain(heard)
+    return max(difflib.SequenceMatcher(None, a, b).ratio(), difflib.SequenceMatcher(None, ''.join(a), ''.join(b), False).ratio())
+
+
 class Checker:
-    def __init__(self, live: Live, use_asr: bool):
-        self.live, self.asr, self.asr_lock = live, None, threading.Lock()
-        if not use_asr:
-            return
-        try:
-            from faster_whisper import WhisperModel  # type: ignore
-            self.asr = WhisperModel('base.en', device='cpu', compute_type='int8', cpu_threads=4)
-            live.log('Word check on (faster-whisper on the processor, so the graphics card is not slowed).')
-        except Exception as e:  # not installed, or no model download yet
-            live.log(f'Word check off ({type(e).__name__}). Sound checks still run. '
-                     'To turn it on: Voice-Engine.cmd, option 6.', 'warn')
+    def __init__(self, live: Live, ear: Ear | None):
+        self.live, self.ear, self.unheard = live, ear, 0
 
     def check(self, a, text: str) -> list[str]:
         import numpy as np
@@ -303,19 +441,13 @@ class Checker:
         tail = a[-int(0.04 * SR):] if len(a) > SR // 10 else a
         if len(a) > SR // 2 and float(np.sqrt(np.mean(tail ** 2))) > 0.25 * max(peak, 1e-6):
             problems.append('cut off at the end')
-        if self.asr is not None and n >= 3 and not problems:
-            heard = self.hear(a)
-            score = difflib.SequenceMatcher(None, words(text), words(heard)).ratio()
-            if score < 0.6:
+        if self.ear and n >= 3 and not problems:
+            heard = self.ear.hear(a)
+            if heard is None:
+                self.unheard += 1
+            elif (score := likeness(text, heard)) < 0.6:
                 problems.append(f'words differ ({score:.0%}): heard "{heard[:80]}"')
         return problems
-
-    def hear(self, a) -> str:
-        import numpy as np
-        x = a[::3].astype(np.float32)  # 48 kHz -> 16 kHz is all whisper needs
-        with self.asr_lock:
-            segs, _ = self.asr.transcribe(x, language='en', beam_size=1, vad_filter=False)
-            return ' '.join(s.text for s in segs)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -646,7 +778,10 @@ def run(args, live: Live) -> int:
     if pause_file.exists():
         live.log('pause.txt was left from last time; removing it and carrying on.')
         resume()
-    checker = Checker(live, not args.no_words)
+    ear = None if args.no_words or args.fake else Ear(live)
+    if ear:
+        threading.Thread(target=ear.start, daemon=True).start()
+    checker = Checker(live, ear)
     model = Voice(live, args.fake)
     if os.name == 'nt':  # keep the PC awake while it works
         with contextlib.suppress(Exception):
@@ -980,7 +1115,7 @@ def save_to_github(live: Live, npm: str, before=None) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('command', choices=['plan', 'bench', 'run', 'send', 'page'])
+    ap.add_argument('command', choices=['plan', 'bench', 'run', 'send', 'page', 'words'])
     ap.add_argument('--out', type=Path, default=Path(os.getenv('PD_VOICE_OUT', r'D:\PaidLeaveVoices\Engine')))
     ap.add_argument('--have', type=Path, action='append',
                     help='folder with WAVs from an earlier batch (default: Vox2\\GameBatch); repeatable')
@@ -1004,6 +1139,11 @@ def main(argv=None) -> int:
         webbrowser.open(f'http://127.0.0.1:{PORT}')
         hold(args, live)
         return 0
+    if args.command == 'words':
+        ear = Ear(live)
+        ok = ear.start()
+        ear.stop()
+        return 0 if ok else 1
     lock = args.out / 'engine.lock'
     if args.command in ('run', 'bench', 'send'):
         try:

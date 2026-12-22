@@ -121,6 +121,7 @@ class Studio:
     def __init__(self, out: Path, fake: bool):
         self.out, self.fake = out, fake
         self.live = E.Live(out)
+        self.ear = E.Ear(self.live)
         self.settings = {**DEFAULTS, **E.read_json(out / 'studio-settings.json', {})}
         self.model: E.Voice | None = None
         self.quick: 'queue.Queue' = queue.Queue()
@@ -354,7 +355,7 @@ class Studio:
         """Make every item: graphics card in front, saving/checking/encoding on two background threads,
         one automatic retake for a clip that fails the checker, then the 'needs a listen' list."""
         live, out = self.live, self.out
-        checker = E.Checker(live, bool(self.settings['words']))
+        checker = E.Checker(live, self.ear)
         model = self.voice()
         state = threading.Lock()
         work: 'queue.Queue' = queue.Queue(maxsize=6)
@@ -509,6 +510,8 @@ class Studio:
         mins = (time.time() - start) / 60
         live.log(f'{label}: {st["made"]} clips made, {st["retakes"]} retakes, {st["flagged"]} need a listen, '
                  f'{st["errors"]} errors, in {mins:.0f} min.')
+        if checker.unheard:
+            live.log(f'Nobody checked the words of {checker.unheard} clips: the word check was off or not ready.', 'warn')
         live.set(state='done: ' + label, current=None, eta=0)
         return st
 
@@ -1086,7 +1089,7 @@ class Studio:
         self.live.log(f'Auto-cast: designing a voice for {len(todo)} people (about 10-20 s each). '
                       'Listen afterwards and redo any you dislike.')
         model = self.voice()
-        checker = E.Checker(self.live, False)
+        checker = E.Checker(self.live, None)
         for k, p in enumerate(todo):
             self.checkpoint()
             acts = self.actors()  # fresh each time: a Redo note may have arrived while the last one was made
@@ -1426,7 +1429,8 @@ class Studio:
         dest.parent.mkdir(parents=True, exist_ok=True)
         refs = E.VOX / 'GameBatch' / 'references'
         with zipfile.ZipFile(dest, 'w', zipfile.ZIP_DEFLATED) as z:
-            for f in ('voice-engine/engine.py', 'voice-engine/dashboard.html', 'voice-studio/studio.py',
+            for f in ('voice-engine/engine.py', 'voice-engine/dashboard.html', 'voice-engine/listener.py',
+                      'voice-studio/studio.py',
                       'voice-studio/studio.html', 'voice-studio/voices.json', 'voice-studio/rent-setup.sh'):
                 z.write(HERE.parent / f, 'tools/' + f)
             z.writestr('content/voices/lines.json', json.dumps(E.latest_lines(live)))
@@ -1921,7 +1925,7 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
                 return self.reply(200, page.read_bytes(), 'text/html; charset=utf-8')
             if path == '/api/status':
                 s = st.live.snapshot()
-                s.update(ready=st.heard_all, undo=len(st.undos), task=st.task, settings=st.settings, fake=st.fake, out=str(out), queued=st.quick.qsize(), trying=len(st.trying),
+                s.update(ear=dict(state=st.ear.state if st.settings['words'] else 'off', why=st.ear.why), ready=st.heard_all, undo=len(st.undos), task=st.task, settings=st.settings, fake=st.fake, out=str(out), queued=st.quick.qsize(), trying=len(st.trying),
                          rented=bool(token), os=os.name)
                 return self.reply(200, s)
             if path == '/api/lab':
@@ -2009,6 +2013,8 @@ def serve(st: Studio, host: str = '127.0.0.1', token: str = '') -> ThreadingHTTP
                 for k in ('graphs', 'words'):
                     if k in b:
                         s[k] = bool(b[k])
+                if 'words' in b and (s['words'] != st.ear.wanted or b.get('again')) and (not st.fake or os.getenv('PD_WORDCHECK')):
+                    st.ear.turn(s['words'])
                 if isinstance(b.get('voices'), list) and b['voices']:
                     s['voices'] = [str(v) for v in b['voices']]
                 with st.jlock:
@@ -2164,6 +2170,8 @@ def main(argv=None) -> int:
             st.hear_voices()
         st.heard_all = True
     threading.Thread(target=get_ready, daemon=True).start()
+    if not a.fake or os.getenv('PD_WORDCHECK'):
+        st.ear.turn(bool(st.settings['words']))
     st.live.log(f'Paid Leave Voice Studio{" (stand-in beep)" if a.fake else ""}. Clips and log: {a.out}')
     try:
         serve(st, host, token)
