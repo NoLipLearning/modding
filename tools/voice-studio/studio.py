@@ -139,7 +139,10 @@ class Studio:
         self.heard_all = False  # every voice's pitch is known, so 'wrong voice' can be trusted
         self.undos: list[dict] = []  # what each Love, Redo and pick changed, newest last
         self.called_off: dict[str, int] = {}  # per person: bumped by Undo, so tries still queued for them are not made
-        self.text_cache: dict[str, str] | None = None
+        self.text_cache: dict[str, str] = {}
+        self.left = 0
+        self.batch: set[str] | None = None
+        self.clips_now: tuple[float, dict] | None = None
         self.stops = 0  # bumped by Stop: tries queued before it are dropped
         self.trying: dict[str, int] = {}  # per person: rounds of tries asked for and not finished
         self.picked: set[str] = set()  # voices Eric picked from the tries, waiting for their 3 lines and a scream
@@ -278,6 +281,12 @@ class Studio:
                         data = json.loads(r.stdout)
                 if data is None:
                     data = E.read_json(REPO / 'packages/client/public/cast/cast.json', {'characters': []})
+                # Old recordings whose words nobody says any more: the sheet only knows the start of them ("Hes in there…")
+                self.text_cache = {f'{l["voice"]}/{l["key"]}': l['text'] for l in E.latest_lines()}
+                for c in data.get('characters', []):
+                    keep = [l for l in c.get('lines', []) if l['k'] in self.text_cache or not (l.get('t') or '').endswith('…')]
+                    self.left += len(c.get('lines', [])) - len(keep)
+                    c['lines'] = keep
                 self.by_id = {c['id']: c for c in data.get('characters', [])}
                 self.cast_cache = data
             return self.cast_cache
@@ -575,11 +584,26 @@ class Studio:
                         samples=[dict(t=t, f=f'cast/{pid}/{k}.m4a') for t, k in r['_top'] if f'cast/{pid}/{k}' in have][:4]))
         return res
 
-    def lines(self) -> list[dict]:
-        """Every line of every person, made or not, and every shared clip made here, for the Lines tab.
-        k: clip name, w: person or role, t: words, n: how often it was heard in bot play, m: when it was made (0: not yet)."""
+    def game_clips(self) -> dict[str, str]:
+        """What the game on this computer plays now, by clip name: 'own' (a person's own voice), 'vox' (a shared VoxCPM
+        voice) or 'old' (the first computer voice). A name that is not here is silent: a murmur and a caption."""
+        if not self.clips_now or time.time() - self.clips_now[0] > 120:
+            base, got = REPO / 'packages/client/public/voice', {}
+            for kind, tag in (('ai', 'old'), ('vox', 'vox'), ('mine', 'own'), ('cast', 'own')):  # the last one found wins, as in the game
+                for folder, _, files in os.walk(base / kind):
+                    at = Path(folder).relative_to(base if kind == 'cast' else base / kind).as_posix()
+                    for f in files:
+                        if f.endswith(('.m4a', '.mp3', '.ogg', '.wav')):
+                            got[f'{at}/{f.rsplit(".", 1)[0]}'] = tag
+            self.clips_now = (time.time(), got)
+        return self.clips_now[1]
+
+    def lines(self) -> dict:
+        """Every line in the game, for the Lines and Breakdown tabs: each person's own, and the shared ones.
+        k: clip name, w: person or group, t: words, n: how often it was heard in bot play, m: when it was made here
+        (0: not yet), v: the role voice, g: what the game plays now (see game_clips), b: made in the earlier shared batch."""
         flagged = E.read_json(self.out / 'flagged.json', {})
-        res = []
+        res, who, seen = [], {}, set()
 
         def made(folder: Path) -> dict[str, float]:
             got = {}
@@ -588,28 +612,46 @@ class Studio:
                     got[m.relative_to(self.out).with_suffix('').as_posix()] = m.stat().st_mtime
             return got
 
-        def add(k, w, t, n, m):
-            f = flagged.get(k)
-            res.append(dict(k=k, w=w, t=t, n=n, m=round(m, 1), f=f['file'] if f else f'{k}.m4a' if m else '', p=f['problems'] if f else []))
+        have = {}
+        for d in ('cast', *E.VOICES, 'dispatch'):
+            have.update(made(self.out / d))
+        if self.batch is None:  # the 7,000 or so lines made in the shared voices before this app
+            self.batch = set(E.earlier_takes([E.VOX / 'GameBatch']))
+        sheet = self.cast_data().get('characters', [])  # also fills text_cache
+        listed, now_, heard = self.text_cache, self.game_clips(), self.heard_counts()
 
-        have = made(self.out / 'cast')
-        for pid in self.cast_rows():
-            for l in self.char(pid).get('lines', []):
-                if l.get('t') and '{' not in l['t']:
-                    k = f'cast/{pid}/{l["k"]}'
-                    add(k, pid, l['t'], int(l.get('n') or 0), have.get(k, 0))
-            for r in REACTIONS:
-                k = f'cast/{pid}/reaction/{r}'
+        def add(k, w, t, n, role):
+            f, m = flagged.get(k), have.get(k, 0)
+            seen.add(k)
+            res.append(dict(k=k, w=w, t=t, n=n, m=round(m, 1), v=role.split('/')[0], g=now_.get(k) or now_.get(role, ''),
+                            b=int(role in listed and (role in self.batch or role.split('/', 1)[-1] in self.batch)),
+                            f=f['file'] if f else f'{k}.m4a' if m else '', p=f['problems'] if f else []))
+
+        mine = self.cast_rows()
+        for c in sheet:
+            pid = c['id']
+            who[pid] = dict(name=c.get('name') or pid, group=c.get('group'), call=c.get('call') or c.get('where', ''))
+            for l in c.get('lines', []):
+                if not l.get('t') or '{' in l['t']:
+                    continue
+                if pid in mine:
+                    add(f'cast/{pid}/{l["k"]}', pid, l['t'], int(l.get('n') or 0), l['k'])
+                elif l['k'] in seen or l.get('shared'):  # already counted for its owner
+                    continue
+                else:
+                    add(l['k'], pid, l['t'], int(l.get('n') or 0), l['k'])
+            for x in REACTIONS if pid in mine else ():
+                k = f'cast/{pid}/reaction/{x}'
                 if k in have or k in flagged:
-                    add(k, pid, f'({r})', 0, have.get(k, 0))
-        if self.text_cache is None:
-            self.text_cache = {f'{l["voice"]}/{l["key"]}': l['text'] for l in E.latest_lines()}
-        heard = self.heard_counts()
-        for v in E.VOICES + ['dispatch']:
-            have = made(self.out / v)
-            for k in sorted(set(have) | {f for f in flagged if f.startswith(v + '/')}):
-                add(k, '@' + v, self.text_cache.get(k) or flagged.get(k, {}).get('text') or k, heard.get(k, 0), have.get(k, 0))
-        return res
+                    add(k, pid, f'({x})', 0, k)
+        said = {l['k'] for c in sheet for l in c.get('lines', [])}
+        for k, t in listed.items():  # written since the cast sheet was made: nobody's name on it yet
+            if k not in said and t.strip() and '{' not in t:
+                add(k, '@' + k.split('/')[0], t, 0, k)
+        for k in sorted({*have, *flagged} - seen):  # shared clips made here of lines a person says
+            if not k.startswith('cast/'):
+                add(k, '@' + k.split('/')[0], listed.get(k) or flagged.get(k, {}).get('text') or k, heard.get(k, 0), k)
+        return dict(lines=res, who=who, left=self.left)
 
     def redo_line(self, name: str) -> str:
         """One line again, as a new take. A person's is made right away and the old one stays until it lands; a shared
@@ -1168,7 +1210,7 @@ class Studio:
         tmp = target.with_name('cast.json.part')  # the game reads this file: never leave it half written
         tmp.write_text(json.dumps(cast, indent=2) + '\n', encoding='utf8')
         tmp.replace(target)
-        self.game_cache = None
+        self.game_cache = self.clips_now = None
         return people, files, skipped
 
     # ------------------------------------------------------------------ Lab
@@ -1477,7 +1519,7 @@ class Studio:
                          'Kokoro as a stand-in.')
         args.before = before
         E.send(args, live)
-        self.game_cache = None
+        self.game_cache = self.clips_now = None
         self.touch()
         live.set(state='sent (see the log)')
 
