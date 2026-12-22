@@ -33,6 +33,9 @@ const CAR_RANGE = 35;
 export const CAR_SCARE_SPEED = 1.7;
 
 export type Reaction = {
+  indirect?: boolean;
+  /** A nearby friend broke the initial freeze. Follow after a short beat. */
+  followFriend?: boolean;
   /** What they are doing once `delay` has run out. */
   mode: 'duck' | 'flee' | 'freeze' | 'film' | 'return';
   /** Seconds before they notice (they carry on walking meanwhile). */
@@ -169,6 +172,80 @@ function hear(
     delete w.pose;
   }
   if (!loud) return;
+  // Capture the pair before lifeDisturbed releases it. No extra crowd slots or RNG draws.
+  for (const { w } of near) {
+    const mate = w.life?.mate;
+    if (mate === undefined) continue;
+    const f = world.walkers[mate];
+    const leader = f?.life?.follow;
+    if (
+      !f ||
+      f.down ||
+      leader === undefined ||
+      world.walkers[leader] !== w ||
+      f.life?.phase !== 'tag' ||
+      Math.hypot(w.pos.x - f.pos.x, w.pos.z - f.pos.z) > 3.5
+    )
+      continue;
+    const a = w.react,
+      b = f.react;
+    if (
+      !a ||
+      !b ||
+      a.delay <= 0 ||
+      b.delay <= 0 ||
+      a.from.x !== at.x ||
+      a.from.z !== at.z ||
+      b.from.x !== at.x ||
+      b.from.z !== at.z
+    )
+      continue;
+    const [runner, friend] = a.mode === 'flee' ? [a, b] : [b, a];
+    if (runner.mode !== 'flee' || friend.mode !== 'freeze') continue;
+    friend.followFriend = true;
+    friend.t = Math.min(friend.t, 0.55);
+    runner.delay = Math.max(runner.delay, friend.delay + 0.3);
+    friend.speed = runner.speed;
+    friend.then = runner.t;
+    const other = runner === a ? f : w;
+    const helper = runner === a ? w : f;
+    helper.yaw = Math.atan2(other.pos.x - helper.pos.x, other.pos.z - helper.pos.z);
+  }
+  // Only direct witnesses can start a ripple. No per-frame searches or random draws.
+  let remaining = Math.min(2, REACT_CAP - busy);
+  for (const { w, d } of near) {
+    if (remaining <= 0) break;
+    const r = w.react;
+    if (d < range - 2.6 || r?.mode !== 'flee' || r.indirect) continue;
+    for (const other of world.walkers) {
+      if (other.down || other.react) continue;
+      const a = w.pos,
+        b = other.pos;
+      if (Math.hypot(a.x - b.x, a.z - b.z) > 2.6 || Math.hypot(b.x - at.x, b.z - at.z) <= range) continue;
+      if (
+        levelGeometry(world.level).solids.some(
+          (s) =>
+            Math.max(a.x, b.x) >= s.minX &&
+            Math.min(a.x, b.x) <= s.maxX &&
+            Math.max(a.z, b.z) >= s.minZ &&
+            Math.min(a.z, b.z) <= s.maxZ,
+        )
+      )
+        continue;
+      other.react = {
+        mode: 'flee',
+        indirect: true,
+        from: { x: at.x, z: at.z },
+        delay: Math.max(0, r.delay) + 0.35,
+        speed: r.speed,
+        t: 3,
+        then: 3,
+      };
+      delete other.waitT;
+      delete other.pose;
+      if (--remaining === 0) break;
+    }
+  }
   for (const c of world.cars) {
     const ai = c.ai;
     if (!ai || ai.mode !== 'drive') continue;
@@ -195,7 +272,8 @@ export function reactStep(world: World, w: Walker): boolean {
   r.home ??= { x: w.pos.x, z: w.pos.z };
   r.t -= DT;
   if (r.t <= 0) {
-    if (r.mode === 'duck') {
+    if (r.mode === 'duck' || (r.mode === 'freeze' && r.followFriend)) {
+      delete r.followFriend;
       r.mode = 'flee';
       r.t = r.then;
     } else if (r.mode !== 'return') {
