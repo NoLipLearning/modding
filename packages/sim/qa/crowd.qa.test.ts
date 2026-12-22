@@ -54,7 +54,14 @@ function openSpot(level: typeof hood, from: { x: number; z: number }, d: number)
 function stage(seed: number, distances: number[]): { s: Shift; people: Walker[] } {
   const s = patrol(seed);
   const w = shiftWorld(s);
-  const base = w.walkers[0]!;
+  // The first passer-by with open ground beside them (the main street has shops on both sides).
+  const base = w.walkers.find((x) => {
+    try {
+      return openSpot(hood, x.pos, 70);
+    } catch {
+      return false;
+    }
+  })!;
   const o = w.officer;
   o.seated = false;
   o.pos.x = base.pos.x;
@@ -111,7 +118,8 @@ describe('crowd reactions', () => {
         expect(moved, `seed ${seed} person ${k} did something`).toBeGreaterThan(0.5);
         // Never ends up closer to the shooter than a filmer's standoff while reacting.
         expect(closest[k]!, `seed ${seed} person ${k} kept away`).toBeGreaterThanOrEqual(
-          Math.min(worst[k]!, FILM_MIN) - 0.5,
+          // (0.8: the step or two they still walk before they notice, `react.delay`.)
+          Math.min(worst[k]!, FILM_MIN) - 0.8,
         );
       });
       expect(modes[3]!.size).toBe(0);

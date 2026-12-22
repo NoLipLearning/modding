@@ -8,7 +8,12 @@ import { CATALOG } from '../test/content';
  * snapping to full speed, letting go stops you within a short step, and walking at a wall slides
  * along it without storing speed into it.
  */
-const hood = CATALOG.levels.neighborhood!;
+const town = CATALOG.levels.neighborhood!;
+/** One unbroken test wall over the west shops' front, so doorways moving on the map can't change these. */
+const hood = {
+  ...town,
+  solids: [...town.solids, { minX: -9, maxX: -8.5, minZ: -73.5, maxZ: -56 }],
+};
 
 function patrol(): Shift {
   const s = createShift(hood, { seed: 2, incidents: CATALOG.incidents, length: 1200, time: 'night' });
@@ -61,7 +66,7 @@ describe('moving on foot (plan 16 M)', () => {
   test('walking at a wall at 30 degrees slides along it and keeps no speed pressing into it', () => {
     const s = patrol();
     const w = shiftWorld(s);
-    // The shop wall west of Main St: its east face is x = -8.5, from z -73.5 to -56.
+    // The test wall west of Main St: its east face is x = -8.5, from z -73.5 to -56.
     const wall = levelGeometry(w.level).solids.find((b) => b.maxX === -8.5 && b.minZ < -66 && b.maxZ > -66);
     expect(wall).toBeTruthy();
     const o = w.officer;

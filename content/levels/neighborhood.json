@@ -13093,8 +13093,8 @@
    "trim": 2246225,
    "floors": 2,
    "sign": "TOWN HALL",
-   "sub": "CLERK   /   PERMITS   /   RECORDS",
    "signGlow": 16767626,
+   "sub": "CLERK   /   PERMITS   /   RECORDS",
    "windows": "lit"
   },
   {
@@ -13110,8 +13110,8 @@
    "trim": 1402715,
    "floors": 1,
    "sign": "MAIN ST CLINIC",
-   "sub": "WALK-IN CARE   +   PHARMACY",
    "signGlow": 9043931,
+   "sub": "WALK-IN CARE   +   PHARMACY",
    "windows": "lit"
   },
   {
@@ -13127,8 +13127,8 @@
    "trim": 4927531,
    "floors": 1,
    "sign": "PUBLIC LIBRARY",
-   "sub": "BOOKS   /   COMPUTERS   /   WI-FI",
    "signGlow": 16768145,
+   "sub": "BOOKS   /   COMPUTERS   /   WI-FI",
    "windows": "lit"
   },
   {
@@ -13144,10 +13144,10 @@
    "trim": 4597286,
    "floors": 1,
    "sign": "FIRE & EMS",
-   "sub": "STATION  1",
    "signGlow": 16760425,
-   "door": -25.117,
-   "windows": "boarded"
+   "sub": "STATION  1",
+   "windows": "boarded",
+   "door": -25.117
   },
   {
    "area": {
@@ -13162,8 +13162,8 @@
    "trim": 1855325,
    "floors": 2,
    "sign": "CEDAR SCHOOL",
-   "sub": "COMMUNITY EDUCATION",
    "signGlow": 16768633,
+   "sub": "COMMUNITY EDUCATION",
    "windows": "lit"
   },
   {
@@ -13179,10 +13179,10 @@
    "trim": 2505800,
    "floors": 1,
    "sign": "PUBLIC WORKS",
-   "sub": "WATER   /   SANITATION",
    "signGlow": 16761666,
-   "door": 103.236,
-   "windows": "boarded"
+   "sub": "WATER   /   SANITATION",
+   "windows": "boarded",
+   "door": 103.236
   }
  ],
  "landmarks": [
@@ -14836,7 +14836,7 @@
    "kind": "cooler",
    "at": {
     "x": -65.3,
-    "z": -69.0
+    "z": -69
    },
    "color": 2777784
   },

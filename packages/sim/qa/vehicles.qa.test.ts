@@ -17,7 +17,12 @@ import { CATALOG } from '../test/content';
  * their speed, head-on hits stop and turn the car off the hit corner, and two co-op copies of the
  * same drive end in exactly the same place.
  */
-const hood = CATALOG.levels.neighborhood!;
+const town = CATALOG.levels.neighborhood!;
+/** One unbroken test wall over the west shops' front, so doorways moving on the map can't change these. */
+const hood = {
+  ...town,
+  solids: [...town.solids, { minX: -9, maxX: -8.5, minZ: -73.5, maxZ: -56 }],
+};
 
 function patrol(seed = 3): Shift {
   const s = createShift(hood, { seed, incidents: CATALOG.incidents, length: 1200, time: 'night' });
@@ -87,7 +92,7 @@ describe('driving feel (plan 16 V)', () => {
 
   test('a 20 degree scrape along a wall keeps most of the speed', () => {
     const s = patrol();
-    // West of Main St, nose turned toward the shop wall at x = -8.5 (it runs z -73.5 to -56).
+    // West of Main St, nose turned toward the test wall at x = -8.5 (it runs z -73.5 to -56).
     seat(s, { x: -5.5, z: -76 }, -0.35);
     const car = shiftWorld(s).cars[0]!;
     car.speed = 15;

@@ -135,6 +135,21 @@ function intoPerson(world: World, car: Vehicle, wasPos: Vec3, wasYaw: number): b
   return false;
 }
 
+/** Metres of clear road before someone on foot, the way the car is heading (`dir` 1 forward, -1 back). */
+export function clearOfPeople(world: World, car: Vehicle, dir: 1 | -1): number {
+  const s = Math.sin(car.yaw);
+  const c = Math.cos(car.yaw);
+  let clear = Infinity;
+  for (const p of peopleOnFoot(world)) {
+    const dx = p.x - car.pos.x;
+    const dz = p.z - car.pos.z;
+    const ahead = (dx * s + dz * c) * dir;
+    if (ahead < 0 || Math.abs(dx * c - dz * s) > CAR_HALF.x + PERSON_R + 0.2) continue;
+    clear = Math.min(clear, Math.max(0, ahead - CAR_HALF.z - PERSON_R));
+  }
+  return clear;
+}
+
 /** The car officer `oi` sits in, and which seat (or null). */
 export function seatOf(world: World, oi: number): { car: Vehicle; seat: number } | null {
   for (const car of world.cars) {
@@ -279,7 +294,7 @@ export function updateCars(world: World): void {
       // A player pressing on against a wall for a few seconds is wedged: back on the road (plan W5).
       if (!car.ai && !car.ambulance && Math.abs(throttle) > 0.3) car.stuck = (car.stuck ?? 0) + DT;
       if ((car.stuck ?? 0) >= UNSTICK_AFTER) unstick(world, car);
-    } else if (drv >= 0 && intoPerson(world, car, was.pos, was.yaw)) {
+    } else if ((drv >= 0 || car.ambulance) && intoPerson(world, car, was.pos, was.yaw)) {
       // People are solid to a car you drive: it stops dead against them rather than passing through.
       car.pos = was.pos;
       car.yaw = was.yaw;
