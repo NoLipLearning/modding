@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { addOfficer } from '../src/index';
+import { addOfficer, createWorld, emptyInput, step } from '../src/index';
+import { CATALOG } from '../test/content';
+import { canClear } from '../src/interactions';
 import { leadOfficer } from '../src/backup';
 import { makeWorld } from '../test/helpers';
 import { canSearch } from '../src/commands';
@@ -26,4 +28,24 @@ describe('bug cleanup: backup covers whoever is still on the call', () => {
     w.officers[0]!.away = true;
     expect(leadOfficer(w)).toBe(w.officers[1]);
   });
+});
+
+describe('Dec 22: an overdose nobody treats', () => {
+  const slumped = CATALOG.incidents.filter((i) => i.roles.driver.slumped);
+  test('there are slumped-driver calls to check', () => expect(slumped.length).toBeGreaterThan(0));
+  test.each(slumped.map((i) => [i.id, i] as const))(
+    '%s: he dies at the wheel, and Code 4 still closes the call',
+    (_id, inc) => {
+      const w = createWorld(CATALOG.levels[inc.level]!, inc, { seed: 1, driverMode: 'flee' });
+      expect(w.driver.slump).toBe('overdose');
+      // While he can still be saved, walking away is refused.
+      expect(canClear(w)).toBe(false);
+      for (let i = 0; i < 30 * 405; i++) step(w, emptyInput(w));
+      expect(w.driver.hp).toBeLessThanOrEqual(0);
+      step(w, { ...emptyInput(w), clear: true });
+      for (let i = 0; i < 30 * 5; i++) step(w, emptyInput(w));
+      expect(w.mission.ended).toBe(true);
+    },
+    60_000,
+  );
 });
