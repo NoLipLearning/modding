@@ -42,7 +42,10 @@ const make = (inc: Incident, seed = 1): World =>
 const DOOR = { x: -2.2, y: 0, z: 7.15 };
 const atWindow = (w: World) => {
   const d = w.driver;
-  w.officer.pos = d.state === 'in_car' ? { ...(w.incident.stopCar ? pointAt(w, 'driverDoor')! : DOOR) } : { x: d.pos.x + 2, y: 0, z: d.pos.z };
+  w.officer.pos =
+    d.state === 'in_car'
+      ? { ...(w.incident.stopCar ? pointAt(w, 'driverDoor')! : DOOR) }
+      : { x: d.pos.x + 2, y: 0, z: d.pos.z };
 };
 const input = (w: World, o: Partial<PlayerInput> = {}): PlayerInput => ({
   ...emptyInput(w),

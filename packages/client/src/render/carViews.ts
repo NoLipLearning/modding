@@ -165,7 +165,9 @@ export function createCarViews(scene: THREE.Scene) {
         // Seen from the driver's seat the bar is on the roof above you: it tints the cabin, it
         // doesn't flood it.
         const inside = !!eye && Math.hypot(eye.x - c.pos.x, eye.z - c.pos.z) < 1.3;
-        const k = inside ? 0.2 : 1;
+        // Stood at the SUV's open door, the bar mustn't paint the face you are talking to.
+        const atDoor = !!c.rear && !!eye && Math.hypot(eye.x - c.pos.x, eye.z - c.pos.z) < 4;
+        const k = inside ? 0.2 : atDoor ? 0.12 : 1;
         if (l.red) l.red.intensity = r * 80 * k;
         if (l.blue) l.blue.intensity = b * 95 * k;
         if (l.cabin) l.cabin.intensity = inside ? 1.3 : 0;

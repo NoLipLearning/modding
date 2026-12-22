@@ -670,7 +670,8 @@ export function updateDriver(world: World, hooks: DriverHooks): void {
   }
   if (d.state === 'in_car' && !d.slump) target = seatedArms(world, d, target);
   // The script has him in the middle of a move (acting.ts), in the seat, on the ground or in cuffs.
-  const acted = ACTS_IN.includes(d.state) && !d.slump && !d.ragdoll ? actedPose(world, d, carYaw(world)) : null;
+  const acted =
+    ACTS_IN.includes(d.state) && !d.slump && !d.ragdoll ? actedPose(world, d, carYaw(world)) : null;
   if (acted) {
     target = acted.pose;
     yawT = acted.yaw;

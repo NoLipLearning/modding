@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { buildCatalog, dist2d, type Vec3 } from '@ci/shared';
 import {
   callEnding,
@@ -20,9 +20,8 @@ import { contentFolder } from './content';
 /** "The Eighty Dollar Ticket", played from the window to the back seat with nothing but a player's keys. */
 const REAL = buildCatalog(contentFolder('levels'), contentFolder('real'));
 const CALL = REAL.incidents.find((i) => i.id === 'real-eighty-dollar-ticket')!;
-let last: World;
 const make = (seed = 1): World =>
-  (last = createWorld(REAL.levels[CALL.level]!, CALL, { seed, driverMode: 'asHappened' }));
+  createWorld(REAL.levels[CALL.level]!, CALL, { seed, driverMode: 'asHappened' });
 
 const flag = (w: World, f: string) => w.mission.flags.includes(f);
 const unit = (w: World) => w.cars.find((c) => c.id === 'unit')!;
@@ -165,24 +164,6 @@ function asItWas(seed = 1, taser = true): World {
   ).toBe(true);
   return w;
 }
-
-afterEach(() => {
-  if (!process.env.SHOW) return;
-  const w = last;
-  const o = w.officer.pos;
-  console.log(
-    w.events
-      .filter((e) => !['footstep', 'cutOff'].includes(e.type))
-      .map(
-        (e) =>
-          `${e.t.toFixed(1)} ${JSON.stringify({ ...e, t: undefined, a: undefined, b: undefined, ragdoll: undefined }).slice(0, 150)}`,
-      )
-      .join('\n'),
-    `\nEND ${w.t.toFixed(1)} officer ${o.x.toFixed(1)},${o.z.toFixed(1)} driver ${w.driver.state} ${w.driver.pos.x.toFixed(1)},${w.driver.pos.y.toFixed(1)},${w.driver.pos.z.toFixed(1)} truck ${stopCar(w)?.pos.x},${stopCar(w)?.pos.z} unit ${unit(w).pos.x.toFixed(1)},${unit(w).pos.z.toFixed(1)}`,
-    JSON.stringify(w.scene),
-    w.mission.flags.join(),
-  );
-});
 
 const endedAs = (w: World) => callEnding(CALL, computeReview(toRecording(w)))?.id;
 /** At the window, making the named choices as they come up (the rest are left to silence). */

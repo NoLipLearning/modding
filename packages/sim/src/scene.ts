@@ -305,7 +305,10 @@ function choose(world: World, c: SceneChoice): void {
 export const sceneUse = (w: World): { id: string; choice: SceneChoice } | undefined => {
   const p = person(w, sceneNow(w)?.with ?? 'driver');
   // Someone in a car is reached at their own door, not through the other side.
-  const door = (sceneNow(w)?.with ?? 'driver') === 'driver' && w.driver.state === 'in_car' ? pointAt(w, 'driverDoor') : undefined;
+  const door =
+    (sceneNow(w)?.with ?? 'driver') === 'driver' && w.driver.state === 'in_car'
+      ? pointAt(w, 'driverDoor')
+      : undefined;
   const near = !!p && dist2d(door ?? p.pos, w.officer.pos) < (door ? DOOR_M : HANDS_M);
   return near ? sceneChoices(w).find((c) => c.choice.use) : undefined;
 };
