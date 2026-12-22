@@ -7,7 +7,7 @@
   * { box-sizing: border-box; min-width: 0 }
   [hidden] { display: none !important }
   html, body { height: 100% }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 "Segoe UI", system-ui, sans-serif; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 "Segoe UI", system-ui, sans-serif; display: flex; flex-direction: column }
   h2 { font-size: 18px; margin: 0 0 6px } h3 { font-size: 15px; margin: 0 0 6px } p { margin: 0 0 10px } .dim { color: var(--dim) } small, .small { font-size: 13px }
   button, .btn { background: var(--raise); color: var(--ink); border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer }
   button:hover:not(:disabled) { filter: brightness(1.15) } button:disabled { opacity: .4; cursor: default }
@@ -22,22 +22,32 @@
   .card { background: var(--card); border-radius: 12px; padding: 16px; margin: 0 0 14px } .tag { font-size: 12.5px; font-weight: 600; border-radius: 99px; padding: 1px 9px; background: var(--raise); color: var(--dim); white-space: nowrap }
   .tag.love { background: #20452f; color: var(--ok) } .tag.redo, .tag.wrong { background: #4c3a15; color: var(--gold) } .tag.new, .tag.pick { background: var(--gold); color: #201800 }
 
-  header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 16px; background: var(--side) }
-  header h1 { font-size: 17px; margin: 0 } #nowface { width: 44px; height: 44px; border-radius: 9px; object-fit: cover }
-  .now { flex: 1 1 260px } .now div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .bar { height: 7px; background: var(--raise); border-radius: 4px; overflow: hidden; margin-top: 5px }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 0 12px; background: var(--side); border-bottom: 1px solid var(--line) } header > button, .menu summary { padding: 7px 12px; white-space: nowrap }
+  header h1 { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden } #nowface { width: 36px; height: 36px; border-radius: 8px; object-fit: cover }
+  .now { flex: 1 1 200px; font-size: 13.5px } .now div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .bar { height: 5px; background: var(--raise); border-radius: 4px; overflow: hidden; margin-top: 3px }
   .bar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .5s }
-  nav { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 12px; background: var(--side); border-bottom: 1px solid var(--line) }
-  nav button { background: none; color: var(--dim); border-radius: 0; padding: 9px 12px; border-bottom: 3px solid transparent } nav button.on { color: var(--ink); border-color: var(--gold) }
-  main { overflow: hidden } main > section { display: none; height: 100%; overflow: auto; padding: 16px } main > section.on { display: block }
+  nav { display: flex; flex-wrap: wrap; gap: 2px }
+  nav button { background: none; color: var(--dim); border-radius: 0; padding: 14px 9px 11px; border-bottom: 3px solid transparent } nav button.on { color: var(--ink); border-color: var(--gold) }
+  nav .hits { font-size: 12px; border-radius: 99px; padding: 1px 7px; background: var(--gold); color: #201800; margin-left: 3px }
+  #finder { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line) } #finder input { flex: 0 1 230px; padding: 7px 10px } #finder select { padding: 7px 8px }
+  #chips { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto } #chips button { padding: 6px 11px; border-radius: 99px; font-size: 13.5px; background: none; color: var(--dim) } #chips button b { color: var(--ink); margin-left: 3px } #chips [aria-pressed=true] { background: var(--sel); color: var(--ink) }
+  .menu { position: relative } .menu summary { background: var(--raise); color: var(--ink); border-radius: 8px; padding: 7px 12px; list-style: none; font-weight: 600 } .menu summary::-webkit-details-marker { display: none } .menu > div { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; width: 290px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px; display: grid; gap: 6px; box-shadow: 0 10px 30px #0008 }
+  .menu > div button { text-align: left; line-height: 1.3 } .menu span { display: block; font-weight: 400; font-size: 13px; opacity: .8 }
+  main { overflow: hidden; flex: 1 1 0; min-height: 0 } main > section { display: none; height: 100%; overflow: auto; padding: 16px } main > section.on { display: block }
   .wide { max-width: 980px; margin: 0 auto }
 
-  main > #people.on { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; padding: 12px 16px; overflow: hidden }
-  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px } .steps button { text-align: left; line-height: 1.3; padding: 9px 13px } .steps span { display: block; font-weight: 400; font-size: 13px; opacity: .8 }
-  .split { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 14px; min-height: 0 } .left { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; min-height: 0 }
-  .find { display: grid; grid-template-columns: 1fr 1fr; gap: 6px } .find input { grid-column: 1 / -1 } #list { overflow: auto; border-radius: 12px; background: var(--card) }
-  #list button { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; text-align: left; background: none; border-radius: 0; padding: 7px 10px; font-weight: 400; border-bottom: 1px solid var(--line) }
-  #list button.on { background: var(--sel) } #list img, #list i { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; background: var(--raise); display: block } #list b, #list small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-  #who { overflow: auto; background: var(--card); border-radius: 12px; padding: 18px } .hero { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 14px } .hero img { width: 132px; height: 132px; border-radius: 14px; object-fit: cover; background: var(--raise); flex: none } .hero h2 { font-size: 24px; line-height: 1.15; margin-bottom: 8px }
+  main > #people.on { display: grid; grid-template-rows: minmax(0, 1fr); padding: 12px; overflow: hidden }
+  .split { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 12px; min-height: 0 } .left { display: grid; min-height: 0 }
+  #list { overflow: auto; border-radius: 12px; background: var(--card) } .grp { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--raise); font-size: 13px; font-weight: 600 } .grp span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  #list .grp button { display: inline-block; width: auto; padding: 3px 10px; border: 0; border-radius: 99px; background: var(--side); font-size: 12.5px; font-weight: 600; white-space: nowrap } .empty { padding: 16px } #list .empty button { display: inline-block; width: auto; background: var(--raise); border-radius: 8px; padding: 7px 14px; margin: 0 6px 6px 0; border: 0 }
+  main > #lines.on { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 12px; padding: 12px; overflow: hidden } #lines > div { overflow: auto; min-height: 0 } #lines .bin { background: var(--card); border-radius: 12px } #lines .side .card { padding: 14px } #lines .side #recent .row { display: block }
+  .line { display: grid; grid-template-columns: 34px 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 12px 6px 8px; border-bottom: 1px solid var(--line) } .line img, .line i { width: 34px; height: 34px; border-radius: 7px; object-fit: cover; background: var(--raise); display: block } .line p { margin: 0 } .line .face { padding: 0; background: none } .line .clip { display: grid; place-items: center; width: 36px; height: 32px; padding: 0; margin: 0; grid-template-columns: 1fr } .line .clip::before { height: 32px; width: 36px } .line .does button { padding: 5px 12px; font-size: 13px } .line.on { background: var(--sel) } .bad { color: var(--gold) }
+  .linebar { display: flex; gap: 10px; align-items: center; padding: 8px 12px; position: sticky; top: 0; background: var(--card); z-index: 2; border-bottom: 1px solid var(--line) } .linebar button { padding: 5px 12px }
+  .tries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 10px 0 } .try { background: var(--side); border-radius: 12px; padding: 10px; display: grid; gap: 8px; align-content: space-between } .try .clip { margin: 0 } .try.heard { box-shadow: inset 0 0 0 2px var(--gold) } .tries > p { grid-column: 1 / -1; margin: 0 }
+  #toast { position: fixed; left: 50%; bottom: 52px; transform: translateX(-50%); background: var(--ink); color: #14191c; border-radius: 10px; padding: 8px 10px 8px 16px; display: flex; gap: 12px; align-items: center; z-index: 9; box-shadow: 0 8px 26px #000a; font-weight: 600 } #toast button { padding: 5px 12px }
+  #list button { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; text-align: left; background: none; border-radius: 0; padding: 5px 10px; font-weight: 400; line-height: 1.3; border-bottom: 1px solid var(--line) }
+  #list button.on { background: var(--sel) } #list button.air { box-shadow: inset 4px 0 0 var(--gold) } #list img, #list i { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; background: var(--raise); display: block } #list b, #list small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  #who { overflow: auto; background: var(--card); border-radius: 12px; padding: 16px } .hero { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 10px } .hero img { width: 92px; height: 92px; border-radius: 12px; object-fit: cover; background: var(--raise); flex: none } .hero h2 { font-size: 22px; line-height: 1.15; margin-bottom: 5px } .hero p { margin-bottom: 5px }
   .clip { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 11px; align-items: center; width: 100%; text-align: left; font-weight: 400; background: var(--raise); padding: 8px 12px 8px 8px; margin: 0 0 6px } .clip::before { content: "▶"; display: grid; place-items: center; height: 36px; border-radius: 7px; background: var(--side); color: var(--gold) } .clip.playing { background: var(--sel) } .clip.playing::before { content: "■" }
   .clip.mini { display: inline-grid; width: auto; margin: 0; padding: 4px 12px 4px 4px; grid-template-columns: 32px auto; gap: 8px } .clip.mini::before { height: 30px }
   .judge { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; margin: 8px 0 0; position: sticky; bottom: -18px; padding: 10px 0 18px; background: var(--card) } .judge button { padding: 10px 20px }
@@ -48,65 +58,70 @@
   footer { background: #0a0e10; border-top: 1px solid var(--line) } #logbtn { width: 100%; display: flex; gap: 10px; text-align: left; border-radius: 0; background: none; padding: 7px 14px; font-weight: 400; font-size: 13px; color: var(--dim) } #logbtn b { color: var(--ink) } #logbtn span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
   #log { height: 190px; overflow: auto; margin: 0; padding: 4px 14px 10px; font: 13px/1.45 Consolas, ui-monospace, monospace; white-space: pre-wrap } #log .warn { color: var(--gold) } #log .error { color: var(--bad) }
 
-  @media (max-width: 900px) { .split { grid-template-columns: 250px minmax(0, 1fr) } .steps { grid-template-columns: 1fr 1fr } .hero img { width: 88px; height: 88px } }
+  @media (max-width: 900px) { .split { grid-template-columns: 250px minmax(0, 1fr) } main > #lines.on { grid-template-columns: minmax(0, 1fr) } #lines .side { display: none } }
   @media (max-width: 680px) {
-    main > #people.on { display: block; overflow: auto } .split { display: block; margin-top: 10px } .left { display: block } #list { max-height: 230px; margin: 8px 0 } .judge { grid-template-columns: 1fr 1fr } .judge input { grid-column: 1 / -1 }
+    main > #people.on { display: block; overflow: auto } .split { display: block } .left { display: block } #list { max-height: 230px; margin: 0 0 8px } .tries { grid-template-columns: 1fr } .judge { grid-template-columns: 1fr 1fr } .judge input { grid-column: 1 / -1 }
   }
-  @media (max-height: 700px) { .steps span { display: none } #log { height: 110px } }
+  @media (max-height: 700px) { #log { height: 110px } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
-  .dial { margin: 4px 0; gap: 6px } .dial span { width: 62px } .dial button { padding: 4px 10px; font-size: 13px } .dial [aria-pressed=true] { background: var(--gold); color: #1a1400 }
+  .dial { margin: 3px 0; gap: 6px } .dial span { width: 62px } .dial button { padding: 4px 10px; font-size: 13px } .dial [aria-pressed=true] { background: var(--gold); color: #1a1400 }
 </style>
 
 <header>
   <h1>Voice Studio</h1>
+  <nav id="tabs">
+    <button data-t="people" class="on">People<span class="hits" hidden></span></button>
+    <button data-t="lines">Lines<span class="hits" hidden></span></button>
+    <button data-t="lab">Scream Lab<span class="hits" hidden></span></button>
+    <button data-t="setup">Speed</button>
+    <button data-t="send">Send to game</button>
+  </nav>
   <img id="nowface" alt="" hidden>
   <div class="now"><div id="now">Connecting…</div><div class="bar"><i id="bar"></i></div></div>
   <span class="small dim" id="count"></span>
-  <button id="pause" class="main" title="Finishes the clip in progress, then waits. Nothing is lost.">Pause</button>
+  <button id="next" class="main" hidden></button>
+  <details class="menu" id="menu"><summary>All steps</summary><div>
+    <button id="fixwrong">Fix wrong voices<span id="s0"></span></button>
+    <button id="sample">Sample everyone<span id="s1"></span></button>
+    <button id="review">Review<span id="s2"></span></button>
+    <button id="makeloved">Make the rest<span id="s3"></span></button>
+    <button id="tosend">Send to game<span id="s4"></span></button>
+  </div></details>
+  <button id="pause" title="Finishes the clip in progress, then waits. Nothing is lost.">Pause</button>
   <button id="stop">Stop</button>
 </header>
-<nav id="tabs">
-  <button data-t="people" class="on">People</button>
-  <button data-t="lines">Shared lines <span class="tag redo" id="flagcount" hidden></span></button>
-  <button data-t="lab">Scream Lab</button>
-  <button data-t="setup">Speed</button>
-  <button data-t="send">Send to game</button>
-</nav>
+
+<div id="finder">
+  <input id="q" type="search" placeholder="Find a name, call or words" aria-label="Find in every tab">
+  <div id="chips" role="group" aria-label="Show only"></div>
+  <select id="group" aria-label="Kind of person"></select>
+  <select id="sort" aria-label="Order"><option value="next">Next up first</option><option value="call">Same call together</option><option value="heard">Most heard first</option><option value="new">Newest first</option><option value="name">Name A to Z</option></select>
+</div>
 
 <main>
 <section id="people" class="on">
-  <div class="steps">
-    <button id="sample">1. Sample everyone<span id="s1"></span></button>
-    <button id="review">2. Review<span id="s2"></span></button>
-    <button id="makeloved">3. Make the rest<span id="s3"></span></button>
-    <button id="tosend">4. Send to game<span id="s4"></span></button>
-  </div>
   <div class="split">
-    <div class="left">
-      <div class="find">
-        <input id="q" placeholder="Find a person" aria-label="Find a person">
-        <select id="show" aria-label="Which people"><option value="">Everyone</option><option value="todo">To review</option><option value="love">Loved</option><option value="redo">Waiting for a redo</option><option value="none">No voice yet</option></select>
-        <select id="group" aria-label="Kind of person"><option value="">All kinds</option><option value="suspect">Suspects</option><option value="bystander">Bystanders</option><option value="walkon">Walk-ons</option><option value="stop">Traffic stops</option><option value="dept">Department</option></select>
-      </div>
-      <div id="list"></div>
-    </div>
+    <div class="left"><div id="list"></div></div>
     <div id="who"></div>
   </div>
 </section>
 
-<section id="lines"><div class="wide">
-  <div class="card">
-    <h2>Shared lines</h2>
-    <p class="dim">Lines said in a role's shared voice: you, medics, the narrator, and anything a person has no recording of yet.</p>
-    <div class="row" id="voices">
-      <label><input type="checkbox" value="officer"> Officer (you)</label><label><input type="checkbox" value="driver"> Suspects</label><label><input type="checkbox" value="civilian"> Bystanders</label>
-      <label><input type="checkbox" value="medic"> Medic</label><label><input type="checkbox" value="narrator"> Narrator</label><label><input type="checkbox" value="dispatch"> Dispatch (Kokoro today)</label>
+<section id="lines">
+  <div class="bin"><div class="linebar"><button id="playlines">Play these in a row</button><span class="dim small" id="linecount"></span></div><div id="linelist"></div></div>
+  <div class="side">
+    <div class="card">
+      <h2>Shared lines</h2>
+      <p class="dim small">Said in a role's shared voice: you, medics, the narrator, and anything a person has no recording of yet.</p>
+      <div id="voices">
+        <label class="block"><input type="checkbox" value="officer"> Officer (you)</label><label class="block"><input type="checkbox" value="driver"> Suspects</label><label class="block"><input type="checkbox" value="civilian"> Bystanders</label>
+        <label class="block"><input type="checkbox" value="medic"> Medic</label><label class="block"><input type="checkbox" value="narrator"> Narrator</label><label class="block"><input type="checkbox" value="dispatch"> Dispatch (Kokoro today)</label>
+      </div>
+      <label class="block">Stop after <input id="limit" type="number" min="0" placeholder="all"> lines</label>
+      <button id="go">Make shared lines</button><p class="dim small" id="tomake" style="margin:8px 0 0"></p>
     </div>
-    <div class="row" style="margin-top:14px"><button id="go" class="main">Make shared lines</button><label>Stop after <input id="limit" type="number" min="0" placeholder="all"> lines</label><span class="dim" id="tomake"></span></div>
+    <div class="card"><h2>Just made</h2><div id="recent" class="dim">Nothing yet.</div></div>
   </div>
-  <div class="card" id="flagcard" hidden><h2>Needs your ear</h2><p class="dim">Something sounded off in these, even after a second try. They stay out of the game until you keep them.</p><div id="flags"></div></div>
-  <div class="card"><h2>Just made</h2><div id="recent" class="dim">Nothing yet.</div></div>
-</div></section>
+</section>
 
 <section id="lab"><div class="wide">
   <div class="card">
@@ -142,6 +157,7 @@
 <section id="send"><div class="wide">
   <div class="card" id="sendcard">
     <h2>Send to game</h2>
+    <p id="goesin"></p>
     <p class="dim">Copies finished clips and your review notes into the game, saves them to GitHub and opens a page there. Press "Create pull request" on that page, then tell Claude.</p>
     <label class="block"><input type="checkbox" id="sendcast" checked> Include each person's own voice</label>
     <label class="block"><input type="checkbox" id="sendprune" checked> Remove the Kokoro copy of every line VoxCPM now has</label>
@@ -166,6 +182,7 @@
   <button id="logbtn" aria-expanded="false"><b>Live log</b><span id="lastlog"></span><i id="logarrow">Show</i></button>
   <pre id="log" hidden></pre>
 </footer>
+<div id="toast" role="status" hidden></div>
 
 <script>
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -175,28 +192,34 @@ const post = (u, b) => fetch('/api/' + u, { method: 'POST', body: JSON.stringify
 const set = (el, html) => { if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; } };  // redraw only what changed
 const fmt = s => s == null ? '' : s > 3600 ? `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min` : s > 60 ? `${Math.round(s / 60)} min` : `${Math.round(s)} s`;
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-let S = {}, tab = 'people', people = [], labTakes = [], presets = {}, sel = '';
+let S = {}, tab = 'people', people = [], lines = [], labTakes = [], presets = {}, sel = '';
 
 // ---- sound: one player for the whole page, so two clips never talk over each other
 const player = new Audio(); let queue = [];
 const clip = (f, label, mini) => `<button class="clip ${mini ? 'mini' : ''}" data-f="${esc(f)}">${esc(label)}</button>`;
-const mark = f => $$('.clip').forEach(b => b.classList.toggle('playing', b.dataset.f === f));
+const onAir = () => player.paused ? '' : player.dataset.f || '';
+function mark(f) {
+  $$('.clip').forEach(b => b.classList.toggle('playing', b.dataset.f === f)); const w = /^cast\/([^/]+)/.exec(f || '')?.[1];
+  $$('#list [data-id]').forEach(b => b.classList.toggle('air', b.dataset.id === w)); $$('.line').forEach(b => b.classList.toggle('on', !!f && b.dataset.f === f));
+  $$('.try').forEach(b => b.classList.toggle('heard', b.dataset.f === player.dataset.f));
+}
 function play(files) {
-  queue = files.slice(1); const f = files[0]; mark(f);
+  queue = files.slice(1); const f = files[0]; if (f) player.dataset.f = f; mark(f);
   if (!f) return player.pause();
-  player.src = '/clip/' + f.split('/').map(encodeURIComponent).join('/') + '?' + Date.now(); player.dataset.f = f;
+  if (files.lines) queue.lines = 1, $(`.line[data-f="${CSS.escape(f)}"]`)?.scrollIntoView({ block: 'nearest' });
+  player.src = '/clip/' + f.split('/').map(encodeURIComponent).join('/') + '?' + Date.now();
   player.play().catch(() => 0);
 }
 player.onended = () => play(queue); player.onerror = () => { if (player.dataset.f) play(queue); };
 document.addEventListener('click', e => { const b = e.target.closest('.clip'); if (b) play(b.classList.contains('playing') ? [] : [b.dataset.f]); });
 
 // ---- tabs
-const load = { people: loadPeople, lines: () => { loadPlan(); loadFlags(); }, lab: loadLab, setup: () => { loadSpeed(); loadSound(); }, send() {} };
-function go(t) { tab = t; $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); $$('main > section').forEach(x => x.classList.toggle('on', x.id === t)); load[t](); }
+const load = { people: loadPeople, lines: () => { loadPlan(); loadLines(); }, lab: loadLab, setup: () => { loadSpeed(); loadSound(); }, send() {} };
+function go(t) { tab = t; $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); $$('main > section').forEach(x => x.classList.toggle('on', x.id === t)); $('#finder').hidden = !has[t]; load[t](); drawFinder(); }
 $$('#tabs button').forEach(b => b.onclick = () => go(b.dataset.t));
 
 // ---- status, every second
-let wasTask = false, settingsShown = false;
+let wasReady = false, wasTask = false, settingsShown = false;
 async function tick() {
   try { S = await get('status'); } catch { $('#now').textContent = 'The studio is closed. Open it again from the desktop shortcut.'; return; }
   const c = S.current, who = c && (/^cast\/([^/]+)/.exec(c.name)?.[1] || c.name), p = people.find(x => x.id === who), face = $('#nowface');
@@ -212,69 +235,126 @@ async function tick() {
   const log = $('#log'); if (!log.hidden) { const end = log.scrollHeight - log.scrollTop - log.clientHeight < 40, h = log.dataset.h; set(log, L.map(l => `<span class="${esc(l.slice(0, l.indexOf('|')))}">${esc(cut(l))}</span>`).join('\n')); if (h !== log.dataset.h && end) log.scrollTop = 1e9; }
   $('#outdir').textContent = S.out || ''; $('#rentdl').hidden = !S.rented; $('#sendcard').hidden = !!S.rented; $('#rent').hidden = !!S.rented;
   if (!settingsShown && S.settings) showSettings(S.settings);
-  if (!S.task && wasTask) { load[tab](); if (tab !== 'people') loadPeople(); if (tab !== 'lab') loadLab(); }
+  if (!S.task && wasTask) { load[tab](); if (tab !== 'people') loadPeople(); if (tab !== 'lab') loadLab(); if (tab !== 'lines') loadLines(); }
+  if (S.ready && !wasReady) loadPeople(); wasReady = S.ready;
   wasTask = !!S.task; buttons();
 }
 setInterval(tick, 1000); setInterval(() => fetch('/api/ping').catch(() => 0), 15000);
-setInterval(() => { if (S.task) loadPeople(); }, 10000); setInterval(() => { if (S.trying || people.some(p => p.trying)) loadPeople(); }, 3000);
+setInterval(() => { if (S.task) { loadPeople(); if (tab === 'lines') loadLines(); } }, 10000); setInterval(() => { if (S.trying || people.some(p => p.trying)) loadPeople(); }, 3000);
 $('#pause').onclick = () => post(S.paused ? 'resume' : 'pause');
 $('#stop').onclick = () => confirm('Stop after the clip in progress? Finished clips are kept.') && post('stop');
 $('#logbtn').onclick = () => { const l = $('#log'); l.hidden = !l.hidden; $('#logarrow').textContent = l.hidden ? 'Show' : 'Hide'; $('#logbtn').setAttribute('aria-expanded', !l.hidden); tick().then(() => l.scrollTop = 1e9); };
 
-// ---- people: a list on the left, one person on the right
-const choose = p => !p.voice && p.tries.length > 0 && !p.trying, ready = p => choose(p) || p.voice && !p.wrong && !p.verdict && p.samples.length > 0;
-const state = p => p.wrong ? 'wrong' : p.verdict === 'love' ? 'love' : p.trying ? 'trying' : choose(p) ? 'pick' : !p.voice && p.note ? 'redo' : ready(p) ? 'new' : '';
+// ---- one search, filter and order for every tab. What is typed and picked here stays when the tab changes, and when the app is reopened
+const F = { q: '', kind: '', sort: 'next', chip: { people: 'need', lines: '', lab: '' } };
+try { const old = JSON.parse(localStorage.finder); Object.assign(F, old, { chip: { ...F.chip, ...old.chip } }); } catch { /* first time */ }
+const KINDS = { suspect: 'Suspects', bystander: 'Bystanders', walkon: 'Walk-ons', stop: 'Traffic stops', dept: 'Department', shared: 'Shared voices' };
+const CHIPS = {
+  people: [['need', 'Needs you'], ['pick', 'Pick a voice'], ['new', 'Review'], ['wrong', 'Wrong voice'], ['trying', 'Being made'], ['redo', 'Waiting'], ['love', 'Loved'], ['none', 'No voice'], ['', 'Everyone']],
+  lines: [['flag', 'Needs your ear'], ['made', 'Made'], ['todo', 'Not made'], ['', 'All']], lab: [['kept', 'Kept'], ['', 'All takes']],
+};
+const ROLE = { officer: 'Officer (you)', driver: 'Suspects', civilian: 'Bystanders', medic: 'Medic', narrator: 'Narrator', dispatch: 'Dispatch' };
+const choose = p => (!p.voice || p.wrong) && p.tries.length > 0 && !p.trying, ready = p => choose(p) || p.voice && !p.wrong && !p.verdict && p.samples.length > 0;
+const state = p => p.trying ? 'trying' : choose(p) ? 'pick' : p.wrong ? 'wrong' : p.verdict === 'love' ? 'love' : !p.voice && p.note ? 'redo' : ready(p) ? 'new' : '';
 const LABEL = { love: 'loved', redo: 'redo', new: 'review', pick: 'pick a voice', trying: 'making 3', wrong: 'wrong voice' };
+const URGE = { pick: 5, new: 4, wrong: 3, trying: 2, redo: 1 };
+// Every tab turns what it shows into the same shape, so one set of rules finds and sorts them all
+const has = {
+  people: () => people.map(p => { const st = state(p); return { x: p, text: `${p.name} ${p.bio} ${p.call} ${p.note} ${p.desc}`, kind: p.group, in: [st, ['pick', 'new', 'wrong'].includes(st) && 'need', !p.voice && !st && 'none'], next: URGE[st] || 0, call: p.call, heard: p.heard, name: p.name, when: p.when || '' }; }),
+  lines: () => { const by = Object.fromEntries(people.map(p => [p.id, p])); return lines.map(l => { const p = by[l.w], name = p?.name || ROLE[l.w.slice(1)] || l.w; return { x: l, p, text: `${l.t} ${name} ${p?.call || ''}`, kind: p?.group || 'shared', in: [l.p.length ? 'flag' : l.m ? 'made' : 'todo'], next: l.p.length ? 2 : l.m ? 1 : 0, call: p?.call || name, heard: l.n, name, when: l.m }; }); },
+  lab: () => labTakes.filter(t => t.kind !== 'audition').map((t, i) => { const p = people.find(p => 'person:' + p.id === t.ref), name = p?.name || t.ref; return { x: t, text: `${t.text} ${name} ${t.style} ${t.kind} ${t.kept || ''}`, kind: '', in: [t.kept && 'kept'], next: -i, call: p?.call || name, heard: 0, name, when: -i }; }),
+};
+const less = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+const ORDER = { next: (a, b) => b.next - a.next || b.heard - a.heard, call: (a, b) => less(a.call, b.call) || less(a.name, b.name) || b.heard - a.heard, heard: (a, b) => b.heard - a.heard, new: (a, b) => less(b.when, a.when), name: (a, b) => a.name.localeCompare(b.name) || b.heard - a.heard };
+function found(t = tab) {  // everything on this tab that fits the words and the kind; the chips narrow it further
+  const words = F.q.toLowerCase().split(/\s+/).filter(Boolean);
+  return has[t]().filter(i => (t === 'lab' || !F.kind || i.kind === F.kind) && (!words.length || (s => words.every(w => s.includes(w)))(i.text.toLowerCase())));
+}
+const narrow = (l, t = tab) => (F.chip[t] ? l.filter(i => i.in.includes(F.chip[t])) : l).sort(ORDER[F.sort] || ORDER.next);
+const shown = () => narrow(found('people'), 'people').map(i => i.x);
+function drawFinder() {
+  try { localStorage.finder = JSON.stringify(F); } catch { /* private window: it just forgets */ }
+  for (const t of Object.keys(has)) {  // while something is typed, every tab says how many it has
+    const h = $(`#tabs [data-t=${t}] .hits`), n = F.q.trim() ? found(t).length : t === 'lines' ? lines.filter(l => l.p.length).length : 0; h.hidden = !n; h.textContent = n;
+    h.title = F.q.trim() ? `${n} match what you typed` : 'need your ear';
+  }
+  if (!has[tab]) return;
+  const l = found(), n = c => c ? l.filter(i => i.in.includes(c)).length : l.length;
+  set($('#chips'), CHIPS[tab].filter(([c]) => !c || n(c) || c === F.chip[tab]).map(([c, w]) => `<button data-c="${c}" aria-pressed="${F.chip[tab] === c}">${w}<b>${n(c).toLocaleString()}</b></button>`).join(''));
+  const kinds = Object.entries(KINDS).filter(([k]) => tab === 'lines' || k !== 'shared'); $('#group').hidden = tab === 'lab';
+  set($('#group'), `<option value="">All kinds</option>${kinds.map(([k, w]) => `<option value="${k}">${w}</option>`).join('')}`); $('#group').value = F.kind; if ($('#group').value !== F.kind) $('#group').value = F.kind = '';
+  $('#sort').value = F.sort; if (document.activeElement !== $('#q')) $('#q').value = F.q;
+}
+const draw = { people: () => drawList(), lines: () => drawLines(), lab: () => drawLab() };
+function refind() { drawFinder(); most = 120; draw[tab]?.(); }
+let typed = 0; $('#q').oninput = () => { clearTimeout(typed); typed = setTimeout(() => { F.q = $('#q').value; refind(); }, 120); };
+$('#group').onchange = () => { F.kind = $('#group').value; refind(); }; $('#sort').onchange = () => { F.sort = $('#sort').value; refind(); };
+$('#chips').onclick = e => { const b = e.target.closest('button'); if (b) { F.chip[tab] = b.dataset.c; refind(); } };
+function nothing() {  // an empty list says where the rest is
+  const all = found().length, away = F.q.trim() ? Object.keys(has).filter(t => t !== tab && found(t).length) : [];
+  return `<div class="empty"><p>${F.chip[tab] && all ? tab === 'people' && F.chip[tab] === 'need' ? 'All caught up here.' : 'None of these right now.' : has[tab]().length ? 'Nothing matches.' : 'Nothing here yet.'}</p>${F.chip[tab] && all ? `<button data-find="all">Show all ${all.toLocaleString()}</button>` : ''}${away.map(t => `<button data-find="${t}">${found(t).length} in ${{ people: 'People', lines: 'Lines', lab: 'Scream Lab' }[t]}</button>`).join('')}${F.q || F.kind ? '<button data-find="clear">Clear the search</button>' : ''}</div>`;
+}
+document.addEventListener('click', e => {
+  const f = e.target.closest('[data-find]')?.dataset.find; if (!e.target.closest('#menu') || e.target.closest('#menu button')) $('#menu').open = false; if (!f) return;
+  if (f === 'clear') { F.q = F.kind = $('#q').value = ''; refind(); } else if (f === 'all') { F.chip[tab] = ''; refind(); } else { F.chip[f] = ''; go(f); }
+});
+
+// ---- people: a list on the left, one person on the right
 let dials = {}, picks = {}, base = {};  // the direction buttons: what is pressed for whom, and the words they started from
 async function loadPeople() { const j = await get('people').catch(() => 0); if (!j) return;  // closing or reopening
-  people = j.people; dials = j.dials; drawList(); drawPerson(); buttons(); }
-function shown() {
-  const f = $('#q').value.toLowerCase(), g = $('#group').value, v = $('#show').value;
-  return people.filter(p => (!g || p.group === g) && (!f || `${p.name} ${p.bio} ${p.call}`.toLowerCase().includes(f))
-    && (!v || (v === 'none' ? !p.voice && !p.note : { todo: ['new', 'pick'], love: ['love'], redo: ['redo', 'trying'] }[v].includes(state(p)))));
-}
+  if (j.error) return set($('#list'), `<div class="empty bad">${esc(j.error)}</div>`);
+  people = j.people; dials = j.dials; drawFinder(); drawList(); drawPerson(); buttons(); if (tab === 'lines') drawLines(); }
+const voiced = call => people.filter(p => p.call === call && p.voice && p.samples.length);
+function hearCall(call) { play(voiced(call).map(p => p.samples[0].f)); }  // one line from each person in a call, so two who sound alike stand out
 function drawList() {
-  const l = shown(); if (!people.some(p => p.id === sel)) sel = (l.find(ready) || l[0])?.id || '';
-  set($('#list'), l.map(p => `<button data-id="${esc(p.id)}" class="${p.id === sel ? 'on' : ''}">${p.img ? `<img loading="lazy" src="/img/${esc(p.id)}.webp" alt="">` : '<i></i>'}<span><b>${esc(p.name)}</b><small class="dim">${p.voice ? `${p.made} of ${p.lines} lines` : 'no voice yet'}</small></span>${state(p) ? `<span class="tag ${state(p)}">${LABEL[state(p)]}</span>` : ''}</button>`).join('') || '<p class="dim" style="padding:14px">Nobody matches.</p>');
+  const l = narrow(found('people'), 'people'); if (!people.some(p => p.id === sel)) sel = (l.find(i => ready(i.x)) || l[0])?.x.id || people[0]?.id || '';
+  let call = null; const head = i => F.sort !== 'call' || i.call === call ? '' : (call = i.call, `<div class="grp"><span title="${esc(call)}">${esc(call)}</span>${voiced(call).length > 1 ? `<button data-call="${esc(call)}">Hear all ${voiced(call).length}</button>` : ''}</div>`);
+  if (tab === 'people') set($('#list'), l.map(i => { const p = i.x; return head(i) + `<button data-id="${esc(p.id)}" class="${p.id === sel ? 'on' : ''}">${p.img ? `<img loading="lazy" src="/img/${esc(p.id)}.webp" alt="">` : '<i></i>'}<span><b>${esc(p.name)}</b><small class="dim">${F.sort === 'heard' ? `heard ${p.heard.toLocaleString()} times` : p.voice ? `${p.made} of ${p.lines} lines` : 'no voice yet'}</small></span>${state(p) ? `<span class="tag ${state(p)}">${LABEL[state(p)]}</span>` : ''}</button>`; }).join('') || nothing());
+  mark(onAir());
 }
+let doNext = '';
 function buttons() {
-  const n = f => people.filter(f).length, busy = !!S.task, bare = n(p => p.voice && !p.wrong && !p.verdict && !p.samples.length), none = bare + n(p => (!p.voice && !p.tries.length && !p.trying) || p.wrong), todo = n(ready), loved = n(p => p.verdict === 'love' && !p.wrong), left = people.filter(p => p.verdict === 'love' && !p.wrong).reduce((a, p) => a + Math.max(0, p.lines - p.made), 0);
-  $('#s1').textContent = S.task === 'sample everyone' ? 'Running now' : n(p => p.wrong) ? `${n(p => p.wrong)} have the wrong voice` : none > bare ? `${none - bare} without a voice` : bare ? `${bare} still need their sample lines` : 'Everyone has a voice';
+  const n = f => people.filter(f).length, busy = !!S.task, bare = n(p => p.voice && !p.wrong && !p.verdict && !p.samples.length), none = bare + n(p => !p.voice && !p.tries.length && !p.trying), todo = n(ready), loved = n(p => p.verdict === 'love' && !p.wrong), left = people.filter(p => p.verdict === 'love' && !p.wrong).reduce((a, p) => a + Math.max(0, p.lines - p.made), 0);
+  const wrong = n(p => p.wrong), fix = !S.ready ? 0 : n(p => p.wrong && !p.tries.length && !p.trying), unheard = n(p => p.voice && !p.wrong && p.verdict !== 'love');
+  $('#s0').textContent = fix ? `3 to pick from for ${plural(fix, 'person')}. The old voice stays until you pick.`.replace('persons', 'people') : wrong ? `${wrong} waiting for your pick` : 'Every voice fits its person';
+  $('#s1').textContent = S.task === 'sample everyone' ? 'Running now' : none > bare ? `${none - bare} without a voice` : bare ? `${bare} still need their sample lines` : 'Everyone has a voice';
   $('#s2').textContent = todo ? `${todo} ready to hear` : loved ? 'All caught up' : 'Nothing to hear yet';
   $('#s3').textContent = loved ? `${loved} loved, ${plural(left, 'line')} to go` : 'For people you love'; $('#s4').textContent = `${n(p => p.installed)} people in the game now`;
-  const next = n(p => p.wrong) && !busy ? 'sample' : todo ? 'review' : none && !busy ? 'sample' : left && !busy ? 'makeloved' : loved && !busy ? 'tosend' : '';
-  for (const b of ['sample', 'review', 'makeloved', 'tosend']) $('#' + b).classList.toggle('main', b === next);
-  for (const b of ['sample', 'go', 'soundgo', 'speedgo', 'sendgo', 'pack']) $('#' + b).disabled = busy; $('#makeloved').disabled = busy || !left; if ($('#usewin')) $('#usewin').disabled = busy; $('#review').disabled = !todo;
+  doNext = !people.length ? '' : fix ? 'fixwrong' : todo ? 'review' : none && !busy ? 'sample' : left && !busy ? 'makeloved' : loved && !busy ? 'tosend' : '';
+  $('#next').hidden = !doNext; $('#next').textContent = { fixwrong: `Fix ${fix} wrong voice${fix === 1 ? '' : 's'}`, review: `Review ${todo}`, sample: `Sample ${none}`, makeloved: `Make the rest (${left.toLocaleString()})`, tosend: 'Send to game' }[doNext] || '';
+  $('#goesin').textContent = `Going in: ${loved} people you love${unheard ? ` and ${unheard} you have not decided on` : ''}.${wrong ? ` Left out: ${wrong} with the wrong voice.` : ''}`;
+  for (const b of ['sample', 'go', 'soundgo', 'speedgo', 'sendgo', 'pack']) $('#' + b).disabled = busy; $('#fixwrong').disabled = !fix; $('#makeloved').disabled = busy || !left; if ($('#usewin')) $('#usewin').disabled = busy; $('#review').disabled = !todo;
   $$('[data-act=make]').forEach(b => b.disabled = busy);
 }
+$('#next').onclick = () => $('#' + doNext)?.click();
 const files = p => choose(p) ? p.tries.slice(0, 3).map(t => [t.file, t.label]) : [...p.samples.map(x => [x.f, x.t]), ...p.reactions.map(r => [`cast/${p.id}/reaction/${r}.m4a`, `(${r})`])];
 let drawn = '';
 function drawPerson(force) {
   const p = people.find(x => x.id === sel), el = $('#who'); if (!p) return void (el.innerHTML = '');
-  const key = JSON.stringify([p]), from = people.filter(x => x.verdict === 'love' && x.sex === p.sex && x.id !== p.id && !x.wrong);
+  const key = JSON.stringify([p, voiced(p.call).length]), from = people.filter(x => x.verdict === 'love' && x.sex === p.sex && x.id !== p.id && !x.wrong);
   if (!force && key === drawn) return;
   if (!force && el.dataset.id === p.id && el.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;  // never wipe what is being typed
   const keep = el.dataset.id === p.id ? { note: $('#note')?.value, desc: $('#desc')?.value, open: $('#design')?.open, like: $('#like')?.value, top: el.scrollTop } : {};
   const was = drawn && el.dataset.id === p.id ? JSON.parse(drawn)[0] : p; drawn = key; el.dataset.id = p.id;
   const f = files(p);
   el.innerHTML = `<div class="hero">${p.img ? `<img src="/img/${esc(p.id)}.webp" alt="">` : ''}<div><h2>${esc(p.name)}</h2><p class="row">${state(p) ? `<span class="tag ${state(p)}">${LABEL[state(p)]}</span>` : ''}${p.installed ? '<span class="tag">in the game</span>' : ''}<span class="dim small">${esc(p.call)}</span></p><p class="dim">${esc(p.bio)}</p></div></div>
-    ${f.length && p.voice ? `<div class="row" style="margin-bottom:8px"><button id="playall">Play all</button><span class="dim small">Keys: Space plays, L loves, R redoes, arrows move</span></div>${f.map(x => clip(...x)).join('')}`
+    ${f.length && p.voice ? `<div class="row" style="margin-bottom:8px"><button id="playall">Play all</button>${voiced(p.call).length > 1 ? `<button id="playcall">Hear all ${voiced(p.call).length} in this call</button>` : ''}<span class="dim small">Keys: Space plays, L loves, R redoes, Z undoes</span></div>${f.map(x => clip(...x)).join('')}`
       : p.voice ? `<p class="dim">The voice is ready. Their lines are not made yet.</p>${clip(p.voice, 'Hear the voice')}` : `<p class="dim">${p.note ? `Redo asked for: "${esc(p.note)}". ` : ''}${p.trying ? 'Making 3 voices to pick from. You can carry on with the next person.' : p.tries.length ? '' : 'Sample everyone gives them a voice, or make 3 to pick from below.'}</p>`}
-    ${p.tries.length && !p.voice ? tryList(p) : ''}
-    ${p.voice ? `<div class="judge"><input id="note" placeholder="What do you want to hear? Older, gravelly, slow" aria-label="Your note" value="${esc(keep.note != null && keep.note !== was.note ? keep.note : p.note)}"><button data-act="redo">Redo voice</button><button class="main" data-act="love">${p.verdict === 'love' ? 'Loved' : 'Love it'}</button></div>` : ''}
-    <details id="design" ${(keep.open ?? !p.voice) ? 'open' : ''}><summary>${p.voice ? 'Change the voice yourself' : 'Change the direction'}</summary>
+    ${p.wrong && !choose(p) ? `<p class="bad">This voice is not a ${p.sex === 'f' ? 'woman' : 'man'}'s, so it stays out of the game. ${p.trying ? 'Making 3 to pick from.' : 'Make 3 voices below; this one stays until you pick.'}</p>` : ''}${choose(p) ? tryList(p) : ''}
+    ${p.voice && !choose(p) ? `<div class="judge"><input id="note" placeholder="What do you want to hear? Older, gravelly, slow" aria-label="Your note" value="${esc(keep.note != null && keep.note !== was.note ? keep.note : p.note)}"><button data-act="redo">Redo voice</button><button class="main" data-act="love">${p.verdict === 'love' ? 'Loved' : 'Love it'}</button></div>` : ''}
+    <details id="design" ${(keep.open ?? (!p.voice && !choose(p) || p.wrong && !choose(p))) ? 'open' : ''}><summary>${p.voice && !p.wrong ? 'Change the voice yourself' : 'None of these? Change the direction'}</summary>
       <div id="dials">${dialRows(p)}</div>
       <textarea id="desc" aria-label="Voice description">${esc(keep.desc != null && keep.desc !== was.desc ? keep.desc : p.desc)}</textarea>
       <div class="row" style="margin:8px 0"><input type="hidden" id="vsex" value="${p.sex === 'f' ? 'f' : 'm'}"><span class="dim">${p.sex === 'f' ? 'Woman' : 'Man'} in the game</span>
         ${from.length ? `<label>Start from <select id="like"><option value="">a brand new voice</option>${from.map(x => `<option value="${esc(x.id)}" ${keep.like === x.id ? 'selected' : ''}>${esc(x.name)} (loved)</option>`).join('')}</select></label>` : ''}
         <button data-act="aud" ${p.trying ? 'disabled' : ''}>${p.trying ? 'Making 3 voices' : p.tries.length ? 'Make 3 more' : 'Make 3 voices'}</button></div>
       <p class="dim small">Starting from a loved voice keeps that sound, so the two people will sound related. Only the mood and speed change.</p>
-      ${p.voice && p.tries.length ? tryList(p) : ''}
+      ${p.voice && p.tries.length && !choose(p) ? tryList(p) : ''}
       <div class="row" style="margin-top:10px"><input id="vfile" placeholder="or a recording: C:\\path\\to\\clip.wav" aria-label="Path to a recording" style="flex:1 1 220px"><button data-act="file">Use recording</button></div></details>
-    ${p.voice ? `<button data-act="make" style="margin-top:8px">Make all of ${esc(p.name.split(' (')[0])}'s lines</button>` : ''}`;
+    ${p.voice ? `<div class="row" style="margin-top:8px"><button data-act="make">Make all of ${esc(p.name.split(' (')[0])}'s lines</button><button data-act="see">See their lines</button><button data-act="lab">Scream Lab</button></div>` : ''}`;
   el.scrollTop = keep.top || 0; mark(player.paused ? '' : player.dataset.f); buttons();
 }
-const tryList = p => `<div class="tries">${p.tries.map((t, i) => `<div class="row" style="margin:6px 0">${clip(t.file, `${i + 1}. ${t.label}${t.like ? ', from ' + (people.find(x => x.id === t.like)?.name || t.like) : ''}`, 1)}<button data-act="pick" data-file="${esc(t.file)}" class="${p.voice ? '' : 'main'}">Use this voice</button></div>`).join('')}${p.voice ? '' : '<p class="dim small">Keys: 1, 2, 3 play. Your pick gets 3 lines and a scream to review.</p>'}</div>`;
+const tryList = p => `<div class="tries">${p.tries.map((t, i) => `<div class="try" data-f="${esc(t.file)}">${clip(t.file, `${i + 1}. ${t.label}${t.like ? ', from ' + (people.find(x => x.id === t.like)?.name || t.like) : ''}`)}<button data-act="pick" data-file="${esc(t.file)}" class="${choose(p) ? 'main' : ''}">Use this voice</button></div>`).join('')}${choose(p) ? `<p class="dim small">Keys: 1, 2, 3 play, Enter uses the one you played last, Z undoes. ${p.voice ? 'Their old voice stays until you pick.' : 'Your pick gets 3 lines and a scream to review.'}</p>` : ''}</div>`;
 const dialRows = p => Object.entries(dials).map(([row, vs]) => `<div class="row dial"><span class="dim small">${row}</span>${vs.map(v => `<button data-row="${row}" data-v="${v}" aria-pressed="${picks[p.id]?.[row] === v}">${v}</button>`).join('')}</div>`).join('');
 let dialed = 0;
 async function dial(row, v) {
@@ -288,47 +368,89 @@ const forget = id => { delete picks[id]; delete base[id]; };  // the words chang
 function pick(id) { play([]); if (id !== sel) forget(sel); sel = id; drawList(); drawPerson(true); $('#list .on')?.scrollIntoView({ block: 'nearest' }); }
 function step(d) { const l = shown(), i = l.findIndex(p => p.id === sel), n = l[Math.max(0, Math.min(l.length - 1, i + d))]; if (n) pick(n.id); }
 function playAll() { const p = people.find(x => x.id === sel); if (p) play(files(p).map(x => x[0])); }
-async function judge(v) {
-  const p = people.find(x => x.id === sel); if (!p?.voice) return;
-  const note = $('#note').value;
-  if (v === 'redo' && !note.trim() && !confirm(`Give ${p.name} a new voice without saying what was wrong? You get 3 to pick from. A note helps them.`)) return;
-  const l = people.filter(ready), next = l[l.findIndex(x => x.id === p.id) + 1] || l.find(x => x.id !== p.id);
-  play([]); $('#note').blur(); const r = await post('verdict', { id: p.id, v, note }); if (r?.error) return; forget(p.id); $('#who').dataset.id = '';
-  if (next) sel = next.id; drawn = ''; await loadPeople(); drawPerson(true); if (next) { $('#list .on')?.scrollIntoView({ block: 'nearest' }); playAll(); }
+// After a decision: the next person who needs one, in the list as it is filtered and sorted now, and it starts playing
+const after = id => { const l = shown(), i = l.findIndex(p => p.id === id); return [...l.slice(i + 1), ...l.slice(0, Math.max(0, i))].find(ready); };
+async function advance(id, next) {
+  forget(id); $('#who').dataset.id = ''; if (next) sel = next.id; drawn = ''; play([]);
+  await loadPeople(); drawPerson(true); if (next && sel === next.id) { $('#list .on')?.scrollIntoView({ block: 'nearest' }); playAll(); }
 }
-$('#list').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.id); };
-$('#q').oninput = $('#show').onchange = $('#group').onchange = drawList;
+let deciding = false;  // one decision at a time, and only on the person who is on screen: a quick second key must not hit the next one
+async function decide(fn) { if (deciding || $('#who').dataset.id !== sel) return; deciding = true; try { await fn(); } finally { deciding = false; } }
+const judge = v => decide(() => judge1(v)), use = file => decide(() => use1(file));
+async function judge1(v) {
+  const p = people.find(x => x.id === sel); if (!p?.voice || !$('#note')) return;
+  const note = $('#note').value;
+  const next = after(p.id); play([]); $('#note').blur(); const r = await post('verdict', { id: p.id, v, note }); if (r?.error) return;
+  toast(v === 'love' ? `Loved ${p.name}.` : `3 new voices on the way for ${p.name}.`); await advance(p.id, next);
+}
+async function use1(file) {
+  const p = people.find(x => x.id === sel), next = after(sel); if (!p) return;
+  const r = await post('pick-voice', { id: p.id, file, desc: $('#desc').value, sex: $('#vsex').value }); if (r?.error) return;
+  toast(`Voice picked for ${p.name}.`); await advance(p.id, next);
+}
+let toasting = 0;
+function toast(text, undo = true) { const t = $('#toast'); t.innerHTML = `<span>${esc(text)}</span>${undo ? '<button id="undo">Undo (Z)</button>' : ''}`; t.hidden = false; clearTimeout(toasting); toasting = setTimeout(() => t.hidden = true, 9000); if (undo) $('#undo').onclick = undoLast; }
+async function undoLast() {
+  if (deciding) return; deciding = true;
+  try { if (!S.undo && $('#toast').hidden) return toast('Nothing to undo.', false); const r = await post('undo'); if (r?.error) return; if (tab !== 'people') go('people'); sel = r.id; forget(sel); $('#who').dataset.id = ''; drawn = ''; play([]); await loadPeople(); drawPerson(true); toast(`Undone. ${people.find(p => p.id === r.id)?.name || r.id} is back as before.`, false); } finally { deciding = false; }
+}
+$('#list').onclick = e => { const b = e.target.closest('button'); if (b?.dataset.call) hearCall(b.dataset.call); else if (b?.dataset.id) pick(b.dataset.id); };
 $('#who').onclick = async e => {
   const b = e.target.closest('button'); if (!b) return; const id = sel, act = b.dataset.act;
-  if (b.id === 'playall') playAll();
+  if (b.id === 'playall') playAll(); if (b.id === 'playcall') hearCall(people.find(x => x.id === id).call);
+  if (act === 'see') { F.q = people.find(x => x.id === id).name; F.kind = ''; F.chip.lines = ''; $('#q').value = F.q; go('lines'); }
+  if (act === 'lab') { go('lab'); await loadLab(); $('#ref').value = 'person:' + id; }
   if (act === 'love' || act === 'redo') judge(act);
   if (act === 'make') post('cast-make', { ids: [id], reactions: true });
   if (b.dataset.row) return dial(b.dataset.row, b.dataset.v);
   if (act === 'aud') { b.disabled = true; await post('audition', { id, desc: $('#desc').value, like: $('#like')?.value || '' }); forget(id); drawn = ''; loadPeople(); }
-  if (act === 'pick') { const r = await post('pick-voice', { id, file: b.dataset.file, desc: $('#desc').value, sex: $('#vsex').value }); if (r?.error) return; forget(id); $('#who').dataset.id = ''; const l = people.filter(ready), next = l[l.findIndex(x => x.id === id) + 1]; if (next && choose(next)) { sel = next.id; play([]); } drawn = ''; await loadPeople(); drawPerson(true); if (next) $('#list .on')?.scrollIntoView({ block: 'nearest' }); }
+  if (act === 'pick') use(b.dataset.file);
   if (act === 'file') { await post('voice-file', { id, path: $('#vfile').value, sex: $('#vsex').value }); drawn = ''; loadPeople(); }
 };
 document.addEventListener('keydown', e => {
-  if (tab !== 'people' || e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
-  const t = people.find(x => x.id === sel)?.tries[+e.key - 1]; if (/^[1-9]$/.test(e.key) && t) { e.preventDefault(); return play([t.file]); }
-  const k = e.key.toLowerCase(), f = { ' ': () => player.paused ? playAll() : play([]), l: () => judge('love'), r: () => $('#note')?.focus(), arrowdown: () => step(1), arrowup: () => step(-1) }[k];
+  if (e.target.id === 'q' && e.key === 'Escape') { F.q = $('#q').value = ''; $('#q').blur(); return refind(); }
+  if (e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+  if (e.key === '/' && has[tab]) { e.preventDefault(); return $('#q').select(); }
+  if (e.key.toLowerCase() === 'z' && !e.repeat && (tab === 'people' || $('#undo') && !$('#toast').hidden)) { e.preventDefault(); return undoLast(); }
+  if (tab !== 'people') return;
+  const p = people.find(x => x.id === sel), t = p?.tries[+e.key - 1], last = p && choose(p) && p.tries.find(t => t.file === player.dataset.f);
+  if (e.key === 'Enter' && !e.repeat && last && !e.target.closest('button:not(.clip), summary, a')) { e.preventDefault(); return use(last.file); } if (/^[1-9]$/.test(e.key) && t) { e.preventDefault(); return play([t.file]); }
+  const k = e.key.toLowerCase(), f = e.repeat && !/^arrow/.test(k) ? 0 : { ' ': () => player.paused ? playAll() : play([]), l: () => judge('love'), r: () => $('#note')?.focus(), arrowdown: () => step(1), arrowup: () => step(-1) }[k];
   if (f) { e.preventDefault(); f(); }
 });
 $('#who').addEventListener('input', e => { if (e.target.id === 'desc' && picks[sel]) { forget(sel); $('#dials').innerHTML = dialRows(people.find(x => x.id === sel)); } });
 $('#who').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'note' && e.target.value.trim()) judge('redo'); });
-$('#sample').onclick = () => confirm((l => l.length ? `These loved voices are the wrong sex for the person in the game and will be made again: ${l.join(', ')}.\n\n` : '')(people.filter(p => p.wrong && p.verdict === 'love').map(p => p.name)) + 'Give everyone without a voice one, then make 3 of their lines and a scream? You can pause or stop any time.') && post('sample', { n: 3 });
-$('#review').onclick = () => { const p = people.find(ready); if (p) { $('#show').value = 'todo'; $('#q').value = ''; $('#group').value = ''; pick(p.id); playAll(); } };
+$('#sample').onclick = () => confirm('Give everyone without a voice one, then make 3 of their lines and a scream? Anyone whose voice is the wrong sex gets 3 to pick from. You can pause or stop any time.') && post('sample', { n: 3 });
+$('#fixwrong').onclick = async () => { const r = await post('fix-wrong'); if (!r?.error) { toast('Making 3 voices each. Carry on; they show up under Pick a voice.', false); loadPeople(); } };
+$('#review').onclick = () => {
+  if (tab !== 'people') go('people'); if (!shown().some(ready)) { F.q = F.kind = $('#q').value = ''; F.chip.people = 'need'; }
+  drawFinder(); const p = shown().find(ready); if (p) { pick(p.id); playAll(); }
+};
 $('#makeloved').onclick = () => post('cast-make', { loved: true, reactions: true });
 $('#tosend').onclick = () => go('send');
 
 // ---- shared lines
 async function loadPlan() { const p = await get('plan'); $('#tomake').textContent = `${p.make.toLocaleString()} left to make`; }
 $('#go').onclick = () => post('make', { limit: +$('#limit').value || 0 });
-async function loadFlags() {
-  const f = await get('flagged'), ks = Object.keys(f); $('#flagcard').hidden = $('#flagcount').hidden = !ks.length; $('#flagcount').textContent = ks.length;
-  set($('#flags'), ks.map(k => `<div class="take" data-k="${esc(k)}"><div class="row">${clip(f[k].file, f[k].text, 1)}<button data-a="flag-keep">Keep</button><button data-a="flag-redo">Redo</button></div><p class="dim small" style="margin-top:4px">${esc(f[k].problems.join('; '))}</p></div>`).join(''));
+let most = 120, waiting = {};  // waiting: lines being made again, with the time of the take they had
+async function loadLines() { const j = await get('lines').catch(() => 0); if (!Array.isArray(j)) return; lines = j; for (const l of j) if (l.k in waiting && l.m !== waiting[l.k]) delete waiting[l.k]; drawFinder(); drawLines(); }
+function drawLines() {
+  if (tab !== 'lines') return; const l = narrow(found('lines'), 'lines'), n = l.filter(i => i.x.f).length;
+  $('#linecount').textContent = `${l.length.toLocaleString()} line${l.length === 1 ? '' : 's'}${n < l.length ? `, ${n.toLocaleString()} made` : ''}`; $('#playlines').disabled = !n;
+  let call = null; const head = i => F.sort !== 'call' || i.call === call ? '' : `<div class="grp" style="position:static"><span>${esc(call = i.call)}</span></div>`;
+  set($('#linelist'), l.slice(0, most).map(i => { const x = i.x; return head(i) + `<div class="line" data-k="${esc(x.k)}" data-f="${esc(x.f)}">${i.p ? `<button class="face" data-who="${esc(x.w)}" title="Open ${esc(i.name)}">${i.p.img ? `<img loading="lazy" src="/img/${esc(x.w)}.webp" alt="${esc(i.name)}">` : '<i></i>'}</button>` : '<i></i>'}${x.f ? `<button class="clip" data-f="${esc(x.f)}" aria-label="Play"></button>` : '<span></span>'}<div><p>${esc(x.t)}</p><p class="small dim">${esc(i.name)}${x.n ? ` · heard ${x.n.toLocaleString()}×` : ''}${x.p.length ? ` · <span class="bad">${esc(x.p.join('; '))}</span>` : ''}</p></div><div class="row does">${x.k in waiting ? '<span class="tag">making a new take</span>' : x.f ? `${x.p.length ? '<button data-a="flag-keep">Keep</button>' : ''}<button data-a="line-redo">Redo</button>` : '<span class="tag">not made</span>'}</div></div>`; }).join('') + (l.length > most ? `<div class="empty"><button id="more">Show ${Math.min(300, l.length - most)} more</button></div>` : '') || nothing());
+  mark(onAir());
 }
-$('#flags').onclick = async e => { const b = e.target.closest('[data-a]'); if (b) { await post(b.dataset.a, { name: b.closest('.take').dataset.k }); loadFlags(); } };
+$('#playlines').onclick = () => { if (onAir() && queue.lines) return play([]); const f = narrow(found('lines'), 'lines').slice(0, most).filter(i => i.x.f).map(i => i.x.f); f.lines = 1; play(f); };
+let linePoll = 0;
+$('#linelist').onclick = async e => {
+  const b = e.target.closest('button'), k = b?.closest('.line')?.dataset.k; if (!b) return;
+  if (b.id === 'more') { most += 300; return drawLines(); }
+  if (b.dataset.who) { sel = b.dataset.who; F.q = F.kind = $('#q').value = ''; F.chip.people = ''; go('people'); drawPerson(true); return $('#list .on')?.scrollIntoView({ block: 'center' }); }
+  if (!b.dataset.a) return; const l = lines.find(x => x.k === k), r = await post(b.dataset.a, { name: k }); if (r?.error) return;
+  if (b.dataset.a === 'line-redo' && k.startsWith('cast/')) { waiting[k] = l.m; clearInterval(linePoll); let n = 0; linePoll = setInterval(async () => { await loadLines(); if (!Object.keys(waiting).length || ++n > 90) { clearInterval(linePoll); if (n > 90) { waiting = {}; drawLines(); } } }, 2000); }
+  loadLines();
+};
 
 // ---- settings
 function showSettings(s) {
@@ -348,9 +470,14 @@ async function loadLab() {
     ($('#preset').onchange = () => { const p = presets[$('#preset').value]; if (p) { $('#style').value = p.style; $('#text').value = p.text; } })();
   }
   const cur = $('#ref').value || 'driver'; set($('#ref'), j.voices.map(v => `<option value="${esc(v.id)}">${esc(v.label)}</option>`).join('')); $('#ref').value = cur;
-  set($('#takeslist'), labTakes.filter(t => t.kind !== 'audition').map(t => `<div class="take"><div class="row">${clip(t.file, t.text, 1)}<button data-keep="${esc(t.file)}">Keep</button>
+  drawFinder(); drawLab();
+}
+function drawLab() {
+  if (tab !== 'lab') return;
+  set($('#takeslist'), narrow(found('lab'), 'lab').map(i => i.x).map(t => `<div class="take"><div class="row">${clip(t.file, t.text, 1)}${t.kept ? `<span class="tag love">${esc(t.kept)}</span>` : `<button data-keep="${esc(t.file)}">Keep</button>`}
     ${t.ref.startsWith('person:') && ['yelp', 'gasp', 'scream'].includes(t.kind) ? `<button data-person="${esc(t.ref.slice(7))}" data-cue="${t.kind}" data-file="${esc(t.file)}">Use as their ${t.kind}</button>` : ''}${t.ref === 'designed' ? `<button data-save="${esc(t.file)}">Save as a voice</button>` : ''}</div>
-    <p class="dim small" style="margin-top:4px">${esc([t.ref, t.style, t.secs + ' s'].filter(Boolean).join(' · '))}</p></div>`).join('') || 'None yet.');
+    <p class="dim small" style="margin-top:4px">${esc([people.find(p => 'person:' + p.id === t.ref)?.name || t.ref, t.style, t.secs + ' s'].filter(Boolean).join(' · '))}</p></div>`).join('') || nothing());
+  mark(onAir());
 }
 let labTimer = 0;
 function pollLab(done) { clearInterval(labTimer); let n = 0; labTimer = setInterval(async () => { await loadLab(); done?.(); if (++n > 60 || (n > 2 && !S.queued)) clearInterval(labTimer); }, 2000); }
@@ -360,8 +487,8 @@ $('#labgo').onclick = async () => {
 };
 $('#takeslist').onclick = async e => {
   const b = e.target.closest('button'), d = b?.dataset; if (!d) return;
-  if (d.keep) { await post('keep', { file: d.keep }); b.textContent = 'Kept'; }
-  if (d.person) { await post('keep', { file: d.file, person: d.person, cue: d.cue }); b.textContent = 'Using it'; loadPeople(); }
+  if (d.keep) { await post('keep', { file: d.keep }); b.textContent = 'Kept'; loadLab(); }
+  if (d.person) { await post('keep', { file: d.file, person: d.person, cue: d.cue }); b.textContent = 'Using it'; loadPeople(); loadLab(); }
   if (d.save) { const n = prompt('Name for this voice, for example gravel-dad:'); if (n) { await post('keep', { file: d.save, as_name: n }); loadLab(); } }
 };
 
@@ -412,5 +539,5 @@ $('#pack').onclick = () => post('pack');
 $('#bring').onchange = async () => { const f = $('#bring').files[0]; if (!f) return; const r = await fetch('/api/bring-back', { method: 'POST', body: f }).then(r => r.json()); if (r.error) alert(r.error); };
 $$('[data-open]').forEach(b => b.onclick = () => post('open', { sub: b.dataset.open }));
 
-tick(); loadPeople(); loadFlags(); loadLab();
+$('#q').value = F.q; drawFinder(); tick(); loadPeople().then(() => { loadLab(); loadLines(); });
 </script>
