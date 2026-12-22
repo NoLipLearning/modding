@@ -43,7 +43,16 @@ const words = (say: string | string[]) => [say].flat().join('  /  ');
 
 function stepText(st: SceneStep): string {
   if ('say' in st) {
-    const gap = st.gap === undefined ? '' : st.gap === 0 ? '(cuts in) ' : st.gap >= 1 ? `(${st.gap}s) ` : '';
+    const gap =
+      st.over !== undefined
+        ? `(over the last ${st.over}s) `
+        : st.gap === undefined
+          ? ''
+          : st.gap === 0
+            ? '(cuts in) '
+            : st.gap >= 1
+              ? `(${st.gap}s) `
+              : '';
     return `${st.who.toUpperCase().padEnd(10)} ${gap}${words(st.say)}${cond(st.if)}`;
   }
   const what =
@@ -60,7 +69,7 @@ const seconds = (n: SceneNode) =>
     (t, st) =>
       t +
       ('say' in st
-        ? (st.gap ?? 0.35) + estimateLineSeconds([st.say].flat()[0]!)
+        ? (st.over !== undefined ? -st.over : (st.gap ?? 0.35)) + estimateLineSeconds([st.say].flat()[0]!)
         : 'wait' in st
           ? st.wait
           : 0),

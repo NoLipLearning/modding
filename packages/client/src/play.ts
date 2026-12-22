@@ -92,6 +92,7 @@ import {
   say,
   sayAside,
   sayOnCue,
+  talkOver,
   sayMic,
   skipRadio,
   stopSpeech,
@@ -620,6 +621,7 @@ export function createPlay(d: PlayDeps) {
         : speakerSlot(world?.incident.id ?? '', e, world?.driver.personality?.id);
     if (e.dur === undefined || ((voice === 'dispatch' || e.type === 'radio') && sceneIsTalking()))
       return say(e.text, voice, urgent, volume, from, slot);
+    if (e.type === 'speak' && e.over) talkOver();
     spokenLog.push({ t: Math.round(e.t * 1000) / 1000, text: e.text });
     if (spokenLog.length > 400) spokenLog.shift();
     // A shout is louder as well as quicker (the sim has already set how fast it is said).

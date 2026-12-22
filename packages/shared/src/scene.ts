@@ -64,9 +64,18 @@ export const SceneStepSchema = z.union([
   /**
    * Someone speaks. `who`: officer, driver (the main suspect), extra1 to extra3, dispatch, unit14 (on
    * the radio), `phone:name` (a voice out of a phone), or a bystander's id. `gap`: the silence before it in seconds (a third of a second if left out; 0 when
-   * the line before was cut off by this one).
+   * the line before was cut off by this one). `over`: starts this many seconds before the last line ends,
+   * and both are heard (people shouting at once).
    */
-  z.object({ who: z.string(), say: Words, gap: z.number().min(0).optional(), ...Only }).strict(),
+  z
+    .object({
+      who: z.string(),
+      say: Words,
+      gap: z.number().min(0).optional(),
+      over: z.number().min(0.2).max(4).optional(),
+      ...Only,
+    })
+    .strict(),
   /** Nobody says anything. */
   z.object({ wait: z.number().positive(), ...Only }).strict(),
   /** The main suspect does something. */

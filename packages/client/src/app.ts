@@ -134,6 +134,7 @@ import { bindSaveTools } from './ui/saveTools';
 import { bindCareer } from './ui/career';
 import { bindCases, boardNote, caseOpen } from './ui/cases';
 import { bindRealCalls, realNote } from './ui/realCalls';
+import { showRealSources } from './ui/realSources';
 import type { XpShown } from './ui/xp';
 import { tomorrowLines } from './ui/tomorrow';
 import { setLivery } from './render/car';
@@ -439,6 +440,7 @@ export function createApp(screen: HTMLCanvasElement) {
   realCalls.refresh();
   document.getElementById('realNote')!.textContent = realNote(REAL_CALLS);
   document.getElementById('realBtn')!.hidden = !REAL_CALLS.length;
+  showRealSources(document.getElementById('devRealSources')!, REAL_CALLS);
   menu.setRideAlongDone(rideAlongDone(save));
   /** Developer menu tools for the newer systems (traffic stop overrides, shift quick start, career). */
   const devTools = bindDevTools({
