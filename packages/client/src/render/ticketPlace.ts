@@ -424,24 +424,24 @@ function dirtLot(p: SetParams): THREE.Group {
   const w = num(p.w, 43);
   const d = num(p.d, 40);
   const seed = num(p.seed, 1);
-  const pale = flat(0x898886, 3);
-  const clay = flat(0x8e7c6e, 4);
-  const stone = flat(0x636466, 5);
-  b.add(flat(0x77787a, 2), new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), 0, 0.01, 0);
+  const pale = flat(0x7d776d, 3);
+  const clay = flat(0x766a5e, 4);
+  const stone = flat(0x5a554e, 5);
+  b.add(flat(0x6c675f, 2), new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), 0, 0.01, 0);
   const spots = Math.round((w * d) / 60);
   for (let i = 0; i < spots; i++) {
     const s = 3 + jit(i, seed + 1) * 6;
     const at = [(jit(i, seed + 2) - 0.5) * (w - s), (jit(i, seed + 3) - 0.5) * (d - s * 0.7)] as const;
     b.add(
       i % 3 ? pale : clay,
-      patch(s, s * 0.7, i + seed, 0.45, 14),
+      i % 3 ? patch(s, s * 0.7, i + seed, 0.45, 14) : patch(s * 0.9, s * 0.4, i + seed, 0.6, 22),
       at[0],
       0.012 + (i % 5) * 0.0008,
       at[1],
       { ry: jit(i, 9) * 6 },
     );
   }
-  const loose = Math.min(420, Math.round(w * d * 0.25));
+  const loose = Math.min(700, Math.round(w * d * 0.35));
   const grey = [toon(0x8a857a), toon(0xa69c8a), toon(0x6c665c)];
   for (let i = 0; i < loose; i++) {
     const s = 0.018 + jit(i, seed + 5) * 0.035;
@@ -469,9 +469,9 @@ function tanPad(p: SetParams): THREE.Group {
   const b = new Batch();
   const w = num(p.w, 18);
   const d = num(p.d, 16);
-  b.box(toon(0xb3a996), w, 0.06, d, 0, 0.0, 0);
-  const crack = flat(0x7a7062, 3);
-  const joint = flat(0x968c7a, 2);
+  b.box(flat(0xd6cab2, 8), w, 0.06, d, 0, 0.0, 0);
+  const crack = flat(0x7a7062, 10);
+  const joint = flat(0x968c7a, 9);
   b.add(joint, new THREE.PlaneGeometry(w, 0.05).rotateX(-Math.PI / 2), 0, 0.033, 0);
   b.add(joint, new THREE.PlaneGeometry(0.05, d).rotateX(-Math.PI / 2), 0, 0.033, 0);
   for (let c = 0; c < 4; c++) {
