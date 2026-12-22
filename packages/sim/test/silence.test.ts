@@ -14,7 +14,6 @@ import {
   step,
   type World,
 } from '../src/index';
-import { quietLines, STRAIGHT_CALLS } from '../src/dialogue/silence';
 import { COMMON } from '../src/dialogue/story';
 import { CATALOG } from './content';
 import { aimAtDriver, heard, makeWorld, run } from './helpers';
@@ -71,7 +70,7 @@ describe('silence is a move', () => {
       expect(of(w, 'silence')).toMatchObject([{ kind: 'move', mood: temper }]);
       const line = w.events.at(-1)!;
       expect(line).toMatchObject({ type: 'speak', who: 'driver' });
-      const list = unslur(w, quietLines(w.incident.id, temper));
+      const list = unslur(w, COMMON.silence[temper]);
       if (list) expect(list).toContain((line as { text: string }).text);
       expect(w.driver.mood.anger - before.anger).toBeGreaterThanOrEqual(SILENCE_MOOD[temper].anger - 1);
       if (temper === 'hostile') expect(w.driver.mood.anger).toBeGreaterThan(mood.anger);
@@ -218,18 +217,5 @@ describe('the twenty-second prompt', () => {
     const b = play();
     expect(a.events).toEqual(b.events);
     expect(stateHash(a)).toBe(stateHash(b));
-  });
-
-  test('looney talk can come from anyone, but never on a call about someone in real trouble', () => {
-    const looney = Object.values(COMMON.looney).flat();
-    for (const temper of TEMPERS) {
-      expect(quietLines('traffic-stop', temper)).toEqual(expect.arrayContaining(COMMON.looney[temper]));
-      for (const id of STRAIGHT_CALLS) {
-        expect(CATALOG.incidents.some((i) => i.id === id)).toBe(true);
-        expect(quietLines(id, temper).filter((l) => looney.includes(l))).toEqual([]);
-      }
-    }
-    // Nor from a passer-by wandering into the park.
-    expect(CATALOG.incidents.find((i) => i.id === 'person-in-crisis')!.walkOns).toBe(false);
   });
 });

@@ -15,29 +15,6 @@ function strings(v: unknown, at = ''): [string, string][] {
   return Object.entries(v).flatMap(([k, x]) => strings(x, `${at}/${k}`));
 }
 
-/** Passers-by's conspiracy talk about somebody who is not on the call: Epstein, the man with the bunker. */
-const OWN_MAN = [
-  'They murdered Epstein. They murdered him and then they went and got lunch!',
-  "Bigfoot's no monster. He's a deserter. Korea, I think.",
-  "Had a fella follow me for a week. Turned out he lived there. That's what he SAID.",
-  "Elvis is in Michigan. He's fat, he's happy, leave him alone.",
-  "A guy made me hold up today's newspaper before he'd take his noodles.",
-  'One guy opens the door an inch and goes, who killed Epstein. Every time. Good tipper.',
-  "My last guest thinks the Earth is flat. He's also my only guest.",
-  "Okay, so there's bones broken in Epstein's neck. In his neck! Are you hearing this?",
-  "I asked an ex-guard about Epstein and he cried for an hour. Best numbers we've had.",
-  "There's a whole thread on who killed Epstein. My dentist is in there. He's very angry.",
-  'Somebody posted that the streetlights are listening. And then his account was gone. Gone!',
-  "A man at my town hall screamed that I was a clone. He's voting for me, though.",
-  'My husband says that is not the real moon. He is upset. We have come very far.',
-  'The man in the cul-de-sac painted WHO KILLED EPSTEIN on his garage. In a glossy!',
-  "I know a guy who's been to the ice wall. He's selling pieces of it.",
-  "I can't say his name or I get banned. You know. The jail guy. The neck guy.",
-  "Somebody let that man die in his cell and nobody got fired! I'd have fired everyone!",
-  "The man at forty-two has foil on his windows. I've been in. It's nice.",
-  'Nobody killed Epstein, and if somebody did, he was off the clock.',
-];
-
 describe('nobody is called the wrong he or she', () => {
   it('rewords a shared line for a woman, and leaves a man alone', () => {
     const line = "Sir, he's down. Get him his bag. HE did it himself.";
@@ -103,14 +80,11 @@ describe('nobody is called the wrong he or she', () => {
     const wrong = strings(cartel.civilians!.map((c) => [c.say, c.gag]))
       .map(([, t]) => t)
       .filter((t) => /\b(he|him|his|boy|guy)\b/i.test(t));
-    // Some name a man of their own (a son-in-law, Epstein, a man in a bunker), the others are about themselves.
-    expect(wrong.sort()).toEqual(
-      [
-        'A bystander announces he does not consent to the sidewalk.',
-        'A man in a puffer vest tries to pitch everyone on his coin.',
-        "My son-in-law is a deputy. In a different state. He'll hear about this.",
-        ...OWN_MAN,
-      ].sort(),
-    );
+    // One names his own son-in-law, the others are about themselves.
+    expect(wrong.sort()).toEqual([
+      'A bystander announces he does not consent to the sidewalk.',
+      'A man in a puffer vest tries to pitch everyone on his coin.',
+      "My son-in-law is a deputy. In a different state. He'll hear about this.",
+    ]);
   });
 });

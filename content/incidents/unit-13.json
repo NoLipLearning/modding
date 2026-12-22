@@ -59,8 +59,7 @@
         "The listing said 'contents unknown'. Nobody said contents alive.",
         "He's got a lamp in there. And a rug. It's nicer than my place.",
         "I opened the door and he said 'can I help you'. In my unit.",
-        "I want my forty dollars of stuff. He IS the stuff.",
-        "There's a map in there with Epstein's face on it. And string. So much string."
+        "I want my forty dollars of stuff. He IS the stuff."
       ],
       "look": {
         "skin": 14727318,
@@ -79,8 +78,7 @@
       "say": [
         "He's been in thirteen since March. He paid in cash. Then he stopped paying, also in cash.",
         "I just work the gate. I don't ask what people store.",
-        "Technically he's not allowed to live there. Technically I'm not allowed to sleep at the desk.",
-        "Unit six is all freezers. I don't ask. The power bill's insane, but I don't ask."
+        "Technically he's not allowed to live there. Technically I'm not allowed to sleep at the desk."
       ],
       "gag": "The night manager wanders over in slippers to watch."
     }

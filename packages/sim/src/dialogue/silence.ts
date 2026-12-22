@@ -40,13 +40,6 @@ const FACING = 0.7;
 const TELL_S = 2.6;
 export const CAN_TALK = ['in_car', 'standing', 'hands_up', 'kneeling', 'prone', 'cuffed', 'holding'];
 
-/** Calls about someone in real trouble: nobody there starts on Epstein or the flat Earth. */
-export const STRAIGHT_CALLS: readonly string[] = ['person-in-crisis', 'welfare-check', 'slumped-driver'];
-
-/** What someone with nothing to hide can say to the quiet: the lines for their mood, plus the looney ones. */
-export const quietLines = (callId: string, mood: Temper): readonly string[] =>
-  STRAIGHT_CALLS.includes(callId) ? COMMON.silence[mood] : [...COMMON.silence[mood], ...COMMON.looney[mood]];
-
 const pick = (world: World, lines: readonly string[], salt: number): string | undefined =>
   lines[Math.floor(chance(world, salt) * lines.length)];
 
@@ -132,7 +125,7 @@ export function updateSilence(world: World): void {
     s.moved = s.asked;
     const lying = !!d.story?.facts.some((x) => x.said && x.lying && !x.caught);
     const overshare = lying && chance(world, 21) < OVERSHARE_ODDS[mood];
-    const text = pick(world, overshare ? COMMON.silence.liar : quietLines(world.incident.id, mood), 22);
+    const text = pick(world, overshare ? COMMON.silence.liar : COMMON.silence[mood], 22);
     if (!text) return;
     if (overshare) {
       // Filling the silence is a tell, the same as over-explaining an answer.

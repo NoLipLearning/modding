@@ -162,11 +162,6 @@ export const CommonDialogueSchema = z
      * looking at them. A liar fills the silence; otherwise it goes by mood.
      */
     silence: z.object({ liar: Lines, calm: Lines, nervous: Lines, drunk: Lines, hostile: Lines }).strict(),
-    /**
-     * Conspiracy talk, mixed into the silence lines by mood, so anyone at all can turn out to be a bit
-     * looney. Left out on the calls that stay straight (`STRAIGHT_CALLS` in silence.ts).
-     */
-    looney: ByMood,
     /** After about twenty seconds with nothing said to them: the person asks what happens now. */
     prompts: z.object({ calm: Lines, nervous: Lines, drunk: Lines, hostile: Lines }).strict(),
     /**
