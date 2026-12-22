@@ -87,6 +87,20 @@ const pose = (o: Partial<Record<PoseKey, number>>): number[] => POSE_KEYS.map((k
 
 export const POSES = {
   idle: pose({}),
+  browse: pose({ spineX: 0.14, headX: 0.18, headY: -0.2, elL: -0.45 }),
+  converse: pose({ spineY: 0.12, shRx: -0.5, shRz: -0.42, elR: -1.05, elL: -0.3 }),
+  greet: pose({ shRx: -1.15, shRz: -0.8, elR: -1.65, headY: 0.15 }),
+  checkTime: pose({ headX: 0.36, headY: 0.27, shLx: -0.62, elL: -1.55 }),
+  assist: pose({
+    hipsY: 0.56,
+    kneeL: 1.57,
+    kneeR: 1.57,
+    spineX: 0.55,
+    headX: 0.38,
+    shRx: -0.42,
+    elR: -0.22,
+    elL: -0.75,
+  }),
   agitated: pose({ shLx: -0.35, shLz: 0.35, elL: -1.1, shRx: -0.4, shRz: -0.35, elR: -1.0, spineX: 0.05 }),
   // Short legs stick out in front of the seat and the arms tuck in, so nothing pokes through a car door.
   sit: pose({

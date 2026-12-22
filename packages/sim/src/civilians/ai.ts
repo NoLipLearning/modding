@@ -19,6 +19,8 @@ import { pointAt } from '../points';
 import { fireTwist } from '../driver/twists';
 import { DT, type Civilian, type CivState, type World } from '../types';
 import { CIV_LINES } from './lines';
+import { chooseHelper } from './assist';
+import { sceneSafe } from '../emsPatient';
 import { onGurney } from '../ems';
 import { bystanderBeat } from '../dialogue/beats';
 import { promptDue } from '../dialogue/silence';
@@ -153,6 +155,7 @@ const idleLines = (world: World, c: Civilian): readonly string[] =>
 
 /** One tick for every civilian: react, walk, pose. */
 export function updateCivilians(world: World): void {
+  const aid = chooseHelper(world, sceneSafe, lineOfSight);
   for (const c of world.civilians) {
     c.t += DT;
     if (c.state === 'gone' || c.fighter || onGurney(world, c.id)) continue;
@@ -167,39 +170,43 @@ export function updateCivilians(world: World): void {
       world.events.push({ t: world.t, type: 'twist', id: 'gag', text: gag });
     let target = POSES.idle;
     let yawT = c.yaw;
-    switch (c.state) {
-      case 'idle':
-        if (near) yawT = toOfficer;
-        if (near && c.behavior === 'film' && !c.scared) {
-          setState(c, 'film');
-          c.phoneOut = true;
-        } else if (near && c.behavior === 'refuse' && !c.scared) setState(c, 'argue');
-        if (near && world.rng.next() < DT * 0.12) civSay(world, c, world.rng.pick(idleLines(world, c)));
-        break;
-      case 'film':
-      case 'argue':
-        target = c.state === 'film' ? POSES.holdPhone : POSES.agitated;
-        yawT = toOfficer;
-        if (near && world.rng.next() < DT * 0.2) civSay(world, c, world.rng.pick(idleLines(world, c)));
-        break;
-      case 'handsUp':
-        target = POSES.handsUp;
-        yawT = toOfficer;
-        break;
-      case 'cower':
-      case 'kneel':
-        target = POSES.kneel;
-        if (c.state === 'cower') target = mix(POSES.kneel, POSES.handsUp, 0.55);
-        yawT = toOfficer;
-        break;
-      case 'down':
-        target = POSES.down;
-        break;
-      case 'walk':
-        target = c.goal === 'flee' ? POSES.run : POSES.idle;
-        yawT = stepAlong(world, c, c.goal === 'flee' ? RUN : WALK);
-        break;
-    }
+    if (aid?.helper === c && (c.state === 'idle' || c.state === 'cower')) {
+      target = POSES.assist;
+      yawT = Math.atan2(aid.patient.pos.x - c.pos.x, aid.patient.pos.z - c.pos.z);
+    } else
+      switch (c.state) {
+        case 'idle':
+          if (near) yawT = toOfficer;
+          if (near && c.behavior === 'film' && !c.scared) {
+            setState(c, 'film');
+            c.phoneOut = true;
+          } else if (near && c.behavior === 'refuse' && !c.scared) setState(c, 'argue');
+          if (near && world.rng.next() < DT * 0.12) civSay(world, c, world.rng.pick(idleLines(world, c)));
+          break;
+        case 'film':
+        case 'argue':
+          target = c.state === 'film' ? POSES.holdPhone : POSES.agitated;
+          yawT = toOfficer;
+          if (near && world.rng.next() < DT * 0.2) civSay(world, c, world.rng.pick(idleLines(world, c)));
+          break;
+        case 'handsUp':
+          target = POSES.handsUp;
+          yawT = toOfficer;
+          break;
+        case 'cower':
+        case 'kneel':
+          target = POSES.kneel;
+          if (c.state === 'cower') target = mix(POSES.kneel, POSES.handsUp, 0.55);
+          yawT = toOfficer;
+          break;
+        case 'down':
+          target = POSES.down;
+          break;
+        case 'walk':
+          target = c.goal === 'flee' ? POSES.run : POSES.idle;
+          yawT = stepAlong(world, c, c.goal === 'flee' ? RUN : WALK);
+          break;
+      }
     const d = world.driver;
     if (d.brawl === c.id && (c.state === 'idle' || c.state === 'argue')) {
       // In the fight: squared up to the suspect, reeling when a punch lands.
