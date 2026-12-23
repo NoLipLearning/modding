@@ -446,7 +446,7 @@
         "id": "gun",
         "label": "The gun",
         "truth": "{gun}",
-        "lie": ["I don't have a gun! I've got a lanyard"],
+        "lie": ["I don't have a gun! I've got a lanyard."],
         "evidence": {
           "search": "{gunFound}",
           "witness": "{gunSeen}"

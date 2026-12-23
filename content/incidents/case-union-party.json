@@ -227,7 +227,7 @@
           "near": "Every patrol car in the precinct parked outside"
         },
         "callout": "Every patrol car we've got is parked outside.",
-        "confess": ["Okay. {truth}.", "It's {truth}."]
+        "confess": ["Okay. {truth}."]
       },
       {
         "id": "name",

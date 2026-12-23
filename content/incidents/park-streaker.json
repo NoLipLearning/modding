@@ -316,7 +316,7 @@
           "witness": "wet suit floating in the duck pond"
         },
         "callout": "There's a suit floating in the pond.",
-        "confess": ["Okay. It's {truth}.", "Yeah. {truth}."]
+        "confess": ["Yeah. {truth}."]
       },
       {
         "id": "drinking",

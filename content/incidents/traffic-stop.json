@@ -633,7 +633,7 @@
           "comply": 0.2,
           "flee": 0.5
         },
-        "confess": ["Fine. It's {truth}. Happy?", "...Yeah. {truth}. I knew."]
+        "confess": ["...Yeah. {truth}. I knew."]
       },
       {
         "id": "from",

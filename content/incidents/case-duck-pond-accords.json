@@ -139,7 +139,7 @@
           "witness": "Jeans floating in the pond, a duck on them"
         },
         "callout": "There's jeans floating out there, Kevin.",
-        "confess": ["Yeah. {truth}.", "They're {truth}."]
+        "confess": ["Yeah. {truth}."]
       },
       {
         "id": "demands",

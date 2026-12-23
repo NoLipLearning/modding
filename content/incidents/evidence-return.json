@@ -209,7 +209,7 @@
           "search": "nothing but his phone, with four missed calls from Mom"
         },
         "callout": "We had one stolen on Elm this morning. A yellow one.",
-        "confess": ["Okay. {truth}.", "It was in {truth}."]
+        "confess": ["Okay. {truth}."]
       },
       {
         "id": "tries",
