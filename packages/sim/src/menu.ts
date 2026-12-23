@@ -15,6 +15,7 @@ import { pointAt } from './points';
 import { sceneChoice, sceneChoices, sceneHolds, scenePlaying } from './scene';
 import { canSearch, COMMANDS } from './commands';
 import { canCallDog } from './k9Find';
+import { FLEET_IDS, fleetCalls } from './fleet';
 import { canCuff } from './interactions';
 import {
   canEndStop,
@@ -73,7 +74,10 @@ export const TALK: readonly TalkId[] = TALK_IDS.filter(
 );
 export const RESTRAIN: RestrainId[] = ['search', 'cuff'];
 export const RADIO: readonly RadioId[] = RADIO_IDS.filter(
-  (id) => id !== 'k9' && !(STOP_RADIO_IDS as readonly string[]).includes(id),
+  (id) =>
+    id !== 'k9' &&
+    !(FLEET_IDS as readonly string[]).includes(id) &&
+    !(STOP_RADIO_IDS as readonly string[]).includes(id),
 );
 
 /** Old fixed questions that a call with a story asks its own way (see `storyLines`). */
@@ -206,10 +210,14 @@ function storyLinesNow(w: World): LineId[] {
   if (d.story.facts.some((f) => f.said)) out.push('ask:accuse');
   return out;
 }
-/** Radio calls offered on the wheel for this call, and the K9 while he can still be asked for. */
+/**
+ * Radio calls offered on the wheel for this call, the K9 while he can still be asked for, and fleet
+ * services. Between calls fleet services is all there is to ask for.
+ */
 export const radioFor = (w: World): readonly RadioId[] => {
+  if (w.opts.patrol) return fleetCalls(w);
   const list = w.incident.radio ?? RADIO;
-  return canCallDog(w) ? [...list, 'k9'] : list;
+  return [...list, ...(canCallDog(w) ? (['k9'] as const) : []), ...fleetCalls(w)];
 };
 
 /** Orders shown on the top wheel right now (at most 5, leaving room for Talk / Restrain / Radio). */
@@ -237,6 +245,8 @@ function commandEnabledNow(w: World, id: CommandId): boolean {
   // On the ground you can still key the radio for help, and nothing else.
   if (w.officer.down) return id === 'backup';
   if (!w.officer.alive) return false;
+  if (id === 'ammo' || id === 'repair') return fleetCalls(w).includes(id);
+  if (w.opts.patrol) return false;
   // A scene answers its own questions, and the radio waits for a gap in it.
   const { group } = COMMANDS[id];
   if (sceneHolds(w) && group === 'talk') return sceneChoices(w).some((c) => c.choice.cmd === id);
@@ -415,7 +425,7 @@ function quickLinesNow(w: World): LineId[] {
   const add = (id: LineId | null) => {
     if (id && out.length < 4 && !out.includes(id) && (isAsk(id) || commandEnabled(w, id))) out.push(id);
   };
-  if (!w.officer.alive) return out;
+  if (!w.officer.alive || w.opts.patrol) return out;
   // A scene script is in charge: its choices, and nothing while people are talking.
   if (sceneHolds(w)) return sceneChoices(w).map((c): LineId => `ask:${c.id}`);
   const target = commandTarget(w);

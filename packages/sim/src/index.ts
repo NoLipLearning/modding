@@ -314,6 +314,7 @@ export {
   dripSpacing,
 } from './bleed';
 export * from './spikes';
+export * from './fleet';
 export * from './longGuns';
 export * from './beanbag';
 export * from './pacing';
