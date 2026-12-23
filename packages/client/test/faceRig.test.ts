@@ -507,6 +507,20 @@ describe('twice as many faces (Dec 23)', () => {
       expect(Math.max(...f.map((x) => x[k])) - Math.min(...f.map((x) => x[k])), k).toBeLessThan(0.08);
   });
 
+  it('show the whites of eyes that look aside, so you can tell where they look', () => {
+    const whites = (look: number) => {
+      const f = film(4, 400, () => ({ mood: 'nervous', under: 'nervous', look })).slice(100);
+      return f.reduce((n, x) => n + x.white, 0) / f.length;
+    };
+    const calm = (look: number) => {
+      const f = film(4, 400, () => ({ mood: 'calm', under: 'calm', look })).slice(100);
+      return f.reduce((n, x) => n + x.white, 0) / f.length;
+    };
+    expect(calm(0.9)).toBeGreaterThan(0.6);
+    expect(calm(0)).toBeLessThan(0.3);
+    expect(whites(0.9)).toBeGreaterThan(whites(0));
+  });
+
   it('take a knock three different ways, and get over each', () => {
     for (const way of [0, 1, 2]) {
       pin.flinch = way;
