@@ -237,12 +237,16 @@ def latest_lines(live: Live | None = None) -> list:
                 raise SystemExit(f'Cannot read {REPO / "content/voices/lines.json"}. Run this from the game folder.')
             if live:
                 live.log('Line list: content/voices/lines.json in this folder (could not reach GitHub).', 'warn')
-        there = {f'{l["voice"]}/{l["key"]}' for l in _LINES}
-        for l in next_batch().get('lines', []):
+        there = {f'{l["voice"]}/{l["key"]}': l for l in _LINES}
+        new = next_batch()
+        # Two spellings can share a key ("Ow! Ow.", "Ow! Ow!"): the shared voices' own lines come first, so theirs counts.
+        for l in sorted(new.get('lines', []), key=lambda l: not l['who'].startswith(('officer', 'radio-units', 'x-'))):
             if l['k'] not in there:
-                there.add(l['k'])
                 voice, key = l['k'].split('/')
-                _LINES.append(dict(voice=voice, key=key, text=l['t']))
+                there[l['k']] = dict(voice=voice, key=key, text=l['t'])
+                _LINES.append(there[l['k']])
+            if l.get('how') and l['who'] == 'officer':  # a cast person's delivery is theirs alone, not the shared voice's
+                there[l['k']]['how'] = l['how']
     return _LINES
 
 
@@ -279,10 +283,12 @@ def earlier_takes(dirs: list[Path]) -> dict[str, Path]:
 
 
 class Job:
-    __slots__ = ('voice', 'key', 'text', 'attempt')
+    __slots__ = ('voice', 'key', 'text', 'attempt', 'how', 'say')
 
     def __init__(self, l: dict, attempt: int = 0):
         self.voice, self.key, self.text, self.attempt = l['voice'], l['key'], l['text'], attempt
+        self.how = l.get('how') or ''  # how it is said, over the voice: "shouting, out of breath"
+        self.say = l.get('say', self.how)  # the same, but '' for a second take without it
 
     @property
     def name(self) -> str:
@@ -463,7 +469,8 @@ class Checker:
         if self.unheard:
             self.live.log(f'Nobody checked the words of {self.unheard} clips: the word check was off or not ready.', 'warn')
 
-    def check(self, a, text: str) -> list[str]:
+    def check(self, a, text: str, how: str = '') -> list[str]:
+        """how: the style words it was made with, which must not be heard in it."""
         import numpy as np
         problems = []
         dur = len(a) / SR
@@ -480,11 +487,14 @@ class Checker:
         tail = a[-int(0.04 * SR):] if len(a) > SR // 10 else a
         if len(a) > SR // 2 and float(np.sqrt(np.mean(tail ** 2))) > 0.25 * max(peak, 1e-6):
             problems.append('cut off at the end')
-        if self.ear and n >= 3 and not problems:
+        aloud = {w for w in words(how) if len(w) > 3} - set(words(text))
+        if self.ear and (n >= 3 or aloud) and not problems:
             heard = self.ear.hear(a)
             if heard is None:
                 self.unheard += 1
-            elif (score := likeness(text, heard)) < 0.6:
+            elif said := aloud & set(words(heard)):
+                problems.append(f'said its own direction out loud ({", ".join(sorted(said))}): heard "{heard[:80]}"')
+            elif n >= 3 and (score := likeness(text, heard)) < 0.6:
                 problems.append(f'words differ ({score:.0%}): heard "{heard[:80]}"')
         return problems
 
@@ -645,7 +655,7 @@ class Voice:
         return self.cache[path]
 
     def say(self, job: Job, fast: bool | None = None):
-        return self.make(job.text, job.voice, seed_for(job.key, job.text, job.attempt), fast=fast)
+        return self.make(job.text, job.voice, seed_for(job.key, job.text, job.attempt), style=job.say, fast=fast)
 
     def make(self, text: str, ref, seed: int, style: str = '', steps: int = STEPS, cfg: float = CFG,
              fast: bool | None = None):
@@ -711,13 +721,29 @@ class Voice:
 def stamp(job: Job) -> str:
     ref = reference(job.voice)
     ref_hash = hashlib.sha256(ref.read_bytes()).hexdigest() if ref.exists() else 'none'
-    return hashlib.sha256(f'{SETTINGS}|{job.voice}|{ref_hash}|{job.text}'.encode()).hexdigest()
+    return styled(hashlib.sha256(f'{SETTINGS}|{job.voice}|{ref_hash}|{job.text}'.encode()).hexdigest(), job.how)
+
+
+def styled(sig: str, how: str) -> str:
+    """A clip's stamp with how it is said. Only added when there is a direction, so no other clip goes stale."""
+    return f'{sig}+{hashlib.sha256(how.encode()).hexdigest()[:12]}' if how else sig
+
+
+def same(saved: str | None, sig: str) -> bool:
+    """Is the finished clip still right? Directions live in next-batch.json, so once that file is gone the line asks for
+    none: a clip made with one still counts."""
+    return bool(saved) and (saved == sig or ('+' not in sig and saved.split('+')[0] == sig))
+
+
+def plainer(how: str, problems: list[str]) -> str:
+    """The direction for a second take: none, if the first one's words went wrong because of it."""
+    return '' if any(p.startswith(('said its', 'words differ', 'too long')) for p in problems) else how
 
 
 def finished(out: Path, job: Job, sig: str) -> bool:
     base = out / job.voice / job.key
     try:
-        return base.with_suffix('.m4a').exists() and base.with_suffix('.sig').read_text() == sig
+        return base.with_suffix('.m4a').exists() and same(base.with_suffix('.sig').read_text(), sig)
     except OSError:
         return False
 
@@ -840,7 +866,7 @@ def run(args, live: Live) -> int:
                 write_wav(base.with_suffix('.wav'), a)
                 live.time('save', time.perf_counter() - t)
                 t = time.perf_counter()
-                problems = checker.check(a, job.text)
+                problems = checker.check(a, job.text, job.say)
                 live.time('check', time.perf_counter() - t)
                 if problems and job.attempt == first_take.get(job.name, job.attempt):  # one retake, then a human listens
                     with state_lock:
@@ -848,7 +874,7 @@ def run(args, live: Live) -> int:
                         attempts[job.name] = job.attempt + 1
                         write_json(args.out / 'attempts.json', attempts)
                     live.log(f'RETAKE {job.name}: {"; ".join(problems)}', 'warn')
-                    retakes.put(Job(dict(voice=job.voice, key=job.key, text=job.text), job.attempt + 1))
+                    retakes.put(Job(dict(voice=job.voice, key=job.key, text=job.text, how=job.how, say=plainer(job.say, problems)), job.attempt + 1))
                     continue
                 t = time.perf_counter()
                 to_m4a(base.with_suffix('.wav'), base.with_suffix('.m4a'))
