@@ -31,7 +31,7 @@ const CALLS: Record<string, TalkCall & { radioOver: number; longLines: number; q
     seed: 14,
     mode: 'comply',
     temper: 'hostile',
-    radioOver: 2,
+    radioOver: 1,
     longLines: 0,
     quiet: 4,
   },
@@ -69,5 +69,13 @@ describe('dialogue score', () => {
     for (let seed = 100; seed < 120; seed++)
       wrong += talkScore({ incident: 'traffic-stop', seed, mode: 'comply', temper: 'calm' }, 25).wrongMood;
     expect(wrong).toBe(0);
+  });
+
+  // Was 2.8 a stop: dispatch started in the breath before the officer spoke, under him and under the answer.
+  test('dispatch rarely talks over a traffic stop', () => {
+    let over = 0;
+    for (let seed = 1; seed <= 10; seed++)
+      over += talkScore({ incident: 'traffic-stop', seed, mode: 'comply', temper: 'nervous' }).radioOver;
+    expect(over / 10).toBeLessThanOrEqual(1.5);
   });
 });
