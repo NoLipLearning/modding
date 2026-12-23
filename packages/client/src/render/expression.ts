@@ -81,7 +81,6 @@ export function performanceAt(cue: ExpressionCue | undefined, t: number, face?: 
     !cue ||
     face === 'pain' ||
     face === 'out' ||
-    face === 'drunk' ||
     !Object.hasOwn(motion, cue.name) ||
     t < cue.from ||
     t >= (cue.release ?? cue.until)
@@ -105,6 +104,8 @@ export function performanceAt(cue: ExpressionCue | undefined, t: number, face?: 
   return {
     ...style,
     held: cue.held,
+    /** The strength without its slow start: the live face winds up and arrives in its own time. */
+    full: style.strength,
     values,
     strength: unit(strength),
     turn: unit(style.turn),

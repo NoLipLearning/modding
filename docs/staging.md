@@ -118,7 +118,20 @@ a taser, cuffs, a run, a fight. What they held falls to the ground; what they we
 - **`face`:** the face they pull from now on, whatever they are doing or saying, until the next one
   (`null`: their own again). Names: `/stage.html?show=faces`. The script's own: `yelling`, `defiant`
   (chin up, lips pressed), `hurt`. For surprise use `alarmed`, for a flat stare `deadpan`, for a smirk
-  `smug`.
+  `smug`. The 39 added on Dec 23, and when to use them:
+  - Listening and thinking: `listening`, `skeptical`, `suspicious`, `remembering`, `lightbulb`, `bored`,
+    `spacedOut`, `stubborn`, `resigned`.
+  - Hiding something: `caught`, `scheming`, `nervousLaugh`, `whispering`, `shushing`, `bitingBack`,
+    `fakeCrying`, `mockShock`.
+  - Showing off or wanting something: `bragging`, `proud`, `jealous`, `begging`, `bargaining`, `hopeful`,
+    `grateful`, `starstruck`, `lovestruck`.
+  - Angry: `fuming` (holding it in), `scoffing`, `snarling`, `sulking`.
+  - Upset or scared: `dreading`, `stunned`, `chokingUp`, `sniffling`, `wailing`.
+  - Body: `wincing`, `gagging`. Out of their mind: `delirious`, `manic`.
+
+  A face fades over about a second, eyes first and mouth last, so set the next one early rather than
+  late. Moods shape the talking by themselves (an angry person talks through the teeth).
+
 - **Pieces:** `set` is `gone`, `here`, or a word the piece's own `update` knows: a `speaker` has `on` and
   `off`, a `parkedCar` has `flash` (unlocked by a key fob) and `shut` (its open door closes).
 
