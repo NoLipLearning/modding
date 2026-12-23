@@ -177,10 +177,61 @@ export const BEATS = [
 ] as const;
 export type BeatName = (typeof BEATS)[number];
 
+/**
+ * The officer's own hands, seen in front of the bodycam: every move a line can ask for, and how long
+ * after it starts it lands (seconds; the client draws them, gestureKeys.ts). See docs/staging.md.
+ */
+export const HANDS = {
+  point: 0.3,
+  pointHip: 0.28,
+  pointDown: 0.34,
+  pointAway: 0.42,
+  thumbBack: 0.32,
+  stop: 0.28,
+  stopBoth: 0.3,
+  handsUp: 0.42,
+  turnRound: 0.35,
+  keyTwist: 0.45,
+  wheel: 0.4,
+  dropIt: 0.36,
+  crossWrists: 0.44,
+  beckon: 0.3,
+  crook: 0.34,
+  shoo: 0.38,
+  easyNow: 0.4,
+  palm: 0.32,
+  shrug: 0.34,
+  fling: 0.3,
+  chop: 0.3,
+  chops: 0.3,
+  self: 0.32,
+  slap: 0.38,
+  count: 0.34,
+  wag: 0.3,
+  watching: 0.34,
+  hello: 0.3,
+  thumbsUp: 0.32,
+  okay: 0.32,
+  followFinger: 0.4,
+  knock: 0.28,
+  radio: 0.36,
+  handOut: 0.36,
+  license: 0.34,
+  notebook: 0.4,
+  ticket: 0.5,
+  watch: 0.5,
+  gloves: 0.5,
+  knuckles: 0.5,
+  dustOff: 0.34,
+} as const;
+export type HandName = keyof typeof HANDS;
+
 /** One beat of a line: `on` is the word (or words) of the line it lands on; left out, the line's start. */
 export const LineBeatSchema = z
   .object({
     do: z.enum(BEATS).optional(),
+    /** The officer's own hands do this. Theirs alone: whoever says the line. */
+    hands: z.enum(Object.keys(HANDS) as [HandName, ...HandName[]]).optional(),
     /** Pulls this face from here on (null: lets the held face go). */
     face: z.enum(FACES).nullable().optional(),
     on: z.string().min(1).optional(),
@@ -191,7 +242,10 @@ export const LineBeatSchema = z
     hand: z.enum(['left', 'right']).optional(),
   })
   .strict()
-  .refine((b) => b.do !== undefined || b.face !== undefined, 'a beat does something or pulls a face');
+  .refine(
+    (b) => b.do !== undefined || b.face !== undefined || b.hands !== undefined,
+    'a beat does something or pulls a face',
+  );
 export type LineBeat = z.infer<typeof LineBeatSchema>;
 
 const ArmsS = z.enum(ARMS);

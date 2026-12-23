@@ -1,4 +1,4 @@
-import type { BeatName } from '@ci/shared';
+import type { BeatName, HandName } from '@ci/shared';
 import { follow, roll, slopes, spring, type Curve } from './handMath';
 import { POSES } from './handPoses';
 import { POSE_N } from './handRig';
@@ -268,6 +268,7 @@ export function eventGesture(e: {
   how?: string;
   id?: string;
   do?: BeatName;
+  hands?: HandName;
 }): GestureId | null {
   switch (e.type) {
     case 'ask':
@@ -297,7 +298,7 @@ export function eventGesture(e: {
     case 'roomCleared':
       return 'okay';
     case 'beat':
-      return BEAT_HANDS[e.do!] ?? null;
+      return e.hands ?? BEAT_HANDS[e.do!] ?? null;
     default:
       return null;
   }

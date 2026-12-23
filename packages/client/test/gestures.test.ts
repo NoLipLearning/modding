@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, test } from 'vitest';
+import { HANDS, type HandName } from '@ci/shared';
 import {
   bandageLook,
   blendHands,
@@ -165,4 +166,12 @@ describe("the officer's own hands", () => {
     all();
     expect(count()).toBe(first);
   });
+});
+
+test('every move a line can ask for is drawn, and lands when the game rules say it does', () => {
+  for (const [id, lands] of Object.entries(HANDS)) {
+    expect(GESTURE_IDS, id).toContain(id);
+    expect(gestureContact(id as (typeof GESTURE_IDS)[number]), id).toBe(lands);
+    expect(eventGesture({ type: 'beat', hands: id as HandName })).toBe(id);
+  }
 });

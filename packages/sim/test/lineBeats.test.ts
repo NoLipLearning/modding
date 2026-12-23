@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BEATS, buildCatalog } from '@ci/shared';
+import { BEATS, HANDS, LineBeatSchema, buildCatalog } from '@ci/shared';
 import {
   autoBeats,
   beatInfo,
@@ -12,6 +12,7 @@ import {
 } from '../src/index';
 import { POSE_KEYS, POSES } from '../src/skeleton';
 import { wordTime } from '../src/beats';
+import { lineActs } from '../src/dialogue/gestures';
 import { contentFolder } from './content';
 
 const REAL = buildCatalog(contentFolder('levels'), contentFolder('real'));
@@ -53,6 +54,31 @@ describe('beats: what people do on the words they say', () => {
     expect(autoBeats('Step out of the car.', 'officer', 2, 'driver').map((b) => b.who)).toContain('driver');
   });
 
+  it("the officer's hands fit the words of an order", () => {
+    const hands = (text: string) => autoBeats(text, 'officer', 3).map((b) => b.hands)[0];
+    expect(hands('Sir, put your hands behind your back.')).toBe('crossWrists');
+    expect(hands('Turn around for me.')).toBe('turnRound');
+    expect(hands('Okay, just take it easy.')).toBe('easyNow');
+    expect(hands('I need your license and registration.')).toBe('handOut');
+    expect(Object.keys(HANDS)).toContain(hands('You were doing sixty.')!);
+  });
+
+  it('a line can ask for a move of the officer by name, and not for one that does not exist', () => {
+    expect(LineBeatSchema.safeParse({ hands: 'count', on: 'two' }).success).toBe(true);
+    expect(LineBeatSchema.safeParse({ hands: 'juggle' }).success).toBe(false);
+  });
+
+  it('in an ordinary call the officer talks with empty hands only, and the words of an order wait for its own move', () => {
+    const w = createWorld(REAL.levels[CALL.level]!, CALL, { seed: 3, driverMode: 'asHappened' });
+    Object.assign(w.officer.pos, w.driver.pos, { x: w.driver.pos.x + 2 });
+    const line = { type: 'cmd', id: 'x', text: 'So I am telling you now, take it easy, all right?', dur: 3 };
+    const own = () => lineActs(w, line).filter((a) => a.hands);
+    expect(own()[0]!.hands).toBe('easyNow');
+    expect(own()[0]!.at).toBeGreaterThan(w.t + 0.8);
+    w.officer.weapon = 1;
+    expect(own()).toEqual([]);
+  });
+
   it('every gesture written for the eighty dollar ticket is on words its line still has', () => {
     const lost = CALL.scenes!.flatMap((s) =>
       s.nodes.flatMap((n) =>
@@ -84,7 +110,7 @@ describe('beats: what people do on the words they say', () => {
     expect(hands).toBeGreaterThanOrEqual(4);
   });
 
-  it('a call that does not ask for it gets none', () => {
+  it('a call that does not ask for it gets none from its scenes, only the hands of ordinary talk', () => {
     const plain = {
       ...CALL,
       scenes: CALL.scenes!.map(({ acted: _, ...s }) => ({
@@ -101,6 +127,7 @@ describe('beats: what people do on the words they say', () => {
     };
     const { w, did } = stand(plain, 40);
     expect(did.size).toBe(0);
-    expect(w.events.some((e) => e.type === 'beat')).toBe(false);
+    // The officer still talks with the hands, by the rules for ordinary lines (gestures.ts).
+    expect(w.events.some((e) => e.type === 'beat' && e.do)).toBe(false);
   });
 });
