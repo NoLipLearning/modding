@@ -1,6 +1,15 @@
 import { rememberShot } from './recorder';
 import { normalize, type Hit, type Vec3, type Zone } from '@ci/shared';
-import { damageDriver, hitCivilian, noteForce, partnerHit, threatNow } from './combat';
+import {
+  atCritters,
+  critterShot,
+  damageDriver,
+  hitCivilian,
+  noteForce,
+  partnerHit,
+  threatNow,
+  VERMIN,
+} from './combat';
 import { noteWound } from './bleed';
 import { DEFAULT_EQUIPMENT } from './equipment';
 import { limbFrom, takeLimb } from './limbs';
@@ -87,18 +96,24 @@ export function fireShotgun(world: World, eye: Vec3, fwd: Vec3): void {
   const main =
     [...onSuspect].sort((x, y) => y.dmg - x.dmg)[0] ??
     pellets.find((p) => p.hit?.kind === 'civilian') ??
+    pellets.find((p) => p.hit?.kind === 'world' && p.hit.tag.startsWith('critter:')) ??
     pellets[0]!;
   const si = main.hit?.kind === 'driver' ? (main.hit.si ?? 0) : targetSuspect(world);
+  const pest = atCritters(
+    world,
+    pellets.map((p) => p.hit),
+  );
   asSuspect(world, si, () => {
-    const th = threatNow(world);
+    const th = pest ? VERMIN : threatNow(world);
     rememberShot(world, si);
-    noteForce(world, 'shot');
+    if (!pest) noteForce(world, 'shot');
     world.events.push({
       t: world.t,
       type: 'shot',
       by: 'officer',
       weapon: 'pistol',
       gun: 'shotgun',
+      ...(pest ? { critter: true } : {}),
       from: eye,
       dir: main.dir,
       justified: th.threat,
@@ -161,5 +176,6 @@ export function fireShotgun(world: World, eye: Vec3, fwd: Vec3): void {
   const cops = new Set(
     pellets.flatMap((p) => (p.hit?.kind === 'world' && p.hit.tag.startsWith('officer:') ? [p.hit.tag] : [])),
   );
+  for (const p of pellets) if (p.hit) critterShot(world, p.hit, 'shotgun', p.dir);
   for (const tag of cops) partnerHit(world, Number(tag.slice(8)), world.officers.indexOf(o));
 }

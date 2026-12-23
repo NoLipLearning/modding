@@ -22,6 +22,7 @@ export {
   predictOfficer,
   viewAs,
 } from './world';
+export { CRITTER_POSE, CRITTER_STRIDE, crittersLeft, crittersUp, startFlood } from './critters';
 export { findPath, navGrid, walkable } from './nav';
 export { pointAt } from './points';
 export { pulledOut } from './acting';
