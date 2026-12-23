@@ -142,7 +142,7 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Twelve, caller says she has anywhere from 50 to 100 raccoons."
+      "text": "Twelve, caller says she has anywhere from fifty to a hundred raccoons."
     },
     {
       "at": 7,
@@ -170,7 +170,7 @@
         "glasses": false,
         "vest": true
       },
-      "say": ["I'm just here to see it.", "I thought you were playing."]
+      "say": ["I just came to see it.", "Don't mind me."]
     }
   ],
   "pain": {
@@ -190,7 +190,11 @@
     }
   },
   "lines": {
-    "agit": ["They're all in the back.", "I can't live like this.", "See, that one's looking at you."],
+    "agit": [
+      "There was one on the roof of my car.",
+      "I had to climb over them.",
+      "See, that one's looking at you."
+    ],
     "gunOut": ["Are you allowed to do that?", "Oh. Is that for them?"],
     "reach": ["It's my phone."],
     "recording": ["I'm gonna take a picture."],
@@ -563,7 +567,7 @@
             },
             {
               "who": "driver",
-              "say": "I have anywhere between 50 and 100 of these things. And-"
+              "say": "I have anywhere between fifty and a hundred of these things. And-"
             },
             {
               "who": "officer",
@@ -576,7 +580,7 @@
             },
             {
               "who": "driver",
-              "say": "It's between September 1 and the middle of March. But there's between 50 and 100 of them. And they're coming after me."
+              "say": "It's between September first and the middle of March. But there's between fifty and a hundred of them. And they're coming after me."
             },
             {
               "who": "driver",
@@ -598,7 +602,7 @@
             },
             {
               "who": "driver",
-              "say": "Because they can't do it, and because this is only a half acre. It has to be 5 acres before, um, a tra- a trap-"
+              "say": "Because they can't do it, and because this is only a half acre. It has to be five acres before, um, a tra- a trap-"
             },
             {
               "who": "officer",
@@ -607,7 +611,7 @@
             },
             {
               "who": "driver",
-              "say": "This about 6 weeks.",
+              "say": "This about six weeks.",
               "gap": 0
             },
             {
@@ -616,7 +620,7 @@
             },
             {
               "who": "driver",
-              "say": "I've been here 38 years."
+              "say": "I've been here thirty-eight years."
             },
             {
               "who": "officer",
@@ -667,7 +671,7 @@
             },
             {
               "who": "driver",
-              "say": "I went 30 hours without feeding them, and they were all over everything. I can't do that."
+              "say": "I went thirty hours without feeding them, and they were all over everything. I can't do that."
             }
           ],
           "fork": {
@@ -749,7 +753,7 @@
             },
             {
               "who": "driver",
-              "say": "And, and, and I talked to this guy named Carl Beagle. He wanted like $500 a raccoon, and he was going to play the game."
+              "say": "And, and, and I talked to this guy named Carl Beagle. He wanted like five hundred dollars a raccoon, and he was going to play the game."
             },
             {
               "who": "officer",
@@ -871,7 +875,7 @@
             },
             {
               "who": "driver",
-              "say": "The man is telling me he, he isn't a hunter anyway. I got 50 and 100 of these things that have been around here for the last 6 weeks."
+              "say": "The man is telling me he, he isn't a hunter anyway. I got fifty and a hundred of these things that have been around here for the last six weeks."
             },
             {
               "who": "driver",
@@ -926,7 +930,7 @@
             },
             {
               "who": "driver",
-              "say": "You guys are super. This has been like 6 weeks of calling everyone, and I go to every... The next person, um, that they refer me to."
+              "say": "You guys are super. This has been like six weeks of calling everyone, and I go to every... The next person, um, that they refer me to."
             },
             {
               "who": "driver",
@@ -1023,7 +1027,7 @@
             },
             {
               "who": "driver",
-              "say": "And it is funny, too, when you think about it. But these are all young animals, they're 4 and 6 months old."
+              "say": "And it is funny, too, when you think about it. But these are all young animals, they're four and six months old."
             },
             {
               "who": "driver",
@@ -1079,7 +1083,7 @@
             },
             {
               "who": "driver",
-              "say": "But I had a trapper that, that, he wanted $400 to come up here every day after he sets the trap. And I said, what are you talking about? He said, well, on the days they're in the traps."
+              "say": "But I had a trapper that, that, he wanted four hundred dollars to come up here every day after he sets the trap. And I said, what are you talking about? He said, well, on the days they're in the traps."
             },
             {
               "who": "driver",
@@ -1087,7 +1091,7 @@
             },
             {
               "who": "driver",
-              "say": "And he didn't like that. Plus, I figured out at, at least 50 of these raccoons. I can't afford $25,000.",
+              "say": "And he didn't like that. Plus, I figured out at, at least fifty of these raccoons. I can't afford twenty-five thousand dollars.",
               "gap": 0.6
             },
             {
@@ -1293,7 +1297,7 @@
             },
             {
               "who": "driver",
-              "say": "What? When I got here, 38 years ago.",
+              "say": "What? When I got here, thirty-eight years ago.",
               "gap": 0.6
             },
             {
@@ -1305,7 +1309,7 @@
             "choices": [
               {
                 "label": "What's the average been?",
-                "say": "What's the average been, the last 38 years? Just a couple raccoons?",
+                "say": "What's the average been, the last thirty-eight years? Just a couple raccoons?",
                 "next": "average"
               },
               {
@@ -1325,7 +1329,7 @@
           "steps": [
             {
               "who": "officer",
-              "say": "What's the average been, the last 38 years? Just a couple raccoons?"
+              "say": "What's the average been, the last thirty-eight years? Just a couple raccoons?"
             }
           ],
           "next": "average"
@@ -1369,7 +1373,7 @@
             },
             {
               "who": "driver",
-              "say": "But this group has been sitting around. I waited, it was 1:30 this morning before I could get my cat in, the one that stays in. And he waited, the all clear, and then I got him in there."
+              "say": "But this group has been sitting around. I waited, it was one thirty this morning before I could get my cat in, the one that stays in. And he waited, the all clear, and then I got him in there."
             },
             {
               "who": "driver",
@@ -1395,7 +1399,7 @@
             },
             {
               "who": "officer",
-              "say": "So, 35 years ago you first started feeding small animals, and then all of a sudden did it explode like this?"
+              "say": "So, thirty-five years ago you first started feeding small animals, and then all of a sudden did it explode like this?"
             },
             {
               "who": "driver",
@@ -1404,7 +1408,7 @@
             },
             {
               "who": "officer",
-              "say": "Six weeks ago, all of a sudden, you had like 100 raccoons?"
+              "say": "Six weeks ago, all of a sudden, you had like a hundred raccoons?"
             },
             {
               "who": "driver",
@@ -1417,7 +1421,7 @@
             },
             {
               "who": "officer",
-              "say": "So, before 6 weeks ago, how many on average would come up here that you'd feed?"
+              "say": "So, before six weeks ago, how many on average would come up here that you'd feed?"
             },
             {
               "who": "driver",
@@ -1438,7 +1442,7 @@
             },
             {
               "who": "driver",
-              "say": "Because they're all inner, their uncles and aunts and whatever. Probably six to 10, maybe, females. I never bothered, because they weren't a mess."
+              "say": "Because they're all inner, their uncles and aunts and whatever. Probably six to ten, maybe, females. I never bothered, because they weren't a mess."
             },
             {
               "who": "officer",
@@ -1561,7 +1565,7 @@
             },
             {
               "who": "driver",
-              "say": "I went 30 hours."
+              "say": "I went thirty hours."
             },
             {
               "who": "officer",

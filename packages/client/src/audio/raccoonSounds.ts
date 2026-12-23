@@ -7,7 +7,10 @@ import { synth } from './sfx';
  * What raccoons sound like, made on the spot: chitters (a quick purring rattle), a scream when they
  * jump or get hit, claws and leaves underfoot when there are a lot of them.
  */
-const { noiseHit, tone, log, out } = synth;
+const noiseHit: typeof synth.noiseHit = (...a) => synth.noiseHit(...a);
+const tone: typeof synth.tone = (...a) => synth.tone(...a);
+const log: typeof synth.log = (...a) => synth.log(...a);
+const out: typeof synth.out = (...a) => synth.out(...a);
 const r = (a: number, b: number) => a + Math.random() * (b - a);
 
 function chitter(at: Vec3, vol = 0.09): void {
