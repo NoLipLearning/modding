@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { buildCatalog, dist2d, type Vec3 } from '@ci/shared';
 import {
   callEnding,
+  callLooks,
   canClear,
   computeReview,
   createWorld,
@@ -344,5 +345,10 @@ describe('the eighty dollar ticket', { timeout: 90_000 }, () => {
 
   it('comes out the same from the same keys', () => {
     expect(stateHash(asItWas(7))).toBe(stateHash(asItWas(7)));
+  });
+
+  it('never rolls a hat over the hair the call describes', () => {
+    for (let seed = 1; seed <= 200; seed++)
+      expect(callLooks(CALL, seed).driver.hat, `seed ${seed}`).toBeUndefined();
   });
 });

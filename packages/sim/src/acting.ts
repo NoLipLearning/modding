@@ -69,10 +69,10 @@ const ELBOW = pose({
   shRx: 0.95,
   shRz: -0.4,
   elR: -0.12,
-  hipLx: -0.72,
-  kneeL: 0.08,
-  hipRx: -1.25,
-  kneeR: 1.15,
+  hipLx: -0.55,
+  kneeL: 0.05,
+  hipRx: -1.2,
+  kneeR: 1.35,
 });
 const HANDS_KNEES = over(POSES.crawl, { headX: -0.35 });
 /** Folded over the knees, chest low, the right arm in somebody else's hands: out to the side. */
@@ -100,9 +100,9 @@ const CUFFED_SIT = pose({
   hipsRX: -0.12,
   spineX: 0.18,
   headX: -0.12,
-  hipLx: -1.38,
+  hipLx: -1.24,
   kneeL: 0.12,
-  hipRx: -1.42,
+  hipRx: -1.22,
   kneeR: 0.06,
 });
 const CUFFED_STAND = pose({ ...CUFFS, spineX: 0.12, headX: 0.05 });

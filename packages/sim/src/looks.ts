@@ -176,6 +176,8 @@ export function callLooks(
   const rolled = rollLook(seed, 'driver');
   if (pinned && (pinned.top !== undefined || pinned.bottom !== undefined) && !pinned.outfit)
     rolled.outfit = 'tee';
+  // A call that names the hairdo wants it seen: a rolled cap would sink into it, all but the brim.
+  if (pinned?.hairdo) delete rolled.hat;
   // The comic cast (plan 13): dress the suspect as one unless the call pins his clothes.
   const cast = castFor(seed, 'driver');
   // Every written call's suspect is a "he" (the dispatcher says "Male, forty-one"), so suspects are men
