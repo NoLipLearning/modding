@@ -164,7 +164,7 @@ export function createFaceRig(o: {
       fem,
       old,
       dark: new THREE.Color(skin).getHSL({ h: 0, s: 0, l: 0 }).l < 0.3,
-      tooth: !old && (o.quirk & 3) === 0,
+      tooth: !old && (o.quirk & 7) === 0,
       ...(old ? { brow: '#6d5f57', browW: 0.0105 } : fem ? { browW: 0.011 } : {}),
     };
     if (old !== style.old) actor = createActor(o.seed, restingFace(o.quirk, old));
@@ -281,7 +281,7 @@ export function createFaceRig(o: {
       const input: Input = {
         mood: p ? p.name : face,
         under: face,
-        level: p ? p.strength : 1,
+        level: p ? p.full : 1,
         look,
         lookY,
         lips: i.speaking?.track ?? null,
@@ -291,6 +291,7 @@ export function createFaceRig(o: {
         hurtL,
         hurtR,
       };
+      if (jump) actor.forget();
       if (jump) for (let k = 0; k < 14; k++) actor.update(0.1, { ...input, lips: null, rough: 0 });
       const a = actor.update(jump ? 0 : dt, input);
       frame = a;

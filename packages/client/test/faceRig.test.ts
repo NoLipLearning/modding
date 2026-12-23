@@ -1,13 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { POSES } from '@ci/sim';
+import { performanceAt } from '../src/render/expression';
+import type { LipTrack } from '../src/audio/lipSync';
 import { mimed } from '../src/audio/lipWorker';
 import { MouthTrack } from '../src/audio/mouthTrack';
-import { createActor, EXPRESSIONS, type ActorFrame, type Input } from '../src/render/faceActing';
+import { aim, createActor, EXPRESSIONS, pin, type ActorFrame, type Input } from '../src/render/faceActing';
 import { bendPoint, bentMade, createBend } from '../src/render/faceBend';
 import { createSlosh, drawEvery, facesDrawn, lookFrom } from '../src/render/faceRig';
 import { createHumanView, type HumanColors } from '../src/render/humanView';
-import { dropBody } from '../src/views';
+import { civFace, dropBody } from '../src/views';
 
 const LOOK: HumanColors = { skin: 0xd9a47c, top: 0x5a6a8a, bottom: 0x2a3550, hair: 0x202020, sex: 'm' };
 const STILL = {
@@ -350,5 +352,173 @@ describe('lips', () => {
     expect(m.speaking('a')!.at).toBeCloseTo(0.325, 3);
     stop();
     expect(m.speaking('a')).toBeUndefined();
+  });
+});
+
+describe('twice as many faces (Dec 23)', () => {
+  const film = (seed: number, n: number, input: (i: number) => Input) => {
+    const a = createActor(seed);
+    return Array.from({ length: n }, (_, i) => a.update(1 / 60, input(i)));
+  };
+  afterEach(() => {
+    delete pin.other;
+    delete pin.hurt;
+    delete pin.flinch;
+  });
+
+  it('are all different from each other: no two expressions rest on nearly the same face', () => {
+    expect(EXPRESSIONS.length).toBeGreaterThanOrEqual(78);
+    for (const a of EXPRESSIONS)
+      for (const b of EXPRESSIONS) {
+        if (a >= b) continue;
+        const x = aim(a);
+        const y = aim(b);
+        const apart = (Object.keys(x) as (keyof typeof x)[]).reduce((n, k) => n + Math.abs(x[k] - y[k]), 0);
+        expect(apart, `${a} and ${b}`).toBeGreaterThan(1.2);
+      }
+  });
+
+  it('every mood can be worn two ways, and people keep the way they have', () => {
+    for (const mood of ['calm', 'nervous', 'drunk', 'hostile', 'pain', 'out'] as const) {
+      const [a, b] = [aim(mood), aim(mood, {}, true)];
+      const apart = (Object.keys(a) as (keyof typeof a)[]).reduce((n, k) => n + Math.abs(a[k] - b[k]), 0);
+      expect(apart, mood).toBeGreaterThan(0.7);
+    }
+    const f = film(3, 1800, () => ({ mood: 'nervous', under: 'nervous' })).slice(120);
+    const smiles = f.map((x) => x.smile);
+    expect(Math.max(...smiles) - Math.min(...smiles)).toBeLessThan(0.6);
+  });
+
+  it('a drunk who pulls a face is still a drunk', () => {
+    pin.other = false;
+    const plain = film(2, 200, () => ({ mood: 'smug', under: 'calm' })).at(-1)!;
+    const drunk = film(2, 200, () => ({ mood: 'smug', under: 'drunk' })).at(-1)!;
+    expect(drunk.drunk).toBeGreaterThan(0.8);
+    expect(plain.drunk).toBeLessThan(0.05);
+    expect(drunk.smile).toBeGreaterThan(0.5);
+  });
+
+  it('talk in the mood they are in, and the lips still close on an M', () => {
+    const n = 200;
+    const flat = (v: number) => new Float32Array(n).fill(v);
+    const say = (mood: Input['mood'], sound: Partial<LipTrack>) => {
+      const none = flat(0);
+      const lips = { n, jaw: none, open: none, wide: none, round: none, shut: none, bite: none, teeth: none, tongue: none, loud: flat(0.7), phones: [], beats: [], ...sound } as LipTrack; // prettier-ignore
+      return film(4, 90, (i) => ({ mood, under: 'calm', lips, at: i / 60 })).at(-1)!.lip;
+    };
+    const ah = { jaw: flat(0.8), open: flat(0.8) };
+    expect(say('furious', ah).jaw).toBeLessThan(0.6);
+    expect(say('furious', ah).teeth).toBeGreaterThan(0.5);
+    expect(say('yelling', ah).jaw).toBeGreaterThan(0.95);
+    expect(say('sheepish', ah).jaw).toBeLessThan(0.6);
+    expect(say('amused', ah).wide).toBeGreaterThan(0.4);
+    for (const mood of [...EXPRESSIONS, 'drunk', 'hostile', 'pain'] as const) {
+      expect(say(mood, { shut: flat(1) }).shut, mood).toBeGreaterThan(0.9);
+      expect(say(mood, { bite: flat(1) }).bite, mood).toBeGreaterThan(0.9);
+    }
+  });
+
+  it('let go in order: the eyes are done with a smile before the mouth is', () => {
+    let eyes = 0;
+    let mouth = 0;
+    for (let seed = 1; seed <= 10; seed++) {
+      const f = film(seed, 260, (i) => ({
+        mood: 'starstruck',
+        under: 'calm',
+        level: i < 160 ? 1 : Math.max(0, 1 - (i - 160) / 12),
+      }));
+      const half = (k: 'white' | 'smile') => {
+        const [a, b] = [f[159]![k], f[259]![k]];
+        return f.findIndex((x, i) => i > 160 && Math.abs(x[k] - b) < Math.abs(a - b) / 2) - 160;
+      };
+      eyes += half('white');
+      mouth += half('smile');
+    }
+    expect(eyes + 40).toBeLessThan(mouth);
+  });
+
+  it('come round from a tasing cross-eyed, once, and then get over it', () => {
+    const f = film(6, 700, (i) => ({ mood: i < 90 ? 'pain' : 'calm', under: 'calm', shock: i < 90 }));
+    expect(Math.max(...f.slice(110, 240).map((x) => x.cross))).toBeGreaterThan(0.5);
+    expect(Math.max(...f.slice(420).map((x) => Math.abs(x.cross)))).toBeLessThan(0.1);
+  });
+
+  /** The biggest step any part of the face makes between two pictures. */
+  const biggest = (f: ActorFrame[]) => {
+    let most = 0;
+    let where = '';
+    for (let i = 1; i < f.length; i++)
+      for (const [k, scale] of [
+        ['smile', 1],
+        ['open', 1],
+        ['bl', 1],
+        ['puffL', 1],
+        ['pitch', 6],
+        ['roll', 6],
+        ['yaw', 6],
+      ] as const) {
+        // prettier-ignore
+        const d = Math.abs(f[i]![k] - f[i - 1]![k]) * scale;
+        if (d > most) [most, where] = [d, `${k} at ${(i / 60).toFixed(2)}`];
+      }
+    return { most, where };
+  };
+
+  it('never jump: every expression, held for twenty seconds', () => {
+    for (const mood of EXPRESSIONS) {
+      const { most, where } = biggest(film(5, 1200, () => ({ mood, under: 'calm' })).slice(90));
+      expect(most, `${mood}: ${where}`).toBeLessThan(0.4); // a hard laugh reaches 0.33
+    }
+  });
+
+  it('never jump: a drunk going in and out of an expression', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const f = film(seed, 700, (i) => ({
+        mood: i % 200 < 100 ? 'drunk' : 'proud',
+        under: 'drunk',
+      }));
+      const { most, where } = biggest(f.slice(60));
+      expect(most, where).toBeLessThan(0.26);
+    }
+  });
+
+  it('a face that has faded stays faded when the next line starts', () => {
+    const previous = { name: 'laughing', from: 0, until: 5, release: 5.6 } as const;
+    const cue = { name: 'confused', from: 5.5, until: 8, previous } as const;
+    let last = performanceAt(previous as never, 5.49)!.full;
+    for (let t = 5.5; t < 6; t += 1 / 60) {
+      const p = performanceAt(cue as never, t)!;
+      if (p.name !== 'laughing') break;
+      expect(p.full).toBeLessThanOrEqual(last + 0.02);
+      last = p.full;
+    }
+  });
+
+  it('a bystander who is shot stops pulling faces: hurt, then still', () => {
+    expect(civFace(undefined, 9)).toBeUndefined();
+    const hit = { hurt: 5, dead: 8 };
+    expect([4, 6, 9].map((t) => civFace(hit, t))).toEqual([undefined, 'pain', 'out']);
+  });
+
+  it('killed while still dazed from a tasing: the face goes still', () => {
+    const mood = (i: number) => (i < 90 ? 'pain' : i < 130 ? 'calm' : 'out');
+    const f = film(6, 400, (i) => ({ mood: mood(i), under: mood(i), shock: i < 90 })).slice(200);
+    for (const k of ['open', 'tongue', 'side', 'cross'] as const)
+      expect(Math.max(...f.map((x) => x[k])) - Math.min(...f.map((x) => x[k])), k).toBeLessThan(0.08);
+  });
+
+  it('take a knock three different ways, and get over each', () => {
+    for (const way of [0, 1, 2]) {
+      pin.flinch = way;
+      const a = createActor(5);
+      const go = (n: number) =>
+        Array.from({ length: n }, () => a.update(1 / 60, { mood: 'calm', under: 'calm' }));
+      go(120);
+      const [was] = go(1);
+      a.flinch(1, 0, -1);
+      const f = go(240);
+      expect(Math.max(...f.slice(0, 30).map((x) => Math.abs(x.open - was!.open) + Math.abs(x.white - was!.white)))).toBeGreaterThan(0.3); // prettier-ignore
+      expect(f.at(-1)!.open).toBeLessThan(0.2);
+    }
   });
 });
