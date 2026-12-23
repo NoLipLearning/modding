@@ -27,12 +27,11 @@ function poses(hit: (w: ReturnType<typeof standing>) => void) {
     delete w.driver.fight;
     w.driver.state = 'standing';
     w.driver.flinch = 0;
-    // Nor are the hands they talk with: a gesture on a word moves the good arm.
+    // What his hands do while he talks is not what this is about either.
     for (let i = 0; i < 45; i++) {
+      delete w.driver.stage?.beats;
       run(w, 1 / 30);
-      delete w.floor.acts;
     }
-    expect(w.driver.stage?.beats ?? []).toEqual([]);
   }
   return { clean: clean.driver.pose, hurt: hurt.driver.pose, w: hurt };
 }

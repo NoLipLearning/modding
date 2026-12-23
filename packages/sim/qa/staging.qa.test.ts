@@ -65,7 +65,9 @@ describe.each(calls.map((c) => [c.id, c] as const))('%s', (_, call) => {
     }
     expect(stateHash(copy)).toBe(stateHash(w));
     for (const c of w.civilians) if (c.scared) expect(c.stage?.busy ?? false, c.id).toBe(false);
-    if (w.driver.state !== 'standing') expect(w.driver.stage?.busy ?? false).toBe(false);
+    // Somebody found sitting on the floor stays sitting until he is hit (homeCalls.qa.test.ts).
+    if (w.driver.state !== 'standing' && !call.roles.driver.startsDown)
+      expect(w.driver.stage?.busy ?? false).toBe(false);
   });
 });
 

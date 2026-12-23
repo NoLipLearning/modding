@@ -55,11 +55,12 @@ describe('the donut shop calls', () => {
       expect(inc).toBeDefined();
       for (const seed of [1, 2, 3]) {
         const w = createWorld(town, inc, { seed, driverMode: 'asHappened', site: 'donut-shop' });
-        // Inside the shop's walls: x 9..24, z -73.5..-60 (the back yard is just behind it).
+        // Inside the shop's walls: x 9..24, z -73.5..-60 (the back yard is just behind it). The pizza
+        // waits on the front step until its scene sends it in.
         const inShop = (p: { x: number; z: number }) => p.x > 9 && p.x < 24 && p.z > -73.5 && p.z < -57;
         expect(inShop(w.driver.pos), `${id} suspect at ${JSON.stringify(w.driver.pos)}`).toBe(true);
         for (const c of w.civilians.filter((c) => c.state !== 'gone' && !c.id.startsWith('walk')))
-          expect(inShop(c.pos), `${id} ${c.id}`).toBe(true);
+          expect(inShop(c.id === 'pizza' ? { ...c.pos, z: c.pos.z + 3 } : c.pos), `${id} ${c.id}`).toBe(true);
         for (let i = 0; i < 30 * 10; i++) step(w, emptyInput(w));
         expect(Number.isFinite(w.driver.pos.x)).toBe(true);
       }

@@ -31,6 +31,7 @@ export {
   darkAt,
   flagAt,
   propAt,
+  sceneAhead,
   sceneChoices,
   sceneDark,
   sceneHolds,

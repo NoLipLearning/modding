@@ -10,6 +10,20 @@ const lengths = read<{ seconds: Record<string, number> }>(
   '../../../content/dialogue/lineLengths.json',
 ).seconds;
 
+const cast = read<{ seconds: Record<string, number> }>('../../../content/voices/cast.json').seconds;
+const levels = read<Record<string, number>>('../public/voice/castLevels.json');
+
+describe("people's own takes are brought up to talking level", () => {
+  test('soft takes have a gain, within limits, and only for takes there are', () => {
+    expect(Object.keys(levels).length).toBeGreaterThan(500);
+    for (const [id, gain] of Object.entries(levels)) {
+      expect(cast[id], id).toBeGreaterThan(0);
+      expect(gain, id).toBeGreaterThan(1);
+      expect(gain, id).toBeLessThanOrEqual(5);
+    }
+  });
+});
+
 describe('voice clips are played without their dead air', () => {
   test('every clip has its window and level in the table (run "npm run line-lengths" after a voice run)', () => {
     const ids = Object.keys(index);

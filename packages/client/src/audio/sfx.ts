@@ -635,6 +635,37 @@ export const sfx = {
       noiseHit(d, 0.05, 900, 300, 0.35, 'lowpass', 0.8, start + 0.02);
     }
   },
+  /** An electric hedge trimmer indoors, given one squeeze by somebody who shouldn't: winds up, chatters, stops. */
+  trimmer(at?: Vec3) {
+    log('trimmer');
+    const d = out(at);
+    tone(d, 70, 0.18, 0.3, 'sawtooth', 118);
+    tone(d, 118, 0.75, 0.3, 'sawtooth', 124, 0.18);
+    tone(d, 122, 0.3, 0.22, 'sawtooth', 45, 0.93);
+    for (let i = 0; i < 16; i++) noiseHit(d, 0.025, 3200, 2400, 0.22, 'bandpass', 2, 0.14 + i * 0.052);
+  },
+  /** A loaf from Tuesday on a counter: it doesn't sound like bread. */
+  breadKnock(at?: Vec3) {
+    log('breadKnock');
+    const d = out(at);
+    for (const start of [0, 0.24]) {
+      tone(d, 310, 0.07, 0.5, 'triangle', 190, start);
+      noiseHit(d, 0.03, 2600, 900, 0.4, 'bandpass', 1.4, start);
+    }
+  },
+  /** The bell over a shop door. */
+  shopBell(at?: Vec3) {
+    log('shopBell');
+    const d = out(at);
+    for (const [start, vol] of [
+      [0, 0.24],
+      [0.16, 0.15],
+      [0.3, 0.09],
+    ] as const) {
+      tone(d, 2093, 0.7, vol, 'sine', undefined, start);
+      tone(d, 5274, 0.35, vol * 0.4, 'sine', undefined, start);
+    }
+  },
   taser(at?: Vec3) {
     log('taser');
     const d = out(at);

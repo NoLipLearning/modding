@@ -22,11 +22,11 @@
       },
       {
         "k": "Caller",
-        "v": "Rosa: A vendor is selling imported peaches as local. He refuses to pack up."
+        "v": "Market manager: a vendor is selling peaches as local and won't pack up"
       },
       {
         "k": "History",
-        "v": "The crate says Georgia underneath the handwritten sign."
+        "v": "He has had the same spot for thirty-one years."
       },
       {
         "k": "Units",
@@ -41,7 +41,7 @@
       "look": {
         "top": 11363128
       },
-      "escapeRadio": "Unit 12, copy. Last seen on foot near Birch Market.",
+      "escapeRadio": "Twelve, copy, on foot from Birch Market.",
       "temper": null,
       "onSight": true
     }
@@ -54,73 +54,52 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, respond to {address}. A vendor is selling imported peaches as local. He refuses to pack up."
+      "text": "Unit twelve, Birch Market, {address}. Vendor won't pack up. The manager says his peaches aren't local."
     },
     {
       "at": 34,
-      "text": "The manager says to look under the handwritten sign."
+      "text": "Twelve, she says look under the sign."
     }
   ],
   "commandText": {
-    "explain": "Len, put the sign away and take the fruit home. Rosa needs this walkway clear."
+    "explain": "Sir, it's her market. You can't sell them as local if they came off a truck."
   },
   "lines": {
     "agit": [
-      "I drove them here myself.",
-      "Ask anybody. I was here at five this morning.",
-      "Go on, try one before you write anything down."
+      "Four dollars a bag!",
+      "Try one! Before you say anything, try one!",
+      "I've been here since five!",
+      "You're scaring off the customers!"
     ],
     "gunOut": [
-      "Hey! Put that away!",
-      "My hands are up. Look at me.",
-      "Okay, okay! It's fruit, man! It's just fruit!",
-      "Put that away! I sell peaches!"
-    ],
-    "reach": [
-      "I was getting the invoice.",
-      "I've got the receipt folded up in here.",
-      "It's a pen! I'm writing you a coupon!"
-    ],
-    "recording": [
-      "Mind getting the name of the stand in there?",
-      "Film the fruit while you're at it.",
-      "Get my good side. The one by the peaches."
-    ],
-    "stall": [
-      "I've got a customer coming back with cash.",
-      "Let me finish weighing these.",
-      "Hold on, the scale's still settling."
+      "Whoa! It's a farmer's market!",
+      "I've got peaches in my hands!",
+      "There's kids here, come on!"
     ],
     "refuse": [
-      "Don't go through my till.",
-      "Leave the boxes where they are.",
-      "Those are organic. Don't touch them with your cop hands."
+      "No, sir. You're not going through my truck.",
+      "I paid for this spot.",
+      "Not without a warrant for the fruit."
+    ],
+    "stall": ["Let me ring this lady up.", "One more sale.", "I've gotta cover these first."],
+    "recording": [
+      "Get the sign! Get the sign in it!",
+      "Put me on the news, I don't care.",
+      "You getting the honey guy too?"
     ],
     "yelled": [
-      "Rosa, I can hear you from here!",
-      "Hey, the whole street can hear you.",
-      "Volume, officer. The peaches bruise."
+      "I sell for a living! I'm louder than you!",
+      "Don't yell, they bruise.",
+      "I hear you! I hear you!"
     ],
     "calmOk": [
-      "I'll get the truck.",
-      "Okay. Just let me put the soft ones on top.",
-      "Fine. I'll take my local fruit somewhere more local."
+      "Alright. I'll get the truck.",
+      "Okay. You're alright.",
+      "Yeah. Let me just turn the soft ones over."
     ],
-    "calmMeh": [
-      "I'm fine. I'm losing money standing here.",
-      "You buying anything?",
-      "Great. Now the bees think I'm a criminal."
-    ],
-    "explainOk": [
-      "Fair enough. Sign comes down.",
-      "Can I give the rest to the shelter?",
-      "Okay. New sign: 'Local-ish.'"
-    ],
-    "explainNo": [
-      "I paid for today. I get today.",
-      "She's been after my spot for months.",
-      "Georgia is a state of mind."
-    ]
+    "calmMeh": ["I'm calm! This is my selling voice!", "You'd be mad too.", "Don't pat me on the head."],
+    "explainOk": ["Alright. That's fair. Sign comes down.", "I know. I know it.", "Okay. I'll take it off."],
+    "explainNo": ["I paid for the day!", "She's got it in for me!", "Go ask the honey guy where he's from!"]
   },
   "civilians": [
     {
@@ -136,9 +115,9 @@
       },
       "asHappened": "freeze",
       "say": [
-        "He taped that sign over the stamp.",
-        "Len, I lent you that marker.",
-        "He can come back when he fixes the sign."
+        "That's the one rule.",
+        "I can't make an exception. I've made four.",
+        "I've known him since I was nine."
       ]
     },
     {
@@ -158,11 +137,7 @@
         "bottom": 3355443,
         "hair": 2763306
       },
-      "say": [
-        "He said he picked them this morning.",
-        "Asked him which orchard. He waved at the parking lot like that's a place.",
-        "They taste fine. That's what bothers me."
-      ],
+      "say": ["They're really good, though.", "I didn't call anybody.", "You got a napkin?"],
       "gag": "Cal still has a bite of peach in his mouth."
     }
   ],
@@ -247,8 +222,19 @@
         {
           "say": {
             "who": "officer",
-            "text": "Unit 12 at Birch Market. I see both parties."
+            "text": "Twelve, I'm at the market."
           }
+        }
+      ]
+    },
+    "sawStamp": {
+      "when": {
+        "near": "suspectStart",
+        "radius": 2.8
+      },
+      "do": [
+        {
+          "flag": "sawStamp"
         }
       ]
     }
@@ -257,7 +243,8 @@
     "wording": {
       "explained": "Explained how to settle the dispute",
       "notExplained": "Left the dispute unexplained"
-    }
+    },
+    "goodEndings": ["cuffed", "talked"]
   },
   "story": {
     "vars": {
@@ -270,7 +257,7 @@
       {
         "id": "origin",
         "label": "Where the fruit came from",
-        "truth": "I got them off the truck from Georgia",
+        "truth": "I got them off a truck from Georgia",
         "lie": ["I picked them up the road"],
         "lieOdds": {
           "fight": 0.55,
@@ -278,10 +265,11 @@
           "flee": 0.65
         },
         "evidence": {
-          "witness": "The crate says Georgia underneath the handwritten sign."
+          "witness": "The crate says Georgia underneath the handwritten sign.",
+          "search": "The crate says Georgia underneath the handwritten sign."
         },
-        "callout": "The crate says Georgia underneath the handwritten sign.",
-        "confess": ["All right. Georgia. But I sorted them here."]
+        "callout": "It says Georgia on the crate, under your sign.",
+        "confess": ["Alright! {truth}!", "Okay. {truth}."]
       },
       {
         "id": "name",
@@ -297,8 +285,8 @@
           "license": "{first} {last}",
           "search": "a license in his wallet says {first} {last}"
         },
-        "callout": "Your license says {truth}.",
-        "confess": ["Okay. {truth}."]
+        "callout": "That's not what it says here.",
+        "confess": ["It's {truth}.", "{truth}. It's on the truck, too."]
       }
     ],
     "questions": [
@@ -308,20 +296,24 @@
         "text": "Where did you get these peaches?",
         "fact": "origin",
         "truth": ["{claim}."],
-        "lie": ["{claim}."]
+        "lie": ["{claim}!"]
       },
       {
         "id": "why",
         "label": "Why?",
         "text": "Why put local on the sign?",
-        "truth": ["My dad painted that sign. We used to have our own trees."]
+        "truth": [
+          "My dad painted that sign. We used to have our own trees.",
+          "Because that's what the sign says!"
+        ]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Can I see some ID?",
-        "truth": ["Here. That address used to be the orchard."],
-        "gives": "license"
+        "truth": ["Here. Get peach on it, I don't care.", "It's in the truck. Hang on."],
+        "gives": "license",
+        "lie": ["I left it at the house."]
       },
       {
         "id": "name",
@@ -333,8 +325,8 @@
       }
     ],
     "witnesses": {
-      "clerk": ["The crate says Georgia underneath the handwritten sign."],
-      "pizza": ["I asked him which orchard. He just pointed west."]
+      "clerk": ["He hung that sign right over the stamp. I watched him do it."],
+      "pizza": ["I asked him which orchard. He changed the price."]
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. An officer responded to a dispute at Birch Market on Market Street. A vendor is selling imported peaches as local. He refuses to pack up.",
@@ -342,7 +334,7 @@
     {
       "id": "talked",
       "name": "Local-ish",
-      "text": "Len took down the sign. Cal bought the last box anyway.",
+      "text": "He sold out by noon without the sign. Next week he brought birdhouses.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -354,7 +346,7 @@
     {
       "id": "cuffed",
       "name": "Just peachy",
-      "text": "Rosa watched Len leave in cuffs. She still wants her marker back.",
+      "text": "Len Pike was arrested over forty boxes of peaches. The honey is under review.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -363,7 +355,7 @@
     {
       "id": "fled",
       "name": "Windfall",
-      "text": "Len ran. The peaches stayed.",
+      "text": "He ran. The peaches were gone in ten minutes.",
       "when": {
         "fled": true
       }
@@ -371,8 +363,649 @@
     {
       "id": "other",
       "name": "Market report",
-      "text": "Market Street closed early.",
+      "text": "The market closed early. The sign is in evidence.",
       "when": {}
+    }
+  ],
+  "stage": {
+    "pieces": [
+      {
+        "id": "stall",
+        "kind": "peachStall",
+        "at": "suspectStart",
+        "off": {
+          "z": -0.85
+        },
+        "rotY": 3.1416,
+        "solid": {
+          "w": 1.85,
+          "h": 0.65,
+          "d": 0.42
+        }
+      }
+    ],
+    "people": {
+      "driver": {
+        "to": "officer",
+        "arms": "hipHands"
+      },
+      "clerk": {
+        "at": "suspectStart",
+        "off": {
+          "x": 1.9,
+          "z": -0.6
+        },
+        "to": "driver",
+        "hold": "clipboard"
+      },
+      "pizza": {
+        "at": "suspectStart",
+        "off": {
+          "x": -1.9,
+          "z": -1.4
+        },
+        "to": "driver",
+        "hold": "peach"
+      }
+    }
+  },
+  "pain": {
+    "driver": {
+      "shot": ["Aah! God Almighty! Over fruit!", "Aah! Oh, God! Rosa! Rosa!"],
+      "hit": ["Ow! You son of a bitch!", "Ow! Watch the table! Watch the table!"],
+      "tased": ["Aah! Aah, god! Okay!", "Aah! I'm down! I'm down!"],
+      "sprayed": ["Aah! That's going on the peaches! You're getting it on the peaches!"],
+      "held": ["Get off! You're squashing them!", "Ow! My knee! That's the bad one!"],
+      "running": ["Tell them I'm coming back!", "Take them! They're free! Go on!"],
+      "givesUp": ["Alright! Alright. I'm too old for this. Alright."]
+    },
+    "clerk": {
+      "shot": ["Oh! Oh my God, he shot me!"],
+      "hit": ["Ow! I run this market!"],
+      "scared": ["Everybody back up. Everybody, please, just back up."]
+    }
+  },
+  "scenes": [
+    {
+      "id": "stall",
+      "acted": true,
+      "within": 6,
+      "start": "start",
+      "away": {
+        "dist": 9,
+        "lines": [
+          "Three dollars! Last chance! Three dollars!",
+          "That's right! Nothing to see! Fresh peaches!"
+        ]
+      },
+      "broken": {
+        "gun": ["Whoa! They're peaches! They're just peaches!", "Okay! Georgia! They're from Georgia!"],
+        "tased": ["Aah! Aah, my back!", "Okay! Take the sign! Take it!"],
+        "cuffed": [
+          "Somebody cover those up. The sun gets on that side by noon.",
+          "Rosa! Don't you let anybody lean on that sign!"
+        ],
+        "order": ["I've got customers!", "Alright! Alright, I'm moving."]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["price", "rosa", "cal"]
+        },
+        {
+          "id": "price",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "wave",
+                "to": "officer"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Peaches! Four dollars a bag! Local! Picked this morning! You, officer, you look like a peach man!"
+            },
+            {
+              "who": "clerk",
+              "say": "Len."
+            },
+            {
+              "who": "driver",
+              "say": "Three dollars for law enforcement!"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "rosa",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "He won't pack up. I've asked him since eight. I've got the honey guy threatening to leave over it."
+            },
+            {
+              "who": "driver",
+              "say": "Let him leave! His honey's from goddamn Canada!"
+            },
+            {
+              "who": "clerk",
+              "say": "Len, that's not helping you!"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "cal",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "They're pretty good."
+            },
+            {
+              "who": "clerk",
+              "say": "That's not the point, Cal."
+            },
+            {
+              "who": "pizza",
+              "say": "I'm just saying. He said he picked them this morning, and I said where, and he kinda pointed at the parking lot."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "officer"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Past the parking lot!"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "What's the problem with the peaches?"
+            },
+            {
+              "who": "clerk",
+              "say": "They're not local. It's a local market. That's the one rule. That's the only rule we've got."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "stall"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "They're local! Can you read? It's on the sign!"
+            },
+            {
+              "who": "officer",
+              "say": "I read the sign. I'm asking you where they're from."
+            },
+            {
+              "who": "driver",
+              "say": "Up the road!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Which road?",
+                "say": "Which road?",
+                "next": "road"
+              },
+              {
+                "label": "Step away from the crate",
+                "say": "Do me a favor and step away from the crate.",
+                "next": "step"
+              },
+              {
+                "label": "What's under the sign?",
+                "say": "What's under that sign?",
+                "if": "sawStamp",
+                "next": "sign"
+              }
+            ]
+          }
+        },
+        {
+          "id": "road",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Up the, you take Birch all the way up, and you go left. You know where the storage place is?"
+            },
+            {
+              "who": "officer",
+              "say": "The U-Hide-It?"
+            },
+            {
+              "who": "driver",
+              "say": "Right there."
+            },
+            {
+              "who": "clerk",
+              "say": "There's no trees there, Len."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "Four dollars a bag! Four dollars!"
+            }
+          ],
+          "next": "sign"
+        },
+        {
+          "id": "step",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I'm comfortable."
+            },
+            {
+              "who": "officer",
+              "say": "Step away from it, please."
+            },
+            {
+              "who": "driver",
+              "say": "I'm stretching my leg! I've got a leg!"
+            },
+            {
+              "who": "officer",
+              "say": "Sir."
+            }
+          ],
+          "next": "sign"
+        },
+        {
+          "id": "sign",
+          "steps": [
+            {
+              "act": {
+                "who": "pizza",
+                "do": "point",
+                "to": "stall"
+              }
+            },
+            {
+              "who": "pizza",
+              "say": "There's something on the wood there."
+            },
+            {
+              "who": "driver",
+              "say": "That's dirt!"
+            },
+            {
+              "who": "clerk",
+              "say": "Move your foot, Len."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "who": "pizza",
+              "say": "Georgia."
+            },
+            {
+              "who": "driver",
+              "say": "That's the crate! I buy the crates!"
+            },
+            {
+              "who": "officer",
+              "say": "You buy the crates from Georgia."
+            },
+            {
+              "who": "driver",
+              "say": "They make a good crate!"
+            },
+            {
+              "who": "pizza",
+              "say": "It says peaches, too. Under it. Georgia peaches."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Just tell me, man",
+                "say": "Len. Come on. Just tell me.",
+                "next": "tell"
+              },
+              {
+                "label": "You're lying to people",
+                "say": "You're charging people for something that's not true.",
+                "next": "lying"
+              },
+              {
+                "label": "Whose sign is that?",
+                "say": "Where'd you get the sign?",
+                "next": "whose"
+              }
+            ]
+          }
+        },
+        {
+          "id": "tell",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Okay! There's a truck! He comes through at four in the morning, and I meet him at the gas station, and I buy forty boxes! You happy? They're from Georgia! It's where peaches come from!"
+            }
+          ],
+          "next": "trees"
+        },
+        {
+          "id": "lying",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I never lied! I said they're local! They're here, aren't they? They're right here!"
+            },
+            {
+              "who": "clerk",
+              "say": "Len, for God's sake."
+            },
+            {
+              "who": "driver",
+              "say": "How far away does it have to be? Somebody tell me the miles!"
+            }
+          ],
+          "next": "trees"
+        },
+        {
+          "id": "whose",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "My dad painted that."
+            },
+            {
+              "who": "officer",
+              "say": "It's nice."
+            },
+            {
+              "who": "driver",
+              "say": "It's sixty years old. He did the letters with a house brush. You can't get that off, I've tried to clean it, you can't get it off."
+            }
+          ],
+          "next": "trees"
+        },
+        {
+          "id": "trees",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "So why not just say Georgia?"
+            },
+            {
+              "wait": 3
+            }
+          ],
+          "random": ["rosaKnows", "rosaAsks"]
+        },
+        {
+          "id": "rosaKnows",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "They sold it. The orchard. His brother sold it."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "clerk"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Don't tell him my business!"
+            },
+            {
+              "who": "clerk",
+              "say": "They took the trees out in the spring. That's what the storage place is."
+            },
+            {
+              "who": "driver",
+              "say": "Four dollars! Anybody!"
+            }
+          ],
+          "next": "settle"
+        },
+        {
+          "id": "rosaAsks",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "What happened to your trees, Len?"
+            },
+            {
+              "act": {
+                "who": "driver",
+                "arms": "foldArms"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Nothing happened to them."
+            },
+            {
+              "who": "clerk",
+              "say": "You had that whole hill. I used to go up there with my mother."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "It's storage now. You can rent a unit. I went up there, and they tried to rent me a unit."
+            }
+          ],
+          "next": "settle"
+        },
+        {
+          "id": "settle",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "I'll take another bag."
+            },
+            {
+              "who": "clerk",
+              "say": "Cal, not now."
+            },
+            {
+              "who": "driver",
+              "say": "See? He'll take another bag!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Sell them, just lose the sign",
+                "say": "Can he sell them if he takes the sign down?",
+                "next": "lose"
+              },
+              {
+                "label": "Pack it up, Len",
+                "say": "You gotta pack it up. I'm sorry.",
+                "next": "pack"
+              },
+              {
+                "label": "Turn around, Len",
+                "say": "It's fraud, man. Turn around for me.",
+                "cmd": "behind",
+                "next": "arrest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "lose",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "It's a local market. If I let him, I've gotta let everybody."
+            },
+            {
+              "who": "driver",
+              "say": "What if I put Georgia on it? I'll put it big!"
+            },
+            {
+              "who": "clerk",
+              "say": "Then it's not local!"
+            },
+            {
+              "who": "driver",
+              "say": "I'm local!"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "clerk",
+              "say": "Till noon. No sign. And next week you bring something you made, I don't care what it is, Len, I don't care if it's a birdhouse."
+            },
+            {
+              "who": "driver",
+              "say": "Who's gonna buy a birdhouse?"
+            },
+            {
+              "who": "pizza",
+              "say": "I might."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "pack",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I paid for the whole day!"
+            },
+            {
+              "who": "clerk",
+              "say": "I'll give you half back."
+            },
+            {
+              "who": "driver",
+              "say": "I don't want half back! I want the, no. Fine. Fine. Give me half back."
+            },
+            {
+              "who": "officer",
+              "say": "You need a hand with those?"
+            },
+            {
+              "who": "driver",
+              "say": "Don't stack them. They bruise."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "clerk",
+              "say": "You can leave the sign with me. I'll put it in the office."
+            },
+            {
+              "who": "driver",
+              "say": "No. It goes in the truck."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "arrest",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "For peaches!"
+            },
+            {
+              "who": "officer",
+              "say": "For lying about the peaches."
+            },
+            {
+              "who": "driver",
+              "say": "Then arrest the honey! Go arrest the honey!"
+            },
+            {
+              "who": "pizza",
+              "say": "Do I get my four dollars back?"
+            },
+            {
+              "who": "driver",
+              "say": "You ate it, Cal!"
+            },
+            {
+              "do": "handsUp",
+              "if": ["!fight", "!flee"]
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "cuffed",
+      "acted": true,
+      "within": 8,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "What do I do with forty boxes of peaches?"
+            },
+            {
+              "who": "pizza",
+              "say": "I've got a truck."
+            },
+            {
+              "who": "clerk",
+              "say": "I'm not giving you forty boxes of peaches, Cal."
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "acted": true,
+      "with": "clerk",
+      "within": 16,
+      "when": {
+        "event": "shot"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "Oh God. Oh God, Len. Len, look at me."
+            }
+          ],
+          "done": true
+        }
+      ]
     }
   ]
 }

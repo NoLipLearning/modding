@@ -50,8 +50,8 @@ function talking(opts: Parameters<typeof makeWorld>[0] = {}): World {
 
 describe('line lengths', () => {
   test('a recorded line is as long as its clip, any other line as long as its words take', () => {
-    // "Police! Show me your hands!" has an officer clip of about two and a half seconds.
-    expect(lineSeconds('Police! Show me your hands!', 'officer')).toBeGreaterThan(1.5);
+    // "Police! Show me your hands!" has an officer clip of about one and a half seconds (VoxCPM, Dec 23).
+    expect(lineSeconds('Police! Show me your hands!', 'officer')).toBeGreaterThan(1.2);
     expect(lineSeconds('Police! Show me your hands!', 'officer')).toBeLessThan(4);
     const made = 'a line nobody has ever recorded for this game at all';
     expect(lineSeconds(made, 'driver')).toBeCloseTo(11 / 2.7 + 0.35, 1);

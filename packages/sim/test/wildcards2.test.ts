@@ -73,8 +73,10 @@ describe('wildcards v2 (plan 13 step 12)', () => {
   });
 
   test('friend: creeps in behind; an order while looking at him sends him back', () => {
-    const heist = CATALOG.incidents.find((i) => i.id === 'donut-heist')!;
-    const w = createWorld(CATALOG.levels.neighborhood!, heist, { seed: 3, driverMode: 'fight' });
+    // One of the calls where it can happen. He waits while people talk, so play it with no conversation.
+    const call = CATALOG.incidents.find((i) => i.id === 'bar-fight')!;
+    const quiet = { ...call, scenes: undefined };
+    const w = createWorld(CATALOG.levels.neighborhood!, quiet, { seed: 3, driverMode: 'fight' });
     w.officer.hp = 10_000;
     w.driver.exitAt = 0;
     w.driver.beatAt = 1e9;

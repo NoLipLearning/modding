@@ -22,7 +22,12 @@ describe('call stories', () => {
     // The welfare check's resident is on the floor the whole call (and in calls built on it): nothing to ask him.
     expect(withStory.map((i) => i.id).sort()).toEqual(
       incidents
-        .filter((i) => i.id !== 'welfare-check' && i.from !== 'welfare-check' && i.id !== 'case-the-will')
+        .filter(
+          (i) =>
+            i.id !== 'welfare-check' &&
+            (i.from !== 'welfare-check' || i.id === 'room-four') &&
+            i.id !== 'case-the-will',
+        )
         .map((i) => i.id)
         .sort(),
     );
@@ -73,7 +78,8 @@ describe('call stories', () => {
           for (const lines of Object.values(incident.story!.witnesses ?? {}))
             for (const l of lines) expect(storyText(story, l)).not.toMatch(/[{}]/);
         }
-      expect(lies).toBeGreaterThan(10);
+      // The actor on the floor of room 4 answers questions but has nothing to lie about.
+      if (incident.story!.facts.length) expect(lies).toBeGreaterThan(10);
     },
   );
 });
@@ -97,6 +103,7 @@ describe('witnesses', () => {
 
   test('the bartender is offered "What did you see?" first, once', () => {
     const w = world(seed);
+    w.floor.buttAt = 9999; // the angry one cutting into the question is interrupt.test.ts's business
     run(w, 1);
     faceBartender(w);
     expect(quickLines(w)[0]).toBe('ask:witness');

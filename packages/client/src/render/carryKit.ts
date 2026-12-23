@@ -3,7 +3,9 @@ import type { Frame } from '@ci/sim';
 import { napkinCollar } from './anchorKit';
 import { CRASH_HOLDS, headphones, wornFlipFlop } from './crashKit';
 import { boxCutter } from './pondKit';
+import { lanyard, neckBrace, ODDBALL_HOLDS } from './setOddball';
 import { bikeLock, PUMP_HOLDS, sock } from './pumpCallKit';
+import { HOME_HOLDS } from './homeKit';
 import { pinchedPistol, waistGrip } from './quikFuelKit';
 import { buildItem, ITEM_KINDS, type ItemKind } from './itemModels';
 import { CHUNK } from './sculpt/body';
@@ -20,6 +22,7 @@ const H = Math.PI / 2;
 
 /** Things in a hand, standing on their base at the origin. */
 const HOLDS: Record<string, () => THREE.Group> = {
+  ...ODDBALL_HOLDS,
   glass: () =>
     new PartKit()
       .add(paint(0x86aebc, 0.08), new THREE.CylinderGeometry(0.056, 0.042, 0.23, 12, 1, true), [0, 0.115, 0])
@@ -73,6 +76,7 @@ const HOLDS: Record<string, () => THREE.Group> = {
   ...PAPERWORK,
   ...CRASH_HOLDS,
   ...PUMP_HOLDS,
+  ...HOME_HOLDS,
   pinchedPistol,
   boxCutter,
   /** The phone held up on its side to take a picture (with `photo` arms). */
@@ -225,6 +229,8 @@ const s0 = new THREE.Vector3();
 const q0 = new THREE.Quaternion();
 
 const WEARS: Record<string, Worn> = {
+  neckBrace: { on: 'neck', make: neckBrace },
+  lanyard: { on: 'neck', make: lanyard },
   headphones: { on: 'neck', make: headphones },
   napkinCollar: { on: 'neck', make: napkinCollar },
   bikeLock: { on: 'hips', make: bikeLock },

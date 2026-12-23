@@ -6,6 +6,7 @@ import {
   voiceCast,
   type VocalReaction,
   lineKey,
+  takeKey,
   type Vec3,
   type VoiceId,
 } from '@ci/shared';
@@ -28,6 +29,8 @@ type Trims = { clips: Record<string, [start: number, seconds: number, gain: numb
 
 let index: Record<string, string> | null = null;
 let trims: Trims['clips'] = {};
+/** `voice/castLevels.json` (same tool): the gain that brings a person's own recording up to talking level. */
+let castLevels: Record<string, number> = {};
 const buffers = new VoiceCache<AudioBuffer>();
 const playing = new Set<AudioBufferSourceNode>();
 let started = false;
@@ -38,7 +41,22 @@ function fileFor(id: string) {
   if (!id.startsWith('cast/')) return index?.[id];
   return voiceCast.seconds[id.slice(5)] ? id + '.m4a' : undefined;
 }
-function clipId(text: string, voice: VoiceId, slot?: string, reaction?: VocalReaction) {
+/** How a line is said this time: which recording of it, and how loud (events.ts `Spoken`). */
+export type Delivery = { take?: number; loud?: number };
+
+function clipId(
+  text: string,
+  voice: VoiceId,
+  slot?: string,
+  reaction?: VocalReaction,
+  how?: Delivery,
+): string {
+  if (how?.take) {
+    const again = takeKey(lineKey(text), how.take);
+    const own = actorTake(slot, voice, again);
+    if (own) return 'cast/' + own;
+    if (!actorTake(slot, voice, lineKey(text)) && index?.[voice + '/' + again]) return voice + '/' + again;
+  }
   const key = reaction ?? lineKey(text);
   const take = actorTake(slot, reaction ? 'reaction' : voice, key);
   return take ? 'cast/' + take : voice + '/' + key;
@@ -51,6 +69,12 @@ export function preloadClips(): void {
     .then((r) => (r.ok ? (r.json() as Promise<Trims>) : null))
     .then((data) => {
       trims = data?.clips ?? {};
+    })
+    .catch(() => undefined);
+  fetch(`${base()}castLevels.json`)
+    .then((r) => (r.ok ? (r.json() as Promise<Record<string, number>>) : null))
+    .then((data) => {
+      castLevels = data ?? {};
     })
     .catch(() => undefined);
   void loadIndex(0);
@@ -121,8 +145,13 @@ export function loadOrder(ids: string[]): string[] {
  * For a line whose clip is on disk but not loaded yet: starts loading it now and resolves true
  * once it can play (false if it can't). Null when there is no clip for the line at all.
  */
-export function clipSoon(text: string, voice: VoiceId, slot?: string): Promise<boolean> | null {
-  const id = clipId(text, voice, slot);
+export function clipSoon(
+  text: string,
+  voice: VoiceId,
+  slot?: string,
+  how?: Delivery,
+): Promise<boolean> | null {
+  const id = clipId(text, voice, slot, undefined, how);
   if (!audioGraph() || !fileFor(id)) return null;
   if (buffers.has(id)) return Promise.resolve(true);
   return load(id).then(() => buffers.has(id));
@@ -234,10 +263,11 @@ export function playClip(
   skip = 0,
   slot?: string,
   reaction?: VocalReaction,
+  how?: Delivery,
 ): { seconds: number; stop: () => void } | null {
   const g = audioGraph();
   if (!g) return null;
-  const id = clipId(text, voice, slot, reaction);
+  const id = clipId(text, voice, slot, reaction, how);
   const buf = buffers.get(id);
   if (!buf) {
     if (fileFor(id)) void load(id);
@@ -254,12 +284,16 @@ export function playClip(
   src.buffer = buf;
   const gain = g.ctx.createGain();
   // Only the part of the file with the voice in it, at the loudness that matches the speaker's other lines.
-  const [from, length, level] = trims[id] ?? [0, buf.duration, 1];
+  const [from, length, level] = trims[id] ?? [0, buf.duration, castLevels[id.slice(5)] ?? 1];
   const radio = voice === 'dispatch';
   const person = !radio && voice !== 'officer' && voice !== 'narrator';
   // People at the scene (and the officer) shout as loud as the words are; a radio and a narrator don't.
-  const loud = radio || voice === 'narrator' || reaction ? 1 : effort(text);
-  const base = Math.max(0, Math.min(1.5 * loud, volume * level * loud * getVolumes().voice));
+  const loud = how?.loud ?? (radio || voice === 'narrator' || reaction ? 1 : effort(text));
+  // The ceiling is for the volume asked for: a soft take still gets all the gain it was measured to need.
+  const base = Math.max(
+    0,
+    Math.min(1.5 * loud * Math.max(1, level), volume * level * loud * getVolumes().voice),
+  );
   gain.gain.value = radio
     ? base * radioDuck
     : voice === 'officer' && sceneVoices > 0

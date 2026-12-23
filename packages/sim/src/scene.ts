@@ -15,7 +15,7 @@ import {
 } from '@ci/shared';
 import { mainSuspect } from './suspects';
 import { COMMANDS, radioCall } from './commands';
-import { say, sceneLine } from './dialogue/floor';
+import { say, sceneLine, type Line, type SpokenEvent } from './dialogue/floor';
 import { dropPhone, pullOut, setState, startExit } from './driver/actions';
 import { CAM_OFF_SECONDS, checkCondition, endMission, fillLine, hasCamOff } from './mission';
 import { hashSeed } from './modifiers';
@@ -230,8 +230,10 @@ function word(w: World, text: string): boolean {
   if (kind === 'apart') {
     // "apart:kara,driver,8": the two of them are at least that many metres from each other.
     const [a, b, m] = arg.split(',');
-    const [pa, pb] = [person(w, a!), person(w, b!)];
-    return !pa || !pb || dist2d(pa.pos, pb.pos) >= Number(m);
+    // "officer" is whichever player stands closest.
+    const spots = (who: string) =>
+      who === 'officer' ? players(w).map((o) => o.pos) : [person(w, who)?.pos].filter((p) => !!p);
+    return !spots(a!).some((x) => spots(b!).some((y) => dist2d(x, y) < Number(m)));
   }
   switch (text) {
     case 'drunk':
@@ -322,26 +324,83 @@ function speak(
   raw: string | string[],
   over = false,
   beats?: readonly LineBeat[],
+  how: Said = {},
 ): number {
   // Out cold at the wheel: he says nothing, whatever the script had for him.
   if (who === 'driver' && world.driver.slump) return 0;
   const text = fillLine(world, Array.isArray(raw) ? raw[pickAt(world, raw.length)]! : raw);
-  const secs = utter(world, who, text, over);
+  const secs = utter(world, who, text, over, how);
   if (secs > 0) planBeats(world, who, text, secs, over, beats);
   return secs;
 }
 
-function utter(world: World, who: string, text: string, over: boolean): number {
-  const by = world.scene!.by;
-  if (who === 'dispatch') return sceneLine(world, { type: 'radio', text });
-  if (who === 'unit14') return sceneLine(world, { type: 'radio', text, from: 'UNIT 14' });
-  if (who === 'officer')
-    return sceneLine(world, { type: 'speak', who, text, ...(by > 0 ? { oi: by } : {}) }, over);
-  if (who === 'driver') return sceneLine(world, { type: 'speak', who, text }, over);
-  if (!isPhoneVoice(who) && !person(world, who)) return 0;
-  if (/^extra\d$/.test(who))
-    return sceneLine(world, { type: 'speak', who: 'driver', si: Number(who.slice(5)), text }, over);
-  return sceneLine(world, { type: 'speak', who: 'civilian', civ: who, text }, over);
+type Said = { take?: number; loud?: number };
+/** Which recording plays and how loud: as the line says, else the scene's own talking level (a shout is a shout). */
+function saidHow(world: World, text: string, how: Said): Said {
+  const loud = how.loud ?? (text.includes('!') ? undefined : sceneNow(world)?.talk);
+  return { ...(how.take ? { take: how.take } : {}), ...(loud === undefined ? {} : { loud }) };
+}
+
+/** The event for a line of the script, by who says it. */
+function lineFor(who: string, text: string, by = 0): Line {
+  if (who === 'dispatch') return { type: 'radio', text };
+  if (who === 'unit14') return { type: 'radio', text, from: 'UNIT 14' };
+  if (who === 'officer') return { type: 'speak', who, text, ...(by > 0 ? { oi: by } : {}) };
+  if (who === 'driver') return { type: 'speak', who, text };
+  if (/^extra\d$/.test(who)) return { type: 'speak', who: 'driver', si: Number(who.slice(5)), text };
+  return { type: 'speak', who: 'civilian', civ: who, text };
+}
+
+function utter(world: World, who: string, text: string, over: boolean, how: Said): number {
+  const here = ['dispatch', 'unit14', 'officer', 'driver'].includes(who) || isPhoneVoice(who);
+  if (!here && !person(world, who)) return 0;
+  return sceneLine(world, { ...lineFor(who, text, world.scene!.by), ...saidHow(world, text, how) }, over);
+}
+
+/** How many lines `sceneAhead` looks ahead at most. */
+export const AHEAD_MAX = 14;
+/**
+ * The lines the script is about to say, nearest first: the rest of this part, then the start of every
+ * part that can follow it. Before the scene starts, its opening. Reads only, so the client can have the
+ * recordings ready (audio/predict.ts); nothing in the game depends on it.
+ */
+export function sceneAhead(w: World): SpokenEvent[] {
+  const s = w.scene;
+  const scenes = w.incident.scenes;
+  if (!s || !scenes?.length) return [];
+  const out: SpokenEvent[] = [];
+  const add = (who: string, say: string | string[], take?: number) => {
+    for (const raw of Array.isArray(say) ? say : [say])
+      out.push({ ...lineFor(who, fillLine(w, raw)), ...(take ? { take } : {}), t: w.t } as SpokenEvent);
+  };
+  const part = (script: SceneScript, id: string, from: number, most: number) => {
+    const n = script.nodes.find((x) => x.id === id);
+    let said = 0;
+    for (const st of n?.steps.slice(from) ?? [])
+      if ('say' in st && said < most && sceneIf(w, st.if)) {
+        add(st.who, st.say, st.take);
+        said++;
+      }
+    return n;
+  };
+  const script = sceneNow(w);
+  if (!script) {
+    scenes.forEach((x, i) => {
+      if (!s.done.some((d) => d.i === i)) part(x, x.start, 0, 5);
+    });
+    return out.slice(0, AHEAD_MAX);
+  }
+  const n = part(script, s.node, s.step, AHEAD_MAX);
+  const choices = n?.fork?.choices ?? [];
+  for (const c of choices) if (c.say) add('officer', c.say);
+  const after = [
+    ...choices.map((c) => c.next),
+    ...(n?.next ? [n.next] : []),
+    ...(n?.branch ?? []).map((b) => b.next),
+    ...(n?.random ?? []),
+  ];
+  for (const id of new Set(after)) part(script, id, 0, after.length > 1 ? 2 : 5);
+  return out.slice(0, AHEAD_MAX);
 }
 
 /** Lines up what people do on the words of a line that has just begun (beats.ts). */
@@ -548,15 +607,16 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     d.loaded = true;
     return 1.2;
   }
-  if (d.hp <= 0 || d.state === 'cuffed' || d.state === 'down') return 0;
+  if (d.hp <= 0) return 0;
+  if (what === 'aid') {
+    if (!d.aided) giveAid(world);
+    return 0;
+  }
+  if (d.state === 'cuffed' || d.state === 'down') return 0;
   if (what === 'wake') {
     if (!d.slump) return 0;
     comeTo(world);
     return 0.6;
-  }
-  if (what === 'aid') {
-    if (!d.aided) giveAid(world);
-    return 0;
   }
   if (what === 'disarm') {
     // He has put his gun down and stepped away: there is nothing left to reach for, and he meant it.
@@ -615,7 +675,7 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
 /** Runs one step. Returns how long until the next one may happen. */
 function run(world: World, st: SceneStep): number {
   const s = world.scene!;
-  if ('say' in st) return speak(world, st.who, st.say, st.over !== undefined, st.beats);
+  if ('say' in st) return speak(world, st.who, st.say, st.over !== undefined, st.beats, st);
   if ('wait' in st) return st.wait;
   if ('do' in st) return act(world, st.do);
   if ('until' in st) return 0;
@@ -823,6 +883,30 @@ function leave(world: World, n: SceneNode): boolean {
   return true;
 }
 
+/**
+ * The line that follows with nothing that takes time before it: a face pulled or a flag raised on the way
+ * does not stop somebody cutting in, and nor does the script going straight on to its next part.
+ */
+function lineNext(
+  world: World,
+  n: SceneNode,
+  from: number,
+): Extract<SceneStep, { say: unknown }> | undefined {
+  for (let hops = 0; hops < 3; hops++) {
+    for (const st of n.steps.slice(from)) {
+      if (!sceneIf(world, st.if)) continue;
+      if ('say' in st) return st;
+      if (!('act' in st || 'flag' in st || 'pose' in st)) return undefined;
+    }
+    const on = n.fork ? undefined : n.next;
+    const then = on && sceneNow(world)?.nodes.find((x) => x.id === on);
+    if (!then) return undefined;
+    n = then;
+    from = 0;
+  }
+  return undefined;
+}
+
 export function updateScene(world: World): void {
   const s = world.scene;
   if (!s || world.mission.endReason === 'scene') return;
@@ -868,13 +952,11 @@ export function updateScene(world: World): void {
     if ('say' in st && st.gap !== undefined && world.t < s.at + st.gap - GAP) return;
     const wait = run(world, st) + ('say' in st ? GAP : 0);
     s.step++;
+    const next = 'say' in st ? lineNext(world, n, s.step) : undefined;
     // Cut off: the next line starts on the last word of this one.
-    const next = n.steps[s.step];
-    const cutIn = 'say' in st && next && 'say' in next && next.gap !== undefined && next.gap < GAP;
-    s.at = world.t + wait - (cutIn ? GAP - next.gap! : 0);
+    s.at = world.t + wait - (next?.gap !== undefined && next.gap < GAP ? GAP - next.gap : 0);
     // Talked over: the next line starts while this one is still being said.
-    if ('say' in st && next && 'say' in next && next.over !== undefined && sceneIf(world, next.if))
-      s.at = Math.max(world.t + 0.2, world.t + wait - GAP - next.over);
+    if (next?.over !== undefined) s.at = Math.max(world.t + 0.2, world.t + wait - GAP - next.over);
   }
 }
 

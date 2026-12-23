@@ -23,6 +23,9 @@ export function lineKey(text: string): string {
   return `${slug}-${(h >>> 0).toString(16).padStart(8, '0').slice(0, 6)}`;
 }
 
+/** The file name of take `n` of a line said more than once in a scene: "now-1a2b3c-t2". The first is the line's own. */
+export const takeKey = (key: string, n = 1): string => (n > 1 ? `${key}-t${n}` : key);
+
 /**
  * How long a line with no recorded clip is taken to last: its words at a talking pace, plus a
  * breath. The sim schedules by this until the line is voiced and the length table has the real one.

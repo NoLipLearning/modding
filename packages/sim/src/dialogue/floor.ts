@@ -8,6 +8,7 @@ import {
   speakerSlot,
   estimateLineSeconds,
   lineKey,
+  takeKey,
   type SimEvent,
   type VoiceId,
 } from '@ci/shared';
@@ -208,10 +209,13 @@ export function voiceOf(e: SpokenEvent): VoiceId {
 }
 
 /** How long a line takes to say: its clip's length, or an estimate from its words. */
-export function lineSeconds(text: string, voice: VoiceId, slot?: string): number {
-  const take = actorKey(slot, voice, lineKey(text));
-  if (take && voiceCast.seconds[take]) return voiceCast.seconds[take]!;
-  return LENGTHS[`${voice}/${lineKey(text)}`] ?? estimateLineSeconds(text);
+export function lineSeconds(text: string, voice: VoiceId, slot?: string, n = 1): number {
+  const key = takeKey(lineKey(text), n);
+  const take = actorKey(slot, voice, key);
+  const secs = (take && voiceCast.seconds[take]) || LENGTHS[`${voice}/${key}`];
+  if (secs) return secs;
+  // That take isn't recorded: the first one plays instead.
+  return n > 1 ? lineSeconds(text, voice, slot) : estimateLineSeconds(text);
 }
 
 const laneOf = (e: SpokenEvent): Lane => (voiceOf(e) === 'dispatch' || e.type === 'radio' ? 'radio' : 'talk');
@@ -235,7 +239,12 @@ function speakerDead(world: World, e: SpokenEvent): boolean {
 function start(world: World, e: SpokenEvent, lane: Lane, asked: number): void {
   const f = world.floor;
   e.t = world.t;
-  e.dur = lineSeconds(e.text, voiceOf(e), speakerSlot(world.incident.id, e, world.driver?.personality?.id));
+  e.dur = lineSeconds(
+    e.text,
+    voiceOf(e),
+    speakerSlot(world.incident.id, e, world.driver?.personality?.id),
+    e.take,
+  );
   // Each person keeps their own take on their voice (the cast), and the main suspect's delivery
   // follows their state: quicker when panicking, slower when drunk.
   let rate = castRate(world, e);
@@ -607,7 +616,8 @@ export function talkKeys(
     return {};
   }
   const h = f.held[i];
-  if (!h || mid) return {};
+  // A very short line can end inside the pause between two talk keys: wait that out too, or the press is lost.
+  if (!h || mid || world.t < world.mission.cmdReadyAt) return {};
   delete f.held[i];
   if (world.t - h.at > HELD_KEEP) return {};
   return {

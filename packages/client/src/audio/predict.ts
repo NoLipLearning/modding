@@ -1,4 +1,12 @@
-import { conversationTopic, quickLines, lineText, backAnswers, voiceOf, type World } from '@ci/sim';
+import {
+  conversationTopic,
+  quickLines,
+  lineText,
+  backAnswers,
+  sceneAhead,
+  voiceOf,
+  type World,
+} from '@ci/sim';
 import { speakerSlot, suspectSlot } from '@ci/shared';
 import { clipSoon } from './clips';
 
@@ -16,6 +24,8 @@ export function createVoiceWarmer() {
       who = w.driver.personality?.id;
     for (const { e } of w.floor.waiting.slice(0, 4))
       void clipSoon(e.text, voiceOf(e), speakerSlot(id, e, who));
+    // A scripted scene (the Real Calls) knows what it says next, nearest first.
+    for (const e of sceneAhead(w)) void clipSoon(e.text, voiceOf(e), speakerSlot(id, e, who), e);
     if (
       w.opts.patrol ||
       w.mission.ended ||

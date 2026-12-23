@@ -22,11 +22,11 @@
       },
       {
         "k": "Caller",
-        "v": "June: A customer emptied a dryer and refuses to give the clothes back."
+        "v": "Attendant: a customer took clothes out of someone else's dryer"
       },
       {
         "k": "History",
-        "v": "The bag has a name tag sewn inside. It says Inez."
+        "v": "Dryer five has been reported three times."
       },
       {
         "k": "Units",
@@ -41,7 +41,7 @@
       "look": {
         "top": 4948635
       },
-      "escapeRadio": "Unit 12, copy. Last seen on foot near Spin Cycle.",
+      "escapeRadio": "Twelve, copy, on foot from Spin Cycle. In a what?",
       "temper": null,
       "onSight": true
     }
@@ -54,71 +54,51 @@
   "dispatch": [
     {
       "at": 1.2,
-      "text": "Unit 12, respond to {address}. A customer emptied a dryer and refuses to give the clothes back."
+      "text": "Unit twelve, Spin Cycle, {address}. Two customers fighting over a bag of clothes."
     },
     {
       "at": 34,
-      "text": "Caller says the name is stitched inside the bag."
+      "text": "Twelve, caller says there's a name on the bag."
     }
   ],
   "commandText": {
-    "explain": "Miles, let June hold the bag. We can check the name together."
+    "explain": "Sir, if you give her the bag back, this is just a mix-up. If you leave with it, it's theft."
   },
   "lines": {
     "agit": [
-      "That was my dryer.",
-      "I put six quarters in that thing.",
-      "My work shirt's in there somewhere."
+      "I was on five!",
+      "I've got eighteen minutes!",
+      "She came at me first!",
+      "Can we hurry this up?"
     ],
-    "gunOut": [
-      "I'm letting go of the bag!",
-      "Easy. Nothing in my hands now.",
-      "Whoa! It's laundry! You're pointing that at laundry!"
-    ],
-    "reach": [
-      "I'm checking my pocket for the ticket.",
-      "I was reaching for the tag.",
-      "Just the quarters. I swear it's just quarters."
+    "gunOut": ["It's a laundromat!", "Don't shoot! It's a kid's shirt!", "Okay! Okay! Hands! Look, hands!"],
+    "refuse": ["No. I'm late.", "I'd really rather not lift it up.", "Not in here."],
+    "stall": [
+      "Let me just check the dryer.",
+      "Give me one second to change.",
+      "Hold on, that might be mine buzzing."
     ],
     "recording": [
-      "Get the number on that machine.",
-      "You can see my basket right there.",
-      "Make sure you get the lint trap. That's evidence."
-    ],
-    "stall": [
-      "Wait for the buzzer.",
-      "Can we check the other machine first?",
-      "Let me fold this first. It wrinkles."
-    ],
-    "refuse": [
-      "You're stretching the handles.",
-      "Please leave my stuff alone.",
-      "That's my underwear in there, man."
+      "Is that on? Can you point it up a little?",
+      "Please don't film the shirt.",
+      "Can that be, like, from the neck up?"
     ],
     "yelled": [
-      "I'm two feet away!",
-      "You sound like my foreman!",
-      "The dryers are louder than you and they're nicer."
+      "I'm right here!",
+      "Okay! Okay! You're making it worse!",
+      "Everybody's yelling and nobody's dry!"
     ],
-    "calmOk": [
-      "All right. June can take it.",
-      "I'm putting it down by the bench.",
-      "Okay. I'll rewash everything anyway."
-    ],
-    "calmMeh": [
-      "I'm trying to get to work.",
-      "I was calm till you got here.",
-      "Cool. Now my towels smell like a police report."
-    ],
+    "calmOk": ["Okay. I'm putting the bag down.", "Yeah. I messed up.", "Okay. Just don't laugh."],
+    "calmMeh": ["I can't calm down, I'm late!", "You try it. In this.", "I'm calm! I'm just sweating!"],
     "explainOk": [
-      "June, hang on to this for me.",
-      "Go ahead. Read the tag out loud.",
-      "Fine. But I'm keeping the sock."
+      "Okay. I'm not trying to steal it.",
+      "Yeah. That's fair. She can have it.",
+      "I should've asked. I know."
     ],
     "explainNo": [
-      "She's already picked a side.",
-      "Find me my shirt first.",
-      "Nobody reads tags. That's the whole point of tags."
+      "But it was my dryer!",
+      "It was just sitting there!",
+      "Then who's gonna pay me back my quarters?"
     ]
   },
   "civilians": [
@@ -134,11 +114,7 @@
         "panic": 0.2
       },
       "asHappened": "freeze",
-      "say": [
-        "I was at the change machine when they started yelling.",
-        "His load's still turning in the next one.",
-        "Miles, look at the tag inside."
-      ]
+      "say": ["I just sell the quarters.", "Six is a good machine.", "We close at nine."]
     },
     {
       "id": "pizza",
@@ -158,8 +134,8 @@
         "hair": 2763306
       },
       "say": [
-        "I can tell you what's in there without opening it.",
-        "Green towels, red sock. I fold for a living, I notice socks.",
+        "Every single sock.",
+        "Ask him what size he is. Ask him.",
         "I sewed my name in after the last time."
       ],
       "gag": "Inez has the matching sock."
@@ -246,8 +222,19 @@
         {
           "say": {
             "who": "officer",
-            "text": "Unit 12 at Spin Cycle. I see both parties."
+            "text": "Twelve, I'm at the laundromat."
           }
+        }
+      ]
+    },
+    "sawTag": {
+      "when": {
+        "near": "suspectStart",
+        "radius": 2.6
+      },
+      "do": [
+        {
+          "flag": "sawTag"
         }
       ]
     }
@@ -256,7 +243,8 @@
     "wording": {
       "explained": "Explained how to settle the dispute",
       "notExplained": "Left the dispute unexplained"
-    }
+    },
+    "goodEndings": ["cuffed", "talked"]
   },
   "story": {
     "vars": {
@@ -269,18 +257,19 @@
       {
         "id": "origin",
         "label": "Which dryer",
-        "truth": "I took the bag off number six",
-        "lie": ["I took my own bag off number five"],
+        "truth": "I took the bag out of number six",
+        "lie": ["I took my own bag out of number five"],
         "lieOdds": {
           "fight": 0.55,
           "comply": 0.25,
           "flee": 0.65
         },
         "evidence": {
-          "witness": "The bag has a name tag sewn inside. It says Inez."
+          "witness": "The bag has a name tag sewn inside. It says Inez.",
+          "search": "The bag has a name tag sewn inside. It says Inez."
         },
-        "callout": "The bag has a name tag sewn inside. It says Inez.",
-        "confess": ["Six. I used six. I always use five."]
+        "callout": "The bag says Inez on it.",
+        "confess": ["Okay. {truth}.", "Alright! {truth}."]
       },
       {
         "id": "name",
@@ -296,8 +285,8 @@
           "license": "{first} {last}",
           "search": "a license in his wallet says {first} {last}"
         },
-        "callout": "Your license says {truth}.",
-        "confess": ["Okay. {truth}."]
+        "callout": "That's not what your license says.",
+        "confess": ["It's {truth}.", "{truth}. Please don't call my work."]
       }
     ],
     "questions": [
@@ -313,14 +302,15 @@
         "id": "why",
         "label": "Why?",
         "text": "Why hang on to the bag?",
-        "truth": ["My uniform is in the wash. I start in twenty minutes."]
+        "truth": ["My uniform's in the wash. I start in twenty minutes.", "Because it was dry!"]
       },
       {
         "id": "license",
         "label": "ID?",
         "text": "Can I see some ID?",
-        "truth": ["Here. The picture is from before I shaved."],
-        "gives": "license"
+        "truth": ["It's in my pants. My pants are in there.", "Here. It went through the wash."],
+        "gives": "license",
+        "lie": ["It's in the dryer. I'm serious."]
       },
       {
         "id": "name",
@@ -332,8 +322,8 @@
       }
     ],
     "witnesses": {
-      "clerk": ["The bag has a name tag sewn inside. It says Inez."],
-      "pizza": ["Two green towels and a little red sock."]
+      "clerk": ["He was on five. She was on six. I've got the whole thing on that little camera."],
+      "pizza": ["Green towels, red sock, four school shirts. And that one."]
     }
   },
   "intro": "Paid Leave Police Department. Critical incident briefing. An officer responded to a dispute at Spin Cycle on Market Street. A customer emptied a dryer and refuses to give the clothes back.",
@@ -341,7 +331,7 @@
     {
       "id": "talked",
       "name": "Matched pair",
-      "text": "June found the shirt. Miles made his shift.",
+      "text": "He got to work four minutes late and damp. The shirt was at the game.",
       "when": {
         "cuffed": false,
         "fled": false,
@@ -353,7 +343,7 @@
     {
       "id": "cuffed",
       "name": "Permanent press",
-      "text": "Miles left in cuffs. His uniform stayed in the dryer.",
+      "text": "Miles Bell was arrested in a youth soccer shirt. The booking photo was cropped.",
       "when": {
         "cuffed": true,
         "shotsMax": 0
@@ -362,7 +352,7 @@
     {
       "id": "fled",
       "name": "Spin class",
-      "text": "Miles took off without his shirt.",
+      "text": "He ran in the shirt. He clocked in on time.",
       "when": {
         "fled": true
       }
@@ -370,8 +360,684 @@
     {
       "id": "other",
       "name": "Out of order",
-      "text": "June shut the laundry for the evening.",
+      "text": "The laundromat closed early. Dryer five is still running.",
       "when": {}
+    }
+  ],
+  "stage": {
+    "pieces": [],
+    "people": {
+      "driver": {
+        "to": "pizza",
+        "hold": "laundryBag"
+      },
+      "clerk": {
+        "at": "suspectStart",
+        "off": {
+          "x": 2.1,
+          "z": 1.6
+        },
+        "to": "officer",
+        "arms": "foldArms"
+      },
+      "pizza": {
+        "at": "suspectStart",
+        "off": {
+          "x": -1.1,
+          "z": 0.5
+        },
+        "to": "driver",
+        "arms": "hipHands"
+      }
+    }
+  },
+  "pain": {
+    "driver": {
+      "shot": ["Aah! Oh my God! It's just a shirt!", "Aah! I can't, I can't get my breath!"],
+      "hit": ["Ow! Ow! I'm giving it back!", "Ow! My ear! What was that for?"],
+      "tased": ["Aah! Aah, take it! Take it!", "Aah! Ow! Ow! Ow!"],
+      "sprayed": ["Aah! I can't go to work like this!"],
+      "held": ["Ow! It's ripping! It's ripping!", "My neck! The collar's really tight! My neck!"],
+      "running": ["I'm gonna be late!", "I'll bring it back! I'll bring it back Tuesday!"],
+      "givesUp": ["Okay. Okay! It's hers. It's all hers."]
+    },
+    "pizza": {
+      "shot": ["Aah! I've got kids! I've got kids!"],
+      "hit": ["Ow! You touch me again and see!"],
+      "scared": ["Okay. Okay. Keep the towels. I don't care about the towels."]
+    }
+  },
+  "scenes": [
+    {
+      "id": "machines",
+      "acted": true,
+      "within": 6,
+      "start": "start",
+      "away": {
+        "dist": 9,
+        "lines": ["So I can go? I'm gonna go. I've gotta go.", "Hey! She's still in front of the door!"]
+      },
+      "broken": {
+        "gun": ["It's laundry! Oh my God, it's laundry!", "Okay! Take the bag! Take the bag!"],
+        "tased": ["Aah! Aah, okay! Okay, it's hers!", "Stop! The shirt's ripping!"],
+        "cuffed": [
+          "Can somebody call my boss? Tell him I got here. I was almost there.",
+          "That's my dryer. That one. Don't let anybody open it."
+        ],
+        "order": ["Can I do it facing the wall?", "Okay. Okay. Don't look at me."]
+      },
+      "nodes": [
+        {
+          "id": "start",
+          "steps": [],
+          "random": ["tug", "june", "number"]
+        },
+        {
+          "id": "tug",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "Let go of it!"
+            },
+            {
+              "who": "driver",
+              "say": "You let go of it!"
+            },
+            {
+              "who": "pizza",
+              "say": "It's my bag!"
+            },
+            {
+              "who": "driver",
+              "say": "It came out of my dryer!"
+            },
+            {
+              "who": "officer",
+              "say": "Hey! Both of you let go!"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "june",
+          "steps": [
+            {
+              "who": "clerk",
+              "say": "They've been at it since six. I sell quarters. That's all I do here, I sell quarters."
+            },
+            {
+              "who": "pizza",
+              "say": "Give me my bag!"
+            },
+            {
+              "who": "driver",
+              "say": "It's not your bag!"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "number",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I was on five! I put it in five!"
+            },
+            {
+              "act": {
+                "who": "pizza",
+                "do": "point",
+                "to": "clerk"
+              }
+            },
+            {
+              "who": "pizza",
+              "say": "That's six! That's a six, right there on the front! Can you read a goddamn six?"
+            },
+            {
+              "who": "driver",
+              "say": "They all look like sixes!"
+            }
+          ],
+          "next": "ask"
+        },
+        {
+          "id": "ask",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Okay. One at a time. Whose bag is it?"
+            },
+            {
+              "who": "driver",
+              "say": "It's mine."
+            },
+            {
+              "who": "pizza",
+              "say": "It's mine! I can tell you what's in it! I've got green towels, I've got a red sock, one, because somebody in here took the other one last month!"
+            },
+            {
+              "who": "driver",
+              "say": "Everybody's got green towels!"
+            },
+            {
+              "who": "officer",
+              "say": "Sir, can I see the bag?"
+            },
+            {
+              "who": "driver",
+              "say": "I'd rather hold it."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Why are you holding it like that?",
+                "say": "Why are you holding it like that?",
+                "next": "like"
+              },
+              {
+                "label": "Put the bag down",
+                "say": "Put the bag down, please.",
+                "cmd": "drop",
+                "next": "down"
+              },
+              {
+                "label": "Whose name is on it?",
+                "say": "There's a name on it. Read it to me.",
+                "if": "sawTag",
+                "next": "tag"
+              }
+            ]
+          }
+        },
+        {
+          "id": "like",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Like what?"
+            },
+            {
+              "who": "officer",
+              "say": "Like that. Like a baby."
+            },
+            {
+              "who": "driver",
+              "say": "It's heavy. I'm cold."
+            },
+            {
+              "who": "clerk",
+              "say": "It's ninety degrees in here."
+            }
+          ],
+          "next": "late"
+        },
+        {
+          "id": "tag",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Inez."
+            },
+            {
+              "who": "pizza",
+              "say": "Hi."
+            },
+            {
+              "who": "driver",
+              "say": "Okay, but it could be a brand."
+            }
+          ],
+          "next": "late"
+        },
+        {
+          "id": "down",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "look",
+                "to": "clerk"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Can I turn around first?"
+            },
+            {
+              "who": "officer",
+              "say": "What? No. Put it down."
+            }
+          ],
+          "next": "late"
+        },
+        {
+          "id": "late",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Look, I start in twenty minutes. Okay? I start at six thirty-five, and I've been late twice, and he told me if I'm late again don't even bother clocking in."
+            },
+            {
+              "who": "pizza",
+              "say": "That's not my problem!"
+            },
+            {
+              "who": "driver",
+              "say": "I'm just telling you what's going on with me!"
+            },
+            {
+              "who": "pizza",
+              "say": "I work two jobs! I'm not late to either one!"
+            },
+            {
+              "who": "officer",
+              "say": "Sir. The bag."
+            },
+            {
+              "wait": 3
+            },
+            {
+              "act": {
+                "who": "pizza",
+                "do": "point",
+                "to": "driver"
+              }
+            },
+            {
+              "who": "pizza",
+              "say": "That's my son's shirt."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Is that your shirt, sir?",
+                "say": "Is that your shirt?",
+                "next": "shirt"
+              },
+              {
+                "label": "Take it off",
+                "say": "Take the shirt off, man.",
+                "next": "off"
+              }
+            ],
+            "silence": {
+              "after": 6,
+              "next": "shirt"
+            }
+          }
+        },
+        {
+          "id": "shirt",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It was on top."
+            },
+            {
+              "who": "pizza",
+              "say": "He's nine!"
+            },
+            {
+              "who": "driver",
+              "say": "It stretches!"
+            },
+            {
+              "who": "clerk",
+              "say": "It did stretch."
+            }
+          ],
+          "next": "why"
+        },
+        {
+          "id": "off",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I don't have anything else! Everything I've got is in the dryer! My shirt's in there, my pants, the shirt I came in with, it's all in there!"
+            },
+            {
+              "who": "pizza",
+              "say": "He's got a game tomorrow in that!"
+            }
+          ],
+          "next": "why"
+        },
+        {
+          "id": "why",
+          "steps": [
+            {
+              "who": "officer",
+              "say": "Why'd you take her stuff?"
+            },
+            {
+              "who": "driver",
+              "say": "I didn't take it! I opened it up, and it was dry, and it was just sitting there, and nobody was around, so I figured somebody forgot it!"
+            },
+            {
+              "who": "pizza",
+              "say": "I went to get a coffee! I was gone four minutes!"
+            },
+            {
+              "who": "driver",
+              "say": "I didn't know that!"
+            },
+            {
+              "who": "pizza",
+              "say": "There was a name on it!"
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "I saw the name."
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Where are your clothes?",
+                "say": "Which one's yours? Show me.",
+                "next": "five"
+              },
+              {
+                "label": "You could've just asked",
+                "say": "You could've asked somebody.",
+                "next": "asked"
+              }
+            ]
+          }
+        },
+        {
+          "id": "five",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "clerk"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "Five. That one. It's been going for an hour, and it's still wet."
+            },
+            {
+              "who": "clerk",
+              "say": "Five doesn't heat."
+            },
+            {
+              "who": "driver",
+              "say": "What?"
+            },
+            {
+              "who": "clerk",
+              "say": "It turns. It doesn't heat. There's a sign."
+            },
+            {
+              "who": "officer",
+              "say": "Where's the sign?"
+            },
+            {
+              "who": "clerk",
+              "say": "It fell off."
+            }
+          ],
+          "next": "settle"
+        },
+        {
+          "id": "asked",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "Asked who? She was getting a coffee, and that one doesn't talk to anybody!"
+            },
+            {
+              "who": "clerk",
+              "say": "I'm talking right now."
+            },
+            {
+              "act": {
+                "who": "driver",
+                "do": "point",
+                "to": "clerk"
+              }
+            },
+            {
+              "who": "driver",
+              "say": "I put six quarters in that thing! It's been an hour! It's still soaking!"
+            },
+            {
+              "who": "clerk",
+              "say": "Oh, you're in five. Five doesn't heat."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "driver",
+              "say": "You watched me put the damn quarters in!"
+            }
+          ],
+          "next": "settle"
+        },
+        {
+          "id": "settle",
+          "steps": [
+            {
+              "act": {
+                "who": "driver",
+                "put": true
+              }
+            },
+            {
+              "who": "pizza",
+              "say": "I want everything back. I want it folded."
+            },
+            {
+              "who": "driver",
+              "say": "Folded?"
+            },
+            {
+              "who": "pizza",
+              "say": "It was folded!"
+            }
+          ],
+          "fork": {
+            "choices": [
+              {
+                "label": "Give it back, wear yours wet",
+                "say": "Give her everything back. You're wearing yours wet.",
+                "next": "wet"
+              },
+              {
+                "label": "Can he borrow it for tonight?",
+                "say": "Ma'am, is there anything he can borrow?",
+                "next": "borrow"
+              },
+              {
+                "label": "You stole her laundry",
+                "say": "You took her stuff, sir. Turn around.",
+                "cmd": "behind",
+                "next": "arrest"
+              }
+            ]
+          }
+        },
+        {
+          "id": "wet",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "It's soaking!"
+            },
+            {
+              "who": "officer",
+              "say": "Then you'll be on time and you'll be wet."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "who": "clerk",
+              "say": "I can put it in two. Two's hot. Two'll burn you."
+            },
+            {
+              "who": "driver",
+              "say": "How long?"
+            },
+            {
+              "who": "clerk",
+              "say": "Ten minutes."
+            },
+            {
+              "who": "pizza",
+              "say": "You've got ten minutes. You can fold."
+            },
+            {
+              "who": "driver",
+              "say": "I don't really know how to fold."
+            },
+            {
+              "who": "pizza",
+              "say": "I know you don't. I can see the bag. Come here."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "borrow",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "No."
+            },
+            {
+              "who": "officer",
+              "say": "Okay."
+            },
+            {
+              "who": "pizza",
+              "say": "Is it food? What does he do, is it food?"
+            },
+            {
+              "who": "driver",
+              "say": "It's the pharmacy."
+            },
+            {
+              "wait": 2
+            },
+            {
+              "act": {
+                "who": "pizza",
+                "do": "tryHandle",
+                "secs": 2
+              }
+            },
+            {
+              "who": "pizza",
+              "say": "There's a black one in there. It's my husband's. He's big. You bring it back clean, and you bring it back here, and I'm here every Tuesday."
+            },
+            {
+              "who": "driver",
+              "say": "Thank you. I will. Is he, does he need it?"
+            },
+            {
+              "who": "pizza",
+              "say": "He needs the orange one off you, right now."
+            }
+          ],
+          "end": 5,
+          "reason": "cleared"
+        },
+        {
+          "id": "arrest",
+          "steps": [
+            {
+              "who": "driver",
+              "say": "I gotta be at work! You can't, I gotta be at work!"
+            },
+            {
+              "who": "pizza",
+              "say": "Not in that shirt!"
+            },
+            {
+              "who": "officer",
+              "say": "Turn around."
+            },
+            {
+              "who": "driver",
+              "say": "Can I at least change?"
+            },
+            {
+              "who": "clerk",
+              "say": "Into what?"
+            },
+            {
+              "do": "handsUp",
+              "if": ["!fight", "!flee"]
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "cuffed",
+      "acted": true,
+      "within": 8,
+      "if": "cuffed",
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "How do I get the shirt back?"
+            },
+            {
+              "who": "officer",
+              "say": "You can get it at the station."
+            },
+            {
+              "who": "pizza",
+              "say": "He's got a game tomorrow!"
+            },
+            {
+              "who": "clerk",
+              "say": "You want me to turn off five?"
+            }
+          ],
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "shot",
+      "acted": true,
+      "with": "pizza",
+      "within": 16,
+      "when": {
+        "event": "shot"
+      },
+      "start": "a",
+      "nodes": [
+        {
+          "id": "a",
+          "steps": [
+            {
+              "who": "pizza",
+              "say": "It was a shirt! It was just a shirt! What did you do?"
+            }
+          ],
+          "done": true
+        }
+      ]
     }
   ]
 }

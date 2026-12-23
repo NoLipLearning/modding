@@ -16,15 +16,15 @@
   "case-captains-father": [
     {
       "label": "The blue sedan",
-      "open": "I thought that blue one was mine. The little dent's in exactly the right place.",
-      "question": "How did the dent get there?",
-      "detail": "My boy was learning to park. Hit our own mailbox with the whole street watching.",
-      "listen": "I told him his mother wouldn't notice. She noticed before we got out of the car.",
+      "open": "I thought that blue one was mine. It's got the dent.",
+      "question": "How'd the dent get there?",
+      "detail": "My boy was learning to park. He hit our own mailbox.",
+      "listen": "I said don't worry, your mother won't notice. She was standing on the porch.",
       "close": "Sorry. I got turned around.",
-      "help": "Could you call my son? Tell him I'm by the alley. He'll know which one.",
-      "heard": "He's a good driver now. He still parks a mile from the mailbox.",
-      "afterDetail": "How's your boy at parking these days?",
-      "afterListen": "Moms tend to notice dents that size."
+      "help": "Would you call my son? Tell him I'm in the alley. He'll know which one.",
+      "heard": "He's a good driver now. He never comes by, but he's a good driver.",
+      "afterDetail": "How's he park now?",
+      "afterListen": "Was she mad?"
     }
   ],
   "case-chiefs-parking-spot": [
@@ -128,29 +128,29 @@
   "case-last-cruller": [
     {
       "label": "The paper bag",
-      "open": "I asked for the old paper bag. Kid behind the counter thought I was kidding.",
+      "open": "I asked for the old paper bag. She thought I was kidding.",
       "question": "What was on the old bag?",
-      "detail": "A little map of the patrol routes. We drew it on there for the new guys.",
-      "listen": "First day on the job I lost my map. My partner ate the last cruller and handed me the bag.",
+      "detail": "A map. All the routes. Somebody drew it for the new guys, and they just kept printing it.",
+      "listen": "My first day I lost my map. My partner ate the last cruller and gave me the bag.",
       "close": "Right. I know how this part goes.",
-      "help": "Could you ask the kid if there's an old bag in the back? He won't listen to me.",
-      "heard": "You ever miss a place while you're standing right in it?",
-      "afterDetail": "You remember when you were the new guy?",
-      "afterListen": "Bet you still remember that first route."
+      "help": "Ask her if there's any old bags in the back. She won't look if I ask.",
+      "heard": "They moved the register. It used to be by the window.",
+      "afterDetail": "You remember being the new guy?",
+      "afterListen": "Was he a good partner?"
     }
   ],
   "case-mailbox-bandit": [
     {
       "label": "The birthday card",
-      "open": "I know exactly which envelope you're going to ask me about.",
-      "question": "Which one do you mean?",
-      "detail": "The yellow one. There's a kid's drawing all over the back. I left it sealed.",
-      "listen": "Somebody spent a long time getting that dinosaur right. Even put shoes on it.",
-      "close": "Okay. I'll quit trying to explain.",
-      "help": "Could you make sure that one gets where it's going?",
-      "heard": "Thing is, my birthday was yesterday. I checked my box twice.",
-      "afterDetail": "Somebody put a lot of work into that card.",
-      "afterListen": "You noticed the shoes. That card means something to you."
+      "open": "You're gonna ask me about the yellow one.",
+      "question": "Which one's the yellow one?",
+      "detail": "It's got a dinosaur on the back. Some kid drew it. I didn't open that one.",
+      "listen": "He put shoes on it. The dinosaur's got shoes on.",
+      "close": "Okay. Never mind.",
+      "help": "Can you make sure that one gets there? It's for Ethel.",
+      "heard": "It was my birthday yesterday. Ma forgot. She's had a lot going on.",
+      "afterDetail": "You kept that one separate?",
+      "afterListen": "What kind of shoes?"
     }
   ],
   "case-pump-three": [
@@ -172,13 +172,13 @@
       "label": "The folder",
       "open": "Tyler brought that folder again, didn't he?",
       "question": "What's in the folder?",
-      "detail": "A lot of little yellow arrows telling me where my name goes.",
-      "listen": "He used to bring me the sports section. Now he brings his own pen.",
-      "close": "Fine. It's a family matter anyway.",
+      "detail": "Little yellow arrows. They tell me where my name goes.",
+      "listen": "He used to bring me the sports page. Now he brings his own pen.",
+      "close": "Fine. It's a family matter.",
       "help": "Could I have a minute with you before he comes in?",
-      "heard": "I can still read the small print. Just takes me a minute.",
-      "afterDetail": "You'd like time to read it before you sign.",
-      "afterListen": "You miss the visits that didn't come with paperwork."
+      "heard": "I can read it. It just takes me a while.",
+      "afterDetail": "Did you read it?",
+      "afterListen": "Did you two watch the games?"
     }
   ],
   "case-union-party": [

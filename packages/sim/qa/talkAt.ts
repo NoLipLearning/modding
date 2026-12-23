@@ -21,6 +21,10 @@ export function talkAt(
   record = 'clean',
   site: string | undefined = 'elm-motel',
   more: Partial<WorldOpts> = {},
+  /** Every door on the way is already open (kicked in, or a shop's). */
+  doorsOpen = false,
+  /** Stops as soon as someone has said this. */
+  until?: string,
 ): World {
   const wants = [want].flat();
   const w = createWorld(town, callOf(id), {
@@ -30,10 +34,17 @@ export function talkAt(
     storyVars: { record },
     ...more,
   });
+  if (doorsOpen) for (const d of Object.values(w.doors)) Object.assign(d, { open: true, locked: false });
   // Until a scene with the main person is over (a word with a bystander on the way in doesn't count).
   const scenes = callOf(id).scenes ?? [];
   const met = () => w.scene?.done.some((d) => (scenes[d.i]?.with ?? 'driver') === 'driver');
+  let heardUpTo = 0;
+  let next = w.driver.pos;
   for (let i = 0; i < 30 * 280 && !w.mission.ended && !met(); i++) {
+    for (; until && heardUpTo < w.events.length; heardUpTo++) {
+      const e = w.events[heardUpTo]!;
+      if ('text' in e && e.text === until) return w;
+    }
     const input = emptyInput(w);
     const dx = w.driver.pos.x - w.officer.pos.x;
     const dz = w.driver.pos.z - w.officer.pos.z;
@@ -48,7 +59,8 @@ export function talkAt(
       }
     } else if (Math.hypot(dx, dz) > 1.9) {
       // Round the walls and through the door, like anyone.
-      const next = findPath(w.level, w.officer.pos, w.driver.pos)?.[0] ?? w.driver.pos;
+      if (i % 6 === 0 || Math.hypot(next.x - w.officer.pos.x, next.z - w.officer.pos.z) < 0.3)
+        next = findPath(w.level, w.officer.pos, w.driver.pos)?.[0] ?? w.driver.pos;
       input.yaw = Math.atan2(w.officer.pos.x - next.x, w.officer.pos.z - next.z);
       input.move = { x: 0, z: 1 };
     }
