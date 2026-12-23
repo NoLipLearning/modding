@@ -90,3 +90,5 @@ costs you time, in the form "do this, because that happened".
   end; add a new conversation to its list. Start people where `findPath` finds a way out.
 - Letters on a see-through sheet need `MeshLambertMaterial`: by day `dayLook.ts` turns every `MeshBasicMaterial` with a
   picture into a solid sign board, and the paper goes black.
+- Test a tool that commits on a PC with no git name (Dec 23): Eric's PC never had one, so Send did 7 minutes of work and then failed at the
+  commit, with 18,000 files left unsaved on the game branch. Every machine we test on has a name set, so nobody saw it.
