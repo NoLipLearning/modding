@@ -1,3 +1,4 @@
+import { bigTake, holdStill } from './dialogue/takes';
 import {
   dist2d,
   isPhoneVoice,
@@ -62,7 +63,11 @@ export type SceneState = {
     /** From a line's `acting`: the face goes with the line, until this time. */
     until?: number;
     hold?: number;
+    /** Somebody hearing it, not saying it. */
+    heard?: true;
   }[];
+  /** The last big reaction (dialogue/takes.ts). */
+  took?: { t: number; who: string };
   /** The next step can't happen before this; between scenes, the next one can't start before it. */
   at: number;
   /** Since when the player has had a choice in front of them (-1: no choice open). */
@@ -486,6 +491,7 @@ function planActing(world: World, who: string, text: string, secs: number, told:
         at: world.t + Math.max(0, wordTime(text, b.on, secs) + lag),
         who: by,
         until,
+        ...(by !== who ? { heard: true as const } : {}),
         ...(move ? { do: move } : {}),
         ...(b.face ? { face: b.face } : {}),
       };
@@ -503,7 +509,8 @@ function doBeats(world: World): void {
     if (world.t < a.at || waits(a)) continue;
     if (a.until !== undefined && a.who !== 'officer') {
       if (a.face) faceUntil(world, a.who, a.face, a.until);
-      if (a.do && canAct(world, a.who))
+      if (a.face && a.heard) bigTake(world, a.who, a.face);
+      if (a.do && !(a.heard && holdStill(world)) && canAct(world, a.who))
         actBeat(world, a.who, { do: a.do, ...(a.hold ? { hold: a.hold } : {}) });
     } else if (a.who !== 'officer') actBeat(world, a.who, a);
     else if (a.do)

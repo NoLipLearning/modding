@@ -51,6 +51,8 @@ export type LifeInput = {
   listener?: { since: number; personality?: string };
   /** How loud they are speaking right now, 0 (silent) to 3. */
   voice?: number;
+  /** In a call's conversation: the body acts too (bodyActing.ts). */
+  acting?: { off?: boolean; take?: { at: number; kind: 'jump' | 'freeze' } };
 };
 
 /**

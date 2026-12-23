@@ -225,6 +225,19 @@ and fails on a face that flickers or a suspect who never says a word.
 
 An act for someone who isn't on this run (a bystander who didn't turn up) does nothing.
 
+### Bodies and big reactions
+
+In the ordinary calls bodies act by themselves, drawn only (`packages/client/src/render/bodyActing.ts`): weight goes
+from hip to hip, the chest comes round to whoever they deal with, talking leans in and puts a free hand on
+the loud words. It stops for a weapon, a wound, a walk, or a pose that isn't plain standing. A gesture or a
+prop keeps the arm it uses.
+
+**A take** is one big held reaction from somebody listening (`packages/sim/src/dialogue/takes.ts`). To ask for one,
+give the listener one of these faces in the line's `acting`: `stunned`, `mockShock`, `offended`, `alarmed`,
+`disbelief`, `disgusted` (a dip, a jump up, and held) or `caught`, `frozen` (shoulders up, dead still). There
+is one at most every 12 seconds, the other listeners keep their hands still for it, and the calls that are
+no joke never get one. Put it on the line that is the joke, and use a smaller face for the rest.
+
 ### Who looks at whom
 
 People look at each other by themselves; a scene only says so when it wants something special.

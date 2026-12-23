@@ -16,6 +16,7 @@ import { holeStyle } from './goreStyle';
 const _torn = new THREE.Vector3();
 const _tornB = new THREE.Vector3();
 import { createLife, type LifeInput } from './life';
+import { createBodyActing } from './bodyActing';
 
 export type HumanColors = {
   skin: number;
@@ -152,6 +153,7 @@ let made = 0;
 
 export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanView {
   const life = createLife(++made * 7919);
+  const acting = createBodyActing(made);
   let colors = c;
   const root = new THREE.Group();
   root.scale.setScalar(BODY_SCALE); // box rig is authored at 1.96 m; sim skeleton applies the same scale
@@ -581,6 +583,7 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     },
     applySkeleton(skel) {
       life.reset();
+      acting.reset();
       free = true;
       ragdoll = true;
       for (const [name, parent] of PARENTS) {
@@ -598,6 +601,32 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
     },
     applyLivePose(a, f) {
       this.applyPose(life.apply(a, f));
+      if (!f.acting) return acting.reset();
+      const o = acting.step(a, { ...f, voice: f.voice ?? 0, ...f.acting });
+      hips.position.x = o.hipsX;
+      hips.position.y += o.hipsY;
+      hips.rotation.y = o.hipsYaw;
+      hips.rotation.z = o.hipsRoll;
+      for (const l of [LL, RL]) {
+        l.hip.rotation.x += o.thigh;
+        l.hip.rotation.y = o.legYaw;
+        l.hip.rotation.z = o.legRoll;
+        l.knee.rotation.x += o.knee;
+      }
+      spine.rotation.x += o.spineX;
+      spine.rotation.y += o.spineYaw;
+      spine.rotation.z = o.spineRoll;
+      neck.rotation.x += o.neckX;
+      neck.rotation.y += o.neckYaw;
+      neck.rotation.z = o.neckRoll;
+      for (const [arm, [x, z, el]] of [
+        [L, o.arms[0]],
+        [R, o.arms[1]],
+      ] as const) {
+        arm.sh.rotation.x += x;
+        arm.sh.rotation.z += z;
+        arm.el.rotation.x += el;
+      }
     },
     applyPose(a) {
       ragdoll = false;
@@ -611,17 +640,17 @@ export function createHumanView(c: HumanColors, parent: THREE.Object3D): HumanVi
         }
       }
       const v = (i: number) => a[i] ?? 0;
-      hips.position.y = hipHeight(v(0));
-      hips.rotation.x = v(1);
+      hips.position.set(0, hipHeight(v(0)), 0);
+      hips.rotation.set(v(1), 0, 0);
       spine.rotation.set(v(2), v(3), 0);
       neck.rotation.set(v(4), v(5), 0);
       L.sh.rotation.set(v(6), 0, v(7));
       L.el.rotation.x = v(8);
       R.sh.rotation.set(v(9), 0, v(10));
       R.el.rotation.x = v(11);
-      LL.hip.rotation.x = v(12);
+      LL.hip.rotation.set(v(12), 0, 0);
       LL.knee.rotation.x = v(13);
-      RL.hip.rotation.x = v(14);
+      RL.hip.rotation.set(v(14), 0, 0);
       RL.knee.rotation.x = v(15);
     },
   };

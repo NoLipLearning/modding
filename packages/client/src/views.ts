@@ -21,6 +21,7 @@ import { buildLevelView, type LevelView } from './render/levelView';
 import type { NightLook } from './render/style';
 import { lookFrom } from './render/faceRig';
 import { createHumanView, type HumanView } from './render/humanView';
+import type { LifeInput } from './render/life';
 import { actOf, actPose, type OfficerAct } from './render/officerActs';
 import { createFlashLights, type FlashLights } from './render/lights';
 import { createCarViews } from './render/carViews';
@@ -221,6 +222,22 @@ function whoIsThere(
 }
 
 /** Poses a suspect's body (main or extra) from a frame: ragdoll, or animated and facing the officer. */
+/** Whether the body joins in: in a call we wrote (a Real Call's moves are the video's), with no weapon out. */
+function actingOf(
+  scene: string,
+  f: Frame,
+  p: { expression?: Frame['driver']['expression'] },
+  hurt: boolean,
+): Pick<LifeInput, 'acting'> {
+  if (scene.startsWith('real-')) return {};
+  const off =
+    hurt ||
+    [f.officer, ...(f.others ?? [])].some((o) => o.weapon > 0) ||
+    [f.driver, ...(f.extras ?? [])].some((d) => d.gunOut || d.knifeOut);
+  const e = p.expression;
+  return { acting: { off, ...(e?.take ? { take: { at: e.from, kind: e.take } } : {}) } };
+}
+
 function placeSuspect(
   h: HumanView,
   d: Frame['driver'],
@@ -230,6 +247,7 @@ function placeSuspect(
   shock: boolean,
   key: string,
   attention: Attention,
+  scene: string,
 ): void {
   const target =
     (d.listening?.officer ? f.others?.[d.listening.officer - 1] : undefined)?.pos ?? f.officer.pos;
@@ -260,6 +278,7 @@ function placeSuspect(
       voice: mouths.read(slot) & 3,
       lookAt: eyes,
       eyes: eyesOf(h),
+      ...actingOf(scene, f, d, d.face === 'pain' || d.face === 'out'),
       // Cuffed behind the back in a scripted scene: walking must not swing the arms.
       ...((d.pose[6] ?? 0) > 0.58 && (d.pose[9] ?? 0) > 0.58 ? { armsHeld: true } : {}),
       ...(attentive && d.listening
@@ -662,12 +681,23 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
         ),
       );
       const mainSlot = suspectSlot(speechScene, 0, f.driver.personality);
-      placeSuspect(driver, f.driver, f, mainSlot, speechSeed, shocked(0), 's0', attention);
+      placeSuspect(driver, f.driver, f, mainSlot, speechSeed, shocked(0), 's0', attention, speechScene);
       extras.forEach((h, i) => {
         const x = f.extras?.[i];
         h.root.visible = !!x;
         const slot = suspectSlot(speechScene, i + 1);
-        if (x) placeSuspect(h, x, f, slot, speechSeed + i + 1, shocked(i + 1), `s${i + 1}`, attention);
+        if (x)
+          placeSuspect(
+            h,
+            x,
+            f,
+            slot,
+            speechSeed + i + 1,
+            shocked(i + 1),
+            `s${i + 1}`,
+            attention,
+            speechScene,
+          );
       });
       groundLimbs.apply([
         ...(f.driver.lost ?? []).map((l) => ({ ...l, look: driver.look() })),
@@ -691,6 +721,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           voice: mouths.read(slot) & 3,
           lookAt: eyes,
           eyes: eyesOf(h),
+          ...actingOf(speechScene, f, c, !!civFace(civHit[i], f.t)),
         });
         h.update(f.t);
         // Shot: no more faces from the script. The dead lie still, the hurt look it.
