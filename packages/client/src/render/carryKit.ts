@@ -22,6 +22,15 @@ const H = Math.PI / 2;
 
 /** Things in a hand, standing on their base at the origin. */
 const HOLDS: Record<string, () => THREE.Group> = {
+  /** A turned table leg, held by the thin end; the top is where it broke off. */
+  tableLeg: () =>
+    new PartKit()
+      .tube(0x7a4e2a, [0.036, 0.022, 0.5], [0, 0.22, 0], [0, 0, 0], 8)
+      .tube(0x8a5a32, [0.044, 0.044, 0.04], [0, 0.4, 0], [0, 0, 0], 8)
+      .tube(0x8a5a32, [0.05, 0.05, 0.1], [0, 0.5, 0], [0, 0, 0], 4)
+      .tube(0xc79a62, [0.004, 0.04, 0.12], [0.012, 0.6, 0], [0, 0, 0.12], 5)
+      .tube(0xb0834e, [0.004, 0.024, 0.08], [-0.022, 0.58, 0.014], [0.1, 0, -0.2], 5)
+      .build('hold:tableLeg'),
   ...ODDBALL_HOLDS,
   glass: () =>
     new PartKit()
@@ -180,6 +189,47 @@ function backpack(hex: number, dark: number): PartKit {
   return k;
 }
 
+const GOWN = 0xb7ced6;
+/** The gown from the waist to the knees, with its little pattern. */
+function gownSkirt(): THREE.Group {
+  const k = new PartKit();
+  k.tube(GOWN, [0.225, 0.275, 0.46], [0, -0.17, 0], [0, 0, 0], 16);
+  k.tube(0x8fb0bd, [0.277, 0.279, 0.025], [0, -0.39, 0], [0, 0, 0], 16);
+  for (let i = 0; i < 22; i++) {
+    const a = i * 2.4;
+    const y = -0.36 + (i / 22) * 0.36;
+    const r = 0.253 - (y + 0.17) * 0.109 + 0.002;
+    k.box(0x6d93a6, [0.02, 0.02, 0.006], [Math.sin(a) * r, y, Math.cos(a) * r], [0, a, 0.78]);
+  }
+  const g = k.build('wear:gown');
+  g.scale.z = 0.86;
+  return g;
+}
+/** What the skirt hangs from: the front of it up to the collar, and the ties. */
+function gownTop(): THREE.Group {
+  const k = new PartKit();
+  k.tube(GOWN, [0.205, 0.225, 0.46], [0, 0.24, 0], [0, 0, 0], 16);
+  for (let i = 0; i < 20; i++) {
+    const a = i * 2.4;
+    const y = 0.05 + (i / 20) * 0.38;
+    const r = 0.217 - (y - 0.24) * 0.043 + 0.001;
+    k.box(0x6d93a6, [0.02, 0.02, 0.006], [Math.sin(a) * r, y, Math.cos(a) * r], [0, a, 0.78]);
+  }
+  for (const y of [0.18, 0.4]) k.box(0xe6eef0, [0.09, 0.02, 0.01], [0, y, -0.22], [0, 0, 0.3]);
+  const g = k.build('wear:gownTop');
+  g.scale.z = 0.86;
+  return g;
+}
+/** A laced work boot over the bare foot. */
+function boot(): THREE.Group {
+  const k = new PartKit();
+  k.add(paint(0x5a4028), new THREE.SphereGeometry(0.5, 12, 9).scale(0.23, 0.2, 0.42), [0, -0.215, 0.075]);
+  k.tube(0x64482e, [0.09, 0.1, 0.15], [0, -0.12, -0.01], [0, 0, 0], 12);
+  k.box(0x24201c, [0.2, 0.035, 0.4], [0, -0.287, 0.07]);
+  for (let i = 0; i < 3; i++) k.box(0xd8c79a, [0.09, 0.01, 0.012], [0, -0.13 - i * 0.03, 0.09 + i * 0.03]);
+  return k.build('wear:boot');
+}
+
 const steamMat = () =>
   new THREE.MeshBasicMaterial({
     color: 0xffffff,
@@ -229,6 +279,11 @@ const s0 = new THREE.Vector3();
 const q0 = new THREE.Quaternion();
 
 const WEARS: Record<string, Worn> = {
+  /** A hospital gown over whatever else they have on, tied at the back (or not). */
+  gown: { on: 'hips', make: gownSkirt },
+  gownTop: { on: 'spine', make: gownTop },
+  bootL: { on: 'footL', make: boot },
+  bootR: { on: 'footR', make: boot },
   neckBrace: { on: 'neck', make: neckBrace },
   lanyard: { on: 'neck', make: lanyard },
   headphones: { on: 'neck', make: headphones },

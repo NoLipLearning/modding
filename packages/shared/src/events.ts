@@ -195,6 +195,8 @@ export type SimEvent =
         at?: { x: number; y: number; z: number };
         /** `place`: the officers were put somewhere else, looking this way. */
         yaw?: number;
+        /** `place`: and the bodycam's clock says this from here on. */
+        clock?: string;
       }
     >
   /** `left`: seconds that were left on the aid clock when first aid stopped the bleeding. */

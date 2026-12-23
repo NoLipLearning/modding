@@ -422,31 +422,53 @@
               <div class="field">
                 <span class="lbl" id="micModeLbl">Mic mode (talk to suspects)</span>
                 <div class="seg" role="radiogroup" aria-labelledby="micModeLbl">
-                  <input type="radio" name="micMode" id="micModeOff" value="off" checked /><label for="micModeOff"
+                  <input type="radio" name="micMode" id="micModeOff" value="off" checked /><label
+                    for="micModeOff"
                     >Off</label
                   >
-                  <input type="radio" name="micMode" id="micModeOn" value="on" /><label for="micModeOn">On</label>
+                  <input type="radio" name="micMode" id="micModeOn" value="on" /><label for="micModeOn"
+                    >On</label
+                  >
                 </div>
                 <p class="note">
-                  Hold the mic key (N unless you change it; on co-op calls N stays the team radio), say the order, let go. Your own voice becomes the
-                  officer's line, and plays again in the bodycam replay. T, Q and the wheel always work too.
-                  Your voice is never saved to your disk or uploaded by this game.
+                  Hold the mic key (N unless you change it; on co-op calls N stays the team radio), say the
+                  order, let go. Your own voice becomes the officer's line, and plays again in the bodycam
+                  replay. T, Q and the wheel always work too. Your voice is never saved to your disk or
+                  uploaded by this game.
                 </p>
                 <p class="note">
-                  Who listens: <select id="micListenerSel">
-                    <option value="offline">this computer (private, any browser, ~40 MB download once)</option>
-                    <option value="browser">the browser's speech service (Chrome/Edge, sends your audio to it)</option>
+                  Who listens:
+                  <select id="micListenerSel">
+                    <option value="offline">
+                      this computer (private, any browser, ~40 MB download once)
+                    </option>
+                    <option value="browser">
+                      the browser's speech service (Chrome/Edge, sends your audio to it)
+                    </option>
                   </select>
                 </p>
                 <p class="note">
                   <button type="button" id="micTestBtn">Test microphone</button>
-                  <span id="micTestMeter" style="display:inline-block;width:140px;height:8px;background:#222;vertical-align:middle;margin:0 8px"
-                    ><span id="micTestBar" style="display:block;height:8px;width:0;background:#7ee08a"></span></span
+                  <span
+                    id="micTestMeter"
+                    style="
+                      display: inline-block;
+                      width: 140px;
+                      height: 8px;
+                      background: #222;
+                      vertical-align: middle;
+                      margin: 0 8px;
+                    "
+                    ><span
+                      id="micTestBar"
+                      style="display: block; height: 8px; width: 0; background: #7ee08a"
+                    ></span></span
                   ><span id="micTestMsg"></span>
                   <button type="button" id="micDeleteBtn">Delete my voice</button>
                 </p>
                 <p class="note">
-                  In the replay play: <select id="replayVoiceSel">
+                  In the replay play:
+                  <select id="replayVoiceSel">
                     <option value="real">my voice</option>
                     <option value="game">the game voice</option>
                     <option value="muted">no officer voice</option>
@@ -476,7 +498,8 @@
                   <input type="radio" name="bugClips" id="bugClipsOff" value="off" /><label for="bugClipsOff"
                     >Off</label
                   >
-                  <input type="radio" name="bugClips" id="bugClipsOn" value="on" checked /><label for="bugClipsOn"
+                  <input type="radio" name="bugClips" id="bugClipsOn" value="on" checked /><label
+                    for="bugClipsOn"
                     >On</label
                   >
                 </div>

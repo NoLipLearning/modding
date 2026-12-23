@@ -82,6 +82,8 @@ export type SceneState = {
   free: boolean;
   /** The bodycam is off. */
   dark?: boolean;
+  /** What the bodycam's clock would have said when the call started, once `place` has moved the time. */
+  clock?: string;
   pose?: string;
   /** Walked off: since when, when the next line to their back is due, and how many were said. */
   away: { since: number; next: number; said: number };
@@ -730,6 +732,17 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
     world.events.push({ t: world.t, type: 'kneel' });
     return 0.8;
   }
+  if (what === 'attack') {
+    // On the officer with bare hands: the ordinary fight takes it from here.
+    if (d.ragdoll) return 0;
+    setState(world, 'standing');
+    endDoing(world, d, false);
+    d.intent = 'fight';
+    d.compliance = 0;
+    d.mood.anger = 100;
+    finish(world, 'over');
+    return BETWEEN;
+  }
   if (what === 'layDown') {
     if (d.ragdoll) return 0;
     setState(world, 'prone');
@@ -751,8 +764,15 @@ function act(world: World, what: Extract<SceneStep, { do: unknown }>['do']): num
   return BETWEEN;
 }
 
+/** The clock at the start of a call that shows `clock` after `t` seconds. */
+function clockAtStart(clock: string, t: number): string {
+  const [h, m, s] = clock.split(':').map(Number) as [number, number, number];
+  const at = (h * 3600 + m * 60 + s - Math.round(t) + 86400) % 86400;
+  return [at / 3600, (at / 60) % 60, at % 60].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':');
+}
+
 /** Puts people somewhere else while nobody can see it (`place`). */
-function placePeople(world: World, where: Record<string, string>, look?: string): void {
+function placePeople(world: World, where: Record<string, string>, look?: string, clock?: string): void {
   for (const [who, name] of Object.entries(where)) {
     const to = placeOf(world, name);
     if (!to) continue;
@@ -766,7 +786,8 @@ function placePeople(world: World, where: Record<string, string>, look?: string)
         o.yaw = yaw;
         o.pitch = 0;
       });
-      world.events.push({ t: world.t, type: 'scene', cue: 'place', yaw });
+      if (clock) world.scene!.clock = clockAtStart(clock, world.t);
+      world.events.push({ t: world.t, type: 'scene', cue: 'place', yaw, ...(clock ? { clock } : {}) });
       continue;
     }
     const p = personOf(world, who);
@@ -797,7 +818,7 @@ function run(world: World, st: SceneStep): number {
       s.dark = true;
       world.events.push({ t: world.t, type: 'scene', cue: 'camOff' });
     }
-  } else if ('place' in st) placePeople(world, st.place, st.look);
+  } else if ('place' in st) placePeople(world, st.place, st.look, st.clock);
   else if ('prop' in st)
     world.events.push({ t: world.t, type: 'scene', cue: 'prop', id: st.prop, at: st.to });
   else if ('sound' in st) world.events.push({ t: world.t, type: 'scene', cue: 'sound', id: st.sound });

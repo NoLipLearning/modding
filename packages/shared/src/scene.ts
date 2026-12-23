@@ -28,6 +28,7 @@ export const SCENE_ACTS = [
   'wake',
   'aid',
   'disarm',
+  'attack',
 ] as const;
 
 /** What a script can ask about without raising a flag for it. Anything else in an `if` is a flag. */
@@ -119,10 +120,21 @@ export const SceneStepSchema = z.union([
   z.object({ cam: z.enum(['off', 'on']), ...Only }).strict(),
   /**
    * While the bodycam is dark: puts people somewhere else (`officer` is every officer, side by side), for
-   * a call that carries on at another place or later in the day. `look`: what the officers then face.
+   * a call that carries on at another place or later in the day. `look`: what the officers then face. `clock`:
+   * the time of day the bodycam shows from then on (HH:MM:SS).
    * Whoever is moved stands up, with nothing going on.
    */
-  z.object({ place: z.record(z.string(), z.string()), look: z.string().optional(), ...Only }).strict(),
+  z
+    .object({
+      place: z.record(z.string(), z.string()),
+      look: z.string().optional(),
+      clock: z
+        .string()
+        .regex(/^\d\d:\d\d:\d\d$/)
+        .optional(),
+      ...Only,
+    })
+    .strict(),
   /** Moves a prop from the scene's `props`. */
   z.object({ prop: z.string(), to: At, ...Only }).strict(),
   z.object({ sound: z.enum(SCENE_SOUNDS), ...Only }).strict(),
