@@ -107,7 +107,8 @@ const place = () => {
   them.yaw = r.yaw + Number(q.get('turn') ?? 1);
 };
 place();
-if (who === 'handler') Object.assign(w.k9!.dog.pos, { x: r.x + side.x * 1.9, z: r.z + side.z * 1.9 });
+if (who === 'handler')
+  Object.assign(w.k9!.dog.pos, { x: r.x + along.x * 1.8 + side.x, z: r.z + along.z * 1.8 + side.z });
 w.cars = [];
 const back = 2.65 + speed * Number(q.get('lead') ?? 0.25);
 const off = Number(q.get('off') ?? 0);
