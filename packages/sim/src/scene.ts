@@ -24,7 +24,7 @@ import { POSE_KEYS, type PoseKey } from './skeleton';
 import { comeTo, giveAid } from './driver/slump';
 import { autoBeats, beatInfo, joinBeats, wordTime } from './beats';
 import { actBeat, faceFresh, faceUntil, runAct } from './stage';
-import { canGesture, safeBeat } from './dialogue/gestures';
+import { canAct, canGesture, safeBeat } from './dialogue/gestures';
 import { faceTrouble, whileWaiting } from './dialogue/attention';
 import { LINGER } from './dialogue/reactions';
 import { sendPassing } from './passing';
@@ -458,9 +458,17 @@ function planBeats(
  * A line's `acting`: faces that go with the line, for the one talking and whoever hears it. People it
  * gives no gesture keep the ones their words give them (gestures.ts), and hands stay safe to read.
  */
-function planActing(world: World, who: string, text: string, secs: number, beats: LineBeat[]): void {
+function planActing(world: World, who: string, text: string, secs: number, told: LineBeat[]): void {
   const s = world.scene!;
-  const moved = new Set(beats.flatMap((b) => (b.do ? [b.who ?? who] : [])));
+  const def = sceneNow(world);
+  const moved = new Set(told.flatMap((b) => (b.do ? [b.who ?? who] : [])));
+  let beats = told;
+  if (def?.acted) {
+    // Hands full or not: an acted scene moves people itself, not by the ordinary rules (gestures.ts).
+    delete world.floor.acts;
+    const words = autoBeats(text, who, secs, who === 'officer' ? (def.with ?? 'driver') : undefined);
+    beats = [...told, ...words.filter((b) => !moved.has(b.who ?? who))];
+  }
   if (world.floor.acts) world.floor.acts = world.floor.acts.filter((a) => !moved.has(a.who));
   const until = world.t + secs + LINGER;
   // The face the line starts in is there with its first word, before one is guessed from the words.
@@ -495,7 +503,7 @@ function doBeats(world: World): void {
     if (world.t < a.at || waits(a)) continue;
     if (a.until !== undefined && a.who !== 'officer') {
       if (a.face) faceUntil(world, a.who, a.face, a.until);
-      if (a.do && canGesture(world, a.who))
+      if (a.do && canAct(world, a.who))
         actBeat(world, a.who, { do: a.do, ...(a.hold ? { hold: a.hold } : {}) });
     } else if (a.who !== 'officer') actBeat(world, a.who, a);
     else if (a.do)

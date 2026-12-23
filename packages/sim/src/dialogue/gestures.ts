@@ -52,6 +52,14 @@ const EARSHOT = 6;
 /** Calls where stillness is the point: a person in crisis is not a comedy of hands. */
 const STILL = ['person-in-crisis'];
 
+/** Able to do what a scene's line asks. Full or held hands are no bar: layBeats uses whatever is free. */
+export function canAct(world: World, who: string): boolean {
+  const p = personOf(world, who);
+  if (!p || p.hp <= 0) return false;
+  if (!('temper' in p)) return world.driver.brawl !== (p as Civilian).id;
+  return !p.ragdoll && !p.slump && !p.fight?.stage && !p.walkBack && !windingUp(p);
+}
+
 /** Whether this person is only talking, so a gesture has room. */
 export function canGesture(world: World, who: string): boolean {
   const p = personOf(world, who);

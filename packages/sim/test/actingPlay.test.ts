@@ -2,12 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { personOf } from '../src/stage';
 import { calls, lines, people, play } from './actingPlay';
 
+/** One is barely holding on, one is barely awake. */
+const QUIET = ['person-in-crisis', 'slumped-driver'];
+
 describe('how it plays', () => {
   it.each(calls.filter((c) => lines.some((l) => l.id === c.id)).map((c) => c.id))(
     '%s: people act while they talk, and no face flickers',
     (id) => {
       let talking = 0;
       let faced = 0;
+      let moves = 0;
+      const begun = new Map<string, number>();
       const flicker: string[] = [];
       const bare = new Set<string>();
       const last = new Map<string, { name: string; since: number }>();
@@ -27,6 +32,11 @@ describe('how it plays', () => {
             );
         }
         for (const q of people(w)) {
+          for (const b of personOf(w, q)?.stage?.beats ?? [])
+            if (b.from > (begun.get(q) ?? -1)) {
+              begun.set(q, b.from);
+              moves++;
+            }
           const f = personOf(w, q)?.stage?.face;
           const old = last.get(q);
           if (!f || old?.name === f.name) continue;
@@ -40,11 +50,14 @@ describe('how it plays', () => {
           id,
           talking,
           (faced / Math.max(1, talking)).toFixed(2),
+          `moves ${moves}`,
           flicker.join('; '),
           [...bare].join(' | '),
         );
       expect(talking).toBeGreaterThan(60);
       expect(faced / talking).toBeGreaterThan(0.75);
+      // Hands, heads and shoulders too, even with a bag in both hands.
+      expect(moves).toBeGreaterThanOrEqual(QUIET.includes(id) ? 1 : 4);
       expect(flicker).toEqual([]);
     },
   );
