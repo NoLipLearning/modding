@@ -201,6 +201,7 @@ export function createLife(seed: number) {
       }
       gait.run = Math.min(1, Math.max(0, (speed - 2) / 1.7));
       gait.limp = f.stride?.limp;
+      gait.loose = f.stride?.loose ?? 0;
       going += ((gait.moving ? 1 : 0) - going) * (1 - Math.exp(-8 * dt));
 
       const upright = (pose[0] ?? 0) > 0.8 && Math.abs(pose[1] ?? 0) < 0.3;

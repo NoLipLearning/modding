@@ -1,4 +1,4 @@
-import { type Vec3, type Zone } from '@ci/shared';
+import { heightAt, type Vec3, type Zone } from '@ci/shared';
 import { geometryNow } from '../stopCar';
 import { DT, type World } from '../types';
 import { forwardKinematics } from '../skeleton';
@@ -187,13 +187,14 @@ export function updateRagdollFollow(w: World): void {
   if (rd.handsBehind && (d.t < CUFF_SETTLE_S || tantrum)) rd.sleeping = false;
   if (tantrum) tantrumSpin(w);
   if (tantrum && d.t < DT * 1.5) driverSay(w, "I'm not resisting! I'm SPINNING!", true);
-  stepRagdoll(rd, DT, w.t, geometryNow(w).colliders, w.level.bounds, w.rngFx);
+  const hill = w.level.terrain ? (x: number, z: number) => heightAt(w.level, x, z) : undefined;
+  stepRagdoll(rd, DT, w.t, geometryNow(w).colliders, w.level.bounds, w.rngFx, hill);
   const px = rd.pos[P.pelvis * 3]!;
   const pz = rd.pos[P.pelvis * 3 + 2]!;
-  d.pos = { x: px, y: 0, z: pz };
+  d.pos = { x: px, y: heightAt(w.level, px, pz), z: pz };
   d.yaw = Math.atan2(rd.pos[P.head * 3]! - px, rd.pos[P.head * 3 + 2]! - pz);
   if (rd.settledOnce && !d.settledLogged) {
     d.settledLogged = true;
-    w.events.push({ t: w.t, type: 'settled', pos: { x: px, y: 0, z: pz }, bleed: w.driver.bleed });
+    w.events.push({ t: w.t, type: 'settled', pos: { ...d.pos }, bleed: w.driver.bleed });
   }
 }

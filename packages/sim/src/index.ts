@@ -197,7 +197,7 @@ export type { ExtraReview } from './review';
 export { lightFire, douse, burning, type Fire } from './fires';
 export { ENGINE, ENGINE_HALF, CREW as FIRE_CREW, type FireCrew } from './fireCrew';
 export { crewPose, CHOP_S, THROW_AT, type CrewAct } from './fireCrewPose';
-export { FIRE_YELLS, FIRE_SEX } from './fireCrewLines';
+export { FIRE_RADIO, FIRE_YELLS, FIRE_SEX } from './fireCrewLines';
 export { GRAVITY, aimJet, jetAt, jetFrom, jetNear, jetTime, type Jet } from './water';
 export { contradicted, notedFacts, type Story, type StoryFact } from './dialogue/story';
 export { TELL_CUE, CHAT_KINDS, type TellKind, type ChatKind } from './dialogue/talk';

@@ -31,12 +31,13 @@ describe('what calls dress their scenes with', () => {
       for (const h of [...people.map((p) => p.hold), ...did.map((a) => a.hold)])
         if (h) expect(HOLD_KINDS, inc.id).toContain(h);
       for (const w of [...people.flatMap((p) => p.wear ?? []), ...did.map((a) => a.wear)])
-        if (w) expect(WEAR_KINDS, inc.id).toContain(w);
+        if (w) expect([...WEAR_KINDS, 'bare'], inc.id).toContain(w);
     }
   });
 
-  // (Not the parked car: it is the town's own car, and its plate needs a real page to draw on.)
-  test.each(SET_KINDS.filter((k) => k !== 'parkedCar'))(
+  // (Not the parked car, the ambulance or its gurney: they are the game's own, and draw on a real page.)
+  const OWN = ['parkedCar', 'ambulance', 'gurney'];
+  test.each(SET_KINDS.filter((k) => !OWN.includes(k)))(
     'piece %s stands on the ground and is cheap',
     (kind) => {
       const { group } = buildSet(kind)!;
@@ -59,9 +60,10 @@ describe('what calls dress their scenes with', () => {
   });
 
   test('changing what is held and worn thirty times leaves nothing behind', () => {
-    const joints = [0, 1, 2, 3].map(() => new THREE.Group());
-    const [hand, spine, neck, hips] = joints as THREE.Group[] & Record<0 | 1 | 2 | 3, THREE.Group>;
-    const carry = createCarry(hand, { spine, neck, hips }, (f) => (feet = f));
+    const joints = [0, 1, 2, 3, 4, 5, 6].map(() => new THREE.Group());
+    const [hand, spine, neck, hips, footL, footR, handL] = joints as THREE.Group[] &
+      Record<0 | 1 | 2 | 3 | 4 | 5 | 6, THREE.Group>;
+    const carry = createCarry(hand, { spine, neck, hips, footL, footR, handL }, (f) => (feet = f));
     let feet: object | undefined;
     const root = new THREE.Group();
     const litter = createLitter(root);

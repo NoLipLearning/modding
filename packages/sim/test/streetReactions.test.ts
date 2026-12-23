@@ -62,7 +62,7 @@ test('the nearest free bystander yields to danger, blocked sight, orders and EMS
   const a = actor('a', 1, 'cower'),
     b = actor('b', 1.5, 'idle'),
     p = actor('p', 0, 'down');
-  const world = { civilians: [b, p, a], t: 12, events: [] } as unknown as World;
+  const world = { level: {}, civilians: [b, p, a], t: 12, events: [] } as unknown as World;
   const pick = (safe = true, visible = true) =>
     chooseHelper(
       world,

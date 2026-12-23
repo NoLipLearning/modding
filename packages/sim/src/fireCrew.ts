@@ -2,7 +2,7 @@ import { estimateLineSeconds, wrapAngle, type Vec3, type Zone } from '@ci/shared
 import { planLane, walkInPoint, type Lane } from './backup';
 import { ahead, standable, towards, wayTo } from './emsCrew';
 import { burning, douse, flareUp, putOut, type Fire } from './fires';
-import { FIRE_YELLS, type YellWhen } from './fireCrewLines';
+import { FIRE_RADIO, FIRE_YELLS, type YellWhen } from './fireCrewLines';
 import { GET_UP_S, THROW_AT, THROW_S, type CrewAct } from './fireCrewPose';
 import { geometryNow } from './stopCar';
 import { radio } from './mission';
@@ -155,12 +155,7 @@ function dispatch(world: World): void {
     said: [],
     wet: [],
   };
-  radio(
-    world,
-    f.cause === 'bin'
-      ? 'Engine 1, trash can fire. Send whoever is awake.'
-      : 'Engine 1, respond to a fire. Police are on scene, so expect it to be worse.',
-  );
+  radio(world, f.cause === 'bin' ? FIRE_RADIO.bin : FIRE_RADIO.fire);
 }
 
 function arrive(world: World, c: FireCrew): void {

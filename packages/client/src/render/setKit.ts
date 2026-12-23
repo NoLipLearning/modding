@@ -11,6 +11,7 @@ import { FUEL_PIECES } from './fuelPlace';
 import { ODDBALL_PIECES } from './setOddball';
 import { PUMP_PIECES } from './pumpCallKit';
 import { HOME_PIECES } from './homeKit';
+import { HILL_PIECES } from './hillPlace';
 import { RACCOON_PIECES } from './raccoonPlace';
 import { RAIL_PIECES } from './railKit';
 import { SLUMP_PIECES } from './slumpKit';
@@ -287,6 +288,8 @@ const PIECES: Record<string, Make> = {
   ...TICKET_PIECES,
   // The raccoon call's half acre in the woods.
   ...RACCOON_PIECES,
+  // The library, the road, the clinic and the house on the hill of "Third Time Today".
+  ...HILL_PIECES,
   ...CRASH_PIECES,
   ...FUEL_PIECES,
   ...FIRE_PIECES,

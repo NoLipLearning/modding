@@ -1,6 +1,6 @@
 import { dist2d } from '@ci/shared';
 import { eyeOf } from '../player';
-import { lineOfSight } from '../raycast';
+import { above, lineOfSight } from '../raycast';
 import type { Civilian, World } from '../types';
 import { civActive } from './ai';
 
@@ -32,7 +32,7 @@ export function commandTarget(world: World): Target {
     if (!civActive(c) || dist2d(c.pos, o.pos) > RANGE) continue;
     const a = angleTo(c.pos);
     if (a > AIM_CONE || a >= bestA) continue;
-    if (!lineOfSight(world, eye, { x: c.pos.x, y: 1.3, z: c.pos.z })) continue;
+    if (!lineOfSight(world, eye, above(world, c.pos, 1.3))) continue;
     best = { kind: 'civilian', civ: c };
     bestA = a;
   }
@@ -65,7 +65,6 @@ export function someoneInView(world: World): boolean {
   // Seen through car glass counts; otherwise the head or chest has to be in clear sight.
   if (d.state === 'in_car') return true;
   return (
-    lineOfSight(world, eye, { x: d.pos.x, y: 1.55, z: d.pos.z }) ||
-    lineOfSight(world, eye, { x: d.pos.x, y: 1.0, z: d.pos.z })
+    lineOfSight(world, eye, above(world, d.pos, 1.55)) || lineOfSight(world, eye, above(world, d.pos, 1.0))
   );
 }

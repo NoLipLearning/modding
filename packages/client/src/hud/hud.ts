@@ -151,7 +151,7 @@ export function drawPlayHud(ctx: CanvasRenderingContext2D, w: World, s: HudState
   drawBodycamOverlay(
     ctx,
     w.t,
-    shownClock(w.incident.clock),
+    w.scene?.clock ?? shownClock(w.incident.clock),
     w.officer.name?.toUpperCase(),
     s.camOff?.rec ?? true,
   );

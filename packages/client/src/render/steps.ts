@@ -46,6 +46,8 @@ export type Gait = {
   /** 0 walking, 1 running. */
   run: number;
   limp?: string;
+  /** How unsteady they are, 0 to 1: the feet land wide and uneven, and the hips roll. */
+  loose?: number;
 };
 
 type Foot = {
@@ -68,6 +70,8 @@ type Foot = {
   kick: number;
   /** How far ahead of where it belongs the step in progress lands. */
   far: number;
+  /** How far out to the side it lands (someone who can barely stay up). */
+  wide: number;
 };
 
 export type LegJoints = { hip: THREE.Object3D; knee: THREE.Object3D };
@@ -103,6 +107,13 @@ function ankleOver(pitch: number): [number, number] {
   return [ANKLE_H * c + p * s, p + ANKLE_H * s - p * c];
 }
 
+/** How far out the step that starts now lands (metres): most a little, now and then one a long way. */
+function wideStep(phase: number, i: number): number {
+  const n = Math.sin(Math.round(phase / Math.PI) * 12.9898 + i * 4.1) * 43758.5453;
+  const luck = n - Math.floor(n);
+  return luck > 0.72 ? 0.24 : 0.14 * luck;
+}
+
 export type Rest = { y: number; z: number; pitch: number; hold: number };
 
 export function createSteps() {
@@ -120,6 +131,7 @@ export function createSteps() {
     hold: 0,
     kick: 0,
     far: 0,
+    wide: 0,
   }));
   /** How each foot sits on its shin. */
   const ankles = [new THREE.Quaternion(), new THREE.Quaternion()] as const;
@@ -271,14 +283,16 @@ export function createSteps() {
             g.moving && left > 0 ? left / Math.max(rate, 0.5) : Math.max(0, 1 - f.s) * (f.dur || 0.2);
           // Someone who stops with a foot in the air still puts it down about where it was going.
           f.far = g.moving ? 0.5 * travel * sore : f.far * Math.exp(-6 * dt);
+          if (before === 0) f.wide = g.loose && g.moving ? g.loose * wideStep(g.phase, i) : 0;
           const ahead = f.far + g.speed * more;
           let [hx, hz] = home(i, ux * ahead, uz * ahead);
           // Going sideways the feet meet, they don't cross.
           const o = (hx - rx - ux * g.speed * more) * cy - (hz - rz - uz * g.speed * more) * sy;
           const min = 0.055 * BODY_SCALE;
           const push = i ? Math.min(0, -min - o) : Math.max(0, min - o);
-          hx += push * cy;
-          hz -= push * sy;
+          const out = push + (i ? -1 : 1) * f.wide;
+          hx += out * cy;
+          hz -= out * sy;
           // Toward where it lands from wherever it is now: the landing spot may still move.
           const was = smooth(before);
           const now = smooth(f.s);
@@ -314,10 +328,11 @@ export function createSteps() {
       const s = Math.sin(g.phase) * going;
       const c = Math.cos(g.phase) * going;
       const up = Math.max(feet[0]!.hold, feet[1]!.hold);
-      hips.position.x += c * 0.012 * (1 - 0.5 * g.run) * up;
+      const loose = g.loose ?? 0;
+      hips.position.x += c * (0.012 * (1 - 0.5 * g.run) + 0.05 * loose) * up;
       hips.position.y += RAISE * up;
       hips.rotation.y += s * 0.1 * up;
-      hips.rotation.z += c * mix(0.045, 0.025, g.run) * up;
+      hips.rotation.z += c * (mix(0.045, 0.025, g.run) + 0.13 * loose) * up;
       _hq.setFromEuler(hips.rotation);
 
       // Where each ankle goes, in the root's own space (rig units).
@@ -355,7 +370,7 @@ export function createSteps() {
       });
       need = Math.min(0.14, need);
       // While walking they stay nearly that low and the knees give instead, or the head would bob.
-      const rise = mix(14, mix(0.8, 9, g.run ** 3), going);
+      const rise = mix(14, mix(0.8, 9, g.run ** 3), going * (1 - loose));
       drop = fresh || need > drop ? need : drop + (need - drop) * (1 - Math.exp(-rise * dt));
       hips.position.y -= drop;
 

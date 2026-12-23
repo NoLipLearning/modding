@@ -233,6 +233,21 @@ export const LevelSchema = z.object({
   lights: z.array(LightS).optional(),
   /** What's drawn under everything: the original roadside scene (default) or a plain lot. */
   ground: z.enum(['route', 'plain']).optional(),
+  /**
+   * Hills: heights (m, 0 or more) on a square grid from the corner `at`, one row per step along z. People, bodies,
+   * shots and the drawn ground all follow it. Left out, the level is flat. Cars and paths ignore it.
+   */
+  terrain: z
+    .object({
+      at: XZ,
+      cell: z.number().positive(),
+      heights: z.array(z.array(z.number().min(0)).min(2)).min(2),
+    })
+    .refine(
+      (t) => t.heights.every((r) => r.length === t.heights[0]!.length),
+      'every row needs the same length',
+    )
+    .optional(),
   interior: InteriorS.optional(),
   /**
    * Buildings copied in from other level files, moved by `at`: their walls, rooms, furniture,
@@ -995,6 +1010,45 @@ export const IncidentSchema = z
         /** Made up to try the machinery, not rebuilt from a video. */
         practice: z.literal(true).optional(),
       })
+      .optional(),
+    /**
+     * A call that is not a comedy: what the review, the video and the paper say in place of the stock
+     * jokes, by how the main suspect ended up (dead, hurt, in custody, or none of those).
+     */
+    serious: z
+      .object({
+        /** What the video and the review call him ("man" reads as "the man"). */
+        noun: z.string().min(1),
+        /** What became of him. */
+        fates: z
+          .object({
+            dead: z.string().min(1),
+            hurt: z.string().min(1),
+            held: z.string().min(1),
+            free: z.string().min(1),
+          })
+          .strict(),
+        /** The department's version; `bystander`: somebody else was hit. */
+        cover: z
+          .object({
+            dead: z.string().min(1),
+            hurt: z.string().min(1),
+            held: z.string().min(1),
+            free: z.string().min(1),
+            bystander: z.string().min(1),
+          })
+          .strict(),
+        /** The paper: a headline and the line under it. */
+        news: z
+          .object({
+            dead: z.tuple([z.string().min(1), z.string().min(1)]),
+            hurt: z.tuple([z.string().min(1), z.string().min(1)]),
+            held: z.tuple([z.string().min(1), z.string().min(1)]),
+            free: z.tuple([z.string().min(1), z.string().min(1)]),
+          })
+          .strict(),
+      })
+      .strict()
       .optional(),
     intro: z.string(),
   })

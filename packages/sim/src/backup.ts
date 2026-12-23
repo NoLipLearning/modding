@@ -8,7 +8,7 @@ import { hasMod } from './modifiers';
 import { findPath, walkable } from './nav';
 import { eyeOf } from './player';
 import { pointAt } from './points';
-import { lineOfSight } from './raycast';
+import { above, lineOfSight } from './raycast';
 import { carBlocked, newCar } from './vehicle';
 import { backupRescue, REVIVE_REACH } from './officerDown';
 import type { Officer, PlayerInput, Vehicle, World } from './types';
@@ -401,7 +401,7 @@ function pickCover(world: World, brain: BackupBrain): Vec3 {
   // Somewhere he can stand, clear of you, that sees the suspect; else just somewhere clear of you.
   const stand = (p: Vec3) => walkable(world.level, p, p) && dist2d(p, me.pos) > 2;
   const pick =
-    tries.find((x) => stand(x.p) && lineOfSight(world, { ...x.p, y: 1.35 }, eye)) ??
+    tries.find((x) => stand(x.p) && lineOfSight(world, above(world, x.p, 1.35), eye)) ??
     tries.find((x) => stand(x.p));
   if (!pick) return { ...world.officers.find((o) => o.ai)!.pos };
   brain.side = pick.side;
@@ -478,7 +478,7 @@ function driverShotRecently(world: World, s: number): boolean {
 function clearShot(world: World, o: Officer): boolean {
   const eye = eyeOf(o);
   const d = world.driver.pos;
-  if (!lineOfSight(world, eye, { x: d.x, y: CHEST_Y, z: d.z })) return false;
+  if (!lineOfSight(world, eye, above(world, d, CHEST_Y))) return false;
   const people = [
     ...world.officers.filter((x) => x !== o && x.alive).map((x) => x.pos),
     ...world.civilians.filter((c) => c.state !== 'gone' && c.state !== 'down').map((c) => c.pos),
@@ -601,7 +601,7 @@ export function backupInput(world: World, o: Officer): PlayerInput {
     world.t - yours > 4 &&
     world.t >= world.mission.cmdReadyAt &&
     dist < 14 &&
-    lineOfSight(world, eye, { x: d.pos.x, y: 1.3, z: d.pos.z })
+    lineOfSight(world, eye, above(world, d.pos, 1.3))
   ) {
     brain.nextCmdAt = world.t + 6;
     brain.ownCmdAt = world.t;

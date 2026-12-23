@@ -1,5 +1,5 @@
 import { crewPose } from './fireCrewPose';
-import { dot, normalize, sub, type Vec3, type Zone } from '@ci/shared';
+import { dot, heightAt, normalize, sub, type Level, type Vec3, type Zone } from '@ci/shared';
 import { geometryNow } from './stopCar';
 import { boxesNearRay } from './colliderGrid';
 import { CRITTER_TAG } from './critters';
@@ -130,6 +130,45 @@ export function lineOfSight(world: World, from: Vec3, to: Vec3): boolean {
   return !hit || hit.dist >= dist - 0.05;
 }
 
+/** Which way the ground faces at a point of a level with hills. */
+function slopeAt(level: Level, x: number, z: number): Vec3 {
+  const e = 0.1;
+  return normalize({
+    x: heightAt(level, x - e, z) - heightAt(level, x + e, z),
+    y: 2 * e,
+    z: heightAt(level, x, z - e) - heightAt(level, x, z + e),
+  });
+}
+
+/** How far along a ray it goes into a hilly ground, or -1: walked in short steps, then halved in on. */
+function rayHill(level: Level, origin: Vec3, rd: Vec3, max: number): number {
+  const over = (t: number) => {
+    const p = at(origin, rd, t);
+    return p.y - heightAt(level, p.x, p.z);
+  };
+  if (over(0) < 0) return -1;
+  for (let lo = 0; lo < max; lo += 0.25) {
+    const hi = Math.min(max, lo + 0.25);
+    if (over(hi) >= 0) continue;
+    let a = lo;
+    let b = hi;
+    for (let i = 0; i < 12; i++) {
+      const m = (a + b) / 2;
+      if (over(m) >= 0) a = m;
+      else b = m;
+    }
+    return a;
+  }
+  return -1;
+}
+
+/** A point `h` metres above the ground at `p`, for looking from or at somebody standing there. */
+export const above = (world: World, p: { x: number; z: number }, h: number): Vec3 => ({
+  x: p.x,
+  y: heightAt(world.level, p.x, p.z) + h,
+  z: p.z,
+});
+
 /** Casts against the driver's body parts, the level's colliders and the ground plane (y = 0). */
 /** The civilian id a hit on passer-by `i` (world.walkers[i]) carries. */
 export const walkerId = (i: number): string => `walker:${i}`;
@@ -225,8 +264,9 @@ export function raycast(
   if (opts.shooter !== undefined)
     world.officers.forEach((o, oi) => {
       if (oi === opts.shooter || !o.alive || o.away || o.seated) return;
-      const a = { x: o.pos.x, y: o.down ? 0.2 : 0.3, z: o.pos.z };
-      const b = { x: o.pos.x, y: o.down ? 0.3 : o.crouch ? 1.1 : 1.6, z: o.pos.z };
+      const rise = heightAt(world.level, o.pos.x, o.pos.z);
+      const a = { x: o.pos.x, y: rise + (o.down ? 0.2 : 0.3), z: o.pos.z };
+      const b = { x: o.pos.x, y: rise + (o.down ? 0.3 : o.crouch ? 1.1 : 1.6), z: o.pos.z };
       const t = rayCapsule(origin, rd, a, b, o.down ? 0.45 : 0.27);
       if (t < 0 || t > maxDist || (best && t >= best.dist)) return;
       const p = at(origin, rd, t);
@@ -275,7 +315,13 @@ export function raycast(
     if (!r || r.t > maxDist || (best && r.t >= best.dist)) return;
     best = { kind: 'world', p: at(origin, rd, r.t), n: r.n, dist: r.t, tag: `door:${def.id}` };
   });
-  if (rd.y < -1e-9) {
+  if (world.level.terrain) {
+    const t = rayHill(world.level, origin, rd, best ? Math.min(maxDist, best.dist) : maxDist);
+    if (t >= 0) {
+      const p = at(origin, rd, t);
+      best = { kind: 'world', p, n: slopeAt(world.level, p.x, p.z), dist: t, tag: 'ground' };
+    }
+  } else if (rd.y < -1e-9) {
     const t = -origin.y / rd.y;
     if (t >= 0 && t <= maxDist && (!best || t < best.dist))
       best = { kind: 'world', p: at(origin, rd, t), n: { x: 0, y: 1, z: 0 }, dist: t, tag: 'ground' };

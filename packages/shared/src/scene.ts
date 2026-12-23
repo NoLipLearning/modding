@@ -28,6 +28,7 @@ export const SCENE_ACTS = [
   'wake',
   'aid',
   'disarm',
+  'attack',
   'getUp',
 ] as const;
 
@@ -54,6 +55,8 @@ export const SCENE_WORDS = [
   'cuffed',
   'down',
   'armed',
+  // A bullet has hit him, whether or not he is still standing.
+  'shot',
   // The officer has something drawn.
   'gunOut',
   // An officer is behind the wheel of the patrol car.
@@ -125,6 +128,23 @@ export const SceneStepSchema = z.union([
   z.object({ pose: z.enum(SCENE_POSES), ...Only }).strict(),
   /** The bodycam goes dark, or comes back. */
   z.object({ cam: z.enum(['off', 'on']), ...Only }).strict(),
+  /**
+   * While the bodycam is dark: puts people somewhere else (`officer` is every officer, side by side), for
+   * a call that carries on at another place or later in the day. `look`: what the officers then face. `clock`:
+   * the time of day the bodycam shows from then on (HH:MM:SS).
+   * Whoever is moved stands up, with nothing going on.
+   */
+  z
+    .object({
+      place: z.record(z.string(), z.string()),
+      look: z.string().optional(),
+      clock: z
+        .string()
+        .regex(/^\d\d:\d\d:\d\d$/)
+        .optional(),
+      ...Only,
+    })
+    .strict(),
   /** Moves a prop from the scene's `props`. */
   z.object({ prop: z.string(), to: At, ...Only }).strict(),
   z.object({ sound: z.enum(SCENE_SOUNDS), ...Only }).strict(),
@@ -194,6 +214,8 @@ export const sceneSchema = <C extends z.ZodType>(condition: C) =>
       id: z.string(),
       /** Who it is with: they must be near, and it stops if they are hurt. Default the main suspect. */
       with: z.string().optional(),
+      /** It plays even when that person is dead or has left: whatever they would say is left out. */
+      anyway: z.literal(true).optional(),
       /** It starts when the officer is this close to them (metres, default 4)... */
       within: z.number().positive().optional(),
       /** ...and this holds, */

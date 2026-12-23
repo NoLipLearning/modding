@@ -10,7 +10,7 @@ import { officerFalls } from './officerDown';
 import { startRagdoll } from './ragdoll/control';
 import { tellNow, windupSeconds } from './tells';
 import { blindness, fightOf, ladder, ladderOver, swingThrown } from './driver/fight';
-import { lineOfSight } from './raycast';
+import { above, lineOfSight } from './raycast';
 import { POSES } from './skeleton';
 import { allSuspects, asSuspect } from './suspects';
 import {
@@ -223,7 +223,7 @@ export function pushBack(world: World, p: { x: number; y: number; z: number }, o
   const l = Math.hypot(dx, dz) || 1;
   for (let k = m; k > 0.15; k -= 0.25) {
     const to = { x: p.x + (dx / l) * k, y: p.y, z: p.z + (dz / l) * k };
-    if (lineOfSight(world, { x: p.x, y: 1, z: p.z }, { x: to.x, y: 1, z: to.z })) {
+    if (lineOfSight(world, above(world, p, 1), above(world, to, 1))) {
       p.x = to.x;
       p.z = to.z;
       return;

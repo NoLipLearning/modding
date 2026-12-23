@@ -6,6 +6,7 @@ import { updateHide } from './k9Track';
 import { updateSecrets } from './secrets';
 import {
   dressSite,
+  heightAt,
   levelGeometry,
   siteLevel,
   type Equipment,
@@ -719,7 +720,20 @@ export function stepAll(world: World, inputs: readonly PlayerInput[]): void {
   updateUnasked(world);
   updateBleed(world);
   feedBrains(world);
+  standOnHills(world);
   recordFrame(world);
+}
+
+/** On a level with hills, whoever was moved this tick stands on the slope rather than at 0. */
+function standOnHills(world: World): void {
+  if (!world.level.terrain) return;
+  const lift = (pos: Vec3) => {
+    // Parked out of sight below the map: left there.
+    if (pos.y > -50) pos.y = heightAt(world.level, pos.x, pos.z);
+  };
+  for (const d of [world.driver, ...world.extras])
+    if (!d.ragdoll && d.state !== 'in_car' && d.state !== 'exiting') lift(d.pos);
+  for (const p of [...world.civilians, ...world.walkers, ...(world.ems?.medics ?? [])]) lift(p.pos);
 }
 
 function idleInput(o: Officer): PlayerInput {

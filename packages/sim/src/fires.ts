@@ -137,8 +137,12 @@ export function updateFires(world: World): void {
 }
 
 function struck(world: World, p: Vec3, n: Vec3, tag: string | undefined, rounds: number): void {
+  // This lot are not coming to a call that isn't a comedy.
+  if (world.incident.serious || world.level.terrain) return;
   const kind = tag === 'pump' ? 'pump' : tag === 'car' ? 'car' : tag === 'trashcan' ? 'bin' : null;
   if (!kind) return;
+  // A call with a petrol fire of its own lights it itself, when its story gets there.
+  if (kind === 'pump' && world.site?.adds?.props?.some((q) => q.params?.model === 'groundFire')) return;
   const box = world.level.colliders.find(
     (c) => c.tag === tag && pointInBox(p, c, kind === 'pump' ? FUMES : 0.08),
   );

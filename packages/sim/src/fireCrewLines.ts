@@ -100,3 +100,9 @@ export const FIRE_YELLS: readonly Yell[] = [
 
 /** Men and women on the crew, by number (everyone in the game has one, for their body and their voice). */
 export const FIRE_SEX: readonly ('m' | 'f')[] = ['m', 'm', 'f', 'f', 'm', 'm', 'm', 'f', 'm', 'm', 'f', 'm'];
+
+/** What dispatch says when it sends them. */
+export const FIRE_RADIO = {
+  bin: 'Engine 1, trash can fire. Send whoever is awake.',
+  fire: 'Engine 1, respond to a fire. Police are on scene, so expect it to be worse.',
+} as const;

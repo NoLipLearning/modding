@@ -371,7 +371,7 @@ export function lookSeed(c: SculptColors): number {
 }
 /** Work boots, dress shoes, slippers: what goes with the outfit, else sneakers (or flats, now and then). */
 export function shoeFor(c: SculptColors): Shoe {
-  if (c.barefoot) return 'bare';
+  if (c.barefoot || c.bare) return 'bare';
   if (c.vest) return 'boot';
   switch (c.outfit) {
     case 'western':
@@ -450,6 +450,7 @@ export function variantFor(c: SculptColors): Variant {
     ...(fem ? { bust } : {}),
     ...(neckline ? { neckline } : {}),
     ...(officer ||
+    c.bare ||
     (TUCKED.has(outfit) && !(fem && c.old && outfit !== 'western')) ||
     (neckline && (neckline === 'blouse' || (seed >>> 21) % 2))
       ? {}
@@ -460,6 +461,7 @@ export function variantFor(c: SculptColors): Variant {
     ...(c.feet?.L ? { shoeL: c.feet.L } : {}),
     ...(c.feet?.R ? { shoeR: c.feet.R } : {}),
     ...(big ? { big } : {}),
+    ...(c.bare ? { bare: true } : {}),
     // The man at the grill: a bald roaring brick with a beard like a doormat.
     ...(big && outfit === 'apron' && !fem && !officer
       ? { hair: 'bald' as const, beard: true, belly: 2 as const }
