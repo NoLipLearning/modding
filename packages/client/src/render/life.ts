@@ -10,7 +10,7 @@
  *    recovers. Worked out from the hit's time, not stepped, so seeking a replay gives the same pose.
  */
 import { listenNod } from './attention';
-import { setOff, strideRate, TASED, tasedShake, swing as unswing, type Stride } from '@ci/sim';
+import { reelPose, setOff, strideRate, TASED, tasedShake, swing as unswing, type Stride } from '@ci/sim';
 import type { Gait } from './steps';
 import { wrapAngle } from '@ci/shared';
 
@@ -52,6 +52,8 @@ export type LifeInput = {
   armsHeld?: boolean;
   /** Seconds since the taser got them: every muscle locked, and shaking (`tased.ts` in the sim). */
   tased?: number;
+  /** Knocked off balance: seconds since, and how much of it is left, 1 to 0 (`carHit.ts` in the sim). */
+  reel?: readonly [since: number, left: number];
   /** The stride the sim has already swung into the pose (`Frame`'s `stride`). */
   stride?: Stride;
   listener?: { since: number; personality?: string };
@@ -304,6 +306,7 @@ export function createLife(seed: number) {
       out[5]! += look * 0.75;
       out[3]! += look * 0.25;
 
+      if (f.reel) reelPose(out, seed, f.t, f.reel);
       if (locked) tasedShake(out, seed, f.tased!);
 
       // Hits: knocked the way the blow went, the head snapping a beat behind the chest.

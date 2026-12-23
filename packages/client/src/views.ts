@@ -13,6 +13,7 @@ import type { TimeOfDay } from '@ci/shared';
 import { renderTime, setRenderTime } from './render/timeOfDay';
 import {
   driverSkeletonFromFrame,
+  ragdollSkeleton,
   lightSkin,
   POSES,
   rollLook,
@@ -317,6 +318,7 @@ function placeSuspect(
       ...(d.stride ? { stride: d.stride } : {}),
       ...actingOf(scene, f, d, d.face === 'pain' || d.face === 'out'),
       ...shaking(d.tased),
+      ...reeled(f, `suspect:${key.slice(1)}`),
       // Cuffed behind the back in a scripted scene: walking must not swing the arms.
       ...((d.pose[6] ?? 0) > 0.58 && (d.pose[9] ?? 0) > 0.58 ? { armsHeld: true } : {}),
       ...(attentive && d.listening
@@ -353,6 +355,12 @@ export const downPose = (z?: TasedFrame): readonly number[] =>
   z ? tasedPose(POSES.idle, z.for, z.back) : POSES.down;
 /** For `applyLivePose`: the shaking that goes with it. */
 export const shaking = (z?: TasedFrame): { tased?: number } => (z ? { tased: z.for } : {});
+
+/** For `applyLivePose`: stumbling, for anybody a car (or anything else) knocked off balance. */
+export const reeled = (f: Frame, id: string | undefined): { reel?: readonly [number, number] } => {
+  const r = id === undefined ? undefined : f.reels?.[id];
+  return r ? { reel: r } : {};
+};
 
 /** How long a tased face shakes. */
 const TASED_FACE = 5;
@@ -746,7 +754,9 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
             yaw: o.yaw + Math.PI,
             lookAt: null,
             armsHeld: o.weapon !== 0,
+            ...reeled(f, `officer:${i}`),
           });
+        else if (o.body) h.applySkeleton(ragdollSkeleton(o.body), f.t);
         else
           h.applyLivePose(downPose(o.tased), {
             t: f.t,
@@ -832,6 +842,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           ...(c.stride ? { stride: c.stride } : {}),
           ...actingOf(speechScene, f, c, !!civFace(civHit[i], f.t)),
           ...shaking(c.tased),
+          ...reeled(f, civDefs[i]?.id),
         });
         h.update(f.t);
         // Shot: no more faces from the script. The dead lie still, the hurt look it.
@@ -897,6 +908,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           eyes: 1.4,
           armsHeld: busy,
           ...shaking(m.tased),
+          ...reeled(f, `medic:${i}`),
         });
         h.update(f.t);
         h.setFace(m.down ? 'out' : undefined, talking ? mouths.read('medic') : 0, 0, undefined, {
@@ -944,6 +956,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
             z: handler.pos.z,
             yaw: handler.yaw,
             lookAt: null,
+            ...reeled(f, 'handler'),
           });
           k9Handler.update(f.t);
         }
@@ -994,7 +1007,7 @@ export function createWorldViews(firstLevel: Level, maxAniso: number): WorldView
           const k = cur && blendDt > 0 ? 1 - Math.exp(-14 * blendDt) : 1;
           const eased = want.map((v, j) => (cur ? (cur[j] ?? v) + (v - (cur[j] ?? v)) * k : v));
           walkerBlend[i] = eased;
-          h.applyLivePose(eased, { t: f.t, x: w.pos.x, z: w.pos.z, yaw: w.yaw, lookAt: eyes });
+          h.applyLivePose(eased, { t: f.t, x: w.pos.x, z: w.pos.z, yaw: w.yaw, lookAt: eyes, ...reeled(f, walkerId(i)) });
         }
         h.phone.visible = !w.down && w.pose === 'holdPhone';
         h.update(f.t);

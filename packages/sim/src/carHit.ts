@@ -8,7 +8,7 @@ import { officerFalls } from './officerDown';
 import { collide } from './player';
 import { P, SUBSTEPS, TICK, type Ragdoll } from './ragdoll/body';
 import { startRagdoll } from './ragdoll/control';
-import { applyImpulse, pushBody } from './ragdoll/forces';
+import { applyImpulse, cartwheel, pushBody } from './ragdoll/forces';
 import { walkerId } from './raycast';
 import { geometryNow } from './stopCar';
 import { asSuspect } from './suspects';
@@ -245,6 +245,14 @@ function throwPerson(
       hitCivilian(world, p.id, 'leg', dmg, by, 'car', { part: 7, dir: vel, thrown: { vel, at }, dead });
       if (p.kind === 'civ' && !dead) world.civilians[p.i]!.sore = side > 0 ? 'R' : 'L';
   }
+  // Head over heels, arms anywhere: no two of them go the same way.
+  const rd = p.kind === 'suspect' ? (p.i ? world.extras[p.i - 1]! : world.driver).ragdoll : world.bodies?.[p.id]?.rd;
+  if (rd) {
+    const rng = world.rngFx;
+    cartwheel(rd, dir.x, dir.z, Math.min(9, 2.5 + hard * 0.5) * rng.range(0.8, 1.15), side * rng.range(-1, 4));
+    for (const hand of [P.handL, P.handR, P.footL, P.footR])
+      applyImpulse(rd, hand, { x: rng.range(-1, 1), y: rng.range(0, 1), z: rng.range(-1, 1) }, rng.range(1, 3.5));
+  }
   note(world, car, p, 'hit', v, dir, dead);
 }
 
@@ -317,9 +325,10 @@ function getUps(world: World): void {
 
 /** How high a car is at `lz` metres ahead of its middle: hood, cabin, trunk. */
 function topOf(car: Vehicle, lz: number): number {
-  if (car.engine) return 2.7;
-  if (car.ambulance) return lz > 1.3 ? 1 : 2.2;
-  return lz > 0.95 ? 0.86 : lz < -1.65 ? 0.95 : 1.36;
+  // The metal, and half a body's thickness on top of it.
+  if (car.engine) return 2.8;
+  if (car.ambulance) return lz > 1.3 ? 1.1 : 2.3;
+  return lz > 0.95 ? 1 : lz < -1.65 ? 1.06 : 1.62;
 }
 /** Below this a part goes under the car instead of being pushed by it. */
 const CLEARANCE = 0.24;

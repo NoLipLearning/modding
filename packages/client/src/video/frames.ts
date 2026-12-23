@@ -32,6 +32,7 @@ function lerpOfficer(a: Frame['officer'], b: Frame['officer'], k: number): Frame
     aimBlend: lerp(a.aimBlend, b.aimBlend, k),
     recoil: lerp(a.recoil, b.recoil, k),
     lean: lerp(a.lean ?? 0, b.lean ?? 0, k),
+    ...(a.body && b.body ? { body: a.body.map((v, j) => lerp(v, b.body![j] ?? v, k)) } : {}),
     ...later(a.tased, b.tased ? (b.tased.for - (a.tased?.for ?? 0)) * k : 0),
   };
 }
@@ -90,6 +91,7 @@ export function frameAt(frames: readonly Frame[], t: number): Frame | null {
     groundGun: a.groundGun,
     doors: (a.doors ?? []).map((v, j) => lerp(v, b.doors?.[j] ?? v, k)),
     // Things that lie where they are: passed through as they stand.
+    ...(a.reels ? { reels: a.reels } : {}),
     ...(a.strips ? { strips: a.strips } : {}),
     ...(a.crashes ? { crashes: a.crashes.map((c) => ({ ...c, age: c.age + (t - a.t) })) } : {}),
     ...(a.cars

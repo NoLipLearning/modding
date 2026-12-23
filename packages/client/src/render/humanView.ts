@@ -193,7 +193,7 @@ const FALL_S = 0.12;
 const RISE_S = 0.4;
 
 /** Sim joints store R row-major with the joint's axes as columns. */
-function jointMatrix(j: Joint, out: THREE.Matrix4): THREE.Matrix4 {
+export function jointMatrix(j: Joint, out: THREE.Matrix4): THREE.Matrix4 {
   const R = j.R;
   return out.set(R[0], R[1], R[2], j.p.x, R[3], R[4], R[5], j.p.y, R[6], R[7], R[8], j.p.z, 0, 0, 0, 1);
 }
